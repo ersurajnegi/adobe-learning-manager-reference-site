@@ -64,9 +64,9 @@ const ALMCoursePathWidget: React.FC<{
     closeFeedbackWrapper,
   } = useFeedback();
 
-  const cardContainerId = `cb-cardHolder-${widget.id}`;
   const heading = GetTranslation(`${widget.id}.title`);
   const widgetDescription = GetTranslation(`${widget.id}.description`);
+  const cardContainerId = `cb-cardHolder-${heading}`;
   const hasNoWidgetItems = items?.length === 0;
 
   const {

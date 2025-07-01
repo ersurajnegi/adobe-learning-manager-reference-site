@@ -22,7 +22,7 @@ const ALMCategoryWidget: React.FC<{
   const heading = GetTranslation(`${widget.id}.title`);
   const widgetDescription = GetTranslation(`${widget.id}.description`);
   const nameId = `cb-name-${widget.id}`;
-  const cardContainerId = `cb-cardHolder-${widget.id}`;
+  const cardContainerId = `cb-cardHolder-${heading}`;
 
   const {
     rollContainer,

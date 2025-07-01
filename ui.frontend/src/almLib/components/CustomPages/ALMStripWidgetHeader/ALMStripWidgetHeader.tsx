@@ -24,10 +24,10 @@ const StripHeader: React.FC<StripHeaderProps> = StripHeaderProps => {
     showNavIcons,
   } = StripHeaderProps;
 
-  const leftArrowId = `cb-leftNav-${widgetId}`;
-  const rightArrowId = `cb-rightNav-${widgetId}`;
-  const widgetDescriptionId = `cb-description-${widgetId}`;
-  const widgetTitleId = `cb-title-${widgetId}`;
+  const leftArrowId = `cb-leftNav-${heading}`;
+  const rightArrowId = `cb-rightNav-${heading}`;
+  const widgetDescriptionId = `cb-description-${heading}`;
+  const widgetTitleId = `cb-title-${heading}`;
 
   const getNavIcons = () => {
     return (

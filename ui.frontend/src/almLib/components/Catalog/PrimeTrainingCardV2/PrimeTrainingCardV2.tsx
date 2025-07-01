@@ -864,7 +864,7 @@ const PrimeTrainingCardV2: React.FC<{
 
   const showBookmarkHTML = () => {
     return (
-      <div className={styles.saveUnsaveContainer}>
+      <div className={styles.saveUnsaveContainer} data-automationid={`${name}-saveUnsaveContainer`}>
         {loadingType === LOADING_TYPE.saveUnsave && getLoadingIconTemplate(styles.smallLoader)}
         {training.isBookmarked ? (
           <button
@@ -912,7 +912,7 @@ const PrimeTrainingCardV2: React.FC<{
           aria-hidden={undoContainerType ? true : false}
         >
           <div className={styles.imageContainer} style={{ ...cardBgStyle }}>
-            {showFormatInfo && formatLabel && <div className={styles.loFormat}>{formatLabel}</div>}
+            {showFormatInfo && formatLabel && <div className={styles.loFormat} data-automationid={`${name}-format`}>{formatLabel}</div>}
             {showPrice && (
               <div className={`${styles.loFormat} ${formatLabel ? styles.price : ''}`}>
                 {getFormattedPrice(training.price)}
@@ -951,6 +951,7 @@ const PrimeTrainingCardV2: React.FC<{
             {showDescriptionInfo && (
               <p
                 className={`${styles.description} ${showPRLInfo ? styles.descriptionWithParams : ''}`}
+                data-automationid={`${name}-description`}
               >
                 {description || overview}
               </p>
@@ -977,8 +978,8 @@ const PrimeTrainingCardV2: React.FC<{
         >
           {/* SKILLS Row starts */}
           {(showSkillsInfo || showRatingInfo) && (
-            <div className={styles.skillsContainer}>
-              {showSkillsInfo && <div className={styles.skills}>{getSkillsOrPRLContainer()}</div>}
+            <div className={styles.skillsContainer} data-automationid={`${name}-skillsRatingContainer`}>
+              {showSkillsInfo && <div className={styles.skills} data-automationid={`${name}-skillsContainer`}>{getSkillsOrPRLContainer()}</div>}
               {showRatingInfo && showRating && ratingTemplate}
               {showEffectivenessIndex && getEffectivenessIndexTemplate()}
             </div>
@@ -1026,7 +1027,7 @@ const PrimeTrainingCardV2: React.FC<{
           {/* Action Button starts */}
           {showEnrollAction && (
             <>
-              <div className={`${styles.actionContainer} ${styles.justifyContentEnd}`}>
+              <div className={`${styles.actionContainer} ${styles.justifyContentEnd}`} data-automationid={`${name}-actionContainer`}>
                 {!isJobAid && actionText && (
                   <button
                     className={styles.actionButton}

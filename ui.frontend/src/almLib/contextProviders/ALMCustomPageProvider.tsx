@@ -11,6 +11,8 @@ type CustomPageContextProps = {
   renderWidget: RenderWidget;
   /** Whether to disable links in the page */
   disableLinks: boolean;
+  /** Whether the page is in inspect mode */
+  isInspectMode: boolean;
 };
 
 /**

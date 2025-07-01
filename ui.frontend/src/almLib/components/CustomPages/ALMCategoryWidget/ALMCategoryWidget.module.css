@@ -139,6 +139,10 @@ governing permissions and limitations under the License.
   background-color: var(--lxp-nc4);
 }
 
+.categoryWidgetContainer {
+  position: relative;
+}
+
 .catalogCard {
   background-color: var(--lxp-nc4);
 }

@@ -68,6 +68,7 @@ export interface PrimeAccount {
   newFeedbackFormEnabled: boolean;
   shouldPreReqConsiderPassStatus: boolean;
   templatesEnabled: boolean;
+  templatesConfig: string;
 }
 
 export interface CssInjection {
@@ -1130,12 +1131,6 @@ export interface PrimeUserStat {
   postCount: number;
 }
 
-export interface PrimeUserStat {
-  id: string;
-  _transient: any;
-  postCount: number;
-}
-
 export interface PrimeResourceIdentifier {
   id: string;
   _transient: any;
@@ -1407,4 +1402,25 @@ export interface PrimePage {
   isHidden?: boolean;
   isLandingEntity?: boolean;
   localizedMetadata?: PrimeLocalizationMetadata[];
+}
+
+export interface PrimeTemplateConfig {
+  loCardConfig: {
+    showEnrollAction: boolean;
+    showSaveAction: boolean;
+    showAddToMyLearningAction: boolean;
+    showPublishedDueDateInfo: boolean;
+    showDescriptionInfo: boolean;
+    showAuthorNameInfo: boolean;
+    showCourseEffectivenessInfo: boolean;
+    showPrlInfo: boolean;
+    showRatingInfo: boolean;
+    showSkillsInfo: boolean;
+    showFormatInfo: boolean;
+    showDurationInfo: boolean;
+  };
+  menuStyling: {
+    layout: string;
+    showIcons: boolean;
+  };
 }

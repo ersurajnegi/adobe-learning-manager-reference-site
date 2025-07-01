@@ -3,12 +3,13 @@ import { Column, CustomPageConfig, PrimePage, Row, WidgetMap } from '../../../mo
 import ALMLayout from '../ALMLayout/ALMLayout';
 import { CustomPageProvider } from '../../../contextProviders/ALMCustomPageProvider';
 import ALMCustomWidgetRenderer from '../ALMCustomWidgetRenderer/ALMCustomWidgetRenderer';
-import { useDeviceTypeContext } from '../../../contextProviders/DeviceContextProvider';
-import { lightTheme, Provider } from '@adobe/react-spectrum';
+import styles from './ALMCustomPage.module.css';
+import { lightTheme, Provider, Switch } from '@adobe/react-spectrum';
 import { useLoadMore } from '../../../hooks';
 import { ALMWidgetLoader } from '../ALMWidgetLoader';
 import { Options } from '../../../hooks/loadMore/useLoadMore';
 import { setIsCustomPage } from '../../../utils/widgets/utils';
+import { GetTranslation } from '../../../utils/translationService';
 
 const BATCH_SIZE = 4;
 const LOAD_MORE_OPTIONS: Options = { threshold: 0.1 };
@@ -23,6 +24,7 @@ const ALMCustomPage: React.FC<ALMCustomPageProps> = ({ pageConfig, disableLinks 
   const [layout, setLayout] = useState<Row[]>([]);
   const [visibleRows, setVisibleRows] = useState<Row[]>([]);
   const loaderContainerRef = useRef<HTMLDivElement>(null);
+  const [isInspectMode, setIsInspectMode] = useState(false);
 
   useEffect(() => {
     const desktopLayout = pageConfig.desktop || [];
@@ -58,8 +60,26 @@ const ALMCustomPage: React.FC<ALMCustomPageProps> = ({ pageConfig, disableLinks 
   const pageId = `page-${pageConfig.pageId}`;
 
   return (
-    <Provider theme={lightTheme} colorScheme="light">
-      <CustomPageProvider value={{ pageConfig, renderWidget, disableLinks }}>
+    <Provider theme={lightTheme} colorScheme={'light'}>
+      <CustomPageProvider value={{ pageConfig, renderWidget, disableLinks, isInspectMode }}>
+        {disableLinks && (
+          <div className={styles.toggleContainer}>
+            <span className={styles.toggleLabel}>
+              {GetTranslation('alm.widget.inspect.mode.inspectMode')}
+            </span>
+            <Switch
+              isSelected={isInspectMode}
+              onChange={setIsInspectMode}
+              UNSAFE_className={styles.customSwitch}
+              isEmphasized={true}
+            />
+            <span className={styles.toggleText}>
+              {isInspectMode
+                ? GetTranslation('alm.widget.inspect.mode.on')
+                : GetTranslation('alm.widget.inspect.mode.off')}
+            </span>
+          </div>
+        )}
         <div id={pageId}>
           <ALMLayout layout={visibleRows} />
           {visibleRows.length < layout.length && (

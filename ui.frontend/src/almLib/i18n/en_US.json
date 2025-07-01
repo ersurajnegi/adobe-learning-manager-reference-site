@@ -1061,8 +1061,8 @@
   "app.downloadsPage": "Downloads Page",
   "app.noDownloadsAvailable": "No downloads are available currently",
   "app.retry": "Retry",
-  "alm.custom.page.not.found":"Page not found",
-  "alm.custom.page.not.found.message":"You may not have access to this page.",
+  "alm.custom.page.not.found": "Page not found",
+  "alm.custom.page.not.found.message": "You may not have access to this page.",
   "alm.custom.page.not.found.action": "Go to ${pageName} page",
   "alm.default.page.HOME": "Home",
   "alm.default.page.MYLEARNING": "||MY_LEARNING||",
@@ -1073,5 +1073,12 @@
   "alm.default.page.BADGES": "|||BADGE|||",
   "alm.default.page.LEADERBOARD": "||LEADERBOARD||",
   "alm.default.page.CONTENTHUB": "Content Hub",
-  "alm.default.widget.noAccess": "You do not have access to this content."
+  "alm.default.widget.noAccess": "You do not have access to this content.",
+  "alm.widget.inspect.mode.widgetHeight": "widget height:",
+  "alm.widget.inspect.mode.widgetWidth": "widget width:",
+  "alm.widget.inspect.mode.inspectMode": "Inspect mode",
+  "alm.widget.inspect.mode.on": "On",
+  "alm.widget.inspect.mode.off": "Off",
+  "alm.widget.inspect.mode.CategoriesWidget": "Categories",
+  "alm.widget.inspect.mode.CoursesAndPathsWidget": "Courses and Paths"
 }

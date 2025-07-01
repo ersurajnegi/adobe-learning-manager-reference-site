@@ -202,7 +202,7 @@ const PrimeTrainingCardV2: React.FC<{
   const classForAddOrRemoveFromList = loadingType === LOADING_TYPE.enroll ? styles.hidden : '';
   const actionButtonId = `actionButton-${name}-${widget?.type}`;
 
-  const templateConfig = JSON.parse(account.templatesConfig) as PrimeTemplateConfig;
+  const templateConfig = JSON.parse(account?.templatesConfig) as PrimeTemplateConfig;
 
   const {
     showSkillsInfo,

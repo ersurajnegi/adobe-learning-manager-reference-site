@@ -1084,6 +1084,7 @@
   "alm.sidebar.nav.notifications": "Notifications",
   "alm.sidebar.nav.badges": "Badges",
   "alm.sidebar.nav.download.transcript": "Download Learner Transcript",
+  "alm.sidebar.nav.qrcode": "QR Code",
   "alm.sidebar.nav.help": "Help",
   "alm.sidebar.user.fallback": "User",
   "alm.sidebar.close.menu.aria": "Close navigation menu",
@@ -1173,5 +1174,11 @@
   "alm.qrcode.goto.course": "Go to ||COURSE||",
   "alm.qrcode.success.enrollment": "Successfully enrolled ",
   "alm.qrcode.success.completion": "Successfully completed",
-  "alm.qrcode.success.enrollmentandcompletion": "Succesfully enrolled and completed"
+  "alm.qrcode.success.enrollmentandcompletion": "Succesfully enrolled and completed",
+  "alm.sidebar.nav.downloadtranscript.header": "Generating Report Request",
+  "alm.sidebar.nav.downloadtranscript.description1": "It may take a while for us to generate your report. You may continue using Learning Manager and the download will start automatically when it is ready.",
+  "alm.sidebar.nav.downloadtranscript.description2": "If you close the browser window, the download will start the next time you visit Learning Manager.",
+  "alm.sidebar.nav.downloadtranscript.note": "Note: Reports are saved in the Downloads folder of your browser.",
+  "alm.qrcodenotsupported.error.message1": "To scan the QR code, please open your mobile camera app and scan. With this new app release, now you can use your mobile native camera app to scan QR code and this functionality is now available in camera app.",
+  "alm.qrcodenotsupported.error.message2": "In case of older mobile devices, if your mobile camera app does not support QR code scanning, use any openly available QR code scanner for this code."
 }

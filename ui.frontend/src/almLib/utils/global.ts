@@ -128,6 +128,7 @@ export interface PrimeConfig {
   customInjections: PrimeInjection;
   defaultCatalogSort?: string;
   learnerDesktopApp?: boolean;
+  learnerMobileApp?: boolean;
   customLoaderImage?: string;
 }
 

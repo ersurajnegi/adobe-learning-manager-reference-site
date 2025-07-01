@@ -149,42 +149,45 @@ const CalendarWidget = (props: any) => {
     return document.activeElement;
   };
 
-    // Helper functions to abstract calendar container DOM operations
-    const getCalendarElement = (selector: string): Element | null => {
-      return calendarContainerRef.current?.querySelector(selector) || null;
-    };
-  
-    const getCalendarElements = (selector: string): NodeListOf<Element> | [] => {
-      return calendarContainerRef.current?.querySelectorAll(selector) || [];
-    };
-  
-    const forEachCalendarElement = (selector: string, callback: (element: Element) => void): void => {
-      const elements = getCalendarElements(selector);
-      if (elements.length > 0) {
-        elements.forEach(callback);
-      }
-    };
-  
-    // Specific helper functions for common calendar operations
-    const getDateButton = (dateStr: string): Element | null => {
-      return getCalendarElement(`button[data-of-day="${dateStr}"]`);
-    };
-  
-    const getDayElement = (dateStr: string): Element | null => {
-      return getCalendarElement(`button[data-of-day="${dateStr}"] span.${styles.day}`);
-    };
-  
-    const getDetailViewLinks = (): NodeListOf<Element> | [] => {
-      return getCalendarElements(`.${styles.calendarDetailContainer} .${styles.loLink}`);
-    };
-  
-    const setElementAttributes = (element: Element | null, attributes: Record<string, string>): void => {
-      if (element) {
-        Object.entries(attributes).forEach(([key, value]) => {
-          element.setAttribute(key, value);
-        });
-      }
-    };
+  // Helper functions to abstract calendar container DOM operations
+  const getCalendarElement = (selector: string): Element | null => {
+    return calendarContainerRef.current?.querySelector(selector) || null;
+  };
+
+  const getCalendarElements = (selector: string): NodeListOf<Element> | [] => {
+    return calendarContainerRef.current?.querySelectorAll(selector) || [];
+  };
+
+  const forEachCalendarElement = (selector: string, callback: (element: Element) => void): void => {
+    const elements = getCalendarElements(selector);
+    if (elements.length > 0) {
+      elements.forEach(callback);
+    }
+  };
+
+  // Specific helper functions for common calendar operations
+  const getDateButton = (dateStr: string): Element | null => {
+    return getCalendarElement(`button[data-of-day="${dateStr}"]`);
+  };
+
+  const getDayElement = (dateStr: string): Element | null => {
+    return getCalendarElement(`button[data-of-day="${dateStr}"] span.${styles.day}`);
+  };
+
+  const getDetailViewLinks = (): NodeListOf<Element> | [] => {
+    return getCalendarElements(`.${styles.calendarDetailContainer} .${styles.loLink}`);
+  };
+
+  const setElementAttributes = (
+    element: Element | null,
+    attributes: Record<string, string>
+  ): void => {
+    if (element) {
+      Object.entries(attributes).forEach(([key, value]) => {
+        element.setAttribute(key, value);
+      });
+    }
+  };
 
   function processCalendarData(parsedResponse: any) {
     try {
@@ -259,7 +262,7 @@ const CalendarWidget = (props: any) => {
     const selector = `span.${styles.day}`;
     forEachCalendarElement(selector, (el: Element) => el.classList.remove(styles.selected));
   }
-  
+
   function addSelectedClass(date: string) {
     const element = getDayElement(date);
     if (element) {
@@ -409,8 +412,8 @@ const CalendarWidget = (props: any) => {
     const todayButton = getDateButton(todaysDateStr);
     if (todayButton && !sessionsForTheCurrentMonth[todaysDate.getDate()]) {
       setElementAttributes(todayButton, {
-        'tabindex': '-1',
-        'aria-pressed': 'false'
+        tabindex: '-1',
+        'aria-pressed': 'false',
       });
     }
     const nextDateStr = new Date(
@@ -418,7 +421,7 @@ const CalendarWidget = (props: any) => {
     ).toISOString();
     const nextElement: any = getDateButton(nextDateStr);
     if (nextElement) {
-      setElementAttributes(nextElement, { 'tabindex': '0' });
+      setElementAttributes(nextElement, { tabindex: '0' });
       nextElement.focus();
     }
     setLastFocusedDayElement(nextElement);
@@ -626,7 +629,7 @@ const CalendarWidget = (props: any) => {
       button.setAttribute('tabindex', '0');
     });
   }
-  
+
   function scrollToTopOfDetailView(selector: string) {
     const element = getCalendarElement(selector);
 
@@ -1045,7 +1048,7 @@ const CalendarWidget = (props: any) => {
           className={styles.srOnly}
           aria-label={GetTranslation('cw.aria.label.instruction.to.enter.tooltip.detail.body')}
         ></div>
-        <div className={styles.calendarDetailHeader}>
+        <div className={styles.calendarDetailHeader} data-automationid="calendar-detail-header">
           {isSingleCalender ? (
             <button
               tabIndex={0}

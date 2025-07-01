@@ -15,8 +15,10 @@ governing permissions and limitations under the License.
 import { useState } from 'react';
 import { QueryParams, RestAdapter } from '../../../utils/restAdapter';
 import { getALMConfig } from '../../../utils/global';
+
 export function useCalendar(widget: any) {
   const [config, setConfig] = useState(null);
+  const [fetchingData, setFetchingData] = useState(true);
   const { catalogIds } = widget?.attributes || {};
 
   // useEffect(() => {
@@ -91,20 +93,24 @@ export function useCalendar(widget: any) {
   // }, []);
 
   const getCPrimeCalendarData = async (userId: string) => {
-    const baseApiUrl = getALMConfig().primeApiURL;
-    const params: QueryParams = {};
-    if (catalogIds?.length > 0) {
-      params['filter.catalogIds'] = catalogIds;
+    try {
+      const baseApiUrl = getALMConfig().primeApiURL;
+      const params: QueryParams = {};
+      if (catalogIds?.length > 0) {
+        params['filter.catalogIds'] = catalogIds;
+      }
+      params['include'] = 'course,containerLO,course.enrollment,course.instances,room';
+      params['filter.allSessions'] = true;
+      params['omitDeprecated'] = true;
+      let response: any = await RestAdapter.get({
+        url: `${baseApiUrl}/users/${userId}/calendar`,
+        params,
+      });
+      const parsedResponse = JSON.parse(response);
+      return parsedResponse;
+    } finally {
+      setFetchingData(false);
     }
-    params['include'] = 'course,containerLO,course.enrollment,course.instances,room';
-    params['filter.allSessions'] = true;
-    params['omitDeprecated'] = true;
-    let response: any = await RestAdapter.get({
-      url: `${baseApiUrl}/users/${userId}/calendar`,
-      params,
-    });
-    const parsedResponse = JSON.parse(response);
-    return parsedResponse;
   };
   const getCities = async () => {
     const baseApiUrl = getALMConfig().primeApiURL;
@@ -120,5 +126,6 @@ export function useCalendar(widget: any) {
     config,
     getCPrimeCalendarData,
     getCities,
+    fetchingData,
   };
 }

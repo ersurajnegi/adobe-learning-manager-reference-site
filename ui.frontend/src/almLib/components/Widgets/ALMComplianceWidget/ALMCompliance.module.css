@@ -17,6 +17,7 @@ governing permissions and limitations under the License.
 .parentContainer {
   display: grid;
   font-family: var(--prime-font-family);
+  height: inherit;
 }
 
 .parentContainerWithGap {
@@ -30,6 +31,17 @@ governing permissions and limitations under the License.
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.contentContainer {
+  position: relative;
+  height: inherit;
+
+  .loadingContainer {
+    border: 1px solid var(--prime-color-neutral-3);
+    border-radius: 10px;
+    height: inherit;
+  }
 }
 
 .emptyDonut {

@@ -43,6 +43,7 @@ import { getALMObject } from '../../../utils/global';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
 import ALMStripWidgetHeader from '../../CustomPages/ALMStripWidgetHeader/ALMStripWidgetHeader';
 import { useWidgetLayout, UseWidgetLayoutReturn } from '../../../hooks/widgets/useWidgetLayout';
+import ALMWidgetLoader from '../../CustomPages/ALMWidgetLoader/ALMWidgetLoader';
 
 export const COMPLIANCE_WIDGET_NAME = 'compliance-widget';
 
@@ -77,6 +78,7 @@ const ALMCompliance = (props: any) => {
     allEnrollmentsData,
     complianceLabelValueDetails,
     isLoading,
+    fetchingData,
     getSelectedCategoryData,
     cpCatagorySelected,
     handleScroll,
@@ -244,15 +246,6 @@ const ALMCompliance = (props: any) => {
       event.preventDefault();
       event.stopPropagation();
       moveFocusToDetailViewLastItem();
-    } else if (
-      !event.shiftKey &&
-      event.key === 'Tab' &&
-      getActiveElement() &&
-      getActiveElement() === allCourseLinks?.[allCourseLinks.length - 1]
-    ) {
-      event.preventDefault();
-      event.stopPropagation();
-      moveFocusToDetailViewFirstItem();
     }
   }
 
@@ -400,7 +393,6 @@ const ALMCompliance = (props: any) => {
                 }}
                 title={enrollment.learningObject.localizedMetadata[0].name}
                 tabIndex={0}
-                disabled={disableLinks}
               >
                 {enrollment.learningObject.localizedMetadata[0].name}
               </button>
@@ -473,10 +465,6 @@ const ALMCompliance = (props: any) => {
   };
 
   function showDetailView(event: any, filter: string, donutClicked: boolean) {
-    if (donutClicked && disableLinks) {
-      return;
-    }
-
     setSingleComplianceView(
       noOfCards === 2 ? COMPLIANCE_VIEWS.COMPLIANCE : COMPLIANCE_VIEWS.SESSIONS
     );
@@ -523,7 +511,7 @@ const ALMCompliance = (props: any) => {
   }
 
   function loadMyLearningPage() {
-    if (!widget?.attributes!.disableLinks) {
+    if (!isComplianceLinkDisabled()) {
       getALMObject().navigateToMyLearningPage();
     }
   }
@@ -538,7 +526,6 @@ const ALMCompliance = (props: any) => {
       <button
         onClick={(e: any) => showDetailView(e, ALL_DEADLINES, false)}
         className={`${styles.sessionListViewButton} trainingLink`}
-        disabled={disableLinks}
       >
         <div className={styles.arrow}></div>
       </button>
@@ -564,7 +551,6 @@ const ALMCompliance = (props: any) => {
           className={`${styles.myLearning} trainingLink`}
           onClick={loadMyLearningPage}
           data-automationid="my-learning-button"
-          disabled={disableLinks}
         >
           {GetTranslation('cpw.view.all.enrollments', true)}
         </button>
@@ -856,7 +842,6 @@ const ALMCompliance = (props: any) => {
         data-automationid="compliance-dropdown-select"
         onSelectionChange={(key: any) => handleComplianceLabelValueChange(key)}
         selectedKey={selectedComplianceValueId.current}
-        isDisabled={disableLinks}
       >
         {dropdownOptions}
       </Picker>
@@ -907,7 +892,6 @@ const ALMCompliance = (props: any) => {
                 onClick={(e: any) => showDetailView(e, ALL_DEADLINES, false)}
                 data-automationid={`${ALL_DEADLINES}-button`}
                 className={`${ALL_DEADLINES}-button`}
-                disabled={disableLinks}
               >
                 <span className={getClassName(ALL_DEADLINES)}>
                   {GetTranslationsReplaced(
@@ -928,7 +912,6 @@ const ALMCompliance = (props: any) => {
                 title={GetTranslation('cpw.overdue.legend.tooltip', true)}
                 data-automationid={`${OVERDUE}-button`}
                 className={`${OVERDUE}-button`}
-                disabled={disableLinks}
               >
                 <span
                   className={styles.categoryIcon}
@@ -948,7 +931,6 @@ const ALMCompliance = (props: any) => {
                 title={GetTranslation('cpw.upcoming.legend.tooltip', true)}
                 data-automationid={`${UPCOMING}-button`}
                 className={`${UPCOMING}-button`}
-                disabled={disableLinks}
               >
                 <span
                   className={styles.categoryIcon}
@@ -972,7 +954,6 @@ const ALMCompliance = (props: any) => {
                 title={GetTranslation('cpw.ontrack.legend.tooltip', true)}
                 data-automationid={`${ONTRACK}-button`}
                 className={`${ONTRACK}-button`}
-                disabled={disableLinks}
               >
                 <span
                   className={styles.categoryIcon}
@@ -1027,7 +1008,6 @@ const ALMCompliance = (props: any) => {
               onClick={handleSessionsListBack}
               aria-label={GetTranslation('cpw.back.button.aria.label', true)}
               data-automationid="detail-card-backButton"
-              disabled={disableLinks}
             >
               <div className={styles.leftArrow}></div>
             </button>
@@ -1109,6 +1089,17 @@ const ALMCompliance = (props: any) => {
   const widgetDescription = GetTranslation(`${widget.id}.description`);
   const parentContainerClass = `${styles.parentContainer} ${isCustomPage ? '' : styles.parentContainerWithGap}`;
 
+  const renderContent = () => {
+    if (fetchingData) {
+      return (
+        <div className={styles.loadingContainer}>
+          <ALMWidgetLoader />
+        </div>
+      );
+    }
+    return isSingleCompliance() ? renderSingleViewCompliance() : renderDoubleViewCompliance();
+  };
+
   return (
     <ALMErrorBoundary>
       <section ref={isCustomPage ? sectionRef : undefined} id={widgetId}>
@@ -1139,7 +1130,9 @@ const ALMCompliance = (props: any) => {
               {widgetTitle}
             </h2>
           )}
-          {isSingleCompliance() ? renderSingleViewCompliance() : renderDoubleViewCompliance()}
+          <div className={styles.contentContainer} style={{ height: `${CARD_HEIGHT}px` }}>
+            {renderContent()}
+          </div>
         </div>
       </section>
     </ALMErrorBoundary>

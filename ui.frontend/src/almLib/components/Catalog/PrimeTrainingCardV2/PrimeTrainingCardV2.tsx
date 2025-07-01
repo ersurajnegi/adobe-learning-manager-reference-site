@@ -56,6 +56,7 @@ import {
   OTHER,
   VIEW,
   HUNDERED_PERCENT,
+  JAVASCRIPT_VOID_0,
 } from '../../../utils/constants';
 import { InvocationType, getExtension } from '../../../utils/native-extensibility';
 import {
@@ -883,7 +884,7 @@ const PrimeTrainingCardV2: React.FC<{
             className={`${styles.buttonTransparent} ${
               loadingType === LOADING_TYPE.saveUnsave ? styles.hidden : ''
             }`}
-            onClick={() => handleClickWithDisableCheck(addBookmarkHandler(false))}
+            onClick={handleClickWithDisableCheck(() => addBookmarkHandler(false))}
             data-automationid={`${name}-save`}
             aria-label={saveLabel}
             title={saveLabel}
@@ -989,7 +990,7 @@ const PrimeTrainingCardV2: React.FC<{
             <a
               tabIndex={widget?.attributes?.disableLinks || showExtraActions ? -1 : 0}
               id="title"
-              href={getTrainingLink(training.id, account.id)}
+              href={disableLinks ? JAVASCRIPT_VOID_0 : getTrainingLink(training.id, account.id)}
               className={styles.title}
               data-automationid={`${name}-title`}
               onClick={handleClickWithDisableCheck(cardClickHandler)}

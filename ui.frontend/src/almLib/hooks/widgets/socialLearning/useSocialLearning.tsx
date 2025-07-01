@@ -22,6 +22,7 @@ export function useSocialLearning() {
   const [posts, setPosts] = useState<any[]>([]);
   const [showExploreBox, setShowExploreBox] = useState(false);
   const [emptyView, setEmptyView] = useState(false);
+  const [fetchingData, setFetchingData] = useState(true);
 
   useEffect(() => {
     const fetchPostData = async () => {
@@ -29,6 +30,8 @@ export function useSocialLearning() {
         await getPosts();
       } catch (e) {
         console.log(e);
+      } finally {
+        setFetchingData(false);
       }
     };
     fetchPostData();
@@ -68,5 +71,6 @@ export function useSocialLearning() {
     posts,
     showExploreBox,
     emptyView,
+    fetchingData,
   };
 }

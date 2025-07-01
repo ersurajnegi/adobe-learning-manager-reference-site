@@ -352,3 +352,5 @@ export const WIDGET_SOURCE = {
 
 export const PIXEL_SYMBOL = 'px';
 export const NOT_APPLICABLE = 'N/A';
+export const EMPTY_STRING = '';
+export const JAVASCRIPT_VOID_0 = 'javascript:void(0)';

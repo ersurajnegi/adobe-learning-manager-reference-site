@@ -29,10 +29,10 @@ const ALMCategoryCard = ({
     navigateToCustomPage,
   } = useCategoryCard({ item, source, hideImage });
 
-  const cardId = `category-card-${id}`;
-  const cardImageId = `category-card-image-${id}`;
-  const cardTitleId = `category-card-title-${id}`;
-  const cardDescriptionId = `category-card-description-${id}`;
+  const cardId = `category-card-${name}`;
+  const cardImageId = `category-card-image-${name}`;
+  const cardTitleId = `category-card-title-${name}`;
+  const cardDescriptionId = `category-card-description-${name}`;
 
   const handleCardClick = () => {
     if (!disableLinks) {

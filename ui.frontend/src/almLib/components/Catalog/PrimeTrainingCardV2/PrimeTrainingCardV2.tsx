@@ -479,7 +479,7 @@ const PrimeTrainingCardV2: React.FC<{
     );
   };
   const getSkillsOrPRLContainer = () => {
-    if (showSkills) {
+    if (showSkills && showSkillsInfo) {
       const skill = skillNames ? splitStringIntoArray(skillNames)[0] : '';
       const skillLabel = `${GetTranslation('alm.catalog.filter.skills.label', true)}: ${skill}`;
       if (skill) {
@@ -981,18 +981,16 @@ const PrimeTrainingCardV2: React.FC<{
           aria-hidden={undoContainerType ? true : false}
         >
           {/* SKILLS Row starts */}
-          {(showSkillsInfo || showRatingInfo) && (
+          {((showPRLInfo || showSkillsInfo) || showRatingInfo) && (
             <div
               className={styles.skillsContainer}
               data-automationid={`${name}-skillsRatingContainer`}
             >
-              {showSkillsInfo && (
                 <div className={styles.skills} data-automationid={`${name}-skillsContainer`}>
                   {getSkillsOrPRLContainer()}
                 </div>
-              )}
               {showRatingInfo && showRating && ratingTemplate}
-              {showEffectivenessIndex && getEffectivenessIndexTemplate()}
+              {showRatingInfo && showEffectivenessIndex && getEffectivenessIndexTemplate()}
             </div>
           )}
           {/* SKILLS Row ENDS */}

@@ -201,9 +201,9 @@ const PrimeTrainingCardV2: React.FC<{
   const ratingTemplate = useRatingsTemplate(styles, formatMessage, training);
   const isJobAid = training.loType === JOBAID;
   const classForAddOrRemoveFromList = loadingType === LOADING_TYPE.enroll ? styles.hidden : '';
-  const actionButtonId = `actionButton-${name}-${widget?.type}`;
+  const actionButtonId = `actionButton-${name}-${widget?.type || ''}`;
 
-  const templateConfig = JSON.parse(account?.templatesConfig) as PrimeTemplateConfig;
+  const templateConfig = JSON.parse(account?.templatesConfig || '{}') as PrimeTemplateConfig;
 
   const {
     showSkillsInfo,
@@ -912,7 +912,11 @@ const PrimeTrainingCardV2: React.FC<{
           aria-hidden={undoContainerType ? true : false}
         >
           <div className={styles.imageContainer} style={{ ...cardBgStyle }}>
-            {showFormatInfo && formatLabel && <div className={styles.loFormat} data-automationid={`${name}-format`}>{formatLabel}</div>}
+            {showFormatInfo && formatLabel && (
+              <div className={styles.loFormat} data-automationid={`${name}-format`}>
+                {formatLabel}
+              </div>
+            )}
             {showPrice && (
               <div className={`${styles.loFormat} ${formatLabel ? styles.price : ''}`}>
                 {getFormattedPrice(training.price)}
@@ -978,8 +982,15 @@ const PrimeTrainingCardV2: React.FC<{
         >
           {/* SKILLS Row starts */}
           {(showSkillsInfo || showRatingInfo) && (
-            <div className={styles.skillsContainer} data-automationid={`${name}-skillsRatingContainer`}>
-              {showSkillsInfo && <div className={styles.skills} data-automationid={`${name}-skillsContainer`}>{getSkillsOrPRLContainer()}</div>}
+            <div
+              className={styles.skillsContainer}
+              data-automationid={`${name}-skillsRatingContainer`}
+            >
+              {showSkillsInfo && (
+                <div className={styles.skills} data-automationid={`${name}-skillsContainer`}>
+                  {getSkillsOrPRLContainer()}
+                </div>
+              )}
               {showRatingInfo && showRating && ratingTemplate}
               {showEffectivenessIndex && getEffectivenessIndexTemplate()}
             </div>
@@ -1027,7 +1038,10 @@ const PrimeTrainingCardV2: React.FC<{
           {/* Action Button starts */}
           {showEnrollAction && (
             <>
-              <div className={`${styles.actionContainer} ${styles.justifyContentEnd}`} data-automationid={`${name}-actionContainer`}>
+              <div
+                className={`${styles.actionContainer} ${styles.justifyContentEnd}`}
+                data-automationid={`${name}-actionContainer`}
+              >
                 {!isJobAid && actionText && (
                   <button
                     className={styles.actionButton}

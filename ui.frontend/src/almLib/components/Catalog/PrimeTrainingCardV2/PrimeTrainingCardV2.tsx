@@ -201,9 +201,9 @@ const PrimeTrainingCardV2: React.FC<{
   const ratingTemplate = useRatingsTemplate(styles, formatMessage, training);
   const isJobAid = training.loType === JOBAID;
   const classForAddOrRemoveFromList = loadingType === LOADING_TYPE.enroll ? styles.hidden : '';
-  const actionButtonId = `actionButton-${name}-${widget?.type}`;
+  const actionButtonId = `actionButton-${name}-${widget?.type || ''}`;
 
-  const templateConfig = JSON.parse(account?.templatesConfig as string) as PrimeTemplateConfig;
+  const templateConfig = JSON.parse(account?.templatesConfig || '{}') as PrimeTemplateConfig;
 
   const {
     showSkillsInfo,

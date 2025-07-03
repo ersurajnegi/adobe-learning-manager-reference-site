@@ -24,6 +24,7 @@ import {
   PrimeLearningObjectInstance,
   PrimeRecommendations,
   PrimeUser,
+  PrimeTemplateConfig,
 } from '../../../models/PrimeModels';
 import { convertSecondsToHourAndMinsText, modifyTimeDDMMYY } from '../../../utils/dateTime';
 import {
@@ -200,7 +201,22 @@ const PrimeTrainingCardV2: React.FC<{
   const ratingTemplate = useRatingsTemplate(styles, formatMessage, training);
   const isJobAid = training.loType === JOBAID;
   const classForAddOrRemoveFromList = loadingType === LOADING_TYPE.enroll ? styles.hidden : '';
-  const actionButtonId = `actionButton-${name}-${widget?.type}`;
+  const actionButtonId = `actionButton-${name}-${widget?.type || ''}`;
+
+  const templateConfig = JSON.parse(account?.templatesConfig || '{}') as PrimeTemplateConfig;
+
+  const {
+    showSkillsInfo,
+    showRatingInfo,
+    showFormatInfo,
+    showDurationInfo,
+    showEnrollAction,
+    showAddToMyLearningAction,
+    showPublishedDueDateInfo,
+    showDescriptionInfo,
+    showAuthorNameInfo,
+    showSaveAction,
+  } = templateConfig?.loCardConfig || {};
 
   const formatLabel = useMemo(() => {
     return format ? GetTranslation(`${formatMap[format]}`, true) : '';
@@ -463,7 +479,7 @@ const PrimeTrainingCardV2: React.FC<{
     );
   };
   const getSkillsOrPRLContainer = () => {
-    if (showSkills) {
+    if (showSkills && showSkillsInfo) {
       const skill = skillNames ? splitStringIntoArray(skillNames)[0] : '';
       const skillLabel = `${GetTranslation('alm.catalog.filter.skills.label', true)}: ${skill}`;
       if (skill) {
@@ -896,13 +912,17 @@ const PrimeTrainingCardV2: React.FC<{
           aria-hidden={undoContainerType ? true : false}
         >
           <div className={styles.imageContainer} style={{ ...cardBgStyle }}>
-            {formatLabel && <div className={styles.loFormat} data-automationid={`${name}-format`}>{formatLabel}</div>}
+            {showFormatInfo && formatLabel && (
+              <div className={styles.loFormat} data-automationid={`${name}-format`}>
+                {formatLabel}
+              </div>
+            )}
             {showPrice && (
               <div className={`${styles.loFormat} ${formatLabel ? styles.price : ''}`}>
                 {getFormattedPrice(training.price)}
               </div>
             )}
-            {duration ? (
+            {showDurationInfo && duration ? (
               <div
                 className={`${styles.duration} ${progressBarClass}`}
                 data-automationid={`${name}-duration`}
@@ -932,17 +952,18 @@ const PrimeTrainingCardV2: React.FC<{
             {/* Matching Parameters ends */}
 
             {/* Description Starts */}
-            <p
-              className={`${styles.description} ${showPRLInfo ? styles.descriptionWithParams : ''}`}
-              data-automationid={`${name}-description`}
-            >
-              {/* ${styles.descriptionWithParam */}
-              {description || overview}
-            </p>
+            {showDescriptionInfo && (
+              <p
+                className={`${styles.description} ${showPRLInfo ? styles.descriptionWithParams : ''}`}
+                data-automationid={`${name}-description`}
+              >
+                {description || overview}
+              </p>
+            )}
             {/* Description Ends */}
 
             {/* Due/Published Date Starts */}
-            {dueDateorPublishedDate.translationKey && (
+            {showPublishedDueDateInfo && dueDateorPublishedDate.translationKey && (
               <p
                 className={styles.dateText}
                 id={dueDateorPublishedDate.id}
@@ -960,11 +981,18 @@ const PrimeTrainingCardV2: React.FC<{
           aria-hidden={undoContainerType ? true : false}
         >
           {/* SKILLS Row starts */}
-          <div className={styles.skillsContainer} data-automationid={`${name}-skillsRatingContainer`}>
-            <div className={styles.skills} data-automationid={`${name}-skillsContainer`}>{getSkillsOrPRLContainer()}</div>
-            {showRating && ratingTemplate}
-            {showEffectivenessIndex && getEffectivenessIndexTemplate()}
-          </div>
+          {((showPRLInfo || showSkillsInfo) || showRatingInfo) && (
+            <div
+              className={styles.skillsContainer}
+              data-automationid={`${name}-skillsRatingContainer`}
+            >
+                <div className={styles.skills} data-automationid={`${name}-skillsContainer`}>
+                  {getSkillsOrPRLContainer()}
+                </div>
+              {showRatingInfo && showRating && ratingTemplate}
+              {showRatingInfo && showEffectivenessIndex && getEffectivenessIndexTemplate()}
+            </div>
+          )}
           {/* SKILLS Row ENDS */}
 
           {/* Title Row Starts */}
@@ -981,24 +1009,26 @@ const PrimeTrainingCardV2: React.FC<{
               {name}
             </a>
             {isJobAid && jobAidIconTemplate()}
-            {!isJobAid && !enrollment && getIconTemplate()}
-            {showBookmark && showBookmarkHTML()}
+            {showAddToMyLearningAction && !isJobAid && !enrollment && getIconTemplate()}
+            {showSaveAction && showBookmark && showBookmarkHTML()}
           </div>
           {/* Title Row Ends */}
           {/* Author Row Starts */}
-          {!isJobAid && showAuthorInfo && authorName && (
+          {showAuthorNameInfo && (
             <div className={styles.authorContainer}>
-              <span
-                className={styles.authorName}
-                data-automationid={`primelxp-authorName-${authorName}`}
-              >
-                {formatMessage(
-                  {
-                    id: 'alm.card.by.author',
-                  },
-                  { 0: authorName }
-                )}
-              </span>
+              {!isJobAid && showAuthorInfo && authorName && (
+                <span
+                  className={styles.authorName}
+                  data-automationid={`primelxp-authorName-${authorName}`}
+                >
+                  {formatMessage(
+                    {
+                      id: 'alm.card.by.author',
+                    },
+                    { 0: authorName }
+                  )}
+                </span>
+              )}
             </div>
           )}
           {/* Author Row Ends */}
@@ -1006,86 +1036,93 @@ const PrimeTrainingCardV2: React.FC<{
           {showRecommendedReason && getRecoReasonTemplate()}
           {/* Recommend reason row ends */}
           {/* Action Button starts */}
-          <div className={`${styles.actionContainer} ${styles.justifyContentEnd}`} data-automationid={`${name}-actionContainer`}>
-            {!isJobAid && actionText && (
-              <button
-                className={styles.actionButton}
-                onClick={handleClickWithDisableCheck(actionClickHandler)}
-                data-automationid={
-                  widget?.type === WidgetTypeNew.MYLEARNING
-                    ? `${name}-${CONTINUE}`
-                    : `${name}-${VIEW}`
-                }
-                id={actionButtonId}
-                aria-label={`${actionText} ${trainingTypeLabel} ${name}`}
-                disabled={showExtraActions}
+          {showEnrollAction && (
+            <>
+              <div
+                className={`${styles.actionContainer} ${styles.justifyContentEnd}`}
+                data-automationid={`${name}-actionContainer`}
               >
-                {actionText}
-              </button>
-            )}
-            {isJobAid && (
-              <button
-                className={styles.actionButton}
-                onClick={handleClickWithDisableCheck(jobAidActionHandler)}
-                data-automationid={`jobAid- ${name}`}
-                id={actionButtonId}
-                disabled={showExtraActions}
-              >
-                {GetTranslation('alm.jobAid.view.button')}
-              </button>
-            )}
-            {(showDownloadButtonForJobAid || showDontRecommend) && (
-              <button
-                className={styles.showExtraOptions}
-                onClick={handleClickWithDisableCheck(toggleExtraActions)}
-                data-automationid={`${name}-extraOptions`}
-                disabled={showExtraActions}
-              >
-                {<MoreVertical />}
-              </button>
-            )}
-          </div>
-
-          {/* Action Button ends */}
-          {/* Extra Action starts */}
-
-          {showExtraActions && (
-            <div className={styles.extraActionsDummyContainer}>
-              <div className={styles.blurContainer}></div>
-              <div className={styles.extraActionsContainer} ref={extraActionsContainerRef}>
-                {showDontRecommend && (
+                {!isJobAid && actionText && (
                   <button
-                    onClick={handleClickWithDisableCheck(blockLORecommendationHandler)}
-                    data-automationid={`${name}-dontRecommend`}
-                    className={styles.extraActions}
+                    className={styles.actionButton}
+                    onClick={handleClickWithDisableCheck(actionClickHandler)}
+                    data-automationid={
+                      widget?.type === WidgetTypeNew.MYLEARNING
+                        ? `${name}-${CONTINUE}`
+                        : `${name}-${VIEW}`
+                    }
+                    id={actionButtonId}
+                    aria-label={`${actionText} ${trainingTypeLabel} ${name}`}
+                    disabled={showExtraActions}
                   >
-                    {JOBAID_ICON_REMOVE('--prime-color-link')}
-                    <span className={styles.extraActionsText}>
-                      {GetTranslation('text.dontRecommendThis')}
-                    </span>
+                    {actionText}
                   </button>
                 )}
-                {showDownloadButtonForJobAid && (
+                {isJobAid && (
                   <button
-                    title={downloadLabel}
-                    onClick={handleClickWithDisableCheck(handleClickForJobAidDownload)}
-                    className={styles.extraActions}
+                    className={styles.actionButton}
+                    onClick={handleClickWithDisableCheck(jobAidActionHandler)}
+                    data-automationid={`jobAid- ${name}`}
+                    id={actionButtonId}
+                    disabled={showExtraActions}
                   >
-                    {DOWNLOAD_ICON_ROUNDED()}
-                    <span className={styles.extraActionsText}>
-                      {GetTranslation('alm.text.download')}
-                    </span>
+                    {GetTranslation('alm.jobAid.view.button')}
+                  </button>
+                )}
+                {(showDownloadButtonForJobAid || showDontRecommend) && (
+                  <button
+                    className={styles.showExtraOptions}
+                    onClick={handleClickWithDisableCheck(toggleExtraActions)}
+                    data-automationid={`${name}-extraOptions`}
+                    disabled={showExtraActions}
+                  >
+                    {<MoreVertical />}
                   </button>
                 )}
               </div>
-              <button
-                className={styles.showExtraOptions}
-                onClick={handleClickWithDisableCheck(toggleExtraActions)}
-                data-automationid={`${name}-extraOptions`}
-              >
-                {<MoreVertical />}
-              </button>
-            </div>
+
+              {/* Action Button ends */}
+              {/* Extra Action starts */}
+
+              {showExtraActions && (
+                <div className={styles.extraActionsDummyContainer}>
+                  <div className={styles.blurContainer}></div>
+                  <div className={styles.extraActionsContainer} ref={extraActionsContainerRef}>
+                    {showDontRecommend && (
+                      <button
+                        onClick={handleClickWithDisableCheck(blockLORecommendationHandler)}
+                        data-automationid={`${name}-dontRecommend`}
+                        className={styles.extraActions}
+                      >
+                        {JOBAID_ICON_REMOVE('--prime-color-link')}
+                        <span className={styles.extraActionsText}>
+                          {GetTranslation('text.dontRecommendThis')}
+                        </span>
+                      </button>
+                    )}
+                    {showDownloadButtonForJobAid && (
+                      <button
+                        title={downloadLabel}
+                        onClick={handleClickWithDisableCheck(handleClickForJobAidDownload)}
+                        className={styles.extraActions}
+                      >
+                        {DOWNLOAD_ICON_ROUNDED()}
+                        <span className={styles.extraActionsText}>
+                          {GetTranslation('alm.text.download')}
+                        </span>
+                      </button>
+                    )}
+                  </div>
+                  <button
+                    className={styles.showExtraOptions}
+                    onClick={handleClickWithDisableCheck(toggleExtraActions)}
+                    data-automationid={`${name}-extraOptions`}
+                  >
+                    {<MoreVertical />}
+                  </button>
+                </div>
+              )}
+            </>
           )}
           {/* Extra Action ends */}
         </div>

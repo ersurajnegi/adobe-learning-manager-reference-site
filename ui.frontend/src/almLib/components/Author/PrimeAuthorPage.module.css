@@ -67,7 +67,6 @@
 .loCard {
   width: var(--prime-card-width);
   padding: 0 10px;
-  height: var(--prime-card-height);
   display: flex;
   flex-direction: column;
   text-align: left;

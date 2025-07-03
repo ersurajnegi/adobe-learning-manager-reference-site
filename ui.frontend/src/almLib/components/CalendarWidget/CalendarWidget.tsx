@@ -5,7 +5,7 @@ import {
   GetTranslationsReplaced,
 } from '../../utils/translationService';
 import { FILTER_ICON, EMPTY_STATE_CARD } from '../../utils/inline_svg';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import { useCalendar } from '../../hooks/widgets/calendar/useCalendar';
 import { getALMUser, getWidgetConfig } from '../../utils/global';
 import { ONE_DAY, add, diffBetweenDates, isAfter } from '../../utils/widgets/dates';
@@ -33,6 +33,7 @@ import { CARD_HEIGHT } from '../../utils/widgets/common';
 import { ALMErrorBoundary } from '../Common/ALMErrorBoundary';
 import { INSTANCE_CARD_BACKGROUND_SIZE, WAITING } from '../../utils/constants';
 import ALMStripWidgetHeader from '../CustomPages/ALMStripWidgetHeader/ALMStripWidgetHeader';
+import ALMWidgetLoader from '../CustomPages/ALMWidgetLoader/ALMWidgetLoader';
 
 //hook - look for prime config in url/ send message to parent for the config
 
@@ -66,7 +67,7 @@ const CalendarWidget = (props: any) => {
 
   const { locale, formatMessage } = useIntl();
 
-  const { config, getCPrimeCalendarData, getCities } = useCalendar(widget);
+  const { config, getCPrimeCalendarData, getCities, fetchingData } = useCalendar(widget);
   const [month, setMonth] = useState(new Date().getMonth());
   const [year, setYear] = useState(new Date().getFullYear());
   const [detailViewTemplate, setDetailViewTemplate] = useState<JSX.Element[]>([]);
@@ -131,22 +132,19 @@ const CalendarWidget = (props: any) => {
   }, [doRefresh]);
 
   useEffect(() => {
-    // connected callback
-    document.addEventListener('keydown', keydown);
-
-    return () => {
-      // disconnected callback
-      document.removeEventListener('keydown', keydown);
-    };
-  }, []);
-  useEffect(() => {
     if (enrolledSessionsRef.current) {
       enrolledSessionsRef.current.focus();
     }
   }, [singleCalendarView, doubleCalendarView]);
 
+  // getActiveElement to be scoped to current calendar
   const getActiveElement = () => {
-    return document.activeElement;
+    const activeElement = document.activeElement;
+    // Check if the active element is within this calendar instance
+    if (calendarContainerRef.current && activeElement) {
+      return calendarContainerRef.current.contains(activeElement as Node) ? activeElement : null;
+    }
+    return null;
   };
 
   // Helper functions to abstract calendar container DOM operations
@@ -312,7 +310,13 @@ const CalendarWidget = (props: any) => {
     }
   };
 
-  const keydown = (event: any) => {
+  const keydown = useCallback((event: any) => {
+    // Only handle keyboard events if the active element is within this calendar
+    const activeElement = getActiveElement();
+    if (!activeElement) {
+      return;
+    }
+
     const allCourseLinks = getDetailViewLinks();
     if (event.key === 'Escape') {
       if (lastFocusedDayElement) {
@@ -329,8 +333,8 @@ const CalendarWidget = (props: any) => {
     } else if (
       event.shiftKey &&
       event.key === 'Tab' &&
-      getActiveElement() &&
-      getActiveElement() === allCourseLinks?.[0]
+      activeElement &&
+      activeElement === allCourseLinks?.[0]
     ) {
       event.preventDefault();
       event.stopPropagation();
@@ -338,8 +342,8 @@ const CalendarWidget = (props: any) => {
     } else if (
       !event.shiftKey &&
       event.key === 'Tab' &&
-      getActiveElement() &&
-      getActiveElement() === allCourseLinks?.[allCourseLinks.length - 1]
+      activeElement &&
+      activeElement === allCourseLinks?.[allCourseLinks.length - 1]
     ) {
       event.preventDefault();
       event.stopPropagation();
@@ -353,7 +357,21 @@ const CalendarWidget = (props: any) => {
     } else if (event.key === 'ArrowLeft') {
       handleArrowKeys(event, 1, true);
     }
-  };
+  }, [lastFocusedDayElement, noOfCards, sessionsForTheCurrentMonth]);
+
+  useEffect(() => {
+    // connected callback - scope to calendar container
+    const calendarContainer = calendarContainerRef.current;
+    if (calendarContainer) {
+      calendarContainer.addEventListener('keydown', keydown);
+    }
+
+    return () => {
+      if (calendarContainer) {
+        calendarContainer.removeEventListener('keydown', keydown);
+      }
+    };
+  }, [keydown]);
 
   const makeDetailViewNonTabable = () => {
     const selector = `.${styles.loLink}`;
@@ -507,7 +525,6 @@ const CalendarWidget = (props: any) => {
                     data-of-day={date}
                     aria-label={ariaLabel}
                     aria-pressed="false"
-                    disabled={disableLinks}
                   >
                     <span
                       className={`${styles.calendarDayDouble} ${calendarDayClass}`}
@@ -543,7 +560,6 @@ const CalendarWidget = (props: any) => {
                           ? 0
                           : -1
                   }
-                  disabled={disableLinks}
                 >
                   <span className={calendarDayClass} aria-hidden="true">
                     {day}
@@ -976,7 +992,6 @@ const CalendarWidget = (props: any) => {
             onClick={() => generatePreviousMonth(true)}
             className={styles.previousMonth}
             data-automationid="calendar-previous-month"
-            disabled={disableLinks}
           >
             <div className={styles.leftArrow}></div>
           </button>
@@ -998,7 +1013,6 @@ const CalendarWidget = (props: any) => {
             onClick={() => generateNextMonth(true)}
             id={styles.nextMonth}
             data-automationid="nextMonth"
-            disabled={disableLinks}
           >
             <div className={styles.rightArrow}></div>
           </button>
@@ -1024,7 +1038,6 @@ const CalendarWidget = (props: any) => {
             onClick={() => handleFilterClick(CALENDAR_VIEWS.FILTER)}
             id="calendar-filter-sessions"
             data-automationid="calendar-filter-sessions"
-            disabled={disableLinks}
           >
             <span className={`${styles.filterIcon} ${isFilterApplied ? styles.dot : ''}`}>
               {FILTER_ICON()}
@@ -1056,7 +1069,6 @@ const CalendarWidget = (props: any) => {
               aria-label={GetTranslation('cw.aria.label.pre.month')}
               onClick={() => handleSessionsListBack()}
               data-automationid="calendar-previous-month"
-              disabled={disableLinks}
             >
               <div className={styles.leftArrow}></div>
             </button>
@@ -1267,6 +1279,18 @@ const CalendarWidget = (props: any) => {
   const calendarStr = GetTranslation('calendar');
   const heading = GetTranslation(`${widgetId}.title`);
   const widgetDescription = GetTranslation(`${widgetId}.description`);
+
+  const renderContent = () => {
+    if (fetchingData) {
+      return (
+        <div className={styles.loadingContainer}>
+          <ALMWidgetLoader />
+        </div>
+      );
+    }
+    return isSingleCalender ? renderSingleViewCalendar() : renderDoubleViewCalendar();
+  };
+
   return (
     <ALMErrorBoundary>
       <section ref={calendarContainerRef} id={widgetId} className={styles.container}>
@@ -1291,8 +1315,8 @@ const CalendarWidget = (props: any) => {
             {calendarStr}
           </h2>
         )}
-        <div ref={isCustomPage ? sectionRef : undefined}>
-          {isSingleCalender ? renderSingleViewCalendar() : renderDoubleViewCalendar()}
+        <div ref={isCustomPage ? sectionRef : undefined} className={styles.contentContainer} style={{height: `${cardHeight}px`}}>
+          {renderContent()}
         </div>
       </section>
     </ALMErrorBoundary>

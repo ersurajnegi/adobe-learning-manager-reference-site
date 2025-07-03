@@ -66,3 +66,7 @@ governing permissions and limitations under the License.
 .catalogCard {
   background-color: var(--lxp-nc4);
 }
+
+.coursePathWidgetContainer {
+  position: relative;
+}

@@ -94,6 +94,7 @@ export const useCompliance = (
   complianceLabelDefaultValueId = ''
 ) => {
   const [almAlert] = useAlert();
+  const [fetchingData, setFetchingData] = useState(true);
 
   // Instance-specific loading state to prevent interference between multiple widgets
   const [isLoading, setIsLoading] = useState<Record<string, boolean>>({
@@ -234,91 +235,95 @@ export const useCompliance = (
 
   // First call to get compliance data
   async function getCPrimeComplianceData() {
-    const params: QueryParams = {};
-    params['filter.loTypes'] = 'course,learningProgram,certification';
-    params['filter.hasDeadline'] = true;
-    params['filter.completed'] = false;
-    params['filter.states'] = 'active';
-    params['sort'] = 'dueDate';
-    params['page[limit]'] = 100;
-    params['includeHierarchicalEnrollments'] = true;
-
-    let response: any = await RestAdapter.get({
-      url: `${getALMConfig().primeApiURL}/enrollments`,
-      params: params,
-    });
-    let nextLink;
     try {
-      const parsedResponse = JSON.parse(response);
-      response = JSON.stringify(parsedResponse);
-      nextLink = parsedResponse.links.next;
-    } catch (error) {}
-    let enrollmentList: PrimeLearningObjectInstanceEnrollment[] = JsonApiParse(
-      response
-      // WidgetType.COMPLIANCE
-    ).learningObjectInstanceEnrollmentList;
+      const params: QueryParams = {};
+      params['filter.loTypes'] = 'course,learningProgram,certification';
+      params['filter.hasDeadline'] = true;
+      params['filter.completed'] = false;
+      params['filter.states'] = 'active';
+      params['sort'] = 'dueDate';
+      params['page[limit]'] = 100;
+      params['includeHierarchicalEnrollments'] = true;
 
-    // fetching next 100 enrollments if present
-    if (nextLink && nextLink !== '') {
-      const newUrl = new URL(nextLink);
-      const pageCursor = newUrl.searchParams.get('page[cursor]');
-      if (pageCursor) {
-        params['page[cursor]'] = pageCursor;
-      }
-
-      let nextResponse: any = await RestAdapter.get({
+      let response: any = await RestAdapter.get({
         url: `${getALMConfig().primeApiURL}/enrollments`,
         params: params,
       });
+      let nextLink;
       try {
-        const parsedResponse = JSON.parse(nextResponse);
-        nextResponse = JSON.stringify(parsedResponse);
+        const parsedResponse = JSON.parse(response);
+        response = JSON.stringify(parsedResponse);
         nextLink = parsedResponse.links.next;
       } catch (error) {}
+      let enrollmentList: PrimeLearningObjectInstanceEnrollment[] = JsonApiParse(
+        response
+        // WidgetType.COMPLIANCE
+      ).learningObjectInstanceEnrollmentList;
 
-      const nextEnrollments: PrimeLearningObjectInstanceEnrollment[] =
-        JsonApiParse(nextResponse).learningObjectInstanceEnrollmentList || [];
+      // fetching next 100 enrollments if present
+      if (nextLink && nextLink !== '') {
+        const newUrl = new URL(nextLink);
+        const pageCursor = newUrl.searchParams.get('page[cursor]');
+        if (pageCursor) {
+          params['page[cursor]'] = pageCursor;
+        }
 
-      enrollmentList = [...enrollmentList, ...nextEnrollments];
-    }
+        let nextResponse: any = await RestAdapter.get({
+          url: `${getALMConfig().primeApiURL}/enrollments`,
+          params: params,
+        });
+        try {
+          const parsedResponse = JSON.parse(nextResponse);
+          nextResponse = JSON.stringify(parsedResponse);
+          nextLink = parsedResponse.links.next;
+        } catch (error) {}
 
-    const areEnrollmentsMoreThan200 = nextLink ? 'true' : 'false';
-    setAreEnrollmentsAboveThreshold(areEnrollmentsMoreThan200);
+        const nextEnrollments: PrimeLearningObjectInstanceEnrollment[] =
+          JsonApiParse(nextResponse).learningObjectInstanceEnrollmentList || [];
 
-    let overdueCount = 0;
-    let upcomingCount = 0;
-    let onTrackCount = 0;
-    const newComplianceData = { ...complianceDataOriginal };
-
-    enrollmentList?.forEach((enrollment: PrimeLearningObjectInstanceEnrollment) => {
-      const category = getDeadlineCategory(enrollment.completionDeadline);
-
-      if (category === OVERDUE) {
-        overdueCount++;
-        newComplianceData.OVERDUE.enrollmentIds.push(enrollment.id);
-      } else if (category === UPCOMING) {
-        upcomingCount++;
-        newComplianceData.UPCOMING.enrollmentIds.push(enrollment.id);
-      } else {
-        onTrackCount++;
-        newComplianceData.ONTRACK.enrollmentIds.push(enrollment.id);
+        enrollmentList = [...enrollmentList, ...nextEnrollments];
       }
-    });
 
-    // reverse order of completion deadline for overdue
-    newComplianceData.OVERDUE.enrollmentIds.reverse();
+      const areEnrollmentsMoreThan200 = nextLink ? 'true' : 'false';
+      setAreEnrollmentsAboveThreshold(areEnrollmentsMoreThan200);
 
-    newComplianceData.OVERDUE.count = overdueCount;
-    newComplianceData.UPCOMING.count = upcomingCount;
-    newComplianceData.ONTRACK.count = onTrackCount;
+      let overdueCount = 0;
+      let upcomingCount = 0;
+      let onTrackCount = 0;
+      const newComplianceData = { ...complianceDataOriginal };
 
-    setComplianceDataOriginal(newComplianceData);
-    setIsEnrollmentsOverLimit(areEnrollmentsMoreThan200);
+      enrollmentList?.forEach((enrollment: PrimeLearningObjectInstanceEnrollment) => {
+        const category = getDeadlineCategory(enrollment.completionDeadline);
 
-    setAllEnrollmentsDataOriginal(prevState => ({
-      ...prevState,
-      count: enrollmentList ? enrollmentList.length : 0,
-    }));
+        if (category === OVERDUE) {
+          overdueCount++;
+          newComplianceData.OVERDUE.enrollmentIds.push(enrollment.id);
+        } else if (category === UPCOMING) {
+          upcomingCount++;
+          newComplianceData.UPCOMING.enrollmentIds.push(enrollment.id);
+        } else {
+          onTrackCount++;
+          newComplianceData.ONTRACK.enrollmentIds.push(enrollment.id);
+        }
+      });
+
+      // reverse order of completion deadline for overdue
+      newComplianceData.OVERDUE.enrollmentIds.reverse();
+
+      newComplianceData.OVERDUE.count = overdueCount;
+      newComplianceData.UPCOMING.count = upcomingCount;
+      newComplianceData.ONTRACK.count = onTrackCount;
+
+      setComplianceDataOriginal(newComplianceData);
+      setIsEnrollmentsOverLimit(areEnrollmentsMoreThan200);
+
+      setAllEnrollmentsDataOriginal(prevState => ({
+        ...prevState,
+        count: enrollmentList ? enrollmentList.length : 0,
+      }));
+    } finally {
+      setFetchingData(false);
+    }
   }
 
   //////////////////////////// Compliance Category Labels /////////////////////////////
@@ -594,6 +599,7 @@ export const useCompliance = (
     allEnrollmentsData,
     complianceLabelValueDetails,
     isLoading,
+    fetchingData,
     getSelectedCategoryData,
     cpCatagorySelected,
     fetchBatchEnrollments,

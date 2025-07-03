@@ -32,6 +32,7 @@ import { useWidgetLayout } from '../../../hooks/widgets/useWidgetLayout';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
 import { PrimeAccount } from '../../../models/PrimeModels';
 import ALMNoAccessContainer from '../../CustomPages/ALMNoAccessContainer/ALMNoAccessContainer';
+import ALMWidgetLoader from '../../CustomPages/ALMWidgetLoader/ALMWidgetLoader';
 
 const secondsInSevenDays = 604800;
 const HEADER_WIDTH_WITHOUT_EXPLORE_BTN = 230;
@@ -46,7 +47,7 @@ const ALMSocialLearning = (props: any) => {
   }
 
   const { widget, disableLinks = false } = props;
-  const { posts, showExploreBox, emptyView } = useSocialLearning();
+  const { posts, showExploreBox, emptyView, fetchingData } = useSocialLearning();
   const { containerWidth, widgetId, sectionRef } = useWidgetLayout({ widget });
 
   useEffect(() => {
@@ -119,8 +120,134 @@ const ALMSocialLearning = (props: any) => {
     }
   };
 
+  const renderPosts = () => {
+    return (
+      <section className={styles.posts} data-automationid="posts-section">
+        <div className={styles.postsList} data-automationid="social-posts-list">
+          {posts.map((post, index) => {
+            let postText = post.text;
+            if (!postText) {
+              postText = GetTranslation('sharedAFile');
+            }
+            const avatarUrl = post.createdBy.avatarUrl;
+            let showDefaultImg = false;
+            if (!avatarUrl || avatarUrl.includes('default_user_avatar.svg')) {
+              showDefaultImg = true;
+            }
+            const dateUpdatedStr = getTimeAgoString(post.dateUpdated);
+            const isPostDeleted = post.createdBy.state === DELETED;
+            const createdBy = isPostDeleted
+              ? GetTranslation('user.name.anonymous')
+              : post.createdBy.name;
+            return (
+              <a
+                href="#"
+                className={styles.postContainer}
+                key={index}
+                data-automationid={`social-post-${index.toString()}`}
+                style={{
+                  pointerEvents: isSocialLinkDisabled() ? 'none' : 'auto',
+                }}
+                onClick={() => handlePostClick(post)}
+                aria-label={GetTranslationsReplaced('text.viewPost', {
+                  postNum: index + 1,
+                  postedBy: createdBy,
+                })}
+              >
+                <div className={styles.post}>
+                  <div className={styles.metadata}>
+                    <div
+                      className={styles.profile}
+                      data-automationid={`user-profile-${index.toString()}`}
+                    >
+                      {showDefaultImg || isPostDeleted ? (
+                        DEFAULT_USER_AVATAR_SVG(GetTranslation('profilePic'))
+                      ) : (
+                        <ALMImage
+                          altText={GetTranslation('profilePic')}
+                          UNSAFE_className={styles.profileImage}
+                          src={avatarUrl}
+                          defaultImageSrc={DEFAULT_USER_AVATAR}
+                        />
+                      )}
+                    </div>
+
+                    <div className={styles.userInfo}>
+                      <div className={styles.srOnly}>
+                        {GetTranslationReplaced('text.postedBy', createdBy)}
+                      </div>
+                      <div
+                        aria-hidden="true"
+                        data-automationid={`userName-${index.toString()}`}
+                        className={styles.userName}
+                        title={createdBy ? createdBy : GetTranslation('user.name.anonymous')}
+                        style={{
+                          maxWidth: `${dimensions.userName}px`,
+                        }}
+                      >
+                        {createdBy ? createdBy : GetTranslation('user.name.anonymous')}
+                      </div>
+                      <div className={styles.srOnly}>
+                        {GetTranslationReplaced('text.posted', dateUpdatedStr)}
+                      </div>
+                      <div
+                        aria-hidden="true"
+                        className={styles.datePosted}
+                        data-automationid={`updatedOn-${index.toString()}`}
+                      >
+                        {dateUpdatedStr}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div
+                    aria-hidden="true"
+                    data-automationid={`post-text-${index.toString()}`}
+                    title={postText}
+                    className={styles.textBox}
+                  >
+                    {postText}
+                  </div>
+                  <div className={styles.srOnly}>{postText}</div>
+                </div>
+              </a>
+            );
+          })}
+          {showExploreBox && (
+            <div className={styles.explore} data-automationid={`social-explore`}>
+              <p
+                className={styles.exploreBoxConnectPeers}
+                data-automationid="social-explore-message"
+              >
+                {GetTranslation(`social.explore.message1`)}
+              </p>
+              <button
+                onClick={onExploreClick}
+                className={styles.exploreBoxExplore}
+                data-automationid="social-explore-button"
+              >
+                {GetTranslation(`social.explore.message2`, true)}
+              </button>
+            </div>
+          )}
+        </div>
+      </section>
+    );
+  };
+
   const heading = GetTranslation(`${widgetId}.title`);
   const widgetDescription = GetTranslation(`${widgetId}.description`);
+
+  const renderContent = () => {
+    if (fetchingData) {
+      return (
+        <div className={styles.loadingContainer}>
+          <ALMWidgetLoader />
+        </div>
+      );
+    }
+    return emptyView ? renderEmptyCard() : renderPosts();
+  };
 
   return (
     <section id={widgetId} ref={isCustomPage ? sectionRef : undefined}>
@@ -160,121 +287,9 @@ const ALMSocialLearning = (props: any) => {
           role="complementary"
           aria-labelledby="header"
           data-automationid="social-card"
+          className={styles.contentContainer}
         >
-          {!emptyView ? (
-            <section className={styles.posts} data-automationid="posts-section">
-              <div className={styles.postsList} data-automationid="social-posts-list">
-                {posts.map((post, index) => {
-                  let postText = post.text;
-                  if (!postText) {
-                    postText = GetTranslation('sharedAFile');
-                  }
-                  const avatarUrl = post.createdBy.avatarUrl;
-                  let showDefaultImg = false;
-                  if (!avatarUrl || avatarUrl.includes('default_user_avatar.svg')) {
-                    showDefaultImg = true;
-                  }
-                  const dateUpdatedStr = getTimeAgoString(post.dateUpdated);
-                  const isPostDeleted = post.createdBy.state === DELETED;
-                  const createdBy = isPostDeleted
-                    ? GetTranslation('user.name.anonymous')
-                    : post.createdBy.name;
-                  return (
-                    <a
-                      href="#"
-                      className={styles.postContainer}
-                      key={index}
-                      data-automationid={`social-post-${index.toString()}`}
-                      style={{
-                        pointerEvents: isSocialLinkDisabled() ? 'none' : 'auto',
-                      }}
-                      onClick={() => handlePostClick(post)}
-                      aria-label={GetTranslationsReplaced('text.viewPost', {
-                        postNum: index + 1,
-                        postedBy: createdBy,
-                      })}
-                    >
-                      <div className={styles.post}>
-                        <div className={styles.metadata}>
-                          <div
-                            className={styles.profile}
-                            data-automationid={`user-profile-${index.toString()}`}
-                          >
-                            {showDefaultImg || isPostDeleted ? (
-                              DEFAULT_USER_AVATAR_SVG(GetTranslation('profilePic'))
-                            ) : (
-                              <ALMImage
-                                altText={GetTranslation('profilePic')}
-                                UNSAFE_className={styles.profileImage}
-                                src={avatarUrl}
-                                defaultImageSrc={DEFAULT_USER_AVATAR}
-                              />
-                            )}
-                          </div>
-
-                          <div className={styles.userInfo}>
-                            <div className={styles.srOnly}>
-                              {GetTranslationReplaced('text.postedBy', createdBy)}
-                            </div>
-                            <div
-                              aria-hidden="true"
-                              data-automationid={`userName-${index.toString()}`}
-                              className={styles.userName}
-                              title={createdBy ? createdBy : GetTranslation('user.name.anonymous')}
-                              style={{
-                                maxWidth: `${dimensions.userName}px`,
-                              }}
-                            >
-                              {createdBy ? createdBy : GetTranslation('user.name.anonymous')}
-                            </div>
-                            <div className={styles.srOnly}>
-                              {GetTranslationReplaced('text.posted', dateUpdatedStr)}
-                            </div>
-                            <div
-                              aria-hidden="true"
-                              className={styles.datePosted}
-                              data-automationid={`updatedOn-${index.toString()}`}
-                            >
-                              {dateUpdatedStr}
-                            </div>
-                          </div>
-                        </div>
-
-                        <div
-                          aria-hidden="true"
-                          data-automationid={`post-text-${index.toString()}`}
-                          title={postText}
-                          className={styles.textBox}
-                        >
-                          {postText}
-                        </div>
-                        <div className={styles.srOnly}>{postText}</div>
-                      </div>
-                    </a>
-                  );
-                })}
-                {showExploreBox && (
-                  <div className={styles.explore} data-automationid={`social-explore`}>
-                    <p
-                      className={styles.exploreBoxConnectPeers}
-                      data-automationid="social-explore-message"
-                    >
-                      {GetTranslation(`social.explore.message1`)}
-                    </p>
-                    <button
-                      onClick={onExploreClick}
-                      className={styles.exploreBoxExplore}
-                      data-automationid="social-explore-button"
-                    >
-                      {GetTranslation(`social.explore.message2`, true)}
-                    </button>
-                  </div>
-                )}
-              </div>
-            </section>
-          ) : (
-            renderEmptyCard()
-          )}
+          {renderContent()}
         </section>
         {isSocialLinkDisabled()
           ? ''

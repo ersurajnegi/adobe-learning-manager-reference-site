@@ -34,7 +34,7 @@ import {
   WIDGET_HEIGHT,
 } from "../../utils/widgets/common";
 import { ALMErrorBoundary } from "../Common/ALMErrorBoundary";
-import { INSTANCE_CARD_BACKGROUND_SIZE } from "../../utils/constants";
+import { INSTANCE_CARD_BACKGROUND_SIZE, WAITING } from "../../utils/constants";
 
 //hook - look for prime config in url/ send message to parent for the config
 
@@ -632,6 +632,8 @@ const CalendarWidget = (props: any) => {
       }
     }
 
+    const isWaitlisted = entry.course.enrollment?.state === WAITING;
+
     return (
       <div className={styles.loDetail} role="listitem" key={entry.courseName}>
         <div
@@ -684,14 +686,15 @@ const CalendarWidget = (props: any) => {
           <div className={styles.loDescriptionCourseType}>
             {entry.enrolled && entry.enrolledToCourseInstance ? (
               entry.course.enrollment?.state === "PENDING_APPROVAL" ||
-              entry.course.enrollment?.state === "PENDING_ACCEPTANCE" ? (
+              entry.course.enrollment?.state === "PENDING_ACCEPTANCE" ||
+              isWaitlisted ? (
                 <div
                   className={`${styles.loState} ${styles.pending}`}
                   id={`lo-state-${entry.courseName}`}
                   data-automationid={`lo-state-${entry.courseName}`}
                 >
                   <div className={styles.pendingIndicator}></div>
-                  {GetTranslation("cw.session.pending")}
+                  {GetTranslation(isWaitlisted ? "cw.session.waitlisted" : "cw.session.pending")}
                 </div>
               ) : (
                 <div

@@ -346,7 +346,7 @@ governing permissions and limitations under the License.
   display: flex;
   align-items: center;
   padding-top: 2px;
-  width: calc(100% - 12px);
+  width: 100%;
 }
 
 .actionButton {

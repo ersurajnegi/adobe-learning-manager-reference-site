@@ -1085,7 +1085,7 @@ const PrimeTrainingCardV2: React.FC<{
               {/* Extra Action starts */}
 
               {showExtraActions && (
-                <div className={styles.extraActionsDummyContainer}>
+                <div className={styles.extraActionsDummyContainer} data-automationid={`${name}-extraActionsDummyContainer`}>
                   <div className={styles.blurContainer}></div>
                   <div className={styles.extraActionsContainer} ref={extraActionsContainerRef}>
                     {showDontRecommend && (

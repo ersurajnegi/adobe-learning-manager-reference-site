@@ -911,14 +911,14 @@ const PrimeTrainingCardV2: React.FC<{
           className={`${styles.upper} ${undoContainerType ? styles.hidden : ''}`}
           aria-hidden={undoContainerType ? true : false}
         >
-          <div className={styles.imageContainer} style={{ ...cardBgStyle }}>
+          <div className={styles.imageContainer} style={{ ...cardBgStyle }} data-automationid={`${name}-imageContainer`}>
             {showFormatInfo && formatLabel && (
               <div className={styles.loFormat} data-automationid={`${name}-format`}>
                 {formatLabel}
               </div>
             )}
             {showPrice && (
-              <div className={`${styles.loFormat} ${formatLabel ? styles.price : ''}`}>
+              <div className={`${styles.loFormat} ${formatLabel ? styles.price : ''}`} data-automationid={`${name}-price`}>
                 {getFormattedPrice(training.price)}
               </div>
             )}

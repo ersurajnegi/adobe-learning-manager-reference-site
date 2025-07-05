@@ -63,7 +63,7 @@ const ALMCustomPage: React.FC<ALMCustomPageProps> = ({ pageConfig, disableLinks 
     <Provider theme={lightTheme} colorScheme={'light'}>
       <CustomPageProvider value={{ pageConfig, renderWidget, disableLinks, isInspectMode }}>
         {disableLinks && (
-          <div className={styles.toggleContainer}>
+          <div className={styles.toggleContainer} data-automationid={`inspect-mode-toggle`}>
             <span className={styles.toggleLabel}>
               {GetTranslation('alm.widget.inspect.mode.inspectMode')}
             </span>
@@ -72,8 +72,9 @@ const ALMCustomPage: React.FC<ALMCustomPageProps> = ({ pageConfig, disableLinks 
               onChange={setIsInspectMode}
               UNSAFE_className={styles.customSwitch}
               isEmphasized={true}
+              data-automationid={`inspect-mode-toggle-switch`}
             />
-            <span className={styles.toggleText}>
+            <span className={styles.toggleText} data-automationid={`inspect-mode-toggle-text`}>
               {isInspectMode
                 ? GetTranslation('alm.widget.inspect.mode.on')
                 : GetTranslation('alm.widget.inspect.mode.off')}

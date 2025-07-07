@@ -5,7 +5,7 @@ import { useScriptExecution } from '../../../hooks/widgets/useScriptExecution';
 // @ts-ignore
 import DOMPurify from 'dompurify';
 import ALMWidgetInspectMode from '../ALMWidgetInspectMode/ALMWidgetInspectMode';
-import { useCustomPageContextProvider } from '../../../contextProviders/ALMCustomPageProvider';
+import { useSafeCustomPageContext } from '../../../contextProviders/ALMCustomPageProvider';
 import styles from './ALMHtmlWidget.module.css';
 
 type ALMHtmlWidgetProps = {
@@ -28,7 +28,7 @@ const ALMHtmlWidget: React.FC<ALMHtmlWidgetProps> = ({ widget }) => {
 
   const sanitizedHtml = useMemo(() => DOMPurify.sanitize(html), [html]);
   const { clientWidth, clientHeight } = widgetSection.current || {};
-  const { isInspectMode: contextIsInspectMode } = useCustomPageContextProvider();
+  const { isInspectMode: contextIsInspectMode } = useSafeCustomPageContext();
   useStyleInjection(css, widget.id);
   useScriptExecution(javascript, widget.id);
 

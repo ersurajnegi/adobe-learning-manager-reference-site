@@ -8,7 +8,7 @@ import { ALMCategoryCard } from '../ALMCategoryCard';
 import ALMStripWidgetHeader from '../ALMStripWidgetHeader/ALMStripWidgetHeader';
 import { useStripScroll } from '../../../hooks/customPages/useStripScroll';
 import ALMNoAccessContainer from '../ALMNoAccessContainer/ALMNoAccessContainer';
-import { useCustomPageContextProvider } from '../../../contextProviders/ALMCustomPageProvider';
+import { useSafeCustomPageContext } from '../../../contextProviders/ALMCustomPageProvider';
 import ALMWidgetInspectMode from '../ALMWidgetInspectMode/ALMWidgetInspectMode';
 
 const ALMCategoryWidget: React.FC<{
@@ -16,7 +16,7 @@ const ALMCategoryWidget: React.FC<{
   disableLinks?: boolean;
 }> = ({ widget, disableLinks }) => {
   const { fetchingData, items, fetchMore, searchString } = useALMCategoryWidget(widget as any);
-  const { isInspectMode: contextIsInspectMode } = useCustomPageContextProvider();
+  const { isInspectMode: contextIsInspectMode } = useSafeCustomPageContext();
   const [isHovered, setIsHovered] = useState(false);
 
   const heading = GetTranslation(`${widget.id}.title`);

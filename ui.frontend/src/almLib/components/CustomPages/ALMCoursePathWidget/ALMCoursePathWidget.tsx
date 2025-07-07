@@ -27,7 +27,7 @@ import ALMStripWidgetHeader from '../ALMStripWidgetHeader/ALMStripWidgetHeader';
 import { GetTranslation } from '../../../utils/translationService';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
 import ALMNoAccessContainer from '../ALMNoAccessContainer/ALMNoAccessContainer';
-import { useCustomPageContextProvider } from '../../../contextProviders/ALMCustomPageProvider';
+import { useSafeCustomPageContext } from '../../../contextProviders/ALMCustomPageProvider';
 import ALMWidgetInspectMode from '../ALMWidgetInspectMode/ALMWidgetInspectMode';
 
 const ALMCoursePathWidget: React.FC<{
@@ -36,7 +36,7 @@ const ALMCoursePathWidget: React.FC<{
 }> = ({ widget, disableLinks = false }) => {
   const { user } = useUserContext() || {};
   const account = user.account as PrimeAccount;
-  const { isInspectMode: contextIsInspectMode } = useCustomPageContextProvider();
+  const { isInspectMode: contextIsInspectMode } = useSafeCustomPageContext();
   const [isHovered, setIsHovered] = useState(false);
   const widgetsection = useRef<HTMLElement>(null);
 

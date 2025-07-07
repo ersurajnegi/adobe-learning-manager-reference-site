@@ -34,7 +34,7 @@ import { PrimeAccount } from '../../../models/PrimeModels';
 import ALMNoAccessContainer from '../../CustomPages/ALMNoAccessContainer/ALMNoAccessContainer';
 import ALMWidgetLoader from '../../CustomPages/ALMWidgetLoader/ALMWidgetLoader';
 import ALMWidgetInspectMode from '../../CustomPages/ALMWidgetInspectMode/ALMWidgetInspectMode';
-import { useCustomPageContextProvider } from '../../../contextProviders/ALMCustomPageProvider';
+import { useSafeCustomPageContext } from '../../../contextProviders/ALMCustomPageProvider';
 
 const secondsInSevenDays = 604800;
 const HEADER_WIDTH_WITHOUT_EXPLORE_BTN = 230;
@@ -252,7 +252,7 @@ const ALMSocialLearning = (props: any) => {
   };
 
   const { clientHeight, clientWidth } = sectionRef.current || {};
-  const { isInspectMode: contextIsInspectMode } = useCustomPageContextProvider();
+  const { isInspectMode: contextIsInspectMode } = useSafeCustomPageContext();
   const [isHovered, setIsHovered] = useState(false);
 
   const changeHoverState = () => {

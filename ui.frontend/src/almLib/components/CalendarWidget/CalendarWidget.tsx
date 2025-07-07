@@ -35,9 +35,7 @@ import { INSTANCE_CARD_BACKGROUND_SIZE, WAITING } from '../../utils/constants';
 import ALMStripWidgetHeader from '../CustomPages/ALMStripWidgetHeader/ALMStripWidgetHeader';
 import ALMWidgetLoader from '../CustomPages/ALMWidgetLoader/ALMWidgetLoader';
 import ALMWidgetInspectMode from '../CustomPages/ALMWidgetInspectMode/ALMWidgetInspectMode';
-import { useCustomPageContextProvider } from '../../contextProviders/ALMCustomPageProvider';
-
-//hook - look for prime config in url/ send message to parent for the config
+import { useSafeCustomPageContext } from '../../contextProviders/ALMCustomPageProvider';
 
 const CalendarWidget = (props: any) => {
   const { widget, doRefresh, disableLinks = false } = props;
@@ -1285,7 +1283,7 @@ const CalendarWidget = (props: any) => {
   const heading = GetTranslation(`${widgetId}.title`);
   const widgetDescription = GetTranslation(`${widgetId}.description`);
   const { clientWidth, clientHeight } = calendarContainerRef.current || {};
-  const { isInspectMode: contextIsInspectMode } = useCustomPageContextProvider();
+  const { isInspectMode: contextIsInspectMode } = useSafeCustomPageContext();
   const [isHovered, setIsHovered] = useState(false);
 
   const renderContent = () => {
@@ -1314,7 +1312,7 @@ const CalendarWidget = (props: any) => {
       >
         {isCustomPage ? (
           <div>
-            {contextIsInspectMode && true && (
+            {contextIsInspectMode && isHovered && (
               <ALMWidgetInspectMode
                 widget={widget}
                 widgetWidth={clientWidth}

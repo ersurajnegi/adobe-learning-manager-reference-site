@@ -23,9 +23,10 @@ import { useWidgetLayout } from '../../../hooks/widgets/useWidgetLayout';
 import { ALMNoAccessContainer } from '../../CustomPages/ALMNoAccessContainer';
 import ALMWidgetLoader from '../../CustomPages/ALMWidgetLoader/ALMWidgetLoader';
 import ALMWidgetInspectMode from '../../CustomPages/ALMWidgetInspectMode/ALMWidgetInspectMode';
-import { useCustomPageContextProvider } from '../../../contextProviders/ALMCustomPageProvider';
+import { useSafeCustomPageContext } from '../../../contextProviders/ALMCustomPageProvider';
 
 const MAX_NUM_COMPETITORS = 5;
+
 const ALMLeaderboard = (props: any) => {
   const { widget, doRefresh, disableLinks = false } = props;
   const { user } = useUserContext() || {};
@@ -399,7 +400,7 @@ const ALMLeaderboard = (props: any) => {
   const heading = GetTranslation(`${widgetId}.title`);
   const widgetDescription = GetTranslation(`${widgetId}.description`);
   const { clientHeight, clientWidth } = sectionRef.current || {};
-  const { isInspectMode: contextIsInspectMode } = useCustomPageContextProvider();
+  const { isInspectMode: contextIsInspectMode } = useSafeCustomPageContext();
   const [isHovered, setIsHovered] = useState(false);
 
   const changeHoverState = () => {

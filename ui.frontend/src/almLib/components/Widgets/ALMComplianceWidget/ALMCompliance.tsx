@@ -45,7 +45,7 @@ import ALMStripWidgetHeader from '../../CustomPages/ALMStripWidgetHeader/ALMStri
 import { useWidgetLayout, UseWidgetLayoutReturn } from '../../../hooks/widgets/useWidgetLayout';
 import ALMWidgetLoader from '../../CustomPages/ALMWidgetLoader/ALMWidgetLoader';
 import ALMWidgetInspectMode from '../../CustomPages/ALMWidgetInspectMode/ALMWidgetInspectMode';
-import { useCustomPageContextProvider } from '../../../contextProviders/ALMCustomPageProvider';
+import { useSafeCustomPageContext } from '../../../contextProviders/ALMCustomPageProvider';
 
 export const COMPLIANCE_WIDGET_NAME = 'compliance-widget';
 
@@ -1091,7 +1091,7 @@ const ALMCompliance = (props: any) => {
   const widgetDescription = GetTranslation(`${widget.id}.description`);
   const parentContainerClass = `${styles.parentContainer} ${isCustomPage ? '' : styles.parentContainerWithGap}`;
   const { clientWidth, clientHeight } = sectionRef.current || {};
-  const { isInspectMode: contextIsInspectMode } = useCustomPageContextProvider();
+  const { isInspectMode: contextIsInspectMode } = useSafeCustomPageContext();
   const [isHovered, setIsHovered] = useState(false);
 
   const changeHoverState = () => {

@@ -8,7 +8,8 @@ import styles from './ALMCustomContentBox.module.css';
 import { GetTranslation } from '../../../utils/translationService';
 import ALMWidgetInspectMode from '../../CustomPages/ALMWidgetInspectMode/ALMWidgetInspectMode';
 import { useRef, useState } from 'react';
-import { useCustomPageContextProvider } from '../../../contextProviders/ALMCustomPageProvider';
+import { useSafeCustomPageContext } from '../../../contextProviders/ALMCustomPageProvider';
+import { getIsCustomPage } from '../../../utils/widgets/utils';
 
 interface ALMCustomContentBoxProps {
   widget: CustomWidget;
@@ -17,6 +18,7 @@ interface ALMCustomContentBoxProps {
   };
   disableLinks?: boolean;
 }
+
 const ALMCustomContentBox: React.FC<ALMCustomContentBoxProps> = ({
   widget,
   assets = {},
@@ -40,7 +42,7 @@ const ALMCustomContentBox: React.FC<ALMCustomContentBoxProps> = ({
   const actionText = GetTranslation(`${widget.id}.actionText`);
   const widgetSection = useRef<HTMLElement>(null);
   const { clientHeight, clientWidth } = widgetSection.current || {};
-  const { isInspectMode: contextIsInspectMode } = useCustomPageContextProvider();
+  const { isInspectMode: contextIsInspectMode } = useSafeCustomPageContext();
   const [isHovered, setIsHovered] = useState(false);
 
   const changeHoverState = () => {

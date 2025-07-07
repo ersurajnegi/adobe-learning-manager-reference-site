@@ -1,5 +1,5 @@
 /* eslint-disable jsx-a11y/iframe-has-title */
-import { useCustomPageContextProvider } from '../../../contextProviders/ALMCustomPageProvider';
+import { useSafeCustomPageContext } from '../../../contextProviders/ALMCustomPageProvider';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
 import { CustomWidget, IframeWidgetAttributes, PrimeAccount } from '../../../models';
 import { getALMConfig, getTokenForNativeExtensions } from '../../../utils/global';
@@ -20,7 +20,7 @@ const ALMIframeWidget: React.FC<ALMIframeWidgetProps> = ({ widget, disableLinks 
   const config = getALMConfig();
   const widgetSection = useRef<HTMLElement>(null);
   const { clientWidth, clientHeight } = widgetSection.current || {};
-  const { isInspectMode: contextIsInspectMode } = useCustomPageContextProvider();
+  const { isInspectMode: contextIsInspectMode } = useSafeCustomPageContext();
   const [isHovered, setIsHovered] = useState(false);
 
   const changeHoverState = () => {

@@ -50,7 +50,7 @@ const PrimeNotificationContainer = () => {
   };
 
   const redirectToLoPage = async (notif: any) => {
-    await markReadNotification(notif.id);
+    await markReadNotification();
     redirectOverviewPage(notif);
   };
 
@@ -61,6 +61,7 @@ const PrimeNotificationContainer = () => {
     if (showNotifications) {
       fetchNotifications();
     } else {
+      markReadNotification();
       timer = setInterval(pollUnreadNotificationCount, POLLING_INTERVAL);
     }
     return () => {

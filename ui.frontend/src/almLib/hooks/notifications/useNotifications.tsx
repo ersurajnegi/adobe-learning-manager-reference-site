@@ -175,6 +175,33 @@ export const useNotifications = () => {
   }, [dispatch, next]);
 
   const markReadNotification = useCallback(
+    async (data = []) => {
+      const userId = await getUserId();
+      let notificationToRead = data?.length ? data : notifications;
+      let unreadNotificationIds = [];
+      if (notificationToRead) {
+        for (let i = 0; i < notificationToRead.length; i++) {
+          let notification = notificationToRead[i];
+          if (notification.read === false) {
+            unreadNotificationIds.push(notification.id);
+          }
+        }
+        if (unreadNotificationIds.length > 0) {
+          await RestAdapter.put({
+            url: `${config.primeApiURL}/users/${userId}/userNotificationsMarkRead`,
+            method: 'PUT',
+            headers: {
+              'content-type': 'application/json;charset=UTF-8',
+            },
+            body: JSON.stringify(unreadNotificationIds),
+          });
+        }
+      }
+    },
+    [config.primeApiURL, notifications]
+  );
+
+  const markReadSingleNotification = useCallback(
     async (notificationId: string) => {
       if (!notificationId) {
         console.error("Invalid notification ID provided");
@@ -410,6 +437,7 @@ export const useNotifications = () => {
     fetchNotifications,
     loadMoreNotifications,
     markReadNotification,
+    markReadSingleNotification,
     redirectOverviewPage,
     pollUnreadNotificationCount,
     fetchAnnouncements,

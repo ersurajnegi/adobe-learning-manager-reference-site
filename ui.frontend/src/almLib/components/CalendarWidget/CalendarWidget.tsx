@@ -1061,7 +1061,7 @@ const CalendarWidget = (props: any) => {
           className={styles.srOnly}
           aria-label={GetTranslation('cw.aria.label.instruction.to.enter.tooltip.detail.body')}
         ></div>
-        <div className={styles.calendarDetailHeader}>
+        <div className={styles.calendarDetailHeader} data-automationid="calendar-detail-header">
           {isSingleCalender ? (
             <button
               tabIndex={0}

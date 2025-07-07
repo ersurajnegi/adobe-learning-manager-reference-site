@@ -1,26 +1,28 @@
-import { useCallback, useEffect } from "react";
-import { CARD_WIDTH, CARD_WIDTH_EXCLUDING_PADDING, ZERO } from "../../../utils/widgets/common";
-import { CategorySource, CategoryWidgetAttributes, CustomWidget } from "../../../models";
-import styles from "./ALMCategoryWidget.module.css";
-import { GetTranslation } from "../../../utils/translationService";
-import { useALMCategoryWidget } from "../../../hooks/customPages/useALMCategoryWidget";
-import { ALMCategoryCard } from "../ALMCategoryCard";
-import StripHeader from "./StripHeader";
-import { useStripScroll } from "../../../hooks/customPages/useStripScroll";
-import Info from "@spectrum-icons/workflow/Info";
-import ALMNoAccessContainer from "../ALMNoAccessContainer/ALMNoAccessContainer";
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { CARD_WIDTH, CARD_WIDTH_EXCLUDING_PADDING, ZERO } from '../../../utils/widgets/common';
+import { CategorySource, CategoryWidgetAttributes, CustomWidget } from '../../../models';
+import styles from './ALMCategoryWidget.module.css';
+import { GetTranslation } from '../../../utils/translationService';
+import { useALMCategoryWidget } from '../../../hooks/customPages/useALMCategoryWidget';
+import { ALMCategoryCard } from '../ALMCategoryCard';
+import ALMStripWidgetHeader from '../ALMStripWidgetHeader/ALMStripWidgetHeader';
+import { useStripScroll } from '../../../hooks/customPages/useStripScroll';
+import ALMNoAccessContainer from '../ALMNoAccessContainer/ALMNoAccessContainer';
+import { useCustomPageContextProvider } from '../../../contextProviders/ALMCustomPageProvider';
+import ALMWidgetInspectMode from '../ALMWidgetInspectMode/ALMWidgetInspectMode';
 
 const ALMCategoryWidget: React.FC<{
   widget: CustomWidget;
   disableLinks?: boolean;
 }> = ({ widget, disableLinks }) => {
-  const { fetchingData, items, fetchMore, firstFetchDone, searchString, updateState } =
-    useALMCategoryWidget(widget as any);
+  const { fetchingData, items, fetchMore, searchString } = useALMCategoryWidget(widget as any);
+  const { isInspectMode: contextIsInspectMode } = useCustomPageContextProvider();
+  const [isHovered, setIsHovered] = useState(false);
 
   const heading = GetTranslation(`${widget.id}.title`);
   const widgetDescription = GetTranslation(`${widget.id}.description`);
   const nameId = `cb-name-${widget.id}`;
-  const cardContainerId = `cb-cardHolder-${widget.id}`;
+  const cardContainerId = `cb-cardHolder-${heading}`;
 
   const {
     rollContainer,
@@ -38,53 +40,16 @@ const ALMCategoryWidget: React.FC<{
     searchString,
   });
 
+  const widgetsection = useRef<HTMLElement>(null);
   const categoryWidgetWidth = rollContainer.current?.clientWidth;
   const hasNoWidgetItems = items?.length === 0;
   const showNavIcons = items?.length > itemsPerPage;
 
   useEffect(() => {
-    fetchMore(searchString);
-  }, []);
-
-  useEffect(() => {
-    if (
-      firstFetchDone &&
-      items.length === 0
-    ) {
-      updateState({ hideList: true });
+    if (items.length < itemsPerPage * 2) {
+      fetchMore(searchString);
     }
-  }, [firstFetchDone, items.length]);
-
-  
-  // const getLoadingCards = useCallback(() => {
-  //   const arr = [0,0,0,0];
-  //   return <div
-  //         className={styles.stripCardContainerPage}
-  //         style={{
-  //           height: containerHeight,
-  //         }}
-  //       >
-  //           <div
-  //               className={styles.stripCardContainerPageRow}
-  //               style={{ paddingTop: `${0}px` }}
-  //             >
-  //               <ul className={styles.cardRow}>
-  //                 {arr.map((element, idx) => {
-  //                   return (
-  //                     <li
-  //                       key={idx}
-  //                       data-index={idx}
-  //                     >
-  //                       <div className={styles.loadingCard}>
-  //                         {getALMConfig()._cardProperties.cardLoadingImage}
-  //                       </div>
-  //                     </li>
-  //                   );
-  //                 })}
-  //               </ul>
-  //             </div>
-  //       </div>
-  // }, [itemsPerPage]);
+  }, [items]);
 
   const rowTemplate = useCallback((items: any) => {
     return (
@@ -92,10 +57,7 @@ const ALMCategoryWidget: React.FC<{
         <ul className={styles.cardRow}>
           {items.map((item: any, idx: number) => {
             return (
-              <li
-                key={`${item.id}_${widget.widgetRef}`}
-                data-index={idx}
-              >
+              <li key={`${item.id}_${widget.widgetRef}`} data-index={idx}>
                 <div className={`${styles.loCard} ${styles.catalogCard}`}>
                   {getItemTemplate(item, idx)}
                 </div>
@@ -109,33 +71,58 @@ const ALMCategoryWidget: React.FC<{
 
   const getItemTemplate = (item: any, index: number) => {
     const attributes = widget.attributes as CategoryWidgetAttributes;
-    const hideImage = !(attributes?.showImage);
-    const hideDescription = !(attributes?.showDescription);
-    
+    const hideImage = !attributes?.showImage;
+    const hideDescription = !attributes?.showDescription;
+
     return (
       <ALMCategoryCard
         item={item}
         index={index}
         source={attributes?.source as CategorySource}
-        hideDescription={hideDescription} 
-        hideImage={hideImage} 
+        hideDescription={hideDescription}
+        hideImage={hideImage}
         disableLinks={disableLinks}
       />
     );
   };
 
+  const changeHoverState = () => {
+    setIsHovered(!isHovered);
+  };
+
   useEffect(() => {
-    const noCardsWithGap = categoryWidgetWidth ? Math.floor((categoryWidgetWidth) / CARD_WIDTH) : ZERO;
-    const cardWithoutGap = categoryWidgetWidth ? Math.floor((categoryWidgetWidth - noCardsWithGap*CARD_WIDTH) / CARD_WIDTH_EXCLUDING_PADDING) : ZERO;
-    updateItemsPerPage({itemsPerPage: categoryWidgetWidth ? noCardsWithGap+cardWithoutGap : ZERO });
+    const noCardsWithGap = categoryWidgetWidth
+      ? Math.floor(categoryWidgetWidth / CARD_WIDTH)
+      : ZERO;
+    const cardWithoutGap = categoryWidgetWidth
+      ? Math.floor(
+          (categoryWidgetWidth - noCardsWithGap * CARD_WIDTH) / CARD_WIDTH_EXCLUDING_PADDING
+        )
+      : ZERO;
+    updateItemsPerPage({
+      itemsPerPage: categoryWidgetWidth ? noCardsWithGap + cardWithoutGap : ZERO,
+    });
   }, [categoryWidgetWidth]);
 
   return (
     <section
+      ref={widgetsection}
       aria-labelledby={nameId}
       id={widget.id}
+      className={`${styles.categoryWidgetContainer} ${contextIsInspectMode && styles.inspectMode}`}
+      onMouseEnter={changeHoverState}
+      onMouseLeave={changeHoverState}
     >
-      <StripHeader 
+      {contextIsInspectMode && (
+        <ALMWidgetInspectMode
+          isInspectMode={contextIsInspectMode}
+          isHovered={isHovered}
+          widget={widget}
+          widgetWidth={categoryWidgetWidth}
+          widgetHeight={widgetsection.current?.clientHeight}
+        />
+      )}
+      <ALMStripWidgetHeader
         heading={heading}
         widgetId={widget.id}
         widgetDescription={widgetDescription}
@@ -152,12 +139,7 @@ const ALMCategoryWidget: React.FC<{
         ref={rollContainer}
         onScroll={onScroll}
       >
-        {hasNoWidgetItems ? (
-          <ALMNoAccessContainer />
-        ) : (
-          rowTemplate(items)
-        )}
-        {/* {fetchingData && getLoadingCards()} */}
+        {hasNoWidgetItems ? <ALMNoAccessContainer isLoading={fetchingData} /> : rowTemplate(items)}
       </div>
     </section>
   );

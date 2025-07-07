@@ -1,18 +1,18 @@
-import React, { useMemo } from "react";
+import React, { useMemo } from 'react';
 import {
   PrimeGamificationSettings,
   PrimeLearningObject,
   PrimeLearningObjectInstance,
   PrimeUser,
-} from "../../models";
-import { useLeaderBoard } from "../../hooks/lpLeaderBoard";
-import styles from "./ALMLpLeaderBoard.module.css";
-import { GetTranslation, GetTranslationsReplaced } from "../../utils/translationService";
-import ChevronDown from "@spectrum-icons/workflow/ChevronDown";
-import ChevronUp from "@spectrum-icons/workflow/ChevronUp";
-import { useCallback, useEffect, useState } from "react";
-import ALMLeaderBoardItem from "./ALMLpLeaderBoardItem";
-import LEADERBOARD_DOTS_ICON from "../../assets/images/lo_leaderboard_dots.svg";
+} from '../../models';
+import { useLeaderBoard } from '../../hooks/lpLeaderBoard';
+import styles from './ALMLpLeaderBoard.module.css';
+import { GetTranslation, GetTranslationsReplaced } from '../../utils/translationService';
+import ChevronDown from '@spectrum-icons/workflow/ChevronDown';
+import ChevronUp from '@spectrum-icons/workflow/ChevronUp';
+import { useCallback, useEffect, useState } from 'react';
+import ALMLeaderBoardItem from './ALMLpLeaderBoardItem';
+import LEADERBOARD_DOTS_ICON from '../../assets/images/lo_leaderboard_dots.svg';
 import {
   NONE,
   ALL_LEARNERS,
@@ -20,9 +20,9 @@ import {
   EARLY_COMPLETION,
   BETTER_ASSESSMENT,
   COMPREHENSIVE_LEARNER,
-} from "../../utils/constants";
-import { AlmModalDialog } from "../Common/AlmModalDialog";
-import { getALMObject } from "../../utils/global";
+} from '../../utils/constants';
+import { AlmModalDialog } from '../Common/AlmModalDialog';
+import { getALMObject } from '../../utils/global';
 
 const PrimeLoLeaderBoard: React.FC<{
   training: PrimeLearningObject;
@@ -35,7 +35,7 @@ const PrimeLoLeaderBoard: React.FC<{
   );
   const MAX_LEARNERS_COUNT = 5;
   const [isCollapsed, setIsCollapsed] = useState(false);
-  const learnerLeaderBoard = GetTranslation("alm.lp.leaderboard", true);
+  const learnerLeaderBoard = GetTranslation('alm.lp.leaderboard', true);
   const [learnersDisplay, setLearnersDisplay] = useState(NONE);
   const [leaderBoardUserList, setLeaderBoardUserList] = useState([] as PrimeUser[]);
   const [showRulesModal, setShowRulesModal] = useState(false);
@@ -73,7 +73,7 @@ const PrimeLoLeaderBoard: React.FC<{
 
   const getLearnerName = (user: PrimeUser) => {
     if (user.id === currentUser.id) {
-      return GetTranslation("alm.leaderboard.text.you");
+      return GetTranslation('alm.leaderboard.text.you');
     }
     return user.name;
   };
@@ -111,11 +111,11 @@ const PrimeLoLeaderBoard: React.FC<{
         {leaderBoardUserData(topThreeLearners)}
         <img
           className={styles.dotsImage}
-          alt={GetTranslation("gamification.points.achieved.img")}
+          alt={GetTranslation('gamification.points.achieved.img')}
           src={LEADERBOARD_DOTS_ICON}
         />
         <ALMLeaderBoardItem
-          learnerName={GetTranslation("alm.leaderboard.text.you")}
+          learnerName={GetTranslation('alm.leaderboard.text.you')}
           learnerPoints={points}
           learnerRank={rank}
           learnerImageUrl={avatarUrl}
@@ -126,7 +126,7 @@ const PrimeLoLeaderBoard: React.FC<{
   }, [learnersDisplay, leaderBoardUserList, currentUser]);
 
   const leaderBoardData = useCallback(() => {
-    const showNoActivity = GetTranslation("alm.lo.leaderboard.noActivity", true);
+    const showNoActivity = GetTranslation('alm.lo.leaderboard.noActivity', true);
     switch (learnersDisplay) {
       case NONE:
         return <div>{showNoActivity}</div>;
@@ -188,20 +188,20 @@ const PrimeLoLeaderBoard: React.FC<{
         {getSpecifiedRuleData(
           isEarlyCompletionEnabled,
           earlyCompletion,
-          "lpi.earlyCompletion.title",
-          "lpi.earlyCompletion.text"
+          'lpi.earlyCompletion.title',
+          'lpi.earlyCompletion.text'
         )}
         {getSpecifiedRuleData(
           isBetterAssessmentEnabled,
           betterAssessment,
-          "lpi.betterResults.title",
-          "lpi.betterResults.text"
+          'lpi.betterResults.title',
+          'lpi.betterResults.text'
         )}
         {getSpecifiedRuleData(
           isComprehensiveEnabled,
           comprehensiveLearner,
-          "lpi.additionalLearning.title",
-          "lpi.additionalLearning.text"
+          'lpi.additionalLearning.title',
+          'lpi.additionalLearning.text'
         )}
       </>
     );
@@ -213,7 +213,7 @@ const PrimeLoLeaderBoard: React.FC<{
     const modalBody = getRuleData();
     return (
       <AlmModalDialog
-        title={GetTranslation("alm.leaderboard.rules")}
+        title={GetTranslation('alm.leaderboard.rules')}
         showCrossButton={true}
         showCloseButton={true}
         body={modalBody}
@@ -234,11 +234,11 @@ const PrimeLoLeaderBoard: React.FC<{
     return (
       <div className={styles.leaderBoardTextContainer}>
         <div className={styles.ruleAndSeeAllText} onClick={handleOpenRulesModal}>
-          {GetTranslation("alm.leaderboard.rules")}
+          {GetTranslation('alm.leaderboard.rules')}
         </div>
         {learnersDisplay != NONE && (
           <div className={styles.ruleAndSeeAllText} onClick={handleSeeAllModal}>
-            {GetTranslation("text.viewAll")}
+            {GetTranslation('text.viewAll')}
           </div>
         )}
       </div>

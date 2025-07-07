@@ -1,14 +1,16 @@
-import { useState } from "react";
-import { CategorySource, CategoryWidgetAttributes, PrimeRecommendation } from "../../models";
-import { Widget } from "../../utils/widgets/common";
-import { JsonApiParse } from "../../utils/jsonAPIAdapter";
-import { getALMConfig } from "../../utils/global";
-import { GET_REQUEST } from "../../utils/constants";
-import { IRestAdapterAjaxOptions, QueryParams, RestAdapter } from "../../utils/restAdapter";
-import { getMaxItemsToFetchForWidget, getPageLimitForWidget } from "../../components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper";
+import { useState } from 'react';
+import { CategorySource, CategoryWidgetAttributes, PrimeRecommendation } from '../../models';
+import { Widget } from '../../utils/widgets/common';
+import { JsonApiParse } from '../../utils/jsonAPIAdapter';
+import { getALMConfig } from '../../utils/global';
+import { GET_REQUEST } from '../../utils/constants';
+import { IRestAdapterAjaxOptions, QueryParams, RestAdapter } from '../../utils/restAdapter';
+import {
+  getMaxItemsToFetchForWidget,
+  getPageLimitForWidget,
+} from '../../components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper';
 
 export const useALMCategoryWidget = (widget: Widget) => {
-  
   const [state, setState] = useState({
     options: {} as IRestAdapterAjaxOptions,
     currentOffset: null as string | null,
@@ -26,7 +28,7 @@ export const useALMCategoryWidget = (widget: Widget) => {
     callNumber: 0,
     itemsPerPage: 4,
     enableArrows: true,
-    searchString: "",
+    searchString: '',
     hideList: false,
   });
 
@@ -54,14 +56,14 @@ export const useALMCategoryWidget = (widget: Widget) => {
   const getApiOptions = (query: string, widget: Widget) => {
     let params: QueryParams = {};
     let body: QueryParams = {};
-    
-    const catalogEndPoint = "/catalogs";
-    const recommendationProductsEndPoint = "recommendationProducts";
-    const recommendationRolesEndPoint = "recommendationRoles";
-    let endpoint = "/recommendations";
+
+    const catalogEndPoint = '/catalogs';
+    const recommendationProductsEndPoint = 'recommendationProducts';
+    const recommendationRolesEndPoint = 'recommendationRoles';
+    let endpoint = '/recommendations';
     let maxItemToFetch = undefined;
     let pageLimit = 10;
-    
+
     // Category widget specific logic
     let widgetInfo = widget.attributes as CategoryWidgetAttributes;
     let source = widgetInfo?.source;
@@ -71,22 +73,23 @@ export const useALMCategoryWidget = (widget: Widget) => {
         sourceIds = sourceIds.map(id => `recommendationProduct:${id}`);
       } else if (source === CategorySource.ROLES) {
         sourceIds = sourceIds?.map(id => `recommendationRole:${id}`);
-      }  
-      const paginatedSourceIds = sourceIds.slice(pageLimit*callNumber, pageLimit*callNumber + pageLimit);
-      params["ids"] = paginatedSourceIds;
+      }
+      const paginatedSourceIds = sourceIds.slice(
+        pageLimit * callNumber,
+        pageLimit * callNumber + pageLimit
+      );
+      params['ids'] = paginatedSourceIds;
     }
-    
+
     if (source == CategorySource.CATALOGS) {
       endpoint = catalogEndPoint;
-      params["sort"] = "-dateCreated";
-    }
-    else if (source == CategorySource.PRODUCTS) {
+      params['sort'] = '-dateCreated';
+    } else if (source == CategorySource.PRODUCTS) {
       endpoint = recommendationProductsEndPoint;
-      params["filter.showAllRecommendationCriteria"] = false;
-    }
-    else if (source == CategorySource.ROLES) {
+      params['filter.showAllRecommendationCriteria'] = false;
+    } else if (source == CategorySource.ROLES) {
       endpoint = recommendationRolesEndPoint;
-      params["filter.showAllRecommendationCriteria"] = false;
+      params['filter.showAllRecommendationCriteria'] = false;
     }
 
     return {
@@ -99,37 +102,37 @@ export const useALMCategoryWidget = (widget: Widget) => {
     };
   };
 
-  const fetchMore = async (query: string = "") => {
-    if ((!hasMoreResults()) || fetchingData) {
+  const fetchMore = async (query: string = '') => {
+    if (!hasMoreResults() || fetchingData) {
       return;
     }
     let widgetInfo = widget.attributes as CategoryWidgetAttributes;
-    if(widgetInfo.sourceIds && widgetInfo.sourceIds.length < optionNumberLimit*callNumber){
+    if (widgetInfo.sourceIds && widgetInfo.sourceIds.length < optionNumberLimit * callNumber) {
       return;
     }
-    
+
     let apiOptions = await getApiOptions(query, widget);
     let tempOptions = { ...options, ...apiOptions };
 
     if (currentCursor) {
-      tempOptions.params["page[cursor]"] = currentCursor;
+      tempOptions.params['page[cursor]'] = currentCursor;
     } else if (currentOffset) {
-      tempOptions.params["page[offset]"] = currentOffset;
+      tempOptions.params['page[offset]'] = currentOffset;
     }
 
-    tempOptions.params["page[limit]"] = tempOptions.pageLimit;
+    tempOptions.params['page[limit]'] = tempOptions.pageLimit;
     setState(prevState => ({ ...prevState, fetchingData: true }));
-    
+
     let runningPromise = RestAdapter.get(tempOptions);
-    const isSelectedSourceIds = widgetInfo?.sourceIds ? true : false; 
+    const isSelectedSourceIds = widgetInfo?.sourceIds ? true : false;
 
     runningPromise
       .then(response => {
         parseResponse(response, tempOptions, isSelectedSourceIds);
       })
       .catch(reason => {
-        console.log("Result fetching failed", reason);
-        setState(prevState => ({ ...prevState, callFailed: true }));
+        console.log('Result fetching failed', reason);
+        setState(prevState => ({ ...prevState, callFailed: true, fetchingData: false }));
         const dummyResponse = { data: [] };
         parseResponse(dummyResponse, tempOptions, isSelectedSourceIds);
       });
@@ -141,7 +144,7 @@ export const useALMCategoryWidget = (widget: Widget) => {
     isSelectedSourceIds: boolean
   ) => {
     let tempResponse;
-    if(response){
+    if (response) {
       tempResponse = JSON.parse(response);
     }
     if (tempResponse?.data) {
@@ -150,10 +153,12 @@ export const useALMCategoryWidget = (widget: Widget) => {
           item.attributes.pageId = item.relationships.pages.data[0].id;
         }
       });
-    }
-    else if (isSelectedSourceIds) {
+    } else if (isSelectedSourceIds) {
       // increment call number
-      setState(prevState => ({ ...prevState, callNumber: prevState.callNumber + incrementCallNumber }));
+      setState(prevState => ({
+        ...prevState,
+        callNumber: prevState.callNumber + incrementCallNumber,
+      }));
       fetchMore();
     }
     response = JSON.stringify(tempResponse);
@@ -167,7 +172,7 @@ export const useALMCategoryWidget = (widget: Widget) => {
     let tempCursorBased = cursorBased;
 
     if (!nextLink || (maxItemToFetch && tempTotalFetched >= maxItemToFetch)) {
-      if(options?.params?.ids){
+      if (options?.params?.ids) {
         tempFetchedAll = false;
       } else {
         tempFetchedAll = true;
@@ -176,19 +181,19 @@ export const useALMCategoryWidget = (widget: Widget) => {
       const url = new URL(nextLink);
 
       if (tempCursorBased === undefined) {
-        tempCursorBased = url.searchParams.get("page[cursor]") ? true : false;
+        tempCursorBased = url.searchParams.get('page[cursor]') ? true : false;
       }
 
       if (tempCursorBased) {
-        tempCurrentCursor = url.searchParams.get("page[cursor]");
+        tempCurrentCursor = url.searchParams.get('page[cursor]');
       } else {
-        tempCurrentOffset = url.searchParams.get("page[offset]")!;
+        tempCurrentOffset = url.searchParams.get('page[offset]')!;
       }
     }
-    
+
     const meta = (parsedResponse as any)?.meta || {};
     const numberOfResults = meta.formalCount || 0;
-    
+
     let items =
       parsedResponse.recommendationList ||
       parsedResponse.recommendationRoleList ||
@@ -221,4 +226,4 @@ export const useALMCategoryWidget = (widget: Widget) => {
     fetchMore,
     updateState,
   };
-}; 
+};

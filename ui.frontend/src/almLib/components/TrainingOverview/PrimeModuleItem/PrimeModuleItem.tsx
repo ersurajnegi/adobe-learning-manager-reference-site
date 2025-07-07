@@ -9,16 +9,16 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { ProgressBar } from "@adobe/react-spectrum";
-import Asterisk from "@spectrum-icons/workflow/Asterisk";
-import CheckmarkCircle from "@spectrum-icons/workflow/CheckmarkCircle";
-import LockClosed from "@spectrum-icons/workflow/LockClosed";
-import Visibility from "@spectrum-icons/workflow/Visibility";
-import React, { useEffect, useRef, useState } from "react";
-import { useIntl } from "react-intl";
-import store from "../../../../store/APIStore";
-import { AlertType } from "../../../common/Alert/AlertDialog";
-import { useAlert } from "../../../common/Alert/useAlert";
+import { ProgressBar } from '@adobe/react-spectrum';
+import Asterisk from '@spectrum-icons/workflow/Asterisk';
+import CheckmarkCircle from '@spectrum-icons/workflow/CheckmarkCircle';
+import LockClosed from '@spectrum-icons/workflow/LockClosed';
+import Visibility from '@spectrum-icons/workflow/Visibility';
+import React, { useEffect, useRef, useState } from 'react';
+import { useIntl } from 'react-intl';
+import store from '../../../../store/APIStore';
+import { AlertType } from '../../../common/Alert/AlertDialog';
+import { useAlert } from '../../../common/Alert/useAlert';
 import {
   PrimeLearningObject,
   PrimeLearningObjectInstance,
@@ -26,7 +26,7 @@ import {
   PrimeLearningObjectResource,
   PrimeLearningObjectResourceGrade,
   PrimeResource,
-} from "../../../models/PrimeModels";
+} from '../../../models/PrimeModels';
 import {
   ACTIVITY,
   APPROVED,
@@ -50,15 +50,15 @@ import {
   REJECTED,
   RETIRED,
   VIRTUAL_CLASSROOM,
-} from "../../../utils/constants";
-import { convertSecondsToHourAndMinsText, GetFormattedDate } from "../../../utils/dateTime";
-import { getALMObject } from "../../../utils/global";
-import { getEnrolledInstancesCount, getEnrollment, useResource } from "../../../utils/hooks";
+} from '../../../utils/constants';
+import { convertSecondsToHourAndMinsText, GetFormattedDate } from '../../../utils/dateTime';
+import { getALMObject } from '../../../utils/global';
+import { getEnrolledInstancesCount, getEnrollment, useResource } from '../../../utils/hooks';
 import {
   checkIfLinkedInLearningCourse,
   getALMConfig,
   launchContentUrlInNewWindow,
-} from "../../../utils/global";
+} from '../../../utils/global';
 import {
   ACTIVITY_SVG,
   AUDIO_SVG,
@@ -89,55 +89,55 @@ import {
   MODULE_PASSED_ICON,
   MODULE_FAILED_ICON,
   MODULE_IN_PROGRESS,
-} from "../../../utils/inline_svg";
+} from '../../../utils/inline_svg';
 import {
   arePrerequisitesEnforcedAndCompleted,
   checkIsEnrolled,
   storeActionInNonLoggedMode,
-} from "../../../utils/overview";
+} from '../../../utils/overview';
 import {
   getPreferredLocalizedMetadata,
   GetTranslation,
   formatMap,
   GetTranslationReplaced,
-} from "../../../utils/translationService";
-import { cancelUploadFile, getUploadInfo, uploadFile } from "../../../utils/uploadUtils";
-import styles from "./PrimeModuleItem.module.css";
-import Refresh from "@spectrum-icons/workflow/Refresh";
-import { ALMTooltip } from "../../Common/ALMTooltip";
+} from '../../../utils/translationService';
+import { cancelUploadFile, getUploadInfo, uploadFile } from '../../../utils/uploadUtils';
+import styles from './PrimeModuleItem.module.css';
+import Refresh from '@spectrum-icons/workflow/Refresh';
+import { ALMTooltip } from '../../Common/ALMTooltip';
 import {
   displayPendingRequirements,
   extractTrainingIdNum,
   isReattemptAllowed,
   isRevisitAllowed,
   shouldResetAttempt,
-} from "../../../utils/lo-utils";
-import { useConfirmationAlert } from "../../../common/Alert/useConfirmationAlert";
-import { useUserContext } from "../../../contextProviders/userContextProvider";
+} from '../../../utils/lo-utils';
+import { useConfirmationAlert } from '../../../common/Alert/useConfirmationAlert';
+import { useUserContext } from '../../../contextProviders/userContextProvider';
 interface ActionMap {
   Classroom: string;
 }
 const moduleIconMap = {
-  Classroom: { icon: CLASSROOM_SVG(), title: "alm.catalog.card.classroom" },
+  Classroom: { icon: CLASSROOM_SVG(), title: 'alm.catalog.card.classroom' },
   [VIRTUAL_CLASSROOM]: {
     icon: VIRTUAL_CLASSROOM_SVG(),
-    title: "alm.catalog.card.virtual.classroom",
+    title: 'alm.catalog.card.virtual.classroom',
   },
-  Elearning: { icon: SCORM_SVG(), title: "alm.text.scorm12" },
-  Activity: { icon: ACTIVITY_SVG(), title: "alm.catalog.card.activity" },
-  VIDEO: { icon: VIDEO_SVG(), title: "alm.text.video" },
-  PPT: { icon: PPT_SVG(), title: "alm.text.powerpoint" },
-  DOC: { icon: DOC_SVG(), title: "alm.text.document" },
-  PDF: { icon: PDF_SVG(), title: "alm.text.pdf" },
-  XLS: { icon: XLS_SVG(), title: "alm.text.excel" },
-  AUDIO: { icon: AUDIO_SVG(), title: "alm.text.audio" },
-  CP: { icon: CAPTIVATE_SVG(), title: "alm.text.adobeCaptivate" },
-  PR: { icon: PRESENTER_SVG(), title: "alm.text.adobePresenter" },
-  QUIZ: { icon: QUIZ_SVG(), title: "alm.text.quiz" },
-  LTI: { icon: LTI_ICON(), title: "alm.text.lti" },
-  HTML: { icon: HTML_SVG(), title: "alm.text.HTML" },
-  SCORM2004: { icon: SCORM_SVG(), title: "alm.text.scorm2004" },
-  TINCAN: { icon: SCORM_SVG(), title: "alm.text.tincan" },
+  Elearning: { icon: SCORM_SVG(), title: 'alm.text.scorm12' },
+  Activity: { icon: ACTIVITY_SVG(), title: 'alm.catalog.card.activity' },
+  VIDEO: { icon: VIDEO_SVG(), title: 'alm.text.video' },
+  PPT: { icon: PPT_SVG(), title: 'alm.text.powerpoint' },
+  DOC: { icon: DOC_SVG(), title: 'alm.text.document' },
+  PDF: { icon: PDF_SVG(), title: 'alm.text.pdf' },
+  XLS: { icon: XLS_SVG(), title: 'alm.text.excel' },
+  AUDIO: { icon: AUDIO_SVG(), title: 'alm.text.audio' },
+  CP: { icon: CAPTIVATE_SVG(), title: 'alm.text.adobeCaptivate' },
+  PR: { icon: PRESENTER_SVG(), title: 'alm.text.adobePresenter' },
+  QUIZ: { icon: QUIZ_SVG(), title: 'alm.text.quiz' },
+  LTI: { icon: LTI_ICON(), title: 'alm.text.lti' },
+  HTML: { icon: HTML_SVG(), title: 'alm.text.HTML' },
+  SCORM2004: { icon: SCORM_SVG(), title: 'alm.text.scorm2004' },
+  TINCAN: { icon: SCORM_SVG(), title: 'alm.text.tincan' },
 };
 
 const FIFTEEN_MINUTES = 15 * 60 * 1000;
@@ -187,7 +187,7 @@ const PrimeModuleItem: React.FC<{
     setTimeBetweenAttemptEnabled,
     timeBetweenAttemptEnabled,
     updatePlayerLoState,
-    childLpId = "",
+    childLpId = '',
     isRootLoCompleted,
     setEnrollViaModuleClick,
   } = props;
@@ -232,9 +232,9 @@ const PrimeModuleItem: React.FC<{
       setIsMobileScreen(window.innerWidth <= MOBILE_SCREEN_WIDTH);
     };
 
-    window.addEventListener("resize", handleResize);
+    window.addEventListener('resize', handleResize);
 
-    return () => window.removeEventListener("resize", handleResize);
+    return () => window.removeEventListener('resize', handleResize);
   }, []);
 
   let localizedMetadata = loResource.localizedMetadata;
@@ -311,7 +311,7 @@ const PrimeModuleItem: React.FC<{
           <span className={styles.refresh}>
             <Refresh />
           </span>
-          <span className={styles.reattempt}>{GetTranslation("alm.mqa.reattempt", true)}</span>
+          <span className={styles.reattempt}>{GetTranslation('alm.mqa.reattempt', true)}</span>
         </button>
       );
     }
@@ -348,7 +348,7 @@ const PrimeModuleItem: React.FC<{
 
   const moduleIcon = moduleIconMap[resource.contentType as keyof ActionMap]?.icon ?? SCORM_SVG();
   const moduleIconTitle = GetTranslation(
-    moduleIconMap[resource.contentType as keyof ActionMap]?.title ?? "alm.text.scorm12",
+    moduleIconMap[resource.contentType as keyof ActionMap]?.title ?? 'alm.text.scorm12',
     true
   );
 
@@ -480,7 +480,7 @@ const PrimeModuleItem: React.FC<{
     }
   };
   const keyDownHandler = (event: any) => {
-    if (event.key === "Enter") {
+    if (event.key === 'Enter') {
       itemClickHandler(event);
     }
   };
@@ -501,7 +501,7 @@ const PrimeModuleItem: React.FC<{
           }`,
           true
         )
-      : "";
+      : '';
 
   const gradeHasPassed = (): boolean => {
     if (!enrollment) {
@@ -514,14 +514,6 @@ const PrimeModuleItem: React.FC<{
 
     return false;
   };
-
-  const quizModuleInProgress = (): boolean => {
-    if (resource.hasQuiz && loResourceGrade?.dateStarted && !loResourceGrade?.completed) {
-      return true;
-    }
-    return false;
-  };
-
   const state = store.getState();
   const [isUploading, setIsUploading] = useState(false);
   const [submissionState, setSubmissionState] = useState(loResource.submissionState);
@@ -543,7 +535,7 @@ const PrimeModuleItem: React.FC<{
     setSubmissionUrl(loResource.submissionUrl);
   }, [loResource.submissionState, loResource.submissionUrl]);
 
-  const inputElementId = loResource.id + "-uploadFileSubmission";
+  const inputElementId = loResource.id + '-uploadFileSubmission';
 
   const fileSelected = async (event: any) => {
     event.stopPropagation();
@@ -560,9 +552,9 @@ const PrimeModuleItem: React.FC<{
     );
     let blFileUrl =
       (await updateFileSubmissionUrl(fileUrl, training.id, trainingInstance.id, loResource.id)) ||
-      "";
+      '';
     if (blFileUrl.length > 0) {
-      setSubmissionState("PENDING_APPROVAL");
+      setSubmissionState('PENDING_APPROVAL');
       setSubmissionUrl(blFileUrl);
     }
     clearInterval(progressCheck);
@@ -577,22 +569,22 @@ const PrimeModuleItem: React.FC<{
 
   const getSubmissionFileName = (url: string) => {
     let fileUrl = url;
-    let fileNameToReturn = "";
+    let fileNameToReturn = '';
     if (fileUrl) {
       let dummyUrl = new URL(fileUrl);
       fileUrl = `${dummyUrl.origin}${dummyUrl.pathname}`;
       // Extract filename from the URL
-      let fileNameWithExtension = decodeURI(fileUrl).substring(fileUrl.lastIndexOf("/") + 1);
+      let fileNameWithExtension = decodeURI(fileUrl).substring(fileUrl.lastIndexOf('/') + 1);
       if (fileNameWithExtension.length <= 15) {
         return fileNameWithExtension;
       }
-      let lastDotIndex = fileNameWithExtension.lastIndexOf(".");
+      let lastDotIndex = fileNameWithExtension.lastIndexOf('.');
       let fileName = fileNameWithExtension.substring(0, lastDotIndex);
       let extension = fileNameWithExtension.substring(lastDotIndex - 1);
       // Trim filename to 15 characters
       let trimmedFilename = fileName.substring(0, 15);
       // Concatenate trimmed filename and extension
-      fileNameToReturn = trimmedFilename + "..." + extension;
+      fileNameToReturn = trimmedFilename + '...' + extension;
     }
     return fileNameToReturn;
   };
@@ -622,8 +614,8 @@ const PrimeModuleItem: React.FC<{
         <>
           {getSeparatorDot()}
           {formatMessage({
-            id: "alm.overview.checklistReviewPending",
-            defaultMessage: "Reviewer evaluation is pending",
+            id: 'alm.overview.checklistReviewPending',
+            defaultMessage: 'Reviewer evaluation is pending',
           })}
         </>
       );
@@ -640,24 +632,6 @@ const PrimeModuleItem: React.FC<{
       </>
     );
   };
-
-  const showModuleCompletionStatus = () => {
-    if (!loResourceGrade?.completed) return;
-
-    const icon = loResourceGrade.hasPassed ? MODULE_PASSED_ICON() : MODULE_FAILED_ICON();
-
-    return loResourceGrade.hasPassed !== null ? (
-      <>
-        {getSeparatorDot()}
-        <span
-          data-automationid={`${name}-module-${loResourceGrade.hasPassed ? "passed" : "failed"}`}
-        >
-          {icon}
-        </span>
-      </>
-    ) : null;
-  };
-
   const getFileUploadSection = (hasSession: Boolean, state: String) => {
     const allowFileUpdate = true;
     let fileNotAccessibleHtml = <></>;
@@ -667,8 +641,8 @@ const PrimeModuleItem: React.FC<{
           {getSeparatorDot()}
           <span data-automationid={`${name}-submission-notAccessible`}>
             {formatMessage({
-              id: "alm.overview.document.not.accessible.note",
-              defaultMessage: "Last submission not accessible",
+              id: 'alm.overview.document.not.accessible.note',
+              defaultMessage: 'Last submission not accessible',
             })}
           </span>
           {account.expireSubmissionDuration && account.expireSubmissionDuration > 0 ? (
@@ -676,7 +650,7 @@ const PrimeModuleItem: React.FC<{
               <ALMTooltip
                 message={formatMessage(
                   {
-                    id: "alm.overview.document.not.accessible.disclaimer",
+                    id: 'alm.overview.document.not.accessible.disclaimer',
                     defaultMessage: `Document is not accessible after ${account.expireSubmissionDuration} days from last submission date`,
                   },
                   {
@@ -686,7 +660,7 @@ const PrimeModuleItem: React.FC<{
               ></ALMTooltip>
             </span>
           ) : (
-            ""
+            ''
           )}
         </>
       );
@@ -701,10 +675,10 @@ const PrimeModuleItem: React.FC<{
                 data-automationid={`${name}-submission-rejected`}
               >
                 {formatMessage({
-                  id: "alm.overview.rejected.label",
-                  defaultMessage: "Submission Rejected",
+                  id: 'alm.overview.rejected.label',
+                  defaultMessage: 'Submission Rejected',
                 })}
-                {" : "}
+                {' : '}
               </span>
 
               {fileNotAccessibleHtml}
@@ -722,10 +696,10 @@ const PrimeModuleItem: React.FC<{
                 data-automationid={`${name}-submission-awaiting-approval`}
               >
                 {formatMessage({
-                  id: "alm.overview.submissionAwaitingApproval.label",
-                  defaultMessage: "Submission Awaiting Approval",
+                  id: 'alm.overview.submissionAwaitingApproval.label',
+                  defaultMessage: 'Submission Awaiting Approval',
                 })}
-                {" : "}
+                {' : '}
               </span>
 
               {fileNotAccessibleHtml}
@@ -742,10 +716,10 @@ const PrimeModuleItem: React.FC<{
                 data-automationid={`${name}-submission-approved`}
               >
                 {formatMessage({
-                  id: "alm.overview.approved.label",
-                  defaultMessage: "Submission Approved",
+                  id: 'alm.overview.approved.label',
+                  defaultMessage: 'Submission Approved',
                 })}
-                {submissionUrl ? " : " : ""}
+                {submissionUrl ? ' : ' : ''}
               </span>
 
               {fileNotAccessibleHtml}
@@ -762,8 +736,8 @@ const PrimeModuleItem: React.FC<{
               data-automationid={`${name}-file-submission`}
             >
               {formatMessage({
-                id: "alm.overview.submissionPending.label",
-                defaultMessage: "Submission Pending",
+                id: 'alm.overview.submissionPending.label',
+                defaultMessage: 'Submission Pending',
               })}
             </span>
             {getUploadFileSection(hasSession)}
@@ -790,12 +764,12 @@ const PrimeModuleItem: React.FC<{
             (
             {state === CHANGE
               ? formatMessage({
-                  id: "alm.module.change",
-                  defaultMessage: "Change",
+                  id: 'alm.module.change',
+                  defaultMessage: 'Change',
                 })
               : formatMessage({
-                  id: "alm.overview.module.uploadFile",
-                  defaultMessage: "Upload File",
+                  id: 'alm.overview.module.uploadFile',
+                  defaultMessage: 'Upload File',
                 })}
             )
           </button>
@@ -840,7 +814,7 @@ const PrimeModuleItem: React.FC<{
   const isLastPlayedModule =
     enrollment &&
     (loResource.id === lastPlayingLoResourceId ||
-      loResource?.id.split("_")[2] === lastPlayingLoResourceId?.split("_")[2]) &&
+      loResource?.id.split('_')[2] === lastPlayingLoResourceId?.split('_')[2]) &&
     ((!isPartOfParentLO && enrollment.state !== COMPLETED) ||
       (isPartOfParentLO && !isRootLoCompleted));
 
@@ -888,7 +862,7 @@ const PrimeModuleItem: React.FC<{
       if (isRootLoPreviewEnabled && !isModulePreviewAble) {
         almAlert(
           true,
-          GetTranslation("alm.overview.error.module.no.preview", true),
+          GetTranslation('alm.overview.error.module.no.preview', true),
           AlertType.error
         );
         return;
@@ -915,7 +889,7 @@ const PrimeModuleItem: React.FC<{
     ) {
       itemClickHandler(event);
     } else {
-      almAlert(true, GetTranslation("alm.mqa.module.locked.message"), AlertType.error);
+      almAlert(true, GetTranslation('alm.mqa.module.locked.message'), AlertType.error);
     }
   };
 
@@ -948,7 +922,7 @@ const PrimeModuleItem: React.FC<{
   const reattemptHandler = (event: any) => {
     event.stopPropagation();
     if (moduleLockedBetweenAttempt()) {
-      almAlert(true, GetTranslation("alm.mqa.module.locked.message"), AlertType.error);
+      almAlert(true, GetTranslation('alm.mqa.module.locked.message'), AlertType.error);
     } else {
       itemClickHandler(event, true);
     }
@@ -969,7 +943,7 @@ const PrimeModuleItem: React.FC<{
   const getAttemptText = () => {
     return (
       <span className={styles.attemptsDuration} data-automationid={`${name}-mqa-attempt`}>
-        {GetTranslation("alm.mqa.attempt", true)}
+        {GetTranslation('alm.mqa.attempt', true)}
       </span>
     );
   };
@@ -986,7 +960,7 @@ const PrimeModuleItem: React.FC<{
           data-automationid={`${name}-mqa-attempt-duration`}
         >
           {isMobileScreen ? `| ` : ``}
-          {GetTranslationReplaced("alm.mqa.attemptDuration", attemptDuration.toString(), true)}
+          {GetTranslationReplaced('alm.mqa.attemptDuration', attemptDuration.toString(), true)}
         </span>
       </>
     );
@@ -1020,7 +994,7 @@ const PrimeModuleItem: React.FC<{
             className={styles.initialAttempts}
             data-automationid={`${name}-mqa-infiniteAttempt`}
           >
-            {GetTranslation("alm.mqa.infiniteAttempt")}
+            {GetTranslation('alm.mqa.infiniteAttempt')}
           </span>
           {getAttemptDuration()}
         </span>
@@ -1046,7 +1020,7 @@ const PrimeModuleItem: React.FC<{
               className={styles.initialAttempts}
               data-automationid={`${name}-mqa-moduleCompleted`}
             >
-              {GetTranslation("alm.mqa.moduleCompletes", true)}
+              {GetTranslation('alm.mqa.moduleCompletes', true)}
             </span>
             {getAttemptDuration()}
           </span>
@@ -1074,7 +1048,7 @@ const PrimeModuleItem: React.FC<{
               <>
                 {getRefreshIcon()}
                 <span className={styles.noAttemptLeft}>
-                  {GetTranslation("alm.mqa.noAttemptLeft", true)}
+                  {GetTranslation('alm.mqa.noAttemptLeft', true)}
                 </span>
                 {getAttemptDuration()}
               </>
@@ -1094,13 +1068,13 @@ const PrimeModuleItem: React.FC<{
                     <Refresh />
                   </span>
                   <span className={styles.reattempt}>
-                    {GetTranslation("alm.mqa.reattempt", true)}
+                    {GetTranslation('alm.mqa.reattempt', true)}
                   </span>
                 </button>
                 <span className={styles.attemptsLeft}>
                   {GetTranslationReplaced(
-                    "alm.mqa.attemptsLeft",
-                    attemptsLeft > 0 ? attemptsLeft.toString() : "1",
+                    'alm.mqa.attemptsLeft',
+                    attemptsLeft > 0 ? attemptsLeft.toString() : '1',
                     true
                   )}
                 </span>
@@ -1128,7 +1102,7 @@ const PrimeModuleItem: React.FC<{
         data-automationid={`${name}-module-container`}
       >
         <div
-          className={`${styles.headerContainer} ${isModuleNotClickable ? "" : styles.cursor}`}
+          className={`${styles.headerContainer} ${isModuleNotClickable ? '' : styles.cursor}`}
           tabIndex={0}
           data-test={loResource.id}
           onClick={resourceClickHandler}
@@ -1136,7 +1110,7 @@ const PrimeModuleItem: React.FC<{
           role="button"
           data-automationid={`${name}-module-header`}
         >
-          <div className={isMobileScreen ? styles.moduleIconContainer : ""}>
+          <div className={isMobileScreen ? styles.moduleIconContainer : ''}>
             <div
               className={styles.icon}
               aria-hidden="true"
@@ -1148,12 +1122,11 @@ const PrimeModuleItem: React.FC<{
                   <Asterisk />
                 </span>
               ) : (
-                ""
+                ''
               )}
               {moduleIcon}
 
-              {isParentEnrollmentValid &&
-              (gradeHasPassed() || (loResourceGrade?.completed && resource.hasQuiz)) ? (
+              {gradeHasPassed() && isParentEnrollmentValid ? (
                 <span className={styles.modulePassed}>
                   <CheckmarkCircle aria-hidden="true" />
                 </span>
@@ -1162,14 +1135,8 @@ const PrimeModuleItem: React.FC<{
                   <LockClosed aria-hidden="true" />
                 </span>
               ) : (
-                ""
+                ''
               )}
-              {isParentEnrollmentValid &&
-                !gradeHasPassed() &&
-                !isModuleLocked &&
-                quizModuleInProgress() && (
-                  <span className={styles.moduleInProgress}>{MODULE_IN_PROGRESS()}</span>
-                )}
             </div>
           </div>
           <div className={styles.headerWrapper}>
@@ -1180,14 +1147,14 @@ const PrimeModuleItem: React.FC<{
                 title={name}
               >
                 <span aria-label={resource.contentType}></span>
-                {name} {showPreWorkLabel ? GetTranslation("alm.module.prework", true) : ""}
+                {name} {showPreWorkLabel ? GetTranslation('alm.module.prework', true) : ''}
               </span>
               {isLastPlayedModule ? (
                 <span className={styles.lastVisitedMssg}>
-                  {formatMessage({ id: "alm.module.lastVisited" })}
+                  {formatMessage({ id: 'alm.module.lastVisited' })}
                 </span>
               ) : (
-                ""
+                ''
               )}
               {isModulePreviewAble && (
                 <span
@@ -1195,8 +1162,8 @@ const PrimeModuleItem: React.FC<{
                   data-automationid={`${name}-preview`}
                 >
                   {formatMessage({
-                    id: "alm.module.session.preview",
-                    defaultMessage: "Preview",
+                    id: 'alm.module.session.preview',
+                    defaultMessage: 'Preview',
                   })}
                   <Visibility aria-hidden="true" />
                 </span>
@@ -1208,8 +1175,6 @@ const PrimeModuleItem: React.FC<{
                   <span className={styles.moduleFormat} title={formatLabel}>
                     {formatLabel}
                   </span>
-                  {resource.hasQuiz && showModuleCompletionStatus()}
-
                   {isParentEnrollmentValid && (
                     <>
                       {!isUploading && showFileSubmission() && (
@@ -1237,7 +1202,7 @@ const PrimeModuleItem: React.FC<{
                     className={styles.checklistFailInfo}
                     data-automationid={`${name}-checklist-fail-info`}
                   >
-                    {GetTranslation("alm.overview.checklistFailInfo", true)}
+                    {GetTranslation('alm.overview.checklistFailInfo', true)}
                   </span>
                 )}
               </div>
@@ -1247,16 +1212,16 @@ const PrimeModuleItem: React.FC<{
               <div className={styles.progressArea}>
                 <ProgressBar
                   label={formatMessage({
-                    id: "alm.uploading.label",
-                    defaultMessage: "Uploading...",
+                    id: 'alm.uploading.label',
+                    defaultMessage: 'Uploading...',
                   })}
                   value={fileUploadProgress}
                 />
                 <button
                   className={styles.primeStatusSvg}
                   title={formatMessage({
-                    id: "alm.removeUpload.label",
-                    defaultMessage: "Remove upload",
+                    id: 'alm.removeUpload.label',
+                    defaultMessage: 'Remove upload',
                   })}
                   onClick={cancelClickHandler}
                 >
@@ -1267,16 +1232,16 @@ const PrimeModuleItem: React.FC<{
             {showLtiBanner ? (
               <div className={styles.ltiBanner}>
                 <div className={styles.header}>
-                  {GetTranslation("lti.grades.banner.header")}
+                  {GetTranslation('lti.grades.banner.header')}
                   <NOTICE_ICON />
                 </div>
-                <p>{GetTranslation("lti.grades.banner.description")}</p>
+                <p>{GetTranslation('lti.grades.banner.description')}</p>
               </div>
             ) : null}
           </div>
         </div>
         <div
-          className={`${descriptionTextHTML || sessionsTemplate ? styles.wrapperContainer : ""}`}
+          className={`${descriptionTextHTML || sessionsTemplate ? styles.wrapperContainer : ''}`}
           data-automationid={`${name}-details-container`}
         >
           {descriptionTextHTML}
@@ -1300,15 +1265,15 @@ const getDescriptionTemplate = (
   moduleName: string
 ) => {
   if (isElearning) {
-    return "";
+    return '';
   }
   if (isClassroomOrVC && !hasSessionDetails) {
     return (
       <div className={`${styles.noSessionDetails} ${styles.moduleDescription}`}>
         {ERROR_ICON_SVG()}
         {formatMessage({
-          id: "alm.module.session.detail",
-          defaultMessage: "No session details have been updated",
+          id: 'alm.module.session.detail',
+          defaultMessage: 'No session details have been updated',
         })}
       </div>
     );
@@ -1351,11 +1316,11 @@ const getSessionsTemplate = (
   almConfirmationAlert: Function
 ) => {
   if (!isClassroomOrVC || (isClassroomOrVC && !hasSessionDetails)) {
-    return "";
+    return '';
   }
   const instructorNames = resource.instructorNames?.length
-    ? resource.instructorNames.join(", ")
-    : formatMessage({ id: "alm.notAvailable" }, { defaultMessage: "Not Available" });
+    ? resource.instructorNames.join(', ')
+    : formatMessage({ id: 'alm.notAvailable' }, { defaultMessage: 'Not Available' });
 
   const getSessionMetaDataIcon = (iconSvg: JSX.Element, automationid: string) => {
     return (
@@ -1387,11 +1352,11 @@ const getSessionsTemplate = (
     const isSessionPassed = new Date() > new Date(resource.completionDeadline);
     if (isConnectorTypeModule && isSessionPassed) {
       almConfirmationAlert(
-        formatMessage({ id: "text.information", defaultMessage: "Information" }),
-        GetTranslation("alm.vc.url.sessionCompleted", true),
+        formatMessage({ id: 'text.information', defaultMessage: 'Information' }),
+        GetTranslation('alm.vc.url.sessionCompleted', true),
         formatMessage({
-          id: "alm.community.ok.label",
-          defaultMessage: "Ok",
+          id: 'alm.community.ok.label',
+          defaultMessage: 'Ok',
         })
       );
       return;
@@ -1401,7 +1366,7 @@ const getSessionsTemplate = (
       return;
     }
 
-    window.open(resource.location, "_blank", "noreferrer");
+    window.open(resource.location, '_blank', 'noreferrer');
   };
 
   const metadataClass = `${styles.metadata} ${styles.metadataLineSeparator}`;
@@ -1416,7 +1381,7 @@ const getSessionsTemplate = (
         {getSessionMetaDataIcon(CALENDAR_SVG(), `${moduleName}-dateAndTime-icon`)}
         <div className={styles.details}>
           <span className={styles.detailsHeader} data-automationid={`${moduleName}-date-header`}>
-            {GetTranslation("alm.overview.session.date.header")}
+            {GetTranslation('alm.overview.session.date.header')}
           </span>
           <span className={styles.sessionDate} data-automationid={`${moduleName}-dateAndTime`}>
             <span>{timeInfo.dateText}</span>
@@ -1431,7 +1396,7 @@ const getSessionsTemplate = (
             className={styles.detailsHeader}
             data-automationid={`${moduleName}-duration-header`}
           >
-            {GetTranslation("alm.overview.total.duration")}
+            {GetTranslation('alm.overview.total.duration')}
           </span>
           <span data-automationid={`${moduleName}-duration`}>{getDurationText()}</span>
         </div>
@@ -1444,7 +1409,7 @@ const getSessionsTemplate = (
               className={styles.detailsHeader}
               data-automationid={`${moduleName}-seatLimit-header`}
             >
-              {GetTranslation("alm.overview.session.seat.limit.header")}
+              {GetTranslation('alm.overview.session.seat.limit.header')}
             </span>
             <span data-automationid={`${moduleName}-seatLimit`}>{resource.seatLimit}</span>
           </div>
@@ -1458,10 +1423,10 @@ const getSessionsTemplate = (
               className={styles.detailsHeader}
               data-automationid={`${moduleName}-seatLimit-header`}
             >
-              {GetTranslation("alm.overview.session.seat.limit.header")}
+              {GetTranslation('alm.overview.session.seat.limit.header')}
             </span>
             <span data-automationid={`${moduleName}-seatLimit`}>
-              {GetTranslation("alm.overview.no.seat.limit", true)}
+              {GetTranslation('alm.overview.no.seat.limit', true)}
             </span>
           </div>
         </div>
@@ -1473,7 +1438,7 @@ const getSessionsTemplate = (
             className={styles.detailsHeader}
             data-automationid={`${moduleName}-instructor-header`}
           >
-            {GetTranslation("alm.overview.session.instructor.header")}
+            {GetTranslation('alm.overview.session.instructor.header')}
           </span>
           <span data-automationid={`${moduleName}-instructor`}>{instructorNames}</span>
         </div>
@@ -1489,7 +1454,7 @@ const getSessionsTemplate = (
                     className={styles.detailsHeader}
                     data-automationid={`${moduleName}-recordings-header`}
                   >
-                    {GetTranslation("alm.overview.vc.sessionRecordingInfo")}
+                    {GetTranslation('alm.overview.vc.sessionRecordingInfo')}
                   </span>
                   {loResource.sessionRecordingInfo.map(sessionRecordingInfo => {
                     return (
@@ -1512,8 +1477,8 @@ const getSessionsTemplate = (
                             data-automationid={`${moduleName}-recording-passcode`}
                           >
                             {formatMessage({
-                              id: "alm.overview.vc.sessionRecordingPasscode",
-                              defaultMessage: "Passcode",
+                              id: 'alm.overview.vc.sessionRecordingPasscode',
+                              defaultMessage: 'Passcode',
                             })}
                             : {sessionRecordingInfo.passcode}
                           </span>
@@ -1531,7 +1496,7 @@ const getSessionsTemplate = (
                       className={styles.detailsHeader}
                       data-automationid={`${moduleName}-transcript-header`}
                     >
-                      {GetTranslation("alm.overview.session.transcript.header")}
+                      {GetTranslation('alm.overview.session.transcript.header')}
                     </span>
                     {loResource.sessionRecordingInfo.map(
                       sessionRecordingInfo =>
@@ -1542,7 +1507,7 @@ const getSessionsTemplate = (
                               href={sessionRecordingInfo.transcriptUrl}
                               download
                               target={
-                                getALMConfig().handleLinkedInContentExternally ? "" : "_blank"
+                                getALMConfig().handleLinkedInContentExternally ? '' : '_blank'
                               }
                               rel="noreferrer"
                               data-automationid={`${moduleName}-transcript-link`}
@@ -1569,10 +1534,10 @@ const getSessionsTemplate = (
                   className={styles.detailsHeader}
                   data-automationid={`${moduleName}-url-header`}
                 >
-                  {GetTranslation("alm.overview.session.vc.link.header", true)}
+                  {GetTranslation('alm.overview.session.vc.link.header', true)}
                 </span>
                 {isEnforcedPrerequisiteIncomplete ? (
-                  GetTranslation("alm.overview.vc.prereq.url.disabled", true)
+                  GetTranslation('alm.overview.vc.prereq.url.disabled', true)
                 ) : (
                   <button
                     className={`${styles.vcUrlButton} ${linkDisabled ? styles.linkDisabled : styles.link}`}
@@ -1580,8 +1545,8 @@ const getSessionsTemplate = (
                     data-automationid={`${moduleName}-url`}
                   >
                     {linkDisabled
-                      ? GetTranslation("alm.adobeConnect.url.disabled", true)
-                      : GetTranslation("alm.overview.vc.url", true)}
+                      ? GetTranslation('alm.adobeConnect.url.disabled', true)
+                      : GetTranslation('alm.overview.vc.url', true)}
                   </button>
                 )}
               </div>
@@ -1597,7 +1562,7 @@ const getSessionsTemplate = (
               className={styles.detailsHeader}
               data-automationid={`${moduleName}-location-header`}
             >
-              {GetTranslation("alm.overview.session.location.header")}
+              {GetTranslation('alm.overview.session.location.header')}
             </span>
             <span className={styles.roomName} data-automationid={`${moduleName}-roomName`}>
               {resource.room.roomName}
@@ -1621,8 +1586,8 @@ const getSessionsTemplate = (
                   data-automationid={`${moduleName}-roomUrl`}
                 >
                   {formatMessage({
-                    id: "alm.overview.locationDetails",
-                    defaultMessage: "Location Details",
+                    id: 'alm.overview.locationDetails',
+                    defaultMessage: 'Location Details',
                   })}
                 </a>
               </span>
@@ -1638,16 +1603,16 @@ const getSessionsTemplate = (
               className={styles.detailsHeader}
               data-automationid={`${moduleName}-location-header`}
             >
-              {GetTranslation("alm.overview.session.location.header")}
+              {GetTranslation('alm.overview.session.location.header')}
             </span>
             {isVC &&
               (resource.roomLocation
                 ? resource.roomLocation
-                : formatMessage({ id: "alm.notAvailable" }, { defaultMessage: "Not Available" }))}
+                : formatMessage({ id: 'alm.notAvailable' }, { defaultMessage: 'Not Available' }))}
             {!isVC &&
               (resource.location
                 ? resource.location
-                : formatMessage({ id: "alm.notAvailable" }, { defaultMessage: "Not Available" }))}
+                : formatMessage({ id: 'alm.notAvailable' }, { defaultMessage: 'Not Available' }))}
           </div>
         </div>
       )}
@@ -1663,18 +1628,18 @@ const getTimeInfo = (
   const { dateStart, completionDeadline } = resource;
   let startDateObj = new Date(dateStart);
   let completionDateObj = new Date(completionDeadline);
-  let dateText = "",
-    timeText = "";
+  let dateText = '',
+    timeText = '';
   if (startDateObj.toLocaleDateString() === completionDateObj.toLocaleDateString()) {
     dateText = GetFormattedDate(dateStart, locale);
   } else {
     let startDate = GetFormattedDate(dateStart, locale);
     let endDate = GetFormattedDate(completionDeadline, locale);
-    dateText = formatMessage({ id: "alm.overview.vc.date" }, { 0: startDate, 1: endDate });
+    dateText = formatMessage({ id: 'alm.overview.vc.date' }, { 0: startDate, 1: endDate });
   }
   const options: Intl.DateTimeFormatOptions = {
-    hour: "numeric",
-    minute: "numeric",
+    hour: 'numeric',
+    minute: 'numeric',
     hour12: true,
   };
   timeText = `(${startDateObj.toLocaleTimeString(

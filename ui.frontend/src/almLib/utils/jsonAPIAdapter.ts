@@ -9,8 +9,8 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { ALMToCommerceTypes } from "../common/CommerceCustomHooks";
-import "../common/ESCustomHooks";
+import { ALMToCommerceTypes } from '../common/CommerceCustomHooks';
+import '../common/ESCustomHooks';
 import {
   CommercePrimeLearningObject,
   ESPrimeLearningObject,
@@ -21,10 +21,10 @@ import {
   PrimeLocalizationMetadata,
   PrimeRating,
   PrimeSearchResult,
-} from "../models";
-import { ENGLISH_LOCALE } from "./constants";
-import { getALMConfig } from "./global";
-import { JsonApiDataRef } from "./widgets/common";
+} from '../models';
+import { ENGLISH_LOCALE } from './constants';
+import { getALMConfig } from './global';
+import { JsonApiDataRef } from './widgets/common';
 
 let store: Store | undefined;
 export function GetStore(): Store {
@@ -38,10 +38,10 @@ export class Store {
   private cache: any = {};
 
   public put(obj: any): void {
-    if (!this.cache[obj["type"]]) {
-      this.cache[obj["type"]] = {};
+    if (!this.cache[obj['type']]) {
+      this.cache[obj['type']] = {};
     }
-    this.cache[obj["type"]][obj["id"]] = obj;
+    this.cache[obj['type']][obj['id']] = obj;
   }
   public get(type: string, id: string): any {
     if (!this.cache[type]) {
@@ -52,7 +52,7 @@ export class Store {
 }
 
 function filterResponse(data: any, type: string) {
-  if (type === "learningObject") {
+  if (type === 'learningObject') {
     const searchMap: any = {};
     data.data.forEach((searchResult: PrimeSearchResult) => {
       searchMap[searchResult.id] = searchResult;
@@ -70,7 +70,7 @@ function filterResponse(data: any, type: string) {
 
 export function JsonApiParse(jsonApiResponse: any): JsonApiResponse {
   const storeToUse: Store = GetStore();
-  if (typeof jsonApiResponse === "string") jsonApiResponse = JSON.parse(jsonApiResponse);
+  if (typeof jsonApiResponse === 'string') jsonApiResponse = JSON.parse(jsonApiResponse);
 
   if (Array.isArray(jsonApiResponse.included)) {
     for (let j = 0; j < jsonApiResponse.included.length; ++j) {
@@ -81,16 +81,16 @@ export function JsonApiParse(jsonApiResponse: any): JsonApiResponse {
   let isList = false;
 
   let result;
-  let data = jsonApiResponse["data"];
+  let data = jsonApiResponse['data'];
   if (Array.isArray(data)) {
-    if (data.length && data[0]["type"] === "searchResult") {
-      if (data[0]?.attributes?.modelType === "learningObject") {
+    if (data.length && data[0]['type'] === 'searchResult') {
+      if (data[0]?.attributes?.modelType === 'learningObject') {
         data =
           jsonApiResponse.included &&
           filterResponse(jsonApiResponse, data[0]?.attributes?.modelType);
       }
       if (data?.length === 0) {
-        data = filterResponse(jsonApiResponse, "post");
+        data = filterResponse(jsonApiResponse, 'post');
       }
     }
     result = [];
@@ -98,20 +98,20 @@ export function JsonApiParse(jsonApiResponse: any): JsonApiResponse {
     for (let j = 0; j < data.length; ++j) {
       oneObj = data[j];
       storeToUse.put(oneObj);
-      result.push(ObjectWrapper.GetWrapper(oneObj["type"], oneObj["id"], storeToUse, oneObj));
+      result.push(ObjectWrapper.GetWrapper(oneObj['type'], oneObj['id'], storeToUse, oneObj));
       if (!dataType) {
-        dataType = oneObj["type"];
+        dataType = oneObj['type'];
         isList = true;
       }
     }
   } else if (data) {
-    if (data["type"] === "searchResult") {
+    if (data['type'] === 'searchResult') {
       data =
         jsonApiResponse.included &&
-        jsonApiResponse.included.filter((item: { type: any }) => item.type === "learningObject");
+        jsonApiResponse.included.filter((item: { type: any }) => item.type === 'learningObject');
     }
 
-    if (data["type"] === "learningObject" && data.relationships?.enrollment) {
+    if (data['type'] === 'learningObject' && data.relationships?.enrollment) {
       const instanceId = data.relationships.enrollment.data.id;
       const instance = jsonApiResponse.included?.find((item: any) => item.id === instanceId)
         ?.relationships?.loInstance;
@@ -127,20 +127,20 @@ export function JsonApiParse(jsonApiResponse: any): JsonApiResponse {
       }
     }
 
-    dataType = data["type"];
+    dataType = data['type'];
     storeToUse.put(data);
-    result = ObjectWrapper.GetWrapper(data["type"], data["id"], storeToUse);
+    result = ObjectWrapper.GetWrapper(data['type'], data['id'], storeToUse);
   }
   const retval: any = {};
   if (dataType) {
     let listType = dataType;
-    if (dataType === "searchResult") {
+    if (dataType === 'searchResult') {
       listType = data[0]?.attributes?.modelType;
     }
-    retval[`${listType}${isList ? "List" : ""}`] = result;
+    retval[`${listType}${isList ? 'List' : ''}`] = result;
   }
-  retval.links = jsonApiResponse["links"];
-  retval.meta = jsonApiResponse["meta"];
+  retval.links = jsonApiResponse['links'];
+  retval.meta = jsonApiResponse['meta'];
   return retval;
 }
 
@@ -172,45 +172,45 @@ export class ObjectWrapper {
     }
   }
   public get(attr: string) {
-    if (attr === "id") {
+    if (attr === 'id') {
       return this.id_lxpv;
     }
-    if (attr === "type") {
+    if (attr === 'type') {
       return this.type_lxpv;
     }
-    if (attr === "__storedataobj") {
+    if (attr === '__storedataobj') {
       return this.dataObject;
     }
-    if (attr === "_transient") {
+    if (attr === '_transient') {
       return this.dataObject._transient;
     }
 
     if (this.dataObject === undefined) return;
-    if (attr === "snippets") {
+    if (attr === 'snippets') {
       return this.dataObject.snippets;
     }
     let retval;
-    if (this.dataObject.hasOwnProperty("attributes")) {
+    if (this.dataObject.hasOwnProperty('attributes')) {
       //check in attributes
-      retval = this.dataObject["attributes"].hasOwnProperty(attr)
-        ? this.dataObject["attributes"][attr]
+      retval = this.dataObject['attributes'].hasOwnProperty(attr)
+        ? this.dataObject['attributes'][attr]
         : undefined;
     }
-    if (retval === undefined && this.dataObject.hasOwnProperty("relationships")) {
+    if (retval === undefined && this.dataObject.hasOwnProperty('relationships')) {
       //check in relationships
-      retval = this.dataObject["relationships"][attr];
+      retval = this.dataObject['relationships'][attr];
       if (retval !== undefined) {
-        const relData = retval["data"];
+        const relData = retval['data'];
         if (Array.isArray(relData)) {
           retval = [];
           let oneObj;
           for (let ii = 0; ii < relData.length; ++ii) {
             oneObj = relData[ii];
-            retval.push(ObjectWrapper.GetWrapper(oneObj["type"], oneObj["id"], this.ALMStore));
+            retval.push(ObjectWrapper.GetWrapper(oneObj['type'], oneObj['id'], this.ALMStore));
           }
         } else
           retval = relData
-            ? ObjectWrapper.GetWrapper(relData["type"], relData["id"], this.ALMStore)
+            ? ObjectWrapper.GetWrapper(relData['type'], relData['id'], this.ALMStore)
             : undefined;
       }
     }
@@ -219,18 +219,18 @@ export class ObjectWrapper {
 
   public set(attr: string, value: any) {
     if (this.dataObject === undefined) return;
-    if (this.dataObject.hasOwnProperty("attributes")) {
+    if (this.dataObject.hasOwnProperty('attributes')) {
       //check in attributes
-      if (this.dataObject["attributes"].hasOwnProperty(attr)) {
-        this.dataObject["attributes"][attr] = value;
+      if (this.dataObject['attributes'].hasOwnProperty(attr)) {
+        this.dataObject['attributes'][attr] = value;
         return;
       }
     }
-    if (this.dataObject.hasOwnProperty("relationships")) {
+    if (this.dataObject.hasOwnProperty('relationships')) {
       //check in relationships
-      let propToUpdate = this.dataObject["relationships"][attr];
+      let propToUpdate = this.dataObject['relationships'][attr];
       if (propToUpdate) {
-        this.dataObject["relationships"][attr] = value;
+        this.dataObject['relationships'][attr] = value;
       }
     }
   }
@@ -264,10 +264,8 @@ export function JsonApiRelationshipUpdate(
   //Add relationship - For now going with simple update
   //This might require a refactor if we need lot more functionality
   //like array, or deletes or no rel exists etc
-  obj["relationships"][relName] = { data: relationRefToUpdate };
+  obj['relationships'][relName] = { data: relationRefToUpdate };
 }
-
-
 
 export function parseESResponse(response: ESPrimeLearningObject[]): PrimeLearningObject[] {
   let loResponse: PrimeLearningObject[] = [];
@@ -287,22 +285,22 @@ export function parseESResponse(response: ESPrimeLearningObject[]): PrimeLearnin
     lo.tags = item.tags;
     lo.imageUrl = item.thumbnailImageUrl;
     localizedData = {
-      _transient: "",
+      _transient: '',
       description: item.description,
-      id: "",
+      id: '',
       locale,
       name: item.name,
-      overview: "",
-      richTextOverview: "",
-      type: "",
+      overview: '',
+      richTextOverview: '',
+      type: '',
     };
     lo.localizedMetadata = [localizedData];
 
     rating = {
       averageRating: item.averageRating,
       ratingsCount: item.ratingsCount,
-      id: "",
-      _transient: "",
+      id: '',
+      _transient: '',
     };
     lo.rating = rating;
     lo.skills = [];
@@ -311,14 +309,14 @@ export function parseESResponse(response: ESPrimeLearningObject[]): PrimeLearnin
     item.loInstances?.forEach((instanceItem: ESPrimeLearningObjectInstance) => {
       let localizedMetadata: PrimeLocalizationMetadata;
       localizedMetadata = {
-        _transient: "",
-        description: "",
-        id: "",
+        _transient: '',
+        description: '',
+        id: '',
         locale,
         name: instanceItem.name,
-        overview: "",
-        richTextOverview: "",
-        type: "",
+        overview: '',
+        richTextOverview: '',
+        type: '',
       };
       let instance: Partial<PrimeLearningObjectInstance> = {
         localizedMetadata: [localizedMetadata],
@@ -369,29 +367,29 @@ export function parseCommerceResponse(
     lo.tags = item.almtags;
     lo.imageUrl = item.almthumbnailurl;
     localizedData = {
-      _transient: "",
+      _transient: '',
       description: item.description.html,
-      id: "",
+      id: '',
       locale: getALMConfig().locale || ENGLISH_LOCALE, //need to get from locale
       name: item.name,
-      overview: "",
-      richTextOverview: "",
-      type: "",
+      overview: '',
+      richTextOverview: '',
+      type: '',
     };
     lo.localizedMetadata = [localizedData];
 
     rating = {
       averageRating: getIntRating(item.almavgrating),
       ratingsCount: getIntRating(item.almratingscount),
-      id: "",
-      _transient: "",
+      id: '',
+      _transient: '',
     };
     lo.rating = rating;
     lo.skills = [];
-    let skillValues = item.almskill?.split(",");
+    let skillValues = item.almskill?.split(',');
     lo.skillNames = [];
     if (skillValues?.length) {
-      const options = filterMap.get(ALMToCommerceTypes["skillName"]) || [];
+      const options = filterMap.get(ALMToCommerceTypes['skillName']) || [];
       const optionsMap: any = {};
       options?.forEach((element: { label: any; value: any }) => {
         if (!optionsMap[element.value]) {
@@ -405,7 +403,7 @@ export function parseCommerceResponse(
       });
     }
     if (item.almdeliverytype) {
-      const loFormatOptions = filterMap.get(ALMToCommerceTypes["loFormat"]) || [];
+      const loFormatOptions = filterMap.get(ALMToCommerceTypes['loFormat']) || [];
       loFormatOptions?.forEach((element: { label: any; value: any }) => {
         if (element.value == item.almdeliverytype) {
           lo.loFormat = element.label;
@@ -413,7 +411,7 @@ export function parseCommerceResponse(
       });
     }
     if (item.almlotype) {
-      const loTypesOptions = filterMap.get(ALMToCommerceTypes["loTypes"]) || [];
+      const loTypesOptions = filterMap.get(ALMToCommerceTypes['loTypes']) || [];
       loTypesOptions?.forEach((element: { label: any; value: any }) => {
         if (element.value == item.almlotype) {
           lo.loType = element.label;
@@ -431,4 +429,3 @@ export function parseCommerceResponse(
   });
   return loResponse;
 }
-

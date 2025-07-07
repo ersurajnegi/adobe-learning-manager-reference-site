@@ -1,7 +1,7 @@
 /* eslint-disable jsx-a11y/anchor-is-valid */
-import {useCallback, useEffect} from 'react';
-import { CARD_WIDTH, CARD_WIDTH_EXCLUDING_PADDING } from "../../../utils/widgets/common";
-import {PrimeAccount, PrimeLearningObject} from '../../../models';
+import { useCallback, useEffect, useState, useRef } from 'react';
+import { CARD_WIDTH, CARD_WIDTH_EXCLUDING_PADDING } from '../../../utils/widgets/common';
+import { PrimeAccount, PrimeLearningObject } from '../../../models';
 import styles from './ALMCoursePathWidget.module.css';
 import PrimeTrainingCardV2 from '../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2';
 import {
@@ -13,29 +13,33 @@ import {
   showRating,
   showSkills,
 } from '../../Widgets/ALMPrimeStrip/ALMPrimeStrip.helper';
-import {JOBAID} from '../../../utils/constants';
+import { JOBAID } from '../../../utils/constants';
 import {
   handleLinkCLick,
   canShowPrice,
   launchPlayerHandler,
   openJobAid,
 } from '../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper';
-import {PrimeFeedbackWrapper} from '../../ALMFeedback';
-import {useFeedback} from '../../../hooks/feedback';
-import {useCoursePathWidget} from '../../../hooks/customPages/useALMCoursePathWidget';
-import {useStripScroll} from '../../../hooks/customPages/useStripScroll';
-import StripHeader from '../ALMCategoryWidget/StripHeader';
-import {GetTranslation} from '../../../utils/translationService';
-import {useUserContext} from '../../../contextProviders/userContextProvider';
-import Info from "@spectrum-icons/workflow/Info";
+import { PrimeFeedbackWrapper } from '../../ALMFeedback';
+import { useFeedback } from '../../../hooks/feedback';
+import { useCoursePathWidget } from '../../../hooks/customPages/useALMCoursePathWidget';
+import { useStripScroll } from '../../../hooks/customPages/useStripScroll';
+import ALMStripWidgetHeader from '../ALMStripWidgetHeader/ALMStripWidgetHeader';
+import { GetTranslation } from '../../../utils/translationService';
+import { useUserContext } from '../../../contextProviders/userContextProvider';
 import ALMNoAccessContainer from '../ALMNoAccessContainer/ALMNoAccessContainer';
+import { useCustomPageContextProvider } from '../../../contextProviders/ALMCustomPageProvider';
+import ALMWidgetInspectMode from '../ALMWidgetInspectMode/ALMWidgetInspectMode';
 
 const ALMCoursePathWidget: React.FC<{
   widget: any;
   disableLinks?: boolean;
-}> = ({widget, disableLinks = false}) => {
-  const {user} = useUserContext() || {};
+}> = ({ widget, disableLinks = false }) => {
+  const { user } = useUserContext() || {};
   const account = user.account as PrimeAccount;
+  const { isInspectMode: contextIsInspectMode } = useCustomPageContextProvider();
+  const [isHovered, setIsHovered] = useState(false);
+  const widgetsection = useRef<HTMLElement>(null);
 
   const {
     fetchingData,
@@ -60,24 +64,32 @@ const ALMCoursePathWidget: React.FC<{
     closeFeedbackWrapper,
   } = useFeedback();
 
-  const nameId = `cb-name-${widget.id}`;
-  const cardContainerId = `cb-cardHolder-${widget.id}`;
   const heading = GetTranslation(`${widget.id}.title`);
   const widgetDescription = GetTranslation(`${widget.id}.description`);
+  const cardContainerId = `cb-cardHolder-${heading}`;
   const hasNoWidgetItems = items?.length === 0;
 
-  const {rollContainer, onScroll, rollAPage, isLeftNavIconDisabled, isRightNavIconDisabled, updateItemsPerPage, itemsPerPage} =
-    useStripScroll({
-      cardWidth: CARD_WIDTH,
-      items,
-      fetchingData,
-      fetchMore,
-      searchString,
-    });
+  const {
+    rollContainer,
+    onScroll,
+    rollAPage,
+    isLeftNavIconDisabled,
+    isRightNavIconDisabled,
+    updateItemsPerPage,
+    itemsPerPage,
+  } = useStripScroll({
+    cardWidth: CARD_WIDTH,
+    items,
+    fetchingData,
+    fetchMore,
+    searchString,
+  });
 
   useEffect(() => {
-    fetchMore();
-  }, []);
+    if (items.length < itemsPerPage * 2) {
+      fetchMore();
+    }
+  }, [items]);
 
   const showNavIcons = items?.length > itemsPerPage;
 
@@ -138,7 +150,7 @@ const ALMCoursePathWidget: React.FC<{
         showAuthorInfo={showAuthorInfo(item)}
         showPrice={canShowPrice(item, account)}
         account={account}
-        user={user}         
+        user={user}
         handleAddBookmark={handleAddBookmark}
         handleRemoveBookmark={handleRemoveBookmark}
         handleLoEnrollment={handleLoEnrollment}
@@ -152,12 +164,18 @@ const ALMCoursePathWidget: React.FC<{
     );
   };
 
+  const changeHoverState = () => {
+    setIsHovered(!isHovered);
+  };
+
   useEffect(() => {
     const noCardsWithGap = categoryWidgetWidth ? Math.floor(categoryWidgetWidth / CARD_WIDTH) : 0;
     const cardWithoutGap = categoryWidgetWidth
-      ? Math.floor((categoryWidgetWidth - noCardsWithGap * CARD_WIDTH) / CARD_WIDTH_EXCLUDING_PADDING)
+      ? Math.floor(
+          (categoryWidgetWidth - noCardsWithGap * CARD_WIDTH) / CARD_WIDTH_EXCLUDING_PADDING
+        )
       : 0;
-      updateItemsPerPage({itemsPerPage: categoryWidgetWidth ? noCardsWithGap + cardWithoutGap : 0});
+    updateItemsPerPage({ itemsPerPage: categoryWidgetWidth ? noCardsWithGap + cardWithoutGap : 0 });
   }, [categoryWidgetWidth]);
 
   return (
@@ -173,8 +191,24 @@ const ALMCoursePathWidget: React.FC<{
           closeFeedbackWrapper={closeFeedbackWrapper}
         />
       )}
-      <section role="region" aria-labelledby={nameId}>
-        <StripHeader
+      <section
+        ref={widgetsection}
+        role="region"
+        id={widget.id}
+        className={`${styles.coursePathWidgetContainer} ${contextIsInspectMode && styles.inspectMode}`}
+        onMouseEnter={changeHoverState}
+        onMouseLeave={changeHoverState}
+      >
+        {contextIsInspectMode && (
+          <ALMWidgetInspectMode
+            isInspectMode={contextIsInspectMode}
+            isHovered={isHovered}
+            widget={widget}
+            widgetWidth={categoryWidgetWidth}
+            widgetHeight={widgetsection.current?.clientHeight}
+          />
+        )}
+        <ALMStripWidgetHeader
           heading={heading}
           widgetId={widget.id}
           widgetDescription={widgetDescription}
@@ -191,12 +225,12 @@ const ALMCoursePathWidget: React.FC<{
           ref={rollContainer}
           onScroll={onScroll}
         >
-        {hasNoWidgetItems ? (
-        <ALMNoAccessContainer />
-      ) : (
-        rowTemplate(items)
-      )}
-      </div>
+          {hasNoWidgetItems ? (
+            <ALMNoAccessContainer isLoading={fetchingData} />
+          ) : (
+            rowTemplate(items)
+          )}
+        </div>
       </section>
     </>
   );

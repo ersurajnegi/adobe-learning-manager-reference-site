@@ -12,16 +12,17 @@ governing permissions and limitations under the License.
 /* eslint-disable no-script-url */
 /* eslint-disable jsx-a11y/anchor-is-valid */
 
-import { useEffect, useRef, useState } from "react";
-import { getUserId } from "../../../utils/widgets/utils";
-import { QueryParams, RestAdapter } from "../../../utils/restAdapter";
-import { getALMConfig } from "../../../utils/global";
-import { JsonApiParse } from "../../../utils/jsonAPIAdapter";
+import { useEffect, useRef, useState } from 'react';
+import { getUserId } from '../../../utils/widgets/utils';
+import { QueryParams, RestAdapter } from '../../../utils/restAdapter';
+import { getALMConfig } from '../../../utils/global';
+import { JsonApiParse } from '../../../utils/jsonAPIAdapter';
 
 export function useSocialLearning() {
   const [posts, setPosts] = useState<any[]>([]);
   const [showExploreBox, setShowExploreBox] = useState(false);
   const [emptyView, setEmptyView] = useState(false);
+  const [fetchingData, setFetchingData] = useState(true);
 
   useEffect(() => {
     const fetchPostData = async () => {
@@ -29,6 +30,8 @@ export function useSocialLearning() {
         await getPosts();
       } catch (e) {
         console.log(e);
+      } finally {
+        setFetchingData(false);
       }
     };
     fetchPostData();
@@ -40,11 +43,11 @@ export function useSocialLearning() {
       return;
     }
     const params: QueryParams = {};
-    params["include"] = "createdBy";
-    params["page[limit]"] = 3;
-    params["excludePostBy"] = userId;
-    params["filter.board.category"] = "allBoards";
-    params["filter.state"] = "ACTIVE";
+    params['include'] = 'createdBy';
+    params['page[limit]'] = 3;
+    params['excludePostBy'] = userId;
+    params['filter.board.category'] = 'allBoards';
+    params['filter.state'] = 'ACTIVE';
     try {
       const response = await RestAdapter.get({
         url: `${getALMConfig().primeApiURL}/posts`,
@@ -68,5 +71,6 @@ export function useSocialLearning() {
     posts,
     showExploreBox,
     emptyView,
+    fetchingData,
   };
 }

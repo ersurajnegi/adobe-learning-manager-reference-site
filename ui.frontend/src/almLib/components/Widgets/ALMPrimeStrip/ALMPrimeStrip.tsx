@@ -1,5 +1,5 @@
 /* eslint-disable jsx-a11y/anchor-is-valid */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CARD_HEIGHT,
   CARD_WIDTH,
@@ -9,7 +9,7 @@ import {
   Widget,
   WidgetType,
   WidgetTypeNew,
-} from "../../../utils/widgets/common";
+} from '../../../utils/widgets/common';
 import {
   BASE_AOI_STRIP_COUNT,
   IPrimeStripHeading,
@@ -20,30 +20,30 @@ import {
   isPrimeLearningObject,
   isSkillInterestViewUpdate,
   sliceArrayIntoChunks,
-} from "../../../utils/widgets/utils";
+} from '../../../utils/widgets/utils';
 
-import { usePrimeStrip } from "../../../hooks";
+import { usePrimeStrip } from '../../../hooks';
 import {
   DOWN_ARROW_FILLED,
   EMPTY_CARD_SVG,
   LEFT_ARROW_SVG,
   SEARCH_ICON_SVG,
-} from "../../../utils/inline_svg";
-import { PrimeAccount, PrimeLearningObject, PrimeUser } from "../../../models";
+} from '../../../utils/inline_svg';
+import { PrimeAccount, PrimeLearningObject, PrimeUser } from '../../../models';
 import {
   GetSkillsPageLink,
   PrimeDispatchEvent,
-} from "../../../utils/widgets/base/EventHandlingBase";
+} from '../../../utils/widgets/base/EventHandlingBase';
 import {
   IsFlexibleWidth,
   getALMConfig,
   getALMObject,
   getWidgetConfig,
   getWindowObject,
-} from "../../../utils/global";
-import styles from "./ALMPrimeStrip.module.css";
-import { GetTranslation } from "../../../utils/translationService";
-import PrimeTrainingCardV2 from "../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2";
+} from '../../../utils/global';
+import styles from './ALMPrimeStrip.module.css';
+import { GetTranslation } from '../../../utils/translationService';
+import PrimeTrainingCardV2 from '../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2';
 import {
   getEmptyActionCardDetails,
   isAnnouncementRecoUGWLinkEnable,
@@ -57,17 +57,17 @@ import {
   showRating,
   showRecommendedReason,
   showSkills,
-} from "./ALMPrimeStrip.helper";
-import { INDIVIDUAL, JOBAID, MODE, update, VIEW } from "../../../utils/constants";
-import { ALMBrowseCatalog } from "../ALMBrowseCatalog";
+} from './ALMPrimeStrip.helper';
+import { INDIVIDUAL, JOBAID, MODE, update, VIEW } from '../../../utils/constants';
+import { ALMBrowseCatalog } from '../ALMBrowseCatalog';
 import {
   handleLinkCLick,
   canShowPrice,
   launchPlayerHandler,
   openJobAid,
-} from "../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
-import { PrimeFeedbackWrapper } from "../../ALMFeedback";
-import { useFeedback } from "../../../hooks/feedback";
+} from '../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper';
+import { PrimeFeedbackWrapper } from '../../ALMFeedback';
+import { useFeedback } from '../../../hooks/feedback';
 
 export const EXTRA_PADDING = 36;
 const ROLL_SCROLL_TIME = 1000;
@@ -78,18 +78,13 @@ export interface IPrimeStripElementMeta {
   heightPerRow: number;
 }
 
-const nameId = "cb-name";
-const leftArrowId = "cb-leftNav";
-const rightArrowId = "cb-rightNav";
-const cardContainerId = "cb-cardHolder";
+const nameId = 'cb-name';
+const leftArrowId = 'cb-leftNav';
+const rightArrowId = 'cb-rightNav';
+const cardContainerId = 'cb-cardHolder';
 
-const ALMPrimeStrip: React.FC<{
-  widget: Widget;
-  doRefresh: boolean;
-  aoiStripCount?: number;
-  account: PrimeAccount;
-  user: PrimeUser;
-}> = ({ widget, doRefresh, aoiStripCount, account, user }) => {
+const ALMPrimeStrip = (props: any) => {
+  const { widget, doRefresh = false, aoiStripCount, account, user } = props;
   const rollContainer = useRef<HTMLDivElement>(null);
   const {
     fetchedAll,
@@ -109,13 +104,13 @@ const ALMPrimeStrip: React.FC<{
   } = usePrimeStrip(widget, account);
   const [state, setState] = useState({
     heading: undefined as IPrimeStripHeading | undefined,
-    containerWidth: "",
-    containerHeight: "",
+    containerWidth: '',
+    containerHeight: '',
     numRows: 1,
     itemsPerPage: 1,
     enableArrows: true,
-    cardContainerWidth: "",
-    searchString: "",
+    cardContainerWidth: '',
+    searchString: '',
     firstVisibleItemPosition: 0,
     loadingItemsNeeded: 0, //at max = itemsPerPage
     noResultsItemsNeeded: getWidgetConfig()?.isMobile ? 2 : 5,
@@ -222,10 +217,10 @@ const ALMPrimeStrip: React.FC<{
     const itemsPerPage = numCardsToConsider * numRows;
 
     const containerWidth =
-      Math.min(getWindowObject().innerWidth, numCardsToConsider * CARD_WIDTH) + "px";
-    const cardContainerWidth = numCardsToConsider * CARD_WIDTH + "px";
+      Math.min(getWindowObject().innerWidth, numCardsToConsider * CARD_WIDTH) + 'px';
+    const cardContainerWidth = numCardsToConsider * CARD_WIDTH + 'px';
     const containerHeight = numRows * stripMetaInfo.heightPerRow;
-    const containerHeightPx = containerHeight + (numRows - 1) * EXTRA_PADDING + "px";
+    const containerHeightPx = containerHeight + (numRows - 1) * EXTRA_PADDING + 'px';
 
     setState(prevState => ({
       ...prevState,
@@ -254,20 +249,21 @@ const ALMPrimeStrip: React.FC<{
             height: containerHeight,
           }}
           data-page-index={_pageIdx}
+          key={`loading-${_pageIdx}`}
         >
           {rowArrs.map((rowArr, _rowIdx) => {
             return (
               <div
                 className={styles.stripCardContainerPageRow}
                 style={{ paddingTop: `${_rowIdx > 0 ? 20 : 0}px` }}
-                key={_pageIdx + "_" + _rowIdx}
+                key={_pageIdx + '_' + _rowIdx}
               >
                 <ul>
                   {rowArr.map((element, idx) => {
                     return (
                       <li
-                        key={_pageIdx + "_" + _rowIdx + "_" + idx}
-                        data-index={_pageIdx + "_" + _rowIdx + "_" + idx}
+                        key={_pageIdx + '_' + _rowIdx + '_' + idx}
+                        data-index={_pageIdx + '_' + _rowIdx + '_' + idx}
                       >
                         <div className={styles.loadingCard}>
                           {getALMConfig()._cardProperties.cardLoadingImage}
@@ -302,7 +298,7 @@ const ALMPrimeStrip: React.FC<{
               <div
                 className={styles.stripCardContainerPageRow}
                 style={{ paddingTop: `${_rowIdx > 0 ? EXTRA_PADDING : 0}px` }}
-                key={_pageIdx + "_" + _rowIdx}
+                key={_pageIdx + '_' + _rowIdx}
               >
                 <ul>
                   {rowArr.map((element, idx) => {
@@ -312,11 +308,11 @@ const ALMPrimeStrip: React.FC<{
                     return (
                       <li
                         key={`${item.id}_${widgetType}`}
-                        data-index={_pageIdx + "_" + _rowIdx + "_" + idx}
+                        data-index={_pageIdx + '_' + _rowIdx + '_' + idx}
                       >
                         <div
                           className={`${styles.loCard} ${
-                            isBrowseCatalogWidget ? styles.catalogCard : ""
+                            isBrowseCatalogWidget ? styles.catalogCard : ''
                           }`}
                         >
                           {getItemTemplate(widget, item, idx, element)}
@@ -446,7 +442,7 @@ const ALMPrimeStrip: React.FC<{
       if (positionToUse != rollContainer.current?.scrollLeft) {
         rollContainer.current?.scrollTo({
           left: positionToUse,
-          behavior: "smooth",
+          behavior: 'smooth',
         });
       }
       setState(prevState => ({
@@ -567,14 +563,14 @@ const ALMPrimeStrip: React.FC<{
     return (
       <>
         {/* This is for Search */}
-        {heading?.automationid === "primelxp-search" ? (
+        {heading?.automationid === 'primelxp-search' ? (
           <div className={styles.searchField}>
             {SEARCH_ICON_SVG()}
             <input
               className={styles.searchInput}
               id="search-input"
               data-automationid="search-input"
-              placeholder={GetTranslation("catalog.search", true)}
+              placeholder={GetTranslation('catalog.search', true)}
             />
             <button className={styles.searchClear} onClick={resetSearch}></button>
           </div>
@@ -591,7 +587,7 @@ const ALMPrimeStrip: React.FC<{
                   data-automationid={headerAriaLabel}
                   title={headerAriaLabel}
                   style={{
-                    cursor: heading?.link ? "pointer" : "",
+                    cursor: heading?.link ? 'pointer' : '',
                   }}
                   dangerouslySetInnerHTML={{ __html: heading?.name! }}
                   onClick={event => handleLinkClick(event, heading?.link)}
@@ -605,18 +601,18 @@ const ALMPrimeStrip: React.FC<{
                 (!widget.attributes?.view || widget.attributes?.view !== INDIVIDUAL) && (
                   <>
                     {getStripLink(
-                      "primelxp-view-skills",
-                      "primelxp-view-skills",
+                      'primelxp-view-skills',
+                      'primelxp-view-skills',
                       `${styles.seeAll} ${styles.view}`,
-                      "lo.strip.view",
+                      'lo.strip.view',
                       `${GetSkillsPageLink()}?${MODE}=${VIEW}`
                     )}
                     <span className={`${styles.seeAll} ${styles.view}`}>/</span>
                     {getStripLink(
-                      "primelxp-update-skills",
-                      "primelxp-update-skills",
+                      'primelxp-update-skills',
+                      'primelxp-update-skills',
                       styles.seeAll,
-                      "lo.strip.update",
+                      'lo.strip.update',
                       `${GetSkillsPageLink()}?${MODE}=${update}`
                     )}
                   </>
@@ -626,7 +622,7 @@ const ALMPrimeStrip: React.FC<{
                   `${nameId}-see-all`,
                   `${nameId}-see-all`,
                   styles.seeAll,
-                  "text.viewAll",
+                  'text.viewAll',
                   heading?.seeAllLink
                 )}
               {getNavIcons()}
@@ -647,7 +643,7 @@ const ALMPrimeStrip: React.FC<{
           id={leftArrowId}
           data-automationid={leftArrowId}
           disabled={leftNavIconDisabled}
-          aria-label={GetTranslation("text.leftNavigation")}
+          aria-label={GetTranslation('text.leftNavigation')}
           aria-disabled={leftNavIconDisabled}
           onClick={() => rollAPage(false)}
           className={`${styles.navIcon} ${styles.left}`}
@@ -658,7 +654,7 @@ const ALMPrimeStrip: React.FC<{
           id={rightArrowId}
           data-automationid={rightArrowId}
           disabled={rightNavIconDisabled}
-          aria-label={GetTranslation("text.rightNavigation")}
+          aria-label={GetTranslation('text.rightNavigation')}
           aria-disabled={rightNavIconDisabled}
           onClick={() => rollAPage(true)}
           className={`${styles.navIcon}`}
@@ -690,7 +686,7 @@ const ALMPrimeStrip: React.FC<{
                 }}
                 className={styles.skillLinkReco}
               >
-                {GetTranslation("lo.strip.view")}
+                {GetTranslation('lo.strip.view')}
               </a>
               /
               <a
@@ -701,11 +697,11 @@ const ALMPrimeStrip: React.FC<{
                 }}
                 className={styles.skillLinkReco}
               >
-                {GetTranslation("lo.strip.update")}
+                {GetTranslation('lo.strip.update')}
               </a>
             </span>
           ) : (
-            ""
+            ''
           )}
           {stipCount > 2 ? (
             <div className={styles.loadMoreButtonContainer}>
@@ -715,12 +711,12 @@ const ALMPrimeStrip: React.FC<{
                 data-automationid="primelxp-aoi-strip-showmore-button"
                 onClick={loadMoreAoiStrips}
               >
-                <span>{GetTranslation("viewMore")}</span>
+                <span>{GetTranslation('viewMore')}</span>
                 {DOWN_ARROW_FILLED()}
               </button>
             </div>
           ) : (
-            ""
+            ''
           )}
         </div>
       );
@@ -744,7 +740,7 @@ const ALMPrimeStrip: React.FC<{
                   config.navigateToSkillsPage(VIEW);
                 }}
               >
-                {GetTranslation("lo.strip.view")}
+                {GetTranslation('lo.strip.view')}
               </a>
               /
               <a
@@ -756,11 +752,11 @@ const ALMPrimeStrip: React.FC<{
                   config.navigateToSkillsPage(update);
                 }}
               >
-                {GetTranslation("lo.strip.update")}
+                {GetTranslation('lo.strip.update')}
               </a>
             </span>
           ) : (
-            ""
+            ''
           )}
         </div>
       );
@@ -890,7 +886,7 @@ const ALMPrimeStrip: React.FC<{
       )}
       <section
         style={{
-          display: hideList ? "none" : "",
+          display: hideList ? 'none' : '',
         }}
         role="region"
         aria-labelledby={nameId}

@@ -1,1 +1,1 @@
-export { default as BadgeElement } from "./BadgeElement";
+export { default as BadgeElement } from './BadgeElement';

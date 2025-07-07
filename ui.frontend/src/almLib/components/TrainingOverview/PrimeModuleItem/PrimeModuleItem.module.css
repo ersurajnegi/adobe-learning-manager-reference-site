@@ -9,7 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-@import "../../../styles/variables.css";
+@import '../../../styles/variables.css';
 
 .container {
   /* max-width: 50%; */
@@ -169,8 +169,7 @@ a.details {
 }
 
 .moduleLocked,
-.modulePassed,
-.moduleInProgress {
+.modulePassed {
   background-size: contain;
   border-radius: 30px;
   position: absolute;
@@ -188,12 +187,6 @@ a.details {
 
 .modulePassed svg {
   fill: var(--prime-success-color);
-  width: 14px;
-  height: 14px;
-}
-
-.moduleInProgress svg {
-  fill: var(--prime-progress-color);
   width: 14px;
   height: 14px;
 }
@@ -272,7 +265,7 @@ a.details {
   display: none;
 }
 
-.moduleIconContainer { 
+.moduleIconContainer {
   max-width: 52px;
 }
 
@@ -357,7 +350,7 @@ a.details {
 }
 
 .metadata_separator::before {
-  content: "";
+  content: '';
   height: 4px;
   width: 4px;
   border-radius: 2.5px;
@@ -388,18 +381,18 @@ a.details {
   color: var(--prime-progress-color);
 }
 
-.warningDialog [class^="spectrum-ButtonGroup"] {
+.warningDialog [class^='spectrum-ButtonGroup'] {
   display: none !important;
 }
 
-.warningDialog [class^="spectrum-Dialog-heading"] {
+.warningDialog [class^='spectrum-Dialog-heading'] {
   padding-right: 15px !important;
 }
 
-.warningDialog svg[class^="spectrum-Dialog-typeIcon"] {
+.warningDialog svg[class^='spectrum-Dialog-typeIcon'] {
   transform: scale(1.4);
 }
-.warningDialog [class^="spectrum-Dialog-content"] {
+.warningDialog [class^='spectrum-Dialog-content'] {
   display: none;
 }
 

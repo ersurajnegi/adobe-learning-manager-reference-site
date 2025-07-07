@@ -1,10 +1,10 @@
-import React, { useState, useEffect } from "react";
-import styles from "./StarRatingSubmitDialog.module.css";
-import { ALMStarRating } from "../ALMRatings";
-import { PrimeLearningObject, PrimeLearningObjectInstance } from "../../models/PrimeModels";
-import { GetTranslation } from "../../utils/translationService";
-import { ADDED_TICK_SVG } from "../../utils/inline_svg";
-import { useIntl } from "react-intl";
+import React, { useState, useEffect } from 'react';
+import styles from './StarRatingSubmitDialog.module.css';
+import { ALMStarRating } from '../ALMRatings';
+import { PrimeLearningObject, PrimeLearningObjectInstance } from '../../models/PrimeModels';
+import { GetTranslation } from '../../utils/translationService';
+import { ADDED_TICK_SVG } from '../../utils/inline_svg';
+import { useIntl } from 'react-intl';
 
 interface rating {
   ratingGiven: number;
@@ -50,7 +50,7 @@ const StarRatingSubmitDialog = (props: rating) => {
     try {
       await handleSubmitHelper();
     } catch (err) {
-      console.log("error", err);
+      console.log('error', err);
       setSubmittedSuccessfully(false);
       setErrorOnSubmit(true);
     }
@@ -65,20 +65,20 @@ const StarRatingSubmitDialog = (props: rating) => {
         aria-atomic="false"
         aria-relevant="additions"
       >
-        {showElement ? GetTranslation("alm.text.ratingSuccess") : ""}
+        {showElement ? GetTranslation('alm.text.ratingSuccess') : ''}
       </div>
       {showElement ? (
         <div className={styles.ratingSubmittedSuccessfullyDialog}>
           <div className={styles.ratingSuccessfullySubmittedSvg}>{ADDED_TICK_SVG()}</div>
-          <h3>{GetTranslation("alm.text.ratingSuccess")}</h3>
+          <h3>{GetTranslation('alm.text.ratingSuccess')}</h3>
         </div>
       ) : (
-        <div className={[styles.commonContainer, styles.submitRating].join(" ")}>
+        <div className={[styles.commonContainer, styles.submitRating].join(' ')}>
           <div className={styles.rateTheTrainingBlock}>
             <h3 className={styles.ratingHeading}>
               {formatMessage(
                 {
-                  id: "alm.text.provideRating",
+                  id: 'alm.text.provideRating',
                 },
                 { training: GetTranslation(`alm.training.${props.loType}`, true) }
               )}
@@ -92,7 +92,7 @@ const StarRatingSubmitDialog = (props: rating) => {
               onClick={handleSubmit}
               {...(rating === ratingGiven && { disabled: true })}
             >
-              {GetTranslation("alm.text.submit")}
+              {GetTranslation('alm.text.submit')}
             </button>
           </div>
         </div>

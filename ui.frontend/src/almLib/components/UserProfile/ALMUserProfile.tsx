@@ -9,17 +9,17 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { Button, lightTheme, ProgressBar, Provider } from "@adobe/react-spectrum";
-import Edit from "@spectrum-icons/workflow/Edit";
-import { useRef, useState } from "react";
-import { useIntl } from "react-intl";
-import store from "../../../store/APIStore";
-import { useProfile } from "../../hooks";
-import { SOCIAL_CANCEL_SVG } from "../../utils/inline_svg";
-import { cancelUploadFile } from "../../utils/uploadUtils";
-import ALMBackButton from "../Common/ALMBackButton/ALMBackButton";
-import { ALMErrorBoundary } from "../Common/ALMErrorBoundary";
-import styles from "./ALMUserProfile.module.css";
+import { Button, lightTheme, ProgressBar, Provider } from '@adobe/react-spectrum';
+import Edit from '@spectrum-icons/workflow/Edit';
+import { useRef, useState } from 'react';
+import { useIntl } from 'react-intl';
+import store from '../../../store/APIStore';
+import { useProfile } from '../../hooks';
+import { SOCIAL_CANCEL_SVG } from '../../utils/inline_svg';
+import { cancelUploadFile } from '../../utils/uploadUtils';
+import ALMBackButton from '../Common/ALMBackButton/ALMBackButton';
+import { ALMErrorBoundary } from '../Common/ALMErrorBoundary';
+import styles from './ALMUserProfile.module.css';
 
 const ALMUserProfile = () => {
   const { formatMessage } = useIntl();
@@ -81,7 +81,7 @@ const ALMUserProfile = () => {
 
   return (
     <ALMErrorBoundary>
-      <Provider theme={lightTheme} colorScheme={"light"}>
+      <Provider theme={lightTheme} colorScheme={'light'}>
         <div className={styles.pageContainer}>
           <div className={styles.userProfileContainer}>
             <section className={styles.userProfile}>
@@ -94,8 +94,8 @@ const ALMUserProfile = () => {
               />
               <h1 className={styles.profileHeader}>
                 {formatMessage({
-                  id: "alm.profile.name",
-                  defaultMessage: "Your Profile",
+                  id: 'alm.profile.name',
+                  defaultMessage: 'Your Profile',
                 })}
               </h1>
               <ALMBackButton />
@@ -118,8 +118,8 @@ const ALMUserProfile = () => {
                       onPress={changeImageClickHandler}
                     >
                       {formatMessage({
-                        id: "alm.profile.change.image",
-                        defaultMessage: "Change image",
+                        id: 'alm.profile.change.image',
+                        defaultMessage: 'Change image',
                       })}
                     </Button>
                   )}
@@ -132,8 +132,8 @@ const ALMUserProfile = () => {
                         onPress={startFileUpload}
                       >
                         {formatMessage({
-                          id: "alm.profile.edit.image",
-                          defaultMessage: "Edit image",
+                          id: 'alm.profile.edit.image',
+                          defaultMessage: 'Edit image',
                         })}
                       </Button>
                       <div className={styles.deleteImage}>
@@ -144,8 +144,8 @@ const ALMUserProfile = () => {
                           onPress={deleteImage}
                         >
                           {formatMessage({
-                            id: "alm.profile.delete.image",
-                            defaultMessage: "Delete image",
+                            id: 'alm.profile.delete.image',
+                            defaultMessage: 'Delete image',
                           })}
                         </Button>
                       </div>
@@ -163,16 +163,16 @@ const ALMUserProfile = () => {
                     <div className={styles.progressArea}>
                       <ProgressBar
                         label={formatMessage({
-                          id: "alm.uploading.label",
-                          defaultMessage: "Uploading...",
+                          id: 'alm.uploading.label',
+                          defaultMessage: 'Uploading...',
                         })}
                         value={fileUploadProgress}
                       />
                       <button
                         className={styles.primeStatusSvg}
                         title={formatMessage({
-                          id: "alm.removeUpload.label",
-                          defaultMessage: "Remove upload",
+                          id: 'alm.removeUpload.label',
+                          defaultMessage: 'Remove upload',
                         })}
                         onClick={cancelClickHandler}
                       >
@@ -186,8 +186,8 @@ const ALMUserProfile = () => {
                       <button
                         className={styles.primeStatusSvg}
                         title={formatMessage({
-                          id: "alm.removeUpload.label",
-                          defaultMessage: "Remove upload",
+                          id: 'alm.removeUpload.label',
+                          defaultMessage: 'Remove upload',
                         })}
                         onClick={cancelClickHandler}
                       >

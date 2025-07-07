@@ -1,1 +1,1 @@
-export * from "./useBadges";
+export * from './useBadges';

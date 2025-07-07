@@ -110,7 +110,7 @@
 }
 .feedback_clearfix:before,
 .feedback_clearfix:after {
-  content: " ";
+  content: ' ';
   display: table;
 }
 .feedback_l1_radio_button_container {
@@ -118,13 +118,13 @@
 }
 .feedback_mandatory label:after {
   color: #e32;
-  content: " *";
+  content: ' *';
   display: inline;
 }
 .feedback_radio {
   background-image: url("data:image/svg+xml,<svg version='1.1' xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='92' height='20' viewBox='0 0 92 20'><svg id='icon-gen_radio' automationid='icon-gen_radio' width='20' height='20' viewBox='0 0 20 20' x='0' y='0'><path fill='rgba(153, 153, 153, 0.75)' d='M10 2.4c-4.191 0-7.6 3.409-7.6 7.6s3.409 7.6 7.6 7.6 7.6-3.409 7.6-7.6-3.409-7.6-7.6-7.6zM10 16.376c-3.516 0-6.376-2.86-6.376-6.376s2.86-6.376 6.376-6.376 6.376 2.86 6.376 6.376-2.86 6.376-6.376 6.376z'></path></svg><svg id='icon-gen_radio_selec' width='20' height='20' viewBox='0 0 20 20' x='36' y='0'><path fill='rgb(66, 131, 208)' d='M14 10c0 2.209-1.791 4-4 4s-4-1.791-4-4c0-2.209 1.791-4 4-4s4 1.791 4 4z'></path><path fill='rgba(153, 153, 153, 0.75)' d='M10 2.4c-4.191 0-7.6 3.409-7.6 7.6s3.409 7.6 7.6 7.6 7.6-3.409 7.6-7.6-3.409-7.6-7.6-7.6zM10 16.376c-3.516 0-6.376-2.86-6.376-6.376s2.86-6.376 6.376-6.376 6.376 2.86 6.376 6.376-2.86 6.376-6.376 6.376z'></path></svg></svg>");
   background-repeat: no-repeat;
-  content: "";
+  content: '';
   display: inline-block;
   height: 20px;
   padding: 0;
@@ -146,7 +146,7 @@
   font-weight: var(--prime-font-weight-400);
   text-size-adjust: 100%;
 }
-input[type="radio"] {
+input[type='radio'] {
   opacity: 0.01;
   margin: 0;
   padding: 0;
@@ -217,7 +217,7 @@ input.feedback_input_radio:checked + label.feedback_radio {
 
 .feedback_l1feedback_footer:after {
   clear: both;
-  content: " ";
+  content: ' ';
   display: table;
 }
 

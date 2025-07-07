@@ -9,30 +9,30 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { useCallback, useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import APIServiceInstance from "../../common/APIService";
-import { PrimeLearningObject, PrimeUser } from "../../models/PrimeModels";
+import { useCallback, useEffect, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import APIServiceInstance from '../../common/APIService';
+import { PrimeLearningObject, PrimeUser } from '../../models/PrimeModels';
 import {
   loadTrainings,
   paginateTrainings,
   updateTrainingsAuthor,
-} from "../../store/actions/author/action";
-import { State } from "../../store/state";
-import { getALMConfig } from "../../utils/global";
-import { enrollTraining, getTraining } from "../../utils/lo-utils";
+} from '../../store/actions/author/action';
+import { State } from '../../store/state';
+import { getALMConfig } from '../../utils/global';
+import { enrollTraining, getTraining } from '../../utils/lo-utils';
 
-import { RestAdapter } from "../../utils/restAdapter";
-import { JsonApiParse } from "../../utils/jsonAPIAdapter";
-import { GetTranslation } from "../../utils/translationService";
-import { INTERNAL_STR, SORT_RECENTLY_PUBLISHED_PARAM } from "../../utils/constants";
-import { Light } from "three";
+import { RestAdapter } from '../../utils/restAdapter';
+import { JsonApiParse } from '../../utils/jsonAPIAdapter';
+import { GetTranslation } from '../../utils/translationService';
+import { INTERNAL_STR, SORT_RECENTLY_PUBLISHED_PARAM } from '../../utils/constants';
+import { Light } from 'three';
 
 export const useAuthor = (authorId: string, authorType: string) => {
   const [state, setState] = useState<{
     isLoading: boolean;
     errorCode: string;
-  }>({ isLoading: false, errorCode: "" });
+  }>({ isLoading: false, errorCode: '' });
   const { isLoading, errorCode } = state;
   let { trainings, next } = useSelector((state: State) => state.authorTrainings);
   const [totalTrainings, setTotalTrainings] = useState(0);
@@ -42,7 +42,7 @@ export const useAuthor = (authorId: string, authorType: string) => {
   const fetchTrainings = useCallback(
     async selectedKey => {
       try {
-        setState({ isLoading: true, errorCode: "" });
+        setState({ isLoading: true, errorCode: '' });
         const response = await APIServiceInstance.getTrainingsForAuthor(
           authorId,
           authorType,
@@ -51,17 +51,17 @@ export const useAuthor = (authorId: string, authorType: string) => {
         dispatch(
           loadTrainings({
             trainings: response?.trainings || [],
-            next: response?.next || "",
+            next: response?.next || '',
           })
         );
         const meta = response?.meta || {};
         setTotalTrainings((meta as any).count);
-        setState({ isLoading: false, errorCode: "" });
+        setState({ isLoading: false, errorCode: '' });
       } catch (error: any) {
         dispatch(
           loadTrainings({
             trainings: [] as PrimeLearningObject[],
-            next: "",
+            next: '',
           })
         );
         setState({ isLoading: false, errorCode: error.status });
@@ -74,12 +74,12 @@ export const useAuthor = (authorId: string, authorType: string) => {
       const url = `${baseApiUrl}users/${userId}`;
       const response = await RestAdapter.ajax({
         url: url,
-        method: "GET",
+        method: 'GET',
       });
       const parsedResponse = JsonApiParse(response);
       setAuthorDetails(parsedResponse.user);
     } catch (error) {
-      throw new Error("Failed to get user details");
+      throw new Error('Failed to get user details');
     }
   };
   useEffect(() => {
@@ -113,7 +113,7 @@ export const useAuthor = (authorId: string, authorType: string) => {
         await enrollTraining(loId, loInstanceId, headers);
         return updateLearningObject(loId);
       } catch (error: any) {
-        throw new Error(GetTranslation("alm.enrollment.error"));
+        throw new Error(GetTranslation('alm.enrollment.error'));
       }
     },
     [updateLearningObject]
@@ -131,7 +131,7 @@ export const useAuthor = (authorId: string, authorType: string) => {
         dispatch(
           paginateTrainings({
             trainings: parsedResponse!.trainings || [],
-            next: parsedResponse!.next || "",
+            next: parsedResponse!.next || '',
           })
         );
       } catch (error: any) {

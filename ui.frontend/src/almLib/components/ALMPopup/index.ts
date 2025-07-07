@@ -1,1 +1,1 @@
-export { ALMPopup } from "./ALMPopup";
+export { ALMPopup } from './ALMPopup';

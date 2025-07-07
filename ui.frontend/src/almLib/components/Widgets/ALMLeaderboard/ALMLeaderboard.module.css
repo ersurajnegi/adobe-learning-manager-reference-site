@@ -8,6 +8,12 @@
   border: 1px solid var(--prime-color-neutral-3);
   background-color: var(--prime-color-white);
   flex-direction: column;
+  position: relative;
+}
+
+.loadingContainer {
+  width: inherit;
+  height: inherit;
 }
 
 .competitorsList {
@@ -47,6 +53,9 @@
   border: none;
   cursor: pointer;
   padding: 0px;
+  position: absolute;
+  top: 5px;
+  right: 0px;
 }
 
 .noCompetitorSvg {
@@ -67,10 +76,6 @@
   padding: 16px;
   display: flex;
   justify-content: space-between;
-}
-
-.beginnerStateTextContainer {
-  width: 168px;
 }
 
 .leaderboardProgressBar {
@@ -169,12 +174,13 @@
   text-overflow: ellipsis;
   overflow: hidden;
   white-space: nowrap;
+  margin-bottom: 16px;
 }
 
 .headerContainer {
   display: flex;
   justify-content: space-between;
-  margin-bottom: 17px;
+  position: relative;
 }
 
 .exploreLeaderboardtext {

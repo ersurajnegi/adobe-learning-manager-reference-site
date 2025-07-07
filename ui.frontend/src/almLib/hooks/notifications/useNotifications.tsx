@@ -9,21 +9,21 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { useCallback, useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import APIServiceInstance from "../../common/APIService";
-import { PrimeUserNotification } from "../../models";
+import { useCallback, useEffect, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import APIServiceInstance from '../../common/APIService';
+import { PrimeUserNotification } from '../../models';
 import {
   loadNotifications,
   paginateNotifications,
   loadAnnouncements,
-} from "../../store/actions/notification/action";
-import { State } from "../../store/state";
-import { getALMConfig, getALMObject, getALMUser } from "../../utils/global";
-import { JsonApiParse } from "../../utils/jsonAPIAdapter";
-import { LaunchPlayer } from "../../utils/playback-utils";
-import { QueryParams, RestAdapter } from "../../utils/restAdapter";
-import { clearBreadcrumbPathDetails } from "../../utils/breadcrumbUtils";
+} from '../../store/actions/notification/action';
+import { State } from '../../store/state';
+import { getALMConfig, getALMObject, getALMUser } from '../../utils/global';
+import { JsonApiParse } from '../../utils/jsonAPIAdapter';
+import { LaunchPlayer } from '../../utils/playback-utils';
+import { QueryParams, RestAdapter } from '../../utils/restAdapter';
+import { clearBreadcrumbPathDetails } from '../../utils/breadcrumbUtils';
 const channels = [
   "jobAid::adminEnrollment",
   "certification::adminEnrollment",
@@ -100,9 +100,9 @@ export const useNotifications = () => {
       }
       setIsLoading(true);
       const params: QueryParams = {};
-      params["page[limit]"] = pageLimit;
-      params["announcementsOnly"] = false;
-      params["userSelectedChannels"] = channels;
+      params['page[limit]'] = pageLimit;
+      params['announcementsOnly'] = false;
+      params['userSelectedChannels'] = channels;
       const response = await RestAdapter.get({
         url: `${config.primeApiURL}/users/${userId}/userNotifications`,
         params: params,
@@ -133,10 +133,10 @@ export const useNotifications = () => {
         return;
       }
       const params: QueryParams = {};
-      params["page[limit]"] = pageLimit;
-      params["announcementsOnly"] = false;
-      params["userSelectedChannels"] = channels;
-      params["read"] = false;
+      params['page[limit]'] = pageLimit;
+      params['announcementsOnly'] = false;
+      params['userSelectedChannels'] = channels;
+      params['read'] = false;
       const response = await RestAdapter.get({
         url: `${config.primeApiURL}/users/${userId}/userNotifications`,
         params: params,
@@ -189,9 +189,9 @@ export const useNotifications = () => {
         if (unreadNotificationIds.length > 0) {
           await RestAdapter.put({
             url: `${config.primeApiURL}/users/${userId}/userNotificationsMarkRead`,
-            method: "PUT",
+            method: 'PUT',
             headers: {
-              "content-type": "application/json;charset=UTF-8",
+              'content-type': 'application/json;charset=UTF-8',
             },
             body: JSON.stringify(unreadNotificationIds),
           });
@@ -295,11 +295,11 @@ export const useNotifications = () => {
   const redirectOverviewPage = useCallback(notif => {
     const alm = getALMObject();
     const trainingId = notif.modelIds[0];
-    const trainingInstanceId = notif.metadata ? notif.metadata[0].id : "";
+    const trainingInstanceId = notif.metadata ? notif.metadata[0].id : '';
 
     if (
-      notif.modelTypes[0] === "learningObject" &&
-      notif.modelIds.some((id: string) => id.toLowerCase().includes("jobaid"))
+      notif.modelTypes[0] === 'learningObject' &&
+      notif.modelIds.some((id: string) => id.toLowerCase().includes('jobaid'))
     ) {
       LaunchPlayer({ trainingId });
       return;

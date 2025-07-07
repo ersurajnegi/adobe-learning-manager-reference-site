@@ -1,4 +1,15 @@
-@import "../../styles/variables.css";
+@import '../../styles/variables.css';
+
+.contentContainer {
+  height: inherit;
+  position: relative;
+
+  .loadingContainer {
+    border: 1px solid var(--prime-color-neutral-3);
+    border-radius: 10px;
+    height: inherit;
+  }
+}
 
 .small {
   height: 50px;
@@ -168,6 +179,12 @@
 .weeksContainer {
   display: flex;
   align-items: center;
+
+  .calendarWeeks {
+    display: flex;
+    width: 100%;
+    justify-content: center;
+  }
 }
 
 .daysContainer {
@@ -455,7 +472,7 @@ span.calendarDayDouble:hover {
 }
 .dot::after {
   position: absolute;
-  content: " ";
+  content: ' ';
   height: 8px;
   width: 8px;
   border-radius: 50%;

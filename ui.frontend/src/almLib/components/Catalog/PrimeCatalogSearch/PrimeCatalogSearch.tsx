@@ -9,27 +9,27 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { useCallback, useEffect, useRef, useState } from "react";
-import { useIntl } from "react-intl";
-import { SEARCH_ICON_SVG } from "../../../utils/inline_svg";
-import styles from "./PrimeCatalogSearch.module.css";
-import { Checkbox, TextField } from "@adobe/react-spectrum";
-import TrendInspect from "@spectrum-icons/workflow/TrendInspect";
-import History from "@spectrum-icons/workflow/History";
-import Properties from "@spectrum-icons/workflow/Properties";
-import { POPULAR_SUGGESTIONS, USERS_SUGGESTIONS } from "../../../utils/constants";
-import { GetTranslation } from "../../../utils/translationService";
-import { getALMObject } from "../../../utils/global";
-import { useDispatch, useSelector } from "react-redux";
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useIntl } from 'react-intl';
+import { SEARCH_ICON_SVG } from '../../../utils/inline_svg';
+import styles from './PrimeCatalogSearch.module.css';
+import { Checkbox, TextField } from '@adobe/react-spectrum';
+import TrendInspect from '@spectrum-icons/workflow/TrendInspect';
+import History from '@spectrum-icons/workflow/History';
+import Properties from '@spectrum-icons/workflow/Properties';
+import { POPULAR_SUGGESTIONS, USERS_SUGGESTIONS } from '../../../utils/constants';
+import { GetTranslation } from '../../../utils/translationService';
+import { getALMObject } from '../../../utils/global';
+import { useDispatch, useSelector } from 'react-redux';
 import {
   closeSuggestionsList,
   searchInput,
   showSuggestionsList,
-} from "../../../store/actions/search/actions";
-import { debounce } from "../../../utils/catalog";
-import store from "../../../../store/APIStore";
-import { State } from "../../../store/state";
-import { defaultSearchInDropdownList } from "../../../store/reducers/catalog";
+} from '../../../store/actions/search/actions';
+import { debounce } from '../../../utils/catalog';
+import store from '../../../../store/APIStore';
+import { State } from '../../../store/state';
+import { defaultSearchInDropdownList } from '../../../store/reducers/catalog';
 
 const PrimeCatalogSearch: React.FC<{
   query: string;
@@ -56,7 +56,7 @@ const PrimeCatalogSearch: React.FC<{
   const isPrimeUserLoggedIn = getALMObject().isPrimeUserLoggedIn();
 
   const searchChangedHandler = (event: any) => {
-    if (event.key === "Enter") {
+    if (event.key === 'Enter') {
       handleSearch(state, autoCorrectMode);
       handleClickOutside(event);
     }
@@ -72,7 +72,7 @@ const PrimeCatalogSearch: React.FC<{
     dispatch(closeSuggestionsList());
   };
   const handleEnter = (key: KeyboardEvent, item: any) => {
-    if (key.key === "Enter") {
+    if (key.key === 'Enter') {
       handleClick(item);
     }
   };
@@ -86,9 +86,9 @@ const PrimeCatalogSearch: React.FC<{
             styles.searchDropdown,
             styles.searchDropdownContainer,
             styles.searchDropdownFilterContainer,
-          ].join(" ")}
+          ].join(' ')}
         >
-          <h4>{GetTranslation("alm.catalog.searchIn")}</h4>
+          <h4>{GetTranslation('alm.catalog.searchIn')}</h4>
           <ul>
             {defaultSearchInDropdownList.map(item => {
               return (
@@ -121,7 +121,7 @@ const PrimeCatalogSearch: React.FC<{
 
   const autoComplete = (userSearchHistory: string[], popularSearches: string[]) => {
     if (userSearchHistory?.length === 0 && popularSearches?.length === 0) {
-      return "";
+      return '';
     }
 
     const userSuggestionTemplate = getSuggestionHtml(userSearchHistory, USERS_SUGGESTIONS);
@@ -129,7 +129,7 @@ const PrimeCatalogSearch: React.FC<{
 
     const dividerHtml =
       userSearchHistory?.length === 0 || popularSearches?.length === 0 ? (
-        ""
+        ''
       ) : (
         <hr className={styles.searchSeparator} />
       );
@@ -143,19 +143,19 @@ const PrimeCatalogSearch: React.FC<{
 
   const getSuggestionHtml = (suggestions: string[], type: string) => {
     if (!suggestions || suggestions.length === 0) {
-      return "";
+      return '';
     }
     return (
       <div className={styles.searchDropdownContainer}>
         {type === POPULAR_SUGGESTIONS ? (
           <h4>
             <TrendInspect UNSAFE_className={styles.searchSuggestionIcons} />
-            {GetTranslation("alm.search.popularSearchHistory.label")}
+            {GetTranslation('alm.search.popularSearchHistory.label')}
           </h4>
         ) : (
           <h4>
             <History UNSAFE_className={styles.searchSuggestionIcons} />
-            {GetTranslation("alm.search.userSearchHistory.label")}
+            {GetTranslation('alm.search.userSearchHistory.label')}
           </h4>
         )}
         <ul className={styles.searchItemNoPadding}>
@@ -185,7 +185,7 @@ const PrimeCatalogSearch: React.FC<{
 
   const openSuggestionList = async (e: any) => {
     const target = e?.target as HTMLInputElement;
-    let value = target.value || "";
+    let value = target.value || '';
     value = value.trim();
     if (value?.length > 0 && value?.length < 3) {
       dispatch(closeSuggestionsList());
@@ -228,7 +228,7 @@ const PrimeCatalogSearch: React.FC<{
   };
 
   useEffect(() => {
-    document.addEventListener("click", handleClickOutside, true);
+    document.addEventListener('click', handleClickOutside, true);
   }, []);
 
   useEffect(() => {
@@ -250,14 +250,14 @@ const PrimeCatalogSearch: React.FC<{
         <div onFocus={() => setShowSearchInDropdown(false)}>
           <TextField
             placeholder={formatMessage({
-              id: "alm.catalog.search.placeholder",
-              defaultMessage: "Enter text and press enter",
+              id: 'alm.catalog.search.placeholder',
+              defaultMessage: 'Enter text and press enter',
             })}
             onKeyDown={searchChangedHandler}
             onChange={value => setState(value)}
             value={state}
-            width={"100%"}
-            height={"38px"}
+            width={'100%'}
+            height={'38px'}
             UNSAFE_className={styles.customInput}
             {...(isPrimeUserLoggedIn
               ? {

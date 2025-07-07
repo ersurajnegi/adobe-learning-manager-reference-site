@@ -9,11 +9,11 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { ActionButton, DialogTrigger, Provider, lightTheme } from "@adobe/react-spectrum";
-import { getUploadInfo } from "../../../utils/uploadUtils";
-import { PrimeCommunityAddPostDialog } from "../PrimeCommunityAddPostDialog";
-import styles from "./PrimeCommunityAddPostDialogTrigger.module.css";
-import { useRef, useEffect, useState } from "react";
+import { ActionButton, DialogTrigger, Provider, lightTheme } from '@adobe/react-spectrum';
+import { getUploadInfo } from '../../../utils/uploadUtils';
+import { PrimeCommunityAddPostDialog } from '../PrimeCommunityAddPostDialog';
+import styles from './PrimeCommunityAddPostDialogTrigger.module.css';
+import { useRef, useEffect, useState } from 'react';
 
 const PrimeCommunityAddPostDialogTrigger = (props: any) => {
   const showDialog = useRef(false);
@@ -22,14 +22,14 @@ const PrimeCommunityAddPostDialogTrigger = (props: any) => {
 
   useEffect(() => {
     if (props.openDialog && !showDialog.current) {
-      const launchDialog = document.getElementById("hiddenActionButton") as HTMLElement;
+      const launchDialog = document.getElementById('hiddenActionButton') as HTMLElement;
       launchDialog.click();
       showDialog.current = true;
     }
   });
 
   const closeDialogHandler = (close: any) => {
-    if (typeof props.closeDialogHandler === "function") {
+    if (typeof props.closeDialogHandler === 'function') {
       props.closeDialogHandler();
     }
     close();
@@ -47,7 +47,7 @@ const PrimeCommunityAddPostDialogTrigger = (props: any) => {
     if (props.inMobileView) {
       setMobileDialogOpen(prevState => !prevState);
     }
-    if (typeof saveHandler === "function") {
+    if (typeof saveHandler === 'function') {
       return await saveHandler(input, postingType, resource, isResourceModified, pollOptions);
     }
   };
@@ -60,7 +60,7 @@ const PrimeCommunityAddPostDialogTrigger = (props: any) => {
   };
 
   return (
-    <Provider theme={lightTheme} colorScheme={"light"}>
+    <Provider theme={lightTheme} colorScheme={'light'}>
       <DialogTrigger>
         {props.openDialog ? (
           <ActionButton

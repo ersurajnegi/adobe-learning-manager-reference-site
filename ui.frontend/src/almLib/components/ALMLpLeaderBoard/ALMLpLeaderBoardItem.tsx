@@ -1,6 +1,6 @@
-import { GetTranslation, GetTranslationReplaced } from "../../utils/translationService";
-import styles from "./ALMLpLeaderBoard.module.css";
-import { DEFAULT_USER_AVATAR_SVG } from "../../utils/inline_svg";
+import { GetTranslation, GetTranslationReplaced } from '../../utils/translationService';
+import styles from './ALMLpLeaderBoard.module.css';
+import { DEFAULT_USER_AVATAR_SVG } from '../../utils/inline_svg';
 const ALMLeaderBoardItem: React.FC<{
   learnerName: string;
   learnerPoints: number;
@@ -27,7 +27,7 @@ const ALMLeaderBoardItem: React.FC<{
         <img
           className={avatarClass}
           src={learnerImageUrl}
-          alt={GetTranslationReplaced("alm.lp.leaderboard.avatar", learnerName)}
+          alt={GetTranslationReplaced('alm.lp.leaderboard.avatar', learnerName)}
         />
       )) || <div className={avatarClass}>{DEFAULT_USER_AVATAR_SVG()}</div>
     );
@@ -51,7 +51,7 @@ const ALMLeaderBoardItem: React.FC<{
             className={styles.leaderBoardUserDetails}
             data-automationid={`Points-earned-by-${learnerName}`}
           >
-            {learnerPoints} {GetTranslation("alm.text.points")}
+            {learnerPoints} {GetTranslation('alm.text.points')}
           </div>
         </div>
       </div>

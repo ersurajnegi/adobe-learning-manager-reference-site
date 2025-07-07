@@ -1,1 +1,1 @@
-export { default as ALMCategoryWidget } from "./ALMCategoryWidget";
+export { default as ALMCategoryWidget } from './ALMCategoryWidget';

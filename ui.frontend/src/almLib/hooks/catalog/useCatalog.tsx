@@ -9,44 +9,44 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { useCallback, useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import APIServiceInstance from "../../common/APIService";
+import { useCallback, useEffect, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import APIServiceInstance from '../../common/APIService';
 import {
   PrimeLearningObject,
   PrimeLearningObjectInstanceEnrollment,
-} from "../../models/PrimeModels";
+} from '../../models/PrimeModels';
 import {
   loadTrainings,
   paginateTrainings,
   updateSnippetOnLoad,
   updateSnippetType,
   updateTrainings,
-} from "../../store/actions/catalog/action";
-import { defaultSearchInDropdownList } from "../../store/reducers/catalog";
-import { State } from "../../store/state";
-import { getPageAttributes, getQueryParamsFromUrl } from "../../utils/global";
+} from '../../store/actions/catalog/action';
+import { defaultSearchInDropdownList } from '../../store/reducers/catalog';
+import { State } from '../../store/state';
+import { getPageAttributes, getQueryParamsFromUrl } from '../../utils/global';
 
-import { useFilter } from "./useFilter";
-import { useSearch } from "./useSearch";
-import { QueryParams } from "../../utils/restAdapter";
-import { getTraining } from "../../utils/lo-utils";
-import { GetTranslation } from "../../utils/translationService";
-import { debounce } from "../../utils/catalog";
-import { JOB_AID_ID, UPDATE_LO_ERROR } from "../../utils/constants";
-import { PrimeDispatchEvent } from "../../utils/widgets/base/EventHandlingBase";
-import { PrimeEvent } from "../../utils/widgets/common";
+import { useFilter } from './useFilter';
+import { useSearch } from './useSearch';
+import { QueryParams } from '../../utils/restAdapter';
+import { getTraining } from '../../utils/lo-utils';
+import { GetTranslation } from '../../utils/translationService';
+import { debounce } from '../../utils/catalog';
+import { JOB_AID_ID, UPDATE_LO_ERROR } from '../../utils/constants';
+import { PrimeDispatchEvent } from '../../utils/widgets/base/EventHandlingBase';
+import { PrimeEvent } from '../../utils/widgets/common';
 
 export const useCatalog = () => {
   //To Do: need to check a better way of doing this
   const [catalogAttributes, setCatalogAttributes] = useState(() =>
-    getPageAttributes("catalogContainer", "catalogAttributes")
+    getPageAttributes('catalogContainer', 'catalogAttributes')
   );
-  const updatedCatalogAttributed = getPageAttributes("catalogContainer", "catalogAttributes");
+  const updatedCatalogAttributed = getPageAttributes('catalogContainer', 'catalogAttributes');
   const [state, setState] = useState<{
     isLoading: boolean;
     errorCode: string;
-  }>({ isLoading: true, errorCode: "" });
+  }>({ isLoading: true, errorCode: '' });
   const { isLoading, errorCode } = state;
   const { sort, next, autoCorrectMode } = useSelector((state: State) => state.catalog);
   let { trainings } = useSelector((state: State) => state.catalog);
@@ -75,7 +75,7 @@ export const useCatalog = () => {
   const params = getQueryParamsFromUrl();
 
   const updateSnippet = (checked: boolean, data: any) => {
-    let payload = "";
+    let payload = '';
 
     defaultSearchInDropdownList.forEach(item => {
       if (item.label === data.label) {
@@ -91,7 +91,7 @@ export const useCatalog = () => {
   const fetchTrainings = useCallback(
     debounce(async () => {
       try {
-        setState({ isLoading: true, errorCode: "" });
+        setState({ isLoading: true, errorCode: '' });
         setMetaData({});
         dispatch(loadTrainings([]));
         const response = await APIServiceInstance.getTrainings(
@@ -103,7 +103,7 @@ export const useCatalog = () => {
         dispatch(loadTrainings(response));
         const meta = response?.meta || {};
         setMetaData(meta);
-        setState({ isLoading: false, errorCode: "" });
+        setState({ isLoading: false, errorCode: '' });
       } catch (error: any) {
         dispatch(loadTrainings([] as PrimeLearningObject[]));
         setState({ isLoading: false, errorCode: error.status });
@@ -153,7 +153,7 @@ export const useCatalog = () => {
       if (!next || isLoading) {
         return;
       }
-      setState({ isLoading: true, errorCode: "" });
+      setState({ isLoading: true, errorCode: '' });
       try {
         const parsedResponse = await APIServiceInstance.loadMoreTrainings(
           filters,
@@ -165,10 +165,10 @@ export const useCatalog = () => {
         dispatch(
           paginateTrainings({
             trainings: parsedResponse!.learningObjectList || [],
-            next: parsedResponse!.links?.next || "",
+            next: parsedResponse!.links?.next || '',
           })
         );
-        setState({ isLoading: false, errorCode: "" });
+        setState({ isLoading: false, errorCode: '' });
       } catch (error: any) {
         setState({ isLoading: false, errorCode: error.status });
       }
@@ -241,7 +241,7 @@ export const useCatalog = () => {
         }
         return emptyResponse;
       } catch (error) {
-        throw new Error(GetTranslation("alm.enrollment.error"));
+        throw new Error(GetTranslation('alm.enrollment.error'));
       }
     },
 

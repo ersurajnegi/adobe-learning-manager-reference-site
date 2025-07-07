@@ -9,22 +9,22 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { useIntl } from "react-intl";
-import { DESCRIPTION, HEADLINE } from "../../utils/constants";
-import ChevronLeft from "@spectrum-icons/workflow/ChevronLeft";
-import ChevronRight from "@spectrum-icons/workflow/ChevronRight";
-import styles from "./ALMCategoryBrowser.module.css";
-import { PrimeCategoryData, PrimeHeadingConfig } from "../../models";
-import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { getPreferredLocalizedMetadata } from "../../utils/translationService";
+import { useIntl } from 'react-intl';
+import { DESCRIPTION, HEADLINE } from '../../utils/constants';
+import ChevronLeft from '@spectrum-icons/workflow/ChevronLeft';
+import ChevronRight from '@spectrum-icons/workflow/ChevronRight';
+import styles from './ALMCategoryBrowser.module.css';
+import { PrimeCategoryData, PrimeHeadingConfig } from '../../models';
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { getPreferredLocalizedMetadata } from '../../utils/translationService';
 
 const ALMCategoryBrowser = (props: any) => {
   const navigate = useNavigate();
   const { formatMessage, locale } = useIntl();
 
-  const CATEGORY_LIST_ID = "category-id";
-  let carouselWidth = document.getElementById("carousel")?.offsetWidth || 0;
+  const CATEGORY_LIST_ID = 'category-id';
+  let carouselWidth = document.getElementById('carousel')?.offsetWidth || 0;
   const ELEMENTS_IN_VIEW = carouselWidth < 500 ? 1 : carouselWidth < 900 ? 2 : 3;
 
   const SCROLL_ELEMENT_COUNT = 1;
@@ -111,11 +111,11 @@ const ALMCategoryBrowser = (props: any) => {
   };
 
   const getFormatedData = (data: any) => {
-    let formattedData = "";
+    let formattedData = '';
     for (let i = 0; i < data.length; i++) {
       formattedData += data[i];
       if (i !== data.length - 1) {
-        formattedData += ",";
+        formattedData += ',';
       }
     }
     return formattedData;
@@ -125,17 +125,17 @@ const ALMCategoryBrowser = (props: any) => {
     const catalogFilter = getFormatedData(category.catalogFilters);
     const skillFilter = getFormatedData(category.skillFilters);
     const tagFilter = getFormatedData(category.tagFilters);
-    let searchParams = "?";
-    if (catalogFilter !== "") {
-      searchParams += "catalogs=" + catalogFilter;
+    let searchParams = '?';
+    if (catalogFilter !== '') {
+      searchParams += 'catalogs=' + catalogFilter;
     }
-    if (skillFilter !== "") {
-      searchParams += searchParams !== "" ? "&" : "";
-      searchParams += "skillName=" + skillFilter;
+    if (skillFilter !== '') {
+      searchParams += searchParams !== '' ? '&' : '';
+      searchParams += 'skillName=' + skillFilter;
     }
-    if (tagFilter !== "") {
-      searchParams += searchParams !== "" ? "&" : "";
-      searchParams += "tagName=" + tagFilter;
+    if (tagFilter !== '') {
+      searchParams += searchParams !== '' ? '&' : '';
+      searchParams += 'tagName=' + tagFilter;
     }
     navigate({
       pathname: props.catalogRoute,
@@ -155,7 +155,7 @@ const ALMCategoryBrowser = (props: any) => {
         <span className={styles.categoryHeading}>{category.title}</span>
         <span className={styles.categoryDescription}>{category.description}</span>
         <button className={styles.exploreCategory} onClick={() => navigateToCatalog(category)}>
-          {formatMessage({ id: "alm.text.explore" })}
+          {formatMessage({ id: 'alm.text.explore' })}
         </button>
       </li>
     );
@@ -168,7 +168,7 @@ const ALMCategoryBrowser = (props: any) => {
   const getScrollOffset = () => {
     let offset = 0;
     var li = document.querySelectorAll<HTMLElement>(
-      "#" + CATEGORY_LIST_ID + " li:nth-child(-n+" + SCROLL_ELEMENT_COUNT + ")"
+      '#' + CATEGORY_LIST_ID + ' li:nth-child(-n+' + SCROLL_ELEMENT_COUNT + ')'
     );
     li.forEach(x => {
       offset += x.offsetWidth + CATEGORY_MARGIN_RIGHT;

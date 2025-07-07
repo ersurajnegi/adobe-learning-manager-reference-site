@@ -1,5 +1,5 @@
-import React, { useContext, useMemo } from "react";
-import { CustomPageConfig, Column, WidgetMap } from "../models";
+import React, { useContext, useMemo } from 'react';
+import { CustomPageConfig, Column, WidgetMap } from '../models';
 
 /**
  * Props for the CustomPageContext
@@ -11,6 +11,8 @@ type CustomPageContextProps = {
   renderWidget: RenderWidget;
   /** Whether to disable links in the page */
   disableLinks: boolean;
+  /** Whether the page is in inspect mode */
+  isInspectMode: boolean;
 };
 
 /**
@@ -26,15 +28,14 @@ const CustomPageContext = React.createContext<CustomPageContextProps | undefined
 /**
  * Provider component for the CustomPage context
  */
-const CustomPageProvider: React.FC<{ value: CustomPageContextProps; children: React.ReactNode }> = ({ value, children }) => {
+const CustomPageProvider: React.FC<{
+  value: CustomPageContextProps;
+  children: React.ReactNode;
+}> = ({ value, children }) => {
   // Memoize the context value to prevent unnecessary re-renders
   const memoizedValue = useMemo(() => value, [value]);
-  
-  return (
-    <CustomPageContext.Provider value={memoizedValue}>
-      {children}
-    </CustomPageContext.Provider>
-  );
+
+  return <CustomPageContext.Provider value={memoizedValue}>{children}</CustomPageContext.Provider>;
 };
 
 /**
@@ -46,8 +47,8 @@ export const useCustomPageContextProvider = () => {
   const context = useContext(CustomPageContext);
   if (context === undefined) {
     throw new Error(
-      "useCustomPageContextProvider must be used within a CustomPageProvider. " +
-      "Please wrap your component with CustomPageProvider."
+      'useCustomPageContextProvider must be used within a CustomPageProvider. ' +
+        'Please wrap your component with CustomPageProvider.'
     );
   }
 

@@ -1,15 +1,14 @@
-import React, { useMemo } from "react";
-import { useCustomPageContextProvider } from "../../../contextProviders/ALMCustomPageProvider";
-import { Column, WidgetMap, CustomWidget } from "../../../models";
-import { withSuspense } from "../../Portal/portal";
-import { widgetRegistry } from "./widgetRegistry";
-import { WidgetType } from "../../../utils/widgets/common";
+import React, { useMemo } from 'react';
+import { useCustomPageContextProvider } from '../../../contextProviders/ALMCustomPageProvider';
+import { Column, WidgetMap, CustomWidget } from '../../../models';
+import { withSuspense } from '../../Portal/portal';
+import { widgetRegistry } from './widgetRegistry';
+import { WidgetType } from '../../../utils/widgets/common';
 
 interface ALMCustomWidgetRendererProps {
   column: Column;
   widgets: WidgetMap;
 }
-
 
 const handleError = (errorMessage: string, error?: unknown) => {
   console.error(errorMessage, error);
@@ -20,14 +19,12 @@ const ALMCustomWidgetRenderer: React.FC<ALMCustomWidgetRendererProps> = ({ colum
   const { pageConfig, disableLinks } = useCustomPageContextProvider();
   const { widgetId, id } = column;
 
-
   const componentProps = useMemo(() => {
     if (!widgetId || !widgets) {
       return handleError(`Missing widgetId or widgets for column: ${id}`);
     }
     return widgets[widgetId];
   }, [widgetId, widgets, id]);
-
 
   const component = useMemo(() => {
     if (!componentProps) {

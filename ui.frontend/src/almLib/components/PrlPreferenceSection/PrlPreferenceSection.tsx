@@ -9,19 +9,19 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { useEffect, useState } from "react";
-import { GetTranslation } from "../../utils/translationService";
-import { getALMAccount, isEmptyJson } from "../../utils/global";
+import { useEffect, useState } from 'react';
+import { GetTranslation } from '../../utils/translationService';
+import { getALMAccount, isEmptyJson } from '../../utils/global';
 import {
   RECOMMENDATION_PRODUCTS,
   RECOMMENDATION_ROLES,
   USER_RECOMMENDATION_PREFERENCE,
-} from "../../utils/constants";
-import PrlPreference from "./PrlPreference/PrlPreference";
-import { useRecommendations } from "../../hooks/profile/useRecommendations";
-import { PRLCriteria } from "../../models";
-import styles from "./PrlPreferenceSection.module.css";
-import { ALMLoader } from "../Common/ALMLoader";
+} from '../../utils/constants';
+import PrlPreference from './PrlPreference/PrlPreference';
+import { useRecommendations } from '../../hooks/profile/useRecommendations';
+import { PRLCriteria } from '../../models';
+import styles from './PrlPreferenceSection.module.css';
+import { ALMLoader } from '../Common/ALMLoader';
 
 const PrlPreferenceSection = () => {
   const {
@@ -93,7 +93,7 @@ const PrlPreferenceSection = () => {
         userRecommendationPreference.products = requestObj.attributes.products;
       })
       .catch((err: any) => {
-        console.log("Error while saving preference: ", err);
+        console.log('Error while saving preference: ', err);
       })
       .finally(() => {
         setIsSavingObj({ ...isSavingObj, [criteria]: false });
@@ -105,13 +105,13 @@ const PrlPreferenceSection = () => {
     if (isProductCriteriaEnabled) {
       return (
         <PrlPreference
-          heading={GetTranslation("text.preferedProducts", true)}
+          heading={GetTranslation('text.preferedProducts', true)}
           isLevelsEnabled={prlCriteria.products?.levelsEnabled}
           allCriteria={products}
-          isSaving={isSavingObj["products"]}
+          isSaving={isSavingObj['products']}
           selectedCriteria={userRecommendationPreference.products}
           levels={levels}
-          onUpdate={(data: any) => updatePreference("products", data)}
+          onUpdate={(data: any) => updatePreference('products', data)}
         />
       );
     }
@@ -121,13 +121,13 @@ const PrlPreferenceSection = () => {
     if (isRolesCriteriaEnabled) {
       return (
         <PrlPreference
-          heading={GetTranslation("text.preferedRoles", true)}
+          heading={GetTranslation('text.preferedRoles', true)}
           isLevelsEnabled={prlCriteria.roles?.levelsEnabled}
           allCriteria={roles}
-          isSaving={isSavingObj["roles"]}
+          isSaving={isSavingObj['roles']}
           selectedCriteria={userRecommendationPreference.roles}
           levels={levels}
-          onUpdate={(data: any) => updatePreference("roles", data)}
+          onUpdate={(data: any) => updatePreference('roles', data)}
         />
       );
     }
@@ -135,15 +135,15 @@ const PrlPreferenceSection = () => {
 
   const getHeading = () => {
     if (prlCriteria?.products?.enabled && prlCriteria?.roles?.enabled) {
-      return GetTranslation("alm.text.productsAndRoles", true);
+      return GetTranslation('alm.text.productsAndRoles', true);
     }
     if (prlCriteria?.products?.enabled) {
-      return GetTranslation("alm.prl.products.text", true);
+      return GetTranslation('alm.prl.products.text', true);
     }
     if (prlCriteria?.roles?.enabled) {
-      return GetTranslation("alm.prl.roles.text", true);
+      return GetTranslation('alm.prl.roles.text', true);
     }
-    return "";
+    return '';
   };
 
   const isRecommendationEnabled = () => {
@@ -164,7 +164,7 @@ const PrlPreferenceSection = () => {
             {getHeading()}
           </div>
           <div className={styles.prlPsSubHeading} automation-id="skills-sub-heading">
-            {GetTranslation("alm.prl.preferenceSubHeading")}
+            {GetTranslation('alm.prl.preferenceSubHeading')}
           </div>
 
           {renderProductPreference(prlCriteria?.products?.enabled)}

@@ -1,22 +1,22 @@
-import React, { useState, useEffect } from "react";
-import { useDialog } from "../../contextProviders/ALMDialogContextProvider";
-import { Content, Flex, View } from "@adobe/react-spectrum";
-import styles from "./ALMDialog.module.css";
-import { useDeviceTypeContext } from "../../contextProviders/DeviceContextProvider";
-import { getBorderRadiusClass, getDirectionClass, getAnimationClass } from "./ALMDialogHelper";
+import React, { useState, useEffect } from 'react';
+import { useDialog } from '../../contextProviders/ALMDialogContextProvider';
+import { Content, Flex, View } from '@adobe/react-spectrum';
+import styles from './ALMDialog.module.css';
+import { useDeviceTypeContext } from '../../contextProviders/DeviceContextProvider';
+import { getBorderRadiusClass, getDirectionClass, getAnimationClass } from './ALMDialogHelper';
 
 interface ALMDialogProps {
   id: string;
-  direction?: "top" | "bottom" | "left" | "right" | "center";
+  direction?: 'top' | 'bottom' | 'left' | 'right' | 'center';
   height?: number;
   stickyPosition?: boolean;
   overlayClose?: boolean;
-  borderRadius?: "top" | "bottom" | "left" | "right" | "all";
+  borderRadius?: 'top' | 'bottom' | 'left' | 'right' | 'all';
   children: React.ReactNode;
 }
 
 interface ALMDialogFooterProps {
-  align?: "left" | "center" | "right";
+  align?: 'left' | 'center' | 'right';
 }
 
 export const ALMDialog: React.FC<ALMDialogProps> = ({
@@ -25,7 +25,7 @@ export const ALMDialog: React.FC<ALMDialogProps> = ({
   height,
   stickyPosition = false,
   overlayClose = true,
-  borderRadius = "all",
+  borderRadius = 'all',
   children,
 }) => {
   const deviceContext = useDeviceTypeContext();
@@ -66,9 +66,9 @@ export const ALMDialog: React.FC<ALMDialogProps> = ({
       <div
         className={`${styles.almDialog} ${directionClass} ${borderRadiusClass} ${animationClass}`}
         style={{
-          minHeight: `${height ? height : ""}vh`,
+          minHeight: `${height ? height : ''}vh`,
           maxHeight: `${height ? height : 50}vh`,
-          position: stickyPosition ? "sticky" : "relative",
+          position: stickyPosition ? 'sticky' : 'relative',
         }}
         onClick={e => e.stopPropagation()}
       >
@@ -96,7 +96,7 @@ export const ALMDialogFooter: React.FC<ALMDialogFooterProps> = ({ children, alig
   return (
     <Flex
       direction="row"
-      justifyContent={align || (deviceContext.isMobile ? "space-around" : "right")}
+      justifyContent={align || (deviceContext.isMobile ? 'space-around' : 'right')}
       UNSAFE_className={styles.almDialogFooter}
     >
       {children}

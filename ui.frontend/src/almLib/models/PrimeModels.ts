@@ -67,6 +67,8 @@ export interface PrimeAccount {
   viewType: string;
   newFeedbackFormEnabled: boolean;
   shouldPreReqConsiderPassStatus: boolean;
+  templatesEnabled: boolean;
+  templatesConfig?: string;
 }
 
 export interface CssInjection {
@@ -241,7 +243,7 @@ export interface PrimeCommentMetaData {
 
 export interface PrimeCommentCreationAttributes {
   // resource: object;
-  state: "ACTIVE";
+  state: 'ACTIVE';
   text: string;
 }
 
@@ -734,12 +736,12 @@ export interface PrimePostMetaData {
 }
 
 export interface PrimePostCreationAttributes {
-  postingType: "DEFAULT" | "QUESTION" | "POLL";
+  postingType: 'DEFAULT' | 'QUESTION' | 'POLL';
   resource: {
-    contentType: "VIDEO" | "URL" | "IMAGE" | "TEXT" | "FILE" | "OTHER";
+    contentType: 'VIDEO' | 'URL' | 'IMAGE' | 'TEXT' | 'FILE' | 'OTHER';
     data: string;
   };
-  state: "ACTIVE";
+  state: 'ACTIVE';
   text: string;
 }
 
@@ -803,10 +805,10 @@ export interface PrimeReplyMetaData {
 
 export interface PrimeReplyCreationAttributes {
   resource?: {
-    contentType: "VIDEO" | "URL" | "IMAGE" | "TEXT" | "FILE" | "AUDIO" | "OTHER";
+    contentType: 'VIDEO' | 'URL' | 'IMAGE' | 'TEXT' | 'FILE' | 'AUDIO' | 'OTHER';
     data: string;
   };
-  state: "ACTIVE";
+  state: 'ACTIVE';
   text: string;
 }
 
@@ -1129,12 +1131,6 @@ export interface PrimeUserStat {
   postCount: number;
 }
 
-export interface PrimeUserStat {
-  id: string;
-  _transient: any;
-  postCount: number;
-}
-
 export interface PrimeResourceIdentifier {
   id: string;
   _transient: any;
@@ -1400,10 +1396,31 @@ export interface PrimePage {
   pathName?: string;
   widgetCount?: number;
   defaultLocale?: string;
-  pageType?:string;
-  type?:string;
+  pageType?: string;
+  type?: string;
   isDefault?: boolean;
   isHidden?: boolean;
   isLandingEntity?: boolean;
   localizedMetadata?: PrimeLocalizationMetadata[];
+}
+
+export interface PrimeTemplateConfig {
+  loCardConfig: {
+    showEnrollAction: boolean;
+    showSaveAction: boolean;
+    showAddToMyLearningAction: boolean;
+    showPublishedDueDateInfo: boolean;
+    showDescriptionInfo: boolean;
+    showAuthorNameInfo: boolean;
+    showCourseEffectivenessInfo: boolean;
+    showPrlInfo: boolean;
+    showRatingInfo: boolean;
+    showSkillsInfo: boolean;
+    showFormatInfo: boolean;
+    showDurationInfo: boolean;
+  };
+  menuStyling: {
+    layout: string;
+    showIcons: boolean;
+  };
 }

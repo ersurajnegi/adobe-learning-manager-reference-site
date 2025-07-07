@@ -3,9 +3,9 @@ import {
   CustomContentBoxWidgetAttributes,
   CustomWidget,
   ElementAlignmentValues,
-} from "../../../models";
-import styles from "./ALMCustomContentBox.module.css";
-import { GetTranslation } from "../../../utils/translationService";
+} from '../../../models';
+import styles from './ALMCustomContentBox.module.css';
+import { GetTranslation } from '../../../utils/translationService';
 
 interface ALMCustomContentBoxProps {
   widget: CustomWidget;
@@ -14,7 +14,11 @@ interface ALMCustomContentBoxProps {
   };
   disableLinks?: boolean;
 }
-const ALMCustomContentBox: React.FC<ALMCustomContentBoxProps> = ({ widget, assets = {}, disableLinks = false }) => {
+const ALMCustomContentBox: React.FC<ALMCustomContentBoxProps> = ({
+  widget,
+  assets = {},
+  disableLinks = false,
+}) => {
   const { attributes } = widget;
   const {
     pageUrl,
@@ -23,10 +27,10 @@ const ALMCustomContentBox: React.FC<ALMCustomContentBoxProps> = ({ widget, asset
     height,
     bgColor,
   } = attributes as CustomContentBoxWidgetAttributes;
-  const conatinerClass = `${styles.container} ${assets.backgroundImage?.contentUrl ? styles.hasImage : ""}`;
+  const conatinerClass = `${styles.container} ${assets.backgroundImage?.contentUrl ? styles.hasImage : ''}`;
   const backgroundImage = assets.backgroundImage?.contentUrl
-    ? `url(${assets.backgroundImage.contentUrl})`
-    : "";
+    ? `url("${assets.backgroundImage.contentUrl}")`
+    : '';
 
   const title = GetTranslation(`${widget.id}.title`);
   const description = GetTranslation(`${widget.id}.description`);
@@ -42,11 +46,11 @@ const ALMCustomContentBox: React.FC<ALMCustomContentBoxProps> = ({ widget, asset
         {title && <h1 className={styles.title}>{title}</h1>}
         {description && <p className={styles.description}>{description}</p>}
         {actionText && (
-          <a 
-            href={pageUrl} 
+          <a
+            href={pageUrl}
             target="_blank"
             rel="noreferrer"
-            className={`almButton primary ${styles.buttonLink} ${disableLinks ? styles.disabled : ""}`}
+            className={`almButton primary ${styles.buttonLink} ${disableLinks ? styles.disabled : ''}`}
             aria-disabled={disableLinks}
             tabIndex={disableLinks ? -1 : 0}
           >

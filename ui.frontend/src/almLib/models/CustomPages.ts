@@ -1,13 +1,13 @@
 export interface BaseWidgetAttributes {
-    title?: string;
-    //common Attributes can come Here
-    //widgetRef:string; //com.adobe.captivateprime.html
+  title?: string;
+  //common Attributes can come Here
+  //widgetRef:string; //com.adobe.captivateprime.html
 }
 
 export enum CategorySource {
-  CATALOGS = "CATALOGS",
-  PRODUCTS = "PRODUCTS",
-  ROLES = "ROLES",
+  CATALOGS = 'CATALOGS',
+  PRODUCTS = 'PRODUCTS',
+  ROLES = 'ROLES',
 }
 
 export interface CategoryWidgetAttributes extends BaseWidgetAttributes {
@@ -19,14 +19,14 @@ export interface CategoryWidgetAttributes extends BaseWidgetAttributes {
 }
 
 export enum CoursesAndPathSource {
-  CATALOGS = "CATALOGS",
-  PRODUCTS = "PRODUCTS",
-  ROLES = "ROLES",
+  CATALOGS = 'CATALOGS',
+  PRODUCTS = 'PRODUCTS',
+  ROLES = 'ROLES',
 }
 
 export enum CoursesAndPathSourceType {
-  CUSTOM = "CUSTOM",
-  ALM_DEFINED = "ALM_DEFINED",
+  CUSTOM = 'CUSTOM',
+  ALM_DEFINED = 'ALM_DEFINED',
 }
 
 export interface CoursesAndPathWidgetAttributes extends BaseWidgetAttributes {
@@ -38,9 +38,9 @@ export interface CoursesAndPathWidgetAttributes extends BaseWidgetAttributes {
 }
 
 export enum ElementAlignmentValues {
-  LEFT = "start",
-  RIGHT = "end",
-  CENTER = "center",
+  LEFT = 'start',
+  RIGHT = 'end',
+  CENTER = 'center',
 }
 
 export interface CustomContentBoxWidgetAttributes extends BaseWidgetAttributes {
@@ -56,11 +56,17 @@ export interface HTMLWidgetAttributes extends BaseWidgetAttributes {
   css?: string;
   javascript?: string;
 }
+
+export interface IframeWidgetAttributes extends BaseWidgetAttributes {
+  url?: string;
+  height?: string;
+}
 export type WidgetLayoutAttributes =
   | HTMLWidgetAttributes
   | CategoryWidgetAttributes
   | CoursesAndPathWidgetAttributes
-  | CustomContentBoxWidgetAttributes;
+  | CustomContentBoxWidgetAttributes
+  | IframeWidgetAttributes;
 
 export interface AssetValue {
   sourceUrl?: string;
@@ -89,7 +95,6 @@ export interface Row {
   columns: Column[];
   layoutKey?: string;
   isFullStretchRow?: boolean;
-
 }
 
 export interface Column {

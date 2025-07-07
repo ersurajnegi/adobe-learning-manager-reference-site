@@ -1,16 +1,16 @@
-import React from "react";
-import styles from "./AlertDialog.module.css";
-import Alert from "@spectrum-icons/workflow/Alert";
-import CheckmarkCircleOutline from "@spectrum-icons/workflow/CheckmarkCircleOutline";
-import { Provider } from "@adobe/react-spectrum";
-import { getALMConfig, getModalColorScheme, getModalTheme } from "../../utils/global";
+import React from 'react';
+import styles from './AlertDialog.module.css';
+import Alert from '@spectrum-icons/workflow/Alert';
+import CheckmarkCircleOutline from '@spectrum-icons/workflow/CheckmarkCircleOutline';
+import { Provider } from '@adobe/react-spectrum';
+import { getALMConfig, getModalColorScheme, getModalTheme } from '../../utils/global';
 
 export enum AlertType {
-  success = "success",
-  error = "error",
+  success = 'success',
+  error = 'error',
 }
 
-export const renderAlert = (type: "success" | "error") => {
+export const renderAlert = (type: 'success' | 'error') => {
   switch (AlertType[type]) {
     case AlertType.success:
       return <CheckmarkCircleOutline UNSAFE_className={`${styles.alertIcon} ${styles.success}`} />;
@@ -19,7 +19,7 @@ export const renderAlert = (type: "success" | "error") => {
   }
 };
 const AlertDialog: React.FC<{
-  type: "success" | "error";
+  type: 'success' | 'error';
   show: boolean;
   message: string;
 }> = ({ type, show, message }) => {

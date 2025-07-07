@@ -1,6 +1,7 @@
-import { useCategoryCard } from "../../../hooks/customPages";
-import { CategorySource, PrimeCatalog } from "../../../models";
-import styles from "./ALMCategoryCard.module.css";
+import { useCategoryCard } from '../../../hooks/customPages';
+import { CategorySource, PrimeCatalog } from '../../../models';
+import { JAVASCRIPT_VOID_0 } from '../../../utils/constants';
+import styles from './ALMCategoryCard.module.css';
 
 const ALMCategoryCard = ({
   item,
@@ -26,7 +27,12 @@ const ALMCategoryCard = ({
     id,
     navigateToCatalog,
     navigateToCustomPage,
-  } = useCategoryCard({item, source, hideImage});
+  } = useCategoryCard({ item, source, hideImage });
+
+  const cardId = `category-card-${name}`;
+  const cardImageId = `category-card-image-${name}`;
+  const cardTitleId = `category-card-title-${name}`;
+  const cardDescriptionId = `category-card-description-${name}`;
 
   const handleCardClick = () => {
     if (!disableLinks) {
@@ -39,10 +45,10 @@ const ALMCategoryCard = ({
   };
 
   return (
-    <a 
-      id={`category-card-${id}`}  
+    <a
+      data-automationid={cardId}
       key={index}
-      href="javascript:void(0)"
+      href={JAVASCRIPT_VOID_0}
       tabIndex={disableLinks ? -1 : 0}
       className={styles.cardLink}
       onClick={handleCardClick}
@@ -55,20 +61,33 @@ const ALMCategoryCard = ({
               aria-label={name}
               aria-hidden="true"
               className={`${styles.header} ${styles.centeredImage}`}
+              data-automationid={cardImageId}
               style={{
                 height: `${imageHeight}px`,
-                backgroundImage: `url(${imageUrl})`,
+                backgroundColor: color,
+                backgroundImage: `url("${imageUrl}")`,
               }}
             ></div>
           ) : (
             <div
               className={`${styles.header}`}
-              style={{height: `${imageHeight}px`}}
+              data-automationid={cardImageId}
+              style={
+                hideImage
+                  ? { height: `${imageHeight}px` }
+                  : { height: `${imageHeight}px`, backgroundColor: color }
+              }
             ></div>
           )}
           <div className={styles.content}>
-            <div className={styles.title}>{name}</div>
-            {!hideDescription && <p className={styles.description}>{description}</p>}
+            <div className={styles.title} data-automationid={cardTitleId}>
+              {name}
+            </div>
+            {!hideDescription && (
+              <p className={styles.description} data-automationid={cardDescriptionId}>
+                {description}
+              </p>
+            )}
           </div>
         </div>
       </div>

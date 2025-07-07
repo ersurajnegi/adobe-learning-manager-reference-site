@@ -1,18 +1,18 @@
-import { useCallback, useEffect } from "react";
-import { PrimeEvent, Widget, WidgetTypeNew } from "../../../utils/widgets/common";
-import React from "react";
-import { ALMPrimeStrip } from "../ALMPrimeStrip";
-import { ALMPrimeRecommendations } from "../ALMPrimeRecommendations";
+import { useCallback, useEffect } from 'react';
+import { PrimeEvent, Widget, WidgetTypeNew } from '../../../utils/widgets/common';
+import React from 'react';
+import { ALMPrimeStrip } from '../ALMPrimeStrip';
+import { ALMPrimeRecommendations } from '../ALMPrimeRecommendations';
 
-import { CalendarWidget } from "../../CalendarWidget";
-import styles from "./ALMSimpleRowLayoutEngine.module.css";
-import { PrimeAccount, PrimeUser } from "../../../models";
-import { ALMSocialLearning } from "../ALMSocialLearningWidget";
-import { ALMLeaderboard } from "../ALMLeaderboard";
-import { ALMCompliance } from "../ALMComplianceWidget";
-import { ALMMasthead } from "../../Masthead";
-import { sendSkipLinksEvent } from "../ALMPrimeStrip/ALMPrimeStrip.helper";
-import { debounce } from "../../../utils/catalog";
+import { CalendarWidget } from '../../CalendarWidget';
+import styles from './ALMSimpleRowLayoutEngine.module.css';
+import { PrimeAccount, PrimeUser } from '../../../models';
+import { ALMSocialLearning } from '../ALMSocialLearningWidget';
+import { ALMLeaderboard } from '../ALMLeaderboard';
+import { ALMCompliance } from '../ALMComplianceWidget';
+import { ALMMasthead } from '../../Masthead';
+import { sendSkipLinksEvent } from '../ALMPrimeStrip/ALMPrimeStrip.helper';
+import { debounce } from '../../../utils/catalog';
 
 const ALMSimpleRowLayoutEngine: React.FC<{
   config: any;
@@ -107,7 +107,7 @@ const ALMSimpleRowLayoutEngine: React.FC<{
           ) : null;
 
         default:
-          console.error("Widget not supported", widget.widgetRef);
+          console.error('Widget not supported', widget.widgetRef);
           return null;
       }
     },

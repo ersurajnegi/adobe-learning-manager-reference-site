@@ -9,15 +9,15 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { AnyAction, Reducer, combineReducers } from "redux";
-import { PrimeAdminAnnouncement, PrimeUserNotification } from "../../models";
+import { AnyAction, Reducer, combineReducers } from 'redux';
+import { PrimeAdminAnnouncement, PrimeUserNotification } from '../../models';
 
 import {
   LOAD_ANNOUNCEMENT,
   LOAD_NOTIFICATIONS,
   PAGINATE_NOTIFICATIONS,
   UPDATE_NOTIFICATION,
-} from "../actions/notification/actionTypes";
+} from '../actions/notification/actionTypes';
 import { GetTranslation } from "../../utils/translationService";
 
 export interface NotificationState {
@@ -109,7 +109,7 @@ const next: Reducer<string, AnyAction> = (state: string | undefined, action: Any
     case PAGINATE_NOTIFICATIONS:
       return action.payload?.next || "";
     default:
-      return state || "";
+      return state || '';
   }
 };
 

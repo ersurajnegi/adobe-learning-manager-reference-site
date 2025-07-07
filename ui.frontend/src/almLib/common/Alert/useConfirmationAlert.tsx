@@ -1,13 +1,13 @@
-import { useEffect, useState } from "react";
-import { render } from "react-dom";
-import { PrimeAlertDialog } from "../../components/Community/PrimeAlertDialog";
+import { useEffect, useState } from 'react';
+import { render } from 'react-dom';
+import { PrimeAlertDialog } from '../../components/Community/PrimeAlertDialog';
 
 export enum VariantType {
-  CONFIRMATION = "confirmation",
-  INFORMATION = "information",
-  DESTRUCTIVE = "destructive",
-  ERROR = "error",
-  WARNING = "warning",
+  CONFIRMATION = 'confirmation',
+  INFORMATION = 'information',
+  DESTRUCTIVE = 'destructive',
+  ERROR = 'error',
+  WARNING = 'warning',
 }
 
 let alertTitle: String;
@@ -43,7 +43,7 @@ const useConfirmationAlert = (): [
     alertTitle = title;
     alertBody = body;
     alertPrimaryActionLabel = primaryActionLabel;
-    alertSecondaryActionLabel = secondaryActionLabel || "";
+    alertSecondaryActionLabel = secondaryActionLabel || '';
     primaryActionHandler = onPrimaryAction || function () {};
     secondaryActionHandler = onSecondaryAction || function () {};
     handleShowConfirmation(true);
@@ -52,20 +52,20 @@ const useConfirmationAlert = (): [
 
   const handleShowConfirmation = (value: boolean) => {
     setShowConfirmation(value);
-    let backgroundEvent = new Event(value ? "almDisableBackground" : "almEnableBackground");
+    let backgroundEvent = new Event(value ? 'almDisableBackground' : 'almEnableBackground');
     document.dispatchEvent(backgroundEvent);
   };
 
   const onPrimaryActionHandler = () => {
     handleShowConfirmation(false);
-    if (typeof primaryActionHandler === "function") {
+    if (typeof primaryActionHandler === 'function') {
       primaryActionHandler();
     }
   };
 
   const onSecondaryActionHandler = () => {
     handleShowConfirmation(false);
-    if (typeof secondaryActionHandler === "function") {
+    if (typeof secondaryActionHandler === 'function') {
       secondaryActionHandler();
     }
   };
@@ -87,7 +87,7 @@ const useConfirmationAlert = (): [
   };
 
   useEffect(() => {
-    render(alertTemplate(), document.getElementById("alertDialog"));
+    render(alertTemplate(), document.getElementById('alertDialog'));
   }, [showConfirmation]);
 
   return [almConfirmationAlert];

@@ -9,9 +9,9 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { useMemo } from "react";
-import { CardBgStyle, InstanceBadge, Skill } from "../models/custom";
-import Star from "@spectrum-icons/workflow/Star";
+import { useMemo } from 'react';
+import { CardBgStyle, InstanceBadge, Skill } from '../models/custom';
+import Star from '@spectrum-icons/workflow/Star';
 import {
   PrimeLearningObject,
   PrimeLearningObjectInstance,
@@ -19,7 +19,7 @@ import {
   PrimeLearningObjectSkill,
   PrimeLocalizationMetadata,
   PrimeResource,
-} from "../models/PrimeModels";
+} from '../models/PrimeModels';
 import {
   AUTO_ENROLL,
   COURSE,
@@ -27,16 +27,16 @@ import {
   ENGLISH_LOCALE,
   LEARNING_PROGRAM,
   TRAINING_INSTANCE_ID_STR,
-} from "./constants";
-import { getALMConfig } from "./global";
-import { checkIfCompletionDeadlineNotPassed } from "./instance";
-import { GetTileColor, GetTileImageFromId } from "./themes";
-import { getPreferredLocalizedMetadata } from "./translationService";
-import { RestAdapter } from "./restAdapter";
-import { JsonApiParse } from "./jsonAPIAdapter";
-import { ratingFormatter } from "../components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
-import { getActiveInstances } from "./catalog";
-import { useUserContext } from "../contextProviders/userContextProvider";
+} from './constants';
+import { getALMConfig } from './global';
+import { checkIfCompletionDeadlineNotPassed } from './instance';
+import { GetTileColor, GetTileImageFromId } from './themes';
+import { getPreferredLocalizedMetadata } from './translationService';
+import { RestAdapter } from './restAdapter';
+import { JsonApiParse } from './jsonAPIAdapter';
+import { ratingFormatter } from '../components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper';
+import { getActiveInstances } from './catalog';
+import { useUserContext } from '../contextProviders/userContextProvider';
 
 interface CardIconDetials {
   cardIconUrl: string;
@@ -52,14 +52,14 @@ const useCardIcon = (training: PrimeLearningObject, backgroundSize?: string) => 
   const cardIconDetials: CardIconDetials = useMemo(() => {
     if (!training) {
       return {
-        cardIconUrl: "",
-        color: "",
-        bannerUrl: "",
+        cardIconUrl: '',
+        color: '',
+        bannerUrl: '',
         cardBgStyle: {} as CardBgStyle,
         listThumbnailBgStyle: {} as CardBgStyle,
       };
     }
-    const cardIconUrl = account.enableCardIcons ? GetTileImageFromId(training.id) : "";
+    const cardIconUrl = account.enableCardIcons ? GetTileImageFromId(training.id) : '';
     const color = GetTileColor(training.id);
     return {
       cardIconUrl,
@@ -91,21 +91,21 @@ const getCardBackgroundStyle = (
   if (!training) {
     return {};
   }
-  const url = cardIconUrl || "";
+  const url = cardIconUrl || '';
   return training.imageUrl
     ? {
         backgroundImage: `url("${training.imageUrl}")`,
-        backgroundSize: "cover",
-        backgroundRepeat: "no-repeat",
-        backgroundPosition: "center",
+        backgroundSize: 'cover',
+        backgroundRepeat: 'no-repeat',
+        backgroundPosition: 'center',
         backgroundColor: `${color}`,
       }
     : {
         backgroundColor: `${color}`,
         backgroundImage: `url("${url}")`,
-        backgroundPosition: "center center",
-        backgroundRepeat: "no-repeat",
-        backgroundSize: `calc(${isListView ? backgroundSize || "80px" : "120px"} * 9/16)`,
+        backgroundPosition: 'center center',
+        backgroundRepeat: 'no-repeat',
+        backgroundSize: `calc(${isListView ? backgroundSize || '80px' : '120px'} * 9/16)`,
       };
 };
 const formattedSkill = (skill: PrimeLearningObjectSkill) => {
@@ -191,7 +191,7 @@ const getEnrollment = (
     : training.enrollment;
 };
 
-const filterTrainingInstance = (training: PrimeLearningObject, instanceId: string = "") => {
+const filterTrainingInstance = (training: PrimeLearningObject, instanceId: string = '') => {
   // If there is only one active instance, navigate to that instance only
   const activeInstances = getActiveInstances(training);
   if (activeInstances.length === 1) {
@@ -257,11 +257,11 @@ const useResource = (
 };
 
 const getLoId = (loDetails: string) => {
-  return loDetails.split("::")[0];
+  return loDetails.split('::')[0];
 };
 
 const getLoName = (loDetails: string) => {
-  return loDetails.split("::")[1];
+  return loDetails.split('::')[1];
 };
 
 const hasSingleActiveInstance = (learningObject: PrimeLearningObject) => {
@@ -273,7 +273,7 @@ const hasSingleActiveInstance = (learningObject: PrimeLearningObject) => {
   for (let i = 0; i < instances.length; i++) {
     const instance = instances[i];
     if (
-      (instance.state === "Active" && checkIfCompletionDeadlineNotPassed(instance)) ||
+      (instance.state === 'Active' && checkIfCompletionDeadlineNotPassed(instance)) ||
       instance.enrollment
     ) {
       count++;
@@ -321,11 +321,11 @@ const getLocalizedData = (
 ) => {
   if (localizedMetadata.length === 0) {
     return {
-      description: "",
-      name: "",
-      overview: "",
-      locale: "unknown",
-      richTextOverview: "",
+      description: '',
+      name: '',
+      overview: '',
+      locale: 'unknown',
+      richTextOverview: '',
     };
   }
 
@@ -341,7 +341,7 @@ const getLocalizedData = (
 
 export function setHttp(link: string): string {
   if (link.search(/^http[s]?:\/\//) === -1) {
-    link = "http://" + link;
+    link = 'http://' + link;
   }
   return link;
 }
@@ -392,7 +392,7 @@ const getCourseInstanceMapping = (courseInstanceMapping: any, loId: string) => {
 };
 
 const checkIfEntityIsValid = (item: any) => {
-  return item && !item.id.includes("-1");
+  return item && !item.id.includes('-1');
 };
 const isValidSubLoForFlexLpToLaunch = (subLo: PrimeLearningObject) => {
   const enrollment = subLo.enrollment;
@@ -422,17 +422,21 @@ const useRatingsTemplate = (
     }
     const { ratingsCount, averageRating: avgRating } = rating;
     const ratingCountLabel = ratingFormatter(ratingsCount);
-    let messageId = "text.starRatingForUsers";
+    let messageId = 'text.starRatingForUsers';
     let messageParams: any = { avgRating, ratingsCount: ratingCountLabel };
     if (ratingsCount === 1) {
-      messageId = "text.starRatingForUser";
+      messageId = 'text.starRatingForUser';
       messageParams = { avgRating };
     }
 
     const ratingLabel = formatMessage({ id: messageId }, messageParams);
 
     return (
-      <div className={`${ratingsContainer} ${starContainer}`} title={ratingLabel}>
+      <div
+        className={`${ratingsContainer} ${starContainer}`}
+        title={ratingLabel}
+        data-automationid={`${training?.localizedMetadata[0]?.name}-ratingContainer`}
+      >
         {<Star />}
         <span className={`${styleRating}`}>{avgRating}/5</span> ({ratingCountLabel})
       </div>

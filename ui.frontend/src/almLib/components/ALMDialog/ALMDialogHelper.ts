@@ -1,5 +1,5 @@
-import { DeviceTypeContextType } from "../../contextProviders/DeviceContextProvider";
-import styles from "./ALMDialog.module.css";
+import { DeviceTypeContextType } from '../../contextProviders/DeviceContextProvider';
+import styles from './ALMDialog.module.css';
 
 const borderRadiusClasses: {
   [key: string]: string;
@@ -22,15 +22,15 @@ const directionClasses: {
 };
 
 export const getBorderRadiusClass = (borderRadius: string) => {
-  return borderRadiusClasses[borderRadius] || "";
+  return borderRadiusClasses[borderRadius] || '';
 };
 
 export const getDirectionClass = (
-  direction?: "top" | "bottom" | "left" | "right" | "center",
+  direction?: 'top' | 'bottom' | 'left' | 'right' | 'center',
   deviceContext?: DeviceTypeContextType
 ) => {
   if (direction) {
-    return directionClasses[direction] || "";
+    return directionClasses[direction] || '';
   } else {
     if (deviceContext?.isDesktop || deviceContext?.isTablet) {
       return styles.almDialogCenter;
@@ -41,7 +41,7 @@ export const getDirectionClass = (
 };
 
 export const getAnimationClass = (
-  direction?: "top" | "bottom" | "left" | "right" | "center",
+  direction?: 'top' | 'bottom' | 'left' | 'right' | 'center',
   deviceContext?: DeviceTypeContextType,
   isClosing?: boolean
 ) => {
@@ -57,7 +57,7 @@ export const getAnimationClass = (
       center: isClosing ? styles.fadeOut : styles.fadeIn,
     };
 
-    return animationClasses[direction] || "";
+    return animationClasses[direction] || '';
   } else {
     if (deviceContext?.isDesktop || deviceContext?.isTablet) {
       return isClosing ? styles.fadeOut : styles.fadeIn;

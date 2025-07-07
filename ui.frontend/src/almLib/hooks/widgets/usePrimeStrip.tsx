@@ -12,29 +12,29 @@ governing permissions and limitations under the License.
 /* eslint-disable no-script-url */
 /* eslint-disable jsx-a11y/anchor-is-valid */
 
-import { useCallback, useState } from "react";
+import { useCallback, useState } from 'react';
 
 import {
   AOI_VIEW_TYPE_CONSOLIDATED,
   JsonApiDataRef,
   Widget,
   WidgetType,
-} from "../../utils/widgets/common";
+} from '../../utils/widgets/common';
 import {
   JsonApiResponse,
   PrimeAccount,
   PrimeLearningObject,
   PrimeRecommendation,
   PrimeRecommendations,
-} from "../../models";
-import { GetTrimmedValues } from "../../utils/widgets/utils";
-import { JsonApiParse, JsonApiRelationshipUpdate } from "../../utils/jsonAPIAdapter";
+} from '../../models';
+import { GetTrimmedValues } from '../../utils/widgets/utils';
+import { JsonApiParse, JsonApiRelationshipUpdate } from '../../utils/jsonAPIAdapter';
 
-import { getALMAccount, getALMConfig, getWidgetConfig } from "../../utils/global";
-import { IRestAdapterAjaxOptions, QueryParams, RestAdapter } from "../../utils/restAdapter";
-import { CPENEW } from "../../utils/constants";
-import { enrollTraining, getTraining } from "../../utils/lo-utils";
-import { GetTranslation } from "../../utils/translationService";
+import { getALMAccount, getALMConfig, getWidgetConfig } from '../../utils/global';
+import { IRestAdapterAjaxOptions, QueryParams, RestAdapter } from '../../utils/restAdapter';
+import { CPENEW } from '../../utils/constants';
+import { enrollTraining, getTraining } from '../../utils/lo-utils';
+import { GetTranslation } from '../../utils/translationService';
 import {
   getItemIndexFromList,
   getMaxItemsToFetchForWidget,
@@ -43,166 +43,166 @@ import {
   showActionElement,
   shuffleResults,
   updateLOBookmark,
-} from "../../components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper";
+} from '../../components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper';
 
 export interface IJsonApiPaginatee {
   consumeResults(results: JsonApiResponse): void;
 }
 function setCatalogParams(widget: any, params: any) {
   const catalogIds = widget.attributes!.catalogIds;
-  const sortToUse = widget.attributes?.sort || "name";
+  const sortToUse = widget.attributes?.sort || 'name';
   const skillName = widget.attributes?.skillName;
   const tagName = widget.attributes?.tagName;
   const loTypes = widget.attributes?.loTypes;
   const sortPartition = widget.attributes?.preferredSortPartitionOrder;
-  const learnerState = widget.attributes?.learnerState || ["enrolled", "started", "notenrolled"];
+  const learnerState = widget.attributes?.learnerState || ['enrolled', 'started', 'notenrolled'];
 
   if (catalogIds) {
-    params["filter.catalogIds"] = Array.isArray(catalogIds)
+    params['filter.catalogIds'] = Array.isArray(catalogIds)
       ? catalogIds.toString()
       : GetTrimmedValues(catalogIds);
   }
   if (skillName) {
-    params["filter.skillName"] = Array.isArray(skillName)
+    params['filter.skillName'] = Array.isArray(skillName)
       ? skillName.toString()
       : GetTrimmedValues(skillName);
   }
   if (tagName) {
-    params["filter.tagName"] = Array.isArray(tagName)
+    params['filter.tagName'] = Array.isArray(tagName)
       ? tagName.toString()
       : GetTrimmedValues(tagName);
   }
   if (loTypes) {
-    params["filter.loTypes"] = Array.isArray(loTypes)
+    params['filter.loTypes'] = Array.isArray(loTypes)
       ? loTypes.toString()
       : GetTrimmedValues(loTypes);
   }
-  if (sortToUse == "progress" && sortPartition) {
-    params["preferredSortPartitionOrder"] = Array.isArray(sortPartition)
+  if (sortToUse == 'progress' && sortPartition) {
+    params['preferredSortPartitionOrder'] = Array.isArray(sortPartition)
       ? sortPartition.toString()
       : GetTrimmedValues(sortPartition);
   } else {
-    params["sort"] = sortToUse;
+    params['sort'] = sortToUse;
   }
-  params["filter.learnerState"] = Array.isArray(learnerState)
+  params['filter.learnerState'] = Array.isArray(learnerState)
     ? learnerState.toString()
     : GetTrimmedValues(learnerState);
 }
 const getApiOptions = async (query: string, widget: Widget) => {
   let params: QueryParams = {};
   let body: QueryParams = {};
-  let method: "GET" | "POST" | "PATCH" | "PUT" | "DELETE" = "GET";
-  params["filter.loTypes"] = ["course", "learningProgram", "certification", "jobAid"];
-  params["include"] = [
-    "learningObject.instances.loResources.resources",
-    "learningObject.skills.skillLevel.skill",
+  let method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE' = 'GET';
+  params['filter.loTypes'] = ['course', 'learningProgram', 'certification', 'jobAid'];
+  params['include'] = [
+    'learningObject.instances.loResources.resources',
+    'learningObject.skills.skillLevel.skill',
   ];
-  params["useCache"] = true;
-  params["filter.ignoreEnhancedLP"] = false;
+  params['useCache'] = true;
+  params['filter.ignoreEnhancedLP'] = false;
   if (widget.widgetRef === WidgetType.BOOKMARKS) {
-    params["filter.bookmarks"] = true;
+    params['filter.bookmarks'] = true;
   }
-  const loEndPoint = "/learningObjects";
-  let endpoint = "/recommendations";
+  const loEndPoint = '/learningObjects';
+  let endpoint = '/recommendations';
   let maxItemToFetch = undefined;
   let pageLimit = 10;
-  params["enforcedFields[learningObject]"] = "extensionOverrides,effectivenessData";
+  params['enforcedFields[learningObject]'] = 'extensionOverrides,effectivenessData';
   switch (widget.widgetRef) {
     case WidgetType.BOOKMARKS:
-      params["include"] = [
-        "enrollment",
-        "skills.skillLevel.skill",
-        "instances.enrollment",
-        "instances.loResources.resources",
+      params['include'] = [
+        'enrollment',
+        'skills.skillLevel.skill',
+        'instances.enrollment',
+        'instances.loResources.resources',
       ];
       // params["filter.learnerState"] = "enrolled,started";
-      params["sort"] = "name";
+      params['sort'] = 'name';
       endpoint = loEndPoint;
       break;
     case WidgetType.MYLEARNING: {
-      params["include"] = [
-        "enrollment.loInstance",
-        "skills.skillLevel.skill",
-        "instances.enrollment",
-        "instances.loResources.resources",
+      params['include'] = [
+        'enrollment.loInstance',
+        'skills.skillLevel.skill',
+        'instances.enrollment',
+        'instances.loResources.resources',
       ];
-      params["filter.learnerState"] = ["enrolled", "started"];
-      params["sort"] = "-dateEnrolled";
+      params['filter.learnerState'] = ['enrolled', 'started'];
+      params['sort'] = '-dateEnrolled';
       endpoint = loEndPoint;
       break;
     }
     case WidgetType.ADMIN_RECO:
-      params["filter.recType"] = "announcement";
+      params['filter.recType'] = 'announcement';
       break;
     case WidgetType.TRENDING_RECO:
-      params["filter.recType"] = "peer_group";
+      params['filter.recType'] = 'peer_group';
       break;
     case WidgetType.CATALOG:
       setCatalogParams(widget, params);
-      params["include"] = [
-        "enrollment",
-        "skills.skillLevel.skill",
-        "instances.enrollment",
-        "instances.loResources.resources",
+      params['include'] = [
+        'enrollment',
+        'skills.skillLevel.skill',
+        'instances.enrollment',
+        'instances.loResources.resources',
       ];
       endpoint = loEndPoint;
       break;
     case WidgetType.AOI_RECO:
       const view = widget.attributes?.view || AOI_VIEW_TYPE_CONSOLIDATED;
       if (view == AOI_VIEW_TYPE_CONSOLIDATED) {
-        params["filter.recType"] = "skill_interest";
+        params['filter.recType'] = 'skill_interest';
       } else {
-        params["filter.recType"] = "multi_skill_interest";
-        params["strip"] = widget.attributes?.stripNum || 1;
+        params['filter.recType'] = 'multi_skill_interest';
+        params['strip'] = widget.attributes?.stripNum || 1;
       }
       break;
     case WidgetType.CATALOG_BROWSER:
       setCatalogParams(widget, params);
-      endpoint = "/catalogs";
-      params["include"] = [
-        "enrollment",
-        "instances.enrollment",
-        "skills.skillLevel.skill",
-        "instances.loResources.resources",
+      endpoint = '/catalogs';
+      params['include'] = [
+        'enrollment',
+        'instances.enrollment',
+        'skills.skillLevel.skill',
+        'instances.loResources.resources',
       ];
-      params["filter.ignoreHigherOrderLOEnrollment"] =
+      params['filter.ignoreHigherOrderLOEnrollment'] =
         getWidgetConfig()?.ignoreHigherOrderLOEnrollment || false;
       break;
     case WidgetType.SEARCH:
-      params["filter.ignoreHigherOrderLOEnrollment"] = true; //for CPRIME-55584
+      params['filter.ignoreHigherOrderLOEnrollment'] = true; //for CPRIME-55584
       if (query) {
-        endpoint = "/search";
-        params["include"] = [
-          "model.instances.loResources.resources",
-          "model.enrollment",
-          "model.skills.skillLevel.skill",
+        endpoint = '/search';
+        params['include'] = [
+          'model.instances.loResources.resources',
+          'model.enrollment',
+          'model.skills.skillLevel.skill',
         ];
-        params["query"] = query;
+        params['query'] = query;
       } else {
-        params["include"] = [
-          "enrollment",
-          "instances.loResources.resources",
-          "skills.skillLevel.skill",
+        params['include'] = [
+          'enrollment',
+          'instances.loResources.resources',
+          'skills.skillLevel.skill',
         ];
-        params["sort"] = "-date";
+        params['sort'] = '-date';
         endpoint = loEndPoint;
       }
       break;
     case WidgetType.DISCOVERY_RECO:
     case WidgetType.RECOMMENDATIONS_STRIP:
-      endpoint = "/learningObjects/query";
+      endpoint = '/learningObjects/query';
       maxItemToFetch = 15;
       pageLimit = 5;
       body = {
         ...params,
       };
-      delete body["include"];
+      delete body['include'];
       params = {};
       const products = widget.attributes?.recommendationConfig?.products;
       const roles = widget.attributes?.recommendationConfig?.roles;
       const skills = widget.attributes?.recommendationConfig?.skills;
       if (products) {
-        body["filter.recommendationProducts"] = products.map((product: PrimeRecommendations) => {
+        body['filter.recommendationProducts'] = products.map((product: PrimeRecommendations) => {
           return {
             name: product.name,
             levels: product.levels,
@@ -210,7 +210,7 @@ const getApiOptions = async (query: string, widget: Widget) => {
         });
       }
       if (roles) {
-        body["filter.recommendationRoles"] = roles.map((role: PrimeRecommendations) => {
+        body['filter.recommendationRoles'] = roles.map((role: PrimeRecommendations) => {
           return {
             name: role.name,
             levels: role.levels,
@@ -218,27 +218,27 @@ const getApiOptions = async (query: string, widget: Widget) => {
         });
       }
       if (skills) {
-        body["filter.skillName"] = skills.map((skill: PrimeRecommendations) => {
+        body['filter.skillName'] = skills.map((skill: PrimeRecommendations) => {
           return skill.name;
         });
       }
 
-      params["sort"] = "-recommendationScore";
-      body["filter.lang.subLOs"] = false;
-      body["filter.learnerState"] = ["notenrolled"];
-      body["filter.externalCertifications"] = false;
-      body["filter.enrollmentType"] = ["SELF_ENROLL", "AUTO_ENROLL"];
-      params["include"] = "instances.loResources.resources";
+      params['sort'] = '-recommendationScore';
+      body['filter.lang.subLOs'] = false;
+      body['filter.learnerState'] = ['notenrolled'];
+      body['filter.externalCertifications'] = false;
+      body['filter.enrollmentType'] = ['SELF_ENROLL', 'AUTO_ENROLL'];
+      params['include'] = 'instances.loResources.resources';
       const account = await getALMAccount();
       if (account.recommendationAccountType != CPENEW || account.prlCriteria?.enabled) {
-        params["enforcedFields[learningObject]"] =
-          "products,roles,extensionOverrides,effectivenessData";
-        body["filter.excludeIgnoredRecommendations"] = true;
+        params['enforcedFields[learningObject]'] =
+          'products,roles,extensionOverrides,effectivenessData';
+        body['filter.excludeIgnoredRecommendations'] = true;
       } else {
-        body["filter.loTypes"] = ["course", "learningProgram", "certification"];
-        params["include"] = "instances.loResources.resources,skills.skillLevel.skill";
+        body['filter.loTypes'] = ['course', 'learningProgram', 'certification'];
+        params['include'] = 'instances.loResources.resources,skills.skillLevel.skill';
       }
-      method = "POST";
+      method = 'POST';
       break;
 
     default:
@@ -269,7 +269,7 @@ export const usePrimeStrip = (widget: Widget, account: PrimeAccount) => {
     fetchingData: false,
     items: [] as PrimeLearningObject[] | PrimeRecommendation[],
     maxStripCount: 5,
-    skillName: "",
+    skillName: '',
     firstFetchDone: false,
     isPrimeLearningObjectList: false,
   });
@@ -293,23 +293,23 @@ export const usePrimeStrip = (widget: Widget, account: PrimeAccount) => {
     if (!hasMoreResults() || fetchingData) {
       return;
     }
-    let apiOptions = await getApiOptions("", widget);
+    let apiOptions = await getApiOptions('', widget);
     let tempOptions = { ...options, ...apiOptions };
 
     if (currentCursor) {
-      tempOptions.params["page[cursor]"] = currentCursor;
+      tempOptions.params['page[cursor]'] = currentCursor;
     } else if (currentOffset) {
-      tempOptions.params["page[offset]"] = currentOffset;
+      tempOptions.params['page[offset]'] = currentOffset;
     }
 
-    tempOptions.params["page[limit]"] = tempOptions.pageLimit;
+    tempOptions.params['page[limit]'] = tempOptions.pageLimit;
 
     let runningPromise;
     setState(prevState => ({ ...prevState, fetchingData: true }));
-    if (tempOptions.method == "POST") {
+    if (tempOptions.method == 'POST') {
       runningPromise = RestAdapter.ajax({
         ...tempOptions,
-        headers: { "content-type": "application/vnd.api+json" },
+        headers: { 'content-type': 'application/vnd.api+json' },
       });
     } else {
       runningPromise = RestAdapter.get(tempOptions);
@@ -320,7 +320,7 @@ export const usePrimeStrip = (widget: Widget, account: PrimeAccount) => {
         parseResponse(response, tempOptions);
       })
       .catch(reason => {
-        console.log("Result fetching failed", reason);
+        console.log('Result fetching failed', reason);
         setState(prevState => ({ ...prevState, callFailed: true })); //failure case, end further fetching
         const dummyResponse = { data: [] };
         parseResponse(dummyResponse, tempOptions);
@@ -344,18 +344,18 @@ export const usePrimeStrip = (widget: Widget, account: PrimeAccount) => {
       const url = new URL(nextLink);
 
       if (tempCursorBased === undefined) {
-        tempCursorBased = url.searchParams.get("page[cursor]") ? true : false;
+        tempCursorBased = url.searchParams.get('page[cursor]') ? true : false;
       }
 
       if (tempCursorBased) {
-        tempCurrentCursor = url.searchParams.get("page[cursor]");
+        tempCurrentCursor = url.searchParams.get('page[cursor]');
       } else {
-        tempCurrentOffset = url.searchParams.get("page[offset]")!;
+        tempCurrentOffset = url.searchParams.get('page[offset]')!;
       }
     }
     const meta = (parsedResponse as any)?.meta || {};
     tempMaxStripCount = meta.stripCount || 5;
-    const skillName = meta.skillName || "";
+    const skillName = meta.skillName || '';
     let items =
       parsedResponse.learningObjectList ||
       parsedResponse.recommendationList ||
@@ -394,7 +394,7 @@ export const usePrimeStrip = (widget: Widget, account: PrimeAccount) => {
       try {
         await RestAdapter.post({
           url: `${getALMConfig().primeApiURL}/learningObjects/${loId}/bookmark`,
-          method: "POST",
+          method: 'POST',
         });
         const list = updateLOBookmark([...items], loId, true, isPrimeLearningObjectList);
 
@@ -413,7 +413,7 @@ export const usePrimeStrip = (widget: Widget, account: PrimeAccount) => {
       try {
         await RestAdapter.delete({
           url: `${getALMConfig().primeApiURL}/learningObjects/${loId}/bookmark`,
-          method: "DELETE",
+          method: 'DELETE',
         });
         const list = updateLOBookmark([...items], loId, false, isPrimeLearningObjectList);
 
@@ -445,7 +445,7 @@ export const usePrimeStrip = (widget: Widget, account: PrimeAccount) => {
         url: `${
           getALMConfig().primeApiURL
         }/recommendationPreferences/learningObjects/${loId}/ignore`,
-        method: "POST",
+        method: 'POST',
       });
     } catch {
       throw new Error();
@@ -457,7 +457,7 @@ export const usePrimeStrip = (widget: Widget, account: PrimeAccount) => {
         url: `${
           getALMConfig().primeApiURL
         }/recommendationPreferences/learningObjects/${loId}/ignore`,
-        method: "DELETE",
+        method: 'DELETE',
       });
     } catch {
       throw new Error();
@@ -476,9 +476,9 @@ export const usePrimeStrip = (widget: Widget, account: PrimeAccount) => {
           //if it a recommnedations object then update the relationship for LO enrollment
           const training = (list[index] as PrimeRecommendation).learningObject;
           JsonApiRelationshipUpdate(
-            new JsonApiDataRef("learningObject", training.id),
-            new JsonApiDataRef("learningObjectInstanceEnrollment", response?.enrollment?.id!),
-            "enrollment"
+            new JsonApiDataRef('learningObject', training.id),
+            new JsonApiDataRef('learningObjectInstanceEnrollment', response?.enrollment?.id!),
+            'enrollment'
           );
         }
         return {
@@ -498,7 +498,7 @@ export const usePrimeStrip = (widget: Widget, account: PrimeAccount) => {
         await enrollTraining(loId, loInstanceId, headers);
         return updateLearningObject(loId);
       } catch (error: any) {
-        throw new Error(GetTranslation("alm.enrollment.error"));
+        throw new Error(GetTranslation('alm.enrollment.error'));
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps

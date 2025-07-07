@@ -1,1 +1,1 @@
-export { default as GamificationModal } from "./GamificationModal";
+export { default as GamificationModal } from './GamificationModal';

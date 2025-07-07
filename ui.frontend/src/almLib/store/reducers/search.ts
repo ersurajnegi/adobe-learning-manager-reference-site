@@ -1,11 +1,11 @@
-import { AnyAction, combineReducers, Reducer } from "redux";
+import { AnyAction, combineReducers, Reducer } from 'redux';
 import {
   CLOSE_AUTOCOMPLETE,
   CLOSE_SEARCH,
   OPEN_SEARCH,
   SET_SEARCH_SUGGESTIONS,
   SET_SEARCH_TERM,
-} from "../actions/search/actionTypes";
+} from '../actions/search/actionTypes';
 
 export interface SearchState {
   searching: boolean;

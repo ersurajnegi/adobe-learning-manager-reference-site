@@ -9,23 +9,23 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { useIntl } from "react-intl";
-import { useDispatch, useSelector } from "react-redux";
-import { PrimeUser } from "../../models";
-import { resetSearchText, updateSearchText } from "../../store/actions/catalog/action";
-import { user } from "../../store/reducers/user";
-import { State } from "../../store/state";
-import { debounce } from "../../utils/catalog";
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useIntl } from 'react-intl';
+import { useDispatch, useSelector } from 'react-redux';
+import { PrimeUser } from '../../models';
+import { resetSearchText, updateSearchText } from '../../store/actions/catalog/action';
+import { user } from '../../store/reducers/user';
+import { State } from '../../store/state';
+import { debounce } from '../../utils/catalog';
 import {
   getALMConfig,
   getALMUser,
   getQueryParamsFromUrl,
   getWindowObject,
   updateURLParams,
-} from "../../utils/global";
-import { QueryParams, RestAdapter } from "../../utils/restAdapter";
-import { MOBILE_SCREEN_WIDTH } from "../../utils/constants";
+} from '../../utils/global';
+import { QueryParams, RestAdapter } from '../../utils/restAdapter';
+import { MOBILE_SCREEN_WIDTH } from '../../utils/constants';
 
 const DEFAULT_MIN_LENGTH = 1;
 
@@ -42,9 +42,9 @@ export const useSearch = () => {
       setIsMobileScreen(window.innerWidth <= MOBILE_SCREEN_WIDTH);
     };
 
-    window.addEventListener("resize", handleResize);
+    window.addEventListener('resize', handleResize);
 
-    return () => window.removeEventListener("resize", handleResize);
+    return () => window.removeEventListener('resize', handleResize);
   }, []);
 
   const maxSuggestions = isMobileScreen ? 8 : 10;
@@ -73,21 +73,21 @@ export const useSearch = () => {
 
   const resetSearch = useCallback(() => {
     updateURLParams({
-      searchText: "",
-      snippetType: "",
-      autoCorrectMode: "",
+      searchText: '',
+      snippetType: '',
+      autoCorrectMode: '',
     });
     dispatch(resetSearchText());
   }, [dispatch]);
 
-  const getSearchSuggestions = async (searchTerm = "") => {
+  const getSearchSuggestions = async (searchTerm = '') => {
     const userSearchHistory = await getUsersSearchHistory(searchTerm);
     const popularSearches = await getpopularSearchesSuggestions(searchTerm);
 
     return processResults(userSearchHistory, popularSearches);
   };
 
-  const getUsersSearchHistory = async (searchTerm = "") => {
+  const getUsersSearchHistory = async (searchTerm = '') => {
     let suggestions: string[] = [];
     const userSearchHistory = getWindowObject().userSearchHistory;
     if (userSearchHistory?.length) {
@@ -105,8 +105,8 @@ export const useSearch = () => {
     return suggestions;
   };
 
-  const getpopularSearchesSuggestions = async (searchTerm = "") => {
-    const result = await getSearchSuggestionsFromApi(10, "accountHistory", searchTerm);
+  const getpopularSearchesSuggestions = async (searchTerm = '') => {
+    const result = await getSearchSuggestionsFromApi(10, 'accountHistory', searchTerm);
     return result;
   };
 

@@ -1,17 +1,17 @@
-import { PrimeAccount, PrimeRecommendations, PrimeUserRecommendationCriteria } from "../models";
-import { RECOMMENDATION_PRODUCTS, RECOMMENDATION_ROLES } from "./constants";
+import { PrimeAccount, PrimeRecommendations, PrimeUserRecommendationCriteria } from '../models';
+import { RECOMMENDATION_PRODUCTS, RECOMMENDATION_ROLES } from './constants';
 
 export enum WIZARD_STEP {
-  PRODUCTS = "PRODUCTS",
-  ROLES = "ROLES",
-  LEVELS = "LEVELS",
+  PRODUCTS = 'PRODUCTS',
+  ROLES = 'ROLES',
+  LEVELS = 'LEVELS',
 }
 
 export enum POPUP_VIEW {
-  START = "Start",
-  WIZARD = "Wizard",
-  ERROR = "Error",
-  LOADING = "Loading",
+  START = 'Start',
+  WIZARD = 'Wizard',
+  ERROR = 'Error',
+  LOADING = 'Loading',
 }
 
 export interface ParallelFetchAPIType {

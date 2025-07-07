@@ -9,14 +9,14 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { lightTheme, Provider } from "@adobe/react-spectrum";
-import { useEffect, useState } from "react";
-import { useIntl } from "react-intl";
-import { useProfile } from "../../hooks";
-import { getALMConfig, getConfigurableAttributes, PrimeConfig } from "../../utils/global";
-import { ALMErrorBoundary } from "../Common/ALMErrorBoundary";
-import styles from "./ActiveFieldsContainter.module.css";
-import ALMActiveFields from "./ALMActiveFields";
+import { lightTheme, Provider } from '@adobe/react-spectrum';
+import { useEffect, useState } from 'react';
+import { useIntl } from 'react-intl';
+import { useProfile } from '../../hooks';
+import { getALMConfig, getConfigurableAttributes, PrimeConfig } from '../../utils/global';
+import { ALMErrorBoundary } from '../Common/ALMErrorBoundary';
+import styles from './ActiveFieldsContainter.module.css';
+import ALMActiveFields from './ALMActiveFields';
 
 const getActiveFieldAttributes = (config: PrimeConfig) => {
   let cssSelector = config.mountingPoints.activeFieldsContainer;
@@ -102,7 +102,7 @@ const ActiveFieldsContainter = () => {
 
   return (
     <ALMErrorBoundary>
-      <Provider theme={lightTheme} colorScheme={"light"}>
+      <Provider theme={lightTheme} colorScheme={'light'}>
         <div className={styles.pageContainer}>
           <ALMActiveFields
             title={section1Title}
@@ -137,8 +137,8 @@ const ActiveFieldsContainter = () => {
                   onClick={UpdateAccountActiveFields}
                 >
                   {formatMessage({
-                    id: "alm.profile.fields.saveProfileChanges",
-                    defaultMessage: "Save Changes",
+                    id: 'alm.profile.fields.saveProfileChanges',
+                    defaultMessage: 'Save Changes',
                   })}
                 </button>
               </div>

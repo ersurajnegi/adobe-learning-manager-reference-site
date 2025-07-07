@@ -8,74 +8,70 @@ import { getLocalizedData } from '../../../utils/hooks';
 import { getALMConfig } from '../../../utils/global';
 import { memo } from 'react';
 
-
 interface ALMPageNotFoundProps {
   url?: string;
-  page: PrimePage;
+  page?: PrimePage;
   showNavigationLink?: boolean;
-  handleNavigation?: (
-    event: React.MouseEvent<HTMLAnchorElement>,
-    page:PrimePage
-  ) => void;
+  handleNavigation?: (event: React.MouseEvent<HTMLAnchorElement>, page: PrimePage) => void;
 }
 
-const ALMPageNotFound: React.FC<ALMPageNotFoundProps> = memo(({
-  url = '',
-  page = {} as PrimePage,
-  showNavigationLink = false,
-  handleNavigation,
-}) => {
-  let pageName = '';
-  if(page?.isDefault){
-    pageName = GetTranslation(`alm.default.page.${page.pageType}`, true);
-  } else{
-    pageName = getLocalizedData(page?.localizedMetadata || [], getALMConfig().locale).name;
+const getPageName = (page: PrimePage): string => {
+  if (!page) {
+    return GetTranslation('alm.default.page.HOME', true);
   }
+  if (page.isDefault) {
+    return GetTranslation(`alm.default.page.${page.pageType}`, true);
+  }
+  return getLocalizedData(page?.localizedMetadata || [], getALMConfig().locale).name;
+};
 
-  // Handle navigation click
-  const handleNavigationClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
-    if (handleNavigation) {
-      handleNavigation(event,page);
-    }
-  };
+const ALMPageNotFound: React.FC<ALMPageNotFoundProps> = memo(
+  ({ url = '', page = {} as PrimePage, showNavigationLink = false, handleNavigation }) => {
+    const pageName = getPageName(page);
 
-  return (
-    <div className={styles.centerWrapper}>
-      <div className={styles.content}>
-        {/* Message Section */}
-        <div className={styles.messageContainer}>
-          <h1 className={styles.messageTitle}>
-            {GetTranslation('alm.custom.page.not.found')}
-          </h1>
-          <p className={styles.messageDescription}>
-            {GetTranslation('alm.custom.page.not.found.message')}
-          </p>
+    // Handle navigation click
+    const handleNavigationClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
+      if (handleNavigation) {
+        handleNavigation(event, page);
+      }
+    };
 
-          {/* Conditional Navigation Link */}
-          {showNavigationLink && (
-            <a
-              className={styles.link}
-              href={url || 'javascript:void(0)'}
-              onClick={handleNavigationClick}
-            >
-              {GetTranslationsReplaced('alm.custom.page.not.found.action', { pageName })}
-              <span>{LEFT_ARROW_SVG('--prime-color-link')}</span>
-            </a>
-          )}
-        </div>
+    return (
+      <div className={styles.centerWrapper}>
+        <div className={styles.content}>
+          {/* Message Section */}
+          <div className={styles.messageContainer}>
+            <h1 className={styles.messageTitle}>{GetTranslation('alm.custom.page.not.found')}</h1>
+            <p className={styles.messageDescription}>
+              {GetTranslation('alm.custom.page.not.found.message')}
+            </p>
 
-        {/* Image Section */}
-        <div className={styles.imageContainer}>
-          <img
-            src={image}
-            alt={GetTranslation('alm.custom.page.not.found')}
-            className={styles.image}
-            role="presentation"
-          />
+            {/* Conditional Navigation Link */}
+            {showNavigationLink && (
+              <a
+                className={styles.link}
+                href={url || 'javascript:void(0)'}
+                onClick={handleNavigationClick}
+              >
+                {GetTranslationsReplaced('alm.custom.page.not.found.action', { pageName })}
+                <span>{LEFT_ARROW_SVG('--prime-color-link')}</span>
+              </a>
+            )}
+          </div>
+
+          {/* Image Section */}
+          <div className={styles.imageContainer}>
+            <img
+              src={image}
+              alt={GetTranslation('alm.custom.page.not.found')}
+              className={styles.image}
+              role="presentation"
+            />
+          </div>
         </div>
       </div>
-    </div>
-  );
-});
+    );
+  }
+);
 ALMPageNotFound.displayName = 'ALMPageNotFound';
 export default ALMPageNotFound;

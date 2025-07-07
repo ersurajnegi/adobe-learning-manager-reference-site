@@ -1,22 +1,22 @@
-import { useState, useEffect, useCallback } from "react";
-import { JsonApiParse } from "../../../utils/jsonAPIAdapter";
+import { useState, useEffect, useCallback } from 'react';
+import { JsonApiParse } from '../../../utils/jsonAPIAdapter';
 
-import { GetTranslation } from "../../../utils/translationService";
-import { GetSkillsPageLink } from "../../../utils/widgets/base/EventHandlingBase";
-import { Widget, WidgetType } from "../../../utils/widgets/common";
-import styles from "./ALMPrimeRecommendations.module.css";
-import { getALMConfig, getALMObject, getALMUser, getWidgetConfig } from "../../../utils/global";
-import { PrimeAccount, PrimeRecommendationCriteriaStrip, PrimeUser } from "../../../models";
-import { makeStripsConfig } from "./recommendations.helper";
-import { DOWN_ARROW_FILLED } from "../../../utils/inline_svg";
-import { ALMPrimeStrip } from "../ALMPrimeStrip";
-import { RestAdapter } from "../../../utils/restAdapter";
-import { CPENEW, update, VIEW } from "../../../utils/constants";
+import { GetTranslation } from '../../../utils/translationService';
+import { GetSkillsPageLink } from '../../../utils/widgets/base/EventHandlingBase';
+import { Widget, WidgetType } from '../../../utils/widgets/common';
+import styles from './ALMPrimeRecommendations.module.css';
+import { getALMConfig, getALMObject, getALMUser, getWidgetConfig } from '../../../utils/global';
+import { PrimeAccount, PrimeRecommendationCriteriaStrip, PrimeUser } from '../../../models';
+import { makeStripsConfig } from './recommendations.helper';
+import { DOWN_ARROW_FILLED } from '../../../utils/inline_svg';
+import { ALMPrimeStrip } from '../ALMPrimeStrip';
+import { RestAdapter } from '../../../utils/restAdapter';
+import { CPENEW, update, VIEW } from '../../../utils/constants';
 
 const FOOTER_MIN_WIDTH = 300;
 const FOOTER_HEIGHT = 100;
-const WIDGET_REF = "com.adobe.captivateprime.recommendations";
-export const WIDGET_NAME = "prime-recommendations";
+const WIDGET_REF = 'com.adobe.captivateprime.recommendations';
+export const WIDGET_NAME = 'prime-recommendations';
 let MAX_STRIPS_TO_SHOW = 12;
 let STRIPS_TO_LOAD_COUNT = 4;
 
@@ -60,20 +60,20 @@ const ALMPrimeRecommendations: React.FC<{
       if (account?.recommendationAccountType === CPENEW && !account.prlCriteria.enabled) {
         MAX_STRIPS_TO_SHOW = 5;
         STRIPS_TO_LOAD_COUNT = 2;
-        const ignoreStrip = new Set(["DISCOVERY_STRIP"]);
+        const ignoreStrip = new Set(['DISCOVERY_STRIP']);
 
         allRecommendationCriteriaStripList = (
           parsedResponse as any
         ).recommendationCriteriaStripList.filter(
           (response: any) => !ignoreStrip.has(response.stripType)
         );
-        if (widget.attributes?.view === "consolidated") {
+        if (widget.attributes?.view === 'consolidated') {
           allRecommendationCriteriaStripList = allRecommendationCriteriaStripList.filter(
-            (response: any) => response.stripType == "SUPER_RELEVANT_STRIP"
+            (response: any) => response.stripType == 'SUPER_RELEVANT_STRIP'
           );
-        } else if (widget.attributes?.view === "individual") {
+        } else if (widget.attributes?.view === 'individual') {
           allRecommendationCriteriaStripList = allRecommendationCriteriaStripList.filter(
-            (response: any) => response.stripType != "SUPER_RELEVANT_STRIP"
+            (response: any) => response.stripType != 'SUPER_RELEVANT_STRIP'
           );
         }
         allRecommendationCriteriaStripList = allRecommendationCriteriaStripList.slice(
@@ -103,7 +103,7 @@ const ALMPrimeRecommendations: React.FC<{
     const url = `${getALMConfig().primeApiURL}/users/${userId}/recommendationStrips`;
     return RestAdapter.ajax({
       url,
-      method: "GET",
+      method: 'GET',
     });
   };
 
@@ -121,11 +121,11 @@ const ALMPrimeRecommendations: React.FC<{
 
   const renderLoadMore = useCallback(() => {
     if (allRecommendationCriteriaStripList.length <= 0) {
-      return "";
+      return '';
     }
     return (
       <button className={styles.loadMoreButton} onClick={handleLoadMore}>
-        {GetTranslation("viewMore")}
+        {GetTranslation('viewMore')}
         {DOWN_ARROW_FILLED()}
       </button>
     );
@@ -133,7 +133,7 @@ const ALMPrimeRecommendations: React.FC<{
   const showSkillInterestViewUpdate = useCallback(() => {
     let showSkillInterestViewUpdate = false;
     if (account?.recommendationAccountType === CPENEW && !account.prlCriteria.enabled) {
-      widget.attributes?.view === "individual" &&
+      widget.attributes?.view === 'individual' &&
       !getWidgetConfig()?.isMobile &&
       account.exploreSkills
         ? (showSkillInterestViewUpdate = true)
@@ -168,7 +168,7 @@ const ALMPrimeRecommendations: React.FC<{
                 getALMObject().navigateToSkillsPage(VIEW);
               }}
             >
-              {GetTranslation("lo.strip.view")}
+              {GetTranslation('lo.strip.view')}
             </a>
             /
             <a
@@ -179,7 +179,7 @@ const ALMPrimeRecommendations: React.FC<{
                 getALMObject().navigateToSkillsPage(update);
               }}
             >
-              {GetTranslation("lo.strip.update")}
+              {GetTranslation('lo.strip.update')}
             </a>
           </span>
         )}

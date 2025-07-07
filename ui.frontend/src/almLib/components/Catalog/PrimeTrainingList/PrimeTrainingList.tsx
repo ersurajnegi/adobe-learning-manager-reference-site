@@ -11,39 +11,39 @@ governing permissions and limitations under the License.
 */
 /* eslint-disable jsx-a11y/anchor-is-valid */
 /* eslint-disable jsx-a11y/aria-role */
-import { ProgressBar } from "@adobe/react-spectrum";
-import { useCallback, useMemo, useState } from "react";
-import { useIntl } from "react-intl";
-import { useTrainingCard } from "../../../hooks/catalog/useTrainingCard";
+import { ProgressBar } from '@adobe/react-spectrum';
+import { useCallback, useMemo, useState } from 'react';
+import { useIntl } from 'react-intl';
+import { useTrainingCard } from '../../../hooks/catalog/useTrainingCard';
 
 import {
   PrimeAccount,
   PrimeLearningObject,
   PrimeLearningObjectInstance,
   PrimeSearchSnippet,
-} from "../../../models/PrimeModels";
-import { JOBAID, LEARNING_PROGRAM, OTHER } from "../../../utils/constants";
-import { modifyTimeDDMMYY } from "../../../utils/dateTime";
-import { getALMObject, navigateToLogin } from "../../../utils/global";
-import { getFormattedPrice } from "../../../utils/price";
+} from '../../../models/PrimeModels';
+import { JOBAID, LEARNING_PROGRAM, OTHER } from '../../../utils/constants';
+import { modifyTimeDDMMYY } from '../../../utils/dateTime';
+import { getALMObject, navigateToLogin } from '../../../utils/global';
+import { getFormattedPrice } from '../../../utils/price';
 import {
   GetTranslation,
   GetTranslationReplaced,
   GetTranslationsReplaced,
   formatMap,
-} from "../../../utils/translationService";
-import styles from "./PrimeTrainingList.module.css";
-import { canAddSnippet, getTrainingLink } from "../../../utils/lo-utils";
-import { splitStringIntoArray } from "../../../utils/catalog";
-import { ALMEffectivenessDialog } from "../../Common/ALMEffectivenessDialog";
-import { ADD_ICON, DOWNLOAD_ICON_WITHOUT_CIRCLE, REMOVE_ICON } from "../../../utils/inline_svg";
-import { useJobAids } from "../../../hooks/useJobAids";
-import { downloadFile } from "../../../utils/widgets/utils";
-import { useAlert } from "../../../common/Alert/useAlert";
-import { AlertType } from "../../../common/Alert/AlertDialog";
-import { useRatingsTemplate } from "../../../utils/hooks";
-import { canShowPrice } from "../PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
-import { useDeviceTypeContext } from "../../../contextProviders/DeviceContextProvider";
+} from '../../../utils/translationService';
+import styles from './PrimeTrainingList.module.css';
+import { canAddSnippet, getTrainingLink } from '../../../utils/lo-utils';
+import { splitStringIntoArray } from '../../../utils/catalog';
+import { ALMEffectivenessDialog } from '../../Common/ALMEffectivenessDialog';
+import { ADD_ICON, DOWNLOAD_ICON_WITHOUT_CIRCLE, REMOVE_ICON } from '../../../utils/inline_svg';
+import { useJobAids } from '../../../hooks/useJobAids';
+import { downloadFile } from '../../../utils/widgets/utils';
+import { useAlert } from '../../../common/Alert/useAlert';
+import { AlertType } from '../../../common/Alert/AlertDialog';
+import { useRatingsTemplate } from '../../../utils/hooks';
+import { canShowPrice } from '../PrimeTrainingCardV2/PrimeTrainingCardV2.helper';
+import { useDeviceTypeContext } from '../../../contextProviders/DeviceContextProvider';
 
 interface SnippetTranslations {
   note: string;
@@ -76,33 +76,33 @@ interface SnippetTranslations {
 }
 
 const snippetTranslations: SnippetTranslations = {
-  note: "alm.text.notes",
-  badgeName: "alm.text.badges.header",
-  moduleName: "alm.training.modules",
-  skillName: "alm.catalog.card.skills.label",
-  skillDescription: "alm.catalog.card.skills.label",
-  jobAidName: "alm.catalog.card.jobAid.plural",
-  jobAidDescription: "alm.text.snippetType.description",
-  certificationName: "alm.training.certification",
-  certificationDescription: "alm.text.snippetType.description",
-  certificationOverview: "alm.text.overview",
-  lpName: "alm.training.learningProgram",
-  lpDescription: "alm.text.snippetType.description",
-  lpOverview: "alm.text.overview",
-  courseName: "alm.catalog.card.course.plural",
-  courseDescription: "alm.text.snippetType.description",
-  courseOverview: "alm.text.overview",
-  courseTag: "alm.catalog.filter.tags.label",
-  moduleTag: "alm.catalog.filter.tags.label",
-  jobAidTag: "alm.catalog.filter.tags.label",
-  lpTag: "alm.catalog.filter.tags.label",
-  embedLpTag: "alm.catalog.filter.tags.label",
-  discussion: "alm.text.discussion",
-  embedLpName: "alm.training.learningProgram",
-  embedLpDesc: "alm.text.snippetType.description",
-  embedLpOverview: "alm.text.overview",
-  recRoleName: "alm.catalog.filter.roles.label",
-  recProductName: "alm.catalog.filter.products.label",
+  note: 'alm.text.notes',
+  badgeName: 'alm.text.badges.header',
+  moduleName: 'alm.training.modules',
+  skillName: 'alm.catalog.card.skills.label',
+  skillDescription: 'alm.catalog.card.skills.label',
+  jobAidName: 'alm.catalog.card.jobAid.plural',
+  jobAidDescription: 'alm.text.snippetType.description',
+  certificationName: 'alm.training.certification',
+  certificationDescription: 'alm.text.snippetType.description',
+  certificationOverview: 'alm.text.overview',
+  lpName: 'alm.training.learningProgram',
+  lpDescription: 'alm.text.snippetType.description',
+  lpOverview: 'alm.text.overview',
+  courseName: 'alm.catalog.card.course.plural',
+  courseDescription: 'alm.text.snippetType.description',
+  courseOverview: 'alm.text.overview',
+  courseTag: 'alm.catalog.filter.tags.label',
+  moduleTag: 'alm.catalog.filter.tags.label',
+  jobAidTag: 'alm.catalog.filter.tags.label',
+  lpTag: 'alm.catalog.filter.tags.label',
+  embedLpTag: 'alm.catalog.filter.tags.label',
+  discussion: 'alm.text.discussion',
+  embedLpName: 'alm.training.learningProgram',
+  embedLpDesc: 'alm.text.snippetType.description',
+  embedLpOverview: 'alm.text.overview',
+  recRoleName: 'alm.catalog.filter.roles.label',
+  recProductName: 'alm.catalog.filter.products.label',
 };
 const PrimeTrainingList: React.FC<{
   training: PrimeLearningObject;
@@ -147,7 +147,7 @@ const PrimeTrainingList: React.FC<{
   );
   const { formatMessage, locale } = useIntl();
   const [showEffectivenessDialog, setShowEffectivenessDialog] = useState<boolean>(false);
-  const [jobAidDownloadUrl, setJobAidDownloadUrl] = useState("");
+  const [jobAidDownloadUrl, setJobAidDownloadUrl] = useState('');
   const [almAlert] = useAlert();
   const ratingTemplate = useRatingsTemplate(styles, formatMessage, training);
   const { isMobile, isTablet, isDesktop } = useDeviceTypeContext();
@@ -171,7 +171,7 @@ const PrimeTrainingList: React.FC<{
           <div dangerouslySetInnerHTML={{ __html: snippetHtml }} />
         </div>
       ) : (
-        ""
+        ''
       );
     });
   };
@@ -179,10 +179,10 @@ const PrimeTrainingList: React.FC<{
   const skillsAsString = skillNames;
 
   const formatLabel = useMemo(() => {
-    return format ? GetTranslation(`${formatMap[format]}`, true) : "";
+    return format ? GetTranslation(`${formatMap[format]}`, true) : '';
   }, [format]);
   const trainingTypeLabel = useMemo(() => {
-    return type ? GetTranslation(`alm.training.${type}`, true) : "";
+    return type ? GetTranslation(`alm.training.${type}`, true) : '';
   }, [type]);
 
   const priceHtml = useMemo(() => {
@@ -198,7 +198,7 @@ const PrimeTrainingList: React.FC<{
 
   const showStateButton = () => {
     let buttonText = formatMessage({
-      id: "alm.text.explore",
+      id: 'alm.text.explore',
     });
 
     if (type === JOBAID) {
@@ -211,7 +211,7 @@ const PrimeTrainingList: React.FC<{
 
     if (enrollment) {
       buttonText = formatMessage({
-        id: "alm.text.visit",
+        id: 'alm.text.visit',
       });
     }
     return (
@@ -222,10 +222,10 @@ const PrimeTrainingList: React.FC<{
   };
 
   const publishedDate = useMemo(() => {
-    const translationKey = "alm.card.published.date";
+    const translationKey = 'alm.card.published.date';
     const dateText =
       training?.loType === LEARNING_PROGRAM ? training?.dateUpdated : training?.datePublished;
-    const id = "primelxp-datePublished";
+    const id = 'primelxp-datePublished';
     return dateText
       ? {
           translationKey,
@@ -236,9 +236,9 @@ const PrimeTrainingList: React.FC<{
   }, [training?.loType, training?.dateUpdated, training?.datePublished, locale]);
 
   const dueDate = useMemo(() => {
-    const translationKey = "alm.card.due.date";
-    const id = "primelxp-dateDue";
-    let dateText = "";
+    const translationKey = 'alm.card.due.date';
+    const id = 'primelxp-dateDue';
+    let dateText = '';
     if (enrollment) {
       const { completionDeadline, loInstance } = enrollment;
       const primeLoInstance = loInstance as PrimeLearningObjectInstance;
@@ -258,19 +258,19 @@ const PrimeTrainingList: React.FC<{
 
   const skillValue = skillsAsString
     ? splitStringIntoArray(skillsAsString)[0]
-    : GetTranslation("alm.not.applicable");
+    : GetTranslation('alm.not.applicable');
   const descriptionValue = description || overview;
 
   const progressPercentTitle = useMemo(() => {
     if (!enrollment) {
-      return "";
+      return '';
     }
     return formatMessage(
       {
-        id: "alm.catalog.card.progress.percent",
+        id: 'alm.catalog.card.progress.percent',
         defaultMessage: `${enrollment?.progressPercent}% complete`,
       },
-      { "0": enrollment?.progressPercent }
+      { '0': enrollment?.progressPercent }
     );
   }, [enrollment, formatMessage]);
 
@@ -291,7 +291,7 @@ const PrimeTrainingList: React.FC<{
       true
     );
     const uiLabel = GetTranslationReplaced(
-      "alm.lo.effectiveness",
+      'alm.lo.effectiveness',
       effectivenessIndex.toString(),
       true
     );
@@ -368,9 +368,9 @@ const PrimeTrainingList: React.FC<{
   const addToMyListClickHandler = async () => {
     try {
       await enroll();
-      almAlert(true, GetTranslation("alm.jobaid.added", true), AlertType.success);
+      almAlert(true, GetTranslation('alm.jobaid.added', true), AlertType.success);
     } catch (error) {
-      almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
+      almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);
     }
   };
 
@@ -379,7 +379,7 @@ const PrimeTrainingList: React.FC<{
       await enroll();
       handleJobAidClick(training);
     } catch (error) {
-      almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
+      almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);
     }
   }, [almAlert, enroll, handleJobAidClick, training]);
 
@@ -387,21 +387,21 @@ const PrimeTrainingList: React.FC<{
     try {
       if (!enrollment) {
         await enroll();
-        almAlert(true, GetTranslation("alm.jobaid.added", true), AlertType.success);
+        almAlert(true, GetTranslation('alm.jobaid.added', true), AlertType.success);
       }
 
       if (jobAidDownloadUrl) {
         downloadFile(jobAidDownloadUrl);
       }
     } catch (error) {
-      almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
+      almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);
     }
   }, [enrollment, jobAidDownloadUrl, enroll, almAlert]);
 
   const getMetaDataHtmlForJobAid = () => {
-    const addLabel = GetTranslation("alm.overview.job.aid.add.from.list");
-    const removeLabel = GetTranslation("alm.overview.job.aid.remove.from.list");
-    const downloadLabel = GetTranslation("alm.text.download");
+    const addLabel = GetTranslation('alm.overview.job.aid.add.from.list');
+    const removeLabel = GetTranslation('alm.overview.job.aid.remove.from.list');
+    const downloadLabel = GetTranslation('alm.text.download');
     const addRemoveLinkHtml = enrollment ? (
       <div className={styles.dueDateContainer}>
         <button className={styles.iconActionButton} onClick={unenroll}>
@@ -453,22 +453,22 @@ const PrimeTrainingList: React.FC<{
     if (getALMObject().getTrainingUrl && (event.ctrlKey || event.metaKey)) {
       // Let the default behavior happen (open in new tab)
       return;
-  }
+    }
     event.preventDefault();
     type === JOBAID ? exploreClickHandler() : handleNavigation();
   };
 
   const publishedDateLabel = publishedDate.translationKey
     ? formatMessage({ id: publishedDate.translationKey })
-    : "";
-  
+    : '';
+
   const getDescription = () => {
     return (
       <p className={styles.description} title={descriptionValue}>
         {descriptionValue}
       </p>
     );
-  }
+  };
 
   return (
     <>
@@ -531,7 +531,7 @@ const PrimeTrainingList: React.FC<{
                 {
                   <>
                     <span className={styles.skillsLabel}>
-                      {GetTranslation("alm.catalog.card.skills.label", true)}:
+                      {GetTranslation('alm.catalog.card.skills.label', true)}:
                     </span>
                     <span className={styles.skills} title={skillValue}>
                       {skillValue}
@@ -549,7 +549,7 @@ const PrimeTrainingList: React.FC<{
             {
               <>
                 <span className={styles.skillsLabel}>
-                  {GetTranslation("alm.catalog.card.skills.label", true)}:
+                  {GetTranslation('alm.catalog.card.skills.label', true)}:
                 </span>
                 <span className={styles.skills} title={skillValue}>
                   {skillValue}
@@ -560,12 +560,10 @@ const PrimeTrainingList: React.FC<{
           {getMetadataTemplate()}
         </div>
         <div className={styles.actionsContainer}>
-          {showRating && ratingTemplate && (
-            <div className={styles.scoreContainer}>
-              {ratingTemplate}
-              {showEffectivenessIndex && getEffectivenessIndexTemplate()}
-            </div>
-          )}
+          <div className={styles.scoreContainer}>
+            {showRating && ratingTemplate}
+            {showEffectivenessIndex && getEffectivenessIndexTemplate()}
+          </div>
           <div>{showStateButton()}</div>
         </div>
       </li>

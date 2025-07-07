@@ -16,10 +16,10 @@ canvas {
 .showScrollbar {
 }
 
-.accountSpecificCheckbox[type="checkbox"] {
+.accountSpecificCheckbox[type='checkbox'] {
 }
 
-.accountSpecificCheckbox[type="checkbox"]:checked {
+.accountSpecificCheckbox[type='checkbox']:checked {
 }
 
 .selectedSkill {

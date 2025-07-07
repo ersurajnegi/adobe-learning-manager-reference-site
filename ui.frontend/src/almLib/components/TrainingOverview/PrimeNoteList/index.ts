@@ -1,1 +1,1 @@
-export { default as PrimeNoteList } from "./PrimeNoteList";
+export { default as PrimeNoteList } from './PrimeNoteList';

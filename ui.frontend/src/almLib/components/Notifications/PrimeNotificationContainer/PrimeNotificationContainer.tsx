@@ -9,15 +9,15 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import Bell from "@spectrum-icons/workflow/Bell";
-import { useEffect, useRef, useState } from "react";
-import { useIntl } from "react-intl";
-import { useNotifications } from "../../../hooks";
-import { ALMErrorBoundary } from "../../Common/ALMErrorBoundary";
-import { PrimeNotificationList } from "../PrimeNotificationList";
-import { PrimeAnnouncementContainer } from "../PrimeAnnoucementContainer";
-import styles from "./PrimeNotificationContainer.module.css";
-import { PrimeUserNotification } from "../../../models";
+import Bell from '@spectrum-icons/workflow/Bell';
+import { useEffect, useRef, useState } from 'react';
+import { useIntl } from 'react-intl';
+import { useNotifications } from '../../../hooks';
+import { ALMErrorBoundary } from '../../Common/ALMErrorBoundary';
+import { PrimeNotificationList } from '../PrimeNotificationList';
+import { PrimeAnnouncementContainer } from '../PrimeAnnoucementContainer';
+import styles from './PrimeNotificationContainer.module.css';
+import { PrimeUserNotification } from '../../../models';
 
 const POLLING_INTERVAL = 60000; //1 MIN
 const PrimeNotificationContainer = () => {
@@ -56,7 +56,7 @@ const PrimeNotificationContainer = () => {
 
   useEffect(() => {
     let timer: any;
-    document.addEventListener("click", handleClickOutside, false);
+    document.addEventListener('click', handleClickOutside, false);
 
     if (showNotifications) {
       fetchNotifications();
@@ -66,7 +66,7 @@ const PrimeNotificationContainer = () => {
     }
     return () => {
       timer && clearInterval(timer);
-      document.removeEventListener("click", handleClickOutside, false);
+      document.removeEventListener('click', handleClickOutside, false);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fetchNotifications, pollUnreadNotificationCount, showNotifications]);
@@ -78,8 +78,8 @@ const PrimeNotificationContainer = () => {
           type="button"
           className={styles.notificationBellIcon}
           title={formatMessage({
-            id: "alm.notifications.icon",
-            defaultMessage: "User Notifications",
+            id: 'alm.notifications.icon',
+            defaultMessage: 'User Notifications',
           })}
           id="userNotificationIcon"
           onClick={toggleShowNotifications}

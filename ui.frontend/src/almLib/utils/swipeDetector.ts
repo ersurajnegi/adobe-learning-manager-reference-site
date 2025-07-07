@@ -11,12 +11,12 @@ export function swipeEvents(
     eY: 0,
   };
   const directions = Object.freeze({
-    RIGHT: "right",
-    LEFT: "left",
+    RIGHT: 'right',
+    LEFT: 'left',
   });
   let direction: string | null = null;
   element.addEventListener(
-    "touchstart",
+    'touchstart',
     function (e) {
       const t = e.touches[0];
       swipe_det.sX = t.screenX;
@@ -25,7 +25,7 @@ export function swipeEvents(
     false
   );
   element.addEventListener(
-    "touchmove",
+    'touchmove',
     function (e) {
       const t = e.touches[0];
       swipe_det.eX = t.screenX;
@@ -34,7 +34,7 @@ export function swipeEvents(
     false
   );
   element.addEventListener(
-    "touchend",
+    'touchend',
     function (e) {
       const clickedElement = <HTMLElement>e.target;
       for (let i = 0; i < excludedElements.length; i++) {
@@ -55,7 +55,7 @@ export function swipeEvents(
         direction = deltaX > 0 ? directions.RIGHT : directions.LEFT;
       else return;
 
-      if (direction && typeof func === "function") {
+      if (direction && typeof func === 'function') {
         func(direction);
       }
       direction = null;

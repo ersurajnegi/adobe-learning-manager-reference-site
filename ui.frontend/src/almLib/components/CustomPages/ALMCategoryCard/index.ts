@@ -1,1 +1,1 @@
-export { default as ALMCategoryCard } from "./ALMCategoryCard";
+export { default as ALMCategoryCard } from './ALMCategoryCard';

@@ -1,9 +1,9 @@
-import { useState } from "react";
-import { PrimeAccount, PrimeCatalog, PrimeUser } from "../../../models";
-import { GetTileColorFromIndex } from "../../../utils/themes";
-import { Widget } from "../../../utils/widgets/common";
-import styles from "./ALMBrowseCatalog.module.css";
-import { getALMObject } from "../../../utils/global";
+import { useState } from 'react';
+import { PrimeAccount, PrimeCatalog, PrimeUser } from '../../../models';
+import { GetTileColorFromIndex } from '../../../utils/themes';
+import { Widget } from '../../../utils/widgets/common';
+import styles from './ALMBrowseCatalog.module.css';
+import { getALMObject } from '../../../utils/global';
 
 const ALMBrowseCatalog: React.FC<{
   widget?: Widget;
@@ -17,7 +17,7 @@ const ALMBrowseCatalog: React.FC<{
   });
 
   const getBackgroundStyle = () => {
-    const imageUrl = catalog.imageUrl || "";
+    const imageUrl = catalog.imageUrl || '';
     return imageUrl ? { backgroundImage: `url("${imageUrl}")` } : { backgroundColor: tileColor };
   };
 
@@ -26,7 +26,7 @@ const ALMBrowseCatalog: React.FC<{
   };
   return (
     <button
-      className={`${styles.card} ${catalog.imageUrl ? styles.hasImage : ""}`}
+      className={`${styles.card} ${catalog.imageUrl ? styles.hasImage : ''}`}
       style={{ ...getBackgroundStyle() }}
       onClick={cardClickHandler}
       data-automationid={catalog.name}

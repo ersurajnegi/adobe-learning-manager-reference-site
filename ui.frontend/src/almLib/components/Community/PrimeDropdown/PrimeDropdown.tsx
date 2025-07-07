@@ -9,9 +9,9 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import styles from "./PrimeDropdown.module.css";
-import { useRef, useState, useEffect } from "react";
-import { ARROW_DOWN_SVG } from "../../../utils/inline_svg";
+import styles from './PrimeDropdown.module.css';
+import { useRef, useState, useEffect } from 'react';
+import { ARROW_DOWN_SVG } from '../../../utils/inline_svg';
 
 const PrimeDropdown = (props: any) => {
   const ref = useRef<any>();
@@ -27,9 +27,9 @@ const PrimeDropdown = (props: any) => {
           toggleDropdownExpand && toggleDropdownExpand();
         }
       };
-      document.addEventListener("click", handleClickOutside, true);
+      document.addEventListener('click', handleClickOutside, true);
       return () => {
-        document.removeEventListener("click", handleClickOutside, true);
+        document.removeEventListener('click', handleClickOutside, true);
       };
     }
   });
@@ -42,7 +42,7 @@ const PrimeDropdown = (props: any) => {
   };
 
   const optionClickHandler = (option: any) => {
-    if (typeof props.optionClickHandler === "function") {
+    if (typeof props.optionClickHandler === 'function') {
       toggleDropdownExpand();
       props.optionClickHandler(option?.target.innerHTML);
     }

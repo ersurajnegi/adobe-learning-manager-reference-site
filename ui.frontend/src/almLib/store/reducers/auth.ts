@@ -9,8 +9,8 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { AnyAction, Reducer } from "redux";
-import { AUTHENTICATE_USER } from "../actions/auth/actionTypes";
+import { AnyAction, Reducer } from 'redux';
+import { AUTHENTICATE_USER } from '../actions/auth/actionTypes';
 
 const accessToken: Reducer<String, AnyAction> = (state: String | undefined, action: AnyAction) => {
   switch (action.type) {
@@ -18,7 +18,7 @@ const accessToken: Reducer<String, AnyAction> = (state: String | undefined, acti
       return action?.payload;
     }
     default:
-      return state || "";
+      return state || '';
   }
 };
 

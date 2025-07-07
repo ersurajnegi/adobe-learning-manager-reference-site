@@ -14,7 +14,7 @@ governing permissions and limitations under the License.
   width: 700px;
 }
 
-@import "../../../styles/variables.css";
+@import '../../../styles/variables.css';
 .primeDialogHeaderContainer {
   width: auto;
   display: flex;

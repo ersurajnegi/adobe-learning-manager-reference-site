@@ -9,8 +9,8 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { useIntl } from "react-intl";
-import { PrimeCommunityAddPostDialogTrigger } from "../PrimeCommunityAddPostDialogTrigger";
+import { useIntl } from 'react-intl';
+import { PrimeCommunityAddPostDialogTrigger } from '../PrimeCommunityAddPostDialogTrigger';
 
 const PrimeCommunityAddPostButton = (props: any) => {
   const { formatMessage } = useIntl();
@@ -23,7 +23,7 @@ const PrimeCommunityAddPostButton = (props: any) => {
     isResourceModified: any,
     pollOptions: any
   ) => {
-    if (typeof savePostHandler === "function") {
+    if (typeof savePostHandler === 'function') {
       return await savePostHandler(input, postingType, resource, isResourceModified, pollOptions);
     }
   };
@@ -32,8 +32,8 @@ const PrimeCommunityAddPostButton = (props: any) => {
     <>
       <PrimeCommunityAddPostDialogTrigger
         buttonLabel={formatMessage({
-          id: "alm.community.newPost.label",
-          defaultMessage: "New Post",
+          id: 'alm.community.newPost.label',
+          defaultMessage: 'New Post',
         })}
         savePostHandler={saveHandler}
         inMobileView={props.inMobileView}

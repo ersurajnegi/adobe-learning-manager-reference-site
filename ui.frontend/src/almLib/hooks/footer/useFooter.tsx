@@ -1,0 +1,80 @@
+import { useEffect, useState, useMemo } from 'react';
+import { useAccount } from '../account';
+import { RestAdapter } from '../../utils/restAdapter';
+import { injectCss } from '../../utils/widgets/utils';
+// @ts-ignore
+import DOMPurify from 'dompurify';
+
+type footerConfig = {
+  htmlCode?: string;
+  cssCode?: string;
+};
+
+type FooterData = {
+  html: string;
+  cssUrl: string;
+};
+
+export const useFooter = (footerConfig?: footerConfig) => {
+  const { account } = useAccount();
+  const [isFooterStylingEnabled, setIsFooterStylingEnabled] = useState(false);
+  const [footerData, setFooterData] = useState<FooterData>({ html: '', cssUrl: '' });
+  const [cssInjected, setCssInjected] = useState(false);
+
+  const { htmlCode: propsHtml, cssCode: propsCss } = footerConfig || {};
+
+  const isPropsBasedStyling = !!(propsHtml && propsCss);
+
+  useEffect(() => {
+    const setupFooter = async () => {
+      if (isPropsBasedStyling) {
+        // Inject CSS once
+        if (propsCss && !cssInjected) {
+          injectCss(propsCss);
+          setCssInjected(true);
+        }
+
+        setIsFooterStylingEnabled(true);
+        setFooterData({ html: propsHtml || '', cssUrl: propsCss || '' });
+      } else if (account.templatesConfig) {
+        try {
+          const templatesConfig = JSON.parse(account.templatesConfig);
+          const footerStyling = templatesConfig.footerStyling;
+          const footerContent = templatesConfig.footerContent;
+          setIsFooterStylingEnabled(footerStyling);
+
+          if (footerStyling && footerContent) {
+            const cssUrl = footerContent.cssContentUrl;
+            const htmlUrl = footerContent.htmlContentUrl;
+
+            if (cssUrl) {
+              injectCss(cssUrl);
+            }
+
+            let html = '';
+            if (htmlUrl) {
+              const url = new URL(htmlUrl);
+              url.searchParams.set('returnOrigin', 'true');
+              html = (await RestAdapter.get({ url: url.toString() })) as string;
+            }
+
+            setFooterData({ html, cssUrl });
+          }
+        } catch (err) {
+          console.error('Error setting up footer:', err);
+          setFooterData({ html: '', cssUrl: '' });
+        }
+      }
+    };
+
+    setupFooter();
+  }, [account, propsHtml, propsCss, isPropsBasedStyling, cssInjected]);
+
+  const sanitizedHtml = useMemo(() => DOMPurify.sanitize(footerData.html), [footerData.html]);
+
+  return {
+    isFooterStylingEnabled,
+    html: sanitizedHtml,
+    cssUrl: footerData.cssUrl,
+  };
+};

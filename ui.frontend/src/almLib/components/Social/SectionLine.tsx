@@ -2,12 +2,12 @@
  *
  * Please Do not use this Component.
  */
-import Send from "@spectrum-icons/workflow/Send";
-import Archive from "@spectrum-icons/workflow/Archive";
+import Send from '@spectrum-icons/workflow/Send';
+import Archive from '@spectrum-icons/workflow/Archive';
 
-import styles from "./styles/SideBar.module.css";
-import { LEADERBOARD, SKILLS, FAVOURITES } from "../../utils/constants";
-import { useIntl } from "react-intl";
+import styles from './styles/SideBar.module.css';
+import { LEADERBOARD, SKILLS, FAVOURITES } from '../../utils/constants';
+import { useIntl } from 'react-intl';
 
 const SectionLine = (props: any) => {
   const { formatMessage } = useIntl();
@@ -33,7 +33,7 @@ const SectionLine = (props: any) => {
   if (props.type !== SKILLS && props.src) {
     thumbnail = (
       <div className={styles.sectionImageContainer}>
-        {" "}
+        {' '}
         <img className={styles.sectionImage} src={props.src} alt="Icon thummnail" />
       </div>
     );
@@ -42,18 +42,18 @@ const SectionLine = (props: any) => {
   if (props.count) {
     metaData = (
       <>
-        {" "}
+        {' '}
         {props.count}
         {props.type === LEADERBOARD ? (
           <>
-            {" "}
+            {' '}
             {formatMessage({
-              id: "alm.text.points",
-              defaultMessage: " Points",
+              id: 'alm.text.points',
+              defaultMessage: ' Points',
             })}
           </>
         ) : (
-          <>{formatMessage({ id: "alm.text.posts", defaultMessage: " Posts" })}</>
+          <>{formatMessage({ id: 'alm.text.posts', defaultMessage: ' Posts' })}</>
         )}
       </>
     );

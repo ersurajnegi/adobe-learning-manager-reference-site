@@ -1,11 +1,11 @@
-import { AppEvents } from "../../store/actions/appState";
+import { AppEvents } from '../../store/actions/appState';
 import {
   ContentType,
   NATIVEAPPEVENTS,
   NetworkStatus,
   PLAYER_API_CONSTS,
   LO_DOWNLOAD_INCLUDES,
-} from "./appConstants";
+} from './appConstants';
 import {
   CERTIFICATION,
   CONTENT,
@@ -16,24 +16,24 @@ import {
   LINKED_IN_LEARNING,
   LO_TYPES,
   RETIRED,
-} from "../constants";
+} from '../constants';
 // import { ElementAccessibility } from "../store/state";
 import {
   PrimeAccount,
   PrimeLearningObject,
   PrimeLearningObjectInstance,
   PrimeResource,
-} from "../../models";
-import store from "../../../store/APIStore";
-import { getALMConfig, getALMObject } from "../global";
-import { isLoadedInsideApp } from "./appUtils";
+} from '../../models';
+import store from '../../../store/APIStore';
+import { getALMConfig, getALMObject } from '../global';
+import { isLoadedInsideApp } from './appUtils';
 
-import { sendEventsToApp } from "./appUtils";
-import { OfflineLink, OfflineResource } from "../../models/custom";
-import { GetTranslation } from "../translationService";
-import { QueryParams, RestAdapter } from "../restAdapter";
-import { JsonApiParse } from "../jsonAPIAdapter";
-import { checkIfEnrollmentDeadlineNotPassed } from "../instance";
+import { sendEventsToApp } from './appUtils';
+import { OfflineLink, OfflineResource } from '../../models/custom';
+import { GetTranslation } from '../translationService';
+import { QueryParams, RestAdapter } from '../restAdapter';
+import { JsonApiParse } from '../jsonAPIAdapter';
+import { checkIfEnrollmentDeadlineNotPassed } from '../instance';
 // import {
 //   fetchSubLoChildrenForDownload,
 //   forceDownload,
@@ -53,15 +53,15 @@ export const LPDownloadurls = [
   `{hostName}/primeapi/v2/learningObjects/{loId}?enforcedFields%5BlearningObject%5D=products%2Croles&include=${encodeURIComponent(
     LO_DOWNLOAD_INCLUDES.LEARNING_OBJECT_INCLUDES_WITH_SUBLO
   )}`,
-  "{hostName}/primeapi/v2/learningObjects/{loId}/instances/{instanceId}/summary",
+  '{hostName}/primeapi/v2/learningObjects/{loId}/instances/{instanceId}/summary',
 ];
 export const CourseDownloadurls = [
   `{hostName}/primeapi/v2/learningObjects/{loId}?enforcedFields%5BlearningObject%5D=products%2Croles&include=${encodeURIComponent(
     LO_DOWNLOAD_INCLUDES.LEARNING_OBJECT_INCLUDES_WITH_SUBLO
   )}`,
-  "{hostName}/primeapi/v2/learningObjects/{loId}/instances/{instanceId}/summary",
-  "{hostName}/primeapi/v2/learningObjects/{loId}/note?include=loResource",
-  "{hostName}/primeapi/v2/learningObjects/{loId}/enrollmentMeta",
+  '{hostName}/primeapi/v2/learningObjects/{loId}/instances/{instanceId}/summary',
+  '{hostName}/primeapi/v2/learningObjects/{loId}/note?include=loResource',
+  '{hostName}/primeapi/v2/learningObjects/{loId}/enrollmentMeta',
 ];
 
 export const LOPrerequisiteUrl = `{hostName}/primeapi/v2/learningObjects?page%5Blimit%5D=10&sort=effectiveness&filter.loTypes=course%2ClearningProgram%2CjobAid%2Ccertification&filter.learnerState=notenrolled%2Cenrolled%2Cstarted%2Ccompleted&filter.ignoreEnhancedLP=false&ids={loIds}&include=${encodeURIComponent(
@@ -186,18 +186,18 @@ export function generateResourceLinkForVideo(
   resource: PrimeResource
 ): string {
   const ContentType = {
-    RESOURCE: "resource",
-    JOBAID: "jobaid",
-    ANNOUNCEMENT: "announcement",
+    RESOURCE: 'resource',
+    JOBAID: 'jobaid',
+    ANNOUNCEMENT: 'announcement',
   };
   const hostName = getALMConfig().almBaseURL;
-  const assetId = lo.loType === LO_TYPES.JOB_AID ? lo.id : resource.id?.toString() || "";
+  const assetId = lo.loType === LO_TYPES.JOB_AID ? lo.id : resource.id?.toString() || '';
   const assetType = lo.loType === LO_TYPES.JOB_AID ? ContentType.JOBAID : ContentType.RESOURCE;
   const videoId = resource.location;
   const videoUrl = `${hostName}/${PLAYER_API_CONSTS.CONTENT_URL_VIDEO}`
-    .replace("{videoId}", videoId)
-    .replace("{assetId}", assetId)
-    .replace("{assetType}", assetType);
+    .replace('{videoId}', videoId)
+    .replace('{assetId}', assetId)
+    .replace('{assetType}', assetType);
 
   return videoUrl;
 }
@@ -220,17 +220,17 @@ export function generateResourceLinksForCourse(
         resourceLinks.push({
           id: resource.id,
           contentType: resource.contentType,
-          resourceLink: resource.location || "",
+          resourceLink: resource.location || '',
         });
         resourceLinks.push({
           id: resource.id,
           contentType: resource.contentType,
-          resourceLink: resource.contentZipUrl || "",
+          resourceLink: resource.contentZipUrl || '',
         });
         resourceLinks.push({
           id: resource.id,
           contentType: resource.contentType,
-          resourceLink: resource.contentStructureInfoUrl || "",
+          resourceLink: resource.contentStructureInfoUrl || '',
         });
         // For AICC contentType === ContentType.AICC and for SCORM we are checking includes because SCORM can be SCORM1.2 or SCORM2004
       } else if (
@@ -241,12 +241,12 @@ export function generateResourceLinksForCourse(
         resourceLinks.push({
           id: resource.id,
           contentType: resource.contentType,
-          resourceLink: resource.location || "",
+          resourceLink: resource.location || '',
         });
         resourceLinks.push({
           id: resource.id,
           contentType: resource.contentType,
-          resourceLink: resource.contentZipUrl || "",
+          resourceLink: resource.contentZipUrl || '',
         });
       } else if (
         [ContentType.ACTIVITY, ContentType.CR, ContentType.VCR].includes(resource.contentType)
@@ -294,11 +294,11 @@ export function generatePlayerLinksForCourse(
   const state = store.getState();
   const loInstance = lo.instances?.find(instance => instance.id === instanceId);
   const loId = lo.id;
-  let courseId = "";
+  let courseId = '';
   if (lo.loType === LO_TYPES.COURSE) {
     courseId = loId;
   }
-  const enrollmentId = lo.enrollment?.id || "";
+  const enrollmentId = lo.enrollment?.id || '';
   const loResources = loInstance?.loResources;
   //   TODO: notes
   //   const notes = state.learningObject.notes;
@@ -306,92 +306,92 @@ export function generatePlayerLinksForCourse(
   const userId = state.user.id;
   const accountId = state.account.id;
   let playerLinks: string[] = [];
-  playerLinks.push(`${hostName}/${PLAYER_API_CONSTS.LO_INFO}`.replace("{loId}", loId)); // 5
-  playerLinks.push(`${hostName}/${PLAYER_API_CONSTS.LO_INFO_PREVIEW}`.replace("{loId}", loId)); // 6
+  playerLinks.push(`${hostName}/${PLAYER_API_CONSTS.LO_INFO}`.replace('{loId}', loId)); // 5
+  playerLinks.push(`${hostName}/${PLAYER_API_CONSTS.LO_INFO_PREVIEW}`.replace('{loId}', loId)); // 6
   playerLinks.push(
-    `${hostName}/${PLAYER_API_CONSTS.LO_INFO_MULTI_ENROLLMENT}`.replace("{loId}", loId)
+    `${hostName}/${PLAYER_API_CONSTS.LO_INFO_MULTI_ENROLLMENT}`.replace('{loId}', loId)
   ); // 7
   playerLinks.push(
-    `${hostName}/${PLAYER_API_CONSTS.LO_ENROLLMENT}`.replace("{enrollmentId}", enrollmentId)
+    `${hostName}/${PLAYER_API_CONSTS.LO_ENROLLMENT}`.replace('{enrollmentId}', enrollmentId)
   ); // 8
-  playerLinks.push(`${hostName}/${PLAYER_API_CONSTS.LO_INFO_WITH_GRADES}`.replace("{loId}", loId)); // 9
-  playerLinks.push(`${hostName}/${PLAYER_API_CONSTS.LO_INFO_WITH_ROOM}`.replace("{loId}", loId)); // 10
+  playerLinks.push(`${hostName}/${PLAYER_API_CONSTS.LO_INFO_WITH_GRADES}`.replace('{loId}', loId)); // 9
+  playerLinks.push(`${hostName}/${PLAYER_API_CONSTS.LO_INFO_WITH_ROOM}`.replace('{loId}', loId)); // 10
   playerLinks.push(
     `${hostName}/${PLAYER_API_CONSTS.LO_INFO_WITH_SOURCE}`
-      .replace("{loId}", loId)
-      .replace("{showLoContentSource}", "true")
+      .replace('{loId}', loId)
+      .replace('{showLoContentSource}', 'true')
   ); // 11
   playerLinks.push(
-    `${hostName}/${PLAYER_API_CONSTS.LO_INFO_WITH_ROOM_SOURCE}`.replace("{loId}", loId)
+    `${hostName}/${PLAYER_API_CONSTS.LO_INFO_WITH_ROOM_SOURCE}`.replace('{loId}', loId)
   ); // 12
-  playerLinks.push(`${hostName}/${PLAYER_API_CONSTS.LO_INFO_NEW}`.replace("{loId}", loId)); // 13
-  playerLinks.push(`${hostName}/${PLAYER_API_CONSTS.COURSE_NOTES}`.replace("{courseId}", courseId)); // 14
+  playerLinks.push(`${hostName}/${PLAYER_API_CONSTS.LO_INFO_NEW}`.replace('{loId}', loId)); // 13
+  playerLinks.push(`${hostName}/${PLAYER_API_CONSTS.COURSE_NOTES}`.replace('{courseId}', courseId)); // 14
   playerLinks.push(
     `${hostName}/${PLAYER_API_CONSTS.COURSE_INSTANCE_NOTES}`
-      .replace("{courseId}", loId)
-      .replace("{instanceId}", instanceId || "")
+      .replace('{courseId}', loId)
+      .replace('{instanceId}', instanceId || '')
   ); // 15
   // playerLinks.push(
   //   `${hostName}/${PLAYER_API_CONSTS.LO_STATE}`.replace('{userId}', userId).replace('{loId}', loId)
   // ); // 16
   playerLinks.push(
     `${hostName}/${PLAYER_API_CONSTS.LO_STATE_WITH_INSTANCE_ID}`
-      .replace("{userId}", userId)
-      .replace("{loId}", loId)
-      .replace("{instanceId}", instanceId || "")
+      .replace('{userId}', userId)
+      .replace('{loId}', loId)
+      .replace('{instanceId}', instanceId || '')
   ); // 17
-  playerLinks.push(`${hostName}/${PLAYER_API_CONSTS.LO_CONTROL_SETTINGS}`.replace("{loId}", loId)); // 18
+  playerLinks.push(`${hostName}/${PLAYER_API_CONSTS.LO_CONTROL_SETTINGS}`.replace('{loId}', loId)); // 18
   playerLinks.push(
-    `${hostName}/${PLAYER_API_CONSTS.COURSE_CONTROL_SETTINGS}`.replace("{courseId}", courseId)
+    `${hostName}/${PLAYER_API_CONSTS.COURSE_CONTROL_SETTINGS}`.replace('{courseId}', courseId)
   ); // 19
 
   loResources?.forEach(loResource => {
     playerLinks.push(
       `${hostName}/${PLAYER_API_CONSTS.LO_RESOURCE_NOTES}`
-        .replace("{loId}", loId)
-        .replace("{loResourceId}", loResource.id)
+        .replace('{loId}', loId)
+        .replace('{loResourceId}', loResource.id)
     ); // 20
 
     playerLinks.push(
       `${hostName}/${PLAYER_API_CONSTS.LO_RESOURCE_STATE}`
-        .replace("{userId}", userId)
-        .replace("{loId}", loId)
-        .replace("{loResourceId}", loResource.id)
+        .replace('{userId}', userId)
+        .replace('{loId}', loId)
+        .replace('{loResourceId}', loResource.id)
     ); // 21
 
     playerLinks.push(
       `${hostName}/${PLAYER_API_CONSTS.LO_RESOURCE_LO_STATE}`
-        .replace("{userId}", userId)
-        .replace("{loId}", loId)
-        .replace("{loResourceId}", loResource.id)
+        .replace('{userId}', userId)
+        .replace('{loId}', loId)
+        .replace('{loResourceId}', loResource.id)
     ); // 22
 
     playerLinks.push(
       `${hostName}/${PLAYER_API_CONSTS.LO_RESOURCE_LO_STATE_WITH_INSTANCE_ID}`
-        .replace("{userId}", userId)
-        .replace("{loId}", loId)
-        .replace("{loResourceId}", loResource.id)
-        .replace("{instanceId}", instanceId || "")
+        .replace('{userId}', userId)
+        .replace('{loId}', loId)
+        .replace('{loResourceId}', loResource.id)
+        .replace('{instanceId}', instanceId || '')
     ); // 23
 
     playerLinks.push(
       `${hostName}/${PLAYER_API_CONSTS.CAN_START}`
-        .replace("{accountId}", accountId)
-        .replace("{courseId}", courseId.split(":")[1])
-        .replace("{i_qp_root_lp_id}", "")
-        .replace("{courseInstanceId}", instanceId?.split("_")[1] || "")
-        .replace("{i_qp_lp_id}", "")
-        .replace("{i_qp_cert_id}", "")
+        .replace('{accountId}', accountId)
+        .replace('{courseId}', courseId.split(':')[1])
+        .replace('{i_qp_root_lp_id}', '')
+        .replace('{courseInstanceId}', instanceId?.split('_')[1] || '')
+        .replace('{i_qp_lp_id}', '')
+        .replace('{i_qp_cert_id}', '')
     ); // 25
 
     playerLinks.push(
       `${hostName}/${PLAYER_API_CONSTS.MODULE_RESET}`
-        .replace("{userId}", userId)
-        .replace("{courseId}", courseId)
-        .replace("{loResourceId}", loResource.id)
-        .replace("{i_qp_reset}", "false")
-        .replace("{i_qp_started_time}", ((Date.now() / 1000) | 0).toString())
-        .replace("{close}", "false")
+        .replace('{userId}', userId)
+        .replace('{courseId}', courseId)
+        .replace('{loResourceId}', loResource.id)
+        .replace('{i_qp_reset}', 'false')
+        .replace('{i_qp_started_time}', ((Date.now() / 1000) | 0).toString())
+        .replace('{close}', 'false')
     ); // 26
 
     // TODO: notes
@@ -409,7 +409,7 @@ export function generatePlayerLinksForCourse(
     if (resourceGrade?.id) {
       playerLinks.push(
         `${hostName}/${PLAYER_API_CONSTS.LO_RESOURCE_GRADES}`.replace(
-          "{loResourceGradeId}",
+          '{loResourceGradeId}',
           resourceGrade?.id
         )
       ); // 28
@@ -419,9 +419,9 @@ export function generatePlayerLinksForCourse(
     resources?.forEach(resource => {
       playerLinks.push(
         `${hostName}/${PLAYER_API_CONSTS.EXTERNAL_SESSION}`
-          .replace("{loId}", loId)
-          .replace("{loResourceId}", loResource.id)
-          .replace("{resourceId}", resource.id)
+          .replace('{loId}', loId)
+          .replace('{loResourceId}', loResource.id)
+          .replace('{resourceId}', resource.id)
       ); // 30
     });
   });
@@ -436,17 +436,17 @@ export function generatePlayerLinksForLP(lo: PrimeLearningObject): Array<string>
   const loId = lo.id;
   const hostName = getALMConfig().almBaseURL;
   let playerLinks: string[] = [];
-  playerLinks.push(`${hostName}/${PLAYER_API_CONSTS.LO_INFO_FOR_LP}`.replace("{loId}", loId)); // 1
+  playerLinks.push(`${hostName}/${PLAYER_API_CONSTS.LO_INFO_FOR_LP}`.replace('{loId}', loId)); // 1
   playerLinks.push(
-    `${hostName}/${PLAYER_API_CONSTS.LO_INFO_WITH_GRADES_FOR_LP}`.replace("{loId}", loId)
+    `${hostName}/${PLAYER_API_CONSTS.LO_INFO_WITH_GRADES_FOR_LP}`.replace('{loId}', loId)
   ); // 2
   playerLinks.push(
-    `${hostName}/${PLAYER_API_CONSTS.LO_INFO_PREVIEW_FOR_LP}`.replace("{loId}", loId)
+    `${hostName}/${PLAYER_API_CONSTS.LO_INFO_PREVIEW_FOR_LP}`.replace('{loId}', loId)
   ); // 3
   playerLinks.push(
-    `${hostName}/${PLAYER_API_CONSTS.LO_INFO_TOC_PREVIEW_FOR_LP}`.replace("{loId}", loId)
+    `${hostName}/${PLAYER_API_CONSTS.LO_INFO_TOC_PREVIEW_FOR_LP}`.replace('{loId}', loId)
   ); // 4
-  playerLinks.push(`${hostName}/${PLAYER_API_CONSTS.LO_INFO_NEW_FOR_LP}`.replace("{loId}", loId)); // 5
+  playerLinks.push(`${hostName}/${PLAYER_API_CONSTS.LO_INFO_NEW_FOR_LP}`.replace('{loId}', loId)); // 5
 
   const subLOs = lo.subLOs;
   if (subLOs) {
@@ -468,14 +468,14 @@ export function generatePlayerLinksForLP(lo: PrimeLearningObject): Array<string>
 
 export function generateDownloadLinks(
   loId: string,
-  loInstanceId = "",
+  loInstanceId = '',
   urls: string[]
 ): Array<string> {
   return urls.map((item: string) => {
     return item
-      .replace("{loId}", encodeURIComponent(loId))
-      .replace("{instanceId}", encodeURIComponent(loInstanceId))
-      .replace("{hostName}", getALMConfig().almBaseURL);
+      .replace('{loId}', encodeURIComponent(loId))
+      .replace('{instanceId}', encodeURIComponent(loInstanceId))
+      .replace('{hostName}', getALMConfig().almBaseURL);
   });
 }
 
@@ -487,13 +487,13 @@ export async function validateUrls(urls: string[]): Promise<boolean> {
   //   const { accessToken } = getAllQueryParamsFromUrl(window.location.search);
   const accessToken = getALMObject().getAccessToken();
   // rate is a patch url so excluding it (Its working fine)
-  urls = urls.filter(url => !url.includes("rate"));
+  urls = urls.filter(url => !url.includes('rate'));
   return Promise.all(
     urls.map((url, index) =>
       delay(index * 100).then(() =>
         fetch(
           `${url}${
-            url.includes("?") ? `&access_token=${accessToken}` : `?access_token=${accessToken}`
+            url.includes('?') ? `&access_token=${accessToken}` : `?access_token=${accessToken}`
           }`
         )
       )
@@ -502,14 +502,14 @@ export async function validateUrls(urls: string[]): Promise<boolean> {
     .then(responses => {
       for (let i = 0; i < responses.length; i++) {
         if (!(responses[i].status >= 200 && responses[i].status < 300)) {
-          console.log("Invalid URL: ", urls[i]);
+          console.log('Invalid URL: ', urls[i]);
           return false;
         }
       }
       return true;
     })
     .catch(err => {
-      console.log("Error while validating urls: ", err);
+      console.log('Error while validating urls: ', err);
       return false;
     });
 }
@@ -534,11 +534,11 @@ export async function getDownloadLinks(
     imageLinks = generateImageLinksForCourse(lo, instanceId);
   }
 
-  console.groupCollapsed("Download Links:");
-  console.log("Download Links:", downloadLinks);
-  console.log("PrimeResource Links:", resourceLinks);
-  console.log("Player Links:", playerLinks);
-  console.log("Image Links:", imageLinks);
+  console.groupCollapsed('Download Links:');
+  console.log('Download Links:', downloadLinks);
+  console.log('PrimeResource Links:', resourceLinks);
+  console.log('Player Links:', playerLinks);
+  console.log('Image Links:', imageLinks);
   console.groupEnd();
 
   return [
@@ -575,10 +575,10 @@ export function sendUpdateContentEvent(offlineLinks: OfflineLink[]): void {
   });
 }
 
-export function generateLinksForPrereqOrSupplementaryLO(url: string, loIds = ""): string {
+export function generateLinksForPrereqOrSupplementaryLO(url: string, loIds = ''): string {
   return url
-    .replace("{loIds}", encodeURIComponent(loIds))
-    .replace("{hostName}", getALMConfig().almBaseURL);
+    .replace('{loIds}', encodeURIComponent(loIds))
+    .replace('{hostName}', getALMConfig().almBaseURL);
 }
 
 export async function generateLinksForPrerequisites(lo: PrimeLearningObject): Promise<string[]> {
@@ -588,7 +588,7 @@ export async function generateLinksForPrerequisites(lo: PrimeLearningObject): Pr
     // Get concatenated ids of prerequisite LOs in a group of 10
     for (let i = 0; i < prerequisiteLOs.length; i += 10) {
       const prerequisiteLOsTemp = prerequisiteLOs.slice(i, i + 10);
-      const concatenatedIds = prerequisiteLOsTemp.map(item => item.id).join(",");
+      const concatenatedIds = prerequisiteLOsTemp.map(item => item.id).join(',');
       prerequisiteLinks.push(
         generateLinksForPrereqOrSupplementaryLO(LOPrerequisiteUrl, concatenatedIds)
       );
@@ -620,7 +620,7 @@ export async function generateLinksForSupplementaryLO(lo: PrimeLearningObject): 
     // Get concatenated ids of supplementary LOs in a group of 10
     for (let i = 0; i < supplementaryLOs.length; i += 10) {
       const supplementaryLOsTemp = supplementaryLOs.slice(i, i + 10);
-      const concatenatedIds = supplementaryLOsTemp.map(item => item.id).join(",");
+      const concatenatedIds = supplementaryLOsTemp.map(item => item.id).join(',');
       links.push(generateLinksForPrereqOrSupplementaryLO(SupplementaryLOUrl, concatenatedIds));
     }
   }
@@ -683,56 +683,56 @@ export function getOfflineSyncUrls(
   const loInstance = lo.instances?.find(instance => instance.id === instanceId);
   const loResources = loInstance?.loResources;
   let offlineSyncLinks: string[] = [];
-  let courseId = "";
+  let courseId = '';
   if (lo.loType === LO_TYPES.COURSE) {
     courseId = loId;
   }
 
   offlineSyncLinks.push(
     `${hostName}/${PLAYER_API_CONSTS.LO_STATE_WITH_INSTANCE_ID}`
-      .replace("{userId}", userId)
-      .replace("{loId}", loId)
-      .replace("{instanceId}", instanceId || "")
+      .replace('{userId}', userId)
+      .replace('{loId}', loId)
+      .replace('{instanceId}', instanceId || '')
   );
 
   loResources?.forEach(loResource => {
     offlineSyncLinks.push(
       `${hostName}/${PLAYER_API_CONSTS.LO_RESOURCE_LO_STATE}`
-        .replace("{userId}", userId)
-        .replace("{loId}", loId)
-        .replace("{loResourceId}", loResource.id)
+        .replace('{userId}', userId)
+        .replace('{loId}', loId)
+        .replace('{loResourceId}', loResource.id)
     );
 
     offlineSyncLinks.push(
       `${hostName}/${PLAYER_API_CONSTS.LO_RESOURCE_LO_STATE_WITH_INSTANCE_ID}`
-        .replace("{userId}", userId)
-        .replace("{loId}", loId)
-        .replace("{loResourceId}", loResource.id)
-        .replace("{instanceId}", instanceId || "")
+        .replace('{userId}', userId)
+        .replace('{loId}', loId)
+        .replace('{loResourceId}', loResource.id)
+        .replace('{instanceId}', instanceId || '')
     );
 
     offlineSyncLinks.push(
       `${hostName}/${PLAYER_API_CONSTS.LO_RESOURCE_STATE}`
-        .replace("{userId}", userId)
-        .replace("{loId}", loId)
-        .replace("{loResourceId}", loResource.id)
+        .replace('{userId}', userId)
+        .replace('{loId}', loId)
+        .replace('{loResourceId}', loResource.id)
     );
 
     offlineSyncLinks.push(
       `${hostName}/${PLAYER_API_CONSTS.MODULE_RESET}`
-        .replace("{userId}", userId)
-        .replace("{courseId}", courseId)
-        .replace("{loResourceId}", loResource.id)
-        .replace("{i_qp_reset}", "false")
-        .replace("{i_qp_started_time}", ((Date.now() / 1000) | 0).toString())
-        .replace("{close}", "false")
+        .replace('{userId}', userId)
+        .replace('{courseId}', courseId)
+        .replace('{loResourceId}', loResource.id)
+        .replace('{i_qp_reset}', 'false')
+        .replace('{i_qp_started_time}', ((Date.now() / 1000) | 0).toString())
+        .replace('{close}', 'false')
     );
   });
   // remove duplicate offlineSyncLinks
   offlineSyncLinks = offlineSyncLinks.filter(
     (item, index) => offlineSyncLinks.indexOf(item) === index
   );
-  console.log("OfflineSyncLinks: ", offlineSyncLinks);
+  console.log('OfflineSyncLinks: ', offlineSyncLinks);
   return offlineSyncLinks;
 }
 
@@ -763,26 +763,26 @@ export function generateAllOverviewLinksForLO(
     if (lo.loType === LO_TYPES.LEARNING_PROGRAM || lo.loType === LO_TYPES.CERTIFICATION) {
       overviewLinks.push(
         LPDownloadurls[0]
-          .replace("{loId}", encodeURIComponent(lo.id))
-          .replace("{instanceId}", encodeURIComponent(loInstanceId))
-          .replace("{hostName}", getALMConfig().almBaseURL)
+          .replace('{loId}', encodeURIComponent(lo.id))
+          .replace('{instanceId}', encodeURIComponent(loInstanceId))
+          .replace('{hostName}', getALMConfig().almBaseURL)
       );
       lo.subLOs?.forEach(item => {
         // find loInstanceId for subLO
         const subLOInstance = item.instances?.[0];
-        generateOverviewLinks(item, subLOInstance?.id || "");
+        generateOverviewLinks(item, subLOInstance?.id || '');
       });
     } else {
       overviewLinks.push(
         CourseDownloadurls[0]
-          .replace("{loId}", encodeURIComponent(lo.id))
-          .replace("{instanceId}", encodeURIComponent(loInstanceId))
-          .replace("{hostName}", getALMConfig().almBaseURL)
+          .replace('{loId}', encodeURIComponent(lo.id))
+          .replace('{instanceId}', encodeURIComponent(loInstanceId))
+          .replace('{hostName}', getALMConfig().almBaseURL)
       );
     }
   }
   generateOverviewLinks(lo, loInstanceId);
-  console.log("OverviewLinks: ", overviewLinks);
+  console.log('OverviewLinks: ', overviewLinks);
   return overviewLinks;
 }
 
@@ -915,18 +915,18 @@ export function getDownloadStringsForNativeApp(): {
   cancel: string;
 } {
   return {
-    completedText: GetTranslation("app.download.completedText"),
-    extraText: GetTranslation("app.download.openFileText"),
-    progressText: GetTranslation("app.download.progressText"),
-    downloadFailedText: GetTranslation("app.download.failedText"),
-    cancelText: GetTranslation("app.download.cancelledText"),
-    cancel: GetTranslation("text.cancel"),
+    completedText: GetTranslation('app.download.completedText'),
+    extraText: GetTranslation('app.download.openFileText'),
+    progressText: GetTranslation('app.download.progressText'),
+    downloadFailedText: GetTranslation('app.download.failedText'),
+    cancelText: GetTranslation('app.download.cancelledText'),
+    cancel: GetTranslation('text.cancel'),
   };
 }
 
 export const fetchLoWithSubLos = async (trainingId: string) => {
   const params: QueryParams = {};
-  params["include"] = LO_DOWNLOAD_INCLUDES.LEARNING_OBJECT_INCLUDES_WITH_SUBLO;
+  params['include'] = LO_DOWNLOAD_INCLUDES.LEARNING_OBJECT_INCLUDES_WITH_SUBLO;
 
   const response = await RestAdapter.get({
     url: `${baseApiUrl}/learningObjects/${trainingId}`,

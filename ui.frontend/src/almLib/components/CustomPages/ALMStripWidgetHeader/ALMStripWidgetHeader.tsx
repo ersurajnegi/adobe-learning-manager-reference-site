@@ -1,12 +1,7 @@
-import React from "react";
-import { GetTranslation } from "../../../utils/translationService";
-import { handleLinkClick } from "../../../utils/widgets/utils";
-import { LEFT_ARROW_SVG } from "../../../utils/inline_svg";
-import styles from "./StripHeader.module.css";
-
-const nameId = "cb-name";
-const leftArrowId = "cb-leftNav";
-const rightArrowId = "cb-rightNav";
+import React from 'react';
+import { GetTranslation } from '../../../utils/translationService';
+import { LEFT_ARROW_SVG } from '../../../utils/inline_svg';
+import styles from './ALMStripWidgetHeader.module.css';
 
 interface StripHeaderProps {
   heading: string;
@@ -18,8 +13,22 @@ interface StripHeaderProps {
   showNavIcons: boolean;
 }
 
-const StripHeader: React.FC<StripHeaderProps> = (StripHeaderProps) => {
-  const { heading, widgetId, widgetDescription, isLeftNavIconDisabled, isRightNavIconDisabled, rollAPage, showNavIcons } = StripHeaderProps;
+const StripHeader: React.FC<StripHeaderProps> = StripHeaderProps => {
+  const {
+    heading,
+    widgetId,
+    widgetDescription,
+    isLeftNavIconDisabled,
+    isRightNavIconDisabled,
+    rollAPage,
+    showNavIcons,
+  } = StripHeaderProps;
+
+  const leftArrowId = `cb-leftNav-${heading}`;
+  const rightArrowId = `cb-rightNav-${heading}`;
+  const widgetDescriptionId = `cb-description-${heading}`;
+  const widgetTitleId = `cb-title-${heading}`;
+
   const getNavIcons = () => {
     return (
       <div className={styles.stripHeaderNavIcons}>
@@ -27,7 +36,7 @@ const StripHeader: React.FC<StripHeaderProps> = (StripHeaderProps) => {
           id={leftArrowId}
           data-automationid={leftArrowId}
           disabled={isLeftNavIconDisabled}
-          aria-label={GetTranslation("text.leftNavigation")}
+          aria-label={GetTranslation('text.leftNavigation')}
           aria-disabled={isLeftNavIconDisabled}
           onClick={() => rollAPage(false)}
           className={`${styles.navIcon} ${styles.left}`}
@@ -38,7 +47,7 @@ const StripHeader: React.FC<StripHeaderProps> = (StripHeaderProps) => {
           id={rightArrowId}
           data-automationid={rightArrowId}
           disabled={isRightNavIconDisabled}
-          aria-label={GetTranslation("text.rightNavigation")}
+          aria-label={GetTranslation('text.rightNavigation')}
           aria-disabled={isRightNavIconDisabled}
           onClick={() => rollAPage(true)}
           className={`${styles.navIcon}`}
@@ -57,14 +66,17 @@ const StripHeader: React.FC<StripHeaderProps> = (StripHeaderProps) => {
         <div className={styles.stripHeaderLeft}>
           <h2
             className={styles.stripContainerName}
-            id={nameId}
-            data-automationid={heading}
+            data-automationid={widgetTitleId}
             title={heading}
             dangerouslySetInnerHTML={{ __html: heading }}
             data-skip-link-target={widgetId}
           />
         </div>
-        {widgetDescription && <div className={styles.stripDescription}>{widgetDescription}</div>}
+        {widgetDescription && (
+          <div className={styles.stripDescription} data-automationid={widgetDescriptionId}>
+            {widgetDescription}
+          </div>
+        )}
       </div>
       {showNavIcons ? <div className={styles.stripHeaderRight}>{getNavIcons()}</div> : null}
     </div>

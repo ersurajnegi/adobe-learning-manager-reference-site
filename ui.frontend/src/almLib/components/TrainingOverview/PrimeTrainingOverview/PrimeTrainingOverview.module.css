@@ -9,7 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-@import "../../styles/variables.css";
+@import '../../styles/variables.css';
 .overviewcontainer {
   display: flex;
   width: 50%;
@@ -30,10 +30,10 @@ governing permissions and limitations under the License.
   padding-bottom: 10px;
 }
 
-.tablist > div[role="tablist"] {
+.tablist > div[role='tablist'] {
   border-bottom-color: transparent;
 }
 
-.tablist div[role="presentation"] {
+.tablist div[role='presentation'] {
   height: 4px;
 }

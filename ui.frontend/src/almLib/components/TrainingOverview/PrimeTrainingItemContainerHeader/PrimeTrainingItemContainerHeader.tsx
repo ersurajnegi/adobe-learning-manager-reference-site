@@ -11,46 +11,46 @@ governing permissions and limitations under the License.
 */
 /* eslint-disable no-script-url */
 /* eslint-disable jsx-a11y/anchor-is-valid */
-import { useIntl } from "react-intl";
-import { PrimeLearningObject, PrimeLearningObjectInstance } from "../../../models/PrimeModels";
+import { useIntl } from 'react-intl';
+import { PrimeLearningObject, PrimeLearningObjectInstance } from '../../../models/PrimeModels';
 import {
   COMPLETED,
   COURSE,
   PREVIEW,
   STARTED,
   TRAINING_CARD_ICON_SIZE_OVERVIEW_PAGE,
-} from "../../../utils/constants";
-import { calculateSecondsToTime } from "../../../utils/dateTime";
-import { getALMObject, getTrimmedText } from "../../../utils/global";
+} from '../../../utils/constants';
+import { calculateSecondsToTime } from '../../../utils/dateTime';
+import { getALMObject, getTrimmedText } from '../../../utils/global';
 import {
   getEnrolledInstancesCount,
   hasSingleActiveInstance,
   useCanShowRating,
   useCardIcon,
-} from "../../../utils/hooks";
-import styles from "./PrimeTrainingItemContainerHeader.module.css";
-import Visibility from "@spectrum-icons/workflow/Visibility";
-import { debounce, splitStringIntoArray } from "../../../utils/catalog";
+} from '../../../utils/hooks';
+import styles from './PrimeTrainingItemContainerHeader.module.css';
+import Visibility from '@spectrum-icons/workflow/Visibility';
+import { debounce, splitStringIntoArray } from '../../../utils/catalog';
 import {
   formatMap,
   GetTranslation,
   GetTranslationReplaced,
-} from "../../../utils/translationService";
-import CheckmarkCircle from "@spectrum-icons/workflow/CheckmarkCircle";
-import LockClosed from "@spectrum-icons/workflow/LockClosed";
-import { ALMStarRating } from "../../ALMRatings";
+} from '../../../utils/translationService';
+import CheckmarkCircle from '@spectrum-icons/workflow/CheckmarkCircle';
+import LockClosed from '@spectrum-icons/workflow/LockClosed';
+import { ALMStarRating } from '../../ALMRatings';
 import {
   arePrerequisitesEnforcedAndCompleted,
   storeActionInNonLoggedMode,
-} from "../../../utils/overview";
-import { useAlert } from "../../../common/Alert/useAlert";
+} from '../../../utils/overview';
+import { useAlert } from '../../../common/Alert/useAlert';
 import {
   displayPendingRequirements,
   isTrainingCompleted,
   shouldShowOnlyExternalAuthor,
-} from "../../../utils/lo-utils";
-import { pushToBreadcrumbPath } from "../../../utils/breadcrumbUtils";
-import { useUserContext } from "../../../contextProviders/userContextProvider";
+} from '../../../utils/lo-utils';
+import { pushToBreadcrumbPath } from '../../../utils/breadcrumbUtils';
+import { useUserContext } from '../../../contextProviders/userContextProvider';
 
 const DESCRIPTION_LENGTH = 180;
 
@@ -101,10 +101,10 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   } = props;
   const { formatMessage } = useIntl();
   const [almAlert] = useAlert();
-  const authorNames = training.authorNames?.length ? training.authorNames.join(", ") : "";
+  const authorNames = training.authorNames?.length ? training.authorNames.join(', ') : '';
 
   const { listThumbnailBgStyle } = useCardIcon(training, TRAINING_CARD_ICON_SIZE_OVERVIEW_PAGE);
-  const isDefaultTileIcon = listThumbnailBgStyle.background?.includes("default_card_icons");
+  const isDefaultTileIcon = listThumbnailBgStyle.background?.includes('default_card_icons');
   const trainingDescription = overview || description;
   let loType = training.loType;
   let loFormat = training.loFormat;
@@ -157,7 +157,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   };
 
   const onClickHandler = (event: any) => {
-    if (isLocked && event.target.id !== "complete-prerequisite") {
+    if (isLocked && event.target.id !== 'complete-prerequisite') {
       handleDisabledLoClick();
       return;
     }
@@ -165,8 +165,8 @@ const PrimeTrainingItemContainerHeader: React.FC<{
     //NOTE: Don't open player in case training name is clicked
     // For prerequisiteLOs never open the Launch Player.
     if (
-      event.target?.id !== "navigate-to-training" &&
-      event.target?.id !== "complete-prerequisite" &&
+      event.target?.id !== 'navigate-to-training' &&
+      event.target?.id !== 'complete-prerequisite' &&
       !isprerequisiteLO
     ) {
       // Blocking player launch in case of flex lp
@@ -181,16 +181,16 @@ const PrimeTrainingItemContainerHeader: React.FC<{
       const hasMultipleInstances = !hasSingleActiveInstance(training);
       let parentLoId = "";
       if (window.location.href.includes("trainingId/")) {
-        parentLoId = splitStringIntoArray(window.location.href, "trainingId/")[1];
+        parentLoId = splitStringIntoArray(window.location.href, 'trainingId/')[1];
         parentLoId = splitStringIntoArray(parentLoId, "/")[0];
       } else if (window.location.href.includes("learningProgram/")) {
         parentLoId = splitStringIntoArray(window.location.href, "learningProgram/")[1];
         parentLoId = splitStringIntoArray(parentLoId, "/")[0];
       } else if (window.location.href.includes("certification/")) {
         parentLoId = splitStringIntoArray(window.location.href, "certification/")[1];
-        parentLoId = splitStringIntoArray(parentLoId, "/")[0];
+        parentLoId = splitStringIntoArray(parentLoId, '/')[0];
       }
-      const parentDetails = parentLoName ? parentLoId + "::" + parentLoName : "";
+      const parentDetails = parentLoName ? parentLoId + '::' + parentLoName : '';
       pushToBreadcrumbPath(parentDetails, training.id);
 
       if (
@@ -213,20 +213,20 @@ const PrimeTrainingItemContainerHeader: React.FC<{
     launchPlayerHandler({ id: training.id, trainingInstanceId: trainingInstance.id });
   };
 
-  let statusText = "";
+  let statusText = '';
   let showCompletionMark = false;
   if (primaryEnrollment?.state) {
     const { state, hasPassed } = primaryEnrollment;
     if (state === STARTED) {
       statusText = formatMessage({
-        id: "alm.overview.label.inProgress",
-        defaultMessage: "In Progress",
+        id: 'alm.overview.label.inProgress',
+        defaultMessage: 'In Progress',
       });
     } else if (isTrainingCompleted(primaryEnrollment) && (!shouldConsiderPassStatus || hasPassed)) {
       showCompletionMark = true;
       statusText = formatMessage({
-        id: "alm.overview.label.completed",
-        defaultMessage: "Completed",
+        id: 'alm.overview.label.completed',
+        defaultMessage: 'Completed',
       });
     }
   }
@@ -267,13 +267,13 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   };
 
   const displayedAuthorName = shouldShowOnlyExternalAuthor(training)
-    ? GetTranslation("alm.text.externalAuthor")
+    ? GetTranslation('alm.text.externalAuthor')
     : authorNames;
 
   return (
     <div
       className={`${styles.headerContainer} ${
-        isPartOfParentLO ? styles.isPartOfParentLO : ""
+        isPartOfParentLO ? styles.isPartOfParentLO : ''
       } ${isTrainingDisabled && styles.locked} `}
       data-automationid={`${name}-header`}
       onClick={loClickHandler}
@@ -286,10 +286,10 @@ const PrimeTrainingItemContainerHeader: React.FC<{
               ? GetTranslation(`cpw.loType.${loType}`, true)
               : loFormat
                 ? GetTranslation(`${formatMap[loFormat]}`, true)
-                : ""}
+                : ''}
           </div>
           {isprerequisiteLO && !loType ? (
-            ""
+            ''
           ) : authorNames.length ? (
             <>
               {getSeparatorDot()}
@@ -302,14 +302,14 @@ const PrimeTrainingItemContainerHeader: React.FC<{
               </div>
             </>
           ) : (
-            ""
+            ''
           )}
           {!isprerequisiteLO && training.duration ? (
             <>
               {getSeparatorDot()}
               <div data-automationid={`${name}-duration`}>
                 {GetTranslationReplaced(
-                  "text.durationLabel",
+                  'text.durationLabel',
                   calculateSecondsToTime(training.duration)
                 )}
               </div>
@@ -325,8 +325,8 @@ const PrimeTrainingItemContainerHeader: React.FC<{
                 data-automationid={`${name}-required`}
               >
                 {formatMessage({
-                  id: "alm.overview.section.required",
-                  defaultMessage: "Required",
+                  id: 'alm.overview.section.required',
+                  defaultMessage: 'Required',
                 })}
               </span>
             </>
@@ -347,13 +347,13 @@ const PrimeTrainingItemContainerHeader: React.FC<{
             onClick={previewHandler}
           >
             {formatMessage({
-              id: "alm.module.session.preview",
-              defaultMessage: "Preview",
+              id: 'alm.module.session.preview',
+              defaultMessage: 'Preview',
             })}
             <Visibility aria-hidden="true" />
           </span>
         ) : (
-          ""
+          ''
         )}
         {statusText && isParentLOEnrolled && (
           <>
@@ -368,7 +368,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
           style={{ ...listThumbnailBgStyle }}
           onClick={loClickHandler}
           data-automationid={`${name}-lo-card`}
-          id={"navigate-to-training"}
+          id={'navigate-to-training'}
           tabIndex={-1}
         ></button>
         <div className={styles.trainingDetials}>
@@ -377,7 +377,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
             aria-label={name}
             className={`${styles.title} ${isTrainingDisabled && styles.disabled}`}
             onClick={loClickHandler}
-            id={"navigate-to-training"}
+            id={'navigate-to-training'}
             data-automationid={`go-to-${name}`}
           >
             {name}

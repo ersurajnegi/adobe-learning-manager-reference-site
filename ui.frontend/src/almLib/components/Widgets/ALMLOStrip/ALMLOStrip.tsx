@@ -1,5 +1,5 @@
 function ALMLOStrip() {
-  return "HI from LO Strip";
+  return 'HI from LO Strip';
 }
 
 export default ALMLOStrip;

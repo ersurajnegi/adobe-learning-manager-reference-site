@@ -16,16 +16,16 @@ import { PrimeCommunityPosts } from '../PrimeCommunityPosts';
 import { PrimeCommunityMobileBackBanner } from '../PrimeCommunityMobileBackBanner';
 import { PrimeCommunityMobileScrollToTop } from '../PrimeCommunityMobileScrollToTop';
 
-import { useState } from 'react';
-import { getALMConfig, getPathParams } from '../../../utils/global';
-import { ALMErrorBoundary } from '../../Common/ALMErrorBoundary';
-const BOARD_ID_STR = 'boardId';
+import { useState } from "react";
+import { customEncode, getALMConfig, getPathParams } from "../../../utils/global";
+import { ALMErrorBoundary } from "../../Common/ALMErrorBoundary";
+const BOARD_ID_STR = "boardId";
 
 const PrimeCommunityBoardPage = () => {
   const [boardId] = useState(() => {
     let { communityBoardDetailsPath } = getALMConfig();
     let pathParams = getPathParams(communityBoardDetailsPath, [BOARD_ID_STR]);
-    return pathParams[BOARD_ID_STR];
+    return customEncode(pathParams[BOARD_ID_STR]);
   });
   const { item } = useBoard(boardId);
 

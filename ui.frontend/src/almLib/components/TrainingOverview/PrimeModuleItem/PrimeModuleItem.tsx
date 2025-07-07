@@ -89,7 +89,7 @@ import {
   MODULE_PASSED_ICON,
   MODULE_FAILED_ICON,
   MODULE_IN_PROGRESS,
-} from '../../../utils/inline_svg';
+} from "../../../utils/inline_svg";
 import {
   arePrerequisitesEnforcedAndCompleted,
   checkIsEnrolled,
@@ -514,14 +514,6 @@ const PrimeModuleItem: React.FC<{
 
     return false;
   };
-
-  const quizModuleInProgress = (): boolean => {
-    if (resource.hasQuiz && loResourceGrade?.dateStarted && !loResourceGrade?.completed) {
-      return true;
-    }
-    return false;
-  };
-
   const state = store.getState();
   const [isUploading, setIsUploading] = useState(false);
   const [submissionState, setSubmissionState] = useState(loResource.submissionState);
@@ -640,24 +632,6 @@ const PrimeModuleItem: React.FC<{
       </>
     );
   };
-
-  const showModuleCompletionStatus = () => {
-    if (!loResourceGrade?.completed) return;
-
-    const icon = loResourceGrade.hasPassed ? MODULE_PASSED_ICON() : MODULE_FAILED_ICON();
-
-    return loResourceGrade.hasPassed !== null ? (
-      <>
-        {getSeparatorDot()}
-        <span
-          data-automationid={`${name}-module-${loResourceGrade.hasPassed ? 'passed' : 'failed'}`}
-        >
-          {icon}
-        </span>
-      </>
-    ) : null;
-  };
-
   const getFileUploadSection = (hasSession: Boolean, state: String) => {
     const allowFileUpdate = true;
     let fileNotAccessibleHtml = <></>;
@@ -1152,8 +1126,7 @@ const PrimeModuleItem: React.FC<{
               )}
               {moduleIcon}
 
-              {isParentEnrollmentValid &&
-              (gradeHasPassed() || (loResourceGrade?.completed && resource.hasQuiz)) ? (
+              {gradeHasPassed() && isParentEnrollmentValid ? (
                 <span className={styles.modulePassed}>
                   <CheckmarkCircle aria-hidden="true" />
                 </span>
@@ -1164,12 +1137,6 @@ const PrimeModuleItem: React.FC<{
               ) : (
                 ''
               )}
-              {isParentEnrollmentValid &&
-                !gradeHasPassed() &&
-                !isModuleLocked &&
-                quizModuleInProgress() && (
-                  <span className={styles.moduleInProgress}>{MODULE_IN_PROGRESS()}</span>
-                )}
             </div>
           </div>
           <div className={styles.headerWrapper}>
@@ -1208,8 +1175,6 @@ const PrimeModuleItem: React.FC<{
                   <span className={styles.moduleFormat} title={formatLabel}>
                     {formatLabel}
                   </span>
-                  {resource.hasQuiz && showModuleCompletionStatus()}
-
                   {isParentEnrollmentValid && (
                     <>
                       {!isUploading && showFileSubmission() && (

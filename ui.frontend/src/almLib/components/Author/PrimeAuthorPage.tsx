@@ -22,6 +22,7 @@ import { BACK_BUTTON_ICON } from '../../utils/inline_svg';
 import { useAuthor } from '../../hooks/author';
 import {
   containsSubstr,
+  customEncode,
   getALMConfig,
   getALMObject,
   getPathParams,

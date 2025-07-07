@@ -189,9 +189,9 @@ export const useNotifications = () => {
         if (unreadNotificationIds.length > 0) {
           await RestAdapter.put({
             url: `${config.primeApiURL}/users/${userId}/userNotificationsMarkRead`,
-            method: 'PUT',
+            method: "PUT",
             headers: {
-              'content-type': 'application/json;charset=UTF-8',
+              "content-type": "application/json;charset=UTF-8",
             },
             body: JSON.stringify(unreadNotificationIds),
           });

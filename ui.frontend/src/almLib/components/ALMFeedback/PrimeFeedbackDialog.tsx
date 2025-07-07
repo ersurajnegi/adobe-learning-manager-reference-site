@@ -29,8 +29,8 @@ import { Question } from '../../models/FeedbackModel';
 import { FormRenderer } from '../ALMFeedbackV2';
 import { getPrimeFeedbackAnswer, mapQuestionType } from './FeedbackUtil';
 import { useDeviceTypeContext } from '../../contextProviders/DeviceContextProvider';
-import { useDispatch } from "react-redux";
-import { updateNotification } from "../../store/actions/notification/action";
+import { useDispatch } from 'react-redux';
+import { updateNotification } from '../../store/actions/notification/action';
 
 const PrimeFeedbackDialog: React.FC<{
   training: PrimeLearningObject;

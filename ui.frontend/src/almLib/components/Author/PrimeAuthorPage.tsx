@@ -66,7 +66,7 @@ const PrimeAuthorPage = (props: any) => {
     if (!authorName) {
       authorName = queryParam[AUTHOR_NAME];
     }
-    if (typeof isLegacyAuthor === "undefined") {
+    if (typeof isLegacyAuthor === 'undefined') {
       isLegacyAuthor = queryParam[IS_LEGACY_AUTHOR];
     }
   }

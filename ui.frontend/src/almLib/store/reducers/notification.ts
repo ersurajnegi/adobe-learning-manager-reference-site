@@ -18,7 +18,7 @@ import {
   PAGINATE_NOTIFICATIONS,
   UPDATE_NOTIFICATION,
 } from '../actions/notification/actionTypes';
-import { GetTranslation } from "../../utils/translationService";
+import { GetTranslation } from '../../utils/translationService';
 
 export interface NotificationState {
   notifications: PrimeUserNotification[] | null;
@@ -58,7 +58,7 @@ const notifications: Reducer<PrimeUserNotification[] | null, AnyAction> = (
               actionTaken: true,
               channel: notification.channel,
               dateCreated: notification.dateCreated,
-              message: GetTranslation("text.feedbackForCourse", true),
+              message: GetTranslation('text.feedbackForCourse', true),
               modelIds: notification.modelIds,
               modelNames: notification.modelNames,
               modelTypes: notification.modelTypes,
@@ -107,7 +107,7 @@ const next: Reducer<string, AnyAction> = (state: string | undefined, action: Any
   switch (action.type) {
     case LOAD_NOTIFICATIONS:
     case PAGINATE_NOTIFICATIONS:
-      return action.payload?.next || "";
+      return action.payload?.next || '';
     default:
       return state || '';
   }

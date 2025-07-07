@@ -379,7 +379,7 @@ export function updateURLParams(params: any) {
     const currentUrl = new URL(location.href);
 
     for (let key in params) {
-      if (params[key] || (key === AUTO_CORRECT_MODE && params[key] !== "")) {
+      if (params[key] || (key === AUTO_CORRECT_MODE && params[key] !== '')) {
         currentUrl.searchParams.set(key, params[key]);
       } else {
         currentUrl.searchParams.delete(key);
@@ -387,7 +387,7 @@ export function updateURLParams(params: any) {
     }
 
     const newurl = currentUrl.toString();
-    window.history.replaceState({ path: newurl }, "", newurl);
+    window.history.replaceState({ path: newurl }, '', newurl);
     window.parent.postMessage(
       {
         data: convertToLearnerDesktopParams(),
@@ -395,7 +395,7 @@ export function updateURLParams(params: any) {
         href: newurl,
         type: ALM_LEARNER_UPDATE_URL,
       },
-      "*"
+      '*'
     );
   }
 }

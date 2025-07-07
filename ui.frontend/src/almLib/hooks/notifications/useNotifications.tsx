@@ -25,52 +25,52 @@ import { LaunchPlayer } from '../../utils/playback-utils';
 import { QueryParams, RestAdapter } from '../../utils/restAdapter';
 import { clearBreadcrumbPathDetails } from '../../utils/breadcrumbUtils';
 const channels = [
-  "jobAid::adminEnrollment",
-  "certification::adminEnrollment",
-  "certification::autoEnrollment",
-  "certification::completed",
-  "certification::badgeIssued",
-  "certification::completionReminder",
-  "certification::expired",
-  "certification::recurrenceEnrollment",
-  "certification::republished",
-  "certification::learnerCertificationApprovalRequestApproved",
-  "certification::learnerCertificationApprovalRequestDenied",
-  "certification::deadlineMissed",
-  "course::adminEnrollment",
-  "course::autoEnrollment",
-  "course::badgeIssued",
-  "course::l1FeedbackPrompt",
-  "course::deadlineMissed",
-  "course::completed",
-  "course::completionReminder",
-  "course::sessionReminder",
-  "course::republished",
-  "course::courseOpenForEnrollment",
-  "course::learnerEnrollmentRequestApproved",
-  "course::learnerEnrollmentRequestDenied",
-  "course::waitListCleared",
-  "course::learnerNominationRequest",
-  "learningProgram::adminEnrollment",
-  "learningProgram::autoEnrollment",
-  "learningProgram::badgeIssued",
-  "learningProgram::republished",
-  "learningProgram::deadlineMissed",
-  "learningProgram::completionReminder",
-  "learningProgram::completed",
-  "learningProgram::l1Feedback",
-  "competency::assigned",
-  "competency::badgeIssued",
-  "competency::achieved",
-  "manager::added",
-  "admin::added",
-  "author::added",
-  "integrationAdmin::added",
-  "social::addedAsModerator",
-  "social::postLive",
-  "social::postRejected",
-  "social::commentedOnPost",
-  "social::commentedOnComment",
+  'jobAid::adminEnrollment',
+  'certification::adminEnrollment',
+  'certification::autoEnrollment',
+  'certification::completed',
+  'certification::badgeIssued',
+  'certification::completionReminder',
+  'certification::expired',
+  'certification::recurrenceEnrollment',
+  'certification::republished',
+  'certification::learnerCertificationApprovalRequestApproved',
+  'certification::learnerCertificationApprovalRequestDenied',
+  'certification::deadlineMissed',
+  'course::adminEnrollment',
+  'course::autoEnrollment',
+  'course::badgeIssued',
+  'course::l1FeedbackPrompt',
+  'course::deadlineMissed',
+  'course::completed',
+  'course::completionReminder',
+  'course::sessionReminder',
+  'course::republished',
+  'course::courseOpenForEnrollment',
+  'course::learnerEnrollmentRequestApproved',
+  'course::learnerEnrollmentRequestDenied',
+  'course::waitListCleared',
+  'course::learnerNominationRequest',
+  'learningProgram::adminEnrollment',
+  'learningProgram::autoEnrollment',
+  'learningProgram::badgeIssued',
+  'learningProgram::republished',
+  'learningProgram::deadlineMissed',
+  'learningProgram::completionReminder',
+  'learningProgram::completed',
+  'learningProgram::l1Feedback',
+  'competency::assigned',
+  'competency::badgeIssued',
+  'competency::achieved',
+  'manager::added',
+  'admin::added',
+  'author::added',
+  'integrationAdmin::added',
+  'social::addedAsModerator',
+  'social::postLive',
+  'social::postRejected',
+  'social::commentedOnPost',
+  'social::commentedOnComment',
 ];
 export const useNotifications = () => {
   const {
@@ -114,13 +114,13 @@ export const useNotifications = () => {
       dispatch(
         loadNotifications({
           notifications,
-          next: parsedResponse.links?.next || "",
+          next: parsedResponse.links?.next || '',
           unreadCount,
         })
       );
     } catch (error) {
-      console.error("Error while loading notifications:", error);
-      dispatch(loadNotifications({ notifications: [], next: "", unreadCount: 0 }));
+      console.error('Error while loading notifications:', error);
+      dispatch(loadNotifications({ notifications: [], next: '', unreadCount: 0 }));
     } finally {
       setIsLoading(false);
     }
@@ -153,7 +153,7 @@ export const useNotifications = () => {
         })
       );
     } catch (error) {
-      console.error("Error while polling unread notifications:", error);
+      console.error('Error while polling unread notifications:', error);
     }
   }, [config.primeApiURL, dispatch, notifications, next]);
 
@@ -166,11 +166,11 @@ export const useNotifications = () => {
       dispatch(
         paginateNotifications({
           notifications: parsedResponse?.userNotificationList || [],
-          next: parsedResponse?.links?.next || "",
+          next: parsedResponse?.links?.next || '',
         })
       );
     } catch (error) {
-      console.error("Error while loading more notifications:", error);
+      console.error('Error while loading more notifications:', error);
     }
   }, [dispatch, next]);
 
@@ -204,7 +204,7 @@ export const useNotifications = () => {
   const markReadSingleNotification = useCallback(
     async (notificationId: string) => {
       if (!notificationId) {
-        console.error("Invalid notification ID provided");
+        console.error('Invalid notification ID provided');
         return;
       }
 
@@ -225,7 +225,7 @@ export const useNotifications = () => {
         // Find the notification to update
         notification = notifications?.find(n => n.id === notificationId);
         if (!notification) {
-          throw new Error("Notification not found");
+          throw new Error('Notification not found');
         }
 
         // Update notifications list and unread count immediately (Optimistic Update)
@@ -247,14 +247,14 @@ export const useNotifications = () => {
         // Make API call to update server
         await RestAdapter.patch({
           url: `${config.primeApiURL}/users/${userId}/userNotifications/${notificationId}`,
-          method: "PATCH",
+          method: 'PATCH',
           headers: {
-            "content-type": "application/vnd.api+json",
-            ...(config.csrfToken && { "x-csrf-token": config.csrfToken }),
+            'content-type': 'application/vnd.api+json',
+            ...(config.csrfToken && { 'x-csrf-token': config.csrfToken }),
           },
           body: JSON.stringify({
             data: {
-              type: "userNotification",
+              type: 'userNotification',
               id: notificationId,
               attributes: {
                 channel: notification.channel,
@@ -271,10 +271,10 @@ export const useNotifications = () => {
             },
           }),
         }).catch(error => {
-          console.error("Error in background API call:", error);
+          console.error('Error in background API call:', error);
         });
       } catch (error) {
-        console.error("Error marking notification as read:", error);
+        console.error('Error marking notification as read:', error);
 
         // Revert optimistic updates on error
         if (originalNotifications && originalUnreadCount !== undefined) {
@@ -311,7 +311,7 @@ export const useNotifications = () => {
 
   const fetchAnnouncements = async (id: string) => {
     if (!id) {
-      console.error("Invalid announcement ID provided");
+      console.error('Invalid announcement ID provided');
       return;
     }
 
@@ -327,17 +327,17 @@ export const useNotifications = () => {
       });
 
       if (!response) {
-        throw new Error("Invalid announcement response");
+        throw new Error('Invalid announcement response');
       }
 
       const parsedResponse = JsonApiParse(response)?.adminAnnouncement;
       if (!parsedResponse) {
-        throw new Error("Failed to parse announcement data");
+        throw new Error('Failed to parse announcement data');
       }
 
       dispatch(loadAnnouncements(parsedResponse));
     } catch (error) {
-      console.error("Error while fetching announcements:", error);
+      console.error('Error while fetching announcements:', error);
       dispatch(loadAnnouncements(null));
     } finally {
       setIsLoading(false);
@@ -352,7 +352,7 @@ export const useNotifications = () => {
       retryCount = 0
     ): Promise<any> => {
       if (!userId || !userNotificationId) {
-        console.error("Invalid user ID or notification ID provided");
+        console.error('Invalid user ID or notification ID provided');
         return;
       }
 
@@ -361,7 +361,7 @@ export const useNotifications = () => {
           ? requestBody
           : {
               data: {
-                type: "userNotification",
+                type: 'userNotification',
                 id: userNotificationId,
                 attributes: requestBody,
               },
@@ -369,17 +369,17 @@ export const useNotifications = () => {
 
         const response = await RestAdapter.patch({
           url: `${config.primeApiURL}/users/${userId}/userNotifications/${userNotificationId}`,
-          method: "PATCH",
+          method: 'PATCH',
           headers: {
-            "content-type": "application/vnd.api+json",
-            ...(config.csrfToken && { "x-csrf-token": config.csrfToken }),
+            'content-type': 'application/vnd.api+json',
+            ...(config.csrfToken && { 'x-csrf-token': config.csrfToken }),
           },
           body: JSON.stringify(body),
         });
 
         return response;
       } catch (error) {
-        console.error("Error updating notification:", error);
+        console.error('Error updating notification:', error);
         if (retryCount < 2) {
           console.log(`Retrying update notification (attempt ${retryCount + 1})`);
           return updateNotification(userId, userNotificationId, requestBody, retryCount + 1);
@@ -393,7 +393,7 @@ export const useNotifications = () => {
   const getUserNotification = useCallback(
     async (userNotificationId: string) => {
       if (!userNotificationId) {
-        console.error("Invalid notification ID provided");
+        console.error('Invalid notification ID provided');
         return null;
       }
 
@@ -406,23 +406,23 @@ export const useNotifications = () => {
         const response = await RestAdapter.get({
           url: `${config.primeApiURL}/users/userNotifications/${userNotificationId}`,
           headers: {
-            "content-type": "application/vnd.api+json",
-            ...(config.csrfToken && { "x-csrf-token": config.csrfToken }),
+            'content-type': 'application/vnd.api+json',
+            ...(config.csrfToken && { 'x-csrf-token': config.csrfToken }),
           },
         });
 
         if (!response) {
-          throw new Error("Failed to fetch notification");
+          throw new Error('Failed to fetch notification');
         }
 
         const parsedNotification = JsonApiParse(response);
         if (!parsedNotification?.userNotification) {
-          throw new Error("Invalid notification data received");
+          throw new Error('Invalid notification data received');
         }
 
         return parsedNotification.userNotification;
       } catch (error) {
-        console.error("Error while fetching notification:", error);
+        console.error('Error while fetching notification:', error);
         return null;
       }
     },

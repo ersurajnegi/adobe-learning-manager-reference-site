@@ -179,15 +179,15 @@ const PrimeTrainingItemContainerHeader: React.FC<{
     } else {
       event.target?.classList.add(styles.disabled);
       const hasMultipleInstances = !hasSingleActiveInstance(training);
-      let parentLoId = "";
-      if (window.location.href.includes("trainingId/")) {
+      let parentLoId = '';
+      if (window.location.href.includes('trainingId/')) {
         parentLoId = splitStringIntoArray(window.location.href, 'trainingId/')[1];
-        parentLoId = splitStringIntoArray(parentLoId, "/")[0];
-      } else if (window.location.href.includes("learningProgram/")) {
-        parentLoId = splitStringIntoArray(window.location.href, "learningProgram/")[1];
-        parentLoId = splitStringIntoArray(parentLoId, "/")[0];
-      } else if (window.location.href.includes("certification/")) {
-        parentLoId = splitStringIntoArray(window.location.href, "certification/")[1];
+        parentLoId = splitStringIntoArray(parentLoId, '/')[0];
+      } else if (window.location.href.includes('learningProgram/')) {
+        parentLoId = splitStringIntoArray(window.location.href, 'learningProgram/')[1];
+        parentLoId = splitStringIntoArray(parentLoId, '/')[0];
+      } else if (window.location.href.includes('certification/')) {
+        parentLoId = splitStringIntoArray(window.location.href, 'certification/')[1];
         parentLoId = splitStringIntoArray(parentLoId, '/')[0];
       }
       const parentDetails = parentLoName ? parentLoId + '::' + parentLoName : '';

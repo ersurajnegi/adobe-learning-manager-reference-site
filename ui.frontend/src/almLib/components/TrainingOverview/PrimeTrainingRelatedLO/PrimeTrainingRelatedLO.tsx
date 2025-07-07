@@ -92,7 +92,7 @@ const PrimeTrainingRelatedLO: React.FC<{
                 className={styles.bookMark}
                 onClick={toggle}
                 data-automationid="bookmark"
-                aria-label={`${GetTranslationsReplaced("alm.text.bookmark.relatedLo", {
+                aria-label={`${GetTranslationsReplaced('alm.text.bookmark.relatedLo', {
                   relatedLo: relatedLOName,
                 })}`}
               >

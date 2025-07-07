@@ -769,8 +769,8 @@ const CalendarWidget = (props: any) => {
           </button>
           <div className={styles.loDescriptionCourseType}>
             {entry.enrolled && entry.enrolledToCourseInstance ? (
-              entry.course.enrollment?.state === "PENDING_APPROVAL" ||
-              entry.course.enrollment?.state === "PENDING_ACCEPTANCE" ||
+              entry.course.enrollment?.state === 'PENDING_APPROVAL' ||
+              entry.course.enrollment?.state === 'PENDING_ACCEPTANCE' ||
               isWaitlisted ? (
                 <div
                   className={`${styles.loState} ${styles.pending}`}
@@ -778,7 +778,7 @@ const CalendarWidget = (props: any) => {
                   data-automationid={`lo-state-${entry.courseName}`}
                 >
                   <div className={styles.pendingIndicator}></div>
-                  {GetTranslation(isWaitlisted ? "cw.session.waitlisted" : "cw.session.pending")}
+                  {GetTranslation(isWaitlisted ? 'cw.session.waitlisted' : 'cw.session.pending')}
                 </div>
               ) : (
                 <div

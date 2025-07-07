@@ -32,15 +32,17 @@ const ALMWidgetInspectMode: React.FC<ALMWidgetInspectModeProps> = ({
     }
   };
 
+  const widgetType = getWidgetType();
+
   return (
     <div>
       <div className={styles.tooltip}>
-        <span className={styles.widgetType}>{getWidgetType()}</span>
-        <span className={styles.widgetDimensions}>
+        <span className={styles.widgetType} data-automationid={`widget-type-${widgetType}`} >{widgetType}</span>
+        <span className={styles.widgetDimensions} data-autimationid={`height-${widgetType}`}>
           {GetTranslation('alm.widget.inspect.mode.widgetHeight')}{' '}
           {widgetHeight ? widgetHeight + PIXEL_SYMBOL : NOT_APPLICABLE}
         </span>
-        <span className={styles.widgetDimensions}>
+        <span className={styles.widgetDimensions} data-automationid={`width-${widgetType}`}>
           {GetTranslation('alm.widget.inspect.mode.widgetWidth')}{' '}
           {widgetWidth ? widgetWidth + PIXEL_SYMBOL : NOT_APPLICABLE}
         </span>

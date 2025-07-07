@@ -721,5 +721,5 @@ export const getSelectedOptionsForMobile = (filterType: string) => {
 };
 
 export const customEncode = (str: string) => {
-  return str ? str.split(":").map(encodeURIComponent).join(":") : "";
+  return str ? str.split(':').map(encodeURIComponent).join(':') : '';
 };

@@ -310,54 +310,57 @@ const CalendarWidget = (props: any) => {
     }
   };
 
-  const keydown = useCallback((event: any) => {
-    // Only handle keyboard events if the active element is within this calendar
-    const activeElement = getActiveElement();
-    if (!activeElement) {
-      return;
-    }
+  const keydown = useCallback(
+    (event: any) => {
+      // Only handle keyboard events if the active element is within this calendar
+      const activeElement = getActiveElement();
+      if (!activeElement) {
+        return;
+      }
 
-    const allCourseLinks = getDetailViewLinks();
-    if (event.key === 'Escape') {
-      if (lastFocusedDayElement) {
-        lastFocusedDayElement.focus();
-        const dateButton = lastFocusedDayElement;
-        dateButton.setAttribute('aria-pressed', 'false');
+      const allCourseLinks = getDetailViewLinks();
+      if (event.key === 'Escape') {
+        if (lastFocusedDayElement) {
+          lastFocusedDayElement.focus();
+          const dateButton = lastFocusedDayElement;
+          dateButton.setAttribute('aria-pressed', 'false');
+        }
+        if (noOfCards === 1) {
+          handleSessionsListBack();
+        }
+        if (noOfCards === 2) {
+          makeDetailViewNonTabable();
+        }
+      } else if (
+        event.shiftKey &&
+        event.key === 'Tab' &&
+        activeElement &&
+        activeElement === allCourseLinks?.[0]
+      ) {
+        event.preventDefault();
+        event.stopPropagation();
+        moveFocusToDetailViewLastItem();
+      } else if (
+        !event.shiftKey &&
+        event.key === 'Tab' &&
+        activeElement &&
+        activeElement === allCourseLinks?.[allCourseLinks.length - 1]
+      ) {
+        event.preventDefault();
+        event.stopPropagation();
+        moveFocusToDetailViewFirstItem();
+      } else if (event.key === 'ArrowDown') {
+        handleArrowKeys(event, 7, false);
+      } else if (event.key === 'ArrowRight') {
+        handleArrowKeys(event, 1, false);
+      } else if (event.key === 'ArrowUp') {
+        handleArrowKeys(event, 7, true);
+      } else if (event.key === 'ArrowLeft') {
+        handleArrowKeys(event, 1, true);
       }
-      if (noOfCards === 1) {
-        handleSessionsListBack();
-      }
-      if (noOfCards === 2) {
-        makeDetailViewNonTabable();
-      }
-    } else if (
-      event.shiftKey &&
-      event.key === 'Tab' &&
-      activeElement &&
-      activeElement === allCourseLinks?.[0]
-    ) {
-      event.preventDefault();
-      event.stopPropagation();
-      moveFocusToDetailViewLastItem();
-    } else if (
-      !event.shiftKey &&
-      event.key === 'Tab' &&
-      activeElement &&
-      activeElement === allCourseLinks?.[allCourseLinks.length - 1]
-    ) {
-      event.preventDefault();
-      event.stopPropagation();
-      moveFocusToDetailViewFirstItem();
-    } else if (event.key === 'ArrowDown') {
-      handleArrowKeys(event, 7, false);
-    } else if (event.key === 'ArrowRight') {
-      handleArrowKeys(event, 1, false);
-    } else if (event.key === 'ArrowUp') {
-      handleArrowKeys(event, 7, true);
-    } else if (event.key === 'ArrowLeft') {
-      handleArrowKeys(event, 1, true);
-    }
-  }, [lastFocusedDayElement, noOfCards, sessionsForTheCurrentMonth]);
+    },
+    [lastFocusedDayElement, noOfCards, sessionsForTheCurrentMonth]
+  );
 
   useEffect(() => {
     // connected callback - scope to calendar container
@@ -1315,7 +1318,11 @@ const CalendarWidget = (props: any) => {
             {calendarStr}
           </h2>
         )}
-        <div ref={isCustomPage ? sectionRef : undefined} className={styles.contentContainer} style={{height: `${cardHeight}px`}}>
+        <div
+          ref={isCustomPage ? sectionRef : undefined}
+          className={styles.contentContainer}
+          style={{ height: `${cardHeight}px` }}
+        >
           {renderContent()}
         </div>
       </section>

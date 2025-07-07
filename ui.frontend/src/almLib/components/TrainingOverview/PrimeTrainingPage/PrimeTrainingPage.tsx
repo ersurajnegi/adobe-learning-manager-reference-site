@@ -49,7 +49,7 @@ import {
   getTokenForNativeExtensions,
   sendEvent,
   customEncode,
-} from "../../../utils/global";
+} from '../../../utils/global';
 import {
   getCoursesInsideFlexLP,
   getEnrolledInstancesCount,
@@ -118,7 +118,7 @@ const PrimeTrainingPage = (props: any) => {
     TRAINING_INSTANCE_ID_STR,
   ]);
   const trainingId = customEncode(pathParams[TRAINING_ID_STR]);
-  const trainingInstanceId = customEncode(pathParams[TRAINING_INSTANCE_ID_STR]?.split("?")[0]);
+  const trainingInstanceId = customEncode(pathParams[TRAINING_INSTANCE_ID_STR]?.split('?')[0]);
   const { formatMessage, locale } = useIntl();
 
   const {
@@ -826,8 +826,8 @@ const PrimeTrainingPage = (props: any) => {
             </span>
             <span>
               {formatMessage({
-                id: "alm.overview.certCompletiondDate",
-                defaultMessage: "Enter Completion Date",
+                id: 'alm.overview.certCompletiondDate',
+                defaultMessage: 'Enter Completion Date',
               })}
             </span>
             <span className={styles.mandatoryModule}>

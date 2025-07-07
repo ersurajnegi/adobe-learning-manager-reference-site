@@ -89,7 +89,7 @@ import {
   MODULE_PASSED_ICON,
   MODULE_FAILED_ICON,
   MODULE_IN_PROGRESS,
-} from "../../../utils/inline_svg";
+} from '../../../utils/inline_svg';
 import {
   arePrerequisitesEnforcedAndCompleted,
   checkIsEnrolled,

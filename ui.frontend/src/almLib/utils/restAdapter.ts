@@ -109,6 +109,9 @@ export class RestAdapter {
           xhr.open(options.method, getUrl(options.url, options.params));
           xhr.setRequestHeader('Authorization', `oauth ${getALMObject().getAccessToken()}`);
         }
+      } else if (getALMConfig().learnerMobileApp) {
+        xhr.open(options.method, getUrl(options.url, options.params));
+        options.withCredentials = false;
       }
       xhr.withCredentials = options.withCredentials === undefined ? true : options.withCredentials;
 

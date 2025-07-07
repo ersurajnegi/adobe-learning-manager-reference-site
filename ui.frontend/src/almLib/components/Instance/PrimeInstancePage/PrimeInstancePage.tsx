@@ -99,16 +99,22 @@ import { useDialog } from '../../../contextProviders/ALMDialogContextProvider';
 
 //TO-DO move training id str to common
 const TRAINING_ID_STR = 'trainingId';
+
+interface PrimeInstancePageProps {
+  trainingId?: string;
+}
 const CLASSROOM = 'Classroom';
 const VIRTUAL_CLASSROOM = 'Virtual Classroom';
 const BLENDED = 'Blended';
 
-const PrimeInstancePage = () => {
+const PrimeInstancePage = (props: PrimeInstancePageProps) => {
   const { user } = useUserContext() || {};
   const account = user?.account as PrimeAccount;
   const [trainingId] = useState(() => {
+    if (props.trainingId) {
+      return props.trainingId;
+    }
     let { instancePath } = getALMConfig();
-
     let pathParams = getPathParams(instancePath, [TRAINING_ID_STR]);
     return customEncode(pathParams[TRAINING_ID_STR]);
   });

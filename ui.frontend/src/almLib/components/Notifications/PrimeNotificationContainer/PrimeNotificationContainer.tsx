@@ -37,6 +37,7 @@ const PrimeNotificationContainer = () => {
   const [showNotifications, setShowNotifications] = useState(false);
   const [openAnnouncement, setAnnouncementOpen] = useState(false);
   const [announcementData, setAnnouncementData] = useState({} as PrimeUserNotification);
+
   const toggleShowNotifications = () => {
     setShowNotifications(prevState => !prevState);
   };

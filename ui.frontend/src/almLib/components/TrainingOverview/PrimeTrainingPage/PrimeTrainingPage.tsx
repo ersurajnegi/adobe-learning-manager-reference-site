@@ -113,12 +113,22 @@ const PrimeTrainingPage = (props: any) => {
   const config = getALMConfig();
   const trainingOverviewPath = config.trainingOverviewPath;
 
-  const pathParams = getPathParams(trainingOverviewPath, [
-    TRAINING_ID_STR,
-    TRAINING_INSTANCE_ID_STR,
-  ]);
-  const trainingId = customEncode(pathParams[TRAINING_ID_STR]);
-  const trainingInstanceId = customEncode(pathParams[TRAINING_INSTANCE_ID_STR]?.split('?')[0]);
+  // Prefer props, fallback to params
+  let { trainingId, trainingInstanceId } = props;
+
+  if (!trainingId || !trainingInstanceId) {
+    const pathParams = getPathParams(trainingOverviewPath, [
+      TRAINING_ID_STR,
+      TRAINING_INSTANCE_ID_STR,
+    ]);
+    if (!trainingId) {
+      trainingId = customEncode(pathParams[TRAINING_ID_STR]);
+    }
+    if (!trainingInstanceId) {
+      trainingInstanceId = customEncode(pathParams[TRAINING_INSTANCE_ID_STR]?.split('?')[0]);
+    }
+  }
+
   const { formatMessage, locale } = useIntl();
 
   const {
@@ -360,7 +370,9 @@ const PrimeTrainingPage = (props: any) => {
       const isAutoInstanceEnrolled = isEnrolledInAutoInstance(training);
       const redirectToTrainingPage =
         enrollmentCount === 1 || !hasMultipleInstances || isAutoInstanceEnrolled;
-      const urlContainsInstanceId = window.location.href.includes(`/${TRAINING_INSTANCE_ID_STR}`);
+      const urlContainsInstanceId =
+        window.location.href.includes(`/${TRAINING_INSTANCE_ID_STR}`) ||
+        (window.location.href.includes(`/instance/`) && props.instanceId);
       const loType = training.loType;
       const lpHasNoActiveInstance =
         loType === LEARNING_PROGRAM && !doesLPHaveActiveInstance(training);

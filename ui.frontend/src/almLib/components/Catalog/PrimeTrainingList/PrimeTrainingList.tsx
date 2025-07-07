@@ -560,12 +560,10 @@ const PrimeTrainingList: React.FC<{
           {getMetadataTemplate()}
         </div>
         <div className={styles.actionsContainer}>
-          {showRating && ratingTemplate && (
-            <div className={styles.scoreContainer}>
-              {ratingTemplate}
-              {showEffectivenessIndex && getEffectivenessIndexTemplate()}
-            </div>
-          )}
+          <div className={styles.scoreContainer}>
+            {showRating && ratingTemplate}
+            {showEffectivenessIndex && getEffectivenessIndexTemplate()}
+          </div>
           <div>{showStateButton()}</div>
         </div>
       </li>

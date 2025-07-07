@@ -22,6 +22,7 @@ import { BACK_BUTTON_ICON } from '../../utils/inline_svg';
 import { useAuthor } from '../../hooks/author';
 import {
   containsSubstr,
+  customEncode,
   getALMConfig,
   getALMObject,
   getPathParams,
@@ -51,13 +52,25 @@ const PrimeAuthorPage = (props: any) => {
   const config = getALMConfig();
   const authorPath = config.authorPath;
 
-  const pathParams = getPathParams(authorPath, [AUTHOR_ID_STR]);
-  const queryParam = getQueryParamsFromUrl();
-  const authorId = containsSubstr(pathParams[AUTHOR_ID_STR], '?')
-    ? pathParams[AUTHOR_ID_STR].split('?')[0]
-    : pathParams[AUTHOR_ID_STR];
-  const authorType = queryParam[IS_LEGACY_AUTHOR] ? EXTERNAL_STR : INTERNAL_STR;
-  const authorName = queryParam[AUTHOR_NAME];
+  // Use props if available, else fallback to params
+  let { authorId, authorName, isLegacyAuthor } = props;
+
+  if (!(authorId && authorName && isLegacyAuthor)) {
+    const pathParams = getPathParams(authorPath, [AUTHOR_ID_STR]);
+    const queryParam = getQueryParamsFromUrl();
+    if (!authorId) {
+      authorId = containsSubstr(pathParams[AUTHOR_ID_STR], '?')
+        ? pathParams[AUTHOR_ID_STR].split('?')[0]
+        : pathParams[AUTHOR_ID_STR];
+    }
+    if (!authorName) {
+      authorName = queryParam[AUTHOR_NAME];
+    }
+    if (typeof isLegacyAuthor === 'undefined') {
+      isLegacyAuthor = queryParam[IS_LEGACY_AUTHOR];
+    }
+  }
+  const authorType = isLegacyAuthor ? EXTERNAL_STR : INTERNAL_STR;
   const {
     trainings,
     totalTrainings,

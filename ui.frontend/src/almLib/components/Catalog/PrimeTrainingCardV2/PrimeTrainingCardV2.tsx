@@ -911,14 +911,21 @@ const PrimeTrainingCardV2: React.FC<{
           className={`${styles.upper} ${undoContainerType ? styles.hidden : ''}`}
           aria-hidden={undoContainerType ? true : false}
         >
-          <div className={styles.imageContainer} style={{ ...cardBgStyle }} data-automationid={`${name}-imageContainer`}>
+          <div
+            className={styles.imageContainer}
+            style={{ ...cardBgStyle }}
+            data-automationid={`${name}-imageContainer`}
+          >
             {showFormatInfo && formatLabel && (
               <div className={styles.loFormat} data-automationid={`${name}-format`}>
                 {formatLabel}
               </div>
             )}
             {showPrice && (
-              <div className={`${styles.loFormat} ${formatLabel ? styles.price : ''}`} data-automationid={`${name}-price`}>
+              <div
+                className={`${styles.loFormat} ${formatLabel ? styles.price : ''}`}
+                data-automationid={`${name}-price`}
+              >
                 {getFormattedPrice(training.price)}
               </div>
             )}
@@ -981,14 +988,14 @@ const PrimeTrainingCardV2: React.FC<{
           aria-hidden={undoContainerType ? true : false}
         >
           {/* SKILLS Row starts */}
-          {((showPRLInfo || showSkillsInfo) || showRatingInfo) && (
+          {(showPRLInfo || showSkillsInfo || showRatingInfo) && (
             <div
               className={styles.skillsContainer}
               data-automationid={`${name}-skillsRatingContainer`}
             >
-                <div className={styles.skills} data-automationid={`${name}-skillsContainer`}>
-                  {getSkillsOrPRLContainer()}
-                </div>
+              <div className={styles.skills} data-automationid={`${name}-skillsContainer`}>
+                {getSkillsOrPRLContainer()}
+              </div>
               {showRatingInfo && showRating && ratingTemplate}
               {showRatingInfo && showEffectivenessIndex && getEffectivenessIndexTemplate()}
             </div>
@@ -1085,7 +1092,10 @@ const PrimeTrainingCardV2: React.FC<{
               {/* Extra Action starts */}
 
               {showExtraActions && (
-                <div className={styles.extraActionsDummyContainer} data-automationid={`${name}-extraActionsDummyContainer`}>
+                <div
+                  className={styles.extraActionsDummyContainer}
+                  data-automationid={`${name}-extraActionsDummyContainer`}
+                >
                   <div className={styles.blurContainer}></div>
                   <div className={styles.extraActionsContainer} ref={extraActionsContainerRef}>
                     {showDontRecommend && (

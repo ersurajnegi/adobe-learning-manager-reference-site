@@ -945,7 +945,9 @@ const PrimeTrainingCardV2: React.FC<{
                 value={enrollment.progressPercent}
                 UNSAFE_className={styles.progressBar}
                 data-automationid={`${name}-progressBar`}
-                aria-label={`${GetTranslation('alm.catalog.card.progressBar')}`}
+                aria-label={`${GetTranslationsReplaced("alm.catalog.card.lo.progressBar", {
+                  name: name,
+                })}`}
               />
             )}
           </div>

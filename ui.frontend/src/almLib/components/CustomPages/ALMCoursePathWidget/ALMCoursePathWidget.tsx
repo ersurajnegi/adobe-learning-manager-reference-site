@@ -6,7 +6,6 @@ import styles from './ALMCoursePathWidget.module.css';
 import PrimeTrainingCardV2 from '../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2';
 import {
   showAuthorInfo,
-  showBookmark,
   showEffectivenessIndex,
   showPRLInfo,
   showProgressBar,
@@ -142,7 +141,7 @@ const ALMCoursePathWidget: React.FC<{
         training={item}
         showProgressBar={showProgressBar(item)}
         showDontRecommend={false}
-        showBookmark={showBookmark(widget)}
+        showBookmark={true}
         showSkills={showSkills(widget)}
         showPRLInfo={showPRLInfo(widget)}
         showRating={showRating(item, account)}
@@ -195,14 +194,12 @@ const ALMCoursePathWidget: React.FC<{
         ref={widgetsection}
         role="region"
         id={widget.id}
-        className={`${styles.coursePathWidgetContainer} ${contextIsInspectMode && styles.inspectMode}`}
+        className={styles.coursePathWidgetContainer}
         onMouseEnter={changeHoverState}
         onMouseLeave={changeHoverState}
       >
-        {contextIsInspectMode && (
+        {contextIsInspectMode && isHovered && (
           <ALMWidgetInspectMode
-            isInspectMode={contextIsInspectMode}
-            isHovered={isHovered}
             widget={widget}
             widgetWidth={categoryWidgetWidth}
             widgetHeight={widgetsection.current?.clientHeight}

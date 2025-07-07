@@ -34,6 +34,8 @@ import { ALMErrorBoundary } from '../Common/ALMErrorBoundary';
 import { INSTANCE_CARD_BACKGROUND_SIZE, WAITING } from '../../utils/constants';
 import ALMStripWidgetHeader from '../CustomPages/ALMStripWidgetHeader/ALMStripWidgetHeader';
 import ALMWidgetLoader from '../CustomPages/ALMWidgetLoader/ALMWidgetLoader';
+import ALMWidgetInspectMode from '../CustomPages/ALMWidgetInspectMode/ALMWidgetInspectMode';
+import { useCustomPageContextProvider } from '../../contextProviders/ALMCustomPageProvider';
 
 //hook - look for prime config in url/ send message to parent for the config
 
@@ -310,54 +312,57 @@ const CalendarWidget = (props: any) => {
     }
   };
 
-  const keydown = useCallback((event: any) => {
-    // Only handle keyboard events if the active element is within this calendar
-    const activeElement = getActiveElement();
-    if (!activeElement) {
-      return;
-    }
+  const keydown = useCallback(
+    (event: any) => {
+      // Only handle keyboard events if the active element is within this calendar
+      const activeElement = getActiveElement();
+      if (!activeElement) {
+        return;
+      }
 
-    const allCourseLinks = getDetailViewLinks();
-    if (event.key === 'Escape') {
-      if (lastFocusedDayElement) {
-        lastFocusedDayElement.focus();
-        const dateButton = lastFocusedDayElement;
-        dateButton.setAttribute('aria-pressed', 'false');
+      const allCourseLinks = getDetailViewLinks();
+      if (event.key === 'Escape') {
+        if (lastFocusedDayElement) {
+          lastFocusedDayElement.focus();
+          const dateButton = lastFocusedDayElement;
+          dateButton.setAttribute('aria-pressed', 'false');
+        }
+        if (noOfCards === 1) {
+          handleSessionsListBack();
+        }
+        if (noOfCards === 2) {
+          makeDetailViewNonTabable();
+        }
+      } else if (
+        event.shiftKey &&
+        event.key === 'Tab' &&
+        activeElement &&
+        activeElement === allCourseLinks?.[0]
+      ) {
+        event.preventDefault();
+        event.stopPropagation();
+        moveFocusToDetailViewLastItem();
+      } else if (
+        !event.shiftKey &&
+        event.key === 'Tab' &&
+        activeElement &&
+        activeElement === allCourseLinks?.[allCourseLinks.length - 1]
+      ) {
+        event.preventDefault();
+        event.stopPropagation();
+        moveFocusToDetailViewFirstItem();
+      } else if (event.key === 'ArrowDown') {
+        handleArrowKeys(event, 7, false);
+      } else if (event.key === 'ArrowRight') {
+        handleArrowKeys(event, 1, false);
+      } else if (event.key === 'ArrowUp') {
+        handleArrowKeys(event, 7, true);
+      } else if (event.key === 'ArrowLeft') {
+        handleArrowKeys(event, 1, true);
       }
-      if (noOfCards === 1) {
-        handleSessionsListBack();
-      }
-      if (noOfCards === 2) {
-        makeDetailViewNonTabable();
-      }
-    } else if (
-      event.shiftKey &&
-      event.key === 'Tab' &&
-      activeElement &&
-      activeElement === allCourseLinks?.[0]
-    ) {
-      event.preventDefault();
-      event.stopPropagation();
-      moveFocusToDetailViewLastItem();
-    } else if (
-      !event.shiftKey &&
-      event.key === 'Tab' &&
-      activeElement &&
-      activeElement === allCourseLinks?.[allCourseLinks.length - 1]
-    ) {
-      event.preventDefault();
-      event.stopPropagation();
-      moveFocusToDetailViewFirstItem();
-    } else if (event.key === 'ArrowDown') {
-      handleArrowKeys(event, 7, false);
-    } else if (event.key === 'ArrowRight') {
-      handleArrowKeys(event, 1, false);
-    } else if (event.key === 'ArrowUp') {
-      handleArrowKeys(event, 7, true);
-    } else if (event.key === 'ArrowLeft') {
-      handleArrowKeys(event, 1, true);
-    }
-  }, [lastFocusedDayElement, noOfCards, sessionsForTheCurrentMonth]);
+    },
+    [lastFocusedDayElement, noOfCards, sessionsForTheCurrentMonth]
+  );
 
   useEffect(() => {
     // connected callback - scope to calendar container
@@ -1279,6 +1284,9 @@ const CalendarWidget = (props: any) => {
   const calendarStr = GetTranslation('calendar');
   const heading = GetTranslation(`${widgetId}.title`);
   const widgetDescription = GetTranslation(`${widgetId}.description`);
+  const { clientWidth, clientHeight } = calendarContainerRef.current || {};
+  const { isInspectMode: contextIsInspectMode } = useCustomPageContextProvider();
+  const [isHovered, setIsHovered] = useState(false);
 
   const renderContent = () => {
     if (fetchingData) {
@@ -1291,19 +1299,38 @@ const CalendarWidget = (props: any) => {
     return isSingleCalender ? renderSingleViewCalendar() : renderDoubleViewCalendar();
   };
 
+  const changeHoverState = () => {
+    setIsHovered(!isHovered);
+  };
+
   return (
     <ALMErrorBoundary>
-      <section ref={calendarContainerRef} id={widgetId} className={styles.container}>
+      <section
+        ref={calendarContainerRef}
+        id={widgetId}
+        className={styles.container}
+        onMouseEnter={changeHoverState}
+        onMouseLeave={changeHoverState}
+      >
         {isCustomPage ? (
-          <ALMStripWidgetHeader
-            heading={heading}
-            widgetId={widgetId}
-            widgetDescription={widgetDescription}
-            isLeftNavIconDisabled={true}
-            isRightNavIconDisabled={true}
-            rollAPage={() => {}}
-            showNavIcons={false}
-          />
+          <div>
+            {contextIsInspectMode && true && (
+              <ALMWidgetInspectMode
+                widget={widget}
+                widgetWidth={clientWidth}
+                widgetHeight={clientHeight}
+              />
+            )}
+            <ALMStripWidgetHeader
+              heading={heading}
+              widgetId={widgetId}
+              widgetDescription={widgetDescription}
+              isLeftNavIconDisabled={true}
+              isRightNavIconDisabled={true}
+              rollAPage={() => {}}
+              showNavIcons={false}
+            />
+          </div>
         ) : (
           <h2
             data-automationid="calendar-header"
@@ -1315,7 +1342,11 @@ const CalendarWidget = (props: any) => {
             {calendarStr}
           </h2>
         )}
-        <div ref={isCustomPage ? sectionRef : undefined} className={styles.contentContainer} style={{height: `${cardHeight}px`}}>
+        <div
+          ref={isCustomPage ? sectionRef : undefined}
+          className={styles.contentContainer}
+          style={{ height: `${cardHeight}px` }}
+        >
           {renderContent()}
         </div>
       </section>

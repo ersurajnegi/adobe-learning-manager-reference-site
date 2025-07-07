@@ -6,6 +6,9 @@ import {
 } from '../../../models';
 import styles from './ALMCustomContentBox.module.css';
 import { GetTranslation } from '../../../utils/translationService';
+import ALMWidgetInspectMode from '../../CustomPages/ALMWidgetInspectMode/ALMWidgetInspectMode';
+import { useRef, useState } from 'react';
+import { useCustomPageContextProvider } from '../../../contextProviders/ALMCustomPageProvider';
 
 interface ALMCustomContentBoxProps {
   widget: CustomWidget;
@@ -35,12 +38,31 @@ const ALMCustomContentBox: React.FC<ALMCustomContentBoxProps> = ({
   const title = GetTranslation(`${widget.id}.title`);
   const description = GetTranslation(`${widget.id}.description`);
   const actionText = GetTranslation(`${widget.id}.actionText`);
+  const widgetSection = useRef<HTMLElement>(null);
+  const { clientHeight, clientWidth } = widgetSection.current || {};
+  const { isInspectMode: contextIsInspectMode } = useCustomPageContextProvider();
+  const [isHovered, setIsHovered] = useState(false);
+
+  const changeHoverState = () => {
+    setIsHovered(!isHovered);
+  };
+
   return (
     <section
+      ref={widgetSection}
       id={widget.id}
       className={conatinerClass}
       style={{ height: `${height}px`, backgroundColor: bgColor, backgroundImage }}
+      onMouseEnter={changeHoverState}
+      onMouseLeave={changeHoverState}
     >
+      {contextIsInspectMode && isHovered && (
+        <ALMWidgetInspectMode
+          widget={widget}
+          widgetWidth={clientWidth}
+          widgetHeight={clientHeight}
+        />
+      )}
       {showGradient && <div className={styles.gradient} />}
       <div className={`${styles.contents} ${styles[alignment]}`}>
         {title && <h1 className={styles.title}>{title}</h1>}

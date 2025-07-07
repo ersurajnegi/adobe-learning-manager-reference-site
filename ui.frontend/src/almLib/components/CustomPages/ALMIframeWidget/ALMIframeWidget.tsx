@@ -1,9 +1,11 @@
 /* eslint-disable jsx-a11y/iframe-has-title */
+import { useCustomPageContextProvider } from '../../../contextProviders/ALMCustomPageProvider';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
 import { CustomWidget, IframeWidgetAttributes, PrimeAccount } from '../../../models';
 import { getALMConfig, getTokenForNativeExtensions } from '../../../utils/global';
+import ALMWidgetInspectMode from '../ALMWidgetInspectMode/ALMWidgetInspectMode';
 import styles from './ALMIframeWidget.module.css';
-import { useMemo } from 'react';
+import { useMemo, useRef, useState } from 'react';
 
 interface ALMIframeWidgetProps {
   widget: CustomWidget;
@@ -16,6 +18,15 @@ const ALMIframeWidget: React.FC<ALMIframeWidgetProps> = ({ widget, disableLinks 
   const { attributes } = widget;
   const { url, height } = attributes as IframeWidgetAttributes;
   const config = getALMConfig();
+  const widgetSection = useRef<HTMLElement>(null);
+  const { clientWidth, clientHeight } = widgetSection.current || {};
+  const { isInspectMode: contextIsInspectMode } = useCustomPageContextProvider();
+  const [isHovered, setIsHovered] = useState(false);
+
+  const changeHoverState = () => {
+    setIsHovered(!isHovered);
+  };
+
   const iframeUrl = useMemo(() => {
     if (!url) {
       return '';
@@ -31,7 +42,21 @@ const ALMIframeWidget: React.FC<ALMIframeWidgetProps> = ({ widget, disableLinks 
   }, [url]);
 
   return (
-    <section id={widget.id} className={styles.container} style={{ height: `${height}px` }}>
+    <section
+      id={widget.id}
+      ref={widgetSection}
+      className={styles.container}
+      style={{ height: `${height}px` }}
+      onMouseEnter={changeHoverState}
+      onMouseLeave={changeHoverState}
+    >
+      {contextIsInspectMode && isHovered && (
+        <ALMWidgetInspectMode
+          widget={widget}
+          widgetWidth={clientWidth}
+          widgetHeight={clientHeight}
+        />
+      )}
       <iframe src={iframeUrl} className={styles.iframe} />
     </section>
   );

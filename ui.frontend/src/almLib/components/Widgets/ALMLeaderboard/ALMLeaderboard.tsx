@@ -22,6 +22,8 @@ import ALMStripWidgetHeader from '../../CustomPages/ALMStripWidgetHeader/ALMStri
 import { useWidgetLayout } from '../../../hooks/widgets/useWidgetLayout';
 import { ALMNoAccessContainer } from '../../CustomPages/ALMNoAccessContainer';
 import ALMWidgetLoader from '../../CustomPages/ALMWidgetLoader/ALMWidgetLoader';
+import ALMWidgetInspectMode from '../../CustomPages/ALMWidgetInspectMode/ALMWidgetInspectMode';
+import { useCustomPageContextProvider } from '../../../contextProviders/ALMCustomPageProvider';
 
 const MAX_NUM_COMPETITORS = 5;
 const ALMLeaderboard = (props: any) => {
@@ -396,9 +398,29 @@ const ALMLeaderboard = (props: any) => {
 
   const heading = GetTranslation(`${widgetId}.title`);
   const widgetDescription = GetTranslation(`${widgetId}.description`);
+  const { clientHeight, clientWidth } = sectionRef.current || {};
+  const { isInspectMode: contextIsInspectMode } = useCustomPageContextProvider();
+  const [isHovered, setIsHovered] = useState(false);
+
+  const changeHoverState = () => {
+    setIsHovered(!isHovered);
+  };
 
   return (
-    <section id={widgetId} ref={isCustomPage ? sectionRef : undefined}>
+    <section
+      id={widgetId}
+      className={styles.leaderboardSection}
+      ref={isCustomPage ? sectionRef : undefined}
+      onMouseEnter={changeHoverState}
+      onMouseLeave={changeHoverState}
+    >
+      {isCustomPage && contextIsInspectMode && isHovered && (
+        <ALMWidgetInspectMode
+          widget={widget}
+          widgetWidth={clientWidth}
+          widgetHeight={clientHeight}
+        />
+      )}
       <div style={{ width: `${containerWidth}px` }}>
         <div className={styles.headerContainer}>
           {isCustomPage ? (

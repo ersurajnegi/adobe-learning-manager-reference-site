@@ -109,14 +109,12 @@ const ALMCategoryWidget: React.FC<{
       ref={widgetsection}
       aria-labelledby={nameId}
       id={widget.id}
-      className={`${styles.categoryWidgetContainer} ${contextIsInspectMode && styles.inspectMode}`}
+      className={styles.categoryWidgetContainer}
       onMouseEnter={changeHoverState}
       onMouseLeave={changeHoverState}
     >
-      {contextIsInspectMode && (
+      {contextIsInspectMode && isHovered && (
         <ALMWidgetInspectMode
-          isInspectMode={contextIsInspectMode}
-          isHovered={isHovered}
           widget={widget}
           widgetWidth={categoryWidgetWidth}
           widgetHeight={widgetsection.current?.clientHeight}

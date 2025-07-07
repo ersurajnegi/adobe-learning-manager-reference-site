@@ -337,12 +337,12 @@ const PrimeInstanceCardMobile = (props: any) => {
             })}
           </Button>
           {extension && (
-            <Link
-              UNSAFE_className={styles.extensionLabel}
-              onPress={event => extensionClickHandler(instanceId, event)}
+            <a
+              className={styles.extensionLabel}
+              onClick={event => extensionClickHandler(instanceId, event)}
             >
               {getExtensionLocalizedMetadata?.label}
-            </Link>
+            </a>
           )}
         </Flex>
       </Flex>

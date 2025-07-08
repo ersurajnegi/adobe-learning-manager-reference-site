@@ -33,9 +33,6 @@ const ALMCustomContentBox: React.FC<ALMCustomContentBoxProps> = ({
     bgColor,
   } = attributes as CustomContentBoxWidgetAttributes;
   const conatinerClass = `${styles.container} ${assets.backgroundImage?.contentUrl ? styles.hasImage : ''}`;
-  const backgroundImage = assets.backgroundImage?.contentUrl
-    ? `url("${assets.backgroundImage.contentUrl}")`
-    : '';
 
   const title = GetTranslation(`${widget.id}.title`);
   const description = GetTranslation(`${widget.id}.description`);
@@ -49,12 +46,13 @@ const ALMCustomContentBox: React.FC<ALMCustomContentBoxProps> = ({
     setIsHovered(!isHovered);
   };
 
+  const altText = GetTranslation(`${widget.id}.backgroundAltText`) || '';
   return (
     <section
       ref={widgetSection}
       id={widget.id}
       className={conatinerClass}
-      style={{ height: `${height}px`, backgroundColor: bgColor, backgroundImage }}
+      style={{ height: `${height}px`, backgroundColor: bgColor }}
       onMouseEnter={changeHoverState}
       onMouseLeave={changeHoverState}
     >
@@ -63,6 +61,14 @@ const ALMCustomContentBox: React.FC<ALMCustomContentBoxProps> = ({
           widget={widget}
           widgetWidth={clientWidth}
           widgetHeight={clientHeight}
+        />
+      )}
+      {assets.backgroundImage?.contentUrl && (
+        <img
+          src={assets.backgroundImage.contentUrl}
+          alt={altText}
+          className={styles.backgroundImage}
+          aria-hidden="false"
         />
       )}
       {showGradient && <div className={styles.gradient} />}

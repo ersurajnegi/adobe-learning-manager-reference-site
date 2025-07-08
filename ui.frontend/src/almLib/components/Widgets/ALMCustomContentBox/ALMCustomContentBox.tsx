@@ -28,19 +28,25 @@ const ALMCustomContentBox: React.FC<ALMCustomContentBoxProps> = ({
     bgColor,
   } = attributes as CustomContentBoxWidgetAttributes;
   const conatinerClass = `${styles.container} ${assets.backgroundImage?.contentUrl ? styles.hasImage : ''}`;
-  const backgroundImage = assets.backgroundImage?.contentUrl
-    ? `url("${assets.backgroundImage.contentUrl}")`
-    : '';
 
   const title = GetTranslation(`${widget.id}.title`);
   const description = GetTranslation(`${widget.id}.description`);
   const actionText = GetTranslation(`${widget.id}.actionText`);
+  const altText = GetTranslation(`${widget.id}.backgroundAltText`) || '';
   return (
     <section
       id={widget.id}
       className={conatinerClass}
-      style={{ height: `${height}px`, backgroundColor: bgColor, backgroundImage }}
+      style={{ height: `${height}px`, backgroundColor: bgColor }}
     >
+      {assets.backgroundImage?.contentUrl && (
+        <img
+          src={assets.backgroundImage.contentUrl}
+          alt={altText}
+          className={styles.backgroundImage}
+          aria-hidden="false"
+        />
+      )}
       {showGradient && <div className={styles.gradient} />}
       <div className={`${styles.contents} ${styles[alignment]}`}>
         {title && <h1 className={styles.title}>{title}</h1>}

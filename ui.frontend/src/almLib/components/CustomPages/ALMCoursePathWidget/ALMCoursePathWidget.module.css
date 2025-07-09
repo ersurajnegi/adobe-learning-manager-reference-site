@@ -14,6 +14,7 @@ governing permissions and limitations under the License.
 .stripCardContainer {
   scroll-snap-type: mandatory;
   overflow-x: scroll;
+  overflow-y: hidden;
   -ms-overflow-style: none;
   scrollbar-width: none;
   width: 100%;

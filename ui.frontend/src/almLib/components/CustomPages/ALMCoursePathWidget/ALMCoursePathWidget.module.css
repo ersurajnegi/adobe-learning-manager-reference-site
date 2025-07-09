@@ -56,7 +56,6 @@ governing permissions and limitations under the License.
 
 .loCard {
   width: var(--prime-card-v2-width);
-  height: 300px;
   display: flex;
   flex-direction: column;
   text-align: left;

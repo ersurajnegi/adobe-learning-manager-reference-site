@@ -27,16 +27,15 @@ import ALMStripWidgetHeader from '../ALMStripWidgetHeader/ALMStripWidgetHeader';
 import { GetTranslation } from '../../../utils/translationService';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
 import ALMNoAccessContainer from '../ALMNoAccessContainer/ALMNoAccessContainer';
-import { useSafeCustomPageContext } from '../../../contextProviders/ALMCustomPageProvider';
 import ALMWidgetInspectMode from '../ALMWidgetInspectMode/ALMWidgetInspectMode';
 
 const ALMCoursePathWidget: React.FC<{
   widget: any;
   disableLinks?: boolean;
-}> = ({ widget, disableLinks = false }) => {
+  isInspectMode?: boolean;
+}> = ({ widget, disableLinks = false, isInspectMode = false }) => {
   const { user } = useUserContext() || {};
   const account = user.account as PrimeAccount;
-  const { isInspectMode: contextIsInspectMode } = useSafeCustomPageContext();
   const [isHovered, setIsHovered] = useState(false);
   const widgetsection = useRef<HTMLElement>(null);
 
@@ -198,7 +197,7 @@ const ALMCoursePathWidget: React.FC<{
         onMouseEnter={changeHoverState}
         onMouseLeave={changeHoverState}
       >
-        {contextIsInspectMode && isHovered && (
+        {isInspectMode && isHovered && (
           <ALMWidgetInspectMode
             widget={widget}
             widgetWidth={categoryWidgetWidth}

@@ -35,10 +35,10 @@ import { INSTANCE_CARD_BACKGROUND_SIZE, WAITING } from '../../utils/constants';
 import ALMStripWidgetHeader from '../CustomPages/ALMStripWidgetHeader/ALMStripWidgetHeader';
 import ALMWidgetLoader from '../CustomPages/ALMWidgetLoader/ALMWidgetLoader';
 import ALMWidgetInspectMode from '../CustomPages/ALMWidgetInspectMode/ALMWidgetInspectMode';
-import { useSafeCustomPageContext } from '../../contextProviders/ALMCustomPageProvider';
+import { useWidgetInspectMode } from '../../hooks/customPages/useALMInspectMode';
 
 const CalendarWidget = (props: any) => {
-  const { widget, doRefresh, disableLinks = false } = props;
+  const { widget, doRefresh, disableLinks = false, isInspectMode = false } = props;
   const DAYS_IN_A_YEAR = 365;
   const cardHeight = CARD_HEIGHT;
   const CALENDAR_VIEWS = {
@@ -1282,9 +1282,9 @@ const CalendarWidget = (props: any) => {
   const calendarStr = GetTranslation('calendar');
   const heading = GetTranslation(`${widgetId}.title`);
   const widgetDescription = GetTranslation(`${widgetId}.description`);
-  const { clientWidth, clientHeight } = calendarContainerRef.current || {};
-  const { isInspectMode: contextIsInspectMode } = useSafeCustomPageContext();
-  const [isHovered, setIsHovered] = useState(false);
+  const { isHovered, clientWidth, clientHeight, changeHoverState } = useWidgetInspectMode({
+    sectionRef: calendarContainerRef,
+  });
 
   const renderContent = () => {
     if (fetchingData) {
@@ -1295,10 +1295,6 @@ const CalendarWidget = (props: any) => {
       );
     }
     return isSingleCalender ? renderSingleViewCalendar() : renderDoubleViewCalendar();
-  };
-
-  const changeHoverState = () => {
-    setIsHovered(!isHovered);
   };
 
   return (
@@ -1312,7 +1308,7 @@ const CalendarWidget = (props: any) => {
       >
         {isCustomPage ? (
           <div>
-            {contextIsInspectMode && isHovered && (
+            {isInspectMode && isHovered && (
               <ALMWidgetInspectMode
                 widget={widget}
                 widgetWidth={clientWidth}

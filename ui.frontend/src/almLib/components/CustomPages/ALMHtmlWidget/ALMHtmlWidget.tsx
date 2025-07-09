@@ -5,14 +5,14 @@ import { useScriptExecution } from '../../../hooks/widgets/useScriptExecution';
 // @ts-ignore
 import DOMPurify from 'dompurify';
 import ALMWidgetInspectMode from '../ALMWidgetInspectMode/ALMWidgetInspectMode';
-import { useSafeCustomPageContext } from '../../../contextProviders/ALMCustomPageProvider';
 import styles from './ALMHtmlWidget.module.css';
 
 type ALMHtmlWidgetProps = {
   widget: CustomWidget;
+  isInspectMode?: boolean;
 };
 
-const ALMHtmlWidget: React.FC<ALMHtmlWidgetProps> = ({ widget }) => {
+const ALMHtmlWidget: React.FC<ALMHtmlWidgetProps> = ({ widget, isInspectMode = false }) => {
   const {
     html = '',
     css = '',
@@ -28,7 +28,6 @@ const ALMHtmlWidget: React.FC<ALMHtmlWidgetProps> = ({ widget }) => {
 
   const sanitizedHtml = useMemo(() => DOMPurify.sanitize(html), [html]);
   const { clientWidth, clientHeight } = widgetSection.current || {};
-  const { isInspectMode: contextIsInspectMode } = useSafeCustomPageContext();
   useStyleInjection(css, widget.id);
   useScriptExecution(javascript, widget.id);
 
@@ -39,7 +38,7 @@ const ALMHtmlWidget: React.FC<ALMHtmlWidgetProps> = ({ widget }) => {
       onMouseEnter={changeHoverState}
       onMouseLeave={changeHoverState}
     >
-      {contextIsInspectMode && isHovered && (
+      {isInspectMode && isHovered && (
         <ALMWidgetInspectMode
           widget={widget}
           widgetWidth={clientWidth}

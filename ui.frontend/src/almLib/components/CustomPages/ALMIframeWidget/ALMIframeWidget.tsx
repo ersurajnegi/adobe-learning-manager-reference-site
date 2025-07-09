@@ -1,5 +1,5 @@
 /* eslint-disable jsx-a11y/iframe-has-title */
-import { useSafeCustomPageContext } from '../../../contextProviders/ALMCustomPageProvider';
+import { useCustomPageContextProvider } from '../../../contextProviders/ALMCustomPageProvider';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
 import { CustomWidget, IframeWidgetAttributes, PrimeAccount } from '../../../models';
 import { getALMConfig, getTokenForNativeExtensions } from '../../../utils/global';
@@ -10,9 +10,14 @@ import { useMemo, useRef, useState } from 'react';
 interface ALMIframeWidgetProps {
   widget: CustomWidget;
   disableLinks?: boolean;
+  isInspectMode?: boolean;
 }
 
-const ALMIframeWidget: React.FC<ALMIframeWidgetProps> = ({ widget, disableLinks = false }) => {
+const ALMIframeWidget: React.FC<ALMIframeWidgetProps> = ({
+  widget,
+  disableLinks = false,
+  isInspectMode = false,
+}) => {
   const { user } = useUserContext() || {};
   const account = user.account as PrimeAccount;
   const { attributes } = widget;
@@ -20,7 +25,6 @@ const ALMIframeWidget: React.FC<ALMIframeWidgetProps> = ({ widget, disableLinks 
   const config = getALMConfig();
   const widgetSection = useRef<HTMLElement>(null);
   const { clientWidth, clientHeight } = widgetSection.current || {};
-  const { isInspectMode: contextIsInspectMode } = useSafeCustomPageContext();
   const [isHovered, setIsHovered] = useState(false);
 
   const changeHoverState = () => {
@@ -50,7 +54,7 @@ const ALMIframeWidget: React.FC<ALMIframeWidgetProps> = ({ widget, disableLinks 
       onMouseEnter={changeHoverState}
       onMouseLeave={changeHoverState}
     >
-      {contextIsInspectMode && isHovered && (
+      {isInspectMode && isHovered && (
         <ALMWidgetInspectMode
           widget={widget}
           widgetWidth={clientWidth}

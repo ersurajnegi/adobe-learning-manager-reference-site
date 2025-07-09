@@ -23,12 +23,18 @@ import { useWidgetLayout } from '../../../hooks/widgets/useWidgetLayout';
 import { ALMNoAccessContainer } from '../../CustomPages/ALMNoAccessContainer';
 import ALMWidgetLoader from '../../CustomPages/ALMWidgetLoader/ALMWidgetLoader';
 import ALMWidgetInspectMode from '../../CustomPages/ALMWidgetInspectMode/ALMWidgetInspectMode';
-import { useSafeCustomPageContext } from '../../../contextProviders/ALMCustomPageProvider';
+import { useWidgetInspectMode } from '../../../hooks/customPages/useALMInspectMode';
+import { useCustomPageContextProvider } from '../../../contextProviders/ALMCustomPageProvider';
 
 const MAX_NUM_COMPETITORS = 5;
 
 const ALMLeaderboard = (props: any) => {
-  const { widget, doRefresh, disableLinks = false } = props;
+  const {
+    widget,
+    doRefresh,
+    disableLinks = false,
+    isInspectMode: isInspectModeProp = false,
+  } = props;
   const { user } = useUserContext() || {};
   const isCustomPage = getIsCustomPage();
 
@@ -399,13 +405,9 @@ const ALMLeaderboard = (props: any) => {
 
   const heading = GetTranslation(`${widgetId}.title`);
   const widgetDescription = GetTranslation(`${widgetId}.description`);
-  const { clientHeight, clientWidth } = sectionRef.current || {};
-  const { isInspectMode: contextIsInspectMode } = useSafeCustomPageContext();
-  const [isHovered, setIsHovered] = useState(false);
-
-  const changeHoverState = () => {
-    setIsHovered(!isHovered);
-  };
+  const { isHovered, clientWidth, clientHeight, changeHoverState } = useWidgetInspectMode({
+    sectionRef,
+  });
 
   return (
     <section
@@ -415,7 +417,7 @@ const ALMLeaderboard = (props: any) => {
       onMouseEnter={changeHoverState}
       onMouseLeave={changeHoverState}
     >
-      {isCustomPage && contextIsInspectMode && isHovered && (
+      {isCustomPage && isInspectModeProp && isHovered && (
         <ALMWidgetInspectMode
           widget={widget}
           widgetWidth={clientWidth}

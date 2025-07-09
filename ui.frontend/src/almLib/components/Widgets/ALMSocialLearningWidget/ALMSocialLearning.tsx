@@ -34,7 +34,7 @@ import { PrimeAccount } from '../../../models/PrimeModels';
 import ALMNoAccessContainer from '../../CustomPages/ALMNoAccessContainer/ALMNoAccessContainer';
 import ALMWidgetLoader from '../../CustomPages/ALMWidgetLoader/ALMWidgetLoader';
 import ALMWidgetInspectMode from '../../CustomPages/ALMWidgetInspectMode/ALMWidgetInspectMode';
-import { useSafeCustomPageContext } from '../../../contextProviders/ALMCustomPageProvider';
+import { useWidgetInspectMode } from '../../../hooks/customPages/useALMInspectMode';
 
 const secondsInSevenDays = 604800;
 const HEADER_WIDTH_WITHOUT_EXPLORE_BTN = 230;
@@ -48,7 +48,7 @@ const ALMSocialLearning = (props: any) => {
     return isCustomPage ? <ALMNoAccessContainer isLoading={false} /> : null;
   }
 
-  const { widget, disableLinks = false } = props;
+  const { widget, disableLinks = false, isInspectMode = false } = props;
   const { posts, showExploreBox, emptyView, fetchingData } = useSocialLearning();
   const { containerWidth, widgetId, sectionRef } = useWidgetLayout({ widget });
 
@@ -251,13 +251,9 @@ const ALMSocialLearning = (props: any) => {
     return emptyView ? renderEmptyCard() : renderPosts();
   };
 
-  const { clientHeight, clientWidth } = sectionRef.current || {};
-  const { isInspectMode: contextIsInspectMode } = useSafeCustomPageContext();
-  const [isHovered, setIsHovered] = useState(false);
-
-  const changeHoverState = () => {
-    setIsHovered(!isHovered);
-  };
+  const { isHovered, clientWidth, clientHeight, changeHoverState } = useWidgetInspectMode({
+    sectionRef,
+  });
 
   return (
     <section
@@ -267,7 +263,7 @@ const ALMSocialLearning = (props: any) => {
       onMouseEnter={changeHoverState}
       onMouseLeave={changeHoverState}
     >
-      {isCustomPage && contextIsInspectMode && isHovered && (
+      {isCustomPage && isInspectMode && isHovered && (
         <ALMWidgetInspectMode
           widget={widget}
           widgetWidth={clientWidth}

@@ -396,6 +396,48 @@ const defaultAccountTerminologies = [
     name: 'Social',
     pluralName: 'Social',
   },
+  {
+    entityType: 'CATEGORY',
+    locale: 'en-US',
+    name: 'Category',
+    pluralName: 'Categories',
+  },
+  {
+    entityType: 'COURSE_PATH',
+    locale: 'en-US',
+    name: 'Course Path',
+    pluralName: 'Course Paths',
+  },
+  {
+    entityType: 'CUSTOM_CONTENT_BOX',
+    locale: 'en-US',
+    name: 'Custom Content Box',
+    pluralName: 'Custom Content Boxes',
+  },
+  {
+    entityType: 'HTML_WIDGET',
+    locale: 'en-US',
+    name: 'HTML Widget',
+    pluralName: 'HTML Widgets',
+  },
+  {
+    entityType: 'COMPLIANCE',
+    locale: 'en-US',
+    name: 'Compliance',
+    pluralName: 'Compliance',
+  },
+  {
+    entityType: 'IFRAME',
+    locale: 'en-US',
+    name: 'Iframe',
+    pluralName: 'Iframes',
+  },
+  {
+    entityType: 'CALENDAR',
+    locale: 'en-US',
+    name: 'Calendar',
+    pluralName: 'Calendar',
+  },
 ] as PrimeAccountTerminology[];
 
 export const formatMap: any = {

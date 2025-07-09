@@ -1,6 +1,5 @@
 import React, { useContext, useMemo } from 'react';
 import { CustomPageConfig, Column, WidgetMap } from '../models';
-import { getIsCustomPage } from '../utils/widgets/utils';
 
 /**
  * Props for the CustomPageContext
@@ -54,26 +53,6 @@ export const useCustomPageContextProvider = () => {
   }
 
   return context;
-};
-
-/**
- * Safe hook to access the CustomPage context
- * This hook can be used in components that may or may not be within a CustomPageProvider
- * @returns The CustomPage context value or default values if not in custom page context
- */
-export const useSafeCustomPageContext = () => {
-  const isCustomPage = getIsCustomPage();
-
-  if (!isCustomPage) {
-    return { isInspectMode: false };
-  }
-
-  try {
-    return useCustomPageContextProvider();
-  } catch (error) {
-    // If the hook is not available (not in custom page context), return default values
-    return { isInspectMode: false };
-  }
 };
 
 export { type CustomPageContextProps, type RenderWidget, CustomPageProvider };

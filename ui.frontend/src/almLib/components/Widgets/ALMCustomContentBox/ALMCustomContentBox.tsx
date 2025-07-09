@@ -7,9 +7,9 @@ import {
 import styles from './ALMCustomContentBox.module.css';
 import { GetTranslation } from '../../../utils/translationService';
 import ALMWidgetInspectMode from '../../CustomPages/ALMWidgetInspectMode/ALMWidgetInspectMode';
-import { useRef, useState } from 'react';
-import { useSafeCustomPageContext } from '../../../contextProviders/ALMCustomPageProvider';
-import { getIsCustomPage } from '../../../utils/widgets/utils';
+import { useWidgetInspectMode } from '../../../hooks/customPages/useALMInspectMode';
+import { useRef } from 'react';
+import { useCustomPageContextProvider } from '../../../contextProviders/ALMCustomPageProvider';
 
 interface ALMCustomContentBoxProps {
   widget: CustomWidget;
@@ -38,13 +38,10 @@ const ALMCustomContentBox: React.FC<ALMCustomContentBoxProps> = ({
   const description = GetTranslation(`${widget.id}.description`);
   const actionText = GetTranslation(`${widget.id}.actionText`);
   const widgetSection = useRef<HTMLElement>(null);
-  const { clientHeight, clientWidth } = widgetSection.current || {};
-  const { isInspectMode: contextIsInspectMode } = useSafeCustomPageContext();
-  const [isHovered, setIsHovered] = useState(false);
-
-  const changeHoverState = () => {
-    setIsHovered(!isHovered);
-  };
+  const { isInspectMode } = useCustomPageContextProvider();
+  const { isHovered, clientWidth, clientHeight, changeHoverState } = useWidgetInspectMode({
+    sectionRef: widgetSection,
+  });
 
   const altText = GetTranslation(`${widget.id}.backgroundAltText`) || '';
   return (
@@ -56,7 +53,7 @@ const ALMCustomContentBox: React.FC<ALMCustomContentBoxProps> = ({
       onMouseEnter={changeHoverState}
       onMouseLeave={changeHoverState}
     >
-      {contextIsInspectMode && isHovered && (
+      {isInspectMode && isHovered && (
         <ALMWidgetInspectMode
           widget={widget}
           widgetWidth={clientWidth}

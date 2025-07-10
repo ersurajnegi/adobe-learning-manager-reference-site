@@ -509,6 +509,33 @@ governing permissions and limitations under the License.
   padding: 0;
 }
 
+/* Wrapper for icon and badge */
+.downloadIconWrapper {
+  position: relative;
+  display: inline-block;
+}
+
+.downloadCompletedIcon {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  transform: translate(80%, 50%);
+  background-color: var(--prime-color-white);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.1em;
+  height: 1.1em;
+  box-shadow: 0 0 2px rgba(0,0,0,0.08);
+  z-index: 2;
+}
+.downloadCompletedIcon svg {
+  width: 0.9em;
+  height: 0.9em;
+  fill: var(--prime-success-color);
+}
+
 @media screen and (max-width: 450px) {
   .container .commonContainer {
     padding-bottom: 10px;

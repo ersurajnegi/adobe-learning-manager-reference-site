@@ -28,10 +28,9 @@ import { AlertType } from '../../../common/Alert/AlertDialog';
 import { useAlert } from '../../../common/Alert/useAlert';
 import { ALMStarRating } from '../../ALMRatings';
 import styles from './PrimeTrainingOverviewHeader.module.css';
-import { SHARE_ICON, DOWNLOAD_ICON } from '../../../utils/inline_svg';
+import { SHARE_ICON } from '../../../utils/inline_svg';
 import Link from '@spectrum-icons/workflow/Link';
 import Email from '@spectrum-icons/workflow/Email';
-import Close from '@spectrum-icons/workflow/Close';
 import BookmarkSingleOutline from '@spectrum-icons/workflow/BookmarkSingleOutline';
 import BookmarkSingle from '@spectrum-icons/workflow/BookmarkSingle';
 import { PrimeLearningObject, PrimeLoInstanceSummary } from '../../../models/PrimeModels';
@@ -66,13 +65,6 @@ import { ratingFormatter } from '../../Catalog/PrimeTrainingCardV2/PrimeTraining
 import { useUserContext } from '../../../contextProviders/userContextProvider';
 import { getBreadcrumbPath } from '../../../utils/breadcrumbUtils';
 import { useDeviceTypeContext } from '../../../contextProviders/DeviceContextProvider';
-import store from '../../../../store/APIStore';
-import {
-  getDownloadLinks,
-  sendDownloadContentEvent,
-  showDownloadButton,
-} from '../../../utils/mobileAppUtils/downloadUtils';
-import { AppMode, DownloadStatus } from '../../../utils/mobileAppUtils/appConstants';
 interface trainingOverviewProps {
   format: string;
   title: string;
@@ -438,89 +430,6 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
     );
   };
 
-  const isLoadedInsideMobileApp = (mode: string) => {
-    return AppMode.INSIDEAPP === mode;
-  };
-
-  const downloadIconDisplay = () => {
-    const state = store.getState();
-    const lo = training;
-    if (
-      !account.enableOffline ||
-      !isLoadedInsideMobileApp(state.appState.appMode) ||
-      enrollment === null ||
-      (enrollment && !['ENROLLED', 'COMPLETED', 'STARTED'].includes(enrollment.state))
-    ) {
-      return '';
-    }
-    if (!showDownloadButton(account, lo, trainingInstance)) {
-      return '';
-    }
-    const downloadProgress = state.appState.downloadProgress?.find(item => item.loId === lo.id);
-    let downloadProgressValue = downloadProgress ? downloadProgress.downloadProgressValue || 0 : 0;
-    const downloadStatus = downloadProgress ? downloadProgress.downloadStatus : '';
-    const isButtonDisabled =
-      (downloadStatus && downloadStatus === DownloadStatus.STARTED) ||
-      (downloadProgressValue > 0 && downloadProgressValue < 100)
-        ? true
-        : false;
-    const downloadCompleted =
-      downloadStatus === DownloadStatus.COMPLETED || downloadProgressValue === 100 ? true : false;
-    if (downloadCompleted) {
-      downloadProgressValue = 100;
-    }
-    return (
-      <button
-        onClick={() => downloadHandler(downloadCompleted)}
-        disabled={isButtonDisabled}
-        className={styles.shareButton}
-      >
-        <span className={styles.xshareIcon}>Download Training</span>
-      </button>
-    );
-  };
-
-  const downloadHandler = async (downloadCompleted: boolean) => {
-    const localizedData = getPreferredLocalizedMetadata(training.localizedMetadata, locale);
-    const loName = localizedData.name;
-    await startDownload();
-    // TODO: dialogs
-    // if (downloadCompleted) {
-    //   store.dispatch({
-    //     type: ActionTypes.SHOW_CONFIRMATION_DIALOG,
-    //     elementName: ElementAccessibility.DIALOG,
-    //     confirmationType: ConfirmationDialogType.DELETE_DOWNLOAD,
-    //     title: i18n(state.locale).DELETE_LABEL,
-    //     message1: i18NStr(state.locale, "NATIVE_APP_DELETE_DOWNLOAD_MESSAGE", [loName]),
-    //     primaryButtonLabel: i18n(state.locale).OK,
-    //     secondaryButtonLabel: i18n(state.locale).CANCEL,
-    //   });
-    // } else {
-    //   store.dispatch({
-    //     type: ActionTypes.SHOW_CONFIRMATION_DIALOG,
-    //     elementName: ElementAccessibility.DIALOG,
-    //     confirmationType: ConfirmationDialogType.START_DOWNLOAD,
-    //     title: i18n(state.locale).DOWNLOAD_TITLE,
-    //     message1: i18NStr(state.locale, "NATIVE_APP_START_DOWNLOAD_MESSAGE", [loName]),
-    //     primaryButtonLabel: i18n(state.locale).OK,
-    //     secondaryButtonLabel: i18n(state.locale).CANCEL,
-    //   });
-    // }
-  };
-
-  const startDownload = async (): Promise<void> => {
-    const state = store.getState();
-    const instanceId = trainingInstance?.id;
-    getDownloadLinks(training, instanceId || '').then(offlineLinks => {
-      sendDownloadContentEvent(offlineLinks);
-      // store.dispatch({
-      //   type: ActionTypes.HIDE_CONFIRMATION_DIALOG,
-      // });
-      // showMessageBox(i18n(state.locale).DOWNLOAD_STARTED_TEXT, FeedbackType.SUCCESS, store, 4000);
-      console.log('Download started');
-    });
-  };
-
   const primaryEnrollment = training.enrollment;
   const hasMultipleInstances = !hasSingleActiveInstance(training);
 
@@ -677,7 +586,6 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
               {getBookMarkIcon}
             </button>
           )}
-          <div>{downloadIconDisplay()}</div>
           <div ref={menuRef} className={`${styles.xshare}`}>
             {shareButtonDisplay()}
           </div>

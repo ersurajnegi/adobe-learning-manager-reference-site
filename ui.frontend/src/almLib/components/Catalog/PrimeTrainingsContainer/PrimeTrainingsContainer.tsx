@@ -56,6 +56,8 @@ const PrimeTrainingsContainer: React.FC<{
   updateLearningObject: (loId: string) => Promise<PrimeLearningObject | Error>;
   isloading: boolean;
   removeTrainingFromListById: (loId: string) => void;
+  addBookmarkHandler: (loId: string) => void;
+  removeBookmarkHandler: (loId: string) => void;
 }> = ({
   trainings,
   loadMoreTraining,
@@ -70,6 +72,8 @@ const PrimeTrainingsContainer: React.FC<{
   updateLearningObject,
   isloading,
   removeTrainingFromListById,
+  addBookmarkHandler,
+  removeBookmarkHandler,
 }) => {
   const { formatMessage } = useIntl();
   const elementRef = useRef(null);
@@ -151,6 +155,9 @@ const PrimeTrainingsContainer: React.FC<{
                 showPrice={canShowPrice(training, account)}
                 handleL1FeedbackLaunch={handleL1FeedbackLaunch}
                 removeTrainingFromListById={removeTrainingFromListById}
+                showBookmark={true}
+                handleAddBookmark={addBookmarkHandler}
+                handleRemoveBookmark={removeBookmarkHandler}
               />
             </li>
           );

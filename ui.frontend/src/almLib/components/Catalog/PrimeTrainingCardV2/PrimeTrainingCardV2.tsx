@@ -140,6 +140,7 @@ const PrimeTrainingCardV2: React.FC<{
   handleL1FeedbackLaunch: Function;
   removeTrainingFromListById?: Function;
   disableLinks?: boolean;
+  isAuthorPage?: boolean;
 }> = ({
   widget,
   training,
@@ -171,6 +172,7 @@ const PrimeTrainingCardV2: React.FC<{
   handleL1FeedbackLaunch,
   removeTrainingFromListById,
   disableLinks = false,
+  isAuthorPage = false,
 }) => {
   const { format, type, skillNames, name, description, cardBgStyle, enrollment, overview } =
     useTrainingCard(training);
@@ -917,6 +919,11 @@ const PrimeTrainingCardV2: React.FC<{
             style={{ ...cardBgStyle }}
             data-automationid={`${name}-imageContainer`}
           >
+            {enrollment && (
+              <div className={styles.enrolledTag} data-automationid={`${name}-enrolledTag`}>
+                Enrolled
+              </div>
+            )}
             {showFormatInfo && formatLabel && (
               <div className={styles.loFormat} data-automationid={`${name}-format`}>
                 {formatLabel}
@@ -1023,7 +1030,7 @@ const PrimeTrainingCardV2: React.FC<{
           </div>
           {/* Title Row Ends */}
           {/* Author Row Starts */}
-          {showAuthorNameInfo && (
+          {showAuthorNameInfo && !isAuthorPage && (
             <div className={styles.authorContainer}>
               {!isJobAid && showAuthorInfo && authorName && (
                 <span

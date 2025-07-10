@@ -49,7 +49,6 @@ import {
   isAnnouncementRecoUGWLinkEnable,
   showActionElement,
   showAuthorInfo,
-  showBookmark,
   showDontRecommend,
   showEffectivenessIndex,
   showPRLInfo,
@@ -833,7 +832,7 @@ const ALMPrimeStrip = (props: any) => {
         training={item}
         showProgressBar={showProgressBar(item)}
         showDontRecommend={showDontRecommend(widget, account)}
-        showBookmark={showBookmark(widget)}
+        showBookmark={true}
         showSkills={showSkills(widget)}
         showPRLInfo={showPRLInfo(widget)}
         showRating={showRating(item, account)}

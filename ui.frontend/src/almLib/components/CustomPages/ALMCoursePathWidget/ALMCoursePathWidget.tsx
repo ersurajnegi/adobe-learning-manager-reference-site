@@ -6,7 +6,6 @@ import styles from './ALMCoursePathWidget.module.css';
 import PrimeTrainingCardV2 from '../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2';
 import {
   showAuthorInfo,
-  showBookmark,
   showEffectivenessIndex,
   showPRLInfo,
   showProgressBar,
@@ -142,7 +141,6 @@ const ALMCoursePathWidget: React.FC<{
         training={item}
         showProgressBar={showProgressBar(item)}
         showDontRecommend={false}
-        showBookmark={showBookmark(widget)}
         showSkills={showSkills(widget)}
         showPRLInfo={showPRLInfo(widget)}
         showRating={showRating(item, account)}

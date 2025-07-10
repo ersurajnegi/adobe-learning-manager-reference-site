@@ -603,6 +603,26 @@ governing permissions and limitations under the License.
   background: var(--prime-color-neutral-4);
 }
 
+.enrolledTag {
+  position: absolute;
+  left: 8px;
+  bottom: 16px;
+  background: var(--prime-color-white);
+  color: var(--prime-color-black);
+  font-size: var(--prime-font-size-12);
+  font-weight: var(--prime-font-weight-500);
+  border-radius: 4px;
+  padding: 4px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px var(--prime-color-box-shadow);
+  z-index: 2;
+  opacity: 0.95;
+  width: 62px;
+  height: 24px;
+}
+
 @-webkit-keyframes lo-card-spin {
   0% {
     -webkit-transform: rotate(0deg);

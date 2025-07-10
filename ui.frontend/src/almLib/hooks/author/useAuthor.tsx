@@ -12,7 +12,7 @@ governing permissions and limitations under the License.
 import { useCallback, useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import APIServiceInstance from '../../common/APIService';
-import { PrimeLearningObject, PrimeUser } from '../../models/PrimeModels';
+import { PrimeLearningObject, PrimeRecommendation, PrimeUser } from '../../models/PrimeModels';
 import {
   loadTrainings,
   paginateTrainings,
@@ -27,6 +27,7 @@ import { JsonApiParse } from '../../utils/jsonAPIAdapter';
 import { GetTranslation } from '../../utils/translationService';
 import { INTERNAL_STR, SORT_RECENTLY_PUBLISHED_PARAM } from '../../utils/constants';
 import { Light } from 'three';
+import { getItemIndexFromList } from '../../components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper';
 
 export const useAuthor = (authorId: string, authorType: string) => {
   const [state, setState] = useState<{
@@ -141,6 +142,50 @@ export const useAuthor = (authorId: string, authorType: string) => {
     [dispatch, next]
   );
 
+  const addBookmarkHandler = useCallback(
+    async (loId: string) => {
+      try {
+        await RestAdapter.post({
+          url: `${getALMConfig().primeApiURL}/learningObjects/${loId}/bookmark`,
+          method: 'POST',
+        });
+        const list = [...trainings!];
+        const index = getItemIndexFromList(list, loId, true);
+        if (index !== -1) {
+          (list[index] as PrimeLearningObject).isBookmarked = true;
+        }
+
+        const updatedTrainingList = [...list];
+        dispatch(updateTrainingsAuthor({ trainings: updatedTrainingList }));
+      } catch {
+        throw new Error();
+      }
+    },
+    [trainings, dispatch]
+  );
+
+  const removeBookmarkHandler = useCallback(
+    async (loId: string) => {
+      try {
+        await RestAdapter.delete({
+          url: `${getALMConfig().primeApiURL}/learningObjects/${loId}/bookmark`,
+          method: 'DELETE',
+        });
+        const list = [...trainings!];
+        const index = getItemIndexFromList(list, loId, true);
+        if (index !== -1) {
+          (list[index] as PrimeLearningObject).isBookmarked = false;
+        }
+
+        const updatedTrainingList = [...list];
+        dispatch(updateTrainingsAuthor({ trainings: updatedTrainingList }));
+      } catch {
+        throw new Error();
+      }
+    },
+    [trainings, dispatch]
+  );
+
   return {
     trainings,
     totalTrainings,
@@ -152,5 +197,7 @@ export const useAuthor = (authorId: string, authorType: string) => {
     hasMoreItems: Boolean(next),
     fetchTrainings,
     authorDetails,
+    addBookmarkHandler,
+    removeBookmarkHandler,
   };
 };

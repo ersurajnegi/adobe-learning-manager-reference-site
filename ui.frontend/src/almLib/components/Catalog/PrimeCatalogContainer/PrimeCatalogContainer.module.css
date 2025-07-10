@@ -117,7 +117,7 @@ governing permissions and limitations under the License.
 .catalogDescription {
   font-size: var(--prime-font-size-14);
   letter-spacing: 0;
-  padding-right: 8px;
+  padding-right: 1rem;
 }
 .searchLink {
   font-size: var(--prime-font-size-16);

@@ -23,6 +23,7 @@ import {
   PrimeLearningObject,
   PrimeLearningObjectInstance,
   PrimeResource,
+  PrimeUser,
 } from '../../models';
 import store from '../../../store/APIStore';
 import { getALMConfig, getALMObject } from '../global';
@@ -289,9 +290,10 @@ export function generateResourceLinksForLP(
 
 export function generatePlayerLinksForCourse(
   lo: PrimeLearningObject,
-  instanceId: string | undefined
+  instanceId: string | undefined,
+  userId: string,
+  accountId: string
 ): Array<string> {
-  const state = store.getState();
   const loInstance = lo.instances?.find(instance => instance.id === instanceId);
   const loId = lo.id;
   let courseId = '';
@@ -302,9 +304,7 @@ export function generatePlayerLinksForCourse(
   const loResources = loInstance?.loResources;
   //   TODO: notes
   //   const notes = state.learningObject.notes;
-  const hostName = getALMConfig().almBaseURL;
-  const userId = state.user.id;
-  const accountId = state.account.id;
+  const hostName = getALMConfig().primeApiURL;
   let playerLinks: string[] = [];
   playerLinks.push(`${hostName}/${PLAYER_API_CONSTS.LO_INFO}`.replace('{loId}', loId)); // 5
   playerLinks.push(`${hostName}/${PLAYER_API_CONSTS.LO_INFO_PREVIEW}`.replace('{loId}', loId)); // 6
@@ -431,8 +431,11 @@ export function generatePlayerLinksForCourse(
   return playerLinks;
 }
 
-export function generatePlayerLinksForLP(lo: PrimeLearningObject): Array<string> {
-  const state = store.getState();
+export function generatePlayerLinksForLP(
+  lo: PrimeLearningObject,
+  userId: string,
+  accountId: string
+): Array<string> {
   const loId = lo.id;
   const hostName = getALMConfig().almBaseURL;
   let playerLinks: string[] = [];
@@ -453,10 +456,10 @@ export function generatePlayerLinksForLP(lo: PrimeLearningObject): Array<string>
     for (let i = 0; i < subLOs.length; i++) {
       const subLo = subLOs[i];
       if (subLo.loType === LO_TYPES.LEARNING_PROGRAM || subLo.loType === LO_TYPES.CERTIFICATION) {
-        playerLinks = playerLinks.concat(generatePlayerLinksForLP(subLo));
+        playerLinks = playerLinks.concat(generatePlayerLinksForLP(subLo, userId, accountId));
       } else if (subLo.loType === LO_TYPES.COURSE) {
         playerLinks = playerLinks.concat(
-          generatePlayerLinksForCourse(subLo, subLo.enrollment?.loInstance?.id)
+          generatePlayerLinksForCourse(subLo, subLo.enrollment?.loInstance?.id, userId, accountId)
         );
       }
     }
@@ -516,7 +519,8 @@ export async function validateUrls(urls: string[]): Promise<boolean> {
 
 export async function getDownloadLinks(
   lo: PrimeLearningObject,
-  instanceId: string
+  instanceId: string,
+  user: PrimeUser
 ): Promise<OfflineLink[]> {
   let downloadLinks: string[] = [];
   let resourceLinks: OfflineResource[] = [];
@@ -525,12 +529,12 @@ export async function getDownloadLinks(
   if (lo.loType === LO_TYPES.LEARNING_PROGRAM || lo.loType === LO_TYPES.CERTIFICATION) {
     downloadLinks = await generateDownloadLinksForLP(lo, instanceId);
     resourceLinks = generateResourceLinksForLP(lo, instanceId);
-    playerLinks = generatePlayerLinksForLP(lo);
+    playerLinks = generatePlayerLinksForLP(lo, user.id, user.account.id);
     imageLinks = generateImageLinksForLP(lo, instanceId);
   } else if (lo.loType === LO_TYPES.COURSE) {
     downloadLinks = await generateDownloadLinksForCourse(lo, instanceId);
     resourceLinks = generateResourceLinksForCourse(lo, instanceId);
-    playerLinks = generatePlayerLinksForCourse(lo, instanceId);
+    playerLinks = generatePlayerLinksForCourse(lo, instanceId, user.id, user.account.id);
     imageLinks = generateImageLinksForCourse(lo, instanceId);
   }
 

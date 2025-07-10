@@ -141,7 +141,6 @@ const ALMCoursePathWidget: React.FC<{
         training={item}
         showProgressBar={showProgressBar(item)}
         showDontRecommend={false}
-        showBookmark={true}
         showSkills={showSkills(widget)}
         showPRLInfo={showPRLInfo(widget)}
         showRating={showRating(item, account)}

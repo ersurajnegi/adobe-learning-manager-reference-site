@@ -115,7 +115,6 @@ const PrimeTrainingCardV2: React.FC<{
   almDomain?: string;
   showProgressBar?: boolean;
   showDontRecommend?: boolean;
-  showBookmark?: boolean;
   showSkills?: boolean;
   showPRLInfo?: boolean;
   showRating?: boolean;
@@ -147,7 +146,6 @@ const PrimeTrainingCardV2: React.FC<{
   account,
   showProgressBar,
   showDontRecommend,
-  showBookmark,
   showSkills,
   showPRLInfo,
   showRating,
@@ -210,16 +208,16 @@ const PrimeTrainingCardV2: React.FC<{
   const templateConfig = JSON.parse(account?.templatesConfig || '{}') as PrimeTemplateConfig;
 
   const {
-    showSkillsInfo,
-    showRatingInfo,
-    showFormatInfo,
-    showDurationInfo,
-    showEnrollAction,
-    showAddToMyLearningAction,
-    showPublishedDueDateInfo,
-    showDescriptionInfo,
-    showAuthorNameInfo,
-    showSaveAction,
+    showSkillsInfo = true,
+    showRatingInfo = true,
+    showFormatInfo = true,
+    showDurationInfo = true,
+    showEnrollAction = true,
+    showAddToMyLearningAction = true,
+    showPublishedDueDateInfo = true,
+    showDescriptionInfo = true,
+    showAuthorNameInfo = true,
+    showSaveAction = true,
   } = templateConfig?.loCardConfig || {};
 
   const formatLabel = useMemo(() => {
@@ -919,9 +917,9 @@ const PrimeTrainingCardV2: React.FC<{
             style={{ ...cardBgStyle }}
             data-automationid={`${name}-imageContainer`}
           >
-            {enrollment && (
+            {enrollment && !showActionButton && (
               <div className={styles.enrolledTag} data-automationid={`${name}-enrolledTag`}>
-                Enrolled
+                {GetTranslation('alm.catalog.filter.enrolled')}
               </div>
             )}
             {showFormatInfo && formatLabel && (
@@ -1026,7 +1024,7 @@ const PrimeTrainingCardV2: React.FC<{
             </a>
             {isJobAid && jobAidIconTemplate()}
             {showAddToMyLearningAction && !isJobAid && !enrollment && getIconTemplate()}
-            {showSaveAction && showBookmark && showBookmarkHTML()}
+            {showSaveAction && showBookmarkHTML()}
           </div>
           {/* Title Row Ends */}
           {/* Author Row Starts */}

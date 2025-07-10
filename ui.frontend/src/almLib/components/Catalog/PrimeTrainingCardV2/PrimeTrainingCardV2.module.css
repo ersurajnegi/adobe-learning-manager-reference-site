@@ -616,7 +616,7 @@ governing permissions and limitations under the License.
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  box-shadow: 0 2px 8px var(--prime-color-box-shadow);
   z-index: 2;
   opacity: 0.95;
   width: 62px;

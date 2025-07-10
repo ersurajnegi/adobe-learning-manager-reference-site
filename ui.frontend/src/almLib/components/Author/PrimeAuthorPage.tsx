@@ -159,7 +159,6 @@ const PrimeAuthorPage = (props: any) => {
                 handlePlayerLaunch={launchPlayerHandler}
                 handleLoNameClick={() => navigateToLOPage(training)}
                 handleL1FeedbackLaunch={handleL1FeedbackLaunch}
-                showBookmark={true}
                 handleAddBookmark={addBookmarkHandler}
                 handleRemoveBookmark={removeBookmarkHandler}
                 isAuthorPage={true}

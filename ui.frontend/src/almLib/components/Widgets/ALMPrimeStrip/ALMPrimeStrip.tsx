@@ -832,7 +832,6 @@ const ALMPrimeStrip = (props: any) => {
         training={item}
         showProgressBar={showProgressBar(item)}
         showDontRecommend={showDontRecommend(widget, account)}
-        showBookmark={true}
         showSkills={showSkills(widget)}
         showPRLInfo={showPRLInfo(widget)}
         showRating={showRating(item, account)}

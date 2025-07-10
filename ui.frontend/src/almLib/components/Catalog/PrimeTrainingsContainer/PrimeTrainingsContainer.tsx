@@ -155,7 +155,6 @@ const PrimeTrainingsContainer: React.FC<{
                 showPrice={canShowPrice(training, account)}
                 handleL1FeedbackLaunch={handleL1FeedbackLaunch}
                 removeTrainingFromListById={removeTrainingFromListById}
-                showBookmark={true}
                 handleAddBookmark={addBookmarkHandler}
                 handleRemoveBookmark={removeBookmarkHandler}
               />

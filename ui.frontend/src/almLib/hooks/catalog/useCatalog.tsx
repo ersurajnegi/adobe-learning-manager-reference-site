@@ -36,6 +36,10 @@ import { debounce } from '../../utils/catalog';
 import { JOB_AID_ID, UPDATE_LO_ERROR } from '../../utils/constants';
 import { PrimeDispatchEvent } from '../../utils/widgets/base/EventHandlingBase';
 import { PrimeEvent } from '../../utils/widgets/common';
+import { RestAdapter } from '../../utils/restAdapter';
+import { getALMConfig } from '../../utils/global';
+import { updateLOBookmark } from '../../components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper';
+// Removed updateLOBookmark import since it doesn't exist in lo-utils
 
 export const useCatalog = () => {
   //To Do: need to check a better way of doing this
@@ -256,6 +260,42 @@ export const useCatalog = () => {
     [trainings, dispatch]
   );
 
+  const addBookmarkHandler = useCallback(
+    async (loId: string) => {
+      try {
+        await RestAdapter.post({
+          url: `${getALMConfig().primeApiURL}/learningObjects/${loId}/bookmark`,
+          method: 'POST',
+        });
+        const list = updateLOBookmark([...trainings!], loId, true, true);
+
+        const updatedTrainingList = [...list];
+        dispatch(updateTrainings({ trainings: updatedTrainingList }));
+      } catch {
+        throw new Error();
+      }
+    },
+    [trainings, dispatch]
+  );
+
+  const removeBookmarkHandler = useCallback(
+    async (loId: string) => {
+      try {
+        await RestAdapter.delete({
+          url: `${getALMConfig().primeApiURL}/learningObjects/${loId}/bookmark`,
+          method: 'DELETE',
+        });
+        const list = updateLOBookmark([...trainings!], loId, false, true);
+
+        const updatedTrainingList = [...list];
+        dispatch(updateTrainings({ trainings: updatedTrainingList }));
+      } catch {
+        throw new Error();
+      }
+    },
+    [trainings, dispatch]
+  );
+
   return {
     trainings,
     updateLearningObject,
@@ -283,5 +323,7 @@ export const useCatalog = () => {
     autoCorrectMode,
     removeTrainingFromListById,
     updateFilterList,
+    addBookmarkHandler,
+    removeBookmarkHandler,
   };
 };

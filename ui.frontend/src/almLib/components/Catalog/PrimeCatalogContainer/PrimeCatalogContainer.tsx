@@ -87,6 +87,8 @@ const PrimeCatalogContainer = (props: any) => {
     autoCorrectMode,
     removeTrainingFromListById,
     updateFilterList,
+    addBookmarkHandler,
+    removeBookmarkHandler,
   } = useCatalog();
   const { formatMessage } = useIntl();
 
@@ -522,6 +524,8 @@ const PrimeCatalogContainer = (props: any) => {
                   updateLearningObject={updateLearningObject}
                   isloading={isLoading}
                   removeTrainingFromListById={removeTrainingFromListById}
+                  addBookmarkHandler={addBookmarkHandler}
+                  removeBookmarkHandler={removeBookmarkHandler}
                 ></PrimeTrainingsContainer>
               )}
               {isLoading ? <ALMLoader classes={styles.loader} /> : ''}

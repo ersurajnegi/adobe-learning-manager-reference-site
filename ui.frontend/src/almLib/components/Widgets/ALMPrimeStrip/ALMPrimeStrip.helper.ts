@@ -37,13 +37,6 @@ export function showDontRecommend(widget: Widget, account: PrimeAccount): boolea
   return true;
 }
 
-export function showBookmark(widget: Widget): boolean {
-  if (widget.type === WidgetTypeNew.MYLEARNING) {
-    return false;
-  }
-  return true;
-}
-
 export function showSkills(widget: Widget): boolean {
   if (WidgetType?.COURSES_AND_PATHS?.includes((widget.widgetRef as any)!)) {
     return true;

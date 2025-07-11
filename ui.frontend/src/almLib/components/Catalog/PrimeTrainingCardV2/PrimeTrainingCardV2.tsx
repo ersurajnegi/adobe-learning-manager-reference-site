@@ -115,7 +115,6 @@ const PrimeTrainingCardV2: React.FC<{
   almDomain?: string;
   showProgressBar?: boolean;
   showDontRecommend?: boolean;
-  showBookmark?: boolean;
   showSkills?: boolean;
   showPRLInfo?: boolean;
   showRating?: boolean;
@@ -140,13 +139,13 @@ const PrimeTrainingCardV2: React.FC<{
   handleL1FeedbackLaunch: Function;
   removeTrainingFromListById?: Function;
   disableLinks?: boolean;
+  isAuthorPage?: boolean;
 }> = ({
   widget,
   training,
   account,
   showProgressBar,
   showDontRecommend,
-  showBookmark,
   showSkills,
   showPRLInfo,
   showRating,
@@ -171,6 +170,7 @@ const PrimeTrainingCardV2: React.FC<{
   handleL1FeedbackLaunch,
   removeTrainingFromListById,
   disableLinks = false,
+  isAuthorPage = false,
 }) => {
   const { format, type, skillNames, name, description, cardBgStyle, enrollment, overview } =
     useTrainingCard(training);
@@ -202,20 +202,22 @@ const PrimeTrainingCardV2: React.FC<{
   const isJobAid = training.loType === JOBAID;
   const classForAddOrRemoveFromList = loadingType === LOADING_TYPE.enroll ? styles.hidden : '';
   const actionButtonId = `actionButton-${name}-${widget?.type || ''}`;
+  const showSkillsInCPNEW =
+    account?.recommendationAccountType === CPENEW && !account?.prlCriteria.enabled;
 
   const templateConfig = JSON.parse(account?.templatesConfig || '{}') as PrimeTemplateConfig;
 
   const {
-    showSkillsInfo,
-    showRatingInfo,
-    showFormatInfo,
-    showDurationInfo,
-    showEnrollAction,
-    showAddToMyLearningAction,
-    showPublishedDueDateInfo,
-    showDescriptionInfo,
-    showAuthorNameInfo,
-    showSaveAction,
+    showSkillsInfo = true,
+    showRatingInfo = true,
+    showFormatInfo = true,
+    showDurationInfo = true,
+    showEnrollAction = true,
+    showAddToMyLearningAction = true,
+    showPublishedDueDateInfo = true,
+    showDescriptionInfo = true,
+    showAuthorNameInfo = true,
+    showSaveAction = true,
   } = templateConfig?.loCardConfig || {};
 
   const formatLabel = useMemo(() => {
@@ -488,8 +490,7 @@ const PrimeTrainingCardV2: React.FC<{
     }
     if (showPRLInfo && checkIfRecoOrCPENEWDiscoveryStrip(widget!, account)) {
       const [firstParameterId] = recommendationList;
-      const { recommendationAccountType, prlCriteria } = account;
-      if (recommendationAccountType === CPENEW && !prlCriteria.enabled) {
+      if (showSkillsInCPNEW) {
         let skill = skillNames ? splitStringIntoArray(skillNames)[0] : '';
         if (
           widget?.type === WidgetTypeNew.DISCOVERY_RECO ||
@@ -916,6 +917,11 @@ const PrimeTrainingCardV2: React.FC<{
             style={{ ...cardBgStyle }}
             data-automationid={`${name}-imageContainer`}
           >
+            {enrollment && !showActionButton && (
+              <div className={styles.enrolledTag} data-automationid={`${name}-enrolledTag`}>
+                {GetTranslation('alm.catalog.filter.enrolled')}
+              </div>
+            )}
             {showFormatInfo && formatLabel && (
               <div className={styles.loFormat} data-automationid={`${name}-format`}>
                 {formatLabel}
@@ -988,7 +994,8 @@ const PrimeTrainingCardV2: React.FC<{
           aria-hidden={undoContainerType ? true : false}
         >
           {/* SKILLS Row starts */}
-          {(showPRLInfo || showSkillsInfo || showRatingInfo) && (
+          {/* To deal with skills appearing in the PRL strip. */}
+          {((showPRLInfo && !showSkillsInCPNEW) || showSkillsInfo || showRatingInfo) && (
             <div
               className={styles.skillsContainer}
               data-automationid={`${name}-skillsRatingContainer`}
@@ -1017,11 +1024,11 @@ const PrimeTrainingCardV2: React.FC<{
             </a>
             {isJobAid && jobAidIconTemplate()}
             {showAddToMyLearningAction && !isJobAid && !enrollment && getIconTemplate()}
-            {showSaveAction && showBookmark && showBookmarkHTML()}
+            {showSaveAction && showBookmarkHTML()}
           </div>
           {/* Title Row Ends */}
           {/* Author Row Starts */}
-          {showAuthorNameInfo && (
+          {showAuthorNameInfo && !isAuthorPage && (
             <div className={styles.authorContainer}>
               {!isJobAid && showAuthorInfo && authorName && (
                 <span

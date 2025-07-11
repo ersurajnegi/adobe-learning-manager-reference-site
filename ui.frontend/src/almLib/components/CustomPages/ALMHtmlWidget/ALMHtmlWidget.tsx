@@ -20,20 +20,19 @@ const ALMHtmlWidget: React.FC<ALMHtmlWidgetProps> = ({ widget, isInspectMode = f
     javascript = '',
   } = (widget.attributes || {}) as HTMLWidgetAttributes;
   const hostRef = useRef<HTMLDivElement>(null);
-  const widgetSection = useRef<HTMLDivElement>(null);
+  const widgetSectionRef = useRef<HTMLDivElement>(null);
   const { isHovered, widgetContainerWidth, widgetContainerHeight, changeHoverState } =
     useWidgetInspectMode({
-      sectionRef: widgetSection,
+      sectionRef: widgetSectionRef,
     });
 
   const sanitizedHtml = useMemo(() => DOMPurify.sanitize(html), [html]);
-  const { clientWidth, clientHeight } = widgetSection.current || {};
   useStyleInjection(css, widget.id);
   useScriptExecution(javascript, widget.id);
 
   return (
     <section
-      ref={widgetSection}
+      ref={widgetSectionRef}
       className={styles.htmlSection}
       onMouseEnter={changeHoverState}
       onMouseLeave={changeHoverState}

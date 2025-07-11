@@ -39,12 +39,12 @@ const ALMCategoryWidget: React.FC<{
     searchString,
   });
 
-  const widgetsection = useRef<HTMLElement>(null);
+  const widgetsectionRef = useRef<HTMLElement>(null);
   const hasNoWidgetItems = items?.length === 0;
   const showNavIcons = items?.length > itemsPerPage;
   const { isHovered, widgetContainerWidth, widgetContainerHeight, changeHoverState } =
     useWidgetInspectMode({
-      sectionRef: widgetsection,
+      sectionRef: widgetsectionRef,
     });
 
   useEffect(() => {
@@ -104,7 +104,7 @@ const ALMCategoryWidget: React.FC<{
 
   return (
     <section
-      ref={widgetsection}
+      ref={widgetsectionRef}
       aria-labelledby={nameId}
       id={widget.id}
       className={styles.categoryWidgetContainer}

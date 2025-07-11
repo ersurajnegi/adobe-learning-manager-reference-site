@@ -10,23 +10,20 @@ interface ALMWidgetInspectModeProps {
   widgetHeight: number | undefined;
 }
 
-const getWidgetType = (widgetRef: any) => {
-  const widgetTypeMap = new Map([
-    [WidgetType.CATEGORY, GetTranslation('alm.widget.inspect.mode.CategoriesWidget')],
-    [WidgetType.COURSES_AND_PATHS, GetTranslation('alm.widget.inspect.mode.CoursesAndPathsWidget')],
-    [WidgetType.MYLEARNING, GetTranslation('alm.widget.inspect.mode.MyLearningWidget')],
-    [WidgetType.SOCIAL, GetTranslation('alm.widget.inspect.mode.SocialLearningWidget')],
-    [WidgetType.COMPLIANCE, GetTranslation('alm.widget.inspect.mode.ComplianceWidget')],
-    [WidgetType.GAMIFICATION, GetTranslation('alm.widget.inspect.mode.GamificationWidget')],
-    [WidgetType.HTML_WIDGET, GetTranslation('alm.widget.inspect.mode.HTMLWidget')],
-    [
-      WidgetType.CUSTOM_CONTENT_BOX,
-      GetTranslation('alm.widget.inspect.mode.CustomContentBoxWidget'),
-    ],
-    [WidgetType.IFRAME, GetTranslation('alm.widget.inspect.mode.IFrameWidget')],
-    [WidgetType.CALENDAR, GetTranslation('alm.widget.inspect.mode.CalendarWidget')],
-  ]);
+const widgetTypeMap = new Map([
+  [WidgetType.CATEGORY, GetTranslation('alm.widget.inspect.mode.CategoriesWidget')],
+  [WidgetType.COURSES_AND_PATHS, GetTranslation('alm.widget.inspect.mode.CoursesAndPathsWidget')],
+  [WidgetType.MYLEARNING, GetTranslation('alm.widget.inspect.mode.MyLearningWidget')],
+  [WidgetType.SOCIAL, GetTranslation('alm.widget.inspect.mode.SocialLearningWidget')],
+  [WidgetType.COMPLIANCE, GetTranslation('alm.widget.inspect.mode.ComplianceWidget')],
+  [WidgetType.GAMIFICATION, GetTranslation('alm.widget.inspect.mode.GamificationWidget')],
+  [WidgetType.HTML_WIDGET, GetTranslation('alm.widget.inspect.mode.HTMLWidget')],
+  [WidgetType.CUSTOM_CONTENT_BOX, GetTranslation('alm.widget.inspect.mode.CustomContentBoxWidget')],
+  [WidgetType.IFRAME, GetTranslation('alm.widget.inspect.mode.IFrameWidget')],
+  [WidgetType.CALENDAR, GetTranslation('alm.widget.inspect.mode.CalendarWidget')],
+]);
 
+const getWidgetType = (widgetRef: any) => {
   return widgetTypeMap.get(widgetRef);
 };
 

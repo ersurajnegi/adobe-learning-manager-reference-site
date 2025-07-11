@@ -37,10 +37,10 @@ const ALMCoursePathWidget: React.FC<{
 }> = ({ widget, disableLinks = false, isInspectMode = false }) => {
   const { user } = useUserContext() || {};
   const account = user.account as PrimeAccount;
-  const widgetsection = useRef<HTMLElement>(null);
+  const widgetsectionRef = useRef<HTMLElement>(null);
   const { isHovered, widgetContainerWidth, widgetContainerHeight, changeHoverState } =
     useWidgetInspectMode({
-      sectionRef: widgetsection,
+      sectionRef: widgetsectionRef,
     });
 
   const {
@@ -189,7 +189,7 @@ const ALMCoursePathWidget: React.FC<{
         />
       )}
       <section
-        ref={widgetsection}
+        ref={widgetsectionRef}
         role="region"
         id={widget.id}
         className={styles.coursePathWidgetContainer}

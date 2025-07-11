@@ -20,10 +20,10 @@ const ALMIframeWidget: React.FC<ALMIframeWidgetProps> = ({ widget, isInspectMode
   const { attributes } = widget;
   const { url, height } = attributes as IframeWidgetAttributes;
   const config = getALMConfig();
-  const widgetSection = useRef<HTMLElement>(null);
+  const widgetSectionRef = useRef<HTMLElement>(null);
   const { isHovered, widgetContainerWidth, widgetContainerHeight, changeHoverState } =
     useWidgetInspectMode({
-      sectionRef: widgetSection,
+      sectionRef: widgetSectionRef,
     });
 
   const iframeUrl = useMemo(() => {
@@ -43,7 +43,7 @@ const ALMIframeWidget: React.FC<ALMIframeWidgetProps> = ({ widget, isInspectMode
   return (
     <section
       id={widget.id}
-      ref={widgetSection}
+      ref={widgetSectionRef}
       className={styles.container}
       style={{ height: `${height}px` }}
       onMouseEnter={changeHoverState}

@@ -1,5 +1,5 @@
 ---
-description: 
+description: Coding standards and code review guidelines
 globs: 
 alwaysApply: true
 ---
@@ -21,7 +21,7 @@ alwaysApply: true
 
  **`React and TypeScript Best Practices`**
  
-  - **` Naming Conventions`**
+  - **`Naming Conventions`**
     - Use PascalCase for
       - Components like `ALMTrainingCard`. Component name should be prefix with `ALM`.
       - Type definitions

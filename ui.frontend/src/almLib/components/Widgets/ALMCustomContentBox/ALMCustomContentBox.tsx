@@ -39,9 +39,10 @@ const ALMCustomContentBox: React.FC<ALMCustomContentBoxProps> = ({
   const actionText = GetTranslation(`${widget.id}.actionText`);
   const widgetSection = useRef<HTMLElement>(null);
   const { isInspectMode } = useCustomPageContextProvider();
-  const { isHovered, widgetContainerWidth, widgetContainerHeight, changeHoverState } = useWidgetInspectMode({
-    sectionRef: widgetSection,
-  });
+  const { isHovered, widgetContainerWidth, widgetContainerHeight, changeHoverState } =
+    useWidgetInspectMode({
+      sectionRef: widgetSection,
+    });
 
   const altText = GetTranslation(`${widget.id}.backgroundAltText`) || '';
   return (

@@ -395,7 +395,7 @@ const defaultAccountTerminologies = [
     locale: 'en-US',
     name: 'Social',
     pluralName: 'Social',
-  }
+  },
 ] as PrimeAccountTerminology[];
 
 export const formatMap: any = {

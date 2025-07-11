@@ -9,7 +9,7 @@ import ALMStripWidgetHeader from '../ALMStripWidgetHeader/ALMStripWidgetHeader';
 import { useStripScroll } from '../../../hooks/customPages/useStripScroll';
 import ALMNoAccessContainer from '../ALMNoAccessContainer/ALMNoAccessContainer';
 import ALMWidgetInspectMode from '../ALMWidgetInspectMode/ALMWidgetInspectMode';
-import { useWidgetInspectMode } from '../../../hooks/customPages/useALMInspectMode';  
+import { useWidgetInspectMode } from '../../../hooks/customPages/useALMInspectMode';
 
 const ALMCategoryWidget: React.FC<{
   widget: CustomWidget;
@@ -42,9 +42,10 @@ const ALMCategoryWidget: React.FC<{
   const widgetsection = useRef<HTMLElement>(null);
   const hasNoWidgetItems = items?.length === 0;
   const showNavIcons = items?.length > itemsPerPage;
-  const { isHovered, widgetContainerWidth, widgetContainerHeight, changeHoverState } = useWidgetInspectMode({
-    sectionRef: widgetsection,
-  });
+  const { isHovered, widgetContainerWidth, widgetContainerHeight, changeHoverState } =
+    useWidgetInspectMode({
+      sectionRef: widgetsection,
+    });
 
   useEffect(() => {
     if (items.length < itemsPerPage * 2) {

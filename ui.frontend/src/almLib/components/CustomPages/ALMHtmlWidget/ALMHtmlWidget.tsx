@@ -21,9 +21,10 @@ const ALMHtmlWidget: React.FC<ALMHtmlWidgetProps> = ({ widget, isInspectMode = f
   } = (widget.attributes || {}) as HTMLWidgetAttributes;
   const hostRef = useRef<HTMLDivElement>(null);
   const widgetSection = useRef<HTMLDivElement>(null);
-  const { isHovered, widgetContainerWidth, widgetContainerHeight, changeHoverState } = useWidgetInspectMode({
-    sectionRef: widgetSection,
-  });
+  const { isHovered, widgetContainerWidth, widgetContainerHeight, changeHoverState } =
+    useWidgetInspectMode({
+      sectionRef: widgetSection,
+    });
 
   const sanitizedHtml = useMemo(() => DOMPurify.sanitize(html), [html]);
   const { clientWidth, clientHeight } = widgetSection.current || {};

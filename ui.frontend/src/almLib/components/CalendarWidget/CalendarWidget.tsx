@@ -1282,9 +1282,10 @@ const CalendarWidget = (props: any) => {
   const calendarStr = GetTranslation('calendar');
   const heading = GetTranslation(`${widgetId}.title`);
   const widgetDescription = GetTranslation(`${widgetId}.description`);
-  const { isHovered, widgetContainerWidth, widgetContainerHeight, changeHoverState } = useWidgetInspectMode({
-    sectionRef: calendarContainerRef,
-  });
+  const { isHovered, widgetContainerWidth, widgetContainerHeight, changeHoverState } =
+    useWidgetInspectMode({
+      sectionRef: calendarContainerRef,
+    });
 
   const renderContent = () => {
     if (fetchingData) {

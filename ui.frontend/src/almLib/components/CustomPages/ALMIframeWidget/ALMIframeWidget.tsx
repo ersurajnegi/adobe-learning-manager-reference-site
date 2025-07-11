@@ -14,19 +14,17 @@ interface ALMIframeWidgetProps {
   isInspectMode?: boolean;
 }
 
-const ALMIframeWidget: React.FC<ALMIframeWidgetProps> = ({
-  widget,
-  isInspectMode = false,
-}) => {
+const ALMIframeWidget: React.FC<ALMIframeWidgetProps> = ({ widget, isInspectMode = false }) => {
   const { user } = useUserContext() || {};
   const account = user.account as PrimeAccount;
   const { attributes } = widget;
   const { url, height } = attributes as IframeWidgetAttributes;
   const config = getALMConfig();
   const widgetSection = useRef<HTMLElement>(null);
-  const { isHovered, widgetContainerWidth, widgetContainerHeight, changeHoverState } = useWidgetInspectMode({
-    sectionRef: widgetSection,
-  });
+  const { isHovered, widgetContainerWidth, widgetContainerHeight, changeHoverState } =
+    useWidgetInspectMode({
+      sectionRef: widgetSection,
+    });
 
   const iframeUrl = useMemo(() => {
     if (!url) {

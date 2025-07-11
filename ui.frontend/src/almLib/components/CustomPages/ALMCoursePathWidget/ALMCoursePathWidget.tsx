@@ -38,9 +38,10 @@ const ALMCoursePathWidget: React.FC<{
   const { user } = useUserContext() || {};
   const account = user.account as PrimeAccount;
   const widgetsection = useRef<HTMLElement>(null);
-  const { isHovered, widgetContainerWidth, widgetContainerHeight, changeHoverState } = useWidgetInspectMode({
-    sectionRef: widgetsection,
-  });
+  const { isHovered, widgetContainerWidth, widgetContainerHeight, changeHoverState } =
+    useWidgetInspectMode({
+      sectionRef: widgetsection,
+    });
 
   const {
     fetchingData,

@@ -251,9 +251,10 @@ const ALMSocialLearning = (props: any) => {
     return emptyView ? renderEmptyCard() : renderPosts();
   };
 
-  const { isHovered, widgetContainerWidth, widgetContainerHeight, changeHoverState } = useWidgetInspectMode({
-    sectionRef,
-  });
+  const { isHovered, widgetContainerWidth, widgetContainerHeight, changeHoverState } =
+    useWidgetInspectMode({
+      sectionRef,
+    });
 
   return (
     <section

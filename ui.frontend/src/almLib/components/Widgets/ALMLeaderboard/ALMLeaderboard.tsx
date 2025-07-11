@@ -28,12 +28,7 @@ import { useWidgetInspectMode } from '../../../hooks/customPages/useALMInspectMo
 const MAX_NUM_COMPETITORS = 5;
 
 const ALMLeaderboard = (props: any) => {
-  const {
-    widget,
-    doRefresh,
-    disableLinks = false,
-    isInspectMode = false,
-  } = props;
+  const { widget, doRefresh, disableLinks = false, isInspectMode = false } = props;
   const { user } = useUserContext() || {};
   const isCustomPage = getIsCustomPage();
 
@@ -404,9 +399,10 @@ const ALMLeaderboard = (props: any) => {
 
   const heading = GetTranslation(`${widgetId}.title`);
   const widgetDescription = GetTranslation(`${widgetId}.description`);
-  const { isHovered, widgetContainerWidth, widgetContainerHeight, changeHoverState } = useWidgetInspectMode({
-    sectionRef,
-  });
+  const { isHovered, widgetContainerWidth, widgetContainerHeight, changeHoverState } =
+    useWidgetInspectMode({
+      sectionRef,
+    });
 
   return (
     <section

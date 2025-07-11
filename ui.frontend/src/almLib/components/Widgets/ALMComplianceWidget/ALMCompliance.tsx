@@ -1090,7 +1090,7 @@ const ALMCompliance = (props: any) => {
   const heading = GetTranslation(`${widget.id}.title`);
   const widgetDescription = GetTranslation(`${widget.id}.description`);
   const parentContainerClass = `${styles.parentContainer} ${isCustomPage ? '' : styles.parentContainerWithGap}`;
-  const { isHovered, clientWidth, clientHeight, changeHoverState } = useWidgetInspectMode({
+  const { isHovered, widgetContainerWidth, widgetContainerHeight, changeHoverState } = useWidgetInspectMode({
     sectionRef,
   });
 
@@ -1117,8 +1117,8 @@ const ALMCompliance = (props: any) => {
         {isCustomPage && isInspectMode && isHovered && (
           <ALMWidgetInspectMode
             widget={widget}
-            widgetWidth={clientWidth}
-            widgetHeight={clientHeight}
+            widgetWidth={widgetContainerWidth}
+            widgetHeight={widgetContainerHeight}
           />
         )}
         <div

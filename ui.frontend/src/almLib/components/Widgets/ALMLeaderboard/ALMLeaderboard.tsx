@@ -24,7 +24,6 @@ import { ALMNoAccessContainer } from '../../CustomPages/ALMNoAccessContainer';
 import ALMWidgetLoader from '../../CustomPages/ALMWidgetLoader/ALMWidgetLoader';
 import ALMWidgetInspectMode from '../../CustomPages/ALMWidgetInspectMode/ALMWidgetInspectMode';
 import { useWidgetInspectMode } from '../../../hooks/customPages/useALMInspectMode';
-import { useCustomPageContextProvider } from '../../../contextProviders/ALMCustomPageProvider';
 
 const MAX_NUM_COMPETITORS = 5;
 
@@ -33,7 +32,7 @@ const ALMLeaderboard = (props: any) => {
     widget,
     doRefresh,
     disableLinks = false,
-    isInspectMode: isInspectModeProp = false,
+    isInspectMode = false,
   } = props;
   const { user } = useUserContext() || {};
   const isCustomPage = getIsCustomPage();
@@ -405,7 +404,7 @@ const ALMLeaderboard = (props: any) => {
 
   const heading = GetTranslation(`${widgetId}.title`);
   const widgetDescription = GetTranslation(`${widgetId}.description`);
-  const { isHovered, clientWidth, clientHeight, changeHoverState } = useWidgetInspectMode({
+  const { isHovered, widgetContainerWidth, widgetContainerHeight, changeHoverState } = useWidgetInspectMode({
     sectionRef,
   });
 
@@ -417,11 +416,11 @@ const ALMLeaderboard = (props: any) => {
       onMouseEnter={changeHoverState}
       onMouseLeave={changeHoverState}
     >
-      {isCustomPage && isInspectModeProp && isHovered && (
+      {isCustomPage && isInspectMode && isHovered && (
         <ALMWidgetInspectMode
           widget={widget}
-          widgetWidth={clientWidth}
-          widgetHeight={clientHeight}
+          widgetWidth={widgetContainerWidth}
+          widgetHeight={widgetContainerHeight}
         />
       )}
       <div style={{ width: `${containerWidth}px` }}>

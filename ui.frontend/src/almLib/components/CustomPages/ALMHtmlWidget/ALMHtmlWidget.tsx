@@ -6,6 +6,7 @@ import { useScriptExecution } from '../../../hooks/widgets/useScriptExecution';
 import DOMPurify from 'dompurify';
 import ALMWidgetInspectMode from '../ALMWidgetInspectMode/ALMWidgetInspectMode';
 import styles from './ALMHtmlWidget.module.css';
+import { useWidgetInspectMode } from '../../../hooks/customPages/useALMInspectMode';
 
 type ALMHtmlWidgetProps = {
   widget: CustomWidget;
@@ -20,11 +21,9 @@ const ALMHtmlWidget: React.FC<ALMHtmlWidgetProps> = ({ widget, isInspectMode = f
   } = (widget.attributes || {}) as HTMLWidgetAttributes;
   const hostRef = useRef<HTMLDivElement>(null);
   const widgetSection = useRef<HTMLDivElement>(null);
-  const [isHovered, setIsHovered] = useState(false);
-
-  const changeHoverState = () => {
-    setIsHovered(!isHovered);
-  };
+  const { isHovered, widgetContainerWidth, widgetContainerHeight, changeHoverState } = useWidgetInspectMode({
+    sectionRef: widgetSection,
+  });
 
   const sanitizedHtml = useMemo(() => DOMPurify.sanitize(html), [html]);
   const { clientWidth, clientHeight } = widgetSection.current || {};
@@ -41,8 +40,8 @@ const ALMHtmlWidget: React.FC<ALMHtmlWidgetProps> = ({ widget, isInspectMode = f
       {isInspectMode && isHovered && (
         <ALMWidgetInspectMode
           widget={widget}
-          widgetWidth={clientWidth}
-          widgetHeight={clientHeight}
+          widgetWidth={widgetContainerWidth}
+          widgetHeight={widgetContainerHeight}
         />
       )}
       <div ref={hostRef} id={widget.id} dangerouslySetInnerHTML={{ __html: sanitizedHtml }}></div>

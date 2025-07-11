@@ -23,6 +23,7 @@ import { PrimeFeedbackWrapper } from '../../ALMFeedback';
 import { useFeedback } from '../../../hooks/feedback';
 import { useCoursePathWidget } from '../../../hooks/customPages/useALMCoursePathWidget';
 import { useStripScroll } from '../../../hooks/customPages/useStripScroll';
+import { useWidgetInspectMode } from '../../../hooks/customPages/useALMInspectMode';
 import ALMStripWidgetHeader from '../ALMStripWidgetHeader/ALMStripWidgetHeader';
 import { GetTranslation } from '../../../utils/translationService';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
@@ -36,8 +37,10 @@ const ALMCoursePathWidget: React.FC<{
 }> = ({ widget, disableLinks = false, isInspectMode = false }) => {
   const { user } = useUserContext() || {};
   const account = user.account as PrimeAccount;
-  const [isHovered, setIsHovered] = useState(false);
   const widgetsection = useRef<HTMLElement>(null);
+  const { isHovered, widgetContainerWidth, widgetContainerHeight, changeHoverState } = useWidgetInspectMode({
+    sectionRef: widgetsection,
+  });
 
   const {
     fetchingData,
@@ -161,10 +164,6 @@ const ALMCoursePathWidget: React.FC<{
     );
   };
 
-  const changeHoverState = () => {
-    setIsHovered(!isHovered);
-  };
-
   useEffect(() => {
     const noCardsWithGap = categoryWidgetWidth ? Math.floor(categoryWidgetWidth / CARD_WIDTH) : 0;
     const cardWithoutGap = categoryWidgetWidth
@@ -199,8 +198,8 @@ const ALMCoursePathWidget: React.FC<{
         {isInspectMode && isHovered && (
           <ALMWidgetInspectMode
             widget={widget}
-            widgetWidth={categoryWidgetWidth}
-            widgetHeight={widgetsection.current?.clientHeight}
+            widgetWidth={widgetContainerWidth}
+            widgetHeight={widgetContainerHeight}
           />
         )}
         <ALMStripWidgetHeader

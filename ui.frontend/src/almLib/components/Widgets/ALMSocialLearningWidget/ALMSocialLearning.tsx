@@ -251,7 +251,7 @@ const ALMSocialLearning = (props: any) => {
     return emptyView ? renderEmptyCard() : renderPosts();
   };
 
-  const { isHovered, clientWidth, clientHeight, changeHoverState } = useWidgetInspectMode({
+  const { isHovered, widgetContainerWidth, widgetContainerHeight, changeHoverState } = useWidgetInspectMode({
     sectionRef,
   });
 
@@ -266,8 +266,8 @@ const ALMSocialLearning = (props: any) => {
       {isCustomPage && isInspectMode && isHovered && (
         <ALMWidgetInspectMode
           widget={widget}
-          widgetWidth={clientWidth}
-          widgetHeight={clientHeight}
+          widgetWidth={widgetContainerWidth}
+          widgetHeight={widgetContainerHeight}
         />
       )}
       <div

@@ -9,6 +9,7 @@ import ALMStripWidgetHeader from '../ALMStripWidgetHeader/ALMStripWidgetHeader';
 import { useStripScroll } from '../../../hooks/customPages/useStripScroll';
 import ALMNoAccessContainer from '../ALMNoAccessContainer/ALMNoAccessContainer';
 import ALMWidgetInspectMode from '../ALMWidgetInspectMode/ALMWidgetInspectMode';
+import { useWidgetInspectMode } from '../../../hooks/customPages/useALMInspectMode';  
 
 const ALMCategoryWidget: React.FC<{
   widget: CustomWidget;
@@ -16,7 +17,6 @@ const ALMCategoryWidget: React.FC<{
   isInspectMode?: boolean;
 }> = ({ widget, disableLinks, isInspectMode = false }) => {
   const { fetchingData, items, fetchMore, searchString } = useALMCategoryWidget(widget as any);
-  const [isHovered, setIsHovered] = useState(false);
 
   const heading = GetTranslation(`${widget.id}.title`);
   const widgetDescription = GetTranslation(`${widget.id}.description`);
@@ -40,9 +40,11 @@ const ALMCategoryWidget: React.FC<{
   });
 
   const widgetsection = useRef<HTMLElement>(null);
-  const categoryWidgetWidth = rollContainer.current?.clientWidth;
   const hasNoWidgetItems = items?.length === 0;
   const showNavIcons = items?.length > itemsPerPage;
+  const { isHovered, widgetContainerWidth, widgetContainerHeight, changeHoverState } = useWidgetInspectMode({
+    sectionRef: widgetsection,
+  });
 
   useEffect(() => {
     if (items.length < itemsPerPage * 2) {
@@ -85,23 +87,19 @@ const ALMCategoryWidget: React.FC<{
     );
   };
 
-  const changeHoverState = () => {
-    setIsHovered(!isHovered);
-  };
-
   useEffect(() => {
-    const noCardsWithGap = categoryWidgetWidth
-      ? Math.floor(categoryWidgetWidth / CARD_WIDTH)
+    const noCardsWithGap = widgetContainerWidth
+      ? Math.floor(widgetContainerWidth / CARD_WIDTH)
       : ZERO;
-    const cardWithoutGap = categoryWidgetWidth
+    const cardWithoutGap = widgetContainerWidth
       ? Math.floor(
-          (categoryWidgetWidth - noCardsWithGap * CARD_WIDTH) / CARD_WIDTH_EXCLUDING_PADDING
+          (widgetContainerWidth - noCardsWithGap * CARD_WIDTH) / CARD_WIDTH_EXCLUDING_PADDING
         )
       : ZERO;
     updateItemsPerPage({
-      itemsPerPage: categoryWidgetWidth ? noCardsWithGap + cardWithoutGap : ZERO,
+      itemsPerPage: widgetContainerWidth ? noCardsWithGap + cardWithoutGap : ZERO,
     });
-  }, [categoryWidgetWidth]);
+  }, [widgetContainerWidth]);
 
   return (
     <section
@@ -115,8 +113,8 @@ const ALMCategoryWidget: React.FC<{
       {isInspectMode && isHovered && (
         <ALMWidgetInspectMode
           widget={widget}
-          widgetWidth={categoryWidgetWidth}
-          widgetHeight={widgetsection.current?.clientHeight}
+          widgetWidth={widgetContainerWidth}
+          widgetHeight={widgetContainerHeight}
         />
       )}
       <ALMStripWidgetHeader

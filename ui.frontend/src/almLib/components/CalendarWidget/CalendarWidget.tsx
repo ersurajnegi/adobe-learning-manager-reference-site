@@ -1282,7 +1282,7 @@ const CalendarWidget = (props: any) => {
   const calendarStr = GetTranslation('calendar');
   const heading = GetTranslation(`${widgetId}.title`);
   const widgetDescription = GetTranslation(`${widgetId}.description`);
-  const { isHovered, clientWidth, clientHeight, changeHoverState } = useWidgetInspectMode({
+  const { isHovered, widgetContainerWidth, widgetContainerHeight, changeHoverState } = useWidgetInspectMode({
     sectionRef: calendarContainerRef,
   });
 
@@ -1311,8 +1311,8 @@ const CalendarWidget = (props: any) => {
             {isInspectMode && isHovered && (
               <ALMWidgetInspectMode
                 widget={widget}
-                widgetWidth={clientWidth}
-                widgetHeight={clientHeight}
+                widgetWidth={widgetContainerWidth}
+                widgetHeight={widgetContainerHeight}
               />
             )}
             <ALMStripWidgetHeader

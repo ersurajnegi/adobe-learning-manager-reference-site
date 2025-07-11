@@ -6,6 +6,7 @@ import { getALMConfig, getTokenForNativeExtensions } from '../../../utils/global
 import ALMWidgetInspectMode from '../ALMWidgetInspectMode/ALMWidgetInspectMode';
 import styles from './ALMIframeWidget.module.css';
 import { useMemo, useRef, useState } from 'react';
+import { useWidgetInspectMode } from '../../../hooks/customPages/useALMInspectMode';
 
 interface ALMIframeWidgetProps {
   widget: CustomWidget;
@@ -15,7 +16,6 @@ interface ALMIframeWidgetProps {
 
 const ALMIframeWidget: React.FC<ALMIframeWidgetProps> = ({
   widget,
-  disableLinks = false,
   isInspectMode = false,
 }) => {
   const { user } = useUserContext() || {};
@@ -24,12 +24,9 @@ const ALMIframeWidget: React.FC<ALMIframeWidgetProps> = ({
   const { url, height } = attributes as IframeWidgetAttributes;
   const config = getALMConfig();
   const widgetSection = useRef<HTMLElement>(null);
-  const { clientWidth, clientHeight } = widgetSection.current || {};
-  const [isHovered, setIsHovered] = useState(false);
-
-  const changeHoverState = () => {
-    setIsHovered(!isHovered);
-  };
+  const { isHovered, widgetContainerWidth, widgetContainerHeight, changeHoverState } = useWidgetInspectMode({
+    sectionRef: widgetSection,
+  });
 
   const iframeUrl = useMemo(() => {
     if (!url) {
@@ -57,8 +54,8 @@ const ALMIframeWidget: React.FC<ALMIframeWidgetProps> = ({
       {isInspectMode && isHovered && (
         <ALMWidgetInspectMode
           widget={widget}
-          widgetWidth={clientWidth}
-          widgetHeight={clientHeight}
+          widgetWidth={widgetContainerWidth}
+          widgetHeight={widgetContainerHeight}
         />
       )}
       <iframe src={iframeUrl} className={styles.iframe} />

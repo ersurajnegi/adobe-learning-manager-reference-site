@@ -12,7 +12,7 @@ interface ALMWidgetInspectModeProps {
 
 const getWidgetType = (widgetRef: any) => {
   const widgetTypeMap = new Map([
-    [WidgetType.CATEGORY, GetTranslation('alm.community.board.skills')],
+    [WidgetType.CATEGORY, GetTranslation('alm.widget.inspect.mode.CategoriesWidget')],
     [WidgetType.COURSES_AND_PATHS, GetTranslation('alm.widget.inspect.mode.CoursesAndPathsWidget')],
     [WidgetType.MYLEARNING, GetTranslation('alm.widget.inspect.mode.MyLearningWidget')],
     [WidgetType.SOCIAL, GetTranslation('alm.widget.inspect.mode.SocialLearningWidget')],
@@ -55,14 +55,6 @@ const ALMWidgetInspectMode: React.FC<ALMWidgetInspectModeProps> = ({
       <div className={styles.tooltip}>
         <span className={styles.widgetType} data-automationid={`widget-type-${widgetType}`}>
           {widgetType}
-        </span>
-        <span className={styles.widgetDimensions} data-autimationid={`height-${widgetType}`}>
-          {GetTranslation('alm.widget.inspect.mode.widgetHeight')}{' '}
-          {widgetHeight ? widgetHeight + PIXEL_SYMBOL : NOT_APPLICABLE}
-        </span>
-        <span className={styles.widgetDimensions} data-automationid={`width-${widgetType}`}>
-          {GetTranslation('alm.widget.inspect.mode.widgetWidth')}{' '}
-          {widgetWidth ? widgetWidth + PIXEL_SYMBOL : NOT_APPLICABLE}
         </span>
         {renderWidgetDimension(
           widgetHeight,

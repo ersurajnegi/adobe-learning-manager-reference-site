@@ -6,8 +6,8 @@ interface UseWidgetInspectModeProps {
 
 interface UseWidgetInspectModeReturn {
   isHovered: boolean;
-  clientWidth: number | undefined;
-  clientHeight: number | undefined;
+  widgetContainerWidth: number | undefined;
+  widgetContainerHeight: number | undefined;
   changeHoverState: () => void;
 }
 
@@ -28,8 +28,8 @@ export const useWidgetInspectMode = ({
 
   return {
     isHovered,
-    clientWidth,
-    clientHeight,
+    widgetContainerWidth: clientWidth,
+    widgetContainerHeight: clientHeight,
     changeHoverState,
   };
 };

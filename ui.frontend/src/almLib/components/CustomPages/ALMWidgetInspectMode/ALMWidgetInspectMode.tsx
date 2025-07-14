@@ -1,55 +1,74 @@
 import React from 'react';
 import styles from './ALMWidgetInspectMode.module.css';
 import { NOT_APPLICABLE, PIXEL_SYMBOL } from '../../../utils/constants';
-import { GetTranslation } from '../../../utils/translationService';
 import { WidgetType } from '../../../utils/widgets/common';
+import { GetTranslation } from '../../../utils/translationService';
 
 interface ALMWidgetInspectModeProps {
-  isInspectMode: boolean;
-  isHovered: boolean;
   widget: any;
   widgetWidth: number | undefined;
   widgetHeight: number | undefined;
 }
 
+const widgetTypeMap = new Map([
+  [WidgetType.CATEGORY, GetTranslation('alm.widget.inspect.mode.CategoriesWidget')],
+  [WidgetType.COURSES_AND_PATHS, GetTranslation('alm.widget.inspect.mode.CoursesAndPathsWidget')],
+  [WidgetType.MYLEARNING, GetTranslation('alm.widget.inspect.mode.MyLearningWidget')],
+  [WidgetType.SOCIAL, GetTranslation('alm.widget.inspect.mode.SocialLearningWidget')],
+  [WidgetType.COMPLIANCE, GetTranslation('alm.widget.inspect.mode.ComplianceWidget')],
+  [WidgetType.GAMIFICATION, GetTranslation('alm.widget.inspect.mode.GamificationWidget')],
+  [WidgetType.HTML_WIDGET, GetTranslation('alm.widget.inspect.mode.HTMLWidget')],
+  [WidgetType.CUSTOM_CONTENT_BOX, GetTranslation('alm.widget.inspect.mode.CustomContentBoxWidget')],
+  [WidgetType.IFRAME, GetTranslation('alm.widget.inspect.mode.IFrameWidget')],
+  [WidgetType.CALENDAR, GetTranslation('alm.widget.inspect.mode.CalendarWidget')],
+]);
+
+const getWidgetType = (widgetRef: any) => {
+  return widgetTypeMap.get(widgetRef);
+};
+
 const ALMWidgetInspectMode: React.FC<ALMWidgetInspectModeProps> = ({
-  isInspectMode,
-  isHovered,
   widget,
   widgetWidth,
   widgetHeight,
 }) => {
-  if (!isInspectMode || !isHovered) {
-    return null;
-  }
+  const widgetType = getWidgetType(widget.widgetRef);
 
-  const getWidgetType = () => {
-    switch (widget.widgetRef) {
-      case WidgetType.CATEGORY:
-        return GetTranslation('alm.widget.inspect.mode.CategoriesWidget');
-      case WidgetType.COURSES_AND_PATHS:
-        return GetTranslation('alm.widget.inspect.mode.CoursesAndPathsWidget');
-    }
-  };
-
-  const widgetType = getWidgetType();
+  const renderWidgetDimension = (
+    dimension: number | undefined,
+    label: string,
+    automationId: string
+  ) => (
+    <span className={styles.widgetDimensions} data-automationid={automationId}>
+      {label}
+      <span className={styles.widgetDimensionsValue}>
+        {dimension ? dimension + PIXEL_SYMBOL : NOT_APPLICABLE}
+      </span>
+    </span>
+  );
 
   return (
     <div>
       <div className={styles.tooltip}>
-        <span className={styles.widgetType} data-automationid={`widget-type-${widgetType}`} >{widgetType}</span>
-        <span className={styles.widgetDimensions} data-autimationid={`height-${widgetType}`}>
-          {GetTranslation('alm.widget.inspect.mode.widgetHeight')}{' '}
-          {widgetHeight ? widgetHeight + PIXEL_SYMBOL : NOT_APPLICABLE}
+        <span className={styles.widgetType} data-automationid={`widget-type-${widgetType}`}>
+          {widgetType}
         </span>
-        <span className={styles.widgetDimensions} data-automationid={`width-${widgetType}`}>
-          {GetTranslation('alm.widget.inspect.mode.widgetWidth')}{' '}
-          {widgetWidth ? widgetWidth + PIXEL_SYMBOL : NOT_APPLICABLE}
-        </span>
+        {renderWidgetDimension(
+          widgetHeight,
+          GetTranslation('alm.widget.inspect.mode.widgetHeight'),
+          `height-${widgetType}`
+        )}
+        {renderWidgetDimension(
+          widgetWidth,
+          GetTranslation('alm.widget.inspect.mode.widgetWidth'),
+          `width-${widgetType}`
+        )}
       </div>
       <div className={styles.widgetOverlay}></div>
     </div>
   );
 };
+
+ALMWidgetInspectMode.displayName = 'ALMWidgetInspectMode';
 
 export default ALMWidgetInspectMode;

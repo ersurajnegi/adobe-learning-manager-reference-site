@@ -1,21 +1,31 @@
 /* eslint-disable jsx-a11y/iframe-has-title */
+import { useCustomPageContextProvider } from '../../../contextProviders/ALMCustomPageProvider';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
 import { CustomWidget, IframeWidgetAttributes, PrimeAccount } from '../../../models';
 import { getALMConfig, getTokenForNativeExtensions } from '../../../utils/global';
+import ALMWidgetInspectMode from '../ALMWidgetInspectMode/ALMWidgetInspectMode';
 import styles from './ALMIframeWidget.module.css';
-import { useMemo } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import { useWidgetInspectMode } from '../../../hooks/customPages/useALMInspectMode';
 
 interface ALMIframeWidgetProps {
   widget: CustomWidget;
   disableLinks?: boolean;
+  isInspectMode?: boolean;
 }
 
-const ALMIframeWidget: React.FC<ALMIframeWidgetProps> = ({ widget, disableLinks = false }) => {
+const ALMIframeWidget: React.FC<ALMIframeWidgetProps> = ({ widget, isInspectMode = false }) => {
   const { user } = useUserContext() || {};
   const account = user.account as PrimeAccount;
   const { attributes } = widget;
   const { url, height } = attributes as IframeWidgetAttributes;
   const config = getALMConfig();
+  const widgetSectionRef = useRef<HTMLElement>(null);
+  const { isHovered, widgetContainerWidth, widgetContainerHeight, changeHoverState } =
+    useWidgetInspectMode({
+      sectionRef: widgetSectionRef,
+    });
+
   const iframeUrl = useMemo(() => {
     if (!url) {
       return '';
@@ -31,7 +41,21 @@ const ALMIframeWidget: React.FC<ALMIframeWidgetProps> = ({ widget, disableLinks 
   }, [url]);
 
   return (
-    <section id={widget.id} className={styles.container} style={{ height: `${height}px` }}>
+    <section
+      id={widget.id}
+      ref={widgetSectionRef}
+      className={styles.container}
+      style={{ height: `${height}px` }}
+      onMouseEnter={changeHoverState}
+      onMouseLeave={changeHoverState}
+    >
+      {isInspectMode && isHovered && (
+        <ALMWidgetInspectMode
+          widget={widget}
+          widgetWidth={widgetContainerWidth}
+          widgetHeight={widgetContainerHeight}
+        />
+      )}
       <iframe src={iframeUrl} className={styles.iframe} />
     </section>
   );

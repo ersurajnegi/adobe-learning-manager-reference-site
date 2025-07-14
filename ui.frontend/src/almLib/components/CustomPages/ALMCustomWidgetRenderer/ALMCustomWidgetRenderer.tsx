@@ -16,7 +16,7 @@ const handleError = (errorMessage: string, error?: unknown) => {
 };
 
 const ALMCustomWidgetRenderer: React.FC<ALMCustomWidgetRendererProps> = ({ column, widgets }) => {
-  const { pageConfig, disableLinks } = useCustomPageContextProvider();
+  const { pageConfig, disableLinks, isInspectMode } = useCustomPageContextProvider();
   const { widgetId, id } = column;
 
   const componentProps = useMemo(() => {
@@ -47,6 +47,7 @@ const ALMCustomWidgetRenderer: React.FC<ALMCustomWidgetRendererProps> = ({ colum
       widget: componentProps as CustomWidget,
       assets,
       disableLinks,
+      isInspectMode,
     });
   } catch (error) {
     return handleError(`Error rendering component ${widgetId}:`, error);

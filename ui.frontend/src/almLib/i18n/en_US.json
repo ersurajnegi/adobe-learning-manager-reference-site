@@ -1188,5 +1188,13 @@
   "alm.sidebar.nav.downloadtranscript.description2": "If you close the browser window, the download will start the next time you visit Learning Manager.",
   "alm.sidebar.nav.downloadtranscript.note": "Note: Reports are saved in the Downloads folder of your browser.",
   "alm.qrcodenotsupported.error.message1": "To scan the QR code, please open your mobile camera app and scan. With this new app release, now you can use your mobile native camera app to scan QR code and this functionality is now available in camera app.",
-  "alm.qrcodenotsupported.error.message2": "In case of older mobile devices, if your mobile camera app does not support QR code scanning, use any openly available QR code scanner for this code."
+  "alm.qrcodenotsupported.error.message2": "In case of older mobile devices, if your mobile camera app does not support QR code scanning, use any openly available QR code scanner for this code.",
+  "alm.widget.inspect.mode.SocialLearningWidget": "||SOCIAL_LEARNING||",
+  "alm.widget.inspect.mode.ComplianceWidget": "Compliance Status",
+  "alm.widget.inspect.mode.GamificationWidget": "Gamification",
+  "alm.widget.inspect.mode.HTMLWidget": "HTML",
+  "alm.widget.inspect.mode.IFrameWidget": "Iframe",
+  "alm.widget.inspect.mode.CalendarWidget": "Calendar",
+  "alm.widget.inspect.mode.CustomContentBoxWidget": "Content Box",
+  "alm.widget.inspect.mode.MyLearningWidget": "||MY_LEARNING||"
 }

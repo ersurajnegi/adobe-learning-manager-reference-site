@@ -199,3 +199,7 @@
 .rightColumn {
   margin-left: 5px;
 }
+
+.leaderboardSection {
+  position: relative;
+}

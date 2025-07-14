@@ -72,3 +72,7 @@
   font-weight: var(--prime-font-weight-600);
   padding-left: 3px;
 }
+
+.widgetDimensionsValue {
+  padding-left: 3px;
+}

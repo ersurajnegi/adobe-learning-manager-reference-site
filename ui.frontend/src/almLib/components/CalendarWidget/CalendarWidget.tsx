@@ -34,11 +34,11 @@ import { ALMErrorBoundary } from '../Common/ALMErrorBoundary';
 import { INSTANCE_CARD_BACKGROUND_SIZE, WAITING } from '../../utils/constants';
 import ALMStripWidgetHeader from '../CustomPages/ALMStripWidgetHeader/ALMStripWidgetHeader';
 import ALMWidgetLoader from '../CustomPages/ALMWidgetLoader/ALMWidgetLoader';
-
-//hook - look for prime config in url/ send message to parent for the config
+import ALMWidgetInspectMode from '../CustomPages/ALMWidgetInspectMode/ALMWidgetInspectMode';
+import { useWidgetInspectMode } from '../../hooks/customPages/useALMInspectMode';
 
 const CalendarWidget = (props: any) => {
-  const { widget, doRefresh, disableLinks = false } = props;
+  const { widget, doRefresh, disableLinks = false, isInspectMode = false } = props;
   const DAYS_IN_A_YEAR = 365;
   const cardHeight = CARD_HEIGHT;
   const CALENDAR_VIEWS = {
@@ -1282,6 +1282,10 @@ const CalendarWidget = (props: any) => {
   const calendarStr = GetTranslation('calendar');
   const heading = GetTranslation(`${widgetId}.title`);
   const widgetDescription = GetTranslation(`${widgetId}.description`);
+  const { isHovered, widgetContainerWidth, widgetContainerHeight, changeHoverState } =
+    useWidgetInspectMode({
+      sectionRef: calendarContainerRef,
+    });
 
   const renderContent = () => {
     if (fetchingData) {
@@ -1296,17 +1300,32 @@ const CalendarWidget = (props: any) => {
 
   return (
     <ALMErrorBoundary>
-      <section ref={calendarContainerRef} id={widgetId} className={styles.container}>
+      <section
+        ref={calendarContainerRef}
+        id={widgetId}
+        className={styles.container}
+        onMouseEnter={changeHoverState}
+        onMouseLeave={changeHoverState}
+      >
         {isCustomPage ? (
-          <ALMStripWidgetHeader
-            heading={heading}
-            widgetId={widgetId}
-            widgetDescription={widgetDescription}
-            isLeftNavIconDisabled={true}
-            isRightNavIconDisabled={true}
-            rollAPage={() => {}}
-            showNavIcons={false}
-          />
+          <div>
+            {isInspectMode && isHovered && (
+              <ALMWidgetInspectMode
+                widget={widget}
+                widgetWidth={widgetContainerWidth}
+                widgetHeight={widgetContainerHeight}
+              />
+            )}
+            <ALMStripWidgetHeader
+              heading={heading}
+              widgetId={widgetId}
+              widgetDescription={widgetDescription}
+              isLeftNavIconDisabled={true}
+              isRightNavIconDisabled={true}
+              rollAPage={() => {}}
+              showNavIcons={false}
+            />
+          </div>
         ) : (
           <h2
             data-automationid="calendar-header"

@@ -11,7 +11,7 @@ governing permissions and limitations under the License.
 */
 import { useIntl } from 'react-intl';
 import ChevronLeft from '@spectrum-icons/workflow/ChevronLeft';
-import { Button } from '@adobe/react-spectrum';
+import { ActionButton } from '@adobe/react-spectrum';
 
 import styles from './ALMBackButton.module.css';
 
@@ -19,8 +19,7 @@ const ALMBackButton = () => {
   const { formatMessage } = useIntl();
   return (
     <div className={styles.backContainer}>
-      <Button
-        variant="primary"
+      <ActionButton
         isQuiet
         UNSAFE_className={styles.backButton}
         onPress={() => window.history.back()}
@@ -32,7 +31,7 @@ const ALMBackButton = () => {
             defaultMessage: 'Back',
           })}
         </span>
-      </Button>
+      </ActionButton>
     </div>
   );
 };

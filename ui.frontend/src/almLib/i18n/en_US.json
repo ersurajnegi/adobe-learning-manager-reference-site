@@ -1153,6 +1153,7 @@
   "alm.profile.avatar": "ProfileAvatar",
   "alm.profile.editAvatar": "Edit avatar",
   "alm.profile.editBio": "Edit Bio",
+  "alm.profile.avatar.deleted.success": "Your avatar image has been deleted successfully",
   "alm.login.LogoAlt": "logo",
   "alm.login.InvalidEmail": "Please enter a valid email address",
   "alm.login.NoInternet": "No internet connection available",

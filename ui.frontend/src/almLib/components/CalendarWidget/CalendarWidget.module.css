@@ -551,3 +551,7 @@ span.calendarDayDouble:hover {
 .calendarHeaderTitle {
   font-size: var(--prime-font-size-14);
 }
+
+.container {
+  position: relative;
+}

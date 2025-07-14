@@ -81,6 +81,8 @@ const PrimeAuthorPage = (props: any) => {
     fetchTrainings,
     authorDetails,
     isLoading,
+    addBookmarkHandler,
+    removeBookmarkHandler,
   } = useAuthor(authorId, authorType);
   const {
     feedbackTrainingId,
@@ -157,6 +159,9 @@ const PrimeAuthorPage = (props: any) => {
                 handlePlayerLaunch={launchPlayerHandler}
                 handleLoNameClick={() => navigateToLOPage(training)}
                 handleL1FeedbackLaunch={handleL1FeedbackLaunch}
+                handleAddBookmark={addBookmarkHandler}
+                handleRemoveBookmark={removeBookmarkHandler}
+                isAuthorPage={true}
               ></PrimeTrainingCardV2>
             </div>
           </li>

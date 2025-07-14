@@ -235,3 +235,7 @@ governing permissions and limitations under the License.
     height: inherit;
   }
 }
+
+.socialSection {
+  position: relative;
+}

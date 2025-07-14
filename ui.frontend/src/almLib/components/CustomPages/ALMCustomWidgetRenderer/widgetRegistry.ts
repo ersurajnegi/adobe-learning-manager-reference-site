@@ -18,6 +18,7 @@ export interface WidgetComponentProps {
   widget: CustomWidget;
   assets: Record<string, unknown>;
   disableLinks: boolean;
+  isInspectMode: boolean;
 }
 
 export type WidgetComponentType = React.ComponentType<WidgetComponentProps>;

@@ -6,7 +6,6 @@ import styles from './ALMCoursePathWidget.module.css';
 import PrimeTrainingCardV2 from '../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2';
 import {
   showAuthorInfo,
-  showBookmark,
   showEffectivenessIndex,
   showPRLInfo,
   showProgressBar,
@@ -24,22 +23,25 @@ import { PrimeFeedbackWrapper } from '../../ALMFeedback';
 import { useFeedback } from '../../../hooks/feedback';
 import { useCoursePathWidget } from '../../../hooks/customPages/useALMCoursePathWidget';
 import { useStripScroll } from '../../../hooks/customPages/useStripScroll';
+import { useWidgetInspectMode } from '../../../hooks/customPages/useALMInspectMode';
 import ALMStripWidgetHeader from '../ALMStripWidgetHeader/ALMStripWidgetHeader';
 import { GetTranslation } from '../../../utils/translationService';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
 import ALMNoAccessContainer from '../ALMNoAccessContainer/ALMNoAccessContainer';
-import { useCustomPageContextProvider } from '../../../contextProviders/ALMCustomPageProvider';
 import ALMWidgetInspectMode from '../ALMWidgetInspectMode/ALMWidgetInspectMode';
 
 const ALMCoursePathWidget: React.FC<{
   widget: any;
   disableLinks?: boolean;
-}> = ({ widget, disableLinks = false }) => {
+  isInspectMode?: boolean;
+}> = ({ widget, disableLinks = false, isInspectMode = false }) => {
   const { user } = useUserContext() || {};
   const account = user.account as PrimeAccount;
-  const { isInspectMode: contextIsInspectMode } = useCustomPageContextProvider();
-  const [isHovered, setIsHovered] = useState(false);
-  const widgetsection = useRef<HTMLElement>(null);
+  const widgetsectionRef = useRef<HTMLElement>(null);
+  const { isHovered, widgetContainerWidth, widgetContainerHeight, changeHoverState } =
+    useWidgetInspectMode({
+      sectionRef: widgetsectionRef,
+    });
 
   const {
     fetchingData,
@@ -142,7 +144,6 @@ const ALMCoursePathWidget: React.FC<{
         training={item}
         showProgressBar={showProgressBar(item)}
         showDontRecommend={false}
-        showBookmark={showBookmark(widget)}
         showSkills={showSkills(widget)}
         showPRLInfo={showPRLInfo(widget)}
         showRating={showRating(item, account)}
@@ -162,10 +163,6 @@ const ALMCoursePathWidget: React.FC<{
         disableLinks={disableLinks}
       ></PrimeTrainingCardV2>
     );
-  };
-
-  const changeHoverState = () => {
-    setIsHovered(!isHovered);
   };
 
   useEffect(() => {
@@ -192,20 +189,18 @@ const ALMCoursePathWidget: React.FC<{
         />
       )}
       <section
-        ref={widgetsection}
+        ref={widgetsectionRef}
         role="region"
         id={widget.id}
-        className={`${styles.coursePathWidgetContainer} ${contextIsInspectMode && styles.inspectMode}`}
+        className={styles.coursePathWidgetContainer}
         onMouseEnter={changeHoverState}
         onMouseLeave={changeHoverState}
       >
-        {contextIsInspectMode && (
+        {isInspectMode && isHovered && (
           <ALMWidgetInspectMode
-            isInspectMode={contextIsInspectMode}
-            isHovered={isHovered}
             widget={widget}
-            widgetWidth={categoryWidgetWidth}
-            widgetHeight={widgetsection.current?.clientHeight}
+            widgetWidth={widgetContainerWidth}
+            widgetHeight={widgetContainerHeight}
           />
         )}
         <ALMStripWidgetHeader

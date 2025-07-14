@@ -36,7 +36,9 @@ export const useFooter = (footerConfig?: footerConfig) => {
 
         setIsFooterStylingEnabled(true);
         setFooterData({ html: propsHtml || '', cssUrl: propsCss || '' });
-      } else if (account.templatesConfig) {
+        return;
+      }
+      if (account.templatesConfig) {
         try {
           const templatesConfig = JSON.parse(account.templatesConfig);
           const footerStyling = templatesConfig.footerStyling;

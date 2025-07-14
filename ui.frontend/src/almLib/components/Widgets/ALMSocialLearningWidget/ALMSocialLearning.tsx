@@ -25,7 +25,7 @@ import { useSocialLearning } from '../../../hooks/widgets/socialLearning/useSoci
 import { useIntl } from 'react-intl';
 import { getALMObject, getWidgetConfig } from '../../../utils/global';
 import { DEFAULT_USER_AVATAR, DELETED } from '../../../utils/constants';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { ALMImage } from '../../Common/ALMImage';
 import ALMStripWidgetHeader from '../../CustomPages/ALMStripWidgetHeader/ALMStripWidgetHeader';
 import { useWidgetLayout } from '../../../hooks/widgets/useWidgetLayout';
@@ -33,6 +33,8 @@ import { useUserContext } from '../../../contextProviders/userContextProvider';
 import { PrimeAccount } from '../../../models/PrimeModels';
 import ALMNoAccessContainer from '../../CustomPages/ALMNoAccessContainer/ALMNoAccessContainer';
 import ALMWidgetLoader from '../../CustomPages/ALMWidgetLoader/ALMWidgetLoader';
+import ALMWidgetInspectMode from '../../CustomPages/ALMWidgetInspectMode/ALMWidgetInspectMode';
+import { useWidgetInspectMode } from '../../../hooks/customPages/useALMInspectMode';
 
 const secondsInSevenDays = 604800;
 const HEADER_WIDTH_WITHOUT_EXPLORE_BTN = 230;
@@ -46,7 +48,7 @@ const ALMSocialLearning = (props: any) => {
     return isCustomPage ? <ALMNoAccessContainer isLoading={false} /> : null;
   }
 
-  const { widget, disableLinks = false } = props;
+  const { widget, disableLinks = false, isInspectMode = false } = props;
   const { posts, showExploreBox, emptyView, fetchingData } = useSocialLearning();
   const { containerWidth, widgetId, sectionRef } = useWidgetLayout({ widget });
 
@@ -249,8 +251,26 @@ const ALMSocialLearning = (props: any) => {
     return emptyView ? renderEmptyCard() : renderPosts();
   };
 
+  const { isHovered, widgetContainerWidth, widgetContainerHeight, changeHoverState } =
+    useWidgetInspectMode({
+      sectionRef,
+    });
+
   return (
-    <section id={widgetId} ref={isCustomPage ? sectionRef : undefined}>
+    <section
+      className={styles.socialSection}
+      id={widgetId}
+      ref={isCustomPage ? sectionRef : undefined}
+      onMouseEnter={changeHoverState}
+      onMouseLeave={changeHoverState}
+    >
+      {isCustomPage && isInspectMode && isHovered && (
+        <ALMWidgetInspectMode
+          widget={widget}
+          widgetWidth={widgetContainerWidth}
+          widgetHeight={widgetContainerHeight}
+        />
+      )}
       <div
         className={styles.widget}
         style={{

@@ -385,7 +385,6 @@ governing permissions and limitations under the License.
 .undoContainer {
   display: flex;
   flex-direction: column;
-  height: var(--prime-card-height);
   width: 100%;
   background: var(--prime-color-white);
   position: absolute;

@@ -11,16 +11,16 @@ interface ALMWidgetInspectModeProps {
 }
 
 const widgetTypeMap = new Map([
-  [WidgetType.CATEGORY, GetTranslation('alm.widget.inspect.mode.CategoriesWidget')],
-  [WidgetType.COURSES_AND_PATHS, GetTranslation('alm.widget.inspect.mode.CoursesAndPathsWidget')],
-  [WidgetType.MYLEARNING, GetTranslation('alm.widget.inspect.mode.MyLearningWidget')],
-  [WidgetType.SOCIAL, GetTranslation('alm.widget.inspect.mode.SocialLearningWidget')],
-  [WidgetType.COMPLIANCE, GetTranslation('alm.widget.inspect.mode.ComplianceWidget')],
-  [WidgetType.GAMIFICATION, GetTranslation('alm.widget.inspect.mode.GamificationWidget')],
-  [WidgetType.HTML_WIDGET, GetTranslation('alm.widget.inspect.mode.HTMLWidget')],
-  [WidgetType.CUSTOM_CONTENT_BOX, GetTranslation('alm.widget.inspect.mode.CustomContentBoxWidget')],
-  [WidgetType.IFRAME, GetTranslation('alm.widget.inspect.mode.IFrameWidget')],
-  [WidgetType.CALENDAR, GetTranslation('alm.widget.inspect.mode.CalendarWidget')],
+  [WidgetType.CATEGORY, GetTranslation('alm.widget.inspect.mode.categoriesWidget')],
+  [WidgetType.COURSES_AND_PATHS, GetTranslation('alm.widget.inspect.mode.coursesAndPathsWidget')],
+  [WidgetType.MYLEARNING, GetTranslation('alm.widget.inspect.mode.myLearningWidget')],
+  [WidgetType.SOCIAL, GetTranslation('alm.widget.inspect.mode.socialLearningWidget')],
+  [WidgetType.COMPLIANCE, GetTranslation('alm.widget.inspect.mode.complianceWidget')],
+  [WidgetType.GAMIFICATION, GetTranslation('alm.widget.inspect.mode.gamificationWidget')],
+  [WidgetType.HTML_WIDGET, GetTranslation('alm.widget.inspect.mode.htmlWidget')],
+  [WidgetType.CUSTOM_CONTENT_BOX, GetTranslation('alm.widget.inspect.mode.customContentBoxWidget')],
+  [WidgetType.IFRAME, GetTranslation('alm.widget.inspect.mode.iframeWidget')],
+  [WidgetType.CALENDAR, GetTranslation('alm.widget.inspect.mode.calendarWidget')],
 ]);
 
 const getWidgetType = (widgetRef: any) => {

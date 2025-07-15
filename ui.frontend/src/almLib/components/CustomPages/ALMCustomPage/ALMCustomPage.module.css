@@ -11,13 +11,13 @@
 .toggleLabel {
   margin-right: 12px;
   color: var(--prime-color-white);
-  font-size: 28px;
+  font-size: 14px;
   font-weight: var(--prime-font-weight-400);
 }
 
 .toggleText {
   color: var(--prime-color-white);
-  font-size: 24px;
+  font-size: 14px;
   font-weight: var(--prime-font-weight-400);
 }
 

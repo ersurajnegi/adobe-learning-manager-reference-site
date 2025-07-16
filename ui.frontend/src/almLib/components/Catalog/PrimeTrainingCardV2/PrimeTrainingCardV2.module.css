@@ -385,7 +385,6 @@ governing permissions and limitations under the License.
 .undoContainer {
   display: flex;
   flex-direction: column;
-  height: var(--prime-card-height);
   width: 100%;
   background: var(--prime-color-white);
   position: absolute;
@@ -430,6 +429,11 @@ governing permissions and limitations under the License.
   text-align: left;
   margin: 0;
   color: var(--prime-color-body);
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .upperUndoContainer span {
   font-size: var(--prime-font-size-16);

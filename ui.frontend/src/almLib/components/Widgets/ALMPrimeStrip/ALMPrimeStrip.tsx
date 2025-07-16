@@ -286,8 +286,7 @@ const ALMPrimeStrip = (props: any) => {
         <div
           className={styles.stripCardContainerPage}
           style={{
-            width: cardContainerWidth,
-            height: numRows > 1 ? stripMetaInfo.heightPerRow : containerHeight,
+            width: cardContainerWidth
           }}
           data-page-index={_pageIdx}
           key={_pageIdx}
@@ -897,9 +896,6 @@ const ALMPrimeStrip = (props: any) => {
           className={styles.stripCardContainer}
           ref={rollContainer}
           onScroll={onScroll}
-          style={{
-            height: containerHeight,
-          }}
         >
           {getRowArrsByPageArr(items).map((rowArrs, _pageIdx) =>
             pageTemplate(rowArrs, _pageIdx, widget.type!)

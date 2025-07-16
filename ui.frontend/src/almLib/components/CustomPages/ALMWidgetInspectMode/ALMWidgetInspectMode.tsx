@@ -10,7 +10,7 @@ interface ALMWidgetInspectModeProps {
   widgetHeight: number | undefined;
 }
 
-const widgetTypeMap = new Map([
+const getWidgetTypeMap = () => new Map([
   [WidgetType.CATEGORY, GetTranslation('alm.widget.inspect.mode.categoriesWidget')],
   [WidgetType.COURSES_AND_PATHS, GetTranslation('alm.widget.inspect.mode.coursesAndPathsWidget')],
   [WidgetType.MYLEARNING, GetTranslation('alm.widget.inspect.mode.myLearningWidget')],
@@ -24,6 +24,7 @@ const widgetTypeMap = new Map([
 ]);
 
 const getWidgetType = (widgetRef: any) => {
+  const widgetTypeMap = getWidgetTypeMap();
   return widgetTypeMap.get(widgetRef);
 };
 

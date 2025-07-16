@@ -1084,7 +1084,7 @@
   "alm.widget.inspect.mode.on": "On",
   "alm.widget.inspect.mode.off": "Off",
   "alm.widget.inspect.mode.categoriesWidget": "Categories",
-  "alm.widget.inspect.mode.coursesAndPathsWidget": "Courses and Paths",
+  "alm.widget.inspect.mode.coursesAndPathsWidget": "|||COURSE||| and |||PATH|||",
   "alm.header.navigation.menu.aria": "Open navigation menu",
   "alm.header.logo.text": "Adobe Inc",
   "alm.header.notifications.aria": "Notifications",

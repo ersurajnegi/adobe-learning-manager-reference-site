@@ -15,6 +15,20 @@ type FooterData = {
   cssUrl: string;
 };
 
+// Function to inject CSS string directly into DOM
+const injectCssString = (cssString: string) => {
+  // Check if this CSS has already been injected
+  const existingStyle = document.querySelector('style[data-footer-custom-css]');
+  if (existingStyle) {
+    existingStyle.remove();
+  }
+
+  const style = document.createElement('style');
+  style.setAttribute('data-footer-custom-css', 'true');
+  style.textContent = cssString;
+  document.head.appendChild(style);
+};
+
 export const useFooter = (footerConfig?: footerConfig) => {
   const { account } = useAccount();
   const [isFooterStylingEnabled, setIsFooterStylingEnabled] = useState(false);
@@ -30,7 +44,14 @@ export const useFooter = (footerConfig?: footerConfig) => {
       if (isPropsBasedStyling) {
         // Inject CSS once
         if (propsCss && !cssInjected) {
-          injectCss(propsCss);
+          // Check if propsCss is a URL or CSS content
+          if (propsCss.startsWith('http') || propsCss.startsWith('/')) {
+            // It's a URL, use the existing injectCss function
+            injectCss(propsCss);
+          } else {
+            // It's CSS content, inject it directly
+            injectCssString(propsCss);
+          }
           setCssInjected(true);
         }
 

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { PrimeLearningObject } from '../../../models/PrimeModels';
 import styles from './PrimeTrainingRelatedLO.module.css';
-import { GetTranslation } from '../../../utils/translationService';
+import { GetTranslation, GetTranslationsReplaced } from '../../../utils/translationService';
 import { BOOKMARK_ICON, BOOKMARKED_ICON } from '../../../utils/inline_svg';
 import { Skill } from '../../../models';
 import { getALMObject } from '../../../utils/global';
@@ -92,7 +92,9 @@ const PrimeTrainingRelatedLO: React.FC<{
                 className={styles.bookMark}
                 onClick={toggle}
                 data-automationid="bookmark"
-                aria-label={`${GetTranslation('alm.text.bookmark')}`}
+                aria-label={`${GetTranslationsReplaced('alm.text.bookmark.relatedLo', {
+                  relatedLo: relatedLOName,
+                })}`}
               >
                 {getBookMarkIcon}
               </button>

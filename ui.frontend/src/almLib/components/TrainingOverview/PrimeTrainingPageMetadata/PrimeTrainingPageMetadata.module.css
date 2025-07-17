@@ -267,7 +267,7 @@ governing permissions and limitations under the License.
   display: flex;
   flex-direction: column;
   color: var(--prime-color-body);
-  word-break: break-all;
+  word-break: break-word;
   max-width: 170px;
 }
 .paddingSeperator {

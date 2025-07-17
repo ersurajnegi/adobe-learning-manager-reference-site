@@ -239,20 +239,29 @@ governing permissions and limitations under the License.
   display: none;
 }
 
-.emptyCard {
+.emptyCard,
+.emptyCardShort {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   position: relative;
   text-align: center;
-  height: var(--prime-card-height);
-  width: 100%;
+  width: 288px;
   padding: 30px;
   border: 1px dotted var(--prime-color-neutral-2);
   border-radius: 10px;
   background: var(--prime-color-white);
 }
+
+.emptyCard {
+  height: 283px;
+}
+
+.emptyCardShort {
+  height: 154px;
+}
+
 .emptyCardImageContainer {
   margin-top: 15px;
 }

@@ -12,9 +12,9 @@ interface ALMWidgetInspectModeProps {
 
 const getWidgetTypeMap = () => new Map([
   [WidgetType.CATEGORY, GetTranslation('alm.widget.inspect.mode.categoriesWidget')],
-  [WidgetType.COURSES_AND_PATHS, GetTranslation('alm.widget.inspect.mode.coursesAndPathsWidget')],
-  [WidgetType.MYLEARNING, GetTranslation('alm.widget.inspect.mode.myLearningWidget')],
-  [WidgetType.SOCIAL, GetTranslation('alm.widget.inspect.mode.socialLearningWidget')],
+  [WidgetType.COURSES_AND_PATHS, GetTranslation('alm.widget.inspect.mode.coursesAndPathsWidget', true)],
+  [WidgetType.MYLEARNING, GetTranslation('alm.widget.inspect.mode.myLearningWidget', true)],
+  [WidgetType.SOCIAL, GetTranslation('alm.widget.inspect.mode.socialLearningWidget', true)],
   [WidgetType.COMPLIANCE, GetTranslation('alm.widget.inspect.mode.complianceWidget')],
   [WidgetType.GAMIFICATION, GetTranslation('alm.widget.inspect.mode.gamificationWidget')],
   [WidgetType.HTML_WIDGET, GetTranslation('alm.widget.inspect.mode.htmlWidget')],

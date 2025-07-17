@@ -806,7 +806,7 @@ const ALMPrimeStrip = (props: any) => {
     const showFullCard = (showSkillsInfo || showRatingInfo) && showEnrollAction && showAuthorNameInfo;
     
     return (
-      <div className={styles.emptyCard} style={!showFullCard ? { height: '154px' } : undefined}>
+      <div className={showFullCard ? styles.emptyCard : styles.emptyCardShort}>
         {showFullCard && (
           <div className={styles.emptyCardImageContainer}>{EMPTY_CARD_SVG()}</div>
         )}

@@ -247,7 +247,7 @@ governing permissions and limitations under the License.
   position: relative;
   text-align: center;
   height: var(--prime-card-height);
-  width: 100%;
+  width: 288px;
   padding: 30px;
   border: 1px dotted var(--prime-color-neutral-2);
   border-radius: 10px;

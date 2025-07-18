@@ -5,43 +5,46 @@
 
 import styles from './BadgeElement.module.css';
 import { GetFormattedDate } from '../../../utils/dateTime';
-import { useIntl } from 'react-intl';
 import { getALMObject } from '../../../utils/global';
 import { Checkbox } from '@adobe/react-spectrum';
 import { useState } from 'react';
+import { GetTranslation, GetTranslationsReplaced, getPreferredLocalizedMetadata } from '../../../utils/translationService';
+import { useUserContext } from '../../../contextProviders/userContextProvider';
+import { ENGLISH_LOCALE, SKILL_LEVEL } from '../../../utils/constants';
 
 const BadgeElement = (props: any) => {
-  const { locale, formatMessage } = useIntl();
+  const { user } = useUserContext() || {};
+  const uiLocale = user?.uiLocale || ENGLISH_LOCALE;
+  
   const {
     id,
-    loDetails,
     badge,
     dateAchieved,
-    badgeAquiredForType,
-    badgeTypeName,
+    loModel,
     num,
     setNum,
     handleDownloadPdfClick,
     handleDownloadImgClick,
   } = props;
+  
   const status = dateAchieved ? true : false;
-  const formattedDate = dateAchieved && GetFormattedDate(dateAchieved, locale);
+  const formattedDate = dateAchieved && GetFormattedDate(dateAchieved, uiLocale);
   const [selected, setSelected] = useState(false);
 
-  const BadgeTypeName = (
-    <a
-      className={styles.inline}
-      tabIndex={0}
-      onClick={() => getALMObject().navigateToTrainingOverviewPage(loDetails)}
-      aria-label={
-        status
-          ? badgeTypeName
-          : formatMessage({ id: 'alm.badge.type.notCompleted.label' }, { badgeTypeName })
-      }
-    >
-      {badgeTypeName}
-    </a>
-  );
+  const loDetails = loModel?.id;
+  const badgeAquiredForType = loModel?.loType
+    ? GetTranslation(`alm.text.${loModel.loType}`, true)
+    : GetTranslation('alm.text.skill', true);
+  
+
+  const localizedMetadata = loModel?.localizedMetadata 
+    ? getPreferredLocalizedMetadata(loModel.localizedMetadata, uiLocale)
+    : null;
+  const badgeTypeName = loModel?.type === SKILL_LEVEL
+    ? loModel?.skill?.name
+    : (localizedMetadata as any)?.name;
+
+  const badgeName = badge?.name || '';
 
   const handleSelect = () => {
     setSelected(!selected);
@@ -52,6 +55,44 @@ const BadgeElement = (props: any) => {
     }
   };
 
+  const renderBadgeTypeText = () => {
+    const badgeTypeLink = (
+      <a
+        className={styles.inline}
+        tabIndex={0}
+        onClick={() => getALMObject().navigateToTrainingOverviewPage(loDetails)}
+        aria-label={
+          status
+            ? badgeTypeName
+            : GetTranslationsReplaced('alm.badge.type.notCompleted.label', { badgeTypeName: badgeTypeName })
+        }
+      >
+        {badgeTypeName}
+      </a>
+    );
+
+    if (status) {
+      const completedText = GetTranslationsReplaced(
+        'alm.badge.type.completed',
+        {
+          badgeAquiredForType,
+          formattedDate,
+        }
+      );
+      const parts = completedText.split(badgeAquiredForType);
+      return ( <> {parts[0]}{badgeAquiredForType} {badgeTypeLink}{parts[1]} </> );
+    } else {
+      const notCompletedText = GetTranslationsReplaced(
+        'alm.badge.type.notCompleted',
+        {
+          badgeAquiredForType,
+        }
+      );
+      const parts = notCompletedText.split(badgeAquiredForType);
+      return ( <> {parts[0]}{badgeAquiredForType} {badgeTypeLink}{parts[1]} </> );
+    }
+  };
+
   return (
     <div className={styles.itemview}>
       <div className={styles.badgebox}>
@@ -59,7 +100,7 @@ const BadgeElement = (props: any) => {
           UNSAFE_className={styles.checkbox}
           isDisabled={!status}
           excludeFromTabOrder={!status}
-          aria-label={formatMessage({ id: 'alm.badge.checkbox' }, { badgeName: badge.name })}
+          aria-label={GetTranslationsReplaced('alm.badge.checkbox', { badgeName })}
           aria-hidden={status ? false : true}
           isSelected={selected}
           onChange={handleSelect}
@@ -68,36 +109,21 @@ const BadgeElement = (props: any) => {
           <img className={styles.image} src={badge.imageUrl} alt="" />
         </div>
         <div className={styles.containertext}>
-          <div className={styles.badgename}>{badge.name}</div>
+          <div className={styles.badgename}>{badgeName}</div>
           <div className={styles.badgestatus}>
-            {formatMessage({ id: 'alm.badge.status' })}
+            {GetTranslation('alm.badge.status')}
             {status ? (
               <span className={styles.achieved}>
-                {formatMessage({ id: 'alm.badge.status.achieved' })}
+                {GetTranslation('alm.badge.status.achieved')}
               </span>
             ) : (
               <span className={styles.inprogress}>
-                {formatMessage({ id: 'alm.badge.status.inProgress' })}
+                {GetTranslation('alm.badge.status.inProgress')}
               </span>
             )}
           </div>
           <div className={styles.para}>
-            {status
-              ? formatMessage(
-                  { id: 'alm.badge.type.completed' },
-                  {
-                    badgeAquiredForType,
-                    badgeTypeName: BadgeTypeName,
-                    formattedDate,
-                  }
-                )
-              : formatMessage(
-                  { id: 'alm.badge.type.notCompleted' },
-                  {
-                    badgeAquiredForType,
-                    badgeTypeName: BadgeTypeName,
-                  }
-                )}
+            {renderBadgeTypeText()}
           </div>
         </div>
         <div className={status ? styles.downloadicons : styles.downloadiconsdisabled}>
@@ -107,13 +133,13 @@ const BadgeElement = (props: any) => {
                 className={styles.blue}
                 tabIndex={status ? 0 : -1}
                 onClick={status ? () => handleDownloadPdfClick(id) : undefined}
-                aria-label={formatMessage(
-                  { id: 'alm.badge.downloadPdf' },
-                  { badgeName: badge.name }
+                aria-label={GetTranslationsReplaced(
+                  'alm.badge.downloadPdf',
+                  { badgeName }
                 )}
                 aria-hidden={status ? false : true}
               >
-                {formatMessage({ id: 'alm.text.pdf' })}
+                {GetTranslation('alm.text.pdf')}
               </a>
             </div>
             <span>| </span>
@@ -121,10 +147,10 @@ const BadgeElement = (props: any) => {
               className={styles.margin}
               tabIndex={status ? 0 : -1}
               onClick={status ? () => handleDownloadImgClick(badge.imageUrl) : undefined}
-              aria-label={formatMessage({ id: 'alm.badge.downloadImg' }, { badgeName: badge.name })}
+              aria-label={GetTranslationsReplaced('alm.badge.downloadImg', { badgeName })}
               aria-hidden={status ? false : true}
             >
-              {formatMessage({ id: 'alm.text.badge' })}
+              {GetTranslation('alm.text.badge')}
             </a>
           </div>
         </div>

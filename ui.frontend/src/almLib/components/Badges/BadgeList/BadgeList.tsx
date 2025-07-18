@@ -4,65 +4,87 @@
  */
 import styles from './BadgeList.module.css';
 import { BadgeElement } from '../BadgeElement';
-import { useIntl } from 'react-intl';
-import { SKILL_LEVEL } from '../../../utils/constants';
-import { Badgr } from '../Badgr';
 import { useState } from 'react';
-import { GetTranslation } from '../../../utils/translationService';
+import { GetTranslation, GetTranslationReplaced, GetTranslationsReplaced } from '../../../utils/translationService';
+import { useUserContext } from '../../../contextProviders/userContextProvider';
+import { RestAdapter } from '../../../utils/restAdapter';
+import { getALMConfig } from '../../../utils/global';
 
 const BadgeList = (props: any) => {
   const { badges, handleDownloadPdfClick, handleDownloadImgClick } = props;
-  const { formatMessage } = useIntl();
   const [downloadNum, setDownloadNum] = useState(0);
+  const { user } = useUserContext() || {};
+  const accountId = user.account?.id;
+  const userId = user?.userId;
+  const HOST_URL = getALMConfig().almBaseURL;
 
+  const handleUpdateBadge = async () => {
+    console.log('update badge clicked');
+    // const body = {
+    // }
+    // const response = await RestAdapter.post({
+    //   url: `${HOST_URL}/api/bl/v1/account/${accountId}/user/${userId}/updateBadges`,
+    //   body: body.toString(),
+    //   method: 'POST',
+    //   headers: {
+    //     'Content-Type': 'application/json;charset=UTF-8',
+    //   },
+    // });
+    // console.log(response);
+  }
   return (
     <>
       <div className={styles.rightaligned}>
-        <Badgr />
+
         <div className={styles.downloadicons}>
           {!downloadNum
-            ? formatMessage({ id: 'alm.text.downloadAll' })
-            : formatMessage({ id: 'alm.text.download' })}
-          :
+            ? GetTranslation('alm.text.downloadAll')
+            : GetTranslation('alm.text.download')
+          }
           <div className={styles.downloadoptions}>
             <div className={styles.downloadlink}>
               <a
-                className={styles.pdf}
+                href={`${HOST_URL}/downloadapi/bl/v1/account/${accountId}/user/${userId}/downloadbadgerecords`}
+                target="_blank"
+                className={styles.alignRight}
                 tabIndex={0}
                 aria-label={
                   downloadNum
-                    ? formatMessage({ id: 'alm.badge.downloadNumPdf' }, { downloadNum })
-                    : formatMessage({ id: 'alm.badge.downloadAllPdf' })
+                    ? GetTranslationsReplaced('alm.badge.downloadNumPdf', { downloadNum })
+                    : GetTranslation('alm.badge.downloadAllPdf', true)
                 }
               >
                 {downloadNum
-                  ? formatMessage({ id: 'alm.text.pdfNum' }, { num: downloadNum })
-                  : formatMessage({ id: 'alm.text.pdf' })}
+                  ? GetTranslationsReplaced('alm.text.pdfNum', { num: downloadNum })
+                  : GetTranslation('alm.text.pdf', true)}
               </a>
             </div>
             <div className={styles.downloadlink}>
               <span>| </span>
               <a
+                href={`${HOST_URL}/bl/v1/account/${accountId}/user/${userId}/downloadbadges`}
+                target="_blank"
                 className={styles.alignRight}
                 tabIndex={0}
                 aria-label={
                   downloadNum
-                    ? formatMessage({ id: 'alm.badge.downloadNumImg' }, { downloadNum })
-                    : formatMessage({ id: 'alm.badge.downloadAllImg' })
+                    ? GetTranslationsReplaced('alm.badge.downloadNumImg', { downloadNum })
+                    : GetTranslation('alm.badge.downloadAllImg', true)
                 }
               >
                 {downloadNum
-                  ? formatMessage({ id: 'alm.text.badgeNum' }, { num: downloadNum })
-                  : formatMessage({ id: 'alm.text.badge' })}
+                  ? GetTranslationsReplaced('alm.text.badgeNum', { num: downloadNum })
+                  : GetTranslation('alm.text.badge', true)}
               </a>
             </div>
             {downloadNum > 0 && (
               <a
                 className={styles.alignRight}
                 tabIndex={0}
-                aria-label={formatMessage({ id: 'alm.badge.update' })}
+                aria-label={GetTranslation('alm.badge.update', true)}
+                onClick={handleUpdateBadge}
               >
-                {formatMessage({ id: 'alm.text.update' })}
+                {GetTranslation('alm.text.update', true)}
               </a>
             )}
           </div>
@@ -74,19 +96,9 @@ const BadgeList = (props: any) => {
             <BadgeElement
               key={el.id}
               id={el.id}
-              loDetails={el.model.id}
               badge={el.badge}
               dateAchieved={el.dateAchieved}
-              badgeAquiredForType={
-                el.model.loType
-                  ? GetTranslation(`alm.text.${el.model.loType}`, true)
-                  : formatMessage({ id: 'alm.text.skill' })
-              }
-              badgeTypeName={
-                el.model.type === SKILL_LEVEL
-                  ? el.model.skill.name
-                  : el.model.localizedMetadata[0].name
-              }
+              loModel={el.model}
               num={downloadNum}
               setNum={setDownloadNum}
               handleDownloadPdfClick={handleDownloadPdfClick}

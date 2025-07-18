@@ -928,7 +928,7 @@ const PrimeTrainingCardV2: React.FC<{
             )}
             {showPrice && (
               <div
-                className={`${styles.loFormat} ${formatLabel ? styles.price : ''}`}
+                className={`${styles.loFormat} ${showFormatInfo && formatLabel ? styles.price : ''}`}
                 data-automationid={`${name}-price`}
               >
                 {getFormattedPrice(training.price)}
@@ -1021,7 +1021,7 @@ const PrimeTrainingCardV2: React.FC<{
             >
               {name}
             </a>
-            {isJobAid && jobAidIconTemplate()}
+            {showAddToMyLearningAction && isJobAid && jobAidIconTemplate()}
             {showAddToMyLearningAction && !isJobAid && !enrollment && getIconTemplate()}
             {showSaveAction && showBookmarkHTML()}
           </div>

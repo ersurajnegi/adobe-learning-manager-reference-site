@@ -179,7 +179,7 @@ governing permissions and limitations under the License.
 
 .loadingCard {
   width: var(--prime-card-width);
-  height: var(--prime-card-height);
+  height: 283px;
   display: flex;
   flex-direction: column;
   text-align: left;

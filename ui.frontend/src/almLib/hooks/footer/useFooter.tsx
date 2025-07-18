@@ -37,7 +37,7 @@ export const useFooter = (footerConfig?: footerConfig) => {
 
   const { htmlCode: propsHtml, cssCode: propsCss } = footerConfig || {};
 
-  const isPropsBasedStyling = !!(propsHtml && propsCss);
+  const isPropsBasedStyling = !!footerConfig;
 
   useEffect(() => {
     const setupFooter = async () => {

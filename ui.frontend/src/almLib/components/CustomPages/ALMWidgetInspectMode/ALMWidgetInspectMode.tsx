@@ -10,18 +10,25 @@ interface ALMWidgetInspectModeProps {
   widgetHeight: number | undefined;
 }
 
-const getWidgetTypeMap = () => new Map([
-  [WidgetType.CATEGORY, GetTranslation('alm.widget.inspect.mode.categoriesWidget')],
-  [WidgetType.COURSES_AND_PATHS, GetTranslation('alm.widget.inspect.mode.coursesAndPathsWidget', true)],
-  [WidgetType.MYLEARNING, GetTranslation('alm.widget.inspect.mode.myLearningWidget', true)],
-  [WidgetType.SOCIAL, GetTranslation('alm.widget.inspect.mode.socialLearningWidget', true)],
-  [WidgetType.COMPLIANCE, GetTranslation('alm.widget.inspect.mode.complianceWidget')],
-  [WidgetType.GAMIFICATION, GetTranslation('alm.widget.inspect.mode.gamificationWidget')],
-  [WidgetType.HTML_WIDGET, GetTranslation('alm.widget.inspect.mode.htmlWidget')],
-  [WidgetType.CUSTOM_CONTENT_BOX, GetTranslation('alm.widget.inspect.mode.customContentBoxWidget')],
-  [WidgetType.IFRAME, GetTranslation('alm.widget.inspect.mode.iframeWidget')],
-  [WidgetType.CALENDAR, GetTranslation('alm.widget.inspect.mode.calendarWidget')],
-]);
+const getWidgetTypeMap = () =>
+  new Map([
+    [WidgetType.CATEGORY, GetTranslation('alm.widget.inspect.mode.categoriesWidget')],
+    [
+      WidgetType.COURSES_AND_PATHS,
+      GetTranslation('alm.widget.inspect.mode.coursesAndPathsWidget', true),
+    ],
+    [WidgetType.MYLEARNING, GetTranslation('alm.widget.inspect.mode.myLearningWidget', true)],
+    [WidgetType.SOCIAL, GetTranslation('alm.widget.inspect.mode.socialLearningWidget', true)],
+    [WidgetType.COMPLIANCE, GetTranslation('alm.widget.inspect.mode.complianceWidget')],
+    [WidgetType.GAMIFICATION, GetTranslation('alm.widget.inspect.mode.gamificationWidget')],
+    [WidgetType.HTML_WIDGET, GetTranslation('alm.widget.inspect.mode.htmlWidget')],
+    [
+      WidgetType.CUSTOM_CONTENT_BOX,
+      GetTranslation('alm.widget.inspect.mode.customContentBoxWidget'),
+    ],
+    [WidgetType.IFRAME, GetTranslation('alm.widget.inspect.mode.iframeWidget')],
+    [WidgetType.CALENDAR, GetTranslation('alm.widget.inspect.mode.calendarWidget')],
+  ]);
 
 const getWidgetType = (widgetRef: any) => {
   const widgetTypeMap = getWidgetTypeMap();

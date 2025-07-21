@@ -114,6 +114,11 @@ import {
 } from '../../../utils/lo-utils';
 import { useConfirmationAlert } from '../../../common/Alert/useConfirmationAlert';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
+import {
+  formatTimeRangeWithTimezone,
+  getUserTimezoneInfo,
+  getFormattedTimezoneDisplay,
+} from '../../../utils/timezoneUtils';
 interface ActionMap {
   Classroom: string;
 }
@@ -382,7 +387,8 @@ const PrimeModuleItem: React.FC<{
     enrollment,
     isEnforcedPrerequisiteIncomplete,
     isModuleLocked,
-    almConfirmationAlert
+    almConfirmationAlert,
+    user
   );
 
   let descriptionTextHTML = getDescriptionTemplate(
@@ -1313,7 +1319,8 @@ const getSessionsTemplate = (
   enrollment: PrimeLearningObjectInstanceEnrollment,
   isEnforcedPrerequisiteIncomplete: boolean,
   isModuleLocked: boolean,
-  almConfirmationAlert: Function
+  almConfirmationAlert: Function,
+  user?: any
 ) => {
   if (!isClassroomOrVC || (isClassroomOrVC && !hasSessionDetails)) {
     return '';
@@ -1371,7 +1378,7 @@ const getSessionsTemplate = (
 
   const metadataClass = `${styles.metadata} ${styles.metadataLineSeparator}`;
 
-  const timeInfo = getTimeInfo(resource, formatMessage, locale);
+  const timeInfo = getTimeInfo(resource, formatMessage, locale, user);
   const showSeatLimit = Boolean(resource.seatLimit);
   const isConnectorTypeModule = loResource.vcHostingSystem === CONNECTOR;
   const linkDisabled = isConnectorTypeModule && !canStartVcModule();
@@ -1386,6 +1393,11 @@ const getSessionsTemplate = (
           <span className={styles.sessionDate} data-automationid={`${moduleName}-dateAndTime`}>
             <span>{timeInfo.dateText}</span>
             <span>{timeInfo.timeText}</span>
+            {timeInfo.timezoneText && (
+              <span className={styles.timezoneText} title={timeInfo.timezoneText}>
+                {timeInfo.timezoneText}
+              </span>
+            )}
           </span>
         </div>
       </div>
@@ -1443,6 +1455,23 @@ const getSessionsTemplate = (
           <span data-automationid={`${moduleName}-instructor`}>{instructorNames}</span>
         </div>
       </div>
+      {/* Timezone Information for Virtual Classroom */}
+      {isVC && user?.timeZoneCode && (
+        <div className={metadataClass} data-automationid={`${moduleName}-timezone`}>
+          {getSessionMetaDataIcon(CLOCK_SVG(), `${moduleName}-timezone-icon`)}
+          <div className={styles.details}>
+            <span
+              className={styles.detailsHeader}
+              data-automationid={`${moduleName}-timezone-header`}
+            >
+              {GetTranslation('alm.overview.session.timezone.header', true) || 'Timezone'}
+            </span>
+            <span data-automationid={`${moduleName}-timezone`}>
+              {getFormattedTimezoneDisplay(user)}
+            </span>
+          </div>
+        </div>
+      )}
       {isVC && (isEnrolled || isParentFlexLP) && (
         <>
           {loResource.sessionRecordingInfo?.length > 0 && (
@@ -1623,13 +1652,16 @@ const getSessionsTemplate = (
 const getTimeInfo = (
   resource: PrimeResource,
   formatMessage: Function,
-  locale: string
-): { dateText: string; timeText: string } => {
+  locale: string,
+  user?: any
+): { dateText: string; timeText: string; timezoneText: string } => {
   const { dateStart, completionDeadline } = resource;
+
+  // Get date text (same logic as before)
   let startDateObj = new Date(dateStart);
   let completionDateObj = new Date(completionDeadline);
-  let dateText = '',
-    timeText = '';
+  let dateText = '';
+
   if (startDateObj.toLocaleDateString() === completionDateObj.toLocaleDateString()) {
     dateText = GetFormattedDate(dateStart, locale);
   } else {
@@ -1637,16 +1669,16 @@ const getTimeInfo = (
     let endDate = GetFormattedDate(completionDeadline, locale);
     dateText = formatMessage({ id: 'alm.overview.vc.date' }, { 0: startDate, 1: endDate });
   }
-  const options: Intl.DateTimeFormatOptions = {
-    hour: 'numeric',
-    minute: 'numeric',
-    hour12: true,
-  };
-  timeText = `(${startDateObj.toLocaleTimeString(
-    locale,
-    options
-  )} - ${completionDateObj.toLocaleTimeString(locale, options)})`;
-  return { dateText, timeText };
+
+  // Use the new timezone-aware time formatting
+  const { timeRange, timezoneDisplay } = formatTimeRangeWithTimezone(
+    dateStart,
+    completionDeadline,
+    user,
+    locale
+  );
+
+  return { dateText, timeText: timeRange, timezoneText: timezoneDisplay };
 };
 
 export default PrimeModuleItem;

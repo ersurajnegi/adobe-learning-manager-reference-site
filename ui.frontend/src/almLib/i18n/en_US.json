@@ -186,6 +186,7 @@
   "alm.overview.session.vc.link.header": "||VIRTUAL_CLASSROOM|| link",
   "alm.adobeConnect.url.disabled": "||VIRTUAL_CLASSROOM|| URL (Link will be activated 15 mins before the session)",
   "alm.overview.session.instructor.header": "Instructor",
+  "alm.overview.session.timezone.header": "Timezone",
   "alm.overview.session.transcript.header": "Session transcript",
   "alm.overview.session.location.header": "Location",
   "alm.overview.vc.date": "{0} to {1}",

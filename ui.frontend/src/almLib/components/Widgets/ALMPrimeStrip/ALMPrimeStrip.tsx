@@ -121,7 +121,9 @@ const ALMPrimeStrip = (props: any) => {
   });
 
   // Extract template configuration
-  const templateConfig = account ? JSON.parse(account?.templatesConfig || '{}') as PrimeTemplateConfig : {} as PrimeTemplateConfig;
+  const templateConfig = account
+    ? (JSON.parse(account?.templatesConfig || '{}') as PrimeTemplateConfig)
+    : ({} as PrimeTemplateConfig);
   const {
     showSkillsInfo = true,
     showRatingInfo = true,
@@ -297,7 +299,7 @@ const ALMPrimeStrip = (props: any) => {
         <div
           className={styles.stripCardContainerPage}
           style={{
-            width: cardContainerWidth
+            width: cardContainerWidth,
           }}
           data-page-index={_pageIdx}
           key={_pageIdx}
@@ -802,14 +804,13 @@ const ALMPrimeStrip = (props: any) => {
       widget,
       items
     );
-    
-    const showFullCard = (showSkillsInfo || showRatingInfo) && showEnrollAction && showAuthorNameInfo;
-    
+
+    const showFullCard =
+      (showSkillsInfo || showRatingInfo) && showEnrollAction && showAuthorNameInfo;
+
     return (
       <div className={showFullCard ? styles.emptyCard : styles.emptyCardShort}>
-        {showFullCard && (
-          <div className={styles.emptyCardImageContainer}>{EMPTY_CARD_SVG()}</div>
-        )}
+        {showFullCard && <div className={styles.emptyCardImageContainer}>{EMPTY_CARD_SVG()}</div>}
         <div className={styles.emptyCardMessageContainer}>
           <h2 className={`${styles.emptyCardHeading} ${styles.ellipsis}`}>{actionLinkHeading}</h2>
           <p className={`${styles.emptyCardHelper} ${styles.ellipsis}`}>{actionHelpText}</p>
@@ -824,7 +825,15 @@ const ALMPrimeStrip = (props: any) => {
         </div>
       </div>
     );
-  }, [items.length, widget, account, showSkillsInfo, showRatingInfo, showEnrollAction, showAuthorNameInfo]);
+  }, [
+    items.length,
+    widget,
+    account,
+    showSkillsInfo,
+    showRatingInfo,
+    showEnrollAction,
+    showAuthorNameInfo,
+  ]);
   const getItemTemplate = (widget: Widget, item: any, index: number, arrayItem: any) => {
     const isBrowseCatalogWidget = widget.type === WidgetTypeNew.CATALOG_BROWSER;
     if (isBrowseCatalogWidget) {

@@ -31,6 +31,7 @@ import styles from './PrimeInstanceItem.module.css';
 import CheckmarkCircle from '@spectrum-icons/workflow/CheckmarkCircle';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
 import { getFormattedDataFromIndex } from '../../../utils/global';
+import { formatSingleTimeWithTimezone } from '../../../utils/timezoneUtils';
 
 const PrimeInstanceItem = (props: any) => {
   const {
@@ -238,7 +239,24 @@ const PrimeInstanceItem = (props: any) => {
                   <Calendar />
                 </span>
                 {startDateValue} <br />
-                {`(${startTimeValue})`}
+                {(() => {
+                  const { time, timezoneDisplay } = formatSingleTimeWithTimezone(
+                    startDate,
+                    user,
+                    locale
+                  );
+
+                  return (
+                    <>
+                      {`(${time})`}
+                      {timezoneDisplay && (
+                        <span className={styles.timezoneText} title={timezoneDisplay}>
+                          {timezoneDisplay}
+                        </span>
+                      )}
+                    </>
+                  );
+                })()}
               </p>
             )}
           </div>

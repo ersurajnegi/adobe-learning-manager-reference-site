@@ -36,6 +36,8 @@ import ALMStripWidgetHeader from '../CustomPages/ALMStripWidgetHeader/ALMStripWi
 import ALMWidgetLoader from '../CustomPages/ALMWidgetLoader/ALMWidgetLoader';
 import ALMWidgetInspectMode from '../CustomPages/ALMWidgetInspectMode/ALMWidgetInspectMode';
 import { useWidgetInspectMode } from '../../hooks/customPages/useALMInspectMode';
+import { useUserContext } from '../../contextProviders/userContextProvider';
+import { formatTimeRangeWithTimezone } from '../../utils/timezoneUtils';
 
 const CalendarWidget = (props: any) => {
   const { widget, doRefresh, disableLinks = false, isInspectMode = false } = props;
@@ -66,6 +68,7 @@ const CalendarWidget = (props: any) => {
   const isSingleCalender = noOfCards === 1;
 
   const { locale, formatMessage } = useIntl();
+  const { user } = useUserContext() || {};
 
   const { config, getCPrimeCalendarData, getCities, fetchingData } = useCalendar(widget);
   const [month, setMonth] = useState(new Date().getMonth());
@@ -737,7 +740,30 @@ const CalendarWidget = (props: any) => {
         <div className={styles.loDescriptionContainer}>
           <div className={styles.overflowEllipsis}>
             <span className={styles.loSessiontime}>
-              {GetFormattedSessionTimeForCalendar(entry.dateStart, entry.dateEnd, locale)}
+              {(() => {
+                const { timeRange, timezoneDisplay } = formatTimeRangeWithTimezone(
+                  entry.dateStart,
+                  entry.dateEnd,
+                  user,
+                  locale
+                );
+                const fullText = timezoneDisplay ? `${timeRange} ${timezoneDisplay}` : timeRange;
+                return (
+                  <span
+                    style={{
+                      whiteSpace: 'nowrap',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      maxWidth: '60%', // More responsive than fixed 200px
+                      display: 'inline-block',
+                      flexShrink: 1, // Allow shrinking
+                    }}
+                    title={fullText}
+                  >
+                    {fullText}
+                  </span>
+                );
+              })()}
             </span>
             {entry.location ? (
               <>

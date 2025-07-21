@@ -69,6 +69,7 @@ export interface PrimeAccount {
   shouldPreReqConsiderPassStatus: boolean;
   templatesEnabled: boolean;
   templatesConfig?: string;
+  searchEnrolledChildLo?: boolean;
 }
 
 export interface CssInjection {

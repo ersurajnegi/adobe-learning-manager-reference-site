@@ -180,6 +180,8 @@ class ALMCustomHooks implements ICustomHooks {
     requestBody['stemmed'] = true;
     requestBody['mode'] = 'advanceSearch';
     requestBody['autoCorrectMode'] = autoCorrectMode ?? true;
+    requestBody['filter.ignoreHigherOrderLOEnrollment'] =
+      user.account?.searchEnrolledChildLo || false;
 
     const response = await RestAdapter.post({
       url,

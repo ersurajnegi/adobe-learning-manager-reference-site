@@ -93,19 +93,20 @@ const BadgeList = (props: any) => {
       <div className={styles.badgelist}>
         <ul className={styles.list}>
           {badges?.map((el: any) => (
-            <BadgeElement
-              key={el.id}
-              id={el.id}
-              badge={el.badge}
-              dateAchieved={el.dateAchieved}
-              loModel={el.model}
-              num={downloadNum}
-              setNum={setDownloadNum}
-              handleDownloadPdfClick={handleDownloadPdfClick}
-              handleDownloadImgClick={handleDownloadImgClick}
-            />
+            <li key={el.id}>
+              <BadgeElement
+                id={el.id}
+                badge={el.badge}
+                dateAchieved={el.dateAchieved}
+                loModel={el.model}
+                num={downloadNum}
+                setNum={setDownloadNum}
+                handleDownloadPdfClick={handleDownloadPdfClick}
+                handleDownloadImgClick={handleDownloadImgClick}
+              />
+            </li>
           ))}
-          <div className={styles.new}></div>
+          <li><div className={styles.new}></div></li>
         </ul>
       </div>
     </>

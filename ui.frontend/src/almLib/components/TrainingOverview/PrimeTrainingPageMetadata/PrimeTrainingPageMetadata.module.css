@@ -527,7 +527,7 @@ governing permissions and limitations under the License.
   justify-content: center;
   width: 1.1em;
   height: 1.1em;
-  box-shadow: 0 0 2px rgba(0,0,0,0.08);
+  box-shadow: 0 0 2px rgba(0, 0, 0, 0.08);
   z-index: 2;
 }
 .downloadCompletedIcon svg {

@@ -555,3 +555,12 @@ span.calendarDayDouble:hover {
 .container {
   position: relative;
 }
+
+.textOverflow {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 60%;
+  display: inline-block;
+  flex-shrink: 1;
+}

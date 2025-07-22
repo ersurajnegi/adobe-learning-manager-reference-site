@@ -5,7 +5,7 @@ import {
   GetTranslationsReplaced,
 } from '../../utils/translationService';
 import { FILTER_ICON, EMPTY_STATE_CARD } from '../../utils/inline_svg';
-import { useEffect, useRef, useState, useCallback } from 'react';
+import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { useCalendar } from '../../hooks/widgets/calendar/useCalendar';
 import { getALMUser, getWidgetConfig } from '../../utils/global';
 import { ONE_DAY, add, diffBetweenDates, isAfter } from '../../utils/widgets/dates';
@@ -36,6 +36,8 @@ import ALMStripWidgetHeader from '../CustomPages/ALMStripWidgetHeader/ALMStripWi
 import ALMWidgetLoader from '../CustomPages/ALMWidgetLoader/ALMWidgetLoader';
 import ALMWidgetInspectMode from '../CustomPages/ALMWidgetInspectMode/ALMWidgetInspectMode';
 import { useWidgetInspectMode } from '../../hooks/customPages/useALMInspectMode';
+import { useUserContext } from '../../contextProviders/userContextProvider';
+import { formatTimeRangeWithTimezone } from '../../utils/timezoneUtils';
 
 const CalendarWidget = (props: any) => {
   const { widget, doRefresh, disableLinks = false, isInspectMode = false } = props;
@@ -66,6 +68,7 @@ const CalendarWidget = (props: any) => {
   const isSingleCalender = noOfCards === 1;
 
   const { locale, formatMessage } = useIntl();
+  const { user } = useUserContext() || {};
 
   const { config, getCPrimeCalendarData, getCities, fetchingData } = useCalendar(widget);
   const [month, setMonth] = useState(new Date().getMonth());
@@ -718,6 +721,12 @@ const CalendarWidget = (props: any) => {
 
     const isWaitlisted = entry.course.enrollment?.state === WAITING;
 
+    const { timeRange, timezoneDisplay } = useMemo(() => {
+      return formatTimeRangeWithTimezone(entry.dateStart, entry.dateEnd, user, locale);
+    }, [entry.dateStart, entry.dateEnd, user, locale]);
+
+    const fullText = timezoneDisplay ? `${timeRange} ${timezoneDisplay}` : timeRange;
+
     return (
       <div className={styles.loDetail} role="listitem">
         <div
@@ -737,7 +746,9 @@ const CalendarWidget = (props: any) => {
         <div className={styles.loDescriptionContainer}>
           <div className={styles.overflowEllipsis}>
             <span className={styles.loSessiontime}>
-              {GetFormattedSessionTimeForCalendar(entry.dateStart, entry.dateEnd, locale)}
+              <span className={styles.textOverflow} title={fullText}>
+                {fullText}
+              </span>
             </span>
             {entry.location ? (
               <>

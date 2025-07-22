@@ -471,6 +471,7 @@ const PrimeTrainingCardV2: React.FC<{
           className={styles.skillName}
           id={id}
           data-automationid={id}
+          title={value}
           {...(ariaLabel ? { 'aria-label': ariaLabel } : {})}
         >
           {value}
@@ -1021,7 +1022,7 @@ const PrimeTrainingCardV2: React.FC<{
               onClick={handleClickWithDisableCheck(cardClickHandler)}
               aria-label={`${trainingTypeLabel}, ${name}`}
             >
-              {name}
+              <span title={name}>{name}</span>
             </a>
             {showAddToMyLearningAction && isJobAid && jobAidIconTemplate()}
             {showAddToMyLearningAction && !isJobAid && !enrollment && getIconTemplate()}

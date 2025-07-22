@@ -194,6 +194,7 @@ export const formatTimeRangeWithTimezone = (
   const timezoneInfo = getUserTimezoneInfo(user);
 
   if (!timezoneInfo) {
+    console.log('❌ No timezoneInfo available, using fallback');
     // Fallback to basic formatting without timezone
     const startDateObj = new Date(startDate);
     const endDateObj = new Date(endDate);
@@ -230,6 +231,7 @@ export const formatTimeRangeWithTimezone = (
  * @returns Formatted timezone string or empty string if not available
  */
 export const getFormattedTimezoneDisplay = (user: PrimeUser | null): string => {
+  console.log('🔍 getFormattedTimezoneDisplay - user:', user);
 
   const timezoneInfo = getUserTimezoneInfo(user);
 
@@ -256,6 +258,7 @@ export const formatSingleTimeWithTimezone = (
   const timezoneInfo = getUserTimezoneInfo(user);
 
   if (!timezoneInfo) {
+    console.log('❌ No timezoneInfo available, using fallback');
     const dateObj = new Date(date);
     const options: Intl.DateTimeFormatOptions = {
       hour: 'numeric',

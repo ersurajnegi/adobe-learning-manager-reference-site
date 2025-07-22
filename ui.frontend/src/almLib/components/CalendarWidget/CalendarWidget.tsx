@@ -725,9 +725,7 @@ const CalendarWidget = (props: any) => {
       return formatTimeRangeWithTimezone(entry.dateStart, entry.dateEnd, user, locale);
     }, [entry.dateStart, entry.dateEnd, user, locale]);
 
-    // Build the complete text with time, timezone, and location
-    const timeAndTimezone = timezoneDisplay ? `${timeRange} . ${timezoneDisplay}` : timeRange;
-    const fullText = location ? `${timeAndTimezone} . ${location}` : timeAndTimezone;
+    const fullText = timezoneDisplay ? `${timeRange} ${timezoneDisplay}` : timeRange;
 
     return (
       <div className={styles.loDetail} role="listitem">
@@ -752,6 +750,16 @@ const CalendarWidget = (props: any) => {
                 {fullText}
               </span>
             </span>
+            {entry.location ? (
+              <>
+                <div className={styles.separatorDot}></div>
+                <div className={styles.loSessiontime} title={entry.location}>
+                  {entry.location}
+                </div>
+              </>
+            ) : (
+              ''
+            )}
           </div>
           <div
             className={styles.loSessionName}

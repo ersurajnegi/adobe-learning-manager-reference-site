@@ -725,7 +725,9 @@ const CalendarWidget = (props: any) => {
       return formatTimeRangeWithTimezone(entry.dateStart, entry.dateEnd, user, locale);
     }, [entry.dateStart, entry.dateEnd, user, locale]);
 
-    const fullText = timezoneDisplay ? `${timeRange} ${timezoneDisplay}` : timeRange;
+    const fullText = timezoneDisplay
+      ? `${timeRange} ${timezoneDisplay} ${entry.location ? '|' : ''} ${entry.location}`
+      : timeRange;
 
     return (
       <div className={styles.loDetail} role="listitem">

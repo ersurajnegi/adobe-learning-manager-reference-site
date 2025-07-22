@@ -5,7 +5,7 @@ import {
   GetTranslationsReplaced,
 } from '../../utils/translationService';
 import { FILTER_ICON, EMPTY_STATE_CARD } from '../../utils/inline_svg';
-import { useEffect, useRef, useState, useCallback } from 'react';
+import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { useCalendar } from '../../hooks/widgets/calendar/useCalendar';
 import { getALMUser, getWidgetConfig } from '../../utils/global';
 import { ONE_DAY, add, diffBetweenDates, isAfter } from '../../utils/widgets/dates';
@@ -721,12 +721,10 @@ const CalendarWidget = (props: any) => {
 
     const isWaitlisted = entry.course.enrollment?.state === WAITING;
 
-    const { timeRange, timezoneDisplay } = formatTimeRangeWithTimezone(
-      entry.dateStart,
-      entry.dateEnd,
-      user,
-      locale
-    );
+    const { timeRange, timezoneDisplay } = useMemo(() => {
+      return formatTimeRangeWithTimezone(entry.dateStart, entry.dateEnd, user, locale);
+    }, [entry.dateStart, entry.dateEnd, user, locale]);
+
     const fullText = timezoneDisplay ? `${timeRange} ${timezoneDisplay}` : timeRange;
 
     return (

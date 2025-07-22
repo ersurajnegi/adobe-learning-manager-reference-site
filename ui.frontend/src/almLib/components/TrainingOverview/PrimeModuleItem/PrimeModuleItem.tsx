@@ -14,7 +14,7 @@ import Asterisk from '@spectrum-icons/workflow/Asterisk';
 import CheckmarkCircle from '@spectrum-icons/workflow/CheckmarkCircle';
 import LockClosed from '@spectrum-icons/workflow/LockClosed';
 import Visibility from '@spectrum-icons/workflow/Visibility';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
 import store from '../../../../store/APIStore';
 import { AlertType } from '../../../common/Alert/AlertDialog';
@@ -1671,12 +1671,9 @@ const getTimeInfo = (
   }
 
   // Use the new timezone-aware time formatting
-  const { timeRange, timezoneDisplay } = formatTimeRangeWithTimezone(
-    dateStart,
-    completionDeadline,
-    user,
-    locale
-  );
+  const { timeRange, timezoneDisplay } = useMemo(() => {
+    return formatTimeRangeWithTimezone(dateStart, completionDeadline, user, locale);
+  }, [dateStart, completionDeadline, user, locale]);
 
   return { dateText, timeText: timeRange, timezoneText: timezoneDisplay };
 };

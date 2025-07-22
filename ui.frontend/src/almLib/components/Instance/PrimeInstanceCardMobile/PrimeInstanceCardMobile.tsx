@@ -237,10 +237,7 @@ const PrimeInstanceCardMobile = (props: any) => {
                 </Text>
               </Flex>
               {timezoneDisplay ? (
-                <Flex direction="row" justifyContent="space-between" alignItems="center">
-                  <Text>
-                    <span></span>
-                  </Text>
+                <Flex direction="row" justifyContent="end" alignItems="center">
                   <Text>
                     <span className={styles.timezoneDisplay} title={timezoneDisplay}>
                       {timezoneDisplay}

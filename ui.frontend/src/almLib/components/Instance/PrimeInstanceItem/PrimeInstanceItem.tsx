@@ -147,6 +147,8 @@ const PrimeInstanceItem = (props: any) => {
     </p>
   ) : null;
 
+  const { time, timezoneDisplay } = formatSingleTimeWithTimezone(startDate, user, locale);
+
   return (
     <div className={styles.instanceListItem} role="row">
       <div role="cell" className={styles.instanceNameWrapper}>
@@ -239,24 +241,14 @@ const PrimeInstanceItem = (props: any) => {
                   <Calendar />
                 </span>
                 {startDateValue} <br />
-                {(() => {
-                  const { time, timezoneDisplay } = formatSingleTimeWithTimezone(
-                    startDate,
-                    user,
-                    locale
-                  );
-
-                  return (
-                    <>
-                      {`(${time})`}
-                      {timezoneDisplay && (
-                        <span className={styles.timezoneText} title={timezoneDisplay}>
-                          {timezoneDisplay}
-                        </span>
-                      )}
-                    </>
-                  );
-                })()}
+                <>
+                  {`(${time})`}
+                  {timezoneDisplay ? (
+                    <span className={styles.timezoneText} title={timezoneDisplay}>
+                      {timezoneDisplay}
+                    </span>
+                  ) : null}
+                </>
               </p>
             )}
           </div>

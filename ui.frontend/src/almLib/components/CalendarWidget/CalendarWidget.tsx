@@ -749,17 +749,7 @@ const CalendarWidget = (props: any) => {
                 );
                 const fullText = timezoneDisplay ? `${timeRange} ${timezoneDisplay}` : timeRange;
                 return (
-                  <span
-                    style={{
-                      whiteSpace: 'nowrap',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      maxWidth: '60%', // More responsive than fixed 200px
-                      display: 'inline-block',
-                      flexShrink: 1, // Allow shrinking
-                    }}
-                    title={fullText}
-                  >
+                  <span className={styles.textOverflow} title={fullText}>
                     {fullText}
                   </span>
                 );

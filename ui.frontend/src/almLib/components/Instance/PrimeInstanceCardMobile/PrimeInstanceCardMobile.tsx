@@ -242,18 +242,7 @@ const PrimeInstanceCardMobile = (props: any) => {
                     <span></span>
                   </Text>
                   <Text>
-                    <span
-                      style={{
-                        fontSize: '12px',
-                        color: 'var(--prime-color-neutral-1)',
-                        whiteSpace: 'nowrap',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        maxWidth: '200px',
-                        display: 'block',
-                      }}
-                      title={timezoneDisplay}
-                    >
+                    <span className={styles.timezoneDisplay} title={timezoneDisplay}>
                       {timezoneDisplay}
                     </span>
                   </Text>

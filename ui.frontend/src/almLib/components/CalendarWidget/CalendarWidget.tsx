@@ -721,6 +721,14 @@ const CalendarWidget = (props: any) => {
 
     const isWaitlisted = entry.course.enrollment?.state === WAITING;
 
+    const { timeRange, timezoneDisplay } = formatTimeRangeWithTimezone(
+      entry.dateStart,
+      entry.dateEnd,
+      user,
+      locale
+    );
+    const fullText = timezoneDisplay ? `${timeRange} ${timezoneDisplay}` : timeRange;
+
     return (
       <div className={styles.loDetail} role="listitem">
         <div
@@ -740,20 +748,9 @@ const CalendarWidget = (props: any) => {
         <div className={styles.loDescriptionContainer}>
           <div className={styles.overflowEllipsis}>
             <span className={styles.loSessiontime}>
-              {(() => {
-                const { timeRange, timezoneDisplay } = formatTimeRangeWithTimezone(
-                  entry.dateStart,
-                  entry.dateEnd,
-                  user,
-                  locale
-                );
-                const fullText = timezoneDisplay ? `${timeRange} ${timezoneDisplay}` : timeRange;
-                return (
-                  <span className={styles.textOverflow} title={fullText}>
-                    {fullText}
-                  </span>
-                );
-              })()}
+              <span className={styles.textOverflow} title={fullText}>
+                {fullText}
+              </span>
             </span>
             {entry.location ? (
               <>

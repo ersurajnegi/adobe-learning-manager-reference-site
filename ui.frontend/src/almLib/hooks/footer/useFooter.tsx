@@ -1,7 +1,6 @@
 import { useEffect, useState, useMemo } from 'react';
 import { useAccount } from '../account';
 import { RestAdapter } from '../../utils/restAdapter';
-import { injectCss } from '../../utils/widgets/utils';
 // @ts-ignore
 import DOMPurify from 'dompurify';
 
@@ -44,14 +43,8 @@ export const useFooter = (footerConfig?: footerConfig) => {
       if (isPropsBasedStyling) {
         // Inject CSS once
         if (propsCss && !cssInjected) {
-          // Check if propsCss is a URL or CSS content
-          if (propsCss.startsWith('http') || propsCss.startsWith('/')) {
-            // It's a URL, use the existing injectCss function
-            injectCss(propsCss);
-          } else {
-            // It's CSS content, inject it directly
-            injectCssString(propsCss);
-          }
+          // Use propsCss directly (whether it's a URL or CSS content)
+          injectCssString(propsCss);
           setCssInjected(true);
         }
 
@@ -70,8 +63,16 @@ export const useFooter = (footerConfig?: footerConfig) => {
             const cssUrl = footerContent.cssContentUrl;
             const htmlUrl = footerContent.htmlContentUrl;
 
-            if (cssUrl) {
-              injectCss(cssUrl);
+            if (cssUrl && !cssInjected) {
+              try {
+                const url = new URL(cssUrl);
+                url.searchParams.set('returnOrigin', 'true');
+                const cssContent = (await RestAdapter.get({ url: url.toString() })) as string;
+                injectCssString(cssContent);
+                setCssInjected(true);
+              } catch (err) {
+                console.error('Error fetching CSS from API:', err);
+              }
             }
 
             let html = '';
@@ -93,8 +94,20 @@ export const useFooter = (footerConfig?: footerConfig) => {
     setupFooter();
   }, [account, propsHtml, propsCss, isPropsBasedStyling, cssInjected]);
 
-  const sanitizedHtml = useMemo(() => DOMPurify.sanitize(footerData.html), [footerData.html]);
+  // Add a hook to make all links open a new window
+  DOMPurify.addHook('afterSanitizeAttributes', function (node: any) {
+    if ('target' in node) {
+      node.setAttribute('target', '_blank');
+    }
+    if (
+      !node.hasAttribute('target') &&
+      (node.hasAttribute('xlink:href') || node.hasAttribute('href'))
+    ) {
+      node.setAttribute('xlink:show', 'new');
+    }
+  });
 
+  const sanitizedHtml = useMemo(() => DOMPurify.sanitize(footerData.html), [footerData.html]);
   return {
     isFooterStylingEnabled,
     html: sanitizedHtml,

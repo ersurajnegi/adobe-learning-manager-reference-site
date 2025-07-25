@@ -1,171 +1,122 @@
 import { useEffect, useRef } from 'react';
 
-interface UseFocusTrapOptions {
-  isOpen: boolean;
-  onClose?: () => void;
+interface FocusableElement extends HTMLElement {
+  disabled?: boolean;
 }
 
-export const useFocusTrap = <T extends HTMLElement>({ isOpen, onClose }: UseFocusTrapOptions) => {
+export interface UseFocusTrapOptions {
+  isOpen: boolean;
+  onClose?: () => void;
+  focusableSelectors?: string;
+  onKeyDown?: (e: KeyboardEvent, container: HTMLElement) => void;
+  onArrowNavigation?: (e: KeyboardEvent, container: HTMLElement) => void;
+  preventScroll?: boolean;
+  initialFocusIndex?: number;
+  restoreFocus?: boolean;
+}
+
+export const useFocusTrap = <T extends HTMLElement>({
+  isOpen,
+  onClose,
+  focusableSelectors = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
+  onKeyDown,
+  onArrowNavigation,
+  preventScroll = true,
+  initialFocusIndex = 0,
+  restoreFocus = true,
+}: UseFocusTrapOptions) => {
   const containerRef = useRef<T | null>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (isOpen) {
       previousFocusRef.current = document.activeElement as HTMLElement;
-      document.body.style.overflow = 'hidden';
-    } else if (previousFocusRef.current) {
+      if (preventScroll) {
+        document.body.style.overflow = 'hidden';
+      }
+    } else if (restoreFocus && previousFocusRef.current) {
       previousFocusRef.current.focus();
-      document.body.style.overflow = '';
+      if (preventScroll) {
+        document.body.style.overflow = '';
+      }
     }
 
     return () => {
-      document.body.style.overflow = '';
+      if (preventScroll) {
+        document.body.style.overflow = '';
+      }
     };
-  }, [isOpen]);
+  }, [isOpen, preventScroll, restoreFocus]);
 
   useEffect(() => {
     if (!isOpen || !containerRef.current) return;
 
     const container = containerRef.current;
 
-    const getMenuItems = () => {
-      const currentElement = document.activeElement as HTMLElement;
-      const currentSubmenu = currentElement?.closest('[role="menu"]');
-      const isInSubmenu = currentSubmenu && currentSubmenu !== container.querySelector('[role="menu"]');
-   
-      const searchContainer = isInSubmenu ? currentSubmenu : container;
-
-      const allElements = searchContainer?.querySelectorAll<HTMLElement>(
-        'button[role="menuitem"], [role="menuitem"], [role="button"], button, [tabindex="0"]'
-      );
-
-      return Array.from(allElements || []).filter(el => {
+    const getFocusableElements = () => {
+      const elements = container.querySelectorAll<FocusableElement>(focusableSelectors);
+      return Array.from(elements).filter(el => {
         const style = window.getComputedStyle(el);
-        return style.display !== 'none' && style.visibility !== 'hidden';
+        return !el.disabled && 
+               style.display !== 'none' && 
+               style.visibility !== 'hidden' &&
+               style.opacity !== '0';
       });
     };
 
-    const getFocusableElements = () => {
-      return Array.from(container.querySelectorAll<HTMLElement>(
-        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-      ));
-    };
-
     const handleKeyDown = (e: KeyboardEvent) => {
-      const currentElement = document.activeElement as HTMLElement;
-      const currentSubmenu = currentElement?.closest('[role="menu"]');
-      const isInSubmenu = currentSubmenu && currentSubmenu !== container.querySelector('[role="menu"]');
-      
-      if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && isOpen) {
-        e.preventDefault();
-        e.stopPropagation();
+      if (onKeyDown) {
+        onKeyDown(e, container);
+        if (e.defaultPrevented) return;
+      }
+
+      // Handle arrow navigation if provided
+      if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && onArrowNavigation) {
+        onArrowNavigation(e, container);
+        if (e.defaultPrevented) return;
       }
 
       switch (e.key) {
         case 'Tab': {
-          const menuItems = getMenuItems();
           const focusableElements = getFocusableElements();
           const firstFocusable = focusableElements[0];
           const lastFocusable = focusableElements[focusableElements.length - 1];
+          const activeElement = document.activeElement;
 
-          if (isInSubmenu) {
-            if (!e.shiftKey && currentElement === menuItems[menuItems.length - 1]) {
-              const parentButton = currentSubmenu.previousElementSibling as HTMLElement;
-              if (parentButton) {
-                setTimeout(() => {
-                  parentButton.click(); 
-                }, 0);
-              }
-              return;
-            }
-            return; 
-          }
-
-          if (e.shiftKey) {
-            if (currentElement === firstFocusable) {
-              e.preventDefault();
-              lastFocusable.focus();
-            }
-          } else {
-            if (currentElement === lastFocusable) {
-              e.preventDefault();
-              firstFocusable.focus();
-            }
+          if (!e.shiftKey && activeElement === lastFocusable) {
+            e.preventDefault();
+            firstFocusable?.focus();
+          } else if (e.shiftKey && activeElement === firstFocusable) {
+            e.preventDefault();
+            lastFocusable?.focus();
           }
           break;
         }
 
         case 'Escape':
-          if (isInSubmenu) {
-            e.preventDefault();
-            const parentButton = currentSubmenu.previousElementSibling as HTMLElement;
-            if (parentButton) {
-              parentButton.click(); 
-              parentButton.focus();
-              return;
-            }
-          } else if (onClose) {
+          if (onClose) {
             e.preventDefault();
             onClose();
           }
           break;
-
-        case 'ArrowDown':
-        case 'ArrowUp': {
-          const menuItems = getMenuItems();
-          const currentIndex = menuItems.indexOf(currentElement);
-          let newIndex;
-          
-          if (e.key === 'ArrowDown') {
-            newIndex = (currentIndex + 1) % menuItems.length;
-          } else {
-            newIndex = (currentIndex - 1 + menuItems.length) % menuItems.length;
-          }
-          
-          menuItems[newIndex].focus();
-          break;
-        }
-
-        case 'ArrowRight': {
-          if (currentElement.getAttribute('aria-haspopup') === 'true' && 
-              currentElement.getAttribute('aria-expanded') === 'false') {
-            e.preventDefault();
-            currentElement.click();
-          }
-          break;
-        }
-
-        case 'ArrowLeft': {
-          if (isInSubmenu) {
-            e.preventDefault();
-            const parentButton = currentSubmenu.previousElementSibling as HTMLElement;
-            if (parentButton) {
-              parentButton.click(); 
-              parentButton.focus();
-            }
-          }
-          break;
-        }
       }
     };
 
     container.addEventListener('keydown', handleKeyDown);
 
-    const preventArrowScroll = (e: KeyboardEvent) => {
-      if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && isOpen) {
-        e.preventDefault();
-      }
-    };
-
-    window.addEventListener('keydown', preventArrowScroll, { capture: true });
-
-    getFocusableElements()[0]?.focus();
+    // Set initial focus
+    const focusableElements = getFocusableElements();
+    if (focusableElements.length > 0) {
+      const initialFocusElement = focusableElements[
+        Math.min(initialFocusIndex, focusableElements.length - 1)
+      ];
+      initialFocusElement?.focus();
+    }
 
     return () => {
       container.removeEventListener('keydown', handleKeyDown);
-      window.removeEventListener('keydown', preventArrowScroll, { capture: true });
     };
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, onKeyDown, onArrowNavigation, focusableSelectors, initialFocusIndex]);
 
   return containerRef;
 }; 

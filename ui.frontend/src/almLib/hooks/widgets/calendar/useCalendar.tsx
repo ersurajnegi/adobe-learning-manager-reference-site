@@ -92,7 +92,7 @@ export function useCalendar(widget: any) {
   //   setConfig(configFromDataAttr);
   // }, []);
 
-  const getCPrimeCalendarData = async (userId: string) => {
+  const getCPrimeCalendarData = async (userId: string, year?: number, month?: number) => {
     try {
       const baseApiUrl = getALMConfig().primeApiURL;
       const params: QueryParams = {};
@@ -102,8 +102,12 @@ export function useCalendar(widget: any) {
       params['include'] = 'course,containerLO,course.enrollment,course.instances,room';
       params['filter.allSessions'] = true;
       params['omitDeprecated'] = true;
+      if (year && month) {
+        params['year'] = year;
+        params['month'] = month;
+      }
       let response: any = await RestAdapter.get({
-        url: `${baseApiUrl}/users/${userId}/calendar`,
+        url: `${baseApiUrl}users/${userId}/calendar`,
         params,
       });
       const parsedResponse = JSON.parse(response);
@@ -112,6 +116,7 @@ export function useCalendar(widget: any) {
       setFetchingData(false);
     }
   };
+
   const getCities = async () => {
     const baseApiUrl = getALMConfig().primeApiURL;
     const response: any = await RestAdapter.get({
@@ -122,6 +127,7 @@ export function useCalendar(widget: any) {
 
     return citiesResponse.data.attributes.names || [];
   };
+
   return {
     config,
     getCPrimeCalendarData,

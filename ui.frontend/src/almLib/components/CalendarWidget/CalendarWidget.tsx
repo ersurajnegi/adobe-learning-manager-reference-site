@@ -85,7 +85,6 @@ const CalendarWidget = (props: any) => {
   const [cpCalendarData, setCpCalendarData] = useState<null | {
     [id: number]: PrimeUserCalendar[][][];
   }>(null);
-  const [allCalenderSession, setAllCalenderSession] = useState([]);
   const [calendarViewEvent, setCalendarViewEvent] = useState<Event>();
   const [sessionsForTheCurrentMonth, setSessionsForTheCurrentMonth] = useState<any>([]);
   const [lastFocusedDayElement, setLastFocusedDayElement] = useState<any>();
@@ -151,7 +150,7 @@ const CalendarWidget = (props: any) => {
           return selectedCities.has(session?.location);
         }
         if (viewEnrolledSessionsOnly) {
-          return session.enrolledToCourseInstance;
+          return session.enrolled && session.enrolledToCourseInstance;
         }
         return true;
       });
@@ -223,65 +222,6 @@ const CalendarWidget = (props: any) => {
     }
   };
 
-  function processCalendarData(parsedResponse: any) {
-    try {
-      const tempData = parsedResponse.data.reduce((acc: any, session: any) => {
-        const dateStart = session.attributes.dateStart;
-        const dateEnd = session.attributes.dateEnd;
-        let diffBetweenDays = diffBetweenDates(dateStart, dateEnd, 'd');
-        diffBetweenDays = diffBetweenDays > DAYS_IN_A_YEAR ? DAYS_IN_A_YEAR : diffBetweenDays;
-        if (diffBetweenDays > 0) {
-          const endDate = new Date(dateStart);
-          const endTime = new Date(dateEnd);
-          endDate.setHours(endTime.getHours());
-          endDate.setMinutes(endTime.getMinutes());
-          let durationPerSession = diffBetweenDates(dateStart, endDate);
-          if (durationPerSession <= 0) {
-            durationPerSession = ONE_DAY - Math.abs(durationPerSession);
-          }
-          const today = new Date();
-          for (let index = 0; index <= diffBetweenDays; index++) {
-            const currentSlotStartDate = add(dateStart, index, 'd');
-            if (isAfter(today, currentSlotStartDate)) {
-              continue;
-            }
-            const currentSlotEndDate = add(currentSlotStartDate, durationPerSession, 'ms');
-            if (isAfter(currentSlotEndDate, dateEnd)) {
-              break;
-            }
-            const updatedSession = {
-              ...session,
-              attributes: {
-                ...session.attributes,
-                dateEnd: currentSlotEndDate.toISOString(),
-                dateStart: currentSlotStartDate.toISOString(),
-              },
-            };
-            acc.push(updatedSession);
-          }
-        } else {
-          acc.push(session);
-        }
-        return acc;
-      }, []);
-      parsedResponse.data = tempData;
-      parsedResponse = JSON.stringify(parsedResponse);
-    } catch (error) {
-      console.log('processCalendarData: error', error);
-    }
-    const calendarResponse: any = JsonApiParse(parsedResponse);
-
-    // Store original session data (unfiltered)
-    const originalSessions = calendarResponse.userCalendarList || [];
-    setAllCalenderSession(originalSessions);
-
-    // Return formatted data without filters initially
-    // Filters will be applied in fetchAndRenderCalendar
-    const formatted = getFormatedSession(originalSessions);
-
-    return formatted;
-  }
-
   function getFormatedSession(sessions: any[]) {
     const data: { [id: number]: Array<PrimeUserCalendar[]>[] } = {};
     if (!sessions?.length) {
@@ -301,6 +241,83 @@ const CalendarWidget = (props: any) => {
     });
     return data;
   }
+
+  function processCalendarData(parsedResponse: any, y: number, m: number) {
+    try {
+      // Create date boundaries for the target month
+      const monthStart = new Date(y, m - 1, 1); // First day of target month
+      const monthEnd = new Date(y, m, 0, 23, 59, 59, 999); // Last day of target month
+      const tempData = parsedResponse.data.reduce((acc: any, session: any) => {
+        const dateStart = session.attributes.dateStart;
+        const dateEnd = session.attributes.dateEnd;
+
+        const sessionStart = new Date(dateStart);
+        const sessionEnd = new Date(dateEnd);
+
+        // Skip sessions that don't overlap with the target month
+        if (sessionEnd < monthStart || sessionStart > monthEnd) {
+          return acc;
+        }
+
+        let diffBetweenDays = diffBetweenDates(dateStart, dateEnd, 'd');
+        diffBetweenDays = diffBetweenDays > DAYS_IN_A_YEAR ? DAYS_IN_A_YEAR : diffBetweenDays;
+
+        if (diffBetweenDays > 0) {
+          const endDate = new Date(dateStart);
+          const endTime = new Date(dateEnd);
+          endDate.setHours(endTime.getHours());
+          endDate.setMinutes(endTime.getMinutes());
+          let durationPerSession = diffBetweenDates(dateStart, endDate);
+          if (durationPerSession <= 0) {
+            durationPerSession = ONE_DAY - Math.abs(durationPerSession);
+          }
+          const today = new Date();
+
+          for (let index = 0; index <= diffBetweenDays; index++) {
+            const currentSlotStartDate = add(dateStart, index, 'd');
+
+            // Only process dates that fall within the target month
+            if (currentSlotStartDate < monthStart || currentSlotStartDate > monthEnd) {
+              continue;
+            }
+
+            const currentSlotEndDate = add(currentSlotStartDate, durationPerSession, 'ms');
+            if (isAfter(currentSlotEndDate, dateEnd)) {
+              break;
+            }
+
+            const updatedSession = {
+              ...session,
+              attributes: {
+                ...session.attributes,
+                dateEnd: currentSlotEndDate.toISOString(),
+                dateStart: currentSlotStartDate.toISOString(),
+              },
+            };
+            acc.push(updatedSession);
+          }
+        } else {
+          // For single-day sessions, check if they fall within the target month
+          if (sessionStart >= monthStart && sessionStart <= monthEnd) {
+            acc.push(session);
+          }
+        }
+        return acc;
+      }, []);
+
+      // massaging the data to be in the format of the calendarResponse,
+      // spread over days in selected month
+      parsedResponse.data = tempData;
+      parsedResponse = JSON.stringify(parsedResponse);
+      const calendarResponse: any = JsonApiParse(parsedResponse);
+
+      return getFormatedSession(calendarResponse.userCalendarList || []);
+    } catch (error) {
+      console.log('processCalendarData: error', error);
+      return [];
+    }
+  }
+
   //remove selected class based on lastSelectedDate - scoped to current calendar instance
   function removeSelectedClass() {
     const selector = `span.${styles.day}`;
@@ -311,17 +328,6 @@ const CalendarWidget = (props: any) => {
     const element = getDayElement(date);
     if (element) {
       element.classList.add(styles.selected);
-    }
-  }
-  async function getCPrimeCalendarDataForMonth(year: number, month: number) {
-    setFetchingMonth(true);
-    try {
-      const calendarData = await fetchData(year, month);
-      setFetchingMonth(false);
-      return calendarData;
-    } catch (error) {
-      setFetchingMonth(false);
-      return [];
     }
   }
 
@@ -950,12 +956,20 @@ const CalendarWidget = (props: any) => {
     setLocations(locations);
   }
 
-  async function fetchData(y: number, m: number) {
-    const userResponse = await getALMUser();
-    const userId = userResponse?.user?.id;
-    const calendardata = await getCPrimeCalendarData(userId!, y, m);
-    const formatted = processCalendarData(calendardata);
-    return formatted;
+  async function fetchDataForMonth(y: number, m: number) {
+    setFetchingMonth(true);
+    try {
+      const userResponse = await getALMUser();
+      const userId = userResponse?.user?.id;
+      const calendardata = await getCPrimeCalendarData(userId!, y, m);
+      setFetchingMonth(false);
+
+      const formatted = processCalendarData(calendardata, y, m);
+      return formatted;
+    } catch (error) {
+      setFetchingMonth(false);
+      return [];
+    }
   }
 
   async function fetchLocations() {
@@ -968,6 +982,7 @@ const CalendarWidget = (props: any) => {
       const calendarDataForMonth = calendarData[y][m] || {};
 
       const filteredData = applyFilters(calendarDataForMonth);
+
       Object.keys(filteredData).map((session: any) =>
         filteredData[session].sort((session1: any, session2: any) => {
           const isSession1Enrolled = session1.enrolled && session1.enrolledToCourseInstance;
@@ -989,22 +1004,23 @@ const CalendarWidget = (props: any) => {
   };
 
   async function fetchAndRenderCalendar(y: number, m: number, focusDates = false) {
-    const data = await getCPrimeCalendarDataForMonth(y, m);
+    const data = await fetchDataForMonth(y, m);
 
-    const filteredData = getSortedAndFilteredData(data, y, m);
+    const calendarDataToRender = getSortedAndFilteredData(data, y, m);
+    console.log('calendarDataToRender', data, calendarDataToRender);
 
-    // No filters applied - use original data
-    generateMonthFor(y, m, focusDates, filteredData);
+    generateMonthFor(y, m, focusDates, calendarDataToRender);
 
     // Generate detail view for today's date with original data
+    // if single calender, detail view is not shown
     if (!isSingleCalender) {
       const todaysDate = new Date().getDate();
-      const todaysSessions = filteredData[todaysDate] ? filteredData[todaysDate] : [];
+      const todaysSessions = calendarDataToRender[todaysDate]
+        ? calendarDataToRender[todaysDate]
+        : [];
       generateDetailView(todaysSessions as unknown as Array<Record<string, unknown>>, todaysDate);
     }
   }
-
-  // Remove real-time filtering - filters are only applied when user clicks Apply
 
   // Rest of your code
   useEffect(() => {

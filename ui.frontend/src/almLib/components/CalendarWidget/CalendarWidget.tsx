@@ -40,7 +40,6 @@ import { useUserContext } from '../../contextProviders/userContextProvider';
 import { formatTimeRangeWithTimezone } from '../../utils/timezoneUtils';
 
 const DAYS_IN_A_YEAR = 365;
-const cardHeight = CARD_HEIGHT;
 const CALENDAR_VIEWS = {
   CALENDAR: 'CALENDAR',
   FILTER: 'FILTER',
@@ -1005,9 +1004,7 @@ const CalendarWidget = (props: any) => {
 
   async function fetchAndRenderCalendar(y: number, m: number, focusDates = false) {
     const data = await fetchDataForMonth(y, m);
-
     const calendarDataToRender = getSortedAndFilteredData(data, y, m);
-    console.log('calendarDataToRender', data, calendarDataToRender);
 
     generateMonthFor(y, m, focusDates, calendarDataToRender);
 
@@ -1332,7 +1329,7 @@ const CalendarWidget = (props: any) => {
         className={styles.widgetContainer}
         role="complementary"
         aria-labelledby="id-calendar-header-title"
-        style={{ width: `${singleCardWidth}px`, height: `${cardHeight}px` }}
+        style={{ width: `${singleCardWidth}px`, height: `${CARD_HEIGHT}px` }}
       >
         {viewToRender}
       </section>
@@ -1362,7 +1359,7 @@ const CalendarWidget = (props: any) => {
         aria-labelledby="id-calendar-header-title"
         style={{
           width: `${containerWidth}px`,
-          height: `${cardHeight}px`,
+          height: `${CARD_HEIGHT}px`,
         }}
       >
         {viewToRender}
@@ -1432,7 +1429,7 @@ const CalendarWidget = (props: any) => {
           ref={isCustomPage ? sectionRef : undefined}
           className={styles.contentContainer}
           style={{
-            height: `${cardHeight}px`,
+            height: `${CARD_HEIGHT}px`,
             opacity: fetchingMonth ? 0.5 : 1,
             pointerEvents: fetchingMonth ? 'none' : 'auto',
           }}

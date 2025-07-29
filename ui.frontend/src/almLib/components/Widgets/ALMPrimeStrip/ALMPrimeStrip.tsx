@@ -258,7 +258,6 @@ const ALMPrimeStrip = (props: any) => {
           className={styles.stripCardContainerPage}
           style={{
             width: cardContainerWidth,
-            height: containerHeight,
           }}
           data-page-index={_pageIdx}
           key={`loading-${_pageIdx}`}
@@ -338,7 +337,7 @@ const ALMPrimeStrip = (props: any) => {
         </div>
       );
     },
-    [items.length, cardContainerWidth, containerHeight]
+    [items.length, cardContainerWidth]
   );
   const getRowArrsByPageArr = useCallback(
     items => {

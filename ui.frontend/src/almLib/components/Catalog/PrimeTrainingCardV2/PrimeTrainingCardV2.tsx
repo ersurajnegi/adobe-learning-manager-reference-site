@@ -452,7 +452,7 @@ const PrimeTrainingCardV2: React.FC<{
       } else if (recoReason && !enableAnnouncementRecoUGWLink) {
         return getRecoReasonTemplate();
       } else {
-        return null;
+        return <div className={styles.recoContainer}></div>;
       }
     }
     return recoReason ? getRecoReasonTemplate() : '';
@@ -917,8 +917,8 @@ const PrimeTrainingCardV2: React.FC<{
             style={{ ...cardBgStyle }}
             data-automationid={`${name}-imageContainer`}
           >
-            {enrollment && !showEnrollAction && (
-              <div className={styles.enrolledTag} data-automationid={`${name}-enrolledTag`}>
+            {(enrollment && !showEnrollAction) && (
+              <div className={styles.enrolledTag} aria-label={GetTranslation('alm.catalog.filter.enrolled')} data-automationid={`${name}-enrolledTag`}>
                 {GetTranslation('alm.catalog.filter.enrolled')}
               </div>
             )}

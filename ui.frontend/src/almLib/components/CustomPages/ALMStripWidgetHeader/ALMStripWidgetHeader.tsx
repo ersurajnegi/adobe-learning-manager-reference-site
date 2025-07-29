@@ -70,10 +70,11 @@ const StripHeader: React.FC<StripHeaderProps> = StripHeaderProps => {
             title={heading}
             dangerouslySetInnerHTML={{ __html: heading }}
             data-skip-link-target={widgetId}
+            aria-label={heading}
           />
         </div>
         {widgetDescription && (
-          <div className={styles.stripDescription} data-automationid={widgetDescriptionId}>
+          <div className={styles.stripDescription} title={widgetDescription} data-automationid={widgetDescriptionId} aria-label={widgetDescription}>
             {widgetDescription}
           </div>
         )}

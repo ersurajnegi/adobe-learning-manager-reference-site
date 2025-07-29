@@ -104,7 +104,6 @@ const ALMPrimeStrip = (props: any) => {
   const [state, setState] = useState({
     heading: undefined as IPrimeStripHeading | undefined,
     containerWidth: '',
-    containerHeight: '',
     numRows: 1,
     itemsPerPage: 1,
     enableArrows: true,
@@ -134,7 +133,6 @@ const ALMPrimeStrip = (props: any) => {
   const {
     heading,
     containerWidth,
-    containerHeight,
     numRows,
     itemsPerPage,
     enableArrows,
@@ -231,8 +229,6 @@ const ALMPrimeStrip = (props: any) => {
     const containerWidth =
       Math.min(getWindowObject().innerWidth, numCardsToConsider * CARD_WIDTH) + 'px';
     const cardContainerWidth = numCardsToConsider * CARD_WIDTH + 'px';
-    const containerHeight = numRows * stripMetaInfo.heightPerRow;
-    const containerHeightPx = containerHeight + (numRows - 1) * EXTRA_PADDING + 'px';
 
     setState(prevState => ({
       ...prevState,
@@ -240,11 +236,10 @@ const ALMPrimeStrip = (props: any) => {
       itemsPerPage,
       containerWidth,
       cardContainerWidth,
-      containerHeight: containerHeightPx,
       enableArrows,
     }));
     // updateTotalItems();
-  }, [numRows, itemsPerPage, containerWidth, cardContainerWidth, containerHeight, enableArrows]);
+  }, [numRows, itemsPerPage, containerWidth, cardContainerWidth, enableArrows]);
   useEffect(() => {
     onResizeInternal();
   }, [doRefresh]);

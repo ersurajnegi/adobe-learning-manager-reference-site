@@ -53,10 +53,12 @@ import { GetTranslation } from '../../utils/translationService';
 import { FILTER } from '../../utils/constants';
 import { useDeviceTypeContext } from '../../contextProviders/DeviceContextProvider';
 import { CatalogFilterState } from '../../store/reducers/catalog';
+import { JsonApiParse } from '../../utils/jsonAPIAdapter';
 
 const FILTER_TYPE_TO_API_PARAM: { [key: string]: string } = {
   skillName: 'skill',
   tagName: 'tag',
+  catalogs: 'catalog',
 };
 
 export const useFilter = (props?: any) => {
@@ -337,9 +339,14 @@ export const useFilter = (props?: any) => {
       ? store.getState().catalog.filterState[type as never]
       : getSelectedOptionsForMobile(type);
     const response = await searchFilterValue(query, FILTER_TYPE_TO_API_PARAM[type]);
-    const listType = type === FILTER.SKILL_NAME ? 'skillList' : 'tagList';
+    let listType = 'tagList';
+    if (type === FILTER.SKILL_NAME) {
+      listType = 'skillList';
+    } else if (type === FILTER.CATALOGS) {
+      listType = 'catalogList';
+    }
     const list = response
-      ? response[listType]?.map((item: any) => {
+      ? (response as any)[listType]?.map((item: any) => {
           return {
             label: item.name,
             value: item.name,
@@ -373,10 +380,21 @@ export const useFilter = (props?: any) => {
     if (optionsFromWindow) {
       allFilterOptions = optionsFromWindow;
     } else {
+      let apiUrl: string;
+      if (filterType === FILTER.CATALOGS) {
+        apiUrl = `${baseApiUrl}catalogs?page[limit]=100`;
+      } else {
+        apiUrl = `${baseApiUrl}data?filter.${filterType}=true&page[limit]=100`;
+      }
       const allOptionsResponse = await RestAdapter.get({
-        url: `${baseApiUrl}data?filter.${filterType}=true&page[limit]=100`,
+        url: apiUrl,
       });
-      allFilterOptions = getFilterNames(allOptionsResponse) || [];
+      if (filterType === FILTER.CATALOGS) {
+        const parsedResponse = JsonApiParse(allOptionsResponse);
+        allFilterOptions = parsedResponse?.catalogList?.map((item: any) => item.name) || [];
+      } else {
+        allFilterOptions = getFilterNames(allOptionsResponse) || [];
+      }
     }
 
     let optionsList: any[] = [];

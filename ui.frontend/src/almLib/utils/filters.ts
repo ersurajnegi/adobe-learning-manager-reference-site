@@ -170,6 +170,7 @@ export const filtersDefaultState: FilterState = {
     label: 'alm.catalog.card.catalogs.label.plural',
     list: [],
     isListDynamic: true,
+    canSearch: true,
   },
   skillLevel: {
     type: 'skillLevel',

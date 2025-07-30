@@ -265,7 +265,7 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
     const filterContainerId = `filterContainer${filter.type}`;
     const noResultsFound =
       filter &&
-      (filter.type === FILTER.SKILL_NAME || filter.type === FILTER.TAG_NAME) &&
+      (filter.type === FILTER.SKILL_NAME || filter.type === FILTER.TAG_NAME || filter.type === FILTER.CATALOGS) &&
       isFilterListEmpty;
     const isFilterInvalid =
       !filter || !filter.list || (filter.list && filter.list.length < minimumValuesToDisplayFilter);
@@ -301,7 +301,8 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
         return null;
       }
       if (filterType === FILTER.CATALOGS) {
-        return renderFilterList(filter, 2);
+        const isFilterListEmpty = !filter?.list || filter.list?.length === 0;
+        return renderFilterList(filter, 1, isFilterListEmpty);
       }
       if (filterType === FILTER.LEVELS) {
         if (canShowLevelsForProducts(account, filterState)) {

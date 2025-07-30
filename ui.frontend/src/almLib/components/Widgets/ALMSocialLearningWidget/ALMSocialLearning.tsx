@@ -19,7 +19,11 @@ import {
   GetTranslationReplaced,
   GetTranslationsReplaced,
 } from '../../../utils/translationService';
-import { GetFormattedDate, getIsCustomPage } from '../../../utils/widgets/utils';
+import {
+  extractTextFromReactNode,
+  GetFormattedDate,
+  getIsCustomPage,
+} from '../../../utils/widgets/utils';
 
 import { useSocialLearning } from '../../../hooks/widgets/socialLearning/useSocialLearning';
 import { useIntl } from 'react-intl';
@@ -35,7 +39,10 @@ import ALMNoAccessContainer from '../../CustomPages/ALMNoAccessContainer/ALMNoAc
 import ALMWidgetLoader from '../../CustomPages/ALMWidgetLoader/ALMWidgetLoader';
 import ALMWidgetInspectMode from '../../CustomPages/ALMWidgetInspectMode/ALMWidgetInspectMode';
 import { useWidgetInspectMode } from '../../../hooks/customPages/useALMInspectMode';
-import { GetUserProfilePageLink, SendLinkEvent } from '../../../utils/widgets/base/EventHandlingBase';
+import {
+  GetUserProfilePageLink,
+  SendLinkEvent,
+} from '../../../utils/widgets/base/EventHandlingBase';
 
 const secondsInSevenDays = 604800;
 const HEADER_WIDTH_WITHOUT_EXPLORE_BTN = 230;
@@ -123,28 +130,9 @@ const ALMSocialLearning = (props: any) => {
     }
   };
 
-  // Helper function to extract text content from React nodes
-  const extractTextFromReactNode = (node: ReactNode): string => {
-    if (typeof node === 'string') {
-      return node;
-    }
-    if (typeof node === 'number') {
-      return node.toString();
-    }
-    if (node && typeof node === 'object' && 'props' in node) {
-      // React element - extract text from children
-      const children = (node as any).props.children;
-      if (typeof children === 'string') {
-        return children;
-      }
-      if (Array.isArray(children)) {
-        return children.map(extractTextFromReactNode).join('');
-      }
-      if (children) {
-        return extractTextFromReactNode(children);
-      }
-    }
-    return '';
+  const handleMentionClick = (user: PrimeUser) => {
+    const userProfileLink = `${GetUserProfilePageLink()}?userId=${user.id}`;
+    SendLinkEvent(userProfileLink);
   };
 
   const processMentions = (text: string, users: PrimeUser[]): ReactNode[] => {
@@ -168,12 +156,8 @@ const ALMSocialLearning = (props: any) => {
           <a
             key={`mention-${id}-${match.index}`}
             href="#"
-            className="primelxp-mention-link"
             data-automationid={`user-profile-${user.id}`}
-            onClick={() => {
-              const userProfileLink = `${GetUserProfilePageLink()}?userId=${user.id}`;
-              SendLinkEvent(userProfileLink);
-            }}
+            onClick={() => handleMentionClick(user)}
           >
             {user.name}
           </a>
@@ -203,9 +187,7 @@ const ALMSocialLearning = (props: any) => {
             }
             const userMentions = post.userMentions || [];
             const processedText = processMentions(postText, userMentions);
-            const processedTextString = processedText
-              .map(extractTextFromReactNode)
-              .join("");
+            const processedTextString = processedText.map(extractTextFromReactNode).join('');
             const avatarUrl = post.createdBy.avatarUrl;
             let showDefaultImg = false;
             if (!avatarUrl || avatarUrl.includes('default_user_avatar.svg')) {

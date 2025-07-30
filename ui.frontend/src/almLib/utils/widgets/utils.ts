@@ -30,6 +30,7 @@ import { RestAdapter } from '../restAdapter';
 import { GetTranslation, GetTranslationReplaced } from '../translationService';
 import { getALMObject, getALMUser } from '../global';
 import { CPENEW, MODE, VIEW } from '../constants';
+import { ReactNode } from 'react';
 export const COURSE = 'course';
 export const LEARNING_PROGRAM = 'learningProgram';
 export const CERTIFICATION = 'certification';
@@ -1002,4 +1003,27 @@ export const injectCss = (url: string) => {
     link.href = url;
     document.head.appendChild(link);
   }
+};
+
+export const extractTextFromReactNode = (node: ReactNode): string => {
+  if (typeof node === 'string') {
+    return node;
+  }
+  if (typeof node === 'number') {
+    return node.toString();
+  }
+  if (node && typeof node === 'object' && 'props' in node) {
+    // React element - extract text from children
+    const children = (node as any).props.children;
+    if (typeof children === 'string') {
+      return children;
+    }
+    if (Array.isArray(children)) {
+      return children.map(extractTextFromReactNode).join('');
+    }
+    if (children) {
+      return extractTextFromReactNode(children);
+    }
+  }
+  return '';
 };

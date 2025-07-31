@@ -868,6 +868,7 @@ const CalendarWidget = (props: any) => {
 
   function generateDetailView(entriesForDate: Array<Record<string, unknown>>, day: number) {
     const detailViewTemplate = [];
+
     if (!entriesForDate.length) {
       detailViewTemplate.push(emptyCalendar());
     }
@@ -1008,17 +1009,21 @@ const CalendarWidget = (props: any) => {
     generateMonthFor(y, m, focusDates, calendarDataToRender);
 
     // Generate detail view for today's date with original data
-    // since widget is now responsive, detail view is generated for selected date
-    const todaysDate = new Date().getDate();
-    const todaysSessions = calendarDataToRender[todaysDate] ? calendarDataToRender[todaysDate] : [];
-    generateDetailView(todaysSessions as unknown as Array<Record<string, unknown>>, todaysDate);
+    // if single calender, detail view is not shown
+    if (!isSingleCalender) {
+      const todaysDate = new Date().getDate();
+      const todaysSessions = calendarDataToRender[todaysDate]
+        ? calendarDataToRender[todaysDate]
+        : [];
+      generateDetailView(todaysSessions as unknown as Array<Record<string, unknown>>, todaysDate);
+    }
   }
 
   // Rest of your code
   useEffect(() => {
     getEventsData();
     fetchAndRenderCalendar(year, month);
-  }, []);
+  }, [noOfCards]);
 
   function handleFilterClick(view: any) {
     if (isSingleCalender) {

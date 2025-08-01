@@ -1105,10 +1105,8 @@ const PrimeTrainingPageMetaData: React.FC<{
             );
             const allCourses = getAllCoursesInsideFlexLPSection(subLOsInsideLP, isFlexible);
             return allCourses.map((item: any) => {
-              const selectedInstanceDetails = getCourseInstanceMapping(
-                courseInstanceMapping,
-                item.id
-              );
+              const selectedInstanceDetails =
+                getCourseInstanceMapping(courseInstanceMapping, item.id) || {};
               const isValidEnrollment = checkIfEntityIsValid(item.enrollment);
 
               const trainingName = item.localizedMetadata[0].name;
@@ -1120,7 +1118,7 @@ const PrimeTrainingPageMetaData: React.FC<{
                 (item.enrollment && training.enrollment && isValidEnrollment) ||
                 item.enrollment?.state === COMPLETED
               ) {
-                instanceName = selectedInstanceDetails.instanceName;
+                instanceName = selectedInstanceDetails?.instanceName || '';
               }
 
               return (

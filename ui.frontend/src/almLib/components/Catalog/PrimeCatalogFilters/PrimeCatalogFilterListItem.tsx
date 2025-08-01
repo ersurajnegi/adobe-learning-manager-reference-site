@@ -9,6 +9,18 @@ import { useMemo } from 'react';
 import React from 'react';
 import { useDeviceTypeContext } from '../../../contextProviders/DeviceContextProvider';
 
+// Set of searchable filter types for efficient lookup
+const SEARCHABLE_FILTER_TYPES = new Set([
+  FILTER.SKILL_NAME,
+  FILTER.TAG_NAME,
+  FILTER.CATALOGS
+]);
+
+// Helper function to check if a filter type is a searchable filter type
+const isSearchableFilterType = (filterType: string): boolean => {
+  return SEARCHABLE_FILTER_TYPES.has(filterType);
+};
+
 const PrimeCatalogFilterListItem: React.FC<any> = React.memo((props: any) => {
   const { filter, searchFilters, updateFilters, clearFilterSearch, showNoResultsFound } = props;
 
@@ -37,7 +49,7 @@ const PrimeCatalogFilterListItem: React.FC<any> = React.memo((props: any) => {
 
     if (filter.canSearch) {
       isItemChecked = selectedItems[filterItem.value] || false;
-      if (filterType === FILTER.SKILL_NAME || filterType === FILTER.TAG_NAME || filterType === FILTER.CATALOGS) {
+      if (isSearchableFilterType(filterType)) {
         isItemChecked = filterItem.checked;
       }
     }
@@ -57,7 +69,7 @@ const PrimeCatalogFilterListItem: React.FC<any> = React.memo((props: any) => {
   const renderFilterListItems = () => {
     if (
       filter.isLoading &&
-      (filter.type === FILTER.SKILL_NAME || filter.type === FILTER.TAG_NAME || filter.type === FILTER.CATALOGS)
+      isSearchableFilterType(filter.type)
     ) {
       return <ALMLoader classes={styles.loader} />;
     }

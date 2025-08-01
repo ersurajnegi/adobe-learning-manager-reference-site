@@ -55,10 +55,24 @@ import { useDeviceTypeContext } from '../../contextProviders/DeviceContextProvid
 import { CatalogFilterState } from '../../store/reducers/catalog';
 import { JsonApiParse } from '../../utils/jsonAPIAdapter';
 
+interface SearchFilterItem {
+  name: string;
+}
+
+interface SearchFilterResponse {
+  [key: string]: SearchFilterItem[] | undefined;
+}
+
 const FILTER_TYPE_TO_API_PARAM: { [key: string]: string } = {
   skillName: 'skill',
   tagName: 'tag',
   catalogs: 'catalog',
+};
+
+const FILTER_TYPE_TO_LIST_TYPE: { [key: string]: string } = {
+  [FILTER.SKILL_NAME]: 'skillList',
+  [FILTER.CATALOGS]: 'catalogList',
+  [FILTER.TAG_NAME]: 'tagList',
 };
 
 export const useFilter = (props?: any) => {
@@ -338,15 +352,11 @@ export const useFilter = (props?: any) => {
     const selectedItemsFromStore: { [key: string]: boolean } = deviceContext.isDesktop
       ? store.getState().catalog.filterState[type as never]
       : getSelectedOptionsForMobile(type);
-    const response = await searchFilterValue(query, FILTER_TYPE_TO_API_PARAM[type]);
-    let listType = 'tagList';
-    if (type === FILTER.SKILL_NAME) {
-      listType = 'skillList';
-    } else if (type === FILTER.CATALOGS) {
-      listType = 'catalogList';
-    }
+    let response = {};
+    response = await searchFilterValue(query, FILTER_TYPE_TO_API_PARAM[type]);
+    const listType = FILTER_TYPE_TO_LIST_TYPE[type] || 'tagList';
     const list = response
-      ? (response as any)[listType]?.map((item: any) => {
+      ? (response as SearchFilterResponse)[listType]?.map((item: SearchFilterItem) => {
           return {
             label: item.name,
             value: item.name,

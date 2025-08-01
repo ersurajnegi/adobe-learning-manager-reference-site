@@ -33,23 +33,12 @@ import { useDeviceTypeContext } from '../../../contextProviders/DeviceContextPro
 import { useDialog } from '../../../contextProviders/ALMDialogContextProvider';
 import PrimeCatalogFiltersMobile from './PrimeCatalogFiltersMobile';
 import { isAttributeEnabled } from '../../../utils/catalog';
+import { isSearchableFilterType } from '../../../utils/filters';
 
 const START = 'start';
 const END = 'end';
 const INITIAL_START = 0;
 const INITIAL_END = 0;
-
-// Set of filter types that should show no results found when empty
-const FILTERS_WITH_NO_RESULTS = new Set([
-  FILTER.SKILL_NAME,
-  FILTER.TAG_NAME,
-  FILTER.CATALOGS
-]);
-
-// Function to check if a filter should show no results found
-const shouldShowNoResultsFound = (filterType: string): boolean => {
-  return FILTERS_WITH_NO_RESULTS.has(filterType);
-};
 
 type TrainingPrice = { start: number; end: number };
 
@@ -277,7 +266,7 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
     const filterContainerId = `filterContainer${filter.type}`;
     const noResultsFound =
       filter &&
-      shouldShowNoResultsFound(filter.type) &&
+      isSearchableFilterType(filter.type) &&
       isFilterListEmpty;
     const isFilterInvalid =
       !filter || !filter.list || (filter.list && filter.list.length < minimumValuesToDisplayFilter);

@@ -170,6 +170,9 @@ export const filtersDefaultState: FilterState = {
     label: 'alm.catalog.card.catalogs.label.plural',
     list: [],
     isListDynamic: true,
+    canSearch: true,
+    searchText: '',
+    isLoading: false,
   },
   skillLevel: {
     type: 'skillLevel',
@@ -439,6 +442,14 @@ export const canResetLevelsFilter = (prlCriteria: PRLCriteria, filterState: any)
 };
 
 const FILTER_SEARCH_PAGE_LIMIT = 10;
+
+// Mapping of filter types to their corresponding cancel tokens
+const FILTER_TYPE_TO_CANCEL_TOKEN_MAP = {
+  [FILTER.SKILL]: API_REQUEST_CANCEL_TOKEN.SKILL_FILTER_SEARCH,
+  [FILTER.TAG]: API_REQUEST_CANCEL_TOKEN.TAG_FILTER_SEARCH,
+  [FILTER.CATALOG]: API_REQUEST_CANCEL_TOKEN.CATALOG_FILTER_SEARCH
+} as const;
+
 export const searchFilterValue = async (query: string, type: string) => {
   const baseApiUrl = getALMConfig().primeApiURL;
   const params: QueryParams = {
@@ -451,10 +462,11 @@ export const searchFilterValue = async (query: string, type: string) => {
     highlightResults: false,
   };
   params.query = query;
-  const cancelToken =
-    type === FILTER.SKILL_NAME
-      ? API_REQUEST_CANCEL_TOKEN.SKILL_FILTER_SEARCH
-      : API_REQUEST_CANCEL_TOKEN.TAG_FILTER_SEARCH;
+  
+  // Get the appropriate cancel token based on filter type, defaulting to TAG_FILTER_SEARCH
+  const cancelToken = FILTER_TYPE_TO_CANCEL_TOKEN_MAP[type as string] || 
+                     API_REQUEST_CANCEL_TOKEN.TAG_FILTER_SEARCH;
+  
   let response: any = await RestAdapter.get({
     url: `${baseApiUrl}/search`,
     params: params,
@@ -476,4 +488,20 @@ export const userSkillsList = async () => {
   const userSkillsResponse = await getMySkills();
   const userSkills = getFilterNames(userSkillsResponse);
   return userSkills;
+};
+
+// Set of searchable filter types for efficient lookup
+export const SEARCHABLE_FILTER_TYPES = new Set([
+  FILTER.SKILL_NAME,
+  FILTER.TAG_NAME,
+  FILTER.CATALOGS
+]);
+
+/**
+ * Helper function to check if a filter type is a searchable filter type
+ * @param filterType - The type of filter to check
+ * @returns boolean indicating if the filter is searchable
+ */
+export const isSearchableFilterType = (filterType: string): boolean => {
+  return SEARCHABLE_FILTER_TYPES.has(filterType);
 };

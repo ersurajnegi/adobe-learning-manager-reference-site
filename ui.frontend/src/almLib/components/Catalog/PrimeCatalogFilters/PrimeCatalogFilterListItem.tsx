@@ -8,6 +8,7 @@ import PrimeCheckbox from './PrimeCheckBox';
 import { useMemo } from 'react';
 import React from 'react';
 import { useDeviceTypeContext } from '../../../contextProviders/DeviceContextProvider';
+import { isSearchableFilterType } from '../../../utils/filters';
 
 const PrimeCatalogFilterListItem: React.FC<any> = React.memo((props: any) => {
   const { filter, searchFilters, updateFilters, clearFilterSearch, showNoResultsFound } = props;
@@ -37,7 +38,7 @@ const PrimeCatalogFilterListItem: React.FC<any> = React.memo((props: any) => {
 
     if (filter.canSearch) {
       isItemChecked = selectedItems[filterItem.value] || false;
-      if (filterType === FILTER.SKILL_NAME || filterType === FILTER.TAG_NAME) {
+      if (isSearchableFilterType(filterType)) {
         isItemChecked = filterItem.checked;
       }
     }
@@ -57,7 +58,7 @@ const PrimeCatalogFilterListItem: React.FC<any> = React.memo((props: any) => {
   const renderFilterListItems = () => {
     if (
       filter.isLoading &&
-      (filter.type === FILTER.SKILL_NAME || filter.type === FILTER.TAG_NAME)
+      isSearchableFilterType(filter.type)
     ) {
       return <ALMLoader classes={styles.loader} />;
     }

@@ -202,7 +202,7 @@ const PrimeTrainingCardV2: React.FC<{
   const isJobAid = training.loType === JOBAID;
   const classForAddOrRemoveFromList = loadingType === LOADING_TYPE.enroll ? styles.hidden : '';
   const actionButtonId = `actionButton-${name}-${widget?.type || ''}`;
-
+  const isRatingEffectivenessEnabled = showRating || showEffectivenessIndex;
   const templateConfig = JSON.parse(account?.templatesConfig || '{}') as PrimeTemplateConfig;
 
   const {
@@ -997,7 +997,7 @@ const PrimeTrainingCardV2: React.FC<{
         >
           {/* SKILLS Row starts */}
           {/* To deal with skills appearing in the PRL strip. */}
-          {(showSkillsInfo || showRatingInfo) && (
+          {(showSkillsInfo || (showRatingInfo && isRatingEffectivenessEnabled)) && (
             <div
               className={styles.skillsContainer}
               data-automationid={`${name}-skillsRatingContainer`}

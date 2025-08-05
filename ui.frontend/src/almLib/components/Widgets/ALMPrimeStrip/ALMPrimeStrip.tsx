@@ -919,7 +919,7 @@ const ALMPrimeStrip = (props: any) => {
           {getRowArrsByPageArr(items).map((rowArrs, _pageIdx) =>
             pageTemplate(rowArrs, _pageIdx, widget.type!)
           )}
-          {!fetchingData && getLoadingCards()}
+          {fetchingData && getLoadingCards()}
         </div>
         {getFooterTemplate()}
       </section>

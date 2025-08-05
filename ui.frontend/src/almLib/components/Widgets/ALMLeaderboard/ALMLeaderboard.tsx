@@ -159,13 +159,17 @@ const ALMLeaderboard = (props: any) => {
     }
   }
 
+  const shouldAllowNavigation = () => {
+    return !isLeaderboardLinkDisabled() && !disableLinks;
+  };
+
   function isLeaderboardLinkDisabled() {
     const config = getWidgetConfig();
-    return config?.disableLinks || config?.disableLeaderBoardWidgetLink || disableLinks;
+    return config?.disableLinks || config?.disableLeaderBoardWidgetLink;
   }
 
   function handleExploreClick() {
-    if (!isLeaderboardLinkDisabled()) {
+    if (shouldAllowNavigation()) {
       getALMObject().navigateToLeaderboardPage();
     }
   }
@@ -445,7 +449,7 @@ const ALMLeaderboard = (props: any) => {
           )}
           {showExploreButton && (
             <button
-              className={styles.exploreButton}
+              className={`${styles.exploreButton} ${allCompetitorsHaveZeroPoints ? '' : styles.explorePosition}`}
               onClick={handleExploreClick}
               data-automationid={`social-explore-button`}
               style={{

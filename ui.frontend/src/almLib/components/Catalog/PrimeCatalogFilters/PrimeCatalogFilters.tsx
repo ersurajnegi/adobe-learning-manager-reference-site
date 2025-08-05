@@ -33,7 +33,6 @@ import { useDeviceTypeContext } from '../../../contextProviders/DeviceContextPro
 import { useDialog } from '../../../contextProviders/ALMDialogContextProvider';
 import PrimeCatalogFiltersMobile from './PrimeCatalogFiltersMobile';
 import { isAttributeEnabled } from '../../../utils/catalog';
-import { isSearchableFilterType } from '../../../utils/filters';
 
 const START = 'start';
 const END = 'end';
@@ -266,7 +265,7 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
     const filterContainerId = `filterContainer${filter.type}`;
     const noResultsFound =
       filter &&
-      isSearchableFilterType(filter.type) &&
+      (filter.type === FILTER.SKILL_NAME || filter.type === FILTER.TAG_NAME) &&
       isFilterListEmpty;
     const isFilterInvalid =
       !filter || !filter.list || (filter.list && filter.list.length < minimumValuesToDisplayFilter);
@@ -302,8 +301,7 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
         return null;
       }
       if (filterType === FILTER.CATALOGS) {
-        const isFilterListEmpty = !filter?.list || filter.list?.length === 0;
-        return renderFilterList(filter, 1, isFilterListEmpty);
+        return renderFilterList(filter, 2);
       }
       if (filterType === FILTER.LEVELS) {
         if (canShowLevelsForProducts(account, filterState)) {

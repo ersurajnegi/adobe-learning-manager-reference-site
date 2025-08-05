@@ -57,7 +57,7 @@ const ALMSocialLearning = (props: any) => {
   }, []);
 
   const { locale } = useIntl();
-  const hideExploreButton = emptyView || showExploreBox || disableLinks;
+  const hideExploreButton = emptyView || showExploreBox;
 
   const getHeaderWidth = () => {
     if (isCustomPage) {
@@ -72,13 +72,17 @@ const ALMSocialLearning = (props: any) => {
     userName: containerWidth - 130,
   };
 
+  const shouldAllowNavigation = () => {
+    return !isSocialLinkDisabled() && !disableLinks;
+  };
+
   function isSocialLinkDisabled() {
     const config = getWidgetConfig();
-    return config?.disableLinks || config?.disableSocialWidgetLink || disableLinks;
+    return config?.disableLinks || config?.disableSocialWidgetLink;
   }
 
   function onExploreClick() {
-    if (!isSocialLinkDisabled()) {
+    if (shouldAllowNavigation()) {
       getALMObject().navigateToSocial();
     }
   }
@@ -117,7 +121,7 @@ const ALMSocialLearning = (props: any) => {
   }
 
   const handlePostClick = (post: any) => {
-    if (!isSocialLinkDisabled()) {
+    if (shouldAllowNavigation()) {
       getALMObject().navigateToSocial(`/board/${post.parent.id}?postId=${post.id}`);
     }
   };
@@ -227,6 +231,9 @@ const ALMSocialLearning = (props: any) => {
                 onClick={onExploreClick}
                 className={styles.exploreBoxExplore}
                 data-automationid="social-explore-button"
+                style={{
+                  pointerEvents: isSocialLinkDisabled() ? 'none' : 'auto',
+                }}
               >
                 {GetTranslation(`social.explore.message2`, true)}
               </button>
@@ -318,6 +325,9 @@ const ALMSocialLearning = (props: any) => {
                 className={styles.actionText}
                 onClick={onExploreClick}
                 data-automationid={`social-explore-button`}
+                style={{
+                  pointerEvents: isSocialLinkDisabled() ? 'none' : 'auto',
+                }}
               >
                 {GetTranslation('alm.text.explore')}
               </button>

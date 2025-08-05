@@ -190,14 +190,16 @@ governing permissions and limitations under the License.
   background-color: var(--lxp-nc4);
   padding: 0 10px;
   height: 100%;
-  svg {
-    height: 100%;
-    width: 100%;
-    rect {
-      height: 100%;
-      width: 100%;
-    }
-  }
+}
+
+.loadingCard svg {
+  height: 100%;
+  width: 100%;
+}
+
+.loadingCard rect {
+  height: 100%;
+  width: 100%;
 }
 
 .loCard {

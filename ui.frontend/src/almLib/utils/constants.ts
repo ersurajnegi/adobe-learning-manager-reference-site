@@ -254,9 +254,6 @@ export const FILTER = {
   LEARNER_STATE: 'learnerState',
   EFFECTIVENESS_DATA: 'effectivenessData',
   EXTENSION_OVERRIDES: 'extensionOverrides',
-  SKILL: 'skill',
-  TAG: 'tag',
-  CATALOG: 'catalog',
 };
 
 export const PRODUCT = 'product';
@@ -304,7 +301,6 @@ export const API_REQUEST_CANCEL_TOKEN = {
   GET_CONTENT_MARKEPLACE_COUNT: 'GET_CONTENT_MARKEPLACE_COUNT',
   SKILL_FILTER_SEARCH: 'SKILL_FILTER_SEARCH',
   TAG_FILTER_SEARCH: 'TAGE_FILTER_SEARCH',
-  CATALOG_FILTER_SEARCH: 'CATALOG_FILTER_SEARCH',
 };
 
 export const AUTO_CORRECT_MODE = 'autoCorrectMode';

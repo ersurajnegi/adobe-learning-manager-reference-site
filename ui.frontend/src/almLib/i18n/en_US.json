@@ -994,7 +994,6 @@
   "alm.retry": "Retry",
   "alm.catalog.skillName.search.placeholder": "Search in |||SKILL|||",
   "alm.catalog.tagName.search.placeholder": "Search in Tags",
-  "alm.catalog.catalogs.search.placeholder": "Search in |||CATALOG|||",
   "alm.lp.leaderboard.avatar": "Avatar of {{learnerName}}",
   "alm.text.comments": "Provide comments for this ||COURSE||",
   "alm.please.try.again": "Failed. Please try again.",

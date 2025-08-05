@@ -803,7 +803,7 @@ const ALMPrimeStrip = (props: any) => {
       (showSkillsInfo || showRatingInfo) && showEnrollAction && showAuthorNameInfo;
 
     return (
-      <div className={showFullCard ? styles.emptyCard : styles.emptyCardShort}>
+      <div className={styles.emptyCard}>
         {showFullCard && <div className={styles.emptyCardImageContainer}>{EMPTY_CARD_SVG()}</div>}
         <div className={styles.emptyCardMessageContainer}>
           <h2 className={`${styles.emptyCardHeading} ${styles.ellipsis}`}>{actionLinkHeading}</h2>
@@ -919,7 +919,7 @@ const ALMPrimeStrip = (props: any) => {
           {getRowArrsByPageArr(items).map((rowArrs, _pageIdx) =>
             pageTemplate(rowArrs, _pageIdx, widget.type!)
           )}
-          {fetchingData && getLoadingCards()}
+          {!fetchingData && getLoadingCards()}
         </div>
         {getFooterTemplate()}
       </section>

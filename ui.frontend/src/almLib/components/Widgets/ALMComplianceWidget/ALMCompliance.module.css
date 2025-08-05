@@ -15,7 +15,8 @@ governing permissions and limitations under the License.
   box-sizing: border-box;
 }
 .parentContainer {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   font-family: var(--prime-font-family);
   height: inherit;
 }

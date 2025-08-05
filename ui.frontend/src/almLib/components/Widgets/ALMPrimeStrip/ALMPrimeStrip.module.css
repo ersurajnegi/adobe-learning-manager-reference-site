@@ -31,18 +31,21 @@ governing permissions and limitations under the License.
 }
 .stripCardContainerPageRow {
   position: relative;
+  height: 100%;
 }
 
 .stripCardContainerPage ul {
   padding: 0px;
   margin: 0px;
   display: flex;
+  height: 100%;
 }
 .stripCardContainerPage li {
   display: inline-block;
   list-style: none;
   padding: 0px;
   margin: 0px;
+  height: 100%;
 }
 .searchField {
   display: flex;
@@ -186,6 +189,15 @@ governing permissions and limitations under the License.
   border-radius: 4px;
   background-color: var(--lxp-nc4);
   padding: 0 10px;
+  height: 100%;
+  svg {
+    height: 100%;
+    width: 100%;
+    rect {
+      height: 100%;
+      width: 100%;
+    }
+  }
 }
 
 .loCard {
@@ -197,6 +209,7 @@ governing permissions and limitations under the License.
   position: relative;
   border-radius: 4px;
   background-color: var(--lxp-nc4);
+  height: 100%;
 }
 .loCard.catalogCard {
   height: var(--prime-catalog-card-height);
@@ -238,8 +251,7 @@ governing permissions and limitations under the License.
   display: none;
 }
 
-.emptyCard,
-.emptyCardShort {
+.emptyCard{
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -251,16 +263,8 @@ governing permissions and limitations under the License.
   border: 1px dotted var(--prime-color-neutral-2);
   border-radius: 10px;
   background: var(--prime-color-white);
+  height: 100%;
 }
-
-.emptyCard {
-  height: 283px;
-}
-
-.emptyCardShort {
-  height: 154px;
-}
-
 .emptyCardImageContainer {
   margin-top: 15px;
 }

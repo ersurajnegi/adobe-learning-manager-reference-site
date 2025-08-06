@@ -14,7 +14,10 @@ const ALMNoAccessContainer = ({ isLoading }: { isLoading: boolean }) => {
             <div className={styles.noAccessIcon}>
               <Info />
             </div>
-            <div className={styles.noAccessText} aria-label={GetTranslation('alm.default.widget.noAccess')}>
+            <div
+              className={styles.noAccessText}
+              aria-label={GetTranslation('alm.default.widget.noAccess')}
+            >
               {GetTranslation('alm.default.widget.noAccess')}
             </div>
           </>

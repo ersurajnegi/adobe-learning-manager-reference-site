@@ -821,9 +821,9 @@ export function Warning_ICON() {
 
 export function CARD_LOADING_SVG() {
   return (
-<svg  fill="none" xmlns="http://www.w3.org/2000/svg">
-<rect rx="10" fill="#E6E6E6"/>
-</svg>
+    <svg fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect rx="10" fill="#E6E6E6" />
+    </svg>
   );
 }
 

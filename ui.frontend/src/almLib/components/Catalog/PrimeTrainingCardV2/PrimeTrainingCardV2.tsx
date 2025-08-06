@@ -917,8 +917,12 @@ const PrimeTrainingCardV2: React.FC<{
             style={{ ...cardBgStyle }}
             data-automationid={`${name}-imageContainer`}
           >
-            {(enrollment && !showEnrollAction) && (
-              <div className={styles.enrolledTag} aria-label={GetTranslation('alm.catalog.filter.enrolled')} data-automationid={`${name}-enrolledTag`}>
+            {enrollment && !showEnrollAction && (
+              <div
+                className={styles.enrolledTag}
+                aria-label={GetTranslation('alm.catalog.filter.enrolled')}
+                data-automationid={`${name}-enrolledTag`}
+              >
                 {GetTranslation('alm.catalog.filter.enrolled')}
               </div>
             )}

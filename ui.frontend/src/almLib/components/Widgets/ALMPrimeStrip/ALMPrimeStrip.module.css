@@ -253,7 +253,7 @@ governing permissions and limitations under the License.
   display: none;
 }
 
-.emptyCard{
+.emptyCard {
   display: flex;
   flex-direction: column;
   align-items: center;

@@ -821,20 +821,8 @@ export function Warning_ICON() {
 
 export function CARD_LOADING_SVG() {
   return (
-    <svg
-      width="288"
-      height="304"
-      viewBox="0 0 288 304"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <rect width="288" height="154" rx="10" fill="#EEEEEE" />
-      <rect y="164" width="160" height="10" rx="5" fill="#EEEEEE" />
-      <rect y="186" width="288" height="10" rx="5" fill="#D9D9D9" />
-      <rect y="208" width="208" height="10" rx="5" fill="#D9D9D9" />
-      <rect y="230" width="160" height="10" rx="5" fill="#EEEEEE" />
-      <rect y="254" width="288" height="32" rx="16" fill="#EEEEEE" />
-      <rect x="246" y="164" width="42" height="10" rx="5" fill="#EEEEEE" />
+    <svg fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect rx="10" fill="#E6E6E6" />
     </svg>
   );
 }

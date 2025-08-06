@@ -74,7 +74,12 @@ const StripHeader: React.FC<StripHeaderProps> = StripHeaderProps => {
           />
         </div>
         {widgetDescription && (
-          <div className={styles.stripDescription} title={widgetDescription} data-automationid={widgetDescriptionId} aria-label={widgetDescription}>
+          <div
+            className={styles.stripDescription}
+            title={widgetDescription}
+            data-automationid={widgetDescriptionId}
+            aria-label={widgetDescription}
+          >
             {widgetDescription}
           </div>
         )}

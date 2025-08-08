@@ -404,7 +404,9 @@ export function generatePlayerLinksForCourse(
     //   ); // 27
     // });
 
-    const resourceGrade = lo.enrollment?.loResourceGrades?.find(grade => grade.loResource?.id === loResource.id);
+    const resourceGrade = lo.enrollment?.loResourceGrades?.find(
+      grade => grade.loResource?.id === loResource.id
+    );
 
     if (resourceGrade?.id) {
       playerLinks.push(

@@ -10,14 +10,28 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 
-import { PrimeUser, PrimeTimeZone } from '../models/PrimeModels';
+import { PrimeUser, PrimeTimeZone, PrimeAccount } from '../models/PrimeModels';
 
 /**
- * Gets the timezone information from user profile using existing PrimeTimeZone structure
+ * Gets the timezone information from user profile or account level using existing PrimeTimeZone structure
  * @param user - The user object containing timezone information
+ * @param account - Optional account object to use account-level timezone instead of user timezone
  * @returns PrimeTimeZone object or null if not available
  */
-export const getUserTimezoneInfo = (user: PrimeUser | null): PrimeTimeZone | null => {
+export const getUserTimezoneInfo = (
+  user: PrimeUser | null,
+  account?: PrimeAccount | null
+): PrimeTimeZone | null => {
+  // If account is provided, use account-level timezone
+  if (account?.timeZoneCode) {
+    const accountTimeZones = account.timeZones || [];
+    const timezoneInfo = accountTimeZones.find(tz => tz.timeZoneCode === account.timeZoneCode);
+    if (timezoneInfo) {
+      return timezoneInfo;
+    }
+  }
+
+  // Fallback to user timezone
   if (!user?.timeZoneCode) {
     // Fallback to browser timezone
     try {
@@ -183,15 +197,17 @@ const getTimezoneAbbreviation = (timeZoneCode: string): string => {
  * @param endDate - End date string
  * @param user - User object containing timezone information
  * @param locale - Locale for date formatting
+ * @param account - Optional account object to use account-level timezone instead of user timezone
  * @returns Object with timeRange and timezoneDisplay for proper rendering
  */
 export const formatTimeRangeWithTimezone = (
   startDate: string,
   endDate: string,
   user: PrimeUser | null,
-  locale: string
+  locale: string,
+  account?: PrimeAccount | null
 ): { timeRange: string; timezoneDisplay: string } => {
-  const timezoneInfo = getUserTimezoneInfo(user);
+  const timezoneInfo = getUserTimezoneInfo(user, account);
 
   if (!timezoneInfo) {
     // Fallback to basic formatting without timezone
@@ -225,12 +241,16 @@ export const formatTimeRangeWithTimezone = (
 };
 
 /**
- * Gets formatted timezone display string for user
+ * Gets formatted timezone display string for user or account
  * @param user - User object containing timezone information
+ * @param account - Optional account object to use account-level timezone instead of user timezone
  * @returns Formatted timezone string or empty string if not available
  */
-export const getFormattedTimezoneDisplay = (user: PrimeUser | null): string => {
-  const timezoneInfo = getUserTimezoneInfo(user);
+export const getFormattedTimezoneDisplay = (
+  user: PrimeUser | null,
+  account?: PrimeAccount | null
+): string => {
+  const timezoneInfo = getUserTimezoneInfo(user, account);
 
   if (!timezoneInfo) {
     return '';
@@ -245,14 +265,16 @@ export const getFormattedTimezoneDisplay = (user: PrimeUser | null): string => {
  * @param date - The date string
  * @param user - The user object
  * @param locale - The locale string
+ * @param account - Optional account object to use account-level timezone instead of user timezone
  * @returns Object with time and timezone display
  */
 export const formatSingleTimeWithTimezone = (
   date: string,
   user: PrimeUser | null,
-  locale: string
+  locale: string,
+  account?: PrimeAccount | null
 ): { time: string; timezoneDisplay: string } => {
-  const timezoneInfo = getUserTimezoneInfo(user);
+  const timezoneInfo = getUserTimezoneInfo(user, account);
 
   if (!timezoneInfo) {
     const dateObj = new Date(date);

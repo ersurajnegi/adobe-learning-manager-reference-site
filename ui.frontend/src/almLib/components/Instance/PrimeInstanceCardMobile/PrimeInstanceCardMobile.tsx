@@ -107,7 +107,7 @@ const PrimeInstanceCardMobile = (props: any) => {
     return languageText(instanceLanguage, styles);
   };
 
-  const { timezoneDisplay } = formatSingleTimeWithTimezone(startDate, user, locale);
+  const { timezoneDisplay } = formatSingleTimeWithTimezone(startDate, user, locale, user?.account);
 
   return (
     <View

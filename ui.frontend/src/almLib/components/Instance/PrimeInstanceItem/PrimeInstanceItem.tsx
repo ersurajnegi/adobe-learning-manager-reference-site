@@ -147,7 +147,12 @@ const PrimeInstanceItem = (props: any) => {
     </p>
   ) : null;
 
-  const { time, timezoneDisplay } = formatSingleTimeWithTimezone(startDate, user, locale);
+  const { time, timezoneDisplay } = formatSingleTimeWithTimezone(
+    startDate,
+    user,
+    locale,
+    user?.account
+  );
 
   return (
     <div className={styles.instanceListItem} role="row">

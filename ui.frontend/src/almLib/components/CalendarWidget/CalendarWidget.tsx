@@ -763,7 +763,13 @@ const CalendarWidget = (props: any) => {
     const isWaitlisted = entry.course.enrollment?.state === WAITING;
 
     const { timeRange, timezoneDisplay } = useMemo(() => {
-      return formatTimeRangeWithTimezone(entry.dateStart, entry.dateEnd, user, locale);
+      return formatTimeRangeWithTimezone(
+        entry.dateStart,
+        entry.dateEnd,
+        user,
+        locale,
+        user?.account
+      );
     }, [entry.dateStart, entry.dateEnd, user, locale]);
 
     const fullText = timezoneDisplay

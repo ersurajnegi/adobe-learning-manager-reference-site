@@ -1467,7 +1467,7 @@ const getSessionsTemplate = (
               {GetTranslation('alm.overview.session.timezone.header', true) || 'Timezone'}
             </span>
             <span data-automationid={`${moduleName}-timezone`}>
-              {getFormattedTimezoneDisplay(user)}
+              {getFormattedTimezoneDisplay(user, user?.account)}
             </span>
           </div>
         </div>
@@ -1672,7 +1672,7 @@ const getTimeInfo = (
 
   // Use the new timezone-aware time formatting
   const { timeRange, timezoneDisplay } = useMemo(() => {
-    return formatTimeRangeWithTimezone(dateStart, completionDeadline, user, locale);
+    return formatTimeRangeWithTimezone(dateStart, completionDeadline, user, locale, user?.account);
   }, [dateStart, completionDeadline, user, locale]);
 
   return { dateText, timeText: timeRange, timezoneText: timezoneDisplay };

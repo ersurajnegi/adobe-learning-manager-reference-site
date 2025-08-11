@@ -64,26 +64,25 @@ const CalendarWidget = (props: any) => {
     defaultCardsToShow: 1,
     isMultiCard: true,
   });
+  const newDate = new Date();
   const isCustomPage = getIsCustomPage();
   const isSingleCalender = noOfCards === 1;
   const { locale, formatMessage } = useIntl();
   const { user } = useUserContext() || {};
 
   const { config, getCPrimeCalendarData, getCities, fetchingData } = useCalendar(widget);
-  const [month, setMonth] = useState(new Date().getMonth() + 1);
-  const [year, setYear] = useState(new Date().getFullYear());
+  const [month, setMonth] = useState(newDate.getMonth() + 1);
+  const [year, setYear] = useState(newDate.getFullYear());
   const [fetchingMonth, setFetchingMonth] = useState(false);
   const [detailViewTemplate, setDetailViewTemplate] = useState<JSX.Element[]>([]);
   const [daysTemplate, setDaysTemplate] = useState<JSX.Element[]>([]);
   const [detailViewTitle, setDetailViewTitle] = useState({
-    day: 1,
-    month: '',
-    year: 1999,
+    day: newDate.getDate(),
+    month: newDate.getMonth() + 1,
+    year: newDate.getFullYear(),
   });
   const enrolledSessionsRef = useRef<HTMLInputElement>(null);
-  const [cpCalendarData, setCpCalendarData] = useState<null | {
-    [id: number]: PrimeUserCalendar[][][];
-  }>(null);
+
   const [calendarViewEvent, setCalendarViewEvent] = useState<Event>();
   const [sessionsForTheCurrentMonth, setSessionsForTheCurrentMonth] = useState<any>([]);
   const [lastFocusedDayElement, setLastFocusedDayElement] = useState<any>();

@@ -76,9 +76,25 @@ const CalendarWidget = (props: any) => {
   const [fetchingMonth, setFetchingMonth] = useState(false);
   const [detailViewTemplate, setDetailViewTemplate] = useState<JSX.Element[]>([]);
   const [daysTemplate, setDaysTemplate] = useState<JSX.Element[]>([]);
+
+  const months = [
+    GetTranslation('cw.months.jan'),
+    GetTranslation('cw.months.feb'),
+    GetTranslation('cw.months.mar'),
+    GetTranslation('cw.months.apr'),
+    GetTranslation('cw.months.may'),
+    GetTranslation('cw.months.jun'),
+    GetTranslation('cw.months.jul'),
+    GetTranslation('cw.months.aug'),
+    GetTranslation('cw.months.sep'),
+    GetTranslation('cw.months.oct'),
+    GetTranslation('cw.months.nov'),
+    GetTranslation('cw.months.dec'),
+  ];
+
   const [detailViewTitle, setDetailViewTitle] = useState({
     day: newDate.getDate(),
-    month: newDate.getMonth() + 1,
+    month: months[newDate.getMonth() + 1],
     year: newDate.getFullYear(),
   });
   const enrolledSessionsRef = useRef<HTMLInputElement>(null);
@@ -115,20 +131,7 @@ const CalendarWidget = (props: any) => {
     GetTranslation('cw.weeks.friday'),
     GetTranslation('cw.weeks.saturday'),
   ];
-  const months = [
-    GetTranslation('cw.months.jan'),
-    GetTranslation('cw.months.feb'),
-    GetTranslation('cw.months.mar'),
-    GetTranslation('cw.months.apr'),
-    GetTranslation('cw.months.may'),
-    GetTranslation('cw.months.jun'),
-    GetTranslation('cw.months.jul'),
-    GetTranslation('cw.months.aug'),
-    GetTranslation('cw.months.sep'),
-    GetTranslation('cw.months.oct'),
-    GetTranslation('cw.months.nov'),
-    GetTranslation('cw.months.dec'),
-  ];
+
   const [locations, setLocations] = useState<string[]>([]);
   const isFilterApplied = appliedCities.size > 0 || appliedViewEnrolledOnly;
 
@@ -665,7 +668,7 @@ const CalendarWidget = (props: any) => {
       ? sessionsForTheCurrentMonth[day]
       : [];
 
-    generateDetailView(entries, day);
+    generateDetailView(entries, day, month, year);
     //useEffect -> LastSelectedDate,LastFocusedDayElement
 
     // if (lastTarget !== currentTarget) {
@@ -871,7 +874,12 @@ const CalendarWidget = (props: any) => {
     );
   };
 
-  function generateDetailView(entriesForDate: Array<Record<string, unknown>>, day: number) {
+  function generateDetailView(
+    entriesForDate: Array<Record<string, unknown>>,
+    day: number,
+    month: number,
+    year: number
+  ) {
     const detailViewTemplate = [];
 
     if (!entriesForDate.length) {
@@ -1020,7 +1028,12 @@ const CalendarWidget = (props: any) => {
       const todaysSessions = calendarDataToRender[todaysDate]
         ? calendarDataToRender[todaysDate]
         : [];
-      generateDetailView(todaysSessions as unknown as Array<Record<string, unknown>>, todaysDate);
+      generateDetailView(
+        todaysSessions as unknown as Array<Record<string, unknown>>,
+        todaysDate,
+        m,
+        y
+      );
     }
   }
 

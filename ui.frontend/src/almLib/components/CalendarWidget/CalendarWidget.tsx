@@ -876,9 +876,9 @@ const CalendarWidget = (props: any) => {
 
   function generateDetailView(
     entriesForDate: Array<Record<string, unknown>>,
-    d: number,
-    m: number,
-    y: number
+    day: number,
+    month: number,
+    year: number
   ) {
     const detailViewTemplate = [];
 
@@ -916,9 +916,9 @@ const CalendarWidget = (props: any) => {
     setDetailViewTemplate(detailViewTemplate);
     setDetailViewTitle({
       ...detailViewTitle,
-      day: d,
-      month: months[m - 1],
-      year: y,
+      day: day,
+      month: months[month - 1],
+      year: year,
     });
   }
 

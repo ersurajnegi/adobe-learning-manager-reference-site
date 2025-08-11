@@ -94,7 +94,7 @@ const CalendarWidget = (props: any) => {
 
   const [detailViewTitle, setDetailViewTitle] = useState({
     day: newDate.getDate(),
-    month: months[newDate.getMonth() + 1],
+    month: months[newDate.getMonth()],
     year: newDate.getFullYear(),
   });
   const enrolledSessionsRef = useRef<HTMLInputElement>(null);

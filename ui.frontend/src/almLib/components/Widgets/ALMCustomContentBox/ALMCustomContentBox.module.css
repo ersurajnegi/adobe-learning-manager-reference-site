@@ -25,7 +25,7 @@ governing permissions and limitations under the License.
   background-size: cover;
   background-repeat: no-repeat;
   background-position: center center;
-  overflow: hidden;
+  overflow: visible;
 }
 .gradient {
   height: 100%;

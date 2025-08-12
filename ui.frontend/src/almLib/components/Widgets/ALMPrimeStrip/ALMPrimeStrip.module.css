@@ -26,12 +26,13 @@ governing permissions and limitations under the License.
   display: none; /* Safari and Chrome */
 }
 .stripCardContainerPage {
-  display: inline-block;
+  display: flex;
+  flex-direction: column;
   position: relative;
 }
 .stripCardContainerPageRow {
   position: relative;
-  height: 100%;
+  flex: 1;
 }
 
 .stripCardContainerPage ul {
@@ -45,7 +46,6 @@ governing permissions and limitations under the License.
   list-style: none;
   padding: 0px;
   margin: 0px;
-  height: 100%;
 }
 .searchField {
   display: flex;

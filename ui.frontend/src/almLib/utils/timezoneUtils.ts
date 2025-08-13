@@ -207,8 +207,7 @@ const getTimezoneAbbreviation = (timeZoneCode: string): string => {
  * @param account - Optional account object to use account-level timezone instead of user timezone
  * @returns Object with timeRange and timezoneDisplay for proper rendering
  *
- * Note: Time is displayed in browser timezone for consistency with formatTime function.
- * Only the timezone display information comes from account/user timezone settings.
+ * Note: Time is displayed in browser so timezone is also picked from browser for consistency.
  */
 export const formatTimeRangeWithTimezone = (
   startDate: string,
@@ -220,7 +219,6 @@ export const formatTimeRangeWithTimezone = (
   const timezoneInfo = getUserTimezoneInfo(user, account);
 
   if (!timezoneInfo) {
-    // Fallback to basic formatting without timezone (uses browser timezone)
     const startDateObj = new Date(startDate);
     const endDateObj = new Date(endDate);
 
@@ -234,7 +232,6 @@ export const formatTimeRangeWithTimezone = (
     return { timeRange, timezoneDisplay: '' };
   }
 
-  // Format with timezone information (uses browser timezone for time consistency)
   const startDateObj = new Date(startDate);
   const endDateObj = new Date(endDate);
 
@@ -293,7 +290,6 @@ export const formatSingleTimeWithTimezone = (
   const timezoneInfo = getUserTimezoneInfo(user, account);
 
   if (!timezoneInfo) {
-    // Use browser timezone for time (consistent with formatTime function)
     const dateObj = new Date(date);
     const options: Intl.DateTimeFormatOptions = {
       hour: 'numeric',
@@ -304,7 +300,6 @@ export const formatSingleTimeWithTimezone = (
     return { time, timezoneDisplay: '' };
   }
 
-  // Use browser timezone for time (consistent with formatTime function)
   const dateObj = new Date(date);
   const options: Intl.DateTimeFormatOptions = {
     hour: 'numeric',

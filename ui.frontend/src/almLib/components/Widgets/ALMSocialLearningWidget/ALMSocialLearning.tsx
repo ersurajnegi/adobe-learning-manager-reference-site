@@ -152,7 +152,7 @@ const ALMSocialLearning = (props: any) => {
                 key={index}
                 data-automationid={`social-post-${index.toString()}`}
                 style={{
-                  pointerEvents: isSocialLinkDisabled() ? 'none' : 'auto',
+                  pointerEvents: shouldAllowNavigation() ? 'auto' : 'none',
                 }}
                 onClick={() => handlePostClick(post)}
                 aria-label={GetTranslationsReplaced('text.viewPost', {
@@ -232,7 +232,7 @@ const ALMSocialLearning = (props: any) => {
                 className={styles.exploreBoxExplore}
                 data-automationid="social-explore-button"
                 style={{
-                  pointerEvents: isSocialLinkDisabled() ? 'none' : 'auto',
+                  pointerEvents: shouldAllowNavigation() ? 'auto' : 'none',
                 }}
               >
                 {GetTranslation(`social.explore.message2`, true)}
@@ -326,7 +326,7 @@ const ALMSocialLearning = (props: any) => {
                 onClick={onExploreClick}
                 data-automationid={`social-explore-button`}
                 style={{
-                  pointerEvents: isSocialLinkDisabled() ? 'none' : 'auto',
+                  pointerEvents: shouldAllowNavigation() ? 'auto' : 'none',
                 }}
               >
                 {GetTranslation('alm.text.explore')}

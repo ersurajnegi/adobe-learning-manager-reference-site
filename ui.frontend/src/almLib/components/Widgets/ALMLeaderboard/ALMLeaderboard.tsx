@@ -358,7 +358,7 @@ const ALMLeaderboard = (props: any) => {
               onClick={() => handleExploreClick()}
               className={`${styles.exploreButton} ${styles.boldText} ${styles.exploreLeaderboardtext}`}
               style={{
-                pointerEvents: isLeaderboardLinkDisabled() ? 'none' : 'auto',
+                pointerEvents: shouldAllowNavigation() ? 'auto' : 'none',
               }}
             >
               {GetTranslation('lb.explore', true)}
@@ -453,7 +453,7 @@ const ALMLeaderboard = (props: any) => {
               onClick={handleExploreClick}
               data-automationid={`social-explore-button`}
               style={{
-                pointerEvents: isLeaderboardLinkDisabled() ? 'none' : 'auto',
+                pointerEvents: shouldAllowNavigation() ? 'auto' : 'none',
               }}
             >
               {GetTranslation('alm.text.explore')}

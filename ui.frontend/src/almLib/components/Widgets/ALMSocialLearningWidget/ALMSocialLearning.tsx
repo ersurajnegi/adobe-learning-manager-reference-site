@@ -120,7 +120,9 @@ const ALMSocialLearning = (props: any) => {
     );
   }
 
-  const handlePostClick = (post: any) => {
+  const handlePostClick = (event: React.MouseEvent<HTMLAnchorElement>, post: any) => {
+    event.preventDefault();
+    event.stopPropagation();
     if (shouldAllowNavigation()) {
       getALMObject().navigateToSocial(`/board/${post.parent.id}?postId=${post.id}`);
     }
@@ -154,7 +156,7 @@ const ALMSocialLearning = (props: any) => {
                 style={{
                   pointerEvents: isSocialLinkDisabled() ? 'none' : 'auto',
                 }}
-                onClick={() => handlePostClick(post)}
+                onClick={event => handlePostClick(event, post)}
                 aria-label={GetTranslationsReplaced('text.viewPost', {
                   postNum: index + 1,
                   postedBy: createdBy,

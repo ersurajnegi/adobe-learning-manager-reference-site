@@ -13,7 +13,41 @@ governing permissions and limitations under the License.
 import { PrimeUser, PrimeTimeZone, PrimeAccount } from '../models/PrimeModels';
 
 /**
- * Gets the timezone information from user profile or account level using existing PrimeTimeZone structure
+ * Gets browser timezone information as a fallback when account/user timezone is not available
+ * @returns PrimeTimeZone object based on browser timezone or null if detection fails
+ */
+export const getBrowserTimezoneFallback = (): PrimeTimeZone | null => {
+  try {
+    const browserTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+    // Get timezone offset
+    const offset = new Date().getTimezoneOffset() * -1; // Convert to positive offset
+    const offsetHours = Math.floor(offset / 60);
+    const offsetMinutes = Math.abs(offset % 60);
+    const offsetCode = `UTC${offset >= 0 ? '+' : ''}${offsetHours}:${String(offsetMinutes).padStart(2, '0')}`;
+
+    // Get timezone abbreviation
+    const timeZoneAbbr = getTimezoneAbbreviation(browserTimezone);
+
+    // Create a fallback timezone object using browser timezone
+    const fallbackTimezone: PrimeTimeZone = {
+      id: browserTimezone,
+      _transient: null,
+      name: browserTimezone, // Use raw timezone ID, let formatTimeZoneDisplay handle formatting
+      timeZoneCode: browserTimezone,
+      utcOffset: offset,
+      utcOffsetCode: `${timeZoneAbbr}: ${offsetCode}`,
+      zoneId: browserTimezone,
+    };
+
+    return fallbackTimezone;
+  } catch (error) {
+    return null;
+  }
+};
+
+/**
+ * Gets the timezone information from user profile using existing PrimeTimeZone structure
  * @param user - The user object containing timezone information
  * @param account - Optional account object to use account-level timezone instead of user timezone
  * @returns PrimeTimeZone object or null if not available
@@ -22,55 +56,28 @@ export const getUserTimezoneInfo = (
   user: PrimeUser | null,
   account?: PrimeAccount | null
 ): PrimeTimeZone | null => {
+  // we want to use the browser timezone as time is coming from formatTime function is using browser time only.
+  const browserIimezoneInfo = getBrowserTimezoneFallback();
+  if (browserIimezoneInfo) {
+    return browserIimezoneInfo;
+  }
+
+  // if browserIimezoneInfo is not available, then we need to use the user timezone or account timezone
   // If account is provided, use account-level timezone
+  const accountTimeZones = user?.account?.timeZones || [];
   if (account?.timeZoneCode) {
-    const accountTimeZones = account.timeZones || [];
     const timezoneInfo = accountTimeZones.find(tz => tz.timeZoneCode === account.timeZoneCode);
     if (timezoneInfo) {
       return timezoneInfo;
     }
   }
 
-  // Fallback to user timezone
-  if (!user?.timeZoneCode) {
-    // Fallback to browser timezone
-    try {
-      const browserTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-
-      // Get timezone offset
-      const offset = new Date().getTimezoneOffset() * -1; // Convert to positive offset
-      const offsetHours = Math.floor(offset / 60);
-      const offsetMinutes = Math.abs(offset % 60);
-      const offsetCode = `UTC${offset >= 0 ? '+' : ''}${offsetHours}:${String(offsetMinutes).padStart(2, '0')}`;
-
-      // Get timezone abbreviation
-      const timeZoneAbbr = getTimezoneAbbreviation(browserTimezone);
-
-      // Create a fallback timezone object using browser timezone
-      const fallbackTimezone: PrimeTimeZone = {
-        id: browserTimezone,
-        _transient: null,
-        name: browserTimezone, // Use raw timezone ID, let formatTimeZoneDisplay handle formatting
-        timeZoneCode: browserTimezone,
-        utcOffset: offset,
-        utcOffsetCode: `${timeZoneAbbr}: ${offsetCode}`,
-        zoneId: browserTimezone,
-      };
-
-      return fallbackTimezone;
-    } catch (error) {
-      return null;
+  // if account is not provided, then we need to use the user timezone
+  if (user?.timeZoneCode) {
+    const timezoneInfo = accountTimeZones.find(tz => tz.timeZoneCode === user.timeZoneCode);
+    if (timezoneInfo) {
+      return timezoneInfo;
     }
-  }
-
-  // Get timezone info from account's timeZones array
-  const accountTimeZones = user?.account?.timeZones || [];
-
-  // Find the timezone that matches the user's timeZoneCode
-  const timezoneInfo = accountTimeZones.find(tz => tz.timeZoneCode === user.timeZoneCode);
-
-  if (timezoneInfo) {
-    return timezoneInfo;
   }
 
   return null;
@@ -210,7 +217,6 @@ export const formatTimeRangeWithTimezone = (
   const timezoneInfo = getUserTimezoneInfo(user, account);
 
   if (!timezoneInfo) {
-    // Fallback to basic formatting without timezone
     const startDateObj = new Date(startDate);
     const endDateObj = new Date(endDate);
 
@@ -224,7 +230,6 @@ export const formatTimeRangeWithTimezone = (
     return { timeRange, timezoneDisplay: '' };
   }
 
-  // Format with timezone information
   const startDateObj = new Date(startDate);
   const endDateObj = new Date(endDate);
 

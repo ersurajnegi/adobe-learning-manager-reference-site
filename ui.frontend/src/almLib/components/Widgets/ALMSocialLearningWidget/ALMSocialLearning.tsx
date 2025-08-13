@@ -120,9 +120,7 @@ const ALMSocialLearning = (props: any) => {
     );
   }
 
-  const handlePostClick = (event: React.MouseEvent<HTMLAnchorElement>, post: any) => {
-    event.preventDefault();
-    event.stopPropagation();
+  const handlePostClick = (post: any) => {
     if (shouldAllowNavigation()) {
       getALMObject().navigateToSocial(`/board/${post.parent.id}?postId=${post.id}`);
     }
@@ -154,9 +152,9 @@ const ALMSocialLearning = (props: any) => {
                 key={index}
                 data-automationid={`social-post-${index.toString()}`}
                 style={{
-                  pointerEvents: isSocialLinkDisabled() ? 'none' : 'auto',
+                  pointerEvents: shouldAllowNavigation() ? 'auto' : 'none',
                 }}
-                onClick={event => handlePostClick(event, post)}
+                onClick={() => handlePostClick(post)}
                 aria-label={GetTranslationsReplaced('text.viewPost', {
                   postNum: index + 1,
                   postedBy: createdBy,
@@ -234,7 +232,7 @@ const ALMSocialLearning = (props: any) => {
                 className={styles.exploreBoxExplore}
                 data-automationid="social-explore-button"
                 style={{
-                  pointerEvents: isSocialLinkDisabled() ? 'none' : 'auto',
+                  pointerEvents: shouldAllowNavigation() ? 'auto' : 'none',
                 }}
               >
                 {GetTranslation(`social.explore.message2`, true)}
@@ -328,7 +326,7 @@ const ALMSocialLearning = (props: any) => {
                 onClick={onExploreClick}
                 data-automationid={`social-explore-button`}
                 style={{
-                  pointerEvents: isSocialLinkDisabled() ? 'none' : 'auto',
+                  pointerEvents: shouldAllowNavigation() ? 'auto' : 'none',
                 }}
               >
                 {GetTranslation('alm.text.explore')}

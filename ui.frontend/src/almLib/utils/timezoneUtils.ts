@@ -206,8 +206,6 @@ const getTimezoneAbbreviation = (timeZoneCode: string): string => {
  * @param locale - Locale for date formatting
  * @param account - Optional account object to use account-level timezone instead of user timezone
  * @returns Object with timeRange and timezoneDisplay for proper rendering
- *
- * Note: Time is displayed in browser so timezone is also picked from browser for consistency.
  */
 export const formatTimeRangeWithTimezone = (
   startDate: string,
@@ -252,9 +250,6 @@ export const formatTimeRangeWithTimezone = (
  * @param user - User object containing timezone information
  * @param account - Optional account object to use account-level timezone instead of user timezone
  * @returns Formatted timezone string or empty string if not available
- *
- * Note: This function only provides timezone display information.
- * Time calculations should use browser timezone for consistency with formatTime function.
  */
 export const getFormattedTimezoneDisplay = (
   user: PrimeUser | null,
@@ -277,9 +272,6 @@ export const getFormattedTimezoneDisplay = (
  * @param locale - The locale string
  * @param account - Optional account object to use account-level timezone instead of user timezone
  * @returns Object with time and timezone display
- *
- * Note: Time is displayed in browser timezone for consistency with formatTime function.
- * Only the timezone display information comes from account/user timezone settings.
  */
 export const formatSingleTimeWithTimezone = (
   date: string,

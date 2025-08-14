@@ -155,7 +155,7 @@ const ALMSocialLearning = (props: any) => {
         parts.push(
           <a
             key={`mention-${id}-${match.index}`}
-            href="#"
+            href="javascript:void(0)"
             data-automationid={`user-profile-${user.id}`}
             onClick={() => handleMentionClick(user)}
           >

@@ -19,22 +19,30 @@ import {
   GetTranslationReplaced,
   GetTranslationsReplaced,
 } from '../../../utils/translationService';
-import { GetFormattedDate, getIsCustomPage } from '../../../utils/widgets/utils';
+import {
+  extractTextFromReactNode,
+  GetFormattedDate,
+  getIsCustomPage,
+} from '../../../utils/widgets/utils';
 
 import { useSocialLearning } from '../../../hooks/widgets/socialLearning/useSocialLearning';
 import { useIntl } from 'react-intl';
 import { getALMObject, getWidgetConfig } from '../../../utils/global';
 import { DEFAULT_USER_AVATAR, DELETED } from '../../../utils/constants';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, ReactNode } from 'react';
 import { ALMImage } from '../../Common/ALMImage';
 import ALMStripWidgetHeader from '../../CustomPages/ALMStripWidgetHeader/ALMStripWidgetHeader';
 import { useWidgetLayout } from '../../../hooks/widgets/useWidgetLayout';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
-import { PrimeAccount } from '../../../models/PrimeModels';
+import { PrimeAccount, PrimeUser } from '../../../models/PrimeModels';
 import ALMNoAccessContainer from '../../CustomPages/ALMNoAccessContainer/ALMNoAccessContainer';
 import ALMWidgetLoader from '../../CustomPages/ALMWidgetLoader/ALMWidgetLoader';
 import ALMWidgetInspectMode from '../../CustomPages/ALMWidgetInspectMode/ALMWidgetInspectMode';
 import { useWidgetInspectMode } from '../../../hooks/customPages/useALMInspectMode';
+import {
+  GetUserProfilePageLink,
+  SendLinkEvent,
+} from '../../../utils/widgets/base/EventHandlingBase';
 
 const secondsInSevenDays = 604800;
 const HEADER_WIDTH_WITHOUT_EXPLORE_BTN = 230;
@@ -126,6 +134,52 @@ const ALMSocialLearning = (props: any) => {
     }
   };
 
+  const handleMentionClick = (user: PrimeUser) => {
+    const userProfileLink = `${GetUserProfilePageLink()}?userId=${user.id}`;
+    SendLinkEvent(userProfileLink);
+  };
+
+  const processMentions = (text: string, users: PrimeUser[]): ReactNode[] => {
+    const mentionRegex = /@\[(user|usergroup):(\d+)\]/g;
+    const parts: ReactNode[] = [];
+    let lastIndex = 0;
+    let match;
+
+    while ((match = mentionRegex.exec(text)) !== null) {
+      // Add text before the mention
+      if (match.index > lastIndex) {
+        parts.push(text.slice(lastIndex, match.index));
+      }
+
+      const [fullMatch, type, id] = match;
+      const user = users.find(u => u.id.toString() === id);
+
+      if (user) {
+        // Add clickable mention link
+        parts.push(
+          <a
+            key={`mention-${id}-${match.index}`}
+            href="javascript:void(0)"
+            data-automationid={`user-profile-${user.id}`}
+            onClick={() => handleMentionClick(user)}
+          >
+            {user.name}
+          </a>
+        );
+      } else {
+        // Add anonymous text if user not found
+        parts.push(GetTranslation('user.name.anonymous'));
+      }
+
+      lastIndex = match.index + fullMatch.length;
+    }
+    // Add remaining text after last mention
+    if (lastIndex < text.length) {
+      parts.push(text.slice(lastIndex));
+    }
+    return parts;
+  };
+
   const renderPosts = () => {
     return (
       <section className={styles.posts} data-automationid="posts-section">
@@ -135,6 +189,9 @@ const ALMSocialLearning = (props: any) => {
             if (!postText) {
               postText = GetTranslation('sharedAFile');
             }
+            const userMentions = post.userMentions || [];
+            const processedText = processMentions(postText, userMentions);
+            const processedTextString = processedText.map(extractTextFromReactNode).join('');
             const avatarUrl = post.createdBy.avatarUrl;
             let showDefaultImg = false;
             if (!avatarUrl || avatarUrl.includes('default_user_avatar.svg')) {
@@ -209,12 +266,12 @@ const ALMSocialLearning = (props: any) => {
                   <div
                     aria-hidden="true"
                     data-automationid={`post-text-${index.toString()}`}
-                    title={postText}
+                    title={processedTextString}
                     className={styles.textBox}
                   >
-                    {postText}
+                    {processedText}
                   </div>
-                  <div className={styles.srOnly}>{postText}</div>
+                  <div className={styles.srOnly}>{processedTextString}</div>
                 </div>
               </a>
             );

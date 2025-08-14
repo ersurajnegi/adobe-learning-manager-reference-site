@@ -207,6 +207,7 @@ export interface ALM {
   playerLaunchTimeStamp?: number;
   navigateToOfflinePage?: Function;
   navigateToDownloadsPage?: Function;
+  navigateToProfilePage: Function;
 }
 
 export function getWindowObject() {

@@ -4,6 +4,7 @@ import {
   COURSE,
   COURSE_INSTANCE,
   HOME_PAGE_PATH,
+  PROFILE_PAGE_PATH,
   LEADERBOARD_PAGE_LINKS,
   LEARNING_PROGRAM,
   LO_INSTANCE_PAGE_LINKS,
@@ -165,6 +166,8 @@ export async function SendLinkEvent(refLink_lxpv: string | null) {
       }
     } else if (containsSubstr(HOME_PAGE_PATH, linkType)) {
       config.navigateToHomePage();
+    } else if (containsSubstr(PROFILE_PAGE_PATH, linkType)) {
+      config?.navigateToProfilePage();
     }
   }
 }
@@ -378,4 +381,12 @@ const COURSE_INSTANCE_PREVIEW_SHOW_LINK = {
 };
 export function GetShowCourseInstancePreviewPageLink() {
   return addToPrimeLinksMap(COURSE_INSTANCE_PREVIEW_SHOW_LINK);
+}
+
+const USER_PROFILE_PAGE_LINK = {
+  refLink_lxpv: 'primelink:userProfilePageLink',
+  desktopLink_lxpv: LEARNER_PREFIX + '#/social/userProfile/${userId}',
+};
+export function GetUserProfilePageLink() {
+  return addToPrimeLinksMap(USER_PROFILE_PAGE_LINK);
 }

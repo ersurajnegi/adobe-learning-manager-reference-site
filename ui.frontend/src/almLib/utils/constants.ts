@@ -194,6 +194,7 @@ export const LEADERBOARD_PAGE_LINKS = `${PRIME_LINK}:leaderboardPageLink`;
 export const BADGE_PAGE_LINK = `${PRIME_LINK}:badgesPageLink`;
 export const SOCIAL_ALL_BOARDS_PATH = '/all-boards';
 export const HOME_PAGE_PATH = `${PRIME_LINK}:homePageLink`;
+export const PROFILE_PAGE_PATH = `${PRIME_LINK}:profilePageLink`;
 
 export const ALL = 'all';
 export const NONE = 'none';

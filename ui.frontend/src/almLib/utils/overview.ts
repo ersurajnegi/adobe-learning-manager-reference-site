@@ -94,21 +94,24 @@ export const checkLoResourceForModuleLocking = (
     }
 
     if (index > 0 && prevResource && loResourceType === CONTENT) {
-      const prevResGrade = training.enrollment?.loResourceGrades?.filter(
-        loResourceGrade => loResourceGrade.id.search(prevResId) > -1
+      const prevResources = loResources.slice(0, index);
+      const prevResourceIds = prevResources.map(r => r.id);
+
+      // To get the grades in correct order
+      const prevGrades = (training.enrollment?.loResourceGrades || []).filter(g =>
+        prevResourceIds.some(id => g.id.includes(id))
       );
-      if (
-        !prevResGrade ||
-        prevResGrade.length === 0 ||
-        prevResource.checklistEvaluationStatus === PENDING
-      ) {
+
+      if (prevGrades.length === 0 || prevResource.checklistEvaluationStatus === PENDING) {
         return true;
       }
 
-      if (isNonBlockingChecklistModule(prevResource) || prevResGrade[0].completed) {
-        return false;
+      const areAllPrevGradesCompleted = prevGrades.every(grade => grade.completed);
+      if (!areAllPrevGradesCompleted) {
+        return true;
       }
-      return true;
+
+      return isNonBlockingChecklistModule(prevResource);
     }
   }
   return true;

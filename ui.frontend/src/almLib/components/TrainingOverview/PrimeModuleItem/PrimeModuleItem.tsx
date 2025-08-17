@@ -885,14 +885,14 @@ const PrimeModuleItem: React.FC<{
         }
       }
     }
-    if (
-      !(
-        loResource.multipleAttemptEnabled &&
-        loResource.learnerAttemptInfo &&
-        moduleLockedBetweenAttempt()
-      ) &&
-      allowLaunch
-    ) {
+    const isLockedBetweenAttempts =
+      loResource.multipleAttemptEnabled &&
+      loResource.learnerAttemptInfo &&
+      moduleLockedBetweenAttempt();
+
+    const canLaunch = (allowLaunch && !isLockedBetweenAttempts) || loResourceGrade.completed;
+
+    if (canLaunch) {
       itemClickHandler(event);
     } else {
       almAlert(true, GetTranslation('alm.mqa.module.locked.message'), AlertType.error);

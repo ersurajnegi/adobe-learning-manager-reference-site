@@ -307,7 +307,7 @@ const PrimeCourseOverview: React.FC<{
       UNSAFE_className={`
         ${isPartOfParentLO && styles.isPartOfParentLO}
           ${isTrainingDisabled && styles.tabsDisabled}`}
-      onSelectionChange={(key: string) => key === 'Discussion' && getDiscussionList()}
+      onSelectionChange={(key: any) => key === 'Discussion' && getDiscussionList()}
     >
       <TabList id="tabList" UNSAFE_className={classNames}>
         <Item key="Modules">

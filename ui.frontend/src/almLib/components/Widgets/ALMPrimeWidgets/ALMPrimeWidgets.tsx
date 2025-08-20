@@ -72,7 +72,7 @@ const ALMPrimeWidgets: React.FC<{
       const response = await getALMUser();
       setAccount(response?.user?.account || ({} as PrimeAccount));
       setUser(response?.user || ({} as PrimeUser));
-      configureWidgets_lxpv(response?.user?.account);
+      configureWidgets_lxpv(response?.user);
       getWindowObject().addEventListener(
         'resize',
         debounce(() => {
@@ -101,14 +101,14 @@ const ALMPrimeWidgets: React.FC<{
   const doForceLayout = () => {
     setDoRefresh(value => !value);
   };
-  const configureWidgets_lxpv = async (account: PrimeAccount | undefined) => {
+  const configureWidgets_lxpv = async (user: PrimeUser | undefined) => {
     const dummyWidget = JSON.parse(JSON.stringify(widget));
     let pageSetting = dummyWidget?.attributes!.layoutConfig;
 
     const layoutConfigObj: any = GetJsonParsedIfNeeded(pageSetting);
 
     let layoutWidgetConfig = layoutConfigObj['widgets'];
-    layoutWidgetConfig = configureWidgetsForLayout(layoutWidgetConfig, account!);
+    layoutWidgetConfig = configureWidgetsForLayout(layoutWidgetConfig, user!);
     layoutConfigObj['widgets'] = layoutWidgetConfig;
 
     const config = addBookmarkswidget_lxpv(layoutWidgetConfig);

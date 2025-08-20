@@ -16,6 +16,7 @@ import {
   PrimeAccount,
   PrimeLearningObject,
   PrimeLearningObjectInstance,
+  PrimeUser,
 } from '../../models/PrimeModels';
 
 import {
@@ -756,10 +757,11 @@ export function generateWidgetsForLayout(layoutConfigObj: any, layoutConfig: any
   });
   layoutConfig.layoutMode = layoutConfigObj.layoutMode;
 }
-export function configureWidgetsForLayout(layoutConfig: any, account: PrimeAccount | null) {
+export function configureWidgetsForLayout(layoutConfig: any, user: PrimeUser | null) {
+  const account = user?.account;
   type AccountKeys = keyof PrimeAccount;
+
   const widgetRefToAccountPropMap: Record<string, AccountKeys> = {
-    [WIDGET_REF_MAP_NAME.LEADERBOARD]: 'gamificationEnabled',
     [WIDGET_REF_MAP_NAME.SOCIAL]: 'enableSocialLearning',
     [WIDGET_REF_MAP_NAME.BROWSE_CATALOG]: 'catalogsVisible',
   };
@@ -767,6 +769,10 @@ export function configureWidgetsForLayout(layoutConfig: any, account: PrimeAccou
   return layoutConfig.map((widgets: any[]) => {
     return widgets.filter((widget: any) => {
       const accountFeatureFlag = widgetRefToAccountPropMap[widget.widgetRef];
+
+      if (widget.widgetRef === WIDGET_REF_MAP_NAME.LEADERBOARD) {
+        return user?.gamificationEnabled;
+      }
       return accountFeatureFlag ? account?.[accountFeatureFlag] : true;
     });
   });

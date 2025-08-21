@@ -1378,7 +1378,7 @@ const getSessionsTemplate = (
 
   const metadataClass = `${styles.metadata} ${styles.metadataLineSeparator}`;
 
-  const timeInfo = getTimeInfo(resource, formatMessage, locale);
+  const timeInfo = getTimeInfo(resource, formatMessage, locale, user);
   const showSeatLimit = resource.seatLimit >= 0;
   const isConnectorTypeModule = loResource.vcHostingSystem === CONNECTOR;
   const linkDisabled = isConnectorTypeModule && !canStartVcModule();

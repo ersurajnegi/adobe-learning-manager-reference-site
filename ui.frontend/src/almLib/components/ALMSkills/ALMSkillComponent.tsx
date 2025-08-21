@@ -61,6 +61,7 @@ import { ALMErrorBoundary } from '../Common/ALMErrorBoundary';
 import { Key, lightTheme, Provider } from '@adobe/react-spectrum';
 import { NO_SKILL_INTEREST_SVG } from '../../utils/inline_svg';
 import CheckmarkCircle from '@spectrum-icons/workflow/CheckmarkCircle';
+import { getLandingPageFromMenu, DEFAULT_PAGES } from '../../../utils/pageUtils';
 
 const ALMSkillComponent = () => {
   const { formatMessage } = useIntl();
@@ -92,6 +93,8 @@ const ALMSkillComponent = () => {
   const skillsRef = useRef([]);
   const [errorMsg, setErrorMsg] = useState('');
   const [iframeLoaded, setIframeLoaded] = useState(false);
+  const landingPage = getLandingPageFromMenu() || {};
+  const showHomePageLink = landingPage.pageType === DEFAULT_PAGES.HOME;
 
   useEffect(() => {
     const getAccount = async () => {
@@ -780,12 +783,11 @@ const ALMSkillComponent = () => {
   const showAddInterestButton = () => {
     return !isPrlEnabled && showAddInterest;
   };
-
   const getActionButtons = () => {
     return (
       <>
         <div className={isViewMode() ? styles.actionButtonArea : styles.editActionButtonArea}>
-          {isViewMode() && (
+          {isViewMode() && showHomePageLink && (
             <>
               {getButton(
                 `${ALM_BUTTON} ${styles.secondaryButton} ${styles.actionButton}`,

@@ -19,18 +19,8 @@ const BadgeList = (props: any) => {
   const HOST_URL = getALMConfig().almBaseURL;
 
   const handleUpdateBadge = async () => {
+    // TODO: bulk badge update
     console.log('update badge clicked');
-    // const body = {
-    // }
-    // const response = await RestAdapter.post({
-    //   url: `${HOST_URL}/api/bl/v1/account/${accountId}/user/${userId}/updateBadges`,
-    //   body: body.toString(),
-    //   method: 'POST',
-    //   headers: {
-    //     'Content-Type': 'application/json;charset=UTF-8',
-    //   },
-    // });
-    // console.log(response);
   }
   return (
     <>

@@ -1046,7 +1046,7 @@ const CalendarWidget = (props: any) => {
   useEffect(() => {
     getEventsData();
     fetchAndRenderCalendar(year, month);
-  }, [noOfCards]);
+  }, []);
 
   function handleFilterClick(view: any) {
     if (isSingleCalender) {

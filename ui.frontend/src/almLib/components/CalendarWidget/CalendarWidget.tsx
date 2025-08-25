@@ -1027,19 +1027,16 @@ const CalendarWidget = (props: any) => {
     generateMonthFor(y, m, focusDates, calendarDataToRender);
 
     // Generate detail view for today's date with original data
-    // if single calender, detail view is not shown
-    if (!isSingleCalender) {
-      const todaysDate = new Date().getDate();
-      const todaysSessions = calendarDataToRender[todaysDate]
-        ? calendarDataToRender[todaysDate]
-        : [];
-      generateDetailView(
-        todaysSessions as unknown as Array<Record<string, unknown>>,
-        todaysDate,
-        m,
-        y
-      );
-    }
+    const todaysDate = new Date().getDate();
+    const todaysSessions = calendarDataToRender[todaysDate]
+      ? calendarDataToRender[todaysDate]
+      : [];
+    generateDetailView(
+      todaysSessions as unknown as Array<Record<string, unknown>>,
+      todaysDate,
+      m,
+      y
+    );
   }
 
   // Rest of your code

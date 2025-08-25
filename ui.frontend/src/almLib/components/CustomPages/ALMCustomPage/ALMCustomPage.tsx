@@ -9,7 +9,12 @@ import { useLoadMore } from '../../../hooks';
 import { ALMWidgetLoader } from '../ALMWidgetLoader';
 import { Options } from '../../../hooks/loadMore/useLoadMore';
 import { setIsCustomPage } from '../../../utils/widgets/utils';
-import { GetTranslation } from '../../../utils/translationService';
+import { getPreferredLocalizedMetadata, GetTranslation } from '../../../utils/translationService';
+import { useUserContext } from '../../../contextProviders/userContextProvider';
+
+import { PrimeEvent } from '../../../utils/widgets/common';
+import { GetPrimeEmitEventLinks } from '../../../utils/global';
+import { SendMessageToParent } from '../../../utils/widgets/base/EventHandlingBase';
 
 const BATCH_SIZE = 4;
 const LOAD_MORE_OPTIONS: Options = { threshold: 0.1 };
@@ -20,11 +25,13 @@ interface ALMCustomPageProps {
   pageData: PrimePage;
 }
 
-const ALMCustomPage: React.FC<ALMCustomPageProps> = ({ pageConfig, disableLinks = false }) => {
+const ALMCustomPage: React.FC<ALMCustomPageProps> = ({ pageConfig, pageData, disableLinks = false }) => {
+  const { user } = useUserContext() || {};
   const [layout, setLayout] = useState<Row[]>([]);
   const [visibleRows, setVisibleRows] = useState<Row[]>([]);
   const loaderContainerRef = useRef<HTMLDivElement>(null);
   const [isInspectMode, setIsInspectMode] = useState(false);
+ 
 
   useEffect(() => {
     const desktopLayout = pageConfig.desktop || [];
@@ -33,6 +40,11 @@ const ALMCustomPage: React.FC<ALMCustomPageProps> = ({ pageConfig, disableLinks 
     setIsCustomPage(true);
     return () => setIsCustomPage(false);
   }, [pageConfig]);
+
+  useEffect(() => {
+    const pageTitle = (getPreferredLocalizedMetadata(pageData.localizedMetadata!, user?.locale) || {});
+    SendMessageToParent({ type: PrimeEvent.ALM_PAGE_TITLE_UPDATE, title: pageTitle.name }, GetPrimeEmitEventLinks());
+  }, [pageData.localizedMetadata, user?.locale]);
 
   const loadMore = useCallback(() => {
     setVisibleRows(prev => {

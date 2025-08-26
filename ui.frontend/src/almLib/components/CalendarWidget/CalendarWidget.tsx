@@ -148,7 +148,7 @@ const CalendarWidget = (props: any) => {
     Object.keys(sessions).forEach(key => {
       const filtered = sessions[key].filter((session: any) => {
         if (selectedCities.size !== 0) {
-          return selectedCities.has(session?.location);
+          return selectedCities.has(session?.room?.city);
         }
         if (viewEnrolledSessionsOnly) {
           return session.enrolled && session.enrolledToCourseInstance;

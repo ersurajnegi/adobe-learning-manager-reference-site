@@ -546,7 +546,7 @@ governing permissions and limitations under the License.
   left: 0;
   width: 100%;
   z-index: 10;
-  height: 150px;
+  height: calc(100% - 155px);
 }
 .blurContainer {
   opacity: 0.7;

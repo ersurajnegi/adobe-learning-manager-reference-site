@@ -58,10 +58,10 @@ export const enrollTraining = async (
   return await APIServiceInstance.enrollToTraining(queryParam, headers);
 };
 
-export const getTraining = async (loId: string): Promise<PrimeLearningObject | undefined> => {
+export const getTraining = async (loId: string, include = DEFAULT_INCLUDE_LO_OVERVIEW): Promise<PrimeLearningObject | undefined> => {
   const queryParam: QueryParams = {
     loId,
-    include: DEFAULT_INCLUDE_LO_OVERVIEW,
+    include,
     useCache: true,
     'filter.ignoreEnhancedLP': false,
   };
@@ -97,7 +97,7 @@ const markJobAidCompleted = async (loId: string, loResourceId: string) => {
   }
 };
 
-export const fetchJobAidResource = async (training: PrimeLearningObject) => {
+export const fetchJobAidResource = async (training: PrimeLearningObject, shouldReturnResourceLocation: boolean = false) => {
   if (!training || training.loType !== JOBAID) {
     return '';
   }
@@ -115,9 +115,10 @@ export const fetchJobAidResource = async (training: PrimeLearningObject) => {
       markJobAidCompleted(training.id, loResource.id);
       return resource.location;
     }
-    return '';
+    return shouldReturnResourceLocation ? resource.location : '';
   } catch (e) {
     console.log('Error while calling job aid ' + e);
+    return '';
   }
 };
 

@@ -191,7 +191,6 @@ const PrimeTrainingCardV2: React.FC<{
   const [loadingType, setLoadingType] = useState('');
   const [showEnrolledButton, setShowEnrolledButton] = useState(false);
   const [enrollErrorMssage, setEnrollErrorMssage] = useState('');
-  const [jobAidDownloadUrl, setJobAidDownloadUrl] = useState('');
 
   const [showEffectivenessDialog, setShowEffectivenessDialog] = useState<boolean>(false);
   const [showExtraActions, setExtraActions] = useState<boolean>(false);
@@ -221,18 +220,7 @@ const PrimeTrainingCardV2: React.FC<{
   const formatLabel = useMemo(() => {
     return format ? GetTranslation(`${formatMap[format]}`, true) : '';
   }, [format]);
-
-  const showDownloadButtonForJobAid = useMemo(() => {
-    if (isJobAid) {
-      const trainingJobAidResource = training.instances[0]?.loResources[0]?.resources?.[0];
-      if (trainingJobAidResource) {
-        const downloadUrl = trainingJobAidResource.downloadUrl;
-        const jobAidContentType = trainingJobAidResource.contentType;
-        setJobAidDownloadUrl(downloadUrl);
-        return isJobAid && jobAidContentType !== OTHER && downloadUrl;
-      }
-    }
-  }, [training]);
+  const isTrainingDownloadable = training.downloadable;
   const dueDateorPublishedDate = useMemo(() => {
     let translationKey = 'alm.card.published.date';
     let dateText =
@@ -776,9 +764,8 @@ const PrimeTrainingCardV2: React.FC<{
     //If not enrolled, then enroll and download
     try {
       await handleJobAidEnroll();
-      if (jobAidDownloadUrl) {
-        downloadFile(jobAidDownloadUrl);
-      }
+      const resourceLocation = (await fetchJobAidResource(training, true));
+      downloadFile(resourceLocation);
     } catch (error) {
       almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);
     }
@@ -1089,7 +1076,7 @@ const PrimeTrainingCardV2: React.FC<{
                     {GetTranslation('alm.jobAid.view.button')}
                   </button>
                 )}
-                {(showDownloadButtonForJobAid || showDontRecommend) && (
+                {(isTrainingDownloadable || showDontRecommend) && (
                   <button
                     className={styles.showExtraOptions}
                     onClick={handleClickWithDisableCheck(toggleExtraActions)}
@@ -1123,7 +1110,7 @@ const PrimeTrainingCardV2: React.FC<{
                         </span>
                       </button>
                     )}
-                    {showDownloadButtonForJobAid && (
+                    {isTrainingDownloadable && (
                       <button
                         title={downloadLabel}
                         onClick={handleClickWithDisableCheck(handleClickForJobAidDownload)}

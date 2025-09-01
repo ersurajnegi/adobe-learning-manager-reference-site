@@ -5,7 +5,11 @@
 import styles from './BadgeList.module.css';
 import { BadgeElement } from '../BadgeElement';
 import { useState } from 'react';
-import { GetTranslation, GetTranslationReplaced, GetTranslationsReplaced } from '../../../utils/translationService';
+import {
+  GetTranslation,
+  GetTranslationReplaced,
+  GetTranslationsReplaced,
+} from '../../../utils/translationService';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
 import { RestAdapter } from '../../../utils/restAdapter';
 import { getALMConfig } from '../../../utils/global';
@@ -18,19 +22,13 @@ const BadgeList = (props: any) => {
   const userId = user?.userId;
   const HOST_URL = getALMConfig().almBaseURL;
 
-  const handleUpdateBadge = async () => {
-    // TODO: bulk badge update
-    console.log('update badge clicked');
-  }
   return (
     <>
       <div className={styles.rightaligned}>
-
         <div className={styles.downloadicons}>
           {!downloadNum
             ? GetTranslation('alm.text.downloadAll')
-            : GetTranslation('alm.text.download')
-          }
+            : GetTranslation('alm.text.download')}
           <div className={styles.downloadoptions}>
             <div className={styles.downloadlink}>
               <a
@@ -67,16 +65,6 @@ const BadgeList = (props: any) => {
                   : GetTranslation('alm.text.badge', true)}
               </a>
             </div>
-            {downloadNum > 0 && (
-              <a
-                className={styles.alignRight}
-                tabIndex={0}
-                aria-label={GetTranslation('alm.badge.update', true)}
-                onClick={handleUpdateBadge}
-              >
-                {GetTranslation('alm.text.update', true)}
-              </a>
-            )}
           </div>
         </div>
       </div>
@@ -96,7 +84,9 @@ const BadgeList = (props: any) => {
               />
             </li>
           ))}
-          <li><div className={styles.new}></div></li>
+          <li>
+            <div className={styles.new}></div>
+          </li>
         </ul>
       </div>
     </>

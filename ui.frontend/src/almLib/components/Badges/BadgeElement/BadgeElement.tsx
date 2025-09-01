@@ -8,14 +8,18 @@ import { GetFormattedDate } from '../../../utils/dateTime';
 import { getALMObject } from '../../../utils/global';
 import { Checkbox } from '@adobe/react-spectrum';
 import { useState } from 'react';
-import { GetTranslation, GetTranslationsReplaced, getPreferredLocalizedMetadata } from '../../../utils/translationService';
+import {
+  GetTranslation,
+  GetTranslationsReplaced,
+  getPreferredLocalizedMetadata,
+} from '../../../utils/translationService';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
 import { ENGLISH_LOCALE, SKILL_LEVEL } from '../../../utils/constants';
 
 const BadgeElement = (props: any) => {
   const { user } = useUserContext() || {};
   const uiLocale = user?.uiLocale || ENGLISH_LOCALE;
-  
+
   const {
     id,
     badge,
@@ -26,7 +30,7 @@ const BadgeElement = (props: any) => {
     handleDownloadPdfClick,
     handleDownloadImgClick,
   } = props;
-  
+
   const status = dateAchieved ? true : false;
   const formattedDate = dateAchieved && GetFormattedDate(dateAchieved, uiLocale);
   const [selected, setSelected] = useState(false);
@@ -35,14 +39,12 @@ const BadgeElement = (props: any) => {
   const badgeAquiredForType = loModel?.loType
     ? GetTranslation(`alm.text.${loModel.loType}`, true)
     : GetTranslation('alm.text.skill', true);
-  
 
-  const localizedMetadata = loModel?.localizedMetadata 
+  const localizedMetadata = loModel?.localizedMetadata
     ? getPreferredLocalizedMetadata(loModel.localizedMetadata, uiLocale)
     : null;
-  const badgeTypeName = loModel?.type === SKILL_LEVEL
-    ? loModel?.skill?.name
-    : (localizedMetadata as any)?.name;
+  const badgeTypeName =
+    loModel?.type === SKILL_LEVEL ? loModel?.skill?.name : (localizedMetadata as any)?.name;
 
   const badgeName = badge?.name || '';
 
@@ -64,7 +66,9 @@ const BadgeElement = (props: any) => {
         aria-label={
           status
             ? badgeTypeName
-            : GetTranslationsReplaced('alm.badge.type.notCompleted.label', { badgeTypeName: badgeTypeName })
+            : GetTranslationsReplaced('alm.badge.type.notCompleted.label', {
+                badgeTypeName: badgeTypeName,
+              })
         }
       >
         {badgeTypeName}
@@ -72,24 +76,32 @@ const BadgeElement = (props: any) => {
     );
 
     if (status) {
-      const completedText = GetTranslationsReplaced(
-        'alm.badge.type.completed',
-        {
-          badgeAquiredForType,
-          formattedDate,
-        }
-      );
+      const completedText = GetTranslationsReplaced('alm.badge.type.completed', {
+        badgeAquiredForType,
+        formattedDate,
+      });
       const parts = completedText.split(badgeAquiredForType);
-      return ( <> {parts[0]}{badgeAquiredForType} {badgeTypeLink}{parts[1]} </> );
-    } else {
-      const notCompletedText = GetTranslationsReplaced(
-        'alm.badge.type.notCompleted',
-        {
-          badgeAquiredForType,
-        }
+      return (
+        <>
+          {' '}
+          {parts[0]}
+          {badgeAquiredForType} {badgeTypeLink}
+          {parts[1]}{' '}
+        </>
       );
+    } else {
+      const notCompletedText = GetTranslationsReplaced('alm.badge.type.notCompleted', {
+        badgeAquiredForType,
+      });
       const parts = notCompletedText.split(badgeAquiredForType);
-      return ( <> {parts[0]}{badgeAquiredForType} {badgeTypeLink}{parts[1]} </> );
+      return (
+        <>
+          {' '}
+          {parts[0]}
+          {badgeAquiredForType} {badgeTypeLink}
+          {parts[1]}{' '}
+        </>
+      );
     }
   };
 
@@ -113,18 +125,14 @@ const BadgeElement = (props: any) => {
           <div className={styles.badgestatus}>
             {GetTranslation('alm.badge.status')}
             {status ? (
-              <span className={styles.achieved}>
-                {GetTranslation('alm.badge.status.achieved')}
-              </span>
+              <span className={styles.achieved}>{GetTranslation('alm.badge.status.achieved')}</span>
             ) : (
               <span className={styles.inprogress}>
                 {GetTranslation('alm.badge.status.inProgress')}
               </span>
             )}
           </div>
-          <div className={styles.para}>
-            {renderBadgeTypeText()}
-          </div>
+          <div className={styles.para}>{renderBadgeTypeText()}</div>
         </div>
         <div className={status ? styles.downloadicons : styles.downloadiconsdisabled}>
           <div className={styles.downloadoptions}>
@@ -133,10 +141,7 @@ const BadgeElement = (props: any) => {
                 className={styles.blue}
                 tabIndex={status ? 0 : -1}
                 onClick={status ? () => handleDownloadPdfClick(id) : undefined}
-                aria-label={GetTranslationsReplaced(
-                  'alm.badge.downloadPdf',
-                  { badgeName }
-                )}
+                aria-label={GetTranslationsReplaced('alm.badge.downloadPdf', { badgeName })}
                 aria-hidden={status ? false : true}
               >
                 {GetTranslation('alm.text.pdf')}

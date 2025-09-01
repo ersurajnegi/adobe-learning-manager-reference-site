@@ -12,6 +12,7 @@ import { BadgeList } from '../BadgeList';
 import { GetTranslation } from '../../../utils/translationService';
 import { Provider, lightTheme } from '@adobe/react-spectrum';
 import { EMPTY_STATE_CARD } from '../../../utils/inline_svg';
+import { BADGES_EXL_URL } from '../../../utils/constants';
 
 const Badges = (props: any) => {
   const { badges, loadMoreBadge, isLoading, handleDownloadPdfClick, handleDownloadImgClick } =
@@ -47,14 +48,17 @@ const Badges = (props: any) => {
                 </>
               ) : (
                 <div className={styles.emptyState}>
-                  <div className={styles.emptyStateIcon}>
-                    {EMPTY_STATE_CARD()}
-                  </div>
+                  <div className={styles.emptyStateIcon}>{EMPTY_STATE_CARD()}</div>
                   <div className={styles.emptyStateText}>
                     {GetTranslation('alm.badges.empty.header')}
                   </div>
                   <div className={styles.emptyStateLink}>
-                    <a href="https://experienceleague.adobe.com/en/docs/learning-manager/using/learner/badges" className={styles.link}>
+                    <a
+                      href={BADGES_EXL_URL}
+                      className={styles.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
                       {GetTranslation('alm.badges.empty.link')}
                     </a>
                   </div>

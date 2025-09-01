@@ -57,10 +57,12 @@ export const useFocusTrap = <T extends HTMLElement>({
       const elements = container.querySelectorAll<FocusableElement>(focusableSelectors);
       return Array.from(elements).filter(el => {
         const style = window.getComputedStyle(el);
-        return !el.disabled && 
-               style.display !== 'none' && 
-               style.visibility !== 'hidden' &&
-               style.opacity !== '0';
+        return (
+          !el.disabled &&
+          style.display !== 'none' &&
+          style.visibility !== 'hidden' &&
+          style.opacity !== '0'
+        );
       });
     };
 
@@ -107,9 +109,8 @@ export const useFocusTrap = <T extends HTMLElement>({
     // Set initial focus
     const focusableElements = getFocusableElements();
     if (focusableElements.length > 0) {
-      const initialFocusElement = focusableElements[
-        Math.min(initialFocusIndex, focusableElements.length - 1)
-      ];
+      const initialFocusElement =
+        focusableElements[Math.min(initialFocusIndex, focusableElements.length - 1)];
       initialFocusElement?.focus();
     }
 
@@ -119,4 +120,4 @@ export const useFocusTrap = <T extends HTMLElement>({
   }, [isOpen, onClose, onKeyDown, onArrowNavigation, focusableSelectors, initialFocusIndex]);
 
   return containerRef;
-}; 
+};

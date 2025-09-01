@@ -34,6 +34,7 @@ import {
   SORT_MOST_RECOMMENDED_PARAM,
   WIDGET_SOURCE,
 } from '../../utils/constants';
+import { DEFUALT_LO_INCLUDE } from '../../common/ALMCustomHooks';
 
 export const useCoursePathWidget = (widget: Widget) => {
   const [state, setState] = useState({
@@ -123,8 +124,7 @@ export const useCoursePathWidget = (widget: Widget) => {
 
     params['enforcedFields[learningObject]'] =
       'products,roles,extensionOverrides,effectivenessData';
-    params['include'] =
-      'instances.loResources.resources,enrollment.loResourceGrades,skills.skillLevel.skill';
+    params['include'] = DEFUALT_LO_INCLUDE;
     let sortParam = SORT_MOST_RECOMMENDED_PARAM;
 
     if (isMyLearningStrip) {
@@ -294,7 +294,7 @@ export const useCoursePathWidget = (widget: Widget) => {
 
   const updateLearningObject = async (loId: string): Promise<PrimeLearningObject | Error> => {
     try {
-      const response = await getTraining(loId);
+      const response = await getTraining(loId,DEFUALT_LO_INCLUDE);
       setState(prevState => {
         const list = [...prevState.items] as PrimeLearningObject[];
         const index = getItemIndexFromList(list, loId, true);

@@ -71,6 +71,7 @@ const StripHeader: React.FC<StripHeaderProps> = StripHeaderProps => {
             dangerouslySetInnerHTML={{ __html: heading }}
             data-skip-link-target={widgetId}
             aria-label={heading}
+            tabIndex={0}
           />
         </div>
         {widgetDescription && (

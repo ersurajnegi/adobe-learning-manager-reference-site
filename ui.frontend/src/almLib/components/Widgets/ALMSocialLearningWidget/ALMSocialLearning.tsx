@@ -139,7 +139,7 @@ const ALMSocialLearning = (props: any) => {
     SendLinkEvent(userProfileLink);
   };
 
-  const processMentions = (text: string, users: PrimeUser[]): ReactNode[] => {
+  const processMentions = (post: any, text: string, users: PrimeUser[]): ReactNode[] => {
     const mentionRegex = /@\[(user|usergroup):(\d+)\]/g;
     const parts: ReactNode[] = [];
     let lastIndex = 0;
@@ -161,7 +161,7 @@ const ALMSocialLearning = (props: any) => {
             key={`mention-${id}-${match.index}`}
             href="javascript:void(0)"
             data-automationid={`user-profile-${user.id}`}
-            onClick={() => handleMentionClick(user)}
+            onClick={() => handlePostClick(post)}
           >
             {user.name}
           </a>
@@ -190,7 +190,7 @@ const ALMSocialLearning = (props: any) => {
               postText = GetTranslation('sharedAFile');
             }
             const userMentions = post.userMentions || [];
-            const processedText = processMentions(postText, userMentions);
+            const processedText = processMentions(post, postText, userMentions);
             const processedTextString = processedText.map(extractTextFromReactNode).join('');
             const avatarUrl = post.createdBy.avatarUrl;
             let showDefaultImg = false;

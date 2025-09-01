@@ -10,12 +10,12 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import ReactDOM from 'react-dom';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
 import { useSkills } from '../../hooks/profile/useSkills';
 import { useUserSkillInterest } from '../../hooks/profile/useUserSkillInterest';
 import { GetTranslation } from '../../utils/translationService';
-import { getALMAccount, getALMObject, isEmptyJson } from '../../utils/global';
+import { getALMAccount, isEmptyJson } from '../../utils/global';
 import {
   ADMIN_ASSIGN,
   update,
@@ -93,12 +93,8 @@ const ALMSkillComponent = () => {
   const skillsRef = useRef([]);
   const [errorMsg, setErrorMsg] = useState('');
   const [iframeLoaded, setIframeLoaded] = useState(false);
-  const landingPage = useMemo(() => {
-    const customPage = getALMObject()?.getCustomPageFromMenu;
-    return typeof customPage === 'function' ? customPage() : {};
-  }, []);
-
-  const showHomePageLink = landingPage.pageType === 'HOME';
+  const landingPage = getLandingPageFromMenu() || {};
+  const showHomePageLink = landingPage.pageType === DEFAULT_PAGES.HOME;
 
   useEffect(() => {
     const getAccount = async () => {

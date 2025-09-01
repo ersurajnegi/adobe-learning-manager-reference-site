@@ -53,7 +53,7 @@ const ALMSocialLearning = (props: any) => {
   const isCustomPage = getIsCustomPage();
 
   if (!account?.enableSocialLearning) {
-    return isCustomPage ? <ALMNoAccessContainer isLoading={false} /> : null;
+    return isCustomPage ? <ALMNoAccessContainer /> : null;
   }
 
   const { widget, disableLinks = false, isInspectMode = false } = props;
@@ -305,7 +305,7 @@ const ALMSocialLearning = (props: any) => {
   const widgetDescription = GetTranslation(`${widgetId}.description`);
 
   const renderContent = () => {
-    if (fetchingData) {
+    if (isCustomPage && fetchingData) {
       return (
         <div className={styles.loadingContainer}>
           <ALMWidgetLoader />

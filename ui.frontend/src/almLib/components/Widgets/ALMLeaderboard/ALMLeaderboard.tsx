@@ -33,7 +33,7 @@ const ALMLeaderboard = (props: any) => {
   const isCustomPage = getIsCustomPage();
 
   if (!user?.gamificationEnabled) {
-    return isCustomPage ? <ALMNoAccessContainer isLoading={false} /> : null;
+    return isCustomPage ? <ALMNoAccessContainer /> : null;
   }
 
   const { getCompetitors, fetchingData } = useLeaderboard();
@@ -385,7 +385,7 @@ const ALMLeaderboard = (props: any) => {
         className={styles.lbWidgetContainer}
         data-automationid="ALMLeaderboardWidget"
       >
-        {fetchingData ? (
+        {isCustomPage && fetchingData ? (
           <div className={styles.loadingContainer}>
             <ALMWidgetLoader />
           </div>

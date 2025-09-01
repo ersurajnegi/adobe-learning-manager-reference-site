@@ -10,6 +10,7 @@ import { useStripScroll } from '../../../hooks/customPages/useStripScroll';
 import ALMNoAccessContainer from '../ALMNoAccessContainer/ALMNoAccessContainer';
 import ALMWidgetInspectMode from '../ALMWidgetInspectMode/ALMWidgetInspectMode';
 import { useWidgetInspectMode } from '../../../hooks/customPages/useALMInspectMode';
+import { ALMWidgetLoader } from '../ALMWidgetLoader';
 
 const ALMCategoryWidget: React.FC<{
   widget: CustomWidget;
@@ -135,7 +136,15 @@ const ALMCategoryWidget: React.FC<{
         ref={rollContainer}
         onScroll={onScroll}
       >
-        {hasNoWidgetItems ? <ALMNoAccessContainer isLoading={fetchingData} /> : rowTemplate(items)}
+        {hasNoWidgetItems ? (
+          !fetchingData ? (
+            <ALMNoAccessContainer />
+          ) : (
+            <ALMWidgetLoader />
+          )
+        ) : (
+          rowTemplate(items)
+        )}
       </div>
     </section>
   );

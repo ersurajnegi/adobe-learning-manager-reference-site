@@ -1,13 +1,11 @@
 import styles from './ALMWidgetLoader.module.css';
-import { GetTranslation } from '../../../utils/translationService';
-import { ProgressCircle } from '@adobe/react-spectrum';
 
-const ALMWidgetLoader = () => {
+const ALMWidgetLoader = ({ isHomePage = false }: { isHomePage?: boolean }) => {
   return (
-    <div className={styles.loadingContainer}>
-      <div className={styles.loadingIcon}>
-        <ProgressCircle aria-label={GetTranslation('alm.loading.label')} size="L" isIndeterminate />
-      </div>
+    <div
+      className={`${styles.loaderSection} ${isHomePage ? styles.homePageLoader : styles.widgetLoader}`}
+    >
+      <div className={styles.loadingContainer}></div>
     </div>
   );
 };

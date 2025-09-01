@@ -1028,9 +1028,7 @@ const CalendarWidget = (props: any) => {
 
     // Generate detail view for today's date with original data
     const todaysDate = new Date().getDate();
-    const todaysSessions = calendarDataToRender[todaysDate]
-      ? calendarDataToRender[todaysDate]
-      : [];
+    const todaysSessions = calendarDataToRender[todaysDate] ? calendarDataToRender[todaysDate] : [];
     generateDetailView(
       todaysSessions as unknown as Array<Record<string, unknown>>,
       todaysDate,
@@ -1396,7 +1394,7 @@ const CalendarWidget = (props: any) => {
     });
 
   const renderContent = () => {
-    if (fetchingData) {
+    if (isCustomPage && fetchingData) {
       return (
         <div className={styles.loadingContainer}>
           <ALMWidgetLoader />

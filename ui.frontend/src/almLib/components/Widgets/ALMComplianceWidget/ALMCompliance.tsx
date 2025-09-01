@@ -1111,7 +1111,7 @@ const ALMCompliance = (props: any) => {
     });
 
   const renderContent = () => {
-    if (fetchingData) {
+    if (isCustomPage && fetchingData) {
       return (
         <div className={styles.loadingContainer}>
           <ALMWidgetLoader />

@@ -29,6 +29,7 @@ import { GetTranslation } from '../../../utils/translationService';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
 import ALMNoAccessContainer from '../ALMNoAccessContainer/ALMNoAccessContainer';
 import ALMWidgetInspectMode from '../ALMWidgetInspectMode/ALMWidgetInspectMode';
+import { ALMWidgetLoader } from '../ALMWidgetLoader';
 
 const ALMCoursePathWidget: React.FC<{
   widget: any;
@@ -221,7 +222,11 @@ const ALMCoursePathWidget: React.FC<{
           onScroll={onScroll}
         >
           {hasNoWidgetItems ? (
-            <ALMNoAccessContainer isLoading={fetchingData} />
+            !fetchingData ? (
+              <ALMNoAccessContainer />
+            ) : (
+              <ALMWidgetLoader />
+            )
           ) : (
             rowTemplate(items)
           )}

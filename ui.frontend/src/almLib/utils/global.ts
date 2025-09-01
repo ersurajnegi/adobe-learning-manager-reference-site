@@ -208,6 +208,7 @@ export interface ALM {
   navigateToOfflinePage?: Function;
   navigateToDownloadsPage?: Function;
   navigateToProfilePage: Function;
+  getCustomPageFromMenu:Function;
 }
 
 export function getWindowObject() {

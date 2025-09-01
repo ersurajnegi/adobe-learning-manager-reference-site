@@ -15,6 +15,7 @@ import { useUserContext } from '../../../contextProviders/userContextProvider';
 import { PrimeEvent } from '../../../utils/widgets/common';
 import { GetPrimeEmitEventLinks } from '../../../utils/global';
 import { SendMessageToParent } from '../../../utils/widgets/base/EventHandlingBase';
+import { sendCustomPageSkipLinks } from '../../../../utils/pageUtils';
 
 const BATCH_SIZE = 4;
 const LOAD_MORE_OPTIONS: Options = { threshold: 0.1 };
@@ -45,6 +46,10 @@ const ALMCustomPage: React.FC<ALMCustomPageProps> = ({ pageConfig, pageData, dis
     const pageTitle = (getPreferredLocalizedMetadata(pageData.localizedMetadata!, user?.locale) || {});
     SendMessageToParent({ type: PrimeEvent.ALM_PAGE_TITLE_UPDATE, title: pageTitle.name }, GetPrimeEmitEventLinks());
   }, [pageData.localizedMetadata, user?.locale]);
+
+  useEffect(() => {
+    visibleRows.length > 0 && sendCustomPageSkipLinks(visibleRows, pageConfig);
+  }, [pageConfig, visibleRows]);
 
   const loadMore = useCallback(() => {
     setVisibleRows(prev => {

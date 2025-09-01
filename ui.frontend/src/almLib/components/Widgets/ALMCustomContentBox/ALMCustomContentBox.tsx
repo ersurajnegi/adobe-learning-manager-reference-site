@@ -57,6 +57,8 @@ const ALMCustomContentBox: React.FC<ALMCustomContentBoxProps> = ({
       style={{ height: `${height}px`, backgroundColor: bgColor }}
       onMouseEnter={changeHoverState}
       onMouseLeave={changeHoverState}
+      data-skip-link-target={widget.id}
+      tabIndex={0}
     >
       {isInspectMode && isHovered && (
         <ALMWidgetInspectMode

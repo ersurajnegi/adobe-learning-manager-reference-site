@@ -15,7 +15,7 @@ import { useIntl } from 'react-intl';
 import { useSkills } from '../../hooks/profile/useSkills';
 import { useUserSkillInterest } from '../../hooks/profile/useUserSkillInterest';
 import { GetTranslation } from '../../utils/translationService';
-import { getALMAccount, isEmptyJson } from '../../utils/global';
+import { getALMAccount, getALMObject, isEmptyJson } from '../../utils/global';
 import {
   ADMIN_ASSIGN,
   update,
@@ -95,6 +95,7 @@ const ALMSkillComponent = () => {
   const [iframeLoaded, setIframeLoaded] = useState(false);
   const landingPage = getLandingPageFromMenu() || {};
   const showHomePageLink = landingPage.pageType === DEFAULT_PAGES.HOME;
+  const alm = getALMObject();
 
   useEffect(() => {
     const getAccount = async () => {
@@ -216,6 +217,10 @@ const ALMSkillComponent = () => {
   };
 
   const goToHomeHandler = async () => {
+    if (!landingPage.isDefault && landingPage.id) {
+      alm.navigateToCustomPage(landingPage.id);
+      return;
+    }
     SendLinkEvent(GetHomePageLink());
   };
 

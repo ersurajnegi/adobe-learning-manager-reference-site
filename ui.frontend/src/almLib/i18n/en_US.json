@@ -1096,7 +1096,7 @@
   "alm.header.search.aria": "Search",
   "alm.sidebar.nav.home": "Home",
   "alm.sidebar.nav.catalog": "||CATALOG||",
-  "alm.sidebar.nav.social": "||SOCIAL_LEARNING||",
+  "alm.sidebar.nav.social.learning": "||SOCIAL_LEARNING||",
   "alm.sidebar.nav.notifications": "Notifications",
   "alm.sidebar.nav.badges": "|||BADGE|||",
   "alm.sidebar.nav.download.transcript": "Download Learner Transcript",

@@ -10,7 +10,7 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import ReactDOM from 'react-dom';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
 import { useSkills } from '../../hooks/profile/useSkills';
 import { useUserSkillInterest } from '../../hooks/profile/useUserSkillInterest';
@@ -93,9 +93,13 @@ const ALMSkillComponent = () => {
   const skillsRef = useRef([]);
   const [errorMsg, setErrorMsg] = useState('');
   const [iframeLoaded, setIframeLoaded] = useState(false);
-  const landingPage = getLandingPageFromMenu() || {};
-  const showHomePageLink = landingPage.pageType === DEFAULT_PAGES.HOME;
+  const landingPage = useMemo(() => {
+    const customPage = getALMObject()?.getCustomPageFromMenu;
+    return typeof customPage === 'function' ? customPage() : {};
+  }, []);
   const alm = getALMObject();
+
+  const showHomePageLink = landingPage.pageType === 'HOME';
 
   useEffect(() => {
     const getAccount = async () => {
@@ -749,7 +753,6 @@ const ALMSkillComponent = () => {
       loadExternalSkillFrame();
     }
   }, [iframeLoaded]);
-
   const getExternalSkillUpdateSection = () => {
     updateFrameLoaded(true);
     return (

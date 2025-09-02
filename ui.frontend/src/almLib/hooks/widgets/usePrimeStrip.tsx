@@ -467,7 +467,7 @@ export const usePrimeStrip = (widget: Widget, account: PrimeAccount) => {
 
   const updateLearningObject = async (loId: string): Promise<PrimeLearningObject | Error> => {
     try {
-      const response = await getTraining(loId,DEFUALT_LO_INCLUDE);
+      const response = await getTraining(loId, DEFUALT_LO_INCLUDE);
       setState(prevState => {
         const list = [...prevState.items] as PrimeLearningObject[] | PrimeRecommendation[];
         const index = getItemIndexFromList(list, loId, isPrimeLearningObjectList);

@@ -780,7 +780,7 @@ const CalendarWidget = (props: any) => {
     }, [entry.dateStart, entry.dateEnd, user, locale]);
 
     const fullText = timezoneDisplay
-        ? `${timeRange} ${timezoneDisplay}${entry.location ? ` | ${entry.location}` : ''}`
+      ? `${timeRange} ${timezoneDisplay}${entry.location ? ` | ${entry.location}` : ''}`
       : timeRange;
 
     return (

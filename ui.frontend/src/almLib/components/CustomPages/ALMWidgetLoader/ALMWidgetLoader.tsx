@@ -1,10 +1,8 @@
 import styles from './ALMWidgetLoader.module.css';
 
-const ALMWidgetLoader = ({ isHomePage = false }: { isHomePage?: boolean }) => {
+const ALMWidgetLoader = () => {
   return (
-    <div
-      className={`${styles.loaderSection} ${isHomePage ? styles.homePageLoader : styles.widgetLoader}`}
-    >
+    <div className={styles.loaderSection}>
       <div className={styles.loadingContainer}></div>
     </div>
   );

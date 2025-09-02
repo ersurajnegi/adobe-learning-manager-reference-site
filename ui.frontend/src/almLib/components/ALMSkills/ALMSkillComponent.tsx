@@ -62,7 +62,6 @@ import { Key, lightTheme, Provider } from '@adobe/react-spectrum';
 import { NO_SKILL_INTEREST_SVG } from '../../utils/inline_svg';
 import CheckmarkCircle from '@spectrum-icons/workflow/CheckmarkCircle';
 
-
 const ALMSkillComponent = () => {
   const { formatMessage } = useIntl();
   const {
@@ -75,7 +74,8 @@ const ALMSkillComponent = () => {
   } = useUserSkillInterest();
   const { skills, fetchSkills, searchSkill, hasMoreSkills, loadMoreSkills } = useSkills();
   const urlSearchParams = window.location.hash.split('?')[1];
-  const initialMode = urlSearchParams ? urlSearchParams.split(`${MODE}=`)[1] : VIEW;
+  //const initialMode = urlSearchParams ? urlSearchParams.split(`${MODE}=`)[1] : VIEW;
+  const initialMode = ADD;
   const [mode, setMode] = useState(initialMode);
   const [selectedInterest, setSelectedInterest] = useState([] as string[]);
   const [isPrlEnabled, setIsPrlEnabled] = useState(false);
@@ -220,6 +220,10 @@ const ALMSkillComponent = () => {
   };
 
   const goToHomeHandler = async () => {
+    if (!landingPage.isDefault && landingPage.id) {
+      alm.navigateToCustomPage(landingPage.id);
+      return;
+    }
     SendLinkEvent(GetHomePageLink());
   };
 
@@ -748,7 +752,6 @@ const ALMSkillComponent = () => {
       loadExternalSkillFrame();
     }
   }, [iframeLoaded]);
-
   const getExternalSkillUpdateSection = () => {
     updateFrameLoaded(true);
     return (

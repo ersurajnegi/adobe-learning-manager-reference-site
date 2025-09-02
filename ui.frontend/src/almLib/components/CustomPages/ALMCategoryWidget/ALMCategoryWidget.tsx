@@ -41,7 +41,7 @@ const ALMCategoryWidget: React.FC<{
   });
 
   const widgetsectionRef = useRef<HTMLElement>(null);
-  const hasNoWidgetItems = items?.length === 0;
+  const hasWidgetItems = items?.length > 0;
   const showNavIcons = items?.length > itemsPerPage;
   const { isHovered, widgetContainerWidth, widgetContainerHeight, changeHoverState } =
     useWidgetInspectMode({
@@ -103,6 +103,20 @@ const ALMCategoryWidget: React.FC<{
     });
   }, [widgetContainerWidth]);
 
+  const renderContent = () => {
+    if (hasWidgetItems) {
+      return rowTemplate(items);
+    }
+    if (fetchingData) {
+      return (
+        <div className={styles.loadingContainerSection}>
+          <ALMWidgetLoader />
+        </div>
+      );
+    }
+    return <ALMNoAccessContainer />;
+  };
+
   return (
     <section
       ref={widgetsectionRef}
@@ -136,17 +150,7 @@ const ALMCategoryWidget: React.FC<{
         ref={rollContainer}
         onScroll={onScroll}
       >
-        {hasNoWidgetItems ? (
-          !fetchingData ? (
-            <ALMNoAccessContainer />
-          ) : (
-            <div className={styles.loadingContainerSection}>
-              <ALMWidgetLoader />
-            </div>
-          )
-        ) : (
-          rowTemplate(items)
-        )}
+        {renderContent()}
       </div>
     </section>
   );

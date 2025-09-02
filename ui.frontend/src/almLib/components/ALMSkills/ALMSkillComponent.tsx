@@ -98,6 +98,7 @@ const ALMSkillComponent = () => {
   }, []);
 
   const showHomePageLink = landingPage.pageType === 'HOME';
+  const alm = getALMObject();
 
   useEffect(() => {
     const getAccount = async () => {

@@ -26,13 +26,16 @@ interface ALMCustomPageProps {
   pageData: PrimePage;
 }
 
-const ALMCustomPage: React.FC<ALMCustomPageProps> = ({ pageConfig, pageData, disableLinks = false }) => {
+const ALMCustomPage: React.FC<ALMCustomPageProps> = ({
+  pageConfig,
+  pageData,
+  disableLinks = false,
+}) => {
   const { user } = useUserContext() || {};
   const [layout, setLayout] = useState<Row[]>([]);
   const [visibleRows, setVisibleRows] = useState<Row[]>([]);
   const loaderContainerRef = useRef<HTMLDivElement>(null);
   const [isInspectMode, setIsInspectMode] = useState(false);
- 
 
   useEffect(() => {
     const desktopLayout = pageConfig.desktop || [];
@@ -43,8 +46,12 @@ const ALMCustomPage: React.FC<ALMCustomPageProps> = ({ pageConfig, pageData, dis
   }, [pageConfig]);
 
   useEffect(() => {
-    const pageTitle = (getPreferredLocalizedMetadata(pageData.localizedMetadata!, user?.locale) || {});
-    SendMessageToParent({ type: PrimeEvent.ALM_PAGE_TITLE_UPDATE, title: pageTitle.name }, GetPrimeEmitEventLinks());
+    const pageTitle =
+      getPreferredLocalizedMetadata(pageData.localizedMetadata!, user?.locale) || {};
+    SendMessageToParent(
+      { type: PrimeEvent.ALM_PAGE_TITLE_UPDATE, title: pageTitle.name },
+      GetPrimeEmitEventLinks()
+    );
   }, [pageData.localizedMetadata, user?.locale]);
 
   useEffect(() => {

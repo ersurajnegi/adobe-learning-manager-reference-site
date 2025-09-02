@@ -57,7 +57,7 @@ import {
   showRecommendedReason,
   showSkills,
 } from './ALMPrimeStrip.helper';
-import { INDIVIDUAL, JOBAID, MODE, update, VIEW } from '../../../utils/constants';
+import { COMPACT_CARD_LAYOUT, INDIVIDUAL, JOBAID, MODE, update, VIEW } from '../../../utils/constants';
 import { ALMBrowseCatalog } from '../ALMBrowseCatalog';
 import {
   handleLinkCLick,
@@ -67,6 +67,7 @@ import {
 } from '../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper';
 import { PrimeFeedbackWrapper } from '../../ALMFeedback';
 import { useFeedback } from '../../../hooks/feedback';
+import { ALMWidgetLoader } from '../../CustomPages/ALMWidgetLoader';
 
 export const EXTRA_PADDING = 36;
 const ROLL_SCROLL_TIME = 1000;
@@ -272,7 +273,12 @@ const ALMPrimeStrip = (props: any) => {
                         data-index={_pageIdx + '_' + _rowIdx + '_' + idx}
                       >
                         <div className={styles.loadingCard}>
-                          {getALMConfig()._cardProperties.cardLoadingImage}
+                          {/* Use custom card SVG for compact layout; otherwise, use ALMWidgetLoader */}
+                          {getALMConfig()?._cardProperties?.cardLayoutName === COMPACT_CARD_LAYOUT ? (
+                            getALMConfig()._cardProperties.cardLoadingImage
+                          ) : (
+                            <ALMWidgetLoader />
+                          )}
                         </div>
                       </li>
                     );

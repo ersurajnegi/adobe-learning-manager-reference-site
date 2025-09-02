@@ -78,9 +78,9 @@ const ALMCustomContentBox: React.FC<ALMCustomContentBoxProps> = ({
       {showGradient && <div className={styles.gradient} />}
       <div className={`${styles.contents} ${styles[alignment]}`}>
         {title && (
-          <h1 className={styles.title} style={{ color: titleColor }}>
+          <h2 className={styles.title} style={{ color: titleColor }}>
             {title}
-          </h1>
+          </h2>
         )}
         {description && (
           <p className={styles.description} style={{ color: descriptionColor }}>

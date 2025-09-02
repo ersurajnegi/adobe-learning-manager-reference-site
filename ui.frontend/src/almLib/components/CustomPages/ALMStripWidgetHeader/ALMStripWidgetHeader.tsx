@@ -36,7 +36,7 @@ const StripHeader: React.FC<StripHeaderProps> = StripHeaderProps => {
           id={leftArrowId}
           data-automationid={leftArrowId}
           disabled={isLeftNavIconDisabled}
-          aria-label={GetTranslation('text.leftNavigation')}
+          aria-label={`${heading}, ${GetTranslation('text.leftNavigation')}`}
           aria-disabled={isLeftNavIconDisabled}
           onClick={() => rollAPage(false)}
           className={`${styles.navIcon} ${styles.left}`}
@@ -47,7 +47,7 @@ const StripHeader: React.FC<StripHeaderProps> = StripHeaderProps => {
           id={rightArrowId}
           data-automationid={rightArrowId}
           disabled={isRightNavIconDisabled}
-          aria-label={GetTranslation('text.rightNavigation')}
+          aria-label={`${heading}, ${GetTranslation('text.rightNavigation')}`}
           aria-disabled={isRightNavIconDisabled}
           onClick={() => rollAPage(true)}
           className={`${styles.navIcon}`}
@@ -71,7 +71,7 @@ const StripHeader: React.FC<StripHeaderProps> = StripHeaderProps => {
             dangerouslySetInnerHTML={{ __html: heading }}
             data-skip-link-target={widgetId}
             aria-label={heading}
-            tabIndex={0}
+            tabIndex={-1}
           />
         </div>
         {widgetDescription && (

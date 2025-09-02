@@ -39,7 +39,6 @@
   align-items: center;
   justify-content: center;
   position: relative;
-  border: 1px solid var(--prime-color-lightgray);
 }
 
 .homePageLoader {

@@ -1394,7 +1394,7 @@ const CalendarWidget = (props: any) => {
     });
 
   const renderContent = () => {
-    if (isCustomPage && fetchingData) {
+    if (fetchingData) {
       return (
         <div className={styles.loadingContainer}>
           <ALMWidgetLoader />

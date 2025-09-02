@@ -305,7 +305,7 @@ const ALMSocialLearning = (props: any) => {
   const widgetDescription = GetTranslation(`${widgetId}.description`);
 
   const renderContent = () => {
-    if (isCustomPage && fetchingData) {
+    if (fetchingData) {
       return (
         <div className={styles.loadingContainer}>
           <ALMWidgetLoader />

@@ -140,7 +140,9 @@ const ALMCategoryWidget: React.FC<{
           !fetchingData ? (
             <ALMNoAccessContainer />
           ) : (
-            <ALMWidgetLoader />
+            <div className={styles.loadingContainerSection}>
+              <ALMWidgetLoader />
+            </div>
           )
         ) : (
           rowTemplate(items)

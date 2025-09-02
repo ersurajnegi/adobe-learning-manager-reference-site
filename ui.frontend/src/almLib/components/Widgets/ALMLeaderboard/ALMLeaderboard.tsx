@@ -385,7 +385,7 @@ const ALMLeaderboard = (props: any) => {
         className={styles.lbWidgetContainer}
         data-automationid="ALMLeaderboardWidget"
       >
-        {isCustomPage && fetchingData ? (
+        {fetchingData ? (
           <div className={styles.loadingContainer}>
             <ALMWidgetLoader />
           </div>

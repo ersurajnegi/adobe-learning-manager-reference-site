@@ -39,6 +39,7 @@ import { PrimeEvent } from '../../utils/widgets/common';
 import { RestAdapter } from '../../utils/restAdapter';
 import { getALMConfig } from '../../utils/global';
 import { updateLOBookmark } from '../../components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper';
+import { DEFUALT_LO_INCLUDE } from '../../common/ALMCustomHooks';
 // Removed updateLOBookmark import since it doesn't exist in lo-utils
 
 export const useCatalog = () => {
@@ -203,7 +204,7 @@ export const useCatalog = () => {
   const updateLearningObject = useCallback(
     async (loId: string): Promise<PrimeLearningObject | Error> => {
       try {
-        const response = await getTraining(loId);
+        const response = await getTraining(loId, DEFUALT_LO_INCLUDE);
 
         const list = [...trainings!];
         const index = list.findIndex(item => item.id === loId);

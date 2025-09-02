@@ -10,12 +10,12 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import ReactDOM from 'react-dom';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
 import { useSkills } from '../../hooks/profile/useSkills';
 import { useUserSkillInterest } from '../../hooks/profile/useUserSkillInterest';
 import { GetTranslation } from '../../utils/translationService';
-import { getALMAccount, isEmptyJson } from '../../utils/global';
+import { getALMAccount, getALMObject, isEmptyJson } from '../../utils/global';
 import {
   ADMIN_ASSIGN,
   update,
@@ -92,6 +92,13 @@ const ALMSkillComponent = () => {
   const skillsRef = useRef([]);
   const [errorMsg, setErrorMsg] = useState('');
   const [iframeLoaded, setIframeLoaded] = useState(false);
+  const landingPage = useMemo(() => {
+    const customPage = getALMObject()?.getLandingPageFromMenu;
+    return typeof customPage === 'function' ? customPage() : {};
+  }, []);
+
+  const showHomePageLink = landingPage.pageType === 'HOME';
+  const alm = getALMObject();
 
   useEffect(() => {
     const getAccount = async () => {
@@ -213,6 +220,10 @@ const ALMSkillComponent = () => {
   };
 
   const goToHomeHandler = async () => {
+    if (!landingPage.isDefault && landingPage.id) {
+      alm.navigateToCustomPage(landingPage.id);
+      return;
+    }
     SendLinkEvent(GetHomePageLink());
   };
 
@@ -741,7 +752,6 @@ const ALMSkillComponent = () => {
       loadExternalSkillFrame();
     }
   }, [iframeLoaded]);
-
   const getExternalSkillUpdateSection = () => {
     updateFrameLoaded(true);
     return (
@@ -780,12 +790,11 @@ const ALMSkillComponent = () => {
   const showAddInterestButton = () => {
     return !isPrlEnabled && showAddInterest;
   };
-
   const getActionButtons = () => {
     return (
       <>
         <div className={isViewMode() ? styles.actionButtonArea : styles.editActionButtonArea}>
-          {isViewMode() && (
+          {isViewMode() && showHomePageLink && (
             <>
               {getButton(
                 `${ALM_BUTTON} ${styles.secondaryButton} ${styles.actionButton}`,

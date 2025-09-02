@@ -19,6 +19,8 @@ interface ALMCustomContentBoxProps {
   disableLinks?: boolean;
 }
 
+const DEFAULT_TEXT_COLOR = '#ffffff';
+
 const ALMCustomContentBox: React.FC<ALMCustomContentBoxProps> = ({
   widget,
   assets = {},
@@ -31,6 +33,8 @@ const ALMCustomContentBox: React.FC<ALMCustomContentBoxProps> = ({
     showGradient,
     height,
     bgColor,
+    titleColor = DEFAULT_TEXT_COLOR,
+    descriptionColor = DEFAULT_TEXT_COLOR,
   } = attributes as CustomContentBoxWidgetAttributes;
   const conatinerClass = `${styles.container} ${assets.backgroundImage?.contentUrl ? styles.hasImage : ''}`;
 
@@ -53,6 +57,8 @@ const ALMCustomContentBox: React.FC<ALMCustomContentBoxProps> = ({
       style={{ height: `${height}px`, backgroundColor: bgColor }}
       onMouseEnter={changeHoverState}
       onMouseLeave={changeHoverState}
+      data-skip-link-target={widget.id}
+      tabIndex={0}
     >
       {isInspectMode && isHovered && (
         <ALMWidgetInspectMode
@@ -71,8 +77,16 @@ const ALMCustomContentBox: React.FC<ALMCustomContentBoxProps> = ({
       )}
       {showGradient && <div className={styles.gradient} />}
       <div className={`${styles.contents} ${styles[alignment]}`}>
-        {title && <h1 className={styles.title}>{title}</h1>}
-        {description && <p className={styles.description}>{description}</p>}
+        {title && (
+          <h1 className={styles.title} style={{ color: titleColor }}>
+            {title}
+          </h1>
+        )}
+        {description && (
+          <p className={styles.description} style={{ color: descriptionColor }}>
+            {description}
+          </p>
+        )}
         {actionText && (
           <a
             href={pageUrl}

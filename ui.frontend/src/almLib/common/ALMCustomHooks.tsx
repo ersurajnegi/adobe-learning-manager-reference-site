@@ -63,8 +63,8 @@ import { defaultCartValues } from '../utils/lo-utils';
 import { GetTranslation } from '../utils/translationService';
 
 export const DEFAULT_PAGE_LIMIT = 9;
-const DEFUALT_LO_INCLUDE =
-  'instances.loResources.resources,enrollment.loResourceGrades,skills.skillLevel.skill';
+export const DEFUALT_LO_INCLUDE =
+  'instances,enrollment.loResourceGrades,skills.skillLevel.skill';
 const DEFAULT_SEARCH_INCLUDE =
   'model.instances.loResources.resources,model.instances.badge,model.supplementaryResources,model.enrollment.loResourceGrades,model.skills.skillLevel.skill';
 const includeParams = 'products,roles,extensionOverrides,effectivenessData';

@@ -194,6 +194,7 @@ export const LEADERBOARD_PAGE_LINKS = `${PRIME_LINK}:leaderboardPageLink`;
 export const BADGE_PAGE_LINK = `${PRIME_LINK}:badgesPageLink`;
 export const SOCIAL_ALL_BOARDS_PATH = '/all-boards';
 export const HOME_PAGE_PATH = `${PRIME_LINK}:homePageLink`;
+export const PROFILE_PAGE_PATH = `${PRIME_LINK}:profilePageLink`;
 
 export const ALL = 'all';
 export const NONE = 'none';
@@ -354,3 +355,5 @@ export const PIXEL_SYMBOL = 'px';
 export const NOT_APPLICABLE = 'N/A';
 export const EMPTY_STRING = '';
 export const JAVASCRIPT_VOID_0 = 'javascript:void(0)';
+export const ALM_PAGE_TITLE_UPDATE = 'ALM_PAGE_TITLE_UPDATE';
+export const COMPACT_CARD_LAYOUT = 'compact';

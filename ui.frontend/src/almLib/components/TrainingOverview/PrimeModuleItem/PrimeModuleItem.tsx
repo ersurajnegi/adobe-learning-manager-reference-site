@@ -885,14 +885,14 @@ const PrimeModuleItem: React.FC<{
         }
       }
     }
-    if (
-      !(
-        loResource.multipleAttemptEnabled &&
-        loResource.learnerAttemptInfo &&
-        moduleLockedBetweenAttempt()
-      ) &&
-      allowLaunch
-    ) {
+    const isLockedBetweenAttempts =
+      loResource.multipleAttemptEnabled &&
+      loResource.learnerAttemptInfo &&
+      moduleLockedBetweenAttempt();
+
+    const canLaunch = (allowLaunch && !isLockedBetweenAttempts) || loResourceGrade.completed;
+
+    if (canLaunch) {
       itemClickHandler(event);
     } else {
       almAlert(true, GetTranslation('alm.mqa.module.locked.message'), AlertType.error);
@@ -1379,7 +1379,7 @@ const getSessionsTemplate = (
   const metadataClass = `${styles.metadata} ${styles.metadataLineSeparator}`;
 
   const timeInfo = getTimeInfo(resource, formatMessage, locale, user);
-  const showSeatLimit = Boolean(resource.seatLimit);
+  const showSeatLimit = resource.seatLimit >= 0;
   const isConnectorTypeModule = loResource.vcHostingSystem === CONNECTOR;
   const linkDisabled = isConnectorTypeModule && !canStartVcModule();
   return (

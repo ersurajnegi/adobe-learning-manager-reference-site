@@ -148,7 +148,7 @@ const CalendarWidget = (props: any) => {
     Object.keys(sessions).forEach(key => {
       const filtered = sessions[key].filter((session: any) => {
         if (selectedCities.size !== 0) {
-          return selectedCities.has(session?.location);
+          return selectedCities.has(session?.room?.city);
         }
         if (viewEnrolledSessionsOnly) {
           return session.enrolled && session.enrolledToCourseInstance;
@@ -1027,26 +1027,21 @@ const CalendarWidget = (props: any) => {
     generateMonthFor(y, m, focusDates, calendarDataToRender);
 
     // Generate detail view for today's date with original data
-    // if single calender, detail view is not shown
-    if (!isSingleCalender) {
-      const todaysDate = new Date().getDate();
-      const todaysSessions = calendarDataToRender[todaysDate]
-        ? calendarDataToRender[todaysDate]
-        : [];
-      generateDetailView(
-        todaysSessions as unknown as Array<Record<string, unknown>>,
-        todaysDate,
-        m,
-        y
-      );
-    }
+    const todaysDate = new Date().getDate();
+    const todaysSessions = calendarDataToRender[todaysDate] ? calendarDataToRender[todaysDate] : [];
+    generateDetailView(
+      todaysSessions as unknown as Array<Record<string, unknown>>,
+      todaysDate,
+      m,
+      y
+    );
   }
 
   // Rest of your code
   useEffect(() => {
     getEventsData();
     fetchAndRenderCalendar(year, month);
-  }, [noOfCards]);
+  }, []);
 
   function handleFilterClick(view: any) {
     if (isSingleCalender) {

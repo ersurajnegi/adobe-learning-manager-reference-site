@@ -462,10 +462,7 @@ export interface PrimeLearningObject {
   snippets: PrimeSearchSnippet[];
   gracePeriod: number;
   modulesMandatory: boolean;
-  // price?: {
-  //   currency: string;
-  //   value: number;
-  // };
+  downloadable:boolean;
 }
 
 export interface PrimeLearningObjectInstance {

@@ -16,6 +16,7 @@ import {
   PrimeAccount,
   PrimeLearningObject,
   PrimeLearningObjectInstance,
+  PrimeUser,
 } from '../../models/PrimeModels';
 
 import {
@@ -30,6 +31,7 @@ import { RestAdapter } from '../restAdapter';
 import { GetTranslation, GetTranslationReplaced } from '../translationService';
 import { getALMObject, getALMUser } from '../global';
 import { CPENEW, MODE, VIEW } from '../constants';
+import { ReactNode } from 'react';
 export const COURSE = 'course';
 export const LEARNING_PROGRAM = 'learningProgram';
 export const CERTIFICATION = 'certification';
@@ -755,10 +757,11 @@ export function generateWidgetsForLayout(layoutConfigObj: any, layoutConfig: any
   });
   layoutConfig.layoutMode = layoutConfigObj.layoutMode;
 }
-export function configureWidgetsForLayout(layoutConfig: any, account: PrimeAccount | null) {
+export function configureWidgetsForLayout(layoutConfig: any, user: PrimeUser | null) {
+  const account = user?.account;
   type AccountKeys = keyof PrimeAccount;
+
   const widgetRefToAccountPropMap: Record<string, AccountKeys> = {
-    [WIDGET_REF_MAP_NAME.LEADERBOARD]: 'gamificationEnabled',
     [WIDGET_REF_MAP_NAME.SOCIAL]: 'enableSocialLearning',
     [WIDGET_REF_MAP_NAME.BROWSE_CATALOG]: 'catalogsVisible',
   };
@@ -766,6 +769,10 @@ export function configureWidgetsForLayout(layoutConfig: any, account: PrimeAccou
   return layoutConfig.map((widgets: any[]) => {
     return widgets.filter((widget: any) => {
       const accountFeatureFlag = widgetRefToAccountPropMap[widget.widgetRef];
+
+      if (widget.widgetRef === WIDGET_REF_MAP_NAME.LEADERBOARD) {
+        return user?.gamificationEnabled;
+      }
       return accountFeatureFlag ? account?.[accountFeatureFlag] : true;
     });
   });
@@ -1002,4 +1009,27 @@ export const injectCss = (url: string) => {
     link.href = url;
     document.head.appendChild(link);
   }
+};
+
+export const extractTextFromReactNode = (node: ReactNode): string => {
+  if (typeof node === 'string') {
+    return node;
+  }
+  if (typeof node === 'number') {
+    return node.toString();
+  }
+  if (node && typeof node === 'object' && 'props' in node) {
+    // React element - extract text from children
+    const children = (node as any).props.children;
+    if (typeof children === 'string') {
+      return children;
+    }
+    if (Array.isArray(children)) {
+      return children.map(extractTextFromReactNode).join('');
+    }
+    if (children) {
+      return extractTextFromReactNode(children);
+    }
+  }
+  return '';
 };

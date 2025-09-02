@@ -57,7 +57,7 @@ import {
   showRecommendedReason,
   showSkills,
 } from './ALMPrimeStrip.helper';
-import { INDIVIDUAL, JOBAID, MODE, update, VIEW } from '../../../utils/constants';
+import { COMPACT_CARD_LAYOUT, INDIVIDUAL, JOBAID, MODE, update, VIEW } from '../../../utils/constants';
 import { ALMBrowseCatalog } from '../ALMBrowseCatalog';
 import {
   handleLinkCLick,
@@ -274,10 +274,10 @@ const ALMPrimeStrip = (props: any) => {
                       >
                         <div className={styles.loadingCard}>
                           {/* Use custom card SVG for compact layout; otherwise, use ALMWidgetLoader */}
-                          {getALMConfig()?._cardProperties?.cardLayoutName === 'compact' ? (
+                          {getALMConfig()?._cardProperties?.cardLayoutName === COMPACT_CARD_LAYOUT ? (
                             getALMConfig()._cardProperties.cardLoadingImage
                           ) : (
-                            <ALMWidgetLoader isHomePage={true} />
+                            <ALMWidgetLoader />
                           )}
                         </div>
                       </li>

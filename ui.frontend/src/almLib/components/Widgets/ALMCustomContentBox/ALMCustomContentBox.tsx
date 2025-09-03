@@ -58,7 +58,7 @@ const ALMCustomContentBox: React.FC<ALMCustomContentBoxProps> = ({
       onMouseEnter={changeHoverState}
       onMouseLeave={changeHoverState}
       data-skip-link-target={widget.id}
-      tabIndex={0}
+      tabIndex={-1}
     >
       {isInspectMode && isHovered && (
         <ALMWidgetInspectMode
@@ -72,7 +72,6 @@ const ALMCustomContentBox: React.FC<ALMCustomContentBoxProps> = ({
           src={assets.backgroundImage.contentUrl}
           alt={altText}
           className={styles.backgroundImage}
-          aria-hidden="false"
         />
       )}
       {showGradient && <div className={styles.gradient} />}
@@ -91,7 +90,7 @@ const ALMCustomContentBox: React.FC<ALMCustomContentBoxProps> = ({
           <a
             href={pageUrl}
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
             className={`almButton primary ${styles.buttonLink} ${disableLinks ? styles.disabled : ''}`}
             aria-disabled={disableLinks}
             tabIndex={disableLinks ? -1 : 0}

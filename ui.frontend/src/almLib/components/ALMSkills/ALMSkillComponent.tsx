@@ -97,7 +97,7 @@ const ALMSkillComponent = () => {
     return typeof customPage === 'function' ? customPage() : {};
   }, []);
 
-  const showHomePageLink = landingPage.pageType === 'HOME';
+  const showHomePageLink = landingPage ? landingPage?.pageType === 'HOME' : true;
   const alm = getALMObject();
 
   useEffect(() => {

@@ -356,5 +356,6 @@ export const NOT_APPLICABLE = 'N/A';
 export const EMPTY_STRING = '';
 export const JAVASCRIPT_VOID_0 = 'javascript:void(0)';
 export const ALM_PAGE_TITLE_UPDATE = 'ALM_PAGE_TITLE_UPDATE';
+export const COMPACT_CARD_LAYOUT = 'compact';
 export const BADGES_EXL_URL =
   'https://experienceleague.adobe.com/en/docs/learning-manager/using/learner/badges';

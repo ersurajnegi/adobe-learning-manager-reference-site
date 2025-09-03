@@ -780,7 +780,7 @@ const CalendarWidget = (props: any) => {
     }, [entry.dateStart, entry.dateEnd, user, locale]);
 
     const fullText = timezoneDisplay
-      ? `${timeRange} ${timezoneDisplay} ${entry.location ? '|' : ''} ${entry.location}`
+        ? `${timeRange} ${timezoneDisplay}${entry.location ? ` | ${entry.location}` : ''}`
       : timeRange;
 
     return (
@@ -1028,9 +1028,7 @@ const CalendarWidget = (props: any) => {
 
     // Generate detail view for today's date with original data
     const todaysDate = new Date().getDate();
-    const todaysSessions = calendarDataToRender[todaysDate]
-      ? calendarDataToRender[todaysDate]
-      : [];
+    const todaysSessions = calendarDataToRender[todaysDate] ? calendarDataToRender[todaysDate] : [];
     generateDetailView(
       todaysSessions as unknown as Array<Record<string, unknown>>,
       todaysDate,

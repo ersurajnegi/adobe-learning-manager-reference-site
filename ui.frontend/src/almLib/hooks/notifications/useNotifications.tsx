@@ -79,7 +79,7 @@ export const useNotifications = () => {
     announcements,
     unreadCount: storeUnreadCount,
   } = useSelector((state: State) => state.notification);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const dispatch = useDispatch();
   const config = getALMConfig();
   const getUserId = async () => {

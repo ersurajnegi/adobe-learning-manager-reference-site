@@ -66,9 +66,13 @@ const BadgeElement = (props: any) => {
         aria-label={
           status
             ? badgeTypeName
-            : GetTranslationsReplaced('alm.badge.type.notCompleted.label', {
-                badgeTypeName: badgeTypeName,
-              })
+            : GetTranslationsReplaced(
+                'alm.badge.type.notCompleted.label',
+                {
+                  badgeTypeName: badgeTypeName,
+                },
+                true
+              )
         }
       >
         {badgeTypeName}
@@ -76,30 +80,36 @@ const BadgeElement = (props: any) => {
     );
 
     if (status) {
-      const completedText = GetTranslationsReplaced('alm.badge.type.completed', {
-        badgeAquiredForType,
-        formattedDate,
-      });
+      const completedText = GetTranslationsReplaced(
+        'alm.badge.type.completed',
+        {
+          badgeAquiredForType,
+          formattedDate,
+        },
+        true
+      );
       const parts = completedText.split(badgeAquiredForType);
       return (
         <>
-          {' '}
           {parts[0]}
           {badgeAquiredForType} {badgeTypeLink}
-          {parts[1]}{' '}
+          {parts[1]}
         </>
       );
     } else {
-      const notCompletedText = GetTranslationsReplaced('alm.badge.type.notCompleted', {
-        badgeAquiredForType,
-      });
+      const notCompletedText = GetTranslationsReplaced(
+        'alm.badge.type.notCompleted',
+        {
+          badgeAquiredForType,
+        },
+        true
+      );
       const parts = notCompletedText.split(badgeAquiredForType);
       return (
         <>
-          {' '}
           {parts[0]}
           {badgeAquiredForType} {badgeTypeLink}
-          {parts[1]}{' '}
+          {parts[1]}
         </>
       );
     }
@@ -112,7 +122,7 @@ const BadgeElement = (props: any) => {
           UNSAFE_className={styles.checkbox}
           isDisabled={!status}
           excludeFromTabOrder={!status}
-          aria-label={GetTranslationsReplaced('alm.badge.checkbox', { badgeName })}
+          aria-label={GetTranslationsReplaced('alm.badge.checkbox', { badgeName }, true)}
           aria-hidden={status ? false : true}
           isSelected={selected}
           onChange={handleSelect}
@@ -123,12 +133,14 @@ const BadgeElement = (props: any) => {
         <div className={styles.containertext}>
           <div className={styles.badgename}>{badgeName}</div>
           <div className={styles.badgestatus}>
-            {GetTranslation('alm.badge.status')}
+            {GetTranslation('alm.badge.status', true)}
             {status ? (
-              <span className={styles.achieved}>{GetTranslation('alm.badge.status.achieved')}</span>
+              <span className={styles.achieved}>
+                {GetTranslation('alm.badge.status.achieved', true)}
+              </span>
             ) : (
               <span className={styles.inprogress}>
-                {GetTranslation('alm.badge.status.inProgress')}
+                {GetTranslation('alm.badge.status.inProgress', true)}
               </span>
             )}
           </div>
@@ -141,10 +153,10 @@ const BadgeElement = (props: any) => {
                 className={styles.blue}
                 tabIndex={status ? 0 : -1}
                 onClick={status ? () => handleDownloadPdfClick(id) : undefined}
-                aria-label={GetTranslationsReplaced('alm.badge.downloadPdf', { badgeName })}
+                aria-label={GetTranslationsReplaced('alm.badge.downloadPdf', { badgeName }, true)}
                 aria-hidden={status ? false : true}
               >
-                {GetTranslation('alm.text.pdf')}
+                {GetTranslation('alm.text.pdf', true)}
               </a>
             </div>
             <span>| </span>
@@ -152,10 +164,10 @@ const BadgeElement = (props: any) => {
               className={styles.margin}
               tabIndex={status ? 0 : -1}
               onClick={status ? () => handleDownloadImgClick(badge.imageUrl) : undefined}
-              aria-label={GetTranslationsReplaced('alm.badge.downloadImg', { badgeName })}
+              aria-label={GetTranslationsReplaced('alm.badge.downloadImg', { badgeName }, true)}
               aria-hidden={status ? false : true}
             >
-              {GetTranslation('alm.text.badge')}
+              {GetTranslation('alm.text.badge', true)}
             </a>
           </div>
         </div>

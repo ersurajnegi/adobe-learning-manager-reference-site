@@ -29,9 +29,9 @@
   color: var(--prime-color-nc3);
   margin-top: 20px;
   margin-bottom: 10px;
-  font-size: var(--prime-font-size-29);
+  font-size: var(--prime-font-size-28);
   margin: 20px 0 10px;
-  font-weight: var(--prime-font-weight-600);
+  font-weight: var(--prime-font-weight-400);
   line-height: 1.1;
   font-family: var(--prime-font-family);
 }

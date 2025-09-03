@@ -117,6 +117,6 @@ export const useSidebarFocusTrap = <T extends HTMLElement>(options: UseSidebarFo
     isOpen,
     onKeyDown: handleKeyDown,
     focusableSelectors:
-      '[data-focus-first], a[class*="profileLink"], button[role="menuitem"], [role="menuitem"]',
+      '[data-focus-first], a[class*="profileLink"], button[role="menuitem"], [role="menuitem"], button[class*="closeButton"]',
   });
 };

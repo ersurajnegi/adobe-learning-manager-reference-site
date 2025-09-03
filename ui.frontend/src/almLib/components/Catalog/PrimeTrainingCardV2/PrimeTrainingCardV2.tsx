@@ -764,7 +764,7 @@ const PrimeTrainingCardV2: React.FC<{
     //If not enrolled, then enroll and download
     try {
       await handleJobAidEnroll();
-      const resourceLocation = await fetchJobAidResource(training, true);
+      const resourceLocation = (await fetchJobAidResource(training, true));
       downloadFile(resourceLocation);
     } catch (error) {
       almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);

@@ -96,7 +96,7 @@ export const useJobAids = (
 
   const launchJobAid = async (jobAidId: string) => {
     try {
-      const training = await getTraining(jobAidId, DEFUALT_LO_INCLUDE);
+      const training = await getTraining(jobAidId,DEFUALT_LO_INCLUDE);
       if (training && training.enrollment) {
         const resourceLocation = (await fetchJobAidResource(training)) || '';
         openJobAid(training, resourceLocation);

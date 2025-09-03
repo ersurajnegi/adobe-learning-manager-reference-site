@@ -462,7 +462,7 @@ export interface PrimeLearningObject {
   snippets: PrimeSearchSnippet[];
   gracePeriod: number;
   modulesMandatory: boolean;
-  downloadable: boolean;
+  downloadable:boolean;
 }
 
 export interface PrimeLearningObjectInstance {

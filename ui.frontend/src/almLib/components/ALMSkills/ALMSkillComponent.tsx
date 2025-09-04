@@ -94,7 +94,7 @@ const ALMSkillComponent = () => {
   const [iframeLoaded, setIframeLoaded] = useState(false);
   const landingPage = useMemo(() => {
     const customPage = getALMObject()?.getLandingPageFromMenu;
-    return typeof customPage === 'function' ? customPage() : {};
+    return typeof customPage === 'function' ? customPage() : null;
   }, []);
 
   const showHomePageLink = landingPage ? landingPage?.pageType === 'HOME' : true;
@@ -220,7 +220,7 @@ const ALMSkillComponent = () => {
   };
 
   const goToHomeHandler = async () => {
-    if (!landingPage.isDefault && landingPage.id) {
+    if (landingPage && !landingPage.isDefault && landingPage.id) {
       alm.navigateToCustomPage(landingPage.id);
       return;
     }

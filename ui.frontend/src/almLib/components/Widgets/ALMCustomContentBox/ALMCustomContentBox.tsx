@@ -10,6 +10,7 @@ import ALMWidgetInspectMode from '../../CustomPages/ALMWidgetInspectMode/ALMWidg
 import { useWidgetInspectMode } from '../../../hooks/customPages/useALMInspectMode';
 import { useRef } from 'react';
 import { useCustomPageContextProvider } from '../../../contextProviders/ALMCustomPageProvider';
+import { EMPTY_STRING } from '../../../utils/constants';
 
 interface ALMCustomContentBoxProps {
   widget: CustomWidget;
@@ -61,8 +62,8 @@ const ALMCustomContentBox: React.FC<ALMCustomContentBoxProps> = ({
       onMouseLeave={changeHoverState}
       data-skip-link-target={widget.id}
       tabIndex={-1}
-      aria-labelledby={title ? titleId : undefined}
-      aria-describedby={description ? descriptionId : undefined}
+      aria-labelledby={title ? titleId : EMPTY_STRING}
+      aria-describedby={description ? descriptionId : EMPTY_STRING}
     >
       {isInspectMode && isHovered && (
         <ALMWidgetInspectMode
@@ -90,26 +91,18 @@ const ALMCustomContentBox: React.FC<ALMCustomContentBoxProps> = ({
             {description}
           </p>
         )}
-        {actionText &&
-          (disableLinks ? (
-            <span
-              className={`almButton primary ${styles.buttonLink} ${styles.disabled}`}
-              role="link"
-              aria-disabled={true}
-            >
-              {actionText}
-            </span>
-          ) : (
-            <a
-              href={pageUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`almButton primary ${styles.buttonLink}`}
-              aria-label={`${actionText} (opens in a new tab)`}
-            >
-              {actionText}
-            </a>
-          ))}
+        {actionText && (
+          <a
+            href={pageUrl}
+            target="_blank"
+            rel="noreferrer"
+            className={`almButton primary ${styles.buttonLink} ${disableLinks ? styles.disabled : ''}`}
+            aria-disabled={disableLinks}
+            tabIndex={disableLinks ? -1 : 0}
+          >
+            {actionText}
+          </a>
+        )}
       </div>
     </section>
   );

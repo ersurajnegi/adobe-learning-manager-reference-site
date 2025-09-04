@@ -41,6 +41,8 @@ const ALMCustomContentBox: React.FC<ALMCustomContentBoxProps> = ({
   const title = GetTranslation(`${widget.id}.title`);
   const description = GetTranslation(`${widget.id}.description`);
   const actionText = GetTranslation(`${widget.id}.actionText`);
+  const titleId = `${widget.id}-title`;
+  const descriptionId = `${widget.id}-description`;
   const widgetSectionRef = useRef<HTMLElement>(null);
   const { isInspectMode } = useCustomPageContextProvider();
   const { isHovered, widgetContainerWidth, widgetContainerHeight, changeHoverState } =
@@ -59,6 +61,8 @@ const ALMCustomContentBox: React.FC<ALMCustomContentBoxProps> = ({
       onMouseLeave={changeHoverState}
       data-skip-link-target={widget.id}
       tabIndex={-1}
+      aria-labelledby={title ? titleId : undefined}
+      aria-describedby={description ? descriptionId : undefined}
     >
       {isInspectMode && isHovered && (
         <ALMWidgetInspectMode
@@ -77,27 +81,35 @@ const ALMCustomContentBox: React.FC<ALMCustomContentBoxProps> = ({
       {showGradient && <div className={styles.gradient} />}
       <div className={`${styles.contents} ${styles[alignment]}`}>
         {title && (
-          <h2 className={styles.title} style={{ color: titleColor }}>
+          <h2 id={titleId} className={styles.title} style={{ color: titleColor }}>
             {title}
           </h2>
         )}
         {description && (
-          <p className={styles.description} style={{ color: descriptionColor }}>
+          <p id={descriptionId} className={styles.description} style={{ color: descriptionColor }}>
             {description}
           </p>
         )}
-        {actionText && (
-          <a
-            href={pageUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`almButton primary ${styles.buttonLink} ${disableLinks ? styles.disabled : ''}`}
-            aria-disabled={disableLinks}
-            tabIndex={disableLinks ? -1 : 0}
-          >
-            {actionText}
-          </a>
-        )}
+        {actionText &&
+          (disableLinks ? (
+            <span
+              className={`almButton primary ${styles.buttonLink} ${styles.disabled}`}
+              role="link"
+              aria-disabled={true}
+            >
+              {actionText}
+            </span>
+          ) : (
+            <a
+              href={pageUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`almButton primary ${styles.buttonLink}`}
+              aria-label={`${actionText} (opens in a new tab)`}
+            >
+              {actionText}
+            </a>
+          ))}
       </div>
     </section>
   );

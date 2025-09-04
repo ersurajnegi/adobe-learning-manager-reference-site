@@ -10,6 +10,7 @@ import ALMWidgetInspectMode from '../../CustomPages/ALMWidgetInspectMode/ALMWidg
 import { useWidgetInspectMode } from '../../../hooks/customPages/useALMInspectMode';
 import { useRef } from 'react';
 import { useCustomPageContextProvider } from '../../../contextProviders/ALMCustomPageProvider';
+import { EMPTY_STRING } from '../../../utils/constants';
 
 interface ALMCustomContentBoxProps {
   widget: CustomWidget;
@@ -41,6 +42,8 @@ const ALMCustomContentBox: React.FC<ALMCustomContentBoxProps> = ({
   const title = GetTranslation(`${widget.id}.title`);
   const description = GetTranslation(`${widget.id}.description`);
   const actionText = GetTranslation(`${widget.id}.actionText`);
+  const titleId = `${widget.id}-title`;
+  const descriptionId = `${widget.id}-description`;
   const widgetSectionRef = useRef<HTMLElement>(null);
   const { isInspectMode } = useCustomPageContextProvider();
   const { isHovered, widgetContainerWidth, widgetContainerHeight, changeHoverState } =
@@ -58,7 +61,9 @@ const ALMCustomContentBox: React.FC<ALMCustomContentBoxProps> = ({
       onMouseEnter={changeHoverState}
       onMouseLeave={changeHoverState}
       data-skip-link-target={widget.id}
-      tabIndex={0}
+      tabIndex={-1}
+      aria-labelledby={title ? titleId : EMPTY_STRING}
+      aria-describedby={description ? descriptionId : EMPTY_STRING}
     >
       {isInspectMode && isHovered && (
         <ALMWidgetInspectMode
@@ -72,18 +77,17 @@ const ALMCustomContentBox: React.FC<ALMCustomContentBoxProps> = ({
           src={assets.backgroundImage.contentUrl}
           alt={altText}
           className={styles.backgroundImage}
-          aria-hidden="false"
         />
       )}
       {showGradient && <div className={styles.gradient} />}
       <div className={`${styles.contents} ${styles[alignment]}`}>
         {title && (
-          <h2 className={styles.title} style={{ color: titleColor }}>
+          <h2 id={titleId} className={styles.title} style={{ color: titleColor }}>
             {title}
           </h2>
         )}
         {description && (
-          <p className={styles.description} style={{ color: descriptionColor }}>
+          <p id={descriptionId} className={styles.description} style={{ color: descriptionColor }}>
             {description}
           </p>
         )}

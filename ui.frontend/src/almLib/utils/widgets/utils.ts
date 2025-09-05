@@ -21,6 +21,7 @@ import {
 import {
   GetAllCatalogGroupFilterLink,
   GetCatalogPageLink,
+  GetCatalogPageLinkWithBookmarks,
   GetMyLearningPageLink,
   GetSkillsPageLink,
   SendLinkEvent,
@@ -597,7 +598,7 @@ export function getHeading(
       break;
     case WidgetType.BOOKMARKS:
       name = GetTranslation("myBookmarks", true);
-      link = `${GetMyLearningPageLink()}?myLearning=true&selectedSortOption=dueDate`;
+      link = `${GetCatalogPageLinkWithBookmarks()}`;
       automationid = "primelxp-myBookmarks";
       break;
     // case WidgetType.SEARCH:

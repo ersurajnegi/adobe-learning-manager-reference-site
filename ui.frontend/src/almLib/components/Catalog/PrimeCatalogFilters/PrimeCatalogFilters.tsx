@@ -16,23 +16,22 @@ import {
   canResetLevelsFilter,
   canShowLevelsForProducts,
   canShowLevelsForRoles,
-} from '../../../utils/filters';
-import { getALMObject, getQueryParamsFromUrl, isBookmarksEnabled, updateURLParams} from '../../../utils/global';
-import { canShowPriceFilter } from '../../../utils/price';
-import { GetTranslation } from '../../../utils/translationService';
-import { ALMLoader } from '../../Common/ALMLoader';
-import styles from './PrimeCatalogFilters.module.css';
-import { clearAllFilters, clearLevelsFilter, updateShowFilterLists } from '../../../store';
-import { useDispatch } from 'react-redux';
-import { FILTER, LEVELS, SEARCHED_FILTER_TYPES } from '../../../utils/constants';
-import { CATALOG_FILTERS_LOADER } from '../../../utils/inline_svg';
-import store from '../../../../store/APIStore';
-import PrimeCatalogFilterListItem from './PrimeCatalogFilterListItem';
-import React from 'react';
-import { useDeviceTypeContext } from '../../../contextProviders/DeviceContextProvider';
-import { useDialog } from '../../../contextProviders/ALMDialogContextProvider';
-import PrimeCatalogFiltersMobile from './PrimeCatalogFiltersMobile';
-import { isAttributeEnabled } from '../../../utils/catalog';
+} from "../../../utils/filters";
+import { getALMObject, getQueryParamsFromUrl, isBookmarksEnabled, updateURLParams } from "../../../utils/global";
+import { canShowPriceFilter } from "../../../utils/price";
+import { GetTranslation } from "../../../utils/translationService";
+import { ALMLoader } from "../../Common/ALMLoader";
+import styles from "./PrimeCatalogFilters.module.css";
+import { clearAllFilters, clearLevelsFilter, updateShowFilterLists } from "../../../store";
+import { useDispatch } from "react-redux";
+import { FILTER, LEVELS } from "../../../utils/constants";
+import { CATALOG_FILTERS_LOADER } from "../../../utils/inline_svg";
+import store from "../../../../store/APIStore";
+import PrimeCatalogFilterListItem from "./PrimeCatalogFilterListItem";
+import React from "react";
+import { useDeviceTypeContext } from "../../../contextProviders/DeviceContextProvider";
+import { useDialog } from "../../../contextProviders/ALMDialogContextProvider";
+import PrimeCatalogFiltersMobile from "./PrimeCatalogFiltersMobile";
 
 const START = 'start';
 const END = 'end';

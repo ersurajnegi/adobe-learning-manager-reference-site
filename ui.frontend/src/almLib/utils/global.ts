@@ -298,6 +298,10 @@ export function getQueryParamsFromUrl() {
   const params: URLSearchParams = new URLSearchParams(decodeURI(location.search));
   return Object.fromEntries(params.entries());
 }
+export function isBookmarksEnabled() {
+  const queryParams = getQueryParamsFromUrl();
+  return queryParams.bookmarks === "true";
+}
 
 export const getALMUser = async (displayType?: string) => {
   const response = await getALMObject().getALMUser(displayType);

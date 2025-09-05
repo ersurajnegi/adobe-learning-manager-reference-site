@@ -37,6 +37,7 @@ import {
   getALMAttribute,
   getDefaultFilterValues,
   getSelectedOptionsForMobile,
+  isBookmarksEnabled,
 } from '../../utils/global';
 import { convertToReactParams } from '../../utils/urlConv';
 import {
@@ -113,6 +114,10 @@ export const useFilter = (props?: any) => {
     payload: string,
     isMySkillChecked: boolean
   ) => {
+    // If bookmarks is enabled and we're selecting My Skills, remove bookmarks from URL
+    if (isBookmarksEnabled() && isMySkillChecked) {
+      updateURLParams({ bookmarks: "" });
+    }
     const {
       catalog: { userSkills },
     } = store.getState();
@@ -162,6 +167,10 @@ export const useFilter = (props?: any) => {
       return;
     }
 
+    // If bookmarks is enabled and we're selecting a filter, remove bookmarks from URL
+    if (isBookmarksEnabled() && !setToFalse) {
+      updateURLParams({ bookmarks: "" });
+    }
     filters.list?.forEach(item => {
       if (item.label === data.label) {
         item.checked = setToFalse ? false : !item.checked;
@@ -201,6 +210,10 @@ export const useFilter = (props?: any) => {
     const filters = filterState[data.filterType as keyof FilterState]!;
     let payload =
       data.data.start === 0 && data.data.end === 0 ? '' : `${data.data.start}-${data.data.end}`;
+      // If bookmarks is enabled and we're updating price range, remove bookmarks from URL
+    if (isBookmarksEnabled()) {
+      updateURLParams({ bookmarks: "" });
+    }
     if (filters.list?.length) {
       filters.list[0].value = data.data.start;
       filters.list[1].value = data.data.end;

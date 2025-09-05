@@ -1206,5 +1206,7 @@
   "alm.widget.inspect.mode.iframeWidget": "Iframe widget",
   "alm.widget.inspect.mode.calendarWidget": "Calendar widget",
   "alm.widget.inspect.mode.customContentBoxWidget": "Content Box widget",
-  "alm.widget.inspect.mode.myLearningWidget": "||MY_LEARNING|| widget"
+  "alm.widget.inspect.mode.myLearningWidget": "||MY_LEARNING|| widget",
+  "pplayer.iframe.title": "Player",
+  "pplayer.iframe.aria": "Content Video Player"
 }

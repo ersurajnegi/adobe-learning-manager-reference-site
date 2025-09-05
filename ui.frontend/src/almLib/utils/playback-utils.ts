@@ -91,6 +91,8 @@ export function LaunchPlayer(props: any) {
   playerIframe.setAttribute('mozallowfullscreen', 'true');
   playerIframe.setAttribute('msallowfullscreen', 'true');
   playerIframe.setAttribute('allowfullscreen', 'true');
+  playerIframe.setAttribute('title', 'Player');
+  playerIframe.setAttribute('aria-label', 'Player');
   playerIframe.width = iframeDimension;
   playerIframe.height = iframeDimension;
   playerIframe.style.margin = 'auto';

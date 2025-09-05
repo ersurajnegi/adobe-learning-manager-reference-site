@@ -1101,7 +1101,7 @@ const PrimeModuleItem: React.FC<{
 
   return (
     <>
-      <li
+      <div
         className={`${styles.container} ${
           loResourceMandatory() ? styles.mandatoryModuleContainer : ``
         }`}
@@ -1253,7 +1253,7 @@ const PrimeModuleItem: React.FC<{
           {descriptionTextHTML}
           {sessionsTemplate}
         </div>
-      </li>
+      </div>
     </>
   );
 };

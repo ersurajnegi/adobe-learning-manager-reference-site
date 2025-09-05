@@ -23,6 +23,7 @@ import {
   GetTranslation,
   formatMap,
   GetTranslationReplaced,
+  GetTranslationsReplaced,
 } from '../../../utils/translationService';
 import { AlertType } from '../../../common/Alert/AlertDialog';
 import { useAlert } from '../../../common/Alert/useAlert';
@@ -556,6 +557,9 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
                 showValueLabel={false}
                 value={progressPercent}
                 UNSAFE_className={styles.progressBar}
+                aria-label={`${GetTranslationsReplaced('alm.catalog.card.lo.progressBar', {
+                  name: name,
+                })}`}
               />
               <span
                 className={styles.percent}

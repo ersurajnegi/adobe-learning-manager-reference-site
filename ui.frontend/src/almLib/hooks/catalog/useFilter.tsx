@@ -226,9 +226,6 @@ export const useFilter = (props?: any) => {
     if (isBookmarksEnabled() && !setToFalse) {
       updateURLParams({ bookmarks: "" });
     }
-    // Toggle clicked item (catalogs match by value),
-    // build a payload (tempPayload) and a boolean map (payloadForSearchableFilters).
-    // Keep the selected catalogs slice in sync when filter type is CATALOGS.
     filters.list?.forEach(item => {
       const isCatalogFilter = data.filterType === FILTER.CATALOGS;
       const matchesLabel = item.label === data.label;
@@ -302,11 +299,13 @@ export const useFilter = (props?: any) => {
   const updatePriceRangeFilter = (data: UpdateFiltersEvent) => {
     const filters = filterState[data.filterType as keyof FilterState]!;
     let payload =
-      data.data.start === 0 && data.data.end === 0 ? '' : `${data.data.start}-${data.data.end}`;
-      // If bookmarks is enabled and we're updating price range, remove bookmarks from URL
+      data.data.start === 0 && data.data.end === 0 ? "" : `${data.data.start}-${data.data.end}`;
+    
+    // If bookmarks is enabled and we're updating price range, remove bookmarks from URL
     if (isBookmarksEnabled()) {
       updateURLParams({ bookmarks: "" });
     }
+    
     if (filters.list?.length) {
       filters.list[0].value = data.data.start;
       filters.list[1].value = data.data.end;

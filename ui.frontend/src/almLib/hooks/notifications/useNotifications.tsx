@@ -24,7 +24,10 @@ import { JsonApiParse } from '../../utils/jsonAPIAdapter';
 import { LaunchPlayer } from '../../utils/playback-utils';
 import { QueryParams, RestAdapter } from '../../utils/restAdapter';
 import { clearBreadcrumbPathDetails } from '../../utils/breadcrumbUtils';
-const channels = [
+import { MOBILE_IMMERSIVE_NOTIFICATION_CHANNELS } from '../../utils/constants';
+
+// Default channels for non-mobile apps
+const defaultChannels = [
   'jobAid::adminEnrollment',
   'certification::adminEnrollment',
   'certification::autoEnrollment',
@@ -72,6 +75,13 @@ const channels = [
   'social::commentedOnPost',
   'social::commentedOnComment',
 ];
+
+// Get channels based on mobile app configuration
+const getChannels = () => {
+  const config = getALMConfig();
+  return config.learnerMobileApp ? MOBILE_IMMERSIVE_NOTIFICATION_CHANNELS : defaultChannels;
+};
+
 export const useNotifications = () => {
   const {
     notifications,
@@ -102,7 +112,7 @@ export const useNotifications = () => {
       const params: QueryParams = {};
       params['page[limit]'] = pageLimit;
       params['announcementsOnly'] = false;
-      params['userSelectedChannels'] = channels;
+      params['userSelectedChannels'] = getChannels();
       const response = await RestAdapter.get({
         url: `${config.primeApiURL}/users/${userId}/userNotifications`,
         params: params,
@@ -135,7 +145,7 @@ export const useNotifications = () => {
       const params: QueryParams = {};
       params['page[limit]'] = pageLimit;
       params['announcementsOnly'] = false;
-      params['userSelectedChannels'] = channels;
+      params['userSelectedChannels'] = getChannels();
       params['read'] = false;
       const response = await RestAdapter.get({
         url: `${config.primeApiURL}/users/${userId}/userNotifications`,

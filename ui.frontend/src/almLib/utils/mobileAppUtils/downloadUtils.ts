@@ -898,7 +898,7 @@ export function generateAllOverviewLinksForLO(
 export async function downloadResource(resource: PrimeResource): Promise<void> {
   const state = store.getState();
   const url = resource.location;
-  if (isLoadedInsideApp(state.appState.appMode)) {
+  if (isLoadedInsideApp()) {
     sendEventsToApp(NATIVEAPPEVENTS.DOWNLOAD_JOB_AID, {
       url,
       ...getDownloadStringsForNativeApp(),

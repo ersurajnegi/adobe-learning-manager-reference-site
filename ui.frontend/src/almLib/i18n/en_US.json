@@ -1103,6 +1103,7 @@
   "alm.sidebar.nav.qrcode": "QR Code",
   "alm.sidebar.nav.help": "Help",
   "alm.sidebar.nav.skills": "|||SKILL|||",
+  "alm.sidebar.nav.mylearning": "||MY_LEARNING||",
   "alm.sidebar.user.fallback": "User",
   "alm.sidebar.close.menu.aria": "Close navigation menu",
   "alm.sidebar.user.avatar.alt": "{userName} avatar",

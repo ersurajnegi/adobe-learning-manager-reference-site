@@ -63,8 +63,11 @@ const ALMLeaderboard = (props: any) => {
   const [level, setLevel] = useState(initialLevelState);
   const [allCompetitorsHaveZeroPoints, setAllCompetitorsHaveZeroPoints] = useState(false);
   const isMobileApp = getALMConfig().learnerMobileApp;
-  const showExploreButton =
-    !isMobileApp && !isLeaderboardLinkDisabled() && !allCompetitorsHaveZeroPoints;
+  const showExploreButton = !(
+    isMobileApp ||
+    isLeaderboardLinkDisabled() ||
+    allCompetitorsHaveZeroPoints
+  );
 
   useEffect(() => {
     widget.attributes!.heading = GetTranslation('text.skipToLeaderboard', true);

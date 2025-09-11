@@ -115,7 +115,7 @@ export const fetchJobAidResource = async (training: PrimeLearningObject, shouldR
       markJobAidCompleted(training.id, loResource.id);
       return resource.location;
     }
-    return shouldReturnResourceLocation ? resource.location : '';
+    return shouldReturnResourceLocation ? resource.downloadUrl : '';
   } catch (e) {
     console.log('Error while calling job aid ' + e);
     return '';

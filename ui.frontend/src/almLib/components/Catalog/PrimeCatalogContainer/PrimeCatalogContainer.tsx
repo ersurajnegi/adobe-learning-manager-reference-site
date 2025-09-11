@@ -122,7 +122,7 @@ const PrimeCatalogContainer = (props: any) => {
   const currentSelectedSortFromStore = store.getState().catalog.sort;
   const sortOptions = getAvailableSortOptions(user?.account as PrimeAccount, GetTranslation);
 
-  const hideSocialLearningResults = getALMConfig().learnerMobileApp; // PAPI-33987: Social page is not supported in 44.1 release
+  const hideSocialLearningResults = getALMConfig().learnerMobileApp;
 
   useEffect(() => {
     let pageHeaderTitle = '';

@@ -402,11 +402,4 @@ export const MOBILE_IMMERSIVE_NOTIFICATION_CHANNELS = [
   'admin::added',
   'author::added',
   'integrationAdmin::added',
-  /* PAPI-33987: Social notifications are not supported in 44.1 release, so commenting out for now 
-  'social::addedAsModerator',
-  'social::postLive',
-  'social::postRejected',
-  'social::commentedOnPost',
-  'social::commentedOnComment',
-  */
 ];

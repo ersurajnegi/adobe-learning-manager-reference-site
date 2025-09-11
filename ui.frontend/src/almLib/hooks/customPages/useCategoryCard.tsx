@@ -30,7 +30,7 @@ export const useCategoryCard = ({ item, source, hideImage = false }: UseCategory
       selectedRecommendationRoles: source === CategorySource.ROLES ? name : '',
       selectedRecommendationProducts: source === CategorySource.PRODUCTS ? name : '',
     };
-    alm.navigateToCatalogPage(params);
+    getALMObject().navigateToCatalogPage(params);
   };
 
   const navigateToCustomPage = () => {

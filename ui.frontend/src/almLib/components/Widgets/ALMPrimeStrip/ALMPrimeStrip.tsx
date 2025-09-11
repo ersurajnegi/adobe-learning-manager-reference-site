@@ -573,19 +573,6 @@ const ALMPrimeStrip = (props: any) => {
     const headerAriaLabel = heading?.headerAriaLabel || heading?.name;
     return (
       <>
-        {/* This is for Search */}
-        {heading?.automationid === 'primelxp-search' ? (
-          <div className={styles.searchField}>
-            {SEARCH_ICON_SVG()}
-            <input
-              className={styles.searchInput}
-              id="search-input"
-              data-automationid="search-input"
-              placeholder={GetTranslation('catalog.search', true)}
-            />
-            <button className={styles.searchClear} onClick={resetSearch}></button>
-          </div>
-        ) : null}
         {heading?.name ? (
           <div className={styles.stripHeader}>
             <div className={styles.stripHeaderLeft}>
@@ -594,7 +581,7 @@ const ALMPrimeStrip = (props: any) => {
                   href="#"
                   className={`${styles.stripContainerName} ${heading?.headingClass}`}
                   role="heading"
-                  id={nameId}
+                  id={heading?.name!}
                   data-automationid={headerAriaLabel}
                   title={headerAriaLabel}
                   style={{
@@ -911,7 +898,7 @@ const ALMPrimeStrip = (props: any) => {
           display: hideList ? 'none' : '',
         }}
         role="region"
-        aria-labelledby={nameId}
+        aria-labelledby={heading?.name!}
         className={styles.stripContainer}
       >
         {containerHeadWithIconsHtml()}

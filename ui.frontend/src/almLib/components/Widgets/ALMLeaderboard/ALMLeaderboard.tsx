@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import styles from './ALMLeaderboard.module.css';
 import { useLeaderboard } from '../../../hooks/widgets/leaderboard/useLeaderboard';
-import { getALMAccount, getALMObject, getWidgetConfig } from '../../../utils/global';
+import { getALMAccount, getALMConfig, getALMObject, getWidgetConfig } from '../../../utils/global';
 import { PrimeUser } from '../../../models';
 import {
   GetTranslation,
@@ -62,7 +62,12 @@ const ALMLeaderboard = (props: any) => {
   const [allLevelsAchieved, setAllLevelsAchieved] = useState(false);
   const [level, setLevel] = useState(initialLevelState);
   const [allCompetitorsHaveZeroPoints, setAllCompetitorsHaveZeroPoints] = useState(false);
-  const showExploreButton = !isLeaderboardLinkDisabled() && !allCompetitorsHaveZeroPoints;
+  const isMobileApp = getALMConfig().learnerMobileApp;
+  const showExploreButton = !(
+    isMobileApp ||
+    isLeaderboardLinkDisabled() ||
+    allCompetitorsHaveZeroPoints
+  );
 
   useEffect(() => {
     widget.attributes!.heading = GetTranslation('text.skipToLeaderboard', true);

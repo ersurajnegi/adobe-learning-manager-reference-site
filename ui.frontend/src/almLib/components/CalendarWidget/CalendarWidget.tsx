@@ -780,7 +780,7 @@ const CalendarWidget = (props: any) => {
     }, [entry.dateStart, entry.dateEnd, user, locale]);
 
     const fullText = timezoneDisplay
-        ? `${timeRange} ${timezoneDisplay}${entry.location ? ` | ${entry.location}` : ''}`
+      ? `${timeRange} ${timezoneDisplay}${entry.location ? ` | ${entry.location}` : ''}`
       : timeRange;
 
     return (
@@ -806,16 +806,6 @@ const CalendarWidget = (props: any) => {
                 {fullText}
               </span>
             </span>
-            {entry.location ? (
-              <>
-                <div className={styles.separatorDot}></div>
-                <div className={styles.loSessiontime} title={entry.location}>
-                  {entry.location}
-                </div>
-              </>
-            ) : (
-              ''
-            )}
           </div>
           <div
             className={styles.loSessionName}

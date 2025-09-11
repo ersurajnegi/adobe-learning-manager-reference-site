@@ -277,7 +277,7 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
       isMobileOrTablet ? (
         filter.type
       ) : (
-        <div key={Math.random()}>
+        <div key={filter.type}>
           <h3 className={styles.typeLabel} data-automationid="filtersText" id={filterContainerId}>
             {GetTranslation(filter?.label, true)}
           </h3>

@@ -634,6 +634,7 @@ const ALMPrimeStrip = (props: any) => {
   const getNavIcons = () => {
     const rightNavIconDisabled = isRightNavIconDisabled();
     const leftNavIconDisabled = isLeftNavIconDisabled();
+    const headingName = heading?.headerAriaLabel || heading?.name;
     if (rightNavIconDisabled && leftNavIconDisabled) return null;
     return (
       <div>
@@ -641,7 +642,7 @@ const ALMPrimeStrip = (props: any) => {
           id={leftArrowId}
           data-automationid={leftArrowId}
           disabled={leftNavIconDisabled}
-          aria-label={GetTranslation('text.leftNavigation')}
+          aria-label={`${headingName}, ${GetTranslation('text.leftNavigation')}`}
           aria-disabled={leftNavIconDisabled}
           onClick={() => rollAPage(false)}
           className={`${styles.navIcon} ${styles.left}`}
@@ -652,7 +653,7 @@ const ALMPrimeStrip = (props: any) => {
           id={rightArrowId}
           data-automationid={rightArrowId}
           disabled={rightNavIconDisabled}
-          aria-label={GetTranslation('text.rightNavigation')}
+          aria-label={`${headingName}, ${GetTranslation('text.rightNavigation')}`}
           aria-disabled={rightNavIconDisabled}
           onClick={() => rollAPage(true)}
           className={`${styles.navIcon}`}

@@ -162,6 +162,7 @@ const ALMSocialLearning = (props: any) => {
             href="javascript:void(0)"
             data-automationid={`user-profile-${user.id}`}
             onClick={() => handlePostClick(post)}
+            className={styles.mentionLink}
           >
             {user.name}
           </a>

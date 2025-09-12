@@ -794,9 +794,9 @@ const ALMSkillComponent = () => {
     return (
       <>
         <div className={isViewMode() ? styles.actionButtonArea : styles.editActionButtonArea}>
-          {isViewMode() && showHomePageLink && (
+          {isViewMode() && (
             <>
-              {getButton(
+              {showHomePageLink && getButton(
                 `${ALM_BUTTON} ${styles.secondaryButton} ${styles.actionButton}`,
                 'alm.profile.skills.goToHome',
                 'Go to Home',

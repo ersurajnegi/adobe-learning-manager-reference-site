@@ -66,6 +66,12 @@ const ALMPrimeWidgets: React.FC<{
   const [initDone_lxpv, setInitDone_lxpv] = useState(false);
 
   useEffect(() => {
+    document.body.classList.add('home-bg-class-transparent');
+    return () => {
+      document.body.classList.remove('home-bg-class-transparent');
+    };  
+  }, []);
+  useEffect(() => {
     // InitRootCssProps(this);
     const init = async () => {
       document.addEventListener('keydown', keydownShortcuts_lxpv);

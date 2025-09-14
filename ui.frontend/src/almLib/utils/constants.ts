@@ -403,3 +403,8 @@ export const MOBILE_IMMERSIVE_NOTIFICATION_CHANNELS = [
   'author::added',
   'integrationAdmin::added',
 ];
+
+export const BADGE_DOWNLOAD_PDF_ENDPOINT =
+  '/downloadapi/bl/v1/account/{accountId}/user/{userId}/downloadbadgerecords';
+export const BADGE_DOWNLOAD_IMG_ENDPOINT =
+  '/downloadapi/bl/v1/account/{accountId}/user/{userId}/downloadbadges';

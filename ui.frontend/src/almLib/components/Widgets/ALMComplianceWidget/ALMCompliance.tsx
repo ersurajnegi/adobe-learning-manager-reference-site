@@ -731,7 +731,7 @@ const ALMCompliance = (props: any) => {
     if (!hasEmptyEnrollmentList) {
       return renderComplianceDonut();
     }
-  }, [complianceData, allEnrollmentsData, containerWidth, widgetId]);
+  }, [complianceData, allEnrollmentsData, containerWidth, widgetId, renderComplianceDonut]);
 
   function renderComplianceDonut() {
     const complianceDataObject = Object.values(complianceData);

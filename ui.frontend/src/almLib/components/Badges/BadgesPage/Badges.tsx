@@ -30,8 +30,8 @@ const Badges = (props: any) => {
       <div className={styles.dashboardcontainer} id="badges">
         <div className={styles.pagecontainer}>
           <div className={styles.headingContainer}>
-            <h1 className={styles.heading}>{GetTranslation('alm.text.badges.header')}</h1>
-            <div className={styles.text}>{GetTranslation('alm.text.badges.summary')}</div>
+            <h1 className={styles.heading}>{GetTranslation('alm.text.badges.header', true)}</h1>
+            <div className={styles.text}>{GetTranslation('alm.text.badges.summary', true)}</div>
           </div>
 
           <div className={styles.badgebody}>
@@ -50,7 +50,7 @@ const Badges = (props: any) => {
                 <div className={styles.emptyState}>
                   <div className={styles.emptyStateIcon}>{EMPTY_STATE_CARD()}</div>
                   <div className={styles.emptyStateText}>
-                    {GetTranslation('alm.badges.empty.header')}
+                    {GetTranslation('alm.badges.empty.header', true)}
                   </div>
                   <div className={styles.emptyStateLink}>
                     <a
@@ -59,7 +59,7 @@ const Badges = (props: any) => {
                       target="_blank"
                       rel="noopener noreferrer"
                     >
-                      {GetTranslation('alm.badges.empty.link')}
+                      {GetTranslation('alm.badges.empty.link', true)}
                     </a>
                   </div>
                 </div>

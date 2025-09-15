@@ -5,7 +5,7 @@
 
 import styles from './BadgeElement.module.css';
 import { GetFormattedDate } from '../../../utils/dateTime';
-import { getALMObject } from '../../../utils/global';
+import { getALMConfig, getALMObject } from '../../../utils/global';
 import { Checkbox } from '@adobe/react-spectrum';
 import { useState } from 'react';
 import {
@@ -17,6 +17,7 @@ import { useUserContext } from '../../../contextProviders/userContextProvider';
 import { ENGLISH_LOCALE, SKILL_LEVEL } from '../../../utils/constants';
 
 const BadgeElement = (props: any) => {
+  const isMobileWeb = getALMConfig().learnerMobileApp;
   const { user } = useUserContext() || {};
   const uiLocale = user?.uiLocale || ENGLISH_LOCALE;
 
@@ -57,12 +58,20 @@ const BadgeElement = (props: any) => {
     }
   };
 
+  const handleBadgeModelClick = () => {
+    if (loModel?.loType) {
+      getALMObject().navigateToTrainingOverviewPage(loDetails);
+    } else {
+      getALMObject().navigateToMyLearningPage({ skillName: loModel?.skill?.name });
+    }
+  };
+
   const renderBadgeTypeText = () => {
     const badgeTypeLink = (
       <a
         className={styles.inline}
         tabIndex={0}
-        onClick={() => getALMObject().navigateToTrainingOverviewPage(loDetails)}
+        onClick={handleBadgeModelClick}
         aria-label={
           status
             ? badgeTypeName
@@ -118,15 +127,17 @@ const BadgeElement = (props: any) => {
   return (
     <div className={styles.itemview}>
       <div className={styles.badgebox}>
-        <Checkbox
-          UNSAFE_className={styles.checkbox}
-          isDisabled={!status}
-          excludeFromTabOrder={!status}
-          aria-label={GetTranslationsReplaced('alm.badge.checkbox', { badgeName }, true)}
-          aria-hidden={status ? false : true}
-          isSelected={selected}
-          onChange={handleSelect}
-        />
+        {!isMobileWeb && (
+          <Checkbox
+            UNSAFE_className={styles.checkbox}
+            isDisabled={!status}
+            excludeFromTabOrder={!status}
+            aria-label={GetTranslationsReplaced('alm.badge.checkbox', { badgeName }, true)}
+            aria-hidden={status ? false : true}
+            isSelected={selected}
+            onChange={handleSelect}
+          />
+        )}
         <div className={styles.imagecontainer}>
           <img className={styles.image} src={badge.imageUrl} alt="" />
         </div>

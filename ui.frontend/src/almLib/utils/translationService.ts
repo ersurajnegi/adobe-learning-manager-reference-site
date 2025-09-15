@@ -145,6 +145,20 @@ export function GetTranslationReplaced(
   return val.replace(/\{{(.+)\}}/g, repVal);
 }
 
+export function GetTranslationForStrings(
+  key: string,
+  translations: string,
+  params: Record<string, string | number | boolean>,
+  replaceAccountTerminology = false
+): Promise<string> {
+  const translationsJson = JSON.parse(translations);
+  let val = translationsJson[key];
+  if (replaceAccountTerminology) {
+    val = ReplaceAccountTerminology(val);
+  }
+  return interpolateTemplateAndMap(val, params);
+}
+
 export function interpolateTemplateAndMap(
   template: string,
   params: Record<string, string | number | boolean>

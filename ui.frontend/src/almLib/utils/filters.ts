@@ -170,6 +170,7 @@ export const filtersDefaultState: FilterState = {
     label: 'alm.catalog.card.catalogs.label.plural',
     list: [],
     isListDynamic: true,
+    canSearch: true,
   },
   skillLevel: {
     type: 'skillLevel',
@@ -377,20 +378,44 @@ export const getDefaultFiltersState = () => {
   return filtersDefault;
 };
 
+const getLabelForDynamicList = (item: any) => ({
+  labelToShow: item[0]?.label,
+  label: item[0]?.label,
+});
+
+const getLabelForStaticList = (item: any) => ({
+  labelToShow: GetTranslation(item[0]?.label, true),
+  label: item[0]?.label,
+});
+
+const getRawValueLabel = (value: any) => ({
+  labelToShow: value,
+  label: value,
+});
+
 export const getFilterLabel = (value: any, filter: FilterType) => {
-  const item = filter?.list?.filter((item: any) => item.value === value);
-  if (filter.type === FILTER.PRICE_RANGE) {
-    return {
-      labelToShow: value,
-      label: value,
-    };
+  const isCatalogs = filter?.type === FILTER.CATALOGS;
+  const isPriceRange = filter?.type === FILTER.PRICE_RANGE;
+
+  if (isPriceRange) {
+    return getRawValueLabel(value);
   }
-  return item && item.length
-    ? {
-        labelToShow: GetTranslation(item[0]?.label, true),
-        label: item[0]?.label,
-      }
-    : { label: '', labelToShow: '' };
+
+  const matchedFilterItem = filter?.list?.find((listItem: any) => listItem.value === value);
+
+  if (matchedFilterItem) {
+    const shouldUseDynamic = Boolean(filter?.isListDynamic || filter?.canSearch || isCatalogs);
+    const singleItemArray = [matchedFilterItem];
+    return shouldUseDynamic
+      ? getLabelForDynamicList(singleItemArray)
+      : getLabelForStaticList(singleItemArray);
+  }
+
+  if (isCatalogs) {
+    return getRawValueLabel(value);
+  }
+
+  return { label: '', labelToShow: '' };
 };
 
 export const canShowLevelsForProducts = (
@@ -454,6 +479,8 @@ export const searchFilterValue = async (query: string, type: string) => {
   const cancelToken =
     type === FILTER.SKILL_NAME
       ? API_REQUEST_CANCEL_TOKEN.SKILL_FILTER_SEARCH
+      : type === FILTER.CATALOGS
+      ? API_REQUEST_CANCEL_TOKEN.CATALOG_FILTER_SEARCH
       : API_REQUEST_CANCEL_TOKEN.TAG_FILTER_SEARCH;
   let response: any = await RestAdapter.get({
     url: `${baseApiUrl}/search`,

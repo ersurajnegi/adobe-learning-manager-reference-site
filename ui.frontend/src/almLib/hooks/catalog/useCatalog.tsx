@@ -39,6 +39,7 @@ import { PrimeEvent } from '../../utils/widgets/common';
 import { RestAdapter } from '../../utils/restAdapter';
 import { getALMConfig } from '../../utils/global';
 import { updateLOBookmark } from '../../components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper';
+import { JsonApiParse } from '../../utils/jsonAPIAdapter';
 // Removed updateLOBookmark import since it doesn't exist in lo-utils
 
 export const useCatalog = () => {
@@ -296,6 +297,39 @@ export const useCatalog = () => {
     [trainings, dispatch]
   );
 
+  const fetchCatalogData = async (catalogIds: string[]) => {
+    try {
+      const almConfig = getALMConfig();
+      const primeApiURL = almConfig.primeApiURL;
+      
+      // Build query parameters according to the API documentation
+      const queryParams: QueryParams = {
+        ids: catalogIds.join(','), // Multiple values separated by commas
+        'page[limit]': '10', // Max allowed is 10
+        'page[offset]': '0',
+        sort: 'name', // Default sorting
+      };
+
+      const apiOptions = {
+        url: `${primeApiURL}/catalogs`,
+        params: queryParams,
+        method: 'GET',
+      };
+
+      const response = await RestAdapter.get(apiOptions);
+
+      if (response) {
+        return JsonApiParse(response).catalogList;
+      }
+
+      return null;
+    } catch (error) {
+      console.error('Error fetching catalog data:', error);
+      return null;
+    }
+  };
+  
+
   return {
     trainings,
     updateLearningObject,
@@ -325,5 +359,6 @@ export const useCatalog = () => {
     updateFilterList,
     addBookmarkHandler,
     removeBookmarkHandler,
+    fetchCatalogData
   };
 };

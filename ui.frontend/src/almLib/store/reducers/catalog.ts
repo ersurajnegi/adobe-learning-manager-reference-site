@@ -44,6 +44,7 @@ import {
   LOAD_USER_SKILLS,
   UPDATE_SHOW_FILTER_LISTS,
   UPDATE_ALL_FILTERS,
+  UPDATE_SELECTED_CATALOGS,
 } from '../actions/catalog/actionTypes';
 import { ALL } from '../../utils/constants';
 import { AppEvents } from '../actions/appState';
@@ -120,6 +121,7 @@ export interface CatalogState {
   trainings: PrimeLearningObject[] | null;
   offlineTrainings: PrimeLearningObject[] | null;
   filterState: CatalogFilterState;
+  selectedCatalogs: { [id: string]: { id: string; name?: string } };
   sort: 'name' | 'date' | '-name' | '-date' | 'effectiveness' | 'rating' | '-rating' | 'dueDate';
   next: string;
   query: string;
@@ -504,6 +506,20 @@ const catalogs: Reducer<string, AnyAction> = (state: string | undefined, action:
   }
 };
 
+const selectedCatalogs: Reducer<{ [id: string]: { id: string; name?: string } }, AnyAction> = (
+  state: { [id: string]: { id: string; name?: string } } | undefined,
+  action: AnyAction
+) => {
+  switch (action.type) {
+    case UPDATE_SELECTED_CATALOGS:
+      return { ...(state || {}), ...(action.payload || {}) };
+    case CLEAR_ALL:
+      return {};
+    default:
+      return state || {};
+  }
+};
+
 const showFilterLists: Reducer<string, AnyAction> = (
   state: string | undefined,
   action: AnyAction
@@ -540,6 +556,7 @@ const catalog: Reducer<CatalogState, AnyAction> = combineReducers({
   offlineTrainings,
   sort,
   filterState,
+  selectedCatalogs,
   next,
   query,
   snippetType,

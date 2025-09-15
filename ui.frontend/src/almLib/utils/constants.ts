@@ -256,6 +256,14 @@ export const FILTER = {
   EXTENSION_OVERRIDES: 'extensionOverrides',
 };
 
+// Filter types that have dynamic search behavior and need special handling for
+// search/loading states across catalog filters UI.
+export const SEARCHED_FILTER_TYPES = new Set<string>([
+  FILTER.SKILL_NAME,
+  FILTER.TAG_NAME,
+  FILTER.CATALOGS,
+]);
+
 export const PRODUCT = 'product';
 export const ROLE = 'role';
 export const LEVEL = 'level';
@@ -300,6 +308,7 @@ export const API_REQUEST_CANCEL_TOKEN = {
   GET_TRAININGS: 'GET_TRAININGS',
   GET_CONTENT_MARKEPLACE_COUNT: 'GET_CONTENT_MARKEPLACE_COUNT',
   SKILL_FILTER_SEARCH: 'SKILL_FILTER_SEARCH',
+  CATALOG_FILTER_SEARCH: 'CATALOG_FILTER_SEARCH',
   TAG_FILTER_SEARCH: 'TAGE_FILTER_SEARCH',
 };
 

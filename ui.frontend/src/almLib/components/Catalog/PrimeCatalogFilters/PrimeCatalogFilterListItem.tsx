@@ -2,12 +2,13 @@ import { SearchField } from '@adobe/react-spectrum';
 import { GetTranslation } from '../../../utils/translationService';
 import styles from './PrimeCatalogFilters.module.css';
 import { ALMLoader } from '../../Common/ALMLoader';
-import { ALL, FILTER } from '../../../utils/constants';
+import { ALL, FILTER, SEARCHED_FILTER_TYPES } from '../../../utils/constants';
 import store from '../../../../store/APIStore';
 import PrimeCheckbox from './PrimeCheckBox';
 import { useMemo } from 'react';
 import React from 'react';
 import { useDeviceTypeContext } from '../../../contextProviders/DeviceContextProvider';
+
 
 const PrimeCatalogFilterListItem: React.FC<any> = React.memo((props: any) => {
   const { filter, searchFilters, updateFilters, clearFilterSearch, showNoResultsFound } = props;
@@ -37,7 +38,7 @@ const PrimeCatalogFilterListItem: React.FC<any> = React.memo((props: any) => {
 
     if (filter.canSearch) {
       isItemChecked = selectedItems[filterItem.value] || false;
-      if (filterType === FILTER.SKILL_NAME || filterType === FILTER.TAG_NAME) {
+      if (SEARCHED_FILTER_TYPES.has(filterType)) {
         isItemChecked = filterItem.checked;
       }
     }
@@ -55,10 +56,7 @@ const PrimeCatalogFilterListItem: React.FC<any> = React.memo((props: any) => {
   };
 
   const renderFilterListItems = () => {
-    if (
-      filter.isLoading &&
-      (filter.type === FILTER.SKILL_NAME || filter.type === FILTER.TAG_NAME)
-    ) {
+    if (filter.isLoading && SEARCHED_FILTER_TYPES.has(filter.type)) {
       return <ALMLoader classes={styles.loader} />;
     }
 

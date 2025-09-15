@@ -39,7 +39,7 @@ import { PrimeTrainingsContainer } from '../PrimeTrainingsContainer';
 import styles from './PrimeCatalogContainer.module.css';
 import { closeSuggestionsList } from '../../../store/actions/search/actions';
 import { useDispatch } from 'react-redux';
-import { PrimeAccount, PrimeLearningObject, PrimeUser } from '../../../models';
+import { PrimeAccount, PrimeCatalog, PrimeLearningObject, PrimeUser } from '../../../models';
 import { FILTER, JOB_AID_ID, JOBAID, LIST_VIEW, TILE_VIEW } from '../../../utils/constants';
 
 import ViewList from '@spectrum-icons/workflow/ViewList';
@@ -54,6 +54,7 @@ import { useDeviceTypeContext } from '../../../contextProviders/DeviceContextPro
 import { useDialog } from '../../../contextProviders/ALMDialogContextProvider';
 import { ALMDialog, ALMDialogHeader } from '../../ALMDialog';
 import store from '../../../../store/APIStore';
+import { State } from '../../../store/state';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
 import { getInitialView, splitStringIntoArray } from '../../../utils/catalog';
 import { getFilterLabel } from '../../../utils/filters';
@@ -89,6 +90,7 @@ const PrimeCatalogContainer = (props: any) => {
     updateFilterList,
     addBookmarkHandler,
     removeBookmarkHandler,
+    fetchCatalogData,
   } = useCatalog();
   const { formatMessage } = useIntl();
 
@@ -119,7 +121,8 @@ const PrimeCatalogContainer = (props: any) => {
   } = metaData || {};
   const searchQuery = correctedQuery || query || '';
 
-  const currentSelectedSortFromStore = store.getState().catalog.sort;
+  const storeState = store.getState();
+  const currentSelectedSortFromStore = storeState.catalog.sort;
   const sortOptions = getAvailableSortOptions(user?.account as PrimeAccount, GetTranslation);
 
   useEffect(() => {
@@ -135,12 +138,44 @@ const PrimeCatalogContainer = (props: any) => {
     setPageHeader(pageHeaderTitle);
   }, [query, props.heading, formalResultsCount]);
 
+  const fetchMissingCatalogData = async (chunksOfMissingCatalogIds: string[][]) => {
+    for (const chunk of chunksOfMissingCatalogIds) {
+      const list = await fetchCatalogData(chunk);
+      if (list && list.length) {
+        const idToName: { [id: string]: { id: string; name?: string } } = {};
+        list.forEach((c: any) => (idToName[String(c.id)] = { id: String(c.id), name: c.name }));
+        store.dispatch({ type: 'UPDATE_SELECTED_CATALOGS', payload: idToName });
+      }
+    }
+  };
+
   useEffect(() => {
     const defaultSortOption = sortOptions?.defaultOption;
     dispatch(updateSortOrder(defaultSortOption));
     if (params && params[JOB_AID_ID]) {
       document.addEventListener(PrimeEvent.ALM_TRAININGS_LOADED, handleJobAidParam);
     }
+    // On first render, if selected catalog IDs are not present in the first 100,
+    // fetch their names in batches of 10 and update persistent map
+    try {
+      const state: State = store.getState() as State;
+      const selectedCatalogIds = (state.catalog.filterState.catalogs as string || '')
+        .split(',')
+        .filter(Boolean);
+      const initialList = (catalogAttributes?.catalogs?.list || []).map((i: any) =>
+        String(i.value)
+      );
+      const missingCatalogIds = selectedCatalogIds.filter(
+        (id: string) => !initialList.includes(id)
+      );
+      if (missingCatalogIds.length) {
+        const chunksOfMissingCatalogIds: string[][] = [];
+        for (let i = 0; i < missingCatalogIds.length; i += 10) {
+          chunksOfMissingCatalogIds.push(missingCatalogIds.slice(i, i + 10));
+        }
+        fetchMissingCatalogData(chunksOfMissingCatalogIds);
+      }
+    } catch {}
   }, []);
 
   const handleJobAidParam = () => {
@@ -170,9 +205,9 @@ const PrimeCatalogContainer = (props: any) => {
           if (filterType) {
             const filters = queryParams[qp];
             const filtersArr = splitStringIntoArray(filters);
-            if (filterType.canSearch) {
+            if (filterType.canSearch && filterType.type !== FILTER.CATALOGS) {
               const filterStateFromStore: { [key: string]: boolean } =
-                store.getState().catalog.filterState[filterType.type as never];
+                storeState.catalog.filterState[filterType.type as never];
               let selectedFilterFromState = deviceContext.isDesktop
                 ? { ...filterStateFromStore }
                 : {
@@ -188,6 +223,28 @@ const PrimeCatalogContainer = (props: any) => {
                     label: key,
                     filterType: qp,
                     checked: value,
+                  });
+                }
+              });
+            } else if (filterType.type === FILTER.CATALOGS) {
+              // Build selected catalog filters from Redux state
+              // - The store keeps selected catalog IDs as a CSV string in filterState.catalogs
+              // - Cross-reference IDs with the persistent selectedCatalogs map to retrieve names for display
+              const catalogsFromStore: string = storeState.catalog.filterState.catalogs;
+              const selectedCatalogIds = catalogsFromStore
+                ? splitStringIntoArray(catalogsFromStore)
+                : [];
+              const persistentCatalogs = storeState.catalog.selectedCatalogs || {};
+              selectedCatalogIds.forEach((id: string) => {
+                const persisted = persistentCatalogs[id];
+                if (persisted && (persisted.name || persisted.id)) {
+                  // Use catalog name when available; fall back to ID
+                  selectedFilters.push({
+                    checked: true,
+                    filterType: qp,
+                    labelToShow: persisted.name || persisted.id,
+                    label: persisted.name || persisted.id,
+                    data: { id },
                   });
                 }
               });

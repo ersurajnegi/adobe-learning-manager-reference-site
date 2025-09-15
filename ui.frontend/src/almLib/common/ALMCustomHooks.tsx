@@ -61,6 +61,7 @@ import APIServiceInstance from './APIService';
 import ICustomHooks from './ICustomHooks';
 import { defaultCartValues } from '../utils/lo-utils';
 import { GetTranslation } from '../utils/translationService';
+import { updateSelectedCatalogs } from '../store/actions/catalog/action';
 
 export const DEFAULT_PAGE_LIMIT = 9;
 const DEFUALT_LO_INCLUDE =

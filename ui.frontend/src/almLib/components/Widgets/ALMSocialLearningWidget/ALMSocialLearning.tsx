@@ -27,7 +27,7 @@ import {
 
 import { useSocialLearning } from '../../../hooks/widgets/socialLearning/useSocialLearning';
 import { useIntl } from 'react-intl';
-import { getALMObject, getWidgetConfig } from '../../../utils/global';
+import { getALMConfig, getALMObject, getWidgetConfig } from '../../../utils/global';
 import { DEFAULT_USER_AVATAR, DELETED } from '../../../utils/constants';
 import { useEffect, useState, ReactNode } from 'react';
 import { ALMImage } from '../../Common/ALMImage';
@@ -86,7 +86,8 @@ const ALMSocialLearning = (props: any) => {
 
   function isSocialLinkDisabled() {
     const config = getWidgetConfig();
-    return config?.disableLinks || config?.disableSocialWidgetLink;
+    const isMobileWeb = getALMConfig().learnerMobileApp;
+    return config?.disableLinks || config?.disableSocialWidgetLink || isMobileWeb;
   }
 
   function onExploreClick() {

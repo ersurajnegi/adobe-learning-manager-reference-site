@@ -5,7 +5,8 @@
   width: 100%;
   position: absolute;
   z-index: -1;
-  background: var(--prime-color-nc1);
+  /* background: var(--prime-color-nc1); */
+  background: var(--prime-color-white);
   height: 70px;
 }
 

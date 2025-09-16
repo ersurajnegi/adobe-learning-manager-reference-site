@@ -140,7 +140,7 @@ const ALMSocialLearning = (props: any) => {
   };
 
   const processMentions = (post: any, text: string, users: PrimeUser[]): ReactNode[] => {
-    const mentionRegex = /@\[(user|usergroup):(\d+)\]/g;
+    const mentionRegex = /@\[(user|usergroup):(-1|\d+)\]/g;
     const parts: ReactNode[] = [];
     let lastIndex = 0;
     let match;

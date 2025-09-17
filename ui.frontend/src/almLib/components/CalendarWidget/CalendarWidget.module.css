@@ -251,7 +251,6 @@
   height: 100%;
   padding: 0;
   margin: 0;
-  scrollbar-color: var(--prime-color-neutral-3) transparent;
 }
 
 .detailBody:hover::-webkit-scrollbar-thumb {

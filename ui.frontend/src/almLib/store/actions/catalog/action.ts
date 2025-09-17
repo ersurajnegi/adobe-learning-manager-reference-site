@@ -127,9 +127,9 @@ export const updateCatalogsFilter = (payload: any): AnyAction => ({
   payload,
 });
 
-export const updateSelectedCatalogs = (
-  payload: { [id: string]: { id: string; name?: string } }
-): AnyAction => ({
+export const updateSelectedCatalogs = (payload: {
+  [id: string]: { id: string; name?: string };
+}): AnyAction => ({
   type: UPDATE_SELECTED_CATALOGS,
   payload,
 });

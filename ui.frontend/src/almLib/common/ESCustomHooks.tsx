@@ -295,6 +295,12 @@ class ESCustomHooks implements ICustomHooks {
       return ALMCustomHooksInstance.deleteDiscussion(loId, discussionPostId);
     }
   }
+  async getCatalogsByIds(catalogIds: string[]): Promise<any[] | null> {
+    if (isUserLoggedIn()) {
+      return ALMCustomHooksInstance.getCatalogsByIds(catalogIds);
+    }
+    return null;
+  }
 }
 
 const ESCustomHooksInstance = new ESCustomHooks();

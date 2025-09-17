@@ -11,6 +11,7 @@ governing permissions and limitations under the License.
 */
 import { useCallback, useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import store from '../../../store/APIStore';
 import APIServiceInstance from '../../common/APIService';
 import {
   PrimeLearningObject,
@@ -301,7 +302,7 @@ export const useCatalog = () => {
     try {
       const almConfig = getALMConfig();
       const primeApiURL = almConfig.primeApiURL;
-      
+
       // Build query parameters according to the API documentation
       const queryParams: QueryParams = {
         ids: catalogIds.join(','), // Multiple values separated by commas
@@ -328,7 +329,37 @@ export const useCatalog = () => {
       return null;
     }
   };
-  
+
+  const hydrateSelectedCatalogs = useCallback(async () => {
+    try {
+      const state: State = store.getState() as State;
+      const selectedCatalogIds = ((state.catalog.filterState.catalogs as string) || '')
+        .split(',')
+        .filter(Boolean)
+        .map((id: string) => String(id));
+      if (!selectedCatalogIds.length) return;
+
+      const initialList = (catalogAttributes?.catalogs?.list || []).map((i: any) =>
+        String(i.value)
+      );
+      const missingCatalogIds = selectedCatalogIds.filter(
+        (id: string) => !initialList.includes(id)
+      );
+      if (!missingCatalogIds.length) return;
+
+      for (let i = 0; i < missingCatalogIds.length; i += 10) {
+        const chunk = missingCatalogIds.slice(i, i + 10);
+        const list = await fetchCatalogData(chunk);
+        if (list && list.length) {
+          const idToName: { [id: string]: { id: string; name?: string } } = {};
+          list.forEach((c: any) => (idToName[String(c.id)] = { id: String(c.id), name: c.name }));
+          dispatch({ type: 'UPDATE_SELECTED_CATALOGS', payload: idToName });
+        }
+      }
+    } catch {
+      console.error('Error hydrating selected catalogs');
+    }
+  }, [catalogAttributes, dispatch]);
 
   return {
     trainings,
@@ -359,6 +390,7 @@ export const useCatalog = () => {
     updateFilterList,
     addBookmarkHandler,
     removeBookmarkHandler,
-    fetchCatalogData
+    fetchCatalogData,
+    hydrateSelectedCatalogs,
   };
 };

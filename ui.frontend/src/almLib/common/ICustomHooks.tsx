@@ -71,4 +71,5 @@ export default interface ICustomHooks {
   loadMoreDiscussion(url: string): Promise<JsonApiResponse | undefined>;
   postDiscussion(trainingId: string, body: Object): Promise<JsonApiResponse | undefined>;
   deleteDiscussion(loId: string, discussionPostId: string): Promise<unknown | null>;
+  getCatalogsByIds(catalogIds: string[]): Promise<any[] | null>;
 }

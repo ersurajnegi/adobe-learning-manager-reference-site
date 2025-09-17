@@ -90,7 +90,7 @@ const PrimeCatalogContainer = (props: any) => {
     updateFilterList,
     addBookmarkHandler,
     removeBookmarkHandler,
-    fetchCatalogData,
+    hydrateSelectedCatalogs,
   } = useCatalog();
   const { formatMessage } = useIntl();
 
@@ -138,44 +138,14 @@ const PrimeCatalogContainer = (props: any) => {
     setPageHeader(pageHeaderTitle);
   }, [query, props.heading, formalResultsCount]);
 
-  const fetchMissingCatalogData = async (chunksOfMissingCatalogIds: string[][]) => {
-    for (const chunk of chunksOfMissingCatalogIds) {
-      const list = await fetchCatalogData(chunk);
-      if (list && list.length) {
-        const idToName: { [id: string]: { id: string; name?: string } } = {};
-        list.forEach((c: any) => (idToName[String(c.id)] = { id: String(c.id), name: c.name }));
-        store.dispatch({ type: 'UPDATE_SELECTED_CATALOGS', payload: idToName });
-      }
-    }
-  };
-
   useEffect(() => {
     const defaultSortOption = sortOptions?.defaultOption;
     dispatch(updateSortOrder(defaultSortOption));
     if (params && params[JOB_AID_ID]) {
       document.addEventListener(PrimeEvent.ALM_TRAININGS_LOADED, handleJobAidParam);
     }
-    // On first render, if selected catalog IDs are not present in the first 100,
-    // fetch their names in batches of 10 and update persistent map
-    try {
-      const state: State = store.getState() as State;
-      const selectedCatalogIds = (state.catalog.filterState.catalogs as string || '')
-        .split(',')
-        .filter(Boolean);
-      const initialList = (catalogAttributes?.catalogs?.list || []).map((i: any) =>
-        String(i.value)
-      );
-      const missingCatalogIds = selectedCatalogIds.filter(
-        (id: string) => !initialList.includes(id)
-      );
-      if (missingCatalogIds.length) {
-        const chunksOfMissingCatalogIds: string[][] = [];
-        for (let i = 0; i < missingCatalogIds.length; i += 10) {
-          chunksOfMissingCatalogIds.push(missingCatalogIds.slice(i, i + 10));
-        }
-        fetchMissingCatalogData(chunksOfMissingCatalogIds);
-      }
-    } catch {}
+    // Hydrate selected catalog names (IDs not present in initial list)
+    hydrateSelectedCatalogs();
   }, []);
 
   const handleJobAidParam = () => {

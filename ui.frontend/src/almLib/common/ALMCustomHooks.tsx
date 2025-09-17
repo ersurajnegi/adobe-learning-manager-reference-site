@@ -577,6 +577,30 @@ class ALMCustomHooks implements ICustomHooks {
       },
     };
   }
+  async getCatalogsByIds(catalogIds: string[]): Promise<any[] | null> {
+    try {
+      const primeApiURL = this.primeApiURL;
+      const queryParams: QueryParams = {
+        ids: catalogIds.join(','),
+        'page[limit]': '10',
+        'page[offset]': '0',
+        sort: 'name',
+      };
+      const apiOptions = {
+        url: `${primeApiURL}/catalogs`,
+        params: queryParams,
+        method: 'GET',
+      };
+      const response = await RestAdapter.get(apiOptions);
+      if (response) {
+        return JsonApiParse(response).catalogList;
+      }
+      return null;
+    } catch (error) {
+      console.error('Error fetching catalog data:', error);
+      return null;
+    }
+  }
   async loadMoreBadges(url: string) {
     const response = await RestAdapter.get({
       url,

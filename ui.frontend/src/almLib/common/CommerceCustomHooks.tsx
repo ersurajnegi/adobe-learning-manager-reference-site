@@ -491,6 +491,12 @@ class CommerceCustomHooks implements ICustomHooks {
       return ALMCustomHooksInstance.deleteDiscussion(loId, discussionPostId);
     }
   }
+  async getCatalogsByIds(catalogIds: string[]): Promise<any[] | null> {
+    if (isUserLoggedIn()) {
+      return ALMCustomHooksInstance.getCatalogsByIds(catalogIds);
+    }
+    return null;
+  }
 }
 
 const CommerceCustomHooksInstance = new CommerceCustomHooks();

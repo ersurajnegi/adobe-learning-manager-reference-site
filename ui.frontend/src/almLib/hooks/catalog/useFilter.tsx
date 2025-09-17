@@ -74,8 +74,7 @@ const FILTER_TYPE_TO_LIST_TYPE: { [key: string]: string } = {
 // - For other types, the store already has a boolean map; fall back to {}
 const getSelectedItemsFromStore = (filterType: string): { [key: string]: boolean } => {
   if (filterType === FILTER.CATALOGS) {
-    const catalogsString =
-      (store.getState().catalog.filterState.catalogs as string) || '';
+    const catalogsString = (store.getState().catalog.filterState.catalogs as string) || '';
     const map: { [key: string]: boolean } = {};
     catalogsString
       .split(',')

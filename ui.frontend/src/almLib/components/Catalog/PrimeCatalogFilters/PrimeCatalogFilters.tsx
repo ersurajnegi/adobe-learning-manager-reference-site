@@ -294,12 +294,13 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
   const renderAllFilters = () => {
     return filterOrder.map((filterType: string) => {
       const filter = filterState[filterType];
+      const noOfValuesToDisplay = 1;
       if (!filter) {
         return null;
       }
       if (filterType === FILTER.CATALOGS) {
         const isFilterListEmpty = !filter?.list || filter.list?.length === 0;
-        return renderFilterList(filter, 1, isFilterListEmpty);
+        return renderFilterList(filter, noOfValuesToDisplay, isFilterListEmpty);
       }
       if (filterType === FILTER.LEVELS) {
         if (canShowLevelsForProducts(account, filterState)) {
@@ -312,11 +313,11 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
       }
       if (filterType === FILTER.SKILL_NAME) {
         const isFilterListEmpty = !filter?.list || filter.list?.length === 0;
-        return renderFilterList(filter, 1, isFilterListEmpty);
+        return renderFilterList(filter, noOfValuesToDisplay, isFilterListEmpty);
       }
       if (filterType === FILTER.TAG_NAME) {
         const isFilterListEmpty = !filter?.list || filter.list?.length === 0;
-        return renderFilterList(filter, 1, isFilterListEmpty);
+        return renderFilterList(filter, noOfValuesToDisplay, isFilterListEmpty);
       }
       if (filterType === FILTER.LEARNER_STATE) {
         if (isLoggedIn) {

@@ -9,7 +9,6 @@ import { useMemo } from 'react';
 import React from 'react';
 import { useDeviceTypeContext } from '../../../contextProviders/DeviceContextProvider';
 
-
 const PrimeCatalogFilterListItem: React.FC<any> = React.memo((props: any) => {
   const { filter, searchFilters, updateFilters, clearFilterSearch, showNoResultsFound } = props;
 

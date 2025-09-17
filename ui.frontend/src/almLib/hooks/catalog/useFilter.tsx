@@ -421,7 +421,7 @@ export const useFilter = (props?: any) => {
       ? getSelectedItemsFromStore(type)
       : getSelectedOptionsForMobile(type);
     const response = await searchFilterValue(query, FILTER_TYPE_TO_API_PARAM[type]);
-    const listType = FILTER_TYPE_TO_LIST_TYPE[type] || 'tagList';
+    const listType = FILTER_TYPE_TO_LIST_TYPE[type];
     const list = response
       ? (response as any)[listType]?.map((item: any) =>
           buildListItem(type, item, selectedItemsFromStore)

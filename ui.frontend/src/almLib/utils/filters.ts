@@ -464,7 +464,7 @@ export const canResetLevelsFilter = (prlCriteria: PRLCriteria, filterState: any)
 };
 
 const FILTER_SEARCH_PAGE_LIMIT = 10;
-const getCancelTokenForFilterType = (type: string): string => {
+const getCancelFilterType = (type: string): string => {
   if (type === FILTER.SKILL_NAME) return API_REQUEST_CANCEL_TOKEN.SKILL_FILTER_SEARCH;
   if (type === FILTER.CATALOGS) return API_REQUEST_CANCEL_TOKEN.CATALOG_FILTER_SEARCH;
   return API_REQUEST_CANCEL_TOKEN.TAG_FILTER_SEARCH;
@@ -481,7 +481,7 @@ export const searchFilterValue = async (query: string, type: string) => {
     highlightResults: false,
   };
   params.query = query;
-  const cancelToken = getCancelTokenForFilterType(type);
+  const cancelToken = getCancelFilterType(type);
   let response: any = await RestAdapter.get({
     url: `${baseApiUrl}/search`,
     params: params,

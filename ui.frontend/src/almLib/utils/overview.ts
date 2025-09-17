@@ -111,7 +111,9 @@ export const checkLoResourceForModuleLocking = (
         return true;
       }
 
-      return isNonBlockingChecklistModule(prevResource);
+      if(isNonBlockingChecklistModule(prevResource)) {
+        return false;
+      }
     }
   }
   return true;

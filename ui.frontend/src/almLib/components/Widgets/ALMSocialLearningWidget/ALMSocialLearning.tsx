@@ -154,7 +154,8 @@ const ALMSocialLearning = (props: any) => {
       const [fullMatch, type, id] = match;
       const user = users.find(u => u.id.toString() === id);
 
-      if (user) {
+      // Addding username check.. as Proxy object has relationships but not included objects
+      if (user && user.name && user.state === 'ACTIVE') {
         // Add clickable mention link
         parts.push(
           <a

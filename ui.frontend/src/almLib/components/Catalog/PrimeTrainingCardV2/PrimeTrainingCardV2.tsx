@@ -191,7 +191,6 @@ const PrimeTrainingCardV2: React.FC<{
   const [loadingType, setLoadingType] = useState('');
   const [showEnrolledButton, setShowEnrolledButton] = useState(false);
   const [enrollErrorMssage, setEnrollErrorMssage] = useState('');
-  const [jobAidDownloadUrl, setJobAidDownloadUrl] = useState('');
 
   const [showEffectivenessDialog, setShowEffectivenessDialog] = useState<boolean>(false);
   const [showExtraActions, setExtraActions] = useState<boolean>(false);
@@ -202,9 +201,7 @@ const PrimeTrainingCardV2: React.FC<{
   const isJobAid = training.loType === JOBAID;
   const classForAddOrRemoveFromList = loadingType === LOADING_TYPE.enroll ? styles.hidden : '';
   const actionButtonId = `actionButton-${name}-${widget?.type || ''}`;
-  const showSkillsInCPNEW =
-    account?.recommendationAccountType === CPENEW && !account?.prlCriteria.enabled;
-
+  const isRatingEffectivenessEnabled = showRating || showEffectivenessIndex;
   const templateConfig = JSON.parse(account?.templatesConfig || '{}') as PrimeTemplateConfig;
 
   const {
@@ -223,18 +220,7 @@ const PrimeTrainingCardV2: React.FC<{
   const formatLabel = useMemo(() => {
     return format ? GetTranslation(`${formatMap[format]}`, true) : '';
   }, [format]);
-
-  const showDownloadButtonForJobAid = useMemo(() => {
-    if (isJobAid) {
-      const trainingJobAidResource = training.instances[0]?.loResources[0]?.resources?.[0];
-      if (trainingJobAidResource) {
-        const downloadUrl = trainingJobAidResource.downloadUrl;
-        const jobAidContentType = trainingJobAidResource.contentType;
-        setJobAidDownloadUrl(downloadUrl);
-        return isJobAid && jobAidContentType !== OTHER && downloadUrl;
-      }
-    }
-  }, [training]);
+  const isTrainingDownloadable = training.downloadable;
   const dueDateorPublishedDate = useMemo(() => {
     let translationKey = 'alm.card.published.date';
     let dateText =
@@ -454,7 +440,7 @@ const PrimeTrainingCardV2: React.FC<{
       } else if (recoReason && !enableAnnouncementRecoUGWLink) {
         return getRecoReasonTemplate();
       } else {
-        return null;
+        return <div className={styles.recoContainer}></div>;
       }
     }
     return recoReason ? getRecoReasonTemplate() : '';
@@ -473,6 +459,7 @@ const PrimeTrainingCardV2: React.FC<{
           className={styles.skillName}
           id={id}
           data-automationid={id}
+          title={value}
           {...(ariaLabel ? { 'aria-label': ariaLabel } : {})}
         >
           {value}
@@ -481,7 +468,7 @@ const PrimeTrainingCardV2: React.FC<{
     );
   };
   const getSkillsOrPRLContainer = () => {
-    if (showSkills && showSkillsInfo) {
+    if (showSkills) {
       const skill = skillNames ? splitStringIntoArray(skillNames)[0] : '';
       const skillLabel = `${GetTranslation('alm.catalog.filter.skills.label', true)}: ${skill}`;
       if (skill) {
@@ -490,7 +477,8 @@ const PrimeTrainingCardV2: React.FC<{
     }
     if (showPRLInfo && checkIfRecoOrCPENEWDiscoveryStrip(widget!, account)) {
       const [firstParameterId] = recommendationList;
-      if (showSkillsInCPNEW) {
+      const { recommendationAccountType, prlCriteria } = account;
+      if (recommendationAccountType === CPENEW && !prlCriteria.enabled) {
         let skill = skillNames ? splitStringIntoArray(skillNames)[0] : '';
         if (
           widget?.type === WidgetTypeNew.DISCOVERY_RECO ||
@@ -776,9 +764,8 @@ const PrimeTrainingCardV2: React.FC<{
     //If not enrolled, then enroll and download
     try {
       await handleJobAidEnroll();
-      if (jobAidDownloadUrl) {
-        downloadFile(jobAidDownloadUrl);
-      }
+      const resourceLocation = (await fetchJobAidResource(training, true));
+      downloadFile(resourceLocation);
     } catch (error) {
       almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);
     }
@@ -917,8 +904,12 @@ const PrimeTrainingCardV2: React.FC<{
             style={{ ...cardBgStyle }}
             data-automationid={`${name}-imageContainer`}
           >
-            {enrollment && !showActionButton && (
-              <div className={styles.enrolledTag} data-automationid={`${name}-enrolledTag`}>
+            {enrollment && !showEnrollAction && (
+              <div
+                className={styles.enrolledTag}
+                aria-label={GetTranslation('alm.catalog.filter.enrolled')}
+                data-automationid={`${name}-enrolledTag`}
+              >
                 {GetTranslation('alm.catalog.filter.enrolled')}
               </div>
             )}
@@ -929,7 +920,7 @@ const PrimeTrainingCardV2: React.FC<{
             )}
             {showPrice && (
               <div
-                className={`${styles.loFormat} ${formatLabel ? styles.price : ''}`}
+                className={`${styles.loFormat} ${showFormatInfo && formatLabel ? styles.price : ''}`}
                 data-automationid={`${name}-price`}
               >
                 {getFormattedPrice(training.price)}
@@ -997,13 +988,13 @@ const PrimeTrainingCardV2: React.FC<{
         >
           {/* SKILLS Row starts */}
           {/* To deal with skills appearing in the PRL strip. */}
-          {((showPRLInfo && !showSkillsInCPNEW) || showSkillsInfo || showRatingInfo) && (
+          {(showSkillsInfo || (showRatingInfo && isRatingEffectivenessEnabled)) && (
             <div
               className={styles.skillsContainer}
               data-automationid={`${name}-skillsRatingContainer`}
             >
               <div className={styles.skills} data-automationid={`${name}-skillsContainer`}>
-                {getSkillsOrPRLContainer()}
+                {showSkillsInfo && getSkillsOrPRLContainer()}
               </div>
               {showRatingInfo && showRating && ratingTemplate}
               {showRatingInfo && showEffectivenessIndex && getEffectivenessIndexTemplate()}
@@ -1022,9 +1013,9 @@ const PrimeTrainingCardV2: React.FC<{
               onClick={handleClickWithDisableCheck(cardClickHandler)}
               aria-label={`${trainingTypeLabel}, ${name}`}
             >
-              {name}
+              <span title={name}>{name}</span>
             </a>
-            {isJobAid && jobAidIconTemplate()}
+            {showAddToMyLearningAction && isJobAid && jobAidIconTemplate()}
             {showAddToMyLearningAction && !isJobAid && !enrollment && getIconTemplate()}
             {showSaveAction && showBookmarkHTML()}
           </div>
@@ -1085,7 +1076,7 @@ const PrimeTrainingCardV2: React.FC<{
                     {GetTranslation('alm.jobAid.view.button')}
                   </button>
                 )}
-                {(showDownloadButtonForJobAid || showDontRecommend) && (
+                {(isTrainingDownloadable || showDontRecommend) && (
                   <button
                     className={styles.showExtraOptions}
                     onClick={handleClickWithDisableCheck(toggleExtraActions)}
@@ -1119,7 +1110,7 @@ const PrimeTrainingCardV2: React.FC<{
                         </span>
                       </button>
                     )}
-                    {showDownloadButtonForJobAid && (
+                    {isTrainingDownloadable && (
                       <button
                         title={downloadLabel}
                         onClick={handleClickWithDisableCheck(handleClickForJobAidDownload)}

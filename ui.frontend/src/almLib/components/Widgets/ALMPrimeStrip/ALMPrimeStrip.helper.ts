@@ -38,17 +38,29 @@ export function showDontRecommend(widget: Widget, account: PrimeAccount): boolea
 }
 
 export function showSkills(widget: Widget): boolean {
-  if (WidgetType?.COURSES_AND_PATHS?.includes((widget.widgetRef as any)!)) {
-    return true;
-  }
-  return [
-    WidgetTypeNew.MYLEARNING,
-    WidgetTypeNew.BOOKMARKS,
-    WidgetTypeNew.ADMIN_RECO,
-    WidgetTypeNew.DISCOVERY_RECO,
-    WidgetTypeNew.AOI_RECO,
-    WidgetTypeNew.TRENDING_RECO,
-  ].includes(widget.type!);
+  // Check 1: Based on widget.widgetRef
+  const isSkillEnabledByWidgetRef = () => {
+    const widgetRef = widget.widgetRef as any;
+    return (
+      WidgetType?.COURSES_AND_PATHS?.includes(widgetRef) ||
+      WidgetType?.MYLEARNING?.includes(widgetRef)
+    );
+  };
+
+  // Check 2: Based on widget.type
+  const isSkillEnabledByWidgetType = () => {
+    const skillEnabledWidgetTypes = [
+      WidgetTypeNew.MYLEARNING,
+      WidgetTypeNew.BOOKMARKS,
+      WidgetTypeNew.ADMIN_RECO,
+      WidgetTypeNew.DISCOVERY_RECO,
+      WidgetTypeNew.AOI_RECO,
+      WidgetTypeNew.TRENDING_RECO,
+    ];
+    return skillEnabledWidgetTypes.includes(widget.type!);
+  };
+
+  return isSkillEnabledByWidgetRef() || isSkillEnabledByWidgetType();
 }
 
 export function showPRLInfo(widget: Widget): boolean {

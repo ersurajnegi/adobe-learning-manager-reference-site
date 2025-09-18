@@ -198,7 +198,7 @@ export const useALMCategoryWidget = (widget: Widget) => {
       parsedResponse.recommendationList ||
       parsedResponse.recommendationRoleList ||
       parsedResponse.recommendationProductList ||
-      parsedResponse.catalogList?.filter(item => !item.isDefault) ||
+      parsedResponse.catalogList ||
       [];
 
     setState(prevState => ({

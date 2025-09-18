@@ -31,6 +31,7 @@ import { getFormattedPrice } from '../../../utils/price';
 import { useMemo } from 'react';
 import { checkIsEnrolled } from '../../../utils/overview';
 import { getFormattedDataFromIndex } from '../../../utils/global';
+import { formatSingleTimeWithTimezone } from '../../../utils/timezoneUtils';
 
 const PrimeInstanceCardMobile = (props: any) => {
   const {
@@ -66,7 +67,7 @@ const PrimeInstanceCardMobile = (props: any) => {
   } = props;
   const { formatMessage } = useIntl();
 
-  const user = useUserContext() || {};
+  const { user } = useUserContext() || {};
 
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
 
@@ -105,6 +106,8 @@ const PrimeInstanceCardMobile = (props: any) => {
   const getLanguageText = () => {
     return languageText(instanceLanguage, styles);
   };
+
+  const { timezoneDisplay } = formatSingleTimeWithTimezone(startDate, user, locale, user?.account);
 
   return (
     <View
@@ -233,6 +236,15 @@ const PrimeInstanceCardMobile = (props: any) => {
                   </span>
                 </Text>
               </Flex>
+              {timezoneDisplay ? (
+                <Flex direction="row" justifyContent="end" alignItems="center">
+                  <Text>
+                    <span className={styles.timezoneDisplay} title={timezoneDisplay}>
+                      {timezoneDisplay}
+                    </span>
+                  </Text>
+                </Flex>
+              ) : null}
               <Divider size="S" />
             </>
           )}

@@ -69,6 +69,7 @@ export interface PrimeAccount {
   shouldPreReqConsiderPassStatus: boolean;
   templatesEnabled: boolean;
   templatesConfig?: string;
+  searchEnrolledChildLo?: boolean;
 }
 
 export interface CssInjection {
@@ -461,10 +462,7 @@ export interface PrimeLearningObject {
   snippets: PrimeSearchSnippet[];
   gracePeriod: number;
   modulesMandatory: boolean;
-  // price?: {
-  //   currency: string;
-  //   value: number;
-  // };
+  downloadable:boolean;
 }
 
 export interface PrimeLearningObjectInstance {

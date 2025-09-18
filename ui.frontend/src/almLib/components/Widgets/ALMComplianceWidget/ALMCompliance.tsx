@@ -46,6 +46,8 @@ import { useWidgetLayout, UseWidgetLayoutReturn } from '../../../hooks/widgets/u
 import ALMWidgetLoader from '../../CustomPages/ALMWidgetLoader/ALMWidgetLoader';
 import ALMWidgetInspectMode from '../../CustomPages/ALMWidgetInspectMode/ALMWidgetInspectMode';
 import { useWidgetInspectMode } from '../../../hooks/customPages/useALMInspectMode';
+import { SendMessageToParent } from '../../../utils/widgets/base/EventHandlingBase';
+import { ALM_LEARNER_UPDATE_URL } from '../../../utils/constants';
 
 export const COMPLIANCE_WIDGET_NAME = 'compliance-widget';
 
@@ -300,9 +302,22 @@ const ALMCompliance = (props: any) => {
   };
 
   function handleClickOnSessions(enrollment: PrimeLearningObjectInstanceEnrollment) {
-    if (!isComplianceLinkDisabled()) {
-      getALMObject().navigateFromComplianceWidget(enrollment);
+    if (isComplianceLinkDisabled()) {
+      return;
     }
+    if (isCustomPage) {
+      SendMessageToParent(
+        {
+          origin: window.origin,
+          id: enrollment.learningObject.id,
+          instanceId: enrollment.loInstance.id,
+          type: ALM_LEARNER_UPDATE_URL,
+        },
+        '*'
+      );
+      return;
+    }
+    getALMObject().navigateFromComplianceWidget(enrollment);
   }
 
   useEffect(() => {
@@ -716,7 +731,7 @@ const ALMCompliance = (props: any) => {
     if (!hasEmptyEnrollmentList) {
       return renderComplianceDonut();
     }
-  }, [complianceData, allEnrollmentsData, containerWidth, widgetId]);
+  }, [complianceData, allEnrollmentsData, containerWidth, widgetId, renderComplianceDonut]);
 
   function renderComplianceDonut() {
     const complianceDataObject = Object.values(complianceData);

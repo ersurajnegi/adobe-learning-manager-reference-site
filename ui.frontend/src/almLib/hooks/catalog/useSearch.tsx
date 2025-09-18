@@ -23,6 +23,7 @@ import {
   getQueryParamsFromUrl,
   getWindowObject,
   updateURLParams,
+  isBookmarksEnabled
 } from '../../utils/global';
 import { QueryParams, RestAdapter } from '../../utils/restAdapter';
 import { MOBILE_SCREEN_WIDTH } from '../../utils/constants';
@@ -55,6 +56,10 @@ export const useSearch = () => {
     debounce((text: string, autoCorrectMode = true) => {
       let trimmedText = text.trim();
       if (trimmedText.length === 0) return;
+      // If bookmarks is enabled and we're performing a search, remove bookmarks from URL
+      if (isBookmarksEnabled()) {
+        updateURLParams({ bookmarks: "" });
+      }
       //NEED to check for autoCorrect here
       updateURLParams({ searchText: trimmedText, autoCorrectMode });
       if (trimmedText.length >= DEFAULT_MIN_LENGTH) {

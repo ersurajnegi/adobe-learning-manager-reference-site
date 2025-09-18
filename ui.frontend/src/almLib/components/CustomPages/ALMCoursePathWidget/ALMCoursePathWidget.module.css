@@ -71,3 +71,8 @@ governing permissions and limitations under the License.
 .coursePathWidgetContainer {
   position: relative;
 }
+
+.loadingContainerSection {
+  height: 220px;
+  width: 100%;
+}

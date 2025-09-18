@@ -26,6 +26,7 @@ import { CalculateIfTablet } from '../utils/widgets/utils';
 import { UPDATE_LO_ERROR } from '../utils/constants';
 import { fetchJobAidResource, getTraining } from '../utils/lo-utils';
 import { openJobAid } from '../components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper';
+import { DEFUALT_LO_INCLUDE } from '../common/ALMCustomHooks';
 
 export const useJobAids = (
   training: PrimeLearningObject,
@@ -95,7 +96,7 @@ export const useJobAids = (
 
   const launchJobAid = async (jobAidId: string) => {
     try {
-      const training = await getTraining(jobAidId);
+      const training = await getTraining(jobAidId,DEFUALT_LO_INCLUDE);
       if (training && training.enrollment) {
         const resourceLocation = (await fetchJobAidResource(training)) || '';
         openJobAid(training, resourceLocation);

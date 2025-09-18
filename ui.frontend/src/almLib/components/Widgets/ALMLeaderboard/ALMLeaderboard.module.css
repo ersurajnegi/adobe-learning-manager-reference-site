@@ -53,6 +53,9 @@
   border: none;
   cursor: pointer;
   padding: 0px;
+}
+
+.explorePosition {
   position: absolute;
   top: 5px;
   right: 0px;

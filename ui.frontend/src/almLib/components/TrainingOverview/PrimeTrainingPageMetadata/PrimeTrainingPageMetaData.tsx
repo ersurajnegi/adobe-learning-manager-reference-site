@@ -40,6 +40,7 @@ import {
   YELLOW_ALERT_ICON,
   PURCHASE_DETAILS_ICON,
   LO_RESOURCE_LINK_ICON,
+  DOWNLOAD_ICON,
 } from '../../../utils/inline_svg';
 import {
   PrimeAccount,
@@ -191,6 +192,16 @@ import BookmarkSingleOutline from '@spectrum-icons/workflow/BookmarkSingleOutlin
 import ShareAndroid from '@spectrum-icons/workflow/ShareAndroid';
 import Link from '@spectrum-icons/workflow/Link';
 import Email from '@spectrum-icons/workflow/Email';
+import ArrowDown from '@spectrum-icons/workflow/ArrowDown';
+import store from '../../../../store/APIStore';
+import {
+  getDownloadLinks,
+  sendDownloadContentEvent,
+  showDownloadButton,
+} from '../../../utils/mobileAppUtils/downloadUtils';
+import { AppMode, DownloadStatus } from '../../../utils/mobileAppUtils/appConstants';
+import { useSelector } from 'react-redux';
+import CheckmarkCircle from '@spectrum-icons/workflow/CheckmarkCircle';
 
 const PrimeTrainingPageMetaData: React.FC<{
   trainingInstance: PrimeLearningObjectInstance;
@@ -1094,10 +1105,8 @@ const PrimeTrainingPageMetaData: React.FC<{
             );
             const allCourses = getAllCoursesInsideFlexLPSection(subLOsInsideLP, isFlexible);
             return allCourses.map((item: any) => {
-              const selectedInstanceDetails = getCourseInstanceMapping(
-                courseInstanceMapping,
-                item.id
-              );
+              const selectedInstanceDetails =
+                getCourseInstanceMapping(courseInstanceMapping, item.id) || {};
               const isValidEnrollment = checkIfEntityIsValid(item.enrollment);
 
               const trainingName = item.localizedMetadata[0].name;
@@ -1109,7 +1118,7 @@ const PrimeTrainingPageMetaData: React.FC<{
                 (item.enrollment && training.enrollment && isValidEnrollment) ||
                 item.enrollment?.state === COMPLETED
               ) {
-                instanceName = selectedInstanceDetails.instanceName;
+                instanceName = selectedInstanceDetails?.instanceName || '';
               }
 
               return (
@@ -3119,6 +3128,99 @@ const PrimeTrainingPageMetaData: React.FC<{
     );
   };
 
+  const startDownload = async (): Promise<void> => {
+    const instanceId = trainingInstance?.id;
+    getDownloadLinks(training, instanceId || '', user).then(offlineLinks => {
+      sendDownloadContentEvent(offlineLinks);
+    });
+  };
+
+  const downloadProgress = useSelector((state: any) =>
+    state.appState.downloadProgress?.find((item: any) => item.loId === training.id)
+  );
+  const appMode = useSelector((state: any) => state.appState.appMode);
+
+  const allDownloadProgress = useSelector((state: any) => state.appState.downloadProgress);
+
+  const downloadButtonDisplay = () => {
+    const lo = training;
+    if (
+      !account.enableOffline ||
+      AppMode.INSIDEAPP !== appMode ||
+      enrollment === null ||
+      (enrollment && !['ENROLLED', 'COMPLETED', 'STARTED'].includes(enrollment.state))
+    ) {
+      return null;
+    }
+    if (!showDownloadButton(account, lo, trainingInstance)) {
+      return null;
+    }
+    let downloadProgressValue = downloadProgress ? downloadProgress.downloadProgressValue || 0 : 0;
+    const downloadStatus = downloadProgress ? downloadProgress.downloadStatus : '';
+    const isButtonDisabled =
+      (downloadStatus && downloadStatus === DownloadStatus.STARTED) ||
+      (downloadProgressValue > 0 && downloadProgressValue < 100)
+        ? true
+        : false;
+    const downloadCompleted =
+      downloadStatus === DownloadStatus.COMPLETED || downloadProgressValue === 100 ? true : false;
+    if (downloadCompleted) {
+      downloadProgressValue = 100;
+    }
+    const showLoader = downloadProgressValue > 0 && downloadProgressValue < 100;
+    const buttonStyle = showLoader
+      ? {
+          background: `radial-gradient(closest-side, var(--prime-color-neutral-5) 70%, transparent 100%), conic-gradient(var(--prime-success-color) ${downloadProgressValue}%, transparent 0)`,
+          transition: 'background 0.3s',
+        }
+      : {};
+    return (
+      <div className={`${styles.backgroundButton}`}>
+        <button
+          className={`almButton mobile secondary ${styles.bookmarkButton}`}
+          onClick={startDownload}
+          disabled={isButtonDisabled}
+          data-automationid="download-lo"
+          aria-label={GetTranslationsReplaced(
+            'alm.text.downloadTraining',
+            {
+              training: GetTranslation(`alm.training.${training.loType}`),
+            },
+            true
+          )}
+          style={buttonStyle}
+        >
+          <span className={styles.downloadIconWrapper}>
+            <span className={styles.bookmarkIcon}>
+              <ArrowDown />
+            </span>
+            {downloadCompleted && (
+              <span className={styles.downloadCompletedIcon}>
+                <CheckmarkCircle aria-hidden="true" />
+              </span>
+            )}
+          </span>
+        </button>
+      </div>
+    );
+  };
+
+  // Show almAlert on download status change (COMPLETED/FAILED)
+  const prevDownloadStatus = useRef<string | undefined>();
+  useEffect(() => {
+    if (!downloadProgress) {
+      return;
+    }
+    if (prevDownloadStatus.current !== downloadProgress.downloadStatus) {
+      if (downloadProgress.downloadStatus === DownloadStatus.COMPLETED) {
+        almAlert(true, GetTranslation('alm.download.completed'), AlertType.success);
+      } else if (downloadProgress.downloadStatus === DownloadStatus.FAILED) {
+        almAlert(true, GetTranslation('alm.download.failed'), AlertType.error);
+      }
+      prevDownloadStatus.current = downloadProgress.downloadStatus;
+    }
+  }, [downloadProgress?.downloadStatus, almAlert, GetTranslation]);
+
   return (
     <section>
       {(isDesktop || isTablet) && showLoActionHTML()}
@@ -3285,6 +3387,7 @@ const PrimeTrainingPageMetaData: React.FC<{
                 gap="size-200"
               >
                 {showLoActionHTML()}
+                {downloadButtonDisplay()}
                 {!showPreviewButton && !isCourseNotEnrollable && showBookmarkButtonHTML()}
                 {showPreviewButton && showPreviewButtonHTML()}
                 {shareButtonHTML()}

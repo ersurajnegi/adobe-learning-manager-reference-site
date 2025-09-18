@@ -170,6 +170,7 @@ export const filtersDefaultState: FilterState = {
     label: 'alm.catalog.card.catalogs.label.plural',
     list: [],
     isListDynamic: true,
+    canSearch: true,
   },
   skillLevel: {
     type: 'skillLevel',
@@ -377,20 +378,44 @@ export const getDefaultFiltersState = () => {
   return filtersDefault;
 };
 
-export const getFilterLabel = (value: any, filter: FilterType) => {
-  const item = filter?.list?.filter((item: any) => item.value === value);
-  if (filter.type === FILTER.PRICE_RANGE) {
-    return {
-      labelToShow: value,
-      label: value,
-    };
+const getLabelForDynamicList = (item: ReadonlyArray<{ label: string }>) => ({
+  labelToShow: item[0]?.label,
+  label: item[0]?.label,
+});
+
+const getLabelForStaticList = (item: ReadonlyArray<{ label: string }>) => ({
+  labelToShow: GetTranslation(item[0]?.label, true),
+  label: item[0]?.label,
+});
+
+const getRawValueLabel = (value: string | number) => ({
+  labelToShow: value,
+  label: value,
+});
+
+export const getFilterLabel = (value: string | number, filter: FilterType) => {
+  const isCatalogs = filter?.type === FILTER.CATALOGS;
+  const isPriceRange = filter?.type === FILTER.PRICE_RANGE;
+
+  if (isPriceRange) {
+    return getRawValueLabel(value);
   }
-  return item && item.length
-    ? {
-        labelToShow: GetTranslation(item[0]?.label, true),
-        label: item[0]?.label,
-      }
-    : { label: '', labelToShow: '' };
+
+  const matchedFilterItem = filter?.list?.find(listItem => listItem.value === value);
+
+  if (matchedFilterItem) {
+    const shouldUseDynamic = Boolean(filter?.isListDynamic || filter?.canSearch || isCatalogs);
+    const singleItemArray = [matchedFilterItem];
+    return shouldUseDynamic
+      ? getLabelForDynamicList(singleItemArray)
+      : getLabelForStaticList(singleItemArray);
+  }
+
+  if (isCatalogs) {
+    return getRawValueLabel(value);
+  }
+
+  return { label: '', labelToShow: '' };
 };
 
 export const canShowLevelsForProducts = (
@@ -439,6 +464,11 @@ export const canResetLevelsFilter = (prlCriteria: PRLCriteria, filterState: any)
 };
 
 const FILTER_SEARCH_PAGE_LIMIT = 10;
+const getCancelFilterType = (type: string): string => {
+  if (type === FILTER.SKILL_NAME) return API_REQUEST_CANCEL_TOKEN.SKILL_FILTER_SEARCH;
+  if (type === FILTER.CATALOGS) return API_REQUEST_CANCEL_TOKEN.CATALOG_FILTER_SEARCH;
+  return API_REQUEST_CANCEL_TOKEN.TAG_FILTER_SEARCH;
+};
 export const searchFilterValue = async (query: string, type: string) => {
   const baseApiUrl = getALMConfig().primeApiURL;
   const params: QueryParams = {
@@ -451,10 +481,7 @@ export const searchFilterValue = async (query: string, type: string) => {
     highlightResults: false,
   };
   params.query = query;
-  const cancelToken =
-    type === FILTER.SKILL_NAME
-      ? API_REQUEST_CANCEL_TOKEN.SKILL_FILTER_SEARCH
-      : API_REQUEST_CANCEL_TOKEN.TAG_FILTER_SEARCH;
+  const cancelToken = getCancelFilterType(type);
   let response: any = await RestAdapter.get({
     url: `${baseApiUrl}/search`,
     params: params,

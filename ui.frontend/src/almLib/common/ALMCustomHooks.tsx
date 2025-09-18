@@ -11,6 +11,7 @@ governing permissions and limitations under the License.
 */
 import {
   MaxPrice,
+  PrimeCatalog,
   PrimeLearningObject,
   PrimeUser,
   PrimeUserBadge,
@@ -61,6 +62,7 @@ import APIServiceInstance from './APIService';
 import ICustomHooks from './ICustomHooks';
 import { defaultCartValues } from '../utils/lo-utils';
 import { GetTranslation } from '../utils/translationService';
+import { updateSelectedCatalogs } from '../store/actions/catalog/action';
 
 export const DEFAULT_PAGE_LIMIT = 9;
 export const DEFUALT_LO_INCLUDE =
@@ -577,6 +579,61 @@ class ALMCustomHooks implements ICustomHooks {
         next: parsedResponse.links?.next || '',
       },
     };
+  }
+  async getCatalogsByIds(catalogIds: string[]): Promise<PrimeCatalog[] | null> {
+    try {
+      const primeApiURL = this.primeApiURL;
+      const chunkSize = 10;
+      const chunks: string[][] = [];
+      for (let i = 0; i < catalogIds.length; i += chunkSize) {
+        chunks.push(catalogIds.slice(i, i + chunkSize));
+      }
+
+      if (!chunks.length) {
+        return null;
+      }
+
+      const requests = chunks.map(chunk => {
+        const queryParams: QueryParams = {
+          ids: chunk.join(','),
+          'page[limit]': String(chunk.length),
+          'page[offset]': '0',
+          sort: 'name',
+        };
+        const apiOptions = {
+          url: `${primeApiURL}/catalogs`,
+          params: queryParams,
+          method: 'GET',
+        };
+        return RestAdapter.get(apiOptions);
+      });
+
+      const results = await Promise.allSettled(requests);
+      const aggregated: any[] = [];
+      results.forEach(result => {
+        if (result.status === 'fulfilled' && result.value) {
+          const parsed = JsonApiParse(result.value).catalogList || [];
+          aggregated.push(...parsed);
+        }
+      });
+
+      if (!aggregated.length) {
+        return null;
+      }
+
+      const seenIds = new Set<string>();
+      const uniqueAggregated = aggregated.filter((item: any) => {
+        const key = String(item.id);
+        if (seenIds.has(key)) return false;
+        seenIds.add(key);
+        return true;
+      });
+
+      return uniqueAggregated;
+    } catch (error) {
+      console.error('Error fetching catalog data:', error);
+      return null;
+    }
   }
   async loadMoreBadges(url: string) {
     const response = await RestAdapter.get({

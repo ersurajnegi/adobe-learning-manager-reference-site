@@ -25,7 +25,7 @@ import AkamaiCustomHooksInstance from './AkamaiCustomHooks';
 import { default as ALMCustomHooksInstance, DEFAULT_PAGE_LIMIT } from './ALMCustomHooks';
 import APIServiceInstance from './APIService';
 import ICustomHooks from './ICustomHooks';
-import { PrimeUserBadge } from '../models';
+import { PrimeCatalog, PrimeUserBadge } from '../models';
 import { defaultCartValues } from '../utils/lo-utils';
 
 interface ISortMap {
@@ -294,6 +294,12 @@ class ESCustomHooks implements ICustomHooks {
     if (isUserLoggedIn()) {
       return ALMCustomHooksInstance.deleteDiscussion(loId, discussionPostId);
     }
+  }
+  async getCatalogsByIds(catalogIds: string[]): Promise<PrimeCatalog[] | null> {
+    if (isUserLoggedIn()) {
+      return ALMCustomHooksInstance.getCatalogsByIds(catalogIds);
+    }
+    return null;
   }
 }
 

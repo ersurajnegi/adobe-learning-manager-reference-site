@@ -378,22 +378,22 @@ export const getDefaultFiltersState = () => {
   return filtersDefault;
 };
 
-const getLabelForDynamicList = (item: any) => ({
+const getLabelForDynamicList = (item: ReadonlyArray<{ label: string }>) => ({
   labelToShow: item[0]?.label,
   label: item[0]?.label,
 });
 
-const getLabelForStaticList = (item: any) => ({
+const getLabelForStaticList = (item: ReadonlyArray<{ label: string }>) => ({
   labelToShow: GetTranslation(item[0]?.label, true),
   label: item[0]?.label,
 });
 
-const getRawValueLabel = (value: any) => ({
+const getRawValueLabel = (value: string | number) => ({
   labelToShow: value,
   label: value,
 });
 
-export const getFilterLabel = (value: any, filter: FilterType) => {
+export const getFilterLabel = (value: string | number, filter: FilterType) => {
   const isCatalogs = filter?.type === FILTER.CATALOGS;
   const isPriceRange = filter?.type === FILTER.PRICE_RANGE;
 
@@ -401,7 +401,7 @@ export const getFilterLabel = (value: any, filter: FilterType) => {
     return getRawValueLabel(value);
   }
 
-  const matchedFilterItem = filter?.list?.find((listItem: any) => listItem.value === value);
+  const matchedFilterItem = filter?.list?.find(listItem => listItem.value === value);
 
   if (matchedFilterItem) {
     const shouldUseDynamic = Boolean(filter?.isListDynamic || filter?.canSearch || isCatalogs);

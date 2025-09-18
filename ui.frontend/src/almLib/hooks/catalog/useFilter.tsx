@@ -27,6 +27,7 @@ import {
   UpdateFiltersEvent,
   userSkillsList,
   searchFilterValue,
+  FilterListObject,
 } from '../../utils/filters';
 import {
   getALMConfig,
@@ -92,7 +93,11 @@ const getSelectedItemsFromStore = (filterType: string): { [key: string]: boolean
 // Normalize an API/option item into the list item shape consumed by filters UI
 // - For catalogs: label=name, value=id, checked by id
 // - For other types: label=name, value=name, checked by name (supports string or { name })
-const buildListItem = (filterType: string, item: any, selectedMap: { [key: string]: boolean }) => {
+const buildListItem = (
+  filterType: string,
+  item: { id: string; name: string },
+  selectedMap: { [key: string]: boolean }
+) => {
   if (filterType === FILTER.CATALOGS) {
     const id = item.id;
     const name = item.name;
@@ -252,7 +257,9 @@ export const useFilter = (props?: any) => {
       // If attempting to remove a catalog that is not present in the current list,
       // explicitly mark it as false so it can be removed from the payload
       if (data.filterType === FILTER.CATALOGS && data.label) {
-        const listValues = new Set((filters.list || []).map((i: any) => String(i.value)));
+        const listValues = new Set(
+          (filters.list || []).map((i: FilterListObject) => String(i.value))
+        );
         if (!listValues.has(String(data.label))) {
           payloadForSearchableFilters[String(data.label)] = false;
         }

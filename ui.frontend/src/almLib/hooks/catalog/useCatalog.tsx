@@ -41,6 +41,7 @@ import { RestAdapter } from '../../utils/restAdapter';
 import { getALMConfig } from '../../utils/global';
 import { updateLOBookmark } from '../../components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper';
 import { JsonApiParse } from '../../utils/jsonAPIAdapter';
+import { FilterListObject } from '../../utils/filters';
 // Removed updateLOBookmark import since it doesn't exist in lo-utils
 
 export const useCatalog = () => {
@@ -307,7 +308,7 @@ export const useCatalog = () => {
         .map((id: string) => String(id));
       if (!selectedCatalogIds.length) return;
 
-      const initialList = (catalogAttributes?.catalogs?.list || []).map((i: any) =>
+      const initialList = (catalogAttributes?.catalogs?.list || []).map((i: FilterListObject) =>
         String(i.value)
       );
       const missingCatalogIds = selectedCatalogIds.filter(
@@ -315,14 +316,11 @@ export const useCatalog = () => {
       );
       if (!missingCatalogIds.length) return;
 
-      for (let i = 0; i < missingCatalogIds.length; i += 10) {
-        const chunk = missingCatalogIds.slice(i, i + 10);
-        const list = await APIServiceInstance.getCatalogsByIds(chunk);
-        if (list && list.length) {
-          const idToName: { [id: string]: { id: string; name?: string } } = {};
-          list.forEach((c: any) => (idToName[String(c.id)] = { id: String(c.id), name: c.name }));
-          dispatch({ type: 'UPDATE_SELECTED_CATALOGS', payload: idToName });
-        }
+      const list = await APIServiceInstance.getCatalogsByIds(missingCatalogIds);
+      if (list && list.length) {
+        const idToName: { [id: string]: { id: string; name?: string } } = {};
+        list.forEach((c: { id: string; name?: string }) => (idToName[String(c.id)] = { id: String(c.id), name: c.name }));
+        dispatch({ type: 'UPDATE_SELECTED_CATALOGS', payload: idToName });
       }
     } catch {
       console.error('Error hydrating selected catalogs');

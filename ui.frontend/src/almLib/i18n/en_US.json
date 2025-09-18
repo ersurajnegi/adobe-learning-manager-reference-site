@@ -1260,5 +1260,8 @@
   "language_te_IN": "Telugu",
   "language_ml_IN": "Malayalam",
   "language_kn_IN": "Kannada",
-  "language_zh_HK": "Chinese (Hong Kong)"
+  "language_zh_HK": "Chinese (Hong Kong)",
+  "alm.skip.sections.on.page": "Sections on this page",
+  "alm.aria.skip.sections.menu": "Page sections menu",
+  "alm.skip.to.main.content": "Skip to main content"
 }

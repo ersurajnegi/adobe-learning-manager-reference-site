@@ -946,6 +946,7 @@ export async function ApplyInjectables(
 
 export const handleLinkClick = (event: any, link?: string) => {
   event && event.stopPropagation();
+  event && event.preventDefault();
   if (link) {
     SendLinkEvent(link);
   }
@@ -953,6 +954,7 @@ export const handleLinkClick = (event: any, link?: string) => {
 
 export const handleKeyDownEvent = (event: any, link?: string) => {
   event && event.stopPropagation();
+  event && event.preventDefault();
   if (event.key === 'Enter') {
     handleLinkClick(event, link);
   }

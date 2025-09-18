@@ -207,6 +207,8 @@ export interface ALM {
   playerLaunchTimeStamp?: number;
   navigateToOfflinePage?: Function;
   navigateToDownloadsPage?: Function;
+  navigateToProfilePage: Function;
+  getLandingPageFromMenu:Function;
 }
 
 export function getWindowObject() {
@@ -295,6 +297,10 @@ export function getQueryParamsFromUrl() {
   const location = getWindowObject().location;
   const params: URLSearchParams = new URLSearchParams(decodeURI(location.search));
   return Object.fromEntries(params.entries());
+}
+export function isBookmarksEnabled() {
+  const queryParams = getQueryParamsFromUrl();
+  return queryParams.bookmarks === "true";
 }
 
 export const getALMUser = async (displayType?: string) => {

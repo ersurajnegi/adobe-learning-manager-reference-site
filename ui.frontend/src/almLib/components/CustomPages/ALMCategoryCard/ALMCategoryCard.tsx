@@ -80,11 +80,15 @@ const ALMCategoryCard = ({
             ></div>
           )}
           <div className={styles.content}>
-            <div className={styles.title} data-automationid={cardTitleId}>
+            <div className={styles.title} title={name} data-automationid={cardTitleId}>
               {name}
             </div>
             {!hideDescription && (
-              <p className={styles.description} data-automationid={cardDescriptionId}>
+              <p
+                className={styles.description}
+                title={description}
+                data-automationid={cardDescriptionId}
+              >
                 {description}
               </p>
             )}

@@ -123,7 +123,7 @@ const PrimeFeedbackDialog: React.FC<{
   };
 
   const updateNotificationFunction = async () => {
-    dispatch(updateNotification(userNotification.id, { actionTaken: true }));
+    // dispatch(updateNotification(userNotification.id, { actionTaken: true }));
     const userId = await getUserId();
     userId && updateNotificationAPI(userId, userNotification.id, userNotificationBody);
   };

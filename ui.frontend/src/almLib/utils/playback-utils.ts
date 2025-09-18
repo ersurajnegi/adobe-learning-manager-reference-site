@@ -22,6 +22,7 @@ import {
 import { getLocale } from './translationService';
 import { PrimeDispatchEvent, SendMessageToParent } from './widgets/base/EventHandlingBase';
 import { PrimeEvent } from './widgets/common';
+import { GetTranslation } from './translationService';
 // let currenttrainingId = "";
 let playerIframe: HTMLIFrameElement | null = null;
 const dispatchEvent = (eventDetail: any, event: PrimeEvent) => {
@@ -91,6 +92,8 @@ export function LaunchPlayer(props: any) {
   playerIframe.setAttribute('mozallowfullscreen', 'true');
   playerIframe.setAttribute('msallowfullscreen', 'true');
   playerIframe.setAttribute('allowfullscreen', 'true');
+  playerIframe.setAttribute('title', GetTranslation('pplayer.iframe.title'));
+  playerIframe.setAttribute('aria-label', GetTranslation('pplayer.iframe.aria'));
   playerIframe.width = iframeDimension;
   playerIframe.height = iframeDimension;
   playerIframe.style.margin = 'auto';

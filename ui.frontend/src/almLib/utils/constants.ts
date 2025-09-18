@@ -194,6 +194,7 @@ export const LEADERBOARD_PAGE_LINKS = `${PRIME_LINK}:leaderboardPageLink`;
 export const BADGE_PAGE_LINK = `${PRIME_LINK}:badgesPageLink`;
 export const SOCIAL_ALL_BOARDS_PATH = '/all-boards';
 export const HOME_PAGE_PATH = `${PRIME_LINK}:homePageLink`;
+export const PROFILE_PAGE_PATH = `${PRIME_LINK}:profilePageLink`;
 
 export const ALL = 'all';
 export const NONE = 'none';
@@ -354,3 +355,56 @@ export const PIXEL_SYMBOL = 'px';
 export const NOT_APPLICABLE = 'N/A';
 export const EMPTY_STRING = '';
 export const JAVASCRIPT_VOID_0 = 'javascript:void(0)';
+export const ALM_PAGE_TITLE_UPDATE = 'ALM_PAGE_TITLE_UPDATE';
+export const COMPACT_CARD_LAYOUT = 'compact';
+export const BADGES_EXL_URL =
+  'https://experienceleague.adobe.com/en/docs/learning-manager/using/learner/badges';
+
+export const MOBILE_IMMERSIVE_NOTIFICATION_CHANNELS = [
+  'jobAid::adminEnrollment',
+  'certification::adminEnrollment',
+  'certification::autoEnrollment',
+  'certification::completed',
+  'certification::badgeIssued',
+  'certification::completionReminder',
+  'certification::expired',
+  'certification::recurrenceEnrollment',
+  'certification::republished',
+  'certification::learnerCertificationApprovalRequestApproved',
+  'certification::learnerCertificationApprovalRequestDenied',
+  'certification::deadlineMissed',
+  'course::adminEnrollment',
+  'course::autoEnrollment',
+  'course::badgeIssued',
+  'course::l1FeedbackPrompt',
+  'course::deadlineMissed',
+  'course::completed',
+  'course::completionReminder',
+  'course::sessionReminder',
+  'course::republished',
+  'course::courseOpenForEnrollment',
+  'course::learnerEnrollmentRequestApproved',
+  'course::learnerEnrollmentRequestDenied',
+  'course::waitListCleared',
+  'course::learnerNominationRequest',
+  'learningProgram::adminEnrollment',
+  'learningProgram::autoEnrollment',
+  'learningProgram::badgeIssued',
+  'learningProgram::republished',
+  'learningProgram::deadlineMissed',
+  'learningProgram::completionReminder',
+  'learningProgram::completed',
+  'learningProgram::l1Feedback',
+  'competency::assigned',
+  'competency::badgeIssued',
+  'competency::achieved',
+  'manager::added',
+  'admin::added',
+  'author::added',
+  'integrationAdmin::added',
+];
+
+export const BADGE_DOWNLOAD_PDF_ENDPOINT =
+  '/downloadapi/bl/v1/account/{accountId}/user/{userId}/downloadbadgerecords';
+export const BADGE_DOWNLOAD_IMG_ENDPOINT =
+  '/downloadapi/bl/v1/account/{accountId}/user/{userId}/downloadbadges';

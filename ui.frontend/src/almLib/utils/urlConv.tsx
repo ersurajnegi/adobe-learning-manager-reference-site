@@ -49,6 +49,7 @@ const LEARNER_DESKTOP_PARAMS_MAP = {
   },
   'filter.snippetTypes': 'snippetType',
   jobAidId: 'jobAidId',
+  bookmarks: 'bookmarks',
 } as any;
 
 const REACT_PARAMS_MAP = {
@@ -97,6 +98,7 @@ const REACT_PARAMS_MAP = {
   searchString: 'searchText',
   snippetType: 'filter.snippetTypes',
   jobAidId: 'jobAidId',
+  bookmarks: 'bookmarks',
 } as any;
 
 const LEARNER_DESKTOP_PARAMS = [
@@ -107,6 +109,7 @@ const LEARNER_DESKTOP_PARAMS = [
   'isLegacyAuthor',
   'autoCorrectMode',
   'jobAidId',
+  'bookmarks',
 ];
 
 const LEARNER_DESKTOP_SORT_PARAMS_MAP = {
@@ -271,9 +274,15 @@ export function convertToReactParams(params: any) {
       dataMap[REACT_PARAMS_MAP[key]] = isSearchParam(key)
         ? formatSearchString(params[key])
         : new URLSearchParams(
-            `param=${formatString(
-              key === SELECTED_SORT_OPTION ? REACT_DESKTOP_SORT_PARAMS_MAP[sortOption] : params[key]
-            )}`
+            `param=${
+              typeof params[key] !== 'string'
+                ? params[key]
+                : formatString(
+                    key === SELECTED_SORT_OPTION
+                      ? REACT_DESKTOP_SORT_PARAMS_MAP[sortOption]
+                      : params[key]
+                  )
+            }`
           ).get('param');
     } else if (containsElement(REACT_DYNAMIC_FILTERS, key)) {
       //Already converted, retain the param

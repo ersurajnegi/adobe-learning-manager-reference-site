@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import styles from './ALMLeaderboard.module.css';
 import { useLeaderboard } from '../../../hooks/widgets/leaderboard/useLeaderboard';
-import { getALMAccount, getALMObject, getWidgetConfig } from '../../../utils/global';
+import { getALMAccount, getALMConfig, getALMObject, getWidgetConfig } from '../../../utils/global';
 import { PrimeUser } from '../../../models';
 import {
   GetTranslation,
@@ -33,7 +33,7 @@ const ALMLeaderboard = (props: any) => {
   const isCustomPage = getIsCustomPage();
 
   if (!user?.gamificationEnabled) {
-    return isCustomPage ? <ALMNoAccessContainer isLoading={false} /> : null;
+    return isCustomPage ? <ALMNoAccessContainer /> : null;
   }
 
   const { getCompetitors, fetchingData } = useLeaderboard();
@@ -62,7 +62,12 @@ const ALMLeaderboard = (props: any) => {
   const [allLevelsAchieved, setAllLevelsAchieved] = useState(false);
   const [level, setLevel] = useState(initialLevelState);
   const [allCompetitorsHaveZeroPoints, setAllCompetitorsHaveZeroPoints] = useState(false);
-  const showExploreButton = !isLeaderboardLinkDisabled() && !allCompetitorsHaveZeroPoints;
+  const isMobileApp = getALMConfig().learnerMobileApp;
+  const showExploreButton = !(
+    isMobileApp ||
+    isLeaderboardLinkDisabled() ||
+    allCompetitorsHaveZeroPoints
+  );
 
   useEffect(() => {
     widget.attributes!.heading = GetTranslation('text.skipToLeaderboard', true);
@@ -159,13 +164,17 @@ const ALMLeaderboard = (props: any) => {
     }
   }
 
+  const shouldAllowNavigation = () => {
+    return !isLeaderboardLinkDisabled() && !disableLinks;
+  };
+
   function isLeaderboardLinkDisabled() {
     const config = getWidgetConfig();
-    return config?.disableLinks || config?.disableLeaderBoardWidgetLink || disableLinks;
+    return config?.disableLinks || config?.disableLeaderBoardWidgetLink;
   }
 
   function handleExploreClick() {
-    if (!isLeaderboardLinkDisabled()) {
+    if (shouldAllowNavigation()) {
       getALMObject().navigateToLeaderboardPage();
     }
   }
@@ -354,7 +363,7 @@ const ALMLeaderboard = (props: any) => {
               onClick={() => handleExploreClick()}
               className={`${styles.exploreButton} ${styles.boldText} ${styles.exploreLeaderboardtext}`}
               style={{
-                pointerEvents: isLeaderboardLinkDisabled() ? 'none' : 'auto',
+                pointerEvents: shouldAllowNavigation() ? 'auto' : 'none',
               }}
             >
               {GetTranslation('lb.explore', true)}
@@ -445,11 +454,11 @@ const ALMLeaderboard = (props: any) => {
           )}
           {showExploreButton && (
             <button
-              className={styles.exploreButton}
+              className={`${styles.exploreButton} ${allCompetitorsHaveZeroPoints ? '' : styles.explorePosition}`}
               onClick={handleExploreClick}
               data-automationid={`social-explore-button`}
               style={{
-                pointerEvents: isLeaderboardLinkDisabled() ? 'none' : 'auto',
+                pointerEvents: shouldAllowNavigation() ? 'auto' : 'none',
               }}
             >
               {GetTranslation('alm.text.explore')}

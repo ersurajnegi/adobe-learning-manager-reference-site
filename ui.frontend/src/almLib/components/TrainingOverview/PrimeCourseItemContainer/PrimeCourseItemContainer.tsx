@@ -166,7 +166,6 @@ const PrimeCourseItemContainer: React.FC<{
     id: '',
   });
 
-  const areAllInstancesRetired = training.instances.every(instance => instance.state === RETIRED);
   const enrolledInstanceId = enrolledTrainingInstance ? enrolledTrainingInstance.id : null;
 
   useEffect(() => {
@@ -217,7 +216,7 @@ const PrimeCourseItemContainer: React.FC<{
   }, [enrolledInstanceId, training.instances.length, locale, training.loFormat]);
 
   useEffect(() => {
-    if (enrolledTrainingInstance && isParentFlexLP && !areAllInstancesRetired) {
+    if (enrolledTrainingInstance && isParentFlexLP) {
       // Initalization
       // If the user is enrolled and the parent LO is a Flex LP
       // Mapping the selected instance to the course

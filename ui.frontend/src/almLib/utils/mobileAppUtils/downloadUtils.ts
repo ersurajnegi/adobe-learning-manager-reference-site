@@ -23,6 +23,7 @@ import {
   PrimeLearningObject,
   PrimeLearningObjectInstance,
   PrimeResource,
+  PrimeUser,
 } from '../../models';
 import store from '../../../store/APIStore';
 import { getALMConfig, getALMObject } from '../global';
@@ -289,9 +290,10 @@ export function generateResourceLinksForLP(
 
 export function generatePlayerLinksForCourse(
   lo: PrimeLearningObject,
-  instanceId: string | undefined
+  instanceId: string | undefined,
+  userId: string,
+  accountId: string
 ): Array<string> {
-  const state = store.getState();
   const loInstance = lo.instances?.find(instance => instance.id === instanceId);
   const loId = lo.id;
   let courseId = '';
@@ -302,72 +304,70 @@ export function generatePlayerLinksForCourse(
   const loResources = loInstance?.loResources;
   //   TODO: notes
   //   const notes = state.learningObject.notes;
-  const hostName = getALMConfig().almBaseURL;
-  const userId = state.user.id;
-  const accountId = state.account.id;
+  const hostName = getALMConfig().primeApiURL;
   let playerLinks: string[] = [];
-  playerLinks.push(`${hostName}/${PLAYER_API_CONSTS.LO_INFO}`.replace('{loId}', loId)); // 5
-  playerLinks.push(`${hostName}/${PLAYER_API_CONSTS.LO_INFO_PREVIEW}`.replace('{loId}', loId)); // 6
+  playerLinks.push(`${hostName}${PLAYER_API_CONSTS.LO_INFO}`.replace('{loId}', loId)); // 5
+  playerLinks.push(`${hostName}${PLAYER_API_CONSTS.LO_INFO_PREVIEW}`.replace('{loId}', loId)); // 6
   playerLinks.push(
-    `${hostName}/${PLAYER_API_CONSTS.LO_INFO_MULTI_ENROLLMENT}`.replace('{loId}', loId)
+    `${hostName}${PLAYER_API_CONSTS.LO_INFO_MULTI_ENROLLMENT}`.replace('{loId}', loId)
   ); // 7
   playerLinks.push(
-    `${hostName}/${PLAYER_API_CONSTS.LO_ENROLLMENT}`.replace('{enrollmentId}', enrollmentId)
+    `${hostName}${PLAYER_API_CONSTS.LO_ENROLLMENT}`.replace('{enrollmentId}', enrollmentId)
   ); // 8
-  playerLinks.push(`${hostName}/${PLAYER_API_CONSTS.LO_INFO_WITH_GRADES}`.replace('{loId}', loId)); // 9
-  playerLinks.push(`${hostName}/${PLAYER_API_CONSTS.LO_INFO_WITH_ROOM}`.replace('{loId}', loId)); // 10
+  playerLinks.push(`${hostName}${PLAYER_API_CONSTS.LO_INFO_WITH_GRADES}`.replace('{loId}', loId)); // 9
+  playerLinks.push(`${hostName}${PLAYER_API_CONSTS.LO_INFO_WITH_ROOM}`.replace('{loId}', loId)); // 10
   playerLinks.push(
-    `${hostName}/${PLAYER_API_CONSTS.LO_INFO_WITH_SOURCE}`
+    `${hostName}${PLAYER_API_CONSTS.LO_INFO_WITH_SOURCE}`
       .replace('{loId}', loId)
       .replace('{showLoContentSource}', 'true')
   ); // 11
   playerLinks.push(
-    `${hostName}/${PLAYER_API_CONSTS.LO_INFO_WITH_ROOM_SOURCE}`.replace('{loId}', loId)
+    `${hostName}${PLAYER_API_CONSTS.LO_INFO_WITH_ROOM_SOURCE}`.replace('{loId}', loId)
   ); // 12
-  playerLinks.push(`${hostName}/${PLAYER_API_CONSTS.LO_INFO_NEW}`.replace('{loId}', loId)); // 13
-  playerLinks.push(`${hostName}/${PLAYER_API_CONSTS.COURSE_NOTES}`.replace('{courseId}', courseId)); // 14
+  playerLinks.push(`${hostName}${PLAYER_API_CONSTS.LO_INFO_NEW}`.replace('{loId}', loId)); // 13
+  playerLinks.push(`${hostName}${PLAYER_API_CONSTS.COURSE_NOTES}`.replace('{courseId}', courseId)); // 14
   playerLinks.push(
-    `${hostName}/${PLAYER_API_CONSTS.COURSE_INSTANCE_NOTES}`
+    `${hostName}${PLAYER_API_CONSTS.COURSE_INSTANCE_NOTES}`
       .replace('{courseId}', loId)
       .replace('{instanceId}', instanceId || '')
   ); // 15
   // playerLinks.push(
-  //   `${hostName}/${PLAYER_API_CONSTS.LO_STATE}`.replace('{userId}', userId).replace('{loId}', loId)
+  //   `${hostName}${PLAYER_API_CONSTS.LO_STATE}`.replace('{userId}', userId).replace('{loId}', loId)
   // ); // 16
   playerLinks.push(
-    `${hostName}/${PLAYER_API_CONSTS.LO_STATE_WITH_INSTANCE_ID}`
+    `${hostName}${PLAYER_API_CONSTS.LO_STATE_WITH_INSTANCE_ID}`
       .replace('{userId}', userId)
       .replace('{loId}', loId)
       .replace('{instanceId}', instanceId || '')
   ); // 17
-  playerLinks.push(`${hostName}/${PLAYER_API_CONSTS.LO_CONTROL_SETTINGS}`.replace('{loId}', loId)); // 18
+  playerLinks.push(`${hostName}${PLAYER_API_CONSTS.LO_CONTROL_SETTINGS}`.replace('{loId}', loId)); // 18
   playerLinks.push(
-    `${hostName}/${PLAYER_API_CONSTS.COURSE_CONTROL_SETTINGS}`.replace('{courseId}', courseId)
+    `${hostName}${PLAYER_API_CONSTS.COURSE_CONTROL_SETTINGS}`.replace('{courseId}', courseId)
   ); // 19
 
   loResources?.forEach(loResource => {
     playerLinks.push(
-      `${hostName}/${PLAYER_API_CONSTS.LO_RESOURCE_NOTES}`
+      `${hostName}${PLAYER_API_CONSTS.LO_RESOURCE_NOTES}`
         .replace('{loId}', loId)
         .replace('{loResourceId}', loResource.id)
     ); // 20
 
     playerLinks.push(
-      `${hostName}/${PLAYER_API_CONSTS.LO_RESOURCE_STATE}`
+      `${hostName}${PLAYER_API_CONSTS.LO_RESOURCE_STATE}`
         .replace('{userId}', userId)
         .replace('{loId}', loId)
         .replace('{loResourceId}', loResource.id)
     ); // 21
 
     playerLinks.push(
-      `${hostName}/${PLAYER_API_CONSTS.LO_RESOURCE_LO_STATE}`
+      `${hostName}${PLAYER_API_CONSTS.LO_RESOURCE_LO_STATE}`
         .replace('{userId}', userId)
         .replace('{loId}', loId)
         .replace('{loResourceId}', loResource.id)
     ); // 22
 
     playerLinks.push(
-      `${hostName}/${PLAYER_API_CONSTS.LO_RESOURCE_LO_STATE_WITH_INSTANCE_ID}`
+      `${hostName}${PLAYER_API_CONSTS.LO_RESOURCE_LO_STATE_WITH_INSTANCE_ID}`
         .replace('{userId}', userId)
         .replace('{loId}', loId)
         .replace('{loResourceId}', loResource.id)
@@ -375,7 +375,7 @@ export function generatePlayerLinksForCourse(
     ); // 23
 
     playerLinks.push(
-      `${hostName}/${PLAYER_API_CONSTS.CAN_START}`
+      `${hostName}${PLAYER_API_CONSTS.CAN_START}`
         .replace('{accountId}', accountId)
         .replace('{courseId}', courseId.split(':')[1])
         .replace('{i_qp_root_lp_id}', '')
@@ -385,7 +385,7 @@ export function generatePlayerLinksForCourse(
     ); // 25
 
     playerLinks.push(
-      `${hostName}/${PLAYER_API_CONSTS.MODULE_RESET}`
+      `${hostName}${PLAYER_API_CONSTS.MODULE_RESET}`
         .replace('{userId}', userId)
         .replace('{courseId}', courseId)
         .replace('{loResourceId}', loResource.id)
@@ -397,18 +397,20 @@ export function generatePlayerLinksForCourse(
     // TODO: notes
     // notes?.forEach(note => {
     //   playerLinks.push(
-    //     `${hostName}/${PLAYER_API_CONSTS.LO_RESOURCE_NOTE}`
+    //     `${hostName}${PLAYER_API_CONSTS.LO_RESOURCE_NOTE}`
     //       .replace("{loId}", loId)
     //       .replace("{loResourceId}", loResource.id)
     //       .replace("{noteId}", note.id)
     //   ); // 27
     // });
 
-    const resourceGrade = lo.enrollment?.loResourceGrades?.[Number(loResource.id)];
+    const resourceGrade = lo.enrollment?.loResourceGrades?.find(
+      grade => grade.loResource?.id === loResource.id
+    );
 
     if (resourceGrade?.id) {
       playerLinks.push(
-        `${hostName}/${PLAYER_API_CONSTS.LO_RESOURCE_GRADES}`.replace(
+        `${hostName}${PLAYER_API_CONSTS.LO_RESOURCE_GRADES}`.replace(
           '{loResourceGradeId}',
           resourceGrade?.id
         )
@@ -418,7 +420,7 @@ export function generatePlayerLinksForCourse(
     const resources = loResource.resources;
     resources?.forEach(resource => {
       playerLinks.push(
-        `${hostName}/${PLAYER_API_CONSTS.EXTERNAL_SESSION}`
+        `${hostName}${PLAYER_API_CONSTS.EXTERNAL_SESSION}`
           .replace('{loId}', loId)
           .replace('{loResourceId}', loResource.id)
           .replace('{resourceId}', resource.id)
@@ -431,32 +433,35 @@ export function generatePlayerLinksForCourse(
   return playerLinks;
 }
 
-export function generatePlayerLinksForLP(lo: PrimeLearningObject): Array<string> {
-  const state = store.getState();
+export function generatePlayerLinksForLP(
+  lo: PrimeLearningObject,
+  userId: string,
+  accountId: string
+): Array<string> {
   const loId = lo.id;
-  const hostName = getALMConfig().almBaseURL;
+  const hostName = getALMConfig().primeApiURL;
   let playerLinks: string[] = [];
-  playerLinks.push(`${hostName}/${PLAYER_API_CONSTS.LO_INFO_FOR_LP}`.replace('{loId}', loId)); // 1
+  playerLinks.push(`${hostName}${PLAYER_API_CONSTS.LO_INFO_FOR_LP}`.replace('{loId}', loId)); // 1
   playerLinks.push(
-    `${hostName}/${PLAYER_API_CONSTS.LO_INFO_WITH_GRADES_FOR_LP}`.replace('{loId}', loId)
+    `${hostName}${PLAYER_API_CONSTS.LO_INFO_WITH_GRADES_FOR_LP}`.replace('{loId}', loId)
   ); // 2
   playerLinks.push(
-    `${hostName}/${PLAYER_API_CONSTS.LO_INFO_PREVIEW_FOR_LP}`.replace('{loId}', loId)
+    `${hostName}${PLAYER_API_CONSTS.LO_INFO_PREVIEW_FOR_LP}`.replace('{loId}', loId)
   ); // 3
   playerLinks.push(
-    `${hostName}/${PLAYER_API_CONSTS.LO_INFO_TOC_PREVIEW_FOR_LP}`.replace('{loId}', loId)
+    `${hostName}${PLAYER_API_CONSTS.LO_INFO_TOC_PREVIEW_FOR_LP}`.replace('{loId}', loId)
   ); // 4
-  playerLinks.push(`${hostName}/${PLAYER_API_CONSTS.LO_INFO_NEW_FOR_LP}`.replace('{loId}', loId)); // 5
+  playerLinks.push(`${hostName}${PLAYER_API_CONSTS.LO_INFO_NEW_FOR_LP}`.replace('{loId}', loId)); // 5
 
   const subLOs = lo.subLOs;
   if (subLOs) {
     for (let i = 0; i < subLOs.length; i++) {
       const subLo = subLOs[i];
       if (subLo.loType === LO_TYPES.LEARNING_PROGRAM || subLo.loType === LO_TYPES.CERTIFICATION) {
-        playerLinks = playerLinks.concat(generatePlayerLinksForLP(subLo));
+        playerLinks = playerLinks.concat(generatePlayerLinksForLP(subLo, userId, accountId));
       } else if (subLo.loType === LO_TYPES.COURSE) {
         playerLinks = playerLinks.concat(
-          generatePlayerLinksForCourse(subLo, subLo.enrollment?.loInstance?.id)
+          generatePlayerLinksForCourse(subLo, subLo.enrollment?.loInstance?.id, userId, accountId)
         );
       }
     }
@@ -516,7 +521,8 @@ export async function validateUrls(urls: string[]): Promise<boolean> {
 
 export async function getDownloadLinks(
   lo: PrimeLearningObject,
-  instanceId: string
+  instanceId: string,
+  user: PrimeUser
 ): Promise<OfflineLink[]> {
   let downloadLinks: string[] = [];
   let resourceLinks: OfflineResource[] = [];
@@ -525,18 +531,18 @@ export async function getDownloadLinks(
   if (lo.loType === LO_TYPES.LEARNING_PROGRAM || lo.loType === LO_TYPES.CERTIFICATION) {
     downloadLinks = await generateDownloadLinksForLP(lo, instanceId);
     resourceLinks = generateResourceLinksForLP(lo, instanceId);
-    playerLinks = generatePlayerLinksForLP(lo);
+    playerLinks = generatePlayerLinksForLP(lo, user.id, user.account.id);
     imageLinks = generateImageLinksForLP(lo, instanceId);
   } else if (lo.loType === LO_TYPES.COURSE) {
     downloadLinks = await generateDownloadLinksForCourse(lo, instanceId);
     resourceLinks = generateResourceLinksForCourse(lo, instanceId);
-    playerLinks = generatePlayerLinksForCourse(lo, instanceId);
+    playerLinks = generatePlayerLinksForCourse(lo, instanceId, user.id, user.account.id);
     imageLinks = generateImageLinksForCourse(lo, instanceId);
   }
 
   console.groupCollapsed('Download Links:');
   console.log('Download Links:', downloadLinks);
-  console.log('PrimeResource Links:', resourceLinks);
+  console.log('Resource Links:', resourceLinks);
   console.log('Player Links:', playerLinks);
   console.log('Image Links:', imageLinks);
   console.groupEnd();
@@ -892,7 +898,7 @@ export function generateAllOverviewLinksForLO(
 export async function downloadResource(resource: PrimeResource): Promise<void> {
   const state = store.getState();
   const url = resource.location;
-  if (isLoadedInsideApp(state.appState.appMode)) {
+  if (isLoadedInsideApp()) {
     sendEventsToApp(NATIVEAPPEVENTS.DOWNLOAD_JOB_AID, {
       url,
       ...getDownloadStringsForNativeApp(),

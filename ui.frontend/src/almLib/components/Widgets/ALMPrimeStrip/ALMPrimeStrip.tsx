@@ -29,7 +29,7 @@ import {
   LEFT_ARROW_SVG,
   SEARCH_ICON_SVG,
 } from '../../../utils/inline_svg';
-import { PrimeAccount, PrimeLearningObject, PrimeUser } from '../../../models';
+import { PrimeLearningObject, PrimeTemplateConfig } from '../../../models';
 import {
   GetSkillsPageLink,
   PrimeDispatchEvent,
@@ -57,7 +57,7 @@ import {
   showRecommendedReason,
   showSkills,
 } from './ALMPrimeStrip.helper';
-import { INDIVIDUAL, JOBAID, MODE, update, VIEW } from '../../../utils/constants';
+import { COMPACT_CARD_LAYOUT, INDIVIDUAL, JOBAID, MODE, update, VIEW } from '../../../utils/constants';
 import { ALMBrowseCatalog } from '../ALMBrowseCatalog';
 import {
   handleLinkCLick,
@@ -67,6 +67,7 @@ import {
 } from '../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper';
 import { PrimeFeedbackWrapper } from '../../ALMFeedback';
 import { useFeedback } from '../../../hooks/feedback';
+import { ALMWidgetLoader } from '../../CustomPages/ALMWidgetLoader';
 
 export const EXTRA_PADDING = 36;
 const ROLL_SCROLL_TIME = 1000;
@@ -104,7 +105,6 @@ const ALMPrimeStrip = (props: any) => {
   const [state, setState] = useState({
     heading: undefined as IPrimeStripHeading | undefined,
     containerWidth: '',
-    containerHeight: '',
     numRows: 1,
     itemsPerPage: 1,
     enableArrows: true,
@@ -119,10 +119,21 @@ const ALMPrimeStrip = (props: any) => {
     disableRightNavIcon: false,
     disableLeftNavIcon: false,
   });
+
+  // Extract template configuration
+  const templateConfig = account
+    ? (JSON.parse(account?.templatesConfig || '{}') as PrimeTemplateConfig)
+    : ({} as PrimeTemplateConfig);
+  const {
+    showSkillsInfo = true,
+    showRatingInfo = true,
+    showEnrollAction = true,
+    showAuthorNameInfo = true,
+  } = templateConfig?.loCardConfig || {};
+
   const {
     heading,
     containerWidth,
-    containerHeight,
     numRows,
     itemsPerPage,
     enableArrows,
@@ -192,6 +203,7 @@ const ALMPrimeStrip = (props: any) => {
         stripMetaInfo.seeAllLink = undefined;
       }
     }
+
     const lastUpdated = new Date();
     widget.attributes!.heading = stripMetaInfo.name;
     setState(prevState => ({
@@ -218,8 +230,6 @@ const ALMPrimeStrip = (props: any) => {
     const containerWidth =
       Math.min(getWindowObject().innerWidth, numCardsToConsider * CARD_WIDTH) + 'px';
     const cardContainerWidth = numCardsToConsider * CARD_WIDTH + 'px';
-    const containerHeight = numRows * stripMetaInfo.heightPerRow;
-    const containerHeightPx = containerHeight + (numRows - 1) * EXTRA_PADDING + 'px';
 
     setState(prevState => ({
       ...prevState,
@@ -227,11 +237,10 @@ const ALMPrimeStrip = (props: any) => {
       itemsPerPage,
       containerWidth,
       cardContainerWidth,
-      containerHeight: containerHeightPx,
       enableArrows,
     }));
     // updateTotalItems();
-  }, [numRows, itemsPerPage, containerWidth, cardContainerWidth, containerHeight, enableArrows]);
+  }, [numRows, itemsPerPage, containerWidth, cardContainerWidth, enableArrows]);
   useEffect(() => {
     onResizeInternal();
   }, [doRefresh]);
@@ -245,7 +254,6 @@ const ALMPrimeStrip = (props: any) => {
           className={styles.stripCardContainerPage}
           style={{
             width: cardContainerWidth,
-            height: containerHeight,
           }}
           data-page-index={_pageIdx}
           key={`loading-${_pageIdx}`}
@@ -265,7 +273,12 @@ const ALMPrimeStrip = (props: any) => {
                         data-index={_pageIdx + '_' + _rowIdx + '_' + idx}
                       >
                         <div className={styles.loadingCard}>
-                          {getALMConfig()._cardProperties.cardLoadingImage}
+                          {/* Use custom card SVG for compact layout; otherwise, use ALMWidgetLoader */}
+                          {getALMConfig()?._cardProperties?.cardLayoutName === COMPACT_CARD_LAYOUT ? (
+                            getALMConfig()._cardProperties.cardLoadingImage
+                          ) : (
+                            <ALMWidgetLoader />
+                          )}
                         </div>
                       </li>
                     );
@@ -287,7 +300,6 @@ const ALMPrimeStrip = (props: any) => {
           className={styles.stripCardContainerPage}
           style={{
             width: cardContainerWidth,
-            height: numRows > 1 ? stripMetaInfo.heightPerRow : containerHeight,
           }}
           data-page-index={_pageIdx}
           key={_pageIdx}
@@ -326,7 +338,7 @@ const ALMPrimeStrip = (props: any) => {
         </div>
       );
     },
-    [items.length, cardContainerWidth, containerHeight]
+    [items.length, cardContainerWidth]
   );
   const getRowArrsByPageArr = useCallback(
     items => {
@@ -561,19 +573,6 @@ const ALMPrimeStrip = (props: any) => {
     const headerAriaLabel = heading?.headerAriaLabel || heading?.name;
     return (
       <>
-        {/* This is for Search */}
-        {heading?.automationid === 'primelxp-search' ? (
-          <div className={styles.searchField}>
-            {SEARCH_ICON_SVG()}
-            <input
-              className={styles.searchInput}
-              id="search-input"
-              data-automationid="search-input"
-              placeholder={GetTranslation('catalog.search', true)}
-            />
-            <button className={styles.searchClear} onClick={resetSearch}></button>
-          </div>
-        ) : null}
         {heading?.name ? (
           <div className={styles.stripHeader}>
             <div className={styles.stripHeaderLeft}>
@@ -582,7 +581,7 @@ const ALMPrimeStrip = (props: any) => {
                   href="#"
                   className={`${styles.stripContainerName} ${heading?.headingClass}`}
                   role="heading"
-                  id={nameId}
+                  id={heading?.name!}
                   data-automationid={headerAriaLabel}
                   title={headerAriaLabel}
                   style={{
@@ -635,6 +634,7 @@ const ALMPrimeStrip = (props: any) => {
   const getNavIcons = () => {
     const rightNavIconDisabled = isRightNavIconDisabled();
     const leftNavIconDisabled = isLeftNavIconDisabled();
+    const headingName = heading?.headerAriaLabel || heading?.name;
     if (rightNavIconDisabled && leftNavIconDisabled) return null;
     return (
       <div>
@@ -642,7 +642,7 @@ const ALMPrimeStrip = (props: any) => {
           id={leftArrowId}
           data-automationid={leftArrowId}
           disabled={leftNavIconDisabled}
-          aria-label={GetTranslation('text.leftNavigation')}
+          aria-label={`${headingName}, ${GetTranslation('text.leftNavigation')}`}
           aria-disabled={leftNavIconDisabled}
           onClick={() => rollAPage(false)}
           className={`${styles.navIcon} ${styles.left}`}
@@ -653,7 +653,7 @@ const ALMPrimeStrip = (props: any) => {
           id={rightArrowId}
           data-automationid={rightArrowId}
           disabled={rightNavIconDisabled}
-          aria-label={GetTranslation('text.rightNavigation')}
+          aria-label={`${headingName}, ${GetTranslation('text.rightNavigation')}`}
           aria-disabled={rightNavIconDisabled}
           onClick={() => rollAPage(true)}
           className={`${styles.navIcon}`}
@@ -792,9 +792,13 @@ const ALMPrimeStrip = (props: any) => {
       widget,
       items
     );
+
+    const showFullCard =
+      (showSkillsInfo || showRatingInfo) && showEnrollAction && showAuthorNameInfo;
+
     return (
       <div className={styles.emptyCard}>
-        <div className={styles.emptyCardImageContainer}>{EMPTY_CARD_SVG()}</div>
+        {showFullCard && <div className={styles.emptyCardImageContainer}>{EMPTY_CARD_SVG()}</div>}
         <div className={styles.emptyCardMessageContainer}>
           <h2 className={`${styles.emptyCardHeading} ${styles.ellipsis}`}>{actionLinkHeading}</h2>
           <p className={`${styles.emptyCardHelper} ${styles.ellipsis}`}>{actionHelpText}</p>
@@ -809,7 +813,15 @@ const ALMPrimeStrip = (props: any) => {
         </div>
       </div>
     );
-  }, [items.length, widget, account]);
+  }, [
+    items.length,
+    widget,
+    account,
+    showSkillsInfo,
+    showRatingInfo,
+    showEnrollAction,
+    showAuthorNameInfo,
+  ]);
   const getItemTemplate = (widget: Widget, item: any, index: number, arrayItem: any) => {
     const isBrowseCatalogWidget = widget.type === WidgetTypeNew.CATALOG_BROWSER;
     if (isBrowseCatalogWidget) {
@@ -887,7 +899,7 @@ const ALMPrimeStrip = (props: any) => {
           display: hideList ? 'none' : '',
         }}
         role="region"
-        aria-labelledby={nameId}
+        aria-labelledby={heading?.name!}
         className={styles.stripContainer}
       >
         {containerHeadWithIconsHtml()}
@@ -897,9 +909,6 @@ const ALMPrimeStrip = (props: any) => {
           className={styles.stripCardContainer}
           ref={rollContainer}
           onScroll={onScroll}
-          style={{
-            height: containerHeight,
-          }}
         >
           {getRowArrsByPageArr(items).map((rowArrs, _pageIdx) =>
             pageTemplate(rowArrs, _pageIdx, widget.type!)

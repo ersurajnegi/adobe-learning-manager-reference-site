@@ -49,6 +49,8 @@ export interface CustomContentBoxWidgetAttributes extends BaseWidgetAttributes {
   showGradient?: boolean;
   height?: string;
   bgColor?: string;
+  titleColor?: string;
+  descriptionColor?: string;
 }
 
 export interface HTMLWidgetAttributes extends BaseWidgetAttributes {

@@ -183,7 +183,7 @@ const PrimeModuleList: React.FC<{
       data-automationid={`${training.localizedMetadata[0].name}-modules-list`}
     >
       {loResources?.map((loResource, index) => (
-        <div key={index}>
+        <li key={index}>
           <PrimeModuleItem
             loResource={loResource}
             key={loResource.id}
@@ -211,7 +211,7 @@ const PrimeModuleList: React.FC<{
             setEnrollViaModuleClick={setEnrollViaModuleClick}
           ></PrimeModuleItem>
           <hr className={styles.loResourceSeparator} />
-        </div>
+        </li>
       ))}
     </ul>
   );

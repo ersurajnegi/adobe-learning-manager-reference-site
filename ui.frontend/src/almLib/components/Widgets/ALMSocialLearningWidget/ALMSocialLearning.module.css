@@ -136,11 +136,7 @@ governing permissions and limitations under the License.
   } */
 
 .profileImage {
-  width: 33px;
-  height: 33px;
-  margin-right: 4px;
   border-radius: 50%;
-  vertical-align: bottom;
 }
 .metadata {
   gap: 8px;
@@ -149,8 +145,10 @@ governing permissions and limitations under the License.
 }
 .profile {
   width: 32px;
-  height: 36px;
   padding: 2px 0px 2px 0px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 .profile svg {
   width: 32px;
@@ -238,4 +236,8 @@ governing permissions and limitations under the License.
 
 .socialSection {
   position: relative;
+}
+
+.mentionLink {
+  text-decoration: none;
 }

@@ -29,6 +29,7 @@ import { GetTranslation } from '../../../utils/translationService';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
 import ALMNoAccessContainer from '../ALMNoAccessContainer/ALMNoAccessContainer';
 import ALMWidgetInspectMode from '../ALMWidgetInspectMode/ALMWidgetInspectMode';
+import { ALMWidgetLoader } from '../ALMWidgetLoader';
 
 const ALMCoursePathWidget: React.FC<{
   widget: any;
@@ -69,7 +70,7 @@ const ALMCoursePathWidget: React.FC<{
   const heading = GetTranslation(`${widget.id}.title`);
   const widgetDescription = GetTranslation(`${widget.id}.description`);
   const cardContainerId = `cb-cardHolder-${heading}`;
-  const hasNoWidgetItems = items?.length === 0;
+  const hasWidgetItems = items?.length > 0;
 
   const {
     rollContainer,
@@ -175,6 +176,20 @@ const ALMCoursePathWidget: React.FC<{
     updateItemsPerPage({ itemsPerPage: categoryWidgetWidth ? noCardsWithGap + cardWithoutGap : 0 });
   }, [categoryWidgetWidth]);
 
+  const renderContent = () => {
+    if (hasWidgetItems) {
+      return rowTemplate(items);
+    }
+    if (fetchingData) {
+      return (
+        <div className={styles.loadingContainerSection}>
+          <ALMWidgetLoader />
+        </div>
+      );
+    }
+    return <ALMNoAccessContainer />;
+  };
+
   return (
     <>
       {shouldLaunchFeedback && (
@@ -220,11 +235,7 @@ const ALMCoursePathWidget: React.FC<{
           ref={rollContainer}
           onScroll={onScroll}
         >
-          {hasNoWidgetItems ? (
-            <ALMNoAccessContainer isLoading={fetchingData} />
-          ) : (
-            rowTemplate(items)
-          )}
+          {renderContent()}
         </div>
       </section>
     </>

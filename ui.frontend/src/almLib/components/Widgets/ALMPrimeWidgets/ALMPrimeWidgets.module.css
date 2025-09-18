@@ -17,6 +17,6 @@ governing permissions and limitations under the License.
   align-items: center;
   margin: 0 auto;
   flex-direction: column;
-  background: var(--prime-background);
+  /* background: var(--prime-background); */
   background-size: cover;
 }

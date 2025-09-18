@@ -45,7 +45,8 @@
   font-weight: var(--prime-font-weight-400);
   color: var(--prime-color-black);
   line-height: 150%;
-  text-wrap: balance;
+  word-wrap: break-word;
+  white-space: normal;
   height: 63px;
   overflow: hidden;
   text-overflow: ellipsis;

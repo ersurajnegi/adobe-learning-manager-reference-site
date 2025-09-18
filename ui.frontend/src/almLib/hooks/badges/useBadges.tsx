@@ -18,7 +18,7 @@ const queryParams: QueryParams = {
 
 export const useBadges = () => {
   const { badges, next } = useSelector((state: State) => state.badge);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const dispatch = useDispatch();
   const getUserId = async () => {
     if (!getALMObject().isPrimeUserLoggedIn()) {

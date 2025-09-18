@@ -34,6 +34,7 @@ import {
   getItemFromStorage,
   getQueryParamsFromUrl,
   setItemToStorage,
+  isBookmarksEnabled,
 } from './global';
 import { checkIfCompletionDeadlineNotPassed } from './instance';
 import { JsonApiParse } from './jsonAPIAdapter';
@@ -135,6 +136,7 @@ export async function getParamsForCatalogApi(
     cities,
     announcedGroups,
   } = filterState;
+  const bookmarksEnabled = isBookmarksEnabled();
   if (isAttributeEnabled(queryParams.myLearning)) {
     params['filter.learnerState'] = ['enrolled', 'completed', 'started'];
   }
@@ -206,6 +208,9 @@ export async function getParamsForCatalogApi(
 
   if (sort === SORT_A_TO_Z_PARAM || sort === SORT_Z_TO_A_PARAM) {
     params['sortLanguage'] = getLocalesForCatalogApi(user);
+  }
+  if (bookmarksEnabled) {
+    params['filter.bookmarks'] = true;
   }
   params['filter.ignoreEnhancedLP'] = false;
   return params;

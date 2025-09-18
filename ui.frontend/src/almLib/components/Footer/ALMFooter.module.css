@@ -5,14 +5,15 @@
   width: 100%;
   position: absolute;
   z-index: -1;
-  background: var(--prime-color-nc1);
+  /* background: var(--prime-color-nc1); */
+  background: var(--prime-color-white);
   height: 70px;
 }
 
 .footer {
   display: flex;
   position: relative;
-  width: 1280px;
+  width: 100%;
   margin-left: auto;
   margin-right: auto;
   height: inherit;

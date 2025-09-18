@@ -60,3 +60,13 @@
   word-break: break-word;
   cursor: pointer;
 }
+
+.timezoneDisplay {
+  font-size: 12px;
+  color: var(--prime-color-neutral-1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 200px;
+  display: block;
+}

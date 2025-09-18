@@ -28,6 +28,7 @@ import { GetTranslation } from '../../utils/translationService';
 import { INTERNAL_STR, SORT_RECENTLY_PUBLISHED_PARAM } from '../../utils/constants';
 import { Light } from 'three';
 import { getItemIndexFromList } from '../../components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper';
+import { DEFUALT_LO_INCLUDE } from '../../common/ALMCustomHooks';
 
 export const useAuthor = (authorId: string, authorType: string) => {
   const [state, setState] = useState<{
@@ -92,7 +93,7 @@ export const useAuthor = (authorId: string, authorType: string) => {
   const updateLearningObject = useCallback(
     async (loId: string): Promise<PrimeLearningObject | Error> => {
       try {
-        const response = await getTraining(loId);
+        const response = await getTraining(loId,DEFUALT_LO_INCLUDE);
 
         const list = [...trainings!];
         const index = list.findIndex(item => item.id === loId);

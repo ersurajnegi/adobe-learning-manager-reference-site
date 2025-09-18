@@ -2,8 +2,9 @@
  *
  * Please Do not use this Component.
  */
-import { Provider, lightTheme } from '@adobe/react-spectrum';
+import { Divider, Heading, Item, ListBox, Provider, lightTheme } from '@adobe/react-spectrum';
 import styles from './PrimeAuthorPage.module.css';
+import layoutStyles from '../Catalog/PrimeCatalogContainer/PrimeCatalogContainer.module.css';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import {
   TILE_VIEW,
@@ -42,11 +43,15 @@ import {
 import { showEffectivenessIndex, showRating } from '../Widgets/ALMPrimeStrip/ALMPrimeStrip.helper';
 import ViewList from '@spectrum-icons/workflow/ViewList';
 import ClassicGridView from '@spectrum-icons/workflow/ClassicGridView';
+import SortOrderDown from '@spectrum-icons/workflow/SortOrderDown';
 import { PrimeFeedbackWrapper } from '../ALMFeedback';
 import { useFeedback } from '../../hooks/feedback';
 import { ALMGoToTop } from '../ALMGoToTop';
 import { useUserContext } from '../../contextProviders/userContextProvider';
 import { getInitialView } from '../../utils/catalog';
+import { useDeviceTypeContext } from '../../contextProviders/DeviceContextProvider';
+import { useDialog } from '../../contextProviders/ALMDialogContextProvider';
+import { ALMDialog, ALMDialogHeader } from '../ALMDialog';
 
 const PrimeAuthorPage = (props: any) => {
   const config = getALMConfig();
@@ -122,6 +127,8 @@ const PrimeAuthorPage = (props: any) => {
     { id: '-name', name: GetTranslation('alm.picker.sort.nameZA') },
   ];
   const [selectedOptionId, setSelectedOptionId] = useState(sortByDropdown[0].id);
+  const deviceContext = useDeviceTypeContext();
+  const { isOpen, openDialog, closeDialog } = useDialog();
 
   const handleOptionSelected = (selectedOption: string) => {
     setSelectedOptionId(selectedOption);
@@ -249,6 +256,77 @@ const PrimeAuthorPage = (props: any) => {
             {authorDetails.bio}
           </div>
         </div>
+        {(deviceContext.isMobile || deviceContext.isTablet) && (
+          <div className={layoutStyles.mobileButtonsContainer}>
+            <div className={layoutStyles.changeLayoutContainer}>
+              <button
+                className={`${layoutStyles.viewButton} ${view === TILE_VIEW ? layoutStyles.selectedView : ''}`}
+                onClick={() => setTrainingsLayout(TILE_VIEW, setView)}
+                data-automationid="trainingsTileView"
+                title={gridButtonTitle}
+                aria-label={gridButtonTitle}
+                aria-pressed={view === TILE_VIEW}
+              >
+                <ClassicGridView />
+              </button>
+              <button
+                className={`${layoutStyles.viewButton} ${view === LIST_VIEW ? layoutStyles.selectedView : ''}`}
+                onClick={() => setTrainingsLayout(LIST_VIEW, setView)}
+                data-automationid="trainingsListView"
+                title={listButtonTitle}
+                aria-label={listButtonTitle}
+                aria-pressed={view === LIST_VIEW}
+              >
+                <ViewList />
+              </button>
+            </div>
+            <div className={styles.mobileCount} aria-live="polite">
+              {isLoading ? '' : formatMessage({ id: 'alm.author.trainings' }, { x: totalTrainings })}
+            </div>
+            <div className={layoutStyles.filterAndSortContainer}>
+              <button
+                className={layoutStyles.filterAndSortButton}
+                onClick={() => openDialog('alm-sort-dialog')}
+                aria-label={GetTranslation('alm.picker.sortBy')}
+              >
+                <SortOrderDown />
+              </button>
+              {isOpen('alm-sort-dialog') && (
+                <ALMDialog
+                  id="alm-sort-dialog"
+                  height={30}
+                  stickyPosition={true}
+                  overlayClose={true}
+                  borderRadius={deviceContext.isMobile ? 'top' : 'all'}
+                >
+                  <ALMDialogHeader>
+                    <Heading level={3} UNSAFE_className={layoutStyles.almDialogTitle}>
+                      {GetTranslation('alm.community.board.sortBy')}
+                    </Heading>
+                  </ALMDialogHeader>
+                  <ListBox
+                    selectionMode="single"
+                    items={sortByDropdown}
+                    selectedKeys={new Set([selectedOptionId])}
+                    onSelectionChange={selected => {
+                      const selectedSort = Array.from(selected);
+                      if (selectedSort.length === 0) {
+                        closeDialog('alm-sort-dialog');
+                        return;
+                      }
+                      handleOptionSelected(selectedSort[0].toString());
+                      closeDialog('alm-sort-dialog');
+                    }}
+                  >
+                    {(item: any) => <Item key={item.id}>{item.name}</Item>}
+                  </ListBox>
+                </ALMDialog>
+              )}
+            </div>
+          </div>
+        )}
+        {(deviceContext.isMobile || deviceContext.isTablet) && <Divider size="M" />}
+
         <div className={styles.authorLoContainer}>
           <div className={styles.actionsContainer}>
             <div
@@ -259,54 +337,58 @@ const PrimeAuthorPage = (props: any) => {
                 ? ''
                 : formatMessage({ id: 'alm.author.trainings' }, { x: totalTrainings })}
             </div>
-            <div className={styles.right}>
-              <div>{formatMessage({ id: 'alm.picker.sortBy' })}</div>
-              <div className={styles.picker}>
-                <ALMCustomPicker
-                  options={sortByDropdown}
-                  onOptionSelected={handleOptionSelected}
-                  defaultSelectedOptionId={selectedOptionId}
-                />
-              </div>
-              <div className={styles.toggle}>
-                <button
-                  className={`${styles.viewButton} ${
-                    view === TILE_VIEW ? styles.selectedView : ''
-                  }`}
-                  onClick={() => setTrainingsLayout(TILE_VIEW, setView)}
-                  title={gridButtonTitle}
-                  aria-label={gridButtonTitle}
-                  data-automationid="trainingsTileView"
-                  aria-pressed={view === TILE_VIEW}
-                >
-                  <ClassicGridView />
-                </button>
+            {deviceContext.isDesktop && (
+              <div className={styles.right}>
+                <div>{formatMessage({ id: 'alm.picker.sortBy' })}</div>
+                <div className={styles.picker}>
+                  <ALMCustomPicker
+                    options={sortByDropdown}
+                    onOptionSelected={handleOptionSelected}
+                    defaultSelectedOptionId={selectedOptionId}
+                  />
+                </div>
+                <div className={styles.toggle}>
+                  <button
+                    className={`${styles.viewButton} ${
+                      view === TILE_VIEW ? styles.selectedView : ''
+                    }`}
+                    onClick={() => setTrainingsLayout(TILE_VIEW, setView)}
+                    title={gridButtonTitle}
+                    aria-label={gridButtonTitle}
+                    data-automationid="trainingsTileView"
+                    aria-pressed={view === TILE_VIEW}
+                  >
+                    <ClassicGridView />
+                  </button>
 
-                <button
-                  className={`${styles.viewButton} ${
-                    view === LIST_VIEW ? styles.selectedView : ''
-                  }`}
-                  onClick={() => setTrainingsLayout(LIST_VIEW, setView)}
-                  title={listButtonTitle}
-                  aria-label={listButtonTitle}
-                  data-automationid="trainingsListView"
-                  aria-pressed={view === LIST_VIEW}
-                >
-                  <ViewList />
-                </button>
+                  <button
+                    className={`${styles.viewButton} ${
+                      view === LIST_VIEW ? styles.selectedView : ''
+                    }`}
+                    onClick={() => setTrainingsLayout(LIST_VIEW, setView)}
+                    title={listButtonTitle}
+                    aria-label={listButtonTitle}
+                    data-automationid="trainingsListView"
+                    aria-pressed={view === LIST_VIEW}
+                  >
+                    <ViewList />
+                  </button>
+                </div>
               </div>
-            </div>
+            )}
           </div>
 
           <div className={styles.top}>
-            <div>
+            <div className={layoutStyles.filtersAndListConatiner} data-automationid="authorListContainer">
+              <div className={`${layoutStyles.listContainer} ${layoutStyles.full}`}>
               {listHtml}
               <div
                 ref={elementRef}
                 id="load-more-trainings"
                 data-automationid="loadMoreTrainingsLoader"
               >
-                {isLoading || hasMoreItems ? <ALMLoader classes={styles.loader} /> : ''}
+                 {isLoading || hasMoreItems ? <ALMLoader classes={styles.loader} /> : ''}
+                </div>
               </div>
             </div>
           </div>

@@ -90,6 +90,7 @@ export const useProfile = () => {
       }));
       await updateUserProfileImage(response.user.avatarUrl);
       setErrorCode('');
+      return response.user;
     } catch (error: any) {
       setErrorCode(error.status);
     }
@@ -112,6 +113,7 @@ export const useProfile = () => {
       }));
       await updateUserProfileImage(response.user.avatarUrl);
       setErrorCode('');
+      return response.user;
     } catch (error: any) {
       setErrorCode(error.status);
     }
@@ -155,6 +157,54 @@ export const useProfile = () => {
     });
   };
 
+  const updateBio = useCallback(async (userId: string, bioData: { bio: string }) => {
+    const requestBody = {
+      data: {
+        type: 'user',
+        id: userId,
+        attributes: { 
+          bio: bioData.bio 
+        },
+      },
+    };
+    
+    await updateUserProfile(userId, requestBody);
+  }, []);
+
+  const updateUserPreferences = useCallback(async (userId: string, preferencesData: {
+    uiLocale?: string;
+    contentLocale?: string;
+    timeZoneCode?: string;
+    enrollOnClick?: boolean;
+  }) => {
+    const requestBody = {
+      data: {
+        type: 'user',
+        id: userId,
+        attributes: {
+          uiLocale: preferencesData.uiLocale,
+          contentLocale: preferencesData.contentLocale,
+          timeZoneCode: preferencesData.timeZoneCode,
+          enrollOnClick: preferencesData.enrollOnClick,
+        },
+      },
+    };
+    
+    await updateUserProfile(userId, requestBody);
+  }, []);
+
+  const hasUserPreferencesChanged = useCallback((originalUser: PrimeUser | null, updatedUser: PrimeUser | null) => {
+    if (!originalUser || !updatedUser) {
+      return false;
+    }
+    return (
+      updatedUser.uiLocale !== originalUser.uiLocale ||
+      updatedUser.contentLocale !== originalUser.contentLocale ||
+      updatedUser.timeZoneCode !== originalUser.timeZoneCode ||
+      updatedUser.enrollOnClick !== originalUser.enrollOnClick
+    );
+  }, []);
+
   return {
     profileAttributes,
     updateProfileImage,
@@ -164,5 +214,8 @@ export const useProfile = () => {
     userFieldData,
     setUserFieldData,
     updateProfileSettings,
+    updateBio,
+    updateUserPreferences,
+    hasUserPreferencesChanged,
   };
 };

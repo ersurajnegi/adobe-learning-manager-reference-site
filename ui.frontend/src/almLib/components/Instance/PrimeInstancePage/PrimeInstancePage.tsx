@@ -566,7 +566,7 @@ const PrimeInstancePage = (props: PrimeInstancePageProps) => {
                     labelAlign="start"
                     items={Object.entries(languageDropdownObject)}
                     defaultSelectedKey="all"
-                    onSelectionChange={selectedLanguage => setSelectedLanguage(selectedLanguage)}
+                    onSelectionChange={selectedLanguage => setSelectedLanguage(selectedLanguage!)}
                     UNSAFE_style={{ alignItems: 'baseline' }}
                   >
                     {languageDropdownObj => (

@@ -50,7 +50,7 @@ const ALMCustomPicker: React.FC<{
     <Picker
       items={options}
       defaultSelectedKey={defaultSelectedKey}
-      onSelectionChange={key => handleOptionSelected(key)}
+      onSelectionChange={key => handleOptionSelected(key!)}
       aria-label={selectedItemAriaLabel}
     >
       {options.map(option => (

@@ -218,7 +218,18 @@
     margin-left: 0;
   }
   .actionsContainer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 8px;
+    min-width: auto;
+  }
+  .totalTrainingsDetails {
     display: none;
+  }
+  .right {
+    justify-content: space-between;
+    flex: 1;
   }
   .mobileCount {
     display: flex;
@@ -250,7 +261,18 @@
     margin-left: 0;
   }
   .actionsContainer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 8px;
+    min-width: auto;
+  }
+  .totalTrainingsDetails {
     display: none;
+  }
+  .right {
+    justify-content: space-between;
+    flex: 1;
   }
   .mobileCount {
     display: flex;

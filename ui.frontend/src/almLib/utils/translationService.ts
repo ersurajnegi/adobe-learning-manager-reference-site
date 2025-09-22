@@ -149,16 +149,13 @@ export function GetTranslationForStrings(
   key: string,
   translations: string,
   params: Record<string, string | number | boolean>,
-  replaceAccountTerminology = false,
-  fallbackToCurrentLocale = false
-): Promise<string> {
+  replaceAccountTerminology = false
+): string {
   const translationsJson = JSON.parse(translations);
   let val = translationsJson[key];
-  
-  if (!val && fallbackToCurrentLocale) {
-    val = _translations[key];
+  if (!val) {
+    return '';
   }
-  
   if (replaceAccountTerminology) {
     val = ReplaceAccountTerminology(val);
   }

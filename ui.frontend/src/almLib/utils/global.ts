@@ -209,6 +209,7 @@ export interface ALM {
   navigateToDownloadsPage?: Function;
   navigateToProfilePage: Function;
   getLandingPageFromMenu:Function;
+  sendCustomPageSkipLinks:Function;
 }
 
 export function getWindowObject() {

@@ -13,9 +13,8 @@ import { getPreferredLocalizedMetadata, GetTranslation } from '../../../utils/tr
 import { useUserContext } from '../../../contextProviders/userContextProvider';
 
 import { PrimeEvent } from '../../../utils/widgets/common';
-import { GetPrimeEmitEventLinks } from '../../../utils/global';
+import { ALM, getALMObject, GetPrimeEmitEventLinks } from '../../../utils/global';
 import { SendMessageToParent } from '../../../utils/widgets/base/EventHandlingBase';
-import { sendCustomPageSkipLinks } from '../../../../utils/pageUtils';
 
 const BATCH_SIZE = 4;
 const LOAD_MORE_OPTIONS: Options = { threshold: 0.1 };
@@ -55,9 +54,11 @@ const ALMCustomPage: React.FC<ALMCustomPageProps> = ({
   }, [pageData.localizedMetadata, user?.locale]);
 
   useEffect(() => {
-    visibleRows.length > 0 && sendCustomPageSkipLinks(visibleRows, pageConfig);
+    const almObject  = getALMObject() as ALM;
+    almObject && almObject.sendCustomPageSkipLinks && almObject.sendCustomPageSkipLinks(visibleRows, pageConfig);
   }, [pageConfig, visibleRows]);
 
+  
   const loadMore = useCallback(() => {
     setVisibleRows(prev => {
       const nextRows = layout.slice(prev.length, prev.length + BATCH_SIZE);

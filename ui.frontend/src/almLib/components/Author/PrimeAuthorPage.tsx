@@ -2,8 +2,9 @@
  *
  * Please Do not use this Component.
  */
-import { Provider, lightTheme } from '@adobe/react-spectrum';
+import { Divider, Heading, Item, ListBox, Provider, lightTheme } from '@adobe/react-spectrum';
 import styles from './PrimeAuthorPage.module.css';
+import layoutStyles from '../Catalog/PrimeCatalogContainer/PrimeCatalogContainer.module.css';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import {
   TILE_VIEW,
@@ -42,11 +43,15 @@ import {
 import { showEffectivenessIndex, showRating } from '../Widgets/ALMPrimeStrip/ALMPrimeStrip.helper';
 import ViewList from '@spectrum-icons/workflow/ViewList';
 import ClassicGridView from '@spectrum-icons/workflow/ClassicGridView';
+import SortOrderDown from '@spectrum-icons/workflow/SortOrderDown';
 import { PrimeFeedbackWrapper } from '../ALMFeedback';
 import { useFeedback } from '../../hooks/feedback';
 import { ALMGoToTop } from '../ALMGoToTop';
 import { useUserContext } from '../../contextProviders/userContextProvider';
 import { getInitialView } from '../../utils/catalog';
+import { useDeviceTypeContext } from '../../contextProviders/DeviceContextProvider';
+import { useDialog } from '../../contextProviders/ALMDialogContextProvider';
+import { ALMDialog, ALMDialogHeader } from '../ALMDialog';
 
 const PrimeAuthorPage = (props: any) => {
   const config = getALMConfig();
@@ -122,6 +127,8 @@ const PrimeAuthorPage = (props: any) => {
     { id: '-name', name: GetTranslation('alm.picker.sort.nameZA') },
   ];
   const [selectedOptionId, setSelectedOptionId] = useState(sortByDropdown[0].id);
+  const deviceContext = useDeviceTypeContext();
+  const { isOpen, openDialog, closeDialog } = useDialog();
 
   const handleOptionSelected = (selectedOption: string) => {
     setSelectedOptionId(selectedOption);
@@ -249,25 +256,34 @@ const PrimeAuthorPage = (props: any) => {
             {authorDetails.bio}
           </div>
         </div>
+        {(deviceContext.isMobile || deviceContext.isTablet) && <Divider size="M" />}
+
         <div className={styles.authorLoContainer}>
           <div className={styles.actionsContainer}>
-            <div
-              className={styles.totalTrainingsDetails}
+            <div 
+              className={styles.totalTrainingsDetails} 
               data-automationid="total-trainings-by-author"
             >
-              {isLoading
-                ? ''
-                : formatMessage({ id: 'alm.author.trainings' }, { x: totalTrainings })}
+              {deviceContext.isDesktop
+                ? (isLoading 
+                  ? '' 
+                  : formatMessage({ id: 'alm.author.trainings' }, { x: totalTrainings }))
+                : ''}
             </div>
             <div className={styles.right}>
-              <div>{formatMessage({ id: 'alm.picker.sortBy' })}</div>
-              <div className={styles.picker}>
-                <ALMCustomPicker
-                  options={sortByDropdown}
-                  onOptionSelected={handleOptionSelected}
-                  defaultSelectedOptionId={selectedOptionId}
-                />
-              </div>
+              {deviceContext.isDesktop ? (
+                <>
+                  <div className={styles.sortText}>{formatMessage({ id: 'alm.picker.sortBy' })}</div>
+                  <div className={styles.picker}>
+                    <ALMCustomPicker
+                      options={sortByDropdown}
+                      onOptionSelected={handleOptionSelected}
+                      defaultSelectedOptionId={selectedOptionId}
+                    />
+                  </div>
+                </>
+              ) : null}
+
               <div className={styles.toggle}>
                 <button
                   className={`${styles.viewButton} ${
@@ -295,18 +311,69 @@ const PrimeAuthorPage = (props: any) => {
                   <ViewList />
                 </button>
               </div>
+
+              {!deviceContext.isDesktop && (
+                <div className={styles.mobileCount} aria-live="polite">
+                  {isLoading ? '' : formatMessage({ id: 'alm.author.trainings' }, { x: totalTrainings })}
+                </div>
+              )}
+
+              {!deviceContext.isDesktop && (
+                <button
+                  className={layoutStyles.filterAndSortButton}
+                  onClick={() => openDialog('alm-sort-dialog')}
+                  aria-label={GetTranslation('alm.picker.sortBy')}
+                  aria-controls="alm-sort-dialog"
+                  aria-expanded={isOpen('alm-sort-dialog')}
+                >
+                  <SortOrderDown />
+                </button>
+              )}
             </div>
           </div>
+          {isOpen('alm-sort-dialog') && (
+            <ALMDialog
+              id="alm-sort-dialog"
+              height={30}
+              stickyPosition={true}
+              overlayClose={true}
+              borderRadius={deviceContext.isMobile ? 'top' : 'all'}
+            >
+              <ALMDialogHeader>
+                <Heading level={3} UNSAFE_className={layoutStyles.almDialogTitle}>
+                  {GetTranslation('alm.community.board.sortBy')}
+                </Heading>
+              </ALMDialogHeader>
+              <ListBox
+                selectionMode="single"
+                items={sortByDropdown}
+                selectedKeys={new Set([selectedOptionId])}
+                onSelectionChange={selected => {
+                  const selectedSort = Array.from(selected);
+                  if (selectedSort.length === 0) {
+                    closeDialog('alm-sort-dialog');
+                    return;
+                  }
+                  handleOptionSelected(selectedSort[0].toString());
+                  closeDialog('alm-sort-dialog');
+                }}
+              >
+                {(item: any) => <Item key={item.id}>{item.name}</Item>}
+              </ListBox>
+            </ALMDialog>
+          )}
 
           <div className={styles.top}>
-            <div>
+            <div className={layoutStyles.filtersAndListConatiner} data-automationid="authorListContainer">
+              <div className={`${layoutStyles.listContainer} ${layoutStyles.full}`}>
               {listHtml}
               <div
                 ref={elementRef}
                 id="load-more-trainings"
                 data-automationid="loadMoreTrainingsLoader"
               >
-                {isLoading || hasMoreItems ? <ALMLoader classes={styles.loader} /> : ''}
+                 {isLoading || hasMoreItems ? <ALMLoader classes={styles.loader} /> : ''}
+                </div>
               </div>
             </div>
           </div>

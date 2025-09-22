@@ -108,6 +108,13 @@
   align-items: center;
 }
 
+.mobileCount {
+  display: none;
+  font-size: var(--prime-font-size-16);
+  font-weight: var(--prime-font-weight-700);
+  align-self: center;
+}
+
 .toggle {
   display: flex;
   vertical-align: middle;
@@ -194,6 +201,33 @@
   .pageContainer {
     max-width: var(--prime-container-max-width-tablet);
     padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .authorBox {
+    position: static;
+    top: auto;
+    height: auto;
+    width: 100%;
+  }
+  .authorDescription {
+    width: 100%;
+  }
+  .authorLoContainer {
+    width: 100%;
+    margin-left: 0;
+  }
+  .actionsContainer {
+    display: none;
+  }
+  .mobileCount {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 8px;
+  }
+  .primeTrainingsCards {
+    justify-content: center;
   }
 }
 @media screen and (max-width: 450px) {
@@ -201,6 +235,31 @@
     width: 100%;
     max-width: var(--prime-container-max-width-mobile);
     padding: 0 20px;
+  }
+  .authorBox {
+    position: static;
+    top: auto;
+    height: auto;
+    width: 100%;
+  }
+  .authorDescription {
+    width: 100%;
+  }
+  .authorLoContainer {
+    width: 100%;
+    margin-left: 0;
+  }
+  .actionsContainer {
+    display: none;
+  }
+  .mobileCount {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 8px;
+  }
+  .primeTrainingsCards {
+    justify-content: center;
   }
 }
 

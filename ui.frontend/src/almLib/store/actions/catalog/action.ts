@@ -20,6 +20,7 @@ import {
   UPDATE_SKILLNAME_FILTERS,
   UPDATE_TAGS_FILTERS,
   UPDATE_CITIES_FILTERS,
+  UPDATE_SELECTED_CATALOGS,
   UPDATE_SEARCH_TEXT,
   UPDATE_FILTERS_ON_LOAD,
   RESET_SEARCH_TEXT,
@@ -123,6 +124,13 @@ export const updateDurationFilter = (payload: any): AnyAction => ({
 
 export const updateCatalogsFilter = (payload: any): AnyAction => ({
   type: UPDATE_CATALOGS_FILTERS,
+  payload,
+});
+
+export const updateSelectedCatalogs = (payload: {
+  [id: string]: { id: string; name?: string };
+}): AnyAction => ({
+  type: UPDATE_SELECTED_CATALOGS,
   payload,
 });
 

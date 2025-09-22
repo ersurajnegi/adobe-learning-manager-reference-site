@@ -27,6 +27,7 @@ import {
   UpdateFiltersEvent,
   userSkillsList,
   searchFilterValue,
+  FilterListObject,
 } from '../../utils/filters';
 import {
   getALMConfig,
@@ -54,10 +55,65 @@ import { GetTranslation } from '../../utils/translationService';
 import { FILTER } from '../../utils/constants';
 import { useDeviceTypeContext } from '../../contextProviders/DeviceContextProvider';
 import { CatalogFilterState } from '../../store/reducers/catalog';
+import { JsonApiParse } from '../../utils/jsonAPIAdapter';
 
 const FILTER_TYPE_TO_API_PARAM: { [key: string]: string } = {
   skillName: 'skill',
   tagName: 'tag',
+  catalogs: 'catalog',
+};
+
+// Map filter type → response list key returned by APIs used in searchFilters
+// Defaults to 'tagList' for types not explicitly present here
+const FILTER_TYPE_TO_LIST_TYPE: { [key: string]: string } = {
+  [FILTER.SKILL_NAME]: 'skillList',
+  [FILTER.CATALOGS]: 'catalogList',
+  [FILTER.TAG_NAME]: 'tagList',
+};
+
+// Build the currently selected options map for a given filter type from the Redux store
+// - For catalogs, the store keeps a comma-separated string; convert it to { id: true }
+// - For other types, the store already has a boolean map; fall back to {}
+const getSelectedItemsFromStore = (filterType: string): { [key: string]: boolean } => {
+  if (filterType === FILTER.CATALOGS) {
+    const catalogsString = (store.getState().catalog.filterState.catalogs as string) || '';
+    const map: { [key: string]: boolean } = {};
+    catalogsString
+      .split(',')
+      .filter(Boolean)
+      .forEach((id: string) => (map[id] = true));
+    return map;
+  }
+  return (
+    (store.getState().catalog.filterState?.[filterType as never] as unknown as {
+      [key: string]: boolean;
+    }) || {}
+  );
+};
+
+// Normalize an API/option item into the list item shape consumed by filters UI
+// - For catalogs: label=name, value=id, checked by id
+// - For other types: label=name, value=name, checked by name (supports string or { name })
+const buildListItem = (
+  filterType: string,
+  item: { id: string; name: string },
+  selectedMap: { [key: string]: boolean }
+) => {
+  if (filterType === FILTER.CATALOGS) {
+    const id = item.id;
+    const name = item.name;
+    return {
+      label: name,
+      value: id,
+      checked: selectedMap[id] || false,
+    };
+  }
+  const name = typeof item === 'string' ? item : item.name;
+  return {
+    label: name,
+    value: name,
+    checked: selectedMap[name] || false,
+  };
 };
 
 export const useFilter = (props?: any) => {
@@ -166,33 +222,67 @@ export const useFilter = (props?: any) => {
       selectUserSkills(data, tempPayload, data.checked!);
       return;
     }
-
     // If bookmarks is enabled and we're selecting a filter, remove bookmarks from URL
     if (isBookmarksEnabled() && !setToFalse) {
       updateURLParams({ bookmarks: "" });
     }
+    // Toggle clicked item (catalogs match by value),
+    // build a payload (tempPayload) and a boolean map (payloadForSearchableFilters).
+    // Keep the selected catalogs slice in sync when filter type is CATALOGS.
     filters.list?.forEach(item => {
-      if (item.label === data.label) {
+      const isCatalogFilter = data.filterType === FILTER.CATALOGS;
+      const matchesLabel = item.label === data.label;
+      const matchesValueForCatalog = isCatalogFilter && String(item.value) === String(data.label);
+      if (matchesLabel || matchesValueForCatalog) {
         item.checked = setToFalse ? false : !item.checked;
       }
       if (item.checked && item.value) {
         tempPayload = tempPayload ? `${tempPayload},${item.value}` : `${item.value}`;
         payloadForSearchableFilters[item.value] = true;
+        if (data.filterType === FILTER.CATALOGS) {
+          dispatch({
+            type: 'UPDATE_SELECTED_CATALOGS',
+            payload: { [String(item.value)]: { id: String(item.value), name: String(item.label) } },
+          });
+        }
       } else if (filters.canSearch && item.value) {
         payloadForSearchableFilters[item.value] = false;
+        if (data.filterType === FILTER.CATALOGS) {
+          dispatch({
+            type: 'UPDATE_SELECTED_CATALOGS',
+            payload: { [String(item.value)]: { id: String(item.value) } },
+          });
+        }
       }
     });
 
+    // For searchable filters, merge with previously selected items
+    // (from store on desktop or local state on mobile) to preserve selections across searches.
     if (filters.canSearch) {
       const selectedItems: { [key: string]: boolean } = deviceContext.isDesktop
-        ? store.getState().catalog.filterState?.[data.filterType as never]
+        ? getSelectedItemsFromStore(data.filterType)
         : getSelectedOptionsForMobile(data.filterType);
+      // If attempting to remove a catalog that is not present in the current list,
+      // explicitly mark it as false so it can be removed from the payload
+      if (data.filterType === FILTER.CATALOGS && data.label) {
+        const listValues = new Set(
+          (filters.list || []).map((i: FilterListObject) => String(i.value))
+        );
+        if (!listValues.has(String(data.label))) {
+          payloadForSearchableFilters[String(data.label)] = false;
+        }
+      }
+      // Merge previous selections with current toggle updates, then
+      // normalize: keep only truthy selections and compute CSV string.
       payloadForSearchableFilters = { ...selectedItems, ...payloadForSearchableFilters };
       payloadForSearchableFilters = filterObjectByTruthyValues(payloadForSearchableFilters);
       tempPayload = getTruePropertiesAsString(payloadForSearchableFilters);
       setFilterPayload({ [data.filterType]: tempPayload });
       if (deviceContext.isDesktop) {
-        setFiltersAndDispatch(data, filters, payloadForSearchableFilters, tempPayload);
+        // For catalogs: dispatch string; for others: dispatch boolean map
+        const dispatchPayload =
+          data.filterType === FILTER.CATALOGS ? tempPayload : payloadForSearchableFilters;
+        setFiltersAndDispatch(data, filters, dispatchPayload, tempPayload);
       } else {
         setFilters(data, filters, payloadForSearchableFilters, tempPayload);
       }
@@ -347,18 +437,14 @@ export const useFilter = (props?: any) => {
       },
     });
     const selectedItemsFromStore: { [key: string]: boolean } = deviceContext.isDesktop
-      ? store.getState().catalog.filterState[type as never]
+      ? getSelectedItemsFromStore(type)
       : getSelectedOptionsForMobile(type);
     const response = await searchFilterValue(query, FILTER_TYPE_TO_API_PARAM[type]);
-    const listType = type === FILTER.SKILL_NAME ? 'skillList' : 'tagList';
+    const listType = FILTER_TYPE_TO_LIST_TYPE[type];
     const list = response
-      ? response[listType]?.map((item: any) => {
-          return {
-            label: item.name,
-            value: item.name,
-            checked: selectedItemsFromStore[item.name] || false,
-          };
-        })
+      ? (response as any)[listType]?.map((item: any) =>
+          buildListItem(type, item, selectedItemsFromStore)
+        )
       : [];
     setFilterState({
       ...filterState,
@@ -386,15 +472,35 @@ export const useFilter = (props?: any) => {
     if (optionsFromWindow) {
       allFilterOptions = optionsFromWindow;
     } else {
+      // Build API URL for fetching options: catalogs use the catalogs endpoint,
+      // other filter types use the generic data endpoint with a filter param.
+      let apiUrl: string;
+      if (filterType === FILTER.CATALOGS) {
+        apiUrl = `${baseApiUrl}catalogs?page[limit]=100`;
+      } else {
+        apiUrl = `${baseApiUrl}data?filter.${filterType}=true&page[limit]=100`;
+      }
+      // Retrieve all options for the selected filter type
       const allOptionsResponse = await RestAdapter.get({
-        url: `${baseApiUrl}data?filter.${filterType}=true&page[limit]=100`,
+        url: apiUrl,
       });
-      allFilterOptions = getFilterNames(allOptionsResponse) || [];
+      if (filterType === FILTER.CATALOGS) {
+        // Catalogs are JSON:API; normalize to an array of { id, name }
+        const parsedResponse = JsonApiParse(allOptionsResponse);
+        allFilterOptions =
+          parsedResponse?.catalogList?.map((item: any) => ({
+            id: item.id,
+            name: item.name,
+          })) || [];
+      } else {
+        // Non-catalog filters: extract the list of names directly
+        allFilterOptions = getFilterNames(allOptionsResponse) || [];
+      }
     }
 
     let optionsList: any[] = [];
     const selectedOptions: { [key: string]: boolean } = deviceContext.isDesktop
-      ? store.getState().catalog.filterState[filterType as never]
+      ? getSelectedItemsFromStore(filterType)
       : getSelectedOptionsForMobile(filterType);
     if (filterType === FILTER.SKILL_NAME) {
       optionsList = [
@@ -405,15 +511,9 @@ export const useFilter = (props?: any) => {
         },
       ];
     }
-    let list = allFilterOptions?.map((item: any) => {
-      const isOptionSelected = selectedOptions[item] || false;
-
-      return {
-        value: item,
-        label: item,
-        checked: isOptionSelected || false,
-      };
-    });
+    let list = allFilterOptions?.map((item: any) =>
+      buildListItem(filterType, item, selectedOptions)
+    );
     list = [...optionsList, ...list];
     setFilterState({
       ...filterState,

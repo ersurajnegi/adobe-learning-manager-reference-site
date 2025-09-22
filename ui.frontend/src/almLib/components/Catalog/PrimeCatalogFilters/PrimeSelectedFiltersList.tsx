@@ -31,6 +31,9 @@ const PrimeSelectedFiltersList = (props: any) => {
       filter.data.start = 0;
       filter.data.end = 0;
       updatePriceRangeFilter(filter);
+    } else if (filter.filterType === FILTER.CATALOGS && filter.data?.id) {
+      // Allow removal even if option isn't present in the visible list
+      updateFilters({ filterType: FILTER.CATALOGS, label: filter.data.id, checked: false });
     } else {
       filter.checked = false;
       updateFilters(filter);
@@ -41,7 +44,6 @@ const PrimeSelectedFiltersList = (props: any) => {
   const filtersToRender = showAll
     ? selectedFilters
     : selectedFilters && selectedFilters.slice(0, maxVisibleFilters);
-  console.log('filtersToRender', filtersToRender);
 
   return (
     <div className={styles.selectedFiltersContainer}>

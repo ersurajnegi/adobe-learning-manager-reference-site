@@ -11,6 +11,7 @@ governing permissions and limitations under the License.
 */
 import { useCallback, useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import store from '../../../store/APIStore';
 import APIServiceInstance from '../../common/APIService';
 import {
   PrimeLearningObject,
@@ -39,6 +40,7 @@ import { PrimeEvent } from '../../utils/widgets/common';
 import { RestAdapter } from '../../utils/restAdapter';
 import { getALMConfig } from '../../utils/global';
 import { updateLOBookmark } from '../../components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper';
+import { FilterListObject } from '../../utils/filters';
 import { DEFUALT_LO_INCLUDE } from '../../common/ALMCustomHooks';
 // Removed updateLOBookmark import since it doesn't exist in lo-utils
 
@@ -297,6 +299,34 @@ export const useCatalog = () => {
     [trainings, dispatch]
   );
 
+  const hydrateSelectedCatalogs = useCallback(async () => {
+    try {
+      const state: State = store.getState() as State;
+      const selectedCatalogIds = ((state.catalog.filterState.catalogs as string) || '')
+        .split(',')
+        .filter(Boolean)
+        .map((id: string) => String(id));
+      if (!selectedCatalogIds.length) return;
+
+      const initialList = (catalogAttributes?.catalogs?.list || []).map((i: FilterListObject) =>
+        String(i.value)
+      );
+      const missingCatalogIds = selectedCatalogIds.filter(
+        (id: string) => !initialList.includes(id)
+      );
+      if (!missingCatalogIds.length) return;
+
+      const list = await APIServiceInstance.getCatalogsByIds(missingCatalogIds);
+      if (list && list.length) {
+        const idToName: { [id: string]: { id: string; name?: string } } = {};
+        list.forEach((c: { id: string; name?: string }) => (idToName[String(c.id)] = { id: String(c.id), name: c.name }));
+        dispatch({ type: 'UPDATE_SELECTED_CATALOGS', payload: idToName });
+      }
+    } catch {
+      console.error('Error hydrating selected catalogs');
+    }
+  }, [catalogAttributes, dispatch]);
+
   return {
     trainings,
     updateLearningObject,
@@ -326,5 +356,6 @@ export const useCatalog = () => {
     updateFilterList,
     addBookmarkHandler,
     removeBookmarkHandler,
+    hydrateSelectedCatalogs,
   };
 };

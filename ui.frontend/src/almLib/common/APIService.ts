@@ -140,6 +140,9 @@ class APIService {
   public async deleteDiscussion(loId: string, discussionPostId: string) {
     return this.customHooks?.deleteDiscussion(loId, discussionPostId);
   }
+  public async getCatalogsByIds(catalogIds: string[]) {
+    return this.customHooks?.getCatalogsByIds(catalogIds);
+  }
 }
 
 const APIServiceInstance = new APIService();

@@ -24,7 +24,7 @@ import { ALMLoader } from '../../Common/ALMLoader';
 import styles from './PrimeCatalogFilters.module.css';
 import { clearAllFilters, clearLevelsFilter, updateShowFilterLists } from '../../../store';
 import { useDispatch } from 'react-redux';
-import { FILTER, LEVELS } from '../../../utils/constants';
+import { FILTER, LEVELS, SEARCHED_FILTER_TYPES } from '../../../utils/constants';
 import { CATALOG_FILTERS_LOADER } from '../../../utils/inline_svg';
 import store from '../../../../store/APIStore';
 import PrimeCatalogFilterListItem from './PrimeCatalogFilterListItem';
@@ -267,10 +267,7 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
     isFilterListEmpty = false
   ) => {
     const filterContainerId = `filterContainer${filter.type}`;
-    const noResultsFound =
-      filter &&
-      (filter.type === FILTER.SKILL_NAME || filter.type === FILTER.TAG_NAME) &&
-      isFilterListEmpty;
+    const noResultsFound = filter && SEARCHED_FILTER_TYPES.has(filter.type) && isFilterListEmpty;
     const isFilterInvalid =
       !filter || !filter.list || (filter.list && filter.list.length < minimumValuesToDisplayFilter);
     const showFilters = noResultsFound || !isFilterInvalid;
@@ -301,11 +298,13 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
   const renderAllFilters = () => {
     return filterOrder.map((filterType: string) => {
       const filter = filterState[filterType];
+      const noOfValuesToDisplay = 1;
       if (!filter) {
         return null;
       }
       if (filterType === FILTER.CATALOGS) {
-        return renderFilterList(filter, 2);
+        const isFilterListEmpty = !filter?.list || filter.list?.length === 0;
+        return renderFilterList(filter, noOfValuesToDisplay, isFilterListEmpty);
       }
       if (filterType === FILTER.LEVELS) {
         if (canShowLevelsForProducts(account, filterState)) {
@@ -318,11 +317,11 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
       }
       if (filterType === FILTER.SKILL_NAME) {
         const isFilterListEmpty = !filter?.list || filter.list?.length === 0;
-        return renderFilterList(filter, 1, isFilterListEmpty);
+        return renderFilterList(filter, noOfValuesToDisplay, isFilterListEmpty);
       }
       if (filterType === FILTER.TAG_NAME) {
         const isFilterListEmpty = !filter?.list || filter.list?.length === 0;
-        return renderFilterList(filter, 1, isFilterListEmpty);
+        return renderFilterList(filter, noOfValuesToDisplay, isFilterListEmpty);
       }
       if (filterType === FILTER.LEARNER_STATE) {
         if (isLoggedIn) {

@@ -256,8 +256,6 @@ const PrimeAuthorPage = (props: any) => {
             {authorDetails.bio}
           </div>
         </div>
-        {(deviceContext.isMobile || deviceContext.isTablet) && <Divider size="M" />}
-
         <div className={styles.authorLoContainer}>
           <div className={styles.actionsContainer}>
             <div 
@@ -331,6 +329,7 @@ const PrimeAuthorPage = (props: any) => {
               )}
             </div>
           </div>
+          {(deviceContext.isMobile || deviceContext.isTablet) && <Divider size="M" />}
           {isOpen('alm-sort-dialog') && (
             <ALMDialog
               id="alm-sort-dialog"

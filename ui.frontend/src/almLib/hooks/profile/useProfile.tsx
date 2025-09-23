@@ -93,6 +93,7 @@ export const useProfile = () => {
       return response.user;
     } catch (error: any) {
       setErrorCode(error.status);
+      return null;
     }
   }, []);
 
@@ -116,6 +117,7 @@ export const useProfile = () => {
       return response.user;
     } catch (error: any) {
       setErrorCode(error.status);
+      return null;
     }
   }, []);
 

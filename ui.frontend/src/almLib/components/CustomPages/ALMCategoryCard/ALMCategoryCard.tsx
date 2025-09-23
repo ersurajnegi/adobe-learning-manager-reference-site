@@ -50,7 +50,7 @@ const ALMCategoryCard = ({
       key={index}
       href={JAVASCRIPT_VOID_0}
       tabIndex={disableLinks ? -1 : 0}
-      className={styles.cardLink}
+      className={styles.conatiner}
       onClick={handleCardClick}
     >
       <div className={styles.cardContainer}>

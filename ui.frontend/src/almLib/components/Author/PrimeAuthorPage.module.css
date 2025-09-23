@@ -210,6 +210,9 @@
     height: auto;
     width: 100%;
   }
+  .about {
+    width: 100%;
+  }
   .authorDescription {
     width: 100%;
   }
@@ -251,6 +254,9 @@
     position: static;
     top: auto;
     height: auto;
+    width: 100%;
+  }
+  .about {
     width: 100%;
   }
   .authorDescription {

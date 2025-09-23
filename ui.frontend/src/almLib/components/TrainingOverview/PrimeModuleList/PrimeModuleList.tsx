@@ -16,7 +16,7 @@ import {
   PrimeLearningObjectResource,
 } from '../../../models/PrimeModels';
 import { CHECKLIST, CONTENT, PENDING } from '../../../utils/constants';
-import { filterLoReourcesBasedOnResourceType, getEnrollment } from '../../../utils/hooks';
+import { filterLoReourcesBasedOnResourceType,filterChecklistResources } from '../../../utils/hooks';
 import {
   arePrerequisitesEnforcedAndCompleted,
   checkLoResourceForModuleLocking,
@@ -137,7 +137,7 @@ const PrimeModuleList: React.FC<{
     // ----> 4. if previous resource has blocking checklist module (mandatory) and not passed -> Lock the (current) module
     // B. if previousResourceGrade is not there (no enrollment) -> Lock the (current) module
 
-    const checklistResources = filterLoReourcesBasedOnResourceType(trainingInstance, CHECKLIST);
+    const checklistResources = filterChecklistResources(trainingInstance, CHECKLIST);
     const loResourceGrades = enrollment.loResourceGrades;
     if (checklistResources.length > 0 && loResourceIndex >= 0) {
       const previousResource = coreContentResources[loResourceIndex - 1];

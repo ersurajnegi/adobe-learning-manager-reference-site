@@ -27,7 +27,7 @@ import {
   GetSkillsPageLink,
   SendLinkEvent,
 } from './base/EventHandlingBase';
-import { IsFlexibleWidth, getWidgetConfig, getWindowObject } from '../global';
+import { IsFlexibleWidth, getALMConfig, getWidgetConfig, getWindowObject } from '../global';
 import { RestAdapter } from '../restAdapter';
 import { GetTranslation, GetTranslationReplaced } from '../translationService';
 import { getALMObject, getALMUser } from '../global';
@@ -660,8 +660,9 @@ export function getHeading(
       link = widget.attributes!.link;
       if (account.recommendationAccountType === CPENEW && !account.prlCriteria?.enabled) {
         seeAllLink = '';
+        const isMobileWithoutSkillsPage = getWidgetConfig()?.isMobile && !getALMConfig()?.learnerMobileApp;
         widget.attributes?.recommendationConfig.stripType === 'SUPER_RELEVANT_STRIP' &&
-        !getWidgetConfig()?.isMobile &&
+        !isMobileWithoutSkillsPage &&
         account?.exploreSkills
           ? (showAOIExploreLinks = true)
           : (showAOIExploreLinks = false);
@@ -946,6 +947,7 @@ export async function ApplyInjectables(
 
 export const handleLinkClick = (event: any, link?: string) => {
   event && event.stopPropagation();
+  event && event.preventDefault();
   if (link) {
     SendLinkEvent(link);
   }
@@ -953,6 +955,7 @@ export const handleLinkClick = (event: any, link?: string) => {
 
 export const handleKeyDownEvent = (event: any, link?: string) => {
   event && event.stopPropagation();
+  event && event.preventDefault();
   if (event.key === 'Enter') {
     handleLinkClick(event, link);
   }

@@ -21,6 +21,7 @@ import {
   PrimeResource,
 } from '../models/PrimeModels';
 import {
+  ACTIVITY,
   AUTO_ENROLL,
   COURSE,
   ELEARNING,
@@ -228,6 +229,16 @@ const filterLoReourcesBasedOnResourceType = (
   return (
     trainingInstance?.loResources?.filter(
       (loResource: PrimeLearningObjectResource) => loResource.loResourceType === loResourceType
+    ) || []
+  );
+};
+const filterChecklistResources = (
+  trainingInstance: PrimeLearningObjectInstance,
+  loResourceType: string
+): PrimeLearningObjectResource[] => {
+  return (
+    trainingInstance?.loResources?.filter(
+      (loResource: PrimeLearningObjectResource) => loResource.resourceType === ACTIVITY && loResource.resourceSubType === loResourceType
     ) || []
   );
 };
@@ -450,6 +461,7 @@ export {
   useLocalizedMetaData,
   filterTrainingInstance,
   filterLoReourcesBasedOnResourceType,
+  filterChecklistResources,
   useResource,
   filteredResource,
   getLocale,

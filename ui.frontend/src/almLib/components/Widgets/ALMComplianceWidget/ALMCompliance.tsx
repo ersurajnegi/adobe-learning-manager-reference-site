@@ -1128,7 +1128,7 @@ const ALMCompliance = (props: any) => {
         id={widgetId}
         onMouseEnter={changeHoverState}
         onMouseLeave={changeHoverState}
-        className={styles.complianceSection}
+        className={styles.container}
       >
         {isCustomPage && isInspectMode && isHovered && (
           <ALMWidgetInspectMode

@@ -325,7 +325,7 @@ const ALMSocialLearning = (props: any) => {
 
   return (
     <section
-      className={styles.socialSection}
+      className={styles.container}
       id={widgetId}
       ref={isCustomPage ? sectionRef : undefined}
       onMouseEnter={changeHoverState}

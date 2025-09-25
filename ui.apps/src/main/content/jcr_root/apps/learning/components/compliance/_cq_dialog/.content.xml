@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jcr:root xmlns:sling="http://sling.apache.org/jcr/sling/1.0" xmlns:granite="http://www.adobe.com/jcr/granite/1.0" xmlns:cq="http://www.day.com/jcr/cq/1.0" xmlns:jcr="http://www.jcp.org/jcr/1.0" xmlns:nt="http://www.jcp.org/jcr/nt/1.0" jcr:primaryType="nt:unstructured" jcr:title="Compliance" sling:resourceType="cq/gui/components/authoring/dialog" 
+extraClientlibs="[apps.alm.components.editor.compliance]"
+trackingFeature="learning:compliance">
+    <content jcr:primaryType="nt:unstructured" sling:resourceType="granite/ui/components/coral/foundation/container">
+        <items jcr:primaryType="nt:unstructured">
+            <tabs jcr:primaryType="nt:unstructured" sling:resourceType="granite/ui/components/coral/foundation/tabs" maximized="{Boolean}false">
+                <items jcr:primaryType="nt:unstructured">
+                    <properties jcr:primaryType="nt:unstructured" jcr:title="Properties" sling:resourceType="granite/ui/components/coral/foundation/container" margin="{Boolean}true">
+                        <items jcr:primaryType="nt:unstructured">
+                            <columns jcr:primaryType="nt:unstructured" sling:resourceType="granite/ui/components/coral/foundation/fixedcolumns" margin="{Boolean}true">
+                                <items jcr:primaryType="nt:unstructured">
+                                    <column jcr:primaryType="nt:unstructured" sling:resourceType="granite/ui/components/coral/foundation/container">
+                                        <items jcr:primaryType="nt:unstructured">
+                                            <showComplianceLabel 
+                                                jcr:primaryType="nt:unstructured" 
+                                                sling:resourceType="granite/ui/components/coral/foundation/form/switch" 
+                                                fieldLabel="Show Compliance Label" 
+                                                name="./showComplianceLabel"
+                                                granite:rel="alm-compliance-dialog-label" 
+                                                required="{Boolean}false" 
+                                                value="true" />
+                                            
+                                            <complianceLabelDefaultValueId 
+                                                jcr:primaryType="nt:unstructured" 
+                                                sling:resourceType="granite/ui/components/coral/foundation/form/textfield" 
+                                                fieldLabel="Compliance Label Default Value ID"
+                                                name="./complianceLabelDefaultValueId"
+                                                granite:rel="alm-compliance-dialog-label-id"
+                                                required="{Boolean}false" />
+
+                                            <numCards 
+                                                jcr:primaryType="nt:unstructured" 
+                                                sling:resourceType="granite/ui/components/coral/foundation/form/numberfield" 
+                                                fieldLabel="Number of Cards" 
+                                                name="./numCards"
+                                                granite:rel="alm-compliance-dialog-num-cards" 
+                                                required="{Boolean}false" 
+                                                value="1"
+                                                min="1"
+                                                max="2" />
+
+                                            <showDeadlines 
+                                                jcr:primaryType="nt:unstructured" 
+                                                sling:resourceType="granite/ui/components/coral/foundation/form/switch" 
+                                                fieldLabel="Show Deadlines"
+                                                name="./showDeadlines"
+                                                granite:rel="alm-compliance-dialog-deadlines"
+                                                required="{Boolean}false" 
+                                                value="true" />
+
+                                            <showDonutChart 
+                                                jcr:primaryType="nt:unstructured" 
+                                                sling:resourceType="granite/ui/components/coral/foundation/form/switch" 
+                                                fieldLabel="Show Donut Chart"
+                                                name="./showDonutChart"
+                                                granite:rel="alm-compliance-dialog-donut"
+                                                required="{Boolean}false" 
+                                                value="true" />
+
+                                            <showSessionsList 
+                                                jcr:primaryType="nt:unstructured" 
+                                                sling:resourceType="granite/ui/components/coral/foundation/form/switch" 
+                                                fieldLabel="Show Sessions List"
+                                                name="./showSessionsList"
+                                                granite:rel="alm-compliance-dialog-sessions"
+                                                required="{Boolean}false" 
+                                                value="true" />
+
+                                            <maxEnrollments 
+                                                jcr:primaryType="nt:unstructured" 
+                                                sling:resourceType="granite/ui/components/coral/foundation/form/numberfield" 
+                                                fieldLabel="Maximum Enrollments to Display" 
+                                                name="./maxEnrollments"
+                                                granite:rel="alm-compliance-dialog-max-enrollments" 
+                                                required="{Boolean}false" 
+                                                value="10"
+                                                min="1"
+                                                max="50" />
+                                        </items>
+                                    </column>
+                                </items>
+                            </columns>
+                        </items>
+                    </properties>
+                </items>
+            </tabs>
+        </items>
+    </content>
+</jcr:root>

@@ -31,6 +31,10 @@ const mountingPoints = {
   homePageWidgets: '.prime-widgets__container',
   calendarWidgetContainer: '.calendar_widget_container',
   complianceWidgetContainer: '.compliance__widget__container',
+  socialLearningContainer: '.social_learning_container',
+  leaderboardContainer: '.leaderboard__container',
+  recommendationsContainer: '.recommendations__container',
+  mastheadContainer: '.masthead__container',
   layoutContainer: '.layout__container',
 };
 

@@ -38,9 +38,136 @@ import {
 import ALMPrimeWidgets from './almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets';
 import { CalendarWidget } from './almLib/components/CalendarWidget';
 import { PrimeAuthorPage } from './almLib/components/Author';
-
+import { ALMSocialLearning } from './almLib/components/Widgets/ALMSocialLearningWidget';
+import { ALMCompliance } from './almLib/components/Widgets/ALMComplianceWidget';
+import { ALMLeaderboard } from './almLib/components/Widgets/ALMLeaderboard';
+import { ALMPrimeRecommendations } from './almLib/components/Widgets/ALMPrimeRecommendations';
+import { getPageAttributes } from './almLib/utils/global';
+import { useUserContext } from './almLib/contextProviders/userContextProvider';
+import { WidgetTypeNew } from './almLib/utils/widgets/common';
 import './almLib/utils/global';
 import './App.css';
+
+/**
+ * Wrapper component for Calendar Widget that reads AEM data attributes
+ */
+const CalendarWidgetWrapper = () => {
+  const { user } = useUserContext() || {};
+  const widgetAttributes = getPageAttributes('calendarWidgetContainer', 'calendarWidgetAttributes');
+
+  // Create a widget object with the attributes
+  const widget = {
+    attributes: widgetAttributes || {},
+    type: WidgetTypeNew.CALENDAR,
+    widgetRef: 'com.adobe.captivateprime.calendar',
+  };
+
+  return (
+    <CalendarWidget widget={widget} doRefresh={false} disableLinks={false} isInspectMode={false} />
+  );
+};
+
+/**
+ * Wrapper component for Compliance Widget that reads AEM data attributes
+ */
+const ComplianceWidgetWrapper = () => {
+  const { user } = useUserContext() || {};
+  const widgetAttributes = getPageAttributes(
+    'complianceWidgetContainer',
+    'complianceWidgetAttributes'
+  );
+
+  // Create a widget object with the attributes
+  const widget = {
+    attributes: widgetAttributes || {},
+    type: WidgetTypeNew.COMPLIANCE,
+    widgetRef: 'com.adobe.captivateprime.compliance',
+  };
+
+  return (
+    <ALMCompliance
+      widget={widget}
+      doRefresh={false}
+      user={user}
+      disableLinks={false}
+      isInspectMode={false}
+    />
+  );
+};
+
+/**
+ * Wrapper component for Social Learning Widget that reads AEM data attributes
+ */
+const SocialLearningWidgetWrapper = () => {
+  const { user } = useUserContext() || {};
+  const widgetAttributes = getPageAttributes(
+    'socialLearningContainer',
+    'socialLearningWidgetAttributes'
+  );
+
+  // Create a widget object with the attributes
+  const widget = {
+    attributes: widgetAttributes || {},
+    type: WidgetTypeNew.SOCIAL,
+    widgetRef: 'com.adobe.captivateprime.social',
+  };
+
+  return <ALMSocialLearning widget={widget} disableLinks={false} isInspectMode={false} />;
+};
+
+/**
+ * Wrapper component for Leaderboard Widget that reads AEM data attributes
+ */
+const LeaderboardWidgetWrapper = () => {
+  const { user } = useUserContext() || {};
+  const widgetAttributes = getPageAttributes('leaderboardContainer', 'leaderboardWidgetAttributes');
+
+  // Create a widget object with the attributes
+  const widget = {
+    attributes: widgetAttributes || {},
+    type: WidgetTypeNew.GAMIFICATION,
+    widgetRef: 'com.adobe.captivateprime.leaderboard',
+  };
+
+  return <ALMLeaderboard widget={widget} doRefresh={false} user={user} />;
+};
+
+/**
+ * Wrapper component for Recommendations Widget that reads AEM data attributes
+ */
+const RecommendationsWidgetWrapper = () => {
+  const { user } = useUserContext() || {};
+  const widgetAttributes = getPageAttributes(
+    'recommendationsContainer',
+    'recommendationsWidgetAttributes'
+  );
+
+  // Create a widget object with the attributes
+  const widget = {
+    attributes: widgetAttributes || {},
+    type: WidgetTypeNew.RECOMMENDATIONS,
+    widgetRef: 'com.adobe.captivateprime.recommendations',
+  };
+
+  return <ALMPrimeRecommendations widget={widget} doRefresh={false} />;
+};
+
+/**
+ * Wrapper component for Masthead Widget that reads AEM data attributes
+ */
+const MastheadWidgetWrapper = () => {
+  const { user } = useUserContext() || {};
+  const widgetAttributes = getPageAttributes('mastheadContainer', 'mastheadWidgetAttributes');
+
+  // Create a widget object with the attributes
+  const widget = {
+    attributes: widgetAttributes || {},
+    type: WidgetTypeNew.MASTHEAD,
+    widgetRef: 'com.adobe.captivateprime.masthead',
+  };
+
+  return <ALMMasthead widget={widget} />;
+};
 
 /**
  * Props interface for the main App component
@@ -142,6 +269,36 @@ const createPortalConfigs = (): PortalConfig[] => [
     id: 'home-page-widgets',
     selector: mountingPoints.homePageWidgets,
     component: <ALMPrimeWidgets />,
+  },
+  {
+    id: 'calendar-widget-container',
+    selector: mountingPoints.calendarWidgetContainer,
+    component: <CalendarWidgetWrapper />,
+  },
+  {
+    id: 'compliance-widget-container',
+    selector: mountingPoints.complianceWidgetContainer,
+    component: <ComplianceWidgetWrapper />,
+  },
+  {
+    id: 'social-learning-container',
+    selector: mountingPoints.socialLearningContainer,
+    component: <SocialLearningWidgetWrapper />,
+  },
+  {
+    id: 'leaderboard-container',
+    selector: mountingPoints.leaderboardContainer,
+    component: <LeaderboardWidgetWrapper />,
+  },
+  {
+    id: 'recommendations-container',
+    selector: mountingPoints.recommendationsContainer,
+    component: <RecommendationsWidgetWrapper />,
+  },
+  {
+    id: 'masthead-container',
+    selector: mountingPoints.mastheadContainer,
+    component: <MastheadWidgetWrapper />,
   },
 ];
 

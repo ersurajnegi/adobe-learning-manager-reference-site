@@ -78,6 +78,12 @@
                 <configuration>
                     <instructions>
                         <Bundle-RequiredExecutionEnvironment>JavaSE-1.8</Bundle-RequiredExecutionEnvironment>
+                        <Export-Package>
+                            com.adobe.learning.core.models;version="2.3.0",
+                            com.adobe.learning.core.services.*,
+                            com.adobe.learning.core.servlets.*
+                        </Export-Package>
+                        <Sling-Model-Packages>com.adobe.learning.core.models</Sling-Model-Packages>
                     </instructions>
                 </configuration>
                 <executions>

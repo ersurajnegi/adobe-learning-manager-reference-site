@@ -111,12 +111,12 @@ export const checkLoResourceForModuleLocking = (
         return true;
       }
 
-      if(isNonBlockingChecklistModule(prevResource)) {
+      if (isNonBlockingChecklistModule(prevResource)) {
         return false;
       }
     }
   }
-  return true;
+  return false;
 };
 
 export const checkIsTrainingLocked = (

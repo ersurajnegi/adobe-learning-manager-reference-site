@@ -35,6 +35,14 @@ const mountingPoints = {
   leaderboardContainer: '.leaderboard__container',
   recommendationsContainer: '.recommendations__container',
   mastheadContainer: '.masthead__container',
+  myLearningContainer: '.mylearning__container',
+  recommendationsStripContainer: '.recommendations__strip__container',
+  adminRecoContainer: '.admin__reco__container',
+  bookmarksContainer: '.bookmarks__container',
+  trendingRecoContainer: '.trending__reco__container',
+  aoiRecoContainer: '.aoi__reco__container',
+  discoveryRecoContainer: '.discovery__reco__container',
+  catalogBrowserContainer: '.catalog__browser__container',
   layoutContainer: '.layout__container',
 };
 

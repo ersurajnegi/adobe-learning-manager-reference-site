@@ -42,6 +42,7 @@ import { ALMSocialLearning } from './almLib/components/Widgets/ALMSocialLearning
 import { ALMCompliance } from './almLib/components/Widgets/ALMComplianceWidget';
 import { ALMLeaderboard } from './almLib/components/Widgets/ALMLeaderboard';
 import { ALMPrimeRecommendations } from './almLib/components/Widgets/ALMPrimeRecommendations';
+import { ALMPrimeStrip } from './almLib/components/Widgets/ALMPrimeStrip';
 import { getPageAttributes } from './almLib/utils/global';
 import { useUserContext } from './almLib/contextProviders/userContextProvider';
 import { WidgetTypeNew } from './almLib/utils/widgets/common';
@@ -167,6 +168,276 @@ const MastheadWidgetWrapper = () => {
   };
 
   return <ALMMasthead widget={widget} />;
+};
+
+/**
+ * Wrapper component for Footer Widget that reads AEM data attributes
+ */
+const FooterWrapper = () => {
+  const { user } = useUserContext() || {};
+  const widgetAttributes = getPageAttributes('footerContainer', 'footerWidgetAttributes');
+
+  // Create a widget object with the attributes
+  const widget = {
+    attributes: widgetAttributes || {},
+    type: WidgetTypeNew.FOOTER,
+    widgetRef: 'com.adobe.captivateprime.footer',
+  };
+
+  return (
+    <div className="footer-widget-container">
+      {/* Footer component would go here */}
+      <div>Footer Widget: {widget.attributes.heading || 'Footer'}</div>
+    </div>
+  );
+};
+
+/**
+ * Wrapper component for Catalog Browser Widget that reads AEM data attributes
+ */
+const CatalogBrowserWrapper = () => {
+  const { user } = useUserContext() || {};
+  const widgetAttributes = getPageAttributes(
+    'catalogBrowserContainer',
+    'catalogBrowserWidgetAttributes'
+  );
+
+  // Create a widget object with the attributes
+  const widget = {
+    attributes: widgetAttributes || {},
+    type: WidgetTypeNew.CATALOG_BROWSER,
+    widgetRef: 'com.adobe.captivateprime.catalogbrowser',
+  };
+
+  return (
+    <ALMPrimeStrip
+      widget={widget}
+      doRefresh={false}
+      aoiStripCount={0}
+      account={user?.account || {}}
+      user={user}
+    />
+  );
+};
+
+/**
+ * Wrapper component for My Learning Strip Widget that reads AEM data attributes
+ */
+const MyLearningStripWrapper = () => {
+  const { user } = useUserContext() || {};
+  const widgetAttributes = getPageAttributes('myLearningContainer', 'myLearningWidgetAttributes');
+
+  // Create a widget object with the attributes
+  const widget = {
+    attributes: widgetAttributes || {},
+    type: WidgetTypeNew.MYLEARNING,
+    widgetRef: 'com.adobe.captivateprime.lostrip.mylearning',
+  };
+
+  return (
+    <ALMPrimeStrip
+      widget={widget}
+      doRefresh={false}
+      aoiStripCount={0}
+      account={user?.account || {}}
+      user={user}
+    />
+  );
+};
+
+/**
+ * Wrapper component for Recommendations Strip Widget that reads AEM data attributes
+ */
+const RecommendationsStripWrapper = () => {
+  const { user } = useUserContext() || {};
+  const widgetAttributes = getPageAttributes(
+    'recommendationsStripContainer',
+    'recommendationsStripWidgetAttributes'
+  );
+
+  // Create a widget object with the attributes
+  const widget = {
+    attributes: widgetAttributes || {},
+    type: WidgetTypeNew.RECOMMENDATIONS_STRIP,
+    widgetRef: 'com.adobe.captivateprime.lostrip.reco',
+  };
+
+  return (
+    <ALMPrimeStrip
+      widget={widget}
+      doRefresh={false}
+      aoiStripCount={0}
+      account={user?.account || {}}
+      user={user}
+    />
+  );
+};
+
+/**
+ * Wrapper component for Admin Recommendations Widget that reads AEM data attributes
+ */
+const AdminRecoWrapper = () => {
+  const { user } = useUserContext() || {};
+  const widgetAttributes = getPageAttributes('adminRecoContainer', 'adminRecoWidgetAttributes');
+
+  // Create a widget object with the attributes
+  const widget = {
+    attributes: widgetAttributes || {},
+    type: WidgetTypeNew.ADMIN_RECO,
+    widgetRef: 'com.adobe.captivateprime.lostrip.adminreco',
+  };
+
+  return (
+    <ALMPrimeStrip
+      widget={widget}
+      doRefresh={false}
+      aoiStripCount={0}
+      account={user?.account || {}}
+      user={user}
+    />
+  );
+};
+
+/**
+ * Wrapper component for Bookmarks Widget that reads AEM data attributes
+ */
+const BookmarksWrapper = () => {
+  console.log('BookmarksWrapper: Component is rendering');
+  const { user } = useUserContext() || {};
+  const widgetAttributes = getPageAttributes('bookmarksContainer', 'bookmarksWidgetAttributes');
+
+  console.log('BookmarksWrapper: User context:', user);
+  console.log('BookmarksWrapper: Widget attributes:', widgetAttributes);
+
+  // Create a widget object with the attributes
+  const widget = {
+    attributes: widgetAttributes || {},
+    type: WidgetTypeNew.BOOKMARKS,
+    widgetRef: 'com.adobe.captivateprime.lostrip.mybookmarks',
+  };
+
+  console.log('BookmarksWrapper: Created widget object:', widget);
+
+  return (
+    <div style={{ padding: '20px', border: '2px solid red', background: 'yellow' }}>
+      <h3>Bookmarks Widget Debug</h3>
+      <p>User: {user ? 'Logged in' : 'Not logged in'}</p>
+      <p>Attributes: {JSON.stringify(widgetAttributes)}</p>
+      <ALMPrimeStrip
+        widget={widget}
+        doRefresh={false}
+        aoiStripCount={0}
+        account={user?.account || {}}
+        user={user}
+      />
+    </div>
+  );
+};
+
+/**
+ * Wrapper component for Trending Recommendations Widget that reads AEM data attributes
+ */
+const TrendingRecoWrapper = () => {
+  const { user } = useUserContext() || {};
+  const widgetAttributes = getPageAttributes(
+    'trendingRecoContainer',
+    'trendingRecoWidgetAttributes'
+  );
+
+  // Create a widget object with the attributes
+  const widget = {
+    attributes: widgetAttributes || {},
+    type: WidgetTypeNew.TRENDING_RECO,
+    widgetRef: 'com.adobe.captivateprime.lostrip.trending',
+  };
+
+  return (
+    <ALMPrimeStrip
+      widget={widget}
+      doRefresh={false}
+      aoiStripCount={0}
+      account={user?.account || {}}
+      user={user}
+    />
+  );
+};
+
+/**
+ * Wrapper component for AOI Recommendations Widget that reads AEM data attributes
+ */
+const AoiRecoWrapper = () => {
+  const { user } = useUserContext() || {};
+  const widgetAttributes = getPageAttributes('aoiRecoContainer', 'aoiRecoWidgetAttributes');
+
+  // Create a widget object with the attributes
+  const widget = {
+    attributes: widgetAttributes || {},
+    type: WidgetTypeNew.AOI_RECO,
+    widgetRef: 'com.adobe.captivateprime.lostrip.myinterest',
+  };
+
+  return (
+    <ALMPrimeStrip
+      widget={widget}
+      doRefresh={false}
+      aoiStripCount={0}
+      account={user?.account || {}}
+      user={user}
+    />
+  );
+};
+
+/**
+ * Wrapper component for Discovery Recommendations Widget that reads AEM data attributes
+ */
+const DiscoveryRecoWrapper = () => {
+  const { user } = useUserContext() || {};
+  const widgetAttributes = getPageAttributes(
+    'discoveryRecoContainer',
+    'discoveryRecoWidgetAttributes'
+  );
+
+  // Create a widget object with the attributes
+  const widget = {
+    attributes: widgetAttributes || {},
+    type: WidgetTypeNew.DISCOVERY_RECO,
+    widgetRef: 'com.adobe.captivateprime.lostrip.discovery',
+  };
+
+  return (
+    <ALMPrimeStrip
+      widget={widget}
+      doRefresh={false}
+      aoiStripCount={0}
+      account={user?.account || {}}
+      user={user}
+    />
+  );
+};
+
+/**
+ * Wrapper component for Catalog Widget that reads AEM data attributes
+ */
+const CatalogWrapper = () => {
+  const { user } = useUserContext() || {};
+  const widgetAttributes = getPageAttributes('catalogContainer', 'catalogWidgetAttributes');
+
+  // Create a widget object with the attributes
+  const widget = {
+    attributes: widgetAttributes || {},
+    type: WidgetTypeNew.CATALOG,
+    widgetRef: 'com.adobe.captivateprime.lostrip.catalog',
+  };
+
+  return (
+    <ALMPrimeStrip
+      widget={widget}
+      doRefresh={false}
+      aoiStripCount={0}
+      account={user?.account || {}}
+      user={user}
+    />
+  );
 };
 
 /**
@@ -300,6 +571,51 @@ const createPortalConfigs = (): PortalConfig[] => [
     selector: mountingPoints.mastheadContainer,
     component: <MastheadWidgetWrapper />,
   },
+  {
+    id: 'mylearning-container',
+    selector: mountingPoints.myLearningContainer,
+    component: <MyLearningStripWrapper />,
+  },
+  {
+    id: 'recommendations-strip-container',
+    selector: mountingPoints.recommendationsStripContainer,
+    component: <RecommendationsStripWrapper />,
+  },
+  {
+    id: 'admin-reco-container',
+    selector: mountingPoints.adminRecoContainer,
+    component: <AdminRecoWrapper />,
+  },
+  {
+    id: 'bookmarks-container',
+    selector: mountingPoints.bookmarksContainer,
+    component: <BookmarksWrapper />,
+  },
+  {
+    id: 'trending-reco-container',
+    selector: mountingPoints.trendingRecoContainer,
+    component: <TrendingRecoWrapper />,
+  },
+  {
+    id: 'aoi-reco-container',
+    selector: mountingPoints.aoiRecoContainer,
+    component: <AoiRecoWrapper />,
+  },
+  {
+    id: 'discovery-reco-container',
+    selector: mountingPoints.discoveryRecoContainer,
+    component: <DiscoveryRecoWrapper />,
+  },
+  {
+    id: 'footer-container',
+    selector: mountingPoints.footerContainer,
+    component: <FooterWrapper />,
+  },
+  {
+    id: 'catalog-browser-container',
+    selector: mountingPoints.catalogBrowserContainer,
+    component: <CatalogBrowserWrapper />,
+  },
 ];
 
 /**
@@ -310,15 +626,26 @@ const createPortalConfigs = (): PortalConfig[] => [
  * @returns The main application component
  */
 const App: React.FC<AppProps> = ({ locale, messages }) => {
-  const portalConfigs = useMemo(() => createPortalConfigs(), []);
+  console.log('App: Component is rendering with locale:', locale);
+  
+  const portalConfigs = useMemo(() => {
+    console.log('App: Creating portal configs');
+    return createPortalConfigs();
+  }, []);
 
   const renderedPortals = useMemo(() => {
-    return portalConfigs.map(({ selector, component, id }) => (
-      <Portal key={`portal-${id}`} selector={selector}>
-        {component}
-      </Portal>
-    ));
+    console.log('App: Creating rendered portals, count:', portalConfigs.length);
+    return portalConfigs.map(({ selector, component, id }) => {
+      console.log(`App: Creating portal for ${id} with selector: ${selector}`);
+      return (
+        <Portal key={`portal-${id}`} selector={selector}>
+          {component}
+        </Portal>
+      );
+    });
   }, [portalConfigs]);
+
+  console.log('App: Rendering main component');
 
   return (
     <IntlProvider locale={locale} messages={messages}>

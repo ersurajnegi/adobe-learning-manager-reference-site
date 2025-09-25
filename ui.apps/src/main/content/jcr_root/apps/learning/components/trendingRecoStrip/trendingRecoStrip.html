@@ -1,0 +1,13 @@
+<div
+  data-sly-use.placeholderTemplate="core/wcm/components/commons/v1/templates.html"
+  data-sly-use.data="com.adobe.learning.core.models.TrendingReco"
+  class="trending__reco__container"
+  data-sly-attribute.data-heading="${data.heading}"
+  data-sly-attribute.data-disable-links="${data.disableLinks}"
+  data-sly-attribute.data-num-items="${data.numItems}"
+  data-sly-attribute.data-time-period="${data.timePeriod}"
+  data-sly-attribute.data-show-ratings="${data.showRatings}"
+>
+  <!-- Debug: Sling Model loaded: ${data.class.name} -->
+</div>
+<sly data-sly-call="${placeholderTemplate.placeholder @ isEmpty=true}"></sly>

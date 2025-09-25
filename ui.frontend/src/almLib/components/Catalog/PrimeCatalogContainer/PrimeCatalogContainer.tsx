@@ -199,13 +199,16 @@ const PrimeCatalogContainer = (props: any) => {
                 }
               });
             } else if (filterType.type === FILTER.CATALOGS) {
-              // Build selected catalog filters from Redux state
-              // - The store keeps selected catalog IDs as a CSV string in filterState.catalogs
-              // - Cross-reference IDs with the persistent selectedCatalogs map to retrieve names for display
-              const catalogsFromStore: string = storeState.catalog.filterState.catalogs;
-              const selectedCatalogIds = catalogsFromStore
-                ? splitStringIntoArray(catalogsFromStore)
-                : [];
+              // For desktop, derive selected catalog IDs from the store (Redux CSV string)
+              // For mobile/tablet, derive from URL via getSelectedOptionsForMobile(FILTER.CATALOGS)
+              let selectedCatalogIds: string[] = [];
+              if (deviceContext.isDesktop) {
+                const catalogsCsv = storeState.catalog.filterState.catalogs;
+                selectedCatalogIds = catalogsCsv ? splitStringIntoArray(catalogsCsv) : [];
+              } else {
+                const mobileSelectedMap = getSelectedOptionsForMobile(FILTER.CATALOGS) || {};
+                selectedCatalogIds = Object.keys(mobileSelectedMap);
+              }
               const persistentCatalogs = storeState.catalog.selectedCatalogs || {};
               selectedCatalogIds.forEach((id: string) => {
                 const persisted = persistentCatalogs[id];

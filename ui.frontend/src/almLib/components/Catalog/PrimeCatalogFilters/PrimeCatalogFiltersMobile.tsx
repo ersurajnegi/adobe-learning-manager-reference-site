@@ -39,6 +39,7 @@ const PrimeCatalogFiltersMobile: React.FC<any> = (props: any) => {
   const resetSearchResults = async () => {
     await clearFilterSearch(FILTER.SKILL_NAME);
     await clearFilterSearch(FILTER.TAG_NAME);
+    await clearFilterSearch(FILTER.CATALOGS);
   };
 
   const cancelButtonAction = () => {

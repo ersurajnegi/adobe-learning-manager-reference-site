@@ -759,6 +759,18 @@ export const getSelectedOptionsForMobile = (filterType: string) => {
       return qp.skillName ? convertStringToObject(qp.skillName) : {};
     case FILTER.TAG_NAME:
       return qp.tagName ? convertStringToObject(qp.tagName) : {};
+    case FILTER.CATALOGS: {
+      // catalogs are passed as CSV of IDs in the query param; convert to boolean map
+      const csv = qp.catalogs as string;
+      if (!csv) return {};
+      const ids = csv
+        .split(',')
+        .map(id => id.trim())
+        .filter(Boolean);
+      const map: { [key: string]: boolean } = {};
+      ids.forEach(id => (map[id] = true));
+      return map;
+    }
   }
   return {};
 };

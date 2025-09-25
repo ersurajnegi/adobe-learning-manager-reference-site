@@ -233,21 +233,23 @@ export const useFilter = (props?: any) => {
       const isCatalogFilter = data.filterType === FILTER.CATALOGS;
       const matchesLabel = item.label === data.label;
       const matchesValueForCatalog = isCatalogFilter && String(item.value) === String(data.label);
-      if (matchesLabel || matchesValueForCatalog) {
+      const isToggledItem = matchesLabel || matchesValueForCatalog;
+      if (isToggledItem) {
         item.checked = setToFalse ? false : !item.checked;
       }
       if (item.checked && item.value) {
         tempPayload = tempPayload ? `${tempPayload},${item.value}` : `${item.value}`;
         payloadForSearchableFilters[item.value] = true;
-        if (data.filterType === FILTER.CATALOGS) {
+        if (isCatalogFilter && isToggledItem) {
           dispatch({
             type: 'UPDATE_SELECTED_CATALOGS',
             payload: { [String(item.value)]: { id: String(item.value), name: String(item.label) } },
           });
         }
-      } else if (filters.canSearch && item.value) {
+      } else if (filters.canSearch && isToggledItem && item.value) {
+        // Only mark the toggled-off item as false instead of every unchecked option
         payloadForSearchableFilters[item.value] = false;
-        if (data.filterType === FILTER.CATALOGS) {
+        if (isCatalogFilter) {
           dispatch({
             type: 'UPDATE_SELECTED_CATALOGS',
             payload: { [String(item.value)]: { id: String(item.value) } },
@@ -262,9 +264,10 @@ export const useFilter = (props?: any) => {
       const selectedItems: { [key: string]: boolean } = deviceContext.isDesktop
         ? getSelectedItemsFromStore(data.filterType)
         : getSelectedOptionsForMobile(data.filterType);
-      // If attempting to remove a catalog that is not present in the current list,
+      // If attempting to remove an item that is not present in the current list
+      // (common for searchable filters like skills/tags when the list shows another search),
       // explicitly mark it as false so it can be removed from the payload
-      if (data.filterType === FILTER.CATALOGS && data.label) {
+      if (filters.canSearch && data.label) {
         const listValues = new Set(
           (filters.list || []).map((i: FilterListObject) => String(i.value))
         );

@@ -1455,23 +1455,6 @@ const getSessionsTemplate = (
           <span data-automationid={`${moduleName}-instructor`}>{instructorNames}</span>
         </div>
       </div>
-      {/* Timezone Information for Virtual Classroom */}
-      {isVC && user?.timeZoneCode && (
-        <div className={metadataClass} data-automationid={`${moduleName}-timezone`}>
-          {getSessionMetaDataIcon(CLOCK_SVG(), `${moduleName}-timezone-icon`)}
-          <div className={styles.details}>
-            <span
-              className={styles.detailsHeader}
-              data-automationid={`${moduleName}-timezone-header`}
-            >
-              {GetTranslation('alm.overview.session.timezone.header', true) || 'Timezone'}
-            </span>
-            <span data-automationid={`${moduleName}-timezone`}>
-              {getFormattedTimezoneDisplay(user, user?.account)}
-            </span>
-          </div>
-        </div>
-      )}
       {isVC && (isEnrolled || isParentFlexLP) && (
         <>
           {loResource.sessionRecordingInfo?.length > 0 && (

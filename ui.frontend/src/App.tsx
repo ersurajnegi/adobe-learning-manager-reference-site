@@ -627,7 +627,7 @@ const createPortalConfigs = (): PortalConfig[] => [
  */
 const App: React.FC<AppProps> = ({ locale, messages }) => {
   console.log('App: Component is rendering with locale:', locale);
-  
+
   const portalConfigs = useMemo(() => {
     console.log('App: Creating portal configs');
     return createPortalConfigs();

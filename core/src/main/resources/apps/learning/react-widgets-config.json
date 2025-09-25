@@ -1,0 +1,188 @@
+{
+  "widgets": [
+    {
+      "name": "Catalog",
+      "type": "catalog",
+      "componentPath": "learning/components/catalog",
+      "description": "Learning catalog with filters and search functionality",
+      "properties": [
+        {
+          "name": "showFilters",
+          "type": "boolean",
+          "default": "true",
+          "description": "Show filter options",
+          "mandatory": false,
+          "hidden": false
+        },
+        {
+          "name": "showSearch",
+          "type": "boolean", 
+          "default": "true",
+          "description": "Show search functionality",
+          "mandatory": false,
+          "hidden": false
+        },
+        {
+          "name": "catalogIds",
+          "type": "string",
+          "default": "",
+          "description": "Comma-separated catalog IDs",
+          "mandatory": false,
+          "hidden": false
+        },
+        {
+          "name": "numItems",
+          "type": "number",
+          "default": "12",
+          "description": "Number of items to display",
+          "mandatory": false,
+          "hidden": false
+        }
+      ]
+    },
+    {
+      "name": "My Learning",
+      "type": "mylearning",
+      "componentPath": "learning/components/mylearning",
+      "description": "User's enrolled courses and learning progress",
+      "properties": [
+        {
+          "name": "showProgress",
+          "type": "boolean",
+          "default": "true",
+          "description": "Show course progress",
+          "mandatory": false,
+          "hidden": false
+        },
+        {
+          "name": "numItems",
+          "type": "number",
+          "default": "10",
+          "description": "Number of courses to display",
+          "mandatory": false,
+          "hidden": false
+        }
+      ]
+    },
+    {
+      "name": "Recommendations",
+      "type": "recommendations",
+      "componentPath": "learning/components/recommendations",
+      "description": "Recommended courses based on user interests and behavior",
+      "properties": [
+        {
+          "name": "numItems",
+          "type": "number",
+          "default": "6",
+          "description": "Number of recommendations to display",
+          "mandatory": false,
+          "hidden": false
+        },
+        {
+          "name": "recommendationType",
+          "type": "string",
+          "default": "trending",
+          "description": "Type of recommendations (trending, personalized, admin)",
+          "mandatory": false,
+          "hidden": false
+        }
+      ]
+    },
+    {
+      "name": "Leaderboard",
+      "type": "leaderboard",
+      "componentPath": "learning/components/leaderboard",
+      "description": "User rankings and gamification elements",
+      "properties": [
+        {
+          "name": "showRanking",
+          "type": "boolean",
+          "default": "true",
+          "description": "Show user rankings",
+          "mandatory": false,
+          "hidden": false
+        },
+        {
+          "name": "numUsers",
+          "type": "number",
+          "default": "10",
+          "description": "Number of users to display",
+          "mandatory": false,
+          "hidden": false
+        }
+      ]
+    },
+    {
+      "name": "Calendar",
+      "type": "calendar",
+      "componentPath": "learning/components/calendar",
+      "description": "Classroom sessions and scheduled learning events",
+      "properties": [
+        {
+          "name": "showFilters",
+          "type": "boolean",
+          "default": "true",
+          "description": "Show calendar filters",
+          "mandatory": false,
+          "hidden": false
+        },
+        {
+          "name": "viewMode",
+          "type": "string",
+          "default": "month",
+          "description": "Calendar view mode (month, week, day)",
+          "mandatory": false,
+          "hidden": false
+        }
+      ]
+    },
+    {
+      "name": "Compliance",
+      "type": "compliance",
+      "componentPath": "learning/components/compliance",
+      "description": "Compliance training with deadlines and requirements",
+      "properties": [
+        {
+          "name": "showDeadlines",
+          "type": "boolean",
+          "default": "true",
+          "description": "Show compliance deadlines",
+          "mandatory": false,
+          "hidden": false
+        },
+        {
+          "name": "numItems",
+          "type": "number",
+          "default": "8",
+          "description": "Number of compliance items to display",
+          "mandatory": false,
+          "hidden": false
+        }
+      ]
+    },
+    {
+      "name": "Social Learning",
+      "type": "social",
+      "componentPath": "learning/components/socialLearning",
+      "description": "Social learning features and community interactions",
+      "properties": [
+        {
+          "name": "showPosts",
+          "type": "boolean",
+          "default": "true",
+          "description": "Show social posts",
+          "mandatory": false,
+          "hidden": false
+        },
+        {
+          "name": "numPosts",
+          "type": "number",
+          "default": "5",
+          "description": "Number of posts to display",
+          "mandatory": false,
+          "hidden": false
+        }
+      ]
+    }
+  ]
+}

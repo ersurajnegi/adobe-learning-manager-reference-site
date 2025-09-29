@@ -1,2 +1,2 @@
 #base=js
-dynamic-dialog.js
+widget-dialog.js

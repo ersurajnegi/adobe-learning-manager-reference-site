@@ -21,7 +21,6 @@ import com.adobe.learning.core.utils.GlobalConfigurationUtils;
 import com.day.cq.wcm.api.Page;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.sling.api.SlingHttpServletRequest;
@@ -35,6 +34,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import javax.annotation.PostConstruct;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -126,7 +126,6 @@ public class GenericReactWidgetModel {
         widgetObject.put("widgetType", widgetType);
         widgetObject.put("componentPath", widgetComponentPath);
         widgetObject.put("type", "reactWidgetConfig");
-        widgetObject.put("auth.accessToken", "");
         widgetObject.put("commonConfig.captivateHostName", 
             adminConfigsObj.get(Constants.Config.ALM_BASE_URL).getAsString());
         widgetObject.put("commonConfig.emitPageLinkEvents", true);
@@ -134,8 +133,8 @@ public class GenericReactWidgetModel {
         widgetObject.put("commonConfig.disableLinks", false);
 
         // Add admin configurations
-        for (Entry<String, JsonElement> e : adminConfigsObj.entrySet()) {
-            widgetObject.put(e.getKey(), e.getValue().getAsString());
+        if (adminConfigsObj.has(Constants.Config.ALM_BASE_URL)) {
+            widgetObject.put("almBaseUrl", adminConfigsObj.get(Constants.Config.ALM_BASE_URL).getAsString());
         }
 
         return gson.toJson(widgetObject);
@@ -145,32 +144,150 @@ public class GenericReactWidgetModel {
         Gson gson = new Gson();
         Map<String, Object> propsObject = new HashMap<>();
         
-        // Get widget configuration to determine which props to include
-        ReactWidgetConfig reactConfig = reactWidgetConfigService.getWidgetConfig(widgetType);
-        
-        if (reactConfig != null && reactConfig.getProperties() != null) {
-            // Use props from configuration
-            for (ReactWidgetProperty prop : reactConfig.getProperties()) {
-                String propName = prop.getName();
-                Object propValue = getProperty(valueMap, propName, getDefaultValue(prop));
-                propsObject.put(propName, propValue);
-            }
-        } else {
-            // Fallback: include all non-AEM properties
-            List<String> aemNodePrefixes = Constants.Config.AEM_NODE_PROP_PREFIXES;
-            for (Entry<String, Object> e : valueMap.entrySet()) {
-                String key = e.getKey();
-                if (!StringUtils.startsWithAny(
-                    key, aemNodePrefixes.toArray(new CharSequence[aemNodePrefixes.size()]))) {
-                    propsObject.put(key, e.getValue());
-                }
-            }
-        }
+        // Read namespaced properties from ./props/<widgetType>/*
+        Map<String, Object> typeProps = getTypeSpecificProps(valueMap, widgetType);
+        propsObject.putAll(typeProps);
         
         // Always include widgetType
         propsObject.put("widgetType", widgetType);
         
+        // Debug logging (remove in production)
+        System.out.println("Widget Type: " + widgetType + ", Type Props: " + typeProps + ", Final Props: " + propsObject);
+        
         return gson.toJson(propsObject);
+    }
+    
+    /**
+     * Extract type-specific properties from the namespaced structure
+     * Looks for properties under ./props/<widgetType>/* and flattens them
+     */
+    private Map<String, Object> getTypeSpecificProps(Map<String, Object> valueMap, String widgetType) {
+        Map<String, Object> typeProps = new HashMap<>();
+        
+        if (widgetType == null || widgetType.isEmpty()) {
+            return typeProps;
+        }
+        
+        // Debug: Print all keys in valueMap
+        System.out.println("=== All valueMap keys for widgetType: " + widgetType + " ===");
+        for (String key : valueMap.keySet()) {
+            System.out.println("Key: " + key + ", Value: " + valueMap.get(key) + " (Type: " + (valueMap.get(key) != null ? valueMap.get(key).getClass().getSimpleName() : "null") + ")");
+        }
+        System.out.println("========================");
+        
+        // Debug: Check specifically for catalog props
+        if ("catalog".equals(widgetType)) {
+            System.out.println("=== CATALOG DEBUG ===");
+            System.out.println("Looking for keys starting with './props/catalog/'");
+            for (String key : valueMap.keySet()) {
+                if (key.startsWith("./props/catalog/")) {
+                    System.out.println("FOUND CATALOG PROP: " + key + " = " + valueMap.get(key));
+                }
+            }
+            System.out.println("====================");
+        }
+        
+        // Look for props/<widgetType> in the valueMap (nested structure)
+        String propsKey = "props/" + widgetType;
+        Object propsValue = valueMap.get(propsKey);
+        
+        if (propsValue instanceof Map) {
+            @SuppressWarnings("unchecked")
+            Map<String, Object> propsMap = (Map<String, Object>) propsValue;
+            typeProps.putAll(propsMap);
+            System.out.println("Found props map for " + widgetType + ": " + propsMap);
+        }
+        
+        // Check for individual prop keys with ./props/<widgetType>/ prefix
+        // This is the main pattern used by the dialog
+        for (Entry<String, Object> entry : valueMap.entrySet()) {
+            String key = entry.getKey();
+            if (key.startsWith("./props/" + widgetType + "/")) {
+                String propName = key.substring(("./props/" + widgetType + "/").length());
+                Object value = entry.getValue();
+                
+                // Convert string "true"/"false" to boolean
+                if (value instanceof String) {
+                    String strValue = (String) value;
+                    if ("true".equalsIgnoreCase(strValue)) {
+                        value = true;
+                    } else if ("false".equalsIgnoreCase(strValue)) {
+                        value = false;
+                    }
+                }
+                
+                typeProps.put(propName, value);
+                System.out.println("Found ./props/ prop: " + propName + " = " + value + " (Type: " + value.getClass().getSimpleName() + ")");
+            }
+        }
+        
+        // Also check for props/<widgetType>/ prefix (without ./)
+        for (Entry<String, Object> entry : valueMap.entrySet()) {
+            String key = entry.getKey();
+            if (key.startsWith("props/" + widgetType + "/")) {
+                String propName = key.substring(("props/" + widgetType + "/").length());
+                Object value = entry.getValue();
+                
+                // Convert string "true"/"false" to boolean
+                if (value instanceof String) {
+                    String strValue = (String) value;
+                    if ("true".equalsIgnoreCase(strValue)) {
+                        value = true;
+                    } else if ("false".equalsIgnoreCase(strValue)) {
+                        value = false;
+                    }
+                }
+                
+                typeProps.put(propName, value);
+                System.out.println("Found props/ prop: " + propName + " = " + value + " (Type: " + value.getClass().getSimpleName() + ")");
+            }
+        }
+        
+        // Filter out AEM system properties - only include widget-specific properties
+        List<String> aemSystemProps = Arrays.asList(
+            "jcr:primaryType", "jcr:created", "jcr:createdBy", "jcr:lastModified", 
+            "jcr:lastModifiedBy", "sling:resourceType", "cq:lastModified", "cq:lastModifiedBy"
+        );
+        
+        // Remove any AEM system properties that might have been added
+        for (String systemProp : aemSystemProps) {
+            typeProps.remove(systemProp);
+        }
+        
+        // If no type-specific props found, try alternative patterns
+        if (typeProps.isEmpty()) {
+            System.out.println("No type-specific props found, trying alternative patterns...");
+            
+            // Try direct property names without namespace
+            for (Entry<String, Object> entry : valueMap.entrySet()) {
+                String key = entry.getKey();
+                Object value = entry.getValue();
+                
+                // Check if this looks like a widget property (not AEM system property)
+                if (!aemSystemProps.contains(key) && 
+                    !key.startsWith("jcr:") && 
+                    !key.startsWith("cq:") && 
+                    !key.startsWith("sling:") &&
+                    !key.equals("widgetType")) {
+                    
+                    // Convert string "true"/"false" to boolean
+                    if (value instanceof String) {
+                        String strValue = (String) value;
+                        if ("true".equalsIgnoreCase(strValue)) {
+                            value = true;
+                        } else if ("false".equalsIgnoreCase(strValue)) {
+                            value = false;
+                        }
+                    }
+                    
+                    typeProps.put(key, value);
+                    System.out.println("Added fallback prop: " + key + " = " + value);
+                }
+            }
+        }
+        
+        System.out.println("Final typeProps (filtered): " + typeProps);
+        return typeProps;
     }
     
     private Object getDefaultValue(ReactWidgetProperty prop) {
@@ -199,10 +316,6 @@ public class GenericReactWidgetModel {
         }
     }
     
-    private Object getProperty(Map<String, Object> valueMap, String key, Object defaultValue) {
-        Object value = valueMap.get(key);
-        return value != null ? value : defaultValue;
-    }
     
     private String getContainerClass(String widgetType) {
         // Get container class from configuration or use default mapping

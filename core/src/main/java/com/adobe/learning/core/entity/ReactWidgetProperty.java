@@ -12,6 +12,9 @@ governing permissions and limitations under the License.
 
 package com.adobe.learning.core.entity;
 
+import java.util.List;
+import java.util.Map;
+
 public class ReactWidgetProperty {
 
     private String name;
@@ -20,6 +23,11 @@ public class ReactWidgetProperty {
     private String defaultValue;
     private boolean mandatory;
     private boolean hidden;
+    private String uiType;
+    private String group;
+    private List<SelectOption> selectOptions;
+    private Map<String, Object> validation;
+    private List<String> dependsOn;
 
     public ReactWidgetProperty() {}
 
@@ -69,5 +77,45 @@ public class ReactWidgetProperty {
 
     public void setHidden(boolean hidden) {
         this.hidden = hidden;
+    }
+
+    public String getUiType() {
+        return uiType;
+    }
+
+    public void setUiType(String uiType) {
+        this.uiType = uiType;
+    }
+
+    public String getGroup() {
+        return group;
+    }
+
+    public void setGroup(String group) {
+        this.group = group;
+    }
+
+    public List<SelectOption> getSelectOptions() {
+        return selectOptions;
+    }
+
+    public void setSelectOptions(List<SelectOption> selectOptions) {
+        this.selectOptions = selectOptions;
+    }
+
+    public Map<String, Object> getValidation() {
+        return validation;
+    }
+
+    public void setValidation(Map<String, Object> validation) {
+        this.validation = validation;
+    }
+
+    public List<String> getDependsOn() {
+        return dependsOn;
+    }
+
+    public void setDependsOn(List<String> dependsOn) {
+        this.dependsOn = dependsOn;
     }
 }

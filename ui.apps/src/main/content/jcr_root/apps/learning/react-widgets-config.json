@@ -174,20 +174,73 @@
       "description": "Social learning features and community interactions",
       "properties": [
         {
-          "name": "showPosts",
+          "name": "enableSocialLearning",
           "type": "boolean",
-          "default": "true",
-          "description": "Show social posts",
+          "uiType": "toggle",
+          "group": "General Settings",
+          "default": "false",
+          "description": "Enable Social Learning",
           "mandatory": false,
           "hidden": false
         },
         {
-          "name": "numPosts",
-          "type": "number",
-          "default": "5",
-          "description": "Number of posts to display",
+          "name": "showExploreButton",
+          "type": "boolean",
+          "uiType": "toggle",
+          "group": "General Settings",
+          "default": "false",
+          "description": "Show Explore Button",
           "mandatory": false,
-          "hidden": false
+          "hidden": false,
+          "dependsOn": ["enableSocialLearning"]
+        },
+        {
+          "name": "showUserMentions",
+          "type": "boolean",
+          "uiType": "toggle",
+          "group": "General Settings",
+          "default": "false",
+          "description": "Show User Mentions",
+          "mandatory": false,
+          "hidden": false,
+          "dependsOn": ["enableSocialLearning"]
+        },
+        {
+          "name": "showPostTimestamps",
+          "type": "boolean",
+          "uiType": "toggle",
+          "group": "General Settings",
+          "default": "false",
+          "description": "Show Post Timestamps",
+          "mandatory": false,
+          "hidden": false,
+          "dependsOn": ["enableSocialLearning"]
+        },
+        {
+          "name": "enablePostNavigation",
+          "type": "boolean",
+          "uiType": "toggle",
+          "group": "General Settings",
+          "default": "false",
+          "description": "Enable Post Navigation",
+          "mandatory": false,
+          "hidden": false,
+          "dependsOn": ["enableSocialLearning"]
+        },
+        {
+          "name": "maxPostsToDisplay",
+          "type": "number",
+          "uiType": "number",
+          "group": "Display Settings",
+          "default": "5",
+          "description": "Maximum Posts to Display",
+          "mandatory": false,
+          "hidden": false,
+          "validation": {
+            "min": 1,
+            "max": 50
+          },
+          "dependsOn": ["enableSocialLearning"]
         }
       ]
     }

@@ -14,23 +14,18 @@ package com.adobe.learning.core.services;
 
 import com.adobe.learning.core.entity.ReactWidgetConfig;
 import com.adobe.learning.core.entity.ReactWidgetProperty;
-import com.adobe.learning.core.utils.RequestUtils;
+import com.adobe.learning.core.entity.SelectOption;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import org.apache.http.HttpStatus;
-import org.apache.http.client.methods.CloseableHttpResponse;
-import org.apache.http.client.methods.HttpGet;
-import org.apache.http.impl.client.CloseableHttpClient;
+import com.google.gson.JsonPrimitive;
 import org.apache.http.osgi.services.HttpClientBuilderFactory;
-import org.apache.http.util.EntityUtils;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.io.IOException;
 import java.io.InputStreamReader;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -153,6 +148,58 @@ public class ReactWidgetConfigService {
                 
                 if (prop.has("hidden")) {
                     property.setHidden(prop.get("hidden").getAsBoolean());
+                }
+                
+                if (prop.has("uiType")) {
+                    property.setUiType(prop.get("uiType").getAsString());
+                }
+                
+                if (prop.has("group")) {
+                    property.setGroup(prop.get("group").getAsString());
+                }
+                
+                if (prop.has("selectOptions")) {
+                    List<SelectOption> options = new ArrayList<>();
+                    JsonArray optionsArray = prop.getAsJsonArray("selectOptions");
+                    for (JsonElement optionElement : optionsArray) {
+                        JsonObject option = optionElement.getAsJsonObject();
+                        SelectOption selectOption = new SelectOption();
+                        selectOption.setValue(option.get("value").getAsString());
+                        selectOption.setText(option.get("text").getAsString());
+                        if (option.has("description")) {
+                            selectOption.setDescription(option.get("description").getAsString());
+                        }
+                        options.add(selectOption);
+                    }
+                    property.setSelectOptions(options);
+                }
+                
+                if (prop.has("validation")) {
+                    Map<String, Object> validation = new HashMap<>();
+                    JsonObject validationObj = prop.getAsJsonObject("validation");
+                    for (Map.Entry<String, JsonElement> entry : validationObj.entrySet()) {
+                        JsonElement value = entry.getValue();
+                        if (value.isJsonPrimitive()) {
+                            JsonPrimitive primitive = value.getAsJsonPrimitive();
+                            if (primitive.isString()) {
+                                validation.put(entry.getKey(), primitive.getAsString());
+                            } else if (primitive.isNumber()) {
+                                validation.put(entry.getKey(), primitive.getAsNumber());
+                            } else if (primitive.isBoolean()) {
+                                validation.put(entry.getKey(), primitive.getAsBoolean());
+                            }
+                        }
+                    }
+                    property.setValidation(validation);
+                }
+                
+                if (prop.has("dependsOn")) {
+                    List<String> dependsOn = new ArrayList<>();
+                    JsonArray dependsOnArray = prop.getAsJsonArray("dependsOn");
+                    for (JsonElement depElement : dependsOnArray) {
+                        dependsOn.add(depElement.getAsString());
+                    }
+                    property.setDependsOn(dependsOn);
                 }
                 
                 props.add(property);

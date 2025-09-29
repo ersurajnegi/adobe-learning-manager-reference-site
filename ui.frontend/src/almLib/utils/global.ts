@@ -304,16 +304,6 @@ export function isBookmarksEnabled() {
   return queryParams.bookmarks === "true";
 }
 
-export function isBookmarksEnabled() {
-  const queryParams = getQueryParamsFromUrl();
-  return queryParams.bookmarks === "true";
-}
-
-export function isBookmarksEnabled() {
-  const queryParams = getQueryParamsFromUrl();
-  return queryParams.bookmarks === "true";
-}
-
 export const getALMUser = async (displayType?: string) => {
   const response = await getALMObject().getALMUser(displayType);
   if (response) {

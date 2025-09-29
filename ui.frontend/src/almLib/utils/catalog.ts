@@ -33,8 +33,8 @@ import {
   getALMConfig,
   getItemFromStorage,
   getQueryParamsFromUrl,
-  setItemToStorage,
   isBookmarksEnabled,
+  setItemToStorage,
 } from './global';
 import { checkIfCompletionDeadlineNotPassed } from './instance';
 import { JsonApiParse } from './jsonAPIAdapter';

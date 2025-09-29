@@ -22,8 +22,8 @@ import {
   getALMUser,
   getQueryParamsFromUrl,
   getWindowObject,
+  isBookmarksEnabled,
   updateURLParams,
-  isBookmarksEnabled
 } from '../../utils/global';
 import { QueryParams, RestAdapter } from '../../utils/restAdapter';
 import { MOBILE_SCREEN_WIDTH } from '../../utils/constants';

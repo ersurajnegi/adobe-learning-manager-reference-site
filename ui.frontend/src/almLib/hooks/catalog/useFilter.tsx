@@ -33,12 +33,12 @@ import {
   getALMConfig,
   getALMObject,
   getQueryParamsFromUrl,
+  isBookmarksEnabled,
   needsLearnerDesktopUrlChange,
   updateURLParams,
   getALMAttribute,
   getDefaultFilterValues,
   getSelectedOptionsForMobile,
-  isBookmarksEnabled,
 } from '../../utils/global';
 import { convertToReactParams } from '../../utils/urlConv';
 import {

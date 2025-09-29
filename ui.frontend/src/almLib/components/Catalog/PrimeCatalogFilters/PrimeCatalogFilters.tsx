@@ -24,7 +24,7 @@ import { ALMLoader } from "../../Common/ALMLoader";
 import styles from "./PrimeCatalogFilters.module.css";
 import { clearAllFilters, clearLevelsFilter, updateShowFilterLists } from "../../../store";
 import { useDispatch } from "react-redux";
-import { FILTER, LEVELS } from "../../../utils/constants";
+import { FILTER, LEVELS, SEARCHED_FILTER_TYPES } from "../../../utils/constants";
 import { CATALOG_FILTERS_LOADER } from "../../../utils/inline_svg";
 import store from "../../../../store/APIStore";
 import PrimeCatalogFilterListItem from "./PrimeCatalogFilterListItem";
@@ -32,6 +32,7 @@ import React from "react";
 import { useDeviceTypeContext } from "../../../contextProviders/DeviceContextProvider";
 import { useDialog } from "../../../contextProviders/ALMDialogContextProvider";
 import PrimeCatalogFiltersMobile from "./PrimeCatalogFiltersMobile";
+import { isAttributeEnabled } from '../../../utils/catalog';
 
 const START = 'start';
 const END = 'end';

@@ -1,24 +1,24 @@
-import { useEffect, useCallback, useState } from "react";
-import APIServiceInstance from "../../common/APIService";
-import { QueryParams, RestAdapter } from "../../utils/restAdapter";
-import { PrimeUserBadge } from "../../models";
-import { getALMConfig, getALMObject, getALMUser } from "../../utils/global";
-import { useDispatch, useSelector } from "react-redux";
-import { State } from "../../store/state";
-import { loadBadges, paginateBadges } from "../../store/actions/badge/action";
-import { COMPLETED_IC } from "../../utils/constants";
-import { JsonApiParse } from "../../utils/jsonAPIAdapter";
+import { useEffect, useCallback, useState } from 'react';
+import APIServiceInstance from '../../common/APIService';
+import { QueryParams, RestAdapter } from '../../utils/restAdapter';
+import { PrimeUserBadge } from '../../models';
+import { getALMConfig, getALMObject, getALMUser } from '../../utils/global';
+import { useDispatch, useSelector } from 'react-redux';
+import { State } from '../../store/state';
+import { loadBadges, paginateBadges } from '../../store/actions/badge/action';
+import { COMPLETED_IC } from '../../utils/constants';
+import { JsonApiParse } from '../../utils/jsonAPIAdapter';
 
 const queryParams: QueryParams = {
-  "page[offset]": 0,
-  "page[limit]": 10,
-  include: "badge,model,model.skill",
-  sort: "-dateAchieved",
+  'page[offset]': 0,
+  'page[limit]': 10,
+  include: 'badge,model,model.skill',
+  sort: '-dateAchieved',
 };
 
 export const useBadges = () => {
   const { badges, next } = useSelector((state: State) => state.badge);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const dispatch = useDispatch();
   const getUserId = async () => {
     if (!getALMObject().isPrimeUserLoggedIn()) {
@@ -40,16 +40,16 @@ export const useBadges = () => {
       dispatch(
         loadBadges({
           badges: response?.badgeList || [],
-          next: response?.links?.next || "",
+          next: response?.links?.next || '',
         })
       );
       setIsLoading(false);
     } catch (e) {
-      console.error("Error fetching badges: ", e);
+      console.error('Error fetching badges: ', e);
       dispatch(
         loadBadges({
           badges: [] as PrimeUserBadge[],
-          next: "",
+          next: '',
         })
       );
       setIsLoading(false);
@@ -67,17 +67,17 @@ export const useBadges = () => {
     dispatch(
       paginateBadges({
         badges: parsedResponse!.userBadgeList || [],
-        next: parsedResponse!.links?.next || "",
+        next: parsedResponse!.links?.next || '',
       })
     );
   }, [dispatch, next]);
 
   //download functionality
   const getClickableLink = (url: any) => {
-    const link = document.createElement("a");
+    const link = document.createElement('a');
     link.href = url;
-    link.style.display = "none";
-    link.setAttribute("download", "");
+    link.style.display = 'none';
+    link.setAttribute('download', '');
 
     document.body.appendChild(link);
     link.click();
@@ -88,10 +88,10 @@ export const useBadges = () => {
     try {
       const body = {
         data: {
-          type: "job",
+          type: 'job',
           attributes: {
-            description: "",
-            jobType: "generateUserBadge",
+            description: '',
+            jobType: 'generateUserBadge',
             payload: {
               userBadgeId: id,
             },
@@ -101,10 +101,10 @@ export const useBadges = () => {
       const baseApiUrl = getALMConfig().primeApiURL;
       const response = await RestAdapter.post({
         url: `${baseApiUrl}jobs`,
-        method: "POST",
+        method: 'POST',
         body: JSON.stringify(body),
         headers: {
-          "content-type": "application/json",
+          'content-type': 'application/json',
         },
       });
       const parsedResponse = JsonApiParse(response);
@@ -125,7 +125,7 @@ export const useBadges = () => {
       getDownloadLink();
       const interval = setInterval(getDownloadLink, 5000);
     } catch (error) {
-      console.error("Error: ", error);
+      console.error('Error: ', error);
     }
   }, []);
 
@@ -136,7 +136,7 @@ export const useBadges = () => {
       const imageURL = URL.createObjectURL(imageBlog);
       getClickableLink(imageURL);
     } catch (error) {
-      console.error("Error downloading file:", error);
+      console.error('Error downloading file:', error);
     }
   }, []);
 

@@ -9,30 +9,35 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { useIntl } from "react-intl";
-import { isUrl } from "../../utils/global";
-import { getPreferredLocalizedMetadata } from "../../utils/translationService";
-import styles from "./ALMFooter.module.css";
-import { PrimeExtension } from "../../models";
+import { useIntl } from 'react-intl';
+import { isUrl } from '../../utils/global';
+import { getPreferredLocalizedMetadata } from '../../utils/translationService';
+import styles from './ALMFooter.module.css';
+import { PrimeExtension } from '../../models';
 import {
   EXTENSION_LAUNCH_TYPE,
   InvocationType,
   openExtensionInNewTab,
   openExtensionInSameTab,
   openLink,
-} from "../../utils/native-extensibility";
-import { useState } from "react";
-import { ALMExtensionIframeDialog } from "../Common/ALMExtensionIframeDialog";
+} from '../../utils/native-extensibility';
+import { Fragment, useState, useEffect, useMemo } from 'react';
+import { ALMExtensionIframeDialog } from '../Common/ALMExtensionIframeDialog';
+import { useFooter } from '../../hooks/footer';
+import { injectCss } from '../../utils/widgets/utils';
+// @ts-ignore
+import DOMPurify from 'dompurify';
 
 const ALMFooter = (props: any) => {
   const { locale } = useIntl();
   const [activeExtension, setActiveExtension] = useState<PrimeExtension>();
-  const [extensionAppIframeUrl, setExtensionAppIframeUrl] = useState("");
+  const [extensionAppIframeUrl, setExtensionAppIframeUrl] = useState('');
+  const { isFooterStylingEnabled, html } = useFooter(props.footerConfig);
 
   const linkClickHandler = (footerData: any) => {
     let link = (getPreferredLocalizedMetadata(footerData, locale) as any).link;
-    link = isUrl(link) ? link : "mailto:" + link;
-    openLink(link, "_blank");
+    link = isUrl(link) ? link : 'mailto:' + link;
+    openLink(link, '_blank');
   };
 
   const extensionClickHandler = (extension: PrimeExtension) => {
@@ -49,7 +54,7 @@ const ALMFooter = (props: any) => {
   };
 
   const iframeCloseHandler = () => {
-    setExtensionAppIframeUrl("");
+    setExtensionAppIframeUrl('');
     setActiveExtension(undefined);
   };
 
@@ -90,51 +95,57 @@ const ALMFooter = (props: any) => {
   };
 
   return (
-    <div className={styles.header}>
-      <div className={styles.footer}>
-        <div className={styles.footerMenu}>
-          {footerDataRows?.map(footerData => (
-            <>
-              <button
-                className={getButtonStyle()}
-                onClick={() => {
-                  linkClickHandler(footerData);
-                }}
-                disabled={props.disableLinks}
-              >
-                {getFooterLabel(footerData)}
-              </button>
-              {getSeparator()}
-            </>
-          ))}
-          {activeExtension && (
-            <button
-              className={getButtonStyle()}
-              onClick={() => {
-                extensionClickHandler(activeExtension);
-              }}
-              disabled={props.disableLinks}
-            >
-              {getFooterLabel(activeExtension.localizedMetadata)}
-            </button>
+    <>
+      {isFooterStylingEnabled ? (
+        <div id="custom-footer-injections" dangerouslySetInnerHTML={{ __html: html }} />
+      ) : (
+        <div className={styles.header}>
+          <div className={styles.footer}>
+            <div className={styles.footerMenu}>
+              {footerDataRows?.map((footerData, index) => (
+                <Fragment key={`footer-item-${index}`}>
+                  <button
+                    className={getButtonStyle()}
+                    onClick={() => {
+                      linkClickHandler(footerData);
+                    }}
+                    disabled={props.disableLinks}
+                  >
+                    {getFooterLabel(footerData)}
+                  </button>
+                  {getSeparator()}
+                </Fragment>
+              ))}
+              {activeExtension && (
+                <button
+                  className={getButtonStyle()}
+                  onClick={() => {
+                    extensionClickHandler(activeExtension);
+                  }}
+                  disabled={props.disableLinks}
+                >
+                  {getFooterLabel(activeExtension.localizedMetadata)}
+                </button>
+              )}
+            </div>
+          </div>
+          {activeExtension && extensionAppIframeUrl?.length ? (
+            <ALMExtensionIframeDialog
+              href={extensionAppIframeUrl}
+              classes="extensionDialog"
+              onClose={iframeCloseHandler}
+              onProceed={iframeCloseHandler}
+              action={InvocationType.LEARNER_FOOTER}
+              width={`${activeExtension.width}`}
+              height={`${activeExtension.height}`}
+              extension={activeExtension}
+            ></ALMExtensionIframeDialog>
+          ) : (
+            ''
           )}
         </div>
-      </div>
-      {activeExtension && extensionAppIframeUrl?.length ? (
-        <ALMExtensionIframeDialog
-          href={extensionAppIframeUrl}
-          classes="extensionDialog"
-          onClose={iframeCloseHandler}
-          onProceed={iframeCloseHandler}
-          action={InvocationType.LEARNER_FOOTER}
-          width={`${activeExtension.width}`}
-          height={`${activeExtension.height}`}
-          extension={activeExtension}
-        ></ALMExtensionIframeDialog>
-      ) : (
-        ""
       )}
-    </div>
+    </>
   );
 };
 

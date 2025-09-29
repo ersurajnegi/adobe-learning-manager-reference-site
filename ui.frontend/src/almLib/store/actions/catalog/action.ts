@@ -9,8 +9,8 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { AnyAction } from "redux";
-import { PrimeLearningObject } from "../../../models/PrimeModels";
+import { AnyAction } from 'redux';
+import { PrimeLearningObject } from '../../../models/PrimeModels';
 import {
   LOAD_TRAININGS,
   PAGINATE_TRAININGS,
@@ -20,6 +20,7 @@ import {
   UPDATE_SKILLNAME_FILTERS,
   UPDATE_TAGS_FILTERS,
   UPDATE_CITIES_FILTERS,
+  UPDATE_SELECTED_CATALOGS,
   UPDATE_SEARCH_TEXT,
   UPDATE_FILTERS_ON_LOAD,
   RESET_SEARCH_TEXT,
@@ -43,7 +44,7 @@ import {
   LOAD_USER_SKILLS,
   UPDATE_SHOW_FILTER_LISTS,
   UPDATE_ALL_FILTERS,
-} from "./actionTypes";
+} from './actionTypes';
 
 export const loadTrainings = (payload: any): AnyAction => ({
   type: LOAD_TRAININGS,
@@ -126,6 +127,13 @@ export const updateCatalogsFilter = (payload: any): AnyAction => ({
   payload,
 });
 
+export const updateSelectedCatalogs = (payload: {
+  [id: string]: { id: string; name?: string };
+}): AnyAction => ({
+  type: UPDATE_SELECTED_CATALOGS,
+  payload,
+});
+
 export const updateSearchText = (payload: any): AnyAction => ({
   type: UPDATE_SEARCH_TEXT,
   payload,
@@ -133,7 +141,7 @@ export const updateSearchText = (payload: any): AnyAction => ({
 
 export const resetSearchText = (): AnyAction => ({
   type: RESET_SEARCH_TEXT,
-  payload: "",
+  payload: '',
 });
 
 export const updateFiltersOnLoad = (payload: any): AnyAction => ({

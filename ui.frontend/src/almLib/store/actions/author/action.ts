@@ -1,11 +1,11 @@
-import { AnyAction } from "redux";
-import { PrimeLearningObject } from "../../../models/PrimeModels";
+import { AnyAction } from 'redux';
+import { PrimeLearningObject } from '../../../models/PrimeModels';
 import {
   LOAD_TRAININGS_AUTHOR,
   PAGINATE_TRAININGS_AUTHOR,
   UPDATE_SORT_AUTHOR,
   UPDATE_TRAININGS_AUTHOR,
-} from "./actionTypes";
+} from './actionTypes';
 export const loadTrainings = (payload: {
   trainings: PrimeLearningObject[];
   next: string;

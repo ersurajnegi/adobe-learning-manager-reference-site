@@ -16,12 +16,12 @@ import {
   Provider,
   Radio,
   RadioGroup,
-} from "@adobe/react-spectrum";
-import { parseDate, today, getLocalTimeZone } from "@internationalized/date";
-import { useEffect, useRef, useState } from "react";
-import { useIntl } from "react-intl";
-import store from "../../../../store/APIStore";
-import { useTrainingPage } from "../../../hooks/catalog/useTrainingPage";
+} from '@adobe/react-spectrum';
+import { parseDate, today, getLocalTimeZone } from '@internationalized/date';
+import { useEffect, useRef, useState } from 'react';
+import { useIntl } from 'react-intl';
+import store from '../../../../store/APIStore';
+import { useTrainingPage } from '../../../hooks/catalog/useTrainingPage';
 import {
   CERTIFICATION,
   COMPLETED,
@@ -37,7 +37,7 @@ import {
   TRAINING_INSTANCE_ID_STR,
   HUNDERED_PERCENT,
   EXPIRED,
-} from "../../../utils/constants";
+} from '../../../utils/constants';
 import {
   getALMConfig,
   getALMObject,
@@ -49,7 +49,7 @@ import {
   getTokenForNativeExtensions,
   sendEvent,
   customEncode,
-} from "../../../utils/global";
+} from '../../../utils/global';
 import {
   getCoursesInsideFlexLP,
   getEnrolledInstancesCount,
@@ -57,26 +57,26 @@ import {
   hasFlexibleChildLP,
   hasSingleActiveInstance,
   isEnrolledInAutoInstance,
-} from "../../../utils/hooks";
-import { CLOCK_SVG, FILE_UPLOADED_ICON, SOCIAL_CANCEL_SVG } from "../../../utils/inline_svg";
-import { arePrerequisitesEnforcedAndCompleted, checkIsEnrolled } from "../../../utils/overview";
+} from '../../../utils/hooks';
+import { CLOCK_SVG, FILE_UPLOADED_ICON, SOCIAL_CANCEL_SVG } from '../../../utils/inline_svg';
+import { arePrerequisitesEnforcedAndCompleted, checkIsEnrolled } from '../../../utils/overview';
 import {
   getPreferredLocalizedMetadata,
   GetTranslation,
   GetTranslationReplaced,
   GetTranslationsReplaced,
-} from "../../../utils/translationService";
-import { cancelUploadFile, getUploadInfo, uploadFile } from "../../../utils/uploadUtils";
-import { ALMBackButton } from "../../Common/ALMBackButton";
-import { ALMErrorBoundary } from "../../Common/ALMErrorBoundary";
-import { ALMLoader } from "../../Common/ALMLoader";
-import { PrimeCourseOverview } from "../PrimeCourseOverview";
-import { PrimeTrainingItemContainerHeader } from "../PrimeTrainingItemContainerHeader";
-import { PrimeTrainingOverview } from "../PrimeTrainingOverview";
-import { PrimeTrainingOverviewHeader } from "../PrimeTrainingOverviewHeader";
-import { PrimeTrainingPageMetadata } from "../PrimeTrainingPageMetadata";
-import { calculateSecondsToTime, modifyTimeDDMMYY } from "../../../utils/dateTime";
-import styles from "./PrimeTrainingPage.module.css";
+} from '../../../utils/translationService';
+import { cancelUploadFile, getUploadInfo, uploadFile } from '../../../utils/uploadUtils';
+import { ALMBackButton } from '../../Common/ALMBackButton';
+import { ALMErrorBoundary } from '../../Common/ALMErrorBoundary';
+import { ALMLoader } from '../../Common/ALMLoader';
+import { PrimeCourseOverview } from '../PrimeCourseOverview';
+import { PrimeTrainingItemContainerHeader } from '../PrimeTrainingItemContainerHeader';
+import { PrimeTrainingOverview } from '../PrimeTrainingOverview';
+import { PrimeTrainingOverviewHeader } from '../PrimeTrainingOverviewHeader';
+import { PrimeTrainingPageMetadata } from '../PrimeTrainingPageMetadata';
+import { calculateSecondsToTime, modifyTimeDDMMYY } from '../../../utils/dateTime';
+import styles from './PrimeTrainingPage.module.css';
 import {
   EXTENSION_LAUNCH_TYPE,
   getExtensionAppUrl,
@@ -85,40 +85,50 @@ import {
   openExtensionInNewTab,
   openExtensionInSameTab,
   removeExtraQPFromExtension,
-} from "../../../utils/native-extensibility";
-import { useAlert } from "../../../common/Alert/useAlert";
-import { AlertType } from "../../../common/Alert/AlertDialog";
-import { ALMExtensionIframeDialog } from "../../Common/ALMExtensionIframeDialog";
+} from '../../../utils/native-extensibility';
+import { useAlert } from '../../../common/Alert/useAlert';
+import { AlertType } from '../../../common/Alert/AlertDialog';
+import { ALMExtensionIframeDialog } from '../../Common/ALMExtensionIframeDialog';
 import {
   PrimeExtension,
   PrimeLearningObject,
   PrimeLearningObjectInstance,
   PrimeSections,
-} from "../../../models";
-import Info from "@spectrum-icons/workflow/Info";
-import Refresh from "@spectrum-icons/workflow/Refresh";
-import Asterisk from "@spectrum-icons/workflow/Asterisk";
-import CheckmarkCircleOutline from "@spectrum-icons/workflow/CheckmarkCircleOutline";
-import { splitStringIntoArray } from "../../../utils/catalog";
-import { doesLPHaveActiveInstance, areAllMandatoryCoursesCompleted } from "../../../utils/lo-utils";
-import { GamificationModal } from "../../GamificationModal";
-import { PrimeEvent } from "../../../utils/widgets/common";
-import { GetPrimeObj } from "../../../utils/widgets/windowWrapper";
-import { useFeedback } from "../../../hooks/feedback/useFeedback";
-import { PrimeFeedbackWrapper } from "../../ALMFeedback";
-import { useUserContext } from "../../../contextProviders/userContextProvider";
-import { getTrainingLink } from "../../../utils/lo-utils";
+} from '../../../models';
+import Info from '@spectrum-icons/workflow/Info';
+import Refresh from '@spectrum-icons/workflow/Refresh';
+import Asterisk from '@spectrum-icons/workflow/Asterisk';
+import CheckmarkCircleOutline from '@spectrum-icons/workflow/CheckmarkCircleOutline';
+import { splitStringIntoArray } from '../../../utils/catalog';
+import { doesLPHaveActiveInstance, areAllMandatoryCoursesCompleted } from '../../../utils/lo-utils';
+import { GamificationModal } from '../../GamificationModal';
+import { PrimeEvent } from '../../../utils/widgets/common';
+import { GetPrimeObj } from '../../../utils/widgets/windowWrapper';
+import { useFeedback } from '../../../hooks/feedback/useFeedback';
+import { PrimeFeedbackWrapper } from '../../ALMFeedback';
+import { useUserContext } from '../../../contextProviders/userContextProvider';
+import { getTrainingLink } from '../../../utils/lo-utils';
 
 const PrimeTrainingPage = (props: any) => {
   const config = getALMConfig();
   const trainingOverviewPath = config.trainingOverviewPath;
 
-  const pathParams = getPathParams(trainingOverviewPath, [
-    TRAINING_ID_STR,
-    TRAINING_INSTANCE_ID_STR,
-  ]);
-  const trainingId = customEncode(pathParams[TRAINING_ID_STR]);
-  const trainingInstanceId = customEncode(pathParams[TRAINING_INSTANCE_ID_STR]?.split("?")[0]);
+  // Prefer props, fallback to params
+  let { trainingId, trainingInstanceId } = props;
+
+  if (!trainingId || !trainingInstanceId) {
+    const pathParams = getPathParams(trainingOverviewPath, [
+      TRAINING_ID_STR,
+      TRAINING_INSTANCE_ID_STR,
+    ]);
+    if (!trainingId) {
+      trainingId = customEncode(pathParams[TRAINING_ID_STR]);
+    }
+    if (!trainingInstanceId) {
+      trainingInstanceId = customEncode(pathParams[TRAINING_INSTANCE_ID_STR]?.split('?')[0]);
+    }
+  }
+
   const { formatMessage, locale } = useIntl();
 
   const {
@@ -193,7 +203,7 @@ const PrimeTrainingPage = (props: any) => {
     closeFeedbackWrapper,
   } = useFeedback();
 
-  const user = useUserContext() || {};
+  const { user } = useUserContext() || {};
   const { account } = user;
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
 
@@ -201,13 +211,13 @@ const PrimeTrainingPage = (props: any) => {
   const [almAlert] = useAlert();
   //extesnion APP
   const [activeExtension, setActiveExtension] = useState<PrimeExtension>();
-  const [extensionAppIframeUrl, setExtensionAppIframeUrl] = useState("");
+  const [extensionAppIframeUrl, setExtensionAppIframeUrl] = useState('');
 
   const loName = name;
   const inputRef = useRef<null | HTMLInputElement>(null);
   const state = store.getState();
   const [isUploading, setIsUploading] = useState(false);
-  const [submissionUrl, setSubmissionUrl] = useState("");
+  const [submissionUrl, setSubmissionUrl] = useState('');
   const [fileUploadProgress, setFileUploadProgress] = useState(state.fileUpload.uploadProgress);
 
   const [timeBetweenAttemptEnabled, setTimeBetweenAttemptEnabled] = useState(false);
@@ -215,12 +225,12 @@ const PrimeTrainingPage = (props: any) => {
   const [showAll, setShowAll] = useState(true);
   const [showUnselectedLOs, setShowUnselectedLOs] = useState(false);
 
-  const [certProofFileName, setCertProofFileName] = useState("");
+  const [certProofFileName, setCertProofFileName] = useState('');
   const [disableCertProofUpload, setDisableCertProofUpload] = useState(true);
   const [certProofUploadDate, setCertProofUploadDate] = useState(null as any);
-  const [trainingDuration, setTrainingDuration] = useState("");
+  const [trainingDuration, setTrainingDuration] = useState('');
   const [showGamificationPointsModal, setShowGamificationPointsModal] = useState(false);
-  const supportedFileTypes = ".pdf,.doc,.docx,.png,.jpeg,.jpg,.gif";
+  const supportedFileTypes = '.pdf,.doc,.docx,.png,.jpeg,.jpg,.gif';
   const shouldConsiderPassStatus = user.account?.shouldPreReqConsiderPassStatus;
   useEffect(() => {
     if (awardedPoints > 0) {
@@ -239,17 +249,17 @@ const PrimeTrainingPage = (props: any) => {
     );
   };
   const showExtensionErrorPopup = (message: string) => {
-    let messageToDisplay = GetTranslation("native.extension.enrollment.failed.header");
+    let messageToDisplay = GetTranslation('native.extension.enrollment.failed.header');
     if (message) {
       messageToDisplay += GetTranslationsReplaced(
-        "native.extension.enrollment.failed.custom.message",
+        'native.extension.enrollment.failed.custom.message',
         {
           x: message,
         },
         true
       );
     }
-    messageToDisplay += GetTranslation("native.extension.enrollment.failed.message");
+    messageToDisplay += GetTranslation('native.extension.enrollment.failed.message');
     messageToDisplay = `<div>${messageToDisplay}</div>`;
     almAlert(true, messageToDisplay, AlertType.error);
   };
@@ -300,7 +310,7 @@ const PrimeTrainingPage = (props: any) => {
 
   const getExtensionHeaders = (token: string) => {
     return {
-      "X-acap-extension-token": token,
+      'X-acap-extension-token': token,
     };
   };
 
@@ -312,7 +322,7 @@ const PrimeTrainingPage = (props: any) => {
         allowMultiEnrollment: training.multienrollmentEnabled,
       });
     } catch (e) {
-      showExtensionErrorPopup("");
+      showExtensionErrorPopup('');
       // almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
     }
   };
@@ -343,7 +353,7 @@ const PrimeTrainingPage = (props: any) => {
               return;
             }
             getALMObject().storage.removeItem(FLEX_LP_COURSE_INFO);
-            showExtensionErrorPopup(token?.extError || "");
+            showExtensionErrorPopup(token?.extError || '');
           }
         }
       }, 0);
@@ -360,7 +370,9 @@ const PrimeTrainingPage = (props: any) => {
       const isAutoInstanceEnrolled = isEnrolledInAutoInstance(training);
       const redirectToTrainingPage =
         enrollmentCount === 1 || !hasMultipleInstances || isAutoInstanceEnrolled;
-      const urlContainsInstanceId = window.location.href.includes(`/${TRAINING_INSTANCE_ID_STR}`);
+      const urlContainsInstanceId =
+        window.location.href.includes(`/${TRAINING_INSTANCE_ID_STR}`) ||
+        (window.location.href.includes(`/instance/`) && props.instanceId);
       const loType = training.loType;
       const lpHasNoActiveInstance =
         loType === LEARNING_PROGRAM && !doesLPHaveActiveInstance(training);
@@ -394,7 +406,7 @@ const PrimeTrainingPage = (props: any) => {
       handleEmailFeedbackLaunch(notificationId);
       removeItemFromStorage(PrimeEvent.ALM_LO_FEEDBACK_DATA);
     } catch (e) {
-      console.error("Error in handleEmailFeedbackLaunch", e);
+      console.error('Error in handleEmailFeedbackLaunch', e);
     }
     return () => {
       document.removeEventListener(PrimeEvent.PLAYER_CLOSE, handlePlayerClose);
@@ -414,16 +426,16 @@ const PrimeTrainingPage = (props: any) => {
       }
       handleL1FeedbackLaunch(trainingId, trainingInstanceId, GetPrimeObj()._playerLaunchTimeStamp);
     } catch (e) {
-      console.error("Error in handlePlayerClose", e);
+      console.error('Error in handlePlayerClose', e);
     }
   };
 
   const handleEmailFeedbackLaunch = (notificationId: any) => {
-    console.log("handle email function inside training page");
+    console.log('handle email function inside training page');
     try {
       handleL1FeedbackLaunch(trainingId, trainingInstanceId, 0, notificationId);
     } catch (e) {
-      console.error("Error in handleEmailFeedbackLaunch", e);
+      console.error('Error in handleEmailFeedbackLaunch', e);
     }
   };
 
@@ -439,7 +451,7 @@ const PrimeTrainingPage = (props: any) => {
         : training.duration;
 
     if (duration === 0) {
-      return GetTranslation("alm.notAvailable");
+      return GetTranslation('alm.notAvailable');
     }
     return calculateSecondsToTime(duration);
   };
@@ -469,7 +481,7 @@ const PrimeTrainingPage = (props: any) => {
 
   function coursesViewHandler(value: string) {
     let showUnselectedLOs = false;
-    if (value === "no") {
+    if (value === 'no') {
       showUnselectedLOs = true;
     }
     setShowUnselectedLOs(showUnselectedLOs);
@@ -536,7 +548,7 @@ const PrimeTrainingPage = (props: any) => {
 
     clearInterval(progressCheck);
 
-    let dateCompleted = "";
+    let dateCompleted = '';
 
     if (!training.completionDateSameAsApprovalDate) {
       dateCompleted = convertDate();
@@ -544,13 +556,13 @@ const PrimeTrainingPage = (props: any) => {
     try {
       const blFileUrl =
         (await updateCertificationProofUrl(url, training.id, trainingInstance.id, dateCompleted)) ||
-        "";
+        '';
       if (blFileUrl.length > 0) {
         setSubmissionUrl(blFileUrl);
       }
     } catch (errorMessage) {
       almAlert(true, errorMessage as string, AlertType.error);
-      setCertProofFileName("");
+      setCertProofFileName('');
     } finally {
       setIsUploading(false);
     }
@@ -562,7 +574,7 @@ const PrimeTrainingPage = (props: any) => {
 
   function convertDate() {
     if (!certProofUploadDate) {
-      return "";
+      return '';
     }
     const date = new Date(certProofUploadDate);
     const currentTime = new Date();
@@ -575,7 +587,7 @@ const PrimeTrainingPage = (props: any) => {
     return dateString;
   }
 
-  const inputElementId = training.id + "-uploadFileSubmission";
+  const inputElementId = training.id + '-uploadFileSubmission';
 
   const fileSelected = async (event: any) => {
     const inputElement = document.getElementById(inputElementId) as HTMLInputElement;
@@ -589,9 +601,9 @@ const PrimeTrainingPage = (props: any) => {
   };
 
   const getSubmissionFileName = (url: string) => {
-    const urlWithoutParams = url?.split("?")[0];
-    const urlParts = urlWithoutParams?.split("/");
-    return urlParts?.length > 0 ? urlParts[urlParts?.length - 1] : "";
+    const urlWithoutParams = url?.split('?')[0];
+    const urlParts = urlWithoutParams?.split('/');
+    return urlParts?.length > 0 ? urlParts[urlParts?.length - 1] : '';
   };
 
   const getFileSubmissionSection = () => {
@@ -603,8 +615,8 @@ const PrimeTrainingPage = (props: any) => {
             data-automationid={`${name}-certificate-upload-header`}
           >
             {formatMessage({
-              id: "alm.overview.uploadProof.label",
-              defaultMessage: "Upload Proof of Completion",
+              id: 'alm.overview.uploadProof.label',
+              defaultMessage: 'Upload Proof of Completion',
             })}
           </div>
           <div data-automationid={`${name}-proof-upload-input`}>{getUploadFileSection()}</div>
@@ -619,8 +631,8 @@ const PrimeTrainingPage = (props: any) => {
             data-automationid={`${name}-proof-upload-button`}
           >
             {formatMessage({
-              id: "alm.community.upload.label",
-              defaultMessage: "Upload",
+              id: 'alm.community.upload.label',
+              defaultMessage: 'Upload',
             })}
           </button>
         </div>
@@ -636,15 +648,15 @@ const PrimeTrainingPage = (props: any) => {
       >
         <span>
           {formatMessage({
-            id: "alm.overview.uploadedProof.label",
-            defaultMessage: "Uploaded Proof of Completion",
+            id: 'alm.overview.uploadedProof.label',
+            defaultMessage: 'Uploaded Proof of Completion',
           })}
         </span>
         <span className={styles.uploadedFileDetails}>
           {FILE_UPLOADED_ICON()}
           {getUploadedFileSection()}
           <span className={styles.awaitingApprovalLabel}>
-            [{GetTranslation("alm.overview.awaitingApproval.label")}]
+            [{GetTranslation('alm.overview.awaitingApproval.label')}]
           </span>
         </span>
       </span>
@@ -656,15 +668,15 @@ const PrimeTrainingPage = (props: any) => {
       <span className={styles.uploadedCertContainer} data-automationid={`${name}-proof-approved`}>
         <span>
           {formatMessage({
-            id: "alm.overview.uploadedProof.label",
-            defaultMessage: "Uploaded Proof of Completion",
+            id: 'alm.overview.uploadedProof.label',
+            defaultMessage: 'Uploaded Proof of Completion',
           })}
         </span>
         <span className={styles.approvedFileDetails}>
           <CheckmarkCircleOutline aria-hidden="true" />
           {getUploadedFileSection()}
           <span className={styles.proofApprovedLabel}>
-            [{GetTranslation("alm.overview.cert.approved.label")}]
+            [{GetTranslation('alm.overview.cert.approved.label')}]
           </span>
         </span>
       </span>
@@ -681,7 +693,7 @@ const PrimeTrainingPage = (props: any) => {
       case COMPLETED:
         return getFileApprovedSection();
       default:
-        return "";
+        return '';
     }
   };
 
@@ -702,8 +714,8 @@ const PrimeTrainingPage = (props: any) => {
           <span>
             {!certProofFileName
               ? formatMessage({
-                  id: "alm.choose.file",
-                  defaultMessage: "Choose File",
+                  id: 'alm.choose.file',
+                  defaultMessage: 'Choose File',
                 })
               : certProofFileName}
           </span>
@@ -722,9 +734,9 @@ const PrimeTrainingPage = (props: any) => {
   };
 
   const iframeCloseHandler = (event: any) => {
-    setExtensionAppIframeUrl("");
+    setExtensionAppIframeUrl('');
     setActiveExtension(undefined);
-    if (typeof event === "string" && event.length) {
+    if (typeof event === 'string' && event.length) {
       showExtensionErrorPopup(event);
     }
   };
@@ -743,7 +755,7 @@ const PrimeTrainingPage = (props: any) => {
     } else {
       processEnrollment(token);
     }
-    setExtensionAppIframeUrl("");
+    setExtensionAppIframeUrl('');
     setActiveExtension(undefined);
     getALMObject().storage.removeItem(FLEX_LP_COURSE_INFO);
   };
@@ -781,7 +793,7 @@ const PrimeTrainingPage = (props: any) => {
   const getFirstChildId = () => {
     if (loType === COURSE) {
       // Not valid if root training is course
-      return "";
+      return '';
     }
     if (sections) {
       // For LP Sections
@@ -789,7 +801,7 @@ const PrimeTrainingPage = (props: any) => {
     }
 
     // For Certifications
-    return training.subLOs ? training.subLOs[0].id : "";
+    return training.subLOs ? training.subLOs[0].id : '';
   };
 
   const hasEnforcedPrerequisites =
@@ -803,7 +815,7 @@ const PrimeTrainingPage = (props: any) => {
 
     const dateCreated = modifyTimeDDMMYY(training.dateCreated, locale);
     const dateCreatedObj = new Date(training.dateCreated);
-    const formattedDate = splitStringIntoArray(dateCreatedObj.toISOString(), "T")[0];
+    const formattedDate = splitStringIntoArray(dateCreatedObj.toISOString(), 'T')[0];
 
     return (
       <div
@@ -818,7 +830,7 @@ const PrimeTrainingPage = (props: any) => {
             <span
               className={styles.completionDateInfoIcon}
               title={GetTranslationReplaced(
-                "alm.overview.upload.completion.date.greater.than",
+                'alm.overview.upload.completion.date.greater.than',
                 dateCreated
               )}
             >
@@ -826,8 +838,8 @@ const PrimeTrainingPage = (props: any) => {
             </span>
             <span>
               {formatMessage({
-                id: "alm.overview.certCompletiondDate",
-                defaultMessage: "Enter Completion Date",
+                id: 'alm.overview.certCompletiondDate',
+                defaultMessage: 'Enter Completion Date',
               })}
             </span>
             <span className={styles.mandatoryModule}>
@@ -855,10 +867,10 @@ const PrimeTrainingPage = (props: any) => {
           <>
             <span
               dangerouslySetInnerHTML={{
-                __html: GetTranslation("alm.overview.certUploadNote"),
+                __html: GetTranslation('alm.overview.certUploadNote'),
               }}
-            />{" "}
-            {GetTranslation("alm.overview.certUploadSupportedFormats")}
+            />{' '}
+            {GetTranslation('alm.overview.certUploadSupportedFormats')}
           </>
         );
       case PENDING_APPROVAL:
@@ -867,12 +879,12 @@ const PrimeTrainingPage = (props: any) => {
           <span
             className={styles.certUploadNoteText}
             dangerouslySetInnerHTML={{
-              __html: GetTranslation("alm.overview.certUploadNote"),
+              __html: GetTranslation('alm.overview.certUploadNote'),
             }}
           />
         );
       default:
-        return "";
+        return '';
     }
   };
 
@@ -889,15 +901,15 @@ const PrimeTrainingPage = (props: any) => {
         {!section.mandatory && (
           <span className={styles.sectionOptional} data-automationid={`${name}-section-optional`}>
             {formatMessage({
-              id: "alm.overview.section.optional",
-              defaultMessage: "Optional",
+              id: 'alm.overview.section.optional',
+              defaultMessage: 'Optional',
             })}
           </span>
         )}
         {section.mandatory && section.mandatoryLOCount !== section.loIds?.length && (
           <span className={styles.sectionOptional} data-automationid={`${name}-section-options`}>
             {formatMessage(
-              { id: "alm.overview.section.xOutOfy" },
+              { id: 'alm.overview.section.xOutOfy' },
               {
                 0: section.mandatoryLOCount,
                 1: section.loIds?.length,
@@ -921,7 +933,7 @@ const PrimeTrainingPage = (props: any) => {
               className={styles.courseViewLabel}
               data-automationid={`${name}-flexLp-courseViewLabel`}
             >
-              {GetTranslation("alm.training.flexLp.courseViewLabel", true)}
+              {GetTranslation('alm.training.flexLp.courseViewLabel', true)}
             </span>
             <div className={styles.radioGroup}>
               <RadioGroup
@@ -936,7 +948,7 @@ const PrimeTrainingPage = (props: any) => {
                   data-automationid="flexLPShowAllCourses"
                 >
                   {GetTranslationsReplaced(
-                    "alm.training.flexLp.showAllView",
+                    'alm.training.flexLp.showAllView',
                     { x: coursesInsideFlexLPCount.toString() },
                     true
                   )}
@@ -947,7 +959,7 @@ const PrimeTrainingPage = (props: any) => {
                   data-automationid="flexLPShowUnselectedCourses"
                 >
                   {GetTranslationsReplaced(
-                    "alm.training.flexLp.unselectedView",
+                    'alm.training.flexLp.unselectedView',
                     {
                       x:
                         coursesInsideFlexLPCount -
@@ -967,7 +979,7 @@ const PrimeTrainingPage = (props: any) => {
 
   return (
     <ALMErrorBoundary>
-      <Provider theme={lightTheme} colorScheme={"light"}>
+      <Provider theme={lightTheme} colorScheme={'light'}>
         {showGamificationPointsModal && openGamificationModal()}
         {shouldLaunchFeedback && (
           <PrimeFeedbackWrapper
@@ -1000,13 +1012,13 @@ const PrimeTrainingPage = (props: any) => {
 
           <div className={styles.pageContainer}>
             <div className={styles.left}>
-              {trainingOverviewAttributes.showDescription === "true" && (
+              {trainingOverviewAttributes.showDescription === 'true' && (
                 <div
                   dangerouslySetInnerHTML={{
                     __html:
                       richTextOverview ||
                       overview ||
-                      GetTranslation("alm.no.description.available", true),
+                      GetTranslation('alm.no.description.available', true),
                   }}
                   className={`${styles.overview} ql-editor`}
                   data-automationid={`${name}-overview`}
@@ -1021,7 +1033,7 @@ const PrimeTrainingPage = (props: any) => {
                     {CLOCK_SVG()}
                   </span>
                   <span className={styles.durationText} data-automationid={`${name}-duration`}>
-                    {GetTranslation("alm.overview.total.duration")}
+                    {GetTranslation('alm.overview.total.duration')}
                   </span>
                   : {trainingDuration}
                 </span>
@@ -1035,8 +1047,8 @@ const PrimeTrainingPage = (props: any) => {
                         data-automationid={`${name}-external-certificate-message`}
                       >
                         {certificateApprovedByManager
-                          ? formatMessage({ id: "alm.overview.manager.approved.externalCert" })
-                          : formatMessage({ id: "alm.overview.externalCertInfo" })}
+                          ? formatMessage({ id: 'alm.overview.manager.approved.externalCert' })
+                          : formatMessage({ id: 'alm.overview.externalCertInfo' })}
                       </span>
                     </div>
                   )}
@@ -1044,16 +1056,16 @@ const PrimeTrainingPage = (props: any) => {
                     <div className={styles.progressArea}>
                       <ProgressBar
                         label={formatMessage({
-                          id: "alm.uploading.label",
-                          defaultMessage: "Uploading...",
+                          id: 'alm.uploading.label',
+                          defaultMessage: 'Uploading...',
                         })}
                         value={fileUploadProgress}
                       />
                       <button
                         className={styles.primeStatusSvg}
                         title={formatMessage({
-                          id: "alm.removeUpload.label",
-                          defaultMessage: "Remove upload",
+                          id: 'alm.removeUpload.label',
+                          defaultMessage: 'Remove upload',
                         })}
                         onClick={cancelClickHandler}
                       >
@@ -1077,11 +1089,11 @@ const PrimeTrainingPage = (props: any) => {
               {prerequisiteLOs ? (
                 <h2 className={styles.trainingPrequisiteLabel}>
                   {loType === COURSE
-                    ? GetTranslation("alm.training.overviewPrequisite.courses.label", true)
-                    : GetTranslation("alm.training.overviewPrequisite.label", true)}
+                    ? GetTranslation('alm.training.overviewPrequisite.courses.label', true)
+                    : GetTranslation('alm.training.overviewPrequisite.label', true)}
                 </h2>
               ) : (
-                ""
+                ''
               )}
               {prerequisiteLOs?.map((prerequisiteLO, index) => {
                 const state = prerequisiteLO.state;
@@ -1202,7 +1214,7 @@ const PrimeTrainingPage = (props: any) => {
                       aria-level={2}
                       data-automationid="coreContent"
                     >
-                      {GetTranslation("alm.text.coreContent", true)}
+                      {GetTranslation('alm.text.coreContent', true)}
                     </header>
                   )}
                   {sections.map((section, index) => {
@@ -1324,7 +1336,7 @@ const PrimeTrainingPage = (props: any) => {
             extension={activeExtension}
           ></ALMExtensionIframeDialog>
         ) : (
-          ""
+          ''
         )}
       </Provider>
     </ALMErrorBoundary>

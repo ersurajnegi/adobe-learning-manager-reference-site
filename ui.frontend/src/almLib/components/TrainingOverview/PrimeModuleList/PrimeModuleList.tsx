@@ -9,21 +9,21 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import React from "react";
+import React from 'react';
 import {
   PrimeLearningObject,
   PrimeLearningObjectInstance,
   PrimeLearningObjectResource,
-} from "../../../models/PrimeModels";
-import { CHECKLIST, CONTENT, PENDING } from "../../../utils/constants";
-import { filterLoReourcesBasedOnResourceType, getEnrollment } from "../../../utils/hooks";
+} from '../../../models/PrimeModels';
+import { CHECKLIST, CONTENT, PENDING } from '../../../utils/constants';
+import { filterLoReourcesBasedOnResourceType,filterChecklistResources } from '../../../utils/hooks';
 import {
   arePrerequisitesEnforcedAndCompleted,
   checkLoResourceForModuleLocking,
   isNonBlockingChecklistModule,
-} from "../../../utils/overview";
-import { PrimeModuleItem } from "../PrimeModuleItem";
-import styles from "./PrimeModuleList.module.css";
+} from '../../../utils/overview';
+import { PrimeModuleItem } from '../PrimeModuleItem';
+import styles from './PrimeModuleList.module.css';
 
 const PrimeModuleList: React.FC<{
   training: PrimeLearningObject;
@@ -137,7 +137,7 @@ const PrimeModuleList: React.FC<{
     // ----> 4. if previous resource has blocking checklist module (mandatory) and not passed -> Lock the (current) module
     // B. if previousResourceGrade is not there (no enrollment) -> Lock the (current) module
 
-    const checklistResources = filterLoReourcesBasedOnResourceType(trainingInstance, CHECKLIST);
+    const checklistResources = filterChecklistResources(trainingInstance, CHECKLIST);
     const loResourceGrades = enrollment.loResourceGrades;
     if (checklistResources.length > 0 && loResourceIndex >= 0) {
       const previousResource = coreContentResources[loResourceIndex - 1];
@@ -179,11 +179,11 @@ const PrimeModuleList: React.FC<{
 
   return (
     <ul
-      className={`${styles.moduleListContainer} ${isPartOfParentLO ? styles.isPartOfParentLO : ""}`}
+      className={`${styles.moduleListContainer} ${isPartOfParentLO ? styles.isPartOfParentLO : ''}`}
       data-automationid={`${training.localizedMetadata[0].name}-modules-list`}
     >
       {loResources?.map((loResource, index) => (
-        <div key={index}>
+        <li key={index}>
           <PrimeModuleItem
             loResource={loResource}
             key={loResource.id}
@@ -211,7 +211,7 @@ const PrimeModuleList: React.FC<{
             setEnrollViaModuleClick={setEnrollViaModuleClick}
           ></PrimeModuleItem>
           <hr className={styles.loResourceSeparator} />
-        </div>
+        </li>
       ))}
     </ul>
   );

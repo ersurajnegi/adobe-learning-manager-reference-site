@@ -9,35 +9,35 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { useMemo, useRef } from "react";
-import { useIntl } from "react-intl";
+import { useMemo, useRef } from 'react';
+import { useIntl } from 'react-intl';
 import {
   PrimeAccount,
   PrimeLearningObject,
   PrimeLearningObjectInstanceEnrollment,
   PrimeUser,
-} from "../../../models/PrimeModels";
-import { JOBAID, LIST_VIEW } from "../../../utils/constants";
+} from '../../../models/PrimeModels';
+import { JOBAID, LIST_VIEW } from '../../../utils/constants';
 
-import { PrimeTrainingList } from "../PrimeTrainingList";
+import { PrimeTrainingList } from '../PrimeTrainingList';
 
-import styles from "./PrimeTrainingsContainer.module.css";
-import { navigateToLo } from "../../../utils/global";
+import styles from './PrimeTrainingsContainer.module.css';
+import { navigateToLo } from '../../../utils/global';
 import {
   showAuthorInfo,
   showEffectivenessIndex,
   showRating,
-} from "../../Widgets/ALMPrimeStrip/ALMPrimeStrip.helper";
-import { PrimeTrainingCardV2 } from "../PrimeTrainingCardV2";
-import { useLoadMore } from "../../../hooks";
+} from '../../Widgets/ALMPrimeStrip/ALMPrimeStrip.helper';
+import { PrimeTrainingCardV2 } from '../PrimeTrainingCardV2';
+import { useLoadMore } from '../../../hooks';
 import {
   canShowPrice,
   launchPlayerHandler,
   openJobAid,
-} from "../PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
-import { CARD_WIDTH_EXCLUDING_PADDING } from "../../../utils/widgets/common";
-import { PrimeFeedbackWrapper } from "../../ALMFeedback";
-import { useFeedback } from "../../../hooks/feedback";
+} from '../PrimeTrainingCardV2/PrimeTrainingCardV2.helper';
+import { CARD_WIDTH_EXCLUDING_PADDING } from '../../../utils/widgets/common';
+import { PrimeFeedbackWrapper } from '../../ALMFeedback';
+import { useFeedback } from '../../../hooks/feedback';
 
 const PrimeTrainingsContainer: React.FC<{
   trainings: PrimeLearningObject[] | null;
@@ -56,6 +56,8 @@ const PrimeTrainingsContainer: React.FC<{
   updateLearningObject: (loId: string) => Promise<PrimeLearningObject | Error>;
   isloading: boolean;
   removeTrainingFromListById: (loId: string) => void;
+  addBookmarkHandler: (loId: string) => void;
+  removeBookmarkHandler: (loId: string) => void;
 }> = ({
   trainings,
   loadMoreTraining,
@@ -70,6 +72,8 @@ const PrimeTrainingsContainer: React.FC<{
   updateLearningObject,
   isloading,
   removeTrainingFromListById,
+  addBookmarkHandler,
+  removeBookmarkHandler,
 }) => {
   const { formatMessage } = useIntl();
   const elementRef = useRef(null);
@@ -104,7 +108,7 @@ const PrimeTrainingsContainer: React.FC<{
 
   const getListViewHtml = () => {
     return (
-      <ul className={styles.primeTrainingsList} data-automationid={"trainingsList"}>
+      <ul className={styles.primeTrainingsList} data-automationid={'trainingsList'}>
         {trainings?.map(training => {
           return (
             <PrimeTrainingList
@@ -151,6 +155,8 @@ const PrimeTrainingsContainer: React.FC<{
                 showPrice={canShowPrice(training, account)}
                 handleL1FeedbackLaunch={handleL1FeedbackLaunch}
                 removeTrainingFromListById={removeTrainingFromListById}
+                handleAddBookmark={addBookmarkHandler}
+                handleRemoveBookmark={removeBookmarkHandler}
               />
             </li>
           );
@@ -163,7 +169,7 @@ const PrimeTrainingsContainer: React.FC<{
     if (trainings?.length === 0 && !isloading) {
       return (
         <p className={styles.noResults} aria-live="polite" data-automationid="noSearchResults">
-          {formatMessage({ id: "alm.catalog.no.result" })}
+          {formatMessage({ id: 'alm.catalog.no.result' })}
         </p>
       );
     }

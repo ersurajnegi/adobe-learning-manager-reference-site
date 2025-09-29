@@ -1,20 +1,20 @@
-import React, { useEffect, useState } from "react";
-import { PrimeLearningObject } from "../../../models/PrimeModels";
-import styles from "./PrimeTrainingRelatedLO.module.css";
-import { GetTranslation, GetTranslationsReplaced } from "../../../utils/translationService";
-import { BOOKMARK_ICON, BOOKMARKED_ICON } from "../../../utils/inline_svg";
-import { Skill } from "../../../models";
-import { getALMObject } from "../../../utils/global";
-import { GetTileImageFromId, GetTileColor } from "../../../utils/themes";
-import { clearBreadcrumbPathDetails } from "../../../utils/breadcrumbUtils";
-import { getTraining } from "../../../utils/lo-utils";
+import React, { useEffect, useState } from 'react';
+import { PrimeLearningObject } from '../../../models/PrimeModels';
+import styles from './PrimeTrainingRelatedLO.module.css';
+import { GetTranslation, GetTranslationsReplaced } from '../../../utils/translationService';
+import { BOOKMARK_ICON, BOOKMARKED_ICON } from '../../../utils/inline_svg';
+import { Skill } from '../../../models';
+import { getALMObject } from '../../../utils/global';
+import { GetTileImageFromId, GetTileColor } from '../../../utils/themes';
+import { clearBreadcrumbPathDetails } from '../../../utils/breadcrumbUtils';
+import { getTraining } from '../../../utils/lo-utils';
 import {
   handleRedirectionForLoggedIn,
   handleRedirectionForNonLoggedIn,
-} from "../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
-import { getActiveInstances } from "../../../utils/catalog";
-import { useCardIcon } from "../../../utils/hooks";
-import { TRAINING_CARD_ICON_SIZE_OVERVIEW_PAGE } from "../../../utils/constants";
+} from '../../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper';
+import { getActiveInstances } from '../../../utils/catalog';
+import { useCardIcon } from '../../../utils/hooks';
+import { TRAINING_CARD_ICON_SIZE_OVERVIEW_PAGE } from '../../../utils/constants';
 
 const PrimeTrainingRelatedLO: React.FC<{
   relatedLO: PrimeLearningObject;
@@ -82,7 +82,7 @@ const PrimeTrainingRelatedLO: React.FC<{
             <div className={styles.skillsText} data-automationid="skills">
               {relatedLoSkill && (
                 <div className={styles.skillsInfo}>
-                  {GetTranslation("alm.related.lo.skills", true)}
+                  {GetTranslation('alm.related.lo.skills', true)}
                   <span className={styles.skillName} data-automationid={relatedLoSkill}>
                     {relatedLoSkill}
                   </span>
@@ -92,7 +92,7 @@ const PrimeTrainingRelatedLO: React.FC<{
                 className={styles.bookMark}
                 onClick={toggle}
                 data-automationid="bookmark"
-                aria-label={`${GetTranslationsReplaced("alm.text.bookmark.relatedLo", {
+                aria-label={`${GetTranslationsReplaced('alm.text.bookmark.relatedLo', {
                   relatedLo: relatedLOName,
                 })}`}
               >

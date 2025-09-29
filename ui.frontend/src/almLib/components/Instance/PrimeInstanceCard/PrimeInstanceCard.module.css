@@ -9,7 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-@import "../../../styles/variables.css";
+@import '../../../styles/variables.css';
 
 .completionDateWrapper {
   font-size: 12px;
@@ -55,7 +55,7 @@ governing permissions and limitations under the License.
   width: 40%;
 }
 
-.progressBar div[class^="spectrum-BarLoader-fill"] {
+.progressBar div[class^='spectrum-BarLoader-fill'] {
   background: var(--prime-success-color);
 }
 
@@ -125,7 +125,7 @@ governing permissions and limitations under the License.
 
 .skiillsLabel,
 .skiillsLabel::after {
-  content: ":";
+  content: ':';
   font-weight: bold;
 }
 

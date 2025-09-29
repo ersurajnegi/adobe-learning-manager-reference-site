@@ -5,10 +5,10 @@ export interface FeedbackForm {
 }
 
 export enum QuestionType {
-  TEXT = "TEXT",
-  NPS = "NPS",
-  LIKERT = "LIKERT",
-  COURSE_EFFECTIVENESS = "COURSE_EFFECTIVENESS",
+  TEXT = 'TEXT',
+  NPS = 'NPS',
+  LIKERT = 'LIKERT',
+  COURSE_EFFECTIVENESS = 'COURSE_EFFECTIVENESS',
 }
 
 export interface BaseQuestion {
@@ -84,12 +84,12 @@ export function createQuestionFromType(type: QuestionType): Question {
   const id = Math.random().toString(36).substring(7);
   switch (type) {
     case QuestionType.TEXT:
-      return createTextQuestion(id, "", {}, false, 500);
+      return createTextQuestion(id, '', {}, false, 500);
     case QuestionType.NPS:
-      return createNpsQuestion(id, "", {}, false, 0, 10);
+      return createNpsQuestion(id, '', {}, false, 0, 10);
     case QuestionType.LIKERT:
-      return createLikertQuestion(id, "", {}, false);
+      return createLikertQuestion(id, '', {}, false);
     case QuestionType.COURSE_EFFECTIVENESS:
-      return createCourseEffectivenessQuestion(id, "", {}, false);
+      return createCourseEffectivenessQuestion(id, '', {}, false);
   }
 }

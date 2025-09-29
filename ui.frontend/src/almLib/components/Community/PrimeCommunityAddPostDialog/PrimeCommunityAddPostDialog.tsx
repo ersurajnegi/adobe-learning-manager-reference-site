@@ -17,41 +17,41 @@ import {
   Heading,
   ProgressBar,
   Text,
-} from "@adobe/react-spectrum";
-import Close from "@spectrum-icons/workflow/Close";
-import { useEffect, useRef, useState } from "react";
-import { useIntl } from "react-intl";
-import store from "../../../../store/APIStore";
-import { BAD_WORD_FOUND, POLL, QUESTION, UPDATE } from "../../../utils/constants";
+} from '@adobe/react-spectrum';
+import Close from '@spectrum-icons/workflow/Close';
+import { useEffect, useRef, useState } from 'react';
+import { useIntl } from 'react-intl';
+import store from '../../../../store/APIStore';
+import { BAD_WORD_FOUND, POLL, QUESTION, UPDATE } from '../../../utils/constants';
 import {
   SOCIAL_CANCEL_SVG,
   SOCIAL_QUESTION_SVG,
   SOCIAL_UPLOAD_SVG,
   SOCIAL_POLL_SVG,
-} from "../../../utils/inline_svg";
-import { cancelUploadFile, uploadFile } from "../../../utils/uploadUtils";
-import { PrimeCommunityObjectInput } from "../PrimeCommunityObjectInput";
-import styles from "./PrimeCommunityAddPostDialog.module.css";
-import { PrimeDispatchEvent } from "../../../utils/widgets/base/EventHandlingBase";
-import { PrimeEvent } from "../../../utils/widgets/common";
-import { getAlmConfirmationBadwordParams } from "../../../utils/social-utils";
-import { useConfirmationAlert } from "../../../common/Alert/useConfirmationAlert";
+} from '../../../utils/inline_svg';
+import { cancelUploadFile, uploadFile } from '../../../utils/uploadUtils';
+import { PrimeCommunityObjectInput } from '../PrimeCommunityObjectInput';
+import styles from './PrimeCommunityAddPostDialog.module.css';
+import { PrimeDispatchEvent } from '../../../utils/widgets/base/EventHandlingBase';
+import { PrimeEvent } from '../../../utils/widgets/common';
+import { getAlmConfirmationBadwordParams } from '../../../utils/social-utils';
+import { useConfirmationAlert } from '../../../common/Alert/useConfirmationAlert';
 
 const PrimeCommunityAddPostDialog = (props: any) => {
   const ref = useRef<any>();
   const { formatMessage } = useIntl();
   const { saveHandler } = props;
   const state = store.getState(); //TO-DO check why not updating
-  const defaultPostingType = "DEFAULT";
-  const supportedFileTypes = "image/*,video/*,audio/*,.pdf,.ppt,.pptx,.doc,.docx,.xls,.xlsx";
-  const inputField = "uploadFile";
+  const defaultPostingType = 'DEFAULT';
+  const supportedFileTypes = 'image/*,video/*,audio/*,.pdf,.ppt,.pptx,.doc,.docx,.xls,.xlsx';
+  const inputField = 'uploadFile';
   const [almConfirmationAlert] = useConfirmationAlert();
   const [postingType, setPostingType] = useState(defaultPostingType);
   const [questionTypeSelected, setQuestionTypeSelected] = useState(false);
   const [pollTypeSelected, setPollTypeSelected] = useState(false);
 
   const isInputFilled = () => {
-    return ref?.current?.value?.trim() !== "" ? true : false;
+    return ref?.current?.value?.trim() !== '' ? true : false;
   };
 
   const [saveEnabled, setSaveEnabled] = useState(isInputFilled());
@@ -72,7 +72,7 @@ const PrimeCommunityAddPostDialog = (props: any) => {
         setFileUploadProgress(100);
         setTextMode(false);
       } else if (textMode) {
-        state.fileUpload.fileName = "";
+        state.fileUpload.fileName = '';
       }
       if (props.post.postingType === QUESTION) {
         setQuestionTypeSelected(true);
@@ -94,7 +94,7 @@ const PrimeCommunityAddPostDialog = (props: any) => {
     } else if (pollTypeSelected) {
       setPostingType(POLL);
       if (pollOptions?.length === 0) {
-        let pollQuestions = ["", ""];
+        let pollQuestions = ['', ''];
         setPollOptions(pollQuestions);
       }
     } else {
@@ -113,16 +113,16 @@ const PrimeCommunityAddPostDialog = (props: any) => {
   };
 
   const closeDialogHandler = (close: any) => {
-    if (typeof props.closeHandler === "function") {
+    if (typeof props.closeHandler === 'function') {
       props.closeHandler(close);
     }
   };
 
   const savePostHandler = async (close: any) => {
-    if (ref.current.value === "") {
+    if (ref.current.value === '') {
       return;
     }
-    if (typeof saveHandler === "function") {
+    if (typeof saveHandler === 'function') {
       try {
         await saveHandler(
           close,
@@ -142,7 +142,7 @@ const PrimeCommunityAddPostDialog = (props: any) => {
             body: message,
             actionlabel,
           } = getAlmConfirmationBadwordParams(BAD_WORD_FOUND);
-          almConfirmationAlert(title, message, actionlabel, "");
+          almConfirmationAlert(title, message, actionlabel, '');
         }
       }
     }
@@ -172,7 +172,7 @@ const PrimeCommunityAddPostDialog = (props: any) => {
       inputElement!.files!.item(0)!
     );
     const resource = {
-      contentType: "FILE",
+      contentType: 'FILE',
       data: fileUrl,
     };
     setResource(resource);
@@ -212,12 +212,12 @@ const PrimeCommunityAddPostDialog = (props: any) => {
   };
 
   const getFileNameFromSourceUrl = (url: any) => {
-    const urlParts = url?.split("/");
-    return urlParts[urlParts.length - 1].split("?")[0];
+    const urlParts = url?.split('/');
+    return urlParts[urlParts.length - 1].split('?')[0];
   };
 
   const addNewPollOption = () => {
-    let newOption = [""];
+    let newOption = [''];
     setPollOptions(pollOptions.concat(newOption));
   };
 
@@ -228,8 +228,8 @@ const PrimeCommunityAddPostDialog = (props: any) => {
   };
 
   const setInputValue = (index: any) => {
-    const inputElement = document.getElementById("poll-option-" + index) as HTMLInputElement;
-    pollOptions[index] = inputElement?.value ? inputElement.value : "";
+    const inputElement = document.getElementById('poll-option-' + index) as HTMLInputElement;
+    pollOptions[index] = inputElement?.value ? inputElement.value : '';
     setPollOptions(pollOptions);
   };
 
@@ -256,8 +256,8 @@ const PrimeCommunityAddPostDialog = (props: any) => {
             </div>
             <div className={styles.primeDialogHeaderText}>
               {formatMessage({
-                id: "alm.community.upload.label",
-                defaultMessage: "Upload",
+                id: 'alm.community.upload.label',
+                defaultMessage: 'Upload',
               })}
             </div>
           </button>
@@ -267,8 +267,8 @@ const PrimeCommunityAddPostDialog = (props: any) => {
         <PrimeCommunityObjectInput
           ref={ref}
           inputPlaceholder={formatMessage({
-            id: "alm.community.postHere.label",
-            defaultMessage: "Write or paste something here...",
+            id: 'alm.community.postHere.label',
+            defaultMessage: 'Write or paste something here...',
           })}
           characterLimit={COMMENT_CHAR_LIMIT}
           defaultValue={props.description}
@@ -290,8 +290,8 @@ const PrimeCommunityAddPostDialog = (props: any) => {
                       <div className={styles.primeOptionSvgFilled}>{SOCIAL_QUESTION_SVG()}</div>
                       <div className={styles.primeOptionTextFilled}>
                         {formatMessage({
-                          id: "alm.community.markQuestion.label",
-                          defaultMessage: "Mark Question",
+                          id: 'alm.community.markQuestion.label',
+                          defaultMessage: 'Mark Question',
                         })}
                       </div>
                     </div>
@@ -300,8 +300,8 @@ const PrimeCommunityAddPostDialog = (props: any) => {
                       <div className={styles.primeOptionSvg}>{SOCIAL_QUESTION_SVG()}</div>
                       <div className={styles.primeOptionText}>
                         {formatMessage({
-                          id: "alm.community.markQuestion.label",
-                          defaultMessage: "Mark Question",
+                          id: 'alm.community.markQuestion.label',
+                          defaultMessage: 'Mark Question',
                         })}
                       </div>
                     </div>
@@ -317,8 +317,8 @@ const PrimeCommunityAddPostDialog = (props: any) => {
                       <div className={styles.primeOptionSvgFilled}>{SOCIAL_POLL_SVG()}</div>
                       <div className={styles.primeOptionTextFilled}>
                         {formatMessage({
-                          id: "alm.community.addPoll.label",
-                          defaultMessage: "Add Poll",
+                          id: 'alm.community.addPoll.label',
+                          defaultMessage: 'Add Poll',
                         })}
                       </div>
                     </div>
@@ -327,8 +327,8 @@ const PrimeCommunityAddPostDialog = (props: any) => {
                       <div className={styles.primeOptionSvg}>{SOCIAL_POLL_SVG()}</div>
                       <div className={styles.primeOptionText}>
                         {formatMessage({
-                          id: "alm.community.addPoll.label",
-                          defaultMessage: "Add Poll",
+                          id: 'alm.community.addPoll.label',
+                          defaultMessage: 'Add Poll',
                         })}
                       </div>
                     </div>
@@ -340,13 +340,13 @@ const PrimeCommunityAddPostDialog = (props: any) => {
               pollOptions?.map((item: any, index: any) => (
                 <div className={styles.primeCommunityPollInputContainer} key={index}>
                   <input
-                    id={"poll-option-" + index}
+                    id={'poll-option-' + index}
                     className={styles.primeCommunityPollInput}
                     onKeyUp={() => setInputValue(index)}
                     defaultValue={item}
                     placeholder={formatMessage({
-                      id: "alm.community.pollOptionPlaceholder",
-                      defaultMessage: "Type Option here",
+                      id: 'alm.community.pollOptionPlaceholder',
+                      defaultMessage: 'Type Option here',
                     })}
                   ></input>
                   <Button
@@ -364,8 +364,8 @@ const PrimeCommunityAddPostDialog = (props: any) => {
             {pollTypeSelected && (
               <button className={styles.primeCommunityAddOptionButton} onClick={addNewPollOption}>
                 {formatMessage({
-                  id: "alm.community.addNewPollOption",
-                  defaultMessage: "Add Option",
+                  id: 'alm.community.addNewPollOption',
+                  defaultMessage: 'Add Option',
                 })}
               </button>
             )}
@@ -375,8 +375,8 @@ const PrimeCommunityAddPostDialog = (props: any) => {
           <div>
             <ProgressBar
               label={formatMessage({
-                id: "alm.uploading.label",
-                defaultMessage: "Uploading...",
+                id: 'alm.uploading.label',
+                defaultMessage: 'Uploading...',
               })}
               value={fileUploadProgress}
             />
@@ -388,8 +388,8 @@ const PrimeCommunityAddPostDialog = (props: any) => {
             <button
               className={styles.primeStatusSvg}
               title={formatMessage({
-                id: "alm.removeUpload.label",
-                defaultMessage: "Remove upload",
+                id: 'alm.removeUpload.label',
+                defaultMessage: 'Remove upload',
               })}
               onClick={cancelClickHandler}
             >
@@ -407,8 +407,8 @@ const PrimeCommunityAddPostDialog = (props: any) => {
             className={`almButton secondary ${styles.button}`}
           >
             {formatMessage({
-              id: "alm.community.cancel.label",
-              defaultMessage: "Cancel",
+              id: 'alm.community.cancel.label',
+              defaultMessage: 'Cancel',
             })}
           </button>
           {saveEnabled ? (
@@ -419,15 +419,15 @@ const PrimeCommunityAddPostDialog = (props: any) => {
               className={`almButton primary`}
             >
               {formatMessage({
-                id: "alm.community.post.label",
-                defaultMessage: "Post",
+                id: 'alm.community.post.label',
+                defaultMessage: 'Post',
               })}
             </button>
           ) : (
             <button disabled={true} className={`almButton primary`}>
               {formatMessage({
-                id: "alm.community.post.label",
-                defaultMessage: "Post",
+                id: 'alm.community.post.label',
+                defaultMessage: 'Post',
               })}
             </button>
           )}

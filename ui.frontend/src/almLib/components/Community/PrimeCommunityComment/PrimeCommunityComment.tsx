@@ -9,18 +9,18 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { PrimeCommunityObjectHeader } from "../PrimeCommunityObjectHeader";
-import { PrimeCommunityObjectBody } from "../PrimeCommunityObjectBody";
-import { PrimeCommunityObjectActions } from "../PrimeCommunityObjectActions";
-import { PrimeCommunityObjectInput } from "../PrimeCommunityObjectInput";
-import { PrimeCommunityReplies } from "../PrimeCommunityReplies";
-import { useIntl } from "react-intl";
-import { useComment, useReplies } from "../../../hooks/community";
-import { useRef, useEffect, useState } from "react";
-import styles from "./PrimeCommunityComment.module.css";
-import { COMMENT, DOWN, DOWNVOTE, REPLY, UP, UPVOTE } from "../../../utils/constants";
-import { useConfirmationAlert } from "../../../common/Alert/useConfirmationAlert";
-import { getAlmConfirmationBadwordParams } from "../../../utils/social-utils";
+import { PrimeCommunityObjectHeader } from '../PrimeCommunityObjectHeader';
+import { PrimeCommunityObjectBody } from '../PrimeCommunityObjectBody';
+import { PrimeCommunityObjectActions } from '../PrimeCommunityObjectActions';
+import { PrimeCommunityObjectInput } from '../PrimeCommunityObjectInput';
+import { PrimeCommunityReplies } from '../PrimeCommunityReplies';
+import { useIntl } from 'react-intl';
+import { useComment, useReplies } from '../../../hooks/community';
+import { useRef, useEffect, useState } from 'react';
+import styles from './PrimeCommunityComment.module.css';
+import { COMMENT, DOWN, DOWNVOTE, REPLY, UP, UPVOTE } from '../../../utils/constants';
+import { useConfirmationAlert } from '../../../common/Alert/useConfirmationAlert';
+import { getAlmConfirmationBadwordParams } from '../../../utils/social-utils';
 
 const PrimeCommunityComment = (props: any) => {
   const { formatMessage } = useIntl();
@@ -30,7 +30,7 @@ const PrimeCommunityComment = (props: any) => {
   const { updateComment: setComment } = props;
   const { voteComment, deleteCommentVote } = useComment();
   const { addReply, fetchReplies } = useReplies(comment.id);
-  const myVoteStatus = comment.myVoteStatus ? comment.myVoteStatus : "";
+  const myVoteStatus = comment.myVoteStatus ? comment.myVoteStatus : '';
   const [myUpVoteStatus, setMyUpVoteStatus] = useState(myVoteStatus === UPVOTE);
   const [upVoteCount, setUpVoteCount] = useState(comment.upVote);
   const [myDownVoteStatus, setMyDownVoteStatus] = useState(myVoteStatus === DOWNVOTE);
@@ -40,19 +40,19 @@ const PrimeCommunityComment = (props: any) => {
   const [showReplies, setShowReplies] = useState(false);
   const [showReplyInput, setShowReplyInput] = useState(false);
   const showRepliesLabel = formatMessage({
-    id: "alm.community.comment.showReplies",
-    defaultMessage: "Show Replies",
+    id: 'alm.community.comment.showReplies',
+    defaultMessage: 'Show Replies',
   });
   const hideRepliesLabel = formatMessage({
-    id: "alm.community.comment.hideReplies",
-    defaultMessage: "Hide Replies",
+    id: 'alm.community.comment.hideReplies',
+    defaultMessage: 'Hide Replies',
   });
   const [buttonLabel, setButtonLabel] = useState(showRepliesLabel);
   const [replyCount, setReplyCount] = useState(comment.replyCount);
   const [showEditCommentView, setShowEditCommentView] = useState(false);
   const [commentText, setCommentText] = useState(comment.richText);
   const [almConfirmationAlert] = useConfirmationAlert();
-  const EMPTY = "";
+  const EMPTY = '';
 
   const viewButtonClickHandler = () => {
     if (!showReplies) {
@@ -129,7 +129,7 @@ const PrimeCommunityComment = (props: any) => {
   };
 
   const updateComment = async (value: any) => {
-    if (typeof setComment === "function") {
+    if (typeof setComment === 'function') {
       await setComment(comment.id, value);
       setCommentText(value);
       setShowEditCommentView(false);
@@ -141,7 +141,7 @@ const PrimeCommunityComment = (props: any) => {
   };
 
   const deleteCommentHandler = () => {
-    if (typeof props.deleteCommentHandler === "function") {
+    if (typeof props.deleteCommentHandler === 'function') {
       props.deleteCommentHandler();
     }
   };
@@ -151,7 +151,7 @@ const PrimeCommunityComment = (props: any) => {
   };
 
   const updateRightAnswerHandler = (value: any) => {
-    if (typeof props.updateRightAnswerHandler === "function") {
+    if (typeof props.updateRightAnswerHandler === 'function') {
       props.updateRightAnswerHandler(comment.id, value);
     }
   };
@@ -179,8 +179,8 @@ const PrimeCommunityComment = (props: any) => {
               object={comment}
               type={COMMENT}
               actionLabel={formatMessage({
-                id: "alm.community.reply.label",
-                defaultMessage: "Reply",
+                id: 'alm.community.reply.label',
+                defaultMessage: 'Reply',
               })}
               actionClickHandler={replyClickHandler}
               buttonLabel={buttonLabel}
@@ -199,8 +199,8 @@ const PrimeCommunityComment = (props: any) => {
                 ref={ref}
                 object={comment}
                 inputPlaceholder={formatMessage({
-                  id: "alm.community.comment.replyHere",
-                  defaultMessage: "Reply here",
+                  id: 'alm.community.comment.replyHere',
+                  defaultMessage: 'Reply here',
                 })}
                 primaryActionHandler={(value: any) => saveReplyHandler(value)}
                 concisedToolbarOptions={true}
@@ -222,8 +222,8 @@ const PrimeCommunityComment = (props: any) => {
           ref={ref}
           object={comment}
           inputPlaceholder={formatMessage({
-            id: "alm.community.comment.commentHere",
-            defaultMessage: "Comment here",
+            id: 'alm.community.comment.commentHere',
+            defaultMessage: 'Comment here',
           })}
           defaultValue={comment.richText}
           primaryActionHandler={(value: any) => updateComment(value)}

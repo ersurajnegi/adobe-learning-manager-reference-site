@@ -1,17 +1,17 @@
-import { PrimeRecommendationCriteriaStrip } from "../../../models";
-import { GetTranslation, GetTranslationsReplaced } from "../../../utils/translationService";
-import { GetPrlCatalogPageLink } from "../../../utils/widgets/base/EventHandlingBase";
+import { PrimeRecommendationCriteriaStrip } from '../../../models';
+import { GetTranslation, GetTranslationsReplaced } from '../../../utils/translationService';
+import { GetPrlCatalogPageLink } from '../../../utils/widgets/base/EventHandlingBase';
 import {
   Attributes,
   WIDGET_REF_TO_TYPE,
   WidgetLayoutAttributes,
-} from "../../../utils/widgets/common";
+} from '../../../utils/widgets/common';
 export const STRIP_TYPES = {
-  PRODUCT_STRIP: "PRODUCT_STRIP",
-  ROLE_STRIP: "ROLE_STRIP",
-  SUPER_RELEVANT_STRIP: "SUPER_RELEVANT_STRIP",
-  SKILL_STRIP: "SKILL_STRIP",
-  DISCOVERY_STRIP: "DISCOVERY_STRIP",
+  PRODUCT_STRIP: 'PRODUCT_STRIP',
+  ROLE_STRIP: 'ROLE_STRIP',
+  SUPER_RELEVANT_STRIP: 'SUPER_RELEVANT_STRIP',
+  SKILL_STRIP: 'SKILL_STRIP',
+  DISCOVERY_STRIP: 'DISCOVERY_STRIP',
 };
 
 const makeBaseRecommendationStripConfig = (
@@ -20,8 +20,8 @@ const makeBaseRecommendationStripConfig = (
   recommendationStrip: PrimeRecommendationCriteriaStrip
 ) => {
   return {
-    widgetRef: "com.adobe.captivateprime.lostrip.reco",
-    type: WIDGET_REF_TO_TYPE["com.adobe.captivateprime.lostrip.reco"],
+    widgetRef: 'com.adobe.captivateprime.lostrip.reco',
+    type: WIDGET_REF_TO_TYPE['com.adobe.captivateprime.lostrip.reco'],
     attributes: {
       ...attributes,
       recommendationConfig: recommendationStrip,
@@ -37,7 +37,7 @@ const makeBaseRecommendationStripConfig = (
 };
 
 const getSeeAllLink = (recommendationStrip: PrimeRecommendationCriteriaStrip) => {
-  let qp = "";
+  let qp = '';
   const productsNameList: Array<string> = [],
     rolesNameList: Array<string> = [],
     skillsNameList: Array<string> = [];
@@ -81,7 +81,7 @@ const makeSuperReleventStripConfig = (
   return makeBaseRecommendationStripConfig(
     {
       ...attributes,
-      heading: GetTranslation("text.based.on.your.interest"),
+      heading: GetTranslation('text.based.on.your.interest'),
       link: getSeeAllLink(recommendationStrip),
     },
     layoutAttributes,
@@ -96,10 +96,10 @@ const makeProductStripConfig = (
   return makeBaseRecommendationStripConfig(
     {
       ...attributes,
-      heading: GetTranslationsReplaced("text.recommended.for", {
+      heading: GetTranslationsReplaced('text.recommended.for', {
         name: `<span>${recommendationStrip.products?.[0].name}</span>`,
       }),
-      headerAriaLabel: GetTranslationsReplaced("text.recommended.for", {
+      headerAriaLabel: GetTranslationsReplaced('text.recommended.for', {
         name: `${recommendationStrip.products?.[0].name}`,
       }),
 
@@ -118,10 +118,10 @@ const makeRoleStripConfig = (
   return makeBaseRecommendationStripConfig(
     {
       ...attributes,
-      heading: GetTranslationsReplaced("text.recommended.for", {
+      heading: GetTranslationsReplaced('text.recommended.for', {
         name: `<span>${recommendationStrip.roles?.[0].name}</span>`,
       }),
-      headerAriaLabel: GetTranslationsReplaced("text.recommended.for", {
+      headerAriaLabel: GetTranslationsReplaced('text.recommended.for', {
         name: `${recommendationStrip.roles?.[0].name}`,
       }),
 
@@ -140,10 +140,10 @@ const makeSkillStripConfig = (
   return makeBaseRecommendationStripConfig(
     {
       ...attributes,
-      heading: GetTranslationsReplaced("text.recommended.for", {
+      heading: GetTranslationsReplaced('text.recommended.for', {
         name: `<span>${recommendationStrip.skills?.[0].name}</span>`,
       }),
-      headerAriaLabel: GetTranslationsReplaced("text.recommended.for", {
+      headerAriaLabel: GetTranslationsReplaced('text.recommended.for', {
         name: `${recommendationStrip.skills?.[0].name}`,
       }),
       link: getSeeAllLink(recommendationStrip),
@@ -160,7 +160,7 @@ const makeDiscoveryStripConfig = (
   return makeBaseRecommendationStripConfig(
     {
       ...attributes,
-      heading: GetTranslation("text.trending.in.your.network"),
+      heading: GetTranslation('text.trending.in.your.network'),
       link: getSeeAllLink(recommendationStrip),
     },
     layoutAttributes,

@@ -9,23 +9,23 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { useCallback } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useCallback } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import {
   PrimeUserRecommendationCriteria,
   PrimeUserRecommendationPreference,
-} from "../../models/PrimeModels";
+} from '../../models/PrimeModels';
 import {
   loadRecommendationLevels,
   loadRecommendationProducts,
   loadRecommendationRoles,
   loadUserRecommendationPreference,
-} from "../../store/actions/user/action";
-import { State } from "../../store/state";
-import { getALMConfig, getALMUser } from "../../utils/global";
-import { JsonApiParse } from "../../utils/jsonAPIAdapter";
-import { RestAdapter } from "../../utils/restAdapter";
-import { RECOMMENDATION_PRODUCTS } from "../../utils/constants";
+} from '../../store/actions/user/action';
+import { State } from '../../store/state';
+import { getALMConfig, getALMUser } from '../../utils/global';
+import { JsonApiParse } from '../../utils/jsonAPIAdapter';
+import { RestAdapter } from '../../utils/restAdapter';
+import { RECOMMENDATION_PRODUCTS } from '../../utils/constants';
 
 export const useRecommendations = () => {
   const { items, next, products, roles, levels } = useSelector(
@@ -43,17 +43,17 @@ export const useRecommendations = () => {
       const parsedResponse = JsonApiParse(response);
       const data = {
         items: parsedResponse.userRecommendationPreferences || {},
-        next: parsedResponse.links?.next || "",
+        next: parsedResponse.links?.next || '',
       };
       dispatch(loadUserRecommendationPreference(data));
     } catch (e) {
       dispatch(
         loadUserRecommendationPreference({
           items: {} as PrimeUserRecommendationPreference,
-          next: "",
+          next: '',
         })
       );
-      console.log("Error while loading user recommendation preferences " + e);
+      console.log('Error while loading user recommendation preferences ' + e);
     }
   }, [dispatch]);
 
@@ -74,7 +74,7 @@ export const useRecommendations = () => {
             (isProducts(type)
               ? parsedResponse.recommendationProductList
               : parsedResponse.recommendationRoleList) || [],
-          next: parsedResponse.links?.next || "",
+          next: parsedResponse.links?.next || '',
         };
         dispatch(
           isProducts(type) ? loadRecommendationProducts(data) : loadRecommendationRoles(data)
@@ -84,14 +84,14 @@ export const useRecommendations = () => {
           isProducts(type)
             ? loadRecommendationProducts({
                 items: [] as PrimeUserRecommendationCriteria[],
-                next: "",
+                next: '',
               })
             : loadRecommendationRoles({
                 items: [] as PrimeUserRecommendationCriteria[],
-                next: "",
+                next: '',
               })
         );
-        console.log("Error while loading recommendation criterias " + e);
+        console.log('Error while loading recommendation criterias ' + e);
       }
     },
     [dispatch]
@@ -106,17 +106,17 @@ export const useRecommendations = () => {
       const parsedResponse = JsonApiParse(response);
       const data = {
         items: parsedResponse.data || [],
-        next: parsedResponse.links?.next || "",
+        next: parsedResponse.links?.next || '',
       };
       dispatch(loadRecommendationLevels(data));
     } catch (e) {
       dispatch(
         loadRecommendationLevels({
           items: [],
-          next: "",
+          next: '',
         })
       );
-      console.log("Error while loading criteria levels " + e);
+      console.log('Error while loading criteria levels ' + e);
     }
   }, [dispatch]);
 
@@ -124,19 +124,19 @@ export const useRecommendations = () => {
     try {
       const baseApiUrl = getALMConfig().primeApiURL;
       const userResponse = await getALMUser();
-      const headers = { "content-type": "application/json" };
+      const headers = { 'content-type': 'application/json' };
       const request = {
         data,
       };
       const response: any = await RestAdapter.post({
         url: `${baseApiUrl}/users/${userResponse?.user?.id}/recommendationPreferences`,
-        method: "POST",
+        method: 'POST',
         body: JSON.stringify(request),
         headers,
       });
       return response;
     } catch (error) {
-      throw new Error("ERROR IN API");
+      throw new Error('ERROR IN API');
     }
   };
 

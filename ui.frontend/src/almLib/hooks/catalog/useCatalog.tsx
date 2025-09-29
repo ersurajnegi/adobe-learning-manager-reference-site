@@ -9,44 +9,51 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { useCallback, useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import APIServiceInstance from "../../common/APIService";
+import { useCallback, useEffect, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import store from '../../../store/APIStore';
+import APIServiceInstance from '../../common/APIService';
 import {
   PrimeLearningObject,
   PrimeLearningObjectInstanceEnrollment,
-} from "../../models/PrimeModels";
+} from '../../models/PrimeModels';
 import {
   loadTrainings,
   paginateTrainings,
   updateSnippetOnLoad,
   updateSnippetType,
   updateTrainings,
-} from "../../store/actions/catalog/action";
-import { defaultSearchInDropdownList } from "../../store/reducers/catalog";
-import { State } from "../../store/state";
-import { getPageAttributes, getQueryParamsFromUrl } from "../../utils/global";
+} from '../../store/actions/catalog/action';
+import { defaultSearchInDropdownList } from '../../store/reducers/catalog';
+import { State } from '../../store/state';
+import { getPageAttributes, getQueryParamsFromUrl } from '../../utils/global';
 
-import { useFilter } from "./useFilter";
-import { useSearch } from "./useSearch";
-import { QueryParams } from "../../utils/restAdapter";
-import { getTraining } from "../../utils/lo-utils";
-import { GetTranslation } from "../../utils/translationService";
-import { debounce } from "../../utils/catalog";
-import { JOB_AID_ID, UPDATE_LO_ERROR } from "../../utils/constants";
-import { PrimeDispatchEvent } from "../../utils/widgets/base/EventHandlingBase";
-import { PrimeEvent } from "../../utils/widgets/common";
+import { useFilter } from './useFilter';
+import { useSearch } from './useSearch';
+import { QueryParams } from '../../utils/restAdapter';
+import { getTraining } from '../../utils/lo-utils';
+import { GetTranslation } from '../../utils/translationService';
+import { debounce } from '../../utils/catalog';
+import { JOB_AID_ID, UPDATE_LO_ERROR } from '../../utils/constants';
+import { PrimeDispatchEvent } from '../../utils/widgets/base/EventHandlingBase';
+import { PrimeEvent } from '../../utils/widgets/common';
+import { RestAdapter } from '../../utils/restAdapter';
+import { getALMConfig } from '../../utils/global';
+import { updateLOBookmark } from '../../components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper';
+import { FilterListObject } from '../../utils/filters';
+import { DEFUALT_LO_INCLUDE } from '../../common/ALMCustomHooks';
+// Removed updateLOBookmark import since it doesn't exist in lo-utils
 
 export const useCatalog = () => {
   //To Do: need to check a better way of doing this
   const [catalogAttributes, setCatalogAttributes] = useState(() =>
-    getPageAttributes("catalogContainer", "catalogAttributes")
+    getPageAttributes('catalogContainer', 'catalogAttributes')
   );
-  const updatedCatalogAttributed = getPageAttributes("catalogContainer", "catalogAttributes");
+  const updatedCatalogAttributed = getPageAttributes('catalogContainer', 'catalogAttributes');
   const [state, setState] = useState<{
     isLoading: boolean;
     errorCode: string;
-  }>({ isLoading: true, errorCode: "" });
+  }>({ isLoading: true, errorCode: '' });
   const { isLoading, errorCode } = state;
   const { sort, next, autoCorrectMode } = useSelector((state: State) => state.catalog);
   let { trainings } = useSelector((state: State) => state.catalog);
@@ -75,7 +82,7 @@ export const useCatalog = () => {
   const params = getQueryParamsFromUrl();
 
   const updateSnippet = (checked: boolean, data: any) => {
-    let payload = "";
+    let payload = '';
 
     defaultSearchInDropdownList.forEach(item => {
       if (item.label === data.label) {
@@ -91,7 +98,7 @@ export const useCatalog = () => {
   const fetchTrainings = useCallback(
     debounce(async () => {
       try {
-        setState({ isLoading: true, errorCode: "" });
+        setState({ isLoading: true, errorCode: '' });
         setMetaData({});
         dispatch(loadTrainings([]));
         const response = await APIServiceInstance.getTrainings(
@@ -103,7 +110,7 @@ export const useCatalog = () => {
         dispatch(loadTrainings(response));
         const meta = response?.meta || {};
         setMetaData(meta);
-        setState({ isLoading: false, errorCode: "" });
+        setState({ isLoading: false, errorCode: '' });
       } catch (error: any) {
         dispatch(loadTrainings([] as PrimeLearningObject[]));
         setState({ isLoading: false, errorCode: error.status });
@@ -153,7 +160,7 @@ export const useCatalog = () => {
       if (!next || isLoading) {
         return;
       }
-      setState({ isLoading: true, errorCode: "" });
+      setState({ isLoading: true, errorCode: '' });
       try {
         const parsedResponse = await APIServiceInstance.loadMoreTrainings(
           filters,
@@ -165,10 +172,10 @@ export const useCatalog = () => {
         dispatch(
           paginateTrainings({
             trainings: parsedResponse!.learningObjectList || [],
-            next: parsedResponse!.links?.next || "",
+            next: parsedResponse!.links?.next || '',
           })
         );
-        setState({ isLoading: false, errorCode: "" });
+        setState({ isLoading: false, errorCode: '' });
       } catch (error: any) {
         setState({ isLoading: false, errorCode: error.status });
       }
@@ -199,7 +206,7 @@ export const useCatalog = () => {
   const updateLearningObject = useCallback(
     async (loId: string): Promise<PrimeLearningObject | Error> => {
       try {
-        const response = await getTraining(loId);
+        const response = await getTraining(loId, DEFUALT_LO_INCLUDE);
 
         const list = [...trainings!];
         const index = list.findIndex(item => item.id === loId);
@@ -241,7 +248,7 @@ export const useCatalog = () => {
         }
         return emptyResponse;
       } catch (error) {
-        throw new Error(GetTranslation("alm.enrollment.error"));
+        throw new Error(GetTranslation('alm.enrollment.error'));
       }
     },
 
@@ -255,6 +262,70 @@ export const useCatalog = () => {
     },
     [trainings, dispatch]
   );
+
+  const addBookmarkHandler = useCallback(
+    async (loId: string) => {
+      try {
+        await RestAdapter.post({
+          url: `${getALMConfig().primeApiURL}/learningObjects/${loId}/bookmark`,
+          method: 'POST',
+        });
+        const list = updateLOBookmark([...trainings!], loId, true, true);
+
+        const updatedTrainingList = [...list];
+        dispatch(updateTrainings({ trainings: updatedTrainingList }));
+      } catch {
+        throw new Error();
+      }
+    },
+    [trainings, dispatch]
+  );
+
+  const removeBookmarkHandler = useCallback(
+    async (loId: string) => {
+      try {
+        await RestAdapter.delete({
+          url: `${getALMConfig().primeApiURL}/learningObjects/${loId}/bookmark`,
+          method: 'DELETE',
+        });
+        const list = updateLOBookmark([...trainings!], loId, false, true);
+
+        const updatedTrainingList = [...list];
+        dispatch(updateTrainings({ trainings: updatedTrainingList }));
+      } catch {
+        throw new Error();
+      }
+    },
+    [trainings, dispatch]
+  );
+
+  const hydrateSelectedCatalogs = useCallback(async () => {
+    try {
+      const state: State = store.getState() as State;
+      const selectedCatalogIds = ((state.catalog.filterState.catalogs as string) || '')
+        .split(',')
+        .filter(Boolean)
+        .map((id: string) => String(id));
+      if (!selectedCatalogIds.length) return;
+
+      const initialList = (catalogAttributes?.catalogs?.list || []).map((i: FilterListObject) =>
+        String(i.value)
+      );
+      const missingCatalogIds = selectedCatalogIds.filter(
+        (id: string) => !initialList.includes(id)
+      );
+      if (!missingCatalogIds.length) return;
+
+      const list = await APIServiceInstance.getCatalogsByIds(missingCatalogIds);
+      if (list && list.length) {
+        const idToName: { [id: string]: { id: string; name?: string } } = {};
+        list.forEach((c: { id: string; name?: string }) => (idToName[String(c.id)] = { id: String(c.id), name: c.name }));
+        dispatch({ type: 'UPDATE_SELECTED_CATALOGS', payload: idToName });
+      }
+    } catch {
+      console.error('Error hydrating selected catalogs');
+    }
+  }, [catalogAttributes, dispatch]);
 
   return {
     trainings,
@@ -283,5 +354,8 @@ export const useCatalog = () => {
     autoCorrectMode,
     removeTrainingFromListById,
     updateFilterList,
+    addBookmarkHandler,
+    removeBookmarkHandler,
+    hydrateSelectedCatalogs,
   };
 };

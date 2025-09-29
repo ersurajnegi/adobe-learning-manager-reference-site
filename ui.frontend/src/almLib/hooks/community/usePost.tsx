@@ -9,13 +9,13 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { useCallback } from "react";
-import { BAD_WORD_FOUND, COMMENT, POLL, POST } from "../../utils/constants";
-import { addHttpsToHref, getALMConfig } from "../../utils/global";
-import { RestAdapter } from "../../utils/restAdapter";
-import { JsonApiParse } from "../../utils/jsonAPIAdapter";
-import { useDispatch } from "react-redux";
-import { updatePost } from "../../store/actions/social/action";
+import { useCallback } from 'react';
+import { BAD_WORD_FOUND, COMMENT, POLL, POST } from '../../utils/constants';
+import { addHttpsToHref, getALMConfig } from '../../utils/global';
+import { RestAdapter } from '../../utils/restAdapter';
+import { JsonApiParse } from '../../utils/jsonAPIAdapter';
+import { useDispatch } from 'react-redux';
+import { updatePost } from '../../store/actions/social/action';
 
 export const usePost = () => {
   const dispatch = useDispatch();
@@ -37,7 +37,7 @@ export const usePost = () => {
             attributes: {
               postingType: postingType,
               resource: resource,
-              state: "ACTIVE",
+              state: 'ACTIVE',
               text: updatedInput,
             },
           },
@@ -51,10 +51,10 @@ export const usePost = () => {
           postBody.data.attributes.otherData = JSON.stringify(getPollPostObject(pollOptions));
         }
 
-        const headers = { "content-type": "application/json" };
+        const headers = { 'content-type': 'application/json' };
         await RestAdapter.ajax({
           url: `${baseApiUrl}/boards/${boardId}/posts`,
-          method: "POST",
+          method: 'POST',
           body: JSON.stringify(postBody),
           headers: headers,
         });
@@ -72,7 +72,7 @@ export const usePost = () => {
     let otherData = [] as any;
     let index = 1;
     pollOptions.map((value: any) => {
-      if (value !== "") {
+      if (value !== '') {
         let data = {
           id: index++,
           text: value,
@@ -102,7 +102,7 @@ export const usePost = () => {
             id: postId,
             attributes: {
               postingType: postingType,
-              state: "ACTIVE",
+              state: 'ACTIVE',
               text: updatedInput,
             },
           },
@@ -115,10 +115,10 @@ export const usePost = () => {
         if (postingType === POLL) {
           postBody.data.attributes.otherData = JSON.stringify(getPollPostObject(pollOptions));
         }
-        const headers = { "content-type": "application/json" };
+        const headers = { 'content-type': 'application/json' };
         const result = await RestAdapter.ajax({
           url: `${baseApiUrl}/posts/${postId}`,
-          method: "PATCH",
+          method: 'PATCH',
           body: JSON.stringify(postBody),
           headers: headers,
         });
@@ -145,15 +145,15 @@ export const usePost = () => {
         data: {
           type: COMMENT,
           attributes: {
-            state: "ACTIVE",
+            state: 'ACTIVE',
             text: updatedInput,
           },
         },
       };
-      const headers = { "content-type": "application/json" };
+      const headers = { 'content-type': 'application/json' };
       await RestAdapter.ajax({
         url: `${baseApiUrl}/posts/${postId}/comments`,
-        method: "POST",
+        method: 'POST',
         body: JSON.stringify(postBody),
         headers: headers,
       });
@@ -169,7 +169,7 @@ export const usePost = () => {
     const baseApiUrl = getALMConfig().primeApiURL;
     await RestAdapter.ajax({
       url: `${baseApiUrl}/posts/${postId}/vote?action=${action}`,
-      method: "POST",
+      method: 'POST',
     });
   }, []);
 
@@ -177,7 +177,7 @@ export const usePost = () => {
     const baseApiUrl = getALMConfig().primeApiURL;
     await RestAdapter.ajax({
       url: `${baseApiUrl}/posts/${postId}/vote?action=${action}`,
-      method: "DELETE",
+      method: 'DELETE',
     });
   }, []);
 
@@ -185,7 +185,7 @@ export const usePost = () => {
     const baseApiUrl = getALMConfig().primeApiURL;
     await RestAdapter.ajax({
       url: `${baseApiUrl}/posts/${postId}/pollvote?optionId=${optionId}`,
-      method: "POST",
+      method: 'POST',
     });
   }, []);
 

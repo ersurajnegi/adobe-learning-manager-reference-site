@@ -4,6 +4,7 @@ import {
   COURSE,
   COURSE_INSTANCE,
   HOME_PAGE_PATH,
+  PROFILE_PAGE_PATH,
   LEADERBOARD_PAGE_LINKS,
   LEARNING_PROGRAM,
   LO_INSTANCE_PAGE_LINKS,
@@ -15,7 +16,7 @@ import {
   SOCIAL_ALL_BOARDS_PATH,
   SOCIAL_LINKS,
   SOCIAL_POST_LINK,
-} from "../../constants";
+} from '../../constants';
 import {
   GetPrimeEmitEventLinks,
   ShouldEmitEventLinks,
@@ -26,9 +27,9 @@ import {
   getWindowObject,
   isEmptyArrString,
   isStringAnArray,
-} from "../../global";
-import { PrimeEvent, Dimensions } from "../common";
-import { interpolateTemplate, getTemplateVariables } from "../utils";
+} from '../../global';
+import { PrimeEvent, Dimensions } from '../common';
+import { interpolateTemplate, getTemplateVariables } from '../utils';
 
 let _parentWindow: Window;
 let _widgetParentEl: Element;
@@ -60,13 +61,13 @@ export function PrimeDispatchEvent(
 
 export function PrimeLogEvent(eventName: string, eventProps?: any) {
   try {
-    const lepClientLog = (window as any)["lepclientlog"];
+    const lepClientLog = (window as any)['lepclientlog'];
     if (lepClientLog && lepClientLog.logEvent) {
       lepClientLog.logEvent(eventName, eventProps);
     }
   } catch (ex) {
     //ensuring that it will not create an issue when cors iframe localstorage is accessed
-    console.log("lepEx", ex);
+    console.log('lepEx', ex);
   }
 }
 
@@ -103,11 +104,11 @@ export async function SendLinkEvent(refLink_lxpv: string | null) {
     const primeLink = __primeLinks[url.protocol + url.pathname];
     const searchParams = url.searchParams;
     const keys = new Set(searchParams.keys());
-    keys.add("accountId");
-    keys.add("userId");
+    keys.add('accountId');
+    keys.add('userId');
     let values = Array.from(searchParams.values());
     for (let ii = 0; ii < values.length; ++ii) {
-      values[ii] = values[ii].replace(/course:|certification:|learningProgram:/, "");
+      values[ii] = values[ii].replace(/course:|certification:|learningProgram:/, '');
     }
     const userResponse = await getALMUser();
     values.push(userResponse?.user?.account.id!);
@@ -118,21 +119,21 @@ export async function SendLinkEvent(refLink_lxpv: string | null) {
       if (!isStringAnArray(v)) {
         return encodeURIComponent(v);
       } else {
-        return isEmptyArrString(v) ? "" : v.replaceAll('"', "");
+        return isEmptyArrString(v) ? '' : v.replaceAll('"', '');
       }
     });
 
     const interpolatedPath = interpolateTemplate(primeLink.desktopLink_lxpv, keys, values);
 
-    const link = interpolatedPath.split("#/")[1];
-    const linkType = refLink_lxpv.split("?")[0];
+    const link = interpolatedPath.split('#/')[1];
+    const linkType = refLink_lxpv.split('?')[0];
 
     const config = getALMObject();
     if (containsElement(CATALOG_PAGE_LINKS, linkType)) {
-      const paramsArr = containsSubstr(link, "?") ? link.split("?")[1].split("&") : [];
+      const paramsArr = containsSubstr(link, '?') ? link.split('?')[1].split('&') : [];
       const paramObj = {} as any;
       (paramsArr as any).forEach((param: string) => {
-        const keyValue = param.split("=");
+        const keyValue = param.split('=');
         paramObj[keyValue[0]] = keyValue[1];
       });
       config.navigateToCatalogPage(paramObj);
@@ -145,17 +146,17 @@ export async function SendLinkEvent(refLink_lxpv: string | null) {
       config.navigateToBadgesPage();
     } else if (containsElement(SOCIAL_LINKS, linkType)) {
       config.navigateToSocial(
-        linkType === SOCIAL_POST_LINK ? link.replace(SOCIAL, "") : SOCIAL_ALL_BOARDS_PATH
+        linkType === SOCIAL_POST_LINK ? link.replace(SOCIAL, '') : SOCIAL_ALL_BOARDS_PATH
       );
     } else if (containsElement(LO_OVERVIEW_PAGE_LINKS, linkType)) {
-      const loDetails = link.split("/");
+      const loDetails = link.split('/');
       config.navigateToTrainingOverviewPage(`${loDetails[0]}:${loDetails[1]}`);
     } else if (containsElement(LO_INSTANCE_PAGE_LINKS, linkType)) {
-      const loDetails = link.split("/");
+      const loDetails = link.split('/');
       const loType = loDetails[0] === COURSE_INSTANCE ? COURSE : LEARNING_PROGRAM;
       config.navigateToInstancePage(`${loType}:${loDetails[1]}`);
     } else if (containsElement(LO_PREVIEW_PAGE_LINKS, linkType)) {
-      const loDetails = link.split("/");
+      const loDetails = link.split('/');
       const loId = `${loDetails[0]}:${loDetails[1]}`;
       let instanceId = loDetails.length > 2 ? `${loId}_${loDetails[3]}` : undefined;
       if (instanceId) {
@@ -165,6 +166,8 @@ export async function SendLinkEvent(refLink_lxpv: string | null) {
       }
     } else if (containsSubstr(HOME_PAGE_PATH, linkType)) {
       config.navigateToHomePage();
+    } else if (containsSubstr(PROFILE_PAGE_PATH, linkType)) {
+      config?.navigateToProfilePage();
     }
   }
 }
@@ -175,10 +178,10 @@ export function SendMessageToParent(msg: any, target: string) {
   //   wndToUse = wndToUse.top;
   // }
   if (wndToUse) {
-    console.log("sending message", msg);
-    wndToUse.postMessage(msg, "*");
+    console.log('sending message', msg);
+    wndToUse.postMessage(msg, '*');
   } else {
-    console.log("cant send message", msg);
+    console.log('cant send message', msg);
   }
 }
 
@@ -188,19 +191,19 @@ export function SendDimensionsToParent(dimensions: Dimensions | undefined) {
   }
   dimensions.height = dimensions.height || document.body.scrollHeight;
   SendMessageToParent(
-    { type: "acapDimensions", width: dimensions.width, height: dimensions.height },
+    { type: 'acapDimensions', width: dimensions.width, height: dimensions.height },
     GetPrimeEmitEventLinks()
   );
 }
 
 function onLinkClick(evt: Event) {
-  if ("composed" in evt && typeof evt.composedPath === "function") {
+  if ('composed' in evt && typeof evt.composedPath === 'function') {
     const path = evt.composedPath();
     if (path && path.length > 1) {
       for (let ii = 0; ii < path.length; ii++) {
         const targetElement = path[ii] as Element;
-        if (targetElement.nodeName == "A") {
-          const refLink_lxpv = targetElement.getAttribute("data-reflink");
+        if (targetElement.nodeName == 'A') {
+          const refLink_lxpv = targetElement.getAttribute('data-reflink');
           if (refLink_lxpv) {
             evt.preventDefault();
             // SendLinkEvent(refLink_lxpv);
@@ -212,70 +215,70 @@ function onLinkClick(evt: Event) {
   }
 
   if (ShouldEmitEventLinks()) {
-    SendMessageToParent({ type: "acapClicked" }, GetPrimeEmitEventLinks());
+    SendMessageToParent({ type: 'acapClicked' }, GetPrimeEmitEventLinks());
   }
 }
 
-const LEARNER_PREFIX = "/app/learner?accountId=${accountId}&i_qp_user_id=${userId}";
+const LEARNER_PREFIX = '/app/learner?accountId=${accountId}&i_qp_user_id=${userId}';
 
 const COURSE_PAGE_LINK = {
-  refLink_lxpv: "primelink:coursePageLink",
-  desktopLink_lxpv: LEARNER_PREFIX + "#/course/${courseId}/overview",
+  refLink_lxpv: 'primelink:coursePageLink',
+  desktopLink_lxpv: LEARNER_PREFIX + '#/course/${courseId}/overview',
 };
 export function GetCoursePageLink() {
   return addToPrimeLinksMap(COURSE_PAGE_LINK);
 }
 
 const CERT_PAGE_LINK = {
-  refLink_lxpv: "primelink:certPageLink",
-  desktopLink_lxpv: LEARNER_PREFIX + "#/certification/${certId}/overview",
+  refLink_lxpv: 'primelink:certPageLink',
+  desktopLink_lxpv: LEARNER_PREFIX + '#/certification/${certId}/overview',
 };
 export function GetCertPageLink() {
   return addToPrimeLinksMap(CERT_PAGE_LINK);
 }
 
 const LP_PAGE_LINK = {
-  refLink_lxpv: "primelink:lpPageLink",
-  desktopLink_lxpv: LEARNER_PREFIX + "#/learningProgram/${lpId}/overview",
+  refLink_lxpv: 'primelink:lpPageLink',
+  desktopLink_lxpv: LEARNER_PREFIX + '#/learningProgram/${lpId}/overview',
 };
 export function GetLPPageLink() {
   return addToPrimeLinksMap(LP_PAGE_LINK);
 }
 
 const COURSE_INSTANCE_PAGE_LINK = {
-  refLink_lxpv: "primelink:ciPageLink",
-  desktopLink_lxpv: LEARNER_PREFIX + "#/courseInstance/${courseId}",
+  refLink_lxpv: 'primelink:ciPageLink',
+  desktopLink_lxpv: LEARNER_PREFIX + '#/courseInstance/${courseId}',
 };
 export function GetCourseInstancePageLink() {
   return addToPrimeLinksMap(COURSE_INSTANCE_PAGE_LINK);
 }
 
 const LP_INSTANCE_PAGE_LINK = {
-  refLink_lxpv: "primelink:lpiPageLink",
-  desktopLink_lxpv: LEARNER_PREFIX + "#/lpInstance/${lpId}",
+  refLink_lxpv: 'primelink:lpiPageLink',
+  desktopLink_lxpv: LEARNER_PREFIX + '#/lpInstance/${lpId}',
 };
 export function GetLPInstancePageLink() {
   return addToPrimeLinksMap(LP_INSTANCE_PAGE_LINK);
 }
 
 const HOME_PAGE_LINK = {
-  refLink_lxpv: "primelink:homePageLink",
-  desktopLink_lxpv: LEARNER_PREFIX + "",
+  refLink_lxpv: 'primelink:homePageLink',
+  desktopLink_lxpv: LEARNER_PREFIX + '',
 };
 export function GetHomePageLink() {
   return addToPrimeLinksMap(HOME_PAGE_LINK);
 }
 
 const SKILLS_PAGE_LINK = {
-  refLink_lxpv: "primelink:skillsPageLink",
-  desktopLink_lxpv: LEARNER_PREFIX + "#/newLearnerSkillPage?mode=${mode}",
+  refLink_lxpv: 'primelink:skillsPageLink',
+  desktopLink_lxpv: LEARNER_PREFIX + '#/newLearnerSkillPage?mode=${mode}',
 };
 export function GetSkillsPageLink() {
   return addToPrimeLinksMap(SKILLS_PAGE_LINK);
 }
 
 const ALL_BOARDS_PAGE_LINK = {
-  refLink_lxpv: "primelink:allboardsPageLink",
+  refLink_lxpv: 'primelink:allboardsPageLink',
   desktopLink_lxpv: LEARNER_PREFIX + `#/social${SOCIAL_ALL_BOARDS_PATH}`,
 };
 export function GetAllBoardsPageLink() {
@@ -283,16 +286,16 @@ export function GetAllBoardsPageLink() {
 }
 
 const LEADERBOARD_PAGE_LINK = {
-  refLink_lxpv: "primelink:leaderboardPageLink",
-  desktopLink_lxpv: LEARNER_PREFIX + "#/leaderboard",
+  refLink_lxpv: 'primelink:leaderboardPageLink',
+  desktopLink_lxpv: LEARNER_PREFIX + '#/leaderboard',
 };
 export function GetLeaderBoardPageLink() {
   return addToPrimeLinksMap(LEADERBOARD_PAGE_LINK);
 }
 
 const CATALOG_PAGE_LINK = {
-  refLink_lxpv: "primelink:catalogPageLink",
-  desktopLink_lxpv: LEARNER_PREFIX + "#/catalog/index",
+  refLink_lxpv: 'primelink:catalogPageLink',
+  desktopLink_lxpv: LEARNER_PREFIX + '#/catalog/index',
 };
 export function GetCatalogPageLink() {
   return addToPrimeLinksMap(CATALOG_PAGE_LINK);
@@ -305,25 +308,25 @@ export function GetCatalogPageLinkWithBookmarks() {
   return addToPrimeLinksMap(CATALOG_PAGE_LINK_WITH_BOOKMARKS);
 }
 const PRL_CATALOG_PAGE_LINK = {
-  refLink_lxpv: "primelink:catalogPrlPageLink",
+  refLink_lxpv: 'primelink:catalogPrlPageLink',
   desktopLink_lxpv:
     LEARNER_PREFIX +
-    "#/catalog/index?selectedRecommendationProducts=${selectedRecommendationProducts}&selectedRecommendationRoles=${selectedRecommendationRoles}&selectedPrlLevels=${selectedPrlLevels}",
+    '#/catalog/index?selectedRecommendationProducts=${selectedRecommendationProducts}&selectedRecommendationRoles=${selectedRecommendationRoles}&selectedPrlLevels=${selectedPrlLevels}',
 };
 export function GetPrlCatalogPageLink() {
   return addToPrimeLinksMap(PRL_CATALOG_PAGE_LINK);
 }
 
 const CATALOG_OVERVIEW_PAGE_LINK = {
-  refLink_lxpv: "primelink:catalogOverviewPageLink",
-  desktopLink_lxpv: LEARNER_PREFIX + "#/catalog/index?selectedListableCatalogIds=${catalogId}",
+  refLink_lxpv: 'primelink:catalogOverviewPageLink',
+  desktopLink_lxpv: LEARNER_PREFIX + '#/catalog/index?selectedListableCatalogIds=${catalogId}',
 };
 export function GetCatalogOverviewPageLink() {
   return addToPrimeLinksMap(CATALOG_OVERVIEW_PAGE_LINK);
 }
 
 const CATALOG_GROUP_FILTER_LINK = {
-  refLink_lxpv: "primelink:catalogGroupFilterLink",
+  refLink_lxpv: 'primelink:catalogGroupFilterLink',
   desktopLink_lxpv: LEARNER_PREFIX + '#/catalog/index?selectedGroups=["${userGroupId}"]',
 };
 export function GetCatalogGroupFilterLink() {
@@ -331,58 +334,66 @@ export function GetCatalogGroupFilterLink() {
 }
 
 const CATALOG_ALL_GROUP_FILTER_LINK = {
-  refLink_lxpv: "primelink:catalogAllGroupFilterLink",
-  desktopLink_lxpv: LEARNER_PREFIX + "#/catalog/index?allGroupsSelected=true",
+  refLink_lxpv: 'primelink:catalogAllGroupFilterLink',
+  desktopLink_lxpv: LEARNER_PREFIX + '#/catalog/index?allGroupsSelected=true',
 };
 export function GetAllCatalogGroupFilterLink() {
   return addToPrimeLinksMap(CATALOG_ALL_GROUP_FILTER_LINK);
 }
 
 const MY_LEARNING_PAGE_LINK = {
-  refLink_lxpv: "primelink:myLearningPageLink",
-  desktopLink_lxpv: LEARNER_PREFIX + "#/catalog/index?myLearning=true&selectedSortOption=dueDate",
+  refLink_lxpv: 'primelink:myLearningPageLink',
+  desktopLink_lxpv: LEARNER_PREFIX + '#/catalog/index?myLearning=true&selectedSortOption=dueDate',
 };
 export function GetMyLearningPageLink() {
   return addToPrimeLinksMap(MY_LEARNING_PAGE_LINK);
 }
 
 const BADGES_PAGE_LINK = {
-  refLink_lxpv: "primelink:badgesPageLink",
-  desktopLink_lxpv: LEARNER_PREFIX + "#/badges",
+  refLink_lxpv: 'primelink:badgesPageLink',
+  desktopLink_lxpv: LEARNER_PREFIX + '#/badges',
 };
 export function GetBadgesPageLink() {
   return addToPrimeLinksMap(BADGES_PAGE_LINK);
 }
 
 const PLAYER_OPEN_LINK = {
-  refLink_lxpv: "primelink:playerOpenLink",
-  desktopLink_lxpv: "/app/player?accountId=${accountId}&i_qp_user_id=${userId}&lo_id=${loId}",
+  refLink_lxpv: 'primelink:playerOpenLink',
+  desktopLink_lxpv: '/app/player?accountId=${accountId}&i_qp_user_id=${userId}&lo_id=${loId}',
 };
 export function GetPlayerOpenLink() {
   return addToPrimeLinksMap(PLAYER_OPEN_LINK);
 }
 
 const POSTS_LINK = {
-  refLink_lxpv: "primelink:postsLink",
-  desktopLink_lxpv: LEARNER_PREFIX + "#/social/board/${boardId}?postId=${postId}",
+  refLink_lxpv: 'primelink:postsLink',
+  desktopLink_lxpv: LEARNER_PREFIX + '#/social/board/${boardId}?postId=${postId}',
 };
 export function GetPostsLink() {
   return addToPrimeLinksMap(POSTS_LINK);
 }
 
 const COURSE_INSTANCE_PREVIEW_LINK = {
-  refLink_lxpv: "primelink:courseInstancePreviewPageLink",
-  desktopLink_lxpv: LEARNER_PREFIX + "#/course/${courseId}/instance/${instanceId}/preview",
+  refLink_lxpv: 'primelink:courseInstancePreviewPageLink',
+  desktopLink_lxpv: LEARNER_PREFIX + '#/course/${courseId}/instance/${instanceId}/preview',
 };
 export function GetCourseInstancePreviewPageLink() {
   return addToPrimeLinksMap(COURSE_INSTANCE_PREVIEW_LINK);
 }
 
 const COURSE_INSTANCE_PREVIEW_SHOW_LINK = {
-  refLink_lxpv: "primelink:courseInstancePreviewPageShowLink",
+  refLink_lxpv: 'primelink:courseInstancePreviewPageShowLink',
   desktopLink_lxpv:
-    LEARNER_PREFIX + "#/course/${courseId}/instance/${instanceId}/preview?show_preview=true",
+    LEARNER_PREFIX + '#/course/${courseId}/instance/${instanceId}/preview?show_preview=true',
 };
 export function GetShowCourseInstancePreviewPageLink() {
   return addToPrimeLinksMap(COURSE_INSTANCE_PREVIEW_SHOW_LINK);
+}
+
+const USER_PROFILE_PAGE_LINK = {
+  refLink_lxpv: 'primelink:userProfilePageLink',
+  desktopLink_lxpv: LEARNER_PREFIX + '#/social/userProfile/${userId}',
+};
+export function GetUserProfilePageLink() {
+  return addToPrimeLinksMap(USER_PROFILE_PAGE_LINK);
 }

@@ -9,14 +9,14 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import React from "react";
-import { GetTranslation } from "../../../utils/translationService";
-import styles from "./ALMErrorBoundary.module.css";
-import { Button, Provider, lightTheme } from "@adobe/react-spectrum";
-import { SendMessageToParent } from "../../../utils/widgets/base/EventHandlingBase";
-import { PrimeEvent } from "../../../utils/widgets/common";
-import { getALMConfig, getALMUser, GetPrimeEmitEventLinks } from "../../../utils/global";
-import { RestAdapter } from "../../../utils/restAdapter";
+import React from 'react';
+import { GetTranslation } from '../../../utils/translationService';
+import styles from './ALMErrorBoundary.module.css';
+import { Button, Provider, lightTheme } from '@adobe/react-spectrum';
+import { SendMessageToParent } from '../../../utils/widgets/base/EventHandlingBase';
+import { PrimeEvent } from '../../../utils/widgets/common';
+import { getALMConfig, getALMUser, GetPrimeEmitEventLinks } from '../../../utils/global';
+import { RestAdapter } from '../../../utils/restAdapter';
 
 interface ALMErrorBoundaryProps {}
 
@@ -40,7 +40,7 @@ export default class ALMErrorBoundary extends React.Component<
       errorInfo: errorInfo,
     };
     this.setState(errorObj);
-    console.error("Error loading the Page : ", errorObj);
+    console.error('Error loading the Page : ', errorObj);
     this.retryHandler();
   }
 
@@ -53,10 +53,10 @@ export default class ALMErrorBoundary extends React.Component<
 
       await RestAdapter.ajax({
         url: `${primeApiURL}/loguierror?accountId=${accountId}&userId=${userId}&url=${window.location.href}`,
-        method: "GET",
+        method: 'GET',
       });
     } catch (error) {
-      console.error("Error logging UI error:", error);
+      console.error('Error logging UI error:', error);
     } finally {
       loadOldUI &&
         SendMessageToParent({ type: PrimeEvent.ALM_RETRY_PAGE_RELOAD }, GetPrimeEmitEventLinks());
@@ -67,15 +67,15 @@ export default class ALMErrorBoundary extends React.Component<
     if (this.state.error) {
       // Error path
       return (
-        <Provider theme={lightTheme} colorScheme={"light"}>
+        <Provider theme={lightTheme} colorScheme={'light'}>
           <div className={styles.errorMessageContainer}>
-            <h2 className={styles.errorMessage}>{GetTranslation("alm.error.message")}</h2>
+            <h2 className={styles.errorMessage}>{GetTranslation('alm.error.message')}</h2>
             <Button
               variant="primary"
               onPress={() => this.retryHandler(true)}
               data-automationid="error-reload-button"
             >
-              {GetTranslation("alm.retry")}
+              {GetTranslation('alm.retry')}
             </Button>
           </div>
         </Provider>

@@ -10,11 +10,11 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 
-import React, { useState } from "react";
-import styles from "./PrimeSelectedFiltersList.module.css"; //change it
-import { CLOSE_SVG } from "../../../utils/inline_svg";
-import { GetTranslation } from "../../../utils/translationService";
-import { FILTER } from "../../../utils/constants";
+import React, { useState } from 'react';
+import styles from './PrimeSelectedFiltersList.module.css'; //change it
+import { CLOSE_SVG } from '../../../utils/inline_svg';
+import { GetTranslation } from '../../../utils/translationService';
+import { FILTER } from '../../../utils/constants';
 
 const maxVisibleFilters = 5;
 const PrimeSelectedFiltersList = (props: any) => {
@@ -31,6 +31,9 @@ const PrimeSelectedFiltersList = (props: any) => {
       filter.data.start = 0;
       filter.data.end = 0;
       updatePriceRangeFilter(filter);
+    } else if (filter.filterType === FILTER.CATALOGS && filter.data?.id) {
+      // Allow removal even if option isn't present in the visible list
+      updateFilters({ filterType: FILTER.CATALOGS, label: filter.data.id, checked: false });
     } else {
       filter.checked = false;
       updateFilters(filter);
@@ -41,7 +44,6 @@ const PrimeSelectedFiltersList = (props: any) => {
   const filtersToRender = showAll
     ? selectedFilters
     : selectedFilters && selectedFilters.slice(0, maxVisibleFilters);
-  console.log("filtersToRender", filtersToRender);
 
   return (
     <div className={styles.selectedFiltersContainer}>
@@ -63,10 +65,10 @@ const PrimeSelectedFiltersList = (props: any) => {
         ))}
       {selectedFilters && selectedFilters.length > maxVisibleFilters ? (
         <button className={styles.showFiltersButton} onClick={() => toggleShowAll()}>
-          {!showAll ? GetTranslation("alm.text.showMore") : GetTranslation("alm.text.showLess")}
+          {!showAll ? GetTranslation('alm.text.showMore') : GetTranslation('alm.text.showLess')}
         </button>
       ) : (
-        ""
+        ''
       )}
     </div>
   );

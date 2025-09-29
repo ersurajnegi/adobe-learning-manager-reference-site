@@ -9,15 +9,20 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-@import "../../../styles/variables.css";
+@import '../../../styles/variables.css';
 
 .widget * {
   box-sizing: border-box;
 }
 .parentContainer {
-  gap: 16px;
-  display: grid;
+  display: flex;
+  flex-direction: column;
   font-family: var(--prime-font-family);
+  height: inherit;
+}
+
+.parentContainerWithGap {
+  gap: 16px;
 }
 .containerHeader {
   margin: 0;
@@ -27,6 +32,17 @@ governing permissions and limitations under the License.
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.contentContainer {
+  position: relative;
+  height: inherit;
+
+  .loadingContainer {
+    border: 1px solid var(--prime-color-neutral-3);
+    border-radius: 10px;
+    height: inherit;
+  }
 }
 
 .emptyDonut {
@@ -438,14 +454,13 @@ governing permissions and limitations under the License.
 }
 
 .complianceDropdown {
-  padding-top: 16px;
+  padding: 10px 10px 0px 10px;
   align-self: center;
-  width: fit-content;
+  width: 100%;
   height: fit-content;
 }
 
-.complianceDropdown button[class*="spectrum-Dropdown-trigger"] {
-  width: 256px;
+.complianceDropdown button[class*='spectrum-Dropdown-trigger'] {
   height: 24px;
   background-color: var(--prime-color-neutral-3);
   border: none;
@@ -453,11 +468,11 @@ governing permissions and limitations under the License.
   cursor: pointer;
 }
 
-.complianceDropdown button[class*="spectrum-Dropdown-trigger"]:hover {
+.complianceDropdown button[class*='spectrum-Dropdown-trigger']:hover {
   background-color: var(--prime-color-neutral-3);
 }
 
-.complianceDropdown span[class*="spectrum-Dropdown-label"] {
+.complianceDropdown span[class*='spectrum-Dropdown-label'] {
   font-size: var(--prime-font-size-12);
 }
 
@@ -471,4 +486,8 @@ governing permissions and limitations under the License.
     border-radius: 5px;
     border: 1px solid var(--prime-color-neutral-3);
   }
+}
+
+.container {
+  position: relative;
 }

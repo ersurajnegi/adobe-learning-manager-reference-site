@@ -1,21 +1,21 @@
-import React from "react";
-import { QuestionRendererProps } from "./question-renderer-props";
+import React from 'react';
+import { QuestionRendererProps } from './question-renderer-props';
 
-import { ALMNPSQuestionComponent } from "./ALMNPSQuestion";
-import { ALMTextQuestionComponent } from "./ALMTextQuestion";
-import { ALMLikertQuestionComponent } from "./ALMLikertQuestion";
-import { ALMCourseEffectivenessQuestionComponent } from "./ALMCourseEffectivenessQuestion";
+import { ALMNPSQuestionComponent } from './ALMNPSQuestion';
+import { ALMTextQuestionComponent } from './ALMTextQuestion';
+import { ALMLikertQuestionComponent } from './ALMLikertQuestion';
+import { ALMCourseEffectivenessQuestionComponent } from './ALMCourseEffectivenessQuestion';
 
-import { Flex } from "@react-spectrum/layout";
-import { Text } from "@react-spectrum/text";
+import { Flex } from '@react-spectrum/layout';
+import { Text } from '@react-spectrum/text';
 import {
   QuestionType,
   TextQuestion,
   NpsQuestion,
   LikertQuestion,
   CourseEffectivenessQuestion,
-} from "../../../models/FeedbackModel";
-import { GetTranslationsReplaced } from "../../../utils/translationService";
+} from '../../../models/FeedbackModel';
+import { GetTranslationsReplaced } from '../../../utils/translationService';
 
 export function ALMQuestionRenderer(props: QuestionRendererProps) {
   const { locale, onAnswerChange, question } = props;
@@ -28,7 +28,7 @@ export function ALMQuestionRenderer(props: QuestionRendererProps) {
     <div>
       <Flex direction="column" gap="size-100" marginBottom="size-300" marginTop="size-200">
         <Text UNSAFE_className="question-text">
-          {GetTranslationsReplaced("alm.feedback.text.question", { n: props.order }, false)}
+          {GetTranslationsReplaced('alm.feedback.text.question', { n: props.order }, false)}
         </Text>
         {question.type == QuestionType.TEXT && (
           <ALMTextQuestionComponent {..._props} question={question as TextQuestion} />

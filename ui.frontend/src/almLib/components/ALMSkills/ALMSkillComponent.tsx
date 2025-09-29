@@ -9,13 +9,13 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import ReactDOM from "react-dom";
-import { useEffect, useRef, useState } from "react";
-import { useIntl } from "react-intl";
-import { useSkills } from "../../hooks/profile/useSkills";
-import { useUserSkillInterest } from "../../hooks/profile/useUserSkillInterest";
-import { GetTranslation } from "../../utils/translationService";
-import { getALMAccount, isEmptyJson } from "../../utils/global";
+import ReactDOM from 'react-dom';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useIntl } from 'react-intl';
+import { useSkills } from '../../hooks/profile/useSkills';
+import { useUserSkillInterest } from '../../hooks/profile/useUserSkillInterest';
+import { GetTranslation } from '../../utils/translationService';
+import { getALMAccount, getALMObject, isEmptyJson } from '../../utils/global';
 import {
   ADMIN_ASSIGN,
   update,
@@ -37,30 +37,30 @@ import {
   PRIMARY,
   ACTIVE,
   CPE,
-} from "../../utils/constants";
-import { ExternalSkillGraphComponent } from "./ExternalSkillGraph";
-import { ALMLoader } from "../Common/ALMLoader";
-import Search from "@spectrum-icons/workflow/Search";
-import ChevronDown from "@spectrum-icons/workflow/ChevronDown";
+} from '../../utils/constants';
+import { ExternalSkillGraphComponent } from './ExternalSkillGraph';
+import { ALMLoader } from '../Common/ALMLoader';
+import Search from '@spectrum-icons/workflow/Search';
+import ChevronDown from '@spectrum-icons/workflow/ChevronDown';
 
-import styles from "./ALMSkillComponent.module.css";
-import stylesExternal from "./ExternalSkillGraph/ExternalSkillGraphComponent.module.css";
-import { PrimeSkill, PrimeUserSkillInterest } from "../../models";
-import { PrlPreferenceSection } from "../PrlPreferenceSection";
-import { GetHomePageLink, SendLinkEvent } from "../../utils/widgets/base/EventHandlingBase";
+import styles from './ALMSkillComponent.module.css';
+import stylesExternal from './ExternalSkillGraph/ExternalSkillGraphComponent.module.css';
+import { PrimeSkill, PrimeUserSkillInterest } from '../../models';
+import { PrlPreferenceSection } from '../PrlPreferenceSection';
+import { GetHomePageLink, SendLinkEvent } from '../../utils/widgets/base/EventHandlingBase';
 import {
   addBodyStyles,
   addExternalFontLink,
   addExternalSkillFrameCss,
   copyStyleSheetsToChildFrame,
   getAttrStyle,
-} from "./ALMSkillComponent.utils";
-import Close from "@spectrum-icons/workflow/Close";
-import { Item, TabList, TabPanels, Tabs } from "@react-spectrum/tabs";
-import { ALMErrorBoundary } from "../Common/ALMErrorBoundary";
-import { Key, lightTheme, Provider } from "@adobe/react-spectrum";
-import { NO_SKILL_INTEREST_SVG } from "../../utils/inline_svg";
-import CheckmarkCircle from "@spectrum-icons/workflow/CheckmarkCircle";
+} from './ALMSkillComponent.utils';
+import Close from '@spectrum-icons/workflow/Close';
+import { Item, TabList, TabPanels, Tabs } from '@react-spectrum/tabs';
+import { ALMErrorBoundary } from '../Common/ALMErrorBoundary';
+import { Key, lightTheme, Provider } from '@adobe/react-spectrum';
+import { NO_SKILL_INTEREST_SVG } from '../../utils/inline_svg';
+import CheckmarkCircle from '@spectrum-icons/workflow/CheckmarkCircle';
 
 const ALMSkillComponent = () => {
   const { formatMessage } = useIntl();
@@ -73,7 +73,7 @@ const ALMSkillComponent = () => {
     hasMoreItems,
   } = useUserSkillInterest();
   const { skills, fetchSkills, searchSkill, hasMoreSkills, loadMoreSkills } = useSkills();
-  const urlSearchParams = window.location.hash.split("?")[1];
+  const urlSearchParams = window.location.hash.split('?')[1];
   const initialMode = urlSearchParams ? urlSearchParams.split(`${MODE}=`)[1] : VIEW;
   const [mode, setMode] = useState(initialMode);
   const [selectedInterest, setSelectedInterest] = useState([] as string[]);
@@ -85,13 +85,20 @@ const ALMSkillComponent = () => {
   const [showLoader, setShowLoader] = useState(false);
   const [internalSkillInterestIds, setInternalSkillInterestIds] = useState([] as string[]);
   const [filteredSkills, setFilteredSkills] = useState([] as PrimeSkill[]);
-  const [searchString, setSearchString] = useState("");
+  const [searchString, setSearchString] = useState('');
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const externalSkillGraphRef = useRef();
 
   const skillsRef = useRef([]);
-  const [errorMsg, setErrorMsg] = useState("");
+  const [errorMsg, setErrorMsg] = useState('');
   const [iframeLoaded, setIframeLoaded] = useState(false);
+  const landingPage = useMemo(() => {
+    const customPage = getALMObject()?.getLandingPageFromMenu;
+    return typeof customPage === 'function' ? customPage() : null;
+  }, []);
+
+  const showHomePageLink = landingPage ? landingPage?.pageType === 'HOME' : true;
+  const alm = getALMObject();
 
   useEffect(() => {
     const getAccount = async () => {
@@ -171,18 +178,18 @@ const ALMSkillComponent = () => {
   const highlightSelectedSkill = (skillBox: any) => {
     skillBox.className += ` ${styles.selectedSkillBox}`;
     skillBox.ariaPressed = true;
-    skillBox.children[1].style.display = "flex";
+    skillBox.children[1].style.display = 'flex';
   };
 
   const removeHighlight = (skillBox: any) => {
     skillBox.className = styles.skillBoxSelectable;
     skillBox.ariaPressed = false;
-    skillBox.children[1].style.display = "none";
+    skillBox.children[1].style.display = 'none';
   };
 
   const toggleSkillSelection = (index: number) => {
     let skillBox = skillsRef.current[index] as any;
-    const skillId = skillBox.id.split("skill-")[1];
+    const skillId = skillBox.id.split('skill-')[1];
     let selectedSkills = selectedInterest;
     const skillIndex = selectedSkills.indexOf(skillId);
     if (skillIndex > -1) {
@@ -196,7 +203,7 @@ const ALMSkillComponent = () => {
   };
 
   const scrollToSkillsSection = () => {
-    document.getElementById("skills-section")?.scrollIntoView();
+    document.getElementById('skills-section')?.scrollIntoView();
   };
 
   const editSkillInterestHandler = () => {
@@ -213,6 +220,10 @@ const ALMSkillComponent = () => {
   };
 
   const goToHomeHandler = async () => {
+    if (landingPage && !landingPage.isDefault && landingPage.id) {
+      alm.navigateToCustomPage(landingPage.id);
+      return;
+    }
     SendLinkEvent(GetHomePageLink());
   };
 
@@ -233,8 +244,8 @@ const ALMSkillComponent = () => {
     const isSelectedInterestEmpty = selectedInterestArr.length === 0;
     setErrorMsg(
       isSelectedInterestEmpty
-        ? GetTranslation("alm.profile.skills.selectMinimumSkillMessage", true)
-        : ""
+        ? GetTranslation('alm.profile.skills.selectMinimumSkillMessage', true)
+        : ''
     );
     if (isSelectedInterestEmpty) {
       return;
@@ -260,9 +271,9 @@ const ALMSkillComponent = () => {
     setMode(VIEW);
     setSelectedTab(INTERNAL);
     scrollToSkillsSection();
-    setSearchString("");
+    setSearchString('');
     setShowLoader(false);
-    setErrorMsg("");
+    setErrorMsg('');
     updateFrameLoaded(false);
   };
 
@@ -292,23 +303,23 @@ const ALMSkillComponent = () => {
 
   const getSkillLevelName = (levelId: string) => {
     switch (levelId) {
-      case "1":
+      case '1':
         return formatMessage({
-          id: "alm.profile.skillLevel.beginner",
-          defaultMessage: "Beginner",
+          id: 'alm.profile.skillLevel.beginner',
+          defaultMessage: 'Beginner',
         });
-      case "2":
+      case '2':
         return formatMessage({
-          id: "alm.profile.skillLevel.intermediate",
-          defaultMessage: "Intermediate",
+          id: 'alm.profile.skillLevel.intermediate',
+          defaultMessage: 'Intermediate',
         });
-      case "3":
+      case '3':
         return formatMessage({
-          id: "alm.profile.skillLevel.advanced",
-          defaultMessage: "Advanced",
+          id: 'alm.profile.skillLevel.advanced',
+          defaultMessage: 'Advanced',
         });
       default:
-        return "";
+        return '';
     }
   };
 
@@ -316,26 +327,26 @@ const ALMSkillComponent = () => {
     switch (source) {
       case ADMIN_ASSIGN:
         return formatMessage({
-          id: "alm.profile.skills.adminAssign",
-          defaultMessage: "Added by Admin",
+          id: 'alm.profile.skills.adminAssign',
+          defaultMessage: 'Added by Admin',
         });
       case LO_ENROLL:
         return formatMessage({
-          id: "alm.profile.skills.loEnroll",
-          defaultMessage: "Added based on your learnings",
+          id: 'alm.profile.skills.loEnroll',
+          defaultMessage: 'Added based on your learnings',
         });
       case USER_SELECTED:
         return formatMessage({
-          id: "alm.profile.skills.selfAssigned",
-          defaultMessage: "Self Assigned",
+          id: 'alm.profile.skills.selfAssigned',
+          defaultMessage: 'Self Assigned',
         });
       default:
-        return "";
+        return '';
     }
   };
   const getCreditsPercent = (a: number, b: number) => {
     const percent = (a * 100) / b > 100 ? 100 : (a * 100) / b;
-    return " " + Math.round((percent + Number.EPSILON) * 100) / 100;
+    return ' ' + Math.round((percent + Number.EPSILON) * 100) / 100;
   };
 
   const populateUserSkillInterestLevelData = (userSkillInterest: PrimeUserSkillInterest) => {
@@ -343,7 +354,7 @@ const ALMSkillComponent = () => {
     let pointsArray = [];
     if (userSkillInterest.userSkills) {
       for (let i = 0; i < userSkillInterest.userSkills.length; i++) {
-        const skillEnrollmentDetails = userSkillInterest.userSkills[i].id.split("_");
+        const skillEnrollmentDetails = userSkillInterest.userSkills[i].id.split('_');
         const levelId = skillEnrollmentDetails[2];
 
         if (levelId) {
@@ -382,7 +393,7 @@ const ALMSkillComponent = () => {
 
   useEffect(() => {
     handleClickOnTab(selectedTab.toString());
-    setErrorMsg("");
+    setErrorMsg('');
   }, [selectedTab]);
 
   const updateFrameLoaded = (value: boolean) => {
@@ -425,8 +436,8 @@ const ALMSkillComponent = () => {
           selectedKey={selectedTab}
         >
           <TabList id="tabList" UNSAFE_className={styles.skillTab}>
-            <Item key={INTERNAL}>{GetTranslation("alm.adminDefinedSkills", true)}</Item>
-            <Item key={EXTERNAL}>{GetTranslation("alm.industryAlignedSkills", true)}</Item>
+            <Item key={INTERNAL}>{GetTranslation('alm.adminDefinedSkills', true)}</Item>
+            <Item key={EXTERNAL}>{GetTranslation('alm.industryAlignedSkills', true)}</Item>
           </TabList>
           <TabPanels>
             <Item key={INTERNAL}>
@@ -445,18 +456,18 @@ const ALMSkillComponent = () => {
     switch (mode) {
       case ADD:
         return formatMessage({
-          id: "alm.profile.skills.addInterestsHeading",
-          defaultMessage: "Tell us a bit about your interests",
+          id: 'alm.profile.skills.addInterestsHeading',
+          defaultMessage: 'Tell us a bit about your interests',
         });
       case update:
         return formatMessage({
-          id: "alm.profile.skills.addToMyInterest",
-          defaultMessage: "Add to my Areas of Interest",
+          id: 'alm.profile.skills.addToMyInterest',
+          defaultMessage: 'Add to my Areas of Interest',
         });
       case VIEW:
         return formatMessage({
-          id: "alm.profile.skills.areasOfInterest",
-          defaultMessage: "My Areas of Interest",
+          id: 'alm.profile.skills.areasOfInterest',
+          defaultMessage: 'My Areas of Interest',
         });
     }
   };
@@ -466,8 +477,8 @@ const ALMSkillComponent = () => {
       <>
         <div className={styles.skillsPageHeading}>
           {formatMessage({
-            id: "heading.your.areas.interest",
-            defaultMessage: "Your areas of interest",
+            id: 'heading.your.areas.interest',
+            defaultMessage: 'Your areas of interest',
           })}
         </div>
       </>
@@ -483,12 +494,12 @@ const ALMSkillComponent = () => {
           <div className={styles.skillsDescription}>
             {isAddMode() &&
               formatMessage({
-                id: "alm.profile.skills.addInterestsSubHeading",
-                defaultMessage: "Select at least one interest to begin with. ",
+                id: 'alm.profile.skills.addInterestsSubHeading',
+                defaultMessage: 'Select at least one interest to begin with. ',
               })}
             {formatMessage({
-              id: "alm.profile.skills.description",
-              defaultMessage: "We’ll use them to personalize the learning recommendations.",
+              id: 'alm.profile.skills.description',
+              defaultMessage: 'We’ll use them to personalize the learning recommendations.',
             })}
           </div>
         )}
@@ -515,15 +526,17 @@ const ALMSkillComponent = () => {
         <div className={styles.skillDataTooltip}>
           {skillInterest.skill.name}
           <br />
-          {skillInterest.source !== "USER_SELECTED"  && <div>{getFormattedSourceString(skillInterest.source)}</div>}
+          {skillInterest.source !== 'USER_SELECTED' && (
+            <div>{getFormattedSourceString(skillInterest.source)}</div>
+          )}
           {populateUserSkillInterestLevelData(skillInterest).map((level: any) => {
             return (
               <div key={`${level.levelId}_${skillInterest.skill.id}`}>
                 <strong>{getSkillLevelName(level.levelId)}</strong>:
                 {getCreditsPercent(level.pointsAchieved, level.totalPoints)}%
                 {formatMessage({
-                  id: "alm.profile.skills.achieved",
-                  defaultMessage: " Achieved",
+                  id: 'alm.profile.skills.achieved',
+                  defaultMessage: ' Achieved',
                 })}
               </div>
             );
@@ -547,8 +560,8 @@ const ALMSkillComponent = () => {
                     key={id}
                     className={styles.skillBox}
                     tabIndex={0}
-                    id={"skill-" + id}
-                    aria-labelledby={"skillName-" + id}
+                    id={'skill-' + id}
+                    aria-labelledby={'skillName-' + id}
                     role="group"
                     onMouseLeave={(event: any) => {
                       removeFocus(event);
@@ -557,7 +570,7 @@ const ALMSkillComponent = () => {
                     <div className={styles.skillName} aria-hidden={true}>
                       {skillInterest.skill.name}
                     </div>
-                    <div className={styles.srOnly} id={"skillName-" + id}>
+                    <div className={styles.srOnly} id={'skillName-' + id}>
                       {getSkillToolTip(skillInterest)}
                     </div>
                     <div className={styles.removeSkillContainer}>
@@ -567,12 +580,12 @@ const ALMSkillComponent = () => {
                         }}
                         className={styles.removeInterestButton}
                         aria-label={formatMessage({
-                          id: "alm.profile.skills.removeInterest",
-                          defaultMessage: "Remove from My interests",
+                          id: 'alm.profile.skills.removeInterest',
+                          defaultMessage: 'Remove from My interests',
                         })}
                         title={formatMessage({
-                          id: "alm.profile.skills.removeInterest",
-                          defaultMessage: "Remove from My interests",
+                          id: 'alm.profile.skills.removeInterest',
+                          defaultMessage: 'Remove from My interests',
                         })}
                       >
                         <Close />
@@ -586,13 +599,13 @@ const ALMSkillComponent = () => {
         )}
         {!showLoader &&
           noSkillInterestPresent() &&
-          getNoSkillSection("alm.profile.skills.noSkillInterest")}
+          getNoSkillSection('alm.profile.skills.noSkillInterest')}
         {hasMoreItems && (
           <>
             {getButton(
               styles.showMoreButton,
-              "alm.profile.skills.viewMore",
-              "View more",
+              'alm.profile.skills.viewMore',
+              'View more',
               loadMoreUserSkillInterestHandler,
               true
             )}
@@ -639,7 +652,7 @@ const ALMSkillComponent = () => {
       (iframeRef.current as any).contentWindow.document;
     iframeDoc.open();
     iframeDoc.write(
-      `<!DOCTYPE html><html style="${getAttrStyle("html")}"><head></head><body style='margin:0'><div id='${EXTERNAL_SKILL_IFRAME_ID}'></div></body></html>`
+      `<!DOCTYPE html><html style="${getAttrStyle('html')}"><head></head><body style='margin:0'><div id='${EXTERNAL_SKILL_IFRAME_ID}'></div></body></html>`
     );
     iframeDoc.close();
     return iframeDoc;
@@ -674,8 +687,8 @@ const ALMSkillComponent = () => {
             autoComplete="off"
             onKeyUp={handleSearchInput}
             onChange={onChangeHandler}
-            placeholder={GetTranslation("alm.skillSearchPlaceholder", true)}
-            aria-label={GetTranslation("alm.skillSearchPlaceholder", true)}
+            placeholder={GetTranslation('alm.skillSearchPlaceholder', true)}
+            aria-label={GetTranslation('alm.skillSearchPlaceholder', true)}
             value={searchString}
           />
           <span className={styles.searchIcon}>
@@ -724,12 +737,12 @@ const ALMSkillComponent = () => {
         {hasMoreSkills &&
           getButton(
             styles.showMoreButton,
-            "alm.profile.skills.exploreMore",
-            "Explore more",
+            'alm.profile.skills.exploreMore',
+            'Explore more',
             loadMoreSkillsHandler,
             true
           )}
-        {!showLoader && noSkillPresent() && getNoSkillSection("alm.profile.skills.noSkill")}
+        {!showLoader && noSkillPresent() && getNoSkillSection('alm.profile.skills.noSkill')}
       </>
     );
   };
@@ -739,7 +752,6 @@ const ALMSkillComponent = () => {
       loadExternalSkillFrame();
     }
   }, [iframeLoaded]);
-
   const getExternalSkillUpdateSection = () => {
     updateFrameLoaded(true);
     return (
@@ -778,24 +790,23 @@ const ALMSkillComponent = () => {
   const showAddInterestButton = () => {
     return !isPrlEnabled && showAddInterest;
   };
-
   const getActionButtons = () => {
     return (
       <>
         <div className={isViewMode() ? styles.actionButtonArea : styles.editActionButtonArea}>
           {isViewMode() && (
             <>
-              {getButton(
+              {showHomePageLink && getButton(
                 `${ALM_BUTTON} ${styles.secondaryButton} ${styles.actionButton}`,
-                "alm.profile.skills.goToHome",
-                "Go to Home",
+                'alm.profile.skills.goToHome',
+                'Go to Home',
                 goToHomeHandler
               )}
               {showAddInterestButton() &&
                 getButton(
                   `${ALM_BUTTON} ${PRIMARY} ${styles.actionButton}`,
-                  "alm.profile.skills.addInterest",
-                  "Add Interest",
+                  'alm.profile.skills.addInterest',
+                  'Add Interest',
                   editSkillInterestHandler
                 )}
             </>
@@ -803,16 +814,16 @@ const ALMSkillComponent = () => {
           {isUpdateMode() &&
             getButton(
               `${ALM_BUTTON} ${styles.secondaryButton} ${styles.editActionButton}`,
-              "back",
-              "Back",
+              'back',
+              'Back',
               loadDefaultState
             )}
           {!isViewMode() && (
             <>
               {getButton(
                 `${ALM_BUTTON} ${PRIMARY} ${styles.editActionButton}`,
-                "add",
-                "Add",
+                'add',
+                'Add',
                 saveSkillInterest
               )}
             </>
@@ -825,7 +836,7 @@ const ALMSkillComponent = () => {
   const showInterestHeader = () => {
     return (
       <div className={styles.skillHeading}>
-        {GetTranslation("alm.community.board.skills", true)}
+        {GetTranslation('alm.community.board.skills', true)}
       </div>
     );
   };
@@ -841,7 +852,7 @@ const ALMSkillComponent = () => {
   return (
     <>
       <ALMErrorBoundary>
-        <Provider theme={lightTheme} colorScheme={"light"}>
+        <Provider theme={lightTheme} colorScheme={'light'}>
           <section id="skills-section" className={styles.skillsArea}>
             {showLoader && <ALMLoader classes={styles.primeLoaderWrapper} />}
             {isPrlEnabled && getPageHeading()}

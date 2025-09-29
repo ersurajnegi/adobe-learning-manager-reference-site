@@ -1,34 +1,44 @@
-import { useEffect, useState } from "react";
-import styles from "./ALMLeaderboard.module.css";
-import { useLeaderboard } from "../../../hooks/widgets/leaderboard/useLeaderboard";
-import { getALMAccount, getALMObject, getWidgetConfig } from "../../../utils/global";
-import { PrimeUser } from "../../../models";
+import { useEffect, useState } from 'react';
+import styles from './ALMLeaderboard.module.css';
+import { useLeaderboard } from '../../../hooks/widgets/leaderboard/useLeaderboard';
+import { getALMAccount, getALMConfig, getALMObject, getWidgetConfig } from '../../../utils/global';
+import { PrimeUser } from '../../../models';
 import {
   GetTranslation,
   GetTranslationReplaced,
   GetTranslationsReplaced,
-} from "../../../utils/translationService";
+} from '../../../utils/translationService';
 import {
   BRONZE_LEVEL_SVG,
   GOLD_LEVEL_SVG,
   EMPTY_STATE_CARD,
   PLATINUM_LEVEL_SVG,
   SILVER_LEVEL_SVG,
-} from "../../../utils/inline_svg";
-import {
-  CARD_HEIGHT,
-  CARD_WIDTH_EXCLUDING_PADDING,
-  WIDGET_HEIGHT,
-} from "../../../utils/widgets/common";
-import { ALMErrorBoundary } from "../../Common/ALMErrorBoundary";
+} from '../../../utils/inline_svg';
+import { CARD_HEIGHT } from '../../../utils/widgets/common';
+import { getIsCustomPage } from '../../../utils/widgets/utils';
+import { useUserContext } from '../../../contextProviders/userContextProvider';
+import ALMStripWidgetHeader from '../../CustomPages/ALMStripWidgetHeader/ALMStripWidgetHeader';
+import { useWidgetLayout } from '../../../hooks/widgets/useWidgetLayout';
+import { ALMNoAccessContainer } from '../../CustomPages/ALMNoAccessContainer';
+import ALMWidgetLoader from '../../CustomPages/ALMWidgetLoader/ALMWidgetLoader';
+import ALMWidgetInspectMode from '../../CustomPages/ALMWidgetInspectMode/ALMWidgetInspectMode';
+import { useWidgetInspectMode } from '../../../hooks/customPages/useALMInspectMode';
 
 const MAX_NUM_COMPETITORS = 5;
-const ALMLeaderboard = (props: any) => {
-  const { widget, doRefresh, user } = props;
-  const { getCompetitors } = useLeaderboard();
 
-  const cardWidth = `${CARD_WIDTH_EXCLUDING_PADDING}px`;
-  const leaderboardStr = GetTranslation("leaderboard", true);
+const ALMLeaderboard = (props: any) => {
+  const { widget, doRefresh, disableLinks = false, isInspectMode = false } = props;
+  const { user } = useUserContext() || {};
+  const isCustomPage = getIsCustomPage();
+
+  if (!user?.gamificationEnabled) {
+    return isCustomPage ? <ALMNoAccessContainer /> : null;
+  }
+
+  const { getCompetitors, fetchingData } = useLeaderboard();
+  const { containerWidth, widgetId, sectionRef } = useWidgetLayout({ widget });
+  const leaderboardStr = GetTranslation('leaderboard', true);
   const currUser = user;
 
   const initialLevelState: {
@@ -40,11 +50,11 @@ const ALMLeaderboard = (props: any) => {
     previousLevelStr: string;
   } = {
     progressPercent: 0,
-    nextLevelStr: "",
+    nextLevelStr: '',
     pointsAwayFromNextLevel: 0,
-    pointsAwayFromNextLevelText: "",
+    pointsAwayFromNextLevelText: '',
     previousLevelImage: null,
-    previousLevelStr: "",
+    previousLevelStr: '',
   };
   const [users, setUsers] = useState<PrimeUser[]>();
   const [showFirstTimeView, setShowFirstTimeView] = useState(false);
@@ -52,10 +62,15 @@ const ALMLeaderboard = (props: any) => {
   const [allLevelsAchieved, setAllLevelsAchieved] = useState(false);
   const [level, setLevel] = useState(initialLevelState);
   const [allCompetitorsHaveZeroPoints, setAllCompetitorsHaveZeroPoints] = useState(false);
-  const showExploreButton = !isLeaderboardLinkDisabled() && !allCompetitorsHaveZeroPoints;
+  const isMobileApp = getALMConfig().learnerMobileApp;
+  const showExploreButton = !(
+    isMobileApp ||
+    isLeaderboardLinkDisabled() ||
+    allCompetitorsHaveZeroPoints
+  );
 
   useEffect(() => {
-    widget.attributes!.heading = GetTranslation("text.skipToLeaderboard", true);
+    widget.attributes!.heading = GetTranslation('text.skipToLeaderboard', true);
     computeCompetitorsList();
   }, []);
 
@@ -96,13 +111,13 @@ const ALMLeaderboard = (props: any) => {
     const numLevels = gamificationLevels.length;
     const highestLevel = gamificationLevels[numLevels - 1];
     let firstTimeView = false;
-    let nextLevelName = "";
+    let nextLevelName = '';
     let prevLevelImg = null;
-    let prevLevelStr = "";
-    let nextLevelStr = "";
+    let prevLevelStr = '';
+    let nextLevelStr = '';
     if (points >= highestLevel.points) {
       setAllLevelsAchieved(true);
-      prevLevelStr = GetTranslation("lb.platinum");
+      prevLevelStr = GetTranslation('lb.platinum');
       return;
     }
     for (let i = 0; i < numLevels; i++) {
@@ -112,26 +127,26 @@ const ALMLeaderboard = (props: any) => {
         switch (i) {
           case 0:
             firstTimeView = true;
-            nextLevelStr = GetTranslation("lb.bronze");
+            nextLevelStr = GetTranslation('lb.bronze');
             break;
           case 1:
             prevLevelImg = BRONZE_LEVEL_SVG();
-            prevLevelStr = GetTranslation("lb.bronze");
-            nextLevelStr = GetTranslation("lb.silver");
+            prevLevelStr = GetTranslation('lb.bronze');
+            nextLevelStr = GetTranslation('lb.silver');
             break;
           case 2:
             prevLevelImg = SILVER_LEVEL_SVG();
-            prevLevelStr = GetTranslation("lb.silver");
-            nextLevelStr = GetTranslation("lb.gold");
+            prevLevelStr = GetTranslation('lb.silver');
+            nextLevelStr = GetTranslation('lb.gold');
             break;
           case 3:
             prevLevelImg = GOLD_LEVEL_SVG();
-            prevLevelStr = GetTranslation("lb.gold");
-            nextLevelStr = GetTranslation("lb.platinum");
+            prevLevelStr = GetTranslation('lb.gold');
+            nextLevelStr = GetTranslation('lb.platinum');
             break;
         }
         const progressPercent = (points / nextLevelPoints) * 100;
-        const pointsAwayFromNextLevelText = GetTranslationsReplaced("lb.noLevel.pointsAway", {
+        const pointsAwayFromNextLevelText = GetTranslationsReplaced('lb.noLevel.pointsAway', {
           x: nextLevelPoints - points,
           level: nextLevelStr,
         });
@@ -149,21 +164,25 @@ const ALMLeaderboard = (props: any) => {
     }
   }
 
+  const shouldAllowNavigation = () => {
+    return !isLeaderboardLinkDisabled() && !disableLinks;
+  };
+
   function isLeaderboardLinkDisabled() {
     const config = getWidgetConfig();
     return config?.disableLinks || config?.disableLeaderBoardWidgetLink;
   }
 
   function handleExploreClick() {
-    if (!isLeaderboardLinkDisabled()) {
+    if (shouldAllowNavigation()) {
       getALMObject().navigateToLeaderboardPage();
     }
   }
 
   const renderProgressBar = () => {
     const progressPercentStr = GetTranslationReplaced(
-      "progessPercent",
-      level.progressPercent ? Math.floor(level.progressPercent).toString() : "0"
+      'progessPercent',
+      level.progressPercent ? Math.floor(level.progressPercent).toString() : '0'
     );
     return (
       <div
@@ -176,7 +195,7 @@ const ALMLeaderboard = (props: any) => {
           className={styles.leaderboardProgressPercent}
           style={{
             width: `${level.progressPercent}%`,
-            borderRadius: "8px",
+            borderRadius: '8px',
           }}
         ></div>
       </div>
@@ -187,15 +206,13 @@ const ALMLeaderboard = (props: any) => {
     return (
       <>
         <div className={styles.beginnerState}>
-          {pointsEarned === 0 ? GetTranslation("lb.getStarted") : GetTranslation("lb.keepGoing")}
+          {pointsEarned === 0 ? GetTranslation('lb.getStarted') : GetTranslation('lb.keepGoing')}
           <div className={styles.pointsText}>
-            {GetTranslation("lb.yourPoints")}
+            {GetTranslation('lb.yourPoints')}
             <span className={styles.boldText}>{pointsEarned}</span>
           </div>
           {renderProgressBar()}
-          <div className={styles.beginnerStateTextContainer}>
-            {level.pointsAwayFromNextLevelText}
-          </div>
+          <div>{level.pointsAwayFromNextLevelText}</div>
         </div>
       </>
     );
@@ -208,8 +225,8 @@ const ALMLeaderboard = (props: any) => {
           {level.previousLevelImage}
         </div>
         <div className={styles.levelProgressContainer}>
-          <div data-automationid="ALMYourLevel" aria-label={GetTranslation("lb.yourLevel")}>
-            {GetTranslation("lb.yourLevel")}
+          <div data-automationid="ALMYourLevel" aria-label={GetTranslation('lb.yourLevel')}>
+            {GetTranslation('lb.yourLevel')}
           </div>
           <div
             className={`${styles.boldText} ${styles.currentLevel}`}
@@ -221,17 +238,17 @@ const ALMLeaderboard = (props: any) => {
           </div>
           {renderProgressBar()}
           <div
-            aria-label={`${GetTranslationsReplaced("lb.points", {
+            aria-label={`${GetTranslationsReplaced('lb.points', {
               x: level.pointsAwayFromNextLevel,
-            })}${GetTranslation("lb.pointsAway")}${level.nextLevelStr}`}
+            })}${GetTranslation('lb.pointsAway')}${level.nextLevelStr}`}
             data-automationid="ALMPointsToNextLevelText"
           >
             <span className={styles.boldText}>
-              {GetTranslationsReplaced("lb.points", {
+              {GetTranslationsReplaced('lb.points', {
                 x: level.pointsAwayFromNextLevel,
               })}
             </span>
-            {GetTranslation("lb.pointsAway")} {level.nextLevelStr}
+            {GetTranslation('lb.pointsAway')} {level.nextLevelStr}
           </div>
         </div>
       </>
@@ -239,8 +256,8 @@ const ALMLeaderboard = (props: any) => {
   };
 
   const renderAllLevelsAchievedView = () => {
-    const allLevelsAchievedStr = GetTranslation("lb.allLevelsAchieved");
-    const yourPointsStr = GetTranslation("lb.yourPoints");
+    const allLevelsAchievedStr = GetTranslation('lb.allLevelsAchieved');
+    const yourPointsStr = GetTranslation('lb.yourPoints');
     return (
       <>
         <div
@@ -278,7 +295,7 @@ const ALMLeaderboard = (props: any) => {
           <div aria-label={`${yourPointsStr} ${pointsEarned}`}>
             <span className={styles.subtleText}>{yourPointsStr} </span>
             <span className={styles.boldText} aria-hidden="true">
-              {" "}
+              {' '}
               {pointsEarned}
             </span>
           </div>
@@ -301,7 +318,7 @@ const ALMLeaderboard = (props: any) => {
               return (
                 <div
                   key={index}
-                  className={`${styles.row} ${isCurrentUser ? `${styles.boldText}` : ""}`}
+                  className={`${styles.row} ${isCurrentUser ? `${styles.boldText}` : ''}`}
                 >
                   <div
                     className={styles.leftColumn}
@@ -310,11 +327,11 @@ const ALMLeaderboard = (props: any) => {
                     title={name}
                   >
                     {name}
-                    {isCurrentUser ? ` (${GetTranslation("lb.you")})` : ""}
+                    {isCurrentUser ? ` (${GetTranslation('lb.you')})` : ''}
                   </div>
                   <div
                     className={`${styles.rightColumn} ${styles.competitorsPoints}`}
-                    aria-label={`${GetTranslationsReplaced("lb.points", {
+                    aria-label={`${GetTranslationsReplaced('lb.points', {
                       x: pointsEarned,
                     })},`}
                     data-automationid={`ALMUserPoints${name}`}
@@ -335,21 +352,21 @@ const ALMLeaderboard = (props: any) => {
             </div>
             <div
               data-automationid="ALMLbLeadWayText"
-              aria-label={GetTranslation("lb.leadWay")}
+              aria-label={GetTranslation('lb.leadWay')}
               className={styles.subtleText}
             >
-              {GetTranslation("lb.leadWay")}
+              {GetTranslation('lb.leadWay')}
             </div>
             <button
               data-automationid="ALMExploreLeaderboardButton"
-              aria-label={GetTranslation("lb.explore", true)}
+              aria-label={GetTranslation('lb.explore', true)}
               onClick={() => handleExploreClick()}
               className={`${styles.exploreButton} ${styles.boldText} ${styles.exploreLeaderboardtext}`}
               style={{
-                pointerEvents: isLeaderboardLinkDisabled() ? "none" : "auto",
+                pointerEvents: shouldAllowNavigation() ? 'auto' : 'none',
               }}
             >
-              {GetTranslation("lb.explore", true)}
+              {GetTranslation('lb.explore', true)}
             </button>
           </div>
         )}
@@ -369,46 +386,88 @@ const ALMLeaderboard = (props: any) => {
   const renderLeaderboard = () => {
     return (
       <section
-        style={{ width: cardWidth, height: `${CARD_HEIGHT}px` }}
+        style={{ width: `${containerWidth}px`, height: `${CARD_HEIGHT}px` }}
         className={styles.lbWidgetContainer}
         data-automationid="ALMLeaderboardWidget"
       >
-        <div className={styles.levelContainer} data-automationid="ALMLeaderboardLevelContainer">
-          {levelToRender()}
-        </div>
-        {renderCompetitorsList()}
+        {fetchingData ? (
+          <div className={styles.loadingContainer}>
+            <ALMWidgetLoader />
+          </div>
+        ) : (
+          <>
+            <div className={styles.levelContainer} data-automationid="ALMLeaderboardLevelContainer">
+              {levelToRender()}
+            </div>
+            {renderCompetitorsList()}
+          </>
+        )}
       </section>
     );
   };
 
+  const heading = GetTranslation(`${widgetId}.title`);
+  const widgetDescription = GetTranslation(`${widgetId}.description`);
+  const { isHovered, widgetContainerWidth, widgetContainerHeight, changeHoverState } =
+    useWidgetInspectMode({
+      sectionRef,
+    });
+
   return (
-    <div style={{ width: cardWidth, height: `${WIDGET_HEIGHT}px` }}>
-      <div className={styles.headerContainer}>
-        <h2
-          id="header"
-          data-automationid="leaderboardHeader"
-          title={leaderboardStr}
-          className={`${styles.header} `}
-          data-skip-link-target={widget.layoutAttributes?.id}
-          tabIndex={0}
-        >
-          {leaderboardStr}
-        </h2>
-        {showExploreButton && (
-          <button
-            className={styles.exploreButton}
-            onClick={handleExploreClick}
-            data-automationid={`social-explore-button`}
-            style={{
-              pointerEvents: isLeaderboardLinkDisabled() ? "none" : "auto",
-            }}
-          >
-            {GetTranslation("alm.text.explore")}
-          </button>
-        )}
+    <section
+      id={widgetId}
+      className={styles.container}
+      ref={isCustomPage ? sectionRef : undefined}
+      onMouseEnter={changeHoverState}
+      onMouseLeave={changeHoverState}
+    >
+      {isCustomPage && isInspectMode && isHovered && (
+        <ALMWidgetInspectMode
+          widget={widget}
+          widgetWidth={widgetContainerWidth}
+          widgetHeight={widgetContainerHeight}
+        />
+      )}
+      <div style={{ width: `${containerWidth}px` }}>
+        <div className={styles.headerContainer}>
+          {isCustomPage ? (
+            <ALMStripWidgetHeader
+              heading={heading}
+              widgetId={widgetId}
+              widgetDescription={widgetDescription}
+              isLeftNavIconDisabled={true}
+              isRightNavIconDisabled={true}
+              rollAPage={() => {}}
+              showNavIcons={false}
+            />
+          ) : (
+            <h2
+              id="header"
+              data-automationid="leaderboardHeader"
+              title={leaderboardStr}
+              className={`${styles.header} `}
+              data-skip-link-target={widgetId}
+              tabIndex={0}
+            >
+              {leaderboardStr}
+            </h2>
+          )}
+          {showExploreButton && (
+            <button
+              className={`${styles.exploreButton} ${allCompetitorsHaveZeroPoints ? '' : styles.explorePosition}`}
+              onClick={handleExploreClick}
+              data-automationid={`social-explore-button`}
+              style={{
+                pointerEvents: shouldAllowNavigation() ? 'auto' : 'none',
+              }}
+            >
+              {GetTranslation('alm.text.explore')}
+            </button>
+          )}
+        </div>
+        {renderLeaderboard()}
       </div>
-      {renderLeaderboard()}
-    </div>
+    </section>
   );
 };
 

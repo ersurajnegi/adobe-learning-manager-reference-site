@@ -9,14 +9,14 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { getALMConfig, getAuthKey } from "../../../utils/global";
-import styles from "./PrimeCommunityObjectBody.module.css";
-import { useEffect, useState } from "react";
-import { useIntl } from "react-intl";
-import Question from "@spectrum-icons/workflow/Question";
-import { PrimeCommunityLinkPreview } from "../PrimeCommunityLinkPreview";
-import { PrimeCommunityPoll } from "../PrimeCommunityPoll";
-import linkifyHtml from "linkify-html";
+import { getALMConfig, getAuthKey } from '../../../utils/global';
+import styles from './PrimeCommunityObjectBody.module.css';
+import { useEffect, useState } from 'react';
+import { useIntl } from 'react-intl';
+import Question from '@spectrum-icons/workflow/Question';
+import { PrimeCommunityLinkPreview } from '../PrimeCommunityLinkPreview';
+import { PrimeCommunityPoll } from '../PrimeCommunityPoll';
+import linkifyHtml from 'linkify-html';
 
 import {
   AUDIO,
@@ -28,8 +28,8 @@ import {
   QUESTION,
   REPLY,
   VIDEO,
-} from "../../../utils/constants";
-import { FULLSCREEN_SVG, FULLSCREEN_EXIT_SVG } from "../../../utils/inline_svg";
+} from '../../../utils/constants';
+import { FULLSCREEN_SVG, FULLSCREEN_EXIT_SVG } from '../../../utils/inline_svg';
 
 const PrimeCommunityObjectBody = (props: any) => {
   const { formatMessage } = useIntl();
@@ -37,22 +37,22 @@ const PrimeCommunityObjectBody = (props: any) => {
   const isQuestionType = object.postingType === QUESTION;
   const entityType = props.type;
   const urlRegex =
-    "((http|https)://)(www.)?[a-zA-Z0-9@:%._\\+~#?&//=]{2,256}\\.[a-z]{2,6}\\b([-a-zA-Z0-9@:%._\\+~#?&//=]*)";
+    '((http|https)://)(www.)?[a-zA-Z0-9@:%._\\+~#?&//=]{2,256}\\.[a-z]{2,6}\\b([-a-zA-Z0-9@:%._\\+~#?&//=]*)';
   const csrfToken = getALMConfig().csrfToken;
 
   const formatUrl = (url: string) => {
     if (!/^https?:\/\//i.test(url)) {
-      url = "http://" + url;
+      url = 'http://' + url;
     }
     return url;
   };
 
   const isValidUrl = (input: string) => {
-    return input.match(urlRegex) || (input.indexOf(".") > -1 && !input.endsWith("."));
+    return input.match(urlRegex) || (input.indexOf('.') > -1 && !input.endsWith('.'));
   };
 
   const getFormattedDescription = (description: string) => {
-    if (description && description !== "") {
+    if (description && description !== '') {
       description = linkifyHtml(description);
       description = description.replace(
         /<a\b/g,
@@ -72,7 +72,7 @@ const PrimeCommunityObjectBody = (props: any) => {
       case REPLY:
         return getFormattedDescription(props.text);
       default:
-        return "";
+        return '';
     }
   };
   const [fullDescription, setFullDescription] = useState(getDescription());
@@ -123,12 +123,12 @@ const PrimeCommunityObjectBody = (props: any) => {
       if (element.requestFullscreen) {
         element.requestFullscreen();
       }
-      document.body.style.overflow = "hidden";
+      document.body.style.overflow = 'hidden';
     } else {
       if (document.fullscreenElement && document.exitFullscreen) {
         document.exitFullscreen();
       }
-      document.body.style.overflow = "";
+      document.body.style.overflow = '';
     }
     setIsFullScreen(!isFullScreen);
   };
@@ -136,14 +136,14 @@ const PrimeCommunityObjectBody = (props: any) => {
   const handleFullScreenChange = () => {
     if (!document.fullscreenElement) {
       setIsFullScreen(false);
-      document.body.style.overflow = "";
+      document.body.style.overflow = '';
     }
   };
 
   useEffect(() => {
-    document.addEventListener("fullscreenchange", handleFullScreenChange);
+    document.addEventListener('fullscreenchange', handleFullScreenChange);
     return () => {
-      document.removeEventListener("fullscreenchange", handleFullScreenChange);
+      document.removeEventListener('fullscreenchange', handleFullScreenChange);
     };
   }, []);
 
@@ -172,8 +172,8 @@ const PrimeCommunityObjectBody = (props: any) => {
         <div className={styles.viewMoreDiv}>
           <button className={styles.primeCommunityViewMoreButton} onClick={getTruncatedDescription}>
             {formatMessage({
-              id: "alm.community.viewMore",
-              defaultMessage: "View more",
+              id: 'alm.community.viewMore',
+              defaultMessage: 'View more',
             })}
           </button>
         </div>
@@ -223,7 +223,7 @@ const PrimeCommunityObjectBody = (props: any) => {
                   alt="primePostImage"
                 />
               </div>
-              <div className={isFullScreen ? "" : styles.primeCommunityResourceExpand}>
+              <div className={isFullScreen ? '' : styles.primeCommunityResourceExpand}>
                 <button
                   className={styles.primeCommunityResourceExpandButton}
                   onClick={handleExpandButtonClick}
@@ -250,7 +250,7 @@ const PrimeCommunityObjectBody = (props: any) => {
           )}
 
           {object.resource &&
-            ["PDF", "XLS", "PPTX", "DOC"].includes(object.resource.contentType) && (
+            ['PDF', 'XLS', 'PPTX', 'DOC'].includes(object.resource.contentType) && (
               <div className="image-box">
                 <div className="image-container">
                   <iframe

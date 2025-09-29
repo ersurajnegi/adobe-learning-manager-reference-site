@@ -9,14 +9,14 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { PrimeReplyCreationAttributes } from "../../models/PrimeModels";
-import { AnyAction, combineReducers, Reducer } from "redux";
+import { PrimeReplyCreationAttributes } from '../../models/PrimeModels';
+import { AnyAction, combineReducers, Reducer } from 'redux';
 import {
   UPDATE_REPLY_TEXT,
   LOAD_REPLIES,
   // SET_CONTENT_TYPE,
   // REMOVE_CONTENT,
-} from "../actions/social/actionTypes";
+} from '../actions/social/actionTypes';
 
 //TODO: use when comments support media
 // const contentType: Reducer<
@@ -53,23 +53,23 @@ import {
 //     AnyAction
 // > = combineReducers({ contentType, data });
 
-const state: Reducer<"ACTIVE", AnyAction> = (
-  state: "ACTIVE" | null | undefined,
+const state: Reducer<'ACTIVE', AnyAction> = (
+  state: 'ACTIVE' | null | undefined,
   action: AnyAction
 ) => {
   switch (action.type) {
     default:
-      return "ACTIVE";
+      return 'ACTIVE';
   }
 };
 const text: Reducer<string, AnyAction> = (state: string | null | undefined, action: AnyAction) => {
   switch (action.type) {
     case UPDATE_REPLY_TEXT:
-      return action.text || "";
+      return action.text || '';
     case LOAD_REPLIES:
-      return "";
+      return '';
     default:
-      return state ? state : "";
+      return state ? state : '';
   }
 };
 const reply: Reducer<PrimeReplyCreationAttributes, AnyAction> = combineReducers({

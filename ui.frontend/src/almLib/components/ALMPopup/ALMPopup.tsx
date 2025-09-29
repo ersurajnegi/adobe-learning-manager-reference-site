@@ -1,16 +1,16 @@
-import React, { useEffect, useRef } from "react";
-import styles from "./ALMPopup.module.css";
+import React, { useEffect, useRef } from 'react';
+import styles from './ALMPopup.module.css';
 import {
   DeviceTypeContextType,
   useDeviceTypeContext,
-} from "../../contextProviders/DeviceContextProvider";
-import { Flex } from "@adobe/react-spectrum";
+} from '../../contextProviders/DeviceContextProvider';
+import { Flex } from '@adobe/react-spectrum';
 
 interface ALMPopupProps {
   id: string;
-  direction?: "top" | "bottom" | "left" | "right" | "center";
-  position?: "left" | "right" | "center";
-  borderRadius?: "top" | "bottom" | "left" | "right" | "all";
+  direction?: 'top' | 'bottom' | 'left' | 'right' | 'center';
+  position?: 'left' | 'right' | 'center';
+  borderRadius?: 'top' | 'bottom' | 'left' | 'right' | 'all';
   children: React.ReactNode;
   isOpen?: boolean;
   onClose?: () => void;
@@ -22,7 +22,7 @@ export const ALMPopup: React.FC<ALMPopupProps> = ({
   id,
   direction,
   position,
-  borderRadius = "all",
+  borderRadius = 'all',
   children,
   isOpen = false,
   onClose,
@@ -53,11 +53,11 @@ export const ALMPopup: React.FC<ALMPopupProps> = ({
   };
 
   const getDirectionClass = (
-    direction?: "top" | "bottom" | "left" | "right" | "center",
+    direction?: 'top' | 'bottom' | 'left' | 'right' | 'center',
     deviceContext?: DeviceTypeContextType
   ) => {
     if (direction) {
-      return directionClasses[direction] || "";
+      return directionClasses[direction] || '';
     } else {
       if (deviceContext?.isDesktop || deviceContext?.isTablet) {
         return styles.almDialogCenter;
@@ -68,13 +68,13 @@ export const ALMPopup: React.FC<ALMPopupProps> = ({
   };
 
   const getBorderRadiusClass = (borderRadius: string) => {
-    return borderRadiusClasses[borderRadius] || "";
+    return borderRadiusClasses[borderRadius] || '';
   };
 
   const borderRadiusClass = getBorderRadiusClass(borderRadius);
   const directionClass = getDirectionClass(direction, deviceContext);
 
-  const CENTER_POSITION = "25%";
+  const CENTER_POSITION = '25%';
   const POPUP_OFFSET = 24;
 
   const getPositionStyles = (
@@ -84,22 +84,22 @@ export const ALMPopup: React.FC<ALMPopupProps> = ({
     popupHeight: number
   ) => {
     const baseStyles = {
-      right: position === "right" ? "0px" : "auto",
-      left: position === "left" ? "0px" : position === "center" ? CENTER_POSITION : "auto",
+      right: position === 'right' ? '0px' : 'auto',
+      left: position === 'left' ? '0px' : position === 'center' ? CENTER_POSITION : 'auto',
     };
 
-    if (direction === "top") {
+    if (direction === 'top') {
       return {
         ...baseStyles,
         top: `${triggerRect.top - popupHeight - POPUP_OFFSET}px`,
-        bottom: "auto",
+        bottom: 'auto',
       };
     }
 
     return {
       ...baseStyles,
       bottom: `${triggerRect.bottom + popupHeight + POPUP_OFFSET}px`,
-      top: "auto",
+      top: 'auto',
     };
   };
 
@@ -109,7 +109,7 @@ export const ALMPopup: React.FC<ALMPopupProps> = ({
       const popup = document.getElementById(id);
       const trigger = triggerRef.current;
       const triggerRect =
-        trigger.closest(".alm-popup-almPopupContent")?.getBoundingClientRect() ||
+        trigger.closest('.alm-popup-almPopupContent')?.getBoundingClientRect() ||
         trigger.getBoundingClientRect();
 
       if (!popup) return;
@@ -136,11 +136,11 @@ export const ALMPopup: React.FC<ALMPopupProps> = ({
 
     // Only add the event listener if the popup is open
     if (isOpen) {
-      document.addEventListener("mousedown", handleClickOutside);
+      document.addEventListener('mousedown', handleClickOutside);
     }
 
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener('mousedown', handleClickOutside);
     };
   }, [isOpen, onClose, triggerRef, closeOnClickOutside]);
 
@@ -153,7 +153,7 @@ export const ALMPopup: React.FC<ALMPopupProps> = ({
       ref={popupRef}
       className={`${styles.almPopup} ${directionClass} ${borderRadiusClass}`}
     >
-      <Flex direction={"column"} gap={"size-100"}>
+      <Flex direction={'column'} gap={'size-100'}>
         {children}
       </Flex>
     </div>
@@ -161,7 +161,7 @@ export const ALMPopup: React.FC<ALMPopupProps> = ({
 };
 
 export const ALMPopupContent: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <Flex UNSAFE_className={styles.almPopupContent} direction={"column"} gap={"size-100"}>
+  <Flex UNSAFE_className={styles.almPopupContent} direction={'column'} gap={'size-100'}>
     {children}
   </Flex>
 );

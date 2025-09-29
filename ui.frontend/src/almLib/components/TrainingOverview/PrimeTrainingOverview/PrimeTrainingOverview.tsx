@@ -9,21 +9,21 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import React from "react";
+import React from 'react';
 import {
   PrimeDiscussionPost,
   PrimeLearningObject,
   PrimeLearningObjectResource,
   PrimeNote,
-} from "../../../models/PrimeModels";
-import { getCoursesInsideFlexLP, hasFlexibleChildLP } from "../../../utils/hooks";
-import { PrimeCourseItemContainer } from "../PrimeCourseItemContainer";
-import { PrimeLPItemContainer } from "../PrimeLPItemContainer";
-import { checkIsTrainingLocked } from "../../../utils/overview";
-import { useUserContext } from "../../../contextProviders/userContextProvider";
+} from '../../../models/PrimeModels';
+import { getCoursesInsideFlexLP, hasFlexibleChildLP } from '../../../utils/hooks';
+import { PrimeCourseItemContainer } from '../PrimeCourseItemContainer';
+import { PrimeLPItemContainer } from '../PrimeLPItemContainer';
+import { checkIsTrainingLocked } from '../../../utils/overview';
+import { useUserContext } from '../../../contextProviders/userContextProvider';
 
-const COURSE = "course";
-const LEARNING_PROGRAM = "learningProgram";
+const COURSE = 'course';
+const LEARNING_PROGRAM = 'learningProgram';
 const PrimeTrainingOverview: React.FC<{
   trainings: PrimeLearningObject[];
   launchPlayerHandler: Function;
@@ -111,7 +111,7 @@ const PrimeTrainingOverview: React.FC<{
     courseInstanceMap,
   } = props;
 
-  const user = useUserContext() || {};
+  const { user } = useUserContext() || {};
   const shouldConsiderPassStatus = user.account?.shouldPreReqConsiderPassStatus;
 
   const areAllCoursesSelected = (training: PrimeLearningObject) => {

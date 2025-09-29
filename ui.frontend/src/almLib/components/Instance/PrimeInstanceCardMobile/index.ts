@@ -1,1 +1,1 @@
-export { default as PrimeInstanceCardMobile } from "./PrimeInstanceCardMobile";
+export { default as PrimeInstanceCardMobile } from './PrimeInstanceCardMobile';

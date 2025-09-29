@@ -2,9 +2,10 @@
  *
  * Please Do not use this Component.
  */
-import { Provider, lightTheme } from "@adobe/react-spectrum";
-import styles from "./PrimeAuthorPage.module.css";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { Divider, Heading, Item, ListBox, Provider, lightTheme } from '@adobe/react-spectrum';
+import styles from './PrimeAuthorPage.module.css';
+import layoutStyles from '../Catalog/PrimeCatalogContainer/PrimeCatalogContainer.module.css';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import {
   TILE_VIEW,
   LIST_VIEW,
@@ -13,13 +14,13 @@ import {
   AUTHOR_NAME,
   INTERNAL_STR,
   EXTERNAL_STR,
-} from "../../utils/constants";
-import { DEFAULT_USER_SVG } from "../../utils/inline_svg";
-import { PrimeTrainingList } from "../Catalog/PrimeTrainingList";
-import { useIntl } from "react-intl";
-import { useLoadMore } from "../../hooks";
-import { BACK_BUTTON_ICON } from "../../utils/inline_svg";
-import { useAuthor } from "../../hooks/author";
+} from '../../utils/constants';
+import { DEFAULT_USER_SVG } from '../../utils/inline_svg';
+import { PrimeTrainingList } from '../Catalog/PrimeTrainingList';
+import { useIntl } from 'react-intl';
+import { useLoadMore } from '../../hooks';
+import { BACK_BUTTON_ICON } from '../../utils/inline_svg';
+import { useAuthor } from '../../hooks/author';
 import {
   containsSubstr,
   customEncode,
@@ -29,38 +30,52 @@ import {
   getQueryParamsFromUrl,
   navigateToLo,
   setTrainingsLayout,
-} from "../../utils/global";
-import { PrimeTrainingCardV2 } from "../Catalog/PrimeTrainingCardV2";
-import { GetTranslation } from "../../utils/translationService";
-import { PrimeAccount, PrimeLearningObject } from "../../models";
-import { ALMCustomPicker } from "../Common/ALMCustomPicker";
-import { ALMLoader } from "../Common/ALMLoader";
+} from '../../utils/global';
+import { PrimeTrainingCardV2 } from '../Catalog/PrimeTrainingCardV2';
+import { GetTranslation } from '../../utils/translationService';
+import { PrimeAccount, PrimeLearningObject } from '../../models';
+import { ALMCustomPicker } from '../Common/ALMCustomPicker';
+import { ALMLoader } from '../Common/ALMLoader';
 import {
   canShowPrice,
   launchPlayerHandler,
-} from "../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper";
-import { showEffectivenessIndex, showRating } from "../Widgets/ALMPrimeStrip/ALMPrimeStrip.helper";
-import ViewList from "@spectrum-icons/workflow/ViewList";
-import ClassicGridView from "@spectrum-icons/workflow/ClassicGridView";
-import { PrimeFeedbackWrapper } from "../ALMFeedback";
-import { useFeedback } from "../../hooks/feedback";
-import { ALMGoToTop } from "../ALMGoToTop";
-import { useUserContext } from "../../contextProviders/userContextProvider";
-import { getInitialView } from "../../utils/catalog";
+} from '../Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper';
+import { showEffectivenessIndex, showRating } from '../Widgets/ALMPrimeStrip/ALMPrimeStrip.helper';
+import ViewList from '@spectrum-icons/workflow/ViewList';
+import ClassicGridView from '@spectrum-icons/workflow/ClassicGridView';
+import SortOrderDown from '@spectrum-icons/workflow/SortOrderDown';
+import { PrimeFeedbackWrapper } from '../ALMFeedback';
+import { useFeedback } from '../../hooks/feedback';
+import { ALMGoToTop } from '../ALMGoToTop';
+import { useUserContext } from '../../contextProviders/userContextProvider';
+import { getInitialView } from '../../utils/catalog';
+import { useDeviceTypeContext } from '../../contextProviders/DeviceContextProvider';
+import { useDialog } from '../../contextProviders/ALMDialogContextProvider';
+import { ALMDialog, ALMDialogHeader } from '../ALMDialog';
 
 const PrimeAuthorPage = (props: any) => {
   const config = getALMConfig();
   const authorPath = config.authorPath;
 
-  const pathParams = getPathParams(authorPath, [AUTHOR_ID_STR]);
-  const queryParam = getQueryParamsFromUrl();
-  const authorId = customEncode(
-    containsSubstr(pathParams[AUTHOR_ID_STR], "?")
-      ? pathParams[AUTHOR_ID_STR].split("?")[0]
-      : pathParams[AUTHOR_ID_STR]
-  );
-  const authorType = queryParam[IS_LEGACY_AUTHOR] ? EXTERNAL_STR : INTERNAL_STR;
-  const authorName = queryParam[AUTHOR_NAME];
+  // Use props if available, else fallback to params
+  let { authorId, authorName, isLegacyAuthor } = props;
+
+  if (!(authorId && authorName && isLegacyAuthor)) {
+    const pathParams = getPathParams(authorPath, [AUTHOR_ID_STR]);
+    const queryParam = getQueryParamsFromUrl();
+    if (!authorId) {
+      authorId = containsSubstr(pathParams[AUTHOR_ID_STR], '?')
+        ? pathParams[AUTHOR_ID_STR].split('?')[0]
+        : pathParams[AUTHOR_ID_STR];
+    }
+    if (!authorName) {
+      authorName = queryParam[AUTHOR_NAME];
+    }
+    if (typeof isLegacyAuthor === 'undefined') {
+      isLegacyAuthor = queryParam[IS_LEGACY_AUTHOR];
+    }
+  }
+  const authorType = isLegacyAuthor ? EXTERNAL_STR : INTERNAL_STR;
   const {
     trainings,
     totalTrainings,
@@ -71,6 +86,8 @@ const PrimeAuthorPage = (props: any) => {
     fetchTrainings,
     authorDetails,
     isLoading,
+    addBookmarkHandler,
+    removeBookmarkHandler,
   } = useAuthor(authorId, authorType);
   const {
     feedbackTrainingId,
@@ -89,7 +106,7 @@ const PrimeAuthorPage = (props: any) => {
     callback: loadMoreTraining,
     elementRef,
   });
-  const user = useUserContext() || {};
+  const { user } = useUserContext() || {};
   const account = user?.account as PrimeAccount;
   const { formatMessage } = useIntl();
   const isAuthorExternal = authorType === EXTERNAL_STR;
@@ -105,18 +122,20 @@ const PrimeAuthorPage = (props: any) => {
     navigateToLo(training);
   };
   const sortByDropdown = [
-    { id: "-date", name: GetTranslation("alm.picker.sort.recentlyPublished") },
-    { id: "name", name: GetTranslation("alm.picker.sort.nameAZ") },
-    { id: "-name", name: GetTranslation("alm.picker.sort.nameZA") },
+    { id: '-date', name: GetTranslation('alm.picker.sort.recentlyPublished') },
+    { id: 'name', name: GetTranslation('alm.picker.sort.nameAZ') },
+    { id: '-name', name: GetTranslation('alm.picker.sort.nameZA') },
   ];
   const [selectedOptionId, setSelectedOptionId] = useState(sortByDropdown[0].id);
+  const deviceContext = useDeviceTypeContext();
+  const { isOpen, openDialog, closeDialog } = useDialog();
 
   const handleOptionSelected = (selectedOption: string) => {
     setSelectedOptionId(selectedOption);
     fetchTrainings(selectedOption);
   };
-  const gridButtonTitle = useMemo(() => GetTranslation("alm.grid.view.aria", true), []);
-  const listButtonTitle = useMemo(() => GetTranslation("alm.list.view.aria", true), []);
+  const gridButtonTitle = useMemo(() => GetTranslation('alm.grid.view.aria', true), []);
+  const listButtonTitle = useMemo(() => GetTranslation('alm.list.view.aria', true), []);
 
   const listHtml = trainings?.length ? (
     <ul className={isListView() ? styles.primeTrainingsList : styles.primeTrainingsCards}>
@@ -147,6 +166,9 @@ const PrimeAuthorPage = (props: any) => {
                 handlePlayerLaunch={launchPlayerHandler}
                 handleLoNameClick={() => navigateToLOPage(training)}
                 handleL1FeedbackLaunch={handleL1FeedbackLaunch}
+                handleAddBookmark={addBookmarkHandler}
+                handleRemoveBookmark={removeBookmarkHandler}
+                isAuthorPage={true}
               ></PrimeTrainingCardV2>
             </div>
           </li>
@@ -155,7 +177,7 @@ const PrimeAuthorPage = (props: any) => {
     </ul>
   ) : (
     !isLoading && (
-      <p className={styles.noResults}>{formatMessage({ id: "alm.catalog.no.result" })}</p>
+      <p className={styles.noResults}>{formatMessage({ id: 'alm.catalog.no.result' })}</p>
     )
   );
   const getAuthorImage = () => {
@@ -170,7 +192,7 @@ const PrimeAuthorPage = (props: any) => {
       <img
         className={styles.avatar}
         src={authorDetails.avatarUrl}
-        alt={GetTranslation("author.avatar.text")}
+        alt={GetTranslation('author.avatar.text')}
       />
     );
   };
@@ -203,11 +225,11 @@ const PrimeAuthorPage = (props: any) => {
             >
               <div
                 className={styles.backIcon}
-                aria-label={GetTranslation("cpw.back.button.aria.label")}
+                aria-label={GetTranslation('cpw.back.button.aria.label')}
               >
                 {BACK_BUTTON_ICON()}
               </div>
-              {formatMessage({ id: "alm.author.back.label" })}
+              {formatMessage({ id: 'alm.author.back.label' })}
             </button>
           </div>
           <div className={styles.authorDetails} data-automationid="author-details">
@@ -215,14 +237,14 @@ const PrimeAuthorPage = (props: any) => {
           </div>
           <div className={styles.about} data-automationid="trainings-note">
             <span className={styles.allLearningsHeader}>
-              {GetTranslation("alm.author.trainings.note", true)}
+              {GetTranslation('alm.author.trainings.note', true)}
             </span>
             <span
               className={styles.authorName}
               data-automationid={getAuthorName()}
               aria-label={`${formatMessage({
-                id: "alm.label.authorName",
-                defaultMessage: "Author name",
+                id: 'alm.label.authorName',
+                defaultMessage: 'Author name',
               })} ${getAuthorName()}`}
               tabIndex={0}
               data-skip="skip-target"
@@ -236,27 +258,34 @@ const PrimeAuthorPage = (props: any) => {
         </div>
         <div className={styles.authorLoContainer}>
           <div className={styles.actionsContainer}>
-            <div
-              className={styles.totalTrainingsDetails}
+            <div 
+              className={styles.totalTrainingsDetails} 
               data-automationid="total-trainings-by-author"
             >
-              {isLoading
-                ? ""
-                : formatMessage({ id: "alm.author.trainings" }, { x: totalTrainings })}
+              {deviceContext.isDesktop
+                ? (isLoading 
+                  ? '' 
+                  : formatMessage({ id: 'alm.author.trainings' }, { x: totalTrainings }))
+                : ''}
             </div>
             <div className={styles.right}>
-              <div>{formatMessage({ id: "alm.picker.sortBy" })}</div>
-              <div className={styles.picker}>
-                <ALMCustomPicker
-                  options={sortByDropdown}
-                  onOptionSelected={handleOptionSelected}
-                  defaultSelectedOptionId={selectedOptionId}
-                />
-              </div>
+              {deviceContext.isDesktop ? (
+                <>
+                  <div className={styles.sortText}>{formatMessage({ id: 'alm.picker.sortBy' })}</div>
+                  <div className={styles.picker}>
+                    <ALMCustomPicker
+                      options={sortByDropdown}
+                      onOptionSelected={handleOptionSelected}
+                      defaultSelectedOptionId={selectedOptionId}
+                    />
+                  </div>
+                </>
+              ) : null}
+
               <div className={styles.toggle}>
                 <button
                   className={`${styles.viewButton} ${
-                    view === TILE_VIEW ? styles.selectedView : ""
+                    view === TILE_VIEW ? styles.selectedView : ''
                   }`}
                   onClick={() => setTrainingsLayout(TILE_VIEW, setView)}
                   title={gridButtonTitle}
@@ -269,7 +298,7 @@ const PrimeAuthorPage = (props: any) => {
 
                 <button
                   className={`${styles.viewButton} ${
-                    view === LIST_VIEW ? styles.selectedView : ""
+                    view === LIST_VIEW ? styles.selectedView : ''
                   }`}
                   onClick={() => setTrainingsLayout(LIST_VIEW, setView)}
                   title={listButtonTitle}
@@ -280,18 +309,70 @@ const PrimeAuthorPage = (props: any) => {
                   <ViewList />
                 </button>
               </div>
+
+              {!deviceContext.isDesktop && (
+                <div className={styles.mobileCount} aria-live="polite">
+                  {isLoading ? '' : formatMessage({ id: 'alm.author.trainings' }, { x: totalTrainings })}
+                </div>
+              )}
+
+              {!deviceContext.isDesktop && (
+                <button
+                  className={layoutStyles.filterAndSortButton}
+                  onClick={() => openDialog('alm-sort-dialog')}
+                  aria-label={GetTranslation('alm.picker.sortBy')}
+                  aria-controls="alm-sort-dialog"
+                  aria-expanded={isOpen('alm-sort-dialog')}
+                >
+                  <SortOrderDown />
+                </button>
+              )}
             </div>
           </div>
+          {(deviceContext.isMobile || deviceContext.isTablet) && <Divider size="M" />}
+          {isOpen('alm-sort-dialog') && (
+            <ALMDialog
+              id="alm-sort-dialog"
+              height={30}
+              stickyPosition={true}
+              overlayClose={true}
+              borderRadius={deviceContext.isMobile ? 'top' : 'all'}
+            >
+              <ALMDialogHeader>
+                <Heading level={3} UNSAFE_className={layoutStyles.almDialogTitle}>
+                  {GetTranslation('alm.community.board.sortBy')}
+                </Heading>
+              </ALMDialogHeader>
+              <ListBox
+                selectionMode="single"
+                items={sortByDropdown}
+                selectedKeys={new Set([selectedOptionId])}
+                onSelectionChange={selected => {
+                  const selectedSort = Array.from(selected);
+                  if (selectedSort.length === 0) {
+                    closeDialog('alm-sort-dialog');
+                    return;
+                  }
+                  handleOptionSelected(selectedSort[0].toString());
+                  closeDialog('alm-sort-dialog');
+                }}
+              >
+                {(item: any) => <Item key={item.id}>{item.name}</Item>}
+              </ListBox>
+            </ALMDialog>
+          )}
 
           <div className={styles.top}>
-            <div>
+            <div className={layoutStyles.filtersAndListConatiner} data-automationid="authorListContainer">
+              <div className={`${layoutStyles.listContainer} ${layoutStyles.full}`}>
               {listHtml}
               <div
                 ref={elementRef}
                 id="load-more-trainings"
                 data-automationid="loadMoreTrainingsLoader"
               >
-                {isLoading || hasMoreItems ? <ALMLoader classes={styles.loader} /> : ""}
+                 {isLoading || hasMoreItems ? <ALMLoader classes={styles.loader} /> : ''}
+                </div>
               </div>
             </div>
           </div>

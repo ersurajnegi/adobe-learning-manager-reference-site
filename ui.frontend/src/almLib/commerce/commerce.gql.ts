@@ -10,7 +10,7 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 
-import { gql } from "@apollo/client";
+import { gql } from '@apollo/client';
 
 // export const GET_COMMERCE_TRAININGS = gql`
 //   query GetCommerceTrainings(

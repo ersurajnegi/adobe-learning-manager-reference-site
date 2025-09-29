@@ -9,42 +9,42 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { useCallback, useMemo } from "react";
-import { AlertType } from "../../common/Alert/AlertDialog";
-import { useAlert } from "../../common/Alert/useAlert";
-import APIServiceInstance from "../../common/APIService";
-import { PrimeLearningObject, PrimeLocalizationMetadata } from "../../models/PrimeModels";
+import { useCallback, useMemo } from 'react';
+import { AlertType } from '../../common/Alert/AlertDialog';
+import { useAlert } from '../../common/Alert/useAlert';
+import APIServiceInstance from '../../common/APIService';
+import { PrimeLearningObject, PrimeLocalizationMetadata } from '../../models/PrimeModels';
 import {
   getActiveInstances,
   getDefaultIntsance,
   getJobaidUrl,
   isJobaid,
   isJobaidContentTypeUrl,
-} from "../../utils/catalog";
+} from '../../utils/catalog';
 import {
   ALM_LEARNER_UPDATE_URL,
   COURSE,
   ENGLISH_LOCALE,
   LEARNING_PROGRAM,
-} from "../../utils/constants";
-import { getALMObject } from "../../utils/global";
+} from '../../utils/constants';
+import { getALMObject } from '../../utils/global';
 import {
   getEnrolledInstancesCount,
   hasSingleActiveInstance,
   isEnrolledInAutoInstance,
   useCardIcon,
-} from "../../utils/hooks";
-import { LaunchPlayer } from "../../utils/playback-utils";
-import { QueryParams } from "../../utils/restAdapter";
-import { getPreferredLocalizedMetadata, GetTranslation } from "../../utils/translationService";
-import { SendMessageToParent } from "../../utils/widgets/base/EventHandlingBase";
-import { doesLPHaveActiveInstance } from "../../utils/lo-utils";
-import { useUserContext } from "../../contextProviders/userContextProvider";
-import { clearBreadcrumbPathDetails } from "../../utils/breadcrumbUtils";
+} from '../../utils/hooks';
+import { LaunchPlayer } from '../../utils/playback-utils';
+import { QueryParams } from '../../utils/restAdapter';
+import { getPreferredLocalizedMetadata, GetTranslation } from '../../utils/translationService';
+import { SendMessageToParent } from '../../utils/widgets/base/EventHandlingBase';
+import { doesLPHaveActiveInstance } from '../../utils/lo-utils';
+import { useUserContext } from '../../contextProviders/userContextProvider';
+import { clearBreadcrumbPathDetails } from '../../utils/breadcrumbUtils';
 
 export const useTrainingCard = (training: PrimeLearningObject) => {
   const [almAlert] = useAlert();
-  const user = useUserContext() || {};
+  const { user } = useUserContext() || {};
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
   let {
     loFormat: format,
@@ -69,7 +69,7 @@ export const useTrainingCard = (training: PrimeLearningObject) => {
 
   const computedSkillsName = useMemo(() => {
     if (skillNames!?.length > 0) {
-      return skillNames?.join(", ");
+      return skillNames?.join(', ');
     }
     let tempSkillNames = new Set();
     let loSkills = skills;
@@ -87,7 +87,7 @@ export const useTrainingCard = (training: PrimeLearningObject) => {
     loSkills?.forEach(item => {
       tempSkillNames.add(item.skillLevel?.skill?.name);
     });
-    return Array.from(tempSkillNames).join(", ");
+    return Array.from(tempSkillNames).join(', ');
   }, [skillNames, skills]);
 
   const cardClickHandler = useCallback(async () => {
@@ -122,12 +122,12 @@ export const useTrainingCard = (training: PrimeLearningObject) => {
             loInstanceId: training.instances[0].id,
           };
           await APIServiceInstance.enrollToTraining(queryParam);
-          almAlert(true, GetTranslation("alm.jobaid.added", true), AlertType.success);
+          almAlert(true, GetTranslation('alm.jobaid.added', true), AlertType.success);
         }
         //if user logged in, then enroll if not already enrolled.
         //need to enroll silently here and then do the following
         if (isJobaidContentTypeUrl(training)) {
-          window.open(getJobaidUrl(training), "_blank");
+          window.open(getJobaidUrl(training), '_blank');
         } else {
           LaunchPlayer({ trainingId: training.id });
         }
@@ -171,7 +171,7 @@ export const useTrainingCard = (training: PrimeLearningObject) => {
         instancePage: true,
         type: ALM_LEARNER_UPDATE_URL,
       },
-      "*"
+      '*'
     );
     alm.navigateToInstancePage(training.id);
   }, [training, almAlert]);

@@ -9,11 +9,11 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { Button } from "@adobe/react-spectrum";
-import ChevronDown from "@spectrum-icons/workflow/ChevronDown";
-import ChevronUp from "@spectrum-icons/workflow/ChevronUp";
-import React, { useEffect, useMemo, useState } from "react";
-import { useIntl } from "react-intl";
+import { Button } from '@adobe/react-spectrum';
+import ChevronDown from '@spectrum-icons/workflow/ChevronDown';
+import ChevronUp from '@spectrum-icons/workflow/ChevronUp';
+import React, { useEffect, useMemo, useState } from 'react';
+import { useIntl } from 'react-intl';
 import {
   PrimeDiscussionPost,
   PrimeLearningObject,
@@ -21,15 +21,15 @@ import {
   PrimeLocalizationMetadata,
   PrimeNote,
   PrimeSections,
-} from "../../../models";
-import { filterTrainingInstance, getCourseInstanceMapping } from "../../../utils/hooks";
-import { getPreferredLocalizedMetadata } from "../../../utils/translationService";
-import { PrimeCourseItemContainer } from "../PrimeCourseItemContainer";
-import { PrimeTrainingItemContainerHeader } from "../PrimeTrainingItemContainerHeader";
-import styles from "./PrimeLPItemContainer.module.css";
-import { COURSE, ENGLISH_LOCALE } from "../../../utils/constants";
-import { checkIsTrainingLocked } from "../../../utils/overview";
-import { useUserContext } from "../../../contextProviders/userContextProvider";
+} from '../../../models';
+import { filterTrainingInstance, getCourseInstanceMapping } from '../../../utils/hooks';
+import { getPreferredLocalizedMetadata } from '../../../utils/translationService';
+import { PrimeCourseItemContainer } from '../PrimeCourseItemContainer';
+import { PrimeTrainingItemContainerHeader } from '../PrimeTrainingItemContainerHeader';
+import styles from './PrimeLPItemContainer.module.css';
+import { COURSE, ENGLISH_LOCALE } from '../../../utils/constants';
+import { checkIsTrainingLocked } from '../../../utils/overview';
+import { useUserContext } from '../../../contextProviders/userContextProvider';
 const PrimeLPItemContainer: React.FC<{
   training: PrimeLearningObject;
   launchPlayerHandler: Function;
@@ -115,7 +115,7 @@ const PrimeLPItemContainer: React.FC<{
 
   const [isCollapsed, setIsCollapsed] = useState(false);
   const { formatMessage, locale } = useIntl();
-  const user = useUserContext() || {};
+  const { user } = useUserContext() || {};
   const shouldConsiderPassStatus = user.account?.shouldPreReqConsiderPassStatus;
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
 
@@ -166,15 +166,15 @@ const PrimeLPItemContainer: React.FC<{
         {!section.mandatory && (
           <span className={styles.sectionOptional} data-automationid={`${name}-section-optional`}>
             {formatMessage({
-              id: "alm.overview.section.optional",
-              defaultMessage: "Optional",
+              id: 'alm.overview.section.optional',
+              defaultMessage: 'Optional',
             })}
           </span>
         )}
         {section.mandatory && section.mandatoryLOCount !== section.loIds?.length && (
           <span className={styles.sectionOptional} data-automationid={`${name}-section-options`}>
             {formatMessage(
-              { id: "alm.overview.section.xOutOfy" },
+              { id: 'alm.overview.section.xOutOfy' },
               {
                 0: section.mandatoryLOCount,
                 1: section.loIds?.length,
@@ -264,7 +264,7 @@ const PrimeLPItemContainer: React.FC<{
   };
 
   return (
-    <li className={`${styles.container} ${isPartOfLP ? styles.isPartOfLP : ""}`}>
+    <li className={`${styles.container} ${isPartOfLP ? styles.isPartOfLP : ''}`}>
       <PrimeTrainingItemContainerHeader
         name={name}
         description={description}

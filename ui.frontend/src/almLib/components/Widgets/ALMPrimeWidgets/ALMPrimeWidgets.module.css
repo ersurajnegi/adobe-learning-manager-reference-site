@@ -9,7 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-@import "../../../styles/variables.css";
+@import '../../../styles/variables.css';
 
 .container {
   display: flex;
@@ -17,6 +17,6 @@ governing permissions and limitations under the License.
   align-items: center;
   margin: 0 auto;
   flex-direction: column;
-  background: var(--prime-background);
+  /* background: var(--prime-background); */
   background-size: cover;
 }

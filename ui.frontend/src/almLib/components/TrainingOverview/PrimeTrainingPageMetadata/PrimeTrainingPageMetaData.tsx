@@ -11,12 +11,12 @@ governing permissions and limitations under the License.
 */
 /* eslint-disable no-script-url */
 /* eslint-disable jsx-a11y/anchor-is-valid */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useIntl } from "react-intl";
-import { AlertType } from "../../../common/Alert/AlertDialog";
-import { useAlert } from "../../../common/Alert/useAlert";
-import { VariantType, useConfirmationAlert } from "../../../common/Alert/useConfirmationAlert";
-import { InstanceBadge, Skill } from "../../../models/custom";
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useIntl } from 'react-intl';
+import { AlertType } from '../../../common/Alert/AlertDialog';
+import { useAlert } from '../../../common/Alert/useAlert';
+import { VariantType, useConfirmationAlert } from '../../../common/Alert/useConfirmationAlert';
+import { InstanceBadge, Skill } from '../../../models/custom';
 import {
   MODULE_COMPLETION_STATUS_ICON,
   CERTIFICATION_TYPE_ICON,
@@ -40,7 +40,8 @@ import {
   YELLOW_ALERT_ICON,
   PURCHASE_DETAILS_ICON,
   LO_RESOURCE_LINK_ICON,
-} from "../../../utils/inline_svg";
+  DOWNLOAD_ICON,
+} from '../../../utils/inline_svg';
 import {
   PrimeAccount,
   PrimeExtension,
@@ -53,7 +54,7 @@ import {
   PrimeLoInstanceSummary,
   PrimeRecommendations,
   PrimeResource,
-} from "../../../models/PrimeModels";
+} from '../../../models/PrimeModels';
 import {
   ACTIVITY,
   ADD_TO_CART,
@@ -97,8 +98,8 @@ import {
   PAPI_ERROR_CODES,
   EXTERNAL_AUTHOR,
   ENGLISH_LOCALE,
-} from "../../../utils/constants";
-import { modifyTime } from "../../../utils/dateTime";
+} from '../../../utils/constants';
+import { modifyTime } from '../../../utils/dateTime';
 import {
   checkIfLinkedInLearningCourse,
   getALMAccount,
@@ -111,7 +112,7 @@ import {
   launchContentUrlInNewWindow,
   sendEvent,
   updateURLParams,
-} from "../../../utils/global";
+} from '../../../utils/global';
 import {
   useCanShowRating,
   filterLoReourcesBasedOnResourceType,
@@ -126,36 +127,36 @@ import {
   isValidSubLoForFlexLpToLaunch,
   isEnrolledInstanceAutoInstance,
   getTrainingUrl,
-} from "../../../utils/hooks";
+} from '../../../utils/hooks';
 import {
   arePrerequisitesEnforcedAndCompleted,
   checkIsEnrolled,
   storeActionInNonLoggedMode,
-} from "../../../utils/overview";
-import { getFormattedPrice } from "../../../utils/price";
+} from '../../../utils/overview';
+import { getFormattedPrice } from '../../../utils/price';
 import {
   GetTranslation,
   GetTranslationReplaced,
   GetTranslationsReplaced,
   getPreferredLocalizedMetadata,
-} from "../../../utils/translationService";
-import { StarRatingSubmitDialog } from "../../StarRatingSubmitDialog";
-import { ALMTooltip } from "../../Common/ALMTooltip";
-import { PrimeTrainingPageExtraJobAid } from "../PrimeTrainingPageExtraDetailsJobAids";
-import { PrimeTrainingRelatedLoList } from "../PrimeTrainingRelatedLoList";
-import { PrimeLoLeaderBoard } from "../../ALMLpLeaderBoard";
-import styles from "./PrimeTrainingPageMetadata.module.css";
-import React from "react";
+} from '../../../utils/translationService';
+import { StarRatingSubmitDialog } from '../../StarRatingSubmitDialog';
+import { ALMTooltip } from '../../Common/ALMTooltip';
+import { PrimeTrainingPageExtraJobAid } from '../PrimeTrainingPageExtraDetailsJobAids';
+import { PrimeTrainingRelatedLoList } from '../PrimeTrainingRelatedLoList';
+import { PrimeLoLeaderBoard } from '../../ALMLpLeaderBoard';
+import styles from './PrimeTrainingPageMetadata.module.css';
+import React from 'react';
 import {
   checkIfEnrollmentDeadlineNotPassed,
   checkIfUnenrollmentDeadlinePassed,
-} from "../../../utils/instance";
+} from '../../../utils/instance';
 import {
   InvocationType,
   getExtension,
   isExtensionAllowedForLO,
-} from "../../../utils/native-extensibility";
-import SessionConflictDialog from "../../SessionConflict/SessionConflictDialog";
+} from '../../../utils/native-extensibility';
+import SessionConflictDialog from '../../SessionConflict/SessionConflictDialog';
 import {
   courseIsNotCrVcOrTimingEnabled,
   disableStart,
@@ -176,21 +177,31 @@ import {
   shouldShowContinueButton,
   shouldShowOnlyExternalAuthor,
   subLoHasResources,
-} from "../../../utils/lo-utils";
-import { downloadFile } from "../../../utils/widgets/utils";
-import { useProfile } from "../../../hooks";
-import { PrimeEvent } from "../../../utils/widgets/common";
-import { useUserContext } from "../../../contextProviders/userContextProvider";
-import { useDeviceTypeContext } from "../../../contextProviders/DeviceContextProvider";
-import { ALMPopup } from "../../ALMPopup";
-import { ALMPopupContent } from "../../ALMPopup/ALMPopup";
-import { Flex, ActionButton, Divider } from "@adobe/react-spectrum";
-import Visibility from "@spectrum-icons/workflow/Visibility";
-import BookmarkSingle from "@spectrum-icons/workflow/BookmarkSingle";
-import BookmarkSingleOutline from "@spectrum-icons/workflow/BookmarkSingleOutline";
-import ShareAndroid from "@spectrum-icons/workflow/ShareAndroid";
-import Link from "@spectrum-icons/workflow/Link";
-import Email from "@spectrum-icons/workflow/Email";
+} from '../../../utils/lo-utils';
+import { downloadFile } from '../../../utils/widgets/utils';
+import { useProfile } from '../../../hooks';
+import { PrimeEvent } from '../../../utils/widgets/common';
+import { useUserContext } from '../../../contextProviders/userContextProvider';
+import { useDeviceTypeContext } from '../../../contextProviders/DeviceContextProvider';
+import { ALMPopup } from '../../ALMPopup';
+import { ALMPopupContent } from '../../ALMPopup/ALMPopup';
+import { Flex, ActionButton, Divider } from '@adobe/react-spectrum';
+import Visibility from '@spectrum-icons/workflow/Visibility';
+import BookmarkSingle from '@spectrum-icons/workflow/BookmarkSingle';
+import BookmarkSingleOutline from '@spectrum-icons/workflow/BookmarkSingleOutline';
+import ShareAndroid from '@spectrum-icons/workflow/ShareAndroid';
+import Link from '@spectrum-icons/workflow/Link';
+import Email from '@spectrum-icons/workflow/Email';
+import ArrowDown from '@spectrum-icons/workflow/ArrowDown';
+import store from '../../../../store/APIStore';
+import {
+  getDownloadLinks,
+  sendDownloadContentEvent,
+  showDownloadButton,
+} from '../../../utils/mobileAppUtils/downloadUtils';
+import { AppMode, DownloadStatus } from '../../../utils/mobileAppUtils/appConstants';
+import { useSelector } from 'react-redux';
+import CheckmarkCircle from '@spectrum-icons/workflow/CheckmarkCircle';
 
 const PrimeTrainingPageMetaData: React.FC<{
   trainingInstance: PrimeLearningObjectInstance;
@@ -282,7 +293,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   isCourseEnrollable,
   isCourseEnrolled,
 }) => {
-  const user = useUserContext() || {};
+  const { user } = useUserContext() || {};
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
   const [almAlert] = useAlert();
   const [almConfirmationAlert] = useConfirmationAlert();
@@ -322,7 +333,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const isEnrolled = checkIsEnrolled(enrollment);
   const [account, setAccount] = useState({} as PrimeAccount);
   const recommendationText = useMemo(() => {
-    return GetTranslation("alm.lo.recommended.for");
+    return GetTranslation('alm.lo.recommended.for');
   }, []);
   const isInstanceRetired = useMemo(() => {
     return trainingInstance.state === RETIRED;
@@ -351,22 +362,22 @@ const PrimeTrainingPageMetaData: React.FC<{
 
       almConfirmationAlert(
         formatMessage({
-          id: "alm.community.board.confirmationRequired",
-          defaultMessage: "Confirmation Required",
+          id: 'alm.community.board.confirmationRequired',
+          defaultMessage: 'Confirmation Required',
         }),
-        GetTranslation("alm.module.click.description", true),
+        GetTranslation('alm.module.click.description', true),
         formatMessage({
-          id: "text.continue",
+          id: 'text.continue',
         }),
         formatMessage({
-          id: "alm.overview.cancel",
+          id: 'alm.overview.cancel',
         }),
         async () => {
           try {
             makeEnrollmentCall();
             updateProfileSettings({ shouldEnrollOnClick: true }); // updating enrollOnClick to true
           } catch (e) {
-            almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
+            almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);
           }
         },
         setEnrollViaModuleClick([]) // setting empty
@@ -390,14 +401,14 @@ const PrimeTrainingPageMetaData: React.FC<{
     updateBookMark(!isBookMarked, training.id);
   };
   const bookmarkTitle = isBookMarked
-    ? GetTranslation("alm.text.remove.from.list")
-    : GetTranslation("alm.text.add.to.list");
+    ? GetTranslation('alm.text.remove.from.list')
+    : GetTranslation('alm.text.add.to.list');
 
   const getBookMarkStatus = () => {
     const bookmarkIcon = isBookMarked ? <BookmarkSingle /> : <BookmarkSingleOutline />;
     const bookMarkStatus = isBookMarked
-      ? GetTranslation("alm.text.saved")
-      : GetTranslation("alm.text.save");
+      ? GetTranslation('alm.text.saved')
+      : GetTranslation('alm.text.save');
     return (
       <>
         <span className={styles.bookmarkIcon} data-automationid="bookmark">
@@ -440,12 +451,12 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const typeOfUnEnrollButton = useMemo(() => {
     return isCertification
-      ? GetTranslation("alm.text.unenroll.certification", true)
+      ? GetTranslation('alm.text.unenroll.certification', true)
       : isLP
-        ? GetTranslation("alm.text.unenroll.learningProgram", true)
+        ? GetTranslation('alm.text.unenroll.learningProgram', true)
         : hasMultipleInstances && isMultiEnrollmentEnabled && enrolledInstancesCount > 1
-          ? GetTranslation("alm.text.unenroll.instance", true)
-          : GetTranslation("alm.text.unenroll.course", true);
+          ? GetTranslation('alm.text.unenroll.instance', true)
+          : GetTranslation('alm.text.unenroll.course', true);
   }, [training]);
 
   const courseIdList = Object.keys(courseInstanceMapping);
@@ -520,7 +531,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     } else if (isPrimaryEnrollmentWaitlisted) {
       return UPDATE_ENROLLMENT_ACTION;
     } else if (isCourseNotEnrollable) {
-      return "";
+      return '';
     }
     return ENROLL_ACTION;
   }, [enrollment, trainingInstance.state, isPricingEnabled, account, isRegisterInterestEnabled]);
@@ -594,7 +605,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       !isPrimaryEnrollmentWaitlisted) ||
     isPendingApproval ||
     isSwitchToOtherInstanceDisabled;
-  const purchasedDate = enrollment?.dateEnrolled || "";
+  const purchasedDate = enrollment?.dateEnrolled || '';
   const showPriceDetails = account.enableECommerce && loPrice && loPrice > 0 && enrollment;
   const getPriceFormatHTML = (header: string, body: any) => {
     return (
@@ -611,10 +622,10 @@ const PrimeTrainingPageMetaData: React.FC<{
   const getPriceDetails = useMemo(() => {
     return (
       <>
-        <div> {getPriceFormatHTML("alm.training.price", `$${loPrice}`)}</div>
+        <div> {getPriceFormatHTML('alm.training.price', `$${loPrice}`)}</div>
         <div>
           {getPriceFormatHTML(
-            "alm.overview.session.date.header",
+            'alm.overview.session.date.header',
             modifyTime(purchasedDate, locale)
           )}
         </div>
@@ -654,7 +665,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       )
     )
   ) : (
-    ""
+    ''
   );
 
   const waitListText =
@@ -666,7 +677,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         {waitlistPosition}
       </p>
     ) : (
-      ""
+      ''
     );
 
   const shouldConsiderPassStatus = user.account?.shouldPreReqConsiderPassStatus;
@@ -704,8 +715,8 @@ const PrimeTrainingPageMetaData: React.FC<{
         },
         { x: getFormattedPrice(loPrice) }
       );
-    } else if (action === "") {
-      return "";
+    } else if (action === '') {
+      return '';
     }
     return formatMessage({
       id: `alm.overview.button.${action}`,
@@ -732,15 +743,15 @@ const PrimeTrainingPageMetaData: React.FC<{
   function getUnenrollmentMessageKey(isSuccess: boolean) {
     let type;
     if (isCertification) {
-      type = "cert";
+      type = 'cert';
     } else if (isLP) {
-      type = "lp";
+      type = 'lp';
     } else if (hasMultipleInstances && isMultiEnrollmentEnabled && enrolledInstancesCount > 1) {
-      type = "instance";
+      type = 'instance';
     } else {
       type = COURSE;
     }
-    return `${isSuccess ? "succMsg" : "errMsg"}.learner.${type}.unenroll`;
+    return `${isSuccess ? 'succMsg' : 'errMsg'}.learner.${type}.unenroll`;
   }
 
   function showUnenrollmentMessage(isSuccess: boolean) {
@@ -833,9 +844,9 @@ const PrimeTrainingPageMetaData: React.FC<{
     } catch (error: any) {
       if (error.message === PAPI_ERROR_CODES.ERROR_ENROLLMENT_WAITLIST_FULL) {
         almConfirmationAlert(
-          GetTranslation("alm.error.waitlist.limit.title"),
-          GetTranslation("alm.error.waitlist.limit.message"),
-          GetTranslation("alm.community.ok.label")
+          GetTranslation('alm.error.waitlist.limit.title'),
+          GetTranslation('alm.error.waitlist.limit.message'),
+          GetTranslation('alm.community.ok.label')
         );
         return;
       } else if (error.message === PAPI_ERROR_CODES.ERROR_BL_ENROLLMENT_ACQUIRED_COURSE_LIMIT) {
@@ -847,7 +858,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         return;
       }
 
-      almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
+      almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);
     }
   };
 
@@ -981,8 +992,8 @@ const PrimeTrainingPageMetaData: React.FC<{
     almConfirmationAlert(
       title,
       message,
-      formatMessage({ id: "alm.community.ok.label" }),
-      "",
+      formatMessage({ id: 'alm.community.ok.label' }),
+      '',
       () => setFlexLPCoursesList({ enrolledCourses: [], unenrolledCourses: [] }),
       undefined,
       variant
@@ -999,7 +1010,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const updateOrEnrollFlexLP = async (
     training: PrimeLearningObject,
     requestBody: any,
-    trainingInstanceId = ""
+    trainingInstanceId = ''
   ) => {
     const payload = {
       id: training.id,
@@ -1020,7 +1031,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           });
         }
       } catch (error: any) {
-        almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
+        almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);
       }
       return;
     }
@@ -1070,14 +1081,14 @@ const PrimeTrainingPageMetaData: React.FC<{
     return (
       <>
         <p className={styles.dialogBoxMessage}>
-          {GetTranslation("alm.training.flexLp.enrollmentDialogBox.selectedCourseMessage", true)}
+          {GetTranslation('alm.training.flexLp.enrollmentDialogBox.selectedCourseMessage', true)}
         </p>
         <p className={styles.dialogBoxMessage}>
-          {GetTranslation("alm.training.flexLp.enrollmentDialogBox.instanceChangeMessage", true)}
+          {GetTranslation('alm.training.flexLp.enrollmentDialogBox.instanceChangeMessage', true)}
         </p>
         <p className={styles.dialogBoxMessage}>
           <span className={styles.warningIcon}>{Warning_ICON()}</span>
-          {GetTranslation("alm.training.flexLp.enrollmentDialogBox.pendingCourseMessage", true)}
+          {GetTranslation('alm.training.flexLp.enrollmentDialogBox.pendingCourseMessage', true)}
         </p>
         <hr></hr>
         <ol className={styles.flexLpDialogList}>
@@ -1094,14 +1105,12 @@ const PrimeTrainingPageMetaData: React.FC<{
             );
             const allCourses = getAllCoursesInsideFlexLPSection(subLOsInsideLP, isFlexible);
             return allCourses.map((item: any) => {
-              const selectedInstanceDetails = getCourseInstanceMapping(
-                courseInstanceMapping,
-                item.id
-              );
+              const selectedInstanceDetails =
+                getCourseInstanceMapping(courseInstanceMapping, item.id) || {};
               const isValidEnrollment = checkIfEntityIsValid(item.enrollment);
 
               const trainingName = item.localizedMetadata[0].name;
-              let instanceName = "";
+              let instanceName = '';
 
               if (courseIdList.includes(item.id)) {
                 instanceName = selectedInstanceDetails.instanceName;
@@ -1109,7 +1118,7 @@ const PrimeTrainingPageMetaData: React.FC<{
                 (item.enrollment && training.enrollment && isValidEnrollment) ||
                 item.enrollment?.state === COMPLETED
               ) {
-                instanceName = selectedInstanceDetails.instanceName;
+                instanceName = selectedInstanceDetails?.instanceName || '';
               }
 
               return (
@@ -1118,11 +1127,11 @@ const PrimeTrainingPageMetaData: React.FC<{
                     <span>
                       <b data-automationid={trainingName}>{trainingName}</b>
                       <p data-automationid={`${trainingName}-selected-instance`}>
-                        {GetTranslation("alm.overview.flexlp.dialog.instance", true)}:{" "}
+                        {GetTranslation('alm.overview.flexlp.dialog.instance', true)}:{' '}
                         {instanceName || (
                           <span className={styles.notSelected}>
                             {formatMessage({
-                              id: "alm.overview.flexlp.dialog.noInstanceSelected",
+                              id: 'alm.overview.flexlp.dialog.noInstanceSelected',
                             })}
                           </span>
                         )}
@@ -1141,15 +1150,15 @@ const PrimeTrainingPageMetaData: React.FC<{
   const flexLpEnrollmentConfirmationClickHandler = () => {
     almConfirmationAlert(
       formatMessage({
-        id: "alm.training.flexLp.enrollment.new",
-        defaultMessage: "Proceed with enrollment",
+        id: 'alm.training.flexLp.enrollment.new',
+        defaultMessage: 'Proceed with enrollment',
       }),
       flexLPInstanceConfirmationMessage(),
       formatMessage({
-        id: primaryEnrollment ? "alm.text.update" : "alm.overview.button.enroll",
+        id: primaryEnrollment ? 'alm.text.update' : 'alm.overview.button.enroll',
       }),
       formatMessage({
-        id: "alm.overview.cancel",
+        id: 'alm.overview.cancel',
       }),
       flexLpEnrollmentHandler
     );
@@ -1158,11 +1167,11 @@ const PrimeTrainingPageMetaData: React.FC<{
   const instanceSwitchConfirmationClickHandler = () => {
     almConfirmationAlert(
       formatMessage({
-        id: "alm.community.board.confirmationRequired",
-        defaultMessage: "Confirmation Required",
+        id: 'alm.community.board.confirmationRequired',
+        defaultMessage: 'Confirmation Required',
       }),
       GetTranslationsReplaced(
-        "alm.instance.switch.confirmation",
+        'alm.instance.switch.confirmation',
         {
           x: primaryEnrollment?.loInstance.localizedMetadata[0].name,
           y: trainingInstance.localizedMetadata[0].name,
@@ -1170,10 +1179,10 @@ const PrimeTrainingPageMetaData: React.FC<{
         true
       ),
       formatMessage({
-        id: "alm.overview.confirm",
+        id: 'alm.overview.confirm',
       }),
       formatMessage({
-        id: "alm.overview.cancel",
+        id: 'alm.overview.cancel',
       }),
       instanceUpdateClickHandler
     );
@@ -1182,15 +1191,15 @@ const PrimeTrainingPageMetaData: React.FC<{
   const multiEnrollmentConfirmationClickHandler = () => {
     almConfirmationAlert(
       formatMessage({
-        id: "alm.community.board.confirmationRequired",
-        defaultMessage: "Confirmation Required",
+        id: 'alm.community.board.confirmationRequired',
+        defaultMessage: 'Confirmation Required',
       }),
-      GetTranslation("alm.multi.enrollment.confirmation", true),
+      GetTranslation('alm.multi.enrollment.confirmation', true),
       formatMessage({
-        id: "alm.overview.confirm",
+        id: 'alm.overview.confirm',
       }),
       formatMessage({
-        id: "alm.overview.cancel",
+        id: 'alm.overview.cancel',
       }),
       enrollmentClickHandler
     );
@@ -1199,14 +1208,14 @@ const PrimeTrainingPageMetaData: React.FC<{
   const updateEnrollmentConfirmationClickHandler = () => {
     almConfirmationAlert(
       formatMessage({
-        id: "alm.update.enrollment.confirmationRequired",
+        id: 'alm.update.enrollment.confirmationRequired',
       }),
-      GetTranslation("alm.change.instance.enrollment", true),
+      GetTranslation('alm.change.instance.enrollment', true),
       formatMessage({
-        id: "text.proceed",
+        id: 'text.proceed',
       }),
       formatMessage({
-        id: "alm.overview.cancel",
+        id: 'alm.overview.cancel',
       }),
       instanceUpdateClickHandler
     );
@@ -1215,7 +1224,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   let instancePageLink =
     window.location.href.split(getALMConfig().trainingOverviewPath)[0] +
     getALMConfig().instancePath +
-    "/trainingId/" +
+    '/trainingId/' +
     training.id;
 
   const getInstanceUnenrollmentConfirmationString = () => {
@@ -1224,7 +1233,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         className={`${styles.instanceUnenrollmentConfirmation} ${isDarkThemeApplied() ? styles.darkThemeLinkColor : styles.lightThemeLinkColor}`}
         dangerouslySetInnerHTML={{
           __html: GetTranslationsReplaced(
-            "alm.overview.instance.switch.unenroll.confirmation",
+            'alm.overview.instance.switch.unenroll.confirmation',
             {
               url: instancePageLink,
             },
@@ -1239,15 +1248,15 @@ const PrimeTrainingPageMetaData: React.FC<{
     const confirmationMessage: any = getInstanceUnenrollmentConfirmationString();
     almConfirmationAlert(
       formatMessage({
-        id: "alm.community.board.confirmationRequired",
-        defaultMessage: "Confirmation Required",
+        id: 'alm.community.board.confirmationRequired',
+        defaultMessage: 'Confirmation Required',
       }),
       confirmationMessage,
       formatMessage({
-        id: "alm.overview.confirm.unenrollment",
+        id: 'alm.overview.confirm.unenrollment',
       }),
       formatMessage({
-        id: "alm.overview.cancel",
+        id: 'alm.overview.cancel',
       }),
       unEnrollmentClickHandler
     );
@@ -1384,7 +1393,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           : getFirstSubLoOfParentLo(sectionSubLOs[0][0]);
       }
       const trainingId = subLoToLaunch && subLoToLaunch.id;
-      const trainingName = subLoToLaunch?.localizedMetadata[0].name || "";
+      const trainingName = subLoToLaunch?.localizedMetadata[0].name || '';
       const selectedInstanceDetails =
         trainingId && getCourseInstanceMapping(courseInstanceMapping, trainingId);
 
@@ -1397,7 +1406,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       if (!trainingInstanceId) {
         almAlert(
           true,
-          GetTranslationReplaced("alm.flexlp.error.player.select.instance", trainingName, true),
+          GetTranslationReplaced('alm.flexlp.error.player.select.instance', trainingName, true),
           AlertType.error
         );
         return;
@@ -1405,7 +1414,7 @@ const PrimeTrainingPageMetaData: React.FC<{
 
       launchPlayerHandler({
         id: trainingId,
-        moduleId: "",
+        moduleId: '',
         trainingInstanceId: trainingInstanceId,
       });
     } else if (enrollViaModuleClick.id) {
@@ -1424,7 +1433,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         (newEnrollment && primaryEnrollment !== newEnrollment);
       launchPlayerHandler({
         id: training.id,
-        moduleId: "",
+        moduleId: '',
         trainingInstanceId: trainingInstance.id,
         isMultienrolled: isMultienrolled,
         isResetRequired: resetAttemptForFirstModule,
@@ -1464,16 +1473,16 @@ const PrimeTrainingPageMetaData: React.FC<{
       const { error, totalQuantity } = await addToCartHandler();
       if (isPrimeUserLoggedIn) {
         if (error && error.length) {
-          let errorKey = "alm.addToCart.general.error";
+          let errorKey = 'alm.addToCart.general.error';
           error?.forEach((item: any) => {
-            if (item && item.message && item.message?.includes("exceeds the maximum qty allowed")) {
-              errorKey = "alm.overview.added.to.cart.error";
+            if (item && item.message && item.message?.includes('exceeds the maximum qty allowed')) {
+              errorKey = 'alm.overview.added.to.cart.error';
             }
           });
           almAlert(true, formatMessage({ id: errorKey }, { loType: loType }), AlertType.error);
         } else {
           getALMObject().updateCart(totalQuantity);
-          almAlert(true, formatMessage({ id: "alm.addedToCart" }), AlertType.success);
+          almAlert(true, formatMessage({ id: 'alm.addedToCart' }), AlertType.success);
         }
       }
     } catch (e) {}
@@ -1484,16 +1493,16 @@ const PrimeTrainingPageMetaData: React.FC<{
       if (!isPrimeUserLoggedIn) return;
       const { redirectionUrl, error } = await addToCartNativeHandler();
       if (error && error.length) {
-        let errorKey = "alm.addToCart.general.error";
+        let errorKey = 'alm.addToCart.general.error';
         error?.forEach((item: any) => {
           if (item && item === ERROR_ALREADY_ADDED) {
-            errorKey = "alm.overview.added.to.cart.error";
+            errorKey = 'alm.overview.added.to.cart.error';
           }
         });
         almAlert(true, formatMessage({ id: errorKey }, { loType: loType }), AlertType.error);
       } else {
         sendEvent(ALM_FETCH_CART);
-        almAlert(true, formatMessage({ id: "alm.addedToCart" }), AlertType.success);
+        almAlert(true, formatMessage({ id: 'alm.addedToCart' }), AlertType.success);
       }
     } catch (e) {}
   };
@@ -1503,7 +1512,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       if (!isPrimeUserLoggedIn) return;
       const { redirectionUrl, error } = await buyNowNativeHandler();
       if (error && error.length) {
-        const errorKey = "alm.addToCart.general.error";
+        const errorKey = 'alm.addToCart.general.error';
         almAlert(true, formatMessage({ id: errorKey }, { loType: loType }), AlertType.error);
       } else {
         if (redirectionUrl && window.parent) {
@@ -1518,11 +1527,11 @@ const PrimeTrainingPageMetaData: React.FC<{
   const showBadges = badge?.badgeUrl;
 
   const showAuthors =
-    showAuthorInfo === "true" &&
+    showAuthorInfo === 'true' &&
     training.authorNames?.length > 0 &&
     getALMObject().isPrimeUserLoggedIn();
   const externalAuthorString = useMemo(() => {
-    return GetTranslation("alm.text.externalAuthor");
+    return GetTranslation('alm.text.externalAuthor');
   }, []);
 
   const renderAuthorDetails = () => {
@@ -1544,7 +1553,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       <span
         className={styles.cpauthorcircle}
         data-automationid="default-avatar"
-        aria-label={GetTranslation("author.avatar.text")}
+        aria-label={GetTranslation('author.avatar.text')}
       >
         {DEFAULT_USER_SVG()}
       </span>
@@ -1572,7 +1581,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       return (
         <div
           dangerouslySetInnerHTML={{
-            __html: GetTranslation("alm.overview.instance.multi.unenroll.confirmation", true),
+            __html: GetTranslation('alm.overview.instance.multi.unenroll.confirmation', true),
           }}
         />
       );
@@ -1582,9 +1591,9 @@ const PrimeTrainingPageMetaData: React.FC<{
         <div
           dangerouslySetInnerHTML={{
             __html: formatMessage({
-              id: "alm.overview.unenroll.confirmationWithRefundInfo",
+              id: 'alm.overview.unenroll.confirmationWithRefundInfo',
               defaultMessage:
-                "Unenrolling will delete all your progress data and personal information like Notes and Quiz Score (if any).<br><br>Are you sure you want to continue?<br><br>Please contact the Administrator to receive a refund.",
+                'Unenrolling will delete all your progress data and personal information like Notes and Quiz Score (if any).<br><br>Are you sure you want to continue?<br><br>Please contact the Administrator to receive a refund.',
             }),
           }}
         />
@@ -1594,9 +1603,9 @@ const PrimeTrainingPageMetaData: React.FC<{
       <div
         dangerouslySetInnerHTML={{
           __html: formatMessage({
-            id: "alm.overview.unenroll.confirmationInfo",
+            id: 'alm.overview.unenroll.confirmationInfo',
             defaultMessage:
-              "Unenrolling will delete all your progress data and personal information like Notes and Quiz Score (if any). <br><br> Are you sure you want to continue?",
+              'Unenrolling will delete all your progress data and personal information like Notes and Quiz Score (if any). <br><br> Are you sure you want to continue?',
           }),
         }}
       />
@@ -1607,17 +1616,17 @@ const PrimeTrainingPageMetaData: React.FC<{
     const confirmationMessage: any = getUnenrollmentConfirmationString();
     almConfirmationAlert(
       formatMessage({
-        id: "alm.overview.unenrollment.confirmationRequired",
-        defaultMessage: "Confirmation Required",
+        id: 'alm.overview.unenrollment.confirmationRequired',
+        defaultMessage: 'Confirmation Required',
       }),
       confirmationMessage,
       formatMessage({
-        id: "alm.overview.unenrollment.confirmationYes",
-        defaultMessage: "Yes",
+        id: 'alm.overview.unenrollment.confirmationYes',
+        defaultMessage: 'Yes',
       }),
       formatMessage({
-        id: "alm.overview.unenrollment.confirmationNo",
-        defaultMessage: "No",
+        id: 'alm.overview.unenrollment.confirmationNo',
+        defaultMessage: 'No',
       }),
       unEnrollmentClickHandler
     );
@@ -1653,7 +1662,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     <>
       <div
         className={styles.bodyHeader}
-        data-automationid={GetTranslation("alm.overview.enrollment.deadline")}
+        data-automationid={GetTranslation('alm.overview.enrollment.deadline')}
       >
         {GetTranslation(`alm.overview.enrollment.deadline`)}
       </div>
@@ -1665,7 +1674,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       </div>
     </>
   ) : (
-    ""
+    ''
   );
 
   const completionDeadlineData = useMemo(() => {
@@ -1676,7 +1685,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       return modifyTime(showCompletionDeadline, locale)?.slice(0, -10);
     }
     return formatMessage(
-      { id: "alm.overview.certification.deadline" },
+      { id: 'alm.overview.certification.deadline' },
       { 0: trainingInstance?.completionDeadline?.slice(0, -1) }
     );
   }, [loType, showCompletionDeadline, trainingInstance, completionDeadline]);
@@ -1692,25 +1701,25 @@ const PrimeTrainingPageMetaData: React.FC<{
       <div className={styles.bodyText}>{completionDeadlineData}</div>
     </>
   ) : (
-    ""
+    ''
   );
 
   const unenrollmentDeadlineContainer = showUnenrollmentDeadlineData ? (
     <>
       <div className={styles.bodyHeader} data-automationid="unenrollment-deadline">
         {formatMessage({
-          id: "alm.overview.unenrollment.deadline",
-          defaultMessage: "Unenrollment - ",
+          id: 'alm.overview.unenrollment.deadline',
+          defaultMessage: 'Unenrollment - ',
         })}
       </div>
       <div
-        className={` ${styles.bodyText} ${isUnenrollmentDeadlinePassed ? styles.unenrollmentDeadlinePassed : ""}`}
+        className={` ${styles.bodyText} ${isUnenrollmentDeadlinePassed ? styles.unenrollmentDeadlinePassed : ''}`}
       >
         {modifyTime(trainingInstance.unenrollmentDeadline, locale)}
       </div>
     </>
   ) : (
-    ""
+    ''
   );
 
   useEffect(() => {
@@ -1733,35 +1742,35 @@ const PrimeTrainingPageMetaData: React.FC<{
     <p className={`${styles.label} ${styles.centerAlign}`}>
       {formatMessage(
         {
-          id: "alm.training.overview.not.available",
+          id: 'alm.training.overview.not.available',
         },
         { training: GetTranslation(`alm.training.${loType}`, true) }
       )}
     </p>
   ) : isFlexLPOrContainsFlexLP && courseIdList.length === 0 ? (
     <p className={`${styles.label} ${styles.centerAlign}`}>
-      {GetTranslation("alm.flexlp.addToCart", true)}
+      {GetTranslation('alm.flexlp.addToCart', true)}
     </p>
   ) : (
-    ""
+    ''
   );
 
   const enrollmentDeadlinePassedText =
     !isInstanceRetired && hasEnrollmentDeadlinePassed ? (
       <p className={`${styles.errorText} ${styles.centerAlign}`}>
         {formatMessage({
-          id: "alm.training.overview.enrollmentDeadline.passed",
+          id: 'alm.training.overview.enrollmentDeadline.passed',
         })}
       </p>
     ) : (
-      ""
+      ''
     );
 
   const showInstanceContainerDetail = () => {
     const progressMessage = GetTranslation(`alm.overview.instanceSwitch.tooltip`, true);
 
     if (isAutoInstanceEnrolled) {
-      return "";
+      return '';
     }
     return (
       <>
@@ -1822,13 +1831,13 @@ const PrimeTrainingPageMetaData: React.FC<{
   function parseURLForHTTP(url: string) {
     const pattern = /^(ftp|http|https):\/\//;
     if (!pattern.test(url)) {
-      url = "http://" + url;
+      url = 'http://' + url;
     }
     return url;
   }
   const openResourceLink = (item: PrimeResource) => {
     if (item.isExternalUrl) {
-      const win = getWindowObject().open(parseURLForHTTP(item.location), "_blank");
+      const win = getWindowObject().open(parseURLForHTTP(item.location), '_blank');
       win?.focus();
       return;
     } else {
@@ -1889,7 +1898,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   useEffect(() => {
     const queryParams = getQueryParamsFromUrl();
     if (isPrimeUserLoggedIn && !checkIsEnrolled(training.enrollment) && queryParams?.action) {
-      updateURLParams({ action: "" });
+      updateURLParams({ action: '' });
       const action = queryParams.action;
       switch (action) {
         case PREVIEW:
@@ -1936,14 +1945,14 @@ const PrimeTrainingPageMetaData: React.FC<{
   const requireManagerApprovalText = (
     <p className={styles.centerAlign}>
       {formatMessage({
-        id: "alm.overview.request.manager.approval",
+        id: 'alm.overview.request.manager.approval',
       })}
     </p>
   );
 
   const pendingApprovalText = (
     <p className={`${styles.label} ${styles.centerAlign}`}>
-      {GetTranslation("alm.overview.pending.approval", true)}
+      {GetTranslation('alm.overview.pending.approval', true)}
     </p>
   );
 
@@ -2007,21 +2016,21 @@ const PrimeTrainingPageMetaData: React.FC<{
   const pendingApprovalMssgId = () => {
     if (hasSingleActiveInstance(training)) {
       if (!checkIfEnrollmentDeadlineNotPassed(trainingInstance)) {
-        return "alm.overview.manager.approval.pending.enrollment.deadline.passed";
+        return 'alm.overview.manager.approval.pending.enrollment.deadline.passed';
       } else if (isInstanceRetired) {
-        return GetTranslation("alm.overview.manager.approval.pending.singleInstance", true);
+        return GetTranslation('alm.overview.manager.approval.pending.singleInstance', true);
       } else {
-        return "alm.overview.manager.approval.pending";
+        return 'alm.overview.manager.approval.pending';
       }
     } else if (!checkIfEnrollmentDeadlineNotPassed(trainingInstance)) {
       return GetTranslation(
-        "alm.overview.manager.approval.pending.enrollment.deadline.passed.change.instance",
+        'alm.overview.manager.approval.pending.enrollment.deadline.passed.change.instance',
         true
       );
     } else if (isInstanceRetired) {
-      return GetTranslation("alm.overview.manager.approval.pending.instance.retired", true);
+      return GetTranslation('alm.overview.manager.approval.pending.instance.retired', true);
     } else {
-      return "alm.overview.manager.approval.pending";
+      return 'alm.overview.manager.approval.pending';
     }
   };
 
@@ -2154,11 +2163,11 @@ const PrimeTrainingPageMetaData: React.FC<{
   const enrollButtonNotAvailableText =
     !enrollment && isEnrollExtensionAllowed
       ? formatMessage({
-          id: "alm.extension.feature.not.supported",
+          id: 'alm.extension.feature.not.supported',
           defaultMessage:
-            "This feature is currently not available on teams app, please login to ALM to access this feature.",
+            'This feature is currently not available on teams app, please login to ALM to access this feature.',
         })
-      : "";
+      : '';
   const showCoreContent = isEnrolled && (isCourse ? coreContentModules : isLP);
   const getTranslatedStringsForCompletionCriteria = (
     text: string,
@@ -2177,26 +2186,26 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const getCompletionStatus = (minimumCount: any, completionTitle: string, totalCount: number) => {
     const moduleDataForCourse = isCourse
-      ? getTranslatedStringsForCompletionCriteria("alm.modules.required", minimumCount, totalCount)
+      ? getTranslatedStringsForCompletionCriteria('alm.modules.required', minimumCount, totalCount)
       : getTranslatedStringsForCompletionCriteria(
-          "alm.modules.completed",
+          'alm.modules.completed',
           minimumCount,
           totalCount
         );
     const toolTipForCourse = hasOptionalLoResources
-      ? GetTranslation("msg.info.mandatory.module.completion", true)
+      ? GetTranslation('msg.info.mandatory.module.completion', true)
       : getTranslatedStringsForCompletionCriteria(
-          "alm.text.required.modules.tooltip",
+          'alm.text.required.modules.tooltip',
           minimumCount,
           totalCount
         );
     const toolTipForCert = getTranslatedStringsForCompletionCriteria(
-      "alm.text.required.courses.tooltip",
+      'alm.text.required.courses.tooltip',
       minimumCount,
       totalCount
     );
     const moduleDataForCert = getTranslatedStringsForCompletionCriteria(
-      "alm.courses.required",
+      'alm.courses.required',
       minimumCount,
       totalCount
     );
@@ -2209,7 +2218,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         </div>
         <div className={styles.bodyText} data-automationid={moduleData}>
           {moduleData}
-          {completionTitle === GetTranslation("alm.minimum.module.required", true) && (
+          {completionTitle === GetTranslation('alm.minimum.module.required', true) && (
             <ALMTooltip message={toolTipString}></ALMTooltip>
           )}
         </div>
@@ -2227,7 +2236,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       <div>
         {getCompletionStatus(
           mandatoryModulesCount,
-          GetTranslation("alm.minimum.module.required", true),
+          GetTranslation('alm.minimum.module.required', true),
           totalCount
         )}
       </div>
@@ -2236,7 +2245,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       <div>
         {getCompletionStatus(
           coreContentCompleted,
-          GetTranslation("alm.catalog.card.complete.label"),
+          GetTranslation('alm.catalog.card.complete.label'),
           totalCount
         )}
       </div>
@@ -2276,22 +2285,22 @@ const PrimeTrainingPageMetaData: React.FC<{
   const showTypeOfCertification = () => {
     return showCertificationType(
       CERTIFICATION_TYPE_ICON(),
-      GetTranslation("alm.overview.certification.type", true),
-      GetTranslation("alm.overview.certification.recurring"),
-      GetTranslation("alm.overview.certification.non.recurring")
+      GetTranslation('alm.overview.certification.type', true),
+      GetTranslation('alm.overview.certification.recurring'),
+      GetTranslation('alm.overview.certification.non.recurring')
     );
   };
   const showValidityOfCertification = () => {
     return showCertificationType(
       CERTIFICATION_VALIDITY_ICON(),
-      GetTranslation("alm.overview.certification.validity", true),
+      GetTranslation('alm.overview.certification.validity', true),
       formatMessage(
-        { id: "alm.overview.certification.durationTime" },
+        { id: 'alm.overview.certification.durationTime' },
         { 0: trainingInstance?.validity?.slice(0, -1) }
       ),
       formatMessage({
-        id: "alm.certification.type",
-        defaultMessage: "Perpetual",
+        id: 'alm.certification.type',
+        defaultMessage: 'Perpetual',
       })
     );
   };
@@ -2302,7 +2311,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         <div className={styles.metadataIcons}>{INSTANCES_ICON()}</div>
         <div
           className={styles.headerText}
-          data-automationid={GetTranslation("alm.instance.details")}
+          data-automationid={GetTranslation('alm.instance.details')}
         >
           {GetTranslation(`alm.instance.details`, true)}
         </div>
@@ -2332,8 +2341,8 @@ const PrimeTrainingPageMetaData: React.FC<{
         }
       }
     );
-    console.log("instanceLocale", instanceLocale);
-    return <>{instanceLocale?.name || ""}</>;
+    console.log('instanceLocale', instanceLocale);
+    return <>{instanceLocale?.name || ''}</>;
   };
 
   const showInstanceConfiguration = () =>
@@ -2347,13 +2356,13 @@ const PrimeTrainingPageMetaData: React.FC<{
               {
                 <>
                   <p className={`${styles.headerText} ${styles.noPadding}`}>
-                    {GetTranslation("alm.text.name", true)}
+                    {GetTranslation('alm.text.name', true)}
                   </p>
                   <p>{trainingInstance.localizedMetadata[0].name}</p>
                   {trainingInstance.locale ? (
                     <>
                       <p className={`${styles.headerText} ${styles.noPadding}`}>
-                        {GetTranslation("alm.text.language", true)}
+                        {GetTranslation('alm.text.language', true)}
                       </p>
                       <p>{getInstanceLanguage(trainingInstance.locale)}</p>
                     </>
@@ -2385,13 +2394,13 @@ const PrimeTrainingPageMetaData: React.FC<{
             <div className={styles.metadataIcons}>{BADGES_RECIEVED_ICON()}</div>
             <div
               className={styles.headerText}
-              data-automationid={GetTranslation("alm.overview.badge")}
+              data-automationid={GetTranslation('alm.overview.badge')}
             >
               {GetTranslation(`alm.overview.badge`, true)}
             </div>
           </div>
           <div className={styles.bodyText} data-automationid="badgeUrl">
-            {<img src={badge.badgeUrl} alt="badge" width={"35px"} height={"35px"} />}
+            {<img src={badge.badgeUrl} alt="badge" width={'35px'} height={'35px'} />}
           </div>
         </div>
       )
@@ -2410,11 +2419,11 @@ const PrimeTrainingPageMetaData: React.FC<{
           {filteredSkills?.map(skill => {
             return (
               <div className={styles.bodyText} key={skill.name} data-automationid={skill.name}>
-                {skill.name} -{" "}
+                {skill.name} -{' '}
                 <span className={styles.skillLevel}>
-                  {skill.levelName}{" "}
+                  {skill.levelName}{' '}
                   {!isLP &&
-                    formatMessage({ id: "alm.training.skill.credits" }, { x: skill.credits })}
+                    formatMessage({ id: 'alm.training.skill.credits' }, { x: skill.credits })}
                 </span>
               </div>
             );
@@ -2447,7 +2456,7 @@ const PrimeTrainingPageMetaData: React.FC<{
             <img
               className={styles.cpauthorcircle}
               src={author.avatarUrl}
-              alt={GetTranslation("author.avatar.text")}
+              alt={GetTranslation('author.avatar.text')}
             />
           )}
           <a
@@ -2475,9 +2484,9 @@ const PrimeTrainingPageMetaData: React.FC<{
             <div className={styles.metadataIcons}>{LO_AUTHORS_ICON()}</div>
             <div
               className={styles.headerText}
-              data-automationid={GetTranslation("alm.text.author(s)")}
+              data-automationid={GetTranslation('alm.text.author(s)')}
             >
-              {GetTranslation("alm.text.author(s)")}
+              {GetTranslation('alm.text.author(s)')}
             </div>
           </div>
           {renderAuthorDetails()}
@@ -2488,14 +2497,14 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const showWhoShouldAttend = () => {
     const whoShouldTake =
-      training.loType === COURSE && training?.whoShouldTake && training.whoShouldTake.join(", ");
+      training.loType === COURSE && training?.whoShouldTake && training.whoShouldTake.join(', ');
     return (
       whoShouldTake && (
         <div className={styles.paddingSeperator}>
           <div className={styles.headerContainer}>
             <div className={styles.metadataIcons}>{WHO_SHOULD_ATTEND_ICON()}</div>
             <div className={styles.headerText} data-automationid="who-should-attend">
-              {GetTranslation("alm.overview.who.should.attend")}
+              {GetTranslation('alm.overview.who.should.attend')}
             </div>
           </div>
           <div className={styles.bodyText} data-automationid="who-should-attend-text">
@@ -2506,16 +2515,16 @@ const PrimeTrainingPageMetaData: React.FC<{
     );
   };
   const getProductOrRoleLevel = (level: string) => {
-    let id = "alm.catalog.filter.beginner";
-    let defaultMessage = "Beginner";
+    let id = 'alm.catalog.filter.beginner';
+    let defaultMessage = 'Beginner';
     switch (level) {
       case INTERMEDIATE:
-        id = "alm.catalog.filter.intermediate";
-        defaultMessage = "Intermediate";
+        id = 'alm.catalog.filter.intermediate';
+        defaultMessage = 'Intermediate';
         break;
       case ADVANCED:
-        id = "alm.catalog.filter.advanced";
-        defaultMessage = "Advanced";
+        id = 'alm.catalog.filter.advanced';
+        defaultMessage = 'Advanced';
     }
     return formatMessage({
       id: id,
@@ -2530,7 +2539,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     return (
       <>
         <div className={styles.metaDataHeader} data-automationid={headerText}>
-          {headerText} {showLevels && GetTranslation("alm.level")}
+          {headerText} {showLevels && GetTranslation('alm.level')}
         </div>
         <div className={styles.metaDataText}>
           {productsOrRoles.map(productsOrRole => {
@@ -2559,11 +2568,11 @@ const PrimeTrainingPageMetaData: React.FC<{
     const showProductLevels = showLevels(products);
     const productsForLo =
       products &&
-      getProductsOrRoles(products, GetTranslation("alm.lo.products", true), showProductLevels);
+      getProductsOrRoles(products, GetTranslation('alm.lo.products', true), showProductLevels);
     const roles = training.roles;
     const showRoleLevels = showLevels(roles);
     const rolesForLo =
-      roles && getProductsOrRoles(roles, GetTranslation("alm.lo.roles", true), showRoleLevels);
+      roles && getProductsOrRoles(roles, GetTranslation('alm.lo.roles', true), showRoleLevels);
     if (!productsForLo && !rolesForLo) {
       return null;
     }
@@ -2609,7 +2618,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           <div className={styles.headerContainer}>
             <div className={styles.metadataIcons}>{LO_JOBAID_ICON()}</div>
             <div className={styles.headerText} data-automationid="JobAids">
-              {GetTranslation("alm.training.jobAid", true)}
+              {GetTranslation('alm.training.jobAid', true)}
             </div>
           </div>
           <div className={styles.bodyText}>{getJobAids(getAllJobAidsForTraining)}</div>
@@ -2643,13 +2652,13 @@ const PrimeTrainingPageMetaData: React.FC<{
             <div
               className={styles.headerText}
               data-automationid={formatMessage({
-                id: "alm.text.resources",
-                defaultMessage: "Resources",
+                id: 'alm.text.resources',
+                defaultMessage: 'Resources',
               })}
             >
               {formatMessage({
-                id: "alm.text.resources",
-                defaultMessage: "Resources",
+                id: 'alm.text.resources',
+                defaultMessage: 'Resources',
               })}
             </div>
           </div>
@@ -2668,11 +2677,11 @@ const PrimeTrainingPageMetaData: React.FC<{
           <div className={styles.headerContainer}>
             <div className={styles.metadataIcons}>{NATIVE_EXTENSIBILITY_ICON()}</div>
             <div className={styles.headerText}>
-              {GetTranslation("alm.extension.overview.other.details")}
+              {GetTranslation('alm.extension.overview.other.details')}
             </div>
           </div>
           <a
-            className={styles.allInstances + " " + styles.extensions}
+            className={styles.allInstances + ' ' + styles.extensions}
             role="button"
             tabIndex={0}
             href="javascript:void(0)"
@@ -2692,15 +2701,15 @@ const PrimeTrainingPageMetaData: React.FC<{
             <div className={styles.metadataIcons}>{LO_LANGUAGES_AVAILABLE_ICON()}</div>
             <div className={styles.headerText}>
               {formatMessage({
-                id: "alm.overview.alternativesAvailable",
-                defaultMessage: "Alternatives Available",
+                id: 'alm.overview.alternativesAvailable',
+                defaultMessage: 'Alternatives Available',
               })}
 
               <ALMTooltip
                 message={formatMessage({
-                  id: "alm.overview.alternativesAvailable.toolTip",
+                  id: 'alm.overview.alternativesAvailable.toolTip',
                   defaultMessage:
-                    "You can change the language or the format of the content in the player.",
+                    'You can change the language or the format of the content in the player.',
                 })}
               ></ALMTooltip>
             </div>
@@ -2719,9 +2728,9 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const getFlexLpEnrollmentFailedTitle = () => {
     if (flexLPCoursesList.enrolledCourses.length > 0) {
-      return GetTranslation("alm.flexlp.text.partial.enrollment");
+      return GetTranslation('alm.flexlp.text.partial.enrollment');
     }
-    return GetTranslation("alm.flexlp.text.unsuccess.enrollment");
+    return GetTranslation('alm.flexlp.text.unsuccess.enrollment');
   };
 
   const getFlexLpEnrollmentFailedMessage = () => {
@@ -2730,7 +2739,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         {flexLPCoursesList.enrolledCourses.length > 0 && (
           <>
             <p className={styles.flexLpEnrollmentErrorText}>
-              {GetTranslation("alm.flexlp.error.enroll.successCourses", true)}
+              {GetTranslation('alm.flexlp.error.enroll.successCourses', true)}
             </p>
             <ul className={styles.flexLpEnrollmentErrorText}>
               {flexLPCoursesList.enrolledCourses.map(
@@ -2746,7 +2755,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           </>
         )}
         <p className={styles.flexLpEnrollmentErrorText}>
-          {GetTranslation("alm.flexlp.error.enroll", true)}
+          {GetTranslation('alm.flexlp.error.enroll', true)}
         </p>
         <ul>
           {flexLPCoursesList.unenrolledCourses.map(
@@ -2760,7 +2769,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           )}
         </ul>
         <p className={styles.flexLpRetryEnrollmentText}>
-          {GetTranslation("alm.flexlp.error.retry.enroll", true)}
+          {GetTranslation('alm.flexlp.error.retry.enroll', true)}
         </p>
       </>
     );
@@ -2826,8 +2835,8 @@ const PrimeTrainingPageMetaData: React.FC<{
             onClick={() =>
               handleRegisterInterest(
                 POST_REQUEST,
-                GetTranslation("learner.registerInterestSuccessMessage", true),
-                GetTranslation("learner.registerInterestErrorMessage", true)
+                GetTranslation('learner.registerInterestSuccessMessage', true),
+                GetTranslation('learner.registerInterestErrorMessage', true)
               )
             }
           >
@@ -2841,8 +2850,8 @@ const PrimeTrainingPageMetaData: React.FC<{
             onClick={() =>
               handleRegisterInterest(
                 DELETE_REQUEST,
-                GetTranslation("learner.unregisterInterestSuccessMessage", true),
-                GetTranslation("learner.unregisterInterestErrorMessage", true)
+                GetTranslation('learner.unregisterInterestSuccessMessage', true),
+                GetTranslation('learner.unregisterInterestErrorMessage', true)
               )
             }
           >
@@ -2965,7 +2974,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const showPreviewButtonHTML = () => {
     return (
       <div
-        className={`${styles.backgroundButton} ${isCourseNotEnrollable ? styles.commonContainer : ""}`}
+        className={`${styles.backgroundButton} ${isCourseNotEnrollable ? styles.commonContainer : ''}`}
       >
         <button
           className={`almButton mobile secondary ${styles.previewButton}`}
@@ -2994,7 +3003,7 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const almTrainingShareInTeams = () => {
     const shareEvent = {
-      eventType: "shareLoInTeams",
+      eventType: 'shareLoInTeams',
       data: {
         url: getTrainingUrl(window.location.href),
         name: name,
@@ -3002,7 +3011,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       },
     };
     console.log(shareEvent);
-    window.parent.postMessage(shareEvent, "*");
+    window.parent.postMessage(shareEvent, '*');
   };
   const [showShareMenu, setShowShareMenu] = useState(false);
   const [showCopiedUrlMsg, setShowCopiedUrlMsg] = useState(false);
@@ -3028,8 +3037,8 @@ const PrimeTrainingPageMetaData: React.FC<{
       almAlert(
         true,
         formatMessage({
-          id: "alm.copyUrlSuccess",
-          defaultMessage: "URL copied successfully",
+          id: 'alm.copyUrlSuccess',
+          defaultMessage: 'URL copied successfully',
         }),
         AlertType.success
       );
@@ -3041,11 +3050,11 @@ const PrimeTrainingPageMetaData: React.FC<{
     const shareUrlLink = getTrainingLink(training.id, account.id);
 
     //const shareUrlLink = `${learnerAppOrigin}${trainingOverview}/trainingId/${trainingId}`;
-    const subject = "";
+    const subject = '';
     window.location.href = `mailto:?subject= ${formatMessage(
       {
-        id: "alm.text.training",
-        defaultMessage: "Training",
+        id: 'alm.text.training',
+        defaultMessage: 'Training',
       },
       {
         training: GetTranslation(`alm.training.${training.loType}`, true),
@@ -3053,8 +3062,8 @@ const PrimeTrainingPageMetaData: React.FC<{
       }
     )}&body=${formatMessage(
       {
-        id: "alm.text.trainingLink",
-        defaultMessage: "Training Link - ",
+        id: 'alm.text.trainingLink',
+        defaultMessage: 'Training Link - ',
       },
       {
         training: GetTranslation(`alm.training.${training.loType}`, true),
@@ -3069,15 +3078,15 @@ const PrimeTrainingPageMetaData: React.FC<{
   const shareButtonHTML = () => {
     return (
       <div
-        title={GetTranslation("alm.sharebutton.tooltip")}
+        title={GetTranslation('alm.sharebutton.tooltip')}
         className={`${styles.backgroundButton}`}
       >
         <button
           className={`almButton mobile secondary ${styles.shareButton}`}
           onClick={shareHandler}
           aria-label={formatMessage({
-            id: "alm.header.text.sharePop",
-            defaultMessage: "share, menu pop-up",
+            id: 'alm.header.text.sharePop',
+            defaultMessage: 'share, menu pop-up',
           })}
           ref={shareButtonRef}
         >
@@ -3096,18 +3105,18 @@ const PrimeTrainingPageMetaData: React.FC<{
               onClose={() => setShowShareMenu(false)}
             >
               <ALMPopupContent>
-                <Flex direction={"column"} justifyContent={"space-between"} alignItems={"start"}>
+                <Flex direction={'column'} justifyContent={'space-between'} alignItems={'start'}>
                   <ActionButton onPress={sendEmail} isQuiet>
-                    <Flex direction={"row"} gap={"size-100"} alignItems={"center"}>
-                      <Email size={"S"} />
-                      <span>{GetTranslation("alm.text.shareViaEmail")}</span>
+                    <Flex direction={'row'} gap={'size-100'} alignItems={'center'}>
+                      <Email size={'S'} />
+                      <span>{GetTranslation('alm.text.shareViaEmail')}</span>
                     </Flex>
                   </ActionButton>
                   <Divider size="S" />
                   <ActionButton onPress={copyURL} isQuiet>
-                    <Flex direction={"row"} gap={"size-100"} alignItems={"center"}>
-                      <Link size={"S"} />
-                      <span>{GetTranslation("alm.text.shareLink")}</span>
+                    <Flex direction={'row'} gap={'size-100'} alignItems={'center'}>
+                      <Link size={'S'} />
+                      <span>{GetTranslation('alm.text.shareLink')}</span>
                     </Flex>
                   </ActionButton>
                 </Flex>
@@ -3118,6 +3127,99 @@ const PrimeTrainingPageMetaData: React.FC<{
       </div>
     );
   };
+
+  const startDownload = async (): Promise<void> => {
+    const instanceId = trainingInstance?.id;
+    getDownloadLinks(training, instanceId || '', user).then(offlineLinks => {
+      sendDownloadContentEvent(offlineLinks);
+    });
+  };
+
+  const downloadProgress = useSelector((state: any) =>
+    state.appState.downloadProgress?.find((item: any) => item.loId === training.id)
+  );
+  const appMode = useSelector((state: any) => state.appState.appMode);
+
+  const allDownloadProgress = useSelector((state: any) => state.appState.downloadProgress);
+
+  const downloadButtonDisplay = () => {
+    const lo = training;
+    if (
+      !account.enableOffline ||
+      AppMode.INSIDEAPP !== appMode ||
+      enrollment === null ||
+      (enrollment && !['ENROLLED', 'COMPLETED', 'STARTED'].includes(enrollment.state))
+    ) {
+      return null;
+    }
+    if (!showDownloadButton(account, lo, trainingInstance)) {
+      return null;
+    }
+    let downloadProgressValue = downloadProgress ? downloadProgress.downloadProgressValue || 0 : 0;
+    const downloadStatus = downloadProgress ? downloadProgress.downloadStatus : '';
+    const isButtonDisabled =
+      (downloadStatus && downloadStatus === DownloadStatus.STARTED) ||
+      (downloadProgressValue > 0 && downloadProgressValue < 100)
+        ? true
+        : false;
+    const downloadCompleted =
+      downloadStatus === DownloadStatus.COMPLETED || downloadProgressValue === 100 ? true : false;
+    if (downloadCompleted) {
+      downloadProgressValue = 100;
+    }
+    const showLoader = downloadProgressValue > 0 && downloadProgressValue < 100;
+    const buttonStyle = showLoader
+      ? {
+          background: `radial-gradient(closest-side, var(--prime-color-neutral-5) 70%, transparent 100%), conic-gradient(var(--prime-success-color) ${downloadProgressValue}%, transparent 0)`,
+          transition: 'background 0.3s',
+        }
+      : {};
+    return (
+      <div className={`${styles.backgroundButton}`}>
+        <button
+          className={`almButton mobile secondary ${styles.bookmarkButton}`}
+          onClick={startDownload}
+          disabled={isButtonDisabled}
+          data-automationid="download-lo"
+          aria-label={GetTranslationsReplaced(
+            'alm.text.downloadTraining',
+            {
+              training: GetTranslation(`alm.training.${training.loType}`),
+            },
+            true
+          )}
+          style={buttonStyle}
+        >
+          <span className={styles.downloadIconWrapper}>
+            <span className={styles.bookmarkIcon}>
+              <ArrowDown />
+            </span>
+            {downloadCompleted && (
+              <span className={styles.downloadCompletedIcon}>
+                <CheckmarkCircle aria-hidden="true" />
+              </span>
+            )}
+          </span>
+        </button>
+      </div>
+    );
+  };
+
+  // Show almAlert on download status change (COMPLETED/FAILED)
+  const prevDownloadStatus = useRef<string | undefined>();
+  useEffect(() => {
+    if (!downloadProgress) {
+      return;
+    }
+    if (prevDownloadStatus.current !== downloadProgress.downloadStatus) {
+      if (downloadProgress.downloadStatus === DownloadStatus.COMPLETED) {
+        almAlert(true, GetTranslation('alm.download.completed'), AlertType.success);
+      } else if (downloadProgress.downloadStatus === DownloadStatus.FAILED) {
+        almAlert(true, GetTranslation('alm.download.failed'), AlertType.error);
+      }
+      prevDownloadStatus.current = downloadProgress.downloadStatus;
+    }
+  }, [downloadProgress?.downloadStatus, almAlert, GetTranslation]);
 
   return (
     <section>
@@ -3138,7 +3240,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       !flexLpUpdationChecker() &&
       !courseInstanceNotSelected
         ? isInstanceNotSelected
-        : ""}
+        : ''}
       {!showPreviewButton && !isCourseNotEnrollable && (isDesktop || isTablet) && (
         <div className={styles.actionContainer}>
           <button className={styles.bookMark} onClick={toggle} title={bookmarkTitle}>
@@ -3159,9 +3261,9 @@ const PrimeTrainingPageMetaData: React.FC<{
               <div className={styles.metadataIcons}>{PURCHASE_DETAILS_ICON()}</div>
               <div
                 className={styles.headerText}
-                data-automationid={GetTranslation("alm.purchase.details")}
+                data-automationid={GetTranslation('alm.purchase.details')}
               >
-                {GetTranslation("alm.purchase.details")}
+                {GetTranslation('alm.purchase.details')}
               </div>
             </div>
             {getPriceDetails}
@@ -3179,9 +3281,9 @@ const PrimeTrainingPageMetaData: React.FC<{
               <div className={styles.metadataIcons}>{MODULE_COMPLETION_STATUS_ICON()}</div>
               <div
                 className={styles.headerText}
-                data-automationid={GetTranslation("alm.module.completion.status")}
+                data-automationid={GetTranslation('alm.module.completion.status')}
               >
-                {GetTranslation("alm.module.completion.status", true)}
+                {GetTranslation('alm.module.completion.status', true)}
               </div>
             </div>
 
@@ -3207,7 +3309,7 @@ const PrimeTrainingPageMetaData: React.FC<{
               <div className={styles.headerContainer} data-automationid="deadlines">
                 {CALENDAR_ICON()}
                 <div className={styles.headerText}>
-                  {GetTranslation("alm.overview.deadline", true)}
+                  {GetTranslation('alm.overview.deadline', true)}
                 </div>
               </div>
               {enrollmentDeadlineContainer}
@@ -3262,17 +3364,17 @@ const PrimeTrainingPageMetaData: React.FC<{
       {/* Related Learning paths */}
       {getRelatedLos(
         relatedLpList,
-        GetTranslation("alm.related.learning.paths", true),
-        GetTranslation("alm.related.lp.to.take.next")
+        GetTranslation('alm.related.learning.paths', true),
+        GetTranslation('alm.related.lp.to.take.next')
       )}
       {/* Related Courses */}
-      {getRelatedLos(relatedCoursesList, GetTranslation("alm.related.Los", true))}
+      {getRelatedLos(relatedCoursesList, GetTranslation('alm.related.Los', true))}
       {/* create a floating div at the bottom (bottom sticky) */}
       {isMobile && (
         <ALMPopup
           id="alm-enroll-popup"
           direction="bottom"
-          borderRadius={"all"}
+          borderRadius={'all'}
           closeOnClickOutside={false}
           isOpen={true}
         >
@@ -3280,19 +3382,20 @@ const PrimeTrainingPageMetaData: React.FC<{
             <Flex direction="column" justifyContent="space-between" gap="size-125">
               <Flex
                 direction="row"
-                justifyContent={"space-between"}
-                alignItems={"center"}
+                justifyContent={'space-between'}
+                alignItems={'center'}
                 gap="size-200"
               >
                 {showLoActionHTML()}
+                {downloadButtonDisplay()}
                 {!showPreviewButton && !isCourseNotEnrollable && showBookmarkButtonHTML()}
                 {showPreviewButton && showPreviewButtonHTML()}
                 {shareButtonHTML()}
               </Flex>
               <Flex
                 direction="column"
-                justifyContent={"space-between"}
-                alignItems={"center"}
+                justifyContent={'space-between'}
+                alignItems={'center'}
                 gap="size-75"
                 UNSAFE_className={styles.almEnrollPopupText}
               >

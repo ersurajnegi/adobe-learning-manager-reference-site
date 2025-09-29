@@ -1,12 +1,12 @@
-import { PrimeLearningObject } from "../../models";
-import { COURSE } from "../../utils/constants";
+import { PrimeLearningObject } from '../../models';
+import { COURSE } from '../../utils/constants';
 
 export function findPrimaryEnrolledInstance(
   training: PrimeLearningObject,
   childCourseId: string
 ): string | undefined {
   if (!training.subLOs) {
-    return "";
+    return '';
   }
 
   for (const subLo of training.subLOs) {
@@ -21,5 +21,5 @@ export function findPrimaryEnrolledInstance(
     }
   }
 
-  return "";
+  return '';
 }

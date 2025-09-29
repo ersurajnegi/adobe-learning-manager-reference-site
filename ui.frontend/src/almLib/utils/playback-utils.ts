@@ -9,7 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { ALM_PLAYER_CLOSE, ALM_PLAYER_CLOSE_FROM_PARENT, ALM_PLAYER_LAUNCH } from "./constants";
+import { ALM_PLAYER_CLOSE, ALM_PLAYER_CLOSE_FROM_PARENT, ALM_PLAYER_LAUNCH } from './constants';
 import {
   getALMConfig,
   getALMObject,
@@ -18,10 +18,11 @@ import {
   getWindowObject,
   redirectToLoginAndAbort,
   sendEvent,
-} from "./global";
-import { getLocale } from "./translationService";
-import { PrimeDispatchEvent, SendMessageToParent } from "./widgets/base/EventHandlingBase";
-import { PrimeEvent } from "./widgets/common";
+} from './global';
+import { getLocale } from './translationService';
+import { PrimeDispatchEvent, SendMessageToParent } from './widgets/base/EventHandlingBase';
+import { PrimeEvent } from './widgets/common';
+import { GetTranslation } from './translationService';
 // let currenttrainingId = "";
 let playerIframe: HTMLIFrameElement | null = null;
 const dispatchEvent = (eventDetail: any, event: PrimeEvent) => {
@@ -34,13 +35,13 @@ export function LaunchPlayer(props: any) {
     return;
   }
   const playerEventsHandler = (event: MessageEvent) => {
-    if (event.data === "status:close" || event.data.type === ALM_PLAYER_CLOSE_FROM_PARENT) {
-      getWindowObject().removeEventListener("message", playerEventsHandler);
+    if (event.data === 'status:close' || event.data.type === ALM_PLAYER_CLOSE_FROM_PARENT) {
+      getWindowObject().removeEventListener('message', playerEventsHandler);
       handlePlayerClose(props.trainingId);
-      props.callBackFn && typeof props.callBackFn === "function" && props.callBackFn();
+      props.callBackFn && typeof props.callBackFn === 'function' && props.callBackFn();
       sendEvent(ALM_PLAYER_CLOSE);
       dispatchEvent({ loId: props.trainingId }, PrimeEvent.PLAYER_CLOSE);
-    } else if (event.data === "status:requiredAuth") {
+    } else if (event.data === 'status:requiredAuth') {
       const almObject = getALMObject();
       if (!almObject.isPrimeUserLoggedIn()) {
         return;
@@ -49,12 +50,12 @@ export function LaunchPlayer(props: any) {
       const almConfig = getALMConfig();
       const playerAuth: { value?: string; type?: string } = {};
       playerAuth.value = almConfig.csrfToken || almObject.getAccessToken();
-      playerAuth.type = almConfig.csrfToken ? "authType:csrfToken" : "authType:accessToken";
-      playerIframe?.contentWindow?.postMessage(playerAuth, "*");
+      playerAuth.type = almConfig.csrfToken ? 'authType:csrfToken' : 'authType:accessToken';
+      playerIframe?.contentWindow?.postMessage(playerAuth, '*');
     }
   };
 
-  getWindowObject().addEventListener("message", playerEventsHandler, false);
+  getWindowObject().addEventListener('message', playerEventsHandler, false);
 
   const playeURL: string = GetPlayerURl(
     props.trainingId,
@@ -66,35 +67,37 @@ export function LaunchPlayer(props: any) {
     props.isResetRequired
   );
   cleanUp();
-  const iframeDimension = props?.playerDimension || "100%";
-  const overlay = document.createElement("div");
-  overlay.id = "primePlayerOverlay";
-  overlay.style.display = "grid";
-  overlay.style.position = "fixed";
-  overlay.style.width = "100%";
-  overlay.style.height = "100%";
-  overlay.style.top = "0";
-  overlay.style.left = "0";
-  overlay.style.right = "0";
-  overlay.style.bottom = "0";
-  overlay.style.backgroundColor = "rgba(0,0,0,0.95)";
-  overlay.style.zIndex = "100";
+  const iframeDimension = props?.playerDimension || '100%';
+  const overlay = document.createElement('div');
+  overlay.id = 'primePlayerOverlay';
+  overlay.style.display = 'grid';
+  overlay.style.position = 'fixed';
+  overlay.style.width = '100%';
+  overlay.style.height = '100%';
+  overlay.style.top = '0';
+  overlay.style.left = '0';
+  overlay.style.right = '0';
+  overlay.style.bottom = '0';
+  overlay.style.backgroundColor = 'rgba(0,0,0,0.95)';
+  overlay.style.zIndex = '100';
   document.body.appendChild(overlay);
-  document.body.style.overflow = "hidden";
-  playerIframe = document.createElement("iframe");
-  playerIframe.style.display = "flex";
+  document.body.style.overflow = 'hidden';
+  playerIframe = document.createElement('iframe');
+  playerIframe.style.display = 'flex';
   playerIframe.src = playeURL;
-  playerIframe.id = "pplayer_iframe";
-  playerIframe.name = "pfplayer_frame";
-  playerIframe.setAttribute("allowtransparency", "true");
-  playerIframe.setAttribute("webkitallowfullscreen", "true");
-  playerIframe.setAttribute("mozallowfullscreen", "true");
-  playerIframe.setAttribute("msallowfullscreen", "true");
-  playerIframe.setAttribute("allowfullscreen", "true");
+  playerIframe.id = 'pplayer_iframe';
+  playerIframe.name = 'pfplayer_frame';
+  playerIframe.setAttribute('allowtransparency', 'true');
+  playerIframe.setAttribute('webkitallowfullscreen', 'true');
+  playerIframe.setAttribute('mozallowfullscreen', 'true');
+  playerIframe.setAttribute('msallowfullscreen', 'true');
+  playerIframe.setAttribute('allowfullscreen', 'true');
+  playerIframe.setAttribute('title', GetTranslation('pplayer.iframe.title'));
+  playerIframe.setAttribute('aria-label', GetTranslation('pplayer.iframe.aria'));
   playerIframe.width = iframeDimension;
   playerIframe.height = iframeDimension;
-  playerIframe.style.margin = "auto";
-  playerIframe.style.border = "none";
+  playerIframe.style.margin = 'auto';
+  playerIframe.style.border = 'none';
   overlay.appendChild(playerIframe);
 
   SendMessageToParent(
@@ -105,17 +108,17 @@ export function LaunchPlayer(props: any) {
 }
 
 function cleanUp() {
-  const overlay = document.getElementById("primePlayerOverlay") as HTMLElement;
+  const overlay = document.getElementById('primePlayerOverlay') as HTMLElement;
   if (playerIframe) {
-    playerIframe.src = "about:blank";
+    playerIframe.src = 'about:blank';
     playerIframe.remove();
     playerIframe = null;
   }
   if (overlay) {
-    overlay.style.display = "none";
+    overlay.style.display = 'none';
     overlay.remove();
   }
-  document.body.style.overflow = "hidden scroll";
+  document.body.style.overflow = 'hidden scroll';
 }
 
 function handlePlayerClose(trainingId: string) {
@@ -126,19 +129,19 @@ function handlePlayerClose(trainingId: string) {
 }
 
 export function GetPlayerURl(
-  trainingId = "",
-  moduleId = "",
-  instanceId = "",
+  trainingId = '',
+  moduleId = '',
+  instanceId = '',
   isMultienrolled: boolean,
-  note_id: "",
-  note_position: "",
+  note_id: '',
+  note_position: '',
   isResetRequired = false
 ): string {
   const primeConfig = getALMConfig();
   const hostName = primeConfig.almBaseURL;
   let parsedHostName;
   try {
-    if (typeof hostName === "string" && hostName.startsWith("http")) {
+    if (typeof hostName === 'string' && hostName.startsWith('http')) {
       const hostUrl = new URL(hostName);
       parsedHostName = hostUrl.hostname;
     }
@@ -146,7 +149,7 @@ export function GetPlayerURl(
     //do nothing, hostname=hostname
   }
   parsedHostName = parsedHostName || hostName;
-  const playerEndPoint = "/app/player?";
+  const playerEndPoint = '/app/player?';
   const key = `lo_id=${trainingId}`;
   //to-do handle preview/guest
   let url = `${hostName}${playerEndPoint}${key}&hostname=${parsedHostName}&trapfocus=true&is_native=true&reset_attempt=${isResetRequired}`;

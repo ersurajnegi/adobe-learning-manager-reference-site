@@ -9,22 +9,22 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import React from "react";
-import { useState } from "react";
-import { PrimeDiscussionPost, PrimeLearningObject } from "../../../models/PrimeModels";
+import React from 'react';
+import { useState } from 'react';
+import { PrimeDiscussionPost, PrimeLearningObject } from '../../../models/PrimeModels';
 import {
   ENGLISH_LOCALE,
   DEFAULT_USER_AVATAR,
   USER_ADMIN,
   IMG_PROFILE,
   UNKNOWN,
-} from "../../../utils/constants";
-import { useUserContext } from "../../../contextProviders/userContextProvider";
-import DeleteOutline from "@spectrum-icons/workflow/DeleteOutline";
-import styles from "./PrimeDiscussionItem.module.css";
-import { modifyTimeFor24hourCycle } from "../../../utils/dateTime";
-import { ALMImage } from "../../Common/ALMImage";
-import { useIntl } from "react-intl";
+} from '../../../utils/constants';
+import { useUserContext } from '../../../contextProviders/userContextProvider';
+import DeleteOutline from '@spectrum-icons/workflow/DeleteOutline';
+import styles from './PrimeDiscussionItem.module.css';
+import { modifyTimeFor24hourCycle } from '../../../utils/dateTime';
+import { ALMImage } from '../../Common/ALMImage';
+import { useIntl } from 'react-intl';
 
 const PrimeDiscussionItem: React.FC<{
   training: PrimeLearningObject;
@@ -34,14 +34,15 @@ const PrimeDiscussionItem: React.FC<{
   const { training, discussion, deleteDiscussion } = props;
   const { formatMessage } = useIntl();
 
-  const user = useUserContext() || {};
+  const { user } = useUserContext() || {};
   const interfaceLocale = user?.uiLocale || ENGLISH_LOCALE;
+  const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
   const isUserAdmin = user?.roles?.includes(USER_ADMIN);
 
   const [isDeleting, setisDeleting] = useState(false);
   const learner = discussion.learner || {
     name: formatMessage({
-      id: "alm.text.unknown",
+      id: 'alm.text.unknown',
     }),
     id: UNKNOWN,
   };
@@ -54,7 +55,7 @@ const PrimeDiscussionItem: React.FC<{
     try {
       await deleteDiscussion(training.id, discussionId);
     } catch (error) {
-      console.error("Error deleting discussion", error);
+      console.error('Error deleting discussion', error);
     } finally {
       setisDeleting(false);
     }
@@ -66,13 +67,13 @@ const PrimeDiscussionItem: React.FC<{
         <div className={styles.discussCommentHeader}>
           <span className={styles.discussProfileImage}>
             <ALMImage
-              data-automationid={"discussions-comment-user-avatar-" + learner.id}
+              data-automationid={'discussions-comment-user-avatar-' + learner.id}
               src={learner.avatarUrl || DEFAULT_USER_AVATAR}
               altText={IMG_PROFILE}
             />
           </span>
           <span
-            data-automationid={"discussions-comment-author-name-" + learner.name}
+            data-automationid={'discussions-comment-author-name-' + learner.name}
             className={styles.discussLearnerName}
           >
             {learner.name}
@@ -80,12 +81,12 @@ const PrimeDiscussionItem: React.FC<{
           <span className={styles.deleteDiscussContainer}>
             {(learner.id === user.id || isUserAdmin) && (
               <button
-                data-automationid={"discussions-comment-delete-comment-" + discussion.id}
+                data-automationid={'discussions-comment-delete-comment-' + discussion.id}
                 onClick={() => deleteHandler(discussion.id)}
                 className={styles.removeItem}
                 disabled={isDeleting}
                 aria-label={formatMessage({
-                  id: "alm.text.deleteComment",
+                  id: 'alm.text.deleteComment',
                 })}
               >
                 <DeleteOutline></DeleteOutline>
@@ -94,12 +95,12 @@ const PrimeDiscussionItem: React.FC<{
           </span>
         </div>
         <div className={styles.discussionsCommentBody}>
-          <span data-automationid={"discussions-comment-" + discussion.comment}>
+          <span data-automationid={'discussions-comment-' + discussion.comment}>
             {discussion.comment}
           </span>
         </div>
         <div className={styles.discussionsCommentTime}>
-          <span data-automationid={"discussions-comment-time-" + discussion.dateCreated}>
+          <span data-automationid={'discussions-comment-time-' + discussion.dateCreated}>
             {modifyTimeFor24hourCycle(discussion.dateCreated, interfaceLocale)}
           </span>
         </div>

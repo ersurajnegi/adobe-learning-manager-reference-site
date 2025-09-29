@@ -1,16 +1,16 @@
-import React, { useEffect, useState } from "react";
-import { ALMDialog, ALMDialogContent, ALMDialogFooter, ALMDialogHeader } from "../../ALMDialog";
-import { Button, Flex, Heading, View } from "@adobe/react-spectrum";
-import PrimeCatalogFilterListItem from "./PrimeCatalogFilterListItem";
-import { useDeviceTypeContext } from "../../../contextProviders/DeviceContextProvider";
-import styles from "./PrimeCatalogFilters.module.css";
-import { useDialog } from "../../../contextProviders/ALMDialogContextProvider";
-import { useDispatch } from "react-redux";
-import { GetTranslation } from "../../../utils/translationService";
-import ChevronRight from "@spectrum-icons/workflow/ChevronRight";
-import { FILTER } from "../../../utils/constants";
-import { useIntl } from "react-intl";
-import PrimeSelectedFiltersList from "./PrimeSelectedFiltersList";
+import React, { useEffect, useState } from 'react';
+import { ALMDialog, ALMDialogContent, ALMDialogFooter, ALMDialogHeader } from '../../ALMDialog';
+import { Button, Flex, Heading, View } from '@adobe/react-spectrum';
+import PrimeCatalogFilterListItem from './PrimeCatalogFilterListItem';
+import { useDeviceTypeContext } from '../../../contextProviders/DeviceContextProvider';
+import styles from './PrimeCatalogFilters.module.css';
+import { useDialog } from '../../../contextProviders/ALMDialogContextProvider';
+import { useDispatch } from 'react-redux';
+import { GetTranslation } from '../../../utils/translationService';
+import ChevronRight from '@spectrum-icons/workflow/ChevronRight';
+import { FILTER } from '../../../utils/constants';
+import { useIntl } from 'react-intl';
+import PrimeSelectedFiltersList from './PrimeSelectedFiltersList';
 
 const PrimeCatalogFiltersMobile: React.FC<any> = (props: any) => {
   const dispatch = useDispatch();
@@ -39,16 +39,17 @@ const PrimeCatalogFiltersMobile: React.FC<any> = (props: any) => {
   const resetSearchResults = async () => {
     await clearFilterSearch(FILTER.SKILL_NAME);
     await clearFilterSearch(FILTER.TAG_NAME);
+    await clearFilterSearch(FILTER.CATALOGS);
   };
 
   const cancelButtonAction = () => {
     resetFilters(initialFilters);
-    closeDialog(currentOpenDialogId || "");
+    closeDialog(currentOpenDialogId || '');
   };
 
   const applyButtonAction = () => {
     updateFilterList();
-    closeDialog(currentOpenDialogId || "");
+    closeDialog(currentOpenDialogId || '');
   };
 
   useEffect(() => {
@@ -72,13 +73,13 @@ const PrimeCatalogFiltersMobile: React.FC<any> = (props: any) => {
       height={deviceContext.isMobile ? 80 : 60}
       stickyPosition={true}
       overlayClose={true}
-      borderRadius={deviceContext.isMobile ? "top" : "all"}
+      borderRadius={deviceContext.isMobile ? 'top' : 'all'}
     >
       <ALMDialogHeader>
-        <Flex direction="column" width={"100%"}>
-          <Flex direction="row" alignItems="center" justifyContent="space-between" width={"100%"}>
+        <Flex direction="column" width={'100%'}>
+          <Flex direction="row" alignItems="center" justifyContent="space-between" width={'100%'}>
             <Heading level={3} UNSAFE_className={styles.almDialogTitle}>
-              {GetTranslation("alm.catalog.filters")}
+              {GetTranslation('alm.catalog.filters')}
             </Heading>
             <div>{showClearFiltersButton()}</div>
           </Flex>
@@ -90,10 +91,10 @@ const PrimeCatalogFiltersMobile: React.FC<any> = (props: any) => {
         </Flex>
       </ALMDialogHeader>
       <ALMDialogContent>
-        <Flex justifyContent={"space-between"} direction="row" gap={20}>
+        <Flex justifyContent={'space-between'} direction="row" gap={20}>
           <View
             borderRadius="medium"
-            width={deviceContext.isTablet ? "size-1700" : "size-1200"}
+            width={deviceContext.isTablet ? 'size-1700' : 'size-1200'}
             padding="10"
             UNSAFE_className={`${styles.filtersNameContainer}`}
           >
@@ -115,13 +116,13 @@ const PrimeCatalogFiltersMobile: React.FC<any> = (props: any) => {
                 return (
                   <label
                     key={filter?.type}
-                    className={`${styles.typeLabel} ${selectedFilter?.type === filter?.type ? styles.selectedFilter : ""}`}
+                    className={`${styles.typeLabel} ${selectedFilter?.type === filter?.type ? styles.selectedFilter : ''}`}
                     data-automationid="filtersText"
                     id={filterContainerId}
                     onClick={() => dispatch(updateShowFilterLists(filter?.type))}
                   >
-                    {GetTranslation(filter?.label, true)}{" "}
-                    {selectedFilter?.type === filter?.type ? <ChevronRight size="S" /> : ""}
+                    {GetTranslation(filter?.label, true)}{' '}
+                    {selectedFilter?.type === filter?.type ? <ChevronRight size="S" /> : ''}
                   </label>
                 );
               })}
@@ -146,14 +147,14 @@ const PrimeCatalogFiltersMobile: React.FC<any> = (props: any) => {
       <ALMDialogFooter>
         <Button variant="secondary" onPress={cancelButtonAction}>
           {formatMessage({
-            id: "alm.text.cancel",
-            defaultMessage: "Cancel",
+            id: 'alm.text.cancel',
+            defaultMessage: 'Cancel',
           })}
         </Button>
         <Button variant="cta" onPress={applyButtonAction}>
           {formatMessage({
-            id: "alm.text.apply",
-            defaultMessage: "Apply",
+            id: 'alm.text.apply',
+            defaultMessage: 'Apply',
           })}
         </Button>
       </ALMDialogFooter>

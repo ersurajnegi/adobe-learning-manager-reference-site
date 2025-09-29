@@ -11,21 +11,22 @@ governing permissions and limitations under the License.
 */
 /* eslint-disable jsx-a11y/anchor-is-valid */
 /* eslint-disable jsx-a11y/aria-role */
-import { ProgressBar } from "@adobe/react-spectrum";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useIntl } from "react-intl";
-import { useTrainingCard } from "../../../hooks/catalog/useTrainingCard";
+import { ProgressBar } from '@adobe/react-spectrum';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useIntl } from 'react-intl';
+import { useTrainingCard } from '../../../hooks/catalog/useTrainingCard';
 
-import MoreVertical from "@spectrum-icons/workflow/MoreVertical";
-import { AlertType } from "../../../common/Alert/AlertDialog";
+import MoreVertical from '@spectrum-icons/workflow/MoreVertical';
+import { AlertType } from '../../../common/Alert/AlertDialog';
 import {
   PrimeAccount,
   PrimeLearningObject,
   PrimeLearningObjectInstance,
   PrimeRecommendations,
   PrimeUser,
-} from "../../../models/PrimeModels";
-import { convertSecondsToHourAndMinsText, modifyTimeDDMMYY } from "../../../utils/dateTime";
+  PrimeTemplateConfig,
+} from '../../../models/PrimeModels';
+import { convertSecondsToHourAndMinsText, modifyTimeDDMMYY } from '../../../utils/dateTime';
 import {
   ADDED_TICK_SVG,
   ADD_BUTTON_SVG,
@@ -37,16 +38,16 @@ import {
   JOBAID_CARD_REMOVE,
   JOBAID_ICON_REMOVE,
   DOWNLOAD_ICON_ROUNDED,
-} from "../../../utils/inline_svg";
+} from '../../../utils/inline_svg';
 import {
   formatMap,
   GetTranslation,
   GetTranslationReplaced,
   GetTranslationsReplaced,
   ReplaceAccountTerminology,
-} from "../../../utils/translationService";
-import styles from "./PrimeTrainingCardV2.module.css";
-import { PrimeEvent, Widget, WidgetTypeNew } from "../../../utils/widgets/common";
+} from '../../../utils/translationService';
+import styles from './PrimeTrainingCardV2.module.css';
+import { PrimeEvent, Widget, WidgetType, WidgetTypeNew } from '../../../utils/widgets/common';
 import {
   CONTINUE,
   CPENEW,
@@ -55,8 +56,9 @@ import {
   OTHER,
   VIEW,
   HUNDERED_PERCENT,
-} from "../../../utils/constants";
-import { InvocationType, getExtension } from "../../../utils/native-extensibility";
+  JAVASCRIPT_VOID_0,
+} from '../../../utils/constants';
+import { InvocationType, getExtension } from '../../../utils/native-extensibility';
 import {
   canStart,
   checkIfRecoOrCPENEWDiscoveryStrip,
@@ -71,36 +73,36 @@ import {
   canShowPrice,
   openJobAid,
   showToast,
-} from "./PrimeTrainingCardV2.helper";
-import { getALMObject, getWidgetConfig } from "../../../utils/global";
-import { fetchJobAidResource, getTrainingLink } from "../../../utils/lo-utils";
-import { ALMEffectivenessDialog } from "../../Common/ALMEffectivenessDialog";
-import { GetPrimeObj } from "../../../utils/widgets/windowWrapper";
-import { getFormattedPrice } from "../../../utils/price";
-import { getConflictingSessions, useRatingsTemplate } from "../../../utils/hooks";
-import SessionConflictDialog from "../../SessionConflict/SessionConflictDialog";
-import { useConfirmationAlert } from "../../../common/Alert/useConfirmationAlert";
-import { getActiveInstances, splitStringIntoArray } from "../../../utils/catalog";
+} from './PrimeTrainingCardV2.helper';
+import { getALMObject, getWidgetConfig } from '../../../utils/global';
+import { fetchJobAidResource, getTrainingLink } from '../../../utils/lo-utils';
+import { ALMEffectivenessDialog } from '../../Common/ALMEffectivenessDialog';
+import { GetPrimeObj } from '../../../utils/widgets/windowWrapper';
+import { getFormattedPrice } from '../../../utils/price';
+import { getConflictingSessions, useRatingsTemplate } from '../../../utils/hooks';
+import SessionConflictDialog from '../../SessionConflict/SessionConflictDialog';
+import { useConfirmationAlert } from '../../../common/Alert/useConfirmationAlert';
+import { getActiveInstances, splitStringIntoArray } from '../../../utils/catalog';
 
-import { useJobAids } from "../../../hooks/useJobAids";
-import { useAlert } from "../../../common/Alert/useAlert";
-import { downloadFile } from "../../../utils/widgets/utils";
-import { clearBreadcrumbPathDetails } from "../../../utils/breadcrumbUtils";
+import { useJobAids } from '../../../hooks/useJobAids';
+import { useAlert } from '../../../common/Alert/useAlert';
+import { downloadFile } from '../../../utils/widgets/utils';
+import { clearBreadcrumbPathDetails } from '../../../utils/breadcrumbUtils';
 
 const UNDO_ACTIONS = {
-  unSaved: "unSaved",
-  dontRecommend: "dontRecommend",
+  unSaved: 'unSaved',
+  dontRecommend: 'dontRecommend',
 };
 
 const LOADING_TYPE = {
-  saveUnsave: "saveUnsave",
-  enroll: "enroll",
+  saveUnsave: 'saveUnsave',
+  enroll: 'enroll',
 };
 
 const LEVELS_NAME_MAP: Record<string, string> = {
-  BEGINNER: "beginner",
-  INTERMEDIATE: "intermediate",
-  ADVANCED: "advanced",
+  BEGINNER: 'beginner',
+  INTERMEDIATE: 'intermediate',
+  ADVANCED: 'advanced',
 };
 
 const PrimeTrainingCardV2: React.FC<{
@@ -113,7 +115,6 @@ const PrimeTrainingCardV2: React.FC<{
   almDomain?: string;
   showProgressBar?: boolean;
   showDontRecommend?: boolean;
-  showBookmark?: boolean;
   showSkills?: boolean;
   showPRLInfo?: boolean;
   showRating?: boolean;
@@ -137,13 +138,14 @@ const PrimeTrainingCardV2: React.FC<{
   handlePlayerLaunch?: Function;
   handleL1FeedbackLaunch: Function;
   removeTrainingFromListById?: Function;
+  disableLinks?: boolean;
+  isAuthorPage?: boolean;
 }> = ({
   widget,
   training,
   account,
   showProgressBar,
   showDontRecommend,
-  showBookmark,
   showSkills,
   showPRLInfo,
   showRating,
@@ -167,6 +169,8 @@ const PrimeTrainingCardV2: React.FC<{
   handlePlayerLaunch,
   handleL1FeedbackLaunch,
   removeTrainingFromListById,
+  disableLinks = false,
+  isAuthorPage = false,
 }) => {
   const { format, type, skillNames, name, description, cardBgStyle, enrollment, overview } =
     useTrainingCard(training);
@@ -179,46 +183,49 @@ const PrimeTrainingCardV2: React.FC<{
   );
   const [almConfirmationAlert] = useConfirmationAlert();
   const [almAlert] = useAlert();
-  const [undoContainerType, setUndoContainerType] = useState("");
+  const [undoContainerType, setUndoContainerType] = useState('');
   const [recommendationList, setRecommendationList] = useState(new Set());
   const [recommendationListById, setRecommendationListById] = useState(new Map());
   const [isEnrollExtensionPresent, setIsEnrollExtensionPresent] = useState(false);
   const [unsaveUndoTimeout, setUnsaveUndoTimeout] = useState({} as any);
-  const [loadingType, setLoadingType] = useState("");
+  const [loadingType, setLoadingType] = useState('');
   const [showEnrolledButton, setShowEnrolledButton] = useState(false);
-  const [enrollErrorMssage, setEnrollErrorMssage] = useState("");
-  const [jobAidDownloadUrl, setJobAidDownloadUrl] = useState("");
+  const [enrollErrorMssage, setEnrollErrorMssage] = useState('');
 
   const [showEffectivenessDialog, setShowEffectivenessDialog] = useState<boolean>(false);
   const [showExtraActions, setExtraActions] = useState<boolean>(false);
   const extraActionsContainerRef = useRef<HTMLDivElement>(null);
   const { formatMessage, locale } = useIntl();
-  const downloadLabel = GetTranslation("alm.text.download");
+  const downloadLabel = GetTranslation('alm.text.download');
   const ratingTemplate = useRatingsTemplate(styles, formatMessage, training);
   const isJobAid = training.loType === JOBAID;
-  const classForAddOrRemoveFromList = loadingType === LOADING_TYPE.enroll ? styles.hidden : "";
-  const actionButtonId = `actionButton-${name}-${widget?.type}`;
+  const classForAddOrRemoveFromList = loadingType === LOADING_TYPE.enroll ? styles.hidden : '';
+  const actionButtonId = `actionButton-${name}-${widget?.type || ''}`;
+  const isRatingEffectivenessEnabled = showRating || showEffectivenessIndex;
+  const templateConfig = JSON.parse(account?.templatesConfig || '{}') as PrimeTemplateConfig;
+
+  const {
+    showSkillsInfo = true,
+    showRatingInfo = true,
+    showFormatInfo = true,
+    showDurationInfo = true,
+    showEnrollAction = true,
+    showAddToMyLearningAction = true,
+    showPublishedDueDateInfo = true,
+    showDescriptionInfo = true,
+    showAuthorNameInfo = true,
+    showSaveAction = true,
+  } = templateConfig?.loCardConfig || {};
 
   const formatLabel = useMemo(() => {
-    return format ? GetTranslation(`${formatMap[format]}`, true) : "";
+    return format ? GetTranslation(`${formatMap[format]}`, true) : '';
   }, [format]);
-
-  const showDownloadButtonForJobAid = useMemo(() => {
-    if (isJobAid) {
-      const trainingJobAidResource = training.instances[0]?.loResources[0]?.resources?.[0];
-      if (trainingJobAidResource) {
-        const downloadUrl = trainingJobAidResource.downloadUrl;
-        const jobAidContentType = trainingJobAidResource.contentType;
-        setJobAidDownloadUrl(downloadUrl);
-        return isJobAid && jobAidContentType !== OTHER && downloadUrl;
-      }
-    }
-  }, [training]);
+  const isTrainingDownloadable = training.downloadable;
   const dueDateorPublishedDate = useMemo(() => {
-    let translationKey = "alm.card.published.date";
+    let translationKey = 'alm.card.published.date';
     let dateText =
       training?.loType === LEARNING_PROGRAM ? training?.dateUpdated : training?.datePublished;
-    let id = "primelxp-datePublished";
+    let id = 'primelxp-datePublished';
 
     if (enrollment) {
       const { completionDeadline, loInstance } = enrollment;
@@ -226,8 +233,8 @@ const PrimeTrainingCardV2: React.FC<{
       const completionDeadlineText = completionDeadline || primeLoInstance?.completionDeadline;
       if (completionDeadlineText) {
         dateText = completionDeadlineText;
-        translationKey = "alm.card.due.date";
-        id = "primelxp-dateDue";
+        translationKey = 'alm.card.due.date';
+        id = 'primelxp-dateDue';
       }
     }
 
@@ -242,7 +249,7 @@ const PrimeTrainingCardV2: React.FC<{
 
   const actionText = useMemo(() => {
     if (!showActionButton) {
-      return "";
+      return '';
     }
     if (isEnrollExtensionPresent && !enrollment) {
       return getActionTextForDisabledLinks(widget!);
@@ -252,12 +259,12 @@ const PrimeTrainingCardV2: React.FC<{
     }
     return enrollment
       ? enrollment.progressPercent == 100
-        ? GetTranslation("locard.revisit")
+        ? GetTranslation('locard.revisit')
         : canStart(training, isEnrollExtensionPresent, account)
-          ? GetTranslation("continueCaps")
+          ? GetTranslation('continueCaps')
           : getActionTextForDisabledLinks(widget!)
       : canStart(training, isEnrollExtensionPresent, account)
-        ? GetTranslation("locard.start")
+        ? GetTranslation('locard.start')
         : getActionTextForDisabledLinks(widget!);
   }, [training, enrollment, widget]);
 
@@ -345,16 +352,16 @@ const PrimeTrainingCardV2: React.FC<{
         extraActionsContainerRef.current &&
         !extraActionsContainerRef.current.contains(event.target as Node)
       ) {
-        console.log("Key pressed outside the container");
+        console.log('Key pressed outside the container');
         setExtraActions(false);
       }
     };
 
-    document.addEventListener("mousedown", handleKeyDownOutside);
+    document.addEventListener('mousedown', handleKeyDownOutside);
 
     return () => {
-      console.log("removing event");
-      document.removeEventListener("mousedown", handleKeyDownOutside);
+      console.log('removing event');
+      document.removeEventListener('mousedown', handleKeyDownOutside);
     };
   }, [extraActionsContainerRef?.current, showExtraActions]);
   const getEffectivenessIndexTemplate = () => {
@@ -371,14 +378,14 @@ const PrimeTrainingCardV2: React.FC<{
       true
     );
     const effectivenessLabel = GetTranslationReplaced(
-      "alm.lo.effectiveness",
+      'alm.lo.effectiveness',
       effectivenessIndex.toString(),
       true
     );
     return (
       <div
         className={styles.ratingsContainer}
-        onClick={toggleEffectivenessDialog}
+        onClick={disableLinks ? () => {} : toggleEffectivenessDialog}
         aria-label={label}
         title={label}
       >
@@ -393,7 +400,7 @@ const PrimeTrainingCardV2: React.FC<{
       widget?.type === WidgetTypeNew.SEARCH ||
       widget?.type === WidgetTypeNew.BOOKMARKS
     ) {
-      return "";
+      return '';
     }
     const getRecoReasonTemplate = () => {
       return (
@@ -408,7 +415,7 @@ const PrimeTrainingCardV2: React.FC<{
         const topRecommendation = recoReasonModel[0];
         const modelId = topRecommendation.modelId;
         const groupName = topRecommendation.modelValues.group_name;
-        const label = topRecommendation.template.replace(new RegExp("{{group_name}}"), "");
+        const label = topRecommendation.template.replace(new RegExp('{{group_name}}'), '');
         return (
           <div className={styles.recoContainer}>
             <span className={styles.recoReason}>
@@ -418,9 +425,11 @@ const PrimeTrainingCardV2: React.FC<{
                 href="javascript:void(0)"
                 title={groupName}
                 onClick={() => {
-                  getALMObject().navigateToCatalogPage({
-                    selectedGroups: modelId,
-                  });
+                  disableLinks
+                    ? () => {}
+                    : getALMObject().navigateToCatalogPage({
+                        selectedGroups: modelId,
+                      });
                 }}
               >
                 {groupName}
@@ -431,10 +440,10 @@ const PrimeTrainingCardV2: React.FC<{
       } else if (recoReason && !enableAnnouncementRecoUGWLink) {
         return getRecoReasonTemplate();
       } else {
-        return null;
+        return <div className={styles.recoContainer}></div>;
       }
     }
-    return recoReason ? getRecoReasonTemplate() : "";
+    return recoReason ? getRecoReasonTemplate() : '';
   };
 
   const getSkillsOrPRLElement = (
@@ -450,7 +459,8 @@ const PrimeTrainingCardV2: React.FC<{
           className={styles.skillName}
           id={id}
           data-automationid={id}
-          {...(ariaLabel ? { "aria-label": ariaLabel } : {})}
+          title={value}
+          {...(ariaLabel ? { 'aria-label': ariaLabel } : {})}
         >
           {value}
         </span>
@@ -459,8 +469,8 @@ const PrimeTrainingCardV2: React.FC<{
   };
   const getSkillsOrPRLContainer = () => {
     if (showSkills) {
-      const skill = skillNames ? splitStringIntoArray(skillNames)[0] : "";
-      const skillLabel = `${GetTranslation("alm.catalog.filter.skills.label", true)}: ${skill}`;
+      const skill = skillNames ? splitStringIntoArray(skillNames)[0] : '';
+      const skillLabel = `${GetTranslation('alm.catalog.filter.skills.label', true)}: ${skill}`;
       if (skill) {
         return getSkillsOrPRLElement(SKILL_SVG(), `primelxp-skill-${skill}`, skill, skillLabel);
       }
@@ -469,7 +479,7 @@ const PrimeTrainingCardV2: React.FC<{
       const [firstParameterId] = recommendationList;
       const { recommendationAccountType, prlCriteria } = account;
       if (recommendationAccountType === CPENEW && !prlCriteria.enabled) {
-        let skill = skillNames ? splitStringIntoArray(skillNames)[0] : "";
+        let skill = skillNames ? splitStringIntoArray(skillNames)[0] : '';
         if (
           widget?.type === WidgetTypeNew.DISCOVERY_RECO ||
           widget?.type === WidgetTypeNew.RECOMMENDATIONS_STRIP
@@ -479,14 +489,14 @@ const PrimeTrainingCardV2: React.FC<{
           skill = widget.attributes.recommendationConfig.skills[0].name;
           //if skill name present in the skills, then show else show from the skills
           if (skillNames?.includes(skill)) {
-            skill = skillNames ? splitStringIntoArray(skillNames)[0] : "";
+            skill = skillNames ? splitStringIntoArray(skillNames)[0] : '';
           }
         }
 
         return getSkillsOrPRLElement(SKILL_SVG(), `primelxp-skill-${skill}`, skill);
       }
       if (recommendationList.size === 0) {
-        return "";
+        return '';
       }
       const skill = recommendationListById.get(firstParameterId)?.name;
       return getSkillsOrPRLElement(HEART_IN_CIRCLE(), `primelxp-skill-${skill}`, skill);
@@ -504,7 +514,7 @@ const PrimeTrainingCardV2: React.FC<{
         return (
           <>
             <h4 className={styles.matchingParamsHeader}>
-              {GetTranslation("text.matchingParameters")}
+              {GetTranslation('text.matchingParameters')}
             </h4>
             <p className={styles.matchingParams}>{skillNames}</p>
           </>
@@ -524,15 +534,15 @@ const PrimeTrainingCardV2: React.FC<{
       return (
         <>
           <h4 className={styles.matchingParamsHeader}>
-            {GetTranslation("text.matchingParameters")}
+            {GetTranslation('text.matchingParameters')}
           </h4>
-          <p className={styles.matchingParams}>{formatedParameterList.join(", ")}</p>
+          <p className={styles.matchingParams}>{formatedParameterList.join(', ')}</p>
         </>
       );
     }
     return null;
   }, [recommendationList.size, account]);
-  const getLoadingIconTemplate = (className = "") => {
+  const getLoadingIconTemplate = (className = '') => {
     return (
       <span
         id="loader"
@@ -547,9 +557,9 @@ const PrimeTrainingCardV2: React.FC<{
       <span
         id="enrolled"
         data-automationid={`${name}-enrolled`}
-        className={`${styles.actionIcon} ${showEnrolledButton ? styles.enrolled : ""}`}
+        className={`${styles.actionIcon} ${showEnrolledButton ? styles.enrolled : ''}`}
       >
-        {ADDED_TICK_SVG("white")}
+        {ADDED_TICK_SVG('white')}
       </span>
     );
   };
@@ -583,13 +593,27 @@ const PrimeTrainingCardV2: React.FC<{
       delay: 0,
     });
   };
+
+  const handleClickWithDisableCheck = (handler: any) => {
+    return (event: React.MouseEvent) => {
+      if (disableLinks) {
+        return;
+      }
+      handler(event);
+    };
+  };
+
   const getJobAidDetails = (
     actionToPerform: () => void,
     titleForIcon: string,
     IconToDisplay: JSX.Element
   ) => {
     return (
-      <a href="javascript:void(0)" role="button" onClick={actionToPerform}>
+      <a
+        href="javascript:void(0)"
+        role="button"
+        onClick={handleClickWithDisableCheck(actionToPerform)}
+      >
         <div
           className={`${styles.actionIcon} ${classForAddOrRemoveFromList}`}
           title={GetTranslation(titleForIcon)}
@@ -601,10 +625,10 @@ const PrimeTrainingCardV2: React.FC<{
   };
   const jobAidIconTemplate = () => {
     return isEnrolled
-      ? getJobAidDetails(unenroll, "alm.overview.job.aid.remove.from.list", JOBAID_CARD_REMOVE())
+      ? getJobAidDetails(unenroll, 'alm.overview.job.aid.remove.from.list', JOBAID_CARD_REMOVE())
       : getJobAidDetails(
           handleJobAidEnroll,
-          "alm.overview.job.aid.add.from.list",
+          'alm.overview.job.aid.add.from.list',
           ADD_BUTTON_SVG()
         );
   };
@@ -617,7 +641,7 @@ const PrimeTrainingCardV2: React.FC<{
     ) {
       return false;
     }
-    if (actionText === "" && showActionButton) {
+    if (actionText === '' && showActionButton) {
       return null;
     }
     if (showEnrolledButton) {
@@ -633,9 +657,9 @@ const PrimeTrainingCardV2: React.FC<{
       <button
         id="enroll"
         data-automationid={`${name}-enroll`}
-        title={GetTranslation("locard.enroll", true)}
+        title={GetTranslation('locard.enroll', true)}
         className={`${styles.actionIcon} ${classForAddOrRemoveFromList}`}
-        onClick={checkConflictingSessions}
+        onClick={handleClickWithDisableCheck(checkConflictingSessions)}
         disabled={showExtraActions}
       >
         {ADD_BUTTON_SVG()}
@@ -652,16 +676,16 @@ const PrimeTrainingCardV2: React.FC<{
     try {
       handleAddBookmark && (await handleAddBookmark(loId));
       if (isUndo) {
-        setUndoContainerType("");
+        setUndoContainerType('');
       } else {
         training.isBookmarked = true;
       }
     } catch {
-      const translationKey = isUndo ? "alm.failed.to.undo.bookmark" : "alm.failed.to.bookmark";
+      const translationKey = isUndo ? 'alm.failed.to.undo.bookmark' : 'alm.failed.to.bookmark';
       showToast(GetTranslation(translationKey, true));
     } finally {
       setUnsaveUndoTimeout(null);
-      setLoadingType("");
+      setLoadingType('');
     }
   };
   const removeBookmarkHandler = async () => {
@@ -673,16 +697,16 @@ const PrimeTrainingCardV2: React.FC<{
       let timeout = setTimeout(() => {
         if (widget?.type === WidgetTypeNew.BOOKMARKS) {
           removeItemFromList && removeItemFromList(training.id);
-          showToast(GetTranslation("savedcourse.removed", true));
+          showToast(GetTranslation('savedcourse.removed', true));
         } else {
-          setUndoContainerType("");
+          setUndoContainerType('');
         }
       }, 3000);
       setUnsaveUndoTimeout(timeout);
     } catch {
-      showToast(GetTranslation("savedcourse.remove.failed", true));
+      showToast(GetTranslation('savedcourse.remove.failed', true));
     }
-    setLoadingType("");
+    setLoadingType('');
   };
 
   const blockLORecommendationHandler = async () => {
@@ -690,15 +714,15 @@ const PrimeTrainingCardV2: React.FC<{
       handleBlockLORecommendation && (await handleBlockLORecommendation(training.id));
       setUndoContainerType(UNDO_ACTIONS.dontRecommend);
     } catch {
-      showToast(GetTranslation("alm.please.try.again"));
+      showToast(GetTranslation('alm.please.try.again'));
     }
   };
   const unblockLORecommendationHandler = async () => {
     try {
       handleUnblockLORecommendation && (await handleUnblockLORecommendation(training.id));
-      setUndoContainerType("");
+      setUndoContainerType('');
     } catch {
-      showToast(GetTranslation("alm.please.try.again"));
+      showToast(GetTranslation('alm.please.try.again'));
     }
   };
 
@@ -712,16 +736,16 @@ const PrimeTrainingCardV2: React.FC<{
       } catch (reason: any) {
         setEnrollErrorMssage(reason.message);
       }
-      setLoadingType("");
+      setLoadingType('');
     }
   };
   const handleJobAidEnroll = async () => {
     if (!isEnrolled) {
       try {
         await enroll();
-        almAlert(true, GetTranslation("alm.jobaid.added", true), AlertType.success);
+        almAlert(true, GetTranslation('alm.jobaid.added', true), AlertType.success);
       } catch (error) {
-        almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
+        almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);
       }
     }
   };
@@ -729,22 +753,21 @@ const PrimeTrainingCardV2: React.FC<{
     //If not enrolled, then enroll and open JobAid
     try {
       await handleJobAidEnroll();
-      const resourceLocation = (await fetchJobAidResource(training)) || "";
+      const resourceLocation = (await fetchJobAidResource(training)) || '';
       openJobAid(training, resourceLocation);
       return;
     } catch (error) {
-      almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
+      almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);
     }
   };
   const handleClickForJobAidDownload = async () => {
     //If not enrolled, then enroll and download
     try {
       await handleJobAidEnroll();
-      if (jobAidDownloadUrl) {
-        downloadFile(jobAidDownloadUrl);
-      }
+      const resourceLocation = (await fetchJobAidResource(training, true));
+      downloadFile(resourceLocation);
     } catch (error) {
-      almAlert(true, GetTranslation("alm.enrollment.error"), AlertType.error);
+      almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);
     }
   };
   const actionClickHandler = async (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -804,10 +827,10 @@ const PrimeTrainingCardV2: React.FC<{
       return;
     }
 
-    let resourceLocation = "";
+    let resourceLocation = '';
     if (training.loType === JOBAID) {
       !enrollment && (await handleEnroll());
-      resourceLocation = (await fetchJobAidResource(training)) || "";
+      resourceLocation = (await fetchJobAidResource(training)) || '';
       openJobAid(training, resourceLocation);
       return;
     }
@@ -829,14 +852,14 @@ const PrimeTrainingCardV2: React.FC<{
 
   const showBookmarkHTML = () => {
     return (
-      <div className={styles.saveUnsaveContainer}>
+      <div className={styles.saveUnsaveContainer} data-automationid={`${name}-saveUnsaveContainer`}>
         {loadingType === LOADING_TYPE.saveUnsave && getLoadingIconTemplate(styles.smallLoader)}
         {training.isBookmarked ? (
           <button
             className={`${styles.buttonTransparent} ${
-              loadingType === LOADING_TYPE.saveUnsave ? styles.hidden : ""
+              loadingType === LOADING_TYPE.saveUnsave ? styles.hidden : ''
             }`}
-            onClick={removeBookmarkHandler}
+            onClick={handleClickWithDisableCheck(removeBookmarkHandler)}
             data-automationid={`${name}-unsave`}
             aria-label={unSaveLabel}
             title={unSaveLabel}
@@ -847,9 +870,9 @@ const PrimeTrainingCardV2: React.FC<{
         ) : (
           <button
             className={`${styles.buttonTransparent} ${
-              loadingType === LOADING_TYPE.saveUnsave ? styles.hidden : ""
+              loadingType === LOADING_TYPE.saveUnsave ? styles.hidden : ''
             }`}
-            onClick={() => addBookmarkHandler(false)}
+            onClick={handleClickWithDisableCheck(() => addBookmarkHandler(false))}
             data-automationid={`${name}-save`}
             aria-label={saveLabel}
             title={saveLabel}
@@ -862,32 +885,52 @@ const PrimeTrainingCardV2: React.FC<{
     );
   };
 
-  const saveLabel = useMemo(() => GetTranslation("text.save"), []);
-  const unSaveLabel = useMemo(() => GetTranslation("text.unsave"), []);
+  const saveLabel = useMemo(() => GetTranslation('text.save'), []);
+  const unSaveLabel = useMemo(() => GetTranslation('text.unsave'), []);
   const trainingTypeLabel = useMemo(() => {
-    return type ? GetTranslation(`alm.training.${type}`, true) : "";
+    return type ? GetTranslation(`alm.training.${type}`, true) : '';
   }, [type]);
-  const progressBarClass = showProgressBar && !isJobAid ? styles.enrolled : "";
+  const progressBarClass = showProgressBar && !isJobAid ? styles.enrolled : '';
   const duration = training.duration ? convertSecondsToHourAndMinsText(training.duration) : null;
   return (
     <>
-      <div className={`${styles.card} ${showExtraActions ? styles.extraActionsOpened : ""}`}>
+      <div className={`${styles.card} ${showExtraActions ? styles.extraActionsOpened : ''}`}>
         <div
-          className={`${styles.upper} ${undoContainerType ? styles.hidden : ""}`}
+          className={`${styles.upper} ${undoContainerType ? styles.hidden : ''}`}
           aria-hidden={undoContainerType ? true : false}
         >
-          <div className={styles.imageContainer} style={{ ...cardBgStyle }}>
-            {formatLabel && <div className={styles.loFormat}>{formatLabel}</div>}
+          <div
+            className={styles.imageContainer}
+            style={{ ...cardBgStyle }}
+            data-automationid={`${name}-imageContainer`}
+          >
+            {enrollment && !showEnrollAction && (
+              <div
+                className={styles.enrolledTag}
+                aria-label={GetTranslation('alm.catalog.filter.enrolled')}
+                data-automationid={`${name}-enrolledTag`}
+              >
+                {GetTranslation('alm.catalog.filter.enrolled')}
+              </div>
+            )}
+            {showFormatInfo && formatLabel && (
+              <div className={styles.loFormat} data-automationid={`${name}-format`}>
+                {formatLabel}
+              </div>
+            )}
             {showPrice && (
-              <div className={`${styles.loFormat} ${formatLabel ? styles.price : ""}`}>
+              <div
+                className={`${styles.loFormat} ${showFormatInfo && formatLabel ? styles.price : ''}`}
+                data-automationid={`${name}-price`}
+              >
                 {getFormattedPrice(training.price)}
               </div>
             )}
-            {duration ? (
+            {showDurationInfo && duration ? (
               <div
                 className={`${styles.duration} ${progressBarClass}`}
                 data-automationid={`${name}-duration`}
-                aria-label={`${GetTranslation("alm.catalog.filter.duration.label")}: ${duration}`}
+                aria-label={`${GetTranslation('alm.catalog.filter.duration.label')}: ${duration}`}
               >
                 {duration}
               </div>
@@ -899,28 +942,34 @@ const PrimeTrainingCardV2: React.FC<{
                 value={enrollment.progressPercent}
                 UNSAFE_className={styles.progressBar}
                 data-automationid={`${name}-progressBar`}
-                aria-label={`${GetTranslationsReplaced("alm.catalog.card.lo.progressBar", {
+                aria-label={`${GetTranslationsReplaced('alm.catalog.card.lo.progressBar', {
                   name: name,
                 })}`}
               />
             )}
           </div>
-          <a className={styles.imageFlipContainer} role="anchor" onClick={cardClickHandler}>
+          <a
+            className={styles.imageFlipContainer}
+            role="anchor"
+            onClick={handleClickWithDisableCheck(cardClickHandler)}
+          >
             {/* Matching Parameters starts */}
             {showPRLInfo && getMatchingParametersTemplate()}
             {/* Matching Parameters ends */}
 
             {/* Description Starts */}
-            <p
-              className={`${styles.description} ${showPRLInfo ? styles.descriptionWithParams : ""}`}
-            >
-              {/* ${styles.descriptionWithParam */}
-              {description || overview}
-            </p>
+            {showDescriptionInfo && (
+              <p
+                className={`${styles.description} ${showPRLInfo ? styles.descriptionWithParams : ''}`}
+                data-automationid={`${name}-description`}
+              >
+                {description || overview}
+              </p>
+            )}
             {/* Description Ends */}
 
             {/* Due/Published Date Starts */}
-            {dueDateorPublishedDate.translationKey && (
+            {showPublishedDueDateInfo && dueDateorPublishedDate.translationKey && (
               <p
                 className={styles.dateText}
                 id={dueDateorPublishedDate.id}
@@ -934,15 +983,23 @@ const PrimeTrainingCardV2: React.FC<{
           </a>
         </div>
         <div
-          className={`${styles.lower} ${undoContainerType ? styles.hidden : ""}`}
+          className={`${styles.lower} ${undoContainerType ? styles.hidden : ''}`}
           aria-hidden={undoContainerType ? true : false}
         >
           {/* SKILLS Row starts */}
-          <div className={styles.skillsContainer}>
-            <div className={styles.skills}>{getSkillsOrPRLContainer()}</div>
-            {showRating && ratingTemplate}
-            {showEffectivenessIndex && getEffectivenessIndexTemplate()}
-          </div>
+          {/* To deal with skills appearing in the PRL strip. */}
+          {(showSkillsInfo || (showRatingInfo && isRatingEffectivenessEnabled)) && (
+            <div
+              className={styles.skillsContainer}
+              data-automationid={`${name}-skillsRatingContainer`}
+            >
+              <div className={styles.skills} data-automationid={`${name}-skillsContainer`}>
+                {showSkillsInfo && getSkillsOrPRLContainer()}
+              </div>
+              {showRatingInfo && showRating && ratingTemplate}
+              {showRatingInfo && showEffectivenessIndex && getEffectivenessIndexTemplate()}
+            </div>
+          )}
           {/* SKILLS Row ENDS */}
 
           {/* Title Row Starts */}
@@ -950,33 +1007,35 @@ const PrimeTrainingCardV2: React.FC<{
             <a
               tabIndex={widget?.attributes?.disableLinks || showExtraActions ? -1 : 0}
               id="title"
-              href={getTrainingLink(training.id, account.id)}
+              href={disableLinks ? JAVASCRIPT_VOID_0 : getTrainingLink(training.id, account.id)}
               className={styles.title}
               data-automationid={`${name}-title`}
-              onClick={cardClickHandler}
+              onClick={handleClickWithDisableCheck(cardClickHandler)}
               aria-label={`${trainingTypeLabel}, ${name}`}
             >
-              {name}
+              <span title={name}>{name}</span>
             </a>
-            {isJobAid && jobAidIconTemplate()}
-            {!isJobAid && !enrollment && getIconTemplate()}
-            {showBookmark && showBookmarkHTML()}
+            {showAddToMyLearningAction && isJobAid && jobAidIconTemplate()}
+            {showAddToMyLearningAction && !isJobAid && !enrollment && getIconTemplate()}
+            {showSaveAction && showBookmarkHTML()}
           </div>
           {/* Title Row Ends */}
           {/* Author Row Starts */}
-          {!isJobAid && showAuthorInfo && authorName && (
+          {showAuthorNameInfo && !isAuthorPage && (
             <div className={styles.authorContainer}>
-              <span
-                className={styles.authorName}
-                data-automationid={`primelxp-authorName-${authorName}`}
-              >
-                {formatMessage(
-                  {
-                    id: "alm.card.by.author",
-                  },
-                  { 0: authorName }
-                )}
-              </span>
+              {!isJobAid && showAuthorInfo && authorName && (
+                <span
+                  className={styles.authorName}
+                  data-automationid={`primelxp-authorName-${authorName}`}
+                >
+                  {formatMessage(
+                    {
+                      id: 'alm.card.by.author',
+                    },
+                    { 0: authorName }
+                  )}
+                </span>
+              )}
             </div>
           )}
           {/* Author Row Ends */}
@@ -984,96 +1043,106 @@ const PrimeTrainingCardV2: React.FC<{
           {showRecommendedReason && getRecoReasonTemplate()}
           {/* Recommend reason row ends */}
           {/* Action Button starts */}
-          <div className={`${styles.actionContainer} ${styles.justifyContentEnd}`}>
-            {!isJobAid && actionText && (
-              <button
-                className={styles.actionButton}
-                onClick={(event: React.MouseEvent<HTMLButtonElement>) => actionClickHandler(event)}
-                data-automationid={
-                  widget?.type === WidgetTypeNew.MYLEARNING
-                    ? `${name}-${CONTINUE}`
-                    : `${name}-${VIEW}`
-                }
-                id={actionButtonId}
-                aria-label={`${actionText} ${trainingTypeLabel} ${name}`}
-                disabled={showExtraActions}
+          {showEnrollAction && (
+            <>
+              <div
+                className={`${styles.actionContainer} ${styles.justifyContentEnd}`}
+                data-automationid={`${name}-actionContainer`}
               >
-                {actionText}
-              </button>
-            )}
-            {isJobAid && (
-              <button
-                className={styles.actionButton}
-                onClick={(event: React.MouseEvent<HTMLButtonElement>) => jobAidActionHandler(event)}
-                data-automationid={`jobAid- ${name}`}
-                id={actionButtonId}
-                disabled={showExtraActions}
-              >
-                {GetTranslation("alm.jobAid.view.button")}
-              </button>
-            )}
-            {(showDownloadButtonForJobAid || showDontRecommend) && (
-              <button
-                className={styles.showExtraOptions}
-                onClick={toggleExtraActions}
-                data-automationid={`${name}-extraOptions`}
-                disabled={showExtraActions}
-              >
-                {<MoreVertical />}
-              </button>
-            )}
-          </div>
-
-          {/* Action Button ends */}
-          {/* Extra Action starts */}
-
-          {showExtraActions && (
-            <div className={styles.extraActionsDummyContainer}>
-              <div className={styles.blurContainer}></div>
-              <div className={styles.extraActionsContainer} ref={extraActionsContainerRef}>
-                {showDontRecommend && (
+                {!isJobAid && actionText && (
                   <button
-                    onClick={blockLORecommendationHandler}
-                    data-automationid={`${name}-dontRecommend`}
-                    className={styles.extraActions}
+                    className={styles.actionButton}
+                    onClick={handleClickWithDisableCheck(actionClickHandler)}
+                    data-automationid={
+                      widget?.type === WidgetTypeNew.MYLEARNING
+                        ? `${name}-${CONTINUE}`
+                        : `${name}-${VIEW}`
+                    }
+                    id={actionButtonId}
+                    aria-label={`${actionText} ${trainingTypeLabel} ${name}`}
+                    disabled={showExtraActions}
                   >
-                    {JOBAID_ICON_REMOVE("--prime-color-link")}
-                    <span className={styles.extraActionsText}>
-                      {GetTranslation("text.dontRecommendThis")}
-                    </span>
+                    {actionText}
                   </button>
                 )}
-                {showDownloadButtonForJobAid && (
+                {isJobAid && (
                   <button
-                    title={downloadLabel}
-                    onClick={handleClickForJobAidDownload}
-                    className={styles.extraActions}
+                    className={styles.actionButton}
+                    onClick={handleClickWithDisableCheck(jobAidActionHandler)}
+                    data-automationid={`jobAid- ${name}`}
+                    id={actionButtonId}
+                    disabled={showExtraActions}
                   >
-                    {DOWNLOAD_ICON_ROUNDED()}
-                    <span className={styles.extraActionsText}>
-                      {GetTranslation("alm.text.download")}
-                    </span>
+                    {GetTranslation('alm.jobAid.view.button')}
+                  </button>
+                )}
+                {(isTrainingDownloadable || showDontRecommend) && (
+                  <button
+                    className={styles.showExtraOptions}
+                    onClick={handleClickWithDisableCheck(toggleExtraActions)}
+                    data-automationid={`${name}-extraOptions`}
+                    disabled={showExtraActions}
+                  >
+                    {<MoreVertical />}
                   </button>
                 )}
               </div>
-              <button
-                className={styles.showExtraOptions}
-                onClick={toggleExtraActions}
-                data-automationid={`${name}-extraOptions`}
-              >
-                {<MoreVertical />}
-              </button>
-            </div>
+
+              {/* Action Button ends */}
+              {/* Extra Action starts */}
+
+              {showExtraActions && (
+                <div
+                  className={styles.extraActionsDummyContainer}
+                  data-automationid={`${name}-extraActionsDummyContainer`}
+                >
+                  <div className={styles.blurContainer}></div>
+                  <div className={styles.extraActionsContainer} ref={extraActionsContainerRef}>
+                    {showDontRecommend && (
+                      <button
+                        onClick={handleClickWithDisableCheck(blockLORecommendationHandler)}
+                        data-automationid={`${name}-dontRecommend`}
+                        className={styles.extraActions}
+                      >
+                        {JOBAID_ICON_REMOVE('--prime-color-link')}
+                        <span className={styles.extraActionsText}>
+                          {GetTranslation('text.dontRecommendThis')}
+                        </span>
+                      </button>
+                    )}
+                    {isTrainingDownloadable && (
+                      <button
+                        title={downloadLabel}
+                        onClick={handleClickWithDisableCheck(handleClickForJobAidDownload)}
+                        className={styles.extraActions}
+                      >
+                        {DOWNLOAD_ICON_ROUNDED()}
+                        <span className={styles.extraActionsText}>
+                          {GetTranslation('alm.text.download')}
+                        </span>
+                      </button>
+                    )}
+                  </div>
+                  <button
+                    className={styles.showExtraOptions}
+                    onClick={handleClickWithDisableCheck(toggleExtraActions)}
+                    data-automationid={`${name}-extraOptions`}
+                  >
+                    {<MoreVertical />}
+                  </button>
+                </div>
+              )}
+            </>
           )}
           {/* Extra Action ends */}
         </div>
         {/* Undo section starts */}
-        <div className={`${styles.undoContainer} ${undoContainerType ? styles.show : ""}`}>
+        <div className={`${styles.undoContainer} ${undoContainerType ? styles.show : ''}`}>
           <div className={styles.upperUndoContainer}>
             <h2>"{name}"</h2>
             <span>
               {formatMessage({
-                id: undoContainerType === UNDO_ACTIONS.unSaved ? "text.unsaved" : "text.removed",
+                id: undoContainerType === UNDO_ACTIONS.unSaved ? 'text.unsaved' : 'text.removed',
               })}
             </span>
           </div>
@@ -1082,19 +1151,19 @@ const PrimeTrainingCardV2: React.FC<{
               {formatMessage({
                 id:
                   undoContainerType === UNDO_ACTIONS.unSaved
-                    ? "text.unsaveByMistake"
-                    : "text.removedByMistake",
+                    ? 'text.unsaveByMistake'
+                    : 'text.removedByMistake',
               })}
               <a
                 className={styles.undo}
                 tabIndex={0}
-                onClick={() => {
+                onClick={handleClickWithDisableCheck(() => {
                   undoContainerType === UNDO_ACTIONS.dontRecommend
                     ? unblockLORecommendationHandler()
                     : addBookmarkHandler(true);
-                }}
+                })}
               >
-                {formatMessage({ id: "action.undo" })}
+                {formatMessage({ id: 'action.undo' })}
               </a>
             </p>
           </div>

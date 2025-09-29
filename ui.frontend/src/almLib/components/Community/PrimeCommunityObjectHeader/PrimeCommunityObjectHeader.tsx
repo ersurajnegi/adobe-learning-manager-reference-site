@@ -9,17 +9,17 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import styles from "./PrimeCommunityObjectHeader.module.css";
-import { GetFormattedDate } from "../../../utils/dateTime";
-import { SOCIAL_MORE_OPTIONS_SVG } from "../../../utils/inline_svg";
-import { useState } from "react";
-import { useCommunityObjectOptions } from "../../../hooks/community";
-import { PrimeCommunityObjectOptions } from "../PrimeCommunityObjectOptions";
-import { PrimeCommunityAddPostDialogTrigger } from "../PrimeCommunityAddPostDialogTrigger";
-import { useConfirmationAlert } from "../../../common/Alert/useConfirmationAlert";
-import { useIntl } from "react-intl";
-import { COMMENT, DELETE, POST, REPLY, UPDATE } from "../../../utils/constants";
-import { getALMConfig } from "../../../utils/global";
+import styles from './PrimeCommunityObjectHeader.module.css';
+import { GetFormattedDate } from '../../../utils/dateTime';
+import { SOCIAL_MORE_OPTIONS_SVG } from '../../../utils/inline_svg';
+import { useState } from 'react';
+import { useCommunityObjectOptions } from '../../../hooks/community';
+import { PrimeCommunityObjectOptions } from '../PrimeCommunityObjectOptions';
+import { PrimeCommunityAddPostDialogTrigger } from '../PrimeCommunityAddPostDialogTrigger';
+import { useConfirmationAlert } from '../../../common/Alert/useConfirmationAlert';
+import { useIntl } from 'react-intl';
+import { COMMENT, DELETE, POST, REPLY, UPDATE } from '../../../utils/constants';
+import { getALMConfig } from '../../../utils/global';
 
 const PrimeCommunityObjectHeader = (props: any) => {
   const { formatMessage, locale } = useIntl();
@@ -50,22 +50,22 @@ const PrimeCommunityObjectHeader = (props: any) => {
     switch (props.type) {
       case POST:
         return formatMessage({
-          id: "alm.community.post.deleteConfirmation",
-          defaultMessage: "Are you sure you want to delete this post?",
+          id: 'alm.community.post.deleteConfirmation',
+          defaultMessage: 'Are you sure you want to delete this post?',
         });
       case COMMENT:
         return formatMessage({
-          id: "alm.community.comment.deleteConfirmation",
-          defaultMessage: "Are you sure you want to delete this comment?",
+          id: 'alm.community.comment.deleteConfirmation',
+          defaultMessage: 'Are you sure you want to delete this comment?',
         });
       case REPLY:
         return formatMessage({
-          id: "alm.community.reply.deleteConfirmation",
-          defaultMessage: "Are you sure you want to delete this reply?",
+          id: 'alm.community.reply.deleteConfirmation',
+          defaultMessage: 'Are you sure you want to delete this reply?',
         });
       default:
-        console.log("object type is missing");
-        return "";
+        console.log('object type is missing');
+        return '';
     }
   };
 
@@ -77,22 +77,22 @@ const PrimeCommunityObjectHeader = (props: any) => {
     switch (props.type) {
       case POST:
         return formatMessage({
-          id: "alm.community.post.reportConfirmation",
-          defaultMessage: "Are you sure you want to report this post?",
+          id: 'alm.community.post.reportConfirmation',
+          defaultMessage: 'Are you sure you want to report this post?',
         });
       case COMMENT:
         return formatMessage({
-          id: "alm.community.comment.reportConfirmation",
-          defaultMessage: "Are you sure you want to report this comment?",
+          id: 'alm.community.comment.reportConfirmation',
+          defaultMessage: 'Are you sure you want to report this comment?',
         });
       case REPLY:
         return formatMessage({
-          id: "alm.community.reply.reportConfirmation",
-          defaultMessage: "Are you sure you want to report this reply?",
+          id: 'alm.community.reply.reportConfirmation',
+          defaultMessage: 'Are you sure you want to report this reply?',
         });
       default:
-        console.log("object type is missing");
-        return "";
+        console.log('object type is missing');
+        return '';
     }
   };
   const reportAbuseHandler = () => {
@@ -109,7 +109,7 @@ const PrimeCommunityObjectHeader = (props: any) => {
 
   const deleteComment = async () => {
     await deleteCommentFromServer(object.id);
-    if (typeof props.deleteObjectHandler === "function") {
+    if (typeof props.deleteObjectHandler === 'function') {
       props.deleteObjectHandler();
     }
   };
@@ -120,7 +120,7 @@ const PrimeCommunityObjectHeader = (props: any) => {
 
   const deleteReply = async () => {
     await deleteReplyFromServer(object.id);
-    if (typeof props.deleteObjectHandler === "function") {
+    if (typeof props.deleteObjectHandler === 'function') {
       props.deleteObjectHandler();
     }
   };
@@ -132,17 +132,17 @@ const PrimeCommunityObjectHeader = (props: any) => {
   const showConfirmationDialog = (confirmationMessage: String, primaryAction?: String) => {
     almConfirmationAlert(
       formatMessage({
-        id: "alm.community.board.confirmationRequired",
-        defaultMessage: "Confirmation Required",
+        id: 'alm.community.board.confirmationRequired',
+        defaultMessage: 'Confirmation Required',
       }),
       confirmationMessage,
       formatMessage({
-        id: "alm.overview.button.continue",
-        defaultMessage: "Continue",
+        id: 'alm.overview.button.continue',
+        defaultMessage: 'Continue',
       }),
       formatMessage({
-        id: "alm.community.cancel.label",
-        defaultMessage: "Cancel",
+        id: 'alm.community.cancel.label',
+        defaultMessage: 'Cancel',
       }),
       props.type === COMMENT
         ? primaryAction === DELETE
@@ -176,7 +176,7 @@ const PrimeCommunityObjectHeader = (props: any) => {
     isResourceModified: any,
     pollOptions: any
   ) => {
-    if (typeof props.updateObjectHandler === "function") {
+    if (typeof props.updateObjectHandler === 'function') {
       await props.updateObjectHandler(
         input,
         postingType,
@@ -189,7 +189,7 @@ const PrimeCommunityObjectHeader = (props: any) => {
   };
 
   const updateRightAnswerHandler = (value: any) => {
-    if (typeof props.updateRightAnswerHandler === "function") {
+    if (typeof props.updateRightAnswerHandler === 'function') {
       props.updateRightAnswerHandler(value);
     }
   };

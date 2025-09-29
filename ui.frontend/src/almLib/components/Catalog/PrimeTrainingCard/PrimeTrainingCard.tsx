@@ -11,22 +11,22 @@ governing permissions and limitations under the License.
 */
 /* eslint-disable jsx-a11y/anchor-is-valid */
 /* eslint-disable jsx-a11y/aria-role */
-import { ProgressBar } from "@adobe/react-spectrum";
-import { useMemo, useState } from "react";
-import { useIntl } from "react-intl";
-import { useTrainingCard } from "../../../hooks/catalog/useTrainingCard";
-import { PrimeLearningObject } from "../../../models/PrimeModels";
-import { JOBAID } from "../../../utils/constants";
-import { modifyTimeDDMMYY } from "../../../utils/dateTime";
-import { navigateToLogin } from "../../../utils/global";
-import { SEND_SVG, THREE_DOTS_MENU_SVG } from "../../../utils/inline_svg";
-import { getFormattedPrice, isCommerceEnabled } from "../../../utils/price";
-import { formatMap, GetTranslation } from "../../../utils/translationService";
-import { ALMStarRating } from "../../ALMRatings";
-import styles from "./PrimeTrainingCard.module.css";
-import { useTrainingPage } from "../../../hooks";
-import { useJobAids } from "../../../hooks/useJobAids";
-import { useCanShowRating } from "../../../utils/hooks";
+import { ProgressBar } from '@adobe/react-spectrum';
+import { useMemo, useState } from 'react';
+import { useIntl } from 'react-intl';
+import { useTrainingCard } from '../../../hooks/catalog/useTrainingCard';
+import { PrimeLearningObject } from '../../../models/PrimeModels';
+import { JOBAID } from '../../../utils/constants';
+import { modifyTimeDDMMYY } from '../../../utils/dateTime';
+import { navigateToLogin } from '../../../utils/global';
+import { SEND_SVG, THREE_DOTS_MENU_SVG } from '../../../utils/inline_svg';
+import { getFormattedPrice, isCommerceEnabled } from '../../../utils/price';
+import { formatMap, GetTranslation } from '../../../utils/translationService';
+import { ALMStarRating } from '../../ALMRatings';
+import styles from './PrimeTrainingCard.module.css';
+import { useTrainingPage } from '../../../hooks';
+import { useJobAids } from '../../../hooks/useJobAids';
+import { useCanShowRating } from '../../../utils/hooks';
 
 const PrimeTrainingCard: React.FC<{
   training: PrimeLearningObject;
@@ -48,7 +48,7 @@ const PrimeTrainingCard: React.FC<{
 
   const { enrollmentHandler, unEnrollmentHandler, jobAidClickHandler } = useTrainingPage(
     training.id,
-    "",
+    '',
     {},
     true
   );
@@ -88,20 +88,20 @@ const PrimeTrainingCard: React.FC<{
   const descriptionHtml = description ? (
     <p
       className={styles.description}
-      aria-label={formatMessage({ id: "alm.text.description" }, { description: description })}
+      aria-label={formatMessage({ id: 'alm.text.description' }, { description: description })}
       tabIndex={0}
     >
       {description}
     </p>
   ) : (
-    ""
+    ''
   );
 
   const jobAidOptions =
     training.loType === JOBAID ? (
       <div>
         <div onClick={nameClickHandler} className={styles.jobAidAction}>
-          {GetTranslation("alm.jobaid.view", true)}
+          {GetTranslation('alm.jobaid.view', true)}
         </div>
         {!isEnrolled ? (
           <a
@@ -128,7 +128,7 @@ const PrimeTrainingCard: React.FC<{
           training.instances![0] !== undefined &&
           training.instances![0].loResources !== undefined &&
           training.instances![0].loResources![0].resources !== undefined &&
-          training.instances![0].loResources![0].resources![0].contentType !== "OTHER" &&
+          training.instances![0].loResources![0].resources![0].contentType !== 'OTHER' &&
           training.instances![0].loResources![0].resources![0].downloadUrl && (
             <a
               href={training.instances![0].loResources![0].resources![0].downloadUrl}
@@ -139,12 +139,12 @@ const PrimeTrainingCard: React.FC<{
                 e.stopPropagation();
               }}
             >
-              <div className={styles.jobAidAction}>{GetTranslation("alm.text.download")}</div>
+              <div className={styles.jobAidAction}>{GetTranslation('alm.text.download')}</div>
             </a>
           )}
       </div>
     ) : (
-      ""
+      ''
     );
   const enrollmentHtml = enrollment ? (
     <ProgressBar
@@ -153,25 +153,25 @@ const PrimeTrainingCard: React.FC<{
       UNSAFE_className={styles.progressBar}
     />
   ) : (
-    ""
+    ''
   );
   const hasCompletedTrainingHtml = enrollment?.hasPassed ? (
     type !== JOBAID ? (
       <div className={styles.completed}>
         {formatMessage({
-          id: "alm.catalog.card.complete.label",
-          defaultMessage: "Complete",
+          id: 'alm.catalog.card.complete.label',
+          defaultMessage: 'Complete',
         })}
       </div>
     ) : (
-      ""
+      ''
     )
   ) : (
     enrollmentHtml
   );
 
   const completionDeadline = useMemo(() => {
-    if (!enrollment) return "";
+    if (!enrollment) return '';
     const { completionDeadline, loInstance } = enrollment;
     if (completionDeadline) {
       return completionDeadline;
@@ -181,14 +181,14 @@ const PrimeTrainingCard: React.FC<{
     }
   }, [enrollment]);
 
-  const cardClass = `${styles.card} ${isHovered ? styles.hover : ""}`;
+  const cardClass = `${styles.card} ${isHovered ? styles.hover : ''}`;
   const fomatLabel = useMemo(() => {
-    return format ? GetTranslation(`${formatMap[format]}`, true) : "";
+    return format ? GetTranslation(`${formatMap[format]}`, true) : '';
   }, [format]);
   const trainingTypeLabel = useMemo(() => {
-    return type ? GetTranslation(`alm.training.${type}`, true) : "";
+    return type ? GetTranslation(`alm.training.${type}`, true) : '';
   }, [type]);
-  let priceLabel = "";
+  let priceLabel = '';
   const price = training.price;
 
   if (price && isCommerceEnabled()) {
@@ -210,12 +210,12 @@ const PrimeTrainingCard: React.FC<{
               : cardClickHandler
           }
           tabIndex={0}
-          aria-label={formatMessage({ id: "alm.label.view" }, { name: name })}
+          aria-label={formatMessage({ id: 'alm.label.view' }, { name: name })}
           role="link"
         >
           <div style={{ ...cardBgStyle }} className={styles.thumbnail}></div>
 
-          {imageUrl ? <div className={styles.backdrop}></div> : ""}
+          {imageUrl ? <div className={styles.backdrop}></div> : ''}
 
           <div className={styles.detailsContainer}>
             <div className={styles.bottomBar}>
@@ -229,7 +229,7 @@ const PrimeTrainingCard: React.FC<{
                       <div className={styles.extraWrapper}>
                         <div className={styles.sendIcon}>{SEND_SVG()}</div>
                         <div className={styles.extraLabel}>
-                          <span>{GetTranslation("alm.catalog.card.skills.label", true)}</span>
+                          <span>{GetTranslation('alm.catalog.card.skills.label', true)}</span>
                           <span>{skillsAsString}</span>
                         </div>
                         {extraIconHtml}
@@ -246,29 +246,29 @@ const PrimeTrainingCard: React.FC<{
                       <span className={styles.dueDateLabel}>
                         {formatMessage(
                           {
-                            id: "alm.catalog.card.due.date",
+                            id: 'alm.catalog.card.due.date',
                           },
                           {
-                            "0": modifyTimeDDMMYY(completionDeadline, locale),
+                            '0': modifyTimeDDMMYY(completionDeadline, locale),
                           }
                         )}
                       </span>
                     </div>
                   ) : (
-                    ""
+                    ''
                   )}
 
                   {type !== JOBAID && skillsAsString ? (
                     <>
                       <div className={styles.skillsContainer}>
                         <span className={styles.skiillsLabel}>
-                          {GetTranslation("alm.catalog.card.skills.label", true)}
+                          {GetTranslation('alm.catalog.card.skills.label', true)}
                         </span>
                         <span className={styles.skillsValue}>{skillsAsString}</span>
                       </div>
                     </>
                   ) : (
-                    ""
+                    ''
                   )}
 
                   {enrollment && type !== JOBAID ? (
@@ -277,15 +277,15 @@ const PrimeTrainingCard: React.FC<{
                       <div className={styles.percentComplete}>
                         {formatMessage(
                           {
-                            id: "alm.catalog.card.progress.percent",
+                            id: 'alm.catalog.card.progress.percent',
                             defaultMessage: `${enrollment?.progressPercent}% completes`,
                           },
-                          { "0": enrollment?.progressPercent }
+                          { '0': enrollment?.progressPercent }
                         )}
                       </div>
                     </div>
                   ) : (
-                    ""
+                    ''
                   )}
                 </div>
               </div>
@@ -296,7 +296,7 @@ const PrimeTrainingCard: React.FC<{
               {useCanShowRating(training) ? (
                 <ALMStarRating avgRating={avgRating} ratingsCount={ratingsCount} />
               ) : (
-                ""
+                ''
               )}
             </div>
           </div>

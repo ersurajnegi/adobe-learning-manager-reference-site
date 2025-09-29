@@ -9,10 +9,10 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { Item, TabList, TabPanels, Tabs } from "@react-spectrum/tabs";
-import React from "react";
-import { useEffect, useState, useMemo } from "react";
-import { useIntl } from "react-intl";
+import { Item, TabList, TabPanels, Tabs } from '@react-spectrum/tabs';
+import React from 'react';
+import { useEffect, useState, useMemo } from 'react';
+import { useIntl } from 'react-intl';
 import {
   PrimeLearningObject,
   PrimeLearningObjectInstance,
@@ -20,7 +20,7 @@ import {
   PrimeNote,
   PrimeAccount,
   PrimeLocalizationMetadata,
-} from "../../../models/PrimeModels";
+} from '../../../models/PrimeModels';
 import {
   CONTENT,
   ENGLISH_LOCALE,
@@ -29,20 +29,20 @@ import {
   MAX_DISCUSSION_COMMENT_LENGTH,
   MIN_DISCUSSION_COMMENT_LENGTH,
   EXTERNAL_STR,
-} from "../../../utils/constants";
-import { calculateSecondsToTime } from "../../../utils/dateTime";
-import { filterLoReourcesBasedOnResourceType, getDuration } from "../../../utils/hooks";
-import { getPreferredLocalizedMetadata, GetTranslation } from "../../../utils/translationService";
-import { PrimeModuleList } from "../PrimeModuleList";
-import { PrimeNoteList } from "../PrimeNoteList";
-import styles from "./PrimeCourseOverview.module.css";
-import EmailOutline from "@spectrum-icons/workflow/EmailOutline";
-import { DOWNLOAD_ICON_ROUNDED } from "../../../utils/inline_svg";
-import { Content, InlineAlert } from "@adobe/react-spectrum";
-import { useUserContext } from "../../../contextProviders/userContextProvider";
-import { GetTranslationsReplaced } from "../../../utils/translationService";
-import { PrimeDiscussionList } from "../PrimeDiscussionList";
-import { ALMLoader } from "../../Common/ALMLoader";
+} from '../../../utils/constants';
+import { calculateSecondsToTime } from '../../../utils/dateTime';
+import { filterLoReourcesBasedOnResourceType, getDuration } from '../../../utils/hooks';
+import { getPreferredLocalizedMetadata, GetTranslation } from '../../../utils/translationService';
+import { PrimeModuleList } from '../PrimeModuleList';
+import { PrimeNoteList } from '../PrimeNoteList';
+import styles from './PrimeCourseOverview.module.css';
+import EmailOutline from '@spectrum-icons/workflow/EmailOutline';
+import { DOWNLOAD_ICON_ROUNDED } from '../../../utils/inline_svg';
+import { Content, InlineAlert } from '@adobe/react-spectrum';
+import { useUserContext } from '../../../contextProviders/userContextProvider';
+import { GetTranslationsReplaced } from '../../../utils/translationService';
+import { PrimeDiscussionList } from '../PrimeDiscussionList';
+import { ALMLoader } from '../../Common/ALMLoader';
 
 const PrimeCourseOverview: React.FC<{
   training: PrimeLearningObject;
@@ -112,7 +112,7 @@ const PrimeCourseOverview: React.FC<{
     timeBetweenAttemptEnabled,
     isTrainingLocked,
     updatePlayerLoState,
-    childLpId = "",
+    childLpId = '',
     isRootLoCompleted,
     setEnrollViaModuleClick,
     isPartOfFirstChildTraining = false,
@@ -120,7 +120,7 @@ const PrimeCourseOverview: React.FC<{
   } = props;
 
   const { locale } = useIntl();
-  const user = useUserContext() || {};
+  const { user } = useUserContext() || {};
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
   interface INotesbyModuleName {
     moduleName: string;
@@ -145,7 +145,7 @@ const PrimeCourseOverview: React.FC<{
     preWorkResources = [] as PrimeLearningObjectResource[];
   }
 
-  let [commentText, setCommentText] = useState("");
+  let [commentText, setCommentText] = useState('');
   let [preWorkDuration, setPreWorkDuration] = useState(0);
   const remainingChar = MAX_DISCUSSION_COMMENT_LENGTH - commentText.length;
 
@@ -160,8 +160,8 @@ const PrimeCourseOverview: React.FC<{
   const showDiscussionTab = user.userType === EXTERNAL_STR ? false : training.enableSocial;
   const showTabs = (isPartOfParentLO && (showTestout || showNotesTab)) || !isPartOfParentLO;
   const classNames = `${styles.tablist} ${
-    isPartOfParentLO ? "" : styles.tablistInsideParentLO
-  } ${showTabs ? "" : styles.hide}`;
+    isPartOfParentLO ? '' : styles.tablistInsideParentLO
+  } ${showTabs ? '' : styles.hide}`;
   const getModuleId = useMemo(() => {
     const getIds = () => {
       let moduleIds: string[] = [];
@@ -174,7 +174,7 @@ const PrimeCourseOverview: React.FC<{
   }, [moduleResources]);
 
   const notesWithoutBookmarks = useMemo(() => {
-    return notes.filter((note: PrimeNote) => note.text !== "bookmark");
+    return notes.filter((note: PrimeNote) => note.text !== 'bookmark');
   }, [notes]);
 
   const notesByModuleName = useMemo(() => {
@@ -216,7 +216,7 @@ const PrimeCourseOverview: React.FC<{
     } finally {
       setIsPostingInProgress(false);
     }
-    setCommentText("");
+    setCommentText('');
   };
 
   const sortNotesWithModuleCheck = (notes: INotesbyModuleName[]) => {
@@ -303,22 +303,22 @@ const PrimeCourseOverview: React.FC<{
 
   return (
     <Tabs
-      aria-label={GetTranslation("alm.text.moduleList", true)}
+      aria-label={GetTranslation('alm.text.moduleList', true)}
       UNSAFE_className={`
         ${isPartOfParentLO && styles.isPartOfParentLO}
           ${isTrainingDisabled && styles.tabsDisabled}`}
-      onSelectionChange={key => key === "Discussion" && getDiscussionList()}
+      onSelectionChange={(key: any) => key === 'Discussion' && getDiscussionList()}
     >
       <TabList id="tabList" UNSAFE_className={classNames}>
         <Item key="Modules">
           {isPartOfParentLO
-            ? GetTranslation("alm.text.curriculum")
-            : GetTranslation("alm.training.modules", true)}
+            ? GetTranslation('alm.text.curriculum')
+            : GetTranslation('alm.training.modules', true)}
         </Item>
-        {showTestout && <Item key="Testout">{GetTranslation("alm.text.testout", true)}</Item>}
-        {showNotesTab && <Item key="Notes">{GetTranslation("alm.text.notes")}</Item>}
+        {showTestout && <Item key="Testout">{GetTranslation('alm.text.testout', true)}</Item>}
+        {showNotesTab && <Item key="Notes">{GetTranslation('alm.text.notes')}</Item>}
         {showDiscussionTab && (
-          <Item key="Discussion">{GetTranslation("alm.text.discussions")}</Item>
+          <Item key="Discussion">{GetTranslation('alm.text.discussions')}</Item>
         )}
       </TabList>
       <TabPanels UNSAFE_className={styles.tabPanels}>
@@ -328,7 +328,7 @@ const PrimeCourseOverview: React.FC<{
               <div className={styles.overviewcontainer} data-automationid="preWorkResources">
                 <header role="heading" className={styles.header} aria-level={2}>
                   <div className={styles.loResourceType}>
-                    {GetTranslation("alm.text.prework", true)}
+                    {GetTranslation('alm.text.prework', true)}
                   </div>
                   {showDuration && getTotalDuration(preWorkDuration)}
                 </header>
@@ -369,7 +369,7 @@ const PrimeCourseOverview: React.FC<{
                   <div className={styles.overviewcontainer} data-automationid="coreContent">
                     <header role="heading" className={styles.header} aria-level={2}>
                       <div className={styles.loResourceType}>
-                        {GetTranslation("alm.text.coreContent", true)}
+                        {GetTranslation('alm.text.coreContent', true)}
                       </div>
                       {getTotalDuration(contentModuleDuration)}
                     </header>
@@ -407,9 +407,9 @@ const PrimeCourseOverview: React.FC<{
           ) : (
             <InlineAlert variant="neutral" UNSAFE_className={styles.noModulesContainer}>
               <Content UNSAFE_className={styles.noModulesContainerHeader}>
-                {GetTranslation("alm.overview.no.modules.header", true)}
+                {GetTranslation('alm.overview.no.modules.header', true)}
               </Content>
-              <Content>{GetTranslation("alm.overview.no.modules", true)}</Content>
+              <Content>{GetTranslation('alm.overview.no.modules', true)}</Content>
             </InlineAlert>
           )}
         </Item>
@@ -446,62 +446,64 @@ const PrimeCourseOverview: React.FC<{
           <Item key="Notes">
             {Object.keys(notesWithoutBookmarks[0] || {}).length ? (
               <>
-              {sortNotesWithModuleCheck(notesByModuleName).map((item: INotesbyModuleName, index: number) => (
-                  <React.Fragment key={`notes-${item.moduleName}`}>
-                    <div className={styles.notesActionContainer}>
-                      <div
-                        className={styles.moduleContainer}
-                        data-automationid={`${item.moduleName}`}
-                      >
-                        <p className={styles.moduleName}>
-                          {item.moduleName ? (
-                            <>
-                              <span
-                                dangerouslySetInnerHTML={{
-                                  __html: GetTranslation("alm.text.moduleName", true),
-                                }}
-                              />
-                            </>
-                          ) : (
-                            GetTranslation("alm.text.notesWithoutModule", true)
-                          )}
-                          {item.moduleName}
-                        </p>
-                      </div>
-                      {index === 0 && (
-                        <div className={styles.notesActions}>
-                          <p onClick={handleNotesDownload}>
-                            <span aria-hidden="true" className={styles.downloadIcon}>
-                              {DOWNLOAD_ICON_ROUNDED()}
-                            </span>
-                            <span>{GetTranslation("alm.text.download", true)}</span>
-                          </p>
-                          <p onClick={handleNotesMailing}>
-                            <span aria-hidden="true" className={styles.mailIcon}>
-                              <EmailOutline />
-                            </span>
-                            <span>{GetTranslation("alm.text.email", true)}</span>
+                {sortNotesWithModuleCheck(notesByModuleName).map(
+                  (item: INotesbyModuleName, index: number) => (
+                    <React.Fragment key={`notes-${item.moduleName}`}>
+                      <div className={styles.notesActionContainer}>
+                        <div
+                          className={styles.moduleContainer}
+                          data-automationid={`${item.moduleName}`}
+                        >
+                          <p className={styles.moduleName}>
+                            {item.moduleName ? (
+                              <>
+                                <span
+                                  dangerouslySetInnerHTML={{
+                                    __html: GetTranslation('alm.text.moduleName', true),
+                                  }}
+                                />
+                              </>
+                            ) : (
+                              GetTranslation('alm.text.notesWithoutModule', true)
+                            )}
+                            {item.moduleName}
                           </p>
                         </div>
-                      )}
-                    </div>
-                    <PrimeNoteList
-                      training={training}
-                      trainingInstance={trainingInstance}
-                      notes={item.notes}
-                      updateNote={updateNote}
-                      deleteNote={deleteNote}
-                      launchPlayerHandler={launchPlayerHandler}
-                      isPartOfLP={isPartOfLP}
-                      isPartOfCertification={isPartOfCertification}
-                      updatePlayerLoState={updatePlayerLoState}
-                      childLpId={childLpId}
-                    />
-                  </React.Fragment>
-                ))}
+                        {index === 0 && (
+                          <div className={styles.notesActions}>
+                            <p onClick={handleNotesDownload}>
+                              <span aria-hidden="true" className={styles.downloadIcon}>
+                                {DOWNLOAD_ICON_ROUNDED()}
+                              </span>
+                              <span>{GetTranslation('alm.text.download', true)}</span>
+                            </p>
+                            <p onClick={handleNotesMailing}>
+                              <span aria-hidden="true" className={styles.mailIcon}>
+                                <EmailOutline />
+                              </span>
+                              <span>{GetTranslation('alm.text.email', true)}</span>
+                            </p>
+                          </div>
+                        )}
+                      </div>
+                      <PrimeNoteList
+                        training={training}
+                        trainingInstance={trainingInstance}
+                        notes={item.notes}
+                        updateNote={updateNote}
+                        deleteNote={deleteNote}
+                        launchPlayerHandler={launchPlayerHandler}
+                        isPartOfLP={isPartOfLP}
+                        isPartOfCertification={isPartOfCertification}
+                        updatePlayerLoState={updatePlayerLoState}
+                        childLpId={childLpId}
+                      />
+                    </React.Fragment>
+                  )
+                )}
               </>
             ) : (
-              <div className={styles.notesNotPresent}>{GetTranslation("alm.text.noNotes")}</div>
+              <div className={styles.notesNotPresent}>{GetTranslation('alm.text.noNotes')}</div>
             )}
           </Item>
         )}
@@ -514,7 +516,7 @@ const PrimeCourseOverview: React.FC<{
               {training.enrollment && (
                 <div>
                   <div className={styles.commentAreaLabel}>
-                    {GetTranslation("alm.text.comments", true)}
+                    {GetTranslation('alm.text.comments', true)}
                   </div>
                   <div className={styles.commentTextArea}>
                     <textarea
@@ -522,7 +524,7 @@ const PrimeCourseOverview: React.FC<{
                       onChange={e => setCommentText(e.target.value)}
                       value={commentText}
                       className={styles.postTextBox}
-                      placeholder={GetTranslation("alm.text.discussion.textBox.placeholder", true)}
+                      placeholder={GetTranslation('alm.text.discussion.textBox.placeholder', true)}
                       maxLength={MAX_DISCUSSION_COMMENT_LENGTH}
                     />
                   </div>
@@ -532,7 +534,7 @@ const PrimeCourseOverview: React.FC<{
                       className={styles.charLeft}
                     >
                       {GetTranslationsReplaced(
-                        "alm.text.discussion.remainingChars",
+                        'alm.text.discussion.remainingChars',
                         {
                           x: remainingChar,
                         },
@@ -544,7 +546,7 @@ const PrimeCourseOverview: React.FC<{
                       className={styles.minTextField}
                     >
                       {GetTranslationsReplaced(
-                        "alm.text.discussion.minLength",
+                        'alm.text.discussion.minLength',
                         { x: MIN_DISCUSSION_COMMENT_LENGTH },
                         true
                       )}
@@ -558,7 +560,7 @@ const PrimeCourseOverview: React.FC<{
                           isPostingInProgress ? styles.postProgressButton : styles.postButton
                         }
                       >
-                        {GetTranslation("alm.text.discussion.post", true)}
+                        {GetTranslation('alm.text.discussion.post', true)}
                       </button>
                     </span>
                   </div>
@@ -578,7 +580,7 @@ const PrimeCourseOverview: React.FC<{
                       className={styles.moreListButton}
                       onClick={moreDiscussionHandler}
                     >
-                      {GetTranslation("lo.strip.showMore", true)}
+                      {GetTranslation('lo.strip.showMore', true)}
                     </button>
                     {isMoreDiscussionLoading && <ALMLoader />}
                   </div>

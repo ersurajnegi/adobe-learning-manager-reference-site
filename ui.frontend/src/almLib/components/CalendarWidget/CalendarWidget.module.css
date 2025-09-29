@@ -1,4 +1,15 @@
-@import "../../styles/variables.css";
+@import '../../styles/variables.css';
+
+.contentContainer {
+  height: inherit;
+  position: relative;
+
+  .loadingContainer {
+    border: 1px solid var(--prime-color-neutral-3);
+    border-radius: 10px;
+    height: inherit;
+  }
+}
 
 .small {
   height: 50px;
@@ -168,6 +179,12 @@
 .weeksContainer {
   display: flex;
   align-items: center;
+
+  .calendarWeeks {
+    display: flex;
+    width: 100%;
+    justify-content: center;
+  }
 }
 
 .daysContainer {
@@ -226,7 +243,7 @@
 }
 
 .detailBody {
-  overflow-y: scroll;
+  overflow-y: auto;
   overflow-x: hidden;
   display: flex;
   flex-direction: column;
@@ -234,6 +251,13 @@
   height: 100%;
   padding: 0;
   margin: 0;
+}
+/* For Firefox */
+@-moz-document url-prefix() {
+  .detailBody {
+    scrollbar-width: thin;
+    scrollbar-color: var(--prime-color-neutral-3) transparent;
+  }
 }
 
 .detailBody:hover::-webkit-scrollbar-thumb {
@@ -368,7 +392,8 @@
 .loSessiontime {
   color: var(--prime-color-neutral-1);
   padding-top: 3px;
-  line-height: 15px;
+  line-height: 9px;
+  width: 100%;
 }
 
 .loLink {
@@ -455,7 +480,7 @@ span.calendarDayDouble:hover {
 }
 .dot::after {
   position: absolute;
-  content: " ";
+  content: ' ';
   height: 8px;
   width: 8px;
   border-radius: 50%;
@@ -533,4 +558,17 @@ span.calendarDayDouble:hover {
 }
 .calendarHeaderTitle {
   font-size: var(--prime-font-size-14);
+}
+
+.container {
+  position: relative;
+}
+
+.textOverflow {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  display: inline-block;
+  flex-shrink: 1;
 }

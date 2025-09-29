@@ -9,15 +9,15 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { useEffect, useMemo, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import APIServiceInstance from "../../common/APIService";
+import { useEffect, useMemo, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import APIServiceInstance from '../../common/APIService';
 import {
   loadUserSkills,
   updateAllFilters,
   updateFiltersOnLoad,
-} from "../../store/actions/catalog/action";
-import { State } from "../../store/state";
+} from '../../store/actions/catalog/action';
+import { State } from '../../store/state';
 import {
   ActionMap,
   ACTION_MAP,
@@ -27,7 +27,8 @@ import {
   UpdateFiltersEvent,
   userSkillsList,
   searchFilterValue,
-} from "../../utils/filters";
+  FilterListObject,
+} from '../../utils/filters';
 import {
   getALMConfig,
   getALMObject,
@@ -38,8 +39,8 @@ import {
   getALMAttribute,
   getDefaultFilterValues,
   getSelectedOptionsForMobile,
-} from "../../utils/global";
-import { convertToReactParams } from "../../utils/urlConv";
+} from '../../utils/global';
+import { convertToReactParams } from '../../utils/urlConv';
 import {
   convertStringToObject,
   debounce,
@@ -47,17 +48,72 @@ import {
   filterObjectByTruthyValues,
   getTruePropertiesAsString,
   hasKeys,
-} from "../../utils/catalog";
-import { RestAdapter } from "../../utils/restAdapter";
-import store from "../../../store/APIStore";
-import { GetTranslation } from "../../utils/translationService";
-import { FILTER } from "../../utils/constants";
-import { useDeviceTypeContext } from "../../contextProviders/DeviceContextProvider";
-import { CatalogFilterState } from "../../store/reducers/catalog";
+} from '../../utils/catalog';
+import { RestAdapter } from '../../utils/restAdapter';
+import store from '../../../store/APIStore';
+import { GetTranslation } from '../../utils/translationService';
+import { FILTER } from '../../utils/constants';
+import { useDeviceTypeContext } from '../../contextProviders/DeviceContextProvider';
+import { CatalogFilterState } from '../../store/reducers/catalog';
+import { JsonApiParse } from '../../utils/jsonAPIAdapter';
 
 const FILTER_TYPE_TO_API_PARAM: { [key: string]: string } = {
-  skillName: "skill",
-  tagName: "tag",
+  skillName: 'skill',
+  tagName: 'tag',
+  catalogs: 'catalog',
+};
+
+// Map filter type → response list key returned by APIs used in searchFilters
+// Defaults to 'tagList' for types not explicitly present here
+const FILTER_TYPE_TO_LIST_TYPE: { [key: string]: string } = {
+  [FILTER.SKILL_NAME]: 'skillList',
+  [FILTER.CATALOGS]: 'catalogList',
+  [FILTER.TAG_NAME]: 'tagList',
+};
+
+// Build the currently selected options map for a given filter type from the Redux store
+// - For catalogs, the store keeps a comma-separated string; convert it to { id: true }
+// - For other types, the store already has a boolean map; fall back to {}
+const getSelectedItemsFromStore = (filterType: string): { [key: string]: boolean } => {
+  if (filterType === FILTER.CATALOGS) {
+    const catalogsString = (store.getState().catalog.filterState.catalogs as string) || '';
+    const map: { [key: string]: boolean } = {};
+    catalogsString
+      .split(',')
+      .filter(Boolean)
+      .forEach((id: string) => (map[id] = true));
+    return map;
+  }
+  return (
+    (store.getState().catalog.filterState?.[filterType as never] as unknown as {
+      [key: string]: boolean;
+    }) || {}
+  );
+};
+
+// Normalize an API/option item into the list item shape consumed by filters UI
+// - For catalogs: label=name, value=id, checked by id
+// - For other types: label=name, value=name, checked by name (supports string or { name })
+const buildListItem = (
+  filterType: string,
+  item: { id: string; name: string },
+  selectedMap: { [key: string]: boolean }
+) => {
+  if (filterType === FILTER.CATALOGS) {
+    const id = item.id;
+    const name = item.name;
+    return {
+      label: name,
+      value: id,
+      checked: selectedMap[id] || false,
+    };
+  }
+  const name = typeof item === 'string' ? item : item.name;
+  return {
+    label: name,
+    value: name,
+    checked: selectedMap[name] || false,
+  };
 };
 
 export const useFilter = (props?: any) => {
@@ -72,7 +128,7 @@ export const useFilter = (props?: any) => {
   ///------------ Handling Learner Desktop URI conversion ------------
   var queryParams = getQueryParamsFromUrl();
   if (queryParams.instancePage) {
-    window.history.replaceState(null, "", "/catalog/index?");
+    window.history.replaceState(null, '', '/catalog/index?');
     getALMObject().navigateToInstancePage(queryParams.instancePage);
   }
   //----------------------------------------------
@@ -86,7 +142,7 @@ export const useFilter = (props?: any) => {
     urlParams?: string,
     isResetFilter?: boolean
   ) => {
-    const queryParams = urlParams || (hasKeys(payload) ? payload : "");
+    const queryParams = urlParams || (hasKeys(payload) ? payload : '');
     if (!isResetFilter) {
       updateURLParams({ [data.filterType as string]: queryParams });
     }
@@ -118,11 +174,10 @@ export const useFilter = (props?: any) => {
     if (isBookmarksEnabled() && isMySkillChecked) {
       updateURLParams({ bookmarks: "" });
     }
-
     const {
       catalog: { userSkills },
     } = store.getState();
-    const mySkillsLabel = GetTranslation("alm.text.mySkills", true);
+    const mySkillsLabel = GetTranslation('alm.text.mySkills', true);
     let payloadForSearchableFilters;
     if (isMySkillChecked) {
       payloadForSearchableFilters = deviceContext.isDesktop
@@ -160,41 +215,74 @@ export const useFilter = (props?: any) => {
     const filters = setToFalse
       ? filtersDefaultState[data.filterType as keyof FilterState]
       : filterState[data.filterType as keyof FilterState]!;
-    let tempPayload = "";
+    let tempPayload = '';
     let payloadForSearchableFilters: { [key: string]: boolean } = {};
 
-    if (data.label === GetTranslation("alm.text.mySkills", true)) {
+    if (data.label === GetTranslation('alm.text.mySkills', true)) {
       selectUserSkills(data, tempPayload, data.checked!);
       return;
     }
-
     // If bookmarks is enabled and we're selecting a filter, remove bookmarks from URL
     if (isBookmarksEnabled() && !setToFalse) {
       updateURLParams({ bookmarks: "" });
     }
-
     filters.list?.forEach(item => {
-      if (item.label === data.label) {
+      const isCatalogFilter = data.filterType === FILTER.CATALOGS;
+      const matchesLabel = item.label === data.label;
+      const matchesValueForCatalog = isCatalogFilter && String(item.value) === String(data.label);
+      const isToggledItem = matchesLabel || matchesValueForCatalog;
+      if (isToggledItem) {
         item.checked = setToFalse ? false : !item.checked;
       }
       if (item.checked && item.value) {
         tempPayload = tempPayload ? `${tempPayload},${item.value}` : `${item.value}`;
         payloadForSearchableFilters[item.value] = true;
-      } else if (filters.canSearch && item.value) {
+        if (isCatalogFilter && isToggledItem) {
+          dispatch({
+            type: 'UPDATE_SELECTED_CATALOGS',
+            payload: { [String(item.value)]: { id: String(item.value), name: String(item.label) } },
+          });
+        }
+      } else if (filters.canSearch && isToggledItem && item.value) {
+        // Only mark the toggled-off item as false instead of every unchecked option
         payloadForSearchableFilters[item.value] = false;
+        if (isCatalogFilter) {
+          dispatch({
+            type: 'UPDATE_SELECTED_CATALOGS',
+            payload: { [String(item.value)]: { id: String(item.value) } },
+          });
+        }
       }
     });
 
+    // For searchable filters, merge with previously selected items
+    // (from store on desktop or local state on mobile) to preserve selections across searches.
     if (filters.canSearch) {
       const selectedItems: { [key: string]: boolean } = deviceContext.isDesktop
-        ? store.getState().catalog.filterState?.[data.filterType as never]
+        ? getSelectedItemsFromStore(data.filterType)
         : getSelectedOptionsForMobile(data.filterType);
+      // If attempting to remove an item that is not present in the current list
+      // (common for searchable filters like skills/tags when the list shows another search),
+      // explicitly mark it as false so it can be removed from the payload
+      if (filters.canSearch && data.label) {
+        const listValues = new Set(
+          (filters.list || []).map((i: FilterListObject) => String(i.value))
+        );
+        if (!listValues.has(String(data.label))) {
+          payloadForSearchableFilters[String(data.label)] = false;
+        }
+      }
+      // Merge previous selections with current toggle updates, then
+      // normalize: keep only truthy selections and compute CSV string.
       payloadForSearchableFilters = { ...selectedItems, ...payloadForSearchableFilters };
       payloadForSearchableFilters = filterObjectByTruthyValues(payloadForSearchableFilters);
       tempPayload = getTruePropertiesAsString(payloadForSearchableFilters);
       setFilterPayload({ [data.filterType]: tempPayload });
       if (deviceContext.isDesktop) {
-        setFiltersAndDispatch(data, filters, payloadForSearchableFilters, tempPayload);
+        // For catalogs: dispatch string; for others: dispatch boolean map
+        const dispatchPayload =
+          data.filterType === FILTER.CATALOGS ? tempPayload : payloadForSearchableFilters;
+        setFiltersAndDispatch(data, filters, dispatchPayload, tempPayload);
       } else {
         setFilters(data, filters, payloadForSearchableFilters, tempPayload);
       }
@@ -230,7 +318,7 @@ export const useFilter = (props?: any) => {
   };
 
   const getUserSkills = async (isMyLearning: boolean) => {
-    const catalogAttributes = getALMAttribute("catalogAttributes") || {};
+    const catalogAttributes = getALMAttribute('catalogAttributes') || {};
     let userSkills: string[] | null = [];
     if (catalogAttributes?.skillName && !isMyLearning) {
       userSkills = await userSkillsList();
@@ -243,7 +331,7 @@ export const useFilter = (props?: any) => {
       const filters = await APIServiceInstance.getFilters();
       setFilterState(filters);
       setAreFiltersLoading(false);
-      const isMyLearning = queryParams.myLearning === "true";
+      const isMyLearning = queryParams.myLearning === 'true';
       const userSkills = await getUserSkills(isMyLearning);
       if (userSkills) {
         const userSkillsObj = userSkills.reduce((obj: any, skill) => {
@@ -266,14 +354,14 @@ export const useFilter = (props?: any) => {
       if (
         updatedFilters.skillName &&
         hasKeys(updatedFilters.skillName) &&
-        typeof updatedFilters.skillName === "string"
+        typeof updatedFilters.skillName === 'string'
       ) {
         updatedFilters.skillName = convertStringToObject(updatedFilters.skillName as any);
       }
       if (
         updatedFilters.tagName &&
         hasKeys(updatedFilters.tagName) &&
-        typeof updatedFilters.tagName === "string"
+        typeof updatedFilters.tagName === 'string'
       ) {
         updatedFilters.tagName = convertStringToObject(updatedFilters.tagName as any);
       }
@@ -290,14 +378,14 @@ export const useFilter = (props?: any) => {
     if (
       updatedFilters.skillName &&
       hasKeys(updatedFilters.skillName) &&
-      typeof updatedFilters.skillName === "string"
+      typeof updatedFilters.skillName === 'string'
     ) {
       updatedFilters.skillName = convertStringToObject(updatedFilters.skillName as any);
     }
     if (
       updatedFilters.tagName &&
       hasKeys(updatedFilters.tagName) &&
-      typeof updatedFilters.tagName === "string"
+      typeof updatedFilters.tagName === 'string'
     ) {
       updatedFilters.tagName = convertStringToObject(updatedFilters.tagName as any);
     }
@@ -305,7 +393,7 @@ export const useFilter = (props?: any) => {
   };
 
   const resetFilterList = (filterType: string) => {
-    updateURLParams({ [filterType as string]: "" });
+    updateURLParams({ [filterType as string]: '' });
     const filters = filterState[filterType as keyof FilterState]!;
     filters.list?.forEach(item => (item.checked = false));
     setFilterState({ ...filterState, [filterType]: { ...filters } });
@@ -351,18 +439,14 @@ export const useFilter = (props?: any) => {
       },
     });
     const selectedItemsFromStore: { [key: string]: boolean } = deviceContext.isDesktop
-      ? store.getState().catalog.filterState[type as never]
+      ? getSelectedItemsFromStore(type)
       : getSelectedOptionsForMobile(type);
     const response = await searchFilterValue(query, FILTER_TYPE_TO_API_PARAM[type]);
-    const listType = type === FILTER.SKILL_NAME ? "skillList" : "tagList";
+    const listType = FILTER_TYPE_TO_LIST_TYPE[type];
     const list = response
-      ? response[listType]?.map((item: any) => {
-          return {
-            label: item.name,
-            value: item.name,
-            checked: selectedItemsFromStore[item.name] || false,
-          };
-        })
+      ? (response as any)[listType]?.map((item: any) =>
+          buildListItem(type, item, selectedItemsFromStore)
+        )
       : [];
     setFilterState({
       ...filterState,
@@ -390,34 +474,48 @@ export const useFilter = (props?: any) => {
     if (optionsFromWindow) {
       allFilterOptions = optionsFromWindow;
     } else {
+      // Build API URL for fetching options: catalogs use the catalogs endpoint,
+      // other filter types use the generic data endpoint with a filter param.
+      let apiUrl: string;
+      if (filterType === FILTER.CATALOGS) {
+        apiUrl = `${baseApiUrl}catalogs?page[limit]=100`;
+      } else {
+        apiUrl = `${baseApiUrl}data?filter.${filterType}=true&page[limit]=100`;
+      }
+      // Retrieve all options for the selected filter type
       const allOptionsResponse = await RestAdapter.get({
-        url: `${baseApiUrl}data?filter.${filterType}=true&page[limit]=100`,
+        url: apiUrl,
       });
-      allFilterOptions = getFilterNames(allOptionsResponse) || [];
+      if (filterType === FILTER.CATALOGS) {
+        // Catalogs are JSON:API; normalize to an array of { id, name }
+        const parsedResponse = JsonApiParse(allOptionsResponse);
+        allFilterOptions =
+          parsedResponse?.catalogList?.map((item: any) => ({
+            id: item.id,
+            name: item.name,
+          })) || [];
+      } else {
+        // Non-catalog filters: extract the list of names directly
+        allFilterOptions = getFilterNames(allOptionsResponse) || [];
+      }
     }
 
     let optionsList: any[] = [];
     const selectedOptions: { [key: string]: boolean } = deviceContext.isDesktop
-      ? store.getState().catalog.filterState[filterType as never]
+      ? getSelectedItemsFromStore(filterType)
       : getSelectedOptionsForMobile(filterType);
     if (filterType === FILTER.SKILL_NAME) {
       optionsList = [
         {
-          value: "",
-          label: GetTranslation("alm.text.mySkills", true),
+          value: '',
+          label: GetTranslation('alm.text.mySkills', true),
           checked: false,
         },
       ];
     }
-    let list = allFilterOptions?.map((item: any) => {
-      const isOptionSelected = selectedOptions[item] || false;
-
-      return {
-        value: item,
-        label: item,
-        checked: isOptionSelected || false,
-      };
-    });
+    let list = allFilterOptions?.map((item: any) =>
+      buildListItem(filterType, item, selectedOptions)
+    );
     list = [...optionsList, ...list];
     setFilterState({
       ...filterState,

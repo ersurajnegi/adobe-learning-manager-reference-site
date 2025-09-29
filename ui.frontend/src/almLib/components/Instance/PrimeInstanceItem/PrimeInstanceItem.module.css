@@ -9,7 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-@import "../../../styles/variables.css";
+@import '../../../styles/variables.css';
 
 .instanceNameWrapper {
   width: 25%;
@@ -85,6 +85,17 @@ governing permissions and limitations under the License.
   opacity: 1;
   margin: 0;
 }
+
+.timezoneText {
+  display: block;
+  font-size: var(--prime-font-size-12);
+  color: var(--prime-color-neutral-1);
+  margin-top: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 200px;
+}
 .location {
   font-size: var(--prime-font-size-14);
   letter-spacing: 0px;
@@ -113,7 +124,7 @@ governing permissions and limitations under the License.
 .progressBar {
   width: 30%;
 }
-.progressBar div[class^="spectrum-BarLoader-fill"] {
+.progressBar div[class^='spectrum-BarLoader-fill'] {
   background: var(--prime-success-color);
 }
 .percent {

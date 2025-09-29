@@ -9,14 +9,14 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { Item } from "@react-spectrum/tabs";
-import React from "react";
-import { PrimeLearningObject, PrimeDiscussionPost } from "../../../models/PrimeModels";
-import { GetTranslation } from "../../../utils/translationService";
-import InfoOutline from "@spectrum-icons/workflow/InfoOutline";
-import { Picker } from "@adobe/react-spectrum";
-import { PrimeDiscussionItem } from "../PrimeDiscussionItem";
-import styles from "./PrimeDiscussionList.module.css";
+import { Item } from '@react-spectrum/tabs';
+import React from 'react';
+import { PrimeLearningObject, PrimeDiscussionPost } from '../../../models/PrimeModels';
+import { GetTranslation } from '../../../utils/translationService';
+import InfoOutline from '@spectrum-icons/workflow/InfoOutline';
+import { Picker } from '@adobe/react-spectrum';
+import { PrimeDiscussionItem } from '../PrimeDiscussionItem';
+import styles from './PrimeDiscussionList.module.css';
 
 const PrimeDiscussionList: React.FC<{
   training: PrimeLearningObject;
@@ -26,8 +26,8 @@ const PrimeDiscussionList: React.FC<{
 }> = (props: any) => {
   const { training, discussionList, deleteDiscussion, getAllDiscussion } = props;
 
-  const sortByNew = GetTranslation("alm.text.discussion.sortBy.new", true);
-  const sortByOld = GetTranslation("alm.text.discussion.sortBy.old", true);
+  const sortByNew = GetTranslation('alm.text.discussion.sortBy.new', true);
+  const sortByOld = GetTranslation('alm.text.discussion.sortBy.old', true);
 
   const sortHandler = (event: any) => {
     event === sortByNew ? getAllDiscussion(true) : getAllDiscussion(false);
@@ -41,14 +41,14 @@ const PrimeDiscussionList: React.FC<{
             <InfoOutline />
           </div>
           <span data-automationid="NoDiscussionPostText">
-            {GetTranslation("alm.text.noDiscussion", true)}
+            {GetTranslation('alm.text.noDiscussion', true)}
           </span>
         </div>
       ) : (
         <>
           <div className={styles.discussCommentFilter}>
             <span className={styles.filterTextContainer}>
-              {GetTranslation("alm.text.dicussion.sortBy", true)}
+              {GetTranslation('alm.text.dicussion.sortBy', true)}
             </span>
             <Picker
               onSelectionChange={(event: any) => {

@@ -1,13 +1,13 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect } from 'react';
 import {
   EMPTY_STAR_SVG,
   FULL_STAR_SVG,
   HALF_STAR_SVG,
   AVG_RATING_STAR,
-} from "../../utils/inline_svg";
-import styles from "./ALMStarRating.module.css";
-import { GetTranslation } from "../../utils/translationService";
-import { useIntl } from "react-intl";
+} from '../../utils/inline_svg';
+import styles from './ALMStarRating.module.css';
+import { GetTranslation } from '../../utils/translationService';
+import { useIntl } from 'react-intl';
 
 interface ratingProps {
   avgRating?: number;
@@ -126,7 +126,7 @@ const ALMRatingsComponent = (props: ratingProps) => {
     return (
       <div className={styles.noRating}>
         {formatMessage({
-          id: "alm.catalog.card.noRating",
+          id: 'alm.catalog.card.noRating',
         })}
       </div>
     );
@@ -159,7 +159,7 @@ const ALMRatingsComponent = (props: ratingProps) => {
               value={index}
               checked={isChecked}
               id={`rating${index}`}
-              aria-label={`${index} ${GetTranslation("text.star")}`}
+              aria-label={`${index} ${GetTranslation('text.star')}`}
             />
             <label
               onMouseEnter={() => setHover(index)}

@@ -10,7 +10,7 @@ governing permissions and limitations under the License.
 */
 :root {
   --prime-color-black: #000000;
-  --prime-color-white: #fff;
+  --prime-color-white: #ffffff;
   --prime-color-lightgray: #ddd;
   --prime-color-body: #222222;
   --prime-icon-color: #eb5e00;
@@ -24,6 +24,15 @@ governing permissions and limitations under the License.
   --prime-color-banner-backgroud: #ffeccf;
   --prime-color-box-shadow: #00000029;
   --prime-text-shadow: 0.2rem 0.2rem 0.2rem #565656;
+  --prime-color-darkgray: #aba7a7;
+  --prime-color-background: #fafafa;
+  --prime-color-dialog-backgorund: #f5f5f5;
+  --primary-action: #306eb5;
+  --light-grey-4: #eaeaea;
+  --dark-grey-5: #666;
+  --dark-grey-6: #ccc;
+  --dark-grey-7: #999999;
+  --dark-grey-8: #4b4b4b;
 
   --prime-font-size-8: 8px;
   --prime-font-size-10: 10px;
@@ -35,16 +44,21 @@ governing permissions and limitations under the License.
   --prime-font-size-16: 16px;
   --prime-font-size-18: 18px;
   --prime-font-size-20: 20px;
+  --prime-font-size-21: 21px;
   --prime-font-size-22: 22px;
   --prime-font-size-24: 24px;
+  --prime-font-size-25: 25px;
   --prime-font-size-28: 28px;
   --prime-font-size-32: 32px;
+  --prime-font-size-36: 36px;
 
   --prime-font-weight-400: 400;
   --prime-font-weight-500: 500;
   --prime-font-weight-600: 600;
   --prime-font-weight-700: 700;
+  --prime-font-weight-800: 800;
 
+  --prime-mobile-device-breakpoint: 768px;
   --prime-container-max-width-mobile: 100%;
   --prime-container-max-width-tablet: 930px;
   --prime-container-max-width-desktop: 990px;
@@ -53,8 +67,11 @@ governing permissions and limitations under the License.
   --prime-container-width: 90%;
 
   --prime-background: var(--prime-color-white);
-}
+  --prime-layout-gutter-space: 20px;
+  --prime-layout-container-width: 1232px;
 
+  --prime-card-v2-width: 288px;
+}
 body {
   margin: 0;
   font-family: var(--prime-font-family) !important;

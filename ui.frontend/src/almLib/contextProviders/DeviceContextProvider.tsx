@@ -1,6 +1,6 @@
-import React, { createContext, useState, useEffect, useContext, ReactNode } from "react";
-import { BREAKPOINTS } from "../utils/constants";
-import { debounce } from "../utils/catalog";
+import React, { createContext, useState, useEffect, useContext, ReactNode } from 'react';
+import { BREAKPOINTS } from '../utils/constants';
+import { debounce } from '../utils/catalog';
 
 // Define the shape of the device type context
 export interface DeviceTypeContextType {
@@ -55,11 +55,11 @@ export const DeviceTypeProvider: React.FC<DeviceTypeProviderProps> = ({
 
     // Add event listener for window resize
     const debouncedCheckDeviceType = debounce(checkDeviceType, 100);
-    window.addEventListener("resize", debouncedCheckDeviceType);
+    window.addEventListener('resize', debouncedCheckDeviceType);
 
     // Cleanup event listener
     return () => {
-      window.removeEventListener("resize", debouncedCheckDeviceType);
+      window.removeEventListener('resize', debouncedCheckDeviceType);
     };
   }, [mobileBreakpoint, tabletBreakpoint]);
 
@@ -71,7 +71,7 @@ export const useDeviceTypeContext = () => {
   const context = useContext(DeviceTypeContext);
 
   if (context === undefined) {
-    throw new Error("useDeviceType must be used within a DeviceTypeProvider");
+    throw new Error('useDeviceType must be used within a DeviceTypeProvider');
   }
 
   return context;

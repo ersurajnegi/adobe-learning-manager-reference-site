@@ -9,11 +9,11 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { Item, lightTheme, Picker, Provider, Switch, TextField } from "@adobe/react-spectrum";
-import React from "react";
-import { useIntl } from "react-intl";
-import { AccountActiveFields, PrimeUser } from "../../models";
-import styles from "./ALMActiveFields.module.css";
+import { Item, lightTheme, Picker, Provider, Switch, TextField } from '@adobe/react-spectrum';
+import React from 'react';
+import { useIntl } from 'react-intl';
+import { AccountActiveFields, PrimeUser } from '../../models';
+import styles from './ALMActiveFields.module.css';
 
 const ALMActiveFields: React.FC<{
   activeFields: string;
@@ -40,7 +40,7 @@ const ALMActiveFields: React.FC<{
   } = props;
   const { formatMessage } = useIntl();
   const configuredActiveFields = activeFields
-    ? activeFields.split(",").map(item => item.trim())
+    ? activeFields.split(',').map(item => item.trim())
     : [];
 
   const fields = accountActiveFields.fields?.filter((activeField: any) => {
@@ -62,7 +62,7 @@ const ALMActiveFields: React.FC<{
             const isMultiValuedTextField = isMultiValue && showTextField;
             const hasPredefinedMultiValues = isMultiValue && allowedValuesPresent;
             let textFieldValues =
-              JSON.stringify(userFieldData?.fields) === "{}" || userFieldData?.fields == undefined
+              JSON.stringify(userFieldData?.fields) === '{}' || userFieldData?.fields == undefined
                 ? null
                 : userFieldData?.fields[activeField.name];
             interface dropDown {
@@ -74,7 +74,7 @@ const ALMActiveFields: React.FC<{
               if (showDropdown) {
                 let options: dropDown[] = [];
                 activeField?.allowedValues.map((allowedValue: any) => {
-                  let option: dropDown = { id: "", name: "" };
+                  let option: dropDown = { id: '', name: '' };
                   option.id = allowedValue;
                   option.name = allowedValue;
                   options.push(option);
@@ -84,7 +84,7 @@ const ALMActiveFields: React.FC<{
             };
             return (
               <React.Fragment key={activeField.name}>
-                <Provider theme={lightTheme} colorScheme={"light"}>
+                <Provider theme={lightTheme} colorScheme={'light'}>
                   <div className={styles.activeFieldSectionBottom}>
                     <div className={styles.activeFieldName}>
                       {activeField.name}
@@ -94,13 +94,13 @@ const ALMActiveFields: React.FC<{
                           <span className={styles.multiValueLabelText}>values)</span>
                         </div>
                       ) : (
-                        ""
+                        ''
                       )}
                     </div>
                     <div>
                       {showTextField && !isMultiValue && (
                         <TextField
-                          value={textFieldValues || ""}
+                          value={textFieldValues || ''}
                           placeholder="Type here..."
                           onChange={value => {
                             onActiveFieldUpdate(value, activeField.name);
@@ -115,7 +115,7 @@ const ALMActiveFields: React.FC<{
                             onActiveFieldUpdate(value, activeField.name);
                           }}
                           selectedKey={
-                            JSON.stringify(userFieldData?.fields) === "{}" ||
+                            JSON.stringify(userFieldData?.fields) === '{}' ||
                             userFieldData?.fields == undefined
                               ? null
                               : userFieldData?.fields[activeField.name]
@@ -126,10 +126,10 @@ const ALMActiveFields: React.FC<{
                       )}
                       {isMultiValuedTextField && (
                         <TextField
-                          value={textFieldValues || ""}
+                          value={textFieldValues || ''}
                           placeholder={formatMessage({
-                            id: "alm.profile.isMultiValuedTextField.Placeholder",
-                            defaultMessage: "Use comma to separate multiple values",
+                            id: 'alm.profile.isMultiValuedTextField.Placeholder',
+                            defaultMessage: 'Use comma to separate multiple values',
                           })}
                           onChange={value => {
                             onActiveFieldUpdate(value, activeField.name);
@@ -147,13 +147,13 @@ const ALMActiveFields: React.FC<{
                               <span
                                 style={
                                   predefinedMultiValues?.get(allowedValue)
-                                    ? { fontWeight: "normal" }
-                                    : { fontWeight: "bold" }
+                                    ? { fontWeight: 'normal' }
+                                    : { fontWeight: 'bold' }
                                 }
                               >
                                 {formatMessage({
-                                  id: "alm.profile.hasPredefinedMultiValues.OptionNo",
-                                  defaultMessage: "No",
+                                  id: 'alm.profile.hasPredefinedMultiValues.OptionNo',
+                                  defaultMessage: 'No',
                                 })}
                               </span>
                               <Switch
@@ -168,13 +168,13 @@ const ALMActiveFields: React.FC<{
                               <span
                                 style={
                                   predefinedMultiValues?.get(allowedValue)
-                                    ? { fontWeight: "bold" }
-                                    : { fontWeight: "normal" }
+                                    ? { fontWeight: 'bold' }
+                                    : { fontWeight: 'normal' }
                                 }
                               >
                                 {formatMessage({
-                                  id: "alm.profile.hasPredefinedMultiValues.OptionYes",
-                                  defaultMessage: "Yes",
+                                  id: 'alm.profile.hasPredefinedMultiValues.OptionYes',
+                                  defaultMessage: 'Yes',
                                 })}
                               </span>
                             </div>

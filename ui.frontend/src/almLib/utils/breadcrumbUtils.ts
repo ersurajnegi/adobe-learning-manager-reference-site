@@ -10,14 +10,14 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 
-import { splitStringIntoArray } from "./catalog";
-import { CURRENT_BREADCRUMB_PATH, PREVIOUS_BREADCRUMB_PATH } from "./constants";
-import { getALMObject } from "./global";
+import { splitStringIntoArray } from './catalog';
+import { CURRENT_BREADCRUMB_PATH, PREVIOUS_BREADCRUMB_PATH } from './constants';
+import { getALMObject } from './global';
 
 export const getBreadcrumbPath = (breadcrumbPathQuery = CURRENT_BREADCRUMB_PATH) => {
   const breadcrumbPathString = getALMObject().storage.getItem(breadcrumbPathQuery);
 
-  return breadcrumbPathString ? breadcrumbPathString : { parentPath: [], currentTrainingId: "" };
+  return breadcrumbPathString ? breadcrumbPathString : { parentPath: [], currentTrainingId: '' };
 };
 
 const setBreadcrumbPath = (breadcrumbPathQuery: string, breadcrumbPathObj: any) => {
@@ -37,7 +37,7 @@ export const popFromBreadcrumbPath = (loId: string) => {
 
   while (breadcrumbPathObj.parentPath.length > 0) {
     const item = breadcrumbPathObj.parentPath.pop();
-    breadcrumbPathObj.currentTrainingId = splitStringIntoArray(item, "::")[0];
+    breadcrumbPathObj.currentTrainingId = splitStringIntoArray(item, '::')[0];
     if (item.startsWith(loId)) {
       setBreadcrumbPath(CURRENT_BREADCRUMB_PATH, breadcrumbPathObj);
       return;

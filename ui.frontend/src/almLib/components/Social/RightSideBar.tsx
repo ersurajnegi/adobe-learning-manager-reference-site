@@ -2,18 +2,18 @@
  *
  * Please Do not use this Component.
  */
-import styles from "./styles/SideBar.module.css";
-import SectionLine from "./SectionLine";
-import { useIntl } from "react-intl";
-import { GetTranslation } from "../../utils/translationService";
-const SKILLS = "skills";
-const FOLLOW = "follow";
-const LEADERBOARD = "leaderboard";
+import styles from './styles/SideBar.module.css';
+import SectionLine from './SectionLine';
+import { useIntl } from 'react-intl';
+import { GetTranslation } from '../../utils/translationService';
+const SKILLS = 'skills';
+const FOLLOW = 'follow';
+const LEADERBOARD = 'leaderboard';
 
 const RightSideBar = (props: any) => {
   const { formatMessage } = useIntl();
 
-  const src = "https://wallpapers.com/images/hd/tiger-predator-eyes-portrait-29kla8c3maawuxb8.webp"; // default img
+  const src = 'https://wallpapers.com/images/hd/tiger-predator-eyes-portrait-29kla8c3maawuxb8.webp'; // default img
 
   function Section(props: any) {
     return (
@@ -42,7 +42,7 @@ const RightSideBar = (props: any) => {
           {props.skillsData ? (
             <Section
               type={SKILLS}
-              title={GetTranslation("alm.text.mySkills", true)}
+              title={GetTranslation('alm.text.mySkills', true)}
               src={src}
               data={props.skillsData}
             />
@@ -53,8 +53,8 @@ const RightSideBar = (props: any) => {
             <Section
               type={FOLLOW}
               title={formatMessage({
-                id: "alm.text.peopleIfollow",
-                defaultMessage: "People I follow",
+                id: 'alm.text.peopleIfollow',
+                defaultMessage: 'People I follow',
               })}
               src={src}
             />
@@ -64,7 +64,7 @@ const RightSideBar = (props: any) => {
           {props.leaderBoard ? (
             <Section
               type={LEADERBOARD}
-              title={GetTranslation("alm.text.leaderboard", true)}
+              title={GetTranslation('alm.text.leaderboard', true)}
               src={src}
             />
           ) : (

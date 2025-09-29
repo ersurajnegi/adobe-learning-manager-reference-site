@@ -4,7 +4,7 @@ import {
   PrimeLearningObjectInstanceEnrollment,
   PrimeLearningObjectResource,
   PrimeSections,
-} from "../models";
+} from '../models';
 import {
   CHECKLIST,
   COMPLETED,
@@ -14,9 +14,9 @@ import {
   PENDING_APPROVAL,
   PREWORK,
   WAITING,
-} from "./constants";
-import { getALMObject, updateURLParams } from "./global";
-import { isTrainingCompleted } from "./lo-utils";
+} from './constants';
+import { getALMObject, updateURLParams } from './global';
+import { isTrainingCompleted } from './lo-utils';
 
 export function checkIsEnrolled(enrollment: PrimeLearningObjectInstanceEnrollment): boolean {
   const state = enrollment?.state;
@@ -94,24 +94,29 @@ export const checkLoResourceForModuleLocking = (
     }
 
     if (index > 0 && prevResource && loResourceType === CONTENT) {
-      const prevResGrade = training.enrollment?.loResourceGrades?.filter(
-        loResourceGrade => loResourceGrade.id.search(prevResId) > -1
+      const prevResources = loResources.slice(0, index);
+      const prevResourceIds = prevResources.map(r => r.id);
+
+      // To get the grades in correct order
+      const prevGrades = (training.enrollment?.loResourceGrades || []).filter(g =>
+        prevResourceIds.some(id => g.id.includes(id))
       );
-      if (
-        !prevResGrade ||
-        prevResGrade.length === 0 ||
-        prevResource.checklistEvaluationStatus === PENDING
-      ) {
+
+      if (prevGrades.length === 0 || prevResource.checklistEvaluationStatus === PENDING) {
         return true;
       }
 
-      if (isNonBlockingChecklistModule(prevResource) || prevResGrade[0].completed) {
+      const areAllPrevGradesCompleted = prevGrades.every(grade => grade.completed);
+      if (!areAllPrevGradesCompleted) {
+        return true;
+      }
+
+      if (isNonBlockingChecklistModule(prevResource)) {
         return false;
       }
-      return true;
     }
   }
-  return true;
+  return false;
 };
 
 export const checkIsTrainingLocked = (

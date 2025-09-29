@@ -11,26 +11,27 @@ governing permissions and limitations under the License.
 */
 /* eslint-disable no-script-url */
 /* eslint-disable jsx-a11y/anchor-is-valid */
-import { ProgressBar } from "@adobe/react-spectrum";
-import Calendar from "@spectrum-icons/workflow/Calendar";
-import Location from "@spectrum-icons/workflow/Location";
-import Money from "@spectrum-icons/workflow/Money";
-import User from "@spectrum-icons/workflow/User";
-import { useMemo } from "react";
-import { useIntl } from "react-intl";
-import { COMPLETED, ENGLISH_LOCALE, WAITING } from "../../../utils/constants";
-import { formatTime, GetFormattedDate } from "../../../utils/dateTime";
-import { checkIsEnrolled } from "../../../utils/overview";
-import { getFormattedPrice } from "../../../utils/price";
+import { ProgressBar } from '@adobe/react-spectrum';
+import Calendar from '@spectrum-icons/workflow/Calendar';
+import Location from '@spectrum-icons/workflow/Location';
+import Money from '@spectrum-icons/workflow/Money';
+import User from '@spectrum-icons/workflow/User';
+import { useMemo } from 'react';
+import { useIntl } from 'react-intl';
+import { COMPLETED, ENGLISH_LOCALE, WAITING } from '../../../utils/constants';
+import { formatTime, GetFormattedDate } from '../../../utils/dateTime';
+import { checkIsEnrolled } from '../../../utils/overview';
+import { getFormattedPrice } from '../../../utils/price';
 import {
   GetTranslation,
   formatMap,
   getPreferredLocalizedMetadata,
-} from "../../../utils/translationService";
-import styles from "./PrimeInstanceItem.module.css";
-import CheckmarkCircle from "@spectrum-icons/workflow/CheckmarkCircle";
-import { useUserContext } from "../../../contextProviders/userContextProvider";
-import { getFormattedDataFromIndex } from "../../../utils/global";
+} from '../../../utils/translationService';
+import styles from './PrimeInstanceItem.module.css';
+import CheckmarkCircle from '@spectrum-icons/workflow/CheckmarkCircle';
+import { useUserContext } from '../../../contextProviders/userContextProvider';
+import { getFormattedDataFromIndex } from '../../../utils/global';
+import { formatSingleTimeWithTimezone } from '../../../utils/timezoneUtils';
 
 const PrimeInstanceItem = (props: any) => {
   const {
@@ -61,7 +62,7 @@ const PrimeInstanceItem = (props: any) => {
   } = props;
   const { formatMessage } = useIntl();
 
-  const user = useUserContext() || {};
+  const { user } = useUserContext() || {};
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
 
   const selectHandler = () => {
@@ -74,7 +75,7 @@ const PrimeInstanceItem = (props: any) => {
   const enrollByDateValue = GetFormattedDate(enrollByDate, locale);
 
   const fomatLabel = useMemo(() => {
-    return format ? GetTranslation(`${formatMap[format]}`, true) : "";
+    return format ? GetTranslation(`${formatMap[format]}`, true) : '';
   }, [format]);
 
   const getInstanceName = () => {
@@ -104,7 +105,7 @@ const PrimeInstanceItem = (props: any) => {
           {formatMessage({
             id: `alm.overviewseatsAvailableMsg`,
           })}
-          {": "}
+          {': '}
           <span className={styles.value}>{seatsAvailable}</span>
         </span>
       ) : enrollment && enrollment.state === WAITING ? (
@@ -131,7 +132,7 @@ const PrimeInstanceItem = (props: any) => {
       </span>
     </>
   ) : (
-    ""
+    ''
   );
 
   const languageText = instanceLanguage ? (
@@ -140,11 +141,18 @@ const PrimeInstanceItem = (props: any) => {
         {formatMessage({
           id: `alm.text.language`,
         })}
-        {": "}
+        {': '}
         <span className={styles.value}>{instanceLanguage}</span>
       </span>
     </p>
   ) : null;
+
+  const { time, timezoneDisplay } = formatSingleTimeWithTimezone(
+    startDate,
+    user,
+    locale,
+    user?.account
+  );
 
   return (
     <div className={styles.instanceListItem} role="row">
@@ -163,10 +171,10 @@ const PrimeInstanceItem = (props: any) => {
           >
             <span className={styles.aboveMobile}>
               {formatMessage({
-                id: "alm.instance.instructors",
-                defaultMessage: "Instructors",
+                id: 'alm.instance.instructors',
+                defaultMessage: 'Instructors',
               })}
-              {": "}
+              {': '}
             </span>
             <span className={`${styles.mobileOnly} ${styles.icon}`} aria-hidden="true">
               <User />
@@ -175,11 +183,11 @@ const PrimeInstanceItem = (props: any) => {
             {instructorsName.length > 1 && (
               <>
                 <span>, </span>
-                <span style={{ textDecoration: "underline" }}>
-                  +{instructorsName.length - 1}{" "}
+                <span style={{ textDecoration: 'underline' }}>
+                  +{instructorsName.length - 1}{' '}
                   {formatMessage({
-                    id: "alm.text.more",
-                    defaultMessage: "more",
+                    id: 'alm.text.more',
+                    defaultMessage: 'more',
                   })}
                 </span>
               </>
@@ -204,8 +212,8 @@ const PrimeInstanceItem = (props: any) => {
                 <p className={styles.completed}>
                   &nbsp;|&nbsp;
                   {formatMessage({
-                    id: "alm.catalog.filter.completed",
-                    defaultMessage: "Completed",
+                    id: 'alm.catalog.filter.completed',
+                    defaultMessage: 'Completed',
                   })}
                 </p>
               </>
@@ -219,10 +227,10 @@ const PrimeInstanceItem = (props: any) => {
         {!enrollment && enrollByDateValue && (
           <p className={styles.label}>
             {formatMessage({
-              id: "alm.instance.enrolBy.label",
-              defaultMessage: "Enroll by",
+              id: 'alm.instance.enrolBy.label',
+              defaultMessage: 'Enroll by',
             })}
-            {": "}
+            {': '}
             <span className={styles.value}>{enrollByDateValue}</span>
           </p>
         )}
@@ -238,7 +246,14 @@ const PrimeInstanceItem = (props: any) => {
                   <Calendar />
                 </span>
                 {startDateValue} <br />
-                {`(${startTimeValue})`}
+                <>
+                  {`(${time})`}
+                  {timezoneDisplay ? (
+                    <span className={styles.timezoneText} title={timezoneDisplay}>
+                      {timezoneDisplay}
+                    </span>
+                  ) : null}
+                </>
               </p>
             )}
           </div>
@@ -274,11 +289,11 @@ const PrimeInstanceItem = (props: any) => {
                 {location.length > 1 && (
                   <>
                     <span> </span>
-                    <span style={{ textDecoration: "underline" }}>
-                      +{location.length - 1}{" "}
+                    <span style={{ textDecoration: 'underline' }}>
+                      +{location.length - 1}{' '}
                       {formatMessage({
-                        id: "alm.text.more",
-                        defaultMessage: "more",
+                        id: 'alm.text.more',
+                        defaultMessage: 'more',
                       })}
                     </span>
                   </>
@@ -309,8 +324,8 @@ const PrimeInstanceItem = (props: any) => {
           data-automationid={`component:instance-details-list:::selectInstance:::${name}`}
         >
           {formatMessage({
-            id: "alm.instance.select",
-            defaultMessage: "Select",
+            id: 'alm.instance.select',
+            defaultMessage: 'Select',
           })}
         </button>
         {extension && (

@@ -12,13 +12,14 @@ governing permissions and limitations under the License.
 /* eslint-disable no-script-url */
 /* eslint-disable jsx-a11y/anchor-is-valid */
 
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { Widget } from "../../../utils/widgets/common";
-import { URLDecodeString, GetQueryParam, GetWinLocation } from "../../../utils/widgets/utils";
-import { RestAdapter } from "../../../utils/restAdapter";
-import { getALMConfig } from "../../../utils/global";
-export function useCalendar() {
+import { useState } from 'react';
+import { QueryParams, RestAdapter } from '../../../utils/restAdapter';
+import { getALMConfig } from '../../../utils/global';
+
+export function useCalendar(widget: any) {
   const [config, setConfig] = useState(null);
+  const [fetchingData, setFetchingData] = useState(true);
+  const { catalogIds } = widget?.attributes || {};
 
   // useEffect(() => {
   //   let configFromDataAttr: any = {
@@ -91,32 +92,46 @@ export function useCalendar() {
   //   setConfig(configFromDataAttr);
   // }, []);
 
-  const getCPrimeCalendarData = async (userId: string) => {
-    const baseApiUrl = getALMConfig().primeApiURL;
-    let response: any = await RestAdapter.get({
-      url: `${baseApiUrl}/users/${userId}/calendar`,
-      params: {
-        include: "course,containerLO,course.enrollment,course.instances,room",
-        "filter.allSessions": true,
-        omitDeprecated: true,
-      },
-    });
-    const parsedResponse = JSON.parse(response);
-    return parsedResponse;
+  const getCPrimeCalendarData = async (userId: string, year?: number, month?: number) => {
+    try {
+      const baseApiUrl = getALMConfig().primeApiURL;
+      const params: QueryParams = {};
+      if (catalogIds?.length > 0) {
+        params['filter.catalogIds'] = catalogIds;
+      }
+      params['include'] = 'course,containerLO,course.enrollment,course.instances,room';
+      params['filter.allSessions'] = true;
+      params['omitDeprecated'] = true;
+      if (year && month) {
+        params['year'] = year;
+        params['month'] = month;
+      }
+      let response: any = await RestAdapter.get({
+        url: `${baseApiUrl}users/${userId}/calendar`,
+        params,
+      });
+      const parsedResponse = JSON.parse(response);
+      return parsedResponse;
+    } finally {
+      setFetchingData(false);
+    }
   };
+
   const getCities = async () => {
     const baseApiUrl = getALMConfig().primeApiURL;
     const response: any = await RestAdapter.get({
       url: `${baseApiUrl}/data`,
-      params: { "filter.cityName": true },
+      params: { 'filter.cityName': true },
     });
     const citiesResponse = JSON.parse(response);
 
     return citiesResponse.data.attributes.names || [];
   };
+
   return {
     config,
     getCPrimeCalendarData,
     getCities,
+    fetchingData,
   };
 }

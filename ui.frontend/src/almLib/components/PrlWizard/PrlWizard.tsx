@@ -1,18 +1,18 @@
-import { PrimeRecommendations } from "../../models/PrimeModels";
-import { ADVANCED, PrimeEvent } from "../../utils/widgets/common";
-import "../../components/PrlPreferenceSection/PrlChips/index";
-import "../../components/PrlPreferenceSection/PrlLevelSelector/index";
-import { GetPrimeEmitEventLinks } from "../../utils/global";
-import { SendMessageToParent } from "../../utils/widgets/base/EventHandlingBase";
-import { GetTranslation, GetTranslationReplaced } from "../../utils/translationService";
-import { PRL_WIZARD_ERROR_SVG, PRL_WIZARD_SVG, PRL_WIZARD_SVG_SMALL } from "../../utils/inline_svg";
-import { useEffect, useState } from "react";
-import styles from "./PrlWizard.module.css";
-import { PrlChips } from "../../components/PrlPreferenceSection/PrlChips/index";
-import { PrlLevelSelector } from "../../components/PrlPreferenceSection/PrlLevelSelector/index";
-import PrlBg from "../../assets/images/prl_bg.jpg";
-import LoadingButton from "../../assets/images/LoadingButton.gif";
-import { useRecommendations } from "../../hooks/profile/useRecommendations";
+import { PrimeRecommendations } from '../../models/PrimeModels';
+import { ADVANCED, PrimeEvent } from '../../utils/widgets/common';
+import '../../components/PrlPreferenceSection/PrlChips/index';
+import '../../components/PrlPreferenceSection/PrlLevelSelector/index';
+import { GetPrimeEmitEventLinks } from '../../utils/global';
+import { SendMessageToParent } from '../../utils/widgets/base/EventHandlingBase';
+import { GetTranslation, GetTranslationReplaced } from '../../utils/translationService';
+import { PRL_WIZARD_ERROR_SVG, PRL_WIZARD_SVG, PRL_WIZARD_SVG_SMALL } from '../../utils/inline_svg';
+import { useEffect, useState } from 'react';
+import styles from './PrlWizard.module.css';
+import { PrlChips } from '../../components/PrlPreferenceSection/PrlChips/index';
+import { PrlLevelSelector } from '../../components/PrlPreferenceSection/PrlLevelSelector/index';
+import PrlBg from '../../assets/images/prl_bg.jpg';
+import LoadingButton from '../../assets/images/LoadingButton.gif';
+import { useRecommendations } from '../../hooks/profile/useRecommendations';
 import {
   checkIfWeCanShowPRLWizard,
   focusOnWizardStep,
@@ -24,8 +24,8 @@ import {
   isNextButtonEnable,
   POPUP_VIEW,
   WIZARD_STEP,
-} from "../../utils/prlWizardUtils";
-import { useUserContext } from "../../contextProviders/userContextProvider";
+} from '../../utils/prlWizardUtils';
+import { useUserContext } from '../../contextProviders/userContextProvider';
 
 interface PrlState {
   wizardSteps: string[];
@@ -44,7 +44,7 @@ const PrlWizard = () => {
     getRecommendationLevels,
     saveUserRecommedations,
   } = useRecommendations();
-  const [currentStep, setCurrentStep] = useState("");
+  const [currentStep, setCurrentStep] = useState('');
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [numberOfSteps, setNumberOfSteps] = useState(0);
   const [prlState, setPrlState] = useState<PrlState>({
@@ -54,7 +54,7 @@ const PrlWizard = () => {
   });
   const [currentView, setCurrentView] = useState(POPUP_VIEW.START);
   const [isSubmitInProgress, setIsSubmitInProgress] = useState(false);
-  const user = useUserContext() || {};
+  const { user } = useUserContext() || {};
   const account = user.account;
 
   useEffect(() => {
@@ -97,7 +97,7 @@ const PrlWizard = () => {
       if (checkIfWeCanShowPRLWizard(account, products, roles)) {
         SendMessageToParent({ type: PrimeEvent.PRL_DIALOG_LAUNCHED }, GetPrimeEmitEventLinks());
         setCurrentView(POPUP_VIEW.START);
-        focusOnWizardStep("#start-header");
+        focusOnWizardStep('#start-header');
       } else {
         SendMessageToParent({ type: PrimeEvent.PRL_DIALOG_CLOSED }, GetPrimeEmitEventLinks());
         setCurrentView(POPUP_VIEW.ERROR);
@@ -201,7 +201,7 @@ const PrlWizard = () => {
   const updateLevel = (event: CustomEvent) => {
     const item = event.detail?.item;
     if (!item?.id) {
-      console.error("NO data in custom event : ", JSON.stringify(event.detail));
+      console.error('NO data in custom event : ', JSON.stringify(event.detail));
       return;
     }
     const prlCriteria = account.prlCriteria || {};
@@ -221,7 +221,7 @@ const PrlWizard = () => {
   };
 
   const getSelectedItemsHtml = (items: Array<PrimeRecommendations>) => {
-    return items && items.length ? `${items.map(item => item.name).join(", ")}` : ``;
+    return items && items.length ? `${items.map(item => item.name).join(', ')}` : ``;
   };
 
   const getChipsSelectorHtml = () => {
@@ -230,7 +230,7 @@ const PrlWizard = () => {
         <PrlChips
           options={products}
           selectedOptions={prlState.selectedProducts}
-          radioGroupAriaLabel={GetTranslation("prl.wizard.select.products.text", true)}
+          radioGroupAriaLabel={GetTranslation('prl.wizard.select.products.text', true)}
           onAdd={addSelectedProducts}
           onRemove={removeSelectedProducts}
         ></PrlChips>
@@ -241,7 +241,7 @@ const PrlWizard = () => {
         <PrlChips
           options={roles}
           selectedOptions={prlState.selectedRoles}
-          radioGroupAriaLabel={GetTranslation("prl.wizard.select.roles.text", true)}
+          radioGroupAriaLabel={GetTranslation('prl.wizard.select.roles.text', true)}
           onAdd={addSelectedRoles}
           onRemove={removeSelectedRoles}
         ></PrlChips>
@@ -255,14 +255,14 @@ const PrlWizard = () => {
     if (index > 0) {
       let options = prlState.selectedRoles;
       let headerText = GetTranslationReplaced(
-        "prl-lever-selector-header-text",
-        GetTranslation("prl.roles.text", true)
+        'prl-lever-selector-header-text',
+        GetTranslation('prl.roles.text', true)
       );
       if (prlState.wizardSteps[index - 1] === WIZARD_STEP.PRODUCTS) {
         options = prlState.selectedProducts;
         headerText = headerText = GetTranslationReplaced(
-          "prl-lever-selector-header-text",
-          GetTranslation("prl.products.text", true)
+          'prl-lever-selector-header-text',
+          GetTranslation('prl.products.text', true)
         );
       }
       return (
@@ -282,7 +282,7 @@ const PrlWizard = () => {
     return (
       <div className={styles.primePrlStepHeading}>
         <h3>{GetTranslation(key, true)}</h3>
-        <p>{GetTranslation("prl.wizard.recommendations.text")}</p>
+        <p>{GetTranslation('prl.wizard.recommendations.text')}</p>
       </div>
     );
   };
@@ -300,15 +300,15 @@ const PrlWizard = () => {
     const isRolesEnabled = getIsRolesEnabled(account);
     const isProductsEnabled = getIsProductsEnabled(account);
     if (currentStep === WIZARD_STEP.PRODUCTS) {
-      return getStepHeadingHtml("prl.wizard.select.products.text");
+      return getStepHeadingHtml('prl.wizard.select.products.text');
     }
     if (currentStep === WIZARD_STEP.ROLES) {
       return (
         <>
           {isProductsEnabled
-            ? getSelectedOptionsHtml("prl.wizard.selected.products.text", prlState.selectedProducts)
+            ? getSelectedOptionsHtml('prl.wizard.selected.products.text', prlState.selectedProducts)
             : ``}
-          {isRolesEnabled ? getStepHeadingHtml("prl.wizard.select.roles.text") : ``}
+          {isRolesEnabled ? getStepHeadingHtml('prl.wizard.select.roles.text') : ``}
         </>
       );
     }
@@ -316,10 +316,10 @@ const PrlWizard = () => {
       return (
         <>
           {isProductsEnabled
-            ? getSelectedOptionsHtml("prl.wizard.selected.products.text", prlState.selectedProducts)
+            ? getSelectedOptionsHtml('prl.wizard.selected.products.text', prlState.selectedProducts)
             : ``}
           {isRolesEnabled
-            ? getSelectedOptionsHtml("prl.wizard.selected.roles.text", prlState.selectedRoles)
+            ? getSelectedOptionsHtml('prl.wizard.selected.roles.text', prlState.selectedRoles)
             : ``}
         </>
       );
@@ -332,13 +332,13 @@ const PrlWizard = () => {
       <>
         <section className={styles.primePrlStartContainer}>
           <div className={styles.primePrlStartImage}>
-            {PRL_WIZARD_SVG(GetTranslation("prl.header.image.text"))}
+            {PRL_WIZARD_SVG(GetTranslation('prl.header.image.text'))}
           </div>
           <div className={styles.primePrlStartLabel}>
-            <h1 id="start-header">{GetTranslation("prl.start.heading")}</h1>
-            <p>{GetTranslation("prl.start.heading.extra")}</p>
+            <h1 id="start-header">{GetTranslation('prl.start.heading')}</h1>
+            <p>{GetTranslation('prl.start.heading.extra')}</p>
             <button className={styles.primePrlDoneButton} onClick={startWizard}>
-              {GetTranslation("prl.start.configure.button.text")}
+              {GetTranslation('prl.start.configure.button.text')}
             </button>
           </div>
         </section>
@@ -354,14 +354,14 @@ const PrlWizard = () => {
     );
     const isRolesEnabled = getIsRolesEnabled(account);
     const isProductsEnabled = getIsProductsEnabled(account);
-    let selecteAtleastOneStringType = "prl.roles.text.singular";
+    let selecteAtleastOneStringType = 'prl.roles.text.singular';
     if (currentStep === WIZARD_STEP.PRODUCTS) {
-      selecteAtleastOneStringType = "prl.products.text.singular";
+      selecteAtleastOneStringType = 'prl.products.text.singular';
     }
 
     const selectAtLeatOneHTML = !isNextEnabled
       ? GetTranslationReplaced(
-          "prl-lever-select-at-least-one",
+          'prl-lever-select-at-least-one',
           GetTranslation(selecteAtleastOneStringType, true)
         )
       : ``;
@@ -375,7 +375,7 @@ const PrlWizard = () => {
           className={`${styles.primePrlDoneButton} ${styles.primePrlSecondaryButton}`}
           disabled={isSubmitInProgress}
         >
-          {GetTranslation("back")}
+          {GetTranslation('back')}
         </button>
       ) : (
         ``
@@ -395,7 +395,7 @@ const PrlWizard = () => {
               className={styles.primePrlSubmitLoader}
             ></span>
           ) : (
-            GetTranslation("prl.finish.text")
+            GetTranslation('prl.finish.text')
           )}
         </button>
       ) : (
@@ -404,7 +404,7 @@ const PrlWizard = () => {
           onClick={proceedToNextStep}
           disabled={!isNextEnabled}
         >
-          {GetTranslation("prl.next.text")}
+          {GetTranslation('prl.next.text')}
         </button>
       );
 
@@ -437,9 +437,9 @@ const PrlWizard = () => {
                 className={`${styles.primePrlStep} ${isChooseProductEnabled && styles.primePrlStepCurrent}`}
                 id={WIZARD_STEP.PRODUCTS}
                 tabIndex={0}
-                aria-current={isChooseProductEnabled ? "step" : "false"}
+                aria-current={isChooseProductEnabled ? 'step' : 'false'}
               >
-                {GetTranslation("prl.wizard.choose.products", true)}
+                {GetTranslation('prl.wizard.choose.products', true)}
               </span>
             ) : (
               ``
@@ -450,9 +450,9 @@ const PrlWizard = () => {
                 className={`${styles.primePrlStep} ${isChooseRoleEnabled && styles.primePrlStepCurrent}`}
                 id={WIZARD_STEP.ROLES}
                 tabIndex={0}
-                aria-current={isChooseRoleEnabled ? "step" : "false"}
+                aria-current={isChooseRoleEnabled ? 'step' : 'false'}
               >
-                {GetTranslation("prl.wizard.choose.roles", true)}
+                {GetTranslation('prl.wizard.choose.roles', true)}
               </span>
             ) : (
               ``
@@ -481,8 +481,8 @@ const PrlWizard = () => {
       <section className={styles.primePrlErrorContainer}>
         <div className={styles.primePrlErrorMessageContainer}>
           {PRL_WIZARD_ERROR_SVG()}
-          <h2>{GetTranslation("prl.error.text")}</h2>
-          <p>{GetTranslation("prl.error.info")}</p>
+          <h2>{GetTranslation('prl.error.text')}</h2>
+          <p>{GetTranslation('prl.error.info')}</p>
         </div>
       </section>
     );

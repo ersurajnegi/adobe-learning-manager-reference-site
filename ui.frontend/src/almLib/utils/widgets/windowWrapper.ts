@@ -1,16 +1,16 @@
 // import outputFileMap from '../.transient/outputFileMap.json';
-import { WidgetCEHelperBase } from "./base/WidgetCEHelperBase";
-import { Auth, Prime, PrimeWindow } from "./common";
+import { WidgetCEHelperBase } from './base/WidgetCEHelperBase';
+import { Auth, Prime, PrimeWindow } from './common';
 
 // import { InitFromPrimeTheme } from '../themes';
 import {
   getLocale,
   // InitFromPrimeTranslations,
   SetupAccountTerminologies,
-} from "../translationService";
-import { CalcualteIfMobile, setNativeExtensionToken } from "./utils";
-import { PrimeAccount, PrimeUser } from "../../models/PrimeModels";
-import { getWidgetConfig } from "../global";
+} from '../translationService';
+import { CalcualteIfMobile, setNativeExtensionToken } from './utils';
+import { PrimeAccount, PrimeUser } from '../../models/PrimeModels';
+import { getWidgetConfig } from '../global';
 
 const customElementMap: Record<string, WidgetCEHelperBase> = {};
 
@@ -81,7 +81,7 @@ export function GetPrimeHostName(): string {
 }
 export function GetPrimeContentsHostName(): string {
   // return prime.commonConfig._contentsHostName;
-  return "https://localhost:8080/";
+  return 'https://localhost:8080/';
 }
 // export function GetPrimeEmitEventLinks(): string {
 //   return <string>GetPrimeObj().commonConfig.emitPageLinkEvents;
@@ -96,10 +96,10 @@ export function GetPrimeContentsHostName(): string {
 export function WinInit(configObj: any): void {
   if (
     !window.Proxy ||
-    !("customElements" in window) ||
-    !("content" in document.createElement("template"))
+    !('customElements' in window) ||
+    !('content' in document.createElement('template'))
   ) {
-    throw "Cant Proceed further. Requirements are not met";
+    throw 'Cant Proceed further. Requirements are not met';
   }
   prime.auth = configObj.auth || {};
   prime.commonConfig = configObj.commonConfig || {};
@@ -113,28 +113,28 @@ export function RegisterCustomElement(widgetRef: string, customElement: WidgetCE
 export function GetCustomElement(widgetRef: string): WidgetCEHelperBase {
   const ceHelper = customElementMap[widgetRef];
   if (!ceHelper) {
-    throw "unknown widget type" + widgetRef;
+    throw 'unknown widget type' + widgetRef;
   }
   return ceHelper;
 }
 
 export function GetBrightCoveAccountId(): string {
-  let brightCoveAccountId = "BRIGHTCOVE_ACCOUNT_ID_PLACEHOLDER";
-  if (brightCoveAccountId.startsWith("BRIGHTCOVE_")) {
-    brightCoveAccountId = "2890187661001";
+  let brightCoveAccountId = 'BRIGHTCOVE_ACCOUNT_ID_PLACEHOLDER';
+  if (brightCoveAccountId.startsWith('BRIGHTCOVE_')) {
+    brightCoveAccountId = '2890187661001';
   }
   return brightCoveAccountId;
 }
 export function GetBrightCovePlayerId(): string {
-  let brightCovePlayerId = "BRIGHTCOVE_PLAYER_ID_PLACEHOLDER";
-  if (brightCovePlayerId.startsWith("BRIGHTCOVE_")) {
-    brightCovePlayerId = "YefW6AINQ";
+  let brightCovePlayerId = 'BRIGHTCOVE_PLAYER_ID_PLACEHOLDER';
+  if (brightCovePlayerId.startsWith('BRIGHTCOVE_')) {
+    brightCovePlayerId = 'YefW6AINQ';
   }
   return brightCovePlayerId;
 }
 export function GetRootAppCdnPath(): string | null {
-  const retval = "UPLOAD_CDN_LOC_PLACEHOLDER";
-  if (retval.startsWith("http")) {
+  const retval = 'UPLOAD_CDN_LOC_PLACEHOLDER';
+  if (retval.startsWith('http')) {
     return retval;
   }
   return null; //dev testing

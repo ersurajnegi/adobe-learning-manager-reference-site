@@ -1,1 +1,1 @@
-export { default as Badgr } from "./Badgr";
+export { default as Badgr } from './Badgr';

@@ -9,13 +9,13 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { AnyAction, combineReducers, Reducer } from "redux";
+import { AnyAction, combineReducers, Reducer } from 'redux';
 import {
   GET_RECOMMENDATION_LEVELS,
   GET_RECOMMENDATION_PRODUCTS,
   GET_RECOMMENDATION_ROLES,
-} from "../actions/user/actionTypes";
-import { PrimeData, PrimeUserRecommendationCriteria } from "../../models/PrimeModels";
+} from '../actions/user/actionTypes';
+import { PrimeData, PrimeUserRecommendationCriteria } from '../../models/PrimeModels';
 
 export interface RecommendationState {
   products: PrimeUserRecommendationCriteria[];

@@ -9,7 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-@import "../../../styles/variables.css";
+@import '../../../styles/variables.css';
 .headerContainer {
   margin-bottom: 15px;
   padding-top: 20px;
@@ -117,7 +117,7 @@ governing permissions and limitations under the License.
 .catalogDescription {
   font-size: var(--prime-font-size-14);
   letter-spacing: 0;
-  width: 58%;
+  padding-right: 1rem;
 }
 .searchLink {
   font-size: var(--prime-font-size-16);
@@ -137,8 +137,6 @@ governing permissions and limitations under the License.
 .sortAndChangeLayoutContainer {
   display: flex;
   justify-content: flex-end;
-  width: 40%;
-  height: 32px;
   align-items: flex-start;
 }
 .sortContainer {
@@ -170,12 +168,13 @@ governing permissions and limitations under the License.
   display: flex;
   justify-content: space-between;
   align-items: center;
+  padding: 6px 0;
 }
 .changeLayoutContainer {
   display: flex;
 }
 .sortText {
-  padding-top: 4px;
+  white-space: nowrap;
 }
 .searchQuery {
   font-weight: var(--prime-font-weight-700);

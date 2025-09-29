@@ -16,8 +16,8 @@ import {
   PrimeLearningObjectInstance,
   PrimeUser,
   PrimeUserGroup,
-} from "../models/PrimeModels";
-import { CatalogFilterState, CatalogState, DEFUALT_FILTERS_VALUE } from "../store/reducers/catalog";
+} from '../models/PrimeModels';
+import { CatalogFilterState, CatalogState, DEFUALT_FILTERS_VALUE } from '../store/reducers/catalog';
 import {
   ACTIVE,
   DEFAULT_SEARCH_SNIPPETTYPE,
@@ -27,7 +27,7 @@ import {
   SORT_A_TO_Z_PARAM,
   SORT_Z_TO_A_PARAM,
   TILE_VIEW,
-} from "./constants";
+} from './constants';
 import {
   getALMAttribute,
   getALMConfig,
@@ -35,22 +35,22 @@ import {
   getQueryParamsFromUrl,
   isBookmarksEnabled,
   setItemToStorage,
-} from "./global";
-import { checkIfCompletionDeadlineNotPassed } from "./instance";
-import { JsonApiParse } from "./jsonAPIAdapter";
-import { RestAdapter } from "./restAdapter";
-import { getBrowserLocale } from "./translationService";
+} from './global';
+import { checkIfCompletionDeadlineNotPassed } from './instance';
+import { JsonApiParse } from './jsonAPIAdapter';
+import { RestAdapter } from './restAdapter';
+import { getBrowserLocale } from './translationService';
 
-const PRIME_CATALOG_FILTER = "PRIME_CATALOG_FILTER";
+const PRIME_CATALOG_FILTER = 'PRIME_CATALOG_FILTER';
 
 export function isJobaid(training: PrimeLearningObject): boolean {
-  return training.loType.toLowerCase() === "jobaid" ? true : false;
+  return training.loType.toLowerCase() === 'jobaid' ? true : false;
 }
 
 export function isJobaidContentTypeUrl(training: PrimeLearningObject): boolean {
   const trainingInstance = training.instances[0];
   const contentType = trainingInstance.loResources?.[0]?.resources?.[0]?.contentType;
-  return contentType === "OTHER" ? true : false;
+  return contentType === 'OTHER' ? true : false;
 }
 
 export function getJobaidUrl(training: PrimeLearningObject): string {
@@ -96,10 +96,10 @@ export const getOrUpdateCatalogFilters = async (): Promise<PrimeCatalog[] | unde
 const getCatalogParamsForAPI = async (catalogState: string): Promise<Array<string>> => {
   const catalogFilterFromStorage = await getOrUpdateCatalogFilters();
   const catalogFilterFromState = splitStringIntoArray(catalogState);
-  let returnValue = "";
+  let returnValue = '';
   catalogFilterFromStorage?.forEach(item => {
     if (catalogFilterFromState.indexOf(item.name) > -1) {
-      returnValue += returnValue ? "," + item.id : item.id;
+      returnValue += returnValue ? ',' + item.id : item.id;
     }
   });
 
@@ -107,7 +107,7 @@ const getCatalogParamsForAPI = async (catalogState: string): Promise<Array<strin
 };
 
 export const isAttributeEnabled = (attribute: string) => {
-  return attribute === "true";
+  return attribute === 'true';
 };
 
 export async function getParamsForCatalogApi(
@@ -116,7 +116,7 @@ export async function getParamsForCatalogApi(
   sort: string
 ) {
   const params: any = {};
-  const catalogAttributes = getALMAttribute("catalogAttributes");
+  const catalogAttributes = getALMAttribute('catalogAttributes');
   const { prlCriteria } = user.account;
   const queryParams = getQueryParamsFromUrl();
   const {
@@ -136,51 +136,47 @@ export async function getParamsForCatalogApi(
     cities,
     announcedGroups,
   } = filterState;
-
-  // Check if bookmarks filter is enabled in URL
   const bookmarksEnabled = isBookmarksEnabled();
-
-
   if (isAttributeEnabled(queryParams.myLearning)) {
-    params["filter.learnerState"] = ["enrolled", "completed", "started"];
+    params['filter.learnerState'] = ['enrolled', 'completed', 'started'];
   }
 
   if (isAttributeEnabled(catalogAttributes?.showFilters)) {
-    params["filter.loTypes"] = splitStringIntoArray(
-      isAttributeEnabled(catalogAttributes?.loTypes) ? loTypes : DEFUALT_FILTERS_VALUE["loTypes"]
+    params['filter.loTypes'] = splitStringIntoArray(
+      isAttributeEnabled(catalogAttributes?.loTypes) ? loTypes : DEFUALT_FILTERS_VALUE['loTypes']
     );
     if (skillName && hasKeys(skillName) && isAttributeEnabled(catalogAttributes?.skillName)) {
-      params["filter.skillName"] = splitStringIntoArray(getTruePropertiesAsString(skillName) || "");
+      params['filter.skillName'] = splitStringIntoArray(getTruePropertiesAsString(skillName) || '');
     }
     if (tagName && hasKeys(tagName) && isAttributeEnabled(catalogAttributes?.tagName)) {
-      params["filter.tagName"] = splitStringIntoArray(getTruePropertiesAsString(tagName) || "");
+      params['filter.tagName'] = splitStringIntoArray(getTruePropertiesAsString(tagName) || '');
     }
     if (learnerState && isAttributeEnabled(catalogAttributes?.learnerState)) {
-      params["filter.learnerState"] = splitStringIntoArray(learnerState);
+      params['filter.learnerState'] = splitStringIntoArray(learnerState);
     }
     if (loFormat && isAttributeEnabled(catalogAttributes?.loFormat)) {
-      params["filter.loFormat"] = splitStringIntoArray(loFormat);
+      params['filter.loFormat'] = splitStringIntoArray(loFormat);
     }
     if (duration && isAttributeEnabled(catalogAttributes?.duration)) {
-      params["filter.duration.range"] = splitStringIntoArray(duration);
+      params['filter.duration.range'] = splitStringIntoArray(duration);
     }
     if (skillLevel && isAttributeEnabled(catalogAttributes?.skillLevel)) {
-      params["filter.skill.level"] = splitStringIntoArray(skillLevel);
+      params['filter.skill.level'] = splitStringIntoArray(skillLevel);
     }
     if (catalogs) {
-      params["filter.catalogIds"] = splitStringIntoArray(catalogs);
+      params['filter.catalogIds'] = splitStringIntoArray(catalogs);
     }
     if (price && isAttributeEnabled(catalogAttributes?.price)) {
       // Don't send anything if free and paid both are applied.
       if (splitStringIntoArray(price).length === 1) {
-        params["filter.price"] = price;
+        params['filter.price'] = price;
       }
     }
     if (priceRange && isAttributeEnabled(catalogAttributes?.priceRange)) {
-      params["filter.priceRange"] = splitStringIntoArray(priceRange);
+      params['filter.priceRange'] = splitStringIntoArray(priceRange);
     }
     if (cities && isAttributeEnabled(catalogAttributes?.cities)) {
-      params["filter.cityName"] = splitStringIntoArray(cities);
+      params['filter.cityName'] = splitStringIntoArray(cities);
     }
 
     if (prlCriteria?.enabled) {
@@ -190,14 +186,14 @@ export async function getParamsForCatalogApi(
         products &&
         isAttributeEnabled(catalogAttributes?.products)
       ) {
-        params["filter.recommendationProducts"] = getPRLFilters(
+        params['filter.recommendationProducts'] = getPRLFilters(
           products,
           prlCriteriaProducts.levelsEnabled,
           levels
         );
       }
       if (prlCriteriaRoles?.enabled && roles && isAttributeEnabled(catalogAttributes?.roles)) {
-        params["filter.recommendationRoles"] = getPRLFilters(
+        params['filter.recommendationRoles'] = getPRLFilters(
           roles,
           prlCriteriaRoles.levelsEnabled,
           levels
@@ -206,17 +202,17 @@ export async function getParamsForCatalogApi(
     }
 
     if (announcedGroups && isAttributeEnabled(catalogAttributes?.announcedGroups)) {
-      params["filter.announcedGroups"] = splitStringIntoArray(announcedGroups);
+      params['filter.announcedGroups'] = splitStringIntoArray(announcedGroups);
     }
   }
 
   if (sort === SORT_A_TO_Z_PARAM || sort === SORT_Z_TO_A_PARAM) {
-    params["sortLanguage"] = getLocalesForCatalogApi(user);
+    params['sortLanguage'] = getLocalesForCatalogApi(user);
   }
   if (bookmarksEnabled) {
-    params["filter.bookmarks"] = true;
+    params['filter.bookmarks'] = true;
   }
-  params["filter.ignoreEnhancedLP"] = false;
+  params['filter.ignoreEnhancedLP'] = false;
   return params;
 }
 
@@ -245,7 +241,7 @@ export function getFiltersObjectForESApi(filterState: CatalogFilterState) {
     const durations = splitStringIntoArray(duration);
     const durationFilter: DurationFilter[] = [];
     durations.forEach(item => {
-      const [minValue, maxValue] = splitStringIntoArray(item, "-");
+      const [minValue, maxValue] = splitStringIntoArray(item, '-');
       durationFilter.push({
         lte: parseInt(maxValue),
         gte: parseInt(minValue),
@@ -259,13 +255,13 @@ export function getFiltersObjectForESApi(filterState: CatalogFilterState) {
 export function getRequestObjectForESApi(
   filterState: CatalogFilterState,
   sort: string,
-  searchText: string = ""
+  searchText: string = ''
 ) {
   const requestObject = {
     query: searchText,
     sort: {
       name: sort,
-      order: "desc",
+      order: 'desc',
     },
     lang: [getALMConfig().locale || ENGLISH_LOCALE],
     filters: getFiltersObjectForESApi(filterState),
@@ -300,7 +296,7 @@ export function sortList(list: Array<any>, paramName: string) {
   return [...list].sort((a, b) => a[paramName]?.trim().localeCompare(b[paramName]?.trim()));
 }
 
-export function splitStringIntoArray(input: string, delimiter = ","): Array<string> {
+export function splitStringIntoArray(input: string, delimiter = ','): Array<string> {
   return input.split(delimiter);
 }
 
@@ -314,7 +310,7 @@ export const getTruePropertiesAsString = (obj: { [key: string]: boolean }) => {
   return Object.entries(obj)
     .filter(([key, value]) => value)
     .map(([key]) => key)
-    .join(",");
+    .join(',');
 };
 
 export const filterObjectByTruthyValues = (obj: { [key: string]: boolean }) => {
@@ -327,7 +323,7 @@ export const filterObjectByTruthyValues = (obj: { [key: string]: boolean }) => {
 };
 
 export const convertStringToObject = (str: string, value = true) => {
-  return str.split(",").reduce((obj: any, key) => {
+  return str.split(',').reduce((obj: any, key) => {
     obj[key] = true;
     return obj;
   }, {});
@@ -414,7 +410,7 @@ export const fetchFilterData = (condition: any, url: string) =>
   condition ? RestAdapter.get({ url }) : null;
 
 export const getInitialView = (viewType: string) => {
-  if (viewType === "GRID") {
+  if (viewType === 'GRID') {
     return TILE_VIEW;
   }
   return LIST_VIEW;

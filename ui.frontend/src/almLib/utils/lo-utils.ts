@@ -8,9 +8,9 @@ import {
   PrimeLearningObjectInstanceEnrollment,
   PrimeLearningObjectResource,
   PrimeLearningObjectResourceGrade,
-} from "../models";
-import APIServiceInstance from "../common/APIService";
-import { QueryParams, RestAdapter } from "./restAdapter";
+} from '../models';
+import APIServiceInstance from '../common/APIService';
+import { QueryParams, RestAdapter } from './restAdapter';
 import {
   ACTIVE,
   ACTIVITY,
@@ -32,19 +32,19 @@ import {
   PLAYER_CLOSE,
   REJECTED,
   SNIPPET_TYPES,
-} from "./constants";
-import { getALMConfig, getALMObject, getALMUser } from "./global";
-import { JsonApiParse } from "./jsonAPIAdapter";
-import { GetTranslation, GetTranslationReplaced } from "./translationService";
-import { AlertType } from "../common/Alert/AlertDialog";
-import { arePrerequisitesEnforcedAndCompleted } from "./overview";
-import { GetFormattedDate } from "./dateTime";
+} from './constants';
+import { getALMConfig, getALMObject, getALMUser } from './global';
+import { JsonApiParse } from './jsonAPIAdapter';
+import { GetTranslation, GetTranslationReplaced } from './translationService';
+import { AlertType } from '../common/Alert/AlertDialog';
+import { arePrerequisitesEnforcedAndCompleted } from './overview';
+import { GetFormattedDate } from './dateTime';
 import {
   filterLoReourcesBasedOnResourceType,
   getTrainingUrl,
   isValidSubLoForFlexLpToLaunch,
-} from "./hooks";
-import { splitStringIntoArray } from "./catalog";
+} from './hooks';
+import { splitStringIntoArray } from './catalog';
 
 export const enrollTraining = async (
   loId: string,
@@ -58,12 +58,12 @@ export const enrollTraining = async (
   return await APIServiceInstance.enrollToTraining(queryParam, headers);
 };
 
-export const getTraining = async (loId: string): Promise<PrimeLearningObject | undefined> => {
+export const getTraining = async (loId: string, include = DEFAULT_INCLUDE_LO_OVERVIEW): Promise<PrimeLearningObject | undefined> => {
   const queryParam: QueryParams = {
     loId,
-    include: DEFAULT_INCLUDE_LO_OVERVIEW,
+    include,
     useCache: true,
-    "filter.ignoreEnhancedLP": false,
+    'filter.ignoreEnhancedLP': false,
   };
   return await APIServiceInstance.getTraining(loId, queryParam);
 };
@@ -71,12 +71,12 @@ export const getTraining = async (loId: string): Promise<PrimeLearningObject | u
 const markJobAidCompleted = async (loId: string, loResourceId: string) => {
   const userResponse = await getALMUser();
   const userId = userResponse?.user?.id;
-  const headers = { "content-type": "application/json" };
+  const headers = { 'content-type': 'application/json' };
 
   const body = [
     {
       verb: {
-        id: "completed",
+        id: 'completed',
       },
       timestamp: new Date().toISOString(),
       result: {
@@ -88,7 +88,7 @@ const markJobAidCompleted = async (loId: string, loResourceId: string) => {
   try {
     await RestAdapter.ajax({
       url: `${getALMConfig().primeApiURL}/users/${userId}/playerStatement?loId=${loId}&loResourceId=${loResourceId}`,
-      method: "POST",
+      method: 'POST',
       body: JSON.stringify(body),
       headers: headers,
     });
@@ -97,12 +97,12 @@ const markJobAidCompleted = async (loId: string, loResourceId: string) => {
   }
 };
 
-export const fetchJobAidResource = async (training: PrimeLearningObject) => {
+export const fetchJobAidResource = async (training: PrimeLearningObject, shouldReturnResourceLocation: boolean = false) => {
   if (!training || training.loType !== JOBAID) {
-    return "";
+    return '';
   }
   const params: QueryParams = {};
-  params["include"] = "instances.loResources.resources";
+  params['include'] = 'instances.loResources.resources';
   try {
     const response = await RestAdapter.get({
       url: `${getALMConfig().primeApiURL}/learningObjects/${training.id}`,
@@ -115,9 +115,10 @@ export const fetchJobAidResource = async (training: PrimeLearningObject) => {
       markJobAidCompleted(training.id, loResource.id);
       return resource.location;
     }
-    return "";
+    return shouldReturnResourceLocation ? resource.downloadUrl : '';
   } catch (e) {
-    console.log("Error while calling job aid " + e);
+    console.log('Error while calling job aid ' + e);
+    return '';
   }
 };
 
@@ -149,13 +150,13 @@ export const getInstanceSummary = async (trainingInstance: PrimeLearningObjectIn
     .catch(error => console.log(error));
 };
 
-export const defaultCartValues = { redirectionUrl: "", error: [""] };
+export const defaultCartValues = { redirectionUrl: '', error: [''] };
 
 export const extractTrainingIdNum = (trainingId: string) => {
   if (!trainingId) {
-    return "";
+    return '';
   }
-  return trainingId.split(":")[1];
+  return trainingId.split(':')[1];
 };
 
 export const displayPendingRequirements = (
@@ -167,7 +168,7 @@ export const displayPendingRequirements = (
   almAlert: Function
 ) => {
   // priority order of message => parent training prerequisite > current training prerequisite > parent training sublo order > current training subvlo order
-  let messages: string = GetTranslation("alm.overview.cannot.skip.ordered.course", true);
+  let messages: string = GetTranslation('alm.overview.cannot.skip.ordered.course', true);
 
   // hasPendingPrerequisites => either current training or parent training has prequisites pending
   if (hasPendingPrerequisites) {
@@ -367,7 +368,7 @@ export const doesFirstTrainingHavePrerequisites = (
   }
 
   if (!training.subLOs) {
-    return { hasPrerequisites: false, trainingType: "" };
+    return { hasPrerequisites: false, trainingType: '' };
   }
 
   if (training.loType === CERTIFICATION) {
@@ -379,7 +380,7 @@ export const doesFirstTrainingHavePrerequisites = (
     const firstTrainingId = training.sections[0].loIds[0];
     const firstTraining = training.subLOs.find(lo => lo.id === firstTrainingId);
     if (!firstTraining) {
-      return { hasPrerequisites: false, trainingType: "" };
+      return { hasPrerequisites: false, trainingType: '' };
     }
 
     if (firstTraining.loType === LEARNING_PROGRAM) {
@@ -392,7 +393,7 @@ export const doesFirstTrainingHavePrerequisites = (
     }
   }
 
-  return { hasPrerequisites: false, trainingType: "" };
+  return { hasPrerequisites: false, trainingType: '' };
 };
 export function getAllCoursesOfTraining(training: PrimeLearningObject): PrimeLearningObject[] {
   // For Lp and cert get all the courses inside them
@@ -462,8 +463,8 @@ export function areAllMandatoryCoursesCompleted(training: PrimeLearningObject) {
 
 export function getCertificationProofPendingMessage(training: PrimeLearningObject) {
   return training.modulesMandatory
-    ? GetTranslation("msg.mandatory.completionProof.pending", true)
-    : GetTranslation("alm.proof.completion.pending");
+    ? GetTranslation('msg.mandatory.completionProof.pending', true)
+    : GetTranslation('alm.proof.completion.pending');
 }
 export const getAllJobAidsInTraining = (data: PrimeLearningObject) => {
   const resources: PrimeJobAidTrainingMap[] = [];
@@ -490,28 +491,28 @@ export const getCertificationStatusMessage = (
   const state = training?.enrollment?.state;
   const mandatoryCompletionMessage = getCertificationProofPendingMessage(training);
 
-  if (!isExternalCertification) return "";
+  if (!isExternalCertification) return '';
 
   const validityMessage =
     isExpiring && previousExpiryDate
       ? GetTranslationReplaced(
-          "msg.validityExpiration.short",
+          'msg.validityExpiration.short',
           GetFormattedDate(previousExpiryDate, locale),
           true
         )
-      : GetTranslation("msg.validity.expired.external");
+      : GetTranslation('msg.validity.expired.external');
 
   switch (state) {
     case ENROLLED:
       return `${validityMessage} | ${mandatoryCompletionMessage}`;
     case REJECTED:
-      return GetTranslation("msg.proof.rejected");
+      return GetTranslation('msg.proof.rejected');
     case PENDING_APPROVAL:
-      return `${validityMessage} | ${GetTranslation("msg.managerApprovalPending")}`;
+      return `${validityMessage} | ${GetTranslation('msg.managerApprovalPending')}`;
     case COMPLETED:
-      return GetTranslation("alm.certification.completed", true);
+      return GetTranslation('alm.certification.completed', true);
     default:
-      return "";
+      return '';
   }
 };
 
@@ -619,13 +620,13 @@ function checkIncludes(trainingId: string, type: string) {
 export function getErrorMessage(loType: string) {
   switch (loType) {
     case COURSE:
-      return GetTranslation("alm.no.permission.error.text.course", true);
+      return GetTranslation('alm.no.permission.error.text.course', true);
     case LEARNING_PROGRAM:
-      return GetTranslation("alm.no.permission.error.text.lp", true);
+      return GetTranslation('alm.no.permission.error.text.lp', true);
     case CERTIFICATION:
-      return GetTranslation("alm.no.permission.error.text.cert", true);
+      return GetTranslation('alm.no.permission.error.text.cert', true);
     case JOBAID:
-      return GetTranslation("alm.no.permission.error.text.jobAid", true);
+      return GetTranslation('alm.no.permission.error.text.jobAid', true);
   }
 }
 //If authorDetails has ExternalAuthor as name then course is not external
@@ -638,7 +639,7 @@ export const shouldShowOnlyExternalAuthor = (training: PrimeLearningObject) => {
 };
 
 export function getCourseIdAndInstanceIdFromResourceId(resourceId: string) {
-  const [courseId, instanceId] = resourceId.split("_");
+  const [courseId, instanceId] = resourceId.split('_');
   return {
     courseId,
     courseInstanceId: `${courseId}_${instanceId}`,
@@ -684,11 +685,11 @@ export const fetchCourseInstanceMapping = async (
 ) => {
   try {
     const params: QueryParams = { include: INCLUDE_SUBLO_INSTANCES };
-    const headers = { "content-type": "application/json" };
+    const headers = { 'content-type': 'application/json' };
 
     let response = await RestAdapter.ajax({
       url: `${getALMConfig().primeApiURL}/learningObjects/${training.id}/instances/${trainingInstanceId}`,
-      method: "GET",
+      method: 'GET',
       headers,
       params,
     });
@@ -714,7 +715,7 @@ const mapCourseInstances = (
   courseInstanceMap: { [key: string]: string } = {}
 ) => {
   subLoInstances.forEach(subLoInstance => {
-    const loId = splitStringIntoArray(subLoInstance.id, "_")[0];
+    const loId = splitStringIntoArray(subLoInstance.id, '_')[0];
     if (subLoInstance.subLoInstances) {
       mapCourseInstances(courseSubLOs, subLoInstance.subLoInstances, courseInstanceMap); // Embeded LP Case
     } else {
@@ -725,9 +726,9 @@ const mapCourseInstances = (
 };
 
 export function hideBody() {
-  document.body.style.overflow = "hidden";
+  document.body.style.overflow = 'hidden';
 }
 
 export function showBody() {
-  document.body.style.overflow = "";
+  document.body.style.overflow = '';
 }

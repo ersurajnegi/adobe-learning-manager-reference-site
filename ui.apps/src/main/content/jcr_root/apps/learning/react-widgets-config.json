@@ -1,248 +1,225 @@
-{
-  "widgets": [
-    {
-      "name": "Catalog",
-      "type": "catalog",
-      "componentPath": "learning/components/catalog",
-      "containerClass": "catalog__container",
-      "description": "Learning catalog with filters and search functionality",
-      "properties": [
-        {
-          "name": "showFilters",
-          "type": "boolean",
-          "default": "true",
-          "description": "Show filter options",
-          "mandatory": false,
-          "hidden": false
-        },
-        {
-          "name": "showSearch",
-          "type": "boolean", 
-          "default": "true",
-          "description": "Show search functionality",
-          "mandatory": false,
-          "hidden": false
-        },
-        {
-          "name": "catalogIds",
-          "type": "string",
-          "default": "",
-          "description": "Comma-separated catalog IDs",
-          "mandatory": false,
-          "hidden": false
-        },
-        {
-          "name": "numItems",
-          "type": "number",
-          "default": "12",
-          "description": "Number of items to display",
-          "mandatory": false,
-          "hidden": false
-        }
-      ]
-    },
-    {
-      "name": "My Learning",
-      "type": "mylearning",
-      "componentPath": "learning/components/mylearning",
-      "containerClass": "mylearning__container",
-      "description": "User's enrolled courses and learning progress",
-      "properties": [
-        {
-          "name": "showProgress",
-          "type": "boolean",
-          "default": "true",
-          "description": "Show course progress",
-          "mandatory": false,
-          "hidden": false
-        },
-        {
-          "name": "numItems",
-          "type": "number",
-          "default": "10",
-          "description": "Number of courses to display",
-          "mandatory": false,
-          "hidden": false
-        }
-      ]
-    },
-    {
-      "name": "Recommendations",
-      "type": "recommendations",
-      "componentPath": "learning/components/recommendations",
-      "containerClass": "recommendations__container",
-      "description": "Recommended courses based on user interests and behavior",
-      "properties": [
-        {
-          "name": "numItems",
-          "type": "number",
-          "default": "6",
-          "description": "Number of recommendations to display",
-          "mandatory": false,
-          "hidden": false
-        },
-        {
-          "name": "recommendationType",
-          "type": "string",
-          "default": "trending",
-          "description": "Type of recommendations (trending, personalized, admin)",
-          "mandatory": false,
-          "hidden": false
-        }
-      ]
-    },
-    {
-      "name": "Leaderboard",
-      "type": "leaderboard",
-      "componentPath": "learning/components/leaderboard",
-      "containerClass": "leaderboard__container",
-      "description": "User rankings and gamification elements",
-      "properties": [
-        {
-          "name": "showRanking",
-          "type": "boolean",
-          "default": "true",
-          "description": "Show user rankings",
-          "mandatory": false,
-          "hidden": false
-        },
-        {
-          "name": "numUsers",
-          "type": "number",
-          "default": "10",
-          "description": "Number of users to display",
-          "mandatory": false,
-          "hidden": false
-        }
-      ]
-    },
-    {
-      "name": "Calendar",
-      "type": "calendar",
-      "componentPath": "learning/components/calendar",
-      "containerClass": "calendar_widget_container",
-      "description": "Classroom sessions and scheduled learning events",
-      "properties": [
-        {
-          "name": "showFilters",
-          "type": "boolean",
-          "default": "true",
-          "description": "Show calendar filters",
-          "mandatory": false,
-          "hidden": false
-        },
-        {
-          "name": "viewMode",
-          "type": "string",
-          "default": "month",
-          "description": "Calendar view mode (month, week, day)",
-          "mandatory": false,
-          "hidden": false
-        }
-      ]
-    },
-    {
-      "name": "Compliance",
-      "type": "compliance",
-      "componentPath": "learning/components/compliance",
-      "containerClass": "compliance__widget__container",
-      "description": "Compliance training with deadlines and requirements",
-      "properties": [
-        {
-          "name": "showDeadlines",
-          "type": "boolean",
-          "default": "true",
-          "description": "Show compliance deadlines",
-          "mandatory": false,
-          "hidden": false
-        },
-        {
-          "name": "numItems",
-          "type": "number",
-          "default": "8",
-          "description": "Number of compliance items to display",
-          "mandatory": false,
-          "hidden": false
-        }
-      ]
-    },
-    {
-      "name": "Social Learning",
-      "type": "social",
-      "componentPath": "learning/components/socialLearning",
-      "containerClass": "social_learning_container",
-      "description": "Social learning features and community interactions",
-      "properties": [
-        {
-          "name": "enableSocialLearning",
-          "type": "boolean",
-          "uiType": "toggle",
-          "group": "General Settings",
-          "default": "false",
-          "description": "Enable Social Learning",
-          "mandatory": false,
-          "hidden": false
-        },
-        {
-          "name": "showExploreButton",
-          "type": "boolean",
-          "uiType": "toggle",
-          "group": "General Settings",
-          "default": "false",
-          "description": "Show Explore Button",
-          "mandatory": false,
-          "hidden": false,
-          "dependsOn": ["enableSocialLearning"]
-        },
-        {
-          "name": "showUserMentions",
-          "type": "boolean",
-          "uiType": "toggle",
-          "group": "General Settings",
-          "default": "false",
-          "description": "Show User Mentions",
-          "mandatory": false,
-          "hidden": false,
-          "dependsOn": ["enableSocialLearning"]
-        },
-        {
-          "name": "showPostTimestamps",
-          "type": "boolean",
-          "uiType": "toggle",
-          "group": "General Settings",
-          "default": "false",
-          "description": "Show Post Timestamps",
-          "mandatory": false,
-          "hidden": false,
-          "dependsOn": ["enableSocialLearning"]
-        },
-        {
-          "name": "enablePostNavigation",
-          "type": "boolean",
-          "uiType": "toggle",
-          "group": "General Settings",
-          "default": "false",
-          "description": "Enable Post Navigation",
-          "mandatory": false,
-          "hidden": false,
-          "dependsOn": ["enableSocialLearning"]
-        },
-        {
-          "name": "maxPostsToDisplay",
-          "type": "number",
-          "uiType": "number",
-          "group": "Display Settings",
-          "default": "5",
-          "description": "Maximum Posts to Display",
-          "mandatory": false,
-          "hidden": false,
-          "validation": {
-            "min": 1,
-            "max": 50
-          },
-          "dependsOn": ["enableSocialLearning"]
-        }
-      ]
-    }
-  ]
-}
+[
+  {
+    "name": "Catalog",
+    "ref": "com.adobe.learning.catalog",
+    "widgetRef": "learning/components/catalog",
+    "description": "Learning catalog with filters and search functionality",
+    "type": "widget",
+    "options": [
+      {
+        "name": "Show Filters",
+        "ref": "widgetConfig.attributes.showFilters",
+        "description": "Show filter options",
+        "type": "boolean",
+        "default": false,
+        "mandatory": false
+      },
+      {
+        "name": "Show Search",
+        "ref": "widgetConfig.attributes.showSearch",
+        "description": "Show search functionality",
+        "type": "boolean",
+        "default": false,
+        "mandatory": false
+      },
+      {
+        "name": "Catalog IDs",
+        "ref": "widgetConfig.attributes.catalogIds",
+        "description": "Comma-separated catalog IDs",
+        "type": "string",
+        "default": "",
+        "mandatory": false
+      },
+      {
+        "name": "Number of Items",
+        "ref": "widgetConfig.attributes.numItems",
+        "description": "Number of items to display",
+        "type": "number",
+        "default": 12,
+        "mandatory": false
+      }
+    ]
+  },
+  {
+    "name": "My Learning",
+    "ref": "com.adobe.learning.mylearning",
+    "widgetRef": "learning/components/mylearning",
+    "description": "User's enrolled courses and learning progress",
+    "type": "widget",
+    "options": [
+      {
+        "name": "Show Progress",
+        "ref": "widgetConfig.attributes.showProgress",
+        "description": "Show course progress",
+        "type": "boolean",
+        "default": false,
+        "mandatory": false
+      },
+      {
+        "name": "Number of Items",
+        "ref": "widgetConfig.attributes.numItems",
+        "description": "Number of courses to display",
+        "type": "number",
+        "default": 10,
+        "mandatory": false
+      }
+    ]
+  },
+  {
+    "name": "Recommendations",
+    "ref": "com.adobe.learning.recommendations",
+    "widgetRef": "learning/components/recommendations",
+    "description": "Recommended courses based on user interests and behavior",
+    "type": "widget",
+    "options": [
+      {
+        "name": "Number of Items",
+        "ref": "widgetConfig.attributes.numItems",
+        "description": "Number of recommendations to display",
+        "type": "number",
+        "default": 6,
+        "mandatory": false
+      },
+      {
+        "name": "Recommendation Type",
+        "ref": "widgetConfig.attributes.recommendationType",
+        "description": "Type of recommendations (trending, personalized, admin)",
+        "type": "trending|personalized|admin",
+        "default": "trending",
+        "mandatory": false
+      }
+    ]
+  },
+  {
+    "name": "Leaderboard",
+    "ref": "com.adobe.learning.leaderboard",
+    "widgetRef": "learning/components/leaderboard",
+    "description": "User rankings and gamification elements",
+    "type": "widget",
+    "options": [
+      {
+        "name": "Show Ranking",
+        "ref": "widgetConfig.attributes.showRanking",
+        "description": "Show user rankings",
+        "type": "boolean",
+        "default": false,
+        "mandatory": false
+      },
+      {
+        "name": "Number of Users",
+        "ref": "widgetConfig.attributes.numUsers",
+        "description": "Number of users to display",
+        "type": "number",
+        "default": 10,
+        "mandatory": false
+      }
+    ]
+  },
+  {
+    "name": "Calendar",
+    "ref": "com.adobe.learning.calendar",
+    "widgetRef": "learning/components/calendar",
+    "description": "Classroom sessions and scheduled learning events",
+    "type": "widget",
+    "options": [
+      {
+        "name": "Show Filters",
+        "ref": "widgetConfig.attributes.showFilters",
+        "description": "Show calendar filters",
+        "type": "boolean",
+        "default": false,
+        "mandatory": false
+      },
+      {
+        "name": "View Mode",
+        "ref": "widgetConfig.attributes.viewMode",
+        "description": "Calendar view mode (month, week, day)",
+        "type": "month|week|day",
+        "default": "month",
+        "mandatory": false
+      }
+    ]
+  },
+  {
+    "name": "Compliance",
+    "ref": "com.adobe.learning.compliance",
+    "widgetRef": "learning/components/compliance",
+    "description": "Compliance training with deadlines and requirements",
+    "type": "widget",
+    "options": [
+      {
+        "name": "Show Deadlines",
+        "ref": "widgetConfig.attributes.showDeadlines",
+        "description": "Show compliance deadlines",
+        "type": "boolean",
+        "default": false,
+        "mandatory": false
+      },
+      {
+        "name": "Number of Items",
+        "ref": "widgetConfig.attributes.numItems",
+        "description": "Number of compliance items to display",
+        "type": "number",
+        "default": 8,
+        "mandatory": false
+      }
+    ]
+  },
+  {
+    "name": "Social Learning",
+    "ref": "com.adobe.learning.social",
+    "widgetRef": "learning/components/socialLearning",
+    "description": "Social learning features and community interactions",
+    "type": "widget",
+    "options": [
+      {
+        "name": "Enable Social Learning",
+        "ref": "widgetConfig.attributes.enableSocialLearning",
+        "description": "Enable Social Learning",
+        "type": "boolean",
+        "default": false,
+        "mandatory": false
+      },
+      {
+        "name": "Show Explore Button",
+        "ref": "widgetConfig.attributes.showExploreButton",
+        "description": "Show Explore Button",
+        "type": "boolean",
+        "default": false,
+        "mandatory": false
+      },
+      {
+        "name": "Show User Mentions",
+        "ref": "widgetConfig.attributes.showUserMentions",
+        "description": "Show User Mentions",
+        "type": "boolean",
+        "default": false,
+        "mandatory": false
+      },
+      {
+        "name": "Show Post Timestamps",
+        "ref": "widgetConfig.attributes.showPostTimestamps",
+        "description": "Show Post Timestamps",
+        "type": "boolean",
+        "default": false,
+        "mandatory": false
+      },
+      {
+        "name": "Enable Post Navigation",
+        "ref": "widgetConfig.attributes.enablePostNavigation",
+        "description": "Enable Post Navigation",
+        "type": "boolean",
+        "default": false,
+        "mandatory": false
+      },
+      {
+        "name": "Maximum Posts to Display",
+        "ref": "widgetConfig.attributes.maxPostsToDisplay",
+        "description": "Maximum Posts to Display",
+        "type": "number",
+        "default": 5,
+        "mandatory": false
+      }
+    ]
+  }
+]

@@ -1,0 +1,316 @@
+/*
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
+
+package com.adobe.learning.core.servlets;
+
+import com.adobe.granite.ui.components.ValueMapResourceWrapper;
+import com.adobe.granite.ui.components.ds.DataSource;
+import com.adobe.granite.ui.components.ds.SimpleDataSource;
+import com.adobe.granite.ui.components.ds.ValueMapResource;
+import com.adobe.learning.core.entity.ALMWidgetConfig;
+import com.adobe.learning.core.entity.ALMWidgetOptions;
+import com.adobe.learning.core.utils.ALMWidgetUtils;
+import com.day.cq.commons.jcr.JcrConstants;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.stream.Collectors;
+import javax.servlet.Servlet;
+import org.apache.sling.api.SlingHttpServletRequest;
+import org.apache.sling.api.SlingHttpServletResponse;
+import org.apache.sling.api.resource.Resource;
+import org.apache.sling.api.resource.ResourceResolver;
+import org.apache.sling.api.resource.ValueMap;
+import org.apache.sling.api.servlets.SlingAllMethodsServlet;
+import org.apache.sling.api.wrappers.ValueMapDecorator;
+import org.osgi.service.component.annotations.Component;
+
+@Component(
+    service = Servlet.class,
+    property = {
+      "sling.servlet.methods=GET",
+      "sling.servlet.resourceTypes=" + ALMWidgetDatasource.RESOURCE_TYPE
+    })
+public class ALMWidgetDatasource extends SlingAllMethodsServlet {
+
+  private static final long serialVersionUID = 6208450620001248037L;
+
+  static final String RESOURCE_TYPE = "learning/components/ALMWidget/datasource";
+
+  @Override
+  protected void doGet(SlingHttpServletRequest request, SlingHttpServletResponse response) {
+
+    String requestSuffix = "";
+    List<Resource> resourceList = new ArrayList<>();
+
+    if (null != request.getRequestPathInfo().getSuffix()) {
+      requestSuffix = request.getRequestPathInfo().getSuffix();
+      Resource resource = request.getResourceResolver().getResource(requestSuffix);
+
+      if (resource != null) {
+        ResourceResolver resolver = request.getResourceResolver();
+        List<ALMWidgetConfig> widgets = ALMWidgetUtils.getALMWidgetsConfig(resolver);
+        List<ALMWidgetConfig> availableWidgetsList = getAvailableWidgets(widgets);
+        
+        String selectedWidgetRef = resource.getValueMap().get("widgetRefSelected", String.class);
+        if (selectedWidgetRef == null && !availableWidgetsList.isEmpty()) {
+          selectedWidgetRef = availableWidgetsList.get(0).getRef();
+        }
+
+        Resource widgetSelectDropdown = request.getResource().getChild("widgetSelect");
+        if (widgetSelectDropdown != null) {
+          resourceList.add(widgetSelectDropdown);
+        }
+
+        for (ALMWidgetConfig widgetConfig : availableWidgetsList) {
+          createDataSourceForWidget(
+              request, widgetConfig, selectedWidgetRef, resourceList, resource.getValueMap());
+        }
+      }
+    }
+
+    request.setAttribute(DataSource.class.getName(), new SimpleDataSource(resourceList.iterator()));
+  }
+
+  private void createDataSourceForWidget(
+      SlingHttpServletRequest request,
+      ALMWidgetConfig widgetConfig,
+      String selectedWidgetRef,
+      List<Resource> resourceList,
+      ValueMap map) {
+    boolean hide = !selectedWidgetRef.equals(widgetConfig.getRef());
+    String itemType = widgetConfig.getRef();
+
+    for (ALMWidgetOptions option : widgetConfig.getOptions()) {
+      String type = option.getType();
+      String name = "./" + option.getRef();
+      String value = "", emptyText = "";
+      String fieldLabel = option.getName();
+      boolean hideOption = option.getHidden();
+
+      boolean required = option.getMandatory();
+      if (hideOption) {
+        value = option.getDefaultValue();
+      } else if ((widgetConfig.getRef() != null)
+          && selectedWidgetRef != null
+          && widgetConfig.getRef().equals(selectedWidgetRef)) {
+        // Get value from JCR, or use default value if not present
+        Object propertyValue = map.get(option.getRef());
+        if (propertyValue != null) {
+          value = propertyValue.toString();
+        } else {
+          // Property doesn't exist - use default value if available
+          value = option.getDefaultValue() != null ? option.getDefaultValue() : "";
+        }
+      }
+
+      switch (type) {
+        case "color":
+          emptyText = option.getDefaultValue();
+          resourceList.add(
+              createColorPickerResource(
+                  request,
+                  name,
+                  value,
+                  emptyText,
+                  required,
+                  fieldLabel,
+                  hide,
+                  itemType,
+                  hideOption));
+          break;
+
+        case "string":
+          emptyText = option.getDefaultValue();
+          resourceList.add(
+              createTextFieldResource(
+                  request,
+                  name,
+                  value,
+                  emptyText,
+                  required,
+                  fieldLabel,
+                  hide,
+                  itemType,
+                  hideOption));
+          break;
+
+        case "boolean":
+          resourceList.add(
+              createCheckBoxResource(
+                  request,
+                  name,
+                  value,
+                  fieldLabel,
+                  fieldLabel,
+                  hide,
+                  itemType,
+                  hideOption));
+          break;
+
+        default:
+          String[] values = type.split("\\|");
+          resourceList.add(
+              createDropdownResource(
+                  request, name, required, fieldLabel, hide, values, itemType, hideOption));
+          break;
+      }
+    }
+  }
+
+  private ValueMapResource createTextFieldResource(
+      SlingHttpServletRequest request,
+      String name,
+      String value,
+      String emptyText,
+      boolean required,
+      String fieldLabel,
+      boolean hide,
+      String itemType,
+      boolean hideOption) {
+    String resourceType = "granite/ui/components/coral/foundation/form/textfield";
+    ValueMap vm = new ValueMapDecorator(new HashMap<String, Object>());
+    vm.put("name", name);
+    vm.put("emptyText", emptyText);
+    vm.put("value", value);
+    vm.put("required", required);
+    vm.put("renderHidden", hide);
+    vm.put("fieldLabel", fieldLabel);
+    vm.put("granite:itemtype", itemType);
+    if (hideOption) {
+      vm.put("labelId", "hideOption");
+      vm.put("granite:rel", "hideOption");
+    }
+    return new ValueMapResource(request.getResourceResolver(), "", resourceType, vm);
+  }
+
+  private ValueMapResource createCheckBoxResource(
+      SlingHttpServletRequest request,
+      String name,
+      String value,
+      String text,
+      String fieldLabel,
+      boolean hide,
+      String itemType,
+      boolean hideOption) {
+    String resourceType = "granite/ui/components/coral/foundation/form/checkbox";
+    ValueMap vm = new ValueMapDecorator(new HashMap<String, Object>());
+    vm.put("name", name);
+    vm.put("text", text);
+    vm.put("value", "{Boolean}true");
+    vm.put("uncheckedValue", "{Boolean}false");
+    
+    // Determine checked state - value must be explicitly "true"
+    if (value != null && "true".equalsIgnoreCase(value.trim())) {
+      vm.put("checked", true);
+    }
+    
+    vm.put("renderHidden", hide);
+    vm.put("fieldLabel", fieldLabel);
+    vm.put("granite:itemtype", itemType);
+    if (hideOption) {
+      vm.put("labelId", "hideOption");
+    }
+    return new ValueMapResource(request.getResourceResolver(), "", resourceType, vm);
+  }
+
+  private ValueMapResource createColorPickerResource(
+      SlingHttpServletRequest request,
+      String name,
+      String value,
+      String emptyText,
+      boolean required,
+      String fieldLabel,
+      boolean hide,
+      String itemType,
+      boolean hideOption) {
+    String resourceType = "granite/ui/components/coral/foundation/form/colorfield";
+    ValueMap vm = new ValueMapDecorator(new HashMap<String, Object>());
+    vm.put("name", name);
+    vm.put("value", value);
+    vm.put("emptyText", emptyText);
+    vm.put("required", required);
+    vm.put("renderHidden", hide);
+    vm.put("fieldLabel", fieldLabel);
+    vm.put("granite:itemtype", itemType);
+    if (hideOption) {
+      vm.put("labelId", "hideOption");
+    }
+    return new ValueMapResource(request.getResourceResolver(), "", resourceType, vm);
+  }
+
+  private Resource createDropdownResource(
+      SlingHttpServletRequest request,
+      String name,
+      boolean required,
+      String fieldLabel,
+      boolean hide,
+      String[] values,
+      String itemType,
+      boolean hideOption) {
+    String resourceType = "granite/ui/components/coral/foundation/form/select";
+    ValueMap vm = new ValueMapDecorator(new HashMap<String, Object>());
+
+    Resource res = new ValueMapResource(request.getResourceResolver(), "", resourceType, vm);
+
+    Resource wrapper =
+        new ValueMapResourceWrapper(res, resourceType) {
+          public Resource getChild(String relPath) {
+            if ("items".equals(relPath)) {
+              Resource dataWrapper =
+                  new ValueMapResourceWrapper(res, JcrConstants.NT_UNSTRUCTURED) {
+                    public Iterator<Resource> listChildren() {
+                      List<Resource> itemsResourceList = new ArrayList<Resource>();
+
+                      for (String value : values) {
+                        ValueMap vm = new ValueMapDecorator(new HashMap<String, Object>());
+                        vm.put("value", value);
+                        vm.put("text", value);
+                        itemsResourceList.add(
+                            new ValueMapResource(
+                                request.getResourceResolver(),
+                                "",
+                                JcrConstants.NT_UNSTRUCTURED,
+                                vm));
+                      }
+
+                      return itemsResourceList.iterator();
+                    }
+                  };
+              return dataWrapper;
+            } else {
+              return super.getChild(relPath);
+            }
+          }
+        };
+    ValueMap valueMap = wrapper.adaptTo(ValueMap.class);
+    if (valueMap != null) {
+      valueMap.put("name", name);
+      valueMap.put("required", required);
+      valueMap.put("renderHidden", hide);
+      valueMap.put("fieldLabel", fieldLabel);
+      valueMap.put("granite:itemtype", itemType);
+      if (hideOption) {
+        vm.put("labelId", "hideOption");
+      }
+    }
+    return wrapper;
+  }
+
+  private List<ALMWidgetConfig> getAvailableWidgets(List<ALMWidgetConfig> widgets) {
+    return widgets
+        .stream()
+        .filter(widget -> "widget".equals(widget.getType()))
+        .collect(Collectors.toList());
+  }
+}

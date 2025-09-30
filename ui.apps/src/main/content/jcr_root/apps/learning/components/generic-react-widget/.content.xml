@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<jcr:root xmlns:cq="http://www.day.com/jcr/cq/1.0" xmlns:jcr="http://www.jcp.org/jcr/1.0"
-    jcr:description="Generic React Widget Component - Handles all React widget types through configuration"
-    jcr:primaryType="cq:Component"
-    jcr:title="React Widget"
-    componentGroup="Learning - Content"
-    cq:icon="react"
-    cq:tags="react,widget,generic,learning"/>

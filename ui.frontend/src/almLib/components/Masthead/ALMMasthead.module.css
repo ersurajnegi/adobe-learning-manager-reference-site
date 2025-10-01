@@ -131,9 +131,6 @@
     display: none !important;
     width: 25%;
   }
-  .primeMastheadActions {
-    justify-content: right;
-  }
 }
 @media screen and (max-width: 480px) {
   .primeMastheadMedia > div,
@@ -227,6 +224,12 @@
 .primeLearnMore {
   width: 25%;
   justify-content: center;
+}
+
+@media screen and (max-width: 767px) {
+  .primeLearnMore {
+    width: 30%;
+  }
 }
 
 /* safari only */

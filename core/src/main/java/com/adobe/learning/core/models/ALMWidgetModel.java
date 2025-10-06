@@ -109,13 +109,26 @@ public class ALMWidgetModel {
         
         // Check if user has set a value for this option
         Object userValue = valueMap.get(fullRef);
+        LOGGER.debug("ALMWidgetModel - Option: {}, UserValue: {}, Type: {}", 
+            fullRef, userValue, userValue != null ? userValue.getClass().getName() : "null");
         
         if (userValue != null) {
           // User has set a value - use it
           if ("boolean".equalsIgnoreCase(option.getType())) {
-            // For checkboxes: if property exists, it's checked (true)
-            // The value might be empty string, "true", or the actual value
-            params.put(key, true);
+            // For checkboxes: convert to boolean properly
+            boolean boolValue = false;
+            if (userValue instanceof Boolean) {
+              boolValue = (Boolean) userValue;
+            } else if (userValue instanceof String) {
+              String strValue = userValue.toString();
+              // Remove {Boolean} prefix if present (AEM adds this)
+              if (strValue.startsWith("{Boolean}")) {
+                strValue = strValue.substring(9); // Remove "{Boolean}"
+              }
+              boolValue = Boolean.parseBoolean(strValue);
+            }
+            params.put(key, boolValue);
+            LOGGER.debug("ALMWidgetModel - Converted {} to boolean: {}", userValue, boolValue);
           } else if (userValue instanceof String) {
             String strValue = userValue.toString();
             if ("number".equalsIgnoreCase(option.getType())) {

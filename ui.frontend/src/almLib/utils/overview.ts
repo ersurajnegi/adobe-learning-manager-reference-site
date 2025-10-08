@@ -13,6 +13,7 @@ import {
   PENDING_ACCEPTANCE,
   PENDING_APPROVAL,
   PREWORK,
+  TESTOUT,
   WAITING,
 } from './constants';
 import { getALMObject, updateURLParams } from './global';
@@ -65,10 +66,12 @@ export const checkLoResourceForModuleLocking = (
 ) => {
   const loResourceId = loResource.id;
 
-  if (loResource.loResourceType === PREWORK) {
+  if (loResource.loResourceType === PREWORK || loResource.loResourceType === TESTOUT) {
     return false;
   }
-  const loResources = trainingInstance.loResources;
+  const loResources = trainingInstance.loResources?.filter(
+    loResource => loResource.loResourceType === CONTENT
+  );
 
   if (!loResources) {
     return true;

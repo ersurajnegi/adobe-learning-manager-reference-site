@@ -15,7 +15,7 @@ import {
   PrimeLearningObjectInstance,
   PrimeLearningObjectResource,
 } from '../../../models/PrimeModels';
-import { CHECKLIST, CONTENT, PENDING } from '../../../utils/constants';
+import { ACTIVITY, CHECKLIST, CONTENT, PENDING } from '../../../utils/constants';
 import {
   filterLoReourcesBasedOnResourceType,
   filterChecklistResources,
@@ -88,8 +88,7 @@ const PrimeModuleList: React.FC<{
    * - If the parent learning object (LP/Certification) has order enforcement enabled,
    *   lock all child courses sequentially, EXCEPT modules within the first child course
    */
-  const hasSubLoOrderEnforced =
-    training.isSubLoOrderEnforced || (parentHasSubLoOrderEnforced && !isPartOfFirstChildTraining);
+  const hasSubLoOrderEnforced = training.isSubLoOrderEnforced || parentHasSubLoOrderEnforced;
 
   const isModuleLocked = (
     loResource: PrimeLearningObjectResource,
@@ -152,26 +151,29 @@ const PrimeModuleList: React.FC<{
     if (checklistResources.length > 0 && loResourceIndex >= 0) {
       const index = coreContentResources.findIndex(resource => resource.id === loResource.id);
       const previousResource = coreContentResources[index - 1];
-      const previousResourceId = previousResource?.id;
-      const filteredPreviousResourceGrade = loResourceGrades?.filter(
-        loResourceGrade => loResourceGrade.id.search(previousResourceId) > -1
-      );
-      if (!filteredPreviousResourceGrade.length) {
+      const isPreviousResourceChecklist = previousResource.resourceType === ACTIVITY && previousResource.resourceSubType === CHECKLIST;
+     
+     if(isPreviousResourceChecklist){
+        const previousResourceId = previousResource?.id;
+        const filteredPreviousResourceGrade = loResourceGrades?.filter(
+          loResourceGrade => loResourceGrade.id.search(previousResourceId) > -1
+        );
+        if (!filteredPreviousResourceGrade.length) {
+          return true;
+        }
+
+        if (previousResource.checklistEvaluationStatus === PENDING) {
+          return true;
+        }
+
+        if (
+          isNonBlockingChecklistModule(previousResource) ||
+          filteredPreviousResourceGrade[0].hasPassed
+        ) {
+          return false;
+        }
         return true;
       }
-
-      if (previousResource.checklistEvaluationStatus === PENDING) {
-        return true;
-      }
-
-      if (
-        isNonBlockingChecklistModule(previousResource) ||
-        filteredPreviousResourceGrade[0].hasPassed
-      ) {
-        return false;
-      }
-
-      return true;
     }
 
     //////////////////////////////////////////////////////////////////////////////////////////

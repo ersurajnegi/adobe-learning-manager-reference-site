@@ -16,7 +16,10 @@ import {
   PrimeLearningObjectResource,
 } from '../../../models/PrimeModels';
 import { CHECKLIST, CONTENT, PENDING } from '../../../utils/constants';
-import { filterLoReourcesBasedOnResourceType,filterChecklistResources } from '../../../utils/hooks';
+import {
+  filterLoReourcesBasedOnResourceType,
+  filterChecklistResources,
+} from '../../../utils/hooks';
 import {
   arePrerequisitesEnforcedAndCompleted,
   checkLoResourceForModuleLocking,
@@ -79,7 +82,14 @@ const PrimeModuleList: React.FC<{
   } = props;
 
   const isPartOfParentLO = isPartOfLP || isPartOfCertification;
-  const hasSubLoOrderEnforced = training.isSubLoOrderEnforced || parentHasSubLoOrderEnforced;
+
+  /**
+   * - If the current learning object has order enforcement enabled, lock the modules sequentially
+   * - If the parent learning object (LP/Certification) has order enforcement enabled,
+   *   lock all child courses sequentially, EXCEPT modules within the first child course
+   */
+  const hasSubLoOrderEnforced =
+    training.isSubLoOrderEnforced || (parentHasSubLoOrderEnforced && !isPartOfFirstChildTraining);
 
   const isModuleLocked = (
     loResource: PrimeLearningObjectResource,

@@ -140,7 +140,8 @@ const PrimeModuleList: React.FC<{
     const checklistResources = filterChecklistResources(trainingInstance, CHECKLIST);
     const loResourceGrades = enrollment.loResourceGrades;
     if (checklistResources.length > 0 && loResourceIndex >= 0) {
-      const previousResource = coreContentResources[loResourceIndex - 1];
+      const index = coreContentResources.findIndex(resource => resource.id === loResource.id);
+      const previousResource = coreContentResources[index - 1];
       const previousResourceId = previousResource?.id;
       const filteredPreviousResourceGrade = loResourceGrades?.filter(
         loResourceGrade => loResourceGrade.id.search(previousResourceId) > -1

@@ -154,6 +154,9 @@ const PrimeModuleList: React.FC<{
       const isPreviousResourceChecklist = previousResource.resourceType === ACTIVITY && previousResource.resourceSubType === CHECKLIST;
      
      if(isPreviousResourceChecklist){
+        if(!training.isSubLoOrderEnforced){
+          return false;
+        }
         const previousResourceId = previousResource?.id;
         const filteredPreviousResourceGrade = loResourceGrades?.filter(
           loResourceGrade => loResourceGrade.id.search(previousResourceId) > -1
@@ -162,7 +165,7 @@ const PrimeModuleList: React.FC<{
           return true;
         }
 
-        if (previousResource.checklistEvaluationStatus === PENDING) {
+        if (previousResource.checklistEvaluationStatus === PENDING ) {
           return true;
         }
 

@@ -334,7 +334,7 @@ const PrimeFeedbackWrapper: React.FC<{
       loNotificationMap.current.get(learningObjectForFeedback.id) || ({} as PrimeUserNotification);
     return (
       <PrimeFeedbackDialog
-        training={learningObjectForFeedback}
+        trainingInstance={enrolledInstance || learningObjectForFeedback.enrollment.loInstance}
         parentLo={learningObject}
         userNotification={userNotification}
         closeFeedbackPopUp={closeFeedbackPopUp}

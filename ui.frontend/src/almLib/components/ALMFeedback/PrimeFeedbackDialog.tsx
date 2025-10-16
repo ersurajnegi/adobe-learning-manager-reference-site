@@ -33,7 +33,7 @@ import { useDispatch } from 'react-redux';
 import { updateNotification } from '../../store/actions/notification/action';
 
 const PrimeFeedbackDialog: React.FC<{
-  training: PrimeLearningObject;
+  trainingInstance: PrimeLearningObjectInstance;
   parentLo: PrimeLearningObject;
   userNotification: PrimeUserNotification;
   closeFeedbackPopUp: (parentLoId: string, userNotificationId: string) => void;
@@ -41,7 +41,7 @@ const PrimeFeedbackDialog: React.FC<{
     enrollment: PrimeLearningObjectInstanceEnrollment | undefined,
     feedbackBody: any
   ) => Promise<unknown>;
-}> = ({ training, parentLo, userNotification, closeFeedbackPopUp, submitL1Feedback }) => {
+}> = ({ trainingInstance, parentLo, userNotification, closeFeedbackPopUp, submitL1Feedback }) => {
   const { updateNotification: updateNotificationAPI } = useNotifications();
   const dispatch = useDispatch();
   const showErrorRef = useRef(false);
@@ -58,7 +58,7 @@ const PrimeFeedbackDialog: React.FC<{
   });
   const [feedbackSubmittedSuccessfully, setFeedbackSubmittedSuccessfully] = useState(false);
   const [feedbackSubmissionFailed, setFeedbackSubmissionFailed] = useState(false);
-  const isLp = training.loType === LEARNING_PROGRAM;
+  const isLp = trainingInstance.learningObject.loType === LEARNING_PROGRAM;
   const feedbackSubmitTimer = 2000;
   const isMandatoryAnswerErrorText = GetTranslation('text.mandatory.question.error');
   const l1FeedbackSubmittedSuccessMessage = GetTranslation('succMsg.L1Feedback.submitted');
@@ -66,19 +66,19 @@ const PrimeFeedbackDialog: React.FC<{
   const { account } = useAccount();
   const isMobileBreakpoint = useDeviceTypeContext().isMobile;
   const connectedCallback = () => {
-    const trainingEnrollment = training.enrollment;
+    const trainingEnrollment = trainingInstance.enrollment;
     const enrolledInstance = trainingEnrollment.loInstance;
     const enrollment = enrolledInstance.enrollment
       ? enrolledInstance.enrollment
       : trainingEnrollment;
     setEnrolledInstance(enrolledInstance);
     setEnrollment(enrollment);
-    enrolledInstance && launchL1Feedback(training, enrolledInstance.l1FeedbackInfo);
+    enrolledInstance && launchL1Feedback(trainingInstance, enrolledInstance.l1FeedbackInfo);
   };
 
   useEffect(() => {
     connectedCallback();
-  }, [training]);
+  }, [trainingInstance]);
 
   const userNotificationBody = useMemo(() => {
     const userNotificationData: PrimeUserNotification = {} as PrimeUserNotification;
@@ -100,9 +100,9 @@ const PrimeFeedbackDialog: React.FC<{
     return requestBody;
   }, [userNotification]);
 
-  const launchL1Feedback = (training: PrimeLearningObject, l1FeedbackInfo: PrimeFeedbackInfo) => {
+  const launchL1Feedback = (trainingInstance: PrimeLearningObjectInstance, l1FeedbackInfo: PrimeFeedbackInfo) => {
     SendMessageToParent({ type: PrimeEvent.L1_FEEDBACK_DIALOG_LAUNCHED }, GetPrimeEmitEventLinks());
-    const localizedData = getPreferredLocalizedMetadata(training.localizedMetadata, locale);
+    const localizedData = getPreferredLocalizedMetadata(trainingInstance.localizedMetadata, locale);
     const scaleTenQuestions: number[] = [];
     const name = localizedData.name;
     const questions = l1FeedbackInfo.questions;

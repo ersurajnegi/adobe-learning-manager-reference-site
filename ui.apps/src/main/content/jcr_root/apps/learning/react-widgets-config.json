@@ -1,224 +1,175 @@
 [
   {
-    "name": "Catalog",
-    "ref": "com.adobe.learning.catalog",
-    "widgetRef": "learning/components/catalog",
-    "description": "Learning catalog with filters and search functionality",
-    "type": "widget",
-    "options": [
-      {
-        "name": "Show Filters",
-        "ref": "widgetConfig.attributes.showFilters",
-        "description": "Show filter options",
-        "type": "boolean",
-        "default": false,
-        "mandatory": false
-      },
-      {
-        "name": "Show Search",
-        "ref": "widgetConfig.attributes.showSearch",
-        "description": "Show search functionality",
-        "type": "boolean",
-        "default": false,
-        "mandatory": false
-      },
-      {
-        "name": "Catalog IDs",
-        "ref": "widgetConfig.attributes.catalogIds",
-        "description": "Comma-separated catalog IDs",
-        "type": "string",
-        "default": "",
-        "mandatory": false
-      },
-      {
-        "name": "Number of Items",
-        "ref": "widgetConfig.attributes.numItems",
-        "description": "Number of items to display",
-        "type": "number",
-        "default": 12,
-        "mandatory": false
-      }
-    ]
-  },
-  {
     "name": "My Learning",
-    "ref": "com.adobe.learning.mylearning",
+    "ref": "com.adobe.captivateprime.lostrip.mylearning",
     "widgetRef": "learning/components/mylearning",
     "description": "User's enrolled courses and learning progress",
     "type": "widget",
     "options": [
       {
-        "name": "Show Progress",
-        "ref": "widgetConfig.attributes.showProgress",
-        "description": "Show course progress",
-        "type": "boolean",
-        "default": false,
-        "mandatory": false
+        "name": "Widget title",
+        "ref": "widgetConfig.attributes.title",
+        "description": "",
+        "type": "string",
+        "default": "",
+        "mandatory": true
       },
       {
-        "name": "Number of Items",
-        "ref": "widgetConfig.attributes.numItems",
-        "description": "Number of courses to display",
-        "type": "number",
-        "default": 10,
-        "mandatory": false
-      }
-    ]
-  },
-  {
-    "name": "Recommendations",
-    "ref": "com.adobe.learning.recommendations",
-    "widgetRef": "learning/components/recommendations",
-    "description": "Recommended courses based on user interests and behavior",
-    "type": "widget",
-    "options": [
-      {
-        "name": "Number of Items",
-        "ref": "widgetConfig.attributes.numItems",
-        "description": "Number of recommendations to display",
-        "type": "number",
-        "default": 6,
-        "mandatory": false
-      },
-      {
-        "name": "Recommendation Type",
-        "ref": "widgetConfig.attributes.recommendationType",
-        "description": "Type of recommendations (trending, personalized, admin)",
-        "type": "trending|personalized|admin",
-        "default": "trending",
+        "name": "Widget description",
+        "ref": "widgetConfig.attributes.description",
+        "description": "",
+        "type": "string",
+        "default": "",
         "mandatory": false
       }
     ]
   },
   {
     "name": "Leaderboard",
-    "ref": "com.adobe.learning.leaderboard",
+    "ref": "com.adobe.captivateprime.leaderboard",
     "widgetRef": "learning/components/leaderboard",
     "description": "User rankings and gamification elements",
     "type": "widget",
     "options": [
       {
-        "name": "Show Ranking",
-        "ref": "widgetConfig.attributes.showRanking",
-        "description": "Show user rankings",
-        "type": "boolean",
-        "default": false,
-        "mandatory": false
+        "name": "Widget title",
+        "ref": "widgetConfig.attributes.title",
+        "description": "",
+        "type": "string",
+        "default": "",
+        "mandatory": true
       },
       {
-        "name": "Number of Users",
-        "ref": "widgetConfig.attributes.numUsers",
-        "description": "Number of users to display",
-        "type": "number",
-        "default": 10,
+        "name": "Widget description",
+        "ref": "widgetConfig.attributes.description",
+        "description": "",
+        "type": "string",
+        "default": "",
         "mandatory": false
       }
     ]
   },
   {
     "name": "Calendar",
-    "ref": "com.adobe.learning.calendar",
+    "ref": "com.adobe.captivateprime.calendar",
     "widgetRef": "learning/components/calendar",
     "description": "Classroom sessions and scheduled learning events",
     "type": "widget",
     "options": [
       {
-        "name": "Show Filters",
-        "ref": "widgetConfig.attributes.showFilters",
-        "description": "Show calendar filters",
-        "type": "boolean",
-        "default": false,
-        "mandatory": false
+        "name": "Widget title",
+        "ref": "widgetConfig.attributes.title",
+        "description": "",
+        "type": "string",
+        "default": "",
+        "mandatory": true
       },
       {
-        "name": "View Mode",
-        "ref": "widgetConfig.attributes.viewMode",
-        "description": "Calendar view mode (month, week, day)",
-        "type": "month|week|day",
-        "default": "month",
+        "name": "Widget description",
+        "ref": "widgetConfig.attributes.description",
+        "description": "",
+        "type": "string",
+        "default": "",
         "mandatory": false
       }
     ]
   },
   {
     "name": "Compliance",
-    "ref": "com.adobe.learning.compliance",
+    "ref": "com.adobe.captivateprime.compliance",
     "widgetRef": "learning/components/compliance",
     "description": "Compliance training with deadlines and requirements",
     "type": "widget",
     "options": [
       {
-        "name": "Show Deadlines",
-        "ref": "widgetConfig.attributes.showDeadlines",
-        "description": "Show compliance deadlines",
-        "type": "boolean",
-        "default": false,
-        "mandatory": false
+        "name": "Widget title",
+        "ref": "widgetConfig.attributes.title",
+        "description": "",
+        "type": "string",
+        "default": "",
+        "mandatory": true
       },
       {
-        "name": "Number of Items",
-        "ref": "widgetConfig.attributes.numItems",
-        "description": "Number of compliance items to display",
-        "type": "number",
-        "default": 8,
+        "name": "Widget description",
+        "ref": "widgetConfig.attributes.description",
+        "description": "",
+        "type": "string",
+        "default": "",
         "mandatory": false
       }
     ]
   },
   {
     "name": "Social Learning",
-    "ref": "com.adobe.learning.social",
+    "ref": "com.adobe.captivateprime.social",
     "widgetRef": "learning/components/socialLearning",
     "description": "Social learning features and community interactions",
     "type": "widget",
     "options": [
       {
-        "name": "Enable Social Learning",
-        "ref": "widgetConfig.attributes.enableSocialLearning",
-        "description": "Enable Social Learning",
+        "name": "Widget title",
+        "ref": "widgetConfig.attributes.title",
+        "description": "",
+        "type": "string",
+        "default": "",
+        "mandatory": true
+      },
+      {
+        "name": "Widget description",
+        "ref": "widgetConfig.attributes.description",
+        "description": "",
+        "type": "string",
+        "default": "",
+        "mandatory": false
+      }
+    ]
+  },
+  {
+    "name": "Category",
+    "ref": "com.adobe.captivateprime.category",
+    "widgetRef": "learning/components/category",
+    "description": "Use this widget to display learning content from Catalogs, Products or Roles as categories.",
+    "type": "widget",
+    "options": [
+      {
+        "name": "Display category image",
+        "ref": "widgetConfig.attributes.showImage",
+        "description": "",
         "type": "boolean",
         "default": false,
         "mandatory": false
       },
       {
-        "name": "Show Explore Button",
-        "ref": "widgetConfig.attributes.showExploreButton",
-        "description": "Show Explore Button",
+        "name": "Display category description",
+        "ref": "widgetConfig.attributes.showDescription",
+        "description": "",
         "type": "boolean",
         "default": false,
         "mandatory": false
       },
       {
-        "name": "Show User Mentions",
-        "ref": "widgetConfig.attributes.showUserMentions",
-        "description": "Show User Mentions",
-        "type": "boolean",
-        "default": false,
+        "name": "Widget title",
+        "ref": "widgetConfig.attributes.title",
+        "description": "",
+        "type": "string",
+        "default": "",
+        "mandatory": true
+      },
+      {
+        "name": "Widget description",
+        "ref": "widgetConfig.attributes.description",
+        "description": "",
+        "type": "string",
+        "default": "",
         "mandatory": false
       },
       {
-        "name": "Show Post Timestamps",
-        "ref": "widgetConfig.attributes.showPostTimestamps",
-        "description": "Show Post Timestamps",
-        "type": "boolean",
-        "default": false,
-        "mandatory": false
-      },
-      {
-        "name": "Enable Post Navigation",
-        "ref": "widgetConfig.attributes.enablePostNavigation",
-        "description": "Enable Post Navigation",
-        "type": "boolean",
-        "default": false,
-        "mandatory": false
-      },
-      {
-        "name": "Maximum Posts to Display",
-        "ref": "widgetConfig.attributes.maxPostsToDisplay",
-        "description": "Maximum Posts to Display",
-        "type": "number",
-        "default": 5,
-        "mandatory": false
+        "name": "Category source",
+        "ref": "widgetConfig.attributes.numItems",
+        "description": "Number of items to display",
+        "type": "CATALOGS|PRODUCTS|ROLES",
+        "default": "CATALOGS",
+        "mandatory": true
       }
     ]
   }

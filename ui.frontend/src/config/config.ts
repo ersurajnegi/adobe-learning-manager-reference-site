@@ -44,6 +44,7 @@ const mountingPoints = {
   discoveryRecoContainer: '.discovery__reco__container',
   catalogBrowserContainer: '.catalog__browser__container',
   layoutContainer: '.layout__container',
+  genericWidgetContainer: '.alm-widget-container',
 };
 
 (window as any).ALM = (window as any).ALM || {};

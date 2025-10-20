@@ -33,6 +33,7 @@ import { useDispatch } from 'react-redux';
 import { updateNotification } from '../../store/actions/notification/action';
 
 const PrimeFeedbackDialog: React.FC<{
+  training: PrimeLearningObject;
   trainingInstance: PrimeLearningObjectInstance;
   parentLo: PrimeLearningObject;
   userNotification: PrimeUserNotification;
@@ -41,7 +42,7 @@ const PrimeFeedbackDialog: React.FC<{
     enrollment: PrimeLearningObjectInstanceEnrollment | undefined,
     feedbackBody: any
   ) => Promise<unknown>;
-}> = ({ trainingInstance, parentLo, userNotification, closeFeedbackPopUp, submitL1Feedback }) => {
+}> = ({ training, trainingInstance, parentLo, userNotification, closeFeedbackPopUp, submitL1Feedback }) => {
   const { updateNotification: updateNotificationAPI } = useNotifications();
   const dispatch = useDispatch();
   const showErrorRef = useRef(false);
@@ -58,7 +59,7 @@ const PrimeFeedbackDialog: React.FC<{
   });
   const [feedbackSubmittedSuccessfully, setFeedbackSubmittedSuccessfully] = useState(false);
   const [feedbackSubmissionFailed, setFeedbackSubmissionFailed] = useState(false);
-  const isLp = trainingInstance.learningObject.loType === LEARNING_PROGRAM;
+  const isLp = training.loType === LEARNING_PROGRAM;
   const feedbackSubmitTimer = 2000;
   const isMandatoryAnswerErrorText = GetTranslation('text.mandatory.question.error');
   const l1FeedbackSubmittedSuccessMessage = GetTranslation('succMsg.L1Feedback.submitted');

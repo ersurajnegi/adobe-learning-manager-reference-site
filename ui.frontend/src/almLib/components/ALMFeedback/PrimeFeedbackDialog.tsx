@@ -34,6 +34,7 @@ import { updateNotification } from '../../store/actions/notification/action';
 
 const PrimeFeedbackDialog: React.FC<{
   training: PrimeLearningObject;
+  trainingInstance: PrimeLearningObjectInstance;
   parentLo: PrimeLearningObject;
   userNotification: PrimeUserNotification;
   closeFeedbackPopUp: (parentLoId: string, userNotificationId: string) => void;
@@ -41,7 +42,7 @@ const PrimeFeedbackDialog: React.FC<{
     enrollment: PrimeLearningObjectInstanceEnrollment | undefined,
     feedbackBody: any
   ) => Promise<unknown>;
-}> = ({ training, parentLo, userNotification, closeFeedbackPopUp, submitL1Feedback }) => {
+}> = ({ training, trainingInstance, parentLo, userNotification, closeFeedbackPopUp, submitL1Feedback }) => {
   const { updateNotification: updateNotificationAPI } = useNotifications();
   const dispatch = useDispatch();
   const showErrorRef = useRef(false);
@@ -66,7 +67,7 @@ const PrimeFeedbackDialog: React.FC<{
   const { account } = useAccount();
   const isMobileBreakpoint = useDeviceTypeContext().isMobile;
   const connectedCallback = () => {
-    const trainingEnrollment = training.enrollment;
+    const trainingEnrollment = trainingInstance.enrollment;
     const enrolledInstance = trainingEnrollment.loInstance;
     const enrollment = enrolledInstance.enrollment
       ? enrolledInstance.enrollment
@@ -78,7 +79,7 @@ const PrimeFeedbackDialog: React.FC<{
 
   useEffect(() => {
     connectedCallback();
-  }, [training]);
+  }, [training, trainingInstance]);
 
   const userNotificationBody = useMemo(() => {
     const userNotificationData: PrimeUserNotification = {} as PrimeUserNotification;

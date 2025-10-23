@@ -74,12 +74,12 @@ const PrimeFeedbackDialog: React.FC<{
       : trainingEnrollment;
     setEnrolledInstance(enrolledInstance);
     setEnrollment(enrollment);
-    enrolledInstance && launchL1Feedback(trainingInstance, enrolledInstance.l1FeedbackInfo);
+    enrolledInstance && launchL1Feedback(training, enrolledInstance.l1FeedbackInfo);
   };
 
   useEffect(() => {
     connectedCallback();
-  }, [trainingInstance]);
+  }, [training, trainingInstance]);
 
   const userNotificationBody = useMemo(() => {
     const userNotificationData: PrimeUserNotification = {} as PrimeUserNotification;
@@ -101,9 +101,9 @@ const PrimeFeedbackDialog: React.FC<{
     return requestBody;
   }, [userNotification]);
 
-  const launchL1Feedback = (trainingInstance: PrimeLearningObjectInstance, l1FeedbackInfo: PrimeFeedbackInfo) => {
+  const launchL1Feedback = (training: PrimeLearningObject, l1FeedbackInfo: PrimeFeedbackInfo) => {
     SendMessageToParent({ type: PrimeEvent.L1_FEEDBACK_DIALOG_LAUNCHED }, GetPrimeEmitEventLinks());
-    const localizedData = getPreferredLocalizedMetadata(trainingInstance.localizedMetadata, locale);
+    const localizedData = getPreferredLocalizedMetadata(training.localizedMetadata, locale);
     const scaleTenQuestions: number[] = [];
     const name = localizedData.name;
     const questions = l1FeedbackInfo.questions;

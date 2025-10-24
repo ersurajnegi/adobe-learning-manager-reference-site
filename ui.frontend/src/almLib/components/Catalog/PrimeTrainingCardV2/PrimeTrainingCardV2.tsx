@@ -894,7 +894,7 @@ const PrimeTrainingCardV2: React.FC<{
   const duration = training.duration ? convertSecondsToHourAndMinsText(training.duration) : null;
   return (
     <>
-      <div className={`${styles.card} ${showExtraActions ? styles.extraActionsOpened : ''}`}>
+      <div className={`${styles.card} ${showExtraActions ? styles.extraActionsOpened : ''}`} data-lo-id={training.id}>
         <div
           className={`${styles.upper} ${undoContainerType ? styles.hidden : ''}`}
           aria-hidden={undoContainerType ? true : false}

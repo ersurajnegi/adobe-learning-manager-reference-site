@@ -19,9 +19,7 @@ public class AlmAdminRefreshTokenLoginServletTest {
 
   @BeforeEach
   public void setUp()
-      throws IllegalArgumentException,
-          IllegalAccessException,
-          NoSuchFieldException,
+      throws IllegalArgumentException, IllegalAccessException, NoSuchFieldException,
           SecurityException {
     adminRefreshTokenLoginServlet = new AlmAdminRefreshTokenLoginServlet();
     ctx.create().page("/content/mypage");
@@ -32,9 +30,7 @@ public class AlmAdminRefreshTokenLoginServletTest {
 
   @Test
   public void testDoPostPublishMode()
-      throws IllegalArgumentException,
-          IllegalAccessException,
-          NoSuchFieldException,
+      throws IllegalArgumentException, IllegalAccessException, NoSuchFieldException,
           SecurityException {
     ctx.request().addRequestParameter("pagePath", "/content/mypage");
     ctx.request().addRequestParameter("code", "xxxxx");

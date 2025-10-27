@@ -954,9 +954,10 @@ export const handleLinkClick = (event: any, link?: string) => {
 };
 
 export const handleKeyDownEvent = (event: any, link?: string) => {
-  event && event.stopPropagation();
-  event && event.preventDefault();
-  if (event.key === 'Enter') {
+  // Only intercept activation keys; allow Tab/Shift+Tab and others to bubble
+  if (event && (event.key === 'Enter' || event.key === ' ' || event.key === 'Spacebar')) {
+    event.stopPropagation();
+    event.preventDefault();
     handleLinkClick(event, link);
   }
 };

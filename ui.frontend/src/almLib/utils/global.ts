@@ -208,8 +208,8 @@ export interface ALM {
   navigateToOfflinePage?: Function;
   navigateToDownloadsPage?: Function;
   navigateToProfilePage: Function;
-  getLandingPageFromMenu:Function;
-  sendCustomPageSkipLinks:Function;
+  getLandingPageFromMenu: Function;
+  sendCustomPageSkipLinks: Function;
 }
 
 export function getWindowObject() {
@@ -301,7 +301,7 @@ export function getQueryParamsFromUrl() {
 }
 export function isBookmarksEnabled() {
   const queryParams = getQueryParamsFromUrl();
-  return queryParams.bookmarks === "true";
+  return queryParams.bookmarks === 'true';
 }
 
 export const getALMUser = async (displayType?: string) => {

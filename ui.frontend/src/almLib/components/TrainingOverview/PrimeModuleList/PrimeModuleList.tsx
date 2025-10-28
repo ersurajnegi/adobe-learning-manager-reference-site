@@ -151,10 +151,12 @@ const PrimeModuleList: React.FC<{
     if (checklistResources.length > 0 && loResourceIndex >= 0) {
       const index = coreContentResources.findIndex(resource => resource.id === loResource.id);
       const previousResource = coreContentResources[index - 1];
-      const isPreviousResourceChecklist = previousResource.resourceType === ACTIVITY && previousResource.resourceSubType === CHECKLIST;
-     
-     if(isPreviousResourceChecklist){
-        if(!training.isSubLoOrderEnforced){
+      const isPreviousResourceChecklist =
+        previousResource.resourceType === ACTIVITY &&
+        previousResource.resourceSubType === CHECKLIST;
+
+      if (isPreviousResourceChecklist) {
+        if (!training.isSubLoOrderEnforced) {
           return false;
         }
         const previousResourceId = previousResource?.id;
@@ -165,7 +167,7 @@ const PrimeModuleList: React.FC<{
           return true;
         }
 
-        if (previousResource.checklistEvaluationStatus === PENDING ) {
+        if (previousResource.checklistEvaluationStatus === PENDING) {
           return true;
         }
 

@@ -54,11 +54,12 @@ const ALMCustomPage: React.FC<ALMCustomPageProps> = ({
   }, [pageData.localizedMetadata, user?.locale]);
 
   useEffect(() => {
-    const almObject  = getALMObject() as ALM;
-    almObject && almObject.sendCustomPageSkipLinks && almObject.sendCustomPageSkipLinks(visibleRows, pageConfig);
+    const almObject = getALMObject() as ALM;
+    almObject &&
+      almObject.sendCustomPageSkipLinks &&
+      almObject.sendCustomPageSkipLinks(visibleRows, pageConfig);
   }, [pageConfig, visibleRows]);
 
-  
   const loadMore = useCallback(() => {
     setVisibleRows(prev => {
       const nextRows = layout.slice(prev.length, prev.length + BATCH_SIZE);

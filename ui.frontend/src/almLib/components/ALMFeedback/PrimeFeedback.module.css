@@ -33,6 +33,7 @@
   padding: 0;
   position: relative;
   width: 630px;
+  max-width: calc(100vw - 32px);
   z-index: 2;
 }
 .feedback_body {
@@ -275,7 +276,9 @@ input.feedback_input_radio:checked + label.feedback_radio {
   }
   .feedback_l1_radio_buttons_group {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    overflow-x: hidden;
     padding-bottom: 0px;
   }
   .feedback_l1_question {

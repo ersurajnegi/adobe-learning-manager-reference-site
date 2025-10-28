@@ -37,8 +37,8 @@ export function ALMLikertQuestionComponent({
           errorMessage={getErrorMessagehandler(QuestionType.LIKERT)}
           isDisabled={disabled}
           isRequired={question.required}
-          orientation={isMobile ? 'vertical' : 'horizontal'}
-          labelPosition={isMobile ? 'side' : 'top'}
+          orientation={'horizontal'}
+          labelPosition={'top'}
           aria-labelledby={`${question.id}-question-text`}
           onChange={handleAnswerChange}
         >

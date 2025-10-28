@@ -32,6 +32,7 @@ import {
   getSettledValue,
   getSnippetTypes,
   isAttributeEnabled,
+  isMyLearningPage,
 } from '../utils/catalog';
 import {
   ALM_LEARNER_ADD_TO_SEARCH,
@@ -321,7 +322,7 @@ class ALMCustomHooks implements ICustomHooks {
   async getFilters() {
     const config = getALMConfig();
     const queryParams = getQueryParamsFromUrl();
-    const isMyLearning = queryParams.myLearning === 'true';
+    const isMyLearning = isMyLearningPage();
     const dataEndpoint = `${config.primeApiURL}data`;
 
     const response = await getALMUser();

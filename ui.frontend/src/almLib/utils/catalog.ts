@@ -137,7 +137,8 @@ export async function getParamsForCatalogApi(
     announcedGroups,
   } = filterState;
   const bookmarksEnabled = isBookmarksEnabled();
-  if (isAttributeEnabled(queryParams.myLearning)) {
+  const isMyLearning = isMyLearningPage();
+  if (isMyLearning) {
     params['filter.learnerState'] = ['enrolled', 'completed', 'started'];
   }
 
@@ -414,4 +415,12 @@ export const getInitialView = (viewType: string) => {
     return TILE_VIEW;
   }
   return LIST_VIEW;
+};
+
+export const isMyLearningPage = () => {
+  const windowHash = window.location.hash;
+  const isMyLearningMobile = getALMConfig().learnerMobileApp && windowHash.includes('#/myLearning');
+  const queryParams = getQueryParamsFromUrl();
+  const isMyLearning = queryParams.myLearning === 'true' || isMyLearningMobile ? true : false;
+  return isMyLearning;
 };

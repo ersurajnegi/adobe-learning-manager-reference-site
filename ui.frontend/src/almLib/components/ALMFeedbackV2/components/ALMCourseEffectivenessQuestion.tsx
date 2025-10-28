@@ -55,7 +55,7 @@ export function ALMCourseEffectivenessQuestionComponent({
             isDisabled={disabled}
             isRequired={true}
             aria-labelledby={`${question.id}-question-text ${question.id}-info`}
-            orientation={isMobile ? 'vertical' : 'horizontal'}
+            orientation={'horizontal'}
             onChange={handleAnswerChange}
             errorMessage={getErrorMessagehandler(QuestionType.COURSE_EFFECTIVENESS)}
           >

@@ -31,6 +31,7 @@ import {
 import {
   getALMAttribute,
   getALMConfig,
+  getALMObject,
   getItemFromStorage,
   getQueryParamsFromUrl,
   isBookmarksEnabled,
@@ -418,9 +419,11 @@ export const getInitialView = (viewType: string) => {
 };
 
 export const isMyLearningPage = () => {
-  const windowHash = window.location.hash;
-  const isMyLearningMobile = getALMConfig().learnerMobileApp && windowHash.includes('#/myLearning');
   const queryParams = getQueryParamsFromUrl();
-  const isMyLearning = queryParams.myLearning === 'true' || isMyLearningMobile ? true : false;
+  const almObject = getALMObject();
+  if (typeof almObject.isMyLearningPage === 'function') {
+    return almObject.isMyLearningPage();
+  }
+  const isMyLearning = queryParams.myLearning === 'true';
   return isMyLearning;
 };

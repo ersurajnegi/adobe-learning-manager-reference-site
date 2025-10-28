@@ -47,18 +47,23 @@ const GamificationModal: React.FC<{
               </div>
               <div className={styles.modalFooter}>
                 <div className={styles.modalBootstrapDialogBody}>
-                  <span className={styles.viewText} data-automationid="footerViewText">
-                    {GetTranslation('alm.instance.view')}
-                  </span>
-                  <a
-                    className={styles.leaderBoardLink}
-                    href="#"
-                    data-automationid="modalLeaderBoardLink"
-                    onClick={goToLeaderBoard}
-                    aria-label={GetTranslation('gamification.leaderBoard.link')}
-                  >
-                    {GetTranslation('gamification.text.leaderboard', true)}
-                  </a>
+                  {!getALMConfig().widgetConfig?.disableLeaderBoardWidgetLink && (
+                    <>
+                      <span className={styles.viewText} data-automationid="footerViewText">
+                        {GetTranslation('alm.instance.view')}
+                      </span>
+
+                      <a
+                        className={styles.leaderBoardLink}
+                        href="#"
+                        data-automationid="modalLeaderBoardLink"
+                        onClick={goToLeaderBoard}
+                        aria-label={GetTranslation('gamification.leaderBoard.link')}
+                      >
+                        {GetTranslation('gamification.text.leaderboard', true)}
+                      </a>
+                    </>
+                  )}
                 </div>
                 <div>
                   <button

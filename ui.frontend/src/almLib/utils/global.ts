@@ -208,8 +208,9 @@ export interface ALM {
   navigateToOfflinePage?: Function;
   navigateToDownloadsPage?: Function;
   navigateToProfilePage: Function;
-  getLandingPageFromMenu:Function;
-  sendCustomPageSkipLinks:Function;
+  getLandingPageFromMenu: Function;
+  sendCustomPageSkipLinks: Function;
+  isMyLearningPage?: Function;
 }
 
 export function getWindowObject() {

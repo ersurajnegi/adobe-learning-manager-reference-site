@@ -114,8 +114,9 @@ const ALMSimpleRowLayoutEngine: React.FC<{
     [doRefresh, aoiStripCount, account]
   );
 
-  const sendSkipLinksData = () => {
-    sendSkipLinksEvent(config.widgets);
+  const sendSkipLinksData = (event: CustomEvent) => {
+    let recommendationsStripList: Widget[] = event?.detail?.recommendationsStripList || [];
+    sendSkipLinksEvent(config.widgets, recommendationsStripList);
   };
 
   return config.widgets.map((widgetRow: any, index: number) => {

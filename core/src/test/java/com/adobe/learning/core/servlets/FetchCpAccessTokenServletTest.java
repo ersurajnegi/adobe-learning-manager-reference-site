@@ -32,9 +32,7 @@ public class FetchCpAccessTokenServletTest {
 
   @BeforeEach
   public void setUp()
-      throws IllegalArgumentException,
-          IllegalAccessException,
-          NoSuchFieldException,
+      throws IllegalArgumentException, IllegalAccessException, NoSuchFieldException,
           SecurityException {
     cpServlet = new FetchCpAccessTokenServlet();
 
@@ -82,9 +80,7 @@ public class FetchCpAccessTokenServletTest {
 
   @Test
   public void testDoPostAuthorModeCommerceUsage()
-      throws IllegalArgumentException,
-          IllegalAccessException,
-          NoSuchFieldException,
+      throws IllegalArgumentException, IllegalAccessException, NoSuchFieldException,
           SecurityException {
     // Since code, clientId, clientSecret info is invalid, we'll get error in response
     // status received in response will be 500.
@@ -97,9 +93,7 @@ public class FetchCpAccessTokenServletTest {
 
   @Test
   public void testDoPostAuthorModeNonCommerceUsage()
-      throws IllegalArgumentException,
-          IllegalAccessException,
-          NoSuchFieldException,
+      throws IllegalArgumentException, IllegalAccessException, NoSuchFieldException,
           SecurityException {
     setUpNonCommerceUsage();
     ctx.request().addRequestParameter("mode", "author");
@@ -110,9 +104,7 @@ public class FetchCpAccessTokenServletTest {
 
   @Test
   public void testDoPostPublishMode()
-      throws IllegalArgumentException,
-          IllegalAccessException,
-          NoSuchFieldException,
+      throws IllegalArgumentException, IllegalAccessException, NoSuchFieldException,
           SecurityException {
     setUpNonCommerceUsage();
     ctx.request().addRequestParameter("pagePath", "/content/mypage");
@@ -136,9 +128,7 @@ public class FetchCpAccessTokenServletTest {
   }
 
   private void setUpCommerceUsage()
-      throws IllegalArgumentException,
-          IllegalAccessException,
-          NoSuchFieldException,
+      throws IllegalArgumentException, IllegalAccessException, NoSuchFieldException,
           SecurityException {
     JsonObject adminConfigs = getAdminConfigs();
     adminConfigs.addProperty("usageType", "aem-commerce");
@@ -146,9 +136,7 @@ public class FetchCpAccessTokenServletTest {
   }
 
   private void setUpNonCommerceUsage()
-      throws IllegalArgumentException,
-          IllegalAccessException,
-          NoSuchFieldException,
+      throws IllegalArgumentException, IllegalAccessException, NoSuchFieldException,
           SecurityException {
     JsonObject adminConfigs = getAdminConfigs();
     adminConfigs.addProperty("usageType", "aem-sites");
@@ -156,9 +144,7 @@ public class FetchCpAccessTokenServletTest {
   }
 
   private void setUpConfigService(JsonObject adminConfigs)
-      throws NoSuchFieldException,
-          SecurityException,
-          IllegalArgumentException,
+      throws NoSuchFieldException, SecurityException, IllegalArgumentException,
           IllegalAccessException {
     lenient().when(configService.getAdminConfigs(any(Page.class))).thenReturn(adminConfigs);
     Field configField = FetchCpAccessTokenServlet.class.getDeclaredField("configService");

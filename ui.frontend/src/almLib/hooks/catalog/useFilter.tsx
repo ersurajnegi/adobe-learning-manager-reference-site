@@ -48,6 +48,7 @@ import {
   filterObjectByTruthyValues,
   getTruePropertiesAsString,
   hasKeys,
+  isMyLearningPage,
 } from '../../utils/catalog';
 import { RestAdapter } from '../../utils/restAdapter';
 import store from '../../../store/APIStore';
@@ -329,7 +330,7 @@ export const useFilter = (props?: any) => {
       const filters = await APIServiceInstance.getFilters();
       setFilterState(filters);
       setAreFiltersLoading(false);
-      const isMyLearning = queryParams.myLearning === 'true';
+      const isMyLearning = isMyLearningPage();
       const userSkills = await getUserSkills(isMyLearning);
       if (userSkills) {
         const userSkillsObj = userSkills.reduce((obj: any, skill) => {

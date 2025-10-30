@@ -1,4 +1,5 @@
 import { PrimeAccount } from '../models';
+import { isMyLearningPage } from './catalog';
 import {
   CPENEW,
   SORT_A_TO_Z_PARAM,
@@ -10,7 +11,7 @@ import {
   SORT_RELEVANCE_PARAM,
   SORT_Z_TO_A_PARAM,
 } from './constants';
-import { getQueryParamsFromUrl } from './global';
+import { getALMConfig, getQueryParamsFromUrl } from './global';
 
 interface SortOption {
   id: string;
@@ -87,11 +88,12 @@ export const getAvailableSortOptions = (account: PrimeAccount, GetTranslation: F
   const queryParams = getQueryParamsFromUrl();
   const isPrlEnabled = account?.prlCriteria?.enabled;
   const isCPENew = account?.recommendationAccountType === CPENEW;
+  const isMyLearning = isMyLearningPage();
 
   let sortType: string[];
   let defaultOption: string;
 
-  if (queryParams['myLearning']) {
+  if (isMyLearning) {
     ({ options: sortType, defaultOption } = sortConfigs.myLearning);
   } else {
     const searchOrCatalog = queryParams['searchText'] ? 'search' : 'catalog';

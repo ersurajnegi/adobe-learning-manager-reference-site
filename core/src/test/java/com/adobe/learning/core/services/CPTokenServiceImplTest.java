@@ -59,11 +59,8 @@ public class CPTokenServiceImplTest {
 
   @Test
   public void testGetTokenAndExpiry()
-      throws NoSuchMethodException,
-          SecurityException,
-          IllegalAccessException,
-          IllegalArgumentException,
-          InvocationTargetException {
+      throws NoSuchMethodException, SecurityException, IllegalAccessException,
+          IllegalArgumentException, InvocationTargetException {
     Class[] args = new Class[1];
     args[0] = String.class;
     Method method = CPTokenServiceImpl.class.getDeclaredMethod("getTokenAndExpiry", args);

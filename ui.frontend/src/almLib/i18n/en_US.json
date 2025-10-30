@@ -1105,6 +1105,7 @@
   "alm.sidebar.nav.help": "Help",
   "alm.sidebar.nav.skills": "|||SKILL|||",
   "alm.sidebar.nav.mylearning": "||MY_LEARNING||",
+  "alm.sidebar.nav.myPurchases": "My Purchases",
   "alm.sidebar.user.fallback": "User",
   "alm.sidebar.close.menu.aria": "Close navigation menu",
   "alm.sidebar.user.avatar.alt": "{userName} avatar",

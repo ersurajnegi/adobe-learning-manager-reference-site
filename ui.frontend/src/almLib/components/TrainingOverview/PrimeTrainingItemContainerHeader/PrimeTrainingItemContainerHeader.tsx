@@ -14,8 +14,10 @@ governing permissions and limitations under the License.
 import { useIntl } from 'react-intl';
 import { PrimeLearningObject, PrimeLearningObjectInstance } from '../../../models/PrimeModels';
 import {
+  CERTIFICATION,
   COMPLETED,
   COURSE,
+  LEARNING_PROGRAM,
   PREVIEW,
   STARTED,
   TRAINING_CARD_ICON_SIZE_OVERVIEW_PAGE,
@@ -183,12 +185,12 @@ const PrimeTrainingItemContainerHeader: React.FC<{
       if (window.location.href.includes('trainingId/')) {
         parentLoId = splitStringIntoArray(window.location.href, 'trainingId/')[1];
         parentLoId = splitStringIntoArray(parentLoId, '/')[0];
-      } else if (window.location.href.includes('learningProgram/')) {
-        parentLoId = splitStringIntoArray(window.location.href, 'learningProgram/')[1];
-        parentLoId = splitStringIntoArray(parentLoId, '/')[0];
-      } else if (window.location.href.includes('certification/')) {
-        parentLoId = splitStringIntoArray(window.location.href, 'certification/')[1];
-        parentLoId = splitStringIntoArray(parentLoId, '/')[0];
+      } else if (window.location.href.includes(`${LEARNING_PROGRAM}/`)) {
+        parentLoId = splitStringIntoArray(window.location.href, `${LEARNING_PROGRAM}/`)[1];
+        parentLoId = `${LEARNING_PROGRAM}:${splitStringIntoArray(parentLoId, '/')[0]}`;
+      } else if (window.location.href.includes(`${CERTIFICATION}/`)) {
+        parentLoId = splitStringIntoArray(window.location.href, `${CERTIFICATION}/`)[1];
+        parentLoId = `${CERTIFICATION}:${splitStringIntoArray(parentLoId, '/')[0]}`;
       }
       const parentDetails = parentLoName ? parentLoId + '::' + parentLoName : '';
       pushToBreadcrumbPath(parentDetails, training.id);

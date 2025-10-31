@@ -165,11 +165,22 @@
       },
       {
         "name": "Category source",
-        "ref": "widgetConfig.attributes.numItems",
+        "ref": "widgetConfig.attributes.source",
         "description": "Number of items to display",
         "type": "CATALOGS|PRODUCTS|ROLES",
         "default": "CATALOGS",
         "mandatory": true
+      },
+      {
+        "name": "Selected catalogs",
+        "ref": "widgetConfig.attributes.sourceIds",
+        "description": "Number of items to display",
+        "type": "autocomplete",
+        "default": "",
+        "mandatory": true,
+        "multiSelect": "true",
+        "emptyText": "Select (up to 25)",
+        "dataSource": "catalog"
       }
     ]
   }

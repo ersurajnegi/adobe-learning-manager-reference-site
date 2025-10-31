@@ -1,3 +1,5 @@
 #base=js
 
 alm-widget-dialog.js
+alm-autocomplete.js
+alm-autocomplete-datasources.js

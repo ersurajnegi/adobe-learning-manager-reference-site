@@ -95,9 +95,10 @@ public class ALMWidgetDatasource extends SlingAllMethodsServlet {
       String type = option.getType();
       String name = "./" + option.getRef();
       String value = "", emptyText = "";
+      String[] values = null;
       String fieldLabel = option.getName();
       boolean hideOption = option.getHidden();
-
+      boolean multiSelect = option.getMultiSelect();
       boolean required = option.getMandatory();
       if (hideOption) {
         value = option.getDefaultValue();
@@ -107,7 +108,16 @@ public class ALMWidgetDatasource extends SlingAllMethodsServlet {
         // Get value from JCR, or use default value if not present
         Object propertyValue = map.get(option.getRef());
         if (propertyValue != null) {
-          value = propertyValue.toString();
+          // Handle array values for multiSelect scenarios
+          if (propertyValue instanceof String[]) {
+            values = (String[]) propertyValue;
+            // For single value fields, take first element
+            if (values.length > 0) {
+              value = values[0];
+            }
+          } else {
+            value = propertyValue.toString();
+          }
         } else {
           // Property doesn't exist - use default value if available
           value = option.getDefaultValue() != null ? option.getDefaultValue() : "";
@@ -158,11 +168,29 @@ public class ALMWidgetDatasource extends SlingAllMethodsServlet {
                   hideOption));
           break;
 
+        case "autocomplete":
+          emptyText = option.getEmptyText();
+          String dataSource = option.getDataSource();
+          resourceList.add(
+              createAutocompleteResource(
+                  request,
+                  name,
+                  multiSelect ? values : new String[]{value},
+                  emptyText,
+                  required,
+                  fieldLabel,
+                  hide,
+                  itemType,
+                  hideOption,
+                  multiSelect,
+                  dataSource));
+          break;
+
         default:
-          String[] values = type.split("\\|");
+          String[] dropdownValues = type.split("\\|");
           resourceList.add(
               createDropdownResource(
-                  request, name, required, fieldLabel, hide, values, itemType, hideOption));
+                  request, name, required, fieldLabel, hide, dropdownValues, itemType, hideOption));
           break;
       }
     }
@@ -304,6 +332,85 @@ public class ALMWidgetDatasource extends SlingAllMethodsServlet {
         vm.put("labelId", "hideOption");
       }
     }
+    return wrapper;
+  }
+
+  private Resource createAutocompleteResource(
+      SlingHttpServletRequest request,
+      String name,
+      String[] values,
+      String emptyText,
+      boolean required,
+      String fieldLabel,
+      boolean hide,
+      String itemType,
+      boolean hideOption,
+      boolean multiple,
+      String dataSource) {
+    // Use textfield as a reliable base - can be enhanced with custom JS later
+    String resourceType = "granite/ui/components/coral/foundation/form/textfield";
+    ValueMap vm = new ValueMapDecorator(new HashMap<String, Object>());
+    
+    // Create base resource with empty ValueMap
+    Resource res = new ValueMapResource(request.getResourceResolver(), "", resourceType, vm);
+    
+    // Wrap resource to add granite:data child node
+    Resource wrapper = new ValueMapResourceWrapper(res, resourceType) {
+      @Override
+      public Resource getChild(String relPath) {
+        if ("granite:data".equals(relPath)) {
+          // Create the granite:data child node with data attributes
+          ValueMap dataVm = new ValueMapDecorator(new HashMap<String, Object>());
+          dataVm.put("autocomplete-multiple", String.valueOf(multiple));
+          
+          if (dataSource != null && !dataSource.isEmpty()) {
+            dataVm.put("autocomplete-source", dataSource);
+          }
+          
+          return new ValueMapResource(
+              request.getResourceResolver(),
+              "granite:data",
+              JcrConstants.NT_UNSTRUCTURED,
+              dataVm);
+        }
+        return super.getChild(relPath);
+      }
+    };
+    
+    // Get ValueMap from wrapper and set properties
+    ValueMap valueMap = wrapper.adaptTo(ValueMap.class);
+    if (valueMap != null) {
+      valueMap.put("name", name);
+      valueMap.put("granite:class", "alm-autocomplete-field");
+      
+      // Handle emptyText safely
+      if (emptyText != null && !emptyText.isEmpty()) {
+        valueMap.put("emptyText", emptyText);
+      }
+      
+      // For textfield, use first value or join multiple values
+      String value = "";
+      if (values != null && values.length > 0) {
+        if (multiple && values.length > 1) {
+          // Join multiple values with comma for display
+          value = String.join(", ", values);
+        } else if (values[0] != null) {
+          value = values[0];
+        }
+      }
+      valueMap.put("value", value);
+      
+      valueMap.put("required", required);
+      valueMap.put("renderHidden", hide);
+      valueMap.put("fieldLabel", fieldLabel);
+      valueMap.put("granite:itemtype", itemType);
+      
+      if (hideOption) {
+        valueMap.put("labelId", "hideOption");
+        valueMap.put("granite:rel", "hideOption");
+      }
+    }
+    
     return wrapper;
   }
 

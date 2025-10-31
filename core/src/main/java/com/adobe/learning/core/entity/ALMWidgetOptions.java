@@ -24,9 +24,12 @@ public class ALMWidgetOptions {
 
   @SerializedName(value = "default")
   private String defaultValue;
+  private String emptyText;
+  private String dataSource;
 
   private boolean mandatory;
   private boolean hidden;
+  private boolean multiSelect;
 
   public ALMWidgetOptions() {}
 
@@ -92,5 +95,29 @@ public class ALMWidgetOptions {
 
   public void setHidden(boolean hidden) {
     this.hidden = hidden;
+  }
+
+  public boolean getMultiSelect() {
+    return multiSelect;
+  }
+
+  public void setMultiSelect(boolean multiSelect) {
+    this.multiSelect = multiSelect;
+  }
+
+  public String getEmptyText() {
+    return emptyText;
+  }
+
+  public void setEmptyText(String emptyText) {
+    this.emptyText = emptyText;
+  }
+
+  public String getDataSource() {
+    return dataSource;
+  }
+
+  public void setDataSource(String dataSource) {
+    this.dataSource = dataSource;
   }
 }

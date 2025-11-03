@@ -30,6 +30,7 @@ import { useUserContext } from '../../../contextProviders/userContextProvider';
 import ALMNoAccessContainer from '../ALMNoAccessContainer/ALMNoAccessContainer';
 import ALMWidgetInspectMode from '../ALMWidgetInspectMode/ALMWidgetInspectMode';
 import { ALMWidgetLoader } from '../ALMWidgetLoader';
+import { isPrimeLearningObject } from '../../../utils/widgets/utils';
 
 const ALMCoursePathWidget: React.FC<{
   widget: any;
@@ -124,7 +125,10 @@ const ALMCoursePathWidget: React.FC<{
     return (
       <div className={styles.stripCardContainerRow}>
         <ul className={styles.cardRow}>
-          {items.map((item: any, idx: number) => {
+          {items.map((element: any, idx: number) => {
+            const item = isPrimeLearningObject(element.learningObject)
+            ? (element.learningObject as PrimeLearningObject)
+            : element;
             return (
               <li key={`${item.id}_${widget.widgetRef}`} data-index={idx}>
                 <div className={`${styles.loCard} ${styles.catalogCard}`}>

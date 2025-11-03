@@ -66,6 +66,11 @@ const widgetRegistry = WidgetRegistryImpl.getInstance();
 // Register default widgets
 widgetRegistry.registerWidget(WidgetType.CATEGORY, ALMCategoryWidget as WidgetComponentType);
 widgetRegistry.registerWidget(WidgetType.COURSES_AND_PATHS, ALMCoursePathWidget as WidgetComponentType);
+widgetRegistry.registerWidget(WidgetType.ADMIN_RECO, ALMCoursePathWidget as WidgetComponentType);
+widgetRegistry.registerWidget(WidgetType.TRENDING_RECO, ALMCoursePathWidget as WidgetComponentType);
+widgetRegistry.registerWidget(WidgetType.DISCOVERY_RECO, ALMCoursePathWidget as WidgetComponentType);
+widgetRegistry.registerWidget(WidgetType.BOOKMARKS, ALMCoursePathWidget as WidgetComponentType);
+widgetRegistry.registerWidget(WidgetType.AOI_RECO, ALMCoursePathWidget as WidgetComponentType);
 widgetRegistry.registerWidget(WidgetType.CALENDAR, CalendarWidget as WidgetComponentType);
 widgetRegistry.registerWidget(WidgetType.COMPLIANCE, ALMCompliance as WidgetComponentType);
 widgetRegistry.registerWidget(WidgetType.SOCIAL, ALMSocialLearning as WidgetComponentType);

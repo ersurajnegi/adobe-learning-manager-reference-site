@@ -19,6 +19,7 @@ import {
   PRLCriteria,
   PRLCriteriaAttributes,
   WidgetTrainingFilters,
+  WidgetRecommendationFilters,
   CategoryWidgetFilters,
 } from '..';
 import store from '../../store/APIStore';
@@ -76,6 +77,7 @@ export const DEFAULT_PAGE_LIMIT = 9;
 export const DEFUALT_LO_INCLUDE = 'instances,enrollment.loResourceGrades,skills.skillLevel.skill';
 const DEFAULT_SEARCH_INCLUDE =
   'model.instances.loResources.resources,model.instances.badge,model.supplementaryResources,model.enrollment.loResourceGrades,model.skills.skillLevel.skill';
+const DEFAULT_RECOMMENDATIONS_INCLUDE = 'learningObject.instances.loResources.resources,learningObject.skills.skillLevel.skill';
 const includeParams = 'products,roles,extensionOverrides,effectivenessData';
 class ALMCustomHooks implements ICustomHooks {
   primeApiURL = getALMConfig().primeApiURL;
@@ -169,7 +171,7 @@ class ALMCustomHooks implements ICustomHooks {
   }
 
   async getCoursePathWidgetTrainings(filters: WidgetTrainingFilters, pagination: PaginationParams) {
-    const { loIds, source, sourceDetails, learnerState, sort } = filters;
+    const { loIds, source, sourceDetails, learnerState, bookmarks, sort } = filters;
     const { cursor, offset, pageLimit } = pagination;
 
     const params: QueryParams = {};
@@ -207,6 +209,9 @@ class ALMCustomHooks implements ICustomHooks {
     if (learnerState && learnerState.length > 0) {
       body['filter.learnerState'] = learnerState;
     }
+    if (bookmarks) {
+      body['filter.bookmarks'] = bookmarks;
+    }
 
     // Set up params
     params['enforcedFields[learningObject]'] = includeParams;
@@ -235,6 +240,52 @@ class ALMCustomHooks implements ICustomHooks {
     const parsedResponse = JsonApiParse(response);
     return {
       trainings: parsedResponse.learningObjectList || [],
+      next: parsedResponse.links?.next || '',
+      meta: parsedResponse.meta,
+    };
+  }
+
+  async getCoursePathWidgetRecommendations(filters: WidgetRecommendationFilters, pagination: PaginationParams) {
+    const { sort, recommendationType } = filters;
+    const { cursor, offset, pageLimit } = pagination;
+
+    const params: QueryParams = {};
+
+    // Apply standard filters
+    params['filter.loTypes'] = [COURSE, LEARNING_PROGRAM, CERTIFICATION, 'jobAid'];
+    params['filter.ignoreEnhancedLP'] = false;
+
+    // Apply recommendation type
+    params['filter.recType'] = recommendationType;
+
+    // Set up params
+    params['enforcedFields[learningObject]'] = includeParams;
+    params['include'] = DEFAULT_RECOMMENDATIONS_INCLUDE;
+    if (sort) {
+      params['sort'] = sort;
+    }
+    params['page[limit]'] = pageLimit;
+
+    // Add pagination params
+    if (cursor) {
+      params['page[cursor]'] = cursor;
+    } else if (offset) {
+      params['page[offset]'] = offset;
+    }
+
+    const url = `${this.primeApiURL}recommendations`;
+    const response = await RestAdapter.post({
+      url,
+      params,
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/vnd.api+json;charset=UTF-8',
+      },
+    });
+
+    const parsedResponse = JsonApiParse(response);
+    return {
+      trainings: parsedResponse.recommendationList || [],
       next: parsedResponse.links?.next || '',
       meta: parsedResponse.meta,
     };

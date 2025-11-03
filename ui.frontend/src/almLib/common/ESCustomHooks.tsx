@@ -27,7 +27,7 @@ import AkamaiCustomHooksInstance from './AkamaiCustomHooks';
 import { default as ALMCustomHooksInstance, DEFAULT_PAGE_LIMIT } from './ALMCustomHooks';
 import APIServiceInstance from './APIService';
 import ICustomHooks from './ICustomHooks';
-import { PrimeCatalog, PrimeUserBadge, PrimeLearningObject, PaginationParams, WidgetTrainingFilters, CategoryWidgetFilters, PrimeUser } from '../models';
+import { PrimeCatalog, PrimeUserBadge, PrimeLearningObject, PaginationParams, WidgetTrainingFilters, CategoryWidgetFilters, PrimeUser, WidgetRecommendationFilters } from '../models';
 import { defaultCartValues } from '../utils/lo-utils';
 
 const headers = {
@@ -433,6 +433,16 @@ class ESCustomHooks implements ICustomHooks {
       next: parsedResponse.next || '',
       meta: {},
     };
+  }
+
+  async getCoursePathWidgetRecommendations(
+    filters: WidgetRecommendationFilters,
+    pagination: PaginationParams
+  ) {
+    if (isUserLoggedIn()) {
+      return ALMCustomHooksInstance.getCoursePathWidgetRecommendations(filters, pagination);
+    }
+    return null;
   }
 
   async getCategoryWidgetData(filters: CategoryWidgetFilters, pagination: PaginationParams) {

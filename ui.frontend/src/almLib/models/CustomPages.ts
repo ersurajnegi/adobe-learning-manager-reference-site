@@ -135,6 +135,12 @@ export interface WidgetTrainingFilters {
   };
   learnerState?: string[];
   sort: string;
+  bookmarks?: boolean;
+}
+
+export interface WidgetRecommendationFilters {
+  sort?: string;
+  recommendationType: string;
 }
 
 /**

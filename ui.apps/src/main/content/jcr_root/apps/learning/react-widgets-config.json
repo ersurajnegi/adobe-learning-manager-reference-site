@@ -183,5 +183,204 @@
         "dataSource": "catalog"
       }
     ]
+  },
+  {
+    "name": "Courses & Paths",
+    "ref": "com.adobe.captivateprime.courses.and.paths",
+    "widgetRef": "learning/components/coursesAndPaths",
+    "description": "Display selected courses and learning paths",
+    "type": "widget",
+    "options": [
+      {
+        "name": "Widget title",
+        "ref": "widgetConfig.attributes.title",
+        "description": "",
+        "type": "string",
+        "default": "",
+        "mandatory": true
+      },
+      {
+        "name": "Widget description",
+        "ref": "widgetConfig.attributes.description",
+        "description": "",
+        "type": "string",
+        "default": "",
+        "mandatory": false
+      },
+      {
+        "name": "Courses and paths to be shown in the widget",
+        "ref": "widgetConfig.attributes.loIds",
+        "description": "Select courses and learning paths",
+        "type": "string",
+        "default": "",
+        "mandatory": true,
+        "emptyText": "Add manually (up to 25)"
+      }
+    ]
+  },
+  {
+    "name": "Admin recommendation",
+    "ref": "com.adobe.captivateprime.lostrip.adminreco",
+    "widgetRef": "learning/components/adminRecommendation",
+    "description": "Display admin recommended courses and learning paths",
+    "type": "widget",
+    "options": [
+      {
+        "name": "Widget title",
+        "ref": "widgetConfig.attributes.title",
+        "description": "",
+        "type": "string",
+        "default": "",
+        "mandatory": true
+      },
+      {
+        "name": "Widget description",
+        "ref": "widgetConfig.attributes.description",
+        "description": "",
+        "type": "string",
+        "default": "",
+        "mandatory": false
+      },
+      {
+        "name": "Disable links",
+        "ref": "widgetConfig.attributes.disableLinks",
+        "description": "Disable navigation links in the widget",
+        "type": "boolean",
+        "default": false,
+        "mandatory": false
+      }
+    ]
+  },
+  {
+    "name": "Trending recommendations",
+    "ref": "com.adobe.captivateprime.lostrip.trending",
+    "widgetRef": "learning/components/trendingRecommendation",
+    "description": "Display trending courses and learning paths from your peer group",
+    "type": "widget",
+    "options": [
+      {
+        "name": "Widget title",
+        "ref": "widgetConfig.attributes.title",
+        "description": "",
+        "type": "string",
+        "default": "",
+        "mandatory": true
+      },
+      {
+        "name": "Widget description",
+        "ref": "widgetConfig.attributes.description",
+        "description": "",
+        "type": "string",
+        "default": "",
+        "mandatory": false
+      },
+      {
+        "name": "Disable links",
+        "ref": "widgetConfig.attributes.disableLinks",
+        "description": "Disable navigation links in the widget",
+        "type": "boolean",
+        "default": false,
+        "mandatory": false
+      }
+    ]
+  },
+  {
+    "name": "Bookmarks",
+    "ref": "com.adobe.captivateprime.lostrip.mybookmarks",
+    "widgetRef": "learning/components/bookmarks",
+    "description": "Display your bookmarked courses and learning paths",
+    "type": "widget",
+    "options": [
+      {
+        "name": "Widget title",
+        "ref": "widgetConfig.attributes.title",
+        "description": "",
+        "type": "string",
+        "default": "",
+        "mandatory": true
+      },
+      {
+        "name": "Widget description",
+        "ref": "widgetConfig.attributes.description",
+        "description": "",
+        "type": "string",
+        "default": "",
+        "mandatory": false
+      },
+      {
+        "name": "Disable links",
+        "ref": "widgetConfig.attributes.disableLinks",
+        "description": "Disable navigation links in the widget",
+        "type": "boolean",
+        "default": false,
+        "mandatory": false
+      }
+    ]
+  },
+  {
+    "name": "Area of Interest recommendations",
+    "ref": "com.adobe.captivateprime.lostrip.myinterest",
+    "widgetRef": "learning/components/aoiRecommendation",
+    "description": "Display recommendations based on your areas of interest and skills",
+    "type": "widget",
+    "options": [
+      {
+        "name": "Widget title",
+        "ref": "widgetConfig.attributes.title",
+        "description": "",
+        "type": "string",
+        "default": "",
+        "mandatory": true
+      },
+      {
+        "name": "Widget description",
+        "ref": "widgetConfig.attributes.description",
+        "description": "",
+        "type": "string",
+        "default": "",
+        "mandatory": false
+      },
+      {
+        "name": "Disable links",
+        "ref": "widgetConfig.attributes.disableLinks",
+        "description": "Disable navigation links in the widget",
+        "type": "boolean",
+        "default": false,
+        "mandatory": false
+      }
+    ]
+  },
+  {
+    "name": "Discovery recommendations",
+    "ref": "com.adobe.captivateprime.lostrip.discovery",
+    "widgetRef": "learning/components/discoveryRecommendation",
+    "description": "Display personalized content discovery recommendations",
+    "type": "widget",
+    "options": [
+      {
+        "name": "Widget title",
+        "ref": "widgetConfig.attributes.title",
+        "description": "",
+        "type": "string",
+        "default": "",
+        "mandatory": true
+      },
+      {
+        "name": "Widget description",
+        "ref": "widgetConfig.attributes.description",
+        "description": "",
+        "type": "string",
+        "default": "",
+        "mandatory": false
+      },
+      {
+        "name": "Disable links",
+        "ref": "widgetConfig.attributes.disableLinks",
+        "description": "Disable navigation links in the widget",
+        "type": "boolean",
+        "default": false,
+        "mandatory": false
+      }
+    ]
   }
 ]

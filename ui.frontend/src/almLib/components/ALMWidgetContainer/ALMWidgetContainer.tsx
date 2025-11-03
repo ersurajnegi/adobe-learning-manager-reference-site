@@ -5,6 +5,7 @@ import { widgetRegistry } from './widgetRegistry';
 import { WidgetType } from '../../utils/widgets/common';
 import { setIsCustomPage } from '../../utils/widgets/utils';
 import { Provider, lightTheme } from '@adobe/react-spectrum';
+import { handleCommaSeparatedValues } from './almWidgetUtils';
 
 export interface ALMWidgetProps {
   widgetId: string;
@@ -49,7 +50,7 @@ const ALMWidgetContainer: React.FC<ALMWidgetContainerProps> = ({ container, widg
     const componentProps: CustomWidget = {
       id: widgetProps.widgetId,
       widgetRef: widgetProps.widgetRef,
-      attributes: widgetProps.params || {},
+      attributes: handleCommaSeparatedValues(widgetProps.widgetRef, widgetProps.params || {}),
     }
 
     return (

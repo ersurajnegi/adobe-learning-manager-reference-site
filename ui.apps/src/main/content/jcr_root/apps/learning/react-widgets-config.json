@@ -166,7 +166,7 @@
       {
         "name": "Category source",
         "ref": "widgetConfig.attributes.source",
-        "description": "Number of items to display",
+        "description": "Type of category to display",
         "type": "CATALOGS|PRODUCTS|ROLES",
         "default": "CATALOGS",
         "mandatory": true
@@ -174,7 +174,7 @@
       {
         "name": "Selected catalogs",
         "ref": "widgetConfig.attributes.sourceIds",
-        "description": "Number of items to display",
+        "description": "Catalogs to display",
         "type": "autocomplete",
         "default": "",
         "mandatory": true,

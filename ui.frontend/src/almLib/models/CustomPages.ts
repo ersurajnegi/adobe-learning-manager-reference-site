@@ -1,5 +1,6 @@
 export interface BaseWidgetAttributes {
   title?: string;
+  description?: string;
   //common Attributes can come Here
   //widgetRef:string; //com.adobe.captivateprime.html
   isVisibleOnMobile?: boolean;

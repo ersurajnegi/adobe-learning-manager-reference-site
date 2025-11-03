@@ -5,6 +5,7 @@ import { WidgetType } from "../../utils/widgets/common";
  */
 const multiSelectConfig = {
   [WidgetType.COURSES_AND_PATHS.toString()]: ['loIds', 'sourceIds'],
+  [WidgetType.CATEGORY.toString()]: ['sourceIds'],
 };
 
 /**

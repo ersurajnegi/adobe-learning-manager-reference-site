@@ -60,7 +60,6 @@ export const isNonBlockingChecklistModule = (loResource: PrimeLearningObjectReso
 
 export const checkLoResourceForModuleLocking = (
   loResource: PrimeLearningObjectResource,
-  training: PrimeLearningObject,
   trainingInstance: PrimeLearningObjectInstance
 ) => {
   const loResourceId = loResource.id;
@@ -98,7 +97,7 @@ export const checkLoResourceForModuleLocking = (
       const prevResourceIds = prevResources.map(r => r.id);
 
       // To get the grades in correct order
-      const prevGrades = (training.enrollment?.loResourceGrades || []).filter(g =>
+      const prevGrades = (trainingInstance.enrollment?.loResourceGrades || []).filter(g =>
         prevResourceIds.some(id => g.id.includes(id))
       );
 

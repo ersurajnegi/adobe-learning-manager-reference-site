@@ -171,7 +171,7 @@ const PrimeModuleList: React.FC<{
     }
 
     if (training.isSubLoOrderEnforced) {
-      return checkLoResourceForModuleLocking(loResource, training, trainingInstance);
+      return checkLoResourceForModuleLocking(loResource, trainingInstance);
     }
 
     return false;

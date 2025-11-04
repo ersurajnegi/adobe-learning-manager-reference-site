@@ -1109,8 +1109,8 @@ const navigateToPageHandler = async (
       almObject.navigateToCustomPage(pageId);
     },
     TRAINING_OVERVIEW_PAGE: () => {
-      if (!trainingId) {
-        console.log('Navigation failed: trainingId is required for TRAINING_OVERVIEW_PAGE');
+      if (!trainingId || !instanceId) {
+        console.log('Navigation failed: Id is required for TRAINING_OVERVIEW_PAGE');
         return;
       }
       almObject.navigateToTrainingOverviewPage(trainingId, instanceId);

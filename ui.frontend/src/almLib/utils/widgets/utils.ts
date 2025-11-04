@@ -11,6 +11,7 @@ import {
   IThemeData,
   CARD_WIDTH,
   DEFAULT_MAX_CARDS,
+  PrimeEvent,
 } from './common';
 import {
   PrimeAccount,
@@ -18,7 +19,7 @@ import {
   PrimeLearningObjectInstance,
   PrimeUser,
 } from '../../models/PrimeModels';
-
+import { WidgetMap } from '../../models/CustomPages';
 import {
   GetAllCatalogGroupFilterLink,
   GetCatalogPageLink,
@@ -27,7 +28,13 @@ import {
   GetSkillsPageLink,
   SendLinkEvent,
 } from './base/EventHandlingBase';
-import { IsFlexibleWidth, getALMConfig, getWidgetConfig, getWindowObject } from '../global';
+import {
+  IsFlexibleWidth,
+  getALMConfig,
+  getWidgetConfig,
+  getWindowObject,
+  getALMAccount,
+} from '../global';
 import { RestAdapter } from '../restAdapter';
 import { GetTranslation, GetTranslationReplaced } from '../translationService';
 import { getALMObject, getALMUser } from '../global';
@@ -1036,4 +1043,106 @@ export const extractTextFromReactNode = (node: ReactNode): string => {
     }
   }
   return '';
+};
+const isWidgetValid = (widgetId: string, widgets: WidgetMap): boolean => {
+  if (!widgetId || !widgets) {
+    return false;
+  }
+  return Object.values(widgets).some(widget => widget.id === widgetId);
+};
+const dispatchALMConfigEvent = async (): Promise<void> => {
+  const userResponse = await getALMUser();
+  const userId = userResponse?.user?.id;
+  const accountResponse = await getALMAccount();
+  const accountId = accountResponse?.id;
+  const { nativeExtensionToken, primeApiURL, locale } = getALMConfig();
+  const configEvent = new CustomEvent(PrimeEvent.ALM_EB_SENT_CONFIG, {
+    detail: {
+      ALM_token: nativeExtensionToken,
+      ALM_primeApiUrl: primeApiURL,
+      ALM_locale: locale,
+      ALM_userId: userId,
+      ALM_accountId: accountId,
+    },
+  });
+  document.dispatchEvent(configEvent);
+};
+export const setupALMConfigEventListener = (widgets: WidgetMap): (() => void) => {
+  const handleGetConfigRequest = (event: Event) => {
+    const customEvent = event as CustomEvent;
+    const widgetId = customEvent.detail?.widgetId;
+
+    if (!isWidgetValid(widgetId, widgets)) {
+      return;
+    }
+    dispatchALMConfigEvent();
+  };
+
+  document.addEventListener(PrimeEvent.ALM_EB_GET_CONFIG, handleGetConfigRequest as EventListener);
+
+  return () => {
+    document.removeEventListener(
+      PrimeEvent.ALM_EB_GET_CONFIG,
+      handleGetConfigRequest as EventListener
+    );
+  };
+};
+
+const navigateToPageHandler = async (
+  navigateToPage: string,
+  pageId?: string,
+  trainingId?: string,
+  instanceId?: string
+) => {
+  const almObject = getALMObject();
+  const pageType = navigateToPage?.toLowerCase();
+
+  const navigationMap: Record<string, () => void> = {
+    mylearning: () => almObject.navigateToMyLearningPage(),
+    catalog: () => almObject.navigateToCatalogPage(),
+    skills: () => almObject.navigateToSkillsPage(),
+    home: () => almObject.navigateToHomePage(),
+    custompage: () => {
+      if (pageId) {
+        almObject.navigateToCustomPage(pageId);
+      }
+    },
+    trainingoverviewpage: () => {
+      if (trainingId) {
+        almObject.navigateToTrainingOverviewPage(trainingId, instanceId);
+      }
+    },
+    instancepage: () => {
+      if (trainingId) {
+        almObject.navigateToInstancePage(trainingId);
+      }
+    },
+  };
+
+  const navigateAction = navigationMap[pageType];
+  if (navigateAction) {
+    navigateAction();
+  }
+};
+
+export const setupHTMLWidgetNavigationListener = (widgets: WidgetMap): (() => void) => {
+  const handleNavigationRequest = (event: Event) => {
+    const customEvent = event as CustomEvent;
+    const { widgetId, navigateToPage, pageId, trainingId, instanceId } = customEvent.detail || {};
+
+    if (!isWidgetValid(widgetId, widgets)) {
+      return;
+    }
+
+    navigateToPageHandler(navigateToPage, pageId, trainingId, instanceId);
+  };
+
+  document.addEventListener(PrimeEvent.ALM_EB_NAVIGATE, handleNavigationRequest as EventListener);
+
+  return () => {
+    document.removeEventListener(
+      PrimeEvent.ALM_EB_NAVIGATE,
+      handleNavigationRequest as EventListener
+    );
+  };
 };

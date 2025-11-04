@@ -1055,8 +1055,7 @@ const isWidgetValid = (widgetId: string, widgets: WidgetMap): boolean => {
 const dispatchALMConfigEvent = async (): Promise<void> => {
   const userResponse = await getALMUser();
   const userId = userResponse?.user?.id;
-  const accountResponse = await getALMAccount();
-  const accountId = accountResponse?.id;
+  const accountId = userResponse?.user?.account?.id;
   const { nativeExtensionToken, primeApiURL, locale } = getALMConfig();
   const configEvent = new CustomEvent(PrimeEvent.ALM_EB_SENT_CONFIG, {
     detail: {
@@ -1097,31 +1096,35 @@ const navigateToPageHandler = async (
   instanceId?: string
 ) => {
   const almObject = getALMObject();
-  const pageType = navigateToPage?.toLowerCase();
-
   const navigationMap: Record<string, () => void> = {
-    mylearning: () => almObject.navigateToMyLearningPage(),
-    catalog: () => almObject.navigateToCatalogPage(),
-    skills: () => almObject.navigateToSkillsPage(),
-    home: () => almObject.navigateToHomePage(),
-    custompage: () => {
-      if (pageId) {
-        almObject.navigateToCustomPage(pageId);
+    MYLEARNING: () => almObject.navigateToMyLearningPage(),
+    CATALOG: () => almObject.navigateToCatalogPage(),
+    SKILLS: () => almObject.navigateToSkillsPage(),
+    HOME: () => almObject.navigateToHomePage(),
+    CUSTOM_PAGE: () => {
+      if (!pageId) {
+        console.log('Navigation failed: pageId is required for CUSTOM_PAGE');
+        return;
       }
+      almObject.navigateToCustomPage(pageId);
     },
-    trainingoverviewpage: () => {
-      if (trainingId) {
-        almObject.navigateToTrainingOverviewPage(trainingId, instanceId);
+    TRAINING_OVERVIEW_PAGE: () => {
+      if (!trainingId) {
+        console.log('Navigation failed: trainingId is required for TRAINING_OVERVIEW_PAGE');
+        return;
       }
+      almObject.navigateToTrainingOverviewPage(trainingId, instanceId);
     },
-    instancepage: () => {
-      if (trainingId) {
-        almObject.navigateToInstancePage(trainingId);
+    INSTANCE_PAGE: () => {
+      if (!trainingId) {
+        console.log('Navigation failed: trainingId is required for INSTANCE_PAGE');
+        return;
       }
+      almObject.navigateToInstancePage(trainingId);
     },
   };
 
-  const navigateAction = navigationMap[pageType];
+  const navigateAction = navigationMap[navigateToPage];
   if (navigateAction) {
     navigateAction();
   }

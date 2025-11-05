@@ -184,7 +184,6 @@ governing permissions and limitations under the License.
 
 .instanceLabel {
   vertical-align: sub;
-  padding-right: 8px;
   font-weight: var(--prime-font-weight-600);
   color: var(--prime-color-neutral-1);
 }
@@ -205,13 +204,14 @@ governing permissions and limitations under the License.
 .instanceSelectDropdown {
   display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .isEnrolled {
   align-items: center;
   display: flex;
   gap: 5px;
-  padding-left: 12px;
 }
 
 .isEnrolled svg {

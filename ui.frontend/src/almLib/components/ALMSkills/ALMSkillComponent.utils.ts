@@ -27,7 +27,7 @@ export const getExternalSkillFrameCss = (element: any) => {
   return `
     ${getCssFromParentFrame(':root {')}
     ${getCssFromParentFrame('@font-face', true)}
-    ${(getCssFromParentFrame('@import'), true)}
+    ${getCssFromParentFrame('@import', true)}
 
     canvas {
       display: block;
@@ -107,13 +107,25 @@ export const getExternalSkillFrameCss = (element: any) => {
 
     .${element.closeButton} {
       background: transparent;
-      cursor: auto;
+      cursor: pointer;
       border: none;
-      width: 14px;
+      width: 24px;
+      height: 24px;
+      min-width: 24px;
+      min-height: 24px;
       padding: 0;
       align-items: center;
+      justify-content: center;
       display: flex;
-      margin: 1px 0 0 10px;
+      margin-left: 10px;
+      outline: none;
+    }
+    .${element.closeButton} svg {
+      width: 14px;
+      height: 14px;
+      display: block;
+      pointer-events: none;
+      fill: currentColor;
     }
 
     .${element.closeButton}:hover {

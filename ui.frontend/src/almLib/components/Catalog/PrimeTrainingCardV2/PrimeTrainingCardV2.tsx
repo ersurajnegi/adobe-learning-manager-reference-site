@@ -829,7 +829,7 @@ const PrimeTrainingCardV2: React.FC<{
 
     let resourceLocation = '';
     if (training.loType === JOBAID) {
-      !enrollment && (await handleEnroll());
+      !enrollment && (await handleJobAidEnroll());
       resourceLocation = (await fetchJobAidResource(training)) || '';
       openJobAid(training, resourceLocation);
       return;

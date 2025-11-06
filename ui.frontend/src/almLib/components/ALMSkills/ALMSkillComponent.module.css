@@ -341,6 +341,9 @@ governing permissions and limitations under the License.
   .arrowUp {
     margin: 40px 0 0 70px;
   }
+  .skillInput {
+    font-size: var(--prime-font-size-16);
+  }
 }
 
 @media (min-width: 767px) {

@@ -9,6 +9,7 @@ import ALMCoursePathWidget from '../CustomPages/ALMCoursePathWidget/ALMCoursePat
 import { ALMSocialLearning } from '../Widgets/ALMSocialLearningWidget';
 import CalendarWidget from '../CalendarWidget/CalendarWidget';
 import { ALMLeaderboard } from '../Widgets/ALMLeaderboard';
+import ALMRecommendationsWidget from '../CustomPages/ALMRecommendationsWidget';
 
 /**
  * Props interface for widget components
@@ -82,4 +83,5 @@ widgetRegistry.registerWidget(WidgetType.COMPLIANCE, ALMCompliance as WidgetComp
 widgetRegistry.registerWidget(WidgetType.SOCIAL, ALMSocialLearning as WidgetComponentType);
 widgetRegistry.registerWidget(WidgetType.MYLEARNING, ALMCoursePathWidget as WidgetComponentType);
 widgetRegistry.registerWidget(WidgetType.LEADERBOARD, ALMLeaderboard as WidgetComponentType);
+widgetRegistry.registerWidget(WidgetType.RECOMMENDATIONS, ALMRecommendationsWidget as WidgetComponentType);
 export { widgetRegistry };

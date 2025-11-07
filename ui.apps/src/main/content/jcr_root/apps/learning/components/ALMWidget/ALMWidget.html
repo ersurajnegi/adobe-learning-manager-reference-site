@@ -1,7 +1,8 @@
 <sly data-sly-use.widgetModel="com.adobe.learning.core.models.ALMWidgetModel">
   <sly data-sly-test="${widgetModel.hasWidgetConfig}">
     <div class="alm-widget-container" 
-         data-widget-props='${widgetModel.widgetConfigs @ context="unsafe"}'>
+         data-widget-props='${widgetModel.widgetConfigs @ context="unsafe"}'
+         style="margin: calc(var(--prime-layout-gutter-space, 10px) * 2) 0">
     </div>
   </sly>
   <sly data-sly-test="${!widgetModel.hasWidgetConfig}">

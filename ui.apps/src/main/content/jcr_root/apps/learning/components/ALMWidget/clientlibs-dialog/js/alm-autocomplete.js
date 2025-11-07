@@ -24,8 +24,8 @@ governing permissions and limitations under the License.
 
     const AUTOCOMPLETE_FIELD_CLASS = 'alm-autocomplete-field';
     const AUTOCOMPLETE_WRAPPER_CLASS = 'alm-autocomplete-wrapper';
-    const AUTOCOMPLETE_TAGS_CLASS = 'alm-autocomplete-tags';
-    const AUTOCOMPLETE_TAG_CLASS = 'alm-autocomplete-tag';
+    const AUTOCOMPLETE_SELECTION_LIST_CLASS = 'alm-selection-list';
+    const AUTOCOMPLETE_SELECTION_ITEM_CLASS = 'alm-selection-item';
     const AUTOCOMPLETE_LIST_CLASS = 'alm-autocomplete-list';
     const AUTOCOMPLETE_ITEM_CLASS = 'alm-autocomplete-item';
     const AUTOCOMPLETE_ACTIVE_CLASS = 'is-active';
@@ -84,10 +84,12 @@ governing permissions and limitations under the License.
     function AutocompleteField($field) {
         this.$field = $field;
         this.$wrapper = null;
-        this.$tagsContainer = null;
+        this.$fieldContainer = null;
+        this.$selectionListContainer = null;
         this.$list = null;
         this.suggestions = [];
         this.selectedItems = {}; // Store both value and text: { value: text }
+        this.selectedOrder = []; // Maintain order of selections
         this.currentFocus = -1;
         this.isMultiple = $field.data('autocomplete-multiple') === true || $field.data('autocomplete-multiple') === 'true';
         this.dataSourceName = $field.data('autocomplete-source') || 'default';
@@ -95,6 +97,7 @@ governing permissions and limitations under the License.
         this.originalValue = $field.val() || '';
         this.isOpen = false;
         this.hiddenInput = null;
+        this.draggedItem = null;
         
         this.init();
     }
@@ -106,13 +109,17 @@ governing permissions and limitations under the License.
             }
 
             this.$field.data('autocomplete-initialized', true);
+            
+            // Expose only the clear method (bound to this instance) for external use
+            this.$field.data('autocomplete-clear', this.clear.bind(this));
+            
             this.createWrapper();
             this.parseExistingValues();
             this.bindEvents();
             
             // Initialize display for multi-select
             if (this.isMultiple) {
-                this.updateTags();
+                this.updateSelectionList();
                 this.updateHiddenInput();
                 this.updateFieldDisplay();
             }
@@ -130,19 +137,94 @@ governing permissions and limitations under the License.
                 // Store with placeholder text (will be updated when suggestions load)
                 values.forEach(function(value) {
                     self.selectedItems[value] = value; // Use value as text initially
+                    self.selectedOrder.push(value); // Maintain order
                 });
+                
+                // Defer initialization with timeout to ensure dialog content is fully loaded
+                // This ensures the source field and other dialog elements are populated
+                if (values.length > 0) {
+                    setTimeout(function() {
+                        self.initializeSelectedText();
+                    }, 200);
+                }
             }
+        },
+
+        initializeSelectedText: function() {
+            const self = this;
+            
+            // Check if this is category datasource and source is CATALOGS
+            // For catalogs, use optimized API call with specific IDs
+            if (this.dataSourceName === 'category') {
+                const $sourceField = $('.cp-dialog-form-rel [name="./widgetConfig.attributes.source"]');
+                const source = $sourceField.val();
+                
+                // Use optimized fetch for catalogs
+                if (source !== 'ROLES' && source !== 'PRODUCTS' && 
+                    window.ALM && window.ALM.ALMWidget && 
+                    window.ALM.ALMWidget.Autocomplete && 
+                    window.ALM.ALMWidget.Autocomplete.fetchCatalogsByIds) {
+                    
+                    // Get array of selected IDs
+                    const catalogIds = Object.keys(this.selectedItems);
+                    
+                    if (catalogIds.length > 0) {
+                        // Fetch catalogs by IDs
+                        window.ALM.ALMWidget.Autocomplete.fetchCatalogsByIds(catalogIds, function(suggestions) {
+                            // Update selectedItems with proper text from API
+                            suggestions.forEach(function(suggestion) {
+                                if (self.selectedItems.hasOwnProperty(suggestion.value)) {
+                                    self.selectedItems[suggestion.value] = suggestion.text;
+                                }
+                            });
+                            
+                            // Re-render selection list with proper text for multi-select
+                            if (self.isMultiple) {
+                                self.updateSelectionList();
+                            } else if (Object.keys(self.selectedItems).length > 0) {
+                                // For single select, update the field display
+                                const firstValue = Object.keys(self.selectedItems)[0];
+                                self.$field.val(self.selectedItems[firstValue]);
+                            }
+                        });
+                        return; // Exit early for catalog-specific handling
+                    }
+                }
+            }
+            
+            // Default behavior: Fetch with empty query to get all items (will use cache if available for roles/products)
+            this.dataSource('', function(suggestions) {
+                // Update selectedItems with proper text from datasource
+                suggestions.forEach(function(suggestion) {
+                    if (self.selectedItems.hasOwnProperty(suggestion.value)) {
+                        self.selectedItems[suggestion.value] = suggestion.text;
+                    }
+                });
+                
+                // Re-render selection list with proper text for multi-select
+                if (self.isMultiple) {
+                    self.updateSelectionList();
+                } else if (Object.keys(self.selectedItems).length > 0) {
+                    // For single select, update the field display
+                    const firstValue = Object.keys(self.selectedItems)[0];
+                    self.$field.val(self.selectedItems[firstValue]);
+                }
+            });
         },
 
         createWrapper: function() {
             const self = this;
             
-            // DON'T wrap the field - this preserves Coral UI structure
-            // Use the existing coral-Form-fieldwrapper as container
-            this.$wrapper = this.$field.closest('.coral-Form-fieldwrapper');
+            // Create a positioning container for field + dropdown
+            const $fieldContainer = $('<div class="alm-field-container"></div>');
+            this.$field.wrap($fieldContainer);
+            this.$fieldContainer = this.$field.parent('.alm-field-container');
+            
+            // Get the outer wrapper for context
+            this.$wrapper = this.$fieldContainer.closest('.coral-Form-fieldwrapper');
             if (this.$wrapper.length === 0) {
                 // Fallback if field is not in a fieldwrapper
-                this.$wrapper = this.$field.parent();
+                this.$wrapper = this.$fieldContainer.parent();
             }
             
             // Add class to wrapper for styling
@@ -152,31 +234,30 @@ governing permissions and limitations under the License.
             this.$field.attr('autocomplete', 'off');
             this.$field.attr('data-force-selection', 'true');
             
-            // For multi-select, create tags container after the field
+            // For multi-select, create hidden input for form submission
             if (this.isMultiple) {
-                this.$tagsContainer = $('<div class="' + AUTOCOMPLETE_TAGS_CLASS + '"></div>');
-                this.$field.after(this.$tagsContainer);
-                
-                // Create hidden input for form submission
                 // Use a different name to avoid conflicts
                 const fieldName = this.$field.attr('name');
                 this.hiddenInput = $('<input type="hidden" />');
                 this.hiddenInput.attr('name', fieldName);
-                this.$tagsContainer.after(this.hiddenInput);
+                this.$fieldContainer.after(this.hiddenInput);
                 
                 // Keep name on visible field but add suffix so it doesn't submit
                 // This ensures widget selection logic still works
                 this.$field.attr('name', fieldName + '_display');
             }
             
-            // Create suggestion list positioned relative to field
+            // Create suggestion dropdown list positioned relative to field container
             this.$list = $('<div class="' + AUTOCOMPLETE_LIST_CLASS + '" role="listbox"></div>');
+            this.$fieldContainer.append(this.$list);
             
-            // Insert list after tags (if multi-select) or after field
-            if (this.isMultiple && this.$tagsContainer) {
-                this.$tagsContainer.after(this.$list);
-            } else {
-                this.$field.after(this.$list);
+            // For multi-select, create sortable selection list below field container
+            if (this.isMultiple) {
+                this.$selectionListContainer = $('<div class="' + AUTOCOMPLETE_SELECTION_LIST_CLASS + '"></div>');
+                this.$fieldContainer.after(this.$selectionListContainer);
+                
+                // Bind drag events for sortable list
+                this.bindDragEvents();
             }
             
             // Add styles
@@ -192,45 +273,83 @@ governing permissions and limitations under the License.
                         position: relative;
                     }
                     
+                    .alm-field-container {
+                        position: relative;
+                        display: block;
+                    }
+                    
                     .${AUTOCOMPLETE_WRAPPER_CLASS}.${AUTOCOMPLETE_OPEN_CLASS} .${AUTOCOMPLETE_FIELD_CLASS} {
                         border-bottom-left-radius: 0;
                         border-bottom-right-radius: 0;
                     }
                     
-                    .${AUTOCOMPLETE_TAGS_CLASS} {
-                        display: flex;
-                        flex-wrap: wrap;
-                        gap: 6px;
+                    .${AUTOCOMPLETE_SELECTION_LIST_CLASS} {
                         margin-top: 8px;
-                        margin-bottom: 4px;
-                        min-height: 0;
+                        border: 1px solid #ccc;
+                        border-radius: 4px;
+                        max-height: 250px;
+                        overflow-y: auto;
+                        background: #fff;
+                        clear: both;
+                        transition: margin-top 0.2s ease;
                     }
                     
-                    .${AUTOCOMPLETE_TAG_CLASS} {
-                        display: inline-flex;
+                    .${AUTOCOMPLETE_SELECTION_ITEM_CLASS} {
+                        display: flex;
                         align-items: center;
-                        gap: 6px;
-                        padding: 4px 8px;
+                        padding: 10px;
+                        border-bottom: 1px solid #eee;
+                        cursor: move;
+                        background: #fff;
+                        transition: background-color 0.2s;
+                    }
+                    
+                    .${AUTOCOMPLETE_SELECTION_ITEM_CLASS}:last-child {
+                        border-bottom: none;
+                    }
+                    
+                    .${AUTOCOMPLETE_SELECTION_ITEM_CLASS}:hover {
+                        background-color: #f5f5f5;
+                    }
+                    
+                    .${AUTOCOMPLETE_SELECTION_ITEM_CLASS}.dragging {
+                        opacity: 0.5;
                         background-color: #e0e0e0;
-                        border-radius: 3px;
-                        font-size: 13px;
-                        line-height: 1.4;
                     }
                     
-                    .${AUTOCOMPLETE_TAG_CLASS}:hover {
-                        background-color: #d0d0d0;
+                    .${AUTOCOMPLETE_SELECTION_ITEM_CLASS}.drag-over {
+                        border-top: 2px solid #0070d2;
                     }
                     
-                    .${AUTOCOMPLETE_TAG_CLASS}-remove {
-                        cursor: pointer;
-                        font-weight: bold;
-                        color: #666;
-                        margin-left: 4px;
+                    .alm-drag-handle {
+                        margin-right: 10px;
+                        cursor: grab;
+                        color: #999;
                         font-size: 16px;
+                        user-select: none;
+                    }
+                    
+                    .alm-drag-handle:active {
+                        cursor: grabbing;
+                    }
+                    
+                    .alm-selection-text {
+                        flex: 1;
+                        font-size: 14px;
+                        color: #333;
+                    }
+                    
+                    .alm-remove-btn {
+                        cursor: pointer;
+                        padding: 2px 8px;
+                        background: none;
+                        border: none;
+                        font-size: 20px;
+                        color: #666;
                         line-height: 1;
                     }
                     
-                    .${AUTOCOMPLETE_TAG_CLASS}-remove:hover {
+                    .alm-remove-btn:hover {
                         color: #d00;
                     }
                     
@@ -348,6 +467,72 @@ governing permissions and limitations under the License.
             });
         },
 
+        bindDragEvents: function() {
+            const self = this;
+            
+            // Use event delegation since list items are dynamically created
+            this.$selectionListContainer.on('dragstart', '.' + AUTOCOMPLETE_SELECTION_ITEM_CLASS, function(e) {
+                self.draggedItem = this;
+                $(this).addClass('dragging');
+                e.originalEvent.dataTransfer.effectAllowed = 'move';
+                e.originalEvent.dataTransfer.setData('text/html', this.innerHTML);
+            });
+            
+            this.$selectionListContainer.on('dragend', '.' + AUTOCOMPLETE_SELECTION_ITEM_CLASS, function(e) {
+                $(this).removeClass('dragging');
+                self.$selectionListContainer.find('.' + AUTOCOMPLETE_SELECTION_ITEM_CLASS).removeClass('drag-over');
+                self.draggedItem = null;
+            });
+            
+            this.$selectionListContainer.on('dragover', '.' + AUTOCOMPLETE_SELECTION_ITEM_CLASS, function(e) {
+                e.preventDefault();
+                e.originalEvent.dataTransfer.dropEffect = 'move';
+                
+                if (self.draggedItem && this !== self.draggedItem) {
+                    // Remove drag-over from all items
+                    self.$selectionListContainer.find('.' + AUTOCOMPLETE_SELECTION_ITEM_CLASS).removeClass('drag-over');
+                    $(this).addClass('drag-over');
+                }
+                return false;
+            });
+            
+            this.$selectionListContainer.on('dragleave', '.' + AUTOCOMPLETE_SELECTION_ITEM_CLASS, function(e) {
+                $(this).removeClass('drag-over');
+            });
+            
+            this.$selectionListContainer.on('drop', '.' + AUTOCOMPLETE_SELECTION_ITEM_CLASS, function(e) {
+                e.stopPropagation();
+                e.preventDefault();
+                
+                if (self.draggedItem && this !== self.draggedItem) {
+                    // Get the values
+                    const draggedValue = $(self.draggedItem).attr('data-value');
+                    const targetValue = $(this).attr('data-value');
+                    
+                    // Reorder in selectedOrder array
+                    const draggedIndex = self.selectedOrder.indexOf(draggedValue);
+                    const targetIndex = self.selectedOrder.indexOf(targetValue);
+                    
+                    if (draggedIndex > -1 && targetIndex > -1) {
+                        // Remove from old position
+                        self.selectedOrder.splice(draggedIndex, 1);
+                        
+                        // Insert at new position
+                        const newTargetIndex = self.selectedOrder.indexOf(targetValue);
+                        self.selectedOrder.splice(newTargetIndex, 0, draggedValue);
+                        
+                        // Re-render the list
+                        self.updateSelectionList();
+                        self.updateHiddenInput();
+                        self.$field.trigger('change');
+                    }
+                }
+                
+                $(this).removeClass('drag-over');
+                return false;
+            });
+        },
+
         handleInput: function(e) {
             const query = this.$field.val().trim();
             
@@ -371,8 +556,26 @@ governing permissions and limitations under the License.
         },
 
         handleBlur: function(e) {
-            this.closeSuggestions();
-            this.updateFieldDisplay();
+            const self = this;
+            // Check if the blur is caused by clicking inside the dropdown or selection list
+            setTimeout(function() {
+                const activeElement = document.activeElement;
+                const $activeElement = $(activeElement);
+                
+                // Don't close if focus moved to dropdown or selection list
+                if ($activeElement.closest('.' + AUTOCOMPLETE_LIST_CLASS).length > 0 ||
+                    $activeElement.closest('.' + AUTOCOMPLETE_SELECTION_LIST_CLASS).length > 0) {
+                    return;
+                }
+                
+                // Don't close if clicked inside wrapper
+                if ($(e.relatedTarget).closest('.' + AUTOCOMPLETE_WRAPPER_CLASS).length > 0) {
+                    return;
+                }
+                
+                self.closeSuggestions();
+                self.updateFieldDisplay();
+            }, 200);
         },
 
         handleKeydown: function(e) {
@@ -468,6 +671,11 @@ governing permissions and limitations under the License.
                     .text(suggestion.text);
                 $item.append($text);
 
+                $item.on('mousedown', function(e) {
+                    // Prevent blur from firing when clicking dropdown items
+                    e.preventDefault();
+                });
+                
                 $item.on('click', function(e) {
                     e.preventDefault();
                     e.stopPropagation();
@@ -485,14 +693,22 @@ governing permissions and limitations under the License.
                 // Toggle selection
                 if (this.selectedItems.hasOwnProperty(suggestion.value)) {
                     delete this.selectedItems[suggestion.value];
+                    // Remove from order array
+                    const index = this.selectedOrder.indexOf(suggestion.value);
+                    if (index > -1) {
+                        this.selectedOrder.splice(index, 1);
+                    }
                 } else {
                     this.selectedItems[suggestion.value] = suggestion.text;
+                    // Add to order array
+                    this.selectedOrder.push(suggestion.value);
                 }
                 
-                this.updateTags();
+                this.updateSelectionList();
                 this.updateHiddenInput();
-                this.$field.val(''); // Clear for next search
-                this.fetchSuggestions(''); // Refresh to show updated checkboxes
+                // DON'T clear the field - keep typed text for continued searching
+                this.fetchSuggestions(this.$field.val().trim()); // Refresh to show updated checkboxes
+                // DON'T close dropdown for multi-select - keep it open for more selections
             } else {
                 // Single selection
                 this.selectedItems = {};
@@ -506,7 +722,12 @@ governing permissions and limitations under the License.
 
         removeSelection: function(value) {
             delete this.selectedItems[value];
-            this.updateTags();
+            // Remove from order array
+            const index = this.selectedOrder.indexOf(value);
+            if (index > -1) {
+                this.selectedOrder.splice(index, 1);
+            }
+            this.updateSelectionList();
             this.updateHiddenInput();
             this.$field.trigger('change');
             
@@ -516,29 +737,41 @@ governing permissions and limitations under the License.
             }
         },
 
-        updateTags: function() {
+        updateSelectionList: function() {
             const self = this;
             
             if (!this.isMultiple) {
                 return;
             }
             
-            this.$tagsContainer.empty();
+            this.$selectionListContainer.empty();
             
-            Object.keys(this.selectedItems).forEach(function(value) {
-                const text = self.selectedItems[value];
-                const $tag = $('<span class="' + AUTOCOMPLETE_TAG_CLASS + '"></span>');
-                $tag.append('<span class="' + AUTOCOMPLETE_TAG_CLASS + '-text">' + text + '</span>');
+            // Use selectedOrder array to maintain order
+            this.selectedOrder.forEach(function(value) {
+                if (!self.selectedItems.hasOwnProperty(value)) {
+                    return; // Skip if no longer selected
+                }
                 
-                const $remove = $('<span class="' + AUTOCOMPLETE_TAG_CLASS + '-remove" title="Remove">×</span>');
+                const text = self.selectedItems[value];
+                const $item = $('<div class="' + AUTOCOMPLETE_SELECTION_ITEM_CLASS + '" draggable="true"></div>');
+                $item.attr('data-value', value);
+                
+                // Drag handle
+                const $handle = $('<span class="alm-drag-handle" title="Drag to reorder">⋮⋮</span>');
+                
+                // Text
+                const $text = $('<span class="alm-selection-text">' + text + '</span>');
+                
+                // Remove button
+                const $remove = $('<button class="alm-remove-btn" title="Remove" type="button">×</button>');
                 $remove.on('click', function(e) {
                     e.preventDefault();
                     e.stopPropagation();
                     self.removeSelection(value);
                 });
                 
-                $tag.append($remove);
-                self.$tagsContainer.append($tag);
+                $item.append($handle, $text, $remove);
+                self.$selectionListContainer.append($item);
             });
         },
 
@@ -547,7 +780,10 @@ governing permissions and limitations under the License.
                 return;
             }
             
-            const values = Object.keys(this.selectedItems);
+            // Use selectedOrder to maintain order in hidden input
+            const values = this.selectedOrder.filter(function(value) {
+                return this.selectedItems.hasOwnProperty(value);
+            }, this);
             this.hiddenInput.val(values.join(', '));
         },
 
@@ -586,19 +822,52 @@ governing permissions and limitations under the License.
             this.isOpen = false;
             
             if (this.isMultiple) {
+                // Clear the typed text when dropdown closes
+                this.$field.val('');
                 this.updateFieldDisplay();
             }
+        },
+
+
+        /**
+         * Clear all selections and reset the autocomplete field
+         * Public method that can be called externally
+         */
+        clear: function() {
+            // Clear internal state
+            this.selectedItems = {};
+            this.selectedOrder = [];
+            
+            // Clear visible field
+            this.$field.val('');
+            
+            // Clear multi-select specific elements
+            if (this.isMultiple) {
+                this.updateSelectionList();
+                this.updateHiddenInput();
+                this.updateFieldDisplay();
+            }
+            
+            // Trigger change event
+            this.$field.trigger('change');
         },
 
         destroy: function() {
             if (this.$list) {
                 this.$list.remove();
             }
+            if (this.$selectionListContainer) {
+                this.$selectionListContainer.remove();
+            }
             if (this.$tagsContainer) {
                 this.$tagsContainer.remove();
             }
             if (this.hiddenInput) {
                 this.hiddenInput.remove();
+            }
+            // Unwrap field from field container
+            if (this.$fieldContainer && this.$fieldContainer.length > 0) {
+                this.$field.unwrap('.alm-field-container');
             }
             // Remove class from wrapper
             if (this.$wrapper) {
@@ -666,8 +935,10 @@ governing permissions and limitations under the License.
 
     // Expose API
     window.ALM = window.ALM || {};
-    window.ALM.Autocomplete = {
+    window.ALM.ALMWidget = window.ALM.ALMWidget || {};
+    window.ALM.ALMWidget.Autocomplete = {
         registerDataSource: registerDataSource,
+        getDataSource: getDataSource,
         initialize: initializeAutocompleteFields
     };
 

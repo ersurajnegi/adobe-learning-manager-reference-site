@@ -132,22 +132,6 @@
     "type": "widget",
     "options": [
       {
-        "name": "Display category image",
-        "ref": "widgetConfig.attributes.showImage",
-        "description": "",
-        "type": "boolean",
-        "default": false,
-        "mandatory": false
-      },
-      {
-        "name": "Display category description",
-        "ref": "widgetConfig.attributes.showDescription",
-        "description": "",
-        "type": "boolean",
-        "default": false,
-        "mandatory": false
-      },
-      {
         "name": "Widget title",
         "ref": "widgetConfig.attributes.title",
         "description": "",
@@ -164,23 +148,72 @@
         "mandatory": false
       },
       {
+        "name": "Display category image",
+        "ref": "widgetConfig.attributes.showImage",
+        "description": "",
+        "type": "boolean",
+        "default": false,
+        "mandatory": false
+      },
+      {
+        "name": "Display category description",
+        "ref": "widgetConfig.attributes.showDescription",
+        "description": "",
+        "type": "boolean",
+        "default": false,
+        "mandatory": false
+      },
+      {
         "name": "Category source",
         "ref": "widgetConfig.attributes.source",
         "description": "Type of category to display",
-        "type": "CATALOGS|PRODUCTS|ROLES",
+        "type": "select",
+        "options": [
+          {
+            "label": "Catalogs",
+            "value": "CATALOGS"
+          },
+          {
+            "label": "Products",
+            "value": "PRODUCTS"
+          },
+          {
+            "label": "Roles",
+            "value": "ROLES"
+          }
+        ],
         "default": "CATALOGS",
         "mandatory": true
       },
       {
-        "name": "Selected catalogs",
+        "name": "Selection mode",
+        "ref": "widgetConfig.attributes.selectionMode",
+        "description": "",
+        "type": "radio",
+        "options": [
+          {
+            "label": "All",
+            "value": "all"
+          },
+          {
+            "label": "Select",
+            "value": "select"
+          }
+        ],
+        "default": "all",
+        "_comment": "JavaScript dynamically updates labels based on source (e.g., 'All Catalogs', 'Select Catalogs')",
+        "mandatory": false
+      },
+      {
+        "name": "Selected items",
         "ref": "widgetConfig.attributes.sourceIds",
-        "description": "Catalogs to display",
+        "description": "",
         "type": "autocomplete",
-        "default": "",
-        "mandatory": true,
-        "multiSelect": "true",
-        "emptyText": "Select (up to 25)",
-        "dataSource": "catalog"
+        "dataSource": "category",
+        "emptyText": "Select items (up to 25)",
+        "_comment": "JavaScript dynamically updates labels, placeholder, and datasource based on source",
+        "multiSelect": true,
+        "mandatory": false
       }
     ]
   },
@@ -355,6 +388,39 @@
     "ref": "com.adobe.captivateprime.lostrip.discovery",
     "widgetRef": "learning/components/discoveryRecommendation",
     "description": "Display personalized content discovery recommendations",
+    "type": "widget",
+    "options": [
+      {
+        "name": "Widget title",
+        "ref": "widgetConfig.attributes.title",
+        "description": "",
+        "type": "string",
+        "default": "",
+        "mandatory": true
+      },
+      {
+        "name": "Widget description",
+        "ref": "widgetConfig.attributes.description",
+        "description": "",
+        "type": "string",
+        "default": "",
+        "mandatory": false
+      },
+      {
+        "name": "Disable links",
+        "ref": "widgetConfig.attributes.disableLinks",
+        "description": "Disable navigation links in the widget",
+        "type": "boolean",
+        "default": false,
+        "mandatory": false
+      }
+    ]
+  },
+  {
+    "name": "Recommendations",
+    "ref": "com.adobe.captivateprime.recommendations",
+    "widgetRef": "learning/components/recommendations",
+    "description": "Display personalized learning recommendations",
     "type": "widget",
     "options": [
       {

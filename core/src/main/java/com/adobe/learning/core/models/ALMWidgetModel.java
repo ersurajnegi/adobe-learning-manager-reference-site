@@ -192,7 +192,7 @@ public class ALMWidgetModel {
     String id = String.format("%06d", hash % 1000000);
     
     LOGGER.debug("Generated widget ID: {} for path: {}", id, path);
-    return id;
+    return "alm-widget-" + id;
   }
   
   private Object parseDefaultValue(String defaultValue, String type) {

@@ -24,6 +24,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 import javax.servlet.Servlet;
 import org.apache.sling.api.SlingHttpServletRequest;
@@ -126,13 +127,11 @@ public class ALMWidgetDatasource extends SlingAllMethodsServlet {
 
       switch (type) {
         case "color":
-          emptyText = option.getDefaultValue();
           resourceList.add(
               createColorPickerResource(
                   request,
                   name,
                   value,
-                  emptyText,
                   required,
                   fieldLabel,
                   hide,
@@ -141,13 +140,11 @@ public class ALMWidgetDatasource extends SlingAllMethodsServlet {
           break;
 
         case "string":
-          emptyText = option.getDefaultValue();
           resourceList.add(
               createTextFieldResource(
                   request,
                   name,
                   value,
-                  emptyText,
                   required,
                   fieldLabel,
                   hide,
@@ -186,7 +183,42 @@ public class ALMWidgetDatasource extends SlingAllMethodsServlet {
                   dataSource));
           break;
 
+        case "radio":
+          // Handle radio button groups
+          if (option.getOptions() != null && !option.getOptions().isEmpty()) {
+            // Just use the value from JCR, defaults are handled by JavaScript
+            resourceList.add(
+                createRadioGroupResource(
+                    request,
+                    name,
+                    value,
+                    fieldLabel,
+                    hide,
+                    itemType,
+                    hideOption,
+                    option.getOptions()));
+          }
+          break;
+
+        case "select":
+          // Handle select dropdowns
+          if (option.getOptions() != null && !option.getOptions().isEmpty()) {
+            resourceList.add(
+                createSelectResource(
+                    request,
+                    name,
+                    value,
+                    required,
+                    fieldLabel,
+                    hide,
+                    itemType,
+                    hideOption,
+                    option.getOptions()));
+          }
+          break;
+
         default:
+          // Fallback for legacy pipe-separated values
           String[] dropdownValues = type.split("\\|");
           resourceList.add(
               createDropdownResource(
@@ -200,7 +232,6 @@ public class ALMWidgetDatasource extends SlingAllMethodsServlet {
       SlingHttpServletRequest request,
       String name,
       String value,
-      String emptyText,
       boolean required,
       String fieldLabel,
       boolean hide,
@@ -209,7 +240,6 @@ public class ALMWidgetDatasource extends SlingAllMethodsServlet {
     String resourceType = "granite/ui/components/coral/foundation/form/textfield";
     ValueMap vm = new ValueMapDecorator(new HashMap<String, Object>());
     vm.put("name", name);
-    vm.put("emptyText", emptyText);
     vm.put("value", value);
     vm.put("required", required);
     vm.put("renderHidden", hide);
@@ -256,7 +286,6 @@ public class ALMWidgetDatasource extends SlingAllMethodsServlet {
       SlingHttpServletRequest request,
       String name,
       String value,
-      String emptyText,
       boolean required,
       String fieldLabel,
       boolean hide,
@@ -266,7 +295,6 @@ public class ALMWidgetDatasource extends SlingAllMethodsServlet {
     ValueMap vm = new ValueMapDecorator(new HashMap<String, Object>());
     vm.put("name", name);
     vm.put("value", value);
-    vm.put("emptyText", emptyText);
     vm.put("required", required);
     vm.put("renderHidden", hide);
     vm.put("fieldLabel", fieldLabel);
@@ -277,15 +305,16 @@ public class ALMWidgetDatasource extends SlingAllMethodsServlet {
     return new ValueMapResource(request.getResourceResolver(), "", resourceType, vm);
   }
 
-  private Resource createDropdownResource(
+  private Resource createSelectResource(
       SlingHttpServletRequest request,
       String name,
+      String value,
       boolean required,
       String fieldLabel,
       boolean hide,
-      String[] values,
       String itemType,
-      boolean hideOption) {
+      boolean hideOption,
+      List<Map<String, String>> options) {
     String resourceType = "granite/ui/components/coral/foundation/form/select";
     ValueMap vm = new ValueMapDecorator(new HashMap<String, Object>());
 
@@ -293,23 +322,31 @@ public class ALMWidgetDatasource extends SlingAllMethodsServlet {
 
     Resource wrapper =
         new ValueMapResourceWrapper(res, resourceType) {
+          @Override
           public Resource getChild(String relPath) {
             if ("items".equals(relPath)) {
               Resource dataWrapper =
                   new ValueMapResourceWrapper(res, JcrConstants.NT_UNSTRUCTURED) {
+                    @Override
                     public Iterator<Resource> listChildren() {
                       List<Resource> itemsResourceList = new ArrayList<Resource>();
 
-                      for (String value : values) {
-                        ValueMap vm = new ValueMapDecorator(new HashMap<String, Object>());
-                        vm.put("value", value);
-                        vm.put("text", value);
+                      for (Map<String, String> option : options) {
+                        ValueMap optionVm = new ValueMapDecorator(new HashMap<String, Object>());
+                        optionVm.put("value", option.get("value"));
+                        optionVm.put("text", option.get("label"));
+                        
+                        // Set selected state
+                        if (value != null && value.equals(option.get("value"))) {
+                          optionVm.put("selected", true);
+                        }
+                        
                         itemsResourceList.add(
                             new ValueMapResource(
                                 request.getResourceResolver(),
                                 "",
                                 JcrConstants.NT_UNSTRUCTURED,
-                                vm));
+                                optionVm));
                       }
 
                       return itemsResourceList.iterator();
@@ -333,6 +370,29 @@ public class ALMWidgetDatasource extends SlingAllMethodsServlet {
       }
     }
     return wrapper;
+  }
+
+  private Resource createDropdownResource(
+      SlingHttpServletRequest request,
+      String name,
+      boolean required,
+      String fieldLabel,
+      boolean hide,
+      String[] values,
+      String itemType,
+      boolean hideOption) {
+    // Convert String[] to List<Map<String, String>> format
+    List<Map<String, String>> options = new ArrayList<>();
+    for (String value : values) {
+      Map<String, String> option = new HashMap<>();
+      option.put("value", value);
+      option.put("label", value);  // Use same value for both
+      options.add(option);
+    }
+    
+    // Reuse createSelectResource
+    return createSelectResource(
+        request, name, "", required, fieldLabel, hide, itemType, hideOption, options);
   }
 
   private Resource createAutocompleteResource(
@@ -411,6 +471,74 @@ public class ALMWidgetDatasource extends SlingAllMethodsServlet {
       }
     }
     
+    return wrapper;
+  }
+
+  private Resource createRadioGroupResource(
+      SlingHttpServletRequest request,
+      String name,
+      String value,
+      String fieldLabel,
+      boolean hide,
+      String itemType,
+      boolean hideOption,
+      List<Map<String, String>> options) {
+    String resourceType = "granite/ui/components/coral/foundation/form/radiogroup";
+    ValueMap vm = new ValueMapDecorator(new HashMap<String, Object>());
+
+    Resource res = new ValueMapResource(request.getResourceResolver(), "", resourceType, vm);
+
+    Resource wrapper =
+        new ValueMapResourceWrapper(res, resourceType) {
+          @Override
+          public Resource getChild(String relPath) {
+            if ("items".equals(relPath)) {
+              Resource dataWrapper =
+                  new ValueMapResourceWrapper(res, JcrConstants.NT_UNSTRUCTURED) {
+                    @Override
+                    public Iterator<Resource> listChildren() {
+                      List<Resource> itemsResourceList = new ArrayList<Resource>();
+
+                      for (Map<String, String> option : options) {
+                        ValueMap optionVm = new ValueMapDecorator(new HashMap<String, Object>());
+                        optionVm.put("value", option.get("value"));
+                        optionVm.put("text", option.get("label"));
+                        optionVm.put("granite:itemtype", itemType);
+                        
+                        // Set checked state
+                        if (value != null && value.equals(option.get("value"))) {
+                          optionVm.put("checked", true);
+                        }
+                        
+                        itemsResourceList.add(
+                            new ValueMapResource(
+                                request.getResourceResolver(),
+                                "",
+                                "granite/ui/components/coral/foundation/form/radio",
+                                optionVm));
+                      }
+
+                      return itemsResourceList.iterator();
+                    }
+                  };
+              return dataWrapper;
+            } else {
+              return super.getChild(relPath);
+            }
+          }
+        };
+
+    ValueMap valueMap = wrapper.adaptTo(ValueMap.class);
+    if (valueMap != null) {
+      valueMap.put("name", name);
+      valueMap.put("renderHidden", hide);
+      valueMap.put("fieldLabel", fieldLabel);
+      valueMap.put("granite:itemtype", itemType);
+      
+      if (hideOption) {
+        valueMap.put("labelId", "hideOption");
+      }
+    }
     return wrapper;
   }
 

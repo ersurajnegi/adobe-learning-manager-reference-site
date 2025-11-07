@@ -13,6 +13,8 @@ governing permissions and limitations under the License.
 package com.adobe.learning.core.entity;
 
 import com.google.gson.annotations.SerializedName;
+import java.util.List;
+import java.util.Map;
 
 public class ALMWidgetOptions {
 
@@ -30,6 +32,8 @@ public class ALMWidgetOptions {
   private boolean mandatory;
   private boolean hidden;
   private boolean multiSelect;
+
+  private List<Map<String, String>> options;
 
   public ALMWidgetOptions() {}
 
@@ -119,5 +123,13 @@ public class ALMWidgetOptions {
 
   public void setDataSource(String dataSource) {
     this.dataSource = dataSource;
+  }
+
+  public List<Map<String, String>> getOptions() {
+    return options;
+  }
+
+  public void setOptions(List<Map<String, String>> options) {
+    this.options = options;
   }
 }

@@ -555,7 +555,7 @@ governing permissions and limitations under the License.
          */
         window.ALM.ALMWidget.Autocomplete.registerDataSource('coursesandpaths-source', function(query, callback) {
             // Query DOM to get the current source selection for Courses & Paths widget specifically
-            var $sourceField = $('.cp-dialog-form-rel [name="./widgetConfig.attributes.source"][itemtype="com.adobe.captivateprime.courses.and.paths"]');
+            var $sourceField = $('.cp-dialog-form-rel [name="./widgetConfig.attributes.coursesAndPaths.source"]');
             var source = $sourceField.val();
 
             // Route to appropriate data fetching function based on source

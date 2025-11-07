@@ -184,19 +184,21 @@ class ALMCustomHooks implements ICustomHooks {
       if (source === WIDGET_SOURCE.PRODUCT_SOURCE) {
         body['filter.recommendationProducts'] = [
           {
-            name: sourceDetails?.name,
+            name: sourceDetails?.name || sourceDetails,
             levels: [],
           },
         ];
       } else if (source === WIDGET_SOURCE.ROLE_SOURCE) {
         body['filter.recommendationRoles'] = [
           {
-            name: sourceDetails?.name,
+            name: sourceDetails?.name || sourceDetails,
             levels: [],
           },
         ];
       } else if (source === WIDGET_SOURCE.CATALOG_SOURCE) {
-        const catalogIds = sourceDetails?.id ? [sourceDetails.id] : [];
+        const catalogIds = sourceDetails?.id || sourceDetails
+          ? [sourceDetails.id || sourceDetails]
+          : [];
         body['filter.catalogIds'] = catalogIds;
       }
     }

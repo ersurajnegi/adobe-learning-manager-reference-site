@@ -241,13 +241,64 @@
         "mandatory": false
       },
       {
-        "name": "Courses and paths to be shown in the widget",
+        "name": "Courses & Paths to be shown in the widget",
+        "ref": "widgetConfig.attributes.isSourceSelected",
+        "description": "Choose how to select courses and paths",
+        "type": "radio",
+        "options": [
+          {
+            "label": "Select source",
+            "value": "true"
+          },
+          {
+            "label": "Add manually (up to 25)",
+            "value": "false"
+          }
+        ],
+        "default": "true",
+        "mandatory": true
+      },
+      {
+        "name": "Source",
+        "ref": "widgetConfig.attributes.coursesAndPaths.source",
+        "description": "Type of source to display",
+        "type": "select",
+        "options": [
+          {
+            "label": "Catalogs",
+            "value": "CATALOGS"
+          },
+          {
+            "label": "Products",
+            "value": "PRODUCTS"
+          },
+          {
+            "label": "Roles",
+            "value": "ROLES"
+          }
+        ],
+        "default": "CATALOGS",
+        "mandatory": false
+      },
+      {
+        "name": "Source details",
+        "ref": "widgetConfig.attributes.sourceDetails",
+        "description": "Select source item",
+        "type": "autocomplete",
+        "dataSource": "coursesandpaths-source",
+        "emptyText": "Select item",
+        "multiSelect": false,
+        "mandatory": false
+      },
+      {
+        "name": "Selected courses and paths",
         "ref": "widgetConfig.attributes.loIds",
         "description": "Select courses and learning paths",
-        "type": "string",
-        "default": "",
-        "mandatory": true,
-        "emptyText": "Add manually (up to 25)"
+        "type": "autocomplete",
+        "dataSource": "lo",
+        "emptyText": "Add manually (up to 25)",
+        "multiSelect": true,
+        "mandatory": false
       }
     ]
   },

@@ -100,6 +100,12 @@ governing permissions and limitations under the License.
                 window.ALM.ALMWidget.CategoryWidget.resetFields();
             }
             
+            // Reset Courses & Paths widget fields when switching away from it
+            if (previousWidget === 'com.adobe.captivateprime.courses.and.paths' && 
+                selectedWidget !== 'com.adobe.captivateprime.courses.and.paths') {
+                window.ALM.ALMWidget.CoursesAndPathsWidget.resetFields();
+            }
+            
             // Update previous widget tracker
             previousWidget = selectedWidget;
         
@@ -136,9 +142,8 @@ governing permissions and limitations under the License.
             });
             
             // Apply widget-specific logic
-            if (selectedWidget === 'com.adobe.captivateprime.category') {
-                window.ALM.ALMWidget.CategoryWidget.handleUI();
-            }
+            // Note: handleUI is NOT called here - it will be called after initializeDefaults()
+            // This ensures radio buttons and other defaults are set before showing/hiding fields
         }
     }
 
@@ -162,17 +167,40 @@ governing permissions and limitations under the License.
                 handleHiddenOptions();
                 handleSelection();
                 window.ALM.ALMWidget.CategoryWidget.initializeDefaults(); // Apply default radio selections
+                window.ALM.ALMWidget.CoursesAndPathsWidget.initializeDefaults(); // Apply default radio selections
+                
+                // Re-apply widget-specific UI after defaults are set
+                if (selectedWidgetElem && selectedWidgetElem[0]) {
+                    const selectedWidget = selectedWidgetElem[0].value;
+                    if (selectedWidget === 'com.adobe.captivateprime.category') {
+                        window.ALM.ALMWidget.CategoryWidget.handleUI();
+                    } else if (selectedWidget === 'com.adobe.captivateprime.courses.and.paths') {
+                        window.ALM.ALMWidget.CoursesAndPathsWidget.handleUI();
+                    }
+                }
                 
                 // Listen for widget type changes
                 usageTypeSelectElem.on('change', function() {
                     handleSelection();
-                    window.ALM.ALMWidget.CategoryWidget.initializeDefaults(); // Re-apply defaults when widget changes
+                    
+                    // Initialize defaults first (sets radio buttons)
+                    window.ALM.ALMWidget.CategoryWidget.initializeDefaults();
+                    window.ALM.ALMWidget.CoursesAndPathsWidget.initializeDefaults();
+                    
+                    // Now call handleUI after defaults are set
+                    const newSelectedWidget = $('.selector-widget coral-select-item:selected').val();
+                    if (newSelectedWidget === 'com.adobe.captivateprime.category') {
+                        window.ALM.ALMWidget.CategoryWidget.handleUI();
+                    } else if (newSelectedWidget === 'com.adobe.captivateprime.courses.and.paths') {
+                        window.ALM.ALMWidget.CoursesAndPathsWidget.handleUI();
+                    }
                 });
             });
         }
         
-        // Setup Category widget event listeners
+        // Setup widget-specific event listeners
         window.ALM.ALMWidget.CategoryWidget.setupEventListeners();
+        window.ALM.ALMWidget.CoursesAndPathsWidget.setupEventListeners();
     }
 
     // Initialize on content loaded

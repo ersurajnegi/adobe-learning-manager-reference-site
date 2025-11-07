@@ -216,9 +216,21 @@ governing permissions and limitations under the License.
     /**
      * Cache for roles and products data
      * Stores fetched data to avoid redundant API calls since filtering is done client-side
+     * Using object wrappers to allow pass-by-reference
      */
-    var rolesCache = null;
-    var productsCache = null;
+    var rolesCacheWrapper = { value: null };
+    var productsCacheWrapper = { value: null };
+
+    /**
+     * Value transformation strategies
+     * Defines how to transform API response data for different use cases
+     */
+    var TRANSFORM_STRATEGIES = {
+        // Use ID as value, name as text (for category widget)
+        ID_AS_VALUE: 'id_as_value',
+        // Use name as both value and text (for coursesandpaths widget roles/products)
+        NAME_AS_VALUE: 'name_as_value'
+    };
 
     /**
      * Helper function to extract numeric ID from full ID string by removing type prefix
@@ -254,6 +266,74 @@ governing permissions and limitations under the License.
         var lowerQuery = query.toLowerCase();
         return items.filter(function(item) {
             return item.text.toLowerCase().includes(lowerQuery);
+        });
+    }
+
+    /**
+     * Transform data based on strategy
+     * @param {Array} data - Array of {value, text} objects
+     * @param {string} strategy - Transformation strategy
+     * @returns {Array} Transformed data
+     */
+    function transformData(data, strategy) {
+        if (strategy === TRANSFORM_STRATEGIES.NAME_AS_VALUE) {
+            return data.map(function(item) {
+                return {
+                    value: item.text,  // Use name as value
+                    text: item.text
+                };
+            });
+        }
+        // Default: ID_AS_VALUE - return as is
+        return data;
+    }
+
+    /**
+     * Generic function to fetch cached resources (roles or products)
+     * @param {string} endpoint - API endpoint
+     * @param {Object} cache - Cache object reference {get, set}
+     * @param {string} typePrefix - Type prefix for ID extraction
+     * @param {string} query - Search query
+     * @param {string} transformStrategy - Value transformation strategy
+     * @param {Function} callback - Callback function
+     */
+    function fetchCachedResource(endpoint, cache, typePrefix, query, transformStrategy, callback) {
+        // If data is already cached, transform, filter and return immediately
+        if (cache.value !== null) {
+            var transformed = transformData(cache.value, transformStrategy);
+            var filtered = filterItems(transformed, query);
+            callback(filtered);
+            return;
+        }
+
+        // First call - fetch from API and cache the results
+        ALMConfigHelper.makeApiCall(endpoint, {
+            method: 'GET',
+            dataType: 'json'
+        }, function(response, error) {
+            if (error) {
+                callback([]);
+                return;
+            }
+
+            // Parse response and extract data
+            var items = [];
+            if (response && response.data && Array.isArray(response.data)) {
+                items = response.data.map(function(item) {
+                    return {
+                        value: extractNumericId(item.id, item.type),
+                        text: item.attributes.name
+                    };
+                });
+            }
+
+            // Cache the results for future calls (always store with ID as value)
+            cache.value = items;
+
+            // Transform based on strategy, filter and return
+            var transformed = transformData(items, transformStrategy);
+            var filtered = filterItems(transformed, query);
+            callback(filtered);
         });
     }
 
@@ -371,93 +451,81 @@ governing permissions and limitations under the License.
         }
 
         /**
+         * ========================================
+         * ROLES AND PRODUCTS DATA SOURCES
+         * ========================================
+         */
+        
+        /**
          * Fetches recommendation roles from ALM API
-         * Implements caching and client-side filtering to avoid redundant API calls
+         * Implements caching and client-side filtering
          * @param {string} query - Search query string for client-side filtering
          * @param {Function} callback - Callback function to receive roles data
          */
         function getRoles(query, callback) {
-            // If data is already cached, filter and return immediately
-            if (rolesCache !== null) {
-                var filtered = filterItems(rolesCache, query);
-                callback(filtered);
-                return;
-            }
-
-            // First call - fetch from API and cache the results
-            ALMConfigHelper.makeApiCall('/recommendationRoles?filter.showAllRecommendationCriteria=true', {
-                method: 'GET',
-                dataType: 'json'
-            }, function(response, error) {
-                if (error) {
-                    callback([]);
-                    return;
-                }
-
-                // Parse response and extract role data
-                var roles = [];
-                if (response && response.data && Array.isArray(response.data)) {
-                    roles = response.data.map(function(item) {
-                        return {
-                            value: extractNumericId(item.id, item.type),
-                            text: item.attributes.name
-                        };
-                    });
-                }
-
-                // Cache the results for future calls
-                rolesCache = roles;
-
-                // Apply client-side filtering and return
-                var filtered = filterItems(roles, query);
-                callback(filtered);
-            });
+            fetchCachedResource(
+                '/recommendationRoles?filter.showAllRecommendationCriteria=true',
+                rolesCacheWrapper,
+                'recommendationRole',
+                query,
+                TRANSFORM_STRATEGIES.ID_AS_VALUE,
+                callback
+            );
         }
 
         /**
          * Fetches recommendation products from ALM API
-         * Implements caching and client-side filtering to avoid redundant API calls
+         * Implements caching and client-side filtering
          * @param {string} query - Search query string for client-side filtering
          * @param {Function} callback - Callback function to receive products data
          */
         function getProducts(query, callback) {
-            // If data is already cached, filter and return immediately
-            if (productsCache !== null) {
-                var filtered = filterItems(productsCache, query);
-                callback(filtered);
-                return;
-            }
-
-            // First call - fetch from API and cache the results
-            ALMConfigHelper.makeApiCall('/recommendationProducts?filter.showAllRecommendationCriteria=true', {
-                method: 'GET',
-                dataType: 'json'
-            }, function(response, error) {
-                if (error) {
-                    callback([]);
-                    return;
-                }
-
-                // Parse response and extract product data
-                var products = [];
-                if (response && response.data && Array.isArray(response.data)) {
-                    products = response.data.map(function(item) {
-                        return {
-                            value: extractNumericId(item.id, item.type),
-                            text: item.attributes.name
-                        };
-                    });
-                }
-
-                // Cache the results for future calls
-                productsCache = products;
-
-                // Apply client-side filtering and return
-                var filtered = filterItems(products, query);
-                callback(filtered);
-            });
+            fetchCachedResource(
+                '/recommendationProducts?filter.showAllRecommendationCriteria=true',
+                productsCacheWrapper,
+                'recommendationProduct',
+                query,
+                TRANSFORM_STRATEGIES.ID_AS_VALUE,
+                callback
+            );
         }
 
+        /**
+         * Get Roles for Courses & Paths Widget
+         * Returns {value: name, text: name} instead of {value: id, text: name}
+         */
+        function getRolesForCoursesAndPaths(query, callback) {
+            fetchCachedResource(
+                '/recommendationRoles?filter.showAllRecommendationCriteria=true',
+                rolesCacheWrapper,
+                'recommendationRole',
+                query,
+                TRANSFORM_STRATEGIES.NAME_AS_VALUE,
+                callback
+            );
+        }
+
+        /**
+         * Get Products for Courses & Paths Widget
+         * Returns {value: name, text: name} instead of {value: id, text: name}
+         */
+        function getProductsForCoursesAndPaths(query, callback) {
+            fetchCachedResource(
+                '/recommendationProducts?filter.showAllRecommendationCriteria=true',
+                productsCacheWrapper,
+                'recommendationProduct',
+                query,
+                TRANSFORM_STRATEGIES.NAME_AS_VALUE,
+                callback
+            );
+        }
+
+        /**
+         * ========================================
+         * WIDGET-SPECIFIC DATASOURCE REGISTRATIONS
+         * ========================================
+         */
+        
         /**
          * Category Data Source
          * Dynamically fetches data based on the selected source (CATALOGS/ROLES/PRODUCTS)
@@ -480,12 +548,91 @@ governing permissions and limitations under the License.
         });
 
         /**
+         * Courses & Paths Source Data Source
+         * Similar to category but with different value storage:
+         * - Catalogs: stores ID (same as category)
+         * - Roles/Products: stores NAME (different from category which stores ID)
+         */
+        window.ALM.ALMWidget.Autocomplete.registerDataSource('coursesandpaths-source', function(query, callback) {
+            // Query DOM to get the current source selection for Courses & Paths widget specifically
+            var $sourceField = $('.cp-dialog-form-rel [name="./widgetConfig.attributes.source"][itemtype="com.adobe.captivateprime.courses.and.paths"]');
+            var source = $sourceField.val();
+
+            // Route to appropriate data fetching function based on source
+            if (source === 'ROLES') {
+                getRolesForCoursesAndPaths(query, callback);
+            } else if (source === 'PRODUCTS') {
+                getProductsForCoursesAndPaths(query, callback);
+            } else {
+                // For catalogs: use same as category (stores ID)
+                getCatalogs(query, callback);
+            }
+        });
+
+        /**
+         * ========================================
+         * LEARNING OBJECTS (LO) DATA SOURCE
+         * ========================================
+         */
+        
+        /**
+         * Fetch Learning Objects (Courses, Learning Programs, Job Aids, Certifications)
+         * Uses /search/query API endpoint (same as catalogs)
+         * @param {string} query - Search query
+         * @param {Function} callback - Callback function to return results
+         */
+        function getLearningObjects(query, callback) {
+            // Build request body
+            var requestBody = {
+                'filter.loTypes': [
+                    'course',
+                    'learningProgram',
+                    'jobAid',
+                    'certification'
+                ],
+                'query': query || null,
+                'sort': 'relevance',
+                'pageLimit': 10
+            };
+
+            // Make API call using helper (same endpoint as catalogs)
+            ALMConfigHelper.makeApiCall('/search/query', {
+                method: 'POST',
+                data: JSON.stringify(requestBody),
+                dataType: 'json'
+            }, function(response, error) {
+                if (error) {
+                    callback([]);
+                    return;
+                }
+
+                // Parse response and extract learning objects data
+                var learningObjects = [];
+                if (response && response.data && Array.isArray(response.data)) {
+                    learningObjects = response.data.map(function(item) {
+                        return {
+                            value: item.id,  // e.g., "course:12075786"
+                            text: item.attributes.name
+                        };
+                    });
+                }
+                
+                callback(learningObjects);
+            });
+        }
+
+        /**
+         * Register 'lo' datasource for Learning Objects
+         */
+        window.ALM.ALMWidget.Autocomplete.registerDataSource('lo', getLearningObjects);
+
+        /**
          * Expose utility functions for fetching items by IDs
          * Used for initializing display text of preselected values
          */
         window.ALM.ALMWidget.Autocomplete.fetchCatalogsByIds = getCatalogsByIds;
 
-        console.log('ALM Autocomplete data sources registered successfully (category with getCatalogs, getRoles, and getProducts)');
+        console.log('ALM Autocomplete data sources registered successfully (category, coursesandpaths-source, and lo)');
     });
 
 })(document, window, jQuery);

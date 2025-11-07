@@ -33,6 +33,14 @@ governing permissions and limitations under the License.
     const AUTOCOMPLETE_OPEN_CLASS = 'is-open';
     const MIN_SEARCH_LENGTH = 0; // Changed to 0 to show all on focus
     const DEBOUNCE_DELAY = 300;
+    
+    // Timeout constants
+    const BLUR_DELAY = 200;
+    const INIT_DELAY = 200;
+    const WIDGET_CHANGE_DELAY = 100;
+    
+    // Singleton document click handler flag
+    let documentClickHandlerBound = false;
 
     /**
      * Data source registry
@@ -96,19 +104,29 @@ governing permissions and limitations under the License.
         this.dataSource = getDataSource(this.dataSourceName);
         this.originalValue = $field.val() || '';
         this.isOpen = false;
-        this.hiddenInput = null;
+        this.$hiddenInput = null; // Hidden input for multi-select (jQuery object)
+        this.$displayField = null; // Display field for single-select (jQuery object)
         this.draggedItem = null;
         
         this.init();
     }
 
     AutocompleteField.prototype = {
+        /**
+         * ========================================
+         * INITIALIZATION METHODS
+         * ========================================
+         */
+        
         init: function() {
             if (this.$field.data('autocomplete-initialized')) {
                 return;
             }
 
             this.$field.data('autocomplete-initialized', true);
+            
+            // Store instance reference for singleton document click handler
+            this.$field.data('autocomplete-instance', this);
             
             // Expose only the clear method (bound to this instance) for external use
             this.$field.data('autocomplete-clear', this.clear.bind(this));
@@ -145,13 +163,58 @@ governing permissions and limitations under the License.
                 if (values.length > 0) {
                     setTimeout(function() {
                         self.initializeSelectedText();
-                    }, 200);
+                    }, INIT_DELAY);
+                }
+            }
+        },
+        
+        /**
+         * ========================================
+         * HELPER METHODS
+         * ========================================
+         */
+        
+        /**
+         * Get the field used for user interaction
+         * @returns {jQuery} The interaction field (display field for single-select, original field for multi-select)
+         * @private
+         */
+        getInteractionField: function() {
+            return this.isMultiple ? this.$field : this.$displayField;
+        },
+        
+        /**
+         * Update display field for single-select with value and text
+         * @param {string} value - The value to store in hidden field
+         * @param {string} text - The text to display to user
+         * @private
+         */
+        updateSingleSelectDisplay: function(value, text) {
+            if (!this.isMultiple) {
+                // Store value in hidden field
+                this.$field.val(value);
+                
+                // Store text in display field
+                if (this.$displayField) {
+                    this.$displayField.val(text);
                 }
             }
         },
 
         initializeSelectedText: function() {
             const self = this;
+            
+            // Helper to update UI after fetching text
+            const updateUI = function() {
+                if (self.isMultiple) {
+                    self.updateSelectionList();
+                } else if (Object.keys(self.selectedItems).length > 0) {
+                    // For single select, update the display field with text
+                    const firstValue = Object.keys(self.selectedItems)[0];
+                    const firstText = self.selectedItems[firstValue];
+                    self.updateSingleSelectDisplay(firstValue, firstText);
+                }
+            };
             
             // Check if this is category datasource and source is CATALOGS
             // For catalogs, use optimized API call with specific IDs
@@ -178,14 +241,7 @@ governing permissions and limitations under the License.
                                 }
                             });
                             
-                            // Re-render selection list with proper text for multi-select
-                            if (self.isMultiple) {
-                                self.updateSelectionList();
-                            } else if (Object.keys(self.selectedItems).length > 0) {
-                                // For single select, update the field display
-                                const firstValue = Object.keys(self.selectedItems)[0];
-                                self.$field.val(self.selectedItems[firstValue]);
-                            }
+                            updateUI();
                         });
                         return; // Exit early for catalog-specific handling
                     }
@@ -201,16 +257,15 @@ governing permissions and limitations under the License.
                     }
                 });
                 
-                // Re-render selection list with proper text for multi-select
-                if (self.isMultiple) {
-                    self.updateSelectionList();
-                } else if (Object.keys(self.selectedItems).length > 0) {
-                    // For single select, update the field display
-                    const firstValue = Object.keys(self.selectedItems)[0];
-                    self.$field.val(self.selectedItems[firstValue]);
-                }
+                updateUI();
             });
         },
+        
+        /**
+         * ========================================
+         * UI SETUP METHODS
+         * ========================================
+         */
 
         createWrapper: function() {
             const self = this;
@@ -234,17 +289,30 @@ governing permissions and limitations under the License.
             this.$field.attr('autocomplete', 'off');
             this.$field.attr('data-force-selection', 'true');
             
-            // For multi-select, create hidden input for form submission
+            const fieldName = this.$field.attr('name');
+            
             if (this.isMultiple) {
-                // Use a different name to avoid conflicts
-                const fieldName = this.$field.attr('name');
-                this.hiddenInput = $('<input type="hidden" />');
-                this.hiddenInput.attr('name', fieldName);
-                this.$fieldContainer.after(this.hiddenInput);
+                // For multi-select, create hidden input for form submission
+                this.$hiddenInput = $('<input type="hidden" />');
+                this.$hiddenInput.attr('name', fieldName);
+                this.$fieldContainer.after(this.$hiddenInput);
                 
                 // Keep name on visible field but add suffix so it doesn't submit
                 // This ensures widget selection logic still works
                 this.$field.attr('name', fieldName + '_display');
+            } else {
+                // For single-select, create display field and hide original field
+                // Original field will store value (ID), display field shows text (name)
+                this.$displayField = $('<input type="text" class="coral-Form-field coral-Textfield" />');
+                this.$displayField.attr('name', fieldName + '_display');
+                this.$displayField.attr('placeholder', this.$field.attr('placeholder') || '');
+                this.$displayField.attr('autocomplete', 'off');
+                
+                // Hide the original field (it will store the actual value - ID)
+                this.$field.hide();
+                
+                // Insert display field after the hidden field
+                this.$field.after(this.$displayField);
             }
             
             // Create suggestion dropdown list positioned relative to field container
@@ -423,46 +491,76 @@ governing permissions and limitations under the License.
             $('head').append(styles);
         },
 
+        /**
+         * ========================================
+         * EVENT HANDLING METHODS
+         * ========================================
+         */
+        
         bindEvents: function() {
             const self = this;
+            
+            // For single-select, bind events to display field instead of hidden field
+            const $interactionField = this.getInteractionField();
 
             // Input event
-            this.$field.on('input', debounce(function(e) {
+            $interactionField.on('input', debounce(function(e) {
                 self.handleInput(e);
             }, DEBOUNCE_DELAY));
 
             // Focus event
-            this.$field.on('focus', function(e) {
+            $interactionField.on('focus', function(e) {
                 self.handleFocus(e);
             });
 
             // Blur event
-            this.$field.on('blur', function(e) {
+            $interactionField.on('blur', function(e) {
                 setTimeout(function() {
                     self.handleBlur(e);
-                }, 200);
+                }, BLUR_DELAY);
             });
 
             // Keydown event
-            this.$field.on('keydown', function(e) {
+            $interactionField.on('keydown', function(e) {
                 self.handleKeydown(e);
             });
 
-            // Click outside to close
-            $(document).on('click', function(e) {
-                if (!$(e.target).closest('.' + AUTOCOMPLETE_WRAPPER_CLASS).length) {
-                    self.closeSuggestions();
-                }
-            });
-
             // Prevent form submission on Enter
-            this.$field.on('keypress', function(e) {
+            $interactionField.on('keypress', function(e) {
                 if (e.which === 13) {
                     e.preventDefault();
                     if (self.currentFocus > -1 && self.suggestions.length > 0) {
                         self.toggleSelection(self.suggestions[self.currentFocus]);
                     }
                     return false;
+                }
+            });
+            
+            // Bind document click handler only once (singleton pattern)
+            this.bindDocumentClickHandler();
+        },
+        
+        /**
+         * Bind document-level click handler (singleton)
+         * @private
+         */
+        bindDocumentClickHandler: function() {
+            if (documentClickHandlerBound) {
+                return;
+            }
+            
+            documentClickHandlerBound = true;
+            
+            // Click outside to close
+            $(document).on('click.alm-autocomplete', function(e) {
+                if (!$(e.target).closest('.' + AUTOCOMPLETE_WRAPPER_CLASS).length) {
+                    // Close all open autocompletes
+                    $('.' + AUTOCOMPLETE_FIELD_CLASS).each(function() {
+                        const autocomplete = $(this).data('autocomplete-instance');
+                        if (autocomplete && autocomplete.closeSuggestions) {
+                            autocomplete.closeSuggestions();
+                        }
+                    });
                 }
             });
         },
@@ -534,7 +632,8 @@ governing permissions and limitations under the License.
         },
 
         handleInput: function(e) {
-            const query = this.$field.val().trim();
+            const $interactionField = this.getInteractionField();
+            const query = $interactionField.val().trim();
             
             if (query.length >= MIN_SEARCH_LENGTH || query.length === 0) {
                 this.fetchSuggestions(query);
@@ -544,6 +643,8 @@ governing permissions and limitations under the License.
         },
 
         handleFocus: function(e) {
+            const $interactionField = this.getInteractionField();
+            
             if (this.isMultiple) {
                 // Clear field and make it editable for searching
                 this.$field.val('');
@@ -552,7 +653,7 @@ governing permissions and limitations under the License.
             }
             
             // Fetch all suggestions on focus
-            this.fetchSuggestions(this.$field.val().trim());
+            this.fetchSuggestions($interactionField.val().trim());
         },
 
         handleBlur: function(e) {
@@ -575,7 +676,7 @@ governing permissions and limitations under the License.
                 
                 self.closeSuggestions();
                 self.updateFieldDisplay();
-            }, 200);
+            }, BLUR_DELAY);
         },
 
         handleKeydown: function(e) {
@@ -626,6 +727,12 @@ governing permissions and limitations under the License.
             }
         },
 
+        /**
+         * ========================================
+         * SUGGESTION RENDERING METHODS
+         * ========================================
+         */
+        
         fetchSuggestions: function(query) {
             const self = this;
             
@@ -687,6 +794,12 @@ governing permissions and limitations under the License.
 
             this.openSuggestions();
         },
+        
+        /**
+         * ========================================
+         * SELECTION MANAGEMENT METHODS
+         * ========================================
+         */
 
         toggleSelection: function(suggestion) {
             if (this.isMultiple) {
@@ -710,10 +823,13 @@ governing permissions and limitations under the License.
                 this.fetchSuggestions(this.$field.val().trim()); // Refresh to show updated checkboxes
                 // DON'T close dropdown for multi-select - keep it open for more selections
             } else {
-                // Single selection
+                // Single selection - use helper method
                 this.selectedItems = {};
                 this.selectedItems[suggestion.value] = suggestion.text;
-                this.$field.val(suggestion.value);
+                
+                // Update display using helper
+                this.updateSingleSelectDisplay(suggestion.value, suggestion.text);
+                
                 this.closeSuggestions();
             }
             
@@ -776,7 +892,7 @@ governing permissions and limitations under the License.
         },
 
         updateHiddenInput: function() {
-            if (!this.isMultiple || !this.hiddenInput) {
+            if (!this.isMultiple || !this.$hiddenInput) {
                 return;
             }
             
@@ -784,7 +900,7 @@ governing permissions and limitations under the License.
             const values = this.selectedOrder.filter(function(value) {
                 return this.selectedItems.hasOwnProperty(value);
             }, this);
-            this.hiddenInput.val(values.join(', '));
+            this.$hiddenInput.val(values.join(', '));
         },
 
         updateFieldDisplay: function() {
@@ -830,8 +946,15 @@ governing permissions and limitations under the License.
 
 
         /**
+         * ========================================
+         * PUBLIC API METHODS
+         * ========================================
+         */
+        
+        /**
          * Clear all selections and reset the autocomplete field
          * Public method that can be called externally
+         * @public
          */
         clear: function() {
             // Clear internal state
@@ -840,6 +963,11 @@ governing permissions and limitations under the License.
             
             // Clear visible field
             this.$field.val('');
+            
+            // Clear display field for single-select
+            if (!this.isMultiple && this.$displayField) {
+                this.$displayField.val('');
+            }
             
             // Clear multi-select specific elements
             if (this.isMultiple) {
@@ -852,30 +980,50 @@ governing permissions and limitations under the License.
             this.$field.trigger('change');
         },
 
+        /**
+         * Destroy the autocomplete instance and clean up
+         * @public
+         */
         destroy: function() {
+            // Remove DOM elements
             if (this.$list) {
                 this.$list.remove();
             }
             if (this.$selectionListContainer) {
                 this.$selectionListContainer.remove();
             }
-            if (this.$tagsContainer) {
-                this.$tagsContainer.remove();
+            if (this.$hiddenInput) {
+                this.$hiddenInput.remove();
             }
-            if (this.hiddenInput) {
-                this.hiddenInput.remove();
+            
+            // Remove display field for single-select
+            if (this.$displayField) {
+                this.$displayField.remove();
+                // Show the original field again
+                this.$field.show();
             }
+            
             // Unwrap field from field container
             if (this.$fieldContainer && this.$fieldContainer.length > 0) {
                 this.$field.unwrap('.alm-field-container');
             }
+            
             // Remove class from wrapper
             if (this.$wrapper) {
                 this.$wrapper.removeClass(AUTOCOMPLETE_WRAPPER_CLASS);
                 this.$wrapper.removeClass(AUTOCOMPLETE_OPEN_CLASS);
             }
+            
+            // Unbind events from both field and display field
             this.$field.off('input focus blur keydown keypress');
+            if (this.$displayField) {
+                this.$displayField.off('input focus blur keydown keypress');
+            }
+            
+            // Clear data
             this.$field.removeData('autocomplete-initialized');
+            this.$field.removeData('autocomplete-instance');
+            this.$field.removeData('autocomplete-clear');
         }
     };
 
@@ -930,7 +1078,7 @@ governing permissions and limitations under the License.
     $(document).on('change', '.selector-widget', function() {
         setTimeout(function() {
             initializeAutocompleteFields();
-        }, 100);
+        }, WIDGET_CHANGE_DELAY);
     });
 
     // Expose API

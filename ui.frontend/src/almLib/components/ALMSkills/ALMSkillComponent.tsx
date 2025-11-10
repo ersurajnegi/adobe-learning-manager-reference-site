@@ -54,6 +54,7 @@ import {
   addExternalSkillFrameCss,
   copyStyleSheetsToChildFrame,
   getAttrStyle,
+  sendSkillsSkipLinks,
 } from './ALMSkillComponent.utils';
 import Close from '@spectrum-icons/workflow/Close';
 import { Item, TabList, TabPanels, Tabs } from '@react-spectrum/tabs';
@@ -152,6 +153,14 @@ const ALMSkillComponent = () => {
   useEffect(() => {
     highlightAllSelectedSkills();
   }, [filteredSkills]);
+
+  // Send skip links to parent Ember app
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      sendSkillsSkipLinks(isPrlEnabled, items.length > 0);
+    }, 100);
+    return () => clearTimeout(timer);
+  }, [isPrlEnabled, items.length]);
 
   const clearSkillRefs = () => {
     skillsRef.current = [];
@@ -475,7 +484,11 @@ const ALMSkillComponent = () => {
   const getPageHeading = () => {
     return (
       <>
-        <div className={styles.skillsPageHeading}>
+        <div 
+          className={styles.skillsPageHeading}
+          data-skip-link-target="com.adobe.captivateprime.primeskills"
+          tabIndex={-1}
+        >
           {formatMessage({
             id: 'heading.your.areas.interest',
             defaultMessage: 'Your areas of interest',
@@ -487,7 +500,11 @@ const ALMSkillComponent = () => {
   const getHeaderSection = () => {
     return (
       <>
-        <div className={`${styles.skillsHeading} ${isViewMode() && styles.extraMargin}`}>
+        <div 
+          className={`${styles.skillsHeading} ${isViewMode() && styles.extraMargin}`}
+          data-skip-link-target="com.adobe.captivateprime.primeskills"
+          tabIndex={-1}
+        >
           {getSkillsHeadingText()}
         </div>
         {!isViewMode() && (
@@ -499,7 +516,7 @@ const ALMSkillComponent = () => {
               })}
             {formatMessage({
               id: 'alm.profile.skills.description',
-              defaultMessage: 'We’ll use them to personalize the learning recommendations.',
+              defaultMessage: "We'll use them to personalize the learning recommendations.",
             })}
           </div>
         )}
@@ -835,7 +852,11 @@ const ALMSkillComponent = () => {
 
   const showInterestHeader = () => {
     return (
-      <div className={styles.skillHeading}>
+      <div 
+        className={styles.skillHeading}
+        data-skip-link-target="com.adobe.captivateprime.skills.interests"
+        tabIndex={-1}
+      >
         {GetTranslation('alm.community.board.skills', true)}
       </div>
     );
@@ -853,11 +874,17 @@ const ALMSkillComponent = () => {
     <>
       <ALMErrorBoundary>
         <Provider theme={lightTheme} colorScheme={'light'}>
-          <section id="skills-section" className={styles.skillsArea}>
+          <section 
+            id="skills-section" 
+            className={styles.skillsArea}
+          >
             {showLoader && <ALMLoader classes={styles.primeLoaderWrapper} />}
             {isPrlEnabled && getPageHeading()}
             <PrlPreferenceSection />
-            <section id="interests-section" className={styles.interestsArea}>
+            <section 
+              id="interests-section" 
+              className={styles.interestsArea}
+            >
               {!isPrlEnabled && getHeaderSection()}
               {isPrlAndHasSkillInterest() && showInterestHeader()}
               {showTabs && showSkillsSection() && getTabMenu()}

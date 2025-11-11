@@ -238,7 +238,9 @@
 
 .noScroll {
   overflow: hidden;
-  touch-action: none;
+  overscroll-behavior: none;
+  height: 100vh;
+  height: 100dvh;
 }
 
 @media screen and (max-width: 450px) {

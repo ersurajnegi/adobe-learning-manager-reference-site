@@ -82,7 +82,8 @@ export function LaunchPlayer(props: any) {
   overlay.style.zIndex = '100';
   document.body.appendChild(overlay);
   document.body.style.overflow = 'hidden';
-  document.body.style.touchAction = 'none';
+  document.body.style.overscrollBehavior = 'none';
+  document.body.style.height = '100dvh';
   playerIframe = document.createElement('iframe');
   playerIframe.style.display = 'flex';
   playerIframe.src = playeURL;
@@ -120,7 +121,8 @@ function cleanUp() {
     overlay.remove();
   }
   document.body.style.overflow = 'hidden scroll';
-  document.body.style.touchAction = 'auto';
+  document.body.style.overscrollBehavior = '';
+  document.body.style.height = '';
 }
 
 function handlePlayerClose(trainingId: string) {

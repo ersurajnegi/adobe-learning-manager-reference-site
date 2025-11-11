@@ -211,6 +211,7 @@ export interface ALM {
   getLandingPageFromMenu: Function;
   sendCustomPageSkipLinks: Function;
   isMyLearningPage?: Function;
+  getSearchOrCatalog?: Function;
 }
 
 export function getWindowObject() {

@@ -652,7 +652,7 @@ const ALMSkillComponent = () => {
       (iframeRef.current as any).contentWindow.document;
     iframeDoc.open();
     iframeDoc.write(
-      `<!DOCTYPE html><html style="${getAttrStyle('html')}"><head></head><body style='margin:0'><div id='${EXTERNAL_SKILL_IFRAME_ID}'></div></body></html>`
+      `<!DOCTYPE html><html style="${getAttrStyle('html')}"><head></head><body style='margin:0'><div id='${EXTERNAL_SKILL_IFRAME_ID}' style='overflow:hidden'></div></body></html>`
     );
     iframeDoc.close();
     return iframeDoc;

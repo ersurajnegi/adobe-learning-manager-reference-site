@@ -25,6 +25,7 @@ import { PrimeEvent } from './widgets/common';
 import { GetTranslation } from './translationService';
 // let currenttrainingId = "";
 let playerIframe: HTMLIFrameElement | null = null;
+let savedScrollPosition = 0;
 const dispatchEvent = (eventDetail: any, event: PrimeEvent) => {
   PrimeDispatchEvent(document, event, false, eventDetail);
 };
@@ -66,6 +67,8 @@ export function LaunchPlayer(props: any) {
     props.note_position,
     props.isResetRequired
   );
+  // Save current scroll position BEFORE cleanup (in case cleanup restores a previous position)
+  savedScrollPosition = window.scrollY;
   cleanUp();
   const iframeDimension = props?.playerDimension || '100%';
   const overlay = document.createElement('div');
@@ -81,9 +84,13 @@ export function LaunchPlayer(props: any) {
   overlay.style.backgroundColor = 'rgba(0,0,0,0.95)';
   overlay.style.zIndex = '100';
   document.body.appendChild(overlay);
+  // Apply fixed positioning with saved scroll position
+  document.body.style.top = `-${savedScrollPosition}px`;
+  document.body.style.position = 'fixed';
+  document.body.style.width = '100%';
+  document.body.style.height = '100%';
   document.body.style.overflow = 'hidden';
   document.body.style.overscrollBehavior = 'none';
-  document.body.style.height = '100dvh';
   playerIframe = document.createElement('iframe');
   playerIframe.style.display = 'flex';
   playerIframe.src = playeURL;
@@ -120,9 +127,17 @@ function cleanUp() {
     overlay.style.display = 'none';
     overlay.remove();
   }
-  document.body.style.overflow = 'hidden scroll';
-  document.body.style.overscrollBehavior = '';
-  document.body.style.height = '';
+  // Restore scroll position only if we have a saved position
+  if (savedScrollPosition !== 0 || document.body.style.position === 'fixed') {
+    document.body.style.position = '';
+    document.body.style.top = '';
+    document.body.style.width = '';
+    document.body.style.height = '';
+    document.body.style.overflow = '';
+    document.body.style.overscrollBehavior = '';
+    window.scrollTo(0, savedScrollPosition);
+  }
+  savedScrollPosition = 0;
 }
 
 function handlePlayerClose(trainingId: string) {

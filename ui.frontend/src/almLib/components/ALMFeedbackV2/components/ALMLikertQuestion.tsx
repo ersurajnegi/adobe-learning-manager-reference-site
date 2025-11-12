@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { getErrorMessagehandler, QuestionRendererProps } from './question-renderer-props';
 import { Flex } from '@react-spectrum/layout';
 import { Radio, RadioGroup } from '@react-spectrum/radio';
@@ -25,7 +25,11 @@ export function ALMLikertQuestionComponent({
   };
 
   const { screenWidth } = useDeviceTypeContext();
-  const isNarrow = screenWidth < 750; // Match mobile-immersive behavior under 750px
+  const [isNarrow, setIsNarrow] = useState(screenWidth < 750); // Match mobile-immersive behavior under 750px
+
+  useEffect(() => {
+    setIsNarrow(screenWidth < 750);
+  }, [screenWidth]);
 
   const likertScale = React.useMemo(() => {
     const radioLabelProps = {
@@ -64,7 +68,7 @@ export function ALMLikertQuestionComponent({
         </RadioGroup>
       </Flex>
     );
-  }, [onAnswerChange]);
+  }, [onAnswerChange, isNarrow]);
   return (
     <>
       <label

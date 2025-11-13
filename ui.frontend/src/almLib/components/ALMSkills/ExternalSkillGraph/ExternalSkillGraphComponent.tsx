@@ -112,6 +112,8 @@ const ExternalSkillGraphComponent = React.forwardRef((props: any, ref) => {
   const accountSpecificCheckboxElement = useRef(null);
   const loaderElement = useRef(null);
 
+  const isMobileWebApp = getALMConfig()?.learnerMobileApp;
+
   useEffect(() => {
     if (renderer) {
       renderer.setSize(width, height);
@@ -1113,13 +1115,13 @@ const ExternalSkillGraphComponent = React.forwardRef((props: any, ref) => {
   }
 
   function showLoader() {
-    if (loaderElement.current) {
+    if (loaderElement.current && !isMobileWebApp) {
       (loaderElement.current as any).className = `${styles.loader} ${styles.visible}`;
     }
   }
 
   function hideLoader() {
-    if (loaderElement.current) {
+    if (loaderElement.current && !isMobileWebApp) {
       (loaderElement.current as any).className = styles.loader;
     }
   }
@@ -1314,13 +1316,13 @@ const ExternalSkillGraphComponent = React.forwardRef((props: any, ref) => {
               ref={skillInputElement}
             />
           </span>
-          <span className={styles.graphHeading}>{GetTranslation('alm.skillMapHeading', true)}</span>
+          <span className={`${styles.graphHeading} ${isMobileWebApp ? styles.displayNone : ''}`}>{GetTranslation('alm.skillMapHeading', true)}</span>
         </div>
         <div id="loader" ref={loaderElement} className={styles.loader}></div>
         <div
           id="graph-area"
           ref={GRAPH_AREA}
-          className={styles.graphArea}
+          className={`${styles.graphArea} ${isMobileWebApp ? styles.displayNone : ''}`}
           automation-id="graph-area"
         ></div>
         <div className={styles.checkboxRow}>

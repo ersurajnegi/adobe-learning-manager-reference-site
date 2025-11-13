@@ -89,7 +89,7 @@ export const useBadges = () => {
   const handleDownloadPdfClick = useCallback(async (e: React.MouseEvent, id: any) => {
     e.preventDefault();
     e.stopPropagation();
-    
+
     let interval: NodeJS.Timeout | undefined;
     
     try {
@@ -132,7 +132,6 @@ export const useBadges = () => {
         }
       };
       
-      await getDownloadLink();
       interval = setInterval(getDownloadLink, 5000);
     } catch (error) {
       console.error('Error: ', error);

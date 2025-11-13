@@ -58,6 +58,8 @@
   display: inline;
   color: var(--prime-color-primary);
   cursor: pointer;
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0.1);
+  touch-action: manipulation;
 }
 
 .badgestatus {
@@ -75,6 +77,8 @@
   color: var(--prime-color-primary);
   text-decoration: none;
   cursor: pointer;
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0.1);
+  touch-action: manipulation;
 }
 
 .right {
@@ -90,6 +94,8 @@
   margin-right: 3px;
   cursor: pointer;
   text-decoration: none;
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0.1);
+  touch-action: manipulation;
 }
 
 .downloadicons {

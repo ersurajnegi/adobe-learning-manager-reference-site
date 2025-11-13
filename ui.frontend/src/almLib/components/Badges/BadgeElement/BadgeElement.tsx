@@ -166,7 +166,12 @@ const BadgeElement = (props: any) => {
                 href="javascript:void(0)"
                 className={styles.blue}
                 tabIndex={status ? 0 : -1}
-                onClick={status ? (e) => handleDownloadPdfClick(e, id) : undefined}
+                onClick={(e) => {
+                  if (status) {
+                    e.preventDefault();
+                    handleDownloadPdfClick(e, id);
+                  }
+                }}
                 role="button"
                 aria-label={GetTranslationsReplaced('alm.badge.downloadPdf', { badgeName }, true)}
                 aria-hidden={status ? false : true}
@@ -179,7 +184,12 @@ const BadgeElement = (props: any) => {
               href="javascript:void(0)"
               className={styles.margin}
               tabIndex={status ? 0 : -1}
-              onClick={status ? (e) => handleDownloadImgClick(e, badge.imageUrl) : undefined}
+              onClick={(e) => {
+                if (status) {
+                  e.preventDefault();
+                  handleDownloadImgClick(e, badge.imageUrl);
+                }
+              }}
               role="button"
               aria-label={GetTranslationsReplaced('alm.badge.downloadImg', { badgeName }, true)}
               aria-hidden={status ? false : true}

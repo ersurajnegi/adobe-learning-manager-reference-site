@@ -69,9 +69,11 @@ const BadgeElement = (props: any) => {
   const renderBadgeTypeText = () => {
     const badgeTypeLink = (
       <a
+        href="javascript:void(0)"
         className={styles.inline}
         tabIndex={0}
         onClick={handleBadgeModelClick}
+        role="button"
         aria-label={
           status
             ? badgeTypeName
@@ -161,9 +163,11 @@ const BadgeElement = (props: any) => {
           <div className={styles.downloadoptions}>
             <div className={styles.downloadlink}>
               <a
+                href="javascript:void(0)"
                 className={styles.blue}
                 tabIndex={status ? 0 : -1}
-                onClick={status ? () => handleDownloadPdfClick(id) : undefined}
+                onClick={status ? (e) => handleDownloadPdfClick(e, id) : undefined}
+                role="button"
                 aria-label={GetTranslationsReplaced('alm.badge.downloadPdf', { badgeName }, true)}
                 aria-hidden={status ? false : true}
               >
@@ -172,9 +176,11 @@ const BadgeElement = (props: any) => {
             </div>
             <span>| </span>
             <a
+              href="javascript:void(0)"
               className={styles.margin}
               tabIndex={status ? 0 : -1}
-              onClick={status ? () => handleDownloadImgClick(badge.imageUrl) : undefined}
+              onClick={status ? (e) => handleDownloadImgClick(e, badge.imageUrl) : undefined}
+              role="button"
               aria-label={GetTranslationsReplaced('alm.badge.downloadImg', { badgeName }, true)}
               aria-hidden={status ? false : true}
             >

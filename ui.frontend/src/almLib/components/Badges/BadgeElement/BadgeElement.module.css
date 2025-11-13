@@ -73,6 +73,7 @@
 
 .blue {
   color: var(--prime-color-primary);
+  text-decoration: none;
   cursor: pointer;
 }
 
@@ -88,6 +89,7 @@
   margin-left: 5px;
   margin-right: 3px;
   cursor: pointer;
+  text-decoration: none;
 }
 
 .downloadicons {

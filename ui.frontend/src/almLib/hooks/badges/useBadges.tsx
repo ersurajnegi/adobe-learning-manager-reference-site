@@ -76,6 +76,8 @@ export const useBadges = () => {
   const getClickableLink = (url: any) => {
     const link = document.createElement('a');
     link.href = url;
+    link.download = url!;
+    link.target = '_blank';
     link.style.display = 'none';
     link.setAttribute('download', '');
 

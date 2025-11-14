@@ -31,7 +31,7 @@ import { getFormattedPrice } from '../../../utils/price';
 import { useMemo } from 'react';
 import { checkIsEnrolled } from '../../../utils/overview';
 import { getFormattedDataFromIndex } from '../../../utils/global';
-import { formatSingleTimeWithTimezone } from '../../../utils/timezoneUtils';
+import { formatSingleTimeWithTimezone, formatDateWithTimezone } from '../../../utils/timezoneUtils';
 
 const PrimeInstanceCardMobile = (props: any) => {
   const {
@@ -74,9 +74,15 @@ const PrimeInstanceCardMobile = (props: any) => {
   const selectHandler = () => {
     selectInstanceHandler(id);
   };
-  const startDateValue = GetFormattedDate(startDate, locale);
-  const startTimeValue = formatTime(startDate, locale);
-  const completionDateValue = GetFormattedDate(completionDate, locale);
+  // Use timezone-aware date and time formatting for CR/VC sessions
+  const startDateValue = formatDateWithTimezone(startDate, user, locale, user?.account);
+  const { time: startTimeValue, timezoneDisplay } = formatSingleTimeWithTimezone(
+    startDate,
+    user,
+    locale,
+    user?.account
+  );
+  const completionDateValue = formatDateWithTimezone(completionDate, user, locale, user?.account);
   const completionTimeValue = formatTime(completionDate, locale);
   const enrollByDateValue = GetFormattedDate(enrollByDate, locale);
 
@@ -106,8 +112,6 @@ const PrimeInstanceCardMobile = (props: any) => {
   const getLanguageText = () => {
     return languageText(instanceLanguage, styles);
   };
-
-  const { timezoneDisplay } = formatSingleTimeWithTimezone(startDate, user, locale, user?.account);
 
   return (
     <View

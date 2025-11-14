@@ -306,7 +306,7 @@ export function getQueryParamsFromUrl() {
 }
 export function isBookmarksEnabled() {
   const queryParams = getQueryParamsFromUrl();
-  return queryParams.bookmarks === "true";
+  return queryParams.bookmarks === 'true';
 }
 
 export const getALMUser = async (displayType?: string) => {

@@ -660,7 +660,8 @@ export function getHeading(
       link = widget.attributes!.link;
       if (account.recommendationAccountType === CPENEW && !account.prlCriteria?.enabled) {
         seeAllLink = '';
-        const isMobileWithoutSkillsPage = getWidgetConfig()?.isMobile && !getALMConfig()?.learnerMobileApp;
+        const isMobileWithoutSkillsPage =
+          getWidgetConfig()?.isMobile && !getALMConfig()?.learnerMobileApp;
         widget.attributes?.recommendationConfig.stripType === 'SUPER_RELEVANT_STRIP' &&
         !isMobileWithoutSkillsPage &&
         account?.exploreSkills

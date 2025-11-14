@@ -57,7 +57,14 @@ import {
   showRecommendedReason,
   showSkills,
 } from './ALMPrimeStrip.helper';
-import { COMPACT_CARD_LAYOUT, INDIVIDUAL, JOBAID, MODE, update, VIEW } from '../../../utils/constants';
+import {
+  COMPACT_CARD_LAYOUT,
+  INDIVIDUAL,
+  JOBAID,
+  MODE,
+  update,
+  VIEW,
+} from '../../../utils/constants';
 import { ALMBrowseCatalog } from '../ALMBrowseCatalog';
 import {
   handleLinkCLick,
@@ -145,8 +152,8 @@ const ALMPrimeStrip = (props: any) => {
     disableLeftNavIcon,
   } = state;
 
-  const headerLabel = heading?.headerAriaLabel ||
-    (heading?.name ? String(heading.name).replace(/<[^>]*>/g, '') : '');
+  const headerLabel =
+    heading?.headerAriaLabel || (heading?.name ? String(heading.name).replace(/<[^>]*>/g, '') : '');
   const headingId = useMemo(() => {
     const safe = headerLabel
       .toLowerCase()
@@ -284,7 +291,8 @@ const ALMPrimeStrip = (props: any) => {
                       >
                         <div className={styles.loadingCard}>
                           {/* Use custom card SVG for compact layout; otherwise, use ALMWidgetLoader */}
-                          {getALMConfig()?._cardProperties?.cardLayoutName === COMPACT_CARD_LAYOUT ? (
+                          {getALMConfig()?._cardProperties?.cardLayoutName ===
+                          COMPACT_CARD_LAYOUT ? (
                             getALMConfig()._cardProperties.cardLoadingImage
                           ) : (
                             <ALMWidgetLoader />

@@ -118,6 +118,8 @@ import {
   formatTimeRangeWithTimezone,
   getUserTimezoneInfo,
   getFormattedTimezoneDisplay,
+  formatDateWithTimezone,
+  isSameDayInTimezone,
 } from '../../../utils/timezoneUtils';
 interface ActionMap {
   Classroom: string;
@@ -1640,16 +1642,15 @@ const getTimeInfo = (
 ): { dateText: string; timeText: string; timezoneText: string } => {
   const { dateStart, completionDeadline } = resource;
 
-  // Get date text (same logic as before)
-  let startDateObj = new Date(dateStart);
-  let completionDateObj = new Date(completionDeadline);
+  // Use timezone-aware date comparison and formatting
   let dateText = '';
 
-  if (startDateObj.toLocaleDateString() === completionDateObj.toLocaleDateString()) {
-    dateText = GetFormattedDate(dateStart, locale);
+  // Check if start and end dates are on the same day in the user's timezone
+  if (isSameDayInTimezone(dateStart, completionDeadline, user, locale, user?.account)) {
+    dateText = formatDateWithTimezone(dateStart, user, locale, user?.account);
   } else {
-    let startDate = GetFormattedDate(dateStart, locale);
-    let endDate = GetFormattedDate(completionDeadline, locale);
+    let startDate = formatDateWithTimezone(dateStart, user, locale, user?.account);
+    let endDate = formatDateWithTimezone(completionDeadline, user, locale, user?.account);
     dateText = formatMessage({ id: 'alm.overview.vc.date' }, { 0: startDate, 1: endDate });
   }
 

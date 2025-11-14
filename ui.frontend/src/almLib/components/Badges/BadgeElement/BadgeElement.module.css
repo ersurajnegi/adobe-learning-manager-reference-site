@@ -58,8 +58,7 @@
   display: inline;
   color: var(--prime-color-primary);
   cursor: pointer;
-  -webkit-tap-highlight-color: rgba(0, 0, 0, 0.1);
-  touch-action: manipulation;
+  text-decoration: none;
 }
 
 .badgestatus {
@@ -74,11 +73,9 @@
 }
 
 .blue {
-  color: var(--prime-color-primary);
   text-decoration: none;
   cursor: pointer;
-  -webkit-tap-highlight-color: rgba(0, 0, 0, 0.1);
-  touch-action: manipulation;
+  font-weight: var(--prime-font-weight-600);
 }
 
 .right {
@@ -88,14 +85,12 @@
 }
 
 .margin {
-  color: var(--prime-color-primary);
   float: right;
   margin-left: 5px;
   margin-right: 3px;
   cursor: pointer;
   text-decoration: none;
-  -webkit-tap-highlight-color: rgba(0, 0, 0, 0.1);
-  touch-action: manipulation;
+  font-weight: var(--prime-font-weight-600);
 }
 
 .downloadicons {

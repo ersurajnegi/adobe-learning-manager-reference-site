@@ -76,7 +76,9 @@ const PrimeFeedbackForm: React.FC<{
   const getLikeabilityQuestionData = () => {
     return (
       <form>
-        <div className={styles.feedback_l1_radio_buttons_group}>
+        <div
+          className={`${styles.feedback_l1_radio_buttons_group} ${styles.feedback_likert_vertical}`}
+        >
           {getRadioOptions(likeabilityQuestionValues)}
         </div>
       </form>

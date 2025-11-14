@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ALMDialog, ALMDialogContent, ALMDialogFooter, ALMDialogHeader } from '../../ALMDialog';
 import { Button, Flex, Heading, View } from '@adobe/react-spectrum';
 import PrimeCatalogFilterListItem from './PrimeCatalogFilterListItem';
@@ -39,7 +39,6 @@ const PrimeCatalogFiltersMobile: React.FC<any> = (props: any) => {
   const resetSearchResults = async () => {
     await clearFilterSearch(FILTER.SKILL_NAME);
     await clearFilterSearch(FILTER.TAG_NAME);
-    await clearFilterSearch(FILTER.CATALOGS);
   };
 
   const cancelButtonAction = () => {
@@ -58,6 +57,71 @@ const PrimeCatalogFiltersMobile: React.FC<any> = (props: any) => {
       resetSearchResults();
     };
   }, []);
+
+  // Build live selected filters from the local filterState so chips update instantly
+  // when toggling items in the mobile/tablet dialog.
+  const selectedFiltersForDialog = useMemo(() => {
+    const accum: any[] = [];
+    if (!filterState) return accum;
+    Object.keys(filterState).forEach((key: string) => {
+      const filter = filterState[key];
+      if (!filter || !filter.list) return;
+      if (key === FILTER.PRICE_RANGE) {
+        const start = filter.list?.[0]?.value || 0;
+        const end = filter.list?.[1]?.value || 0;
+        if (start || end) {
+          accum.push({
+            checked: true,
+            filterType: key,
+            labelToShow: `${start}-${end}`,
+            label: `${start}-${end}`,
+            data: { start, end },
+          });
+        }
+        return;
+      }
+      // For catalogs in the dialog, rely on local list state to reflect
+      // immediate user interactions (select/unselect) and show names.
+      // If an item is not in the list, we intentionally skip to avoid
+      // rendering IDs as labels.
+      if (key === FILTER.CATALOGS) {
+        filter.list.forEach((item: any) => {
+          if (item && item.checked) {
+            const labelToShow = item.label;
+            if (!labelToShow) return;
+            accum.push({
+              checked: true,
+              filterType: key,
+              labelToShow,
+              label: labelToShow,
+              data: item.value ? { id: item.value } : undefined,
+            });
+          }
+        });
+        return;
+      }
+      filter.list.forEach((item: any) => {
+        if (item && item.checked) {
+          // For static lists (type, duration, format, learnerState, etc.) translate for display,
+          // but keep the raw label key for updateFilters matching.
+          const isDynamic = Boolean(filter.isListDynamic || filter.canSearch);
+          const rawLabel = item.label;
+          const labelToShow = isDynamic ? rawLabel : GetTranslation(rawLabel, true);
+          const chip: any = {
+            checked: true,
+            filterType: key,
+            labelToShow,
+            label: rawLabel,
+          };
+          if (key === FILTER.CATALOGS && item.value) {
+            chip.data = { id: item.value };
+          }
+          accum.push(chip);
+        }
+      });
+    });
+    return accum;
+  }, [filterState]);
 
   const showNoResultsFound = (filter: any) => {
     return (
@@ -86,7 +150,7 @@ const PrimeCatalogFiltersMobile: React.FC<any> = (props: any) => {
           <PrimeSelectedFiltersList
             updateFilters={updateFilters}
             updatePriceRangeFilter={updatePriceRangeFilter}
-            selectedFilters={selectedFilters}
+            selectedFilters={selectedFiltersForDialog}
           />
         </Flex>
       </ALMDialogHeader>

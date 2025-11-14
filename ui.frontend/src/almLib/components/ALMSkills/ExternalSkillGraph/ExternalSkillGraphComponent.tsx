@@ -112,7 +112,8 @@ const ExternalSkillGraphComponent = React.forwardRef((props: any, ref) => {
   const accountSpecificCheckboxElement = useRef(null);
   const loaderElement = useRef(null);
 
-  const showSkillsGraph = !getALMConfig()?.learnerMobileApp;
+  const hideSkillsGraph = getALMConfig()?.learnerMobileApp;
+  const graphVisibilityClass = hideSkillsGraph ? styles.displayNone : '';
 
   useEffect(() => {
     if (renderer) {
@@ -1115,7 +1116,7 @@ const ExternalSkillGraphComponent = React.forwardRef((props: any, ref) => {
   }
 
   function showLoader(show: boolean = true) {
-    if (loaderElement.current && showSkillsGraph) {
+    if (loaderElement.current && !hideSkillsGraph) {
       (loaderElement.current as any).className = `${styles.loader}${show ? ` ${styles.visible}` : ''}`;
     }
   }
@@ -1310,13 +1311,13 @@ const ExternalSkillGraphComponent = React.forwardRef((props: any, ref) => {
               ref={skillInputElement}
             />
           </span>
-          <span className={`${styles.graphHeading} ${!showSkillsGraph ? styles.displayNone : ''}`}>{GetTranslation('alm.skillMapHeading', true)}</span>
+          <span className={`${styles.graphHeading} ${graphVisibilityClass}`}>{GetTranslation('alm.skillMapHeading', true)}</span>
         </div>
         <div id="loader" ref={loaderElement} className={styles.loader}></div>
         <div
           id="graph-area"
           ref={GRAPH_AREA}
-          className={`${styles.graphArea} ${!showSkillsGraph ? styles.displayNone : ''}`}
+          className={`${styles.graphArea} ${graphVisibilityClass}`}
           automation-id="graph-area"
         ></div>
         <div className={styles.checkboxRow}>

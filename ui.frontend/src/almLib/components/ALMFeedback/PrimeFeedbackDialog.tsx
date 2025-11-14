@@ -19,7 +19,7 @@ import { PrimeEvent } from '../../utils/widgets/common';
 import { SendMessageToParent } from '../../utils/widgets/base/EventHandlingBase';
 import { GetTranslation, getPreferredLocalizedMetadata } from '../../utils/translationService';
 import styles from './PrimeFeedback.module.css';
-import { L1_QUALITATIVE, LEARNING_PROGRAM, LIKEABILITY, SCALE_TEN } from '../../utils/constants';
+import { COURSE, L1_QUALITATIVE, LEARNING_PROGRAM, LIKEABILITY, SCALE_TEN } from '../../utils/constants';
 import { GetPrimeEmitEventLinks, getALMUser, getWidgetConfig } from '../../utils/global';
 import PrimeFeedbackForm from './PrimeFeedbackForm';
 import CrossIcon from '../../assets/images/close_gray_normal.png';
@@ -34,6 +34,7 @@ import { updateNotification } from '../../store/actions/notification/action';
 
 const PrimeFeedbackDialog: React.FC<{
   training: PrimeLearningObject;
+  trainingInstance: PrimeLearningObjectInstance;
   parentLo: PrimeLearningObject;
   userNotification: PrimeUserNotification;
   closeFeedbackPopUp: (parentLoId: string, userNotificationId: string) => void;
@@ -41,7 +42,7 @@ const PrimeFeedbackDialog: React.FC<{
     enrollment: PrimeLearningObjectInstanceEnrollment | undefined,
     feedbackBody: any
   ) => Promise<unknown>;
-}> = ({ training, parentLo, userNotification, closeFeedbackPopUp, submitL1Feedback }) => {
+}> = ({ training, trainingInstance, parentLo, userNotification, closeFeedbackPopUp, submitL1Feedback }) => {
   const { updateNotification: updateNotificationAPI } = useNotifications();
   const dispatch = useDispatch();
   const showErrorRef = useRef(false);
@@ -59,6 +60,7 @@ const PrimeFeedbackDialog: React.FC<{
   const [feedbackSubmittedSuccessfully, setFeedbackSubmittedSuccessfully] = useState(false);
   const [feedbackSubmissionFailed, setFeedbackSubmissionFailed] = useState(false);
   const isLp = training.loType === LEARNING_PROGRAM;
+  const isParentCourse = parentLo.loType === COURSE;
   const feedbackSubmitTimer = 2000;
   const isMandatoryAnswerErrorText = GetTranslation('text.mandatory.question.error');
   const l1FeedbackSubmittedSuccessMessage = GetTranslation('succMsg.L1Feedback.submitted');
@@ -66,7 +68,7 @@ const PrimeFeedbackDialog: React.FC<{
   const { account } = useAccount();
   const isMobileBreakpoint = useDeviceTypeContext().isMobile;
   const connectedCallback = () => {
-    const trainingEnrollment = training.enrollment;
+    const trainingEnrollment = (isParentCourse ? trainingInstance : training).enrollment;
     const enrolledInstance = trainingEnrollment.loInstance;
     const enrollment = enrolledInstance.enrollment
       ? enrolledInstance.enrollment
@@ -78,7 +80,7 @@ const PrimeFeedbackDialog: React.FC<{
 
   useEffect(() => {
     connectedCallback();
-  }, [training]);
+  }, [training, trainingInstance]);
 
   const userNotificationBody = useMemo(() => {
     const userNotificationData: PrimeUserNotification = {} as PrimeUserNotification;

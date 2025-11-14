@@ -17,7 +17,7 @@ import { useUserContext } from '../../../contextProviders/userContextProvider';
 import { ENGLISH_LOCALE, SKILL_LEVEL } from '../../../utils/constants';
 
 const BadgeElement = (props: any) => {
-  const isMobileWeb = getALMConfig().learnerMobileApp;
+  const showSelectCheckbox = !getALMConfig().learnerMobileApp;
   const { user } = useUserContext() || {};
   const uiLocale = user?.uiLocale || ENGLISH_LOCALE;
 
@@ -129,60 +129,28 @@ const BadgeElement = (props: any) => {
   return (
     <div className={styles.itemview}>
       <div className={styles.badgebox}>
-        {!isMobileWeb && (
-          <Checkbox
-            UNSAFE_className={styles.checkbox}
-            isDisabled={!status}
-            excludeFromTabOrder={!status}
-            aria-label={GetTranslationsReplaced('alm.badge.checkbox', { badgeName }, true)}
-            aria-hidden={status ? false : true}
-            isSelected={selected}
-            onChange={handleSelect}
-          />
-        )}
-        <div className={styles.imagecontainer}>
-          <img className={styles.image} src={badge.imageUrl} alt="" />
-        </div>
-        <div className={styles.containertext}>
-          <div className={styles.badgename}>{badgeName}</div>
-          <div className={styles.badgestatus}>
-            {GetTranslation('alm.badge.status', true)}
-            {status ? (
-              <span className={styles.achieved}>
-                {GetTranslation('alm.badge.status.achieved', true)}
-              </span>
-            ) : (
-              <span className={styles.inprogress}>
-                {GetTranslation('alm.badge.status.inProgress', true)}
-              </span>
-            )}
-          </div>
-          <div className={styles.para}>{renderBadgeTypeText()}</div>
-        </div>
         <div className={status ? styles.downloadicons : styles.downloadiconsdisabled}>
           <div className={styles.downloadoptions}>
-            <div className={styles.downloadlink}>
-              <a
-                href="javascript:void(0)"
-                className={styles.blue}
-                tabIndex={status ? 0 : -1}
-                onClick={(e) => {
-                  if (status) {
-                    e.preventDefault();
-                    handleDownloadPdfClick(e, id);
-                  }
-                }}
-                role="button"
-                aria-label={GetTranslationsReplaced('alm.badge.downloadPdf', { badgeName }, true)}
-                aria-hidden={status ? false : true}
-              >
-                {GetTranslation('alm.text.pdf', true)}
-              </a>
-            </div>
+            <a
+              href="javascript:void(0)"
+              className={styles.downloadLink}
+              tabIndex={status ? 0 : -1}
+              onClick={(e) => {
+                if (status) {
+                  e.preventDefault();
+                  handleDownloadPdfClick(e, id);
+                }
+              }}
+              role="button"
+              aria-label={GetTranslationsReplaced('alm.badge.downloadPdf', { badgeName }, true)}
+              aria-hidden={status ? false : true}
+            >
+              {GetTranslation('alm.text.pdf', true)}
+            </a>
             <span>| </span>
             <a
               href="javascript:void(0)"
-              className={styles.margin}
+              className={styles.downloadLink}
               tabIndex={status ? 0 : -1}
               onClick={(e) => {
                 if (status) {
@@ -196,6 +164,38 @@ const BadgeElement = (props: any) => {
             >
               {GetTranslation('alm.text.badge', true)}
             </a>
+          </div>
+        </div>
+        <div className={styles.contentrow}>
+          {showSelectCheckbox && (
+            <Checkbox
+              UNSAFE_className={styles.checkbox}
+              isDisabled={!status}
+              excludeFromTabOrder={!status}
+              aria-label={GetTranslationsReplaced('alm.badge.checkbox', { badgeName }, true)}
+              aria-hidden={status ? false : true}
+              isSelected={selected}
+              onChange={handleSelect}
+            />
+          )}
+          <div className={styles.imagecontainer}>
+            <img className={styles.image} src={badge.imageUrl} alt="" />
+          </div>
+          <div className={styles.containertext}>
+            <div className={styles.badgename}>{badgeName}</div>
+            <div className={styles.badgestatus}>
+              {GetTranslation('alm.badge.status', true)}
+              {status ? (
+                <span className={styles.achieved}>
+                  {GetTranslation('alm.badge.status.achieved', true)}
+                </span>
+              ) : (
+                <span className={styles.inprogress}>
+                  {GetTranslation('alm.badge.status.inProgress', true)}
+                </span>
+              )}
+            </div>
+            <div className={styles.para}>{renderBadgeTypeText()}</div>
           </div>
         </div>
       </div>

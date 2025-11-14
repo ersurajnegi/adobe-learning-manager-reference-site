@@ -132,7 +132,7 @@ export const useBadges = () => {
         }
       };
       
-      interval = setInterval(getDownloadLink, 5000);
+      interval = setInterval(getDownloadLink, 2000);
     } catch (error) {
       console.error('Error: ', error);
       if (interval) {

@@ -16,12 +16,9 @@
 }
 
 .containertext {
-  display: inline-block;
-  max-width: 70%;
-  margin-top: 10px;
+  flex: 1;
+  min-width: 0;
   padding-left: 10px;
-  padding-right: 20px;
-  position: absolute;
 }
 
 .badgename {
@@ -44,6 +41,15 @@
   width: 100%;
   padding: 20px 10px;
   border-bottom: 1px solid var(--dark-grey-6);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.contentrow {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
 }
 
 .achieved {
@@ -68,8 +74,7 @@
 
 .imagecontainer {
   width: 80px;
-  display: inline-block;
-  vertical-align: top;
+  flex-shrink: 0;
 }
 
 .blue {
@@ -84,35 +89,26 @@
   margin-left: 5px;
 }
 
-.margin {
-  float: right;
-  margin-left: 5px;
-  margin-right: 3px;
+.downloadLink {
   cursor: pointer;
   text-decoration: none;
   font-weight: var(--prime-font-weight-600);
+  padding: 0 7px;
 }
 
 .downloadicons {
-  float: right;
-  margin-right: 0;
-  margin-top: 5px;
+  align-self: flex-end;
 }
 
 .downloadiconsdisabled {
   opacity: 0.5;
-  float: right;
-  margin-right: 0;
-  margin-top: 10px;
+  align-self: flex-end;
 }
 
 .downloadoptions {
-  float: right;
-}
-
-.downloadlink {
-  float: left;
-  margin-right: 3px;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
 }
 
 .checkbox::after {
@@ -122,16 +118,6 @@
 @media (max-width: 768px) {
   .itemview {
     font-size: 14px;
-  }
-  .containertext {
-    padding-top: 25px;
-  }
-  .imagecontainer {
-    padding-top: 25px;
-  }
-  .checkbox {
-    padding-top: 25px;
-    padding-right: 5px !important;
   }
   .image {
     width: 70px;

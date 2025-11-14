@@ -254,6 +254,34 @@ governing permissions and limitations under the License.
     }
 
     /**
+     * Helper function to extract name from item attributes with fallback to localizedMetadata
+     * First tries attributes.name, then falls back to localizedMetadata where locale is "en-US"
+     * @param {Object} item - API response item with attributes and optionally localizedMetadata
+     * @returns {string} Extracted name or empty string if not found
+     */
+    function extractName(item) {
+        // First, try to get name from attributes
+        if (item.attributes && item.attributes.name) {
+            return item.attributes.name;
+        }
+        
+        // Fallback: look for localizedMetadata with locale "en-US"
+        if (item.attributes && 
+            item.attributes.localizedMetadata && 
+            Array.isArray(item.attributes.localizedMetadata)) {
+            var enUSMetadata = item.attributes.localizedMetadata.find(function(meta) {
+                return meta.locale === 'en-US';
+            });
+            if (enUSMetadata && enUSMetadata.name) {
+                return enUSMetadata.name;
+            }
+        }
+        
+        // Return id or empty string if no name found
+        return item.id || '';
+    }
+
+    /**
      * Helper function to filter items based on query
      * @param {Array} items - Array of items to filter
      * @param {string} query - Search query string
@@ -290,18 +318,30 @@ governing permissions and limitations under the License.
 
     /**
      * Generic function to fetch cached resources (roles or products)
+     * Supports both query-based filtering and ID-based fetching
      * @param {string} endpoint - API endpoint
      * @param {Object} cache - Cache object reference {get, set}
      * @param {string} typePrefix - Type prefix for ID extraction
-     * @param {string} query - Search query
+     * @param {Object} options - Options object: {query: string} OR {ids: Array}
      * @param {string} transformStrategy - Value transformation strategy
      * @param {Function} callback - Callback function
      */
-    function fetchCachedResource(endpoint, cache, typePrefix, query, transformStrategy, callback) {
-        // If data is already cached, transform, filter and return immediately
+    function fetchCachedResource(endpoint, cache, typePrefix, options, transformStrategy, callback) {
+        // If data is already cached
         if (cache.value !== null) {
             var transformed = transformData(cache.value, transformStrategy);
-            var filtered = filterItems(transformed, query);
+            
+            // If IDs are provided, filter by those IDs
+            if (options.ids && Array.isArray(options.ids) && options.ids.length > 0) {
+                var filtered = transformed.filter(function(item) {
+                    return options.ids.indexOf(item.value) !== -1;
+                });
+                callback(filtered);
+                return;
+            }
+            
+            // Otherwise, filter by query
+            var filtered = filterItems(transformed, options.query);
             callback(filtered);
             return;
         }
@@ -322,7 +362,7 @@ governing permissions and limitations under the License.
                 items = response.data.map(function(item) {
                     return {
                         value: extractNumericId(item.id, item.type),
-                        text: item.attributes.name
+                        text: extractName(item)
                     };
                 });
             }
@@ -330,10 +370,154 @@ governing permissions and limitations under the License.
             // Cache the results for future calls (always store with ID as value)
             cache.value = items;
 
-            // Transform based on strategy, filter and return
+            // Transform based on strategy
             var transformed = transformData(items, transformStrategy);
-            var filtered = filterItems(transformed, query);
+            
+            // If IDs are provided, filter by those IDs
+            if (options.ids && Array.isArray(options.ids) && options.ids.length > 0) {
+                var filtered = transformed.filter(function(item) {
+                    return options.ids.indexOf(item.value) !== -1;
+                });
+                callback(filtered);
+                return;
+            }
+            
+            // Otherwise, filter by query
+            var filtered = filterItems(transformed, options.query);
             callback(filtered);
+        });
+    }
+
+    /**
+     * Utility function to chunk an array into smaller arrays
+     * @param {Array} array - Array to chunk
+     * @param {number} chunkSize - Size of each chunk
+     * @returns {Array} Array of chunks
+     */
+    function chunkArray(array, chunkSize) {
+        var chunks = [];
+        for (var i = 0; i < array.length; i += chunkSize) {
+            chunks.push(array.slice(i, i + chunkSize));
+        }
+        return chunks;
+    }
+
+    /**
+     * Fetch items by IDs with automatic chunking for large ID lists (POST method)
+     * Makes parallel API calls in chunks and combines results
+     * Used for /search/query endpoint
+     * @param {string} endpoint - API endpoint path
+     * @param {Function} buildRequestBody - Function(idsChunk, chunkSize) that returns request body
+     * @param {Array} ids - Array of IDs to fetch
+     * @param {number} maxChunkSize - Maximum IDs per API call (default 10)
+     * @param {Function} callback - Callback function(results)
+     */
+    function fetchByIdsWithChunking(endpoint, buildRequestBody, ids, maxChunkSize, callback) {
+        if (!ids || ids.length === 0) {
+            callback([]);
+            return;
+        }
+
+        // Split IDs into chunks
+        var chunks = chunkArray(ids, maxChunkSize);
+        var allResults = [];
+        var completedCalls = 0;
+
+        // Make parallel calls for each chunk
+        chunks.forEach(function(chunk) {
+            var requestBody = buildRequestBody(chunk, chunk.length);
+            
+            ALMConfigHelper.makeApiCall(endpoint, {
+                method: 'POST',
+                data: JSON.stringify(requestBody),
+                dataType: 'json'
+            }, function(response, error) {
+                if (error) {
+                    completedCalls++;
+                    if (completedCalls === chunks.length) {
+                        callback(allResults); // Return what we have
+                    }
+                    return;
+                }
+
+                // Parse and collect results
+                if (response && response.data && Array.isArray(response.data)) {
+                    var items = response.data.map(function(item) {
+                        return {
+                            value: item.id,
+                            text: extractName(item)
+                        };
+                    });
+                    allResults = allResults.concat(items);
+                }
+
+                completedCalls++;
+                
+                // When all calls complete, return combined results
+                if (completedCalls === chunks.length) {
+                    callback(allResults);
+                }
+            });
+        });
+    }
+
+    /**
+     * Fetch items by IDs with automatic chunking for large ID lists (GET method)
+     * Makes parallel GET API calls with comma-separated IDs in query params
+     * Used for endpoints like /catalogs?ids=1,2,3
+     * @param {string} baseEndpoint - Base API endpoint path (e.g., '/catalogs')
+     * @param {string} queryParamName - Name of the query parameter for IDs (e.g., 'ids')
+     * @param {Array} ids - Array of IDs to fetch
+     * @param {number} maxChunkSize - Maximum IDs per API call (default 10)
+     * @param {Function} callback - Callback function(results)
+     */
+    function fetchByIdsWithChunkingGET(baseEndpoint, queryParamName, ids, maxChunkSize, callback) {
+        if (!ids || ids.length === 0) {
+            callback([]);
+            return;
+        }
+
+        // Split IDs into chunks
+        var chunks = chunkArray(ids, maxChunkSize);
+        var allResults = [];
+        var completedCalls = 0;
+
+        // Make parallel GET calls for each chunk
+        chunks.forEach(function(chunk) {
+            // Build query string with comma-separated IDs
+            var idsParam = chunk.join(',');
+            var endpoint = baseEndpoint + '?' + queryParamName + '=' + idsParam;
+            
+            ALMConfigHelper.makeApiCall(endpoint, {
+                method: 'GET',
+                dataType: 'json'
+            }, function(response, error) {
+                if (error) {
+                    completedCalls++;
+                    if (completedCalls === chunks.length) {
+                        callback(allResults); // Return what we have
+                    }
+                    return;
+                }
+
+                // Parse and collect results
+                if (response && response.data && Array.isArray(response.data)) {
+                    var items = response.data.map(function(item) {
+                        return {
+                            value: item.id,
+                            text: extractName(item)
+                        };
+                    });
+                    allResults = allResults.concat(items);
+                }
+
+                completedCalls++;
+                
+                // When all calls complete, return combined results
+                if (completedCalls === chunks.length) {
+                    callback(allResults);
+                }
+            });
         });
     }
 
@@ -347,33 +531,30 @@ governing permissions and limitations under the License.
         }
 
         /**
-         * Example 1: Static Data Source
-         * Use this pattern for predefined options that don't require API calls
-         */
-        window.ALM.ALMWidget.Autocomplete.registerDataSource('test', function(query, callback) {
-            const widgetTypes = [
-                { value: 'test1', text: 'test1' },
-                { value: 'test2', text: 'test2' }
-            ];
-
-            // Filter based on user input
-            const filtered = widgetTypes.filter(function(type) {
-                return type.text.toLowerCase().includes(query.toLowerCase());
-            });
-
-            callback(filtered);
-        });
-
-        /**
-         * Fetches catalog data from ALM API with search query support
-         * @param {string} query - Search query string
+         * Fetches catalog data from ALM API with search query or ID filter support
+         * - By IDs: GET /catalogs?ids=34396,35993 (comma-separated, max 10 per call)
+         * - By query: POST /search/query with filter.loTypes=['catalog']
+         * @param {Object} options - Options object: {query: string} OR {ids: Array}
          * @param {Function} callback - Callback function to receive catalog data
          */
-        function getCatalogs(query, callback) {
-            // Build request body
+        function getCatalogs(options, callback) {
+            // If IDs are provided, fetch specific catalogs using GET endpoint with chunking
+            if (options.ids && Array.isArray(options.ids) && options.ids.length > 0) {
+                // Use GET-based chunking utility: /catalogs?ids=34396,35993
+                fetchByIdsWithChunkingGET(
+                    '/catalogs',  // Base endpoint
+                    'ids',        // Query param name
+                    options.ids,  // Array of IDs
+                    10,           // Max 10 IDs per call
+                    callback
+                );
+                return;
+            }
+
+            // Otherwise, use query-based search with POST /search/query
             var requestBody = {
                 'filter.loTypes': ['catalog'],
-                'query': query || null,
+                'query': options.query || null,
                 'sort': 'relevance',
                 'pageLimit': 10
             };
@@ -395,53 +576,7 @@ governing permissions and limitations under the License.
                     catalogs = response.data.map(function(item) {
                         return {
                             value: item.id,
-                            text: item.attributes.name
-                        };
-                    });
-                }
-
-                callback(catalogs);
-            });
-        }
-
-        /**
-         * Get catalogs by specific IDs (for fetching display names of preselected items)
-         * @param {Array} catalogIds - Array of catalog IDs to fetch
-         * @param {Function} callback - Callback function to receive catalog data
-         */
-        function getCatalogsByIds(catalogIds, callback) {
-            if (!catalogIds || catalogIds.length === 0) {
-                callback([]);
-                return;
-            }
-
-            // Build request body with catalog IDs filter
-            var requestBody = {
-                'filter.loTypes': ['catalog'],
-                'filter.catalogIds': catalogIds,
-                'query': null,
-                'sort': 'relevance',
-                'pageLimit': catalogIds.length
-            };
-
-            // Make API call using helper
-            ALMConfigHelper.makeApiCall('/search/query', {
-                method: 'POST',
-                data: JSON.stringify(requestBody),
-                dataType: 'json'
-            }, function(response, error) {
-                if (error) {
-                    callback([]);
-                    return;
-                }
-
-                // Parse response and extract catalog data
-                var catalogs = [];
-                if (response && response.data && Array.isArray(response.data)) {
-                    catalogs = response.data.map(function(item) {
-                        return {
-                            value: item.id,
-                            text: item.attributes.name
+                            text: extractName(item)
                         };
                     });
                 }
@@ -459,15 +594,15 @@ governing permissions and limitations under the License.
         /**
          * Fetches recommendation roles from ALM API
          * Implements caching and client-side filtering
-         * @param {string} query - Search query string for client-side filtering
+         * @param {Object} options - Options object: {query: string} OR {ids: Array}
          * @param {Function} callback - Callback function to receive roles data
          */
-        function getRoles(query, callback) {
+        function getRoles(options, callback) {
             fetchCachedResource(
                 '/recommendationRoles?filter.showAllRecommendationCriteria=true',
                 rolesCacheWrapper,
                 'recommendationRole',
-                query,
+                options,
                 TRANSFORM_STRATEGIES.ID_AS_VALUE,
                 callback
             );
@@ -476,15 +611,15 @@ governing permissions and limitations under the License.
         /**
          * Fetches recommendation products from ALM API
          * Implements caching and client-side filtering
-         * @param {string} query - Search query string for client-side filtering
+         * @param {Object} options - Options object: {query: string} OR {ids: Array}
          * @param {Function} callback - Callback function to receive products data
          */
-        function getProducts(query, callback) {
+        function getProducts(options, callback) {
             fetchCachedResource(
                 '/recommendationProducts?filter.showAllRecommendationCriteria=true',
                 productsCacheWrapper,
                 'recommendationProduct',
-                query,
+                options,
                 TRANSFORM_STRATEGIES.ID_AS_VALUE,
                 callback
             );
@@ -493,13 +628,15 @@ governing permissions and limitations under the License.
         /**
          * Get Roles for Courses & Paths Widget
          * Returns {value: name, text: name} instead of {value: id, text: name}
+         * @param {Object} options - Options object: {query: string} OR {ids: Array}
+         * @param {Function} callback - Callback function
          */
-        function getRolesForCoursesAndPaths(query, callback) {
+        function getRolesForCoursesAndPaths(options, callback) {
             fetchCachedResource(
                 '/recommendationRoles?filter.showAllRecommendationCriteria=true',
                 rolesCacheWrapper,
                 'recommendationRole',
-                query,
+                options,
                 TRANSFORM_STRATEGIES.NAME_AS_VALUE,
                 callback
             );
@@ -508,13 +645,15 @@ governing permissions and limitations under the License.
         /**
          * Get Products for Courses & Paths Widget
          * Returns {value: name, text: name} instead of {value: id, text: name}
+         * @param {Object} options - Options object: {query: string} OR {ids: Array}
+         * @param {Function} callback - Callback function
          */
-        function getProductsForCoursesAndPaths(query, callback) {
+        function getProductsForCoursesAndPaths(options, callback) {
             fetchCachedResource(
                 '/recommendationProducts?filter.showAllRecommendationCriteria=true',
                 productsCacheWrapper,
                 'recommendationProduct',
-                query,
+                options,
                 TRANSFORM_STRATEGIES.NAME_AS_VALUE,
                 callback
             );
@@ -530,20 +669,21 @@ governing permissions and limitations under the License.
          * Category Data Source
          * Dynamically fetches data based on the selected source (CATALOGS/ROLES/PRODUCTS)
          * Routes to appropriate API function based on DOM source selection
+         * Accepts either {query: string} for search OR {ids: Array} for prepopulation
          */
-        window.ALM.ALMWidget.Autocomplete.registerDataSource('category', function(query, callback) {
+        window.ALM.ALMWidget.Autocomplete.registerDataSource('category', function(options, callback) {
             // Query DOM to get the current source selection
             var $sourceField = $('.cp-dialog-form-rel [name="./widgetConfig.attributes.source"]');
             var source = $sourceField.val();
 
             // Route to appropriate data fetching function based on source
             if (source === 'ROLES') {
-                getRoles(query, callback);
+                getRoles(options, callback);
             } else if (source === 'PRODUCTS') {
-                getProducts(query, callback);
+                getProducts(options, callback);
             } else {
                 // Default to catalogs for 'CATALOGS' or any other value
-                getCatalogs(query, callback);
+                getCatalogs(options, callback);
             }
         });
 
@@ -552,20 +692,21 @@ governing permissions and limitations under the License.
          * Similar to category but with different value storage:
          * - Catalogs: stores ID (same as category)
          * - Roles/Products: stores NAME (different from category which stores ID)
+         * Accepts either {query: string} for search OR {ids: Array} for prepopulation
          */
-        window.ALM.ALMWidget.Autocomplete.registerDataSource('coursesandpaths-source', function(query, callback) {
+        window.ALM.ALMWidget.Autocomplete.registerDataSource('coursesandpaths-source', function(options, callback) {
             // Query DOM to get the current source selection for Courses & Paths widget specifically
             var $sourceField = $('.cp-dialog-form-rel [name="./widgetConfig.attributes.coursesAndPaths.source"]');
             var source = $sourceField.val();
 
             // Route to appropriate data fetching function based on source
             if (source === 'ROLES') {
-                getRolesForCoursesAndPaths(query, callback);
+                getRolesForCoursesAndPaths(options, callback);
             } else if (source === 'PRODUCTS') {
-                getProductsForCoursesAndPaths(query, callback);
+                getProductsForCoursesAndPaths(options, callback);
             } else {
                 // For catalogs: use same as category (stores ID)
-                getCatalogs(query, callback);
+                getCatalogs(options, callback);
             }
         });
 
@@ -577,12 +718,26 @@ governing permissions and limitations under the License.
         
         /**
          * Fetch Learning Objects (Courses, Learning Programs, Job Aids, Certifications)
-         * Uses /search/query API endpoint (same as catalogs)
-         * @param {string} query - Search query
+         * - By IDs: GET /learningObjects?ids=course:123,learningProgram:456 (comma-separated, max 10 per call)
+         * - By query: POST /search/query with filter.loTypes
+         * @param {Object} options - Options object: {query: string} OR {ids: Array}
          * @param {Function} callback - Callback function to return results
          */
-        function getLearningObjects(query, callback) {
-            // Build request body
+        function getLearningObjects(options, callback) {
+            // If IDs are provided, fetch specific learning objects using GET endpoint with chunking
+            if (options.ids && Array.isArray(options.ids) && options.ids.length > 0) {
+                // Use GET-based chunking utility: /learningObjects?ids=course:123,course:456
+                fetchByIdsWithChunkingGET(
+                    '/learningObjects',  // Base endpoint
+                    'ids',               // Query param name
+                    options.ids,         // Array of IDs
+                    10,                  // Max 10 IDs per call
+                    callback
+                );
+                return;
+            }
+
+            // Otherwise, use query-based search with POST /search/query
             var requestBody = {
                 'filter.loTypes': [
                     'course',
@@ -590,7 +745,7 @@ governing permissions and limitations under the License.
                     'jobAid',
                     'certification'
                 ],
-                'query': query || null,
+                'query': options.query || null,
                 'sort': 'relevance',
                 'pageLimit': 10
             };
@@ -612,7 +767,7 @@ governing permissions and limitations under the License.
                     learningObjects = response.data.map(function(item) {
                         return {
                             value: item.id,  // e.g., "course:12075786"
-                            text: item.attributes.name
+                            text: extractName(item)
                         };
                     });
                 }
@@ -623,16 +778,9 @@ governing permissions and limitations under the License.
 
         /**
          * Register 'lo' datasource for Learning Objects
+         * Accepts either {query: string} for search OR {ids: Array} for prepopulation
          */
         window.ALM.ALMWidget.Autocomplete.registerDataSource('lo', getLearningObjects);
-
-        /**
-         * Expose utility functions for fetching items by IDs
-         * Used for initializing display text of preselected values
-         */
-        window.ALM.ALMWidget.Autocomplete.fetchCatalogsByIds = getCatalogsByIds;
-
-        console.log('ALM Autocomplete data sources registered successfully (category, coursesandpaths-source, and lo)');
     });
 
 })(document, window, jQuery);

@@ -27,31 +27,6 @@ governing permissions and limitations under the License.
     let previousWidget = null;
 
     /**
-     * Add custom styles for radio buttons and other dialog elements
-     */
-    function addDialogStyles() {
-        if ($('#alm-dialog-styles').length > 0) {
-            return; // Styles already added
-        }
-        
-        const styles = `
-            <style id="alm-dialog-styles">
-                /* Make radio buttons in RadioGroup display side-by-side */
-                coral-radiogroup {
-                    display: flex !important;
-                    flex-direction: row !important;
-                    gap: 20px !important;
-                }
-                
-                coral-radiogroup coral-radio {
-                    margin-bottom: 0 !important;
-                }
-            </style>
-        `;
-        $('head').append(styles);
-    }
-
-    /**
      * Hide fields marked with hideOption class
      */
     function handleHiddenOptions() {
@@ -151,8 +126,6 @@ governing permissions and limitations under the License.
      * Initialize dialog when content is loaded
      */
     function initialize() {
-        // Add custom styles for the dialog
-        addDialogStyles();
         
         let usageTypeSelectElem = $(".selector-widget").get(0);
         
@@ -202,10 +175,25 @@ governing permissions and limitations under the License.
         window.ALM.ALMWidget.CategoryWidget.setupEventListeners();
         window.ALM.ALMWidget.CoursesAndPathsWidget.setupEventListeners();
     }
+    
+    /**
+     * Cleanup function to remove event listeners when dialog closes
+     */
+    function cleanup() {
+        window.ALM.ALMWidget.CategoryWidget.removeEventListeners();
+        window.ALM.ALMWidget.CoursesAndPathsWidget.removeEventListeners();
+    }
 
     // Initialize on content loaded
     $(document).on("foundation-contentloaded", initialize);
-
-    console.log('[ALM Widget Dialog] Simplified dialog behavior initialized');
+    
+    // Cleanup on dialog close
+    $(document).on("coral-overlay:close", function(e) {
+        // Check if the closing overlay is the ALM Widget dialog
+        const $dialog = $(e.target);
+        if ($dialog.is('coral-dialog') && $dialog.find('.selector-widget').length > 0) {
+            cleanup();
+        }
+    });
 
 })(document, window, jQuery);

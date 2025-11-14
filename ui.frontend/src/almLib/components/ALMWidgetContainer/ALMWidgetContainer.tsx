@@ -54,13 +54,13 @@ const ALMWidgetContainer: React.FC<ALMWidgetContainerProps> = ({ container, widg
     }
 
     return (
-      <Provider theme={lightTheme} colorScheme={'light'}>
-        <Portal key={`alm-widget-container-${widgetProps.widgetId}`} selector={container}>
+      <Portal key={`alm-widget-container-${widgetProps.widgetId}`} selector={container}>
+        <Provider theme={lightTheme} colorScheme={'light'}>
           {component({
             widget: componentProps
           })}
-        </Portal>
-      </Provider>
+        </Provider>
+      </Portal>
     );
   } catch (error) {
     return handleError(`Error rendering component ${widgetProps.widgetId}:`, error);

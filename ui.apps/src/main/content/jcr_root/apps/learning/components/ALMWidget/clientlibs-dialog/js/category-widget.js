@@ -78,10 +78,13 @@ governing permissions and limitations under the License.
             $fieldLabel.text(labels.fieldLabel);
         }
         
-        // Update autocomplete placeholder
+        // Update autocomplete placeholder with dynamic limit
         const $autocompleteInput = $(CP_DIALOG_REL).find('[name="./widgetConfig.attributes.sourceIds"]');
         if ($autocompleteInput.length > 0) {
-            $autocompleteInput.attr('placeholder', labels.placeholder);
+            // Get the max selections from data attribute or use default
+            const maxSelections = $autocompleteInput.data('autocomplete-max-selections') || 25;
+            const dynamicPlaceholder = labels.placeholder.replace(/\d+/, maxSelections);
+            $autocompleteInput.attr('placeholder', dynamicPlaceholder);
         }
     }
 
@@ -157,23 +160,16 @@ governing permissions and limitations under the License.
      * @public
      */
     function resetFields() {
-        // Find autocomplete field - it may have _display suffix for multi-select
-        // Try display field first, then fall back to original name
-        let $sourceIds = $(CP_DIALOG_REL).find('[name="./widgetConfig.attributes.sourceIds_display"]');
-        if ($sourceIds.length === 0) {
-            $sourceIds = $(CP_DIALOG_REL).find('[name="./widgetConfig.attributes.sourceIds"]');
-        }
-        
-        // Get the clear function exposed by autocomplete
-        const clearFn = $sourceIds.data('autocomplete-clear');
+        // Get the clear function from the original/hidden field (where autocomplete stores it)
+        const $originalField = $(CP_DIALOG_REL).find('[name="./widgetConfig.attributes.sourceIds"]');
+        const clearFn = $originalField.data('autocomplete-clear');
         
         if (clearFn && typeof clearFn === 'function') {
-            // Clear autocomplete properly (clears selectedItems, tags, hidden input)
+            // Clear autocomplete properly (clears selectedItems, tags, hidden input, display field)
             clearFn();
         } else {
-            // Fallback for non-autocomplete fields or if clear function not found
-            // Try both possible field names
-            $(CP_DIALOG_REL).find('[name="./widgetConfig.attributes.sourceIds"]').val('');
+            // Fallback: manually clear both fields
+            $originalField.val('');
             $(CP_DIALOG_REL).find('[name="./widgetConfig.attributes.sourceIds_display"]').val('');
         }
         
@@ -184,11 +180,12 @@ governing permissions and limitations under the License.
 
     /**
      * Setup event listeners for Category widget
+     * Uses namespaced events for clean removal
      * @public
      */
     function setupEventListeners() {
         // Listen for Category source dropdown changes
-        $(document).on('change', CP_DIALOG_REL + ' [name="./widgetConfig.attributes.source"]', function() {
+        $(document).on('change.almCategoryWidget', CP_DIALOG_REL + ' [name="./widgetConfig.attributes.source"]', function() {
             const selectedWidget = $('.selector-widget coral-select-item:selected').val();
             if (selectedWidget === 'com.adobe.captivateprime.category') {
                 handleSourceChange();
@@ -196,12 +193,20 @@ governing permissions and limitations under the License.
         });
         
         // Listen for radio button changes
-        $(document).on('change', CP_DIALOG_REL + ' [name="./widgetConfig.attributes.selectionMode"]', function() {
+        $(document).on('change.almCategoryWidget', CP_DIALOG_REL + ' [name="./widgetConfig.attributes.selectionMode"]', function() {
             const selectedWidget = $('.selector-widget coral-select-item:selected').val();
             if (selectedWidget === 'com.adobe.captivateprime.category') {
                 handleUI();
             }
         });
+    }
+    
+    /**
+     * Remove event listeners for Category widget
+     * @public
+     */
+    function removeEventListeners() {
+        $(document).off('.almCategoryWidget');
     }
 
     // Expose public API to window.ALM.ALMWidget namespace
@@ -211,10 +216,9 @@ governing permissions and limitations under the License.
         initializeDefaults: initializeDefaults,
         handleUI: handleUI,
         setupEventListeners: setupEventListeners,
+        removeEventListeners: removeEventListeners,
         resetFields: resetFields
     };
-
-    console.log('[ALM Category Widget] Module loaded');
 
 })(window, jQuery);
 

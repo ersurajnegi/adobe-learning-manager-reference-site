@@ -81,8 +81,6 @@ governing permissions and limitations under the License.
     function initializeDefaults() {
         const selectedWidget = $('.selector-widget coral-select-item:selected').val();
         
-        console.log('[CoursesAndPaths] initializeDefaults called, selected widget:', selectedWidget);
-        
         // Only apply defaults for Courses & Paths widget
         if (selectedWidget !== WIDGET_REF) {
             return;
@@ -91,13 +89,9 @@ governing permissions and limitations under the License.
         const $isSourceSelected = $(CP_DIALOG_REL).find('[name="./widgetConfig.attributes.isSourceSelected"]');
         const hasChecked = $isSourceSelected.filter(':checked').length > 0;
         
-        console.log('[CoursesAndPaths] Found radio buttons:', $isSourceSelected.length, 'checked:', hasChecked);
-        
         if (!hasChecked) {
             const sourceDetails = $(CP_DIALOG_REL).find('[name="./widgetConfig.attributes.sourceDetails"]').val();
             const loIds = $(CP_DIALOG_REL).find('[name="./widgetConfig.attributes.loIds"]').val();
-            
-            console.log('[CoursesAndPaths] Field values - sourceDetails:', sourceDetails, 'loIds:', loIds);
             
             const hasSourceDetails = sourceDetails && sourceDetails.trim().length > 0;
             const hasLoIds = loIds && loIds.trim().length > 0;
@@ -108,54 +102,11 @@ governing permissions and limitations under the License.
                 defaultValue = 'false';
             }
             
-            console.log('[CoursesAndPaths] Setting default radio value to:', defaultValue);
             $(CP_DIALOG_REL).find(`[name="./widgetConfig.attributes.isSourceSelected"][value="${defaultValue}"]`).prop('checked', true);
         }
         
         // Initialize catalog text display for saved values
         initializeCatalogDisplay();
-    }
-
-    /**
-     * Update mandatory/required attributes based on visibility
-     * Note: This only sets the required attribute for form validation,
-     * but does NOT show visual errors until user tries to submit
-     * @private
-     */
-    function updateMandatoryFields(isSourceSelected) {
-        // Get the actual input fields (not display fields)
-        const $sourceDetailsField = $(CP_DIALOG_REL).find('[name="./widgetConfig.attributes.sourceDetails"]');
-        const $loIdsField = $(CP_DIALOG_REL).find('[name="./widgetConfig.attributes.loIds"]');
-        
-        // Get the display fields for validation
-        const $sourceDetailsDisplayField = $(CP_DIALOG_REL).find('[name="./widgetConfig.attributes.sourceDetails_display"]');
-        const $loIdsDisplayField = $(CP_DIALOG_REL).find('[name="./widgetConfig.attributes.loIds_display"]');
-        
-        if (isSourceSelected === 'true') {
-            // sourceDetails is mandatory, loIds is not
-            $sourceDetailsField.attr('required', 'required');
-            $sourceDetailsField.attr('aria-required', 'true');
-            $sourceDetailsDisplayField.attr('required', 'required');
-            $sourceDetailsDisplayField.attr('aria-required', 'true');
-            
-            $loIdsField.removeAttr('required');
-            $loIdsField.removeAttr('aria-required');
-            $loIdsDisplayField.removeAttr('required');
-            $loIdsDisplayField.removeAttr('aria-required');
-        } else {
-            // loIds is mandatory, sourceDetails is not
-            $loIdsField.attr('required', 'required');
-            $loIdsField.attr('aria-required', 'true');
-            $loIdsDisplayField.attr('required', 'required');
-            $loIdsDisplayField.attr('aria-required', 'true');
-            
-            $sourceDetailsField.removeAttr('required');
-            $sourceDetailsField.removeAttr('aria-required');
-            $sourceDetailsDisplayField.removeAttr('required');
-            $sourceDetailsDisplayField.removeAttr('aria-required');
-        }
-        
-        console.log('[CoursesAndPaths] Updated mandatory fields - sourceDetails required:', isSourceSelected === 'true', 'loIds required:', isSourceSelected === 'false');
     }
 
     /**
@@ -171,12 +122,8 @@ governing permissions and limitations under the License.
             return;
         }
         
-        console.log('[CoursesAndPaths] handleUI called');
-        
         const $sourceDropdown = $(CP_DIALOG_REL).find('[name="./widgetConfig.attributes.coursesAndPaths.source"]');
         const source = $sourceDropdown.val();
-        
-        console.log('[CoursesAndPaths] Found source dropdown:', $sourceDropdown.length, 'value:', source);
         
         // Update labels based on source
         updateLabels(source);
@@ -185,29 +132,21 @@ governing permissions and limitations under the License.
         const $sourceDetailsWrapper = $(CP_DIALOG_REL).find('[name="./widgetConfig.attributes.sourceDetails"]').closest('.coral-Form-fieldwrapper');
         const $loIdsWrapper = $(CP_DIALOG_REL).find('[name="./widgetConfig.attributes.loIds"]').closest('.coral-Form-fieldwrapper');
         
-        console.log('[CoursesAndPaths] Found wrappers - source:', $sourceWrapper.length, 'sourceDetails:', $sourceDetailsWrapper.length, 'loIds:', $loIdsWrapper.length);
-        
         // Check radio selection
         const isSourceSelected = $(CP_DIALOG_REL).find('[name="./widgetConfig.attributes.isSourceSelected"]:checked').val();
         
-        console.log('[CoursesAndPaths] Radio value:', isSourceSelected);
-        
         if (isSourceSelected === 'true') {
             // Show source and sourceDetails, hide loIds
-            console.log('[CoursesAndPaths] Showing source and sourceDetails, hiding loIds');
             $sourceWrapper.removeAttr('hidden');
             $sourceDetailsWrapper.removeAttr('hidden');
             $loIdsWrapper.attr('hidden', '');
         } else {
             // Hide source and sourceDetails, show loIds
-            console.log('[CoursesAndPaths] Hiding source and sourceDetails, showing loIds');
             $sourceWrapper.attr('hidden', '');
             $sourceDetailsWrapper.attr('hidden', '');
             $loIdsWrapper.removeAttr('hidden');
         }
-        
-        // Update mandatory fields based on visibility
-        updateMandatoryFields(isSourceSelected);
+        validateFields();
     }
 
     /**
@@ -257,23 +196,12 @@ governing permissions and limitations under the License.
         const selectedWidget = $('.selector-widget coral-select-item:selected').val();
         
         if (selectedWidget === WIDGET_REF) {
-            // Clear sourceDetails field
+            // Clear sourceDetails field (using autocomplete's clear method if available)
             clearSourceDetails();
             
             // Update UI with new source labels
+            // The datasource will automatically use the new source value on next search
             handleUI();
-            
-            // Re-initialize autocomplete to fetch from new source
-            // The datasource will automatically use the new source value
-            const $sourceDetailsField = $(CP_DIALOG_REL).find('[name="./widgetConfig.attributes.sourceDetails"]');
-            if ($sourceDetailsField.length > 0) {
-                // Trigger a refresh by focusing and blurring (if autocomplete is initialized)
-                const clearFn = $sourceDetailsField.data('autocomplete-clear');
-                if (clearFn) {
-                    // Field is already cleared, just need to refresh datasource on next search
-                    // The datasource will check the current source value automatically
-                }
-            }
         }
     }
 
@@ -282,19 +210,16 @@ governing permissions and limitations under the License.
      * @private
      */
     function clearSourceDetails() {
-        let $sourceDetails = $(CP_DIALOG_REL).find('[name="./widgetConfig.attributes.sourceDetails_display"]');
-        if ($sourceDetails.length === 0) {
-            $sourceDetails = $(CP_DIALOG_REL).find('[name="./widgetConfig.attributes.sourceDetails"]');
-        }
-        
-        // Get the clear function exposed by autocomplete
-        const clearFn = $sourceDetails.data('autocomplete-clear');
+        // Get the clear function from the original/hidden field (where autocomplete stores it)
+        const $originalField = $(CP_DIALOG_REL).find('[name="./widgetConfig.attributes.sourceDetails"]');
+        const clearFn = $originalField.data('autocomplete-clear');
         
         if (clearFn && typeof clearFn === 'function') {
+            // Use autocomplete's clear method
             clearFn();
         } else {
-            // Fallback
-            $(CP_DIALOG_REL).find('[name="./widgetConfig.attributes.sourceDetails"]').val('');
+            // Fallback: manually clear both fields
+            $originalField.val('');
             $(CP_DIALOG_REL).find('[name="./widgetConfig.attributes.sourceDetails_display"]').val('');
         }
     }
@@ -304,19 +229,16 @@ governing permissions and limitations under the License.
      * @private
      */
     function clearLoIds() {
-        let $loIds = $(CP_DIALOG_REL).find('[name="./widgetConfig.attributes.loIds_display"]');
-        if ($loIds.length === 0) {
-            $loIds = $(CP_DIALOG_REL).find('[name="./widgetConfig.attributes.loIds"]');
-        }
-        
-        // Get the clear function exposed by autocomplete
-        const clearFn = $loIds.data('autocomplete-clear');
+        // Get the clear function from the original/hidden field (where autocomplete stores it)
+        const $originalField = $(CP_DIALOG_REL).find('[name="./widgetConfig.attributes.loIds"]');
+        const clearFn = $originalField.data('autocomplete-clear');
         
         if (clearFn && typeof clearFn === 'function') {
+            // Use autocomplete's clear method
             clearFn();
         } else {
-            // Fallback
-            $(CP_DIALOG_REL).find('[name="./widgetConfig.attributes.loIds"]').val('');
+            // Fallback: manually clear both fields
+            $originalField.val('');
             $(CP_DIALOG_REL).find('[name="./widgetConfig.attributes.loIds_display"]').val('');
         }
     }
@@ -351,29 +273,26 @@ governing permissions and limitations under the License.
         }
         
         const isSourceSelected = $(CP_DIALOG_REL).find('[name="./widgetConfig.attributes.isSourceSelected"]:checked').val();
-        
+        const $sourceDetailsDisplayField = $(CP_DIALOG_REL).find('[name="./widgetConfig.attributes.sourceDetails_display"]');
+        const $loIdsDisplayField = $(CP_DIALOG_REL).find('[name="./widgetConfig.attributes.loIds_display"]');
         if (isSourceSelected === 'true') {
-            // Validate sourceDetails is filled
             const sourceDetails = $(CP_DIALOG_REL).find('[name="./widgetConfig.attributes.sourceDetails"]').val();
             
             if (!sourceDetails || sourceDetails.trim().length === 0) {
-                // Show error message
-                const $sourceDetailsWrapper = $(CP_DIALOG_REL).find('[name="./widgetConfig.attributes.sourceDetails"]').closest('.coral-Form-fieldwrapper');
-                showValidationError($sourceDetailsWrapper, 'Source details is required');
+                showValidationError($sourceDetailsDisplayField);
+                clearValidationError($loIdsDisplayField);
                 return false;
             }
         } else {
-            // Validate loIds is filled
             const loIds = $(CP_DIALOG_REL).find('[name="./widgetConfig.attributes.loIds"]').val();
-            
             if (!loIds || loIds.trim().length === 0) {
-                // Show error message
-                const $loIdsWrapper = $(CP_DIALOG_REL).find('[name="./widgetConfig.attributes.loIds"]').closest('.coral-Form-fieldwrapper');
-                showValidationError($loIdsWrapper, 'At least one course or learning path is required');
+                showValidationError($loIdsDisplayField);
+                clearValidationError($sourceDetailsDisplayField);
                 return false;
             }
         }
-        
+        clearValidationError($sourceDetailsDisplayField);
+        clearValidationError($loIdsDisplayField);
         return true;
     }
     
@@ -381,17 +300,13 @@ governing permissions and limitations under the License.
      * Show validation error message
      * @private
      */
-    function showValidationError($fieldWrapper, message) {
-        // Remove any existing error
-        $fieldWrapper.find('.alm-validation-error').remove();
-        
-        // Add error message
-        const $error = $('<span class="alm-validation-error coral-Form-fielderror coral-Icon coral-Icon--sizeS coral-Icon--alert" role="img" aria-label="error"></span>');
-        $error.append('<span class="coral-Form-fielderror-label">' + message + '</span>');
-        $fieldWrapper.append($error);
-        
-        // Add error class to field
+    function showValidationError($fieldWrapper) {
         $fieldWrapper.addClass('is-invalid');
+        $fieldWrapper.attr('aria-required', 'true');
+        $fieldWrapper.attr('required', 'true');
+        $fieldWrapper.find('.alm-validation-error').remove();
+        const $error = $('<span class="alm-validation-error coral-Form-fielderror coral-Icon coral-Icon--sizeS coral-Icon--alert" role="img" aria-label="error"></span>');
+        $fieldWrapper.append($error);
     }
     
     /**
@@ -401,73 +316,68 @@ governing permissions and limitations under the License.
     function clearValidationError($fieldWrapper) {
         $fieldWrapper.find('.alm-validation-error').remove();
         $fieldWrapper.removeClass('is-invalid');
+        $fieldWrapper.removeAttr('aria-required');
+        $fieldWrapper.removeAttr('required');
     }
 
     /**
      * Setup event listeners for Courses & Paths widget
+     * Uses namespaced events for clean removal
      * @public
      */
     function setupEventListeners() {
-        $(document).on('change', CP_DIALOG_REL + ' [name="./widgetConfig.attributes.coursesAndPaths.source"]', function() {
+        $(document).on('change.almCoursesAndPathsWidget', CP_DIALOG_REL + ' [name="./widgetConfig.attributes.coursesAndPaths.source"]', function() {
             const selectedWidget = $('.selector-widget coral-select-item:selected').val();
             if (selectedWidget === WIDGET_REF) {
                 handleSourceChange();
             }
         });
         
-        $(document).on('change', CP_DIALOG_REL + ' [name="./widgetConfig.attributes.isSourceSelected"]', function() {
+        $(document).on('change.almCoursesAndPathsWidget', CP_DIALOG_REL + ' [name="./widgetConfig.attributes.isSourceSelected"]', function() {
             const selectedWidget = $('.selector-widget coral-select-item:selected').val();
             if (selectedWidget === WIDGET_REF) {
                 const isSourceSelected = $(this).val();
-                
-                // Clear any existing validation errors when switching modes
-                const $sourceDetailsWrapper = $(CP_DIALOG_REL).find('[name="./widgetConfig.attributes.sourceDetails"]').closest('.coral-Form-fieldwrapper');
-                const $loIdsWrapper = $(CP_DIALOG_REL).find('[name="./widgetConfig.attributes.loIds"]').closest('.coral-Form-fieldwrapper');
-                clearValidationError($sourceDetailsWrapper);
-                clearValidationError($loIdsWrapper);
-                
                 // Clear the field that's being hidden
                 if (isSourceSelected === 'true') {
                     clearLoIds();
                 } else {
                     clearSourceDetails();
                 }
-                
                 handleUI();
             }
         });
         
         // Clear validation errors when user fills in the required field
-        $(document).on('change', CP_DIALOG_REL + ' [name="./widgetConfig.attributes.sourceDetails"]', function() {
+        $(document).on('change.almCoursesAndPathsWidget', CP_DIALOG_REL + ' [name="./widgetConfig.attributes.sourceDetails"]', function() {
             const selectedWidget = $('.selector-widget coral-select-item:selected').val();
             if (selectedWidget === WIDGET_REF) {
-                const $wrapper = $(this).closest('.coral-Form-fieldwrapper');
-                // Only clear if there's actually a value now
-                if ($(this).val() && $(this).val().trim().length > 0) {
-                    clearValidationError($wrapper);
-                }
+                validateFields();
             }
         });
         
-        $(document).on('change', CP_DIALOG_REL + ' [name="./widgetConfig.attributes.loIds"]', function() {
+        $(document).on('change.almCoursesAndPathsWidget', CP_DIALOG_REL + ' [name="./widgetConfig.attributes.loIds"]', function() {
             const selectedWidget = $('.selector-widget coral-select-item:selected').val();
             if (selectedWidget === WIDGET_REF) {
-                const $wrapper = $(this).closest('.coral-Form-fieldwrapper');
-                // Only clear if there's actually a value now
-                if ($(this).val() && $(this).val().trim().length > 0) {
-                    clearValidationError($wrapper);
-                }
+                validateFields();
             }
         });
         
         // Intercept dialog submit and validate
-        $(document).on('click', '.cq-dialog-submit', function(e) {
+        $(document).on('click.almCoursesAndPathsWidget', '.cq-dialog-submit', function(e) {
             if (!validateFields()) {
                 e.preventDefault();
                 e.stopImmediatePropagation();
                 return false;
             }
         });
+    }
+    
+    /**
+     * Remove event listeners for Courses & Paths widget
+     * @public
+     */
+    function removeEventListeners() {
+        $(document).off('.almCoursesAndPathsWidget');
     }
 
     // Expose public API to window.ALM.ALMWidget namespace
@@ -477,10 +387,9 @@ governing permissions and limitations under the License.
         initializeDefaults: initializeDefaults,
         handleUI: handleUI,
         setupEventListeners: setupEventListeners,
+        removeEventListeners: removeEventListeners,
         resetFields: resetFields
     };
-
-    console.log('[ALM Courses & Paths Widget] Module loaded');
 
 })(window, jQuery);
 

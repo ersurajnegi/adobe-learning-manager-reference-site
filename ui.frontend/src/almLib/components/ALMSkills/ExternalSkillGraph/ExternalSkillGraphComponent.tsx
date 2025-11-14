@@ -112,6 +112,9 @@ const ExternalSkillGraphComponent = React.forwardRef((props: any, ref) => {
   const accountSpecificCheckboxElement = useRef(null);
   const loaderElement = useRef(null);
 
+  const hideSkillsGraph = getALMConfig()?.learnerMobileApp;
+  const graphVisibilityClass = hideSkillsGraph ? styles.displayNone : '';
+
   useEffect(() => {
     if (renderer) {
       renderer.setSize(width, height);
@@ -1112,15 +1115,9 @@ const ExternalSkillGraphComponent = React.forwardRef((props: any, ref) => {
     return !isNullOrUndefined(value);
   }
 
-  function showLoader() {
-    if (loaderElement.current) {
-      (loaderElement.current as any).className = `${styles.loader} ${styles.visible}`;
-    }
-  }
-
-  function hideLoader() {
-    if (loaderElement.current) {
-      (loaderElement.current as any).className = styles.loader;
+  function showLoader(show: boolean = true) {
+    if (loaderElement.current && !hideSkillsGraph) {
+      (loaderElement.current as any).className = `${styles.loader}${show ? ` ${styles.visible}` : ''}`;
     }
   }
 
@@ -1167,7 +1164,7 @@ const ExternalSkillGraphComponent = React.forwardRef((props: any, ref) => {
       method: 'GET',
       params: params,
     })) as any;
-    hideLoader();
+    showLoader(false);
     // let result = {"nodes_data": [[35085,"Sports biomechanics",13,49.67,2221.71,403.3,1,"#db6257",[20601,20010,20020,27297,20022,20050,20032,23030,20352,20029,20337,20341,20602,20356,27832,20600,20018,20336,24489,20323,21334,20042,20334,20088,20040]],[32817,"Fungus",29,-942.83,401.84,1408.95,1,"#db6657",[22207,22208,22685,22740,20018,20730,21023,22728,21025,20042,24086,20050,20020,20010,22216,20047,22453,22206,21030,20022,20029,24570,21457,23895,20032,20088,20735]],],"is_paginated": 1};
     onGraphData(JSON.parse(result));
     // onGraphData(result);
@@ -1314,13 +1311,13 @@ const ExternalSkillGraphComponent = React.forwardRef((props: any, ref) => {
               ref={skillInputElement}
             />
           </span>
-          <span className={styles.graphHeading}>{GetTranslation('alm.skillMapHeading', true)}</span>
+          <span className={`${styles.graphHeading} ${graphVisibilityClass}`}>{GetTranslation('alm.skillMapHeading', true)}</span>
         </div>
         <div id="loader" ref={loaderElement} className={styles.loader}></div>
         <div
           id="graph-area"
           ref={GRAPH_AREA}
-          className={styles.graphArea}
+          className={`${styles.graphArea} ${graphVisibilityClass}`}
           automation-id="graph-area"
         ></div>
         <div className={styles.checkboxRow}>

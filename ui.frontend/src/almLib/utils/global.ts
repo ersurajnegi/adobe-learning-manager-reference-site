@@ -210,6 +210,8 @@ export interface ALM {
   navigateToProfilePage: Function;
   getLandingPageFromMenu: Function;
   sendCustomPageSkipLinks: Function;
+  isMyLearningPage?: Function;
+  getSearchOrCatalog?: Function;
 }
 
 export function getWindowObject() {
@@ -270,13 +272,16 @@ export function setHomePageLayoutConfig(config: any) {
 }
 
 export const getPathParams = (pagePath: string, pathParams: string[] = []) => {
+  const config = getALMConfig();
   let paramsMap: {
     [key: string]: string;
   } = {};
 
   const currentUrl = getWindowObject().location;
   const pathname =
-    currentUrl.pathname.indexOf(pagePath) > -1 ? currentUrl.pathname : currentUrl.hash;
+    currentUrl.pathname.indexOf(pagePath) > -1 && !config.learnerMobileApp
+      ? currentUrl.pathname
+      : currentUrl.hash;
 
   if (!pathname.includes(pagePath)) {
     return paramsMap;

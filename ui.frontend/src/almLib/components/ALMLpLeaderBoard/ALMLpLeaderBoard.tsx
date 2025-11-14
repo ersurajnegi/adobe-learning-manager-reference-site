@@ -22,7 +22,7 @@ import {
   COMPREHENSIVE_LEARNER,
 } from '../../utils/constants';
 import { AlmModalDialog } from '../Common/AlmModalDialog';
-import { getALMObject } from '../../utils/global';
+import { getALMObject, getWidgetConfig } from '../../utils/global';
 
 const PrimeLoLeaderBoard: React.FC<{
   training: PrimeLearningObject;
@@ -40,6 +40,7 @@ const PrimeLoLeaderBoard: React.FC<{
   const [leaderBoardUserList, setLeaderBoardUserList] = useState([] as PrimeUser[]);
   const [showRulesModal, setShowRulesModal] = useState(false);
   const topThreeLearners = leaderBoardList.slice(0, 3);
+  const disableLeaderBoardWidgetLink = getWidgetConfig()?.disableLeaderBoardWidgetLink ?? false;
   const toggle = () => {
     setIsCollapsed(prevState => !prevState);
   };
@@ -236,7 +237,7 @@ const PrimeLoLeaderBoard: React.FC<{
         <div className={styles.ruleAndSeeAllText} onClick={handleOpenRulesModal}>
           {GetTranslation('alm.leaderboard.rules')}
         </div>
-        {learnersDisplay != NONE && (
+        {learnersDisplay != NONE && !disableLeaderBoardWidgetLink && (
           <div className={styles.ruleAndSeeAllText} onClick={handleSeeAllModal}>
             {GetTranslation('text.viewAll')}
           </div>

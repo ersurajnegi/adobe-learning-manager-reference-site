@@ -117,13 +117,15 @@ const ALMSocialLearning = (props: any) => {
           <p className={styles.emptyCardConnectPeers}>
             {GetTranslation(`social.explore.message1`)}
           </p>
-          <button
-            onClick={onExploreClick}
-            className={styles.emptyCardExplore}
-            data-automationid={`social-explore-button`}
-          >
-            {GetTranslation(`social.explore.message2`, true)}
-          </button>
+          {!isSocialLinkDisabled() && (
+            <button
+              onClick={onExploreClick}
+              className={styles.emptyCardExplore}
+              data-automationid={`social-explore-button`}
+            >
+              {GetTranslation(`social.explore.message2`, true)}
+            </button>
+          )}
         </div>
       </figure>
     );
@@ -287,16 +289,18 @@ const ALMSocialLearning = (props: any) => {
               >
                 {GetTranslation(`social.explore.message1`)}
               </p>
-              <button
-                onClick={onExploreClick}
-                className={styles.exploreBoxExplore}
-                data-automationid="social-explore-button"
-                style={{
-                  pointerEvents: shouldAllowNavigation() ? 'auto' : 'none',
-                }}
-              >
-                {GetTranslation(`social.explore.message2`, true)}
-              </button>
+              {!isSocialLinkDisabled() && (
+                <button
+                  onClick={onExploreClick}
+                  className={styles.exploreBoxExplore}
+                  data-automationid="social-explore-button"
+                  style={{
+                    pointerEvents: shouldAllowNavigation() ? 'auto' : 'none',
+                  }}
+                >
+                  {GetTranslation(`social.explore.message2`, true)}
+                </button>
+              )}
             </div>
           )}
         </div>

@@ -257,6 +257,10 @@ export const getExternalSkillFrameCss = (element: any) => {
       margin-bottom: 10px;
     }
 
+    .${element.displayNone} {
+      display: none;
+    }
+
     /* Safari */
     @-webkit-keyframes spin {
       0% {

@@ -357,17 +357,19 @@ const ALMLeaderboard = (props: any) => {
             >
               {GetTranslation('lb.leadWay')}
             </div>
-            <button
-              data-automationid="ALMExploreLeaderboardButton"
-              aria-label={GetTranslation('lb.explore', true)}
-              onClick={() => handleExploreClick()}
-              className={`${styles.exploreButton} ${styles.boldText} ${styles.exploreLeaderboardtext}`}
-              style={{
-                pointerEvents: shouldAllowNavigation() ? 'auto' : 'none',
-              }}
-            >
-              {GetTranslation('lb.explore', true)}
-            </button>
+            {showExploreButton && (
+              <button
+                data-automationid="ALMExploreLeaderboardButton"
+                aria-label={GetTranslation('lb.explore', true)}
+                onClick={() => handleExploreClick()}
+                className={`${styles.exploreButton} ${styles.boldText} ${styles.exploreLeaderboardtext}`}
+                style={{
+                  pointerEvents: shouldAllowNavigation() ? 'auto' : 'none',
+                }}
+              >
+                {GetTranslation('lb.explore', true)}
+              </button>
+            )}
           </div>
         )}
       </>

@@ -8,7 +8,11 @@ import { lightTheme, Provider, Switch } from '@adobe/react-spectrum';
 import { useLoadMore } from '../../../hooks';
 import { ALMWidgetLoader } from '../ALMWidgetLoader';
 import { Options } from '../../../hooks/loadMore/useLoadMore';
-import { setIsCustomPage } from '../../../utils/widgets/utils';
+import {
+  setIsCustomPage,
+  setupALMConfigEventListener,
+  setupHTMLWidgetNavigationListener,
+} from '../../../utils/widgets/utils';
 import { getPreferredLocalizedMetadata, GetTranslation } from '../../../utils/translationService';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
 
@@ -52,6 +56,16 @@ const ALMCustomPage: React.FC<ALMCustomPageProps> = ({
       GetPrimeEmitEventLinks()
     );
   }, [pageData.localizedMetadata, user?.locale]);
+
+  useEffect(() => {
+    const cleanupConfig = setupALMConfigEventListener(pageConfig.widgets || {});
+    const cleanupNavigation = setupHTMLWidgetNavigationListener(pageConfig.widgets || {});
+
+    return () => {
+      cleanupConfig();
+      cleanupNavigation();
+    };
+  }, []);
 
   useEffect(() => {
     const almObject = getALMObject() as ALM;

@@ -463,6 +463,7 @@ export interface PrimeLearningObject {
   gracePeriod: number;
   modulesMandatory: boolean;
   downloadable: boolean;
+  isAlternateComplete?: boolean;
 }
 
 export interface PrimeLearningObjectInstance {
@@ -1420,6 +1421,7 @@ export interface PrimeTemplateConfig {
     showSkillsInfo: boolean;
     showFormatInfo: boolean;
     showDurationInfo: boolean;
+    showCompletionStatusInfo: boolean;
   };
   menuStyling: {
     layout: string;

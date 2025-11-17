@@ -38,6 +38,9 @@ import {
   JOBAID_CARD_REMOVE,
   JOBAID_ICON_REMOVE,
   DOWNLOAD_ICON_ROUNDED,
+  STANDARD_COMPLETION_ICON,
+  ALTERNATE_COMPLETION_ICON,
+  DOT_SEPERATOR_ICON,
 } from '../../../utils/inline_svg';
 import {
   formatMap,
@@ -215,6 +218,7 @@ const PrimeTrainingCardV2: React.FC<{
     showDescriptionInfo = true,
     showAuthorNameInfo = true,
     showSaveAction = true,
+    showCompletionStatusInfo = true,
   } = templateConfig?.loCardConfig || {};
 
   const formatLabel = useMemo(() => {
@@ -842,6 +846,29 @@ const PrimeTrainingCardV2: React.FC<{
     return getAuthorName(training);
   }, []);
 
+  const completionStatus = useMemo(() => {
+    const isStandardCompleted = training.enrollment?.state === 'COMPLETED';
+    const isAlternateCompleted = training.isAlternateComplete;
+    const hasCompletionStatus = isStandardCompleted || isAlternateCompleted;
+
+    return {
+      isStandardCompleted,
+      isAlternateCompleted,
+      hasCompletionStatus,
+    };
+  }, [training.enrollment?.state, training.isAlternateComplete]);
+
+  const shouldShowDurationAndStatusBadge = useMemo(() => {
+    const hasCompletion = showCompletionStatusInfo && completionStatus.hasCompletionStatus;
+    const hasDuration = showDurationInfo && training.duration;
+    return hasCompletion || hasDuration;
+  }, [
+    showCompletionStatusInfo,
+    completionStatus.hasCompletionStatus,
+    showDurationInfo,
+    training.duration,
+  ]);
+
   const toggleEffectivenessDialog = () => {
     setShowEffectivenessDialog(value => !value);
   };
@@ -929,15 +956,46 @@ const PrimeTrainingCardV2: React.FC<{
                 {getFormattedPrice(training.price)}
               </div>
             )}
-            {showDurationInfo && duration ? (
-              <div
-                className={`${styles.duration} ${progressBarClass}`}
-                data-automationid={`${name}-duration`}
-                aria-label={`${GetTranslation('alm.catalog.filter.duration.label')}: ${duration}`}
-              >
-                {duration}
+            {shouldShowDurationAndStatusBadge && (
+              <div className={`${styles.cardDurationAndStatusBadge} ${progressBarClass}`}>
+                {showCompletionStatusInfo && completionStatus.hasCompletionStatus && (
+                  <span className={styles.cardCompletionStatus}>
+                    {completionStatus.isStandardCompleted ? (
+                      <>
+                        {STANDARD_COMPLETION_ICON()}
+                        <span className={styles.cardCompletionText}>
+                          {GetTranslation('text.completed')}
+                        </span>
+                      </>
+                    ) : completionStatus.isAlternateCompleted ? (
+                      <>
+                        {ALTERNATE_COMPLETION_ICON()}
+                        <span className={styles.cardCompletionText}>
+                          {GetTranslation('text.completedViaAlternate')}
+                        </span>
+                      </>
+                    ) : null}
+                  </span>
+                )}
+                {showCompletionStatusInfo &&
+                  showDurationInfo &&
+                  duration &&
+                  completionStatus.hasCompletionStatus && (
+                    <span className={styles.cardDurationBadgeSeparator}>
+                      {DOT_SEPERATOR_ICON()}
+                    </span>
+                  )}
+                {showDurationInfo && duration && (
+                  <div
+                    className={styles.duration}
+                    data-automationid={`${name}-duration`}
+                    aria-label={`${GetTranslation('alm.catalog.filter.duration.label')}: ${duration}`}
+                  >
+                    {duration}
+                  </div>
+                )}
               </div>
-            ) : null}
+            )}
 
             {!isJobAid && showProgressBar && (
               <ProgressBar

@@ -80,10 +80,9 @@ governing permissions and limitations under the License.
 }
 .duration {
   height: 24px;
-  position: absolute;
   bottom: 0;
   right: 0;
-  padding: 4px 8px 4px 8px;
+  padding: 4px 8px;
   border-radius: 9px 0px;
   background: var(--prime-color-white);
   opacity: 0.9;
@@ -93,10 +92,98 @@ governing permissions and limitations under the License.
   line-height: 15px;
   letter-spacing: 0.01em;
   transition: all 0.5s ease-in-out;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
 }
 .duration.enrolled {
   border-radius: 9px 0px 0px 0;
   bottom: 8px;
+}
+
+/* Completion Status and Duration Badge Container */
+.cardDurationAndStatusBadge {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--prime-color-white);
+  opacity: 0.9;
+  padding: 4px 8px;
+  border-radius: 9px 0px;
+  font-size: var(--prime-font-size-12);
+  font-weight: 500;
+  line-height: 15px;
+  letter-spacing: 0.01em;
+  transition: all 0.5s ease-in-out;
+  white-space: nowrap;
+  width: auto;
+  height: 24px;
+  max-width: 250px;
+}
+
+.cardDurationAndStatusBadge.enrolled {
+  border-radius: 9px 0px 0px 0;
+  bottom: 8px;
+}
+
+/* Completion Status Wrapper */
+.cardCompletionStatus {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.cardCompletionStatus svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+/* Completion Text */
+.cardCompletionText {
+  font-size: var(--prime-font-size-12);
+  font-weight: 500;
+  line-height: 15px;
+  color: var(--prime-color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 220px;
+}
+
+/* Dot Separator */
+.cardDurationBadgeSeparator {
+  display: flex;
+  align-items: center;
+  margin: 0 2px;
+  flex-shrink: 0;
+}
+
+.cardDurationBadgeSeparator svg {
+  width: 4px;
+  height: 4px;
+}
+
+/* Duration within the badge container */
+.cardDurationAndStatusBadge .duration {
+  position: static;
+  background: none;
+  padding: 0;
+  border-radius: 0;
+  height: auto;
+  opacity: 1;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  transition: none;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 .progressBar {
   width: 100%;
@@ -482,6 +569,11 @@ governing permissions and limitations under the License.
 }
 
 .card:not(.extraActionsOpened):hover .duration {
+  visibility: hidden;
+  opacity: 0;
+}
+
+.card:not(.extraActionsOpened):hover .cardDurationAndStatusBadge {
   visibility: hidden;
   opacity: 0;
 }

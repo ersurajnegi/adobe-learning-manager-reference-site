@@ -559,7 +559,6 @@ governing permissions and limitations under the License.
   filter: blur(2px);
 }
 .card:not(.extraActionsOpened):hover .loFormat {
-  opacity: 0;
   visibility: hidden;
 }
 .card:not(.extraActionsOpened):hover .imageFlipContainer {
@@ -570,16 +569,13 @@ governing permissions and limitations under the License.
 
 .card:not(.extraActionsOpened):hover .duration {
   visibility: hidden;
-  opacity: 0;
 }
 
 .card:not(.extraActionsOpened):hover .cardDurationAndStatusBadge {
   visibility: hidden;
-  opacity: 0;
 }
 .card:not(.extraActionsOpened):hover .progressBar {
   visibility: hidden;
-  opacity: 0;
 }
 .hidden {
   visibility: hidden;

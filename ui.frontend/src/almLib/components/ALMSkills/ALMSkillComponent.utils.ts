@@ -1,4 +1,8 @@
 import { EXTERNAL_FONT_FACE, STYLE_SHEET } from '../../utils/constants';
+import { SendMessageToParent } from '../../utils/widgets/base/EventHandlingBase';
+import { GetPrimeEmitEventLinks } from '../../utils/global';
+import { PrimeEvent } from '../../utils/widgets/common';
+import { GetTranslation } from '../../utils/translationService';
 
 const STYLE = 'style';
 const BODY = 'body';
@@ -27,7 +31,7 @@ export const getExternalSkillFrameCss = (element: any) => {
   return `
     ${getCssFromParentFrame(':root {')}
     ${getCssFromParentFrame('@font-face', true)}
-    ${(getCssFromParentFrame('@import'), true)}
+    ${getCssFromParentFrame('@import', true)}
 
     canvas {
       display: block;
@@ -107,13 +111,21 @@ export const getExternalSkillFrameCss = (element: any) => {
 
     .${element.closeButton} {
       background: transparent;
-      cursor: auto;
+      cursor: pointer;
       border: none;
-      width: 14px;
+      width: 24px;
+      height: 24px;
       padding: 0;
       align-items: center;
+      justify-content: center;
       display: flex;
-      margin: 1px 0 0 10px;
+      margin-left: 5px;
+      outline: none;
+    }
+    .${element.closeButton} svg {
+      width: 14px;
+      height: 14px;
+      display: block;
     }
 
     .${element.closeButton}:hover {
@@ -257,6 +269,10 @@ export const getExternalSkillFrameCss = (element: any) => {
       margin-bottom: 10px;
     }
 
+    .${element.displayNone} {
+      display: none;
+    }
+
     /* Safari */
     @-webkit-keyframes spin {
       0% {
@@ -317,4 +333,40 @@ export const copyStyleSheetsToChildFrame = (iframeDoc: any) => {
     newLink.href = link.href;
     iframeDoc.head.appendChild(newLink);
   });
+};
+
+/**
+ * Sends skip navigation links to parent Ember application
+ * @param isPrlEnabled - Whether PRL (recommendation) is enabled
+ * @param hasItems - Whether user has skill interests
+ */
+export const sendSkillsSkipLinks = (
+  isPrlEnabled: boolean,
+  hasItems: boolean
+) => {
+  const skipLinks: Array<{ elementId: string; label: string; widgetRef: string }> = [];
+
+  // Main skills section (always visible)
+  skipLinks.push({
+    elementId: 'skills-section',
+    label: GetTranslation(
+      isPrlEnabled ? 'alm.text.recommendation' : 'alm.community.board.skills',
+      true
+    ),
+    widgetRef: 'com.adobe.captivateprime.primeskills',
+  });
+
+  // Interests section (only if items exist and PRL is enabled)
+  if (hasItems && isPrlEnabled) {
+    skipLinks.push({
+      elementId: 'interests-section',
+      label: GetTranslation('alm.community.board.skills', true),
+      widgetRef: 'com.adobe.captivateprime.skills.interests',
+    });
+  }
+
+  SendMessageToParent(
+    { type: PrimeEvent.ALM_SKIP_LINKS, widgets: skipLinks },
+    GetPrimeEmitEventLinks()
+  );
 };

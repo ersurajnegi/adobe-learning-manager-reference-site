@@ -372,7 +372,7 @@ const PrimeTrainingPage = (props: any) => {
         enrollmentCount === 1 || !hasMultipleInstances || isAutoInstanceEnrolled;
       const urlContainsInstanceId =
         window.location.href.includes(`/${TRAINING_INSTANCE_ID_STR}`) ||
-        (window.location.href.includes(`/instance/`) && props.instanceId);
+        window.location.href.includes(`/instance/`);
       const loType = training.loType;
       const lpHasNoActiveInstance =
         loType === LEARNING_PROGRAM && !doesLPHaveActiveInstance(training);

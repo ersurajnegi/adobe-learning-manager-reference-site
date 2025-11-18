@@ -33,7 +33,7 @@ const ColumnRenderer: React.FC<{ column: Column }> = React.memo(({ column }) => 
   );
 });
 
-const RowRenderer: React.FC<{ row: Row, index?: number }> = React.memo(({ row, index }) => {
+const RowRenderer: React.FC<{ row: Row; index?: number }> = React.memo(({ row, index }) => {
   const { columns, isFullStretchRow } = row;
   const ref = useRef<HTMLDivElement>(null);
 
@@ -57,7 +57,7 @@ const ALMLayout: React.FC<ALMLayoutProps> = React.memo(({ layout }) => {
   return (
     <section className={styles.almLayoutContainer}>
       {layout.map((row: Row, index: number) => (
-        <RowRenderer key={row.id} row={row} index={index}/>
+        <RowRenderer key={row.id} row={row} index={index} />
       ))}
     </section>
   );

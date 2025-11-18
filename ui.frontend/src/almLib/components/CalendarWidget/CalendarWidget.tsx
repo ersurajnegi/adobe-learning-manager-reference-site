@@ -13,11 +13,7 @@ import { JsonApiParse } from '../../utils/jsonAPIAdapter';
 import { PrimeUserCalendar } from '../../models';
 import { useWidgetLayout, UseWidgetLayoutReturn } from '../../hooks/widgets/useWidgetLayout';
 
-import {
-  GetFormattedSessionTimeForCalendar,
-  getIsCustomPage,
-  TransformToUpperCase,
-} from '../../utils/widgets/utils';
+import { getIsCustomPage, TransformToUpperCase } from '../../utils/widgets/utils';
 import { useIntl } from 'react-intl';
 import {
   GetCertPageLink,
@@ -37,7 +33,7 @@ import ALMWidgetLoader from '../CustomPages/ALMWidgetLoader/ALMWidgetLoader';
 import ALMWidgetInspectMode from '../CustomPages/ALMWidgetInspectMode/ALMWidgetInspectMode';
 import { useWidgetInspectMode } from '../../hooks/customPages/useALMInspectMode';
 import { useUserContext } from '../../contextProviders/userContextProvider';
-import { formatTimeRangeWithTimezone } from '../../utils/timezoneUtils';
+import { formatTimeRangeWithTimezone, getDatePartsInTimezone } from '../../utils/timezoneUtils';
 
 const DAYS_IN_A_YEAR = 365;
 const CALENDAR_VIEWS = {
@@ -230,10 +226,12 @@ const CalendarWidget = (props: any) => {
     }
 
     sessions?.forEach((entry: any) => {
-      const date = new Date(entry.dateStart);
-      const entryDate = date.getDate();
-      const entryMonth = date.getMonth() + 1; // Convert to 1-based indexing
-      const entryYear = date.getFullYear();
+      // Extract date parts in user's timezone for correct calendar placement
+      const {
+        year: entryYear,
+        month: entryMonth,
+        day: entryDate,
+      } = getDatePartsInTimezone(entry.dateStart, user, user?.account);
 
       data[entryYear] = data[entryYear] || {};
       data[entryYear][entryMonth] = data[entryYear][entryMonth] || {};

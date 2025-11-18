@@ -793,6 +793,7 @@ const PrimeInstancePage = (props: PrimeInstancePageProps) => {
                             format={item.format}
                             completionDate={item.completionDate}
                             enrollByDate={item.enrollByDate}
+                            startDate={showStartDateAndInstructor ? item.startDate : null}
                             locale={locale}
                             price={getPrice()}
                             selectInstanceHandler={selectInstanceHandler}

@@ -27,6 +27,7 @@ import {
   GetPrimeWindow,
 } from '../../utils/widgets/windowWrapper';
 import { swipeEvents } from '../../utils/swipeDetector';
+import { useDeviceTypeContext } from '../../contextProviders/DeviceContextProvider';
 
 type MastHeadData = {
   actionUrl?: string;
@@ -51,6 +52,7 @@ const RIGHT = 'right';
 const ALMMasthead = (props: any) => {
   const { formatMessage, locale } = useIntl();
   const { getAnnouncements, mastheadImageMap } = useMasthead();
+  const { isMobile, isTablet } = useDeviceTypeContext();
   let mastHeads = props.mastHeads;
   const widget = props.widget;
   type DIRECTION = typeof LEFT | typeof RIGHT;
@@ -593,7 +595,7 @@ const ALMMasthead = (props: any) => {
           <img
             alt={imageAltDescription}
             style={{
-              objectFit: 'cover',
+              objectFit: isMobile || isTablet ? 'contain' : 'cover',
               maxWidth: mastHeadDimensions.width,
               ...(mastHeads ? { height: mastHeadDimensions.height } : {}),
             }}

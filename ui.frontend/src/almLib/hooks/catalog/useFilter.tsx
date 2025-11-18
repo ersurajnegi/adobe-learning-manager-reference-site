@@ -48,6 +48,7 @@ import {
   filterObjectByTruthyValues,
   getTruePropertiesAsString,
   hasKeys,
+  isMyLearningPage,
 } from '../../utils/catalog';
 import { RestAdapter } from '../../utils/restAdapter';
 import store from '../../../store/APIStore';
@@ -172,7 +173,7 @@ export const useFilter = (props?: any) => {
   ) => {
     // If bookmarks is enabled and we're selecting My Skills, remove bookmarks from URL
     if (isBookmarksEnabled() && isMySkillChecked) {
-      updateURLParams({ bookmarks: "" });
+      updateURLParams({ bookmarks: '' });
     }
     const {
       catalog: { userSkills },
@@ -224,7 +225,7 @@ export const useFilter = (props?: any) => {
     }
     // If bookmarks is enabled and we're selecting a filter, remove bookmarks from URL
     if (isBookmarksEnabled() && !setToFalse) {
-      updateURLParams({ bookmarks: "" });
+      updateURLParams({ bookmarks: '' });
     }
     filters.list?.forEach(item => {
       const isCatalogFilter = data.filterType === FILTER.CATALOGS;
@@ -299,13 +300,13 @@ export const useFilter = (props?: any) => {
   const updatePriceRangeFilter = (data: UpdateFiltersEvent) => {
     const filters = filterState[data.filterType as keyof FilterState]!;
     let payload =
-      data.data.start === 0 && data.data.end === 0 ? "" : `${data.data.start}-${data.data.end}`;
-    
+      data.data.start === 0 && data.data.end === 0 ? '' : `${data.data.start}-${data.data.end}`;
+
     // If bookmarks is enabled and we're updating price range, remove bookmarks from URL
     if (isBookmarksEnabled()) {
-      updateURLParams({ bookmarks: "" });
+      updateURLParams({ bookmarks: '' });
     }
-    
+
     if (filters.list?.length) {
       filters.list[0].value = data.data.start;
       filters.list[1].value = data.data.end;
@@ -331,7 +332,7 @@ export const useFilter = (props?: any) => {
       const filters = await APIServiceInstance.getFilters();
       setFilterState(filters);
       setAreFiltersLoading(false);
-      const isMyLearning = queryParams.myLearning === 'true';
+      const isMyLearning = isMyLearningPage();
       const userSkills = await getUserSkills(isMyLearning);
       if (userSkills) {
         const userSkillsObj = userSkills.reduce((obj: any, skill) => {

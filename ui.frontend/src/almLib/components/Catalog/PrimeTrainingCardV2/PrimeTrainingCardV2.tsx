@@ -60,6 +60,7 @@ import {
   VIEW,
   HUNDERED_PERCENT,
   JAVASCRIPT_VOID_0,
+  COMPLETED,
 } from '../../../utils/constants';
 import { InvocationType, getExtension } from '../../../utils/native-extensibility';
 import {
@@ -847,7 +848,7 @@ const PrimeTrainingCardV2: React.FC<{
   }, []);
 
   const completionStatus = useMemo(() => {
-    const isStandardCompleted = training.enrollment?.state === 'COMPLETED';
+    const isStandardCompleted = training.enrollment?.state === COMPLETED;
     const isAlternateCompleted = training.isAlternateComplete;
     const hasCompletionStatus = isStandardCompleted || isAlternateCompleted;
 
@@ -859,15 +860,10 @@ const PrimeTrainingCardV2: React.FC<{
   }, [training.enrollment?.state, training.isAlternateComplete]);
 
   const shouldShowDurationAndStatusBadge = useMemo(() => {
-    const hasCompletion = showCompletionStatusInfo && completionStatus.hasCompletionStatus;
-    const hasDuration = showDurationInfo && training.duration;
-    return hasCompletion || hasDuration;
-  }, [
-    showCompletionStatusInfo,
-    completionStatus.hasCompletionStatus,
-    showDurationInfo,
-    training.duration,
-  ]);
+    const showCompletionStatus = showCompletionStatusInfo && completionStatus.hasCompletionStatus;
+    const showDuration = showDurationInfo && training.duration;
+    return showCompletionStatus || showDuration;
+  }, [showCompletionStatusInfo, showDurationInfo, completionStatus.hasCompletionStatus, training.duration]);
 
   const toggleEffectivenessDialog = () => {
     setShowEffectivenessDialog(value => !value);

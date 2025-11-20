@@ -277,6 +277,10 @@ const PrimeModuleItem: React.FC<{
 
   const hasSessionDetails = resource.dateStart && resource.completionDeadline ? true : false;
 
+  const isContentMultipleAttemptEnabled =
+    loResource.contentMultipleAttemptEnabled;
+;
+
   const [attemptsDone, setAttemptsDone] = useState(
     loResource.learnerAttemptInfo?.attemptsFinishedCount as number
   );
@@ -303,8 +307,9 @@ const PrimeModuleItem: React.FC<{
       setAttemptsDone(0);
     }
   }, [attemptsDone]);
+
   function showReattemptButton() {
-    if (isPrimeUserLoggedIn) {
+    if (isPrimeUserLoggedIn && isContentMultipleAttemptEnabled) {
       return (
         <button
           onClick={reattemptHandler}
@@ -321,6 +326,7 @@ const PrimeModuleItem: React.FC<{
       );
     }
   }
+
   function timeComparison() {
     const lastAttemptDate = new Date(loResource.learnerAttemptInfo?.lastAttemptEndTime);
     const currentTimeStamp = new Date();
@@ -1009,7 +1015,7 @@ const PrimeModuleItem: React.FC<{
   };
 
   const attemptDescription = () => {
-    if (!loResource.multipleAttemptEnabled || !resource.hasQuiz) {
+    if (!loResource.multipleAttemptEnabled || !resource.hasQuiz  || isContentMultipleAttemptEnabled) {
       return;
     }
 

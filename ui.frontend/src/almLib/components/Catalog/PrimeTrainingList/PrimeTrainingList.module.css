@@ -58,6 +58,26 @@ governing permissions and limitations under the License.
   background: var(--prime-color-black);
   text-transform: uppercase;
 }
+
+/* Completion Status Icon */
+.completionStatus {
+  position: absolute;
+  bottom: 0px;
+  right: 0px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--prime-color-white);
+  border-radius: 10px 0 0 0;
+  width: 33px;
+  height: 24px;
+}
+
+.completionStatus svg {
+  width: 18px;
+  height: 18px;
+}
+
 .loDetailsContainer {
   width: 73%;
 }

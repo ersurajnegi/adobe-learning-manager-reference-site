@@ -851,6 +851,8 @@
   "text.unsave": "Unsave",
   "text.unsaved": "Unsaved",
   "text.removed": "Removed",
+  "text.completed": "Completed",
+  "text.completedViaAlternate": "Completed via Alternate",
   "text.unsaveByMistake": "Unsaved by mistake?",
   "text.removedByMistake": "Removed by mistake?",
   "text.dontRecommendThis": "Not Interested",

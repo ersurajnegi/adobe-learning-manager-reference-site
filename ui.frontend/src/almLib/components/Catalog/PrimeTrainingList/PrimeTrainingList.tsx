@@ -22,7 +22,7 @@ import {
   PrimeLearningObjectInstance,
   PrimeSearchSnippet,
 } from '../../../models/PrimeModels';
-import { JOBAID, LEARNING_PROGRAM, OTHER } from '../../../utils/constants';
+import { COMPLETED, JOBAID, LEARNING_PROGRAM, OTHER } from '../../../utils/constants';
 import { modifyTimeDDMMYY } from '../../../utils/dateTime';
 import { getALMObject, navigateToLogin } from '../../../utils/global';
 import { getFormattedPrice } from '../../../utils/price';
@@ -36,7 +36,7 @@ import styles from './PrimeTrainingList.module.css';
 import { canAddSnippet, getTrainingLink } from '../../../utils/lo-utils';
 import { splitStringIntoArray } from '../../../utils/catalog';
 import { ALMEffectivenessDialog } from '../../Common/ALMEffectivenessDialog';
-import { ADD_ICON, DOWNLOAD_ICON_WITHOUT_CIRCLE, REMOVE_ICON } from '../../../utils/inline_svg';
+import { ADD_ICON, DOWNLOAD_ICON_WITHOUT_CIRCLE, REMOVE_ICON, ALTERNATE_COMPLETION_ICON, STANDARD_COMPLETION_ICON } from '../../../utils/inline_svg';
 import { useJobAids } from '../../../hooks/useJobAids';
 import { downloadFile } from '../../../utils/widgets/utils';
 import { useAlert } from '../../../common/Alert/useAlert';
@@ -195,6 +195,29 @@ const PrimeTrainingList: React.FC<{
     }
     return null;
   }, [account, training.price]);
+
+  const completionStatusHtml = useMemo(() => {
+    const isStandardCompleted = training.enrollment?.state === COMPLETED;
+    const isAlternateCompleted = training.isAlternateComplete;
+
+    if (isStandardCompleted) {
+      return (
+        <div className={styles.completionStatus} title={GetTranslation('text.completed', true)}>
+          {STANDARD_COMPLETION_ICON()}
+        </div>
+      );
+    }
+
+    else if (isAlternateCompleted) {
+      return (
+        <div className={styles.completionStatus} title={GetTranslation('text.completedViaAlternate', true)}>
+          {ALTERNATE_COMPLETION_ICON()}
+        </div>
+      );
+    }
+
+    return null;
+  }, [training.enrollment?.state, training.isAlternateComplete]);
 
   const showStateButton = () => {
     let buttonText = formatMessage({
@@ -477,12 +500,13 @@ const PrimeTrainingList: React.FC<{
           <a
             className={styles.imageContainer}
             style={{ ...listThumbnailBgStyle }}
-            href="javascript:void(0)"
+            href={getTrainingLink(training.id, account.id)}
             onClick={redirectActionHandler}
             tabIndex={0}
             aria-label={name}
           >
             {priceHtml}
+            {completionStatusHtml}
           </a>
           <div className={styles.loDetailsContainer}>
             <a

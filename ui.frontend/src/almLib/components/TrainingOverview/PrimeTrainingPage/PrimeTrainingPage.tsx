@@ -18,7 +18,7 @@ import {
   RadioGroup,
 } from '@adobe/react-spectrum';
 import { parseDate, today, getLocalTimeZone } from '@internationalized/date';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
 import store from '../../../../store/APIStore';
 import { useTrainingPage } from '../../../hooks/catalog/useTrainingPage';
@@ -58,7 +58,7 @@ import {
   hasSingleActiveInstance,
   isEnrolledInAutoInstance,
 } from '../../../utils/hooks';
-import { CLOCK_SVG, FILE_UPLOADED_ICON, SOCIAL_CANCEL_SVG } from '../../../utils/inline_svg';
+import { CLOCK_SVG, FILE_UPLOADED_ICON, SOCIAL_CANCEL_SVG, ALTERNATE_LO_SECTION ,ALTERNATE_COMPLETION_ICON} from '../../../utils/inline_svg';
 import { arePrerequisitesEnforcedAndCompleted, checkIsEnrolled } from '../../../utils/overview';
 import {
   getPreferredLocalizedMetadata,
@@ -230,7 +230,13 @@ const PrimeTrainingPage = (props: any) => {
   const [certProofUploadDate, setCertProofUploadDate] = useState(null as any);
   const [trainingDuration, setTrainingDuration] = useState('');
   const [showGamificationPointsModal, setShowGamificationPointsModal] = useState(false);
+  const [showAlternateCompletionDetails, setShowAlternateCompletionDetails] = useState(false);
   const supportedFileTypes = '.pdf,.doc,.docx,.png,.jpeg,.jpg,.gif';
+
+  // Check if training should show alternate completion banner
+  const shouldShowAlternateCompletionBanner = useMemo(() => {
+    return training?.enrollment?.state !== COMPLETED && training?.isAlternateComplete;
+  }, [training?.enrollment?.state, training?.isAlternateComplete]);
   const shouldConsiderPassStatus = user.account?.shouldPreReqConsiderPassStatus;
   useEffect(() => {
     if (awardedPoints > 0) {
@@ -1009,7 +1015,54 @@ const PrimeTrainingPage = (props: any) => {
             isCourseEnrollable={isCourseEnrollable}
             isCourseEnrolled={isCourseEnrolled}
           />
-
+          {shouldShowAlternateCompletionBanner && (
+            <div className={styles.alternateLoContainer}>
+              <div>
+                <div className={styles.alternateLoHeader}>
+                  <div className={styles.alternateLoIcon}>{ALTERNATE_COMPLETION_ICON()}</div>
+                  <span className={styles.alternateLoTitle}>
+                    {GetTranslation('text.completedViaAlternate')}
+                  </span>
+                </div>
+                <div className={styles.alternateLoBody}>
+                  <span className={styles.alternateLoDescription}>
+                    {GetTranslation('text.alternateCompletionDescription')}
+                  </span>
+                  {/* TODO: Add actual source Lo, once API is available */}
+                  <a 
+                    href={getTrainingLink(training.id, account.id)}
+                    className={styles.alternateLoLink}
+                  >
+                    {loName} 
+                  </a>
+                  {!showAlternateCompletionDetails && (
+                    <button
+                      className={styles.moreInfoButton}
+                      onClick={() => setShowAlternateCompletionDetails(true)}
+                      type="button"
+                    >
+                      {GetTranslation('text.moreInformation')}
+                    </button>
+                  )}
+                  <p className={`${styles.moreInfoText} ${showAlternateCompletionDetails ? styles.expanded : styles.collapsed}`}>
+                    {GetTranslation('text.alternateCompletionExpandedInfo')}
+                  </p>
+                  {showAlternateCompletionDetails && (
+                    <button
+                      className={styles.moreInfoButton}
+                      onClick={() => setShowAlternateCompletionDetails(false)}
+                      type="button"
+                    >
+                      {GetTranslation('text.showLess')}
+                    </button>
+                  )}
+                </div>
+              </div>
+              <div className={`${styles.alternateLoSectionIcon} ${showAlternateCompletionDetails ? styles.expanded : styles.collapsed}`}>
+                {ALTERNATE_LO_SECTION()}
+              </div>
+            </div>
+          )}
           <div className={styles.pageContainer}>
             <div className={styles.left}>
               {trainingOverviewAttributes.showDescription === 'true' && (

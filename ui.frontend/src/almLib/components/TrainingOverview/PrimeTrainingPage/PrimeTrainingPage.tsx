@@ -58,7 +58,7 @@ import {
   hasSingleActiveInstance,
   isEnrolledInAutoInstance,
 } from '../../../utils/hooks';
-import { CLOCK_SVG, FILE_UPLOADED_ICON, SOCIAL_CANCEL_SVG, ALTERNATE_LO_SECTION ,ALTERNATE_COMPLETION_ICON} from '../../../utils/inline_svg';
+import { CLOCK_SVG, FILE_UPLOADED_ICON, SOCIAL_CANCEL_SVG, ALTERNATE_LO_SECTION_ICON ,ALTERNATE_COMPLETION_ICON} from '../../../utils/inline_svg';
 import { arePrerequisitesEnforcedAndCompleted, checkIsEnrolled } from '../../../utils/overview';
 import {
   getPreferredLocalizedMetadata,
@@ -1059,7 +1059,7 @@ const PrimeTrainingPage = (props: any) => {
                 </div>
               </div>
               <div className={`${styles.alternateLoSectionIcon} ${showAlternateCompletionDetails ? styles.expanded : styles.collapsed}`}>
-                {ALTERNATE_LO_SECTION()}
+                {ALTERNATE_LO_SECTION_ICON()}
               </div>
             </div>
           )}

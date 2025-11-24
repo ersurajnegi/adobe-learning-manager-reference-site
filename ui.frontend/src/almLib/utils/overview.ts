@@ -43,9 +43,12 @@ export const arePrerequisitesEnforcedAndCompleted = (
     training.isPrerequisiteEnforced &&
     training.prerequisiteLOs.some(
       l =>
-        !l.enrollment ||
-        l.enrollment.state !== COMPLETED ||
-        (shouldConsiderPassStatus && !l.enrollment.hasPassed)
+        // If prerequisite is alternate complete, consider it satisfied
+        !l.isAlternateComplete && (
+          !l.enrollment ||
+          l.enrollment.state !== COMPLETED ||
+          (shouldConsiderPassStatus && !l.enrollment.hasPassed)
+        )
     )
   ) {
     // prerequisite enforced and not completed

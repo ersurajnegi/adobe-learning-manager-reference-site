@@ -5,18 +5,26 @@ import { PrimeUser } from '../models';
 import { getALMUser, updateALMUser } from '../utils/global';
 import { PrimeEvent } from '../utils/widgets/common';
 
-const UserContext = createContext<any | undefined>(undefined);
+const UserContext = createContext<{
+  user: PrimeUser | null;
+  setUser: (user: PrimeUser | null) => void;
+} | undefined>(undefined);
+
 const Provider = (props: any) => {
-  const { children } = props;
-  //   const user = useSelector((state: State) => state.user);
-  const [user, setUser] = useState({} as PrimeUser); // [1
+  const { children, initialUser = null, shouldFetchUser = true } = props;
+  const [user, setUser] = useState<PrimeUser | null>(initialUser);
+  
+  // Only fetch user if not explicitly provided and shouldFetchUser is true
   useEffect(() => {
-    (async () => {
-      const response = await getALMUser();
-      const user = response?.user;
-      setUser(user || ({} as PrimeUser));
-    })();
-  }, []);
+    if (initialUser === null && shouldFetchUser) {
+      (async () => {
+        const response = await getALMUser();
+        const user = response?.user;
+        setUser(user || null);
+      })();
+    }
+  }, [initialUser, shouldFetchUser]);
+  
   useEffect(() => {
     document.addEventListener(PrimeEvent.ALM_USER_PROFILE_UPDATED, updateUser);
     return () => {
@@ -30,9 +38,12 @@ const Provider = (props: any) => {
     user && setUser(user);
   };
 
+  // Render children immediately for NL experience, or wait for user in logged-in apps
+  const shouldRenderChildren = initialUser !== undefined || user;
+  
   return (
     <UserContext.Provider value={{ user, setUser }}>
-      {user && user.id ? children : null}
+      {shouldRenderChildren ? children : (user && user.id ? children : null)}
     </UserContext.Provider>
   );
 };

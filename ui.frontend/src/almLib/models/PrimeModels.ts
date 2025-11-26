@@ -463,7 +463,8 @@ export interface PrimeLearningObject {
   gracePeriod: number;
   modulesMandatory: boolean;
   downloadable: boolean;
-  isAlternateComplete?: boolean;
+  isAlternateComplete: boolean;
+  alternateCompletions: PrimeLearningObject[];
 }
 
 export interface PrimeLearningObjectInstance {

@@ -123,10 +123,11 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   const isPartOfParentLO = isPartOfLP || isPartOfCertification;
   const parentEnrollmentStatus = !isPartOfParentLO || isParentLOEnrolled;
 
-  // Training should not be locked if its completed
+  // Training should not be locked if its completed (or alternate completed)
   const isTrainingIncomplete =
-    !trainingInstance.enrollment ||
-    (trainingInstance.enrollment && !isTrainingCompleted(trainingInstance.enrollment));
+    !training.isAlternateComplete &&
+    (!trainingInstance.enrollment ||
+      (trainingInstance.enrollment && !isTrainingCompleted(trainingInstance.enrollment)));
 
   const isLocked =
     (isTrainingLocked && isTrainingIncomplete) ||
@@ -224,7 +225,11 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   let showAlternateCompletionMark = false;
   
   // Priority 1: Check for standard completion first (highest priority)
-  if (primaryEnrollment?.state && isTrainingCompleted(primaryEnrollment) && (!shouldConsiderPassStatus || primaryEnrollment.hasPassed)) {
+  if (
+    primaryEnrollment?.state &&
+    isTrainingCompleted(primaryEnrollment) &&
+    (!shouldConsiderPassStatus || primaryEnrollment.hasPassed)
+  ) {
     showCompletionMark = true;
     statusText = formatMessage({
       id: 'alm.overview.label.completed',

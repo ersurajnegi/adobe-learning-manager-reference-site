@@ -452,7 +452,10 @@ export function areAllMandatoryCoursesCompleted(training: PrimeLearningObject) {
   }
 
   const completedCourses = training.subLOs.filter(
-    subLO => subLO.enrollment?.state === COMPLETED || subLO.enrollment?.progressPercent === 100
+    subLO =>
+      subLO.isAlternateComplete ||
+      subLO.enrollment?.state === COMPLETED ||
+      subLO.enrollment?.progressPercent === 100
   );
 
   // If loResourceCompletionCount is not present, it means all courses are mandatory

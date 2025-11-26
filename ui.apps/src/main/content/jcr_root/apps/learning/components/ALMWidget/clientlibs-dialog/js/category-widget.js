@@ -24,33 +24,22 @@ governing permissions and limitations under the License.
     "use strict";
     
     const CP_DIALOG_REL = ".cp-dialog-form-rel";
+    const WIDGET_REF = 'com.adobe.captivateprime.category';
 
     /**
-     * Get source-specific labels for radio buttons and autocomplete
+     * Get source-specific labels using Nomenclature (auto-loaded with defaults)
      * @private
      */
     function getSourceLabels(source) {
-        const labels = {
-            'CATALOGS': {
-                all: 'All Catalogs',
-                select: 'Select Catalogs',
-                fieldLabel: 'Selected catalogs',
-                placeholder: 'Select catalogs (up to 25)'
-            },
-            'ROLES': {
-                all: 'All Roles',
-                select: 'Select Roles',
-                fieldLabel: 'Selected roles',
-                placeholder: 'Select roles (up to 25)'
-            },
-            'PRODUCTS': {
-                all: 'All Products',
-                select: 'Select Products',
-                fieldLabel: 'Selected products',
-                placeholder: 'Select products (up to 25)'
-            }
+        const N = window.ALM.ALMWidget.Nomenclature;
+        const term = source === 'ROLES' ? N.ROLE : source === 'PRODUCTS' ? N.PRODUCT : N.CATALOG;
+        
+        return {
+            all: 'All ' + term.plural,
+            select: 'Select ' + term.plural,
+            fieldLabel: 'Selected ' + term.plural,
+            placeholder: 'Select ' + term.plural + ' (up to 25)'
         };
-        return labels[source] || labels['CATALOGS'];
     }
 
     /**
@@ -97,23 +86,18 @@ governing permissions and limitations under the License.
         const selectedWidget = $('.selector-widget coral-select-item:selected').val();
         
         // Only apply defaults for Category widget
-        if (selectedWidget !== 'com.adobe.captivateprime.category') {
+        if (selectedWidget !== WIDGET_REF) {
             return;
         }
-        
-        // Check if radio is already selected
+
+        // Set default radio if not already selected
         const $selectionMode = $(CP_DIALOG_REL).find('[name="./widgetConfig.attributes.selectionMode"]');
-        if ($selectionMode.filter(':checked').length > 0) {
-            return; // Already has a selection, don't override
+        if ($selectionMode.filter(':checked').length === 0) {
+            const sourceIds = $(CP_DIALOG_REL).find('[name="./widgetConfig.attributes.sourceIds"]').val();
+            const hasSourceIds = sourceIds && sourceIds.trim().length > 0;
+            const defaultValue = hasSourceIds ? 'select' : 'all';
+            $(CP_DIALOG_REL).find(`[name="./widgetConfig.attributes.selectionMode"][value="${defaultValue}"]`).prop('checked', true);
         }
-        
-        // Get sourceIds value to determine default radio selection
-        const sourceIds = $(CP_DIALOG_REL).find('[name="./widgetConfig.attributes.sourceIds"]').val();
-        const hasSourceIds = sourceIds && sourceIds.trim().length > 0;
-        
-        // Select "select" if sourceIds has value, otherwise "all"
-        const defaultValue = hasSourceIds ? 'select' : 'all';
-        $(CP_DIALOG_REL).find(`[name="./widgetConfig.attributes.selectionMode"][value="${defaultValue}"]`).prop('checked', true);
     }
 
     /**

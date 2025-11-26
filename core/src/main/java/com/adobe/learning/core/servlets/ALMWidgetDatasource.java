@@ -16,11 +16,16 @@ import com.adobe.granite.ui.components.ValueMapResourceWrapper;
 import com.adobe.granite.ui.components.ds.DataSource;
 import com.adobe.granite.ui.components.ds.SimpleDataSource;
 import com.adobe.granite.ui.components.ds.ValueMapResource;
+import com.adobe.learning.core.entity.AccountResponse;
 import com.adobe.learning.core.entity.ALMWidgetConfig;
 import com.adobe.learning.core.entity.ALMWidgetOptions;
+import com.adobe.learning.core.services.AccountService;
 import com.adobe.learning.core.utils.ALMWidgetUtils;
 import com.day.cq.commons.jcr.JcrConstants;
+import com.day.cq.wcm.api.Page;
+import com.day.cq.wcm.api.PageManager;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -35,6 +40,9 @@ import org.apache.sling.api.resource.ValueMap;
 import org.apache.sling.api.servlets.SlingAllMethodsServlet;
 import org.apache.sling.api.wrappers.ValueMapDecorator;
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Reference;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Component(
     service = Servlet.class,
@@ -45,6 +53,10 @@ import org.osgi.service.component.annotations.Component;
 public class ALMWidgetDatasource extends SlingAllMethodsServlet {
 
   private static final long serialVersionUID = 6208450620001248037L;
+
+  private static final Logger LOGGER = LoggerFactory.getLogger(ALMWidgetDatasource.class);
+
+  @Reference private transient AccountService accountService;
 
   static final String RESOURCE_TYPE = "learning/components/ALMWidget/datasource";
 
@@ -73,9 +85,17 @@ public class ALMWidgetDatasource extends SlingAllMethodsServlet {
           resourceList.add(widgetSelectDropdown);
         }
 
+        // Fetch nomenclature map from account service
+        Map<String, String> nomenclatureMap = getNomenclatureMap(resolver, requestSuffix);
+
         for (ALMWidgetConfig widgetConfig : availableWidgetsList) {
           createDataSourceForWidget(
-              request, widgetConfig, selectedWidgetRef, resourceList, resource.getValueMap());
+              request,
+              widgetConfig,
+              selectedWidgetRef,
+              resourceList,
+              resource.getValueMap(),
+              nomenclatureMap);
         }
       }
     }
@@ -88,7 +108,8 @@ public class ALMWidgetDatasource extends SlingAllMethodsServlet {
       ALMWidgetConfig widgetConfig,
       String selectedWidgetRef,
       List<Resource> resourceList,
-      ValueMap map) {
+      ValueMap map,
+      Map<String, String> nomenclatureMap) {
     boolean hide = !selectedWidgetRef.equals(widgetConfig.getRef());
     String itemType = widgetConfig.getRef();
 
@@ -97,12 +118,14 @@ public class ALMWidgetDatasource extends SlingAllMethodsServlet {
       String name = "./" + option.getRef();
       String value = "", emptyText = "";
       String[] values = null;
-      String fieldLabel = option.getName();
+      // Apply nomenclature replacement to fieldLabel (option.getName())
+      String fieldLabel = replaceNomenclatureKeys(option.getName(), nomenclatureMap);
       boolean hideOption = option.getHidden();
       boolean multiSelect = option.getMultiSelect();
       boolean required = option.getMandatory();
       if (hideOption) {
-        value = option.getDefaultValue();
+        // Apply nomenclature replacement to defaultValue
+        value = replaceNomenclatureKeys(option.getDefaultValue(), nomenclatureMap);
       } else if ((widgetConfig.getRef() != null)
           && selectedWidgetRef != null
           && widgetConfig.getRef().equals(selectedWidgetRef)) {
@@ -121,7 +144,10 @@ public class ALMWidgetDatasource extends SlingAllMethodsServlet {
           }
         } else {
           // Property doesn't exist - use default value if available
-          value = option.getDefaultValue() != null ? option.getDefaultValue() : "";
+          // Apply nomenclature replacement to defaultValue
+          String defaultValue = option.getDefaultValue();
+          value =
+              defaultValue != null ? replaceNomenclatureKeys(defaultValue, nomenclatureMap) : "";
         }
       }
 
@@ -166,13 +192,14 @@ public class ALMWidgetDatasource extends SlingAllMethodsServlet {
           break;
 
         case "autocomplete":
-          emptyText = option.getEmptyText();
+          // Apply nomenclature replacement to emptyText
+          emptyText = replaceNomenclatureKeys(option.getEmptyText(), nomenclatureMap);
           String dataSource = option.getDataSource();
           resourceList.add(
               createAutocompleteResource(
                   request,
                   name,
-                  multiSelect ? values : new String[]{value},
+                  multiSelect ? values : new String[] {value},
                   emptyText,
                   required,
                   fieldLabel,
@@ -196,7 +223,8 @@ public class ALMWidgetDatasource extends SlingAllMethodsServlet {
                     hide,
                     itemType,
                     hideOption,
-                    option.getOptions()));
+                    option.getOptions(),
+                    nomenclatureMap));
           }
           break;
 
@@ -213,7 +241,8 @@ public class ALMWidgetDatasource extends SlingAllMethodsServlet {
                     hide,
                     itemType,
                     hideOption,
-                    option.getOptions()));
+                    option.getOptions(),
+                    nomenclatureMap));
           }
           break;
 
@@ -222,7 +251,15 @@ public class ALMWidgetDatasource extends SlingAllMethodsServlet {
           String[] dropdownValues = type.split("\\|");
           resourceList.add(
               createDropdownResource(
-                  request, name, required, fieldLabel, hide, dropdownValues, itemType, hideOption));
+                  request,
+                  name,
+                  required,
+                  fieldLabel,
+                  hide,
+                  dropdownValues,
+                  itemType,
+                  hideOption,
+                  nomenclatureMap));
           break;
       }
     }
@@ -314,7 +351,8 @@ public class ALMWidgetDatasource extends SlingAllMethodsServlet {
       boolean hide,
       String itemType,
       boolean hideOption,
-      List<Map<String, String>> options) {
+      List<Map<String, String>> options,
+      Map<String, String> nomenclatureMap) {
     String resourceType = "granite/ui/components/coral/foundation/form/select";
     ValueMap vm = new ValueMapDecorator(new HashMap<String, Object>());
 
@@ -334,13 +372,16 @@ public class ALMWidgetDatasource extends SlingAllMethodsServlet {
                       for (Map<String, String> option : options) {
                         ValueMap optionVm = new ValueMapDecorator(new HashMap<String, Object>());
                         optionVm.put("value", option.get("value"));
-                        optionVm.put("text", option.get("label"));
-                        
+                        // Apply nomenclature replacement to option label
+                        String optionLabel =
+                            replaceNomenclatureKeys(option.get("label"), nomenclatureMap);
+                        optionVm.put("text", optionLabel);
+
                         // Set selected state
                         if (value != null && value.equals(option.get("value"))) {
                           optionVm.put("selected", true);
                         }
-                        
+
                         itemsResourceList.add(
                             new ValueMapResource(
                                 request.getResourceResolver(),
@@ -380,19 +421,20 @@ public class ALMWidgetDatasource extends SlingAllMethodsServlet {
       boolean hide,
       String[] values,
       String itemType,
-      boolean hideOption) {
+      boolean hideOption,
+      Map<String, String> nomenclatureMap) {
     // Convert String[] to List<Map<String, String>> format
     List<Map<String, String>> options = new ArrayList<>();
     for (String value : values) {
       Map<String, String> option = new HashMap<>();
       option.put("value", value);
-      option.put("label", value);  // Use same value for both
+      option.put("label", value); // Use same value for both
       options.add(option);
     }
-    
+
     // Reuse createSelectResource
     return createSelectResource(
-        request, name, "", required, fieldLabel, hide, itemType, hideOption, options);
+        request, name, "", required, fieldLabel, hide, itemType, hideOption, options, nomenclatureMap);
   }
 
   private Resource createAutocompleteResource(
@@ -482,7 +524,8 @@ public class ALMWidgetDatasource extends SlingAllMethodsServlet {
       boolean hide,
       String itemType,
       boolean hideOption,
-      List<Map<String, String>> options) {
+      List<Map<String, String>> options,
+      Map<String, String> nomenclatureMap) {
     String resourceType = "granite/ui/components/coral/foundation/form/radiogroup";
     ValueMap vm = new ValueMapDecorator(new HashMap<String, Object>());
 
@@ -502,14 +545,17 @@ public class ALMWidgetDatasource extends SlingAllMethodsServlet {
                       for (Map<String, String> option : options) {
                         ValueMap optionVm = new ValueMapDecorator(new HashMap<String, Object>());
                         optionVm.put("value", option.get("value"));
-                        optionVm.put("text", option.get("label"));
+                        // Apply nomenclature replacement to option label
+                        String optionLabel =
+                            replaceNomenclatureKeys(option.get("label"), nomenclatureMap);
+                        optionVm.put("text", optionLabel);
                         optionVm.put("granite:itemtype", itemType);
-                        
+
                         // Set checked state
                         if (value != null && value.equals(option.get("value"))) {
                           optionVm.put("checked", true);
                         }
-                        
+
                         itemsResourceList.add(
                             new ValueMapResource(
                                 request.getResourceResolver(),
@@ -534,7 +580,7 @@ public class ALMWidgetDatasource extends SlingAllMethodsServlet {
       valueMap.put("renderHidden", hide);
       valueMap.put("fieldLabel", fieldLabel);
       valueMap.put("granite:itemtype", itemType);
-      
+
       if (hideOption) {
         valueMap.put("labelId", "hideOption");
       }
@@ -547,5 +593,63 @@ public class ALMWidgetDatasource extends SlingAllMethodsServlet {
         .stream()
         .filter(widget -> "widget".equals(widget.getType()))
         .collect(Collectors.toList());
+  }
+
+  /**
+   * Fetches the nomenclature map from the AccountService.
+   *
+   * @param resolver The resource resolver
+   * @param resourcePath The path to resolve the page from
+   * @return Map of nomenclature keys to values, or empty map if unable to fetch
+   */
+  private Map<String, String> getNomenclatureMap(ResourceResolver resolver, String resourcePath) {
+    try {
+      PageManager pageManager = resolver.adaptTo(PageManager.class);
+      if (pageManager == null) {
+        LOGGER.debug("CPPrime::ALMWidgetDatasource:: Unable to get PageManager");
+        return Collections.emptyMap();
+      }
+
+      Page currentPage = pageManager.getContainingPage(resourcePath);
+      if (currentPage == null) {
+        LOGGER.debug(
+            "CPPrime::ALMWidgetDatasource:: Unable to get page from path: {}", resourcePath);
+        return Collections.emptyMap();
+      }
+
+      AccountResponse accountResponse = accountService.getAccountDetails(currentPage);
+      if (accountResponse == null) {
+        LOGGER.debug("CPPrime::ALMWidgetDatasource:: Unable to get account details");
+        return Collections.emptyMap();
+      }
+
+      return accountService.buildNomenclatureMap(accountResponse);
+
+    } catch (Exception e) {
+      LOGGER.error(
+          "CPPrime::ALMWidgetDatasource:: Exception while fetching nomenclature map", e);
+      return Collections.emptyMap();
+    }
+  }
+
+  /**
+   * Replaces nomenclature keys in the given text with their corresponding values.
+   *
+   * @param text The text containing potential nomenclature keys
+   * @param nomenclatureMap Map of nomenclature keys to values
+   * @return The text with nomenclature keys replaced by values
+   */
+  private String replaceNomenclatureKeys(String text, Map<String, String> nomenclatureMap) {
+    if (text == null || nomenclatureMap.isEmpty()) {
+      return text;
+    }
+
+    String result = text;
+    for (Map.Entry<String, String> entry : nomenclatureMap.entrySet()) {
+      if (result.contains(entry.getKey())) {
+        result = result.replace(entry.getKey(), entry.getValue());
+      }
+    }
+    return result;
   }
 }

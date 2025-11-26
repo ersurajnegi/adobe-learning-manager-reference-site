@@ -1,6 +1,6 @@
 [
   {
-    "name": "My Learning",
+    "name": "nomenclature.MY_LEARNING.singular",
     "ref": "com.adobe.captivateprime.lostrip.mylearning",
     "widgetRef": "learning/components/mylearning",
     "description": "User's enrolled courses and learning progress",
@@ -25,7 +25,7 @@
     ]
   },
   {
-    "name": "Leaderboard",
+    "name": "nomenclature.LEADERBOARD.singular",
     "ref": "com.adobe.captivateprime.leaderboard",
     "widgetRef": "learning/components/leaderboard",
     "description": "User rankings and gamification elements",
@@ -100,7 +100,7 @@
     ]
   },
   {
-    "name": "Social Learning",
+    "name": "nomenclature.SOCIAL_LEARNING.singular",
     "ref": "com.adobe.captivateprime.social",
     "widgetRef": "learning/components/socialLearning",
     "description": "Social learning features and community interactions",
@@ -170,15 +170,15 @@
         "type": "select",
         "options": [
           {
-            "label": "Catalogs",
+            "label": "nomenclature.CATALOG.plural",
             "value": "CATALOGS"
           },
           {
-            "label": "Products",
+            "label": "nomenclature.PRODUCT.plural",
             "value": "PRODUCTS"
           },
           {
-            "label": "Roles",
+            "label": "nomenclature.ROLE.plural",
             "value": "ROLES"
           }
         ],
@@ -218,7 +218,7 @@
     ]
   },
   {
-    "name": "Courses & Paths",
+    "name": "nomenclature.COURSE.plural & nomenclature.PATH.plural",
     "ref": "com.adobe.captivateprime.courses.and.paths",
     "widgetRef": "learning/components/coursesAndPaths",
     "description": "Display selected courses and learning paths",
@@ -241,7 +241,7 @@
         "mandatory": false
       },
       {
-        "name": "Courses & Paths to be shown in the widget",
+        "name": "nomenclature.COURSE.plural & nomenclature.PATH.plural to be shown in the widget",
         "ref": "widgetConfig.attributes.isSourceSelected",
         "description": "Choose how to select courses and paths",
         "type": "radio",
@@ -265,15 +265,15 @@
         "type": "select",
         "options": [
           {
-            "label": "Catalogs",
+            "label": "nomenclature.CATALOG.plural",
             "value": "CATALOGS"
           },
           {
-            "label": "Products",
+            "label": "nomenclature.PRODUCT.plural",
             "value": "PRODUCTS"
           },
           {
-            "label": "Roles",
+            "label": "nomenclature.ROLE.plural",
             "value": "ROLES"
           }
         ],
@@ -291,7 +291,7 @@
         "mandatory": false
       },
       {
-        "name": "Selected courses and paths",
+        "name": "Selected nomenclature.COURSE.plural & nomenclature.PATH.plural",
         "ref": "widgetConfig.attributes.loIds",
         "description": "Select courses and learning paths",
         "type": "autocomplete",

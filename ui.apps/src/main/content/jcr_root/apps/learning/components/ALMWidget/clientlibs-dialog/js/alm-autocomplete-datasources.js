@@ -204,14 +204,171 @@ governing permissions and limitations under the License.
             $.ajax(ajaxOptions);
         }
 
+            /**
+         * Get ALM user data including account information
+         * @returns {Promise} Promise resolving to user data or null
+         */
+        function getALMUser() {
+            var almWindow = findALMWindow();
+            if (!almWindow || !almWindow.ALM || !almWindow.ALM.getALMUser) {
+                return Promise.resolve(null);
+            }
+
+            try {
+                return almWindow.ALM.getALMUser();
+            } catch (e) {
+                console.error('Error calling ALM.getALMUser:', e);
+                return Promise.resolve(null);
+            }
+        }
+
         // Public API
         return {
             getConfig: getConfig,
             getToken: getToken,
             getConfigAndToken: getConfigAndToken,
-            makeApiCall: makeApiCall
+            makeApiCall: makeApiCall,
+            getALMUser: getALMUser
         };
     })();
+
+    /**
+     * Account Nomenclature (Singleton)
+     * Fetches and caches account terminologies for dynamic label display.
+     * Auto-loads on document ready.
+     * 
+     * Usage:
+     *   var N = window.ALM.ALMWidget.Nomenclature;
+     *   'All ' + N.CATALOG.plural      // "All Catalogs"
+     *   'Select ' + N.ROLE.singular    // "Select Role"
+     */
+    var Nomenclature = {
+        // Default values (used before load or if API fails)
+        CATALOG: { singular: 'Catalog', plural: 'Catalogs' },
+        ROLE: { singular: 'Role', plural: 'Roles' },
+        PRODUCT: { singular: 'Product', plural: 'Products' },
+        COURSE: { singular: 'Course', plural: 'Courses' },
+        LEARNING_PATH: { singular: 'Learning Path', plural: 'Learning Paths' },
+        CERTIFICATION: { singular: 'Certification', plural: 'Certifications' },
+        JOB_AID: { singular: 'Job Aid', plural: 'Job Aids' },
+        SKILL: { singular: 'Skill', plural: 'Skills' },
+        BADGE: { singular: 'Badge', plural: 'Badges' },
+        MODULE: { singular: 'Module', plural: 'Modules' },
+        LEARNER: { singular: 'Learner', plural: 'Learners' },
+        
+        _loaded: false,
+        _fetchPromise: null,
+
+        /**
+         * Check if nomenclature has been loaded
+         * @returns {boolean}
+         */
+        isLoaded: function() {
+            return this._loaded;
+        },
+
+        /**
+         * Fetch nomenclature from ALM API
+         * @returns {Promise}
+         */
+        fetch: function() {
+            var self = this;
+            
+            if (self._loaded) {
+                return Promise.resolve(self);
+            }
+
+            if (self._fetchPromise) {
+                return self._fetchPromise;
+            }
+
+            self._fetchPromise = new Promise(function(resolve) {
+                ALMConfigHelper.getALMUser()
+                    .then(function(response) {
+                        if (response) {
+                            var data = typeof response === 'string' ? JSON.parse(response) : response;
+                            
+                            var account = null;
+                            if (data && data.included && Array.isArray(data.included)) {
+                                account = data.included.find(function(item) {
+                                    return item.type === 'account';
+                                });
+                            }
+
+                            if (account && account.attributes && account.attributes.accountTerminologies) {
+                                self._buildFromTerminologies(
+                                    account.attributes.accountTerminologies,
+                                    account.attributes.locale || 'en-US'
+                                );
+                            }
+                        }
+                        
+                        self._loaded = true;
+                        resolve(self);
+                    })
+                    .catch(function(error) {
+                        console.error('Error fetching nomenclature:', error);
+                        self._loaded = true;
+                        resolve(self);
+                    });
+            });
+
+            return self._fetchPromise;
+        },
+
+        /**
+         * Build nomenclature from API terminologies
+         * @private
+         */
+        _buildFromTerminologies: function(terminologies, accountLocale) {
+            var self = this;
+            var DEFAULT_LOCALE = 'en-US';
+            
+            // Group by entity type
+            var byEntityType = {};
+            terminologies.forEach(function(t) {
+                if (t.entityType) {
+                    if (!byEntityType[t.entityType]) {
+                        byEntityType[t.entityType] = [];
+                    }
+                    byEntityType[t.entityType].push(t);
+                }
+            });
+
+            // For each entity type, select best match by locale priority
+            for (var entityType in byEntityType) {
+                var items = byEntityType[entityType];
+                var selected = null;
+                var defaultMatch = null;
+                var firstMatch = items[0];
+
+                for (var i = 0; i < items.length; i++) {
+                    var item = items[i];
+                    if (accountLocale && item.locale === accountLocale) {
+                        selected = item;
+                        break;
+                    }
+                    if (item.locale === DEFAULT_LOCALE) {
+                        defaultMatch = item;
+                    }
+                }
+
+                selected = selected || defaultMatch || firstMatch;
+
+                if (selected) {
+                    if (!self[entityType]) {
+                        self[entityType] = {};
+                    }
+                    if (selected.name) {
+                        self[entityType].singular = selected.name;
+                    }
+                    if (selected.pluralName) {
+                        self[entityType].plural = selected.pluralName;
+                    }
+                }
+            }
+        }
+    };
 
     /**
      * Cache for roles and products data
@@ -521,6 +678,11 @@ governing permissions and limitations under the License.
         });
     }
 
+    // Expose Nomenclature to window.ALM.ALMWidget namespace
+    window.ALM = window.ALM || {};
+    window.ALM.ALMWidget = window.ALM.ALMWidget || {};
+    window.ALM.ALMWidget.Nomenclature = Nomenclature;
+
     /**
      * Wait for ALM.ALMWidget.Autocomplete to be available
      */
@@ -529,6 +691,8 @@ governing permissions and limitations under the License.
             console.warn('ALM.ALMWidget.Autocomplete not available. Make sure alm-autocomplete.js is loaded first.');
             return;
         }
+
+        Nomenclature.fetch();
 
         /**
          * Fetches catalog data from ALM API with search query or ID filter support

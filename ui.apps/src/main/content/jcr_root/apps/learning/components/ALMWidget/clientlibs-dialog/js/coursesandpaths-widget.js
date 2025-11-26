@@ -26,25 +26,17 @@ governing permissions and limitations under the License.
     const WIDGET_REF = 'com.adobe.captivateprime.courses.and.paths';
 
     /**
-     * Get source-specific labels for autocomplete
+     * Get source-specific labels using Nomenclature (auto-loaded with defaults)
      * @private
      */
     function getSourceLabels(source) {
-        const labels = {
-            'CATALOGS': {
-                fieldLabel: 'Source details',
-                placeholder: 'Select catalog'
-            },
-            'ROLES': {
-                fieldLabel: 'Source details',
-                placeholder: 'Select role'
-            },
-            'PRODUCTS': {
-                fieldLabel: 'Source details',
-                placeholder: 'Select product'
-            }
+        const N = window.ALM.ALMWidget.Nomenclature;
+        const term = source === 'ROLES' ? N.ROLE : source === 'PRODUCTS' ? N.PRODUCT : N.CATALOG;
+        
+        return {
+            fieldLabel: 'Source details',
+            placeholder: 'Select ' + term.singular
         };
-        return labels[source] || labels['CATALOGS'];
     }
 
     /**
@@ -85,7 +77,7 @@ governing permissions and limitations under the License.
         if (selectedWidget !== WIDGET_REF) {
             return;
         }
-        
+
         const $isSourceSelected = $(CP_DIALOG_REL).find('[name="./widgetConfig.attributes.isSourceSelected"]');
         const hasChecked = $isSourceSelected.filter(':checked').length > 0;
         

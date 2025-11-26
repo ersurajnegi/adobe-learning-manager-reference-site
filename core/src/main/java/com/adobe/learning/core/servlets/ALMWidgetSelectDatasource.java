@@ -15,11 +15,17 @@ package com.adobe.learning.core.servlets;
 import com.adobe.granite.ui.components.ds.DataSource;
 import com.adobe.granite.ui.components.ds.SimpleDataSource;
 import com.adobe.granite.ui.components.ds.ValueMapResource;
+import com.adobe.learning.core.entity.AccountResponse;
 import com.adobe.learning.core.entity.ALMWidgetConfig;
+import com.adobe.learning.core.services.AccountService;
 import com.adobe.learning.core.utils.ALMWidgetUtils;
+import com.day.cq.wcm.api.Page;
+import com.day.cq.wcm.api.PageManager;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 import javax.servlet.Servlet;
 import org.apache.sling.api.SlingHttpServletRequest;
@@ -30,6 +36,9 @@ import org.apache.sling.api.resource.ValueMap;
 import org.apache.sling.api.servlets.SlingAllMethodsServlet;
 import org.apache.sling.api.wrappers.ValueMapDecorator;
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Reference;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Component(
     service = Servlet.class,
@@ -41,7 +50,11 @@ public class ALMWidgetSelectDatasource extends SlingAllMethodsServlet {
 
   private static final long serialVersionUID = 6208632688001248037L;
 
+  private static final Logger LOGGER = LoggerFactory.getLogger(ALMWidgetSelectDatasource.class);
+
   static final String RESOURCE_TYPE = "learning/components/ALMWidget/selectdatasource";
+
+  @Reference private transient AccountService accountService;
 
   @Override
   protected void doGet(SlingHttpServletRequest request, SlingHttpServletResponse response) {
@@ -58,17 +71,80 @@ public class ALMWidgetSelectDatasource extends SlingAllMethodsServlet {
         List<ALMWidgetConfig> widgets = ALMWidgetUtils.getALMWidgetsConfig(resolver);
         List<ALMWidgetConfig> availableWidgetsList = getAvailableWidgets(widgets);
 
+        // Fetch nomenclature map from account service
+        Map<String, String> nomenclatureMap = getNomenclatureMap(resolver, requestSuffix);
+
         for (ALMWidgetConfig widgetConfig : availableWidgetsList) {
           ValueMap vm = new ValueMapDecorator(new HashMap<String, Object>());
           String value = widgetConfig.getRef();
           vm.put("value", value);
-          vm.put("text", widgetConfig.getName());
+          // Replace nomenclature keys in widget name
+          String displayName = replaceNomenclatureKeys(widgetConfig.getName(), nomenclatureMap);
+          vm.put("text", displayName);
           resourceList.add(new ValueMapResource(request.getResourceResolver(), "", "", vm));
         }
       }
     }
 
     request.setAttribute(DataSource.class.getName(), new SimpleDataSource(resourceList.iterator()));
+  }
+
+  /**
+   * Fetches the nomenclature map from the AccountService.
+   *
+   * @param resolver The resource resolver
+   * @param resourcePath The path to resolve the page from
+   * @return Map of nomenclature keys to values, or empty map if unable to fetch
+   */
+  private Map<String, String> getNomenclatureMap(ResourceResolver resolver, String resourcePath) {
+    try {
+      PageManager pageManager = resolver.adaptTo(PageManager.class);
+      if (pageManager == null) {
+        LOGGER.debug("CPPrime::ALMWidgetSelectDatasource:: Unable to get PageManager");
+        return Collections.emptyMap();
+      }
+
+      Page currentPage = pageManager.getContainingPage(resourcePath);
+      if (currentPage == null) {
+        LOGGER.debug(
+            "CPPrime::ALMWidgetSelectDatasource:: Unable to get page from path: {}", resourcePath);
+        return Collections.emptyMap();
+      }
+
+      AccountResponse accountResponse = accountService.getAccountDetails(currentPage);
+      if (accountResponse == null) {
+        LOGGER.debug("CPPrime::ALMWidgetSelectDatasource:: Unable to get account details");
+        return Collections.emptyMap();
+      }
+
+      return accountService.buildNomenclatureMap(accountResponse);
+
+    } catch (Exception e) {
+      LOGGER.error(
+          "CPPrime::ALMWidgetSelectDatasource:: Exception while fetching nomenclature map", e);
+      return Collections.emptyMap();
+    }
+  }
+
+  /**
+   * Replaces nomenclature keys in the given text with their corresponding values.
+   *
+   * @param text The text containing potential nomenclature keys
+   * @param nomenclatureMap Map of nomenclature keys to values
+   * @return The text with nomenclature keys replaced by values
+   */
+  private String replaceNomenclatureKeys(String text, Map<String, String> nomenclatureMap) {
+    if (text == null || nomenclatureMap.isEmpty()) {
+      return text;
+    }
+
+    String result = text;
+    for (Map.Entry<String, String> entry : nomenclatureMap.entrySet()) {
+      if (result.contains(entry.getKey())) {
+        result = result.replace(entry.getKey(), entry.getValue());
+      }
+    }
+    return result;
   }
 
   private List<ALMWidgetConfig> getAvailableWidgets(List<ALMWidgetConfig> widgets) {

@@ -48,6 +48,7 @@ import {
 } from '../../../utils/overview';
 import { useAlert } from '../../../common/Alert/useAlert';
 import {
+  checkIsLockedForDisplay,
   displayPendingRequirements,
   isTrainingCompleted,
   shouldShowOnlyExternalAuthor,
@@ -121,17 +122,17 @@ const PrimeTrainingItemContainerHeader: React.FC<{
     (primaryEnrollment?.progressPercent === 0 && !arePrerequisitesEnforcedAndCompleted(training));
 
   const isPartOfParentLO = isPartOfLP || isPartOfCertification;
-  const parentEnrollmentStatus = !isPartOfParentLO || isParentLOEnrolled;
 
-  // Training should not be locked if its completed (or alternate completed)
-  const isTrainingIncomplete =
-    !training.isAlternateComplete &&
-    (!trainingInstance.enrollment ||
-      (trainingInstance.enrollment && !isTrainingCompleted(trainingInstance.enrollment)));
-
-  const isLocked =
-    (isTrainingLocked && isTrainingIncomplete) ||
-    (hasEnforcedPrerequisites && !isprerequisiteLO && parentEnrollmentStatus);
+  const isLocked = checkIsLockedForDisplay(
+    isTrainingLocked,
+    training,
+    trainingInstance,
+    hasEnforcedPrerequisites,
+    isPartOfLP,
+    isPartOfCertification,
+    isParentLOEnrolled,
+    isprerequisiteLO
+  );
 
   // If training is part of flex LP but locked due to subLO order enforced, then it should not be disabled
   // Navigation are prohibited for locked trainings

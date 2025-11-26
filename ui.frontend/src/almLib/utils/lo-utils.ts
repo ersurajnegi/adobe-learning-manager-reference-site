@@ -574,6 +574,44 @@ export function isTrainingCompleted(enrollment: PrimeLearningObjectInstanceEnrol
   return enrollment?.state === COMPLETED || enrollment?.progressPercent === 100;
 }
 
+/**
+ * Checks if a training is incomplete (not completed via standard or alternate completion)
+ * Used for determining if a training should be locked
+ */
+export function isTrainingIncomplete(
+  training: PrimeLearningObject,
+  trainingInstance: PrimeLearningObjectInstance
+): boolean {
+  return (
+    !training.isAlternateComplete &&
+    (!trainingInstance.enrollment ||
+      (!!trainingInstance.enrollment && !isTrainingCompleted(trainingInstance.enrollment)))
+  );
+}
+
+/**
+ * Checks if a training should be displayed as locked
+ * Common logic used in PrimeCourseItemContainer and PrimeTrainingItemContainerHeader
+ */
+export function checkIsLockedForDisplay(
+  isTrainingLocked: boolean,
+  training: PrimeLearningObject,
+  trainingInstance: PrimeLearningObjectInstance,
+  hasEnforcedPrerequisites: boolean,
+  isPartOfLP: boolean,
+  isPartOfCertification: boolean,
+  isParentLOEnrolled: boolean,
+  isprerequisiteLO: boolean = false
+): boolean {
+  const isPartOfParentLO = isPartOfLP || isPartOfCertification;
+  const parentEnrollmentStatus = !isPartOfParentLO || isParentLOEnrolled;
+
+  return (
+    (isTrainingLocked && isTrainingIncomplete(training, trainingInstance)) ||
+    (hasEnforcedPrerequisites && !isprerequisiteLO && parentEnrollmentStatus)
+  );
+}
+
 export function getModuleIdToLaunch(course: PrimeLearningObject, trainingInstanceId: string) {
   const instanceDetails =
     course && trainingInstanceId && getInstanceDetails(course, trainingInstanceId);

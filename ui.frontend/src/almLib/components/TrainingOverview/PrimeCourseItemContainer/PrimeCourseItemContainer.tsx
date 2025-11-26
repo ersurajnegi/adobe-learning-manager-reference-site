@@ -48,7 +48,7 @@ import {
   checkIfUnenrollmentDeadlinePassed,
 } from '../../../utils/instance';
 import { ERROR_ICON_SVG } from '../../../utils/inline_svg';
-import { getInstanceSummary, isTrainingCompleted } from '../../../utils/lo-utils';
+import { getInstanceSummary, checkIsLockedForDisplay } from '../../../utils/lo-utils';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
 
 const PrimeCourseItemContainer: React.FC<{
@@ -494,23 +494,17 @@ const PrimeCourseItemContainer: React.FC<{
   const hasEnforcedPrerequisites =
     parentHasEnforcedPrerequisites ||
     (training.enrollment?.progressPercent === 0 && !arePrerequisitesEnforcedAndCompleted(training));
-  const isPartOfParentLO = isPartOfLP || isPartOfCertification;
 
-  const isLocked = () => {
-    // Checking parent LO enrollment state
-    const parentEnrollmentStatus = !isPartOfParentLO || isParentLOEnrolled;
-
-    // Training should not be locked if its completed (or alternate completed)
-    const isTrainingIncomplete =
-      !training.isAlternateComplete &&
-      (!trainingInstance.enrollment ||
-        (trainingInstance.enrollment && !isTrainingCompleted(trainingInstance.enrollment)));
-
-    return (
-      (isTrainingLocked && isTrainingIncomplete) ||
-      (hasEnforcedPrerequisites && parentEnrollmentStatus)
+  const isLocked = () =>
+    checkIsLockedForDisplay(
+      isTrainingLocked,
+      training,
+      trainingInstance,
+      hasEnforcedPrerequisites,
+      isPartOfLP,
+      isPartOfCertification,
+      isParentLOEnrolled
     );
-  };
 
   // Course is locked but not disabled if its part of a Flex LP
   // Navigation are prohibited for locked trainings

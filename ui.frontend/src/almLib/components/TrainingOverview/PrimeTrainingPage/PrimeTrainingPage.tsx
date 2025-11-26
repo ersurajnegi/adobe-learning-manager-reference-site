@@ -57,8 +57,15 @@ import {
   hasFlexibleChildLP,
   hasSingleActiveInstance,
   isEnrolledInAutoInstance,
+  useLocalizedMetaData,
 } from '../../../utils/hooks';
-import { CLOCK_SVG, FILE_UPLOADED_ICON, SOCIAL_CANCEL_SVG, ALTERNATE_LO_SECTION_ICON ,ALTERNATE_COMPLETION_ICON} from '../../../utils/inline_svg';
+import {
+  CLOCK_SVG,
+  FILE_UPLOADED_ICON,
+  SOCIAL_CANCEL_SVG,
+  ALTERNATE_LO_SECTION_ICON,
+  ALTERNATE_COMPLETION_ICON,
+} from '../../../utils/inline_svg';
 import { arePrerequisitesEnforcedAndCompleted, checkIsEnrolled } from '../../../utils/overview';
 import {
   getPreferredLocalizedMetadata,
@@ -236,7 +243,21 @@ const PrimeTrainingPage = (props: any) => {
   // Check if training should show alternate completion banner
   const shouldShowAlternateCompletionBanner = useMemo(() => {
     return training?.enrollment?.state !== COMPLETED && training?.isAlternateComplete;
-  }, [training?.enrollment?.state, training?.isAlternateComplete]);
+  }, [training?.enrollment, training?.isAlternateComplete]);
+
+  // Extract alternate LO data only when alternate completion is true
+  const alternateLo = useMemo(() => {
+    if (!training?.isAlternateComplete || !training.alternateCompletions?.length) {
+      return null;
+    }
+    return training.alternateCompletions[0] as PrimeLearningObject;
+  }, [training?.enrollment, training?.isAlternateComplete, training?.alternateCompletions]);
+
+  const alternateLoName = useMemo(() => {
+    if (!alternateLo) return '';
+    const metadata = getPreferredLocalizedMetadata(alternateLo.localizedMetadata, contentLocale);
+    return metadata?.name || '';
+  }, [alternateLo, contentLocale]);
   const shouldConsiderPassStatus = user.account?.shouldPreReqConsiderPassStatus;
   useEffect(() => {
     if (awardedPoints > 0) {
@@ -1015,7 +1036,7 @@ const PrimeTrainingPage = (props: any) => {
             isCourseEnrollable={isCourseEnrollable}
             isCourseEnrolled={isCourseEnrolled}
           />
-          {shouldShowAlternateCompletionBanner && (
+          {shouldShowAlternateCompletionBanner && alternateLo && (
             <div className={styles.alternateLoContainer}>
               <div>
                 <div className={styles.alternateLoHeader}>
@@ -1028,12 +1049,15 @@ const PrimeTrainingPage = (props: any) => {
                   <span className={styles.alternateLoDescription}>
                     {GetTranslation('text.alternateCompletionDescription')}
                   </span>
-                  {/* TODO: Add actual source Lo, once API is available */}
-                  <a 
-                    href={getTrainingLink(training.id, account.id)}
+                  <a
+                    href={getTrainingLink(alternateLo.id, account.id)}
                     className={styles.alternateLoLink}
+                    onClick={e => {
+                      e.preventDefault();
+                      getALMObject().navigateToTrainingOverviewPage(alternateLo.id);
+                    }}
                   >
-                    {loName} 
+                    {alternateLoName}
                   </a>
                   {!showAlternateCompletionDetails && (
                     <button

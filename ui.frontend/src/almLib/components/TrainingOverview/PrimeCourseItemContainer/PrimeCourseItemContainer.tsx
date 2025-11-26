@@ -500,10 +500,11 @@ const PrimeCourseItemContainer: React.FC<{
     // Checking parent LO enrollment state
     const parentEnrollmentStatus = !isPartOfParentLO || isParentLOEnrolled;
 
-    // Training should not be locked if its completed
+    // Training should not be locked if its completed (or alternate completed)
     const isTrainingIncomplete =
-      !trainingInstance.enrollment ||
-      (trainingInstance.enrollment && !isTrainingCompleted(trainingInstance.enrollment));
+      !training.isAlternateComplete &&
+      (!trainingInstance.enrollment ||
+        (trainingInstance.enrollment && !isTrainingCompleted(trainingInstance.enrollment)));
 
     return (
       (isTrainingLocked && isTrainingIncomplete) ||

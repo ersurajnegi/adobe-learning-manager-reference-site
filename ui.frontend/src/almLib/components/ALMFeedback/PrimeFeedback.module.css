@@ -281,6 +281,12 @@ input.feedback_input_radio:checked + label.feedback_radio {
     overflow-x: hidden;
     padding-bottom: 0px;
   }
+  /* Make Likert (questions 2,3,4) vertical on mobile while keeping NPS (Q1) horizontal */
+  .feedback_likert_vertical {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
   .feedback_l1_question {
     display: flex;
   }

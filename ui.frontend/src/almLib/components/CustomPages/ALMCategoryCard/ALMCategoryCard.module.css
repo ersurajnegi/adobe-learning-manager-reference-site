@@ -55,15 +55,15 @@
   -webkit-box-orient: vertical;
 }
 
-.cardLink {
+.container {
   text-decoration: none;
   color: inherit;
   border-radius: 10px;
   border: 1px solid var(--prime-color-neutral-3);
 }
-.cardLink:hover,
-.cardLink:focus,
-.cardLink:focus-visible {
+.container:hover,
+.container:focus,
+.container:focus-visible {
   border: 1px solid var(--prime-icon-color);
   transition: border 0.3s ease;
   outline-offset: inherit;

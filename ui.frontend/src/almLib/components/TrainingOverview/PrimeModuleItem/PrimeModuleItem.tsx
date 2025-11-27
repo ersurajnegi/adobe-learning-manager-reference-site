@@ -118,6 +118,8 @@ import {
   formatTimeRangeWithTimezone,
   getUserTimezoneInfo,
   getFormattedTimezoneDisplay,
+  formatDateWithTimezone,
+  isSameDayInTimezone,
 } from '../../../utils/timezoneUtils';
 interface ActionMap {
   Classroom: string;
@@ -1455,23 +1457,6 @@ const getSessionsTemplate = (
           <span data-automationid={`${moduleName}-instructor`}>{instructorNames}</span>
         </div>
       </div>
-      {/* Timezone Information for Virtual Classroom */}
-      {isVC && user?.timeZoneCode && (
-        <div className={metadataClass} data-automationid={`${moduleName}-timezone`}>
-          {getSessionMetaDataIcon(CLOCK_SVG(), `${moduleName}-timezone-icon`)}
-          <div className={styles.details}>
-            <span
-              className={styles.detailsHeader}
-              data-automationid={`${moduleName}-timezone-header`}
-            >
-              {GetTranslation('alm.overview.session.timezone.header', true) || 'Timezone'}
-            </span>
-            <span data-automationid={`${moduleName}-timezone`}>
-              {getFormattedTimezoneDisplay(user, user?.account)}
-            </span>
-          </div>
-        </div>
-      )}
       {isVC && (isEnrolled || isParentFlexLP) && (
         <>
           {loResource.sessionRecordingInfo?.length > 0 && (
@@ -1657,16 +1642,15 @@ const getTimeInfo = (
 ): { dateText: string; timeText: string; timezoneText: string } => {
   const { dateStart, completionDeadline } = resource;
 
-  // Get date text (same logic as before)
-  let startDateObj = new Date(dateStart);
-  let completionDateObj = new Date(completionDeadline);
+  // Use timezone-aware date comparison and formatting
   let dateText = '';
 
-  if (startDateObj.toLocaleDateString() === completionDateObj.toLocaleDateString()) {
-    dateText = GetFormattedDate(dateStart, locale);
+  // Check if start and end dates are on the same day in the user's timezone
+  if (isSameDayInTimezone(dateStart, completionDeadline, user, locale, user?.account)) {
+    dateText = formatDateWithTimezone(dateStart, user, locale, user?.account);
   } else {
-    let startDate = GetFormattedDate(dateStart, locale);
-    let endDate = GetFormattedDate(completionDeadline, locale);
+    let startDate = formatDateWithTimezone(dateStart, user, locale, user?.account);
+    let endDate = formatDateWithTimezone(completionDeadline, user, locale, user?.account);
     dateText = formatMessage({ id: 'alm.overview.vc.date' }, { 0: startDate, 1: endDate });
   }
 

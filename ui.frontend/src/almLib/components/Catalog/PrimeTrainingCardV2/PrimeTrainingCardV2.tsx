@@ -764,7 +764,7 @@ const PrimeTrainingCardV2: React.FC<{
     //If not enrolled, then enroll and download
     try {
       await handleJobAidEnroll();
-      const resourceLocation = (await fetchJobAidResource(training, true));
+      const resourceLocation = await fetchJobAidResource(training, true);
       downloadFile(resourceLocation);
     } catch (error) {
       almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);
@@ -894,7 +894,10 @@ const PrimeTrainingCardV2: React.FC<{
   const duration = training.duration ? convertSecondsToHourAndMinsText(training.duration) : null;
   return (
     <>
-      <div className={`${styles.card} ${showExtraActions ? styles.extraActionsOpened : ''}`} data-lo-id={training.id}>
+      <div
+        className={`${styles.card} ${showExtraActions ? styles.extraActionsOpened : ''}`}
+        data-lo-id={training.id}
+      >
         <div
           className={`${styles.upper} ${undoContainerType ? styles.hidden : ''}`}
           aria-hidden={undoContainerType ? true : false}

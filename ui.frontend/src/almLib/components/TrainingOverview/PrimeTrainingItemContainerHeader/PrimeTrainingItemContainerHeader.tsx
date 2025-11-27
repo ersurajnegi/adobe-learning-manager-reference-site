@@ -191,6 +191,9 @@ const PrimeTrainingItemContainerHeader: React.FC<{
       } else if (window.location.href.includes(`${CERTIFICATION}/`)) {
         parentLoId = splitStringIntoArray(window.location.href, `${CERTIFICATION}/`)[1];
         parentLoId = `${CERTIFICATION}:${splitStringIntoArray(parentLoId, '/')[0]}`;
+      } else if (window.location.href.includes(`${COURSE}/`)) {
+        parentLoId = splitStringIntoArray(window.location.href, `${COURSE}/`)[1];
+        parentLoId = `${COURSE}:${splitStringIntoArray(parentLoId, '/')[0]}`;
       }
       const parentDetails = parentLoName ? parentLoId + '::' + parentLoName : '';
       pushToBreadcrumbPath(parentDetails, training.id);

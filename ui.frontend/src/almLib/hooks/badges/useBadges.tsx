@@ -76,6 +76,8 @@ export const useBadges = () => {
   const getClickableLink = (url: any) => {
     const link = document.createElement('a');
     link.href = url;
+    link.download = url!;
+    link.target = '_blank';
     link.style.display = 'none';
     link.setAttribute('download', '');
 
@@ -84,7 +86,12 @@ export const useBadges = () => {
     document.body.removeChild(link);
   };
 
-  const handleDownloadPdfClick = useCallback(async (id: any) => {
+  const handleDownloadPdfClick = useCallback(async (e: React.MouseEvent, id: any) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    let interval: NodeJS.Timeout | undefined;
+    
     try {
       const body = {
         data: {
@@ -117,19 +124,27 @@ export const useBadges = () => {
         const res = JsonApiParse(response2);
 
         if (res.job.status.code === COMPLETED_IC) {
-          clearInterval(interval);
+          if (interval) {
+            clearInterval(interval);
+          }
           const downloadLink = res.job.status.data.s3Url;
           getClickableLink(downloadLink);
         }
       };
-      getDownloadLink();
-      const interval = setInterval(getDownloadLink, 5000);
+      
+      interval = setInterval(getDownloadLink, 2000);
     } catch (error) {
       console.error('Error: ', error);
+      if (interval) {
+        clearInterval(interval);
+      }
     }
   }, []);
 
-  const handleDownloadImgClick = useCallback(async (url: any) => {
+  const handleDownloadImgClick = useCallback(async (e: React.MouseEvent, url: any) => {
+    e.preventDefault();
+    e.stopPropagation();
+    
     try {
       const response = await fetch(url);
       const imageBlog = await response.blob();

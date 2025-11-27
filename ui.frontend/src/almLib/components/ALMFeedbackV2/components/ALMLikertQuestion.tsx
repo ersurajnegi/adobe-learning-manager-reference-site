@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { getErrorMessagehandler, QuestionRendererProps } from './question-renderer-props';
 import { Flex } from '@react-spectrum/layout';
 import { Radio, RadioGroup } from '@react-spectrum/radio';
@@ -24,12 +24,17 @@ export function ALMLikertQuestionComponent({
     onAnswerChange(question.id, value);
   };
 
-  const isMobile = useDeviceTypeContext().isMobile;
+  const { screenWidth } = useDeviceTypeContext();
+  const [isNarrow, setIsNarrow] = useState(screenWidth < 750); // Match mobile-immersive behavior under 750px
+
+  useEffect(() => {
+    setIsNarrow(screenWidth < 750);
+  }, [screenWidth]);
 
   const likertScale = React.useMemo(() => {
     const radioLabelProps = {
-      UNSAFE_className: isMobile ? '' : styles.radio_label,
-      marginStart: isMobile ? '' : 'size-400',
+      UNSAFE_className: isNarrow ? '' : styles.radio_label,
+      marginStart: isNarrow ? '' : 'size-400',
     };
     return (
       <Flex direction={{ base: 'column', M: 'row' }} alignItems={{ base: 'start', M: 'center' }}>
@@ -37,13 +42,13 @@ export function ALMLikertQuestionComponent({
           errorMessage={getErrorMessagehandler(QuestionType.LIKERT)}
           isDisabled={disabled}
           isRequired={question.required}
-          orientation={'horizontal'}
-          labelPosition={'top'}
+          orientation={isNarrow ? 'vertical' : 'horizontal'}
+          labelPosition={isNarrow ? 'side' : 'top'}
           aria-labelledby={`${question.id}-question-text`}
           onChange={handleAnswerChange}
         >
           <Radio
-            UNSAFE_className={isMobile ? '' : styles.radio_label}
+            UNSAFE_className={isNarrow ? '' : styles.radio_label}
             value={GetTranslation('text.strongly.agree')}
           >
             {GetTranslation('alm.feedback.text.stronglyagree')}
@@ -63,7 +68,7 @@ export function ALMLikertQuestionComponent({
         </RadioGroup>
       </Flex>
     );
-  }, [onAnswerChange]);
+  }, [onAnswerChange, isNarrow]);
   return (
     <>
       <label

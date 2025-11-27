@@ -238,7 +238,8 @@ const filterChecklistResources = (
 ): PrimeLearningObjectResource[] => {
   return (
     trainingInstance?.loResources?.filter(
-      (loResource: PrimeLearningObjectResource) => loResource.resourceType === ACTIVITY && loResource.resourceSubType === loResourceType
+      (loResource: PrimeLearningObjectResource) =>
+        loResource.resourceType === ACTIVITY && loResource.resourceSubType === loResourceType
     ) || []
   );
 };

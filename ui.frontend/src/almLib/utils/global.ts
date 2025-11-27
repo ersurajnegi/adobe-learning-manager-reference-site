@@ -211,6 +211,7 @@ export interface ALM {
   getLandingPageFromMenu: Function;
   sendCustomPageSkipLinks: Function;
   isMyLearningPage?: Function;
+  getSearchOrCatalog?: Function;
 }
 
 export function getWindowObject() {
@@ -305,7 +306,7 @@ export function getQueryParamsFromUrl() {
 }
 export function isBookmarksEnabled() {
   const queryParams = getQueryParamsFromUrl();
-  return queryParams.bookmarks === "true";
+  return queryParams.bookmarks === 'true';
 }
 
 export const getALMUser = async (displayType?: string) => {
@@ -763,6 +764,18 @@ export const getSelectedOptionsForMobile = (filterType: string) => {
       return qp.skillName ? convertStringToObject(qp.skillName) : {};
     case FILTER.TAG_NAME:
       return qp.tagName ? convertStringToObject(qp.tagName) : {};
+    case FILTER.CATALOGS: {
+      // catalogs are passed as CSV of IDs in the query param; convert to boolean map
+      const csv = qp.catalogs as string;
+      if (!csv) return {};
+      const ids = csv
+        .split(',')
+        .map(id => id.trim())
+        .filter(Boolean);
+      const map: { [key: string]: boolean } = {};
+      ids.forEach(id => (map[id] = true));
+      return map;
+    }
   }
   return {};
 };

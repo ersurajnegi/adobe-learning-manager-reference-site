@@ -15,8 +15,11 @@ import {
   PrimeLearningObjectInstance,
   PrimeLearningObjectResource,
 } from '../../../models/PrimeModels';
-import { CHECKLIST, CONTENT, PENDING } from '../../../utils/constants';
-import { filterLoReourcesBasedOnResourceType,filterChecklistResources } from '../../../utils/hooks';
+import { ACTIVITY, CHECKLIST, CONTENT, PENDING } from '../../../utils/constants';
+import {
+  filterLoReourcesBasedOnResourceType,
+  filterChecklistResources,
+} from '../../../utils/hooks';
 import {
   arePrerequisitesEnforcedAndCompleted,
   checkLoResourceForModuleLocking,
@@ -79,6 +82,12 @@ const PrimeModuleList: React.FC<{
   } = props;
 
   const isPartOfParentLO = isPartOfLP || isPartOfCertification;
+
+  /**
+   * - If the current learning object has order enforcement enabled, lock the modules sequentially
+   * - If the parent learning object (LP/Certification) has order enforcement enabled,
+   *   lock all child courses sequentially, EXCEPT modules within the first child course
+   */
   const hasSubLoOrderEnforced = training.isSubLoOrderEnforced || parentHasSubLoOrderEnforced;
 
   const isModuleLocked = (
@@ -140,27 +149,36 @@ const PrimeModuleList: React.FC<{
     const checklistResources = filterChecklistResources(trainingInstance, CHECKLIST);
     const loResourceGrades = enrollment.loResourceGrades;
     if (checklistResources.length > 0 && loResourceIndex >= 0) {
-      const previousResource = coreContentResources[loResourceIndex - 1];
-      const previousResourceId = previousResource?.id;
-      const filteredPreviousResourceGrade = loResourceGrades?.filter(
-        loResourceGrade => loResourceGrade.id.search(previousResourceId) > -1
-      );
-      if (!filteredPreviousResourceGrade.length) {
+      const index = coreContentResources.findIndex(resource => resource.id === loResource.id);
+      const previousResource = coreContentResources[index - 1];
+      const isPreviousResourceChecklist =
+        previousResource.resourceType === ACTIVITY &&
+        previousResource.resourceSubType === CHECKLIST;
+
+      if (isPreviousResourceChecklist) {
+        if (!training.isSubLoOrderEnforced) {
+          return false;
+        }
+        const previousResourceId = previousResource?.id;
+        const filteredPreviousResourceGrade = loResourceGrades?.filter(
+          loResourceGrade => loResourceGrade.id.search(previousResourceId) > -1
+        );
+        if (!filteredPreviousResourceGrade.length) {
+          return true;
+        }
+
+        if (previousResource.checklistEvaluationStatus === PENDING) {
+          return true;
+        }
+
+        if (
+          isNonBlockingChecklistModule(previousResource) ||
+          filteredPreviousResourceGrade[0].hasPassed
+        ) {
+          return false;
+        }
         return true;
       }
-
-      if (previousResource.checklistEvaluationStatus === PENDING) {
-        return true;
-      }
-
-      if (
-        isNonBlockingChecklistModule(previousResource) ||
-        filteredPreviousResourceGrade[0].hasPassed
-      ) {
-        return false;
-      }
-
-      return true;
     }
 
     //////////////////////////////////////////////////////////////////////////////////////////

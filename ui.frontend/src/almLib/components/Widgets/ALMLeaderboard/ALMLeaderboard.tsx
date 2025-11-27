@@ -357,17 +357,19 @@ const ALMLeaderboard = (props: any) => {
             >
               {GetTranslation('lb.leadWay')}
             </div>
-            <button
-              data-automationid="ALMExploreLeaderboardButton"
-              aria-label={GetTranslation('lb.explore', true)}
-              onClick={() => handleExploreClick()}
-              className={`${styles.exploreButton} ${styles.boldText} ${styles.exploreLeaderboardtext}`}
-              style={{
-                pointerEvents: shouldAllowNavigation() ? 'auto' : 'none',
-              }}
-            >
-              {GetTranslation('lb.explore', true)}
-            </button>
+            {showExploreButton && (
+              <button
+                data-automationid="ALMExploreLeaderboardButton"
+                aria-label={GetTranslation('lb.explore', true)}
+                onClick={() => handleExploreClick()}
+                className={`${styles.exploreButton} ${styles.boldText} ${styles.exploreLeaderboardtext}`}
+                style={{
+                  pointerEvents: shouldAllowNavigation() ? 'auto' : 'none',
+                }}
+              >
+                {GetTranslation('lb.explore', true)}
+              </button>
+            )}
           </div>
         )}
       </>
@@ -416,7 +418,7 @@ const ALMLeaderboard = (props: any) => {
   return (
     <section
       id={widgetId}
-      className={styles.leaderboardSection}
+      className={styles.container}
       ref={isCustomPage ? sectionRef : undefined}
       onMouseEnter={changeHoverState}
       onMouseLeave={changeHoverState}

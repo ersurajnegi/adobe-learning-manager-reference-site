@@ -33,14 +33,14 @@ const ColumnRenderer: React.FC<{ column: Column }> = React.memo(({ column }) => 
   );
 });
 
-const RowRenderer: React.FC<{ row: Row }> = React.memo(({ row }) => {
+const RowRenderer: React.FC<{ row: Row; index?: number }> = React.memo(({ row, index }) => {
   const { columns, isFullStretchRow } = row;
   const ref = useRef<HTMLDivElement>(null);
 
   const rowClasses = `${styles.almLayoutRow} ${isFullStretchRow ? styles.almLayoutRowFullWidth : ''}`;
 
   return (
-    <div className={rowClasses} ref={ref}>
+    <div className={rowClasses} ref={ref} {...(index !== undefined && { id: `row-${index}` })}>
       {columns.map((column: Column) => (
         <ColumnRenderer key={column.id} column={column} />
       ))}
@@ -56,8 +56,8 @@ const ALMLayout: React.FC<ALMLayoutProps> = React.memo(({ layout }) => {
 
   return (
     <section className={styles.almLayoutContainer}>
-      {layout.map((row: Row) => (
-        <RowRenderer key={row.id} row={row} />
+      {layout.map((row: Row, index: number) => (
+        <RowRenderer key={row.id} row={row} index={index} />
       ))}
     </section>
   );

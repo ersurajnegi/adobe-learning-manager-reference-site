@@ -11,6 +11,7 @@ import {
   IThemeData,
   CARD_WIDTH,
   DEFAULT_MAX_CARDS,
+  PrimeEvent,
 } from './common';
 import {
   PrimeAccount,
@@ -18,7 +19,7 @@ import {
   PrimeLearningObjectInstance,
   PrimeUser,
 } from '../../models/PrimeModels';
-
+import { WidgetMap } from '../../models/CustomPages';
 import {
   GetAllCatalogGroupFilterLink,
   GetCatalogPageLink,
@@ -27,7 +28,13 @@ import {
   GetSkillsPageLink,
   SendLinkEvent,
 } from './base/EventHandlingBase';
-import { IsFlexibleWidth, getALMConfig, getWidgetConfig, getWindowObject } from '../global';
+import {
+  IsFlexibleWidth,
+  getALMConfig,
+  getWidgetConfig,
+  getWindowObject,
+  getALMAccount,
+} from '../global';
 import { RestAdapter } from '../restAdapter';
 import { GetTranslation, GetTranslationReplaced } from '../translationService';
 import { getALMObject, getALMUser } from '../global';
@@ -660,7 +667,8 @@ export function getHeading(
       link = widget.attributes!.link;
       if (account.recommendationAccountType === CPENEW && !account.prlCriteria?.enabled) {
         seeAllLink = '';
-        const isMobileWithoutSkillsPage = getWidgetConfig()?.isMobile && !getALMConfig()?.learnerMobileApp;
+        const isMobileWithoutSkillsPage =
+          getWidgetConfig()?.isMobile && !getALMConfig()?.learnerMobileApp;
         widget.attributes?.recommendationConfig.stripType === 'SUPER_RELEVANT_STRIP' &&
         !isMobileWithoutSkillsPage &&
         account?.exploreSkills
@@ -954,9 +962,10 @@ export const handleLinkClick = (event: any, link?: string) => {
 };
 
 export const handleKeyDownEvent = (event: any, link?: string) => {
-  event && event.stopPropagation();
-  event && event.preventDefault();
-  if (event.key === 'Enter') {
+  // Only intercept activation keys; allow Tab/Shift+Tab and others to bubble
+  if (event && (event.key === 'Enter' || event.key === ' ' || event.key === 'Spacebar')) {
+    event.stopPropagation();
+    event.preventDefault();
     handleLinkClick(event, link);
   }
 };
@@ -1036,4 +1045,109 @@ export const extractTextFromReactNode = (node: ReactNode): string => {
     }
   }
   return '';
+};
+const isWidgetValid = (widgetId: string, widgets: WidgetMap): boolean => {
+  if (!widgetId || !widgets) {
+    return false;
+  }
+  return Object.values(widgets).some(widget => widget.id === widgetId);
+};
+const dispatchALMConfigEvent = async (): Promise<void> => {
+  const userResponse = await getALMUser();
+  const userId = userResponse?.user?.id;
+  const accountId = userResponse?.user?.account?.id;
+  const { nativeExtensionToken, primeApiURL, locale } = getALMConfig();
+  const configEvent = new CustomEvent(PrimeEvent.ALM_EB_SENT_CONFIG, {
+    detail: {
+      ALM_token: nativeExtensionToken,
+      ALM_primeApiUrl: primeApiURL,
+      ALM_locale: locale,
+      ALM_userId: userId,
+      ALM_accountId: accountId,
+    },
+  });
+  document.dispatchEvent(configEvent);
+};
+export const setupALMConfigEventListener = (widgets: WidgetMap): (() => void) => {
+  const handleGetConfigRequest = (event: Event) => {
+    const customEvent = event as CustomEvent;
+    const widgetId = customEvent.detail?.widgetId;
+
+    if (!isWidgetValid(widgetId, widgets)) {
+      return;
+    }
+    dispatchALMConfigEvent();
+  };
+
+  document.addEventListener(PrimeEvent.ALM_EB_GET_CONFIG, handleGetConfigRequest as EventListener);
+
+  return () => {
+    document.removeEventListener(
+      PrimeEvent.ALM_EB_GET_CONFIG,
+      handleGetConfigRequest as EventListener
+    );
+  };
+};
+
+const navigateToPageHandler = async (
+  navigateToPage: string,
+  pageId?: string,
+  trainingId?: string,
+  instanceId?: string
+) => {
+  const almObject = getALMObject();
+  const navigationMap: Record<string, () => void> = {
+    MYLEARNING: () => almObject.navigateToMyLearningPage(),
+    CATALOG: () => almObject.navigateToCatalogPage(),
+    SKILLS: () => almObject.navigateToSkillsPage(),
+    HOME: () => almObject.navigateToHomePage(),
+    CUSTOM_PAGE: () => {
+      if (!pageId) {
+        console.log('Navigation failed: pageId is required for CUSTOM_PAGE');
+        return;
+      }
+      almObject.navigateToCustomPage(pageId);
+    },
+    TRAINING_OVERVIEW_PAGE: () => {
+      if (!trainingId || !instanceId) {
+        console.log('Navigation failed: Id is required for TRAINING_OVERVIEW_PAGE');
+        return;
+      }
+      almObject.navigateToTrainingOverviewPage(trainingId, instanceId);
+    },
+    INSTANCE_PAGE: () => {
+      if (!trainingId) {
+        console.log('Navigation failed: trainingId is required for INSTANCE_PAGE');
+        return;
+      }
+      almObject.navigateToInstancePage(trainingId);
+    },
+  };
+
+  const navigateAction = navigationMap[navigateToPage];
+  if (navigateAction) {
+    navigateAction();
+  }
+};
+
+export const setupHTMLWidgetNavigationListener = (widgets: WidgetMap): (() => void) => {
+  const handleNavigationRequest = (event: Event) => {
+    const customEvent = event as CustomEvent;
+    const { widgetId, navigateToPage, pageId, trainingId, instanceId } = customEvent.detail || {};
+
+    if (!isWidgetValid(widgetId, widgets)) {
+      return;
+    }
+
+    navigateToPageHandler(navigateToPage, pageId, trainingId, instanceId);
+  };
+
+  document.addEventListener(PrimeEvent.ALM_EB_NAVIGATE, handleNavigationRequest as EventListener);
+
+  return () => {
+    document.removeEventListener(
+      PrimeEvent.ALM_EB_NAVIGATE,
+      handleNavigationRequest as EventListener
+    );
+  };
 };

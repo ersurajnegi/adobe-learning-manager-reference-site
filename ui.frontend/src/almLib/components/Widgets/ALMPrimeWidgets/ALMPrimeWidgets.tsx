@@ -69,7 +69,7 @@ const ALMPrimeWidgets: React.FC<{
     document.body.classList.add('home-bg-class-transparent');
     return () => {
       document.body.classList.remove('home-bg-class-transparent');
-    };  
+    };
   }, []);
   useEffect(() => {
     // InitRootCssProps(this);

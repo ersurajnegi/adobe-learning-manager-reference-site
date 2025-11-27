@@ -21,6 +21,7 @@ governing permissions and limitations under the License.
   width: 100%;
   white-space: nowrap;
   display: inline-flex;
+  overscroll-behavior-y: none;
 }
 .stripCardContainer::-webkit-scrollbar {
   display: none; /* Safari and Chrome */

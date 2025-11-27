@@ -57,7 +57,14 @@ import {
   showRecommendedReason,
   showSkills,
 } from './ALMPrimeStrip.helper';
-import { COMPACT_CARD_LAYOUT, INDIVIDUAL, JOBAID, MODE, update, VIEW } from '../../../utils/constants';
+import {
+  COMPACT_CARD_LAYOUT,
+  INDIVIDUAL,
+  JOBAID,
+  MODE,
+  update,
+  VIEW,
+} from '../../../utils/constants';
 import { ALMBrowseCatalog } from '../ALMBrowseCatalog';
 import {
   handleLinkCLick,
@@ -144,6 +151,16 @@ const ALMPrimeStrip = (props: any) => {
     disableRightNavIcon,
     disableLeftNavIcon,
   } = state;
+
+  const headerLabel =
+    heading?.headerAriaLabel || (heading?.name ? String(heading.name).replace(/<[^>]*>/g, '') : '');
+  const headingId = useMemo(() => {
+    const safe = headerLabel
+      .toLowerCase()
+      .replace(/[^a-z0-9_-]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+    return `${nameId}-${safe || 'section'}`;
+  }, [headerLabel]);
   const {
     feedbackTrainingId,
     trainingInstanceId,
@@ -274,7 +291,8 @@ const ALMPrimeStrip = (props: any) => {
                       >
                         <div className={styles.loadingCard}>
                           {/* Use custom card SVG for compact layout; otherwise, use ALMWidgetLoader */}
-                          {getALMConfig()?._cardProperties?.cardLayoutName === COMPACT_CARD_LAYOUT ? (
+                          {getALMConfig()?._cardProperties?.cardLayoutName ===
+                          COMPACT_CARD_LAYOUT ? (
                             getALMConfig()._cardProperties.cardLoadingImage
                           ) : (
                             <ALMWidgetLoader />
@@ -570,7 +588,7 @@ const ALMPrimeStrip = (props: any) => {
   };
 
   const containerHeadWithIconsHtml = () => {
-    const headerAriaLabel = heading?.headerAriaLabel || heading?.name;
+    const headerAriaLabel = headerLabel;
     return (
       <>
         {heading?.name ? (
@@ -581,7 +599,7 @@ const ALMPrimeStrip = (props: any) => {
                   href="#"
                   className={`${styles.stripContainerName} ${heading?.headingClass}`}
                   role="heading"
-                  id={heading?.name!}
+                  id={headingId}
                   data-automationid={headerAriaLabel}
                   title={headerAriaLabel}
                   style={{
@@ -899,7 +917,7 @@ const ALMPrimeStrip = (props: any) => {
           display: hideList ? 'none' : '',
         }}
         role="region"
-        aria-labelledby={heading?.name!}
+        aria-labelledby={headingId}
         className={styles.stripContainer}
       >
         {containerHeadWithIconsHtml()}
@@ -909,6 +927,8 @@ const ALMPrimeStrip = (props: any) => {
           className={styles.stripCardContainer}
           ref={rollContainer}
           onScroll={onScroll}
+          tabIndex={0}
+          aria-label={headerLabel}
         >
           {getRowArrsByPageArr(items).map((rowArrs, _pageIdx) =>
             pageTemplate(rowArrs, _pageIdx, widget.type!)

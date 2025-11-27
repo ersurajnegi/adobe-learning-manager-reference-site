@@ -122,7 +122,7 @@ const ALMCategoryWidget: React.FC<{
       ref={widgetsectionRef}
       aria-labelledby={nameId}
       id={widget.id}
-      className={styles.categoryWidgetContainer}
+      className={styles.container}
       onMouseEnter={changeHoverState}
       onMouseLeave={changeHoverState}
     >

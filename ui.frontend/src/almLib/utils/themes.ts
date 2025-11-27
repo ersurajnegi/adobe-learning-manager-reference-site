@@ -222,8 +222,10 @@ function intiCssVariablesFromThems(theme: PrimeTheme) {
   setCssVariable('--prime-color-primary', primaryColor);
   setCssVariable('--prime-icon-color', sidebarIconColor);
   setCssVariable('--prime-brand-color', brandColor);
+  setCssVariable('--prime-brand-text-color', GetTextColor(brandColor));
   setCssVariable('--prime-color-secondary', secondaryColor);
   setCssVariable('--prime-color-sidebarColor', sidebarColor);
+  setCssVariable('--prime-sidebar-text-color', GetTextColor(sidebarColor));
   setCssVariable('--prime-color-popup-background', primeThemeColors?.backgroundColor || '#292929');
   setCssVariable('--prime-color-popup-color', primeThemeColors?.color || '#bfbfbf');
   setCssVariable('--prime-color-popup-subtle-text', primeThemeColors?.subtleText || '#7f7f7f');
@@ -330,4 +332,16 @@ export function GetTileColor(id: string): string {
 export function GetTileColorFromIndex(index: number): string {
   const theme = getALMConfig().themeData;
   return theme.tileColors[index];
+}
+
+export function GetTextColor(color: string): string {
+  if (color.length === 4) {
+    color = '#' + color[1] + color[1] + color[2] + color[2] + color[3] + color[3];
+  }
+  const r = parseInt(color.slice(1, 3), 16);
+  const g = parseInt(color.slice(3, 5), 16);
+  const b = parseInt(color.slice(5, 7), 16);
+  const yiq = (r * 299 + g * 587 + b * 114) / 1000;
+  const retval = yiq >= 128 ? '#000' : '#fff';
+  return retval;
 }

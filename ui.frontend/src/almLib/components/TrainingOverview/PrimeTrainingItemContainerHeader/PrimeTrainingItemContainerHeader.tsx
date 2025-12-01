@@ -251,17 +251,15 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   }
 
   const showStatus = () => {
+    const statusIcon = showCompletionMark ? (
+      <CheckmarkCircle aria-hidden="true" />
+    ) : showAlternateCompletionMark ? (
+      ALTERNATE_COMPLETION_ICON()
+    ) : null;
+
     return (
       <div className={styles.status} data-automationid={`${name}-status`}>
-        {showCompletionMark ? (
-          <p className={styles.trainingCompleted}>
-            <CheckmarkCircle aria-hidden="true" />
-          </p>
-        ) : showAlternateCompletionMark ? (
-          <p className={styles.trainingCompleted}>
-            {ALTERNATE_COMPLETION_ICON()}
-          </p>
-        ) : null}
+        {statusIcon && <p className={styles.trainingCompleted}>{statusIcon}</p>}
         {statusText}
       </div>
     );

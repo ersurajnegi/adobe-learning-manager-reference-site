@@ -114,8 +114,8 @@ img {
   width: 990px;
   margin: 0 auto;
   margin-top: 2rem;
-  background-color: #0080000D;
-  border: 1px solid #008000; /* Green border */
+  background-color: #0080000d;
+  border: 1px solid var(--prime-success-color);
   border-radius: 8px;
   padding: 16px;
   gap: 16px;
@@ -134,7 +134,7 @@ img {
 .alternateLoTitle {
   font-size: var(--prime-font-size-16);
   font-weight: var(--prime-font-weight-700);
-  color: #008000;
+  color: var(--prime-success-color);
 }
 
 .alternateLoBody {
@@ -156,6 +156,9 @@ img {
 
 .alternateLoSectionIcon svg {
   flex-shrink: 0;
+  transition:
+    width 0.3s ease-in-out,
+    height 0.3s ease-in-out;
 }
 
 .alternateLoSectionIcon.collapsed svg {
@@ -186,7 +189,7 @@ img {
   margin: 0;
   padding: 0;
   overflow: hidden;
-  transition: none; 
+  transition: none;
 }
 
 .moreInfoText.collapsed {
@@ -199,7 +202,10 @@ img {
   max-height: 200px;
   opacity: 1;
   padding-top: 8px;
-  transition: max-height 300ms ease-in-out, opacity 300ms ease-in-out 150ms, padding 300ms ease-in-out;
+  transition:
+    max-height 300ms ease-in-out,
+    opacity 300ms ease-in-out 150ms,
+    padding 300ms ease-in-out;
 }
 
 .mandatoryModule {

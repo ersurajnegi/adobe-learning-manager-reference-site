@@ -1,23 +1,67 @@
-import { PrimeLearningObject } from '../../../models/PrimeModels';
+import { useState, useEffect } from 'react';
+import { PrimeAccount, PrimeLearningObject } from '../../../models/PrimeModels';
 import styles from './PrimeTrainingRelatedLoList.module.css';
 import { PrimeTrainingRelatedLO } from '../PrimeTrainingRelatedLO';
 import { Skill } from '../../../models';
+import { GetTranslationsReplaced } from '../../../utils/translationService';
+import { CROSS_ICON } from '../../../utils/inline_svg';
+import { PrimeTrainingList } from '../../Catalog/PrimeTrainingList';
+import { showEffectivenessIndex, showRating } from '../../Widgets/ALMPrimeStrip/ALMPrimeStrip.helper';
+import { ALMLoader } from '../../Common/ALMLoader';
+
 const PrimeTrainingRelatedLoList: React.FC<{
   relatedLOs: PrimeLearningObject[];
   skills: Skill[];
   relatedLoText: string;
   showDescription?: string;
+  totalCount?: number;
+  trainingName?: string;
+  account?: PrimeAccount;
+  loadAllItems?: () => Promise<void>;
   updateBookMark: (isBookmarked: boolean, loId: string) => Promise<void | undefined>;
 }> = props => {
-  const { relatedLOs, skills, relatedLoText, showDescription, updateBookMark } = props;
+  const { relatedLOs, skills, relatedLoText, showDescription, totalCount, trainingName, account, loadAllItems, updateBookMark } = props;
+  
+  const [showModal, setShowModal] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const remainingCount = totalCount ? totalCount - 3 : 0;
+  const showSeeAllButton = remainingCount > 0;
+  const allItemsLoaded = relatedLOs.length >= (totalCount || 0);
+
+  // Prevent background scrolling when modal is open
+  useEffect(() => {
+    if (showModal) {
+      document.body.classList.add(styles.noScroll);
+    } else {
+      document.body.classList.remove(styles.noScroll);
+    }
+    return () => {
+      document.body.classList.remove(styles.noScroll);
+    };
+  }, [showModal]);
+
+  const openModal = async () => {
+    setShowModal(true);
+    // Load all items only if not already loaded
+    if (loadAllItems && !allItemsLoaded) {
+      setIsLoading(true);
+      await loadAllItems();
+      setIsLoading(false);
+    }
+  };
+  const closeModal = () => setShowModal(false);
+
+  // Only show 3 items outside of modal
+  const displayedLOs = relatedLOs.slice(0, 3);
 
   return (
     <>
       <div className={styles.headerText} data-automationid={relatedLoText}>
         {relatedLoText}
       </div>
-      {showDescription}
-      {relatedLOs.map((relatedLO, id) => (
+      <div className={styles.descriptionText}>{showDescription}</div>
+      {displayedLOs.map((relatedLO, id) => (
         <>
           <PrimeTrainingRelatedLO
             relatedLO={relatedLO}
@@ -25,9 +69,49 @@ const PrimeTrainingRelatedLoList: React.FC<{
             updateBookMark={updateBookMark}
             key={relatedLO.id}
           ></PrimeTrainingRelatedLO>
-          {id !== relatedLOs.length - 1 && <div className={styles.seperator}></div>}
+          {id !== displayedLOs.length - 1 && <div className={styles.seperator}></div>}
         </>
       ))}
+      {showSeeAllButton && (
+        <button className={styles.seeAllButton} onClick={openModal}>
+          {GetTranslationsReplaced('text.seeAllMore', { count: remainingCount }, true)}
+        </button>
+      )}
+
+      {/* Modal for See All */}
+      {showModal && (
+        <div className={styles.modalOverlay} onClick={closeModal}>
+          <div className={styles.modalContainer} onClick={e => e.stopPropagation()}>
+            <div className={styles.modalHeader}>
+              <span className={styles.modalTitle}>{trainingName}</span>
+              <button className={styles.modalCloseButton} onClick={closeModal}>
+                {CROSS_ICON()}
+              </button>
+            </div>
+            <div className={styles.modalSubHeader}>
+              {GetTranslationsReplaced('text.alternateCoursesCount', { count: totalCount || 0 }, true)}
+            </div>
+            <div className={styles.modalBody}>
+              <ul className={styles.trainingListContainer}>
+                {relatedLOs.map(lo => (
+                  <PrimeTrainingList
+                    training={lo}
+                    key={lo.id}
+                    account={account!}
+                    showRating={showRating(lo, account!)}
+                    showEffectivenessIndex={showEffectivenessIndex(lo, account!)}
+                  />
+                ))}
+              </ul>
+              {isLoading && (
+                <div className={styles.loaderContainer}>
+                  <ALMLoader />
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 };

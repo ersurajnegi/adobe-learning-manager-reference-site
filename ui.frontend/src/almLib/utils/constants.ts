@@ -136,6 +136,7 @@ export const INTERNAL_STR = 'Internal';
 export const EXTERNAL_STR = 'External';
 export const RECOMMENDATIONS = 'recommendations';
 export const RECOMMENDATION_PRODUCTS = 'recommendationProducts';
+export const SOURCE_ALTERNATE_LOS = 'sourceAlternateLOs';
 export const RECOMMENDATION_ROLES = 'recommendationRoles';
 export const BEGINNER = 'BEGINNER';
 export const INTERMEDIATE = 'INTERMEDIATE';

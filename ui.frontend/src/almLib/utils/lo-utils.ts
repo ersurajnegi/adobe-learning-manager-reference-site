@@ -578,8 +578,7 @@ export function isTrainingIncomplete(
 ): boolean {
   return (
     !training.isAlternateComplete &&
-    (!trainingInstance.enrollment ||
-      (!!trainingInstance.enrollment && !isTrainingCompleted(trainingInstance.enrollment)))
+    (!trainingInstance.enrollment || !isTrainingCompleted(trainingInstance.enrollment))
   );
 }
 

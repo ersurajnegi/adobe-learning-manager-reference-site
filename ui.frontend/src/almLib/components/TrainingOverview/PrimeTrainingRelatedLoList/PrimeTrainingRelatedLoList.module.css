@@ -1,3 +1,8 @@
+/* Prevent body scroll when modal is open */
+:global(body).noScroll {
+  overflow: hidden;
+}
+
 .headerText {
   font-size: var(--prime-font-size-16);
   font-weight: var(--prime-font-weight-700);
@@ -5,5 +10,98 @@
 }
 .seperator {
   border-bottom: 1px solid var(--prime-color-neutral-3);
-  margin-top: 12px;
+}
+.descriptionText{
+  font-size: var(--prime-font-size-13);
+  color: var(--prime-color-neutral-1);
+}
+
+.seeAllButton {
+  background: none;
+  border: none;
+  color: var(--prime-color-link);
+  font-size: var(--prime-font-size-14);
+  cursor: pointer;
+  padding: 8px 0;
+}
+
+/* Modal Styles */
+.modalOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1500;
+}
+
+.modalContainer {
+  background: var(--prime-color-white);
+  border-radius: 8px;
+  width: 100%;
+  max-width: 985px;
+  max-height: 746px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+  padding : 0 40px;
+  overflow: hidden;
+}
+
+.modalHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 40px;
+}
+
+.modalTitle {
+  font-size: var(--prime-font-size-18);
+  font-weight: var(--prime-font-weight-700);
+  color: var(--prime-color-black);
+}
+
+.modalCloseButton {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modalCloseButton svg {
+  width: 20px;
+  height: 20px;
+}
+
+.modalSubHeader {
+  padding: 16px 0;
+  font-size: var(--prime-font-size-14);
+  border-bottom: 1px solid var(--prime-color-neutral-3);
+  font-weight: var(--prime-font-weight-700);
+}
+
+.modalBody {
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
+}
+
+.trainingListContainer {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.loaderContainer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px 0;
 }

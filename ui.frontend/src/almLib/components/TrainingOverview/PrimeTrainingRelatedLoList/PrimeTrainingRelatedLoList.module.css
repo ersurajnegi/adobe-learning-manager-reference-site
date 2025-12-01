@@ -42,12 +42,10 @@
 .modalContainer {
   background: var(--prime-color-white);
   border-radius: 8px;
-  width: 100%;
-  max-width: 985px;
-  max-height: 746px;
+  width: 985px;
+  height: 746px;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
   padding : 0 40px;
   overflow: hidden;
 }
@@ -105,3 +103,18 @@
   align-items: center;
   padding: 40px 0;
 }
+
+/* Custom ALMPopup dialog class for centered modal */
+.relatedLoModal {
+  top: 50% !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: translate(-50%, -50%) !important;
+  margin: 0 !important;
+}
+
+/* Mobile - full width popup */
+/* @media (max-width: 767px) {
+  will add mobile styles once available here
+} */

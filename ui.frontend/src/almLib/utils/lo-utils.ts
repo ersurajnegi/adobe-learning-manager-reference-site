@@ -452,7 +452,10 @@ export function areAllMandatoryCoursesCompleted(training: PrimeLearningObject) {
   }
 
   const completedCourses = training.subLOs.filter(
-    subLO => subLO.enrollment?.state === COMPLETED || subLO.enrollment?.progressPercent === 100
+    subLO =>
+      subLO.isAlternateComplete ||
+      subLO.enrollment?.state === COMPLETED ||
+      subLO.enrollment?.progressPercent === 100
   );
 
   // If loResourceCompletionCount is not present, it means all courses are mandatory
@@ -563,6 +566,43 @@ export function getInstanceDetails(course: PrimeLearningObject, trainingInstance
 
 export function isTrainingCompleted(enrollment: PrimeLearningObjectInstanceEnrollment) {
   return enrollment?.state === COMPLETED || enrollment?.progressPercent === 100;
+}
+
+/**
+ * Checks if a training is incomplete (not completed via standard or alternate completion)
+ * Used for determining if a training should be locked
+ */
+export function isTrainingIncomplete(
+  training: PrimeLearningObject,
+  trainingInstance: PrimeLearningObjectInstance
+): boolean {
+  return (
+    !training.isAlternateComplete &&
+    (!trainingInstance.enrollment || !isTrainingCompleted(trainingInstance.enrollment))
+  );
+}
+
+/**
+ * Checks if a training should be displayed as locked
+ * Common logic used in PrimeCourseItemContainer and PrimeTrainingItemContainerHeader
+ */
+export function checkIsLockedForDisplay(
+  isTrainingLocked: boolean,
+  training: PrimeLearningObject,
+  trainingInstance: PrimeLearningObjectInstance,
+  hasEnforcedPrerequisites: boolean,
+  isPartOfLP: boolean,
+  isPartOfCertification: boolean,
+  isParentLOEnrolled: boolean,
+  isprerequisiteLO: boolean = false
+): boolean {
+  const isPartOfParentLO = isPartOfLP || isPartOfCertification;
+  const parentEnrollmentStatus = !isPartOfParentLO || isParentLOEnrolled;
+
+  return (
+    (isTrainingLocked && isTrainingIncomplete(training, trainingInstance)) ||
+    (hasEnforcedPrerequisites && !isprerequisiteLO && parentEnrollmentStatus)
+  );
 }
 
 export function getModuleIdToLaunch(course: PrimeLearningObject, trainingInstanceId: string) {

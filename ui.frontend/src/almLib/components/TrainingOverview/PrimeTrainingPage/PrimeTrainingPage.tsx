@@ -18,7 +18,7 @@ import {
   RadioGroup,
 } from '@adobe/react-spectrum';
 import { parseDate, today, getLocalTimeZone } from '@internationalized/date';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
 import store from '../../../../store/APIStore';
 import { useTrainingPage } from '../../../hooks/catalog/useTrainingPage';
@@ -57,8 +57,15 @@ import {
   hasFlexibleChildLP,
   hasSingleActiveInstance,
   isEnrolledInAutoInstance,
+  useLocalizedMetaData,
 } from '../../../utils/hooks';
-import { CLOCK_SVG, FILE_UPLOADED_ICON, SOCIAL_CANCEL_SVG } from '../../../utils/inline_svg';
+import {
+  CLOCK_SVG,
+  FILE_UPLOADED_ICON,
+  SOCIAL_CANCEL_SVG,
+  ALTERNATE_LO_SECTION_ICON,
+  ALTERNATE_COMPLETION_ICON,
+} from '../../../utils/inline_svg';
 import { arePrerequisitesEnforcedAndCompleted, checkIsEnrolled } from '../../../utils/overview';
 import {
   getPreferredLocalizedMetadata,
@@ -161,6 +168,9 @@ const PrimeTrainingPage = (props: any) => {
     notes,
     relatedCourses,
     relatedLPs,
+    sourceAlternateLOs,
+    sourceAlternateLoCount,
+    loadAllSourceAlternateLOs,
     updateNote,
     deleteNote,
     trainingOverviewAttributes,
@@ -189,6 +199,9 @@ const PrimeTrainingPage = (props: any) => {
     isCourseEnrolled,
     discussionUtils,
     courseInstanceMap,
+    shouldShowAlternateCompletionBanner,
+    alternateLo,
+    alternateLoName,
   } = useTrainingPage(trainingId, trainingInstanceId);
 
   const {
@@ -230,6 +243,7 @@ const PrimeTrainingPage = (props: any) => {
   const [certProofUploadDate, setCertProofUploadDate] = useState(null as any);
   const [trainingDuration, setTrainingDuration] = useState('');
   const [showGamificationPointsModal, setShowGamificationPointsModal] = useState(false);
+  const [showAlternateCompletionDetails, setShowAlternateCompletionDetails] = useState(false);
   const supportedFileTypes = '.pdf,.doc,.docx,.png,.jpeg,.jpg,.gif';
   const shouldConsiderPassStatus = user.account?.shouldPreReqConsiderPassStatus;
   useEffect(() => {
@@ -1009,7 +1023,57 @@ const PrimeTrainingPage = (props: any) => {
             isCourseEnrollable={isCourseEnrollable}
             isCourseEnrolled={isCourseEnrolled}
           />
-
+          {shouldShowAlternateCompletionBanner && alternateLo && (
+            <div className={styles.alternateLoContainer}>
+              <div>
+                <div className={styles.alternateLoHeader}>
+                  <div className={styles.alternateLoIcon}>{ALTERNATE_COMPLETION_ICON()}</div>
+                  <span className={styles.alternateLoTitle}>
+                    {GetTranslation('text.completedViaAlternate')}
+                  </span>
+                </div>
+                <div className={styles.alternateLoBody}>
+                  <span className={styles.alternateLoDescription}>
+                    {GetTranslation('text.alternateCompletionDescription')}
+                  </span>
+                  <a
+                    href={getTrainingLink(alternateLo.id, account.id)}
+                    className={styles.alternateLoLink}
+                    onClick={e => {
+                      e.preventDefault();
+                      getALMObject().navigateToTrainingOverviewPage(alternateLo.id);
+                    }}
+                  >
+                    {alternateLoName}
+                  </a>
+                  {!showAlternateCompletionDetails && (
+                    <button
+                      className={styles.moreInfoButton}
+                      onClick={() => setShowAlternateCompletionDetails(true)}
+                      type="button"
+                    >
+                      {GetTranslation('text.moreInformation')}
+                    </button>
+                  )}
+                  <p className={`${styles.moreInfoText} ${showAlternateCompletionDetails ? styles.expanded : styles.collapsed}`}>
+                    {GetTranslation('text.alternateCompletionExpandedInfo')}
+                  </p>
+                  {showAlternateCompletionDetails && (
+                    <button
+                      className={styles.moreInfoButton}
+                      onClick={() => setShowAlternateCompletionDetails(false)}
+                      type="button"
+                    >
+                      {GetTranslation('text.showLess')}
+                    </button>
+                  )}
+                </div>
+              </div>
+              <div className={`${styles.alternateLoSectionIcon} ${showAlternateCompletionDetails ? styles.expanded : styles.collapsed}`}>
+                {ALTERNATE_LO_SECTION_ICON()}
+              </div>
+            </div>
+          )}
           <div className={styles.pageContainer}>
             <div className={styles.left}>
               {trainingOverviewAttributes.showDescription === 'true' && (
@@ -1313,6 +1377,9 @@ const PrimeTrainingPage = (props: any) => {
                 lastPlayingCourseInstanceId={lastPlayingCourseInstanceId}
                 relatedCoursesList={relatedCourses}
                 relatedLpList={relatedLPs}
+                sourceAlternateLOs={sourceAlternateLOs}
+                sourceAlternateLoCount={sourceAlternateLoCount}
+                loadAllSourceAlternateLOs={loadAllSourceAlternateLOs}
                 setCourseInstanceMapping={setCourseInstanceMapping}
                 enrollViaModuleClick={enrollViaModuleClick}
                 setEnrollViaModuleClick={setEnrollViaModuleClick}

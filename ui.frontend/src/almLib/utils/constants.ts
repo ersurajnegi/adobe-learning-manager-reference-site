@@ -136,6 +136,7 @@ export const INTERNAL_STR = 'Internal';
 export const EXTERNAL_STR = 'External';
 export const RECOMMENDATIONS = 'recommendations';
 export const RECOMMENDATION_PRODUCTS = 'recommendationProducts';
+export const SOURCE_ALTERNATE_LOS = 'sourceAlternateLOs';
 export const RECOMMENDATION_ROLES = 'recommendationRoles';
 export const BEGINNER = 'BEGINNER';
 export const INTERMEDIATE = 'INTERMEDIATE';
@@ -146,7 +147,7 @@ export const CONSOLIDATED = 'consolidated';
 export const INDIVIDUAL = 'individual';
 export const USER_RECOMMENDATION_PREFERENCE = 'userRecommendationPreferences';
 export const DEFAULT_INCLUDE_LO_OVERVIEW =
-  'instances.enrollment.loResourceGrades,enrollment.loInstance.loResources.resources,prerequisiteLOs,subLOs.prerequisiteLOs.enrollment,subLOs.subLOs.prerequisiteLOs.enrollment,authors,subLOs.enrollment.loResourceGrades, subLOs.subLOs.enrollment.loResourceGrades, subLOs.subLOs.instances.loResources.resources.room, subLOs.instances.loResources.resources.room,instances.loResources.resources,supplementaryLOs.instances.loResources.resources,supplementaryResources,subLOs.supplementaryResources,subLOs.enrollment,instances.badge,skills.skillLevel.badge,skills.skillLevel.skill,instances.loResources.resources.room,subLOs.enrollment.loInstance.loResources.resources,prerequisiteLOs.enrollment,subLOs.supplementaryLOs.instances.loResources.resources,enrollment.loResourceGrades';
+  'instances.enrollment.loResourceGrades,enrollment.loInstance.loResources.resources,prerequisiteLOs,alternateCompletions,subLOs.prerequisiteLOs.enrollment,subLOs.subLOs.prerequisiteLOs.enrollment,authors,subLOs.enrollment.loResourceGrades, subLOs.subLOs.enrollment.loResourceGrades, subLOs.subLOs.instances.loResources.resources.room, subLOs.instances.loResources.resources.room,instances.loResources.resources,supplementaryLOs.instances.loResources.resources,supplementaryResources,subLOs.supplementaryResources,subLOs.enrollment,instances.badge,skills.skillLevel.badge,skills.skillLevel.skill,instances.loResources.resources.room,subLOs.enrollment.loInstance.loResources.resources,prerequisiteLOs.enrollment,subLOs.supplementaryLOs.instances.loResources.resources,enrollment.loResourceGrades';
 export const INCLUDE_SUBLO_INSTANCES = 'subLoInstances.subLoInstances';
 export const SKILLS_INCLUDE = 'skills.skillLevel.skill';
 export const DELETED = 'DELETED';

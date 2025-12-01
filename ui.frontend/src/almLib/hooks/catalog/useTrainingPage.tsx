@@ -29,6 +29,7 @@ import { getJobaidUrl, isJobaidContentTypeUrl } from '../../utils/catalog';
 import {
   ADMIN_ENROLL,
   CERTIFICATION,
+  COMPLETED,
   COURSE,
   DEFAULT_INCLUDE_LO_OVERVIEW,
   ENGLISH_LOCALE,
@@ -38,6 +39,7 @@ import {
   RECOMMENDATIONS,
   RETIRED,
   SKILLS_INCLUDE,
+  SOURCE_ALTERNATE_LOS,
   WAITING,
 } from '../../utils/constants';
 import {
@@ -58,7 +60,7 @@ import {
 import { JsonApiParse } from '../../utils/jsonAPIAdapter';
 import { LaunchPlayer } from '../../utils/playback-utils';
 import { IRestAdapterAjaxOptions, QueryParams, RestAdapter } from '../../utils/restAdapter';
-import { GetTranslation } from '../../utils/translationService';
+import { GetTranslation, getPreferredLocalizedMetadata } from '../../utils/translationService';
 import { findPrimaryEnrolledInstance } from './useTrainingPageHelper';
 import { useUserContext } from '../../contextProviders/userContextProvider';
 import { fetchCourseInstanceMapping, getTraining } from '../../utils/lo-utils';
@@ -70,6 +72,7 @@ import {
   popFromBreadcrumbPath,
   restorePreviousBreadcrumbPath,
 } from '../../utils/breadcrumbUtils';
+import { DEFUALT_LO_INCLUDE } from '../../common/ALMCustomHooks';
 interface RatingResponse {
   awardedPoints: number;
 }
@@ -114,6 +117,8 @@ export const useTrainingPage = (
   const [discussions, setDiscussions] = useState([] as PrimeDiscussionPost[]);
   const [relatedCourses, setRelatedCourses] = useState([] as PrimeLearningObject[]);
   const [relatedLPs, setRelatedLPs] = useState([] as PrimeLearningObject[]);
+  const [sourceAlternateLOs, setSourceAlternateLOs] = useState([] as PrimeLearningObject[]);
+  const [sourceAlternateLoCount, setSourceAlternateLoCount] = useState(0);
   const [lastPlayingLoResourceId, setLastPlayingLoResourceId] = useState('');
   const [lastPlayingCourseId, setLastPlayingCourseId] = useState('');
   const [lastPlayingCourseInstanceId, setLastPlayingCourseInstanceId] = useState('');
@@ -918,9 +923,35 @@ export const useTrainingPage = (
     [dispatch, training]
   );
 
+  // Check if training is not completed (via normal or alternate completion)
+  const shouldFetchSourceAlternateLOs = useMemo(() => {
+    return !training?.isAlternateComplete && training?.enrollment?.state !== COMPLETED;
+  }, [training?.isAlternateComplete, training?.enrollment?.state]);
+
+  // Check if training should show alternate completion banner
+  const shouldShowAlternateCompletionBanner = useMemo(() => {
+    return training?.enrollment?.state !== COMPLETED && training?.isAlternateComplete;
+  }, [training?.enrollment, training?.isAlternateComplete]);
+
+  // Extract alternate LO data only when alternate completion is true
+  const alternateLo = useMemo(() => {
+    if (!training?.isAlternateComplete || !training.alternateCompletions?.length) {
+      return null;
+    }
+    return training.alternateCompletions[0] as PrimeLearningObject;
+  }, [training?.enrollment, training?.isAlternateComplete, training?.alternateCompletions]);
+
+  const alternateLoName = useMemo(() => {
+    if (!alternateLo) return '';
+    const metadata = getPreferredLocalizedMetadata(alternateLo.localizedMetadata, contentLocale);
+    return metadata?.name || '';
+  }, [alternateLo, contentLocale]);
+
   useEffect(() => {
-    getRelatedLOs();
-  }, [trainingId]);
+    if (training?.id) {
+      getRelatedLOs();
+    }
+  }, [training?.id]);
 
   const loadMoreDiscussion = async () => {
     try {
@@ -937,10 +968,17 @@ export const useTrainingPage = (
 
   const getRelatedLOs = async () => {
     const getRelatedCourses = await getRelatedLoList(RECOMMENDATIONS);
-    setRelatedCourses(getRelatedCourses || []);
+    setRelatedCourses(getRelatedCourses?.list || []);
     if (!isCertification) {
       const getRelatedLPs = await getRelatedLoList(LEARNING_PROGRAMS, 10);
-      setRelatedLPs(getRelatedLPs || []);
+      setRelatedLPs(getRelatedLPs?.list || []);
+
+      // Only fetch source alternate LOs if training is not completed
+      if (shouldFetchSourceAlternateLOs) {
+        const sourceAlternateResult = await getRelatedLoList(SOURCE_ALTERNATE_LOS);
+        setSourceAlternateLOs(sourceAlternateResult?.list || []);
+        setSourceAlternateLoCount(sourceAlternateResult?.count || 0);
+      }
     }
     try {
     } catch (error) {}
@@ -952,7 +990,7 @@ export const useTrainingPage = (
         const params: QueryParams = {};
         params['limit'] = limit;
         params['type'] = type;
-        params['include'] = SKILLS_INCLUDE;
+        params['include'] = DEFUALT_LO_INCLUDE;
         url = `${baseApiUrl}learningObjects/${trainingId}/relatedLOs`;
         let response = await RestAdapter.ajax({
           url: url,
@@ -961,7 +999,10 @@ export const useTrainingPage = (
           params: params,
         });
         const parsedResponse = JsonApiParse(response);
-        return parsedResponse.learningObjectList;
+        return {
+          list: parsedResponse.learningObjectList,
+          count: (parsedResponse.meta as any)?.count || 0,
+        };
       } catch (e) {
         console.log(e);
       }
@@ -969,6 +1010,15 @@ export const useTrainingPage = (
     },
     [trainingId]
   );
+
+  // Load all source alternate LOs (called when modal opens)
+  const loadAllSourceAlternateLOs = useCallback(async () => {
+    if (sourceAlternateLoCount > 3) {
+      const result = await getRelatedLoList(SOURCE_ALTERNATE_LOS, sourceAlternateLoCount);
+      setSourceAlternateLOs(result?.list || []);
+    }
+  }, [sourceAlternateLoCount, getRelatedLoList]);
+
   const updateCertificationProofUrl = useCallback(
     async (fileUrl: string, loId: string, loInstanceId: string, dateCompleted = '') => {
       const userResponse = await getALMUser();
@@ -1132,6 +1182,9 @@ export const useTrainingPage = (
     notes,
     relatedCourses,
     relatedLPs,
+    sourceAlternateLOs,
+    sourceAlternateLoCount,
+    loadAllSourceAlternateLOs,
     updateNote,
     deleteNote,
     downloadNotes,
@@ -1158,6 +1211,9 @@ export const useTrainingPage = (
     isCourseEnrolled,
     discussionUtils,
     courseInstanceMap,
+    shouldShowAlternateCompletionBanner,
+    alternateLo,
+    alternateLoName,
   };
   //date create, published, duration
 };

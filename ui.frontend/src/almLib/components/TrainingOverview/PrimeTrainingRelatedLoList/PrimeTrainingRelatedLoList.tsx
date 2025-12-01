@@ -8,6 +8,7 @@ import { CROSS_ICON } from '../../../utils/inline_svg';
 import { PrimeTrainingList } from '../../Catalog/PrimeTrainingList';
 import { showEffectivenessIndex, showRating } from '../../Widgets/ALMPrimeStrip/ALMPrimeStrip.helper';
 import { ALMLoader } from '../../Common/ALMLoader';
+import { ALMPopup } from '../../ALMPopup';
 
 const PrimeTrainingRelatedLoList: React.FC<{
   relatedLOs: PrimeLearningObject[];
@@ -78,40 +79,46 @@ const PrimeTrainingRelatedLoList: React.FC<{
         </button>
       )}
 
-      {/* Modal for See All */}
-      {showModal && (
-        <div className={styles.modalOverlay} onClick={closeModal}>
-          <div className={styles.modalContainer} onClick={e => e.stopPropagation()}>
-            <div className={styles.modalHeader}>
-              <span className={styles.modalTitle}>{trainingName}</span>
-              <button className={styles.modalCloseButton} onClick={closeModal}>
-                {CROSS_ICON()}
-              </button>
-            </div>
-            <div className={styles.modalSubHeader}>
-              {GetTranslationsReplaced('text.alternateCoursesCount', { count: totalCount || 0 }, true)}
-            </div>
-            <div className={styles.modalBody}>
-              <ul className={styles.trainingListContainer}>
-                {relatedLOs.map(lo => (
-                  <PrimeTrainingList
-                    training={lo}
-                    key={lo.id}
-                    account={account!}
-                    showRating={showRating(lo, account!)}
-                    showEffectivenessIndex={showEffectivenessIndex(lo, account!)}
-                  />
-                ))}
-              </ul>
-              {isLoading && (
-                <div className={styles.loaderContainer}>
-                  <ALMLoader />
-                </div>
-              )}
-            </div>
+
+
+      {/* Modal using ALMPopup */}
+      <ALMPopup
+        id="related-lo-modal"
+        direction="center"
+        isOpen={showModal}
+        onClose={closeModal}
+        dialogClass={styles.relatedLoModal}
+      >
+        <div className={styles.modalContainer}>
+          <div className={styles.modalHeader}>
+            <span className={styles.modalTitle}>{trainingName}</span>
+            <button className={styles.modalCloseButton} onClick={closeModal}>
+              {CROSS_ICON()}
+            </button>
+          </div>
+          <div className={styles.modalSubHeader}>
+            {GetTranslationsReplaced('text.alternateCoursesCount', { count: totalCount || 0 }, true)}
+          </div>
+          <div className={styles.modalBody}>
+            <ul className={styles.trainingListContainer}>
+              {relatedLOs.map(lo => (
+                <PrimeTrainingList
+                  training={lo}
+                  key={lo.id}
+                  account={account!}
+                  showRating={showRating(lo, account!)}
+                  showEffectivenessIndex={showEffectivenessIndex(lo, account!)}
+                />
+              ))}
+            </ul>
+            {isLoading && (
+              <div className={styles.loaderContainer}>
+                <ALMLoader />
+              </div>
+            )}
           </div>
         </div>
-      )}
+      </ALMPopup>
     </>
   );
 };

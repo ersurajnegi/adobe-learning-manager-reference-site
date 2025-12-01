@@ -247,6 +247,9 @@ const PrimeTrainingPageMetaData: React.FC<{
   lastPlayingCourseInstanceId: string;
   relatedCoursesList: PrimeLearningObject[];
   relatedLpList: PrimeLearningObject[];
+  sourceAlternateLOs: PrimeLearningObject[];
+  sourceAlternateLoCount: number;
+  loadAllSourceAlternateLOs: () => Promise<void>;
   setCourseInstanceMapping: any;
   enrollViaModuleClick: any;
   setEnrollViaModuleClick: Function;
@@ -286,6 +289,9 @@ const PrimeTrainingPageMetaData: React.FC<{
   lastPlayingCourseInstanceId,
   relatedCoursesList,
   relatedLpList,
+  sourceAlternateLOs,
+  sourceAlternateLoCount,
+  loadAllSourceAlternateLOs,
   setCourseInstanceMapping,
   enrollViaModuleClick,
   setEnrollViaModuleClick,
@@ -2818,7 +2824,9 @@ const PrimeTrainingPageMetaData: React.FC<{
   const getRelatedLos = (
     relatedLoList: PrimeLearningObject[],
     relatedLoText: string,
-    showDescription?: string
+    showDescription?: string,
+    totalCount?: number,
+    loadAllItems?: () => Promise<void>
   ) => {
     return Object.keys(relatedLoList[0] || {}).length ? (
       <div className={`${styles.borderContainer} ${styles.paddingSeperatorForBorderContainer}`}>
@@ -2828,6 +2836,10 @@ const PrimeTrainingPageMetaData: React.FC<{
           updateBookMark={updateBookMark}
           relatedLoText={relatedLoText}
           showDescription={showDescription}
+          totalCount={totalCount}
+          trainingName={name}
+          account={account}
+          loadAllItems={loadAllItems}
         />
       </div>
     ) : null;
@@ -3390,6 +3402,8 @@ const PrimeTrainingPageMetaData: React.FC<{
           </div>
         </div>
       )}
+      {/* Source Alternate LOs */}
+      {getRelatedLos(sourceAlternateLOs, GetTranslation('alm.source.alternate.los', true), GetTranslation('alm.source.alternates.description', true), sourceAlternateLoCount, loadAllSourceAlternateLOs)}
       {/* Related Learning paths */}
       {getRelatedLos(
         relatedLpList,

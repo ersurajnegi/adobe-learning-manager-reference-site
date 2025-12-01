@@ -168,6 +168,9 @@ const PrimeTrainingPage = (props: any) => {
     notes,
     relatedCourses,
     relatedLPs,
+    sourceAlternateLOs,
+    sourceAlternateLoCount,
+    loadAllSourceAlternateLOs,
     updateNote,
     deleteNote,
     trainingOverviewAttributes,
@@ -196,6 +199,9 @@ const PrimeTrainingPage = (props: any) => {
     isCourseEnrolled,
     discussionUtils,
     courseInstanceMap,
+    shouldShowAlternateCompletionBanner,
+    alternateLo,
+    alternateLoName,
   } = useTrainingPage(trainingId, trainingInstanceId);
 
   const {
@@ -239,25 +245,6 @@ const PrimeTrainingPage = (props: any) => {
   const [showGamificationPointsModal, setShowGamificationPointsModal] = useState(false);
   const [showAlternateCompletionDetails, setShowAlternateCompletionDetails] = useState(false);
   const supportedFileTypes = '.pdf,.doc,.docx,.png,.jpeg,.jpg,.gif';
-
-  // Check if training should show alternate completion banner
-  const shouldShowAlternateCompletionBanner = useMemo(() => {
-    return training?.enrollment?.state !== COMPLETED && training?.isAlternateComplete;
-  }, [training?.enrollment, training?.isAlternateComplete]);
-
-  // Extract alternate LO data only when alternate completion is true
-  const alternateLo = useMemo(() => {
-    if (!training?.isAlternateComplete || !training.alternateCompletions?.length) {
-      return null;
-    }
-    return training.alternateCompletions[0] as PrimeLearningObject;
-  }, [training?.enrollment, training?.isAlternateComplete, training?.alternateCompletions]);
-
-  const alternateLoName = useMemo(() => {
-    if (!alternateLo) return '';
-    const metadata = getPreferredLocalizedMetadata(alternateLo.localizedMetadata, contentLocale);
-    return metadata?.name || '';
-  }, [alternateLo, contentLocale]);
   const shouldConsiderPassStatus = user.account?.shouldPreReqConsiderPassStatus;
   useEffect(() => {
     if (awardedPoints > 0) {
@@ -1390,6 +1377,9 @@ const PrimeTrainingPage = (props: any) => {
                 lastPlayingCourseInstanceId={lastPlayingCourseInstanceId}
                 relatedCoursesList={relatedCourses}
                 relatedLpList={relatedLPs}
+                sourceAlternateLOs={sourceAlternateLOs}
+                sourceAlternateLoCount={sourceAlternateLoCount}
+                loadAllSourceAlternateLOs={loadAllSourceAlternateLOs}
                 setCourseInstanceMapping={setCourseInstanceMapping}
                 enrollViaModuleClick={enrollViaModuleClick}
                 setEnrollViaModuleClick={setEnrollViaModuleClick}

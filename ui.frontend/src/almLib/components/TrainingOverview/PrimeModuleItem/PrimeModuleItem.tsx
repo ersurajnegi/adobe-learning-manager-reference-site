@@ -15,6 +15,7 @@ import CheckmarkCircle from '@spectrum-icons/workflow/CheckmarkCircle';
 import LockClosed from '@spectrum-icons/workflow/LockClosed';
 import Visibility from '@spectrum-icons/workflow/Visibility';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import Info from '@spectrum-icons/workflow/Info';
 import { useIntl } from 'react-intl';
 import store from '../../../../store/APIStore';
 import { AlertType } from '../../../common/Alert/AlertDialog';
@@ -100,6 +101,7 @@ import {
   GetTranslation,
   formatMap,
   GetTranslationReplaced,
+  GetTranslationsReplaced,
 } from '../../../utils/translationService';
 import { cancelUploadFile, getUploadInfo, uploadFile } from '../../../utils/uploadUtils';
 import styles from './PrimeModuleItem.module.css';
@@ -758,16 +760,27 @@ const PrimeModuleItem: React.FC<{
     }
     return true;
   };
+  const enableUploadButton = () => {
+    if (!loResource.timeSlot) {
+      return true;
+    }
+    const currentTime = new Date();
+    return (
+      currentTime >= new Date(loResource.timeSlot?.startTime) &&
+      currentTime <= new Date(loResource.timeSlot?.endTime)
+    );
+  };
+
   const getUploadFileSection = (hasSession: Boolean, state?: String) => {
     return (
       showUpload(hasSession) && (
         <span>
           <button
             onClick={startFileUpload}
-            className={`${styles.uploadButton} ${styles.link}`}
+            className={`${styles.uploadButton} ${styles.link} ${!enableUploadButton() ? styles.clickDisabled : ''}`}
             data-automationid={`${name}-upload-button`}
+            disabled={!enableUploadButton() as boolean}
           >
-            (
             {state === CHANGE
               ? formatMessage({
                   id: 'alm.module.change',
@@ -777,7 +790,6 @@ const PrimeModuleItem: React.FC<{
                   id: 'alm.overview.module.uploadFile',
                   defaultMessage: 'Upload File',
                 })}
-            )
           </button>
           <input
             type="file"
@@ -1094,11 +1106,64 @@ const PrimeModuleItem: React.FC<{
     return getAttemptInfo();
   };
 
+  const getAccessLimitInfoText = (formatted: boolean = false) => {
+    return GetTranslationsReplaced(
+      formatted ? 'alm.text.accessLimitInfoFormatted' : 'alm.text.accessLimitInfo',
+      {
+        startDate: GetFormattedDate(accessLimitStartTime, locale),
+        startTime: formatTimeRangeWithTimezone(
+          accessLimitStartTime,
+          accessLimitEndTime,
+          user,
+          locale,
+          user?.account
+        ).timeRange.split(' - ')[0],
+        endDate: GetFormattedDate(accessLimitEndTime, locale),
+        endTime: formatTimeRangeWithTimezone(
+          accessLimitStartTime,
+          accessLimitEndTime,
+          user,
+          locale,
+          user?.account
+        ).timeRange.split(' - ')[1],
+        timezone: formatTimeRangeWithTimezone(
+          accessLimitStartTime,
+          accessLimitEndTime,
+          user,
+          locale,
+          user?.account
+        ).timezoneDisplay,
+      },
+      true
+    );
+  };
+  const getModuleAccessTimeSection = () => {
+    return (
+      <div
+        className={styles.accessLimitContainer}
+        tabIndex={0}
+        role="region"
+        aria-label={getAccessLimitInfoText()}
+      >
+        <div className={styles.accessLimitInfoIcon}>
+          <Info />
+        </div>
+        <div
+          className={styles.accessLimitInfoText}
+          dangerouslySetInnerHTML={{
+            __html: getAccessLimitInfoText(true),
+          }}
+        ></div>
+      </div>
+    );
+  };
+
   const showLtiBanner =
     resource.contentType === CONTENT_TYPES.LTI &&
     !!loResourceGrade.dateStarted &&
     !loResourceGrade.hasPassed;
-
+  const accessLimitStartTime = loResource.timeSlot?.startTime;
+  const accessLimitEndTime = loResource.timeSlot?.endTime;
   return (
     <>
       <div
@@ -1246,6 +1311,7 @@ const PrimeModuleItem: React.FC<{
             ) : null}
           </div>
         </div>
+        {loResource.timeSlot && getModuleAccessTimeSection()}
         <div
           className={`${descriptionTextHTML || sessionsTemplate ? styles.wrapperContainer : ''}`}
           data-automationid={`${name}-details-container`}

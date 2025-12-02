@@ -565,6 +565,12 @@ export interface PrimeLearningObjectResource {
   isChecklistMandatory: boolean;
   isExpiredSubmission?: boolean;
   vcHostingSystem: string;
+  timeSlot: PrimeModuleAccessLimit;
+}
+
+export interface PrimeModuleAccessLimit {
+  startTime: string;
+  endTime: string;
 }
 
 export interface PrimeSessionRecordingInfo {

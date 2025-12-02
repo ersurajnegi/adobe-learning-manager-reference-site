@@ -772,14 +772,15 @@ const PrimeModuleItem: React.FC<{
   };
 
   const getUploadFileSection = (hasSession: Boolean, state?: String) => {
+    const isUploadEnabled = enableUploadButton();
     return (
       showUpload(hasSession) && (
         <span>
           <button
             onClick={startFileUpload}
-            className={`${styles.uploadButton} ${styles.link} ${!enableUploadButton() ? styles.clickDisabled : ''}`}
+            className={`${styles.uploadButton} ${styles.link} ${!isUploadEnabled ? styles.clickDisabled : ''}`}
             data-automationid={`${name}-upload-button`}
-            disabled={!enableUploadButton() as boolean}
+            disabled={!isUploadEnabled as boolean}
           >
             {state === CHANGE
               ? formatMessage({
@@ -1106,52 +1107,52 @@ const PrimeModuleItem: React.FC<{
     return getAttemptInfo();
   };
 
-  const getAccessLimitInfoText = (formatted: boolean = false) => {
-    return GetTranslationsReplaced(
-      formatted ? 'alm.text.accessLimitInfoFormatted' : 'alm.text.accessLimitInfo',
-      {
-        startDate: GetFormattedDate(accessLimitStartTime, locale),
-        startTime: formatTimeRangeWithTimezone(
-          accessLimitStartTime,
-          accessLimitEndTime,
-          user,
-          locale,
-          user?.account
-        ).timeRange.split(' - ')[0],
-        endDate: GetFormattedDate(accessLimitEndTime, locale),
-        endTime: formatTimeRangeWithTimezone(
-          accessLimitStartTime,
-          accessLimitEndTime,
-          user,
-          locale,
-          user?.account
-        ).timeRange.split(' - ')[1],
-        timezone: formatTimeRangeWithTimezone(
-          accessLimitStartTime,
-          accessLimitEndTime,
-          user,
-          locale,
-          user?.account
-        ).timezoneDisplay,
-      },
-      true
+  const accessLimitStartTime = loResource.timeSlot?.startTime;
+  const accessLimitEndTime = loResource.timeSlot?.endTime;
+
+  const accessLimitInfo = useMemo(() => {
+    const timeRange = formatTimeRangeWithTimezone(
+      accessLimitStartTime,
+      accessLimitEndTime,
+      user,
+      locale,
+      user?.account
     );
-  };
+
+    const replacements = {
+      startDate: GetFormattedDate(accessLimitStartTime, locale),
+      startTime: timeRange.timeRange.split(' - ')[0],
+      endDate: GetFormattedDate(accessLimitEndTime, locale),
+      endTime: timeRange.timeRange.split(' - ')[1],
+      timezone: timeRange.timezoneDisplay,
+    };
+
+    return {
+      plainText: GetTranslationsReplaced('alm.text.accessLimitInfo', replacements, true),
+      formattedHtml: GetTranslationsReplaced(
+        'alm.text.accessLimitInfoFormatted',
+        replacements,
+        true
+      ),
+    };
+  }, [accessLimitStartTime, accessLimitEndTime, user, locale]);
+
   const getModuleAccessTimeSection = () => {
     return (
       <div
         className={styles.accessLimitContainer}
         tabIndex={0}
         role="region"
-        aria-label={getAccessLimitInfoText()}
+        aria-label={accessLimitInfo.plainText}
       >
-        <div className={styles.accessLimitInfoIcon}>
+        <div className={styles.accessLimitInfoIcon} aria-hidden="true">
           <Info />
         </div>
         <div
           className={styles.accessLimitInfoText}
+          aria-hidden="true"
           dangerouslySetInnerHTML={{
-            __html: getAccessLimitInfoText(true),
+            __html: accessLimitInfo.formattedHtml,
           }}
         ></div>
       </div>
@@ -1162,8 +1163,6 @@ const PrimeModuleItem: React.FC<{
     resource.contentType === CONTENT_TYPES.LTI &&
     !!loResourceGrade.dateStarted &&
     !loResourceGrade.hasPassed;
-  const accessLimitStartTime = loResource.timeSlot?.startTime;
-  const accessLimitEndTime = loResource.timeSlot?.endTime;
   return (
     <>
       <div

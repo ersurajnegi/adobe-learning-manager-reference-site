@@ -570,6 +570,12 @@ export interface PrimeLearningObjectResource {
   showChecklistComment?: boolean;
   showReviewerNameToLearner?: boolean;
   checklistReviewedBy?: PrimeUser;
+  timeSlot: PrimeModuleAccessLimit;
+}
+
+export interface PrimeModuleAccessLimit {
+  startTime: string;
+  endTime: string;
 }
 
 export interface PrimeSessionRecordingInfo {

@@ -778,3 +778,16 @@ export function hideBody() {
 export function showBody() {
   document.body.style.overflow = '';
 }
+
+export const getTrainingTypeLabel = (loType: string | undefined): string => {
+  switch (loType) {
+    case COURSE:
+      return GetTranslation('alm.training.course', true);
+    case LEARNING_PROGRAM:
+      return GetTranslation('alm.training.learningProgram', true);
+    case CERTIFICATION:
+      return GetTranslation('alm.training.certification', true);
+    default:
+      return GetTranslation('alm.training.course', true);
+  }
+};

@@ -107,14 +107,18 @@ import Refresh from '@spectrum-icons/workflow/Refresh';
 import Asterisk from '@spectrum-icons/workflow/Asterisk';
 import CheckmarkCircleOutline from '@spectrum-icons/workflow/CheckmarkCircleOutline';
 import { splitStringIntoArray } from '../../../utils/catalog';
-import { doesLPHaveActiveInstance, areAllMandatoryCoursesCompleted } from '../../../utils/lo-utils';
+import {
+  doesLPHaveActiveInstance,
+  areAllMandatoryCoursesCompleted,
+  getTrainingLink,
+  getTrainingTypeLabel,
+} from '../../../utils/lo-utils';
 import { GamificationModal } from '../../GamificationModal';
 import { PrimeEvent } from '../../../utils/widgets/common';
 import { GetPrimeObj } from '../../../utils/widgets/windowWrapper';
 import { useFeedback } from '../../../hooks/feedback/useFeedback';
 import { PrimeFeedbackWrapper } from '../../ALMFeedback';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
-import { getTrainingLink } from '../../../utils/lo-utils';
 
 const PrimeTrainingPage = (props: any) => {
   const config = getALMConfig();
@@ -246,6 +250,15 @@ const PrimeTrainingPage = (props: any) => {
   const [showAlternateCompletionDetails, setShowAlternateCompletionDetails] = useState(false);
   const supportedFileTypes = '.pdf,.doc,.docx,.png,.jpeg,.jpg,.gif';
   const shouldConsiderPassStatus = user.account?.shouldPreReqConsiderPassStatus;
+
+  const trainingTypeLabel = useMemo(
+    () => getTrainingTypeLabel(training?.loType),
+    [training?.loType]
+  );
+  const alternateTrainingTypeLabel = useMemo(
+    () => getTrainingTypeLabel(alternateLo?.loType),
+    [alternateLo?.loType]
+  );
   useEffect(() => {
     if (awardedPoints > 0) {
       setShowGamificationPointsModal(true);
@@ -1023,7 +1036,7 @@ const PrimeTrainingPage = (props: any) => {
             isCourseEnrollable={isCourseEnrollable}
             isCourseEnrolled={isCourseEnrolled}
           />
-          {shouldShowAlternateCompletionBanner && alternateLo && (
+          {shouldShowAlternateCompletionBanner && (
             <div className={styles.alternateLoContainer}>
               <div>
                 <div className={styles.alternateLoHeader}>
@@ -1033,19 +1046,40 @@ const PrimeTrainingPage = (props: any) => {
                   </span>
                 </div>
                 <div className={styles.alternateLoBody}>
-                  <span className={styles.alternateLoDescription}>
-                    {GetTranslation('text.alternateCompletionDescription')}
-                  </span>
-                  <a
-                    href={getTrainingLink(alternateLo.id, account.id)}
-                    className={styles.alternateLoLink}
-                    onClick={e => {
-                      e.preventDefault();
-                      getALMObject().navigateToTrainingOverviewPage(alternateLo.id);
-                    }}
-                  >
-                    {alternateLoName}
-                  </a>
+                  {alternateLo ? (
+                    <>
+                      <span className={styles.alternateLoDescription}>
+                        {GetTranslationsReplaced(
+                          'text.alternateCompletionDescription',
+                          {
+                            trainingType: trainingTypeLabel,
+                            alternateTrainingType: alternateTrainingTypeLabel,
+                          },
+                          true
+                        )}
+                      </span>
+                      <a
+                        href={getTrainingLink(alternateLo.id, account.id)}
+                        className={styles.alternateLoLink}
+                        onClick={e => {
+                          e.preventDefault();
+                          getALMObject().navigateToTrainingOverviewPage(alternateLo.id);
+                        }}
+                      >
+                        {alternateLoName}
+                      </a>
+                    </>
+                  ) : (
+                    <span className={styles.alternateLoDescription}>
+                      {GetTranslationsReplaced(
+                        'text.alternateCompletionDescriptionWithoutLink',
+                        {
+                          trainingType: trainingTypeLabel,
+                        },
+                        true
+                      )}
+                    </span>
+                  )}
                   {!showAlternateCompletionDetails && (
                     <button
                       className={styles.moreInfoButton}
@@ -1055,8 +1089,17 @@ const PrimeTrainingPage = (props: any) => {
                       {GetTranslation('text.moreInformation')}
                     </button>
                   )}
-                  <p className={`${styles.moreInfoText} ${showAlternateCompletionDetails ? styles.expanded : styles.collapsed}`}>
-                    {GetTranslation('text.alternateCompletionExpandedInfo')}
+                  <p
+                    className={`${styles.moreInfoText} ${showAlternateCompletionDetails ? styles.expanded : styles.collapsed}`}
+                  >
+                    {GetTranslationsReplaced(
+                      'text.alternateCompletionExpandedInfo',
+                      {
+                        trainingType: trainingTypeLabel,
+                        alternateTrainingType: alternateTrainingTypeLabel,
+                      },
+                      true
+                    )}
                   </p>
                   {showAlternateCompletionDetails && (
                     <button
@@ -1069,7 +1112,9 @@ const PrimeTrainingPage = (props: any) => {
                   )}
                 </div>
               </div>
-              <div className={`${styles.alternateLoSectionIcon} ${showAlternateCompletionDetails ? styles.expanded : styles.collapsed}`}>
+              <div
+                className={`${styles.alternateLoSectionIcon} ${showAlternateCompletionDetails ? styles.expanded : styles.collapsed}`}
+              >
                 {ALTERNATE_LO_SECTION_ICON()}
               </div>
             </div>

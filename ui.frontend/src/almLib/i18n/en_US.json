@@ -919,7 +919,7 @@
   "alm.overview.who.should.attend": "Who should attend",
   "alm.related.learning.paths": "|||LEARNING_PATH||| with this training",
   "alm.source.alternate.los": "Alternate |||COURSE|||/|||PATH|||",
-  "alm.source.alternates.description": "Current ||COURSE|| will be marked as complete if you take any of the following |||COURSE|||/|||PATH|||",
+  "alm.source.alternates.description": "Current ${trainingType} will be marked as complete if you take any of the following |||COURSE|||/|||PATH|||",
   "alm.text.showMore": "Show more",
   "alm.text.showLess": "Show less",
   "alm.related.lp.to.take.next": "A curated series of trainings to take up next",

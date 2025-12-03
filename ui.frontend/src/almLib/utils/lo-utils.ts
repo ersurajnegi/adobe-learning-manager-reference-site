@@ -788,6 +788,6 @@ export const getTrainingTypeLabel = (loType: string | undefined): string => {
     case CERTIFICATION:
       return GetTranslation('alm.training.certification', true);
     default:
-      return GetTranslation('alm.training.course', true);
+      return '';
   }
 };

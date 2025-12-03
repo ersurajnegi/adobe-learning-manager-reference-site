@@ -79,7 +79,8 @@ const PrimeTrainingRelatedLoList: React.FC<{
         </button>
       )}
 
-
+      {/* Modal Overlay */}
+      {showModal && <div className={styles.modalOverlay} onClick={closeModal} />}
 
       {/* Modal using ALMPopup */}
       <ALMPopup

@@ -58,7 +58,10 @@ export const enrollTraining = async (
   return await APIServiceInstance.enrollToTraining(queryParam, headers);
 };
 
-export const getTraining = async (loId: string, include = DEFAULT_INCLUDE_LO_OVERVIEW): Promise<PrimeLearningObject | undefined> => {
+export const getTraining = async (
+  loId: string,
+  include = DEFAULT_INCLUDE_LO_OVERVIEW
+): Promise<PrimeLearningObject | undefined> => {
   const queryParam: QueryParams = {
     loId,
     include,
@@ -97,7 +100,10 @@ const markJobAidCompleted = async (loId: string, loResourceId: string) => {
   }
 };
 
-export const fetchJobAidResource = async (training: PrimeLearningObject, shouldReturnResourceLocation: boolean = false) => {
+export const fetchJobAidResource = async (
+  training: PrimeLearningObject,
+  shouldReturnResourceLocation: boolean = false
+) => {
   if (!training || training.loType !== JOBAID) {
     return '';
   }
@@ -772,3 +778,16 @@ export function hideBody() {
 export function showBody() {
   document.body.style.overflow = '';
 }
+
+export const getTrainingTypeLabel = (loType: string | undefined): string => {
+  switch (loType) {
+    case COURSE:
+      return GetTranslation('alm.training.course', true);
+    case LEARNING_PROGRAM:
+      return GetTranslation('alm.training.learningProgram', true);
+    case CERTIFICATION:
+      return GetTranslation('alm.training.certification', true);
+    default:
+      return GetTranslation('alm.training.course', true);
+  }
+};

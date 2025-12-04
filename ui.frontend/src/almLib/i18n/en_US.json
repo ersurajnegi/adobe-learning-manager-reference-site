@@ -225,6 +225,7 @@
   "alm.catalog.filter.started": "Started",
   "alm.catalog.filter.inProgress": "In Progress",
   "alm.catalog.filter.notenrolled": "Not Enrolled",
+  "alm.catalog.filter.completedViaAlternate": "Completed via alternate",
   "alm.catalog.filter.beginner": "Beginner",
   "alm.catalog.filter.intermediate": "Intermediate",
   "alm.catalog.filter.advanced": "Advanced",

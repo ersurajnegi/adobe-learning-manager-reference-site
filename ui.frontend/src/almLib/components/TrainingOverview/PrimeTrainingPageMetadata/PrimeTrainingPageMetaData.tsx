@@ -172,6 +172,7 @@ import {
   getModuleIdToLaunch,
   getSectionLOsOrder,
   getTrainingLink,
+  getTrainingTypeLabel,
   isReattemptAllowed,
   isRevisitAllowed,
   shouldResetAttempt,
@@ -317,6 +318,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const enrolledInstancesCount = getEnrolledInstancesCount(training);
 
   const loType = training.loType;
+  const trainingTypeLabel = useMemo(() => getTrainingTypeLabel(loType), [loType]);
   const isCourse = loType === COURSE;
   const isLP = loType === LEARNING_PROGRAM;
   const isCertification = loType === CERTIFICATION;
@@ -328,7 +330,8 @@ const PrimeTrainingPageMetaData: React.FC<{
   const learnerDesktopApp = getALMConfig().learnerDesktopApp;
   const learnerMobileApp = getALMConfig().learnerMobileApp;
   const isPricingEnabled =
-    loPrice && (getALMConfig().usageType === ADOBE_COMMERCE || learnerDesktopApp || learnerMobileApp);
+    loPrice &&
+    (getALMConfig().usageType === ADOBE_COMMERCE || learnerDesktopApp || learnerMobileApp);
   const isAutoInstanceEnrolled = isEnrolledInAutoInstance(training);
   const isCourseEnrolledInstanceAutoInstance = isCourse && isEnrolledInstanceAutoInstance(training);
   const hasOptionalLoResources = training.hasOptionalLoResources;
@@ -3403,7 +3406,17 @@ const PrimeTrainingPageMetaData: React.FC<{
         </div>
       )}
       {/* Source Alternate LOs */}
-      {getRelatedLos(sourceAlternateLOs, GetTranslation('alm.source.alternate.los', true), GetTranslation('alm.source.alternates.description', true), sourceAlternateLoCount, loadAllSourceAlternateLOs)}
+      {getRelatedLos(
+        sourceAlternateLOs,
+        GetTranslation('alm.source.alternate.los', true),
+        GetTranslationsReplaced(
+          'alm.source.alternates.description',
+          { trainingType: trainingTypeLabel },
+          true
+        ),
+        sourceAlternateLoCount,
+        loadAllSourceAlternateLOs
+      )}
       {/* Related Learning paths */}
       {getRelatedLos(
         relatedLpList,

@@ -21,6 +21,7 @@ import { CatalogFilterState, CatalogState, DEFUALT_FILTERS_VALUE } from '../stor
 import {
   ACTIVE,
   ALTERNATE_COMPLETION_LO_MODES,
+  COMPLETED_IC,
   COMPLETED_VIA_ALTERNATE,
   DEFAULT_SEARCH_SNIPPETTYPE,
   ENGLISH_LOCALE,
@@ -133,16 +134,19 @@ export const getAlternateCompletionLOParams = (
   }
 
   const otherStates = allStates.filter(state => state !== COMPLETED_VIA_ALTERNATE);
-  const hasCompleted = otherStates.includes('completed');
+  const hasCompleted = otherStates.includes(COMPLETED_IC);
 
-  const alternateCompletionMode =
-    otherStates.length === 0
-      ? ALTERNATE_COMPLETION_LO_MODES.ONLY_EXCLUDE_OVERLAP
-      : hasCompleted
-        ? ALTERNATE_COMPLETION_LO_MODES.INCLUDE
-        : ALTERNATE_COMPLETION_LO_MODES.INCLUDE_EXCLUDE_OVERLAP;
+  const getCompletionMode = () => {
+    if (otherStates.length === 0) {
+      return ALTERNATE_COMPLETION_LO_MODES.ONLY_EXCLUDE_OVERLAP;
+    }
+    if (hasCompleted) {
+      return ALTERNATE_COMPLETION_LO_MODES.INCLUDE;
+    }
+    return ALTERNATE_COMPLETION_LO_MODES.INCLUDE_EXCLUDE_OVERLAP;
+  };
 
-  return { learnerStates: otherStates, alternateCompletionMode };
+  return { learnerStates: otherStates, alternateCompletionMode: getCompletionMode() };
 };
 
 export async function getParamsForCatalogApi(

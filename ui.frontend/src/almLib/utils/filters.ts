@@ -30,7 +30,7 @@ import {
 } from '../store/actions/catalog/action';
 import { CatalogFilterState } from '../store/reducers/catalog';
 import { getFilterNames } from './catalog';
-import { API_REQUEST_CANCEL_TOKEN, FILTER } from './constants';
+import { API_REQUEST_CANCEL_TOKEN, COMPLETED_VIA_ALTERNATE, FILTER } from './constants';
 import { getALMConfig, getQueryParamsFromUrl } from './global';
 import { JsonApiParse } from './jsonAPIAdapter';
 import { QueryParams, RestAdapter } from './restAdapter';
@@ -79,6 +79,11 @@ export const filtersDefaultState: FilterState = {
       {
         value: 'completed',
         label: 'alm.catalog.filter.completed',
+        checked: false,
+      },
+      {
+        value: 'completedViaAlternate',
+        label: 'alm.catalog.filter.completedViaAlternate',
         checked: false,
       },
       {

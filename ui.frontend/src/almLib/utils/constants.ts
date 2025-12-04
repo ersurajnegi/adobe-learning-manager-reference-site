@@ -270,6 +270,15 @@ export const PRODUCT = 'product';
 export const ROLE = 'role';
 export const LEVEL = 'level';
 export const NOT_ENROLLED = 'notenrolled';
+export const COMPLETED_VIA_ALTERNATE = 'completedViaAlternate';
+
+// Alternate Completion LO Mode values for filter.alternateCompletionLO.mode
+export const ALTERNATE_COMPLETION_LO_MODES = {
+  ONLY_EXCLUDE_OVERLAP: 'ONLY::EXCLUDE_COMPLETED_OVERLAP',
+  INCLUDE_EXCLUDE_OVERLAP: 'INCLUDE::EXCLUDE_COMPLETED_OVERLAP',
+  INCLUDE: 'INCLUDE',
+};
+
 export const EXTERNAL_FONT_FACE = 'externalFontFace';
 export const STYLE_SHEET = 'stylesheet';
 

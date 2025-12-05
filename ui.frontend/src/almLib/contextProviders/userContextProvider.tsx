@@ -38,12 +38,13 @@ const Provider = (props: any) => {
     user && setUser(user);
   };
 
-  // Render children immediately for NL experience, or wait for user in logged-in apps
-  const shouldRenderChildren = initialUser !== undefined || user;
+  // Check if user account details are available for NL experience, or wait for user in logged-in apps
+  const nlAccountLoaded = initialUser?.account?.id;
+  const shouldRenderChildren = nlAccountLoaded || user?.id;
   
   return (
     <UserContext.Provider value={{ user, setUser }}>
-      {shouldRenderChildren ? children : (user && user.id ? children : null)}
+      {shouldRenderChildren ? children : null}
     </UserContext.Provider>
   );
 };

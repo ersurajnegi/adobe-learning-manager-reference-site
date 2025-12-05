@@ -269,18 +269,29 @@ interface DurationFilter {
   gte: number;
 }
 
+// Helper function to split strings but return null if empty or whitespace only
+function splitStringOrNull(value: string | undefined | null): string[] | null {
+  if (!value || value.trim() === '') {
+    return null;
+  }
+  const result = splitStringIntoArray(value);
+  // Filter out empty strings from the array
+  const filtered = result.filter(item => item.trim() !== '');
+  return filtered.length > 0 ? filtered : null;
+}
+
 export function getFiltersObjectForESApi(filterState: CatalogFilterState) {
   const { duration, loFormat, loTypes, skillLevel, skillName, tagName, cities, catalogs } =
     filterState;
   const filters: any = {
     terms: {
-      loSkillLevels: skillLevel ? splitStringIntoArray(filterState.skillLevel) : null,
-      loType: loTypes ? splitStringIntoArray(filterState.loTypes) : null,
-      deliveryType: loFormat ? splitStringIntoArray(filterState.loFormat) : null,
-      loSkillNames: skillName ? splitStringIntoArray(getTruePropertiesAsString(skillName)) : null,
-      tags: tagName ? splitStringIntoArray(getTruePropertiesAsString(tagName)) : null,
-      catalogNames: catalogs ? splitStringIntoArray(catalogs) : null,
-      cities: cities ? splitStringIntoArray(cities) : null,
+      loSkillLevels: splitStringOrNull(skillLevel),
+      loType: splitStringOrNull(loTypes),
+      deliveryType: splitStringOrNull(loFormat),
+      loSkillNames: skillName ? splitStringOrNull(getTruePropertiesAsString(skillName)) : null,
+      tags: tagName ? splitStringOrNull(getTruePropertiesAsString(tagName)) : null,
+      catalogNames: splitStringOrNull(catalogs),
+      cities: splitStringOrNull(cities),
     },
     range: {},
   };

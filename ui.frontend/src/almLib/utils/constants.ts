@@ -43,6 +43,7 @@ export const ENROLLED = 'ENROLLED';
 export const REJECTED = 'REJECTED';
 export const COMPLETED = 'COMPLETED';
 export const COMPLETED_IC = 'Completed';
+export const COMPLETED_LOWERCASE = 'completed';
 export const PENDING_SUBMISSION = 'PENDING_SUBMISSION';
 export const CHANGE = 'CHANGE';
 export const APPROVED = 'APPROVED';

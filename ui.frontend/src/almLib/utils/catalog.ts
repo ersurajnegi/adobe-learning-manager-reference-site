@@ -21,7 +21,7 @@ import { CatalogFilterState, CatalogState, DEFUALT_FILTERS_VALUE } from '../stor
 import {
   ACTIVE,
   ALTERNATE_COMPLETION_LO_MODES,
-  COMPLETED_IC,
+  COMPLETED_LOWERCASE,
   COMPLETED_VIA_ALTERNATE,
   DEFAULT_SEARCH_SNIPPETTYPE,
   ENGLISH_LOCALE,
@@ -134,7 +134,7 @@ export const getAlternateCompletionLOParams = (
   }
 
   const otherStates = allStates.filter(state => state !== COMPLETED_VIA_ALTERNATE);
-  const hasCompleted = otherStates.includes(COMPLETED_IC);
+  const hasCompleted = otherStates.includes(COMPLETED_LOWERCASE);
 
   const getCompletionMode = () => {
     if (otherStates.length === 0) {

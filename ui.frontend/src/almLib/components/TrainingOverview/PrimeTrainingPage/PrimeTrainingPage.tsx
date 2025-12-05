@@ -294,7 +294,7 @@ const PrimeTrainingPage = (props: any) => {
 
   const expandedInfoText = useMemo(() => {
     const alternateTrainingType =
-      alternateTrainingTypeLabel || GetTranslation('text.defaultAlternateTrainingType', true);
+      alternateTrainingTypeLabel || GetTranslation('text.courseOrPath', true);
 
     return GetTranslationsReplaced(
       'text.alternateCompletionExpandedInfo',

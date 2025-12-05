@@ -150,6 +150,7 @@ const moduleIconMap = {
 };
 
 const FIFTEEN_MINUTES = 15 * 60 * 1000;
+const ACCESS_LIMIT_ID_PREFIX = 'access-limit';
 
 const PrimeModuleItem: React.FC<{
   training: PrimeLearningObject;
@@ -1143,9 +1144,8 @@ const PrimeModuleItem: React.FC<{
   const getModuleAccessTimeSection = () => {
     return (
       <div
+        id={`${ACCESS_LIMIT_ID_PREFIX}-${loResource.id}`}
         className={styles.accessLimitContainer}
-        tabIndex={0}
-        role="region"
         aria-label={accessLimitInfo.plainText}
       >
         <div className={styles.accessLimitInfoIcon} aria-hidden="true">
@@ -1182,6 +1182,9 @@ const PrimeModuleItem: React.FC<{
           onKeyDown={keyDownHandler}
           role="button"
           data-automationid={`${name}-module-header`}
+          aria-describedby={
+            loResource.timeSlot ? `${ACCESS_LIMIT_ID_PREFIX}-${loResource.id}` : undefined
+          }
         >
           <div className={isMobileScreen ? styles.moduleIconContainer : ''}>
             <div

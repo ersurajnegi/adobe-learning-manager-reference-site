@@ -857,6 +857,7 @@
   "text.alternateCompletionDescription": "This ${trainingType} has been marked complete because you already finished an alternate ${alternateTrainingType}:",
   "text.alternateCompletionDescriptionWithoutLink": "This ${trainingType} has been marked complete because you already finished an alternate ||COURSE||/||PATH||. The alternate ||COURSE||/||PATH|| is no longer available on the platform. Hence, you cannot view or access it.",
   "text.alternateCompletionExpandedInfo": "You will only receive credits, |||SKILL|||, and |||BADGE||| from the ${alternateTrainingType} you actually completed. No action is required from your end. If you'd still like to take this ${trainingType}, you can voluntarily enroll. Completing it will also award you the credits, |||SKILL|||, and |||BADGE||| for this ${trainingType}.",
+  "text.courseOrPath": "||COURSE||/||PATH||",
   "text.moreInformation": "More information",
   "text.showLess": "Show less",
   "text.seeAllMore": "See all (+${count} more)",

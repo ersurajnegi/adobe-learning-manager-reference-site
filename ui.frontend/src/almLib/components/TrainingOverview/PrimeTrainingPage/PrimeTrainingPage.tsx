@@ -292,15 +292,16 @@ const PrimeTrainingPage = (props: any) => {
     );
   }, [alternateLo, alternateLoName, trainingTypeLabel, alternateTrainingTypeLabel, account.id]);
 
-  const expandedInfoText = useMemo(
-    () =>
-      GetTranslationsReplaced(
-        'text.alternateCompletionExpandedInfo',
-        { trainingType: trainingTypeLabel, alternateTrainingType: alternateTrainingTypeLabel },
-        true
-      ),
-    [trainingTypeLabel, alternateTrainingTypeLabel]
-  );
+  const expandedInfoText = useMemo(() => {
+    const alternateTrainingType =
+      alternateTrainingTypeLabel || GetTranslation('text.courseOrPath', true);
+
+    return GetTranslationsReplaced(
+      'text.alternateCompletionExpandedInfo',
+      { trainingType: trainingTypeLabel, alternateTrainingType },
+      true
+    );
+  }, [trainingTypeLabel, alternateTrainingTypeLabel]);
 
   const moreInfoToggleContent = useMemo(() => {
     const toggleButtonText = showAlternateCompletionDetails

@@ -152,6 +152,7 @@ img {
 .alternateLoLink {
   color: var(--prime-color-link);
   text-decoration: none;
+  width: fit-content;
 }
 
 .alternateLoSectionIcon svg {

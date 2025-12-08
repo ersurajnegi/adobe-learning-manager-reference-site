@@ -100,6 +100,7 @@ import {
   GetTranslation,
   formatMap,
   GetTranslationReplaced,
+  GetTranslationsReplaced,
 } from '../../../utils/translationService';
 import { cancelUploadFile, getUploadInfo, uploadFile } from '../../../utils/uploadUtils';
 import styles from './PrimeModuleItem.module.css';
@@ -278,7 +279,8 @@ const PrimeModuleItem: React.FC<{
   const isElearning = loResource.resourceType === ELEARNING;
 
   const hasSessionDetails = resource.dateStart && resource.completionDeadline ? true : false;
-
+  // With jsonAPIAdapter normalizing relationship ids, this will be a proxied PrimeUser
+  const reviewerName = loResource.checklistReviewedBy?.name ?? '';
   const [attemptsDone, setAttemptsDone] = useState(
     loResource.learnerAttemptInfo?.attemptsFinishedCount as number
   );
@@ -1254,6 +1256,44 @@ const PrimeModuleItem: React.FC<{
         >
           {descriptionTextHTML}
           {sessionsTemplate}
+
+          {loResource?.showChecklistComment ||
+          (loResource?.showReviewerNameToLearner && reviewerName) ? (
+            <div data-automationid={`${name}-reviewer-remarks`}>
+              <div className={styles.reviewerRemarksByContainer}>
+                {loResource?.showChecklistComment && (
+                  <span className={styles.reviewerRemarksContainer}>
+                    {GetTranslation('alm.module.reviewerRemarks')}
+                  </span>
+                )}
+                {loResource?.showChecklistComment &&
+                loResource?.showReviewerNameToLearner &&
+                reviewerName
+                  ? ' '
+                  : null}
+                {loResource?.showReviewerNameToLearner &&
+                  reviewerName &&
+                  (loResource?.showChecklistComment ? (
+                    <span className={styles.reviewerRemarksBy}>
+                      {GetTranslationsReplaced('alm.module.reviewerRemarks.by', {
+                        name: reviewerName,
+                        date: '',
+                      })}
+                    </span>
+                  ) : (
+                    <span className={`${styles.reviewerRemarksBy} ${styles.reviewerOnlyBold}`}>
+                      {GetTranslationsReplaced('alm.module.reviewerRemarks.by.only', {
+                        name: reviewerName,
+                        date: '',
+                      })}
+                    </span>
+                  ))}
+              </div>
+              {loResource?.showChecklistComment && loResource?.checklistComment && (
+                <div className={styles.reviewerCommentContainer}>{loResource.checklistComment}</div>
+              )}
+            </div>
+          ) : null}
         </div>
       </div>
     </>

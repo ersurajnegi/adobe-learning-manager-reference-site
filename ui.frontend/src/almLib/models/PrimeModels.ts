@@ -564,6 +564,10 @@ export interface PrimeLearningObjectResource {
   isChecklistMandatory: boolean;
   isExpiredSubmission?: boolean;
   vcHostingSystem: string;
+  checklistComment?: string;
+  showChecklistComment?: boolean;
+  showReviewerNameToLearner?: boolean;
+  checklistReviewedBy?: PrimeUser;
 }
 
 export interface PrimeSessionRecordingInfo {

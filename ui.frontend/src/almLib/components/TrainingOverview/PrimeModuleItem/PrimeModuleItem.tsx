@@ -280,7 +280,7 @@ const PrimeModuleItem: React.FC<{
 
   const hasSessionDetails = resource.dateStart && resource.completionDeadline ? true : false;
   // With jsonAPIAdapter normalizing relationship ids, this will be a proxied PrimeUser
-  const reviewerName = (loResource as any)?.checklistReviewedBy?.name ?? '';
+  const reviewerName = loResource.checklistReviewedBy?.name ?? '';
   const [attemptsDone, setAttemptsDone] = useState(
     loResource.learnerAttemptInfo?.attemptsFinishedCount as number
   );

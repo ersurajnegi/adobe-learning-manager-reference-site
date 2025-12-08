@@ -450,20 +450,18 @@ class ALMCustomHooks implements ICustomHooks {
         item => item.value === COMPLETED_VIA_ALTERNATE
       );
 
-      if (!notEnrolledFilterExists) {
+      if (!completedViaAlternateExists) {
         learnerStateList.push({
-          value: 'notenrolled',
-          label: 'alm.catalog.filter.notenrolled',
+          value: COMPLETED_VIA_ALTERNATE,
+          label: 'alm.catalog.filter.completedViaAlternate',
           checked: false,
         });
       }
 
-      if (!completedViaAlternateExists) {
-        // Insert after 'completed' filter (index 2) to maintain order
-        const completedIndex = learnerStateList.findIndex(item => item.value === 'completed');
-        learnerStateList.splice(completedIndex + 1, 0, {
-          value: COMPLETED_VIA_ALTERNATE,
-          label: 'alm.catalog.filter.completedViaAlternate',
+      if (!notEnrolledFilterExists) {
+        learnerStateList.push({
+          value: 'notenrolled',
+          label: 'alm.catalog.filter.notenrolled',
           checked: false,
         });
       }

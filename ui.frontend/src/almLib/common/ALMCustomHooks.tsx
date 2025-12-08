@@ -441,8 +441,9 @@ class ALMCustomHooks implements ICustomHooks {
     const learnerStateList = defaultFiltersState.learnerState.list || [];
 
     if (isMyLearning) {
+      const excludedFilters = [NOT_ENROLLED, COMPLETED_VIA_ALTERNATE];
       defaultFiltersState.learnerState.list = learnerStateList.filter(
-        item => item.value !== NOT_ENROLLED && item.value !== COMPLETED_VIA_ALTERNATE
+        item => !excludedFilters.includes(item.value as string)
       );
     } else {
       const notEnrolledFilterExists = learnerStateList.some(item => item.value === NOT_ENROLLED);

@@ -537,3 +537,27 @@ a.details {
   white-space: nowrap;
   max-width: 250px;
 }
+
+.normalWeight {
+  font-weight: var(--prime-font-weight-400);
+}
+
+.reviewerRemarksContainer {
+  font-weight: bold;
+}
+
+.reviewerCommentContainer {
+  padding: 12px;
+  font-size: 12px;
+  border-left: 2px solid #b3b3b3;
+  background: #f8f8f8;
+}
+.reviewerRemarksByContainer {
+  margin: 12px 0px;
+  display: inline-flex;
+  gap: 4px;
+}
+
+.reviewerOnlyBold {
+  font-weight: 700;
+}

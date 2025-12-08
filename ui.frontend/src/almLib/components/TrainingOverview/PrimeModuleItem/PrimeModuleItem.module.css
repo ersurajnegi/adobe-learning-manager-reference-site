@@ -548,9 +548,9 @@ a.details {
 
 .reviewerCommentContainer {
   padding: 12px;
-  font-size: 12px;
-  border-left: 2px solid #b3b3b3;
-  background: #f8f8f8;
+  font-size: var(--prime-font-size-12);
+  border-left: 2px solid var(--prime-color-darkgray);
+  background: var(--prime-color-background);
 }
 .reviewerRemarksByContainer {
   margin: 12px 0px;
@@ -559,5 +559,5 @@ a.details {
 }
 
 .reviewerOnlyBold {
-  font-weight: 700;
+  font-weight: var(--prime-font-weight-700);
 }

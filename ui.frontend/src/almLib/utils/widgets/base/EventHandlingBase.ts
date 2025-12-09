@@ -172,17 +172,11 @@ export async function SendLinkEvent(refLink_lxpv: string | null) {
   }
 }
 export function SendMessageToParent(msg: any, target: string) {
-  //TODO:r do we have to secure it?
-  let wndToUse = getWindowObject();
-  // if (target == 'top') {
-  //   wndToUse = wndToUse.top;
-  // }
-  if (wndToUse) {
-    console.log('sending message', msg);
-    wndToUse.postMessage(msg, '*');
-  } else {
-    console.log('cant send message', msg);
-  }
+  const wnd = getWindowObject();
+  // If we're in an iframe, send to parent; otherwise send to self
+  const targetWindow = wnd.parent !== wnd ? wnd.parent : wnd;
+  console.log('sending message', msg);
+  targetWindow.postMessage(msg, '*');
 }
 
 export function SendDimensionsToParent(dimensions: Dimensions | undefined) {

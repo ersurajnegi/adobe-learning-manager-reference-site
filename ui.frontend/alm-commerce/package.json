@@ -2,6 +2,9 @@
   "name": "alm-commerce",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=18.20.8 <19"
+  },
   "dependencies": {
     "@adobe/react-spectrum": "^3.16.5",
     "@apollo/client": "^3.5.10",

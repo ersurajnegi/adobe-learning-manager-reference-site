@@ -1052,13 +1052,14 @@ const isWidgetValid = (widgetId: string, widgets: WidgetMap): boolean => {
   }
   return Object.values(widgets).some(widget => widget.id === widgetId);
 };
-const dispatchALMConfigEvent = async (): Promise<void> => {
+const dispatchALMConfigEvent = async (widgetId: string): Promise<void> => {
   const userResponse = await getALMUser();
   const userId = userResponse?.user?.id;
   const accountId = userResponse?.user?.account?.id;
   const { nativeExtensionToken, primeApiURL, locale } = getALMConfig();
   const configEvent = new CustomEvent(PrimeEvent.ALM_EB_SENT_CONFIG, {
     detail: {
+      ALM_WidgetId: widgetId,
       ALM_token: nativeExtensionToken,
       ALM_primeApiUrl: primeApiURL,
       ALM_locale: locale,
@@ -1076,7 +1077,7 @@ export const setupALMConfigEventListener = (widgets: WidgetMap): (() => void) =>
     if (!isWidgetValid(widgetId, widgets)) {
       return;
     }
-    dispatchALMConfigEvent();
+    dispatchALMConfigEvent(widgetId);
   };
 
   document.addEventListener(PrimeEvent.ALM_EB_GET_CONFIG, handleGetConfigRequest as EventListener);

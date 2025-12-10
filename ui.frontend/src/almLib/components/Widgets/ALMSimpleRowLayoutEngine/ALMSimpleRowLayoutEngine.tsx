@@ -24,8 +24,8 @@ const ALMSimpleRowLayoutEngine: React.FC<{
   useEffect(() => {
     const debouncedSendSkipLinksData = debounce(sendSkipLinksData, 5000);
     document.addEventListener(PrimeEvent.WIDGETS_TO_RENDER, debouncedSendSkipLinksData);
-    //emitting event for the first time to send the skip links data
-    debouncedSendSkipLinksData();
+    // Send skip links immediately on mount so Tab key works right after page load
+    sendSkipLinksData();
     return () => {
       document.removeEventListener(PrimeEvent.WIDGETS_TO_RENDER, debouncedSendSkipLinksData);
     };

@@ -25,7 +25,7 @@ import AkamaiCustomHooksInstance from './AkamaiCustomHooks';
 import { default as ALMCustomHooksInstance, DEFAULT_PAGE_LIMIT } from './ALMCustomHooks';
 import APIServiceInstance from './APIService';
 import ICustomHooks from './ICustomHooks';
-import { PrimeCatalog, PrimeUserBadge } from '../models';
+import { PrimeCatalog, PrimeUserBadge, JsonApiResponse } from '../models';
 import { defaultCartValues } from '../utils/lo-utils';
 
 interface ISortMap {
@@ -147,6 +147,22 @@ class ESCustomHooks implements ICustomHooks {
   async getTrainingInstanceSummary(trainingId: string, instanceId: string) {
     if (isUserLoggedIn()) {
       return ALMCustomHooksInstance.getTrainingInstanceSummary(trainingId, instanceId);
+    }
+
+    let response: any = await RestAdapter.get({
+      url: `${this.esBaseUrl}/loSummary?loId=${trainingId}`,
+      headers,
+    });
+    response = JSON.parse(response);
+    const results = response.results;
+    if (results.length > 0) {
+      const instanceIdPart = instanceId.split('_')[1];
+      const loInstanceSummary = results.filter((result: any) => result.instanceId === instanceIdPart)[0];
+      if (loInstanceSummary) {
+        return {
+          loInstanceSummary: loInstanceSummary,
+        } as JsonApiResponse;
+      }
     }
     return null;
   }

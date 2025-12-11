@@ -28,8 +28,6 @@ const UserContext = createContext<UserContextValue | undefined>(undefined);
  * 
  * @param props - Provider configuration
  * @param props.children - Child components to render
- * @param props.initialUser - Initial user data (for NL experience)
- * @param props.shouldFetchUser - Whether to fetch user data on mount
  */
 const Provider = ({ children }: UserContextProviderProps) => {
   const [user, setUser] = useState<PrimeUser>({} as PrimeUser);

@@ -141,6 +141,7 @@ export const useTrainingPage = (
   const isCertification =
     training?.loType === CERTIFICATION || trainingId.includes('certification');
   const isCourse = training?.loType === COURSE;
+  const isUserLoggedIn = getALMObject().isPrimeUserLoggedIn();
 
   const setSelectedInstanceInfo = useCallback(
     (
@@ -986,6 +987,12 @@ export const useTrainingPage = (
   const getRelatedLoList = useCallback(
     async (type: string, limit = 3) => {
       try {
+        if (!isUserLoggedIn) {
+          return {
+            list: null,
+            count: 0,
+          };
+        }
         let url = '';
         const params: QueryParams = {};
         params['limit'] = limit;
@@ -1122,7 +1129,18 @@ export const useTrainingPage = (
   useEffect(() => {
     isCourse && getIfCourseIsEnrollable();
   }, [trainingId, isCourse]);
+
+
+  const setEnrollmentMetaForGuest = useCallback(() => {
+    setIsCourseEnrollable(true);
+    setIsCourseEnrolled(false);
+  }, []);
+
   const getIfCourseIsEnrollable = useCallback(async () => {
+    if (!isUserLoggedIn) {
+      setEnrollmentMetaForGuest();
+      return;
+    }
     try {
       const url = `${baseApiUrl}learningObjects/${trainingId}/enrollmentMeta`;
       const response = await RestAdapter.get({
@@ -1135,7 +1153,7 @@ export const useTrainingPage = (
     } catch (e) {
       console.log(e);
     }
-  }, [trainingId]);
+  }, [trainingId, setEnrollmentMetaForGuest, isUserLoggedIn]);
 
   const discussionUtils = {
     discussions,

@@ -50,12 +50,12 @@ const ALMCustomPage: React.FC<ALMCustomPageProps> = ({
 
   useEffect(() => {
     const pageTitle =
-      getPreferredLocalizedMetadata(pageData.localizedMetadata!, user?.locale) || {};
+      getPreferredLocalizedMetadata(pageData.localizedMetadata!, user?.uiLocale) || {};
     SendMessageToParent(
       { type: PrimeEvent.ALM_PAGE_TITLE_UPDATE, title: pageTitle.name },
       GetPrimeEmitEventLinks()
     );
-  }, [pageData.localizedMetadata, user?.locale]);
+  }, [pageData.localizedMetadata, user?.uiLocale]);
 
   useEffect(() => {
     const cleanupConfig = setupALMConfigEventListener(pageConfig.widgets || {});

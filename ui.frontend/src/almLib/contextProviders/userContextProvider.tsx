@@ -7,8 +7,8 @@ import { PrimeEvent } from '../utils/widgets/common';
  * User context value interface
  */
 interface UserContextValue {
-  user: PrimeUser | null;
-  setUser: (user: PrimeUser | null) => void;
+  user: PrimeUser;
+  setUser: (user: PrimeUser) => void;
 }
 
 /**
@@ -16,8 +16,6 @@ interface UserContextValue {
  */
 interface UserContextProviderProps {
   children: ReactNode;
-  initialUser?: PrimeUser | null;
-  shouldFetchUser?: boolean;
 }
 
 /**
@@ -33,12 +31,8 @@ const UserContext = createContext<UserContextValue | undefined>(undefined);
  * @param props.initialUser - Initial user data (for NL experience)
  * @param props.shouldFetchUser - Whether to fetch user data on mount
  */
-const Provider = ({
-  children,
-  initialUser = null,
-  shouldFetchUser = true,
-}: UserContextProviderProps) => {
-  const [user, setUser] = useState<PrimeUser | null>(initialUser);
+const Provider = ({ children }: UserContextProviderProps) => {
+  const [user, setUser] = useState<PrimeUser>({} as PrimeUser);
 
   /**
    * Updates user profile when ALM_USER_PROFILE_UPDATED event is triggered
@@ -53,14 +47,12 @@ const Provider = ({
 
   // Fetch user data on mount if needed
   useEffect(() => {
-    if (initialUser === null && shouldFetchUser) {
       (async () => {
         const response = await getALMUser();
         const fetchedUser = response?.user;
-        setUser(fetchedUser || null);
-      })();
-    }
-  }, [initialUser, shouldFetchUser]);
+      setUser(fetchedUser || {} as PrimeUser);
+    })();
+  }, []);
 
   // Listen for user profile update events
   useEffect(() => {
@@ -71,7 +63,7 @@ const Provider = ({
   }, [updateUser]);
 
   // Check if user account details are available for NL experience, or wait for user in logged-in apps
-  const nlAccountLoaded = initialUser?.account?.id;
+  const nlAccountLoaded = user?.account?.id;
   const shouldRenderChildren = nlAccountLoaded || user?.id;
 
   // Memoize context value to prevent unnecessary re-renders of consumers

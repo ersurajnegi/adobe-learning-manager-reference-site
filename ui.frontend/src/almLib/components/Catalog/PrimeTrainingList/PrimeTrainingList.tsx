@@ -238,7 +238,7 @@ const PrimeTrainingList: React.FC<{
       });
     }
     return (
-      <button className={styles.exploreButton} onClick={handleNavigation} title={buttonText}>
+      <button className={styles.exploreButton} onClick={cardClickHandler} title={buttonText}>
         {buttonText}
       </button>
     );
@@ -329,10 +329,6 @@ const PrimeTrainingList: React.FC<{
         <span className={`${styles.rating} ${styles.effectiveness}`}>{uiLabel}</span>
       </a>
     );
-  };
-  const handleNavigation = () => {
-    // eslint-disable-next-line @typescript-eslint/no-unused-expressions
-    guest ? navigateToLogin(signUpURL, training.id, almDomain) : cardClickHandler();
   };
 
   const showDownloadButtonForJobAid = useMemo(() => {
@@ -478,7 +474,7 @@ const PrimeTrainingList: React.FC<{
       return;
     }
     event.preventDefault();
-    type === JOBAID ? exploreClickHandler() : handleNavigation();
+    type === JOBAID ? exploreClickHandler() : cardClickHandler();
   };
 
   const publishedDateLabel = publishedDate.translationKey

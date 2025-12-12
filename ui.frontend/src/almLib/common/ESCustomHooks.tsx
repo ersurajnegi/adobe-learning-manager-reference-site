@@ -45,6 +45,14 @@ class ESCustomHooks implements ICustomHooks {
   primeCdnTrainingBaseEndpoint = this.almConfig.primeCdnTrainingBaseEndpoint;
   esBaseUrl = this.almConfig.esBaseUrl;
   almCdnBaseUrl = this.almConfig.almCdnBaseUrl;
+
+  setConfigUrls(): void {
+    this.almConfig = getALMConfig();
+    this.primeCdnTrainingBaseEndpoint = this.almConfig.primeCdnTrainingBaseEndpoint;
+    this.esBaseUrl = this.almConfig.esBaseUrl;
+    this.almCdnBaseUrl = this.almConfig.almCdnBaseUrl;
+  }
+  
   async getTrainings(
     filterState: CatalogFilterState,
     sort: string,

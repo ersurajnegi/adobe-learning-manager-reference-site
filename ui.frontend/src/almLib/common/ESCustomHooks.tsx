@@ -148,22 +148,6 @@ class ESCustomHooks implements ICustomHooks {
     if (isUserLoggedIn()) {
       return ALMCustomHooksInstance.getTrainingInstanceSummary(trainingId, instanceId);
     }
-
-    let response: any = await RestAdapter.get({
-      url: `${this.esBaseUrl}/loSummary?loId=${trainingId}`,
-      headers,
-    });
-    response = JSON.parse(response);
-    const results = response.results;
-    if (results.length > 0) {
-      const instanceIdPart = instanceId.split('_')[1];
-      const loInstanceSummary = results.filter((result: any) => result.instanceId === instanceIdPart)[0];
-      if (loInstanceSummary) {
-        return {
-          loInstanceSummary: loInstanceSummary,
-        } as JsonApiResponse;
-      }
-    }
     return null;
   }
   async enrollToTraining(params: QueryParams = {}, headers: Record<string, string> = {}) {

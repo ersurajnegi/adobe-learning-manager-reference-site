@@ -319,9 +319,10 @@ export const useFilter = (props?: any) => {
   };
 
   const getUserSkills = async (isMyLearning: boolean) => {
+    const isPrimeUserLoggedIn = getALMObject().isPrimeUserLoggedIn();
     const catalogAttributes = getALMAttribute('catalogAttributes') || {};
     let userSkills: string[] | null = [];
-    if (catalogAttributes?.skillName && !isMyLearning) {
+    if (catalogAttributes?.skillName && !isMyLearning && isPrimeUserLoggedIn) {
       userSkills = await userSkillsList();
     }
     return userSkills;

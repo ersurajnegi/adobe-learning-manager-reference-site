@@ -107,6 +107,108 @@ img {
   color: var(--prime-color-neutral-1);
 }
 
+.alternateLoContainer {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  width: 990px;
+  margin: 0 auto;
+  margin-top: 2rem;
+  background-color: #0080000d;
+  border: 1px solid var(--prime-success-color);
+  border-radius: 8px;
+  padding: 16px;
+  gap: 16px;
+}
+.alternateLoHeader {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.alternateLoIcon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.alternateLoTitle {
+  font-size: var(--prime-font-size-16);
+  font-weight: var(--prime-font-weight-700);
+  color: var(--prime-success-color);
+}
+
+.alternateLoBody {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.alternateLoDescription {
+  font-size: var(--prime-font-size-14);
+  color: var(--prime-color-text);
+  line-height: 1.5;
+}
+
+.alternateLoLink {
+  color: var(--prime-color-link);
+  text-decoration: none;
+  width: fit-content;
+}
+
+.alternateLoSectionIcon svg {
+  flex-shrink: 0;
+  transition:
+    width 0.3s ease-in-out,
+    height 0.3s ease-in-out;
+}
+
+.alternateLoSectionIcon.collapsed svg {
+  width: 154px;
+  height: 113px;
+}
+
+.alternateLoSectionIcon.expanded svg {
+  width: 228px;
+  height: 167px;
+}
+
+.moreInfoButton {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: var(--prime-font-size-14);
+  color: var(--prime-color-link);
+  text-decoration: underline;
+  cursor: pointer;
+  text-align: left;
+  margin-top: 12px;
+}
+
+.moreInfoText {
+  font-size: var(--prime-font-size-12);
+  color: var(--prime-color-text);
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  transition: none;
+}
+
+.moreInfoText.collapsed {
+  max-height: 0;
+  opacity: 0;
+  padding: 0;
+}
+
+.moreInfoText.expanded {
+  max-height: 200px;
+  opacity: 1;
+  padding-top: 8px;
+  transition:
+    max-height 300ms ease-in-out,
+    opacity 300ms ease-in-out 150ms,
+    padding 300ms ease-in-out;
+}
+
 .mandatoryModule {
   background-size: contain;
   border-radius: 30px;

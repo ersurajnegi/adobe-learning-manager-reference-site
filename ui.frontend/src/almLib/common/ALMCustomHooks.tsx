@@ -37,6 +37,7 @@ import {
 import {
   ALM_LEARNER_ADD_TO_SEARCH,
   CERTIFICATION,
+  COMPLETED_VIA_ALTERNATE,
   FILTER,
   LEARNING_PROGRAM,
   LEVEL,
@@ -66,8 +67,7 @@ import { GetTranslation } from '../utils/translationService';
 import { updateSelectedCatalogs } from '../store/actions/catalog/action';
 
 export const DEFAULT_PAGE_LIMIT = 9;
-export const DEFUALT_LO_INCLUDE =
-  'instances,enrollment.loResourceGrades,skills.skillLevel.skill';
+export const DEFUALT_LO_INCLUDE = 'instances,enrollment.loResourceGrades,skills.skillLevel.skill';
 const DEFAULT_SEARCH_INCLUDE =
   'model.instances.loResources.resources,model.instances.badge,model.supplementaryResources,model.enrollment.loResourceGrades,model.skills.skillLevel.skill';
 const includeParams = 'products,roles,extensionOverrides,effectivenessData';
@@ -441,11 +441,23 @@ class ALMCustomHooks implements ICustomHooks {
     const learnerStateList = defaultFiltersState.learnerState.list || [];
 
     if (isMyLearning) {
+      const excludedFilters = [NOT_ENROLLED, COMPLETED_VIA_ALTERNATE];
       defaultFiltersState.learnerState.list = learnerStateList.filter(
-        item => item.value !== NOT_ENROLLED
+        item => !excludedFilters.includes(item.value as string)
       );
     } else {
       const notEnrolledFilterExists = learnerStateList.some(item => item.value === NOT_ENROLLED);
+      const completedViaAlternateExists = learnerStateList.some(
+        item => item.value === COMPLETED_VIA_ALTERNATE
+      );
+
+      if (!completedViaAlternateExists) {
+        learnerStateList.push({
+          value: COMPLETED_VIA_ALTERNATE,
+          label: 'alm.catalog.filter.completedViaAlternate',
+          checked: false,
+        });
+      }
 
       if (!notEnrolledFilterExists) {
         learnerStateList.push({

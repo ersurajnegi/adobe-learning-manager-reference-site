@@ -25,7 +25,7 @@ import AkamaiCustomHooksInstance from './AkamaiCustomHooks';
 import { default as ALMCustomHooksInstance, DEFAULT_PAGE_LIMIT } from './ALMCustomHooks';
 import APIServiceInstance from './APIService';
 import ICustomHooks from './ICustomHooks';
-import { PrimeCatalog, PrimeUserBadge, JsonApiResponse } from '../models';
+import { PrimeCatalog, PrimeUserBadge } from '../models';
 import { defaultCartValues } from '../utils/lo-utils';
 
 interface ISortMap {

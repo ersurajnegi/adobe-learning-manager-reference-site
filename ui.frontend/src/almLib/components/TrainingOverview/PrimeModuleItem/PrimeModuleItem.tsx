@@ -1344,14 +1344,14 @@ const PrimeModuleItem: React.FC<{
                     <span className={styles.reviewerRemarksBy}>
                       {GetTranslationsReplaced('alm.module.reviewerRemarks.by', {
                         name: reviewerName,
-                        date: '',
+                        date: GetFormattedDate(loResource?.submissionDate as string, locale),
                       })}
                     </span>
                   ) : (
                     <span className={`${styles.reviewerRemarksBy} ${styles.reviewerOnlyBold}`}>
                       {GetTranslationsReplaced('alm.module.reviewerRemarks.by.only', {
                         name: reviewerName,
-                        date: '',
+                        date: GetFormattedDate(loResource?.submissionDate as string, locale),
                       })}
                     </span>
                   ))}

@@ -571,6 +571,7 @@ export interface PrimeLearningObjectResource {
   showReviewerNameToLearner?: boolean;
   checklistReviewedBy?: PrimeUser;
   timeSlot: PrimeModuleAccessLimit;
+  submissionDate?:string;
 }
 
 export interface PrimeModuleAccessLimit {

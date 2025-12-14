@@ -83,4 +83,8 @@ export default interface ICustomHooks {
     training: PrimeLearningObject,
     trainingInstanceId: string
   ): Promise<JsonApiResponse | undefined>;
+  getCoursePathWidgetTrainings(
+    filters: WidgetTrainingFilters,
+    pagination: PaginationParams
+  ): Promise<{ trainings: PrimeLearningObject[]; next: string; meta?: any } | null>;
 }

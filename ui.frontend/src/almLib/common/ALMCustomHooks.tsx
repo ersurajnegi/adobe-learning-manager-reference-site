@@ -162,6 +162,81 @@ class ALMCustomHooks implements ICustomHooks {
       meta: parsedResponse.meta,
     };
   }
+
+  async getCoursePathWidgetTrainings(
+    filters: any,
+    pagination: any
+  ) {
+    const { loIds, source, sourceDetails, learnerState, sort } = filters;
+    const { cursor, offset, pageLimit } = pagination;
+
+    const params: QueryParams = {};
+    const body: QueryParams = {};
+
+    // Build request body filters
+    if (loIds && loIds.length > 0) {
+      body['ids'] = loIds;
+    } else {
+      if (source === 'PRODUCTS') {
+        body['filter.recommendationProducts'] = [
+          {
+            name: sourceDetails?.name,
+            levels: [],
+          },
+        ];
+      } else if (source === 'ROLES') {
+        body['filter.recommendationRoles'] = [
+          {
+            name: sourceDetails?.name,
+            levels: [],
+          },
+        ];
+      } else if (source === 'CATALOGS') {
+        const catalogIds = sourceDetails?.id as string[];
+        body['filter.catalogIds'] = [catalogIds];
+      }
+    }
+
+    // Apply standard filters
+    body['filter.loTypes'] = [COURSE, LEARNING_PROGRAM, CERTIFICATION, 'jobAid'];
+    body['filter.ignoreEnhancedLP'] = false;
+
+    // Apply learner state filter if provided
+    if (learnerState && learnerState.length > 0) {
+      body['filter.learnerState'] = learnerState;
+    }
+
+    // Set up params
+    params['enforcedFields[learningObject]'] = includeParams;
+    params['include'] = DEFUALT_LO_INCLUDE;
+    params['sort'] = sort;
+    params['page[limit]'] = pageLimit;
+
+    // Add pagination params
+    if (cursor) {
+      params['page[cursor]'] = cursor;
+    } else if (offset) {
+      params['page[offset]'] = offset;
+    }
+
+    const url = `${this.primeApiURL}learningObjects/query`;
+    const response = await RestAdapter.post({
+      url,
+      params,
+      body: JSON.stringify(body),
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/vnd.api+json;charset=UTF-8',
+      },
+    });
+
+    const parsedResponse = JsonApiParse(response);
+    return {
+      trainings: parsedResponse.learningObjectList || [],
+      next: parsedResponse.links?.next || '',
+      meta: parsedResponse.meta,
+    };
+  }
   async handleSearchRequest(
     searchText: string,
     snippetType: string,

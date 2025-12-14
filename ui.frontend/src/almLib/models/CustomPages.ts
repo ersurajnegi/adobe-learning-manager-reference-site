@@ -119,3 +119,27 @@ export interface CustomWidget {
   widgetRef: string;
   attributes: WidgetLayoutAttributes;
 }
+
+/**
+ * Filter parameters for widget training queries
+ */
+export interface WidgetTrainingFilters {
+  loIds?: string[];
+  source?: string;
+  sourceDetails?: {
+    name?: string;
+    id?: string | string[];
+  };
+  learnerState?: string[];
+  sort: string;
+}
+
+/**
+ * Pagination parameters for widget training queries
+ */
+export interface PaginationParams {
+  cursor?: string | null;
+  offset?: string | null;
+  pageLimit: number;
+  page?: number;
+}

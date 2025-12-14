@@ -548,13 +548,6 @@ export const useTrainingPage = (
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [trainingInstance]);
 
-  useEffect(() => {
-    if (training?.loType === COURSE && trainingInstance?.enrollment && !shouldSkipLOCalls) {
-      getNotes();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [trainingId, trainingInstance, refreshNotes]);
-
   const launchPlayerHandler = useCallback(
     async ({
       id,
@@ -1198,6 +1191,7 @@ export const useTrainingPage = (
     trainingOverviewAttributes,
     flexLpEnrollHandler,
     notes,
+    getNotes,
     relatedCourses,
     relatedLPs,
     sourceAlternateLOs,

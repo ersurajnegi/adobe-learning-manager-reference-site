@@ -38,7 +38,7 @@ import { PrimeNoteList } from '../PrimeNoteList';
 import styles from './PrimeCourseOverview.module.css';
 import EmailOutline from '@spectrum-icons/workflow/EmailOutline';
 import { DOWNLOAD_ICON_ROUNDED } from '../../../utils/inline_svg';
-import { Content, InlineAlert, Key } from '@adobe/react-spectrum';
+import { Content, InlineAlert } from '@adobe/react-spectrum';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
 import { GetTranslationsReplaced } from '../../../utils/translationService';
 import { PrimeDiscussionList } from '../PrimeDiscussionList';

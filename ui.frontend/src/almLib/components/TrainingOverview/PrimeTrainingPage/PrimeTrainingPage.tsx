@@ -189,6 +189,7 @@ const PrimeTrainingPage = (props: any) => {
     isCourseEnrolled,
     discussionUtils,
     courseInstanceMap,
+    getNotes
   } = useTrainingPage(trainingId, trainingInstanceId);
 
   const {
@@ -1165,6 +1166,7 @@ const PrimeTrainingPage = (props: any) => {
                   isRootLoCompleted={isRootLoCompleted}
                   setEnrollViaModuleClick={setEnrollViaModuleClick}
                   discussionUtils={discussionUtils}
+                  getNotes={getNotes}
                 />
               )}
               {loType === CERTIFICATION && (

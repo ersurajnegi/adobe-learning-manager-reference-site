@@ -316,6 +316,57 @@ class ESCustomHooks implements ICustomHooks {
     return;
   }
 
+  async getCoursePathWidgetTrainings(
+    filters: any,
+    pagination: any
+  ) {
+    if (isUserLoggedIn()) {
+      return ALMCustomHooksInstance.getCoursePathWidgetTrainings(filters, pagination);
+    }
+
+    // For non-logged-in mode, only support loIds filtering initially
+    const { loIds } = filters;
+    const { page = 0, pageLimit } = pagination;
+
+    if (!this.esBaseUrl) {
+      this.setConfigUrls();
+    }
+
+    // Build ES query request object
+    const requestObject: any = {
+      query: '',
+      sort: {
+        name: 'publishDate',
+        order: 'desc',
+      },
+      lang: [this.almConfig.locale || 'en-US'],
+      filters: {
+        terms: {},
+        range: {},
+      },
+    };
+
+    // Add loId filter if provided
+    if (loIds && loIds.length > 0) {
+      requestObject.filters.terms.loId = loIds;
+    }
+
+    const response: any = await RestAdapter.post({
+      url: `${this.esBaseUrl}/search?page=${page}&size=${pageLimit}`,
+      method: 'POST',
+      headers,
+      body: JSON.stringify(requestObject),
+    });
+
+    const parsedResponse = JSON.parse(response);
+    const results = parseESResponse(parsedResponse.results);
+
+    return {
+      trainings: results || [],
+      next: parsedResponse.next || '',
+      meta: {},
+    };
+  }
 }
 
 const ESCustomHooksInstance = new ESCustomHooks();

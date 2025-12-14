@@ -302,7 +302,7 @@ const PrimeCourseOverview: React.FC<{
       setIsMoreDiscussionLoading(false);
     }
   };
-const tabSelectionChangeHandler = (key: string) => {
+const tabSelectionChangeHandler = (key: any) => {
   if (key === 'Discussion') {
     getDiscussionList();
   } else if (key === 'Notes') {

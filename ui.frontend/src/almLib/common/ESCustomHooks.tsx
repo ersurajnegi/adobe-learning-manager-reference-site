@@ -25,7 +25,7 @@ import AkamaiCustomHooksInstance from './AkamaiCustomHooks';
 import { default as ALMCustomHooksInstance, DEFAULT_PAGE_LIMIT } from './ALMCustomHooks';
 import APIServiceInstance from './APIService';
 import ICustomHooks from './ICustomHooks';
-import { PrimeCatalog, PrimeUserBadge } from '../models';
+import { PrimeCatalog, PrimeUserBadge, PrimeLearningObject } from '../models';
 import { defaultCartValues } from '../utils/lo-utils';
 
 interface ISortMap {
@@ -309,6 +309,13 @@ class ESCustomHooks implements ICustomHooks {
     }
     return null;
   }
+  async fetchCourseInstanceMapping(training: PrimeLearningObject, trainingInstanceId: string) {
+    if (isUserLoggedIn()) {
+      return ALMCustomHooksInstance.fetchCourseInstanceMapping(training, trainingInstanceId);
+    }
+    return;
+  }
+
 }
 
 const ESCustomHooksInstance = new ESCustomHooks();

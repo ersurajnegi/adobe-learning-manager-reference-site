@@ -46,6 +46,7 @@ import {
   ROLE,
   COURSE,
   API_REQUEST_CANCEL_TOKEN,
+  INCLUDE_SUBLO_INSTANCES,
 } from '../utils/constants';
 import { getDefaultFiltersState, updateFilterList } from '../utils/filters';
 import {
@@ -704,6 +705,24 @@ class ALMCustomHooks implements ICustomHooks {
     } catch (e) {
       console.log(e);
     }
+  }
+  async fetchCourseInstanceMapping(training: PrimeLearningObject, trainingInstanceId: string) {
+    try {
+      const params: QueryParams = { include: INCLUDE_SUBLO_INSTANCES };
+      const headers = { 'content-type': 'application/json' };
+      const response = await RestAdapter.ajax({
+        url: `${this.primeApiURL}learningObjects/${training.id}/instances/${trainingInstanceId}`,
+        method: 'GET',
+        headers,
+        params,
+      });
+      if (response) {
+        return JsonApiParse(response);
+      }
+    } catch (e) {
+      console.log(e);
+    }
+    return;
   }
 }
 

@@ -208,6 +208,23 @@ class ESCustomHooks implements ICustomHooks {
         checked: false,
       }));
       catalogList = updateFilterList(catalogList, queryParams, 'catalogs');
+
+      //generating the products list
+      let productsList: any[] = data.recommendationProducts?.map((item: any) => ({
+        value: item.id,
+        label: item.name,
+        checked: false,
+      }));
+      productsList = updateFilterList(productsList, queryParams, 'products');
+
+      //generating the roles list
+      let rolesList: any[] = data.recommendationRoles?.map((item: any) => ({
+        value: item.id,
+        label: item.name,
+        checked: false,
+      }));
+      rolesList = updateFilterList(rolesList, queryParams, 'roles');
+
       const defaultFiltersState: any = getDefaultFiltersState();
       defaultFiltersState['loTypes'].list = defaultFiltersState['loTypes'].list?.filter(
         (item: any) => item.value !== JOBAID
@@ -231,6 +248,18 @@ class ESCustomHooks implements ICustomHooks {
           ...defaultFiltersState.cities,
           list: citiesList,
         },
+        ...(productsList && {
+          products: {
+            ...defaultFiltersState.products,
+            list: productsList,
+          },
+        }),
+        ...(rolesList && {
+          roles: {
+            ...defaultFiltersState.roles,
+            list: rolesList,
+          },
+        }),
       };
     }
   }

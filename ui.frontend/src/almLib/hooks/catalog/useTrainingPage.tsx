@@ -10,7 +10,7 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
 import { useDispatch } from 'react-redux';
 import { AlertType } from '../../common/Alert/AlertDialog';
@@ -117,7 +117,6 @@ export const useTrainingPage = (
   const [lastPlayingLoResourceId, setLastPlayingLoResourceId] = useState('');
   const [lastPlayingCourseId, setLastPlayingCourseId] = useState('');
   const [lastPlayingCourseInstanceId, setLastPlayingCourseInstanceId] = useState('');
-  const [refreshNotes, setRefreshNotes] = useState(false);
   const [showMoreDiscussionLink, setShowMoreDiscussionLink] = useState('');
   const [refreshTraining, setRefreshTraining] = useState(false);
   const [enrollViaModuleClick, setEnrollViaModuleClick] = useState([] as any); // storing training id, instance id and module id
@@ -291,7 +290,7 @@ export const useTrainingPage = (
         if (!isSupplementaryLO) {
           //Refresh the training data
           setRefreshTraining(prevState => !prevState);
-          setRefreshNotes(prevState => !prevState);
+          getNotes();
         }
         if (response) {
           return response.learningObjectInstanceEnrollment;
@@ -335,7 +334,6 @@ export const useTrainingPage = (
         if (!isSupplementaryLO) {
           //Refresh the training data
           setRefreshTraining(prevState => !prevState);
-          setRefreshNotes(prevState => !prevState);
         }
         if (response) {
           return response.learningObjectInstanceEnrollment;
@@ -382,7 +380,6 @@ export const useTrainingPage = (
           headers: headers,
         });
         setRefreshTraining(prevState => !prevState);
-        setRefreshNotes(prevState => !prevState);
       } catch (error) {
         almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);
       }
@@ -554,7 +551,7 @@ export const useTrainingPage = (
     } = {}) => {
       const refreshTrainingandNotes = () => {
         setRefreshTraining(prevState => !prevState);
-        setRefreshNotes(prevState => !prevState);
+        getNotes();
       };
       const loId = id || trainingId;
       let loInstanceId = trainingInstanceId || instanceId || trainingInstance.id;
@@ -757,11 +754,11 @@ export const useTrainingPage = (
       try {
         await RestAdapter.ajax({
           url: `${baseApiUrl}learningObjects/${loId}/resources/${loResourceId.id}/note/${note.id}`,
-          method: 'PATCH',
+          method: 'PATCH',  
           body: JSON.stringify(body),
           headers: headers,
         });
-        setRefreshNotes(prevState => !prevState);
+        getNotes();
       } catch (e) {
         almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);
         console.log(e);
@@ -778,7 +775,7 @@ export const useTrainingPage = (
           method: 'DELETE',
           headers: headers,
         });
-        setRefreshNotes(prevState => !prevState);
+        getNotes();
       } catch (e) {
         almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);
         console.log(e);

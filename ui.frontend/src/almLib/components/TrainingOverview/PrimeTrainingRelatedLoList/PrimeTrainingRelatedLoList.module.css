@@ -33,7 +33,7 @@
   width: 100%;
   height: 100%;
   background-color: var(--prime-color-black);
-  z-index: 9998;
+  z-index: 999;
   opacity: 0.85;
 }
 
@@ -110,7 +110,6 @@
   bottom: auto !important;
   transform: translate(-50%, -50%) !important;
   margin: 0 !important;
-  z-index: 9999 !important;
 }
 
 /* Mobile - full width popup */

@@ -25,7 +25,7 @@ import AkamaiCustomHooksInstance from './AkamaiCustomHooks';
 import { default as ALMCustomHooksInstance, DEFAULT_PAGE_LIMIT } from './ALMCustomHooks';
 import APIServiceInstance from './APIService';
 import ICustomHooks from './ICustomHooks';
-import { PrimeCatalog, PrimeUserBadge, PrimeLearningObject } from '../models';
+import { PrimeCatalog, PrimeUserBadge, PrimeLearningObject, PaginationParams, WidgetTrainingFilters } from '../models';
 import { defaultCartValues } from '../utils/lo-utils';
 
 interface ISortMap {
@@ -346,8 +346,8 @@ class ESCustomHooks implements ICustomHooks {
   }
 
   async getCoursePathWidgetTrainings(
-    filters: any,
-    pagination: any
+    filters: WidgetTrainingFilters,
+    pagination: PaginationParams
   ) {
     if (isUserLoggedIn()) {
       return ALMCustomHooksInstance.getCoursePathWidgetTrainings(filters, pagination);

@@ -1152,3 +1152,69 @@ export const setupHTMLWidgetNavigationListener = (widgets: WidgetMap): (() => vo
     );
   };
 };
+
+const extractPaginationFromNextUrl = (
+  nextUrl: string,
+  currentCursorBased: boolean | undefined
+): {
+  cursorBased: boolean;
+  cursor: string | null;
+  offset: string | null;
+} | null => {
+  try {
+    const url = new URL(nextUrl);
+    const cursor = url.searchParams.get('page[cursor]');
+    const offset = url.searchParams.get('page[offset]');
+
+    const cursorBased = currentCursorBased !== undefined ? currentCursorBased : !!cursor;
+
+    return {
+      cursorBased,
+      cursor: cursorBased ? cursor : null,
+      offset: !cursorBased ? offset : null,
+    };
+  } catch (error) {
+    return null;
+  }
+};
+
+/**
+ * Calculate pagination state from API response
+ */
+export const calculatePaginationState = (
+  next: string,
+  isSelectedLoIds: boolean,
+  totalFetched: number,
+  pageLimit: number,
+  maxItemToFetch: number | undefined,
+  currentCursor: string | null,
+  currentOffset: string | null,
+  cursorBased: boolean | undefined
+) => {
+  const tempTotalFetched = totalFetched + pageLimit;
+  let tempFetchedAll = false;
+  let tempCurrentCursor = currentCursor;
+  let tempCurrentOffset = currentOffset;
+  let tempCursorBased = cursorBased;
+
+  if (!next || (maxItemToFetch && tempTotalFetched >= maxItemToFetch)) {
+    tempFetchedAll = !isSelectedLoIds;
+  } else {
+    const paginationInfo = extractPaginationFromNextUrl(next, cursorBased);
+    if (paginationInfo) {
+      tempCursorBased = paginationInfo.cursorBased;
+      tempCurrentCursor = paginationInfo.cursor;
+      tempCurrentOffset = paginationInfo.offset;
+    } else {
+      tempFetchedAll = true;
+    }
+  }
+
+  return {
+    totalFetched: tempTotalFetched,
+    fetchedAll: tempFetchedAll,
+    currentCursor: tempCurrentCursor,
+    currentOffset: tempCurrentOffset,
+    cursorBased: tempCursorBased,
+  };
+};

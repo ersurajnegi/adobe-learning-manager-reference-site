@@ -16,7 +16,6 @@ import { useCallback, useState } from 'react';
 
 import { Widget, WidgetType } from '../../utils/widgets/common';
 import { CoursesAndPathWidgetAttributes, PrimeLearningObject } from '../../models';
-import { JsonApiParse } from '../../utils/jsonAPIAdapter';
 
 import { getALMConfig } from '../../utils/global';
 import { IRestAdapterAjaxOptions, QueryParams, RestAdapter } from '../../utils/restAdapter';
@@ -29,13 +28,13 @@ import {
   updateLOBookmark,
 } from '../../components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper';
 import {
-  LO_TYPES,
   SORT_DATE_ENROLLED_PARAM,
   SORT_MOST_RECOMMENDED_PARAM,
   WIDGET_SOURCE,
 } from '../../utils/constants';
 import { DEFUALT_LO_INCLUDE } from '../../common/ALMCustomHooks';
 import APIServiceInstance from '../../common/APIService';
+import { calculatePaginationState } from '../../utils/widgets/utils';
 
 export const useCoursePathWidget = (widget: Widget) => {
   const [state, setState] = useState({
@@ -79,6 +78,14 @@ export const useCoursePathWidget = (widget: Widget) => {
     setState(prevState => ({ ...prevState, ...newState }));
   };
 
+  const handleFetchError = (isSelectedLoIds: boolean, error?: any) => {
+    if (error) {
+      console.log('Result fetching failed', error);
+    }
+    setState(prevState => ({ ...prevState, callFailed: true, fetchingData: false }));
+    parseResponseFromAPI({ trainings: [], next: '' }, isSelectedLoIds);
+  };
+
   const fetchMore = async (query: string = '') => {
     if (!hasMoreResults() || fetchingData) {
       return;
@@ -92,7 +99,7 @@ export const useCoursePathWidget = (widget: Widget) => {
 
     const { source, loIds } = widgetInfo;
     const sourceDetails = (widgetInfo as any).sourceDetails;
-    const isSelectedLoIds = loIds ? true : false;
+    const isSelectedLoIds = loIds && loIds.length > 0 ? true : false;
 
     // Prepare filter parameters
     let paginatedLoIds = undefined;
@@ -123,15 +130,10 @@ export const useCoursePathWidget = (widget: Widget) => {
       if (response) {
         parseResponseFromAPI(response, isSelectedLoIds);
       } else {
-        setState(prevState => ({ ...prevState, callFailed: true, fetchingData: false }));
-        const dummyResponse = { trainings: [], next: '' };
-        parseResponseFromAPI(dummyResponse, isSelectedLoIds);
+        handleFetchError(isSelectedLoIds);
       }
     } catch (reason) {
-      console.log('Result fetching failed', reason);
-      setState(prevState => ({ ...prevState, callFailed: true, fetchingData: false }));
-      const dummyResponse = { trainings: [], next: '' };
-      parseResponseFromAPI(dummyResponse, isSelectedLoIds);
+      handleFetchError(isSelectedLoIds, reason);
     }
   };
 
@@ -141,56 +143,45 @@ export const useCoursePathWidget = (widget: Widget) => {
   ) => {
     const { trainings, next } = response;
 
-    if (!trainings || (trainings.length === 0 && !isSelectedLoIds)) {
-      // If no data, increment call number and fetch more, then exit early
+    // Handle empty response
+    if (!trainings || trainings.length === 0) {
+      if (isSelectedLoIds) {
+        // For loIds case, try fetching next batch of IDs
+        setState(prevState => ({
+          ...prevState,
+          callNumber: prevState.callNumber + incrementCallNumber,
+        }));
+        fetchMore();
+        return;
+      }
+
+      // No loIds and no data means we've fetched everything
       setState(prevState => ({
         ...prevState,
-        callNumber: prevState.callNumber + incrementCallNumber,
+        fetchingData: false,
+        fetchedAll: true,
+        firstFetchDone: true,
       }));
-      fetchMore();
       return;
     }
 
-    // Continue with response processing
-    let tempTotalFetched = totalFetched + pageLimit;
-    let tempFetchedAll = fetchedAll;
-    let tempCurrentCursor = currentCursor;
-    let tempCurrentOffset = currentOffset;
-    let tempCursorBased = cursorBased;
+    // Calculate pagination state using helper function
+    const paginationState = calculatePaginationState(
+      next,
+      isSelectedLoIds,
+      totalFetched,
+      pageLimit,
+      maxItemToFetch,
+      currentCursor,
+      currentOffset,
+      cursorBased
+    );
 
-    if (!next || (maxItemToFetch && tempTotalFetched >= maxItemToFetch)) {
-      if (isSelectedLoIds) {
-        tempFetchedAll = false;
-      } else {
-        tempFetchedAll = true;
-      }
-    } else {
-      try {
-        const url = new URL(next);
-
-        if (tempCursorBased === undefined) {
-          tempCursorBased = url.searchParams.get('page[cursor]') ? true : false;
-        }
-
-        if (tempCursorBased) {
-          tempCurrentCursor = url.searchParams.get('page[cursor]');
-        } else {
-          tempCurrentOffset = url.searchParams.get('page[offset]')!;
-        }
-      } catch (error) {
-        // If next is not a valid URL, treat it as fetchedAll
-        tempFetchedAll = true;
-      }
-    }
-
+    // Update state with new data and pagination info
     setState(prevState => ({
       ...prevState,
       fetchingData: false,
-      totalFetched: tempTotalFetched,
-      fetchedAll: tempFetchedAll,
-      currentCursor: tempCurrentCursor,
-      currentOffset: tempCurrentOffset,
-      cursorBased: tempCursorBased,
+      ...paginationState,
       items: [...prevState.items, ...trainings] as PrimeLearningObject[],
       firstFetchDone: true,
       callNumber: prevState.callNumber + 1,

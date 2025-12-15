@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { createPortal } from 'react-dom';
+import { Portal } from '../../Portal';
 import { PrimeAccount, PrimeLearningObject } from '../../../models/PrimeModels';
 import styles from './PrimeTrainingRelatedLoList.module.css';
 import { PrimeTrainingRelatedLO } from '../PrimeTrainingRelatedLO';
@@ -94,57 +94,55 @@ const PrimeTrainingRelatedLoList: React.FC<{
       )}
 
       {/* Modal rendered via Portal to escape stacking context */}
-      {showModal &&
-        createPortal(
-          <>
-            {/* Modal Overlay */}
-            <div className={styles.modalOverlay} onClick={closeModal} />
+      {showModal && (
+        <Portal selector="body">
+          {/* Modal Overlay */}
+          <div className={styles.modalOverlay} onClick={closeModal} />
 
-            {/* Modal using ALMPopup */}
-            <ALMPopup
-              id="related-lo-modal"
-              direction="center"
-              isOpen={showModal}
-              onClose={closeModal}
-              dialogClass={styles.relatedLoModal}
-            >
-              <div className={styles.modalContainer}>
-                <div className={styles.modalHeader}>
-                  <span className={styles.modalTitle}>{trainingName}</span>
-                  <button className={styles.modalCloseButton} onClick={closeModal}>
-                    {CROSS_ICON()}
-                  </button>
-                </div>
-                <div className={styles.modalSubHeader}>
-                  {GetTranslationsReplaced(
-                    'text.alternateCoursesCount',
-                    { count: totalCount || 0 },
-                    true
-                  )}
-                </div>
-                <div className={styles.modalBody}>
-                  <ul className={styles.trainingListContainer}>
-                    {relatedLOs.map(lo => (
-                      <PrimeTrainingList
-                        training={lo}
-                        key={lo.id}
-                        account={account!}
-                        showRating={showRating(lo, account!)}
-                        showEffectivenessIndex={showEffectivenessIndex(lo, account!)}
-                      />
-                    ))}
-                  </ul>
-                  {isLoading && (
-                    <div className={styles.loaderContainer}>
-                      <ALMLoader />
-                    </div>
-                  )}
-                </div>
+          {/* Modal using ALMPopup */}
+          <ALMPopup
+            id="related-lo-modal"
+            direction="center"
+            isOpen={showModal}
+            onClose={closeModal}
+            dialogClass={styles.relatedLoModal}
+          >
+            <div className={styles.modalContainer}>
+              <div className={styles.modalHeader}>
+                <span className={styles.modalTitle}>{trainingName}</span>
+                <button className={styles.modalCloseButton} onClick={closeModal}>
+                  {CROSS_ICON()}
+                </button>
               </div>
-            </ALMPopup>
-          </>,
-          document.body
-        )}
+              <div className={styles.modalSubHeader}>
+                {GetTranslationsReplaced(
+                  'text.alternateCoursesCount',
+                  { count: totalCount || 0 },
+                  true
+                )}
+              </div>
+              <div className={styles.modalBody}>
+                <ul className={styles.trainingListContainer}>
+                  {relatedLOs.map(lo => (
+                    <PrimeTrainingList
+                      training={lo}
+                      key={lo.id}
+                      account={account!}
+                      showRating={showRating(lo, account!)}
+                      showEffectivenessIndex={showEffectivenessIndex(lo, account!)}
+                    />
+                  ))}
+                </ul>
+                {isLoading && (
+                  <div className={styles.loaderContainer}>
+                    <ALMLoader />
+                  </div>
+                )}
+              </div>
+            </div>
+          </ALMPopup>
+        </Portal>
+      )}
     </>
   );
 };

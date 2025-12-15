@@ -730,18 +730,9 @@ export const fetchCourseInstanceMapping = async (
   courseInstanceMap: { [key: string]: string } = {}
 ) => {
   try {
-    const params: QueryParams = { include: INCLUDE_SUBLO_INSTANCES };
-    const headers = { 'content-type': 'application/json' };
+    const parsedResponse = await APIServiceInstance.fetchCourseInstanceMapping(training, trainingInstanceId);
 
-    let response = await RestAdapter.ajax({
-      url: `${getALMConfig().primeApiURL}/learningObjects/${training.id}/instances/${trainingInstanceId}`,
-      method: 'GET',
-      headers,
-      params,
-    });
-
-    if (response) {
-      const parsedResponse = JsonApiParse(response);
+    if (parsedResponse) {
       const subLoInstances = parsedResponse?.learningObjectInstance?.subLoInstances;
       if (subLoInstances?.length) {
         const courseSubLOs = training.subLOs.flatMap(subLo =>

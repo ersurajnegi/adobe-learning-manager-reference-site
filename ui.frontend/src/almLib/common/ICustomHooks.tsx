@@ -9,7 +9,14 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { JsonApiResponse, PrimeCatalog, PrimeLearningObject, PrimeUserBadge } from '../models';
+import {
+  JsonApiResponse,
+  PrimeCatalog,
+  PrimeLearningObject,
+  PrimeUserBadge,
+  WidgetTrainingFilters,
+  PaginationParams,
+} from '../models';
 import { CatalogFilterState } from '../store/reducers/catalog';
 import { QueryParams } from '../utils/restAdapter';
 
@@ -72,4 +79,12 @@ export default interface ICustomHooks {
   postDiscussion(trainingId: string, body: Object): Promise<JsonApiResponse | undefined>;
   deleteDiscussion(loId: string, discussionPostId: string): Promise<unknown | null>;
   getCatalogsByIds(catalogIds: string[]): Promise<PrimeCatalog[] | null>;
+  fetchCourseInstanceMapping (
+    training: PrimeLearningObject,
+    trainingInstanceId: string
+  ): Promise<JsonApiResponse | undefined>;
+  getCoursePathWidgetTrainings(
+    filters: WidgetTrainingFilters,
+    pagination: PaginationParams
+  ): Promise<{ trainings: PrimeLearningObject[]; next: string; meta?: any } | null>;
 }

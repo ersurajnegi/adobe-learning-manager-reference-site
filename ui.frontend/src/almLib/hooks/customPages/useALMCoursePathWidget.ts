@@ -16,7 +16,6 @@ import { useCallback, useState } from 'react';
 
 import { Widget, WidgetType } from '../../utils/widgets/common';
 import { CoursesAndPathWidgetAttributes, PrimeLearningObject } from '../../models';
-import { JsonApiParse } from '../../utils/jsonAPIAdapter';
 
 import { getALMConfig } from '../../utils/global';
 import { IRestAdapterAjaxOptions, QueryParams, RestAdapter } from '../../utils/restAdapter';
@@ -29,12 +28,13 @@ import {
   updateLOBookmark,
 } from '../../components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper';
 import {
-  LO_TYPES,
   SORT_DATE_ENROLLED_PARAM,
   SORT_MOST_RECOMMENDED_PARAM,
   WIDGET_SOURCE,
 } from '../../utils/constants';
 import { DEFUALT_LO_INCLUDE } from '../../common/ALMCustomHooks';
+import APIServiceInstance from '../../common/APIService';
+import { calculatePaginationState } from '../../utils/widgets/utils';
 
 export const useCoursePathWidget = (widget: Widget) => {
   const [state, setState] = useState({
@@ -78,73 +78,12 @@ export const useCoursePathWidget = (widget: Widget) => {
     setState(prevState => ({ ...prevState, ...newState }));
   };
 
-  const getApiOptions = async (query: string, widget: any) => {
-    let params: QueryParams = {};
-    let body: QueryParams = {};
-    let maxItemToFetch = undefined;
-    let pageLimit = 10;
-    let method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE' = 'GET';
-    let endpoint = '/learningObjects/query';
-
-    const { source, sourceDetails, loIds } = widget?.attributes || {};
-
-    if (loIds && loIds.length > 0) {
-      const paginatedLoIds = loIds.slice(
-        pageLimit * callNumber,
-        pageLimit * callNumber + pageLimit
-      );
-      body['ids'] = paginatedLoIds;
-    } else {
-      if (source === WIDGET_SOURCE.PRODUCT_SOURCE) {
-        body['filter.recommendationProducts'] = [
-          {
-            name: sourceDetails.name,
-            levels: [],
-          },
-        ];
-      } else if (source === WIDGET_SOURCE.ROLE_SOURCE) {
-        body['filter.recommendationRoles'] = [
-          {
-            name: sourceDetails.name,
-            levels: [],
-          },
-        ];
-      } else if (source === WIDGET_SOURCE.CATALOG_SOURCE) {
-        const catalogIds = widget.attributes?.sourceDetails?.id as string[];
-        body['filter.catalogIds'] = [catalogIds];
-      }
+  const handleFetchError = (isSelectedLoIds: boolean, error?: any) => {
+    if (error) {
+      console.log('Result fetching failed', error);
     }
-    body['filter.loTypes'] = [
-      LO_TYPES.COURSE,
-      LO_TYPES.LEARNING_PROGRAM,
-      LO_TYPES.CERTIFICATION,
-      LO_TYPES.JOB_AID,
-    ];
-    body['filter.ignoreEnhancedLP'] = false;
-
-    params['enforcedFields[learningObject]'] =
-      'products,roles,extensionOverrides,effectivenessData';
-    params['include'] = DEFUALT_LO_INCLUDE;
-    let sortParam = SORT_MOST_RECOMMENDED_PARAM;
-
-    if (isMyLearningStrip) {
-      // For my learning strip, we want to sort by date enrolled
-      body['filter.learnerState'] = ['enrolled', 'started'];
-      sortParam = SORT_DATE_ENROLLED_PARAM;
-    }
-
-    params['sort'] = sortParam;
-
-    method = 'POST';
-
-    return {
-      url: `${getALMConfig().primeApiURL}${endpoint}`,
-      params: params,
-      body: JSON.stringify(body),
-      method,
-      pageLimit,
-      maxItemToFetch,
-    };
+    setState(prevState => ({ ...prevState, callFailed: true, fetchingData: false }));
+    parseResponseFromAPI({ trainings: [], next: '' }, isSelectedLoIds);
   };
 
   const fetchMore = async (query: string = '') => {
@@ -156,96 +95,95 @@ export const useCoursePathWidget = (widget: Widget) => {
       return;
     }
 
-    let apiOptions = await getApiOptions(query, widget);
-    let tempOptions = { ...options, ...apiOptions };
+    setState(prevState => ({ ...prevState, fetchingData: true }));
 
-    if (currentCursor) {
-      tempOptions.params['page[cursor]'] = currentCursor;
-    } else if (currentOffset) {
-      tempOptions.params['page[offset]'] = currentOffset;
+    const { source, loIds } = widgetInfo;
+    const sourceDetails = (widgetInfo as any).sourceDetails;
+    const isSelectedLoIds = loIds && loIds.length > 0 ? true : false;
+
+    // Prepare filter parameters
+    let paginatedLoIds = undefined;
+    if (loIds && loIds.length > 0) {
+      paginatedLoIds = loIds.slice(
+        pageLimit * callNumber,
+        pageLimit * callNumber + pageLimit
+      );
     }
 
-    tempOptions.params['page[limit]'] = tempOptions.pageLimit;
-    setState(prevState => ({ ...prevState, fetchingData: true }));
-    const isSelectedLoIds = widgetInfo?.loIds ? true : false; // check for loIds so to avoid fetching data again
+    const filters = {
+      loIds: paginatedLoIds,
+      source,
+      sourceDetails,
+      learnerState: isMyLearningStrip ? ['enrolled', 'started'] : undefined,
+      sort: isMyLearningStrip ? SORT_DATE_ENROLLED_PARAM : SORT_MOST_RECOMMENDED_PARAM,
+    };
 
-    let runningPromise;
-    setState(prevState => ({ ...prevState, fetchingData: true }));
-    runningPromise = RestAdapter.ajax({
-      ...tempOptions,
-      headers: { 'content-type': 'application/vnd.api+json' },
-    })
-      .then(response => {
-        parseResponse(response, tempOptions, isSelectedLoIds);
-      })
-      .catch(reason => {
-        console.log('Result fetching failed', reason);
-        setState(prevState => ({ ...prevState, callFailed: true, fetchingData: false }));
-        const dummyResponse = { data: [] };
-        parseResponse(dummyResponse, tempOptions, isSelectedLoIds);
-      });
+    const pagination = {
+      cursor: currentCursor,
+      offset: currentOffset,
+      pageLimit,
+      page: callNumber,
+    };
+
+    try {
+      const response = await APIServiceInstance.getCoursePathWidgetTrainings(filters, pagination);
+      if (response) {
+        parseResponseFromAPI(response, isSelectedLoIds);
+      } else {
+        handleFetchError(isSelectedLoIds);
+      }
+    } catch (reason) {
+      handleFetchError(isSelectedLoIds, reason);
+    }
   };
 
-  const parseResponse = (
-    response: any,
-    options: IRestAdapterAjaxOptions,
+  const parseResponseFromAPI = (
+    response: { trainings: PrimeLearningObject[]; next: string; meta?: any },
     isSelectedLoIds: boolean
   ) => {
-    const tempResponse = response ? JSON.parse(response) : undefined;
+    const { trainings, next } = response;
 
-    if (!tempResponse?.data && !isSelectedLoIds) {
-      // If no data, increment call number and fetch more, then exit early
+    // Handle empty response
+    if (!trainings || trainings.length === 0) {
+      if (isSelectedLoIds) {
+        // For loIds case, try fetching next batch of IDs
+        setState(prevState => ({
+          ...prevState,
+          callNumber: prevState.callNumber + incrementCallNumber,
+        }));
+        fetchMore();
+        return;
+      }
+
+      // No loIds and no data means we've fetched everything
       setState(prevState => ({
         ...prevState,
-        callNumber: prevState.callNumber + incrementCallNumber,
+        fetchingData: false,
+        fetchedAll: true,
+        firstFetchDone: true,
       }));
-      fetchMore();
       return;
     }
 
-    // Continue with response processing
-    const parsedResponse = JsonApiParse(JSON.stringify(tempResponse));
-    const links = parsedResponse.links;
-    const nextLink = links?.next;
-    let tempTotalFetched = totalFetched + pageLimit;
-    let tempFetchedAll = fetchedAll;
-    let tempCurrentCursor = currentCursor;
-    let tempCurrentOffset = currentOffset;
-    let tempCursorBased = cursorBased;
+    // Calculate pagination state using helper function
+    const paginationState = calculatePaginationState(
+      next,
+      isSelectedLoIds,
+      totalFetched,
+      pageLimit,
+      maxItemToFetch,
+      currentCursor,
+      currentOffset,
+      cursorBased
+    );
 
-    if (!nextLink || (maxItemToFetch && tempTotalFetched >= maxItemToFetch)) {
-      if (options?.body && JSON.parse(options.body).ids) {
-        tempFetchedAll = false;
-      } else {
-        tempFetchedAll = true;
-      }
-    } else {
-      const url = new URL(nextLink);
-
-      if (tempCursorBased === undefined) {
-        tempCursorBased = url.searchParams.get('page[cursor]') ? true : false;
-      }
-
-      if (tempCursorBased) {
-        tempCurrentCursor = url.searchParams.get('page[cursor]');
-      } else {
-        tempCurrentOffset = url.searchParams.get('page[offset]')!;
-      }
-    }
-
-    let items = parsedResponse.learningObjectList || [];
-
+    // Update state with new data and pagination info
     setState(prevState => ({
       ...prevState,
       fetchingData: false,
-      options: { ...options },
-      totalFetched: tempTotalFetched,
-      fetchedAll: tempFetchedAll,
-      currentCursor: tempCurrentCursor,
-      currentOffset: tempCurrentOffset,
-      cursorBased: tempCursorBased,
-      items: [...prevState.items, ...items] as PrimeLearningObject[],
-      firstFetchDone: !firstFetchDone || true,
+      ...paginationState,
+      items: [...prevState.items, ...trainings] as PrimeLearningObject[],
+      firstFetchDone: true,
       callNumber: prevState.callNumber + 1,
     }));
   };
@@ -311,7 +249,11 @@ export const useCoursePathWidget = (widget: Widget) => {
   };
 
   const enrollmentHandler = useCallback(
-    async (loId, loInstanceId, headers = {}): Promise<PrimeLearningObject | Error> => {
+    async (
+      loId: string,
+      loInstanceId: string,
+      headers: Record<string, string> = {}
+    ): Promise<PrimeLearningObject | Error> => {
       try {
         await enrollTraining(loId, loInstanceId, headers);
         return updateLearningObject(loId);

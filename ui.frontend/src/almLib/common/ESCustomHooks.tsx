@@ -353,8 +353,7 @@ class ESCustomHooks implements ICustomHooks {
       return ALMCustomHooksInstance.getCoursePathWidgetTrainings(filters, pagination);
     }
 
-    // For non-logged-in mode, only support loIds filtering initially
-    const { loIds } = filters;
+    const { loIds, source, sourceDetails } = filters;
     const { page = 0, pageLimit } = pagination;
 
     if (!this.esBaseUrl) {
@@ -375,9 +374,18 @@ class ESCustomHooks implements ICustomHooks {
       },
     };
 
-    // Add loId filter if provided
+    // Build filters - loIds takes precedence
     if (loIds && loIds.length > 0) {
       requestObject.filters.terms.loId = loIds;
+    } else {
+      // Apply source-based filtering when loIds is not provided
+      if (source === 'PRODUCTS' && sourceDetails?.name) {
+        requestObject.filters.terms.recommendationProductNames = [sourceDetails.name];
+      } else if (source === 'ROLES' && sourceDetails?.name) {
+        requestObject.filters.terms.recommendationRoleNames = [sourceDetails.name];
+      } else if (source === 'CATALOGS' && sourceDetails?.name) {
+        requestObject.filters.terms.catalogNames = [sourceDetails.name];
+      }
     }
 
     const response: any = await RestAdapter.post({

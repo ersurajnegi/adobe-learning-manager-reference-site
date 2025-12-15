@@ -11,12 +11,14 @@ governing permissions and limitations under the License.
 */
 import {
   MaxPrice,
+  PaginationParams,
   PrimeCatalog,
   PrimeLearningObject,
   PrimeUser,
   PrimeUserBadge,
   PRLCriteria,
   PRLCriteriaAttributes,
+  WidgetTrainingFilters,
 } from '..';
 import store from '../../store/APIStore';
 import { CatalogFilterState } from '../store/reducers/catalog';
@@ -47,6 +49,7 @@ import {
   COURSE,
   API_REQUEST_CANCEL_TOKEN,
   INCLUDE_SUBLO_INSTANCES,
+  WIDGET_SOURCE,
 } from '../utils/constants';
 import { getDefaultFiltersState, updateFilterList } from '../utils/filters';
 import {
@@ -164,8 +167,8 @@ class ALMCustomHooks implements ICustomHooks {
   }
 
   async getCoursePathWidgetTrainings(
-    filters: any,
-    pagination: any
+    filters: WidgetTrainingFilters,
+    pagination: PaginationParams
   ) {
     const { loIds, source, sourceDetails, learnerState, sort } = filters;
     const { cursor, offset, pageLimit } = pagination;
@@ -177,21 +180,21 @@ class ALMCustomHooks implements ICustomHooks {
     if (loIds && loIds.length > 0) {
       body['ids'] = loIds;
     } else {
-      if (source === 'PRODUCTS') {
+      if (source === WIDGET_SOURCE.PRODUCT_SOURCE) {
         body['filter.recommendationProducts'] = [
           {
             name: sourceDetails?.name,
             levels: [],
           },
         ];
-      } else if (source === 'ROLES') {
+      } else if (source === WIDGET_SOURCE.ROLE_SOURCE) {
         body['filter.recommendationRoles'] = [
           {
             name: sourceDetails?.name,
             levels: [],
           },
         ];
-      } else if (source === 'CATALOGS') {
+      } else if (source === WIDGET_SOURCE.CATALOG_SOURCE) {
         const catalogIds = sourceDetails?.id as string[];
         body['filter.catalogIds'] = [catalogIds];
       }

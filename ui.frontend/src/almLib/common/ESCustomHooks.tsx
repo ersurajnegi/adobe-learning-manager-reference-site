@@ -11,7 +11,7 @@ governing permissions and limitations under the License.
 */
 import { CatalogFilterState } from '../store/reducers/catalog';
 import { getRequestObjectForESApi } from '../utils/catalog';
-import { JOBAID } from '../utils/constants';
+import { JOBAID, WIDGET_SOURCE } from '../utils/constants';
 import { getDefaultFiltersState, updateFilterList } from '../utils/filters';
 import {
   getALMConfig,
@@ -379,11 +379,11 @@ class ESCustomHooks implements ICustomHooks {
       requestObject.filters.terms.loId = loIds;
     } else {
       // Apply source-based filtering when loIds is not provided
-      if (source === 'PRODUCTS' && sourceDetails?.name) {
+      if (source === WIDGET_SOURCE.PRODUCT_SOURCE && sourceDetails?.name) {
         requestObject.filters.terms.recommendationProductNames = [sourceDetails.name];
-      } else if (source === 'ROLES' && sourceDetails?.name) {
+      } else if (source === WIDGET_SOURCE.ROLE_SOURCE && sourceDetails?.name) {
         requestObject.filters.terms.recommendationRoleNames = [sourceDetails.name];
-      } else if (source === 'CATALOGS' && sourceDetails?.name) {
+      } else if (source === WIDGET_SOURCE.CATALOG_SOURCE && sourceDetails?.name) {
         requestObject.filters.terms.catalogNames = [sourceDetails.name];
       }
     }

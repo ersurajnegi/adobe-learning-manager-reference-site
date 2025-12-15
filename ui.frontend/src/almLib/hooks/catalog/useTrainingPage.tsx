@@ -122,7 +122,6 @@ export const useTrainingPage = (
   const [lastPlayingLoResourceId, setLastPlayingLoResourceId] = useState('');
   const [lastPlayingCourseId, setLastPlayingCourseId] = useState('');
   const [lastPlayingCourseInstanceId, setLastPlayingCourseInstanceId] = useState('');
-  const isInitialLoad = useRef(true);
   const [showMoreDiscussionLink, setShowMoreDiscussionLink] = useState('');
   const [refreshTraining, setRefreshTraining] = useState(false);
   const [enrollViaModuleClick, setEnrollViaModuleClick] = useState([] as any); // storing training id, instance id and module id
@@ -217,7 +216,6 @@ export const useTrainingPage = (
             errorCode: '',
             courseInstanceMap,
           });
-          isInitialLoad.current = false;
         }
       } catch (error: any) {
         console.log('Error while loading training ' + error);

@@ -202,13 +202,7 @@ const PrimeTrainingCard: React.FC<{
         <div
           className={cardClass}
           onMouseLeave={onMouseLeaveHandler}
-          onClick={
-            guest
-              ? () => {
-                  navigateToLogin(signUpURL, training.id, almDomain);
-                }
-              : cardClickHandler
-          }
+          onClick={cardClickHandler}
           tabIndex={0}
           aria-label={formatMessage({ id: 'alm.label.view' }, { name: name })}
           role="link"

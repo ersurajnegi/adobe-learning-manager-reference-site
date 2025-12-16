@@ -113,6 +113,7 @@ export interface JNLConfig {
   almCdnBaseUrl: string;
   esBaseUrl: string;
   accountConfig: JNLAccountConfig;
+  experienceBuilderConfig: JNLExperienceBuilderConfig;
 }
 
 export interface JNLAccountConfig {
@@ -129,6 +130,15 @@ export interface PrimeCatalogConfig {
   showSearchBar: boolean;
   heading: PrimeHeadingConfig[];
 }
+
+export interface JNLExperienceBuilderConfig {
+  isNLEBEnabled: boolean;
+  EBNLRegistrationProfile: PrimeRegistrationProfile;
+  menuData: string;
+  templatesConfig: string,
+  templateResources: string
+}
+
 
 export interface PrimeHeadingConfig {
   title: string;

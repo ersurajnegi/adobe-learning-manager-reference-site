@@ -20,6 +20,13 @@ class AkamaiCustomHooks {
   esBaseUrl = this.almConfig.esBaseUrl;
   almCdnBaseUrl = this.almConfig.almCdnBaseUrl;
 
+  setConfigUrls(): void {
+    this.almConfig = getALMConfig();
+    this.primeCdnTrainingBaseEndpoint = this.almConfig.primeCdnTrainingBaseEndpoint;
+    this.esBaseUrl = this.almConfig.esBaseUrl;
+    this.almCdnBaseUrl = this.almConfig.almCdnBaseUrl;
+  }
+
   async getTraining(id: string, params: QueryParams = {} as QueryParams) {
     if (isUserLoggedIn()) {
       return ALMCustomHooksInstance.getTraining(id, params);

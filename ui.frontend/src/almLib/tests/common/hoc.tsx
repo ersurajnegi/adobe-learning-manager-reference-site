@@ -13,6 +13,7 @@ import React from 'react';
 import { Provider as ReduxProvider } from 'react-redux';
 import { Provider as SpectrumProvider, defaultTheme } from '@adobe/react-spectrum';
 import { BrowserRouter } from 'react-router-dom';
+import { IntlProvider } from 'react-intl';
 import store from '../../../store/APIStore';
 
 /**
@@ -29,9 +30,11 @@ export const withProviders = <P extends object>(
   return (
     <BrowserRouter>
       <ReduxProvider store={store}>
-        <SpectrumProvider theme={defaultTheme}>
-          <Component {...(props as P)} />
-        </SpectrumProvider>
+        <IntlProvider locale="en" defaultLocale="en">
+          <SpectrumProvider theme={defaultTheme}>
+            <Component {...(props as P)} />
+          </SpectrumProvider>
+        </IntlProvider>
       </ReduxProvider>
     </BrowserRouter>
   );
@@ -46,9 +49,11 @@ export const createTestWrapper = () => {
   const Wrapper: React.FC<{ children: React.ReactNode }> = ({ children }) => (
     <BrowserRouter>
       <ReduxProvider store={store}>
-        <SpectrumProvider theme={defaultTheme}>
-          {children}
-        </SpectrumProvider>
+        <IntlProvider locale="en" defaultLocale="en">
+          <SpectrumProvider theme={defaultTheme}>
+            {children}
+          </SpectrumProvider>
+        </IntlProvider>
       </ReduxProvider>
     </BrowserRouter>
   );

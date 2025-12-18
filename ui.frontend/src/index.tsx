@@ -16,6 +16,7 @@ import './index.css';
 import App from './App';
 import loadLocaleData from './i18n/i18n';
 import { getALMObject, getALMUser, init } from './almLib/utils/global';
+import { initWidgetHelperALM } from './almLib/utils/widgetHelperALM';
 
 window.onload = async () => {
   const { locale, messages } = await loadLocaleData();
@@ -25,4 +26,7 @@ window.onload = async () => {
   document.body.appendChild(root);
 
   ReactDOM.render(<App locale={locale} messages={messages} />, root);
+
+  // Initialize widgetHelperALM for external consumers
+  initWidgetHelperALM();
 };

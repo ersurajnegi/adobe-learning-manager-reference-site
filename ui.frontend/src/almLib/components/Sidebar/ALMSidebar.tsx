@@ -1,0 +1,205 @@
+import { useCallback, useState, useEffect } from 'react';
+import { useIntl } from 'react-intl';
+import { useLocation } from 'react-router-dom';
+import styles from './ALMSidebar.module.css';
+import ChevronRight from '../../assets/images/chevron-right.svg';
+import { getALMObject } from '../../utils/global';
+import { CATALOG_PAGE_PATH } from '../../utils/constants';
+
+export interface ALMSidebarMenuItem {
+  id: string;
+  label: string;
+  route?: string;
+  pageId?: string;
+  customPagePath?: string;
+  icon?: Record<string, unknown>;
+  isSubmenu?: boolean;
+  subItems?: ALMSidebarMenuItem[];
+  isExpanded?: boolean;
+  isSelected?: boolean;
+  automationId?: string;
+}
+
+export interface ALMSidebarProps {
+  menuItems: ALMSidebarMenuItem[];
+  showIcons?: boolean;
+  className?: string;
+}
+
+const ALMSidebar = ({ menuItems, showIcons = true, className = '' }: ALMSidebarProps) => {
+  const { formatMessage } = useIntl();
+  const location = useLocation();
+
+  // Hover state for submenu flyout
+  const [hoveredSubmenu, setHoveredSubmenu] = useState<string | null>(null);
+  const [submenuTop, setSubmenuTop] = useState<number>(0);
+
+  const navigateToItem = useCallback((item: ALMSidebarMenuItem): boolean => {
+    const almObject = getALMObject();
+    if (!almObject) return false;
+
+    // Custom pages
+    if (item.pageId && almObject.navigateToCustomPage) {
+      almObject.navigateToCustomPage(item.pageId);
+      return true;
+    }
+
+    // Default pages - catalog
+    if (item.route == CATALOG_PAGE_PATH) {
+      almObject.navigateToCatalogPage();
+      return true;
+    }
+    return false;
+  }, []);
+
+  const isItemActive = useCallback(
+    (item: ALMSidebarMenuItem): boolean => {
+      if (item.route === location.pathname) return true;
+
+      if (item.subItems) {
+        return item.subItems.some(subItem => subItem.route === location.pathname);
+      }
+
+      return item.isSelected || false;
+    },
+    [location.pathname]
+  );
+
+  const handleItemClick = (item: ALMSidebarMenuItem, e?: React.MouseEvent) => {
+    if (item.isSubmenu) {
+      e?.preventDefault();
+      return;
+    }
+    navigateToItem(item);
+  };
+
+  const handleSubmenuMouseEnter = (e: React.MouseEvent, itemId: string) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    setSubmenuTop(rect.top);
+    setHoveredSubmenu(itemId);
+  };
+
+  const handleSubmenuMouseLeave = () => {
+    setHoveredSubmenu(null);
+  };
+
+  const renderIcon = (icon: Record<string, unknown> | undefined) => {
+    if (!showIcons || !icon) return null;
+    if (Object.keys(icon).length === 0) return null;
+    if (icon.svg && typeof icon.svg === 'string') {
+      return <img src="./images/common/catalog.svg" />;
+    }
+    return null;
+  };
+
+  const renderMenuItem = (item: ALMSidebarMenuItem) => {
+    const isActive = isItemActive(item);
+    const isSubmenu = item.isSubmenu;
+    const isHovered = hoveredSubmenu === item.id;
+
+    const linkClassName = `${styles.menuLink} ${isActive ? styles.menuLinkSelected : ''} ${isSubmenu && isHovered ? styles.submenuExpanded : ''}`;
+
+    return (
+      <button
+        className={linkClassName}
+        onClick={e => handleItemClick(item, e)}
+        title={item.label}
+        data-automation-id={item.automationId}
+        {...(isSubmenu
+          ? {
+              'aria-expanded': isHovered,
+              'aria-haspopup': 'true' as const,
+              'aria-controls': `submenu-${item.id}`,
+            }
+          : {
+              'aria-current': isActive ? ('page' as const) : undefined,
+            })}
+      >
+        {showIcons && item.icon && <span className={styles.menuIcon}>{renderIcon(item.icon)}</span>}
+        <span className={styles.menuText}>{item.label}</span>
+        {isSubmenu && item.subItems && item.subItems.length > 0 && (
+          <span className={styles.submenuChevron}>
+            <img src={ChevronRight} alt="" />
+          </span>
+        )}
+      </button>
+    );
+  };
+
+  const renderSubmenu = (item: ALMSidebarMenuItem) => {
+    if (!item.isSubmenu || !item.subItems || item.subItems.length === 0) {
+      return null;
+    }
+
+    const isVisible = hoveredSubmenu === item.id;
+
+    return (
+      <ul
+        id={`submenu-${item.id}`}
+        className={`${styles.submenu} ${isVisible ? styles.submenuVisible : ''}`}
+        style={{ top: submenuTop }}
+        role="menu"
+        aria-labelledby={`submenu-heading-${item.id}`}
+        onMouseEnter={() => setHoveredSubmenu(item.id)}
+        onMouseLeave={handleSubmenuMouseLeave}
+      >
+        {item.subItems.map(subItem => {
+          const isSubActive = subItem.route === location.pathname || subItem.isSelected;
+
+          return (
+            <li key={subItem.id} className={styles.submenuItem} role="none">
+              <button
+                className={`${styles.submenuLink} ${isSubActive ? styles.submenuLinkSelected : ''}`}
+                onClick={() => navigateToItem(subItem)}
+                title={subItem.label}
+                data-automation-id={subItem.automationId}
+                role="menuitem"
+                aria-current={isSubActive ? 'page' : undefined}
+              >
+                {showIcons && subItem.icon && (
+                  <span className={styles.submenuIcon}>{renderIcon(subItem.icon)}</span>
+                )}
+                <span className={styles.submenuText}>{subItem.label}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    );
+  };
+
+  const sidebarClassName = `${styles.sidebarContainer} ${styles.sidebarOpen} ${className}`;
+
+  return (
+    <>
+      <aside
+        id="navigation-sidebar"
+        className={sidebarClassName}
+        role="navigation"
+        aria-label={formatMessage({
+          id: 'alm.sidebar.navigation',
+          defaultMessage: 'Main navigation',
+        })}
+      >
+        <nav className={styles.sidebarNav}>
+          <ul className={styles.sidebarMenu} role="menubar">
+            {menuItems.map(item => (
+              <li
+                key={item.id}
+                className={styles.menuItem}
+                role="none"
+                onMouseEnter={e => item.isSubmenu && handleSubmenuMouseEnter(e, item.id)}
+                onMouseLeave={() => item.isSubmenu && handleSubmenuMouseLeave()}
+              >
+                {renderMenuItem(item)}
+                {renderSubmenu(item)}
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </aside>
+    </>
+  );
+};
+
+export default ALMSidebar;

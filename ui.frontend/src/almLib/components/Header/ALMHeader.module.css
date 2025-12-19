@@ -1,0 +1,178 @@
+@import '../../styles/variables.css';
+
+.headerContainer {
+  width: 100%;
+  background: var(--prime-color-white);
+  box-shadow: 0 2px 4px var(--prime-color-box-shadow);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+.headerContent {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 auto;
+  padding: 0 var(--prime-layout-gutter-space);
+  height: 64px;
+}
+
+/* Left side - Logo Section */
+.logoSection {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.companyLogo {
+  max-height: 42px;
+  max-width: 210px;
+  object-fit: contain;
+  width: auto;
+}
+
+.companyName {
+  font-size: var(--prime-font-size-22);
+  font-weight: var(--prime-font-weight-600);
+  color: var(--prime-color-body);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 200px;
+}
+
+/* Right side - Actions Section */
+.actionsSection {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+/* Search Container */
+.searchContainer {
+  display: flex;
+  align-items: center;
+}
+
+.searchInputWrapper {
+  display: flex;
+  align-items: center;
+  background: var(--prime-color-background);
+  border: 1px solid var(--light-grey-4);
+  border-radius: 200px;
+  padding: 0;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+  height: 32px;
+  width: 332px;
+}
+
+.searchInputWrapper:focus-within {
+  border-color: var(--prime-color-primary);
+  box-shadow: 0 0 0 2px rgba(2, 101, 220, 0.2);
+}
+
+.searchInput {
+  border: none;
+  background: transparent;
+  padding: 10px 12px;
+  font-size: var(--prime-font-size-14);
+  color: var(--prime-color-body);
+  width: 280px;
+  outline: none;
+  font-family: inherit;
+}
+
+.searchInput::placeholder {
+  color: var(--dark-grey-7);
+}
+
+.searchButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  padding: 8px 12px;
+  cursor: pointer;
+  order: -1;
+}
+
+.searchButton:hover .searchIcon {
+  opacity: 0.7;
+}
+
+.searchIcon {
+  width: 16px;
+  height: 16px;
+  opacity: 1;
+  transition: opacity 0.2s ease;
+}
+
+/* Sign Up Button */
+.signUpButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--prime-color-primary);
+  color: var(--prime-color-white);
+  border: none;
+  border-radius: 60px;
+  padding: 0 20px;
+  height: 32px;
+  font-size: var(--prime-font-size-14);
+  font-weight: var(--prime-font-weight-600);
+  cursor: pointer;
+  transition: filter 0.2s ease;
+  white-space: nowrap;
+  font-family: inherit;
+  text-decoration: none;
+}
+
+.signUpButton:hover {
+  filter: brightness(0.85);
+}
+
+.signUpButton:focus-visible {
+  outline: 2px solid var(--prime-color-primary);
+  outline-offset: 2px;
+}
+
+/* Responsive - Tablet */
+@media screen and (max-width: 768px) {
+  .companyName {
+    display: none !important;
+  }
+
+  .searchInputWrapper {
+    width: 200px !important;
+  }
+
+  .searchInput {
+    width: 150px !important;
+  }
+}
+
+/* Responsive - Mobile */
+@media screen and (max-width: 480px) {
+  .searchInputWrapper {
+    width: 150px !important;
+  }
+
+  .searchInput {
+    width: 100px !important;
+  }
+
+  .actionsSection {
+    gap: 8px;
+  }
+
+  .signUpButton {
+    padding: 0 12px;
+    font-size: var(--prime-font-size-12);
+  }
+}

@@ -44,6 +44,7 @@ import { getLoViewRefLink } from '../components/Catalog/PrimeTrainingCardV2/Prim
 import { SendLinkEvent } from './widgets/base/EventHandlingBase';
 import { CatalogFilterState } from '../store/reducers/catalog';
 import { convertStringToObject } from './catalog';
+import { initWidgetHelperALM } from './widgetHelperALM';
 const _fontLoading = require('./fontLoading');
 
 export interface PrimeTheme {
@@ -470,6 +471,8 @@ export const init = async () => {
     const response = await getALMUser(displayType);
     account = response?.user?.account;
     SetupAccountTerminologies(account?.accountTerminologies);
+     // Initialize widgetHelperALM for external consumers
+    initWidgetHelperALM();
   }
   const themeData = account?.themeData;
   if (account && themeData) {

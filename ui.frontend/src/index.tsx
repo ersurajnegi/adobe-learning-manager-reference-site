@@ -26,7 +26,4 @@ window.onload = async () => {
   document.body.appendChild(root);
 
   ReactDOM.render(<App locale={locale} messages={messages} />, root);
-
-  // Initialize widgetHelperALM for external consumers
-  initWidgetHelperALM();
 };

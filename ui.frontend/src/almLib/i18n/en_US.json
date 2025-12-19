@@ -888,6 +888,7 @@
   "alm.card.by.author": "by {0}",
   "alm.module.completion.status": "Completion status",
   "alm.minimum.module.required": "Minimum required",
+  "alm.completed.via.alternate": "Completed via alternate",
   "alm.modules.required": "${x} out of ${y} |||MODULE|||",
   "alm.modules.completed": "${x} out of ${y} |||COURSE|||/|||PATH|||",
   "alm.related.Los": "Related |||COURSE|||",

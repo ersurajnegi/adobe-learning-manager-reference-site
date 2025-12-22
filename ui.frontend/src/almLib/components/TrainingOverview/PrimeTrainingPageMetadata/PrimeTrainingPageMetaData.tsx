@@ -111,6 +111,9 @@ import {
   isDarkThemeApplied,
   isExtensionAllowed,
   launchContentUrlInNewWindow,
+  navigateToLoggedInLO,
+  navigateToLogin,
+  redirectToLoginAndAbort,
   sendEvent,
   updateURLParams,
 } from '../../../utils/global';
@@ -303,6 +306,7 @@ const PrimeTrainingPageMetaData: React.FC<{
 }) => {
   const { user } = useUserContext() || {};
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
+  const guest = getALMConfig().nonLoggedInApp;
   const [almAlert] = useAlert();
   const [almConfirmationAlert] = useConfirmationAlert();
   const { formatMessage, locale } = useIntl();
@@ -1407,6 +1411,11 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const playerHandler = (newEnrollment?: PrimeLearningObjectInstanceEnrollment) => {
+    const guest = getALMConfig().nonLoggedInApp;
+    if (guest) {
+      navigateToLoggedInLO(training.id);
+      return;
+    }
     if (checkIfLinkedInLearningCourse(training) && getALMConfig().handleLinkedInContentExternally) {
       return launchContentUrlInNewWindow(training, coreContentModules[0]);
     }
@@ -2929,7 +2938,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         {(action === ENROLL_ACTION || action === UPDATE_ENROLLMENT_ACTION) && (
           <button
             className={`almButton primary ${styles.commonButton}`}
-            onClick={checkConflictingSessions}
+            onClick={guest ? () => navigateToLoggedInLO(training.id) : checkConflictingSessions}
             disabled={isEnrollButtonDisabled || false}
             data-automationid={actionText}
             id={actionButtonId}

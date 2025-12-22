@@ -25,7 +25,7 @@ import AkamaiCustomHooksInstance from './AkamaiCustomHooks';
 import { default as ALMCustomHooksInstance, DEFAULT_PAGE_LIMIT } from './ALMCustomHooks';
 import APIServiceInstance from './APIService';
 import ICustomHooks from './ICustomHooks';
-import { PrimeCatalog, PrimeUserBadge, PrimeLearningObject, PaginationParams, WidgetTrainingFilters } from '../models';
+import { PrimeCatalog, PrimeUserBadge, PrimeLearningObject, PaginationParams, WidgetTrainingFilters, CategoryWidgetFilters } from '../models';
 import { defaultCartValues } from '../utils/lo-utils';
 
 interface ISortMap {
@@ -210,20 +210,27 @@ class ESCustomHooks implements ICustomHooks {
       catalogList = updateFilterList(catalogList, queryParams, 'catalogs');
 
       //generating the products list
-      let productsList: any[] = data.recommendationProducts?.map((item: any) => ({
-        value: item.id,
-        label: item.name,
+      let productsList: any[] = terms.recommendationProductNames?.map((item: string) => ({
+        value: item,
+        label: item,
         checked: false,
       }));
       productsList = updateFilterList(productsList, queryParams, 'products');
 
       //generating the roles list
-      let rolesList: any[] = data.recommendationRoles?.map((item: any) => ({
-        value: item.id,
-        label: item.name,
+      let rolesList: any[] = terms.recommendationRoleNames?.map((item: string) => ({
+        value: item,
+        label: item,
         checked: false,
       }));
       rolesList = updateFilterList(rolesList, queryParams, 'roles');
+
+      let levelsList: any[] = terms.recommendationLevels?.map((item: string) => ({
+        value: item,
+        label: item,
+        checked: false,
+      }));
+      levelsList = updateFilterList(levelsList, queryParams, 'levels');
 
       const defaultFiltersState: any = getDefaultFiltersState();
       defaultFiltersState['loTypes'].list = defaultFiltersState['loTypes'].list?.filter(
@@ -258,6 +265,12 @@ class ESCustomHooks implements ICustomHooks {
           roles: {
             ...defaultFiltersState.roles,
             list: rolesList,
+          },
+        }),
+        ...(levelsList && {
+          levels: {
+            ...defaultFiltersState.levels,
+            list: levelsList,
           },
         }),
       };
@@ -419,7 +432,7 @@ class ESCustomHooks implements ICustomHooks {
     try {
       // Fetch all filterable data
       const response = await RestAdapter.get({
-        url: `${this.esBaseUrl}/filterableData`,
+        url: `${this.esBaseUrl}/categories`,
       });
 
       const data = JSON.parse(response as string);

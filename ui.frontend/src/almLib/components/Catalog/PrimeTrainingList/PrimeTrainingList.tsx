@@ -24,7 +24,7 @@ import {
 } from '../../../models/PrimeModels';
 import { COMPLETED, JOBAID, LEARNING_PROGRAM, OTHER } from '../../../utils/constants';
 import { modifyTimeDDMMYY } from '../../../utils/dateTime';
-import { getALMObject, navigateToLogin } from '../../../utils/global';
+import { getALMObject, navigateToLogin, redirectToLoginAndAbort } from '../../../utils/global';
 import { getFormattedPrice } from '../../../utils/price';
 import {
   GetTranslation,
@@ -395,12 +395,16 @@ const PrimeTrainingList: React.FC<{
 
   const exploreClickHandler = useCallback(async () => {
     try {
+      if (guest) {
+        redirectToLoginAndAbort(true);
+        return;
+      }
       await enroll();
       handleJobAidClick(training);
     } catch (error) {
       almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);
     }
-  }, [almAlert, enroll, handleJobAidClick, training]);
+  }, [almAlert, enroll, handleJobAidClick, training, guest]);
 
   const downloadClickHandler = useCallback(async () => {
     try {

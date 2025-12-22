@@ -404,6 +404,75 @@ class ESCustomHooks implements ICustomHooks {
       meta: {},
     };
   }
+
+  async getCategoryWidgetData(filters: CategoryWidgetFilters, pagination: PaginationParams) {
+    if (isUserLoggedIn()) {
+      return ALMCustomHooksInstance.getCategoryWidgetData(filters, pagination);
+    }
+
+    const { sourceIds, source } = filters;
+
+    if (!this.esBaseUrl) {
+      this.setConfigUrls();
+    }
+
+    try {
+      // Fetch all filterable data
+      const response = await RestAdapter.get({
+        url: `${this.esBaseUrl}/filterableData`,
+      });
+
+      const data = JSON.parse(response as string);
+
+      let allItems: any[] = [];
+
+      // Determine which array to use based on source
+      if (source === WIDGET_SOURCE.CATALOG_SOURCE) {
+        allItems = data.catalogInfo || [];
+      } else if (source === WIDGET_SOURCE.PRODUCT_SOURCE) {
+        allItems = data.recommendationProducts || [];
+      } else if (source === WIDGET_SOURCE.ROLE_SOURCE) {
+        allItems = data.recommendationRoles || [];
+      }
+
+      // Filter by sourceIds if provided
+      let filteredItems = allItems;
+      if (sourceIds && sourceIds.length > 0) {
+        if (source === WIDGET_SOURCE.PRODUCT_SOURCE) {
+          const prefixedIds = sourceIds.map((id: string) => `recommendationProduct:${id}`);
+          filteredItems = allItems.filter(item => prefixedIds.includes(item.id));
+        } else if (source === WIDGET_SOURCE.ROLE_SOURCE) {
+          const prefixedIds = sourceIds.map((id: string) => `recommendationRole:${id}`);
+          filteredItems = allItems.filter(item => prefixedIds.includes(item.id));
+        } else if (source === WIDGET_SOURCE.CATALOG_SOURCE) {
+          filteredItems = allItems.filter(item => sourceIds.includes(item.id));
+        }
+      }
+
+      // Transform to minimal structure matching widget expectations
+      const categories = filteredItems.map(item => ({
+        id: item.id,
+        name: item.name,
+        attributes: {
+          name: item.name,
+          ...(item.imageUrl && { imageUrl: item.imageUrl }),
+        },
+      })) as any[];
+
+      return {
+        categories,
+        next: '', // No pagination in ES - all data returned at once
+        meta: {},
+      };
+    } catch (error) {
+      console.error('Error fetching category data from ES:', error);
+      return {
+        categories: [],
+        next: '',
+        meta: {},
+      };
+    }
+  }
 }
 
 const ESCustomHooksInstance = new ESCustomHooks();

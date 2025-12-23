@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useIntl } from 'react-intl';
 import styles from './ALMHeader.module.css';
-import SearchIcon from '../../assets/images/search.svg';
+import { SEARCH_ICON_SVG } from '../../utils/inline_svg';
 import { getALMObject } from '../../utils/global';
+import { GetTranslation } from '../../utils/translationService';
 
 export interface ALMHeaderProps {
   accountJson: string;
@@ -24,10 +25,9 @@ interface AccountData {
 }
 
 const ALMHeader = ({ accountJson, className = '' }: ALMHeaderProps) => {
-  const { formatMessage } = useIntl();
   const [searchText, setSearchText] = useState('');
 
-  const parsedData: AccountData = JSON.parse(accountJson);
+  const parsedData: AccountData = useMemo(() => JSON.parse(accountJson), [accountJson]);
   const attributes = parsedData.data?.attributes || {};
   const registrationProfile = parsedData.data?.registrationProfile || {};
 
@@ -61,7 +61,7 @@ const ALMHeader = ({ accountJson, className = '' }: ALMHeaderProps) => {
           src={companyLogo}
           alt={
             companyName ||
-            formatMessage({ id: 'alm.header.companyLogo', defaultMessage: 'Company logo' })
+            GetTranslation('alm.header.companyLogo', true)
           }
           className={styles.companyLogo}
         />
@@ -77,17 +77,17 @@ const ALMHeader = ({ accountJson, className = '' }: ALMHeaderProps) => {
           <input
             type="text"
             className={styles.searchInput}
-            placeholder="Search"
+            placeholder={GetTranslation('alm.header.search', true)}
             value={searchText}
             onChange={handleSearchChange}
-            aria-label={formatMessage({ id: 'alm.header.search' })}
+            aria-label={GetTranslation('alm.header.search', true)}
           />
           <button
             type="submit"
             className={styles.searchButton}
-            aria-label={formatMessage({ id: 'alm.header.search' })}
+            aria-label={GetTranslation('alm.header.search', true)}
           >
-            <img src={SearchIcon} alt="" className={styles.searchIcon} />
+            <SEARCH_ICON_SVG />
           </button>
         </div>
       </form>
@@ -101,9 +101,9 @@ const ALMHeader = ({ accountJson, className = '' }: ALMHeaderProps) => {
       <a
         href={signUpURL}
         className={styles.signUpButton}
-        aria-label={formatMessage({ id: 'alm.header.signUp' })}
+        aria-label={GetTranslation('alm.header.signUp', true)}
       >
-        {formatMessage({ id: 'alm.header.signUp' })}
+        {GetTranslation('alm.header.signUp', true)}
       </a>
     );
   };

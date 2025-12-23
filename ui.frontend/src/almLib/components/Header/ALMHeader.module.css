@@ -14,15 +14,19 @@
   align-items: center;
   justify-content: space-between;
   margin: 0 auto;
-  padding: 0 var(--prime-layout-gutter-space);
+  padding: 0 20px;
   height: 64px;
 }
 
-/* Left side - Logo Section */
+/* Left side - Logo Section (companyBranding) */
 .logoSection {
-  display: flex;
+  height: 42px;
+  width: 734px;
+  display: inline-flex;
+  overflow: hidden;
+  vertical-align: middle;
   align-items: center;
-  gap: 12px;
+  margin-left: 22px;
   cursor: pointer;
   flex-shrink: 0;
 }
@@ -32,16 +36,33 @@
   max-width: 210px;
   object-fit: contain;
   width: auto;
+  display: inline-block;
+  vertical-align: middle;
 }
 
 .companyName {
   font-size: var(--prime-font-size-22);
-  font-weight: var(--prime-font-weight-600);
-  color: var(--prime-color-body);
-  white-space: nowrap;
+  font-weight: var(--prime-font-weight-700);
+  padding-left: 12px;
+  vertical-align: middle;
+  display: inline-block;
+  line-break: anywhere;
   overflow: hidden;
+  white-space: nowrap;
   text-overflow: ellipsis;
-  max-width: 200px;
+  color: var(--prime-color-body);
+}
+
+.companyNameWithoutLogo {
+  font-size: var(--prime-font-size-22);
+  font-weight: var(--prime-font-weight-700);
+  vertical-align: middle;
+  display: inline-block;
+  line-break: anywhere;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--prime-color-body);
 }
 
 /* Right side - Actions Section */
@@ -118,7 +139,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--prime-color-primary);
+  background: var(--primary-action);
   color: var(--prime-color-white);
   border: none;
   border-radius: 60px;
@@ -142,29 +163,55 @@
   outline-offset: 2px;
 }
 
-/* Responsive - Tablet */
-@media screen and (max-width: 768px) {
+/* Responsive - Extra Large screens (≥1768px) */
+@media screen and (min-width: 1768px) {
+  .logoSection {
+    width: 902px;
+  }
+}
+
+/* Responsive - Large screens (1280px - 1767px) */
+@media screen and (min-width: 1280px) and (max-width: 1767px) {
+  .logoSection {
+    width: 558px;
+  }
+}
+
+/* Responsive - Medium screens / Tablet (768px - 1279px) */
+@media screen and (min-width: 768px) and (max-width: 1279px) {
+  .logoSection {
+    width: 210px;
+  }
+
   .companyName {
+    display: none;
+  }
+
+  .companyNameWithoutLogo {
+    width: 210px;
+  }
+
+  .searchInputWrapper {
+    width: 200px;
+  }
+
+  .searchInput {
+    width: 150px;
+  }
+}
+
+/* Responsive - Mobile (≤767px) */
+@media screen and (max-width: 767px) {
+  .logoSection {
     display: none !important;
   }
 
   .searchInputWrapper {
-    width: 200px !important;
+    width: 150px;
   }
 
   .searchInput {
-    width: 150px !important;
-  }
-}
-
-/* Responsive - Mobile */
-@media screen and (max-width: 480px) {
-  .searchInputWrapper {
-    width: 150px !important;
-  }
-
-  .searchInput {
-    width: 100px !important;
+    width: 100px;
   }
 
   .actionsSection {

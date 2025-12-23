@@ -2,9 +2,10 @@ import { useCallback, useState, useEffect } from 'react';
 import { useIntl } from 'react-intl';
 import { useLocation } from 'react-router-dom';
 import styles from './ALMSidebar.module.css';
-import ChevronRight from '../../assets/images/chevron-right.svg';
 import { getALMObject } from '../../utils/global';
 import { CATALOG_PAGE_PATH } from '../../utils/constants';
+import { CATALOG_ICON, CHEVRON_RIGHT_ICON } from '../../utils/inline_svg';
+import { GetTranslation } from '../../utils/translationService';
 
 export interface ALMSidebarMenuItem {
   id: string;
@@ -27,7 +28,6 @@ export interface ALMSidebarProps {
 }
 
 const ALMSidebar = ({ menuItems, showIcons = true, className = '' }: ALMSidebarProps) => {
-  const { formatMessage } = useIntl();
   const location = useLocation();
 
   // Hover state for submenu flyout
@@ -87,7 +87,7 @@ const ALMSidebar = ({ menuItems, showIcons = true, className = '' }: ALMSidebarP
     if (!showIcons || !icon) return null;
     if (Object.keys(icon).length === 0) return null;
     if (icon.svg && typeof icon.svg === 'string') {
-      return <img src="./images/common/catalog.svg" />;
+      return <CATALOG_ICON />;
     }
     return null;
   };
@@ -119,7 +119,7 @@ const ALMSidebar = ({ menuItems, showIcons = true, className = '' }: ALMSidebarP
         <span className={styles.menuText}>{item.label}</span>
         {isSubmenu && item.subItems && item.subItems.length > 0 && (
           <span className={styles.submenuChevron}>
-            <img src={ChevronRight} alt="" />
+            <CHEVRON_RIGHT_ICON />
           </span>
         )}
       </button>
@@ -176,10 +176,10 @@ const ALMSidebar = ({ menuItems, showIcons = true, className = '' }: ALMSidebarP
         id="navigation-sidebar"
         className={sidebarClassName}
         role="navigation"
-        aria-label={formatMessage({
-          id: 'alm.sidebar.navigation',
-          defaultMessage: 'Main navigation',
-        })}
+        aria-label={GetTranslation(
+          'alm.sidebar.navigation',
+          true,
+        )}
       >
         <nav className={styles.sidebarNav}>
           <ul className={styles.sidebarMenu} role="menubar">

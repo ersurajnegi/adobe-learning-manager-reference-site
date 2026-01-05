@@ -132,7 +132,7 @@ export interface PrimeConfig {
   learnerDesktopApp?: boolean;
   learnerMobileApp?: boolean;
   customLoaderImage?: string;
-  nonLoggedInApp?: boolean;
+  guest?: boolean;
   nonLoggedInEBConfig?: JNLExperienceBuilderConfig;
 }
 

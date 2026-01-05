@@ -306,7 +306,7 @@ const PrimeTrainingPageMetaData: React.FC<{
 }) => {
   const { user } = useUserContext() || {};
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
-  const guest = getALMConfig().nonLoggedInApp;
+  const guest = getALMConfig().guest;
   const [almAlert] = useAlert();
   const [almConfirmationAlert] = useConfirmationAlert();
   const { formatMessage, locale } = useIntl();
@@ -1411,7 +1411,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const playerHandler = (newEnrollment?: PrimeLearningObjectInstanceEnrollment) => {
-    const guest = getALMConfig().nonLoggedInApp;
+    const guest = getALMConfig().guest;
     if (guest) {
       navigateToLoggedInLO(training.id);
       return;

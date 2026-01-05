@@ -303,6 +303,14 @@ const PrimeFeedbackDialog: React.FC<{
   const closeFeedbackDialog = () => {
     console.log('Feedback close inside dialog component');
     closeFeedbackPopUp(parentLo.id, userNotification.id);
+    // Send L1_FEEDBACK_CLOSED event to re-enable navigation controls when dialog is closed
+    SendMessageToParent(
+      {
+        type: PrimeEvent.L1_FEEDBACK_CLOSED,
+        notificationIds: [userNotification.id],
+      },
+      GetPrimeEmitEventLinks()
+    );
   };
   const getHeaderDetails = () => {
     return (

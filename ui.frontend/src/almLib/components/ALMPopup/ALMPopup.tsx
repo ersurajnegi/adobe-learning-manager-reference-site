@@ -16,6 +16,7 @@ interface ALMPopupProps {
   onClose?: () => void;
   triggerRef?: React.RefObject<HTMLDivElement>;
   closeOnClickOutside?: boolean;
+  dialogClass?: string;
 }
 
 export const ALMPopup: React.FC<ALMPopupProps> = ({
@@ -28,6 +29,7 @@ export const ALMPopup: React.FC<ALMPopupProps> = ({
   onClose,
   triggerRef,
   closeOnClickOutside = true,
+  dialogClass,
 }) => {
   const deviceContext = useDeviceTypeContext();
   const popupRef = useRef<HTMLDivElement>(null);
@@ -151,7 +153,7 @@ export const ALMPopup: React.FC<ALMPopupProps> = ({
     <div
       id={id}
       ref={popupRef}
-      className={`${styles.almPopup} ${directionClass} ${borderRadiusClass}`}
+      className={`${styles.almPopup} ${directionClass} ${borderRadiusClass} ${dialogClass ?? ''}`}
     >
       <Flex direction={'column'} gap={'size-100'}>
         {children}

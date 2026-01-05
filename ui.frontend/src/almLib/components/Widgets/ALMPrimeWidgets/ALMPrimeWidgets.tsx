@@ -36,7 +36,9 @@ import {
   getWidgetConfig,
   getWindowObject,
   setHomePageLayoutConfig,
+  GetPrimeEmitEventLinks,
 } from '../../../utils/global';
+import { SendMessageToParent } from '../../../utils/widgets/base/EventHandlingBase';
 import { PrimeAccount, PrimeUser } from '../../../models';
 import { Provider, lightTheme } from '@adobe/react-spectrum';
 import { ALMErrorBoundary } from '../../Common/ALMErrorBoundary';
@@ -274,10 +276,10 @@ const ALMPrimeWidgets: React.FC<{
     const key = event.which || event.keyCode;
     if (isAltPressed && key > 48 && key < 53) {
       event.preventDefault();
-      // SendMessageToParent(
-      //   JSON.parse(JSON.stringify({type: PrimeEvent.KEYBOARD_SHORTCUTS, key: key})),
-      //   GetPrimeEmitEventLinks()
-      // );
+      SendMessageToParent(
+        JSON.parse(JSON.stringify({ type: PrimeEvent.KEYBOARD_SHORTCUTS, key: key })),
+        GetPrimeEmitEventLinks()
+      );
     }
   };
 

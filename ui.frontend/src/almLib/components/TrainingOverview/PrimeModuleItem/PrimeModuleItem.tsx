@@ -15,6 +15,7 @@ import CheckmarkCircle from '@spectrum-icons/workflow/CheckmarkCircle';
 import LockClosed from '@spectrum-icons/workflow/LockClosed';
 import Visibility from '@spectrum-icons/workflow/Visibility';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import Info from '@spectrum-icons/workflow/Info';
 import { useIntl } from 'react-intl';
 import store from '../../../../store/APIStore';
 import { AlertType } from '../../../common/Alert/AlertDialog';
@@ -100,6 +101,7 @@ import {
   GetTranslation,
   formatMap,
   GetTranslationReplaced,
+  GetTranslationsReplaced,
 } from '../../../utils/translationService';
 import { cancelUploadFile, getUploadInfo, uploadFile } from '../../../utils/uploadUtils';
 import styles from './PrimeModuleItem.module.css';
@@ -148,6 +150,7 @@ const moduleIconMap = {
 };
 
 const FIFTEEN_MINUTES = 15 * 60 * 1000;
+const ACCESS_LIMIT_ID_PREFIX = 'access-limit';
 
 const PrimeModuleItem: React.FC<{
   training: PrimeLearningObject;
@@ -278,7 +281,8 @@ const PrimeModuleItem: React.FC<{
   const isElearning = loResource.resourceType === ELEARNING;
 
   const hasSessionDetails = resource.dateStart && resource.completionDeadline ? true : false;
-
+  // With jsonAPIAdapter normalizing relationship ids, this will be a proxied PrimeUser
+  const reviewerName = loResource.checklistReviewedBy?.name ?? '';
   const [attemptsDone, setAttemptsDone] = useState(
     loResource.learnerAttemptInfo?.attemptsFinishedCount as number
   );
@@ -760,16 +764,28 @@ const PrimeModuleItem: React.FC<{
     }
     return true;
   };
+  const enableUploadButton = () => {
+    if (!loResource.timeSlot) {
+      return true;
+    }
+    const currentTime = new Date();
+    return (
+      currentTime >= new Date(loResource.timeSlot?.startTime) &&
+      currentTime <= new Date(loResource.timeSlot?.endTime)
+    );
+  };
+
   const getUploadFileSection = (hasSession: Boolean, state?: String) => {
+    const isUploadEnabled = enableUploadButton();
     return (
       showUpload(hasSession) && (
         <span>
           <button
             onClick={startFileUpload}
-            className={`${styles.uploadButton} ${styles.link}`}
+            className={`${styles.uploadButton} ${styles.link} ${!isUploadEnabled ? styles.clickDisabled : ''}`}
             data-automationid={`${name}-upload-button`}
+            disabled={!isUploadEnabled as boolean}
           >
-            (
             {state === CHANGE
               ? formatMessage({
                   id: 'alm.module.change',
@@ -779,7 +795,6 @@ const PrimeModuleItem: React.FC<{
                   id: 'alm.overview.module.uploadFile',
                   defaultMessage: 'Upload File',
                 })}
-            )
           </button>
           <input
             type="file"
@@ -1096,11 +1111,61 @@ const PrimeModuleItem: React.FC<{
     return getAttemptInfo();
   };
 
+  const accessLimitStartTime = loResource.timeSlot?.startTime;
+  const accessLimitEndTime = loResource.timeSlot?.endTime;
+
+  const accessLimitInfo = useMemo(() => {
+    const timeRange = formatTimeRangeWithTimezone(
+      accessLimitStartTime,
+      accessLimitEndTime,
+      user,
+      locale,
+      user?.account
+    );
+
+    const replacements = {
+      startDate: GetFormattedDate(accessLimitStartTime, locale),
+      startTime: timeRange.timeRange.split(' - ')[0],
+      endDate: GetFormattedDate(accessLimitEndTime, locale),
+      endTime: timeRange.timeRange.split(' - ')[1],
+      timezone: timeRange.timezoneDisplay,
+    };
+
+    return {
+      plainText: GetTranslationsReplaced('alm.text.accessLimitInfo', replacements, true),
+      formattedHtml: GetTranslationsReplaced(
+        'alm.text.accessLimitInfoFormatted',
+        replacements,
+        true
+      ),
+    };
+  }, [accessLimitStartTime, accessLimitEndTime, user, locale]);
+
+  const getModuleAccessTimeSection = () => {
+    return (
+      <div
+        id={`${ACCESS_LIMIT_ID_PREFIX}-${loResource.id}`}
+        className={styles.accessLimitContainer}
+        aria-label={accessLimitInfo.plainText}
+      >
+        <div className={styles.accessLimitInfoIcon} aria-hidden="true">
+          <Info />
+        </div>
+        <div
+          className={styles.accessLimitInfoText}
+          aria-hidden="true"
+          dangerouslySetInnerHTML={{
+            __html: accessLimitInfo.formattedHtml,
+          }}
+        ></div>
+      </div>
+    );
+  };
+
   const showLtiBanner =
     resource.contentType === CONTENT_TYPES.LTI &&
     !!loResourceGrade.dateStarted &&
     !loResourceGrade.hasPassed;
-
   return (
     <>
       <div
@@ -1117,6 +1182,9 @@ const PrimeModuleItem: React.FC<{
           onKeyDown={keyDownHandler}
           role="button"
           data-automationid={`${name}-module-header`}
+          aria-describedby={
+            loResource.timeSlot ? `${ACCESS_LIMIT_ID_PREFIX}-${loResource.id}` : undefined
+          }
         >
           <div className={isMobileScreen ? styles.moduleIconContainer : ''}>
             <div
@@ -1248,12 +1316,51 @@ const PrimeModuleItem: React.FC<{
             ) : null}
           </div>
         </div>
+        {loResource.timeSlot && getModuleAccessTimeSection()}
         <div
           className={`${descriptionTextHTML || sessionsTemplate ? styles.wrapperContainer : ''}`}
           data-automationid={`${name}-details-container`}
         >
           {descriptionTextHTML}
           {sessionsTemplate}
+
+          {loResource?.showChecklistComment ||
+          (loResource?.showReviewerNameToLearner && reviewerName) ? (
+            <div data-automationid={`${name}-reviewer-remarks`}>
+              <div className={styles.reviewerRemarksByContainer}>
+                {loResource?.showChecklistComment && (
+                  <span className={styles.reviewerRemarksContainer}>
+                    {GetTranslation('alm.module.reviewerRemarks')}
+                  </span>
+                )}
+                {loResource?.showChecklistComment &&
+                loResource?.showReviewerNameToLearner &&
+                reviewerName
+                  ? ' '
+                  : null}
+                {loResource?.showReviewerNameToLearner &&
+                  reviewerName &&
+                  (loResource?.showChecklistComment ? (
+                    <span className={styles.reviewerRemarksBy}>
+                      {GetTranslationsReplaced('alm.module.reviewerRemarks.by', {
+                        name: reviewerName,
+                        date: GetFormattedDate(loResource?.submissionDate as string, locale),
+                      })}
+                    </span>
+                  ) : (
+                    <span className={`${styles.reviewerRemarksBy} ${styles.reviewerOnlyBold}`}>
+                      {GetTranslationsReplaced('alm.module.reviewerRemarks.by.only', {
+                        name: reviewerName,
+                        date: GetFormattedDate(loResource?.submissionDate as string, locale),
+                      })}
+                    </span>
+                  ))}
+              </div>
+              {loResource?.showChecklistComment && loResource?.checklistComment && (
+                <div className={styles.reviewerCommentContainer}>{loResource.checklistComment}</div>
+              )}
+            </div>
+          ) : null}
         </div>
       </div>
     </>

@@ -11,7 +11,7 @@ governing permissions and limitations under the License.
 */
 import { CatalogFilterState } from '../store/reducers/catalog';
 import { getRequestObjectForESApi } from '../utils/catalog';
-import { JOBAID } from '../utils/constants';
+import { JOBAID, WIDGET_SOURCE } from '../utils/constants';
 import { getDefaultFiltersState, updateFilterList } from '../utils/filters';
 import {
   getALMConfig,
@@ -25,7 +25,7 @@ import AkamaiCustomHooksInstance from './AkamaiCustomHooks';
 import { default as ALMCustomHooksInstance, DEFAULT_PAGE_LIMIT } from './ALMCustomHooks';
 import APIServiceInstance from './APIService';
 import ICustomHooks from './ICustomHooks';
-import { PrimeCatalog, PrimeUserBadge } from '../models';
+import { PrimeCatalog, PrimeUserBadge, PrimeLearningObject, PaginationParams, WidgetTrainingFilters } from '../models';
 import { defaultCartValues } from '../utils/lo-utils';
 
 interface ISortMap {
@@ -45,6 +45,14 @@ class ESCustomHooks implements ICustomHooks {
   primeCdnTrainingBaseEndpoint = this.almConfig.primeCdnTrainingBaseEndpoint;
   esBaseUrl = this.almConfig.esBaseUrl;
   almCdnBaseUrl = this.almConfig.almCdnBaseUrl;
+
+  setConfigUrls(): void {
+    this.almConfig = getALMConfig();
+    this.primeCdnTrainingBaseEndpoint = this.almConfig.primeCdnTrainingBaseEndpoint;
+    this.esBaseUrl = this.almConfig.esBaseUrl;
+    this.almCdnBaseUrl = this.almConfig.almCdnBaseUrl;
+  }
+  
   async getTrainings(
     filterState: CatalogFilterState,
     sort: string,
@@ -200,6 +208,23 @@ class ESCustomHooks implements ICustomHooks {
         checked: false,
       }));
       catalogList = updateFilterList(catalogList, queryParams, 'catalogs');
+
+      //generating the products list
+      let productsList: any[] = data.recommendationProducts?.map((item: any) => ({
+        value: item.id,
+        label: item.name,
+        checked: false,
+      }));
+      productsList = updateFilterList(productsList, queryParams, 'products');
+
+      //generating the roles list
+      let rolesList: any[] = data.recommendationRoles?.map((item: any) => ({
+        value: item.id,
+        label: item.name,
+        checked: false,
+      }));
+      rolesList = updateFilterList(rolesList, queryParams, 'roles');
+
       const defaultFiltersState: any = getDefaultFiltersState();
       defaultFiltersState['loTypes'].list = defaultFiltersState['loTypes'].list?.filter(
         (item: any) => item.value !== JOBAID
@@ -223,6 +248,18 @@ class ESCustomHooks implements ICustomHooks {
           ...defaultFiltersState.cities,
           list: citiesList,
         },
+        ...(productsList && {
+          products: {
+            ...defaultFiltersState.products,
+            list: productsList,
+          },
+        }),
+        ...(rolesList && {
+          roles: {
+            ...defaultFiltersState.roles,
+            list: rolesList,
+          },
+        }),
       };
     }
   }
@@ -300,6 +337,72 @@ class ESCustomHooks implements ICustomHooks {
       return ALMCustomHooksInstance.getCatalogsByIds(catalogIds);
     }
     return null;
+  }
+  async fetchCourseInstanceMapping(training: PrimeLearningObject, trainingInstanceId: string) {
+    if (isUserLoggedIn()) {
+      return ALMCustomHooksInstance.fetchCourseInstanceMapping(training, trainingInstanceId);
+    }
+    return;
+  }
+
+  async getCoursePathWidgetTrainings(
+    filters: WidgetTrainingFilters,
+    pagination: PaginationParams
+  ) {
+    if (isUserLoggedIn()) {
+      return ALMCustomHooksInstance.getCoursePathWidgetTrainings(filters, pagination);
+    }
+
+    const { loIds, source, sourceDetails } = filters;
+    const { page = 0, pageLimit } = pagination;
+
+    if (!this.esBaseUrl) {
+      this.setConfigUrls();
+    }
+
+    // Build ES query request object
+    const requestObject: any = {
+      query: '',
+      sort: {
+        name: 'publishDate',
+        order: 'desc',
+      },
+      lang: [this.almConfig.locale || 'en-US'],
+      filters: {
+        terms: {},
+        range: {},
+      },
+    };
+
+    // Build filters - loIds takes precedence
+    if (loIds && loIds.length > 0) {
+      requestObject.filters.terms.loId = loIds;
+    } else {
+      // Apply source-based filtering when loIds is not provided
+      if (source === WIDGET_SOURCE.PRODUCT_SOURCE && sourceDetails?.name) {
+        requestObject.filters.terms.recommendationProductNames = [sourceDetails.name];
+      } else if (source === WIDGET_SOURCE.ROLE_SOURCE && sourceDetails?.name) {
+        requestObject.filters.terms.recommendationRoleNames = [sourceDetails.name];
+      } else if (source === WIDGET_SOURCE.CATALOG_SOURCE && sourceDetails?.name) {
+        requestObject.filters.terms.catalogNames = [sourceDetails.name];
+      }
+    }
+
+    const response: any = await RestAdapter.post({
+      url: `${this.esBaseUrl}/search?page=${page}&size=${pageLimit}`,
+      method: 'POST',
+      headers,
+      body: JSON.stringify(requestObject),
+    });
+
+    const parsedResponse = JSON.parse(response);
+    const results = parseESResponse(parsedResponse.results);
+
+    return {
+      trainings: results || [],
+      next: parsedResponse.next || '',
+      meta: {},
+    };
   }
 }
 

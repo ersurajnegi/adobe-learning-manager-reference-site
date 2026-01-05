@@ -82,6 +82,11 @@ export const filtersDefaultState: FilterState = {
         checked: false,
       },
       {
+        value: 'completedViaAlternate',
+        label: 'alm.catalog.filter.completedViaAlternate',
+        checked: false,
+      },
+      {
         value: 'notenrolled',
         label: 'alm.catalog.filter.notenrolled',
         checked: false,

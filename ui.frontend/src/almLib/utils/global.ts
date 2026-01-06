@@ -45,6 +45,7 @@ import { SendLinkEvent } from './widgets/base/EventHandlingBase';
 import { CatalogFilterState } from '../store/reducers/catalog';
 import { convertStringToObject } from './catalog';
 import { initWidgetHelperALM } from './widgetHelperALM';
+import { JNLExperienceBuilderConfig } from '../models';
 const _fontLoading = require('./fontLoading');
 
 export interface PrimeTheme {
@@ -131,6 +132,8 @@ export interface PrimeConfig {
   learnerDesktopApp?: boolean;
   learnerMobileApp?: boolean;
   customLoaderImage?: string;
+  guest?: boolean;
+  nonLoggedInEBConfig?: JNLExperienceBuilderConfig;
 }
 
 export interface HomePageLayoutConfig {
@@ -506,7 +509,7 @@ export const getCommerceStoreName = () => {
 export const getRegistrationsURLs = (accountConfig: any, almDomain: string) => {
   const registrationProfile: {
     [key: string]: string;
-  } = accountConfig?.registrationProfile;
+  } = accountConfig?.EBNLRegistrationProfile;
   const queryParams = getQueryParamsFromUrl();
   const epId = queryParams['groupid'];
   const ipId = queryParams['ipId'];
@@ -530,6 +533,12 @@ export const getRegistrationsURLs = (accountConfig: any, almDomain: string) => {
   return { signUpURL, signInURL };
 };
 
+export const getEBNLRegistrationURLs = () => {
+  const nlEBConfig = getALMConfig().nonLoggedInEBConfig;
+  const almDomain = getALMConfig().almBaseURL;
+  return getRegistrationsURLs(nlEBConfig, almDomain);
+}
+
 export const isUrl = (link: string) => {
   let url;
   try {
@@ -545,6 +554,12 @@ export const navigateToLogin = (url: any, loId: string, almDomain: any) => {
     almDomain + '/app/learner#/' + loId.split(':')[0] + '/' + loId.split(':')[1]
   );
   (window as any).location.href = url + '&returnPath=' + returnPathUrl;
+};
+
+export const navigateToLoggedInLO = (loId: string) => {
+  const almDomain = getALMConfig().almBaseURL;
+  const { signUpURL } = getEBNLRegistrationURLs();
+  navigateToLogin(signUpURL, loId, almDomain);
 };
 
 export function getPageAttributes(container: string, pageAttributeName: string) {

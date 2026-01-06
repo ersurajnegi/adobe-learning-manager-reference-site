@@ -143,3 +143,12 @@ export interface PaginationParams {
   pageLimit: number;
   page?: number;
 }
+
+/**
+ * Filter parameters for category widget queries
+ */
+export interface CategoryWidgetFilters {
+  sourceIds?: string[];
+  source: string;
+  fetchAll?: boolean;
+}

@@ -131,14 +131,19 @@ export interface PrimeCatalogConfig {
   heading: PrimeHeadingConfig[];
 }
 
+export interface NLRegistrationProfile {
+  signUpURL: string;
+  signInURL: string;
+}
+
 export interface JNLExperienceBuilderConfig {
-  isNLEBEnabled: boolean;
-  EBNLRegistrationProfile: PrimeRegistrationProfile;
-  menuData: string;
+  isEBNLEnabled: boolean;
+  isLegacyNLEnabled: boolean;
+  EBNLRegistrationProfile: NLRegistrationProfile;
+  menuJson: string;
   templatesConfig: string,
   templateResources: string
 }
-
 
 export interface PrimeHeadingConfig {
   title: string;

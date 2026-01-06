@@ -25,7 +25,7 @@ import AkamaiCustomHooksInstance from './AkamaiCustomHooks';
 import { default as ALMCustomHooksInstance, DEFAULT_PAGE_LIMIT } from './ALMCustomHooks';
 import APIServiceInstance from './APIService';
 import ICustomHooks from './ICustomHooks';
-import { PrimeCatalog, PrimeUserBadge, PrimeLearningObject, PaginationParams, WidgetTrainingFilters } from '../models';
+import { PrimeCatalog, PrimeUserBadge, PrimeLearningObject, PaginationParams, WidgetTrainingFilters, CategoryWidgetFilters } from '../models';
 import { defaultCartValues } from '../utils/lo-utils';
 
 interface ISortMap {
@@ -210,20 +210,27 @@ class ESCustomHooks implements ICustomHooks {
       catalogList = updateFilterList(catalogList, queryParams, 'catalogs');
 
       //generating the products list
-      let productsList: any[] = data.recommendationProducts?.map((item: any) => ({
-        value: item.id,
-        label: item.name,
+      let productsList: any[] = terms.recommendationProductNames?.map((item: string) => ({
+        value: item,
+        label: item,
         checked: false,
       }));
       productsList = updateFilterList(productsList, queryParams, 'products');
 
       //generating the roles list
-      let rolesList: any[] = data.recommendationRoles?.map((item: any) => ({
-        value: item.id,
-        label: item.name,
+      let rolesList: any[] = terms.recommendationRoleNames?.map((item: string) => ({
+        value: item,
+        label: item,
         checked: false,
       }));
       rolesList = updateFilterList(rolesList, queryParams, 'roles');
+
+      let levelsList: any[] = terms.recommendationLevels?.map((item: string) => ({
+        value: item,
+        label: item,
+        checked: false,
+      }));
+      levelsList = updateFilterList(levelsList, queryParams, 'levels');
 
       const defaultFiltersState: any = getDefaultFiltersState();
       defaultFiltersState['loTypes'].list = defaultFiltersState['loTypes'].list?.filter(
@@ -258,6 +265,12 @@ class ESCustomHooks implements ICustomHooks {
           roles: {
             ...defaultFiltersState.roles,
             list: rolesList,
+          },
+        }),
+        ...(levelsList && {
+          levels: {
+            ...defaultFiltersState.levels,
+            list: levelsList,
           },
         }),
       };
@@ -403,6 +416,75 @@ class ESCustomHooks implements ICustomHooks {
       next: parsedResponse.next || '',
       meta: {},
     };
+  }
+
+  async getCategoryWidgetData(filters: CategoryWidgetFilters, pagination: PaginationParams) {
+    if (isUserLoggedIn()) {
+      return ALMCustomHooksInstance.getCategoryWidgetData(filters, pagination);
+    }
+
+    const { sourceIds, source } = filters;
+
+    if (!this.esBaseUrl) {
+      this.setConfigUrls();
+    }
+
+    try {
+      // Fetch all filterable data
+      const response = await RestAdapter.get({
+        url: `${this.esBaseUrl}/categories`,
+      });
+
+      const data = JSON.parse(response as string);
+
+      let allItems: any[] = [];
+
+      // Determine which array to use based on source
+      if (source === WIDGET_SOURCE.CATALOG_SOURCE) {
+        allItems = data.catalogInfo || [];
+      } else if (source === WIDGET_SOURCE.PRODUCT_SOURCE) {
+        allItems = data.recommendationProducts || [];
+      } else if (source === WIDGET_SOURCE.ROLE_SOURCE) {
+        allItems = data.recommendationRoles || [];
+      }
+
+      // Filter by sourceIds if provided
+      let filteredItems = allItems;
+      if (sourceIds && sourceIds.length > 0) {
+        if (source === WIDGET_SOURCE.PRODUCT_SOURCE) {
+          const prefixedIds = sourceIds.map((id: string) => `recommendationProduct:${id}`);
+          filteredItems = allItems.filter(item => prefixedIds.includes(item.id));
+        } else if (source === WIDGET_SOURCE.ROLE_SOURCE) {
+          const prefixedIds = sourceIds.map((id: string) => `recommendationRole:${id}`);
+          filteredItems = allItems.filter(item => prefixedIds.includes(item.id));
+        } else if (source === WIDGET_SOURCE.CATALOG_SOURCE) {
+          filteredItems = allItems.filter(item => sourceIds.includes(item.id));
+        }
+      }
+
+      // Transform to minimal structure matching widget expectations
+      const categories = filteredItems.map(item => ({
+        id: item.id,
+        name: item.name,
+        attributes: {
+          name: item.name,
+          ...(item.imageUrl && { imageUrl: item.imageUrl }),
+        },
+      })) as any[];
+
+      return {
+        categories,
+        next: '', // No pagination in ES - all data returned at once
+        meta: {},
+      };
+    } catch (error) {
+      console.error('Error fetching category data from ES:', error);
+      return {
+        categories: [],
+        next: '',
+        meta: {},
+      };
+    }
   }
 }
 

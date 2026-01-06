@@ -102,12 +102,16 @@ const PrimeCatalogFiltersMobile: React.FC<any> = (props: any) => {
       }
       filter.list.forEach((item: any) => {
         if (item && item.checked) {
-          const labelToShow = item.label;
+          // For static lists (type, duration, format, learnerState, etc.) translate for display,
+          // but keep the raw label key for updateFilters matching.
+          const isDynamic = Boolean(filter.isListDynamic || filter.canSearch);
+          const rawLabel = item.label;
+          const labelToShow = isDynamic ? rawLabel : GetTranslation(rawLabel, true);
           const chip: any = {
             checked: true,
             filterType: key,
             labelToShow,
-            label: labelToShow,
+            label: rawLabel,
           };
           if (key === FILTER.CATALOGS && item.value) {
             chip.data = { id: item.value };

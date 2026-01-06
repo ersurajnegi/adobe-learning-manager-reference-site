@@ -567,6 +567,11 @@ export interface PrimeLearningObjectResource {
   isExpiredSubmission?: boolean;
   vcHostingSystem: string;
   timeSlot: PrimeModuleAccessLimit;
+  checklistComment?: string;
+  showChecklistComment?: boolean;
+  showReviewerNameToLearner?: boolean;
+  checklistReviewedBy?: PrimeUser;
+  submissionDate?:string;
 }
 
 export interface PrimeModuleAccessLimit {

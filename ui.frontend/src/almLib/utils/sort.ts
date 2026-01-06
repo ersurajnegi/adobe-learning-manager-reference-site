@@ -1,5 +1,5 @@
 import { PrimeAccount } from '../models';
-import { isMyLearningPage } from './catalog';
+import { getSearchOrCatalog, isMyLearningPage } from './catalog';
 import {
   CPENEW,
   SORT_A_TO_Z_PARAM,
@@ -85,9 +85,10 @@ export const allSortOptions = (GetTranslation: Function) => {
 };
 
 export const getAvailableSortOptions = (account: PrimeAccount, GetTranslation: Function) => {
-  const queryParams = getQueryParamsFromUrl();
   const isPrlEnabled = account?.prlCriteria?.enabled;
   const isCPENew = account?.recommendationAccountType === CPENEW;
+  const immersiveLayout = account.learnerLayout === 'IMMERSIVE';
+  const isMostRecommendedDefault = isPrlEnabled || (isCPENew && immersiveLayout);
   const isMyLearning = isMyLearningPage();
 
   let sortType: string[];
@@ -96,10 +97,10 @@ export const getAvailableSortOptions = (account: PrimeAccount, GetTranslation: F
   if (isMyLearning) {
     ({ options: sortType, defaultOption } = sortConfigs.myLearning);
   } else {
-    const searchOrCatalog = queryParams['searchText'] ? 'search' : 'catalog';
+    const searchOrCatalog = getSearchOrCatalog();
     ({ options: sortType, defaultOption } = sortConfigs[searchOrCatalog]);
 
-    if (isPrlEnabled && searchOrCatalog === 'catalog') {
+    if (isMostRecommendedDefault && searchOrCatalog === 'catalog') {
       defaultOption = SORT_MOST_RECOMMENDED_PARAM;
     }
 

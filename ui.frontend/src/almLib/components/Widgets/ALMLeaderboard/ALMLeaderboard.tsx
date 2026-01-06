@@ -418,7 +418,7 @@ const ALMLeaderboard = (props: any) => {
   return (
     <section
       id={widgetId}
-      className={styles.leaderboardSection}
+      className={styles.container}
       ref={isCustomPage ? sectionRef : undefined}
       onMouseEnter={changeHoverState}
       onMouseLeave={changeHoverState}

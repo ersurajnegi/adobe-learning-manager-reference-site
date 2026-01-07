@@ -232,7 +232,7 @@ export const useCoursePathWidget = (widget: Widget) => {
 
   const updateLearningObject = async (loId: string): Promise<PrimeLearningObject | Error> => {
     try {
-      const response = await getTraining(loId,DEFUALT_LO_INCLUDE);
+      const response = await getTraining(loId, DEFUALT_LO_INCLUDE);
       setState(prevState => {
         const list = [...prevState.items] as PrimeLearningObject[];
         const index = getItemIndexFromList(list, loId, true);

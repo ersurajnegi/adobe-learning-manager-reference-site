@@ -13,6 +13,7 @@ import {
   PENDING_ACCEPTANCE,
   PENDING_APPROVAL,
   PREWORK,
+  TESTOUT,
   WAITING,
 } from './constants';
 import { getALMObject, updateURLParams } from './global';
@@ -62,15 +63,16 @@ export const isNonBlockingChecklistModule = (loResource: PrimeLearningObjectReso
 
 export const checkLoResourceForModuleLocking = (
   loResource: PrimeLearningObjectResource,
-  training: PrimeLearningObject,
   trainingInstance: PrimeLearningObjectInstance
 ) => {
   const loResourceId = loResource.id;
 
-  if (loResource.loResourceType === PREWORK) {
+  if (loResource.loResourceType === PREWORK || loResource.loResourceType === TESTOUT) {
     return false;
   }
-  const loResources = trainingInstance.loResources;
+  const loResources = trainingInstance.loResources?.filter(
+    loResource => loResource.loResourceType === CONTENT
+  );
 
   if (!loResources) {
     return true;
@@ -100,7 +102,7 @@ export const checkLoResourceForModuleLocking = (
       const prevResourceIds = prevResources.map(r => r.id);
 
       // To get the grades in correct order
-      const prevGrades = (training.enrollment?.loResourceGrades || []).filter(g =>
+      const prevGrades = (trainingInstance.enrollment?.loResourceGrades || []).filter(g =>
         prevResourceIds.some(id => g.id.includes(id))
       );
 
@@ -113,12 +115,12 @@ export const checkLoResourceForModuleLocking = (
         return true;
       }
 
-      if(isNonBlockingChecklistModule(prevResource)) {
+      if (isNonBlockingChecklistModule(prevResource)) {
         return false;
       }
     }
   }
-  return true;
+  return false;
 };
 
 export const checkIsTrainingLocked = (

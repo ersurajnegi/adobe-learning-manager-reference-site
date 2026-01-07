@@ -24,12 +24,13 @@ export function ALMLikertQuestionComponent({
     onAnswerChange(question.id, value);
   };
 
-  const isMobile = useDeviceTypeContext().isMobile;
+  const { screenWidth } = useDeviceTypeContext();
+  const isNarrow = screenWidth < 750;
 
   const likertScale = React.useMemo(() => {
     const radioLabelProps = {
-      UNSAFE_className: isMobile ? '' : styles.radio_label,
-      marginStart: isMobile ? '' : 'size-400',
+      UNSAFE_className: isNarrow ? '' : styles.radio_label,
+      marginStart: isNarrow ? '' : 'size-400',
     };
     return (
       <Flex direction={{ base: 'column', M: 'row' }} alignItems={{ base: 'start', M: 'center' }}>
@@ -37,13 +38,13 @@ export function ALMLikertQuestionComponent({
           errorMessage={getErrorMessagehandler(QuestionType.LIKERT)}
           isDisabled={disabled}
           isRequired={question.required}
-          orientation={'horizontal'}
-          labelPosition={'top'}
+          orientation={isNarrow ? 'vertical' : 'horizontal'}
+          labelPosition={isNarrow ? 'side' : 'top'}
           aria-labelledby={`${question.id}-question-text`}
           onChange={handleAnswerChange}
         >
           <Radio
-            UNSAFE_className={isMobile ? '' : styles.radio_label}
+            UNSAFE_className={isNarrow ? '' : styles.radio_label}
             value={GetTranslation('text.strongly.agree')}
           >
             {GetTranslation('alm.feedback.text.stronglyagree')}

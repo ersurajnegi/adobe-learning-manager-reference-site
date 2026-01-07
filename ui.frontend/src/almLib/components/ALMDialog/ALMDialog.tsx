@@ -31,6 +31,7 @@ export const ALMDialog: React.FC<ALMDialogProps> = ({
   const deviceContext = useDeviceTypeContext();
   const { isOpen, closeDialog } = useDialog();
   const [isClosing, setIsClosing] = useState(false);
+  const savedScrollPositionRef = React.useRef<number>(0);
 
   useEffect(() => {
     if (!isOpen(id)) {
@@ -40,20 +41,26 @@ export const ALMDialog: React.FC<ALMDialogProps> = ({
   }, [isOpen(id)]);
 
   useEffect(() => {
-    document.body.classList.add(styles.noScroll);
+    if (isOpen(id)) {
+      savedScrollPositionRef.current = window.scrollY;
+      document.body.style.top = `-${savedScrollPositionRef.current}px`;
+      document.body.classList.add(styles.noScroll);
+    }
+
     return () => {
-      document.body.classList.remove(styles.noScroll);
+      if (savedScrollPositionRef.current !== undefined) {
+        document.body.classList.remove(styles.noScroll);
+        document.body.style.top = '';
+        window.scrollTo(0, savedScrollPositionRef.current);
+      }
     };
-  }, []);
+  }, [isOpen(id)]);
 
   if (!isOpen(id) && !isClosing) return null;
 
   const handleOverlayClick = (e: React.MouseEvent) => {
     if (overlayClose) {
       closeDialog(id);
-      setTimeout(() => {
-        document.body.classList.remove(styles.noScroll);
-      }, 300);
     }
   };
 

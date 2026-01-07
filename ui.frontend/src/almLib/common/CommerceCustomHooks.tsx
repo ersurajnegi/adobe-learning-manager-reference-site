@@ -30,7 +30,6 @@ import { default as ALMCustomHooksInstance, DEFAULT_PAGE_LIMIT } from './ALMCust
 import APIServiceInstance from './APIService';
 import ICustomHooks from './ICustomHooks';
 import { PrimeCatalog, PrimeLearningObject, PrimeUserBadge } from '../models';
-
 import { defaultCartValues } from '../utils/lo-utils';
 
 const CART_ID = 'CART_ID';

@@ -37,8 +37,8 @@ import {
   getALMObject,
   getItemFromStorage,
   getQueryParamsFromUrl,
-  setItemToStorage,
   isBookmarksEnabled,
+  setItemToStorage,
 } from './global';
 import { checkIfCompletionDeadlineNotPassed } from './instance';
 import { JsonApiParse } from './jsonAPIAdapter';
@@ -483,4 +483,14 @@ export const isMyLearningPage = () => {
   }
   const isMyLearning = queryParams.myLearning === 'true';
   return isMyLearning;
+};
+
+export const getSearchOrCatalog = (): 'search' | 'catalog' => {
+  const queryParams = getQueryParamsFromUrl();
+  const almObject = getALMObject();
+  if (typeof almObject.getSearchOrCatalog === 'function') {
+    return almObject.getSearchOrCatalog();
+  }
+  const searchOrCatalog = queryParams['searchText'] ? 'search' : 'catalog';
+  return searchOrCatalog;
 };

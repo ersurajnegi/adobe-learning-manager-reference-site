@@ -667,7 +667,8 @@ export function getHeading(
       link = widget.attributes!.link;
       if (account.recommendationAccountType === CPENEW && !account.prlCriteria?.enabled) {
         seeAllLink = '';
-        const isMobileWithoutSkillsPage = getWidgetConfig()?.isMobile && !getALMConfig()?.learnerMobileApp;
+        const isMobileWithoutSkillsPage =
+          getWidgetConfig()?.isMobile && !getALMConfig()?.learnerMobileApp;
         widget.attributes?.recommendationConfig.stripType === 'SUPER_RELEVANT_STRIP' &&
         !isMobileWithoutSkillsPage &&
         account?.exploreSkills
@@ -961,9 +962,10 @@ export const handleLinkClick = (event: any, link?: string) => {
 };
 
 export const handleKeyDownEvent = (event: any, link?: string) => {
-  event && event.stopPropagation();
-  event && event.preventDefault();
-  if (event.key === 'Enter') {
+  // Only intercept activation keys; allow Tab/Shift+Tab and others to bubble
+  if (event && (event.key === 'Enter' || event.key === ' ' || event.key === 'Spacebar')) {
+    event.stopPropagation();
+    event.preventDefault();
     handleLinkClick(event, link);
   }
 };
@@ -1050,13 +1052,14 @@ const isWidgetValid = (widgetId: string, widgets: WidgetMap): boolean => {
   }
   return Object.values(widgets).some(widget => widget.id === widgetId);
 };
-const dispatchALMConfigEvent = async (): Promise<void> => {
+const dispatchALMConfigEvent = async (widgetId: string): Promise<void> => {
   const userResponse = await getALMUser();
   const userId = userResponse?.user?.id;
   const accountId = userResponse?.user?.account?.id;
   const { nativeExtensionToken, primeApiURL, locale } = getALMConfig();
   const configEvent = new CustomEvent(PrimeEvent.ALM_EB_SENT_CONFIG, {
     detail: {
+      ALM_WidgetId: widgetId,
       ALM_token: nativeExtensionToken,
       ALM_primeApiUrl: primeApiURL,
       ALM_locale: locale,
@@ -1074,7 +1077,7 @@ export const setupALMConfigEventListener = (widgets: WidgetMap): (() => void) =>
     if (!isWidgetValid(widgetId, widgets)) {
       return;
     }
-    dispatchALMConfigEvent();
+    dispatchALMConfigEvent(widgetId);
   };
 
   document.addEventListener(PrimeEvent.ALM_EB_GET_CONFIG, handleGetConfigRequest as EventListener);

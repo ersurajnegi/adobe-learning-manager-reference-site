@@ -48,6 +48,7 @@ export const getBrowserTimezoneFallback = (): PrimeTimeZone | null => {
 
 /**
  * Gets the timezone information from user profile using existing PrimeTimeZone structure
+ * Priority order: User profile timezone → Account timezone → Browser timezone (fallback)
  * @param user - The user object containing timezone information
  * @param account - Optional account object to use account-level timezone instead of user timezone
  * @returns PrimeTimeZone object or null if not available
@@ -56,15 +57,17 @@ export const getUserTimezoneInfo = (
   user: PrimeUser | null,
   account?: PrimeAccount | null
 ): PrimeTimeZone | null => {
-  // we want to use the browser timezone as time is coming from formatTime function is using browser time only.
-  const browserIimezoneInfo = getBrowserTimezoneFallback();
-  if (browserIimezoneInfo) {
-    return browserIimezoneInfo;
+  const accountTimeZones = user?.account?.timeZones || [];
+
+  // Priority 1: User profile timezone
+  if (user?.timeZoneCode) {
+    const timezoneInfo = accountTimeZones.find(tz => tz.timeZoneCode === user.timeZoneCode);
+    if (timezoneInfo) {
+      return timezoneInfo;
+    }
   }
 
-  // if browserIimezoneInfo is not available, then we need to use the user timezone or account timezone
-  // If account is provided, use account-level timezone
-  const accountTimeZones = user?.account?.timeZones || [];
+  // Priority 2: Account-level timezone
   if (account?.timeZoneCode) {
     const timezoneInfo = accountTimeZones.find(tz => tz.timeZoneCode === account.timeZoneCode);
     if (timezoneInfo) {
@@ -72,12 +75,10 @@ export const getUserTimezoneInfo = (
     }
   }
 
-  // if account is not provided, then we need to use the user timezone
-  if (user?.timeZoneCode) {
-    const timezoneInfo = accountTimeZones.find(tz => tz.timeZoneCode === user.timeZoneCode);
-    if (timezoneInfo) {
-      return timezoneInfo;
-    }
+  // Priority 3: Browser timezone as fallback
+  const browserTimezoneInfo = getBrowserTimezoneFallback();
+  if (browserTimezoneInfo) {
+    return browserTimezoneInfo;
   }
 
   return null;
@@ -200,6 +201,7 @@ const getTimezoneAbbreviation = (timeZoneCode: string): string => {
 
 /**
  * Formats time range with timezone information
+ * Converts times to the specified timezone from user profile → account → browser
  * @param startDate - Start date string
  * @param endDate - End date string
  * @param user - User object containing timezone information
@@ -233,10 +235,13 @@ export const formatTimeRangeWithTimezone = (
   const startDateObj = new Date(startDate);
   const endDateObj = new Date(endDate);
 
+  // Use the timezone from user profile/account to convert the time
+  // Use zoneId which contains the IANA timezone identifier (e.g., "America/New_York")
   const options: Intl.DateTimeFormatOptions = {
     hour: 'numeric',
     minute: 'numeric',
     hour12: true,
+    timeZone: timezoneInfo.zoneId,
   };
 
   const timeRange = `${startDateObj.toLocaleTimeString(locale, options)} - ${endDateObj.toLocaleTimeString(locale, options)}`;
@@ -267,6 +272,7 @@ export const getFormattedTimezoneDisplay = (
 
 /**
  * Formats a single time with timezone information
+ * Converts time to the specified timezone from user profile → account → browser
  * @param date - The date string
  * @param user - The user object
  * @param locale - The locale string
@@ -293,14 +299,172 @@ export const formatSingleTimeWithTimezone = (
   }
 
   const dateObj = new Date(date);
+  // Use the timezone from user profile/account to convert the time
+  // Use zoneId which contains the IANA timezone identifier (e.g., "America/New_York")
   const options: Intl.DateTimeFormatOptions = {
     hour: 'numeric',
     minute: 'numeric',
     hour12: true,
+    timeZone: timezoneInfo.zoneId,
   };
 
   const time = dateObj.toLocaleTimeString(locale, options);
   const timezoneDisplay = formatTimeZoneDisplay(timezoneInfo);
 
   return { time, timezoneDisplay };
+};
+
+/**
+ * Formats date with timezone conversion
+ * Converts date to the specified timezone from user profile → account → browser
+ * @param dateStr - The date string
+ * @param user - The user object
+ * @param locale - The locale string
+ * @param account - Optional account object to use account-level timezone instead of user timezone
+ * @returns Formatted date string in the user's timezone
+ */
+export const formatDateWithTimezone = (
+  dateStr: string,
+  user: PrimeUser | null,
+  locale: string,
+  account?: PrimeAccount | null
+): string => {
+  if (!dateStr || isNaN(Date.parse(dateStr))) {
+    return '';
+  }
+
+  const timezoneInfo = getUserTimezoneInfo(user, account);
+  const date = new Date(dateStr);
+
+  // If no timezone info, use browser's timezone (existing behavior)
+  if (!timezoneInfo) {
+    const dateTimeFormat = new Intl.DateTimeFormat(locale, {
+      month: 'short',
+      day: '2-digit',
+      year: 'numeric',
+    });
+    let month, day, year;
+    dateTimeFormat.formatToParts(date).forEach(elem => {
+      if (elem.type === 'month') {
+        month = elem.value;
+      } else if (elem.type === 'day') {
+        day = elem.value;
+      } else if (elem.type === 'year') {
+        year = elem.value;
+      }
+    });
+    // Chinese needs space in between the characters
+    if (locale === 'zh-CN') {
+      return `${year} 年 ${month} 月 ${day} 日`;
+    } else if (locale === 'ja-JP') {
+      return `${year}年${month}月${day}日`;
+    }
+    return `${month} ${day}, ${year}`;
+  }
+
+  // Convert date to user's timezone
+  const dateTimeFormat = new Intl.DateTimeFormat(locale, {
+    month: 'short',
+    day: '2-digit',
+    year: 'numeric',
+    timeZone: timezoneInfo.zoneId,
+  });
+
+  let month, day, year;
+  dateTimeFormat.formatToParts(date).forEach(elem => {
+    if (elem.type === 'month') {
+      month = elem.value;
+    } else if (elem.type === 'day') {
+      day = elem.value;
+    } else if (elem.type === 'year') {
+      year = elem.value;
+    }
+  });
+
+  // Chinese needs space in between the characters
+  if (locale === 'zh-CN') {
+    return `${year} 年 ${month} 月 ${day} 日`;
+  } else if (locale === 'ja-JP') {
+    return `${year}年${month}月${day}日`;
+  }
+  return `${month} ${day}, ${year}`;
+};
+
+/**
+ * Checks if two dates are on the same day in the specified timezone
+ * @param date1 - First date string
+ * @param date2 - Second date string
+ * @param user - User object
+ * @param locale - Locale string
+ * @param account - Optional account object
+ * @returns true if dates are on same day in the user's timezone
+ */
+export const isSameDayInTimezone = (
+  date1: string,
+  date2: string,
+  user: PrimeUser | null,
+  locale: string,
+  account?: PrimeAccount | null
+): boolean => {
+  const timezoneInfo = getUserTimezoneInfo(user, account);
+  const d1 = new Date(date1);
+  const d2 = new Date(date2);
+
+  if (!timezoneInfo) {
+    // Fallback to browser timezone
+    return d1.toLocaleDateString(locale) === d2.toLocaleDateString(locale);
+  }
+
+  // Compare dates in the user's timezone
+  const options: Intl.DateTimeFormatOptions = {
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+    timeZone: timezoneInfo.zoneId,
+  };
+
+  const date1Str = d1.toLocaleDateString(locale, options);
+  const date2Str = d2.toLocaleDateString(locale, options);
+
+  return date1Str === date2Str;
+};
+
+/**
+ * Gets date parts (year, month, day) in the specified timezone
+ * @param dateStr - Date string
+ * @param user - User object
+ * @param account - Optional account object
+ * @returns Object with year, month (1-12), and day in the user's timezone
+ */
+export const getDatePartsInTimezone = (
+  dateStr: string,
+  user: PrimeUser | null,
+  account?: PrimeAccount | null
+): { year: number; month: number; day: number } => {
+  const timezoneInfo = getUserTimezoneInfo(user, account);
+  const date = new Date(dateStr);
+
+  if (!timezoneInfo) {
+    // Fallback to browser timezone
+    return {
+      year: date.getFullYear(),
+      month: date.getMonth() + 1, // Convert to 1-based indexing
+      day: date.getDate(),
+    };
+  }
+
+  // Get date parts in the user's timezone
+  const formatter = new Intl.DateTimeFormat('en-US', {
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+    timeZone: timezoneInfo.zoneId,
+  });
+
+  const parts = formatter.formatToParts(date);
+  const year = parseInt(parts.find(p => p.type === 'year')?.value || '0');
+  const month = parseInt(parts.find(p => p.type === 'month')?.value || '0');
+  const day = parseInt(parts.find(p => p.type === 'day')?.value || '0');
+
+  return { year, month, day };
 };

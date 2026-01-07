@@ -258,20 +258,22 @@ const PrimeAuthorPage = (props: any) => {
         </div>
         <div className={styles.authorLoContainer}>
           <div className={styles.actionsContainer}>
-            <div 
-              className={styles.totalTrainingsDetails} 
+            <div
+              className={styles.totalTrainingsDetails}
               data-automationid="total-trainings-by-author"
             >
               {deviceContext.isDesktop
-                ? (isLoading 
-                  ? '' 
-                  : formatMessage({ id: 'alm.author.trainings' }, { x: totalTrainings }))
+                ? isLoading
+                  ? ''
+                  : formatMessage({ id: 'alm.author.trainings' }, { x: totalTrainings })
                 : ''}
             </div>
             <div className={styles.right}>
               {deviceContext.isDesktop ? (
                 <>
-                  <div className={styles.sortText}>{formatMessage({ id: 'alm.picker.sortBy' })}</div>
+                  <div className={styles.sortText}>
+                    {formatMessage({ id: 'alm.picker.sortBy' })}
+                  </div>
                   <div className={styles.picker}>
                     <ALMCustomPicker
                       options={sortByDropdown}
@@ -312,7 +314,9 @@ const PrimeAuthorPage = (props: any) => {
 
               {!deviceContext.isDesktop && (
                 <div className={styles.mobileCount} aria-live="polite">
-                  {isLoading ? '' : formatMessage({ id: 'alm.author.trainings' }, { x: totalTrainings })}
+                  {isLoading
+                    ? ''
+                    : formatMessage({ id: 'alm.author.trainings' }, { x: totalTrainings })}
                 </div>
               )}
 
@@ -363,15 +367,18 @@ const PrimeAuthorPage = (props: any) => {
           )}
 
           <div className={styles.top}>
-            <div className={layoutStyles.filtersAndListConatiner} data-automationid="authorListContainer">
+            <div
+              className={layoutStyles.filtersAndListConatiner}
+              data-automationid="authorListContainer"
+            >
               <div className={`${layoutStyles.listContainer} ${layoutStyles.full}`}>
-              {listHtml}
-              <div
-                ref={elementRef}
-                id="load-more-trainings"
-                data-automationid="loadMoreTrainingsLoader"
-              >
-                 {isLoading || hasMoreItems ? <ALMLoader classes={styles.loader} /> : ''}
+                {listHtml}
+                <div
+                  ref={elementRef}
+                  id="load-more-trainings"
+                  data-automationid="loadMoreTrainingsLoader"
+                >
+                  {isLoading || hasMoreItems ? <ALMLoader classes={styles.loader} /> : ''}
                 </div>
               </div>
             </div>

@@ -17,7 +17,12 @@ import {
   canShowLevelsForProducts,
   canShowLevelsForRoles,
 } from '../../../utils/filters';
-import { getALMObject, getQueryParamsFromUrl, isBookmarksEnabled, updateURLParams} from '../../../utils/global';
+import {
+  getALMObject,
+  getQueryParamsFromUrl,
+  isBookmarksEnabled,
+  updateURLParams,
+} from '../../../utils/global';
 import { canShowPriceFilter } from '../../../utils/price';
 import { GetTranslation } from '../../../utils/translationService';
 import { ALMLoader } from '../../Common/ALMLoader';
@@ -135,7 +140,7 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
   const resetFilters = (filtersToExclude?: any) => {
     // If bookmarks is enabled, reset filters and remove bookmarks from URL
     if (isBookmarksEnabled()) {
-      updateURLParams({ bookmarks: "" });
+      updateURLParams({ bookmarks: '' });
     }
     Object.keys(filterState).forEach((filterType: string) => {
       if (filterState[filterType]) {

@@ -43,6 +43,7 @@ export const ENROLLED = 'ENROLLED';
 export const REJECTED = 'REJECTED';
 export const COMPLETED = 'COMPLETED';
 export const COMPLETED_IC = 'Completed';
+export const COMPLETED_LOWERCASE = 'completed';
 export const PENDING_SUBMISSION = 'PENDING_SUBMISSION';
 export const CHANGE = 'CHANGE';
 export const APPROVED = 'APPROVED';
@@ -136,6 +137,7 @@ export const INTERNAL_STR = 'Internal';
 export const EXTERNAL_STR = 'External';
 export const RECOMMENDATIONS = 'recommendations';
 export const RECOMMENDATION_PRODUCTS = 'recommendationProducts';
+export const SOURCE_ALTERNATE_LOS = 'sourceAlternateLOs';
 export const RECOMMENDATION_ROLES = 'recommendationRoles';
 export const BEGINNER = 'BEGINNER';
 export const INTERMEDIATE = 'INTERMEDIATE';
@@ -146,7 +148,7 @@ export const CONSOLIDATED = 'consolidated';
 export const INDIVIDUAL = 'individual';
 export const USER_RECOMMENDATION_PREFERENCE = 'userRecommendationPreferences';
 export const DEFAULT_INCLUDE_LO_OVERVIEW =
-  'instances.enrollment.loResourceGrades,enrollment.loInstance.loResources.resources,prerequisiteLOs,subLOs.prerequisiteLOs.enrollment,subLOs.subLOs.prerequisiteLOs.enrollment,authors,subLOs.enrollment.loResourceGrades, subLOs.subLOs.enrollment.loResourceGrades, subLOs.subLOs.instances.loResources.resources.room, subLOs.instances.loResources.resources.room,instances.loResources.resources,supplementaryLOs.instances.loResources.resources,supplementaryResources,subLOs.supplementaryResources,subLOs.enrollment,instances.badge,skills.skillLevel.badge,skills.skillLevel.skill,instances.loResources.resources.room,subLOs.enrollment.loInstance.loResources.resources,prerequisiteLOs.enrollment,subLOs.supplementaryLOs.instances.loResources.resources,enrollment.loResourceGrades';
+  'instances.enrollment.loResourceGrades,enrollment.loInstance.loResources.resources,prerequisiteLOs,alternateCompletions,subLOs.prerequisiteLOs.enrollment,subLOs.subLOs.prerequisiteLOs.enrollment,authors,subLOs.enrollment.loResourceGrades, subLOs.subLOs.enrollment.loResourceGrades, subLOs.subLOs.instances.loResources.resources.room, subLOs.instances.loResources.resources.room,instances.loResources.resources,supplementaryLOs.instances.loResources.resources,supplementaryResources,subLOs.supplementaryResources,subLOs.enrollment,instances.badge,skills.skillLevel.badge,skills.skillLevel.skill,instances.loResources.resources.room,subLOs.enrollment.loInstance.loResources.resources,prerequisiteLOs.enrollment,subLOs.supplementaryLOs.instances.loResources.resources,enrollment.loResourceGrades';
 export const INCLUDE_SUBLO_INSTANCES = 'subLoInstances.subLoInstances';
 export const SKILLS_INCLUDE = 'skills.skillLevel.skill';
 export const DELETED = 'DELETED';
@@ -269,6 +271,15 @@ export const PRODUCT = 'product';
 export const ROLE = 'role';
 export const LEVEL = 'level';
 export const NOT_ENROLLED = 'notenrolled';
+export const COMPLETED_VIA_ALTERNATE = 'completedViaAlternate';
+
+// Alternate Completion LO Mode values for filter.alternateCompletionLO.mode
+export const ALTERNATE_COMPLETION_LO_MODES = {
+  ONLY_EXCLUDE_OVERLAP: 'ONLY::EXCLUDE_COMPLETED_OVERLAP',
+  INCLUDE_EXCLUDE_OVERLAP: 'INCLUDE::EXCLUDE_COMPLETED_OVERLAP',
+  INCLUDE: 'INCLUDE',
+};
+
 export const EXTERNAL_FONT_FACE = 'externalFontFace';
 export const STYLE_SHEET = 'stylesheet';
 
@@ -417,3 +428,5 @@ export const BADGE_DOWNLOAD_PDF_ENDPOINT =
   '/downloadapi/bl/v1/account/{accountId}/user/{userId}/downloadbadgerecords';
 export const BADGE_DOWNLOAD_IMG_ENDPOINT =
   '/downloadapi/bl/v1/account/{accountId}/user/{userId}/downloadbadges';
+
+  export const CATALOG_PAGE_PATH = '/catalog';

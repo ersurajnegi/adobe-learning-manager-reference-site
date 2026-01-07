@@ -319,7 +319,10 @@ export const useCatalog = () => {
       const list = await APIServiceInstance.getCatalogsByIds(missingCatalogIds);
       if (list && list.length) {
         const idToName: { [id: string]: { id: string; name?: string } } = {};
-        list.forEach((c: { id: string; name?: string }) => (idToName[String(c.id)] = { id: String(c.id), name: c.name }));
+        list.forEach(
+          (c: { id: string; name?: string }) =>
+            (idToName[String(c.id)] = { id: String(c.id), name: c.name })
+        );
         dispatch({ type: 'UPDATE_SELECTED_CATALOGS', payload: idToName });
       }
     } catch {

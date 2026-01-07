@@ -462,7 +462,9 @@ export interface PrimeLearningObject {
   snippets: PrimeSearchSnippet[];
   gracePeriod: number;
   modulesMandatory: boolean;
-  downloadable:boolean;
+  downloadable: boolean;
+  isAlternateComplete: boolean;
+  alternateCompletions: PrimeLearningObject[];
 }
 
 export interface PrimeLearningObjectInstance {
@@ -565,6 +567,17 @@ export interface PrimeLearningObjectResource {
   isChecklistMandatory: boolean;
   isExpiredSubmission?: boolean;
   vcHostingSystem: string;
+  timeSlot: PrimeModuleAccessLimit;
+  checklistComment?: string;
+  showChecklistComment?: boolean;
+  showReviewerNameToLearner?: boolean;
+  checklistReviewedBy?: PrimeUser;
+  submissionDate?:string;
+}
+
+export interface PrimeModuleAccessLimit {
+  startTime: string;
+  endTime: string;
 }
 
 export interface PrimeSessionRecordingInfo {
@@ -1417,6 +1430,7 @@ export interface PrimeTemplateConfig {
     showSkillsInfo: boolean;
     showFormatInfo: boolean;
     showDurationInfo: boolean;
+    showCompletionStatusInfo: boolean;
   };
   menuStyling: {
     layout: string;

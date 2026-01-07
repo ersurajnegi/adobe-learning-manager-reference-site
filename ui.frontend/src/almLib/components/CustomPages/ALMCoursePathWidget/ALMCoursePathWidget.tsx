@@ -207,7 +207,7 @@ const ALMCoursePathWidget: React.FC<{
         ref={widgetsectionRef}
         role="region"
         id={widget.id}
-        className={styles.coursePathWidgetContainer}
+        className={styles.container}
         onMouseEnter={changeHoverState}
         onMouseLeave={changeHoverState}
       >

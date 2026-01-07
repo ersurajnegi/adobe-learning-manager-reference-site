@@ -100,6 +100,7 @@ import {
   ENGLISH_LOCALE,
 } from '../../../utils/constants';
 import { modifyTime } from '../../../utils/dateTime';
+import { debounce } from '../../../utils/catalog';
 import {
   checkIfLinkedInLearningCourse,
   getALMAccount,
@@ -110,6 +111,9 @@ import {
   isDarkThemeApplied,
   isExtensionAllowed,
   launchContentUrlInNewWindow,
+  navigateToLoggedInLO,
+  navigateToLogin,
+  redirectToLoginAndAbort,
   sendEvent,
   updateURLParams,
 } from '../../../utils/global';
@@ -171,6 +175,7 @@ import {
   getModuleIdToLaunch,
   getSectionLOsOrder,
   getTrainingLink,
+  getTrainingTypeLabel,
   isReattemptAllowed,
   isRevisitAllowed,
   shouldResetAttempt,
@@ -246,6 +251,9 @@ const PrimeTrainingPageMetaData: React.FC<{
   lastPlayingCourseInstanceId: string;
   relatedCoursesList: PrimeLearningObject[];
   relatedLpList: PrimeLearningObject[];
+  sourceAlternateLOs: PrimeLearningObject[];
+  sourceAlternateLoCount: number;
+  loadAllSourceAlternateLOs: () => Promise<void>;
   setCourseInstanceMapping: any;
   enrollViaModuleClick: any;
   setEnrollViaModuleClick: Function;
@@ -285,6 +293,9 @@ const PrimeTrainingPageMetaData: React.FC<{
   lastPlayingCourseInstanceId,
   relatedCoursesList,
   relatedLpList,
+  sourceAlternateLOs,
+  sourceAlternateLoCount,
+  loadAllSourceAlternateLOs,
   setCourseInstanceMapping,
   enrollViaModuleClick,
   setEnrollViaModuleClick,
@@ -295,6 +306,7 @@ const PrimeTrainingPageMetaData: React.FC<{
 }) => {
   const { user } = useUserContext() || {};
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
+  const guest = getALMConfig().guest;
   const [almAlert] = useAlert();
   const [almConfirmationAlert] = useConfirmationAlert();
   const { formatMessage, locale } = useIntl();
@@ -310,6 +322,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const enrolledInstancesCount = getEnrolledInstancesCount(training);
 
   const loType = training.loType;
+  const trainingTypeLabel = useMemo(() => getTrainingTypeLabel(loType), [loType]);
   const isCourse = loType === COURSE;
   const isLP = loType === LEARNING_PROGRAM;
   const isCertification = loType === CERTIFICATION;
@@ -321,7 +334,8 @@ const PrimeTrainingPageMetaData: React.FC<{
   const learnerDesktopApp = getALMConfig().learnerDesktopApp;
   const learnerMobileApp = getALMConfig().learnerMobileApp;
   const isPricingEnabled =
-    loPrice && (getALMConfig().usageType === ADOBE_COMMERCE || learnerDesktopApp || learnerMobileApp);
+    loPrice &&
+    (getALMConfig().usageType === ADOBE_COMMERCE || learnerDesktopApp || learnerMobileApp);
   const isAutoInstanceEnrolled = isEnrolledInAutoInstance(training);
   const isCourseEnrolledInstanceAutoInstance = isCourse && isEnrolledInstanceAutoInstance(training);
   const hasOptionalLoResources = training.hasOptionalLoResources;
@@ -340,6 +354,9 @@ const PrimeTrainingPageMetaData: React.FC<{
     return trainingInstance.state === RETIRED;
   }, [trainingInstance.state]);
   const { isDesktop, isTablet, isMobile } = useDeviceTypeContext();
+
+  const [showEnrollPopup, setShowEnrollPopup] = useState(true);
+  const SCROLL_THRESHOLD = 150;
 
   const isCourseNotEnrollable = isCourse && !isCourseEnrollable && !isCourseEnrolled;
   useEffect(() => {
@@ -392,6 +409,30 @@ const PrimeTrainingPageMetaData: React.FC<{
       document.removeEventListener(PrimeEvent.PLAYER_CLOSE, handlePlayerClose);
     };
   }, []);
+
+  const handleScroll = useCallback(() => {
+    const scrollTop = document.documentElement.scrollTop;
+    const showEnrollPopupValue = scrollTop <= SCROLL_THRESHOLD;
+    setShowEnrollPopup(showEnrollPopupValue);
+    if (!showEnrollPopupValue) {
+      setShowShareMenu(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!isMobile) {
+      return; // Only execute on mobile
+    }
+
+    const windowObject = getWindowObject();
+    const debouncedScroll = debounce(handleScroll, 100);
+
+    windowObject.addEventListener('scroll', debouncedScroll);
+
+    return () => {
+      windowObject.removeEventListener('scroll', debouncedScroll);
+    };
+  }, [handleScroll, isMobile]);
 
   const handlePlayerClose = async (event: any) => {
     const actionButton = document.getElementById(actionButtonId);
@@ -511,7 +552,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         enrollment.state !== COMPLETED
       ) {
         return CONTINUE;
-      } else if (trainingProgressPercent === 0) {
+      } else if (trainingProgressPercent === 0 && enrollment.state !== COMPLETED) {
         return START;
       } else if (trainingProgressPercent === 100 || enrollment.state === COMPLETED) {
         return REVISIT;
@@ -1370,6 +1411,11 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const playerHandler = (newEnrollment?: PrimeLearningObjectInstanceEnrollment) => {
+    const guest = getALMConfig().guest;
+    if (guest) {
+      navigateToLoggedInLO(training.id);
+      return;
+    }
     if (checkIfLinkedInLearningCourse(training) && getALMConfig().handleLinkedInContentExternally) {
       return launchContentUrlInNewWindow(training, coreContentModules[0]);
     }
@@ -1829,6 +1875,18 @@ const PrimeTrainingPageMetaData: React.FC<{
     return completionCount;
   }, [coreContentModules?.length, isEnrolled, enrollment?.loResourceGrades, loType]);
 
+  const alternateCompletedCount = useMemo(() => {
+    // show completed via alternate status only for LP
+    if (!isEnrolled || !isLP) {
+      return 0;
+    }
+    return (
+      training.subLOs?.filter(
+        subLO => subLO.isAlternateComplete && subLO.enrollment?.state !== COMPLETED
+      ).length || 0
+    );
+  }, [isEnrolled, isLP, training.subLOs]);
+
   function parseURLForHTTP(url: string) {
     const pattern = /^(ftp|http|https):\/\//;
     if (!pattern.test(url)) {
@@ -2228,8 +2286,10 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
   const isCompletionStatusAvailable = useCallback(() => {
     //Adding true/false because it was rendering the number on UI
-    return showMandatoryModulesCount || showCoreContent ? true : false;
-  }, [mandatoryModulesCount, coreContentCompleted]);
+    return showMandatoryModulesCount || showCoreContent || (isLP && alternateCompletedCount > 0)
+      ? true
+      : false;
+  }, [mandatoryModulesCount, coreContentCompleted, isLP, alternateCompletedCount]);
   const showMetaDataContainer = isCompletionStatusAvailable() || doLoSkillsExist || isCertification;
   const showCompletionStatus = () => {
     const totalCount = !isCourse ? training?.subLOs.length : coreContentModules?.length;
@@ -2251,14 +2311,24 @@ const PrimeTrainingPageMetaData: React.FC<{
         )}
       </div>
     );
-    // Return null if neither mandatoryModules nor coreContent is available
-    if (!mandatoryModules && !coreContent) {
+    const alternateCompleted = isLP && alternateCompletedCount > 0 && (
+      <div>
+        {getCompletionStatus(
+          alternateCompletedCount,
+          GetTranslation('alm.catalog.filter.completedViaAlternate', true),
+          totalCount
+        )}
+      </div>
+    );
+    // Return null if neither mandatoryModules nor coreContent nor alternateCompleted is available
+    if (!mandatoryModules && !coreContent && !alternateCompleted) {
       return null;
     }
     return (
       <div>
         {mandatoryModules}
         {coreContent}
+        {alternateCompleted}
       </div>
     );
   };
@@ -2790,7 +2860,9 @@ const PrimeTrainingPageMetaData: React.FC<{
   const getRelatedLos = (
     relatedLoList: PrimeLearningObject[],
     relatedLoText: string,
-    showDescription?: string
+    showDescription?: string,
+    totalCount?: number,
+    loadAllItems?: () => Promise<void>
   ) => {
     return Object.keys(relatedLoList[0] || {}).length ? (
       <div className={`${styles.borderContainer} ${styles.paddingSeperatorForBorderContainer}`}>
@@ -2800,6 +2872,10 @@ const PrimeTrainingPageMetaData: React.FC<{
           updateBookMark={updateBookMark}
           relatedLoText={relatedLoText}
           showDescription={showDescription}
+          totalCount={totalCount}
+          trainingName={name}
+          account={account}
+          loadAllItems={loadAllItems}
         />
       </div>
     ) : null;
@@ -2862,7 +2938,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         {(action === ENROLL_ACTION || action === UPDATE_ENROLLMENT_ACTION) && (
           <button
             className={`almButton primary ${styles.commonButton}`}
-            onClick={checkConflictingSessions}
+            onClick={guest ? () => navigateToLoggedInLO(training.id) : checkConflictingSessions}
             disabled={isEnrollButtonDisabled || false}
             data-automationid={actionText}
             id={actionButtonId}
@@ -3362,6 +3438,18 @@ const PrimeTrainingPageMetaData: React.FC<{
           </div>
         </div>
       )}
+      {/* Source Alternate LOs */}
+      {getRelatedLos(
+        sourceAlternateLOs,
+        GetTranslation('alm.source.alternate.los', true),
+        GetTranslationsReplaced(
+          'alm.source.alternates.description',
+          { trainingType: trainingTypeLabel },
+          true
+        ),
+        sourceAlternateLoCount,
+        loadAllSourceAlternateLOs
+      )}
       {/* Related Learning paths */}
       {getRelatedLos(
         relatedLpList,
@@ -3377,7 +3465,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           direction="bottom"
           borderRadius={'all'}
           closeOnClickOutside={false}
-          isOpen={true}
+          isOpen={showEnrollPopup}
         >
           <ALMPopupContent>
             <Flex direction="column" justifyContent="space-between" gap="size-125">

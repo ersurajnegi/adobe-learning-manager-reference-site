@@ -20,6 +20,9 @@ import {
 import { CatalogFilterState, CatalogState, DEFUALT_FILTERS_VALUE } from '../store/reducers/catalog';
 import {
   ACTIVE,
+  ALTERNATE_COMPLETION_LO_MODES,
+  COMPLETED_LOWERCASE,
+  COMPLETED_VIA_ALTERNATE,
   DEFAULT_SEARCH_SNIPPETTYPE,
   ENGLISH_LOCALE,
   LIST_VIEW,
@@ -34,8 +37,8 @@ import {
   getALMObject,
   getItemFromStorage,
   getQueryParamsFromUrl,
-  setItemToStorage,
   isBookmarksEnabled,
+  setItemToStorage,
 } from './global';
 import { checkIfCompletionDeadlineNotPassed } from './instance';
 import { JsonApiParse } from './jsonAPIAdapter';
@@ -111,6 +114,41 @@ export const isAttributeEnabled = (attribute: string) => {
   return attribute === 'true';
 };
 
+/**
+ * Determines the appropriate filter parameters for learner state and alternate completion LO mode.
+ * 
+ * Logic:
+ * 1. No completedViaAlternate selected -> filter.learnerState only (existing behavior)
+ * 2. Only completedViaAlternate selected -> mode = ONLY::EXCLUDE_COMPLETED_OVERLAP
+ * 3. completed + completedViaAlternate -> mode = INCLUDE + filter.learnerState
+ * 4. Other states + completedViaAlternate -> mode = INCLUDE::EXCLUDE_COMPLETED_OVERLAP + filter.learnerState
+ */
+export const getAlternateCompletionLOParams = (
+  learnerState: string
+): { learnerStates: string[]; alternateCompletionMode: string | null } => {
+  const allStates = splitStringIntoArray(learnerState);
+  const hasCompletedViaAlternate = allStates.includes(COMPLETED_VIA_ALTERNATE);
+
+  if (!hasCompletedViaAlternate) {
+    return { learnerStates: allStates, alternateCompletionMode: null };
+  }
+
+  const otherStates = allStates.filter(state => state !== COMPLETED_VIA_ALTERNATE);
+  const hasCompleted = otherStates.includes(COMPLETED_LOWERCASE);
+
+  const getCompletionMode = () => {
+    if (otherStates.length === 0) {
+      return ALTERNATE_COMPLETION_LO_MODES.ONLY_EXCLUDE_OVERLAP;
+    }
+    if (hasCompleted) {
+      return ALTERNATE_COMPLETION_LO_MODES.INCLUDE;
+    }
+    return ALTERNATE_COMPLETION_LO_MODES.INCLUDE_EXCLUDE_OVERLAP;
+  };
+
+  return { learnerStates: otherStates, alternateCompletionMode: getCompletionMode() };
+};
+
 export async function getParamsForCatalogApi(
   filterState: CatalogFilterState,
   user: PrimeUser,
@@ -154,7 +192,15 @@ export async function getParamsForCatalogApi(
       params['filter.tagName'] = splitStringIntoArray(getTruePropertiesAsString(tagName) || '');
     }
     if (learnerState && isAttributeEnabled(catalogAttributes?.learnerState)) {
-      params['filter.learnerState'] = splitStringIntoArray(learnerState);
+      const alternateCompletionParams = getAlternateCompletionLOParams(learnerState);
+      
+      if (alternateCompletionParams.learnerStates.length > 0) {
+        params['filter.learnerState'] = alternateCompletionParams.learnerStates;
+      }
+      
+      if (alternateCompletionParams.alternateCompletionMode) {
+        params['filter.alternateCompleteLo.mode'] = alternateCompletionParams.alternateCompletionMode;
+      }
     }
     if (loFormat && isAttributeEnabled(catalogAttributes?.loFormat)) {
       params['filter.loFormat'] = splitStringIntoArray(loFormat);
@@ -223,18 +269,29 @@ interface DurationFilter {
   gte: number;
 }
 
+// Helper function to split strings but return null if empty or whitespace only
+function splitStringOrNull(value: string | undefined | null): string[] | null {
+  if (!value || value.trim() === '') {
+    return null;
+  }
+  const result = splitStringIntoArray(value);
+  // Filter out empty strings from the array
+  const filtered = result.filter(item => item.trim() !== '');
+  return filtered.length > 0 ? filtered : null;
+}
+
 export function getFiltersObjectForESApi(filterState: CatalogFilterState) {
   const { duration, loFormat, loTypes, skillLevel, skillName, tagName, cities, catalogs } =
     filterState;
   const filters: any = {
     terms: {
-      loSkillLevels: skillLevel ? splitStringIntoArray(filterState.skillLevel) : null,
-      loType: loTypes ? splitStringIntoArray(filterState.loTypes) : null,
-      deliveryType: loFormat ? splitStringIntoArray(filterState.loFormat) : null,
-      loSkillNames: skillName ? splitStringIntoArray(getTruePropertiesAsString(skillName)) : null,
-      tags: tagName ? splitStringIntoArray(getTruePropertiesAsString(tagName)) : null,
-      catalogNames: catalogs ? splitStringIntoArray(catalogs) : null,
-      cities: cities ? splitStringIntoArray(cities) : null,
+      loSkillLevels: splitStringOrNull(skillLevel),
+      loType: splitStringOrNull(loTypes),
+      deliveryType: splitStringOrNull(loFormat),
+      loSkillNames: skillName ? splitStringOrNull(getTruePropertiesAsString(skillName)) : null,
+      tags: tagName ? splitStringOrNull(getTruePropertiesAsString(tagName)) : null,
+      catalogNames: splitStringOrNull(catalogs),
+      cities: splitStringOrNull(cities),
     },
     range: {},
   };
@@ -426,4 +483,14 @@ export const isMyLearningPage = () => {
   }
   const isMyLearning = queryParams.myLearning === 'true';
   return isMyLearning;
+};
+
+export const getSearchOrCatalog = (): 'search' | 'catalog' => {
+  const queryParams = getQueryParamsFromUrl();
+  const almObject = getALMObject();
+  if (typeof almObject.getSearchOrCatalog === 'function') {
+    return almObject.getSearchOrCatalog();
+  }
+  const searchOrCatalog = queryParams['searchText'] ? 'search' : 'catalog';
+  return searchOrCatalog;
 };

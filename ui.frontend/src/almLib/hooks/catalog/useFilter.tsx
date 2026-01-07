@@ -33,12 +33,12 @@ import {
   getALMConfig,
   getALMObject,
   getQueryParamsFromUrl,
+  isBookmarksEnabled,
   needsLearnerDesktopUrlChange,
   updateURLParams,
   getALMAttribute,
   getDefaultFilterValues,
   getSelectedOptionsForMobile,
-  isBookmarksEnabled,
 } from '../../utils/global';
 import { convertToReactParams } from '../../utils/urlConv';
 import {
@@ -173,7 +173,7 @@ export const useFilter = (props?: any) => {
   ) => {
     // If bookmarks is enabled and we're selecting My Skills, remove bookmarks from URL
     if (isBookmarksEnabled() && isMySkillChecked) {
-      updateURLParams({ bookmarks: "" });
+      updateURLParams({ bookmarks: '' });
     }
     const {
       catalog: { userSkills },
@@ -225,30 +225,29 @@ export const useFilter = (props?: any) => {
     }
     // If bookmarks is enabled and we're selecting a filter, remove bookmarks from URL
     if (isBookmarksEnabled() && !setToFalse) {
-      updateURLParams({ bookmarks: "" });
+      updateURLParams({ bookmarks: '' });
     }
-    // Toggle clicked item (catalogs match by value),
-    // build a payload (tempPayload) and a boolean map (payloadForSearchableFilters).
-    // Keep the selected catalogs slice in sync when filter type is CATALOGS.
     filters.list?.forEach(item => {
       const isCatalogFilter = data.filterType === FILTER.CATALOGS;
       const matchesLabel = item.label === data.label;
       const matchesValueForCatalog = isCatalogFilter && String(item.value) === String(data.label);
-      if (matchesLabel || matchesValueForCatalog) {
+      const isToggledItem = matchesLabel || matchesValueForCatalog;
+      if (isToggledItem) {
         item.checked = setToFalse ? false : !item.checked;
       }
       if (item.checked && item.value) {
         tempPayload = tempPayload ? `${tempPayload},${item.value}` : `${item.value}`;
         payloadForSearchableFilters[item.value] = true;
-        if (data.filterType === FILTER.CATALOGS) {
+        if (isCatalogFilter && isToggledItem) {
           dispatch({
             type: 'UPDATE_SELECTED_CATALOGS',
             payload: { [String(item.value)]: { id: String(item.value), name: String(item.label) } },
           });
         }
-      } else if (filters.canSearch && item.value) {
+      } else if (filters.canSearch && isToggledItem && item.value) {
+        // Only mark the toggled-off item as false instead of every unchecked option
         payloadForSearchableFilters[item.value] = false;
-        if (data.filterType === FILTER.CATALOGS) {
+        if (isCatalogFilter) {
           dispatch({
             type: 'UPDATE_SELECTED_CATALOGS',
             payload: { [String(item.value)]: { id: String(item.value) } },
@@ -263,9 +262,10 @@ export const useFilter = (props?: any) => {
       const selectedItems: { [key: string]: boolean } = deviceContext.isDesktop
         ? getSelectedItemsFromStore(data.filterType)
         : getSelectedOptionsForMobile(data.filterType);
-      // If attempting to remove a catalog that is not present in the current list,
+      // If attempting to remove an item that is not present in the current list
+      // (common for searchable filters like skills/tags when the list shows another search),
       // explicitly mark it as false so it can be removed from the payload
-      if (data.filterType === FILTER.CATALOGS && data.label) {
+      if (filters.canSearch && data.label) {
         const listValues = new Set(
           (filters.list || []).map((i: FilterListObject) => String(i.value))
         );
@@ -301,10 +301,12 @@ export const useFilter = (props?: any) => {
     const filters = filterState[data.filterType as keyof FilterState]!;
     let payload =
       data.data.start === 0 && data.data.end === 0 ? '' : `${data.data.start}-${data.data.end}`;
-      // If bookmarks is enabled and we're updating price range, remove bookmarks from URL
+
+    // If bookmarks is enabled and we're updating price range, remove bookmarks from URL
     if (isBookmarksEnabled()) {
-      updateURLParams({ bookmarks: "" });
+      updateURLParams({ bookmarks: '' });
     }
+
     if (filters.list?.length) {
       filters.list[0].value = data.data.start;
       filters.list[1].value = data.data.end;
@@ -317,9 +319,10 @@ export const useFilter = (props?: any) => {
   };
 
   const getUserSkills = async (isMyLearning: boolean) => {
+    const isPrimeUserLoggedIn = getALMObject().isPrimeUserLoggedIn();
     const catalogAttributes = getALMAttribute('catalogAttributes') || {};
     let userSkills: string[] | null = [];
-    if (catalogAttributes?.skillName && !isMyLearning) {
+    if (catalogAttributes?.skillName && !isMyLearning && isPrimeUserLoggedIn) {
       userSkills = await userSkillsList();
     }
     return userSkills;

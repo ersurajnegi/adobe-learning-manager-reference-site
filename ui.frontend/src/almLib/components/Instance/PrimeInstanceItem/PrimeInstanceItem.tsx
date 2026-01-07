@@ -31,7 +31,7 @@ import styles from './PrimeInstanceItem.module.css';
 import CheckmarkCircle from '@spectrum-icons/workflow/CheckmarkCircle';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
 import { getFormattedDataFromIndex } from '../../../utils/global';
-import { formatSingleTimeWithTimezone } from '../../../utils/timezoneUtils';
+import { formatSingleTimeWithTimezone, formatDateWithTimezone } from '../../../utils/timezoneUtils';
 
 const PrimeInstanceItem = (props: any) => {
   const {
@@ -68,9 +68,15 @@ const PrimeInstanceItem = (props: any) => {
   const selectHandler = () => {
     selectInstanceHandler(id);
   };
-  const startDateValue = GetFormattedDate(startDate, locale);
-  const startTimeValue = formatTime(startDate, locale);
-  const completionDateValue = GetFormattedDate(completionDate, locale);
+  // Use timezone-aware date and time formatting for CR/VC sessions
+  const startDateValue = formatDateWithTimezone(startDate, user, locale, user?.account);
+  const { time: startTimeValue, timezoneDisplay } = formatSingleTimeWithTimezone(
+    startDate,
+    user,
+    locale,
+    user?.account
+  );
+  const completionDateValue = formatDateWithTimezone(completionDate, user, locale, user?.account);
   const completionTimeValue = formatTime(completionDate, locale);
   const enrollByDateValue = GetFormattedDate(enrollByDate, locale);
 
@@ -146,13 +152,6 @@ const PrimeInstanceItem = (props: any) => {
       </span>
     </p>
   ) : null;
-
-  const { time, timezoneDisplay } = formatSingleTimeWithTimezone(
-    startDate,
-    user,
-    locale,
-    user?.account
-  );
 
   return (
     <div className={styles.instanceListItem} role="row">
@@ -247,7 +246,7 @@ const PrimeInstanceItem = (props: any) => {
                 </span>
                 {startDateValue} <br />
                 <>
-                  {`(${time})`}
+                  {`(${startTimeValue})`}
                   {timezoneDisplay ? (
                     <span className={styles.timezoneText} title={timezoneDisplay}>
                       {timezoneDisplay}

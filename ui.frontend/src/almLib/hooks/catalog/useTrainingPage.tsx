@@ -10,7 +10,7 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
 import { useDispatch } from 'react-redux';
 import { AlertType } from '../../common/Alert/AlertDialog';
@@ -29,6 +29,7 @@ import { getJobaidUrl, isJobaidContentTypeUrl } from '../../utils/catalog';
 import {
   ADMIN_ENROLL,
   CERTIFICATION,
+  COMPLETED,
   COURSE,
   DEFAULT_INCLUDE_LO_OVERVIEW,
   ENGLISH_LOCALE,
@@ -38,6 +39,7 @@ import {
   RECOMMENDATIONS,
   RETIRED,
   SKILLS_INCLUDE,
+  SOURCE_ALTERNATE_LOS,
   WAITING,
 } from '../../utils/constants';
 import {
@@ -58,7 +60,7 @@ import {
 import { JsonApiParse } from '../../utils/jsonAPIAdapter';
 import { LaunchPlayer } from '../../utils/playback-utils';
 import { IRestAdapterAjaxOptions, QueryParams, RestAdapter } from '../../utils/restAdapter';
-import { GetTranslation } from '../../utils/translationService';
+import { GetTranslation, getPreferredLocalizedMetadata } from '../../utils/translationService';
 import { findPrimaryEnrolledInstance } from './useTrainingPageHelper';
 import { useUserContext } from '../../contextProviders/userContextProvider';
 import { fetchCourseInstanceMapping, getTraining } from '../../utils/lo-utils';
@@ -70,6 +72,7 @@ import {
   popFromBreadcrumbPath,
   restorePreviousBreadcrumbPath,
 } from '../../utils/breadcrumbUtils';
+import { DEFUALT_LO_INCLUDE } from '../../common/ALMCustomHooks';
 interface RatingResponse {
   awardedPoints: number;
 }
@@ -114,10 +117,11 @@ export const useTrainingPage = (
   const [discussions, setDiscussions] = useState([] as PrimeDiscussionPost[]);
   const [relatedCourses, setRelatedCourses] = useState([] as PrimeLearningObject[]);
   const [relatedLPs, setRelatedLPs] = useState([] as PrimeLearningObject[]);
+  const [sourceAlternateLOs, setSourceAlternateLOs] = useState([] as PrimeLearningObject[]);
+  const [sourceAlternateLoCount, setSourceAlternateLoCount] = useState(0);
   const [lastPlayingLoResourceId, setLastPlayingLoResourceId] = useState('');
   const [lastPlayingCourseId, setLastPlayingCourseId] = useState('');
   const [lastPlayingCourseInstanceId, setLastPlayingCourseInstanceId] = useState('');
-  const [refreshNotes, setRefreshNotes] = useState(false);
   const [showMoreDiscussionLink, setShowMoreDiscussionLink] = useState('');
   const [refreshTraining, setRefreshTraining] = useState(false);
   const [enrollViaModuleClick, setEnrollViaModuleClick] = useState([] as any); // storing training id, instance id and module id
@@ -136,6 +140,7 @@ export const useTrainingPage = (
   const isCertification =
     training?.loType === CERTIFICATION || trainingId.includes('certification');
   const isCourse = training?.loType === COURSE;
+  const isUserLoggedIn = getALMObject().isPrimeUserLoggedIn();
 
   const setSelectedInstanceInfo = useCallback(
     (
@@ -291,7 +296,7 @@ export const useTrainingPage = (
         if (!isSupplementaryLO) {
           //Refresh the training data
           setRefreshTraining(prevState => !prevState);
-          setRefreshNotes(prevState => !prevState);
+          getNotes();
         }
         if (response) {
           return response.learningObjectInstanceEnrollment;
@@ -335,7 +340,6 @@ export const useTrainingPage = (
         if (!isSupplementaryLO) {
           //Refresh the training data
           setRefreshTraining(prevState => !prevState);
-          setRefreshNotes(prevState => !prevState);
         }
         if (response) {
           return response.learningObjectInstanceEnrollment;
@@ -382,7 +386,6 @@ export const useTrainingPage = (
           headers: headers,
         });
         setRefreshTraining(prevState => !prevState);
-        setRefreshNotes(prevState => !prevState);
       } catch (error) {
         almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);
       }
@@ -542,13 +545,6 @@ export const useTrainingPage = (
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [trainingInstance]);
 
-  useEffect(() => {
-    if (training?.loType === COURSE && trainingInstance?.enrollment && !shouldSkipLOCalls) {
-      getNotes();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [trainingId, trainingInstance, refreshNotes]);
-
   const launchPlayerHandler = useCallback(
     async ({
       id,
@@ -561,7 +557,7 @@ export const useTrainingPage = (
     } = {}) => {
       const refreshTrainingandNotes = () => {
         setRefreshTraining(prevState => !prevState);
-        setRefreshNotes(prevState => !prevState);
+        getNotes();
       };
       const loId = id || trainingId;
       let loInstanceId = trainingInstanceId || instanceId || trainingInstance.id;
@@ -764,11 +760,11 @@ export const useTrainingPage = (
       try {
         await RestAdapter.ajax({
           url: `${baseApiUrl}learningObjects/${loId}/resources/${loResourceId.id}/note/${note.id}`,
-          method: 'PATCH',
+          method: 'PATCH',  
           body: JSON.stringify(body),
           headers: headers,
         });
-        setRefreshNotes(prevState => !prevState);
+        getNotes();
       } catch (e) {
         almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);
         console.log(e);
@@ -785,7 +781,7 @@ export const useTrainingPage = (
           method: 'DELETE',
           headers: headers,
         });
-        setRefreshNotes(prevState => !prevState);
+        getNotes();
       } catch (e) {
         almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);
         console.log(e);
@@ -918,9 +914,35 @@ export const useTrainingPage = (
     [dispatch, training]
   );
 
+  // Check if training is not completed (via normal or alternate completion)
+  const shouldFetchSourceAlternateLOs = useMemo(() => {
+    return !training?.isAlternateComplete && training?.enrollment?.state !== COMPLETED;
+  }, [training?.isAlternateComplete, training?.enrollment?.state]);
+
+  // Check if training should show alternate completion banner
+  const shouldShowAlternateCompletionBanner = useMemo(() => {
+    return training?.enrollment?.state !== COMPLETED && training?.isAlternateComplete;
+  }, [training?.enrollment, training?.isAlternateComplete]);
+
+  // Extract alternate LO data only when alternate completion is true
+  const alternateLo = useMemo(() => {
+    if (!training?.isAlternateComplete || !training.alternateCompletions?.length) {
+      return null;
+    }
+    return training.alternateCompletions[0] as PrimeLearningObject;
+  }, [training?.enrollment, training?.isAlternateComplete, training?.alternateCompletions]);
+
+  const alternateLoName = useMemo(() => {
+    if (!alternateLo) return '';
+    const metadata = getPreferredLocalizedMetadata(alternateLo.localizedMetadata, contentLocale);
+    return metadata?.name || '';
+  }, [alternateLo, contentLocale]);
+
   useEffect(() => {
-    getRelatedLOs();
-  }, [trainingId]);
+    if (training?.id) {
+      getRelatedLOs();
+    }
+  }, [training?.id]);
 
   const loadMoreDiscussion = async () => {
     try {
@@ -937,10 +959,17 @@ export const useTrainingPage = (
 
   const getRelatedLOs = async () => {
     const getRelatedCourses = await getRelatedLoList(RECOMMENDATIONS);
-    setRelatedCourses(getRelatedCourses || []);
+    setRelatedCourses(getRelatedCourses?.list || []);
     if (!isCertification) {
       const getRelatedLPs = await getRelatedLoList(LEARNING_PROGRAMS, 10);
-      setRelatedLPs(getRelatedLPs || []);
+      setRelatedLPs(getRelatedLPs?.list || []);
+
+      // Only fetch source alternate LOs if training is not completed
+      if (shouldFetchSourceAlternateLOs) {
+        const sourceAlternateResult = await getRelatedLoList(SOURCE_ALTERNATE_LOS);
+        setSourceAlternateLOs(sourceAlternateResult?.list || []);
+        setSourceAlternateLoCount(sourceAlternateResult?.count || 0);
+      }
     }
     try {
     } catch (error) {}
@@ -948,11 +977,17 @@ export const useTrainingPage = (
   const getRelatedLoList = useCallback(
     async (type: string, limit = 3) => {
       try {
+        if (!isUserLoggedIn) {
+          return {
+            list: null,
+            count: 0,
+          };
+        }
         let url = '';
         const params: QueryParams = {};
         params['limit'] = limit;
         params['type'] = type;
-        params['include'] = SKILLS_INCLUDE;
+        params['include'] = DEFUALT_LO_INCLUDE;
         url = `${baseApiUrl}learningObjects/${trainingId}/relatedLOs`;
         let response = await RestAdapter.ajax({
           url: url,
@@ -961,7 +996,10 @@ export const useTrainingPage = (
           params: params,
         });
         const parsedResponse = JsonApiParse(response);
-        return parsedResponse.learningObjectList;
+        return {
+          list: parsedResponse.learningObjectList,
+          count: (parsedResponse.meta as any)?.count || 0,
+        };
       } catch (e) {
         console.log(e);
       }
@@ -969,6 +1007,15 @@ export const useTrainingPage = (
     },
     [trainingId]
   );
+
+  // Load all source alternate LOs (called when modal opens)
+  const loadAllSourceAlternateLOs = useCallback(async () => {
+    if (sourceAlternateLoCount > 3) {
+      const result = await getRelatedLoList(SOURCE_ALTERNATE_LOS, sourceAlternateLoCount);
+      setSourceAlternateLOs(result?.list || []);
+    }
+  }, [sourceAlternateLoCount, getRelatedLoList]);
+
   const updateCertificationProofUrl = useCallback(
     async (fileUrl: string, loId: string, loInstanceId: string, dateCompleted = '') => {
       const userResponse = await getALMUser();
@@ -1072,7 +1119,18 @@ export const useTrainingPage = (
   useEffect(() => {
     isCourse && getIfCourseIsEnrollable();
   }, [trainingId, isCourse]);
+
+
+  const setEnrollmentMetaForGuest = useCallback(() => {
+    setIsCourseEnrollable(true);
+    setIsCourseEnrolled(false);
+  }, []);
+
   const getIfCourseIsEnrollable = useCallback(async () => {
+    if (!isUserLoggedIn) {
+      setEnrollmentMetaForGuest();
+      return;
+    }
     try {
       const url = `${baseApiUrl}learningObjects/${trainingId}/enrollmentMeta`;
       const response = await RestAdapter.get({
@@ -1085,7 +1143,7 @@ export const useTrainingPage = (
     } catch (e) {
       console.log(e);
     }
-  }, [trainingId]);
+  }, [trainingId, setEnrollmentMetaForGuest, isUserLoggedIn]);
 
   const discussionUtils = {
     discussions,
@@ -1130,8 +1188,12 @@ export const useTrainingPage = (
     trainingOverviewAttributes,
     flexLpEnrollHandler,
     notes,
+    getNotes,
     relatedCourses,
     relatedLPs,
+    sourceAlternateLOs,
+    sourceAlternateLoCount,
+    loadAllSourceAlternateLOs,
     updateNote,
     deleteNote,
     downloadNotes,
@@ -1158,6 +1220,9 @@ export const useTrainingPage = (
     isCourseEnrolled,
     discussionUtils,
     courseInstanceMap,
+    shouldShowAlternateCompletionBanner,
+    alternateLo,
+    alternateLoName,
   };
   //date create, published, duration
 };

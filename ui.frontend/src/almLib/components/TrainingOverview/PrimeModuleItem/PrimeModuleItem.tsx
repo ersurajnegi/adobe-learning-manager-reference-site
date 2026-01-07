@@ -15,6 +15,7 @@ import CheckmarkCircle from '@spectrum-icons/workflow/CheckmarkCircle';
 import LockClosed from '@spectrum-icons/workflow/LockClosed';
 import Visibility from '@spectrum-icons/workflow/Visibility';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import Info from '@spectrum-icons/workflow/Info';
 import { useIntl } from 'react-intl';
 import store from '../../../../store/APIStore';
 import { AlertType } from '../../../common/Alert/AlertDialog';
@@ -100,6 +101,7 @@ import {
   GetTranslation,
   formatMap,
   GetTranslationReplaced,
+  GetTranslationsReplaced,
 } from '../../../utils/translationService';
 import { cancelUploadFile, getUploadInfo, uploadFile } from '../../../utils/uploadUtils';
 import styles from './PrimeModuleItem.module.css';
@@ -118,6 +120,8 @@ import {
   formatTimeRangeWithTimezone,
   getUserTimezoneInfo,
   getFormattedTimezoneDisplay,
+  formatDateWithTimezone,
+  isSameDayInTimezone,
 } from '../../../utils/timezoneUtils';
 interface ActionMap {
   Classroom: string;
@@ -146,6 +150,7 @@ const moduleIconMap = {
 };
 
 const FIFTEEN_MINUTES = 15 * 60 * 1000;
+const ACCESS_LIMIT_ID_PREFIX = 'access-limit';
 
 const PrimeModuleItem: React.FC<{
   training: PrimeLearningObject;
@@ -280,6 +285,8 @@ const PrimeModuleItem: React.FC<{
   const hasContentDrivenAttemptTracking =
     loResource.hasContentDrivenAttemptTracking;
 
+  // With jsonAPIAdapter normalizing relationship ids, this will be a proxied PrimeUser
+  const reviewerName = loResource.checklistReviewedBy?.name ?? '';
   const [attemptsDone, setAttemptsDone] = useState(
     loResource.learnerAttemptInfo?.attemptsFinishedCount as number
   );
@@ -763,16 +770,28 @@ const PrimeModuleItem: React.FC<{
     }
     return true;
   };
+  const enableUploadButton = () => {
+    if (!loResource.timeSlot) {
+      return true;
+    }
+    const currentTime = new Date();
+    return (
+      currentTime >= new Date(loResource.timeSlot?.startTime) &&
+      currentTime <= new Date(loResource.timeSlot?.endTime)
+    );
+  };
+
   const getUploadFileSection = (hasSession: Boolean, state?: String) => {
+    const isUploadEnabled = enableUploadButton();
     return (
       showUpload(hasSession) && (
         <span>
           <button
             onClick={startFileUpload}
-            className={`${styles.uploadButton} ${styles.link}`}
+            className={`${styles.uploadButton} ${styles.link} ${!isUploadEnabled ? styles.clickDisabled : ''}`}
             data-automationid={`${name}-upload-button`}
+            disabled={!isUploadEnabled as boolean}
           >
-            (
             {state === CHANGE
               ? formatMessage({
                   id: 'alm.module.change',
@@ -782,7 +801,6 @@ const PrimeModuleItem: React.FC<{
                   id: 'alm.overview.module.uploadFile',
                   defaultMessage: 'Upload File',
                 })}
-            )
           </button>
           <input
             type="file"
@@ -1099,11 +1117,61 @@ const PrimeModuleItem: React.FC<{
     return getAttemptInfo();
   };
 
+  const accessLimitStartTime = loResource.timeSlot?.startTime;
+  const accessLimitEndTime = loResource.timeSlot?.endTime;
+
+  const accessLimitInfo = useMemo(() => {
+    const timeRange = formatTimeRangeWithTimezone(
+      accessLimitStartTime,
+      accessLimitEndTime,
+      user,
+      locale,
+      user?.account
+    );
+
+    const replacements = {
+      startDate: GetFormattedDate(accessLimitStartTime, locale),
+      startTime: timeRange.timeRange.split(' - ')[0],
+      endDate: GetFormattedDate(accessLimitEndTime, locale),
+      endTime: timeRange.timeRange.split(' - ')[1],
+      timezone: timeRange.timezoneDisplay,
+    };
+
+    return {
+      plainText: GetTranslationsReplaced('alm.text.accessLimitInfo', replacements, true),
+      formattedHtml: GetTranslationsReplaced(
+        'alm.text.accessLimitInfoFormatted',
+        replacements,
+        true
+      ),
+    };
+  }, [accessLimitStartTime, accessLimitEndTime, user, locale]);
+
+  const getModuleAccessTimeSection = () => {
+    return (
+      <div
+        id={`${ACCESS_LIMIT_ID_PREFIX}-${loResource.id}`}
+        className={styles.accessLimitContainer}
+        aria-label={accessLimitInfo.plainText}
+      >
+        <div className={styles.accessLimitInfoIcon} aria-hidden="true">
+          <Info />
+        </div>
+        <div
+          className={styles.accessLimitInfoText}
+          aria-hidden="true"
+          dangerouslySetInnerHTML={{
+            __html: accessLimitInfo.formattedHtml,
+          }}
+        ></div>
+      </div>
+    );
+  };
+
   const showLtiBanner =
     resource.contentType === CONTENT_TYPES.LTI &&
     !!loResourceGrade.dateStarted &&
     !loResourceGrade.hasPassed;
-
   return (
     <>
       <div
@@ -1120,6 +1188,9 @@ const PrimeModuleItem: React.FC<{
           onKeyDown={keyDownHandler}
           role="button"
           data-automationid={`${name}-module-header`}
+          aria-describedby={
+            loResource.timeSlot ? `${ACCESS_LIMIT_ID_PREFIX}-${loResource.id}` : undefined
+          }
         >
           <div className={isMobileScreen ? styles.moduleIconContainer : ''}>
             <div
@@ -1251,12 +1322,51 @@ const PrimeModuleItem: React.FC<{
             ) : null}
           </div>
         </div>
+        {loResource.timeSlot && getModuleAccessTimeSection()}
         <div
           className={`${descriptionTextHTML || sessionsTemplate ? styles.wrapperContainer : ''}`}
           data-automationid={`${name}-details-container`}
         >
           {descriptionTextHTML}
           {sessionsTemplate}
+
+          {loResource?.showChecklistComment ||
+          (loResource?.showReviewerNameToLearner && reviewerName) ? (
+            <div data-automationid={`${name}-reviewer-remarks`}>
+              <div className={styles.reviewerRemarksByContainer}>
+                {loResource?.showChecklistComment && (
+                  <span className={styles.reviewerRemarksContainer}>
+                    {GetTranslation('alm.module.reviewerRemarks')}
+                  </span>
+                )}
+                {loResource?.showChecklistComment &&
+                loResource?.showReviewerNameToLearner &&
+                reviewerName
+                  ? ' '
+                  : null}
+                {loResource?.showReviewerNameToLearner &&
+                  reviewerName &&
+                  (loResource?.showChecklistComment ? (
+                    <span className={styles.reviewerRemarksBy}>
+                      {GetTranslationsReplaced('alm.module.reviewerRemarks.by', {
+                        name: reviewerName,
+                        date: GetFormattedDate(loResource?.submissionDate as string, locale),
+                      })}
+                    </span>
+                  ) : (
+                    <span className={`${styles.reviewerRemarksBy} ${styles.reviewerOnlyBold}`}>
+                      {GetTranslationsReplaced('alm.module.reviewerRemarks.by.only', {
+                        name: reviewerName,
+                        date: GetFormattedDate(loResource?.submissionDate as string, locale),
+                      })}
+                    </span>
+                  ))}
+              </div>
+              {loResource?.showChecklistComment && loResource?.checklistComment && (
+                <div className={styles.reviewerCommentContainer}>{loResource.checklistComment}</div>
+              )}
+            </div>
+          ) : null}
         </div>
       </div>
     </>
@@ -1460,23 +1570,6 @@ const getSessionsTemplate = (
           <span data-automationid={`${moduleName}-instructor`}>{instructorNames}</span>
         </div>
       </div>
-      {/* Timezone Information for Virtual Classroom */}
-      {isVC && user?.timeZoneCode && (
-        <div className={metadataClass} data-automationid={`${moduleName}-timezone`}>
-          {getSessionMetaDataIcon(CLOCK_SVG(), `${moduleName}-timezone-icon`)}
-          <div className={styles.details}>
-            <span
-              className={styles.detailsHeader}
-              data-automationid={`${moduleName}-timezone-header`}
-            >
-              {GetTranslation('alm.overview.session.timezone.header', true) || 'Timezone'}
-            </span>
-            <span data-automationid={`${moduleName}-timezone`}>
-              {getFormattedTimezoneDisplay(user, user?.account)}
-            </span>
-          </div>
-        </div>
-      )}
       {isVC && (isEnrolled || isParentFlexLP) && (
         <>
           {loResource.sessionRecordingInfo?.length > 0 && (
@@ -1662,16 +1755,15 @@ const getTimeInfo = (
 ): { dateText: string; timeText: string; timezoneText: string } => {
   const { dateStart, completionDeadline } = resource;
 
-  // Get date text (same logic as before)
-  let startDateObj = new Date(dateStart);
-  let completionDateObj = new Date(completionDeadline);
+  // Use timezone-aware date comparison and formatting
   let dateText = '';
 
-  if (startDateObj.toLocaleDateString() === completionDateObj.toLocaleDateString()) {
-    dateText = GetFormattedDate(dateStart, locale);
+  // Check if start and end dates are on the same day in the user's timezone
+  if (isSameDayInTimezone(dateStart, completionDeadline, user, locale, user?.account)) {
+    dateText = formatDateWithTimezone(dateStart, user, locale, user?.account);
   } else {
-    let startDate = GetFormattedDate(dateStart, locale);
-    let endDate = GetFormattedDate(completionDeadline, locale);
+    let startDate = formatDateWithTimezone(dateStart, user, locale, user?.account);
+    let endDate = formatDateWithTimezone(completionDeadline, user, locale, user?.account);
     dateText = formatMessage({ id: 'alm.overview.vc.date' }, { 0: startDate, 1: endDate });
   }
 

@@ -27,6 +27,8 @@ governing permissions and limitations under the License.
   --prime-color-darkgray: #aba7a7;
   --prime-color-background: #fafafa;
   --prime-color-dialog-backgorund: #f5f5f5;
+  --prime-color-white-opacity: rgba(255, 255, 255, 0.07);
+  --prime-color-light-blue: #edf6ff;
   --primary-action: #306eb5;
   --light-grey-4: #eaeaea;
   --dark-grey-5: #666;

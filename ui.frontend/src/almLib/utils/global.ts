@@ -44,6 +44,8 @@ import { getLoViewRefLink } from '../components/Catalog/PrimeTrainingCardV2/Prim
 import { SendLinkEvent } from './widgets/base/EventHandlingBase';
 import { CatalogFilterState } from '../store/reducers/catalog';
 import { convertStringToObject } from './catalog';
+import { initWidgetHelperALM } from './widgetHelperALM';
+import { JNLExperienceBuilderConfig } from '../models';
 const _fontLoading = require('./fontLoading');
 
 export interface PrimeTheme {
@@ -130,6 +132,8 @@ export interface PrimeConfig {
   learnerDesktopApp?: boolean;
   learnerMobileApp?: boolean;
   customLoaderImage?: string;
+  guest?: boolean;
+  nonLoggedInEBConfig?: JNLExperienceBuilderConfig;
 }
 
 export interface HomePageLayoutConfig {
@@ -211,6 +215,7 @@ export interface ALM {
   getLandingPageFromMenu: Function;
   sendCustomPageSkipLinks: Function;
   isMyLearningPage?: Function;
+  getSearchOrCatalog?: Function;
 }
 
 export function getWindowObject() {
@@ -305,7 +310,7 @@ export function getQueryParamsFromUrl() {
 }
 export function isBookmarksEnabled() {
   const queryParams = getQueryParamsFromUrl();
-  return queryParams.bookmarks === "true";
+  return queryParams.bookmarks === 'true';
 }
 
 export const getALMUser = async (displayType?: string) => {
@@ -470,6 +475,8 @@ export const init = async () => {
     const response = await getALMUser(displayType);
     account = response?.user?.account;
     SetupAccountTerminologies(account?.accountTerminologies);
+     // Initialize widgetHelperALM for external consumers
+    initWidgetHelperALM();
   }
   const themeData = account?.themeData;
   if (account && themeData) {
@@ -503,7 +510,7 @@ export const getCommerceStoreName = () => {
 export const getRegistrationsURLs = (accountConfig: any, almDomain: string) => {
   const registrationProfile: {
     [key: string]: string;
-  } = accountConfig?.registrationProfile;
+  } = accountConfig?.EBNLRegistrationProfile;
   const queryParams = getQueryParamsFromUrl();
   const epId = queryParams['groupid'];
   const ipId = queryParams['ipId'];
@@ -527,6 +534,12 @@ export const getRegistrationsURLs = (accountConfig: any, almDomain: string) => {
   return { signUpURL, signInURL };
 };
 
+export const getEBNLRegistrationURLs = () => {
+  const nlEBConfig = getALMConfig().nonLoggedInEBConfig;
+  const almDomain = getALMConfig().almBaseURL;
+  return getRegistrationsURLs(nlEBConfig, almDomain);
+}
+
 export const isUrl = (link: string) => {
   let url;
   try {
@@ -542,6 +555,12 @@ export const navigateToLogin = (url: any, loId: string, almDomain: any) => {
     almDomain + '/app/learner#/' + loId.split(':')[0] + '/' + loId.split(':')[1]
   );
   (window as any).location.href = url + '&returnPath=' + returnPathUrl;
+};
+
+export const navigateToLoggedInLO = (loId: string) => {
+  const almDomain = getALMConfig().almBaseURL;
+  const { signUpURL } = getEBNLRegistrationURLs();
+  navigateToLogin(signUpURL, loId, almDomain);
 };
 
 export function getPageAttributes(container: string, pageAttributeName: string) {
@@ -763,6 +782,18 @@ export const getSelectedOptionsForMobile = (filterType: string) => {
       return qp.skillName ? convertStringToObject(qp.skillName) : {};
     case FILTER.TAG_NAME:
       return qp.tagName ? convertStringToObject(qp.tagName) : {};
+    case FILTER.CATALOGS: {
+      // catalogs are passed as CSV of IDs in the query param; convert to boolean map
+      const csv = qp.catalogs as string;
+      if (!csv) return {};
+      const ids = csv
+        .split(',')
+        .map(id => id.trim())
+        .filter(Boolean);
+      const map: { [key: string]: boolean } = {};
+      ids.forEach(id => (map[id] = true));
+      return map;
+    }
   }
   return {};
 };

@@ -58,7 +58,10 @@ export const enrollTraining = async (
   return await APIServiceInstance.enrollToTraining(queryParam, headers);
 };
 
-export const getTraining = async (loId: string, include = DEFAULT_INCLUDE_LO_OVERVIEW): Promise<PrimeLearningObject | undefined> => {
+export const getTraining = async (
+  loId: string,
+  include = DEFAULT_INCLUDE_LO_OVERVIEW
+): Promise<PrimeLearningObject | undefined> => {
   const queryParam: QueryParams = {
     loId,
     include,
@@ -97,7 +100,10 @@ const markJobAidCompleted = async (loId: string, loResourceId: string) => {
   }
 };
 
-export const fetchJobAidResource = async (training: PrimeLearningObject, shouldReturnResourceLocation: boolean = false) => {
+export const fetchJobAidResource = async (
+  training: PrimeLearningObject,
+  shouldReturnResourceLocation: boolean = false
+) => {
   if (!training || training.loType !== JOBAID) {
     return '';
   }
@@ -452,7 +458,10 @@ export function areAllMandatoryCoursesCompleted(training: PrimeLearningObject) {
   }
 
   const completedCourses = training.subLOs.filter(
-    subLO => subLO.enrollment?.state === COMPLETED || subLO.enrollment?.progressPercent === 100
+    subLO =>
+      subLO.isAlternateComplete ||
+      subLO.enrollment?.state === COMPLETED ||
+      subLO.enrollment?.progressPercent === 100
   );
 
   // If loResourceCompletionCount is not present, it means all courses are mandatory
@@ -563,6 +572,43 @@ export function getInstanceDetails(course: PrimeLearningObject, trainingInstance
 
 export function isTrainingCompleted(enrollment: PrimeLearningObjectInstanceEnrollment) {
   return enrollment?.state === COMPLETED || enrollment?.progressPercent === 100;
+}
+
+/**
+ * Checks if a training is incomplete (not completed via standard or alternate completion)
+ * Used for determining if a training should be locked
+ */
+export function isTrainingIncomplete(
+  training: PrimeLearningObject,
+  trainingInstance: PrimeLearningObjectInstance
+): boolean {
+  return (
+    !training.isAlternateComplete &&
+    (!trainingInstance.enrollment || !isTrainingCompleted(trainingInstance.enrollment))
+  );
+}
+
+/**
+ * Checks if a training should be displayed as locked
+ * Common logic used in PrimeCourseItemContainer and PrimeTrainingItemContainerHeader
+ */
+export function checkIsLockedForDisplay(
+  isTrainingLocked: boolean,
+  training: PrimeLearningObject,
+  trainingInstance: PrimeLearningObjectInstance,
+  hasEnforcedPrerequisites: boolean,
+  isPartOfLP: boolean,
+  isPartOfCertification: boolean,
+  isParentLOEnrolled: boolean,
+  isprerequisiteLO: boolean = false
+): boolean {
+  const isPartOfParentLO = isPartOfLP || isPartOfCertification;
+  const parentEnrollmentStatus = !isPartOfParentLO || isParentLOEnrolled;
+
+  return (
+    (isTrainingLocked && isTrainingIncomplete(training, trainingInstance)) ||
+    (hasEnforcedPrerequisites && !isprerequisiteLO && parentEnrollmentStatus)
+  );
 }
 
 export function getModuleIdToLaunch(course: PrimeLearningObject, trainingInstanceId: string) {
@@ -684,18 +730,9 @@ export const fetchCourseInstanceMapping = async (
   courseInstanceMap: { [key: string]: string } = {}
 ) => {
   try {
-    const params: QueryParams = { include: INCLUDE_SUBLO_INSTANCES };
-    const headers = { 'content-type': 'application/json' };
+    const parsedResponse = await APIServiceInstance.fetchCourseInstanceMapping(training, trainingInstanceId);
 
-    let response = await RestAdapter.ajax({
-      url: `${getALMConfig().primeApiURL}/learningObjects/${training.id}/instances/${trainingInstanceId}`,
-      method: 'GET',
-      headers,
-      params,
-    });
-
-    if (response) {
-      const parsedResponse = JsonApiParse(response);
+    if (parsedResponse) {
       const subLoInstances = parsedResponse?.learningObjectInstance?.subLoInstances;
       if (subLoInstances?.length) {
         const courseSubLOs = training.subLOs.flatMap(subLo =>
@@ -732,3 +769,16 @@ export function hideBody() {
 export function showBody() {
   document.body.style.overflow = '';
 }
+
+export const getTrainingTypeLabel = (loType: string | undefined): string => {
+  switch (loType) {
+    case COURSE:
+      return GetTranslation('alm.training.course', true);
+    case LEARNING_PROGRAM:
+      return GetTranslation('alm.training.learningProgram', true);
+    case CERTIFICATION:
+      return GetTranslation('alm.training.certification', true);
+    default:
+      return '';
+  }
+};

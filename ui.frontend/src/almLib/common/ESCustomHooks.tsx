@@ -430,9 +430,26 @@ class ESCustomHooks implements ICustomHooks {
     }
 
     try {
-      // Fetch all filterable data
-      const response = await RestAdapter.get({
+      // Build request body based on source
+      const requestBody: any = {
+        lang: this.almConfig.locale || 'en-US',
+      };
+
+      // Set the appropriate flag based on source
+      if (source === WIDGET_SOURCE.CATALOG_SOURCE) {
+        requestBody.includeCatalogInfo = true;
+      } else if (source === WIDGET_SOURCE.PRODUCT_SOURCE) {
+        requestBody.includeRecommendationProducts = true;
+      } else if (source === WIDGET_SOURCE.ROLE_SOURCE) {
+        requestBody.includeRecommendationRoles = true;
+      }
+
+      // Fetch filterable data with POST request
+      const response = await RestAdapter.post({
         url: `${this.esBaseUrl}/categories`,
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(requestBody),
       });
 
       const data = JSON.parse(response as string);

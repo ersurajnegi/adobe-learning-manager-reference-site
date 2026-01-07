@@ -1,0 +1,79 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`PrimeCheckbox Snapshot Tests should match snapshot when checked 1`] = `
+<div
+  class="primeCheckbox"
+  data-testid="checkbox-wrapper"
+>
+  <input
+    checked=""
+    data-testid="checkbox-input"
+    type="checkbox"
+  />
+  <label>
+    <span
+      title="Course"
+    >
+      Course
+    </span>
+  </label>
+</div>
+`;
+
+exports[`PrimeCheckbox Snapshot Tests should match snapshot when unchecked 1`] = `
+<div
+  class="primeCheckbox"
+  data-testid="checkbox-wrapper"
+>
+  <input
+    data-testid="checkbox-input"
+    type="checkbox"
+  />
+  <label>
+    <span
+      title="Course"
+    >
+      Course
+    </span>
+  </label>
+</div>
+`;
+
+exports[`PrimeCheckbox Snapshot Tests should match snapshot with automation id 1`] = `
+<div
+  class="primeCheckbox"
+  data-testid="checkbox-wrapper"
+>
+  <input
+    data-automationid="test-checkbox"
+    data-testid="checkbox-input"
+    type="checkbox"
+  />
+  <label>
+    <span
+      title="Course"
+    >
+      Course
+    </span>
+  </label>
+</div>
+`;
+
+exports[`PrimeCheckbox Snapshot Tests should match snapshot with dynamic label 1`] = `
+<div
+  class="primeCheckbox"
+  data-testid="checkbox-wrapper"
+>
+  <input
+    data-testid="checkbox-input"
+    type="checkbox"
+  />
+  <label>
+    <span
+      title="Dynamic Label"
+    >
+      Dynamic Label
+    </span>
+  </label>
+</div>
+`;

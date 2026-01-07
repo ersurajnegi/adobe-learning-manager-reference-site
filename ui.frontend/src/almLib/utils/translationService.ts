@@ -26,7 +26,7 @@ const pluralPrefix = /\|\|\|/g;
 const singularPrefix = /\|\|/g;
 
 //let _userLocale: string | undefined = undefined;
-let accountTerminologyMap: { [key: string]: AccountTerminology };
+let accountTerminologyMap: { [key: string]: AccountTerminology } = {};
 
 export const langMap: { [key: string]: string } = {
   de: 'de-DE',
@@ -74,10 +74,10 @@ export const availableLanguages = [
 export function getLocale(locale: string): string | undefined {
   if (locale) {
     if (locale.length == 2) {
-      return langMap[locale];
+      return langMap[locale.toLowerCase()];
     }
     if (locale.length > 2 && availableLanguages.includes(locale.slice(0, 2).toLowerCase())) {
-      return langMap[locale.slice(0, 2)];
+      return langMap[locale.slice(0, 2).toLowerCase()];
     }
   }
   return undefined;
@@ -99,6 +99,11 @@ export function getPreferredLocalizedMetadata<T>(localizedMetadata: T[], locale:
     data ||
     localizedMetadata.find((item: any) => item.locale === ENGLISH_LOCALE)! ||
     localizedMetadata[0];
+
+  // Return undefined if no data is available
+  if (!localizedData) {
+    return undefined as any;
+  }
 
   // By default, HTML collapses consecutive whitespace characters (including newlines) into a single space.
   // To preserve newlines for plain text content, we replace \n with <br> tags.
@@ -142,7 +147,7 @@ export function GetTranslationReplaced(
   if (replaceAccountTerminology) {
     val = ReplaceAccountTerminology(val);
   }
-  return val.replace(/\{{(.+)\}}/g, repVal);
+  return val.replace(/\{{(.+?)\}}/g, repVal);
 }
 
 export function GetTranslationForStrings(
@@ -191,19 +196,21 @@ export function ReplaceAccountTerminology(translation: string): string {
   const pluralTokens = translation.match(pluralRegex);
   if (pluralTokens) {
     pluralTokens.forEach(function (token) {
-      translation = translation.replace(
-        token,
-        accountTerminologyMap[token.replace(pluralPrefix, '')]?.pluralName_lxpv
-      );
+      const key = token.replace(pluralPrefix, '').trim();
+      const replacement = accountTerminologyMap[key]?.pluralName_lxpv;
+      if (replacement) {
+        translation = translation.replace(token, replacement);
+      }
     });
   }
   const singularTokens = translation.match(singularRegex);
   if (singularTokens) {
     singularTokens.forEach(function (token) {
-      translation = translation.replace(
-        token,
-        accountTerminologyMap[token.replace(singularPrefix, '')]?.name_lxpv
-      );
+      const key = token.replace(singularPrefix, '').trim();
+      const replacement = accountTerminologyMap[key]?.name_lxpv;
+      if (replacement) {
+        translation = translation.replace(token, replacement);
+      }
     });
   }
   return translation;

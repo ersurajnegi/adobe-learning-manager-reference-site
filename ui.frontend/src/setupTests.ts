@@ -44,3 +44,18 @@ const mockALMObject = {
 
 // Mock fontLoading module to prevent DOM manipulation during tests
 jest.mock('./almLib/utils/fontLoading', () => ({}));
+
+// Mock APIServiceInstance to prevent circular dependency issues at module load time
+const mockAPIService = {
+  registerServiceInstance: jest.fn(),
+  get: jest.fn(),
+  post: jest.fn(),
+  patch: jest.fn(),
+  delete: jest.fn(),
+  loadMore: jest.fn(),
+};
+
+jest.mock('./almLib/common/APIService', () => ({
+  __esModule: true,
+  default: mockAPIService,
+}));

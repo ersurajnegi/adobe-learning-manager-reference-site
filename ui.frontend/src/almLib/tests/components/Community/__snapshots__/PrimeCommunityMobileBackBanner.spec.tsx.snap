@@ -1,0 +1,51 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`PrimeCommunityMobileBackBanner Snapshot Tests should match snapshot 1`] = `
+<div
+  class="primeCommunityTopRow"
+>
+  <div
+    class="primeCommunityTopBack"
+  >
+    <div
+      class="primeCommunityChevronLeftSvg"
+    >
+      <svg
+        data-testid="chevron-left-icon"
+      >
+        ←
+      </svg>
+    </div>
+    <button
+      class="primeCommunityBackButton"
+    >
+      Back
+    </button>
+  </div>
+</div>
+`;
+
+exports[`PrimeCommunityMobileBackBanner Snapshot Tests should match snapshot with different locale 1`] = `
+<div
+  class="primeCommunityTopRow"
+>
+  <div
+    class="primeCommunityTopBack"
+  >
+    <div
+      class="primeCommunityChevronLeftSvg"
+    >
+      <svg
+        data-testid="chevron-left-icon"
+      >
+        ←
+      </svg>
+    </div>
+    <button
+      class="primeCommunityBackButton"
+    >
+      Retour
+    </button>
+  </div>
+</div>
+`;

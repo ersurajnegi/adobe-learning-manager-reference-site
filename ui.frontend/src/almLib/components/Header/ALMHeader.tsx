@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import { useIntl } from 'react-intl';
 import styles from './ALMHeader.module.css';
 import { SEARCH_ICON_SVG } from '../../utils/inline_svg';
-import { getALMObject } from '../../utils/global';
+import { getALMConfig, getALMObject } from '../../utils/global';
 import { GetTranslation } from '../../utils/translationService';
 
 export interface ALMHeaderProps {
@@ -17,10 +17,6 @@ interface AccountData {
       name?: string;
       logoStyling?: string;
     };
-    registrationProfile?: {
-      signUpURL?: string;
-      signInURL?: string;
-    };
   };
 }
 
@@ -29,14 +25,12 @@ const ALMHeader = ({ accountJson, className = '' }: ALMHeaderProps) => {
 
   const parsedData: AccountData = useMemo(() => JSON.parse(accountJson), [accountJson]);
   const attributes = parsedData.data?.attributes || {};
-  const registrationProfile = parsedData.data?.registrationProfile || {};
 
   const companyLogo = attributes.logoUrl || '';
   const companyName = attributes.name || '';
   const logoStyling = attributes.logoStyling || 'LOGO_NAME';
   const showLogo = logoStyling.includes('LOGO');
   const showName = logoStyling.includes('NAME');
-  const signUpURL = registrationProfile.signUpURL || '';
 
   const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchText(e.target.value);
@@ -95,16 +89,18 @@ const ALMHeader = ({ accountJson, className = '' }: ALMHeaderProps) => {
   };
 
   const renderSignUpButton = () => {
-    if (!signUpURL) return null;
-
+    const guest = getALMConfig().guest;
+    if (!guest) {
+      return null;
+    }
     return (
-      <a
-        href={signUpURL}
+      <button
+        onClick={() => getALMObject().handleLogIn()}
         className={styles.signUpButton}
         aria-label={GetTranslation('alm.header.signUp', true)}
       >
         {GetTranslation('alm.header.signUp', true)}
-      </a>
+      </button>
     );
   };
 

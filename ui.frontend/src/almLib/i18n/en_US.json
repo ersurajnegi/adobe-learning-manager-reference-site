@@ -1281,5 +1281,7 @@
   "alm.aria.skip.sections.menu": "Page sections menu",
   "alm.skip.to.main.content": "Skip to main content",
   "alm.text.accessLimitInfo": "You can start this ||MODULE|| only between ${startDate} . ${startTime} to ${endDate} . ${endTime} ${timezone}",
-  "alm.text.accessLimitInfoFormatted": "You can start this ||MODULE|| only between <strong>${startDate} . ${startTime}</strong> to <strong>${endDate} . ${endTime}</strong> ${timezone}"
+  "alm.text.accessLimitInfoFormatted": "You can start this ||MODULE|| only between <strong>${startDate} . ${startTime}</strong> to <strong>${endDate} . ${endTime}</strong> ${timezone}",
+  "alm.header.search": "Search",
+  "alm.header.signUp": "Sign Up"
 }

@@ -281,6 +281,10 @@ const PrimeModuleItem: React.FC<{
   const isElearning = loResource.resourceType === ELEARNING;
 
   const hasSessionDetails = resource.dateStart && resource.completionDeadline ? true : false;
+
+  const hasContentDrivenAttemptTracking =
+    loResource.hasContentDrivenAttemptTracking;
+
   // With jsonAPIAdapter normalizing relationship ids, this will be a proxied PrimeUser
   const reviewerName = loResource.checklistReviewedBy?.name ?? '';
   const [attemptsDone, setAttemptsDone] = useState(
@@ -309,8 +313,9 @@ const PrimeModuleItem: React.FC<{
       setAttemptsDone(0);
     }
   }, [attemptsDone]);
+
   function showReattemptButton() {
-    if (isPrimeUserLoggedIn) {
+    if (isPrimeUserLoggedIn && !hasContentDrivenAttemptTracking) {
       return (
         <button
           onClick={reattemptHandler}
@@ -327,6 +332,7 @@ const PrimeModuleItem: React.FC<{
       );
     }
   }
+
   function timeComparison() {
     const lastAttemptDate = new Date(loResource.learnerAttemptInfo?.lastAttemptEndTime);
     const currentTimeStamp = new Date();
@@ -1026,7 +1032,7 @@ const PrimeModuleItem: React.FC<{
   };
 
   const attemptDescription = () => {
-    if (!loResource.multipleAttemptEnabled || !resource.hasQuiz) {
+    if (!loResource.multipleAttemptEnabled || !resource.hasQuiz  || hasContentDrivenAttemptTracking) {
       return;
     }
 

@@ -556,6 +556,7 @@ export interface PrimeLearningObjectResource {
   type: string;
   version: number;
   learnerAttemptInfo: LearnerAttemptInfo;
+  hasContentDrivenAttemptTracking: boolean;
   localizedMetadata: PrimeLocalizationMetadata[];
   multipleAttempt: MultipleAttempt;
   learningObject: PrimeLearningObject;

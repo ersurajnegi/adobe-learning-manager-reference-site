@@ -1,10 +1,10 @@
-import { useCallback, useState, useEffect } from 'react';
-import { useIntl } from 'react-intl';
+import { useCallback, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import styles from './ALMSidebar.module.css';
 import { getALMObject } from '../../utils/global';
 import { CATALOG_PAGE_PATH } from '../../utils/constants';
-import { CATALOG_ICON, CHEVRON_RIGHT_ICON } from '../../utils/inline_svg';
+import { CHEVRON_RIGHT_ICON } from '../../utils/inline_svg';
+import { getIconByName } from '../../utils/template_icons_svg';
 import { GetTranslation } from '../../utils/translationService';
 
 export interface ALMSidebarMenuItem {
@@ -13,7 +13,7 @@ export interface ALMSidebarMenuItem {
   route?: string;
   pageId?: string;
   customPagePath?: string;
-  icon?: Record<string, unknown>;
+  iconName?: string;
   isSubmenu?: boolean;
   subItems?: ALMSidebarMenuItem[];
   isExpanded?: boolean;
@@ -83,13 +83,11 @@ const ALMSidebar = ({ menuItems, showIcons = true, className = '' }: ALMSidebarP
     setHoveredSubmenu(null);
   };
 
-  const renderIcon = (icon: Record<string, unknown> | undefined) => {
-    if (!showIcons || !icon) return null;
-    if (Object.keys(icon).length === 0) return null;
-    if (icon.svg && typeof icon.svg === 'string') {
-      return <CATALOG_ICON />;
-    }
-    return null;
+  const renderIcon = (iconName: string | undefined, isSelected: boolean) => {
+    if (!showIcons || !iconName) return null;
+    const svgString = getIconByName(iconName, isSelected);
+    if (!svgString) return null;
+    return <span dangerouslySetInnerHTML={{ __html: svgString }} />;
   };
 
   const renderMenuItem = (item: ALMSidebarMenuItem) => {
@@ -115,7 +113,9 @@ const ALMSidebar = ({ menuItems, showIcons = true, className = '' }: ALMSidebarP
               'aria-current': isActive ? ('page' as const) : undefined,
             })}
       >
-        {showIcons && item.icon && <span className={styles.menuIcon}>{renderIcon(item.icon)}</span>}
+        {showIcons && item.iconName && (
+          <span className={styles.menuIcon}>{renderIcon(item.iconName, isActive)}</span>
+        )}
         <span className={styles.menuText}>{item.label}</span>
         {isSubmenu && item.subItems && item.subItems.length > 0 && (
           <span className={styles.submenuChevron}>
@@ -156,8 +156,10 @@ const ALMSidebar = ({ menuItems, showIcons = true, className = '' }: ALMSidebarP
                 role="menuitem"
                 aria-current={isSubActive ? 'page' : undefined}
               >
-                {showIcons && subItem.icon && (
-                  <span className={styles.submenuIcon}>{renderIcon(subItem.icon)}</span>
+                {showIcons && subItem.iconName && (
+                  <span className={styles.submenuIcon}>
+                    {renderIcon(subItem.iconName, isSubActive ?? false)}
+                  </span>
                 )}
                 <span className={styles.submenuText}>{subItem.label}</span>
               </button>
@@ -176,10 +178,7 @@ const ALMSidebar = ({ menuItems, showIcons = true, className = '' }: ALMSidebarP
         id="navigation-sidebar"
         className={sidebarClassName}
         role="navigation"
-        aria-label={GetTranslation(
-          'alm.sidebar.navigation',
-          true,
-        )}
+        aria-label={GetTranslation('alm.sidebar.navigation', true)}
       >
         <nav className={styles.sidebarNav}>
           <ul className={styles.sidebarMenu} role="menubar">

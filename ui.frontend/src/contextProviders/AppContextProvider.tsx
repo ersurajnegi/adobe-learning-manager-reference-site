@@ -29,7 +29,7 @@ import { DialogProvider } from '../almLib/contextProviders/ALMDialogContextProvi
 export const AppContextProvider = (props: React.PropsWithChildren<{}>) => {
   return (
     <DeviceTypeProvider>
-      <UserContextProvider value={useUserContext}>
+      <UserContextProvider>
         <ReduxProvider store={store}>
           <DialogProvider>
             <>{props.children}</>

@@ -287,6 +287,10 @@ const PrimeModuleItem: React.FC<{
 
   // With jsonAPIAdapter normalizing relationship ids, this will be a proxied PrimeUser
   const reviewerName = loResource.checklistReviewedBy?.name ?? '';
+  const shouldShowReviewerBlock = Boolean(
+    loResource?.showChecklistComment ||
+      (loResource?.showReviewerNameToLearner && reviewerName)
+  );
   const [attemptsDone, setAttemptsDone] = useState(
     loResource.learnerAttemptInfo?.attemptsFinishedCount as number
   );
@@ -1324,7 +1328,7 @@ const PrimeModuleItem: React.FC<{
         </div>
         {loResource.timeSlot && getModuleAccessTimeSection()}
         <div
-          className={`${descriptionTextHTML || sessionsTemplate ? styles.wrapperContainer : ''}`}
+          className={`${descriptionTextHTML || sessionsTemplate || shouldShowReviewerBlock ? styles.wrapperContainer : ''}`}
           data-automationid={`${name}-details-container`}
         >
           {descriptionTextHTML}

@@ -33,12 +33,11 @@ import { FULLSCREEN_SVG, FULLSCREEN_EXIT_SVG } from '../../../utils/inline_svg';
 
 const PrimeCommunityObjectBody = (props: any) => {
   const { formatMessage } = useIntl();
-  const object = props.object;
+  const object = props.object || {};
   const isQuestionType = object.postingType === QUESTION;
   const entityType = props.type;
   const urlRegex =
     '((http|https)://)(www.)?[a-zA-Z0-9@:%._\\+~#?&//=]{2,256}\\.[a-z]{2,6}\\b([-a-zA-Z0-9@:%._\\+~#?&//=]*)';
-  const csrfToken = getALMConfig().csrfToken;
 
   const formatUrl = (url: string) => {
     if (!/^https?:\/\//i.test(url)) {
@@ -185,7 +184,7 @@ const PrimeCommunityObjectBody = (props: any) => {
           showLinkPreview={true}
         ></PrimeCommunityLinkPreview>
       )}
-      {props.type !== BOARD && props.object.postingType === POLL && (
+      {props.type !== BOARD && object.postingType === POLL && (
         <PrimeCommunityPoll
           post={props.object}
           submitPoll={(optionId: any) => {

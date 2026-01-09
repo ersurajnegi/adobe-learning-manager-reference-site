@@ -28,7 +28,12 @@ const AUDIO = 'AUDIO';
 
 // Mock child components using jest.mock - these must be function factories
 const PrimeCommunityLinkPreview = ({ currentInput, viewMode, showLinkPreview }: any) => (
-  <div data-testid="link-preview" data-current-input={currentInput} data-view-mode={String(viewMode)} data-show-link-preview={String(showLinkPreview)}>
+  <div
+    data-testid="link-preview"
+    data-current-input={currentInput}
+    data-view-mode={String(viewMode)}
+    data-show-link-preview={String(showLinkPreview)}
+  >
     Link Preview Mock
   </div>
 );
@@ -45,23 +50,33 @@ const QuestionIcon = () => <div data-testid="question-icon">?</div>;
 
 jest.mock('../../../components/Community/PrimeCommunityLinkPreview', () => ({
   PrimeCommunityLinkPreview: require('react').forwardRef((props: any, ref: any) =>
-    require('react').createElement('div', {
-      ref,
-      'data-testid': 'link-preview',
-      'data-current-input': props.currentInput,
-      'data-view-mode': String(props.viewMode),
-      'data-show-link-preview': String(props.showLinkPreview),
-    }, 'Link Preview Mock')
+    require('react').createElement(
+      'div',
+      {
+        ref,
+        'data-testid': 'link-preview',
+        'data-current-input': props.currentInput,
+        'data-view-mode': String(props.viewMode),
+        'data-show-link-preview': String(props.showLinkPreview),
+      },
+      'Link Preview Mock'
+    )
   ),
 }));
 
 jest.mock('../../../components/Community/PrimeCommunityPoll', () => ({
   PrimeCommunityPoll: require('react').forwardRef((props: any, ref: any) =>
-    require('react').createElement('div', { ref, 'data-testid': 'poll-component', 'data-post-id': props.post.id },
-      require('react').createElement('button', {
-        'data-testid': 'poll-submit',
-        onClick: () => props.submitPoll && props.submitPoll('option-1'),
-      }, 'Submit Poll')
+    require('react').createElement(
+      'div',
+      { ref, 'data-testid': 'poll-component', 'data-post-id': props.post.id },
+      require('react').createElement(
+        'button',
+        {
+          'data-testid': 'poll-submit',
+          onClick: () => props.submitPoll && props.submitPoll('option-1'),
+        },
+        'Submit Poll'
+      )
     )
   ),
 }));
@@ -312,11 +327,13 @@ describe('PrimeCommunityObjectBody', () => {
         object: { id: 'post:1' },
       });
       const viewMoreButton = screen.getByText('View more');
-      const initialLength = container.querySelector('.primePostDescriptionText')?.textContent?.length || 0;
-      
+      const initialLength =
+        container.querySelector('.primePostDescriptionText')?.textContent?.length || 0;
+
       fireEvent.click(viewMoreButton);
-      
-      const expandedLength = container.querySelector('.primePostDescriptionText')?.textContent?.length || 0;
+
+      const expandedLength =
+        container.querySelector('.primePostDescriptionText')?.textContent?.length || 0;
       expect(expandedLength).toBeGreaterThan(initialLength);
     });
 
@@ -327,9 +344,9 @@ describe('PrimeCommunityObjectBody', () => {
         object: { id: 'post:1' },
       });
       const viewMoreButton = screen.getByText('View more');
-      
+
       fireEvent.click(viewMoreButton);
-      
+
       // After full expansion, button should disappear
       expect(screen.queryByText('View more')).toBeFalsy();
     });
@@ -341,9 +358,9 @@ describe('PrimeCommunityObjectBody', () => {
         object: { id: 'post:1' },
       });
       const viewMoreButton = screen.getByText('View more');
-      
+
       fireEvent.click(viewMoreButton);
-      
+
       // Button should still be there for very long descriptions
       expect(screen.queryByText('View more')).toBeTruthy();
     });
@@ -358,9 +375,9 @@ describe('PrimeCommunityObjectBody', () => {
           />
         </IntlProvider>
       );
-      
+
       expect(screen.queryByText(/Initial description/)).toBeTruthy();
-      
+
       rerender(
         <IntlProvider locale="en" messages={defaultMessages}>
           <PrimeCommunityObjectBody
@@ -370,7 +387,7 @@ describe('PrimeCommunityObjectBody', () => {
           />
         </IntlProvider>
       );
-      
+
       expect(screen.queryByText(/Updated description/)).toBeTruthy();
     });
   });
@@ -460,10 +477,10 @@ describe('PrimeCommunityObjectBody', () => {
         description: 'Poll',
         submitPoll: mockSubmitPoll,
       });
-      
+
       const pollSubmitButton = screen.getByTestId('poll-submit');
       fireEvent.click(pollSubmitButton);
-      
+
       expect(mockSubmitPoll).toHaveBeenCalledWith('option-1');
     });
 
@@ -562,10 +579,10 @@ describe('PrimeCommunityObjectBody', () => {
         },
         description: 'Image',
       });
-      
+
       const expandButton = screen.getAllByRole('button')[0];
       fireEvent.click(expandButton);
-      
+
       expect(document.documentElement.requestFullscreen).toHaveBeenCalled();
     });
 
@@ -581,21 +598,21 @@ describe('PrimeCommunityObjectBody', () => {
         },
         description: 'Image',
       });
-      
+
       const button = screen.getAllByRole('button')[0];
-      
+
       // Enter fullscreen
       fireEvent.click(button);
-      
+
       // Mock being in fullscreen
       Object.defineProperty(document, 'fullscreenElement', {
         writable: true,
         value: document.documentElement,
       });
-      
+
       // Exit fullscreen
       fireEvent.click(button);
-      
+
       expect(document.exitFullscreen).toHaveBeenCalled();
     });
 
@@ -611,10 +628,10 @@ describe('PrimeCommunityObjectBody', () => {
         },
         description: 'Image',
       });
-      
+
       const button = screen.getAllByRole('button')[0];
       fireEvent.click(button);
-      
+
       expect(document.body.style.overflow).toBe('hidden');
     });
 
@@ -630,29 +647,29 @@ describe('PrimeCommunityObjectBody', () => {
         },
         description: 'Image',
       });
-      
+
       const button = screen.getAllByRole('button')[0];
-      
+
       // Enter
       fireEvent.click(button);
       expect(document.body.style.overflow).toBe('hidden');
-      
+
       // Mock fullscreen state
       Object.defineProperty(document, 'fullscreenElement', {
         writable: true,
         value: document.documentElement,
       });
-      
+
       // Exit
       fireEvent.click(button);
-      
+
       // Simulate fullscreenchange event
       Object.defineProperty(document, 'fullscreenElement', {
         writable: true,
         value: null,
       });
       fireEvent(document, new Event('fullscreenchange'));
-      
+
       expect(document.body.style.overflow).toBe('');
     });
 
@@ -668,17 +685,17 @@ describe('PrimeCommunityObjectBody', () => {
         },
         description: 'Image',
       });
-      
+
       // Simulate exiting fullscreen via ESC key
       Object.defineProperty(document, 'fullscreenElement', {
         writable: true,
         value: null,
       });
-      
+
       fireEvent(document, new Event('fullscreenchange'));
-      
+
       expect(document.body.style.overflow).toBe('');
-      
+
       unmount();
     });
 
@@ -694,7 +711,7 @@ describe('PrimeCommunityObjectBody', () => {
         },
         description: 'Image',
       });
-      
+
       // Unmounting should not throw errors
       expect(() => unmount()).not.toThrow();
     });
@@ -1098,7 +1115,7 @@ describe('PrimeCommunityObjectBody', () => {
           object: { id: 'post:1' },
           description: 'A'.repeat(500),
         },
-        {}
+        { 'alm.community.viewMore': 'View more' }
       );
       expect(screen.queryByText('View more')).toBeTruthy();
     });
@@ -1196,4 +1213,3 @@ describe('PrimeCommunityObjectBody', () => {
     });
   });
 });
-

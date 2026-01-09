@@ -50,7 +50,9 @@ const estimateItemWidth = (item: ALMNavMenuItem, showIcons: boolean): number => 
 
 const navigateToItem = (item: ALMNavMenuItem): boolean => {
   const almObject = getALMObject();
-  if (!almObject) return false;
+  if (!almObject) {
+    return false;
+  }
 
   if (item.pageId && almObject.navigateToCustomPage) {
     almObject.navigateToCustomPage(item.pageId);
@@ -88,7 +90,9 @@ const ALMNavMenu = ({
       }
 
       const navElement = navElementRef.current;
-      if (!navElement) return;
+      if (!navElement) {
+        return;
+      }
 
       // Determine container width based on layout
       let containerWidth: number;
@@ -144,7 +148,9 @@ const ALMNavMenu = ({
     let rafId: number | null = null;
 
     const runCalculation = () => {
-      if (rafId) cancelAnimationFrame(rafId);
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+      }
       rafId = requestAnimationFrame(calculateVisibleItems);
     };
 
@@ -159,7 +165,9 @@ const ALMNavMenu = ({
 
     return () => {
       clearTimeout(timer);
-      if (rafId) cancelAnimationFrame(rafId);
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+      }
       resizeObserver.disconnect();
     };
   }, [layout, menuItems, showIcons]);
@@ -184,19 +192,28 @@ const ALMNavMenu = ({
   }, []);
 
   const isItemActive = (item: ALMNavMenuItem): boolean => {
-    if (item.route && item.route === location.pathname) return true;
+    if (item.route && item.route === location.pathname) {
+      return true;
+    }
     if (item.pageId) {
       const pageIdNum = item.pageId.replace(PAGE, '');
-      if (location.pathname.includes(`/${PAGE}/${pageIdNum}`)) return true;
+      if (location.pathname.includes(`/${PAGE}/${pageIdNum}`)) {
+        return true;
+      }
     }
-    if (item.route === CATALOG_PAGE_PATH && location.pathname.includes(CATALOG_PAGE_PATH))
+    if (item.route === CATALOG_PAGE_PATH && location.pathname.includes(CATALOG_PAGE_PATH)) {
       return true;
+    }
     return (
       item.subItems?.some(subItem => {
-        if (subItem.route === location.pathname) return true;
+        if (subItem.route === location.pathname) {
+          return true;
+        }
         if (subItem.pageId) {
           const subPageIdNum = subItem.pageId.replace(`${PAGE}:`, '');
-          if (location.pathname.includes(`/${PAGE}/${subPageIdNum}`)) return true;
+          if (location.pathname.includes(`/${PAGE}/${subPageIdNum}`)) {
+            return true;
+          }
         }
         return false;
       }) ?? false
@@ -215,9 +232,13 @@ const ALMNavMenu = ({
   };
 
   const renderIcon = (iconName: string | undefined, isSelected: boolean) => {
-    if (!showIcons || !iconName) return null;
+    if (!showIcons || !iconName) {
+      return null;
+    }
     const svgString = getIconByName(iconName, isSelected);
-    if (!svgString) return null;
+    if (!svgString) {
+      return null;
+    }
     return <span dangerouslySetInnerHTML={{ __html: svgString }} />;
   };
 
@@ -302,7 +323,9 @@ const ALMNavMenu = ({
   };
 
   const renderMoreButton = () => {
-    if (!overflowItems.length) return null;
+    if (!overflowItems.length) {
+      return null;
+    }
 
     const handleButtonMouseEnter = () => {
       if (moreButtonRef.current) {
@@ -327,8 +350,12 @@ const ALMNavMenu = ({
     const handleDropdownMouseLeave = (e: React.MouseEvent) => {
       const relatedTarget = e.relatedTarget;
       if (relatedTarget instanceof Node) {
-        if (moreButtonRef.current?.contains(relatedTarget)) return;
-        if (moreDropdownRef.current?.contains(relatedTarget)) return;
+        if (moreButtonRef.current?.contains(relatedTarget)) {
+          return;
+        }
+        if (moreDropdownRef.current?.contains(relatedTarget)) {
+          return;
+        }
       }
       setMoreDropdownOpen(false);
       setSubmenuOpen(null);

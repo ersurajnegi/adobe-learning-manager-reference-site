@@ -1,0 +1,284 @@
+/*
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
+
+/* Aang & Co Footer - Modern Aesthetic */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --aang-footer-bg: linear-gradient(180deg, #0a2540 0%, #071a2f 100%);
+  --aang-footer-text: rgba(255, 255, 255, 0.85);
+  --aang-footer-text-muted: rgba(255, 255, 255, 0.55);
+  --aang-footer-border: rgba(255, 255, 255, 0.1);
+  --aang-footer-accent: #00d4aa;
+  --aang-footer-accent-hover: #00f5c4;
+}
+
+.aangandco-footer {
+  background: var(--aang-footer-bg);
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: var(--aang-footer-text);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Decorative background pattern */
+.aangandco-footer::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-image: 
+    radial-gradient(circle at 20% 50%, rgba(0, 212, 170, 0.08) 0%, transparent 50%),
+    radial-gradient(circle at 80% 30%, rgba(0, 212, 170, 0.05) 0%, transparent 40%);
+  pointer-events: none;
+}
+
+.aangandco-footer-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 24px;
+  position: relative;
+  z-index: 1;
+}
+
+/* Footer Content */
+.aangandco-footer-content {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 48px;
+  padding: 64px 0 48px;
+  border-bottom: 1px solid var(--aang-footer-border);
+}
+
+/* Brand Section */
+.aangandco-footer-brand {
+  max-width: 400px;
+}
+
+.aangandco-footer-logo {
+  margin-bottom: 16px;
+}
+
+.aangandco-footer-logo-text {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  background: linear-gradient(135deg, #ffffff 0%, var(--aang-footer-accent) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.aangandco-footer-tagline {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--aang-footer-text-muted);
+  margin: 0;
+}
+
+/* Links Section */
+.aangandco-footer-links {
+  padding-top: 8px;
+}
+
+.aangandco-footer-heading {
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--aang-footer-text-muted);
+  margin: 0 0 20px 0;
+}
+
+.aangandco-footer-nav {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.aangandco-footer-nav li {
+  margin-bottom: 12px;
+}
+
+.aangandco-footer-link {
+  color: var(--aang-footer-text);
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 500;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.aangandco-footer-link:hover {
+  color: var(--aang-footer-accent-hover);
+  transform: translateX(4px);
+}
+
+.aangandco-footer-link::before {
+  content: '';
+  width: 0;
+  height: 2px;
+  background: var(--aang-footer-accent);
+  transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.aangandco-footer-link:hover::before {
+  width: 12px;
+}
+
+/* Actions Section */
+.aangandco-footer-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: flex-start;
+  padding-top: 8px;
+}
+
+.aangandco-back-to-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--aang-footer-border);
+  border-radius: 50px;
+  color: var(--aang-footer-text);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.aangandco-back-to-top:hover {
+  background: var(--aang-footer-accent);
+  border-color: var(--aang-footer-accent);
+  color: #0a2540;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 212, 170, 0.3);
+}
+
+.aangandco-back-to-top svg {
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.aangandco-back-to-top:hover svg {
+  transform: translateY(-2px);
+}
+
+/* Footer Bottom */
+.aangandco-footer-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 0;
+}
+
+.aangandco-footer-copyright {
+  font-size: 14px;
+  color: var(--aang-footer-text-muted);
+}
+
+.aangandco-footer-social {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.aangandco-social-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--aang-footer-text-muted);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.aangandco-social-link:hover {
+  background: var(--aang-footer-accent);
+  color: #0a2540;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 212, 170, 0.3);
+}
+
+/* Responsive */
+@media screen and (max-width: 1024px) {
+  .aangandco-footer-content {
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+  }
+  
+  .aangandco-footer-brand {
+    grid-column: 1 / -1;
+    max-width: 100%;
+    text-align: center;
+  }
+  
+  .aangandco-footer-links {
+    text-align: center;
+  }
+  
+  .aangandco-footer-actions {
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+@media screen and (max-width: 768px) {
+  .aangandco-footer-inner {
+    padding: 0 20px;
+  }
+  
+  .aangandco-footer-content {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    padding: 48px 0 40px;
+  }
+  
+  .aangandco-footer-logo-text {
+    font-size: 24px;
+  }
+  
+  .aangandco-footer-bottom {
+    flex-direction: column-reverse;
+    gap: 24px;
+    text-align: center;
+  }
+}
+
+@media screen and (max-width: 480px) {
+  .aangandco-footer-content {
+    padding: 40px 0 32px;
+  }
+  
+  .aangandco-back-to-top span {
+    display: none;
+  }
+  
+  .aangandco-back-to-top {
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    justify-content: center;
+    border-radius: 50%;
+  }
+}
+

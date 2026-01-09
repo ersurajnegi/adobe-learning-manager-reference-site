@@ -18,10 +18,14 @@ export const useCategoryCard = ({ item, source, hideImage = false }: UseCategory
   const isCatalog = item?.type === CATALOG;
   const { id, name } = item;
   const imageHeight = hideImage ? IMAGE_HIDDEN_HEIGHT : IMAGE_HEIGHT;
-  const imageUrl = isCatalog ? (item?.contentImageUrl as string) : (item?.imageUrl as string);
-  const description = isCatalog
-    ? getLocalizedData(item?.localizedMetadata || [], getALMConfig().locale)?.overview
-    : item?.description;
+  const imageUrl =
+    isCatalog && item?.contentImageUrl
+      ? (item?.contentImageUrl as string)
+      : (item?.imageUrl as string);
+  const description =
+    isCatalog && item?.localizedMetadata
+      ? getLocalizedData(item?.localizedMetadata || [], getALMConfig().locale)?.overview
+      : item?.description;
   const color = GetTileColor(id);
 
   const navigateToCatalog = () => {

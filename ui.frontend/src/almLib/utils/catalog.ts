@@ -53,6 +53,10 @@ export function isJobaid(training: PrimeLearningObject): boolean {
   return training.loType.toLowerCase() === 'jobaid' ? true : false;
 }
 
+export function splitStringIntoArray(input: string, delimiter = ','): Array<string> {
+  return input.split(delimiter);
+}
+
 export function isJobaidContentTypeUrl(training: PrimeLearningObject): boolean {
   const trainingInstance = training.instances[0];
   const contentType = trainingInstance.loResources?.[0]?.resources?.[0]?.contentType;
@@ -171,6 +175,11 @@ export const getAlternateCompletionLOParams = (
     alternateCompletionMode: getCompletionMode(),
     alternateCompleteLoExclude: getExcludeValue(),
   };
+// Helper to parse Learner Desktop format: ["value1","value2"] -> "value1,value2"
+const parseLearnerDesktopParam = (param: string | undefined): string => {
+  if (!param) return '';
+  // Remove brackets and quotes, then join with commas
+  return param.replace(/^\[|\]$/g, '').replace(/"/g, '');
 };
 
 export async function getParamsForCatalogApi(
@@ -182,10 +191,25 @@ export async function getParamsForCatalogApi(
   const catalogAttributes = getALMAttribute('catalogAttributes');
   const { prlCriteria } = user.account;
   const queryParams = getQueryParamsFromUrl();
+
+  // Check for Learner Desktop URL params and use them if filter state is empty
+  const catalogsFromUrl = queryParams.selectedListableCatalogIds
+    ? parseLearnerDesktopParam(queryParams.selectedListableCatalogIds)
+    : '';
+  const productsFromUrl = queryParams.selectedRecommendationProducts
+    ? parseLearnerDesktopParam(queryParams.selectedRecommendationProducts)
+    : queryParams.products || '';
+  const rolesFromUrl = queryParams.selectedRecommendationRoles
+    ? parseLearnerDesktopParam(queryParams.selectedRecommendationRoles)
+    : queryParams.roles || '';
+  const levelsFromUrl = queryParams.selectedPrlLevels
+    ? parseLearnerDesktopParam(queryParams.selectedPrlLevels)
+    : queryParams.levels || '';
+
   const {
-    products,
-    roles,
-    levels,
+    products: productsFromState,
+    roles: rolesFromState,
+    levels: levelsFromState,
     loTypes,
     skillName,
     tagName,
@@ -193,12 +217,19 @@ export async function getParamsForCatalogApi(
     loFormat,
     duration,
     skillLevel,
-    catalogs,
+    catalogs: catalogsFromState,
     price,
     priceRange,
     cities,
     announcedGroups,
   } = filterState;
+
+  // Use URL params if filter state is empty
+  const products = productsFromState || productsFromUrl;
+  const roles = rolesFromState || rolesFromUrl;
+  const levels = levelsFromState || levelsFromUrl;
+  const catalogs = catalogsFromState || catalogsFromUrl;
+
   const bookmarksEnabled = isBookmarksEnabled();
   const isMyLearning = isMyLearningPage();
   if (isMyLearning) {
@@ -251,6 +282,7 @@ export async function getParamsForCatalogApi(
     if (skillLevel && isAttributeEnabled(catalogAttributes?.skillLevel)) {
       params['filter.skill.level'] = splitStringIntoArray(skillLevel);
     }
+    // Apply catalogs filter - works with both component attribute and URL params
     if (catalogs) {
       params['filter.catalogIds'] = splitStringIntoArray(catalogs);
     }
@@ -269,10 +301,12 @@ export async function getParamsForCatalogApi(
 
     if (prlCriteria?.enabled) {
       const { products: prlCriteriaProducts, roles: prlCriteriaRoles } = prlCriteria;
+      // Apply products filter if prlCriteria products is enabled AND products value exists
+      // Works with both catalogAttributes.products or URL params (selectedRecommendationProducts/products)
       if (
         prlCriteriaProducts?.enabled &&
         products &&
-        isAttributeEnabled(catalogAttributes?.products)
+        (isAttributeEnabled(catalogAttributes?.products) || productsFromUrl)
       ) {
         params['filter.recommendationProducts'] = getPRLFilters(
           products,
@@ -280,7 +314,12 @@ export async function getParamsForCatalogApi(
           levels
         );
       }
-      if (prlCriteriaRoles?.enabled && roles && isAttributeEnabled(catalogAttributes?.roles)) {
+      // Apply roles filter similarly
+      if (
+        prlCriteriaRoles?.enabled &&
+        roles &&
+        (isAttributeEnabled(catalogAttributes?.roles) || rolesFromUrl)
+      ) {
         params['filter.recommendationRoles'] = getPRLFilters(
           roles,
           prlCriteriaRoles.levelsEnabled,
@@ -462,10 +501,6 @@ export function getIndividualFiltersForCommerce(
 
 export function sortList(list: Array<any>, paramName: string) {
   return [...list].sort((a, b) => a[paramName]?.trim().localeCompare(b[paramName]?.trim()));
-}
-
-export function splitStringIntoArray(input: string, delimiter = ','): Array<string> {
-  return input.split(delimiter);
 }
 
 export function getPRLFilters(filterValues: string, isLevelsEnabled: boolean, levels: string) {

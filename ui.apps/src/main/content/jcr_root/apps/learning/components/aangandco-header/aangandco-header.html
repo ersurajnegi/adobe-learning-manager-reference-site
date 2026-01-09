@@ -1,0 +1,102 @@
+<!--/*
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/-->
+
+<sly data-sly-use.clientlib="/libs/granite/sightly/templates/clientlib.html" data-sly-call="${clientlib.all @ categories='learning.site,apps.alm.components.aangandco-header'}"/>
+
+<!-- Mobile Navigation Overlay -->
+<nav class="aangandco-mobile-nav">
+    <div class="aangandco-mobile-nav-content">
+        <button class="aangandco-mobile-nav-close" aria-label="Close menu">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M18 6L6 18M6 6l12 12"/>
+            </svg>
+        </button>
+        
+        <div class="aangandco-mobile-profile">
+            <img class="aangandco-mobile-avatar" src="" alt="Profile"/>
+            <span class="aangandco-mobile-user-name"></span>
+            <a class="aangandco-profile-link">View Profile</a>
+        </div>
+
+        <ul class="aangandco-mobile-links">
+            <li><a class="aangandco-home-nav" href="#">Home</a></li>
+            <li><a class="aangandco-learning-nav" href="#">My Learning</a></li>
+            <li><a class="aangandco-community-nav" href="#">Community</a></li>
+        </ul>
+
+        <div class="aangandco-mobile-actions">
+            <a class="aangandco-logout-btn">Log Out</a>
+            <a class="aangandco-login-btn">Log In</a>
+            <a class="aangandco-register-btn">Register</a>
+        </div>
+    </div>
+</nav>
+
+<!-- Main Header -->
+<header class="aangandco-header">
+    <div class="aangandco-header-inner">
+        <!-- Logo -->
+        <div class="aangandco-logo-wrap">
+            <button class="aangandco-menu-toggle" aria-label="Open menu">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 12h18M3 6h18M3 18h18"/>
+                </svg>
+            </button>
+            <a class="aangandco-logo-link" href="#">
+                <img class="aangandco-logo" src="${properties.fileReference}" alt="Aang & Co"/>
+                <span class="aangandco-logo-fallback" data-sly-test="${!properties.fileReference}">Aang & Co</span>
+            </a>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="aangandco-nav">
+            <a class="aangandco-nav-link aangandco-home-nav" href="#">
+                <span>Home</span>
+                <div class="aangandco-nav-indicator"></div>
+            </a>
+            <a class="aangandco-nav-link aangandco-learning-nav" href="#">
+                <span>My Learning</span>
+                <div class="aangandco-nav-indicator"></div>
+            </a>
+            <a class="aangandco-nav-link aangandco-community-nav" href="#">
+                <span>Community</span>
+                <div class="aangandco-nav-indicator"></div>
+            </a>
+        </nav>
+
+        <!-- Profile Section -->
+        <div class="aangandco-profile-section">
+            <sly data-sly-resource="${resource.path @ resourceType='learning/components/notification', appendPath='/*'}"/>
+            
+            <div class="aangandco-profile-trigger">
+                <img class="aangandco-avatar" src="" alt="Profile"/>
+                <svg class="aangandco-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M6 9l6 6 6-6"/>
+                </svg>
+            </div>
+
+            <div class="aangandco-profile-dropdown">
+                <div class="aangandco-dropdown-header">
+                    <img class="aangandco-dropdown-avatar" src="" alt="Profile"/>
+                    <span class="aangandco-dropdown-name"></span>
+                </div>
+                <ul class="aangandco-dropdown-menu">
+                    <li><a class="aangandco-profile-link">Your Profile</a></li>
+                    <li><a class="aangandco-login-btn">Log In</a></li>
+                    <li><a class="aangandco-logout-btn">Log Out</a></li>
+                    <li><a class="aangandco-register-btn">Register</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</header>
+

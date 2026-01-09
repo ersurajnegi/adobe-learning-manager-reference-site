@@ -76,8 +76,21 @@ window.ALM.ALMConfig = window.ALM.ALMConfig || {};
 
   const navigateToCatalogPage = (queryParams) => {
     let { catalogPath } = getALMConfig();
-    if(queryParams){
-      catalogPath += queryParams
+    if (queryParams) {
+      // Handle both string and object formats
+      if (typeof queryParams === 'object') {
+        // Convert object to query string, filtering out empty values
+        const queryString = Object.entries(queryParams)
+          .filter(([key, value]) => value !== '' && value !== null && value !== undefined)
+          .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`)
+          .join('&');
+        if (queryString) {
+          catalogPath += '?' + queryString;
+        }
+      } else {
+        // String format - append directly (legacy support)
+        catalogPath += queryParams;
+      }
     }
     window.location = catalogPath;
   };

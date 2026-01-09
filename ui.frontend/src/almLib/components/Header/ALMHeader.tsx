@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, ReactNode } from 'react';
 import { useIntl } from 'react-intl';
 import styles from './ALMHeader.module.css';
 import { SEARCH_ICON_SVG } from '../../utils/inline_svg';
@@ -8,6 +8,7 @@ import { GetTranslation } from '../../utils/translationService';
 export interface ALMHeaderProps {
   accountJson: string;
   className?: string;
+  children?: ReactNode;
 }
 
 interface AccountData {
@@ -20,7 +21,7 @@ interface AccountData {
   };
 }
 
-const ALMHeader = ({ accountJson, className = '' }: ALMHeaderProps) => {
+const ALMHeader = ({ accountJson, className = '', children }: ALMHeaderProps) => {
   const [searchText, setSearchText] = useState('');
 
   const parsedData: AccountData = useMemo(() => JSON.parse(accountJson), [accountJson]);
@@ -108,6 +109,7 @@ const ALMHeader = ({ accountJson, className = '' }: ALMHeaderProps) => {
     <header className={`${styles.headerContainer} ${className}`}>
       <div className={styles.headerContent}>
         {renderLogoSection()}
+        {children && <div className={styles.navSection}>{children}</div>}
         <div className={styles.actionsSection}>
           {renderSearchBar()}
           {renderSignUpButton()}

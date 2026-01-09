@@ -21,7 +21,6 @@
 /* Left side - Logo Section (companyBranding) */
 .logoSection {
   height: 42px;
-  width: 734px;
   display: inline-flex;
   overflow: hidden;
   vertical-align: middle;
@@ -29,6 +28,17 @@
   margin-left: 22px;
   cursor: pointer;
   flex-shrink: 0;
+}
+
+/* Middle - Navigation Section */
+.navSection {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  height: 100%;
+  overflow: hidden;
+  margin: 0 20px;
 }
 
 .companyLogo {
@@ -170,25 +180,10 @@
   }
 }
 
-/* Responsive - Large screens (1280px - 1767px) */
-@media screen and (min-width: 1280px) and (max-width: 1767px) {
-  .logoSection {
-    width: 558px;
-  }
-}
-
 /* Responsive - Medium screens / Tablet (768px - 1279px) */
 @media screen and (min-width: 768px) and (max-width: 1279px) {
-  .logoSection {
-    width: 210px;
-  }
-
   .companyName {
     display: none;
-  }
-
-  .companyNameWithoutLogo {
-    width: 210px;
   }
 
   .searchInputWrapper {
@@ -198,12 +193,20 @@
   .searchInput {
     width: 150px;
   }
+
+  .navSection {
+    margin: 0 12px;
+  }
 }
 
 /* Responsive - Mobile (≤767px) */
 @media screen and (max-width: 767px) {
   .logoSection {
     display: none !important;
+  }
+
+  .navSection {
+    display: none;
   }
 
   .searchInputWrapper {

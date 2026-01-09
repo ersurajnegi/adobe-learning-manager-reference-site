@@ -263,7 +263,7 @@ const PrimeTrainingCardV2: React.FC<{
       return getActionTextForDisabledLinks(widget!);
     }
     return enrollment
-      ? enrollment.progressPercent == 100
+      ? enrollment.state === COMPLETED
         ? GetTranslation('locard.revisit')
         : canStart(training, isEnrollExtensionPresent, account)
           ? GetTranslation('continueCaps')
@@ -863,7 +863,12 @@ const PrimeTrainingCardV2: React.FC<{
     const showCompletionStatus = showCompletionStatusInfo && completionStatus.hasCompletionStatus;
     const showDuration = showDurationInfo && training.duration;
     return showCompletionStatus || showDuration;
-  }, [showCompletionStatusInfo, showDurationInfo, completionStatus.hasCompletionStatus, training.duration]);
+  }, [
+    showCompletionStatusInfo,
+    showDurationInfo,
+    completionStatus.hasCompletionStatus,
+    training.duration,
+  ]);
 
   const toggleEffectivenessDialog = () => {
     setShowEffectivenessDialog(value => !value);

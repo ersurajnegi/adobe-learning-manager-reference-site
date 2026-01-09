@@ -20,7 +20,7 @@ export const SOCIAL_MORE_OPTIONS_SVG = () => {
       data-name="Layer 1"
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 300 300"
-      style={{ width: '28px' }}
+      style={{width: '28px'}}
     >
       <circle
         className="primeBoardOptionsIconCircle"
@@ -48,7 +48,7 @@ export const SOCIAL_ACTIVITY_INDEX_HIGH_SVG = () => {
       data-name="Layer 1"
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 300 300"
-      style={{ width: '18px' }}
+      style={{width: '18px'}}
     >
       <path
         d="M40.29 185.656a7.23 7.23 0 0 1 3-5.828 11.294 11.294 0 0 1 7.285-2.4H84.86a11.294 11.294 0 0 1 7.285 2.4 7.23 7.23 0 0 1 3 5.828v93.254a7.23 7.23 0 0 1-3 5.828 11.294 11.294 0 0 1-7.285 2.4H50.575a11.294 11.294 0 0 1-7.285-2.4 7.23 7.23 0 0 1-3-5.828ZM122.572 105.43a10.243 10.243 0 0 1 10.286-10.285h34.284a10.243 10.243 0 0 1 10.286 10.285v171.423a10.243 10.243 0 0 1-10.286 10.285h-34.284a10.243 10.243 0 0 1-10.286-10.285ZM204.855 23.148a10.243 10.243 0 0 1 10.285-10.286h34.285a10.243 10.243 0 0 1 10.285 10.286v253.705a10.243 10.243 0 0 1-10.285 10.285H215.14a10.243 10.243 0 0 1-10.285-10.285Z"
@@ -64,7 +64,7 @@ export const SOCIAL_ACTIVITY_INDEX_MEDIUM_SVG = () => {
       data-name="Layer 1"
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 300 300"
-      style={{ width: '18px' }}
+      style={{width: '18px'}}
     >
       <path
         d="M40.29 185.656a7.23 7.23 0 0 1 3-5.828 11.294 11.294 0 0 1 7.285-2.4H84.86a11.294 11.294 0 0 1 7.285 2.4 7.23 7.23 0 0 1 3 5.828v93.254a7.23 7.23 0 0 1-3 5.828 11.294 11.294 0 0 1-7.285 2.4H50.575a11.294 11.294 0 0 1-7.285-2.4 7.23 7.23 0 0 1-3-5.828ZM122.572 105.43a10.243 10.243 0 0 1 10.286-10.285h34.284a10.243 10.243 0 0 1 10.286 10.285v171.423a10.243 10.243 0 0 1-10.286 10.285h-34.284a10.243 10.243 0 0 1-10.286-10.285Z"
@@ -84,7 +84,7 @@ export const SOCIAL_ACTIVITY_INDEX_LOW_SVG = () => {
       data-name="Layer 1"
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 300 300"
-      style={{ width: '18px' }}
+      style={{width: '18px'}}
     >
       <path
         d="M40.29 185.656a7.23 7.23 0 0 1 3-5.828 11.294 11.294 0 0 1 7.285-2.4H84.86a11.294 11.294 0 0 1 7.285 2.4 7.23 7.23 0 0 1 3 5.828v93.254a7.23 7.23 0 0 1-3 5.828 11.294 11.294 0 0 1-7.285 2.4H50.575a11.294 11.294 0 0 1-7.285-2.4 7.23 7.23 0 0 1-3-5.828Z"
@@ -374,7 +374,7 @@ export const VIRTUAL_CLASSROOM_SVG = () => {
       />
       <path
         d="M152.5 86.5h-7v20h-53v75h35.03l-21.055 27.643a3.425 3.425 0 0 0 .748 4.947 3.57 3.57 0 0 0 2.218.617 3.353 3.353 0 0 0 2.973-1.06l24.38-32.147H163.2l24.381 32.086a3.484 3.484 0 0 0 2.973 1.243 3.844 3.844 0 0 0 2.218-.861 3.22 3.22 0 0 0 .748-4.764l-21.055-27.7H205.5v-75h-53Zm46 28v60h-99v-60Z"
-        style={{ stroke: '#000', strokeMiterlimit: 10 }}
+        style={{stroke: '#000', strokeMiterlimit: 10}}
       />
     </svg>
   );
@@ -520,7 +520,7 @@ export function FULLSCREEN_EXIT_SVG() {
 
 export function ARROW_DOWN_SVG() {
   return (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" style={{ width: '18px' }}>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" style={{width: '18px'}}>
       <path d="m150.5 172.62 62.128-62.72a5.526 5.526 0 0 1 3.837-1.476 5.011 5.011 0 0 1 3.689 1.476l13.724 13.724a5.252 5.252 0 0 1 1.623 3.837 4.778 4.778 0 0 1-1.623 3.689l-79.687 80.13a5.237 5.237 0 0 1-3.837 1.624 4.773 4.773 0 0 1-3.689-1.624L66.977 131.3a5.521 5.521 0 0 1-1.476-3.837 5.013 5.013 0 0 1 1.476-3.69l13.871-13.724a5 5 0 0 1 7.379 0Z" />
     </svg>
   );
@@ -532,7 +532,7 @@ export function SOCIAL_LIKE_SVG() {
       data-name="Layer 1"
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 300 300"
-      style={{ width: '18px' }}
+      style={{width: '18px'}}
     >
       <path
         d="M69.79 287.5H35.42A11.4 11.4 0 0 1 24 276V127a11.4 11.4 0 0 1 11.46-11.45h34.33A11.4 11.4 0 0 1 81.25 127v149a11.4 11.4 0 0 1-11.46 11.5Zm183.34-171.87c.63 0 1.46 0 2.5.11a28.27 28.27 0 0 1 5.49 1.44 25.47 25.47 0 0 1 6.92 3.46 19.82 19.82 0 0 1 5.5 6.8 23.12 23.12 0 0 1 2.5 11.1 88.29 88.29 0 0 1-1.43 13.61q-1.44 8.59-2.87 14.56l-1.43 6.21q-5.73 40.1-5.73 57.29a24.08 24.08 0 0 1-2.38 11.1 17.2 17.2 0 0 1-5.73 6.8 38.08 38.08 0 0 1-6.69 3.46 22.19 22.19 0 0 1-5.73 1.56H104.17V130L135 81.25a21.47 21.47 0 0 0 3.58-12.41V21.09a8.57 8.57 0 0 1 8.6-8.59H150c.48 0 1.11 0 1.91.12s2.39.32 4.77.72a36.2 36.2 0 0 1 6.81 1.79 38 38 0 0 1 7.28 3.87 30.43 30.43 0 0 1 6.92 6 28.56 28.56 0 0 1 4.78 9.19 39.94 39.94 0 0 1 1.91 12.66v68.75Z"
@@ -548,7 +548,7 @@ export function SOCIAL_DISLIKE_SVG() {
       data-name="Layer 1"
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 300 300"
-      style={{ width: '18px' }}
+      style={{width: '18px'}}
     >
       <path
         d="M222.07 198.2a11 11 0 0 1-3.34-8.11V29.73h45.82A11.4 11.4 0 0 1 276 41.18v148.91a11.42 11.42 0 0 1-11.45 11.46h-34.37a11 11 0 0 1-8.11-3.35ZM29.73 109.91l1.43-10.5q1.43-10.5 2.84-24.82t1.43-22A23.09 23.09 0 0 1 38 41.54a19.69 19.69 0 0 1 5.49-6.8 25.76 25.76 0 0 1 6.92-3.46 28 28 0 0 1 5.49-1.43c1-.08 1.87-.12 2.5-.12h137.42v123.13L165 201.55a21.51 21.51 0 0 0-3.58 12.4v47.73a8.54 8.54 0 0 1-8.59 8.59H150l-3.58-.24a32.89 32.89 0 0 1-8.59-2 49.41 49.41 0 0 1-10-5q-5-3.21-8.59-10.38a36.84 36.84 0 0 1-3.58-16.7v-68.77H44.52a21.67 21.67 0 0 1-5.72-1.55 38.08 38.08 0 0 1-6.69-3.46 17.11 17.11 0 0 1-5.72-6.8 24.05 24.05 0 0 1-2.39-11.1q0-11.45 5.73-34.36Z"
@@ -564,7 +564,7 @@ export function SOCIAL_LIKE_FILLED_SVG() {
       data-name="Layer 1"
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 300 300"
-      style={{ width: '18px' }}
+      style={{width: '18px'}}
     >
       <path
         d="M69.79 287.5H35.42A11.4 11.4 0 0 1 24 276V127a11.4 11.4 0 0 1 11.46-11.45h34.33A11.4 11.4 0 0 1 81.25 127v149a11.4 11.4 0 0 1-11.46 11.5Zm183.34-171.87c.63 0 1.46 0 2.5.11a28.27 28.27 0 0 1 5.49 1.44 25.47 25.47 0 0 1 6.92 3.46 19.82 19.82 0 0 1 5.5 6.8 23.12 23.12 0 0 1 2.5 11.1 88.29 88.29 0 0 1-1.43 13.61q-1.44 8.59-2.87 14.56l-1.43 6.21q-5.73 40.1-5.73 57.29a24.08 24.08 0 0 1-2.38 11.1 17.2 17.2 0 0 1-5.73 6.8 38.08 38.08 0 0 1-6.69 3.46 22.19 22.19 0 0 1-5.73 1.56H104.17V130L135 81.25a21.47 21.47 0 0 0 3.58-12.41V21.09a8.57 8.57 0 0 1 8.6-8.59H150c.48 0 1.11 0 1.91.12s2.39.32 4.77.72a36.2 36.2 0 0 1 6.81 1.79 38 38 0 0 1 7.28 3.87 30.43 30.43 0 0 1 6.92 6 28.56 28.56 0 0 1 4.78 9.19 39.94 39.94 0 0 1 1.91 12.66v68.75Z"
@@ -580,7 +580,7 @@ export function SOCIAL_DISLIKE_FILLED_SVG() {
       data-name="Layer 1"
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 300 300"
-      style={{ width: '18px' }}
+      style={{width: '18px'}}
     >
       <path
         d="M222.07 198.2a11 11 0 0 1-3.34-8.11V29.73h45.82A11.4 11.4 0 0 1 276 41.18v148.91a11.42 11.42 0 0 1-11.45 11.46h-34.37a11 11 0 0 1-8.11-3.35ZM29.73 109.91l1.43-10.5q1.43-10.5 2.84-24.82t1.43-22A23.09 23.09 0 0 1 38 41.54a19.69 19.69 0 0 1 5.49-6.8 25.76 25.76 0 0 1 6.92-3.46 28 28 0 0 1 5.49-1.43c1-.08 1.87-.12 2.5-.12h137.42v123.13L165 201.55a21.51 21.51 0 0 0-3.58 12.4v47.73a8.54 8.54 0 0 1-8.59 8.59H150l-3.58-.24a32.89 32.89 0 0 1-8.59-2 49.41 49.41 0 0 1-10-5q-5-3.21-8.59-10.38a36.84 36.84 0 0 1-3.58-16.7v-68.77H44.52a21.67 21.67 0 0 1-5.72-1.55 38.08 38.08 0 0 1-6.69-3.46 17.11 17.11 0 0 1-5.72-6.8 24.05 24.05 0 0 1-2.39-11.1q0-11.45 5.73-34.36Z"
@@ -754,7 +754,7 @@ export function SOCIAL_NO_PREVIEW() {
       data-name="Layer 1"
       xmlns="http://www.w3.org/2000/svg"
       viewBox="0 0 483 138"
-      style={{ position: 'absolute', height: '120px', width: '100%' }}
+      style={{position: 'absolute', height: '120px', width: '100%'}}
     >
       <g opacity=".19">
         <path d="m450.944 69.128.489.552a5.868 5.868 0 0 1 7.757.012l.462-.576a6.588 6.588 0 0 0-8.708.012ZM470.959 66.699h.738v4.392h-.738zM474.108 66.699h.738v4.392h-.738zM480.189 64.996h-1.835v.738h6.783v-.738h-4.948zM481.097 67.637h-2.743v.737H485.137v-.737h-4.04zM481.968 72.918H478.354v.737H485.137v-.737h-3.169zM478.354 75.559v.736h6.783v-.736H478.354zM438.025 95.87v16.421a1.8 1.8 0 0 0 1.8 1.8h8.275a1.8 1.8 0 0 0 1.8-1.8V95.87a1.8 1.8 0 0 0-1.8-1.8h-8.271a1.8 1.8 0 0 0-1.804 1.8Zm.738 0a1.066 1.066 0 0 1 1.064-1.065h8.273a1.067 1.067 0 0 1 1.065 1.065v16.421a1.067 1.067 0 0 1-1.065 1.065h-8.271a1.066 1.066 0 0 1-1.064-1.065Z" />
@@ -1377,7 +1377,7 @@ export function COMPLIANCE_MORE_ENROLLMENTS() {
         fill="#D5D5D5"
         d="M138.331 28.615h-6.193v.337h6.193zM138.331 27.782h-6.193v.337h6.193zM138.331 29.447h-6.193v.337h6.193zM138.331 30.28h-6.193v.337h6.193zM136.145 31.114h-4.007v.337h4.007z"
       />
-      <g opacity=".25" style={{ mixBlendMode: 'multiply' }}>
+      <g opacity=".25" style={{mixBlendMode: 'multiply'}}>
         <path
           fill="#2F4A54"
           d="M135.896 143.787c27.263 0 49.364-.521 49.364-1.164s-22.101-1.164-49.364-1.164-49.363.521-49.363 1.164 22.101 1.164 49.363 1.164"
@@ -3694,25 +3694,25 @@ export function PRL_WIZARD_SVG(text: string) {
             <path
               id="Theme_Color_30"
               className="primelxp-prl-svg-cls-5"
-              style={{ fill: 'var(--prime-color-secondary)' }}
+              style={{fill: 'var(--prime-color-secondary)'}}
               d="m29.26,247.09c1.05,0,1.9-.85,1.9-1.9v-18.76c0-1.05-.85-1.9-1.9-1.9s-1.9.85-1.9,1.9h0v18.76c0,1.05.85,1.9,1.9,1.9h0Z"
             />
             <path
               id="Theme_Color_29"
               className="primelxp-prl-svg-cls-5"
-              style={{ fill: 'var(--prime-color-secondary)' }}
+              style={{fill: 'var(--prime-color-secondary)'}}
               d="m29.26,283.05c1.05,0,1.9-.85,1.9-1.9v-18.76c0-1.05-.85-1.9-1.9-1.9s-1.9.85-1.9,1.9v18.76c0,1.05.85,1.9,1.9,1.9h0Z"
             />
             <path
               id="Theme_Color_28"
               className="primelxp-prl-svg-cls-5"
-              style={{ fill: 'var(--prime-color-secondary)' }}
+              style={{fill: 'var(--prime-color-secondary)'}}
               d="m37.86,255.69h18.76c1.05,0,1.9-.85,1.9-1.9s-.85-1.9-1.9-1.9h-18.76c-1.05,0-1.9.85-1.9,1.9s.85,1.9,1.9,1.9Z"
             />
             <path
               id="Theme_Color_27"
               className="primelxp-prl-svg-cls-5"
-              style={{ fill: 'var(--prime-color-secondary)' }}
+              style={{fill: 'var(--prime-color-secondary)'}}
               d="m1.9,255.69h18.76c1.05,0,1.9-.85,1.9-1.9s-.85-1.9-1.9-1.9H1.9C.85,251.88,0,252.74,0,253.79s.85,1.9,1.9,1.9h0Z"
             />
           </g>
@@ -3720,21 +3720,21 @@ export function PRL_WIZARD_SVG(text: string) {
         <path
           id="Theme_Color_24"
           className="primelxp-prl-svg-cls-5"
-          style={{ fill: 'var(--prime-color-secondary)' }}
+          style={{fill: 'var(--prime-color-secondary)'}}
           d="m321.76,60.11v29.11h276.41v-29.11c0-3.85-3.12-6.98-6.97-7h-262.45c-3.87,0-7,3.13-7,7h0Z"
         />
         <g id="Theme_Color_22">
           <path
             id="Theme_Color_23"
             className="primelxp-prl-svg-cls-5"
-            style={{ fill: 'var(--prime-color-secondary)' }}
+            style={{fill: 'var(--prime-color-secondary)'}}
             d="m699.65,253.65v70.35c0,1.18.96,2.14,2.13,2.14.64,0,1.25-.29,1.66-.79l18.39-22.7,29.83,4.3c1.17.17,2.25-.64,2.42-1.81.09-.66-.12-1.32-.59-1.8l-50.19-51.17c-.83-.84-2.18-.85-3.02-.03-.41.4-.64.95-.64,1.52h0Z"
           />
         </g>
         <circle
           id="Theme_Color_21"
           className="primelxp-prl-svg-cls-5"
-          style={{ fill: 'var(--prime-color-secondary)' }}
+          style={{fill: 'var(--prime-color-secondary)'}}
           cx="516.1"
           cy="124.94"
           r="7.64"
@@ -3742,19 +3742,19 @@ export function PRL_WIZARD_SVG(text: string) {
         <path
           id="Theme_Color_20"
           className="primelxp-prl-svg-cls-5"
-          style={{ fill: 'var(--prime-color-secondary)' }}
+          style={{fill: 'var(--prime-color-secondary)'}}
           d="m410.18,120.47h87.6c1.05,0,1.9-.85,1.9-1.9s-.85-1.9-1.9-1.9h-87.6c-1.05,0-1.9.85-1.9,1.9s.85,1.9,1.9,1.9h0Z"
         />
         <path
           id="Theme_Color_19"
           className="primelxp-prl-svg-cls-5"
-          style={{ fill: 'var(--prime-color-secondary)' }}
+          style={{fill: 'var(--prime-color-secondary)'}}
           d="m421.33,133.22h76.45c1.05,0,1.9-.85,1.9-1.9s-.85-1.9-1.9-1.9h-76.45c-1.05,0-1.9.85-1.9,1.9s.85,1.9,1.9,1.9Z"
         />
         <circle
           id="Theme_Color_18"
           className="primelxp-prl-svg-cls-5"
-          style={{ fill: 'var(--prime-color-secondary)' }}
+          style={{fill: 'var(--prime-color-secondary)'}}
           cx="516.1"
           cy="197.37"
           r="7.64"
@@ -3762,19 +3762,19 @@ export function PRL_WIZARD_SVG(text: string) {
         <path
           id="Theme_Color_17"
           className="primelxp-prl-svg-cls-5"
-          style={{ fill: 'var(--prime-color-secondary)' }}
+          style={{fill: 'var(--prime-color-secondary)'}}
           d="m410.18,192.9h87.6c1.05,0,1.9-.85,1.9-1.9s-.85-1.9-1.9-1.9h-87.6c-1.05,0-1.9.85-1.9,1.9s.85,1.9,1.9,1.9h0Z"
         />
         <path
           id="Theme_color_16"
           className="primelxp-prl-svg-cls-5"
-          style={{ fill: 'var(--prime-color-secondary)' }}
+          style={{fill: 'var(--prime-color-secondary)'}}
           d="m421.33,205.64h76.45c1.05,0,1.9-.85,1.9-1.9s-.85-1.9-1.9-1.9h-76.45c-1.05,0-1.9.85-1.9,1.9s.85,1.9,1.9,1.9Z"
         />
         <circle
           id="Theme_Color_15"
           className="primelxp-prl-svg-cls-5"
-          style={{ fill: 'var(--prime-color-secondary)' }}
+          style={{fill: 'var(--prime-color-secondary)'}}
           cx="516.1"
           cy="161.57"
           r="7.64"
@@ -3782,45 +3782,45 @@ export function PRL_WIZARD_SVG(text: string) {
         <path
           id="Theme_Color_14"
           className="primelxp-prl-svg-cls-5"
-          style={{ fill: 'var(--prime-color-secondary)' }}
+          style={{fill: 'var(--prime-color-secondary)'}}
           d="m410.18,157.1h87.6c1.05,0,1.9-.85,1.9-1.9s-.85-1.9-1.9-1.9h-87.6c-1.05,0-1.9.85-1.9,1.9s.85,1.9,1.9,1.9h0Z"
         />
         <path
           id="Theme_Color_13"
           className="primelxp-prl-svg-cls-5"
-          style={{ fill: 'var(--prime-color-secondary)' }}
+          style={{fill: 'var(--prime-color-secondary)'}}
           d="m421.33,169.84h76.45c1.05,0,1.9-.85,1.9-1.9s-.85-1.9-1.9-1.9h-76.45c-1.05,0-1.9.85-1.9,1.9s.85,1.9,1.9,1.9Z"
         />
         <g id="Theme_Color._8">
           <path
             id="Theme_Color_12"
             className="primelxp-prl-svg-cls-5"
-            style={{ fill: 'var(--prime-color-secondary)' }}
+            style={{fill: 'var(--prime-color-secondary)'}}
             d="m692.3,178.12c1.05,0,1.9-.85,1.9-1.9h0v-12.74c0-1.05-.85-1.9-1.9-1.9s-1.9.85-1.9,1.9v12.74c0,1.05.85,1.9,1.9,1.9h0Z"
           />
           <path
             id="Theme_Color_11"
             className="primelxp-prl-svg-cls-5"
-            style={{ fill: 'var(--prime-color-secondary)' }}
+            style={{fill: 'var(--prime-color-secondary)'}}
             d="m692.3,202.54c1.05,0,1.9-.85,1.9-1.9h0v-12.74c0-1.05-.85-1.9-1.9-1.9s-1.9.85-1.9,1.9v12.74c0,1.05.85,1.9,1.9,1.9h0Z"
           />
           <path
             id="Theme_Color_10"
             className="primelxp-prl-svg-cls-5"
-            style={{ fill: 'var(--prime-color-secondary)' }}
+            style={{fill: 'var(--prime-color-secondary)'}}
             d="m698.14,183.96h12.74c1.05,0,1.9-.85,1.9-1.9s-.85-1.9-1.9-1.9h-12.74c-1.05,0-1.9.85-1.9,1.9s.85,1.9,1.9,1.9Z"
           />
           <path
             id="Theme_Color_9"
             className="primelxp-prl-svg-cls-5"
-            style={{ fill: 'var(--prime-color-secondary)' }}
+            style={{fill: 'var(--prime-color-secondary)'}}
             d="m673.72,183.96h12.74c1.05,0,1.9-.85,1.9-1.9s-.85-1.9-1.9-1.9h-12.74c-1.05,0-1.9.85-1.9,1.9s.85,1.9,1.9,1.9Z"
           />
         </g>
         <path
           id="Theme_Color_7"
           className="primelxp-prl-svg-cls-6"
-          style={{ fill: 'var(--prime-color-secondary)' }}
+          style={{fill: 'var(--prime-color-secondary)'}}
           stroke="#707070"
           d="m315.58,163.26c-.06,6.53,5.19,11.88,11.72,11.94,6.53.06,11.88-5.19,11.94-11.72,0-.07,0-.14,0-.22h-23.67Z"
         />
@@ -3828,7 +3828,7 @@ export function PRL_WIZARD_SVG(text: string) {
           <path
             id="Path_264"
             className="primelxp-prl-svg-cls-5"
-            style={{ fill: 'var(--prime-color-secondary)' }}
+            style={{fill: 'var(--prime-color-secondary)'}}
             d="m194.67,53.38h-.06c-.86-.03-1.53-.75-1.5-1.61.07-1.9.37-3.78.9-5.6.35-1.19.8-2.35,1.33-3.47.35-.79,1.27-1.14,2.06-.79.79.35,1.14,1.27.79,2.06-.01.03-.02.05-.04.08-.46.96-.85,1.96-1.15,2.98-.46,1.57-.72,3.19-.78,4.83-.03.84-.72,1.51-1.57,1.51h0Z"
           />
         </g>
@@ -3836,7 +3836,7 @@ export function PRL_WIZARD_SVG(text: string) {
           <path
             id="Path_266"
             className="primelxp-prl-svg-cls-5"
-            style={{ fill: 'var(--prime-color-secondary)' }}
+            style={{fill: 'var(--prime-color-secondary)'}}
             d="m209.16,74.25c-.17,0-.33-.03-.49-.08-2.52-.84-4.87-2.11-6.95-3.76-.87-.69-1.68-1.44-2.44-2.24-2.65-2.81-4.54-6.26-5.49-10.01-.21-.84.3-1.68,1.13-1.9s1.68.3,1.9,1.13c.82,3.24,2.45,6.21,4.74,8.64.66.7,1.36,1.34,2.11,1.94,1.79,1.42,3.83,2.52,6,3.24.82.27,1.26,1.15.99,1.97-.21.64-.81,1.07-1.48,1.07h0Z"
           />
         </g>
@@ -3844,20 +3844,20 @@ export function PRL_WIZARD_SVG(text: string) {
           <path
             id="Path_270"
             className="primelxp-prl-svg-cls-5"
-            style={{ fill: 'var(--prime-color-secondary)' }}
+            style={{fill: 'var(--prime-color-secondary)'}}
             d="m234.22,64.67c-.27,0-.54-.07-.78-.21-.75-.43-1-1.38-.58-2.13,5.39-9.4,2.14-21.39-7.26-26.78-8.05-4.61-18.22-2.96-24.4,3.96-.57.64-1.56.7-2.2.12s-.7-1.56-.12-2.2h0c8.37-9.37,22.75-10.18,32.12-1.82,8.02,7.16,9.93,18.95,4.58,28.27-.28.49-.8.79-1.36.78Z"
           />
         </g>
         <path
           id="Theme_Color_3"
           className="primelxp-prl-svg-cls-5"
-          style={{ fill: 'var(--prime-color-secondary)' }}
+          style={{fill: 'var(--prime-color-secondary)'}}
           d="m226.95,43.06c-3.02-2.44-7.42-2.12-10.05.73l-1.06,1.09-1.06-1.09c-2.63-2.85-7.03-3.17-10.05-.73-3.23,2.79-3.59,7.67-.8,10.91.09.1.17.2.26.29l10.42,10.76c.64.67,1.71.7,2.39.05.02-.02.04-.03.05-.05l10.42-10.76c2.95-3.08,2.85-7.97-.23-10.93-.1-.09-.19-.18-.29-.27Z"
         />
         <path
           id="Path_268"
           className="primelxp-prl-svg-cls-5"
-          style={{ fill: 'var(--prime-color-secondary)' }}
+          style={{fill: 'var(--prime-color-secondary)'}}
           d="m216.33,75.32c-.86-.03-1.53-.75-1.5-1.62.03-.8.66-1.45,1.46-1.5,1.23-.03,2.46-.17,3.67-.43,3.29-.71,6.35-2.25,8.87-4.49.66-.56,1.64-.48,2.2.18.54.64.48,1.59-.13,2.16-2.92,2.59-6.47,4.38-10.28,5.2-1.4.3-2.82.47-4.25.5h-.04,0Z"
         />
       </g>
@@ -3936,25 +3936,25 @@ export function PRL_WIZARD_SVG_SMALL() {
           <path
             id="Theme_Color_30"
             className="primelxp-prl-svg-cls-5"
-            style={{ fill: 'var(--prime-color-secondary)' }}
+            style={{fill: 'var(--prime-color-secondary)'}}
             d="m29.26,333.32c1.05,0,1.9-.85,1.9-1.9v-18.76c0-1.05-.85-1.9-1.9-1.9s-1.9.85-1.9,1.9h0v18.76c0,1.05.85,1.9,1.9,1.9h0Z"
           />
           <path
             id="Theme_Color_29"
             className="primelxp-prl-svg-cls-5"
-            style={{ fill: 'var(--prime-color-secondary)' }}
+            style={{fill: 'var(--prime-color-secondary)'}}
             d="m29.26,369.28c1.05,0,1.9-.85,1.9-1.9v-18.76c0-1.05-.85-1.9-1.9-1.9s-1.9.85-1.9,1.9v18.76c0,1.05.85,1.9,1.9,1.9h0Z"
           />
           <path
             id="Theme_Color_28"
             className="primelxp-prl-svg-cls-5"
-            style={{ fill: 'var(--prime-color-secondary)' }}
+            style={{fill: 'var(--prime-color-secondary)'}}
             d="m37.86,341.93h18.76c1.05,0,1.9-.85,1.9-1.9s-.85-1.9-1.9-1.9h-18.76c-1.05,0-1.9.85-1.9,1.9s.85,1.9,1.9,1.9Z"
           />
           <path
             id="Theme_Color_27"
             className="primelxp-prl-svg-cls-5"
-            style={{ fill: 'var(--prime-color-secondary)' }}
+            style={{fill: 'var(--prime-color-secondary)'}}
             d="m1.9,341.93h18.76c1.05,0,1.9-.85,1.9-1.9s-.85-1.9-1.9-1.9H1.9c-1.05,0-1.9.85-1.9,1.9s.85,1.9,1.9,1.9h0Z"
           />
         </g>
@@ -3962,21 +3962,21 @@ export function PRL_WIZARD_SVG_SMALL() {
       <path
         id="Theme_Color_24"
         className="primelxp-prl-svg-cls-5"
-        style={{ fill: 'var(--prime-color-secondary)' }}
+        style={{fill: 'var(--prime-color-secondary)'}}
         d="m134.02,7.5v29.11h276.41V7.5c0-3.85-3.12-6.98-6.97-7H141.02c-3.87,0-7,3.13-7,7h0Z"
       />
       <g id="Theme_Color_22">
         <path
           id="Theme_Color_23"
           className="primelxp-prl-svg-cls-5"
-          style={{ fill: 'var(--prime-color-secondary)' }}
+          style={{fill: 'var(--prime-color-secondary)'}}
           d="m335.53,266.85v53.56c0,.9.73,1.63,1.63,1.63.49,0,.95-.22,1.26-.6l14-17.28,22.71,3.27c.89.13,1.71-.49,1.84-1.38.07-.5-.09-1.01-.45-1.37l-38.21-38.97c-.63-.64-1.66-.65-2.3-.02-.31.31-.49.72-.49,1.16h0Z"
         />
       </g>
       <circle
         id="Theme_Color_21"
         className="primelxp-prl-svg-cls-5"
-        style={{ fill: 'var(--prime-color-secondary)' }}
+        style={{fill: 'var(--prime-color-secondary)'}}
         cx="328.36"
         cy="72.33"
         r="7.64"
@@ -3984,19 +3984,19 @@ export function PRL_WIZARD_SVG_SMALL() {
       <path
         id="Theme_Color_20"
         className="primelxp-prl-svg-cls-5"
-        style={{ fill: 'var(--prime-color-secondary)' }}
+        style={{fill: 'var(--prime-color-secondary)'}}
         d="m222.44,67.86h87.6c1.05,0,1.9-.85,1.9-1.9s-.85-1.9-1.9-1.9h-87.6c-1.05,0-1.9.85-1.9,1.9s.85,1.9,1.9,1.9h0Z"
       />
       <path
         id="Theme_Color_19"
         className="primelxp-prl-svg-cls-5"
-        style={{ fill: 'var(--prime-color-secondary)' }}
+        style={{fill: 'var(--prime-color-secondary)'}}
         d="m233.59,80.61h76.45c1.05,0,1.9-.85,1.9-1.9s-.85-1.9-1.9-1.9h-76.45c-1.05,0-1.9.85-1.9,1.9s.85,1.9,1.9,1.9Z"
       />
       <circle
         id="Theme_Color_18"
         className="primelxp-prl-svg-cls-5"
-        style={{ fill: 'var(--prime-color-secondary)' }}
+        style={{fill: 'var(--prime-color-secondary)'}}
         cx="328.36"
         cy="144.76"
         r="7.64"
@@ -4004,19 +4004,19 @@ export function PRL_WIZARD_SVG_SMALL() {
       <path
         id="Theme_Color_17"
         className="primelxp-prl-svg-cls-5"
-        style={{ fill: 'var(--prime-color-secondary)' }}
+        style={{fill: 'var(--prime-color-secondary)'}}
         d="m222.44,140.29h87.6c1.05,0,1.9-.85,1.9-1.9s-.85-1.9-1.9-1.9h-87.6c-1.05,0-1.9.85-1.9,1.9s.85,1.9,1.9,1.9h0Z"
       />
       <path
         id="Theme_color_16"
         className="primelxp-prl-svg-cls-5"
-        style={{ fill: 'var(--prime-color-secondary)' }}
+        style={{fill: 'var(--prime-color-secondary)'}}
         d="m233.59,153.04h76.45c1.05,0,1.9-.85,1.9-1.9s-.85-1.9-1.9-1.9h-76.45c-1.05,0-1.9.85-1.9,1.9s.85,1.9,1.9,1.9Z"
       />
       <circle
         id="Theme_Color_15"
         className="primelxp-prl-svg-cls-5"
-        style={{ fill: 'var(--prime-color-secondary)' }}
+        style={{fill: 'var(--prime-color-secondary)'}}
         cx="328.36"
         cy="108.96"
         r="7.64"
@@ -4024,45 +4024,45 @@ export function PRL_WIZARD_SVG_SMALL() {
       <path
         id="Theme_Color_14"
         className="primelxp-prl-svg-cls-5"
-        style={{ fill: 'var(--prime-color-secondary)' }}
+        style={{fill: 'var(--prime-color-secondary)'}}
         d="m222.44,104.49h87.6c1.05,0,1.9-.85,1.9-1.9s-.85-1.9-1.9-1.9h-87.6c-1.05,0-1.9.85-1.9,1.9s.85,1.9,1.9,1.9h0Z"
       />
       <path
         id="Theme_Color_13"
         className="primelxp-prl-svg-cls-5"
-        style={{ fill: 'var(--prime-color-secondary)' }}
+        style={{fill: 'var(--prime-color-secondary)'}}
         d="m233.59,117.24h76.45c1.05,0,1.9-.85,1.9-1.9s-.85-1.9-1.9-1.9h-76.45c-1.05,0-1.9.85-1.9,1.9s.85,1.9,1.9,1.9Z"
       />
       <g id="Theme_Color._8">
         <path
           id="Theme_Color_12"
           className="primelxp-prl-svg-cls-5"
-          style={{ fill: 'var(--prime-color-secondary)' }}
+          style={{fill: 'var(--prime-color-secondary)'}}
           d="m450.41,230.99c1.05,0,1.9-.85,1.9-1.9h0v-12.74c0-1.05-.85-1.9-1.9-1.9s-1.9.85-1.9,1.9v12.74c0,1.05.85,1.9,1.9,1.9h0Z"
         />
         <path
           id="Theme_Color_11"
           className="primelxp-prl-svg-cls-5"
-          style={{ fill: 'var(--prime-color-secondary)' }}
+          style={{fill: 'var(--prime-color-secondary)'}}
           d="m450.41,255.41c1.05,0,1.9-.85,1.9-1.9h0v-12.74c0-1.05-.85-1.9-1.9-1.9s-1.9.85-1.9,1.9v12.74c0,1.05.85,1.9,1.9,1.9h0Z"
         />
         <path
           id="Theme_Color_10"
           className="primelxp-prl-svg-cls-5"
-          style={{ fill: 'var(--prime-color-secondary)' }}
+          style={{fill: 'var(--prime-color-secondary)'}}
           d="m456.25,236.83h12.74c1.05,0,1.9-.85,1.9-1.9s-.85-1.9-1.9-1.9h-12.74c-1.05,0-1.9.85-1.9,1.9s.85,1.9,1.9,1.9Z"
         />
         <path
           id="Theme_Color_9"
           className="primelxp-prl-svg-cls-5"
-          style={{ fill: 'var(--prime-color-secondary)' }}
+          style={{fill: 'var(--prime-color-secondary)'}}
           d="m431.83,236.83h12.74c1.05,0,1.9-.85,1.9-1.9s-.85-1.9-1.9-1.9h-12.74c-1.05,0-1.9.85-1.9,1.9s.85,1.9,1.9,1.9Z"
         />
       </g>
       <path
         id="Theme_Color_7"
         className="primelxp-prl-svg-cls-6"
-        style={{ fill: 'var(--prime-color-secondary)' }}
+        style={{fill: 'var(--prime-color-secondary)'}}
         stroke="#707070"
         d="m402.44,110.67c-.04,4.49,3.56,8.16,8.05,8.2,4.49.04,8.16-3.56,8.2-8.05,0-.05,0-.1,0-.15h-16.25Z"
       />
@@ -4070,7 +4070,7 @@ export function PRL_WIZARD_SVG_SMALL() {
         <path
           id="Path_264"
           className="primelxp-prl-svg-cls-5"
-          style={{ fill: 'var(--prime-color-secondary)' }}
+          style={{fill: 'var(--prime-color-secondary)'}}
           d="m57.07,63.6h-.06c-.86-.03-1.53-.75-1.5-1.61.07-1.9.37-3.78.9-5.6.35-1.19.8-2.35,1.33-3.47.35-.79,1.27-1.14,2.06-.79.79.35,1.14,1.27.79,2.06-.01.03-.02.05-.04.08-.46.96-.85,1.96-1.15,2.98-.46,1.57-.72,3.19-.78,4.83-.03.84-.72,1.51-1.57,1.51h0Z"
         />
       </g>
@@ -4078,7 +4078,7 @@ export function PRL_WIZARD_SVG_SMALL() {
         <path
           id="Path_266"
           className="primelxp-prl-svg-cls-5"
-          style={{ fill: 'var(--prime-color-secondary)' }}
+          style={{fill: 'var(--prime-color-secondary)'}}
           d="m71.56,84.47c-.17,0-.33-.03-.49-.08-2.52-.84-4.87-2.11-6.95-3.76-.87-.69-1.68-1.44-2.44-2.24-2.65-2.81-4.54-6.26-5.49-10.01-.21-.84.3-1.68,1.13-1.9s1.68.3,1.9,1.13c.82,3.24,2.45,6.21,4.74,8.64.66.7,1.36,1.34,2.11,1.94,1.79,1.42,3.83,2.52,6,3.24.82.27,1.26,1.15.99,1.97-.21.64-.81,1.07-1.48,1.07h0Z"
         />
       </g>
@@ -4086,20 +4086,20 @@ export function PRL_WIZARD_SVG_SMALL() {
         <path
           id="Path_270"
           className="primelxp-prl-svg-cls-5"
-          style={{ fill: 'var(--prime-color-secondary)' }}
+          style={{fill: 'var(--prime-color-secondary)'}}
           d="m96.62,74.89c-.27,0-.54-.07-.78-.21-.75-.43-1-1.38-.58-2.13,5.39-9.4,2.14-21.39-7.26-26.78-8.05-4.61-18.22-2.96-24.4,3.96-.57.64-1.56.7-2.2.12s-.7-1.56-.12-2.2h0c8.37-9.37,22.75-10.18,32.12-1.82,8.02,7.16,9.93,18.95,4.58,28.27-.28.49-.8.79-1.36.78Z"
         />
       </g>
       <path
         id="Theme_Color_3"
         className="primelxp-prl-svg-cls-5"
-        style={{ fill: 'var(--prime-color-secondary)' }}
+        style={{fill: 'var(--prime-color-secondary)'}}
         d="m89.35,53.28c-3.02-2.44-7.42-2.12-10.05.73l-1.06,1.09-1.06-1.09c-2.63-2.85-7.03-3.17-10.05-.73-3.23,2.79-3.59,7.67-.8,10.91.09.1.17.2.26.29l10.42,10.76c.64.67,1.71.7,2.39.05.02-.02.04-.03.05-.05l10.42-10.76c2.95-3.08,2.85-7.97-.23-10.93-.1-.09-.19-.18-.29-.27Z"
       />
       <path
         id="Path_268"
         className="primelxp-prl-svg-cls-5"
-        style={{ fill: 'var(--prime-color-secondary)' }}
+        style={{fill: 'var(--prime-color-secondary)'}}
         d="m78.73,85.54c-.86-.03-1.53-.75-1.5-1.62.03-.8.66-1.45,1.46-1.5,1.23-.03,2.46-.17,3.67-.43,3.29-.71,6.35-2.25,8.87-4.49.66-.56,1.64-.48,2.2.18.54.64.48,1.59-.13,2.16-2.92,2.59-6.47,4.38-10.28,5.2-1.4.3-2.82.47-4.25.5h-.04,0Z"
       />
       <path
@@ -4322,7 +4322,7 @@ export function NO_SKILL_INTEREST_SVG() {
         />
         <mask
           id="mask0_4274_1146"
-          style={{ maskType: 'luminance' }}
+          style={{maskType: 'luminance'}}
           maskUnits="userSpaceOnUse"
           x="0"
           y="0"
@@ -4427,7 +4427,7 @@ export function OFFLINE_ICON(text: string) {
             data-name="Path 36648"
             d="M60.692,12.919A33.78,33.78,0,1,0,70.585,36.8a33.674,33.674,0,0,0-9.894-23.886M36.806,0A36.806,36.806,0,1,1,10.78,10.779,36.69,36.69,0,0,1,36.806,0"
             transform="translate(0 0.001)"
-            style={{ fill: 'var(--prime-color-popup-color)' }}
+            style={{fill: 'var(--prime-color-popup-color)'}}
           />
           <rect
             id="Rectangle_161140"
@@ -4435,7 +4435,7 @@ export function OFFLINE_ICON(text: string) {
             width="3.026"
             height="69.793"
             transform="translate(35.293 1.812)"
-            style={{ fill: 'var(--prime-color-popup-color)' }}
+            style={{fill: 'var(--prime-color-popup-color)'}}
           />
           <rect
             id="Rectangle_161141"
@@ -4443,35 +4443,35 @@ export function OFFLINE_ICON(text: string) {
             width="69.793"
             height="3.026"
             transform="translate(1.909 35.196)"
-            style={{ fill: 'var(--prime-color-popup-color)' }}
+            style={{fill: 'var(--prime-color-popup-color)'}}
           />
           <path
             id="Path_36649"
             data-name="Path 36649"
             d="M120.711,233.866q13.453,8.858,27.115,8.858t27.663-8.876l1.619,2.553q-14.742,9.349-29.283,9.349t-28.77-9.367Z"
             transform="translate(-111.479 -218.966)"
-            style={{ fill: 'var(--prime-color-popup-color)' }}
+            style={{fill: 'var(--prime-color-popup-color)'}}
           />
           <path
             id="Path_36650"
             data-name="Path 36650"
             d="M119.056,745.2q14.225-9.367,28.77-9.367t29.283,9.349l-1.619,2.553q-14-8.876-27.663-8.876t-27.115,8.858Z"
             transform="translate(-111.479 -689.011)"
-            style={{ fill: 'var(--prime-color-popup-color)' }}
+            style={{fill: 'var(--prime-color-popup-color)'}}
           />
           <path
             id="Path_36651"
             data-name="Path 36651"
             d="M301.967,29.968c-3-5.741-7.048-9.292-11.426-9.292s-8.424,3.551-11.426,9.292c-3.156,6.035-5.109,14.413-5.109,23.7s1.952,17.668,5.109,23.7c3,5.741,7.048,9.292,11.426,9.292s8.424-3.551,11.426-9.292c3.156-6.035,5.109-14.414,5.109-23.7s-1.952-17.668-5.109-23.7M290.541,17.65c5.59,0,10.568,4.174,14.1,10.923,3.376,6.454,5.463,15.33,5.463,25.1s-2.088,18.644-5.463,25.1c-3.53,6.749-8.508,10.923-14.1,10.923s-10.568-4.174-14.1-10.923c-3.376-6.454-5.463-15.331-5.463-25.1s2.088-18.644,5.463-25.1c3.53-6.749,8.508-10.923,14.1-10.923"
             transform="translate(-253.735 -16.527)"
-            style={{ fill: 'var(--prime-color-popup-color)' }}
+            style={{fill: 'var(--prime-color-popup-color)'}}
           />
           <path
             id="Path_36652"
             data-name="Path 36652"
             d="M626.561,695.543a16.972,16.972,0,1,1-16.972,16.972,16.972,16.972,0,0,1,16.972-16.972"
             transform="translate(-570.796 -651.28)"
-            style={{ fill: 'var(--prime-background)' }}
+            style={{fill: 'var(--prime-background)'}}
             fill-rule="evenodd"
           />
           <path
@@ -4479,7 +4479,7 @@ export function OFFLINE_ICON(text: string) {
             data-name="Path 36653"
             d="M666.928,738.654A14.229,14.229,0,1,1,652.7,752.883a14.229,14.229,0,0,1,14.229-14.229"
             transform="translate(-611.162 -691.647)"
-            style={{ fill: 'var(--prime-color-popup-color)' }}
+            style={{fill: 'var(--prime-color-popup-color)'}}
             fill-rule="evenodd"
           />
           <path
@@ -4487,7 +4487,7 @@ export function OFFLINE_ICON(text: string) {
             data-name="Path 36654"
             d="M710.582,785.276a11.262,11.262,0,1,1-11.262,11.262,11.262,11.262,0,0,1,11.262-11.262"
             transform="translate(-654.817 -735.302)"
-            style={{ fill: 'var(--prime-background)' }}
+            style={{fill: 'var(--prime-background)'}}
             fill-rule="evenodd"
           />
           <rect
@@ -4496,7 +4496,7 @@ export function OFFLINE_ICON(text: string) {
             width="2.682"
             height="14.262"
             transform="matrix(0.707, -0.707, 0.707, 0.707, 49.774, 57.141)"
-            style={{ fill: 'var(--prime-color-popup-color)' }}
+            style={{fill: 'var(--prime-color-popup-color)'}}
           />
           <rect
             id="Rectangle_161143"
@@ -4504,7 +4504,7 @@ export function OFFLINE_ICON(text: string) {
             width="14.262"
             height="2.682"
             transform="translate(49.774 65.329) rotate(-44.999)"
-            style={{ fill: 'var(--prime-color-popup-color)' }}
+            style={{fill: 'var(--prime-color-popup-color)'}}
           />
         </g>
       </g>
@@ -4518,6 +4518,113 @@ export function CART_ICON() {
         d="M15.4623 4.82773C15.0765 4.36543 14.51 4.1 13.9075 4.1H4.57799L4.45136 3.3248C4.29097 2.33955 3.45029 1.625 2.45273 1.625H0.900586C0.527932 1.625 0.225586 1.92735 0.225586 2.3C0.225586 2.67265 0.527932 2.975 0.900586 2.975H2.45273C2.7854 2.975 3.06533 3.21319 3.11894 3.54189L4.54937 12.3002C4.70976 13.2855 5.55044 14 6.548 14H14.4001C14.7728 14 15.0751 13.6977 15.0751 13.325C15.0751 12.9523 14.7728 12.65 14.4001 12.65H6.548C6.21533 12.65 5.9354 12.4118 5.88179 12.0831L5.60691 10.4H13.4984C14.4775 10.4 15.3155 9.70127 15.4909 8.73711L15.9 6.48711C16.0077 5.89473 15.8481 5.29003 15.4623 4.82773ZM14.572 6.24628L14.1628 8.4954C14.1044 8.81708 13.8249 9.04999 13.4984 9.04999H5.38641L4.79848 5.44999H13.9075C14.1826 5.44999 14.3505 5.60205 14.4261 5.69257C14.5016 5.78309 14.6212 5.97558 14.572 6.24628ZM13.5002 17.8251C12.8789 17.8251 12.3752 17.3214 12.3752 16.7001C12.3752 16.0788 12.8789 15.5751 13.5002 15.5751C14.1216 15.5751 14.6252 16.0788 14.6252 16.7001C14.6252 17.3214 14.1216 17.8251 13.5002 17.8251ZM6.30121 17.8251C5.67988 17.8251 5.17621 17.3214 5.17621 16.7001C5.17621 16.0788 5.67988 15.5751 6.30121 15.5751C6.92253 15.5751 7.42621 16.0788 7.42621 16.7001C7.42621 17.3214 6.92253 17.8251 6.30121 17.8251Z"
         fill="#292929"
       />
+    </svg>
+  );
+}
+
+export function STANDARD_COMPLETION_ICON() {
+  return (
+    <svg fill="none" viewBox="0 0 17 17" xmlns="http://www.w3.org/2000/svg"><g clip-path="url(#a)"><path d="M14.155 3.571a7.45 7.45 0 0 0-5.14-2.554 7.47 7.47 0 0 0-5.442 1.83 7.45 7.45 0 0 0-2.554 5.14 7.45 7.45 0 0 0 1.83 5.441 7.45 7.45 0 0 0 5.664 2.573c1.81 0 3.54-.647 4.918-1.848 3.117-2.718 3.441-7.465.724-10.582m-1.656 2.694L8.396 11.72a.833.833 0 0 1-1.236.107l-2.8-2.629a.834.834 0 0 1 1.141-1.216l2.122 1.993 3.544-4.713A.833.833 0 1 1 12.5 6.265" clip-rule="evenodd" fill="green" fill-rule="evenodd"/></g><defs><clipPath id="a"><path fill="#fff" d="M1 1h15v15H1z"/></clipPath></defs></svg>
+  );
+}
+export function ALTERNATE_COMPLETION_ICON() {
+  return (
+    <svg width="17" height="17" viewBox="0 0 17 17" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path
+        d="M8.51495 15.9643C8.00195 15.9643 7.48482 15.9112 6.971 15.8033C2.95757 14.9591 0.378516 11.0079 1.22104 6.99447C1.62944 5.05043 2.7708 3.38197 4.43427 2.29623C6.09775 1.20966 8.08413 0.836955 10.029 1.24535C10.6208 1.36986 11.1936 1.5641 11.7323 1.82392C12.0494 1.97748 12.1822 2.35849 12.0295 2.67557C11.8759 2.99267 11.4966 3.12714 11.1778 2.97274C10.7329 2.75775 10.2581 2.59589 9.76753 2.49378C8.15718 2.15678 6.5103 2.4639 5.13155 3.36371C3.75279 4.26352 2.80732 5.64559 2.46948 7.25678C1.77055 10.5821 3.908 13.8559 7.2333 14.5548C8.84365 14.8943 10.4897 14.5839 11.8685 13.6849C13.2472 12.7851 14.1927 11.4022 14.5305 9.79101C14.6285 9.32699 14.6725 8.85219 14.6625 8.3807C14.655 8.02875 14.9348 7.73739 15.2867 7.72993C15.6071 7.69922 15.93 8.00219 15.9375 8.35415C15.9491 8.92276 15.896 9.49385 15.779 10.0533C15.3706 11.9974 14.2292 13.6666 12.5657 14.7524C11.3414 15.5509 9.94267 15.9643 8.51495 15.9643Z"
+        fill="#007A4D"
+      />
+      <path
+        d="M15.6562 2.94662C15.3997 2.70507 14.9954 2.71752 14.7555 2.97568L8.44071 9.70844L6.34186 7.40581C6.10363 7.14433 5.70103 7.12773 5.44122 7.36348C5.18058 7.60088 5.16232 8.0043 5.39889 8.26411L7.96217 11.0764C7.96819 11.0831 7.9767 11.0851 7.98313 11.0914C7.98915 11.0976 7.99144 11.1061 7.99786 11.1121C8.03377 11.1459 8.07713 11.1641 8.11822 11.188C8.14375 11.2029 8.16574 11.224 8.19293 11.2352C8.27012 11.2669 8.35168 11.2848 8.43365 11.2848C8.51458 11.2848 8.59468 11.2673 8.67105 11.2367C8.69575 11.2269 8.71609 11.2078 8.73974 11.1945C8.78166 11.171 8.82586 11.1526 8.8628 11.1187C8.86986 11.1123 8.87235 11.1034 8.87899 11.0967C8.8848 11.0909 8.89268 11.0892 8.8985 11.0831L15.6852 3.84726C15.9259 3.59076 15.9135 3.18734 15.6562 2.94662Z"
+        fill="#007A4D"
+      />
+    </svg>
+  );
+}
+export function DOT_SEPERATOR_ICON() {
+  return (
+    <svg width="4" height="4" viewBox="0 0 4 4" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="2" cy="2" r="2" fill="#323232" />
+    </svg>
+  );
+}
+
+export function ALTERNATE_LO_SECTION_ICON(){
+  return(
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 154 113"><g clip-path="url(#a)"><path fill="url(#b)" d="M0 70.4c-2.4 2-5 5-5 8.1V89c0 9 8 16.6 15.1 11.2q1.4-1 2.4-2c2.5-2 3-2.4 5-2.4s2.5.4 5 2.5c3.3 2.7 8.3 7 17.5 7s14.1-4.3 17.5-7c2.4-2 3-2.5 5-2.5s2.5.4 5 2.5c3.3 2.7 8.3 7 17.4 7s14.2-4.3 17.5-7c2.5-2 3-2.5 5-2.5l.6-.5V64l-.6-.6c-9.2 0-14.2 4.2-17.5 7-2.4 2-3 2.4-5 2.4s-2.5-.4-5-2.4a25 25 0 0 0-35 0c-2.4 2-3 2.4-5 2.4s-2.5-.4-4.9-2.4c-3.3-2.8-8.3-7-17.5-7S3.3 67.6 0 70.4"/><path fill="#CCF7CC" d="M129 39h6.5c3.8 0 9-2.4 9-9.1 0-5.4-5.4-9.2-9.7-9.9l.2-1.6c0-6-4.8-10.6-11-11-8.1-.3-11.3 6.4-12 9-8-1.6-13.2 3.3-12.5 10.6h-.4a6 6 0 0 0-6 6c0 2.5 1.7 6 6.6 6z"/><path fill="#BDE798" d="m143.7 64.2-.5-.6v-4a.6.6 0 1 1 1.1 0v4zm0 7.8-.5-.6v-4a.6.6 0 1 1 1.1 0v4zm-1.8-6h-4.1a.6.6 0 1 1 0-1.1h4a.6.6 0 0 1 0 1.1m7.8 0h-4.1a.6.6 0 0 1 0-1.1h4a.6.6 0 1 1 0 1.1M60 7.6l-.6-.5V3a.6.6 0 1 1 1.2 0v4zm0 7.8-.6-.5v-4.1a.6.6 0 1 1 1.2 0v4zm-2-5.9h-4a.6.6 0 0 1 0-1.1h4a.6.6 0 0 1 0 1.1m7.8 0h-4a.6.6 0 0 1 0-1.1h4a.6.6 0 0 1 0 1.1"/><path fill="#7BBB7B" d="M36 23.5h90.6A2.4 2.4 0 0 1 129 26v58.9H33.7v-59a2.4 2.4 0 0 1 2.4-2.4"/><path fill="green" d="M140.7 89.3H22a2.2 2.2 0 0 1-2.3-2.3v-2H143v2a2.2 2.2 0 0 1-2.2 2.3"/><path fill="#fff" d="M71.5 84.9h19.7a2.3 2.3 0 0 1-2.3 2.3H73.8a2.3 2.3 0 0 1-2.3-2.3m9.8-58a1.1 1.1 0 1 0 0-2.2 1.1 1.1 0 0 0 0 2.3"/><path fill="#F9F9F9" d="M118.2 37.2h-10.9a3 3 0 0 0-3 3 3 3 0 0 0 3 3h11a3 3 0 0 0 3-3 3 3 0 0 0-3-3"/><path fill="green" d="M60 47.6H42.8q-1.6.1-1.7 1.8v.2q.2 1.6 1.7 1.7H60q1.6-.2 1.8-1.7v-.2q-.1-1.7-1.8-1.8"/><path fill="#EBF8E1" d="M61 65H46a.9.9 0 0 1 0-1.7h15a.9.9 0 0 1 0 1.7m0-4.4H46a.9.9 0 0 1 0-1.7h15a.9.9 0 0 1 0 1.7m0-4.3H46a.9.9 0 0 1 0-1.7h15a.9.9 0 0 1 0 1.7"/><path fill="green" d="M42.5 65.2a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4m0-4.3a1.2 1.2 0 1 0 0-2.5 1.2 1.2 0 0 0 0 2.5m0-4.3a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4"/><path fill="#EBF8E1" d="M70.7 54.3a.6.6 0 0 1 0-1.1l43-.1a.6.6 0 0 1 0 1.1zm0 7.4a.6.6 0 0 1 0-1.1l43-.2a.6.6 0 0 1 0 1.2zm0 7.5a.6.6 0 0 1 0-1.1l49.4-.2a.6.6 0 0 1 0 1.2zm0 7.3a.6.6 0 0 1 0-1l49.4-.2a.6.6 0 0 1 0 1.1z"/><path fill="green" d="M96.5 49.8h-4.7a.9.9 0 0 1 0-1.7h4.7a.9.9 0 0 1 0 1.7m0 8.2h-4.7a.6.6 0 0 1 0-1.2h4.7a.6.6 0 0 1 0 1.2m-16.4 0h-9.2a.6.6 0 0 1 0-1.2H80a.6.6 0 0 1 0 1.2m-1.7-8.2h-7.5a.9.9 0 0 1 0-1.7h7.5a.9.9 0 0 1 0 1.7m18.1 15.7h-4.7a.6.6 0 0 1 0-1.1h4.7a.6.6 0 0 1 0 1.1m-18 0h-7.6a.6.6 0 0 1 0-1.1h7.5a.6.6 0 0 1 0 1.1m18 7.1h-4.7a.6.6 0 0 1 0-1.1h4.7a.6.6 0 0 1 0 1.1m-16.4 0h-9.2a.6.6 0 0 1 0-1.1H80a.6.6 0 0 1 0 1.1M113.6 58H108a.6.6 0 0 1 0-1.2h5.7a.6.6 0 1 1 0 1.2m0-8.2H108a.9.9 0 0 1 0-1.7h5.7a.9.9 0 0 1 0 1.7m3.1 15.7H108a.6.6 0 0 1 0-1.1h8.8a.6.6 0 1 1 0 1.1m0 7.1H108a.6.6 0 0 1 0-1.1h8.8a.6.6 0 1 1 0 1.1"/><path fill="#008614" d="M117.4 40.7v19.5c0 .6.7.8 1 .4l5.1-6.3 8.3 1.2c.6 0 1-.6.5-1l-13.9-14.3a.6.6 0 0 0-1 .5"/><path fill="#004C00" d="M45.4 28.6v6.7c0 2-5.8 3.7-12.8 3.7s-12.9-1.7-12.9-3.7v-6.7"/><path fill="green" d="M45.4 22.5V29c0 2-5.8 3.7-12.8 3.7S19.7 31 19.7 29v-6.4"/><path fill="#84BC84" d="M45.4 16.3v6.2c0 2-5.8 3.7-12.8 3.7s-12.9-1.6-12.9-3.7v-6.2"/><path fill="#B6D6B6" d="M32.6 19.6c7 0 12.8-1.6 12.8-3.7 0-2-5.8-3.7-12.8-3.7S19.7 14 19.7 16s5.8 3.7 12.9 3.7"/><path fill="#BDE798" d="M106 104.1a.6.6 0 0 1-.1-1.1 29 29 0 0 0 14.6-8.6.6.6 0 0 1 .8.8q-6.1 6.6-15.1 8.9zm-18.9-2.8h-.3a51 51 0 0 1-9-6.8l-3.1-2.8a.6.6 0 0 1 .7-.9l3.2 2.8q4 3.8 8.8 6.7a.6.6 0 0 1-.3 1M32.8 96a.6.6 0 0 1-.5-1 32 32 0 0 1 24.8-11.3.6.6 0 1 1 0 1.2 31 31 0 0 0-24 10.9z"/><path fill="green" d="M69 94a8 8 0 1 0 0-16 8 8 0 0 0 0 16"/><path fill="#fff" d="M66.3 89.3v-1.1l1.9-1.5c1.2-1.1 1.4-1.8 1.4-2.3q0-1.1-1.4-1.2-1 0-1.7.5v-1.4q.9-.5 2.1-.5c1.8 0 2.6 1.1 2.6 2.4q.1 1.2-1.3 2.6-.7.8-1.3 1.1h3l-.3 1.3-.1.1z"/><path fill="#84BC84" stroke="#108710" stroke-width=".5" d="M98.6 95.5a7.8 7.8 0 1 1 0 15.5 7.8 7.8 0 0 1 0-15.5Z"/><path fill="#fff" d="M97.3 103.4V102h.7q1.1 0 1.2-.8t-1.3-.8q-.8 0-1.7.5v-1.4q.8-.5 2-.5 2.5.1 2.6 2-.1 1.2-1 1.5 1.1.3 1.3 1.9c0 1.5-1.4 2.3-3 2.3q-1.2 0-2-.4v-1.5a4 4 0 0 0 2 .4q1.4 0 1.3-.9t-1.3-.9z"/><path fill="#9CDB66" stroke="#fff" stroke-width=".5" d="M129.2 76.1a9.4 9.4 0 1 1 0 18.8 9.4 9.4 0 0 1 0-18.8Z"/><path fill="green" d="m129.2 88.8-3.9-3.9a.6.6 0 1 1 .8-.8l3.1 3.1 10.1-10.1a.6.6 0 1 1 .8.8zM25.4 106.5a8 8 0 1 0 0-16 8 8 0 0 0 0 16"/><path fill="#fff" d="M24.9 101.8h-.1V96l-1.2.3V95l1.6-.7h1.2v7.4z"/></g><defs><linearGradient id="b" x1="108" x2="-5" y1="84.3" y2="84.3" gradientUnits="userSpaceOnUse"><stop stop-color="#7BBB7B"/><stop offset="1" stop-color="#fff"/></linearGradient><clipPath id="a"><path fill="#fff" d="M0 0h154v113H0z"/></clipPath></defs></svg>
+  )
+}
+export function AI_CHAT_ICON() {
+  return (
+    <svg
+      focusable="false"
+      width="32"
+      height="32"
+      viewBox="0 0 32 32"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      <path
+        d="M16.168 6.43c0.072 0.754 0.399 1.49 0.972 2.057l0.229 0.229H5.018c-0.226 -0.03 -0.576 0.102 -0.792 0.299a1.067 1.067 0 0 0 -0.35 0.789l-0.026 12.358c0 0.305 0.11 0.594 0.305 0.792 0.145 0.152 0.326 0.236 0.507 0.236h5.986v3.733l4.617 -3.736h8.667c0.297 0 0.57 -0.107 0.771 -0.294a1.067 1.067 0 0 0 0.335 -0.78l-0.009 -6.53 1.634 -1.332 0.905 0.175 0.011 7.671a3.246 3.246 0 0 1 -1.048 2.38 3.657 3.657 0 0 1 -2.629 0.994h-7.665l-5.562 4.495c-0.216 0.213 -0.625 0.373 -1.044 0.373 -0.89 -0.035 -1.534 -0.664 -1.524 -1.432v-3.435H4.683c-0.91 -0.067 -1.806 -0.363 -2.446 -1.021a3.276 3.276 0 0 1 -0.93 -2.301l0.024 -12.358c0.005 -0.899 0.387 -1.745 1.079 -2.382a3.87 3.87 0 0 1 2.597 -0.987h11.154zm-0.341 8.299a1.371 1.371 0 0 1 1.489 -0.143c0.477 0.247 0.722 0.747 0.606 1.23l-0.189 0.792 0.606 0.6a1.058 1.058 0 0 1 0.157 1.341c-0.274 0.427 -0.834 0.645 -1.367 0.546l-0.881 -0.172 -0.67 0.544a1.341 1.341 0 0 1 -0.85 0.296 1.371 1.371 0 0 1 -0.635 -0.152c-0.478 -0.244 -0.724 -0.747 -0.61 -1.23l0.192 -0.792 -0.603 -0.602a1.058 1.058 0 0 1 -0.16 -1.341c0.274 -0.43 0.834 -0.64 1.368 -0.544l0.881 0.172zm11.166 -11.422c0.408 -0.332 1.122 -0.402 1.6 -0.152 0.514 0.267 0.774 0.795 0.651 1.318l-0.817 3.413 2.603 2.583c0.372 0.369 0.446 1.013 0.168 1.443 -0.3 0.463 -0.894 0.693 -1.474 0.579l-3.779 -0.734 -2.872 2.342c-0.244 0.198 -0.594 0.305 -0.937 0.305a1.432 1.432 0 0 1 -0.661 -0.152c-0.512 -0.265 -0.777 -0.795 -0.651 -1.317l0.82 -3.413 -2.601 -2.583c-0.372 -0.369 -0.446 -1.013 -0.168 -1.443 0.3 -0.465 0.896 -0.686 1.472 -0.579l3.779 0.731 2.871 -2.341zm-1.611 4.401c-0.305 0.248 -0.811 0.366 -1.213 0.29l-0.792 -0.152 0.552 0.544c0.274 0.274 0.408 0.725 0.323 1.086l-0.174 0.716 0.606 -0.492c0.305 -0.25 0.808 -0.372 1.211 -0.29l0.792 0.152 -0.549 -0.546a1.204 1.204 0 0 1 -0.32 -1.09l0.168 -0.713 -0.603 0.494z"
+        fill="black"
+      />
+    </svg>
+  );
+}
+
+export function AI_CHAT_ICON_SEARCH() {
+  return (
+    <svg width="20" height="22" viewBox="0 0 20 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path
+        d="M6.25 20.998C6.15039 20.998 6.05078 20.9785 5.95605 20.9385C5.67968 20.8203 5.5 20.5488 5.5 20.248V16.998H4.75C2.68262 16.998 1 15.3154 1 13.248V7.74805C1 5.68067 2.68262 3.99805 4.75 3.99805H8.70312C9.11718 3.99805 9.45312 4.33399 9.45312 4.74805C9.45312 5.16211 9.11718 5.49805 8.70312 5.49805H4.75C3.50977 5.49805 2.5 6.50782 2.5 7.74805V13.248C2.5 14.4883 3.50977 15.498 4.75 15.498H6.25C6.66406 15.498 7 15.834 7 16.248V18.4844L9.88379 15.708C10.0234 15.5732 10.21 15.498 10.4043 15.498H15.25C16.4902 15.498 17.5 14.4883 17.5 13.248V11.9766C17.5 11.5625 17.8359 11.2266 18.25 11.2266C18.6641 11.2266 19 11.5625 19 11.9766V13.248C19 15.3154 17.3174 16.998 15.25 16.998H10.707L6.77051 20.7881C6.62793 20.9258 6.44043 20.998 6.25 20.998Z"
+        fill="url(#paint0_linear_8449_151917)"
+      />
+      <path
+        d="M13.2774 11.0829C13.0889 11.0829 12.8995 11.0341 12.7286 10.9355C12.3126 10.6962 12.1016 10.2206 12.2022 9.75187L12.6622 7.62687L11.2022 6.01652C10.8799 5.66105 10.8243 5.14445 11.0635 4.72941C11.3038 4.31437 11.7842 4.10343 12.2471 4.20304L14.3721 4.663L15.9825 3.20304C16.338 2.88175 16.8575 2.82706 17.2696 3.06437C17.6856 3.30363 17.8965 3.77921 17.796 4.24796L17.336 6.37296L18.796 7.98331C19.1182 8.33878 19.1739 8.85538 18.9346 9.27042C18.6944 9.68644 18.2178 9.89933 17.751 9.79679L15.626 9.33683L14.0157 10.7968C13.8077 10.9853 13.544 11.0829 13.2774 11.0829ZM13.1514 5.9335L13.9112 6.77139C14.1475 7.0292 14.2462 7.39248 14.172 7.74014L13.9327 8.84757L14.7706 8.0878C15.0294 7.85147 15.3966 7.75382 15.7393 7.82706L16.8468 8.06632L16.087 7.22843C15.8507 6.97062 15.752 6.60734 15.8262 6.25968L16.0655 5.15226L15.2276 5.91203C14.9698 6.14933 14.6046 6.24894 14.2589 6.17277L13.1514 5.9335Z"
+        fill="url(#paint1_linear_8449_151917)"
+      />
+      <path
+        d="M7.93261 13.5049C7.8037 13.5049 7.6748 13.4717 7.55761 13.4043C7.27538 13.2412 7.13085 12.915 7.19921 12.5967L7.37694 11.7764L6.81346 11.1553C6.59471 10.9141 6.55662 10.5586 6.71971 10.2764C6.8828 9.99413 7.21092 9.85546 7.52733 9.91796L8.34764 10.0957L8.96873 9.53221C9.21092 9.31346 9.56443 9.27537 9.84764 9.43846C10.1299 9.60155 10.2744 9.92772 10.206 10.2461L10.0283 11.0664L10.5918 11.6875C10.8105 11.9287 10.8486 12.2842 10.6855 12.5664C10.5225 12.8486 10.1933 12.9902 9.87792 12.9248L9.05761 12.7471L8.43652 13.3105C8.29492 13.4385 8.11425 13.5049 7.93261 13.5049Z"
+        fill="url(#paint2_linear_8449_151917)"
+      />
+      <defs>
+        <linearGradient
+          id="paint0_linear_8449_151917"
+          x1="1"
+          y1="3.99805"
+          x2="20.6126"
+          y2="6.12452"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop stop-color="#D73220" />
+          <stop offset="0.33" stop-color="#D92361" />
+          <stop offset="1" stop-color="#7155FA" />
+        </linearGradient>
+        <linearGradient
+          id="paint1_linear_8449_151917"
+          x1="10.916"
+          y1="2.91797"
+          x2="19.8249"
+          y2="3.83037"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop stop-color="#D73220" />
+          <stop offset="0.33" stop-color="#D92361" />
+          <stop offset="1" stop-color="#7155FA" />
+        </linearGradient>
+        <linearGradient
+          id="paint2_linear_8449_151917"
+          x1="6.61914"
+          y1="9.33789"
+          x2="11.1651"
+          y2="9.8034"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop stop-color="#D73220" />
+          <stop offset="0.33" stop-color="#D92361" />
+          <stop offset="1" stop-color="#7155FA" />
+        </linearGradient>
+      </defs>
     </svg>
   );
 }

@@ -38,6 +38,9 @@ import {
   JOBAID_CARD_REMOVE,
   JOBAID_ICON_REMOVE,
   DOWNLOAD_ICON_ROUNDED,
+  STANDARD_COMPLETION_ICON,
+  ALTERNATE_COMPLETION_ICON,
+  DOT_SEPERATOR_ICON,
 } from '../../../utils/inline_svg';
 import {
   formatMap,
@@ -62,6 +65,7 @@ import {
   VIEW,
   HUNDERED_PERCENT,
   JAVASCRIPT_VOID_0,
+  COMPLETED,
 } from '../../../utils/constants';
 import { InvocationType, getExtension } from '../../../utils/native-extensibility';
 import {
@@ -220,6 +224,7 @@ const PrimeTrainingCardV2: React.FC<{
     showDescriptionInfo = true,
     showAuthorNameInfo = true,
     showSaveAction = true,
+    showCompletionStatusInfo = true,
   } = templateConfig?.loCardConfig || {};
 
   const formatLabel = useMemo(() => {
@@ -503,7 +508,7 @@ const PrimeTrainingCardV2: React.FC<{
         return getSkillsOrPRLElement(SKILL_SVG(), `primelxp-skill-${skill}`, skill);
       }
       if (recommendationList.size === 0) {
-        return '';
+        return null;
       }
       const skill = recommendationListById.get(firstParameterId)?.name;
       return getSkillsOrPRLElement(HEART_IN_CIRCLE(), `primelxp-skill-${skill}`, skill);
@@ -849,6 +854,24 @@ const PrimeTrainingCardV2: React.FC<{
     return getAuthorName(training);
   }, []);
 
+  const completionStatus = useMemo(() => {
+    const isStandardCompleted = training.enrollment?.state === COMPLETED;
+    const isAlternateCompleted = training.isAlternateComplete;
+    const hasCompletionStatus = isStandardCompleted || isAlternateCompleted;
+
+    return {
+      isStandardCompleted,
+      isAlternateCompleted,
+      hasCompletionStatus,
+    };
+  }, [training.enrollment?.state, training.isAlternateComplete]);
+
+  const shouldShowDurationAndStatusBadge = useMemo(() => {
+    const showCompletionStatus = showCompletionStatusInfo && completionStatus.hasCompletionStatus;
+    const showDuration = showDurationInfo && !!training.duration;
+    return showCompletionStatus || showDuration;
+  }, [showCompletionStatusInfo, showDurationInfo, completionStatus.hasCompletionStatus, training.duration]);
+
   const toggleEffectivenessDialog = () => {
     setShowEffectivenessDialog(value => !value);
   };
@@ -919,9 +942,12 @@ const PrimeTrainingCardV2: React.FC<{
             showPrice={showPrice}
             showDurationInfo={showDurationInfo}
             showProgressBar={showProgressBar}
-            showEnrollAction={showEnrollAction}
+            showEnrollAction={showEnrollAction ?? false}
             name={name}
-            isJobAid={isJobAid}
+            isJobAid={isJobAid ?? false}
+            completionStatus={completionStatus}
+            shouldShowDurationAndStatusBadge={shouldShowDurationAndStatusBadge ?? false}
+            showCompletionStatusInfo={showCompletionStatusInfo ?? true}
           />
           <TrainingCardDescription
             description={description}
@@ -942,16 +968,16 @@ const PrimeTrainingCardV2: React.FC<{
         >
           {/* SKILLS, RATING, and AUTHOR Metadata */}
           <TrainingCardMetadata
-            showSkillsInfo={showSkillsInfo}
-            showRatingInfo={showRatingInfo}
-            showRating={showRating}
-            showEffectivenessIndex={showEffectivenessIndex}
-            showAuthorInfo={showAuthorInfo}
-            showAuthorNameInfo={showAuthorNameInfo}
-            isRatingEffectivenessEnabled={isRatingEffectivenessEnabled}
-            isJobAid={isJobAid}
-            isAuthorPage={isAuthorPage}
-            skillsOrPRLElement={getSkillsOrPRLContainer()}
+            showSkillsInfo={showSkillsInfo ?? true}
+            showRatingInfo={showRatingInfo ?? true}
+            showRating={showRating ?? true}
+            showEffectivenessIndex={showEffectivenessIndex ?? true}
+            showAuthorInfo={showAuthorInfo ?? true}
+            showAuthorNameInfo={showAuthorNameInfo ?? true}
+            isRatingEffectivenessEnabled={isRatingEffectivenessEnabled ?? false}
+            isJobAid={isJobAid ?? false}
+            isAuthorPage={isAuthorPage ?? false}
+            skillsOrPRLElement={getSkillsOrPRLContainer() ?? null}
             ratingTemplate={ratingTemplate}
             effectivenessIndexTemplate={getEffectivenessIndexTemplate()}
             authorName={authorName}
@@ -964,16 +990,16 @@ const PrimeTrainingCardV2: React.FC<{
             trainingId={training.id}
             accountId={account.id}
             trainingTypeLabel={trainingTypeLabel}
-            disableLinks={disableLinks}
-            showExtraActions={showExtraActions}
-            showAddToMyLearningAction={showAddToMyLearningAction}
-            showSaveAction={showSaveAction}
-            isJobAid={isJobAid}
+            disableLinks={disableLinks ?? false}
+            showExtraActions={showExtraActions ?? false}
+            showAddToMyLearningAction={showAddToMyLearningAction ?? false}
+            showSaveAction={showSaveAction ?? false}
+            isJobAid={isJobAid ?? false}
             enrollment={enrollment}
             widget={widget}
-            jobAidIconTemplate={jobAidIconTemplate}
-            addIconTemplate={getIconTemplate}
-            bookmarkTemplate={showBookmarkHTML}
+            jobAidIconTemplate={jobAidIconTemplate ?? (() => null)}
+            addIconTemplate={getIconTemplate ?? (() => null)}
+            bookmarkTemplate={showBookmarkHTML ?? (() => <></>)}
             trainingLink={getTrainingLink(training.id, account.id)}
             onClick={handleClickWithDisableCheck(cardClickHandler)}
           />

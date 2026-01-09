@@ -2,8 +2,8 @@ import { useState, useEffect, useCallback } from 'react';
 import { JsonApiParse } from '../../../utils/jsonAPIAdapter';
 
 import { GetTranslation } from '../../../utils/translationService';
-import { GetSkillsPageLink } from '../../../utils/widgets/base/EventHandlingBase';
-import { Widget, WidgetType } from '../../../utils/widgets/common';
+import { GetSkillsPageLink, PrimeDispatchEvent } from '../../../utils/widgets/base/EventHandlingBase';
+import { PrimeEvent, Widget, WidgetType } from '../../../utils/widgets/common';
 import styles from './ALMPrimeRecommendations.module.css';
 import { getALMConfig, getALMObject, getALMUser, getWidgetConfig } from '../../../utils/global';
 import { PrimeAccount, PrimeRecommendationCriteriaStrip, PrimeUser } from '../../../models';
@@ -92,6 +92,7 @@ const ALMPrimeRecommendations: React.FC<{
         widget.layoutAttributes
       );
       setRecommendationCriteriaStripList(configuresStrips);
+      updateSkipLinks(configuresStrips as Widget[]);
       setAllRecommendationCriteriaStripList(allRecommendationCriteriaStripList);
     }
     if (user && user.id && account) {
@@ -107,6 +108,17 @@ const ALMPrimeRecommendations: React.FC<{
     });
   };
 
+  const updateSkipLinks = (recommendationsStripList: Widget[]) => {
+    PrimeDispatchEvent(
+      document, 
+      PrimeEvent.WIDGETS_TO_RENDER, 
+      false,
+      {
+        recommendationsStripList
+      }
+    );
+  }
+
   const handleLoadMore = useCallback(() => {
     let nextStripsSet: PrimeRecommendationCriteriaStrip[] = [];
     if (account?.recommendationAccountType === CPENEW && !account?.prlCriteria.enabled) {
@@ -117,6 +129,7 @@ const ALMPrimeRecommendations: React.FC<{
 
     const configuresStrips = makeStripsConfig(nextStripsSet);
     setRecommendationCriteriaStripList(prev => [...prev, ...configuresStrips]);
+    updateSkipLinks(configuresStrips as Widget[]);
   }, [allRecommendationCriteriaStripList.length, account, user]);
 
   const renderLoadMore = useCallback(() => {

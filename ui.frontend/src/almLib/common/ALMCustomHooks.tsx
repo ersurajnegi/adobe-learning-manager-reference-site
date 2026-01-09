@@ -11,12 +11,14 @@ governing permissions and limitations under the License.
 */
 import {
   MaxPrice,
+  PaginationParams,
   PrimeCatalog,
   PrimeLearningObject,
   PrimeUser,
   PrimeUserBadge,
   PRLCriteria,
   PRLCriteriaAttributes,
+  WidgetTrainingFilters,
 } from '..';
 import store from '../../store/APIStore';
 import { CatalogFilterState } from '../store/reducers/catalog';
@@ -37,6 +39,7 @@ import {
 import {
   ALM_LEARNER_ADD_TO_SEARCH,
   CERTIFICATION,
+  COMPLETED_VIA_ALTERNATE,
   FILTER,
   LEARNING_PROGRAM,
   LEVEL,
@@ -45,6 +48,8 @@ import {
   ROLE,
   COURSE,
   API_REQUEST_CANCEL_TOKEN,
+  INCLUDE_SUBLO_INSTANCES,
+  WIDGET_SOURCE,
 } from '../utils/constants';
 import { getDefaultFiltersState, updateFilterList } from '../utils/filters';
 import {
@@ -66,8 +71,7 @@ import { GetTranslation } from '../utils/translationService';
 import { updateSelectedCatalogs } from '../store/actions/catalog/action';
 
 export const DEFAULT_PAGE_LIMIT = 9;
-export const DEFUALT_LO_INCLUDE =
-  'instances,enrollment.loResourceGrades,skills.skillLevel.skill';
+export const DEFUALT_LO_INCLUDE = 'instances,enrollment.loResourceGrades,skills.skillLevel.skill';
 const DEFAULT_SEARCH_INCLUDE =
   'model.instances.loResources.resources,model.instances.badge,model.supplementaryResources,model.enrollment.loResourceGrades,model.skills.skillLevel.skill';
 const includeParams = 'products,roles,extensionOverrides,effectivenessData';
@@ -154,6 +158,81 @@ class ALMCustomHooks implements ICustomHooks {
     } else {
       response = await this.handleNonSearchRequest(params, requestBody);
     }
+    const parsedResponse = JsonApiParse(response);
+    return {
+      trainings: parsedResponse.learningObjectList || [],
+      next: parsedResponse.links?.next || '',
+      meta: parsedResponse.meta,
+    };
+  }
+
+  async getCoursePathWidgetTrainings(
+    filters: WidgetTrainingFilters,
+    pagination: PaginationParams
+  ) {
+    const { loIds, source, sourceDetails, learnerState, sort } = filters;
+    const { cursor, offset, pageLimit } = pagination;
+
+    const params: QueryParams = {};
+    const body: QueryParams = {};
+
+    // Build request body filters
+    if (loIds && loIds.length > 0) {
+      body['ids'] = loIds;
+    } else {
+      if (source === WIDGET_SOURCE.PRODUCT_SOURCE) {
+        body['filter.recommendationProducts'] = [
+          {
+            name: sourceDetails?.name,
+            levels: [],
+          },
+        ];
+      } else if (source === WIDGET_SOURCE.ROLE_SOURCE) {
+        body['filter.recommendationRoles'] = [
+          {
+            name: sourceDetails?.name,
+            levels: [],
+          },
+        ];
+      } else if (source === WIDGET_SOURCE.CATALOG_SOURCE) {
+        const catalogIds = sourceDetails?.id as string[];
+        body['filter.catalogIds'] = [catalogIds];
+      }
+    }
+
+    // Apply standard filters
+    body['filter.loTypes'] = [COURSE, LEARNING_PROGRAM, CERTIFICATION, 'jobAid'];
+    body['filter.ignoreEnhancedLP'] = false;
+
+    // Apply learner state filter if provided
+    if (learnerState && learnerState.length > 0) {
+      body['filter.learnerState'] = learnerState;
+    }
+
+    // Set up params
+    params['enforcedFields[learningObject]'] = includeParams;
+    params['include'] = DEFUALT_LO_INCLUDE;
+    params['sort'] = sort;
+    params['page[limit]'] = pageLimit;
+
+    // Add pagination params
+    if (cursor) {
+      params['page[cursor]'] = cursor;
+    } else if (offset) {
+      params['page[offset]'] = offset;
+    }
+
+    const url = `${this.primeApiURL}learningObjects/query`;
+    const response = await RestAdapter.post({
+      url,
+      params,
+      body: JSON.stringify(body),
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/vnd.api+json;charset=UTF-8',
+      },
+    });
+
     const parsedResponse = JsonApiParse(response);
     return {
       trainings: parsedResponse.learningObjectList || [],
@@ -441,11 +520,23 @@ class ALMCustomHooks implements ICustomHooks {
     const learnerStateList = defaultFiltersState.learnerState.list || [];
 
     if (isMyLearning) {
+      const excludedFilters = [NOT_ENROLLED, COMPLETED_VIA_ALTERNATE];
       defaultFiltersState.learnerState.list = learnerStateList.filter(
-        item => item.value !== NOT_ENROLLED
+        item => !excludedFilters.includes(item.value as string)
       );
     } else {
       const notEnrolledFilterExists = learnerStateList.some(item => item.value === NOT_ENROLLED);
+      const completedViaAlternateExists = learnerStateList.some(
+        item => item.value === COMPLETED_VIA_ALTERNATE
+      );
+
+      if (!completedViaAlternateExists) {
+        learnerStateList.push({
+          value: COMPLETED_VIA_ALTERNATE,
+          label: 'alm.catalog.filter.completedViaAlternate',
+          checked: false,
+        });
+      }
 
       if (!notEnrolledFilterExists) {
         learnerStateList.push({
@@ -692,6 +783,24 @@ class ALMCustomHooks implements ICustomHooks {
     } catch (e) {
       console.log(e);
     }
+  }
+  async fetchCourseInstanceMapping(training: PrimeLearningObject, trainingInstanceId: string) {
+    try {
+      const params: QueryParams = { include: INCLUDE_SUBLO_INSTANCES };
+      const headers = { 'content-type': 'application/json' };
+      const response = await RestAdapter.ajax({
+        url: `${this.primeApiURL}learningObjects/${training.id}/instances/${trainingInstanceId}`,
+        method: 'GET',
+        headers,
+        params,
+      });
+      if (response) {
+        return JsonApiParse(response);
+      }
+    } catch (e) {
+      console.log(e);
+    }
+    return;
   }
 }
 

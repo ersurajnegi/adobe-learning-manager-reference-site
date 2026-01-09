@@ -15,6 +15,7 @@ import styles from '../PrimeTrainingList.module.css';
 interface TrainingThumbnailProps {
   listThumbnailBgStyle: React.CSSProperties;
   priceHtml: React.ReactNode | null;
+  completionStatusHtml: { icon: JSX.Element; title: string } | null;
   name: string;
   onClick: (event: React.MouseEvent<HTMLAnchorElement>) => void;
 }
@@ -22,6 +23,7 @@ interface TrainingThumbnailProps {
 export const TrainingThumbnail: React.FC<TrainingThumbnailProps> = ({
   listThumbnailBgStyle,
   priceHtml,
+  completionStatusHtml,
   name,
   onClick,
 }) => {
@@ -35,6 +37,11 @@ export const TrainingThumbnail: React.FC<TrainingThumbnailProps> = ({
       aria-label={name}
     >
       {priceHtml}
+      {completionStatusHtml && (
+        <div className={styles.completionStatus} title={completionStatusHtml.title}>
+          {completionStatusHtml.icon}
+        </div>
+      )}
     </a>
   );
 };

@@ -11,9 +11,14 @@ governing permissions and limitations under the License.
 */
 import React from 'react';
 import { ProgressBar } from '@adobe/react-spectrum';
-import { PrimeLearningObject, PrimeEnrollment } from '../../../models';
+import { PrimeLearningObject, PrimeLearningObjectInstanceEnrollment } from '../../../models';
 import { GetTranslation, GetTranslationsReplaced } from '../../../utils/translationService';
 import { getFormattedPrice } from '../../../utils/price';
+import {
+  STANDARD_COMPLETION_ICON,
+  ALTERNATE_COMPLETION_ICON,
+  DOT_SEPERATOR_ICON,
+} from '../../../utils/inline_svg';
 import styles from './PrimeTrainingCardV2.module.css';
 
 export interface TrainingCardThumbnailProps {
@@ -21,7 +26,7 @@ export interface TrainingCardThumbnailProps {
   cardBgStyle: React.CSSProperties;
   formatLabel: string;
   duration: string | null;
-  enrollment: PrimeEnrollment | null;
+  enrollment: PrimeLearningObjectInstanceEnrollment | null;
   showFormatInfo: boolean;
   showPrice: boolean;
   showDurationInfo: boolean;
@@ -29,6 +34,13 @@ export interface TrainingCardThumbnailProps {
   showEnrollAction: boolean;
   name: string;
   isJobAid: boolean;
+  completionStatus: {
+    isStandardCompleted: boolean;
+    isAlternateCompleted: boolean;
+    hasCompletionStatus: boolean;
+  };
+  shouldShowDurationAndStatusBadge: boolean;
+  showCompletionStatusInfo: boolean;
 }
 
 export const TrainingCardThumbnail: React.FC<TrainingCardThumbnailProps> = ({
@@ -44,6 +56,9 @@ export const TrainingCardThumbnail: React.FC<TrainingCardThumbnailProps> = ({
   showEnrollAction,
   name,
   isJobAid,
+  completionStatus,
+  shouldShowDurationAndStatusBadge,
+  showCompletionStatusInfo,
 }) => {
   const progressBarClass = showProgressBar && !isJobAid ? styles.enrolled : '';
 
@@ -81,16 +96,47 @@ export const TrainingCardThumbnail: React.FC<TrainingCardThumbnailProps> = ({
         </div>
       )}
 
-      {/* Duration */}
-      {showDurationInfo && duration ? (
-        <div
-          className={`${styles.duration} ${progressBarClass}`}
-          data-automationid={`${name}-duration`}
-          aria-label={`${GetTranslation('alm.catalog.filter.duration.label')}: ${duration}`}
-        >
-          {duration}
+      {/* Duration and Completion Status Badge */}
+      {shouldShowDurationAndStatusBadge && (
+        <div className={`${styles.cardDurationAndStatusBadge} ${progressBarClass}`}>
+          {showCompletionStatusInfo && completionStatus.hasCompletionStatus && (
+            <span className={styles.cardCompletionStatus}>
+              {completionStatus.isStandardCompleted ? (
+                <>
+                  {STANDARD_COMPLETION_ICON()}
+                  <span className={styles.cardCompletionText}>
+                    {GetTranslation('text.completed')}
+                  </span>
+                </>
+              ) : completionStatus.isAlternateCompleted ? (
+                <>
+                  {ALTERNATE_COMPLETION_ICON()}
+                  <span className={styles.cardCompletionText}>
+                    {GetTranslation('text.completedViaAlternate')}
+                  </span>
+                </>
+              ) : null}
+            </span>
+          )}
+          {showCompletionStatusInfo &&
+            showDurationInfo &&
+            duration &&
+            completionStatus.hasCompletionStatus && (
+              <span className={styles.cardDurationBadgeSeparator}>
+                {DOT_SEPERATOR_ICON()}
+              </span>
+            )}
+          {showDurationInfo && duration && (
+            <div
+              className={styles.duration}
+              data-automationid={`${name}-duration`}
+              aria-label={`${GetTranslation('alm.catalog.filter.duration.label')}: ${duration}`}
+            >
+              {duration}
+            </div>
+          )}
         </div>
-      ) : null}
+      )}
 
       {/* Progress Bar */}
       {!isJobAid && showProgressBar && enrollment && (

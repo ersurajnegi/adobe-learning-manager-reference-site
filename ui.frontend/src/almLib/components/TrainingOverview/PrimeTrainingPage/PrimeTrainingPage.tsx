@@ -18,7 +18,7 @@ import {
   RadioGroup,
 } from '@adobe/react-spectrum';
 import { parseDate, today, getLocalTimeZone } from '@internationalized/date';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
 import store from '../../../../store/APIStore';
 import { useTrainingPage } from '../../../hooks/catalog/useTrainingPage';
@@ -57,8 +57,15 @@ import {
   hasFlexibleChildLP,
   hasSingleActiveInstance,
   isEnrolledInAutoInstance,
+  useLocalizedMetaData,
 } from '../../../utils/hooks';
-import { CLOCK_SVG, FILE_UPLOADED_ICON, SOCIAL_CANCEL_SVG } from '../../../utils/inline_svg';
+import {
+  CLOCK_SVG,
+  FILE_UPLOADED_ICON,
+  SOCIAL_CANCEL_SVG,
+  ALTERNATE_LO_SECTION_ICON,
+  ALTERNATE_COMPLETION_ICON,
+} from '../../../utils/inline_svg';
 import { arePrerequisitesEnforcedAndCompleted, checkIsEnrolled } from '../../../utils/overview';
 import {
   getPreferredLocalizedMetadata,
@@ -100,14 +107,18 @@ import Refresh from '@spectrum-icons/workflow/Refresh';
 import Asterisk from '@spectrum-icons/workflow/Asterisk';
 import CheckmarkCircleOutline from '@spectrum-icons/workflow/CheckmarkCircleOutline';
 import { splitStringIntoArray } from '../../../utils/catalog';
-import { doesLPHaveActiveInstance, areAllMandatoryCoursesCompleted } from '../../../utils/lo-utils';
+import {
+  doesLPHaveActiveInstance,
+  areAllMandatoryCoursesCompleted,
+  getTrainingLink,
+  getTrainingTypeLabel,
+} from '../../../utils/lo-utils';
 import { GamificationModal } from '../../GamificationModal';
 import { PrimeEvent } from '../../../utils/widgets/common';
 import { GetPrimeObj } from '../../../utils/widgets/windowWrapper';
 import { useFeedback } from '../../../hooks/feedback/useFeedback';
 import { PrimeFeedbackWrapper } from '../../ALMFeedback';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
-import { getTrainingLink } from '../../../utils/lo-utils';
 
 const PrimeTrainingPage = (props: any) => {
   const config = getALMConfig();
@@ -161,6 +172,9 @@ const PrimeTrainingPage = (props: any) => {
     notes,
     relatedCourses,
     relatedLPs,
+    sourceAlternateLOs,
+    sourceAlternateLoCount,
+    loadAllSourceAlternateLOs,
     updateNote,
     deleteNote,
     trainingOverviewAttributes,
@@ -189,6 +203,9 @@ const PrimeTrainingPage = (props: any) => {
     isCourseEnrolled,
     discussionUtils,
     courseInstanceMap,
+    shouldShowAlternateCompletionBanner,
+    alternateLo,
+    alternateLoName,
   } = useTrainingPage(trainingId, trainingInstanceId);
 
   const {
@@ -230,8 +247,110 @@ const PrimeTrainingPage = (props: any) => {
   const [certProofUploadDate, setCertProofUploadDate] = useState(null as any);
   const [trainingDuration, setTrainingDuration] = useState('');
   const [showGamificationPointsModal, setShowGamificationPointsModal] = useState(false);
+  const [showAlternateCompletionDetails, setShowAlternateCompletionDetails] = useState(false);
   const supportedFileTypes = '.pdf,.doc,.docx,.png,.jpeg,.jpg,.gif';
   const shouldConsiderPassStatus = user.account?.shouldPreReqConsiderPassStatus;
+
+  const trainingTypeLabel = useMemo(
+    () => getTrainingTypeLabel(training?.loType),
+    [training?.loType]
+  );
+  const alternateTrainingTypeLabel = useMemo(
+    () => getTrainingTypeLabel(alternateLo?.loType),
+    [alternateLo?.loType]
+  );
+
+  const alternateLoDescriptionContent = useMemo(() => {
+    const descriptionText = alternateLo
+      ? GetTranslationsReplaced(
+          'text.alternateCompletionDescription',
+          { trainingType: trainingTypeLabel, alternateTrainingType: alternateTrainingTypeLabel },
+          true
+        )
+      : GetTranslationsReplaced(
+          'text.alternateCompletionDescriptionWithoutLink',
+          { trainingType: trainingTypeLabel },
+          true
+        );
+
+    return (
+      <>
+        <span className={styles.alternateLoDescription}>{descriptionText}</span>
+        {alternateLo && (
+          <a
+            href={getTrainingLink(alternateLo.id, account.id)}
+            className={styles.alternateLoLink}
+            onClick={e => {
+              e.preventDefault();
+              getALMObject().navigateToTrainingOverviewPage(alternateLo.id);
+            }}
+          >
+            {alternateLoName}
+          </a>
+        )}
+      </>
+    );
+  }, [alternateLo, alternateLoName, trainingTypeLabel, alternateTrainingTypeLabel, account.id]);
+
+  const expandedInfoText = useMemo(() => {
+    const alternateTrainingType =
+      alternateTrainingTypeLabel || GetTranslation('text.courseOrPath', true);
+
+    return GetTranslationsReplaced(
+      'text.alternateCompletionExpandedInfo',
+      { trainingType: trainingTypeLabel, alternateTrainingType },
+      true
+    );
+  }, [trainingTypeLabel, alternateTrainingTypeLabel]);
+
+  const moreInfoToggleContent = useMemo(() => {
+    const toggleButtonText = showAlternateCompletionDetails
+      ? GetTranslation('text.showLess')
+      : GetTranslation('text.moreInformation');
+
+    const handleToggle = () => setShowAlternateCompletionDetails(prev => !prev);
+
+    const infoTextClassName = `${styles.moreInfoText} ${showAlternateCompletionDetails ? styles.expanded : styles.collapsed}`;
+
+    return (
+      <>
+        <p className={infoTextClassName}>{expandedInfoText}</p>
+        <button className={styles.moreInfoButton} onClick={handleToggle} type="button">
+          {toggleButtonText}
+        </button>
+      </>
+    );
+  }, [showAlternateCompletionDetails, expandedInfoText]);
+
+  const alternateCompletionBanner = useMemo(() => {
+    if (!shouldShowAlternateCompletionBanner) return null;
+
+    const sectionIconClassName = `${styles.alternateLoSectionIcon} ${showAlternateCompletionDetails ? styles.expanded : styles.collapsed}`;
+
+    return (
+      <div className={styles.alternateLoContainer}>
+        <div>
+          <div className={styles.alternateLoHeader}>
+            <div className={styles.alternateLoIcon}>{ALTERNATE_COMPLETION_ICON()}</div>
+            <span className={styles.alternateLoTitle}>
+              {GetTranslation('text.completedViaAlternate')}
+            </span>
+          </div>
+          <div className={styles.alternateLoBody}>
+            {alternateLoDescriptionContent}
+            {moreInfoToggleContent}
+          </div>
+        </div>
+        <div className={sectionIconClassName}>{ALTERNATE_LO_SECTION_ICON()}</div>
+      </div>
+    );
+  }, [
+    shouldShowAlternateCompletionBanner,
+    alternateLoDescriptionContent,
+    moreInfoToggleContent,
+    showAlternateCompletionDetails,
+  ]);
+
   useEffect(() => {
     if (awardedPoints > 0) {
       setShowGamificationPointsModal(true);
@@ -1009,7 +1128,7 @@ const PrimeTrainingPage = (props: any) => {
             isCourseEnrollable={isCourseEnrollable}
             isCourseEnrolled={isCourseEnrolled}
           />
-
+          {alternateCompletionBanner}
           <div className={styles.pageContainer}>
             <div className={styles.left}>
               {trainingOverviewAttributes.showDescription === 'true' && (
@@ -1313,6 +1432,9 @@ const PrimeTrainingPage = (props: any) => {
                 lastPlayingCourseInstanceId={lastPlayingCourseInstanceId}
                 relatedCoursesList={relatedCourses}
                 relatedLpList={relatedLPs}
+                sourceAlternateLOs={sourceAlternateLOs}
+                sourceAlternateLoCount={sourceAlternateLoCount}
+                loadAllSourceAlternateLOs={loadAllSourceAlternateLOs}
                 setCourseInstanceMapping={setCourseInstanceMapping}
                 enrollViaModuleClick={enrollViaModuleClick}
                 setEnrollViaModuleClick={setEnrollViaModuleClick}

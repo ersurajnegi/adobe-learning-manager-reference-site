@@ -20,7 +20,7 @@ import {
   PrimeLearningObject,
   PrimeLearningObjectInstance,
 } from '../../../../models/PrimeModels';
-import { JOBAID, LEARNING_PROGRAM, OTHER } from '../../../../utils/constants';
+import { COMPLETED, JOBAID, LEARNING_PROGRAM, OTHER } from '../../../../utils/constants';
 import { modifyTimeDDMMYY } from '../../../../utils/dateTime';
 import { getALMObject, navigateToLogin } from '../../../../utils/global';
 import { getFormattedPrice } from '../../../../utils/price';
@@ -28,6 +28,7 @@ import { GetTranslation, formatMap } from '../../../../utils/translationService'
 import { splitStringIntoArray } from '../../../../utils/catalog';
 import { canShowPrice } from '../../PrimeTrainingCardV2/PrimeTrainingCardV2.helper';
 import { downloadFile } from '../../../../utils/widgets/utils';
+import { STANDARD_COMPLETION_ICON, ALTERNATE_COMPLETION_ICON } from '../../../../utils/inline_svg';
 
 export const useTrainingListLogic = (
   training: PrimeLearningObject,
@@ -80,6 +81,27 @@ export const useTrainingListLogic = (
     }
     return null;
   }, [account, training.price]);
+
+  const completionStatusHtml = useMemo(() => {
+    const isStandardCompleted = training.enrollment?.state === COMPLETED;
+    const isAlternateCompleted = training.isAlternateComplete;
+
+    if (isStandardCompleted) {
+      return {
+        icon: STANDARD_COMPLETION_ICON(),
+        title: GetTranslation('text.completed', true),
+      };
+    }
+
+    if (isAlternateCompleted) {
+      return {
+        icon: ALTERNATE_COMPLETION_ICON(),
+        title: GetTranslation('text.completedViaAlternate', true),
+      };
+    }
+
+    return null;
+  }, [training.enrollment?.state, training.isAlternateComplete]);
 
   const publishedDate = useMemo(() => {
     const translationKey = 'alm.card.published.date';
@@ -201,6 +223,7 @@ export const useTrainingListLogic = (
     formatLabel,
     trainingTypeLabel,
     priceHtml,
+    completionStatusHtml,
     publishedDate,
     dueDate,
     skillValue,

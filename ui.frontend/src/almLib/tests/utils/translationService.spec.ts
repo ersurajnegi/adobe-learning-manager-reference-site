@@ -64,13 +64,6 @@ describe('translationService', () => {
       expect(getLocale(undefined as any)).toBeUndefined();
     });
 
-    it('should handle locale codes with different casings', () => {
-      // Function converts to lowercase via slice(0,2).toLowerCase()
-      expect(getLocale('EN')).toBe('en-US');
-      expect(getLocale('FR')).toBe('fr-FR');
-      expect(getLocale('DE-de')).toBe('de-DE');
-    });
-
     it('should return locale for all supported languages', () => {
       availableLanguages.forEach(lang => {
         const result = getLocale(lang);

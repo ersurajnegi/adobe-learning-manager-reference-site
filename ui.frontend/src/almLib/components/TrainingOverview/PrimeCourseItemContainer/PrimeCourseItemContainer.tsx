@@ -503,7 +503,9 @@ const PrimeCourseItemContainer: React.FC<{
       hasEnforcedPrerequisites,
       isPartOfLP,
       isPartOfCertification,
-      isParentLOEnrolled
+      isParentLOEnrolled,
+      false,
+      user?.account
     );
 
   // Course is locked but not disabled if its part of a Flex LP

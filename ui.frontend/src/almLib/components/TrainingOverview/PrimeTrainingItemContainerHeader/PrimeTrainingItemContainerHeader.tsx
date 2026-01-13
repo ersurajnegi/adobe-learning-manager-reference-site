@@ -122,7 +122,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
     (primaryEnrollment?.progressPercent === 0 && !arePrerequisitesEnforcedAndCompleted(training));
 
   const isPartOfParentLO = isPartOfLP || isPartOfCertification;
-
+  const { user } = useUserContext() || {};
   const isLocked = checkIsLockedForDisplay(
     isTrainingLocked,
     training,
@@ -131,7 +131,8 @@ const PrimeTrainingItemContainerHeader: React.FC<{
     isPartOfLP,
     isPartOfCertification,
     isParentLOEnrolled,
-    isprerequisiteLO
+    isprerequisiteLO,
+    user?.account
   );
 
   // If training is part of flex LP but locked due to subLO order enforced, then it should not be disabled
@@ -143,7 +144,6 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   const showRating = useCanShowRating(training) && avgRating !== 0;
   const enrolledWithNoInstance = primaryEnrollment && !primaryEnrollment.loInstance;
 
-  const { user } = useUserContext() || {};
   const shouldConsiderPassStatus = user.account?.shouldPreReqConsiderPassStatus;
 
   const handleDisabledLoClick = () => {

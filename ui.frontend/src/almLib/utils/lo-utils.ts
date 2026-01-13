@@ -2,6 +2,7 @@ import {
   JsonApiResponse,
   LearnerAttemptInfo,
   MultipleAttempt,
+  PrimeAccount,
   PrimeJobAidTrainingMap,
   PrimeLearningObject,
   PrimeLearningObjectInstance,
@@ -33,7 +34,7 @@ import {
   REJECTED,
   SNIPPET_TYPES,
 } from './constants';
-import { getALMConfig, getALMObject, getALMUser } from './global';
+import { getALMConfig, getALMObject, getALMUser, isAccAltCompletionEnabled } from './global';
 import { JsonApiParse } from './jsonAPIAdapter';
 import { GetTranslation, GetTranslationReplaced } from './translationService';
 import { AlertType } from '../common/Alert/AlertDialog';
@@ -452,14 +453,14 @@ export function shouldShowContinueButton(
   }
 }
 
-export function areAllMandatoryCoursesCompleted(training: PrimeLearningObject) {
+export function areAllMandatoryCoursesCompleted(training: PrimeLearningObject, account: PrimeAccount) {
   if (!training.modulesMandatory || !training.subLOs) {
     return true;
   }
 
   const completedCourses = training.subLOs.filter(
     subLO =>
-      subLO.isAlternateComplete ||
+      (isAccAltCompletionEnabled(account) && subLO.isAlternateComplete) ||
       subLO.enrollment?.state === COMPLETED ||
       subLO.enrollment?.progressPercent === 100
   );
@@ -580,10 +581,11 @@ export function isTrainingCompleted(enrollment: PrimeLearningObjectInstanceEnrol
  */
 export function isTrainingIncomplete(
   training: PrimeLearningObject,
-  trainingInstance: PrimeLearningObjectInstance
+  trainingInstance: PrimeLearningObjectInstance,
+  account: PrimeAccount
 ): boolean {
   return (
-    !training.isAlternateComplete &&
+    !(isAccAltCompletionEnabled(account) && training.isAlternateComplete) &&
     (!trainingInstance.enrollment || !isTrainingCompleted(trainingInstance.enrollment))
   );
 }
@@ -600,13 +602,14 @@ export function checkIsLockedForDisplay(
   isPartOfLP: boolean,
   isPartOfCertification: boolean,
   isParentLOEnrolled: boolean,
-  isprerequisiteLO: boolean = false
+  isprerequisiteLO: boolean = false,
+  account: PrimeAccount
 ): boolean {
   const isPartOfParentLO = isPartOfLP || isPartOfCertification;
   const parentEnrollmentStatus = !isPartOfParentLO || isParentLOEnrolled;
 
   return (
-    (isTrainingLocked && isTrainingIncomplete(training, trainingInstance)) ||
+    (isTrainingLocked && isTrainingIncomplete(training, trainingInstance, account)) ||
     (hasEnforcedPrerequisites && !isprerequisiteLO && parentEnrollmentStatus)
   );
 }

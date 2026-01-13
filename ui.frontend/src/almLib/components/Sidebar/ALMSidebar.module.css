@@ -6,7 +6,7 @@
   top: 64px;
   bottom: 0;
   width: 88px;
-  background: var(--prime-color-background);
+  background: var(--navbar-background-color);
   border-right: 1px solid var(--light-grey-4);
   z-index: 100;
   display: flex;
@@ -33,7 +33,6 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
   padding: 16px 8px;
   color: var(--navbar-text-color);
   text-decoration: none;
@@ -50,45 +49,20 @@
   font-family: inherit;
   position: relative;
 }
-
-.menuLink:hover {
-  background-color: var(--navbar-link-hover-bg-color);
-}
-
-.menuLink:focus {
-  svg {
-    fill: var(--nav-vertical-icon-fill-color) !important;
-  }
-  svg.outline {
-    fill: none !important;
-  }
-}
-
-.menuLink:focus-visible {
-  svg {
-    fill: var(--nav-vertical-icon-fill-color) !important;
-  }
-  svg.outline {
-    fill: none !important;
-  }
-  outline-offset: -2px;
-}
-
-/* Selected/Active State */
-.menuLinkSelected {
-  color: var(--prime-color-primary);
-  font-weight: var(--prime-font-weight-600);
-}
-
 .menuLinkSelected .menuIcon {
-  color: var(--prime-color-primary);
+  background-color: var(--navbar-link-active-bg-color);
+  border-radius: 8px;
+}
+.menuLinkSelected[aria-haspopup='true'] .menuIcon {
+  background-color: transparent;
 }
 
-.menuLinkSelected .menuIcon img,
-.menuLinkSelected .menuIcon svg {
-  fill: var(--prime-icon-color);
-  filter: brightness(0) saturate(100%) invert(28%) sepia(98%) saturate(1640%) hue-rotate(206deg)
-    brightness(96%) contrast(102%);
+.menuLinkSelected:hover .menuIcon {
+  background-color: transparent;
+}
+
+.menuLinkSelected .menuIcon svg path {
+  fill: var(--nav-vertical-icon-fill-color);
 }
 
 .menuIcon {
@@ -99,15 +73,19 @@
   height: 32px;
   flex-shrink: 0;
   position: relative;
-  svg {
-    path {
-      fill: var(--prime-icon-color);
-    }
+  svg.outline {
+    fill: none !important;
   }
 }
 
+.menuIcon img,
+.menuIcon svg {
+  width: 20px;
+  height: 20px;
+}
+
 .menuText {
-  font-size: 14px;
+  font-size: 12px;
   line-height: 1.3;
   text-align: center;
   word-wrap: break-word;
@@ -117,7 +95,8 @@
 .submenuChevron {
   position: absolute;
   right: 4px;
-  top: 16px;
+  top: 50%;
+  transform: translateY(-50%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -134,13 +113,13 @@
 
 .submenu {
   position: fixed;
-  left: 88px; /* Same as sidebar width */
+  left: 88px;
   list-style: none;
   margin: 0;
-  padding: 12px 0;
-  background-color: var(--prime-color-background);
+  padding: 0px;
+  background-color: var(--navbar-background-color);
   border-radius: 8px;
-  min-width: 200px;
+  min-width: 170px;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -158,19 +137,19 @@
 .submenuLink {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 16px;
+  gap: 8px;
   color: var(--navbar-text-color);
   text-decoration: none;
-  font-size: 14px;
+  font-size: 12px;
   cursor: pointer;
   transition: background-color 0.2s ease;
   border: none;
-  background: transparent;
   width: 100%;
   text-align: left;
   font-family: inherit;
   white-space: nowrap;
+  height: 40px;
+  border-radius: 8px;
 }
 
 .submenuLink:hover {
@@ -179,20 +158,26 @@
 
 .submenuLink:focus {
   outline: none;
-  background-color: var(--navbar-link-hover-bg-color);
+  background-color: var(--navbar-link-active-bg-color);
 }
 
 .submenuLinkSelected {
-  background-color: var(--navbar-link-hover-bg-color);
+  background-color: var(--navbar-link-active-bg-color);
+}
+
+.submenuLinkSelected .submenuIcon {
+  background: none;
 }
 
 .submenuIcon {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
+  width: 32px;
+  height: 32px;
   flex-shrink: 0;
+  background: none;
+  border-radius: 0;
 }
 
 .submenuIcon img,
@@ -201,30 +186,12 @@
   height: 20px;
 }
 
-/* Submenu Text */
 .submenuText {
   flex: 1;
 }
 
-/* Show submenu on hover */
-.menuItem:hover > .submenu,
-.menuItem:focus-within > .submenu,
 .submenuVisible {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
-}
-
-/* Disabled State */
-.menuLinkDisabled {
-  color: var(--dark-grey-7);
-  cursor: not-allowed;
-  pointer-events: none;
-}
-
-/* Separator */
-.separator {
-  height: 1px;
-  background-color: var(--light-grey-4);
-  margin: 8px 12px;
 }

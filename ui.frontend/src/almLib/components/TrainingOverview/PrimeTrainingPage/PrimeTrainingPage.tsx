@@ -925,7 +925,7 @@ const PrimeTrainingPage = (props: any) => {
   };
 
   const hasEnforcedPrerequisites =
-    !arePrerequisitesEnforcedAndCompleted(training, shouldConsiderPassStatus) && isEnrolled;
+    !arePrerequisitesEnforcedAndCompleted(training, user?.account, shouldConsiderPassStatus) && isEnrolled;
   const hasSubLoOrderEnforced = training.isSubLoOrderEnforced;
 
   const getCompletionDateSection = () => {

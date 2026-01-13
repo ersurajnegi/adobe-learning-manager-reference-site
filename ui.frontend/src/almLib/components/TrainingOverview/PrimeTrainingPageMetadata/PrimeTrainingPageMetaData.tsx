@@ -726,7 +726,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const shouldConsiderPassStatus = user.account?.shouldPreReqConsiderPassStatus;
 
   const prerequisiteCompletionText = action === START &&
-    !arePrerequisitesEnforcedAndCompleted(training, shouldConsiderPassStatus) && (
+    !arePrerequisitesEnforcedAndCompleted(training, user?.account, shouldConsiderPassStatus) && (
       <p
         className={`${styles.label} ${styles.centerAlign} ${styles.PreRequisiteAlert}`}
         data-automationid="complete-prerequisite-message"
@@ -838,7 +838,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     });
   };
 
-  const { hasPrerequisites, trainingType } = doesFirstTrainingHavePrerequisites(training);
+  const { hasPrerequisites, trainingType } = doesFirstTrainingHavePrerequisites(training, user?.account);
 
   const enrollmentClickHandler = async (launchPlayer = true) => {
     try {
@@ -2177,7 +2177,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const isButtonDisabled = () => {
     return (
       (action === START &&
-        (!arePrerequisitesEnforcedAndCompleted(training, shouldConsiderPassStatus) ||
+        (!arePrerequisitesEnforcedAndCompleted(training, user?.account, shouldConsiderPassStatus) ||
           hasPrerequisites ||
           disableStartForLo(training))) ||
       courseInstanceNotSelected ||

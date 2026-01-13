@@ -104,6 +104,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
     isTrainingLocked,
   } = props;
   const { formatMessage } = useIntl();
+  const { user } = useUserContext();
   const [almAlert] = useAlert();
   const authorNames = training.authorNames?.length ? training.authorNames.join(', ') : '';
 
@@ -119,10 +120,10 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   // checking if either parent has enforced prerequisites or the current training has enforced prerequisites
   const hasEnforcedPrerequisites =
     parentHasEnforcedPrerequisites ||
-    (primaryEnrollment?.progressPercent === 0 && !arePrerequisitesEnforcedAndCompleted(training));
+    (primaryEnrollment?.progressPercent === 0 && !arePrerequisitesEnforcedAndCompleted(training,user?.account));
 
   const isPartOfParentLO = isPartOfLP || isPartOfCertification;
-  const { user } = useUserContext() || {};
+
   const isLocked = checkIsLockedForDisplay(
     isTrainingLocked,
     training,
@@ -283,7 +284,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
       isParentLOEnrolled &&
       !isprerequisiteLO &&
       primaryEnrollment?.state !== COMPLETED &&
-      !arePrerequisitesEnforcedAndCompleted(training)
+      !arePrerequisitesEnforcedAndCompleted(training, user?.account)
     );
   };
 

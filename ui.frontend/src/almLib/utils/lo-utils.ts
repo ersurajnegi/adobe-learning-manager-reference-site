@@ -368,9 +368,10 @@ export const isAdminReset = (loResource: PrimeLearningObjectResource) => {
 };
 
 export const doesFirstTrainingHavePrerequisites = (
-  training: PrimeLearningObject
+  training: PrimeLearningObject,
+  account: PrimeAccount
 ): { hasPrerequisites: boolean; trainingType: string } => {
-  if (!arePrerequisitesEnforcedAndCompleted(training)) {
+  if (!arePrerequisitesEnforcedAndCompleted(training, account)) {
     return { hasPrerequisites: true, trainingType: training.loType };
   }
 
@@ -380,7 +381,7 @@ export const doesFirstTrainingHavePrerequisites = (
 
   if (training.loType === CERTIFICATION) {
     const firstCourse = training.subLOs[0];
-    return doesFirstTrainingHavePrerequisites(firstCourse); // Return COURSE if certification's first course has prerequisites
+    return doesFirstTrainingHavePrerequisites(firstCourse, account); // Return COURSE if certification's first course has prerequisites
   }
 
   if (training.loType === LEARNING_PROGRAM) {
@@ -391,11 +392,11 @@ export const doesFirstTrainingHavePrerequisites = (
     }
 
     if (firstTraining.loType === LEARNING_PROGRAM) {
-      return doesFirstTrainingHavePrerequisites(firstTraining);
+      return doesFirstTrainingHavePrerequisites(firstTraining, account);
     }
 
     // For course inside LP
-    if (!arePrerequisitesEnforcedAndCompleted(firstTraining)) {
+    if (!arePrerequisitesEnforcedAndCompleted(firstTraining, account)) {
       return { hasPrerequisites: true, trainingType: LEARNING_PROGRAM }; // Return LEARNING_PROGRAM if LP's first child has prerequisites
     }
   }

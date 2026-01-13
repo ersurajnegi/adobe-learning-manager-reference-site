@@ -75,7 +75,7 @@ const ALMSidebar = ({ menuItems, showIcons = true, className = '' }: ALMSidebarP
 
   const handleSubmenuMouseEnter = (e: React.MouseEvent, itemId: string) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    setSubmenuTop(rect.top);
+    setSubmenuTop(rect.top + rect.height / 3);
     setHoveredSubmenu(itemId);
   };
 
@@ -114,7 +114,7 @@ const ALMSidebar = ({ menuItems, showIcons = true, className = '' }: ALMSidebarP
             })}
       >
         {showIcons && item.iconName && (
-          <span className={styles.menuIcon}>{renderIcon(item.iconName, isActive)}</span>
+          <span className={`${styles.menuIcon}`}>{renderIcon(item.iconName, isActive)}</span>
         )}
         <span className={styles.menuText}>{item.label}</span>
         {isSubmenu && item.subItems && item.subItems.length > 0 && (
@@ -150,7 +150,10 @@ const ALMSidebar = ({ menuItems, showIcons = true, className = '' }: ALMSidebarP
             <li key={subItem.id} className={styles.submenuItem} role="none">
               <button
                 className={`${styles.submenuLink} ${isSubActive ? styles.submenuLinkSelected : ''}`}
-                onClick={() => navigateToItem(subItem)}
+                onClick={() => {
+                  navigateToItem(subItem);
+                  setHoveredSubmenu(null);
+                }}
                 title={subItem.label}
                 data-automation-id={subItem.automationId}
                 role="menuitem"

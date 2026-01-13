@@ -1413,7 +1413,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const playerHandler = (newEnrollment?: PrimeLearningObjectInstanceEnrollment) => {
     const guest = getALMConfig().guest;
     if (guest) {
-      navigateToLoggedInLO(training.id);
+      navigateToLoggedInLO();
       return;
     }
     if (checkIfLinkedInLearningCourse(training) && getALMConfig().handleLinkedInContentExternally) {
@@ -2938,7 +2938,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         {(action === ENROLL_ACTION || action === UPDATE_ENROLLMENT_ACTION) && (
           <button
             className={`almButton primary ${styles.commonButton}`}
-            onClick={guest ? () => navigateToLoggedInLO(training.id) : checkConflictingSessions}
+            onClick={guest ? () => navigateToLoggedInLO(action) : checkConflictingSessions}
             disabled={isEnrollButtonDisabled || false}
             data-automationid={actionText}
             id={actionButtonId}

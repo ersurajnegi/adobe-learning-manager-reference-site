@@ -46,6 +46,7 @@ import { CatalogFilterState } from '../store/reducers/catalog';
 import { convertStringToObject } from './catalog';
 import { initWidgetHelperALM } from './widgetHelperALM';
 import { JNLExperienceBuilderConfig } from '../models';
+import { storeActionInNonLoggedMode } from './overview';
 const _fontLoading = require('./fontLoading');
 
 export interface PrimeTheme {
@@ -557,10 +558,11 @@ export const navigateToLogin = (url: any, loId: string, almDomain: any) => {
   (window as any).location.href = url + '&returnPath=' + returnPathUrl;
 };
 
-export const navigateToLoggedInLO = (loId: string) => {
-  const almDomain = getALMConfig().almBaseURL;
-  const { signUpURL } = getEBNLRegistrationURLs();
-  navigateToLogin(signUpURL, loId, almDomain);
+export const navigateToLoggedInLO = (action?: string) => {
+  if (action) {
+    storeActionInNonLoggedMode(action);
+  }
+  getALMObject().handleLogIn();
 };
 
 export function getPageAttributes(container: string, pageAttributeName: string) {

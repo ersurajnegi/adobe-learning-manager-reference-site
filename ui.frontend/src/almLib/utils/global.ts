@@ -801,3 +801,7 @@ export const getSelectedOptionsForMobile = (filterType: string) => {
 export const customEncode = (str: string) => {
   return str ? str.split(':').map(encodeURIComponent).join(':') : '';
 };
+
+export const isAccAltCompletionEnabled =(account: PrimeAccount): boolean => {
+  return account?.alternateCompletionEnabled || false;
+};

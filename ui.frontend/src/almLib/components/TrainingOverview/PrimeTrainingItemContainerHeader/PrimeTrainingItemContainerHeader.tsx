@@ -23,7 +23,7 @@ import {
   TRAINING_CARD_ICON_SIZE_OVERVIEW_PAGE,
 } from '../../../utils/constants';
 import { calculateSecondsToTime } from '../../../utils/dateTime';
-import { getALMObject, getTrimmedText } from '../../../utils/global';
+import { getALMObject, getTrimmedText, isAccAltCompletionEnabled } from '../../../utils/global';
 import {
   getEnrolledInstancesCount,
   hasSingleActiveInstance,
@@ -238,7 +238,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
     });
   } 
   // Priority 2: Check for alternate completion (second priority)
-  else if (training.isAlternateComplete) {
+  else if (isAccAltCompletionEnabled(user?.account) && training.isAlternateComplete) {
     showAlternateCompletionMark = true;
     statusText = GetTranslation('text.completedViaAlternate');
   } 

@@ -24,7 +24,7 @@ import {
 } from '../../../models/PrimeModels';
 import { COMPLETED, JOBAID, LEARNING_PROGRAM, OTHER } from '../../../utils/constants';
 import { modifyTimeDDMMYY } from '../../../utils/dateTime';
-import { getALMObject, navigateToLogin, redirectToLoginAndAbort } from '../../../utils/global';
+import { getALMObject, isAccAltCompletionEnabled, navigateToLogin, redirectToLoginAndAbort } from '../../../utils/global';
 import { getFormattedPrice } from '../../../utils/price';
 import {
   GetTranslation,
@@ -198,7 +198,8 @@ const PrimeTrainingList: React.FC<{
 
   const completionStatusHtml = useMemo(() => {
     const isStandardCompleted = training.enrollment?.state === COMPLETED;
-    const isAlternateCompleted = training.isAlternateComplete;
+    const enableAlternateCompletion = isAccAltCompletionEnabled(account);
+    const isAlternateCompleted = enableAlternateCompletion && training.isAlternateComplete;
 
     if (isStandardCompleted) {
       return (

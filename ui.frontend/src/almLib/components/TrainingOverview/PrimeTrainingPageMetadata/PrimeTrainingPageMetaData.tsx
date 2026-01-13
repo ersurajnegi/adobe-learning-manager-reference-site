@@ -116,6 +116,7 @@ import {
   redirectToLoginAndAbort,
   sendEvent,
   updateURLParams,
+  isAccAltCompletionEnabled
 } from '../../../utils/global';
 import {
   useCanShowRating,
@@ -1876,8 +1877,8 @@ const PrimeTrainingPageMetaData: React.FC<{
   }, [coreContentModules?.length, isEnrolled, enrollment?.loResourceGrades, loType]);
 
   const alternateCompletedCount = useMemo(() => {
-    // show completed via alternate status only for LP
-    if (!isEnrolled || !isLP) {
+    // show completed via alternate status only for LP and if enabled at account level
+    if (!isEnrolled || !isLP || !isAccAltCompletionEnabled(user?.account)) {
       return 0;
     }
     return (

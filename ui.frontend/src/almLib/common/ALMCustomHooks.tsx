@@ -61,6 +61,7 @@ import {
   sendEvent,
   getSkuId,
   setALMAttribute,
+  isAccAltCompletionEnabled,
 } from '../utils/global';
 import { JsonApiParse } from '../utils/jsonAPIAdapter';
 import { canShowPriceFilter } from '../utils/price';
@@ -585,8 +586,9 @@ class ALMCustomHooks implements ICustomHooks {
     const citiesList = createAndUpdateFilterList(citiesData, FILTER.CITIES);
     const catalogList = createAndUpdateFilterList(catalogData, FILTER.CATALOGS);
 
-    const defaultFiltersState = getDefaultFiltersState();
+    const defaultFiltersState = getDefaultFiltersState(account);
     const learnerStateList = defaultFiltersState.learnerState.list || [];
+    const enableAlternateCompletion = isAccAltCompletionEnabled(account);
 
     if (isMyLearning) {
       const excludedFilters = [NOT_ENROLLED, COMPLETED_VIA_ALTERNATE];
@@ -598,8 +600,8 @@ class ALMCustomHooks implements ICustomHooks {
       const completedViaAlternateExists = learnerStateList.some(
         item => item.value === COMPLETED_VIA_ALTERNATE
       );
-
-      if (!completedViaAlternateExists) {
+      // only add completedViaAlternate if enabled at account level
+      if (enableAlternateCompletion && !completedViaAlternateExists) {
         learnerStateList.push({
           value: COMPLETED_VIA_ALTERNATE,
           label: 'alm.catalog.filter.completedViaAlternate',

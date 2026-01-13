@@ -70,6 +70,7 @@ export interface PrimeAccount {
   templatesEnabled: boolean;
   templatesConfig?: string;
   searchEnrolledChildLo?: boolean;
+  alternateCompletionEnabled?: boolean;
 }
 
 export interface CssInjection {

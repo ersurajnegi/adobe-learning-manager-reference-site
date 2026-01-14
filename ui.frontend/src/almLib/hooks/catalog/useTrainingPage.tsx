@@ -48,6 +48,7 @@ import {
   getALMObject,
   getALMUser,
   getPageAttributes,
+  isAccAltCompletionEnabled,
 } from '../../utils/global';
 import {
   filterTrainingInstance,
@@ -94,6 +95,7 @@ export const useTrainingPage = (
   const { formatMessage, locale } = useIntl();
   const [almAlert] = useAlert();
   const { user } = useUserContext() || {};
+  const account = user?.account;
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
 
   const [currentState, setCurrentState] = useState({
@@ -916,12 +918,12 @@ export const useTrainingPage = (
 
   // Check if training is not completed (via normal or alternate completion)
   const shouldFetchSourceAlternateLOs = useMemo(() => {
-    return !training?.isAlternateComplete && training?.enrollment?.state !== COMPLETED;
+    return isAccAltCompletionEnabled(account) && !training?.isAlternateComplete && training?.enrollment?.state !== COMPLETED;
   }, [training?.isAlternateComplete, training?.enrollment?.state]);
 
   // Check if training should show alternate completion banner
   const shouldShowAlternateCompletionBanner = useMemo(() => {
-    return training?.enrollment?.state !== COMPLETED && training?.isAlternateComplete;
+    return isAccAltCompletionEnabled(account) && training?.enrollment?.state !== COMPLETED && training?.isAlternateComplete;
   }, [training?.enrollment, training?.isAlternateComplete]);
 
   // Extract alternate LO data only when alternate completion is true

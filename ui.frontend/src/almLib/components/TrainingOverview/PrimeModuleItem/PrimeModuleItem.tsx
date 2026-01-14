@@ -214,7 +214,7 @@ const PrimeModuleItem: React.FC<{
 
   const showPreWorkLabel = loResource.loResourceType === PREWORK && isPartOfParentLO;
   const isPrimeUserLoggedIn = getALMObject().isPrimeUserLoggedIn();
-  const isEnforcedPrerequisiteIncomplete = !arePrerequisitesEnforcedAndCompleted(training);
+  const isEnforcedPrerequisiteIncomplete = !arePrerequisitesEnforcedAndCompleted(training,account);
   const hasPendingPrerequisites =
     isEnforcedPrerequisiteIncomplete || parentHasEnforcedPrerequisites;
 

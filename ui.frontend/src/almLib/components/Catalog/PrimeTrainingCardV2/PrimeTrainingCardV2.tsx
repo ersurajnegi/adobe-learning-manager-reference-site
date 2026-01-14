@@ -78,7 +78,7 @@ import {
   openJobAid,
   showToast,
 } from './PrimeTrainingCardV2.helper';
-import { getALMObject, getWidgetConfig } from '../../../utils/global';
+import { getALMObject, getWidgetConfig , isAccAltCompletionEnabled } from '../../../utils/global';
 import { fetchJobAidResource, getTrainingLink } from '../../../utils/lo-utils';
 import { ALMEffectivenessDialog } from '../../Common/ALMEffectivenessDialog';
 import { GetPrimeObj } from '../../../utils/widgets/windowWrapper';
@@ -849,7 +849,7 @@ const PrimeTrainingCardV2: React.FC<{
 
   const completionStatus = useMemo(() => {
     const isStandardCompleted = training.enrollment?.state === COMPLETED;
-    const isAlternateCompleted = training.isAlternateComplete;
+    const isAlternateCompleted = isAccAltCompletionEnabled(account) && training.isAlternateComplete;
     const hasCompletionStatus = isStandardCompleted || isAlternateCompleted;
 
     return {

@@ -2,6 +2,7 @@ import {
   JsonApiResponse,
   LearnerAttemptInfo,
   MultipleAttempt,
+  PrimeAccount,
   PrimeJobAidTrainingMap,
   PrimeLearningObject,
   PrimeLearningObjectInstance,
@@ -33,7 +34,7 @@ import {
   REJECTED,
   SNIPPET_TYPES,
 } from './constants';
-import { getALMConfig, getALMObject, getALMUser } from './global';
+import { getALMConfig, getALMObject, getALMUser, isAccAltCompletionEnabled } from './global';
 import { JsonApiParse } from './jsonAPIAdapter';
 import { GetTranslation, GetTranslationReplaced } from './translationService';
 import { AlertType } from '../common/Alert/AlertDialog';
@@ -367,9 +368,10 @@ export const isAdminReset = (loResource: PrimeLearningObjectResource) => {
 };
 
 export const doesFirstTrainingHavePrerequisites = (
-  training: PrimeLearningObject
+  training: PrimeLearningObject,
+  account: PrimeAccount
 ): { hasPrerequisites: boolean; trainingType: string } => {
-  if (!arePrerequisitesEnforcedAndCompleted(training)) {
+  if (!arePrerequisitesEnforcedAndCompleted(training, account)) {
     return { hasPrerequisites: true, trainingType: training.loType };
   }
 
@@ -379,7 +381,7 @@ export const doesFirstTrainingHavePrerequisites = (
 
   if (training.loType === CERTIFICATION) {
     const firstCourse = training.subLOs[0];
-    return doesFirstTrainingHavePrerequisites(firstCourse); // Return COURSE if certification's first course has prerequisites
+    return doesFirstTrainingHavePrerequisites(firstCourse, account); // Return COURSE if certification's first course has prerequisites
   }
 
   if (training.loType === LEARNING_PROGRAM) {
@@ -390,11 +392,11 @@ export const doesFirstTrainingHavePrerequisites = (
     }
 
     if (firstTraining.loType === LEARNING_PROGRAM) {
-      return doesFirstTrainingHavePrerequisites(firstTraining);
+      return doesFirstTrainingHavePrerequisites(firstTraining, account);
     }
 
     // For course inside LP
-    if (!arePrerequisitesEnforcedAndCompleted(firstTraining)) {
+    if (!arePrerequisitesEnforcedAndCompleted(firstTraining, account)) {
       return { hasPrerequisites: true, trainingType: LEARNING_PROGRAM }; // Return LEARNING_PROGRAM if LP's first child has prerequisites
     }
   }
@@ -452,14 +454,14 @@ export function shouldShowContinueButton(
   }
 }
 
-export function areAllMandatoryCoursesCompleted(training: PrimeLearningObject) {
+export function areAllMandatoryCoursesCompleted(training: PrimeLearningObject, account: PrimeAccount) {
   if (!training.modulesMandatory || !training.subLOs) {
     return true;
   }
 
   const completedCourses = training.subLOs.filter(
     subLO =>
-      subLO.isAlternateComplete ||
+      (isAccAltCompletionEnabled(account) && subLO.isAlternateComplete) ||
       subLO.enrollment?.state === COMPLETED ||
       subLO.enrollment?.progressPercent === 100
   );
@@ -580,10 +582,11 @@ export function isTrainingCompleted(enrollment: PrimeLearningObjectInstanceEnrol
  */
 export function isTrainingIncomplete(
   training: PrimeLearningObject,
-  trainingInstance: PrimeLearningObjectInstance
+  trainingInstance: PrimeLearningObjectInstance,
+  account: PrimeAccount
 ): boolean {
   return (
-    !training.isAlternateComplete &&
+    !(isAccAltCompletionEnabled(account) && training.isAlternateComplete) &&
     (!trainingInstance.enrollment || !isTrainingCompleted(trainingInstance.enrollment))
   );
 }
@@ -600,13 +603,14 @@ export function checkIsLockedForDisplay(
   isPartOfLP: boolean,
   isPartOfCertification: boolean,
   isParentLOEnrolled: boolean,
-  isprerequisiteLO: boolean = false
+  isprerequisiteLO: boolean = false,
+  account: PrimeAccount
 ): boolean {
   const isPartOfParentLO = isPartOfLP || isPartOfCertification;
   const parentEnrollmentStatus = !isPartOfParentLO || isParentLOEnrolled;
 
   return (
-    (isTrainingLocked && isTrainingIncomplete(training, trainingInstance)) ||
+    (isTrainingLocked && isTrainingIncomplete(training, trainingInstance, account)) ||
     (hasEnforcedPrerequisites && !isprerequisiteLO && parentEnrollmentStatus)
   );
 }

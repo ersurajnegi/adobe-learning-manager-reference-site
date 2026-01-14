@@ -133,7 +133,8 @@ const PrimeTrainingOverview: React.FC<{
         const isTrainingLocked = checkIsTrainingLocked(
           parentLO,
           training,
-          shouldConsiderPassStatus
+          shouldConsiderPassStatus,
+          user?.account
         );
 
         const isPartOfFirstChildTraining = firstChildId === training.id;

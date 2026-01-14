@@ -1,4 +1,5 @@
 import {
+  PrimeAccount,
   PrimeLearningObject,
   PrimeLearningObjectInstance,
   PrimeLearningObjectInstanceEnrollment,
@@ -16,7 +17,7 @@ import {
   TESTOUT,
   WAITING,
 } from './constants';
-import { getALMObject, updateURLParams } from './global';
+import { getALMObject, updateURLParams, isAccAltCompletionEnabled } from './global';
 import { isTrainingCompleted } from './lo-utils';
 
 export function checkIsEnrolled(enrollment: PrimeLearningObjectInstanceEnrollment): boolean {
@@ -37,15 +38,16 @@ export const storeActionInNonLoggedMode = (actionType: string) => {
 
 export const arePrerequisitesEnforcedAndCompleted = (
   training: PrimeLearningObject,
-  shouldConsiderPassStatus = false
+  account: PrimeAccount,
+  shouldConsiderPassStatus = false,
 ) => {
   if (
     training.prerequisiteLOs &&
     training.isPrerequisiteEnforced &&
     training.prerequisiteLOs.some(
       l =>
-        // If prerequisite is alternate complete, consider it satisfied
-        !l.isAlternateComplete &&
+        // If prerequisite is alternate complete, consider it satisfied (only if alternate completion is enabled)
+        (!isAccAltCompletionEnabled(account) || !l.isAlternateComplete) &&
         (!l.enrollment ||
           l.enrollment.state !== COMPLETED ||
           (shouldConsiderPassStatus && !l.enrollment.hasPassed))
@@ -126,12 +128,13 @@ export const checkLoResourceForModuleLocking = (
 export const checkIsTrainingLocked = (
   parentLO: PrimeLearningObject,
   training: PrimeLearningObject,
-  shouldConsiderPassStatus: boolean
+  shouldConsiderPassStatus: boolean,
+  account: PrimeAccount
 ) => {
   //NOTE:needed here to check if current LO is enrolled and completed (or alternate completed)
   if (
     (training.enrollment && isTrainingCompleted(training.enrollment)) ||
-    training.isAlternateComplete
+    (isAccAltCompletionEnabled(account) && training.isAlternateComplete)
   ) {
     return false;
   }
@@ -153,7 +156,7 @@ export const checkIsTrainingLocked = (
     }
     return false;
   }
-  if (!arePrerequisitesEnforcedAndCompleted(parentLO)) {
+  if (!arePrerequisitesEnforcedAndCompleted(parentLO,account,shouldConsiderPassStatus)) {
     return true;
   }
   if (!isSubLoOrderEnforced) {
@@ -169,18 +172,20 @@ export const checkIsTrainingLocked = (
       sections,
       training,
       subLOs,
-      shouldConsiderPassStatus
+      shouldConsiderPassStatus,
+      account
     );
   }
   // For Certifications
-  return checkIsTrainingLockedForSubLOs(training, subLOs, shouldConsiderPassStatus);
+  return checkIsTrainingLockedForSubLOs(training, subLOs, shouldConsiderPassStatus, account);
 };
 
 const checkIsTrainingLockedInsideSections = (
   sections: PrimeSections[],
   training: PrimeLearningObject,
   parentSubLOs: PrimeLearningObject[],
-  shouldConsiderPassStatus: boolean
+  shouldConsiderPassStatus: boolean,
+  account: PrimeAccount
 ) => {
   const { id: trainingId, enrollment: trainingEnrollment } = training;
 
@@ -208,7 +213,8 @@ const checkIsTrainingLockedInsideSections = (
     return !isCurrentOrPreviousTrainingsCompleted(
       trainingEnrollment,
       previousLOs,
-      shouldConsiderPassStatus
+      shouldConsiderPassStatus,
+      account
     );
   }
 
@@ -219,7 +225,7 @@ const checkIsTrainingLockedInsideSections = (
   const previousSectionMandatoryLOsNotCompleted = mandatorySections.some(previousSection => {
     return (
       previousSection.mandatory &&
-      !areMandatoryLOsCompletedInsideSection(previousSection, parentSubLOs)
+      !areMandatoryLOsCompletedInsideSection(previousSection, parentSubLOs, account)
     );
   });
 
@@ -245,14 +251,15 @@ const checkIsTrainingLockedInsideSections = (
   }
 
   // For Section Index > 0 and LO Index > 0
-  return checkIsTrainingLockedForSubLOs(training, parentSubLOs, shouldConsiderPassStatus, sections);
+  return checkIsTrainingLockedForSubLOs(training, parentSubLOs, shouldConsiderPassStatus,account, sections);
 };
 
 const checkIsTrainingLockedForSubLOs = (
   training: PrimeLearningObject,
   parentSubLOs: PrimeLearningObject[],
   shouldConsiderPassStatus: boolean,
-  sections?: PrimeSections[]
+  account: PrimeAccount,
+  sections?: PrimeSections[],
 ) => {
   // For subLO inside Certification, check all subLOs before the current subLO from parentSubLOs
   // For subLO inside LP Section, check all subLOs before the current subLO from its section
@@ -283,14 +290,16 @@ const checkIsTrainingLockedForSubLOs = (
   return !isCurrentOrPreviousTrainingsCompleted(
     training.enrollment,
     previousLos,
-    shouldConsiderPassStatus
+    shouldConsiderPassStatus,
+    account
   );
 };
 
 const isCurrentOrPreviousTrainingsCompleted = (
   currLOEnrollment: PrimeLearningObjectInstanceEnrollment,
   previousLos: PrimeLearningObject[],
-  shouldConsiderPassStatus: boolean
+  shouldConsiderPassStatus: boolean,
+  account: PrimeAccount
 ) => {
   // If Current LO or previous LO is passed don't lock it
   if (isTrainingCompleted(currLOEnrollment)) {
@@ -300,7 +309,7 @@ const isCurrentOrPreviousTrainingsCompleted = (
   // Check if all previous LOs meet the completion and pass status requirements
   return previousLos.every(
     lo =>
-      lo.isAlternateComplete ||
+      (isAccAltCompletionEnabled(account) && lo.isAlternateComplete) ||
       (lo.enrollment &&
         isTrainingCompleted(lo.enrollment) &&
         (!shouldConsiderPassStatus || lo.enrollment.hasPassed))
@@ -308,13 +317,14 @@ const isCurrentOrPreviousTrainingsCompleted = (
 };
 const areMandatoryLOsCompletedInsideSection = (
   section: PrimeSections,
-  parentSubLOs: PrimeLearningObject[]
+  parentSubLOs: PrimeLearningObject[],
+  account: PrimeAccount
 ) => {
   const mandatoryLOCount = section.mandatoryLOCount;
   const completedLOs = section.loIds.filter(loId => {
     const lo = parentSubLOs.find(item => item.id === loId);
     return (
-      lo?.isAlternateComplete ||
+      (isAccAltCompletionEnabled(account) && lo?.isAlternateComplete) ||
       lo?.enrollment?.progressPercent === 100 ||
       lo?.enrollment?.state === COMPLETED
     );

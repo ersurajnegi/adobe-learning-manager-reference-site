@@ -22,7 +22,7 @@ import {
   PrimeComplianceEnrollmentData,
   PrimeLearningObjectInstanceEnrollment,
 } from '../../models';
-import { getALMConfig } from '../../utils/global';
+import { getALMConfig, isAccAltCompletionEnabled } from '../../utils/global';
 import { JsonApiParse } from '../../utils/jsonAPIAdapter';
 import { QueryParams, RestAdapter } from '../../utils/restAdapter';
 import { ALL_DEADLINES, ONTRACK, OVERDUE, UPCOMING, Widget } from '../../utils/widgets/common';
@@ -30,6 +30,7 @@ import { splitStringIntoArray } from '../../utils/catalog';
 import { GetTranslation } from '../../utils/translationService';
 import { AlertType } from '../../common/Alert/AlertDialog';
 import { useAlert } from '../../common/Alert/useAlert';
+import { useUserContext } from '../../contextProviders/userContextProvider';
 
 const COMPLIANCE_VIEWS = {
   COMPLIANCE: 'COMPLIANCE',
@@ -94,6 +95,8 @@ export const useCompliance = (
   complianceLabelDefaultValueId = ''
 ) => {
   const [almAlert] = useAlert();
+  const { user } = useUserContext();
+  const account = user?.account;
   const [fetchingData, setFetchingData] = useState(true);
 
   // Instance-specific loading state to prevent interference between multiple widgets
@@ -479,10 +482,9 @@ export const useCompliance = (
       return;
     }
 
-    const complianceResponse = await fetchEnrollments(enrollmentIds);
-    const { learningObjectInstanceEnrollmentList } = complianceResponse;
+    const { filteredEnrollmentList, filteredOutIds } = await fetchEnrollments(enrollmentIds);
 
-    updateEnrollmentsData(tempCategory, learningObjectInstanceEnrollmentList, idxToSet);
+    updateEnrollmentsData(tempCategory, filteredEnrollmentList, filteredOutIds, idxToSet);
     setIsLoading(prev => ({ ...prev, [tempCategory]: false }));
   }
 
@@ -522,42 +524,80 @@ export const useCompliance = (
       response = JSON.stringify(parsedResponse);
     } catch (error) {}
 
-    return JsonApiParse(response);
+    const parsedData = JsonApiParse(response);
+    const { learningObjectInstanceEnrollmentList } = parsedData;
+
+    // Filter out enrollments where learningObject.isAlternateComplete is true
+    // Only filter if enableAlternateCompletion is enabled at account level
+    const enableAlternateCompletion = isAccAltCompletionEnabled(account);
+    const filteredEnrollmentList = enableAlternateCompletion
+      ? learningObjectInstanceEnrollmentList.filter(
+          (enrollment: any) => !enrollment.learningObject?.isAlternateComplete
+        )
+      : learningObjectInstanceEnrollmentList;
+
+    // Get IDs of filtered out enrollments
+    const filteredOutIds = enableAlternateCompletion
+      ? learningObjectInstanceEnrollmentList
+          .filter((enrollment: any) => enrollment.learningObject?.isAlternateComplete)
+          .map((enrollment: any) => enrollment.id)
+      : [];
+
+    return { filteredEnrollmentList, filteredOutIds };
   }
 
   // Updating compliance data with fetched enrollments
   function updateEnrollmentsData(
     category: string,
-    learningObjectInstanceEnrollmentList: any[],
+    filteredEnrollmentList: any[],
+    filteredOutIds: string[],
     idxToSet: number
   ) {
     if (category === ALL_DEADLINES) {
-      setAllEnrollmentsData(prevState => ({
-        ...prevState,
-        index: idxToSet,
-        enrollmentList: {
-          ...prevState.enrollmentList,
-          learningObjectInstanceEnrollmentList: [
-            ...prevState.enrollmentList.learningObjectInstanceEnrollmentList,
-            ...learningObjectInstanceEnrollmentList,
-          ],
-        },
-      }));
-    } else {
-      setComplianceData(prevState => ({
-        ...prevState,
-        [category]: {
-          ...prevState[category],
+      setAllEnrollmentsData(prevState => {
+        // Remove filtered out IDs from enrollmentIds array
+        const updatedEnrollmentIds = prevState.enrollmentIds.filter(
+          id => !filteredOutIds.includes(id)
+        );
+
+        return {
+          ...prevState,
           index: idxToSet,
+          enrollmentIds: updatedEnrollmentIds,
+          count: updatedEnrollmentIds.length,
           enrollmentList: {
-            ...prevState[category].enrollmentList,
+            ...prevState.enrollmentList,
             learningObjectInstanceEnrollmentList: [
-              ...prevState[category].enrollmentList.learningObjectInstanceEnrollmentList,
-              ...learningObjectInstanceEnrollmentList,
+              ...prevState.enrollmentList.learningObjectInstanceEnrollmentList,
+              ...filteredEnrollmentList,
             ],
           },
-        },
-      }));
+        };
+      });
+    } else {
+      setComplianceData(prevState => {
+        // Remove filtered out IDs from category's enrollmentIds array
+        const updatedEnrollmentIds = prevState[category].enrollmentIds.filter(
+          id => !filteredOutIds.includes(id)
+        );
+
+        return {
+          ...prevState,
+          [category]: {
+            ...prevState[category],
+            index: idxToSet,
+            enrollmentIds: updatedEnrollmentIds,
+            count: updatedEnrollmentIds.length,
+            enrollmentList: {
+              ...prevState[category].enrollmentList,
+              learningObjectInstanceEnrollmentList: [
+                ...prevState[category].enrollmentList.learningObjectInstanceEnrollmentList,
+                ...filteredEnrollmentList,
+              ],
+            },
+          },
+        };
+      });
     }
   }
 

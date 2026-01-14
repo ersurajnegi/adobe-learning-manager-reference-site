@@ -31,10 +31,11 @@ import {
 import { CatalogFilterState } from '../store/reducers/catalog';
 import { getFilterNames } from './catalog';
 import { API_REQUEST_CANCEL_TOKEN, FILTER } from './constants';
-import { getALMConfig, getQueryParamsFromUrl } from './global';
+import { getALMConfig, getQueryParamsFromUrl, isAccAltCompletionEnabled } from './global';
 import { JsonApiParse } from './jsonAPIAdapter';
 import { QueryParams, RestAdapter } from './restAdapter';
 import { GetTranslation } from './translationService';
+import { useUserContext } from '../contextProviders/userContextProvider';
 export const filtersDefaultState: FilterState = {
   loTypes: {
     type: 'loTypes',
@@ -344,9 +345,17 @@ export const updatePriceRangeFilterList = (list: any, filtersFromUrl: any, type:
   return list || [];
 };
 
-export const getDefaultFiltersState = () => {
+export const getDefaultFiltersState = (account?: PrimeAccount) => {
   const filtersFromUrl = getQueryParamsFromUrl();
   let filtersDefault = filtersDefaultState;
+
+  // Filter out completedViaAlternate if not enabled at account level
+  const enableAlternateCompletion = account ? isAccAltCompletionEnabled(account) : false;
+  if (!enableAlternateCompletion) {
+    filtersDefault.learnerState.list = filtersDefault.learnerState.list?.filter(
+      item => item.value !== 'completedViaAlternate'
+    );
+  }
   filtersDefault.loTypes.list = updateFilterList(
     filtersDefault.loTypes.list,
     filtersFromUrl,

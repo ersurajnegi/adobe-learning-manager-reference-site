@@ -116,6 +116,7 @@ import {
   redirectToLoginAndAbort,
   sendEvent,
   updateURLParams,
+  isAccAltCompletionEnabled
 } from '../../../utils/global';
 import {
   useCanShowRating,
@@ -725,7 +726,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const shouldConsiderPassStatus = user.account?.shouldPreReqConsiderPassStatus;
 
   const prerequisiteCompletionText = action === START &&
-    !arePrerequisitesEnforcedAndCompleted(training, shouldConsiderPassStatus) && (
+    !arePrerequisitesEnforcedAndCompleted(training, user?.account, shouldConsiderPassStatus) && (
       <p
         className={`${styles.label} ${styles.centerAlign} ${styles.PreRequisiteAlert}`}
         data-automationid="complete-prerequisite-message"
@@ -837,7 +838,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     });
   };
 
-  const { hasPrerequisites, trainingType } = doesFirstTrainingHavePrerequisites(training);
+  const { hasPrerequisites, trainingType } = doesFirstTrainingHavePrerequisites(training, user?.account);
 
   const enrollmentClickHandler = async (launchPlayer = true) => {
     try {
@@ -1876,8 +1877,8 @@ const PrimeTrainingPageMetaData: React.FC<{
   }, [coreContentModules?.length, isEnrolled, enrollment?.loResourceGrades, loType]);
 
   const alternateCompletedCount = useMemo(() => {
-    // show completed via alternate status only for LP
-    if (!isEnrolled || !isLP) {
+    // show completed via alternate status only for LP and if enabled at account level
+    if (!isEnrolled || !isLP || !isAccAltCompletionEnabled(user?.account)) {
       return 0;
     }
     return (
@@ -2176,7 +2177,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const isButtonDisabled = () => {
     return (
       (action === START &&
-        (!arePrerequisitesEnforcedAndCompleted(training, shouldConsiderPassStatus) ||
+        (!arePrerequisitesEnforcedAndCompleted(training, user?.account, shouldConsiderPassStatus) ||
           hasPrerequisites ||
           disableStartForLo(training))) ||
       courseInstanceNotSelected ||

@@ -827,7 +827,7 @@ const PrimeTrainingPage = (props: any) => {
           onChange={(event: any) => fileSelected(event)}
           ref={inputRef}
           data-automationid={`${name}-certUpload-input`}
-          disabled={!areAllMandatoryCoursesCompleted(training)}
+          disabled={!areAllMandatoryCoursesCompleted(training, user?.account)}
           accept={supportedFileTypes}
         />
         <label className={styles.fileSubmissionLabel} htmlFor={inputElementId}>
@@ -925,7 +925,7 @@ const PrimeTrainingPage = (props: any) => {
   };
 
   const hasEnforcedPrerequisites =
-    !arePrerequisitesEnforcedAndCompleted(training, shouldConsiderPassStatus) && isEnrolled;
+    !arePrerequisitesEnforcedAndCompleted(training, user?.account, shouldConsiderPassStatus) && isEnrolled;
   const hasSubLoOrderEnforced = training.isSubLoOrderEnforced;
 
   const getCompletionDateSection = () => {

@@ -210,7 +210,7 @@ const PrimeLPItemContainer: React.FC<{
             }
 
             const isLocked =
-              isTrainingLocked || checkIsTrainingLocked(training, subLo, shouldConsiderPassStatus);
+              isTrainingLocked || checkIsTrainingLocked(training, subLo, shouldConsiderPassStatus,user?.account);
 
             return (
               <div key={subLo.id} className={styles.lpListItemContainer}>

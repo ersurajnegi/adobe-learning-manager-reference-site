@@ -1,0 +1,112 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`ALMCustomPicker Snapshot Tests should match snapshot with default props 1`] = `
+<div
+  aria-label="Selected: Sort by Name"
+  data-default-key="option-1"
+  data-testid="custom-picker"
+>
+  <div
+    data-automationid="Sort by Name"
+    data-testid="picker-item"
+  >
+    Sort by Name
+  </div>
+  <div
+    data-automationid="Sort by Date"
+    data-testid="picker-item"
+  >
+    Sort by Date
+  </div>
+  <div
+    data-automationid="Sort by Popular"
+    data-testid="picker-item"
+  >
+    Sort by Popular
+  </div>
+</div>
+`;
+
+exports[`ALMCustomPicker Snapshot Tests should match snapshot with many options 1`] = `
+<div
+  aria-label="Selected: Option 0"
+  data-default-key="option-0"
+  data-testid="custom-picker"
+>
+  <div
+    data-automationid="Option 0"
+    data-testid="picker-item"
+  >
+    Option 0
+  </div>
+  <div
+    data-automationid="Option 1"
+    data-testid="picker-item"
+  >
+    Option 1
+  </div>
+  <div
+    data-automationid="Option 2"
+    data-testid="picker-item"
+  >
+    Option 2
+  </div>
+  <div
+    data-automationid="Option 3"
+    data-testid="picker-item"
+  >
+    Option 3
+  </div>
+  <div
+    data-automationid="Option 4"
+    data-testid="picker-item"
+  >
+    Option 4
+  </div>
+  <div
+    data-automationid="Option 5"
+    data-testid="picker-item"
+  >
+    Option 5
+  </div>
+  <div
+    data-automationid="Option 6"
+    data-testid="picker-item"
+  >
+    Option 6
+  </div>
+  <div
+    data-automationid="Option 7"
+    data-testid="picker-item"
+  >
+    Option 7
+  </div>
+  <div
+    data-automationid="Option 8"
+    data-testid="picker-item"
+  >
+    Option 8
+  </div>
+  <div
+    data-automationid="Option 9"
+    data-testid="picker-item"
+  >
+    Option 9
+  </div>
+</div>
+`;
+
+exports[`ALMCustomPicker Snapshot Tests should match snapshot with single option 1`] = `
+<div
+  aria-label="Selected: Only Option"
+  data-default-key="single"
+  data-testid="custom-picker"
+>
+  <div
+    data-automationid="Only Option"
+    data-testid="picker-item"
+  >
+    Only Option
+  </div>
+</div>
+`;

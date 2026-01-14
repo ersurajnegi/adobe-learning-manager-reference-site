@@ -168,10 +168,7 @@ class ALMCustomHooks implements ICustomHooks {
     };
   }
 
-  async getCoursePathWidgetTrainings(
-    filters: WidgetTrainingFilters,
-    pagination: PaginationParams
-  ) {
+  async getCoursePathWidgetTrainings(filters: WidgetTrainingFilters, pagination: PaginationParams) {
     const { loIds, source, sourceDetails, learnerState, sort } = filters;
     const { cursor, offset, pageLimit } = pagination;
 
@@ -243,10 +240,7 @@ class ALMCustomHooks implements ICustomHooks {
     };
   }
 
-  async getCategoryWidgetData(
-    filters: CategoryWidgetFilters,
-    pagination: PaginationParams
-  ) {
+  async getCategoryWidgetData(filters: CategoryWidgetFilters, pagination: PaginationParams) {
     const { sourceIds, source } = filters;
     const { cursor, offset, pageLimit } = pagination;
 
@@ -264,17 +258,17 @@ class ALMCustomHooks implements ICustomHooks {
       endpoint = '/recommendationRoles';
       params['filter.showAllRecommendationCriteria'] = false;
     }
-
+    let widgetContainsSourceIds = false;
+    let formattedIds: string[] = [];
     // Handle sourceIds with appropriate prefixing
     if (sourceIds && sourceIds.length > 0) {
-      let formattedIds = sourceIds;
-      
+      formattedIds = sourceIds;
+      widgetContainsSourceIds = true;
       if (source === WIDGET_SOURCE.PRODUCT_SOURCE) {
         formattedIds = sourceIds.map((id: string) => `recommendationProduct:${id}`);
       } else if (source === WIDGET_SOURCE.ROLE_SOURCE) {
         formattedIds = sourceIds.map((id: string) => `recommendationRole:${id}`);
       }
-      
       params['ids'] = formattedIds.join(',');
     }
 
@@ -295,7 +289,26 @@ class ALMCustomHooks implements ICustomHooks {
     });
 
     const parsedResponse = JsonApiParse(response);
-    
+
+    if (widgetContainsSourceIds) {
+      const items =
+        parsedResponse.recommendationList ||
+        parsedResponse.recommendationRoleList ||
+        parsedResponse.recommendationProductList ||
+        parsedResponse.catalogList ||
+        [];
+      const itemsMap = new Map<string, any>();
+      items.forEach((item: any) => {
+        itemsMap.set(item.id, item);
+      });
+      if (formattedIds && formattedIds.length > 0) {
+        const sortedList =
+          formattedIds
+            .map((id: string) => itemsMap.get(id))
+            .filter((item: any) => item !== undefined) || [];
+        parsedResponse.recommendationList = sortedList;
+      }
+    }
     // Determine which list property to use based on response
     const categories =
       parsedResponse.recommendationList ||

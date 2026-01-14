@@ -424,6 +424,25 @@ export const useFilter = (props?: any) => {
     }
     return { ...filtersFromState, ...queryParams };
   }, [filtersFromState]);
+  
+  const getSearchFilterList = async (query: string, type: string, selectedItemsFromStore: { [key: string]: boolean }) => {
+    const response = await searchFilterValue(query, FILTER_TYPE_TO_API_PARAM[type]);
+    const listType = FILTER_TYPE_TO_LIST_TYPE[type];
+    const list = response
+      ? (response as any)[listType]?.map((item: any) =>
+          buildListItem(type, item, selectedItemsFromStore)
+        )
+      : [];
+    return list;
+  }
+
+  const doClientSearch = (query: string, type: string, selectedItemsFromStore: { [key: string]: boolean }) => {
+    const fullList = filterState[type as keyof typeof filterState]?.list || [];
+    const filteredList = fullList.filter((item: FilterListObject) =>
+      item.label.toLowerCase().includes(query.toLowerCase())
+    );
+    return filteredList;
+  };
 
   const searchFilters = debounce(async (query: string, type: string) => {
     if (query.length === 0) {
@@ -443,13 +462,8 @@ export const useFilter = (props?: any) => {
     const selectedItemsFromStore: { [key: string]: boolean } = deviceContext.isDesktop
       ? getSelectedItemsFromStore(type)
       : getSelectedOptionsForMobile(type);
-    const response = await searchFilterValue(query, FILTER_TYPE_TO_API_PARAM[type]);
-    const listType = FILTER_TYPE_TO_LIST_TYPE[type];
-    const list = response
-      ? (response as any)[listType]?.map((item: any) =>
-          buildListItem(type, item, selectedItemsFromStore)
-        )
-      : [];
+    const guest = getALMConfig().guest;
+    const list = guest ? doClientSearch(query, type, selectedItemsFromStore) : await getSearchFilterList(query, type, selectedItemsFromStore);
     setFilterState({
       ...filterState,
       [type as keyof typeof filterState]: {
@@ -462,6 +476,7 @@ export const useFilter = (props?: any) => {
 
   const clearFilterSearch = async (filterType: string) => {
     const baseApiUrl = getALMConfig().primeApiURL;
+    const guest = getALMConfig().guest;
     setFilterState({
       ...filterState,
       [filterType as keyof typeof filterState]: {
@@ -473,8 +488,8 @@ export const useFilter = (props?: any) => {
     //save in window object else call API
     let allFilterOptions: any = [];
     const optionsFromWindow = getALMAttribute(filterType);
-    if (optionsFromWindow) {
-      allFilterOptions = optionsFromWindow;
+    if (guest || optionsFromWindow) {
+      allFilterOptions = optionsFromWindow || [];
     } else {
       // Build API URL for fetching options: catalogs use the catalogs endpoint,
       // other filter types use the generic data endpoint with a filter param.
@@ -506,7 +521,7 @@ export const useFilter = (props?: any) => {
     const selectedOptions: { [key: string]: boolean } = deviceContext.isDesktop
       ? getSelectedItemsFromStore(filterType)
       : getSelectedOptionsForMobile(filterType);
-    if (filterType === FILTER.SKILL_NAME) {
+    if (filterType === FILTER.SKILL_NAME && !guest) {
       optionsList = [
         {
           value: '',

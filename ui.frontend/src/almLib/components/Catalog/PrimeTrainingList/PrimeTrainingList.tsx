@@ -198,8 +198,7 @@ const PrimeTrainingList: React.FC<{
 
   const completionStatusHtml = useMemo(() => {
     const isStandardCompleted = training.enrollment?.state === COMPLETED;
-    const enableAlternateCompletion = isAccAltCompletionEnabled(account);
-    const isAlternateCompleted = enableAlternateCompletion && training.isAlternateComplete;
+    const isAlternateCompleted = isAccAltCompletionEnabled(account) && training.isAlternateComplete;
 
     if (isStandardCompleted) {
       return (

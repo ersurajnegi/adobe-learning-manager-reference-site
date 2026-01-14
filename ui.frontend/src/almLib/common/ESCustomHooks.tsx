@@ -86,6 +86,9 @@ class ESCustomHooks implements ICustomHooks {
     return {
       trainings: results || [],
       next: response.next || '',
+      meta: {
+        formalCount: response?.count,
+      }
     };
   }
 
@@ -233,9 +236,6 @@ class ESCustomHooks implements ICustomHooks {
       levelsList = updateFilterList(levelsList, queryParams, 'levels');
 
       const defaultFiltersState: any = getDefaultFiltersState();
-      defaultFiltersState['loTypes'].list = defaultFiltersState['loTypes'].list?.filter(
-        (item: any) => item.value !== JOBAID
-      );
 
       return {
         ...defaultFiltersState,

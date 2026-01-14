@@ -422,6 +422,9 @@ const PrimeTrainingList: React.FC<{
   }, [enrollment, jobAidDownloadUrl, enroll, almAlert]);
 
   const getMetaDataHtmlForJobAid = () => {
+    if (guest) {
+      return null;
+    }
     const addLabel = GetTranslation('alm.overview.job.aid.add.from.list');
     const removeLabel = GetTranslation('alm.overview.job.aid.remove.from.list');
     const downloadLabel = GetTranslation('alm.text.download');

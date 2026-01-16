@@ -11,13 +11,14 @@ governing permissions and limitations under the License.
 */
 import { CatalogFilterState } from '../store/reducers/catalog';
 import { getRequestObjectForESApi } from '../utils/catalog';
-import { JOBAID, WIDGET_SOURCE } from '../utils/constants';
+import { FILTER, JOBAID, WIDGET_SOURCE } from '../utils/constants';
 import { getDefaultFiltersState, updateFilterList } from '../utils/filters';
 import {
   getALMConfig,
   getQueryParamsFromUrl,
   isUserLoggedIn,
   redirectToLoginAndAbort,
+  setALMAttribute,
 } from '../utils/global';
 import { parseESResponse } from '../utils/jsonAPIAdapter';
 import { QueryParams, RestAdapter } from '../utils/restAdapter';
@@ -86,6 +87,9 @@ class ESCustomHooks implements ICustomHooks {
     return {
       trainings: results || [],
       next: response.next || '',
+      meta: {
+        formalCount: response?.count,
+      }
     };
   }
 
@@ -205,6 +209,8 @@ class ESCustomHooks implements ICustomHooks {
       let catalogList: any[] = terms?.catalogNames?.map((item: string) => ({
         value: item,
         label: item,
+        id: item,
+        name: item,
         checked: false,
       }));
       catalogList = updateFilterList(catalogList, queryParams, 'catalogs');
@@ -232,10 +238,22 @@ class ESCustomHooks implements ICustomHooks {
       }));
       levelsList = updateFilterList(levelsList, queryParams, 'levels');
 
+      // Store filter data for guest mode client-side search
+      setALMAttribute(FILTER.SKILL_NAME, terms?.loSkillNames || []);
+      setALMAttribute(FILTER.TAG_NAME, terms?.tags || []);
+      setALMAttribute(FILTER.CATALOGS, catalogList || []);
+      setALMAttribute(FILTER.CITIES, terms?.cities || []);
+      if (terms?.recommendationProductNames) {
+        setALMAttribute(FILTER.PRODUCTS, terms.recommendationProductNames || []);
+      }
+      if (terms?.recommendationRoleNames) {
+        setALMAttribute(FILTER.ROLES, terms.recommendationRoleNames || []);
+      }
+      if (terms?.recommendationLevels) {
+        setALMAttribute(FILTER.LEVELS, terms.recommendationLevels || []);
+      }
+
       const defaultFiltersState: any = getDefaultFiltersState();
-      defaultFiltersState['loTypes'].list = defaultFiltersState['loTypes'].list?.filter(
-        (item: any) => item.value !== JOBAID
-      );
 
       return {
         ...defaultFiltersState,

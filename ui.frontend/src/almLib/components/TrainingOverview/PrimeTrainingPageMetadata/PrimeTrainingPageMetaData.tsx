@@ -1412,7 +1412,6 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const playerHandler = (newEnrollment?: PrimeLearningObjectInstanceEnrollment) => {
-    const guest = getALMConfig().guest;
     if (guest) {
       navigateToLoggedInLO();
       return;
@@ -2885,7 +2884,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const showLeaderBoard = () => {
     const isLp = training.loType === LEARNING_PROGRAM;
     // const isGamificationEnabled; get this for this training
-    if (!isLp || (isLp && !isEnrolled)) {
+    if (guest || !isLp || (isLp && !isEnrolled)) {
       return;
     }
     return <PrimeLoLeaderBoard training={training} trainingInstanceId={trainingInstance} />;
@@ -3035,7 +3034,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const showBookmarkButtonHTML = () => {
-    return !isCourseNotEnrollable ? (
+    return !guest && !isCourseNotEnrollable ? (
       <div className={`${styles.backgroundButton}`}>
         <button
           className={`almButton mobile secondary ${styles.bookmarkButton}`}
@@ -3050,7 +3049,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const showPreviewButtonHTML = () => {
-    return (
+    return !guest ? (
       <div
         className={`${styles.backgroundButton} ${isCourseNotEnrollable ? styles.commonContainer : ''}`}
       >
@@ -3072,7 +3071,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           )}
         </button>
       </div>
-    );
+    ) : null;
   };
 
   const { name, description } = useMemo((): PrimeLocalizationMetadata => {
@@ -3319,7 +3318,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       !courseInstanceNotSelected
         ? isInstanceNotSelected
         : ''}
-      {!showPreviewButton && !isCourseNotEnrollable && (isDesktop || isTablet) && (
+      {!guest && !showPreviewButton && !isCourseNotEnrollable && (isDesktop || isTablet) && (
         <div className={styles.actionContainer}>
           <button className={styles.bookMark} onClick={toggle} title={bookmarkTitle}>
             {getBookMarkStatus()}

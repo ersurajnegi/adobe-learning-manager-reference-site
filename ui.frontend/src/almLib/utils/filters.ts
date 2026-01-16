@@ -509,3 +509,75 @@ export const userSkillsList = async () => {
   const userSkills = getFilterNames(userSkillsResponse);
   return userSkills;
 };
+
+// Mapping constants for filter search
+export const FILTER_TYPE_TO_API_PARAM: { [key: string]: string } = {
+  skillName: 'skill',
+  tagName: 'tag',
+  catalogs: 'catalog',
+};
+
+export const FILTER_TYPE_TO_LIST_TYPE: { [key: string]: string } = {
+  [FILTER.SKILL_NAME]: 'skillList',
+  [FILTER.CATALOGS]: 'catalogList',
+  [FILTER.TAG_NAME]: 'tagList',
+};
+
+/**
+ * Normalize an API/option item into the list item shape consumed by filters UI
+ * - For catalogs: label=name, value=id, checked by id
+ * - For other types: label=name, value=name, checked by name (supports string or { name })
+ */
+export const buildListItem = (
+  filterType: string,
+  item: { id: string; name: string } | string,
+  selectedMap: { [key: string]: boolean }
+): FilterListObject => {
+  if (filterType === FILTER.CATALOGS) {
+    const typedItem = item as { id: string; name: string };
+    return {
+      label: typedItem.name,
+      value: typedItem.id,
+      checked: selectedMap[typedItem.id] || false,
+    };
+  }
+  const name = typeof item === 'string' ? item : item.name;
+  return {
+    label: name,
+    value: name,
+    checked: selectedMap[name] || false,
+  };
+};
+
+/**
+ * Server-side filter search - fetches search results from API
+ */
+export const getSearchFilterList = async (
+  query: string,
+  type: string,
+  selectedItemsFromStore: { [key: string]: boolean }
+): Promise<FilterListObject[]> => {
+  const response = await searchFilterValue(query, FILTER_TYPE_TO_API_PARAM[type]);
+  const listType = FILTER_TYPE_TO_LIST_TYPE[type];
+  const list = response
+    ? (response as any)[listType]?.map((item: any) =>
+        buildListItem(type, item, selectedItemsFromStore)
+      )
+    : [];
+  return list;
+};
+
+/**
+ * Client-side filter search - filters already-loaded filter options
+ */
+export const doClientSearch = (
+  query: string,
+  type: string,
+  filterState: FilterState
+): FilterListObject[] => {
+  const fullList = filterState[type as keyof FilterState]?.list || [];
+  const filteredList = fullList.filter((item: FilterListObject) =>
+    item.label.toLowerCase().includes(query.toLowerCase())
+  );
+  return filteredList;
+};

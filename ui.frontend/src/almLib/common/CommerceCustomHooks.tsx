@@ -512,6 +512,12 @@ class CommerceCustomHooks implements ICustomHooks {
     }
     return null;
   }
+  async getCategoryWidgetData(filters: any, pagination: any) {
+    if (isUserLoggedIn()) {
+      return ALMCustomHooksInstance.getCategoryWidgetData(filters, pagination);
+    }
+    return null;
+  }
 }
 
 const CommerceCustomHooksInstance = new CommerceCustomHooks();

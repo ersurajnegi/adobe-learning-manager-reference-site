@@ -83,7 +83,7 @@ import {
   openJobAid,
   showToast,
 } from './PrimeTrainingCardV2.helper';
-import { getALMObject, getWidgetConfig } from '../../../utils/global';
+import { getALMObject, getWidgetConfig , isAccAltCompletionEnabled } from '../../../utils/global';
 import { fetchJobAidResource, getTrainingLink } from '../../../utils/lo-utils';
 import { ALMEffectivenessDialog } from '../../Common/ALMEffectivenessDialog';
 import { GetPrimeObj } from '../../../utils/widgets/windowWrapper';
@@ -268,7 +268,7 @@ const PrimeTrainingCardV2: React.FC<{
       return getActionTextForDisabledLinks(widget!);
     }
     return enrollment
-      ? enrollment.progressPercent == 100
+      ? enrollment.state === COMPLETED
         ? GetTranslation('locard.revisit')
         : canStart(training, isEnrollExtensionPresent, account)
           ? GetTranslation('continueCaps')
@@ -856,7 +856,7 @@ const PrimeTrainingCardV2: React.FC<{
 
   const completionStatus = useMemo(() => {
     const isStandardCompleted = training.enrollment?.state === COMPLETED;
-    const isAlternateCompleted = training.isAlternateComplete;
+    const isAlternateCompleted = isAccAltCompletionEnabled(account) && training.isAlternateComplete;
     const hasCompletionStatus = isStandardCompleted || isAlternateCompleted;
 
     return {
@@ -870,7 +870,12 @@ const PrimeTrainingCardV2: React.FC<{
     const showCompletionStatus = showCompletionStatusInfo && completionStatus.hasCompletionStatus;
     const showDuration = showDurationInfo && !!training.duration;
     return showCompletionStatus || showDuration;
-  }, [showCompletionStatusInfo, showDurationInfo, completionStatus.hasCompletionStatus, training.duration]);
+  }, [
+    showCompletionStatusInfo,
+    showDurationInfo,
+    completionStatus.hasCompletionStatus,
+    training.duration,
+  ]);
 
   const toggleEffectivenessDialog = () => {
     setShowEffectivenessDialog(value => !value);

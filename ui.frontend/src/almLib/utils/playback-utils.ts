@@ -90,6 +90,7 @@ export function LaunchPlayer(props: any) {
   document.body.style.width = '100%';
   document.body.style.height = '100%';
   document.body.style.overflow = 'hidden';
+  document.body.style.touchAction = 'none';
   document.body.style.overscrollBehavior = 'none';
   playerIframe = document.createElement('iframe');
   playerIframe.style.display = 'flex';
@@ -127,6 +128,8 @@ function cleanUp() {
     overlay.style.display = 'none';
     overlay.remove();
   }
+  document.body.style.overflow = 'hidden scroll';
+  document.body.style.touchAction = 'auto';
   // Restore scroll position only if we have a saved position
   if (savedScrollPosition !== 0 || document.body.style.position === 'fixed') {
     document.body.style.position = '';

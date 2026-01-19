@@ -18,7 +18,7 @@ import {
 } from '../../../models/PrimeModels';
 import { COMPLETED, JOBAID, LEARNING_PROGRAM, OTHER } from '../../../utils/constants';
 import { modifyTimeDDMMYY } from '../../../utils/dateTime';
-import { getALMObject, navigateToLogin } from '../../../utils/global';
+import { getALMObject, isAccAltCompletionEnabled, navigateToLogin, redirectToLoginAndAbort } from '../../../utils/global';
 import { getFormattedPrice } from '../../../utils/price';
 import {
   GetTranslation,
@@ -126,24 +126,7 @@ const PrimeTrainingList: React.FC<PrimeTrainingListProps> = ({
     if (enrollment && type !== JOBAID) {
       return <TrainingMetadata enrollment={enrollment} dueDate={dueDate} name={name} />;
     }
-    if (type === JOBAID) {
-      return (
-        <JobAidActions
-          isEnrolled={!!enrollment}
-          showDownloadButton={!!showDownloadButtonForJobAid}
-          onAddToList={addToMyListClickHandler}
-          onRemoveFromList={unenroll}
-          onDownload={downloadClickHandler}
-        />
-      );
-    }
-    return null;
-  };
 
-  const getMetadataTemplate = () => {
-    if (enrollment && type !== JOBAID) {
-      return <TrainingMetadata enrollment={enrollment} dueDate={dueDate} name={name} />;
-    }
     if (type === JOBAID) {
       return (
         <JobAidActions

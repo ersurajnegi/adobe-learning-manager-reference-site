@@ -10,7 +10,7 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
 import { useDispatch } from 'react-redux';
 import { AlertType } from '../../common/Alert/AlertDialog';
@@ -48,6 +48,7 @@ import {
   getALMObject,
   getALMUser,
   getPageAttributes,
+  isAccAltCompletionEnabled,
 } from '../../utils/global';
 import {
   filterTrainingInstance,
@@ -94,6 +95,7 @@ export const useTrainingPage = (
   const { formatMessage, locale } = useIntl();
   const [almAlert] = useAlert();
   const { user } = useUserContext() || {};
+  const account = user?.account;
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
 
   const [currentState, setCurrentState] = useState({
@@ -122,7 +124,6 @@ export const useTrainingPage = (
   const [lastPlayingLoResourceId, setLastPlayingLoResourceId] = useState('');
   const [lastPlayingCourseId, setLastPlayingCourseId] = useState('');
   const [lastPlayingCourseInstanceId, setLastPlayingCourseInstanceId] = useState('');
-  const [refreshNotes, setRefreshNotes] = useState(false);
   const [showMoreDiscussionLink, setShowMoreDiscussionLink] = useState('');
   const [refreshTraining, setRefreshTraining] = useState(false);
   const [enrollViaModuleClick, setEnrollViaModuleClick] = useState([] as any); // storing training id, instance id and module id
@@ -297,7 +298,7 @@ export const useTrainingPage = (
         if (!isSupplementaryLO) {
           //Refresh the training data
           setRefreshTraining(prevState => !prevState);
-          setRefreshNotes(prevState => !prevState);
+          getNotes();
         }
         if (response) {
           return response.learningObjectInstanceEnrollment;
@@ -341,7 +342,6 @@ export const useTrainingPage = (
         if (!isSupplementaryLO) {
           //Refresh the training data
           setRefreshTraining(prevState => !prevState);
-          setRefreshNotes(prevState => !prevState);
         }
         if (response) {
           return response.learningObjectInstanceEnrollment;
@@ -388,7 +388,6 @@ export const useTrainingPage = (
           headers: headers,
         });
         setRefreshTraining(prevState => !prevState);
-        setRefreshNotes(prevState => !prevState);
       } catch (error) {
         almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);
       }
@@ -548,13 +547,6 @@ export const useTrainingPage = (
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [trainingInstance]);
 
-  useEffect(() => {
-    if (training?.loType === COURSE && trainingInstance?.enrollment && !shouldSkipLOCalls) {
-      getNotes();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [trainingId, trainingInstance, refreshNotes]);
-
   const launchPlayerHandler = useCallback(
     async ({
       id,
@@ -567,7 +559,7 @@ export const useTrainingPage = (
     } = {}) => {
       const refreshTrainingandNotes = () => {
         setRefreshTraining(prevState => !prevState);
-        setRefreshNotes(prevState => !prevState);
+        getNotes();
       };
       const loId = id || trainingId;
       let loInstanceId = trainingInstanceId || instanceId || trainingInstance.id;
@@ -770,11 +762,11 @@ export const useTrainingPage = (
       try {
         await RestAdapter.ajax({
           url: `${baseApiUrl}learningObjects/${loId}/resources/${loResourceId.id}/note/${note.id}`,
-          method: 'PATCH',
+          method: 'PATCH',  
           body: JSON.stringify(body),
           headers: headers,
         });
-        setRefreshNotes(prevState => !prevState);
+        getNotes();
       } catch (e) {
         almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);
         console.log(e);
@@ -791,7 +783,7 @@ export const useTrainingPage = (
           method: 'DELETE',
           headers: headers,
         });
-        setRefreshNotes(prevState => !prevState);
+        getNotes();
       } catch (e) {
         almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);
         console.log(e);
@@ -926,12 +918,12 @@ export const useTrainingPage = (
 
   // Check if training is not completed (via normal or alternate completion)
   const shouldFetchSourceAlternateLOs = useMemo(() => {
-    return !training?.isAlternateComplete && training?.enrollment?.state !== COMPLETED;
+    return isAccAltCompletionEnabled(account) && !training?.isAlternateComplete && training?.enrollment?.state !== COMPLETED;
   }, [training?.isAlternateComplete, training?.enrollment?.state]);
 
   // Check if training should show alternate completion banner
   const shouldShowAlternateCompletionBanner = useMemo(() => {
-    return training?.enrollment?.state !== COMPLETED && training?.isAlternateComplete;
+    return isAccAltCompletionEnabled(account) && training?.enrollment?.state !== COMPLETED && training?.isAlternateComplete;
   }, [training?.enrollment, training?.isAlternateComplete]);
 
   // Extract alternate LO data only when alternate completion is true
@@ -1198,6 +1190,7 @@ export const useTrainingPage = (
     trainingOverviewAttributes,
     flexLpEnrollHandler,
     notes,
+    getNotes,
     relatedCourses,
     relatedLPs,
     sourceAlternateLOs,

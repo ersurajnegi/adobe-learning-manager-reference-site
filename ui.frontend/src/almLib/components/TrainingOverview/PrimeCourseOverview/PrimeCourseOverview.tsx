@@ -38,7 +38,7 @@ import { PrimeNoteList } from '../PrimeNoteList';
 import styles from './PrimeCourseOverview.module.css';
 import EmailOutline from '@spectrum-icons/workflow/EmailOutline';
 import { DOWNLOAD_ICON_ROUNDED } from '../../../utils/inline_svg';
-import { Content, InlineAlert } from '@adobe/react-spectrum';
+import { Content, InlineAlert, Key } from '@adobe/react-spectrum';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
 import { GetTranslationsReplaced } from '../../../utils/translationService';
 import { PrimeDiscussionList } from '../PrimeDiscussionList';
@@ -85,6 +85,7 @@ const PrimeCourseOverview: React.FC<{
   setEnrollViaModuleClick: Function;
   isPartOfFirstChildTraining?: boolean;
   discussionUtils: Object;
+  getNotes?: Function;
 }> = (props: any) => {
   const {
     training,
@@ -117,6 +118,7 @@ const PrimeCourseOverview: React.FC<{
     setEnrollViaModuleClick,
     isPartOfFirstChildTraining = false,
     discussionUtils,
+    getNotes,
   } = props;
 
   const { locale } = useIntl();
@@ -300,14 +302,20 @@ const PrimeCourseOverview: React.FC<{
       setIsMoreDiscussionLoading(false);
     }
   };
-
+const tabSelectionChangeHandler = (key: any) => {
+  if (key === 'Discussion') {
+    getDiscussionList();
+  } else if (key === 'Notes') {
+    getNotes && getNotes();
+  }
+};
   return (
     <Tabs
       aria-label={GetTranslation('alm.text.moduleList', true)}
       UNSAFE_className={`
         ${isPartOfParentLO && styles.isPartOfParentLO}
           ${isTrainingDisabled && styles.tabsDisabled}`}
-      onSelectionChange={(key: any) => key === 'Discussion' && getDiscussionList()}
+      onSelectionChange={tabSelectionChangeHandler}
     >
       <TabList id="tabList" UNSAFE_className={classNames}>
         <Item key="Modules">

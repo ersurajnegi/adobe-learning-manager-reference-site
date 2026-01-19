@@ -1,0 +1,197 @@
+@import '../../styles/variables.css';
+
+.sidebarContainer {
+  position: fixed;
+  left: 0;
+  top: 64px;
+  bottom: 0;
+  width: 88px;
+  background: var(--navbar-background-color);
+  border-right: 1px solid var(--light-grey-4);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebarNav {
+  flex: 1;
+  padding: 16px 0;
+}
+
+.sidebarMenu {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.menuItem {
+  position: relative;
+}
+
+.menuLink {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 8px;
+  color: var(--navbar-text-color);
+  text-decoration: none;
+  font-size: var(--prime-font-size-12);
+  font-weight: var(--prime-font-weight-400);
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+  border: none;
+  background: transparent;
+  width: 100%;
+  text-align: center;
+  font-family: inherit;
+  position: relative;
+}
+.menuLinkSelected .menuIcon {
+  background-color: var(--navbar-link-active-bg-color);
+  border-radius: 8px;
+}
+.menuLinkSelected[aria-haspopup='true'] .menuIcon {
+  background-color: transparent;
+}
+
+.menuLinkSelected:hover .menuIcon {
+  background-color: transparent;
+}
+
+.menuLinkSelected .menuIcon svg path {
+  fill: var(--nav-vertical-icon-fill-color);
+}
+
+.menuIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  position: relative;
+  svg.outline {
+    fill: none !important;
+  }
+}
+
+.menuIcon img,
+.menuIcon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.menuText {
+  font-size: 12px;
+  line-height: 1.3;
+  text-align: center;
+  word-wrap: break-word;
+  max-width: 80px;
+}
+
+.submenuChevron {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 12px;
+  height: 12px;
+}
+
+.submenuChevron img,
+.submenuChevron svg {
+  width: 10px;
+  height: 10px;
+  opacity: 0.6;
+}
+
+.submenu {
+  position: fixed;
+  left: 88px;
+  list-style: none;
+  margin: 0;
+  padding: 0px;
+  background-color: var(--navbar-background-color);
+  border-radius: 8px;
+  min-width: 170px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.2s ease,
+    visibility 0.2s ease;
+  z-index: 1000;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+}
+
+.submenuItem {
+  position: relative;
+}
+
+.submenuLink {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--navbar-text-color);
+  text-decoration: none;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  border: none;
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+  white-space: nowrap;
+  height: 40px;
+  border-radius: 8px;
+}
+
+.submenuLink:hover {
+  background-color: var(--navbar-link-hover-bg-color);
+}
+
+.submenuLink:focus {
+  outline: none;
+  background-color: var(--navbar-link-active-bg-color);
+}
+
+.submenuLinkSelected {
+  background-color: var(--navbar-link-active-bg-color);
+}
+
+.submenuLinkSelected .submenuIcon {
+  background: none;
+}
+
+.submenuIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  background: none;
+  border-radius: 0;
+}
+
+.submenuIcon img,
+.submenuIcon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.submenuText {
+  flex: 1;
+}
+
+.submenuVisible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}

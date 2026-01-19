@@ -19,6 +19,7 @@ import {
   PRLCriteria,
   PRLCriteriaAttributes,
   WidgetTrainingFilters,
+  CategoryWidgetFilters,
 } from '..';
 import store from '../../store/APIStore';
 import { CatalogFilterState } from '../store/reducers/catalog';
@@ -60,6 +61,7 @@ import {
   sendEvent,
   getSkuId,
   setALMAttribute,
+  isAccAltCompletionEnabled,
 } from '../utils/global';
 import { JsonApiParse } from '../utils/jsonAPIAdapter';
 import { canShowPriceFilter } from '../utils/price';
@@ -166,10 +168,7 @@ class ALMCustomHooks implements ICustomHooks {
     };
   }
 
-  async getCoursePathWidgetTrainings(
-    filters: WidgetTrainingFilters,
-    pagination: PaginationParams
-  ) {
+  async getCoursePathWidgetTrainings(filters: WidgetTrainingFilters, pagination: PaginationParams) {
     const { loIds, source, sourceDetails, learnerState, sort } = filters;
     const { cursor, offset, pageLimit } = pagination;
 
@@ -195,7 +194,7 @@ class ALMCustomHooks implements ICustomHooks {
           },
         ];
       } else if (source === WIDGET_SOURCE.CATALOG_SOURCE) {
-        const catalogIds = sourceDetails?.id as string[];
+        const catalogIds = sourceDetails?.id ? [sourceDetails.id] : [];
         body['filter.catalogIds'] = [catalogIds];
       }
     }
@@ -236,6 +235,90 @@ class ALMCustomHooks implements ICustomHooks {
     const parsedResponse = JsonApiParse(response);
     return {
       trainings: parsedResponse.learningObjectList || [],
+      next: parsedResponse.links?.next || '',
+      meta: parsedResponse.meta,
+    };
+  }
+
+  async getCategoryWidgetData(filters: CategoryWidgetFilters, pagination: PaginationParams) {
+    const { sourceIds, source } = filters;
+    const { cursor, offset, pageLimit } = pagination;
+
+    const params: QueryParams = {};
+    let endpoint = '/recommendations';
+
+    // Determine endpoint and apply source-specific logic
+    if (source === WIDGET_SOURCE.CATALOG_SOURCE) {
+      endpoint = '/catalogs';
+      params['sort'] = '-dateCreated';
+    } else if (source === WIDGET_SOURCE.PRODUCT_SOURCE) {
+      endpoint = '/recommendationProducts';
+      params['filter.showAllRecommendationCriteria'] = false;
+    } else if (source === WIDGET_SOURCE.ROLE_SOURCE) {
+      endpoint = '/recommendationRoles';
+      params['filter.showAllRecommendationCriteria'] = false;
+    }
+    let widgetContainsSourceIds = false;
+    let formattedIds: string[] = [];
+    // Handle sourceIds with appropriate prefixing
+    if (sourceIds && sourceIds.length > 0) {
+      formattedIds = sourceIds;
+      widgetContainsSourceIds = true;
+      if (source === WIDGET_SOURCE.PRODUCT_SOURCE) {
+        formattedIds = sourceIds.map((id: string) => `recommendationProduct:${id}`);
+      } else if (source === WIDGET_SOURCE.ROLE_SOURCE) {
+        formattedIds = sourceIds.map((id: string) => `recommendationRole:${id}`);
+      }
+      params['ids'] = formattedIds.join(',');
+    }
+
+    // Set page limit
+    params['page[limit]'] = pageLimit;
+
+    // Add pagination params
+    if (cursor) {
+      params['page[cursor]'] = cursor;
+    } else if (offset) {
+      params['page[offset]'] = offset;
+    }
+
+    const url = `${this.primeApiURL}${endpoint}`;
+    const response = await RestAdapter.get({
+      url,
+      params,
+    });
+
+    const parsedResponse = JsonApiParse(response);
+
+    if (widgetContainsSourceIds) {
+      const items =
+        parsedResponse.recommendationList ||
+        parsedResponse.recommendationRoleList ||
+        parsedResponse.recommendationProductList ||
+        parsedResponse.catalogList ||
+        [];
+      const itemsMap = new Map<string, any>();
+      items.forEach((item: any) => {
+        itemsMap.set(item.id, item);
+      });
+      if (formattedIds && formattedIds.length > 0) {
+        const sortedList =
+          formattedIds
+            .map((id: string) => itemsMap.get(id))
+            .filter((item: any) => item !== undefined) || [];
+        parsedResponse.recommendationList = sortedList;
+      }
+    }
+    // Determine which list property to use based on response
+    const categories =
+      parsedResponse.recommendationList ||
+      parsedResponse.recommendationRoleList ||
+      parsedResponse.recommendationProductList ||
+      parsedResponse.catalogList ||
+      [];
+
+    return {
+      categories,
       next: parsedResponse.links?.next || '',
       meta: parsedResponse.meta,
     };
@@ -516,8 +599,9 @@ class ALMCustomHooks implements ICustomHooks {
     const citiesList = createAndUpdateFilterList(citiesData, FILTER.CITIES);
     const catalogList = createAndUpdateFilterList(catalogData, FILTER.CATALOGS);
 
-    const defaultFiltersState = getDefaultFiltersState();
+    const defaultFiltersState = getDefaultFiltersState(account);
     const learnerStateList = defaultFiltersState.learnerState.list || [];
+    const enableAlternateCompletion = isAccAltCompletionEnabled(account);
 
     if (isMyLearning) {
       const excludedFilters = [NOT_ENROLLED, COMPLETED_VIA_ALTERNATE];
@@ -529,8 +613,8 @@ class ALMCustomHooks implements ICustomHooks {
       const completedViaAlternateExists = learnerStateList.some(
         item => item.value === COMPLETED_VIA_ALTERNATE
       );
-
-      if (!completedViaAlternateExists) {
+      // only add completedViaAlternate if enabled at account level
+      if (enableAlternateCompletion && !completedViaAlternateExists) {
         learnerStateList.push({
           value: COMPLETED_VIA_ALTERNATE,
           label: 'alm.catalog.filter.completedViaAlternate',

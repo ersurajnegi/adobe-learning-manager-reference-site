@@ -11,7 +11,7 @@
 .seperator {
   border-bottom: 1px solid var(--prime-color-neutral-3);
 }
-.descriptionText{
+.descriptionText {
   font-size: var(--prime-font-size-13);
   color: var(--prime-color-neutral-1);
 }
@@ -44,7 +44,7 @@
   height: 746px;
   display: flex;
   flex-direction: column;
-  padding : 0 40px;
+  padding: 0 40px;
   overflow: hidden;
 }
 

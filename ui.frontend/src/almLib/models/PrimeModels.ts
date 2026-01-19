@@ -70,6 +70,7 @@ export interface PrimeAccount {
   templatesEnabled: boolean;
   templatesConfig?: string;
   searchEnrolledChildLo?: boolean;
+  alternateCompletionEnabled?: boolean;
 }
 
 export interface CssInjection {
@@ -556,6 +557,7 @@ export interface PrimeLearningObjectResource {
   type: string;
   version: number;
   learnerAttemptInfo: LearnerAttemptInfo;
+  hasContentDrivenAttemptTracking: boolean;
   localizedMetadata: PrimeLocalizationMetadata[];
   multipleAttempt: MultipleAttempt;
   learningObject: PrimeLearningObject;
@@ -566,11 +568,11 @@ export interface PrimeLearningObjectResource {
   isChecklistMandatory: boolean;
   isExpiredSubmission?: boolean;
   vcHostingSystem: string;
+  timeSlot: PrimeModuleAccessLimit;
   checklistComment?: string;
   showChecklistComment?: boolean;
   showReviewerNameToLearner?: boolean;
   checklistReviewedBy?: PrimeUser;
-  timeSlot: PrimeModuleAccessLimit;
   submissionDate?:string;
 }
 

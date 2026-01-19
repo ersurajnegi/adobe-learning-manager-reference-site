@@ -891,6 +891,7 @@
   "alm.card.by.author": "by {0}",
   "alm.module.completion.status": "Completion status",
   "alm.minimum.module.required": "Minimum required",
+  "alm.completed.via.alternate": "Completed via alternate",
   "alm.modules.required": "${x} out of ${y} |||MODULE|||",
   "alm.modules.completed": "${x} out of ${y} |||COURSE|||/|||PATH|||",
   "alm.related.Los": "Related |||COURSE|||",
@@ -1296,5 +1297,8 @@
   "alm.text.tour.assistant.step.description": "Chat with the AI Buddy to find answers, clarify concepts, and get relevant learning recommendations without leaving your flow.",
   "alm.search.ai.assistant.text": "Ask AI Buddy",
   "alm.text.accessLimitInfo": "You can start this ||MODULE|| only between ${startDate} . ${startTime} to ${endDate} . ${endTime} ${timezone}",
-  "alm.text.accessLimitInfoFormatted": "You can start this ||MODULE|| only between <strong>${startDate} . ${startTime}</strong> to <strong>${endDate} . ${endTime}</strong> ${timezone}"
+  "alm.text.accessLimitInfoFormatted": "You can start this ||MODULE|| only between <strong>${startDate} . ${startTime}</strong> to <strong>${endDate} . ${endTime}</strong> ${timezone}",
+  "alm.header.search": "Search",
+  "alm.header.signUp": "Sign Up",
+  "alm.menu.items.more": "More"
 }

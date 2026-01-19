@@ -44,6 +44,9 @@ import { getLoViewRefLink } from '../components/Catalog/PrimeTrainingCardV2/Prim
 import { SendLinkEvent } from './widgets/base/EventHandlingBase';
 import { CatalogFilterState } from '../store/reducers/catalog';
 import { convertStringToObject } from './catalog';
+import { initWidgetHelperALM } from './widgetHelperALM';
+import { JNLExperienceBuilderConfig } from '../models';
+import { storeActionInNonLoggedMode } from './overview';
 const _fontLoading = require('./fontLoading');
 
 export interface PrimeTheme {
@@ -130,6 +133,8 @@ export interface PrimeConfig {
   learnerDesktopApp?: boolean;
   learnerMobileApp?: boolean;
   customLoaderImage?: string;
+  guest?: boolean;
+  nonLoggedInEBConfig?: JNLExperienceBuilderConfig;
 }
 
 export interface HomePageLayoutConfig {
@@ -471,6 +476,8 @@ export const init = async () => {
     const response = await getALMUser(displayType);
     account = response?.user?.account;
     SetupAccountTerminologies(account?.accountTerminologies);
+     // Initialize widgetHelperALM for external consumers
+    initWidgetHelperALM();
   }
   const themeData = account?.themeData;
   if (account && themeData) {
@@ -504,7 +511,7 @@ export const getCommerceStoreName = () => {
 export const getRegistrationsURLs = (accountConfig: any, almDomain: string) => {
   const registrationProfile: {
     [key: string]: string;
-  } = accountConfig?.registrationProfile;
+  } = accountConfig?.EBNLRegistrationProfile;
   const queryParams = getQueryParamsFromUrl();
   const epId = queryParams['groupid'];
   const ipId = queryParams['ipId'];
@@ -528,6 +535,12 @@ export const getRegistrationsURLs = (accountConfig: any, almDomain: string) => {
   return { signUpURL, signInURL };
 };
 
+export const getEBNLRegistrationURLs = () => {
+  const nlEBConfig = getALMConfig().nonLoggedInEBConfig;
+  const almDomain = getALMConfig().almBaseURL;
+  return getRegistrationsURLs(nlEBConfig, almDomain);
+}
+
 export const isUrl = (link: string) => {
   let url;
   try {
@@ -543,6 +556,13 @@ export const navigateToLogin = (url: any, loId: string, almDomain: any) => {
     almDomain + '/app/learner#/' + loId.split(':')[0] + '/' + loId.split(':')[1]
   );
   (window as any).location.href = url + '&returnPath=' + returnPathUrl;
+};
+
+export const navigateToLoggedInLO = (action?: string) => {
+  if (action) {
+    storeActionInNonLoggedMode(action);
+  }
+  getALMObject().handleLogIn();
 };
 
 export function getPageAttributes(container: string, pageAttributeName: string) {
@@ -782,4 +802,8 @@ export const getSelectedOptionsForMobile = (filterType: string) => {
 
 export const customEncode = (str: string) => {
   return str ? str.split(':').map(encodeURIComponent).join(':') : '';
+};
+
+export const isAccAltCompletionEnabled =(account: PrimeAccount): boolean => {
+  return account?.alternateCompletionEnabled || false;
 };

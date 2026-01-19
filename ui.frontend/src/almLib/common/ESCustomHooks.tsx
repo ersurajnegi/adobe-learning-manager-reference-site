@@ -11,13 +11,14 @@ governing permissions and limitations under the License.
 */
 import { CatalogFilterState } from '../store/reducers/catalog';
 import { getRequestObjectForESApi } from '../utils/catalog';
-import { JOBAID, WIDGET_SOURCE } from '../utils/constants';
+import { FILTER, JOBAID, WIDGET_SOURCE } from '../utils/constants';
 import { getDefaultFiltersState, updateFilterList } from '../utils/filters';
 import {
   getALMConfig,
   getQueryParamsFromUrl,
   isUserLoggedIn,
   redirectToLoginAndAbort,
+  setALMAttribute,
 } from '../utils/global';
 import { parseESResponse } from '../utils/jsonAPIAdapter';
 import { QueryParams, RestAdapter } from '../utils/restAdapter';
@@ -25,7 +26,7 @@ import AkamaiCustomHooksInstance from './AkamaiCustomHooks';
 import { default as ALMCustomHooksInstance, DEFAULT_PAGE_LIMIT } from './ALMCustomHooks';
 import APIServiceInstance from './APIService';
 import ICustomHooks from './ICustomHooks';
-import { PrimeCatalog, PrimeUserBadge, PrimeLearningObject, PaginationParams, WidgetTrainingFilters } from '../models';
+import { PrimeCatalog, PrimeUserBadge, PrimeLearningObject, PaginationParams, WidgetTrainingFilters, CategoryWidgetFilters } from '../models';
 import { defaultCartValues } from '../utils/lo-utils';
 
 interface ISortMap {
@@ -86,6 +87,9 @@ class ESCustomHooks implements ICustomHooks {
     return {
       trainings: results || [],
       next: response.next || '',
+      meta: {
+        formalCount: response?.count,
+      }
     };
   }
 
@@ -205,30 +209,51 @@ class ESCustomHooks implements ICustomHooks {
       let catalogList: any[] = terms?.catalogNames?.map((item: string) => ({
         value: item,
         label: item,
+        id: item,
+        name: item,
         checked: false,
       }));
       catalogList = updateFilterList(catalogList, queryParams, 'catalogs');
 
       //generating the products list
-      let productsList: any[] = data.recommendationProducts?.map((item: any) => ({
-        value: item.id,
-        label: item.name,
+      let productsList: any[] = terms.recommendationProductNames?.map((item: string) => ({
+        value: item,
+        label: item,
         checked: false,
       }));
       productsList = updateFilterList(productsList, queryParams, 'products');
 
       //generating the roles list
-      let rolesList: any[] = data.recommendationRoles?.map((item: any) => ({
-        value: item.id,
-        label: item.name,
+      let rolesList: any[] = terms.recommendationRoleNames?.map((item: string) => ({
+        value: item,
+        label: item,
         checked: false,
       }));
       rolesList = updateFilterList(rolesList, queryParams, 'roles');
 
+      let levelsList: any[] = terms.recommendationLevels?.map((item: string) => ({
+        value: item,
+        label: item,
+        checked: false,
+      }));
+      levelsList = updateFilterList(levelsList, queryParams, 'levels');
+
+      // Store filter data for guest mode client-side search
+      setALMAttribute(FILTER.SKILL_NAME, terms?.loSkillNames || []);
+      setALMAttribute(FILTER.TAG_NAME, terms?.tags || []);
+      setALMAttribute(FILTER.CATALOGS, catalogList || []);
+      setALMAttribute(FILTER.CITIES, terms?.cities || []);
+      if (terms?.recommendationProductNames) {
+        setALMAttribute(FILTER.PRODUCTS, terms.recommendationProductNames || []);
+      }
+      if (terms?.recommendationRoleNames) {
+        setALMAttribute(FILTER.ROLES, terms.recommendationRoleNames || []);
+      }
+      if (terms?.recommendationLevels) {
+        setALMAttribute(FILTER.LEVELS, terms.recommendationLevels || []);
+      }
+
       const defaultFiltersState: any = getDefaultFiltersState();
-      defaultFiltersState['loTypes'].list = defaultFiltersState['loTypes'].list?.filter(
-        (item: any) => item.value !== JOBAID
-      );
 
       return {
         ...defaultFiltersState,
@@ -258,6 +283,12 @@ class ESCustomHooks implements ICustomHooks {
           roles: {
             ...defaultFiltersState.roles,
             list: rolesList,
+          },
+        }),
+        ...(levelsList && {
+          levels: {
+            ...defaultFiltersState.levels,
+            list: levelsList,
           },
         }),
       };
@@ -403,6 +434,92 @@ class ESCustomHooks implements ICustomHooks {
       next: parsedResponse.next || '',
       meta: {},
     };
+  }
+
+  async getCategoryWidgetData(filters: CategoryWidgetFilters, pagination: PaginationParams) {
+    if (isUserLoggedIn()) {
+      return ALMCustomHooksInstance.getCategoryWidgetData(filters, pagination);
+    }
+
+    const { sourceIds, source } = filters;
+
+    if (!this.esBaseUrl) {
+      this.setConfigUrls();
+    }
+
+    try {
+      // Build request body based on source
+      const requestBody: any = {
+        lang: this.almConfig.locale || 'en-US',
+      };
+
+      // Set the appropriate flag based on source
+      if (source === WIDGET_SOURCE.CATALOG_SOURCE) {
+        requestBody.includeCatalogInfo = true;
+      } else if (source === WIDGET_SOURCE.PRODUCT_SOURCE) {
+        requestBody.includeRecommendationProducts = true;
+      } else if (source === WIDGET_SOURCE.ROLE_SOURCE) {
+        requestBody.includeRecommendationRoles = true;
+      }
+
+      // Fetch filterable data with POST request
+      const response = await RestAdapter.post({
+        url: `${this.esBaseUrl}/categories`,
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(requestBody),
+      });
+
+      const data = JSON.parse(response as string);
+
+      let allItems: any[] = [];
+
+      // Determine which array to use based on source
+      if (source === WIDGET_SOURCE.CATALOG_SOURCE) {
+        allItems = data.catalogInfo || [];
+      } else if (source === WIDGET_SOURCE.PRODUCT_SOURCE) {
+        allItems = data.recommendationProducts || [];
+      } else if (source === WIDGET_SOURCE.ROLE_SOURCE) {
+        allItems = data.recommendationRoles || [];
+      }
+
+      // Filter by sourceIds if provided
+      let filteredItems = allItems;
+      if (sourceIds && sourceIds.length > 0) {
+        if (source === WIDGET_SOURCE.PRODUCT_SOURCE) {
+          const prefixedIds = sourceIds.map((id: string) => `recommendationProduct:${id}`);
+          filteredItems = allItems.filter(item => prefixedIds.includes(item.id));
+        } else if (source === WIDGET_SOURCE.ROLE_SOURCE) {
+          const prefixedIds = sourceIds.map((id: string) => `recommendationRole:${id}`);
+          filteredItems = allItems.filter(item => prefixedIds.includes(item.id));
+        } else if (source === WIDGET_SOURCE.CATALOG_SOURCE) {
+          filteredItems = allItems.filter(item => sourceIds.includes(item.id));
+        }
+      }
+
+      // Transform to minimal structure matching widget expectations
+      const categories = filteredItems.map(item => ({
+        id: item.id,
+        name: item.name,
+        attributes: {
+          name: item.name,
+          ...(item.imageUrl && { imageUrl: item.imageUrl }),
+        },
+      })) as any[];
+
+      return {
+        categories,
+        next: '', // No pagination in ES - all data returned at once
+        meta: {},
+      };
+    } catch (error) {
+      console.error('Error fetching category data from ES:', error);
+      return {
+        categories: [],
+        next: '',
+        meta: {},
+      };
+    }
   }
 }
 

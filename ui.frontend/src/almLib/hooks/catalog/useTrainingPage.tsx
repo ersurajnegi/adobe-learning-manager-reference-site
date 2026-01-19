@@ -65,9 +65,13 @@ import { IRestAdapterAjaxOptions, QueryParams, RestAdapter } from '../../utils/r
 import { GetTranslation, getPreferredLocalizedMetadata } from '../../utils/translationService';
 import { findPrimaryEnrolledInstance } from './useTrainingPageHelper';
 import { useUserContext } from '../../contextProviders/userContextProvider';
-import { fetchCourseInstanceMapping, getTraining } from '../../utils/lo-utils';
-
-import { determineLoType, getErrorMessage } from '../../utils/lo-utils';
+import {
+  determineLoType,
+  fetchCourseInstanceMapping,
+  getErrorMessage,
+  getTraining,
+  getTrainingFromOfflineCache,
+} from '../../utils/lo-utils';
 import {
   clearBreadcrumbPathDetails,
   getBreadcrumbPath,
@@ -140,10 +144,10 @@ export const useTrainingPage = (
   }>({}); // For flex lp instance mapping
   const [selectedLoList, setSelectedLoList] = useState({} as any);
   const dispatch = useDispatch();
-  
+
   const isOnline = useSelector((state: State) => state.appState.isOnline);
   const offlineTrainings = useSelector((state: State) => state.catalog.offlineTrainings);
-  
+
   const isCertification =
     training?.loType === CERTIFICATION || trainingId.includes('certification');
   const isCourse = training?.loType === COURSE;
@@ -191,40 +195,28 @@ export const useTrainingPage = (
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [training]);
-
-  const tryUseOfflineCache = (): boolean => {
-    if (!isOnline && offlineTrainings && offlineTrainings.length > 0) {
-      const cachedTraining = offlineTrainings.find(
-        (item: PrimeLearningObject) => item.id === trainingId
-      );
-      
-      if (cachedTraining) {
-        const cachedInstance = filterTrainingInstance(cachedTraining, instanceId);
-        let courseInstanceMap = {};
-        if (cachedTraining.loType !== COURSE && !cachedTraining.enrollment) {
-          fetchCourseInstanceMapping(cachedTraining, cachedInstance.id, courseInstanceMap);
-        }
-        setCurrentState({
-          trainingInstance: cachedInstance,
-          isPreviewEnabled: false,
-          isFlexLPValidationEnabled: false,
-          isLoading: false,
-          errorCode: '',
-          courseInstanceMap,
-        });
-        return true;
-      }
-    }
-    return false;
-  };
-
   useEffect(() => {
     if (!trainingId) return;
     const getTrainingInstance = async () => {
       const loType = determineLoType(trainingId);
-      
-      if (tryUseOfflineCache()) return;
-      
+      const offlineCacheTraining = getTrainingFromOfflineCache(
+        isOnline,
+        offlineTrainings,
+        trainingId,
+        instanceId
+      );
+
+      if (offlineCacheTraining) {
+        setCurrentState({
+          trainingInstance: offlineCacheTraining.cachedInstance,
+          isPreviewEnabled: false,
+          isFlexLPValidationEnabled: false,
+          isLoading: false,
+          errorCode: '',
+          courseInstanceMap: offlineCacheTraining.courseInstanceMap,
+        });
+        return;
+      }
       try {
         let queryParam: QueryParams = {};
         queryParam['include'] = params.include || DEFAULT_INCLUDE_LO_OVERVIEW;
@@ -275,8 +267,9 @@ export const useTrainingPage = (
 
   useEffect(() => {
     const getSummary = async () => {
-      if (!isOnline) return;
-      
+      if (!isOnline) {
+        return;
+      }
       const response = await APIServiceInstance.getTrainingInstanceSummary(
         trainingInstance.learningObject.id,
         trainingInstance.id
@@ -798,7 +791,7 @@ export const useTrainingPage = (
       try {
         await RestAdapter.ajax({
           url: `${baseApiUrl}learningObjects/${loId}/resources/${loResourceId.id}/note/${note.id}`,
-          method: 'PATCH',  
+          method: 'PATCH',
           body: JSON.stringify(body),
           headers: headers,
         });
@@ -954,12 +947,20 @@ export const useTrainingPage = (
 
   // Check if training is not completed (via normal or alternate completion)
   const shouldFetchSourceAlternateLOs = useMemo(() => {
-    return isAccAltCompletionEnabled(account) && !training?.isAlternateComplete && training?.enrollment?.state !== COMPLETED;
+    return (
+      isAccAltCompletionEnabled(account) &&
+      !training?.isAlternateComplete &&
+      training?.enrollment?.state !== COMPLETED
+    );
   }, [training?.isAlternateComplete, training?.enrollment?.state]);
 
   // Check if training should show alternate completion banner
   const shouldShowAlternateCompletionBanner = useMemo(() => {
-    return isAccAltCompletionEnabled(account) && training?.enrollment?.state !== COMPLETED && training?.isAlternateComplete;
+    return (
+      isAccAltCompletionEnabled(account) &&
+      training?.enrollment?.state !== COMPLETED &&
+      training?.isAlternateComplete
+    );
   }, [training?.enrollment, training?.isAlternateComplete]);
 
   // Extract alternate LO data only when alternate completion is true
@@ -1157,7 +1158,6 @@ export const useTrainingPage = (
   useEffect(() => {
     isCourse && getIfCourseIsEnrollable();
   }, [trainingId, isCourse]);
-
 
   const setEnrollmentMetaForGuest = useCallback(() => {
     setIsCourseEnrollable(true);

@@ -499,12 +499,8 @@ class ESCustomHooks implements ICustomHooks {
 
       // Transform to minimal structure matching widget expectations
       const categories = filteredItems.map(item => ({
-        id: item.id,
-        name: item.name,
-        attributes: {
-          name: item.name,
-          ...(item.imageUrl && { imageUrl: item.imageUrl }),
-        },
+        ...item,
+        ...(item.contentImageUrl && { imageUrl: item.contentImageUrl }),
       })) as any[];
 
       return {

@@ -1,0 +1,186 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`PrimeCommunityBoardFilters Snapshot Tests should match snapshot with custom selected skill 1`] = `
+<div
+  class="primeBoardOptionsWrapper"
+>
+  <div
+    class="primeBoardFilters"
+  >
+    <div
+      data-testid="prime-dropdown"
+    >
+      <div
+        data-testid="dropdown-label"
+      />
+      <div
+        data-testid="selected-option"
+      >
+        TypeScript
+      </div>
+      <div
+        data-testid="option-list"
+      >
+        <button>
+          JavaScript
+        </button>
+        <button>
+          Python
+        </button>
+        <button>
+          React
+        </button>
+        <button>
+          TypeScript
+        </button>
+      </div>
+    </div>
+    <div
+      data-testid="prime-dropdown"
+    >
+      <div
+        data-testid="dropdown-label"
+      >
+        Sort by
+      </div>
+      <div
+        data-testid="selected-option"
+      >
+        Date Updated
+      </div>
+      <div
+        data-testid="option-list"
+      >
+        <button>
+          Date Created
+        </button>
+        <button>
+          Date Updated
+        </button>
+        <button>
+          Name
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`PrimeCommunityBoardFilters Snapshot Tests should match snapshot with skills 1`] = `
+<div
+  class="primeBoardOptionsWrapper"
+>
+  <div
+    class="primeBoardFilters"
+  >
+    <div
+      data-testid="prime-dropdown"
+    >
+      <div
+        data-testid="dropdown-label"
+      />
+      <div
+        data-testid="selected-option"
+      >
+        JavaScript
+      </div>
+      <div
+        data-testid="option-list"
+      >
+        <button>
+          JavaScript
+        </button>
+        <button>
+          Python
+        </button>
+        <button>
+          React
+        </button>
+        <button>
+          TypeScript
+        </button>
+      </div>
+    </div>
+    <div
+      data-testid="prime-dropdown"
+    >
+      <div
+        data-testid="dropdown-label"
+      >
+        Sort by
+      </div>
+      <div
+        data-testid="selected-option"
+      >
+        Date Updated
+      </div>
+      <div
+        data-testid="option-list"
+      >
+        <button>
+          Date Created
+        </button>
+        <button>
+          Date Updated
+        </button>
+        <button>
+          Name
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`PrimeCommunityBoardFilters Snapshot Tests should match snapshot without skills 1`] = `
+<div
+  class="primeBoardOptionsWrapper"
+>
+  <div
+    class="primeBoardFilters"
+  >
+    <div
+      data-testid="prime-dropdown"
+    >
+      <div
+        data-testid="dropdown-label"
+      />
+      <div
+        data-testid="selected-option"
+      >
+        JavaScript
+      </div>
+      <div
+        data-testid="option-list"
+      />
+    </div>
+    <div
+      data-testid="prime-dropdown"
+    >
+      <div
+        data-testid="dropdown-label"
+      >
+        Sort by
+      </div>
+      <div
+        data-testid="selected-option"
+      >
+        Date Updated
+      </div>
+      <div
+        data-testid="option-list"
+      >
+        <button>
+          Date Created
+        </button>
+        <button>
+          Date Updated
+        </button>
+        <button>
+          Name
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+`;

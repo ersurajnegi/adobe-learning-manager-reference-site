@@ -1,0 +1,45 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`ALMBrowseCatalog Snapshot Tests should match snapshot with different index 1`] = `
+<button
+  aria-label="JavaScript Fundamentals"
+  class="card hasImage"
+  data-automationid="JavaScript Fundamentals"
+  style="background-image: url(https://example.com/catalog-image.jpg);"
+>
+  <span
+    class="textContainer"
+  >
+    JavaScript Fundamentals
+  </span>
+</button>
+`;
+
+exports[`ALMBrowseCatalog Snapshot Tests should match snapshot with image 1`] = `
+<button
+  aria-label="JavaScript Fundamentals"
+  class="card hasImage"
+  data-automationid="JavaScript Fundamentals"
+  style="background-image: url(https://example.com/catalog-image.jpg);"
+>
+  <span
+    class="textContainer"
+  >
+    JavaScript Fundamentals
+  </span>
+</button>
+`;
+
+exports[`ALMBrowseCatalog Snapshot Tests should match snapshot without image 1`] = `
+<button
+  aria-label="JavaScript Fundamentals"
+  class="card "
+  data-automationid="JavaScript Fundamentals"
+>
+  <span
+    class="textContainer"
+  >
+    JavaScript Fundamentals
+  </span>
+</button>
+`;

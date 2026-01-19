@@ -1,0 +1,33 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`StarRatingSubmitDialog Snapshot Tests should match snapshot for default state 1`] = `
+<div
+  aria-atomic="false"
+  aria-live="polite"
+  aria-relevant="additions"
+  class="srOnly"
+  role="region"
+/>
+`;
+
+exports[`StarRatingSubmitDialog Snapshot Tests should match snapshot for learning program type 1`] = `
+<div
+  aria-atomic="false"
+  aria-live="polite"
+  aria-relevant="additions"
+  class="srOnly"
+  role="region"
+/>
+`;
+
+exports[`StarRatingSubmitDialog Snapshot Tests should match snapshot for success state 1`] = `
+<div
+  aria-atomic="false"
+  aria-live="polite"
+  aria-relevant="additions"
+  class="srOnly"
+  role="region"
+>
+  Rating submitted successfully
+</div>
+`;

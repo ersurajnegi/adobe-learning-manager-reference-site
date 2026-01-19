@@ -1,0 +1,312 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`PrimeInstanceCardMobile Snapshot Tests should match snapshot with basic props 1`] = `
+<div
+  class="_t8qIa_spectrum kDKRXa_spectrum kDKRXa_i18nFontFamily EV5Q3q_spectrum--lightest _1DrGeG_spectrum--large XhWg9q_spectrum XhWg9q_spectrum--dark XhWg9q_spectrum--darkest XhWg9q_spectrum--large XhWg9q_spectrum--light XhWg9q_spectrum--lightest XhWg9q_spectrum--medium"
+  dir="ltr"
+  lang="en-US"
+  style="isolation: isolate; color-scheme: light;"
+>
+  <div
+    style="border-radius: var(--spectrum-alias-border-radius-large); width: 400px; border-style: solid; box-sizing: border-box;"
+  >
+    <div
+      class="vi3c6W_flex"
+      style="height: 100%; flex-direction: column;"
+    >
+      <h3
+        style="color: rgb(20, 115, 230); margin-top: 0px;"
+      />
+      <div
+        class="vi3c6W_flex"
+        style="flex-direction: column; gap: var(--spectrum-global-dimension-size-25, var(--spectrum-alias-size-25));"
+      >
+        <span
+          role="none"
+        />
+        <div
+          class="vi3c6W_flex"
+          style="flex-direction: row;"
+        >
+          <span
+            role="none"
+          />
+        </div>
+        <div
+          class="vi3c6W_flex"
+          style="flex-direction: row;"
+        >
+          <span
+            role="none"
+          />
+        </div>
+        
+      </div>
+      <div
+        class="vi3c6W_flex"
+        style="flex-direction: column; gap: var(--spectrum-global-dimension-size-100, var(--spectrum-alias-size-100));"
+      >
+        <hr
+          class="VXVB8W_spectrum-Rule VXVB8W_spectrum-Rule--small VXVB8W_spectrum-Rule--horizontal"
+        />
+      </div>
+      <div
+        class="vi3c6W_flex"
+        style="flex: 1; flex-direction: row; justify-content: space-between; align-items: self-end; gap: var(--spectrum-global-dimension-size-100, var(--spectrum-alias-size-100));"
+      >
+        <button
+          class="o7Xu8a_spectrum-Button o7Xu8a_spectrum-BaseButton o7Xu8a_i18nFontFamily o7Xu8a_spectrum-FocusRing o7Xu8a_spectrum-FocusRing-ring almButton secondary buttonLabel"
+          data-automationid="component:instance-details-list:::selectInstance:::Test Instance"
+          data-react-aria-pressable="true"
+          data-style="outline"
+          data-variant="accent"
+          id="react-aria-185"
+          style="border-radius: 50px; width: 50%;"
+          tabindex="0"
+          type="button"
+        >
+          <span
+            class="o7Xu8a_spectrum-Button-label"
+            id="react-aria-187"
+            role="none"
+          >
+            Select
+          </span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`PrimeInstanceCardMobile Snapshot Tests should match snapshot with full props 1`] = `
+<div
+  class="_t8qIa_spectrum kDKRXa_spectrum kDKRXa_i18nFontFamily EV5Q3q_spectrum--lightest _1DrGeG_spectrum--large XhWg9q_spectrum XhWg9q_spectrum--dark XhWg9q_spectrum--darkest XhWg9q_spectrum--large XhWg9q_spectrum--light XhWg9q_spectrum--lightest XhWg9q_spectrum--medium"
+  dir="ltr"
+  lang="en-US"
+  style="isolation: isolate; color-scheme: light;"
+>
+  <div
+    style="border-radius: var(--spectrum-alias-border-radius-large); width: 400px; border-style: solid; box-sizing: border-box;"
+  >
+    <div
+      class="vi3c6W_flex"
+      style="height: 100%; flex-direction: column;"
+    >
+      <h3
+        style="color: rgb(20, 115, 230); margin-top: 0px;"
+      />
+      <div
+        class="vi3c6W_flex"
+        style="flex-direction: column; gap: var(--spectrum-global-dimension-size-25, var(--spectrum-alias-size-25));"
+      >
+        <span
+          role="none"
+        />
+        <div
+          class="vi3c6W_flex"
+          style="flex-direction: row;"
+        >
+          <span
+            role="none"
+          />
+        </div>
+        <div
+          class="vi3c6W_flex"
+          style="flex-direction: row;"
+        >
+          <span
+            role="none"
+          >
+            <span
+              style="font-weight: bold;"
+            >
+              Instructors
+              : 
+            </span>
+            John Doe
+          </span>
+        </div>
+        <div
+          class="progressContainer"
+        >
+          <div
+            aria-valuemax="100"
+            aria-valuemin="0"
+            aria-valuenow="50"
+            aria-valuetext="50%"
+            class="yaf-qa_spectrum-BarLoader spectrum-BarLoader--large progressBar"
+            id="react-aria-189"
+            role="progressbar"
+            style="min-width: -moz-fit-content;"
+          >
+            <div
+              class="yaf-qa_spectrum-BarLoader-track"
+            >
+              <div
+                class="yaf-qa_spectrum-BarLoader-fill"
+                style="width: 50%;"
+              />
+            </div>
+          </div>
+          <span
+            class="completed progressPercentLabel"
+          >
+            50% complete
+          </span>
+        </div>
+      </div>
+      <div
+        class="vi3c6W_flex"
+        style="flex-direction: column; gap: var(--spectrum-global-dimension-size-100, var(--spectrum-alias-size-100));"
+      >
+        <hr
+          class="VXVB8W_spectrum-Rule VXVB8W_spectrum-Rule--small VXVB8W_spectrum-Rule--horizontal"
+        />
+        <div
+          class="vi3c6W_flex"
+          style="flex-direction: row; justify-content: space-between; align-items: center;"
+        >
+          <span
+            role="none"
+          >
+            <span>
+              Starts On
+            </span>
+          </span>
+          <span
+            role="none"
+          >
+            <span
+              style="font-weight: bold;"
+            >
+              12/31/2024
+               
+              (10:00 AM)
+            </span>
+          </span>
+        </div>
+        <div
+          class="vi3c6W_flex"
+          style="flex-direction: row; justify-content: flex-end; align-items: center;"
+        >
+          <span
+            role="none"
+          >
+            <span
+              class="timezoneDisplay"
+              title="PST"
+            >
+              PST
+            </span>
+          </span>
+        </div>
+        <hr
+          class="VXVB8W_spectrum-Rule VXVB8W_spectrum-Rule--small VXVB8W_spectrum-Rule--horizontal"
+        />
+        <div
+          class="vi3c6W_flex"
+          style="flex-direction: row; justify-content: space-between; align-items: center;"
+        >
+          <span
+            role="none"
+          >
+            <span>
+              Complete By
+            </span>
+          </span>
+          <span
+            role="none"
+          >
+            <span
+              style="font-weight: bold;"
+            >
+              12/31/2024
+               
+              (10:00 AM)
+            </span>
+          </span>
+        </div>
+        <hr
+          class="VXVB8W_spectrum-Rule VXVB8W_spectrum-Rule--small VXVB8W_spectrum-Rule--horizontal"
+        />
+        <div
+          class="vi3c6W_flex"
+          style="flex-direction: row; justify-content: space-between; align-items: center;"
+        >
+          <span
+            role="none"
+          >
+            <span>
+              Location(s)
+            </span>
+          </span>
+          <span
+            role="none"
+          >
+            <span>
+              <span
+                style="font-weight: bold;"
+              >
+                New York
+              </span>
+            </span>
+          </span>
+        </div>
+        <hr
+          class="VXVB8W_spectrum-Rule VXVB8W_spectrum-Rule--small VXVB8W_spectrum-Rule--horizontal"
+        />
+        <div
+          class="vi3c6W_flex"
+          style="flex-direction: row; justify-content: space-between; align-items: center;"
+        >
+          <span
+            role="none"
+          >
+            <span>
+              Price
+            </span>
+          </span>
+          <span
+            role="none"
+          >
+            <span>
+              $99
+            </span>
+          </span>
+        </div>
+        <hr
+          class="VXVB8W_spectrum-Rule VXVB8W_spectrum-Rule--small VXVB8W_spectrum-Rule--horizontal"
+        />
+      </div>
+      <div
+        class="vi3c6W_flex"
+        style="flex: 1; flex-direction: row; justify-content: space-between; align-items: self-end; gap: var(--spectrum-global-dimension-size-100, var(--spectrum-alias-size-100));"
+      >
+        <button
+          class="o7Xu8a_spectrum-Button o7Xu8a_spectrum-BaseButton o7Xu8a_i18nFontFamily o7Xu8a_spectrum-FocusRing o7Xu8a_spectrum-FocusRing-ring almButton secondary buttonLabel"
+          data-automationid="component:instance-details-list:::selectInstance:::Test Instance"
+          data-react-aria-pressable="true"
+          data-style="outline"
+          data-variant="accent"
+          id="react-aria-191"
+          style="border-radius: 50px; width: 50%;"
+          tabindex="0"
+          type="button"
+        >
+          <span
+            class="o7Xu8a_spectrum-Button-label"
+            id="react-aria-193"
+            role="none"
+          >
+            Select
+          </span>
+        </button>
+        <a
+          class="extensionLabel"
+        />
+      </div>
+    </div>
+  </div>
+</div>
+`;

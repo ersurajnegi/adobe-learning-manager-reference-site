@@ -1,0 +1,86 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`PrimeNotificationContainer Snapshot Tests should match snapshot for closed state 1`] = `
+<div
+  data-testid="error-boundary"
+>
+  <div
+    class="notificationDropdown"
+  >
+    <button
+      class="notificationBellIcon"
+      id="userNotificationIcon"
+      title="User Notifications"
+      type="button"
+    >
+      <svg
+        data-testid="bell-icon"
+      >
+        Bell
+      </svg>
+      <div
+        class="notificationCountStyle"
+      >
+        3
+      </div>
+    </button>
+  </div>
+</div>
+`;
+
+exports[`PrimeNotificationContainer Snapshot Tests should match snapshot for open state 1`] = `
+<div
+  data-testid="error-boundary"
+>
+  <div
+    class="notificationDropdown"
+  >
+    <button
+      class="notificationBellIcon"
+      id="userNotificationIcon"
+      title="User Notifications"
+      type="button"
+    >
+      <svg
+        data-testid="bell-icon"
+      >
+        Bell
+      </svg>
+      <div
+        class="notificationCountStyle"
+      >
+        3
+      </div>
+    </button>
+    <div
+      data-testid="notification-list"
+    >
+      Notifications: 
+      3
+    </div>
+  </div>
+</div>
+`;
+
+exports[`PrimeNotificationContainer Snapshot Tests should match snapshot with zero unread count 1`] = `
+<div
+  data-testid="error-boundary"
+>
+  <div
+    class="notificationDropdown"
+  >
+    <button
+      class="notificationBellIcon"
+      id="userNotificationIcon"
+      title="User Notifications"
+      type="button"
+    >
+      <svg
+        data-testid="bell-icon"
+      >
+        Bell
+      </svg>
+    </button>
+  </div>
+</div>
+`;

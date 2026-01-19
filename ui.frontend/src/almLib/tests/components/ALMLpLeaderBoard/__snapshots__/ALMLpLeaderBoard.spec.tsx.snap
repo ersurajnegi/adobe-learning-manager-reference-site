@@ -1,0 +1,402 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`PrimeLoLeaderBoard Snapshot Tests should match snapshot when collapsed 1`] = `
+<div
+  class="borderContainer paddingSeperatorForBorderContainer"
+  data-automationid="leaderboard-container"
+>
+  <div
+    class="leaderBoardTextContainer"
+  >
+    <div
+      class="leaderBoardText"
+      data-automationid="leaderboard-text"
+    >
+      alm.lp.leaderboard
+    </div>
+    <button
+      class="chevron"
+      data-automationid="toggleShowHide"
+    >
+      <svg
+        aria-hidden="true"
+        class="wBx8DG_spectrum-Icon wBx8DG_spectrum-Icon--sizeS"
+        focusable="false"
+        role="img"
+        viewBox="0 0 36 36"
+      >
+        <path
+          d="M8,14.02a2,2,0,0,1,3.411-1.411l6.578,6.572,6.578-6.572a2,2,0,0,1,2.874,2.773l-.049.049L19.4,23.415a2,2,0,0,1-2.825,0h0L8.586,15.432A1.989,1.989,0,0,1,8,14.02Z"
+          fill-rule="evenodd"
+        />
+      </svg>
+    </button>
+  </div>
+</div>
+`;
+
+exports[`PrimeLoLeaderBoard Snapshot Tests should match snapshot when expanded 1`] = `
+<div
+  class="borderContainer paddingSeperatorForBorderContainer"
+  data-automationid="leaderboard-container"
+>
+  <div
+    class="leaderBoardTextContainer"
+  >
+    <div
+      class="leaderBoardText"
+      data-automationid="leaderboard-text"
+    >
+      alm.lp.leaderboard
+    </div>
+    <button
+      class="chevron"
+      data-automationid="toggleShowHide"
+    >
+      <svg
+        aria-hidden="true"
+        class="wBx8DG_spectrum-Icon wBx8DG_spectrum-Icon--sizeS"
+        focusable="false"
+        role="img"
+        viewBox="0 0 36 36"
+      >
+        <path
+          d="M28,21.98a2,2,0,0,1-3.411,1.411l-6.578-6.572-6.578,6.572a2,2,0,0,1-2.874-2.773l.049-.049L16.6,12.585a2,2,0,0,1,2.825,0h0l7.989,7.983A1.989,1.989,0,0,1,28,21.98Z"
+          fill-rule="evenodd"
+        />
+      </svg>
+    </button>
+  </div>
+  <div>
+    <div
+      class="seperator"
+    />
+    <div>
+      <div
+        data-testid="leaderboard-item-Leader 1"
+      >
+        <span>
+          Leader 1
+        </span>
+        <span>
+          500
+           points
+        </span>
+        <span>
+          Rank: 
+          1
+        </span>
+      </div>
+      <div
+        class="seperator"
+      />
+    </div>
+    <div>
+      <div
+        data-testid="leaderboard-item-Leader 2"
+      >
+        <span>
+          Leader 2
+        </span>
+        <span>
+          400
+           points
+        </span>
+        <span>
+          Rank: 
+          2
+        </span>
+      </div>
+      <div
+        class="seperator"
+      />
+    </div>
+    <div>
+      <div
+        data-testid="leaderboard-item-Leader 3"
+      >
+        <span>
+          Leader 3
+        </span>
+        <span>
+          300
+           points
+        </span>
+        <span>
+          Rank: 
+          3
+        </span>
+      </div>
+      <div
+        class="seperator"
+      />
+    </div>
+    <div>
+      <div
+        data-testid="leaderboard-item-Leader 4"
+      >
+        <span>
+          Leader 4
+        </span>
+        <span>
+          200
+           points
+        </span>
+        <span>
+          Rank: 
+          4
+        </span>
+      </div>
+      <div
+        class="seperator"
+      />
+    </div>
+    <div>
+      <div
+        data-testid="leaderboard-item-alm.leaderboard.text.you"
+      >
+        <span>
+          alm.leaderboard.text.you
+        </span>
+        <span>
+          100
+           points
+        </span>
+        <span>
+          Rank: 
+          5
+        </span>
+      </div>
+    </div>
+    <div
+      class="seperator"
+    />
+  </div>
+  <div>
+    <div
+      class="leaderBoardTextContainer"
+    >
+      <div
+        class="ruleAndSeeAllText"
+      >
+        alm.leaderboard.rules
+      </div>
+      <div
+        class="ruleAndSeeAllText"
+      >
+        text.viewAll
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`PrimeLoLeaderBoard Snapshot Tests should match snapshot with modal open 1`] = `
+<div
+  class="borderContainer paddingSeperatorForBorderContainer"
+  data-automationid="leaderboard-container"
+>
+  <div
+    class="leaderBoardTextContainer"
+  >
+    <div
+      class="leaderBoardText"
+      data-automationid="leaderboard-text"
+    >
+      alm.lp.leaderboard
+    </div>
+    <button
+      class="chevron"
+      data-automationid="toggleShowHide"
+    >
+      <svg
+        aria-hidden="true"
+        class="wBx8DG_spectrum-Icon wBx8DG_spectrum-Icon--sizeS"
+        focusable="false"
+        role="img"
+        viewBox="0 0 36 36"
+      >
+        <path
+          d="M28,21.98a2,2,0,0,1-3.411,1.411l-6.578-6.572-6.578,6.572a2,2,0,0,1-2.874-2.773l.049-.049L16.6,12.585a2,2,0,0,1,2.825,0h0l7.989,7.983A1.989,1.989,0,0,1,28,21.98Z"
+          fill-rule="evenodd"
+        />
+      </svg>
+    </button>
+  </div>
+  <div>
+    <div
+      class="seperator"
+    />
+    <div>
+      <div
+        data-testid="leaderboard-item-Leader 1"
+      >
+        <span>
+          Leader 1
+        </span>
+        <span>
+          500
+           points
+        </span>
+        <span>
+          Rank: 
+          1
+        </span>
+      </div>
+      <div
+        class="seperator"
+      />
+    </div>
+    <div>
+      <div
+        data-testid="leaderboard-item-Leader 2"
+      >
+        <span>
+          Leader 2
+        </span>
+        <span>
+          400
+           points
+        </span>
+        <span>
+          Rank: 
+          2
+        </span>
+      </div>
+      <div
+        class="seperator"
+      />
+    </div>
+    <div>
+      <div
+        data-testid="leaderboard-item-Leader 3"
+      >
+        <span>
+          Leader 3
+        </span>
+        <span>
+          300
+           points
+        </span>
+        <span>
+          Rank: 
+          3
+        </span>
+      </div>
+      <div
+        class="seperator"
+      />
+    </div>
+    <div>
+      <div
+        data-testid="leaderboard-item-Leader 4"
+      >
+        <span>
+          Leader 4
+        </span>
+        <span>
+          200
+           points
+        </span>
+        <span>
+          Rank: 
+          4
+        </span>
+      </div>
+      <div
+        class="seperator"
+      />
+    </div>
+    <div>
+      <div
+        data-testid="leaderboard-item-alm.leaderboard.text.you"
+      >
+        <span>
+          alm.leaderboard.text.you
+        </span>
+        <span>
+          100
+           points
+        </span>
+        <span>
+          Rank: 
+          5
+        </span>
+      </div>
+    </div>
+    <div
+      class="seperator"
+    />
+  </div>
+  <div>
+    <div
+      class="leaderBoardTextContainer"
+    >
+      <div
+        class="ruleAndSeeAllText"
+      >
+        alm.leaderboard.rules
+      </div>
+      <div
+        class="ruleAndSeeAllText"
+      >
+        text.viewAll
+      </div>
+    </div>
+  </div>
+  <div
+    data-testid="modal"
+  >
+    <div>
+      alm.leaderboard.rules
+    </div>
+    <div>
+      <div
+        class="ruleItem"
+      >
+        <div
+          class="ruleHeader"
+        >
+          lpi.earlyCompletion.title
+        </div>
+        <div
+          class="ruleDetails"
+        >
+          lpi.earlyCompletion.text-{"count":3,"points":50}
+        </div>
+      </div>
+      <div
+        class="ruleItem"
+      >
+        <div
+          class="ruleHeader"
+        >
+          lpi.betterResults.title
+        </div>
+        <div
+          class="ruleDetails"
+        >
+          lpi.betterResults.text-{"count":5,"points":30}
+        </div>
+      </div>
+      <div
+        class="ruleItem"
+      >
+        <div
+          class="ruleHeader"
+        >
+          lpi.additionalLearning.title
+        </div>
+        <div
+          class="ruleDetails"
+        >
+          lpi.additionalLearning.text-{"count":10,"points":100}
+        </div>
+      </div>
+    </div>
+    <button>
+      Close
+    </button>
+  </div>
+</div>
+`;

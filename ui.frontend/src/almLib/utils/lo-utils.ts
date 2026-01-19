@@ -42,6 +42,7 @@ import { arePrerequisitesEnforcedAndCompleted } from './overview';
 import { GetFormattedDate } from './dateTime';
 import {
   filterLoReourcesBasedOnResourceType,
+  filterTrainingInstance,
   getTrainingUrl,
   isValidSubLoForFlexLpToLaunch,
 } from './hooks';
@@ -454,7 +455,10 @@ export function shouldShowContinueButton(
   }
 }
 
-export function areAllMandatoryCoursesCompleted(training: PrimeLearningObject, account: PrimeAccount) {
+export function areAllMandatoryCoursesCompleted(
+  training: PrimeLearningObject,
+  account: PrimeAccount
+) {
   if (!training.modulesMandatory || !training.subLOs) {
     return true;
   }
@@ -734,7 +738,10 @@ export const fetchCourseInstanceMapping = async (
   courseInstanceMap: { [key: string]: string } = {}
 ) => {
   try {
-    const parsedResponse = await APIServiceInstance.fetchCourseInstanceMapping(training, trainingInstanceId);
+    const parsedResponse = await APIServiceInstance.fetchCourseInstanceMapping(
+      training,
+      trainingInstanceId
+    );
 
     if (parsedResponse) {
       const subLoInstances = parsedResponse?.learningObjectInstance?.subLoInstances;
@@ -785,4 +792,31 @@ export const getTrainingTypeLabel = (loType: string | undefined): string => {
     default:
       return '';
   }
+};
+export interface OfflineCacheResult {
+  cachedInstance: PrimeLearningObjectInstance;
+  courseInstanceMap: { [key: string]: string };
+}
+
+export const getTrainingFromOfflineCache = (
+  isOnline: boolean,
+  offlineTrainings: PrimeLearningObject[] | null | undefined,
+  trainingId: string,
+  instanceId: string
+): OfflineCacheResult | null => {
+  if (!isOnline && offlineTrainings && offlineTrainings.length > 0) {
+    const cachedTraining = offlineTrainings.find(
+      (item: PrimeLearningObject) => item.id === trainingId
+    );
+
+    if (cachedTraining) {
+      const cachedInstance = filterTrainingInstance(cachedTraining, instanceId);
+      const courseInstanceMap: { [key: string]: string } = {};
+      if (cachedTraining.loType !== COURSE && !cachedTraining.enrollment) {
+        fetchCourseInstanceMapping(cachedTraining, cachedInstance.id, courseInstanceMap);
+      }
+      return { cachedInstance, courseInstanceMap };
+    }
+  }
+  return null;
 };

@@ -1959,7 +1959,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     if (isPrimeUserLoggedIn && !checkIsEnrolled(training.enrollment) && queryParams?.action) {
       updateURLParams({ action: '' });
       const action = queryParams.action;
-      switch (action) {
+      switch (action.toUpperCase()) {
         case PREVIEW:
           playerHandler();
           break;

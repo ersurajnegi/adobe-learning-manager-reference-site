@@ -16,32 +16,9 @@ import {
   PrimeAccount,
   PrimeLearningObject,
 } from '../../../models/PrimeModels';
-import { COMPLETED, JOBAID, LEARNING_PROGRAM, OTHER } from '../../../utils/constants';
-import { modifyTimeDDMMYY } from '../../../utils/dateTime';
-import { getALMObject, isAccAltCompletionEnabled, navigateToLogin, redirectToLoginAndAbort } from '../../../utils/global';
-import { getFormattedPrice } from '../../../utils/price';
-import {
-  GetTranslation,
-  GetTranslationReplaced,
-  GetTranslationsReplaced,
-  formatMap,
-} from '../../../utils/translationService';
-import { canAddSnippet, getTrainingLink } from '../../../utils/lo-utils';
-import { splitStringIntoArray } from '../../../utils/catalog';
+import { JOBAID } from '../../../utils/constants';
+import { getTrainingLink } from '../../../utils/lo-utils';
 import { ALMEffectivenessDialog } from '../../Common/ALMEffectivenessDialog';
-import { 
-  ADD_ICON, 
-  DOWNLOAD_ICON_WITHOUT_CIRCLE, 
-  REMOVE_ICON, 
-  ALTERNATE_COMPLETION_ICON, 
-  STANDARD_COMPLETION_ICON 
-} from '../../../utils/inline_svg';
-import { useJobAids } from '../../../hooks/useJobAids';
-import { downloadFile } from '../../../utils/widgets/utils';
-import { useAlert } from '../../../common/Alert/useAlert';
-import { AlertType } from '../../../common/Alert/AlertDialog';
-import { useRatingsTemplate } from '../../../utils/hooks';
-import { canShowPrice } from '../PrimeTrainingCardV2/PrimeTrainingCardV2.helper';
 import { useDeviceTypeContext } from '../../../contextProviders/DeviceContextProvider';
 import {
   TrainingThumbnail,
@@ -127,7 +104,7 @@ const PrimeTrainingList: React.FC<PrimeTrainingListProps> = ({
       return <TrainingMetadata enrollment={enrollment} dueDate={dueDate} name={name} />;
     }
 
-    if (type === JOBAID) {
+    if (type === JOBAID && !guest) {
       return (
         <JobAidActions
           isEnrolled={!!enrollment}

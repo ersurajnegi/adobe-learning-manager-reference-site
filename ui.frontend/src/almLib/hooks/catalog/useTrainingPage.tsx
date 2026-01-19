@@ -12,7 +12,8 @@ governing permissions and limitations under the License.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
+import { State } from '../../store/state';
 import { AlertType } from '../../common/Alert/AlertDialog';
 import { useAlert } from '../../common/Alert/useAlert';
 import APIServiceInstance from '../../common/APIService';
@@ -139,6 +140,10 @@ export const useTrainingPage = (
   }>({}); // For flex lp instance mapping
   const [selectedLoList, setSelectedLoList] = useState({} as any);
   const dispatch = useDispatch();
+  
+  const isOnline = useSelector((state: State) => state.appState.isOnline);
+  const offlineTrainings = useSelector((state: State) => state.catalog.offlineTrainings);
+  
   const isCertification =
     training?.loType === CERTIFICATION || trainingId.includes('certification');
   const isCourse = training?.loType === COURSE;
@@ -187,10 +192,39 @@ export const useTrainingPage = (
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [training]);
 
+  const tryUseOfflineCache = (): boolean => {
+    if (!isOnline && offlineTrainings && offlineTrainings.length > 0) {
+      const cachedTraining = offlineTrainings.find(
+        (item: PrimeLearningObject) => item.id === trainingId
+      );
+      
+      if (cachedTraining) {
+        const cachedInstance = filterTrainingInstance(cachedTraining, instanceId);
+        let courseInstanceMap = {};
+        if (cachedTraining.loType !== COURSE && !cachedTraining.enrollment) {
+          fetchCourseInstanceMapping(cachedTraining, cachedInstance.id, courseInstanceMap);
+        }
+        setCurrentState({
+          trainingInstance: cachedInstance,
+          isPreviewEnabled: false,
+          isFlexLPValidationEnabled: false,
+          isLoading: false,
+          errorCode: '',
+          courseInstanceMap,
+        });
+        return true;
+      }
+    }
+    return false;
+  };
+
   useEffect(() => {
     if (!trainingId) return;
     const getTrainingInstance = async () => {
       const loType = determineLoType(trainingId);
+      
+      if (tryUseOfflineCache()) return;
+      
       try {
         let queryParam: QueryParams = {};
         queryParam['include'] = params.include || DEFAULT_INCLUDE_LO_OVERVIEW;
@@ -237,10 +271,12 @@ export const useTrainingPage = (
       getTrainingInstance();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [trainingId, instanceId, params.include, refreshTraining]);
+  }, [trainingId, instanceId, params.include, refreshTraining, isOnline, offlineTrainings]);
 
   useEffect(() => {
     const getSummary = async () => {
+      if (!isOnline) return;
+      
       const response = await APIServiceInstance.getTrainingInstanceSummary(
         trainingInstance.learningObject.id,
         trainingInstance.id
@@ -256,7 +292,7 @@ export const useTrainingPage = (
       getSummary();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [trainingInstance]);
+  }, [trainingInstance, isOnline]);
 
   const getWaitlistPosition = async ({ enrollmentId }: { enrollmentId: string }) => {
     try {

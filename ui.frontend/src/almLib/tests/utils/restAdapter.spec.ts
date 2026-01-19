@@ -34,7 +34,7 @@ jest.mock('../../../store/APIStore', () => ({
   __esModule: true,
   default: {
     getState: jest.fn(() => ({
-      appState: { appMode: 'OUTSIDEAPP', isOnline: true }
+      appState: { appMode: 'WEB', isOnline: true }
     }))
   }
 }));
@@ -116,7 +116,7 @@ describe('RestAdapter', () => {
     // Mock store
     (store.getState as jest.Mock).mockReturnValue({
       appState: {
-        appMode: AppMode.OUTSIDEAPP,
+        appMode: AppMode.WEB,
         isOnline: true,
       },
     });
@@ -412,8 +412,8 @@ describe('RestAdapter', () => {
       const promise = RestAdapter.get(options);
 
       // Set properties after the call
-      xhrInstances[0]!.status = 200;
-      xhrInstances[0]!.response = JSON.stringify({ data: 'success' });
+      Object.defineProperty(xhrInstances[0]!, 'status', { value: 200, writable: true });
+      Object.defineProperty(xhrInstances[0]!, 'response', { value: JSON.stringify({ data: 'success' }), writable: true });
 
       if (xhrInstances[0] && xhrInstances[0].onload) {
         xhrInstances[0].onload.call(xhrInstances[0] as any, {} as any);
@@ -430,8 +430,8 @@ describe('RestAdapter', () => {
 
       const promise = RestAdapter.get(options);
 
-      xhrInstances[0]!.status = 201;
-      xhrInstances[0]!.response = JSON.stringify({ created: true });
+      Object.defineProperty(xhrInstances[0]!, 'status', { value: 201, writable: true });
+      Object.defineProperty(xhrInstances[0]!, 'response', { value: JSON.stringify({ created: true }), writable: true });
 
       if (xhrInstances[0] && xhrInstances[0].onload) {
         xhrInstances[0].onload.call(xhrInstances[0] as any, {} as any);
@@ -447,7 +447,7 @@ describe('RestAdapter', () => {
 
       const promise = RestAdapter.get(options);
 
-      xhrInstances[0]!.status = 304;
+      Object.defineProperty(xhrInstances[0]!, 'status', { value: 304, writable: true });
 
       if (xhrInstances[0] && xhrInstances[0].onload) {
         xhrInstances[0].onload.call(xhrInstances[0] as any, {} as any);
@@ -463,9 +463,9 @@ describe('RestAdapter', () => {
 
       const promise = RestAdapter.get(options);
 
-      xhrInstances[0]!.status = 404;
-      xhrInstances[0]!.statusText = 'Not Found';
-      xhrInstances[0]!.responseText = JSON.stringify({ error: 'Not Found' });
+      Object.defineProperty(xhrInstances[0]!, 'status', { value: 404, writable: true });
+      Object.defineProperty(xhrInstances[0]!, 'statusText', { value: 'Not Found', writable: true });
+      Object.defineProperty(xhrInstances[0]!, 'responseText', { value: JSON.stringify({ error: 'Not Found' }), writable: true });
 
       if (xhrInstances[0] && xhrInstances[0].onload) {
         xhrInstances[0].onload.call(xhrInstances[0] as any, {} as any);
@@ -485,9 +485,9 @@ describe('RestAdapter', () => {
 
       const promise = RestAdapter.get(options);
 
-      xhrInstances[0]!.status = 500;
-      xhrInstances[0]!.statusText = 'Internal Server Error';
-      xhrInstances[0]!.responseText = JSON.stringify({ error: 'Server Error' });
+      Object.defineProperty(xhrInstances[0]!, 'status', { value: 500, writable: true });
+      Object.defineProperty(xhrInstances[0]!, 'statusText', { value: 'Internal Server Error', writable: true });
+      Object.defineProperty(xhrInstances[0]!, 'responseText', { value: JSON.stringify({ error: 'Server Error' }), writable: true });
 
       if (xhrInstances[0] && xhrInstances[0].onload) {
         xhrInstances[0].onload.call(xhrInstances[0] as any, {} as any);
@@ -507,9 +507,9 @@ describe('RestAdapter', () => {
 
       const promise = RestAdapter.get(options);
 
-      xhrInstances[0]!.status = 0;
-      xhrInstances[0]!.statusText = '';
-      xhrInstances[0]!.responseText = '';
+      Object.defineProperty(xhrInstances[0]!, 'status', { value: 0, writable: true });
+      Object.defineProperty(xhrInstances[0]!, 'statusText', { value: '', writable: true });
+      Object.defineProperty(xhrInstances[0]!, 'responseText', { value: '', writable: true });
 
       if (xhrInstances[0] && xhrInstances[0].onerror) {
         xhrInstances[0].onerror.call(xhrInstances[0] as any, {} as any);
@@ -535,8 +535,8 @@ describe('RestAdapter', () => {
 
       RestAdapter.get(options);
 
-      xhrInstances[0]!.status = 401;
-      xhrInstances[0]!.readyState = 4; // DONE
+      Object.defineProperty(xhrInstances[0]!, 'status', { value: 401, writable: true });
+      Object.defineProperty(xhrInstances[0]!, 'readyState', { value: 4, writable: true }); // DONE
 
       // Trigger onreadystatechange
       if (xhrInstances[0] && xhrInstances[0].onreadystatechange) {
@@ -553,8 +553,8 @@ describe('RestAdapter', () => {
 
       RestAdapter.get(options);
 
-      xhrInstances[0]!.status = 200;
-      xhrInstances[0]!.readyState = 4;
+      Object.defineProperty(xhrInstances[0]!, 'status', { value: 200, writable: true });
+      Object.defineProperty(xhrInstances[0]!, 'readyState', { value: 4, writable: true });
 
       if (xhrInstances[0] && xhrInstances[0].onreadystatechange) {
         xhrInstances[0].onreadystatechange.call(xhrInstances[0] as any, {} as any);
@@ -570,8 +570,8 @@ describe('RestAdapter', () => {
 
       RestAdapter.get(options);
 
-      xhrInstances[0]!.status = 401;
-      xhrInstances[0]!.readyState = 2; // HEADERS_RECEIVED
+      Object.defineProperty(xhrInstances[0]!, 'status', { value: 401, writable: true });
+      Object.defineProperty(xhrInstances[0]!, 'readyState', { value: 2, writable: true }); // HEADERS_RECEIVED
 
       if (xhrInstances[0] && xhrInstances[0].onreadystatechange) {
         xhrInstances[0].onreadystatechange.call(xhrInstances[0] as any, {} as any);
@@ -657,7 +657,7 @@ describe('RestAdapter', () => {
 
       const promise = RestAdapter.get(options);
 
-      xhrInstances[0]!.status = 500;
+      Object.defineProperty(xhrInstances[0]!, 'status', { value: 500, writable: true });
 
       if (xhrInstances[0] && xhrInstances[0].onerror) {
         xhrInstances[0].onerror.call(xhrInstances[0] as any, {} as any);
@@ -676,8 +676,8 @@ describe('RestAdapter', () => {
 
       RestAdapter.get(options);
 
-      xhrInstances[0]!.status = 401;
-      xhrInstances[0]!.readyState = 4;
+      Object.defineProperty(xhrInstances[0]!, 'status', { value: 401, writable: true });
+      Object.defineProperty(xhrInstances[0]!, 'readyState', { value: 4, writable: true });
 
       if (xhrInstances[0] && xhrInstances[0].onreadystatechange) {
         xhrInstances[0].onreadystatechange.call(xhrInstances[0] as any, {} as any);
@@ -718,10 +718,10 @@ describe('RestAdapter', () => {
       expect(navigateToOfflinePage).toHaveBeenCalled();
     });
 
-    it('should not intercept when app mode is OUTSIDEAPP', async () => {
+    it('should not intercept when app mode is WEB', async () => {
       (store.getState as jest.Mock).mockReturnValue({
         appState: {
-          appMode: AppMode.OUTSIDEAPP,
+          appMode: AppMode.WEB,
           isOnline: false,
         },
       });

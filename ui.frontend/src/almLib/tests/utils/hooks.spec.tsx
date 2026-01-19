@@ -1241,7 +1241,7 @@ jest.mock('../../utils/themes', () => ({
       };
 
       mockRestAdapter.get = jest.fn().mockResolvedValue({});
-      mockJsonApiParse.mockReturnValue(mockResponse);
+      mockJsonApiParse.mockReturnValue(mockResponse as any);
 
       const result = await getConflictingSessions('course:123', 'instance:456');
 

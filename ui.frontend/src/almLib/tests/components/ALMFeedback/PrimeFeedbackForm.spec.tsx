@@ -29,27 +29,42 @@ jest.mock('../../../utils/constants', () => ({
 
 describe('PrimeFeedbackForm', () => {
   const mockScaleTenQuestion = {
+    id: 'q1',
     questionId: 'q1',
     questionType: 'SCALE_TEN',
+    mandatory: false,
+    answer: '',
+    userResponseLocale: '',
+    _transient: null,
     localizedMetadata: [
-      { locale: 'en-US', name: 'How likely are you to recommend?' },
-      { locale: 'fr-FR', name: 'Quelle est la probabilité?' },
+      { locale: 'en-US', name: 'How likely are you to recommend?' } as any,
+      { locale: 'fr-FR', name: 'Quelle est la probabilité?' } as any,
     ],
   };
 
   const mockLikeabilityQuestion = {
+    id: 'q2',
     questionId: 'q2',
     questionType: 'LIKEABILITY',
+    mandatory: false,
+    answer: '',
+    userResponseLocale: '',
+    _transient: null,
     localizedMetadata: [
-      { locale: 'en-US', name: 'How satisfied are you?' },
+      { locale: 'en-US', name: 'How satisfied are you?' } as any,
     ],
   };
 
   const mockTextAreaQuestion = {
+    id: 'q3',
     questionId: 'q3',
     questionType: 'TEXT',
+    mandatory: false,
+    answer: '',
+    userResponseLocale: '',
+    _transient: null,
     localizedMetadata: [
-      { locale: 'en-US', name: 'Additional comments?' },
+      { locale: 'en-US', name: 'Additional comments?' } as any,
     ],
   };
 

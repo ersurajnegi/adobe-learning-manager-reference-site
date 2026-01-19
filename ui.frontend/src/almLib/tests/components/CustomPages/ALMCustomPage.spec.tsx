@@ -134,6 +134,7 @@ describe('ALMCustomPage Component', () => {
   const mockUser = {
     id: 'user-1',
     locale: 'en-US',
+    uiLocale: 'en-US',
   };
 
   const mockCleanupConfig = jest.fn();
@@ -170,7 +171,7 @@ describe('ALMCustomPage Component', () => {
 
     // Reset SendMessageToParent mock
     mockSendMessageToParent.mockClear();
-    mockGetPrimeEmitEventLinks.mockReturnValue([]);
+      mockGetPrimeEmitEventLinks.mockReturnValue('' as any);
   });
 
   // ============================================================================
@@ -368,7 +369,7 @@ describe('ALMCustomPage Component', () => {
       render(<ALMCustomPage {...defaultProps} />);
       expect(mockGetPreferredLocalizedMetadata).toHaveBeenCalledWith(
         mockPageData.localizedMetadata,
-        mockUser.locale
+        mockUser.uiLocale
       );
     });
 

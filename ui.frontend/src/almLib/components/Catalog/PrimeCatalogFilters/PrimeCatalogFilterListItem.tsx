@@ -29,7 +29,7 @@ const PrimeCatalogFilterListItem: React.FC<any> = React.memo((props: any) => {
   const selectedItems: { [key: string]: boolean } = filterStateFromStore[filterType as never];
   // create a LocalSelectedItems state to store changes locally
 
-  const showFilterLists = filterStateFromStore.showFilterLists;
+  const showFilterLists = (filterStateFromStore as any).showFilterLists;
   // console.log("localSelectedItems", localSelectedItems);
   const FilterListItem: React.FC<any> = (props: any) => {
     const { filterItem } = props;

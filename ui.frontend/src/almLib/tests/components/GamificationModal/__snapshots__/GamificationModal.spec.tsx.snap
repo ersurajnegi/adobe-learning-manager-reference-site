@@ -8,12 +8,14 @@ exports[`GamificationModal Snapshot Tests should match snapshot 1`] = `
   style="isolation: isolate; color-scheme: light;"
 >
   <button
-    class="ntVziG_spectrum-ActionButton ntVziG_spectrum-BaseButton ntVziG_i18nFontFamily ntVziG_spectrum-FocusRing ntVziG_spectrum-FocusRing-ring primeAlertDialogButton"
+    class="o7Xu8a_spectrum-ActionButton o7Xu8a_spectrum-BaseButton o7Xu8a_i18nFontFamily o7Xu8a_spectrum-FocusRing o7Xu8a_spectrum-FocusRing-ring primeAlertDialogButton"
+    data-react-aria-pressable="true"
     id="showAlert"
+    tabindex="0"
     type="button"
   >
     <span
-      class="ntVziG_spectrum-ActionButton-label"
+      class="o7Xu8a_spectrum-ActionButton-label"
       role="none"
     />
   </button>
@@ -28,12 +30,14 @@ exports[`GamificationModal Snapshot Tests should match snapshot with large point
   style="isolation: isolate; color-scheme: light;"
 >
   <button
-    class="ntVziG_spectrum-ActionButton ntVziG_spectrum-BaseButton ntVziG_i18nFontFamily ntVziG_spectrum-FocusRing ntVziG_spectrum-FocusRing-ring primeAlertDialogButton"
+    class="o7Xu8a_spectrum-ActionButton o7Xu8a_spectrum-BaseButton o7Xu8a_i18nFontFamily o7Xu8a_spectrum-FocusRing o7Xu8a_spectrum-FocusRing-ring primeAlertDialogButton"
+    data-react-aria-pressable="true"
     id="showAlert"
+    tabindex="0"
     type="button"
   >
     <span
-      class="ntVziG_spectrum-ActionButton-label"
+      class="o7Xu8a_spectrum-ActionButton-label"
       role="none"
     />
   </button>

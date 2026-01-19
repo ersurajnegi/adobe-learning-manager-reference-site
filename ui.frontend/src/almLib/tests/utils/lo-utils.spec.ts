@@ -19,6 +19,7 @@ jest.mock('../../utils/global', () => ({
   getQueryParamsFromUrl: jest.fn(() => ({})),
   updateURLParams: jest.fn(),
   redirectToLoginAndAbort: jest.fn(),
+  isAccAltCompletionEnabled: jest.fn(() => false),
 }));
 jest.mock('../../utils/restAdapter', () => ({
   RestAdapter: { get: jest.fn(), post: jest.fn(), ajax: jest.fn() },
@@ -123,6 +124,7 @@ import {
   PrimeLearningObjectResourceGrade,
   LearnerAttemptInfo,
   MultipleAttempt,
+  PrimeAccount,
 } from '../../models';
 import {
   COURSE,
@@ -233,7 +235,7 @@ describe('lo-utils', () => {
 
   describe('getTraining', () => {
     it('should fetch training with default include', async () => {
-      const mockTraining = { id: 'course:123', name: 'Test Course' } as PrimeLearningObject;
+      const mockTraining = { id: 'course:123', name: 'Test Course' } as any as PrimeLearningObject;
       (APIServiceInstance.getTraining as jest.Mock).mockResolvedValue(mockTraining);
 
       const result = await getTraining('course:123');
@@ -282,13 +284,13 @@ describe('lo-utils', () => {
               loResources: [
                 {
                   id: 'resource-1',
-                  resources: [{ contentType: OTHER, location: 'https://example.com/resource' }],
-                },
+                  resources: [{ contentType: OTHER, location: 'https://example.com/resource' } as any],
+                } as any,
               ],
-            },
+            } as any,
           ],
-        },
-      });
+        } as any,
+      } as any);
 
       const result = await fetchJobAidResource(training);
 
@@ -310,14 +312,14 @@ describe('lo-utils', () => {
                     {
                       contentType: 'elearning',
                       downloadUrl: 'https://example.com/download',
-                    },
+                    } as any,
                   ],
-                },
+                } as any,
               ],
-            },
+            } as any,
           ],
-        },
-      });
+        } as any,
+      } as any);
 
       const result = await fetchJobAidResource(training, true);
 
@@ -659,7 +661,7 @@ describe('lo-utils', () => {
       ] as any;
 
       const result = getSubLoDetails(subLOs, 'course:2');
-      expect(result.name).toBe('Course 2');
+      expect((result as any).name).toBe('Course 2');
     });
 
     it('should return empty object if not found', () => {
@@ -725,11 +727,13 @@ describe('lo-utils', () => {
   // ==========================================
 
   describe('doesFirstTrainingHavePrerequisites', () => {
+    const mockAccount = {} as PrimeAccount;
+
     it('should return true if training has prerequisites', () => {
       mockArePrerequisitesEnforcedAndCompleted.mockReturnValue(false);
 
       const training = { loType: COURSE } as PrimeLearningObject;
-      const result = doesFirstTrainingHavePrerequisites(training);
+      const result = doesFirstTrainingHavePrerequisites(training, mockAccount);
 
       expect(result).toEqual({ hasPrerequisites: true, trainingType: COURSE });
     });
@@ -744,7 +748,7 @@ describe('lo-utils', () => {
         subLOs: [{ loType: COURSE, id: 'course:1' }],
       } as any;
 
-      const result = doesFirstTrainingHavePrerequisites(training);
+      const result = doesFirstTrainingHavePrerequisites(training, mockAccount);
       expect(result.hasPrerequisites).toBe(true);
     });
 
@@ -752,16 +756,18 @@ describe('lo-utils', () => {
       mockArePrerequisitesEnforcedAndCompleted.mockReturnValue(true);
 
       const training = { loType: COURSE, subLOs: [] } as any;
-      const result = doesFirstTrainingHavePrerequisites(training);
+      const result = doesFirstTrainingHavePrerequisites(training, mockAccount);
 
       expect(result).toEqual({ hasPrerequisites: false, trainingType: '' });
     });
   });
 
   describe('areAllMandatoryCoursesCompleted', () => {
+    const mockAccount = {} as PrimeAccount;
+
     it('should return true if not mandatory', () => {
       const training = { modulesMandatory: false } as any;
-      expect(areAllMandatoryCoursesCompleted(training)).toBe(true);
+      expect(areAllMandatoryCoursesCompleted(training, mockAccount)).toBe(true);
     });
 
     it('should return true if all mandatory completed', () => {
@@ -775,7 +781,7 @@ describe('lo-utils', () => {
         ],
       } as any;
 
-      expect(areAllMandatoryCoursesCompleted(training)).toBe(true);
+      expect(areAllMandatoryCoursesCompleted(training, mockAccount)).toBe(true);
     });
 
     it('should return false if not enough completed', () => {
@@ -788,7 +794,7 @@ describe('lo-utils', () => {
         ],
       } as any;
 
-      expect(areAllMandatoryCoursesCompleted(training)).toBe(false);
+      expect(areAllMandatoryCoursesCompleted(training, mockAccount)).toBe(false);
     });
   });
 

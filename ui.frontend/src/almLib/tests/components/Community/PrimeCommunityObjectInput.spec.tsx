@@ -190,7 +190,7 @@ describe('PrimeCommunityObjectInput', () => {
     it('should initialize with empty value', () => {
       renderComponent();
       const textarea = screen.getByTestId('quill-textarea') as HTMLTextAreaElement;
-      expect(textarea.value).toBe('');
+      expect((textarea as HTMLTextAreaElement).value).toBe('');
     });
 
     it('should initialize with defaultValue if provided', () => {
@@ -251,7 +251,7 @@ describe('PrimeCommunityObjectInput', () => {
 
     it('should update counter on text input', () => {
       const { container } = renderComponent();
-      const textarea = screen.getByTestId('quill-textarea');
+      const textarea = screen.getByTestId('quill-textarea') as HTMLTextAreaElement;
       
       fireEvent.change(textarea, { target: { value: 'Hello' } });
       
@@ -278,7 +278,7 @@ describe('PrimeCommunityObjectInput', () => {
       
       const ref = React.createRef<any>();
       renderComponent({ characterLimit: 5 }, ref);
-      const textarea = screen.getByTestId('quill-textarea');
+      const textarea = screen.getByTestId('quill-textarea') as HTMLTextAreaElement;
       
       fireEvent.change(textarea, { target: { value: 'Short' } });
       fireEvent.change(textarea, { target: { value: 'Too long text' } });
@@ -288,7 +288,7 @@ describe('PrimeCommunityObjectInput', () => {
 
     it('should count only text content (strip HTML)', () => {
       const { container } = renderComponent();
-      const textarea = screen.getByTestId('quill-textarea');
+      const textarea = screen.getByTestId('quill-textarea') as HTMLTextAreaElement;
       
       fireEvent.change(textarea, { target: { value: '<p>Hello</p>' } });
       
@@ -298,7 +298,7 @@ describe('PrimeCommunityObjectInput', () => {
 
     it('should handle empty input', () => {
       const { container } = renderComponent();
-      const textarea = screen.getByTestId('quill-textarea');
+      const textarea = screen.getByTestId('quill-textarea') as HTMLTextAreaElement;
       
       fireEvent.change(textarea, { target: { value: '' } });
       
@@ -307,7 +307,7 @@ describe('PrimeCommunityObjectInput', () => {
 
     it('should handle whitespace-only input', () => {
       const { container } = renderComponent();
-      const textarea = screen.getByTestId('quill-textarea');
+      const textarea = screen.getByTestId('quill-textarea') as HTMLTextAreaElement;
       
       fireEvent.change(textarea, { target: { value: '   ' } });
       
@@ -322,7 +322,7 @@ describe('PrimeCommunityObjectInput', () => {
     it('should show 0 characters remaining at limit', () => {
       const ref = React.createRef<any>();
       const { container } = renderComponent({ characterLimit: 5 }, ref);
-      const textarea = screen.getByTestId('quill-textarea');
+      const textarea = screen.getByTestId('quill-textarea') as HTMLTextAreaElement;
       
       fireEvent.change(textarea, { target: { value: 'Hello' } });
       
@@ -333,7 +333,7 @@ describe('PrimeCommunityObjectInput', () => {
       const longText = 'A'.repeat(2000);
       const ref = React.createRef<any>();
       renderComponent({ characterLimit: 1000 }, ref);
-      const textarea = screen.getByTestId('quill-textarea');
+      const textarea = screen.getByTestId('quill-textarea') as HTMLTextAreaElement;
       
       fireEvent.change(textarea, { target: { value: longText } });
       
@@ -345,7 +345,7 @@ describe('PrimeCommunityObjectInput', () => {
   describe('Text Input and Editing', () => {
     it('should update userInputText on change', () => {
       renderComponent();
-      const textarea = screen.getByTestId('quill-textarea');
+      const textarea = screen.getByTestId('quill-textarea') as HTMLTextAreaElement;
       
       fireEvent.change(textarea, { target: { value: 'New text' } });
       
@@ -354,7 +354,7 @@ describe('PrimeCommunityObjectInput', () => {
 
     it('should call handleEditorTextChange on input', () => {
       renderComponent();
-      const textarea = screen.getByTestId('quill-textarea');
+      const textarea = screen.getByTestId('quill-textarea') as HTMLTextAreaElement;
       
       fireEvent.change(textarea, { target: { value: 'Test' } });
       
@@ -363,7 +363,7 @@ describe('PrimeCommunityObjectInput', () => {
 
     it('should strip HTML tags for character counting', () => {
       const { container } = renderComponent();
-      const textarea = screen.getByTestId('quill-textarea');
+      const textarea = screen.getByTestId('quill-textarea') as HTMLTextAreaElement;
       
       fireEvent.change(textarea, { target: { value: '<strong>Bold</strong>' } });
       
@@ -373,7 +373,7 @@ describe('PrimeCommunityObjectInput', () => {
 
     it('should preserve HTML formatting in editor', () => {
       renderComponent();
-      const textarea = screen.getByTestId('quill-textarea');
+      const textarea = screen.getByTestId('quill-textarea') as HTMLTextAreaElement;
       
       fireEvent.change(textarea, { target: { value: '<em>Italic</em>' } });
       
@@ -382,7 +382,7 @@ describe('PrimeCommunityObjectInput', () => {
 
     it('should handle bold, italic, underline', () => {
       renderComponent();
-      const textarea = screen.getByTestId('quill-textarea');
+      const textarea = screen.getByTestId('quill-textarea') as HTMLTextAreaElement;
       
       fireEvent.change(textarea, { target: { value: '<strong><em><u>Text</u></em></strong>' } });
       
@@ -391,7 +391,7 @@ describe('PrimeCommunityObjectInput', () => {
 
     it('should handle links', () => {
       renderComponent();
-      const textarea = screen.getByTestId('quill-textarea');
+      const textarea = screen.getByTestId('quill-textarea') as HTMLTextAreaElement;
       
       fireEvent.change(textarea, { target: { value: '<a href="http://example.com">Link</a>' } });
       
@@ -400,7 +400,7 @@ describe('PrimeCommunityObjectInput', () => {
 
     it('should handle lists (ordered, bullet)', () => {
       renderComponent();
-      const textarea = screen.getByTestId('quill-textarea');
+      const textarea = screen.getByTestId('quill-textarea') as HTMLTextAreaElement;
       
       fireEvent.change(textarea, { target: { value: '<ol><li>Item 1</li></ol>' } });
       
@@ -409,7 +409,7 @@ describe('PrimeCommunityObjectInput', () => {
 
     it('should handle text size changes', () => {
       renderComponent();
-      const textarea = screen.getByTestId('quill-textarea');
+      const textarea = screen.getByTestId('quill-textarea') as HTMLTextAreaElement;
       
       fireEvent.change(textarea, { target: { value: '<span class="ql-size-large">Large</span>' } });
       
@@ -418,7 +418,7 @@ describe('PrimeCommunityObjectInput', () => {
 
     it('should handle color changes', () => {
       renderComponent();
-      const textarea = screen.getByTestId('quill-textarea');
+      const textarea = screen.getByTestId('quill-textarea') as HTMLTextAreaElement;
       
       fireEvent.change(textarea, { target: { value: '<span style="color: red;">Red</span>' } });
       
@@ -427,11 +427,11 @@ describe('PrimeCommunityObjectInput', () => {
 
     it('should handle empty string input', () => {
       renderComponent();
-      const textarea = screen.getByTestId('quill-textarea');
+      const textarea = screen.getByTestId('quill-textarea') as HTMLTextAreaElement;
       
       fireEvent.change(textarea, { target: { value: '' } });
       
-      expect(textarea.value).toBe('');
+      expect((textarea as HTMLTextAreaElement).value).toBe('');
     });
   });
 
@@ -481,7 +481,7 @@ describe('PrimeCommunityObjectInput', () => {
         await Promise.resolve();
       }
       
-      expect(textarea.value).toBe('');
+      expect((textarea as HTMLTextAreaElement).value).toBe('');
     });
 
     it('should reset character counter after send', async () => {
@@ -672,7 +672,7 @@ describe('PrimeCommunityObjectInput', () => {
       const cancelButton = screen.getByTestId('cancel-icon').closest('button');
       if (cancelButton) fireEvent.click(cancelButton);
       
-      expect(textarea.value).toBe('');
+      expect((textarea as HTMLTextAreaElement).value).toBe('');
     });
 
     it('should reset character counter after cancel', () => {
@@ -823,7 +823,7 @@ describe('PrimeCommunityObjectInput', () => {
       fireEvent.change(textarea, { target: { value: 'Check this' } });
       
       // checkTextCount is called during processInput
-      expect(textarea.value).toBe('Check this');
+      expect((textarea as HTMLTextAreaElement).value).toBe('Check this');
     });
 
     it('should handle ref.current.value checks', () => {
@@ -961,7 +961,7 @@ describe('PrimeCommunityObjectInput', () => {
     it('should initialize with empty string by default', () => {
       renderComponent();
       const textarea = screen.getByTestId('quill-textarea') as HTMLTextAreaElement;
-      expect(textarea.value).toBe('');
+      expect((textarea as HTMLTextAreaElement).value).toBe('');
     });
 
     it('should initialize with defaultValue if provided', () => {
@@ -1026,7 +1026,7 @@ describe('PrimeCommunityObjectInput', () => {
     it('should handle empty defaultValue', () => {
       renderComponent({ defaultValue: '' });
       const textarea = screen.getByTestId('quill-textarea') as HTMLTextAreaElement;
-      expect(textarea.value).toBe('');
+      expect((textarea as HTMLTextAreaElement).value).toBe('');
     });
   });
 

@@ -48,19 +48,21 @@ exports[`BadgeElement Snapshot Tests should match snapshot for achieved badge 1`
         class="contentrow"
       >
         <label
-          class="_8wMerq_spectrum-Checkbox _8wMerq_spectrum-Checkbox--quiet checkbox"
+          class="_59xJYq_spectrum-Checkbox _59xJYq_spectrum-Checkbox--quiet checkbox"
         >
           <input
             aria-label="alm.badge.checkbox"
-            class="_8wMerq_spectrum-Checkbox-input"
+            class="_59xJYq_spectrum-Checkbox-input"
+            data-react-aria-pressable="true"
+            tabindex="0"
             type="checkbox"
           />
           <span
-            class="_8wMerq_spectrum-Checkbox-box"
+            class="_59xJYq_spectrum-Checkbox-box"
           >
             <svg
               aria-hidden="true"
-              class="wBx8DG_spectrum-Icon wBx8DG_spectrum-UIIcon-CheckmarkSmall _8wMerq_spectrum-Checkbox-checkmark"
+              class="wBx8DG_spectrum-Icon wBx8DG_spectrum-UIIcon-CheckmarkSmall _59xJYq_spectrum-Checkbox-checkmark"
               focusable="false"
               role="img"
             >
@@ -168,19 +170,21 @@ exports[`BadgeElement Snapshot Tests should match snapshot for skill badge 1`] =
         class="contentrow"
       >
         <label
-          class="_8wMerq_spectrum-Checkbox _8wMerq_spectrum-Checkbox--quiet checkbox"
+          class="_59xJYq_spectrum-Checkbox _59xJYq_spectrum-Checkbox--quiet checkbox"
         >
           <input
             aria-label="alm.badge.checkbox"
-            class="_8wMerq_spectrum-Checkbox-input"
+            class="_59xJYq_spectrum-Checkbox-input"
+            data-react-aria-pressable="true"
+            tabindex="0"
             type="checkbox"
           />
           <span
-            class="_8wMerq_spectrum-Checkbox-box"
+            class="_59xJYq_spectrum-Checkbox-box"
           >
             <svg
               aria-hidden="true"
-              class="wBx8DG_spectrum-Icon wBx8DG_spectrum-UIIcon-CheckmarkSmall _8wMerq_spectrum-Checkbox-checkmark"
+              class="wBx8DG_spectrum-Icon wBx8DG_spectrum-UIIcon-CheckmarkSmall _59xJYq_spectrum-Checkbox-checkmark"
               focusable="false"
               role="img"
             >
@@ -288,20 +292,21 @@ exports[`BadgeElement Snapshot Tests should match snapshot for unachieved badge 
         class="contentrow"
       >
         <label
-          class="_8wMerq_spectrum-Checkbox _8wMerq_spectrum-Checkbox--quiet _8wMerq_is-disabled checkbox"
+          class="_59xJYq_spectrum-Checkbox _59xJYq_spectrum-Checkbox--quiet _59xJYq_is-disabled checkbox"
         >
           <input
             aria-label="alm.badge.checkbox"
-            class="_8wMerq_spectrum-Checkbox-input"
+            class="_59xJYq_spectrum-Checkbox-input"
+            data-react-aria-pressable="true"
             disabled=""
             type="checkbox"
           />
           <span
-            class="_8wMerq_spectrum-Checkbox-box"
+            class="_59xJYq_spectrum-Checkbox-box"
           >
             <svg
               aria-hidden="true"
-              class="wBx8DG_spectrum-Icon wBx8DG_spectrum-UIIcon-CheckmarkSmall _8wMerq_spectrum-Checkbox-checkmark"
+              class="wBx8DG_spectrum-Icon wBx8DG_spectrum-UIIcon-CheckmarkSmall _59xJYq_spectrum-Checkbox-checkmark"
               focusable="false"
               role="img"
             >

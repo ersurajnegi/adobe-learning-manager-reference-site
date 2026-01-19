@@ -137,13 +137,13 @@ const mockTrainings = [
     name: 'React Fundamentals',
     loType: 'course',
     enrollment: null,
-  },
+  } as any,
   {
     id: 'training2',
     name: 'JavaScript Advanced',
     loType: 'learningProgram',
     enrollment: { id: 'enroll1' },
-  },
+  } as any,
   {
     id: 'training3',
     name: 'TypeScript Basics',
@@ -664,7 +664,7 @@ describe('PrimeTrainingsContainer', () => {
       const props = { ...defaultProps, trainings: largeTrainingsList };
 
       const startTime = Date.now();
-      renderWithProviders(<PrimeTrainingsContainer {...props} />);
+      renderWithProviders(<PrimeTrainingsContainer {...props as any} />);
       const renderTime = Date.now() - startTime;
 
       expect(renderTime).toBeLessThan(1000);

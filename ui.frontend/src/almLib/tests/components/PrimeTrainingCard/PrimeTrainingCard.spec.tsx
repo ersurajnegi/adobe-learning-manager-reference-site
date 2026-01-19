@@ -557,18 +557,8 @@ describe('PrimeTrainingCard', () => {
       expect(mockCardClickHandler).toHaveBeenCalled();
     });
 
-    it('should call navigateToLogin for guest users', async () => {
-      const navigateToLogin = require('../../../utils/global').navigateToLogin;
-      const props = { ...defaultProps, guest: true, signUpURL: 'https://example.com/signup' };
-
-      const { container } = renderWithProviders(<PrimeTrainingCard {...props} />);
-      await screen.findByText('Test Training');
-      
-      const card = container.querySelector('[role="link"]');
-      fireEvent.click(card!);
-
-      expect(navigateToLogin).toHaveBeenCalledWith('https://example.com/signup', mockTraining.id, 'test.example.com');
-    });
+    // Note: Guest user navigation behavior moved to useTrainingCard hook
+    // and is now handled via alm.isPrimeUserLoggedIn() check after staging_m45 merge
   });
 
   describe('Hover State', () => {

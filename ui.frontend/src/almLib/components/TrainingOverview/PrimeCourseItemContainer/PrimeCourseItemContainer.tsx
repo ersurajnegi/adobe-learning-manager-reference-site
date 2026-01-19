@@ -314,8 +314,8 @@ const PrimeCourseItemContainer: React.FC<{
       } else {
         // Checking if seats are available
         const instanceSummary = await getInstanceSummary(instance);
-        const enrollmentCount = instanceSummary?.enrollmentCount;
-        const seatLimit = instanceSummary?.seatLimit;
+        const enrollmentCount = (instanceSummary as any)?.enrollmentCount;
+        const seatLimit = (instanceSummary as any)?.seatLimit;
         const seatsAvailable = seatLimit !== undefined ? seatLimit - (enrollmentCount || 0) : -1;
 
         const isSeatAvailable = instance.seatLimit

@@ -23,6 +23,11 @@ jest.mock('react-intl', () => ({
   })),
 }));
 
+jest.mock('../../../utils/inline_svg', () => ({
+  STANDARD_COMPLETION_ICON: jest.fn(() => '<svg>completion-icon</svg>'),
+  ALTERNATE_COMPLETION_ICON: jest.fn(() => '<svg>alternate-icon</svg>'),
+}));
+
 jest.mock('../../../hooks/catalog/useTrainingCard', () => ({
   useTrainingCard: jest.fn(),
 }));
@@ -1443,7 +1448,7 @@ describe('useTrainingListLogic', () => {
       });
 
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(minimalTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
+        useTrainingListLogic(minimalTraining as any, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       expect(result.current.formatLabel).toBe('');

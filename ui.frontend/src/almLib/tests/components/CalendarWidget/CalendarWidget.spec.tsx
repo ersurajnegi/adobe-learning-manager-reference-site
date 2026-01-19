@@ -155,15 +155,7 @@ const mockGetDatePartsInTimezone = timezoneUtils.getDatePartsInTimezone as jest.
 // Test wrapper
 const TestWrapper = ({ children }: { children: React.ReactNode }) => (
   <IntlProvider locale="en">
-    <UserContextProvider
-      value={{
-        user: {
-          id: 'user:123',
-          name: 'Test User',
-          account: { timeZoneCode: 'UTC' } as any,
-        } as any,
-      }}
-    >
+    <UserContextProvider>
       {children}
     </UserContextProvider>
   </IntlProvider>

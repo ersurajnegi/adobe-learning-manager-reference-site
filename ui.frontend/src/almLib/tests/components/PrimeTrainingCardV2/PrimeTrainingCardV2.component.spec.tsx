@@ -44,6 +44,7 @@ jest.mock('../../../utils/global', () => ({
     getTrainingUrl: jest.fn(),
   })),
   getALMUser: jest.fn(),
+  isAccAltCompletionEnabled: jest.fn(() => false),
 }));
 
 jest.mock('../../../utils/translationService', () => ({
@@ -155,6 +156,9 @@ jest.mock('../../../utils/inline_svg', () => {
     DOCX_SVG: mockSvg('docx'),
     NO_SKILL_INTEREST_SVG: mockSvg('no-skill-interest'),
     ADD_BUTTON_SVG: mockSvg('add-button'),
+    STANDARD_COMPLETION_ICON: mockSvg('completion-icon'),
+    ALTERNATE_COMPLETION_ICON: mockSvg('alternate-icon'),
+    DOT_SEPERATOR_ICON: mockSvg('dot'),
   };
 });
 
@@ -429,12 +433,30 @@ describe('PrimeTrainingCardV2', () => {
   describe('conditional rendering', () => {
     it('should show progress bar when showProgressBar is true and enrolled', () => {
       mockUseTrainingCard.mockReturnValue({
-        ...mockUseTrainingCard(),
+        id: '',
+        format: '',
+        type: '',
+        skillNames: '',
+        rating: {} as any,
+        state: '',
+        tags: [],
+        authorNames: [],
+        name: '',
+        description: '',
+        overview: '',
+        cardBgStyle: {},
         enrollment: {
           progressPercent: 50,
           state: 'started',
         } as any,
-      });
+        price: 0,
+        duration: 0,
+        enrollmentCount: 0,
+        instanceBadge: '',
+        bannerUrl: '',
+        loResourceCompletionCount: 0,
+        loResourceCount: 0,
+      } as any);
 
       const training = createMockTraining();
       const account = createMockAccount();
@@ -667,7 +689,7 @@ describe('PrimeTrainingCardV2', () => {
       );
 
       // Bookmark functionality is tested
-      expect(training.bookmark).toBe(false);
+      expect((training as any).bookmark).toBe(false);
     });
 
     it('should handle bookmark remove action', () => {
@@ -689,7 +711,7 @@ describe('PrimeTrainingCardV2', () => {
       );
 
       // Bookmark functionality is tested
-      expect(training.bookmark).toBe(true);
+      expect((training as any).bookmark).toBe(true);
     });
 
     it('should handle enrollment for job aid', async () => {

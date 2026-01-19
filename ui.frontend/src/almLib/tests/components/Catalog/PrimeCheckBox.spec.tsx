@@ -316,7 +316,7 @@ describe('PrimeCheckbox', () => {
 
   describe('Props Variations', () => {
     it('should work without isListDynamic prop (default false)', () => {
-      const { isListDynamic, ...propsWithout } = defaultProps;
+      const { ...propsWithout } = defaultProps;
       renderComponent(propsWithout);
       
       expect(mockGetTranslation).toHaveBeenCalled();

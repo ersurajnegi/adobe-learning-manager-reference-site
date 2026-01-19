@@ -191,7 +191,7 @@ describe('global.ts utility functions', () => {
         tileColors: [],
         homePageBackground: '',
       },
-    } as PrimeConfig;
+    } as any;
 
     // Setup mock ALM object
     mockALM = {
@@ -557,7 +557,7 @@ describe('global.ts utility functions', () => {
 
   describe('getRegistrationsURLs', () => {
     const accountConfig = {
-      registrationProfile: {
+      EBNLRegistrationProfile: {
         signUpURL: 'https://signup.test.com',
         signInURL: 'https://signin.test.com',
       },

@@ -391,7 +391,7 @@ describe('useBadges', () => {
       });
 
       mockRestAdapter.post = jest.fn().mockResolvedValue({});
-      mockJsonApiParse.mockReturnValueOnce({ job: { id: 'job-123' } });
+      mockJsonApiParse.mockReturnValueOnce({ job: { id: 'job-123' } } as any);
 
       const mockLink = {
         href: '',
@@ -466,15 +466,16 @@ describe('useBadges', () => {
       mockRestAdapter.get = jest.fn().mockResolvedValue({});
 
       mockJsonApiParse
-        .mockReturnValueOnce({ job: { id: 'job-123' } })
+        .mockReturnValueOnce({ job: { id: 'job-123' } } as any)
         .mockReturnValueOnce({
           job: {
+            id: 'job-123',
             status: {
               code: COMPLETED_IC,
               data: { s3Url: 'https://s3.amazonaws.com/badge.pdf' },
             },
           },
-        });
+        } as any);
 
       const mockLink = {
         href: '',
@@ -573,15 +574,16 @@ describe('useBadges', () => {
       mockRestAdapter.get = jest.fn().mockResolvedValue({});
 
       mockJsonApiParse
-        .mockReturnValueOnce({ job: { id: 'job-123' } })
+        .mockReturnValueOnce({ job: { id: 'job-123' } } as any)
         .mockReturnValueOnce({
           job: {
+            id: 'job-123',
             status: {
               code: COMPLETED_IC,
               data: { s3Url: 'https://s3.amazonaws.com/badge.pdf' },
             },
           },
-        });
+        } as any);
 
       const mockLink = {
         href: '',

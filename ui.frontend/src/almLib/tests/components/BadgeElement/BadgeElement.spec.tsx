@@ -203,7 +203,7 @@ describe('BadgeElement', () => {
       const links = container.querySelectorAll('a[href="javascript:void(0)"]');
       const pdfLink = Array.from(links).find(
         a => a.textContent?.includes('alm.text.pdf')
-      );
+      ) as HTMLElement;
       expect(pdfLink?.tabIndex).toBe(0);
     });
 
@@ -216,7 +216,7 @@ describe('BadgeElement', () => {
       const links = container.querySelectorAll('a[href="javascript:void(0)"]');
       const pdfLink = Array.from(links).find(
         a => a.textContent?.includes('alm.text.pdf')
-      );
+      ) as HTMLElement;
       expect(pdfLink?.tabIndex).toBe(-1);
     });
   });

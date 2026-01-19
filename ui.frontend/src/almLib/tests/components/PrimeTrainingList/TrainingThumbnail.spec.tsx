@@ -20,6 +20,7 @@ describe('TrainingThumbnail', () => {
     priceHtml: <div>$99.99</div>,
     name: 'Test Training',
     onClick: jest.fn(),
+    completionStatusHtml: { icon: <div>Icon</div>, title: 'Completed' },
   };
 
   beforeEach(() => {

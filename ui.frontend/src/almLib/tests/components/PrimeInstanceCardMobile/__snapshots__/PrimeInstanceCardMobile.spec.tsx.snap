@@ -55,16 +55,18 @@ exports[`PrimeInstanceCardMobile Snapshot Tests should match snapshot with basic
         style="flex: 1; flex-direction: row; justify-content: space-between; align-items: self-end; gap: var(--spectrum-global-dimension-size-100, var(--spectrum-alias-size-100));"
       >
         <button
-          class="ntVziG_spectrum-Button ntVziG_spectrum-BaseButton ntVziG_i18nFontFamily ntVziG_spectrum-FocusRing ntVziG_spectrum-FocusRing-ring almButton secondary buttonLabel"
+          class="o7Xu8a_spectrum-Button o7Xu8a_spectrum-BaseButton o7Xu8a_i18nFontFamily o7Xu8a_spectrum-FocusRing o7Xu8a_spectrum-FocusRing-ring almButton secondary buttonLabel"
           data-automationid="component:instance-details-list:::selectInstance:::Test Instance"
+          data-react-aria-pressable="true"
           data-style="outline"
           data-variant="accent"
           id="react-aria-185"
           style="border-radius: 50px; width: 50%;"
+          tabindex="0"
           type="button"
         >
           <span
-            class="ntVziG_spectrum-Button-label"
+            class="o7Xu8a_spectrum-Button-label"
             id="react-aria-187"
             role="none"
           >
@@ -282,16 +284,18 @@ exports[`PrimeInstanceCardMobile Snapshot Tests should match snapshot with full 
         style="flex: 1; flex-direction: row; justify-content: space-between; align-items: self-end; gap: var(--spectrum-global-dimension-size-100, var(--spectrum-alias-size-100));"
       >
         <button
-          class="ntVziG_spectrum-Button ntVziG_spectrum-BaseButton ntVziG_i18nFontFamily ntVziG_spectrum-FocusRing ntVziG_spectrum-FocusRing-ring almButton secondary buttonLabel"
+          class="o7Xu8a_spectrum-Button o7Xu8a_spectrum-BaseButton o7Xu8a_i18nFontFamily o7Xu8a_spectrum-FocusRing o7Xu8a_spectrum-FocusRing-ring almButton secondary buttonLabel"
           data-automationid="component:instance-details-list:::selectInstance:::Test Instance"
+          data-react-aria-pressable="true"
           data-style="outline"
           data-variant="accent"
           id="react-aria-191"
           style="border-radius: 50px; width: 50%;"
+          tabindex="0"
           type="button"
         >
           <span
-            class="ntVziG_spectrum-Button-label"
+            class="o7Xu8a_spectrum-Button-label"
             id="react-aria-193"
             role="none"
           >

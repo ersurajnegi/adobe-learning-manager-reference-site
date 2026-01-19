@@ -171,9 +171,9 @@ describe('useNotifications', () => {
 
     mockGetALMObject.mockReturnValue(mockALMObject);
 
-    mockGetALMUser.mockResolvedValue({
-      user: { id: 'user-123' },
-    } as any);
+    (mockGetALMUser.mockResolvedValue as any)({ 
+      user: { id: 'user-123' } as any,
+    });
 
     mockRestAdapter.get = jest.fn();
     mockRestAdapter.put = jest.fn();
@@ -226,10 +226,10 @@ describe('useNotifications', () => {
         createMockNotification({ id: 'n2', read: true }),
       ];
 
-      mockRestAdapter.get.mockResolvedValue({ data: [] });
-      mockJsonApiParse.mockReturnValue({
+      mockRestAdapter.get.mockResolvedValue({ data: [] } as any);
+      (mockJsonApiParse.mockReturnValue as any)({
         userNotificationList: mockNotifications,
-        links: { next: 'next-url' },
+        links: { next: 'next-url', self: 'url' } as any,
       });
 
       const { result } = renderHook(() => useNotifications(), {
@@ -298,10 +298,10 @@ describe('useNotifications', () => {
         createMockNotification({ id: 'n3', read: true }),
       ];
 
-      mockRestAdapter.get.mockResolvedValue({ data: [] });
-      mockJsonApiParse.mockReturnValue({
+      mockRestAdapter.get.mockResolvedValue({ data: [] } as any);
+      (mockJsonApiParse.mockReturnValue as any)({
         userNotificationList: mockNotifications,
-        links: {},
+        links: { self: 'url' } as any,
       });
 
       const { result } = renderHook(() => useNotifications(), {
@@ -327,10 +327,10 @@ describe('useNotifications', () => {
         learnerMobileApp: true,
       } as any);
 
-      mockRestAdapter.get.mockResolvedValue({ data: [] });
-      mockJsonApiParse.mockReturnValue({
+      mockRestAdapter.get.mockResolvedValue({ data: [] } as any);
+      (mockJsonApiParse.mockReturnValue as any)({
         userNotificationList: [],
-        links: {},
+        links: { self: 'url' } as any,
       });
 
       const { result } = renderHook(() => useNotifications(), {
@@ -364,8 +364,8 @@ describe('useNotifications', () => {
         createMockNotification({ id: 'n2', read: false }),
       ];
 
-      mockRestAdapter.get.mockResolvedValue({ data: [] });
-      mockJsonApiParse.mockReturnValue({
+      mockRestAdapter.get.mockResolvedValue({ data: [] } as any);
+      (mockJsonApiParse.mockReturnValue as any)({
         userNotificationList: mockNotifications,
       });
 
@@ -523,7 +523,7 @@ describe('useNotifications', () => {
         },
       });
 
-      mockRestAdapter.put.mockResolvedValue({});
+      mockRestAdapter.put.mockResolvedValue({} as any);
 
       const { result } = renderHook(() => useNotifications(), {
         wrapper,
@@ -547,7 +547,7 @@ describe('useNotifications', () => {
     it('should mark specific notifications as read', async () => {
       const specificNotifications = [createMockNotification({ id: 'n1', read: false })];
 
-      mockRestAdapter.put.mockResolvedValue({});
+      mockRestAdapter.put.mockResolvedValue({} as any);
 
       const { result } = renderHook(() => useNotifications(), {
         wrapper,
@@ -610,7 +610,7 @@ describe('useNotifications', () => {
         },
       });
 
-      mockRestAdapter.patch.mockResolvedValue({});
+      mockRestAdapter.patch.mockResolvedValue({} as any);
 
       const { result } = renderHook(() => useNotifications(), {
         wrapper,
@@ -720,14 +720,13 @@ describe('useNotifications', () => {
       const jobAidNotif = createMockNotification({
         modelTypes: ['learningObject'],
         modelIds: ['jobaid:123'],
-        metadata: [{ id: 'instance:1' }] as any,
-      });
+      } as any);
 
       act(() => {
         result.current.redirectOverviewPage(jobAidNotif);
       });
 
-      expect(mockLaunchPlayer).toHaveBeenCalledWith({ trainingId: 'jobaid:123' });
+      expect(mockLaunchPlayer).toHaveBeenCalledWith({ trainingId: 'jobaid:123' } as any);
       expect(mockALMObject.navigateToTrainingOverviewPage).not.toHaveBeenCalled();
     });
 
@@ -741,7 +740,7 @@ describe('useNotifications', () => {
         modelTypes: ['learningObject'],
         modelIds: ['course:123'],
         metadata: [{ id: 'instance-1' }] as any,
-      });
+      } as any);
 
       act(() => {
         result.current.redirectOverviewPage(courseNotif);
@@ -763,8 +762,7 @@ describe('useNotifications', () => {
       const notif = createMockNotification({
         modelTypes: ['learningObject'],
         modelIds: ['course:123'],
-        metadata: undefined,
-      });
+      } as any);
 
       act(() => {
         result.current.redirectOverviewPage(notif);
@@ -789,9 +787,9 @@ describe('useNotifications', () => {
         message: 'Test message',
       };
 
-      mockRestAdapter.get.mockResolvedValue({ data: {} });
-      mockJsonApiParse.mockReturnValue({
-        adminAnnouncement: mockAnnouncement,
+      mockRestAdapter.get.mockResolvedValue({ data: {} } as any);
+      (mockJsonApiParse.mockReturnValue as any)({
+        adminAnnouncement: mockAnnouncement as any,
       });
 
       const { result } = renderHook(() => useNotifications(), {
@@ -878,14 +876,14 @@ describe('useNotifications', () => {
 
   describe('updateNotification', () => {
     it('should update notification successfully', async () => {
-      mockRestAdapter.patch.mockResolvedValue({ data: {} });
+      mockRestAdapter.patch.mockResolvedValue({ data: {} } as any);
 
       const { result } = renderHook(() => useNotifications(), {
         wrapper,
         initialProps: { store: mockStore },
       });
 
-      const requestBody = createMockNotification({ read: true });
+      const requestBody = createMockNotification({ read: true } as any);
 
       await act(async () => {
         const response = await result.current.updateNotification(
@@ -907,7 +905,7 @@ describe('useNotifications', () => {
     });
 
     it('should handle requestBody with data wrapper', async () => {
-      mockRestAdapter.patch.mockResolvedValue({ data: {} });
+      mockRestAdapter.patch.mockResolvedValue({ data: {} } as any);
 
       const { result } = renderHook(() => useNotifications(), {
         wrapper,
@@ -932,7 +930,7 @@ describe('useNotifications', () => {
     it('should retry on failure', async () => {
       mockRestAdapter.patch
         .mockRejectedValueOnce(new Error('Network Error'))
-        .mockResolvedValueOnce({ data: {} });
+        .mockResolvedValueOnce({ data: {} } as any);
 
       const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
       const consoleLogSpy = jest.spyOn(console, 'log').mockImplementation();
@@ -1003,8 +1001,8 @@ describe('useNotifications', () => {
     it('should fetch single notification successfully', async () => {
       const mockNotification = createMockNotification();
 
-      mockRestAdapter.get.mockResolvedValue({ data: {} });
-      mockJsonApiParse.mockReturnValue({
+      mockRestAdapter.get.mockResolvedValue({ data: {} } as any);
+      (mockJsonApiParse.mockReturnValue as any)({
         userNotification: mockNotification,
       });
 
@@ -1066,8 +1064,8 @@ describe('useNotifications', () => {
     });
 
     it('should handle invalid response data', async () => {
-      mockRestAdapter.get.mockResolvedValue({ data: {} });
-      mockJsonApiParse.mockReturnValue({});
+      mockRestAdapter.get.mockResolvedValue({ data: {} } as any);
+      mockJsonApiParse.mockReturnValue({} as any);
       const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
 
       const { result } = renderHook(() => useNotifications(), {
@@ -1123,10 +1121,10 @@ describe('useNotifications', () => {
     });
 
     it('should handle empty notifications list', async () => {
-      mockRestAdapter.get.mockResolvedValue({ data: [] });
-      mockJsonApiParse.mockReturnValue({
+      mockRestAdapter.get.mockResolvedValue({ data: [] } as any);
+      (mockJsonApiParse.mockReturnValue as any)({
         userNotificationList: [],
-        links: {},
+        links: { self: 'url' } as any,
       });
 
       const { result } = renderHook(() => useNotifications(), {
@@ -1144,7 +1142,7 @@ describe('useNotifications', () => {
     });
 
     it('should handle CSRF token in requests', async () => {
-      mockRestAdapter.patch.mockResolvedValue({});
+      mockRestAdapter.patch.mockResolvedValue({} as any);
 
       const mockNotifications = [createMockNotification({ id: 'n1', read: false })];
 
@@ -1184,8 +1182,7 @@ describe('useNotifications', () => {
       const jobAidNotif = createMockNotification({
         modelTypes: ['learningObject'],
         modelIds: ['JOBAID:123'],
-        metadata: [{ id: 'instance:1' }] as any,
-      });
+      } as any);
 
       act(() => {
         result.current.redirectOverviewPage(jobAidNotif);

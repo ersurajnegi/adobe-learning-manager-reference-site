@@ -149,7 +149,7 @@ describe('ALMMasthead', () => {
     // Mock setInterval
     global.setInterval = jest.fn((callback: Function, delay: number) => {
       return 123 as any;
-    });
+    }) as any;
     
     // Mock clearInterval
     global.clearInterval = jest.fn();
@@ -267,7 +267,7 @@ describe('ALMMasthead', () => {
       );
       
       setTimeout(() => {
-        const button = container.querySelector('#continue');
+        const button = container.querySelector('#continue') as HTMLElement;
         expect(button?.style.visibility).toBe('hidden');
         done();
       }, 200);

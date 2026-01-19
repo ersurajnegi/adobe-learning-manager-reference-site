@@ -146,7 +146,7 @@ const primeThemesMap: { [key: string]: PrimeThemeColors } = {
   },
 };
 export function InitThemeData(themeDataStr: string, themeDataOverrides: IThemeData): void {
-  themeDataOverrides = themeDataOverrides || {};
+  themeDataOverrides = themeDataOverrides || ({} as IThemeData);
   const themeData: PrimeThemeData = JSON.parse(themeDataStr);
   const config = getALMConfig();
   const configThemeData = config.themeData;

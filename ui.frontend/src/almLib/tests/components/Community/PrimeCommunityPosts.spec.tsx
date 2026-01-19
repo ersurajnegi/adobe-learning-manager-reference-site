@@ -184,7 +184,7 @@ describe('PrimeCommunityPosts', () => {
     });
     mockGetALMUser.mockResolvedValue({
       user: { id: 'user123', name: 'Test User' },
-    });
+    } as any);
   });
 
   describe('Component Rendering', () => {
@@ -678,7 +678,7 @@ describe('PrimeCommunityPosts', () => {
     });
 
     it('should allow post when user is moderator', async () => {
-      mockGetALMUser.mockResolvedValueOnce({ user: { id: 'mod1' } });
+      mockGetALMUser.mockResolvedValueOnce({ user: { id: 'mod1' } } as any);
       renderComponent();
       
       await act(async () => {
@@ -707,7 +707,7 @@ describe('PrimeCommunityPosts', () => {
     });
 
     it('should check user.id in boardModerators', async () => {
-      mockGetALMUser.mockResolvedValueOnce({ user: { id: 'mod2' } });
+      mockGetALMUser.mockResolvedValueOnce({ user: { id: 'mod2' } } as any);
       renderComponent();
       
       await act(async () => {
@@ -718,7 +718,7 @@ describe('PrimeCommunityPosts', () => {
     });
 
     it('should handle undefined user.id', async () => {
-      mockGetALMUser.mockResolvedValueOnce({ user: {} });
+      mockGetALMUser.mockResolvedValueOnce({ user: {} } as any);
       renderComponent();
       
       await act(async () => {
@@ -897,7 +897,7 @@ describe('PrimeCommunityPosts', () => {
     });
 
     it('should extract moderator IDs from userList', async () => {
-      mockGetALMUser.mockResolvedValueOnce({ user: { id: 'mod1' } });
+      mockGetALMUser.mockResolvedValueOnce({ user: { id: 'mod1' } } as any);
       renderComponent();
       
       await act(async () => {
@@ -908,7 +908,7 @@ describe('PrimeCommunityPosts', () => {
     });
 
     it('should handle moderators in isNewPostAllowed', async () => {
-      mockGetALMUser.mockResolvedValueOnce({ user: { id: 'mod2' } });
+      mockGetALMUser.mockResolvedValueOnce({ user: { id: 'mod2' } } as any);
       renderComponent();
       
       await act(async () => {
@@ -929,7 +929,7 @@ describe('PrimeCommunityPosts', () => {
     });
 
     it('should handle user not in moderators', async () => {
-      mockGetALMUser.mockResolvedValueOnce({ user: { id: 'notMod' } });
+      mockGetALMUser.mockResolvedValueOnce({ user: { id: 'notMod' } } as any);
       renderComponent();
       
       await act(async () => {
@@ -973,7 +973,7 @@ describe('PrimeCommunityPosts', () => {
     });
 
     it('should handle undefined user response', async () => {
-      mockGetALMUser.mockResolvedValueOnce({ user: undefined });
+      mockGetALMUser.mockResolvedValueOnce({ user: undefined } as any);
       renderComponent();
       
       await act(async () => {

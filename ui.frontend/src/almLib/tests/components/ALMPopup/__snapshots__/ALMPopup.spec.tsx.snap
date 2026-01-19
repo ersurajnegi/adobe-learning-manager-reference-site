@@ -11,7 +11,7 @@ exports[`ALMPopup Snapshot Tests should match snapshot when closed 1`] = `
 
 exports[`ALMPopup Snapshot Tests should match snapshot when open 1`] = `
 <div
-  class="almPopup almDialogCenter almPopupBorderRadiusAll"
+  class="almPopup almDialogCenter almPopupBorderRadiusAll "
   id="test-popup"
 >
   <div
@@ -27,7 +27,7 @@ exports[`ALMPopup Snapshot Tests should match snapshot when open 1`] = `
 
 exports[`ALMPopup Snapshot Tests should match snapshot with all props 1`] = `
 <div
-  class="almPopup almPopupTop almPopupBorderRadiusAll"
+  class="almPopup almPopupTop almPopupBorderRadiusAll "
   id="full-popup"
 >
   <div

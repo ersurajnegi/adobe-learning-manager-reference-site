@@ -11,7 +11,7 @@ governing permissions and limitations under the License.
 */
 import React from 'react';
 import styles from './PrimeTrainingCardV2.module.css';
-import { PrimeLearningObjectEnrollment } from '../../../models/PrimeModels';
+import { PrimeLearningObjectInstanceEnrollment as PrimeLearningObjectEnrollment } from '../../../models/PrimeModels';
 import { Widget } from '../../../utils/widgets/common';
 
 export interface TrainingCardTitleProps {

@@ -44,6 +44,7 @@ import { AlertType } from '../../../common/Alert/AlertDialog';
 import { useRatingsTemplate } from '../../../utils/hooks';
 import { canShowPrice } from '../PrimeTrainingCardV2/PrimeTrainingCardV2.helper';
 import { useDeviceTypeContext } from '../../../contextProviders/DeviceContextProvider';
+import { storeActionInNonLoggedMode, storeJobAidIdInNonLoggedMode } from '../../../utils/overview';
 
 interface SnippetTranslations {
   note: string;
@@ -396,6 +397,7 @@ const PrimeTrainingList: React.FC<{
   const exploreClickHandler = useCallback(async () => {
     try {
       if (guest) {
+        storeJobAidIdInNonLoggedMode(training.id);
         redirectToLoginAndAbort(true);
         return;
       }

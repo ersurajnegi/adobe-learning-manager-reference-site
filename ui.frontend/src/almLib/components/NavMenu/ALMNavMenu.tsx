@@ -82,6 +82,7 @@ const ALMNavMenu = ({
   const [moreDropdownOpen, setMoreDropdownOpen] = useState(false);
   const [submenuOpen, setSubmenuOpen] = useState<string | null>(null);
   const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
+  const [submenuOpenLeft, setSubmenuOpenLeft] = useState(false);
   useEffect(() => {
     const calculateVisibleItems = () => {
       if (!menuItems?.length) {
@@ -255,8 +256,14 @@ const ALMNavMenu = ({
     const hasSubmenu = item.isSubmenu && item.subItems?.length;
     const isSubmenuVisible = submenuOpen === item.id;
 
-    const handleSubmenuMouseEnter = () => {
+    const handleSubmenuMouseEnter = (e: React.MouseEvent<HTMLLIElement>) => {
       if (hasSubmenu) {
+        // Check if there's enough space on the right
+        const rect = e.currentTarget.getBoundingClientRect();
+        const dropdownWidth = 200; // min-width of submenuDropdown
+        // If dropdown would extend beyond viewport, open to the left
+        const wouldOverflow = rect.left + dropdownWidth > window.innerWidth;
+        setSubmenuOpenLeft(wouldOverflow);
         setSubmenuOpen(item.id);
       }
     };
@@ -285,7 +292,7 @@ const ALMNavMenu = ({
           aria-haspopup={hasSubmenu ? MENU : undefined}
         >
           {showIcons && item.iconName && (
-            <span className={styles.iconContainer}>{renderIcon(item.iconName, isActive)}</span>
+            <span className={styles.iconContainer}>{renderIcon(item.iconName, isActive && !hasSubmenu)}</span>
           )}
           <span className={styles.navText}>{item.label}</span>
           {hasSubmenu && (
@@ -296,7 +303,7 @@ const ALMNavMenu = ({
         </button>
 
         {hasSubmenu && isSubmenuVisible && (
-          <div className={styles.submenuDropdown}>
+          <div className={`${styles.submenuDropdown} ${submenuOpenLeft ? styles.submenuDropdownLeft : ''}`}>
             {item.subItems?.map(subItem => (
               <button
                 key={subItem.id}

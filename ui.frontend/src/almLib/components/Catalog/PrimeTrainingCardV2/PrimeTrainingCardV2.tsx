@@ -943,10 +943,10 @@ const PrimeTrainingCardV2: React.FC<{
             formatLabel={formatLabel}
             duration={duration}
             enrollment={enrollment}
-            showFormatInfo={showFormatInfo ?? true}
-            showPrice={showPrice ?? false}
-            showDurationInfo={showDurationInfo ?? true}
-            showProgressBar={showProgressBar ?? false}
+            showFormatInfo={showFormatInfo}
+            showPrice={showPrice}
+            showDurationInfo={showDurationInfo}
+            showProgressBar={showProgressBar}
             showEnrollAction={showEnrollAction ?? false}
             name={name}
             isJobAid={isJobAid ?? false}

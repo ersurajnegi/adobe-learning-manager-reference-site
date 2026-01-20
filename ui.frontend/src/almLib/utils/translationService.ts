@@ -74,10 +74,10 @@ export const availableLanguages = [
 export function getLocale(locale: string): string | undefined {
   if (locale) {
     if (locale.length == 2) {
-      return langMap[locale];
+      return langMap[locale.toLowerCase()];
     }
     if (locale.length > 2 && availableLanguages.includes(locale.slice(0, 2).toLowerCase())) {
-      return langMap[locale.slice(0, 2)];
+      return langMap[locale.slice(0, 2).toLowerCase()];
     }
   }
   return undefined;

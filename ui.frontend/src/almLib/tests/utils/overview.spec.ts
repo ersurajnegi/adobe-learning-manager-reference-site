@@ -19,7 +19,6 @@ jest.mock('../../utils/global', () => ({
   getQueryParamsFromUrl: jest.fn(() => ({})),
   updateURLParams: jest.fn(),
   redirectToLoginAndAbort: jest.fn(),
-  isAccAltCompletionEnabled: jest.fn(() => false),
 }));
 jest.mock('../../utils/restAdapter', () => ({
   RestAdapter: { get: jest.fn(), post: jest.fn(), ajax: jest.fn() },
@@ -53,7 +52,6 @@ import {
   PrimeLearningObjectInstance,
   PrimeLearningObjectInstanceEnrollment,
   PrimeLearningObjectResource,
-  PrimeAccount,
 } from '../../models';
 import {
   COMPLETED,
@@ -169,14 +167,12 @@ describe('overview.ts', () => {
   // ==========================================
 
   describe('arePrerequisitesEnforcedAndCompleted', () => {
-    const mockAccount = {} as PrimeAccount;
-
     it('should return true when no prerequisite LOs', () => {
       const training = {
         prerequisiteLOs: null,
       } as PrimeLearningObject;
 
-      expect(arePrerequisitesEnforcedAndCompleted(training, mockAccount)).toBe(true);
+      expect(arePrerequisitesEnforcedAndCompleted(training)).toBe(true);
     });
 
     it('should return true when prerequisites not enforced', () => {
@@ -185,7 +181,7 @@ describe('overview.ts', () => {
         isPrerequisiteEnforced: false,
       } as any;
 
-      expect(arePrerequisitesEnforcedAndCompleted(training, mockAccount)).toBe(true);
+      expect(arePrerequisitesEnforcedAndCompleted(training)).toBe(true);
     });
 
     it('should return true when all prerequisites completed', () => {
@@ -197,7 +193,7 @@ describe('overview.ts', () => {
         isPrerequisiteEnforced: true,
       } as any;
 
-      expect(arePrerequisitesEnforcedAndCompleted(training, mockAccount)).toBe(true);
+      expect(arePrerequisitesEnforcedAndCompleted(training)).toBe(true);
     });
 
     it('should return false when prerequisite not enrolled', () => {
@@ -206,7 +202,7 @@ describe('overview.ts', () => {
         isPrerequisiteEnforced: true,
       } as any;
 
-      expect(arePrerequisitesEnforcedAndCompleted(training, mockAccount)).toBe(false);
+      expect(arePrerequisitesEnforcedAndCompleted(training)).toBe(false);
     });
 
     it('should return false when prerequisite not completed', () => {
@@ -215,7 +211,7 @@ describe('overview.ts', () => {
         isPrerequisiteEnforced: true,
       } as any;
 
-      expect(arePrerequisitesEnforcedAndCompleted(training, mockAccount)).toBe(false);
+      expect(arePrerequisitesEnforcedAndCompleted(training)).toBe(false);
     });
 
     it('should consider pass status when required', () => {
@@ -228,7 +224,7 @@ describe('overview.ts', () => {
         isPrerequisiteEnforced: true,
       } as any;
 
-      expect(arePrerequisitesEnforcedAndCompleted(training, mockAccount, true)).toBe(false);
+      expect(arePrerequisitesEnforcedAndCompleted(training, true)).toBe(false);
     });
 
     it('should return true when pass status not required', () => {
@@ -241,7 +237,7 @@ describe('overview.ts', () => {
         isPrerequisiteEnforced: true,
       } as any;
 
-      expect(arePrerequisitesEnforcedAndCompleted(training, mockAccount, false)).toBe(true);
+      expect(arePrerequisitesEnforcedAndCompleted(training, false)).toBe(true);
     });
 
     it('should handle multiple prerequisites with mixed states', () => {
@@ -253,7 +249,7 @@ describe('overview.ts', () => {
         isPrerequisiteEnforced: true,
       } as any;
 
-      expect(arePrerequisitesEnforcedAndCompleted(training, mockAccount)).toBe(false);
+      expect(arePrerequisitesEnforcedAndCompleted(training)).toBe(false);
     });
   });
 
@@ -461,8 +457,6 @@ describe('overview.ts', () => {
   // ==========================================
 
   describe('checkIsTrainingLocked - Basic Cases', () => {
-    const mockAccount = {} as PrimeAccount;
-
     it('should not lock completed training', () => {
       mockIsTrainingCompleted.mockReturnValue(true);
 
@@ -471,7 +465,7 @@ describe('overview.ts', () => {
         enrollment: { state: COMPLETED },
       } as PrimeLearningObject;
 
-      expect(checkIsTrainingLocked(parentLO, training, false, mockAccount)).toBe(false);
+      expect(checkIsTrainingLocked(parentLO, training, false)).toBe(false);
     });
 
     it('should not lock when order not enforced and not enrolled', () => {
@@ -483,7 +477,7 @@ describe('overview.ts', () => {
 
       const training = { id: 'course:1' } as PrimeLearningObject;
 
-      expect(checkIsTrainingLocked(parentLO, training, false, mockAccount)).toBe(false);
+      expect(checkIsTrainingLocked(parentLO, training, false)).toBe(false);
     });
 
     it('should lock non-first subLO when order enforced and not enrolled', () => {
@@ -498,7 +492,7 @@ describe('overview.ts', () => {
 
       const training = { id: 'course:2' } as PrimeLearningObject;
 
-      expect(checkIsTrainingLocked(parentLO, training, false, mockAccount)).toBe(true);
+      expect(checkIsTrainingLocked(parentLO, training, false)).toBe(true);
     });
 
     it('should not lock first subLO when order enforced and not enrolled', () => {
@@ -513,7 +507,7 @@ describe('overview.ts', () => {
 
       const training = { id: 'course:1' } as PrimeLearningObject;
 
-      expect(checkIsTrainingLocked(parentLO, training, false, mockAccount)).toBe(false);
+      expect(checkIsTrainingLocked(parentLO, training, false)).toBe(false);
     });
 
     it('should lock when parent prerequisites not complete', () => {
@@ -527,7 +521,7 @@ describe('overview.ts', () => {
 
       const training = { id: 'course:1' } as PrimeLearningObject;
 
-      expect(checkIsTrainingLocked(parentLO, training, false, mockAccount)).toBe(true);
+      expect(checkIsTrainingLocked(parentLO, training, false)).toBe(true);
     });
 
     it('should not lock when training has progress', () => {
@@ -544,7 +538,7 @@ describe('overview.ts', () => {
         enrollment: { progressPercent: 50 },
       } as PrimeLearningObject;
 
-      expect(checkIsTrainingLocked(parentLO, training, false, mockAccount)).toBe(false);
+      expect(checkIsTrainingLocked(parentLO, training, false)).toBe(false);
     });
   });
 
@@ -553,8 +547,6 @@ describe('overview.ts', () => {
   // ==========================================
 
   describe('checkIsTrainingLocked - Sections', () => {
-    const mockAccount = {} as PrimeAccount;
-
     it('should not lock first LO in first mandatory section', () => {
       mockIsTrainingCompleted.mockReturnValue(false);
 
@@ -576,7 +568,7 @@ describe('overview.ts', () => {
 
       const training = { id: 'course:1', enrollment: null } as any;
 
-      expect(checkIsTrainingLocked(parentLO, training, false, mockAccount)).toBe(false);
+      expect(checkIsTrainingLocked(parentLO, training, false)).toBe(false);
     });
 
     it('should not lock in optional section', () => {
@@ -599,7 +591,7 @@ describe('overview.ts', () => {
 
       const training = { id: 'course:2', enrollment: null } as any;
 
-      expect(checkIsTrainingLocked(parentLO, training, false, mockAccount)).toBe(false);
+      expect(checkIsTrainingLocked(parentLO, training, false)).toBe(false);
     });
 
     it('should not lock when not all trainings required', () => {
@@ -624,7 +616,7 @@ describe('overview.ts', () => {
 
       const training = { id: 'course:3', enrollment: null } as any;
 
-      expect(checkIsTrainingLocked(parentLO, training, false, mockAccount)).toBe(false);
+      expect(checkIsTrainingLocked(parentLO, training, false)).toBe(false);
     });
 
     it('should lock when previous LOs not completed in section', () => {
@@ -651,7 +643,7 @@ describe('overview.ts', () => {
         enrollment: { state: ENROLLED },
       } as any;
 
-      expect(checkIsTrainingLocked(parentLO, training, false, mockAccount)).toBe(true);
+      expect(checkIsTrainingLocked(parentLO, training, false)).toBe(true);
     });
 
     it('should not lock first LO in second section when previous section completed', () => {
@@ -683,7 +675,7 @@ describe('overview.ts', () => {
         enrollment: { state: ENROLLED },
       } as any;
 
-      expect(checkIsTrainingLocked(parentLO, training, false, mockAccount)).toBe(false);
+      expect(checkIsTrainingLocked(parentLO, training, false)).toBe(false);
     });
 
     it('should lock when previous section not completed', () => {
@@ -715,12 +707,11 @@ describe('overview.ts', () => {
         enrollment: { state: ENROLLED },
       } as any;
 
-      expect(checkIsTrainingLocked(parentLO, training, false, mockAccount)).toBe(true);
+      expect(checkIsTrainingLocked(parentLO, training, false)).toBe(true);
     });
   });
 
   describe('checkIsTrainingLocked - Pass Status', () => {
-    const mockAccount = {} as PrimeAccount;
     it('should consider pass status when required', () => {
       mockIsTrainingCompleted.mockReturnValue(true);
 
@@ -742,7 +733,7 @@ describe('overview.ts', () => {
       } as any;
 
       // Function may not lock when hasPassed is false but isTrainingCompleted is true
-      expect(checkIsTrainingLocked(parentLO, training, true, mockAccount)).toBe(false);
+      expect(checkIsTrainingLocked(parentLO, training, true)).toBe(false);
     });
 
     it('should not lock when pass status met', () => {
@@ -765,7 +756,7 @@ describe('overview.ts', () => {
         enrollment: { state: ENROLLED },
       } as any;
 
-      expect(checkIsTrainingLocked(parentLO, training, true, mockAccount)).toBe(false);
+      expect(checkIsTrainingLocked(parentLO, training, true)).toBe(false);
     });
   });
 });

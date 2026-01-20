@@ -13,7 +13,7 @@ import React from 'react';
 import { render, screen } from '@testing-library/react';
 import { IntlProvider } from 'react-intl';
 import { TrainingCardThumbnail } from '../../../components/Catalog/PrimeTrainingCardV2/TrainingCardThumbnail';
-import { PrimeLearningObject, PrimeLearningObjectInstance } from '../../../models';
+import { PrimeLearningObject, PrimeEnrollment, PrimeLearningObjectInstance } from '../../../models';
 
 // Mock dependencies
 jest.mock('../../../utils/translationService', () => ({
@@ -25,27 +25,21 @@ jest.mock('../../../utils/price', () => ({
   getFormattedPrice: jest.fn((price: number) => `$${price}`),
 }));
 
-jest.mock('../../../utils/inline_svg', () => ({
-  STANDARD_COMPLETION_ICON: jest.fn(() => '<svg>completion-icon</svg>'),
-  ALTERNATE_COMPLETION_ICON: jest.fn(() => '<svg>alternate-icon</svg>'),
-  DOT_SEPERATOR_ICON: jest.fn(() => '<svg>dot</svg>'),
-}));
-
 const renderWithIntl = (component: React.ReactElement) => {
   return render(<IntlProvider locale="en" messages={{}}>{component}</IntlProvider>);
 };
 
-const mockTraining = {
+const mockTraining: PrimeLearningObject = {
   id: 'training1',
   loType: 'course',
   name: 'Test Course',
   price: 99.99,
-} as any;
+} as PrimeLearningObject;
 
-const mockEnrollment = {
+const mockEnrollment: PrimeEnrollment = {
   progressPercent: 50,
   loInstance: {} as PrimeLearningObjectInstance,
-} as any;
+} as PrimeEnrollment;
 
 const defaultProps = {
   training: mockTraining,
@@ -60,13 +54,6 @@ const defaultProps = {
   showEnrollAction: true,
   name: 'Test Course',
   isJobAid: false,
-  completionStatus: {
-    isStandardCompleted: false,
-    isAlternateCompleted: false,
-    hasCompletionStatus: false,
-  },
-  shouldShowDurationAndStatusBadge: true,
-  showCompletionStatusInfo: false,
 };
 
 describe('TrainingCardThumbnail', () => {

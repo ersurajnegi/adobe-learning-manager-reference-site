@@ -17,6 +17,7 @@ import {
   PrimeLearningObject,
   PrimeAccount,
   PrimeUser,
+  PrimeEnrollment,
   PrimeLearningObjectInstance,
 } from '../../../models';
 
@@ -63,7 +64,6 @@ jest.mock('../../../utils/global', () => ({
   getWidgetConfig: jest.fn(() => ({
     isLoadedInsideApp: false,
   })),
-  isAccAltCompletionEnabled: jest.fn(() => false),
 }));
 
 jest.mock('../../../utils/translationService', () => ({
@@ -95,9 +95,6 @@ jest.mock('../../../utils/inline_svg', () => ({
   JOBAID_CARD_REMOVE: jest.fn(() => <svg data-testid="jobaid-remove" />),
   JOBAID_ICON_REMOVE: jest.fn(() => <svg data-testid="jobaid-icon-remove" />),
   DOWNLOAD_ICON_ROUNDED: jest.fn(() => <svg data-testid="download-icon" />),
-  STANDARD_COMPLETION_ICON: jest.fn(() => <svg data-testid="completion-icon" />),
-  ALTERNATE_COMPLETION_ICON: jest.fn(() => <svg data-testid="alternate-icon" />),
-  DOT_SEPERATOR_ICON: jest.fn(() => <svg data-testid="dot" />),
 }));
 
 jest.mock('../../../utils/lo-utils', () => ({
@@ -174,7 +171,7 @@ const renderWithProviders = (component: React.ReactElement) => {
 };
 
 // Mock data
-const mockAccount = {
+const mockAccount: PrimeAccount = {
   id: 'account1',
   name: 'Test Account',
   templateConfig: '{}',
@@ -194,9 +191,9 @@ const mockAccount = {
   }),
   enableECommerce: false,
   recommendationAccountType: 'CPENEW',
-  prlCriteria: { enabled: false, products: {} as any, roles: {} as any },
+  prlCriteria: { enabled: false },
   extensions: [],
-} as any;
+} as PrimeAccount;
 
 const mockUser: PrimeUser = {
   id: 'user1',
@@ -204,7 +201,7 @@ const mockUser: PrimeUser = {
   account: mockAccount,
 } as PrimeUser;
 
-const mockTraining = {
+const mockTraining: PrimeLearningObject = {
   id: 'training1',
   loType: 'course',
   name: 'Test Course',
@@ -218,7 +215,7 @@ const mockTraining = {
   downloadable: false,
   authorNames: ['Test Author'],
   extensionOverrides: [],
-} as any;
+} as PrimeLearningObject;
 
 const defaultProps = {
   training: mockTraining,
@@ -442,10 +439,10 @@ describe('PrimeTrainingCardV2', () => {
     });
 
     it('should render continue text for enrolled training', () => {
-      const enrollment = {
+      const enrollment: PrimeEnrollment = {
         progressPercent: 50,
         loInstance: {} as PrimeLearningObjectInstance,
-      } as any;
+      } as PrimeEnrollment;
 
       mockUseTrainingCard.mockReturnValue({
         format: 'Self Paced',
@@ -464,10 +461,10 @@ describe('PrimeTrainingCardV2', () => {
     });
 
     it('should render revisit text for completed training', () => {
-      const enrollment = {
+      const enrollment: PrimeEnrollment = {
         progressPercent: 100,
         loInstance: {} as PrimeLearningObjectInstance,
-      } as any;
+      } as PrimeEnrollment;
 
       mockUseTrainingCard.mockReturnValue({
         format: 'Self Paced',
@@ -587,10 +584,10 @@ describe('PrimeTrainingCardV2', () => {
 
   describe('Progress Bar', () => {
     it('should show progress bar for enrolled training when showProgressBar is true', () => {
-      const enrollment = {
+      const enrollment: PrimeEnrollment = {
         progressPercent: 50,
         loInstance: {} as PrimeLearningObjectInstance,
-      } as any;
+      } as PrimeEnrollment;
 
       const useTrainingCard = require('../../../hooks/catalog/useTrainingCard').useTrainingCard;
       useTrainingCard.mockReturnValue({
@@ -736,10 +733,10 @@ describe('PrimeTrainingCardV2', () => {
 
   describe('Enrolled Tag', () => {
     it('should show enrolled tag when enrolled and showEnrollAction is false', () => {
-      const enrollment = {
+      const enrollment: PrimeEnrollment = {
         progressPercent: 50,
         loInstance: {} as PrimeLearningObjectInstance,
-      } as any;
+      } as PrimeEnrollment;
 
       mockUseTrainingCard.mockReturnValue({
         format: 'Self Paced',
@@ -863,11 +860,11 @@ describe('PrimeTrainingCardV2', () => {
     });
 
     it('should show due date when enrolled with completion deadline', () => {
-      const enrollment = {
+      const enrollment: PrimeEnrollment = {
         progressPercent: 50,
         completionDeadline: '2024-12-31',
         loInstance: {} as PrimeLearningObjectInstance,
-      } as any;
+      } as PrimeEnrollment;
 
       mockUseTrainingCard.mockReturnValue({
         format: 'Self Paced',
@@ -916,7 +913,7 @@ describe('PrimeTrainingCardV2', () => {
       const accountWithCPENEW = {
         ...mockAccount,
         recommendationAccountType: 'CPENEW',
-        prlCriteria: { enabled: false, products: {} as any, roles: {} as any },
+        prlCriteria: { enabled: false },
       };
 
       renderWithProviders(
@@ -943,7 +940,7 @@ describe('PrimeTrainingCardV2', () => {
       const accountWithPRL = {
         ...mockAccount,
         recommendationAccountType: 'PRL',
-        prlCriteria: { enabled: true, products: {} as any, roles: {} as any },
+        prlCriteria: { enabled: true },
       };
 
       const trainingWithPRL = {
@@ -979,7 +976,7 @@ describe('PrimeTrainingCardV2', () => {
       const accountWithCPENEW = {
         ...mockAccount,
         recommendationAccountType: 'CPENEW',
-        prlCriteria: { enabled: false, products: {} as any, roles: {} as any },
+        prlCriteria: { enabled: false },
       };
 
       const trainingWithMatchingSkills = {
@@ -992,8 +989,8 @@ describe('PrimeTrainingCardV2', () => {
                 name: 'React',
               },
             },
-          } as any,
-        ] as any,
+          },
+        ],
       };
 
       renderWithProviders(
@@ -1024,7 +1021,7 @@ describe('PrimeTrainingCardV2', () => {
       const accountWithPRL = {
         ...mockAccount,
         recommendationAccountType: 'PRL',
-        prlCriteria: { enabled: true, products: {} as any, roles: {} as any },
+        prlCriteria: { enabled: true },
       };
 
       const trainingWithMatchingPRL = {
@@ -1061,7 +1058,7 @@ describe('PrimeTrainingCardV2', () => {
 
       const trainingWithExtension = {
         ...mockTraining,
-        extensionOverrides: [{ id: 'ext1', enabled: true } as any],
+        extensionOverrides: [{ id: 'ext1' }],
       };
 
       renderWithProviders(
@@ -1401,10 +1398,10 @@ describe('PrimeTrainingCardV2', () => {
     });
 
     it('should handle action button click for enrolled training', async () => {
-      const enrollment = {
+      const enrollment: PrimeEnrollment = {
         progressPercent: 50,
         loInstance: { id: 'instance1' } as PrimeLearningObjectInstance,
-      } as any;
+      } as PrimeEnrollment;
 
       mockUseTrainingCard.mockReturnValue({
         format: 'Self Paced',
@@ -1523,8 +1520,8 @@ describe('PrimeTrainingCardV2', () => {
                 name: 'React',
               },
             },
-          } as any,
-        ] as any,
+          },
+        ],
       };
 
       renderWithProviders(
@@ -1556,7 +1553,7 @@ describe('PrimeTrainingCardV2', () => {
       const accountWithCPENEW = {
         ...mockAccount,
         recommendationAccountType: 'CPENEW',
-        prlCriteria: { enabled: false, products: {} as any, roles: {} as any },
+        prlCriteria: { enabled: false },
       };
 
       const trainingWithSkills = {
@@ -1569,8 +1566,8 @@ describe('PrimeTrainingCardV2', () => {
                 name: 'React',
               },
             },
-          } as any,
-        ] as any,
+          },
+        ],
       };
 
       mockUseTrainingCard.mockReturnValue({
@@ -1615,7 +1612,7 @@ describe('PrimeTrainingCardV2', () => {
       const accountWithCPENEW = {
         ...mockAccount,
         recommendationAccountType: 'CPENEW',
-        prlCriteria: { enabled: false, products: {} as any, roles: {} as any },
+        prlCriteria: { enabled: false },
       };
 
       const trainingWithSkills = {
@@ -1628,8 +1625,8 @@ describe('PrimeTrainingCardV2', () => {
                 name: 'React',
               },
             },
-          } as any,
-        ] as any,
+          },
+        ],
       };
 
       mockUseTrainingCard.mockReturnValue({
@@ -1673,7 +1670,7 @@ describe('PrimeTrainingCardV2', () => {
       const accountWithPRL = {
         ...mockAccount,
         recommendationAccountType: 'PRL',
-        prlCriteria: { enabled: true, products: {} as any, roles: {} as any },
+        prlCriteria: { enabled: true },
       };
 
       const trainingWithPRL = {
@@ -1711,7 +1708,7 @@ describe('PrimeTrainingCardV2', () => {
       const accountWithPRL = {
         ...mockAccount,
         recommendationAccountType: 'PRL',
-        prlCriteria: { enabled: true, products: {} as any, roles: {} as any },
+        prlCriteria: { enabled: true },
       };
 
       const trainingWithPRL = {

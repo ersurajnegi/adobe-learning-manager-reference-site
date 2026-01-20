@@ -80,7 +80,7 @@ describe('filters utility functions', () => {
       commerceURL: 'https://test.commerce.com',
       graphqlProxyPath: 'https://test.graphql.com',
       locale: 'en-US',
-    } as any);
+    });
     mockGetQueryParamsFromUrl.mockReturnValue({});
   });
 
@@ -119,12 +119,11 @@ describe('filters utility functions', () => {
 
     it('should have correct learnerState structure', () => {
       expect(filtersDefaultState.learnerState.type).toBe('learnerState');
-      expect(filtersDefaultState.learnerState.list).toHaveLength(5);
+      expect(filtersDefaultState.learnerState.list).toHaveLength(4);
       expect(filtersDefaultState.learnerState.list?.[0].value).toBe('enrolled');
       expect(filtersDefaultState.learnerState.list?.[1].value).toBe('started');
       expect(filtersDefaultState.learnerState.list?.[2].value).toBe('completed');
-      expect(filtersDefaultState.learnerState.list?.[3].value).toBe('completedViaAlternate');
-      expect(filtersDefaultState.learnerState.list?.[4].value).toBe('notenrolled');
+      expect(filtersDefaultState.learnerState.list?.[3].value).toBe('notenrolled');
     });
 
     it('should have correct loFormat structure', () => {
@@ -393,7 +392,7 @@ describe('filters utility functions', () => {
 
   describe('getFilterLabel', () => {
     it('should return label for matched static list item', () => {
-      const filter = {
+      const filter: FilterType = {
         type: 'loTypes',
         list: [{ value: 'course', label: 'alm.catalog.card.course', checked: false }],
       };
@@ -407,7 +406,7 @@ describe('filters utility functions', () => {
     });
 
     it('should return label for matched dynamic list item', () => {
-      const filter = {
+      const filter: FilterType = {
         type: FILTER.SKILL_NAME,
         isListDynamic: true,
         list: [{ value: 'skill1', label: 'JavaScript', checked: false }],
@@ -420,7 +419,7 @@ describe('filters utility functions', () => {
     });
 
     it('should return raw value for price range', () => {
-      const filter = {
+      const filter: FilterType = {
         type: FILTER.PRICE_RANGE,
         list: [],
       };
@@ -432,7 +431,7 @@ describe('filters utility functions', () => {
     });
 
     it('should return raw value for catalogs if not in list', () => {
-      const filter = {
+      const filter: FilterType = {
         type: FILTER.CATALOGS,
         list: [],
       };
@@ -444,7 +443,7 @@ describe('filters utility functions', () => {
     });
 
     it('should return empty labels if no match found', () => {
-      const filter = {
+      const filter: FilterType = {
         type: 'loTypes',
         list: [{ value: 'course', label: 'Course', checked: false }],
       };
@@ -456,7 +455,7 @@ describe('filters utility functions', () => {
     });
 
     it('should handle canSearch filter', () => {
-      const filter = {
+      const filter: FilterType = {
         type: 'catalogs',
         canSearch: true,
         list: [{ value: 'cat1', label: 'Catalog 1', checked: false }],
@@ -469,7 +468,7 @@ describe('filters utility functions', () => {
     });
 
     it('should handle numeric values', () => {
-      const filter = {
+      const filter: FilterType = {
         type: 'skillLevel',
         list: [{ value: 1, label: 'alm.catalog.filter.beginner', checked: false }],
       };
@@ -491,7 +490,7 @@ describe('filters utility functions', () => {
       prlEnabled: boolean,
       levelsEnabled: boolean,
       panelSetting: boolean
-    ): any => ({
+    ): PrimeAccount => ({
       filterPanelSetting: {
         recommendationLevel: panelSetting,
       } as any,
@@ -500,8 +499,8 @@ describe('filters utility functions', () => {
         products: {
           levelsEnabled,
         },
-      } as any,
-    } as any);
+      } as PRLCriteria,
+    } as PrimeAccount);
 
     it('should return true when all conditions are met', () => {
       const account = createAccount(true, true, true);
@@ -603,7 +602,7 @@ describe('filters utility functions', () => {
       prlEnabled: boolean,
       levelsEnabled: boolean,
       panelSetting: boolean
-    ): any => ({
+    ): PrimeAccount => ({
       filterPanelSetting: {
         recommendationLevel: panelSetting,
       } as any,
@@ -612,8 +611,8 @@ describe('filters utility functions', () => {
         roles: {
           levelsEnabled,
         },
-      } as any,
-    } as any);
+      } as PRLCriteria,
+    } as PrimeAccount);
 
     it('should return true when all conditions are met', () => {
       const account = createAccount(true, true, true);
@@ -677,7 +676,7 @@ describe('filters utility functions', () => {
       const prlCriteria = {
         products: { levelsEnabled: true },
         roles: { levelsEnabled: false },
-      } as any;
+      } as PRLCriteria;
 
       const filterState = {
         products: { list: [{ checked: false }] },
@@ -693,7 +692,7 @@ describe('filters utility functions', () => {
       const prlCriteria = {
         products: { levelsEnabled: false },
         roles: { levelsEnabled: true },
-      } as any;
+      } as PRLCriteria;
 
       const filterState = {
         products: { list: [] },
@@ -709,7 +708,7 @@ describe('filters utility functions', () => {
       const prlCriteria = {
         products: { levelsEnabled: true },
         roles: { levelsEnabled: false },
-      } as any;
+      } as PRLCriteria;
 
       const filterState = {
         products: { list: [{ checked: true }] },
@@ -725,7 +724,7 @@ describe('filters utility functions', () => {
       const prlCriteria = {
         products: { levelsEnabled: false },
         roles: { levelsEnabled: true },
-      } as any;
+      } as PRLCriteria;
 
       const filterState = {
         products: { list: [] },
@@ -741,7 +740,7 @@ describe('filters utility functions', () => {
       const prlCriteria = {
         products: { levelsEnabled: true },
         roles: { levelsEnabled: true },
-      } as any;
+      } as PRLCriteria;
 
       const filterState = {
         products: { list: [{ checked: false }] },
@@ -768,7 +767,7 @@ describe('filters utility functions', () => {
       const mockParsedResponse = [{ id: 'skill1', name: 'JavaScript' }];
 
       mockRestAdapter.get.mockResolvedValue(mockResponse);
-      mockJsonApiParse.mockReturnValue(mockParsedResponse as any);
+      mockJsonApiParse.mockReturnValue(mockParsedResponse);
 
       const result = await searchFilterValue('java', FILTER.SKILL_NAME);
 
@@ -791,7 +790,7 @@ describe('filters utility functions', () => {
 
     it('should use correct cancel token for catalog search', async () => {
       mockRestAdapter.get.mockResolvedValue({ data: [] });
-      mockJsonApiParse.mockReturnValue([] as any);
+      mockJsonApiParse.mockReturnValue([]);
 
       await searchFilterValue('test', FILTER.CATALOGS);
 
@@ -804,7 +803,7 @@ describe('filters utility functions', () => {
 
     it('should use correct cancel token for tag search', async () => {
       mockRestAdapter.get.mockResolvedValue({ data: [] });
-      mockJsonApiParse.mockReturnValue([] as any);
+      mockJsonApiParse.mockReturnValue([]);
 
       await searchFilterValue('test', FILTER.TAG_NAME);
 
@@ -820,7 +819,7 @@ describe('filters utility functions', () => {
       const mockParsedResponse = [{ id: '1', name: 'Skill' }];
 
       mockRestAdapter.get.mockResolvedValue(mockResponse);
-      mockJsonApiParse.mockReturnValue(mockParsedResponse as any);
+      mockJsonApiParse.mockReturnValue(mockParsedResponse);
 
       const result = await searchFilterValue('test', FILTER.SKILL_NAME);
 
@@ -978,7 +977,7 @@ describe('filters utility functions', () => {
 
     it('should handle searchFilterValue with empty query', async () => {
       mockRestAdapter.get.mockResolvedValue({ data: [] });
-      mockJsonApiParse.mockReturnValue([] as any);
+      mockJsonApiParse.mockReturnValue([]);
 
       const result = await searchFilterValue('', FILTER.SKILL_NAME);
 
@@ -993,7 +992,7 @@ describe('filters utility functions', () => {
     });
 
     it('should handle getFilterLabel with undefined list', () => {
-      const filter = {
+      const filter: FilterType = {
         type: 'loTypes',
         list: undefined,
       };

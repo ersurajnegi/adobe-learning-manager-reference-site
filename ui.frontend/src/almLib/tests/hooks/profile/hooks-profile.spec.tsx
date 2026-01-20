@@ -13,7 +13,7 @@ jest.mock('../../../utils/global', () => ({
     accountId: 'test-account',
   })),
   getALMObject: jest.fn(() => ({
-    storage: { getItem: jest.fn(), setItem: jest.fn(), removeItem: jest.fn() } as any,
+    storage: { getItem: jest.fn(), setItem: jest.fn(), removeItem: jest.fn() },
     isPrimeUserLoggedIn: jest.fn(() => true),
   })),
   getALMUser: jest.fn(() => Promise.resolve({ user: { id: 'user:123' } })),
@@ -25,7 +25,7 @@ jest.mock('../../../utils/global', () => ({
   updateAccountActiveFieldsDetails: jest.fn(),
 }));
 jest.mock('../../../utils/restAdapter', () => ({
-  RestAdapter: { get: jest.fn(), post: jest.fn(), patch: jest.fn() } as any,
+  RestAdapter: { get: jest.fn(), post: jest.fn(), patch: jest.fn() },
 }));
 jest.mock('../../../utils/jsonAPIAdapter', () => ({
   JsonApiParse: jest.fn((data) => typeof data === 'string' ? JSON.parse(data).data : data.data),
@@ -57,7 +57,7 @@ jest.mock('../../../common/APIService', () => ({
   default: {
     updateSkillInterest: jest.fn(() => Promise.resolve({})),
     loadMore: jest.fn(() => Promise.resolve({})),
-  } as any,
+  },
 }));
 
 import { act } from '@testing-library/react';
@@ -205,12 +205,12 @@ describe('hooks/profile', () => {
         email: 'test@example.com',
         name: 'Test User',
         avatarUrl: 'https://test.com/avatar.jpg',
-        fields: {} as any,
+        fields: {},
         uiLocale: 'en-US',
         contentLocale: 'en-US',
         timeZoneCode: 'America/New_York',
         enrollOnClick: false,
-      } as any,
+      },
     } as any);
 
     mockGetAccountActiveFields.mockResolvedValue({} as any);
@@ -252,9 +252,9 @@ describe('hooks/profile', () => {
       mockUploadFile.mockResolvedValue('https://test.com/new-image.jpg');
       mockRestAdapter.post = jest.fn().mockResolvedValue({});
       mockUpdateALMUser.mockResolvedValue({
-        user: { id: 'user-123', avatarUrl: 'https://test.com/new-image.jpg' } as any,
+        user: { id: 'user-123', avatarUrl: 'https://test.com/new-image.jpg' },
       } as any);
-      mockUpdateUserProfileImage.mockResolvedValue({} as any);
+      mockUpdateUserProfileImage.mockResolvedValue();
 
       const { result, waitForNextUpdate } = renderHook(() => useProfile());
 
@@ -275,7 +275,7 @@ describe('hooks/profile', () => {
         body: JSON.stringify({ imageUrl: 'https://test.com/new-image.jpg' }),
         headers: {
           'Content-Type': 'application/vnd.api+json;charset=UTF-8',
-        } as any,
+        },
       });
       expect(updatedUser.avatarUrl).toBe('https://test.com/new-image.jpg');
     });
@@ -301,9 +301,9 @@ describe('hooks/profile', () => {
     it('should delete profile image successfully', async () => {
       mockRestAdapter.delete = jest.fn().mockResolvedValue({});
       mockUpdateALMUser.mockResolvedValue({
-        user: { id: 'user-123', avatarUrl: '' } as any,
+        user: { id: 'user-123', avatarUrl: '' },
       } as any);
-      mockUpdateUserProfileImage.mockResolvedValue({} as any);
+      mockUpdateUserProfileImage.mockResolvedValue();
 
       const { result, waitForNextUpdate } = renderHook(() => useProfile());
 
@@ -320,13 +320,13 @@ describe('hooks/profile', () => {
         method: 'DELETE',
         headers: {
           'Content-Type': 'application/vnd.api+json;charset=UTF-8',
-        } as any,
+        },
       });
       expect(updatedUser.avatarUrl).toBe('');
     });
 
     it('should update account active fields', async () => {
-      mockUpdateAccountActiveFieldsDetails.mockResolvedValue({} as any);
+      mockUpdateAccountActiveFieldsDetails.mockResolvedValue();
 
       const { result, waitForNextUpdate } = renderHook(() => useProfile());
 
@@ -337,7 +337,7 @@ describe('hooks/profile', () => {
       });
 
       expect(mockUpdateAccountActiveFieldsDetails).toHaveBeenCalledWith(
-        { field1: 'value1' } as any,
+        { field1: 'value1' },
         'user-123'
       );
       // Note: We can't assert on almAlert being called since it's a different mock instance each time
@@ -393,10 +393,10 @@ describe('hooks/profile', () => {
           data: {
             type: 'user',
             id: 'user-123',
-            attributes: { bio: 'New bio' } as any,
-          } as any,
+            attributes: { bio: 'New bio' },
+          },
         }),
-        headers: { 'content-type': 'application/json' } as any,
+        headers: { 'content-type': 'application/json' },
       });
     });
 
@@ -476,20 +476,20 @@ describe('hooks/profile', () => {
   describe('useRecommendations', () => {
     const initialState = {
       userRecommendationPreference: {
-        items: {} as any,
+        items: {},
         next: '',
-        products: { items: [], next: '' } as any,
-        roles: { items: [], next: '' } as any,
-        levels: { items: [], next: '' } as any,
-      } as any,
+        products: { items: [], next: '' },
+        roles: { items: [], next: '' },
+        levels: { items: [], next: '' },
+      },
     };
 
     it('should fetch user recommendation preferences', async () => {
       const store = createMockStore(initialState);
       mockRestAdapter.get = jest.fn().mockResolvedValue({});
-      (mockJsonApiParse.mockReturnValue as any)({
-        userRecommendationPreferences: { id: 'pref-1' } as any,
-        links: { next: '' } as any,
+      mockJsonApiParse.mockReturnValue({
+        userRecommendationPreferences: { id: 'pref-1' },
+        links: { next: '' },
       });
 
       const { result } = renderHook(() => useRecommendations(), {
@@ -525,9 +525,9 @@ describe('hooks/profile', () => {
     it('should get recommendations for products', async () => {
       const store = createMockStore(initialState);
       mockRestAdapter.get = jest.fn().mockResolvedValue({});
-      (mockJsonApiParse.mockReturnValue as any)({
-        recommendationProductList: [{ id: 'product-1' } as any],
-        links: { next: 'https://next.url' } as any,
+      mockJsonApiParse.mockReturnValue({
+        recommendationProductList: [{ id: 'product-1' }],
+        links: { next: 'https://next.url' },
       });
 
       const { result } = renderHook(() => useRecommendations(), {
@@ -546,9 +546,9 @@ describe('hooks/profile', () => {
     it('should get recommendations for roles', async () => {
       const store = createMockStore(initialState);
       mockRestAdapter.get = jest.fn().mockResolvedValue({});
-      (mockJsonApiParse.mockReturnValue as any)({
-        recommendationRoleList: [{ id: 'role-1' } as any],
-        links: { next: '' } as any,
+      mockJsonApiParse.mockReturnValue({
+        recommendationRoleList: [{ id: 'role-1' }],
+        links: { next: '' },
       });
 
       const { result } = renderHook(() => useRecommendations(), {
@@ -565,9 +565,9 @@ describe('hooks/profile', () => {
     it('should get recommendation levels', async () => {
       const store = createMockStore(initialState);
       mockRestAdapter.get = jest.fn().mockResolvedValue({});
-      (mockJsonApiParse.mockReturnValue as any)({
-        data: [{ id: 'level-1' } as any] as any,
-        links: { next: '' } as any,
+      mockJsonApiParse.mockReturnValue({
+        data: [{ id: 'level-1' }],
+        links: { next: '' },
       });
 
       const { result } = renderHook(() => useRecommendations(), {
@@ -602,7 +602,7 @@ describe('hooks/profile', () => {
         url: 'https://test.api.com//users/user-123/recommendationPreferences',
         method: 'POST',
         body: JSON.stringify({ data }),
-        headers: { 'content-type': 'application/json' } as any,
+        headers: { 'content-type': 'application/json' },
       });
       expect(response.success).toBe(true);
     });
@@ -623,7 +623,7 @@ describe('hooks/profile', () => {
         userRecommendationPreference: {
           ...initialState.userRecommendationPreference,
           next: 'https://next.url',
-        } as any,
+        },
       };
 
       const store = createMockStore(stateWithNext);
@@ -645,15 +645,15 @@ describe('hooks/profile', () => {
       skill: {
         items: [],
         next: '',
-      } as any,
+      },
     };
 
     it('should fetch skills', async () => {
       const store = createMockStore(initialState);
       mockRestAdapter.get = jest.fn().mockResolvedValue({});
-      (mockJsonApiParse.mockReturnValue as any)({
-        skillList: [{ id: 'skill-1', name: 'JavaScript' } as any],
-        links: { next: '' } as any,
+      mockJsonApiParse.mockReturnValue({
+        skillList: [{ id: 'skill-1', name: 'JavaScript' }],
+        links: { next: '' },
       });
 
       const { result } = renderHook(() => useSkills(), {
@@ -672,16 +672,16 @@ describe('hooks/profile', () => {
           'page[limit]': '10',
           'filter.excludeSkillInterest': true,
           'filter.activeSkillsOnly': true,
-        } as any,
+        },
       });
     });
 
     it('should search skills', async () => {
       const store = createMockStore(initialState);
       mockRestAdapter.get = jest.fn().mockResolvedValue({});
-      (mockJsonApiParse.mockReturnValue as any)({
-        skillList: [{ id: 'skill-2', name: 'React' } as any],
-        links: { next: '' } as any,
+      mockJsonApiParse.mockReturnValue({
+        skillList: [{ id: 'skill-2', name: 'React' }],
+        links: { next: '' },
       });
 
       const { result } = renderHook(() => useSkills(), {
@@ -704,15 +704,15 @@ describe('hooks/profile', () => {
     it('should load more skills', async () => {
       const stateWithNext = {
         skill: {
-          items: [{ id: 'skill-1' } as any],
+          items: [{ id: 'skill-1' }],
           next: 'https://next.url',
-        } as any,
+        },
       };
 
       const store = createMockStore(stateWithNext);
       (APIServiceInstance.loadMore as jest.Mock).mockResolvedValue({
-        skillList: [{ id: 'skill-2' } as any],
-        links: { next: '' } as any,
+        skillList: [{ id: 'skill-2' }],
+        links: { next: '' },
       });
 
       const { result } = renderHook(() => useSkills(), {
@@ -767,15 +767,15 @@ describe('hooks/profile', () => {
       userSkillInterest: {
         items: [],
         next: '',
-      } as any,
+      },
     };
 
     it('should fetch user skill interests on mount', async () => {
       const store = createMockStore(initialState);
       mockRestAdapter.get = jest.fn().mockResolvedValue({});
-      (mockJsonApiParse.mockReturnValue as any)({
-        userSkillInterestList: [{ id: 'interest-1' } as any],
-        links: { next: '' } as any,
+      mockJsonApiParse.mockReturnValue({
+        userSkillInterestList: [{ id: 'interest-1' }],
+        links: { next: '' },
       });
 
       const { waitForNextUpdate } = renderHook(() => useUserSkillInterest(), {
@@ -791,7 +791,7 @@ describe('hooks/profile', () => {
           'page[offset]': '0',
           'page[limit]': '10',
           include: 'skill,userSkills.skillLevel',
-        } as any,
+        },
       });
     });
 
@@ -815,7 +815,7 @@ describe('hooks/profile', () => {
         url: 'https://test.api.com//users/user-123/userSkillInterest?',
         method: 'POST',
         body: JSON.stringify(skills),
-        headers: { 'content-type': 'application/json' } as any,
+        headers: { 'content-type': 'application/json' },
       });
     });
 
@@ -836,22 +836,22 @@ describe('hooks/profile', () => {
       expect(mockRestAdapter.ajax).toHaveBeenCalledWith({
         url: 'https://test.api.com//users/user-123/userSkillInterest/skill-123?',
         method: 'DELETE',
-        headers: { 'content-type': 'application/json' } as any,
+        headers: { 'content-type': 'application/json' },
       });
     });
 
     it('should load more user skill interests', async () => {
       const stateWithNext = {
         userSkillInterest: {
-          items: [{ id: 'interest-1' } as any],
+          items: [{ id: 'interest-1' }],
           next: 'https://next.url',
-        } as any,
+        },
       };
 
       const store = createMockStore(stateWithNext);
       (APIServiceInstance.loadMore as jest.Mock).mockResolvedValue({
-        userSkillInterestList: [{ id: 'interest-2' } as any],
-        links: { next: '' } as any,
+        userSkillInterestList: [{ id: 'interest-2' }],
+        links: { next: '' },
       });
 
       const { result, waitForNextUpdate } = renderHook(() => useUserSkillInterest(), {
@@ -887,7 +887,7 @@ describe('hooks/profile', () => {
         userSkillInterest: {
           items: [],
           next: 'https://next.url',
-        } as any,
+        },
       };
 
       const store = createMockStore(stateWithNext);

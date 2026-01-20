@@ -128,7 +128,7 @@ const ActiveFieldsContainter = () => {
             updateSelectedMultiValues={updateSelectedMultiValues}
             predefinedMultiValues={predefinedMultiValues}
           />
-          {(showActiveFieldButton as any)?.length > 0 && (
+          {showActiveFieldButton?.length > 0 && (
             <section className={styles.saveActiveFieldButton}>
               <hr />
               <div className={styles.activeFieldButtonContainer}>

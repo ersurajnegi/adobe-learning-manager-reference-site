@@ -33,10 +33,10 @@ jest.mock('../../../components/ALMDialog', () => ({
     <div 
       data-testid="alm-dialog" 
       id={id}
-      data-height={String(height)}
-      data-overlayclose={String(overlayClose)}
-      data-stickyposition={String(stickyPosition)}
-      data-borderradius={borderRadius}
+      height={String(height)}
+      overlayClose={String(overlayClose)}
+      stickyPosition={String(stickyPosition)}
+      borderRadius={borderRadius}
     >
       {children}
     </div>
@@ -192,7 +192,7 @@ describe('PrimeCatalogFiltersMobile', () => {
       renderWithIntl(WrappedComponent);
       
       const dialog = screen.getByTestId('alm-dialog');
-      expect(dialog).toHaveAttribute('data-height', '80');
+      expect(dialog).toHaveAttribute('height', '80');
     });
 
     it('should render with tablet height (60%) when isTablet is true', () => {
@@ -203,7 +203,7 @@ describe('PrimeCatalogFiltersMobile', () => {
       renderWithIntl(WrappedComponent);
       
       const dialog = screen.getByTestId('alm-dialog');
-      expect(dialog).toHaveAttribute('data-height', '60');
+      expect(dialog).toHaveAttribute('height', '60');
     });
 
     it('should render dialog title "alm.catalog.filters" in header', () => {
@@ -226,8 +226,7 @@ describe('PrimeCatalogFiltersMobile', () => {
       const { rerender } = renderWithIntl(WrappedComponent);
       
       let dialog = screen.getByTestId('alm-dialog');
-      expect(dialog).toBeInTheDocument();
-      // Note: borderRadius is a Dialog component prop, not a DOM attribute
+      expect(dialog).toHaveAttribute('borderRadius', 'top');
       
       mockDeviceContext.isMobile = false;
       mockDeviceContext.isTablet = true;
@@ -239,7 +238,7 @@ describe('PrimeCatalogFiltersMobile', () => {
       );
       
       dialog = screen.getByTestId('alm-dialog');
-      expect(dialog).toBeInTheDocument();
+      expect(dialog).toHaveAttribute('borderRadius', 'all');
     });
 
     it('should enable overlay close and sticky position', () => {
@@ -247,8 +246,8 @@ describe('PrimeCatalogFiltersMobile', () => {
       renderWithIntl(WrappedComponent);
       
       const dialog = screen.getByTestId('alm-dialog');
-      expect(dialog).toBeInTheDocument();
-      // Note: overlayClose and stickyPosition are Dialog component props, not DOM attributes
+      expect(dialog).toHaveAttribute('overlayClose', 'true');
+      expect(dialog).toHaveAttribute('stickyPosition', 'true');
     });
   });
 
@@ -921,7 +920,7 @@ describe('PrimeCatalogFiltersMobile', () => {
       renderWithIntl(WrappedComponent);
       
       const dialog = screen.getByTestId('alm-dialog');
-      expect(dialog).toHaveAttribute('data-height', '80');
+      expect(dialog).toHaveAttribute('height', '80');
     });
 
     it('should render different filter container widths for mobile vs tablet', () => {
@@ -978,10 +977,10 @@ describe('PrimeCatalogFiltersMobile', () => {
       };
       
       // Component will throw when filterState is null, which is expected behavior
-      // This test verifies error handling works as expected
-      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, propsWithNullState);
-      const renderFn = () => renderWithIntl(WrappedComponent);
-      expect(renderFn).toThrow();
+      expect(() => {
+        const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, propsWithNullState);
+        renderWithIntl(WrappedComponent);
+      }).toThrow();
     });
 
     it('should handle missing filter in filterState for filterOrder entry', () => {
@@ -1081,8 +1080,7 @@ describe('PrimeCatalogFiltersMobile', () => {
       renderWithIntl(WrappedComponent);
       
       const dialog = screen.getByTestId('alm-dialog');
-      expect(dialog).toBeInTheDocument();
-      // Note: overlayClose is a Dialog component prop, not a DOM attribute
+      expect(dialog).toHaveAttribute('overlayClose', 'true');
     });
   });
 });

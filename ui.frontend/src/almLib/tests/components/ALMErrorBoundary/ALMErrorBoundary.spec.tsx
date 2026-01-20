@@ -38,13 +38,11 @@ jest.mock('../../../utils/widgets/common', () => ({
 const mockGetALMUser = jest.fn();
 const mockGetALMConfig = jest.fn();
 const mockGetPrimeEmitEventLinks = jest.fn();
-const mockIsUserLoggedIn = jest.fn();
 
 jest.mock('../../../utils/global', () => ({
   getALMUser: () => mockGetALMUser(),
   getALMConfig: () => mockGetALMConfig(),
   GetPrimeEmitEventLinks: () => mockGetPrimeEmitEventLinks(),
-  isUserLoggedIn: () => mockIsUserLoggedIn(),
 }));
 
 const mockAjax = jest.fn();
@@ -90,8 +88,6 @@ describe('ALMErrorBoundary', () => {
     });
     
     mockGetPrimeEmitEventLinks.mockReturnValue('event-link');
-    
-    mockIsUserLoggedIn.mockReturnValue(true);
     
     mockAjax.mockResolvedValue({});
   });

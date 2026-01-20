@@ -320,7 +320,7 @@ describe('hooks/community', () => {
     it('should handle sort filter changes', async () => {
       mockJsonApiParse.mockReturnValue({
         boardList: [],
-        links: { self: 'https://self.url' } as any,
+        links: {},
       } as any);
 
       const { result, waitForNextUpdate, rerender } = renderHook(
@@ -432,9 +432,9 @@ describe('hooks/community', () => {
 
     it('should load more boards when next URL exists', async () => {
       // Mock the initial fetch to return boards with a next URL
-      (mockJsonApiParse.mockReturnValue as any)({
-        boardList: [{ id: 'board:1' } as any],
-        links: { next: 'https://next.url', self: 'https://self.url' } as any,
+      mockJsonApiParse.mockReturnValue({
+        boardList: [{ id: 'board:1' }],
+        links: { next: 'https://next.url' },
       });
       
       const storeWithNext = createMockStore({
@@ -528,9 +528,9 @@ describe('hooks/community', () => {
 
     it('should return hasMoreItems based on next URL', async () => {
       // Mock to return a next URL
-      (mockJsonApiParse.mockReturnValue as any)({
+      mockJsonApiParse.mockReturnValue({
         boardList: [],
-        links: { next: 'https://next.url', self: 'https://self.url' } as any,
+        links: { next: 'https://next.url' },
       });
       
       const storeWithNext = createMockStore({
@@ -781,7 +781,7 @@ describe('hooks/community', () => {
     it('should search posts by board', async () => {
       mockJsonApiParse.mockReturnValue({
         postList: [{ id: 'post:1', text: 'Search result' }],
-        links: { self: 'https://self.url' } as any,
+        links: {},
       } as any);
 
       const { result, waitForNextUpdate } = renderHook(() => usePosts('board:123'), {
@@ -813,7 +813,7 @@ describe('hooks/community', () => {
     it('should search posts by skill', async () => {
       mockJsonApiParse.mockReturnValue({
         postList: [],
-        links: { self: 'https://self.url' } as any,
+        links: {},
       } as any);
 
       const { result, waitForNextUpdate } = renderHook(() => usePosts('board:123'), {
@@ -837,9 +837,9 @@ describe('hooks/community', () => {
 
     it('should load more posts when next URL exists', async () => {
       // Mock the initial fetch to return posts with a next URL
-      (mockJsonApiParse.mockReturnValue as any)({
-        postList: [{ id: 'post:1' } as any],
-        links: { next: 'https://next.url', self: 'https://self.url' } as any,
+      mockJsonApiParse.mockReturnValue({
+        postList: [{ id: 'post:1' }],
+        links: { next: 'https://next.url' },
       });
       
       const storeWithNext = createMockStore({
@@ -887,9 +887,9 @@ describe('hooks/community', () => {
 
     it('should return hasMoreItems based on next URL', async () => {
       // Mock to return posts with a next URL
-      (mockJsonApiParse.mockReturnValue as any)({
+      mockJsonApiParse.mockReturnValue({
         postList: [],
-        links: { next: 'https://next.url', self: 'https://self.url' } as any,
+        links: { next: 'https://next.url' },
       });
       
       const storeWithNext = createMockStore({

@@ -233,8 +233,8 @@ const CalendarWidget = (props: any) => {
         day: entryDate,
       } = getDatePartsInTimezone(entry.dateStart, user, user?.account);
 
-      data[entryYear] = data[entryYear] || ({} as any);
-      data[entryYear][entryMonth] = data[entryYear][entryMonth] || ({} as any);
+      data[entryYear] = data[entryYear] || {};
+      data[entryYear][entryMonth] = data[entryYear][entryMonth] || {};
       data[entryYear][entryMonth][entryDate] = data[entryYear][entryMonth][entryDate] || [];
       data[entryYear][entryMonth][entryDate].push(entry);
     });

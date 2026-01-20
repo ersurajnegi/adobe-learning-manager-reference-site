@@ -916,7 +916,7 @@ export async function ApplyInjectables(
   injectablesUrl: string | undefined,
   currentThemeData: IThemeData
 ): Promise<IThemeData> {
-  currentThemeData = currentThemeData || ({} as IThemeData);
+  currentThemeData = currentThemeData || {};
   const customization = currentThemeData.customization;
   if (customization) {
     try {

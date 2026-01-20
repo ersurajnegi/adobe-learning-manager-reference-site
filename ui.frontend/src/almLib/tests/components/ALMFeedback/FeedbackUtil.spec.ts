@@ -29,8 +29,8 @@ describe('FeedbackUtil', () => {
       questionType: 'SCALE_TEN',
       mandatory: true,
       localizedMetadata: [
-        { locale: 'en-US', name: 'How would you rate this course?' } as any,
-        { locale: 'fr-FR', name: 'Comment évalueriez-vous ce cours?' } as any,
+        { locale: 'en-US', name: 'How would you rate this course?' },
+        { locale: 'fr-FR', name: 'Comment évalueriez-vous ce cours?' },
       ],
       answer: '',
       userResponseLocale: '',
@@ -83,7 +83,7 @@ describe('FeedbackUtil', () => {
         ...baseQuestion,
         questionType: 'LIKEABILITY',
         localizedMetadata: [
-          { locale: 'en-US', name: 'How satisfied are you?' } as any,
+          { locale: 'en-US', name: 'How satisfied are you?' },
         ],
       };
 
@@ -107,7 +107,7 @@ describe('FeedbackUtil', () => {
         ...baseQuestion,
         questionType: 'L1_QUALITATIVE',
         localizedMetadata: [
-          { locale: 'en-US', name: 'Additional comments?' } as any,
+          { locale: 'en-US', name: 'Additional comments?' },
         ],
       };
 
@@ -139,7 +139,7 @@ describe('FeedbackUtil', () => {
         rangeStart: 0,
         rangeEnd: 10,
         localizedMetadata: [
-          { locale: 'en-US', name: 'How likely are you to recommend?' } as any,
+          { locale: 'en-US', name: 'How likely are you to recommend?' },
         ],
       };
 
@@ -189,9 +189,9 @@ describe('FeedbackUtil', () => {
       it('should handle single locale', () => {
         const singleLocale = {
           ...baseQuestion,
-          localizedMetadata: [{ locale: 'en-US', name: 'Question?' } as any],
+          localizedMetadata: [{ locale: 'en-US', name: 'Question?' }],
         };
-        const result = mapQuestionType(singleLocale as any);
+        const result = mapQuestionType(singleLocale);
         
         expect(result?.translations).toEqual({ 'en-US': 'Question?' });
       });
@@ -200,12 +200,12 @@ describe('FeedbackUtil', () => {
         const multiLocale = {
           ...baseQuestion,
           localizedMetadata: [
-            { locale: 'en-US', name: 'English' } as any,
-            { locale: 'fr-FR', name: 'French' } as any,
-            { locale: 'de-DE', name: 'German' } as any,
+            { locale: 'en-US', name: 'English' },
+            { locale: 'fr-FR', name: 'French' },
+            { locale: 'de-DE', name: 'German' },
           ],
         };
-        const result = mapQuestionType(multiLocale as any);
+        const result = mapQuestionType(multiLocale);
         
         expect(Object.keys(result?.translations || {}).length).toBe(3);
       });
@@ -214,10 +214,10 @@ describe('FeedbackUtil', () => {
         const specialChars = {
           ...baseQuestion,
           localizedMetadata: [
-            { locale: 'en-US', name: 'Question with <html> & "quotes"?' } as any,
+            { locale: 'en-US', name: 'Question with <html> & "quotes"?' },
           ],
         };
-        const result = mapQuestionType(specialChars as any);
+        const result = mapQuestionType(specialChars);
         
         expect(result?.questionText).toBe('Question with <html> & "quotes"?');
       });

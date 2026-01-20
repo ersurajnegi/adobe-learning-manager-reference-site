@@ -204,7 +204,7 @@ const PrlWizard = () => {
       console.error('NO data in custom event : ', JSON.stringify(event.detail));
       return;
     }
-    const prlCriteria = account.prlCriteria || ({} as any);
+    const prlCriteria = account.prlCriteria || {};
     if (getIsProductsEnabled(account) && prlCriteria.products?.levelsEnabled) {
       const index = prlState.selectedProducts.findIndex(role => role.id === item.id);
       if (index > -1) {

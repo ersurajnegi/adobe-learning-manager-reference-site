@@ -145,7 +145,7 @@ describe('translationService', () => {
       const metadata = [{ locale: 'en_US', title: 'Title' }];
       const result = getPreferredLocalizedMetadata(metadata, 'en_US');
       expect(result.title).toBe('Title');
-      expect((result as any).richTextOverview).toBeUndefined();
+      expect(result.richTextOverview).toBeUndefined();
     });
 
     it('should handle richTextOverview with only HTML tags', () => {
@@ -195,16 +195,12 @@ describe('translationService', () => {
     it('should handle GetTranslation with account terminology replacement', () => {
       const accountTerminologies: PrimeAccountTerminology[] = [
         {
-          id: '1',
-          _transient: {},
           entityType: 'COURSE',
           locale: 'en-US',
           name: 'Training',
           pluralName: 'Trainings',
         },
         {
-          id: '2',
-          _transient: {},
           entityType: 'LEARNING_PATH',
           locale: 'en-US',
           name: 'Journey',
@@ -277,8 +273,6 @@ describe('translationService', () => {
     it('should handle account terminology replacement', () => {
       const accountTerminologies: PrimeAccountTerminology[] = [
         {
-          id: '1',
-          _transient: {},
           entityType: 'COURSE',
           locale: 'en-US',
           name: 'Training',
@@ -364,8 +358,6 @@ describe('translationService', () => {
     it('should handle account terminology replacement', () => {
       const accountTerminologies: PrimeAccountTerminology[] = [
         {
-          id: '1',
-          _transient: {},
           entityType: 'COURSE',
           locale: 'en-US',
           name: 'Training',
@@ -470,8 +462,6 @@ describe('translationService', () => {
     it('should handle account terminology replacement', () => {
       const accountTerminologies: PrimeAccountTerminology[] = [
         {
-          id: '1',
-          _transient: {},
           entityType: 'COURSE',
           locale: 'en-US',
           name: 'Training',
@@ -494,16 +484,12 @@ describe('translationService', () => {
   describe('ReplaceAccountTerminology', () => {
     const accountTerminologies: PrimeAccountTerminology[] = [
       {
-        id: '1',
-        _transient: {},
         entityType: 'COURSE',
         locale: 'en-US',
         name: 'Training',
         pluralName: 'Trainings',
       },
       {
-        id: '2',
-        _transient: {},
         entityType: 'LEARNING_PATH',
         locale: 'en-US',
         name: 'Journey',
@@ -651,8 +637,6 @@ describe('translationService', () => {
     it('should setup account terminologies', () => {
       const terminologies: PrimeAccountTerminology[] = [
         {
-          id: '1',
-          _transient: {},
           entityType: 'COURSE',
           locale: 'en-US',
           name: 'MyTraining',
@@ -667,16 +651,12 @@ describe('translationService', () => {
     it('should setup multiple terminologies', () => {
       const terminologies: PrimeAccountTerminology[] = [
         {
-          id: '1',
-          _transient: {},
           entityType: 'COURSE',
           locale: 'en-US',
           name: 'Training',
           pluralName: 'Trainings',
         },
         {
-          id: '2',
-          _transient: {},
           entityType: 'BADGE',
           locale: 'en-US',
           name: 'Achievement',
@@ -697,8 +677,6 @@ describe('translationService', () => {
     it('should override previous terminologies', () => {
       const first: PrimeAccountTerminology[] = [
         {
-          id: '1',
-          _transient: {},
           entityType: 'COURSE',
           locale: 'en-US',
           name: 'First',
@@ -710,8 +688,6 @@ describe('translationService', () => {
 
       const second: PrimeAccountTerminology[] = [
         {
-          id: '2',
-          _transient: {},
           entityType: 'COURSE',
           locale: 'en-US',
           name: 'Second',
@@ -734,48 +710,36 @@ describe('translationService', () => {
     beforeEach(() => {
       const terminologies: PrimeAccountTerminology[] = [
         {
-          id: '1',
-          _transient: {},
           entityType: 'COURSE',
           locale: 'en-US',
           name: 'Training',
           pluralName: 'Trainings',
         },
         {
-          id: '2',
-          _transient: {},
           entityType: 'LEARNING_PATH',
           locale: 'en-US',
           name: 'Journey',
           pluralName: 'Journeys',
         },
         {
-          id: '3',
-          _transient: {},
           entityType: 'CERTIFICATION',
           locale: 'en-US',
           name: 'Certificate',
           pluralName: 'Certificates',
         },
         {
-          id: '4',
-          _transient: {},
           entityType: 'JOB_AID',
           locale: 'en-US',
           name: 'Resource',
           pluralName: 'Resources',
         },
         {
-          id: '5',
-          _transient: {},
           entityType: 'MODULE',
           locale: 'en-US',
           name: 'Unit',
           pluralName: 'Units',
         },
         {
-          id: '6',
-          _transient: {},
           entityType: 'MODULES',
           locale: 'en-US',
           name: 'Units',
@@ -862,10 +826,9 @@ describe('translationService', () => {
       } as PrimePage;
 
       const pageConfig: CustomPageConfig = {
-        pageId: 1,
         widgets: {
-          'widget-1': {} as any,
-          'widget-2': {} as any,
+          'widget-1': {},
+          'widget-2': {},
         },
         translations: {
           en_US: {
@@ -894,8 +857,7 @@ describe('translationService', () => {
       } as PrimePage;
 
       const pageConfig: CustomPageConfig = {
-        pageId: 1,
-        widgets: { 'widget-1': {} as any },
+        widgets: { 'widget-1': {} },
         translations: {
           en_US: {
             'widget-1': { custom: 'Custom Value' },
@@ -920,8 +882,7 @@ describe('translationService', () => {
       mockGetALMConfig.mockReturnValue({ locale: 'de-DE' });
 
       const pageConfig: CustomPageConfig = {
-        pageId: 1,
-        widgets: { 'widget-1': {} as any },
+        widgets: { 'widget-1': {} },
         translations: {
           fr_FR: { 'widget-1': { key: 'French' } },
           en_US: { 'widget-1': { key: 'English' } },
@@ -941,8 +902,7 @@ describe('translationService', () => {
       } as PrimePage;
 
       const pageConfig: CustomPageConfig = {
-        pageId: 1,
-        widgets: { 'widget-1': {} as any },
+        widgets: { 'widget-1': {} },
         translations: {},
       };
 
@@ -957,7 +917,6 @@ describe('translationService', () => {
       } as PrimePage;
 
       const pageConfig: CustomPageConfig = {
-        pageId: 1,
         widgets: {},
       };
 
@@ -973,8 +932,7 @@ describe('translationService', () => {
       } as PrimePage;
 
       const pageConfig: CustomPageConfig = {
-        pageId: 1,
-        widgets: { 'widget-1': {} as any },
+        widgets: { 'widget-1': {} },
         translations: {
           en_US: { 'widget-1': { key: 'Value' } },
         },
@@ -999,8 +957,7 @@ describe('translationService', () => {
       } as PrimePage;
 
       const pageConfig: CustomPageConfig = {
-        pageId: 1,
-        widgets: { 'widget-1': {} as any },
+        widgets: { 'widget-1': {} },
         translations: {
           fr_FR: { 'widget-1': { key: 'French' } },
           en_US: { 'widget-1': { key: 'English' } },
@@ -1019,8 +976,7 @@ describe('translationService', () => {
       } as PrimePage;
 
       const pageConfig: CustomPageConfig = {
-        pageId: 1,
-        widgets: { 'widget-1': {} as any },
+        widgets: { 'widget-1': {} },
         translations: {
           en_US: {
             'widget-1': {

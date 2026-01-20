@@ -52,7 +52,7 @@ const ALMCustomPage: React.FC<ALMCustomPageProps> = ({
     const pageTitle =
       getPreferredLocalizedMetadata(pageData.localizedMetadata!, user?.uiLocale) || {};
     SendMessageToParent(
-      { type: PrimeEvent.ALM_PAGE_TITLE_UPDATE, title: (pageTitle as any).name },
+      { type: PrimeEvent.ALM_PAGE_TITLE_UPDATE, title: pageTitle.name },
       GetPrimeEmitEventLinks()
     );
   }, [pageData.localizedMetadata, user?.uiLocale]);

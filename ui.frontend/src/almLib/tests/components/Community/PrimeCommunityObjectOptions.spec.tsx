@@ -75,7 +75,7 @@ const renderComponent = (props: any = {}) => {
 describe('PrimeCommunityObjectOptions', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+    mockGetALMUser.mockResolvedValue({ user: mockUser });
   });
 
   describe('Component Rendering', () => {
@@ -144,7 +144,7 @@ describe('PrimeCommunityObjectOptions', () => {
     });
 
     it('should set user state after successful fetch', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       renderComponent();
       
       await Promise.resolve();
@@ -152,7 +152,7 @@ describe('PrimeCommunityObjectOptions', () => {
     });
 
     it('should handle empty user response', async () => {
-      mockGetALMUser.mockResolvedValue({ user: null } as any);
+      mockGetALMUser.mockResolvedValue({ user: null });
       expect(() => renderComponent()).not.toThrow();
     });
 
@@ -165,7 +165,7 @@ describe('PrimeCommunityObjectOptions', () => {
     });
 
     it('should set empty object as default user', async () => {
-      mockGetALMUser.mockResolvedValue({ user: undefined } as any);
+      mockGetALMUser.mockResolvedValue({ user: undefined });
       renderComponent();
       
       await Promise.resolve();
@@ -274,7 +274,7 @@ describe('PrimeCommunityObjectOptions', () => {
 
   describe('Edit Option Display', () => {
     it('should show Edit when user is post owner', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       renderComponent({
         object: { id: 'post1', createdBy: { id: 'user123' }, myPoll: undefined },
       });
@@ -284,7 +284,7 @@ describe('PrimeCommunityObjectOptions', () => {
     });
 
     it('should hide Edit when user is not post owner', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       renderComponent({
         object: { id: 'post1', createdBy: { id: 'different-user' }, myPoll: undefined },
       });
@@ -294,7 +294,7 @@ describe('PrimeCommunityObjectOptions', () => {
     });
 
     it('should hide Edit when poll vote submitted', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       renderComponent({
         object: { id: 'post1', createdBy: { id: 'user123' }, myPoll: { vote: 'yes' } },
       });
@@ -304,7 +304,7 @@ describe('PrimeCommunityObjectOptions', () => {
     });
 
     it('should show Edit when user is owner and no poll vote', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       renderComponent({
         object: { id: 'post1', createdBy: { id: 'user123' }, myPoll: undefined },
       });
@@ -315,7 +315,7 @@ describe('PrimeCommunityObjectOptions', () => {
 
     it('should call editHandler on Edit click', async () => {
       const editHandler = jest.fn();
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       renderComponent({
         object: { id: 'post1', createdBy: { id: 'user123' }, myPoll: undefined },
         editHandler,
@@ -331,7 +331,7 @@ describe('PrimeCommunityObjectOptions', () => {
     });
 
     it('should render Edit with correct message ID', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       renderComponent({
         object: { id: 'post1', createdBy: { id: 'user123' }, myPoll: undefined },
       });
@@ -341,7 +341,7 @@ describe('PrimeCommunityObjectOptions', () => {
     });
 
     it('should render Edit with correct CSS class', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       const { container } = renderComponent({
         object: { id: 'post1', createdBy: { id: 'user123' }, myPoll: undefined },
       });
@@ -352,7 +352,7 @@ describe('PrimeCommunityObjectOptions', () => {
     });
 
     it('should handle missing editHandler prop', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       renderComponent({
         object: { id: 'post1', createdBy: { id: 'user123' }, myPoll: undefined },
         editHandler: undefined,
@@ -373,7 +373,7 @@ describe('PrimeCommunityObjectOptions', () => {
       const editHandler = jest.fn(() => {
         throw new Error('Edit failed');
       });
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       renderComponent({
         object: { id: 'post1', createdBy: { id: 'user123' }, myPoll: undefined },
         editHandler,
@@ -385,7 +385,7 @@ describe('PrimeCommunityObjectOptions', () => {
     });
 
     it('should check myPoll keys length correctly', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       
       const { rerender } = renderComponent({
         object: { id: 'post1', createdBy: { id: 'user123' }, myPoll: {} },
@@ -410,7 +410,7 @@ describe('PrimeCommunityObjectOptions', () => {
 
   describe('Poll Options Display', () => {
     it('should show poll options when conditions met', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       renderComponent();
       
       await Promise.resolve();
@@ -419,7 +419,7 @@ describe('PrimeCommunityObjectOptions', () => {
     });
 
     it('should hide poll options when user not owner', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       renderComponent({
         object: { id: 'post1', createdBy: { id: 'different-user' } },
       });
@@ -429,7 +429,7 @@ describe('PrimeCommunityObjectOptions', () => {
     });
 
     it('should hide poll options when no parentPost', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       renderComponent({
         parentPost: undefined,
       });
@@ -439,7 +439,7 @@ describe('PrimeCommunityObjectOptions', () => {
     });
 
     it('should hide poll options when postingType not QUESTION', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       renderComponent({
         parentPost: { postingType: 'DISCUSSION' },
       });
@@ -449,7 +449,7 @@ describe('PrimeCommunityObjectOptions', () => {
     });
 
     it('should hide poll options when answerCommentId does not match', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       renderComponent({
         answerCommentId: 'different-id',
       });
@@ -459,7 +459,7 @@ describe('PrimeCommunityObjectOptions', () => {
     });
 
     it('should show "Mark as Right answer" option', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       renderComponent();
       
       await Promise.resolve();
@@ -467,7 +467,7 @@ describe('PrimeCommunityObjectOptions', () => {
     });
 
     it('should show "Unmark as Right answer" option', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       renderComponent();
       
       await Promise.resolve();
@@ -476,7 +476,7 @@ describe('PrimeCommunityObjectOptions', () => {
 
     it('should call updateRightAnswerHandler with true', async () => {
       const updateRightAnswerHandler = jest.fn();
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       renderComponent({ updateRightAnswerHandler });
       
       await Promise.resolve();
@@ -490,7 +490,7 @@ describe('PrimeCommunityObjectOptions', () => {
 
     it('should call updateRightAnswerHandler with false', async () => {
       const updateRightAnswerHandler = jest.fn();
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       renderComponent({ updateRightAnswerHandler });
       
       await Promise.resolve();
@@ -503,7 +503,7 @@ describe('PrimeCommunityObjectOptions', () => {
     });
 
     it('should render poll options with correct message IDs', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       renderComponent();
       
       await Promise.resolve();
@@ -512,7 +512,7 @@ describe('PrimeCommunityObjectOptions', () => {
     });
 
     it('should render poll options with correct CSS class', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       const { container } = renderComponent();
       
       await Promise.resolve();
@@ -521,7 +521,7 @@ describe('PrimeCommunityObjectOptions', () => {
     });
 
     it('should handle missing updateRightAnswerHandler', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       renderComponent({ updateRightAnswerHandler: undefined });
       
       await Promise.resolve();
@@ -536,7 +536,7 @@ describe('PrimeCommunityObjectOptions', () => {
 
   describe('Delete Option Display', () => {
     it('should show Delete when user is post owner', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       renderComponent();
       
       await Promise.resolve();
@@ -544,7 +544,7 @@ describe('PrimeCommunityObjectOptions', () => {
     });
 
     it('should hide Delete when user is not post owner', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       renderComponent({
         object: { id: 'post1', createdBy: { id: 'different-user' } },
       });
@@ -555,7 +555,7 @@ describe('PrimeCommunityObjectOptions', () => {
 
     it('should call deleteHandler on Delete click', async () => {
       const deleteHandler = jest.fn();
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       renderComponent({ deleteHandler });
       
       await Promise.resolve();
@@ -568,7 +568,7 @@ describe('PrimeCommunityObjectOptions', () => {
     });
 
     it('should render Delete with correct message ID', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       renderComponent();
       
       await Promise.resolve();
@@ -576,7 +576,7 @@ describe('PrimeCommunityObjectOptions', () => {
     });
 
     it('should render Delete with correct CSS class (critical)', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       const { container } = renderComponent();
       
       await Promise.resolve();
@@ -585,7 +585,7 @@ describe('PrimeCommunityObjectOptions', () => {
     });
 
     it('should handle missing deleteHandler prop', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       renderComponent({ deleteHandler: undefined });
       
       await Promise.resolve();
@@ -603,7 +603,7 @@ describe('PrimeCommunityObjectOptions', () => {
       const deleteHandler = jest.fn(() => {
         throw new Error('Delete failed');
       });
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       renderComponent({ deleteHandler });
       
       await Promise.resolve();
@@ -612,7 +612,7 @@ describe('PrimeCommunityObjectOptions', () => {
     });
 
     it('should check user.id correctly', async () => {
-      mockGetALMUser.mockResolvedValue({ user: { id: 'user123' } } as any);
+      mockGetALMUser.mockResolvedValue({ user: { id: 'user123' } });
       renderComponent({
         object: { id: 'post1', createdBy: { id: 'user123' } },
       });
@@ -622,7 +622,7 @@ describe('PrimeCommunityObjectOptions', () => {
     });
 
     it('should show Delete even with poll vote submitted', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       renderComponent({
         object: { id: 'post1', createdBy: { id: 'user123' }, myPoll: { vote: 'yes' } },
       });
@@ -632,7 +632,7 @@ describe('PrimeCommunityObjectOptions', () => {
     });
 
     it('should show Delete for all post types', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       renderComponent({
         parentPost: { postingType: 'DISCUSSION' },
       });
@@ -651,7 +651,7 @@ describe('PrimeCommunityObjectOptions', () => {
     });
 
     it('should show Report for non-owners', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       renderComponent({
         object: { id: 'post1', createdBy: { id: 'different-user' } },
       });
@@ -661,7 +661,7 @@ describe('PrimeCommunityObjectOptions', () => {
     });
 
     it('should show Report for owners', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       renderComponent();
       
       await Promise.resolve();
@@ -720,7 +720,7 @@ describe('PrimeCommunityObjectOptions', () => {
 
   describe('Separator Rendering', () => {
     it('should show separator when Edit shown', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       const { container } = renderComponent({
         object: { id: 'post1', createdBy: { id: 'user123' }, myPoll: undefined },
         parentPost: { postingType: 'DISCUSSION' },
@@ -732,7 +732,7 @@ describe('PrimeCommunityObjectOptions', () => {
     });
 
     it('should show separator when poll options shown', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       const { container } = renderComponent({
         object: { id: 'post1', createdBy: { id: 'user123' }, myPoll: { vote: 'yes' } },
         parentPost: mockParentPost,
@@ -745,7 +745,7 @@ describe('PrimeCommunityObjectOptions', () => {
     });
 
     it('should show separator when both Edit and poll options shown', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       const { container } = renderComponent();
       
       await Promise.resolve();
@@ -754,7 +754,7 @@ describe('PrimeCommunityObjectOptions', () => {
     });
 
     it('should hide separator when neither Edit nor poll options shown', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       const { container } = renderComponent({
         object: { id: 'post1', createdBy: { id: 'different-user' } },
         parentPost: { postingType: 'DISCUSSION' },
@@ -766,7 +766,7 @@ describe('PrimeCommunityObjectOptions', () => {
     });
 
     it('should render separator with correct CSS class', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       const { container } = renderComponent();
       
       await Promise.resolve();
@@ -775,7 +775,7 @@ describe('PrimeCommunityObjectOptions', () => {
     });
 
     it('should render separator in correct position', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       const { container } = renderComponent();
       
       await Promise.resolve();
@@ -787,7 +787,7 @@ describe('PrimeCommunityObjectOptions', () => {
 
   describe('Owner Detection Logic', () => {
     it('should correctly identify post owner', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       renderComponent({
         object: { id: 'post1', createdBy: { id: 'user123' } },
       });
@@ -797,7 +797,7 @@ describe('PrimeCommunityObjectOptions', () => {
     });
 
     it('should correctly identify non-owner', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       renderComponent({
         object: { id: 'post1', createdBy: { id: 'different-user' } },
       });
@@ -807,7 +807,7 @@ describe('PrimeCommunityObjectOptions', () => {
     });
 
     it('should handle missing createdBy', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       // Component accesses object.createdBy.id without null check
       // This will cause runtime error, so we verify it renders but may have issues
       const { container } = renderComponent({
@@ -817,7 +817,7 @@ describe('PrimeCommunityObjectOptions', () => {
     });
 
     it('should handle missing createdBy.id', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       expect(() => {
         renderComponent({
           object: { id: 'post1', createdBy: {} },
@@ -826,17 +826,17 @@ describe('PrimeCommunityObjectOptions', () => {
     });
 
     it('should handle missing user', async () => {
-      mockGetALMUser.mockResolvedValue({ user: undefined } as any);
+      mockGetALMUser.mockResolvedValue({ user: undefined });
       expect(() => renderComponent()).not.toThrow();
     });
 
     it('should handle missing user.id', async () => {
-      mockGetALMUser.mockResolvedValue({ user: {} } as any);
+      mockGetALMUser.mockResolvedValue({ user: {} });
       expect(() => renderComponent()).not.toThrow();
     });
 
     it('should use strict equality for ID comparison', async () => {
-      mockGetALMUser.mockResolvedValue({ user: { id: 'user123' } } as any);
+      mockGetALMUser.mockResolvedValue({ user: { id: 'user123' } });
       renderComponent({
         object: { id: 'post1', createdBy: { id: 'user123' } },
       });
@@ -846,7 +846,7 @@ describe('PrimeCommunityObjectOptions', () => {
     });
 
     it('should handle string vs number ID types', async () => {
-      mockGetALMUser.mockResolvedValue({ user: { id: '123' } } as any);
+      mockGetALMUser.mockResolvedValue({ user: { id: '123' } });
       renderComponent({
         object: { id: 'post1', createdBy: { id: 123 as any } },
       });
@@ -863,7 +863,7 @@ describe('PrimeCommunityObjectOptions', () => {
     });
 
     it('should render Edit message correctly', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       renderComponent({
         object: { id: 'post1', createdBy: { id: 'user123' } },
       });
@@ -873,7 +873,7 @@ describe('PrimeCommunityObjectOptions', () => {
     });
 
     it('should render Delete message correctly', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       renderComponent();
       
       await Promise.resolve();
@@ -886,7 +886,7 @@ describe('PrimeCommunityObjectOptions', () => {
     });
 
     it('should render "Mark as Right answer" message correctly', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       renderComponent();
       
       await Promise.resolve();
@@ -894,7 +894,7 @@ describe('PrimeCommunityObjectOptions', () => {
     });
 
     it('should render "Unmark as Right answer" message correctly', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       renderComponent();
       
       await Promise.resolve();
@@ -907,7 +907,7 @@ describe('PrimeCommunityObjectOptions', () => {
     });
 
     it('should use correct default messages', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       renderComponent();
       
       await Promise.resolve();
@@ -928,7 +928,7 @@ describe('PrimeCommunityObjectOptions', () => {
     });
 
     it('should handle missing object.createdBy', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       // Component accesses object.createdBy, so provide valid structure
       const { container } = renderComponent({
         object: { id: 'post1', createdBy: { id: 'user1' } },
@@ -937,7 +937,7 @@ describe('PrimeCommunityObjectOptions', () => {
     });
 
     it('should handle object with no id', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       expect(() => {
         renderComponent({
           object: { createdBy: { id: 'user123' } },
@@ -946,12 +946,12 @@ describe('PrimeCommunityObjectOptions', () => {
     });
 
     it('should handle user with no id', async () => {
-      mockGetALMUser.mockResolvedValue({ user: {} } as any);
+      mockGetALMUser.mockResolvedValue({ user: {} });
       expect(() => renderComponent()).not.toThrow();
     });
 
     it('should handle concurrent getALMUser calls', () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       renderComponent();
       renderComponent();
       
@@ -960,7 +960,7 @@ describe('PrimeCommunityObjectOptions', () => {
 
     it('should handle getALMUser slow response', async () => {
       mockGetALMUser.mockImplementation(
-        () => new Promise((resolve) => setTimeout(() => resolve({ user: mockUser } as any), 100))
+        () => new Promise((resolve) => setTimeout(() => resolve({ user: mockUser }), 100))
       );
       
       renderComponent();
@@ -970,7 +970,7 @@ describe('PrimeCommunityObjectOptions', () => {
 
     it('should handle component unmount during user fetch', async () => {
       mockGetALMUser.mockImplementation(
-        () => new Promise((resolve) => setTimeout(() => resolve({ user: mockUser } as any), 100))
+        () => new Promise((resolve) => setTimeout(() => resolve({ user: mockUser }), 100))
       );
       
       const { unmount } = renderComponent();
@@ -981,7 +981,7 @@ describe('PrimeCommunityObjectOptions', () => {
     });
 
     it('should handle re-render with different props', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       const { rerender } = renderComponent();
       
       await Promise.resolve();
@@ -1001,7 +1001,7 @@ describe('PrimeCommunityObjectOptions', () => {
     });
 
     it('should handle null ref', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       renderComponent();
       
       await Promise.resolve();
@@ -1012,7 +1012,7 @@ describe('PrimeCommunityObjectOptions', () => {
     });
 
     it('should handle event with no target', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+      mockGetALMUser.mockResolvedValue({ user: mockUser });
       const toggleOptions = jest.fn();
       renderComponent({ toggleOptions });
       

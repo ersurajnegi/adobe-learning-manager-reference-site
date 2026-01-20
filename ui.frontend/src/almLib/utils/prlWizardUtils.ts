@@ -99,7 +99,7 @@ export const getRolesData = (account: PrimeAccount, getRecommendationsForType: F
 
 export const getLevelsData = (account: PrimeAccount, getRecommendationLevels: Function) => {
   const returnObject: ParallelFetchAPIType = {};
-  const prlCriteria = account.prlCriteria || ({} as any);
+  const prlCriteria = account.prlCriteria || {};
   if (prlCriteria.roles?.levelsEnabled || prlCriteria.products?.levelsEnabled) {
     returnObject.networkCall = getRecommendationLevels();
   } else {

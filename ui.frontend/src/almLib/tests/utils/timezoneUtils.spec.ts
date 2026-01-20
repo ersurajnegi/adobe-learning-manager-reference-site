@@ -111,7 +111,7 @@ describe('timezoneUtils', () => {
       const originalDateTimeFormat = global.Intl.DateTimeFormat;
       global.Intl.DateTimeFormat = jest.fn().mockImplementation(() => {
         throw new Error('Intl not available');
-      }) as any;
+      });
 
       const result = getBrowserTimezoneFallback();
       expect(result).toBeNull();
@@ -210,7 +210,7 @@ describe('timezoneUtils', () => {
       const originalDateTimeFormat = global.Intl.DateTimeFormat;
       global.Intl.DateTimeFormat = jest.fn().mockImplementation(() => {
         throw new Error('Intl not available');
-      }) as any;
+      });
 
       const result = getUserTimezoneInfo(null);
       expect(result).toBeNull();
@@ -292,7 +292,7 @@ describe('timezoneUtils', () => {
       const originalDateTimeFormat = global.Intl.DateTimeFormat;
       global.Intl.DateTimeFormat = jest.fn().mockImplementation(() => {
         throw new Error('Intl not available');
-      }) as any;
+      });
 
       const startDate = '2024-01-15T10:00:00Z';
       const endDate = '2024-01-15T11:00:00Z';
@@ -363,7 +363,7 @@ describe('timezoneUtils', () => {
       const originalDateTimeFormat = global.Intl.DateTimeFormat;
       global.Intl.DateTimeFormat = jest.fn().mockImplementation(() => {
         throw new Error('Intl not available');
-      }) as any;
+      });
 
       const result = getFormattedTimezoneDisplay(null);
       expect(result).toBe('');
@@ -445,7 +445,7 @@ describe('timezoneUtils', () => {
       const originalDateTimeFormat = global.Intl.DateTimeFormat;
       global.Intl.DateTimeFormat = jest.fn().mockImplementation(() => {
         throw new Error('Intl not available');
-      }) as any;
+      });
 
       const date = '2024-01-15T10:00:00Z';
 

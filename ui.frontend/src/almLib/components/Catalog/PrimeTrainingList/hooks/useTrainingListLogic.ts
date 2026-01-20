@@ -22,14 +22,13 @@ import {
 } from '../../../../models/PrimeModels';
 import { COMPLETED, JOBAID, LEARNING_PROGRAM, OTHER } from '../../../../utils/constants';
 import { modifyTimeDDMMYY } from '../../../../utils/dateTime';
-import { getALMObject, navigateToLogin, redirectToLoginAndAbort } from '../../../../utils/global';
+import { getALMObject, navigateToLogin } from '../../../../utils/global';
 import { getFormattedPrice } from '../../../../utils/price';
 import { GetTranslation, formatMap } from '../../../../utils/translationService';
 import { splitStringIntoArray } from '../../../../utils/catalog';
 import { canShowPrice } from '../../PrimeTrainingCardV2/PrimeTrainingCardV2.helper';
 import { downloadFile } from '../../../../utils/widgets/utils';
 import { STANDARD_COMPLETION_ICON, ALTERNATE_COMPLETION_ICON } from '../../../../utils/inline_svg';
-import { storeJobAidIdInNonLoggedMode } from '../../../../utils/overview';
 
 export const useTrainingListLogic = (
   training: PrimeLearningObject,
@@ -180,17 +179,12 @@ export const useTrainingListLogic = (
 
   const exploreClickHandler = useCallback(async () => {
     try {
-      if (guest) {
-        storeJobAidIdInNonLoggedMode(training.id);
-        redirectToLoginAndAbort(true);
-        return;
-      }
       await enroll();
       handleJobAidClick(training);
     } catch (error) {
       almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);
     }
-  }, [almAlert, enroll, handleJobAidClick, training, guest]);
+  }, [almAlert, enroll, handleJobAidClick, training]);
 
   const downloadClickHandler = useCallback(async () => {
     try {

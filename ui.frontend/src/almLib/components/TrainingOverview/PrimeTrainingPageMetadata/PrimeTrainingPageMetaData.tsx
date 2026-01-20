@@ -2683,8 +2683,8 @@ const PrimeTrainingPageMetaData: React.FC<{
       });
     }
     const uniqueResources = Array.from(new Map(resources.map(r => [r.resource.id, r])).values());
-    return uniqueResources;
-  }, [training.supplementaryLOs]);
+    return uniqueResources.filter(r => r.resource.locale === contentLocale);
+  }, [training.supplementaryLOs, contentLocale]);
   const showJobAidsForLO = () => {
     return (
       showJobAids && (

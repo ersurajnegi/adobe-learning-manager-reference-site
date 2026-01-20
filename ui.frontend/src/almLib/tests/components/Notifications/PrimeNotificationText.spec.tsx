@@ -22,7 +22,7 @@ jest.mock('../../../utils/dateTime', () => ({
 }));
 
 jest.mock('../../../utils/translationService', () => ({
-  ReplaceLoTypeWithAccountTerminology: jest.fn((type) => {
+  ReplaceLoTypeWithAccountTerminology: jest.fn(type => {
     const mapping: any = {
       course: 'Course',
       learningProgram: 'Learning Program',
@@ -337,9 +337,9 @@ describe('PrimeNotificationText', () => {
       };
       const { container } = renderComponent({ notification });
       const link = container.querySelector('[role="link"]') as HTMLElement;
-      
+
       fireEvent.click(link);
-      
+
       expect(mockRedirectOverviewPage).toHaveBeenCalledWith(notification);
     });
 
@@ -393,9 +393,9 @@ describe('PrimeNotificationText', () => {
       };
       const { container } = renderComponent({ notification });
       const link = container.querySelector('[role="link"]') as HTMLElement;
-      
+
       fireEvent.click(link);
-      
+
       expect(mockSetAnnouncementOpen).toHaveBeenCalledWith(true);
     });
 
@@ -408,9 +408,9 @@ describe('PrimeNotificationText', () => {
       };
       const { container } = renderComponent({ notification });
       const link = container.querySelector('[role="link"]') as HTMLElement;
-      
+
       fireEvent.click(link);
-      
+
       expect(mockSetShowNotifications).toHaveBeenCalledWith(false);
     });
 
@@ -423,9 +423,9 @@ describe('PrimeNotificationText', () => {
       };
       const { container } = renderComponent({ notification });
       const link = container.querySelector('[role="link"]') as HTMLElement;
-      
+
       fireEvent.click(link);
-      
+
       expect(mockSetAnnouncementData).toHaveBeenCalledWith(notification);
     });
   });
@@ -626,4 +626,3 @@ describe('PrimeNotificationText', () => {
     });
   });
 });
-

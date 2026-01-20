@@ -201,8 +201,8 @@ describe('BadgeElement', () => {
     it('should have tabIndex 0 for achieved badges', () => {
       const { container } = renderWithProviders(defaultProps);
       const links = container.querySelectorAll('a[href="javascript:void(0)"]');
-      const pdfLink = Array.from(links).find(
-        a => a.textContent?.includes('alm.text.pdf')
+      const pdfLink = Array.from(links).find(a =>
+        a.textContent?.includes('alm.text.pdf')
       ) as HTMLElement;
       expect(pdfLink?.tabIndex).toBe(0);
     });
@@ -214,8 +214,8 @@ describe('BadgeElement', () => {
       };
       const { container } = renderWithProviders(props);
       const links = container.querySelectorAll('a[href="javascript:void(0)"]');
-      const pdfLink = Array.from(links).find(
-        a => a.textContent?.includes('alm.text.pdf')
+      const pdfLink = Array.from(links).find(a =>
+        a.textContent?.includes('alm.text.pdf')
       ) as HTMLElement;
       expect(pdfLink?.tabIndex).toBe(-1);
     });
@@ -282,9 +282,7 @@ describe('BadgeElement', () => {
     it('should navigate to training overview for course loType', () => {
       const { container } = renderWithProviders(defaultProps);
       const links = container.querySelectorAll('a');
-      const badgeTypeLink = Array.from(links).find(
-        link => link.textContent === 'Test Course'
-      );
+      const badgeTypeLink = Array.from(links).find(link => link.textContent === 'Test Course');
       if (badgeTypeLink) {
         fireEvent.click(badgeTypeLink);
         expect(mockNavigateToTrainingOverviewPage).toHaveBeenCalledWith('lo-1');
@@ -304,9 +302,7 @@ describe('BadgeElement', () => {
       };
       const { container } = renderWithProviders(props);
       const links = container.querySelectorAll('a');
-      const badgeTypeLink = Array.from(links).find(
-        link => link.textContent === 'JavaScript'
-      );
+      const badgeTypeLink = Array.from(links).find(link => link.textContent === 'JavaScript');
       if (badgeTypeLink) {
         fireEvent.click(badgeTypeLink);
         expect(mockNavigateToMyLearningPage).toHaveBeenCalledWith({ skillName: 'JavaScript' });
@@ -393,9 +389,7 @@ describe('BadgeElement', () => {
     it('should have aria-label on download links', () => {
       const { container } = renderWithProviders(defaultProps);
       const links = container.querySelectorAll('a[href="javascript:void(0)"]');
-      const pdfLink = Array.from(links).find(
-        a => a.textContent?.includes('alm.text.pdf')
-      );
+      const pdfLink = Array.from(links).find(a => a.textContent?.includes('alm.text.pdf'));
       expect(pdfLink?.getAttribute('aria-label')).toBeTruthy();
     });
 
@@ -406,18 +400,14 @@ describe('BadgeElement', () => {
       };
       const { container } = renderWithProviders(props);
       const links = container.querySelectorAll('a[href="javascript:void(0)"]');
-      const pdfLink = Array.from(links).find(
-        a => a.textContent?.includes('alm.text.pdf')
-      );
+      const pdfLink = Array.from(links).find(a => a.textContent?.includes('alm.text.pdf'));
       expect(pdfLink?.getAttribute('aria-hidden')).toBe('true');
     });
 
     it('should have aria-hidden false for achieved badge links', () => {
       const { container } = renderWithProviders(defaultProps);
       const links = container.querySelectorAll('a[href="javascript:void(0)"]');
-      const pdfLink = Array.from(links).find(
-        a => a.textContent?.includes('alm.text.pdf')
-      );
+      const pdfLink = Array.from(links).find(a => a.textContent?.includes('alm.text.pdf'));
       expect(pdfLink?.getAttribute('aria-hidden')).toBe('false');
     });
 
@@ -430,9 +420,7 @@ describe('BadgeElement', () => {
     it('should have aria-label on badge type link', () => {
       const { container } = renderWithProviders(defaultProps);
       const links = container.querySelectorAll('a');
-      const badgeTypeLink = Array.from(links).find(
-        link => link.textContent === 'Test Course'
-      );
+      const badgeTypeLink = Array.from(links).find(link => link.textContent === 'Test Course');
       expect(badgeTypeLink?.getAttribute('aria-label')).toBeTruthy();
     });
   });
@@ -529,4 +517,3 @@ describe('BadgeElement', () => {
     });
   });
 });
-

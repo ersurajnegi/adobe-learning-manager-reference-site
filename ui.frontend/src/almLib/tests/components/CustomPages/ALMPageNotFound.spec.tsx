@@ -22,7 +22,7 @@ jest.mock('../../../utils/global', () => ({
   })),
   getALMObject: jest.fn(() => ({})),
   getAuthKey: jest.fn(() => 'test-auth-key'),
-  getWindowObject: jest.fn(() => ({} as any)),
+  getWindowObject: jest.fn(() => ({}) as any),
 }));
 
 // Mock dependencies
@@ -77,8 +77,8 @@ describe('ALMPageNotFound Component', () => {
 
     // Default mocks
     mockGetTranslation.mockImplementation((key: string) => `Translated: ${key}`);
-    mockGetTranslationsReplaced.mockImplementation((key: string, params: any) => 
-      `Replaced: ${key} with ${params.pageName}`
+    mockGetTranslationsReplaced.mockImplementation(
+      (key: string, params: any) => `Replaced: ${key} with ${params.pageName}`
     );
     // LEFT_ARROW_SVG is already mocked above
     mockGetLocalizedData.mockReturnValue({ name: 'Custom Page Name' } as any);
@@ -249,9 +249,7 @@ describe('ALMPageNotFound Component', () => {
 
   describe('Navigation Link URL', () => {
     it('should set href to provided url', () => {
-      const { container } = render(
-        <ALMPageNotFound showNavigationLink={true} url="/custom-url" />
-      );
+      const { container } = render(<ALMPageNotFound showNavigationLink={true} url="/custom-url" />);
       const link = container.querySelector('a.link');
       expect(link?.getAttribute('href')).toBe('/custom-url');
     });
@@ -270,10 +268,7 @@ describe('ALMPageNotFound Component', () => {
 
     it('should handle complex URLs', () => {
       const { container } = render(
-        <ALMPageNotFound
-          showNavigationLink={true}
-          url="https://example.com/path?param=value"
-        />
+        <ALMPageNotFound showNavigationLink={true} url="https://example.com/path?param=value" />
       );
       const link = container.querySelector('a.link');
       expect(link?.getAttribute('href')).toBe('https://example.com/path?param=value');
@@ -388,10 +383,7 @@ describe('ALMPageNotFound Component', () => {
 
       render(<ALMPageNotFound showNavigationLink={true} page={mockPage} />);
 
-      expect(mockGetLocalizedData).toHaveBeenCalledWith(
-        mockPage.localizedMetadata,
-        'en-US'
-      );
+      expect(mockGetLocalizedData).toHaveBeenCalledWith(mockPage.localizedMetadata, 'en-US');
     });
 
     it('should use correct locale from config', () => {
@@ -406,10 +398,7 @@ describe('ALMPageNotFound Component', () => {
 
       render(<ALMPageNotFound showNavigationLink={true} page={mockPage} />);
 
-      expect(mockGetLocalizedData).toHaveBeenCalledWith(
-        mockPage.localizedMetadata,
-        'fr-FR'
-      );
+      expect(mockGetLocalizedData).toHaveBeenCalledWith(mockPage.localizedMetadata, 'fr-FR');
     });
 
     it('should handle empty localizedMetadata array', () => {
@@ -447,15 +436,14 @@ describe('ALMPageNotFound Component', () => {
 
       render(<ALMPageNotFound showNavigationLink={true} page={mockPage} />);
 
-      expect(mockGetTranslationsReplaced).toHaveBeenCalledWith(
-        'alm.custom.page.not.found.action',
-        { pageName: 'Home Page' }
-      );
+      expect(mockGetTranslationsReplaced).toHaveBeenCalledWith('alm.custom.page.not.found.action', {
+        pageName: 'Home Page',
+      });
     });
 
     it('should render LEFT_ARROW_SVG in link', () => {
       const { container } = render(<ALMPageNotFound showNavigationLink={true} />);
-      
+
       // LEFT_ARROW_SVG is called and renders SVG content
       const link = container.querySelector('a.link');
       const span = link?.querySelector('span');
@@ -564,9 +552,7 @@ describe('ALMPageNotFound Component', () => {
     it('should handle special characters in URL', () => {
       const specialUrl = 'https://example.com/path?param=value&other=<test>';
 
-      const { container } = render(
-        <ALMPageNotFound showNavigationLink={true} url={specialUrl} />
-      );
+      const { container } = render(<ALMPageNotFound showNavigationLink={true} url={specialUrl} />);
       const link = container.querySelector('a.link');
 
       expect(link?.getAttribute('href')).toBe(specialUrl);
@@ -621,4 +607,3 @@ describe('ALMPageNotFound Component', () => {
     });
   });
 });
-

@@ -98,9 +98,14 @@ const mockGetALMConfig = getALMConfig as jest.MockedFunction<typeof getALMConfig
 const mockGetALMObject = getALMObject as jest.MockedFunction<typeof getALMObject>;
 const mockGetItemFromStorage = getItemFromStorage as jest.MockedFunction<typeof getItemFromStorage>;
 const mockSetItemToStorage = setItemToStorage as jest.MockedFunction<typeof setItemToStorage>;
-const mockGetQueryParamsFromUrl = getQueryParamsFromUrl as jest.MockedFunction<typeof getQueryParamsFromUrl>;
+const mockGetQueryParamsFromUrl = getQueryParamsFromUrl as jest.MockedFunction<
+  typeof getQueryParamsFromUrl
+>;
 const mockIsBookmarksEnabled = isBookmarksEnabled as jest.MockedFunction<typeof isBookmarksEnabled>;
-const mockCheckIfCompletionDeadlineNotPassed = checkIfCompletionDeadlineNotPassed as jest.MockedFunction<typeof checkIfCompletionDeadlineNotPassed>;
+const mockCheckIfCompletionDeadlineNotPassed =
+  checkIfCompletionDeadlineNotPassed as jest.MockedFunction<
+    typeof checkIfCompletionDeadlineNotPassed
+  >;
 const mockJsonApiParse = JsonApiParse as jest.MockedFunction<typeof JsonApiParse>;
 const mockGetBrowserLocale = getBrowserLocale as jest.MockedFunction<typeof getBrowserLocale>;
 
@@ -398,7 +403,7 @@ describe('catalog utilities', () => {
           { id: 'g2', name: 'Group 2' },
         ],
       } as any);
-      
+
       expect(getAnnouncedGroupsList('promise-data')).toEqual([
         { id: 'g1', name: 'Group 1' },
         { id: 'g2', name: 'Group 2' },
@@ -512,10 +517,7 @@ describe('catalog utilities', () => {
 
     it('should return active instances with valid deadline', () => {
       const training = createMockTraining({
-        instances: [
-          { id: 'i1', state: ACTIVE } as any,
-          { id: 'i2', state: 'INACTIVE' } as any,
-        ],
+        instances: [{ id: 'i1', state: ACTIVE } as any, { id: 'i2', state: 'INACTIVE' } as any],
       });
       const result = getActiveInstances(training);
       expect(result).toHaveLength(1);
@@ -549,9 +551,7 @@ describe('catalog utilities', () => {
     });
 
     it('should handle mixed scenario', () => {
-      mockCheckIfCompletionDeadlineNotPassed
-        .mockReturnValueOnce(true)
-        .mockReturnValueOnce(false);
+      mockCheckIfCompletionDeadlineNotPassed.mockReturnValueOnce(true).mockReturnValueOnce(false);
       const training = createMockTraining({
         instances: [
           { id: 'i1', state: ACTIVE } as any,
@@ -567,10 +567,7 @@ describe('catalog utilities', () => {
   describe('getDefaultIntsance', () => {
     it('should return default instances', () => {
       const training = createMockTraining({
-        instances: [
-          { id: 'i1', isDefault: true } as any,
-          { id: 'i2', isDefault: false } as any,
-        ],
+        instances: [{ id: 'i1', isDefault: true } as any, { id: 'i2', isDefault: false } as any],
       });
       const result = getDefaultIntsance(training);
       expect(result).toHaveLength(1);
@@ -768,7 +765,12 @@ describe('catalog utilities', () => {
       const params = await getParamsForCatalogApi(filterState, mockUser, 'date');
 
       // When loTypes is specified, function adds default types
-      expect(params['filter.loTypes']).toEqual(['course', 'learningProgram', 'certification', 'jobAid']);
+      expect(params['filter.loTypes']).toEqual([
+        'course',
+        'learningProgram',
+        'certification',
+        'jobAid',
+      ]);
       expect(params['filter.ignoreEnhancedLP']).toBe(false);
     });
 
@@ -1041,7 +1043,9 @@ describe('catalog utilities', () => {
 
       const result = getSnippetTypes(catalogState, account);
 
-      expect(result).toBe('loMetadata,skillName,skillDescription,note,badgeName,courseTag,moduleTag,jobAidTag,lpTag,certificationTag,embedLpTag,discussion');
+      expect(result).toBe(
+        'loMetadata,skillName,skillDescription,note,badgeName,courseTag,moduleTag,jobAidTag,lpTag,certificationTag,embedLpTag,discussion'
+      );
     });
 
     it('should add recProductName if products enabled', () => {
@@ -1249,9 +1253,9 @@ describe('catalog utilities', () => {
     it('should handle API errors', async () => {
       (RestAdapter.get as jest.Mock).mockRejectedValue(new Error('Network error'));
 
-      await expect(
-        fetchRecommendationData('PRODUCT', 'https://api.test.com/recs')
-      ).rejects.toThrow('Network error');
+      await expect(fetchRecommendationData('PRODUCT', 'https://api.test.com/recs')).rejects.toThrow(
+        'Network error'
+      );
     });
   });
 
@@ -1377,4 +1381,3 @@ describe('catalog utilities', () => {
     });
   });
 });
-

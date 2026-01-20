@@ -573,7 +573,7 @@ export interface PrimeLearningObjectResource {
   showChecklistComment?: boolean;
   showReviewerNameToLearner?: boolean;
   checklistReviewedBy?: PrimeUser;
-  submissionDate?:string;
+  submissionDate?: string;
 }
 
 export interface PrimeModuleAccessLimit {

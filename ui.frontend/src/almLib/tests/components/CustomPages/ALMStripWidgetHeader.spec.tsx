@@ -7,17 +7,20 @@ import { LEFT_ARROW_SVG } from '../../../utils/inline_svg';
 jest.mock('../../../utils/translationService');
 
 // Mock CSS module
-jest.mock('../../../components/CustomPages/ALMStripWidgetHeader/ALMStripWidgetHeader.module.css', () => ({
-  stripHeaderContainer: 'stripHeaderContainer',
-  stripHeader: 'stripHeader',
-  stripHeaderLeft: 'stripHeaderLeft',
-  stripContainerName: 'stripContainerName',
-  stripDescription: 'stripDescription',
-  stripHeaderRight: 'stripHeaderRight',
-  stripHeaderNavIcons: 'stripHeaderNavIcons',
-  navIcon: 'navIcon',
-  left: 'left',
-}));
+jest.mock(
+  '../../../components/CustomPages/ALMStripWidgetHeader/ALMStripWidgetHeader.module.css',
+  () => ({
+    stripHeaderContainer: 'stripHeaderContainer',
+    stripHeader: 'stripHeader',
+    stripHeaderLeft: 'stripHeaderLeft',
+    stripContainerName: 'stripContainerName',
+    stripDescription: 'stripDescription',
+    stripHeaderRight: 'stripHeaderRight',
+    stripHeaderNavIcons: 'stripHeaderNavIcons',
+    navIcon: 'navIcon',
+    left: 'left',
+  })
+);
 
 const mockGetTranslation = GetTranslation as jest.MockedFunction<typeof GetTranslation>;
 
@@ -159,9 +162,7 @@ describe('ALMStripWidgetHeader Component', () => {
     });
 
     it('should not render description when empty string', () => {
-      const { container } = render(
-        <ALMStripWidgetHeader {...defaultProps} widgetDescription="" />
-      );
+      const { container } = render(<ALMStripWidgetHeader {...defaultProps} widgetDescription="" />);
       const description = container.querySelector('.stripDescription');
       expect(description).toBeFalsy();
     });
@@ -205,9 +206,7 @@ describe('ALMStripWidgetHeader Component', () => {
     });
 
     it('should hide navigation when showNavIcons is false', () => {
-      const { container } = render(
-        <ALMStripWidgetHeader {...defaultProps} showNavIcons={false} />
-      );
+      const { container } = render(<ALMStripWidgetHeader {...defaultProps} showNavIcons={false} />);
       const navIcons = container.querySelector('.stripHeaderNavIcons');
       expect(navIcons).toBeFalsy();
     });
@@ -219,9 +218,7 @@ describe('ALMStripWidgetHeader Component', () => {
     });
 
     it('should not render stripHeaderRight when showNavIcons is false', () => {
-      const { container } = render(
-        <ALMStripWidgetHeader {...defaultProps} showNavIcons={false} />
-      );
+      const { container } = render(<ALMStripWidgetHeader {...defaultProps} showNavIcons={false} />);
       const rightContainer = container.querySelector('.stripHeaderRight');
       expect(rightContainer).toBeFalsy();
     });
@@ -260,9 +257,7 @@ describe('ALMStripWidgetHeader Component', () => {
     it('should set data-automationid for left button', () => {
       const { container } = render(<ALMStripWidgetHeader {...defaultProps} />);
       const leftButton = container.querySelector('button.left');
-      expect(leftButton?.getAttribute('data-automationid')).toBe(
-        'cb-leftNav-Test Widget Heading'
-      );
+      expect(leftButton?.getAttribute('data-automationid')).toBe('cb-leftNav-Test Widget Heading');
     });
 
     it('should set data-automationid for right button', () => {
@@ -636,4 +631,3 @@ describe('ALMStripWidgetHeader Component', () => {
     });
   });
 });
-

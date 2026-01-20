@@ -1,31 +1,32 @@
 import { render, fireEvent } from '@testing-library/react';
 import { act } from 'react-dom/test-utils';
 import ALMCategoryCard from '../../../components/CustomPages/ALMCategoryCard/ALMCategoryCard';
-import { useCategoryCard, IMAGE_HEIGHT, IMAGE_HIDDEN_HEIGHT } from '../../../hooks/customPages/useCategoryCard';
+import {
+  useCategoryCard,
+  IMAGE_HEIGHT,
+  IMAGE_HIDDEN_HEIGHT,
+} from '../../../hooks/customPages/useCategoryCard';
 import { CategorySource } from '../../../models/CustomPages';
 import { CATALOG, JAVASCRIPT_VOID_0 } from '../../../utils/constants';
 
 // Helper function to get element by automation ID
-const getByAutomationId = (container: HTMLElement, id: string) => 
+const getByAutomationId = (container: HTMLElement, id: string) =>
   container.querySelector(`[data-automationid="${id}"]`);
 
 // Mock the useCategoryCard hook
 jest.mock('../../../hooks/customPages/useCategoryCard');
 
 // Mock CSS module
-jest.mock(
-  '../../../components/CustomPages/ALMCategoryCard/ALMCategoryCard.module.css',
-  () => ({
-    container: 'container',
-    cardContainer: 'cardContainer',
-    card: 'card',
-    header: 'header',
-    centeredImage: 'centeredImage',
-    content: 'content',
-    title: 'title',
-    description: 'description',
-  })
-);
+jest.mock('../../../components/CustomPages/ALMCategoryCard/ALMCategoryCard.module.css', () => ({
+  container: 'container',
+  cardContainer: 'cardContainer',
+  card: 'card',
+  header: 'header',
+  centeredImage: 'centeredImage',
+  content: 'content',
+  title: 'title',
+  description: 'description',
+}));
 
 const mockUseCategoryCard = useCategoryCard as jest.MockedFunction<typeof useCategoryCard>;
 
@@ -531,7 +532,7 @@ describe('ALMCategoryCard Component', () => {
 
       expect(title?.textContent).toBe(defaultHookReturn.name);
       expect(description?.textContent).toBe(defaultHookReturn.description);
-      
+
       const style = imageDiv?.getAttribute('style');
       expect(style).toContain(`height: ${defaultHookReturn.imageHeight}px`);
     });
@@ -559,7 +560,9 @@ describe('ALMCategoryCard Component', () => {
     });
 
     it('should handle source prop correctly', () => {
-      const { container } = render(<ALMCategoryCard {...defaultProps} source={CategorySource.PRODUCTS} />);
+      const { container } = render(
+        <ALMCategoryCard {...defaultProps} source={CategorySource.PRODUCTS} />
+      );
 
       expect(mockUseCategoryCard).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -625,7 +628,9 @@ describe('ALMCategoryCard Component', () => {
 
   describe('Source Types', () => {
     it('should handle CategorySource.CATALOGS', () => {
-      const { container } = render(<ALMCategoryCard {...defaultProps} source={CategorySource.CATALOGS} />);
+      const { container } = render(
+        <ALMCategoryCard {...defaultProps} source={CategorySource.CATALOGS} />
+      );
 
       expect(mockUseCategoryCard).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -635,7 +640,9 @@ describe('ALMCategoryCard Component', () => {
     });
 
     it('should handle CategorySource.PRODUCTS', () => {
-      const { container } = render(<ALMCategoryCard {...defaultProps} source={CategorySource.PRODUCTS} />);
+      const { container } = render(
+        <ALMCategoryCard {...defaultProps} source={CategorySource.PRODUCTS} />
+      );
 
       expect(mockUseCategoryCard).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -645,7 +652,9 @@ describe('ALMCategoryCard Component', () => {
     });
 
     it('should handle CategorySource.ROLES', () => {
-      const { container } = render(<ALMCategoryCard {...defaultProps} source={CategorySource.ROLES} />);
+      const { container } = render(
+        <ALMCategoryCard {...defaultProps} source={CategorySource.ROLES} />
+      );
 
       expect(mockUseCategoryCard).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -846,7 +855,7 @@ describe('ALMCategoryCard Component', () => {
       const { container } = render(<ALMCategoryCard {...defaultProps} />);
 
       const card = getByAutomationId(container, 'category-card-Test Category');
-      
+
       await act(async () => {
         fireEvent.click(card!);
         await Promise.resolve();
@@ -916,4 +925,3 @@ describe('ALMCategoryCard Component', () => {
     });
   });
 });
-

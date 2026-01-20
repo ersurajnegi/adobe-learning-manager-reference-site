@@ -80,4 +80,3 @@ export const TrainingMetadata: React.FC<TrainingMetadataProps> = ({
     </>
   );
 };
-

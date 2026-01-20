@@ -132,21 +132,21 @@ describe('StarRatingSubmitDialog', () => {
 
     it('should enable submit button when rating changes', () => {
       const { container } = renderComponent();
-      
+
       // Change rating
       const set4StarsButton = screen.getByText('Set 4 stars');
       fireEvent.click(set4StarsButton);
-      
+
       const submitButton = container.querySelector('button[type="submit"]') as HTMLButtonElement;
       expect(submitButton?.disabled).toBe(false);
     });
 
     it('should remain enabled after rating change', () => {
       const { container } = renderComponent();
-      
+
       const set5StarsButton = screen.getByText('Set 5 stars');
       fireEvent.click(set5StarsButton);
-      
+
       const submitButton = container.querySelector('button[type="submit"]') as HTMLButtonElement;
       expect(submitButton?.disabled).toBe(false);
     });
@@ -155,33 +155,33 @@ describe('StarRatingSubmitDialog', () => {
   describe('Rating Update', () => {
     it('should update rating when stars clicked', () => {
       renderComponent();
-      
+
       const set4StarsButton = screen.getByText('Set 4 stars');
       fireEvent.click(set4StarsButton);
-      
+
       const starRating = screen.getByTestId('star-rating');
       expect(starRating.textContent).toContain('Rating: 4');
     });
 
     it('should update rating to 5 stars', () => {
       renderComponent();
-      
+
       const set5StarsButton = screen.getByText('Set 5 stars');
       fireEvent.click(set5StarsButton);
-      
+
       const starRating = screen.getByTestId('star-rating');
       expect(starRating.textContent).toContain('Rating: 5');
     });
 
     it('should sync rating when ratingGiven prop changes', () => {
       const { rerender } = renderComponent({ ratingGiven: 3 });
-      
+
       rerender(
         <IntlProvider locale="en-US">
           <StarRatingSubmitDialog {...defaultProps} ratingGiven={5} />
         </IntlProvider>
       );
-      
+
       const starRating = screen.getByTestId('star-rating');
       expect(starRating.textContent).toContain('Rating: 5');
     });
@@ -190,47 +190,47 @@ describe('StarRatingSubmitDialog', () => {
   describe('Submit Functionality', () => {
     it('should call updateRating when submit clicked with new rating', async () => {
       const { container } = renderComponent();
-      
+
       // Change rating
       const set4StarsButton = screen.getByText('Set 4 stars');
       fireEvent.click(set4StarsButton);
-      
+
       // Submit
       const submitButton = container.querySelector('button[type="submit"]') as HTMLElement;
       fireEvent.click(submitButton);
-      
+
       // Allow promises to resolve
       await act(async () => {
         await Promise.resolve();
       });
-      
+
       expect(mockUpdateRating).toHaveBeenCalledWith(4, 'instance-1');
     });
 
     it('should not call updateRating when rating unchanged', async () => {
       const { container } = renderComponent();
-      
+
       // Don't change rating, just submit
       const submitButton = container.querySelector('button[type="submit"]') as HTMLElement;
       fireEvent.click(submitButton);
-      
+
       await act(async () => {
         await Promise.resolve();
       });
-      
+
       expect(mockUpdateRating).not.toHaveBeenCalled();
     });
 
     it('should not call updateRating when rating is falsy', async () => {
       const { container } = renderComponent({ ratingGiven: 0 });
-      
+
       const submitButton = container.querySelector('button[type="submit"]') as HTMLElement;
       fireEvent.click(submitButton);
-      
+
       await act(async () => {
         await Promise.resolve();
       });
-      
+
       expect(mockUpdateRating).not.toHaveBeenCalled();
     });
   });
@@ -238,106 +238,106 @@ describe('StarRatingSubmitDialog', () => {
   describe('Success State', () => {
     it('should show success message after successful submit', async () => {
       const { container } = renderComponent();
-      
+
       // Change and submit rating
       const set5StarsButton = screen.getByText('Set 5 stars');
       fireEvent.click(set5StarsButton);
-      
+
       const submitButton = container.querySelector('button[type="submit"]') as HTMLElement;
       fireEvent.click(submitButton);
-      
+
       await act(async () => {
         await Promise.resolve();
       });
-      
+
       expect(container.textContent).toContain('Rating submitted successfully');
     });
 
     it('should show tick SVG in success message', async () => {
       jest.useRealTimers(); // Use real timers for this test
-      
+
       const { container } = renderComponent();
-      
+
       const set5StarsButton = screen.getByText('Set 5 stars');
       fireEvent.click(set5StarsButton);
-      
+
       const submitButton = container.querySelector('button[type="submit"]') as HTMLElement;
       fireEvent.click(submitButton);
-      
+
       // Wait for async update
       await new Promise(resolve => setTimeout(resolve, 50));
-      
+
       // Check if success message is shown
       expect(container.textContent).toContain('Rating submitted successfully');
-      
+
       // Check for success SVG by class name
       const successDialog = container.querySelector('.ratingSubmittedSuccessfullyDialog');
       expect(successDialog).toBeTruthy();
       const tickSvg = container.querySelector('.ratingSuccessfullySubmittedSvg');
       expect(tickSvg).toBeTruthy();
-      
+
       jest.useFakeTimers(); // Restore fake timers
     });
 
     it('should hide rating form during success state', async () => {
       const { container } = renderComponent();
-      
+
       const set5StarsButton = screen.getByText('Set 5 stars');
       fireEvent.click(set5StarsButton);
-      
+
       const submitButton = container.querySelector('button[type="submit"]') as HTMLElement;
       fireEvent.click(submitButton);
-      
+
       await act(async () => {
         await Promise.resolve();
       });
-      
+
       const starRating = screen.queryByTestId('star-rating');
       expect(starRating).toBeNull();
     });
 
     it('should hide success message after 5 seconds', async () => {
       const { container } = renderComponent();
-      
+
       const set5StarsButton = screen.getByText('Set 5 stars');
       fireEvent.click(set5StarsButton);
-      
+
       const submitButton = container.querySelector('button[type="submit"]') as HTMLElement;
       fireEvent.click(submitButton);
-      
+
       await act(async () => {
         await Promise.resolve();
       });
-      
+
       expect(container.textContent).toContain('Rating submitted successfully');
-      
+
       // Fast-forward 5 seconds
       act(() => {
         jest.advanceTimersByTime(5000);
       });
-      
+
       expect(container.textContent).not.toContain('Rating submitted successfully');
     });
 
     it('should show rating form again after success message disappears', async () => {
       renderComponent();
-      
+
       const set5StarsButton = screen.getByText('Set 5 stars');
       fireEvent.click(set5StarsButton);
-      
+
       const submitButton = screen.getByText('Submit');
       fireEvent.click(submitButton);
-      
+
       await act(async () => {
         await Promise.resolve();
       });
-      
+
       expect(screen.queryByTestId('star-rating')).toBeNull();
-      
+
       act(() => {
         jest.advanceTimersByTime(5000);
       });
-      
+
       const starRating = screen.queryByTestId('star-rating');
       expect(starRating).toBeTruthy();
     });
@@ -347,19 +347,19 @@ describe('StarRatingSubmitDialog', () => {
     it('should handle error on submit', async () => {
       const mockUpdateRatingError = jest.fn().mockRejectedValue(new Error('API Error'));
       const { container } = renderComponent({ updateRating: mockUpdateRatingError });
-      
+
       const set5StarsButton = screen.getByText('Set 5 stars');
       fireEvent.click(set5StarsButton);
-      
+
       const submitButton = container.querySelector('button[type="submit"]') as HTMLElement;
       fireEvent.click(submitButton);
-      
+
       await act(async () => {
         await Promise.resolve();
       });
-      
+
       expect(mockUpdateRatingError).toHaveBeenCalled();
-      
+
       // Should not show success message
       expect(container.textContent).not.toContain('Rating submitted successfully');
     });
@@ -369,19 +369,19 @@ describe('StarRatingSubmitDialog', () => {
       const mockError = new Error('Network error');
       const mockUpdateRatingError = jest.fn().mockRejectedValue(mockError);
       const { container } = renderComponent({ updateRating: mockUpdateRatingError });
-      
+
       const set5StarsButton = screen.getByText('Set 5 stars');
       fireEvent.click(set5StarsButton);
-      
+
       const submitButton = container.querySelector('button[type="submit"]') as HTMLElement;
       fireEvent.click(submitButton);
-      
+
       await act(async () => {
         await Promise.resolve();
       });
-      
+
       expect(consoleLogSpy).toHaveBeenCalledWith('error', mockError);
-      
+
       consoleLogSpy.mockRestore();
     });
   });
@@ -413,17 +413,17 @@ describe('StarRatingSubmitDialog', () => {
 
     it('should announce success message to screen readers', async () => {
       const { container } = renderComponent();
-      
+
       const set5StarsButton = screen.getByText('Set 5 stars');
       fireEvent.click(set5StarsButton);
-      
+
       const submitButton = container.querySelector('button[type="submit"]') as HTMLElement;
       fireEvent.click(submitButton);
-      
+
       await act(async () => {
         await Promise.resolve();
       });
-      
+
       const srRegion = container.querySelector('[role="region"]');
       expect(srRegion?.textContent).toContain('Rating submitted successfully');
     });
@@ -455,33 +455,33 @@ describe('StarRatingSubmitDialog', () => {
 
     it('should handle multiple rapid rating changes', () => {
       renderComponent();
-      
+
       const set4StarsButton = screen.getByText('Set 4 stars');
       const set5StarsButton = screen.getByText('Set 5 stars');
-      
+
       fireEvent.click(set4StarsButton);
       fireEvent.click(set5StarsButton);
       fireEvent.click(set4StarsButton);
-      
+
       const starRating = screen.getByTestId('star-rating');
       expect(starRating.textContent).toContain('Rating: 4');
     });
 
     it('should handle submit during success message display', async () => {
       const { container } = renderComponent();
-      
+
       const set5StarsButton = screen.getByText('Set 5 stars');
       fireEvent.click(set5StarsButton);
-      
+
       const submitButton = container.querySelector('button[type="submit"]') as HTMLElement;
       fireEvent.click(submitButton);
-      
+
       await act(async () => {
         await Promise.resolve();
       });
-      
+
       expect(container.textContent).toContain('Rating submitted successfully');
-      
+
       // Try to submit again during success message
       // Submit button should not be visible
       const submitButtonAfter = screen.queryByText('Submit');
@@ -490,23 +490,23 @@ describe('StarRatingSubmitDialog', () => {
 
     it('should reset to original rating after success message', async () => {
       renderComponent({ ratingGiven: 3 });
-      
+
       const set5StarsButton = screen.getByText('Set 5 stars');
       fireEvent.click(set5StarsButton);
-      
+
       const submitButton = screen.getByText('Submit');
       fireEvent.click(submitButton);
-      
+
       await act(async () => {
         await Promise.resolve();
       });
-      
+
       expect(screen.queryByTestId('star-rating')).toBeNull();
-      
+
       act(() => {
         jest.advanceTimersByTime(5000);
       });
-      
+
       // After success message disappears, rating should still be at new value
       const starRating = screen.getByTestId('star-rating');
       expect(starRating.textContent).toContain('Rating: 5');
@@ -521,19 +521,19 @@ describe('StarRatingSubmitDialog', () => {
 
     it('should match snapshot for success state', async () => {
       const { container } = renderComponent();
-      
+
       const set5StarsButton = screen.getByText('Set 5 stars');
       fireEvent.click(set5StarsButton);
-      
+
       const submitButton = container.querySelector('button[type="submit"]') as HTMLElement;
       fireEvent.click(submitButton);
-      
+
       await act(async () => {
         await Promise.resolve();
       });
-      
+
       expect(container.textContent).toContain('Rating submitted successfully');
-      
+
       expect(container.firstChild).toMatchSnapshot();
     });
 
@@ -543,4 +543,3 @@ describe('StarRatingSubmitDialog', () => {
     });
   });
 });
-

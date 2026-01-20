@@ -387,7 +387,7 @@ export const useFilter = (props?: any) => {
     }
     return { ...filtersFromState, ...queryParams };
   }, [filtersFromState]);
-  
+
   const searchFilters = debounce(async (query: string, type: string) => {
     if (query.length === 0) {
       clearFilterSearch(type);
@@ -407,7 +407,9 @@ export const useFilter = (props?: any) => {
       ? getSelectedItemsFromStore(type)
       : getSelectedOptionsForMobile(type);
     const guest = getALMConfig().guest;
-    const list = guest ? doClientSearch(query, type, filterState) : await getSearchFilterList(query, type, selectedItemsFromStore);
+    const list = guest
+      ? doClientSearch(query, type, filterState)
+      : await getSearchFilterList(query, type, selectedItemsFromStore);
     setFilterState({
       ...filterState,
       [type as keyof typeof filterState]: {

@@ -10,7 +10,7 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 
-// Mock dependencies before imports  
+// Mock dependencies before imports
 jest.mock('../../utils/global', () => {
   const actualGlobal = jest.requireActual('../../utils/global');
   return {
@@ -43,7 +43,7 @@ describe('urlConv.tsx utility functions', () => {
     // Reset window.location to default
     delete (global as any).window.location;
     (global as any).window.location = new URL('https://test.adobe.com/learner');
-    
+
     jest.clearAllMocks();
   });
 
@@ -508,7 +508,9 @@ describe('urlConv.tsx utility functions', () => {
     });
 
     it('should handle complete filter conversion workflow', () => {
-      setLocation('https://test.adobe.com/learner?searchText=javascript&sort=name&tagName=web,backend&skillName=js,node');
+      setLocation(
+        'https://test.adobe.com/learner?searchText=javascript&sort=name&tagName=web,backend&skillName=js,node'
+      );
 
       const learnerParams = convertToLearnerDesktopParams();
 
@@ -532,7 +534,9 @@ describe('urlConv.tsx utility functions', () => {
     });
 
     it('should handle complex multi-filter scenarios', () => {
-      setLocation('https://test.adobe.com/learner?searchText=test&tagName=tag1,tag2&skillName=skill1&cities=NY&sort=name');
+      setLocation(
+        'https://test.adobe.com/learner?searchText=test&tagName=tag1,tag2&skillName=skill1&cities=NY&sort=name'
+      );
 
       const result = convertToLearnerDesktopParams();
 
@@ -578,7 +582,7 @@ describe('urlConv.tsx utility functions', () => {
     it('should handle parameters with special characters', () => {
       const obj = {
         'key-with-dash': 'value',
-        'key_with_underscore': 'test',
+        key_with_underscore: 'test',
       };
 
       const result = convertJsonToUri(obj);
@@ -631,4 +635,3 @@ describe('urlConv.tsx utility functions', () => {
     });
   });
 });
-

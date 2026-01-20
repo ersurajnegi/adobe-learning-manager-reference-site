@@ -27,10 +27,10 @@ jest.mock('../../../utils/restAdapter', () => ({
   RestAdapter: { get: jest.fn(), post: jest.fn() },
 }));
 jest.mock('../../../utils/jsonAPIAdapter', () => ({
-  JsonApiParse: jest.fn((data) => typeof data === 'string' ? JSON.parse(data).data : data.data),
+  JsonApiParse: jest.fn(data => (typeof data === 'string' ? JSON.parse(data).data : data.data)),
 }));
 jest.mock('../../../utils/translationService', () => ({
-  GetTranslation: jest.fn((key) => key),
+  GetTranslation: jest.fn(key => key),
   GetTranslationReplaced: jest.fn(),
   getPreferredLocalizedMetadata: jest.fn(),
 }));
@@ -53,23 +53,23 @@ import { RestAdapter } from '../../../utils/restAdapter';
 // Custom renderHook implementation for React Testing Library v9
 function renderHook<T>(hookCallback: () => T, options?: { wrapper?: React.ComponentType<any> }) {
   const result: any = { current: null };
-  
+
   function TestComponent() {
     result.current = hookCallback();
     return null;
   }
-  
+
   const Wrapper = options?.wrapper || React.Fragment;
   const container = document.createElement('div');
-  
+
   if (document.body) {
     document.body.appendChild(container);
   }
-  
+
   const component = React.createElement(Wrapper, null, React.createElement(TestComponent));
-  
+
   ReactDOM.render(component, container);
-  
+
   return {
     result,
     rerender: () => {
@@ -126,7 +126,7 @@ const createMockStore = (initialState = {}) => {
         return state;
     }
   };
-  
+
   return createStore(reducer);
 };
 
@@ -349,10 +349,7 @@ describe('useSearch', () => {
 
       (RestAdapter.get as jest.Mock).mockResolvedValue(
         JSON.stringify({
-          data: [
-            { attributes: { text: 'popular1' } },
-            { attributes: { text: 'popular2' } },
-          ],
+          data: [{ attributes: { text: 'popular1' } }, { attributes: { text: 'popular2' } }],
         })
       );
 
@@ -375,10 +372,7 @@ describe('useSearch', () => {
       (RestAdapter.get as jest.Mock)
         .mockResolvedValueOnce(
           JSON.stringify({
-            data: [
-              { attributes: { text: 'cached1' } },
-              { attributes: { text: 'cached2' } },
-            ],
+            data: [{ attributes: { text: 'cached1' } }, { attributes: { text: 'cached2' } }],
           })
         )
         .mockResolvedValueOnce(
@@ -451,7 +445,7 @@ describe('useSearch', () => {
       expect(suggestions.userSearchHistory).toEqual([]);
       expect(suggestions.popularSearches).toEqual([]);
       expect(consoleLogSpy).toHaveBeenCalled();
-      
+
       consoleLogSpy.mockRestore();
     });
 
@@ -472,7 +466,8 @@ describe('useSearch', () => {
       expect(suggestions).toBeDefined();
       // Should limit total suggestions (maxSuggestions is 8 mobile or 10 desktop)
       // The total of userSearchHistory + popularSearches should be limited
-      const totalSuggestions = suggestions.userSearchHistory.length + suggestions.popularSearches.length;
+      const totalSuggestions =
+        suggestions.userSearchHistory.length + suggestions.popularSearches.length;
       expect(totalSuggestions).toBeLessThanOrEqual(10);
       expect(suggestions.userSearchHistory.length).toBeGreaterThan(0);
     });
@@ -499,10 +494,7 @@ describe('useSearch', () => {
       });
 
       expect(suggestions).toBeDefined();
-      const allSuggestions = [
-        ...suggestions.userSearchHistory,
-        ...suggestions.popularSearches,
-      ];
+      const allSuggestions = [...suggestions.userSearchHistory, ...suggestions.popularSearches];
       const uniqueSuggestions = [...new Set(allSuggestions)];
 
       expect(allSuggestions.length).toBe(uniqueSuggestions.length);
@@ -625,7 +617,7 @@ describe('useSearch', () => {
       expect(suggestions.userSearchHistory).toEqual([]);
       expect(suggestions.popularSearches).toEqual([]);
       expect(consoleLogSpy).toHaveBeenCalled();
-      
+
       consoleLogSpy.mockRestore();
     });
 
@@ -649,4 +641,3 @@ describe('useSearch', () => {
     });
   });
 });
-

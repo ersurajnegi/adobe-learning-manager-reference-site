@@ -24,20 +24,19 @@ jest.mock('@adobe/react-spectrum', () => ({
 // Mock PrimeCommunityPost
 jest.mock('../../../components/Community/PrimeCommunityPost', () => ({
   PrimeCommunityPost: ({ post }: any) => (
-    <div data-testid={`post-${post.id}`}>
-      Post: {post.text}
-    </div>
+    <div data-testid={`post-${post.id}`}>Post: {post.text}</div>
   ),
 }));
 
 describe('PrimeCommunityPostsContainer', () => {
   const mockLoadMorePosts = jest.fn();
 
-  const createMockPost = (id: string, text: string): PrimePost => ({
-    id,
-    text,
-    dateCreated: new Date().toISOString(),
-  } as PrimePost);
+  const createMockPost = (id: string, text: string): PrimePost =>
+    ({
+      id,
+      text,
+      dateCreated: new Date().toISOString(),
+    }) as PrimePost;
 
   const defaultProps = {
     posts: [
@@ -99,11 +98,11 @@ describe('PrimeCommunityPostsContainer', () => {
     });
 
     it('should render many posts', () => {
-      const manyPosts = Array.from({ length: 10 }, (_, i) => 
+      const manyPosts = Array.from({ length: 10 }, (_, i) =>
         createMockPost(`post-${i}`, `Post ${i}`)
       );
       renderComponent({ posts: manyPosts });
-      
+
       expect(screen.getByTestId('post-post-0')).toBeTruthy();
       expect(screen.getByTestId('post-post-9')).toBeTruthy();
     });
@@ -119,12 +118,9 @@ describe('PrimeCommunityPostsContainer', () => {
     });
 
     it('should use post id as key', () => {
-      const posts = [
-        createMockPost('unique-1', 'Post 1'),
-        createMockPost('unique-2', 'Post 2'),
-      ];
+      const posts = [createMockPost('unique-1', 'Post 1'), createMockPost('unique-2', 'Post 2')];
       renderComponent({ posts });
-      
+
       expect(screen.getByTestId('post-unique-1')).toBeTruthy();
       expect(screen.getByTestId('post-unique-2')).toBeTruthy();
     });
@@ -132,7 +128,7 @@ describe('PrimeCommunityPostsContainer', () => {
     it('should render posts in order', () => {
       renderComponent();
       const posts = screen.getAllByTestId(/post-/);
-      
+
       expect(posts[0].getAttribute('data-testid')).toBe('post-post-1');
       expect(posts[1].getAttribute('data-testid')).toBe('post-post-2');
       expect(posts[2].getAttribute('data-testid')).toBe('post-post-3');
@@ -153,20 +149,20 @@ describe('PrimeCommunityPostsContainer', () => {
     it('should call loadMorePosts when clicked', () => {
       renderComponent();
       const button = screen.getByText('Load more');
-      
+
       fireEvent.click(button);
-      
+
       expect(mockLoadMorePosts).toHaveBeenCalledTimes(1);
     });
 
     it('should handle multiple clicks', () => {
       renderComponent();
       const button = screen.getByText('Load more');
-      
+
       fireEvent.click(button);
       fireEvent.click(button);
       fireEvent.click(button);
-      
+
       expect(mockLoadMorePosts).toHaveBeenCalledTimes(3);
     });
 
@@ -299,7 +295,7 @@ describe('PrimeCommunityPostsContainer', () => {
         createMockPost('same-id', 'Post 1'),
         createMockPost('same-id', 'Post 2'),
       ];
-      
+
       const { container } = renderComponent({ posts: duplicatePosts });
       expect(container.firstChild).toBeTruthy();
     });
@@ -328,7 +324,7 @@ describe('PrimeCommunityPostsContainer', () => {
     });
 
     it('should handle hasMoreItems false with many posts', () => {
-      const manyPosts = Array.from({ length: 100 }, (_, i) => 
+      const manyPosts = Array.from({ length: 100 }, (_, i) =>
         createMockPost(`post-${i}`, `Post ${i}`)
       );
       renderComponent({ posts: manyPosts, hasMoreItems: false });
@@ -352,7 +348,7 @@ describe('PrimeCommunityPostsContainer', () => {
     it('should update when posts prop changes', () => {
       const { rerender } = renderComponent();
       expect(screen.getAllByTestId(/post-/).length).toBe(3);
-      
+
       const newPosts = [createMockPost('new-1', 'New Post')];
       rerender(
         <IntlProvider locale="en" messages={{ 'alm.community.loadMore': 'Load more' }}>
@@ -363,7 +359,7 @@ describe('PrimeCommunityPostsContainer', () => {
           />
         </IntlProvider>
       );
-      
+
       expect(screen.getAllByTestId(/post-/).length).toBe(1);
       expect(screen.getByText('Post: New Post')).toBeTruthy();
     });
@@ -371,38 +367,33 @@ describe('PrimeCommunityPostsContainer', () => {
     it('should update when hasMoreItems changes', () => {
       const { rerender } = renderComponent({ hasMoreItems: true });
       expect(screen.getByText('Load more')).toBeTruthy();
-      
+
       rerender(
         <IntlProvider locale="en" messages={{ 'alm.community.loadMore': 'Load more' }}>
-          <PrimeCommunityPostsContainer
-            {...defaultProps}
-            hasMoreItems={false}
-          />
+          <PrimeCommunityPostsContainer {...defaultProps} hasMoreItems={false} />
         </IntlProvider>
       );
-      
+
       expect(screen.queryByText('Load more')).toBeNull();
     });
 
     it('should handle posts changing from null to array', () => {
       const { rerender } = renderComponent({ posts: null });
       expect(screen.queryByTestId(/post-/)).toBeNull();
-      
+
       rerender(
         <IntlProvider locale="en" messages={{ 'alm.community.loadMore': 'Load more' }}>
-          <PrimeCommunityPostsContainer
-            {...defaultProps}
-          />
+          <PrimeCommunityPostsContainer {...defaultProps} />
         </IntlProvider>
       );
-      
+
       expect(screen.getAllByTestId(/post-/).length).toBe(3);
     });
 
     it('should handle posts changing from array to null', () => {
       const { rerender } = renderComponent();
       expect(screen.getAllByTestId(/post-/).length).toBe(3);
-      
+
       rerender(
         <IntlProvider locale="en" messages={{ 'alm.community.loadMore': 'Load more' }}>
           <PrimeCommunityPostsContainer
@@ -412,7 +403,7 @@ describe('PrimeCommunityPostsContainer', () => {
           />
         </IntlProvider>
       );
-      
+
       expect(screen.queryByTestId(/post-/)).toBeNull();
     });
   });
@@ -439,4 +430,3 @@ describe('PrimeCommunityPostsContainer', () => {
     });
   });
 });
-

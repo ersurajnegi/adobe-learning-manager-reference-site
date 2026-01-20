@@ -18,9 +18,7 @@ import PrimeNotificationsList from '../../../components/Notifications/PrimeNotif
 // Mock child components
 jest.mock('../../../components/Notifications/PrimeNotificationItem', () => ({
   PrimeNotificationItem: ({ notification }: any) => (
-    <li data-testid={`notification-${notification.id}`}>
-      {notification.message}
-    </li>
+    <li data-testid={`notification-${notification.id}`}>{notification.message}</li>
   ),
 }));
 
@@ -164,9 +162,9 @@ describe('PrimeNotificationsList', () => {
     });
 
     it('should not render empty state when loading', () => {
-      const { container } = renderComponent({ 
-        isLoading: true, 
-        notifications: [] 
+      const { container } = renderComponent({
+        isLoading: true,
+        notifications: [],
       });
       expect(container.textContent).not.toContain('No notifications available');
     });
@@ -187,7 +185,7 @@ describe('PrimeNotificationsList', () => {
     it('should call useLoadMore with correct parameters', () => {
       const { useLoadMore } = require('../../../hooks/loadMore');
       renderComponent();
-      
+
       expect(useLoadMore).toHaveBeenCalledWith(
         expect.objectContaining({
           items: mockNotifications,
@@ -200,7 +198,7 @@ describe('PrimeNotificationsList', () => {
     it('should pass elementRef to useLoadMore', () => {
       const { useLoadMore } = require('../../../hooks/loadMore');
       renderComponent();
-      
+
       const callArgs = useLoadMore.mock.calls[0][0];
       expect(callArgs.elementRef).toBeDefined();
       expect(callArgs.elementRef.current).toBeDefined();
@@ -219,20 +217,23 @@ describe('PrimeNotificationsList', () => {
           <PrimeNotificationsList {...defaultProps} />
         </IntlProvider>
       );
-      
-      const newNotifications = [...mockNotifications, {
-        id: 'notif-4',
-        message: 'New notification',
-        channel: 'course::completed',
-        dateCreated: '2024-01-04T12:00:00Z',
-      }];
-      
+
+      const newNotifications = [
+        ...mockNotifications,
+        {
+          id: 'notif-4',
+          message: 'New notification',
+          channel: 'course::completed',
+          dateCreated: '2024-01-04T12:00:00Z',
+        },
+      ];
+
       rerender(
         <IntlProvider locale="en-US">
           <PrimeNotificationsList {...defaultProps} notifications={newNotifications} />
         </IntlProvider>
       );
-      
+
       expect(useLoadMore).toHaveBeenCalled();
     });
   });
@@ -278,7 +279,7 @@ describe('PrimeNotificationsList', () => {
     // Note: The component defines handleKeyPress and handleAnyKeyPress functions
     // but they are never attached to any elements, so they are dead code.
     // These tests verify that the functions exist but acknowledge they don't work.
-    
+
     it('should have keyboard navigation functions defined (unused)', () => {
       // The component has handleKeyPress defined but not attached
       const { container } = renderComponent();
@@ -288,7 +289,7 @@ describe('PrimeNotificationsList', () => {
     it('should not crash when keyboard events occur', () => {
       const { container } = renderComponent();
       const notificationsDiv = container.querySelector('#notifications') as HTMLElement;
-      
+
       expect(() => {
         fireEvent.keyDown(notificationsDiv, { code: 'ArrowDown' });
         fireEvent.keyDown(notificationsDiv, { code: 'ArrowUp' });
@@ -301,7 +302,7 @@ describe('PrimeNotificationsList', () => {
     it('should handle single notification', () => {
       const singleNotification = [mockNotifications[0]];
       renderComponent({ notifications: singleNotification });
-      
+
       const notifications = screen.getAllByTestId(/notification-notif-/);
       expect(notifications).toHaveLength(1);
     });
@@ -313,21 +314,31 @@ describe('PrimeNotificationsList', () => {
         channel: 'course::completed',
         dateCreated: '2024-01-01T12:00:00Z',
       }));
-      
+
       renderComponent({ notifications: manyNotifications });
-      
+
       const notifications = screen.getAllByTestId(/notification-notif-/);
       expect(notifications).toHaveLength(100);
     });
 
     it('should handle notifications with same message', () => {
       const duplicateMessages = [
-        { id: 'notif-1', message: 'Same message', channel: 'course::completed', dateCreated: '2024-01-01T12:00:00Z' },
-        { id: 'notif-2', message: 'Same message', channel: 'course::completed', dateCreated: '2024-01-02T12:00:00Z' },
+        {
+          id: 'notif-1',
+          message: 'Same message',
+          channel: 'course::completed',
+          dateCreated: '2024-01-01T12:00:00Z',
+        },
+        {
+          id: 'notif-2',
+          message: 'Same message',
+          channel: 'course::completed',
+          dateCreated: '2024-01-02T12:00:00Z',
+        },
       ];
-      
+
       renderComponent({ notifications: duplicateMessages });
-      
+
       const notifications = screen.getAllByTestId(/notification-notif-/);
       expect(notifications).toHaveLength(2);
     });
@@ -339,24 +350,26 @@ describe('PrimeNotificationsList', () => {
         redirectOverviewPage: mockRedirectOverviewPage,
         isLoading: false,
       };
-      
+
       const { container } = render(
         <IntlProvider locale="en-US">
           <PrimeNotificationsList {...propsWithoutOptional} />
         </IntlProvider>
       );
-      
+
       expect(container).toBeTruthy();
     });
 
     it('should handle empty string message', () => {
-      const emptyMessage = [{
-        id: 'notif-1',
-        message: '',
-        channel: 'course::completed',
-        dateCreated: '2024-01-01T12:00:00Z',
-      }];
-      
+      const emptyMessage = [
+        {
+          id: 'notif-1',
+          message: '',
+          channel: 'course::completed',
+          dateCreated: '2024-01-01T12:00:00Z',
+        },
+      ];
+
       renderComponent({ notifications: emptyMessage });
       expect(screen.getByTestId('notification-notif-1')).toBeTruthy();
     });
@@ -367,15 +380,15 @@ describe('PrimeNotificationsList', () => {
           <PrimeNotificationsList {...defaultProps} isLoading={true} />
         </IntlProvider>
       );
-      
+
       expect(screen.getByTestId('loader')).toBeTruthy();
-      
+
       rerender(
         <IntlProvider locale="en-US">
           <PrimeNotificationsList {...defaultProps} isLoading={false} />
         </IntlProvider>
       );
-      
+
       expect(screen.queryByTestId('loader')).toBeNull();
       expect(screen.getByTestId('notification-notif-1')).toBeTruthy();
     });
@@ -386,15 +399,15 @@ describe('PrimeNotificationsList', () => {
           <PrimeNotificationsList {...defaultProps} notifications={[]} />
         </IntlProvider>
       );
-      
+
       expect(container.textContent).toContain('No notifications available');
-      
+
       rerender(
         <IntlProvider locale="en-US">
           <PrimeNotificationsList {...defaultProps} notifications={mockNotifications} />
         </IntlProvider>
       );
-      
+
       expect(container.textContent).not.toContain('No notifications available');
       expect(screen.getByTestId('notification-notif-1')).toBeTruthy();
     });
@@ -430,11 +443,10 @@ describe('PrimeNotificationsList', () => {
     });
 
     it('should match snapshot for single notification', () => {
-      const { container } = renderComponent({ 
-        notifications: [mockNotifications[0]] 
+      const { container } = renderComponent({
+        notifications: [mockNotifications[0]],
       });
       expect(container.firstChild).toMatchSnapshot();
     });
   });
 });
-

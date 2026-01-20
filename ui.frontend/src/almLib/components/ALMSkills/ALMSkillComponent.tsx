@@ -484,7 +484,7 @@ const ALMSkillComponent = () => {
   const getPageHeading = () => {
     return (
       <>
-        <div 
+        <div
           className={styles.skillsPageHeading}
           data-skip-link-target="com.adobe.captivateprime.primeskills"
           tabIndex={-1}
@@ -500,7 +500,7 @@ const ALMSkillComponent = () => {
   const getHeaderSection = () => {
     return (
       <>
-        <div 
+        <div
           className={`${styles.skillsHeading} ${isViewMode() && styles.extraMargin}`}
           data-skip-link-target="com.adobe.captivateprime.primeskills"
           tabIndex={-1}
@@ -813,12 +813,13 @@ const ALMSkillComponent = () => {
         <div className={isViewMode() ? styles.actionButtonArea : styles.editActionButtonArea}>
           {isViewMode() && (
             <>
-              {showHomePageLink && getButton(
-                `${ALM_BUTTON} ${styles.secondaryButton} ${styles.actionButton}`,
-                'alm.profile.skills.goToHome',
-                'Go to Home',
-                goToHomeHandler
-              )}
+              {showHomePageLink &&
+                getButton(
+                  `${ALM_BUTTON} ${styles.secondaryButton} ${styles.actionButton}`,
+                  'alm.profile.skills.goToHome',
+                  'Go to Home',
+                  goToHomeHandler
+                )}
               {showAddInterestButton() &&
                 getButton(
                   `${ALM_BUTTON} ${PRIMARY} ${styles.actionButton}`,
@@ -852,7 +853,7 @@ const ALMSkillComponent = () => {
 
   const showInterestHeader = () => {
     return (
-      <div 
+      <div
         className={styles.skillHeading}
         data-skip-link-target="com.adobe.captivateprime.skills.interests"
         tabIndex={-1}
@@ -874,17 +875,11 @@ const ALMSkillComponent = () => {
     <>
       <ALMErrorBoundary>
         <Provider theme={lightTheme} colorScheme={'light'}>
-          <section 
-            id="skills-section" 
-            className={styles.skillsArea}
-          >
+          <section id="skills-section" className={styles.skillsArea}>
             {showLoader && <ALMLoader classes={styles.primeLoaderWrapper} />}
             {isPrlEnabled && getPageHeading()}
             <PrlPreferenceSection />
-            <section 
-              id="interests-section" 
-              className={styles.interestsArea}
-            >
+            <section id="interests-section" className={styles.interestsArea}>
               {!isPrlEnabled && getHeaderSection()}
               {isPrlAndHasSkillInterest() && showInterestHeader()}
               {showTabs && showSkillsSection() && getTabMenu()}

@@ -22,9 +22,7 @@ jest.mock('../../../components/Common/ALMErrorBoundary', () => ({
 
 jest.mock('../../../components/Notifications/PrimeNotificationList', () => ({
   PrimeNotificationList: (props: any) => (
-    <div data-testid="notification-list">
-      Notifications: {props.notifications?.length || 0}
-    </div>
+    <div data-testid="notification-list">Notifications: {props.notifications?.length || 0}</div>
   ),
 }));
 
@@ -60,7 +58,7 @@ describe('PrimeNotificationContainer', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     jest.useFakeTimers();
-    
+
     // Setup default mock implementation
     const { useNotifications } = require('../../../hooks');
     (useNotifications as jest.Mock).mockReturnValue({
@@ -142,15 +140,15 @@ describe('PrimeNotificationContainer', () => {
 
     it('should update when unread count changes', () => {
       const { useNotifications } = require('../../../hooks');
-      
+
       const { rerender, container } = render(
         <IntlProvider locale="en-US">
           <PrimeNotificationContainer />
         </IntlProvider>
       );
-      
+
       expect(container.textContent).toContain('3');
-      
+
       (useNotifications as jest.Mock).mockReturnValue({
         notifications: mockNotifications,
         isLoading: false,
@@ -161,13 +159,13 @@ describe('PrimeNotificationContainer', () => {
         redirectOverviewPage: mockRedirectOverviewPage,
         pollUnreadNotificationCount: mockPollUnreadNotificationCount,
       });
-      
+
       rerender(
         <IntlProvider locale="en-US">
           <PrimeNotificationContainer />
         </IntlProvider>
       );
-      
+
       expect(container.textContent).toContain('5');
     });
   });
@@ -181,19 +179,19 @@ describe('PrimeNotificationContainer', () => {
     it('should show notifications when bell icon clicked', () => {
       const { container } = renderComponent();
       const button = container.querySelector('#userNotificationIcon') as HTMLElement;
-      
+
       fireEvent.click(button);
-      
+
       expect(screen.getByTestId('notification-list')).toBeTruthy();
     });
 
     it('should hide notifications when bell icon clicked again', () => {
       const { container } = renderComponent();
       const button = container.querySelector('#userNotificationIcon') as HTMLElement;
-      
+
       fireEvent.click(button);
       expect(screen.getByTestId('notification-list')).toBeTruthy();
-      
+
       fireEvent.click(button);
       expect(screen.queryByTestId('notification-list')).toBeNull();
     });
@@ -201,9 +199,9 @@ describe('PrimeNotificationContainer', () => {
     it('should call fetchNotifications when opening', () => {
       const { container } = renderComponent();
       const button = container.querySelector('#userNotificationIcon') as HTMLElement;
-      
+
       fireEvent.click(button);
-      
+
       expect(mockFetchNotifications).toHaveBeenCalled();
     });
   });
@@ -212,14 +210,14 @@ describe('PrimeNotificationContainer', () => {
     it('should close notifications when clicking outside', () => {
       const { container } = renderComponent();
       const button = container.querySelector('#userNotificationIcon') as HTMLElement;
-      
+
       // Open notifications
       fireEvent.click(button);
       expect(screen.getByTestId('notification-list')).toBeTruthy();
-      
+
       // Click outside
       fireEvent.click(document.body);
-      
+
       expect(screen.queryByTestId('notification-list')).toBeNull();
     });
 
@@ -227,14 +225,14 @@ describe('PrimeNotificationContainer', () => {
       const { container } = renderComponent();
       const button = container.querySelector('#userNotificationIcon') as HTMLElement;
       const wrapper = container.querySelector('[class*="notificationDropdown"]') as HTMLElement;
-      
+
       // Open notifications
       fireEvent.click(button);
       expect(screen.getByTestId('notification-list')).toBeTruthy();
-      
+
       // Click inside wrapper
       fireEvent.click(wrapper);
-      
+
       expect(screen.getByTestId('notification-list')).toBeTruthy();
     });
   });
@@ -242,22 +240,22 @@ describe('PrimeNotificationContainer', () => {
   describe('Polling Mechanism', () => {
     it('should start polling when notifications are closed', () => {
       renderComponent();
-      
+
       // Advance timer
       jest.advanceTimersByTime(60000);
-      
+
       expect(mockPollUnreadNotificationCount).toHaveBeenCalled();
     });
 
     it('should poll at 60 second intervals', () => {
       renderComponent();
-      
+
       jest.advanceTimersByTime(60000);
       expect(mockPollUnreadNotificationCount).toHaveBeenCalledTimes(1);
-      
+
       jest.advanceTimersByTime(60000);
       expect(mockPollUnreadNotificationCount).toHaveBeenCalledTimes(2);
-      
+
       jest.advanceTimersByTime(60000);
       expect(mockPollUnreadNotificationCount).toHaveBeenCalledTimes(3);
     });
@@ -265,20 +263,20 @@ describe('PrimeNotificationContainer', () => {
     it('should stop polling when notifications are open', () => {
       const { container } = renderComponent();
       const button = container.querySelector('#userNotificationIcon') as HTMLElement;
-      
+
       // Open notifications
       fireEvent.click(button);
-      
+
       // Advance timer
       jest.advanceTimersByTime(120000);
-      
+
       // Should not poll when open
       expect(mockPollUnreadNotificationCount).not.toHaveBeenCalled();
     });
 
     it('should clean up interval on unmount', () => {
       const { unmount } = renderComponent();
-      
+
       // Interval is cleaned up on unmount
       expect(() => unmount()).not.toThrow();
     });
@@ -288,23 +286,23 @@ describe('PrimeNotificationContainer', () => {
     it('should mark notifications as read when closing', () => {
       const { container } = renderComponent();
       const button = container.querySelector('#userNotificationIcon') as HTMLElement;
-      
+
       // Open notifications
       fireEvent.click(button);
-      
+
       // Close notifications
       fireEvent.click(button);
-      
+
       expect(mockMarkReadNotification).toHaveBeenCalled();
     });
 
     it('should mark as read before redirecting to LO', async () => {
       const { container } = renderComponent();
       const button = container.querySelector('#userNotificationIcon') as HTMLElement;
-      
+
       // Open notifications
       fireEvent.click(button);
-      
+
       // The component defines redirectToLoPage which should call both functions
       expect(screen.getByTestId('notification-list')).toBeTruthy();
     });
@@ -314,18 +312,18 @@ describe('PrimeNotificationContainer', () => {
     it('should pass notifications to list', () => {
       const { container } = renderComponent();
       const button = container.querySelector('#userNotificationIcon') as HTMLElement;
-      
+
       fireEvent.click(button);
-      
+
       expect(screen.getByText('Notifications: 3')).toBeTruthy();
     });
 
     it('should pass unreadCount to list', () => {
       const { container } = renderComponent();
       const button = container.querySelector('#userNotificationIcon') as HTMLElement;
-      
+
       fireEvent.click(button);
-      
+
       // List component receives props
       expect(screen.getByTestId('notification-list')).toBeTruthy();
     });
@@ -333,18 +331,18 @@ describe('PrimeNotificationContainer', () => {
     it('should pass isLoading to list', () => {
       const { container } = renderComponent();
       const button = container.querySelector('#userNotificationIcon') as HTMLElement;
-      
+
       fireEvent.click(button);
-      
+
       expect(screen.getByTestId('notification-list')).toBeTruthy();
     });
 
     it('should pass loadMoreNotifications to list', () => {
       const { container } = renderComponent();
       const button = container.querySelector('#userNotificationIcon') as HTMLElement;
-      
+
       fireEvent.click(button);
-      
+
       expect(screen.getByTestId('notification-list')).toBeTruthy();
     });
   });
@@ -366,22 +364,22 @@ describe('PrimeNotificationContainer', () => {
   describe('Event Listeners', () => {
     it('should add click listener on mount', () => {
       const addEventListenerSpy = jest.spyOn(document, 'addEventListener');
-      
+
       renderComponent();
-      
+
       expect(addEventListenerSpy).toHaveBeenCalledWith('click', expect.any(Function), false);
-      
+
       addEventListenerSpy.mockRestore();
     });
 
     it('should remove click listener on unmount', () => {
       const removeEventListenerSpy = jest.spyOn(document, 'removeEventListener');
-      
+
       const { unmount } = renderComponent();
       unmount();
-      
+
       expect(removeEventListenerSpy).toHaveBeenCalledWith('click', expect.any(Function), false);
-      
+
       removeEventListenerSpy.mockRestore();
     });
   });
@@ -402,9 +400,9 @@ describe('PrimeNotificationContainer', () => {
 
       const { container } = renderComponent();
       const button = container.querySelector('#userNotificationIcon') as HTMLElement;
-      
+
       fireEvent.click(button);
-      
+
       expect(screen.getByText('Notifications: 0')).toBeTruthy();
     });
 
@@ -422,7 +420,7 @@ describe('PrimeNotificationContainer', () => {
       });
 
       renderComponent();
-      
+
       expect(screen.getByTestId('bell-icon')).toBeTruthy();
     });
 
@@ -453,9 +451,9 @@ describe('PrimeNotificationContainer', () => {
     it('should match snapshot for open state', () => {
       const { container } = renderComponent();
       const button = container.querySelector('#userNotificationIcon') as HTMLElement;
-      
+
       fireEvent.click(button);
-      
+
       expect(container.firstChild).toMatchSnapshot();
     });
 
@@ -477,4 +475,3 @@ describe('PrimeNotificationContainer', () => {
     });
   });
 });
-

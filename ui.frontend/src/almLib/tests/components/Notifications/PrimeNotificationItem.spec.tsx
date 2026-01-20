@@ -18,9 +18,7 @@ import PrimeNotificationItem from '../../../components/Notifications/PrimeNotifi
 // Mock child components
 jest.mock('../../../components/Notifications/PrimeNotificationText', () => ({
   PrimeNotificationText: ({ notification }: any) => (
-    <div data-testid="notification-text">
-      {notification.message}
-    </div>
+    <div data-testid="notification-text">{notification.message}</div>
   ),
 }));
 
@@ -209,9 +207,9 @@ describe('PrimeNotificationItem', () => {
     it('should call handleImgClick when thumbnail clicked', () => {
       const { container } = renderComponent({ notification: announcementNotification });
       const thumbnail = container.querySelector('img[alt="thumbnail"]') as HTMLElement;
-      
+
       fireEvent.click(thumbnail);
-      
+
       expect(mockSetAnnouncementOpen).toHaveBeenCalledWith(true);
       expect(mockSetShowNotifications).toHaveBeenCalledWith(false);
       expect(mockSetAnnouncementData).toHaveBeenCalledWith(announcementNotification);
@@ -469,4 +467,3 @@ describe('PrimeNotificationItem', () => {
     });
   });
 });
-

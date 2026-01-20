@@ -122,9 +122,7 @@ export const TrainingCardThumbnail: React.FC<TrainingCardThumbnailProps> = ({
             showDurationInfo &&
             duration &&
             completionStatus.hasCompletionStatus && (
-              <span className={styles.cardDurationBadgeSeparator}>
-                {DOT_SEPERATOR_ICON()}
-              </span>
+              <span className={styles.cardDurationBadgeSeparator}>{DOT_SEPERATOR_ICON()}</span>
             )}
           {showDurationInfo && duration && (
             <div
@@ -155,4 +153,3 @@ export const TrainingCardThumbnail: React.FC<TrainingCardThumbnailProps> = ({
 };
 
 export default TrainingCardThumbnail;
-

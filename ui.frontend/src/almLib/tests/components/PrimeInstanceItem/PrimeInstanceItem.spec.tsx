@@ -25,7 +25,7 @@ jest.mock('../../../utils/translationService', () => ({
   getPreferredLocalizedMetadata: (data: any) => data,
   formatMap: {
     'Self Paced': 'alm.format.selfPaced',
-    'Classroom': 'alm.format.classroom',
+    Classroom: 'alm.format.classroom',
   },
 }));
 
@@ -606,4 +606,3 @@ describe('PrimeInstanceItem', () => {
     });
   });
 });
-

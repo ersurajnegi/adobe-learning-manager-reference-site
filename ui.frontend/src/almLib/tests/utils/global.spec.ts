@@ -30,7 +30,7 @@ jest.mock('../../utils/restAdapter', () => ({
 }));
 
 jest.mock('../../utils/jsonAPIAdapter', () => ({
-  JsonApiParse: jest.fn((data) => data),
+  JsonApiParse: jest.fn(data => data),
 }));
 
 jest.mock('../../utils/urlConv', () => ({
@@ -46,7 +46,7 @@ jest.mock('../../utils/widgets/base/EventHandlingBase', () => ({
 }));
 
 jest.mock('../../utils/catalog', () => ({
-  convertStringToObject: jest.fn((str) => {
+  convertStringToObject: jest.fn(str => {
     if (!str) return {};
     return str.split(',').reduce((obj: any, key: string) => {
       obj[key.trim()] = true;
@@ -746,7 +746,9 @@ describe('global.ts utility functions', () => {
     it('should handle multiple links', () => {
       const html = '<a href="example.com">Link1</a> <a href="https://test.com">Link2</a>';
       const result = addHttpsToHref(html);
-      expect(result).toBe('<a href="https://example.com">Link1</a> <a href="https://test.com">Link2</a>');
+      expect(result).toBe(
+        '<a href="https://example.com">Link1</a> <a href="https://test.com">Link2</a>'
+      );
     });
   });
 
@@ -1168,4 +1170,3 @@ describe('global.ts utility functions', () => {
     });
   });
 });
-

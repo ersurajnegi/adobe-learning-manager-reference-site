@@ -18,7 +18,7 @@ import store from '../../../store/APIStore';
 
 /**
  * Higher-order component that wraps a component with all necessary providers for testing
- * 
+ *
  * @param Component - The component to wrap
  * @param props - Props to pass to the component
  * @returns The component wrapped with all providers
@@ -42,7 +42,7 @@ export const withProviders = <P extends object>(
 
 /**
  * Creates a wrapper component with all necessary providers for React Testing Library
- * 
+ *
  * @returns A wrapper component that can be used with the `wrapper` option in render()
  */
 export const createTestWrapper = () => {
@@ -50,13 +50,10 @@ export const createTestWrapper = () => {
     <BrowserRouter>
       <ReduxProvider store={store}>
         <IntlProvider locale="en" defaultLocale="en">
-          <SpectrumProvider theme={defaultTheme}>
-            {children}
-          </SpectrumProvider>
+          <SpectrumProvider theme={defaultTheme}>{children}</SpectrumProvider>
         </IntlProvider>
       </ReduxProvider>
     </BrowserRouter>
   );
   return Wrapper;
 };
-

@@ -57,9 +57,7 @@ describe('ALMDialog', () => {
   const renderWithProviders = (component: React.ReactElement) => {
     return render(
       <SpectrumProvider theme={defaultTheme}>
-        <DeviceTypeProvider>
-          {component}
-        </DeviceTypeProvider>
+        <DeviceTypeProvider>{component}</DeviceTypeProvider>
       </SpectrumProvider>
     );
   };
@@ -67,18 +65,18 @@ describe('ALMDialog', () => {
   describe('Basic Rendering', () => {
     it('should render when dialog is open', () => {
       renderWithProviders(<ALMDialog {...defaultProps} />);
-      
+
       expect(screen.getByText('Dialog Content')).toBeTruthy();
     });
 
     it('should not render when dialog is closed and not closing', () => {
       jest.useFakeTimers();
-      
+
       // Render with dialog open first
       mockIsOpen.mockReturnValue(true);
       const { rerender } = renderWithProviders(<ALMDialog {...defaultProps} />);
       expect(screen.getByText('Dialog Content')).toBeTruthy();
-      
+
       // Close the dialog
       mockIsOpen.mockReturnValue(false);
       rerender(
@@ -88,12 +86,12 @@ describe('ALMDialog', () => {
           </DeviceTypeProvider>
         </SpectrumProvider>
       );
-      
+
       // Wait for closing animation to complete (300ms)
       act(() => {
         jest.advanceTimersByTime(300);
       });
-      
+
       // Now it should be gone
       rerender(
         <SpectrumProvider theme={defaultTheme}>
@@ -102,20 +100,20 @@ describe('ALMDialog', () => {
           </DeviceTypeProvider>
         </SpectrumProvider>
       );
-      
+
       jest.useRealTimers();
     });
 
     it('should render with overlay', () => {
       const { container } = renderWithProviders(<ALMDialog {...defaultProps} />);
-      
+
       const overlay = container.querySelector('.almDialogOverlay');
       expect(overlay).toBeTruthy();
     });
 
     it('should render with dialog container', () => {
       const { container } = renderWithProviders(<ALMDialog {...defaultProps} />);
-      
+
       const dialog = container.querySelector('.almDialog');
       expect(dialog).toBeTruthy();
     });
@@ -127,7 +125,7 @@ describe('ALMDialog', () => {
           <div>Child 2</div>
         </ALMDialog>
       );
-      
+
       expect(screen.getByText('Child 1')).toBeTruthy();
       expect(screen.getByText('Child 2')).toBeTruthy();
     });
@@ -135,55 +133,43 @@ describe('ALMDialog', () => {
 
   describe('Direction Prop', () => {
     it('should apply top direction class', () => {
-      const { container } = renderWithProviders(
-        <ALMDialog {...defaultProps} direction="top" />
-      );
-      
+      const { container } = renderWithProviders(<ALMDialog {...defaultProps} direction="top" />);
+
       const dialog = container.querySelector('.almDialogTop');
       expect(dialog).toBeTruthy();
     });
 
     it('should apply bottom direction class', () => {
-      const { container } = renderWithProviders(
-        <ALMDialog {...defaultProps} direction="bottom" />
-      );
-      
+      const { container } = renderWithProviders(<ALMDialog {...defaultProps} direction="bottom" />);
+
       const dialog = container.querySelector('.almDialogBottom');
       expect(dialog).toBeTruthy();
     });
 
     it('should apply left direction class', () => {
-      const { container } = renderWithProviders(
-        <ALMDialog {...defaultProps} direction="left" />
-      );
-      
+      const { container } = renderWithProviders(<ALMDialog {...defaultProps} direction="left" />);
+
       const dialog = container.querySelector('.almDialogLeft');
       expect(dialog).toBeTruthy();
     });
 
     it('should apply right direction class', () => {
-      const { container } = renderWithProviders(
-        <ALMDialog {...defaultProps} direction="right" />
-      );
-      
+      const { container } = renderWithProviders(<ALMDialog {...defaultProps} direction="right" />);
+
       const dialog = container.querySelector('.almDialogRight');
       expect(dialog).toBeTruthy();
     });
 
     it('should apply center direction class', () => {
-      const { container } = renderWithProviders(
-        <ALMDialog {...defaultProps} direction="center" />
-      );
-      
+      const { container } = renderWithProviders(<ALMDialog {...defaultProps} direction="center" />);
+
       const dialog = container.querySelector('.almDialogCenter');
       expect(dialog).toBeTruthy();
     });
 
     it('should use default direction when not specified', () => {
-      const { container } = renderWithProviders(
-        <ALMDialog {...defaultProps} />
-      );
-      
+      const { container } = renderWithProviders(<ALMDialog {...defaultProps} />);
+
       const dialog = container.querySelector('.almDialog');
       expect(dialog).toBeTruthy();
     });
@@ -191,19 +177,15 @@ describe('ALMDialog', () => {
 
   describe('Border Radius Prop', () => {
     it('should apply all border radius by default', () => {
-      const { container } = renderWithProviders(
-        <ALMDialog {...defaultProps} />
-      );
-      
+      const { container } = renderWithProviders(<ALMDialog {...defaultProps} />);
+
       const dialog = container.querySelector('.almDialogBorderRadiusAll');
       expect(dialog).toBeTruthy();
     });
 
     it('should apply top border radius', () => {
-      const { container } = renderWithProviders(
-        <ALMDialog {...defaultProps} borderRadius="top" />
-      );
-      
+      const { container } = renderWithProviders(<ALMDialog {...defaultProps} borderRadius="top" />);
+
       const dialog = container.querySelector('.almDialogBorderRadiusTop');
       expect(dialog).toBeTruthy();
     });
@@ -212,7 +194,7 @@ describe('ALMDialog', () => {
       const { container } = renderWithProviders(
         <ALMDialog {...defaultProps} borderRadius="bottom" />
       );
-      
+
       const dialog = container.querySelector('.almDialogBorderRadiusBottom');
       expect(dialog).toBeTruthy();
     });
@@ -221,7 +203,7 @@ describe('ALMDialog', () => {
       const { container } = renderWithProviders(
         <ALMDialog {...defaultProps} borderRadius="left" />
       );
-      
+
       const dialog = container.querySelector('.almDialogBorderRadiusLeft');
       expect(dialog).toBeTruthy();
     });
@@ -230,7 +212,7 @@ describe('ALMDialog', () => {
       const { container } = renderWithProviders(
         <ALMDialog {...defaultProps} borderRadius="right" />
       );
-      
+
       const dialog = container.querySelector('.almDialogBorderRadiusRight');
       expect(dialog).toBeTruthy();
     });
@@ -238,39 +220,31 @@ describe('ALMDialog', () => {
 
   describe('Height Prop', () => {
     it('should apply custom height', () => {
-      const { container } = renderWithProviders(
-        <ALMDialog {...defaultProps} height={80} />
-      );
-      
+      const { container } = renderWithProviders(<ALMDialog {...defaultProps} height={80} />);
+
       const dialog = container.querySelector('.almDialog') as HTMLElement;
       expect(dialog.style.minHeight).toBe('80vh');
       expect(dialog.style.maxHeight).toBe('80vh');
     });
 
     it('should use default max height when height not provided', () => {
-      const { container } = renderWithProviders(
-        <ALMDialog {...defaultProps} />
-      );
-      
+      const { container } = renderWithProviders(<ALMDialog {...defaultProps} />);
+
       const dialog = container.querySelector('.almDialog') as HTMLElement;
       expect(dialog.style.maxHeight).toBe('50vh');
     });
 
     it('should handle zero height', () => {
-      const { container } = renderWithProviders(
-        <ALMDialog {...defaultProps} height={0} />
-      );
-      
+      const { container } = renderWithProviders(<ALMDialog {...defaultProps} height={0} />);
+
       const dialog = container.querySelector('.almDialog') as HTMLElement;
       // Zero is falsy, so it uses default 50vh
       expect(dialog.style.maxHeight).toBe('50vh');
     });
 
     it('should handle 100 percent height', () => {
-      const { container } = renderWithProviders(
-        <ALMDialog {...defaultProps} height={100} />
-      );
-      
+      const { container } = renderWithProviders(<ALMDialog {...defaultProps} height={100} />);
+
       const dialog = container.querySelector('.almDialog') as HTMLElement;
       expect(dialog.style.minHeight).toBe('100vh');
       expect(dialog.style.maxHeight).toBe('100vh');
@@ -279,10 +253,8 @@ describe('ALMDialog', () => {
 
   describe('Sticky Position Prop', () => {
     it('should apply relative position by default', () => {
-      const { container } = renderWithProviders(
-        <ALMDialog {...defaultProps} />
-      );
-      
+      const { container } = renderWithProviders(<ALMDialog {...defaultProps} />);
+
       const dialog = container.querySelector('.almDialog') as HTMLElement;
       expect(dialog.style.position).toBe('relative');
     });
@@ -291,7 +263,7 @@ describe('ALMDialog', () => {
       const { container } = renderWithProviders(
         <ALMDialog {...defaultProps} stickyPosition={true} />
       );
-      
+
       const dialog = container.querySelector('.almDialog') as HTMLElement;
       expect(dialog.style.position).toBe('sticky');
     });
@@ -300,7 +272,7 @@ describe('ALMDialog', () => {
       const { container } = renderWithProviders(
         <ALMDialog {...defaultProps} stickyPosition={false} />
       );
-      
+
       const dialog = container.querySelector('.almDialog') as HTMLElement;
       expect(dialog.style.position).toBe('relative');
     });
@@ -311,10 +283,10 @@ describe('ALMDialog', () => {
       const { container } = renderWithProviders(
         <ALMDialog {...defaultProps} overlayClose={true} />
       );
-      
+
       const overlay = container.querySelector('.almDialogOverlay') as HTMLElement;
       fireEvent.click(overlay);
-      
+
       expect(mockCloseDialog).toHaveBeenCalledWith('test-dialog');
     });
 
@@ -322,19 +294,19 @@ describe('ALMDialog', () => {
       const { container } = renderWithProviders(
         <ALMDialog {...defaultProps} overlayClose={false} />
       );
-      
+
       const overlay = container.querySelector('.almDialogOverlay') as HTMLElement;
       fireEvent.click(overlay);
-      
+
       expect(mockCloseDialog).not.toHaveBeenCalled();
     });
 
     it('should not close dialog when clicking dialog content', () => {
       renderWithProviders(<ALMDialog {...defaultProps} overlayClose={true} />);
-      
+
       const content = screen.getByText('Dialog Content');
       fireEvent.click(content);
-      
+
       expect(mockCloseDialog).not.toHaveBeenCalled();
     });
 
@@ -342,12 +314,12 @@ describe('ALMDialog', () => {
       const { container } = renderWithProviders(
         <ALMDialog {...defaultProps} overlayClose={true} />
       );
-      
+
       const dialog = container.querySelector('.almDialog') as HTMLElement;
       const stopPropagation = jest.fn();
-      
+
       fireEvent.click(dialog, { stopPropagation });
-      
+
       expect(mockCloseDialog).not.toHaveBeenCalled();
     });
   });
@@ -355,27 +327,27 @@ describe('ALMDialog', () => {
   describe('Scroll Management', () => {
     it('should save scroll position when dialog opens', () => {
       window.scrollY = 250;
-      
+
       renderWithProviders(<ALMDialog {...defaultProps} />);
-      
+
       expect(document.body.style.top).toBe('-250px');
     });
 
     it('should add noScroll class to body when dialog opens', () => {
       renderWithProviders(<ALMDialog {...defaultProps} />);
-      
+
       expect(document.body.classList.contains('noScroll')).toBe(true);
     });
 
     it('should restore scroll position on unmount', () => {
       const { unmount } = renderWithProviders(<ALMDialog {...defaultProps} />);
-      
+
       // Verify dialog added the noScroll class and set body top
       expect(document.body.classList.contains('noScroll')).toBe(true);
       expect(document.body.style.top).toBe('-100px'); // Uses scrollY from beforeEach
-      
+
       unmount();
-      
+
       // Should call scrollTo with saved position (100 from beforeEach)
       expect(window.scrollTo).toHaveBeenCalledWith(0, 100);
       // Note: document.body.style.top may not be cleared in test environment between tests
@@ -383,13 +355,13 @@ describe('ALMDialog', () => {
 
     it('should remove noScroll class on unmount', () => {
       document.body.classList.remove('noScroll');
-      
+
       const { unmount } = renderWithProviders(<ALMDialog {...defaultProps} />);
-      
+
       expect(document.body.classList.contains('noScroll')).toBe(true);
-      
+
       unmount();
-      
+
       // After unmount, class should be removed (though may persist in test environment)
       // Just verify unmount doesn't throw
       expect(unmount).not.toThrow();
@@ -399,12 +371,12 @@ describe('ALMDialog', () => {
   describe('Animation States', () => {
     it('should show closing animation when dialog closes', () => {
       jest.useFakeTimers();
-      
+
       const { rerender } = renderWithProviders(<ALMDialog {...defaultProps} />);
-      
+
       // Change isOpen to false
       mockIsOpen.mockReturnValue(false);
-      
+
       rerender(
         <SpectrumProvider theme={defaultTheme}>
           <DeviceTypeProvider>
@@ -412,23 +384,21 @@ describe('ALMDialog', () => {
           </DeviceTypeProvider>
         </SpectrumProvider>
       );
-      
+
       // Dialog should still be visible during animation
       expect(screen.queryByText('Dialog Content')).toBeTruthy();
-      
+
       // Fast-forward past animation duration
       act(() => {
         jest.advanceTimersByTime(300);
       });
-      
+
       jest.useRealTimers();
     });
 
     it('should apply animation classes based on direction', () => {
-      const { container } = renderWithProviders(
-        <ALMDialog {...defaultProps} direction="bottom" />
-      );
-      
+      const { container } = renderWithProviders(<ALMDialog {...defaultProps} direction="bottom" />);
+
       const dialog = container.querySelector('.almDialog');
       // Should have slideInFromBottom or similar animation class
       expect(dialog?.className).toContain('almDialog');
@@ -438,13 +408,9 @@ describe('ALMDialog', () => {
   describe('CSS Classes Combination', () => {
     it('should combine multiple CSS classes', () => {
       const { container } = renderWithProviders(
-        <ALMDialog
-          {...defaultProps}
-          direction="top"
-          borderRadius="bottom"
-        />
+        <ALMDialog {...defaultProps} direction="top" borderRadius="bottom" />
       );
-      
+
       const dialog = container.querySelector('.almDialog');
       expect(dialog?.classList.contains('almDialog')).toBe(true);
       expect(dialog?.classList.contains('almDialogTop')).toBe(true);
@@ -453,13 +419,9 @@ describe('ALMDialog', () => {
 
     it('should apply all required classes', () => {
       const { container } = renderWithProviders(
-        <ALMDialog
-          {...defaultProps}
-          direction="center"
-          borderRadius="all"
-        />
+        <ALMDialog {...defaultProps} direction="center" borderRadius="all" />
       );
-      
+
       const dialog = container.querySelector('.almDialog');
       expect(dialog?.className).toContain('almDialog');
       expect(dialog?.className).toContain('almDialogCenter');
@@ -470,9 +432,9 @@ describe('ALMDialog', () => {
   describe('Edge Cases', () => {
     it('should handle rapid open/close toggles', () => {
       jest.useFakeTimers();
-      
+
       const { rerender } = renderWithProviders(<ALMDialog {...defaultProps} />);
-      
+
       // Toggle multiple times
       for (let i = 0; i < 3; i++) {
         mockIsOpen.mockReturnValue(false);
@@ -483,7 +445,7 @@ describe('ALMDialog', () => {
             </DeviceTypeProvider>
           </SpectrumProvider>
         );
-        
+
         mockIsOpen.mockReturnValue(true);
         rerender(
           <SpectrumProvider theme={defaultTheme}>
@@ -493,7 +455,7 @@ describe('ALMDialog', () => {
           </SpectrumProvider>
         );
       }
-      
+
       jest.useRealTimers();
     });
 
@@ -507,7 +469,7 @@ describe('ALMDialog', () => {
           </div>
         </ALMDialog>
       );
-      
+
       expect(screen.getByText('Title')).toBeTruthy();
       expect(screen.getByText('Description')).toBeTruthy();
       expect(screen.getByText('Action')).toBeTruthy();
@@ -515,20 +477,24 @@ describe('ALMDialog', () => {
 
     it('should handle unmount gracefully', () => {
       const { unmount } = renderWithProviders(<ALMDialog {...defaultProps} />);
-      
+
       expect(() => unmount()).not.toThrow();
     });
 
     it('should handle multiple dialogs with different ids', () => {
       mockIsOpen.mockImplementation((id: string) => id === 'dialog1' || id === 'dialog2');
-      
+
       renderWithProviders(
         <>
-          <ALMDialog id="dialog1"><div>Dialog 1</div></ALMDialog>
-          <ALMDialog id="dialog2"><div>Dialog 2</div></ALMDialog>
+          <ALMDialog id="dialog1">
+            <div>Dialog 1</div>
+          </ALMDialog>
+          <ALMDialog id="dialog2">
+            <div>Dialog 2</div>
+          </ALMDialog>
         </>
       );
-      
+
       expect(screen.getByText('Dialog 1')).toBeTruthy();
       expect(screen.getByText('Dialog 2')).toBeTruthy();
     });
@@ -537,7 +503,7 @@ describe('ALMDialog', () => {
   describe('Snapshot Tests', () => {
     it('should match snapshot when open', () => {
       const { container } = renderWithProviders(<ALMDialog {...defaultProps} />);
-      
+
       expect(container.querySelector('.almDialogOverlay')).toMatchSnapshot();
     });
 
@@ -554,7 +520,7 @@ describe('ALMDialog', () => {
           <div>Full Props Content</div>
         </ALMDialog>
       );
-      
+
       expect(container.querySelector('.almDialogOverlay')).toMatchSnapshot();
     });
   });
@@ -562,11 +528,7 @@ describe('ALMDialog', () => {
 
 describe('ALMDialogHeader', () => {
   const renderWithSpectrum = (component: React.ReactElement) => {
-    return render(
-      <SpectrumProvider theme={defaultTheme}>
-        {component}
-      </SpectrumProvider>
-    );
+    return render(<SpectrumProvider theme={defaultTheme}>{component}</SpectrumProvider>);
   };
 
   it('should render children', () => {
@@ -575,7 +537,7 @@ describe('ALMDialogHeader', () => {
         <h1>Header Title</h1>
       </ALMDialogHeader>
     );
-    
+
     expect(screen.getByText('Header Title')).toBeTruthy();
   });
 
@@ -585,7 +547,7 @@ describe('ALMDialogHeader', () => {
         <div>Header</div>
       </ALMDialogHeader>
     );
-    
+
     const header = container.querySelector('.almDialogHeader');
     expect(header).toBeTruthy();
   });
@@ -596,7 +558,7 @@ describe('ALMDialogHeader', () => {
         <div>Header</div>
       </ALMDialogHeader>
     );
-    
+
     const notch = container.querySelector('.almDialogNotch');
     expect(notch).toBeTruthy();
   });
@@ -607,18 +569,14 @@ describe('ALMDialogHeader', () => {
         <h1>Snapshot Header</h1>
       </ALMDialogHeader>
     );
-    
+
     expect(container.firstChild).toMatchSnapshot();
   });
 });
 
 describe('ALMDialogContent', () => {
   const renderWithSpectrum = (component: React.ReactElement) => {
-    return render(
-      <SpectrumProvider theme={defaultTheme}>
-        {component}
-      </SpectrumProvider>
-    );
+    return render(<SpectrumProvider theme={defaultTheme}>{component}</SpectrumProvider>);
   };
 
   it('should render children', () => {
@@ -627,7 +585,7 @@ describe('ALMDialogContent', () => {
         <p>Content text</p>
       </ALMDialogContent>
     );
-    
+
     expect(screen.getByText('Content text')).toBeTruthy();
   });
 
@@ -637,7 +595,7 @@ describe('ALMDialogContent', () => {
         <div>Content</div>
       </ALMDialogContent>
     );
-    
+
     const content = container.querySelector('.almDialogContent');
     expect(content).toBeTruthy();
   });
@@ -649,7 +607,7 @@ describe('ALMDialogContent', () => {
         <p>Paragraph 2</p>
       </ALMDialogContent>
     );
-    
+
     expect(screen.getByText('Paragraph 1')).toBeTruthy();
     expect(screen.getByText('Paragraph 2')).toBeTruthy();
   });
@@ -660,7 +618,7 @@ describe('ALMDialogContent', () => {
         <div>Snapshot Content</div>
       </ALMDialogContent>
     );
-    
+
     expect(container.firstChild).toMatchSnapshot();
   });
 });
@@ -669,9 +627,7 @@ describe('ALMDialogFooter', () => {
   const renderWithProviders = (component: React.ReactElement) => {
     return render(
       <SpectrumProvider theme={defaultTheme}>
-        <DeviceTypeProvider>
-          {component}
-        </DeviceTypeProvider>
+        <DeviceTypeProvider>{component}</DeviceTypeProvider>
       </SpectrumProvider>
     );
   };
@@ -683,7 +639,7 @@ describe('ALMDialogFooter', () => {
         <button>Cancel</button>
       </ALMDialogFooter>
     );
-    
+
     expect(screen.getByText('OK')).toBeTruthy();
     expect(screen.getByText('Cancel')).toBeTruthy();
   });
@@ -694,7 +650,7 @@ describe('ALMDialogFooter', () => {
         <button>OK</button>
       </ALMDialogFooter>
     );
-    
+
     const footer = container.querySelector('.almDialogFooter');
     expect(footer).toBeTruthy();
   });
@@ -705,7 +661,7 @@ describe('ALMDialogFooter', () => {
         <button>OK</button>
       </ALMDialogFooter>
     );
-    
+
     expect(screen.getByText('OK')).toBeTruthy();
   });
 
@@ -715,7 +671,7 @@ describe('ALMDialogFooter', () => {
         <button>OK</button>
       </ALMDialogFooter>
     );
-    
+
     expect(screen.getByText('OK')).toBeTruthy();
   });
 
@@ -725,7 +681,7 @@ describe('ALMDialogFooter', () => {
         <button>OK</button>
       </ALMDialogFooter>
     );
-    
+
     expect(screen.getByText('OK')).toBeTruthy();
   });
 
@@ -735,7 +691,7 @@ describe('ALMDialogFooter', () => {
         <button>OK</button>
       </ALMDialogFooter>
     );
-    
+
     expect(screen.getByText('OK')).toBeTruthy();
   });
 
@@ -746,7 +702,7 @@ describe('ALMDialogFooter', () => {
         <button>Cancel</button>
       </ALMDialogFooter>
     );
-    
+
     expect(container.firstChild).toMatchSnapshot();
   });
 });
@@ -760,9 +716,7 @@ describe('ALMDialog Integration', () => {
   const renderWithProviders = (component: React.ReactElement) => {
     return render(
       <SpectrumProvider theme={defaultTheme}>
-        <DeviceTypeProvider>
-          {component}
-        </DeviceTypeProvider>
+        <DeviceTypeProvider>{component}</DeviceTypeProvider>
       </SpectrumProvider>
     );
   };
@@ -782,7 +736,7 @@ describe('ALMDialog Integration', () => {
         </ALMDialogFooter>
       </ALMDialog>
     );
-    
+
     expect(screen.getByText('Dialog Title')).toBeTruthy();
     expect(screen.getByText('Dialog content goes here')).toBeTruthy();
     expect(screen.getByText('Cancel')).toBeTruthy();
@@ -803,8 +757,7 @@ describe('ALMDialog Integration', () => {
         </ALMDialogFooter>
       </ALMDialog>
     );
-    
+
     expect(container.querySelector('.almDialogOverlay')).toMatchSnapshot();
   });
 });
-

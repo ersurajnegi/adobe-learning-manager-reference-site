@@ -89,20 +89,27 @@ jest.mock('../../../components/CustomPages/ALMWidgetLoader', () => ({
 }));
 
 // Mock CSS module
-jest.mock('../../../components/CustomPages/ALMCoursePathWidget/ALMCoursePathWidget.module.css', () => ({
-  container: 'container',
-  stripCardContainer: 'stripCardContainer',
-  stripCardContainerRow: 'stripCardContainerRow',
-  cardRow: 'cardRow',
-  loCard: 'loCard',
-  catalogCard: 'catalogCard',
-  loadingContainerSection: 'loadingContainerSection',
-}));
+jest.mock(
+  '../../../components/CustomPages/ALMCoursePathWidget/ALMCoursePathWidget.module.css',
+  () => ({
+    container: 'container',
+    stripCardContainer: 'stripCardContainer',
+    stripCardContainerRow: 'stripCardContainerRow',
+    cardRow: 'cardRow',
+    loCard: 'loCard',
+    catalogCard: 'catalogCard',
+    loadingContainerSection: 'loadingContainerSection',
+  })
+);
 
-const mockUseCoursePathWidget = useCoursePathWidget as jest.MockedFunction<typeof useCoursePathWidget>;
+const mockUseCoursePathWidget = useCoursePathWidget as jest.MockedFunction<
+  typeof useCoursePathWidget
+>;
 const mockUseFeedback = useFeedback as jest.MockedFunction<typeof useFeedback>;
 const mockUseStripScroll = useStripScroll as jest.MockedFunction<typeof useStripScroll>;
-const mockUseWidgetInspectMode = useWidgetInspectMode as jest.MockedFunction<typeof useWidgetInspectMode>;
+const mockUseWidgetInspectMode = useWidgetInspectMode as jest.MockedFunction<
+  typeof useWidgetInspectMode
+>;
 const mockUseUserContext = useUserContext as jest.MockedFunction<typeof useUserContext>;
 const mockGetTranslation = GetTranslation as jest.MockedFunction<typeof GetTranslation>;
 
@@ -491,4 +498,3 @@ describe('ALMCoursePathWidget Component', () => {
     });
   });
 });
-

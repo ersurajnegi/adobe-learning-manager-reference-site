@@ -389,4 +389,3 @@ describe('Badges (BadgesPage)', () => {
     });
   });
 });
-

@@ -21,11 +21,10 @@ jest.mock('../../utils/restAdapter', () => ({
   RestAdapter: { get: jest.fn(), post: jest.fn() },
 }));
 jest.mock('../../utils/translationService', () => ({
-  GetTranslation: jest.fn((key) => key),
+  GetTranslation: jest.fn(key => key),
   GetTranslationReplaced: jest.fn((key, value) => key.replace(/\{0\}/, value)),
   getPreferredLocalizedMetadata: jest.fn(),
 }));
-
 
 import {
   convertSecondsToHourAndMinsText,
@@ -50,7 +49,9 @@ describe('dateTime utility functions', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockGetTranslation.mockImplementation((key: string) => key);
-    mockGetTranslationReplaced.mockImplementation((key: string, value: string) => `${key}:${value}`);
+    mockGetTranslationReplaced.mockImplementation(
+      (key: string, value: string) => `${key}:${value}`
+    );
   });
 
   // ==========================================
@@ -666,4 +667,3 @@ describe('dateTime utility functions', () => {
     });
   });
 });
-

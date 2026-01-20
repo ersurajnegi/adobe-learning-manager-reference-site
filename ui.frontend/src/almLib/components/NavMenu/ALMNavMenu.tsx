@@ -292,7 +292,9 @@ const ALMNavMenu = ({
           aria-haspopup={hasSubmenu ? MENU : undefined}
         >
           {showIcons && item.iconName && (
-            <span className={styles.iconContainer}>{renderIcon(item.iconName, isActive && !hasSubmenu)}</span>
+            <span className={styles.iconContainer}>
+              {renderIcon(item.iconName, isActive && !hasSubmenu)}
+            </span>
           )}
           <span className={styles.navText}>{item.label}</span>
           {hasSubmenu && (
@@ -303,7 +305,9 @@ const ALMNavMenu = ({
         </button>
 
         {hasSubmenu && isSubmenuVisible && (
-          <div className={`${styles.submenuDropdown} ${submenuOpenLeft ? styles.submenuDropdownLeft : ''}`}>
+          <div
+            className={`${styles.submenuDropdown} ${submenuOpenLeft ? styles.submenuDropdownLeft : ''}`}
+          >
             {item.subItems?.map(subItem => (
               <button
                 key={subItem.id}

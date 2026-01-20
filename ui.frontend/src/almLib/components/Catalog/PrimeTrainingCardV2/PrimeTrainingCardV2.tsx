@@ -83,7 +83,7 @@ import {
   openJobAid,
   showToast,
 } from './PrimeTrainingCardV2.helper';
-import { getALMObject, getWidgetConfig , isAccAltCompletionEnabled } from '../../../utils/global';
+import { getALMObject, getWidgetConfig, isAccAltCompletionEnabled } from '../../../utils/global';
 import { fetchJobAidResource, getTrainingLink } from '../../../utils/lo-utils';
 import { ALMEffectivenessDialog } from '../../Common/ALMEffectivenessDialog';
 import { GetPrimeObj } from '../../../utils/widgets/windowWrapper';
@@ -479,7 +479,7 @@ const PrimeTrainingCardV2: React.FC<{
   };
   const getSkillsOrPRLContainer = () => {
     if (showSkills) {
-      const skillArray = skillNames ? (splitStringIntoArray(skillNames) || []) : [];
+      const skillArray = skillNames ? splitStringIntoArray(skillNames) || [] : [];
       const skill = (skillArray && skillArray[0]) || '';
       const skillLabel = `${GetTranslation('alm.catalog.filter.skills.label', true)}: ${skill}`;
       if (skill) {
@@ -490,7 +490,7 @@ const PrimeTrainingCardV2: React.FC<{
       const [firstParameterId] = recommendationList;
       const { recommendationAccountType, prlCriteria } = account;
       if (recommendationAccountType === CPENEW && !prlCriteria.enabled) {
-        const skillArray = skillNames ? (splitStringIntoArray(skillNames) || []) : [];
+        const skillArray = skillNames ? splitStringIntoArray(skillNames) || [] : [];
         let skill = (skillArray && skillArray[0]) || '';
         if (
           widget?.type === WidgetTypeNew.DISCOVERY_RECO ||
@@ -1012,7 +1012,7 @@ const PrimeTrainingCardV2: React.FC<{
           {/* Recommend reason row starts */}
           {showRecommendedReason && getRecoReasonTemplate()}
           {/* Recommend reason row ends */}
-          
+
           {/* Action Buttons */}
           <TrainingCardActions
             showEnrollAction={showEnrollAction}
@@ -1033,7 +1033,6 @@ const PrimeTrainingCardV2: React.FC<{
             onBlockRecommendation={handleClickWithDisableCheck(blockLORecommendationHandler)}
             onDownload={handleClickWithDisableCheck(handleClickForJobAidDownload)}
           />
-          
         </div>
         {/* Undo section starts */}
         <div className={`${styles.undoContainer} ${undoContainerType ? styles.show : ''}`}>

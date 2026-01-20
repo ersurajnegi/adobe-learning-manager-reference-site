@@ -19,10 +19,10 @@ jest.mock('../../../utils/global', () => ({
   getWidgetConfig: jest.fn(),
 }));
 jest.mock('../../../utils/translationService', () => ({
-  GetTranslation: jest.fn((key) => key),
-  GetTranslationReplaced: jest.fn((key) => key),
-  GetTranslationsReplaced: jest.fn((key) => [key]),
-  getPreferredLocalizedMetadata: jest.fn((metadata) => metadata?.[0] || {}),
+  GetTranslation: jest.fn(key => key),
+  GetTranslationReplaced: jest.fn(key => key),
+  GetTranslationsReplaced: jest.fn(key => [key]),
+  getPreferredLocalizedMetadata: jest.fn(metadata => metadata?.[0] || {}),
 }));
 
 jest.mock('../../../utils/inline_svg', () => {
@@ -129,9 +129,10 @@ const mockGetTranslation = translationService.GetTranslation as jest.MockedFunct
 const mockGetTranslationReplaced = translationService.GetTranslationReplaced as jest.MockedFunction<
   typeof translationService.GetTranslationReplaced
 >;
-const mockGetTranslationsReplaced = translationService.GetTranslationsReplaced as jest.MockedFunction<
-  typeof translationService.GetTranslationsReplaced
->;
+const mockGetTranslationsReplaced =
+  translationService.GetTranslationsReplaced as jest.MockedFunction<
+    typeof translationService.GetTranslationsReplaced
+  >;
 const mockGetALMUser = globalUtils.getALMUser as jest.MockedFunction<typeof globalUtils.getALMUser>;
 const mockGetWidgetConfig = globalUtils.getWidgetConfig as jest.MockedFunction<
   typeof globalUtils.getWidgetConfig
@@ -145,9 +146,10 @@ const mockUseWidgetLayout = useWidgetLayoutHook.useWidgetLayout as jest.MockedFu
 const mockUseCardIcon = useCardIconHook.useCardIcon as jest.MockedFunction<
   typeof useCardIconHook.useCardIcon
 >;
-const mockFormatTimeRangeWithTimezone = timezoneUtils.formatTimeRangeWithTimezone as jest.MockedFunction<
-  typeof timezoneUtils.formatTimeRangeWithTimezone
->;
+const mockFormatTimeRangeWithTimezone =
+  timezoneUtils.formatTimeRangeWithTimezone as jest.MockedFunction<
+    typeof timezoneUtils.formatTimeRangeWithTimezone
+  >;
 const mockGetDatePartsInTimezone = timezoneUtils.getDatePartsInTimezone as jest.MockedFunction<
   typeof timezoneUtils.getDatePartsInTimezone
 >;
@@ -155,9 +157,7 @@ const mockGetDatePartsInTimezone = timezoneUtils.getDatePartsInTimezone as jest.
 // Test wrapper
 const TestWrapper = ({ children }: { children: React.ReactNode }) => (
   <IntlProvider locale="en">
-    <UserContextProvider>
-      {children}
-    </UserContextProvider>
+    <UserContextProvider>{children}</UserContextProvider>
   </IntlProvider>
 );
 
@@ -239,7 +239,9 @@ describe('CalendarWidget', () => {
 
     // Mock translations
     mockGetTranslation.mockImplementation((key: string) => key);
-    mockGetTranslationReplaced.mockImplementation((key: string, value?: string) => `${key}_${value}`);
+    mockGetTranslationReplaced.mockImplementation(
+      (key: string, value?: string) => `${key}_${value}`
+    );
     mockGetTranslationsReplaced.mockImplementation((key: string, values?: any) =>
       JSON.stringify(values)
     );
@@ -375,7 +377,9 @@ describe('CalendarWidget', () => {
         expect(prevButton).toBeInTheDocument();
       });
 
-      const prevButton = container.querySelector('[data-automationid="calendar-previous-month"]') as HTMLElement;
+      const prevButton = container.querySelector(
+        '[data-automationid="calendar-previous-month"]'
+      ) as HTMLElement;
       fireEvent.click(prevButton);
 
       // Calendar should re-render with new month
@@ -427,7 +431,9 @@ describe('CalendarWidget', () => {
         expect(prevButton).toBeInTheDocument();
       });
 
-      const prevButton = container.querySelector('[data-automationid="calendar-previous-month"]') as HTMLElement;
+      const prevButton = container.querySelector(
+        '[data-automationid="calendar-previous-month"]'
+      ) as HTMLElement;
       fireEvent.click(prevButton);
 
       // Should call getCPrimeCalendarData (year rollover is internal logic)
@@ -691,4 +697,3 @@ describe('CalendarWidget', () => {
     });
   });
 });
-

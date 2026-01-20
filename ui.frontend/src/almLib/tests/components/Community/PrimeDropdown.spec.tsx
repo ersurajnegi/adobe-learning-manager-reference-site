@@ -64,9 +64,9 @@ describe('PrimeDropdown', () => {
     it('should expand dropdown when clicked', () => {
       const { container } = renderComponent();
       const dropdownValue = container.querySelector('[class*="primeDropdownValue"]') as HTMLElement;
-      
+
       fireEvent.click(dropdownValue);
-      
+
       const optionList = container.querySelector('[class*="primeDropdownOptionList"]');
       expect(optionList).toBeTruthy();
     });
@@ -74,9 +74,9 @@ describe('PrimeDropdown', () => {
     it('should show all options when expanded', () => {
       const { container } = renderComponent();
       const dropdownValue = container.querySelector('[class*="primeDropdownValue"]') as HTMLElement;
-      
+
       fireEvent.click(dropdownValue);
-      
+
       expect(screen.getByText('Recent')).toBeTruthy();
       expect(screen.getByText('Popular')).toBeTruthy();
       expect(screen.getByText('Oldest')).toBeTruthy();
@@ -85,10 +85,10 @@ describe('PrimeDropdown', () => {
     it('should collapse dropdown when clicked again', () => {
       const { container } = renderComponent();
       const dropdownValue = container.querySelector('[class*="primeDropdownValue"]') as HTMLElement;
-      
+
       fireEvent.click(dropdownValue);
       fireEvent.click(dropdownValue);
-      
+
       const optionList = container.querySelector('[class*="primeDropdownOptionList"]');
       expect(optionList).toBeNull();
     });
@@ -96,15 +96,15 @@ describe('PrimeDropdown', () => {
     it('should toggle multiple times correctly', () => {
       const { container } = renderComponent();
       const dropdownValue = container.querySelector('[class*="primeDropdownValue"]') as HTMLElement;
-      
+
       // Open
       fireEvent.click(dropdownValue);
       expect(container.querySelector('[class*="primeDropdownOptionList"]')).toBeTruthy();
-      
+
       // Close
       fireEvent.click(dropdownValue);
       expect(container.querySelector('[class*="primeDropdownOptionList"]')).toBeNull();
-      
+
       // Open again
       fireEvent.click(dropdownValue);
       expect(container.querySelector('[class*="primeDropdownOptionList"]')).toBeTruthy();
@@ -115,36 +115,36 @@ describe('PrimeDropdown', () => {
     it('should call optionClickHandler when option is clicked', () => {
       const { container } = renderComponent();
       const dropdownValue = container.querySelector('[class*="primeDropdownValue"]') as HTMLElement;
-      
+
       fireEvent.click(dropdownValue);
-      
+
       const popularOption = screen.getByText('Popular');
       fireEvent.click(popularOption);
-      
+
       expect(mockOptionClickHandler).toHaveBeenCalledTimes(1);
     });
 
     it('should pass option text to handler', () => {
       const { container } = renderComponent();
       const dropdownValue = container.querySelector('[class*="primeDropdownValue"]') as HTMLElement;
-      
+
       fireEvent.click(dropdownValue);
-      
+
       const oldestOption = screen.getByText('Oldest');
       fireEvent.click(oldestOption);
-      
+
       expect(mockOptionClickHandler).toHaveBeenCalledWith('Oldest');
     });
 
     it('should close dropdown after option selection', () => {
       const { container } = renderComponent();
       const dropdownValue = container.querySelector('[class*="primeDropdownValue"]') as HTMLElement;
-      
+
       fireEvent.click(dropdownValue);
-      
+
       const popularOption = screen.getByText('Popular');
       fireEvent.click(popularOption);
-      
+
       const optionList = container.querySelector('[class*="primeDropdownOptionList"]');
       expect(optionList).toBeNull();
     });
@@ -152,12 +152,12 @@ describe('PrimeDropdown', () => {
     it('should handle clicking different options', () => {
       const { container } = renderComponent();
       const dropdownValue = container.querySelector('[class*="primeDropdownValue"]') as HTMLElement;
-      
+
       // Click first option
       fireEvent.click(dropdownValue);
       fireEvent.click(screen.getByText('Popular'));
       expect(mockOptionClickHandler).toHaveBeenCalledWith('Popular');
-      
+
       // Click second option
       fireEvent.click(dropdownValue);
       fireEvent.click(screen.getByText('Oldest'));
@@ -169,14 +169,14 @@ describe('PrimeDropdown', () => {
     it('should close dropdown when clicking outside', () => {
       const { container } = renderComponent();
       const dropdownValue = container.querySelector('[class*="primeDropdownValue"]') as HTMLElement;
-      
+
       // Open dropdown
       fireEvent.click(dropdownValue);
       expect(container.querySelector('[class*="primeDropdownOptionList"]')).toBeTruthy();
-      
+
       // Click outside
       fireEvent.click(document.body);
-      
+
       // Should close (event listener should handle it)
       const optionList = container.querySelector('[class*="primeDropdownOptionList"]');
       expect(optionList).toBeNull();
@@ -186,12 +186,12 @@ describe('PrimeDropdown', () => {
       const { container } = renderComponent();
       const dropdownValue = container.querySelector('[class*="primeDropdownValue"]') as HTMLElement;
       const dropdown = container.querySelector('[class*="primeDropdown"]') as HTMLElement;
-      
+
       fireEvent.click(dropdownValue);
-      
+
       // Click inside dropdown container
       fireEvent.click(dropdown);
-      
+
       const optionList = container.querySelector('[class*="primeDropdownOptionList"]');
       expect(optionList).toBeTruthy();
     });
@@ -200,13 +200,13 @@ describe('PrimeDropdown', () => {
       const removeEventListenerSpy = jest.spyOn(document, 'removeEventListener');
       const { container, unmount } = renderComponent();
       const dropdownValue = container.querySelector('[class*="primeDropdownValue"]') as HTMLElement;
-      
+
       fireEvent.click(dropdownValue);
-      
+
       unmount();
-      
+
       expect(removeEventListenerSpy).toHaveBeenCalledWith('click', expect.any(Function), true);
-      
+
       removeEventListenerSpy.mockRestore();
     });
   });
@@ -225,9 +225,9 @@ describe('PrimeDropdown', () => {
     it('should render with single option', () => {
       const { container } = renderComponent({ optionList: ['Only One'] });
       const dropdownValue = container.querySelector('[class*="primeDropdownValue"]') as HTMLElement;
-      
+
       fireEvent.click(dropdownValue);
-      
+
       expect(screen.getByText('Only One')).toBeTruthy();
     });
 
@@ -235,9 +235,9 @@ describe('PrimeDropdown', () => {
       const manyOptions = Array.from({ length: 10 }, (_, i) => `Option ${i + 1}`);
       const { container } = renderComponent({ optionList: manyOptions });
       const dropdownValue = container.querySelector('[class*="primeDropdownValue"]') as HTMLElement;
-      
+
       fireEvent.click(dropdownValue);
-      
+
       expect(screen.getByText('Option 1')).toBeTruthy();
       expect(screen.getByText('Option 10')).toBeTruthy();
     });
@@ -250,9 +250,9 @@ describe('PrimeDropdown', () => {
     it('should render with empty optionList', () => {
       const { container } = renderComponent({ optionList: [] });
       const dropdownValue = container.querySelector('[class*="primeDropdownValue"]') as HTMLElement;
-      
+
       fireEvent.click(dropdownValue);
-      
+
       // Should render but with no options
       expect(container.querySelector('[class*="primeDropdownOptionList"]')).toBeTruthy();
     });
@@ -260,9 +260,9 @@ describe('PrimeDropdown', () => {
     it('should render without optionList', () => {
       const { container } = renderComponent({ optionList: undefined });
       const dropdownValue = container.querySelector('[class*="primeDropdownValue"]') as HTMLElement;
-      
+
       fireEvent.click(dropdownValue);
-      
+
       // Should not crash
       expect(container.querySelector('[class*="primeDropdown"]')).toBeTruthy();
     });
@@ -272,9 +272,9 @@ describe('PrimeDropdown', () => {
     it('should not crash when optionClickHandler is not provided', () => {
       const { container } = renderComponent({ optionClickHandler: undefined });
       const dropdownValue = container.querySelector('[class*="primeDropdownValue"]') as HTMLElement;
-      
+
       fireEvent.click(dropdownValue);
-      
+
       const popularOption = screen.getByText('Popular');
       expect(() => fireEvent.click(popularOption)).not.toThrow();
     });
@@ -282,9 +282,9 @@ describe('PrimeDropdown', () => {
     it('should not crash when optionClickHandler is null', () => {
       const { container } = renderComponent({ optionClickHandler: null });
       const dropdownValue = container.querySelector('[class*="primeDropdownValue"]') as HTMLElement;
-      
+
       fireEvent.click(dropdownValue);
-      
+
       const popularOption = screen.getByText('Popular');
       expect(() => fireEvent.click(popularOption)).not.toThrow();
     });
@@ -292,9 +292,9 @@ describe('PrimeDropdown', () => {
     it('should not crash when optionClickHandler is not a function', () => {
       const { container } = renderComponent({ optionClickHandler: 'not a function' as any });
       const dropdownValue = container.querySelector('[class*="primeDropdownValue"]') as HTMLElement;
-      
+
       fireEvent.click(dropdownValue);
-      
+
       const popularOption = screen.getByText('Popular');
       expect(() => fireEvent.click(popularOption)).not.toThrow();
     });
@@ -304,9 +304,9 @@ describe('PrimeDropdown', () => {
     it('should render options as list items', () => {
       const { container } = renderComponent();
       const dropdownValue = container.querySelector('[class*="primeDropdownValue"]') as HTMLElement;
-      
+
       fireEvent.click(dropdownValue);
-      
+
       const options = container.querySelectorAll('li');
       expect(options.length).toBe(3);
     });
@@ -314,9 +314,9 @@ describe('PrimeDropdown', () => {
     it('should have unique keys for options', () => {
       const { container } = renderComponent();
       const dropdownValue = container.querySelector('[class*="primeDropdownValue"]') as HTMLElement;
-      
+
       fireEvent.click(dropdownValue);
-      
+
       const options = container.querySelectorAll('li[class*="primeDropdownOption"]');
       expect(options.length).toBe(3);
     });
@@ -327,9 +327,9 @@ describe('PrimeDropdown', () => {
       const specialOptions = ['Option & <Test>', 'Option "with" quotes', "Option 'single'"];
       const { container } = renderComponent({ optionList: specialOptions });
       const dropdownValue = container.querySelector('[class*="primeDropdownValue"]') as HTMLElement;
-      
+
       fireEvent.click(dropdownValue);
-      
+
       expect(screen.getByText('Option & <Test>')).toBeTruthy();
     });
 
@@ -337,9 +337,9 @@ describe('PrimeDropdown', () => {
       const numberOptions = ['1', '2', '10', '100'];
       const { container } = renderComponent({ optionList: numberOptions });
       const dropdownValue = container.querySelector('[class*="primeDropdownValue"]') as HTMLElement;
-      
+
       fireEvent.click(dropdownValue);
-      
+
       expect(screen.getByText('100')).toBeTruthy();
     });
 
@@ -347,9 +347,9 @@ describe('PrimeDropdown', () => {
       const longText = 'A'.repeat(100);
       const { container } = renderComponent({ optionList: [longText] });
       const dropdownValue = container.querySelector('[class*="primeDropdownValue"]') as HTMLElement;
-      
+
       fireEvent.click(dropdownValue);
-      
+
       expect(screen.getByText(longText)).toBeTruthy();
     });
   });
@@ -358,15 +358,15 @@ describe('PrimeDropdown', () => {
     it('should maintain expanded state until toggled', () => {
       const { container } = renderComponent();
       const dropdownValue = container.querySelector('[class*="primeDropdownValue"]') as HTMLElement;
-      
+
       fireEvent.click(dropdownValue);
-      
+
       // Should remain expanded
       expect(container.querySelector('[class*="primeDropdownOptionList"]')).toBeTruthy();
-      
+
       // Click an option
       fireEvent.click(screen.getByText('Popular'));
-      
+
       // Should be collapsed after selection
       expect(container.querySelector('[class*="primeDropdownOptionList"]')).toBeNull();
     });
@@ -374,11 +374,11 @@ describe('PrimeDropdown', () => {
     it('should handle rapid toggle clicks', () => {
       const { container } = renderComponent();
       const dropdownValue = container.querySelector('[class*="primeDropdownValue"]') as HTMLElement;
-      
+
       fireEvent.click(dropdownValue);
       fireEvent.click(dropdownValue);
       fireEvent.click(dropdownValue);
-      
+
       // Should be expanded (3 clicks = expanded, closed, expanded)
       expect(container.querySelector('[class*="primeDropdownOptionList"]')).toBeTruthy();
     });
@@ -404,9 +404,9 @@ describe('PrimeDropdown', () => {
       const duplicateOptions = ['Same', 'Same', 'Different'];
       const { container } = renderComponent({ optionList: duplicateOptions });
       const dropdownValue = container.querySelector('[class*="primeDropdownValue"]') as HTMLElement;
-      
+
       fireEvent.click(dropdownValue);
-      
+
       // Should render all options even if duplicated
       const options = container.querySelectorAll('li[class*="primeDropdownOption"]');
       expect(options.length).toBe(3);
@@ -422,9 +422,9 @@ describe('PrimeDropdown', () => {
     it('should match snapshot when expanded', () => {
       const { container } = renderComponent();
       const dropdownValue = container.querySelector('[class*="primeDropdownValue"]') as HTMLElement;
-      
+
       fireEvent.click(dropdownValue);
-      
+
       expect(container.firstChild).toMatchSnapshot();
     });
 
@@ -434,4 +434,3 @@ describe('PrimeDropdown', () => {
     });
   });
 });
-

@@ -64,7 +64,7 @@ jest.mock('linkify-html', () => ({
 jest.mock('./almLib/utils/inline_svg', () => {
   const mockSVG = (name: string) => () => `<svg data-icon="${name}"></svg>`;
   const mockSVGWithParam = (name: string) => (param?: any) => `<svg data-icon="${name}"></svg>`;
-  
+
   return {
     SOCIAL_MORE_OPTIONS_SVG: mockSVG('more-options'),
     SOCIAL_ACTIVITY_INDEX_HIGH_SVG: mockSVG('activity-high'),

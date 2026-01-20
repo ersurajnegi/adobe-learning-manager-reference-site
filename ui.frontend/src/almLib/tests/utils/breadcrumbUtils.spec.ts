@@ -24,17 +24,16 @@ jest.mock('../../utils/restAdapter', () => ({
   RestAdapter: { get: jest.fn(), post: jest.fn(), ajax: jest.fn() },
 }));
 jest.mock('../../utils/jsonAPIAdapter', () => ({
-  JsonApiParse: jest.fn((data) => typeof data === 'string' ? JSON.parse(data).data : data.data),
+  JsonApiParse: jest.fn(data => (typeof data === 'string' ? JSON.parse(data).data : data.data)),
 }));
 jest.mock('../../utils/translationService', () => ({
-  GetTranslation: jest.fn((key) => key),
+  GetTranslation: jest.fn(key => key),
   GetTranslationReplaced: jest.fn(),
 }));
 jest.mock('../../utils/catalog', () => ({
   splitStringIntoArray: jest.fn((str, delimiter) => str.split(delimiter)),
 }));
 jest.mock('../../utils/instance');
-
 
 import {
   getBreadcrumbPath,
@@ -368,10 +367,10 @@ describe('breadcrumbUtils', () => {
       restorePreviousBreadcrumbPath();
 
       // Function always calls setItem even with default empty object from getBreadcrumbPath
-      expect(mockStorage.setItem).toHaveBeenCalledWith(
-        CURRENT_BREADCRUMB_PATH,
-        { parentPath: [], currentTrainingId: '' }
-      );
+      expect(mockStorage.setItem).toHaveBeenCalledWith(CURRENT_BREADCRUMB_PATH, {
+        parentPath: [],
+        currentTrainingId: '',
+      });
       expect(mockStorage.removeItem).toHaveBeenCalledWith(PREVIOUS_BREADCRUMB_PATH);
     });
 
@@ -465,4 +464,3 @@ describe('breadcrumbUtils', () => {
     });
   });
 });
-

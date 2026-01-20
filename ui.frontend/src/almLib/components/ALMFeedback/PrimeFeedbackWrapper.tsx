@@ -237,7 +237,7 @@ const PrimeFeedbackWrapper: React.FC<{
     if (allNotificationsReceived) {
       notificationsReceived.current = true;
     }
-    
+
     // Only send L1_FEEDBACK_LAUNCHED if there are notifications that need feedback
     // If no notifications need feedback, send L1_FEEDBACK_CLOSED to re-enable navigation controls
     if (loNotificationMap.current.size > 0) {
@@ -250,7 +250,7 @@ const PrimeFeedbackWrapper: React.FC<{
       closeFeedbackPopUp();
       return;
     }
-    
+
     console.log('Setting interval for LO');
 
     if (notificationsReceived.current || loNotificationMap.current.size >= 10) {

@@ -146,7 +146,7 @@ describe('PrimeCommunityObjectOptions', () => {
     it('should set user state after successful fetch', async () => {
       mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
       renderComponent();
-      
+
       await Promise.resolve();
       expect(mockGetALMUser).toHaveBeenCalled();
     });
@@ -167,7 +167,7 @@ describe('PrimeCommunityObjectOptions', () => {
     it('should set empty object as default user', async () => {
       mockGetALMUser.mockResolvedValue({ user: undefined } as any);
       renderComponent();
-      
+
       await Promise.resolve();
       expect(mockGetALMUser).toHaveBeenCalled();
     });
@@ -175,13 +175,13 @@ describe('PrimeCommunityObjectOptions', () => {
     it('should only fetch user once on mount', () => {
       const { rerender } = renderComponent();
       expect(mockGetALMUser).toHaveBeenCalledTimes(1);
-      
+
       rerender(
         <IntlProvider locale="en" messages={defaultMessages}>
           <PrimeCommunityObjectOptions {...defaultProps} />
         </IntlProvider>
       );
-      
+
       expect(mockGetALMUser).toHaveBeenCalledTimes(1);
     });
   });
@@ -197,43 +197,43 @@ describe('PrimeCommunityObjectOptions', () => {
     it('should call toggleOptions when clicking outside', async () => {
       const toggleOptions = jest.fn();
       const { container } = renderComponent({ toggleOptions });
-      
+
       await Promise.resolve();
-      
+
       fireEvent.click(document.body);
-      
+
       expect(toggleOptions).toHaveBeenCalled();
     });
 
     it('should not call toggleOptions when clicking inside', async () => {
       const toggleOptions = jest.fn();
       const { container } = renderComponent({ toggleOptions });
-      
+
       await Promise.resolve();
-      
+
       const optionsList = container.querySelector('.primeObjectOptionsList');
       if (optionsList) {
         fireEvent.click(optionsList);
       }
-      
+
       expect(toggleOptions).not.toHaveBeenCalled();
     });
 
     it('should clean up event listener on unmount', () => {
       const removeEventListenerSpy = jest.spyOn(document, 'removeEventListener');
       const { unmount } = renderComponent();
-      
+
       unmount();
-      
+
       expect(removeEventListenerSpy).toHaveBeenCalledWith('click', expect.any(Function), true);
       removeEventListenerSpy.mockRestore();
     });
 
     it('should handle missing toggleOptions prop', async () => {
       const { container } = renderComponent({ toggleOptions: undefined });
-      
+
       await Promise.resolve();
-      
+
       expect(() => {
         fireEvent.click(document.body);
       }).not.toThrow();
@@ -249,25 +249,25 @@ describe('PrimeCommunityObjectOptions', () => {
     it('should check ref.current exists before handling', async () => {
       const toggleOptions = jest.fn();
       renderComponent({ toggleOptions });
-      
+
       await Promise.resolve();
-      
+
       fireEvent.click(document.body);
-      
+
       expect(toggleOptions).toHaveBeenCalled();
     });
 
     it('should handle multiple mount/unmount cycles', () => {
       const { unmount, rerender } = renderComponent();
-      
+
       unmount();
-      
+
       rerender(
         <IntlProvider locale="en" messages={defaultMessages}>
           <PrimeCommunityObjectOptions {...defaultProps} />
         </IntlProvider>
       );
-      
+
       expect(true).toBe(true);
     });
   });
@@ -278,7 +278,7 @@ describe('PrimeCommunityObjectOptions', () => {
       renderComponent({
         object: { id: 'post1', createdBy: { id: 'user123' }, myPoll: undefined },
       });
-      
+
       await Promise.resolve();
       expect(screen.queryByText('Edit')).toBeTruthy();
     });
@@ -288,7 +288,7 @@ describe('PrimeCommunityObjectOptions', () => {
       renderComponent({
         object: { id: 'post1', createdBy: { id: 'different-user' }, myPoll: undefined },
       });
-      
+
       await Promise.resolve();
       expect(screen.queryByText('Edit')).toBeFalsy();
     });
@@ -298,7 +298,7 @@ describe('PrimeCommunityObjectOptions', () => {
       renderComponent({
         object: { id: 'post1', createdBy: { id: 'user123' }, myPoll: { vote: 'yes' } },
       });
-      
+
       await Promise.resolve();
       expect(screen.queryByText('Edit')).toBeFalsy();
     });
@@ -308,7 +308,7 @@ describe('PrimeCommunityObjectOptions', () => {
       renderComponent({
         object: { id: 'post1', createdBy: { id: 'user123' }, myPoll: undefined },
       });
-      
+
       await Promise.resolve();
       expect(screen.queryByText('Edit')).toBeTruthy();
     });
@@ -320,13 +320,13 @@ describe('PrimeCommunityObjectOptions', () => {
         object: { id: 'post1', createdBy: { id: 'user123' }, myPoll: undefined },
         editHandler,
       });
-      
+
       await Promise.resolve();
       const editOption = screen.queryByText('Edit');
       expect(editOption).toBeTruthy();
-      
+
       fireEvent.click(editOption!);
-      
+
       expect(editHandler).toHaveBeenCalled();
     });
 
@@ -335,7 +335,7 @@ describe('PrimeCommunityObjectOptions', () => {
       renderComponent({
         object: { id: 'post1', createdBy: { id: 'user123' }, myPoll: undefined },
       });
-      
+
       await Promise.resolve();
       expect(screen.queryByText('Edit')).toBeTruthy();
     });
@@ -345,7 +345,7 @@ describe('PrimeCommunityObjectOptions', () => {
       const { container } = renderComponent({
         object: { id: 'post1', createdBy: { id: 'user123' }, myPoll: undefined },
       });
-      
+
       await Promise.resolve();
       const editOption = screen.queryByText('Edit');
       expect(editOption?.classList.contains('primeObjectRegularOption')).toBe(true);
@@ -357,11 +357,11 @@ describe('PrimeCommunityObjectOptions', () => {
         object: { id: 'post1', createdBy: { id: 'user123' }, myPoll: undefined },
         editHandler: undefined,
       });
-      
+
       await Promise.resolve();
       const editOption = screen.queryByText('Edit');
       expect(editOption).toBeTruthy();
-      
+
       expect(() => {
         fireEvent.click(editOption!);
       }).not.toThrow();
@@ -378,7 +378,7 @@ describe('PrimeCommunityObjectOptions', () => {
         object: { id: 'post1', createdBy: { id: 'user123' }, myPoll: undefined },
         editHandler,
       });
-      
+
       await Promise.resolve();
       const editOption = screen.queryByText('Edit');
       expect(editOption).toBeTruthy();
@@ -386,14 +386,14 @@ describe('PrimeCommunityObjectOptions', () => {
 
     it('should check myPoll keys length correctly', async () => {
       mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
-      
+
       const { rerender } = renderComponent({
         object: { id: 'post1', createdBy: { id: 'user123' }, myPoll: {} },
       });
-      
+
       await Promise.resolve();
       expect(screen.queryByText('Edit')).toBeTruthy();
-      
+
       rerender(
         <IntlProvider locale="en" messages={defaultMessages}>
           <PrimeCommunityObjectOptions
@@ -402,7 +402,7 @@ describe('PrimeCommunityObjectOptions', () => {
           />
         </IntlProvider>
       );
-      
+
       await Promise.resolve();
       expect(screen.queryByText('Edit')).toBeFalsy();
     });
@@ -412,7 +412,7 @@ describe('PrimeCommunityObjectOptions', () => {
     it('should show poll options when conditions met', async () => {
       mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
       renderComponent();
-      
+
       await Promise.resolve();
       expect(screen.queryByText('Mark as Right answer')).toBeTruthy();
       expect(screen.queryByText('Unmark as Right answer')).toBeTruthy();
@@ -423,7 +423,7 @@ describe('PrimeCommunityObjectOptions', () => {
       renderComponent({
         object: { id: 'post1', createdBy: { id: 'different-user' } },
       });
-      
+
       await Promise.resolve();
       expect(screen.queryByText('Mark as Right answer')).toBeFalsy();
     });
@@ -433,7 +433,7 @@ describe('PrimeCommunityObjectOptions', () => {
       renderComponent({
         parentPost: undefined,
       });
-      
+
       await Promise.resolve();
       expect(screen.queryByText('Mark as Right answer')).toBeFalsy();
     });
@@ -443,7 +443,7 @@ describe('PrimeCommunityObjectOptions', () => {
       renderComponent({
         parentPost: { postingType: 'DISCUSSION' },
       });
-      
+
       await Promise.resolve();
       expect(screen.queryByText('Mark as Right answer')).toBeFalsy();
     });
@@ -453,7 +453,7 @@ describe('PrimeCommunityObjectOptions', () => {
       renderComponent({
         answerCommentId: 'different-id',
       });
-      
+
       await Promise.resolve();
       expect(screen.queryByText('Mark as Right answer')).toBeFalsy();
     });
@@ -461,7 +461,7 @@ describe('PrimeCommunityObjectOptions', () => {
     it('should show "Mark as Right answer" option', async () => {
       mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
       renderComponent();
-      
+
       await Promise.resolve();
       expect(screen.queryByText('Mark as Right answer')).toBeTruthy();
     });
@@ -469,7 +469,7 @@ describe('PrimeCommunityObjectOptions', () => {
     it('should show "Unmark as Right answer" option', async () => {
       mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
       renderComponent();
-      
+
       await Promise.resolve();
       expect(screen.queryByText('Unmark as Right answer')).toBeTruthy();
     });
@@ -478,13 +478,13 @@ describe('PrimeCommunityObjectOptions', () => {
       const updateRightAnswerHandler = jest.fn();
       mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
       renderComponent({ updateRightAnswerHandler });
-      
+
       await Promise.resolve();
       const markOption = screen.queryByText('Mark as Right answer');
       expect(markOption).toBeTruthy();
-      
+
       fireEvent.click(markOption!);
-      
+
       expect(updateRightAnswerHandler).toHaveBeenCalledWith(true);
     });
 
@@ -492,20 +492,20 @@ describe('PrimeCommunityObjectOptions', () => {
       const updateRightAnswerHandler = jest.fn();
       mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
       renderComponent({ updateRightAnswerHandler });
-      
+
       await Promise.resolve();
       const unmarkOption = screen.queryByText('Unmark as Right answer');
       expect(unmarkOption).toBeTruthy();
-      
+
       fireEvent.click(unmarkOption!);
-      
+
       expect(updateRightAnswerHandler).toHaveBeenCalledWith(false);
     });
 
     it('should render poll options with correct message IDs', async () => {
       mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
       renderComponent();
-      
+
       await Promise.resolve();
       expect(screen.queryByText('Mark as Right answer')).toBeTruthy();
       expect(screen.queryByText('Unmark as Right answer')).toBeTruthy();
@@ -514,7 +514,7 @@ describe('PrimeCommunityObjectOptions', () => {
     it('should render poll options with correct CSS class', async () => {
       mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
       const { container } = renderComponent();
-      
+
       await Promise.resolve();
       const markOption = screen.queryByText('Mark as Right answer');
       expect(markOption?.classList.contains('primeObjectRegularOption')).toBe(true);
@@ -523,11 +523,11 @@ describe('PrimeCommunityObjectOptions', () => {
     it('should handle missing updateRightAnswerHandler', async () => {
       mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
       renderComponent({ updateRightAnswerHandler: undefined });
-      
+
       await Promise.resolve();
       const markOption = screen.queryByText('Mark as Right answer');
       expect(markOption).toBeTruthy();
-      
+
       expect(() => {
         fireEvent.click(markOption!);
       }).not.toThrow();
@@ -538,7 +538,7 @@ describe('PrimeCommunityObjectOptions', () => {
     it('should show Delete when user is post owner', async () => {
       mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
       renderComponent();
-      
+
       await Promise.resolve();
       expect(screen.queryByText('Delete')).toBeTruthy();
     });
@@ -548,7 +548,7 @@ describe('PrimeCommunityObjectOptions', () => {
       renderComponent({
         object: { id: 'post1', createdBy: { id: 'different-user' } },
       });
-      
+
       await Promise.resolve();
       expect(screen.queryByText('Delete')).toBeFalsy();
     });
@@ -557,20 +557,20 @@ describe('PrimeCommunityObjectOptions', () => {
       const deleteHandler = jest.fn();
       mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
       renderComponent({ deleteHandler });
-      
+
       await Promise.resolve();
       const deleteOption = screen.queryByText('Delete');
       expect(deleteOption).toBeTruthy();
-      
+
       fireEvent.click(deleteOption!);
-      
+
       expect(deleteHandler).toHaveBeenCalled();
     });
 
     it('should render Delete with correct message ID', async () => {
       mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
       renderComponent();
-      
+
       await Promise.resolve();
       expect(screen.queryByText('Delete')).toBeTruthy();
     });
@@ -578,7 +578,7 @@ describe('PrimeCommunityObjectOptions', () => {
     it('should render Delete with correct CSS class (critical)', async () => {
       mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
       const { container } = renderComponent();
-      
+
       await Promise.resolve();
       const deleteOption = screen.queryByText('Delete');
       expect(deleteOption?.classList.contains('primeObjectCriticalOption')).toBe(true);
@@ -587,11 +587,11 @@ describe('PrimeCommunityObjectOptions', () => {
     it('should handle missing deleteHandler prop', async () => {
       mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
       renderComponent({ deleteHandler: undefined });
-      
+
       await Promise.resolve();
       const deleteOption = screen.queryByText('Delete');
       expect(deleteOption).toBeTruthy();
-      
+
       expect(() => {
         fireEvent.click(deleteOption!);
       }).not.toThrow();
@@ -605,7 +605,7 @@ describe('PrimeCommunityObjectOptions', () => {
       });
       mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
       renderComponent({ deleteHandler });
-      
+
       await Promise.resolve();
       const deleteOption = screen.queryByText('Delete');
       expect(deleteOption).toBeTruthy();
@@ -616,7 +616,7 @@ describe('PrimeCommunityObjectOptions', () => {
       renderComponent({
         object: { id: 'post1', createdBy: { id: 'user123' } },
       });
-      
+
       await Promise.resolve();
       expect(screen.queryByText('Delete')).toBeTruthy();
     });
@@ -626,7 +626,7 @@ describe('PrimeCommunityObjectOptions', () => {
       renderComponent({
         object: { id: 'post1', createdBy: { id: 'user123' }, myPoll: { vote: 'yes' } },
       });
-      
+
       await Promise.resolve();
       expect(screen.queryByText('Delete')).toBeTruthy();
     });
@@ -636,7 +636,7 @@ describe('PrimeCommunityObjectOptions', () => {
       renderComponent({
         parentPost: { postingType: 'DISCUSSION' },
       });
-      
+
       await Promise.resolve();
       expect(screen.queryByText('Delete')).toBeTruthy();
     });
@@ -645,7 +645,7 @@ describe('PrimeCommunityObjectOptions', () => {
   describe('Report Option Display', () => {
     it('should always show Report option', async () => {
       renderComponent();
-      
+
       await Promise.resolve();
       expect(screen.queryByText('Report')).toBeTruthy();
     });
@@ -655,7 +655,7 @@ describe('PrimeCommunityObjectOptions', () => {
       renderComponent({
         object: { id: 'post1', createdBy: { id: 'different-user' } },
       });
-      
+
       await Promise.resolve();
       expect(screen.queryByText('Report')).toBeTruthy();
     });
@@ -663,7 +663,7 @@ describe('PrimeCommunityObjectOptions', () => {
     it('should show Report for owners', async () => {
       mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
       renderComponent();
-      
+
       await Promise.resolve();
       expect(screen.queryByText('Report')).toBeTruthy();
     });
@@ -671,13 +671,13 @@ describe('PrimeCommunityObjectOptions', () => {
     it('should call reportAbuseHandler on Report click', async () => {
       const reportAbuseHandler = jest.fn();
       renderComponent({ reportAbuseHandler });
-      
+
       await Promise.resolve();
       const reportOption = screen.queryByText('Report');
       expect(reportOption).toBeTruthy();
-      
+
       fireEvent.click(reportOption!);
-      
+
       expect(reportAbuseHandler).toHaveBeenCalled();
     });
 
@@ -688,7 +688,7 @@ describe('PrimeCommunityObjectOptions', () => {
 
     it('should render Report with correct CSS class (critical)', async () => {
       const { container } = renderComponent();
-      
+
       await Promise.resolve();
       const reportOption = screen.queryByText('Report');
       expect(reportOption?.classList.contains('primeObjectCriticalOption')).toBe(true);
@@ -696,10 +696,10 @@ describe('PrimeCommunityObjectOptions', () => {
 
     it('should handle missing reportAbuseHandler prop', () => {
       renderComponent({ reportAbuseHandler: undefined });
-      
+
       const reportOption = screen.queryByText('Report');
       expect(reportOption).toBeTruthy();
-      
+
       expect(() => {
         fireEvent.click(reportOption!);
       }).not.toThrow();
@@ -712,7 +712,7 @@ describe('PrimeCommunityObjectOptions', () => {
         throw new Error('Report failed');
       });
       renderComponent({ reportAbuseHandler });
-      
+
       const reportOption = screen.getByText('Report');
       expect(reportOption).toBeTruthy();
     });
@@ -725,7 +725,7 @@ describe('PrimeCommunityObjectOptions', () => {
         object: { id: 'post1', createdBy: { id: 'user123' }, myPoll: undefined },
         parentPost: { postingType: 'DISCUSSION' },
       });
-      
+
       await Promise.resolve();
       const separator = container.querySelector('.primeSeperator');
       expect(separator).toBeTruthy();
@@ -738,7 +738,7 @@ describe('PrimeCommunityObjectOptions', () => {
         parentPost: mockParentPost,
         answerCommentId: 'post1',
       });
-      
+
       await Promise.resolve();
       const separator = container.querySelector('.primeSeperator');
       expect(separator).toBeTruthy();
@@ -747,7 +747,7 @@ describe('PrimeCommunityObjectOptions', () => {
     it('should show separator when both Edit and poll options shown', async () => {
       mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
       const { container } = renderComponent();
-      
+
       await Promise.resolve();
       const separator = container.querySelector('.primeSeperator');
       expect(separator).toBeTruthy();
@@ -759,7 +759,7 @@ describe('PrimeCommunityObjectOptions', () => {
         object: { id: 'post1', createdBy: { id: 'different-user' } },
         parentPost: { postingType: 'DISCUSSION' },
       });
-      
+
       await Promise.resolve();
       const separator = container.querySelector('.primeSeperator');
       expect(separator).toBeFalsy();
@@ -768,7 +768,7 @@ describe('PrimeCommunityObjectOptions', () => {
     it('should render separator with correct CSS class', async () => {
       mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
       const { container } = renderComponent();
-      
+
       await Promise.resolve();
       const separator = container.querySelector('.primeSeperator');
       expect(separator?.classList.contains('primeSeperator')).toBe(true);
@@ -777,7 +777,7 @@ describe('PrimeCommunityObjectOptions', () => {
     it('should render separator in correct position', async () => {
       mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
       const { container } = renderComponent();
-      
+
       await Promise.resolve();
       const optionsList = container.querySelector('.primeObjectOptionsList');
       const separator = container.querySelector('.primeSeperator');
@@ -791,7 +791,7 @@ describe('PrimeCommunityObjectOptions', () => {
       renderComponent({
         object: { id: 'post1', createdBy: { id: 'user123' } },
       });
-      
+
       await Promise.resolve();
       expect(screen.queryByText('Delete')).toBeTruthy();
     });
@@ -801,7 +801,7 @@ describe('PrimeCommunityObjectOptions', () => {
       renderComponent({
         object: { id: 'post1', createdBy: { id: 'different-user' } },
       });
-      
+
       await Promise.resolve();
       expect(screen.queryByText('Delete')).toBeFalsy();
     });
@@ -840,7 +840,7 @@ describe('PrimeCommunityObjectOptions', () => {
       renderComponent({
         object: { id: 'post1', createdBy: { id: 'user123' } },
       });
-      
+
       await Promise.resolve();
       expect(screen.queryByText('Delete')).toBeTruthy();
     });
@@ -850,7 +850,7 @@ describe('PrimeCommunityObjectOptions', () => {
       renderComponent({
         object: { id: 'post1', createdBy: { id: 123 as any } },
       });
-      
+
       await Promise.resolve();
       expect(screen.queryByText('Delete')).toBeFalsy();
     });
@@ -867,7 +867,7 @@ describe('PrimeCommunityObjectOptions', () => {
       renderComponent({
         object: { id: 'post1', createdBy: { id: 'user123' } },
       });
-      
+
       await Promise.resolve();
       expect(screen.queryByText('Edit')).toBeTruthy();
     });
@@ -875,7 +875,7 @@ describe('PrimeCommunityObjectOptions', () => {
     it('should render Delete message correctly', async () => {
       mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
       renderComponent();
-      
+
       await Promise.resolve();
       expect(screen.queryByText('Delete')).toBeTruthy();
     });
@@ -888,7 +888,7 @@ describe('PrimeCommunityObjectOptions', () => {
     it('should render "Mark as Right answer" message correctly', async () => {
       mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
       renderComponent();
-      
+
       await Promise.resolve();
       expect(screen.queryByText('Mark as Right answer')).toBeTruthy();
     });
@@ -896,7 +896,7 @@ describe('PrimeCommunityObjectOptions', () => {
     it('should render "Unmark as Right answer" message correctly', async () => {
       mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
       renderComponent();
-      
+
       await Promise.resolve();
       expect(screen.queryByText('Unmark as Right answer')).toBeTruthy();
     });
@@ -909,7 +909,7 @@ describe('PrimeCommunityObjectOptions', () => {
     it('should use correct default messages', async () => {
       mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
       renderComponent();
-      
+
       await Promise.resolve();
       expect(screen.queryByText('Mark as Right answer')).toBeTruthy();
       expect(screen.queryByText('Unmark as Right answer')).toBeTruthy();
@@ -954,39 +954,39 @@ describe('PrimeCommunityObjectOptions', () => {
       mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
       renderComponent();
       renderComponent();
-      
+
       expect(mockGetALMUser).toHaveBeenCalledTimes(2);
     });
 
     it('should handle getALMUser slow response', async () => {
       mockGetALMUser.mockImplementation(
-        () => new Promise((resolve) => setTimeout(() => resolve({ user: mockUser } as any), 100))
+        () => new Promise(resolve => setTimeout(() => resolve({ user: mockUser } as any), 100))
       );
-      
+
       renderComponent();
-      
+
       expect(screen.queryByText('Report')).toBeTruthy();
     });
 
     it('should handle component unmount during user fetch', async () => {
       mockGetALMUser.mockImplementation(
-        () => new Promise((resolve) => setTimeout(() => resolve({ user: mockUser } as any), 100))
+        () => new Promise(resolve => setTimeout(() => resolve({ user: mockUser } as any), 100))
       );
-      
+
       const { unmount } = renderComponent();
-      
+
       unmount();
-      
+
       expect(true).toBe(true);
     });
 
     it('should handle re-render with different props', async () => {
       mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
       const { rerender } = renderComponent();
-      
+
       await Promise.resolve();
       expect(screen.queryByText('Delete')).toBeTruthy();
-      
+
       rerender(
         <IntlProvider locale="en" messages={defaultMessages}>
           <PrimeCommunityObjectOptions
@@ -995,7 +995,7 @@ describe('PrimeCommunityObjectOptions', () => {
           />
         </IntlProvider>
       );
-      
+
       await Promise.resolve();
       expect(screen.queryByText('Delete')).toBeFalsy();
     });
@@ -1003,11 +1003,11 @@ describe('PrimeCommunityObjectOptions', () => {
     it('should handle null ref', async () => {
       mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
       renderComponent();
-      
+
       await Promise.resolve();
-      
+
       fireEvent.click(document.body);
-      
+
       expect(true).toBe(true);
     });
 
@@ -1015,15 +1015,14 @@ describe('PrimeCommunityObjectOptions', () => {
       mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
       const toggleOptions = jest.fn();
       renderComponent({ toggleOptions });
-      
+
       await Promise.resolve();
-      
+
       const event = new Event('click');
       Object.defineProperty(event, 'target', { value: null });
       document.dispatchEvent(event);
-      
+
       expect(true).toBe(true);
     });
   });
 });
-

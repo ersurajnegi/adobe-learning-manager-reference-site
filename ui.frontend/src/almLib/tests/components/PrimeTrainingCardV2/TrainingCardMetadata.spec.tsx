@@ -53,7 +53,9 @@ describe('TrainingCardMetadata', () => {
 
     it('should render skills and rating container when conditions are met', () => {
       const { container } = renderWithIntl(<TrainingCardMetadata {...defaultProps} />);
-      const skillsRatingContainer = container.querySelector('[data-automationid="Test Course-skillsRatingContainer"]');
+      const skillsRatingContainer = container.querySelector(
+        '[data-automationid="Test Course-skillsRatingContainer"]'
+      );
       expect(skillsRatingContainer).toBeTruthy();
     });
 
@@ -79,7 +81,9 @@ describe('TrainingCardMetadata', () => {
 
     it('should render skills container with correct automation ID', () => {
       const { container } = renderWithIntl(<TrainingCardMetadata {...defaultProps} />);
-      const skillsContainer = container.querySelector('[data-automationid="Test Course-skillsContainer"]');
+      const skillsContainer = container.querySelector(
+        '[data-automationid="Test Course-skillsContainer"]'
+      );
       expect(skillsContainer).toBeTruthy();
     });
 
@@ -87,7 +91,9 @@ describe('TrainingCardMetadata', () => {
       const { container } = renderWithIntl(
         <TrainingCardMetadata {...defaultProps} skillsOrPRLElement={null} />
       );
-      const skillsContainer = container.querySelector('[data-automationid="Test Course-skillsContainer"]');
+      const skillsContainer = container.querySelector(
+        '[data-automationid="Test Course-skillsContainer"]'
+      );
       expect(skillsContainer).toBeTruthy();
     });
   });
@@ -141,7 +147,9 @@ describe('TrainingCardMetadata', () => {
   describe('Author Display', () => {
     it('should show author name when all conditions are met', () => {
       const { container } = renderWithIntl(<TrainingCardMetadata {...defaultProps} />);
-      const authorElement = container.querySelector('[data-automationid="primelxp-authorName-John Doe"]');
+      const authorElement = container.querySelector(
+        '[data-automationid="primelxp-authorName-John Doe"]'
+      );
       expect(authorElement).toBeTruthy();
       expect(authorElement?.textContent).toBe('By John Doe');
     });
@@ -204,7 +212,9 @@ describe('TrainingCardMetadata', () => {
           isRatingEffectivenessEnabled={false}
         />
       );
-      const skillsRatingContainer = container.querySelector('[data-automationid*="skillsRatingContainer"]');
+      const skillsRatingContainer = container.querySelector(
+        '[data-automationid*="skillsRatingContainer"]'
+      );
       expect(skillsRatingContainer).toBeTruthy();
     });
 
@@ -216,19 +226,19 @@ describe('TrainingCardMetadata', () => {
           isRatingEffectivenessEnabled={true}
         />
       );
-      const skillsRatingContainer = container.querySelector('[data-automationid*="skillsRatingContainer"]');
+      const skillsRatingContainer = container.querySelector(
+        '[data-automationid*="skillsRatingContainer"]'
+      );
       expect(skillsRatingContainer).toBeTruthy();
     });
 
     it('should not show container when both skills and rating are disabled', () => {
       const { container } = renderWithIntl(
-        <TrainingCardMetadata
-          {...defaultProps}
-          showSkillsInfo={false}
-          showRatingInfo={false}
-        />
+        <TrainingCardMetadata {...defaultProps} showSkillsInfo={false} showRatingInfo={false} />
       );
-      const skillsRatingContainer = container.querySelector('[data-automationid*="skillsRatingContainer"]');
+      const skillsRatingContainer = container.querySelector(
+        '[data-automationid*="skillsRatingContainer"]'
+      );
       expect(skillsRatingContainer).toBeFalsy();
     });
 
@@ -240,7 +250,9 @@ describe('TrainingCardMetadata', () => {
           isRatingEffectivenessEnabled={false}
         />
       );
-      const skillsRatingContainer = container.querySelector('[data-automationid*="skillsRatingContainer"]');
+      const skillsRatingContainer = container.querySelector(
+        '[data-automationid*="skillsRatingContainer"]'
+      );
       expect(skillsRatingContainer).toBeFalsy();
     });
   });
@@ -248,10 +260,7 @@ describe('TrainingCardMetadata', () => {
   describe('Combined Scenarios', () => {
     it('should show all metadata when all flags are true', () => {
       const { getByTestId, container } = renderWithIntl(
-        <TrainingCardMetadata
-          {...defaultProps}
-          showEffectivenessIndex={true}
-        />
+        <TrainingCardMetadata {...defaultProps} showEffectivenessIndex={true} />
       );
 
       expect(getByTestId('skills')).toBeTruthy();
@@ -327,7 +336,9 @@ describe('TrainingCardMetadata', () => {
         <TrainingCardMetadata {...defaultProps} name={specialCourseName} />
       );
 
-      const skillsContainer = container.querySelector(`[data-automationid*="skillsRatingContainer"]`);
+      const skillsContainer = container.querySelector(
+        `[data-automationid*="skillsRatingContainer"]`
+      );
       expect(skillsContainer).toBeTruthy();
     });
 
@@ -349,4 +360,3 @@ describe('TrainingCardMetadata', () => {
     });
   });
 });
-

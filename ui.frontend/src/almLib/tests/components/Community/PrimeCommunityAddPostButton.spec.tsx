@@ -290,10 +290,7 @@ describe('PrimeCommunityAddPostButton', () => {
       expect(screen.getByTestId('mobile-view').textContent).toBe('desktop');
 
       rerender(
-        <IntlProvider
-          locale="en"
-          messages={{ 'alm.community.newPost.label': 'New Post' }}
-        >
+        <IntlProvider locale="en" messages={{ 'alm.community.newPost.label': 'New Post' }}>
           <PrimeCommunityAddPostButton {...defaultProps} inMobileView={true} />
         </IntlProvider>
       );
@@ -319,10 +316,7 @@ describe('PrimeCommunityAddPostButton', () => {
       const initialHandler = mockSavePostHandler;
 
       rerender(
-        <IntlProvider
-          locale="en"
-          messages={{ 'alm.community.newPost.label': 'New Post' }}
-        >
+        <IntlProvider locale="en" messages={{ 'alm.community.newPost.label': 'New Post' }}>
           <PrimeCommunityAddPostButton {...defaultProps} />
         </IntlProvider>
       );
@@ -357,4 +351,3 @@ describe('PrimeCommunityAddPostButton', () => {
     });
   });
 });
-

@@ -36,27 +36,32 @@ jest.mock('../../../components/Catalog/PrimeTrainingList/components', () => ({
   SnippetsList: ({ snippets }: any) => (
     <div data-testid="snippets-list">{snippets.length} snippets</div>
   ),
-  TrainingSkills: ({ skillValue }: any) => (
-    <div data-testid="training-skills">{skillValue}</div>
-  ),
+  TrainingSkills: ({ skillValue }: any) => <div data-testid="training-skills">{skillValue}</div>,
   TrainingMetadata: ({ enrollment, dueDate }: any) => (
-    <div data-testid="training-metadata">
-      Progress: {enrollment?.progressPercent}%
-    </div>
+    <div data-testid="training-metadata">Progress: {enrollment?.progressPercent}%</div>
   ),
-  JobAidActions: ({ isEnrolled, showDownloadButton, onAddToList, onRemoveFromList, onDownload }: any) => (
+  JobAidActions: ({
+    isEnrolled,
+    showDownloadButton,
+    onAddToList,
+    onRemoveFromList,
+    onDownload,
+  }: any) => (
     <div data-testid="jobaid-actions">
       {!isEnrolled && <button onClick={onAddToList}>Add to List</button>}
       {isEnrolled && <button onClick={onRemoveFromList}>Remove from List</button>}
       {showDownloadButton && <button onClick={onDownload}>Download</button>}
     </div>
   ),
-  TrainingRatings: ({ training, showRating, showEffectivenessIndex, onEffectivenessClick }: any) => (
+  TrainingRatings: ({
+    training,
+    showRating,
+    showEffectivenessIndex,
+    onEffectivenessClick,
+  }: any) => (
     <div data-testid="training-ratings">
       {showRating && <span>Rating: {training.rating}</span>}
-      {showEffectivenessIndex && (
-        <button onClick={onEffectivenessClick}>Effectiveness</button>
-      )}
+      {showEffectivenessIndex && <button onClick={onEffectivenessClick}>Effectiveness</button>}
     </div>
   ),
   TrainingActionButton: ({ type, isEnrolled, onExploreClick, onNavigate }: any) => (
@@ -70,7 +75,7 @@ jest.mock('../../../components/Catalog/PrimeTrainingList/components', () => ({
   ),
 }));
 
-// Mock hooks and utils  
+// Mock hooks and utils
 const mockUseTrainingListLogic = jest.fn();
 const mockUseDeviceTypeContext = jest.fn();
 
@@ -180,7 +185,11 @@ describe('PrimeTrainingList', () => {
       formatLabel: 'alm.format.self.paced',
       trainingTypeLabel: 'alm.training.course',
       priceHtml: null,
-      publishedDate: { translationKey: 'alm.card.published.date', value: '01/01/2024', id: 'primelxp-datePublished' },
+      publishedDate: {
+        translationKey: 'alm.card.published.date',
+        value: '01/01/2024',
+        id: 'primelxp-datePublished',
+      },
       dueDate: {},
       skillValue: 'JavaScript',
       showDownloadButtonForJobAid: false,
@@ -268,8 +277,16 @@ describe('PrimeTrainingList', () => {
         formatLabel: 'alm.format.self.paced',
         trainingTypeLabel: 'alm.training.course',
         priceHtml: null,
-        publishedDate: { translationKey: 'alm.card.published.date', value: '01/01/2024', id: 'primelxp-datePublished' },
-        dueDate: { translationKey: 'alm.card.due.date', value: '12/31/2024', id: 'primelxp-dateDue' },
+        publishedDate: {
+          translationKey: 'alm.card.published.date',
+          value: '01/01/2024',
+          id: 'primelxp-datePublished',
+        },
+        dueDate: {
+          translationKey: 'alm.card.due.date',
+          value: '12/31/2024',
+          id: 'primelxp-dateDue',
+        },
         skillValue: 'JavaScript',
         showDownloadButtonForJobAid: false,
         showEffectivenessDialog: false,
@@ -298,7 +315,11 @@ describe('PrimeTrainingList', () => {
         formatLabel: 'alm.format.self.paced',
         trainingTypeLabel: 'alm.training.course',
         priceHtml: null,
-        publishedDate: { translationKey: 'alm.card.published.date', value: '01/01/2024', id: 'primelxp-datePublished' },
+        publishedDate: {
+          translationKey: 'alm.card.published.date',
+          value: '01/01/2024',
+          id: 'primelxp-datePublished',
+        },
         dueDate: {},
         skillValue: 'JavaScript',
         showDownloadButtonForJobAid: false,
@@ -328,7 +349,11 @@ describe('PrimeTrainingList', () => {
         formatLabel: 'alm.format.self.paced',
         trainingTypeLabel: 'alm.training.jobAid',
         priceHtml: null,
-        publishedDate: { translationKey: 'alm.card.published.date', value: '01/01/2024', id: 'primelxp-datePublished' },
+        publishedDate: {
+          translationKey: 'alm.card.published.date',
+          value: '01/01/2024',
+          id: 'primelxp-datePublished',
+        },
         dueDate: {},
         skillValue: 'JavaScript',
         showDownloadButtonForJobAid: false,
@@ -367,7 +392,11 @@ describe('PrimeTrainingList', () => {
         formatLabel: 'alm.format.self.paced',
         trainingTypeLabel: 'alm.training.jobAid',
         priceHtml: null,
-        publishedDate: { translationKey: 'alm.card.published.date', value: '01/01/2024', id: 'primelxp-datePublished' },
+        publishedDate: {
+          translationKey: 'alm.card.published.date',
+          value: '01/01/2024',
+          id: 'primelxp-datePublished',
+        },
         dueDate: {},
         skillValue: 'JavaScript',
         showDownloadButtonForJobAid: false,
@@ -419,7 +448,7 @@ describe('PrimeTrainingList', () => {
 
       renderComponent({ showEffectivenessIndex: true });
       const effectivenessButton = screen.getByText('Effectiveness');
-      
+
       fireEvent.click(effectivenessButton);
       expect(toggleFn).toHaveBeenCalled();
     });
@@ -434,7 +463,7 @@ describe('PrimeTrainingList', () => {
 
       renderComponent({ showEffectivenessIndex: true });
       expect(screen.getByTestId('effectiveness-dialog')).toBeTruthy();
-      
+
       const closeButton = screen.getByText('Close Dialog');
       fireEvent.click(closeButton);
       expect(toggleFn).toHaveBeenCalled();
@@ -491,7 +520,11 @@ describe('PrimeTrainingList', () => {
         formatLabel: 'alm.format.self.paced',
         trainingTypeLabel: 'alm.training.course',
         priceHtml: null,
-        publishedDate: { translationKey: 'alm.card.published.date', value: '01/01/2024', id: 'primelxp-datePublished' },
+        publishedDate: {
+          translationKey: 'alm.card.published.date',
+          value: '01/01/2024',
+          id: 'primelxp-datePublished',
+        },
         dueDate: {},
         skillValue: 'JavaScript',
         showDownloadButtonForJobAid: false,
@@ -536,7 +569,11 @@ describe('PrimeTrainingList', () => {
         formatLabel: 'alm.format.self.paced',
         trainingTypeLabel: 'alm.training.learningProgram',
         priceHtml: null,
-        publishedDate: { translationKey: 'alm.card.published.date', value: '01/01/2024', id: 'primelxp-datePublished' },
+        publishedDate: {
+          translationKey: 'alm.card.published.date',
+          value: '01/01/2024',
+          id: 'primelxp-datePublished',
+        },
         dueDate: {},
         skillValue: 'JavaScript',
         showDownloadButtonForJobAid: false,
@@ -574,7 +611,11 @@ describe('PrimeTrainingList', () => {
         formatLabel: 'alm.format.self.paced',
         trainingTypeLabel: 'alm.training.course',
         priceHtml: null,
-        publishedDate: { translationKey: 'alm.card.published.date', value: '01/01/2024', id: 'primelxp-datePublished' },
+        publishedDate: {
+          translationKey: 'alm.card.published.date',
+          value: '01/01/2024',
+          id: 'primelxp-datePublished',
+        },
         dueDate: {},
         skillValue: 'alm.not.applicable',
         showDownloadButtonForJobAid: false,
@@ -605,7 +646,11 @@ describe('PrimeTrainingList', () => {
         formatLabel: 'alm.format.self.paced',
         trainingTypeLabel: 'alm.training.course',
         priceHtml: null,
-        publishedDate: { translationKey: 'alm.card.published.date', value: '01/01/2024', id: 'primelxp-datePublished' },
+        publishedDate: {
+          translationKey: 'alm.card.published.date',
+          value: '01/01/2024',
+          id: 'primelxp-datePublished',
+        },
         dueDate: {},
         skillValue: 'JavaScript',
         showDownloadButtonForJobAid: false,
@@ -634,7 +679,11 @@ describe('PrimeTrainingList', () => {
         formatLabel: '',
         trainingTypeLabel: 'alm.training.course',
         priceHtml: null,
-        publishedDate: { translationKey: 'alm.card.published.date', value: '01/01/2024', id: 'primelxp-datePublished' },
+        publishedDate: {
+          translationKey: 'alm.card.published.date',
+          value: '01/01/2024',
+          id: 'primelxp-datePublished',
+        },
         dueDate: {},
         skillValue: 'JavaScript',
         showDownloadButtonForJobAid: false,
@@ -662,4 +711,3 @@ describe('PrimeTrainingList', () => {
     });
   });
 });
-

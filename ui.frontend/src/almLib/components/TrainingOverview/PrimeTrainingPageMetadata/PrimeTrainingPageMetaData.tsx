@@ -116,7 +116,7 @@ import {
   redirectToLoginAndAbort,
   sendEvent,
   updateURLParams,
-  isAccAltCompletionEnabled
+  isAccAltCompletionEnabled,
 } from '../../../utils/global';
 import {
   useCanShowRating,
@@ -838,7 +838,10 @@ const PrimeTrainingPageMetaData: React.FC<{
     });
   };
 
-  const { hasPrerequisites, trainingType } = doesFirstTrainingHavePrerequisites(training, user?.account);
+  const { hasPrerequisites, trainingType } = doesFirstTrainingHavePrerequisites(
+    training,
+    user?.account
+  );
 
   const enrollmentClickHandler = async (launchPlayer = true) => {
     try {

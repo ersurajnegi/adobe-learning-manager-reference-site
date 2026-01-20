@@ -471,4 +471,3 @@ describe('dates.ts utility functions', () => {
     });
   });
 });
-

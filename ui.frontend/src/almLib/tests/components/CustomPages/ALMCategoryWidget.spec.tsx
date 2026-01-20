@@ -44,7 +44,13 @@ jest.mock('../../../components/CustomPages/ALMCategoryCard', () => ({
 
 jest.mock('../../../components/CustomPages/ALMStripWidgetHeader/ALMStripWidgetHeader', () => ({
   __esModule: true,
-  default: ({ heading, showNavIcons, rollAPage, isLeftNavIconDisabled, isRightNavIconDisabled }: any) => (
+  default: ({
+    heading,
+    showNavIcons,
+    rollAPage,
+    isLeftNavIconDisabled,
+    isRightNavIconDisabled,
+  }: any) => (
     <div data-testid="strip-widget-header">
       <h2>{heading}</h2>
       {showNavIcons && (
@@ -58,7 +64,9 @@ jest.mock('../../../components/CustomPages/ALMStripWidgetHeader/ALMStripWidgetHe
           </button>
           <button
             data-testid="nav-right"
-            disabled={typeof isRightNavIconDisabled === 'function' ? isRightNavIconDisabled() : false}
+            disabled={
+              typeof isRightNavIconDisabled === 'function' ? isRightNavIconDisabled() : false
+            }
             onClick={() => rollAPage && rollAPage(1)}
           >
             Right
@@ -1066,4 +1074,3 @@ describe('ALMCategoryWidget Component', () => {
     });
   });
 });
-

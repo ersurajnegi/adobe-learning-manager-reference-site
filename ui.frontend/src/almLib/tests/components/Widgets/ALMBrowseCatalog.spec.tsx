@@ -12,7 +12,7 @@ jest.mock('../../../utils/global', () => ({
 }));
 
 jest.mock('../../../utils/themes', () => ({
-  GetTileColorFromIndex: jest.fn((index) => {
+  GetTileColorFromIndex: jest.fn(index => {
     const colors = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#FFA07A', '#98D8C8'];
     return colors[index % colors.length];
   }),
@@ -49,7 +49,7 @@ describe('ALMBrowseCatalog', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    
+
     // Setup default mock for getALMObject
     mockGetALMObject.mockReturnValue({
       navigateToCatalogPage: mockNavigateToCatalogPage,
@@ -88,14 +88,14 @@ describe('ALMBrowseCatalog', () => {
     it('should use background image when imageUrl provided', () => {
       const { container } = renderComponent();
       const button = container.querySelector('button') as HTMLButtonElement;
-      
+
       expect(button.style.backgroundImage).toContain('catalog-image.jpg');
     });
 
     it('should add hasImage class when imageUrl provided', () => {
       const { container } = renderComponent();
       const button = container.querySelector('button');
-      
+
       expect(button?.className).toContain('hasImage');
     });
 
@@ -104,10 +104,10 @@ describe('ALMBrowseCatalog', () => {
         ...mockCatalog,
         imageUrl: '',
       };
-      
+
       const { container } = renderComponent({ catalog: catalogNoImage });
       const button = container.querySelector('button');
-      
+
       // Button should exist and not have hasImage class
       expect(button).toBeTruthy();
       expect(button?.className).not.toContain('hasImage');
@@ -118,33 +118,33 @@ describe('ALMBrowseCatalog', () => {
         ...mockCatalog,
         imageUrl: '',
       };
-      
+
       const { container } = renderComponent({ catalog: catalogNoImage });
       const button = container.querySelector('button');
-      
+
       expect(button?.className).not.toContain('hasImage');
     });
 
     it('should get tile color from index', () => {
       const { GetTileColorFromIndex } = require('../../../utils/themes');
       renderComponent({ index: 2 });
-      
+
       expect(GetTileColorFromIndex).toHaveBeenCalledWith(2);
     });
 
     it('should use different colors for different indices', () => {
       const { GetTileColorFromIndex } = require('../../../utils/themes');
-      
-      renderComponent({ 
+
+      renderComponent({
         index: 0,
-        catalog: { ...mockCatalog, id: 'cat-1', imageUrl: '' }
+        catalog: { ...mockCatalog, id: 'cat-1', imageUrl: '' },
       });
-      
-      renderComponent({ 
+
+      renderComponent({
         index: 1,
-        catalog: { ...mockCatalog, id: 'cat-2', imageUrl: '' }
+        catalog: { ...mockCatalog, id: 'cat-2', imageUrl: '' },
       });
-      
+
       // Verify GetTileColorFromIndex was called with different indices
       expect(GetTileColorFromIndex).toHaveBeenCalledWith(0);
       expect(GetTileColorFromIndex).toHaveBeenCalledWith(1);
@@ -155,9 +155,9 @@ describe('ALMBrowseCatalog', () => {
     it('should navigate to catalog page on click', () => {
       const { container } = renderComponent();
       const button = container.querySelector('button') as HTMLElement;
-      
+
       fireEvent.click(button);
-      
+
       expect(mockNavigateToCatalogPage).toHaveBeenCalledWith({
         selectedListableCatalogIds: 'catalog-123',
       });
@@ -168,12 +168,12 @@ describe('ALMBrowseCatalog', () => {
         ...mockCatalog,
         id: 'custom-catalog-456',
       };
-      
+
       const { container } = renderComponent({ catalog: customCatalog });
       const button = container.querySelector('button') as HTMLElement;
-      
+
       fireEvent.click(button);
-      
+
       expect(mockNavigateToCatalogPage).toHaveBeenCalledWith({
         selectedListableCatalogIds: 'custom-catalog-456',
       });
@@ -184,14 +184,14 @@ describe('ALMBrowseCatalog', () => {
     it('should have accessible label', () => {
       const { container } = renderComponent();
       const button = container.querySelector('button');
-      
+
       expect(button?.getAttribute('aria-label')).toBe('JavaScript Fundamentals');
     });
 
     it('should have automation id', () => {
       const { container } = renderComponent();
       const button = container.querySelector('button');
-      
+
       expect(button?.getAttribute('data-automationid')).toBe('JavaScript Fundamentals');
     });
 
@@ -200,10 +200,10 @@ describe('ALMBrowseCatalog', () => {
         ...mockCatalog,
         name: 'Advanced Python',
       };
-      
+
       const { container } = renderComponent({ catalog: customCatalog });
       const button = container.querySelector('button');
-      
+
       expect(button?.getAttribute('aria-label')).toBe('Advanced Python');
       expect(button?.getAttribute('data-automationid')).toBe('Advanced Python');
     });
@@ -215,7 +215,7 @@ describe('ALMBrowseCatalog', () => {
         ...mockCatalog,
         name: '',
       };
-      
+
       const { container } = renderComponent({ catalog: catalogEmptyName });
       expect(container).toBeTruthy();
     });
@@ -225,10 +225,10 @@ describe('ALMBrowseCatalog', () => {
         ...mockCatalog,
         imageUrl: null,
       };
-      
+
       const { container } = renderComponent({ catalog: catalogNullImage });
       const button = container.querySelector('button');
-      
+
       expect(button).toBeTruthy();
       expect(button?.className).not.toContain('hasImage');
     });
@@ -238,10 +238,10 @@ describe('ALMBrowseCatalog', () => {
         ...mockCatalog,
         imageUrl: undefined,
       };
-      
+
       const { container } = renderComponent({ catalog: catalogUndefinedImage });
       const button = container.querySelector('button');
-      
+
       expect(button).toBeTruthy();
       expect(button?.className).not.toContain('hasImage');
     });
@@ -251,7 +251,7 @@ describe('ALMBrowseCatalog', () => {
         ...mockCatalog,
         name: 'This is a very long catalog name that might overflow the text container area',
       };
-      
+
       renderComponent({ catalog: catalogLongName });
       expect(screen.getByText(/very long catalog name/)).toBeTruthy();
     });
@@ -259,21 +259,21 @@ describe('ALMBrowseCatalog', () => {
     it('should handle high index values', () => {
       const { GetTileColorFromIndex } = require('../../../utils/themes');
       renderComponent({ index: 999 });
-      
+
       expect(GetTileColorFromIndex).toHaveBeenCalledWith(999);
     });
 
     it('should handle zero index', () => {
       const { GetTileColorFromIndex } = require('../../../utils/themes');
       renderComponent({ index: 0 });
-      
+
       expect(GetTileColorFromIndex).toHaveBeenCalledWith(0);
     });
 
     it('should handle negative index', () => {
       const { GetTileColorFromIndex } = require('../../../utils/themes');
       renderComponent({ index: -1 });
-      
+
       expect(GetTileColorFromIndex).toHaveBeenCalledWith(-1);
     });
   });
@@ -282,10 +282,10 @@ describe('ALMBrowseCatalog', () => {
     it('should render multiple catalogs independently', () => {
       const catalog1 = { ...mockCatalog, id: 'cat-1', name: 'Catalog 1' };
       const catalog2 = { ...mockCatalog, id: 'cat-2', name: 'Catalog 2' };
-      
+
       const { container: container1 } = renderComponent({ catalog: catalog1, index: 0 });
       const { container: container2 } = renderComponent({ catalog: catalog2, index: 1 });
-      
+
       expect(container1.textContent).toContain('Catalog 1');
       expect(container2.textContent).toContain('Catalog 2');
     });
@@ -312,4 +312,3 @@ describe('ALMBrowseCatalog', () => {
     });
   });
 });
-

@@ -50,9 +50,7 @@ describe('PrimeFeedbackForm', () => {
     answer: '',
     userResponseLocale: '',
     _transient: null,
-    localizedMetadata: [
-      { locale: 'en-US', name: 'How satisfied are you?' } as any,
-    ],
+    localizedMetadata: [{ locale: 'en-US', name: 'How satisfied are you?' } as any],
   };
 
   const mockTextAreaQuestion = {
@@ -63,9 +61,7 @@ describe('PrimeFeedbackForm', () => {
     answer: '',
     userResponseLocale: '',
     _transient: null,
-    localizedMetadata: [
-      { locale: 'en-US', name: 'Additional comments?' } as any,
-    ],
+    localizedMetadata: [{ locale: 'en-US', name: 'Additional comments?' } as any],
   };
 
   const scaleTenValues = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
@@ -188,9 +184,7 @@ describe('PrimeFeedbackForm', () => {
     it('should render radio options with correct automation ids', () => {
       const { container } = renderComponent();
       scaleTenValues.forEach((value, index) => {
-        const radio = container.querySelector(
-          `[data-automationid="SCALE_TEN-q1-${index}"]`
-        );
+        const radio = container.querySelector(`[data-automationid="SCALE_TEN-q1-${index}"]`);
         expect(radio).toBeTruthy();
       });
     });
@@ -227,9 +221,7 @@ describe('PrimeFeedbackForm', () => {
     it('should render likeability options with correct automation ids', () => {
       const { container } = renderComponent({ questionItem: mockLikeabilityQuestion });
       likeabilityValues.forEach((value, index) => {
-        const radio = container.querySelector(
-          `[data-automationid="LIKEABILITY-q2-${index}"]`
-        );
+        const radio = container.querySelector(`[data-automationid="LIKEABILITY-q2-${index}"]`);
         expect(radio).toBeTruthy();
       });
     });
@@ -263,11 +255,11 @@ describe('PrimeFeedbackForm', () => {
       const { container } = renderComponent({ questionItem: mockTextAreaQuestion });
       const textarea = document.getElementById('q3') as HTMLTextAreaElement;
       const charCountDiv = document.getElementById('q3-charCount');
-      
+
       // Initial state
       const initialText = charCountDiv?.textContent;
       expect(initialText).toContain('500');
-      
+
       // Set value and trigger event
       textarea.value = 'Hello';
       fireEvent.keyUp(textarea);
@@ -279,7 +271,7 @@ describe('PrimeFeedbackForm', () => {
     it('should handle character count at limit', () => {
       const { container } = renderComponent({ questionItem: mockTextAreaQuestion });
       const textarea = document.getElementById('q3') as HTMLTextAreaElement;
-      
+
       const longText = 'a'.repeat(500);
       textarea.value = longText;
       fireEvent.keyUp(textarea);
@@ -291,7 +283,7 @@ describe('PrimeFeedbackForm', () => {
     it('should not allow more than 500 characters', () => {
       const { container } = renderComponent({ questionItem: mockTextAreaQuestion });
       const textarea = document.getElementById('q3') as HTMLTextAreaElement;
-      
+
       // maxLength attribute should prevent this at HTML level
       expect(textarea.maxLength).toBe(500);
     });
@@ -355,7 +347,9 @@ describe('PrimeFeedbackForm', () => {
 
     it('should have proper radio button structure', () => {
       const { container } = renderComponent();
-      const radioContainers = container.querySelectorAll('[class*="feedback_l1_radio_button_container"]');
+      const radioContainers = container.querySelectorAll(
+        '[class*="feedback_l1_radio_button_container"]'
+      );
       expect(radioContainers.length).toBe(11);
     });
   });
@@ -405,4 +399,3 @@ describe('PrimeFeedbackForm', () => {
     });
   });
 });
-

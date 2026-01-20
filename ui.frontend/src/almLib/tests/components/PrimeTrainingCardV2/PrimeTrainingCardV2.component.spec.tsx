@@ -1,7 +1,7 @@
 /**
  * Comprehensive unit tests for PrimeTrainingCardV2 component
  * Tests component rendering, interactions, and conditional display logic
- * 
+ *
  * Note: Helper functions have 55 tests in PrimeTrainingCardV2.helper.spec.ts
  */
 
@@ -35,7 +35,7 @@ jest.mock('../../../utils/global', () => ({
     locale: 'en-US',
   })),
   getALMObject: jest.fn(() => ({
-    storage: { 
+    storage: {
       getItem: jest.fn(),
       setItem: jest.fn(),
     },
@@ -48,10 +48,10 @@ jest.mock('../../../utils/global', () => ({
 }));
 
 jest.mock('../../../utils/translationService', () => ({
-  GetTranslation: jest.fn((key) => key),
+  GetTranslation: jest.fn(key => key),
   GetTranslationReplaced: jest.fn((key, values) => key),
   GetTranslationsReplaced: jest.fn((key, values) => key),
-  getPreferredLocalizedMetadata: jest.fn((metadata) => metadata?.[0]?.name || ''),
+  getPreferredLocalizedMetadata: jest.fn(metadata => metadata?.[0]?.name || ''),
   formatMap: {
     Blended: 'alm.format.blended',
     Classroom: 'alm.format.classroom',
@@ -97,8 +97,8 @@ jest.mock('../../../utils/catalog', () => {
 });
 
 jest.mock('../../../utils/dateTime', () => ({
-  convertSecondsToHourAndMinsText: jest.fn((seconds) => '1h 30m'),
-  modifyTimeDDMMYY: jest.fn((date) => '01/15/2024'),
+  convertSecondsToHourAndMinsText: jest.fn(seconds => '1h 30m'),
+  modifyTimeDDMMYY: jest.fn(date => '01/15/2024'),
 }));
 
 // Mock SVG imports - comprehensive list of all SVG exports
@@ -162,7 +162,6 @@ jest.mock('../../../utils/inline_svg', () => {
   };
 });
 
-
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { IntlProvider } from 'react-intl';
 import { Provider } from 'react-redux';
@@ -187,9 +186,10 @@ const mockUseJobAids = useJobAidsHook.useJobAids as jest.MockedFunction<
   typeof useJobAidsHook.useJobAids
 >;
 const mockUseAlert = useAlertHook.useAlert as jest.MockedFunction<typeof useAlertHook.useAlert>;
-const mockUseConfirmationAlert = useConfirmationAlertHook.useConfirmationAlert as jest.MockedFunction<
-  typeof useConfirmationAlertHook.useConfirmationAlert
->;
+const mockUseConfirmationAlert =
+  useConfirmationAlertHook.useConfirmationAlert as jest.MockedFunction<
+    typeof useConfirmationAlertHook.useConfirmationAlert
+  >;
 const mockUseRatingsTemplate = hooksUtils.useRatingsTemplate as jest.MockedFunction<
   typeof hooksUtils.useRatingsTemplate
 >;
@@ -199,9 +199,10 @@ const mockGetALMObject = globalUtils.getALMObject as jest.MockedFunction<
 const mockGetActiveInstances = catalogUtils.getActiveInstances as jest.MockedFunction<
   typeof catalogUtils.getActiveInstances
 >;
-const mockConvertSecondsToHourAndMinsText = dateTimeUtils.convertSecondsToHourAndMinsText as jest.MockedFunction<
-  typeof dateTimeUtils.convertSecondsToHourAndMinsText
->;
+const mockConvertSecondsToHourAndMinsText =
+  dateTimeUtils.convertSecondsToHourAndMinsText as jest.MockedFunction<
+    typeof dateTimeUtils.convertSecondsToHourAndMinsText
+  >;
 const mockModifyTimeDDMMYY = dateTimeUtils.modifyTimeDDMMYY as jest.MockedFunction<
   typeof dateTimeUtils.modifyTimeDDMMYY
 >;
@@ -213,41 +214,44 @@ const mockGetTranslationReplaced = translationService.GetTranslationReplaced as 
 >;
 
 // Test data factories
-const createMockTraining = (overrides?: Partial<PrimeLearningObject>): PrimeLearningObject => ({
-  id: 'course:123',
-  loType: 'course',
-  name: 'Test Course',
-  description: 'Test Description',
-  state: 'Active',
-  datePublished: '2024-01-01',
-  duration: 3600,
-  rating: { averageRating: 4.5, ratingsCount: 10 } as any,
-  skills: [] as any,
-  instances: [] as any,
-  enrollment: undefined,
-  ...overrides,
-} as PrimeLearningObject);
+const createMockTraining = (overrides?: Partial<PrimeLearningObject>): PrimeLearningObject =>
+  ({
+    id: 'course:123',
+    loType: 'course',
+    name: 'Test Course',
+    description: 'Test Description',
+    state: 'Active',
+    datePublished: '2024-01-01',
+    duration: 3600,
+    rating: { averageRating: 4.5, ratingsCount: 10 } as any,
+    skills: [] as any,
+    instances: [] as any,
+    enrollment: undefined,
+    ...overrides,
+  }) as PrimeLearningObject;
 
-const createMockAccount = (overrides?: Partial<PrimeAccount>): PrimeAccount => ({
-  id: 'account-1',
-  name: 'Test Account',
-  templatesConfig: JSON.stringify({
-    loCardConfig: {
-      showSkillsInfo: true,
-      showRatingInfo: true,
-      showFormatInfo: true,
-      showDurationInfo: true,
-      showEnrollAction: true,
-    },
-  }),
-  ...overrides,
-} as PrimeAccount);
+const createMockAccount = (overrides?: Partial<PrimeAccount>): PrimeAccount =>
+  ({
+    id: 'account-1',
+    name: 'Test Account',
+    templatesConfig: JSON.stringify({
+      loCardConfig: {
+        showSkillsInfo: true,
+        showRatingInfo: true,
+        showFormatInfo: true,
+        showDurationInfo: true,
+        showEnrollAction: true,
+      },
+    }),
+    ...overrides,
+  }) as PrimeAccount;
 
-const createMockUser = (overrides?: Partial<PrimeUser>): PrimeUser => ({
-  id: 'user-1',
-  name: 'Test User',
-  ...overrides,
-} as PrimeUser);
+const createMockUser = (overrides?: Partial<PrimeUser>): PrimeUser =>
+  ({
+    id: 'user-1',
+    name: 'Test User',
+    ...overrides,
+  }) as PrimeUser;
 
 // Mock store
 const createMockStore = () =>
@@ -318,7 +322,9 @@ describe('PrimeTrainingCardV2', () => {
     mockConvertSecondsToHourAndMinsText.mockReturnValue('1 hr');
     mockModifyTimeDDMMYY.mockReturnValue('Jan 01, 2024');
     mockGetTranslation.mockImplementation((key: string) => key);
-    mockGetTranslationReplaced.mockImplementation((key: string, value: string) => `${key}:${value}`);
+    mockGetTranslationReplaced.mockImplementation(
+      (key: string, value: string) => `${key}:${value}`
+    );
   });
 
   // ==========================================
@@ -1119,4 +1125,3 @@ describe('PrimeTrainingCardV2', () => {
     });
   });
 });
-

@@ -24,10 +24,10 @@ jest.mock('../../../utils/restAdapter', () => ({
   RestAdapter: { get: jest.fn(), post: jest.fn() },
 }));
 jest.mock('../../../utils/jsonAPIAdapter', () => ({
-  JsonApiParse: jest.fn((data) => typeof data === 'string' ? JSON.parse(data).data : data.data),
+  JsonApiParse: jest.fn(data => (typeof data === 'string' ? JSON.parse(data).data : data.data)),
 }));
 jest.mock('../../../utils/translationService', () => ({
-  GetTranslation: jest.fn((key) => key),
+  GetTranslation: jest.fn(key => key),
   GetTranslationReplaced: jest.fn(),
   getPreferredLocalizedMetadata: jest.fn(),
 }));
@@ -57,23 +57,23 @@ import { COMPLETED_IC } from '../../../utils/constants';
 // Custom renderHook implementation for React Testing Library v9
 function renderHook<T>(hookCallback: () => T, options?: { wrapper?: React.ComponentType<any> }) {
   const result: any = { current: null };
-  
+
   function TestComponent() {
     result.current = hookCallback();
     return null;
   }
-  
+
   const Wrapper = options?.wrapper || React.Fragment;
   const container = document.createElement('div');
-  
+
   if (document.body) {
     document.body.appendChild(container);
   }
-  
+
   const component = React.createElement(Wrapper, null, React.createElement(TestComponent));
-  
+
   ReactDOM.render(component, container);
-  
+
   return {
     result,
     rerender: () => {
@@ -217,9 +217,7 @@ describe('useBadges', () => {
     });
 
     it('should handle API error gracefully', async () => {
-      (APIServiceInstance.getUsersBadges as jest.Mock).mockRejectedValue(
-        new Error('API Error')
-      );
+      (APIServiceInstance.getUsersBadges as jest.Mock).mockRejectedValue(new Error('API Error'));
       const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
 
       const { result } = renderHook(() => useBadges(), {
@@ -236,9 +234,7 @@ describe('useBadges', () => {
     });
 
     it('should dispatch loadBadges with empty array on error', async () => {
-      (APIServiceInstance.getUsersBadges as jest.Mock).mockRejectedValue(
-        new Error('API Error')
-      );
+      (APIServiceInstance.getUsersBadges as jest.Mock).mockRejectedValue(new Error('API Error'));
       const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
 
       const { result } = renderHook(() => useBadges(), {
@@ -246,9 +242,12 @@ describe('useBadges', () => {
       });
 
       // Wait for the error to be logged
-      await waitFor(() => {
-        expect(result.current.isLoading).toBe(false);
-      }, { timeout: 3000 });
+      await waitFor(
+        () => {
+          expect(result.current.isLoading).toBe(false);
+        },
+        { timeout: 3000 }
+      );
 
       expect(consoleErrorSpy).toHaveBeenCalledWith('Error fetching badges: ', expect.any(Error));
 
@@ -279,9 +278,12 @@ describe('useBadges', () => {
         wrapper: createWrapper(mockStore),
       });
 
-      await waitFor(() => {
-        expect(result.current.isLoading).toBe(false);
-      }, { timeout: 3000 });
+      await waitFor(
+        () => {
+          expect(result.current.isLoading).toBe(false);
+        },
+        { timeout: 3000 }
+      );
 
       expect(APIServiceInstance.getUsersBadges).toHaveBeenCalled();
     });
@@ -335,9 +337,12 @@ describe('useBadges', () => {
         wrapper: createWrapper(mockStore),
       });
 
-      await waitFor(() => {
-        expect(result.current.isLoading).toBe(false);
-      }, { timeout: 3000 });
+      await waitFor(
+        () => {
+          expect(result.current.isLoading).toBe(false);
+        },
+        { timeout: 3000 }
+      );
 
       await act(async () => {
         await result.current.loadMoreBadge();
@@ -456,7 +461,7 @@ describe('useBadges', () => {
 
     it('should poll and download when job completes', async () => {
       jest.useFakeTimers();
-      
+
       (APIServiceInstance.getUsersBadges as jest.Mock).mockResolvedValue({
         badgeList: [],
         links: {},
@@ -465,17 +470,15 @@ describe('useBadges', () => {
       mockRestAdapter.post = jest.fn().mockResolvedValue({});
       mockRestAdapter.get = jest.fn().mockResolvedValue({});
 
-      mockJsonApiParse
-        .mockReturnValueOnce({ job: { id: 'job-123' } } as any)
-        .mockReturnValueOnce({
-          job: {
-            id: 'job-123',
-            status: {
-              code: COMPLETED_IC,
-              data: { s3Url: 'https://s3.amazonaws.com/badge.pdf' },
-            },
+      mockJsonApiParse.mockReturnValueOnce({ job: { id: 'job-123' } } as any).mockReturnValueOnce({
+        job: {
+          id: 'job-123',
+          status: {
+            code: COMPLETED_IC,
+            data: { s3Url: 'https://s3.amazonaws.com/badge.pdf' },
           },
-        } as any);
+        },
+      } as any);
 
       const mockLink = {
         href: '',
@@ -527,7 +530,7 @@ describe('useBadges', () => {
 
       expect(mockLink.click).toHaveBeenCalled();
       expect(mockLink.href).toBe('https://s3.amazonaws.com/badge.pdf');
-      
+
       jest.useRealTimers();
     });
 
@@ -564,7 +567,7 @@ describe('useBadges', () => {
 
     it('should create download link with correct attributes', async () => {
       jest.useFakeTimers();
-      
+
       (APIServiceInstance.getUsersBadges as jest.Mock).mockResolvedValue({
         badgeList: [],
         links: {},
@@ -573,17 +576,15 @@ describe('useBadges', () => {
       mockRestAdapter.post = jest.fn().mockResolvedValue({});
       mockRestAdapter.get = jest.fn().mockResolvedValue({});
 
-      mockJsonApiParse
-        .mockReturnValueOnce({ job: { id: 'job-123' } } as any)
-        .mockReturnValueOnce({
-          job: {
-            id: 'job-123',
-            status: {
-              code: COMPLETED_IC,
-              data: { s3Url: 'https://s3.amazonaws.com/badge.pdf' },
-            },
+      mockJsonApiParse.mockReturnValueOnce({ job: { id: 'job-123' } } as any).mockReturnValueOnce({
+        job: {
+          id: 'job-123',
+          status: {
+            code: COMPLETED_IC,
+            data: { s3Url: 'https://s3.amazonaws.com/badge.pdf' },
           },
-        } as any);
+        },
+      } as any);
 
       const mockLink = {
         href: '',
@@ -631,7 +632,7 @@ describe('useBadges', () => {
         expect(mockLink.style.display).toBe('none');
         expect(mockLink.setAttribute).toHaveBeenCalledWith('download', '');
       });
-      
+
       jest.useRealTimers();
     });
   });
@@ -819,7 +820,7 @@ describe('useBadges', () => {
 
     it('should update isLoading state correctly', async () => {
       (APIServiceInstance.getUsersBadges as jest.Mock).mockImplementation(() => {
-        return new Promise((resolve) => {
+        return new Promise(resolve => {
           setTimeout(() => {
             resolve({ badgeList: [], links: {} });
           }, 100);

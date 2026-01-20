@@ -32,7 +32,11 @@ jest.mock('../../../utils/inline_svg', () => ({
 }));
 
 const renderWithIntl = (component: React.ReactElement) => {
-  return render(<IntlProvider locale="en" messages={{}}>{component}</IntlProvider>);
+  return render(
+    <IntlProvider locale="en" messages={{}}>
+      {component}
+    </IntlProvider>
+  );
 };
 
 const mockTraining = {
@@ -83,13 +87,17 @@ describe('TrainingCardThumbnail', () => {
 
     it('should render with correct automation ID', () => {
       const { container } = renderWithIntl(<TrainingCardThumbnail {...defaultProps} />);
-      const imageContainer = container.querySelector('[data-automationid="Test Course-imageContainer"]');
+      const imageContainer = container.querySelector(
+        '[data-automationid="Test Course-imageContainer"]'
+      );
       expect(imageContainer).toBeTruthy();
     });
 
     it('should apply card background style', () => {
       const { container } = renderWithIntl(<TrainingCardThumbnail {...defaultProps} />);
-      const imageContainer = container.querySelector('[data-automationid="Test Course-imageContainer"]') as HTMLElement;
+      const imageContainer = container.querySelector(
+        '[data-automationid="Test Course-imageContainer"]'
+      ) as HTMLElement;
       expect(imageContainer?.style.backgroundImage).toBe('url(test.jpg)');
     });
   });
@@ -396,4 +404,3 @@ describe('TrainingCardThumbnail', () => {
     });
   });
 });
-

@@ -81,7 +81,7 @@ describe('ALMFooter', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    
+
     // Default mock for useFooter
     mockUseFooter.mockReturnValue({
       isFooterStylingEnabled: false,
@@ -92,7 +92,7 @@ describe('ALMFooter', () => {
   describe('Basic Rendering', () => {
     it('should render without learner help links', () => {
       const { container } = renderWithIntl(<ALMFooter />);
-      
+
       expect(container.querySelector('.header')).toBeTruthy();
       expect(container.querySelector('.footer')).toBeTruthy();
       expect(container.querySelector('.footerMenu')).toBeTruthy();
@@ -107,9 +107,9 @@ describe('ALMFooter', () => {
           },
         },
       ];
-      
+
       renderWithIntl(<ALMFooter learnerHelpLinks={learnerHelpLinks} />);
-      
+
       expect(screen.getByText('Help Center')).toBeTruthy();
     });
 
@@ -119,9 +119,9 @@ describe('ALMFooter', () => {
         { localizedHelpLink: { name: 'Support', link: 'https://support.com' } },
         { localizedHelpLink: { name: 'Contact', link: 'mailto:contact@example.com' } },
       ];
-      
+
       renderWithIntl(<ALMFooter learnerHelpLinks={learnerHelpLinks} />);
-      
+
       expect(screen.getByText('Help')).toBeTruthy();
       expect(screen.getByText('Support')).toBeTruthy();
       expect(screen.getByText('Contact')).toBeTruthy();
@@ -130,15 +130,13 @@ describe('ALMFooter', () => {
 
   describe('Link Click Handling', () => {
     it('should handle link click for URL', () => {
-      const learnerHelpLinks = [
-        { localizedHelpLink: { name: 'Help', link: 'https://help.com' } },
-      ];
-      
+      const learnerHelpLinks = [{ localizedHelpLink: { name: 'Help', link: 'https://help.com' } }];
+
       renderWithIntl(<ALMFooter learnerHelpLinks={learnerHelpLinks} />);
-      
+
       const button = screen.getByText('Help');
       fireEvent.click(button);
-      
+
       expect(mockOpenLink).toHaveBeenCalledWith('https://help.com', '_blank');
     });
 
@@ -146,24 +144,22 @@ describe('ALMFooter', () => {
       const learnerHelpLinks = [
         { localizedHelpLink: { name: 'Contact', link: 'support@example.com' } },
       ];
-      
+
       renderWithIntl(<ALMFooter learnerHelpLinks={learnerHelpLinks} />);
-      
+
       const button = screen.getByText('Contact');
       fireEvent.click(button);
-      
+
       expect(mockOpenLink).toHaveBeenCalledWith('mailto:support@example.com', '_blank');
     });
 
     it('should not trigger click when links are disabled', () => {
-      const learnerHelpLinks = [
-        { localizedHelpLink: { name: 'Help', link: 'https://help.com' } },
-      ];
-      
+      const learnerHelpLinks = [{ localizedHelpLink: { name: 'Help', link: 'https://help.com' } }];
+
       const { container } = renderWithIntl(
         <ALMFooter learnerHelpLinks={learnerHelpLinks} disableLinks={true} />
       );
-      
+
       const button = container.querySelector('.helpButtonDisabled');
       expect(button).toBeTruthy();
       expect(button?.hasAttribute('disabled')).toBe(true);
@@ -171,7 +167,7 @@ describe('ALMFooter', () => {
   });
 
   describe('Extensions Handling', () => {
-    it('should render extension button when available', (done) => {
+    it('should render extension button when available', done => {
       const extensions = [
         {
           invocationType: 'LEARNER_FOOTER',
@@ -184,16 +180,16 @@ describe('ALMFooter', () => {
           height: 600,
         },
       ];
-      
+
       renderWithIntl(<ALMFooter nativeExtensions={extensions} />);
-      
+
       setTimeout(() => {
         expect(screen.getByText('Extension 1')).toBeTruthy();
         done();
       }, 100);
     });
 
-    it('should handle IN_APP extension click', (done) => {
+    it('should handle IN_APP extension click', done => {
       const extensions = [
         {
           invocationType: 'LEARNER_FOOTER',
@@ -204,13 +200,13 @@ describe('ALMFooter', () => {
           height: 600,
         },
       ];
-      
+
       renderWithIntl(<ALMFooter nativeExtensions={extensions} />);
-      
+
       setTimeout(() => {
         const button = screen.getByText('App Extension');
         fireEvent.click(button);
-        
+
         setTimeout(() => {
           const dialog = screen.queryByTestId('extension-iframe-dialog');
           expect(dialog).toBeTruthy();
@@ -219,7 +215,7 @@ describe('ALMFooter', () => {
       }, 100);
     });
 
-    it('should handle NEW_TAB extension click', (done) => {
+    it('should handle NEW_TAB extension click', done => {
       const extensions = [
         {
           invocationType: 'LEARNER_FOOTER',
@@ -228,19 +224,19 @@ describe('ALMFooter', () => {
           localizedMetadata: { name: 'New Tab Extension' },
         },
       ];
-      
+
       renderWithIntl(<ALMFooter nativeExtensions={extensions} />);
-      
+
       setTimeout(() => {
         const button = screen.getByText('New Tab Extension');
         fireEvent.click(button);
-        
+
         expect(mockOpenExtensionInNewTab).toHaveBeenCalledWith('https://extension.com/new');
         done();
       }, 100);
     });
 
-    it('should handle SAME_TAB extension click', (done) => {
+    it('should handle SAME_TAB extension click', done => {
       const extensions = [
         {
           invocationType: 'LEARNER_FOOTER',
@@ -249,13 +245,13 @@ describe('ALMFooter', () => {
           localizedMetadata: { name: 'Same Tab Extension' },
         },
       ];
-      
+
       renderWithIntl(<ALMFooter nativeExtensions={extensions} />);
-      
+
       setTimeout(() => {
         const button = screen.getByText('Same Tab Extension');
         fireEvent.click(button);
-        
+
         expect(mockOpenExtensionInSameTab).toHaveBeenCalledWith('https://extension.com/same');
         done();
       }, 100);
@@ -270,15 +266,15 @@ describe('ALMFooter', () => {
           localizedMetadata: { name: 'Other Extension' },
         },
       ];
-      
+
       renderWithIntl(<ALMFooter nativeExtensions={extensions} />);
-      
+
       expect(screen.queryByText('Other Extension')).toBeNull();
     });
   });
 
   describe('Extension Dialog', () => {
-    it('should close extension dialog on close button click', (done) => {
+    it('should close extension dialog on close button click', done => {
       const extensions = [
         {
           invocationType: 'LEARNER_FOOTER',
@@ -289,17 +285,17 @@ describe('ALMFooter', () => {
           height: 600,
         },
       ];
-      
+
       renderWithIntl(<ALMFooter nativeExtensions={extensions} />);
-      
+
       setTimeout(() => {
         const button = screen.getByText('App Extension');
         fireEvent.click(button);
-        
+
         setTimeout(() => {
           const closeButton = screen.getByText('Close Dialog');
           fireEvent.click(closeButton);
-          
+
           setTimeout(() => {
             expect(screen.queryByTestId('extension-iframe-dialog')).toBeNull();
             done();
@@ -315,9 +311,9 @@ describe('ALMFooter', () => {
         isFooterStylingEnabled: true,
         html: '<div class="custom-footer">Custom Footer</div>',
       });
-      
+
       const { container } = renderWithIntl(<ALMFooter footerConfig={{ custom: true }} />);
-      
+
       expect(container.querySelector('#custom-footer-injections')).toBeTruthy();
     });
 
@@ -326,23 +322,21 @@ describe('ALMFooter', () => {
         isFooterStylingEnabled: true,
         html: '<div>Custom</div>',
       });
-      
-      const learnerHelpLinks = [
-        { localizedHelpLink: { name: 'Help', link: 'https://help.com' } },
-      ];
-      
+
+      const learnerHelpLinks = [{ localizedHelpLink: { name: 'Help', link: 'https://help.com' } }];
+
       const { container } = renderWithIntl(
         <ALMFooter learnerHelpLinks={learnerHelpLinks} footerConfig={{ custom: true }} />
       );
-      
+
       expect(container.querySelector('.footerMenu')).toBeNull();
     });
 
     it('should call useFooter with footerConfig', () => {
       const footerConfig = { theme: 'dark', layout: 'compact' };
-      
+
       renderWithIntl(<ALMFooter footerConfig={footerConfig} />);
-      
+
       expect(mockUseFooter).toHaveBeenCalledWith(footerConfig);
     });
   });
@@ -360,9 +354,9 @@ describe('ALMFooter', () => {
           },
         }),
       };
-      
+
       renderWithIntl(<ALMFooter accountJson={accountJson} />);
-      
+
       expect(screen.getByText('Account Help')).toBeTruthy();
     });
 
@@ -378,15 +372,13 @@ describe('ALMFooter', () => {
           },
         }),
       };
-      
+
       const learnerHelpLinks = [
         { localizedHelpLink: { name: 'Prop Link', link: 'https://prop.com' } },
       ];
-      
-      renderWithIntl(
-        <ALMFooter accountJson={accountJson} learnerHelpLinks={learnerHelpLinks} />
-      );
-      
+
+      renderWithIntl(<ALMFooter accountJson={accountJson} learnerHelpLinks={learnerHelpLinks} />);
+
       expect(screen.getByText('Account Link')).toBeTruthy();
       expect(screen.queryByText('Prop Link')).toBeNull();
     });
@@ -395,43 +387,37 @@ describe('ALMFooter', () => {
   describe('CSS Classes', () => {
     it('should apply header class', () => {
       const { container } = renderWithIntl(<ALMFooter />);
-      
+
       expect(container.querySelector('.header')).toBeTruthy();
     });
 
     it('should apply footer class', () => {
       const { container } = renderWithIntl(<ALMFooter />);
-      
+
       expect(container.querySelector('.footer')).toBeTruthy();
     });
 
     it('should apply footerMenu class', () => {
       const { container } = renderWithIntl(<ALMFooter />);
-      
+
       expect(container.querySelector('.footerMenu')).toBeTruthy();
     });
 
     it('should apply helpButton class when links are enabled', () => {
-      const learnerHelpLinks = [
-        { localizedHelpLink: { name: 'Help', link: 'https://help.com' } },
-      ];
-      
-      const { container } = renderWithIntl(
-        <ALMFooter learnerHelpLinks={learnerHelpLinks} />
-      );
-      
+      const learnerHelpLinks = [{ localizedHelpLink: { name: 'Help', link: 'https://help.com' } }];
+
+      const { container } = renderWithIntl(<ALMFooter learnerHelpLinks={learnerHelpLinks} />);
+
       expect(container.querySelector('.helpButton')).toBeTruthy();
     });
 
     it('should apply helpButtonDisabled class when links are disabled', () => {
-      const learnerHelpLinks = [
-        { localizedHelpLink: { name: 'Help', link: 'https://help.com' } },
-      ];
-      
+      const learnerHelpLinks = [{ localizedHelpLink: { name: 'Help', link: 'https://help.com' } }];
+
       const { container } = renderWithIntl(
         <ALMFooter learnerHelpLinks={learnerHelpLinks} disableLinks={true} />
       );
-      
+
       expect(container.querySelector('.helpButtonDisabled')).toBeTruthy();
     });
 
@@ -440,11 +426,9 @@ describe('ALMFooter', () => {
         { localizedHelpLink: { name: 'Help', link: 'https://help.com' } },
         { localizedHelpLink: { name: 'Support', link: 'https://support.com' } },
       ];
-      
-      const { container } = renderWithIntl(
-        <ALMFooter learnerHelpLinks={learnerHelpLinks} />
-      );
-      
+
+      const { container } = renderWithIntl(<ALMFooter learnerHelpLinks={learnerHelpLinks} />);
+
       expect(container.querySelector('.marginOnly')).toBeTruthy();
     });
   });
@@ -455,18 +439,16 @@ describe('ALMFooter', () => {
         { localizedHelpLink: { name: 'Link 1', link: 'https://link1.com' } },
         { localizedHelpLink: { name: 'Link 2', link: 'https://link2.com' } },
       ];
-      
-      const { container } = renderWithIntl(
-        <ALMFooter learnerHelpLinks={learnerHelpLinks} />
-      );
-      
+
+      const { container } = renderWithIntl(<ALMFooter learnerHelpLinks={learnerHelpLinks} />);
+
       const separators = container.querySelectorAll('.marginOnly');
       expect(separators.length).toBeGreaterThan(0);
     });
 
     it('should render footerSeparator class when learnerHelpLinks is undefined', () => {
       const { container } = renderWithIntl(<ALMFooter />);
-      
+
       // Component should still render
       expect(container.querySelector('.footerMenu')).toBeTruthy();
     });
@@ -475,25 +457,25 @@ describe('ALMFooter', () => {
   describe('Edge Cases', () => {
     it('should handle empty learnerHelpLinks array', () => {
       const { container } = renderWithIntl(<ALMFooter learnerHelpLinks={[]} />);
-      
+
       expect(container.querySelector('.footerMenu')).toBeTruthy();
     });
 
     it('should handle undefined learnerHelpLinks', () => {
       const { container } = renderWithIntl(<ALMFooter />);
-      
+
       expect(container.querySelector('.footerMenu')).toBeTruthy();
     });
 
     it('should handle empty extensions array', () => {
       const { container } = renderWithIntl(<ALMFooter nativeExtensions={[]} />);
-      
+
       expect(container.querySelector('.footerMenu')).toBeTruthy();
     });
 
     it('should handle undefined extensions', () => {
       const { container } = renderWithIntl(<ALMFooter />);
-      
+
       expect(container.querySelector('.footerMenu')).toBeTruthy();
     });
 
@@ -501,7 +483,7 @@ describe('ALMFooter', () => {
       const accountJson = {
         accountData: 'invalid json',
       };
-      
+
       expect(() => {
         renderWithIntl(<ALMFooter accountJson={accountJson} />);
       }).toThrow();
@@ -510,32 +492,24 @@ describe('ALMFooter', () => {
 
   describe('Button Disabled State', () => {
     it('should disable buttons when disableLinks is true', () => {
-      const learnerHelpLinks = [
-        { localizedHelpLink: { name: 'Help', link: 'https://help.com' } },
-      ];
-      
-      renderWithIntl(
-        <ALMFooter learnerHelpLinks={learnerHelpLinks} disableLinks={true} />
-      );
-      
+      const learnerHelpLinks = [{ localizedHelpLink: { name: 'Help', link: 'https://help.com' } }];
+
+      renderWithIntl(<ALMFooter learnerHelpLinks={learnerHelpLinks} disableLinks={true} />);
+
       const button = screen.getByText('Help') as HTMLButtonElement;
       expect(button.disabled).toBe(true);
     });
 
     it('should enable buttons when disableLinks is false', () => {
-      const learnerHelpLinks = [
-        { localizedHelpLink: { name: 'Help', link: 'https://help.com' } },
-      ];
-      
-      renderWithIntl(
-        <ALMFooter learnerHelpLinks={learnerHelpLinks} disableLinks={false} />
-      );
-      
+      const learnerHelpLinks = [{ localizedHelpLink: { name: 'Help', link: 'https://help.com' } }];
+
+      renderWithIntl(<ALMFooter learnerHelpLinks={learnerHelpLinks} disableLinks={false} />);
+
       const button = screen.getByText('Help') as HTMLButtonElement;
       expect(button.disabled).toBe(false);
     });
 
-    it('should disable extension buttons when disableLinks is true', (done) => {
+    it('should disable extension buttons when disableLinks is true', done => {
       const extensions = [
         {
           invocationType: 'LEARNER_FOOTER',
@@ -544,11 +518,9 @@ describe('ALMFooter', () => {
           localizedMetadata: { name: 'Extension' },
         },
       ];
-      
-      renderWithIntl(
-        <ALMFooter nativeExtensions={extensions} disableLinks={true} />
-      );
-      
+
+      renderWithIntl(<ALMFooter nativeExtensions={extensions} disableLinks={true} />);
+
       setTimeout(() => {
         const button = screen.getByText('Extension') as HTMLButtonElement;
         expect(button.disabled).toBe(true);
@@ -559,14 +531,10 @@ describe('ALMFooter', () => {
 
   describe('Snapshot Tests', () => {
     it('should match snapshot with learner help links', () => {
-      const learnerHelpLinks = [
-        { localizedHelpLink: { name: 'Help', link: 'https://help.com' } },
-      ];
-      
-      const { container } = renderWithIntl(
-        <ALMFooter learnerHelpLinks={learnerHelpLinks} />
-      );
-      
+      const learnerHelpLinks = [{ localizedHelpLink: { name: 'Help', link: 'https://help.com' } }];
+
+      const { container } = renderWithIntl(<ALMFooter learnerHelpLinks={learnerHelpLinks} />);
+
       expect(container.firstChild).toMatchSnapshot();
     });
 
@@ -575,11 +543,10 @@ describe('ALMFooter', () => {
         isFooterStylingEnabled: true,
         html: '<div>Custom Footer</div>',
       });
-      
+
       const { container } = renderWithIntl(<ALMFooter footerConfig={{ custom: true }} />);
-      
+
       expect(container.firstChild).toMatchSnapshot();
     });
   });
 });
-

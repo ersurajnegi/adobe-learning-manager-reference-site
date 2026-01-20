@@ -15,9 +15,9 @@ import '@testing-library/jest-dom/extend-expect';
 
 // Mock dependencies BEFORE imports to prevent circular dependency issues
 jest.mock('../../../utils/global', () => ({
-  getALMConfig: jest.fn(() => ({ 
-    primeApiURL: 'https://test.api.com/primeapi/v2', 
-    locale: 'en-US' 
+  getALMConfig: jest.fn(() => ({
+    primeApiURL: 'https://test.api.com/primeapi/v2',
+    locale: 'en-US',
   })),
   getALMObject: jest.fn(() => ({
     storage: { getItem: jest.fn(), setItem: jest.fn() },
@@ -25,18 +25,19 @@ jest.mock('../../../utils/global', () => ({
     navigateToCustomPage: jest.fn(),
   })),
   getALMUser: jest.fn(),
-  getALMAccount: jest.fn(() => Promise.resolve({
-    prlCriteria: { enabled: false },
-    enableExternalSkills: false,
-    exploreSkills: true,
-  })),
-  isEmptyJson: jest.fn((obj) => !obj || Object.keys(obj).length === 0),
+  getALMAccount: jest.fn(() =>
+    Promise.resolve({
+      prlCriteria: { enabled: false },
+      enableExternalSkills: false,
+      exploreSkills: true,
+    })
+  ),
+  isEmptyJson: jest.fn(obj => !obj || Object.keys(obj).length === 0),
 }));
 jest.mock('../../../utils/translationService', () => ({
-  GetTranslation: jest.fn((key) => key),
+  GetTranslation: jest.fn(key => key),
   getPreferredLocalizedMetadata: jest.fn(),
 }));
-
 
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
@@ -165,20 +166,20 @@ describe('ALMSkillComponent', () => {
   const renderComponent = async () => {
     // Spy on console.error to catch React errors
     const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-    
+
     const result = render(
       <IntlProvider locale="en" messages={defaultMessages}>
         <ALMSkillComponent />
       </IntlProvider>
     );
-    
+
     // Check if there were any errors
     if (consoleErrorSpy.mock.calls.length > 0) {
       console.log('React Errors:', consoleErrorSpy.mock.calls);
     }
-    
+
     consoleErrorSpy.mockRestore();
-    
+
     // Wait for async effects to complete
     await waitFor(() => {
       // Just check that something has rendered
@@ -191,7 +192,7 @@ describe('ALMSkillComponent', () => {
     jest.clearAllMocks();
     delete (window as any).location;
     (window as any).location = { hash: '' };
-    
+
     // Re-implement getALMAccount mock
     const { getALMAccount } = require('../../../utils/global');
     getALMAccount.mockResolvedValue({
@@ -240,7 +241,7 @@ describe('ALMSkillComponent', () => {
     it('should default to VIEW mode when no URL params', async () => {
       (window as any).location.hash = '';
       const { container } = await renderComponent();
-      // Component renders successfully  
+      // Component renders successfully
       expect(container).toBeTruthy();
     });
 
@@ -352,4 +353,3 @@ describe('ALMSkillComponent', () => {
     });
   });
 });
-

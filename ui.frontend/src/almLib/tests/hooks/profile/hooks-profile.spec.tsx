@@ -28,10 +28,10 @@ jest.mock('../../../utils/restAdapter', () => ({
   RestAdapter: { get: jest.fn(), post: jest.fn(), patch: jest.fn() } as any,
 }));
 jest.mock('../../../utils/jsonAPIAdapter', () => ({
-  JsonApiParse: jest.fn((data) => typeof data === 'string' ? JSON.parse(data).data : data.data),
+  JsonApiParse: jest.fn(data => (typeof data === 'string' ? JSON.parse(data).data : data.data)),
 }));
 jest.mock('../../../utils/translationService', () => ({
-  GetTranslation: jest.fn((key) => key),
+  GetTranslation: jest.fn(key => key),
   GetTranslationReplaced: jest.fn(),
   getPreferredLocalizedMetadata: jest.fn(),
 }));
@@ -89,7 +89,7 @@ function renderHook<T>(hookCallback: () => T, options?: { wrapper?: React.Compon
   const result: any = { current: null };
   let renderCount = 0;
   let resolveNextUpdate: (() => void) | null = null;
-  
+
   function TestComponent() {
     result.current = hookCallback();
     if (renderCount > 0 && resolveNextUpdate) {
@@ -100,18 +100,18 @@ function renderHook<T>(hookCallback: () => T, options?: { wrapper?: React.Compon
     renderCount++;
     return null;
   }
-  
+
   const Wrapper = options?.wrapper || React.Fragment;
   const container = document.createElement('div');
-  
+
   if (document.body) {
     document.body.appendChild(container);
   }
-  
+
   const component = React.createElement(Wrapper, null, React.createElement(TestComponent));
-  
+
   ReactDOM.render(component, container);
-  
+
   return {
     result,
     rerender: () => {
@@ -125,7 +125,7 @@ function renderHook<T>(hookCallback: () => T, options?: { wrapper?: React.Compon
       }
     },
     waitForNextUpdate: () => {
-      return new Promise<void>((resolve) => {
+      return new Promise<void>(resolve => {
         resolveNextUpdate = resolve;
         // Timeout to prevent hanging if no update occurs
         setTimeout(() => {
@@ -153,9 +153,10 @@ const mockUpdateUserProfileImage = globalUtils.updateUserProfileImage as jest.Mo
 const mockGetAccountActiveFields = globalUtils.getAccountActiveFields as jest.MockedFunction<
   typeof globalUtils.getAccountActiveFields
 >;
-const mockUpdateAccountActiveFieldsDetails = globalUtils.updateAccountActiveFieldsDetails as jest.MockedFunction<
-  typeof globalUtils.updateAccountActiveFieldsDetails
->;
+const mockUpdateAccountActiveFieldsDetails =
+  globalUtils.updateAccountActiveFieldsDetails as jest.MockedFunction<
+    typeof globalUtils.updateAccountActiveFieldsDetails
+  >;
 const mockGetUploadInfo = uploadUtils.getUploadInfo as jest.MockedFunction<
   typeof uploadUtils.getUploadInfo
 >;
@@ -902,4 +903,3 @@ describe('hooks/profile', () => {
     });
   });
 });
-

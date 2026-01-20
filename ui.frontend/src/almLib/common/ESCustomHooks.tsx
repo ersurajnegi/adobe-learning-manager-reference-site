@@ -26,7 +26,14 @@ import AkamaiCustomHooksInstance from './AkamaiCustomHooks';
 import { default as ALMCustomHooksInstance, DEFAULT_PAGE_LIMIT } from './ALMCustomHooks';
 import APIServiceInstance from './APIService';
 import ICustomHooks from './ICustomHooks';
-import { PrimeCatalog, PrimeUserBadge, PrimeLearningObject, PaginationParams, WidgetTrainingFilters, CategoryWidgetFilters } from '../models';
+import {
+  PrimeCatalog,
+  PrimeUserBadge,
+  PrimeLearningObject,
+  PaginationParams,
+  WidgetTrainingFilters,
+  CategoryWidgetFilters,
+} from '../models';
 import { defaultCartValues } from '../utils/lo-utils';
 
 interface ISortMap {
@@ -53,7 +60,7 @@ class ESCustomHooks implements ICustomHooks {
     this.esBaseUrl = this.almConfig.esBaseUrl;
     this.almCdnBaseUrl = this.almConfig.almCdnBaseUrl;
   }
-  
+
   async getTrainings(
     filterState: CatalogFilterState,
     sort: string,
@@ -89,7 +96,7 @@ class ESCustomHooks implements ICustomHooks {
       next: response.next || '',
       meta: {
         formalCount: response?.count,
-      }
+      },
     };
   }
 
@@ -376,10 +383,7 @@ class ESCustomHooks implements ICustomHooks {
     return;
   }
 
-  async getCoursePathWidgetTrainings(
-    filters: WidgetTrainingFilters,
-    pagination: PaginationParams
-  ) {
+  async getCoursePathWidgetTrainings(filters: WidgetTrainingFilters, pagination: PaginationParams) {
     if (isUserLoggedIn()) {
       return ALMCustomHooksInstance.getCoursePathWidgetTrainings(filters, pagination);
     }

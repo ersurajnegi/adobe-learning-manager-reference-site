@@ -1,4 +1,12 @@
-import { ReactNode, createContext, useContext, useEffect, useState, useCallback, useMemo } from 'react';
+import {
+  ReactNode,
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  useCallback,
+  useMemo,
+} from 'react';
 import { PrimeUser } from '../models';
 import { getALMUser, updateALMUser } from '../utils/global';
 import { PrimeEvent } from '../utils/widgets/common';
@@ -25,7 +33,7 @@ const UserContext = createContext<UserContextValue | undefined>(undefined);
 
 /**
  * Provider component for user context
- * 
+ *
  * @param props - Provider configuration
  * @param props.children - Child components to render
  */
@@ -45,10 +53,10 @@ const Provider = ({ children }: UserContextProviderProps) => {
 
   // Fetch user data on mount if needed
   useEffect(() => {
-      (async () => {
-        const response = await getALMUser();
-        const fetchedUser = response?.user;
-      setUser(fetchedUser || {} as PrimeUser);
+    (async () => {
+      const response = await getALMUser();
+      const fetchedUser = response?.user;
+      setUser(fetchedUser || ({} as PrimeUser));
     })();
   }, []);
 
@@ -76,7 +84,7 @@ const Provider = ({ children }: UserContextProviderProps) => {
 
 /**
  * Hook to access user context
- * 
+ *
  * @throws Error if used outside of UserContextProvider
  * @returns User context value containing user state and setter
  */

@@ -21,9 +21,9 @@ jest.mock('../../../utils/global', () => ({
 }));
 
 jest.mock('../../../utils/translationService', () => ({
-  GetTranslation: jest.fn((key) => key),
+  GetTranslation: jest.fn(key => key),
   GetTranslationReplaced: jest.fn((key, values) => key),
-  getPreferredLocalizedMetadata: jest.fn((metadata) => metadata?.[0]?.name || ''),
+  getPreferredLocalizedMetadata: jest.fn(metadata => metadata?.[0]?.name || ''),
 }));
 
 // Mock ProgressBar component
@@ -64,9 +64,7 @@ const renderWithProviders = (component: React.ReactElement, deviceType = 'deskto
 
   return render(
     <IntlProvider locale="en" messages={{}}>
-      <DeviceTypeProvider>
-        {component}
-      </DeviceTypeProvider>
+      <DeviceTypeProvider>{component}</DeviceTypeProvider>
     </IntlProvider>
   );
 };
@@ -135,11 +133,7 @@ describe('TrainingMetadata', () => {
   describe('Due Date - Desktop', () => {
     it('should render due date on desktop', () => {
       renderWithProviders(
-        <TrainingMetadata
-          enrollment={mockEnrollment}
-          dueDate={mockDueDate}
-          name="Test Course"
-        />,
+        <TrainingMetadata enrollment={mockEnrollment} dueDate={mockDueDate} name="Test Course" />,
         'desktop'
       );
 
@@ -148,11 +142,7 @@ describe('TrainingMetadata', () => {
 
     it('should render due date label with automation id', () => {
       const { container } = renderWithProviders(
-        <TrainingMetadata
-          enrollment={mockEnrollment}
-          dueDate={mockDueDate}
-          name="Test Course"
-        />,
+        <TrainingMetadata enrollment={mockEnrollment} dueDate={mockDueDate} name="Test Course" />,
         'desktop'
       );
 
@@ -163,11 +153,7 @@ describe('TrainingMetadata', () => {
 
     it('should render colon separator with aria-hidden', () => {
       const { container } = renderWithProviders(
-        <TrainingMetadata
-          enrollment={mockEnrollment}
-          dueDate={mockDueDate}
-          name="Test Course"
-        />,
+        <TrainingMetadata enrollment={mockEnrollment} dueDate={mockDueDate} name="Test Course" />,
         'desktop'
       );
 
@@ -178,11 +164,7 @@ describe('TrainingMetadata', () => {
 
     it('should render due date with title attribute', () => {
       renderWithProviders(
-        <TrainingMetadata
-          enrollment={mockEnrollment}
-          dueDate={mockDueDate}
-          name="Test Course"
-        />,
+        <TrainingMetadata enrollment={mockEnrollment} dueDate={mockDueDate} name="Test Course" />,
         'desktop'
       );
 
@@ -212,11 +194,7 @@ describe('TrainingMetadata', () => {
   describe('Due Date - Tablet', () => {
     it('should render due date on tablet', () => {
       renderWithProviders(
-        <TrainingMetadata
-          enrollment={mockEnrollment}
-          dueDate={mockDueDate}
-          name="Test Course"
-        />,
+        <TrainingMetadata enrollment={mockEnrollment} dueDate={mockDueDate} name="Test Course" />,
         'tablet'
       );
 
@@ -247,11 +225,7 @@ describe('TrainingMetadata', () => {
   describe('Due Date - Mobile', () => {
     it('should render due date on mobile when value is present', () => {
       renderWithProviders(
-        <TrainingMetadata
-          enrollment={mockEnrollment}
-          dueDate={mockDueDate}
-          name="Test Course"
-        />,
+        <TrainingMetadata enrollment={mockEnrollment} dueDate={mockDueDate} name="Test Course" />,
         'mobile'
       );
 
@@ -287,7 +261,7 @@ describe('TrainingMetadata', () => {
       // Container is rendered on desktop even without dueDate
       const dueDateContainer = container.querySelector('.dueDateContainer');
       expect(dueDateContainer).toBeInTheDocument();
-      
+
       // But the label and value should not be present
       const dueDateLabel = container.querySelector('.dueDateLabel');
       expect(dueDateLabel).not.toBeInTheDocument();
@@ -295,11 +269,7 @@ describe('TrainingMetadata', () => {
 
     it('should render with all props', () => {
       const { container } = renderWithProviders(
-        <TrainingMetadata
-          enrollment={mockEnrollment}
-          dueDate={mockDueDate}
-          name="Test Course"
-        />,
+        <TrainingMetadata enrollment={mockEnrollment} dueDate={mockDueDate} name="Test Course" />,
         'desktop'
       );
 
@@ -339,11 +309,7 @@ describe('TrainingMetadata', () => {
       };
 
       renderWithProviders(
-        <TrainingMetadata
-          enrollment={mockEnrollment}
-          dueDate={longDueDate}
-          name="Test Course"
-        />,
+        <TrainingMetadata enrollment={mockEnrollment} dueDate={longDueDate} name="Test Course" />,
         'desktop'
       );
 
@@ -361,11 +327,7 @@ describe('TrainingMetadata', () => {
 
     it('should render due date container with correct class', () => {
       const { container } = renderWithProviders(
-        <TrainingMetadata
-          enrollment={mockEnrollment}
-          dueDate={mockDueDate}
-          name="Test Course"
-        />,
+        <TrainingMetadata enrollment={mockEnrollment} dueDate={mockDueDate} name="Test Course" />,
         'desktop'
       );
 
@@ -374,4 +336,3 @@ describe('TrainingMetadata', () => {
     });
   });
 });
-

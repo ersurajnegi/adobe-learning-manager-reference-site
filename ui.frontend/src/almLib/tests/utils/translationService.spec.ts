@@ -286,12 +286,12 @@ describe('translationService', () => {
         },
       ];
       SetupAccountTerminologies(accountTerminologies);
-      
+
       const translations = {
         'with.terminology': 'Welcome to || COURSE || {{name}}',
       };
       SetupTranslations(JSON.stringify(translations));
-      
+
       const result = GetTranslationReplaced('with.terminology', 'Test', true);
       expect(result).toContain('Training');
       expect(result).toContain('Test');
@@ -306,56 +306,44 @@ describe('translationService', () => {
     });
 
     it('should interpolate template with string params', () => {
-      const result = GetTranslationForStrings(
-        'template.basic',
-        translationsString,
-        { name: 'Alice' }
-      );
+      const result = GetTranslationForStrings('template.basic', translationsString, {
+        name: 'Alice',
+      });
       expect(result).toBe('Hello Alice!');
     });
 
     it('should interpolate template with multiple params', () => {
-      const result = GetTranslationForStrings(
-        'template.complex',
-        translationsString,
-        { user: 'Bob', count: 10, price: 99.99 }
-      );
+      const result = GetTranslationForStrings('template.complex', translationsString, {
+        user: 'Bob',
+        count: 10,
+        price: 99.99,
+      });
       expect(result).toBe('User Bob has 10 items worth $99.99');
     });
 
     it('should interpolate template with boolean params', () => {
-      const result = GetTranslationForStrings(
-        'template.boolean',
-        translationsString,
-        { isActive: true }
-      );
+      const result = GetTranslationForStrings('template.boolean', translationsString, {
+        isActive: true,
+      });
       expect(result).toBe('Active: true');
     });
 
     it('should interpolate template with number params', () => {
-      const result = GetTranslationForStrings(
-        'template.complex',
-        translationsString,
-        { user: 'Charlie', count: 0, price: 0 }
-      );
+      const result = GetTranslationForStrings('template.complex', translationsString, {
+        user: 'Charlie',
+        count: 0,
+        price: 0,
+      });
       expect(result).toBe('User Charlie has 0 items worth $0');
     });
 
     it('should return empty string for non-existent key', () => {
-      const result = GetTranslationForStrings(
-        'non.existent',
-        translationsString,
-        {}
-      );
+      const result = GetTranslationForStrings('non.existent', translationsString, {});
       expect(result).toBe('');
     });
 
     it('should handle empty params object', () => {
-      const result = GetTranslationForStrings(
-        'template.basic',
-        translationsString,
-        {}
-      );
+      const result = GetTranslationForStrings('template.basic', translationsString, {});
       // When params is empty, template variables are not replaced (ReferenceError caught)
       // The function returns the template as-is or handles the error gracefully
       expect(result).toBe('Hello !');
@@ -531,17 +519,13 @@ describe('translationService', () => {
     });
 
     it('should replace multiple terminologies', () => {
-      const result = ReplaceAccountTerminology(
-        '|| COURSE || and || LEARNING_PATH ||'
-      );
+      const result = ReplaceAccountTerminology('|| COURSE || and || LEARNING_PATH ||');
       expect(result).toContain('Training');
       expect(result).toContain('Journey');
     });
 
     it('should replace mixed singular and plural', () => {
-      const result = ReplaceAccountTerminology(
-        'One || COURSE || or many ||| COURSE |||'
-      );
+      const result = ReplaceAccountTerminology('One || COURSE || or many ||| COURSE |||');
       expect(result).toContain('Training');
       expect(result).toContain('Trainings');
     });
@@ -837,9 +821,11 @@ describe('translationService', () => {
 
     beforeEach(() => {
       // Setup base translations
-      SetupTranslations(JSON.stringify({
-        'base.key': 'Base Value',
-      }));
+      SetupTranslations(
+        JSON.stringify({
+          'base.key': 'Base Value',
+        })
+      );
 
       // Setup account terminologies
       SetupAccountTerminologies();
@@ -1047,9 +1033,25 @@ describe('translationService', () => {
 
     it('should have all expected languages', () => {
       const expectedLanguages = [
-        'de', 'en', 'es', 'fr', 'hi', 'id', 'it', 'ja',
-        'ko', 'nb', 'nl', 'pl', 'pt', 'ru', 'sv', 'tr',
-        'zh', 'zz', 'ca',
+        'de',
+        'en',
+        'es',
+        'fr',
+        'hi',
+        'id',
+        'it',
+        'ja',
+        'ko',
+        'nb',
+        'nl',
+        'pl',
+        'pt',
+        'ru',
+        'sv',
+        'tr',
+        'zh',
+        'zz',
+        'ca',
       ];
       expectedLanguages.forEach(lang => {
         expect(availableLanguages).toContain(lang);
@@ -1080,7 +1082,7 @@ describe('translationService', () => {
       const translations = {
         'key.with.dots': 'Value',
         'key-with-dashes': 'Value',
-        'key_with_underscores': 'Value',
+        key_with_underscores: 'Value',
       };
       SetupTranslations(JSON.stringify(translations));
       expect(GetTranslation('key.with.dots')).toBe('Value');
@@ -1097,19 +1099,18 @@ describe('translationService', () => {
 
     it('should handle unicode characters in translations', () => {
       const translations = {
-        'unicode': '你好世界 🌍 Привет мир',
+        unicode: '你好世界 🌍 Привет мир',
       };
       SetupTranslations(JSON.stringify(translations));
       expect(GetTranslation('unicode')).toBe('你好世界 🌍 Привет мир');
     });
 
     it('should handle nested template strings', () => {
-      const result = interpolateTemplateAndMap(
-        '${outer} ${inner}',
-        { outer: '${nested}', inner: 'value' }
-      );
+      const result = interpolateTemplateAndMap('${outer} ${inner}', {
+        outer: '${nested}',
+        inner: 'value',
+      });
       expect(result).toBe('${nested} value');
     });
   });
 });
-

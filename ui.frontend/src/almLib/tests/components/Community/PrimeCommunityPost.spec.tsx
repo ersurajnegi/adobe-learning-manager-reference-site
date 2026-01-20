@@ -39,7 +39,10 @@ jest.mock('react-intl', () => {
 // Mock sub-components
 jest.mock('../../../components/Community/PrimeCommunityObjectHeader', () => ({
   PrimeCommunityObjectHeader: ({ updateObjectHandler }: any) => (
-    <div data-testid="object-header" onClick={() => updateObjectHandler?.('updated text', 'DISCUSSION', null, false, null)}>
+    <div
+      data-testid="object-header"
+      onClick={() => updateObjectHandler?.('updated text', 'DISCUSSION', null, false, null)}
+    >
       Header
     </div>
   ),
@@ -82,18 +85,19 @@ jest.mock('../../../components/Community/PrimeCommunityObjectActions', () => ({
 jest.mock('../../../components/Community/PrimeCommunityObjectInput', () => {
   const React = jest.requireActual('react');
   return {
-    PrimeCommunityObjectInput: React.forwardRef(({ primaryActionHandler, inputPlaceholder }: any, ref) => (
-      <div data-testid="object-input">
-        <input
-          data-testid="comment-input"
-          placeholder={inputPlaceholder}
-          onChange={(e) => {}}
-        />
-        <button data-testid="save-comment-button" onClick={() => primaryActionHandler?.('New comment')}>
-          Save
-        </button>
-      </div>
-    )),
+    PrimeCommunityObjectInput: React.forwardRef(
+      ({ primaryActionHandler, inputPlaceholder }: any, ref) => (
+        <div data-testid="object-input">
+          <input data-testid="comment-input" placeholder={inputPlaceholder} onChange={e => {}} />
+          <button
+            data-testid="save-comment-button"
+            onClick={() => primaryActionHandler?.('New comment')}
+          >
+            Save
+          </button>
+        </div>
+      )
+    ),
   };
 });
 
@@ -121,7 +125,8 @@ const defaultMessages = {
   'alm.community.post.hideComments': 'Hide Comments',
   'alm.community.post.commentHere': 'Comment here',
   'alm.community.postPublished.label': 'Post Published',
-  'alm.community.postPublished.successMessage': 'Your post has been published. It may take some time to appear on the board.',
+  'alm.community.postPublished.successMessage':
+    'Your post has been published. It may take some time to appear on the board.',
   'alm.community.ok.label': 'Ok',
 };
 
@@ -315,7 +320,7 @@ describe('PrimeCommunityPost', () => {
       renderComponent();
       const viewButton = screen.getByTestId('view-comments-button');
       fireEvent.click(viewButton);
-      
+
       await Promise.resolve();
       expect(screen.queryByTestId('comments-section')).toBeTruthy();
     });
@@ -324,7 +329,7 @@ describe('PrimeCommunityPost', () => {
       renderComponent();
       const header = screen.getByTestId('object-header');
       fireEvent.click(header);
-      
+
       expect(mockPatchPost).toHaveBeenCalled();
     });
 
@@ -332,7 +337,7 @@ describe('PrimeCommunityPost', () => {
       renderComponent();
       const body = screen.getByTestId('object-body');
       fireEvent.click(body);
-      
+
       expect(mockSubmitPollVote).toHaveBeenCalledWith('post123', 1);
     });
 
@@ -340,7 +345,7 @@ describe('PrimeCommunityPost', () => {
       renderComponent();
       const viewButton = screen.getByTestId('view-comments-button');
       fireEvent.click(viewButton);
-      
+
       expect(mockFetchComments).toHaveBeenCalledWith('post123');
     });
 
@@ -348,7 +353,7 @@ describe('PrimeCommunityPost', () => {
       renderComponent();
       const upvoteButton = screen.getByTestId('upvote-button');
       const downvoteButton = screen.getByTestId('downvote-button');
-      
+
       expect(upvoteButton).toBeTruthy();
       expect(downvoteButton).toBeTruthy();
     });
@@ -357,7 +362,7 @@ describe('PrimeCommunityPost', () => {
       renderComponent();
       const saveButton = screen.getByTestId('save-comment-button');
       fireEvent.click(saveButton);
-      
+
       await Promise.resolve();
       expect(mockAddComment).toHaveBeenCalled();
     });
@@ -383,7 +388,7 @@ describe('PrimeCommunityPost', () => {
       renderComponent();
       const upvoteButton = screen.getByTestId('upvote-button');
       fireEvent.click(upvoteButton);
-      
+
       expect(mockVotePost).toHaveBeenCalledWith('post123', UP);
     });
 
@@ -391,17 +396,17 @@ describe('PrimeCommunityPost', () => {
       renderComponent({ post: mockPostUpvoted });
       const upvoteButton = screen.getByTestId('upvote-button');
       fireEvent.click(upvoteButton);
-      
+
       expect(mockDeletePostVote).toHaveBeenCalledWith('post123', UP);
     });
 
     it('should increment upvote count after upvoting', () => {
       renderComponent();
       expect(screen.queryByText(/Upvote \(10\)/)).toBeTruthy();
-      
+
       const upvoteButton = screen.getByTestId('upvote-button');
       fireEvent.click(upvoteButton);
-      
+
       // Count increases by 1
       expect(screen.queryByText(/Upvote \(11\)/)).toBeTruthy();
     });
@@ -409,10 +414,10 @@ describe('PrimeCommunityPost', () => {
     it('should decrement upvote count after removing upvote', () => {
       renderComponent({ post: mockPostUpvoted });
       expect(screen.queryByText(/Upvote \(10\)/)).toBeTruthy();
-      
+
       const upvoteButton = screen.getByTestId('upvote-button');
       fireEvent.click(upvoteButton);
-      
+
       // Count decreases by 1
       expect(screen.queryByText(/Upvote \(9\)/)).toBeTruthy();
     });
@@ -420,20 +425,20 @@ describe('PrimeCommunityPost', () => {
     it('should toggle myUpVoteStatus on click', () => {
       renderComponent();
       expect(screen.queryByText(/Upvote.*✓/)).toBeFalsy();
-      
+
       const upvoteButton = screen.getByTestId('upvote-button');
       fireEvent.click(upvoteButton);
-      
+
       expect(screen.queryByText(/Upvote.*✓/)).toBeTruthy();
     });
 
     it('should remove downvote when upvoting if downvoted', () => {
       renderComponent({ post: mockPostDownvoted });
       expect(screen.queryByText(/Downvote.*✓/)).toBeTruthy();
-      
+
       const upvoteButton = screen.getByTestId('upvote-button');
       fireEvent.click(upvoteButton);
-      
+
       expect(screen.queryByText(/Downvote.*✓/)).toBeFalsy();
       expect(screen.queryByText(/Upvote.*✓/)).toBeTruthy();
     });
@@ -441,10 +446,10 @@ describe('PrimeCommunityPost', () => {
     it('should update both vote counts when switching from downvote', () => {
       renderComponent({ post: mockPostDownvoted });
       expect(screen.queryByText(/Downvote \(5\)/)).toBeTruthy();
-      
+
       const upvoteButton = screen.getByTestId('upvote-button');
       fireEvent.click(upvoteButton);
-      
+
       expect(screen.queryByText(/Upvote \(11\)/)).toBeTruthy();
       expect(screen.queryByText(/Downvote \(4\)/)).toBeTruthy();
     });
@@ -453,18 +458,18 @@ describe('PrimeCommunityPost', () => {
       renderComponent();
       const upvoteButton = screen.getByTestId('upvote-button');
       fireEvent.click(upvoteButton);
-      
+
       expect(mockVotePost).toHaveBeenCalledWith('post123', UP);
     });
 
     it('should handle rapid upvote clicks', () => {
       renderComponent();
       const upvoteButton = screen.getByTestId('upvote-button');
-      
+
       fireEvent.click(upvoteButton);
       fireEvent.click(upvoteButton);
       fireEvent.click(upvoteButton);
-      
+
       expect(mockVotePost).toHaveBeenCalledTimes(2);
       expect(mockDeletePostVote).toHaveBeenCalledTimes(1);
     });
@@ -502,7 +507,7 @@ describe('PrimeCommunityPost', () => {
       renderComponent();
       const downvoteButton = screen.getByTestId('downvote-button');
       fireEvent.click(downvoteButton);
-      
+
       expect(mockVotePost).toHaveBeenCalledWith('post123', DOWN);
     });
 
@@ -510,47 +515,47 @@ describe('PrimeCommunityPost', () => {
       renderComponent({ post: mockPostDownvoted });
       const downvoteButton = screen.getByTestId('downvote-button');
       fireEvent.click(downvoteButton);
-      
+
       expect(mockDeletePostVote).toHaveBeenCalledWith('post123', DOWN);
     });
 
     it('should increment downvote count after downvoting', () => {
       renderComponent();
       expect(screen.queryByText(/Downvote \(5\)/)).toBeTruthy();
-      
+
       const downvoteButton = screen.getByTestId('downvote-button');
       fireEvent.click(downvoteButton);
-      
+
       expect(screen.queryByText(/Downvote \(6\)/)).toBeTruthy();
     });
 
     it('should decrement downvote count after removing downvote', () => {
       renderComponent({ post: mockPostDownvoted });
       expect(screen.queryByText(/Downvote \(5\)/)).toBeTruthy();
-      
+
       const downvoteButton = screen.getByTestId('downvote-button');
       fireEvent.click(downvoteButton);
-      
+
       expect(screen.queryByText(/Downvote \(4\)/)).toBeTruthy();
     });
 
     it('should toggle myDownVoteStatus on click', () => {
       renderComponent();
       expect(screen.queryByText(/Downvote.*✓/)).toBeFalsy();
-      
+
       const downvoteButton = screen.getByTestId('downvote-button');
       fireEvent.click(downvoteButton);
-      
+
       expect(screen.queryByText(/Downvote.*✓/)).toBeTruthy();
     });
 
     it('should remove upvote when downvoting if upvoted', () => {
       renderComponent({ post: mockPostUpvoted });
       expect(screen.queryByText(/Upvote.*✓/)).toBeTruthy();
-      
+
       const downvoteButton = screen.getByTestId('downvote-button');
       fireEvent.click(downvoteButton);
-      
+
       expect(screen.queryByText(/Upvote.*✓/)).toBeFalsy();
       expect(screen.queryByText(/Downvote.*✓/)).toBeTruthy();
     });
@@ -558,10 +563,10 @@ describe('PrimeCommunityPost', () => {
     it('should update both vote counts when switching from upvote', () => {
       renderComponent({ post: mockPostUpvoted });
       expect(screen.queryByText(/Upvote \(10\)/)).toBeTruthy();
-      
+
       const downvoteButton = screen.getByTestId('downvote-button');
       fireEvent.click(downvoteButton);
-      
+
       expect(screen.queryByText(/Upvote \(9\)/)).toBeTruthy();
       expect(screen.queryByText(/Downvote \(6\)/)).toBeTruthy();
     });
@@ -570,18 +575,18 @@ describe('PrimeCommunityPost', () => {
       renderComponent();
       const downvoteButton = screen.getByTestId('downvote-button');
       fireEvent.click(downvoteButton);
-      
+
       expect(mockVotePost).toHaveBeenCalledWith('post123', DOWN);
     });
 
     it('should handle rapid downvote clicks', () => {
       renderComponent();
       const downvoteButton = screen.getByTestId('downvote-button');
-      
+
       fireEvent.click(downvoteButton);
       fireEvent.click(downvoteButton);
       fireEvent.click(downvoteButton);
-      
+
       expect(mockVotePost).toHaveBeenCalledTimes(2);
       expect(mockDeletePostVote).toHaveBeenCalledTimes(1);
     });
@@ -603,10 +608,10 @@ describe('PrimeCommunityPost', () => {
     it('upvoting should cancel existing downvote', () => {
       renderComponent({ post: mockPostDownvoted });
       expect(screen.queryByText(/Downvote.*✓/)).toBeTruthy();
-      
+
       const upvoteButton = screen.getByTestId('upvote-button');
       fireEvent.click(upvoteButton);
-      
+
       expect(screen.queryByText(/Downvote.*✓/)).toBeFalsy();
       expect(screen.queryByText(/Upvote.*✓/)).toBeTruthy();
     });
@@ -614,10 +619,10 @@ describe('PrimeCommunityPost', () => {
     it('downvoting should cancel existing upvote', () => {
       renderComponent({ post: mockPostUpvoted });
       expect(screen.queryByText(/Upvote.*✓/)).toBeTruthy();
-      
+
       const downvoteButton = screen.getByTestId('downvote-button');
       fireEvent.click(downvoteButton);
-      
+
       expect(screen.queryByText(/Upvote.*✓/)).toBeFalsy();
       expect(screen.queryByText(/Downvote.*✓/)).toBeTruthy();
     });
@@ -626,11 +631,11 @@ describe('PrimeCommunityPost', () => {
       renderComponent();
       const upvoteButton = screen.getByTestId('upvote-button');
       const downvoteButton = screen.getByTestId('downvote-button');
-      
+
       fireEvent.click(upvoteButton);
       expect(screen.queryByText(/Upvote.*✓/)).toBeTruthy();
       expect(screen.queryByText(/Downvote.*✓/)).toBeFalsy();
-      
+
       fireEvent.click(downvoteButton);
       expect(screen.queryByText(/Upvote.*✓/)).toBeFalsy();
       expect(screen.queryByText(/Downvote.*✓/)).toBeTruthy();
@@ -640,11 +645,11 @@ describe('PrimeCommunityPost', () => {
       renderComponent();
       const upvoteButton = screen.getByTestId('upvote-button');
       const downvoteButton = screen.getByTestId('downvote-button');
-      
+
       fireEvent.click(upvoteButton);
       expect(screen.queryByText(/Upvote \(11\)/)).toBeTruthy();
       expect(screen.queryByText(/Downvote \(5\)/)).toBeTruthy();
-      
+
       fireEvent.click(downvoteButton);
       expect(screen.queryByText(/Upvote \(10\)/)).toBeTruthy();
       expect(screen.queryByText(/Downvote \(6\)/)).toBeTruthy();
@@ -654,7 +659,7 @@ describe('PrimeCommunityPost', () => {
       renderComponent();
       const upvoteButton = screen.getByTestId('upvote-button');
       fireEvent.click(upvoteButton);
-      
+
       expect(mockVotePost).toHaveBeenCalledWith('post123', UP);
     });
 
@@ -662,7 +667,7 @@ describe('PrimeCommunityPost', () => {
       renderComponent();
       const upvoteButton = screen.getByTestId('upvote-button');
       fireEvent.click(upvoteButton);
-      
+
       expect(mockVotePost).toHaveBeenCalledWith('post123', UP);
     });
 
@@ -670,7 +675,7 @@ describe('PrimeCommunityPost', () => {
       renderComponent();
       const downvoteButton = screen.getByTestId('downvote-button');
       fireEvent.click(downvoteButton);
-      
+
       expect(mockVotePost).toHaveBeenCalledWith('post123', DOWN);
     });
 
@@ -678,7 +683,7 @@ describe('PrimeCommunityPost', () => {
       renderComponent({ post: mockPostUpvoted });
       const upvoteButton = screen.getByTestId('upvote-button');
       fireEvent.click(upvoteButton);
-      
+
       expect(mockDeletePostVote).toHaveBeenCalledWith('post123', UP);
     });
 
@@ -686,10 +691,10 @@ describe('PrimeCommunityPost', () => {
       renderComponent();
       const upvoteButton = screen.getByTestId('upvote-button');
       const downvoteButton = screen.getByTestId('downvote-button');
-      
+
       fireEvent.click(upvoteButton);
       expect(mockVotePost).toHaveBeenCalledWith(expect.anything(), UP);
-      
+
       fireEvent.click(downvoteButton);
       expect(mockVotePost).toHaveBeenCalledWith(expect.anything(), DOWN);
     });
@@ -699,10 +704,10 @@ describe('PrimeCommunityPost', () => {
     it('should show comments when button clicked and count > 0', async () => {
       renderComponent();
       expect(screen.queryByTestId('comments-section')).toBeFalsy();
-      
+
       const viewButton = screen.getByTestId('view-comments-button');
       fireEvent.click(viewButton);
-      
+
       await Promise.resolve();
       expect(screen.queryByTestId('comments-section')).toBeTruthy();
     });
@@ -710,11 +715,11 @@ describe('PrimeCommunityPost', () => {
     it('should hide comments when button clicked and showing', async () => {
       renderComponent();
       const viewButton = screen.getByTestId('view-comments-button');
-      
+
       fireEvent.click(viewButton);
       await Promise.resolve();
       expect(screen.queryByTestId('comments-section')).toBeTruthy();
-      
+
       fireEvent.click(viewButton);
       expect(screen.queryByTestId('comments-section')).toBeFalsy();
     });
@@ -723,18 +728,18 @@ describe('PrimeCommunityPost', () => {
       renderComponent({ post: mockPostNoComments });
       const viewButton = screen.getByTestId('view-comments-button');
       fireEvent.click(viewButton);
-      
+
       expect(screen.queryByTestId('comments-section')).toBeFalsy();
     });
 
     it('should toggle showComments state', async () => {
       renderComponent();
       const viewButton = screen.getByTestId('view-comments-button');
-      
+
       fireEvent.click(viewButton);
       await Promise.resolve();
       expect(screen.queryByTestId('comments-section')).toBeTruthy();
-      
+
       fireEvent.click(viewButton);
       expect(screen.queryByTestId('comments-section')).toBeFalsy();
     });
@@ -742,10 +747,10 @@ describe('PrimeCommunityPost', () => {
     it('should update button label on toggle', async () => {
       renderComponent();
       expect(screen.queryByText(/Show Comments/)).toBeTruthy();
-      
+
       const viewButton = screen.getByTestId('view-comments-button');
       fireEvent.click(viewButton);
-      
+
       await Promise.resolve();
       expect(screen.queryByText(/Hide Comments/)).toBeTruthy();
     });
@@ -759,7 +764,7 @@ describe('PrimeCommunityPost', () => {
       renderComponent();
       const viewButton = screen.getByTestId('view-comments-button');
       fireEvent.click(viewButton);
-      
+
       await Promise.resolve();
       expect(screen.queryByText(/Hide Comments/)).toBeTruthy();
     });
@@ -767,11 +772,11 @@ describe('PrimeCommunityPost', () => {
     it('should revert to Show Comments when hiding', async () => {
       renderComponent();
       const viewButton = screen.getByTestId('view-comments-button');
-      
+
       fireEvent.click(viewButton);
       await Promise.resolve();
       fireEvent.click(viewButton);
-      
+
       expect(screen.queryByText(/Show Comments/)).toBeTruthy();
     });
 
@@ -784,7 +789,7 @@ describe('PrimeCommunityPost', () => {
       renderComponent();
       const viewButton = screen.getByTestId('view-comments-button');
       fireEvent.click(viewButton);
-      
+
       expect(mockFetchComments).toHaveBeenCalledWith('post123');
     });
 
@@ -792,7 +797,7 @@ describe('PrimeCommunityPost', () => {
       renderComponent();
       const viewButton = screen.getByTestId('view-comments-button');
       fireEvent.click(viewButton);
-      
+
       await Promise.resolve();
       expect(screen.queryByTestId('comments-section')).toBeTruthy();
     });
@@ -808,7 +813,7 @@ describe('PrimeCommunityPost', () => {
       renderComponent();
       const saveButton = screen.getByTestId('save-comment-button');
       fireEvent.click(saveButton);
-      
+
       await Promise.resolve();
       expect(mockAddComment).toHaveBeenCalledWith('post123', 'New comment');
     });
@@ -816,10 +821,10 @@ describe('PrimeCommunityPost', () => {
     it('should increment commentCount after adding', async () => {
       renderComponent();
       expect(screen.queryByText(/Show Comments \(3\)/)).toBeTruthy();
-      
+
       const saveButton = screen.getByTestId('save-comment-button');
       fireEvent.click(saveButton);
-      
+
       await Promise.resolve();
       expect(screen.queryByText(/Hide Comments \(4\)/)).toBeTruthy();
     });
@@ -828,7 +833,7 @@ describe('PrimeCommunityPost', () => {
       renderComponent();
       const saveButton = screen.getByTestId('save-comment-button');
       fireEvent.click(saveButton);
-      
+
       await Promise.resolve();
       expect(mockFetchComments).toHaveBeenCalledWith('post123');
     });
@@ -836,10 +841,10 @@ describe('PrimeCommunityPost', () => {
     it('should show comments section after adding', async () => {
       renderComponent();
       expect(screen.queryByTestId('comments-section')).toBeFalsy();
-      
+
       const saveButton = screen.getByTestId('save-comment-button');
       fireEvent.click(saveButton);
-      
+
       await Promise.resolve();
       expect(screen.queryByTestId('comments-section')).toBeTruthy();
     });
@@ -848,7 +853,7 @@ describe('PrimeCommunityPost', () => {
       renderComponent();
       const saveButton = screen.getByTestId('save-comment-button');
       fireEvent.click(saveButton);
-      
+
       await Promise.resolve();
       expect(mockAddComment).toHaveBeenCalledWith('post123', 'New comment');
     });
@@ -857,7 +862,7 @@ describe('PrimeCommunityPost', () => {
       renderComponent();
       const saveButton = screen.getByTestId('save-comment-button');
       fireEvent.click(saveButton);
-      
+
       await Promise.resolve();
       expect(screen.queryByText(/Hide Comments/)).toBeTruthy();
     });
@@ -866,7 +871,7 @@ describe('PrimeCommunityPost', () => {
       renderComponent();
       const saveButton = screen.getByTestId('save-comment-button');
       fireEvent.click(saveButton);
-      
+
       await Promise.resolve();
       expect(screen.queryByTestId('comments-section')).toBeTruthy();
     });
@@ -875,7 +880,7 @@ describe('PrimeCommunityPost', () => {
       renderComponent();
       const saveButton = screen.getByTestId('save-comment-button');
       fireEvent.click(saveButton);
-      
+
       await Promise.resolve();
       expect(mockAddComment).toHaveBeenCalled();
     });
@@ -883,11 +888,11 @@ describe('PrimeCommunityPost', () => {
     it('should maintain comment count accuracy', async () => {
       renderComponent();
       const saveButton = screen.getByTestId('save-comment-button');
-      
+
       fireEvent.click(saveButton);
       await Promise.resolve();
       expect(screen.queryByText(/Hide Comments \(4\)/)).toBeTruthy();
-      
+
       fireEvent.click(saveButton);
       await Promise.resolve();
       expect(screen.queryByText(/Hide Comments \(5\)/)).toBeTruthy();
@@ -896,10 +901,10 @@ describe('PrimeCommunityPost', () => {
     it('should handle multiple rapid comments', async () => {
       renderComponent();
       const saveButton = screen.getByTestId('save-comment-button');
-      
+
       fireEvent.click(saveButton);
       fireEvent.click(saveButton);
-      
+
       await Promise.resolve();
       expect(mockAddComment).toHaveBeenCalledTimes(2);
     });
@@ -910,13 +915,13 @@ describe('PrimeCommunityPost', () => {
       renderComponent();
       const viewButton = screen.getByTestId('view-comments-button');
       fireEvent.click(viewButton);
-      
+
       await Promise.resolve();
       expect(screen.queryByText(/\(3\)/)).toBeTruthy();
-      
+
       const deleteButton = screen.getByTestId('delete-comment-button');
       fireEvent.click(deleteButton);
-      
+
       expect(screen.queryByText(/\(2\)/)).toBeTruthy();
     });
 
@@ -924,7 +929,7 @@ describe('PrimeCommunityPost', () => {
       renderComponent();
       const viewButton = screen.getByTestId('view-comments-button');
       fireEvent.click(viewButton);
-      
+
       await Promise.resolve();
       const deleteButton = screen.getByTestId('delete-comment-button');
       expect(() => fireEvent.click(deleteButton)).not.toThrow();
@@ -934,11 +939,11 @@ describe('PrimeCommunityPost', () => {
       renderComponent();
       const viewButton = screen.getByTestId('view-comments-button');
       fireEvent.click(viewButton);
-      
+
       await Promise.resolve();
       const deleteButton = screen.getByTestId('delete-comment-button');
       fireEvent.click(deleteButton);
-      
+
       expect(screen.queryByText(/\(2\)/)).toBeTruthy();
     });
 
@@ -946,11 +951,11 @@ describe('PrimeCommunityPost', () => {
       renderComponent({ post: { ...mockPost, commentCount: 1 } });
       const viewButton = screen.getByTestId('view-comments-button');
       fireEvent.click(viewButton);
-      
+
       await Promise.resolve();
       const deleteButton = screen.getByTestId('delete-comment-button');
       fireEvent.click(deleteButton);
-      
+
       await Promise.resolve();
       expect(screen.queryByTestId('comments-section')).toBeFalsy();
     });
@@ -959,11 +964,11 @@ describe('PrimeCommunityPost', () => {
       renderComponent({ post: { ...mockPost, commentCount: 1 } });
       const viewButton = screen.getByTestId('view-comments-button');
       fireEvent.click(viewButton);
-      
+
       await Promise.resolve();
       const deleteButton = screen.getByTestId('delete-comment-button');
       fireEvent.click(deleteButton);
-      
+
       await Promise.resolve();
       expect(screen.queryByText(/Show Comments/)).toBeTruthy();
     });
@@ -972,11 +977,11 @@ describe('PrimeCommunityPost', () => {
       renderComponent({ post: { ...mockPost, commentCount: 1 } });
       const viewButton = screen.getByTestId('view-comments-button');
       fireEvent.click(viewButton);
-      
+
       await Promise.resolve();
       const deleteButton = screen.getByTestId('delete-comment-button');
       fireEvent.click(deleteButton);
-      
+
       await Promise.resolve();
       expect(screen.queryByTestId('comments-section')).toBeFalsy();
     });
@@ -985,13 +990,13 @@ describe('PrimeCommunityPost', () => {
       renderComponent();
       const viewButton = screen.getByTestId('view-comments-button');
       fireEvent.click(viewButton);
-      
+
       await Promise.resolve();
       const deleteButton = screen.getByTestId('delete-comment-button');
-      
+
       fireEvent.click(deleteButton);
       expect(screen.queryByText(/\(2\)/)).toBeTruthy();
-      
+
       fireEvent.click(deleteButton);
       expect(screen.queryByText(/\(1\)/)).toBeTruthy();
     });
@@ -1000,7 +1005,7 @@ describe('PrimeCommunityPost', () => {
       renderComponent({ post: mockPostNoComments });
       const viewButton = screen.getByTestId('view-comments-button');
       fireEvent.click(viewButton);
-      
+
       // Button click should not show comments when count is 0
       expect(screen.queryByTestId('comments-section')).toBeFalsy();
     });
@@ -1011,7 +1016,7 @@ describe('PrimeCommunityPost', () => {
       renderComponent();
       const header = screen.getByTestId('object-header');
       fireEvent.click(header);
-      
+
       expect(mockPatchPost).toHaveBeenCalledWith(
         'post123',
         'updated text',
@@ -1026,7 +1031,7 @@ describe('PrimeCommunityPost', () => {
       renderComponent();
       const header = screen.getByTestId('object-header');
       fireEvent.click(header);
-      
+
       // Just check that post.id is the first parameter
       expect(mockPatchPost).toHaveBeenCalled();
       expect(mockPatchPost.mock.calls[0][0]).toBe('post123');
@@ -1036,7 +1041,7 @@ describe('PrimeCommunityPost', () => {
       renderComponent();
       const header = screen.getByTestId('object-header');
       fireEvent.click(header);
-      
+
       await Promise.resolve();
       expect(mockAlmConfirmationAlert).toHaveBeenCalled();
     });
@@ -1045,7 +1050,7 @@ describe('PrimeCommunityPost', () => {
       renderComponent();
       const header = screen.getByTestId('object-header');
       fireEvent.click(header);
-      
+
       await Promise.resolve();
       expect(mockAlmConfirmationAlert).toHaveBeenCalledWith(
         'Post Published',
@@ -1060,7 +1065,7 @@ describe('PrimeCommunityPost', () => {
       renderComponent();
       const header = screen.getByTestId('object-header');
       fireEvent.click(header);
-      
+
       await Promise.resolve();
       expect(mockPatchPost).toHaveBeenCalled();
     });
@@ -1069,7 +1074,7 @@ describe('PrimeCommunityPost', () => {
       renderComponent();
       const header = screen.getByTestId('object-header');
       fireEvent.click(header);
-      
+
       await Promise.resolve();
       const callbackArg = mockAlmConfirmationAlert.mock.calls[0][4];
       expect(typeof callbackArg).toBe('function');
@@ -1081,7 +1086,7 @@ describe('PrimeCommunityPost', () => {
       renderComponent();
       const body = screen.getByTestId('object-body');
       fireEvent.click(body);
-      
+
       expect(mockSubmitPollVote).toHaveBeenCalledWith('post123', 1);
     });
 
@@ -1089,7 +1094,7 @@ describe('PrimeCommunityPost', () => {
       renderComponent();
       const body = screen.getByTestId('object-body');
       fireEvent.click(body);
-      
+
       expect(mockSubmitPollVote).toHaveBeenCalledWith('post123', 1);
     });
 
@@ -1103,7 +1108,7 @@ describe('PrimeCommunityPost', () => {
       renderComponent();
       const body = screen.getByTestId('object-body');
       fireEvent.click(body);
-      
+
       expect(mockSubmitPollVote).toHaveBeenCalled();
     });
   });
@@ -1143,7 +1148,7 @@ describe('PrimeCommunityPost', () => {
       renderComponent();
       const viewButton = screen.getByTestId('view-comments-button');
       fireEvent.click(viewButton);
-      
+
       expect(mockFetchComments).toHaveBeenCalledWith('post123');
     });
 
@@ -1177,7 +1182,7 @@ describe('PrimeCommunityPost', () => {
       // Skipped: Component doesn't handle promise rejections from hooks
       mockVotePost.mockRejectedValueOnce(new Error('Vote failed'));
       renderComponent();
-      
+
       const upvoteButton = screen.getByTestId('upvote-button');
       expect(() => fireEvent.click(upvoteButton)).not.toThrow();
     });
@@ -1186,7 +1191,7 @@ describe('PrimeCommunityPost', () => {
       // Skipped: Component doesn't handle promise rejections from hooks
       mockDeletePostVote.mockRejectedValueOnce(new Error('Delete failed'));
       renderComponent({ post: mockPostUpvoted });
-      
+
       const upvoteButton = screen.getByTestId('upvote-button');
       expect(() => fireEvent.click(upvoteButton)).not.toThrow();
     });
@@ -1195,7 +1200,7 @@ describe('PrimeCommunityPost', () => {
       // Skipped: Component doesn't handle promise rejections from hooks
       mockAddComment.mockRejectedValueOnce(new Error('Add comment failed'));
       renderComponent();
-      
+
       const saveButton = screen.getByTestId('save-comment-button');
       expect(() => fireEvent.click(saveButton)).not.toThrow();
     });
@@ -1204,7 +1209,7 @@ describe('PrimeCommunityPost', () => {
       // Skipped: Component doesn't handle promise rejections from hooks
       mockPatchPost.mockRejectedValueOnce(new Error('Patch failed'));
       renderComponent();
-      
+
       const header = screen.getByTestId('object-header');
       expect(() => fireEvent.click(header)).not.toThrow();
     });
@@ -1215,7 +1220,7 @@ describe('PrimeCommunityPost', () => {
         throw new Error('Submit poll failed');
       });
       renderComponent();
-      
+
       const body = screen.getByTestId('object-body');
       expect(() => fireEvent.click(body)).toThrow();
     });
@@ -1224,7 +1229,7 @@ describe('PrimeCommunityPost', () => {
       // Skipped: Component doesn't handle promise rejections from hooks
       mockFetchComments.mockRejectedValueOnce(new Error('Fetch failed'));
       renderComponent();
-      
+
       const viewButton = screen.getByTestId('view-comments-button');
       expect(() => fireEvent.click(viewButton)).not.toThrow();
     });
@@ -1239,13 +1244,12 @@ describe('PrimeCommunityPost', () => {
       renderComponent();
       const upvoteButton = screen.getByTestId('upvote-button');
       const downvoteButton = screen.getByTestId('downvote-button');
-      
+
       fireEvent.click(upvoteButton);
       fireEvent.click(downvoteButton);
       fireEvent.click(upvoteButton);
-      
+
       expect(mockVotePost).toHaveBeenCalledTimes(3);
     });
   });
 });
-

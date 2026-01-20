@@ -15,10 +15,10 @@ import '@testing-library/jest-dom/extend-expect';
 
 // Mock dependencies BEFORE imports to prevent circular dependency issues
 jest.mock('../../../utils/global', () => ({
-  getALMConfig: jest.fn(() => ({ 
-    primeApiURL: 'https://test.api.com/primeapi/v2', 
+  getALMConfig: jest.fn(() => ({
+    primeApiURL: 'https://test.api.com/primeapi/v2',
     locale: 'en-US',
-    almBaseURL: 'https://example.com'
+    almBaseURL: 'https://example.com',
   })),
   getALMObject: jest.fn(() => ({ storage: { getItem: jest.fn(), setItem: jest.fn() } })),
   getALMUser: jest.fn(),
@@ -26,7 +26,7 @@ jest.mock('../../../utils/global', () => ({
 }));
 
 jest.mock('../../../utils/translationService', () => ({
-  GetTranslation: jest.fn((key) => key),
+  GetTranslation: jest.fn(key => key),
   getPreferredLocalizedMetadata: jest.fn(),
 }));
 
@@ -75,11 +75,11 @@ describe('PrimeAnnouncementContainer', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    
+
     // Setup mocks
     const { getALMConfig, getAuthKey } = require('../../../utils/global');
     const { modifyTimeDDMMYY } = require('../../../utils/dateTime');
-    
+
     (getALMConfig as jest.Mock).mockReturnValue({
       almBaseURL: 'https://example.com',
     });
@@ -92,7 +92,7 @@ describe('PrimeAnnouncementContainer', () => {
       'alm.announcement.descriptionText': '{desc}',
       'alm.text.sentOn': 'Sent On ',
     };
-    
+
     return render(
       <IntlProvider locale="en-US" messages={messages}>
         <PrimeAnnouncementContainer {...defaultProps} {...props} />
@@ -198,7 +198,7 @@ describe('PrimeAnnouncementContainer', () => {
           contentType: 'TEXT',
         },
       };
-      
+
       const { container } = renderComponent({ notifications: textNotification });
       const iframe = container.querySelector('iframe');
       expect(iframe).toBeNull();
@@ -238,7 +238,7 @@ describe('PrimeAnnouncementContainer', () => {
           description: '',
         },
       };
-      
+
       const { container } = renderComponent({ notifications: emptyDescription });
       expect(container).toBeTruthy();
     });
@@ -251,7 +251,7 @@ describe('PrimeAnnouncementContainer', () => {
           description: 'A'.repeat(1000),
         },
       };
-      
+
       const { container } = renderComponent({ notifications: longDescription });
       expect(container).toBeTruthy();
     });
@@ -264,7 +264,7 @@ describe('PrimeAnnouncementContainer', () => {
           contentType: 'VIDEO',
         },
       };
-      
+
       expect(() => renderComponent({ notifications: videoNotification })).not.toThrow();
     });
 
@@ -280,7 +280,7 @@ describe('PrimeAnnouncementContainer', () => {
           contentType: 'TEXT',
         },
       };
-      
+
       expect(() => renderComponent({ notifications: textNotification })).not.toThrow();
     });
   });

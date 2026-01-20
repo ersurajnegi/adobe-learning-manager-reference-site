@@ -19,9 +19,9 @@ jest.mock('../../../utils/global', () => ({
 }));
 
 jest.mock('../../../utils/translationService', () => ({
-  GetTranslation: jest.fn((key) => key),
+  GetTranslation: jest.fn(key => key),
   GetTranslationReplaced: jest.fn((key, values) => key),
-  getPreferredLocalizedMetadata: jest.fn((metadata) => metadata?.[0]?.name || ''),
+  getPreferredLocalizedMetadata: jest.fn(metadata => metadata?.[0]?.name || ''),
 }));
 
 jest.mock('../../../utils/lo-utils', () => ({
@@ -39,7 +39,9 @@ import { COURSE, LEARNING_PROGRAM } from '../../../utils/constants';
 const mockGetTranslation = translationService.GetTranslation as jest.MockedFunction<
   typeof translationService.GetTranslation
 >;
-const mockCanAddSnippet = loUtils.canAddSnippet as jest.MockedFunction<typeof loUtils.canAddSnippet>;
+const mockCanAddSnippet = loUtils.canAddSnippet as jest.MockedFunction<
+  typeof loUtils.canAddSnippet
+>;
 
 describe('SnippetsList', () => {
   beforeEach(() => {
@@ -288,4 +290,3 @@ describe('SnippetsList', () => {
     expect(snippetContainers).toHaveLength(2);
   });
 });
-

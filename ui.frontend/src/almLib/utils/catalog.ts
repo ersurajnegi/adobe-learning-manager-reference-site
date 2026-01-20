@@ -116,7 +116,7 @@ export const isAttributeEnabled = (attribute: string) => {
 
 /**
  * Determines the appropriate filter parameters for learner state and alternate completion LO mode.
- * 
+ *
  * Logic:
  * 1. No completedViaAlternate selected -> filter.learnerState only (existing behavior)
  * 2. Only completedViaAlternate selected -> mode = ONLY::EXCLUDE_COMPLETED_OVERLAP
@@ -193,13 +193,14 @@ export async function getParamsForCatalogApi(
     }
     if (learnerState && isAttributeEnabled(catalogAttributes?.learnerState)) {
       const alternateCompletionParams = getAlternateCompletionLOParams(learnerState);
-      
+
       if (alternateCompletionParams.learnerStates.length > 0) {
         params['filter.learnerState'] = alternateCompletionParams.learnerStates;
       }
-      
+
       if (alternateCompletionParams.alternateCompletionMode) {
-        params['filter.alternateCompleteLo.mode'] = alternateCompletionParams.alternateCompletionMode;
+        params['filter.alternateCompleteLo.mode'] =
+          alternateCompletionParams.alternateCompletionMode;
       }
     }
     if (loFormat && isAttributeEnabled(catalogAttributes?.loFormat)) {

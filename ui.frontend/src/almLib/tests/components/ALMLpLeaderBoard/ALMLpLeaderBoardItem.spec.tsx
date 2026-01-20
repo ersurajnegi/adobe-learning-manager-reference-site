@@ -157,7 +157,9 @@ describe('ALMLeaderBoardItem', () => {
   describe('Data Attributes', () => {
     it('should have correct automationid for main container', () => {
       const { container } = renderComponent();
-      const element = container.querySelector('[data-automationid="leaderBoardDetailsOf-John Doe"]');
+      const element = container.querySelector(
+        '[data-automationid="leaderBoardDetailsOf-John Doe"]'
+      );
       expect(element).toBeTruthy();
     });
 
@@ -224,4 +226,3 @@ describe('ALMLeaderBoardItem', () => {
     });
   });
 });
-

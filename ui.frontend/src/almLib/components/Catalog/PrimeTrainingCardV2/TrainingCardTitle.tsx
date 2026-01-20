@@ -72,4 +72,3 @@ export const TrainingCardTitle: React.FC<TrainingCardTitleProps> = ({
 };
 
 export default TrainingCardTitle;
-

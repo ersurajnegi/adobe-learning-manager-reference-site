@@ -90,11 +90,11 @@ const renderComponent = (props: any = {}) => {
 describe('PrimeCommunityReplies', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    
+
     // Reset mockItems
     mockItems = [...mockRepliesData];
     mockHasMoreItems = true;
-    
+
     // Reset mock implementations
     mockPatchReply.mockResolvedValue(undefined);
   });
@@ -201,7 +201,7 @@ describe('PrimeCommunityReplies', () => {
       renderComponent();
       const loadMoreButton = screen.getByText('Show more replies');
       fireEvent.click(loadMoreButton);
-      
+
       expect(mockLoadMoreReplies).toHaveBeenCalled();
     });
 
@@ -220,11 +220,11 @@ describe('PrimeCommunityReplies', () => {
     it('should handle multiple loadMore clicks', () => {
       renderComponent();
       const loadMoreButton = screen.getByText('Show more replies');
-      
+
       fireEvent.click(loadMoreButton);
       fireEvent.click(loadMoreButton);
       fireEvent.click(loadMoreButton);
-      
+
       expect(mockLoadMoreReplies).toHaveBeenCalledTimes(3);
     });
 
@@ -249,7 +249,7 @@ describe('PrimeCommunityReplies', () => {
     it('should handle loadMoreReplies being called', () => {
       renderComponent();
       const loadMoreButton = screen.getByText('Show more replies');
-      
+
       expect(() => fireEvent.click(loadMoreButton)).not.toThrow();
     });
   });
@@ -258,22 +258,22 @@ describe('PrimeCommunityReplies', () => {
     it('should call props.deleteReplyHandler when deleteReplyHandler invoked', async () => {
       const mockDeleteHandler = jest.fn();
       renderComponent({ deleteReplyHandler: mockDeleteHandler });
-      
+
       const deleteButton = screen.getByTestId('delete-reply1');
-      
+
       await act(async () => {
         fireEvent.click(deleteButton);
         await Promise.resolve();
       });
-      
+
       expect(mockDeleteHandler).toHaveBeenCalled();
     });
 
     it('should not throw when deleteReplyHandler called without prop', async () => {
       renderComponent();
-      
+
       const deleteButton = screen.getByTestId('delete-reply1');
-      
+
       await expect(async () => {
         await act(async () => {
           fireEvent.click(deleteButton);
@@ -285,27 +285,27 @@ describe('PrimeCommunityReplies', () => {
     it('should check if deleteReplyHandler is a function', async () => {
       const mockDeleteHandler = jest.fn();
       renderComponent({ deleteReplyHandler: mockDeleteHandler });
-      
+
       const deleteButton = screen.getByTestId('delete-reply1');
-      
+
       await act(async () => {
         fireEvent.click(deleteButton);
         await Promise.resolve();
       });
-      
+
       expect(mockDeleteHandler).toHaveBeenCalled();
     });
 
     it('should call patchReply with correct parameters', async () => {
       renderComponent();
-      
+
       const updateButton = screen.getByTestId('update-reply1');
-      
+
       await act(async () => {
         fireEvent.click(updateButton);
         await Promise.resolve();
       });
-      
+
       expect(mockPatchReply).toHaveBeenCalledWith('reply1', 'Updated');
     });
 
@@ -323,28 +323,28 @@ describe('PrimeCommunityReplies', () => {
 
     it('should handle async updateReply', async () => {
       renderComponent();
-      
+
       const updateButton = screen.getByTestId('update-reply1');
-      
+
       await act(async () => {
         fireEvent.click(updateButton);
         await Promise.resolve();
       });
-      
+
       expect(mockPatchReply).toHaveBeenCalled();
     });
 
     it('should handle async deleteReplyHandler', async () => {
       const mockDeleteHandler = jest.fn().mockResolvedValue(undefined);
       renderComponent({ deleteReplyHandler: mockDeleteHandler });
-      
+
       const deleteButton = screen.getByTestId('delete-reply1');
-      
+
       await act(async () => {
         fireEvent.click(deleteButton);
         await Promise.resolve();
       });
-      
+
       expect(mockDeleteHandler).toHaveBeenCalled();
     });
   });
@@ -353,10 +353,10 @@ describe('PrimeCommunityReplies', () => {
     it('should render empty section when no replies', () => {
       mockItems = [];
       const { container } = renderComponent();
-      
+
       const section = container.querySelector('[class*="primeReplySection"]');
       expect(section).toBeTruthy();
-      
+
       const replies = screen.queryAllByTestId('community-reply');
       expect(replies.length).toBe(0);
     });
@@ -373,7 +373,7 @@ describe('PrimeCommunityReplies', () => {
 
     it('should handle items array with no matching parent.id', () => {
       mockItems = [{ id: 'reply7', parent: { id: 'comment3' }, content: 'Reply 7' }];
-      
+
       renderComponent();
       const replies = screen.queryAllByTestId('community-reply');
       expect(replies.length).toBe(0);
@@ -383,7 +383,7 @@ describe('PrimeCommunityReplies', () => {
       mockItems = [];
       mockHasMoreItems = true;
       renderComponent();
-      
+
       // Button should still show because hasMoreItems is true
       expect(screen.queryByText('Show more replies')).toBeTruthy();
     });
@@ -403,23 +403,23 @@ describe('PrimeCommunityReplies', () => {
     it('should handle undefined deleteReplyHandler prop', () => {
       renderComponent({ deleteReplyHandler: undefined });
       const deleteButton = screen.getByTestId('delete-reply1');
-      
+
       expect(() => fireEvent.click(deleteButton)).not.toThrow();
     });
 
     it('should handle non-function deleteReplyHandler prop', () => {
       renderComponent({ deleteReplyHandler: 'not a function' as any });
       const deleteButton = screen.getByTestId('delete-reply1');
-      
+
       expect(() => fireEvent.click(deleteButton)).not.toThrow();
     });
 
     it.skip('should handle patchReply rejection', async () => {
       mockPatchReply.mockRejectedValueOnce(new Error('Patch failed'));
       renderComponent();
-      
+
       const updateButton = screen.getByTestId('update-reply1');
-      
+
       await expect(async () => {
         await act(async () => {
           fireEvent.click(updateButton);
@@ -436,9 +436,8 @@ describe('PrimeCommunityReplies', () => {
         { parent: { id: 'comment1' }, content: 'No ID' } as any,
         { id: 'reply8', content: 'No parent' } as any,
       ];
-      
+
       expect(() => renderComponent()).not.toThrow();
     });
   });
 });
-

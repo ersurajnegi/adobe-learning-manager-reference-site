@@ -41,11 +41,7 @@ jest.mock('../../../utils/widgets/common', () => ({
 jest.mock('../../../components/Community/PrimeCommunityAddPostButton', () => ({
   PrimeCommunityAddPostButton: ({ savePostHandler, inMobileView }: any) => (
     <div data-testid={inMobileView ? 'mobile-button' : 'desktop-button'}>
-      <button
-        onClick={() =>
-          savePostHandler('test input', 'discussion', null, false, null)
-        }
-      >
+      <button onClick={() => savePostHandler('test input', 'discussion', null, false, null)}>
         {inMobileView ? 'Mobile Add Post' : 'Desktop Add Post'}
       </button>
     </div>
@@ -69,9 +65,7 @@ describe('PrimeCommunityAddPost', () => {
       addPost: mockAddPost,
     });
 
-    (alertHooks.useConfirmationAlert as jest.Mock).mockReturnValue([
-      mockAlmConfirmationAlert,
-    ]);
+    (alertHooks.useConfirmationAlert as jest.Mock).mockReturnValue([mockAlmConfirmationAlert]);
 
     mockAddPost.mockResolvedValue({ id: 'new-post-123' });
   });
@@ -309,9 +303,8 @@ describe('PrimeCommunityAddPost', () => {
     it('should handle different locales', () => {
       const messages = {
         'alm.community.postPublished.label': 'Publication publiée',
-        'alm.community.postPublished.successMessage':
-          'Votre publication a été publiée.',
-        'alm.community.ok.label': 'D\'accord',
+        'alm.community.postPublished.successMessage': 'Votre publication a été publiée.',
+        'alm.community.ok.label': "D'accord",
       };
 
       render(
@@ -326,7 +319,7 @@ describe('PrimeCommunityAddPost', () => {
       expect(mockAlmConfirmationAlert).toHaveBeenCalledWith(
         'Publication publiée',
         'Votre publication a été publiée.',
-        'D\'accord',
+        "D'accord",
         '',
         mockReloadPosts
       );
@@ -411,10 +404,10 @@ describe('PrimeCommunityAddPost', () => {
 
     it('should have different CSS classes for mobile and desktop', () => {
       const { container } = renderComponent();
-      
+
       const desktopSection = container.querySelector('.primeAddPostButtonDiv');
       const mobileSection = container.querySelector('.primeAddPostButtonMobile');
-      
+
       expect(desktopSection).toBeTruthy();
       expect(mobileSection).toBeTruthy();
     });
@@ -450,9 +443,9 @@ describe('PrimeCommunityAddPost', () => {
       const removeEventListenerSpy = jest.spyOn(document, 'removeEventListener');
 
       const { unmount, rerender } = renderComponent();
-      
+
       expect(addEventListenerSpy).toHaveBeenCalledTimes(1);
-      
+
       unmount();
       expect(removeEventListenerSpy).toHaveBeenCalledTimes(1);
 
@@ -517,4 +510,3 @@ describe('PrimeCommunityAddPost', () => {
     });
   });
 });
-

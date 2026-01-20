@@ -40,15 +40,32 @@ jest.mock('../../../utils/global', () => ({
 jest.mock('../../../components/Community/PrimeCommunityObjectOptions', () => ({
   __esModule: true,
   PrimeCommunityObjectOptions: (props: any) => {
-    const { toggleOptions, editHandler, deleteHandler, reportAbuseHandler, updateRightAnswerHandler } = props;
+    const {
+      toggleOptions,
+      editHandler,
+      deleteHandler,
+      reportAbuseHandler,
+      updateRightAnswerHandler,
+    } = props;
     return (
       <div data-testid="community-object-options">
-        <button data-testid="edit-button" onClick={editHandler}>Edit</button>
-        <button data-testid="delete-button" onClick={deleteHandler}>Delete</button>
-        <button data-testid="report-button" onClick={reportAbuseHandler}>Report</button>
-        <button data-testid="toggle-button" onClick={toggleOptions}>Toggle</button>
+        <button data-testid="edit-button" onClick={editHandler}>
+          Edit
+        </button>
+        <button data-testid="delete-button" onClick={deleteHandler}>
+          Delete
+        </button>
+        <button data-testid="report-button" onClick={reportAbuseHandler}>
+          Report
+        </button>
+        <button data-testid="toggle-button" onClick={toggleOptions}>
+          Toggle
+        </button>
         {updateRightAnswerHandler && typeof updateRightAnswerHandler === 'function' && (
-          <button data-testid="right-answer-button" onClick={() => updateRightAnswerHandler('answer:1')}>
+          <button
+            data-testid="right-answer-button"
+            onClick={() => updateRightAnswerHandler('answer:1')}
+          >
             Mark Right Answer
           </button>
         )}
@@ -72,7 +89,9 @@ jest.mock('../../../components/Community/PrimeCommunityAddPostDialogTrigger', ()
         >
           Save
         </button>
-        <button data-testid="close-dialog-button" onClick={closeDialogHandler}>Close</button>
+        <button data-testid="close-dialog-button" onClick={closeDialogHandler}>
+          Close
+        </button>
       </div>
     ) : null;
   },
@@ -391,7 +410,7 @@ describe('PrimeCommunityObjectHeader', () => {
           <PrimeCommunityObjectHeader type={POST} object={mockObject} />
         </IntlProvider>
       );
-      
+
       let dateElement = container.querySelector('.primePostDateCreated');
       expect(dateElement?.textContent).toContain('(en)');
 
@@ -414,7 +433,7 @@ describe('PrimeCommunityObjectHeader', () => {
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
       fireEvent.click(button);
-      
+
       expect(screen.queryByTestId('community-object-options')).toBeTruthy();
     });
 
@@ -424,10 +443,10 @@ describe('PrimeCommunityObjectHeader', () => {
         object: mockObject,
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-      
+
       fireEvent.click(button);
       expect(screen.queryByTestId('community-object-options')).toBeTruthy();
-      
+
       fireEvent.click(button);
       expect(screen.queryByTestId('community-object-options')).toBeFalsy();
     });
@@ -446,7 +465,7 @@ describe('PrimeCommunityObjectHeader', () => {
         object: mockObject,
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-      
+
       expect(screen.queryByTestId('community-object-options')).toBeFalsy();
       fireEvent.click(button);
       expect(screen.queryByTestId('community-object-options')).toBeTruthy();
@@ -461,9 +480,9 @@ describe('PrimeCommunityObjectHeader', () => {
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
       fireEvent.click(button);
-      
+
       expect(screen.queryByTestId('community-object-options')).toBeTruthy();
-      
+
       // Verify toggle button exists in options menu
       const toggleButton = screen.queryByTestId('toggle-button');
       expect(toggleButton).toBeTruthy();
@@ -483,7 +502,7 @@ describe('PrimeCommunityObjectHeader', () => {
         object: mockObject,
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-      
+
       for (let i = 0; i < 5; i++) {
         fireEvent.click(button);
         if (i % 2 === 0) {
@@ -513,7 +532,7 @@ describe('PrimeCommunityObjectHeader', () => {
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
       fireEvent.click(button);
-      
+
       expect(screen.queryByTestId('community-object-options')).toBeTruthy();
     });
 
@@ -524,7 +543,7 @@ describe('PrimeCommunityObjectHeader', () => {
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
       fireEvent.click(button);
-      
+
       expect(screen.queryByTestId('community-object-options')).toBeTruthy();
     });
 
@@ -535,7 +554,7 @@ describe('PrimeCommunityObjectHeader', () => {
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
       fireEvent.click(button);
-      
+
       expect(screen.queryByTestId('community-object-options')).toBeTruthy();
     });
 
@@ -548,7 +567,7 @@ describe('PrimeCommunityObjectHeader', () => {
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
       fireEvent.click(button);
-      
+
       expect(screen.queryByTestId('community-object-options')).toBeTruthy();
     });
 
@@ -559,7 +578,7 @@ describe('PrimeCommunityObjectHeader', () => {
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
       fireEvent.click(button);
-      
+
       const editButton = screen.getByTestId('edit-button');
       expect(editButton).toBeTruthy();
     });
@@ -571,7 +590,7 @@ describe('PrimeCommunityObjectHeader', () => {
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
       fireEvent.click(button);
-      
+
       const deleteButton = screen.getByTestId('delete-button');
       expect(deleteButton).toBeTruthy();
     });
@@ -583,7 +602,7 @@ describe('PrimeCommunityObjectHeader', () => {
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
       fireEvent.click(button);
-      
+
       const reportButton = screen.getByTestId('report-button');
       expect(reportButton).toBeTruthy();
     });
@@ -596,7 +615,7 @@ describe('PrimeCommunityObjectHeader', () => {
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
       fireEvent.click(button);
-      
+
       expect(screen.queryByTestId('community-object-options')).toBeTruthy();
     });
   });
@@ -609,16 +628,16 @@ describe('PrimeCommunityObjectHeader', () => {
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
       fireEvent.click(button);
-      
+
       const deleteButton = screen.getByTestId('delete-button');
       fireEvent.click(deleteButton);
-      
+
       expect(mockAlmConfirmationAlert).toHaveBeenCalled();
-      
+
       // Get the callback and execute it
       const confirmCallback = mockAlmConfirmationAlert.mock.calls[0][4];
       confirmCallback();
-      
+
       expect(mockDeletePostFromServer).toHaveBeenCalledWith('post:123');
     });
 
@@ -631,15 +650,15 @@ describe('PrimeCommunityObjectHeader', () => {
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
       fireEvent.click(button);
-      
+
       const deleteButton = screen.getByTestId('delete-button');
       fireEvent.click(deleteButton);
-      
+
       expect(mockAlmConfirmationAlert).toHaveBeenCalled();
-      
+
       const confirmCallback = mockAlmConfirmationAlert.mock.calls[0][4];
       confirmCallback();
-      
+
       expect(mockDeleteCommentFromServer).toHaveBeenCalledWith('post:123');
     });
 
@@ -652,15 +671,15 @@ describe('PrimeCommunityObjectHeader', () => {
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
       fireEvent.click(button);
-      
+
       const deleteButton = screen.getByTestId('delete-button');
       fireEvent.click(deleteButton);
-      
+
       expect(mockAlmConfirmationAlert).toHaveBeenCalled();
-      
+
       const confirmCallback = mockAlmConfirmationAlert.mock.calls[0][4];
       confirmCallback();
-      
+
       expect(mockDeleteReplyFromServer).toHaveBeenCalledWith('post:123');
     });
 
@@ -671,10 +690,10 @@ describe('PrimeCommunityObjectHeader', () => {
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
       fireEvent.click(button);
-      
+
       const deleteButton = screen.getByTestId('delete-button');
       fireEvent.click(deleteButton);
-      
+
       expect(mockAlmConfirmationAlert).toHaveBeenCalledWith(
         'Confirmation Required',
         'Are you sure you want to delete this post?',
@@ -691,10 +710,10 @@ describe('PrimeCommunityObjectHeader', () => {
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
       fireEvent.click(button);
-      
+
       const deleteButton = screen.getByTestId('delete-button');
       fireEvent.click(deleteButton);
-      
+
       expect(mockAlmConfirmationAlert).toHaveBeenCalledWith(
         expect.any(String),
         'Are you sure you want to delete this post?',
@@ -711,10 +730,10 @@ describe('PrimeCommunityObjectHeader', () => {
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
       fireEvent.click(button);
-      
+
       const deleteButton = screen.getByTestId('delete-button');
       fireEvent.click(deleteButton);
-      
+
       expect(mockAlmConfirmationAlert).toHaveBeenCalledWith(
         expect.any(String),
         'Are you sure you want to delete this comment?',
@@ -731,10 +750,10 @@ describe('PrimeCommunityObjectHeader', () => {
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
       fireEvent.click(button);
-      
+
       const deleteButton = screen.getByTestId('delete-button');
       fireEvent.click(deleteButton);
-      
+
       expect(mockAlmConfirmationAlert).toHaveBeenCalledWith(
         expect.any(String),
         'Are you sure you want to delete this reply?',
@@ -753,13 +772,13 @@ describe('PrimeCommunityObjectHeader', () => {
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
       fireEvent.click(button);
-      
+
       const deleteButton = screen.getByTestId('delete-button');
       fireEvent.click(deleteButton);
-      
+
       const confirmCallback = mockAlmConfirmationAlert.mock.calls[0][4];
       await confirmCallback();
-      
+
       expect(mockDeleteHandler).toHaveBeenCalled();
     });
 
@@ -772,13 +791,13 @@ describe('PrimeCommunityObjectHeader', () => {
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
       fireEvent.click(button);
-      
+
       const deleteButton = screen.getByTestId('delete-button');
       fireEvent.click(deleteButton);
-      
+
       const confirmCallback = mockAlmConfirmationAlert.mock.calls[0][4];
       await confirmCallback();
-      
+
       expect(mockDeleteHandler).toHaveBeenCalled();
     });
 
@@ -791,13 +810,13 @@ describe('PrimeCommunityObjectHeader', () => {
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
       fireEvent.click(button);
-      
+
       const deleteButton = screen.getByTestId('delete-button');
       fireEvent.click(deleteButton);
-      
+
       const confirmCallback = mockAlmConfirmationAlert.mock.calls[0][4];
       await confirmCallback();
-      
+
       expect(mockDeleteHandler).not.toHaveBeenCalled();
     });
 
@@ -808,27 +827,27 @@ describe('PrimeCommunityObjectHeader', () => {
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
       fireEvent.click(button);
-      
+
       const deleteButton = screen.getByTestId('delete-button');
       fireEvent.click(deleteButton);
-      
+
       // User cancels - callback not called
       expect(mockDeletePostFromServer).not.toHaveBeenCalled();
     });
 
     it('should handle delete errors', async () => {
       mockDeletePostFromServer.mockRejectedValueOnce(new Error('Delete failed'));
-      
+
       const { container } = renderComponent({
         type: POST,
         object: mockObject,
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
       fireEvent.click(button);
-      
+
       const deleteButton = screen.getByTestId('delete-button');
       fireEvent.click(deleteButton);
-      
+
       const confirmCallback = mockAlmConfirmationAlert.mock.calls[0][4];
       await expect(confirmCallback()).rejects.toThrow('Delete failed');
     });
@@ -842,15 +861,15 @@ describe('PrimeCommunityObjectHeader', () => {
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
       fireEvent.click(button);
-      
+
       const reportButton = screen.getByTestId('report-button');
       fireEvent.click(reportButton);
-      
+
       expect(mockAlmConfirmationAlert).toHaveBeenCalled();
-      
+
       const confirmCallback = mockAlmConfirmationAlert.mock.calls[0][4];
       confirmCallback();
-      
+
       expect(mockReportPostAbuse).toHaveBeenCalledWith('post:123');
     });
 
@@ -861,15 +880,15 @@ describe('PrimeCommunityObjectHeader', () => {
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
       fireEvent.click(button);
-      
+
       const reportButton = screen.getByTestId('report-button');
       fireEvent.click(reportButton);
-      
+
       expect(mockAlmConfirmationAlert).toHaveBeenCalled();
-      
+
       const confirmCallback = mockAlmConfirmationAlert.mock.calls[0][4];
       confirmCallback();
-      
+
       expect(mockReportCommentAbuse).toHaveBeenCalledWith('post:123');
     });
 
@@ -880,15 +899,15 @@ describe('PrimeCommunityObjectHeader', () => {
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
       fireEvent.click(button);
-      
+
       const reportButton = screen.getByTestId('report-button');
       fireEvent.click(reportButton);
-      
+
       expect(mockAlmConfirmationAlert).toHaveBeenCalled();
-      
+
       const confirmCallback = mockAlmConfirmationAlert.mock.calls[0][4];
       confirmCallback();
-      
+
       expect(mockReportReplyAbuse).toHaveBeenCalledWith('post:123');
     });
 
@@ -899,10 +918,10 @@ describe('PrimeCommunityObjectHeader', () => {
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
       fireEvent.click(button);
-      
+
       const reportButton = screen.getByTestId('report-button');
       fireEvent.click(reportButton);
-      
+
       expect(mockAlmConfirmationAlert).toHaveBeenCalledWith(
         'Confirmation Required',
         'Are you sure you want to report this post?',
@@ -919,10 +938,10 @@ describe('PrimeCommunityObjectHeader', () => {
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
       fireEvent.click(button);
-      
+
       const reportButton = screen.getByTestId('report-button');
       fireEvent.click(reportButton);
-      
+
       expect(mockAlmConfirmationAlert).toHaveBeenCalledWith(
         expect.any(String),
         'Are you sure you want to report this post?',
@@ -939,10 +958,10 @@ describe('PrimeCommunityObjectHeader', () => {
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
       fireEvent.click(button);
-      
+
       const reportButton = screen.getByTestId('report-button');
       fireEvent.click(reportButton);
-      
+
       expect(mockAlmConfirmationAlert).toHaveBeenCalledWith(
         expect.any(String),
         'Are you sure you want to report this comment?',
@@ -959,10 +978,10 @@ describe('PrimeCommunityObjectHeader', () => {
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
       fireEvent.click(button);
-      
+
       const reportButton = screen.getByTestId('report-button');
       fireEvent.click(reportButton);
-      
+
       expect(mockAlmConfirmationAlert).toHaveBeenCalledWith(
         expect.any(String),
         'Are you sure you want to report this reply?',
@@ -979,27 +998,27 @@ describe('PrimeCommunityObjectHeader', () => {
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
       fireEvent.click(button);
-      
+
       const reportButton = screen.getByTestId('report-button');
       fireEvent.click(reportButton);
-      
+
       // User cancels - callback not called
       expect(mockReportPostAbuse).not.toHaveBeenCalled();
     });
 
     it('should handle report errors', async () => {
       mockReportPostAbuse.mockRejectedValueOnce(new Error('Report failed'));
-      
+
       const { container } = renderComponent({
         type: POST,
         object: mockObject,
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
       fireEvent.click(button);
-      
+
       const reportButton = screen.getByTestId('report-button');
       fireEvent.click(reportButton);
-      
+
       const confirmCallback = mockAlmConfirmationAlert.mock.calls[0][4];
       await expect(confirmCallback()).rejects.toThrow('Report failed');
     });
@@ -1014,10 +1033,10 @@ describe('PrimeCommunityObjectHeader', () => {
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
       fireEvent.click(button);
-      
+
       const editButton = screen.getByTestId('edit-button');
       fireEvent.click(editButton);
-      
+
       expect(screen.queryByTestId('update-post-dialog')).toBeTruthy();
     });
 
@@ -1030,10 +1049,10 @@ describe('PrimeCommunityObjectHeader', () => {
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
       fireEvent.click(button);
-      
+
       const editButton = screen.getByTestId('edit-button');
       fireEvent.click(editButton);
-      
+
       expect(mockUpdateHandler).toHaveBeenCalled();
     });
 
@@ -1046,10 +1065,10 @@ describe('PrimeCommunityObjectHeader', () => {
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
       fireEvent.click(button);
-      
+
       const editButton = screen.getByTestId('edit-button');
       fireEvent.click(editButton);
-      
+
       expect(mockUpdateHandler).toHaveBeenCalled();
     });
 
@@ -1069,10 +1088,10 @@ describe('PrimeCommunityObjectHeader', () => {
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
       fireEvent.click(button);
-      
+
       const editButton = screen.getByTestId('edit-button');
       fireEvent.click(editButton);
-      
+
       expect(screen.getByTestId('dialog-post-id').textContent).toBe('post:123');
     });
 
@@ -1084,10 +1103,10 @@ describe('PrimeCommunityObjectHeader', () => {
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
       fireEvent.click(button);
-      
+
       const editButton = screen.getByTestId('edit-button');
       fireEvent.click(editButton);
-      
+
       expect(screen.getByTestId('dialog-description').textContent).toBe('Test description');
     });
 
@@ -1099,10 +1118,10 @@ describe('PrimeCommunityObjectHeader', () => {
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
       fireEvent.click(button);
-      
+
       const editButton = screen.getByTestId('edit-button');
       fireEvent.click(editButton);
-      
+
       expect(screen.getByTestId('dialog-mode').textContent).toBe('UPDATE');
     });
 
@@ -1114,13 +1133,13 @@ describe('PrimeCommunityObjectHeader', () => {
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
       fireEvent.click(button);
-      
+
       const editButton = screen.getByTestId('edit-button');
       fireEvent.click(editButton);
-      
+
       const closeButton = screen.getByTestId('close-dialog-button');
       fireEvent.click(closeButton);
-      
+
       expect(screen.queryByTestId('update-post-dialog')).toBeFalsy();
     });
 
@@ -1134,13 +1153,13 @@ describe('PrimeCommunityObjectHeader', () => {
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
       fireEvent.click(button);
-      
+
       const editButton = screen.getByTestId('edit-button');
       fireEvent.click(editButton);
-      
+
       const saveButton = screen.getByTestId('save-post-button');
       await fireEvent.click(saveButton);
-      
+
       expect(mockUpdateHandler).toHaveBeenCalledWith('updated', 'POST', null, false, []);
     });
 
@@ -1154,13 +1173,13 @@ describe('PrimeCommunityObjectHeader', () => {
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
       fireEvent.click(button);
-      
+
       const editButton = screen.getByTestId('edit-button');
       fireEvent.click(editButton);
-      
+
       const saveButton = screen.getByTestId('save-post-button');
       await fireEvent.click(saveButton);
-      
+
       expect(screen.queryByTestId('update-post-dialog')).toBeFalsy();
     });
   });
@@ -1175,10 +1194,10 @@ describe('PrimeCommunityObjectHeader', () => {
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
       fireEvent.click(button);
-      
+
       const rightAnswerButton = screen.getByTestId('right-answer-button');
       fireEvent.click(rightAnswerButton);
-      
+
       expect(mockUpdateRightAnswer).toHaveBeenCalledWith('answer:1');
     });
 
@@ -1189,7 +1208,7 @@ describe('PrimeCommunityObjectHeader', () => {
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
       fireEvent.click(button);
-      
+
       // Component always provides updateRightAnswerHandler function, so button always renders
       expect(screen.queryByTestId('right-answer-button')).toBeTruthy();
     });
@@ -1203,10 +1222,10 @@ describe('PrimeCommunityObjectHeader', () => {
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
       fireEvent.click(button);
-      
+
       const rightAnswerButton = screen.getByTestId('right-answer-button');
       fireEvent.click(rightAnswerButton);
-      
+
       expect(mockUpdateRightAnswer).toHaveBeenCalledWith('answer:1');
     });
 
@@ -1220,7 +1239,7 @@ describe('PrimeCommunityObjectHeader', () => {
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
       fireEvent.click(button);
-      
+
       expect(screen.queryByTestId('community-object-options')).toBeTruthy();
     });
   });
@@ -1251,7 +1270,7 @@ describe('PrimeCommunityObjectHeader', () => {
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
       fireEvent.click(button);
-      
+
       // Component always provides updateRightAnswerHandler function, so button always renders
       expect(screen.queryByTestId('right-answer-button')).toBeTruthy();
     });
@@ -1344,10 +1363,10 @@ describe('PrimeCommunityObjectHeader', () => {
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
       fireEvent.click(button);
-      
+
       const editButton = screen.getByTestId('edit-button');
       fireEvent.click(editButton);
-      
+
       expect(screen.queryByTestId('update-post-dialog')).toBeTruthy();
     });
   });
@@ -1423,34 +1442,34 @@ describe('PrimeCommunityObjectHeader', () => {
 
     it('should handle async delete errors', async () => {
       mockDeletePostFromServer.mockRejectedValueOnce(new Error('Network error'));
-      
+
       const { container } = renderComponent({
         type: POST,
         object: mockObject,
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
       fireEvent.click(button);
-      
+
       const deleteButton = screen.getByTestId('delete-button');
       fireEvent.click(deleteButton);
-      
+
       const confirmCallback = mockAlmConfirmationAlert.mock.calls[0][4];
       await expect(confirmCallback()).rejects.toThrow('Network error');
     });
 
     it('should handle async report errors', async () => {
       mockReportPostAbuse.mockRejectedValueOnce(new Error('Network error'));
-      
+
       const { container } = renderComponent({
         type: POST,
         object: mockObject,
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
       fireEvent.click(button);
-      
+
       const reportButton = screen.getByTestId('report-button');
       fireEvent.click(reportButton);
-      
+
       const confirmCallback = mockAlmConfirmationAlert.mock.calls[0][4];
       await expect(confirmCallback()).rejects.toThrow('Network error');
     });
@@ -1459,7 +1478,7 @@ describe('PrimeCommunityObjectHeader', () => {
     // The component doesn't have error handling for update failures
     it.skip('should handle async update errors', async () => {
       const mockUpdateHandler = jest.fn().mockRejectedValue(new Error('Update failed'));
-      
+
       const { container } = renderComponent({
         type: POST,
         object: mockObject,
@@ -1468,18 +1487,18 @@ describe('PrimeCommunityObjectHeader', () => {
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
       fireEvent.click(button);
-      
+
       const editButton = screen.getByTestId('edit-button');
       fireEvent.click(editButton);
-      
+
       const saveButton = screen.getByTestId('save-post-button');
-      
+
       // Click triggers the async handler which will reject
       fireEvent.click(saveButton);
-      
+
       // Wait for the async operation to complete
       await new Promise(resolve => setTimeout(resolve, 0));
-      
+
       // Verify the handler was called (it will fail but that's expected)
       expect(mockUpdateHandler).toHaveBeenCalled();
     });
@@ -1492,10 +1511,10 @@ describe('PrimeCommunityObjectHeader', () => {
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
       fireEvent.click(button);
-      
+
       const deleteButton = screen.getByTestId('delete-button');
       fireEvent.click(deleteButton);
-      
+
       // The getDeleteConfirmationString returns empty string and logs
       consoleSpy.mockRestore();
     });
@@ -1533,7 +1552,7 @@ describe('PrimeCommunityObjectHeader', () => {
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
       fireEvent.click(button);
-      
+
       expect(container.firstChild).toMatchSnapshot();
     });
 
@@ -1545,10 +1564,10 @@ describe('PrimeCommunityObjectHeader', () => {
       });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
       fireEvent.click(button);
-      
+
       const editButton = screen.getByTestId('edit-button');
       fireEvent.click(editButton);
-      
+
       expect(container.firstChild).toMatchSnapshot();
     });
 
@@ -1567,4 +1586,3 @@ describe('PrimeCommunityObjectHeader', () => {
     });
   });
 });
-

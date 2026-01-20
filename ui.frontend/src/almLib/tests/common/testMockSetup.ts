@@ -48,7 +48,7 @@ export const setupGlobalMocks = () => {
   }));
 
   jest.mock('../../utils/jsonAPIAdapter', () => ({
-    JsonApiParse: jest.fn((data) => {
+    JsonApiParse: jest.fn(data => {
       if (typeof data === 'string') {
         const parsed = JSON.parse(data);
         return parsed.data || {};
@@ -58,11 +58,11 @@ export const setupGlobalMocks = () => {
   }));
 
   jest.mock('../../utils/translationService', () => ({
-    GetTranslation: jest.fn((key) => key),
+    GetTranslation: jest.fn(key => key),
     GetTranslationReplaced: jest.fn((key, value) => `${key}_${value}`),
     GetTranslationsReplaced: jest.fn((key, values) => JSON.stringify(values)),
-    ReplaceAccountTerminology: jest.fn((text) => text),
-    getPreferredLocalizedMetadata: jest.fn((item) => item?.localizedMetadata?.[0]),
+    ReplaceAccountTerminology: jest.fn(text => text),
+    getPreferredLocalizedMetadata: jest.fn(item => item?.localizedMetadata?.[0]),
   }));
 };
 
@@ -74,4 +74,3 @@ export const setupGlobalMocks = () => {
 // // etc.
 //
 // import { ... } from '../../utils/...';
-

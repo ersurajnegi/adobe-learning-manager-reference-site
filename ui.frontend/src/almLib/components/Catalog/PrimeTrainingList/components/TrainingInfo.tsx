@@ -42,11 +42,7 @@ export const TrainingInfo: React.FC<TrainingInfoProps> = ({
 
   return (
     <>
-      <a
-        className={styles.title}
-        href={trainingLink}
-        onClick={onClick}
-      >
+      <a className={styles.title} href={trainingLink} onClick={onClick}>
         {name}
       </a>
       <div className={styles.extraDetails}>
@@ -79,4 +75,3 @@ export const TrainingInfo: React.FC<TrainingInfoProps> = ({
     </>
   );
 };
-

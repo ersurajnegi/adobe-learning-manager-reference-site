@@ -167,7 +167,7 @@ describe('ALMIframeWidget Component', () => {
 
       const { container } = render(<ALMIframeWidget widget={widgetWithParams as any} />);
       const iframe = container.querySelector('iframe');
-      
+
       expect(iframe?.src).toContain('existing=param');
       expect(iframe?.src).toContain('userId=user-123');
     });
@@ -446,11 +446,11 @@ describe('ALMIframeWidget Component', () => {
     });
 
     it('should handle empty userId', () => {
-      mockUseUserContext.mockReturnValue({ 
-        user: { 
-          id: '', 
-          account: { id: 'account-456' } 
-        } 
+      mockUseUserContext.mockReturnValue({
+        user: {
+          id: '',
+          account: { id: 'account-456' },
+        },
       } as any);
 
       const { container } = render(<ALMIframeWidget widget={mockWidget as any} />);
@@ -459,11 +459,11 @@ describe('ALMIframeWidget Component', () => {
     });
 
     it('should handle empty accountId', () => {
-      mockUseUserContext.mockReturnValue({ 
-        user: { 
-          id: 'user-123', 
-          account: { id: '' } 
-        } 
+      mockUseUserContext.mockReturnValue({
+        user: {
+          id: 'user-123',
+          account: { id: '' },
+        },
       } as any);
 
       const { container } = render(<ALMIframeWidget widget={mockWidget as any} />);
@@ -532,4 +532,3 @@ describe('ALMIframeWidget Component', () => {
     });
   });
 });
-

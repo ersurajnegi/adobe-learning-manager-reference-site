@@ -73,9 +73,9 @@ jest.mock('../../../utils/translationService', () => ({
   ReplaceAccountTerminology: jest.fn((text: string) => text),
   formatMap: {
     'Self Paced': 'alm.format.self.paced',
-    'Classroom': 'alm.format.classroom',
+    Classroom: 'alm.format.classroom',
     'Virtual Classroom': 'alm.format.virtual.classroom',
-    'Activity': 'alm.format.activity',
+    Activity: 'alm.format.activity',
   },
 }));
 
@@ -237,11 +237,12 @@ describe('PrimeTrainingCardV2', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    
+
     // Reset hooks mocks
     mockUseTrainingCard = require('../../../hooks/catalog/useTrainingCard').useTrainingCard;
     mockUseJobAids = require('../../../hooks/useJobAids').useJobAids;
-    mockUseConfirmationAlert = require('../../../common/Alert/useConfirmationAlert').useConfirmationAlert;
+    mockUseConfirmationAlert =
+      require('../../../common/Alert/useConfirmationAlert').useConfirmationAlert;
     mockUseAlert = require('../../../common/Alert/useAlert').useAlert;
 
     // Set default return values
@@ -310,7 +311,9 @@ describe('PrimeTrainingCardV2', () => {
   describe('Bookmark Functionality', () => {
     it('should show bookmark icon when not bookmarked', () => {
       const { container } = renderWithProviders(<PrimeTrainingCardV2 {...defaultProps} />);
-      const saveContainer = container.querySelector('[data-automationid="Test Course-saveUnsaveContainer"]');
+      const saveContainer = container.querySelector(
+        '[data-automationid="Test Course-saveUnsaveContainer"]'
+      );
       expect(saveContainer).toBeTruthy();
     });
 
@@ -319,7 +322,9 @@ describe('PrimeTrainingCardV2', () => {
       const { container } = renderWithProviders(
         <PrimeTrainingCardV2 {...defaultProps} training={bookmarkedTraining} />
       );
-      const saveContainer = container.querySelector('[data-automationid="Test Course-saveUnsaveContainer"]');
+      const saveContainer = container.querySelector(
+        '[data-automationid="Test Course-saveUnsaveContainer"]'
+      );
       expect(saveContainer).toBeTruthy();
     });
 
@@ -402,7 +407,7 @@ describe('PrimeTrainingCardV2', () => {
       const { container } = renderWithProviders(
         <PrimeTrainingCardV2 {...defaultProps} training={jobAidTraining} />
       );
-      
+
       const actionButton = container.querySelector('[data-automationid*="jobAid"]');
       expect(actionButton).toBeTruthy();
     });
@@ -418,7 +423,7 @@ describe('PrimeTrainingCardV2', () => {
       const { container } = renderWithProviders(
         <PrimeTrainingCardV2 {...defaultProps} training={jobAidTraining} />
       );
-      
+
       // Job aid should still render
       const actionButton = container.querySelector('[data-automationid*="jobAid"]');
       expect(actionButton).toBeTruthy();
@@ -428,7 +433,9 @@ describe('PrimeTrainingCardV2', () => {
   describe('Action Button', () => {
     it('should render action button for course', () => {
       const { container } = renderWithProviders(<PrimeTrainingCardV2 {...defaultProps} />);
-      const actionContainer = container.querySelector('[data-automationid="Test Course-actionContainer"]');
+      const actionContainer = container.querySelector(
+        '[data-automationid="Test Course-actionContainer"]'
+      );
       expect(actionContainer).toBeTruthy();
     });
 
@@ -436,7 +443,9 @@ describe('PrimeTrainingCardV2', () => {
       const { container } = renderWithProviders(
         <PrimeTrainingCardV2 {...defaultProps} showActionButton={false} />
       );
-      const actionContainer = container.querySelector('[data-automationid="Test Course-actionContainer"]');
+      const actionContainer = container.querySelector(
+        '[data-automationid="Test Course-actionContainer"]'
+      );
       // Action container might still exist, but button text should not
       expect(true).toBe(true); // Component renders successfully
     });
@@ -459,7 +468,9 @@ describe('PrimeTrainingCardV2', () => {
       });
 
       const { container } = renderWithProviders(<PrimeTrainingCardV2 {...defaultProps} />);
-      const actionContainer = container.querySelector('[data-automationid="Test Course-actionContainer"]');
+      const actionContainer = container.querySelector(
+        '[data-automationid="Test Course-actionContainer"]'
+      );
       expect(actionContainer).toBeTruthy();
     });
 
@@ -481,7 +492,9 @@ describe('PrimeTrainingCardV2', () => {
       });
 
       const { container } = renderWithProviders(<PrimeTrainingCardV2 {...defaultProps} />);
-      const actionContainer = container.querySelector('[data-automationid="Test Course-actionContainer"]');
+      const actionContainer = container.querySelector(
+        '[data-automationid="Test Course-actionContainer"]'
+      );
       expect(actionContainer).toBeTruthy();
     });
   });
@@ -508,10 +521,12 @@ describe('PrimeTrainingCardV2', () => {
 
   describe('Skills Display', () => {
     it('should show skills when showSkills is true', () => {
-      const { container} = renderWithProviders(
+      const { container } = renderWithProviders(
         <PrimeTrainingCardV2 {...defaultProps} showSkills={true} />
       );
-      const skillsContainer = container.querySelector('[data-automationid="Test Course-skillsContainer"]');
+      const skillsContainer = container.querySelector(
+        '[data-automationid="Test Course-skillsContainer"]'
+      );
       expect(skillsContainer).toBeTruthy();
     });
 
@@ -526,13 +541,11 @@ describe('PrimeTrainingCardV2', () => {
       };
 
       const { container } = renderWithProviders(
-        <PrimeTrainingCardV2
-          {...defaultProps}
-          account={accountWithoutSkills}
-          showSkills={true}
-        />
+        <PrimeTrainingCardV2 {...defaultProps} account={accountWithoutSkills} showSkills={true} />
       );
-      const skillsContainer = container.querySelector('[data-automationid="Test Course-skillsContainer"]');
+      const skillsContainer = container.querySelector(
+        '[data-automationid="Test Course-skillsContainer"]'
+      );
       // Skills container still exists but may be empty
       expect(true).toBe(true);
     });
@@ -580,7 +593,9 @@ describe('PrimeTrainingCardV2', () => {
         />
       );
 
-      const skillsRatingContainer = container.querySelector('[data-automationid="Test Course-skillsRatingContainer"]');
+      const skillsRatingContainer = container.querySelector(
+        '[data-automationid="Test Course-skillsRatingContainer"]'
+      );
       expect(skillsRatingContainer).toBeTruthy();
     });
   });
@@ -615,11 +630,7 @@ describe('PrimeTrainingCardV2', () => {
     it('should not show progress bar for job aids', () => {
       const jobAidTraining = { ...mockTraining, loType: 'jobAid' };
       const { container } = renderWithProviders(
-        <PrimeTrainingCardV2
-          {...defaultProps}
-          training={jobAidTraining}
-          showProgressBar={true}
-        />
+        <PrimeTrainingCardV2 {...defaultProps} training={jobAidTraining} showProgressBar={true} />
       );
 
       const progressBar = container.querySelector('.progressBar');
@@ -664,8 +675,10 @@ describe('PrimeTrainingCardV2', () => {
       const { container } = renderWithProviders(
         <PrimeTrainingCardV2 {...defaultProps} training={trainingWithInstance} />
       );
-      
-      const actionContainer = container.querySelector('[data-automationid="Test Course-actionContainer"]');
+
+      const actionContainer = container.querySelector(
+        '[data-automationid="Test Course-actionContainer"]'
+      );
       expect(actionContainer).toBeTruthy();
     });
 
@@ -691,7 +704,7 @@ describe('PrimeTrainingCardV2', () => {
       );
 
       const enrollButton = container.querySelector('[data-automationid="Test Course-enroll"]');
-      
+
       if (enrollButton) {
         await act(async () => {
           fireEvent.click(enrollButton);
@@ -808,7 +821,7 @@ describe('PrimeTrainingCardV2', () => {
       );
 
       const extraActionsButton = container.querySelector('[data-automationid*="extraOptions"]');
-      
+
       await act(async () => {
         fireEvent.click(extraActionsButton!);
       });
@@ -818,7 +831,7 @@ describe('PrimeTrainingCardV2', () => {
       });
 
       const dontRecommendButton = container.querySelector('[data-automationid*="dontRecommend"]');
-      
+
       if (dontRecommendButton) {
         await act(async () => {
           fireEvent.click(dontRecommendButton);
@@ -836,7 +849,7 @@ describe('PrimeTrainingCardV2', () => {
   describe('Card Click Handler', () => {
     it('should handle card click', () => {
       const { container } = renderWithProviders(<PrimeTrainingCardV2 {...defaultProps} />);
-      
+
       const titleLink = container.querySelector('[data-automationid="Test Course-title"]');
       expect(titleLink).toBeTruthy();
 
@@ -856,7 +869,7 @@ describe('PrimeTrainingCardV2', () => {
       const { container } = renderWithProviders(
         <PrimeTrainingCardV2 {...defaultProps} training={trainingWithDate} />
       );
-      
+
       // Check for date element by automation id
       const dateElement = container.querySelector('[data-automationid*="primelxp-datePublished"]');
       expect(dateElement).toBeTruthy();
@@ -881,8 +894,8 @@ describe('PrimeTrainingCardV2', () => {
       });
 
       const { container } = renderWithProviders(<PrimeTrainingCardV2 {...defaultProps} />);
-      
-      // Check for date element by automation id  
+
+      // Check for date element by automation id
       const dateElement = container.querySelector('[data-automationid*="primelxp-dateDue"]');
       expect(dateElement).toBeTruthy();
     });
@@ -920,11 +933,7 @@ describe('PrimeTrainingCardV2', () => {
       };
 
       renderWithProviders(
-        <PrimeTrainingCardV2
-          {...defaultProps}
-          widget={widget as any}
-          account={accountWithCPENEW}
-        />
+        <PrimeTrainingCardV2 {...defaultProps} widget={widget as any} account={accountWithCPENEW} />
       );
       expect(screen.getByText('Test Course')).toBeTruthy();
     });
@@ -1055,7 +1064,7 @@ describe('PrimeTrainingCardV2', () => {
     it('should handle extension allowed scenario', () => {
       const helper = require('../../../components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper');
       helper.isExtensionAllowed.mockReturnValue(true);
-      
+
       const getExtension = require('../../../utils/native-extensibility').getExtension;
       getExtension.mockReturnValue({ id: 'ext1' });
 
@@ -1264,7 +1273,7 @@ describe('PrimeTrainingCardV2', () => {
       );
 
       const groupLink = container.querySelector('.recoReasonGroupLink');
-      
+
       if (groupLink) {
         await act(async () => {
           fireEvent.click(groupLink);
@@ -1282,14 +1291,15 @@ describe('PrimeTrainingCardV2', () => {
   describe('Error Handling', () => {
     it('should handle bookmark add failure', async () => {
       const handleAddBookmark = jest.fn(() => Promise.reject(new Error('Failed')));
-      const showToast = require('../../../components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper').showToast;
+      const showToast =
+        require('../../../components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper').showToast;
 
       const { container } = renderWithProviders(
         <PrimeTrainingCardV2 {...defaultProps} handleAddBookmark={handleAddBookmark} />
       );
 
       const saveButton = container.querySelector('[data-automationid="Test Course-save"]');
-      
+
       if (saveButton) {
         await act(async () => {
           fireEvent.click(saveButton);
@@ -1326,7 +1336,7 @@ describe('PrimeTrainingCardV2', () => {
       );
 
       const enrollButton = container.querySelector('[data-automationid="Test Course-enroll"]');
-      
+
       if (enrollButton) {
         await act(async () => {
           fireEvent.click(enrollButton);
@@ -1386,7 +1396,7 @@ describe('PrimeTrainingCardV2', () => {
       );
 
       const actionButton = container.querySelector('[data-automationid*="jobAid"]');
-      
+
       if (actionButton) {
         await act(async () => {
           fireEvent.click(actionButton);
@@ -1417,13 +1427,13 @@ describe('PrimeTrainingCardV2', () => {
         overview: 'Overview',
       });
 
-      const { container } = renderWithProviders(
-        <PrimeTrainingCardV2 {...defaultProps} />
-      );
+      const { container } = renderWithProviders(<PrimeTrainingCardV2 {...defaultProps} />);
 
-      const actionContainer = container.querySelector('[data-automationid="Test Course-actionContainer"]');
+      const actionContainer = container.querySelector(
+        '[data-automationid="Test Course-actionContainer"]'
+      );
       const actionButton = actionContainer?.querySelector('button');
-      
+
       if (actionButton) {
         await act(async () => {
           fireEvent.click(actionButton);
@@ -1438,12 +1448,10 @@ describe('PrimeTrainingCardV2', () => {
     });
 
     it('should handle image container click', async () => {
-      const { container } = renderWithProviders(
-        <PrimeTrainingCardV2 {...defaultProps} />
-      );
+      const { container } = renderWithProviders(<PrimeTrainingCardV2 {...defaultProps} />);
 
       const imageFlipContainer = container.querySelector('.imageFlipContainer');
-      
+
       if (imageFlipContainer) {
         await act(async () => {
           fireEvent.click(imageFlipContainer);
@@ -1482,7 +1490,7 @@ describe('PrimeTrainingCardV2', () => {
       );
 
       const enrollButton = container.querySelector('[data-automationid="Test Course-enroll"]');
-      
+
       if (enrollButton) {
         await act(async () => {
           fireEvent.click(enrollButton);
@@ -1528,11 +1536,7 @@ describe('PrimeTrainingCardV2', () => {
       };
 
       renderWithProviders(
-        <PrimeTrainingCardV2
-          {...defaultProps}
-          training={trainingWithSkills}
-          showPRLInfo={true}
-        />
+        <PrimeTrainingCardV2 {...defaultProps} training={trainingWithSkills} showPRLInfo={true} />
       );
 
       expect(screen.getByText('Test Course')).toBeTruthy();
@@ -1546,9 +1550,7 @@ describe('PrimeTrainingCardV2', () => {
         type: 'DISCOVERY_RECO',
         attributes: {
           recommendationConfig: {
-            skills: [
-              { id: 'skill1', name: 'React' },
-            ],
+            skills: [{ id: 'skill1', name: 'React' }],
           },
         },
       };
@@ -1605,9 +1607,7 @@ describe('PrimeTrainingCardV2', () => {
         type: 'RECOMMENDATIONS_STRIP',
         attributes: {
           recommendationConfig: {
-            skills: [
-              { id: 'skill1', name: 'React' },
-            ],
+            skills: [{ id: 'skill1', name: 'React' }],
           },
         },
       };
@@ -1758,7 +1758,7 @@ describe('PrimeTrainingCardV2', () => {
 
       // Now click undo
       const undoLink = container.querySelector('.undo');
-      
+
       if (undoLink) {
         await act(async () => {
           fireEvent.click(undoLink);
@@ -1787,7 +1787,7 @@ describe('PrimeTrainingCardV2', () => {
 
       // Open extra actions
       const extraActionsButton = container.querySelector('[data-automationid*="extraOptions"]');
-      
+
       if (extraActionsButton) {
         await act(async () => {
           fireEvent.click(extraActionsButton);
@@ -1798,7 +1798,7 @@ describe('PrimeTrainingCardV2', () => {
         });
 
         const dontRecommendButton = container.querySelector('[data-automationid*="dontRecommend"]');
-        
+
         if (dontRecommendButton) {
           await act(async () => {
             fireEvent.click(dontRecommendButton);
@@ -1810,7 +1810,7 @@ describe('PrimeTrainingCardV2', () => {
 
           // Now click undo
           const undoLink = container.querySelector('.undo');
-          
+
           if (undoLink) {
             await act(async () => {
               fireEvent.click(undoLink);
@@ -1834,7 +1834,7 @@ describe('PrimeTrainingCardV2', () => {
       );
 
       const extraActionsButton = container.querySelector('[data-automationid*="extraOptions"]');
-      
+
       if (extraActionsButton) {
         await act(async () => {
           fireEvent.click(extraActionsButton);
@@ -1861,13 +1861,27 @@ describe('PrimeTrainingCardV2', () => {
   describe('Comprehensive Widget Testing', () => {
     it('should handle widget type CATALOG', () => {
       const widget = { type: 'CATALOG' };
-      renderWithProviders(<PrimeTrainingCardV2 {...defaultProps} widget={widget as any} showRecommendedReason={true} recoReason={['test']} />);
+      renderWithProviders(
+        <PrimeTrainingCardV2
+          {...defaultProps}
+          widget={widget as any}
+          showRecommendedReason={true}
+          recoReason={['test']}
+        />
+      );
       expect(screen.getByText('Test Course')).toBeTruthy();
     });
 
     it('should handle widget type SEARCH', () => {
       const widget = { type: 'SEARCH' };
-      renderWithProviders(<PrimeTrainingCardV2 {...defaultProps} widget={widget as any} showRecommendedReason={true} recoReason={['test']} />);
+      renderWithProviders(
+        <PrimeTrainingCardV2
+          {...defaultProps}
+          widget={widget as any}
+          showRecommendedReason={true}
+          recoReason={['test']}
+        />
+      );
       expect(screen.getByText('Test Course')).toBeTruthy();
     });
 
@@ -1890,7 +1904,14 @@ describe('PrimeTrainingCardV2', () => {
     });
 
     it('should handle guest user scenario', () => {
-      renderWithProviders(<PrimeTrainingCardV2 {...defaultProps} guest={true} signUpURL="https://example.com/signup" almDomain="example.alm.com" />);
+      renderWithProviders(
+        <PrimeTrainingCardV2
+          {...defaultProps}
+          guest={true}
+          signUpURL="https://example.com/signup"
+          almDomain="example.alm.com"
+        />
+      );
       expect(screen.getByText('Test Course')).toBeTruthy();
     });
 
@@ -1899,9 +1920,14 @@ describe('PrimeTrainingCardV2', () => {
         ...mockTraining,
         effectivenessIndex: 0, // Zero value test
       };
-      renderWithProviders(<PrimeTrainingCardV2 {...defaultProps} training={trainingWithEff} showEffectivenessIndex={true} />);
+      renderWithProviders(
+        <PrimeTrainingCardV2
+          {...defaultProps}
+          training={trainingWithEff}
+          showEffectivenessIndex={true}
+        />
+      );
       expect(screen.getByText('Test Course')).toBeTruthy();
     });
   });
 });
-

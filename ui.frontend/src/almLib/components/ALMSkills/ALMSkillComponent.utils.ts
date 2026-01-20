@@ -345,10 +345,7 @@ export const copyStyleSheetsToChildFrame = (iframeDoc: any) => {
  * @param isPrlEnabled - Whether PRL (recommendation) is enabled
  * @param hasItems - Whether user has skill interests
  */
-export const sendSkillsSkipLinks = (
-  isPrlEnabled: boolean,
-  hasItems: boolean
-) => {
+export const sendSkillsSkipLinks = (isPrlEnabled: boolean, hasItems: boolean) => {
   const skipLinks: Array<{ elementId: string; label: string; widgetRef: string }> = [];
 
   // Main skills section (always visible)

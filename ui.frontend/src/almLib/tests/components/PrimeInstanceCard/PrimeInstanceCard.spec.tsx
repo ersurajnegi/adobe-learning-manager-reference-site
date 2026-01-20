@@ -36,7 +36,7 @@ jest.mock('../../../utils/translationService', () => ({
   getPreferredLocalizedMetadata: (data: any) => data,
   formatMap: {
     'Self Paced': 'alm.format.selfPaced',
-    'Classroom': 'alm.format.classroom',
+    Classroom: 'alm.format.classroom',
   },
 }));
 
@@ -300,7 +300,7 @@ describe('PrimeInstanceCard', () => {
       const { container } = renderWithProviders(defaultProps);
       const hoverArea = container.querySelector('.descriptionContainer');
       fireEvent.mouseEnter(hoverArea!);
-      
+
       const card = container.querySelector('.card');
       expect(card?.className).toContain('hover');
     });
@@ -309,10 +309,10 @@ describe('PrimeInstanceCard', () => {
       const { container } = renderWithProviders(defaultProps);
       const cardTileView = container.querySelector('.cardTileView');
       const hoverArea = container.querySelector('.descriptionContainer');
-      
+
       fireEvent.mouseEnter(hoverArea!);
       fireEvent.mouseLeave(cardTileView!);
-      
+
       const card = container.querySelector('.card');
       expect(card?.className).not.toContain('hover');
     });
@@ -439,4 +439,3 @@ describe('PrimeInstanceCard', () => {
     });
   });
 });
-

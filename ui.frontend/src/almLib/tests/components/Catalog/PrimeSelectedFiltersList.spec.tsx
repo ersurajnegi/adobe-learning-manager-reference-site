@@ -48,7 +48,7 @@ describe('PrimeSelectedFiltersList', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    
+
     mockGetTranslation.mockImplementation((key: string) => {
       const translations: Record<string, string> = {
         'alm.text.showMore': 'Show More',
@@ -95,11 +95,11 @@ describe('PrimeSelectedFiltersList', () => {
 
   describe('Filter Display', () => {
     it('should show only first 5 filters initially when more than 5 exist', () => {
-      const manyFilters = Array.from({ length: 10 }, (_, i) => 
+      const manyFilters = Array.from({ length: 10 }, (_, i) =>
         createFilter(`Filter ${i + 1}`, 'loType')
       );
       renderComponent({ selectedFilters: manyFilters });
-      
+
       expect(screen.getByText('Filter 1')).toBeTruthy();
       expect(screen.getByText('Filter 5')).toBeTruthy();
       expect(screen.queryByText('Filter 6')).toBeNull();
@@ -120,7 +120,7 @@ describe('PrimeSelectedFiltersList', () => {
   });
 
   describe('Show More/Less Functionality', () => {
-    const manyFilters = Array.from({ length: 8 }, (_, i) => 
+    const manyFilters = Array.from({ length: 8 }, (_, i) =>
       createFilter(`Filter ${i + 1}`, 'loType')
     );
 
@@ -136,10 +136,10 @@ describe('PrimeSelectedFiltersList', () => {
 
     it('should expand to show all filters when "Show More" clicked', () => {
       renderComponent({ selectedFilters: manyFilters });
-      
+
       const showMoreButton = screen.getByText('Show More');
       fireEvent.click(showMoreButton);
-      
+
       expect(screen.getByText('Filter 6')).toBeTruthy();
       expect(screen.getByText('Filter 7')).toBeTruthy();
       expect(screen.getByText('Filter 8')).toBeTruthy();
@@ -147,41 +147,41 @@ describe('PrimeSelectedFiltersList', () => {
 
     it('should change button text to "Show Less" after expanding', () => {
       renderComponent({ selectedFilters: manyFilters });
-      
+
       const showMoreButton = screen.getByText('Show More');
       fireEvent.click(showMoreButton);
-      
+
       expect(screen.getByText('Show Less')).toBeTruthy();
       expect(screen.queryByText('Show More')).toBeNull();
     });
 
     it('should collapse to show only 5 filters when "Show Less" clicked', () => {
       renderComponent({ selectedFilters: manyFilters });
-      
+
       const showMoreButton = screen.getByText('Show More');
       fireEvent.click(showMoreButton);
-      
+
       const showLessButton = screen.getByText('Show Less');
       fireEvent.click(showLessButton);
-      
+
       expect(screen.getByText('Filter 5')).toBeTruthy();
       expect(screen.queryByText('Filter 6')).toBeNull();
     });
 
     it('should toggle multiple times correctly', () => {
       renderComponent({ selectedFilters: manyFilters });
-      
+
       const showMoreButton = screen.getByText('Show More');
       fireEvent.click(showMoreButton);
-      
+
       let showLessButton = screen.getByText('Show Less');
       fireEvent.click(showLessButton);
-      
+
       expect(screen.getByText('Show More')).toBeTruthy();
-      
+
       const showMoreAgain = screen.getByText('Show More');
       fireEvent.click(showMoreAgain);
-      
+
       expect(screen.getByText('Filter 8')).toBeTruthy();
     });
   });
@@ -190,20 +190,24 @@ describe('PrimeSelectedFiltersList', () => {
     it('should call updateFilters when remove button clicked', () => {
       renderComponent();
       const { container } = renderComponent();
-      const removeButton = container.querySelector('[data-automationid="removeFilterCourse"]') as HTMLElement;
-      
+      const removeButton = container.querySelector(
+        '[data-automationid="removeFilterCourse"]'
+      ) as HTMLElement;
+
       fireEvent.click(removeButton);
-      
+
       expect(mockUpdateFilters).toHaveBeenCalledTimes(1);
     });
 
     it('should set checked to false for standard filter', () => {
       renderComponent();
       const { container } = renderComponent();
-      const removeButton = container.querySelector('[data-automationid="removeFilterCourse"]') as HTMLElement;
-      
+      const removeButton = container.querySelector(
+        '[data-automationid="removeFilterCourse"]'
+      ) as HTMLElement;
+
       fireEvent.click(removeButton);
-      
+
       const callArg = mockUpdateFilters.mock.calls[0][0];
       expect(callArg.checked).toBe(false);
     });
@@ -211,10 +215,12 @@ describe('PrimeSelectedFiltersList', () => {
     it('should preserve other filter properties when removing', () => {
       renderComponent();
       const { container } = renderComponent();
-      const removeButton = container.querySelector('[data-automationid="removeFilterCourse"]') as HTMLElement;
-      
+      const removeButton = container.querySelector(
+        '[data-automationid="removeFilterCourse"]'
+      ) as HTMLElement;
+
       fireEvent.click(removeButton);
-      
+
       const callArg = mockUpdateFilters.mock.calls[0][0];
       expect(callArg.labelToShow).toBe('Course');
       expect(callArg.filterType).toBe('loType');
@@ -223,10 +229,12 @@ describe('PrimeSelectedFiltersList', () => {
     it('should not call updatePriceRangeFilter for standard filters', () => {
       renderComponent();
       const { container } = renderComponent();
-      const removeButton = container.querySelector('[data-automationid="removeFilterCourse"]') as HTMLElement;
-      
+      const removeButton = container.querySelector(
+        '[data-automationid="removeFilterCourse"]'
+      ) as HTMLElement;
+
       fireEvent.click(removeButton);
-      
+
       expect(mockUpdatePriceRangeFilter).not.toHaveBeenCalled();
     });
   });
@@ -242,20 +250,24 @@ describe('PrimeSelectedFiltersList', () => {
     it('should call updatePriceRangeFilter for price range filter', () => {
       renderComponent({ selectedFilters: [priceRangeFilter] });
       const { container } = renderComponent({ selectedFilters: [priceRangeFilter] });
-      const removeButton = container.querySelector('[data-automationid="removeFilter$10 - $50"]') as HTMLElement;
-      
+      const removeButton = container.querySelector(
+        '[data-automationid="removeFilter$10 - $50"]'
+      ) as HTMLElement;
+
       fireEvent.click(removeButton);
-      
+
       expect(mockUpdatePriceRangeFilter).toHaveBeenCalledTimes(1);
     });
 
     it('should reset price range to 0-0', () => {
       renderComponent({ selectedFilters: [priceRangeFilter] });
       const { container } = renderComponent({ selectedFilters: [priceRangeFilter] });
-      const removeButton = container.querySelector('[data-automationid="removeFilter$10 - $50"]') as HTMLElement;
-      
+      const removeButton = container.querySelector(
+        '[data-automationid="removeFilter$10 - $50"]'
+      ) as HTMLElement;
+
       fireEvent.click(removeButton);
-      
+
       const callArg = mockUpdatePriceRangeFilter.mock.calls[0][0];
       expect(callArg.data.start).toBe(0);
       expect(callArg.data.end).toBe(0);
@@ -264,10 +276,12 @@ describe('PrimeSelectedFiltersList', () => {
     it('should not call updateFilters for price range', () => {
       renderComponent({ selectedFilters: [priceRangeFilter] });
       const { container } = renderComponent({ selectedFilters: [priceRangeFilter] });
-      const removeButton = container.querySelector('[data-automationid="removeFilter$10 - $50"]') as HTMLElement;
-      
+      const removeButton = container.querySelector(
+        '[data-automationid="removeFilter$10 - $50"]'
+      ) as HTMLElement;
+
       fireEvent.click(removeButton);
-      
+
       expect(mockUpdateFilters).not.toHaveBeenCalled();
     });
   });
@@ -283,20 +297,24 @@ describe('PrimeSelectedFiltersList', () => {
     it('should call updateFilters for catalog filter', () => {
       renderComponent({ selectedFilters: [catalogFilter] });
       const { container } = renderComponent({ selectedFilters: [catalogFilter] });
-      const removeButton = container.querySelector('[data-automationid="removeFilterSales Catalog"]') as HTMLElement;
-      
+      const removeButton = container.querySelector(
+        '[data-automationid="removeFilterSales Catalog"]'
+      ) as HTMLElement;
+
       fireEvent.click(removeButton);
-      
+
       expect(mockUpdateFilters).toHaveBeenCalledTimes(1);
     });
 
     it('should use catalog id as label', () => {
       renderComponent({ selectedFilters: [catalogFilter] });
       const { container } = renderComponent({ selectedFilters: [catalogFilter] });
-      const removeButton = container.querySelector('[data-automationid="removeFilterSales Catalog"]') as HTMLElement;
-      
+      const removeButton = container.querySelector(
+        '[data-automationid="removeFilterSales Catalog"]'
+      ) as HTMLElement;
+
       fireEvent.click(removeButton);
-      
+
       const callArg = mockUpdateFilters.mock.calls[0][0];
       expect(callArg.label).toBe('catalog-123');
     });
@@ -304,10 +322,12 @@ describe('PrimeSelectedFiltersList', () => {
     it('should set checked to false for catalog filter', () => {
       renderComponent({ selectedFilters: [catalogFilter] });
       const { container } = renderComponent({ selectedFilters: [catalogFilter] });
-      const removeButton = container.querySelector('[data-automationid="removeFilterSales Catalog"]') as HTMLElement;
-      
+      const removeButton = container.querySelector(
+        '[data-automationid="removeFilterSales Catalog"]'
+      ) as HTMLElement;
+
       fireEvent.click(removeButton);
-      
+
       const callArg = mockUpdateFilters.mock.calls[0][0];
       expect(callArg.checked).toBe(false);
     });
@@ -315,10 +335,12 @@ describe('PrimeSelectedFiltersList', () => {
     it('should include correct filterType', () => {
       renderComponent({ selectedFilters: [catalogFilter] });
       const { container } = renderComponent({ selectedFilters: [catalogFilter] });
-      const removeButton = container.querySelector('[data-automationid="removeFilterSales Catalog"]') as HTMLElement;
-      
+      const removeButton = container.querySelector(
+        '[data-automationid="removeFilterSales Catalog"]'
+      ) as HTMLElement;
+
       fireEvent.click(removeButton);
-      
+
       const callArg = mockUpdateFilters.mock.calls[0][0];
       expect(callArg.filterType).toBe('catalogs');
     });
@@ -327,10 +349,12 @@ describe('PrimeSelectedFiltersList', () => {
       const catalogWithoutId = { ...catalogFilter, data: {} };
       renderComponent({ selectedFilters: [catalogWithoutId] });
       const { container } = renderComponent({ selectedFilters: [catalogWithoutId] });
-      const removeButton = container.querySelector('[data-automationid="removeFilterSales Catalog"]') as HTMLElement;
-      
+      const removeButton = container.querySelector(
+        '[data-automationid="removeFilterSales Catalog"]'
+      ) as HTMLElement;
+
       fireEvent.click(removeButton);
-      
+
       // Should fall through to standard filter removal
       const callArg = mockUpdateFilters.mock.calls[0][0];
       expect(callArg.checked).toBe(false);
@@ -352,11 +376,11 @@ describe('PrimeSelectedFiltersList', () => {
     });
 
     it('should render Show More button as a button element', () => {
-      const manyFilters = Array.from({ length: 8 }, (_, i) => 
+      const manyFilters = Array.from({ length: 8 }, (_, i) =>
         createFilter(`Filter ${i + 1}`, 'loType')
       );
       renderComponent({ selectedFilters: manyFilters });
-      
+
       const button = screen.getByText('Show More');
       expect(button.tagName).toBe('BUTTON');
     });
@@ -374,32 +398,32 @@ describe('PrimeSelectedFiltersList', () => {
     it('should handle filter with very long label', () => {
       const longLabelFilter = createFilter('A'.repeat(200), 'loType');
       renderComponent({ selectedFilters: [longLabelFilter] });
-      
+
       expect(screen.getByTitle('A'.repeat(200))).toBeTruthy();
     });
 
     it('should handle filter with special characters in label', () => {
       const specialFilter = createFilter('Test & <Label> "with" \'quotes\'', 'loType');
       renderComponent({ selectedFilters: [specialFilter] });
-      
+
       expect(screen.getByText('Test & <Label> "with" \'quotes\'')).toBeTruthy();
     });
 
     it('should handle exactly 5 filters (boundary case)', () => {
-      const fiveFilters = Array.from({ length: 5 }, (_, i) => 
+      const fiveFilters = Array.from({ length: 5 }, (_, i) =>
         createFilter(`Filter ${i + 1}`, 'loType')
       );
       renderComponent({ selectedFilters: fiveFilters });
-      
+
       expect(screen.queryByText('Show More')).toBeNull();
     });
 
     it('should handle exactly 6 filters (boundary case)', () => {
-      const sixFilters = Array.from({ length: 6 }, (_, i) => 
+      const sixFilters = Array.from({ length: 6 }, (_, i) =>
         createFilter(`Filter ${i + 1}`, 'loType')
       );
       renderComponent({ selectedFilters: sixFilters });
-      
+
       expect(screen.getByText('Show More')).toBeTruthy();
       expect(screen.queryByText('Filter 6')).toBeNull();
     });
@@ -407,7 +431,7 @@ describe('PrimeSelectedFiltersList', () => {
     it('should handle single filter', () => {
       const singleFilter = [createFilter('Single', 'loType')];
       renderComponent({ selectedFilters: singleFilter });
-      
+
       expect(screen.getByText('Single')).toBeTruthy();
       expect(screen.queryByText('Show More')).toBeNull();
     });
@@ -415,7 +439,7 @@ describe('PrimeSelectedFiltersList', () => {
     it('should handle empty string label', () => {
       const emptyLabelFilter = createFilter('', 'loType');
       const { container } = renderComponent({ selectedFilters: [emptyLabelFilter] });
-      
+
       expect(container.querySelector('[class*="selectedFilter"]')).toBeTruthy();
     });
 
@@ -426,37 +450,39 @@ describe('PrimeSelectedFiltersList', () => {
         checked: true,
       };
       renderComponent({ selectedFilters: [filterWithoutData] });
-      
+
       expect(screen.getByText('No Data Filter')).toBeTruthy();
     });
 
     it('should handle rapid clicks on remove button', () => {
       renderComponent();
       const { container } = renderComponent();
-      const removeButton = container.querySelector('[data-automationid="removeFilterCourse"]') as HTMLElement;
-      
+      const removeButton = container.querySelector(
+        '[data-automationid="removeFilterCourse"]'
+      ) as HTMLElement;
+
       fireEvent.click(removeButton);
       fireEvent.click(removeButton);
       fireEvent.click(removeButton);
-      
+
       expect(mockUpdateFilters).toHaveBeenCalledTimes(3);
     });
 
     it('should handle rapid toggle of Show More/Less', () => {
-      const manyFilters = Array.from({ length: 10 }, (_, i) => 
+      const manyFilters = Array.from({ length: 10 }, (_, i) =>
         createFilter(`Filter ${i + 1}`, 'loType')
       );
       renderComponent({ selectedFilters: manyFilters });
-      
+
       const showMoreButton = screen.getByText('Show More');
       fireEvent.click(showMoreButton);
-      
+
       const showLessButton = screen.getByText('Show Less');
       fireEvent.click(showLessButton);
-      
+
       const showMoreAgain = screen.getByText('Show More');
       fireEvent.click(showMoreAgain);
-      
+
       expect(screen.getByText('Filter 10')).toBeTruthy();
     });
   });
@@ -468,7 +494,7 @@ describe('PrimeSelectedFiltersList', () => {
     });
 
     it('should match snapshot with many filters (collapsed)', () => {
-      const manyFilters = Array.from({ length: 8 }, (_, i) => 
+      const manyFilters = Array.from({ length: 8 }, (_, i) =>
         createFilter(`Filter ${i + 1}`, 'loType')
       );
       const { container } = renderComponent({ selectedFilters: manyFilters });
@@ -476,14 +502,14 @@ describe('PrimeSelectedFiltersList', () => {
     });
 
     it('should match snapshot with many filters (expanded)', () => {
-      const manyFilters = Array.from({ length: 8 }, (_, i) => 
+      const manyFilters = Array.from({ length: 8 }, (_, i) =>
         createFilter(`Filter ${i + 1}`, 'loType')
       );
       const { container } = renderComponent({ selectedFilters: manyFilters });
-      
+
       const showMoreButton = screen.getByText('Show More');
       fireEvent.click(showMoreButton);
-      
+
       expect(container.firstChild).toMatchSnapshot();
     });
 
@@ -493,4 +519,3 @@ describe('PrimeSelectedFiltersList', () => {
     });
   });
 });
-

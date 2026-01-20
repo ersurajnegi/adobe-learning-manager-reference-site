@@ -45,9 +45,7 @@ const renderWithProviders = (component: React.ReactElement) => {
     <BrowserRouter>
       <ReduxProvider store={store}>
         <IntlProvider locale="en" defaultLocale="en" messages={messages}>
-          <SpectrumProvider theme={defaultTheme}>
-            {component}
-          </SpectrumProvider>
+          <SpectrumProvider theme={defaultTheme}>{component}</SpectrumProvider>
         </IntlProvider>
       </ReduxProvider>
     </BrowserRouter>
@@ -72,9 +70,7 @@ jest.mock('../../../components/Catalog/PrimeTrainingCardV2', () => ({
 }));
 
 jest.mock('../../../components/ALMFeedback', () => ({
-  PrimeFeedbackWrapper: (props: any) => (
-    <div data-testid="feedback-wrapper">Feedback Wrapper</div>
-  ),
+  PrimeFeedbackWrapper: (props: any) => <div data-testid="feedback-wrapper">Feedback Wrapper</div>,
 }));
 
 // Mock hooks
@@ -221,14 +217,16 @@ describe('PrimeTrainingsContainer', () => {
 
     it('should render trainings container with correct automation id', () => {
       const { container } = renderWithProviders(<PrimeTrainingsContainer {...defaultProps} />);
-      
-      const trainingsContainer = container.querySelector('[data-automationid="trainingsContainer"]');
+
+      const trainingsContainer = container.querySelector(
+        '[data-automationid="trainingsContainer"]'
+      );
       expect(trainingsContainer).toBeInTheDocument();
     });
 
     it('should call useLoadMore hook with correct parameters', () => {
       renderWithProviders(<PrimeTrainingsContainer {...defaultProps} />);
-      
+
       expect(mockUseLoadMore).toHaveBeenCalledWith({
         items: mockTrainings,
         callback: defaultProps.loadMoreTraining,
@@ -238,7 +236,7 @@ describe('PrimeTrainingsContainer', () => {
 
     it('should mount and unmount cleanly without memory leaks', () => {
       const { unmount } = renderWithProviders(<PrimeTrainingsContainer {...defaultProps} />);
-      
+
       expect(() => {
         unmount();
       }).not.toThrow();
@@ -248,7 +246,7 @@ describe('PrimeTrainingsContainer', () => {
   describe('List View Rendering', () => {
     it('should render trainings in list view when view is listView', () => {
       const { container } = renderWithProviders(<PrimeTrainingsContainer {...defaultProps} />);
-      
+
       const trainingsList = container.querySelector('[data-automationid="trainingsList"]');
       expect(trainingsList).toBeInTheDocument();
       expect(trainingsList?.tagName).toBe('UL');
@@ -256,14 +254,14 @@ describe('PrimeTrainingsContainer', () => {
 
     it('should render correct number of training list items', () => {
       renderWithProviders(<PrimeTrainingsContainer {...defaultProps} />);
-      
+
       const trainingItems = screen.getAllByTestId('training-list-item');
       expect(trainingItems).toHaveLength(3);
     });
 
     it('should render PrimeTrainingList component for each training', () => {
       renderWithProviders(<PrimeTrainingsContainer {...defaultProps} />);
-      
+
       expect(screen.getByText('Training List Item: React Fundamentals')).toBeInTheDocument();
       expect(screen.getByText('Training List Item: JavaScript Advanced')).toBeInTheDocument();
       expect(screen.getByText('Training List Item: TypeScript Basics')).toBeInTheDocument();
@@ -271,14 +269,14 @@ describe('PrimeTrainingsContainer', () => {
 
     it('should pass correct props to PrimeTrainingList components', () => {
       const { container } = renderWithProviders(<PrimeTrainingsContainer {...defaultProps} />);
-      
+
       const firstItem = container.querySelector('[data-training-id="training1"]');
       expect(firstItem).toBeInTheDocument();
     });
 
     it('should not render card view when in list view', () => {
       const { container } = renderWithProviders(<PrimeTrainingsContainer {...defaultProps} />);
-      
+
       const trainingsCards = container.querySelector('[data-automationid="trainingsCard"]');
       expect(trainingsCards).not.toBeInTheDocument();
     });
@@ -288,7 +286,7 @@ describe('PrimeTrainingsContainer', () => {
     it('should render trainings in card view when view is tileView', () => {
       const props = { ...defaultProps, view: mockTileView };
       const { container } = renderWithProviders(<PrimeTrainingsContainer {...props} />);
-      
+
       const trainingsCards = container.querySelector('[data-automationid="trainingsCard"]');
       expect(trainingsCards).toBeInTheDocument();
       expect(trainingsCards?.tagName).toBe('UL');
@@ -297,7 +295,7 @@ describe('PrimeTrainingsContainer', () => {
     it('should render correct number of training cards', () => {
       const props = { ...defaultProps, view: mockTileView };
       renderWithProviders(<PrimeTrainingsContainer {...props} />);
-      
+
       const trainingCards = screen.getAllByTestId('training-card');
       expect(trainingCards).toHaveLength(3);
     });
@@ -305,7 +303,7 @@ describe('PrimeTrainingsContainer', () => {
     it('should render PrimeTrainingCardV2 component for each training', () => {
       const props = { ...defaultProps, view: mockTileView };
       renderWithProviders(<PrimeTrainingsContainer {...props} />);
-      
+
       expect(screen.getByText('Training Card: React Fundamentals')).toBeInTheDocument();
       expect(screen.getByText('Training Card: JavaScript Advanced')).toBeInTheDocument();
       expect(screen.getByText('Training Card: TypeScript Basics')).toBeInTheDocument();
@@ -314,7 +312,7 @@ describe('PrimeTrainingsContainer', () => {
     it('should apply correct card width styling', () => {
       const props = { ...defaultProps, view: mockTileView };
       const { container } = renderWithProviders(<PrimeTrainingsContainer {...props} />);
-      
+
       const listItems = container.querySelectorAll('[data-automationid="trainingsCard"] > li');
       listItems.forEach(item => {
         expect(item).toHaveStyle('width: 300px');
@@ -324,7 +322,7 @@ describe('PrimeTrainingsContainer', () => {
     it('should not render list view when in card view', () => {
       const props = { ...defaultProps, view: mockTileView };
       const { container } = renderWithProviders(<PrimeTrainingsContainer {...props} />);
-      
+
       const trainingsList = container.querySelector('[data-automationid="trainingsList"]');
       expect(trainingsList).not.toBeInTheDocument();
     });
@@ -334,14 +332,14 @@ describe('PrimeTrainingsContainer', () => {
     it('should show no results message when trainings array is empty', () => {
       const props = { ...defaultProps, trainings: [] };
       renderWithProviders(<PrimeTrainingsContainer {...props} />);
-      
+
       expect(screen.getByText('No results found')).toBeInTheDocument();
     });
 
     it('should show no results message with correct aria-live attribute', () => {
       const props = { ...defaultProps, trainings: [] };
       const { container } = renderWithProviders(<PrimeTrainingsContainer {...props} />);
-      
+
       const noResultsElement = container.querySelector('[data-automationid="noSearchResults"]');
       expect(noResultsElement).toHaveAttribute('aria-live', 'polite');
     });
@@ -349,10 +347,10 @@ describe('PrimeTrainingsContainer', () => {
     it('should not show trainings when array is empty', () => {
       const props = { ...defaultProps, trainings: [] };
       const { container } = renderWithProviders(<PrimeTrainingsContainer {...props} />);
-      
+
       const trainingsList = container.querySelector('[data-automationid="trainingsList"]');
       const trainingsCards = container.querySelector('[data-automationid="trainingsCard"]');
-      
+
       expect(trainingsList).not.toBeInTheDocument();
       expect(trainingsCards).not.toBeInTheDocument();
     });
@@ -360,13 +358,13 @@ describe('PrimeTrainingsContainer', () => {
     it('should not show no results message when loading', () => {
       const props = { ...defaultProps, trainings: [], isloading: true };
       renderWithProviders(<PrimeTrainingsContainer {...props} />);
-      
+
       expect(screen.queryByText('alm.catalog.no.result')).not.toBeInTheDocument();
     });
 
     it('should handle null trainings gracefully', () => {
       const props = { ...defaultProps, trainings: null };
-      
+
       expect(() => {
         renderWithProviders(<PrimeTrainingsContainer {...props} />);
       }).not.toThrow();
@@ -376,8 +374,10 @@ describe('PrimeTrainingsContainer', () => {
   describe('Load More Functionality', () => {
     it('should render load more loader container', () => {
       const { container } = renderWithProviders(<PrimeTrainingsContainer {...defaultProps} />);
-      
-      const loadMoreContainer = container.querySelector('[data-automationid="loadMoreTrainingsLoader"]');
+
+      const loadMoreContainer = container.querySelector(
+        '[data-automationid="loadMoreTrainingsLoader"]'
+      );
       expect(loadMoreContainer).toBeInTheDocument();
       expect(loadMoreContainer).toHaveAttribute('id', 'load-more-trainings');
     });
@@ -385,9 +385,9 @@ describe('PrimeTrainingsContainer', () => {
     it('should call loadMoreTraining when useLoadMore is triggered', () => {
       const loadMoreTraining = jest.fn();
       const props = { ...defaultProps, loadMoreTraining };
-      
+
       renderWithProviders(<PrimeTrainingsContainer {...props} />);
-      
+
       // Verify useLoadMore was called with the callback
       expect(mockUseLoadMore).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -399,7 +399,7 @@ describe('PrimeTrainingsContainer', () => {
     it('should pass hasMoreItems prop correctly', () => {
       const props = { ...defaultProps, hasMoreItems: true };
       renderWithProviders(<PrimeTrainingsContainer {...props} />);
-      
+
       // Component should render without errors even with hasMoreItems true
       expect(screen.getByText('Training List Item: React Fundamentals')).toBeInTheDocument();
     });
@@ -408,7 +408,7 @@ describe('PrimeTrainingsContainer', () => {
   describe('Feedback Wrapper', () => {
     it('should not render feedback wrapper by default', () => {
       renderWithProviders(<PrimeTrainingsContainer {...defaultProps} />);
-      
+
       expect(screen.queryByTestId('feedback-wrapper')).not.toBeInTheDocument();
     });
 
@@ -426,13 +426,13 @@ describe('PrimeTrainingsContainer', () => {
       });
 
       renderWithProviders(<PrimeTrainingsContainer {...defaultProps} />);
-      
+
       expect(screen.getByTestId('feedback-wrapper')).toBeInTheDocument();
     });
 
     it('should call useFeedback hook on mount', () => {
       renderWithProviders(<PrimeTrainingsContainer {...defaultProps} />);
-      
+
       expect(mockUseFeedback).toHaveBeenCalled();
     });
   });
@@ -441,9 +441,9 @@ describe('PrimeTrainingsContainer', () => {
     it('should handle enrollment when enrollmentHandler is called', async () => {
       const enrollmentHandler = jest.fn().mockResolvedValue({ id: 'enrollment123' });
       const props = { ...defaultProps, enrollmentHandler };
-      
+
       renderWithProviders(<PrimeTrainingsContainer {...props} />);
-      
+
       // The enrollmentHandler is passed to child components
       // Verify it's available in props
       expect(enrollmentHandler).toBeDefined();
@@ -452,9 +452,9 @@ describe('PrimeTrainingsContainer', () => {
     it('should pass enrollmentHandler to child components', () => {
       const enrollmentHandler = jest.fn();
       const props = { ...defaultProps, enrollmentHandler };
-      
+
       renderWithProviders(<PrimeTrainingsContainer {...props} />);
-      
+
       // Child components should receive the handler
       expect(screen.getAllByTestId('training-list-item')).toHaveLength(3);
     });
@@ -464,18 +464,19 @@ describe('PrimeTrainingsContainer', () => {
     it('should call navigateToLo for regular courses', () => {
       const props = { ...defaultProps, view: mockTileView };
       renderWithProviders(<PrimeTrainingsContainer {...props} />);
-      
+
       // navigateToLo is passed to card components and will be called on interaction
       expect(globalUtils.navigateToLo).toBeDefined();
     });
 
     it('should handle job aid click differently from regular trainings', () => {
-      const openJobAid = require('../../../components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper').openJobAid;
+      const openJobAid =
+        require('../../../components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper').openJobAid;
       const trainingsWithJobAid = [...mockTrainings, mockJobAidTraining];
       const props = { ...defaultProps, trainings: trainingsWithJobAid, view: mockTileView };
-      
+
       renderWithProviders(<PrimeTrainingsContainer {...props} />);
-      
+
       // Job aid should be rendered
       expect(screen.getByText('Training Card: Quick Reference Guide')).toBeInTheDocument();
     });
@@ -485,39 +486,39 @@ describe('PrimeTrainingsContainer', () => {
     it('should handle guest mode correctly', () => {
       const props = { ...defaultProps, guest: true };
       renderWithProviders(<PrimeTrainingsContainer {...props} />);
-      
+
       expect(screen.getAllByTestId('training-list-item')).toHaveLength(3);
     });
 
     it('should pass signUpURL to child components when provided', () => {
       const props = { ...defaultProps, signUpURL: 'https://example.com/signup' };
       renderWithProviders(<PrimeTrainingsContainer {...props} />);
-      
+
       expect(screen.getAllByTestId('training-list-item')).toHaveLength(3);
     });
 
     it('should pass almDomain to child components', () => {
       const props = { ...defaultProps, almDomain: 'custom.domain.com' };
       renderWithProviders(<PrimeTrainingsContainer {...props} />);
-      
+
       expect(screen.getAllByTestId('training-list-item')).toHaveLength(3);
     });
 
     it('should handle updateLearningObject callback', () => {
       const updateLearningObject = jest.fn().mockResolvedValue({ id: 'updated' });
       const props = { ...defaultProps, updateLearningObject };
-      
+
       renderWithProviders(<PrimeTrainingsContainer {...props} />);
-      
+
       expect(updateLearningObject).toBeDefined();
     });
 
     it('should handle removeTrainingFromListById callback', () => {
       const removeTrainingFromListById = jest.fn();
       const props = { ...defaultProps, removeTrainingFromListById };
-      
+
       renderWithProviders(<PrimeTrainingsContainer {...props} />);
-      
+
       expect(removeTrainingFromListById).toBeDefined();
     });
   });
@@ -526,9 +527,9 @@ describe('PrimeTrainingsContainer', () => {
     it('should pass addBookmarkHandler to card components', () => {
       const addBookmarkHandler = jest.fn();
       const props = { ...defaultProps, addBookmarkHandler, view: mockTileView };
-      
+
       renderWithProviders(<PrimeTrainingsContainer {...props} />);
-      
+
       // Cards should be rendered with bookmark handler
       expect(screen.getAllByTestId('training-card')).toHaveLength(3);
     });
@@ -536,9 +537,9 @@ describe('PrimeTrainingsContainer', () => {
     it('should pass removeBookmarkHandler to card components', () => {
       const removeBookmarkHandler = jest.fn();
       const props = { ...defaultProps, removeBookmarkHandler, view: mockTileView };
-      
+
       renderWithProviders(<PrimeTrainingsContainer {...props} />);
-      
+
       // Cards should be rendered with bookmark handler
       expect(screen.getAllByTestId('training-card')).toHaveLength(3);
     });
@@ -546,13 +547,15 @@ describe('PrimeTrainingsContainer', () => {
 
   describe('Rendering Logic', () => {
     it('should update view when view prop changes', () => {
-      const { rerender, container } = renderWithProviders(<PrimeTrainingsContainer {...defaultProps} />);
-      
+      const { rerender, container } = renderWithProviders(
+        <PrimeTrainingsContainer {...defaultProps} />
+      );
+
       // Initially list view
       expect(container.querySelector('[data-automationid="trainingsList"]')).toBeInTheDocument();
-      
+
       // Change to tile view
-      const newProps = { ...defaultProps, view: mockTileView };      
+      const newProps = { ...defaultProps, view: mockTileView };
       rerender(
         <BrowserRouter>
           <ReduxProvider store={store}>
@@ -564,18 +567,18 @@ describe('PrimeTrainingsContainer', () => {
           </ReduxProvider>
         </BrowserRouter>
       );
-      
+
       // Now should show cards
       expect(container.querySelector('[data-automationid="trainingsCard"]')).toBeInTheDocument();
     });
 
     it('should update trainings when trainings prop changes', () => {
       const { rerender } = renderWithProviders(<PrimeTrainingsContainer {...defaultProps} />);
-      
+
       expect(screen.getAllByTestId('training-list-item')).toHaveLength(3);
-      
+
       const newTrainings = [mockTrainings[0]];
-      const newProps = { ...defaultProps, trainings: newTrainings };      
+      const newProps = { ...defaultProps, trainings: newTrainings };
       rerender(
         <BrowserRouter>
           <ReduxProvider store={store}>
@@ -587,7 +590,7 @@ describe('PrimeTrainingsContainer', () => {
           </ReduxProvider>
         </BrowserRouter>
       );
-      
+
       expect(screen.getAllByTestId('training-list-item')).toHaveLength(1);
     });
 
@@ -595,9 +598,9 @@ describe('PrimeTrainingsContainer', () => {
       const { rerender } = renderWithProviders(
         <PrimeTrainingsContainer {...defaultProps} trainings={[]} />
       );
-      
+
       expect(screen.getByText('No results found')).toBeInTheDocument();
-      
+
       rerender(
         <BrowserRouter>
           <ReduxProvider store={store}>
@@ -609,7 +612,7 @@ describe('PrimeTrainingsContainer', () => {
           </ReduxProvider>
         </BrowserRouter>
       );
-      
+
       expect(screen.queryByText('alm.catalog.no.result')).not.toBeInTheDocument();
       expect(screen.getAllByTestId('training-list-item')).toHaveLength(3);
     });
@@ -617,37 +620,41 @@ describe('PrimeTrainingsContainer', () => {
 
   describe('Helper Functions Integration', () => {
     it('should call showRating helper for each training', () => {
-      const showRating = require('../../../components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper').showRating;
-      
+      const showRating =
+        require('../../../components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper').showRating;
+
       renderWithProviders(<PrimeTrainingsContainer {...defaultProps} />);
-      
+
       // showRating should be available
       expect(showRating).toBeDefined();
     });
 
     it('should call showEffectivenessIndex helper for each training', () => {
-      const showEffectivenessIndex = require('../../../components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper').showEffectivenessIndex;
-      
+      const showEffectivenessIndex =
+        require('../../../components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper').showEffectivenessIndex;
+
       renderWithProviders(<PrimeTrainingsContainer {...defaultProps} />);
-      
+
       expect(showEffectivenessIndex).toBeDefined();
     });
 
     it('should call showAuthorInfo helper for card view trainings', () => {
-      const showAuthorInfo = require('../../../components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper').showAuthorInfo;
+      const showAuthorInfo =
+        require('../../../components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper').showAuthorInfo;
       const props = { ...defaultProps, view: mockTileView };
-      
+
       renderWithProviders(<PrimeTrainingsContainer {...props} />);
-      
+
       expect(showAuthorInfo).toBeDefined();
     });
 
     it('should call canShowPrice helper for card view trainings', () => {
-      const canShowPrice = require('../../../components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper').canShowPrice;
+      const canShowPrice =
+        require('../../../components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper').canShowPrice;
       const props = { ...defaultProps, view: mockTileView };
-      
+
       renderWithProviders(<PrimeTrainingsContainer {...props} />);
-      
+
       expect(canShowPrice).toBeDefined();
     });
   });
@@ -664,7 +671,7 @@ describe('PrimeTrainingsContainer', () => {
       const props = { ...defaultProps, trainings: largeTrainingsList };
 
       const startTime = Date.now();
-      renderWithProviders(<PrimeTrainingsContainer {...props as any} />);
+      renderWithProviders(<PrimeTrainingsContainer {...(props as any)} />);
       const renderTime = Date.now() - startTime;
 
       expect(renderTime).toBeLessThan(1000);
@@ -673,7 +680,7 @@ describe('PrimeTrainingsContainer', () => {
 
     it('should memoize trainings HTML to avoid unnecessary re-renders', () => {
       const { rerender } = renderWithProviders(<PrimeTrainingsContainer {...defaultProps} />);
-      
+
       // Re-render with same props
       rerender(
         <BrowserRouter>
@@ -686,7 +693,7 @@ describe('PrimeTrainingsContainer', () => {
           </ReduxProvider>
         </BrowserRouter>
       );
-      
+
       // Should still have same number of training items rendered (list view)
       expect(screen.getAllByTestId('training-list-item')).toHaveLength(3);
     });
@@ -694,9 +701,7 @@ describe('PrimeTrainingsContainer', () => {
 
   describe('Edge Cases', () => {
     it('should handle trainings with missing properties gracefully', () => {
-      const incompleteTrainings = [
-        { id: 'incomplete1', name: 'Incomplete Training' },
-      ];
+      const incompleteTrainings = [{ id: 'incomplete1', name: 'Incomplete Training' }];
 
       const props = { ...defaultProps, trainings: incompleteTrainings as any };
 
@@ -737,10 +742,10 @@ describe('PrimeTrainingsContainer', () => {
   describe('Accessibility', () => {
     it('should have semantic HTML structure with ul/li elements', () => {
       const { container } = renderWithProviders(<PrimeTrainingsContainer {...defaultProps} />);
-      
+
       const list = container.querySelector('ul[data-automationid="trainingsList"]');
       expect(list).toBeInTheDocument();
-      
+
       const listItems = list?.querySelectorAll('li');
       expect(listItems?.length).toBe(3);
     });
@@ -748,18 +753,21 @@ describe('PrimeTrainingsContainer', () => {
     it('should have aria-live on no results message', () => {
       const props = { ...defaultProps, trainings: [] };
       const { container } = renderWithProviders(<PrimeTrainingsContainer {...props} />);
-      
+
       const noResults = container.querySelector('[aria-live="polite"]');
       expect(noResults).toBeInTheDocument();
     });
 
     it('should have automation ids on key elements', () => {
       const { container } = renderWithProviders(<PrimeTrainingsContainer {...defaultProps} />);
-      
-      expect(container.querySelector('[data-automationid="trainingsContainer"]')).toBeInTheDocument();
+
+      expect(
+        container.querySelector('[data-automationid="trainingsContainer"]')
+      ).toBeInTheDocument();
       expect(container.querySelector('[data-automationid="trainingsList"]')).toBeInTheDocument();
-      expect(container.querySelector('[data-automationid="loadMoreTrainingsLoader"]')).toBeInTheDocument();
+      expect(
+        container.querySelector('[data-automationid="loadMoreTrainingsLoader"]')
+      ).toBeInTheDocument();
     });
   });
 });
-

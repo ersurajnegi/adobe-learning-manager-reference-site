@@ -9,7 +9,10 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { mapQuestionType, getPrimeFeedbackAnswer } from '../../../components/ALMFeedback/FeedbackUtil';
+import {
+  mapQuestionType,
+  getPrimeFeedbackAnswer,
+} from '../../../components/ALMFeedback/FeedbackUtil';
 import { QuestionType } from '../../../models/FeedbackModel';
 import { PrimeFeedbackQuestion } from '../../../models';
 
@@ -40,40 +43,40 @@ describe('FeedbackUtil', () => {
     describe('SCALE_TEN Question Type', () => {
       it('should map SCALE_TEN to COURSE_EFFECTIVENESS', () => {
         const result = mapQuestionType(baseQuestion);
-        
+
         expect(result).toBeTruthy();
         expect(result?.type).toBe(QuestionType.COURSE_EFFECTIVENESS);
       });
 
       it('should include question id', () => {
         const result = mapQuestionType(baseQuestion);
-        
+
         expect(result?.id).toBe('q1');
       });
 
       it('should include question text from first localized metadata', () => {
         const result = mapQuestionType(baseQuestion);
-        
+
         expect(result?.questionText).toBe('How would you rate this course?');
       });
 
       it('should include translations for all locales', () => {
         const result = mapQuestionType(baseQuestion);
-        
+
         expect(result?.translations['en-US']).toBe('How would you rate this course?');
         expect(result?.translations['fr-FR']).toBe('Comment évalueriez-vous ce cours?');
       });
 
       it('should set required flag based on mandatory', () => {
         const result = mapQuestionType(baseQuestion);
-        
+
         expect(result?.required).toBe(true);
       });
 
       it('should handle non-mandatory questions', () => {
         const nonMandatoryQuestion = { ...baseQuestion, mandatory: false };
         const result = mapQuestionType(nonMandatoryQuestion);
-        
+
         expect(result?.required).toBe(false);
       });
     });
@@ -82,20 +85,18 @@ describe('FeedbackUtil', () => {
       const likeabilityQuestion: PrimeFeedbackQuestion = {
         ...baseQuestion,
         questionType: 'LIKEABILITY',
-        localizedMetadata: [
-          { locale: 'en-US', name: 'How satisfied are you?' } as any,
-        ],
+        localizedMetadata: [{ locale: 'en-US', name: 'How satisfied are you?' } as any],
       };
 
       it('should map LIKEABILITY to LIKERT', () => {
         const result = mapQuestionType(likeabilityQuestion);
-        
+
         expect(result?.type).toBe(QuestionType.LIKERT);
       });
 
       it('should include all base question properties', () => {
         const result = mapQuestionType(likeabilityQuestion);
-        
+
         expect(result?.id).toBe('q1');
         expect(result?.questionText).toBe('How satisfied are you?');
         expect(result?.required).toBe(true);
@@ -106,26 +107,24 @@ describe('FeedbackUtil', () => {
       const textQuestion: PrimeFeedbackQuestion = {
         ...baseQuestion,
         questionType: 'L1_QUALITATIVE',
-        localizedMetadata: [
-          { locale: 'en-US', name: 'Additional comments?' } as any,
-        ],
+        localizedMetadata: [{ locale: 'en-US', name: 'Additional comments?' } as any],
       };
 
       it('should map L1_QUALITATIVE to TEXT', () => {
         const result = mapQuestionType(textQuestion);
-        
+
         expect(result?.type).toBe(QuestionType.TEXT);
       });
 
       it('should include maxLength of 500', () => {
         const result = mapQuestionType(textQuestion) as any;
-        
+
         expect(result?.maxLength).toBe(500);
       });
 
       it('should include all base question properties', () => {
         const result = mapQuestionType(textQuestion);
-        
+
         expect(result?.id).toBe('q1');
         expect(result?.questionText).toBe('Additional comments?');
         expect(result?.required).toBe(true);
@@ -138,33 +137,31 @@ describe('FeedbackUtil', () => {
         questionType: 'NPS',
         rangeStart: 0,
         rangeEnd: 10,
-        localizedMetadata: [
-          { locale: 'en-US', name: 'How likely are you to recommend?' } as any,
-        ],
+        localizedMetadata: [{ locale: 'en-US', name: 'How likely are you to recommend?' } as any],
       };
 
       it('should map NPS to NPS type', () => {
         const result = mapQuestionType(npsQuestion);
-        
+
         expect(result?.type).toBe(QuestionType.NPS);
       });
 
       it('should include min from rangeStart', () => {
         const result = mapQuestionType(npsQuestion) as any;
-        
+
         expect(result?.min).toBe(0);
       });
 
       it('should include max from rangeEnd', () => {
         const result = mapQuestionType(npsQuestion) as any;
-        
+
         expect(result?.max).toBe(10);
       });
 
       it('should handle different range values', () => {
         const customRange = { ...npsQuestion, rangeStart: 1, rangeEnd: 5 };
         const result = mapQuestionType(customRange) as any;
-        
+
         expect(result?.min).toBe(1);
         expect(result?.max).toBe(5);
       });
@@ -174,7 +171,7 @@ describe('FeedbackUtil', () => {
       it('should return null for unknown question type', () => {
         const unknownQuestion = { ...baseQuestion, questionType: 'UNKNOWN_TYPE' };
         const result = mapQuestionType(unknownQuestion);
-        
+
         expect(result).toBeNull();
       });
     });
@@ -182,7 +179,7 @@ describe('FeedbackUtil', () => {
     describe('Edge Cases', () => {
       it('should throw error for empty localizedMetadata array', () => {
         const emptyMetadata = { ...baseQuestion, localizedMetadata: [] };
-        
+
         expect(() => mapQuestionType(emptyMetadata)).toThrow();
       });
 
@@ -192,7 +189,7 @@ describe('FeedbackUtil', () => {
           localizedMetadata: [{ locale: 'en-US', name: 'Question?' } as any],
         };
         const result = mapQuestionType(singleLocale as any);
-        
+
         expect(result?.translations).toEqual({ 'en-US': 'Question?' });
       });
 
@@ -206,19 +203,17 @@ describe('FeedbackUtil', () => {
           ],
         };
         const result = mapQuestionType(multiLocale as any);
-        
+
         expect(Object.keys(result?.translations || {}).length).toBe(3);
       });
 
       it('should handle special characters in question text', () => {
         const specialChars = {
           ...baseQuestion,
-          localizedMetadata: [
-            { locale: 'en-US', name: 'Question with <html> & "quotes"?' } as any,
-          ],
+          localizedMetadata: [{ locale: 'en-US', name: 'Question with <html> & "quotes"?' } as any],
         };
         const result = mapQuestionType(specialChars as any);
-        
+
         expect(result?.questionText).toBe('Question with <html> & "quotes"?');
       });
     });
@@ -452,4 +447,3 @@ describe('FeedbackUtil', () => {
     });
   });
 });
-

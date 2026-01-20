@@ -21,14 +21,13 @@ jest.mock('../../utils/restAdapter', () => ({
   RestAdapter: { get: jest.fn(), post: jest.fn() },
 }));
 jest.mock('../../utils/jsonAPIAdapter', () => ({
-  JsonApiParse: jest.fn((data) => data),
+  JsonApiParse: jest.fn(data => data),
 }));
 jest.mock('../../utils/translationService', () => ({
-  GetTranslation: jest.fn((key) => key),
+  GetTranslation: jest.fn(key => key),
   GetTranslationReplaced: jest.fn(),
   getPreferredLocalizedMetadata: jest.fn(),
 }));
-
 
 jest.mock('../../utils/themes', () => ({
   GetTileColor: jest.fn(() => '#FF0000'),
@@ -42,11 +41,11 @@ jest.mock('../../utils/instance', () => ({
 jest.mock('../../utils/catalog', () => ({
   getActiveInstances: jest.fn(() => []),
   filterTrainingInstance: jest.fn(),
-  splitStringIntoArray: jest.fn((str, delimiter) => str ? str.split(delimiter) : []),
+  splitStringIntoArray: jest.fn((str, delimiter) => (str ? str.split(delimiter) : [])),
 }));
 
 jest.mock('../../components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper', () => ({
-  ratingFormatter: jest.fn((rating) => rating?.toString() || '0'),
+  ratingFormatter: jest.fn(rating => rating?.toString() || '0'),
 }));
 
 jest.mock('../../contextProviders/userContextProvider', () => ({
@@ -59,20 +58,20 @@ import ReactDOM from 'react-dom';
 // Custom renderHook implementation for React Testing Library v9
 function renderHook<T>(hookCallback: () => T) {
   const result: any = { current: null };
-  
+
   function TestComponent() {
     result.current = hookCallback();
     return null;
   }
-  
+
   const container = document.createElement('div');
-  
+
   if (document.body) {
     document.body.appendChild(container);
   }
-  
+
   ReactDOM.render(React.createElement(TestComponent), container);
-  
+
   return {
     result,
     unmount: () => {
@@ -144,19 +143,23 @@ import { useUserContext } from '../../contextProviders/userContextProvider';
 const mockGetALMConfig = globalUtils.getALMConfig as jest.MockedFunction<
   typeof globalUtils.getALMConfig
 >;
-const mockCheckIfCompletionDeadlineNotPassed = instanceUtils.checkIfCompletionDeadlineNotPassed as jest.MockedFunction<
-  typeof instanceUtils.checkIfCompletionDeadlineNotPassed
->;
+const mockCheckIfCompletionDeadlineNotPassed =
+  instanceUtils.checkIfCompletionDeadlineNotPassed as jest.MockedFunction<
+    typeof instanceUtils.checkIfCompletionDeadlineNotPassed
+  >;
 const mockGetTileColor = themesUtils.GetTileColor as jest.MockedFunction<
   typeof themesUtils.GetTileColor
 >;
 const mockGetTileImageFromId = themesUtils.GetTileImageFromId as jest.MockedFunction<
   typeof themesUtils.GetTileImageFromId
 >;
-const mockGetPreferredLocalizedMetadata = translationService.getPreferredLocalizedMetadata as jest.MockedFunction<
-  typeof translationService.getPreferredLocalizedMetadata
+const mockGetPreferredLocalizedMetadata =
+  translationService.getPreferredLocalizedMetadata as jest.MockedFunction<
+    typeof translationService.getPreferredLocalizedMetadata
+  >;
+const mockRestAdapter = restAdapterModule.RestAdapter as jest.Mocked<
+  typeof restAdapterModule.RestAdapter
 >;
-const mockRestAdapter = restAdapterModule.RestAdapter as jest.Mocked<typeof restAdapterModule.RestAdapter>;
 const mockJsonApiParse = jsonAPIAdapter.JsonApiParse as jest.MockedFunction<
   typeof jsonAPIAdapter.JsonApiParse
 >;
@@ -196,11 +199,10 @@ describe('hooks.tsx', () => {
       },
     } as any);
   });
-jest.mock('../../utils/themes', () => ({
-  GetTileColor: jest.fn(() => '#FF0000'),
-  GetTileImageFromId: jest.fn(() => 'https://test.com/icon.png'),
-}));
-
+  jest.mock('../../utils/themes', () => ({
+    GetTileColor: jest.fn(() => '#FF0000'),
+    GetTileImageFromId: jest.fn(() => 'https://test.com/icon.png'),
+  }));
 
   // ==========================================
   // useCardIcon Hook
@@ -792,7 +794,10 @@ jest.mock('../../utils/themes', () => ({
 
       const { result } = renderHook(() => useRatingsTemplate(styles, formatMessage, training));
 
-      expect(formatMessage).toHaveBeenCalledWith({ id: 'text.starRatingForUser' }, { avgRating: 5.0 });
+      expect(formatMessage).toHaveBeenCalledWith(
+        { id: 'text.starRatingForUser' },
+        { avgRating: 5.0 }
+      );
     });
   });
 
@@ -864,9 +869,7 @@ jest.mock('../../utils/themes', () => ({
 
     it('should count enrolled instances', () => {
       const training = {
-        instances: [
-          { state: 'Inactive', enrollment: { id: 'enroll:1' } },
-        ],
+        instances: [{ state: 'Inactive', enrollment: { id: 'enroll:1' } }],
       } as any;
 
       expect(hasSingleActiveInstance(training)).toBe(true);
@@ -1252,4 +1255,3 @@ jest.mock('../../utils/themes', () => ({
     });
   });
 });
-

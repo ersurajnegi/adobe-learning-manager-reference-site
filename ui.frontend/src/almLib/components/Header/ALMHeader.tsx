@@ -54,10 +54,7 @@ const ALMHeader = ({ accountJson, className = '', children }: ALMHeaderProps) =>
       {showLogo && companyLogo && (
         <img
           src={companyLogo}
-          alt={
-            companyName ||
-            GetTranslation('alm.header.companyLogo', true)
-          }
+          alt={companyName || GetTranslation('alm.header.companyLogo', true)}
           className={styles.companyLogo}
         />
       )}

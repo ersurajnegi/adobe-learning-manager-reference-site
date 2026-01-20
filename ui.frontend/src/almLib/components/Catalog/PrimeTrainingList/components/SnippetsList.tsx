@@ -105,4 +105,3 @@ export const SnippetsList: React.FC<SnippetsListProps> = ({ snippets, training }
 
   return <p className={styles.description}>{renderSnippets()}</p>;
 };
-

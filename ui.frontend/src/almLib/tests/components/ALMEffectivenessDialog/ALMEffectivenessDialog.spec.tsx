@@ -39,7 +39,7 @@ jest.mock('../../../utils/global', () => ({
   sendEvent: jest.fn(),
 }));
 jest.mock('../../../utils/translationService', () => ({
-  GetTranslation: jest.fn((key) => key),
+  GetTranslation: jest.fn(key => key),
   GetTranslationReplaced: jest.fn((key, replacements) => {
     let result = key;
     Object.entries(replacements || {}).forEach(([k, v]) => {
@@ -47,9 +47,8 @@ jest.mock('../../../utils/translationService', () => ({
     });
     return result;
   }),
-  getPreferredLocalizedMetadata: jest.fn((metadata) => metadata?.[0] || {}),
+  getPreferredLocalizedMetadata: jest.fn(metadata => metadata?.[0] || {}),
 }));
-
 
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
@@ -69,9 +68,10 @@ const mockGetTranslation = translationService.GetTranslation as jest.MockedFunct
 const mockGetTranslationReplaced = translationService.GetTranslationReplaced as jest.MockedFunction<
   typeof translationService.GetTranslationReplaced
 >;
-const mockGetPreferredLocalizedMetadata = translationService.getPreferredLocalizedMetadata as jest.MockedFunction<
-  typeof translationService.getPreferredLocalizedMetadata
->;
+const mockGetPreferredLocalizedMetadata =
+  translationService.getPreferredLocalizedMetadata as jest.MockedFunction<
+    typeof translationService.getPreferredLocalizedMetadata
+  >;
 const mockSendEvent = globalUtils.sendEvent as jest.MockedFunction<typeof globalUtils.sendEvent>;
 
 // Helper to wrap component with IntlProvider
@@ -120,7 +120,9 @@ describe('ALMEffectivenessDialog', () => {
 
     // Default mock implementations
     mockGetTranslation.mockImplementation((key: string) => key);
-    mockGetTranslationReplaced.mockImplementation((key: string, value: string) => `${key} ${value}`);
+    mockGetTranslationReplaced.mockImplementation(
+      (key: string, value: string) => `${key} ${value}`
+    );
     mockGetPreferredLocalizedMetadata.mockReturnValue({
       name: 'Test Course',
       description: 'Test Description',
@@ -160,19 +162,19 @@ describe('ALMEffectivenessDialog', () => {
 
     it('should render dialog heading', () => {
       renderWithIntl(<ALMEffectivenessDialog onClose={mockOnClose} training={mockTraining} />);
-      
+
       expect(mockGetTranslation).toHaveBeenCalledWith('effectiveness.heading.course', true);
     });
 
     it('should render training name', () => {
       renderWithIntl(<ALMEffectivenessDialog onClose={mockOnClose} training={mockTraining} />);
-      
+
       expect(screen.getByText(/Test Course/)).toBeInTheDocument();
     });
 
     it('should render effectiveness index when available', () => {
       renderWithIntl(<ALMEffectivenessDialog onClose={mockOnClose} training={mockTraining} />);
-      
+
       expect(screen.getByText(/85/)).toBeInTheDocument();
     });
 
@@ -182,14 +184,16 @@ describe('ALMEffectivenessDialog', () => {
         effectivenessIndex: null,
       };
 
-      renderWithIntl(<ALMEffectivenessDialog onClose={mockOnClose} training={trainingWithoutIndex as any} />);
-      
+      renderWithIntl(
+        <ALMEffectivenessDialog onClose={mockOnClose} training={trainingWithoutIndex as any} />
+      );
+
       expect(mockGetTranslation).toHaveBeenCalledWith('text.notRated');
     });
 
     it('should render calculation toggle link', () => {
       renderWithIntl(<ALMEffectivenessDialog onClose={mockOnClose} training={mockTraining} />);
-      
+
       expect(mockGetTranslation).toHaveBeenCalledWith('effectiveness.calculation.course', true);
     });
 
@@ -200,9 +204,15 @@ describe('ALMEffectivenessDialog', () => {
       };
 
       renderWithIntl(<ALMEffectivenessDialog onClose={mockOnClose} training={lpTraining} />);
-      
-      expect(mockGetTranslation).toHaveBeenCalledWith('effectiveness.heading.learningProgram', true);
-      expect(mockGetTranslation).toHaveBeenCalledWith('effectiveness.calculation.learningProgram', true);
+
+      expect(mockGetTranslation).toHaveBeenCalledWith(
+        'effectiveness.heading.learningProgram',
+        true
+      );
+      expect(mockGetTranslation).toHaveBeenCalledWith(
+        'effectiveness.calculation.learningProgram',
+        true
+      );
     });
 
     it('should render with correct loType-based keys for certification', () => {
@@ -212,7 +222,7 @@ describe('ALMEffectivenessDialog', () => {
       };
 
       renderWithIntl(<ALMEffectivenessDialog onClose={mockOnClose} training={certTraining} />);
-      
+
       expect(mockGetTranslation).toHaveBeenCalledWith('effectiveness.heading.certification', true);
     });
   });
@@ -230,13 +240,13 @@ describe('ALMEffectivenessDialog', () => {
       }
 
       renderWithIntl(<ALMEffectivenessDialog onClose={mockOnClose} training={mockTraining} />);
-      
+
       expect(mockClick).toHaveBeenCalled();
     });
 
     it('should send disable nav controls event on mount', () => {
       renderWithIntl(<ALMEffectivenessDialog onClose={mockOnClose} training={mockTraining} />);
-      
+
       expect(mockSendEvent).toHaveBeenCalledWith(PrimeEvent.ALM_DISABLE_NAV_CONTROLS);
     });
 
@@ -268,20 +278,20 @@ describe('ALMEffectivenessDialog', () => {
       jest.useFakeTimers();
 
       renderWithIntl(<ALMEffectivenessDialog onClose={mockOnClose} training={mockTraining} />);
-      
+
       // Find and trigger DialogContainer's onDismiss
       // This is a simplification - in real scenario, user would close the dialog
       const dismissEvent = new Event('dismiss');
-      
+
       // Simulate setTimeout for onClose
       jest.advanceTimersByTime(0);
-      
+
       jest.useRealTimers();
     });
 
     it('should send enable nav controls event on close', () => {
       renderWithIntl(<ALMEffectivenessDialog onClose={mockOnClose} training={mockTraining} />);
-      
+
       // We can't easily trigger onDismiss due to DialogContainer being from react-spectrum
       // But we can verify the sendEvent was called on mount
       expect(mockSendEvent).toHaveBeenCalledWith(PrimeEvent.ALM_DISABLE_NAV_CONTROLS);
@@ -299,8 +309,10 @@ describe('ALMEffectivenessDialog', () => {
         effectivenessData: null,
       };
 
-      renderWithIntl(<ALMEffectivenessDialog onClose={mockOnClose} training={trainingWithoutData as any} />);
-      
+      renderWithIntl(
+        <ALMEffectivenessDialog onClose={mockOnClose} training={trainingWithoutData as any} />
+      );
+
       expect(mockGetTranslation).toHaveBeenCalledWith('effectiveness.meaning.course', true);
     });
 
@@ -313,13 +325,13 @@ describe('ALMEffectivenessDialog', () => {
       };
 
       renderWithIntl(<ALMEffectivenessDialog onClose={mockOnClose} training={trainingWithoutL1} />);
-      
+
       expect(mockGetTranslation).toHaveBeenCalledWith('effectiveness.meaning.course', true);
     });
 
     it('should calculate L1 feedback percentage correctly', () => {
       renderWithIntl(<ALMEffectivenessDialog onClose={mockOnClose} training={mockTraining} />);
-      
+
       // Distribution: 1:5, 2:10, 3:20, 4:30, 5:35 = 100 total
       // Total completions: 100
       // Percentage: (100/100) * 100 = 100%
@@ -350,7 +362,7 @@ describe('ALMEffectivenessDialog', () => {
       renderWithIntl(
         <ALMEffectivenessDialog onClose={mockOnClose} training={trainingWithZeroCompletions} />
       );
-      
+
       // Should show basic meaning when percentage is 0
       expect(mockGetTranslation).toHaveBeenCalledWith('effectiveness.meaning.course', true);
     });
@@ -372,8 +384,10 @@ describe('ALMEffectivenessDialog', () => {
         }),
       };
 
-      renderWithIntl(<ALMEffectivenessDialog onClose={mockOnClose} training={trainingWithPartial} />);
-      
+      renderWithIntl(
+        <ALMEffectivenessDialog onClose={mockOnClose} training={trainingWithPartial} />
+      );
+
       // Total feedback: 50 out of 100 = 50%
       expect(mockGetTranslationReplaced).toHaveBeenCalledWith(
         'effectiveness.details.course',
@@ -398,7 +412,7 @@ describe('ALMEffectivenessDialog', () => {
       renderWithIntl(
         <ALMEffectivenessDialog onClose={mockOnClose} training={trainingWithSparseDistribution} />
       );
-      
+
       // Only rating 5 exists: 20 out of 100 = 20%
       expect(mockGetTranslationReplaced).toHaveBeenCalledWith(
         'effectiveness.details.course',
@@ -424,8 +438,10 @@ describe('ALMEffectivenessDialog', () => {
         }),
       };
 
-      renderWithIntl(<ALMEffectivenessDialog onClose={mockOnClose} training={trainingWithDecimal} />);
-      
+      renderWithIntl(
+        <ALMEffectivenessDialog onClose={mockOnClose} training={trainingWithDecimal} />
+      );
+
       // 25/77 * 100 = 32.467... → should floor to 32
       expect(mockGetTranslationReplaced).toHaveBeenCalledWith(
         'effectiveness.details.course',
@@ -442,20 +458,20 @@ describe('ALMEffectivenessDialog', () => {
   describe('Expandable Content', () => {
     it('should not show expanded content by default', () => {
       renderWithIntl(<ALMEffectivenessDialog onClose={mockOnClose} training={mockTraining} />);
-      
+
       // Expanded content should not be visible
       expect(screen.queryByAltText(/alm.effectiveness.image.chart/)).not.toBeInTheDocument();
     });
 
     it('should expand content when calculation link is clicked', async () => {
       renderWithIntl(<ALMEffectivenessDialog onClose={mockOnClose} training={mockTraining} />);
-      
+
       // Find the calculation toggle link
       const toggleLink = screen.getByText(/effectiveness.calculation.course/);
-      
+
       // Click to expand
       fireEvent.click(toggleLink);
-      
+
       await waitFor(() => {
         expect(mockGetTranslation).toHaveBeenCalledWith('effectiveness.desc.course', true);
       });
@@ -463,25 +479,25 @@ describe('ALMEffectivenessDialog', () => {
 
     it('should collapse content when calculation link is clicked again', async () => {
       renderWithIntl(<ALMEffectivenessDialog onClose={mockOnClose} training={mockTraining} />);
-      
+
       const toggleLink = screen.getByText(/effectiveness.calculation.course/);
-      
+
       // Expand
       fireEvent.click(toggleLink);
-      
+
       await waitFor(() => {
         expect(mockGetTranslation).toHaveBeenCalledWith('effectiveness.desc.course', true);
       });
-      
+
       // Collapse
       fireEvent.click(toggleLink);
-      
+
       // Expanded content should no longer be queried for
     });
 
     it('should show chevron down icon when collapsed', () => {
       renderWithIntl(<ALMEffectivenessDialog onClose={mockOnClose} training={mockTraining} />);
-      
+
       // ChevronDown should be rendered - dialog is rendered in a portal
       const svg = document.querySelector('svg[role="img"]');
       expect(svg).toBeInTheDocument();
@@ -489,10 +505,10 @@ describe('ALMEffectivenessDialog', () => {
 
     it('should show chevron up icon when expanded', async () => {
       renderWithIntl(<ALMEffectivenessDialog onClose={mockOnClose} training={mockTraining} />);
-      
+
       const toggleLink = screen.getByText(/effectiveness.calculation.course/);
       fireEvent.click(toggleLink);
-      
+
       // ChevronUp should be rendered after expansion
       await waitFor(() => {
         expect(mockGetTranslation).toHaveBeenCalledWith('effectiveness.desc.course', true);
@@ -501,10 +517,10 @@ describe('ALMEffectivenessDialog', () => {
 
     it('should render effectiveness description when expanded', async () => {
       renderWithIntl(<ALMEffectivenessDialog onClose={mockOnClose} training={mockTraining} />);
-      
+
       const toggleLink = screen.getByText(/effectiveness.calculation.course/);
       fireEvent.click(toggleLink);
-      
+
       await waitFor(() => {
         expect(mockGetTranslation).toHaveBeenCalledWith('effectiveness.desc.course', true);
       });
@@ -512,10 +528,10 @@ describe('ALMEffectivenessDialog', () => {
 
     it('should render effectiveness image when expanded', async () => {
       renderWithIntl(<ALMEffectivenessDialog onClose={mockOnClose} training={mockTraining} />);
-      
+
       const toggleLink = screen.getByText(/effectiveness.calculation.course/);
       fireEvent.click(toggleLink);
-      
+
       await waitFor(() => {
         expect(mockGetTranslation).toHaveBeenCalledWith('alm.effectiveness.image.chart');
       });
@@ -523,10 +539,10 @@ describe('ALMEffectivenessDialog', () => {
 
     it('should render L1, L2, L3 help text when expanded', async () => {
       renderWithIntl(<ALMEffectivenessDialog onClose={mockOnClose} training={mockTraining} />);
-      
+
       const toggleLink = screen.getByText(/effectiveness.calculation.course/);
       fireEvent.click(toggleLink);
-      
+
       await waitFor(() => {
         expect(mockGetTranslation).toHaveBeenCalledWith('effectiveness.type.L1', true);
         expect(mockGetTranslation).toHaveBeenCalledWith('effectiveness.type.L2');
@@ -543,7 +559,7 @@ describe('ALMEffectivenessDialog', () => {
   describe('Localization', () => {
     it('should use preferred localized metadata', () => {
       renderWithIntl(<ALMEffectivenessDialog onClose={mockOnClose} training={mockTraining} />);
-      
+
       expect(mockGetPreferredLocalizedMetadata).toHaveBeenCalledWith(
         mockTraining.localizedMetadata,
         'en'
@@ -556,7 +572,7 @@ describe('ALMEffectivenessDialog', () => {
           <ALMEffectivenessDialog onClose={mockOnClose} training={mockTraining} />
         </IntlProvider>
       );
-      
+
       expect(mockGetPreferredLocalizedMetadata).toHaveBeenCalledWith(
         mockTraining.localizedMetadata,
         'fr'
@@ -572,7 +588,7 @@ describe('ALMEffectivenessDialog', () => {
       });
 
       renderWithIntl(<ALMEffectivenessDialog onClose={mockOnClose} training={mockTraining} />);
-      
+
       expect(screen.getByText(/French Course Name/)).toBeInTheDocument();
     });
   });
@@ -584,7 +600,7 @@ describe('ALMEffectivenessDialog', () => {
   describe('Accessibility', () => {
     it('should have heading element', () => {
       renderWithIntl(<ALMEffectivenessDialog onClose={mockOnClose} training={mockTraining} />);
-      
+
       // Use getAllByText and check the first one is in a heading
       const headings = screen.getAllByText(/effectiveness.heading.course/);
       expect(headings[0]).toBeInTheDocument();
@@ -593,7 +609,7 @@ describe('ALMEffectivenessDialog', () => {
 
     it('should have accessible toggle link', () => {
       renderWithIntl(<ALMEffectivenessDialog onClose={mockOnClose} training={mockTraining} />);
-      
+
       // Dialog is rendered in a portal
       const toggleLink = document.querySelector('a[tabindex="0"]');
       expect(toggleLink).toBeInTheDocument();
@@ -601,10 +617,10 @@ describe('ALMEffectivenessDialog', () => {
 
     it('should have alt text for effectiveness image', async () => {
       renderWithIntl(<ALMEffectivenessDialog onClose={mockOnClose} training={mockTraining} />);
-      
+
       const toggleLink = screen.getByText(/effectiveness.calculation.course/);
       fireEvent.click(toggleLink);
-      
+
       await waitFor(() => {
         expect(mockGetTranslation).toHaveBeenCalledWith('alm.effectiveness.image.chart');
       });
@@ -612,9 +628,9 @@ describe('ALMEffectivenessDialog', () => {
 
     it('should support keyboard navigation on toggle link', async () => {
       renderWithIntl(<ALMEffectivenessDialog onClose={mockOnClose} training={mockTraining} />);
-      
+
       const toggleLink = screen.getByText(/effectiveness.calculation.course/);
-      
+
       // Should be focusable
       expect(toggleLink.closest('a')).toHaveAttribute('tabIndex', '0');
     });
@@ -665,7 +681,9 @@ describe('ALMEffectivenessDialog', () => {
       };
 
       expect(() => {
-        renderWithIntl(<ALMEffectivenessDialog onClose={mockOnClose} training={trainingWithNull as any} />);
+        renderWithIntl(
+          <ALMEffectivenessDialog onClose={mockOnClose} training={trainingWithNull as any} />
+        );
       }).not.toThrow();
     });
 
@@ -689,7 +707,7 @@ describe('ALMEffectivenessDialog', () => {
       };
 
       renderWithIntl(<ALMEffectivenessDialog onClose={mockOnClose} training={trainingWithZero} />);
-      
+
       // 0 is falsy, so should show "Not Rated"
       expect(mockGetTranslation).toHaveBeenCalledWith('text.notRated');
     });
@@ -697,7 +715,7 @@ describe('ALMEffectivenessDialog', () => {
     it('should handle missing showAlert button gracefully', () => {
       // Store reference to afterEach cleanup
       const originalButton = document.getElementById('showAlert');
-      
+
       // Remove the button before rendering
       if (originalButton && originalButton.parentNode) {
         originalButton.parentNode.removeChild(originalButton);
@@ -712,10 +730,10 @@ describe('ALMEffectivenessDialog', () => {
       } catch (e) {
         // Expected to fail when button doesn't exist
       }
-      
+
       // Restore console
       consoleError.mockRestore();
-      
+
       // Re-create the button for cleanup if it doesn't exist
       if (!document.getElementById('showAlert')) {
         const mockButton = document.createElement('button');
@@ -739,15 +757,15 @@ describe('ALMEffectivenessDialog', () => {
   describe('Integration Tests', () => {
     it('should display complete effectiveness information flow', async () => {
       renderWithIntl(<ALMEffectivenessDialog onClose={mockOnClose} training={mockTraining} />);
-      
+
       // Check initial state
       expect(screen.getByText(/Test Course/)).toBeInTheDocument();
       expect(screen.getByText(/85/)).toBeInTheDocument();
-      
+
       // Expand
       const toggleLink = screen.getByText(/effectiveness.calculation.course/);
       fireEvent.click(toggleLink);
-      
+
       // Check expanded state
       await waitFor(() => {
         expect(mockGetTranslation).toHaveBeenCalledWith('effectiveness.desc.course', true);
@@ -757,14 +775,14 @@ describe('ALMEffectivenessDialog', () => {
 
     it('should calculate and display L1 feedback percentage in helper text', () => {
       renderWithIntl(<ALMEffectivenessDialog onClose={mockOnClose} training={mockTraining} />);
-      
+
       // Verify calculation was done
       expect(mockGetTranslationReplaced).toHaveBeenCalledWith(
         'effectiveness.details.course',
         '100',
         true
       );
-      
+
       // Verify meaning is also included
       expect(mockGetTranslation).toHaveBeenCalledWith('effectiveness.meaning.course', true);
     });
@@ -775,15 +793,14 @@ describe('ALMEffectivenessDialog', () => {
       const { unmount } = renderWithIntl(
         <ALMEffectivenessDialog onClose={mockOnClose} training={mockTraining} />
       );
-      
+
       // Verify mount events
       expect(mockSendEvent).toHaveBeenCalledWith(PrimeEvent.ALM_DISABLE_NAV_CONTROLS);
-      
+
       // Unmount
       unmount();
-      
+
       jest.useRealTimers();
     });
   });
 });
-

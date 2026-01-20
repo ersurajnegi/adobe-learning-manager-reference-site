@@ -302,13 +302,13 @@ const PrimeCourseOverview: React.FC<{
       setIsMoreDiscussionLoading(false);
     }
   };
-const tabSelectionChangeHandler = (key: any) => {
-  if (key === 'Discussion') {
-    getDiscussionList();
-  } else if (key === 'Notes') {
-    getNotes && getNotes();
-  }
-};
+  const tabSelectionChangeHandler = (key: any) => {
+    if (key === 'Discussion') {
+      getDiscussionList();
+    } else if (key === 'Notes') {
+      getNotes && getNotes();
+    }
+  };
   return (
     <Tabs
       aria-label={GetTranslation('alm.text.moduleList', true)}

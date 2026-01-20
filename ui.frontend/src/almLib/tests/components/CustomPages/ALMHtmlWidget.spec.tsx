@@ -131,28 +131,28 @@ describe('ALMHtmlWidget Component', () => {
 
     it('should memoize sanitized HTML', () => {
       const { rerender } = render(<ALMHtmlWidget widget={mockWidget as any} />);
-      
+
       mockDOMPurify.sanitize.mockClear();
-      
+
       // Rerender with same HTML
       rerender(<ALMHtmlWidget widget={mockWidget as any} />);
-      
+
       // Should not call sanitize again due to useMemo
       expect(mockDOMPurify.sanitize).not.toHaveBeenCalled();
     });
 
     it('should re-sanitize when HTML changes', () => {
       const { rerender } = render(<ALMHtmlWidget widget={mockWidget as any} />);
-      
+
       mockDOMPurify.sanitize.mockClear();
-      
+
       const newWidget = {
         ...mockWidget,
         attributes: { html: '<div>New HTML</div>' },
       };
-      
+
       rerender(<ALMHtmlWidget widget={newWidget as any} />);
-      
+
       expect(mockDOMPurify.sanitize).toHaveBeenCalledWith('<div>New HTML</div>');
     });
   });
@@ -164,10 +164,7 @@ describe('ALMHtmlWidget Component', () => {
   describe('CSS Injection', () => {
     it('should call useStyleInjection with CSS and widget id', () => {
       render(<ALMHtmlWidget widget={mockWidget as any} />);
-      expect(mockUseStyleInjection).toHaveBeenCalledWith(
-        mockWidget.attributes.css,
-        mockWidget.id
-      );
+      expect(mockUseStyleInjection).toHaveBeenCalledWith(mockWidget.attributes.css, mockWidget.id);
     });
 
     it('should handle empty CSS', () => {
@@ -258,7 +255,7 @@ describe('ALMHtmlWidget Component', () => {
       const { container } = render(
         <ALMHtmlWidget widget={mockWidget as any} isInspectMode={true} />
       );
-      
+
       const inspectMode = container.querySelector('[data-testid="widget-inspect-mode"]');
       expect(inspectMode).toBeTruthy();
       expect(inspectMode?.textContent).toBe('widget-123');
@@ -326,10 +323,7 @@ describe('ALMHtmlWidget Component', () => {
 
     it('should extract css from attributes', () => {
       render(<ALMHtmlWidget widget={mockWidget as any} />);
-      expect(mockUseStyleInjection).toHaveBeenCalledWith(
-        mockWidget.attributes.css,
-        mockWidget.id
-      );
+      expect(mockUseStyleInjection).toHaveBeenCalledWith(mockWidget.attributes.css, mockWidget.id);
     });
 
     it('should extract javascript from attributes', () => {
@@ -360,25 +354,25 @@ describe('ALMHtmlWidget Component', () => {
   describe('DangerouslySetInnerHTML', () => {
     it('should use dangerouslySetInnerHTML with sanitized content', () => {
       mockDOMPurify.sanitize.mockReturnValue('<div>Sanitized</div>');
-      
+
       const { container } = render(<ALMHtmlWidget widget={mockWidget as any} />);
       const widgetDiv = container.querySelector(`#${mockWidget.id}`);
-      
+
       expect(widgetDiv?.innerHTML).toBe('<div>Sanitized</div>');
     });
 
     it('should update innerHTML when HTML changes', () => {
       const { container, rerender } = render(<ALMHtmlWidget widget={mockWidget as any} />);
-      
+
       const newWidget = {
         ...mockWidget,
         attributes: { html: '<p>Updated</p>' },
       };
-      
+
       mockDOMPurify.sanitize.mockReturnValue('<p>Updated</p>');
-      
+
       rerender(<ALMHtmlWidget widget={newWidget as any} />);
-      
+
       const widgetDiv = container.querySelector(`#${mockWidget.id}`);
       expect(widgetDiv?.innerHTML).toBe('<p>Updated</p>');
     });
@@ -443,7 +437,7 @@ describe('ALMHtmlWidget Component', () => {
   describe('Integration', () => {
     it('should integrate all hooks correctly', () => {
       render(<ALMHtmlWidget widget={mockWidget as any} />);
-      
+
       expect(mockDOMPurify.sanitize).toHaveBeenCalled();
       expect(mockUseStyleInjection).toHaveBeenCalled();
       expect(mockUseScriptExecution).toHaveBeenCalled();
@@ -468,4 +462,3 @@ describe('ALMHtmlWidget Component', () => {
     });
   });
 });
-

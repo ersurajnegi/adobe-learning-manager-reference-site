@@ -503,10 +503,7 @@ class CommerceCustomHooks implements ICustomHooks {
     }
     return;
   }
-  async getCoursePathWidgetTrainings(
-    filters: any,
-    pagination: any
-  ) {
+  async getCoursePathWidgetTrainings(filters: any, pagination: any) {
     if (isUserLoggedIn()) {
       return ALMCustomHooksInstance.getCoursePathWidgetTrainings(filters, pagination);
     }

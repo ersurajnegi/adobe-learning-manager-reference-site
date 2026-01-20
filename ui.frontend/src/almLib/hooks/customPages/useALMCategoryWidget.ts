@@ -12,7 +12,6 @@ import {
 import APIServiceInstance from '../../common/APIService';
 import { calculatePaginationState } from '../../utils/widgets/utils';
 
-
 export const useALMCategoryWidget = (widget: Widget) => {
   const [state, setState] = useState({
     options: {} as IRestAdapterAjaxOptions,

@@ -141,8 +141,8 @@ export interface JNLExperienceBuilderConfig {
   isLegacyNLEnabled: boolean;
   EBNLRegistrationProfile: NLRegistrationProfile;
   menuJson: string;
-  templatesConfig: string,
-  templateResources: string
+  templatesConfig: string;
+  templateResources: string;
 }
 
 export interface PrimeHeadingConfig {

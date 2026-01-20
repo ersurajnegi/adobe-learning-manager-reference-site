@@ -12,7 +12,10 @@ governing permissions and limitations under the License.
 import React from 'react';
 import { useIntl } from 'react-intl';
 import { PrimeLearningObject } from '../../../../models/PrimeModels';
-import { GetTranslationReplaced, GetTranslationsReplaced } from '../../../../utils/translationService';
+import {
+  GetTranslationReplaced,
+  GetTranslationsReplaced,
+} from '../../../../utils/translationService';
 import { useRatingsTemplate } from '../../../../utils/hooks';
 import styles from '../PrimeTrainingList.module.css';
 
@@ -70,4 +73,3 @@ export const TrainingRatings: React.FC<TrainingRatingsProps> = ({
     </div>
   );
 };
-

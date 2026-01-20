@@ -25,9 +25,7 @@ jest.mock('../../../utils/translationService', () => ({
 
 jest.mock('../../../components/CustomPages/ALMWidgetInspectMode/ALMWidgetInspectMode', () => ({
   __esModule: true,
-  default: ({ widget }: any) => (
-    <div data-testid="inspect-mode">Inspect Mode: {widget.id}</div>
-  ),
+  default: ({ widget }: any) => <div data-testid="inspect-mode">Inspect Mode: {widget.id}</div>,
 }));
 
 describe('ALMCustomContentBox', () => {
@@ -54,7 +52,7 @@ describe('ALMCustomContentBox', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    
+
     // Setup translation mock
     mockGetTranslation.mockImplementation((key: string) => {
       const translations: { [k: string]: string } = {
@@ -69,14 +67,14 @@ describe('ALMCustomContentBox', () => {
       };
       return translations[key] || '';
     });
-    
+
     mockUseWidgetInspectMode.mockReturnValue({
       isHovered: false,
       widgetContainerWidth: 800,
       widgetContainerHeight: 300,
       changeHoverState: mockChangeHoverState,
     });
-    
+
     mockUseCustomPageContextProvider.mockReturnValue({
       isInspectMode: false,
     });
@@ -84,7 +82,7 @@ describe('ALMCustomContentBox', () => {
 
   const renderComponent = (props = {}) => {
     return render(
-      <ALMCustomContentBox 
+      <ALMCustomContentBox
         widget={mockWidget}
         assets={mockAssets}
         disableLinks={false}
@@ -170,11 +168,11 @@ describe('ALMCustomContentBox', () => {
           descriptionColor: undefined,
         },
       };
-      
+
       const { container } = renderComponent({ widget: widgetNoColors });
       const title = container.querySelector('h2') as HTMLElement;
       const description = container.querySelector('p') as HTMLElement;
-      
+
       expect(title.style.color).toBe('rgb(255, 255, 255)');
       expect(description.style.color).toBe('rgb(255, 255, 255)');
     });
@@ -184,7 +182,7 @@ describe('ALMCustomContentBox', () => {
     it('should render background image when provided', () => {
       const { container } = renderComponent();
       const img = container.querySelector('img');
-      
+
       expect(img).toBeTruthy();
       expect(img?.src).toBe('https://example.com/background.jpg');
     });
@@ -192,28 +190,28 @@ describe('ALMCustomContentBox', () => {
     it('should not render background image when not provided', () => {
       const { container } = renderComponent({ assets: {} });
       const img = container.querySelector('img');
-      
+
       expect(img).toBeNull();
     });
 
     it('should add hasImage class when background image exists', () => {
       const { container } = renderComponent();
       const section = container.querySelector('section');
-      
+
       expect(section?.className).toContain('hasImage');
     });
 
     it('should not add hasImage class when no background image', () => {
       const { container } = renderComponent({ assets: {} });
       const section = container.querySelector('section');
-      
+
       expect(section?.className).not.toContain('hasImage');
     });
 
     it('should use alt text from translation', () => {
       const { container } = renderComponent();
       const img = container.querySelector('img');
-      
+
       expect(img?.alt).toBe('Background image description');
     });
 
@@ -221,7 +219,7 @@ describe('ALMCustomContentBox', () => {
       const widgetNoAlt = { ...mockWidget, id: 'widget-no-alt' };
       const { container } = renderComponent({ widget: widgetNoAlt });
       const img = container.querySelector('img');
-      
+
       expect(img?.alt).toBe('');
     });
   });
@@ -235,17 +233,17 @@ describe('ALMCustomContentBox', () => {
           showGradient: true,
         },
       };
-      
+
       const { container } = renderComponent({ widget: widgetWithGradient });
       const gradient = container.querySelector('[class*="gradient"]');
-      
+
       expect(gradient).toBeTruthy();
     });
 
     it('should not render gradient when showGradient is false', () => {
       const { container } = renderComponent();
       const gradient = container.querySelector('[class*="gradient"]');
-      
+
       expect(gradient).toBeNull();
     });
   });
@@ -254,7 +252,7 @@ describe('ALMCustomContentBox', () => {
     it('should apply left alignment', () => {
       const { container } = renderComponent();
       const contents = container.querySelector('[class*="contents"]');
-      
+
       // Default alignment is LEFT which maps to "start" in CSS
       expect(contents?.className).toContain('start');
     });
@@ -267,10 +265,10 @@ describe('ALMCustomContentBox', () => {
           alignment: 'center' as any,
         },
       };
-      
+
       const { container } = renderComponent({ widget: widgetCenter });
       const contents = container.querySelector('[class*="contents"]');
-      
+
       expect(contents?.className).toContain('center');
     });
 
@@ -282,10 +280,10 @@ describe('ALMCustomContentBox', () => {
           alignment: 'right' as any,
         },
       };
-      
+
       const { container } = renderComponent({ widget: widgetRight });
       const contents = container.querySelector('[class*="contents"]');
-      
+
       expect(contents?.className).toContain('right');
     });
 
@@ -297,10 +295,10 @@ describe('ALMCustomContentBox', () => {
           alignment: undefined,
         },
       };
-      
+
       const { container } = renderComponent({ widget: widgetNoAlign });
       const contents = container.querySelector('[class*="contents"]');
-      
+
       // Default is start
       expect(contents?.className).toContain('start');
     });
@@ -310,14 +308,14 @@ describe('ALMCustomContentBox', () => {
     it('should render action link with correct href', () => {
       const { container } = renderComponent();
       const link = container.querySelector('a');
-      
+
       expect(link?.href).toBe('https://example.com/learn');
     });
 
     it('should open link in new tab', () => {
       const { container } = renderComponent();
       const link = container.querySelector('a');
-      
+
       expect(link?.target).toBe('_blank');
       expect(link?.rel).toBe('noreferrer');
     });
@@ -325,7 +323,7 @@ describe('ALMCustomContentBox', () => {
     it('should disable link when disableLinks is true', () => {
       const { container } = renderComponent({ disableLinks: true });
       const link = container.querySelector('a');
-      
+
       expect(link?.className).toContain('disabled');
       expect(link?.getAttribute('aria-disabled')).toBe('true');
       expect(link?.tabIndex).toBe(-1);
@@ -334,7 +332,7 @@ describe('ALMCustomContentBox', () => {
     it('should enable link when disableLinks is false', () => {
       const { container } = renderComponent({ disableLinks: false });
       const link = container.querySelector('a');
-      
+
       expect(link?.className).not.toContain('disabled');
       expect(link?.getAttribute('aria-disabled')).toBe('false');
       expect(link?.tabIndex).toBe(0);
@@ -345,10 +343,10 @@ describe('ALMCustomContentBox', () => {
         ...mockWidget,
         id: 'widget-2',
       };
-      
+
       const { container } = renderComponent({ widget: widgetNoAction });
       const link = container.querySelector('a');
-      
+
       expect(link).toBeNull();
     });
   });
@@ -359,10 +357,10 @@ describe('ALMCustomContentBox', () => {
         ...mockWidget,
         id: 'widget-2',
       };
-      
+
       const { container } = renderComponent({ widget: widgetNoTitle });
       const title = container.querySelector('h2');
-      
+
       expect(title).toBeNull();
     });
 
@@ -371,10 +369,10 @@ describe('ALMCustomContentBox', () => {
         ...mockWidget,
         id: 'widget-2',
       };
-      
+
       const { container } = renderComponent({ widget: widgetNoDesc });
       const description = container.querySelector('p');
-      
+
       expect(description).toBeNull();
     });
   });
@@ -383,14 +381,14 @@ describe('ALMCustomContentBox', () => {
     it('should have aria-labelledby when title exists', () => {
       const { container } = renderComponent();
       const section = container.querySelector('section');
-      
+
       expect(section?.getAttribute('aria-labelledby')).toBe('widget-1-title');
     });
 
     it('should have aria-describedby when description exists', () => {
       const { container } = renderComponent();
       const section = container.querySelector('section');
-      
+
       expect(section?.getAttribute('aria-describedby')).toBe('widget-1-description');
     });
 
@@ -399,10 +397,10 @@ describe('ALMCustomContentBox', () => {
         ...mockWidget,
         id: 'widget-2',
       };
-      
+
       const { container } = renderComponent({ widget: widgetNoTitle });
       const section = container.querySelector('section');
-      
+
       expect(section?.getAttribute('aria-labelledby')).toBe('');
     });
 
@@ -411,24 +409,24 @@ describe('ALMCustomContentBox', () => {
         ...mockWidget,
         id: 'widget-2',
       };
-      
+
       const { container } = renderComponent({ widget: widgetNoDesc });
       const section = container.querySelector('section');
-      
+
       expect(section?.getAttribute('aria-describedby')).toBe('');
     });
 
     it('should have skip link target', () => {
       const { container } = renderComponent();
       const section = container.querySelector('section');
-      
+
       expect(section?.getAttribute('data-skip-link-target')).toBe('widget-1');
     });
 
     it('should have tabIndex -1 for skip link', () => {
       const { container } = renderComponent();
       const section = container.querySelector('section');
-      
+
       expect(section?.tabIndex).toBe(-1);
     });
   });
@@ -446,11 +444,11 @@ describe('ALMCustomContentBox', () => {
         widgetContainerHeight: 300,
         changeHoverState: mockChangeHoverState,
       });
-      
+
       mockUseCustomPageContextProvider.mockReturnValue({
         isInspectMode: true,
       });
-      
+
       renderComponent();
       expect(screen.getByTestId('inspect-mode')).toBeTruthy();
     });
@@ -459,7 +457,7 @@ describe('ALMCustomContentBox', () => {
       mockUseCustomPageContextProvider.mockReturnValue({
         isInspectMode: true,
       });
-      
+
       renderComponent();
       expect(screen.queryByTestId('inspect-mode')).toBeNull();
     });
@@ -471,7 +469,7 @@ describe('ALMCustomContentBox', () => {
         widgetContainerHeight: 300,
         changeHoverState: mockChangeHoverState,
       });
-      
+
       renderComponent();
       expect(screen.queryByTestId('inspect-mode')).toBeNull();
     });
@@ -479,7 +477,7 @@ describe('ALMCustomContentBox', () => {
     it('should call changeHoverState on mouse enter', () => {
       const { container } = renderComponent();
       const section = container.querySelector('section') as HTMLElement;
-      
+
       fireEvent.mouseEnter(section);
       expect(mockChangeHoverState).toHaveBeenCalled();
     });
@@ -487,7 +485,7 @@ describe('ALMCustomContentBox', () => {
     it('should call changeHoverState on mouse leave', () => {
       const { container } = renderComponent();
       const section = container.querySelector('section') as HTMLElement;
-      
+
       fireEvent.mouseLeave(section);
       expect(mockChangeHoverState).toHaveBeenCalled();
     });
@@ -500,12 +498,12 @@ describe('ALMCustomContentBox', () => {
         type: 'customContentBox',
         attributes: {},
       };
-      
-      const { container } = renderComponent({ 
+
+      const { container } = renderComponent({
         widget: widgetMinimal,
         assets: {},
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -517,7 +515,7 @@ describe('ALMCustomContentBox', () => {
     it('should handle very long text content', () => {
       const widgetLong = { ...mockWidget, id: 'widget-long' };
       renderComponent({ widget: widgetLong });
-      
+
       const longText = 'A'.repeat(200);
       expect(screen.getByText(longText)).toBeTruthy();
     });
@@ -530,10 +528,10 @@ describe('ALMCustomContentBox', () => {
           height: 9999,
         },
       };
-      
+
       const { container } = renderComponent({ widget: widgetTall });
       const section = container.querySelector('section') as HTMLElement;
-      
+
       expect(section.style.height).toBe('9999px');
     });
   });
@@ -548,7 +546,7 @@ describe('ALMCustomContentBox', () => {
           alignment: 'center' as any,
         },
       };
-      
+
       const { container } = renderComponent({ widget: widgetFull });
       expect(container.firstChild).toMatchSnapshot();
     });
@@ -559,8 +557,8 @@ describe('ALMCustomContentBox', () => {
         type: 'customContentBox',
         attributes: {},
       };
-      
-      const { container } = renderComponent({ 
+
+      const { container } = renderComponent({
         widget: widgetMinimal,
         assets: {},
       });
@@ -568,4 +566,3 @@ describe('ALMCustomContentBox', () => {
     });
   });
 });
-

@@ -62,8 +62,11 @@ jest.mock('../../../utils/constants', () => ({
 // Mock Redux actions
 jest.mock('../../../store/actions/search/actions', () => ({
   closeSuggestionsList: jest.fn(() => ({ type: 'CLOSE_SUGGESTIONS_LIST' })),
-  searchInput: jest.fn((value) => ({ type: 'SEARCH_INPUT', payload: value })),
-  showSuggestionsList: jest.fn((suggestions) => ({ type: 'SHOW_SUGGESTIONS_LIST', payload: suggestions })),
+  searchInput: jest.fn(value => ({ type: 'SEARCH_INPUT', payload: value })),
+  showSuggestionsList: jest.fn(suggestions => ({
+    type: 'SHOW_SUGGESTIONS_LIST',
+    payload: suggestions,
+  })),
 }));
 
 // Mock store reducer
@@ -162,7 +165,7 @@ describe('PrimeCatalogSearch', () => {
       render(withProviders(PrimeCatalogSearch, defaultProps));
 
       const input = screen.getByPlaceholderText('Enter text and press enter') as HTMLInputElement;
-      
+
       await userEvent.type(input, 'React');
 
       expect(input.value).toBe('React');
@@ -175,7 +178,7 @@ describe('PrimeCatalogSearch', () => {
       render(withProviders(PrimeCatalogSearch, props));
 
       const input = screen.getByPlaceholderText('Enter text and press enter');
-      
+
       await userEvent.type(input, 'React');
       fireEvent.keyDown(input, { key: 'Enter', code: 'Enter', keyCode: 13 });
 
@@ -194,7 +197,7 @@ describe('PrimeCatalogSearch', () => {
       // The search icon is inside a span, so we need to click the span element
       const searchIconSpan = container.querySelector('.searchIcon');
       expect(searchIconSpan).toBeInTheDocument();
-      
+
       if (searchIconSpan) {
         await userEvent.click(searchIconSpan);
         expect(handleSearch).toHaveBeenCalledWith('React', false);
@@ -208,7 +211,7 @@ describe('PrimeCatalogSearch', () => {
       render(withProviders(PrimeCatalogSearch, props));
 
       const input = screen.getByPlaceholderText('Enter text and press enter');
-      
+
       await userEvent.type(input, 'JavaScript');
       fireEvent.keyDown(input, { key: 'Enter', code: 'Enter', keyCode: 13 });
 
@@ -222,7 +225,7 @@ describe('PrimeCatalogSearch', () => {
       render(withProviders(PrimeCatalogSearch, props));
 
       const input = screen.getByPlaceholderText('Enter text and press enter');
-      
+
       await userEvent.type(input, 'Test');
       fireEvent.keyDown(input, { key: 'Enter', code: 'Enter', keyCode: 13 });
 
@@ -273,7 +276,7 @@ describe('PrimeCatalogSearch', () => {
       render(withProviders(PrimeCatalogSearch, props));
 
       const input = screen.getByPlaceholderText('Enter text and press enter');
-      
+
       await userEvent.type(input, 'Rea');
       fireEvent.focus(input);
 
@@ -289,7 +292,7 @@ describe('PrimeCatalogSearch', () => {
       render(withProviders(PrimeCatalogSearch, props));
 
       const input = screen.getByPlaceholderText('Enter text and press enter');
-      
+
       await userEvent.type(input, 'Re');
 
       expect(getSearchSuggestions).not.toHaveBeenCalled();
@@ -464,7 +467,7 @@ describe('PrimeCatalogSearch', () => {
       render(withProviders(PrimeCatalogSearch, props));
 
       const input = screen.getByPlaceholderText('Enter text and press enter');
-      
+
       await userEvent.type(input, 'React');
       fireEvent.input(input);
 
@@ -508,15 +511,18 @@ describe('PrimeCatalogSearch', () => {
       const filterButton = container.querySelector('.searchDropdownFilterIcon');
       expect(filterButton).toBeInTheDocument();
       expect(filterButton).not.toHaveClass('hide');
-      
+
       if (filterButton) {
         await act(async () => {
           fireEvent.click(filterButton);
         });
 
-        await waitFor(() => {
-          expect(screen.getByText('alm.catalog.searchIn')).toBeInTheDocument();
-        }, { timeout: 3000 });
+        await waitFor(
+          () => {
+            expect(screen.getByText('alm.catalog.searchIn')).toBeInTheDocument();
+          },
+          { timeout: 3000 }
+        );
       }
     });
 
@@ -607,7 +613,7 @@ describe('PrimeCatalogSearch', () => {
       render(withProviders(PrimeCatalogSearch, props));
 
       const input = screen.getByPlaceholderText('Enter text and press enter');
-      
+
       await userEvent.type(input, 'Test');
       fireEvent.keyDown(input, { key: 'Enter', code: 'Enter' });
 
@@ -662,7 +668,7 @@ describe('PrimeCatalogSearch', () => {
       render(withProviders(PrimeCatalogSearch, defaultProps));
 
       const input = screen.getByPlaceholderText('Enter text and press enter') as HTMLInputElement;
-      
+
       await userEvent.type(input, 'Testing input');
 
       expect(input.value).toBe('Testing input');
@@ -738,7 +744,7 @@ describe('PrimeCatalogSearch', () => {
 
       // Simulate the input handling logic
       const truncatedText = longText.substring(0, 200);
-      
+
       Object.defineProperty(input, 'value', { value: truncatedText, writable: true });
       fireEvent.input(input);
 
@@ -752,7 +758,7 @@ describe('PrimeCatalogSearch', () => {
       render(withProviders(PrimeCatalogSearch, props));
 
       const input = screen.getByPlaceholderText('Enter text and press enter');
-      
+
       // Type only spaces
       await userEvent.type(input, '  ');
       fireEvent.input(input);
@@ -777,7 +783,7 @@ describe('PrimeCatalogSearch', () => {
       // Find the search icon by class name since it doesn't have data-testid
       const searchIconSpan = container.querySelector('.searchIcon');
       expect(searchIconSpan).toBeInTheDocument();
-      
+
       if (searchIconSpan) {
         await userEvent.click(searchIconSpan);
         // Component only calls handleSearch if there's actual content
@@ -937,7 +943,7 @@ describe('PrimeCatalogSearch', () => {
       render(withProviders(PrimeCatalogSearch, props));
 
       const input = screen.getByPlaceholderText('Enter text and press enter');
-      
+
       await userEvent.type(input, 'Test');
       fireEvent.keyDown(input, { key: 'Enter', code: 'Enter', keyCode: 13 });
 
@@ -953,7 +959,7 @@ describe('PrimeCatalogSearch', () => {
       render(withProviders(PrimeCatalogSearch, defaultProps));
 
       const input = screen.getByPlaceholderText('Enter text and press enter');
-      
+
       await userEvent.type(input, 'React');
       fireEvent.input(input);
 
@@ -975,7 +981,7 @@ describe('PrimeCatalogSearch', () => {
       render(withProviders(PrimeCatalogSearch, props));
 
       const input = screen.getByPlaceholderText('Enter text and press enter');
-      
+
       await userEvent.type(input, 'Test');
       fireEvent.input(input);
 
@@ -991,7 +997,7 @@ describe('PrimeCatalogSearch', () => {
       render(withProviders(PrimeCatalogSearch, defaultProps));
 
       const input = screen.getByPlaceholderText('Enter text and press enter');
-      
+
       await userEvent.type(input, 'Te');
 
       expect(mockDispatch).toHaveBeenCalled();
@@ -1023,7 +1029,7 @@ describe('PrimeCatalogSearch', () => {
       render(withProviders(PrimeCatalogSearch, props));
 
       const input = screen.getByPlaceholderText('Enter text and press enter');
-      
+
       // Type rapidly - with debounce, API calls should be limited
       await userEvent.type(input, 'React');
 
@@ -1038,7 +1044,7 @@ describe('PrimeCatalogSearch', () => {
       render(withProviders(PrimeCatalogSearch, props));
 
       const input = screen.getByPlaceholderText('Enter text and press enter');
-      
+
       await userEvent.type(input, 'React');
 
       // Debounce ensures limited API calls even with rapid typing
@@ -1091,7 +1097,7 @@ describe('PrimeCatalogSearch', () => {
     it('should handle getSearchSuggestions returning error', async () => {
       // Suppress console errors for this test
       const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-      
+
       const getSearchSuggestions = jest.fn().mockImplementation(() => {
         return Promise.reject(new Error('API Error')).catch(() => {
           // Silently catch to prevent unhandled rejection
@@ -1103,7 +1109,7 @@ describe('PrimeCatalogSearch', () => {
       render(withProviders(PrimeCatalogSearch, props));
 
       const input = screen.getByPlaceholderText('Enter text and press enter');
-      
+
       await userEvent.type(input, 'Test');
       fireEvent.input(input);
 
@@ -1114,7 +1120,7 @@ describe('PrimeCatalogSearch', () => {
 
       // Component should handle error gracefully without crashing
       expect(input).toBeInTheDocument();
-      
+
       consoleErrorSpy.mockRestore();
     });
 
@@ -1139,7 +1145,7 @@ describe('PrimeCatalogSearch', () => {
       render(withProviders(PrimeCatalogSearch, props));
 
       const input = screen.getByPlaceholderText('Enter text and press enter');
-      
+
       await userEvent.type(input, '<script>alert("xss")</script>');
       fireEvent.keyDown(input, { key: 'Enter', code: 'Enter', keyCode: 13 });
 
@@ -1169,4 +1175,3 @@ describe('PrimeCatalogSearch', () => {
     });
   });
 });
-

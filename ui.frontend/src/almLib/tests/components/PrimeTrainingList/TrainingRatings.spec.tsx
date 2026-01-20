@@ -15,7 +15,7 @@ jest.mock('../../../utils/global', () => ({
   getALMUser: jest.fn(),
 }));
 jest.mock('../../../utils/translationService', () => ({
-  GetTranslation: jest.fn((key) => key),
+  GetTranslation: jest.fn(key => key),
   GetTranslationReplaced: jest.fn(),
   GetTranslationsReplaced: jest.fn(),
   getPreferredLocalizedMetadata: jest.fn(),
@@ -55,7 +55,6 @@ jest.mock('../../../utils/hooks', () => ({
   useRatingsTemplate: jest.fn(),
 }));
 
-
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom/extend-expect';
@@ -69,15 +68,20 @@ import { COURSE, LEARNING_PROGRAM, CERTIFICATION } from '../../../utils/constant
 const mockGetTranslationReplaced = translationService.GetTranslationReplaced as jest.MockedFunction<
   typeof translationService.GetTranslationReplaced
 >;
-const mockGetTranslationsReplaced = translationService.GetTranslationsReplaced as jest.MockedFunction<
-  typeof translationService.GetTranslationsReplaced
->;
+const mockGetTranslationsReplaced =
+  translationService.GetTranslationsReplaced as jest.MockedFunction<
+    typeof translationService.GetTranslationsReplaced
+  >;
 const mockUseRatingsTemplate = hooks.useRatingsTemplate as jest.MockedFunction<
   typeof hooks.useRatingsTemplate
 >;
 
 const renderWithIntl = (component: React.ReactElement) => {
-  return render(<IntlProvider locale="en" messages={{}}>{component}</IntlProvider>);
+  return render(
+    <IntlProvider locale="en" messages={{}}>
+      {component}
+    </IntlProvider>
+  );
 };
 
 describe('TrainingRatings', () => {
@@ -500,11 +504,7 @@ describe('TrainingRatings', () => {
         />
       );
 
-      expect(mockGetTranslationReplaced).toHaveBeenCalledWith(
-        'alm.lo.effectiveness',
-        '100',
-        true
-      );
+      expect(mockGetTranslationReplaced).toHaveBeenCalledWith('alm.lo.effectiveness', '100', true);
     });
 
     it('should handle low effectiveness index', () => {
@@ -543,4 +543,3 @@ describe('TrainingRatings', () => {
     });
   });
 });
-

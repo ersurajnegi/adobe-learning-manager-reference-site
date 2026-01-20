@@ -35,7 +35,7 @@ jest.mock('../../utils/jsonAPIAdapter', () => ({
 }));
 
 jest.mock('../../utils/translationService', () => ({
-  GetTranslation: jest.fn((key) => key),
+  GetTranslation: jest.fn(key => key),
 }));
 
 jest.mock('../../utils/catalog', () => ({
@@ -67,7 +67,9 @@ import { getFilterNames } from '../../utils/catalog';
 const mockRestAdapter = RestAdapter as jest.Mocked<typeof RestAdapter>;
 const mockJsonApiParse = JsonApiParse as jest.MockedFunction<typeof JsonApiParse>;
 const mockGetTranslation = GetTranslation as jest.MockedFunction<typeof GetTranslation>;
-const mockGetQueryParamsFromUrl = getQueryParamsFromUrl as jest.MockedFunction<typeof getQueryParamsFromUrl>;
+const mockGetQueryParamsFromUrl = getQueryParamsFromUrl as jest.MockedFunction<
+  typeof getQueryParamsFromUrl
+>;
 const mockGetALMConfig = getALMConfig as jest.MockedFunction<typeof getALMConfig>;
 const mockGetFilterNames = getFilterNames as jest.MockedFunction<typeof getFilterNames>;
 
@@ -491,17 +493,18 @@ describe('filters utility functions', () => {
       prlEnabled: boolean,
       levelsEnabled: boolean,
       panelSetting: boolean
-    ): any => ({
-      filterPanelSetting: {
-        recommendationLevel: panelSetting,
-      } as any,
-      prlCriteria: {
-        enabled: prlEnabled,
-        products: {
-          levelsEnabled,
-        },
-      } as any,
-    } as any);
+    ): any =>
+      ({
+        filterPanelSetting: {
+          recommendationLevel: panelSetting,
+        } as any,
+        prlCriteria: {
+          enabled: prlEnabled,
+          products: {
+            levelsEnabled,
+          },
+        } as any,
+      }) as any;
 
     it('should return true when all conditions are met', () => {
       const account = createAccount(true, true, true);
@@ -603,17 +606,18 @@ describe('filters utility functions', () => {
       prlEnabled: boolean,
       levelsEnabled: boolean,
       panelSetting: boolean
-    ): any => ({
-      filterPanelSetting: {
-        recommendationLevel: panelSetting,
-      } as any,
-      prlCriteria: {
-        enabled: prlEnabled,
-        roles: {
-          levelsEnabled,
-        },
-      } as any,
-    } as any);
+    ): any =>
+      ({
+        filterPanelSetting: {
+          recommendationLevel: panelSetting,
+        } as any,
+        prlCriteria: {
+          enabled: prlEnabled,
+          roles: {
+            levelsEnabled,
+          },
+        } as any,
+      }) as any;
 
     it('should return true when all conditions are met', () => {
       const account = createAccount(true, true, true);
@@ -1005,4 +1009,3 @@ describe('filters utility functions', () => {
     });
   });
 });
-

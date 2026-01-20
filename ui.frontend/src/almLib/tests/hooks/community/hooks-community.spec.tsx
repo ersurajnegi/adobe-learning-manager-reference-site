@@ -24,10 +24,10 @@ jest.mock('../../../utils/restAdapter', () => ({
   RestAdapter: { get: jest.fn(), post: jest.fn() },
 }));
 jest.mock('../../../utils/jsonAPIAdapter', () => ({
-  JsonApiParse: jest.fn((data) => typeof data === 'string' ? JSON.parse(data).data : data.data),
+  JsonApiParse: jest.fn(data => (typeof data === 'string' ? JSON.parse(data).data : data.data)),
 }));
 jest.mock('../../../utils/translationService', () => ({
-  GetTranslation: jest.fn((key) => key),
+  GetTranslation: jest.fn(key => key),
   GetTranslationReplaced: jest.fn(),
   getPreferredLocalizedMetadata: jest.fn(),
 }));
@@ -38,7 +38,6 @@ jest.mock('../../../common/APIService', () => ({
     loadMore: jest.fn(() => Promise.resolve({ boardList: [], postList: [], links: {} })),
   },
 }));
-
 
 import { act } from '@testing-library/react';
 import { waitFor } from '@testing-library/dom';
@@ -63,11 +62,11 @@ function renderHook<T, P = any>(
   const result: any = { current: null };
   const waitPromises: Array<{ resolve: () => void; reject: (err: Error) => void }> = [];
   let renderCount = 0;
-  
+
   function TestComponent({ hookProps }: { hookProps: P }) {
     renderCount++;
     result.current = hookCallback(hookProps);
-    
+
     // Resolve all waiting promises on each render (except the first)
     if (renderCount > 1) {
       // Use setTimeout to defer resolution to allow state to settle
@@ -78,27 +77,27 @@ function renderHook<T, P = any>(
         }
       }, 0);
     }
-    
+
     return null;
   }
-  
+
   const Wrapper = options?.wrapper || React.Fragment;
   const container = document.createElement('div');
-  
+
   if (document.body) {
     document.body.appendChild(container);
   }
-  
+
   const renderComponent = (props: P) => {
     const testElement = React.createElement(TestComponent, { hookProps: props });
     const wrappedElement = React.createElement(Wrapper, null, testElement);
     ReactDOM.render(wrappedElement, container);
   };
-  
+
   // Initial render
   const initialProps = (options?.initialProps || {}) as P;
   renderComponent(initialProps);
-  
+
   return {
     result,
     rerender: (newProps?: P) => {
@@ -121,12 +120,12 @@ function renderHook<T, P = any>(
           }
           reject(new Error(`Timeout waiting for next update after ${timeout}ms`));
         }, timeout);
-        
+
         const wrappedResolve = () => {
           clearTimeout(timeoutId);
           resolve();
         };
-        
+
         waitPromises.push({ resolve: wrappedResolve, reject });
       });
     },
@@ -166,7 +165,7 @@ const createMockStore = (initialState: any) => {
             boards: {
               items: [
                 ...(Array.isArray(state.social?.boards?.items) ? state.social.boards.items : []),
-                ...(action.payload?.boardList || action.payload?.items || [])
+                ...(action.payload?.boardList || action.payload?.items || []),
               ],
               next: action.payload?.links?.next || action.payload?.next || '',
             },
@@ -201,7 +200,7 @@ const createMockStore = (initialState: any) => {
             posts: {
               items: [
                 ...(Array.isArray(state.social?.posts?.items) ? state.social.posts.items : []),
-                ...(action.payload?.postList || action.payload?.items || [])
+                ...(action.payload?.postList || action.payload?.items || []),
               ],
               next: action.payload?.links?.next || action.payload?.next || '',
             },
@@ -211,7 +210,7 @@ const createMockStore = (initialState: any) => {
         return state;
     }
   };
-  
+
   return createStore(mockReducer, initialState);
 };
 
@@ -348,10 +347,9 @@ describe('hooks/community', () => {
     });
 
     it('should filter boards by skill', async () => {
-      const { result, waitForNextUpdate } = renderHook(
-        () => useBoards('-dateCreated', 'React'),
-        { wrapper: createWrapper(mockStore) }
-      );
+      const { result, waitForNextUpdate } = renderHook(() => useBoards('-dateCreated', 'React'), {
+        wrapper: createWrapper(mockStore),
+      });
 
       await waitForNextUpdate();
 
@@ -371,10 +369,9 @@ describe('hooks/community', () => {
         element.removeAttribute('data-products');
       }
 
-      const { result, waitForNextUpdate } = renderHook(
-        () => useBoards('-dateCreated', ''),
-        { wrapper: createWrapper(mockStore) }
-      );
+      const { result, waitForNextUpdate } = renderHook(() => useBoards('-dateCreated', ''), {
+        wrapper: createWrapper(mockStore),
+      });
 
       await waitForNextUpdate();
 
@@ -383,10 +380,9 @@ describe('hooks/community', () => {
     });
 
     it('should fetch myBoards when specified', async () => {
-      const { result, waitForNextUpdate } = renderHook(
-        () => useBoards('-dateCreated', ''),
-        { wrapper: createWrapper(mockStore) }
-      );
+      const { result, waitForNextUpdate } = renderHook(() => useBoards('-dateCreated', ''), {
+        wrapper: createWrapper(mockStore),
+      });
 
       await waitForNextUpdate();
 
@@ -406,17 +402,16 @@ describe('hooks/community', () => {
     it('should handle API error gracefully', async () => {
       (mockRestAdapter.get as jest.Mock).mockRejectedValue(new Error('API Error'));
       const consoleLogSpy = jest.spyOn(console, 'log').mockImplementation();
-      
+
       // Remove skills data attribute for this test
       const element = document.getElementById('boards-container');
       if (element) {
         element.removeAttribute('data-products');
       }
 
-      const { result, waitForNextUpdate } = renderHook(
-        () => useBoards('-dateCreated', ''),
-        { wrapper: createWrapper(mockStore) }
-      );
+      const { result, waitForNextUpdate } = renderHook(() => useBoards('-dateCreated', ''), {
+        wrapper: createWrapper(mockStore),
+      });
 
       await waitForNextUpdate();
 
@@ -436,7 +431,7 @@ describe('hooks/community', () => {
         boardList: [{ id: 'board:1' } as any],
         links: { next: 'https://next.url', self: 'https://self.url' } as any,
       });
-      
+
       const storeWithNext = createMockStore({
         social: {
           boards: {
@@ -453,10 +448,9 @@ describe('hooks/community', () => {
         links: { next: '' },
       });
 
-      const { result, waitForNextUpdate } = renderHook(
-        () => useBoards('-dateCreated', ''),
-        { wrapper: createWrapper(storeWithNext) }
-      );
+      const { result, waitForNextUpdate } = renderHook(() => useBoards('-dateCreated', ''), {
+        wrapper: createWrapper(storeWithNext),
+      });
 
       await waitForNextUpdate();
 
@@ -468,10 +462,9 @@ describe('hooks/community', () => {
     });
 
     it('should not load more when no next URL', async () => {
-      const { result, waitForNextUpdate } = renderHook(
-        () => useBoards('-dateCreated', ''),
-        { wrapper: createWrapper(mockStore) }
-      );
+      const { result, waitForNextUpdate } = renderHook(() => useBoards('-dateCreated', ''), {
+        wrapper: createWrapper(mockStore),
+      });
 
       await waitForNextUpdate();
 
@@ -483,10 +476,9 @@ describe('hooks/community', () => {
     });
 
     it('should get skills from data attribute', async () => {
-      const { result, waitForNextUpdate } = renderHook(
-        () => useBoards('-dateCreated', ''),
-        { wrapper: createWrapper(mockStore) }
-      );
+      const { result, waitForNextUpdate } = renderHook(() => useBoards('-dateCreated', ''), {
+        wrapper: createWrapper(mockStore),
+      });
 
       await waitForNextUpdate();
 
@@ -494,10 +486,9 @@ describe('hooks/community', () => {
     });
 
     it('should select first skill when none provided', async () => {
-      const { result, waitForNextUpdate } = renderHook(
-        () => useBoards('-dateCreated', ''),
-        { wrapper: createWrapper(mockStore) }
-      );
+      const { result, waitForNextUpdate } = renderHook(() => useBoards('-dateCreated', ''), {
+        wrapper: createWrapper(mockStore),
+      });
 
       await waitForNextUpdate();
 
@@ -505,10 +496,9 @@ describe('hooks/community', () => {
     });
 
     it('should use provided skill if valid', async () => {
-      const { result, waitForNextUpdate } = renderHook(
-        () => useBoards('-dateCreated', 'React'),
-        { wrapper: createWrapper(mockStore) }
-      );
+      const { result, waitForNextUpdate } = renderHook(() => useBoards('-dateCreated', 'React'), {
+        wrapper: createWrapper(mockStore),
+      });
 
       await waitForNextUpdate();
 
@@ -516,10 +506,9 @@ describe('hooks/community', () => {
     });
 
     it('should fallback to first skill if provided skill not in list', async () => {
-      const { result, waitForNextUpdate } = renderHook(
-        () => useBoards('-dateCreated', 'Python'),
-        { wrapper: createWrapper(mockStore) }
-      );
+      const { result, waitForNextUpdate } = renderHook(() => useBoards('-dateCreated', 'Python'), {
+        wrapper: createWrapper(mockStore),
+      });
 
       await waitForNextUpdate();
 
@@ -532,7 +521,7 @@ describe('hooks/community', () => {
         boardList: [],
         links: { next: 'https://next.url', self: 'https://self.url' } as any,
       });
-      
+
       const storeWithNext = createMockStore({
         social: {
           boards: {
@@ -544,10 +533,9 @@ describe('hooks/community', () => {
         },
       });
 
-      const { result, waitForNextUpdate } = renderHook(
-        () => useBoards('-dateCreated', ''),
-        { wrapper: createWrapper(storeWithNext) }
-      );
+      const { result, waitForNextUpdate } = renderHook(() => useBoards('-dateCreated', ''), {
+        wrapper: createWrapper(storeWithNext),
+      });
 
       await waitForNextUpdate();
 
@@ -841,7 +829,7 @@ describe('hooks/community', () => {
         postList: [{ id: 'post:1' } as any],
         links: { next: 'https://next.url', self: 'https://self.url' } as any,
       });
-      
+
       const storeWithNext = createMockStore({
         social: {
           boards: { items: [], next: '' },
@@ -891,7 +879,7 @@ describe('hooks/community', () => {
         postList: [],
         links: { next: 'https://next.url', self: 'https://self.url' } as any,
       });
-      
+
       const storeWithNext = createMockStore({
         social: {
           boards: { items: [], next: '' },
@@ -919,10 +907,9 @@ describe('hooks/community', () => {
 
   describe('Return Values', () => {
     it('useBoards should return correct shape', async () => {
-      const { result, waitForNextUpdate } = renderHook(
-        () => useBoards('-dateCreated', ''),
-        { wrapper: createWrapper(mockStore) }
-      );
+      const { result, waitForNextUpdate } = renderHook(() => useBoards('-dateCreated', ''), {
+        wrapper: createWrapper(mockStore),
+      });
 
       await waitForNextUpdate();
 
@@ -974,4 +961,3 @@ describe('hooks/community', () => {
     });
   });
 });
-

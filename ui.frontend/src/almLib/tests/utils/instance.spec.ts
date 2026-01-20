@@ -21,10 +21,11 @@ jest.mock('../../utils/restAdapter', () => ({
   RestAdapter: { get: jest.fn(), post: jest.fn() },
 }));
 jest.mock('../../utils/translationService', () => ({
-  GetTranslation: jest.fn(key => key),
+  GetTranslation: jest.fn((key) => key),
   GetTranslationReplaced: jest.fn(),
   getPreferredLocalizedMetadata: jest.fn(),
 }));
+
 
 import {
   checkIfEnrollmentDeadlineNotPassed,
@@ -56,32 +57,29 @@ jest.mock('../../utils/translationService', () => ({
 // Test data factories
 const createMockInstance = (
   overrides?: Partial<PrimeLearningObjectInstance>
-): PrimeLearningObjectInstance =>
-  ({
-    id: 'instance-1',
-    locale: 'en-US',
-    enrollmentDeadline: undefined,
-    completionDeadline: undefined,
-    unenrollmentDeadline: undefined,
-    ...overrides,
-  }) as PrimeLearningObjectInstance;
+): PrimeLearningObjectInstance => ({
+  id: 'instance-1',
+  locale: 'en-US',
+  enrollmentDeadline: undefined,
+  completionDeadline: undefined,
+  unenrollmentDeadline: undefined,
+  ...overrides,
+} as PrimeLearningObjectInstance);
 
-const createMockResource = (overrides?: Partial<PrimeResource>): PrimeResource =>
-  ({
-    id: 'resource-1',
-    locale: 'en-US',
-    location: 'https://example.com/resource',
-    ...overrides,
-  }) as PrimeResource;
+const createMockResource = (overrides?: Partial<PrimeResource>): PrimeResource => ({
+  id: 'resource-1',
+  locale: 'en-US',
+  location: 'https://example.com/resource',
+  ...overrides,
+} as PrimeResource);
 
 const createMockLoResource = (
   overrides?: Partial<PrimeLearningObjectResource>
-): PrimeLearningObjectResource =>
-  ({
-    id: 'lo-resource-1',
-    resources: [createMockResource()],
-    ...overrides,
-  }) as PrimeLearningObjectResource;
+): PrimeLearningObjectResource => ({
+  id: 'lo-resource-1',
+  resources: [createMockResource()],
+  ...overrides,
+} as PrimeLearningObjectResource);
 
 describe('instance utilities', () => {
   // Save original Date for restoration
@@ -672,3 +670,4 @@ describe('instance utilities', () => {
     });
   });
 });
+

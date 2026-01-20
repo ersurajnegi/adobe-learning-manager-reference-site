@@ -16,10 +16,7 @@ import { TrainingCardDescription } from '../../../components/Catalog/PrimeTraini
 
 const renderWithIntl = (component: React.ReactElement) => {
   return render(
-    <IntlProvider
-      locale="en"
-      messages={{ 'alm.card.published.date': 'Published on', 'alm.card.due.date': 'Due by' }}
-    >
+    <IntlProvider locale="en" messages={{ 'alm.card.published.date': 'Published on', 'alm.card.due.date': 'Due by' }}>
       {component}
     </IntlProvider>
   );
@@ -120,9 +117,7 @@ describe('TrainingCardDescription', () => {
   describe('Date Display', () => {
     it('should show published date when configured', () => {
       const { container } = renderWithIntl(<TrainingCardDescription {...defaultProps} />);
-      const dateElement = container.querySelector(
-        '[data-automationid="Test Course-primelxp-datePublished"]'
-      );
+      const dateElement = container.querySelector('[data-automationid="Test Course-primelxp-datePublished"]');
       expect(dateElement).toBeTruthy();
       expect(dateElement?.textContent).toContain('2024-01-01');
     });
@@ -138,9 +133,7 @@ describe('TrainingCardDescription', () => {
           }}
         />
       );
-      const dateElement = container.querySelector(
-        '[data-automationid="Test Course-primelxp-dateDue"]'
-      );
+      const dateElement = container.querySelector('[data-automationid="Test Course-primelxp-dateDue"]');
       expect(dateElement).toBeTruthy();
       expect(dateElement?.textContent).toContain('2024-12-31');
     });
@@ -215,9 +208,9 @@ describe('TrainingCardDescription', () => {
         <TrainingCardDescription {...defaultProps} onClick={onClick} />
       );
       const anchor = container.querySelector('.imageFlipContainer');
-
+      
       fireEvent.click(anchor!);
-
+      
       expect(onClick).toHaveBeenCalled();
     });
 
@@ -227,9 +220,9 @@ describe('TrainingCardDescription', () => {
         <TrainingCardDescription {...defaultProps} onClick={onClick} />
       );
       const anchor = container.querySelector('.imageFlipContainer');
-
+      
       fireEvent.click(anchor!);
-
+      
       expect(onClick).toHaveBeenCalledTimes(1);
       expect(onClick.mock.calls[0][0]).toBeTruthy(); // Event object passed
     });
@@ -321,9 +314,7 @@ describe('TrainingCardDescription', () => {
           }}
         />
       );
-      const dateElement = container.querySelector(
-        '[data-automationid="Test Course-primelxp-datePublished"]'
-      );
+      const dateElement = container.querySelector('[data-automationid="Test Course-primelxp-datePublished"]');
       expect(dateElement).toBeTruthy();
     });
 
@@ -338,3 +329,4 @@ describe('TrainingCardDescription', () => {
     });
   });
 });
+

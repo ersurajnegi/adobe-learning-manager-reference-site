@@ -126,9 +126,9 @@ describe('PrimeCommunityObjectActions', () => {
     it('should call viewButtonClickHandler when view button clicked', () => {
       renderComponent();
       const button = screen.getByText('Comments (5)');
-
+      
       fireEvent.click(button);
-
+      
       expect(mockViewButtonClickHandler).toHaveBeenCalledTimes(1);
     });
 
@@ -136,9 +136,9 @@ describe('PrimeCommunityObjectActions', () => {
       renderComponent();
       const buttons = screen.getAllByRole('button');
       const upvoteButton = buttons.find(btn => btn.textContent?.includes('10'));
-
+      
       fireEvent.click(upvoteButton!);
-
+      
       expect(mockUpVoteButtonClickHandler).toHaveBeenCalledTimes(1);
     });
 
@@ -146,27 +146,27 @@ describe('PrimeCommunityObjectActions', () => {
       renderComponent();
       const buttons = screen.getAllByRole('button');
       const downvoteButton = buttons.find(btn => btn.textContent?.includes('2'));
-
+      
       fireEvent.click(downvoteButton!);
-
+      
       expect(mockDownVoteButtonClickHandler).toHaveBeenCalledTimes(1);
     });
 
     it('should handle multiple clicks on same button', () => {
       renderComponent();
       const button = screen.getByText('Comments (5)');
-
+      
       fireEvent.click(button);
       fireEvent.click(button);
       fireEvent.click(button);
-
+      
       expect(mockViewButtonClickHandler).toHaveBeenCalledTimes(3);
     });
 
     it('should handle missing viewButtonClickHandler', () => {
       renderComponent({ viewButtonClickHandler: undefined });
       const button = screen.getByText('Comments (5)');
-
+      
       expect(() => fireEvent.click(button)).not.toThrow();
     });
 
@@ -174,7 +174,7 @@ describe('PrimeCommunityObjectActions', () => {
       renderComponent({ upVoteButtonClickHandler: undefined });
       const buttons = screen.getAllByRole('button');
       const upvoteButton = buttons.find(btn => btn.textContent?.includes('10'));
-
+      
       expect(() => fireEvent.click(upvoteButton!)).not.toThrow();
     });
 
@@ -182,7 +182,7 @@ describe('PrimeCommunityObjectActions', () => {
       renderComponent({ downVoteButtonClickHandler: undefined });
       const buttons = screen.getAllByRole('button');
       const downvoteButton = buttons.find(btn => btn.textContent?.includes('2'));
-
+      
       expect(() => fireEvent.click(downvoteButton!)).not.toThrow();
     });
   });
@@ -196,9 +196,9 @@ describe('PrimeCommunityObjectActions', () => {
     it('should call actionClickHandler for COMMENT type', () => {
       renderComponent({ type: 'comment', actionLabel: 'Reply' });
       const button = screen.getByText('Reply');
-
+      
       fireEvent.click(button);
-
+      
       expect(mockActionClickHandler).toHaveBeenCalledTimes(1);
     });
 
@@ -358,7 +358,7 @@ describe('PrimeCommunityObjectActions', () => {
         downVoteButtonClickHandler: undefined,
         actionClickHandler: undefined,
       });
-
+      
       expect(container.firstChild).toBeTruthy();
     });
 
@@ -367,14 +367,14 @@ describe('PrimeCommunityObjectActions', () => {
         buttonLabel: 'Comments & Replies <test>',
         actionLabel: 'Reply "now"',
       });
-
+      
       expect(screen.getByText(/Comments & Replies <test>/)).toBeTruthy();
     });
 
     it('should render all buttons simultaneously', () => {
       renderComponent({ type: 'comment', actionLabel: 'Reply' });
       const buttons = screen.getAllByRole('button');
-
+      
       // Should have: Reply, Comments, Upvote, Downvote
       expect(buttons.length).toBeGreaterThanOrEqual(4);
     });
@@ -392,7 +392,7 @@ describe('PrimeCommunityObjectActions', () => {
         myUpVoteStatus: true,
         myDownVoteStatus: true,
       });
-
+      
       expect(container.textContent).toContain('👍✅');
       expect(container.textContent).toContain('👎✅');
       expect(container.textContent).toContain('0');
@@ -435,3 +435,4 @@ describe('PrimeCommunityObjectActions', () => {
     });
   });
 });
+

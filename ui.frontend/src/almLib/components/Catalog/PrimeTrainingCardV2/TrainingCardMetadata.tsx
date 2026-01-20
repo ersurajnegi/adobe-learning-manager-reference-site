@@ -52,7 +52,10 @@ export const TrainingCardMetadata: React.FC<TrainingCardMetadataProps> = ({
     <>
       {/* Skills and Rating Container */}
       {(showSkillsInfo || (showRatingInfo && isRatingEffectivenessEnabled)) && (
-        <div className={styles.skillsContainer} data-automationid={`${name}-skillsRatingContainer`}>
+        <div
+          className={styles.skillsContainer}
+          data-automationid={`${name}-skillsRatingContainer`}
+        >
           <div className={styles.skills} data-automationid={`${name}-skillsContainer`}>
             {showSkillsInfo && skillsOrPRLElement}
           </div>
@@ -84,3 +87,4 @@ export const TrainingCardMetadata: React.FC<TrainingCardMetadataProps> = ({
 };
 
 export default TrainingCardMetadata;
+

@@ -16,7 +16,9 @@ const mockWidgetRegistry = widgetRegistry as jest.Mocked<typeof widgetRegistry>;
 const mockWithSuspense = withSuspense as jest.MockedFunction<typeof withSuspense>;
 
 describe('ALMCustomWidgetRenderer Component', () => {
-  const MockWidgetComponent = ({ widget }: any) => <div data-testid="mock-widget">{widget.id}</div>;
+  const MockWidgetComponent = ({ widget }: any) => (
+    <div data-testid="mock-widget">{widget.id}</div>
+  );
 
   const mockPageConfig = {
     pageId: 'page-1',
@@ -132,10 +134,7 @@ describe('ALMCustomWidgetRenderer Component', () => {
     it('should handle missing widgetId', () => {
       const columnWithoutWidgetId = { ...mockColumn, widgetId: undefined };
       const { container } = render(
-        <ALMCustomWidgetRenderer
-          column={columnWithoutWidgetId as any}
-          widgets={mockWidgets as any}
-        />
+        <ALMCustomWidgetRenderer column={columnWithoutWidgetId as any} widgets={mockWidgets as any} />
       );
       expect(console.error).toHaveBeenCalledWith(
         expect.stringContaining('Missing widgetId or widgets'),
@@ -404,12 +403,10 @@ describe('ALMCustomWidgetRenderer Component', () => {
       // This tests the handleError function returns null
       const columnWithoutWidgetId = { ...mockColumn, widgetId: undefined };
       const result = render(
-        <ALMCustomWidgetRenderer
-          column={columnWithoutWidgetId as any}
-          widgets={mockWidgets as any}
-        />
+        <ALMCustomWidgetRenderer column={columnWithoutWidgetId as any} widgets={mockWidgets as any} />
       );
       expect(result.container.firstChild).toBeFalsy();
     });
   });
 });
+

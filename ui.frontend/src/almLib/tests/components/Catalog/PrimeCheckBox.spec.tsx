@@ -5,18 +5,12 @@ import PrimeCheckbox from '../../../components/Catalog/PrimeCatalogFilters/Prime
 
 // Mock Spectrum Checkbox
 jest.mock('@adobe/react-spectrum', () => ({
-  Checkbox: ({
-    children,
-    onChange,
-    isSelected,
-    'data-automationId': automationId,
-    UNSAFE_className,
-  }: any) => (
+  Checkbox: ({ children, onChange, isSelected, 'data-automationId': automationId, UNSAFE_className }: any) => (
     <div data-testid="checkbox-wrapper" className={UNSAFE_className}>
       <input
         type="checkbox"
         checked={isSelected}
-        onChange={e => onChange(e.target.checked)}
+        onChange={(e) => onChange(e.target.checked)}
         data-automationid={automationId}
         data-testid="checkbox-input"
       />
@@ -44,7 +38,7 @@ describe('PrimeCheckbox', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-
+    
     mockGetTranslation.mockImplementation((key: string) => {
       const translations: Record<string, string> = {
         'alm.filter.course': 'Course',
@@ -101,18 +95,18 @@ describe('PrimeCheckbox', () => {
     it('should call changeHandler when checkbox is clicked', () => {
       renderComponent();
       const checkbox = screen.getByTestId('checkbox-input');
-
+      
       fireEvent.click(checkbox);
-
+      
       expect(mockChangeHandler).toHaveBeenCalledTimes(1);
     });
 
     it('should pass correct parameters when checked', () => {
       renderComponent({ checked: false });
       const checkbox = screen.getByTestId('checkbox-input');
-
+      
       fireEvent.click(checkbox);
-
+      
       expect(mockChangeHandler).toHaveBeenCalledWith({
         filterType: 'loType',
         checked: true,
@@ -123,9 +117,9 @@ describe('PrimeCheckbox', () => {
     it('should pass correct parameters when unchecked', () => {
       renderComponent({ checked: true });
       const checkbox = screen.getByTestId('checkbox-input');
-
+      
       fireEvent.click(checkbox);
-
+      
       expect(mockChangeHandler).toHaveBeenCalledWith({
         filterType: 'loType',
         checked: false,
@@ -136,9 +130,9 @@ describe('PrimeCheckbox', () => {
     it('should include filterType in callback', () => {
       renderComponent({ filterType: 'duration' });
       const checkbox = screen.getByTestId('checkbox-input');
-
+      
       fireEvent.click(checkbox);
-
+      
       const callArg = mockChangeHandler.mock.calls[0][0];
       expect(callArg.filterType).toBe('duration');
     });
@@ -146,9 +140,9 @@ describe('PrimeCheckbox', () => {
     it('should include label in callback', () => {
       renderComponent({ label: 'alm.filter.certification' });
       const checkbox = screen.getByTestId('checkbox-input');
-
+      
       fireEvent.click(checkbox);
-
+      
       const callArg = mockChangeHandler.mock.calls[0][0];
       expect(callArg.label).toBe('alm.filter.certification');
     });
@@ -157,29 +151,29 @@ describe('PrimeCheckbox', () => {
   describe('Translation Handling', () => {
     it('should call GetTranslation when isListDynamic is false', () => {
       renderComponent({ isListDynamic: false });
-
+      
       expect(mockGetTranslation).toHaveBeenCalledWith('alm.filter.course', true);
     });
 
     it('should not call GetTranslation when isListDynamic is true', () => {
       renderComponent({ isListDynamic: true, label: 'Dynamic Label' });
-
+      
       expect(mockGetTranslation).not.toHaveBeenCalled();
       expect(screen.getByText('Dynamic Label')).toBeTruthy();
     });
 
     it('should display translated text for static labels', () => {
       renderComponent({ label: 'alm.filter.jobAid' });
-
+      
       expect(screen.getByText('Job Aid')).toBeTruthy();
     });
 
     it('should display raw label for dynamic lists', () => {
-      renderComponent({
+      renderComponent({ 
         isListDynamic: true,
-        label: 'Custom Dynamic Value',
+        label: 'Custom Dynamic Value'
       });
-
+      
       expect(screen.getByText('Custom Dynamic Value')).toBeTruthy();
     });
   });
@@ -188,21 +182,21 @@ describe('PrimeCheckbox', () => {
     it('should apply automationId when provided', () => {
       const { container } = renderComponent({ automationId: 'course-filter' });
       const checkbox = container.querySelector('[data-automationid="course-filter"]');
-
+      
       expect(checkbox).toBeTruthy();
     });
 
     it('should not have automationId when not provided', () => {
       const { container } = renderComponent();
       const input = screen.getByTestId('checkbox-input');
-
+      
       expect(input.getAttribute('data-automationid')).toBeNull();
     });
 
     it('should handle empty automationId', () => {
       const { container } = renderComponent({ automationId: '' });
       const input = screen.getByTestId('checkbox-input');
-
+      
       // Empty string is treated as falsy, so attribute won't be set
       expect(input.getAttribute('data-automationid')).toBeNull();
     });
@@ -216,9 +210,9 @@ describe('PrimeCheckbox', () => {
     });
 
     it('should have title with dynamic label', () => {
-      renderComponent({
+      renderComponent({ 
         isListDynamic: true,
-        label: 'My Custom Label',
+        label: 'My Custom Label'
       });
       const title = screen.getByTitle('My Custom Label');
       expect(title).toBeTruthy();
@@ -235,36 +229,36 @@ describe('PrimeCheckbox', () => {
     it('should handle loType filter', () => {
       renderComponent({ filterType: 'loType' });
       const checkbox = screen.getByTestId('checkbox-input');
-
+      
       fireEvent.click(checkbox);
-
+      
       expect(mockChangeHandler.mock.calls[0][0].filterType).toBe('loType');
     });
 
     it('should handle duration filter', () => {
       renderComponent({ filterType: 'duration' });
       const checkbox = screen.getByTestId('checkbox-input');
-
+      
       fireEvent.click(checkbox);
-
+      
       expect(mockChangeHandler.mock.calls[0][0].filterType).toBe('duration');
     });
 
     it('should handle skill filter', () => {
       renderComponent({ filterType: 'skill' });
       const checkbox = screen.getByTestId('checkbox-input');
-
+      
       fireEvent.click(checkbox);
-
+      
       expect(mockChangeHandler.mock.calls[0][0].filterType).toBe('skill');
     });
 
     it('should handle custom filter types', () => {
       renderComponent({ filterType: 'customFilter' });
       const checkbox = screen.getByTestId('checkbox-input');
-
+      
       fireEvent.click(checkbox);
-
+      
       expect(mockChangeHandler.mock.calls[0][0].filterType).toBe('customFilter');
     });
   });
@@ -273,14 +267,14 @@ describe('PrimeCheckbox', () => {
     it('should handle very long labels', () => {
       const longLabel = 'A'.repeat(200);
       renderComponent({ isListDynamic: true, label: longLabel });
-
+      
       expect(screen.getByText(longLabel)).toBeTruthy();
     });
 
     it('should handle special characters in label', () => {
       const specialLabel = 'Test & <Label> "with" \'quotes\'';
       renderComponent({ isListDynamic: true, label: specialLabel });
-
+      
       expect(screen.getByText(specialLabel)).toBeTruthy();
     });
 
@@ -293,27 +287,27 @@ describe('PrimeCheckbox', () => {
     it('should handle empty filterType', () => {
       renderComponent({ filterType: '' });
       const checkbox = screen.getByTestId('checkbox-input');
-
+      
       fireEvent.click(checkbox);
-
+      
       expect(mockChangeHandler.mock.calls[0][0].filterType).toBe('');
     });
 
     it('should handle multiple rapid clicks', () => {
       renderComponent();
       const checkbox = screen.getByTestId('checkbox-input');
-
+      
       fireEvent.click(checkbox);
       fireEvent.click(checkbox);
       fireEvent.click(checkbox);
-
+      
       expect(mockChangeHandler).toHaveBeenCalledTimes(3);
     });
 
     it('should handle missing translation', () => {
       mockGetTranslation.mockReturnValue(undefined);
       renderComponent({ label: 'alm.missing.key' });
-
+      
       // Component should still render
       const { container } = renderComponent({ label: 'alm.missing.key' });
       expect(container).toBeTruthy();
@@ -324,7 +318,7 @@ describe('PrimeCheckbox', () => {
     it('should work without isListDynamic prop (default false)', () => {
       const { ...propsWithout } = defaultProps;
       renderComponent(propsWithout);
-
+      
       expect(mockGetTranslation).toHaveBeenCalled();
     });
 
@@ -342,7 +336,7 @@ describe('PrimeCheckbox', () => {
         isListDynamic: false,
         automationId: 'cert-checkbox',
       });
-
+      
       const checkbox = screen.getByTestId('checkbox-input') as HTMLInputElement;
       expect(checkbox.checked).toBe(true);
       expect(screen.getByText('Certification')).toBeTruthy();
@@ -374,3 +368,4 @@ describe('PrimeCheckbox', () => {
     });
   });
 });
+

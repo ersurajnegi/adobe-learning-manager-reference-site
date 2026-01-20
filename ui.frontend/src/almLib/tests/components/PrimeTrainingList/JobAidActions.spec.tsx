@@ -127,9 +127,7 @@ describe('JobAidActions', () => {
     });
 
     it('should show download button for both enrolled and non-enrolled when enabled', () => {
-      const { rerender, container } = render(
-        <JobAidActions {...defaultProps} isEnrolled={false} showDownloadButton={true} />
-      );
+      const { rerender, container } = render(<JobAidActions {...defaultProps} isEnrolled={false} showDownloadButton={true} />);
       let buttons = container.querySelectorAll('button');
       expect(buttons.length).toBe(2);
 
@@ -151,33 +149,25 @@ describe('JobAidActions', () => {
 
   describe('Combined States', () => {
     it('should show Add and Download when not enrolled and download available', () => {
-      const { container } = render(
-        <JobAidActions {...defaultProps} isEnrolled={false} showDownloadButton={true} />
-      );
+      const { container } = render(<JobAidActions {...defaultProps} isEnrolled={false} showDownloadButton={true} />);
       const buttons = container.querySelectorAll('button');
       expect(buttons.length).toBe(2);
     });
 
     it('should show Remove and Download when enrolled and download available', () => {
-      const { container } = render(
-        <JobAidActions {...defaultProps} isEnrolled={true} showDownloadButton={true} />
-      );
+      const { container } = render(<JobAidActions {...defaultProps} isEnrolled={true} showDownloadButton={true} />);
       const buttons = container.querySelectorAll('button');
       expect(buttons.length).toBe(2);
     });
 
     it('should show only Add when not enrolled and no download', () => {
-      const { container } = render(
-        <JobAidActions {...defaultProps} isEnrolled={false} showDownloadButton={false} />
-      );
+      const { container } = render(<JobAidActions {...defaultProps} isEnrolled={false} showDownloadButton={false} />);
       const buttons = container.querySelectorAll('button');
       expect(buttons.length).toBe(1);
     });
 
     it('should show only Remove when enrolled and no download', () => {
-      const { container } = render(
-        <JobAidActions {...defaultProps} isEnrolled={true} showDownloadButton={false} />
-      );
+      const { container } = render(<JobAidActions {...defaultProps} isEnrolled={true} showDownloadButton={false} />);
       const buttons = container.querySelectorAll('button');
       expect(buttons.length).toBe(1);
     });
@@ -208,9 +198,7 @@ describe('JobAidActions', () => {
 
   describe('Edge Cases', () => {
     it('should handle rapid state changes', () => {
-      const { rerender, container } = render(
-        <JobAidActions {...defaultProps} isEnrolled={false} />
-      );
+      const { rerender, container } = render(<JobAidActions {...defaultProps} isEnrolled={false} />);
       let buttons = container.querySelectorAll('button');
       expect(buttons.length).toBe(1);
 
@@ -224,9 +212,7 @@ describe('JobAidActions', () => {
     });
 
     it('should handle download button toggle', () => {
-      const { rerender, container } = render(
-        <JobAidActions {...defaultProps} showDownloadButton={false} />
-      );
+      const { rerender, container } = render(<JobAidActions {...defaultProps} showDownloadButton={false} />);
       let buttons = container.querySelectorAll('button');
       expect(buttons.length).toBe(1);
 
@@ -236,3 +222,4 @@ describe('JobAidActions', () => {
     });
   });
 });
+

@@ -191,21 +191,27 @@ describe('BadgeList', () => {
     it('should render PDF download link', () => {
       const { container } = renderWithProviders(defaultProps);
       const links = container.querySelectorAll('a');
-      const pdfLink = Array.from(links).find(a => a.href.includes('/badges/pdf'));
+      const pdfLink = Array.from(links).find(a =>
+        a.href.includes('/badges/pdf')
+      );
       expect(pdfLink).toBeTruthy();
     });
 
     it('should render badge image download link', () => {
       const { container } = renderWithProviders(defaultProps);
       const links = container.querySelectorAll('a');
-      const imgLink = Array.from(links).find(a => a.href.includes('/badges/img'));
+      const imgLink = Array.from(links).find(a =>
+        a.href.includes('/badges/img')
+      );
       expect(imgLink).toBeTruthy();
     });
 
     it('should construct correct PDF download URL', () => {
       const { container } = renderWithProviders(defaultProps);
       const links = container.querySelectorAll('a');
-      const pdfLink = Array.from(links).find(a => a.href.includes('/badges/pdf'));
+      const pdfLink = Array.from(links).find(a =>
+        a.href.includes('/badges/pdf')
+      );
       expect(pdfLink?.href).toBe(
         'https://example.com/api/account/account-456/user/user-123/badges/pdf'
       );
@@ -214,7 +220,9 @@ describe('BadgeList', () => {
     it('should construct correct image download URL', () => {
       const { container } = renderWithProviders(defaultProps);
       const links = container.querySelectorAll('a');
-      const imgLink = Array.from(links).find(a => a.href.includes('/badges/img'));
+      const imgLink = Array.from(links).find(a =>
+        a.href.includes('/badges/img')
+      );
       expect(imgLink?.href).toBe(
         'https://example.com/api/account/account-456/user/user-123/badges/img'
       );
@@ -229,7 +237,9 @@ describe('BadgeList', () => {
     it('should have tabIndex 0 on download links', () => {
       const { container } = renderWithProviders(defaultProps);
       const links = container.querySelectorAll('a');
-      const pdfLink = Array.from(links).find(a => a.href.includes('/badges/pdf'));
+      const pdfLink = Array.from(links).find(a =>
+        a.href.includes('/badges/pdf')
+      );
       expect(pdfLink?.tabIndex).toBe(0);
     });
   });
@@ -255,14 +265,18 @@ describe('BadgeList', () => {
     it('should have aria-label on PDF download link', () => {
       const { container } = renderWithProviders(defaultProps);
       const links = container.querySelectorAll('a');
-      const pdfLink = Array.from(links).find(a => a.href.includes('/badges/pdf'));
+      const pdfLink = Array.from(links).find(a =>
+        a.href.includes('/badges/pdf')
+      );
       expect(pdfLink?.getAttribute('aria-label')).toBeTruthy();
     });
 
     it('should have aria-label on image download link', () => {
       const { container } = renderWithProviders(defaultProps);
       const links = container.querySelectorAll('a');
-      const imgLink = Array.from(links).find(a => a.href.includes('/badges/img'));
+      const imgLink = Array.from(links).find(a =>
+        a.href.includes('/badges/img')
+      );
       expect(imgLink?.getAttribute('aria-label')).toBeTruthy();
     });
 
@@ -395,3 +409,4 @@ describe('BadgeList', () => {
     });
   });
 });
+

@@ -101,8 +101,14 @@ describe('SessionConflictDialog', () => {
     it('should call GetTranslation for message texts', async () => {
       await SessionConflictDialog(defaultProps);
 
-      expect(mockGetTranslation).toHaveBeenCalledWith('alm.conflicting.sessions.message1', true);
-      expect(mockGetTranslation).toHaveBeenCalledWith('alm.conflicting.sessions.message2', true);
+      expect(mockGetTranslation).toHaveBeenCalledWith(
+        'alm.conflicting.sessions.message1',
+        true
+      );
+      expect(mockGetTranslation).toHaveBeenCalledWith(
+        'alm.conflicting.sessions.message2',
+        true
+      );
     });
   });
 
@@ -376,3 +382,4 @@ describe('SessionConflictDialog', () => {
     });
   });
 });
+

@@ -29,10 +29,10 @@ jest.mock('../../../utils/restAdapter', () => ({
   RestAdapter: { get: jest.fn(), post: jest.fn() },
 }));
 jest.mock('../../../utils/jsonAPIAdapter', () => ({
-  JsonApiParse: jest.fn(data => (typeof data === 'string' ? JSON.parse(data).data : data.data)),
+  JsonApiParse: jest.fn((data) => typeof data === 'string' ? JSON.parse(data).data : data.data),
 }));
 jest.mock('../../../utils/translationService', () => ({
-  GetTranslation: jest.fn(key => key),
+  GetTranslation: jest.fn((key) => key),
   GetTranslationReplaced: jest.fn(),
   getPreferredLocalizedMetadata: jest.fn((metadata, locale) => metadata?.[0]?.name || ''),
 }));
@@ -109,23 +109,23 @@ import APIServiceInstance from '../../../common/APIService';
 // Custom renderHook implementation for React Testing Library v9
 function renderHook<T>(hookCallback: () => T, options?: { wrapper?: React.ComponentType<any> }) {
   const result: any = { current: null };
-
+  
   function TestComponent() {
     result.current = hookCallback();
     return null;
   }
-
+  
   const Wrapper = options?.wrapper || React.Fragment;
   const container = document.createElement('div');
-
+  
   if (document.body) {
     document.body.appendChild(container);
   }
-
+  
   const component = React.createElement(Wrapper, null, React.createElement(TestComponent));
-
+  
   ReactDOM.render(component, container);
-
+  
   return {
     result,
     rerender: () => {
@@ -161,10 +161,9 @@ const mockGetALMObject = globalUtils.getALMObject as jest.MockedFunction<
 const mockGetWindowObject = globalUtils.getWindowObject as jest.MockedFunction<
   typeof globalUtils.getWindowObject
 >;
-const mockGetPreferredLocalizedMetadata =
-  translationService.getPreferredLocalizedMetadata as jest.MockedFunction<
-    typeof translationService.getPreferredLocalizedMetadata
-  >;
+const mockGetPreferredLocalizedMetadata = translationService.getPreferredLocalizedMetadata as jest.MockedFunction<
+  typeof translationService.getPreferredLocalizedMetadata
+>;
 const mockGetTranslation = translationService.GetTranslation as jest.MockedFunction<
   typeof translationService.GetTranslation
 >;
@@ -177,46 +176,42 @@ const mockGetEnrolledInstancesCount = hooksUtils.getEnrolledInstancesCount as je
 const mockIsEnrolledInAutoInstance = hooksUtils.isEnrolledInAutoInstance as jest.MockedFunction<
   typeof hooksUtils.isEnrolledInAutoInstance
 >;
-const mockUseCardIcon = hooksUtils.useCardIcon as jest.MockedFunction<
-  typeof hooksUtils.useCardIcon
->;
+const mockUseCardIcon = hooksUtils.useCardIcon as jest.MockedFunction<typeof hooksUtils.useCardIcon>;
 const mockDoesLPHaveActiveInstance = loUtils.doesLPHaveActiveInstance as jest.MockedFunction<
   typeof loUtils.doesLPHaveActiveInstance
 >;
 const mockLaunchPlayer = playbackUtils.LaunchPlayer as jest.MockedFunction<
   typeof playbackUtils.LaunchPlayer
 >;
-const mockClearBreadcrumbPathDetails =
-  breadcrumbUtils.clearBreadcrumbPathDetails as jest.MockedFunction<
-    typeof breadcrumbUtils.clearBreadcrumbPathDetails
-  >;
+const mockClearBreadcrumbPathDetails = breadcrumbUtils.clearBreadcrumbPathDetails as jest.MockedFunction<
+  typeof breadcrumbUtils.clearBreadcrumbPathDetails
+>;
 
 // Test data factory
-const createMockTraining = (overrides?: Partial<PrimeLearningObject>): PrimeLearningObject =>
-  ({
-    id: 'training-1',
-    loType: COURSE,
-    loFormat: 'self-paced',
-    rating: { averageRating: 4.5 },
-    imageUrl: 'https://example.com/image.jpg',
-    state: 'Active',
-    tags: ['javascript', 'react'],
-    authorNames: ['John Doe'],
-    enrollment: undefined,
-    skills: [],
-    skillNames: ['React', 'JavaScript'],
-    instances: [{ id: 'instance-1' } as any],
-    localizedMetadata: [
-      {
-        locale: 'en-US',
-        name: 'Test Course',
-        description: 'Test Description',
-        overview: 'Test Overview',
-        richTextOverview: '<p>Test Overview</p>',
-      } as any,
-    ],
-    ...overrides,
-  }) as PrimeLearningObject;
+const createMockTraining = (overrides?: Partial<PrimeLearningObject>): PrimeLearningObject => ({
+  id: 'training-1',
+  loType: COURSE,
+  loFormat: 'self-paced',
+  rating: { averageRating: 4.5 },
+  imageUrl: 'https://example.com/image.jpg',
+  state: 'Active',
+  tags: ['javascript', 'react'],
+  authorNames: ['John Doe'],
+  enrollment: undefined,
+  skills: [],
+  skillNames: ['React', 'JavaScript'],
+  instances: [{ id: 'instance-1' } as any],
+  localizedMetadata: [
+    {
+      locale: 'en-US',
+      name: 'Test Course',
+      description: 'Test Description',
+      overview: 'Test Overview',
+      richTextOverview: '<p>Test Overview</p>',
+    } as any,
+  ],
+  ...overrides,
+} as PrimeLearningObject);
 
 describe('useTrainingCard', () => {
   let mockALMObject: any;
@@ -227,7 +222,7 @@ describe('useTrainingCard', () => {
     const mockWindow = {
       postMessage: jest.fn(),
     };
-
+    
     mockALMObject = {
       isPrimeUserLoggedIn: jest.fn().mockReturnValue(true),
       navigateToTrainingOverviewPage: jest.fn(),
@@ -749,3 +744,4 @@ describe('useTrainingCard', () => {
     });
   });
 });
+

@@ -78,7 +78,7 @@ jest.mock('../../../components/Community/PrimeCommunitySearch', () => ({
     placeHolderText,
   }: any) => {
     const [isSearching, setIsSearching] = (jest.requireActual('react') as any).useState(false);
-
+    
     const handleSearch = () => {
       setIsSearching(true);
       searchModeHandler(true);
@@ -88,12 +88,12 @@ jest.mock('../../../components/Community/PrimeCommunitySearch', () => ({
         showLoaderHandler(false);
       }, 0);
     };
-
+    
     const handleReset = () => {
       setIsSearching(false);
       resetSearchHandler();
     };
-
+    
     return (
       <div data-testid="community-search">
         <input data-testid="search-input" placeholder={placeHolderText} />
@@ -177,7 +177,7 @@ describe('PrimeCommunityPosts', () => {
     jest.clearAllMocks();
     mockPosts.length = 0;
     mockPosts.push(...mockPostsData);
-
+    
     // Reset mock implementations
     mockFetchBoardModerators.mockResolvedValue({
       userList: [{ id: 'mod1' }, { id: 'mod2' }],
@@ -204,7 +204,7 @@ describe('PrimeCommunityPosts', () => {
       await act(async () => {
         await Promise.resolve();
       });
-
+      
       expect(screen.queryByTestId('add-post')).toBeTruthy();
     });
 
@@ -213,7 +213,7 @@ describe('PrimeCommunityPosts', () => {
       await act(async () => {
         await Promise.resolve();
       });
-
+      
       expect(screen.queryByTestId('add-post')).toBeFalsy();
     });
 
@@ -257,13 +257,13 @@ describe('PrimeCommunityPosts', () => {
     it('should render search results when in search mode', async () => {
       renderComponent();
       const searchButton = screen.getByTestId('search-button');
-
+      
       await act(async () => {
         fireEvent.click(searchButton);
         await new Promise(resolve => setTimeout(resolve, 10));
         await Promise.resolve();
       });
-
+      
       expect(screen.queryByText(/result\(s\) found for/)).toBeTruthy();
     });
   });
@@ -323,14 +323,14 @@ describe('PrimeCommunityPosts', () => {
       await act(async () => {
         await Promise.resolve();
       });
-
+      
       const addPostButton = screen.getByTestId('add-post-button');
-
+      
       await act(async () => {
         fireEvent.click(addPostButton);
         await Promise.resolve();
       });
-
+      
       expect(mockFetchPosts).toHaveBeenCalledWith('board123', undefined, '');
     });
 
@@ -339,10 +339,10 @@ describe('PrimeCommunityPosts', () => {
       await act(async () => {
         await Promise.resolve();
       });
-
+      
       const addPostButton = screen.getByTestId('add-post-button');
       fireEvent.click(addPostButton);
-
+      
       // Loader should appear briefly
       expect(screen.queryByTestId('alm-loader')).toBeTruthy();
     });
@@ -351,7 +351,7 @@ describe('PrimeCommunityPosts', () => {
       renderComponent();
       const loadMoreButton = screen.getByTestId('load-more-button');
       fireEvent.click(loadMoreButton);
-
+      
       expect(mockLoadMorePosts).toHaveBeenCalled();
     });
 
@@ -365,7 +365,7 @@ describe('PrimeCommunityPosts', () => {
       await act(async () => {
         await Promise.resolve();
       });
-
+      
       expect(mockFetchBoardModerators).toHaveBeenCalledWith('board123');
     });
 
@@ -374,7 +374,7 @@ describe('PrimeCommunityPosts', () => {
       await act(async () => {
         await Promise.resolve();
       });
-
+      
       expect(mockGetALMUser).toHaveBeenCalled();
     });
 
@@ -383,7 +383,7 @@ describe('PrimeCommunityPosts', () => {
       await act(async () => {
         await Promise.resolve();
       });
-
+      
       expect(mockGetALMUser).toHaveBeenCalled();
       expect(mockFetchBoardModerators).toHaveBeenCalled();
     });
@@ -393,39 +393,39 @@ describe('PrimeCommunityPosts', () => {
     it('should enter search mode when searching', async () => {
       renderComponent();
       const searchButton = screen.getByTestId('search-button');
-
+      
       await act(async () => {
         fireEvent.click(searchButton);
         await new Promise(resolve => setTimeout(resolve, 10));
         await Promise.resolve();
       });
-
+      
       expect(screen.queryByText(/result\(s\) found for/)).toBeTruthy();
     });
 
     it('should display search results count', async () => {
       renderComponent();
       const searchButton = screen.getByTestId('search-button');
-
+      
       await act(async () => {
         fireEvent.click(searchButton);
         await new Promise(resolve => setTimeout(resolve, 10));
         await Promise.resolve();
       });
-
+      
       expect(screen.queryByText(/2.*result\(s\) found for/)).toBeTruthy();
     });
 
     it('should display search string', async () => {
       renderComponent();
       const searchButton = screen.getByTestId('search-button');
-
+      
       await act(async () => {
         fireEvent.click(searchButton);
         await new Promise(resolve => setTimeout(resolve, 10));
         await Promise.resolve();
       });
-
+      
       expect(screen.queryByText(/'test query'/)).toBeTruthy();
     });
 
@@ -433,31 +433,31 @@ describe('PrimeCommunityPosts', () => {
       renderComponent();
       const searchButton = screen.getByTestId('search-button');
       fireEvent.click(searchButton);
-
+      
       expect(screen.queryByTestId('alm-loader')).toBeTruthy();
     });
 
     it('should hide loader after search', async () => {
       renderComponent();
       const searchButton = screen.getByTestId('search-button');
-
+      
       await act(async () => {
         fireEvent.click(searchButton);
         await new Promise(resolve => setTimeout(resolve, 10));
       });
-
+      
       expect(screen.queryByTestId('alm-loader')).toBeFalsy();
     });
 
     it('should render clear button in search mode', async () => {
       renderComponent();
       const searchButton = screen.getByTestId('search-button');
-
+      
       await act(async () => {
         fireEvent.click(searchButton);
         await new Promise(resolve => setTimeout(resolve, 10));
       });
-
+      
       // The Clear button is wrapped in parentheses: ( Clear )
       expect(screen.queryByText(/Clear/)).toBeTruthy();
     });
@@ -465,81 +465,81 @@ describe('PrimeCommunityPosts', () => {
     it('should call resetSearchHandler on clear click', async () => {
       renderComponent();
       const searchButton = screen.getByTestId('search-button');
-
+      
       await act(async () => {
         fireEvent.click(searchButton);
         await new Promise(resolve => setTimeout(resolve, 10));
       });
-
+      
       const clearButton = screen.getByText(/Clear/);
-
+      
       await act(async () => {
         fireEvent.click(clearButton);
         await Promise.resolve();
       });
-
+      
       expect(screen.queryByText(/result\(s\) found for/)).toBeFalsy();
     });
 
     it('should reset search mode on clear', async () => {
       renderComponent();
       const searchButton = screen.getByTestId('search-button');
-
+      
       await act(async () => {
         fireEvent.click(searchButton);
         await new Promise(resolve => setTimeout(resolve, 10));
         await Promise.resolve();
       });
-
+      
       expect(screen.queryByText(/result\(s\) found for/)).toBeTruthy();
-
+      
       const resetButton = screen.getByTestId('reset-button');
-
+      
       await act(async () => {
         fireEvent.click(resetButton);
         await Promise.resolve();
       });
-
+      
       expect(screen.queryByText(/result\(s\) found for/)).toBeFalsy();
     });
 
     it('should set clearSortFilter on search reset', async () => {
       renderComponent();
       const searchButton = screen.getByTestId('search-button');
-
+      
       await act(async () => {
         fireEvent.click(searchButton);
         await new Promise(resolve => setTimeout(resolve, 10));
         await Promise.resolve();
       });
-
+      
       const resetButton = screen.getByTestId('reset-button');
-
+      
       await act(async () => {
         fireEvent.click(resetButton);
         await Promise.resolve();
       });
-
+      
       expect(screen.queryByTestId('filter-cleared')).toBeTruthy();
     });
 
     it('should call getPosts on clear', async () => {
       renderComponent();
       const searchButton = screen.getByTestId('search-button');
-
+      
       await act(async () => {
         fireEvent.click(searchButton);
         await new Promise(resolve => setTimeout(resolve, 10));
         await Promise.resolve();
       });
-
+      
       const resetButton = screen.getByTestId('reset-button');
-
+      
       await act(async () => {
         fireEvent.click(resetButton);
         await Promise.resolve();
       });
-
+      
       expect(mockFetchPosts).toHaveBeenCalled();
     });
 
@@ -551,13 +551,13 @@ describe('PrimeCommunityPosts', () => {
     it('should format search results text correctly', async () => {
       renderComponent();
       const searchButton = screen.getByTestId('search-button');
-
+      
       await act(async () => {
         fireEvent.click(searchButton);
         await new Promise(resolve => setTimeout(resolve, 10));
         await Promise.resolve();
       });
-
+      
       expect(screen.queryByText(/2.*result\(s\) found for.*'test query'/)).toBeTruthy();
     });
   });
@@ -566,60 +566,60 @@ describe('PrimeCommunityPosts', () => {
     it('should call sortFilterChangeHandler', async () => {
       renderComponent();
       const filterButton = screen.getByTestId('filter-button');
-
+      
       await act(async () => {
         fireEvent.click(filterButton);
         await Promise.resolve();
       });
-
+      
       expect(mockFetchPosts).toHaveBeenCalled();
     });
 
     it('should clear clearSortFilter on filter change', async () => {
       renderComponent();
-
+      
       // First set filter cleared
       const resetButton = screen.getByTestId('reset-button');
-
+      
       await act(async () => {
         fireEvent.click(resetButton);
         await Promise.resolve();
       });
-
+      
       expect(screen.queryByTestId('filter-cleared')).toBeTruthy();
-
+      
       // Then apply filter
       const filterButton = screen.getByTestId('filter-button');
-
+      
       await act(async () => {
         fireEvent.click(filterButton);
         await Promise.resolve();
       });
-
+      
       expect(screen.queryByTestId('filter-cleared')).toBeFalsy();
     });
 
     it('should call getPosts with sortValue', async () => {
       renderComponent();
       const filterButton = screen.getByTestId('filter-button');
-
+      
       await act(async () => {
         fireEvent.click(filterButton);
         await Promise.resolve();
       });
-
+      
       expect(mockFetchPosts).toHaveBeenCalledWith('board123', 'recent', 'post1,post2,post3');
     });
 
     it('should get post IDs for filter', async () => {
       renderComponent();
       const filterButton = screen.getByTestId('filter-button');
-
+      
       await act(async () => {
         fireEvent.click(filterButton);
         await Promise.resolve();
       });
-
+      
       const calls = mockFetchPosts.mock.calls;
       expect(calls[calls.length - 1][2]).toBe('post1,post2,post3');
     });
@@ -627,12 +627,12 @@ describe('PrimeCommunityPosts', () => {
     it('should pass clearSortFilter to PostFilters', async () => {
       renderComponent();
       const resetButton = screen.getByTestId('reset-button');
-
+      
       await act(async () => {
         fireEvent.click(resetButton);
         await Promise.resolve();
       });
-
+      
       expect(screen.queryByTestId('filter-cleared')).toBeTruthy();
     });
 
@@ -645,12 +645,12 @@ describe('PrimeCommunityPosts', () => {
     it('should join post IDs correctly', async () => {
       renderComponent();
       const filterButton = screen.getByTestId('filter-button');
-
+      
       await act(async () => {
         fireEvent.click(filterButton);
         await Promise.resolve();
       });
-
+      
       expect(mockFetchPosts).toHaveBeenCalledWith(
         expect.anything(),
         expect.anything(),
@@ -662,7 +662,7 @@ describe('PrimeCommunityPosts', () => {
       renderComponent();
       const filterButton = screen.getByTestId('filter-button');
       fireEvent.click(filterButton);
-
+      
       expect(screen.queryByTestId('alm-loader')).toBeTruthy();
     });
   });
@@ -673,18 +673,18 @@ describe('PrimeCommunityPosts', () => {
       await act(async () => {
         await Promise.resolve();
       });
-
+      
       expect(screen.queryByTestId('add-post')).toBeTruthy();
     });
 
     it('should allow post when user is moderator', async () => {
       mockGetALMUser.mockResolvedValueOnce({ user: { id: 'mod1' } } as any);
       renderComponent();
-
+      
       await act(async () => {
         await Promise.resolve();
       });
-
+      
       expect(screen.queryByTestId('add-post')).toBeTruthy();
     });
 
@@ -693,7 +693,7 @@ describe('PrimeCommunityPosts', () => {
       await act(async () => {
         await Promise.resolve();
       });
-
+      
       expect(screen.queryByTestId('add-post')).toBeTruthy();
     });
 
@@ -702,25 +702,25 @@ describe('PrimeCommunityPosts', () => {
       await act(async () => {
         await Promise.resolve();
       });
-
+      
       expect(screen.queryByTestId('add-post')).toBeFalsy();
     });
 
     it('should check user.id in boardModerators', async () => {
       mockGetALMUser.mockResolvedValueOnce({ user: { id: 'mod2' } } as any);
       renderComponent();
-
+      
       await act(async () => {
         await Promise.resolve();
       });
-
+      
       expect(screen.queryByTestId('add-post')).toBeTruthy();
     });
 
     it('should handle undefined user.id', async () => {
       mockGetALMUser.mockResolvedValueOnce({ user: {} } as any);
       renderComponent();
-
+      
       await act(async () => {
         await Promise.resolve();
       });
@@ -732,14 +732,14 @@ describe('PrimeCommunityPosts', () => {
       await act(async () => {
         await Promise.resolve();
       });
-
+      
       const addPostButton = screen.getByTestId('add-post-button');
-
+      
       await act(async () => {
         fireEvent.click(addPostButton);
         await Promise.resolve();
       });
-
+      
       expect(mockFetchPosts).toHaveBeenCalled();
     });
 
@@ -748,7 +748,7 @@ describe('PrimeCommunityPosts', () => {
       await act(async () => {
         await Promise.resolve();
       });
-
+      
       const boardId = screen.queryByTestId('board-id');
       expect(boardId?.textContent).toBe('board123');
     });
@@ -758,7 +758,7 @@ describe('PrimeCommunityPosts', () => {
       await act(async () => {
         await Promise.resolve();
       });
-
+      
       expect(screen.queryByTestId('add-post')).toBeTruthy();
     });
   });
@@ -769,10 +769,10 @@ describe('PrimeCommunityPosts', () => {
       await act(async () => {
         await Promise.resolve();
       });
-
+      
       const addPostButton = screen.getByTestId('add-post-button');
       fireEvent.click(addPostButton);
-
+      
       expect(screen.queryByTestId('alm-loader')).toBeTruthy();
     });
 
@@ -781,14 +781,14 @@ describe('PrimeCommunityPosts', () => {
       await act(async () => {
         await Promise.resolve();
       });
-
+      
       const addPostButton = screen.getByTestId('add-post-button');
-
+      
       await act(async () => {
         fireEvent.click(addPostButton);
         await Promise.resolve();
       });
-
+      
       expect(screen.queryByTestId('alm-loader')).toBeFalsy();
     });
 
@@ -796,19 +796,19 @@ describe('PrimeCommunityPosts', () => {
       renderComponent();
       const searchButton = screen.getByTestId('search-button');
       fireEvent.click(searchButton);
-
+      
       expect(screen.queryByTestId('alm-loader')).toBeTruthy();
     });
 
     it('should hide loader after search completes', async () => {
       renderComponent();
       const searchButton = screen.getByTestId('search-button');
-
+      
       await act(async () => {
         fireEvent.click(searchButton);
         await new Promise(resolve => setTimeout(resolve, 10));
       });
-
+      
       expect(screen.queryByTestId('alm-loader')).toBeFalsy();
     });
 
@@ -816,7 +816,7 @@ describe('PrimeCommunityPosts', () => {
       renderComponent();
       const filterButton = screen.getByTestId('filter-button');
       fireEvent.click(filterButton);
-
+      
       expect(screen.queryByTestId('alm-loader')).toBeTruthy();
     });
 
@@ -825,10 +825,10 @@ describe('PrimeCommunityPosts', () => {
       await act(async () => {
         await Promise.resolve();
       });
-
+      
       const addPostButton = screen.getByTestId('add-post-button');
       fireEvent.click(addPostButton);
-
+      
       expect(screen.queryByText('Loading...')).toBeTruthy();
     });
   });
@@ -853,7 +853,7 @@ describe('PrimeCommunityPosts', () => {
     it('should pass loadMorePosts to PostsContainer', () => {
       renderComponent();
       const loadMoreButton = screen.getByTestId('load-more-button');
-
+      
       expect(() => fireEvent.click(loadMoreButton)).not.toThrow();
     });
 
@@ -866,7 +866,7 @@ describe('PrimeCommunityPosts', () => {
       mockPosts.length = 0;
       mockPosts.push({ id: 'post1', title: 'Post 1' });
       renderComponent();
-
+      
       expect(screen.queryByText('1 posts')).toBeTruthy();
     });
 
@@ -883,7 +883,7 @@ describe('PrimeCommunityPosts', () => {
       await act(async () => {
         await Promise.resolve();
       });
-
+      
       expect(mockFetchBoardModerators).toHaveBeenCalledWith('board123');
     });
 
@@ -892,36 +892,36 @@ describe('PrimeCommunityPosts', () => {
       await act(async () => {
         await Promise.resolve();
       });
-
+      
       expect(mockFetchBoardModerators).toHaveBeenCalledWith('board123');
     });
 
     it('should extract moderator IDs from userList', async () => {
       mockGetALMUser.mockResolvedValueOnce({ user: { id: 'mod1' } } as any);
       renderComponent();
-
+      
       await act(async () => {
         await Promise.resolve();
       });
-
+      
       expect(screen.queryByTestId('add-post')).toBeTruthy();
     });
 
     it('should handle moderators in isNewPostAllowed', async () => {
       mockGetALMUser.mockResolvedValueOnce({ user: { id: 'mod2' } } as any);
       renderComponent();
-
+      
       await act(async () => {
         await Promise.resolve();
       });
-
+      
       expect(screen.queryByTestId('add-post')).toBeTruthy();
     });
 
     it('should handle empty moderators list', async () => {
       mockFetchBoardModerators.mockResolvedValueOnce({ userList: [] });
       renderComponent();
-
+      
       await act(async () => {
         await Promise.resolve();
       });
@@ -931,7 +931,7 @@ describe('PrimeCommunityPosts', () => {
     it('should handle user not in moderators', async () => {
       mockGetALMUser.mockResolvedValueOnce({ user: { id: 'notMod' } } as any);
       renderComponent();
-
+      
       await act(async () => {
         await Promise.resolve();
       });
@@ -953,12 +953,12 @@ describe('PrimeCommunityPosts', () => {
     it.skip('should handle fetchPosts failure', async () => {
       mockFetchPosts.mockRejectedValueOnce(new Error('Posts fetch failed'));
       renderComponent({ board: mockPublicBoard });
-
+      
       await act(async () => {
         await Promise.resolve();
       });
       const addPostButton = screen.getByTestId('add-post-button');
-
+      
       await expect(async () => {
         await act(async () => {
           fireEvent.click(addPostButton);
@@ -975,7 +975,7 @@ describe('PrimeCommunityPosts', () => {
     it('should handle undefined user response', async () => {
       mockGetALMUser.mockResolvedValueOnce({ user: undefined } as any);
       renderComponent();
-
+      
       await act(async () => {
         await Promise.resolve();
       });
@@ -988,3 +988,4 @@ describe('PrimeCommunityPosts', () => {
     });
   });
 });
+

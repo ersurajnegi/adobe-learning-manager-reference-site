@@ -53,3 +53,4 @@ export const TrainingActionButton: React.FC<TrainingActionButtonProps> = ({
     </button>
   );
 };
+

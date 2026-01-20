@@ -22,10 +22,10 @@ jest.mock('../../utils/global', () => ({
 }));
 
 jest.mock('../../utils/jsonAPIAdapter', () => ({
-  JsonApiParse: jest.fn(data => (typeof data === 'string' ? JSON.parse(data).data : data.data)),
+  JsonApiParse: jest.fn((data) => typeof data === 'string' ? JSON.parse(data).data : data.data),
 }));
 jest.mock('../../utils/translationService', () => ({
-  GetTranslation: jest.fn(key => key),
+  GetTranslation: jest.fn((key) => key),
   GetTranslationReplaced: jest.fn(),
 }));
 jest.mock('../../utils/instance');
@@ -34,16 +34,12 @@ jest.mock('../../../store/APIStore', () => ({
   __esModule: true,
   default: {
     getState: jest.fn(() => ({
-      appState: { appMode: 'WEB', isOnline: true },
-    })),
-  },
+      appState: { appMode: 'WEB', isOnline: true }
+    }))
+  }
 }));
 
-import {
-  RestAdapter,
-  IRestAdapterGetOptions,
-  IRestAdapterAjaxOptions,
-} from '../../utils/restAdapter';
+import { RestAdapter, IRestAdapterGetOptions, IRestAdapterAjaxOptions } from '../../utils/restAdapter';
 import * as globalUtils from '../../utils/global';
 import store from '../../../store/APIStore';
 import { AppMode, NetworkStatus } from '../../utils/mobileAppUtils/appConstants';
@@ -94,7 +90,7 @@ describe('RestAdapter', () => {
       xhrInstances.push(instance);
       return instance;
     }) as any;
-
+    
     // Add static constants to XMLHttpRequest
     (global as any).XMLHttpRequest.DONE = 4;
     (global as any).XMLHttpRequest.UNSENT = 0;
@@ -196,14 +192,8 @@ describe('RestAdapter', () => {
 
       await promise;
 
-      expect(xhrInstances[0]?.setRequestHeader).toHaveBeenCalledWith(
-        'Content-Type',
-        'application/json'
-      );
-      expect(xhrInstances[0]?.setRequestHeader).toHaveBeenCalledWith(
-        'X-Custom-Header',
-        'custom-value'
-      );
+      expect(xhrInstances[0]?.setRequestHeader).toHaveBeenCalledWith('Content-Type', 'application/json');
+      expect(xhrInstances[0]?.setRequestHeader).toHaveBeenCalledWith('X-Custom-Header', 'custom-value');
     });
 
     it('should set response type when specified', async () => {
@@ -301,10 +291,7 @@ describe('RestAdapter', () => {
 
       await promise;
 
-      expect(xhrInstances[0]?.open).toHaveBeenCalledWith(
-        'PATCH',
-        'https://api.example.com/users/1'
-      );
+      expect(xhrInstances[0]?.open).toHaveBeenCalledWith('PATCH', 'https://api.example.com/users/1');
     });
   });
 
@@ -343,10 +330,7 @@ describe('RestAdapter', () => {
 
       await promise;
 
-      expect(xhrInstances[0]?.open).toHaveBeenCalledWith(
-        'DELETE',
-        'https://api.example.com/users/1'
-      );
+      expect(xhrInstances[0]?.open).toHaveBeenCalledWith('DELETE', 'https://api.example.com/users/1');
     });
   });
 
@@ -362,10 +346,7 @@ describe('RestAdapter', () => {
 
       RestAdapter.get(options);
 
-      expect(xhrInstances[0]?.setRequestHeader).toHaveBeenCalledWith(
-        'Authorization',
-        'oauth test-token'
-      );
+      expect(xhrInstances[0]?.setRequestHeader).toHaveBeenCalledWith('Authorization', 'oauth test-token');
     });
 
     it('should add CSRF token to URL when csrfToken is enabled', async () => {
@@ -432,10 +413,7 @@ describe('RestAdapter', () => {
 
       // Set properties after the call
       Object.defineProperty(xhrInstances[0]!, 'status', { value: 200, writable: true });
-      Object.defineProperty(xhrInstances[0]!, 'response', {
-        value: JSON.stringify({ data: 'success' }),
-        writable: true,
-      });
+      Object.defineProperty(xhrInstances[0]!, 'response', { value: JSON.stringify({ data: 'success' }), writable: true });
 
       if (xhrInstances[0] && xhrInstances[0].onload) {
         xhrInstances[0].onload.call(xhrInstances[0] as any, {} as any);
@@ -453,10 +431,7 @@ describe('RestAdapter', () => {
       const promise = RestAdapter.get(options);
 
       Object.defineProperty(xhrInstances[0]!, 'status', { value: 201, writable: true });
-      Object.defineProperty(xhrInstances[0]!, 'response', {
-        value: JSON.stringify({ created: true }),
-        writable: true,
-      });
+      Object.defineProperty(xhrInstances[0]!, 'response', { value: JSON.stringify({ created: true }), writable: true });
 
       if (xhrInstances[0] && xhrInstances[0].onload) {
         xhrInstances[0].onload.call(xhrInstances[0] as any, {} as any);
@@ -490,10 +465,7 @@ describe('RestAdapter', () => {
 
       Object.defineProperty(xhrInstances[0]!, 'status', { value: 404, writable: true });
       Object.defineProperty(xhrInstances[0]!, 'statusText', { value: 'Not Found', writable: true });
-      Object.defineProperty(xhrInstances[0]!, 'responseText', {
-        value: JSON.stringify({ error: 'Not Found' }),
-        writable: true,
-      });
+      Object.defineProperty(xhrInstances[0]!, 'responseText', { value: JSON.stringify({ error: 'Not Found' }), writable: true });
 
       if (xhrInstances[0] && xhrInstances[0].onload) {
         xhrInstances[0].onload.call(xhrInstances[0] as any, {} as any);
@@ -514,14 +486,8 @@ describe('RestAdapter', () => {
       const promise = RestAdapter.get(options);
 
       Object.defineProperty(xhrInstances[0]!, 'status', { value: 500, writable: true });
-      Object.defineProperty(xhrInstances[0]!, 'statusText', {
-        value: 'Internal Server Error',
-        writable: true,
-      });
-      Object.defineProperty(xhrInstances[0]!, 'responseText', {
-        value: JSON.stringify({ error: 'Server Error' }),
-        writable: true,
-      });
+      Object.defineProperty(xhrInstances[0]!, 'statusText', { value: 'Internal Server Error', writable: true });
+      Object.defineProperty(xhrInstances[0]!, 'responseText', { value: JSON.stringify({ error: 'Server Error' }), writable: true });
 
       if (xhrInstances[0] && xhrInstances[0].onload) {
         xhrInstances[0].onload.call(xhrInstances[0] as any, {} as any);

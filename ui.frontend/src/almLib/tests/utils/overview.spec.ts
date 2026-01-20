@@ -25,13 +25,14 @@ jest.mock('../../utils/restAdapter', () => ({
   RestAdapter: { get: jest.fn(), post: jest.fn(), ajax: jest.fn() },
 }));
 jest.mock('../../utils/jsonAPIAdapter', () => ({
-  JsonApiParse: jest.fn(data => (typeof data === 'string' ? JSON.parse(data).data : data.data)),
+  JsonApiParse: jest.fn((data) => typeof data === 'string' ? JSON.parse(data).data : data.data),
 }));
 jest.mock('../../utils/translationService', () => ({
-  GetTranslation: jest.fn(key => key),
+  GetTranslation: jest.fn((key) => key),
   GetTranslationReplaced: jest.fn(),
 }));
 jest.mock('../../utils/instance');
+
 
 jest.mock('../../utils/lo-utils', () => ({
   isTrainingCompleted: jest.fn(() => false),
@@ -395,7 +396,9 @@ describe('overview.ts', () => {
       const trainingInstance = {
         loResources: [content1, content2],
         enrollment: {
-          loResourceGrades: [{ id: 'grade:resource:1', completed: true }],
+          loResourceGrades: [
+            { id: 'grade:resource:1', completed: true },
+          ],
         },
       } as any;
 
@@ -418,7 +421,9 @@ describe('overview.ts', () => {
       const trainingInstance = {
         loResources: [checklist, content],
         enrollment: {
-          loResourceGrades: [{ id: 'grade:resource:1', completed: true }],
+          loResourceGrades: [
+            { id: 'grade:resource:1', completed: true },
+          ],
         },
       } as any;
 
@@ -441,7 +446,9 @@ describe('overview.ts', () => {
       const trainingInstance = {
         loResources: [checklist, content],
         enrollment: {
-          loResourceGrades: [{ id: 'grade:resource:1', completed: true }],
+          loResourceGrades: [
+            { id: 'grade:resource:1', completed: true },
+          ],
         },
       } as any;
 
@@ -483,7 +490,10 @@ describe('overview.ts', () => {
       const parentLO = {
         isSubLoOrderEnforced: true,
         enrollment: null,
-        subLOs: [{ id: 'course:1' }, { id: 'course:2' }],
+        subLOs: [
+          { id: 'course:1' },
+          { id: 'course:2' },
+        ],
       } as any;
 
       const training = { id: 'course:2' } as PrimeLearningObject;
@@ -495,7 +505,10 @@ describe('overview.ts', () => {
       const parentLO = {
         isSubLoOrderEnforced: true,
         enrollment: null,
-        subLOs: [{ id: 'course:1' }, { id: 'course:2' }],
+        subLOs: [
+          { id: 'course:1' },
+          { id: 'course:2' },
+        ],
       } as any;
 
       const training = { id: 'course:1' } as PrimeLearningObject;
@@ -578,7 +591,10 @@ describe('overview.ts', () => {
             mandatory: false,
           },
         ],
-        subLOs: [{ id: 'course:1' }, { id: 'course:2' }],
+        subLOs: [
+          { id: 'course:1' },
+          { id: 'course:2' },
+        ],
       } as any;
 
       const training = { id: 'course:2', enrollment: null } as any;
@@ -753,3 +769,4 @@ describe('overview.ts', () => {
     });
   });
 });
+

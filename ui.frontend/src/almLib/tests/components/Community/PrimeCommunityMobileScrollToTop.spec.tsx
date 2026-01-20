@@ -33,9 +33,7 @@ describe('PrimeCommunityMobileScrollToTop', () => {
 
     it('should render the button', () => {
       const { container } = renderComponent();
-      expect(
-        container.querySelector('button[class*="primeCommunityScrollToTopButton"]')
-      ).toBeTruthy();
+      expect(container.querySelector('button[class*="primeCommunityScrollToTopButton"]')).toBeTruthy();
     });
 
     it('should render ChevronUp icon', () => {
@@ -54,48 +52,48 @@ describe('PrimeCommunityMobileScrollToTop', () => {
     it('should call window.scrollTo when clicked', () => {
       const { container } = renderComponent();
       const wrapper = container.querySelector('[class*="primeCommunityTopBack"]') as HTMLElement;
-
+      
       fireEvent.click(wrapper);
-
+      
       expect(scrollToSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should scroll to top (0, 0) coordinates', () => {
       const { container } = renderComponent();
       const wrapper = container.querySelector('[class*="primeCommunityTopBack"]') as HTMLElement;
-
+      
       fireEvent.click(wrapper);
-
+      
       expect(scrollToSpy).toHaveBeenCalledWith(0, 0);
     });
 
     it('should scroll to top when button is clicked', () => {
       const { container } = renderComponent();
       const button = container.querySelector('button') as HTMLElement;
-
+      
       fireEvent.click(button);
-
+      
       expect(scrollToSpy).toHaveBeenCalledWith(0, 0);
     });
 
     it('should handle multiple clicks', () => {
       const { container } = renderComponent();
       const wrapper = container.querySelector('[class*="primeCommunityTopBack"]') as HTMLElement;
-
+      
       fireEvent.click(wrapper);
       fireEvent.click(wrapper);
       fireEvent.click(wrapper);
-
+      
       expect(scrollToSpy).toHaveBeenCalledTimes(3);
     });
 
     it('should always scroll to same position', () => {
       const { container } = renderComponent();
       const wrapper = container.querySelector('[class*="primeCommunityTopBack"]') as HTMLElement;
-
+      
       fireEvent.click(wrapper);
       expect(scrollToSpy).toHaveBeenLastCalledWith(0, 0);
-
+      
       fireEvent.click(wrapper);
       expect(scrollToSpy).toHaveBeenLastCalledWith(0, 0);
     });
@@ -105,18 +103,18 @@ describe('PrimeCommunityMobileScrollToTop', () => {
     it('should handle click event on wrapper div', () => {
       const { container } = renderComponent();
       const wrapper = container.querySelector('[class*="primeCommunityTopBack"]') as HTMLElement;
-
+      
       expect(() => fireEvent.click(wrapper)).not.toThrow();
     });
 
     it('should handle rapid clicks', () => {
       const { container } = renderComponent();
       const wrapper = container.querySelector('[class*="primeCommunityTopBack"]') as HTMLElement;
-
+      
       for (let i = 0; i < 10; i++) {
         fireEvent.click(wrapper);
       }
-
+      
       expect(scrollToSpy).toHaveBeenCalledTimes(10);
     });
   });
@@ -126,7 +124,7 @@ describe('PrimeCommunityMobileScrollToTop', () => {
       const { container } = renderComponent();
       const wrapper = container.querySelector('[class*="primeCommunityTopBack"]');
       const button = wrapper?.querySelector('button');
-
+      
       expect(button).toBeTruthy();
     });
 
@@ -134,7 +132,7 @@ describe('PrimeCommunityMobileScrollToTop', () => {
       const { container } = renderComponent();
       const button = container.querySelector('button');
       const icon = button?.querySelector('[data-testid="chevron-up-icon"]');
-
+      
       expect(icon).toBeTruthy();
     });
 
@@ -149,14 +147,14 @@ describe('PrimeCommunityMobileScrollToTop', () => {
     it('should apply primeCommunityTopBack class to wrapper', () => {
       const { container } = renderComponent();
       const wrapper = container.querySelector('[class*="primeCommunityTopBack"]');
-
+      
       expect(wrapper?.className).toContain('primeCommunityTopBack');
     });
 
     it('should apply primeCommunityScrollToTopButton class to button', () => {
       const { container } = renderComponent();
       const button = container.querySelector('button');
-
+      
       expect(button?.className).toContain('primeCommunityScrollToTopButton');
     });
   });
@@ -165,7 +163,7 @@ describe('PrimeCommunityMobileScrollToTop', () => {
     it('should render as a button element', () => {
       const { container } = renderComponent();
       const button = container.querySelector('button');
-
+      
       expect(button).toBeTruthy();
       expect(button?.tagName).toBe('BUTTON');
     });
@@ -173,10 +171,10 @@ describe('PrimeCommunityMobileScrollToTop', () => {
     it('should be clickable', () => {
       const { container } = renderComponent();
       const button = container.querySelector('button') as HTMLElement;
-
+      
       expect(button).toBeTruthy();
       fireEvent.click(button);
-
+      
       expect(scrollToSpy).toHaveBeenCalled();
     });
 
@@ -197,7 +195,7 @@ describe('PrimeCommunityMobileScrollToTop', () => {
       const { container } = renderComponent();
       const button = container.querySelector('button');
       const icon = button?.querySelector('[data-testid="chevron-up-icon"]');
-
+      
       expect(icon).toBeTruthy();
     });
   });
@@ -217,23 +215,23 @@ describe('PrimeCommunityMobileScrollToTop', () => {
   describe('Edge Cases', () => {
     it('should handle click when page is already at top', () => {
       Object.defineProperty(window, 'scrollY', { value: 0, writable: true });
-
+      
       const { container } = renderComponent();
       const wrapper = container.querySelector('[class*="primeCommunityTopBack"]') as HTMLElement;
-
+      
       fireEvent.click(wrapper);
-
+      
       expect(scrollToSpy).toHaveBeenCalledWith(0, 0);
     });
 
     it('should handle click when page is scrolled down', () => {
       Object.defineProperty(window, 'scrollY', { value: 1000, writable: true });
-
+      
       const { container } = renderComponent();
       const wrapper = container.querySelector('[class*="primeCommunityTopBack"]') as HTMLElement;
-
+      
       fireEvent.click(wrapper);
-
+      
       expect(scrollToSpy).toHaveBeenCalledWith(0, 0);
     });
 
@@ -251,25 +249,25 @@ describe('PrimeCommunityMobileScrollToTop', () => {
   describe('Re-render Behavior', () => {
     it('should maintain functionality after re-render', () => {
       const { container, rerender } = renderComponent();
-
+      
       rerender(<PrimeCommunityMobileScrollToTop />);
-
+      
       const wrapper = container.querySelector('[class*="primeCommunityTopBack"]') as HTMLElement;
       fireEvent.click(wrapper);
-
+      
       expect(scrollToSpy).toHaveBeenCalledWith(0, 0);
     });
 
     it('should handle multiple re-renders', () => {
       const { container, rerender } = renderComponent();
-
+      
       rerender(<PrimeCommunityMobileScrollToTop />);
       rerender(<PrimeCommunityMobileScrollToTop />);
       rerender(<PrimeCommunityMobileScrollToTop />);
-
+      
       const wrapper = container.querySelector('[class*="primeCommunityTopBack"]') as HTMLElement;
       fireEvent.click(wrapper);
-
+      
       expect(scrollToSpy).toHaveBeenCalledWith(0, 0);
     });
   });
@@ -283,8 +281,9 @@ describe('PrimeCommunityMobileScrollToTop', () => {
     it('should have consistent structure', () => {
       const { container: container1 } = renderComponent();
       const { container: container2 } = renderComponent();
-
+      
       expect(container1.innerHTML).toBe(container2.innerHTML);
     });
   });
 });
+

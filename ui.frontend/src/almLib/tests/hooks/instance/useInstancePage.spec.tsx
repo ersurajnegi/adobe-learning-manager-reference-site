@@ -24,10 +24,10 @@ jest.mock('../../../utils/restAdapter', () => ({
   RestAdapter: { get: jest.fn(), post: jest.fn() },
 }));
 jest.mock('../../../utils/jsonAPIAdapter', () => ({
-  JsonApiParse: jest.fn(data => (typeof data === 'string' ? JSON.parse(data).data : data.data)),
+  JsonApiParse: jest.fn((data) => typeof data === 'string' ? JSON.parse(data).data : data.data),
 }));
 jest.mock('../../../utils/translationService', () => ({
-  GetTranslation: jest.fn(key => key),
+  GetTranslation: jest.fn((key) => key),
   GetTranslationReplaced: jest.fn(),
   getPreferredLocalizedMetadata: jest.fn(),
   formatMap: jest.fn(),
@@ -84,29 +84,29 @@ function renderHook<T, P = any>(
   options?: { wrapper?: React.ComponentType<any>; initialProps?: P }
 ) {
   const result: any = { current: null };
-
+  
   function TestComponent({ hookProps }: { hookProps: P }) {
     result.current = hookCallback(hookProps);
     return null;
   }
-
+  
   const Wrapper = options?.wrapper || React.Fragment;
   const container = document.createElement('div');
-
+  
   if (document.body) {
     document.body.appendChild(container);
   }
-
+  
   const renderComponent = (props: P) => {
     const testElement = React.createElement(TestComponent, { hookProps: props });
     const wrappedElement = React.createElement(Wrapper, null, testElement);
     ReactDOM.render(wrappedElement, container);
   };
-
+  
   // Initial render
   const initialProps = (options?.initialProps || {}) as P;
   renderComponent(initialProps);
-
+  
   return {
     result,
     rerender: (newProps?: P) => {
@@ -125,17 +125,13 @@ function renderHook<T, P = any>(
 const mockGetALMObject = globalUtils.getALMObject as jest.MockedFunction<
   typeof globalUtils.getALMObject
 >;
-const mockCheckIfCompletionDeadlineNotPassed =
-  instanceUtils.checkIfCompletionDeadlineNotPassed as jest.MockedFunction<
-    typeof instanceUtils.checkIfCompletionDeadlineNotPassed
-  >;
-const mockUseCardIcon = hooksUtils.useCardIcon as jest.MockedFunction<
-  typeof hooksUtils.useCardIcon
+const mockCheckIfCompletionDeadlineNotPassed = instanceUtils.checkIfCompletionDeadlineNotPassed as jest.MockedFunction<
+  typeof instanceUtils.checkIfCompletionDeadlineNotPassed
 >;
-const mockGetPreferredLocalizedMetadata =
-  translationService.getPreferredLocalizedMetadata as jest.MockedFunction<
-    typeof translationService.getPreferredLocalizedMetadata
-  >;
+const mockUseCardIcon = hooksUtils.useCardIcon as jest.MockedFunction<typeof hooksUtils.useCardIcon>;
+const mockGetPreferredLocalizedMetadata = translationService.getPreferredLocalizedMetadata as jest.MockedFunction<
+  typeof translationService.getPreferredLocalizedMetadata
+>;
 const mockGetTranslation = translationService.GetTranslation as jest.MockedFunction<
   typeof translationService.GetTranslation
 >;
@@ -144,34 +140,34 @@ const mockFormatMap = translationService.formatMap as any;
 // Test data factories
 const createMockInstance = (
   overrides?: Partial<PrimeLearningObjectInstance>
-): PrimeLearningObjectInstance =>
-  ({
-    id: 'instance-1',
-    state: 'Active',
-    locale: 'en-US',
-    enrollment: undefined,
-    seatLimit: 0,
-    seatsAvailable: 0,
-    learningObject: { id: 'training-1' } as any,
-    ...overrides,
-  }) as PrimeLearningObjectInstance;
+): PrimeLearningObjectInstance => ({
+  id: 'instance-1',
+  state: 'Active',
+  locale: 'en-US',
+  enrollment: undefined,
+  seatLimit: 0,
+  seatsAvailable: 0,
+  learningObject: { id: 'training-1' } as any,
+  ...overrides,
+} as PrimeLearningObjectInstance);
 
-const createMockTraining = (overrides?: Partial<PrimeLearningObject>): PrimeLearningObject =>
-  ({
-    id: 'training-1',
-    loType: 'course',
-    instances: [createMockInstance()],
-    localizedMetadata: [
-      {
-        locale: 'en-US',
-        name: 'Test Course',
-        description: 'Test Description',
-        overview: 'Test Overview',
-        richTextOverview: '<p>Test Overview</p>',
-      } as any,
-    ],
-    ...overrides,
-  }) as PrimeLearningObject;
+const createMockTraining = (
+  overrides?: Partial<PrimeLearningObject>
+): PrimeLearningObject => ({
+  id: 'training-1',
+  loType: 'course',
+  instances: [createMockInstance()],
+  localizedMetadata: [
+    {
+      locale: 'en-US',
+      name: 'Test Course',
+      description: 'Test Description',
+      overview: 'Test Overview',
+      richTextOverview: '<p>Test Overview</p>',
+    } as any,
+  ],
+  ...overrides,
+} as PrimeLearningObject);
 
 const wrapper = ({ children }: any) => <IntlProvider locale="en">{children}</IntlProvider>;
 
@@ -279,10 +275,13 @@ describe('useInstancePage', () => {
         .mockResolvedValueOnce(mockTraining1)
         .mockResolvedValueOnce(mockTraining2);
 
-      const { result, rerender } = renderHook(({ id }) => useInstancePage(id), {
-        wrapper,
-        initialProps: { id: 'training-1' },
-      });
+      const { result, rerender } = renderHook(
+        ({ id }) => useInstancePage(id),
+        {
+          wrapper,
+          initialProps: { id: 'training-1' },
+        }
+      );
 
       await waitFor(() => {
         expect(result.current.training.id).toBe('training-1');
@@ -357,7 +356,10 @@ describe('useInstancePage', () => {
       renderHook(() => useInstancePage('training-1'), { wrapper });
 
       await waitFor(() => {
-        expect(mockGetPreferredLocalizedMetadata).toHaveBeenCalledWith(expect.anything(), 'en-US');
+        expect(mockGetPreferredLocalizedMetadata).toHaveBeenCalledWith(
+          expect.anything(),
+          'en-US'
+        );
       });
     });
   });
@@ -440,7 +442,9 @@ describe('useInstancePage', () => {
     });
 
     it('should filter out instances with passed deadline', async () => {
-      mockCheckIfCompletionDeadlineNotPassed.mockReturnValueOnce(true).mockReturnValueOnce(false);
+      mockCheckIfCompletionDeadlineNotPassed
+        .mockReturnValueOnce(true)
+        .mockReturnValueOnce(false);
 
       const mockTraining = createMockTraining({
         instances: [
@@ -554,7 +558,9 @@ describe('useInstancePage', () => {
       (APIServiceInstance.getTraining as jest.Mock).mockResolvedValue(mockTraining);
 
       const mockSummary = { loInstanceSummary: { id: 'summary-1' } };
-      (APIServiceInstance.getTrainingInstanceSummary as jest.Mock).mockResolvedValue(mockSummary);
+      (APIServiceInstance.getTrainingInstanceSummary as jest.Mock).mockResolvedValue(
+        mockSummary
+      );
 
       const { result } = renderHook(() => useInstancePage('training-1'), { wrapper });
 
@@ -865,10 +871,13 @@ describe('useInstancePage', () => {
         return Promise.resolve(createMockTraining({ id: `training-${callCount}` }));
       });
 
-      const { rerender } = renderHook(({ id }) => useInstancePage(id), {
-        wrapper,
-        initialProps: { id: 'training-1' },
-      });
+      const { rerender } = renderHook(
+        ({ id }) => useInstancePage(id),
+        {
+          wrapper,
+          initialProps: { id: 'training-1' },
+        }
+      );
 
       rerender({ id: 'training-2' });
       rerender({ id: 'training-3' });
@@ -879,3 +888,4 @@ describe('useInstancePage', () => {
     });
   });
 });
+

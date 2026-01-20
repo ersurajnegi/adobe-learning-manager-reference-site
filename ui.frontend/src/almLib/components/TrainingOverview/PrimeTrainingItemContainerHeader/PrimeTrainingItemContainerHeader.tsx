@@ -120,8 +120,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   // checking if either parent has enforced prerequisites or the current training has enforced prerequisites
   const hasEnforcedPrerequisites =
     parentHasEnforcedPrerequisites ||
-    (primaryEnrollment?.progressPercent === 0 &&
-      !arePrerequisitesEnforcedAndCompleted(training, user?.account));
+    (primaryEnrollment?.progressPercent === 0 && !arePrerequisitesEnforcedAndCompleted(training,user?.account));
 
   const isPartOfParentLO = isPartOfLP || isPartOfCertification;
 
@@ -226,7 +225,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   let statusText = '';
   let showCompletionMark = false;
   let showAlternateCompletionMark = false;
-
+  
   // Priority 1: Check for standard completion first (highest priority)
   if (
     primaryEnrollment?.state &&
@@ -238,12 +237,12 @@ const PrimeTrainingItemContainerHeader: React.FC<{
       id: 'alm.overview.label.completed',
       defaultMessage: 'Completed',
     });
-  }
+  } 
   // Priority 2: Check for alternate completion (second priority)
   else if (isAccAltCompletionEnabled(user?.account) && training.isAlternateComplete) {
     showAlternateCompletionMark = true;
     statusText = GetTranslation('text.completedViaAlternate');
-  }
+  } 
   // Priority 3: Check for in-progress status (lowest priority)
   else if (primaryEnrollment?.state === STARTED) {
     statusText = formatMessage({

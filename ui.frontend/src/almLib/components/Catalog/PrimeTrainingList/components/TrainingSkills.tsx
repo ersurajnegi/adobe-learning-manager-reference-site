@@ -29,3 +29,4 @@ export const TrainingSkills: React.FC<TrainingSkillsProps> = ({ skillValue }) =>
     </div>
   );
 };
+

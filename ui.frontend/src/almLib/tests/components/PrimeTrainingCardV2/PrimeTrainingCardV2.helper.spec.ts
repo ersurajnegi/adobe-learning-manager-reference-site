@@ -24,21 +24,8 @@ import {
   getAuthorName,
   ratingFormatter,
 } from '../../../components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper';
-import {
-  PrimeAccount,
-  PrimeLearningObject,
-  PrimeLearningObjectInstance,
-} from '../../../models/PrimeModels';
-import {
-  ACTIVE,
-  CERTIFICATION,
-  COURSE,
-  CPENEW,
-  GET_ABSTRACT_COM,
-  LEARNING_PROGRAM,
-  LINKED_IN_LEARNING,
-  SELF_ENROLL,
-} from '../../../utils/constants';
+import { PrimeAccount, PrimeLearningObject, PrimeLearningObjectInstance } from '../../../models/PrimeModels';
+import { ACTIVE, CERTIFICATION, COURSE, CPENEW, GET_ABSTRACT_COM, LEARNING_PROGRAM, LINKED_IN_LEARNING, SELF_ENROLL } from '../../../utils/constants';
 import { Widget, WidgetTypeNew } from '../../../utils/widgets/common';
 
 // Mock dependencies
@@ -327,11 +314,7 @@ describe('PrimeTrainingCardV2.helper', () => {
     it('should return undefined when no active instances exist', () => {
       const training = {
         instances: [
-          {
-            id: 'retired-1',
-            state: 'RETIRED',
-            enrollmentDeadline: new Date(Date.now() + 86400000).toISOString(),
-          },
+          { id: 'retired-1', state: 'RETIRED', enrollmentDeadline: new Date(Date.now() + 86400000).toISOString() },
         ],
       } as PrimeLearningObject;
 
@@ -341,11 +324,7 @@ describe('PrimeTrainingCardV2.helper', () => {
     it('should return undefined when active instance has passed deadline', () => {
       const training = {
         instances: [
-          {
-            id: 'active-1',
-            state: ACTIVE,
-            enrollmentDeadline: new Date(Date.now() - 86400000).toISOString(),
-          },
+          { id: 'active-1', state: ACTIVE, enrollmentDeadline: new Date(Date.now() - 86400000).toISOString() },
         ],
       } as PrimeLearningObject;
 
@@ -532,7 +511,10 @@ describe('PrimeTrainingCardV2.helper', () => {
   describe('getEnrolledInstancesCount', () => {
     it('should return 0 when no instances are enrolled', () => {
       const training = {
-        instances: [{ enrollment: null }, { enrollment: null }],
+        instances: [
+          { enrollment: null },
+          { enrollment: null },
+        ],
       } as any;
 
       expect(getEnrolledInstancesCount(training)).toBe(0);
@@ -540,7 +522,10 @@ describe('PrimeTrainingCardV2.helper', () => {
 
     it('should return 1 when one instance is enrolled', () => {
       const training = {
-        instances: [{ enrollment: { id: '123' } }, { enrollment: null }],
+        instances: [
+          { enrollment: { id: '123' } },
+          { enrollment: null },
+        ],
       } as any;
 
       expect(getEnrolledInstancesCount(training)).toBe(1);
@@ -626,7 +611,7 @@ describe('PrimeTrainingCardV2.helper', () => {
       const result1000 = ratingFormatter(1000);
       const result5000 = ratingFormatter(5000);
       const result12345 = ratingFormatter(12345);
-
+      
       expect(result1000).toContain('text.thousands');
       expect(result5000).toContain('text.thousands');
       expect(result12345).toContain('text.thousands');
@@ -648,3 +633,4 @@ describe('PrimeTrainingCardV2.helper', () => {
     });
   });
 });
+

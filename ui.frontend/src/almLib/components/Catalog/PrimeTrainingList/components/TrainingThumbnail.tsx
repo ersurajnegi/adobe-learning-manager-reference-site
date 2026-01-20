@@ -45,3 +45,4 @@ export const TrainingThumbnail: React.FC<TrainingThumbnailProps> = ({
     </a>
   );
 };
+

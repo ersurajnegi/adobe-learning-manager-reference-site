@@ -39,7 +39,7 @@ describe('PrimeCommunitySearch', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     jest.useFakeTimers();
-
+    
     (communityHooks.usePosts as jest.Mock).mockReturnValue({
       searchPostResult: mockSearchPostResult,
     });
@@ -98,7 +98,7 @@ describe('PrimeCommunitySearch', () => {
       renderComponent();
       const button = screen.getByRole('button');
       const input = screen.getByRole('textbox') as HTMLInputElement;
-
+      
       fireEvent.change(input, { target: { value: 'test query' } });
       fireEvent.click(button);
 
@@ -110,7 +110,7 @@ describe('PrimeCommunitySearch', () => {
       renderComponent();
       const button = screen.getByRole('button');
       const input = screen.getByRole('textbox') as HTMLInputElement;
-
+      
       fireEvent.change(input, { target: { value: 'test' } });
       fireEvent.click(button);
 
@@ -122,7 +122,7 @@ describe('PrimeCommunitySearch', () => {
       renderComponent();
       const button = screen.getByRole('button');
       const input = screen.getByRole('textbox') as HTMLInputElement;
-
+      
       fireEvent.change(input, { target: { value: 'test query' } });
       fireEvent.click(button);
 
@@ -134,7 +134,7 @@ describe('PrimeCommunitySearch', () => {
       renderComponent();
       const button = screen.getByRole('button');
       const input = screen.getByRole('textbox') as HTMLInputElement;
-
+      
       fireEvent.change(input, { target: { value: 'test' } });
       fireEvent.click(button);
 
@@ -146,7 +146,7 @@ describe('PrimeCommunitySearch', () => {
       renderComponent();
       const button = screen.getByRole('button');
       const input = screen.getByRole('textbox') as HTMLInputElement;
-
+      
       fireEvent.change(input, { target: { value: 'test' } });
       fireEvent.click(button);
 
@@ -157,7 +157,7 @@ describe('PrimeCommunitySearch', () => {
     it('should handle empty search', async () => {
       renderComponent();
       const button = screen.getByRole('button');
-
+      
       fireEvent.click(button);
 
       await mockSearchPostResult.mock.results[0].value;
@@ -169,7 +169,7 @@ describe('PrimeCommunitySearch', () => {
     it('should trigger search on Enter key', async () => {
       renderComponent();
       const input = screen.getByRole('textbox') as HTMLInputElement;
-
+      
       fireEvent.change(input, { target: { value: 'test query' } });
       fireEvent.keyUp(input, { key: 'Enter' });
 
@@ -180,15 +180,15 @@ describe('PrimeCommunitySearch', () => {
     it('should clear input after Enter key search', async () => {
       renderComponent();
       const input = screen.getByRole('textbox') as HTMLInputElement;
-
+      
       fireEvent.change(input, { target: { value: 'test query' } });
       const valueBefore = input.value;
       expect(valueBefore).toBe('test query');
-
+      
       fireEvent.keyUp(input, { key: 'Enter' });
 
       await mockSearchPostResult.mock.results[0].value;
-
+      
       // The component directly sets ref.current.value, which doesn't trigger React events
       // So we verify the search was called, which happens before clearing
       expect(mockSearchPostResult).toHaveBeenCalledWith('test query', 'board-123', 'board');
@@ -197,7 +197,7 @@ describe('PrimeCommunitySearch', () => {
     it('should call searchModeHandler on Enter', async () => {
       renderComponent();
       const input = screen.getByRole('textbox') as HTMLInputElement;
-
+      
       fireEvent.change(input, { target: { value: 'test' } });
       fireEvent.keyUp(input, { key: 'Enter' });
 
@@ -210,7 +210,7 @@ describe('PrimeCommunitySearch', () => {
     it('should debounce search when typing 3+ characters', async () => {
       renderComponent();
       const input = screen.getByRole('textbox') as HTMLInputElement;
-
+      
       fireEvent.change(input, { target: { value: 'tes' } });
       fireEvent.keyUp(input, { key: 't' });
 
@@ -227,7 +227,7 @@ describe('PrimeCommunitySearch', () => {
     it('should debounce search with longer query', async () => {
       renderComponent();
       const input = screen.getByRole('textbox') as HTMLInputElement;
-
+      
       fireEvent.change(input, { target: { value: 'test query' } });
       fireEvent.keyUp(input, { key: 'y' });
 
@@ -242,7 +242,7 @@ describe('PrimeCommunitySearch', () => {
     it('should cancel previous timer on new keystroke', async () => {
       renderComponent();
       const input = screen.getByRole('textbox') as HTMLInputElement;
-
+      
       fireEvent.change(input, { target: { value: 'tes' } });
       fireEvent.keyUp(input, { key: 's' });
 
@@ -267,7 +267,7 @@ describe('PrimeCommunitySearch', () => {
     it('should not trigger search for less than 3 characters', () => {
       renderComponent();
       const input = screen.getByRole('textbox') as HTMLInputElement;
-
+      
       fireEvent.change(input, { target: { value: 'te' } });
       fireEvent.keyUp(input, { key: 'e' });
 
@@ -279,7 +279,7 @@ describe('PrimeCommunitySearch', () => {
     it('should trim whitespace when checking character length', async () => {
       renderComponent();
       const input = screen.getByRole('textbox') as HTMLInputElement;
-
+      
       fireEvent.change(input, { target: { value: '  te  ' } });
       fireEvent.keyUp(input, { key: 'e' });
 
@@ -291,7 +291,7 @@ describe('PrimeCommunitySearch', () => {
     it('should search when trimmed input is 3+ chars', async () => {
       renderComponent();
       const input = screen.getByRole('textbox') as HTMLInputElement;
-
+      
       fireEvent.change(input, { target: { value: '  test  ' } });
       fireEvent.keyUp(input, { key: 't' });
 
@@ -306,7 +306,7 @@ describe('PrimeCommunitySearch', () => {
     it('should reset search when input cleared', async () => {
       renderComponent();
       const input = screen.getByRole('textbox') as HTMLInputElement;
-
+      
       fireEvent.change(input, { target: { value: '' } });
       fireEvent.keyUp(input, { key: 'Backspace' });
 
@@ -317,7 +317,7 @@ describe('PrimeCommunitySearch', () => {
     it('should reset search when only whitespace', async () => {
       renderComponent();
       const input = screen.getByRole('textbox') as HTMLInputElement;
-
+      
       fireEvent.change(input, { target: { value: '   ' } });
       fireEvent.keyUp(input, { key: 'Backspace' });
 
@@ -327,7 +327,7 @@ describe('PrimeCommunitySearch', () => {
     it('should not reset search when input has content', () => {
       renderComponent();
       const input = screen.getByRole('textbox') as HTMLInputElement;
-
+      
       fireEvent.change(input, { target: { value: 'te' } });
       fireEvent.keyUp(input, { key: 'e' });
 
@@ -342,7 +342,7 @@ describe('PrimeCommunitySearch', () => {
       renderComponent({ objectId: 'custom-id' });
       const button = screen.getByRole('button');
       const input = screen.getByRole('textbox') as HTMLInputElement;
-
+      
       fireEvent.change(input, { target: { value: 'test' } });
       fireEvent.click(button);
 
@@ -354,7 +354,7 @@ describe('PrimeCommunitySearch', () => {
       renderComponent({ type: 'post' });
       const button = screen.getByRole('button');
       const input = screen.getByRole('textbox') as HTMLInputElement;
-
+      
       fireEvent.change(input, { target: { value: 'test' } });
       fireEvent.click(button);
 
@@ -373,18 +373,18 @@ describe('PrimeCommunitySearch', () => {
     it('should call search even with failed results', async () => {
       // Reset to successful search for this test
       mockSearchPostResult.mockResolvedValue([]);
-
+      
       renderComponent();
       const button = screen.getByRole('button');
       const input = screen.getByRole('textbox') as HTMLInputElement;
-
+      
       fireEvent.change(input, { target: { value: 'test' } });
       fireEvent.click(button);
 
       expect(mockShowLoaderHandler).toHaveBeenCalledWith(true);
-
+      
       await mockSearchPostResult.mock.results[0].value;
-
+      
       // Loader is hidden after successful search
       expect(mockShowLoaderHandler).toHaveBeenCalledWith(false);
     });
@@ -394,7 +394,7 @@ describe('PrimeCommunitySearch', () => {
       renderComponent();
       const button = screen.getByRole('button');
       const input = screen.getByRole('textbox') as HTMLInputElement;
-
+      
       fireEvent.change(input, { target: { value: longQuery } });
       fireEvent.click(button);
 
@@ -406,23 +406,19 @@ describe('PrimeCommunitySearch', () => {
       renderComponent();
       const button = screen.getByRole('button');
       const input = screen.getByRole('textbox') as HTMLInputElement;
-
+      
       fireEvent.change(input, { target: { value: '<script>alert("xss")</script>' } });
       fireEvent.click(button);
 
       await mockSearchPostResult.mock.results[0].value;
-      expect(mockSearchPostResult).toHaveBeenCalledWith(
-        '<script>alert("xss")</script>',
-        'board-123',
-        'board'
-      );
+      expect(mockSearchPostResult).toHaveBeenCalledWith('<script>alert("xss")</script>', 'board-123', 'board');
     });
 
     it('should handle unicode characters', async () => {
       renderComponent();
       const button = screen.getByRole('button');
       const input = screen.getByRole('textbox') as HTMLInputElement;
-
+      
       fireEvent.change(input, { target: { value: '测试 🎉' } });
       fireEvent.click(button);
 
@@ -433,7 +429,7 @@ describe('PrimeCommunitySearch', () => {
     it('should handle multiple rapid Enter presses', async () => {
       renderComponent();
       const input = screen.getByRole('textbox') as HTMLInputElement;
-
+      
       fireEvent.change(input, { target: { value: 'test' } });
       fireEvent.keyUp(input, { key: 'Enter' });
       fireEvent.change(input, { target: { value: 'test2' } });
@@ -453,12 +449,12 @@ describe('PrimeCommunitySearch', () => {
         searchCountHandler: jest.fn(),
         resetSearchHandler: jest.fn(),
       });
-
+      
       const button = screen.getByRole('button');
       const input = screen.getByRole('textbox') as HTMLInputElement;
-
+      
       fireEvent.change(input, { target: { value: 'test' } });
-
+      
       // Should work fine with mock functions
       expect(() => fireEvent.click(button)).not.toThrow();
     });
@@ -476,3 +472,4 @@ describe('PrimeCommunitySearch', () => {
     });
   });
 });
+

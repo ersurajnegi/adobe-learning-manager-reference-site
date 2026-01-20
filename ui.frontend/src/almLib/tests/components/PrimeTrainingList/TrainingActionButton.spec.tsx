@@ -69,16 +69,12 @@ describe('TrainingActionButton', () => {
     });
 
     it('should display "Explore" for non-enrolled learning program', () => {
-      renderWithIntl(
-        <TrainingActionButton {...defaultProps} type="learningProgram" isEnrolled={false} />
-      );
+      renderWithIntl(<TrainingActionButton {...defaultProps} type="learningProgram" isEnrolled={false} />);
       expect(screen.getByText('Explore')).toBeInTheDocument();
     });
 
     it('should display "Visit" for enrolled learning program', () => {
-      renderWithIntl(
-        <TrainingActionButton {...defaultProps} type="learningProgram" isEnrolled={true} />
-      );
+      renderWithIntl(<TrainingActionButton {...defaultProps} type="learningProgram" isEnrolled={true} />);
       expect(screen.getByText('Visit')).toBeInTheDocument();
     });
   });
@@ -152,3 +148,4 @@ describe('TrainingActionButton', () => {
     });
   });
 });
+

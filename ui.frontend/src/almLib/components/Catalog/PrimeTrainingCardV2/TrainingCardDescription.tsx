@@ -45,7 +45,11 @@ export const TrainingCardDescription: React.FC<TrainingCardDescriptionProps> = (
   const { formatMessage } = useIntl();
 
   return (
-    <a className={styles.imageFlipContainer} role="anchor" onClick={onClick}>
+    <a
+      className={styles.imageFlipContainer}
+      role="anchor"
+      onClick={onClick}
+    >
       {/* Matching Parameters */}
       {showPRLInfo && matchingParametersTemplate}
 
@@ -75,3 +79,4 @@ export const TrainingCardDescription: React.FC<TrainingCardDescriptionProps> = (
 };
 
 export default TrainingCardDescription;
+

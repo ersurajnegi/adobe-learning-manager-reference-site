@@ -65,7 +65,7 @@ const ThrowError: React.FC<{ shouldThrow?: boolean }> = ({ shouldThrow = false }
 describe('ALMErrorBoundary', () => {
   // Suppress console.error for cleaner test output
   const originalError = console.error;
-
+  
   beforeAll(() => {
     console.error = jest.fn();
   });
@@ -76,7 +76,7 @@ describe('ALMErrorBoundary', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-
+    
     // Default mock implementations
     mockGetALMUser.mockResolvedValue({
       user: {
@@ -84,15 +84,15 @@ describe('ALMErrorBoundary', () => {
         account: { id: 'account456' },
       },
     });
-
+    
     mockGetALMConfig.mockReturnValue({
       primeApiURL: 'https://api.example.com',
     });
-
+    
     mockGetPrimeEmitEventLinks.mockReturnValue('event-link');
-
+    
     mockIsUserLoggedIn.mockReturnValue(true);
-
+    
     mockAjax.mockResolvedValue({});
   });
 
@@ -103,7 +103,7 @@ describe('ALMErrorBoundary', () => {
           <div>Test content</div>
         </ALMErrorBoundary>
       );
-
+      
       expect(screen.getByText('Test content')).toBeTruthy();
     });
 
@@ -115,7 +115,7 @@ describe('ALMErrorBoundary', () => {
           <div>Child 3</div>
         </ALMErrorBoundary>
       );
-
+      
       expect(screen.getByText('Child 1')).toBeTruthy();
       expect(screen.getByText('Child 2')).toBeTruthy();
       expect(screen.getByText('Child 3')).toBeTruthy();
@@ -131,7 +131,7 @@ describe('ALMErrorBoundary', () => {
           </div>
         </ALMErrorBoundary>
       );
-
+      
       expect(screen.getByText('Title')).toBeTruthy();
       expect(screen.getByText('Description')).toBeTruthy();
       expect(screen.getByText('Action')).toBeTruthy();
@@ -145,7 +145,7 @@ describe('ALMErrorBoundary', () => {
           <ThrowError shouldThrow={true} />
         </ALMErrorBoundary>
       );
-
+      
       expect(screen.getByText('Something went wrong')).toBeTruthy();
       expect(screen.getByText('Retry')).toBeTruthy();
     });
@@ -156,7 +156,7 @@ describe('ALMErrorBoundary', () => {
           <ThrowError shouldThrow={true} />
         </ALMErrorBoundary>
       );
-
+      
       const errorContainer = container.querySelector('.errorMessageContainer');
       expect(errorContainer).toBeTruthy();
     });
@@ -167,7 +167,7 @@ describe('ALMErrorBoundary', () => {
           <ThrowError shouldThrow={true} />
         </ALMErrorBoundary>
       );
-
+      
       const errorMessage = container.querySelector('.errorMessage');
       expect(errorMessage).toBeTruthy();
       expect(errorMessage?.textContent).toBe('Something went wrong');
@@ -179,7 +179,7 @@ describe('ALMErrorBoundary', () => {
           <ThrowError shouldThrow={true} />
         </ALMErrorBoundary>
       );
-
+      
       const retryButton = container.querySelector('[data-automationid="error-reload-button"]');
       expect(retryButton).toBeTruthy();
     });
@@ -190,32 +190,32 @@ describe('ALMErrorBoundary', () => {
           <ThrowError shouldThrow={true} />
         </ALMErrorBoundary>
       );
-
+      
       expect(console.error).toHaveBeenCalled();
     });
   });
 
   describe('Retry Handler', () => {
-    it('should call retryHandler when error occurs', done => {
+    it('should call retryHandler when error occurs', (done) => {
       render(
         <ALMErrorBoundary>
           <ThrowError shouldThrow={true} />
         </ALMErrorBoundary>
       );
-
+      
       setTimeout(() => {
         expect(mockGetALMUser).toHaveBeenCalled();
         done();
       }, 100);
     });
 
-    it('should make API call to log error', done => {
+    it('should make API call to log error', (done) => {
       render(
         <ALMErrorBoundary>
           <ThrowError shouldThrow={true} />
         </ALMErrorBoundary>
       );
-
+      
       setTimeout(() => {
         expect(mockAjax).toHaveBeenCalledWith(
           expect.objectContaining({
@@ -227,13 +227,13 @@ describe('ALMErrorBoundary', () => {
       }, 100);
     });
 
-    it('should include accountId and userId in error log URL', done => {
+    it('should include accountId and userId in error log URL', (done) => {
       render(
         <ALMErrorBoundary>
           <ThrowError shouldThrow={true} />
         </ALMErrorBoundary>
       );
-
+      
       setTimeout(() => {
         expect(mockAjax).toHaveBeenCalledWith(
           expect.objectContaining({
@@ -249,13 +249,13 @@ describe('ALMErrorBoundary', () => {
       }, 100);
     });
 
-    it('should include current URL in error log', done => {
+    it('should include current URL in error log', (done) => {
       render(
         <ALMErrorBoundary>
           <ThrowError shouldThrow={true} />
         </ALMErrorBoundary>
       );
-
+      
       setTimeout(() => {
         expect(mockAjax).toHaveBeenCalledWith(
           expect.objectContaining({
@@ -266,18 +266,18 @@ describe('ALMErrorBoundary', () => {
       }, 100);
     });
 
-    it('should handle retry button click', done => {
+    it('should handle retry button click', (done) => {
       const { SendMessageToParent } = require('../../../utils/widgets/base/EventHandlingBase');
-
+      
       render(
         <ALMErrorBoundary>
           <ThrowError shouldThrow={true} />
         </ALMErrorBoundary>
       );
-
+      
       const retryButton = screen.getByText('Retry');
       fireEvent.click(retryButton);
-
+      
       setTimeout(() => {
         expect(SendMessageToParent).toHaveBeenCalledWith(
           { type: 'ALM_RETRY_PAGE_RELOAD' },
@@ -287,15 +287,15 @@ describe('ALMErrorBoundary', () => {
       }, 100);
     });
 
-    it('should not send message when retryHandler called without loadOldUI', done => {
+    it('should not send message when retryHandler called without loadOldUI', (done) => {
       const { SendMessageToParent } = require('../../../utils/widgets/base/EventHandlingBase');
-
+      
       render(
         <ALMErrorBoundary>
           <ThrowError shouldThrow={true} />
         </ALMErrorBoundary>
       );
-
+      
       // Initial retryHandler call (from componentDidCatch) doesn't send message
       setTimeout(() => {
         expect(mockAjax).toHaveBeenCalled();
@@ -307,35 +307,38 @@ describe('ALMErrorBoundary', () => {
   });
 
   describe('Error Logging', () => {
-    it('should handle API error gracefully', done => {
+    it('should handle API error gracefully', (done) => {
       mockAjax.mockRejectedValue(new Error('API Error'));
-
+      
       render(
         <ALMErrorBoundary>
           <ThrowError shouldThrow={true} />
         </ALMErrorBoundary>
       );
-
+      
       // Should still render error UI even if logging fails
       expect(screen.getByText('Something went wrong')).toBeTruthy();
-
+      
       setTimeout(() => {
-        expect(console.error).toHaveBeenCalledWith('Error logging UI error:', expect.any(Error));
+        expect(console.error).toHaveBeenCalledWith(
+          'Error logging UI error:',
+          expect.any(Error)
+        );
         done();
       }, 100);
     });
 
-    it('should handle missing user data', done => {
+    it('should handle missing user data', (done) => {
       mockGetALMUser.mockResolvedValue({
         user: null,
       });
-
+      
       render(
         <ALMErrorBoundary>
           <ThrowError shouldThrow={true} />
         </ALMErrorBoundary>
       );
-
+      
       setTimeout(() => {
         expect(mockGetALMUser).toHaveBeenCalled();
         // Should not crash when user data is missing
@@ -344,20 +347,20 @@ describe('ALMErrorBoundary', () => {
       }, 100);
     });
 
-    it('should handle missing account data', done => {
+    it('should handle missing account data', (done) => {
       mockGetALMUser.mockResolvedValue({
         user: {
           id: 'user123',
           account: null,
         },
       });
-
+      
       render(
         <ALMErrorBoundary>
           <ThrowError shouldThrow={true} />
         </ALMErrorBoundary>
       );
-
+      
       setTimeout(() => {
         expect(mockGetALMUser).toHaveBeenCalled();
         expect(screen.getByText('Something went wrong')).toBeTruthy();
@@ -365,15 +368,15 @@ describe('ALMErrorBoundary', () => {
       }, 100);
     });
 
-    it('should handle getALMUser rejection', done => {
+    it('should handle getALMUser rejection', (done) => {
       mockGetALMUser.mockRejectedValue(new Error('User fetch failed'));
-
+      
       render(
         <ALMErrorBoundary>
           <ThrowError shouldThrow={true} />
         </ALMErrorBoundary>
       );
-
+      
       setTimeout(() => {
         expect(mockGetALMUser).toHaveBeenCalled();
         expect(screen.getByText('Something went wrong')).toBeTruthy();
@@ -389,7 +392,7 @@ describe('ALMErrorBoundary', () => {
           <ThrowError shouldThrow={true} />
         </ALMErrorBoundary>
       );
-
+      
       // Error UI should be visible, indicating state was updated
       expect(screen.getByText('Something went wrong')).toBeTruthy();
     });
@@ -400,7 +403,7 @@ describe('ALMErrorBoundary', () => {
           <ThrowError shouldThrow={true} />
         </ALMErrorBoundary>
       );
-
+      
       // Verify error UI is rendered (which means state.error is truthy)
       expect(screen.getByText('Retry')).toBeTruthy();
     });
@@ -413,7 +416,7 @@ describe('ALMErrorBoundary', () => {
           <ThrowError shouldThrow={true} />
         </ALMErrorBoundary>
       );
-
+      
       expect(screen.getByText('Something went wrong')).toBeTruthy();
     });
 
@@ -423,7 +426,7 @@ describe('ALMErrorBoundary', () => {
           <ThrowError shouldThrow={true} />
         </ALMErrorBoundary>
       );
-
+      
       expect(screen.getByText('Retry')).toBeTruthy();
     });
   });
@@ -435,7 +438,7 @@ describe('ALMErrorBoundary', () => {
           <ThrowError shouldThrow={true} />
         </ALMErrorBoundary>
       );
-
+      
       // Spectrum Provider should be present in error UI
       const provider = container.querySelector('[class*="spectrum"]');
       expect(provider).toBeTruthy();
@@ -447,7 +450,7 @@ describe('ALMErrorBoundary', () => {
           <ThrowError shouldThrow={true} />
         </ALMErrorBoundary>
       );
-
+      
       const button = container.querySelector('button');
       expect(button).toBeTruthy();
       expect(button?.textContent).toContain('Retry');
@@ -461,7 +464,7 @@ describe('ALMErrorBoundary', () => {
           <ThrowError shouldThrow={true} />
         </ALMErrorBoundary>
       );
-
+      
       const errorContainer = container.querySelector('.errorMessageContainer');
       expect(errorContainer).toBeTruthy();
     });
@@ -472,7 +475,7 @@ describe('ALMErrorBoundary', () => {
           <ThrowError shouldThrow={true} />
         </ALMErrorBoundary>
       );
-
+      
       const errorMessage = container.querySelector('.errorMessage');
       expect(errorMessage).toBeTruthy();
       expect(errorMessage?.tagName).toBe('H2');
@@ -490,7 +493,7 @@ describe('ALMErrorBoundary', () => {
           </div>
         </ALMErrorBoundary>
       );
-
+      
       expect(screen.getByText('Something went wrong')).toBeTruthy();
     });
 
@@ -498,26 +501,34 @@ describe('ALMErrorBoundary', () => {
       const SyncError = () => {
         throw new Error('Sync error');
       };
-
+      
       render(
         <ALMErrorBoundary>
           <SyncError />
         </ALMErrorBoundary>
       );
-
+      
       expect(screen.getByText('Something went wrong')).toBeTruthy();
     });
 
     it('should not show error UI when children is null', () => {
-      const { container } = render(<ALMErrorBoundary>{null}</ALMErrorBoundary>);
-
+      const { container } = render(
+        <ALMErrorBoundary>
+          {null}
+        </ALMErrorBoundary>
+      );
+      
       // Should not show error message
       expect(container.querySelector('.errorMessageContainer')).toBeNull();
     });
 
     it('should not show error UI when children is undefined', () => {
-      const { container } = render(<ALMErrorBoundary>{undefined}</ALMErrorBoundary>);
-
+      const { container } = render(
+        <ALMErrorBoundary>
+          {undefined}
+        </ALMErrorBoundary>
+      );
+      
       // Should not show error message
       expect(container.querySelector('.errorMessageContainer')).toBeNull();
     });
@@ -528,28 +539,28 @@ describe('ALMErrorBoundary', () => {
           <></>
         </ALMErrorBoundary>
       );
-
+      
       // Should not show error message for empty fragment
       expect(container.querySelector('.errorMessageContainer')).toBeNull();
     });
   });
 
   describe('Multiple Retry Attempts', () => {
-    it('should handle multiple retry button clicks', done => {
+    it('should handle multiple retry button clicks', (done) => {
       const { SendMessageToParent } = require('../../../utils/widgets/base/EventHandlingBase');
-
+      
       render(
         <ALMErrorBoundary>
           <ThrowError shouldThrow={true} />
         </ALMErrorBoundary>
       );
-
+      
       const retryButton = screen.getByText('Retry');
-
+      
       fireEvent.click(retryButton);
       setTimeout(() => {
         expect(SendMessageToParent).toHaveBeenCalledTimes(1);
-
+        
         fireEvent.click(retryButton);
         setTimeout(() => {
           expect(SendMessageToParent).toHaveBeenCalledTimes(2);
@@ -566,7 +577,7 @@ describe('ALMErrorBoundary', () => {
           <div>Test content</div>
         </ALMErrorBoundary>
       );
-
+      
       expect(container.firstChild).toMatchSnapshot();
     });
 
@@ -576,8 +587,9 @@ describe('ALMErrorBoundary', () => {
           <ThrowError shouldThrow={true} />
         </ALMErrorBoundary>
       );
-
+      
       expect(container.firstChild).toMatchSnapshot();
     });
   });
 });
+

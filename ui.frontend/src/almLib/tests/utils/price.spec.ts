@@ -38,7 +38,7 @@ describe('price.ts utility functions', () => {
 
     it('should format decimal numbers with 2 decimal places', () => {
       expect(getFormattedPrice(99.99)).toBe('$99.99');
-      expect(getFormattedPrice(19.5)).toBe('$19.50');
+      expect(getFormattedPrice(19.50)).toBe('$19.50');
       expect(getFormattedPrice(1234.56)).toBe('$1,234.56');
     });
 
@@ -60,7 +60,7 @@ describe('price.ts utility functions', () => {
 
     it('should format large decimal numbers with thousand separators', () => {
       expect(getFormattedPrice(1000.99)).toBe('$1,000.99');
-      expect(getFormattedPrice(10000.5)).toBe('$10,000.50');
+      expect(getFormattedPrice(10000.50)).toBe('$10,000.50');
       expect(getFormattedPrice(123456.78)).toBe('$123,456.78');
     });
 
@@ -95,7 +95,7 @@ describe('price.ts utility functions', () => {
     it('should distinguish between whole and decimal numbers correctly', () => {
       // 100.0 should be treated as whole number (no decimals)
       expect(getFormattedPrice(100.0)).toBe('$100');
-
+      
       // 100.1 should show decimals
       expect(getFormattedPrice(100.1)).toBe('$100.10');
     });
@@ -341,7 +341,13 @@ describe('price.ts utility functions', () => {
       const prices = [0, 9.99, 49, 99.99, 1000];
       const formatted = prices.map(getFormattedPrice);
 
-      expect(formatted).toEqual(['$0', '$9.99', '$49', '$99.99', '$1,000']);
+      expect(formatted).toEqual([
+        '$0',
+        '$9.99',
+        '$49',
+        '$99.99',
+        '$1,000'
+      ]);
     });
 
     it('should handle non-commerce environment gracefully', () => {
@@ -387,7 +393,7 @@ describe('price.ts utility functions', () => {
 
     it('should handle price exactly at threshold (1.0)', () => {
       expect(getFormattedPrice(1.0)).toBe('$1');
-      expect(getFormattedPrice(1.0)).toBe('$1');
+      expect(getFormattedPrice(1.00)).toBe('$1');
     });
 
     it('should handle fractional prices close to whole numbers', () => {
@@ -421,9 +427,7 @@ describe('price.ts utility functions', () => {
         usageType: ADOBE_COMMERCE,
       } as any);
 
-      const results = Array(100)
-        .fill(0)
-        .map(() => isCommerceEnabled());
+      const results = Array(100).fill(0).map(() => isCommerceEnabled());
       expect(results.every(r => r === true)).toBe(true);
       expect(mockGetALMConfig).toHaveBeenCalledTimes(100);
     });
@@ -442,9 +446,9 @@ describe('price.ts utility functions', () => {
       // en-US uses comma for thousands
       expect(getFormattedPrice(1000)).toBe('$1,000');
       expect(getFormattedPrice(1000000)).toBe('$1,000,000');
-
+      
       // en-US uses period for decimals
-      expect(getFormattedPrice(10.5)).toBe('$10.50');
+      expect(getFormattedPrice(10.50)).toBe('$10.50');
     });
 
     it('should handle rounding according to standard rules', () => {
@@ -466,3 +470,4 @@ describe('price.ts utility functions', () => {
     });
   });
 });
+

@@ -18,3 +18,4 @@ export { TrainingMetadata } from './TrainingMetadata';
 export { JobAidActions } from './JobAidActions';
 export { TrainingRatings } from './TrainingRatings';
 export { TrainingActionButton } from './TrainingActionButton';
+

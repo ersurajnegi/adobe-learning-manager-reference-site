@@ -202,24 +202,24 @@ describe('PrimeCommunityReply', () => {
     it('should render edit view when showEditReplyView is true', async () => {
       renderComponent();
       const editButton = screen.getByTestId('update-button');
-
+      
       await act(async () => {
         fireEvent.click(editButton);
         await Promise.resolve();
       });
-
+      
       expect(screen.queryByTestId('object-input')).toBeTruthy();
     });
 
     it('should hide default view when in edit mode', async () => {
       renderComponent();
       const editButton = screen.getByTestId('update-button');
-
+      
       await act(async () => {
         fireEvent.click(editButton);
         await Promise.resolve();
       });
-
+      
       expect(screen.queryByTestId('object-header')).toBeFalsy();
       expect(screen.queryByTestId('object-body')).toBeFalsy();
       expect(screen.queryByTestId('object-actions')).toBeFalsy();
@@ -278,78 +278,78 @@ describe('PrimeCommunityReply', () => {
     it('should call voteReply when upvoting (not already upvoted)', async () => {
       renderComponent();
       const upvoteButton = screen.getByTestId('upvote-button');
-
+      
       await act(async () => {
         fireEvent.click(upvoteButton);
         await Promise.resolve();
       });
-
+      
       expect(mockVoteReply).toHaveBeenCalledWith('reply123', UP);
     });
 
     it('should call deleteReplyVote when removing upvote', async () => {
       renderComponent({ reply: mockReplyWithUpvote });
       const upvoteButton = screen.getByTestId('upvote-button');
-
+      
       await act(async () => {
         fireEvent.click(upvoteButton);
         await Promise.resolve();
       });
-
+      
       expect(mockDeleteReplyVote).toHaveBeenCalledWith('reply123', UP);
     });
 
     it('should toggle myUpVoteStatus on click', async () => {
       renderComponent();
       const upvoteButton = screen.getByTestId('upvote-button');
-
+      
       expect(upvoteButton.textContent).not.toContain('(active)');
-
+      
       await act(async () => {
         fireEvent.click(upvoteButton);
         await Promise.resolve();
       });
-
+      
       expect(upvoteButton.textContent).toContain('(active)');
     });
 
     it('should increment upVoteCount when upvoting', async () => {
       renderComponent();
       const upvoteButton = screen.getByTestId('upvote-button');
-
+      
       expect(upvoteButton.textContent).toContain('5');
-
+      
       await act(async () => {
         fireEvent.click(upvoteButton);
         await Promise.resolve();
       });
-
+      
       expect(upvoteButton.textContent).toContain('6');
     });
 
     it('should decrement upVoteCount when removing upvote', async () => {
       renderComponent({ reply: mockReplyWithUpvote });
       const upvoteButton = screen.getByTestId('upvote-button');
-
+      
       expect(upvoteButton.textContent).toContain('5');
-
+      
       await act(async () => {
         fireEvent.click(upvoteButton);
         await Promise.resolve();
       });
-
+      
       expect(upvoteButton.textContent).toContain('4');
     });
 
     it('should pass UP constant to vote functions', async () => {
       renderComponent();
       const upvoteButton = screen.getByTestId('upvote-button');
-
+      
       await act(async () => {
         fireEvent.click(upvoteButton);
         await Promise.resolve();
       });
-
+      
       expect(mockVoteReply).toHaveBeenCalledWith('reply123', UP);
     });
 
@@ -357,14 +357,14 @@ describe('PrimeCommunityReply', () => {
       renderComponent({ reply: mockReplyWithDownvote });
       const upvoteButton = screen.getByTestId('upvote-button');
       const downvoteButton = screen.getByTestId('downvote-button');
-
+      
       expect(downvoteButton.textContent).toContain('(active)');
-
+      
       await act(async () => {
         fireEvent.click(upvoteButton);
         await Promise.resolve();
       });
-
+      
       expect(downvoteButton.textContent).not.toContain('(active)');
       expect(upvoteButton.textContent).toContain('(active)');
     });
@@ -372,17 +372,17 @@ describe('PrimeCommunityReply', () => {
     it('should handle multiple upvote clicks', async () => {
       renderComponent();
       const upvoteButton = screen.getByTestId('upvote-button');
-
+      
       await act(async () => {
         fireEvent.click(upvoteButton);
         await Promise.resolve();
       });
-
+      
       await act(async () => {
         fireEvent.click(upvoteButton);
         await Promise.resolve();
       });
-
+      
       expect(mockVoteReply).toHaveBeenCalledTimes(1);
       expect(mockDeleteReplyVote).toHaveBeenCalledTimes(1);
     });
@@ -392,78 +392,78 @@ describe('PrimeCommunityReply', () => {
     it('should call voteReply when downvoting (not already downvoted)', async () => {
       renderComponent();
       const downvoteButton = screen.getByTestId('downvote-button');
-
+      
       await act(async () => {
         fireEvent.click(downvoteButton);
         await Promise.resolve();
       });
-
+      
       expect(mockVoteReply).toHaveBeenCalledWith('reply123', DOWN);
     });
 
     it('should call deleteReplyVote when removing downvote', async () => {
       renderComponent({ reply: mockReplyWithDownvote });
       const downvoteButton = screen.getByTestId('downvote-button');
-
+      
       await act(async () => {
         fireEvent.click(downvoteButton);
         await Promise.resolve();
       });
-
+      
       expect(mockDeleteReplyVote).toHaveBeenCalledWith('reply123', DOWN);
     });
 
     it('should toggle myDownVoteStatus on click', async () => {
       renderComponent();
       const downvoteButton = screen.getByTestId('downvote-button');
-
+      
       expect(downvoteButton.textContent).not.toContain('(active)');
-
+      
       await act(async () => {
         fireEvent.click(downvoteButton);
         await Promise.resolve();
       });
-
+      
       expect(downvoteButton.textContent).toContain('(active)');
     });
 
     it('should increment downVoteCount when downvoting', async () => {
       renderComponent();
       const downvoteButton = screen.getByTestId('downvote-button');
-
+      
       expect(downvoteButton.textContent).toContain('2');
-
+      
       await act(async () => {
         fireEvent.click(downvoteButton);
         await Promise.resolve();
       });
-
+      
       expect(downvoteButton.textContent).toContain('3');
     });
 
     it('should decrement downVoteCount when removing downvote', async () => {
       renderComponent({ reply: mockReplyWithDownvote });
       const downvoteButton = screen.getByTestId('downvote-button');
-
+      
       expect(downvoteButton.textContent).toContain('2');
-
+      
       await act(async () => {
         fireEvent.click(downvoteButton);
         await Promise.resolve();
       });
-
+      
       expect(downvoteButton.textContent).toContain('1');
     });
 
     it('should pass DOWN constant to vote functions', async () => {
       renderComponent();
       const downvoteButton = screen.getByTestId('downvote-button');
-
+      
       await act(async () => {
         fireEvent.click(downvoteButton);
         await Promise.resolve();
       });
-
+      
       expect(mockVoteReply).toHaveBeenCalledWith('reply123', DOWN);
     });
 
@@ -471,14 +471,14 @@ describe('PrimeCommunityReply', () => {
       renderComponent({ reply: mockReplyWithUpvote });
       const upvoteButton = screen.getByTestId('upvote-button');
       const downvoteButton = screen.getByTestId('downvote-button');
-
+      
       expect(upvoteButton.textContent).toContain('(active)');
-
+      
       await act(async () => {
         fireEvent.click(downvoteButton);
         await Promise.resolve();
       });
-
+      
       expect(upvoteButton.textContent).not.toContain('(active)');
       expect(downvoteButton.textContent).toContain('(active)');
     });
@@ -486,17 +486,17 @@ describe('PrimeCommunityReply', () => {
     it('should handle multiple downvote clicks', async () => {
       renderComponent();
       const downvoteButton = screen.getByTestId('downvote-button');
-
+      
       await act(async () => {
         fireEvent.click(downvoteButton);
         await Promise.resolve();
       });
-
+      
       await act(async () => {
         fireEvent.click(downvoteButton);
         await Promise.resolve();
       });
-
+      
       expect(mockVoteReply).toHaveBeenCalledTimes(1);
       expect(mockDeleteReplyVote).toHaveBeenCalledTimes(1);
     });
@@ -507,12 +507,12 @@ describe('PrimeCommunityReply', () => {
       renderComponent({ reply: mockReplyWithDownvote });
       const upvoteButton = screen.getByTestId('upvote-button');
       const downvoteButton = screen.getByTestId('downvote-button');
-
+      
       await act(async () => {
         fireEvent.click(upvoteButton);
         await Promise.resolve();
       });
-
+      
       expect(upvoteButton.textContent).toContain('(active)');
       expect(downvoteButton.textContent).not.toContain('(active)');
     });
@@ -521,12 +521,12 @@ describe('PrimeCommunityReply', () => {
       renderComponent({ reply: mockReplyWithUpvote });
       const upvoteButton = screen.getByTestId('upvote-button');
       const downvoteButton = screen.getByTestId('downvote-button');
-
+      
       await act(async () => {
         fireEvent.click(downvoteButton);
         await Promise.resolve();
       });
-
+      
       expect(downvoteButton.textContent).toContain('(active)');
       expect(upvoteButton.textContent).not.toContain('(active)');
     });
@@ -535,15 +535,15 @@ describe('PrimeCommunityReply', () => {
       renderComponent({ reply: mockReplyWithUpvote });
       const upvoteButton = screen.getByTestId('upvote-button');
       const downvoteButton = screen.getByTestId('downvote-button');
-
+      
       expect(upvoteButton.textContent).toContain('5');
       expect(downvoteButton.textContent).toContain('2');
-
+      
       await act(async () => {
         fireEvent.click(downvoteButton);
         await Promise.resolve();
       });
-
+      
       // Upvote count decreased, downvote count increased
       expect(upvoteButton.textContent).toContain('4');
       expect(downvoteButton.textContent).toContain('3');
@@ -552,12 +552,12 @@ describe('PrimeCommunityReply', () => {
     it('should call correct vote functions when switching votes', async () => {
       renderComponent({ reply: mockReplyWithUpvote });
       const downvoteButton = screen.getByTestId('downvote-button');
-
+      
       await act(async () => {
         fireEvent.click(downvoteButton);
         await Promise.resolve();
       });
-
+      
       expect(mockVoteReply).toHaveBeenCalledWith('reply123', DOWN);
     });
 
@@ -565,22 +565,22 @@ describe('PrimeCommunityReply', () => {
       renderComponent();
       const upvoteButton = screen.getByTestId('upvote-button');
       const downvoteButton = screen.getByTestId('downvote-button');
-
+      
       // Neutral -> Upvote
       await act(async () => {
         fireEvent.click(upvoteButton);
         await Promise.resolve();
       });
-
+      
       expect(upvoteButton.textContent).toContain('6');
       expect(upvoteButton.textContent).toContain('(active)');
-
+      
       // Upvote -> Downvote
       await act(async () => {
         fireEvent.click(downvoteButton);
         await Promise.resolve();
       });
-
+      
       expect(upvoteButton.textContent).toContain('5');
       expect(downvoteButton.textContent).toContain('3');
       expect(downvoteButton.textContent).toContain('(active)');
@@ -590,22 +590,22 @@ describe('PrimeCommunityReply', () => {
       renderComponent({ reply: mockReplyWithDownvote });
       const upvoteButton = screen.getByTestId('upvote-button');
       const downvoteButton = screen.getByTestId('downvote-button');
-
+      
       // Downvote -> Neutral
       await act(async () => {
         fireEvent.click(downvoteButton);
         await Promise.resolve();
       });
-
+      
       expect(downvoteButton.textContent).toContain('1');
       expect(downvoteButton.textContent).not.toContain('(active)');
-
+      
       // Neutral -> Upvote
       await act(async () => {
         fireEvent.click(upvoteButton);
         await Promise.resolve();
       });
-
+      
       expect(upvoteButton.textContent).toContain('6');
       expect(upvoteButton.textContent).toContain('(active)');
     });
@@ -614,17 +614,17 @@ describe('PrimeCommunityReply', () => {
       renderComponent();
       const upvoteButton = screen.getByTestId('upvote-button');
       const downvoteButton = screen.getByTestId('downvote-button');
-
+      
       await act(async () => {
         fireEvent.click(upvoteButton);
         await Promise.resolve();
       });
-
+      
       await act(async () => {
         fireEvent.click(downvoteButton);
         await Promise.resolve();
       });
-
+      
       // Only downvote should be active
       expect(upvoteButton.textContent).not.toContain('(active)');
       expect(downvoteButton.textContent).toContain('(active)');
@@ -635,24 +635,24 @@ describe('PrimeCommunityReply', () => {
     it('should show edit input when updateReplyHandler called', async () => {
       renderComponent();
       const editButton = screen.getByTestId('update-button');
-
+      
       await act(async () => {
         fireEvent.click(editButton);
         await Promise.resolve();
       });
-
+      
       expect(screen.queryByTestId('object-input')).toBeTruthy();
     });
 
     it('should pass correct props to PrimeCommunityObjectInput', async () => {
       renderComponent();
       const editButton = screen.getByTestId('update-button');
-
+      
       await act(async () => {
         fireEvent.click(editButton);
         await Promise.resolve();
       });
-
+      
       const input = screen.getByTestId('input-field');
       expect(input.getAttribute('placeholder')).toBe('Reply here');
       // defaultValue is passed as a prop but may not be accessible via getAttribute
@@ -662,42 +662,42 @@ describe('PrimeCommunityReply', () => {
     it('should call updateReply when save button clicked', async () => {
       const mockUpdateReply = jest.fn().mockResolvedValue(undefined);
       renderComponent({ updateReply: mockUpdateReply });
-
+      
       const editButton = screen.getByTestId('update-button');
-
+      
       await act(async () => {
         fireEvent.click(editButton);
         await Promise.resolve();
       });
-
+      
       const saveButton = screen.getByTestId('save-button');
-
+      
       await act(async () => {
         fireEvent.click(saveButton);
         await Promise.resolve();
       });
-
+      
       expect(mockUpdateReply).toHaveBeenCalledWith('reply123', 'Updated reply text');
     });
 
     it('should update replyText after successful update', async () => {
       const mockUpdateReply = jest.fn().mockResolvedValue(undefined);
       renderComponent({ updateReply: mockUpdateReply });
-
+      
       const editButton = screen.getByTestId('update-button');
-
+      
       await act(async () => {
         fireEvent.click(editButton);
         await Promise.resolve();
       });
-
+      
       const saveButton = screen.getByTestId('save-button');
-
+      
       await act(async () => {
         fireEvent.click(saveButton);
         await Promise.resolve();
       });
-
+      
       // Should be back in view mode with updated text
       expect(screen.queryByTestId('body-text')?.textContent).toBe('Updated reply text');
     });
@@ -705,21 +705,21 @@ describe('PrimeCommunityReply', () => {
     it('should close edit mode after successful update', async () => {
       const mockUpdateReply = jest.fn().mockResolvedValue(undefined);
       renderComponent({ updateReply: mockUpdateReply });
-
+      
       const editButton = screen.getByTestId('update-button');
-
+      
       await act(async () => {
         fireEvent.click(editButton);
         await Promise.resolve();
       });
-
+      
       const saveButton = screen.getByTestId('save-button');
-
+      
       await act(async () => {
         fireEvent.click(saveButton);
         await Promise.resolve();
       });
-
+      
       expect(screen.queryByTestId('object-input')).toBeFalsy();
       expect(screen.queryByTestId('object-header')).toBeTruthy();
     });
@@ -727,19 +727,19 @@ describe('PrimeCommunityReply', () => {
     it('should close edit mode when cancel button clicked', async () => {
       renderComponent();
       const editButton = screen.getByTestId('update-button');
-
+      
       await act(async () => {
         fireEvent.click(editButton);
         await Promise.resolve();
       });
-
+      
       const cancelButton = screen.getByTestId('cancel-button');
-
+      
       await act(async () => {
         fireEvent.click(cancelButton);
         await Promise.resolve();
       });
-
+      
       expect(screen.queryByTestId('object-input')).toBeFalsy();
       expect(screen.queryByTestId('object-header')).toBeTruthy();
     });
@@ -747,12 +747,12 @@ describe('PrimeCommunityReply', () => {
     it('should pass reply.richText as defaultValue', async () => {
       renderComponent();
       const editButton = screen.getByTestId('update-button');
-
+      
       await act(async () => {
         fireEvent.click(editButton);
         await Promise.resolve();
       });
-
+      
       // Check that object input is rendered (it receives defaultValue internally)
       expect(screen.queryByTestId('object-input')).toBeTruthy();
       const input = screen.getByTestId('input-field');
@@ -762,12 +762,12 @@ describe('PrimeCommunityReply', () => {
     it('should use correct placeholder text', async () => {
       renderComponent();
       const editButton = screen.getByTestId('update-button');
-
+      
       await act(async () => {
         fireEvent.click(editButton);
         await Promise.resolve();
       });
-
+      
       const input = screen.getByTestId('input-field');
       expect(input.getAttribute('placeholder')).toBe('Reply here');
     });
@@ -777,21 +777,21 @@ describe('PrimeCommunityReply', () => {
     it('should call props.deleteReplyHandler when invoked', async () => {
       const mockDeleteHandler = jest.fn();
       renderComponent({ deleteReplyHandler: mockDeleteHandler });
-
+      
       const deleteButton = screen.getByTestId('delete-button');
-
+      
       await act(async () => {
         fireEvent.click(deleteButton);
         await Promise.resolve();
       });
-
+      
       expect(mockDeleteHandler).toHaveBeenCalled();
     });
 
     it('should check if deleteReplyHandler is a function', async () => {
       renderComponent({ deleteReplyHandler: undefined });
       const deleteButton = screen.getByTestId('delete-button');
-
+      
       await expect(async () => {
         await act(async () => {
           fireEvent.click(deleteButton);
@@ -803,7 +803,7 @@ describe('PrimeCommunityReply', () => {
     it('should not throw when deleteReplyHandler is undefined', async () => {
       renderComponent();
       const deleteButton = screen.getByTestId('delete-button');
-
+      
       await expect(async () => {
         await act(async () => {
           fireEvent.click(deleteButton);
@@ -815,35 +815,35 @@ describe('PrimeCommunityReply', () => {
     it('should call props.updateReply with reply.id and value', async () => {
       const mockUpdateReply = jest.fn().mockResolvedValue(undefined);
       renderComponent({ updateReply: mockUpdateReply });
-
+      
       const editButton = screen.getByTestId('update-button');
-
+      
       await act(async () => {
         fireEvent.click(editButton);
         await Promise.resolve();
       });
-
+      
       const saveButton = screen.getByTestId('save-button');
-
+      
       await act(async () => {
         fireEvent.click(saveButton);
         await Promise.resolve();
       });
-
+      
       expect(mockUpdateReply).toHaveBeenCalledWith('reply123', 'Updated reply text');
     });
 
     it('should check if updateReply is a function', async () => {
       renderComponent({ updateReply: undefined });
       const editButton = screen.getByTestId('update-button');
-
+      
       await act(async () => {
         fireEvent.click(editButton);
         await Promise.resolve();
       });
-
+      
       const saveButton = screen.getByTestId('save-button');
-
+      
       await expect(async () => {
         await act(async () => {
           fireEvent.click(saveButton);
@@ -855,35 +855,35 @@ describe('PrimeCommunityReply', () => {
     it('should handle async updateReply', async () => {
       const mockUpdateReply = jest.fn().mockResolvedValue(undefined);
       renderComponent({ updateReply: mockUpdateReply });
-
+      
       const editButton = screen.getByTestId('update-button');
-
+      
       await act(async () => {
         fireEvent.click(editButton);
         await Promise.resolve();
       });
-
+      
       const saveButton = screen.getByTestId('save-button');
-
+      
       await act(async () => {
         fireEvent.click(saveButton);
         await Promise.resolve();
       });
-
+      
       expect(mockUpdateReply).toHaveBeenCalled();
     });
 
     it('should handle async deleteReplyHandler', async () => {
       const mockDeleteHandler = jest.fn().mockResolvedValue(undefined);
       renderComponent({ deleteReplyHandler: mockDeleteHandler });
-
+      
       const deleteButton = screen.getByTestId('delete-button');
-
+      
       await act(async () => {
         fireEvent.click(deleteButton);
         await Promise.resolve();
       });
-
+      
       expect(mockDeleteHandler).toHaveBeenCalled();
     });
   });
@@ -907,30 +907,30 @@ describe('PrimeCommunityReply', () => {
     it('should handle non-function deleteReplyHandler', () => {
       renderComponent({ deleteReplyHandler: 'not a function' as any });
       const deleteButton = screen.getByTestId('delete-button');
-
+      
       expect(() => fireEvent.click(deleteButton)).not.toThrow();
     });
 
     it('should handle non-function updateReply', async () => {
       renderComponent({ updateReply: 'not a function' as any });
       const editButton = screen.getByTestId('update-button');
-
+      
       await act(async () => {
         fireEvent.click(editButton);
         await Promise.resolve();
       });
-
+      
       const saveButton = screen.getByTestId('save-button');
-
+      
       expect(() => fireEvent.click(saveButton)).not.toThrow();
     });
 
     it.skip('should handle vote function rejections', async () => {
       mockVoteReply.mockRejectedValueOnce(new Error('Vote failed'));
       renderComponent();
-
+      
       const upvoteButton = screen.getByTestId('upvote-button');
-
+      
       await expect(async () => {
         await act(async () => {
           fireEvent.click(upvoteButton);
@@ -945,3 +945,4 @@ describe('PrimeCommunityReply', () => {
     });
   });
 });
+

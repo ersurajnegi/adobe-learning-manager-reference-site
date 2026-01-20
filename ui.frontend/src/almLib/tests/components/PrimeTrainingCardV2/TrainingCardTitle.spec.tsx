@@ -56,9 +56,7 @@ describe('TrainingCardTitle', () => {
 
     it('should render title link with correct href', () => {
       const { container } = render(<TrainingCardTitle {...defaultProps} />);
-      const titleLink = container.querySelector(
-        '[data-automationid="Advanced React Course-title"]'
-      );
+      const titleLink = container.querySelector('[data-automationid="Advanced React Course-title"]');
       expect(titleLink?.getAttribute('href')).toBe('/learningObject/course:123');
     });
   });
@@ -66,49 +64,39 @@ describe('TrainingCardTitle', () => {
   describe('Title Link Behavior', () => {
     it('should have correct aria-label', () => {
       const { container } = render(<TrainingCardTitle {...defaultProps} />);
-      const titleLink = container.querySelector(
-        '[data-automationid="Advanced React Course-title"]'
-      );
+      const titleLink = container.querySelector('[data-automationid="Advanced React Course-title"]');
       expect(titleLink?.getAttribute('aria-label')).toBe('Course, Advanced React Course');
     });
 
     it('should use javascript:void(0) when disableLinks is true', () => {
       const { container } = render(<TrainingCardTitle {...defaultProps} disableLinks={true} />);
-      const titleLink = container.querySelector(
-        '[data-automationid="Advanced React Course-title"]'
-      );
+      const titleLink = container.querySelector('[data-automationid="Advanced React Course-title"]');
       expect(titleLink?.getAttribute('href')).toBe('javascript:void(0)');
     });
 
     it('should use actual link when disableLinks is false', () => {
       const { container } = render(<TrainingCardTitle {...defaultProps} disableLinks={false} />);
-      const titleLink = container.querySelector(
-        '[data-automationid="Advanced React Course-title"]'
-      );
+      const titleLink = container.querySelector('[data-automationid="Advanced React Course-title"]');
       expect(titleLink?.getAttribute('href')).toBe('/learningObject/course:123');
     });
 
     it('should call onClick when title is clicked', () => {
       const onClick = jest.fn();
       const { container } = render(<TrainingCardTitle {...defaultProps} onClick={onClick} />);
-      const titleLink = container.querySelector(
-        '[data-automationid="Advanced React Course-title"]'
-      );
-
+      const titleLink = container.querySelector('[data-automationid="Advanced React Course-title"]');
+      
       fireEvent.click(titleLink!);
-
+      
       expect(onClick).toHaveBeenCalledTimes(1);
     });
 
     it('should pass event to onClick handler', () => {
       const onClick = jest.fn();
       const { container } = render(<TrainingCardTitle {...defaultProps} onClick={onClick} />);
-      const titleLink = container.querySelector(
-        '[data-automationid="Advanced React Course-title"]'
-      );
-
+      const titleLink = container.querySelector('[data-automationid="Advanced React Course-title"]');
+      
       fireEvent.click(titleLink!);
-
+      
       expect(onClick.mock.calls[0][0]).toBeTruthy();
     });
   });
@@ -116,26 +104,20 @@ describe('TrainingCardTitle', () => {
   describe('Tab Index Behavior', () => {
     it('should have tabIndex 0 by default', () => {
       const { container } = render(<TrainingCardTitle {...defaultProps} />);
-      const titleLink = container.querySelector(
-        '[data-automationid="Advanced React Course-title"]'
-      );
+      const titleLink = container.querySelector('[data-automationid="Advanced React Course-title"]');
       expect(titleLink?.getAttribute('tabIndex')).toBe('0');
     });
 
     it('should have tabIndex -1 when widget disables links', () => {
       const widget = { attributes: { disableLinks: true } } as any;
       const { container } = render(<TrainingCardTitle {...defaultProps} widget={widget} />);
-      const titleLink = container.querySelector(
-        '[data-automationid="Advanced React Course-title"]'
-      );
+      const titleLink = container.querySelector('[data-automationid="Advanced React Course-title"]');
       expect(titleLink?.getAttribute('tabIndex')).toBe('-1');
     });
 
     it('should have tabIndex -1 when showExtraActions is true', () => {
       const { container } = render(<TrainingCardTitle {...defaultProps} showExtraActions={true} />);
-      const titleLink = container.querySelector(
-        '[data-automationid="Advanced React Course-title"]'
-      );
+      const titleLink = container.querySelector('[data-automationid="Advanced React Course-title"]');
       expect(titleLink?.getAttribute('tabIndex')).toBe('-1');
     });
 
@@ -144,17 +126,13 @@ describe('TrainingCardTitle', () => {
       const { container } = render(
         <TrainingCardTitle {...defaultProps} widget={widget} showExtraActions={true} />
       );
-      const titleLink = container.querySelector(
-        '[data-automationid="Advanced React Course-title"]'
-      );
+      const titleLink = container.querySelector('[data-automationid="Advanced React Course-title"]');
       expect(titleLink?.getAttribute('tabIndex')).toBe('-1');
     });
 
     it('should have tabIndex 0 when widget is undefined', () => {
       const { container } = render(<TrainingCardTitle {...defaultProps} widget={undefined} />);
-      const titleLink = container.querySelector(
-        '[data-automationid="Advanced React Course-title"]'
-      );
+      const titleLink = container.querySelector('[data-automationid="Advanced React Course-title"]');
       expect(titleLink?.getAttribute('tabIndex')).toBe('0');
     });
   });
@@ -230,9 +208,7 @@ describe('TrainingCardTitle', () => {
     });
 
     it('should not show bookmark when showSaveAction is false', () => {
-      const { queryByTestId } = render(
-        <TrainingCardTitle {...defaultProps} showSaveAction={false} />
-      );
+      const { queryByTestId } = render(<TrainingCardTitle {...defaultProps} showSaveAction={false} />);
       expect(queryByTestId('bookmark')).toBeFalsy();
     });
   });
@@ -317,18 +293,14 @@ describe('TrainingCardTitle', () => {
 
     it('should handle empty training type label', () => {
       const { container } = render(<TrainingCardTitle {...defaultProps} trainingTypeLabel="" />);
-      const titleLink = container.querySelector(
-        '[data-automationid="Advanced React Course-title"]'
-      );
+      const titleLink = container.querySelector('[data-automationid="Advanced React Course-title"]');
       expect(titleLink?.getAttribute('aria-label')).toBe(', Advanced React Course');
     });
 
     it('should handle widget without attributes', () => {
       const widget = {} as any;
       const { container } = render(<TrainingCardTitle {...defaultProps} widget={widget} />);
-      const titleLink = container.querySelector(
-        '[data-automationid="Advanced React Course-title"]'
-      );
+      const titleLink = container.querySelector('[data-automationid="Advanced React Course-title"]');
       expect(titleLink?.getAttribute('tabIndex')).toBe('0');
     });
 
@@ -340,13 +312,10 @@ describe('TrainingCardTitle', () => {
 
     it('should handle custom training link', () => {
       const customLink = '/custom/path/to/training';
-      const { container } = render(
-        <TrainingCardTitle {...defaultProps} trainingLink={customLink} />
-      );
-      const titleLink = container.querySelector(
-        '[data-automationid="Advanced React Course-title"]'
-      );
+      const { container } = render(<TrainingCardTitle {...defaultProps} trainingLink={customLink} />);
+      const titleLink = container.querySelector('[data-automationid="Advanced React Course-title"]');
       expect(titleLink?.getAttribute('href')).toBe(customLink);
     });
   });
 });
+

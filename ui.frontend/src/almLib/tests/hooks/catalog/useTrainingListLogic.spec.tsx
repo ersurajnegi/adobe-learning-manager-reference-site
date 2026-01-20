@@ -17,9 +17,9 @@ governing permissions and limitations under the License.
 
 // Mock dependencies BEFORE imports
 jest.mock('react-intl', () => ({
-  useIntl: jest.fn(() => ({
-    locale: 'en-US',
-    formatMessage: jest.fn(msg => (msg && msg.id ? msg.id : '')),
+  useIntl: jest.fn(() => ({ 
+    locale: 'en-US', 
+    formatMessage: jest.fn((msg) => (msg && msg.id) ? msg.id : ''),
   })),
 }));
 
@@ -41,11 +41,11 @@ jest.mock('../../../common/Alert/useAlert', () => ({
 }));
 
 jest.mock('../../../utils/dateTime', () => ({
-  modifyTimeDDMMYY: jest.fn(date => `formatted-${date}`),
+  modifyTimeDDMMYY: jest.fn((date) => `formatted-${date}`),
 }));
 
 jest.mock('../../../utils/price', () => ({
-  getFormattedPrice: jest.fn(price => `$${price}`),
+  getFormattedPrice: jest.fn((price) => `$${price}`),
 }));
 
 jest.mock('../../../utils/translationService', () => ({
@@ -63,7 +63,7 @@ jest.mock('../../../utils/translationService', () => ({
 }));
 
 jest.mock('../../../utils/catalog', () => ({
-  splitStringIntoArray: jest.fn(str => {
+  splitStringIntoArray: jest.fn((str) => {
     if (!str || str === '') return [];
     if (typeof str === 'string') return str.split(',').map(s => s.trim());
     return [];
@@ -205,7 +205,7 @@ describe('useTrainingListLogic', () => {
     // Reset useIntl mock
     (useIntl as jest.Mock).mockReturnValue({
       locale: 'en-US',
-      formatMessage: jest.fn(msg => (msg && msg.id ? msg.id : '')),
+      formatMessage: jest.fn((msg) => (msg && msg.id) ? msg.id : ''),
     });
 
     mockUseTrainingCard = useTrainingCard as jest.Mock;
@@ -234,22 +234,22 @@ describe('useTrainingListLogic', () => {
     // Reset utility mocks
     (canShowPrice as jest.Mock).mockReturnValue(true);
     (getALMObject as jest.Mock).mockReturnValue({ getTrainingUrl: null });
-
+    
     // Reset splitStringIntoArray to default behavior
-    (splitStringIntoArray as jest.Mock).mockImplementation(str => {
+    (splitStringIntoArray as jest.Mock).mockImplementation((str) => {
       if (!str || str === '') return [];
       if (typeof str === 'string') return str.split(',').map(s => s.trim());
       return [];
     });
-
+    
     // Reset other utility mocks
     (GetTranslation as jest.Mock).mockImplementation((key, returnKey) => {
       if (returnKey) return key;
       return key;
     });
-
-    (modifyTimeDDMMYY as jest.Mock).mockImplementation(date => `formatted-${date}`);
-    (getFormattedPrice as jest.Mock).mockImplementation(price => `$${price}`);
+    
+    (modifyTimeDDMMYY as jest.Mock).mockImplementation((date) => `formatted-${date}`);
+    (getFormattedPrice as jest.Mock).mockImplementation((price) => `$${price}`);
   });
 
   afterEach(() => {
@@ -278,16 +278,7 @@ describe('useTrainingListLogic', () => {
 
     it('should call useTrainingCard with training object', () => {
       const { unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       expect(mockUseTrainingCard).toHaveBeenCalledWith(mockTraining);
@@ -324,16 +315,7 @@ describe('useTrainingListLogic', () => {
 
     it('should initialize state variables correctly', () => {
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       expect(result.current.showEffectivenessDialog).toBe(false);
@@ -342,16 +324,7 @@ describe('useTrainingListLogic', () => {
 
     it('should handle missing optional parameters', () => {
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, undefined, undefined, undefined, undefined, undefined, undefined)
       );
 
       expect(result.current).toBeDefined();
@@ -362,16 +335,7 @@ describe('useTrainingListLogic', () => {
   describe('Computed Values - Format & Type', () => {
     it('should compute formatLabel from training format', () => {
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       expect(result.current.formatLabel).toBe('alm.format.classroom');
@@ -386,16 +350,7 @@ describe('useTrainingListLogic', () => {
       });
 
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       expect(result.current.formatLabel).toBe('');
@@ -404,16 +359,7 @@ describe('useTrainingListLogic', () => {
 
     it('should compute trainingTypeLabel from training type', () => {
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       expect(result.current.trainingTypeLabel).toBe('alm.training.course');
@@ -428,16 +374,7 @@ describe('useTrainingListLogic', () => {
       });
 
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       expect(result.current.trainingTypeLabel).toBe('');
@@ -448,16 +385,7 @@ describe('useTrainingListLogic', () => {
       (splitStringIntoArray as jest.Mock).mockReturnValue(['React', 'JavaScript', 'TypeScript']);
 
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       expect(result.current.skillValue).toBe('React');
@@ -471,16 +399,7 @@ describe('useTrainingListLogic', () => {
       });
 
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       expect(result.current.skillValue).toBe('alm.not.applicable');
@@ -491,16 +410,7 @@ describe('useTrainingListLogic', () => {
   describe('Computed Values - Price', () => {
     it('should compute priceHtml when price is showable', () => {
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       expect(result.current.priceHtml).toBe('$100');
@@ -513,16 +423,7 @@ describe('useTrainingListLogic', () => {
       (canShowPrice as jest.Mock).mockReturnValue(false);
 
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       expect(result.current.priceHtml).toBeNull();
@@ -533,16 +434,7 @@ describe('useTrainingListLogic', () => {
       (getFormattedPrice as jest.Mock).mockReturnValue('USD $100.00');
 
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       expect(result.current.priceHtml).toBe('USD $100.00');
@@ -553,16 +445,7 @@ describe('useTrainingListLogic', () => {
       const freeTraining = { ...mockTraining, price: '0' };
 
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          freeTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(freeTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       expect(getFormattedPrice).toHaveBeenCalledWith('0');
@@ -573,16 +456,7 @@ describe('useTrainingListLogic', () => {
       const trainingWithoutPrice = { ...mockTraining, price: undefined };
 
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          trainingWithoutPrice,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(trainingWithoutPrice, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       expect(result.current.priceHtml).toBeDefined();
@@ -593,16 +467,7 @@ describe('useTrainingListLogic', () => {
   describe('Computed Values - Dates', () => {
     it('should compute publishedDate for regular training', () => {
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       expect(result.current.publishedDate).toEqual({
@@ -617,16 +482,7 @@ describe('useTrainingListLogic', () => {
       const lpTraining = { ...mockTraining, loType: 'learningProgram' };
 
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          lpTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(lpTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       expect(result.current.publishedDate.value).toBe('formatted-2024-01-15');
@@ -637,16 +493,7 @@ describe('useTrainingListLogic', () => {
       const courseTraining = { ...mockTraining, loType: 'course' };
 
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          courseTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(courseTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       expect(result.current.publishedDate.value).toBe('formatted-2024-01-01');
@@ -657,16 +504,7 @@ describe('useTrainingListLogic', () => {
       const noDateTraining = { ...mockTraining, datePublished: null, dateUpdated: null };
 
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          noDateTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(noDateTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       expect(result.current.publishedDate).toEqual({});
@@ -675,16 +513,7 @@ describe('useTrainingListLogic', () => {
 
     it('should format date using modifyTimeDDMMYY', () => {
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       expect(modifyTimeDDMMYY).toHaveBeenCalledWith('2024-01-01', 'en-US');
@@ -698,16 +527,7 @@ describe('useTrainingListLogic', () => {
       });
 
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       expect(result.current.dueDate).toEqual({
@@ -730,16 +550,7 @@ describe('useTrainingListLogic', () => {
       });
 
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       expect(result.current.dueDate.value).toBe('formatted-2024-12-30');
@@ -748,16 +559,7 @@ describe('useTrainingListLogic', () => {
 
     it('should return empty object when no enrollment', () => {
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       expect(result.current.dueDate).toEqual({});
@@ -768,16 +570,7 @@ describe('useTrainingListLogic', () => {
   describe('Computed Values - Description & Skills', () => {
     it('should use description when available', () => {
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       expect(result.current.descriptionValue).toBe('Test Description');
@@ -791,16 +584,7 @@ describe('useTrainingListLogic', () => {
       });
 
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       expect(result.current.descriptionValue).toBe('Test Overview');
@@ -811,16 +595,7 @@ describe('useTrainingListLogic', () => {
       (splitStringIntoArray as jest.Mock).mockReturnValue(['React', 'JavaScript']);
 
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       expect(result.current.skillValue).toBe('React');
@@ -835,16 +610,7 @@ describe('useTrainingListLogic', () => {
       });
 
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       expect(result.current.skillValue).toBe('alm.not.applicable');
@@ -860,16 +626,7 @@ describe('useTrainingListLogic', () => {
       });
 
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       // The hook returns the download URL when available, not just true/false
@@ -879,16 +636,7 @@ describe('useTrainingListLogic', () => {
 
     it('should return false for non-job-aid training', () => {
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       expect(result.current.showDownloadButtonForJobAid).toBe(false);
@@ -907,16 +655,7 @@ describe('useTrainingListLogic', () => {
       };
 
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          noResourceTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(noResourceTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       expect(result.current.showDownloadButtonForJobAid).toBe(false);
@@ -948,16 +687,7 @@ describe('useTrainingListLogic', () => {
       };
 
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          otherContentTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(otherContentTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       expect(result.current.showDownloadButtonForJobAid).toBe(false);
@@ -989,16 +719,7 @@ describe('useTrainingListLogic', () => {
       };
 
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          noUrlTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(noUrlTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       expect(result.current.showDownloadButtonForJobAid).toBeFalsy();
@@ -1042,16 +763,7 @@ describe('useTrainingListLogic', () => {
       };
 
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          multiInstanceTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(multiInstanceTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       expect(result.current.showDownloadButtonForJobAid).toBeTruthy();
@@ -1062,16 +774,7 @@ describe('useTrainingListLogic', () => {
   describe('State Management', () => {
     it('should initialize showEffectivenessDialog as false', () => {
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       expect(result.current.showEffectivenessDialog).toBe(false);
@@ -1080,16 +783,7 @@ describe('useTrainingListLogic', () => {
 
     it('should toggle showEffectivenessDialog', () => {
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       expect(result.current.showEffectivenessDialog).toBe(false);
@@ -1109,16 +803,7 @@ describe('useTrainingListLogic', () => {
       });
 
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       // The URL should be set when job aid is downloadable
@@ -1130,16 +815,7 @@ describe('useTrainingListLogic', () => {
   describe('Event Handler - toggleEffectivenessDialog', () => {
     it('should be a function', () => {
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       expect(typeof result.current.toggleEffectivenessDialog).toBe('function');
@@ -1148,16 +824,7 @@ describe('useTrainingListLogic', () => {
 
     it('should exist in returned values', () => {
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       expect(result.current.toggleEffectivenessDialog).toBeDefined();
@@ -1171,16 +838,7 @@ describe('useTrainingListLogic', () => {
       const almDomain = 'https://alm.com';
 
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          true,
-          signUpURL,
-          almDomain,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, true, signUpURL, almDomain, undefined, undefined, undefined)
       );
 
       result.current.handleNavigation();
@@ -1192,16 +850,7 @@ describe('useTrainingListLogic', () => {
 
     it('should call cardClickHandler for logged-in users', () => {
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       result.current.handleNavigation();
@@ -1216,16 +865,7 @@ describe('useTrainingListLogic', () => {
       const almDomain = 'https://custom-alm.com';
 
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          true,
-          signUpURL,
-          almDomain,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, true, signUpURL, almDomain, undefined, undefined, undefined)
       );
 
       result.current.handleNavigation();
@@ -1242,16 +882,7 @@ describe('useTrainingListLogic', () => {
       });
 
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       // Should not throw when calling handleNavigation
@@ -1264,16 +895,7 @@ describe('useTrainingListLogic', () => {
   describe('Event Handler - addToMyListClickHandler', () => {
     it('should call enroll function', async () => {
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       await result.current.addToMyListClickHandler();
@@ -1284,16 +906,7 @@ describe('useTrainingListLogic', () => {
 
     it('should show success alert on successful enrollment', async () => {
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       await result.current.addToMyListClickHandler();
@@ -1306,16 +919,7 @@ describe('useTrainingListLogic', () => {
       (GetTranslation as jest.Mock).mockReturnValue('Job aid added successfully');
 
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       await result.current.addToMyListClickHandler();
@@ -1328,16 +932,7 @@ describe('useTrainingListLogic', () => {
       mockEnrollFn.mockRejectedValue(new Error('Enrollment failed'));
 
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       await result.current.addToMyListClickHandler();
@@ -1350,16 +945,7 @@ describe('useTrainingListLogic', () => {
       mockEnrollFn.mockRejectedValue(new Error('Network error'));
 
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       await result.current.addToMyListClickHandler();
@@ -1371,16 +957,7 @@ describe('useTrainingListLogic', () => {
 
     it('should use AlertType.success and AlertType.error correctly', async () => {
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       await result.current.addToMyListClickHandler();
@@ -1398,16 +975,7 @@ describe('useTrainingListLogic', () => {
   describe('Event Handler - exploreClickHandler', () => {
     it('should call enroll function', async () => {
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       await result.current.exploreClickHandler();
@@ -1418,16 +986,7 @@ describe('useTrainingListLogic', () => {
 
     it('should call handleJobAidClick with training', async () => {
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       await result.current.exploreClickHandler();
@@ -1438,16 +997,7 @@ describe('useTrainingListLogic', () => {
 
     it('should not show alert on success', async () => {
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       mockAlertFn.mockClear();
@@ -1461,16 +1011,7 @@ describe('useTrainingListLogic', () => {
       mockEnrollFn.mockRejectedValue(new Error('Enrollment failed'));
 
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       await result.current.exploreClickHandler();
@@ -1483,16 +1024,7 @@ describe('useTrainingListLogic', () => {
       mockEnrollFn.mockRejectedValue(new Error('Network error'));
 
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       await result.current.exploreClickHandler();
@@ -1503,32 +1035,14 @@ describe('useTrainingListLogic', () => {
 
     it('should be a memoized function', () => {
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       const firstRef = result.current.exploreClickHandler;
 
       // Re-render with same props
       const { result: result2, unmount: unmount2 } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       const secondRef = result2.current.exploreClickHandler;
@@ -1551,16 +1065,7 @@ describe('useTrainingListLogic', () => {
       });
 
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       await result.current.downloadClickHandler();
@@ -1576,16 +1081,7 @@ describe('useTrainingListLogic', () => {
       });
 
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       await result.current.downloadClickHandler();
@@ -1604,16 +1100,7 @@ describe('useTrainingListLogic', () => {
       mockEnrollFn.mockClear();
 
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       await result.current.downloadClickHandler();
@@ -1630,16 +1117,7 @@ describe('useTrainingListLogic', () => {
       });
 
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       await result.current.downloadClickHandler();
@@ -1652,16 +1130,7 @@ describe('useTrainingListLogic', () => {
       mockEnrollFn.mockRejectedValue(new Error('Enrollment failed'));
 
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       await result.current.downloadClickHandler();
@@ -1674,16 +1143,7 @@ describe('useTrainingListLogic', () => {
       mockEnrollFn.mockRejectedValue(new Error('Network error'));
 
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       await result.current.downloadClickHandler();
@@ -1694,16 +1154,7 @@ describe('useTrainingListLogic', () => {
 
     it('should be a memoized function', () => {
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       expect(typeof result.current.downloadClickHandler).toBe('function');
@@ -1718,16 +1169,7 @@ describe('useTrainingListLogic', () => {
       });
 
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       await result.current.downloadClickHandler();
@@ -1740,7 +1182,7 @@ describe('useTrainingListLogic', () => {
     it('should handle async enroll completion before download', async () => {
       let resolveEnroll: any;
       mockEnrollFn.mockReturnValue(
-        new Promise(resolve => {
+        new Promise((resolve) => {
           resolveEnroll = resolve;
         })
       );
@@ -1752,20 +1194,11 @@ describe('useTrainingListLogic', () => {
       });
 
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       const downloadPromise = result.current.downloadClickHandler();
-
+      
       // Resolve enrollment
       resolveEnroll();
       await downloadPromise;
@@ -1778,16 +1211,7 @@ describe('useTrainingListLogic', () => {
   describe('Event Handler - redirectActionHandler', () => {
     it('should prevent default for regular clicks', () => {
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       const mockEvent = {
@@ -1809,16 +1233,7 @@ describe('useTrainingListLogic', () => {
       });
 
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       const mockEvent = {
@@ -1836,16 +1251,7 @@ describe('useTrainingListLogic', () => {
 
     it('should call handleNavigation for non-job-aids', () => {
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       const mockEvent = {
@@ -1864,16 +1270,7 @@ describe('useTrainingListLogic', () => {
       (getALMObject as jest.Mock).mockReturnValue({ getTrainingUrl: jest.fn() });
 
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       const mockEvent = {
@@ -1892,16 +1289,7 @@ describe('useTrainingListLogic', () => {
       (getALMObject as jest.Mock).mockReturnValue({ getTrainingUrl: jest.fn() });
 
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       const mockEvent = {
@@ -1918,16 +1306,7 @@ describe('useTrainingListLogic', () => {
 
     it('should check getALMObject().getTrainingUrl exists', () => {
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       const mockEvent = {
@@ -1946,16 +1325,7 @@ describe('useTrainingListLogic', () => {
       (getALMObject as jest.Mock).mockReturnValue({ getTrainingUrl: null });
 
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       const mockEvent = {
@@ -1974,16 +1344,7 @@ describe('useTrainingListLogic', () => {
       (getALMObject as jest.Mock).mockReturnValue({ getTrainingUrl: jest.fn() });
 
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       const mockEvent = {
@@ -2002,16 +1363,7 @@ describe('useTrainingListLogic', () => {
   describe('Return Values', () => {
     it('should return all computed values', () => {
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       expect(result.current.format).toBeDefined();
@@ -2034,16 +1386,7 @@ describe('useTrainingListLogic', () => {
 
     it('should return all event handlers', () => {
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       expect(typeof result.current.toggleEffectivenessDialog).toBe('function');
@@ -2057,16 +1400,7 @@ describe('useTrainingListLogic', () => {
 
     it('should return unenroll function from useJobAids', () => {
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       expect(result.current.unenroll).toBe(mockUnenrollFn);
@@ -2087,16 +1421,7 @@ describe('useTrainingListLogic', () => {
       };
 
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          completeTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(completeTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       expect(result.current.name).toBe('Test Training');
@@ -2123,16 +1448,7 @@ describe('useTrainingListLogic', () => {
       });
 
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          minimalTraining as any,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(minimalTraining as any, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       expect(result.current.formatLabel).toBe('');
@@ -2143,16 +1459,7 @@ describe('useTrainingListLogic', () => {
 
     it('should handle undefined callbacks gracefully', () => {
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       expect(() => {
@@ -2183,16 +1490,7 @@ describe('useTrainingListLogic', () => {
 
       // Logged-in user
       const { result: loggedInResult, unmount: unmountLoggedIn } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       expect(loggedInResult.current.name).toBeDefined();
@@ -2202,16 +1500,7 @@ describe('useTrainingListLogic', () => {
     it('should work for different training types (course, program, job aid)', () => {
       // Course
       const { result: courseResult, unmount: unmountCourse } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       expect(courseResult.current.type).toBe('course');
@@ -2246,16 +1535,7 @@ describe('useTrainingListLogic', () => {
       });
 
       const { result: jobAidResult, unmount: unmountJobAid } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       expect(jobAidResult.current.type).toBe('jobAid');
@@ -2274,16 +1554,7 @@ describe('useTrainingListLogic', () => {
       } as any;
 
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          minimalTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(minimalTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       expect(result.current).toBeDefined();
@@ -2295,16 +1566,7 @@ describe('useTrainingListLogic', () => {
       const noInstancesTraining = { ...mockTraining, instances: undefined };
 
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          noInstancesTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(noInstancesTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       expect(result.current.showDownloadButtonForJobAid).toBe(false);
@@ -2318,16 +1580,7 @@ describe('useTrainingListLogic', () => {
       };
 
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          malformedDateTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(malformedDateTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       expect(result.current.publishedDate).toBeDefined();
@@ -2338,16 +1591,7 @@ describe('useTrainingListLogic', () => {
       (useIntl as any).mockReturnValue({ locale: undefined });
 
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       expect(result.current.publishedDate).toBeDefined();
@@ -2367,16 +1611,7 @@ describe('useTrainingListLogic', () => {
       });
 
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       expect(result.current.dueDate.value).toBe('formatted-2024-12-31');
@@ -2390,16 +1625,7 @@ describe('useTrainingListLogic', () => {
       });
 
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       expect(result.current.skillValue).toBe('alm.not.applicable');
@@ -2420,16 +1646,7 @@ describe('useTrainingListLogic', () => {
       (splitStringIntoArray as jest.Mock).mockReturnValue(longSkillString.split(','));
 
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       expect(result.current.skillValue).toBe('Skill0');
@@ -2438,16 +1655,7 @@ describe('useTrainingListLogic', () => {
 
     it('should handle concurrent async operations', async () => {
       const { result, unmount } = renderHook(() =>
-        useTrainingListLogic(
-          mockTraining,
-          mockAccount,
-          false,
-          undefined,
-          undefined,
-          undefined,
-          undefined,
-          undefined
-        )
+        useTrainingListLogic(mockTraining, mockAccount, false, undefined, undefined, undefined, undefined, undefined)
       );
 
       // Trigger multiple async operations concurrently
@@ -2465,3 +1673,4 @@ describe('useTrainingListLogic', () => {
     });
   });
 });
+

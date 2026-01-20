@@ -37,7 +37,7 @@ describe('AlmModalDialog', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-
+    
     mockGetPrimeEmitEventLinks.mockReturnValue('test-event-link');
     mockGetTranslation.mockImplementation((key: string) => {
       if (key === 'text.ok') return 'OK';
@@ -105,9 +105,9 @@ describe('AlmModalDialog', () => {
     it('should call closeDialog when cross button clicked', () => {
       const { container } = renderComponent();
       const crossButton = container.querySelector('[class*="modalCloseButton"]') as HTMLElement;
-
+      
       fireEvent.click(crossButton);
-
+      
       expect(mockCloseDialog).toHaveBeenCalledTimes(1);
     });
 
@@ -145,9 +145,9 @@ describe('AlmModalDialog', () => {
     it('should call closeDialog when close button clicked', () => {
       renderComponent({ showCloseButton: true });
       const closeButton = screen.getByText('OK');
-
+      
       fireEvent.click(closeButton);
-
+      
       expect(mockCloseDialog).toHaveBeenCalledTimes(1);
     });
 
@@ -160,7 +160,7 @@ describe('AlmModalDialog', () => {
   describe('useEffect Hook', () => {
     it('should send message on mount', () => {
       renderComponent();
-
+      
       expect(mockSendMessageToParent).toHaveBeenCalledWith(
         { type: 'MODAL_DIALOG_LAUNCHED' },
         'test-event-link'
@@ -239,7 +239,7 @@ describe('AlmModalDialog', () => {
           <button>Action Button</button>
         </div>
       );
-
+      
       renderComponent({ body: complexBody });
       expect(screen.getByText('Complex Header')).toBeTruthy();
       expect(screen.getByText('Paragraph text')).toBeTruthy();
@@ -249,7 +249,7 @@ describe('AlmModalDialog', () => {
     it('should handle missing closeDialog function', () => {
       const { container } = renderComponent({ closeDialog: undefined });
       const crossButton = container.querySelector('[class*="modalCloseButton"]') as HTMLElement;
-
+      
       // Should not throw error when clicked
       expect(() => fireEvent.click(crossButton)).not.toThrow();
     });
@@ -259,7 +259,7 @@ describe('AlmModalDialog', () => {
         showCrossButton: false,
         showCloseButton: false,
       });
-
+      
       expect(container).toBeTruthy();
       expect(screen.queryByText('OK')).toBeNull();
     });
@@ -269,7 +269,7 @@ describe('AlmModalDialog', () => {
         showCrossButton: true,
         showCloseButton: true,
       });
-
+      
       const closeButton = screen.getByText('OK');
       expect(closeButton).toBeTruthy();
     });
@@ -297,9 +297,9 @@ describe('AlmModalDialog', () => {
   describe('Multiple Renders', () => {
     it('should not call SendMessageToParent multiple times on rerender', () => {
       const { rerender } = renderComponent();
-
+      
       expect(mockSendMessageToParent).toHaveBeenCalledTimes(1);
-
+      
       rerender(
         <AlmModalDialog
           title="Updated Title"
@@ -309,7 +309,7 @@ describe('AlmModalDialog', () => {
           closeDialog={mockCloseDialog}
         />
       );
-
+      
       // Should still be called only once (useEffect with empty deps)
       expect(mockSendMessageToParent).toHaveBeenCalledTimes(1);
     });
@@ -317,7 +317,7 @@ describe('AlmModalDialog', () => {
     it('should update title on rerender', () => {
       const { rerender } = renderComponent({ title: 'Original Title' });
       expect(screen.getByText('Original Title')).toBeTruthy();
-
+      
       rerender(
         <AlmModalDialog
           title="Updated Title"
@@ -327,7 +327,7 @@ describe('AlmModalDialog', () => {
           closeDialog={mockCloseDialog}
         />
       );
-
+      
       expect(screen.getByText('Updated Title')).toBeTruthy();
       expect(screen.queryByText('Original Title')).toBeNull();
     });
@@ -358,3 +358,4 @@ describe('AlmModalDialog', () => {
     });
   });
 });
+

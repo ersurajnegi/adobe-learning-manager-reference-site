@@ -57,10 +57,7 @@ jest.mock('../../../utils/global', () => {
 });
 
 // Mock GAMIFICATION_ICON
-jest.mock(
-  '../../../assets/images/gamificationModalPoints.svg',
-  () => 'mocked-gamification-icon.svg'
-);
+jest.mock('../../../assets/images/gamificationModalPoints.svg', () => 'mocked-gamification-icon.svg');
 
 describe('GamificationModal', () => {
   beforeEach(() => {
@@ -270,7 +267,10 @@ describe('GamificationModal', () => {
   describe('Different Point Values', () => {
     it('should display single digit points', () => {
       render(
-        <GamificationModal awardedPoints={5} closeGamificationModal={mockCloseGamificationModal} />
+        <GamificationModal
+          awardedPoints={5}
+          closeGamificationModal={mockCloseGamificationModal}
+        />
       );
 
       expect(screen.getByText('5')).toBeTruthy();
@@ -279,7 +279,10 @@ describe('GamificationModal', () => {
 
     it('should display double digit points', () => {
       render(
-        <GamificationModal awardedPoints={50} closeGamificationModal={mockCloseGamificationModal} />
+        <GamificationModal
+          awardedPoints={50}
+          closeGamificationModal={mockCloseGamificationModal}
+        />
       );
 
       expect(screen.getByText('50')).toBeTruthy();
@@ -312,7 +315,10 @@ describe('GamificationModal', () => {
 
     it('should display zero points', () => {
       render(
-        <GamificationModal awardedPoints={0} closeGamificationModal={mockCloseGamificationModal} />
+        <GamificationModal
+          awardedPoints={0}
+          closeGamificationModal={mockCloseGamificationModal}
+        />
       );
 
       expect(screen.getByText('0')).toBeTruthy();
@@ -383,3 +389,4 @@ describe('GamificationModal', () => {
     });
   });
 });
+

@@ -28,9 +28,14 @@ jest.mock('../../../utils/social-utils', () => ({
 // Mock PrimeCommunityComment
 jest.mock('../../../components/Community/PrimeCommunityComment', () => ({
   PrimeCommunityComment: ({ comment, updateRightAnswerHandler, answerCommentId }: any) => (
-    <div data-testid={`comment-${comment.id}`} data-is-answer={comment.id === answerCommentId}>
+    <div 
+      data-testid={`comment-${comment.id}`}
+      data-is-answer={comment.id === answerCommentId}
+    >
       Comment: {comment.text}
-      <button onClick={() => updateRightAnswerHandler(comment.id, true)}>Mark as Answer</button>
+      <button onClick={() => updateRightAnswerHandler(comment.id, true)}>
+        Mark as Answer
+      </button>
     </div>
   ),
 }));
@@ -42,12 +47,7 @@ describe('PrimeCommunityComments', () => {
   const mockAlmConfirmationAlert = jest.fn();
   const mockDeleteCommentHandler = jest.fn();
 
-  const createMockComment = (
-    id: string,
-    text: string,
-    postId: string,
-    isCorrectAnswer = false
-  ) => ({
+  const createMockComment = (id: string, text: string, postId: string, isCorrectAnswer = false) => ({
     id,
     text,
     parent: { id: postId },
@@ -68,7 +68,7 @@ describe('PrimeCommunityComments', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-
+    
     (communityHooks.useComments as jest.Mock).mockReturnValue({
       items: defaultComments,
       loadMoreComments: mockLoadMoreComments,
@@ -151,7 +151,7 @@ describe('PrimeCommunityComments', () => {
       });
 
       renderComponent();
-
+      
       expect(screen.getByTestId('comment-comment-1')).toBeTruthy();
       expect(screen.queryByTestId('comment-comment-2')).toBeNull();
       expect(screen.getByTestId('comment-comment-3')).toBeTruthy();
@@ -206,18 +206,20 @@ describe('PrimeCommunityComments', () => {
       });
 
       renderComponent();
-
+      
       const comment1 = screen.getByTestId('comment-comment-1');
       const comment2 = screen.getByTestId('comment-comment-2');
-
+      
       expect(comment1.getAttribute('data-is-answer')).toBe('false');
       expect(comment2.getAttribute('data-is-answer')).toBe('false');
     });
 
     it('should update answer comment ID when comments change', () => {
       const { rerender } = renderComponent();
-
-      const newComments = [createMockComment('comment-4', 'New answer', 'post-123', true)];
+      
+      const newComments = [
+        createMockComment('comment-4', 'New answer', 'post-123', true),
+      ];
 
       (communityHooks.useComments as jest.Mock).mockReturnValue({
         items: newComments,
@@ -228,10 +230,7 @@ describe('PrimeCommunityComments', () => {
       });
 
       rerender(
-        <IntlProvider
-          locale="en"
-          messages={{ 'alm.community.showMoreComments': 'Show more comments' }}
-        >
+        <IntlProvider locale="en" messages={{ 'alm.community.showMoreComments': 'Show more comments' }}>
           <PrimeCommunityComments {...defaultProps} />
         </IntlProvider>
       );
@@ -245,20 +244,20 @@ describe('PrimeCommunityComments', () => {
     it('should call loadMoreComments when button clicked', () => {
       renderComponent();
       const button = screen.getByText('Show more comments');
-
+      
       fireEvent.click(button);
-
+      
       expect(mockLoadMoreComments).toHaveBeenCalledTimes(1);
     });
 
     it('should handle multiple clicks', () => {
       renderComponent();
       const button = screen.getByText('Show more comments');
-
+      
       fireEvent.click(button);
       fireEvent.click(button);
       fireEvent.click(button);
-
+      
       expect(mockLoadMoreComments).toHaveBeenCalledTimes(3);
     });
   });
@@ -266,16 +265,16 @@ describe('PrimeCommunityComments', () => {
   describe('Delete Comment Handler', () => {
     it('should call deleteCommentHandler when provided', () => {
       renderComponent();
-
+      
       // Simulate calling deleteCommentHandler (would normally be triggered by child component)
       defaultProps.deleteCommentHandler();
-
+      
       expect(mockDeleteCommentHandler).toHaveBeenCalledTimes(1);
     });
 
     it('should handle missing deleteCommentHandler gracefully', () => {
       renderComponent({ deleteCommentHandler: undefined });
-
+      
       // Component should render without errors
       expect(screen.getByTestId('comment-comment-1')).toBeTruthy();
     });
@@ -284,13 +283,12 @@ describe('PrimeCommunityComments', () => {
   describe('Update Comment', () => {
     it('should call patchComment when updating', async () => {
       renderComponent();
-
+      
       // Access the updateComment function through a test
-      const { items, patchComment } = (communityHooks.useComments as jest.Mock).mock.results[0]
-        .value;
-
+      const { items, patchComment } = (communityHooks.useComments as jest.Mock).mock.results[0].value;
+      
       await patchComment('comment-1', { text: 'Updated text' });
-
+      
       expect(mockPatchComment).toHaveBeenCalledWith('comment-1', { text: 'Updated text' });
     });
   });
@@ -299,9 +297,9 @@ describe('PrimeCommunityComments', () => {
     it('should mark comment as correct answer', async () => {
       renderComponent();
       const button = screen.getAllByText('Mark as Answer')[0];
-
+      
       fireEvent.click(button);
-
+      
       await mockMarkCommentAsRightAnswer.mock.results[0].value;
       expect(mockMarkCommentAsRightAnswer).toHaveBeenCalledWith('comment-1', true);
     });
@@ -309,24 +307,24 @@ describe('PrimeCommunityComments', () => {
     it('should update answer comment ID after marking', async () => {
       renderComponent();
       const button = screen.getAllByText('Mark as Answer')[0];
-
+      
       fireEvent.click(button);
-
+      
       await mockMarkCommentAsRightAnswer.mock.results[0].value;
-
+      
       // The answerCommentId state should be updated
       expect(mockMarkCommentAsRightAnswer).toHaveBeenCalled();
     });
 
     it('should handle unmark as correct answer', async () => {
       renderComponent();
-
+      
       // Get the updateRightAnswerHandler and call it with false
       const button = screen.getAllByText('Mark as Answer')[2]; // The answer comment
-
+      
       // Mock marking as false (unmarking)
       fireEvent.click(button);
-
+      
       await mockMarkCommentAsRightAnswer.mock.results[0].value;
       expect(mockMarkCommentAsRightAnswer).toHaveBeenCalled();
     });
@@ -334,21 +332,21 @@ describe('PrimeCommunityComments', () => {
     it('should handle error when marking answer', async () => {
       mockMarkCommentAsRightAnswer.mockRejectedValue(new Error('Update failed'));
       const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
-
+      
       renderComponent();
       const button = screen.getAllByText('Mark as Answer')[0];
-
+      
       fireEvent.click(button);
-
+      
       try {
         await mockMarkCommentAsRightAnswer.mock.results[0].value;
       } catch (e) {
         // Expected to fail
       }
-
+      
       // Console.log should be called on error
       expect(consoleSpy).toHaveBeenCalledWith('error while updating comment');
-
+      
       consoleSpy.mockRestore();
     });
   });
@@ -387,7 +385,7 @@ describe('PrimeCommunityComments', () => {
   describe('Edge Cases', () => {
     it('should handle post with different ID', () => {
       renderComponent({ object: { id: 'post-456' } });
-
+      
       // Should filter out all comments since none match post-456
       expect(screen.queryByTestId(/comment-/)).toBeNull();
     });
@@ -406,7 +404,7 @@ describe('PrimeCommunityComments', () => {
       });
 
       renderComponent();
-
+      
       expect(screen.getByTestId('comment-comment-0')).toBeTruthy();
       expect(screen.getByTestId('comment-comment-49')).toBeTruthy();
     });
@@ -425,7 +423,7 @@ describe('PrimeCommunityComments', () => {
       });
 
       renderComponent();
-
+      
       expect(screen.getByText('Comment: Comment with <html> & "quotes"')).toBeTruthy();
     });
 
@@ -445,7 +443,7 @@ describe('PrimeCommunityComments', () => {
       });
 
       renderComponent();
-
+      
       // Should only show comments from post-123
       expect(screen.getByTestId('comment-comment-1')).toBeTruthy();
       expect(screen.queryByTestId('comment-comment-2')).toBeNull();
@@ -486,3 +484,4 @@ describe('PrimeCommunityComments', () => {
     });
   });
 });
+

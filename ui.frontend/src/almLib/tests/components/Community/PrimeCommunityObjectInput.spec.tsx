@@ -26,10 +26,8 @@ jest.mock('react-quill', () => {
       value: props.value || '',
       getEditor: mockGetEditor,
     }));
-
-    return React.createElement(
-      'div',
-      { 'data-testid': 'react-quill-editor' },
+    
+    return React.createElement('div', { 'data-testid': 'react-quill-editor' },
       React.createElement('textarea', {
         'data-testid': 'quill-textarea',
         value: props.value || '',
@@ -45,17 +43,12 @@ jest.mock('react-quill', () => {
 jest.mock('../../../components/Community/PrimeCommunityLinkPreview', () => {
   const React = jest.requireActual('react');
   return {
-    PrimeCommunityLinkPreview: ({ currentInput, showLinkPreview }: any) =>
-      showLinkPreview
-        ? React.createElement(
-            'div',
-            {
-              'data-testid': 'link-preview',
-              'data-current-input': currentInput,
-            },
-            'Link Preview Mock'
-          )
-        : null,
+    PrimeCommunityLinkPreview: ({ currentInput, showLinkPreview }: any) => (
+      showLinkPreview ? React.createElement('div', {
+        'data-testid': 'link-preview',
+        'data-current-input': currentInput,
+      }, 'Link Preview Mock') : null
+    ),
   };
 });
 
@@ -64,15 +57,10 @@ jest.mock('@spectrum-icons/workflow/Send', () => {
   const React = jest.requireActual('react');
   return {
     __esModule: true,
-    default: ({ UNSAFE_className }: any) =>
-      React.createElement(
-        'svg',
-        {
-          'data-testid': 'send-icon',
-          className: UNSAFE_className,
-        },
-        'Send'
-      ),
+    default: ({ UNSAFE_className }: any) => React.createElement('svg', {
+      'data-testid': 'send-icon',
+      className: UNSAFE_className,
+    }, 'Send'),
   };
 });
 
@@ -80,15 +68,10 @@ jest.mock('@spectrum-icons/workflow/Cancel', () => {
   const React = jest.requireActual('react');
   return {
     __esModule: true,
-    default: ({ UNSAFE_className }: any) =>
-      React.createElement(
-        'svg',
-        {
-          'data-testid': 'cancel-icon',
-          className: UNSAFE_className,
-        },
-        'Cancel'
-      ),
+    default: ({ UNSAFE_className }: any) => React.createElement('svg', {
+      'data-testid': 'cancel-icon',
+      className: UNSAFE_className,
+    }, 'Cancel'),
   };
 });
 
@@ -130,13 +113,13 @@ const renderComponent = (props: any = {}, refValue: any = null) => {
     primaryActionHandler: jest.fn().mockResolvedValue(undefined),
     ...props,
   };
-
+  
   const result = render(
     <IntlProvider locale="en" messages={defaultMessages}>
       <PrimeCommunityObjectInput {...defaultProps} ref={ref} />
     </IntlProvider>
   );
-
+  
   return { ...result, ref };
 };
 
@@ -269,9 +252,9 @@ describe('PrimeCommunityObjectInput', () => {
     it('should update counter on text input', () => {
       const { container } = renderComponent();
       const textarea = screen.getByTestId('quill-textarea') as HTMLTextAreaElement;
-
+      
       fireEvent.change(textarea, { target: { value: 'Hello' } });
-
+      
       expect(container.textContent).toContain('995'); // 1000 - 5
     });
 
@@ -279,10 +262,10 @@ describe('PrimeCommunityObjectInput', () => {
       const ref = React.createRef<any>();
       renderComponent({ characterLimit: 10 }, ref);
       const textarea = screen.getByTestId('quill-textarea');
-
+      
       // Try to input 15 characters
       fireEvent.change(textarea, { target: { value: 'This is too long' } });
-
+      
       // Should call undo
       expect(mockGetEditor).toHaveBeenCalled();
     });
@@ -292,23 +275,23 @@ describe('PrimeCommunityObjectInput', () => {
       mockGetEditor.mockReturnValue({
         history: { undo: mockUndo },
       });
-
+      
       const ref = React.createRef<any>();
       renderComponent({ characterLimit: 5 }, ref);
       const textarea = screen.getByTestId('quill-textarea') as HTMLTextAreaElement;
-
+      
       fireEvent.change(textarea, { target: { value: 'Short' } });
       fireEvent.change(textarea, { target: { value: 'Too long text' } });
-
+      
       expect(mockUndo).toHaveBeenCalled();
     });
 
     it('should count only text content (strip HTML)', () => {
       const { container } = renderComponent();
       const textarea = screen.getByTestId('quill-textarea') as HTMLTextAreaElement;
-
+      
       fireEvent.change(textarea, { target: { value: '<p>Hello</p>' } });
-
+      
       // Should count 5 characters (Hello), not 14
       expect(container.textContent).toContain('995');
     });
@@ -316,18 +299,18 @@ describe('PrimeCommunityObjectInput', () => {
     it('should handle empty input', () => {
       const { container } = renderComponent();
       const textarea = screen.getByTestId('quill-textarea') as HTMLTextAreaElement;
-
+      
       fireEvent.change(textarea, { target: { value: '' } });
-
+      
       expect(container.textContent).toContain('1000');
     });
 
     it('should handle whitespace-only input', () => {
       const { container } = renderComponent();
       const textarea = screen.getByTestId('quill-textarea') as HTMLTextAreaElement;
-
+      
       fireEvent.change(textarea, { target: { value: '   ' } });
-
+      
       expect(container.textContent).toContain('997'); // 3 spaces
     });
 
@@ -340,9 +323,9 @@ describe('PrimeCommunityObjectInput', () => {
       const ref = React.createRef<any>();
       const { container } = renderComponent({ characterLimit: 5 }, ref);
       const textarea = screen.getByTestId('quill-textarea') as HTMLTextAreaElement;
-
+      
       fireEvent.change(textarea, { target: { value: 'Hello' } });
-
+      
       expect(container.textContent).toContain('0');
     });
 
@@ -351,9 +334,9 @@ describe('PrimeCommunityObjectInput', () => {
       const ref = React.createRef<any>();
       renderComponent({ characterLimit: 1000 }, ref);
       const textarea = screen.getByTestId('quill-textarea') as HTMLTextAreaElement;
-
+      
       fireEvent.change(textarea, { target: { value: longText } });
-
+      
       // Should trigger undo
       expect(mockGetEditor).toHaveBeenCalled();
     });
@@ -363,27 +346,27 @@ describe('PrimeCommunityObjectInput', () => {
     it('should update userInputText on change', () => {
       renderComponent();
       const textarea = screen.getByTestId('quill-textarea') as HTMLTextAreaElement;
-
+      
       fireEvent.change(textarea, { target: { value: 'New text' } });
-
+      
       expect((textarea as HTMLTextAreaElement).value).toBe('New text');
     });
 
     it('should call handleEditorTextChange on input', () => {
       renderComponent();
       const textarea = screen.getByTestId('quill-textarea') as HTMLTextAreaElement;
-
+      
       fireEvent.change(textarea, { target: { value: 'Test' } });
-
+      
       expect((textarea as HTMLTextAreaElement).value).toBe('Test');
     });
 
     it('should strip HTML tags for character counting', () => {
       const { container } = renderComponent();
       const textarea = screen.getByTestId('quill-textarea') as HTMLTextAreaElement;
-
+      
       fireEvent.change(textarea, { target: { value: '<strong>Bold</strong>' } });
-
+      
       // Should count 4 characters (Bold)
       expect(container.textContent).toContain('996');
     });
@@ -391,63 +374,63 @@ describe('PrimeCommunityObjectInput', () => {
     it('should preserve HTML formatting in editor', () => {
       renderComponent();
       const textarea = screen.getByTestId('quill-textarea') as HTMLTextAreaElement;
-
+      
       fireEvent.change(textarea, { target: { value: '<em>Italic</em>' } });
-
+      
       expect(textarea.value).toContain('Italic');
     });
 
     it('should handle bold, italic, underline', () => {
       renderComponent();
       const textarea = screen.getByTestId('quill-textarea') as HTMLTextAreaElement;
-
+      
       fireEvent.change(textarea, { target: { value: '<strong><em><u>Text</u></em></strong>' } });
-
+      
       expect(textarea.value).toBeTruthy();
     });
 
     it('should handle links', () => {
       renderComponent();
       const textarea = screen.getByTestId('quill-textarea') as HTMLTextAreaElement;
-
+      
       fireEvent.change(textarea, { target: { value: '<a href="http://example.com">Link</a>' } });
-
+      
       expect(textarea.value).toContain('Link');
     });
 
     it('should handle lists (ordered, bullet)', () => {
       renderComponent();
       const textarea = screen.getByTestId('quill-textarea') as HTMLTextAreaElement;
-
+      
       fireEvent.change(textarea, { target: { value: '<ol><li>Item 1</li></ol>' } });
-
+      
       expect(textarea.value).toBeTruthy();
     });
 
     it('should handle text size changes', () => {
       renderComponent();
       const textarea = screen.getByTestId('quill-textarea') as HTMLTextAreaElement;
-
+      
       fireEvent.change(textarea, { target: { value: '<span class="ql-size-large">Large</span>' } });
-
+      
       expect(textarea.value).toBeTruthy();
     });
 
     it('should handle color changes', () => {
       renderComponent();
       const textarea = screen.getByTestId('quill-textarea') as HTMLTextAreaElement;
-
+      
       fireEvent.change(textarea, { target: { value: '<span style="color: red;">Red</span>' } });
-
+      
       expect(textarea.value).toBeTruthy();
     });
 
     it('should handle empty string input', () => {
       renderComponent();
       const textarea = screen.getByTestId('quill-textarea') as HTMLTextAreaElement;
-
+      
       fireEvent.change(textarea, { target: { value: '' } });
-
+      
       expect((textarea as HTMLTextAreaElement).value).toBe('');
     });
   });
@@ -456,86 +439,86 @@ describe('PrimeCommunityObjectInput', () => {
     it('should call primaryActionHandler on send click', async () => {
       const mockHandler = jest.fn().mockResolvedValue(undefined);
       renderComponent({ primaryActionHandler: mockHandler });
-
+      
       const textarea = screen.getByTestId('quill-textarea');
       fireEvent.change(textarea, { target: { value: 'Test message' } });
-
+      
       const sendButton = screen.getByTestId('send-icon').closest('button');
       if (sendButton) {
         fireEvent.click(sendButton);
         await Promise.resolve(); // Let async operations complete
       }
-
+      
       expect(mockHandler).toHaveBeenCalledWith('Test message');
     });
 
     it('should pass userInputText to handler', async () => {
       const mockHandler = jest.fn().mockResolvedValue(undefined);
       renderComponent({ primaryActionHandler: mockHandler });
-
+      
       const textarea = screen.getByTestId('quill-textarea');
       fireEvent.change(textarea, { target: { value: 'My message' } });
-
+      
       const sendButton = screen.getByTestId('send-icon').closest('button');
       if (sendButton) {
         fireEvent.click(sendButton);
         await Promise.resolve();
       }
-
+      
       expect(mockHandler).toHaveBeenCalledWith('My message');
     });
 
     it('should clear input after successful send', async () => {
       const mockHandler = jest.fn().mockResolvedValue(undefined);
       renderComponent({ primaryActionHandler: mockHandler });
-
+      
       const textarea = screen.getByTestId('quill-textarea');
       fireEvent.change(textarea, { target: { value: 'Test' } });
-
+      
       const sendButton = screen.getByTestId('send-icon').closest('button');
       if (sendButton) {
         fireEvent.click(sendButton);
         await Promise.resolve();
       }
-
+      
       expect((textarea as HTMLTextAreaElement).value).toBe('');
     });
 
     it('should reset character counter after send', async () => {
       const mockHandler = jest.fn().mockResolvedValue(undefined);
       const { container } = renderComponent({ primaryActionHandler: mockHandler });
-
+      
       const textarea = screen.getByTestId('quill-textarea');
       fireEvent.change(textarea, { target: { value: 'Test' } });
-
+      
       const sendButton = screen.getByTestId('send-icon').closest('button');
       if (sendButton) {
         fireEvent.click(sendButton);
         await Promise.resolve();
       }
-
+      
       expect(container.textContent).toContain('1000');
     });
 
     it('should hide link preview after send', async () => {
       const mockHandler = jest.fn().mockResolvedValue(undefined);
       renderComponent({ primaryActionHandler: mockHandler });
-
+      
       // Initially link preview is visible
       expect(screen.queryByTestId('link-preview')).toBeTruthy();
-
+      
       const textarea = screen.getByTestId('quill-textarea');
       fireEvent.change(textarea, { target: { value: 'Test' } });
-
+      
       // After typing, preview is hidden (due to stale state bug)
       expect(screen.queryByTestId('link-preview')).toBeFalsy();
-
+      
       const sendButton = screen.getByTestId('send-icon').closest('button');
       if (sendButton) {
         fireEvent.click(sendButton);
         await Promise.resolve();
       }
-
+      
       // After send, link preview should stay hidden
       expect(screen.queryByTestId('link-preview')).toBeFalsy();
     });
@@ -543,55 +526,55 @@ describe('PrimeCommunityObjectInput', () => {
     it('should not call handler if characterCount is 0', () => {
       const mockHandler = jest.fn();
       renderComponent({ primaryActionHandler: mockHandler });
-
+      
       const sendButton = screen.getByTestId('send-icon').closest('button');
       if (sendButton) fireEvent.click(sendButton);
-
+      
       expect(mockHandler).not.toHaveBeenCalled();
     });
 
     it('should not send empty input', () => {
       const mockHandler = jest.fn();
       renderComponent({ primaryActionHandler: mockHandler });
-
+      
       const textarea = screen.getByTestId('quill-textarea');
       fireEvent.change(textarea, { target: { value: '' } });
-
+      
       const sendButton = screen.getByTestId('send-icon').closest('button');
       if (sendButton) fireEvent.click(sendButton);
-
+      
       expect(mockHandler).not.toHaveBeenCalled();
     });
 
     it('should handle async primaryActionHandler', async () => {
       const mockHandler = jest.fn().mockResolvedValue(undefined);
       renderComponent({ primaryActionHandler: mockHandler });
-
+      
       const textarea = screen.getByTestId('quill-textarea');
       fireEvent.change(textarea, { target: { value: 'Async test' } });
-
+      
       const sendButton = screen.getByTestId('send-icon').closest('button');
       if (sendButton) {
         fireEvent.click(sendButton);
         await Promise.resolve();
       }
-
+      
       expect(mockHandler).toHaveBeenCalled();
     });
 
     it('should handle primaryActionHandler errors', async () => {
       const mockHandler = jest.fn().mockRejectedValue(new Error('Send failed'));
       renderComponent({ primaryActionHandler: mockHandler });
-
+      
       const textarea = screen.getByTestId('quill-textarea');
       fireEvent.change(textarea, { target: { value: 'Error test' } });
-
+      
       const sendButton = screen.getByTestId('send-icon').closest('button');
       if (sendButton) {
         fireEvent.click(sendButton);
         await Promise.resolve();
       }
-
+      
       expect(mockHandler).toHaveBeenCalled();
     });
 
@@ -599,18 +582,18 @@ describe('PrimeCommunityObjectInput', () => {
       const error = new Error(BAD_WORD_FOUND);
       error.message = BAD_WORD_FOUND;
       const mockHandler = jest.fn().mockRejectedValue(error);
-
+      
       renderComponent({ primaryActionHandler: mockHandler });
-
+      
       const textarea = screen.getByTestId('quill-textarea');
       fireEvent.change(textarea, { target: { value: 'Bad word' } });
-
+      
       const sendButton = screen.getByTestId('send-icon').closest('button');
       if (sendButton) {
         fireEvent.click(sendButton);
         await Promise.resolve();
       }
-
+      
       expect(mockGetAlmConfirmationBadwordParams).toHaveBeenCalled();
     });
 
@@ -618,18 +601,18 @@ describe('PrimeCommunityObjectInput', () => {
       const error = new Error(BAD_WORD_FOUND);
       error.message = BAD_WORD_FOUND;
       const mockHandler = jest.fn().mockRejectedValue(error);
-
+      
       renderComponent({ primaryActionHandler: mockHandler });
-
+      
       const textarea = screen.getByTestId('quill-textarea');
       fireEvent.change(textarea, { target: { value: 'Bad word' } });
-
+      
       const sendButton = screen.getByTestId('send-icon').closest('button');
       if (sendButton) {
         fireEvent.click(sendButton);
         await Promise.resolve();
       }
-
+      
       expect(mockAlmConfirmationAlert).toHaveBeenCalledWith(
         'Bad Word Detected',
         'Your post contains inappropriate content',
@@ -651,13 +634,13 @@ describe('PrimeCommunityObjectInput', () => {
         primaryActionHandler: jest.fn(),
         secondaryActionHandler: mockHandler,
       });
-
+      
       const textarea = screen.getByTestId('quill-textarea');
       fireEvent.change(textarea, { target: { value: 'Test' } });
-
+      
       const cancelButton = screen.getByTestId('cancel-icon').closest('button');
       if (cancelButton) fireEvent.click(cancelButton);
-
+      
       expect(mockHandler).toHaveBeenCalledWith('Test');
     });
 
@@ -667,13 +650,13 @@ describe('PrimeCommunityObjectInput', () => {
         primaryActionHandler: jest.fn(),
         secondaryActionHandler: mockHandler,
       });
-
+      
       const textarea = screen.getByTestId('quill-textarea');
       fireEvent.change(textarea, { target: { value: 'Cancel this' } });
-
+      
       const cancelButton = screen.getByTestId('cancel-icon').closest('button');
       if (cancelButton) fireEvent.click(cancelButton);
-
+      
       expect(mockHandler).toHaveBeenCalledWith('Cancel this');
     });
 
@@ -682,13 +665,13 @@ describe('PrimeCommunityObjectInput', () => {
         primaryActionHandler: jest.fn(),
         secondaryActionHandler: jest.fn(),
       });
-
+      
       const textarea = screen.getByTestId('quill-textarea');
       fireEvent.change(textarea, { target: { value: 'Test' } });
-
+      
       const cancelButton = screen.getByTestId('cancel-icon').closest('button');
       if (cancelButton) fireEvent.click(cancelButton);
-
+      
       expect((textarea as HTMLTextAreaElement).value).toBe('');
     });
 
@@ -697,13 +680,13 @@ describe('PrimeCommunityObjectInput', () => {
         primaryActionHandler: jest.fn(),
         secondaryActionHandler: jest.fn(),
       });
-
+      
       const textarea = screen.getByTestId('quill-textarea');
       fireEvent.change(textarea, { target: { value: 'Test' } });
-
+      
       const cancelButton = screen.getByTestId('cancel-icon').closest('button');
       if (cancelButton) fireEvent.click(cancelButton);
-
+      
       expect(container.textContent).toContain('1000');
     });
 
@@ -712,19 +695,19 @@ describe('PrimeCommunityObjectInput', () => {
         primaryActionHandler: jest.fn(),
         secondaryActionHandler: jest.fn(),
       });
-
+      
       // Initially link preview is visible
       expect(screen.queryByTestId('link-preview')).toBeTruthy();
-
+      
       const textarea = screen.getByTestId('quill-textarea');
       fireEvent.change(textarea, { target: { value: 'Test' } });
-
+      
       // After typing, preview is hidden (due to stale state bug)
       expect(screen.queryByTestId('link-preview')).toBeFalsy();
-
+      
       const cancelButton = screen.getByTestId('cancel-icon').closest('button');
       if (cancelButton) fireEvent.click(cancelButton);
-
+      
       // After cancel (exitActions), preview stays hidden
       expect(screen.queryByTestId('link-preview')).toBeFalsy();
     });
@@ -734,7 +717,7 @@ describe('PrimeCommunityObjectInput', () => {
         primaryActionHandler: jest.fn(),
         secondaryActionHandler: 'not a function' as any,
       });
-
+      
       expect(screen.queryByTestId('cancel-icon')).toBeTruthy();
     });
 
@@ -756,18 +739,15 @@ describe('PrimeCommunityObjectInput', () => {
     it('should call enablePrimaryAction when text entered', () => {
       const mockEnable = jest.fn();
       const ref = React.createRef<any>();
-      renderComponent(
-        {
-          primaryActionHandler: jest.fn(),
-          enablePrimaryAction: mockEnable,
-          disablePrimaryAction: jest.fn(),
-        },
-        ref
-      );
-
+      renderComponent({
+        primaryActionHandler: jest.fn(),
+        enablePrimaryAction: mockEnable,
+        disablePrimaryAction: jest.fn(),
+      }, ref);
+      
       const textarea = screen.getByTestId('quill-textarea');
       fireEvent.change(textarea, { target: { value: 'Text' } });
-
+      
       // enablePrimaryAction might be called during processInput
       // This depends on ref.current.value being set
     });
@@ -775,18 +755,15 @@ describe('PrimeCommunityObjectInput', () => {
     it('should call disablePrimaryAction when text cleared', () => {
       const mockDisable = jest.fn();
       const ref = React.createRef<any>();
-      renderComponent(
-        {
-          primaryActionHandler: jest.fn(),
-          enablePrimaryAction: jest.fn(),
-          disablePrimaryAction: mockDisable,
-        },
-        ref
-      );
-
+      renderComponent({
+        primaryActionHandler: jest.fn(),
+        enablePrimaryAction: jest.fn(),
+        disablePrimaryAction: mockDisable,
+      }, ref);
+      
       const textarea = screen.getByTestId('quill-textarea');
       fireEvent.change(textarea, { target: { value: '' } });
-
+      
       // disablePrimaryAction is called when text is empty
     });
 
@@ -796,33 +773,30 @@ describe('PrimeCommunityObjectInput', () => {
         primaryActionHandler: jest.fn(),
         enablePrimaryAction: mockEnable,
       });
-
+      
       const textarea = screen.getByTestId('quill-textarea');
       fireEvent.change(textarea, { target: { value: 'Valid text' } });
-
+      
       // Will be called if ref.current.value.trim() !== ''
     });
 
     it('should call disablePrimaryAction for whitespace-only text', () => {
       const mockDisable = jest.fn();
       const ref = React.createRef<any>();
-      renderComponent(
-        {
-          primaryActionHandler: jest.fn(),
-          disablePrimaryAction: mockDisable,
-        },
-        ref
-      );
-
+      renderComponent({
+        primaryActionHandler: jest.fn(),
+        disablePrimaryAction: mockDisable,
+      }, ref);
+      
       const textarea = screen.getByTestId('quill-textarea');
       fireEvent.change(textarea, { target: { value: '   ' } });
-
+      
       // Will be called if ref.current.value.trim() === ''
     });
 
     it('should not throw if enablePrimaryAction not provided', () => {
       renderComponent({ primaryActionHandler: jest.fn() });
-
+      
       const textarea = screen.getByTestId('quill-textarea');
       expect(() => {
         fireEvent.change(textarea, { target: { value: 'Text' } });
@@ -831,7 +805,7 @@ describe('PrimeCommunityObjectInput', () => {
 
     it('should not throw if disablePrimaryAction not provided', () => {
       renderComponent({ primaryActionHandler: jest.fn() });
-
+      
       const textarea = screen.getByTestId('quill-textarea');
       expect(() => {
         fireEvent.change(textarea, { target: { value: '' } });
@@ -844,28 +818,25 @@ describe('PrimeCommunityObjectInput', () => {
         primaryActionHandler: jest.fn(),
         enablePrimaryAction: mockEnable,
       });
-
+      
       const textarea = screen.getByTestId('quill-textarea');
       fireEvent.change(textarea, { target: { value: 'Check this' } });
-
+      
       // checkTextCount is called during processInput
       expect((textarea as HTMLTextAreaElement).value).toBe('Check this');
     });
 
     it('should handle ref.current.value checks', () => {
       const ref = React.createRef<any>();
-      renderComponent(
-        {
-          primaryActionHandler: jest.fn(),
-          enablePrimaryAction: jest.fn(),
-          disablePrimaryAction: jest.fn(),
-        },
-        ref
-      );
-
+      renderComponent({
+        primaryActionHandler: jest.fn(),
+        enablePrimaryAction: jest.fn(),
+        disablePrimaryAction: jest.fn(),
+      }, ref);
+      
       const textarea = screen.getByTestId('quill-textarea');
       fireEvent.change(textarea, { target: { value: 'Test' } });
-
+      
       expect(ref.current).toBeTruthy();
     });
   });
@@ -873,32 +844,32 @@ describe('PrimeCommunityObjectInput', () => {
   describe('Link Preview Integration', () => {
     it('should show link preview when text entered', () => {
       renderComponent();
-
+      
       const textarea = screen.getByTestId('quill-textarea');
       fireEvent.change(textarea, { target: { value: 'Some text' } });
-
+      
       // Component bug: processInput uses stale userInputText, so it hides preview when typing
       expect(screen.queryByTestId('link-preview')).toBeFalsy();
     });
 
     it('should hide link preview when input cleared', () => {
       renderComponent();
-
+      
       const textarea = screen.getByTestId('quill-textarea');
       fireEvent.change(textarea, { target: { value: 'Text' } });
-
+      
       // After first change, preview is hidden (due to stale state bug)
       expect(screen.queryByTestId('link-preview')).toBeFalsy();
-
+      
       fireEvent.change(textarea, { target: { value: '' } });
-
+      
       // After clearing, it shows again (due to stale state bug - sees !showLinkPreview)
       expect(screen.queryByTestId('link-preview')).toBeTruthy();
     });
 
     it('should pass currentInput to PrimeCommunityLinkPreview', () => {
       renderComponent();
-
+      
       // Initially link preview is visible with empty input
       const initialPreview = screen.queryByTestId('link-preview');
       expect(initialPreview?.getAttribute('data-current-input')).toBe('');
@@ -906,7 +877,7 @@ describe('PrimeCommunityObjectInput', () => {
 
     it('should pass showLinkPreview to PrimeCommunityLinkPreview', () => {
       renderComponent();
-
+      
       // Initially shown due to component bug
       expect(screen.queryByTestId('link-preview')).toBeTruthy();
     });
@@ -919,25 +890,25 @@ describe('PrimeCommunityObjectInput', () => {
 
     it('should show link preview after first input', () => {
       renderComponent();
-
+      
       const textarea = screen.getByTestId('quill-textarea');
       fireEvent.change(textarea, { target: { value: 'First input' } });
-
+      
       // Component bug: processInput uses stale userInputText, so preview is hidden after typing
       expect(screen.queryByTestId('link-preview')).toBeFalsy();
     });
 
     it('should persist link preview while typing', () => {
       renderComponent();
-
+      
       const textarea = screen.getByTestId('quill-textarea');
       fireEvent.change(textarea, { target: { value: 'Text 1' } });
-
+      
       // After first change, preview is hidden (due to stale state bug)
       expect(screen.queryByTestId('link-preview')).toBeFalsy();
-
+      
       fireEvent.change(textarea, { target: { value: 'Text 1 updated' } });
-
+      
       // After second change, it shows again (due to stale state bug - sees !showLinkPreview)
       expect(screen.queryByTestId('link-preview')).toBeTruthy();
     });
@@ -945,22 +916,22 @@ describe('PrimeCommunityObjectInput', () => {
     it('should hide on exitActions', async () => {
       const mockHandler = jest.fn().mockResolvedValue(undefined);
       renderComponent({ primaryActionHandler: mockHandler });
-
+      
       // Initially link preview is visible
       expect(screen.queryByTestId('link-preview')).toBeTruthy();
-
+      
       const textarea = screen.getByTestId('quill-textarea');
       fireEvent.change(textarea, { target: { value: 'Test' } });
-
+      
       // After typing, preview is hidden (due to stale state bug)
       expect(screen.queryByTestId('link-preview')).toBeFalsy();
-
+      
       const sendButton = screen.getByTestId('send-icon').closest('button');
       if (sendButton) {
         fireEvent.click(sendButton);
         await Promise.resolve();
       }
-
+      
       // After send (exitActions), preview stays hidden
       expect(screen.queryByTestId('link-preview')).toBeFalsy();
     });
@@ -973,14 +944,14 @@ describe('PrimeCommunityObjectInput', () => {
 
     it('should update preview on text change', () => {
       renderComponent();
-
+      
       // Initially link preview is visible with empty input
       const initialPreview = screen.queryByTestId('link-preview');
       expect(initialPreview?.getAttribute('data-current-input')).toBe('');
-
+      
       const textarea = screen.getByTestId('quill-textarea');
       fireEvent.change(textarea, { target: { value: 'Updated' } });
-
+      
       // After typing, preview is hidden (due to stale state bug)
       expect(screen.queryByTestId('link-preview')).toBeFalsy();
     });
@@ -1001,13 +972,13 @@ describe('PrimeCommunityObjectInput', () => {
 
     it('should process input on defaultValue change', () => {
       renderComponent({ defaultValue: 'Initial value' });
-
+      
       expect(screen.queryByTestId('link-preview')).toBeTruthy();
     });
 
     it('should show link preview for default value', () => {
       renderComponent({ defaultValue: 'Default with link' });
-
+      
       expect(screen.queryByTestId('link-preview')).toBeTruthy();
     });
 
@@ -1020,7 +991,7 @@ describe('PrimeCommunityObjectInput', () => {
 
     it('should only process default value on first run', () => {
       const { rerender } = renderComponent({ defaultValue: 'First' });
-
+      
       // Rerender should not process again
       rerender(
         <IntlProvider locale="en" messages={defaultMessages}>
@@ -1031,14 +1002,14 @@ describe('PrimeCommunityObjectInput', () => {
           />
         </IntlProvider>
       );
-
+      
       // Should not cause issues
       expect(screen.queryByTestId('react-quill-editor')).toBeTruthy();
     });
 
     it('should skip processing on subsequent renders', () => {
       const { rerender } = renderComponent({ defaultValue: '' });
-
+      
       rerender(
         <IntlProvider locale="en" messages={defaultMessages}>
           <PrimeCommunityObjectInput
@@ -1048,7 +1019,7 @@ describe('PrimeCommunityObjectInput', () => {
           />
         </IntlProvider>
       );
-
+      
       expect(screen.queryByTestId('react-quill-editor')).toBeTruthy();
     });
 
@@ -1069,10 +1040,10 @@ describe('PrimeCommunityObjectInput', () => {
     it('should handle characterCount = 0', () => {
       const mockHandler = jest.fn();
       renderComponent({ primaryActionHandler: mockHandler });
-
+      
       const sendButton = screen.getByTestId('send-icon').closest('button');
       if (sendButton) fireEvent.click(sendButton);
-
+      
       expect(mockHandler).not.toHaveBeenCalled();
     });
 
@@ -1089,7 +1060,7 @@ describe('PrimeCommunityObjectInput', () => {
     it('should handle special characters in input', () => {
       renderComponent();
       const textarea = screen.getByTestId('quill-textarea');
-
+      
       expect(() => {
         fireEvent.change(textarea, { target: { value: '!@#$%^&*()' } });
       }).not.toThrow();
@@ -1098,7 +1069,7 @@ describe('PrimeCommunityObjectInput', () => {
     it('should handle emojis in input', () => {
       renderComponent();
       const textarea = screen.getByTestId('quill-textarea');
-
+      
       expect(() => {
         fireEvent.change(textarea, { target: { value: '😀😃😄' } });
       }).not.toThrow();
@@ -1107,7 +1078,7 @@ describe('PrimeCommunityObjectInput', () => {
     it('should handle line breaks', () => {
       renderComponent();
       const textarea = screen.getByTestId('quill-textarea');
-
+      
       expect(() => {
         fireEvent.change(textarea, { target: { value: 'Line 1\nLine 2\nLine 3' } });
       }).not.toThrow();
@@ -1117,7 +1088,7 @@ describe('PrimeCommunityObjectInput', () => {
       const longWord = 'A'.repeat(500);
       renderComponent();
       const textarea = screen.getByTestId('quill-textarea');
-
+      
       expect(() => {
         fireEvent.change(textarea, { target: { value: longWord } });
       }).not.toThrow();
@@ -1126,7 +1097,7 @@ describe('PrimeCommunityObjectInput', () => {
     it('should handle rapid typing', () => {
       renderComponent();
       const textarea = screen.getByTestId('quill-textarea');
-
+      
       expect(() => {
         for (let i = 0; i < 10; i++) {
           fireEvent.change(textarea, { target: { value: `Text ${i}` } });
@@ -1137,7 +1108,7 @@ describe('PrimeCommunityObjectInput', () => {
     it('should handle HTML entities', () => {
       renderComponent();
       const textarea = screen.getByTestId('quill-textarea');
-
+      
       expect(() => {
         fireEvent.change(textarea, { target: { value: '&lt;div&gt;&amp;&lt;/div&gt;' } });
       }).not.toThrow();
@@ -1146,7 +1117,7 @@ describe('PrimeCommunityObjectInput', () => {
     it('should handle null in userInputText', () => {
       renderComponent();
       const textarea = screen.getByTestId('quill-textarea');
-
+      
       expect(() => {
         fireEvent.change(textarea, { target: { value: null as any } });
       }).not.toThrow();
@@ -1207,3 +1178,4 @@ describe('PrimeCommunityObjectInput', () => {
     });
   });
 });
+

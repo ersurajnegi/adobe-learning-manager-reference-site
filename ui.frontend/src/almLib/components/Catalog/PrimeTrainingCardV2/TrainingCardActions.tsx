@@ -74,7 +74,9 @@ export const TrainingCardActions: React.FC<TrainingCardActionsProps> = ({
             className={styles.actionButton}
             onClick={onActionClick}
             data-automationid={
-              widget?.type === WidgetTypeNew.MYLEARNING ? `${name}-${CONTINUE}` : `${name}-${VIEW}`
+              widget?.type === WidgetTypeNew.MYLEARNING
+                ? `${name}-${CONTINUE}`
+                : `${name}-${VIEW}`
             }
             id={actionButtonId}
             aria-label={`${actionText} ${trainingTypeLabel} ${name}`}
@@ -127,7 +129,11 @@ export const TrainingCardActions: React.FC<TrainingCardActionsProps> = ({
               </button>
             )}
             {isTrainingDownloadable && (
-              <button title={downloadLabel} onClick={onDownload} className={styles.extraActions}>
+              <button
+                title={downloadLabel}
+                onClick={onDownload}
+                className={styles.extraActions}
+              >
                 {DOWNLOAD_ICON_ROUNDED()}
                 <span className={styles.extraActionsText}>
                   {GetTranslation('alm.text.download')}
@@ -149,3 +155,4 @@ export const TrainingCardActions: React.FC<TrainingCardActionsProps> = ({
 };
 
 export default TrainingCardActions;
+

@@ -131,18 +131,18 @@ describe('PrimeCommunityBoardFilters', () => {
     it('should call skillFilterChangeHandler when skill clicked', () => {
       renderComponent();
       const button = screen.getByText('Python');
-
+      
       fireEvent.click(button);
-
+      
       expect(mockSkillFilterChangeHandler).toHaveBeenCalledWith('Python');
     });
 
     it('should update selected skill on click', () => {
       const { rerender } = renderComponent();
       const button = screen.getByText('Python');
-
+      
       fireEvent.click(button);
-
+      
       // After state update, the component should reflect the change
       expect(mockSkillFilterChangeHandler).toHaveBeenCalledWith('Python');
     });
@@ -185,9 +185,9 @@ describe('PrimeCommunityBoardFilters', () => {
     it('should call sortFilterChangeHandler with correct value for Date Created', () => {
       renderComponent();
       const button = screen.getByText('Date Created');
-
+      
       fireEvent.click(button);
-
+      
       expect(mockSortFilterChangeHandler).toHaveBeenCalledWith('-dateCreated');
     });
 
@@ -195,27 +195,27 @@ describe('PrimeCommunityBoardFilters', () => {
       renderComponent();
       const buttons = screen.getAllByText('Date Updated');
       const button = buttons[buttons.length - 1]; // Get the last one (in option list)
-
+      
       fireEvent.click(button);
-
+      
       expect(mockSortFilterChangeHandler).toHaveBeenCalledWith('-dateUpdated');
     });
 
     it('should call sortFilterChangeHandler with correct value for Name', () => {
       renderComponent();
       const button = screen.getByText('Name');
-
+      
       fireEvent.click(button);
-
+      
       expect(mockSortFilterChangeHandler).toHaveBeenCalledWith('name');
     });
 
     it('should update selected sort option on click', () => {
       renderComponent();
       const button = screen.getByText('Name');
-
+      
       fireEvent.click(button);
-
+      
       expect(mockSortFilterChangeHandler).toHaveBeenCalledWith('name');
     });
   });
@@ -224,14 +224,14 @@ describe('PrimeCommunityBoardFilters', () => {
     it('should handle missing skillFilterChangeHandler', () => {
       renderComponent({ skillFilterChangeHandler: undefined });
       const button = screen.getByText('Python');
-
+      
       expect(() => fireEvent.click(button)).not.toThrow();
     });
 
     it('should handle missing sortFilterChangeHandler', () => {
       renderComponent({ sortFilterChangeHandler: undefined });
       const button = screen.getByText('Name');
-
+      
       expect(() => fireEvent.click(button)).not.toThrow();
     });
 
@@ -240,7 +240,7 @@ describe('PrimeCommunityBoardFilters', () => {
         skillFilterChangeHandler: undefined,
         sortFilterChangeHandler: undefined,
       });
-
+      
       expect(container.firstChild).toBeTruthy();
     });
   });
@@ -260,13 +260,13 @@ describe('PrimeCommunityBoardFilters', () => {
 
     it('should maintain separate state for skill and sort', () => {
       renderComponent();
-
+      
       const skillButton = screen.getByText('TypeScript');
       const sortButton = screen.getByText('Name');
-
+      
       fireEvent.click(skillButton);
       fireEvent.click(sortButton);
-
+      
       expect(mockSkillFilterChangeHandler).toHaveBeenCalledWith('TypeScript');
       expect(mockSortFilterChangeHandler).toHaveBeenCalledWith('name');
     });
@@ -276,7 +276,7 @@ describe('PrimeCommunityBoardFilters', () => {
     it('should handle very long skill list', () => {
       const manySkills = Array.from({ length: 50 }, (_, i) => `Skill${i}`).join(',');
       renderComponent({ skills: manySkills });
-
+      
       expect(screen.getByText('Skill0')).toBeTruthy();
       expect(screen.getByText('Skill49')).toBeTruthy();
     });
@@ -308,22 +308,22 @@ describe('PrimeCommunityBoardFilters', () => {
     it('should handle multiple rapid clicks', () => {
       renderComponent();
       const button = screen.getByText('Name');
-
+      
       fireEvent.click(button);
       fireEvent.click(button);
       fireEvent.click(button);
-
+      
       expect(mockSortFilterChangeHandler).toHaveBeenCalledTimes(3);
     });
 
     it('should handle alternating filter changes', () => {
       renderComponent();
-
+      
       fireEvent.click(screen.getByText('Python'));
       fireEvent.click(screen.getByText('Name'));
       fireEvent.click(screen.getByText('React'));
       fireEvent.click(screen.getByText('Date Created'));
-
+      
       expect(mockSkillFilterChangeHandler).toHaveBeenCalledTimes(2);
       expect(mockSortFilterChangeHandler).toHaveBeenCalledTimes(2);
     });
@@ -398,13 +398,16 @@ describe('PrimeCommunityBoardFilters', () => {
 
     it('should not re-process skills on re-render', () => {
       const { rerender } = renderComponent({ skills: 'A,B,C' });
-
+      
       rerender(
         <IntlProvider locale="en" messages={{ 'alm.community.board.sortBy': 'Sort by' }}>
-          <PrimeCommunityBoardFilters {...defaultProps} skills="X,Y,Z" />
+          <PrimeCommunityBoardFilters
+            {...defaultProps}
+            skills="X,Y,Z"
+          />
         </IntlProvider>
       );
-
+      
       // Should still show original skills due to firstRun.current logic
       expect(screen.getByText('A')).toBeTruthy();
     });
@@ -427,3 +430,4 @@ describe('PrimeCommunityBoardFilters', () => {
     });
   });
 });
+

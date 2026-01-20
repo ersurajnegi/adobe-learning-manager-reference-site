@@ -46,17 +46,16 @@ jest.mock('../../../utils/widgets/utils');
 jest.mock('../../../components/CustomPages/ALMLayout/ALMLayout', () => ({
   __esModule: true,
   default: ({ layout }: any) => (
-    <div data-testid="alm-layout">Layout with {layout?.length || 0} rows</div>
+    <div data-testid="alm-layout">
+      Layout with {layout?.length || 0} rows
+    </div>
   ),
 }));
 
-jest.mock(
-  '../../../components/CustomPages/ALMCustomWidgetRenderer/ALMCustomWidgetRenderer',
-  () => ({
-    __esModule: true,
-    default: ({ column }: any) => <div data-testid={`widget-${column.id}`}>Widget</div>,
-  })
-);
+jest.mock('../../../components/CustomPages/ALMCustomWidgetRenderer/ALMCustomWidgetRenderer', () => ({
+  __esModule: true,
+  default: ({ column }: any) => <div data-testid={`widget-${column.id}`}>Widget</div>,
+}));
 
 jest.mock('../../../components/CustomPages/ALMWidgetLoader', () => ({
   ALMWidgetLoader: () => <div data-testid="widget-loader">Loading...</div>,
@@ -104,14 +103,11 @@ const mockSetIsCustomPage = setIsCustomPage as jest.MockedFunction<typeof setIsC
 const mockSetupALMConfigEventListener = setupALMConfigEventListener as jest.MockedFunction<
   typeof setupALMConfigEventListener
 >;
-const mockSetupHTMLWidgetNavigationListener =
-  setupHTMLWidgetNavigationListener as jest.MockedFunction<
-    typeof setupHTMLWidgetNavigationListener
-  >;
-const mockGetALMObject = getALMObject as jest.MockedFunction<typeof getALMObject>;
-const mockSendMessageToParent = SendMessageToParent as jest.MockedFunction<
-  typeof SendMessageToParent
+const mockSetupHTMLWidgetNavigationListener = setupHTMLWidgetNavigationListener as jest.MockedFunction<
+  typeof setupHTMLWidgetNavigationListener
 >;
+const mockGetALMObject = getALMObject as jest.MockedFunction<typeof getALMObject>;
+const mockSendMessageToParent = SendMessageToParent as jest.MockedFunction<typeof SendMessageToParent>;
 const mockGetPrimeEmitEventLinks = GetPrimeEmitEventLinks as jest.MockedFunction<
   typeof GetPrimeEmitEventLinks
 >;
@@ -175,7 +171,7 @@ describe('ALMCustomPage Component', () => {
 
     // Reset SendMessageToParent mock
     mockSendMessageToParent.mockClear();
-    mockGetPrimeEmitEventLinks.mockReturnValue('' as any);
+      mockGetPrimeEmitEventLinks.mockReturnValue('' as any);
   });
 
   // ============================================================================
@@ -274,9 +270,7 @@ describe('ALMCustomPage Component', () => {
     });
 
     it('should display "On" text when inspect mode is enabled', async () => {
-      const { container, rerender } = render(
-        <ALMCustomPage {...defaultProps} disableLinks={true} />
-      );
+      const { container, rerender } = render(<ALMCustomPage {...defaultProps} disableLinks={true} />);
       const toggleSwitch = container.querySelector(
         '[data-testid="inspect-mode-switch"]'
       ) as HTMLInputElement;
@@ -514,3 +508,4 @@ describe('ALMCustomPage Component', () => {
     });
   });
 });
+

@@ -7,13 +7,7 @@ import ALMCustomPicker from '../../../components/Common/ALMCustomPicker/ALMCusto
 const mockOnSelectionChange = jest.fn();
 
 jest.mock('@adobe/react-spectrum', () => ({
-  Picker: ({
-    children,
-    onSelectionChange,
-    'aria-label': ariaLabel,
-    defaultSelectedKey,
-    items,
-  }: any) => {
+  Picker: ({ children, onSelectionChange, 'aria-label': ariaLabel, defaultSelectedKey, items }: any) => {
     mockOnSelectionChange.mockImplementation(onSelectionChange);
     return (
       <div data-testid="custom-picker" aria-label={ariaLabel} data-default-key={defaultSelectedKey}>
@@ -32,8 +26,7 @@ jest.mock('@adobe/react-spectrum', () => ({
 const mockGetTranslationsReplaced = jest.fn();
 
 jest.mock('../../../utils/translationService', () => ({
-  GetTranslationsReplaced: (key: string, replacements: any) =>
-    mockGetTranslationsReplaced(key, replacements),
+  GetTranslationsReplaced: (key: string, replacements: any) => mockGetTranslationsReplaced(key, replacements),
 }));
 
 describe('ALMCustomPicker', () => {
@@ -47,7 +40,7 @@ describe('ALMCustomPicker', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-
+    
     mockGetTranslationsReplaced.mockImplementation((key: string, replacements: any) => {
       if (key === 'alm.sort.selectedOption') {
         return `Selected: ${replacements.selectedOption}`;
@@ -105,8 +98,9 @@ describe('ALMCustomPicker', () => {
       expect(mockGetTranslationsReplaced).toHaveBeenCalled();
       // Verify it was called with correct key and replacement
       const calls = mockGetTranslationsReplaced.mock.calls;
-      const matchingCall = calls.find(
-        call => call[0] === 'alm.sort.selectedOption' && call[1].selectedOption === 'Sort by Name'
+      const matchingCall = calls.find(call => 
+        call[0] === 'alm.sort.selectedOption' && 
+        call[1].selectedOption === 'Sort by Name'
       );
       expect(matchingCall).toBeTruthy();
     });
@@ -121,32 +115,32 @@ describe('ALMCustomPicker', () => {
   describe('Option Selection', () => {
     it('should call onOptionSelected when selection changes', () => {
       renderComponent();
-
+      
       // Simulate selection change
       mockOnSelectionChange('option-2');
-
+      
       expect(mockOnOptionSelected).toHaveBeenCalledWith('option-2');
     });
 
     it('should update aria-label on selection change', () => {
       renderComponent();
-
+      
       // Simulate selection change
       mockOnSelectionChange('option-2');
-
+      
       // Function should update state which triggers rerender
       expect(mockOnOptionSelected).toHaveBeenCalledWith('option-2');
     });
 
     it('should handle multiple selection changes', () => {
       renderComponent();
-
+      
       mockOnSelectionChange('option-2');
       expect(mockOnOptionSelected).toHaveBeenCalledWith('option-2');
-
+      
       mockOnSelectionChange('option-3');
       expect(mockOnOptionSelected).toHaveBeenCalledWith('option-3');
-
+      
       expect(mockOnOptionSelected).toHaveBeenCalledTimes(2);
     });
   });
@@ -161,7 +155,7 @@ describe('ALMCustomPicker', () => {
           defaultSelectedOptionId="single"
         />
       );
-
+      
       const items = screen.getAllByTestId('picker-item');
       expect(items).toHaveLength(1);
     });
@@ -171,7 +165,7 @@ describe('ALMCustomPicker', () => {
         id: `option-${i}`,
         name: `Option ${i}`,
       }));
-
+      
       render(
         <ALMCustomPicker
           options={manyOptions}
@@ -179,7 +173,7 @@ describe('ALMCustomPicker', () => {
           defaultSelectedOptionId="option-0"
         />
       );
-
+      
       const items = screen.getAllByTestId('picker-item');
       expect(items).toHaveLength(20);
     });
@@ -200,7 +194,7 @@ describe('ALMCustomPicker', () => {
           defaultSelectedOptionId=""
         />
       );
-
+      
       expect(container).toBeTruthy();
     });
 
@@ -215,7 +209,7 @@ describe('ALMCustomPicker', () => {
         { id: 'opt-2', name: 'Sort by 0-9' },
         { id: 'opt-3', name: 'Sort by @#$' },
       ];
-
+      
       render(
         <ALMCustomPicker
           options={specialOptions}
@@ -223,7 +217,7 @@ describe('ALMCustomPicker', () => {
           defaultSelectedOptionId="opt-1"
         />
       );
-
+      
       expect(screen.getByText('Sort by A-Z')).toBeTruthy();
       expect(screen.getByText('Sort by 0-9')).toBeTruthy();
       expect(screen.getByText('Sort by @#$')).toBeTruthy();
@@ -231,12 +225,12 @@ describe('ALMCustomPicker', () => {
 
     it('should handle options with very long names', () => {
       const longNameOptions = [
-        {
-          id: 'long-1',
-          name: 'This is a very long option name that might cause display issues in some scenarios',
+        { 
+          id: 'long-1', 
+          name: 'This is a very long option name that might cause display issues in some scenarios' 
         },
       ];
-
+      
       render(
         <ALMCustomPicker
           options={longNameOptions}
@@ -244,7 +238,7 @@ describe('ALMCustomPicker', () => {
           defaultSelectedOptionId="long-1"
         />
       );
-
+      
       expect(screen.getByText(/very long option name/)).toBeTruthy();
     });
 
@@ -253,7 +247,7 @@ describe('ALMCustomPicker', () => {
         { id: 'id-1', name: 'Same Name' },
         { id: 'id-2', name: 'Same Name' },
       ];
-
+      
       render(
         <ALMCustomPicker
           options={duplicateNameOptions}
@@ -261,7 +255,7 @@ describe('ALMCustomPicker', () => {
           defaultSelectedOptionId="id-1"
         />
       );
-
+      
       const options = screen.getAllByText('Same Name');
       expect(options).toHaveLength(2);
     });
@@ -275,20 +269,20 @@ describe('ALMCustomPicker', () => {
 
     it('should call onOptionSelected with correct id', () => {
       renderComponent();
-
+      
       mockOnSelectionChange('option-3');
-
+      
       expect(mockOnOptionSelected).toHaveBeenCalledWith('option-3');
       expect(mockOnOptionSelected).toHaveBeenCalledTimes(1);
     });
 
     it('should handle rapid selection changes', () => {
       renderComponent();
-
+      
       mockOnSelectionChange('option-2');
       mockOnSelectionChange('option-3');
       mockOnSelectionChange('option-1');
-
+      
       expect(mockOnOptionSelected).toHaveBeenCalledTimes(3);
       expect(mockOnOptionSelected).toHaveBeenNthCalledWith(1, 'option-2');
       expect(mockOnOptionSelected).toHaveBeenNthCalledWith(2, 'option-3');
@@ -299,14 +293,14 @@ describe('ALMCustomPicker', () => {
   describe('useEffect Hook', () => {
     it('should update when default option changes', async () => {
       const { rerender } = renderComponent();
-
+      
       const callCountBefore = mockGetTranslationsReplaced.mock.calls.length;
-
+      
       const newOptions = [
         { id: 'new-1', name: 'New Sort by Name' },
         { id: 'new-2', name: 'New Sort by Date' },
       ];
-
+      
       rerender(
         <ALMCustomPicker
           options={newOptions}
@@ -314,7 +308,7 @@ describe('ALMCustomPicker', () => {
           defaultSelectedOptionId="new-1"
         />
       );
-
+      
       // Should call GetTranslationsReplaced again for new option
       expect(mockGetTranslationsReplaced.mock.calls.length).toBeGreaterThan(callCountBefore);
     });
@@ -368,3 +362,4 @@ describe('ALMCustomPicker', () => {
     });
   });
 });
+

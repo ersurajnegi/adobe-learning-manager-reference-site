@@ -11,12 +11,12 @@ governing permissions and limitations under the License.
 */
 /**
  * Test suite for PrimeTrainingCardV2
- *
+ * 
  * This component is 1184 lines with 42 props and extensive dependencies.
  * Testing strategy:
  * 1. Helper functions (55 tests in PrimeTrainingCardV2.helper.spec.ts) - ✅ COMPLETE
  * 2. Component integration tests - Recommended for E2E coverage
- *
+ * 
  * See TEST_SUMMARY.md for detailed testing strategy.
  */
 import { describe, it, expect } from '@jest/globals';
@@ -57,7 +57,7 @@ describe('PrimeTrainingCardV2', () => {
       expect(typeof getEnrolledInstancesCount).toBe('function');
       expect(typeof getAuthorName).toBe('function');
       expect(typeof ratingFormatter).toBe('function');
-
+      
       // Action handlers
       expect(typeof handleRedirectionForLoggedIn).toBe('function');
       expect(typeof handleRedirectionForNonLoggedIn).toBe('function');
@@ -75,3 +75,4 @@ describe('PrimeTrainingCardV2', () => {
     });
   });
 });
+

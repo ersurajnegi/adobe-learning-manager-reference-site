@@ -96,18 +96,18 @@ describe('PrimeCommunityPostFilters', () => {
     it('should map Date Created to -dateCreated', () => {
       renderComponent();
       const dateCreatedOption = screen.getByTestId('option-Date Created');
-
+      
       fireEvent.click(dateCreatedOption);
-
+      
       expect(mockSortFilterChangeHandler).toHaveBeenCalledWith('-dateCreated');
     });
 
     it('should map Date Updated to -dateUpdated', () => {
       renderComponent();
       const dateUpdatedOption = screen.getByTestId('option-Date Updated');
-
+      
       fireEvent.click(dateUpdatedOption);
-
+      
       expect(mockSortFilterChangeHandler).toHaveBeenCalledWith('-dateUpdated');
     });
   });
@@ -116,29 +116,29 @@ describe('PrimeCommunityPostFilters', () => {
     it('should call sortFilterChangeHandler when option is clicked', () => {
       renderComponent();
       const dateUpdatedOption = screen.getByTestId('option-Date Updated');
-
+      
       fireEvent.click(dateUpdatedOption);
-
+      
       expect(mockSortFilterChangeHandler).toHaveBeenCalledTimes(1);
     });
 
     it('should update selected filter state', () => {
       renderComponent();
       const dateUpdatedOption = screen.getByTestId('option-Date Updated');
-
+      
       fireEvent.click(dateUpdatedOption);
-
+      
       expect(screen.getByTestId('selected-option').textContent).toBe('Date Updated');
     });
 
     it('should handle switching between options', () => {
       renderComponent();
-
+      
       // Click Date Updated
       fireEvent.click(screen.getByTestId('option-Date Updated'));
       expect(screen.getByTestId('selected-option').textContent).toBe('Date Updated');
       expect(mockSortFilterChangeHandler).toHaveBeenCalledWith('-dateUpdated');
-
+      
       // Click Date Created
       fireEvent.click(screen.getByTestId('option-Date Created'));
       expect(screen.getByTestId('selected-option').textContent).toBe('Date Created');
@@ -148,11 +148,11 @@ describe('PrimeCommunityPostFilters', () => {
     it('should handle multiple clicks on same option', () => {
       renderComponent();
       const dateUpdatedOption = screen.getByTestId('option-Date Updated');
-
+      
       fireEvent.click(dateUpdatedOption);
       fireEvent.click(dateUpdatedOption);
       fireEvent.click(dateUpdatedOption);
-
+      
       expect(mockSortFilterChangeHandler).toHaveBeenCalledTimes(3);
     });
   });
@@ -160,56 +160,68 @@ describe('PrimeCommunityPostFilters', () => {
   describe('Clear Sort Filter', () => {
     it('should reset to default when clearSortFilter is true', () => {
       const { rerender } = renderComponent({ clearSortFilter: false });
-
+      
       // Change filter
       fireEvent.click(screen.getByTestId('option-Date Updated'));
       expect(screen.getByTestId('selected-option').textContent).toBe('Date Updated');
-
+      
       // Clear filter
       rerender(
         <IntlProvider locale="en" messages={{ 'alm.community.board.sortBy': 'Sort by' }}>
-          <PrimeCommunityPostFilters {...defaultProps} clearSortFilter={true} />
+          <PrimeCommunityPostFilters
+            {...defaultProps}
+            clearSortFilter={true}
+          />
         </IntlProvider>
       );
-
+      
       expect(screen.getByTestId('selected-option').textContent).toBe('Date Created');
     });
 
     it('should not reset when clearSortFilter is false', () => {
       const { rerender } = renderComponent({ clearSortFilter: false });
-
+      
       // Change filter
       fireEvent.click(screen.getByTestId('option-Date Updated'));
       expect(screen.getByTestId('selected-option').textContent).toBe('Date Updated');
-
+      
       // Re-render without clearing
       rerender(
         <IntlProvider locale="en" messages={{ 'alm.community.board.sortBy': 'Sort by' }}>
-          <PrimeCommunityPostFilters {...defaultProps} clearSortFilter={false} />
+          <PrimeCommunityPostFilters
+            {...defaultProps}
+            clearSortFilter={false}
+          />
         </IntlProvider>
       );
-
+      
       expect(screen.getByTestId('selected-option').textContent).toBe('Date Updated');
     });
 
     it('should handle clearSortFilter toggle', () => {
       const { rerender } = renderComponent({ clearSortFilter: false });
-
+      
       // Change filter
       fireEvent.click(screen.getByTestId('option-Date Updated'));
-
+      
       // Toggle clear on
       rerender(
         <IntlProvider locale="en" messages={{ 'alm.community.board.sortBy': 'Sort by' }}>
-          <PrimeCommunityPostFilters {...defaultProps} clearSortFilter={true} />
+          <PrimeCommunityPostFilters
+            {...defaultProps}
+            clearSortFilter={true}
+          />
         </IntlProvider>
       );
       expect(screen.getByTestId('selected-option').textContent).toBe('Date Created');
-
+      
       // Toggle clear off
       rerender(
         <IntlProvider locale="en" messages={{ 'alm.community.board.sortBy': 'Sort by' }}>
-          <PrimeCommunityPostFilters {...defaultProps} clearSortFilter={false} />
+          <PrimeCommunityPostFilters
+            {...defaultProps}
+            clearSortFilter={false}
+          />
         </IntlProvider>
       );
       expect(screen.getByTestId('selected-option').textContent).toBe('Date Created');
@@ -220,30 +232,30 @@ describe('PrimeCommunityPostFilters', () => {
     it('should not crash when sortFilterChangeHandler is not provided', () => {
       renderComponent({ sortFilterChangeHandler: undefined });
       const dateUpdatedOption = screen.getByTestId('option-Date Updated');
-
+      
       expect(() => fireEvent.click(dateUpdatedOption)).not.toThrow();
     });
 
     it('should not crash when sortFilterChangeHandler is null', () => {
       renderComponent({ sortFilterChangeHandler: null });
       const dateUpdatedOption = screen.getByTestId('option-Date Updated');
-
+      
       expect(() => fireEvent.click(dateUpdatedOption)).not.toThrow();
     });
 
     it('should not crash when sortFilterChangeHandler is not a function', () => {
       renderComponent({ sortFilterChangeHandler: 'not a function' as any });
       const dateUpdatedOption = screen.getByTestId('option-Date Updated');
-
+      
       expect(() => fireEvent.click(dateUpdatedOption)).not.toThrow();
     });
 
     it('should still update state when handler is missing', () => {
       renderComponent({ sortFilterChangeHandler: undefined });
       const dateUpdatedOption = screen.getByTestId('option-Date Updated');
-
+      
       fireEvent.click(dateUpdatedOption);
-
+      
       expect(screen.getByTestId('selected-option').textContent).toBe('Date Updated');
     });
   });
@@ -299,9 +311,9 @@ describe('PrimeCommunityPostFilters', () => {
     it('should pass click handler to dropdown', () => {
       renderComponent();
       const dateUpdatedOption = screen.getByTestId('option-Date Updated');
-
+      
       fireEvent.click(dateUpdatedOption);
-
+      
       expect(mockSortFilterChangeHandler).toHaveBeenCalled();
     });
   });
@@ -331,7 +343,10 @@ describe('PrimeCommunityPostFilters', () => {
     it('should handle additional props gracefully', () => {
       const { container } = render(
         <IntlProvider locale="en" messages={{ 'alm.community.board.sortBy': 'Sort by' }}>
-          <PrimeCommunityPostFilters {...defaultProps} extraProp="test" />
+          <PrimeCommunityPostFilters
+            {...defaultProps}
+            extraProp="test"
+          />
         </IntlProvider>
       );
       expect(container.querySelector('[data-testid="prime-dropdown"]')).toBeTruthy();
@@ -341,36 +356,42 @@ describe('PrimeCommunityPostFilters', () => {
   describe('State Management', () => {
     it('should maintain selected filter across re-renders', () => {
       const { rerender } = renderComponent();
-
+      
       fireEvent.click(screen.getByTestId('option-Date Updated'));
       expect(screen.getByTestId('selected-option').textContent).toBe('Date Updated');
-
+      
       rerender(
         <IntlProvider locale="en" messages={{ 'alm.community.board.sortBy': 'Sort by' }}>
           <PrimeCommunityPostFilters {...defaultProps} />
         </IntlProvider>
       );
-
+      
       expect(screen.getByTestId('selected-option').textContent).toBe('Date Updated');
     });
 
     it('should reset state only when clearSortFilter changes to true', () => {
       const { rerender } = renderComponent({ clearSortFilter: false });
-
+      
       fireEvent.click(screen.getByTestId('option-Date Updated'));
-
+      
       // Multiple re-renders without clearing
       rerender(
         <IntlProvider locale="en" messages={{ 'alm.community.board.sortBy': 'Sort by' }}>
-          <PrimeCommunityPostFilters {...defaultProps} clearSortFilter={false} />
+          <PrimeCommunityPostFilters
+            {...defaultProps}
+            clearSortFilter={false}
+          />
         </IntlProvider>
       );
       expect(screen.getByTestId('selected-option').textContent).toBe('Date Updated');
-
+      
       // Now clear
       rerender(
         <IntlProvider locale="en" messages={{ 'alm.community.board.sortBy': 'Sort by' }}>
-          <PrimeCommunityPostFilters {...defaultProps} clearSortFilter={true} />
+          <PrimeCommunityPostFilters
+            {...defaultProps}
+            clearSortFilter={true}
+          />
         </IntlProvider>
       );
       expect(screen.getByTestId('selected-option').textContent).toBe('Date Created');
@@ -419,3 +440,4 @@ describe('PrimeCommunityPostFilters', () => {
     });
   });
 });
+

@@ -37,6 +37,7 @@ const PrimeTrainingRelatedLoList: React.FC<{
     updateBookMark,
   } = props;
 
+  
   const [showModal, setShowModal] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 

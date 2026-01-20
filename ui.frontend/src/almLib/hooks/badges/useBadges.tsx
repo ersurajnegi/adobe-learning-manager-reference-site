@@ -91,7 +91,7 @@ export const useBadges = () => {
     e.stopPropagation();
 
     let interval: NodeJS.Timeout | undefined;
-
+    
     try {
       const body = {
         data: {
@@ -131,7 +131,7 @@ export const useBadges = () => {
           getClickableLink(downloadLink);
         }
       };
-
+      
       interval = setInterval(getDownloadLink, 2000);
     } catch (error) {
       console.error('Error: ', error);
@@ -144,7 +144,7 @@ export const useBadges = () => {
   const handleDownloadImgClick = useCallback(async (e: React.MouseEvent, url: any) => {
     e.preventDefault();
     e.stopPropagation();
-
+    
     try {
       const response = await fetch(url);
       const imageBlog = await response.blob();

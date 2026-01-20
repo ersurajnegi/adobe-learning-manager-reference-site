@@ -24,16 +24,13 @@ jest.mock('../../../utils/widgets/common', () => ({
 jest.mock('../../../utils/translationService');
 
 // Mock CSS module
-jest.mock(
-  '../../../components/CustomPages/ALMWidgetInspectMode/ALMWidgetInspectMode.module.css',
-  () => ({
-    tooltip: 'tooltip',
-    widgetType: 'widgetType',
-    widgetDimensions: 'widgetDimensions',
-    widgetDimensionsValue: 'widgetDimensionsValue',
-    widgetOverlay: 'widgetOverlay',
-  })
-);
+jest.mock('../../../components/CustomPages/ALMWidgetInspectMode/ALMWidgetInspectMode.module.css', () => ({
+  tooltip: 'tooltip',
+  widgetType: 'widgetType',
+  widgetDimensions: 'widgetDimensions',
+  widgetDimensionsValue: 'widgetDimensionsValue',
+  widgetOverlay: 'widgetOverlay',
+}));
 
 const mockGetTranslation = GetTranslation as jest.MockedFunction<typeof GetTranslation>;
 
@@ -565,3 +562,4 @@ describe('ALMWidgetInspectMode Component', () => {
     });
   });
 });
+

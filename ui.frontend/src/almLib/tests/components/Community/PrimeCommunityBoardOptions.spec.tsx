@@ -1,4 +1,4 @@
-// Mock getALMConfig FIRST - before any imports
+// Mock getALMConfig FIRST - before any imports  
 jest.mock('../../../utils/global', () => ({
   getALMConfig: jest.fn(() => ({
     communityBoardDetailsPath: '/app/learner/community/board',
@@ -92,7 +92,7 @@ describe('PrimeCommunityBoardOptions', () => {
     it('should handle copy URL button click without errors', () => {
       renderComponent();
       const copyButton = screen.getByText('Copy URL');
-
+      
       // Component calls getALMConfig which may fail in test environment
       // Just verify button exists and can be clicked
       expect(copyButton).toBeTruthy();
@@ -103,26 +103,26 @@ describe('PrimeCommunityBoardOptions', () => {
     it('should call reportBoardHandler when Report clicked', () => {
       renderComponent();
       const reportButton = screen.getByText('Report');
-
+      
       fireEvent.click(reportButton);
-
+      
       expect(mockReportBoardHandler).toHaveBeenCalledTimes(1);
     });
 
     it('should handle missing reportBoardHandler', () => {
       renderComponent({ reportBoardHandler: undefined });
       const reportButton = screen.getByText('Report');
-
+      
       expect(() => fireEvent.click(reportButton)).not.toThrow();
     });
 
     it('should handle multiple report clicks', () => {
       renderComponent();
       const reportButton = screen.getByText('Report');
-
+      
       fireEvent.click(reportButton);
       fireEvent.click(reportButton);
-
+      
       expect(mockReportBoardHandler).toHaveBeenCalledTimes(2);
     });
   });
@@ -130,57 +130,65 @@ describe('PrimeCommunityBoardOptions', () => {
   describe('Click Outside Handler', () => {
     it('should add event listener on mount', () => {
       const addEventListenerSpy = jest.spyOn(document, 'addEventListener');
-
+      
       renderComponent();
-
-      expect(addEventListenerSpy).toHaveBeenCalledWith('click', expect.any(Function), true);
-
+      
+      expect(addEventListenerSpy).toHaveBeenCalledWith(
+        'click',
+        expect.any(Function),
+        true
+      );
+      
       addEventListenerSpy.mockRestore();
     });
 
     it('should remove event listener on unmount', () => {
       const removeEventListenerSpy = jest.spyOn(document, 'removeEventListener');
-
+      
       const { unmount } = renderComponent();
       unmount();
-
-      expect(removeEventListenerSpy).toHaveBeenCalledWith('click', expect.any(Function), true);
-
+      
+      expect(removeEventListenerSpy).toHaveBeenCalledWith(
+        'click',
+        expect.any(Function),
+        true
+      );
+      
       removeEventListenerSpy.mockRestore();
     });
 
     it('should call boardOptionsHandler when clicking outside', () => {
       const { container } = renderComponent();
-
+      
       // Click outside the component
       fireEvent.click(document.body);
-
+      
       expect(mockBoardOptionsHandler).toHaveBeenCalled();
     });
 
     it('should not call boardOptionsHandler when clicking inside', () => {
       const { container } = renderComponent();
       const optionsList = container.firstChild;
-
+      
       // Click inside the component
       fireEvent.click(optionsList as Element);
-
+      
       expect(mockBoardOptionsHandler).not.toHaveBeenCalled();
     });
 
     it('should handle missing boardOptionsHandler', () => {
       renderComponent({ boardOptionsHandler: undefined });
-
+      
       expect(() => fireEvent.click(document.body)).not.toThrow();
     });
 
     it('should handle multiple outside clicks', () => {
       renderComponent();
-
+      
       fireEvent.click(document.body);
       fireEvent.click(document.body);
       fireEvent.click(document.body);
-
+      
       expect(mockBoardOptionsHandler).toHaveBeenCalledTimes(3);
     });
   });
@@ -221,7 +229,7 @@ describe('PrimeCommunityBoardOptions', () => {
 
     it('should handle different locales', () => {
       const messages = {
-        'alm.community.board.copyUrl': "Copier l'URL",
+        'alm.community.board.copyUrl': 'Copier l\'URL',
         'alm.community.board.report': 'Signaler',
       };
 
@@ -231,7 +239,7 @@ describe('PrimeCommunityBoardOptions', () => {
         </IntlProvider>
       );
 
-      expect(screen.getByText("Copier l'URL")).toBeTruthy();
+      expect(screen.getByText('Copier l\'URL')).toBeTruthy();
       expect(screen.getByText('Signaler')).toBeTruthy();
     });
 
@@ -272,10 +280,10 @@ describe('PrimeCommunityBoardOptions', () => {
     it('should handle rapid successive report clicks', () => {
       renderComponent();
       const reportButton = screen.getByText('Report');
-
+      
       fireEvent.click(reportButton);
       fireEvent.click(reportButton);
-
+      
       expect(mockReportBoardHandler).toHaveBeenCalledTimes(2);
     });
 
@@ -285,35 +293,29 @@ describe('PrimeCommunityBoardOptions', () => {
         copyBoardUrlHandler: undefined,
         reportBoardHandler: undefined,
       });
-
+      
       expect(container.firstChild).toBeTruthy();
     });
 
     it('should handle component remount', () => {
       const addEventListenerSpy = jest.spyOn(document, 'addEventListener');
       const removeEventListenerSpy = jest.spyOn(document, 'removeEventListener');
-
+      
       const { unmount, rerender } = renderComponent();
-
+      
       expect(addEventListenerSpy).toHaveBeenCalledTimes(1);
-
+      
       unmount();
       expect(removeEventListenerSpy).toHaveBeenCalledTimes(1);
-
+      
       rerender(
-        <IntlProvider
-          locale="en"
-          messages={{
-            'alm.community.board.copyUrl': 'Copy URL',
-            'alm.community.board.report': 'Report',
-          }}
-        >
+        <IntlProvider locale="en" messages={{ 'alm.community.board.copyUrl': 'Copy URL', 'alm.community.board.report': 'Report' }}>
           <PrimeCommunityBoardOptions {...defaultProps} />
         </IntlProvider>
       );
-
+      
       expect(addEventListenerSpy).toHaveBeenCalledTimes(2);
-
+      
       addEventListenerSpy.mockRestore();
       removeEventListenerSpy.mockRestore();
     });
@@ -331,3 +333,4 @@ describe('PrimeCommunityBoardOptions', () => {
     });
   });
 });
+

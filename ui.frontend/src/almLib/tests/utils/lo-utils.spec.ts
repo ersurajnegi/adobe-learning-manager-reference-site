@@ -25,16 +25,17 @@ jest.mock('../../utils/restAdapter', () => ({
   RestAdapter: { get: jest.fn(), post: jest.fn(), ajax: jest.fn() },
 }));
 jest.mock('../../utils/jsonAPIAdapter', () => ({
-  JsonApiParse: jest.fn(data => (typeof data === 'string' ? JSON.parse(data).data : data.data)),
+  JsonApiParse: jest.fn((data) => typeof data === 'string' ? JSON.parse(data).data : data.data),
 }));
 jest.mock('../../utils/translationService', () => ({
-  GetTranslation: jest.fn(key => key),
+  GetTranslation: jest.fn((key) => key),
   GetTranslationReplaced: jest.fn(),
 }));
 jest.mock('../../utils/instance');
 
+
 jest.mock('../../utils/dateTime', () => ({
-  GetFormattedDate: jest.fn(date => '01/01/2024'),
+  GetFormattedDate: jest.fn((date) => '01/01/2024'),
   convertSecondsToHourAndMinsText: jest.fn(),
 }));
 
@@ -57,7 +58,7 @@ jest.mock('../../utils/hooks', () => ({
   isValidSubLoForFlexLpToLaunch: jest.fn(() => true),
   getTrainingUrl: jest.fn(),
   filterLoReourcesBasedOnResourceType: jest.fn(),
-  splitStringIntoArray: jest.fn((str, delim) => (str ? str.split(delim) : [])),
+  splitStringIntoArray: jest.fn((str, delim) => str ? str.split(delim) : []),
 }));
 
 import {
@@ -162,18 +163,15 @@ const mockGetTranslationReplaced = translationService.GetTranslationReplaced as 
 const mockGetFormattedDate = dateTimeUtils.GetFormattedDate as jest.MockedFunction<
   typeof dateTimeUtils.GetFormattedDate
 >;
-const mockArePrerequisitesEnforcedAndCompleted =
-  overviewUtils.arePrerequisitesEnforcedAndCompleted as jest.MockedFunction<
-    typeof overviewUtils.arePrerequisitesEnforcedAndCompleted
-  >;
-const mockIsValidSubLoForFlexLpToLaunch =
-  hooksUtils.isValidSubLoForFlexLpToLaunch as jest.MockedFunction<
-    typeof hooksUtils.isValidSubLoForFlexLpToLaunch
-  >;
-const mockFilterLoReourcesBasedOnResourceType =
-  hooksUtils.filterLoReourcesBasedOnResourceType as jest.MockedFunction<
-    typeof hooksUtils.filterLoReourcesBasedOnResourceType
-  >;
+const mockArePrerequisitesEnforcedAndCompleted = overviewUtils.arePrerequisitesEnforcedAndCompleted as jest.MockedFunction<
+  typeof overviewUtils.arePrerequisitesEnforcedAndCompleted
+>;
+const mockIsValidSubLoForFlexLpToLaunch = hooksUtils.isValidSubLoForFlexLpToLaunch as jest.MockedFunction<
+  typeof hooksUtils.isValidSubLoForFlexLpToLaunch
+>;
+const mockFilterLoReourcesBasedOnResourceType = hooksUtils.filterLoReourcesBasedOnResourceType as jest.MockedFunction<
+  typeof hooksUtils.filterLoReourcesBasedOnResourceType
+>;
 const mockSplitStringIntoArray = catalogUtils.splitStringIntoArray as jest.MockedFunction<
   typeof catalogUtils.splitStringIntoArray
 >;
@@ -286,9 +284,7 @@ describe('lo-utils', () => {
               loResources: [
                 {
                   id: 'resource-1',
-                  resources: [
-                    { contentType: OTHER, location: 'https://example.com/resource' } as any,
-                  ],
+                  resources: [{ contentType: OTHER, location: 'https://example.com/resource' } as any],
                 } as any,
               ],
             } as any,
@@ -637,8 +633,15 @@ describe('lo-utils', () => {
   describe('getSectionLOsOrder', () => {
     it('should return ordered subLOs by section', () => {
       const training = {
-        sections: [{ loIds: ['course:2', 'course:1'] }, { loIds: ['course:3'] }],
-        subLOs: [{ id: 'course:1' }, { id: 'course:2' }, { id: 'course:3' }],
+        sections: [
+          { loIds: ['course:2', 'course:1'] },
+          { loIds: ['course:3'] },
+        ],
+        subLOs: [
+          { id: 'course:1' },
+          { id: 'course:2' },
+          { id: 'course:3' },
+        ],
       } as any;
 
       const result = getSectionLOsOrder(training);
@@ -736,7 +739,9 @@ describe('lo-utils', () => {
     });
 
     it('should check first course in certification', () => {
-      mockArePrerequisitesEnforcedAndCompleted.mockReturnValueOnce(true).mockReturnValueOnce(false);
+      mockArePrerequisitesEnforcedAndCompleted
+        .mockReturnValueOnce(true)
+        .mockReturnValueOnce(false);
 
       const training = {
         loType: CERTIFICATION,
@@ -783,7 +788,10 @@ describe('lo-utils', () => {
       const training = {
         modulesMandatory: true,
         loResourceCompletionCount: 3,
-        subLOs: [{ enrollment: { state: COMPLETED } }, { enrollment: { state: ENROLLED } }],
+        subLOs: [
+          { enrollment: { state: COMPLETED } },
+          { enrollment: { state: ENROLLED } },
+        ],
       } as any;
 
       expect(areAllMandatoryCoursesCompleted(training, mockAccount)).toBe(false);
@@ -975,3 +983,4 @@ describe('lo-utils', () => {
     });
   });
 });
+

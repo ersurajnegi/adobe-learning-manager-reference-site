@@ -476,7 +476,7 @@ export const init = async () => {
     const response = await getALMUser(displayType);
     account = response?.user?.account;
     SetupAccountTerminologies(account?.accountTerminologies);
-    // Initialize widgetHelperALM for external consumers
+     // Initialize widgetHelperALM for external consumers
     initWidgetHelperALM();
   }
   const themeData = account?.themeData;
@@ -539,7 +539,7 @@ export const getEBNLRegistrationURLs = () => {
   const nlEBConfig = getALMConfig().nonLoggedInEBConfig;
   const almDomain = getALMConfig().almBaseURL;
   return getRegistrationsURLs(nlEBConfig, almDomain);
-};
+}
 
 export const isUrl = (link: string) => {
   let url;
@@ -804,6 +804,6 @@ export const customEncode = (str: string) => {
   return str ? str.split(':').map(encodeURIComponent).join(':') : '';
 };
 
-export const isAccAltCompletionEnabled = (account: PrimeAccount): boolean => {
+export const isAccAltCompletionEnabled =(account: PrimeAccount): boolean => {
   return account?.alternateCompletionEnabled || false;
 };

@@ -24,10 +24,10 @@ jest.mock('../../../utils/restAdapter', () => ({
   RestAdapter: { get: jest.fn(), post: jest.fn() },
 }));
 jest.mock('../../../utils/jsonAPIAdapter', () => ({
-  JsonApiParse: jest.fn(data => (typeof data === 'string' ? JSON.parse(data).data : data.data)),
+  JsonApiParse: jest.fn((data) => typeof data === 'string' ? JSON.parse(data).data : data.data),
 }));
 jest.mock('../../../utils/translationService', () => ({
-  GetTranslation: jest.fn(key => key),
+  GetTranslation: jest.fn((key) => key),
   GetTranslationReplaced: jest.fn(),
   getPreferredLocalizedMetadata: jest.fn(),
 }));
@@ -61,29 +61,29 @@ function renderHook<T, P = any>(
   options?: { wrapper?: React.ComponentType<any>; initialProps?: P }
 ) {
   const result: any = { current: null };
-
+  
   function TestComponent() {
     result.current = hookCallback();
     return null;
   }
-
+  
   const Wrapper = options?.wrapper || React.Fragment;
   const container = document.createElement('div');
-
+  
   if (document.body) {
     document.body.appendChild(container);
   }
-
+  
   const renderComponent = (wrapperProps?: any) => {
     const testElement = React.createElement(TestComponent);
     const wrappedElement = React.createElement(Wrapper, wrapperProps, testElement);
     ReactDOM.render(wrappedElement, container);
   };
-
+  
   // Initial render with initialProps passed to wrapper
   const initialProps = options?.initialProps || {};
   renderComponent(initialProps);
-
+  
   return {
     result,
     rerender: (newProps?: any) => {
@@ -105,14 +105,15 @@ const mockGetALMConfig = globalUtils.getALMConfig as jest.MockedFunction<
 const mockGetALMObject = globalUtils.getALMObject as jest.MockedFunction<
   typeof globalUtils.getALMObject
 >;
-const mockGetALMUser = globalUtils.getALMUser as jest.MockedFunction<typeof globalUtils.getALMUser>;
+const mockGetALMUser = globalUtils.getALMUser as jest.MockedFunction<
+  typeof globalUtils.getALMUser
+>;
 const mockLaunchPlayer = playbackUtils.LaunchPlayer as jest.MockedFunction<
   typeof playbackUtils.LaunchPlayer
 >;
-const mockClearBreadcrumbPathDetails =
-  breadcrumbUtils.clearBreadcrumbPathDetails as jest.MockedFunction<
-    typeof breadcrumbUtils.clearBreadcrumbPathDetails
-  >;
+const mockClearBreadcrumbPathDetails = breadcrumbUtils.clearBreadcrumbPathDetails as jest.MockedFunction<
+  typeof breadcrumbUtils.clearBreadcrumbPathDetails
+>;
 const mockRestAdapter = RestAdapter as jest.Mocked<typeof RestAdapter>;
 const mockJsonApiParse = JsonApiParse as jest.MockedFunction<typeof JsonApiParse>;
 
@@ -131,23 +132,20 @@ const createMockStore = (initialState?: any) => {
 };
 
 // Test data factories
-const createMockNotification = (
-  overrides?: Partial<PrimeUserNotification>
-): PrimeUserNotification =>
-  ({
-    id: 'notif-1',
-    channel: 'course::completed',
-    dateCreated: '2024-01-01T00:00:00Z',
-    message: 'Course completed',
-    modelIds: ['course:123'],
-    modelNames: ['Test Course'],
-    modelTypes: ['learningObject'],
-    read: false,
-    role: 'Learner',
-    type: 'Success',
-    actionTaken: false,
-    ...overrides,
-  }) as PrimeUserNotification;
+const createMockNotification = (overrides?: Partial<PrimeUserNotification>): PrimeUserNotification => ({
+  id: 'notif-1',
+  channel: 'course::completed',
+  dateCreated: '2024-01-01T00:00:00Z',
+  message: 'Course completed',
+  modelIds: ['course:123'],
+  modelNames: ['Test Course'],
+  modelTypes: ['learningObject'],
+  read: false,
+  role: 'Learner',
+  type: 'Success',
+  actionTaken: false,
+  ...overrides,
+} as PrimeUserNotification);
 
 const wrapper = ({ children, store }: any) => <Provider store={store}>{children}</Provider>;
 
@@ -173,7 +171,7 @@ describe('useNotifications', () => {
 
     mockGetALMObject.mockReturnValue(mockALMObject);
 
-    (mockGetALMUser.mockResolvedValue as any)({
+    (mockGetALMUser.mockResolvedValue as any)({ 
       user: { id: 'user-123' } as any,
     });
 
@@ -770,7 +768,10 @@ describe('useNotifications', () => {
         result.current.redirectOverviewPage(notif);
       });
 
-      expect(mockALMObject.navigateToTrainingOverviewPage).toHaveBeenCalledWith('course:123', '');
+      expect(mockALMObject.navigateToTrainingOverviewPage).toHaveBeenCalledWith(
+        'course:123',
+        ''
+      );
     });
   });
 
@@ -1191,3 +1192,4 @@ describe('useNotifications', () => {
     });
   });
 });
+

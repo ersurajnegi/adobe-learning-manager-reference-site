@@ -370,7 +370,7 @@ describe('ALMLayout Component', () => {
       const rows = container.querySelectorAll('.almLayoutRow');
       // 3 rows: parent + 2 nested
       expect(rows.length).toBe(3);
-
+      
       // Verify both widgets were rendered
       expect(mockRenderWidget).toHaveBeenCalledTimes(2);
     });
@@ -690,3 +690,4 @@ describe('ALMLayout Component', () => {
     });
   });
 });
+

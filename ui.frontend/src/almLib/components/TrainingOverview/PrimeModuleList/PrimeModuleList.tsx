@@ -185,7 +185,7 @@ const PrimeModuleList: React.FC<{
 
     //////////////////////////////////////////////////////////////////////////////////////////
 
-    if (!arePrerequisitesEnforcedAndCompleted(training, user?.account)) {
+    if (!arePrerequisitesEnforcedAndCompleted(training,user?.account)) {
       // prerequisite enforced and not completed
       return true;
     }

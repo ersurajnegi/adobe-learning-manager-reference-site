@@ -26,41 +26,11 @@ const mockCurrentUser = {
 };
 
 const mockLeaderBoardList = [
-  {
-    id: 'user-2',
-    name: 'Leader 1',
-    points: 500,
-    rank: 1,
-    avatarUrl: 'https://example.com/leader1.jpg',
-  },
-  {
-    id: 'user-3',
-    name: 'Leader 2',
-    points: 400,
-    rank: 2,
-    avatarUrl: 'https://example.com/leader2.jpg',
-  },
-  {
-    id: 'user-4',
-    name: 'Leader 3',
-    points: 300,
-    rank: 3,
-    avatarUrl: 'https://example.com/leader3.jpg',
-  },
-  {
-    id: 'user-5',
-    name: 'Leader 4',
-    points: 200,
-    rank: 4,
-    avatarUrl: 'https://example.com/leader4.jpg',
-  },
-  {
-    id: 'user-1',
-    name: 'Current User',
-    points: 100,
-    rank: 5,
-    avatarUrl: 'https://example.com/user1.jpg',
-  },
+  { id: 'user-2', name: 'Leader 1', points: 500, rank: 1, avatarUrl: 'https://example.com/leader1.jpg' },
+  { id: 'user-3', name: 'Leader 2', points: 400, rank: 2, avatarUrl: 'https://example.com/leader2.jpg' },
+  { id: 'user-4', name: 'Leader 3', points: 300, rank: 3, avatarUrl: 'https://example.com/leader3.jpg' },
+  { id: 'user-5', name: 'Leader 4', points: 200, rank: 4, avatarUrl: 'https://example.com/leader4.jpg' },
+  { id: 'user-1', name: 'Current User', points: 100, rank: 5, avatarUrl: 'https://example.com/user1.jpg' },
 ];
 
 const mockGamificationRules = [
@@ -84,8 +54,7 @@ jest.mock('../../../hooks/lpLeaderBoard');
 // Mock utilities
 jest.mock('../../../utils/translationService', () => ({
   GetTranslation: (key: string) => key,
-  GetTranslationsReplaced: (key: string, replacements: any) =>
-    `${key}-${JSON.stringify(replacements)}`,
+  GetTranslationsReplaced: (key: string, replacements: any) => `${key}-${JSON.stringify(replacements)}`,
 }));
 
 jest.mock('../../../utils/global', () => ({
@@ -193,9 +162,7 @@ describe('PrimeLoLeaderBoard', () => {
 
     it('should toggle collapse state on button click', () => {
       const { container } = renderComponent();
-      const toggleButton = container.querySelector(
-        '[data-automationid="toggleShowHide"]'
-      ) as HTMLElement;
+      const toggleButton = container.querySelector('[data-automationid="toggleShowHide"]') as HTMLElement;
 
       // Initially not collapsed - content visible
       expect(screen.queryByText('alm.leaderboard.rules')).toBeTruthy();
@@ -217,7 +184,7 @@ describe('PrimeLoLeaderBoard', () => {
   describe('Leaderboard Display - ALL_LEARNERS', () => {
     it('should display top 5 learners when current user is in list', () => {
       renderComponent();
-
+      
       expect(screen.queryByTestId('leaderboard-item-Leader 1')).toBeTruthy();
       expect(screen.queryByTestId('leaderboard-item-Leader 2')).toBeTruthy();
       expect(screen.queryByTestId('leaderboard-item-Leader 3')).toBeTruthy();
@@ -425,7 +392,9 @@ describe('PrimeLoLeaderBoard', () => {
       useLeaderBoard.mockReturnValueOnce({
         leaderBoardList: mockLeaderBoardList,
         currentUser: mockCurrentUser,
-        gamificationRules: [{ name: 'EARLY_COMPLETION', enabled: false, count: 3, points: 50 }],
+        gamificationRules: [
+          { name: 'EARLY_COMPLETION', enabled: false, count: 3, points: 50 },
+        ],
         isGamificationEnabled: true,
       });
 
@@ -440,7 +409,7 @@ describe('PrimeLoLeaderBoard', () => {
   describe('Accessibility', () => {
     it('should have correct data-automationid attributes', () => {
       const { container } = renderComponent();
-
+      
       expect(container.querySelector('[data-automationid="leaderboard-container"]')).toBeTruthy();
       expect(container.querySelector('[data-automationid="leaderboard-text"]')).toBeTruthy();
       expect(container.querySelector('[data-automationid="toggleShowHide"]')).toBeTruthy();
@@ -487,9 +456,7 @@ describe('PrimeLoLeaderBoard', () => {
 
     it('should match snapshot when collapsed', () => {
       const { container } = renderComponent();
-      const toggleButton = container.querySelector(
-        '[data-automationid="toggleShowHide"]'
-      ) as HTMLElement;
+      const toggleButton = container.querySelector('[data-automationid="toggleShowHide"]') as HTMLElement;
       fireEvent.click(toggleButton);
       expect(container.firstChild).toMatchSnapshot();
     });
@@ -507,3 +474,4 @@ describe('PrimeLoLeaderBoard', () => {
     });
   });
 });
+

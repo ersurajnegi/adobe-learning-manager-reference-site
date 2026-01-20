@@ -2,10 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { JsonApiParse } from '../../../utils/jsonAPIAdapter';
 
 import { GetTranslation } from '../../../utils/translationService';
-import {
-  GetSkillsPageLink,
-  PrimeDispatchEvent,
-} from '../../../utils/widgets/base/EventHandlingBase';
+import { GetSkillsPageLink, PrimeDispatchEvent } from '../../../utils/widgets/base/EventHandlingBase';
 import { PrimeEvent, Widget, WidgetType } from '../../../utils/widgets/common';
 import styles from './ALMPrimeRecommendations.module.css';
 import { getALMConfig, getALMObject, getALMUser, getWidgetConfig } from '../../../utils/global';
@@ -112,10 +109,15 @@ const ALMPrimeRecommendations: React.FC<{
   };
 
   const updateSkipLinks = (recommendationsStripList: Widget[]) => {
-    PrimeDispatchEvent(document, PrimeEvent.WIDGETS_TO_RENDER, false, {
-      recommendationsStripList,
-    });
-  };
+    PrimeDispatchEvent(
+      document, 
+      PrimeEvent.WIDGETS_TO_RENDER, 
+      false,
+      {
+        recommendationsStripList
+      }
+    );
+  }
 
   const handleLoadMore = useCallback(() => {
     let nextStripsSet: PrimeRecommendationCriteriaStrip[] = [];

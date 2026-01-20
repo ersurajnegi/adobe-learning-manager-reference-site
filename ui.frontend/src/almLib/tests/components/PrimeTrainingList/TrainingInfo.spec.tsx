@@ -117,9 +117,7 @@ describe('TrainingInfo', () => {
         },
       };
       const { container } = renderWithIntl(<TrainingInfo {...props} />);
-      const element = container.querySelector(
-        '[data-automationid="React Fundamentals-primelxp-datePublished"]'
-      );
+      const element = container.querySelector('[data-automationid="React Fundamentals-primelxp-datePublished"]');
       expect(element).toBeInTheDocument();
     });
   });
@@ -208,3 +206,4 @@ describe('TrainingInfo', () => {
     });
   });
 });
+

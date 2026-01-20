@@ -105,15 +105,21 @@ describe('ALMCategoryBrowser', () => {
   describe('Basic Rendering', () => {
     it('should render category browser section', () => {
       const { container } = renderWithProviders(
-        <ALMCategoryBrowser categoryBrowsers={mockCategoryBrowsers} catalogRoute="/catalog" />
+        <ALMCategoryBrowser
+          categoryBrowsers={mockCategoryBrowsers}
+          catalogRoute="/catalog"
+        />
       );
 
       expect(container.querySelector('section')).toBeTruthy();
     });
 
-    it('should render heading', done => {
+    it('should render heading', (done) => {
       renderWithProviders(
-        <ALMCategoryBrowser categoryBrowsers={mockCategoryBrowsers} catalogRoute="/catalog" />
+        <ALMCategoryBrowser
+          categoryBrowsers={mockCategoryBrowsers}
+          catalogRoute="/catalog"
+        />
       );
 
       setTimeout(() => {
@@ -122,9 +128,12 @@ describe('ALMCategoryBrowser', () => {
       }, 100);
     });
 
-    it('should render description', done => {
+    it('should render description', (done) => {
       renderWithProviders(
-        <ALMCategoryBrowser categoryBrowsers={mockCategoryBrowsers} catalogRoute="/catalog" />
+        <ALMCategoryBrowser
+          categoryBrowsers={mockCategoryBrowsers}
+          catalogRoute="/catalog"
+        />
       );
 
       setTimeout(() => {
@@ -135,7 +144,10 @@ describe('ALMCategoryBrowser', () => {
 
     it('should render carousel', () => {
       const { container } = renderWithProviders(
-        <ALMCategoryBrowser categoryBrowsers={mockCategoryBrowsers} catalogRoute="/catalog" />
+        <ALMCategoryBrowser
+          categoryBrowsers={mockCategoryBrowsers}
+          catalogRoute="/catalog"
+        />
       );
 
       expect(container.querySelector('#carousel')).toBeTruthy();
@@ -143,7 +155,10 @@ describe('ALMCategoryBrowser', () => {
 
     it('should render category list', () => {
       const { container } = renderWithProviders(
-        <ALMCategoryBrowser categoryBrowsers={mockCategoryBrowsers} catalogRoute="/catalog" />
+        <ALMCategoryBrowser
+          categoryBrowsers={mockCategoryBrowsers}
+          catalogRoute="/catalog"
+        />
       );
 
       expect(container.querySelector('#category-id')).toBeTruthy();
@@ -151,9 +166,12 @@ describe('ALMCategoryBrowser', () => {
   });
 
   describe('Category Display', () => {
-    it('should render all categories', done => {
+    it('should render all categories', (done) => {
       renderWithProviders(
-        <ALMCategoryBrowser categoryBrowsers={mockCategoryBrowsers} catalogRoute="/catalog" />
+        <ALMCategoryBrowser
+          categoryBrowsers={mockCategoryBrowsers}
+          catalogRoute="/catalog"
+        />
       );
 
       setTimeout(() => {
@@ -163,9 +181,12 @@ describe('ALMCategoryBrowser', () => {
       }, 100);
     });
 
-    it('should render category titles', done => {
+    it('should render category titles', (done) => {
       renderWithProviders(
-        <ALMCategoryBrowser categoryBrowsers={mockCategoryBrowsers} catalogRoute="/catalog" />
+        <ALMCategoryBrowser
+          categoryBrowsers={mockCategoryBrowsers}
+          catalogRoute="/catalog"
+        />
       );
 
       setTimeout(() => {
@@ -174,9 +195,12 @@ describe('ALMCategoryBrowser', () => {
       }, 100);
     });
 
-    it('should render category descriptions', done => {
+    it('should render category descriptions', (done) => {
       renderWithProviders(
-        <ALMCategoryBrowser categoryBrowsers={mockCategoryBrowsers} catalogRoute="/catalog" />
+        <ALMCategoryBrowser
+          categoryBrowsers={mockCategoryBrowsers}
+          catalogRoute="/catalog"
+        />
       );
 
       setTimeout(() => {
@@ -185,9 +209,12 @@ describe('ALMCategoryBrowser', () => {
       }, 100);
     });
 
-    it('should render category images with correct src', done => {
+    it('should render category images with correct src', (done) => {
       const { container } = renderWithProviders(
-        <ALMCategoryBrowser categoryBrowsers={mockCategoryBrowsers} catalogRoute="/catalog" />
+        <ALMCategoryBrowser
+          categoryBrowsers={mockCategoryBrowsers}
+          catalogRoute="/catalog"
+        />
       );
 
       setTimeout(() => {
@@ -198,9 +225,12 @@ describe('ALMCategoryBrowser', () => {
       }, 100);
     });
 
-    it('should render category images with alt text', done => {
+    it('should render category images with alt text', (done) => {
       const { container } = renderWithProviders(
-        <ALMCategoryBrowser categoryBrowsers={mockCategoryBrowsers} catalogRoute="/catalog" />
+        <ALMCategoryBrowser
+          categoryBrowsers={mockCategoryBrowsers}
+          catalogRoute="/catalog"
+        />
       );
 
       setTimeout(() => {
@@ -210,9 +240,12 @@ describe('ALMCategoryBrowser', () => {
       }, 100);
     });
 
-    it('should render explore buttons', done => {
+    it('should render explore buttons', (done) => {
       renderWithProviders(
-        <ALMCategoryBrowser categoryBrowsers={mockCategoryBrowsers} catalogRoute="/catalog" />
+        <ALMCategoryBrowser
+          categoryBrowsers={mockCategoryBrowsers}
+          catalogRoute="/catalog"
+        />
       );
 
       setTimeout(() => {
@@ -226,7 +259,10 @@ describe('ALMCategoryBrowser', () => {
   describe('Navigation Arrows', () => {
     it('should render left navigation arrow', () => {
       renderWithProviders(
-        <ALMCategoryBrowser categoryBrowsers={mockCategoryBrowsers} catalogRoute="/catalog" />
+        <ALMCategoryBrowser
+          categoryBrowsers={mockCategoryBrowsers}
+          catalogRoute="/catalog"
+        />
       );
 
       expect(screen.getByTestId('chevron-left')).toBeTruthy();
@@ -234,15 +270,21 @@ describe('ALMCategoryBrowser', () => {
 
     it('should render right navigation arrow', () => {
       renderWithProviders(
-        <ALMCategoryBrowser categoryBrowsers={mockCategoryBrowsers} catalogRoute="/catalog" />
+        <ALMCategoryBrowser
+          categoryBrowsers={mockCategoryBrowsers}
+          catalogRoute="/catalog"
+        />
       );
 
       expect(screen.getByTestId('chevron-right')).toBeTruthy();
     });
 
-    it('should have disabled left scroll initially', done => {
+    it('should have disabled left scroll initially', (done) => {
       const { container } = renderWithProviders(
-        <ALMCategoryBrowser categoryBrowsers={mockCategoryBrowsers} catalogRoute="/catalog" />
+        <ALMCategoryBrowser
+          categoryBrowsers={mockCategoryBrowsers}
+          catalogRoute="/catalog"
+        />
       );
 
       setTimeout(() => {
@@ -254,9 +296,12 @@ describe('ALMCategoryBrowser', () => {
   });
 
   describe('Category Navigation', () => {
-    it('should navigate to catalog with catalog filters', done => {
+    it('should navigate to catalog with catalog filters', (done) => {
       renderWithProviders(
-        <ALMCategoryBrowser categoryBrowsers={mockCategoryBrowsers} catalogRoute="/catalog" />
+        <ALMCategoryBrowser
+          categoryBrowsers={mockCategoryBrowsers}
+          catalogRoute="/catalog"
+        />
       );
 
       setTimeout(() => {
@@ -271,9 +316,12 @@ describe('ALMCategoryBrowser', () => {
       }, 100);
     });
 
-    it('should navigate to catalog when clicking image', done => {
+    it('should navigate to catalog when clicking image', (done) => {
       const { container } = renderWithProviders(
-        <ALMCategoryBrowser categoryBrowsers={mockCategoryBrowsers} catalogRoute="/catalog" />
+        <ALMCategoryBrowser
+          categoryBrowsers={mockCategoryBrowsers}
+          catalogRoute="/catalog"
+        />
       );
 
       setTimeout(() => {
@@ -285,7 +333,7 @@ describe('ALMCategoryBrowser', () => {
       }, 100);
     });
 
-    it('should handle navigation with empty filters', done => {
+    it('should handle navigation with empty filters', (done) => {
       const categoriesWithoutFilters = {
         ...mockCategoryBrowsers,
         categories: [
@@ -300,7 +348,10 @@ describe('ALMCategoryBrowser', () => {
       };
 
       renderWithProviders(
-        <ALMCategoryBrowser categoryBrowsers={categoriesWithoutFilters} catalogRoute="/catalog" />
+        <ALMCategoryBrowser
+          categoryBrowsers={categoriesWithoutFilters}
+          catalogRoute="/catalog"
+        />
       );
 
       setTimeout(() => {
@@ -315,7 +366,7 @@ describe('ALMCategoryBrowser', () => {
       }, 100);
     });
 
-    it('should handle navigation with only catalog filters', done => {
+    it('should handle navigation with only catalog filters', (done) => {
       const categoriesWithCatalogOnly = {
         ...mockCategoryBrowsers,
         categories: [
@@ -330,7 +381,10 @@ describe('ALMCategoryBrowser', () => {
       };
 
       renderWithProviders(
-        <ALMCategoryBrowser categoryBrowsers={categoriesWithCatalogOnly} catalogRoute="/catalog" />
+        <ALMCategoryBrowser
+          categoryBrowsers={categoriesWithCatalogOnly}
+          catalogRoute="/catalog"
+        />
       );
 
       setTimeout(() => {
@@ -355,7 +409,7 @@ describe('ALMCategoryBrowser', () => {
       expect(container.querySelector('section')).toBeTruthy();
     });
 
-    it('should handle empty categories array', done => {
+    it('should handle empty categories array', (done) => {
       const emptyCategories = {
         heading: [{ title: 'Browse Categories', description: 'No categories' }],
         categories: [],
@@ -372,7 +426,7 @@ describe('ALMCategoryBrowser', () => {
       }, 100);
     });
 
-    it('should handle single category', done => {
+    it('should handle single category', (done) => {
       const singleCategory = {
         ...mockCategoryBrowsers,
         categories: [mockCategoryBrowsers.categories[0]],
@@ -388,7 +442,7 @@ describe('ALMCategoryBrowser', () => {
       }, 100);
     });
 
-    it('should handle multiple filters of same type', done => {
+    it('should handle multiple filters of same type', (done) => {
       const multipleFilters = {
         ...mockCategoryBrowsers,
         categories: [
@@ -420,9 +474,12 @@ describe('ALMCategoryBrowser', () => {
   });
 
   describe('Snapshot Tests', () => {
-    it('should match snapshot with categories', done => {
+    it('should match snapshot with categories', (done) => {
       const { container } = renderWithProviders(
-        <ALMCategoryBrowser categoryBrowsers={mockCategoryBrowsers} catalogRoute="/catalog" />
+        <ALMCategoryBrowser
+          categoryBrowsers={mockCategoryBrowsers}
+          catalogRoute="/catalog"
+        />
       );
 
       setTimeout(() => {
@@ -432,3 +489,4 @@ describe('ALMCategoryBrowser', () => {
     });
   });
 });
+

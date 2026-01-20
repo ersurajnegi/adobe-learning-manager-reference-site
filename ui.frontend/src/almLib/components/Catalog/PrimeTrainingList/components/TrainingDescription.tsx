@@ -23,3 +23,4 @@ export const TrainingDescription: React.FC<TrainingDescriptionProps> = ({ descri
     </p>
   );
 };
+

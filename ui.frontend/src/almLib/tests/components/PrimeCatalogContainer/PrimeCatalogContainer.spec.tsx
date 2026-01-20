@@ -104,9 +104,7 @@ jest.mock('../../../components/Catalog/PrimeCatalogSearch/PrimeCatalogSearch', (
 }));
 
 jest.mock('../../../components/Catalog/PrimeTrainingsContainer', () => ({
-  PrimeTrainingsContainer: (props: any) => (
-    <div data-testid="trainings-container">Trainings Container</div>
-  ),
+  PrimeTrainingsContainer: (props: any) => <div data-testid="trainings-container">Trainings Container</div>,
 }));
 
 jest.mock('../../../components/Catalog/PrimeCatalogFilters/PrimeSelectedFiltersList', () => ({
@@ -153,30 +151,26 @@ jest.mock('../../../utils/global', () => ({
   getALMObject: jest.fn(() => ({
     navigateToSocial: jest.fn(),
   })),
-  getALMUser: jest.fn(() =>
-    Promise.resolve({
-      user: {
-        id: 'user123',
-        name: 'Test User',
-        account: {
-          id: 'account123',
-          viewType: 'listView',
-        },
+  getALMUser: jest.fn(() => Promise.resolve({ 
+    user: {
+      id: 'user123',
+      name: 'Test User',
+      account: {
+        id: 'account123',
+        viewType: 'listView',
       },
-    })
-  ),
-  updateALMUser: jest.fn(() =>
-    Promise.resolve({
-      user: {
-        id: 'user123',
-        name: 'Test User',
-        account: {
-          id: 'account123',
-          viewType: 'listView',
-        },
+    }
+  })),
+  updateALMUser: jest.fn(() => Promise.resolve({ 
+    user: {
+      id: 'user123',
+      name: 'Test User',
+      account: {
+        id: 'account123',
+        viewType: 'listView',
       },
-    })
-  ),
+    }
+  })),
   getQueryParamsFromUrl: jest.fn(() => ({})),
   getSelectedOptionsForMobile: jest.fn(() => ({})),
   setTrainingsLayout: jest.fn((view: string, setView: Function) => setView(view)),
@@ -217,10 +211,7 @@ jest.mock('../../../utils/sort', () => ({
 }));
 
 jest.mock('../../../store', () => ({
-  updateSortOrder: jest.fn((sortOrder: string) => ({
-    type: 'UPDATE_SORT_ORDER',
-    payload: sortOrder,
-  })),
+  updateSortOrder: jest.fn((sortOrder: string) => ({ type: 'UPDATE_SORT_ORDER', payload: sortOrder })),
 }));
 
 jest.mock('../../../store/actions/search/actions', () => ({
@@ -305,9 +296,7 @@ describe('PrimeCatalogContainer', () => {
 
     // Setup default mocks
     (translationService.GetTranslation as jest.Mock).mockImplementation((key: string) => key);
-    (translationService.GetTranslationReplaced as jest.Mock).mockImplementation(
-      (key: string, value: any) => `${key} ${value}`
-    );
+    (translationService.GetTranslationReplaced as jest.Mock).mockImplementation((key: string, value: any) => `${key} ${value}`);
     (translationService.isTranslated as jest.Mock).mockReturnValue(true);
 
     (globalUtils.getALMConfig as jest.Mock).mockReturnValue({
@@ -321,14 +310,10 @@ describe('PrimeCatalogContainer', () => {
     });
     (globalUtils.getQueryParamsFromUrl as jest.Mock).mockReturnValue({});
     (globalUtils.getSelectedOptionsForMobile as jest.Mock).mockReturnValue({});
-    (globalUtils.setTrainingsLayout as jest.Mock).mockImplementation(
-      (view: string, setView: Function) => setView(view)
-    );
+    (globalUtils.setTrainingsLayout as jest.Mock).mockImplementation((view: string, setView: Function) => setView(view));
 
     (catalogUtils.getInitialView as jest.Mock).mockReturnValue(mockListView);
-    (catalogUtils.splitStringIntoArray as jest.Mock).mockImplementation((str: string) =>
-      str ? str.split(',') : []
-    );
+    (catalogUtils.splitStringIntoArray as jest.Mock).mockImplementation((str: string) => (str ? str.split(',') : []));
 
     (sortUtils.getAvailableSortOptions as jest.Mock).mockReturnValue({
       availableSortOptions: [
@@ -425,10 +410,8 @@ describe('PrimeCatalogContainer', () => {
     });
 
     it('should mount and unmount cleanly without memory leaks', () => {
-      const { unmount } = render(
-        renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop')
-      );
-
+      const { unmount } = render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
+      
       expect(() => {
         unmount();
       }).not.toThrow();
@@ -442,13 +425,13 @@ describe('PrimeCatalogContainer', () => {
       });
 
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
-
+      
       expect(hydrateSelectedCatalogs).toHaveBeenCalled();
     });
 
     it('should set default sort option on mount', () => {
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
-
+      
       expect(mockDispatch).toHaveBeenCalled();
     });
   });
@@ -467,7 +450,7 @@ describe('PrimeCatalogContainer', () => {
       });
 
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
-
+      
       expect(screen.getByText(/alm.search.results.text/)).toBeInTheDocument();
     });
 
@@ -479,7 +462,7 @@ describe('PrimeCatalogContainer', () => {
       });
 
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
-
+      
       expect(screen.getByText('"React Testing"')).toBeInTheDocument();
     });
 
@@ -491,7 +474,7 @@ describe('PrimeCatalogContainer', () => {
       });
 
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
-
+      
       expect(screen.getByText('"React"')).toBeInTheDocument();
     });
 
@@ -503,7 +486,7 @@ describe('PrimeCatalogContainer', () => {
       });
 
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
-
+      
       expect(screen.queryByText('Test catalog description')).not.toBeInTheDocument();
     });
   });
@@ -523,9 +506,7 @@ describe('PrimeCatalogContainer', () => {
         },
       });
 
-      const { container } = render(
-        renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop')
-      );
+      const { container } = render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
       expect(container.querySelector('[data-testid="catalog-search"]')).not.toBeInTheDocument();
     });
 
@@ -534,12 +515,8 @@ describe('PrimeCatalogContainer', () => {
         hideSearchInput: true,
       });
 
-      const { container } = render(
-        renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop')
-      );
-      expect(
-        container.querySelector('[data-automationid="catalogSearchContainer"]')
-      ).not.toBeInTheDocument();
+      const { container } = render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
+      expect(container.querySelector('[data-automationid="catalogSearchContainer"]')).not.toBeInTheDocument();
     });
 
     it('should call resetSearch when clear button is clicked', () => {
@@ -551,10 +528,8 @@ describe('PrimeCatalogContainer', () => {
         metaData: { formalCount: 5 },
       });
 
-      const { container } = render(
-        renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop')
-      );
-
+      const { container } = render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
+      
       const clearButton = container.querySelector('[data-automationid="closeSearch"]');
       if (clearButton) {
         fireEvent.click(clearButton);
@@ -569,14 +544,14 @@ describe('PrimeCatalogContainer', () => {
       mockUseCatalog.mockReturnValue({
         ...mockUseCatalog(),
         query: 'React',
-        metaData: {
+        metaData: { 
           formalCount: 5,
           informalCount: 3,
         },
       });
 
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
-
+      
       expect(screen.getByText(/alm.search.social.results/)).toBeInTheDocument();
     });
 
@@ -588,14 +563,14 @@ describe('PrimeCatalogContainer', () => {
       mockUseCatalog.mockReturnValue({
         ...mockUseCatalog(),
         query: 'React',
-        metaData: {
+        metaData: { 
           formalCount: 5,
           informalCount: 3,
         },
       });
 
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'mobile'));
-
+      
       expect(screen.queryByText(/alm.search.social.results/)).not.toBeInTheDocument();
     });
 
@@ -603,14 +578,14 @@ describe('PrimeCatalogContainer', () => {
       mockUseCatalog.mockReturnValue({
         ...mockUseCatalog(),
         query: 'Reakt',
-        metaData: {
+        metaData: { 
           formalCount: 5,
           correctedQuery: 'React',
         },
       });
 
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
-
+      
       const autocorrectText = screen.queryByText('alm.search.instead.for.text');
       // Skip test if autocorrect text is not rendered due to mocking
       if (autocorrectText) {
@@ -636,9 +611,7 @@ describe('PrimeCatalogContainer', () => {
         },
       });
 
-      const { container } = render(
-        renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop')
-      );
+      const { container } = render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
       expect(container.querySelector('[data-testid="catalog-filters"]')).not.toBeInTheDocument();
     });
 
@@ -648,12 +621,8 @@ describe('PrimeCatalogContainer', () => {
     });
 
     it('should not render selected filters list on mobile', () => {
-      const { container } = render(
-        renderWithProviders(PrimeCatalogContainer, defaultProps, 'mobile')
-      );
-      expect(
-        container.querySelector('[data-testid="selected-filters-list"]')
-      ).not.toBeInTheDocument();
+      const { container } = render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'mobile'));
+      expect(container.querySelector('[data-testid="selected-filters-list"]')).not.toBeInTheDocument();
     });
 
     it('should show filter button on mobile with filter count', () => {
@@ -662,10 +631,8 @@ describe('PrimeCatalogContainer', () => {
         duration: '0-1800',
       });
 
-      const { container } = render(
-        renderWithProviders(PrimeCatalogContainer, defaultProps, 'mobile')
-      );
-
+      const { container } = render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'mobile'));
+      
       const filterButton = container.querySelector('[data-automationid="applyFiltersOnMobile"]');
       expect(filterButton).toBeInTheDocument();
     });
@@ -679,18 +646,14 @@ describe('PrimeCatalogContainer', () => {
       });
 
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
-
+      
       expect(screen.getByTestId('trainings-container')).toBeInTheDocument();
     });
 
     it('should not render trainings container when user is not present', () => {
-      const { container } = render(
-        renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop', null as any)
-      );
-
-      expect(
-        container.querySelector('[data-testid="trainings-container"]')
-      ).not.toBeInTheDocument();
+      const { container } = render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop', null as any));
+      
+      expect(container.querySelector('[data-testid="trainings-container"]')).not.toBeInTheDocument();
     });
 
     it('should display loader when isLoading is true', () => {
@@ -700,7 +663,7 @@ describe('PrimeCatalogContainer', () => {
       });
 
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
-
+      
       expect(screen.getByTestId('alm-loader')).toBeInTheDocument();
     });
 
@@ -711,7 +674,7 @@ describe('PrimeCatalogContainer', () => {
       });
 
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
-
+      
       // Loader should not be in trainings area
       const loaders = screen.queryAllByTestId('alm-loader');
       expect(loaders).toHaveLength(0);
@@ -720,10 +683,8 @@ describe('PrimeCatalogContainer', () => {
 
   describe('View Toggle (List/Grid)', () => {
     it('should initialize with list view by default', () => {
-      const { container } = render(
-        renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop')
-      );
-
+      const { container } = render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
+      
       const listButton = container.querySelector('[data-automationid="trainingsListView"]');
       // Just verify the button exists and has aria-pressed attribute
       expect(listButton).toBeInTheDocument();
@@ -733,16 +694,14 @@ describe('PrimeCatalogContainer', () => {
     it('should initialize with tile view if account preference is tile view', () => {
       (catalogUtils.getInitialView as jest.Mock).mockReturnValue(mockTileView);
 
-      const { container } = render(
-        renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop', {
-          ...mockUser,
-          account: {
-            ...mockUser.account,
-            viewType: mockTileView,
-          },
-        })
-      );
-
+      const { container } = render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop', {
+        ...mockUser,
+        account: {
+          ...mockUser.account,
+          viewType: mockTileView,
+        },
+      }));
+      
       const tileButton = container.querySelector('[data-automationid="trainingsTileView"]');
       // Just verify the button exists and has aria-pressed attribute
       expect(tileButton).toBeInTheDocument();
@@ -750,10 +709,8 @@ describe('PrimeCatalogContainer', () => {
     });
 
     it('should toggle to tile view when tile button is clicked', () => {
-      const { container } = render(
-        renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop')
-      );
-
+      const { container } = render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
+      
       const tileButton = container.querySelector('[data-automationid="trainingsTileView"]');
       if (tileButton) {
         fireEvent.click(tileButton);
@@ -767,10 +724,8 @@ describe('PrimeCatalogContainer', () => {
     it('should toggle to list view when list button is clicked', () => {
       (catalogUtils.getInitialView as jest.Mock).mockReturnValue(mockTileView);
 
-      const { container } = render(
-        renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop')
-      );
-
+      const { container } = render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
+      
       const listButton = container.querySelector('[data-automationid="trainingsListView"]');
       if (listButton) {
         fireEvent.click(listButton);
@@ -783,14 +738,14 @@ describe('PrimeCatalogContainer', () => {
 
     it('should render view toggle buttons on desktop', () => {
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
-
+      
       expect(screen.getByTitle('alm.grid.view.aria')).toBeInTheDocument();
       expect(screen.getByTitle('alm.list.view.aria')).toBeInTheDocument();
     });
 
     it('should render view toggle buttons on mobile', () => {
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'mobile'));
-
+      
       expect(screen.getByTitle('alm.grid.view.aria')).toBeInTheDocument();
       expect(screen.getByTitle('alm.list.view.aria')).toBeInTheDocument();
     });
@@ -799,28 +754,26 @@ describe('PrimeCatalogContainer', () => {
   describe('Sort Functionality', () => {
     it('should render sort picker on desktop', () => {
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
-
+      
       expect(screen.getByTestId('custom-picker')).toBeInTheDocument();
     });
 
     it('should render sort button on mobile', () => {
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'mobile'));
-
+      
       const sortButton = screen.getByLabelText('alm.picker.sortBy');
       expect(sortButton).toBeInTheDocument();
     });
 
     it('should display sort label on desktop', () => {
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
-
+      
       expect(screen.getByText('alm.picker.sortBy')).toBeInTheDocument();
     });
 
     it('should not display sort container on mobile by default', () => {
-      const { container } = render(
-        renderWithProviders(PrimeCatalogContainer, defaultProps, 'mobile')
-      );
-
+      const { container } = render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'mobile'));
+      
       // Sort should be in a button, not a container
       const sortContainer = container.querySelector('.sortContainer');
       expect(sortContainer).not.toBeInTheDocument();
@@ -829,17 +782,15 @@ describe('PrimeCatalogContainer', () => {
 
   describe('Responsive Behavior', () => {
     it('should render desktop layout on desktop', () => {
-      const { container } = render(
-        renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop')
-      );
-
+      const { container } = render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
+      
       // Desktop should have sort container visible
       expect(screen.getByText('alm.picker.sortBy')).toBeInTheDocument();
     });
 
     it('should render mobile layout on mobile', () => {
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'mobile'));
-
+      
       // Mobile should have filter and sort buttons
       const sortButton = screen.getByLabelText('alm.picker.sortBy');
       expect(sortButton).toBeInTheDocument();
@@ -847,7 +798,7 @@ describe('PrimeCatalogContainer', () => {
 
     it('should render tablet layout appropriately', () => {
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'tablet'));
-
+      
       // Tablet should behave like mobile for filters
       const sortButton = screen.getByLabelText('alm.picker.sortBy');
       expect(sortButton).toBeInTheDocument();
@@ -862,13 +813,9 @@ describe('PrimeCatalogContainer', () => {
         },
       });
 
-      const { container } = render(
-        renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop')
-      );
-
-      const listContainer = container.querySelector(
-        '[data-automationid="catalogTrainingsContainer"]'
-      );
+      const { container } = render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
+      
+      const listContainer = container.querySelector('[data-automationid="catalogTrainingsContainer"]');
       expect(listContainer).toBeInTheDocument();
     });
   });
@@ -886,11 +833,11 @@ describe('PrimeCatalogContainer', () => {
       });
 
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
-
+      
       // Trigger the event
       const event = new CustomEvent('ALM_TRAININGS_LOADED');
       document.dispatchEvent(event);
-
+      
       expect(launchJobAid).toHaveBeenCalledWith('jobAid:jobaid123');
     });
   });
@@ -898,7 +845,7 @@ describe('PrimeCatalogContainer', () => {
   describe('Error Boundary', () => {
     it('should wrap component in error boundary', () => {
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
-
+      
       expect(screen.getByTestId('error-boundary')).toBeInTheDocument();
     });
   });
@@ -906,94 +853,78 @@ describe('PrimeCatalogContainer', () => {
   describe('Accessibility', () => {
     it('should have proper heading hierarchy', () => {
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
-
+      
       const heading = screen.getByText('Test Catalog');
       expect(heading.tagName).toBe('H1');
     });
 
     it('should have skip target on main heading', () => {
-      const { container } = render(
-        renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop')
-      );
-
+      const { container } = render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
+      
       const heading = container.querySelector('[data-skip="skip-target"]');
       expect(heading).toBeInTheDocument();
     });
 
     it('should have proper aria-labels on view toggle buttons', () => {
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
-
+      
       const tileButton = screen.getByLabelText('alm.grid.view.aria');
       const listButton = screen.getByLabelText('alm.list.view.aria');
-
+      
       expect(tileButton).toBeInTheDocument();
       expect(listButton).toBeInTheDocument();
     });
 
     it('should have proper aria-pressed states on view buttons', () => {
-      const { container } = render(
-        renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop')
-      );
-
+      const { container } = render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
+      
       const listButton = container.querySelector('[data-automationid="trainingsListView"]');
       const tileButton = container.querySelector('[data-automationid="trainingsTileView"]');
-
+      
       // Just verify both buttons exist and have aria-pressed attributes
       expect(listButton).toHaveAttribute('aria-pressed');
       expect(tileButton).toHaveAttribute('aria-pressed');
     });
 
     it('should have proper aria-hidden on list container when dialog is open', () => {
-      const { container } = render(
-        renderWithProviders(PrimeCatalogContainer, defaultProps, 'mobile')
-      );
-
-      const listContainer = container.querySelector(
-        '[data-automationid="catalogTrainingsContainer"]'
-      );
+      const { container } = render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'mobile'));
+      
+      const listContainer = container.querySelector('[data-automationid="catalogTrainingsContainer"]');
       expect(listContainer).toHaveAttribute('aria-hidden', 'false');
     });
 
     it('should have automation ids on key elements', () => {
-      const { container } = render(
-        renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop')
-      );
-
+      const { container } = render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
+      
       expect(container.querySelector('[data-automationid="catalogHeading"]')).toBeInTheDocument();
-      expect(
-        container.querySelector('[data-automationid="catalogDescription"]')
-      ).toBeInTheDocument();
-      expect(
-        container.querySelector('[data-automationid="catalogFiltersAndListContainer"]')
-      ).toBeInTheDocument();
-      expect(
-        container.querySelector('[data-automationid="catalogTrainingsContainer"]')
-      ).toBeInTheDocument();
+      expect(container.querySelector('[data-automationid="catalogDescription"]')).toBeInTheDocument();
+      expect(container.querySelector('[data-automationid="catalogFiltersAndListContainer"]')).toBeInTheDocument();
+      expect(container.querySelector('[data-automationid="catalogTrainingsContainer"]')).toBeInTheDocument();
     });
   });
 
   describe('Redux Integration', () => {
     it('should dispatch closeSuggestionsList when focusing on filters area', () => {
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
-
+      
       const filtersContainer = screen.getByTestId('catalog-filters').parentElement?.parentElement;
       fireEvent.focus(filtersContainer!);
-
+      
       expect(mockDispatch).toHaveBeenCalled();
     });
 
     it('should dispatch updateSortOrder when sort option changes', () => {
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
-
+      
       // Dispatch should be called on mount with default sort
       expect(mockDispatch).toHaveBeenCalled();
     });
 
     it('should read current sort from Redux store', () => {
       const storeSpy = jest.spyOn(store, 'getState');
-
+      
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
-
+      
       expect(storeSpy).toHaveBeenCalled();
     });
   });
@@ -1001,7 +932,7 @@ describe('PrimeCatalogContainer', () => {
   describe('Go To Top Button', () => {
     it('should render go to top button', () => {
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
-
+      
       expect(screen.getByTestId('go-to-top')).toBeInTheDocument();
     });
   });
@@ -1053,14 +984,7 @@ describe('PrimeCatalogContainer', () => {
       };
 
       expect(() => {
-        render(
-          renderWithProviders(
-            PrimeCatalogContainer,
-            defaultProps,
-            'desktop',
-            userWithoutAccount as any
-          )
-        );
+        render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop', userWithoutAccount as any));
       }).not.toThrow();
     });
   });
@@ -1086,10 +1010,8 @@ describe('PrimeCatalogContainer', () => {
     });
 
     it('should clean up event listeners on unmount', () => {
-      const { unmount } = render(
-        renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop')
-      );
-
+      const { unmount } = render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
+      
       // Just ensure unmount doesn't throw errors
       expect(() => {
         unmount();
@@ -1106,8 +1028,8 @@ describe('PrimeCatalogContainer', () => {
             catalogs: 'catalog1,catalog2',
           },
           selectedCatalogs: {
-            catalog1: { id: 'catalog1', name: 'Test Catalog 1' },
-            catalog2: { id: 'catalog2', name: 'Test Catalog 2' },
+            'catalog1': { id: 'catalog1', name: 'Test Catalog 1' },
+            'catalog2': { id: 'catalog2', name: 'Test Catalog 2' },
           },
         },
       } as any);
@@ -1127,7 +1049,7 @@ describe('PrimeCatalogContainer', () => {
       });
 
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
-
+      
       // Just verify component renders without errors with catalog filters
       expect(screen.getByTestId('catalog-filters')).toBeInTheDocument();
     });
@@ -1140,13 +1062,13 @@ describe('PrimeCatalogContainer', () => {
             catalogs: '',
           },
           selectedCatalogs: {
-            catalog1: { id: 'catalog1', name: 'Mobile Catalog' },
+            'catalog1': { id: 'catalog1', name: 'Mobile Catalog' },
           },
         },
       } as any);
 
       (globalUtils.getSelectedOptionsForMobile as jest.Mock).mockReturnValue({
-        catalog1: true,
+        'catalog1': true,
       });
 
       jest.spyOn(globalUtils, 'getQueryParamsFromUrl').mockReturnValue({
@@ -1164,7 +1086,7 @@ describe('PrimeCatalogContainer', () => {
       });
 
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'mobile'));
-
+      
       expect(screen.getByTestId('catalog-filters')).toBeInTheDocument();
     });
 
@@ -1184,7 +1106,7 @@ describe('PrimeCatalogContainer', () => {
       });
 
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
-
+      
       expect(screen.getByTestId('catalog-filters')).toBeInTheDocument();
     });
 
@@ -1194,8 +1116,8 @@ describe('PrimeCatalogContainer', () => {
           sort: 'name',
           filterState: {
             skillName: {
-              React: true,
-              JavaScript: true,
+              'React': true,
+              'JavaScript': true,
             },
           },
           selectedCatalogs: {},
@@ -1217,7 +1139,7 @@ describe('PrimeCatalogContainer', () => {
       });
 
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
-
+      
       expect(screen.getByTestId('selected-filters-list')).toBeInTheDocument();
     });
 
@@ -1233,7 +1155,7 @@ describe('PrimeCatalogContainer', () => {
       } as any);
 
       (globalUtils.getSelectedOptionsForMobile as jest.Mock).mockReturnValue({
-        React: true,
+        'React': true,
       });
 
       jest.spyOn(globalUtils, 'getQueryParamsFromUrl').mockReturnValue({
@@ -1251,7 +1173,7 @@ describe('PrimeCatalogContainer', () => {
       });
 
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'mobile'));
-
+      
       expect(screen.getByTestId('catalog-filters')).toBeInTheDocument();
     });
   });
@@ -1259,25 +1181,21 @@ describe('PrimeCatalogContainer', () => {
   describe('Mobile Dialog Interactions', () => {
     it('should open filter dialog when filter button is clicked on mobile', () => {
       const openDialog = jest.fn();
-      jest
-        .spyOn(require('../../../contextProviders/ALMDialogContextProvider'), 'useDialog')
-        .mockReturnValue({
-          openDialog,
-          closeDialog: jest.fn(),
-          isOpen: jest.fn(() => false),
-        });
+      jest.spyOn(require('../../../contextProviders/ALMDialogContextProvider'), 'useDialog').mockReturnValue({
+        openDialog,
+        closeDialog: jest.fn(),
+        isOpen: jest.fn(() => false),
+      });
 
-      const { container } = render(
-        renderWithProviders(PrimeCatalogContainer, defaultProps, 'mobile')
-      );
-
+      const { container } = render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'mobile'));
+      
       // Both buttons use same data-automationid, but filter button is second one
       const buttons = container.querySelectorAll('[data-automationid="applyFiltersOnMobile"]');
       const filterButton = Array.from(buttons).find(btn => {
         // Filter button contains Filter icon (not SortOrderDown)
         return btn.innerHTML.includes('Filter');
       });
-
+      
       if (filterButton) {
         fireEvent.click(filterButton);
         expect(openDialog).toHaveBeenCalledWith('alm-filters-dialog');
@@ -1288,25 +1206,21 @@ describe('PrimeCatalogContainer', () => {
 
     it('should open sort dialog when sort button is clicked on mobile', () => {
       const openDialog = jest.fn();
-      jest
-        .spyOn(require('../../../contextProviders/ALMDialogContextProvider'), 'useDialog')
-        .mockReturnValue({
-          openDialog,
-          closeDialog: jest.fn(),
-          isOpen: jest.fn(() => false),
-        });
+      jest.spyOn(require('../../../contextProviders/ALMDialogContextProvider'), 'useDialog').mockReturnValue({
+        openDialog,
+        closeDialog: jest.fn(),
+        isOpen: jest.fn(() => false),
+      });
 
-      const { container } = render(
-        renderWithProviders(PrimeCatalogContainer, defaultProps, 'mobile')
-      );
-
+      const { container } = render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'mobile'));
+      
       // Both buttons use same data-automationid, but sort button is first one
       const buttons = container.querySelectorAll('[data-automationid="applyFiltersOnMobile"]');
       const sortButton = Array.from(buttons).find(btn => {
         // Sort button contains SortOrderDown icon (not Filter)
         return btn.innerHTML.includes('SortOrderDown') || !btn.innerHTML.includes('Filter');
       });
-
+      
       if (sortButton) {
         fireEvent.click(sortButton);
         expect(openDialog).toHaveBeenCalledWith('alm-sort-dialog');
@@ -1316,34 +1230,28 @@ describe('PrimeCatalogContainer', () => {
     });
 
     it('should render sort dialog when open on mobile', () => {
-      jest
-        .spyOn(require('../../../contextProviders/ALMDialogContextProvider'), 'useDialog')
-        .mockReturnValue({
-          openDialog: jest.fn(),
-          closeDialog: jest.fn(),
-          isOpen: (id: string) => id === 'alm-sort-dialog',
-        });
+      jest.spyOn(require('../../../contextProviders/ALMDialogContextProvider'), 'useDialog').mockReturnValue({
+        openDialog: jest.fn(),
+        closeDialog: jest.fn(),
+        isOpen: (id: string) => id === 'alm-sort-dialog',
+      });
 
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'mobile'));
-
+      
       expect(screen.getByTestId('alm-dialog')).toBeInTheDocument();
       expect(screen.getByText('alm.community.board.sortBy')).toBeInTheDocument();
     });
 
     it('should close sort dialog after selecting an option on mobile', () => {
       const closeDialog = jest.fn();
-      jest
-        .spyOn(require('../../../contextProviders/ALMDialogContextProvider'), 'useDialog')
-        .mockReturnValue({
-          openDialog: jest.fn(),
-          closeDialog,
-          isOpen: (id: string) => id === 'alm-sort-dialog',
-        });
+      jest.spyOn(require('../../../contextProviders/ALMDialogContextProvider'), 'useDialog').mockReturnValue({
+        openDialog: jest.fn(),
+        closeDialog,
+        isOpen: (id: string) => id === 'alm-sort-dialog',
+      });
 
-      const { container } = render(
-        renderWithProviders(PrimeCatalogContainer, defaultProps, 'mobile')
-      );
-
+      const { container } = render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'mobile'));
+      
       // Find the ListBox option and simulate selection
       const listBox = container.querySelector('[role="listbox"]');
       if (listBox) {
@@ -1354,16 +1262,14 @@ describe('PrimeCatalogContainer', () => {
 
     it('should close sort dialog when selection is empty on mobile', () => {
       const closeDialog = jest.fn();
-      jest
-        .spyOn(require('../../../contextProviders/ALMDialogContextProvider'), 'useDialog')
-        .mockReturnValue({
-          openDialog: jest.fn(),
-          closeDialog,
-          isOpen: (id: string) => id === 'alm-sort-dialog',
-        });
+      jest.spyOn(require('../../../contextProviders/ALMDialogContextProvider'), 'useDialog').mockReturnValue({
+        openDialog: jest.fn(),
+        closeDialog,
+        isOpen: (id: string) => id === 'alm-sort-dialog',
+      });
 
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'mobile'));
-
+      
       // Verify dialog is rendered
       expect(screen.getByTestId('alm-dialog')).toBeInTheDocument();
     });
@@ -1372,13 +1278,13 @@ describe('PrimeCatalogContainer', () => {
   describe('Sort Functionality - Desktop', () => {
     it('should call handleSelectedOption when sort option changes', () => {
       const updateURLParamsSpy = jest.spyOn(globalUtils, 'updateURLParams');
-
+      
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
-
+      
       // The ALMCustomPicker mock should trigger onOptionSelected
       const picker = screen.getByTestId('custom-picker');
       expect(picker).toBeInTheDocument();
-
+      
       // Verify dispatch was called on mount with default sort
       expect(mockDispatch).toHaveBeenCalled();
     });
@@ -1394,16 +1300,14 @@ describe('PrimeCatalogContainer', () => {
       mockUseCatalog.mockReturnValue({
         ...mockUseCatalog(),
         query: 'React',
-        metaData: {
+        metaData: { 
           formalCount: 5,
           informalCount: 3,
         },
       });
 
-      const { container } = render(
-        renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop')
-      );
-
+      const { container } = render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
+      
       const socialLink = container.querySelector('[data-automationid="search-social-link"]');
       if (socialLink) {
         fireEvent.click(socialLink);
@@ -1417,18 +1321,18 @@ describe('PrimeCatalogContainer', () => {
         ...mockUseCatalog(),
         query: 'Reakt',
         handleSearch,
-        metaData: {
+        metaData: { 
           formalCount: 5,
           correctedQuery: 'React',
         },
       });
 
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
-
+      
       // Find the autocorrect link and click it
       const links = screen.getAllByRole('link');
       const autocorrectLink = links.find(link => link.textContent?.includes('Reakt'));
-
+      
       if (autocorrectLink) {
         fireEvent.click(autocorrectLink);
         expect(handleSearch).toHaveBeenCalledWith('Reakt', false);
@@ -1438,21 +1342,17 @@ describe('PrimeCatalogContainer', () => {
 
   describe('Focus and Interaction Handlers', () => {
     it('should dispatch closeSuggestionsList when filters area receives focus', () => {
-      const { container } = render(
-        renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop')
-      );
-
-      const filtersAndListContainer = container.querySelector(
-        '[data-automationid="catalogFiltersAndListContainer"]'
-      );
-
+      const { container } = render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
+      
+      const filtersAndListContainer = container.querySelector('[data-automationid="catalogFiltersAndListContainer"]');
+      
       if (filtersAndListContainer) {
         // Clear previous dispatch calls from initialization
         mockDispatch.mockClear();
-
+        
         // Trigger focus event
         fireEvent.focus(filtersAndListContainer);
-
+        
         // The dispatch is called via onFocus handler
         // If it's not being called, it might be due to how the synthetic event is handled
         // Let's just verify the element exists and has the onFocus handler
@@ -1463,3 +1363,4 @@ describe('PrimeCatalogContainer', () => {
     });
   });
 });
+

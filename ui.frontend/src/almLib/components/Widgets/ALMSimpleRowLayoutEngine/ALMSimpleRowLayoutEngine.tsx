@@ -124,6 +124,7 @@ const ALMSimpleRowLayoutEngine: React.FC<{
     [doRefresh, aoiStripCount, account]
   );
 
+
   return config.widgets.map((widgetRow: any, index: number) => {
     return (
       <section

@@ -44,7 +44,7 @@ describe('ALMLoader', () => {
   describe('Rendering', () => {
     it('should render the loader component', () => {
       const { container } = renderWithIntl(<ALMLoader />);
-
+      
       const section = container.querySelector('section');
       expect(section).toBeTruthy();
       expect(section?.tagName).toBe('SECTION');
@@ -52,21 +52,21 @@ describe('ALMLoader', () => {
 
     it('should render an image element', () => {
       renderWithIntl(<ALMLoader />);
-
+      
       const image = screen.getByRole('img');
       expect(image).toBeTruthy();
     });
 
     it('should have correct section with loadingContainer class', () => {
       const { container } = renderWithIntl(<ALMLoader />);
-
+      
       const section = container.querySelector('section');
       expect(section?.className).toContain('loadingContainer');
     });
 
     it('should have loaderImage class on image', () => {
       renderWithIntl(<ALMLoader />);
-
+      
       const image = screen.getByRole('img');
       expect(image.className).toContain('loaderImage');
     });
@@ -79,7 +79,7 @@ describe('ALMLoader', () => {
       });
 
       renderWithIntl(<ALMLoader />);
-
+      
       const image = screen.getByRole('img') as HTMLImageElement;
       expect(image.src).toContain('default-loading.gif');
     });
@@ -88,7 +88,7 @@ describe('ALMLoader', () => {
       mockGetALMConfig.mockReturnValue({});
 
       renderWithIntl(<ALMLoader />);
-
+      
       const image = screen.getByRole('img') as HTMLImageElement;
       expect(image.src).toContain('default-loading.gif');
     });
@@ -99,7 +99,7 @@ describe('ALMLoader', () => {
       });
 
       renderWithIntl(<ALMLoader />);
-
+      
       const image = screen.getByRole('img') as HTMLImageElement;
       expect(image.src).toContain('default-loading.gif');
     });
@@ -112,7 +112,7 @@ describe('ALMLoader', () => {
       });
 
       renderWithIntl(<ALMLoader />);
-
+      
       const image = screen.getByRole('img') as HTMLImageElement;
       expect(image.src).toBe('https://example.com/custom-loader.gif');
     });
@@ -123,20 +123,19 @@ describe('ALMLoader', () => {
       });
 
       renderWithIntl(<ALMLoader />);
-
+      
       const image = screen.getByRole('img') as HTMLImageElement;
       expect(image.src).toContain('/assets/custom-loader.png');
     });
 
     it('should use custom loading image with data URI', () => {
-      const dataUri =
-        'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+      const dataUri = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
       mockGetALMConfig.mockReturnValue({
         customLoaderImage: dataUri,
       });
 
       renderWithIntl(<ALMLoader />);
-
+      
       const image = screen.getByRole('img') as HTMLImageElement;
       expect(image.src).toBe(dataUri);
     });
@@ -145,7 +144,7 @@ describe('ALMLoader', () => {
   describe('Alt Text', () => {
     it('should have default "Loading" alt text', () => {
       renderWithIntl(<ALMLoader />);
-
+      
       const image = screen.getByRole('img') as HTMLImageElement;
       expect(image.getAttribute('alt')).toBe('Loading');
     });
@@ -156,7 +155,7 @@ describe('ALMLoader', () => {
       };
 
       renderWithIntl(<ALMLoader />, messages);
-
+      
       const image = screen.getByRole('img') as HTMLImageElement;
       expect(image.getAttribute('alt')).toBe('Chargement en cours');
     });
@@ -171,7 +170,7 @@ describe('ALMLoader', () => {
           <ALMLoader />
         </IntlProvider>
       );
-
+      
       const image = screen.getByRole('img') as HTMLImageElement;
       expect(image.getAttribute('alt')).toBe('読み込み中');
     });
@@ -180,7 +179,7 @@ describe('ALMLoader', () => {
   describe('Custom Classes', () => {
     it('should accept and apply custom classes', () => {
       const { container } = renderWithIntl(<ALMLoader classes="custom-class" />);
-
+      
       const section = container.querySelector('section');
       expect(section?.className).toContain('loadingContainer');
       expect(section?.className).toContain('custom-class');
@@ -188,7 +187,7 @@ describe('ALMLoader', () => {
 
     it('should apply multiple custom classes', () => {
       const { container } = renderWithIntl(<ALMLoader classes="class1 class2 class3" />);
-
+      
       const section = container.querySelector('section');
       expect(section?.className).toContain('loadingContainer');
       expect(section?.className).toContain('class1');
@@ -198,7 +197,7 @@ describe('ALMLoader', () => {
 
     it('should work without custom classes (default empty string)', () => {
       const { container } = renderWithIntl(<ALMLoader />);
-
+      
       const section = container.querySelector('section');
       expect(section?.className).toContain('loadingContainer');
       expect(section?.className).toBe('loadingContainer ');
@@ -206,7 +205,7 @@ describe('ALMLoader', () => {
 
     it('should handle empty string classes prop', () => {
       const { container } = renderWithIntl(<ALMLoader />);
-
+      
       const section = container.querySelector('section');
       expect(section?.className).toContain('loadingContainer');
     });
@@ -217,7 +216,7 @@ describe('ALMLoader', () => {
       mockGetALMConfig.mockReturnValue({});
 
       renderWithIntl(<ALMLoader />);
-
+      
       expect(mockGetALMConfig).toHaveBeenCalled();
     });
 
@@ -225,7 +224,7 @@ describe('ALMLoader', () => {
       mockGetALMConfig.mockReturnValue({});
 
       renderWithIntl(<ALMLoader />);
-
+      
       expect(mockGetALMConfig).toHaveBeenCalledTimes(1);
     });
 
@@ -248,14 +247,14 @@ describe('ALMLoader', () => {
   describe('Accessibility', () => {
     it('should have semantic section element', () => {
       const { container } = renderWithIntl(<ALMLoader />);
-
+      
       const section = container.querySelector('section');
       expect(section?.tagName).toBe('SECTION');
     });
 
     it('should have alt text for screen readers', () => {
       renderWithIntl(<ALMLoader />);
-
+      
       const image = screen.getByAltText('Loading');
       expect(image).toBeTruthy();
     });
@@ -266,7 +265,7 @@ describe('ALMLoader', () => {
       };
 
       renderWithIntl(<ALMLoader />, messages);
-
+      
       const image = screen.getByAltText('Please wait...');
       expect(image).toBeTruthy();
     });
@@ -279,13 +278,13 @@ describe('ALMLoader', () => {
 
     it('should not throw error on unmount', () => {
       const { unmount } = renderWithIntl(<ALMLoader />);
-
+      
       expect(() => unmount()).not.toThrow();
     });
 
     it('should re-render with different props', () => {
       const { rerender, container } = renderWithIntl(<ALMLoader classes="class1" />);
-
+      
       let section = container.querySelector('section');
       expect(section?.className).toContain('class1');
 
@@ -294,7 +293,7 @@ describe('ALMLoader', () => {
           <ALMLoader classes="class2" />
         </IntlProvider>
       );
-
+      
       section = container.querySelector('section');
       expect(section?.className).toContain('class2');
       expect(section?.className).not.toContain('class1');
@@ -304,25 +303,23 @@ describe('ALMLoader', () => {
   describe('Edge Cases', () => {
     it('should handle very long custom class names', () => {
       const longClassName = 'a'.repeat(1000);
-
+      
       const { container } = renderWithIntl(<ALMLoader classes={longClassName} />);
-
+      
       const section = container.querySelector('section');
       expect(section?.className).toContain(longClassName);
     });
 
     it('should handle special characters in class names', () => {
-      const { container } = renderWithIntl(
-        <ALMLoader classes="class-with-dashes_and_underscores" />
-      );
-
+      const { container } = renderWithIntl(<ALMLoader classes="class-with-dashes_and_underscores" />);
+      
       const section = container.querySelector('section');
       expect(section?.className).toContain('class-with-dashes_and_underscores');
     });
 
     it('should handle numeric class names', () => {
       const { container } = renderWithIntl(<ALMLoader classes="class123 456class" />);
-
+      
       const section = container.querySelector('section');
       expect(section?.className).toContain('class123');
       expect(section?.className).toContain('456class');
@@ -332,13 +329,13 @@ describe('ALMLoader', () => {
   describe('Snapshot', () => {
     it('should match snapshot with default props', () => {
       const { container } = renderWithIntl(<ALMLoader />);
-
+      
       expect(container.firstChild).toMatchSnapshot();
     });
 
     it('should match snapshot with custom classes', () => {
       const { container } = renderWithIntl(<ALMLoader classes="custom-loader" />);
-
+      
       expect(container.firstChild).toMatchSnapshot();
     });
 
@@ -348,8 +345,9 @@ describe('ALMLoader', () => {
       });
 
       const { container } = renderWithIntl(<ALMLoader />);
-
+      
       expect(container.firstChild).toMatchSnapshot();
     });
   });
 });
+

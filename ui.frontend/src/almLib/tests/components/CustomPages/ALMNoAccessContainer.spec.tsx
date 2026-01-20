@@ -11,15 +11,12 @@ jest.mock('@spectrum-icons/workflow/Info', () => {
 });
 
 // Mock CSS module
-jest.mock(
-  '../../../components/CustomPages/ALMNoAccessContainer/ALMNoAccessContainer.module.css',
-  () => ({
-    noAccessSection: 'noAccessSection',
-    noAccessContainer: 'noAccessContainer',
-    noAccessIcon: 'noAccessIcon',
-    noAccessText: 'noAccessText',
-  })
-);
+jest.mock('../../../components/CustomPages/ALMNoAccessContainer/ALMNoAccessContainer.module.css', () => ({
+  noAccessSection: 'noAccessSection',
+  noAccessContainer: 'noAccessContainer',
+  noAccessIcon: 'noAccessIcon',
+  noAccessText: 'noAccessText',
+}));
 
 const mockGetTranslation = GetTranslation as jest.MockedFunction<typeof GetTranslation>;
 
@@ -194,9 +191,7 @@ describe('ALMNoAccessContainer Component', () => {
     it('should set aria-label with translated text', () => {
       const { container } = render(<ALMNoAccessContainer />);
       const textContainer = container.querySelector('.noAccessText');
-      expect(textContainer?.getAttribute('aria-label')).toBe(
-        'Translated: alm.default.widget.noAccess'
-      );
+      expect(textContainer?.getAttribute('aria-label')).toBe('Translated: alm.default.widget.noAccess');
     });
 
     it('should have matching aria-label and text content', () => {
@@ -308,7 +303,7 @@ describe('ALMNoAccessContainer Component', () => {
 
   describe('Integration', () => {
     it('should work with default mock implementation', () => {
-      mockGetTranslation.mockImplementation(key => key);
+      mockGetTranslation.mockImplementation((key) => key);
 
       const { container } = render(<ALMNoAccessContainer />);
       const textContainer = container.querySelector('.noAccessText');
@@ -398,3 +393,4 @@ describe('ALMNoAccessContainer Component', () => {
     });
   });
 });
+

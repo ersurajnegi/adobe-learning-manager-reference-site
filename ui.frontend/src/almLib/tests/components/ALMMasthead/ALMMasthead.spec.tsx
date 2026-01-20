@@ -141,7 +141,7 @@ describe('ALMMasthead', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-
+    
     mockGetAnnouncements.mockResolvedValue({
       adminAnnouncementList: [],
     });
@@ -150,35 +150,39 @@ describe('ALMMasthead', () => {
     global.setInterval = jest.fn((callback: Function, delay: number) => {
       return 123 as any;
     }) as any;
-
+    
     // Mock clearInterval
     global.clearInterval = jest.fn();
   });
 
   describe('Basic Rendering', () => {
-    it('should render masthead container', done => {
+    it('should render masthead container', (done) => {
       const { container } = renderWithIntl(
         <ALMMasthead widget={defaultWidget} mastHeads={defaultMastHeads} />
       );
-
+      
       setTimeout(() => {
         expect(container.querySelector('#carousel')).toBeTruthy();
         done();
       }, 200);
     });
 
-    it('should render with default masthead when no data provided', done => {
-      const { container } = renderWithIntl(<ALMMasthead widget={defaultWidget} mastHeads={[]} />);
-
+    it('should render with default masthead when no data provided', (done) => {
+      const { container } = renderWithIntl(
+        <ALMMasthead widget={defaultWidget} mastHeads={[]} />
+      );
+      
       setTimeout(() => {
         expect(container.querySelector('#mastHead')).toBeTruthy();
         done();
       }, 200);
     });
 
-    it('should render masthead images', done => {
-      renderWithIntl(<ALMMasthead widget={defaultWidget} mastHeads={defaultMastHeads} />);
-
+    it('should render masthead images', (done) => {
+      renderWithIntl(
+        <ALMMasthead widget={defaultWidget} mastHeads={defaultMastHeads} />
+      );
+      
       setTimeout(() => {
         const images = document.querySelectorAll('[id^="IMAGE-"]');
         expect(images.length).toBeGreaterThan(0);
@@ -188,29 +192,33 @@ describe('ALMMasthead', () => {
   });
 
   describe('Navigation Arrows', () => {
-    it('should render left arrow button', done => {
-      renderWithIntl(<ALMMasthead widget={defaultWidget} mastHeads={defaultMastHeads} />);
-
+    it('should render left arrow button', (done) => {
+      renderWithIntl(
+        <ALMMasthead widget={defaultWidget} mastHeads={defaultMastHeads} />
+      );
+      
       setTimeout(() => {
         expect(screen.getByTestId('chevron-left')).toBeTruthy();
         done();
       }, 200);
     });
 
-    it('should render right arrow button', done => {
-      renderWithIntl(<ALMMasthead widget={defaultWidget} mastHeads={defaultMastHeads} />);
-
+    it('should render right arrow button', (done) => {
+      renderWithIntl(
+        <ALMMasthead widget={defaultWidget} mastHeads={defaultMastHeads} />
+      );
+      
       setTimeout(() => {
         expect(screen.getByTestId('chevron-right')).toBeTruthy();
         done();
       }, 200);
     });
 
-    it('should have correct aria-label for previous button', done => {
+    it('should have correct aria-label for previous button', (done) => {
       const { container } = renderWithIntl(
         <ALMMasthead widget={defaultWidget} mastHeads={defaultMastHeads} />
       );
-
+      
       setTimeout(() => {
         const prevButton = container.querySelector('#rotateLeft');
         expect(prevButton?.getAttribute('aria-label')).toBe('Previous Slide');
@@ -218,11 +226,11 @@ describe('ALMMasthead', () => {
       }, 200);
     });
 
-    it('should have correct aria-label for next button', done => {
+    it('should have correct aria-label for next button', (done) => {
       const { container } = renderWithIntl(
         <ALMMasthead widget={defaultWidget} mastHeads={defaultMastHeads} />
       );
-
+      
       setTimeout(() => {
         const nextButton = container.querySelector('#rotateRight');
         expect(nextButton?.getAttribute('aria-label')).toBe('Next Slide');
@@ -232,16 +240,18 @@ describe('ALMMasthead', () => {
   });
 
   describe('Learn More Button', () => {
-    it('should render learn more button', done => {
-      renderWithIntl(<ALMMasthead widget={defaultWidget} mastHeads={defaultMastHeads} />);
-
+    it('should render learn more button', (done) => {
+      renderWithIntl(
+        <ALMMasthead widget={defaultWidget} mastHeads={defaultMastHeads} />
+      );
+      
       setTimeout(() => {
         expect(screen.getByText('Learn More')).toBeTruthy();
         done();
       }, 200);
     });
 
-    it('should hide learn more button when no actionUrl', done => {
+    it('should hide learn more button when no actionUrl', (done) => {
       const mastHeadsWithoutAction = [
         {
           contentMetaData: {
@@ -251,11 +261,11 @@ describe('ALMMasthead', () => {
           },
         },
       ];
-
+      
       const { container } = renderWithIntl(
         <ALMMasthead widget={defaultWidget} mastHeads={mastHeadsWithoutAction} />
       );
-
+      
       setTimeout(() => {
         const button = container.querySelector('#continue') as HTMLElement;
         expect(button?.style.visibility).toBe('hidden');
@@ -265,11 +275,11 @@ describe('ALMMasthead', () => {
   });
 
   describe('Accessibility', () => {
-    it('should have complementary role on carousel', done => {
+    it('should have complementary role on carousel', (done) => {
       const { container } = renderWithIntl(
         <ALMMasthead widget={defaultWidget} mastHeads={defaultMastHeads} />
       );
-
+      
       setTimeout(() => {
         const carousel = container.querySelector('#carousel');
         expect(carousel?.getAttribute('role')).toBe('complementary');
@@ -277,11 +287,11 @@ describe('ALMMasthead', () => {
       }, 200);
     });
 
-    it('should have aria-labelledby on carousel', done => {
+    it('should have aria-labelledby on carousel', (done) => {
       const { container } = renderWithIntl(
         <ALMMasthead widget={defaultWidget} mastHeads={defaultMastHeads} />
       );
-
+      
       setTimeout(() => {
         const carousel = container.querySelector('#carousel');
         expect(carousel?.getAttribute('aria-labelledby')).toBe('masthead_title');
@@ -289,11 +299,11 @@ describe('ALMMasthead', () => {
       }, 200);
     });
 
-    it('should have aria-describedby on carousel', done => {
+    it('should have aria-describedby on carousel', (done) => {
       const { container } = renderWithIntl(
         <ALMMasthead widget={defaultWidget} mastHeads={defaultMastHeads} />
       );
-
+      
       setTimeout(() => {
         const carousel = container.querySelector('#carousel');
         expect(carousel?.getAttribute('aria-describedby')).toBe('masthead_desc');
@@ -301,9 +311,11 @@ describe('ALMMasthead', () => {
       }, 200);
     });
 
-    it('should have screen reader only title', done => {
-      renderWithIntl(<ALMMasthead widget={defaultWidget} mastHeads={defaultMastHeads} />);
-
+    it('should have screen reader only title', (done) => {
+      renderWithIntl(
+        <ALMMasthead widget={defaultWidget} mastHeads={defaultMastHeads} />
+      );
+      
       setTimeout(() => {
         const title = document.querySelector('#masthead_title');
         expect(title).toBeTruthy();
@@ -311,9 +323,11 @@ describe('ALMMasthead', () => {
       }, 200);
     });
 
-    it('should have alt text on images', done => {
-      renderWithIntl(<ALMMasthead widget={defaultWidget} mastHeads={defaultMastHeads} />);
-
+    it('should have alt text on images', (done) => {
+      renderWithIntl(
+        <ALMMasthead widget={defaultWidget} mastHeads={defaultMastHeads} />
+      );
+      
       setTimeout(() => {
         const image = document.querySelector('[alt="First Slide"]');
         expect(image).toBeTruthy();
@@ -323,27 +337,29 @@ describe('ALMMasthead', () => {
   });
 
   describe('Edge Cases', () => {
-    it('should handle undefined mastHeads', done => {
+    it('should handle undefined mastHeads', (done) => {
       const { container } = renderWithIntl(
         <ALMMasthead widget={defaultWidget} mastHeads={undefined} />
       );
-
+      
       setTimeout(() => {
         expect(container.querySelector('#carousel')).toBeTruthy();
         done();
       }, 200);
     });
 
-    it('should handle empty mastHeads array', done => {
-      const { container } = renderWithIntl(<ALMMasthead widget={defaultWidget} mastHeads={[]} />);
-
+    it('should handle empty mastHeads array', (done) => {
+      const { container } = renderWithIntl(
+        <ALMMasthead widget={defaultWidget} mastHeads={[]} />
+      );
+      
       setTimeout(() => {
         expect(container.querySelector('#carousel')).toBeTruthy();
         done();
       }, 200);
     });
 
-    it('should handle missing altText', done => {
+    it('should handle missing altText', (done) => {
       const mastHeadWithoutAlt = [
         {
           contentMetaData: {
@@ -352,9 +368,11 @@ describe('ALMMasthead', () => {
           },
         },
       ];
-
-      renderWithIntl(<ALMMasthead widget={defaultWidget} mastHeads={mastHeadWithoutAlt} />);
-
+      
+      renderWithIntl(
+        <ALMMasthead widget={defaultWidget} mastHeads={mastHeadWithoutAlt} />
+      );
+      
       setTimeout(() => {
         const image = document.querySelector('[alt="Masthead Image"]');
         expect(image).toBeTruthy();
@@ -364,11 +382,11 @@ describe('ALMMasthead', () => {
   });
 
   describe('Snapshot Tests', () => {
-    it('should match snapshot with single masthead', done => {
+    it('should match snapshot with single masthead', (done) => {
       const { container } = renderWithIntl(
         <ALMMasthead widget={defaultWidget} mastHeads={defaultMastHeads} />
       );
-
+      
       setTimeout(() => {
         expect(container.querySelector('#carousel')).toBeTruthy();
         expect(container.firstChild).toMatchSnapshot();

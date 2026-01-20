@@ -31,7 +31,7 @@ const mockSeatsAvailableText = jest.fn((limit, available, enrollment, position, 
   if (hasCrVc) return 'Seats available';
   return '';
 });
-const mockLanguageText = jest.fn(language => (language ? `Lang: ${language}` : ''));
+const mockLanguageText = jest.fn(language => language ? `Lang: ${language}` : '');
 
 jest.mock('../../../utils/dateTime', () => ({
   formatTime: (date: string) => (date ? '10:00 AM' : ''),
@@ -192,14 +192,7 @@ describe('PrimeInstanceCardMobile', () => {
         seatsAvailable: 5,
       };
       renderWithProviders(props);
-      expect(mockSeatsAvailableText).toHaveBeenCalledWith(
-        10,
-        5,
-        null,
-        null,
-        false,
-        expect.any(Object)
-      );
+      expect(mockSeatsAvailableText).toHaveBeenCalledWith(10, 5, null, null, false, expect.any(Object));
     });
 
     it('should call seatsAvailableText with waitlist position', () => {
@@ -228,14 +221,7 @@ describe('PrimeInstanceCardMobile', () => {
         seatsAvailable: 0,
       };
       renderWithProviders(props);
-      expect(mockSeatsAvailableText).toHaveBeenCalledWith(
-        10,
-        0,
-        null,
-        null,
-        false,
-        expect.any(Object)
-      );
+      expect(mockSeatsAvailableText).toHaveBeenCalledWith(10, 0, null, null, false, expect.any(Object));
     });
 
     it('should call seatsAvailableText for CR/VC modules', () => {
@@ -244,14 +230,7 @@ describe('PrimeInstanceCardMobile', () => {
         hasCrVcModule: true,
       };
       renderWithProviders(props);
-      expect(mockSeatsAvailableText).toHaveBeenCalledWith(
-        null,
-        null,
-        null,
-        null,
-        true,
-        expect.any(Object)
-      );
+      expect(mockSeatsAvailableText).toHaveBeenCalledWith(null, null, null, null, true, expect.any(Object));
     });
 
     it('should not render seats info for enrolled users', () => {
@@ -647,3 +626,4 @@ describe('PrimeInstanceCardMobile', () => {
     });
   });
 });
+

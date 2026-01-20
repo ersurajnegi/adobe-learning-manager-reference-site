@@ -12,7 +12,10 @@ governing permissions and limitations under the License.
 /* eslint-disable jsx-a11y/anchor-is-valid */
 /* eslint-disable jsx-a11y/aria-role */
 import React from 'react';
-import { PrimeAccount, PrimeLearningObject } from '../../../models/PrimeModels';
+import {
+  PrimeAccount,
+  PrimeLearningObject,
+} from '../../../models/PrimeModels';
 import { JOBAID } from '../../../utils/constants';
 import { getTrainingLink } from '../../../utils/lo-utils';
 import { ALMEffectivenessDialog } from '../../Common/ALMEffectivenessDialog';

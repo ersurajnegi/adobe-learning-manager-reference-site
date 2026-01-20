@@ -23,12 +23,11 @@ jest.mock('../../../components/Community/PrimeCommunityBoard', () => ({
 describe('PrimeCommunityBoardsContainer', () => {
   const mockLoadMoreBoards = jest.fn();
 
-  const createMockBoard = (id: string, name: string): PrimeBoard =>
-    ({
-      id,
-      name,
-      description: `Description for ${name}`,
-    }) as PrimeBoard;
+  const createMockBoard = (id: string, name: string): PrimeBoard => ({
+    id,
+    name,
+    description: `Description for ${name}`,
+  } as PrimeBoard);
 
   const defaultProps = {
     boards: [
@@ -96,11 +95,11 @@ describe('PrimeCommunityBoardsContainer', () => {
     });
 
     it('should render many boards', () => {
-      const manyBoards = Array.from({ length: 10 }, (_, i) =>
+      const manyBoards = Array.from({ length: 10 }, (_, i) => 
         createMockBoard(`board-${i}`, `Board ${i}`)
       );
       renderComponent({ boards: manyBoards });
-
+      
       expect(screen.getByTestId('board-board-0')).toBeTruthy();
       expect(screen.getByTestId('board-board-9')).toBeTruthy();
     });
@@ -121,7 +120,7 @@ describe('PrimeCommunityBoardsContainer', () => {
         createMockBoard('unique-2', 'Board 2'),
       ];
       renderComponent({ boards });
-
+      
       expect(screen.getByTestId('board-unique-1')).toBeTruthy();
       expect(screen.getByTestId('board-unique-2')).toBeTruthy();
     });
@@ -141,20 +140,20 @@ describe('PrimeCommunityBoardsContainer', () => {
     it('should call loadMoreBoards when clicked', () => {
       renderComponent();
       const button = screen.getByText('Load more');
-
+      
       fireEvent.click(button);
-
+      
       expect(mockLoadMoreBoards).toHaveBeenCalledTimes(1);
     });
 
     it('should handle multiple clicks', () => {
       renderComponent();
       const button = screen.getByText('Load more');
-
+      
       fireEvent.click(button);
       fireEvent.click(button);
       fireEvent.click(button);
-
+      
       expect(mockLoadMoreBoards).toHaveBeenCalledTimes(3);
     });
 
@@ -252,7 +251,7 @@ describe('PrimeCommunityBoardsContainer', () => {
           />
         </IntlProvider>
       );
-
+      
       const { container } = render(
         <IntlProvider locale="en" messages={{ 'alm.community.loadMore': 'Load more' }}>
           <PrimeCommunityBoardsContainer
@@ -272,7 +271,7 @@ describe('PrimeCommunityBoardsContainer', () => {
         createMockBoard('same-id', 'Board 1'),
         createMockBoard('same-id', 'Board 2'),
       ];
-
+      
       // React will warn about duplicate keys but shouldn't crash
       const { container } = renderComponent({ boards: duplicateBoards });
       expect(container.firstChild).toBeTruthy();
@@ -302,7 +301,7 @@ describe('PrimeCommunityBoardsContainer', () => {
     });
 
     it('should handle hasMoreItems false with many boards', () => {
-      const manyBoards = Array.from({ length: 100 }, (_, i) =>
+      const manyBoards = Array.from({ length: 100 }, (_, i) => 
         createMockBoard(`board-${i}`, `Board ${i}`)
       );
       renderComponent({ boards: manyBoards, hasMoreItems: false });
@@ -314,7 +313,7 @@ describe('PrimeCommunityBoardsContainer', () => {
     it('should update when boards prop changes', () => {
       const { rerender } = renderComponent();
       expect(screen.getAllByTestId(/board-/).length).toBe(3);
-
+      
       const newBoards = [createMockBoard('new-1', 'New Board')];
       rerender(
         <IntlProvider locale="en" messages={{ 'alm.community.loadMore': 'Load more' }}>
@@ -325,7 +324,7 @@ describe('PrimeCommunityBoardsContainer', () => {
           />
         </IntlProvider>
       );
-
+      
       expect(screen.getAllByTestId(/board-/).length).toBe(1);
       expect(screen.getByText('Board: New Board')).toBeTruthy();
     });
@@ -333,13 +332,16 @@ describe('PrimeCommunityBoardsContainer', () => {
     it('should update when hasMoreItems changes', () => {
       const { rerender } = renderComponent({ hasMoreItems: true });
       expect(screen.getByText('Load more')).toBeTruthy();
-
+      
       rerender(
         <IntlProvider locale="en" messages={{ 'alm.community.loadMore': 'Load more' }}>
-          <PrimeCommunityBoardsContainer {...defaultProps} hasMoreItems={false} />
+          <PrimeCommunityBoardsContainer
+            {...defaultProps}
+            hasMoreItems={false}
+          />
         </IntlProvider>
       );
-
+      
       expect(screen.queryByText('Load more')).toBeNull();
     });
   });
@@ -366,3 +368,4 @@ describe('PrimeCommunityBoardsContainer', () => {
     });
   });
 });
+

@@ -200,6 +200,7 @@ governing permissions and limitations under the License.
   color: var(--prime-color-neutral-2);
 }
 
+
 @media screen and (max-width: 1024px) {
   .pageContainer {
     max-width: var(--prime-container-max-width-tablet);

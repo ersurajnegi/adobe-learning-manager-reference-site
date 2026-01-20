@@ -235,7 +235,7 @@ export const useTrainingListLogic = (
     skillValue,
     showDownloadButtonForJobAid,
     showEffectivenessDialog,
-
+    
     // Event handlers
     toggleEffectivenessDialog,
     handleNavigation,
@@ -246,3 +246,4 @@ export const useTrainingListLogic = (
     unenroll,
   };
 };
+

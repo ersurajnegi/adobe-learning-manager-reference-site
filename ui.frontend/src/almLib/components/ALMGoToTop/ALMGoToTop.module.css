@@ -14,10 +14,11 @@
   height: 24px;
 }
 .goToTopButton svg path {
-  fill: var(--prime-color-primary) !important;
+  fill: var(--prime-color-primary)!important;
 }
 
 .goToTopButton.show {
   opacity: 1;
   visibility: visible;
 }
+

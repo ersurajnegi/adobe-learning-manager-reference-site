@@ -1117,8 +1117,7 @@ const ExternalSkillGraphComponent = React.forwardRef((props: any, ref) => {
 
   function showLoader(show: boolean = true) {
     if (loaderElement.current && !hideSkillsGraph) {
-      (loaderElement.current as any).className =
-        `${styles.loader}${show ? ` ${styles.visible}` : ''}`;
+      (loaderElement.current as any).className = `${styles.loader}${show ? ` ${styles.visible}` : ''}`;
     }
   }
 
@@ -1312,9 +1311,7 @@ const ExternalSkillGraphComponent = React.forwardRef((props: any, ref) => {
               ref={skillInputElement}
             />
           </span>
-          <span className={`${styles.graphHeading} ${graphVisibilityClass}`}>
-            {GetTranslation('alm.skillMapHeading', true)}
-          </span>
+          <span className={`${styles.graphHeading} ${graphVisibilityClass}`}>{GetTranslation('alm.skillMapHeading', true)}</span>
         </div>
         <div id="loader" ref={loaderElement} className={styles.loader}></div>
         <div

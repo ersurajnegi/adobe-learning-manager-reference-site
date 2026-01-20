@@ -149,10 +149,7 @@ class APIService {
   public async getCatalogsByIds(catalogIds: string[]) {
     return this.customHooks?.getCatalogsByIds(catalogIds);
   }
-  public async fetchCourseInstanceMapping(
-    training: PrimeLearningObject,
-    trainingInstanceId: string
-  ) {
+  public async fetchCourseInstanceMapping(training: PrimeLearningObject, trainingInstanceId: string) {
     return this.customHooks?.fetchCourseInstanceMapping(training, trainingInstanceId);
   }
   public async getCoursePathWidgetTrainings(
@@ -161,7 +158,10 @@ class APIService {
   ) {
     return this.customHooks?.getCoursePathWidgetTrainings(filters, pagination);
   }
-  public async getCategoryWidgetData(filters: CategoryWidgetFilters, pagination: PaginationParams) {
+  public async getCategoryWidgetData(
+    filters: CategoryWidgetFilters,
+    pagination: PaginationParams
+  ) {
     return this.customHooks?.getCategoryWidgetData(filters, pagination);
   }
 }

@@ -104,7 +104,10 @@ export const useCoursePathWidget = (widget: Widget) => {
     // Prepare filter parameters
     let paginatedLoIds = undefined;
     if (loIds && loIds.length > 0) {
-      paginatedLoIds = loIds.slice(pageLimit * callNumber, pageLimit * callNumber + pageLimit);
+      paginatedLoIds = loIds.slice(
+        pageLimit * callNumber,
+        pageLimit * callNumber + pageLimit
+      );
     }
 
     const filters = {

@@ -15,12 +15,7 @@ import styles from './ALMErrorBoundary.module.css';
 import { Button, Provider, lightTheme } from '@adobe/react-spectrum';
 import { SendMessageToParent } from '../../../utils/widgets/base/EventHandlingBase';
 import { PrimeEvent } from '../../../utils/widgets/common';
-import {
-  getALMConfig,
-  getALMUser,
-  GetPrimeEmitEventLinks,
-  isUserLoggedIn,
-} from '../../../utils/global';
+import { getALMConfig, getALMUser, GetPrimeEmitEventLinks, isUserLoggedIn } from '../../../utils/global';
 import { RestAdapter } from '../../../utils/restAdapter';
 
 interface ALMErrorBoundaryProps {}
@@ -56,7 +51,7 @@ export default class ALMErrorBoundary extends React.Component<
       const { id: accountId } = userResponse?.user?.account || {};
       const { id: userId } = userResponse?.user || {};
 
-      if (isUserLoggedIn()) {
+      if(isUserLoggedIn()) {
         await RestAdapter.ajax({
           url: `${primeApiURL}/loguierror?accountId=${accountId}&userId=${userId}&url=${window.location.href}`,
           method: 'GET',

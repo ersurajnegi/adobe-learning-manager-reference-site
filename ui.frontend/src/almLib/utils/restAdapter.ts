@@ -98,10 +98,9 @@ export class RestAdapter {
       }
     }
     return new Promise(function (resolve, reject) {
-      const nonLoggedInUser =
-        getALMConfig().learnerMobileApp || getALMConfig().usageType === 'aem-es';
+      const nonLoggedInUser = getALMConfig().learnerMobileApp || getALMConfig().usageType === 'aem-es';
       if (getALMObject().isPrimeUserLoggedIn()) {
-        if (getALMConfig().csrfToken && getALMObject().getCsrfToken) {
+        if (getALMConfig().csrfToken) {
           const location = new URL(options.url);
           const urlSearchParams = new URLSearchParams(location.search);
           urlSearchParams.set('csrf_token', getALMObject().getCsrfToken());
@@ -110,14 +109,10 @@ export class RestAdapter {
         } else if (getALMObject().getAccessToken()) {
           xhr.open(options.method, getUrl(options.url, options.params));
           xhr.setRequestHeader('Authorization', `oauth ${getALMObject().getAccessToken()}`);
-        } else {
-          xhr.open(options.method, getUrl(options.url, options.params));
         }
       } else if (nonLoggedInUser) {
         xhr.open(options.method, getUrl(options.url, options.params));
         options.withCredentials = false;
-      } else {
-        xhr.open(options.method, getUrl(options.url, options.params));
       }
       xhr.withCredentials = options.withCredentials === undefined ? true : options.withCredentials;
 

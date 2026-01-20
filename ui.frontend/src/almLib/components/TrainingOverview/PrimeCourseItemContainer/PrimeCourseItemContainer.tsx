@@ -314,8 +314,8 @@ const PrimeCourseItemContainer: React.FC<{
       } else {
         // Checking if seats are available
         const instanceSummary = await getInstanceSummary(instance);
-        const enrollmentCount = (instanceSummary as any)?.enrollmentCount;
-        const seatLimit = (instanceSummary as any)?.seatLimit;
+        const enrollmentCount = instanceSummary?.enrollmentCount;
+        const seatLimit = instanceSummary?.seatLimit;
         const seatsAvailable = seatLimit !== undefined ? seatLimit - (enrollmentCount || 0) : -1;
 
         const isSeatAvailable = instance.seatLimit
@@ -493,8 +493,7 @@ const PrimeCourseItemContainer: React.FC<{
   // checking if either parent has enforced prerequisites or the current training has enforced prerequisites
   const hasEnforcedPrerequisites =
     parentHasEnforcedPrerequisites ||
-    (training.enrollment?.progressPercent === 0 &&
-      !arePrerequisitesEnforcedAndCompleted(training, user?.account));
+    (training.enrollment?.progressPercent === 0 && !arePrerequisitesEnforcedAndCompleted(training,user?.account));
 
   const isLocked = () =>
     checkIsLockedForDisplay(

@@ -11,7 +11,14 @@ governing permissions and limitations under the License.
 */
 /* eslint-disable no-script-url */
 /* eslint-disable jsx-a11y/anchor-is-valid */
-import { Divider, Item, Key, lightTheme, Picker, Provider } from '@adobe/react-spectrum';
+import {
+  Divider,
+  Item,
+  Key,
+  lightTheme,
+  Picker,
+  Provider,
+} from '@adobe/react-spectrum';
 import Alert from '@spectrum-icons/workflow/Alert';
 import { useEffect, useState } from 'react';
 import { useIntl } from 'react-intl';
@@ -237,8 +244,8 @@ const PrimeInstancePage = (props: PrimeInstancePageProps) => {
             for (const loResource of instance.loResources) {
               if (isClassroomOrVC(loResource)) {
                 const instanceSummary = await getSummary(instance);
-                const enrollmentCount = (instanceSummary as any)?.enrollmentCount;
-                item.seatLimit = (instanceSummary as any)?.seatLimit;
+                const enrollmentCount = instanceSummary?.enrollmentCount;
+                item.seatLimit = instanceSummary?.seatLimit;
                 item.seatsAvailable =
                   item.seatLimit !== undefined ? item.seatLimit - (enrollmentCount || 0) : -1;
                 break;
@@ -413,6 +420,8 @@ const PrimeInstancePage = (props: PrimeInstancePageProps) => {
     }
     return;
   };
+
+
 
   return (
     <ALMErrorBoundary>

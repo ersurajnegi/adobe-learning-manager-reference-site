@@ -72,7 +72,7 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
   const { isOpen } = useDialog();
   const filters = [...Object.values(filterState)];
   const filterStateFromStore = store.getState().catalog.filterState || {};
-  const showFilterLists = (filterStateFromStore as any).showFilterLists;
+  const showFilterLists = filterStateFromStore.showFilterLists;
   const isLoggedIn = getALMObject().isPrimeUserLoggedIn();
   const isMobileOrTablet = deviceContext.isMobile || deviceContext.isTablet;
 

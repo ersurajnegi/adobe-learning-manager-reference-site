@@ -509,14 +509,14 @@ const PrimeTrainingOverviewHeader = (props: trainingOverviewProps) => {
   return (
     <>
       <div className={styles.breadcrumbMobile}>{showParentBreadCrumbs()}</div>
-      <div
+      <div 
         className={styles.headingContainer}
         style={
           bannerUrl
-            ? ({
+            ? {
                 '--header-background': getBannerUrlGradient(),
-              } as React.CSSProperties)
-            : ({ '--header-background-color': color } as React.CSSProperties)
+              } as React.CSSProperties
+            : { '--header-background-color': color } as React.CSSProperties
         }
       >
         <div className={styles.left}>

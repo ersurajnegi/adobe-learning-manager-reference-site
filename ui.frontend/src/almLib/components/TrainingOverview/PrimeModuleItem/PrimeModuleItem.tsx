@@ -214,7 +214,7 @@ const PrimeModuleItem: React.FC<{
 
   const showPreWorkLabel = loResource.loResourceType === PREWORK && isPartOfParentLO;
   const isPrimeUserLoggedIn = getALMObject().isPrimeUserLoggedIn();
-  const isEnforcedPrerequisiteIncomplete = !arePrerequisitesEnforcedAndCompleted(training, account);
+  const isEnforcedPrerequisiteIncomplete = !arePrerequisitesEnforcedAndCompleted(training,account);
   const hasPendingPrerequisites =
     isEnforcedPrerequisiteIncomplete || parentHasEnforcedPrerequisites;
 
@@ -282,12 +282,14 @@ const PrimeModuleItem: React.FC<{
 
   const hasSessionDetails = resource.dateStart && resource.completionDeadline ? true : false;
 
-  const hasContentDrivenAttemptTracking = loResource.hasContentDrivenAttemptTracking;
+  const hasContentDrivenAttemptTracking =
+    loResource.hasContentDrivenAttemptTracking;
 
   // With jsonAPIAdapter normalizing relationship ids, this will be a proxied PrimeUser
   const reviewerName = loResource.checklistReviewedBy?.name ?? '';
   const shouldShowReviewerBlock = Boolean(
-    loResource?.showChecklistComment || (loResource?.showReviewerNameToLearner && reviewerName)
+    loResource?.showChecklistComment ||
+      (loResource?.showReviewerNameToLearner && reviewerName)
   );
   const [attemptsDone, setAttemptsDone] = useState(
     loResource.learnerAttemptInfo?.attemptsFinishedCount as number
@@ -1034,11 +1036,7 @@ const PrimeModuleItem: React.FC<{
   };
 
   const attemptDescription = () => {
-    if (
-      !loResource.multipleAttemptEnabled ||
-      !resource.hasQuiz ||
-      hasContentDrivenAttemptTracking
-    ) {
+    if (!loResource.multipleAttemptEnabled || !resource.hasQuiz  || hasContentDrivenAttemptTracking) {
       return;
     }
 

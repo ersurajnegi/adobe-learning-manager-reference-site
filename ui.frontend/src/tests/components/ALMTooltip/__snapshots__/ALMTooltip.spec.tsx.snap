@@ -1,0 +1,121 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`ALMTooltip Snapshot Tests should match snapshot with long message 1`] = `
+<div
+  class="_t8qIa_spectrum kDKRXa_spectrum kDKRXa_i18nFontFamily YqfL3a_spectrum--light _1DrGeG_spectrum--large XhWg9q_spectrum XhWg9q_spectrum--dark XhWg9q_spectrum--darkest XhWg9q_spectrum--large XhWg9q_spectrum--light XhWg9q_spectrum--lightest XhWg9q_spectrum--medium"
+  dir="ltr"
+  lang="en-US"
+  style="isolation: isolate; color-scheme: light;"
+>
+  <span
+    class="showOnHover"
+  >
+    <svg
+      data-testid="alm-tooltip-icon"
+      height="18"
+      width="18"
+    >
+      <path
+        d="M9 16.875C4.65732 16.875..."
+      />
+    </svg>
+    <span
+      class="tooltip"
+    >
+      <div
+        class="uv8yQW_spectrum-Tooltip uv8yQW_spectrum-overlay spectrum-Tooltip--neutral uv8yQW_spectrum-Tooltip--bottom uv8yQW_is-open uv8yQW_spectrum-overlay--open uv8yQW_is-open--bottom uv8yQW_spectrum-overlay--bottom--open almTooltip"
+        role="tooltip"
+      >
+        <span
+          class="uv8yQW_spectrum-Tooltip-label"
+        >
+          This is a long tooltip message with detailed information.
+        </span>
+        <span
+          class="uv8yQW_spectrum-Tooltip-tip"
+        />
+      </div>
+    </span>
+  </span>
+</div>
+`;
+
+exports[`ALMTooltip Snapshot Tests should match snapshot with simple message 1`] = `
+<div
+  class="_t8qIa_spectrum kDKRXa_spectrum kDKRXa_i18nFontFamily YqfL3a_spectrum--light _1DrGeG_spectrum--large XhWg9q_spectrum XhWg9q_spectrum--dark XhWg9q_spectrum--darkest XhWg9q_spectrum--large XhWg9q_spectrum--light XhWg9q_spectrum--lightest XhWg9q_spectrum--medium"
+  dir="ltr"
+  lang="en-US"
+  style="isolation: isolate; color-scheme: light;"
+>
+  <span
+    class="showOnHover"
+  >
+    <svg
+      data-testid="alm-tooltip-icon"
+      height="18"
+      width="18"
+    >
+      <path
+        d="M9 16.875C4.65732 16.875..."
+      />
+    </svg>
+    <span
+      class="tooltip"
+    >
+      <div
+        class="uv8yQW_spectrum-Tooltip uv8yQW_spectrum-overlay spectrum-Tooltip--neutral uv8yQW_spectrum-Tooltip--bottom uv8yQW_is-open uv8yQW_spectrum-overlay--open uv8yQW_is-open--bottom uv8yQW_spectrum-overlay--bottom--open almTooltip"
+        role="tooltip"
+      >
+        <span
+          class="uv8yQW_spectrum-Tooltip-label"
+        >
+          Simple message
+        </span>
+        <span
+          class="uv8yQW_spectrum-Tooltip-tip"
+        />
+      </div>
+    </span>
+  </span>
+</div>
+`;
+
+exports[`ALMTooltip Snapshot Tests should match snapshot with special characters 1`] = `
+<div
+  class="_t8qIa_spectrum kDKRXa_spectrum kDKRXa_i18nFontFamily YqfL3a_spectrum--light _1DrGeG_spectrum--large XhWg9q_spectrum XhWg9q_spectrum--dark XhWg9q_spectrum--darkest XhWg9q_spectrum--large XhWg9q_spectrum--light XhWg9q_spectrum--lightest XhWg9q_spectrum--medium"
+  dir="ltr"
+  lang="en-US"
+  style="isolation: isolate; color-scheme: light;"
+>
+  <span
+    class="showOnHover"
+  >
+    <svg
+      data-testid="alm-tooltip-icon"
+      height="18"
+      width="18"
+    >
+      <path
+        d="M9 16.875C4.65732 16.875..."
+      />
+    </svg>
+    <span
+      class="tooltip"
+    >
+      <div
+        class="uv8yQW_spectrum-Tooltip uv8yQW_spectrum-overlay spectrum-Tooltip--neutral uv8yQW_spectrum-Tooltip--bottom uv8yQW_is-open uv8yQW_spectrum-overlay--open uv8yQW_is-open--bottom uv8yQW_spectrum-overlay--bottom--open almTooltip"
+        role="tooltip"
+      >
+        <span
+          class="uv8yQW_spectrum-Tooltip-label"
+        >
+          Special: @#$%^&*()!
+        </span>
+        <span
+          class="uv8yQW_spectrum-Tooltip-tip"
+        />
+      </div>
+    </span>
+  </span>
+</div>
+`;

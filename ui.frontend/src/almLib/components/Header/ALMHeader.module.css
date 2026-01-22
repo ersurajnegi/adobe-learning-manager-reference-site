@@ -2,7 +2,7 @@
 
 .headerContainer {
   width: 100%;
-  background: var(--prime-color-white);
+  background: var(--top-bar-background-color);
   box-shadow: 0 2px 4px var(--prime-color-box-shadow);
   position: sticky;
   top: 0;
@@ -60,7 +60,7 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  color: var(--prime-color-body);
+  color: var(--top-bar-text-color);
 }
 
 .companyNameWithoutLogo {
@@ -72,7 +72,7 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  color: var(--prime-color-body);
+  color: var(--top-bar-text-color);
 }
 
 /* Right side - Actions Section */

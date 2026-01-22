@@ -1,0 +1,17 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`PrimeCommunityMobileScrollToTop Snapshot Tests should match snapshot 1`] = `
+<div
+  class="primeCommunityTopBack"
+>
+  <button
+    class="primeCommunityScrollToTopButton"
+  >
+    <svg
+      data-testid="chevron-up-icon"
+    >
+      ↑
+    </svg>
+  </button>
+</div>
+`;

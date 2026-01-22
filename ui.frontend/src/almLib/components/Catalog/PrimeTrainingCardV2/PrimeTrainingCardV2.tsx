@@ -51,11 +51,6 @@ import {
 } from '../../../utils/translationService';
 import styles from './PrimeTrainingCardV2.module.css';
 import { PrimeEvent, Widget, WidgetType, WidgetTypeNew } from '../../../utils/widgets/common';
-import TrainingCardThumbnail from './TrainingCardThumbnail';
-import TrainingCardDescription from './TrainingCardDescription';
-import TrainingCardMetadata from './TrainingCardMetadata';
-import TrainingCardTitle from './TrainingCardTitle';
-import TrainingCardActions from './TrainingCardActions';
 import {
   CONTINUE,
   CPENEW,
@@ -479,8 +474,7 @@ const PrimeTrainingCardV2: React.FC<{
   };
   const getSkillsOrPRLContainer = () => {
     if (showSkills) {
-      const skillArray = skillNames ? (splitStringIntoArray(skillNames) || []) : [];
-      const skill = (skillArray && skillArray[0]) || '';
+      const skill = skillNames ? splitStringIntoArray(skillNames)[0] : '';
       const skillLabel = `${GetTranslation('alm.catalog.filter.skills.label', true)}: ${skill}`;
       if (skill) {
         return getSkillsOrPRLElement(SKILL_SVG(), `primelxp-skill-${skill}`, skill, skillLabel);
@@ -490,25 +484,24 @@ const PrimeTrainingCardV2: React.FC<{
       const [firstParameterId] = recommendationList;
       const { recommendationAccountType, prlCriteria } = account;
       if (recommendationAccountType === CPENEW && !prlCriteria.enabled) {
-        const skillArray = skillNames ? (splitStringIntoArray(skillNames) || []) : [];
-        let skill = (skillArray && skillArray[0]) || '';
+        let skill = skillNames ? splitStringIntoArray(skillNames)[0] : '';
         if (
           widget?.type === WidgetTypeNew.DISCOVERY_RECO ||
           widget?.type === WidgetTypeNew.RECOMMENDATIONS_STRIP
         ) {
-          skill = recommendationListById.get(firstParameterId)?.name || '';
+          skill = recommendationListById.get(firstParameterId)?.name;
         } else if (widget?.attributes?.recommendationConfig?.skills?.length) {
           skill = widget.attributes.recommendationConfig.skills[0].name;
           //if skill name present in the skills, then show else show from the skills
           if (skillNames?.includes(skill)) {
-            skill = (skillArray && skillArray[0]) || '';
+            skill = skillNames ? splitStringIntoArray(skillNames)[0] : '';
           }
         }
 
         return getSkillsOrPRLElement(SKILL_SVG(), `primelxp-skill-${skill}`, skill);
       }
       if (recommendationList.size === 0) {
-        return null;
+        return '';
       }
       const skill = recommendationListById.get(firstParameterId)?.name;
       return getSkillsOrPRLElement(HEART_IN_CIRCLE(), `primelxp-skill-${skill}`, skill);
@@ -868,7 +861,7 @@ const PrimeTrainingCardV2: React.FC<{
 
   const shouldShowDurationAndStatusBadge = useMemo(() => {
     const showCompletionStatus = showCompletionStatusInfo && completionStatus.hasCompletionStatus;
-    const showDuration = showDurationInfo && !!training.duration;
+    const showDuration = showDurationInfo && training.duration;
     return showCompletionStatus || showDuration;
   }, [showCompletionStatusInfo, showDurationInfo, completionStatus.hasCompletionStatus, training.duration]);
 
@@ -932,103 +925,273 @@ const PrimeTrainingCardV2: React.FC<{
           className={`${styles.upper} ${undoContainerType ? styles.hidden : ''}`}
           aria-hidden={undoContainerType ? true : false}
         >
-          <TrainingCardThumbnail
-            training={training}
-            cardBgStyle={cardBgStyle}
-            formatLabel={formatLabel}
-            duration={duration}
-            enrollment={enrollment}
-            showFormatInfo={showFormatInfo}
-            showPrice={showPrice}
-            showDurationInfo={showDurationInfo}
-            showProgressBar={showProgressBar}
-            showEnrollAction={showEnrollAction ?? false}
-            name={name}
-            isJobAid={isJobAid ?? false}
-            completionStatus={completionStatus}
-            shouldShowDurationAndStatusBadge={shouldShowDurationAndStatusBadge ?? false}
-            showCompletionStatusInfo={showCompletionStatusInfo ?? true}
-          />
-          <TrainingCardDescription
-            description={description}
-            overview={overview}
-            showDescriptionInfo={showDescriptionInfo}
-            showPRLInfo={showPRLInfo}
-            showPublishedDueDateInfo={showPublishedDueDateInfo}
-            dueDateOrPublishedDate={dueDateorPublishedDate}
-            matchingParametersTemplate={getMatchingParametersTemplate()}
-            name={name}
+          <div
+            className={styles.imageContainer}
+            style={{ ...cardBgStyle }}
+            data-automationid={`${name}-imageContainer`}
+          >
+            {enrollment && !showEnrollAction && (
+              <div
+                className={styles.enrolledTag}
+                aria-label={GetTranslation('alm.catalog.filter.enrolled')}
+                data-automationid={`${name}-enrolledTag`}
+              >
+                {GetTranslation('alm.catalog.filter.enrolled')}
+              </div>
+            )}
+            {showFormatInfo && formatLabel && (
+              <div className={styles.loFormat} data-automationid={`${name}-format`}>
+                {formatLabel}
+              </div>
+            )}
+            {showPrice && (
+              <div
+                className={`${styles.loFormat} ${showFormatInfo && formatLabel ? styles.price : ''}`}
+                data-automationid={`${name}-price`}
+              >
+                {getFormattedPrice(training.price)}
+              </div>
+            )}
+            {shouldShowDurationAndStatusBadge && (
+              <div className={`${styles.cardDurationAndStatusBadge} ${progressBarClass}`}>
+                {showCompletionStatusInfo && completionStatus.hasCompletionStatus && (
+                  <span className={styles.cardCompletionStatus}>
+                    {completionStatus.isStandardCompleted ? (
+                      <>
+                        {STANDARD_COMPLETION_ICON()}
+                        <span className={styles.cardCompletionText}>
+                          {GetTranslation('text.completed')}
+                        </span>
+                      </>
+                    ) : completionStatus.isAlternateCompleted ? (
+                      <>
+                        {ALTERNATE_COMPLETION_ICON()}
+                        <span className={styles.cardCompletionText}>
+                          {GetTranslation('text.completedViaAlternate')}
+                        </span>
+                      </>
+                    ) : null}
+                  </span>
+                )}
+                {showCompletionStatusInfo &&
+                  showDurationInfo &&
+                  duration &&
+                  completionStatus.hasCompletionStatus && (
+                    <span className={styles.cardDurationBadgeSeparator}>
+                      {DOT_SEPERATOR_ICON()}
+                    </span>
+                  )}
+                {showDurationInfo && duration && (
+                  <div
+                    className={styles.duration}
+                    data-automationid={`${name}-duration`}
+                    aria-label={`${GetTranslation('alm.catalog.filter.duration.label')}: ${duration}`}
+                  >
+                    {duration}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {!isJobAid && showProgressBar && (
+              <ProgressBar
+                showValueLabel={false}
+                value={enrollment.progressPercent}
+                UNSAFE_className={styles.progressBar}
+                data-automationid={`${name}-progressBar`}
+                aria-label={`${GetTranslationsReplaced('alm.catalog.card.lo.progressBar', {
+                  name: name,
+                })}`}
+              />
+            )}
+          </div>
+          <a
+            className={styles.imageFlipContainer}
+            role="anchor"
             onClick={handleClickWithDisableCheck(cardClickHandler)}
-            disableLinks={disableLinks}
-          />
+          >
+            {/* Matching Parameters starts */}
+            {showPRLInfo && getMatchingParametersTemplate()}
+            {/* Matching Parameters ends */}
+
+            {/* Description Starts */}
+            {showDescriptionInfo && (
+              <p
+                className={`${styles.description} ${showPRLInfo ? styles.descriptionWithParams : ''}`}
+                data-automationid={`${name}-description`}
+              >
+                {description || overview}
+              </p>
+            )}
+            {/* Description Ends */}
+
+            {/* Due/Published Date Starts */}
+            {showPublishedDueDateInfo && dueDateorPublishedDate.translationKey && (
+              <p
+                className={styles.dateText}
+                id={dueDateorPublishedDate.id}
+                data-automationid={`${name}-${dueDateorPublishedDate.id}`}
+              >
+                {formatMessage({ id: dueDateorPublishedDate.translationKey })}
+                <span>{dueDateorPublishedDate.value}</span>
+              </p>
+            )}
+            {/* Due/Published Date Ends */}
+          </a>
         </div>
         <div
           className={`${styles.lower} ${undoContainerType ? styles.hidden : ''}`}
           aria-hidden={undoContainerType ? true : false}
         >
-          {/* SKILLS, RATING, and AUTHOR Metadata */}
-          <TrainingCardMetadata
-            showSkillsInfo={showSkillsInfo ?? true}
-            showRatingInfo={showRatingInfo ?? true}
-            showRating={showRating ?? true}
-            showEffectivenessIndex={showEffectivenessIndex ?? true}
-            showAuthorInfo={showAuthorInfo ?? true}
-            showAuthorNameInfo={showAuthorNameInfo ?? true}
-            isRatingEffectivenessEnabled={isRatingEffectivenessEnabled ?? false}
-            isJobAid={isJobAid ?? false}
-            isAuthorPage={isAuthorPage ?? false}
-            skillsOrPRLElement={getSkillsOrPRLContainer() ?? null}
-            ratingTemplate={ratingTemplate}
-            effectivenessIndexTemplate={getEffectivenessIndexTemplate()}
-            authorName={authorName}
-            name={name}
-          />
+          {/* SKILLS Row starts */}
+          {/* To deal with skills appearing in the PRL strip. */}
+          {(showSkillsInfo || (showRatingInfo && isRatingEffectivenessEnabled)) && (
+            <div
+              className={styles.skillsContainer}
+              data-automationid={`${name}-skillsRatingContainer`}
+            >
+              <div className={styles.skills} data-automationid={`${name}-skillsContainer`}>
+                {showSkillsInfo && getSkillsOrPRLContainer()}
+              </div>
+              {showRatingInfo && showRating && ratingTemplate}
+              {showRatingInfo && showEffectivenessIndex && getEffectivenessIndexTemplate()}
+            </div>
+          )}
+          {/* SKILLS Row ENDS */}
 
-          {/* Title Row */}
-          <TrainingCardTitle
-            name={name}
-            trainingId={training.id}
-            accountId={account.id}
-            trainingTypeLabel={trainingTypeLabel}
-            disableLinks={disableLinks ?? false}
-            showExtraActions={showExtraActions ?? false}
-            showAddToMyLearningAction={showAddToMyLearningAction ?? false}
-            showSaveAction={showSaveAction ?? false}
-            isJobAid={isJobAid ?? false}
-            enrollment={enrollment}
-            widget={widget}
-            jobAidIconTemplate={jobAidIconTemplate ?? (() => null)}
-            addIconTemplate={getIconTemplate ?? (() => null)}
-            bookmarkTemplate={showBookmarkHTML ?? (() => <></>)}
-            trainingLink={getTrainingLink(training.id, account.id)}
-            onClick={handleClickWithDisableCheck(cardClickHandler)}
-          />
-
+          {/* Title Row Starts */}
+          <div className={styles.titleContainer}>
+            <a
+              tabIndex={widget?.attributes?.disableLinks || showExtraActions ? -1 : 0}
+              id="title"
+              href={disableLinks ? JAVASCRIPT_VOID_0 : getTrainingLink(training.id, account.id)}
+              className={styles.title}
+              data-automationid={`${name}-title`}
+              onClick={handleClickWithDisableCheck(cardClickHandler)}
+              aria-label={`${trainingTypeLabel}, ${name}`}
+            >
+              <span title={name}>{name}</span>
+            </a>
+            {showAddToMyLearningAction && isJobAid && jobAidIconTemplate()}
+            {showAddToMyLearningAction && !isJobAid && !enrollment && getIconTemplate()}
+            {showSaveAction && showBookmarkHTML()}
+          </div>
+          {/* Title Row Ends */}
+          {/* Author Row Starts */}
+          {showAuthorNameInfo && !isAuthorPage && (
+            <div className={styles.authorContainer}>
+              {!isJobAid && showAuthorInfo && authorName && (
+                <span
+                  className={styles.authorName}
+                  data-automationid={`primelxp-authorName-${authorName}`}
+                >
+                  {formatMessage(
+                    {
+                      id: 'alm.card.by.author',
+                    },
+                    { 0: authorName }
+                  )}
+                </span>
+              )}
+            </div>
+          )}
+          {/* Author Row Ends */}
           {/* Recommend reason row starts */}
           {showRecommendedReason && getRecoReasonTemplate()}
           {/* Recommend reason row ends */}
-          
-          {/* Action Buttons */}
-          <TrainingCardActions
-            showEnrollAction={showEnrollAction}
-            showExtraActions={showExtraActions}
-            isJobAid={isJobAid}
-            actionText={actionText}
-            actionButtonId={actionButtonId}
-            trainingTypeLabel={trainingTypeLabel}
-            name={name}
-            isTrainingDownloadable={isTrainingDownloadable}
-            showDontRecommend={showDontRecommend}
-            downloadLabel={downloadLabel}
-            widget={widget}
-            extraActionsContainerRef={extraActionsContainerRef}
-            onActionClick={handleClickWithDisableCheck(actionClickHandler)}
-            onJobAidActionClick={handleClickWithDisableCheck(jobAidActionHandler)}
-            onToggleExtraActions={handleClickWithDisableCheck(toggleExtraActions)}
-            onBlockRecommendation={handleClickWithDisableCheck(blockLORecommendationHandler)}
-            onDownload={handleClickWithDisableCheck(handleClickForJobAidDownload)}
-          />
-          
+          {/* Action Button starts */}
+          {showEnrollAction && (
+            <>
+              <div
+                className={`${styles.actionContainer} ${styles.justifyContentEnd}`}
+                data-automationid={`${name}-actionContainer`}
+              >
+                {!isJobAid && actionText && (
+                  <button
+                    className={styles.actionButton}
+                    onClick={handleClickWithDisableCheck(actionClickHandler)}
+                    data-automationid={
+                      widget?.type === WidgetTypeNew.MYLEARNING
+                        ? `${name}-${CONTINUE}`
+                        : `${name}-${VIEW}`
+                    }
+                    id={actionButtonId}
+                    aria-label={`${actionText} ${trainingTypeLabel} ${name}`}
+                    disabled={showExtraActions}
+                  >
+                    {actionText}
+                  </button>
+                )}
+                {isJobAid && (
+                  <button
+                    className={styles.actionButton}
+                    onClick={handleClickWithDisableCheck(jobAidActionHandler)}
+                    data-automationid={`jobAid- ${name}`}
+                    id={actionButtonId}
+                    disabled={showExtraActions}
+                  >
+                    {GetTranslation('alm.jobAid.view.button')}
+                  </button>
+                )}
+                {(isTrainingDownloadable || showDontRecommend) && (
+                  <button
+                    className={styles.showExtraOptions}
+                    onClick={handleClickWithDisableCheck(toggleExtraActions)}
+                    data-automationid={`${name}-extraOptions`}
+                    disabled={showExtraActions}
+                  >
+                    {<MoreVertical />}
+                  </button>
+                )}
+              </div>
+
+              {/* Action Button ends */}
+              {/* Extra Action starts */}
+
+              {showExtraActions && (
+                <div
+                  className={styles.extraActionsDummyContainer}
+                  data-automationid={`${name}-extraActionsDummyContainer`}
+                >
+                  <div className={styles.blurContainer}></div>
+                  <div className={styles.extraActionsContainer} ref={extraActionsContainerRef}>
+                    {showDontRecommend && (
+                      <button
+                        onClick={handleClickWithDisableCheck(blockLORecommendationHandler)}
+                        data-automationid={`${name}-dontRecommend`}
+                        className={styles.extraActions}
+                      >
+                        {JOBAID_ICON_REMOVE('--prime-color-link')}
+                        <span className={styles.extraActionsText}>
+                          {GetTranslation('text.dontRecommendThis')}
+                        </span>
+                      </button>
+                    )}
+                    {isTrainingDownloadable && (
+                      <button
+                        title={downloadLabel}
+                        onClick={handleClickWithDisableCheck(handleClickForJobAidDownload)}
+                        className={styles.extraActions}
+                      >
+                        {DOWNLOAD_ICON_ROUNDED()}
+                        <span className={styles.extraActionsText}>
+                          {GetTranslation('alm.text.download')}
+                        </span>
+                      </button>
+                    )}
+                  </div>
+                  <button
+                    className={styles.showExtraOptions}
+                    onClick={handleClickWithDisableCheck(toggleExtraActions)}
+                    data-automationid={`${name}-extraOptions`}
+                  >
+                    {<MoreVertical />}
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+          {/* Extra Action ends */}
         </div>
         {/* Undo section starts */}
         <div className={`${styles.undoContainer} ${undoContainerType ? styles.show : ''}`}>

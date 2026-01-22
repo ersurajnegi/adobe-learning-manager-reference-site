@@ -1,0 +1,245 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`PrimeCommunityObjectHeader Snapshot Tests should match snapshot for COMMENT type 1`] = `
+<div
+  class="primePostHeader"
+>
+  <img
+    alt="user-image"
+    aria-hidden="true"
+    class="primePostOwnerImage"
+    src="https://example.com/avatar.jpg"
+  />
+  <span
+    class="primePostOwnerName"
+  >
+    John Doe
+  </span>
+  <span
+    class="primePostDateSeperator"
+  />
+  <span
+    class="primePostDateCreated"
+  >
+    Formatted: 2024-01-07T12:00:00Z (en)
+  </span>
+  <button
+    class="primeCommunityOptionsIcon"
+  >
+    &lt;svg data-testid="more-options-icon"&gt;More Options&lt;/svg&gt;
+  </button>
+</div>
+`;
+
+exports[`PrimeCommunityObjectHeader Snapshot Tests should match snapshot for POST type 1`] = `
+<div
+  class="primePostHeader"
+>
+  <img
+    alt="user-image"
+    aria-hidden="true"
+    class="primePostOwnerImage"
+    src="https://example.com/avatar.jpg"
+  />
+  <span
+    class="primePostOwnerName"
+  >
+    John Doe
+  </span>
+  <span
+    class="primePostDateSeperator"
+  />
+  <span
+    class="primePostDateCreated"
+  >
+    Formatted: 2024-01-07T12:00:00Z (en)
+  </span>
+  <button
+    class="primeCommunityOptionsIcon"
+  >
+    &lt;svg data-testid="more-options-icon"&gt;More Options&lt;/svg&gt;
+  </button>
+</div>
+`;
+
+exports[`PrimeCommunityObjectHeader Snapshot Tests should match snapshot for REPLY type 1`] = `
+<div
+  class="primePostHeader"
+>
+  <img
+    alt="user-image"
+    aria-hidden="true"
+    class="primePostOwnerImage"
+    src="https://example.com/avatar.jpg"
+  />
+  <span
+    class="primePostOwnerName"
+  >
+    John Doe
+  </span>
+  <span
+    class="primePostDateSeperator"
+  />
+  <span
+    class="primePostDateCreated"
+  >
+    Formatted: 2024-01-07T12:00:00Z (en)
+  </span>
+  <button
+    class="primeCommunityOptionsIcon"
+  >
+    &lt;svg data-testid="more-options-icon"&gt;More Options&lt;/svg&gt;
+  </button>
+</div>
+`;
+
+exports[`PrimeCommunityObjectHeader Snapshot Tests should match snapshot with all props 1`] = `
+<div
+  class="primePostHeader"
+>
+  <img
+    alt="user-image"
+    aria-hidden="true"
+    class="primePostOwnerImage"
+    src="https://example.com/avatar.jpg"
+  />
+  <span
+    class="primePostOwnerName"
+  >
+    John Doe
+  </span>
+  <span
+    class="primePostDateSeperator"
+  />
+  <span
+    class="primePostDateCreated"
+  >
+    Formatted: 2024-01-07T12:00:00Z (en)
+  </span>
+  <button
+    class="primeCommunityOptionsIcon"
+  >
+    &lt;svg data-testid="more-options-icon"&gt;More Options&lt;/svg&gt;
+  </button>
+</div>
+`;
+
+exports[`PrimeCommunityObjectHeader Snapshot Tests should match snapshot with options menu open 1`] = `
+<div
+  class="primePostHeader"
+>
+  <img
+    alt="user-image"
+    aria-hidden="true"
+    class="primePostOwnerImage"
+    src="https://example.com/avatar.jpg"
+  />
+  <span
+    class="primePostOwnerName"
+  >
+    John Doe
+  </span>
+  <span
+    class="primePostDateSeperator"
+  />
+  <span
+    class="primePostDateCreated"
+  >
+    Formatted: 2024-01-07T12:00:00Z (en)
+  </span>
+  <button
+    class="primeCommunityOptionsIcon"
+  >
+    &lt;svg data-testid="more-options-icon"&gt;More Options&lt;/svg&gt;
+    <div
+      data-testid="community-object-options"
+    >
+      <button
+        data-testid="edit-button"
+      >
+        Edit
+      </button>
+      <button
+        data-testid="delete-button"
+      >
+        Delete
+      </button>
+      <button
+        data-testid="report-button"
+      >
+        Report
+      </button>
+      <button
+        data-testid="toggle-button"
+      >
+        Toggle
+      </button>
+      <button
+        data-testid="right-answer-button"
+      >
+        Mark Right Answer
+      </button>
+    </div>
+  </button>
+</div>
+`;
+
+exports[`PrimeCommunityObjectHeader Snapshot Tests should match snapshot with update modal open 1`] = `
+<div
+  class="primePostHeader"
+>
+  <img
+    alt="user-image"
+    aria-hidden="true"
+    class="primePostOwnerImage"
+    src="https://example.com/avatar.jpg"
+  />
+  <span
+    class="primePostOwnerName"
+  >
+    John Doe
+  </span>
+  <span
+    class="primePostDateSeperator"
+  />
+  <span
+    class="primePostDateCreated"
+  >
+    Formatted: 2024-01-07T12:00:00Z (en)
+  </span>
+  <button
+    class="primeCommunityOptionsIcon"
+  >
+    &lt;svg data-testid="more-options-icon"&gt;More Options&lt;/svg&gt;
+  </button>
+  <div
+    data-testid="update-post-dialog"
+  >
+    <div
+      data-testid="dialog-post-id"
+    >
+      post:123
+    </div>
+    <div
+      data-testid="dialog-description"
+    >
+      Test description
+    </div>
+    <div
+      data-testid="dialog-mode"
+    >
+      UPDATE
+    </div>
+    <button
+      data-testid="save-post-button"
+    >
+      Save
+    </button>
+    <button
+      data-testid="close-dialog-button"
+    >
+      Close
+    </button>
+  </div>
+</div>
+`;

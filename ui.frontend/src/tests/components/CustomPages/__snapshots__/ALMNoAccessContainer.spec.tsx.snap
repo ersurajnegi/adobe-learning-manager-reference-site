@@ -1,0 +1,27 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`ALMNoAccessContainer Component Snapshot should match snapshot 1`] = `
+<div
+  class="noAccessSection"
+>
+  <div
+    class="noAccessContainer"
+  >
+    <div
+      class="noAccessIcon"
+    >
+      <svg
+        data-testid="info-icon"
+      >
+        Info Icon
+      </svg>
+    </div>
+    <div
+      aria-label="No Access"
+      class="noAccessText"
+    >
+      No Access
+    </div>
+  </div>
+</div>
+`;

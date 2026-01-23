@@ -1,0 +1,170 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Badges (BadgesPage) Snapshot Tests should match snapshot with badges 1`] = `
+<div
+  class="_t8qIa_spectrum kDKRXa_spectrum kDKRXa_i18nFontFamily EV5Q3q_spectrum--lightest _1DrGeG_spectrum--large XhWg9q_spectrum XhWg9q_spectrum--dark XhWg9q_spectrum--darkest XhWg9q_spectrum--large XhWg9q_spectrum--light XhWg9q_spectrum--lightest XhWg9q_spectrum--medium"
+  dir="ltr"
+  lang="en-US"
+  style="isolation: isolate; color-scheme: light;"
+>
+  <div
+    class="dashboardcontainer"
+    id="badges"
+  >
+    <div
+      class="pagecontainer"
+    >
+      <div
+        class="headingContainer"
+      >
+        <h1
+          class="heading"
+        >
+          alm.text.badges.header
+        </h1>
+        <div
+          class="text"
+        >
+          alm.text.badges.summary
+        </div>
+      </div>
+      <div
+        class="badgebody"
+      >
+        <div
+          class="badgecontainer"
+        >
+          <div
+            data-badge-count="2"
+            data-testid="badge-list"
+          >
+            BadgeList with 
+            2
+             badges
+          </div>
+          <div />
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Badges (BadgesPage) Snapshot Tests should match snapshot with empty state 1`] = `
+<div
+  class="_t8qIa_spectrum kDKRXa_spectrum kDKRXa_i18nFontFamily EV5Q3q_spectrum--lightest _1DrGeG_spectrum--large XhWg9q_spectrum XhWg9q_spectrum--dark XhWg9q_spectrum--darkest XhWg9q_spectrum--large XhWg9q_spectrum--light XhWg9q_spectrum--lightest XhWg9q_spectrum--medium"
+  dir="ltr"
+  lang="en-US"
+  style="isolation: isolate; color-scheme: light;"
+>
+  <div
+    class="dashboardcontainer"
+    id="badges"
+  >
+    <div
+      class="pagecontainer"
+    >
+      <div
+        class="headingContainer"
+      >
+        <h1
+          class="heading"
+        >
+          alm.text.badges.header
+        </h1>
+        <div
+          class="text"
+        >
+          alm.text.badges.summary
+        </div>
+      </div>
+      <div
+        class="badgebody"
+      >
+        <div
+          class="badgecontainer"
+        >
+          <div
+            class="emptyState"
+          >
+            <div
+              class="emptyStateIcon"
+            >
+              <svg
+                data-testid="empty-state-icon"
+              >
+                Empty
+              </svg>
+            </div>
+            <div
+              class="emptyStateText"
+            >
+              alm.badges.empty.header
+            </div>
+            <div
+              class="emptyStateLink"
+            >
+              <a
+                class="link"
+                href="https://example.com/badges-info"
+                rel="noopener noreferrer"
+                target="_blank"
+              >
+                alm.badges.empty.link
+              </a>
+            </div>
+          </div>
+          <div />
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`Badges (BadgesPage) Snapshot Tests should match snapshot with loading state 1`] = `
+<div
+  class="_t8qIa_spectrum kDKRXa_spectrum kDKRXa_i18nFontFamily EV5Q3q_spectrum--lightest _1DrGeG_spectrum--large XhWg9q_spectrum XhWg9q_spectrum--dark XhWg9q_spectrum--darkest XhWg9q_spectrum--large XhWg9q_spectrum--light XhWg9q_spectrum--lightest XhWg9q_spectrum--medium"
+  dir="ltr"
+  lang="en-US"
+  style="isolation: isolate; color-scheme: light;"
+>
+  <div
+    class="dashboardcontainer"
+    id="badges"
+  >
+    <div
+      class="pagecontainer"
+    >
+      <div
+        class="headingContainer"
+      >
+        <h1
+          class="heading"
+        >
+          alm.text.badges.header
+        </h1>
+        <div
+          class="text"
+        >
+          alm.text.badges.summary
+        </div>
+      </div>
+      <div
+        class="badgebody"
+      >
+        <div
+          class="badgecontainer"
+        >
+          <div
+            data-testid="alm-loader"
+          >
+            Loading...
+          </div>
+          <div />
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+`;

@@ -1,0 +1,122 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`ALMMasthead Snapshot Tests should match snapshot with single masthead 1`] = `
+<div>
+  <div
+    class="_t8qIa_spectrum kDKRXa_spectrum kDKRXa_i18nFontFamily EV5Q3q_spectrum--lightest _1DrGeG_spectrum--large XhWg9q_spectrum XhWg9q_spectrum--dark XhWg9q_spectrum--darkest XhWg9q_spectrum--large XhWg9q_spectrum--light XhWg9q_spectrum--lightest XhWg9q_spectrum--medium"
+    dir="ltr"
+    lang="en-US"
+    style="isolation: isolate; color-scheme: light;"
+  >
+    <div
+      class="pageContainer"
+    >
+      <div
+        aria-describedby="masthead_desc"
+        aria-labelledby="masthead_title"
+        class="primeCarousel"
+        data-skip-link-target="masthead-1"
+        id="carousel"
+        role="complementary"
+        tabindex="0"
+      >
+        <h2
+          class="primeMastheadSrOnly"
+          id="masthead_title"
+        >
+          Masthead
+        </h2>
+        <p
+          class="primeMastheadSrOnly"
+          id="masthead_desc"
+        />
+        <div
+          aria-live="off"
+          class="primeSlides"
+          style="max-width: 1280px; height: 273px;"
+        >
+          <ul
+            class="primeMasthead"
+            id="mastHead"
+          >
+            <li
+              aria-roledescription="slide"
+            >
+              <div
+                class="primeMastheadMedia"
+              >
+                <img
+                  alt="First Slide"
+                  data-automationid="mastheadImg-image1.jpg"
+                  id="IMAGE-0"
+                  loading="eager"
+                  src="https://example.com/image1.jpg"
+                  style="object-fit: cover; max-width: 1280px; height: 273px;"
+                />
+              </div>
+            </li>
+          </ul>
+          <div
+            class="primeMastheadDots"
+          >
+            <div
+              class="primeMastheadActions"
+            >
+              <ul
+                class="primeDots"
+                id="prime-dots"
+                role="tablist"
+              />
+              <div
+                class="primeLearnMore"
+              >
+                <button
+                  class="primeMastheadContinue"
+                  id="continue"
+                  style="visibility: visible;"
+                >
+                  Learn More
+                </button>
+              </div>
+              <div
+                class="primeMastheadNavIcons"
+              >
+                <div
+                  class="primeMastheadIconsContainer"
+                >
+                  <button
+                    aria-label="Previous Slide"
+                    class="primeMastheadNavIconDisabled"
+                    data-automationid="rotateLeft"
+                    disabled=""
+                    id="rotateLeft"
+                  >
+                    <svg
+                      data-testid="chevron-left"
+                    >
+                      ChevronLeft
+                    </svg>
+                  </button>
+                  <button
+                    aria-label="Next Slide"
+                    class="primeMastheadNavIconDisabled"
+                    data-automationid="rotateRight"
+                    disabled=""
+                    id="rotateRight"
+                  >
+                    <svg
+                      data-testid="chevron-right"
+                    >
+                      ChevronRight
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+`;

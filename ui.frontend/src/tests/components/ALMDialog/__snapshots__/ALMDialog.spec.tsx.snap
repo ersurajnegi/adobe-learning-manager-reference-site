@@ -1,0 +1,126 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`ALMDialog Integration should match integration snapshot 1`] = `
+<div
+  class="almDialogOverlay"
+>
+  <div
+    class="almDialog almDialogCenter almDialogBorderRadiusAll fadeIn"
+    style="min-height: vh; max-height: 50vh; position: relative;"
+  >
+    <div
+      class="almDialogHeader"
+    >
+      <div
+        class="almDialogNotch"
+      />
+      <h1>
+        Title
+      </h1>
+    </div>
+    <section
+      class="almDialogContent"
+    >
+      <p>
+        Content
+      </p>
+    </section>
+    <div
+      class="vi3c6W_flex almDialogFooter"
+      style="flex-direction: row; justify-content: right;"
+    >
+      <button>
+        Close
+      </button>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`ALMDialog Snapshot Tests should match snapshot when open 1`] = `
+<div
+  class="almDialogOverlay"
+>
+  <div
+    class="almDialog almDialogCenter almDialogBorderRadiusAll fadeIn"
+    style="min-height: vh; max-height: 50vh; position: relative;"
+  >
+    <div>
+      Dialog Content
+    </div>
+  </div>
+</div>
+`;
+
+exports[`ALMDialog Snapshot Tests should match snapshot with all props 1`] = `
+<div
+  class="almDialogOverlay"
+>
+  <div
+    class="almDialog almDialogTop almDialogBorderRadiusTop slideInFromTop"
+    style="min-height: 75vh; max-height: 75vh; position: sticky;"
+  >
+    <div>
+      Full Props Content
+    </div>
+  </div>
+</div>
+`;
+
+exports[`ALMDialogContent should match snapshot 1`] = `
+<div
+  class="_t8qIa_spectrum kDKRXa_spectrum kDKRXa_i18nFontFamily YqfL3a_spectrum--light _1DrGeG_spectrum--large XhWg9q_spectrum XhWg9q_spectrum--dark XhWg9q_spectrum--darkest XhWg9q_spectrum--large XhWg9q_spectrum--light XhWg9q_spectrum--lightest XhWg9q_spectrum--medium"
+  dir="ltr"
+  lang="en-US"
+  style="isolation: isolate; color-scheme: light;"
+>
+  <section
+    class="almDialogContent"
+  >
+    <div>
+      Snapshot Content
+    </div>
+  </section>
+</div>
+`;
+
+exports[`ALMDialogFooter should match snapshot 1`] = `
+<div
+  class="_t8qIa_spectrum kDKRXa_spectrum kDKRXa_i18nFontFamily YqfL3a_spectrum--light _1DrGeG_spectrum--large XhWg9q_spectrum XhWg9q_spectrum--dark XhWg9q_spectrum--darkest XhWg9q_spectrum--large XhWg9q_spectrum--light XhWg9q_spectrum--lightest XhWg9q_spectrum--medium"
+  dir="ltr"
+  lang="en-US"
+  style="isolation: isolate; color-scheme: light;"
+>
+  <div
+    class="vi3c6W_flex almDialogFooter"
+    style="flex-direction: row; justify-content: center;"
+  >
+    <button>
+      Save
+    </button>
+    <button>
+      Cancel
+    </button>
+  </div>
+</div>
+`;
+
+exports[`ALMDialogHeader should match snapshot 1`] = `
+<div
+  class="_t8qIa_spectrum kDKRXa_spectrum kDKRXa_i18nFontFamily YqfL3a_spectrum--light _1DrGeG_spectrum--large XhWg9q_spectrum XhWg9q_spectrum--dark XhWg9q_spectrum--darkest XhWg9q_spectrum--large XhWg9q_spectrum--light XhWg9q_spectrum--lightest XhWg9q_spectrum--medium"
+  dir="ltr"
+  lang="en-US"
+  style="isolation: isolate; color-scheme: light;"
+>
+  <div
+    class="almDialogHeader"
+  >
+    <div
+      class="almDialogNotch"
+    />
+    <h1>
+      Snapshot Header
+    </h1>
+  </div>
+</div>
+`;

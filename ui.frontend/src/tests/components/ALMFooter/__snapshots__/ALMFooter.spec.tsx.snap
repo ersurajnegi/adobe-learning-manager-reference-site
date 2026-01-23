@@ -1,0 +1,35 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`ALMFooter Snapshot Tests should match snapshot with custom footer 1`] = `
+<div
+  id="custom-footer-injections"
+>
+  <div>
+    Custom Footer
+  </div>
+</div>
+`;
+
+exports[`ALMFooter Snapshot Tests should match snapshot with learner help links 1`] = `
+<div
+  class="header"
+>
+  <div
+    class="footer"
+  >
+    <div
+      class="footerMenu"
+    >
+      <button
+        class="helpButton"
+      >
+        Help
+      </button>
+      <span
+        class="marginOnly"
+      />
+    </div>
+  </div>
+  
+</div>
+`;

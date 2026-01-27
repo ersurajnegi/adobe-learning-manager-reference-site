@@ -143,7 +143,7 @@ const PrimeCatalogContainer = (props: any) => {
   useEffect(() => {
     const defaultSortOption = sortOptions?.defaultOption;
     dispatch(updateSortOrder(defaultSortOption));
-    if (params && params[JOB_AID_ID]) {
+    if (params && params[JOB_AID_ID] && getALMObject().isPrimeUserLoggedIn()) {
       document.addEventListener(PrimeEvent.ALM_TRAININGS_LOADED, handleJobAidParam);
     }
     // Hydrate selected catalog names (IDs not present in initial list)

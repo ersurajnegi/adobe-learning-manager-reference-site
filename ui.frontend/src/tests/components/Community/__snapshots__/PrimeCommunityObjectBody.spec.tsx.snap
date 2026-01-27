@@ -1,0 +1,118 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`PrimeCommunityObjectBody Snapshot Tests should match snapshot for BOARD type 1`] = `
+<div
+  class="primeBoardDescription"
+>
+  <div
+    class="primePostDescriptionText ql-editor"
+  >
+    Board description
+  </div>
+</div>
+`;
+
+exports[`PrimeCommunityObjectBody Snapshot Tests should match snapshot for COMMENT type 1`] = `
+<div
+  class="primePostDescription"
+>
+  <div
+    class="primePostDescriptionText ql-editor"
+  >
+    Comment text
+  </div>
+</div>
+`;
+
+exports[`PrimeCommunityObjectBody Snapshot Tests should match snapshot for POST type 1`] = `
+<div
+  class="primePostDescription"
+>
+  <div
+    class="primePostDescriptionText ql-editor"
+  >
+    Post description
+  </div>
+</div>
+`;
+
+exports[`PrimeCommunityObjectBody Snapshot Tests should match snapshot for QUESTION type 1`] = `
+<div
+  class="primeQuestionPostDescription"
+>
+  <div
+    class="primeCommunityQuestionIcon"
+  >
+    <div
+      data-testid="question-icon"
+    >
+      ?
+    </div>
+  </div>
+  <div
+    class="primePostDescriptionText ql-editor"
+  >
+    Question text
+  </div>
+</div>
+`;
+
+exports[`PrimeCommunityObjectBody Snapshot Tests should match snapshot for REPLY type 1`] = `
+<div
+  class="primePostDescription"
+>
+  <div
+    class="primePostDescriptionText ql-editor"
+  >
+    Reply text
+  </div>
+</div>
+`;
+
+exports[`PrimeCommunityObjectBody Snapshot Tests should match snapshot with image resource 1`] = `
+<div
+  class="primePostDescription"
+>
+  <div
+    class="primePostDescriptionText ql-editor"
+  >
+    Image post
+  </div>
+</div>
+`;
+
+exports[`PrimeCommunityObjectBody Snapshot Tests should match snapshot with long description 1`] = `
+<div
+  class="primePostDescription"
+>
+  <div
+    class="primePostDescriptionText ql-editor"
+  >
+    AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+  </div>
+</div>
+`;
+
+exports[`PrimeCommunityObjectBody Snapshot Tests should match snapshot with poll 1`] = `
+<div
+  class="primePostDescription"
+>
+  <div
+    class="primePostDescriptionText ql-editor"
+  >
+    Poll post
+  </div>
+</div>
+`;
+
+exports[`PrimeCommunityObjectBody Snapshot Tests should match snapshot with video resource 1`] = `
+<div
+  class="primePostDescription"
+>
+  <div
+    class="primePostDescriptionText ql-editor"
+  >
+    Video post
+  </div>
+</div>
+`;

@@ -44,6 +44,7 @@ import { AlertType } from '../../../common/Alert/AlertDialog';
 import { useRatingsTemplate } from '../../../utils/hooks';
 import { canShowPrice } from '../PrimeTrainingCardV2/PrimeTrainingCardV2.helper';
 import { useDeviceTypeContext } from '../../../contextProviders/DeviceContextProvider';
+import { storeActionInNonLoggedMode, storeJobAidIdInNonLoggedMode } from '../../../utils/overview';
 
 interface SnippetTranslations {
   note: string;
@@ -396,6 +397,7 @@ const PrimeTrainingList: React.FC<{
   const exploreClickHandler = useCallback(async () => {
     try {
       if (guest) {
+        storeJobAidIdInNonLoggedMode(training.id);
         redirectToLoginAndAbort(true);
         return;
       }
@@ -422,6 +424,9 @@ const PrimeTrainingList: React.FC<{
   }, [enrollment, jobAidDownloadUrl, enroll, almAlert]);
 
   const getMetaDataHtmlForJobAid = () => {
+    if (guest) {
+      return null;
+    }
     const addLabel = GetTranslation('alm.overview.job.aid.add.from.list');
     const removeLabel = GetTranslation('alm.overview.job.aid.remove.from.list');
     const downloadLabel = GetTranslation('alm.text.download');

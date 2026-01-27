@@ -1,0 +1,79 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`PrimeNotificationsList Snapshot Tests should match snapshot for empty state 1`] = `
+<div
+  class="notificationListBox"
+  id="notifications"
+>
+  <div
+    class="notificationEmpty"
+  >
+    No notifications available
+  </div>
+  <div />
+</div>
+`;
+
+exports[`PrimeNotificationsList Snapshot Tests should match snapshot for loading state 1`] = `
+<div
+  class="notificationListBox"
+  id="notifications"
+>
+  <div
+    class="notificationLoaderWrapper"
+  >
+    <div
+      data-testid="loader"
+    >
+      Loading...
+    </div>
+  </div>
+  <div />
+</div>
+`;
+
+exports[`PrimeNotificationsList Snapshot Tests should match snapshot for notifications list 1`] = `
+<div
+  class="notificationListBox"
+  id="notifications"
+>
+  <ul
+    class="notificationList"
+  >
+    <li
+      data-testid="notification-notif-1"
+    >
+      You completed React Course
+    </li>
+    <li
+      data-testid="notification-notif-2"
+    >
+      Session starts at 10 AM
+    </li>
+    <li
+      data-testid="notification-notif-3"
+    >
+      New announcement available
+    </li>
+  </ul>
+  <div />
+</div>
+`;
+
+exports[`PrimeNotificationsList Snapshot Tests should match snapshot for single notification 1`] = `
+<div
+  class="notificationListBox"
+  id="notifications"
+>
+  <ul
+    class="notificationList"
+  >
+    <li
+      data-testid="notification-notif-1"
+    >
+      You completed React Course
+    </li>
+  </ul>
+  <div />
+</div>
+`;

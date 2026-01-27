@@ -1,0 +1,61 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`PrimeFeedbackForm Snapshot Tests should match snapshot for likeability question 1`] = `
+<div
+  class="feedback_l1_question "
+>
+  text.sNo.fullstop-1
+  <span>
+    <label
+      data-automationid="How satisfied are you?- isMandatory-false"
+    >
+      How satisfied are you?
+    </label>
+  </span>
+</div>
+`;
+
+exports[`PrimeFeedbackForm Snapshot Tests should match snapshot for mandatory question 1`] = `
+<div
+  class="feedback_l1_question feedback_mandatory"
+>
+  text.sNo.fullstop-1
+  <span>
+    <label
+      data-automationid="How likely are you to recommend?- isMandatory-true"
+    >
+      How likely are you to recommend?
+    </label>
+  </span>
+</div>
+`;
+
+exports[`PrimeFeedbackForm Snapshot Tests should match snapshot for scale ten question 1`] = `
+<div
+  class="feedback_l1_question "
+>
+  text.sNo.fullstop-1
+  <span>
+    <label
+      data-automationid="How likely are you to recommend?- isMandatory-false"
+    >
+      How likely are you to recommend?
+    </label>
+  </span>
+</div>
+`;
+
+exports[`PrimeFeedbackForm Snapshot Tests should match snapshot for textarea question 1`] = `
+<div
+  class="feedback_l1_question "
+>
+  text.sNo.fullstop-1
+  <span>
+    <label
+      data-automationid="Additional comments?- isMandatory-false"
+    >
+      Additional comments?
+    </label>
+  </span>
+</div>
+`;

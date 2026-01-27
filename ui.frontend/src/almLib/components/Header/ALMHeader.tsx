@@ -1,7 +1,7 @@
 import { useState, useMemo, ReactNode } from 'react';
 import { useIntl } from 'react-intl';
 import styles from './ALMHeader.module.css';
-import { SEARCH_ICON_SVG } from '../../utils/inline_svg';
+import { SEARCH_ICON, SEARCH_ICON_SVG } from '../../utils/inline_svg';
 import { getALMConfig, getALMObject } from '../../utils/global';
 import { GetTranslation } from '../../utils/translationService';
 
@@ -54,10 +54,7 @@ const ALMHeader = ({ accountJson, className = '', children }: ALMHeaderProps) =>
       {showLogo && companyLogo && (
         <img
           src={companyLogo}
-          alt={
-            companyName ||
-            GetTranslation('alm.header.companyLogo', true)
-          }
+          alt={companyName || GetTranslation('alm.header.companyLogo', true)}
           className={styles.companyLogo}
         />
       )}
@@ -82,7 +79,7 @@ const ALMHeader = ({ accountJson, className = '', children }: ALMHeaderProps) =>
             className={styles.searchButton}
             aria-label={GetTranslation('alm.header.search', true)}
           >
-            <SEARCH_ICON_SVG />
+            <SEARCH_ICON />
           </button>
         </div>
       </form>

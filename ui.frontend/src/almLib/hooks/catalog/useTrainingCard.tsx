@@ -129,7 +129,7 @@ export const useTrainingCard = (training: PrimeLearningObject) => {
         if (isJobaidContentTypeUrl(training)) {
           window.open(getJobaidUrl(training), '_blank');
         } else {
-          LaunchPlayer({ trainingId: training.id });
+          LaunchPlayer({ trainingId: training.id, lo: training });
         }
       } catch (error) {}
       return;

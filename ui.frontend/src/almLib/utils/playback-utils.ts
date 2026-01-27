@@ -23,6 +23,11 @@ import { getLocale } from './translationService';
 import { PrimeDispatchEvent, SendMessageToParent } from './widgets/base/EventHandlingBase';
 import { PrimeEvent } from './widgets/common';
 import { GetTranslation } from './translationService';
+import { isOfflineModeInApp, launchOfflinePlayer } from './mobileAppUtils/appUtils';
+import {
+  generateAllOverviewLinksForLO,
+  getOfflineSyncUrls,
+} from './mobileAppUtils/downloadUtils';
 // let currenttrainingId = "";
 let playerIframe: HTMLIFrameElement | null = null;
 let savedScrollPosition = 0;
@@ -35,6 +40,45 @@ export function LaunchPlayer(props: any) {
   if (redirectToLoginAndAbort()) {
     return;
   }
+
+  const playeURL: string = GetPlayerURl(
+    props.trainingId,
+    props.moduleId,
+    props.instanceId,
+    props.isMultienrolled,
+    props.note_id,
+    props.note_position,
+    props.isResetRequired
+  );
+
+  if (isOfflineModeInApp()) {
+    console.log('LaunchPlayer: Offline mode detected, launching offline player');
+    
+    const lo = props.lo;
+    const instanceId = props.instanceId || '';
+    
+    let overviewLinks: string[] = [];
+    let offlineSyncLinks: string[] = [];
+    
+    if (lo) {
+      overviewLinks = generateAllOverviewLinksForLO(lo, instanceId);
+      offlineSyncLinks = getOfflineSyncUrls(lo, instanceId);
+    }
+    
+    launchOfflinePlayer({
+      offlinePlayerUrl: playeURL,
+      loOverviewLink: overviewLinks[0] || '',
+      offlineSyncLinks: offlineSyncLinks,
+      subLoOverviewLinks: overviewLinks.slice(1).reduce((acc, link, index) => {
+        acc[`subLo_${index}`] = link;
+        return acc;
+      }, {} as Record<string, any>),
+    });
+    
+    getALMObject().playerLaunchTimeStamp = Date.now();
+    return;
+  }
+
   const playerEventsHandler = (event: MessageEvent) => {
     if (event.data === 'status:close' || event.data.type === ALM_PLAYER_CLOSE_FROM_PARENT) {
       getWindowObject().removeEventListener('message', playerEventsHandler);
@@ -58,15 +102,6 @@ export function LaunchPlayer(props: any) {
 
   getWindowObject().addEventListener('message', playerEventsHandler, false);
 
-  const playeURL: string = GetPlayerURl(
-    props.trainingId,
-    props.moduleId,
-    props.instanceId,
-    props.isMultienrolled,
-    props.note_id,
-    props.note_position,
-    props.isResetRequired
-  );
   // Save current scroll position BEFORE cleanup (in case cleanup restores a previous position)
   savedScrollPosition = window.scrollY;
   cleanUp();

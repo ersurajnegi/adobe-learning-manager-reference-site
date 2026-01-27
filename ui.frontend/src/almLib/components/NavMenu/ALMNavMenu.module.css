@@ -7,7 +7,7 @@
 
 .belowHeader {
   width: 100%;
-  background-color: var(--top-bar-background-color);
+  background-color: var(--navbar-background-color);
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   padding: 0 15px;
   height: 48px;
@@ -95,7 +95,7 @@
   left: 0;
   right: 0;
   height: 3px;
-  background-color: var(--prime-color-primary);
+  background-color: var(--nav-vertical-icon-fill-color);
   border-radius: 3px 3px 0 0;
 }
 
@@ -139,7 +139,7 @@
 }
 
 .navItemSelected .chevronIcon svg {
-  fill: var(--prime-color-primary);
+  fill: var(--nav-vertical-icon-fill-color);
 }
 
 .moreButton {

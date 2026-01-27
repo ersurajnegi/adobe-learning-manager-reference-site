@@ -11,6 +11,9 @@
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   padding: 0 15px;
   height: 48px;
+  position: sticky;
+  top: 64px;
+  z-index: 999;
 }
 
 .insideHeader {
@@ -247,7 +250,6 @@
   padding-left: 8px;
 }
 
-
 .belowHeader .navItem {
   color: var(--navbar-text-color);
 }
@@ -318,16 +320,8 @@
 }
 
 @media screen and (min-width: 768px) and (max-width: 1279px) {
-  .insideHeader .navText {
-    display: none;
-  }
-
   .insideHeader .navItem {
     padding: 8px;
-  }
-
-  .insideHeader .moreButton .navText {
-    display: inline;
   }
 }
 

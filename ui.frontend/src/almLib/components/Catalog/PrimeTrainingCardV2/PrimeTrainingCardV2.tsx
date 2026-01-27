@@ -861,7 +861,7 @@ const PrimeTrainingCardV2: React.FC<{
 
   const shouldShowDurationAndStatusBadge = useMemo(() => {
     const showCompletionStatus = showCompletionStatusInfo && completionStatus.hasCompletionStatus;
-    const showDuration = showDurationInfo && training.duration;
+    const showDuration = showDurationInfo && training.duration > 0;
     return showCompletionStatus || showDuration;
   }, [
     showCompletionStatusInfo,

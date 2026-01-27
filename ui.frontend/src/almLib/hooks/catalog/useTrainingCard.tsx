@@ -10,8 +10,6 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import { useCallback, useMemo } from 'react';
-import { useSelector } from 'react-redux';
-import { State } from '../../store/state';
 import { AlertType } from '../../common/Alert/AlertDialog';
 import { useAlert } from '../../common/Alert/useAlert';
 import APIServiceInstance from '../../common/APIService';
@@ -48,7 +46,6 @@ export const useTrainingCard = (training: PrimeLearningObject) => {
   const [almAlert] = useAlert();
   const { user } = useUserContext() || {};
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
-  const isOnline = useSelector((state: State) => state.appState.isOnline);
   let {
     loFormat: format,
     loType: type,
@@ -98,10 +95,6 @@ export const useTrainingCard = (training: PrimeLearningObject) => {
     let alm = getALMObject();
     clearBreadcrumbPathDetails(training.id);
     if (!alm.isPrimeUserLoggedIn()) {
-        if (!isOnline && training.enrollment) {
-          alm.navigateToTrainingOverviewPage(training.id, training.enrollment.loInstance.id);
-          return;
-      }
       //Does ES have instances in response
       const activeInstances = getActiveInstances(training);
       if (!activeInstances || activeInstances?.length === 1) {
@@ -181,7 +174,7 @@ export const useTrainingCard = (training: PrimeLearningObject) => {
       '*'
     );
     alm.navigateToInstancePage(training.id);
-  }, [training, almAlert, isOnline]);
+  }, [training, almAlert]);
 
   return {
     id,

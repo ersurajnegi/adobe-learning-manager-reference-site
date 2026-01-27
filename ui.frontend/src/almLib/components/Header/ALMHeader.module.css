@@ -110,7 +110,6 @@
 .searchInput {
   border: none;
   background: transparent;
-  padding: 10px 12px;
   font-size: var(--prime-font-size-14);
   color: var(--prime-color-body);
   width: 280px;
@@ -128,7 +127,7 @@
   justify-content: center;
   background: transparent;
   border: none;
-  padding: 8px 12px;
+  padding: 8px;
   cursor: pointer;
   order: -1;
 }

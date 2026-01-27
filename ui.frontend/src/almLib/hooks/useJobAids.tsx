@@ -69,7 +69,7 @@ export const useJobAids = (
         const playerDimension =
           options?.playerDimension ??
           (getWidgetConfig().isMobile || CalculateIfTablet() ? '100%' : '70%');
-        LaunchPlayer({ trainingId: training.id, playerDimension });
+        LaunchPlayer({ trainingId: training.id, playerDimension, lo: training });
       }
     },
     []

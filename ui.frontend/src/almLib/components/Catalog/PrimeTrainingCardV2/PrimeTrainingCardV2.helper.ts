@@ -176,7 +176,7 @@ export const launchPlayerHandler = (training: PrimeLearningObject): void => {
     SendLinkEvent(`${GetPlayerOpenLink()}?loId=${training.id}`);
   } else {
     const playerDimension = getWidgetConfig().isMobile || CalculateIfTablet() ? '100%' : '70%';
-    LaunchPlayer({ trainingId: training.id, playerDimension });
+    LaunchPlayer({ trainingId: training.id, playerDimension, lo: training });
   }
 };
 

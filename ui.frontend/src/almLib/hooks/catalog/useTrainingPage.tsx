@@ -469,7 +469,7 @@ export const useTrainingPage = (
     if (isJobaidContentTypeUrl(supplymentaryLo)) {
       window.open(getJobaidUrl(supplymentaryLo), '_blank');
     } else {
-      LaunchPlayer({ trainingId: supplymentaryLo.id });
+      LaunchPlayer({ trainingId: supplymentaryLo.id, lo: supplymentaryLo });
     }
   }, []);
 
@@ -602,9 +602,10 @@ export const useTrainingPage = (
         note_id: note_id,
         note_position: note_position,
         isResetRequired: isResetRequired,
+        lo: training,
       });
     }, // eslint-disable-next-line react-hooks/exhaustive-deps
-    [trainingId]
+    [trainingId, training]
   );
 
   const alternateLanguages = useMemo(async () => {

@@ -40,6 +40,7 @@ const PrimeTrainingRelatedLoList: React.FC<{
   
   const [showModal, setShowModal] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [pendingNavigation, setPendingNavigation] = useState<(() => void) | null>(null);
 
   const remainingCount = totalCount ? totalCount - 3 : 0;
   const showSeeAllButton = remainingCount > 0;
@@ -57,6 +58,16 @@ const PrimeTrainingRelatedLoList: React.FC<{
     };
   }, [showModal]);
 
+  useEffect(() => {
+    if (!showModal && pendingNavigation) {
+      const timer = setTimeout(() => {
+        pendingNavigation();
+        setPendingNavigation(null);
+      }, 0);
+      return () => clearTimeout(timer);
+    }
+  }, [showModal, pendingNavigation]);
+
   const openModal = async () => {
     setShowModal(true);
     // Load all items only if not already loaded
@@ -70,13 +81,8 @@ const PrimeTrainingRelatedLoList: React.FC<{
   const closeModal = () => setShowModal(false);
 
   const closeModalAndNavigate = (navigationFn: () => void) => {
-    closeModal();
-    // Wait for modal to close before navigating
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        navigationFn();
-      });
-    });
+    setPendingNavigation(() => navigationFn);
+    setShowModal(false);
   };
 
   // Only show 3 items outside of modal

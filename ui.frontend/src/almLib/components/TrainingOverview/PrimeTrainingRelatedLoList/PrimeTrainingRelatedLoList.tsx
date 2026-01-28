@@ -66,7 +66,18 @@ const PrimeTrainingRelatedLoList: React.FC<{
       setIsLoading(false);
     }
   };
+  
   const closeModal = () => setShowModal(false);
+
+  const closeModalAndNavigate = (navigationFn: () => void) => {
+    closeModal();
+    // Wait for modal to close before navigating
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        navigationFn();
+      });
+    });
+  };
 
   // Only show 3 items outside of modal
   const displayedLOs = relatedLOs.slice(0, 3);
@@ -131,6 +142,7 @@ const PrimeTrainingRelatedLoList: React.FC<{
                       account={account!}
                       showRating={showRating(lo, account!)}
                       showEffectivenessIndex={showEffectivenessIndex(lo, account!)}
+                      onBeforeNavigate={closeModalAndNavigate}
                     />
                   ))}
                 </ul>

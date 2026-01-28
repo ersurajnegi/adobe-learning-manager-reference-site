@@ -8,7 +8,7 @@ export interface OfflinePlayerParams {
   offlinePlayerUrl: string;
   offlineSyncLinks?: string[];
   loOverviewLink?: string;
-  subLoOverviewLinks?: Record<string, any>;
+  subLoOverviewLinks?: string[];
 }
 
 export function sendEventsToApp(action: string, params: NativeAppEventBody): void {

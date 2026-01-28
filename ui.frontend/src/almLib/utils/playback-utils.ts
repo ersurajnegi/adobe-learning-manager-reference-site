@@ -69,10 +69,7 @@ export function LaunchPlayer(props: any) {
       offlinePlayerUrl: playeURL,
       loOverviewLink: overviewLinks[0] || '',
       offlineSyncLinks: offlineSyncLinks,
-      subLoOverviewLinks: overviewLinks.slice(1).reduce((acc, link, index) => {
-        acc[`subLo_${index}`] = link;
-        return acc;
-      }, {} as Record<string, any>),
+      subLoOverviewLinks: overviewLinks.slice(1),
     });
     
     getALMObject().playerLaunchTimeStamp = Date.now();

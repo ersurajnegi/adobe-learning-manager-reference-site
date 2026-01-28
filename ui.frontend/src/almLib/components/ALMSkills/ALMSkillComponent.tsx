@@ -139,6 +139,14 @@ const ALMSkillComponent = () => {
       setFilteredSkills(filteredSkills);
     }
   }, [skills]);
+  // Send skip links to parent Ember app
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      sendSkillsSkipLinks(isPrlEnabled, items.length > 0);
+    }, 100);
+
+    return () => clearTimeout(timer);
+  }, [isPrlEnabled, items.length]);
 
   const highlightAllSelectedSkills = () => {
     const skills = skillsRef.current as any;

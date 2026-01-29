@@ -757,6 +757,10 @@ const PrimeTrainingCardV2: React.FC<{
   const jobAidActionHandler = async (event: React.MouseEvent<HTMLButtonElement>) => {
     //If not enrolled, then enroll and open JobAid
     try {
+      if (!getALMObject().isPrimeUserLoggedIn()) {
+        handleRedirectionForNonLoggedIn(training, training.instances);
+        return;
+      }
       await handleJobAidEnroll();
       const resourceLocation = (await fetchJobAidResource(training)) || '';
       openJobAid(training, resourceLocation);

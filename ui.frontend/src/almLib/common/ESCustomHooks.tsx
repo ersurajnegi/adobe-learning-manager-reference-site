@@ -15,6 +15,7 @@ import { FILTER, JOBAID, WIDGET_SOURCE } from '../utils/constants';
 import { getDefaultFiltersState, updateFilterList } from '../utils/filters';
 import {
   getALMConfig,
+  getALMUser,
   getQueryParamsFromUrl,
   isUserLoggedIn,
   redirectToLoginAndAbort,
@@ -26,7 +27,7 @@ import AkamaiCustomHooksInstance from './AkamaiCustomHooks';
 import { default as ALMCustomHooksInstance, DEFAULT_PAGE_LIMIT } from './ALMCustomHooks';
 import APIServiceInstance from './APIService';
 import ICustomHooks from './ICustomHooks';
-import { PrimeCatalog, PrimeUserBadge, PrimeLearningObject, PaginationParams, WidgetTrainingFilters, CategoryWidgetFilters } from '../models';
+import { PrimeCatalog, PrimeUserBadge, PrimeLearningObject, PaginationParams, WidgetTrainingFilters, CategoryWidgetFilters, PrimeUser } from '../models';
 import { defaultCartValues } from '../utils/lo-utils';
 
 interface ISortMap {
@@ -63,10 +64,13 @@ class ESCustomHooks implements ICustomHooks {
     if (isUserLoggedIn()) {
       return ALMCustomHooksInstance.getTrainings(filterState, sort, searchText, autoCorrectMode);
     }
+    const userResponse = await getALMUser();
+    const user = userResponse?.user || ({} as PrimeUser);
     const requestObject = getRequestObjectForESApi(
       filterState,
       sortMap[sort as keyof ISortMap],
-      searchText
+      searchText,
+      user?.account?.prlCriteria
     );
     //below if needed for alm-non-logged-in
     if (!this.esBaseUrl) {
@@ -109,10 +113,13 @@ class ESCustomHooks implements ICustomHooks {
         autoCorrectMode
       );
     }
+    const userResponse = await getALMUser();
+    const user = userResponse?.user || ({} as PrimeUser);
     const requestObject = getRequestObjectForESApi(
       filterState,
       sortMap[sort as keyof ISortMap],
-      searchText
+      searchText,
+      user?.account?.prlCriteria
     );
     let response: any = await RestAdapter.post({
       url,
@@ -231,7 +238,8 @@ class ESCustomHooks implements ICustomHooks {
       }));
       rolesList = updateFilterList(rolesList, queryParams, 'roles');
 
-      let levelsList: any[] = terms.recommendationLevels?.map((item: string) => ({
+      let recommendationLevels = terms.recommendationRoleLevels || terms.recommendationProductLevels;
+      let levelsList: any[] = recommendationLevels?.map((item: string) => ({
         value: item,
         label: item,
         checked: false,
@@ -254,9 +262,12 @@ class ESCustomHooks implements ICustomHooks {
       }
 
       const defaultFiltersState: any = getDefaultFiltersState();
+      
+      // Remove learnerState since ES doesn't have logged in user
+      const { learnerState, ...filtersWithoutLearnerState } = defaultFiltersState;
 
       return {
-        ...defaultFiltersState,
+        ...filtersWithoutLearnerState,
         skillName: {
           ...defaultFiltersState.skillName,
           list: skillsList,

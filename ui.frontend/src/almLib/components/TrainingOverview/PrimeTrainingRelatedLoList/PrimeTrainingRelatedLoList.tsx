@@ -131,6 +131,7 @@ const PrimeTrainingRelatedLoList: React.FC<{
                       account={account!}
                       showRating={showRating(lo, account!)}
                       showEffectivenessIndex={showEffectivenessIndex(lo, account!)}
+                      closeModal={closeModal}
                     />
                   ))}
                 </ul>

@@ -1,0 +1,62 @@
+jest.mock('@almLib/utils/constants', () => ({
+  RECOMMENDATION_PRODUCTS: 'products',
+  RECOMMENDATION_ROLES: 'roles',
+}));
+
+import {
+  WIZARD_STEP, POPUP_VIEW, isNextButtonEnable, getIsRolesEnabled, getIsProductsEnabled,
+  checkIfWeCanShowPRLWizard, getProductsData, getRolesData, getLevelsData
+} from '@almLib/utils/prlWizardUtils';
+
+describe('prlWizardUtils', () => {
+  it('enums', () => {
+    expect(WIZARD_STEP.PRODUCTS).toBe('PRODUCTS');
+    expect(POPUP_VIEW.START).toBe('Start');
+  });
+
+  it('isNextButtonEnable', () => {
+    expect(isNextButtonEnable('PRODUCTS', [{} as any], [])).toBe(true);
+    expect(isNextButtonEnable('PRODUCTS', [], [])).toBe(false);
+    isNextButtonEnable('ROLES', [], [{} as any]);
+    isNextButtonEnable('LEVELS', [], []);
+  });
+
+  it('getIsRolesEnabled', () => {
+    const account = { prlCriteria: { roles: { enabled: true } } } as any;
+    expect(getIsRolesEnabled(account)).toBe(true);
+    getIsRolesEnabled({} as any);
+  });
+
+  it('getIsProductsEnabled', () => {
+    const account = { prlCriteria: { products: { enabled: true } } } as any;
+    expect(getIsProductsEnabled(account)).toBe(true);
+    getIsProductsEnabled({} as any);
+  });
+
+  it('checkIfWeCanShowPRLWizard', () => {
+    const account = { prlCriteria: { roles: { enabled: true }, products: { enabled: true } } } as any;
+    expect(checkIfWeCanShowPRLWizard(account, [{}] as any, [{}] as any)).toBe(true);
+    checkIfWeCanShowPRLWizard(account, [], [{}] as any);
+  });
+
+  it('getProductsData', () => {
+    const account = { prlCriteria: { products: { enabled: true, levelsEnabled: false } } } as any;
+    const result = getProductsData(account, jest.fn());
+    expect(result.steps).toEqual(['PRODUCTS']);
+    getProductsData({} as any, jest.fn());
+  });
+
+  it('getRolesData', () => {
+    const account = { prlCriteria: { roles: { enabled: true, levelsEnabled: true } } } as any;
+    const result = getRolesData(account, jest.fn());
+    expect(result.steps).toEqual(['ROLES', 'LEVELS']);
+    getRolesData({} as any, jest.fn());
+  });
+
+  it('getLevelsData', () => {
+    const account = { prlCriteria: { roles: { levelsEnabled: true } } } as any;
+    getLevelsData(account, jest.fn());
+    getLevelsData({} as any, jest.fn());
+  });
+});
+

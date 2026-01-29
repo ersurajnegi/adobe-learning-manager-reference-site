@@ -262,12 +262,9 @@ class ESCustomHooks implements ICustomHooks {
       }
 
       const defaultFiltersState: any = getDefaultFiltersState();
-      
-      // Remove learnerState since ES doesn't have logged in user
-      const { learnerState, ...filtersWithoutLearnerState } = defaultFiltersState;
 
       return {
-        ...filtersWithoutLearnerState,
+        ...defaultFiltersState,
         skillName: {
           ...defaultFiltersState.skillName,
           list: skillsList,
@@ -462,8 +459,8 @@ class ESCustomHooks implements ICustomHooks {
     try {
       const requestBody: any = {
         lang: this.almConfig.locale || 'en-US',
-        size: pageLimit || 10,
-        page: page || 0,
+        size: pageLimit ?? DEFAULT_PAGE_LIMIT,
+        page: page ?? 0,
       };
 
       // Set the appropriate flag based on source

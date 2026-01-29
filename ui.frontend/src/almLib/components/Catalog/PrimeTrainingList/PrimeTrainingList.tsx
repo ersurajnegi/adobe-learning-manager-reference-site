@@ -116,6 +116,7 @@ const PrimeTrainingList: React.FC<{
   handleLoEnrollment?: Function;
   updateLearningObject?: Function;
   removeTrainingFromListById?: Function;
+  closeModal?: () => void;
 }> = ({
   training,
   guest,
@@ -127,6 +128,7 @@ const PrimeTrainingList: React.FC<{
   handleLoEnrollment,
   updateLearningObject,
   removeTrainingFromListById,
+  closeModal,
 }) => {
   const {
     format,
@@ -483,7 +485,15 @@ const PrimeTrainingList: React.FC<{
       return;
     }
     event.preventDefault();
-    type === JOBAID ? exploreClickHandler() : cardClickHandler();
+
+    if (closeModal) {
+      closeModal();
+      requestAnimationFrame(() => {
+        type === JOBAID ? exploreClickHandler() : cardClickHandler();
+      });
+    } else {
+      type === JOBAID ? exploreClickHandler() : cardClickHandler();
+    }
   };
 
   const publishedDateLabel = publishedDate.translationKey

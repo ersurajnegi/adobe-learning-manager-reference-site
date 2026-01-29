@@ -116,7 +116,6 @@ const PrimeTrainingList: React.FC<{
   handleLoEnrollment?: Function;
   updateLearningObject?: Function;
   removeTrainingFromListById?: Function;
-  onBeforeNavigate?: (navigationFn: () => void) => void;
 }> = ({
   training,
   guest,
@@ -128,7 +127,6 @@ const PrimeTrainingList: React.FC<{
   handleLoEnrollment,
   updateLearningObject,
   removeTrainingFromListById,
-  onBeforeNavigate,
 }) => {
   const {
     format,
@@ -485,16 +483,7 @@ const PrimeTrainingList: React.FC<{
       return;
     }
     event.preventDefault();
-
-    const navigationFn = () => {
-      type === JOBAID ? exploreClickHandler() : cardClickHandler();
-    };
-
-    if (onBeforeNavigate) {
-      onBeforeNavigate(navigationFn);
-    } else {
-      navigationFn();
-    }
+    type === JOBAID ? exploreClickHandler() : cardClickHandler();
   };
 
   const publishedDateLabel = publishedDate.translationKey

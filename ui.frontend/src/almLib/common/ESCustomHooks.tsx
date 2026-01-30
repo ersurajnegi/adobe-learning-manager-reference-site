@@ -15,6 +15,7 @@ import { FILTER, JOBAID, WIDGET_SOURCE } from '../utils/constants';
 import { getDefaultFiltersState, updateFilterList } from '../utils/filters';
 import {
   getALMConfig,
+  getALMUser,
   getQueryParamsFromUrl,
   isUserLoggedIn,
   redirectToLoginAndAbort,
@@ -26,7 +27,7 @@ import AkamaiCustomHooksInstance from './AkamaiCustomHooks';
 import { default as ALMCustomHooksInstance, DEFAULT_PAGE_LIMIT } from './ALMCustomHooks';
 import APIServiceInstance from './APIService';
 import ICustomHooks from './ICustomHooks';
-import { PrimeCatalog, PrimeUserBadge, PrimeLearningObject, PaginationParams, WidgetTrainingFilters, CategoryWidgetFilters } from '../models';
+import { PrimeCatalog, PrimeUserBadge, PrimeLearningObject, PaginationParams, WidgetTrainingFilters, CategoryWidgetFilters, PrimeUser } from '../models';
 import { defaultCartValues } from '../utils/lo-utils';
 
 interface ISortMap {
@@ -63,10 +64,13 @@ class ESCustomHooks implements ICustomHooks {
     if (isUserLoggedIn()) {
       return ALMCustomHooksInstance.getTrainings(filterState, sort, searchText, autoCorrectMode);
     }
+    const userResponse = await getALMUser();
+    const user = userResponse?.user || ({} as PrimeUser);
     const requestObject = getRequestObjectForESApi(
       filterState,
       sortMap[sort as keyof ISortMap],
-      searchText
+      searchText,
+      user?.account?.prlCriteria
     );
     //below if needed for alm-non-logged-in
     if (!this.esBaseUrl) {
@@ -109,10 +113,13 @@ class ESCustomHooks implements ICustomHooks {
         autoCorrectMode
       );
     }
+    const userResponse = await getALMUser();
+    const user = userResponse?.user || ({} as PrimeUser);
     const requestObject = getRequestObjectForESApi(
       filterState,
       sortMap[sort as keyof ISortMap],
-      searchText
+      searchText,
+      user?.account?.prlCriteria
     );
     let response: any = await RestAdapter.post({
       url,
@@ -231,7 +238,8 @@ class ESCustomHooks implements ICustomHooks {
       }));
       rolesList = updateFilterList(rolesList, queryParams, 'roles');
 
-      let levelsList: any[] = terms.recommendationLevels?.map((item: string) => ({
+      let recommendationLevels = terms.recommendationRoleLevels || terms.recommendationProductLevels;
+      let levelsList: any[] = recommendationLevels?.map((item: string) => ({
         value: item,
         label: item,
         checked: false,
@@ -442,15 +450,17 @@ class ESCustomHooks implements ICustomHooks {
     }
 
     const { sourceIds, source } = filters;
+    const { pageLimit, page } = pagination;
 
     if (!this.esBaseUrl) {
       this.setConfigUrls();
     }
 
     try {
-      // Build request body based on source
       const requestBody: any = {
         lang: this.almConfig.locale || 'en-US',
+        size: pageLimit ?? DEFAULT_PAGE_LIMIT,
+        page: page ?? 0,
       };
 
       // Set the appropriate flag based on source
@@ -460,6 +470,16 @@ class ESCustomHooks implements ICustomHooks {
         requestBody.includeRecommendationProducts = true;
       } else if (source === WIDGET_SOURCE.ROLE_SOURCE) {
         requestBody.includeRecommendationRoles = true;
+      }
+
+      if (sourceIds && sourceIds.length > 0) {
+        if (source === WIDGET_SOURCE.CATALOG_SOURCE) {
+          requestBody.catalogIds = sourceIds;
+        } else if (source === WIDGET_SOURCE.PRODUCT_SOURCE) {
+          requestBody.productIds = sourceIds.map((id: string) => `recommendationProduct:${id}`);
+        } else if (source === WIDGET_SOURCE.ROLE_SOURCE) {
+          requestBody.roleIds = sourceIds.map((id: string) => `recommendationRole:${id}`);
+        }
       }
 
       // Fetch filterable data with POST request
@@ -483,29 +503,15 @@ class ESCustomHooks implements ICustomHooks {
         allItems = data.recommendationRoles || [];
       }
 
-      // Filter by sourceIds if provided
-      let filteredItems = allItems;
-      if (sourceIds && sourceIds.length > 0) {
-        if (source === WIDGET_SOURCE.PRODUCT_SOURCE) {
-          const prefixedIds = sourceIds.map((id: string) => `recommendationProduct:${id}`);
-          filteredItems = allItems.filter(item => prefixedIds.includes(item.id));
-        } else if (source === WIDGET_SOURCE.ROLE_SOURCE) {
-          const prefixedIds = sourceIds.map((id: string) => `recommendationRole:${id}`);
-          filteredItems = allItems.filter(item => prefixedIds.includes(item.id));
-        } else if (source === WIDGET_SOURCE.CATALOG_SOURCE) {
-          filteredItems = allItems.filter(item => sourceIds.includes(item.id));
-        }
-      }
-
       // Transform to minimal structure matching widget expectations
-      const categories = filteredItems.map(item => ({
+      const categories = allItems.map(item => ({
         ...item,
         ...(item.contentImageUrl && { imageUrl: item.contentImageUrl }),
       })) as any[];
 
       return {
         categories,
-        next: '', // No pagination in ES - all data returned at once
+        next: categories.length > 0 ? 'has_more' : '', // Empty string when no more pages
         meta: {},
       };
     } catch (error) {

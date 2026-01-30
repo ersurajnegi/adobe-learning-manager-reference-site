@@ -195,7 +195,7 @@ class ALMCustomHooks implements ICustomHooks {
         ];
       } else if (source === WIDGET_SOURCE.CATALOG_SOURCE) {
         const catalogIds = sourceDetails?.id ? [sourceDetails.id] : [];
-        body['filter.catalogIds'] = [catalogIds];
+        body['filter.catalogIds'] = catalogIds;
       }
     }
 

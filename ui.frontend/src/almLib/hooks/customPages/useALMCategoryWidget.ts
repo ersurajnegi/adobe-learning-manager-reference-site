@@ -130,12 +130,13 @@ export const useALMCategoryWidget = (widget: Widget) => {
     });
 
     if (!processedCategories || (processedCategories.length === 0 && isSelectedSourceIds)) {
-      // If no data and we have selected source IDs, increment call number and fetch more
+      // No data returned
       setState(prevState => ({
         ...prevState,
-        callNumber: prevState.callNumber + incrementCallNumber,
+        fetchingData: false,
+        fetchedAll: true,
+        firstFetchDone: true,
       }));
-      fetchMore();
       return;
     }
 

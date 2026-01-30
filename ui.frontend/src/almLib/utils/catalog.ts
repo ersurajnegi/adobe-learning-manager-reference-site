@@ -16,6 +16,7 @@ import {
   PrimeLearningObjectInstance,
   PrimeUser,
   PrimeUserGroup,
+  PRLCriteria,
 } from '../models/PrimeModels';
 import { CatalogFilterState, CatalogState, DEFUALT_FILTERS_VALUE } from '../store/reducers/catalog';
 import {
@@ -280,9 +281,35 @@ function splitStringOrNull(value: string | undefined | null): string[] | null {
   return filtered.length > 0 ? filtered : null;
 }
 
-export function getFiltersObjectForESApi(filterState: CatalogFilterState) {
-  const { duration, loFormat, loTypes, skillLevel, skillName, tagName, cities, catalogs } =
+
+function getPRLFiltersForESApi(products: string, roles: string, levels: string, prlCriteria: PRLCriteria) {
+  const prlEnabled = prlCriteria?.enabled;
+  const prlProductsEnabled = prlCriteria?.products?.enabled;
+  const prlRolesEnabled = prlCriteria?.roles?.enabled;
+  const prlProductsLevelsEnabled = prlCriteria?.products?.levelsEnabled;
+  const prlRolesLevelsEnabled = prlCriteria?.roles?.levelsEnabled;
+
+  let prlFilters: any = {};
+  if (prlEnabled && prlProductsEnabled && products) {
+    prlFilters.recommendationProductNames = splitStringOrNull(products);
+    if (prlProductsLevelsEnabled) {
+      prlFilters.recommendationProductLevels = splitStringOrNull(levels);
+    }
+  }
+  if (prlEnabled && prlRolesEnabled && roles) {
+    prlFilters.recommendationRoleNames = splitStringOrNull(roles);
+    if (prlRolesLevelsEnabled) {
+      prlFilters.recommendationRoleLevels = splitStringOrNull(levels);
+    }
+  }
+  return prlFilters;
+}
+
+export function getFiltersObjectForESApi(filterState: CatalogFilterState, prlCriteria: PRLCriteria | null = null) {
+  const { duration, loFormat, loTypes, skillLevel, skillName, tagName, cities, catalogs, products, roles, levels } =
     filterState;
+
+  const prlFilters = prlCriteria ? getPRLFiltersForESApi(products, roles, levels, prlCriteria) : {};
   const filters: any = {
     terms: {
       loSkillLevels: splitStringOrNull(skillLevel),
@@ -292,6 +319,7 @@ export function getFiltersObjectForESApi(filterState: CatalogFilterState) {
       tags: tagName ? splitStringOrNull(getTruePropertiesAsString(tagName)) : null,
       catalogNames: splitStringOrNull(catalogs),
       cities: splitStringOrNull(cities),
+      ...prlFilters,
     },
     range: {},
   };
@@ -314,7 +342,8 @@ export function getFiltersObjectForESApi(filterState: CatalogFilterState) {
 export function getRequestObjectForESApi(
   filterState: CatalogFilterState,
   sort: string,
-  searchText: string = ''
+  searchText: string = '',
+  prlCriteria: PRLCriteria | null = null
 ) {
   const requestObject = {
     query: searchText,
@@ -323,7 +352,7 @@ export function getRequestObjectForESApi(
       order: 'desc',
     },
     lang: [getALMConfig().locale || ENGLISH_LOCALE],
-    filters: getFiltersObjectForESApi(filterState),
+    filters: getFiltersObjectForESApi(filterState, prlCriteria),
   };
   return requestObject;
 }

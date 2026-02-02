@@ -52,7 +52,7 @@ import {
   INCLUDE_SUBLO_INSTANCES,
   WIDGET_SOURCE,
 } from '../utils/constants';
-import { getDefaultFiltersState, updateFilterList } from '../utils/filters';
+import { getDefaultFiltersState, updateFilterList, getSearchFilterList, FilterListObject } from '../utils/filters';
 import {
   getALMAttribute,
   getALMConfig,
@@ -885,6 +885,10 @@ class ALMCustomHooks implements ICustomHooks {
       console.log(e);
     }
     return;
+  }
+
+  async getSearchFilterList(query: string, type: string, selectedItemsFromStore: { [key: string]: boolean }): Promise<FilterListObject[]> {
+    return await getSearchFilterList(query, type, selectedItemsFromStore);
   }
 }
 

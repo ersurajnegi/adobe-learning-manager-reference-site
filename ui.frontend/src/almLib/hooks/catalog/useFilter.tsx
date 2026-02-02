@@ -28,8 +28,6 @@ import {
   userSkillsList,
   FilterListObject,
   buildListItem,
-  getSearchFilterList,
-  doClientSearch,
 } from '../../utils/filters';
 import {
   getALMConfig,
@@ -406,8 +404,7 @@ export const useFilter = (props?: any) => {
     const selectedItemsFromStore: { [key: string]: boolean } = deviceContext.isDesktop
       ? getSelectedItemsFromStore(type)
       : getSelectedOptionsForMobile(type);
-    const guest = getALMConfig().guest;
-    const list = guest ? doClientSearch(query, type, filterState) : await getSearchFilterList(query, type, selectedItemsFromStore);
+    const list = await APIServiceInstance.getSearchFilterList(query, type, selectedItemsFromStore);
     setFilterState({
       ...filterState,
       [type as keyof typeof filterState]: {

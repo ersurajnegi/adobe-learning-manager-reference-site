@@ -145,17 +145,7 @@ export const useCoursePathWidget = (widget: Widget) => {
 
     // Handle empty response
     if (!trainings || trainings.length === 0) {
-      if (isSelectedLoIds) {
-        // For loIds case, try fetching next batch of IDs
-        setState(prevState => ({
-          ...prevState,
-          callNumber: prevState.callNumber + incrementCallNumber,
-        }));
-        fetchMore();
-        return;
-      }
-
-      // No loIds and no data means we've fetched everything
+      // No data means we've fetched everything
       setState(prevState => ({
         ...prevState,
         fetchingData: false,

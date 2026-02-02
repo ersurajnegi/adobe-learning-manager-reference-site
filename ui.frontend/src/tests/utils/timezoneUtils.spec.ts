@@ -568,6 +568,36 @@ describe('timezoneUtils', () => {
       const result = formatDateWithTimezone(date, mockUser, 'en-US', account);
       expect(result).toBeTruthy();
     });
+
+    it('should use browser fallback for Chinese locale when user is null', () => {
+      const date = '2024-01-15T10:00:00Z';
+
+      const result = formatDateWithTimezone(date, null, 'zh-CN');
+      expect(result).toBeTruthy();
+      expect(result).toContain('年');
+      expect(result).toContain('月');
+      expect(result).toContain('日');
+      expect(result).toContain(' 年 '); // Chinese has spaces
+    });
+
+    it('should use browser fallback for Japanese locale when user is null', () => {
+      const date = '2024-01-15T10:00:00Z';
+
+      const result = formatDateWithTimezone(date, null, 'ja-JP');
+      expect(result).toBeTruthy();
+      expect(result).toContain('年');
+      expect(result).toContain('月');
+      expect(result).toContain('日');
+      expect(result).not.toContain(' 年 '); // Japanese has no spaces
+    });
+
+    it('should use browser fallback for other locales when user is null', () => {
+      const date = '2024-01-15T10:00:00Z';
+
+      const result = formatDateWithTimezone(date, null, 'en-US');
+      expect(result).toBeTruthy();
+      expect(result).toMatch(/\w+\s+\d+,\s+\d{4}/); // Format like "Jan 15, 2024"
+    });
   });
 
   // ========== isSameDayInTimezone ==========
@@ -635,6 +665,16 @@ describe('timezoneUtils', () => {
 
       const result = isSameDayInTimezone(date1, date2, mockUser, 'en-US');
       expect(typeof result).toBe('boolean');
+    });
+
+    it('should use browser fallback when user is null', () => {
+      const date1 = '2024-01-15T10:00:00Z';
+      const date2 = '2024-01-15T20:00:00Z';
+
+      // Explicitly test fallback path with null user
+      const result = isSameDayInTimezone(date1, date2, null, 'en-US');
+      expect(typeof result).toBe('boolean');
+      expect(result).toBeDefined();
     });
   });
 
@@ -723,6 +763,18 @@ describe('timezoneUtils', () => {
       const result = getDatePartsInTimezone(date, mockUser);
       expect(result.year).toBeGreaterThanOrEqual(2023);
       expect(result.year).toBeLessThanOrEqual(2024);
+    });
+
+    it('should use browser fallback when user is null', () => {
+      const date = '2024-01-15T10:00:00Z';
+
+      // Explicitly test fallback path with null user
+      const result = getDatePartsInTimezone(date, null);
+      expect(result.year).toBe(2024);
+      expect(result.month).toBeGreaterThan(0);
+      expect(result.month).toBeLessThanOrEqual(12);
+      expect(result.day).toBeGreaterThan(0);
+      expect(result.day).toBeLessThanOrEqual(31);
     });
   });
 
@@ -886,6 +938,217 @@ describe('timezoneUtils', () => {
       const result = getUserTimezoneInfo(userWithTZ, account);
       // Should prioritize user timezone
       expect(result?.timeZoneCode).toBe('America/New_York');
+    });
+  });
+
+  describe('Edge Cases and Branch Coverage', () => {
+    it('should handle timezone without slash in zoneId', () => {
+      const mockUser: PrimeUser = {
+        id: 'user1',
+        timeZoneCode: 'UTC',
+        account: {
+          id: 'acc1',
+          timeZones: [
+            {
+              id: 'tz1',
+              _transient: null,
+              name: 'UTC',
+              timeZoneCode: 'UTC',
+              utcOffset: 0,
+              utcOffsetCode: 'UTC+0:00',
+              zoneId: 'UTC', // No slash in zoneId
+            },
+          ],
+        } as any,
+      } as any;
+
+      const result = getUserTimezoneInfo(mockUser);
+      expect(result).toBeDefined();
+      expect(result?.zoneId).toBe('UTC');
+    });
+
+    it('should handle offset with multiple parts and abbreviations', () => {
+      const mockUser: PrimeUser = {
+        id: 'user1',
+        timeZoneCode: 'America/New_York',
+        account: {
+          id: 'acc1',
+          timeZones: [
+            {
+              id: 'tz1',
+              _transient: null,
+              name: 'Eastern Time',
+              timeZoneCode: 'America/New_York',
+              utcOffset: -300,
+              utcOffsetCode: '(EST) UTC-5:00 / (EDT) UTC-4:00', // Multiple offsets with abbreviations
+              zoneId: 'America/New_York',
+            },
+          ],
+        } as any,
+      } as any;
+
+      const result = getFormattedTimezoneDisplay(mockUser);
+      expect(result).toBeDefined();
+      expect(typeof result).toBe('string');
+    });
+
+    it('should handle timezone error fallback to mapping', () => {
+      // Mock Intl.DateTimeFormat to throw error
+      const originalDateTimeFormat = global.Intl.DateTimeFormat;
+      global.Intl.DateTimeFormat = jest.fn().mockImplementation(() => {
+        throw new Error('Timezone not supported');
+      }) as any;
+
+      const mockUser: PrimeUser = {
+        id: 'user1',
+        timeZoneCode: 'America/New_York',
+        account: {
+          id: 'acc1',
+          timeZones: [
+            {
+              id: 'tz1',
+              _transient: null,
+              name: 'Eastern Time',
+              timeZoneCode: 'America/New_York',
+              utcOffset: -300,
+              utcOffsetCode: 'EST: UTC-5:00',
+              zoneId: 'America/New_York',
+            },
+          ],
+        } as any,
+      } as any;
+
+      // Should fallback to timezone map
+      const result = getFormattedTimezoneDisplay(mockUser);
+      expect(result).toBeDefined();
+      
+      // Restore original
+      global.Intl.DateTimeFormat = originalDateTimeFormat;
+    });
+
+    it('should handle unknown timezone with fallback', () => {
+      const originalDateTimeFormat = global.Intl.DateTimeFormat;
+      global.Intl.DateTimeFormat = jest.fn().mockImplementation(() => {
+        throw new Error('Timezone not supported');
+      }) as any;
+
+      const mockUser: PrimeUser = {
+        id: 'user1',
+        timeZoneCode: 'Unknown/Timezone',
+        account: {
+          id: 'acc1',
+          timeZones: [
+            {
+              id: 'tz1',
+              _transient: null,
+              name: 'Unknown',
+              timeZoneCode: 'Unknown/Timezone',
+              utcOffset: 0,
+              utcOffsetCode: 'UTC+0:00',
+              zoneId: 'Unknown/Timezone',
+            },
+          ],
+        } as any,
+      } as any;
+
+      const result = getFormattedTimezoneDisplay(mockUser);
+      expect(result).toBeDefined();
+      
+      global.Intl.DateTimeFormat = originalDateTimeFormat;
+    });
+
+    it('should handle date formatting edge cases', () => {
+      const veryEarlyDate = '1970-01-01T00:00:00Z';
+      const veryLateDate = '2099-12-31T23:59:59Z';
+      
+      const mockUser: PrimeUser = {
+        id: 'user1',
+        timeZoneCode: 'America/New_York',
+        account: {
+          id: 'acc1',
+          timeZones: [
+            {
+              id: 'tz1',
+              _transient: null,
+              name: 'Eastern Time',
+              timeZoneCode: 'America/New_York',
+              utcOffset: -300,
+              utcOffsetCode: 'EST: UTC-5:00',
+              zoneId: 'America/New_York',
+            },
+          ],
+        } as any,
+      } as any;
+
+      const result1 = formatDateWithTimezone(veryEarlyDate, mockUser, 'en-US');
+      expect(result1).toBeDefined();
+      
+      const result2 = formatDateWithTimezone(veryLateDate, mockUser, 'en-US');
+      expect(result2).toBeDefined();
+    });
+
+    it('should handle timezone without abbreviation in offset', () => {
+      const mockUser: PrimeUser = {
+        id: 'user1',
+        timeZoneCode: 'Asia/Kolkata',
+        account: {
+          id: 'acc1',
+          timeZones: [
+            {
+              id: 'tz1',
+              _transient: null,
+              name: 'India Standard Time',
+              timeZoneCode: 'Asia/Kolkata',
+              utcOffset: 330,
+              utcOffsetCode: 'UTC+5:30', // No abbreviation
+              zoneId: 'Asia/Kolkata',
+            },
+          ],
+        } as any,
+      } as any;
+
+      const result = getFormattedTimezoneDisplay(mockUser);
+      expect(result).toBeDefined();
+      expect(typeof result).toBe('string');
+    });
+
+    it('should handle browser timezone fallback when user timezone is unavailable', () => {
+      const result = getBrowserTimezoneFallback();
+      expect(result).toBeDefined();
+      // Returns PrimeTimeZone object or null
+      if (result) {
+        expect(result).toHaveProperty('timeZoneCode');
+        expect(result).toHaveProperty('utcOffset');
+        expect(typeof result.timeZoneCode).toBe('string');
+      }
+    });
+
+    it('should handle same day comparison across timezones', () => {
+      const date1 = '2024-01-15T23:00:00Z'; // Late in UTC
+      const date2 = '2024-01-16T01:00:00Z'; // Early next day in UTC
+      
+      const mockUser: PrimeUser = {
+        id: 'user1',
+        timeZoneCode: 'America/Los_Angeles', // PST is UTC-8
+        account: {
+          id: 'acc1',
+          timeZones: [
+            {
+              id: 'tz1',
+              _transient: null,
+              name: 'Pacific Time',
+              timeZoneCode: 'America/Los_Angeles',
+              utcOffset: -480,
+              utcOffsetCode: 'PST: UTC-8:00',
+              zoneId: 'America/Los_Angeles',
+            },
+          ],
+        } as any,
+      } as any;
+
+      // In PST, both might be same day
+      const isSame = isSameDayInTimezone(date1, date2, mockUser);
+      expect(typeof isSame).toBe('boolean');
     });
   });
 });

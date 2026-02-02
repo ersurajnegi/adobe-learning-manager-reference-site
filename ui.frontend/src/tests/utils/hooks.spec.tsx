@@ -428,6 +428,24 @@ describe('hooks.tsx', () => {
       expect(result.id).toBe('instance:1');
     });
 
+    it('should handle null/undefined instance in instances array', () => {
+      const training = {
+        instances: [null, { id: 'instance:1', state: 'Active' }, undefined],
+        enrollment: null,
+      } as any;
+
+      // Mock getActiveInstances to return only valid instances (filtering out nulls)
+      mockGetActiveInstances.mockReturnValue([{ id: 'instance:1' }] as any);
+
+      const result = filterTrainingInstance(training);
+
+      // Should filter out null/undefined and return valid instance
+      expect(result).toBeDefined();
+      if (result) {
+        expect(result.id).toBe('instance:1');
+      }
+    });
+
     it('should return instance by ID', () => {
       const training = {
         instances: [

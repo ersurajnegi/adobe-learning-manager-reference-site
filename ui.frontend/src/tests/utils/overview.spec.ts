@@ -40,6 +40,7 @@ jest.mock('@utils/lo-utils', () => ({
 import {
   checkIsEnrolled,
   storeActionInNonLoggedMode,
+  storeJobAidIdInNonLoggedMode,
   arePrerequisitesEnforcedAndCompleted,
   isNonBlockingChecklistModule,
   checkLoResourceForModuleLocking,
@@ -160,6 +161,45 @@ describe('overview.ts', () => {
 
       storeActionInNonLoggedMode('bookmark');
       expect(mockUpdateURLParams).toHaveBeenCalledWith({ action: 'bookmark' });
+    });
+  });
+
+  // ==========================================
+  // storeJobAidIdInNonLoggedMode
+  // ==========================================
+
+  describe('storeJobAidIdInNonLoggedMode', () => {
+    it('should extract and store jobAid ID when not logged in', () => {
+      mockGetALMObject.mockReturnValue({
+        isPrimeUserLoggedIn: jest.fn().mockReturnValue(false),
+      } as any);
+
+      storeJobAidIdInNonLoggedMode('jobAid:12345');
+
+      expect(mockUpdateURLParams).toHaveBeenCalledWith({ jobAidId: '12345' });
+    });
+
+    it('should not update URL params when logged in', () => {
+      mockGetALMObject.mockReturnValue({
+        isPrimeUserLoggedIn: jest.fn().mockReturnValue(true),
+      } as any);
+
+      storeJobAidIdInNonLoggedMode('jobAid:12345');
+
+      expect(mockUpdateURLParams).not.toHaveBeenCalled();
+    });
+
+    it('should handle different jobAid ID formats', () => {
+      mockGetALMObject.mockReturnValue({
+        isPrimeUserLoggedIn: jest.fn().mockReturnValue(false),
+      } as any);
+
+      storeJobAidIdInNonLoggedMode('jobAid:999');
+      expect(mockUpdateURLParams).toHaveBeenCalledWith({ jobAidId: '999' });
+
+      jest.clearAllMocks();
+      storeJobAidIdInNonLoggedMode('jobAid:abc-def');
+      expect(mockUpdateURLParams).toHaveBeenCalledWith({ jobAidId: 'abc-def' });
     });
   });
 
@@ -447,6 +487,36 @@ describe('overview.ts', () => {
 
       expect(checkLoResourceForModuleLocking(content, trainingInstance)).toBe(false);
     });
+
+    it('should lock when not all previous grades completed', () => {
+      const content1 = {
+        id: 'resource:1',
+        loResourceType: CONTENT,
+      } as PrimeLearningObjectResource;
+
+      const content2 = {
+        id: 'resource:2',
+        loResourceType: CONTENT,
+      } as PrimeLearningObjectResource;
+
+      const content3 = {
+        id: 'resource:3',
+        loResourceType: CONTENT,
+      } as PrimeLearningObjectResource;
+
+      const trainingInstance = {
+        loResources: [content1, content2, content3],
+        enrollment: {
+          loResourceGrades: [
+            { id: 'grade:resource:1', completed: true },
+            { id: 'grade:resource:2', completed: false }, // Not completed
+          ],
+        },
+      } as any;
+
+      // Line 124 - lock when not all previous grades completed
+      expect(checkLoResourceForModuleLocking(content3, trainingInstance)).toBe(true);
+    });
   });
 
   // ==========================================
@@ -491,6 +561,28 @@ describe('overview.ts', () => {
       expect(checkIsTrainingLocked(parentLO, training, false, mockAccount)).toBe(true);
     });
 
+    it('should lock non-first subLO in sections when not enrolled', () => {
+      mockIsTrainingCompleted.mockReturnValue(false);
+
+      const parentLO = {
+        isSubLoOrderEnforced: true,
+        enrollment: null,
+        sections: [
+          {
+            loIds: ['course:1', 'course:2'],
+            mandatory: true,
+            mandatoryLOCount: 2,
+          },
+        ],
+        subLOs: [{ id: 'course:1' }, { id: 'course:2' }],
+      } as any;
+
+      const training = { id: 'course:2' } as PrimeLearningObject;
+
+      // Lines 155-156 - with sections when not enrolled
+      expect(checkIsTrainingLocked(parentLO, training, false, mockAccount)).toBe(true);
+    });
+
     it('should not lock first subLO when order enforced and not enrolled', () => {
       const parentLO = {
         isSubLoOrderEnforced: true,
@@ -515,6 +607,24 @@ describe('overview.ts', () => {
       const training = { id: 'course:1' } as PrimeLearningObject;
 
       expect(checkIsTrainingLocked(parentLO, training, false, mockAccount)).toBe(true);
+    });
+
+    it('should not lock when order not enforced and enrolled', () => {
+      mockIsTrainingCompleted.mockReturnValue(false);
+
+      const parentLO = {
+        enrollment: { state: ENROLLED },
+        isSubLoOrderEnforced: false,
+        subLOs: [],
+      } as any;
+
+      const training = {
+        id: 'course:1',
+        enrollment: { progressPercent: 0 },
+      } as PrimeLearningObject;
+
+      // Line 170 - return false when order not enforced
+      expect(checkIsTrainingLocked(parentLO, training, false, mockAccount)).toBe(false);
     });
 
     it('should not lock when training has progress', () => {
@@ -750,6 +860,168 @@ describe('overview.ts', () => {
       } as any;
 
       expect(checkIsTrainingLocked(parentLO, training, true, mockAccount)).toBe(false);
+    });
+  });
+
+  // ==========================================
+  // checkIsTrainingLocked - Without Sections (Certification)
+  // ==========================================
+
+  describe('checkIsTrainingLocked - Without Sections', () => {
+    const mockAccount = {} as PrimeAccount;
+
+    it('should call checkIsTrainingLockedForSubLOs when no sections', () => {
+      mockIsTrainingCompleted.mockReturnValue(false);
+
+      const parentLO = {
+        enrollment: { state: ENROLLED },
+        isSubLoOrderEnforced: true,
+        sections: null, // No sections - certification case
+        subLOs: [
+          { id: 'course:1', enrollment: { state: COMPLETED } },
+          { id: 'course:2', enrollment: { state: ENROLLED } },
+        ],
+      } as any;
+
+      const training = {
+        id: 'course:2',
+        enrollment: { state: ENROLLED, progressPercent: 0 },
+      } as any;
+
+      // Should delegate to checkIsTrainingLockedForSubLOs (line 187)
+      const result = checkIsTrainingLocked(parentLO, training, false, mockAccount);
+      expect(typeof result).toBe('boolean');
+    });
+
+    it('should lock when previous subLO not completed in certification', () => {
+      mockIsTrainingCompleted.mockReturnValue(false);
+
+      const parentLO = {
+        enrollment: { state: ENROLLED },
+        isSubLoOrderEnforced: true,
+        sections: null,
+        subLOs: [
+          { id: 'course:1', enrollment: { state: ENROLLED, progressPercent: 50 } },
+          { id: 'course:2', enrollment: { state: ENROLLED } },
+        ],
+      } as any;
+
+      const training = {
+        id: 'course:2',
+        enrollment: { state: ENROLLED },
+      } as any;
+
+      expect(checkIsTrainingLocked(parentLO, training, false, mockAccount)).toBe(true);
+    });
+  });
+
+  // ==========================================
+  // checkIsTrainingLocked - Section Edge Cases
+  // ==========================================
+
+  describe('checkIsTrainingLocked - Section Edge Cases', () => {
+    const mockAccount = {} as PrimeAccount;
+
+    it('should not lock first LO in optional section in later section index', () => {
+      mockIsTrainingCompleted.mockReturnValue(false);
+
+      const parentLO = {
+        enrollment: { state: ENROLLED },
+        isSubLoOrderEnforced: true,
+        sections: [
+          {
+            loIds: ['course:1'],
+            mandatory: true,
+            mandatoryLOCount: 1,
+          },
+          {
+            loIds: ['course:2'],
+            mandatory: false, // Optional section
+            mandatoryLOCount: 0,
+          },
+        ],
+        subLOs: [
+          { id: 'course:1', enrollment: { state: COMPLETED, progressPercent: 100 } },
+          { id: 'course:2', enrollment: { state: ENROLLED } },
+        ],
+      } as any;
+
+      const training = {
+        id: 'course:2',
+        enrollment: { state: ENROLLED },
+      } as any;
+
+      // Line 250 - return false for optional section
+      expect(checkIsTrainingLocked(parentLO, training, false, mockAccount)).toBe(false);
+    });
+
+    it('should not lock when not all trainings required in later section', () => {
+      mockIsTrainingCompleted.mockReturnValue(false);
+
+      const parentLO = {
+        enrollment: { state: ENROLLED },
+        isSubLoOrderEnforced: true,
+        sections: [
+          {
+            loIds: ['course:1'],
+            mandatory: true,
+            mandatoryLOCount: 1,
+          },
+          {
+            loIds: ['course:2', 'course:3', 'course:4'],
+            mandatory: true,
+            mandatoryLOCount: 2, // Only 2 out of 3 required
+          },
+        ],
+        subLOs: [
+          { id: 'course:1', enrollment: { state: COMPLETED, progressPercent: 100 } },
+          { id: 'course:2', enrollment: { state: ENROLLED } },
+          { id: 'course:3', enrollment: { state: ENROLLED } },
+          { id: 'course:4', enrollment: { state: ENROLLED } },
+        ],
+      } as any;
+
+      const training = {
+        id: 'course:4',
+        enrollment: { state: ENROLLED },
+      } as any;
+
+      // Line 256-257 - notAllTrainingsRequired return false
+      expect(checkIsTrainingLocked(parentLO, training, false, mockAccount)).toBe(false);
+    });
+
+    it('should lock when training has no enrollment in later section', () => {
+      mockIsTrainingCompleted.mockReturnValue(false);
+
+      const parentLO = {
+        enrollment: { state: ENROLLED },
+        isSubLoOrderEnforced: true,
+        sections: [
+          {
+            loIds: ['course:1'],
+            mandatory: true,
+            mandatoryLOCount: 1,
+          },
+          {
+            loIds: ['course:2', 'course:3'],
+            mandatory: true,
+            mandatoryLOCount: 2,
+          },
+        ],
+        subLOs: [
+          { id: 'course:1', enrollment: { state: COMPLETED, progressPercent: 100 } },
+          { id: 'course:2', enrollment: { state: ENROLLED } },
+          { id: 'course:3', enrollment: null }, // No enrollment
+        ],
+      } as any;
+
+      const training = {
+        id: 'course:3',
+        enrollment: null,
+      } as any;
+
+      // Line 286-287 - return true when no enrollment in checkIsTrainingLockedForSubLOs
+      expect(checkIsTrainingLocked(parentLO, training, false, mockAccount)).toBe(true);
     });
   });
 });

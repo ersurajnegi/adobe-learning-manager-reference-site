@@ -71,6 +71,7 @@ import {
   getInitialView,
   isMyLearningPage,
   getSearchOrCatalog,
+  getAlternateCompletionLOParams,
 } from '@utils/catalog';
 import { PrimeLearningObject, PrimeUser, PrimeAccount } from '@models/PrimeModels';
 import { CatalogFilterState, CatalogState } from '../../store/reducers/catalog';
@@ -881,6 +882,68 @@ describe('catalog utilities', () => {
       expect(params['filter.bookmarks']).toBe(true);
     });
 
+    it('should handle learnerState with completedViaAlternate', async () => {
+      mockGetALMAttribute.mockReturnValue({
+        showFilters: 'true',
+        learnerState: 'true',
+      });
+      const filterState = createMockFilterState({
+        learnerState: 'completed,completedViaAlternate',
+      });
+      const params = await getParamsForCatalogApi(filterState, mockUser, 'date');
+
+      // Lines 195-203: should use getAlternateCompletionLOParams
+      expect(params['filter.learnerState']).toEqual(['completed']);
+      expect(params['filter.alternateCompleteLo.mode']).toBe('INCLUDE');
+    });
+
+    it('should handle learnerState with only completedViaAlternate', async () => {
+      mockGetALMAttribute.mockReturnValue({
+        showFilters: 'true',
+        learnerState: 'true',
+      });
+      const filterState = createMockFilterState({
+        learnerState: 'completedViaAlternate',
+      });
+      const params = await getParamsForCatalogApi(filterState, mockUser, 'date');
+
+      // Lines 197-199: empty learnerStates array - should NOT set filter.learnerState
+      expect(params['filter.learnerState']).toBeUndefined();
+      expect(params['filter.alternateCompleteLo.mode']).toBe('ONLY::EXCLUDE_COMPLETED_OVERLAP');
+    });
+
+    it('should handle loFormat filter', async () => {
+      mockGetALMAttribute.mockReturnValue({
+        showFilters: 'true',
+        loFormat: 'true',
+      });
+      const filterState = createMockFilterState({ loFormat: 'selfPaced,classroom' });
+      const params = await getParamsForCatalogApi(filterState, mockUser, 'date');
+
+      // Line 206: loFormat filter
+      expect(params['filter.loFormat']).toEqual(['selfPaced', 'classroom']);
+    });
+
+    it('should handle catalogs filter', async () => {
+      const filterState = createMockFilterState({ catalogs: 'cat1,cat2' });
+      const params = await getParamsForCatalogApi(filterState, mockUser, 'date');
+
+      // Line 215: catalogs doesn't need catalogAttributes check
+      expect(params['filter.catalogIds']).toEqual(['cat1', 'cat2']);
+    });
+
+    it('should handle cities filter', async () => {
+      mockGetALMAttribute.mockReturnValue({
+        showFilters: 'true',
+        cities: 'true',
+      });
+      const filterState = createMockFilterState({ cities: 'New York,San Francisco' });
+      const params = await getParamsForCatalogApi(filterState, mockUser, 'date');
+
+      // Line 227: cities filter
+      expect(params['filter.cityName']).toEqual(['New York', 'San Francisco']);
+    });
+
     it('should handle duration range filter', async () => {
       mockGetALMAttribute.mockReturnValue({
         showFilters: 'true',
@@ -1378,6 +1441,54 @@ describe('catalog utilities', () => {
 
       expect(getSearchOrCatalog()).toBe('catalog');
       expect(mockGetSearchOrCatalogFn).toHaveBeenCalled();
+    });
+  });
+
+  // ==========================================
+  // getAlternateCompletionLOParams
+  // ==========================================
+
+  describe('getAlternateCompletionLOParams', () => {
+    it('should return allStates and null mode when no completedViaAlternate', () => {
+      const result = getAlternateCompletionLOParams('enrolled,completed');
+
+      expect(result.learnerStates).toEqual(['enrolled', 'completed']);
+      expect(result.alternateCompletionMode).toBeNull();
+    });
+
+    it('should return ONLY_EXCLUDE_OVERLAP mode when only completedViaAlternate', () => {
+      const result = getAlternateCompletionLOParams('completedViaAlternate');
+
+      expect(result.learnerStates).toEqual([]);
+      expect(result.alternateCompletionMode).toBe('ONLY::EXCLUDE_COMPLETED_OVERLAP');
+    });
+
+    it('should return INCLUDE mode when completed + completedViaAlternate', () => {
+      const result = getAlternateCompletionLOParams('completed,completedViaAlternate');
+
+      expect(result.learnerStates).toEqual(['completed']);
+      expect(result.alternateCompletionMode).toBe('INCLUDE');
+    });
+
+    it('should return INCLUDE_EXCLUDE_OVERLAP mode when other states + completedViaAlternate', () => {
+      const result = getAlternateCompletionLOParams('enrolled,completedViaAlternate');
+
+      expect(result.learnerStates).toEqual(['enrolled']);
+      expect(result.alternateCompletionMode).toBe('INCLUDE::EXCLUDE_COMPLETED_OVERLAP');
+    });
+
+    it('should handle multiple states with completedViaAlternate', () => {
+      const result = getAlternateCompletionLOParams('enrolled,pending,completedViaAlternate');
+
+      expect(result.learnerStates).toEqual(['enrolled', 'pending']);
+      expect(result.alternateCompletionMode).toBe('INCLUDE::EXCLUDE_COMPLETED_OVERLAP');
+    });
+
+    it('should handle empty string', () => {
+      const result = getAlternateCompletionLOParams('');
+
+      expect(result.learnerStates).toEqual(['']); // splitStringIntoArray('') returns ['']
+      expect(result.alternateCompletionMode).toBeNull();
     });
   });
 });

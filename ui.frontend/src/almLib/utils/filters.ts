@@ -532,6 +532,52 @@ export const FILTER_TYPE_TO_LIST_TYPE: { [key: string]: string } = {
   [FILTER.TAG_NAME]: 'tagList',
 };
 
+// Mapping constants for ES filter search API
+export const ES_FILTER_TYPE_TO_API_PARAM: { [key: string]: string } = {
+  skillName: 'skill',
+  tagName: 'tag',
+  catalogs: 'catalog',
+};
+
+export const ES_FILTER_TYPE_TO_RESPONSE_KEY: { [key: string]: string } = {
+  skillName: 'skills',
+  tagName: 'tags',
+  catalogs: 'catalogs',
+};
+
+/**
+ * ES server-side filter search - fetches search results from ES API for non-logged-in users
+ */
+export const getESSearchFilterList = async (
+  query: string,
+  type: string,
+  selectedItemsFromStore: { [key: string]: boolean }
+): Promise<FilterListObject[]> => {
+  const esBaseUrl = getALMConfig().esBaseUrl;
+  const filterLoType = ES_FILTER_TYPE_TO_API_PARAM[type];
+  const responseKey = ES_FILTER_TYPE_TO_RESPONSE_KEY[type];
+
+  const response = await RestAdapter.post({
+    url: `${esBaseUrl}/searchfilters`,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      query,
+      filterLoType,
+      size: 10,
+    }),
+  });
+
+  const data = JSON.parse(response as string);
+  const items = data[responseKey] || [];
+
+  return items.map((name: string) => ({
+    label: name,
+    value: name,
+    checked: selectedItemsFromStore[name] || false,
+  }));
+};
+
 /**
  * Normalize an API/option item into the list item shape consumed by filters UI
  * - For catalogs: label=name, value=id, checked by id
@@ -574,19 +620,4 @@ export const getSearchFilterList = async (
       )
     : [];
   return list;
-};
-
-/**
- * Client-side filter search - filters already-loaded filter options
- */
-export const doClientSearch = (
-  query: string,
-  type: string,
-  filterState: FilterState
-): FilterListObject[] => {
-  const fullList = filterState[type as keyof FilterState]?.list || [];
-  const filteredList = fullList.filter((item: FilterListObject) =>
-    item.label.toLowerCase().includes(query.toLowerCase())
-  );
-  return filteredList;
 };

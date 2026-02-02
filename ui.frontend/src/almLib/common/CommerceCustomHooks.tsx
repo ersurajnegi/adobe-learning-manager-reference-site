@@ -518,6 +518,12 @@ class CommerceCustomHooks implements ICustomHooks {
     }
     return null;
   }
+  async getSearchFilterList(query: string, type: string, selectedItemsFromStore: { [key: string]: boolean }) {
+    if (isUserLoggedIn()) {
+      return ALMCustomHooksInstance.getSearchFilterList(query, type, selectedItemsFromStore);
+    }
+    return [];
+  }
 }
 
 const CommerceCustomHooksInstance = new CommerceCustomHooks();

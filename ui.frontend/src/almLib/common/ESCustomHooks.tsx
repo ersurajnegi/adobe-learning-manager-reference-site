@@ -12,7 +12,7 @@ governing permissions and limitations under the License.
 import { CatalogFilterState } from '../store/reducers/catalog';
 import { getRequestObjectForESApi } from '../utils/catalog';
 import { FILTER, JOBAID, WIDGET_SOURCE } from '../utils/constants';
-import { getDefaultFiltersState, updateFilterList } from '../utils/filters';
+import { FilterListObject, getDefaultFiltersState, getESSearchFilterList, updateFilterList } from '../utils/filters';
 import {
   getALMConfig,
   getALMUser,
@@ -522,6 +522,13 @@ class ESCustomHooks implements ICustomHooks {
         meta: {},
       };
     }
+  }
+
+  async getSearchFilterList(query: string, type: string, selectedItemsFromStore: { [key: string]: boolean }): Promise<FilterListObject[]> {
+    if (isUserLoggedIn()) {
+      return ALMCustomHooksInstance.getSearchFilterList(query, type, selectedItemsFromStore);
+    }
+    return await getESSearchFilterList(query, type, selectedItemsFromStore);
   }
 }
 

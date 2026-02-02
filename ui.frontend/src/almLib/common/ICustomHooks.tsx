@@ -17,6 +17,7 @@ import {
   WidgetTrainingFilters,
   PaginationParams,
 } from '../models';
+import { FilterListObject } from '../utils/filters';
 import { CatalogFilterState } from '../store/reducers/catalog';
 import { QueryParams } from '../utils/restAdapter';
 
@@ -91,4 +92,9 @@ export default interface ICustomHooks {
     filters: any,
     pagination: PaginationParams
   ): Promise<{ categories: any[]; next: string; meta?: any } | null>;
+  getSearchFilterList(
+    query: string,
+    type: string,
+    selectedItemsFromStore: { [key: string]: boolean }
+  ): Promise<FilterListObject[]>;
 }

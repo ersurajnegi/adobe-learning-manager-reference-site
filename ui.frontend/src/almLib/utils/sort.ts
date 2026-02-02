@@ -90,12 +90,15 @@ export const getAvailableSortOptions = (account: PrimeAccount, GetTranslation: F
   const immersiveLayout = account.learnerLayout === 'IMMERSIVE';
   const isMostRecommendedDefault = isPrlEnabled || (isCPENew && immersiveLayout);
   const isMyLearning = isMyLearningPage();
+  const isGuest = getALMConfig().guest;
 
   let sortType: string[];
   let defaultOption: string;
 
   if (isMyLearning) {
     ({ options: sortType, defaultOption } = sortConfigs.myLearning);
+  } else if (isGuest) {
+    ({ options: sortType, defaultOption } = sortConfigs.default);
   } else {
     const searchOrCatalog = getSearchOrCatalog();
     ({ options: sortType, defaultOption } = sortConfigs[searchOrCatalog]);

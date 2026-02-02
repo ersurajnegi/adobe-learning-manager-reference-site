@@ -2,7 +2,7 @@
 import { useCustomPageContextProvider } from '../../../contextProviders/ALMCustomPageProvider';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
 import { CustomWidget, IframeWidgetAttributes, PrimeAccount } from '../../../models';
-import { getALMConfig, getTokenForNativeExtensions } from '../../../utils/global';
+import { getALMConfig, getALMObject, getTokenForNativeExtensions } from '../../../utils/global';
 import ALMWidgetInspectMode from '../ALMWidgetInspectMode/ALMWidgetInspectMode';
 import styles from './ALMIframeWidget.module.css';
 import { useMemo, useRef, useState } from 'react';
@@ -31,13 +31,19 @@ const ALMIframeWidget: React.FC<ALMIframeWidgetProps> = ({ widget, isInspectMode
       return '';
     }
     try {
+      const isLoggedIn = getALMObject().isPrimeUserLoggedIn();
       const urlWithParams = new URL(url);
-      urlWithParams.searchParams.append('userId', user.id || '');
+      if (isLoggedIn) {
+        urlWithParams.searchParams.append('userId', user.id || '');
+        urlWithParams.searchParams.append('authToken', getTokenForNativeExtensions() || '');
+      }
       urlWithParams.searchParams.append('accountId', account.id || '');
-      urlWithParams.searchParams.append('authToken', getTokenForNativeExtensions() || '');
       urlWithParams.searchParams.append('locale', config.locale || '');
       return urlWithParams.toString();
-    } catch (error) {}
+    } catch (error) {
+      console.error('Error constructing iframe URL:', error);
+      return '';
+    }
   }, [url]);
 
   return (

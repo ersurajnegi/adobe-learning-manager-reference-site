@@ -55,6 +55,9 @@ import {
   searchFilterValue,
   getMySkills,
   userSkillsList,
+  buildListItem,
+  getSearchFilterList,
+  doClientSearch,
 } from '@utils/filters';
 import { RestAdapter } from '@utils/restAdapter';
 import { JsonApiParse } from '@utils/jsonAPIAdapter';
@@ -1006,6 +1009,181 @@ describe('filters utility functions', () => {
 
       expect(result.label).toBe('');
       expect(result.labelToShow).toBe('');
+    });
+  });
+
+  // ==========================================
+  // buildListItem
+  // ==========================================
+
+  describe('buildListItem', () => {
+    it('should build catalog filter item', () => {
+      const item = { id: 'cat:1', name: 'Test Catalog' };
+      const selectedMap = { 'cat:1': true };
+
+      const result = buildListItem(FILTER.CATALOGS, item, selectedMap);
+
+      expect(result).toEqual({
+        label: 'Test Catalog',
+        value: 'cat:1',
+        checked: true,
+      });
+    });
+
+    it('should build non-catalog filter item from string', () => {
+      const item = 'JavaScript';
+      const selectedMap = { JavaScript: true };
+
+      const result = buildListItem(FILTER.SKILL_NAME, item, selectedMap);
+
+      expect(result).toEqual({
+        label: 'JavaScript',
+        value: 'JavaScript',
+        checked: true,
+      });
+    });
+
+    it('should build non-catalog filter item from object', () => {
+      const item = { id: 'skill:1', name: 'Python' };
+      const selectedMap = { Python: false };
+
+      const result = buildListItem(FILTER.SKILL_NAME, item, selectedMap);
+
+      expect(result).toEqual({
+        label: 'Python',
+        value: 'Python',
+        checked: false,
+      });
+    });
+
+    it('should default checked to false when not in selectedMap', () => {
+      const item = { id: 'cat:2', name: 'Unchecked Catalog' };
+      const selectedMap = {};
+
+      const result = buildListItem(FILTER.CATALOGS, item, selectedMap);
+
+      expect(result.checked).toBe(false);
+    });
+  });
+
+  // ==========================================
+  // getSearchFilterList
+  // ==========================================
+
+  describe('getSearchFilterList', () => {
+    it('should return search results for skills', async () => {
+      const mockSearchResponse = {
+        skillList: [
+          { id: 'skill:1', name: 'JavaScript' },
+          { id: 'skill:2', name: 'Python' },
+        ],
+      };
+      mockRestAdapter.get.mockResolvedValue({ data: mockSearchResponse });
+      mockJsonApiParse.mockReturnValue(mockSearchResponse);
+
+      const selectedMap = { JavaScript: true };
+      const result = await getSearchFilterList('script', FILTER.SKILL_NAME, selectedMap);
+
+      expect(result).toHaveLength(2);
+      expect(result[0].label).toBe('JavaScript');
+      expect(result[0].value).toBe('JavaScript');
+      expect(result[0].checked).toBe(true); // selectedMap has JavaScript: true
+      expect(result[1].label).toBe('Python');
+      expect(result[1].value).toBe('Python');
+      expect(result[1].checked).toBe(false);
+    });
+
+    it('should return empty array when no response', async () => {
+      mockRestAdapter.get.mockResolvedValue({ data: null });
+      mockJsonApiParse.mockReturnValue(null as any);
+
+      const result = await getSearchFilterList('test', FILTER.SKILL_NAME, {});
+
+      expect(result).toEqual([]);
+    });
+
+    it('should handle undefined response list', async () => {
+      const mockSearchResponse = {
+        skillList: undefined,
+      };
+      mockRestAdapter.get.mockResolvedValue({ data: mockSearchResponse });
+      mockJsonApiParse.mockReturnValue(mockSearchResponse);
+
+      const result = await getSearchFilterList('test', FILTER.SKILL_NAME, {});
+
+      // When skillList is undefined, the map returns undefined, which is then returned
+      expect(result).toBeUndefined();
+    });
+  });
+
+  // ==========================================
+  // doClientSearch
+  // ==========================================
+
+  describe('doClientSearch', () => {
+    it('should filter list based on query', () => {
+      const filterState = {
+        skillName: {
+          list: [
+            { label: 'JavaScript', value: 'JavaScript', checked: false },
+            { label: 'Python', value: 'Python', checked: true },
+            { label: 'Java', value: 'Java', checked: false },
+          ],
+        },
+      } as any;
+
+      const result = doClientSearch('java', FILTER.SKILL_NAME, filterState);
+
+      expect(result).toHaveLength(2);
+      expect(result[0].label).toBe('JavaScript');
+      expect(result[1].label).toBe('Java');
+    });
+
+    it('should be case insensitive', () => {
+      const filterState = {
+        tagName: {
+          list: [
+            { label: 'AI', value: 'AI', checked: false },
+            { label: 'Machine Learning', value: 'Machine Learning', checked: false },
+          ],
+        },
+      } as any;
+
+      const result = doClientSearch('ai', FILTER.TAG_NAME, filterState);
+
+      // Only 'AI' contains 'ai', not 'Machine Learning' (which contains 'ai' but differently)
+      expect(result).toHaveLength(1);
+      expect(result[0].label).toBe('AI');
+    });
+
+    it('should return empty array when no matches', () => {
+      const filterState = {
+        skillName: {
+          list: [{ label: 'JavaScript', value: 'JavaScript', checked: false }],
+        },
+      } as any;
+
+      const result = doClientSearch('python', FILTER.SKILL_NAME, filterState);
+
+      expect(result).toEqual([]);
+    });
+
+    it('should handle empty list', () => {
+      const filterState = {
+        skillName: { list: [] },
+      } as any;
+
+      const result = doClientSearch('test', FILTER.SKILL_NAME, filterState);
+
+      expect(result).toEqual([]);
+    });
+
+    it('should handle missing filter type', () => {
+      const filterState = {} as any;
+
+      const result = doClientSearch('test', FILTER.SKILL_NAME, filterState);
+
+      expect(result).toEqual([]);
     });
   });
 });

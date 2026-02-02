@@ -474,7 +474,7 @@ class ESCustomHooks implements ICustomHooks {
 
       if (sourceIds && sourceIds.length > 0) {
         if (source === WIDGET_SOURCE.CATALOG_SOURCE) {
-          requestBody.catalogIds = sourceIds;
+          requestBody.catalogIds = sourceIds.map((id: string) => `catalog:${id}`);
         } else if (source === WIDGET_SOURCE.PRODUCT_SOURCE) {
           requestBody.productIds = sourceIds.map((id: string) => `recommendationProduct:${id}`);
         } else if (source === WIDGET_SOURCE.ROLE_SOURCE) {

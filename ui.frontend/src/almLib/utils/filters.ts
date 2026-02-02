@@ -564,7 +564,7 @@ export const getESSearchFilterList = async (
     body: JSON.stringify({
       query,
       filterLoType,
-      size: 10,
+      size: FILTER_SEARCH_PAGE_LIMIT,
     }),
   });
 

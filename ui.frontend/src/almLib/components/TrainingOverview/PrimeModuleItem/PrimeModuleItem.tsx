@@ -536,6 +536,10 @@ const PrimeModuleItem: React.FC<{
 
     return false;
   };
+
+  const isModuleCompletedAndPassed = () => {
+    return loResourceGrade.completed  && loResourceGrade.hasPassed;
+  };
   const state = store.getState();
   const [isUploading, setIsUploading] = useState(false);
   const [submissionState, setSubmissionState] = useState(loResource.submissionState);
@@ -1212,7 +1216,7 @@ const PrimeModuleItem: React.FC<{
               )}
               {moduleIcon}
 
-              {gradeHasPassed() && isParentEnrollmentValid ? (
+              {isModuleCompletedAndPassed() && isParentEnrollmentValid ? (
                 <span className={styles.modulePassed}>
                   <CheckmarkCircle aria-hidden="true" />
                 </span>

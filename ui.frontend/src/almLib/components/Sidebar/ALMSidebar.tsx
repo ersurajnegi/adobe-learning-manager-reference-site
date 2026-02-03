@@ -16,8 +16,6 @@ export interface ALMSidebarMenuItem {
   iconName?: string;
   isSubmenu?: boolean;
   subItems?: ALMSidebarMenuItem[];
-  isExpanded?: boolean;
-  isSelected?: boolean;
   automationId?: string;
 }
 
@@ -60,7 +58,7 @@ const ALMSidebar = ({ menuItems, showIcons = true, className = '' }: ALMSidebarP
         return item.subItems.some(subItem => subItem.route === location.pathname);
       }
 
-      return item.isSelected || false;
+      return false;
     },
     [location.pathname]
   );
@@ -144,7 +142,7 @@ const ALMSidebar = ({ menuItems, showIcons = true, className = '' }: ALMSidebarP
         onMouseLeave={handleSubmenuMouseLeave}
       >
         {item.subItems.map(subItem => {
-          const isSubActive = subItem.route === location.pathname || subItem.isSelected;
+          const isSubActive = subItem.route === location.pathname;
 
           return (
             <li key={subItem.id} className={styles.submenuItem} role="none">

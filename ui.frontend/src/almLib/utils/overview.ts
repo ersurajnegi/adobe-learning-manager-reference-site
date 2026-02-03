@@ -36,13 +36,6 @@ export const storeActionInNonLoggedMode = (actionType: string) => {
   }
 };
 
-export const storeJobAidIdInNonLoggedMode = (jobAidId: string) => {
-  if (!getALMObject().isPrimeUserLoggedIn()) {
-    const id = jobAidId.split(':')[1];
-    updateURLParams({ jobAidId: id });
-  }
-};
-
 export const arePrerequisitesEnforcedAndCompleted = (
   training: PrimeLearningObject,
   account: PrimeAccount,

@@ -59,6 +59,7 @@ const PrimeCourseOverview: React.FC<{
   isPreviewEnabled: boolean;
   updateFileSubmissionUrl: Function;
   notes: PrimeNote[];
+  isLoadingNotes?: boolean;
   lastPlayingLoResourceId: String;
   setTimeBetweenAttemptEnabled: Function;
   timeBetweenAttemptEnabled: boolean;
@@ -104,6 +105,7 @@ const PrimeCourseOverview: React.FC<{
     parentHasSubLoOrderEnforced = false,
     updateFileSubmissionUrl,
     notes,
+    isLoadingNotes = false,
     updateNote,
     deleteNote,
     downloadNotes,
@@ -302,13 +304,13 @@ const PrimeCourseOverview: React.FC<{
       setIsMoreDiscussionLoading(false);
     }
   };
-const tabSelectionChangeHandler = (key: any) => {
-  if (key === 'Discussion') {
-    getDiscussionList();
-  } else if (key === 'Notes') {
-    getNotes && getNotes();
-  }
-};
+  const tabSelectionChangeHandler = (key: any) => {
+    if (key === 'Discussion') {
+      getDiscussionList();
+    } else if (key === 'Notes') {
+      getNotes && getNotes();
+    }
+  };
   return (
     <Tabs
       aria-label={GetTranslation('alm.text.moduleList', true)}
@@ -452,7 +454,9 @@ const tabSelectionChangeHandler = (key: any) => {
         )}
         {showNotesTab && (
           <Item key="Notes">
-            {Object.keys(notesWithoutBookmarks[0] || {}).length ? (
+            {isLoadingNotes ? (
+              <ALMLoader />
+            ) : Object.keys(notesWithoutBookmarks[0] || {}).length ? (
               <>
                 {sortNotesWithModuleCheck(notesByModuleName).map(
                   (item: INotesbyModuleName, index: number) => (

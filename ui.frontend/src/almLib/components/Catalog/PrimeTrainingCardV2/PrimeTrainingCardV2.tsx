@@ -860,14 +860,15 @@ const PrimeTrainingCardV2: React.FC<{
   }, [training.enrollment?.state, training.isAlternateComplete]);
 
   const shouldShowDurationAndStatusBadge = useMemo(() => {
-    const showCompletionStatus = showCompletionStatusInfo && completionStatus.hasCompletionStatus;
-    const showDuration = showDurationInfo && training.duration > 0;
+    const showCompletionStatus = showCompletionStatusInfo && completionStatus.hasCompletionStatus && training.loType !== JOBAID;
+    const showDuration = showDurationInfo && training.duration > 0 && training.loType !== JOBAID;
     return showCompletionStatus || showDuration;
   }, [
     showCompletionStatusInfo,
     showDurationInfo,
     completionStatus.hasCompletionStatus,
     training.duration,
+    training.loType,
   ]);
 
   const toggleEffectivenessDialog = () => {

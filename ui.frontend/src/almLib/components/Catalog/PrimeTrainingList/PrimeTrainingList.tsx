@@ -521,7 +521,7 @@ const PrimeTrainingList: React.FC<{
             aria-label={name}
           >
             {priceHtml}
-            {completionStatusHtml}
+            {training.loType !== JOBAID && completionStatusHtml}
           </a>
           <div className={styles.loDetailsContainer}>
             <a

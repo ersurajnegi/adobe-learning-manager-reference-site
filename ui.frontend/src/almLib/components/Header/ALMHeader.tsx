@@ -2,7 +2,7 @@ import { useState, useMemo, ReactNode } from 'react';
 import { useIntl } from 'react-intl';
 import styles from './ALMHeader.module.css';
 import { SEARCH_ICON, SEARCH_ICON_SVG } from '../../utils/inline_svg';
-import { getALMConfig, getALMObject } from '../../utils/global';
+import { getALMObject } from '../../utils/global';
 import { GetTranslation } from '../../utils/translationService';
 
 export interface ALMHeaderProps {
@@ -87,10 +87,6 @@ const ALMHeader = ({ accountJson, className = '', children }: ALMHeaderProps) =>
   };
 
   const renderSignUpButton = () => {
-    const guest = getALMConfig().guest;
-    if (!guest) {
-      return null;
-    }
     return (
       <button
         onClick={() => getALMObject().handleLogIn()}

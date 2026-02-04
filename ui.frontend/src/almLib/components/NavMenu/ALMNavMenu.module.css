@@ -5,6 +5,25 @@
   align-items: center;
 }
 
+.navContainer {
+  display: flex;
+  align-items: center;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: 20px;
+  height: 100%;
+}
+
+.navItemWrapper {
+  position: relative;
+  flex-shrink: 0;
+  height: 100%;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+}
+
 .belowHeader {
   width: 100%;
   background-color: var(--navbar-background-color);
@@ -25,27 +44,10 @@
   justify-content: center;
 }
 
-.navContainer {
-  display: flex;
-  align-items: center;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  gap: 20px;
-  height: 100%;
-}
-
 .insideHeader .navContainer {
+  background-color: var(--top-bar-background-color);
   overflow: visible;
-}
-
-.navItemWrapper {
-  position: relative;
-  flex-shrink: 0;
   height: 100%;
-  min-height: 40px;
-  display: flex;
-  align-items: center;
 }
 
 .navItem {
@@ -61,7 +63,6 @@
   color: var(--navbar-text-color);
   text-decoration: none;
   white-space: nowrap;
-  border-radius: 4px;
   transition: background-color 0.2s ease;
   position: relative;
   height: 100%;
@@ -77,7 +78,7 @@
 }
 
 .navItemSelected {
-  color: var(--prime-color-primary);
+  color: var(--top-bar-text-color);
 }
 
 .navItemSelected[aria-haspopup] {
@@ -110,6 +111,10 @@
   width: 24px;
   height: 32px;
   flex-shrink: 0;
+}
+
+.iconContainer svg path {
+  fill: var(--nav-vertical-icon-fill-color);
 }
 
 .navText {
@@ -154,7 +159,6 @@
   font-size: var(--prime-font-size-14);
   font-weight: var(--prime-font-weight-400);
   color: var(--navbar-text-color);
-  border-radius: 4px;
   transition: background-color 0.2s ease;
   height: 100%;
 }
@@ -184,6 +188,7 @@
   padding: 8px 0;
   max-height: 400px;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .dropdownItemWrapper {
@@ -228,8 +233,10 @@
   border-radius: 8px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
   z-index: 1001;
-  padding: 0;
-  overflow: hidden;
+  padding: 8px 0;
+  max-height: 400px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .submenuDropdownLeft {
@@ -248,21 +255,20 @@
   z-index: 1002;
   padding: 8px 0;
   padding-left: 8px;
+  max-height: 400px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
-.belowHeader .navItem {
+.belowHeader .navItem,
+.belowHeader .moreButton,
+.belowHeader .dropdownItem {
   color: var(--navbar-text-color);
 }
 
-.belowHeader .navItem:hover {
-  background-color: var(--navbar-link-hover-bg-color);
-}
-
-.belowHeader .moreButton {
-  color: var(--navbar-text-color);
-}
-
-.belowHeader .moreButton:hover {
+.belowHeader .navItem:hover,
+.belowHeader .moreButton:hover,
+.belowHeader .dropdownItem:hover {
   background-color: var(--navbar-link-hover-bg-color);
 }
 
@@ -270,41 +276,28 @@
   background-color: var(--navbar-background-color);
 }
 
-.belowHeader .dropdownItem {
-  color: var(--navbar-text-color);
+.insideHeader .navItem {
+  color: var(--top-bar-text-color);
 }
 
-.belowHeader .dropdownItem:hover {
-  background-color: var(--navbar-link-hover-bg-color);
+.insideHeader .moreButton {
+  color: var(--top-bar-text-color);
 }
 
-.insideHeader .navContainer {
-  background-color: var(--top-bar-background-color);
-  height: 100%;
-}
-
-.insideHeader .moreDropdown {
+.insideHeader .moreDropdown,
+.insideHeader .submenuDropdown,
+.insideHeader .nestedSubmenu {
   background-color: var(--top-bar-background-color);
 }
 
 .insideHeader .dropdownItem {
   background-color: var(--top-bar-background-color);
+  color: var(--top-bar-text-color);
 }
 
-.insideHeader .dropdownItem:hover {
-  background-color: var(--top-bar-hover-color);
-}
-
+.insideHeader .dropdownItem:hover,
 .insideHeader .dropdownItemSelected {
   background-color: var(--top-bar-hover-color);
-}
-
-.insideHeader .submenuDropdown {
-  background-color: var(--top-bar-background-color);
-}
-
-.insideHeader .nestedSubmenu {
-  background-color: var(--top-bar-background-color);
 }
 
 @media screen and (min-width: 1768px) {

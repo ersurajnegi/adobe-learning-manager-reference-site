@@ -161,7 +161,8 @@ const PrimeCourseOverview: React.FC<{
 
   const showNotesTab = showNotes && !isPartOfParentLO;
   const showTestout = testOutResources?.length !== 0;
-  const showDiscussionTab = user.userType === EXTERNAL_STR ? false : training.enableSocial;
+  const showDiscussionTab =
+    (user.userType === EXTERNAL_STR ? false : training.enableSocial) && !isPartOfParentLO;
   const showTabs = (isPartOfParentLO && (showTestout || showNotesTab)) || !isPartOfParentLO;
   const classNames = `${styles.tablist} ${
     isPartOfParentLO ? '' : styles.tablistInsideParentLO

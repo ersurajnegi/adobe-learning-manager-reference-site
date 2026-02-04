@@ -53,7 +53,7 @@ import {
   VIRTUAL_CLASSROOM,
 } from '../../../utils/constants';
 import { convertSecondsToHourAndMinsText, GetFormattedDate } from '../../../utils/dateTime';
-import { getALMObject } from '../../../utils/global';
+import { getALMObject, navigateToLoggedInLO } from '../../../utils/global';
 import { getEnrolledInstancesCount, getEnrollment, useResource } from '../../../utils/hooks';
 import {
   checkIfLinkedInLearningCourse,
@@ -890,6 +890,11 @@ const PrimeModuleItem: React.FC<{
   const resourceClickHandler = async (event: any) => {
     const isCourse = !(isPartOfLP || isPartOfCertification);
     const isNotEnrolled = isCourse ? !isEnrolled : !isParentFlexLP && !isRootLOEnrolled;
+
+    if (getALMConfig().guest) {
+      navigateToLoggedInLO();
+      return;
+    }
 
     if (isNotEnrolled) {
       if (isRootLoPreviewEnabled && !isModulePreviewAble) {

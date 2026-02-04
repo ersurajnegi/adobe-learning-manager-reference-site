@@ -100,7 +100,6 @@ import {
   ENGLISH_LOCALE,
 } from '../../../utils/constants';
 import { modifyTime } from '../../../utils/dateTime';
-import { debounce } from '../../../utils/catalog';
 import {
   checkIfLinkedInLearningCourse,
   getALMAccount,
@@ -356,9 +355,6 @@ const PrimeTrainingPageMetaData: React.FC<{
   }, [trainingInstance.state]);
   const { isDesktop, isTablet, isMobile } = useDeviceTypeContext();
 
-  const [showEnrollPopup, setShowEnrollPopup] = useState(true);
-  const SCROLL_THRESHOLD = 150;
-
   const isCourseNotEnrollable = isCourse && !isCourseEnrollable && !isCourseEnrolled;
   useEffect(() => {
     if (
@@ -411,29 +407,6 @@ const PrimeTrainingPageMetaData: React.FC<{
     };
   }, []);
 
-  const handleScroll = useCallback(() => {
-    const scrollTop = document.documentElement.scrollTop;
-    const showEnrollPopupValue = scrollTop <= SCROLL_THRESHOLD;
-    setShowEnrollPopup(showEnrollPopupValue);
-    if (!showEnrollPopupValue) {
-      setShowShareMenu(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!isMobile) {
-      return; // Only execute on mobile
-    }
-
-    const windowObject = getWindowObject();
-    const debouncedScroll = debounce(handleScroll, 100);
-
-    windowObject.addEventListener('scroll', debouncedScroll);
-
-    return () => {
-      windowObject.removeEventListener('scroll', debouncedScroll);
-    };
-  }, [handleScroll, isMobile]);
 
   const handlePlayerClose = async (event: any) => {
     const actionButton = document.getElementById(actionButtonId);
@@ -3465,7 +3438,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           direction="bottom"
           borderRadius={'all'}
           closeOnClickOutside={false}
-          isOpen={showEnrollPopup}
+          isOpen={true}
         >
           <ALMPopupContent>
             <Flex direction="column" justifyContent="space-between" gap="size-125">

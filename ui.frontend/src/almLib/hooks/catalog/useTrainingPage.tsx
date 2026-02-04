@@ -121,6 +121,7 @@ export const useTrainingPage = (
   } = currentState;
   const [instanceSummary, setInstanceSummary] = useState({} as PrimeLoInstanceSummary);
   const [notes, setNotes] = useState([] as PrimeNote[]);
+  const [isLoadingNotes, setIsLoadingNotes] = useState(false);
   const [discussions, setDiscussions] = useState([] as PrimeDiscussionPost[]);
   const [relatedCourses, setRelatedCourses] = useState([] as PrimeLearningObject[]);
   const [relatedLPs, setRelatedLPs] = useState([] as PrimeLearningObject[]);
@@ -895,14 +896,21 @@ export const useTrainingPage = (
   );
 
   const getNotes = async () => {
-    const response = await getAllNotes();
-    if (response) {
-      setNotes(response);
-    } else {
-      setNotes([]);
+    if (notes.length === 0) {
+      setIsLoadingNotes(true);
     }
     try {
-    } catch (error) {}
+      const response = await getAllNotes();
+      if (response) {
+        setNotes(response);
+      } else {
+        setNotes([]);
+      }
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setIsLoadingNotes(false);
+    }
   };
   const getAllNotes = useCallback(async () => {
     try {
@@ -1227,6 +1235,7 @@ export const useTrainingPage = (
     trainingOverviewAttributes,
     flexLpEnrollHandler,
     notes,
+    isLoadingNotes,
     getNotes,
     relatedCourses,
     relatedLPs,

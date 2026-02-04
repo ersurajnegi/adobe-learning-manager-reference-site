@@ -206,7 +206,8 @@ const PrimeTrainingPage = (props: any) => {
     shouldShowAlternateCompletionBanner,
     alternateLo,
     alternateLoName,
-    getNotes
+    getNotes,
+    isLoadingNotes,
   } = useTrainingPage(trainingId, trainingInstanceId);
 
   const {
@@ -925,7 +926,8 @@ const PrimeTrainingPage = (props: any) => {
   };
 
   const hasEnforcedPrerequisites =
-    !arePrerequisitesEnforcedAndCompleted(training, user?.account, shouldConsiderPassStatus) && isEnrolled;
+    !arePrerequisitesEnforcedAndCompleted(training, user?.account, shouldConsiderPassStatus) &&
+    isEnrolled;
   const hasSubLoOrderEnforced = training.isSubLoOrderEnforced;
 
   const getCompletionDateSection = () => {
@@ -1271,6 +1273,7 @@ const PrimeTrainingPage = (props: any) => {
                   isRootLoPreviewEnabled={hasPreview}
                   showNotes={isEnrolled}
                   notes={notes}
+                  isLoadingNotes={isLoadingNotes}
                   updateNote={updateNote}
                   deleteNote={deleteNote}
                   downloadNotes={downloadNotes}

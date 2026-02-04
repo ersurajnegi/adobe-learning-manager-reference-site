@@ -150,6 +150,10 @@ export function InitThemeData(themeDataStr: string, themeDataOverrides: IThemeDa
   const themeData: PrimeThemeData = JSON.parse(themeDataStr);
   const config = getALMConfig();
   const configThemeData = config.themeData;
+  const themeCssUrl = themeData.url;
+  if (themeCssUrl) {
+    AddStyleSheetToHead(themeCssUrl, 'theme-css');
+  }
   const tileColors =
     configThemeData?.tileColors ||
     themeDataOverrides.tileColors ||

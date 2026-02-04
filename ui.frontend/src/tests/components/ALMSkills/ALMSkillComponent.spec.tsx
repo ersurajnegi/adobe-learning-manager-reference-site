@@ -330,6 +330,7 @@ describe('ALMSkillComponent', () => {
       // Error boundary is present
       expect(container).toBeTruthy();
     });
+
   });
 
   describe('Edge Cases', () => {
@@ -353,3 +354,4 @@ describe('ALMSkillComponent', () => {
     });
   });
 });
+

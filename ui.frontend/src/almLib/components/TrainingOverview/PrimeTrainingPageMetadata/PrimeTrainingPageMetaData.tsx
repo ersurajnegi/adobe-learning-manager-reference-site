@@ -99,7 +99,7 @@ import {
   EXTERNAL_AUTHOR,
   ENGLISH_LOCALE,
 } from '../../../utils/constants';
-import { modifyTime } from '../../../utils/dateTime';
+import { modifyTime, modifyTimeDDMMYY } from '../../../utils/dateTime';
 import { debounce } from '../../../utils/catalog';
 import {
   checkIfLinkedInLearningCourse,
@@ -1729,7 +1729,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       return modifyTime(completionDeadline, locale);
     }
     if (showCompletionDeadline) {
-      return modifyTime(showCompletionDeadline, locale)?.slice(0, -10);
+      return modifyTimeDDMMYY(showCompletionDeadline, locale);
     }
     return formatMessage(
       { id: 'alm.overview.certification.deadline' },

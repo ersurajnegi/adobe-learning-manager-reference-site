@@ -3,7 +3,7 @@ jest.mock('@almLib/utils/catalog', () => ({
   isMyLearningPage: jest.fn(() => false),
 }));
 jest.mock('@almLib/utils/global', () => ({
-  getALMConfig: jest.fn(() => ({ effectivenessDataConfig: '' })),
+  getALMConfig: jest.fn(() => ({ effectivenessDataConfig: '', guest: false })),
   getQueryParamsFromUrl: jest.fn(() => ({})),
 }));
 jest.mock('@almLib/utils/translationService', () => ({
@@ -13,6 +13,7 @@ jest.mock('@almLib/utils/translationService', () => ({
 import { allSortOptions, getAvailableSortOptions } from '@almLib/utils/sort';
 import { GetTranslation } from '@almLib/utils/translationService';
 import { getSearchOrCatalog, isMyLearningPage } from '@almLib/utils/catalog';
+import { getALMConfig } from '@almLib/utils/global';
 
 describe('sort', () => {
   beforeEach(() => {
@@ -20,6 +21,7 @@ describe('sort', () => {
     (isMyLearningPage as jest.Mock).mockReturnValue(false);
     (GetTranslation as jest.Mock).mockClear();
     (GetTranslation as jest.Mock).mockImplementation((k: string) => k);
+    (getALMConfig as jest.Mock).mockReturnValue({ effectivenessDataConfig: '', guest: false });
   });
 
   it('allSortOptions', () => {

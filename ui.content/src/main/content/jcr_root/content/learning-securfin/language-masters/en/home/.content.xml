@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jcr:root xmlns:sling="http://sling.apache.org/jcr/sling/1.0" xmlns:cq="http://www.day.com/jcr/cq/1.0" xmlns:jcr="http://www.jcp.org/jcr/1.0" xmlns:nt="http://www.jcp.org/jcr/nt/1.0"
+    jcr:primaryType="cq:Page">
+    <jcr:content
+        cq:lastModified="{Date}2026-01-28T11:17:39.671+05:30"
+        cq:lastModifiedBy="admin"
+        cq:template="/conf/learning/settings/wcm/templates/aangandco-site-template"
+        jcr:primaryType="cq:PageContent"
+        jcr:title="Home"
+        sling:resourceType="learning/components/page">
+        <root
+            jcr:primaryType="nt:unstructured"
+            sling:resourceType="learning/components/container"
+            layout="responsiveGrid">
+            <container
+                jcr:primaryType="nt:unstructured"
+                sling:resourceType="learning/components/container"
+                layout="responsiveGrid">
+                <container
+                    jcr:primaryType="nt:unstructured"
+                    sling:resourceType="learning/components/container">
+                    <image
+                        jcr:created="{Date}2026-01-09T17:55:24.772+05:30"
+                        jcr:createdBy="admin"
+                        jcr:lastModified="{Date}2026-01-09T17:55:40.732+05:30"
+                        jcr:lastModifiedBy="admin"
+                        jcr:primaryType="nt:unstructured"
+                        sling:resourceType="learning/components/image"
+                        displayPopupTitle="false"
+                        fileName="welcome (1).png"
+                        isDecorative="true">
+                        <file/>
+                    </image>
+                    <container
+                        jcr:created="{Date}2026-01-09T17:54:49.398+05:30"
+                        jcr:createdBy="admin"
+                        jcr:lastModified="{Date}2026-01-09T17:55:04.891+05:30"
+                        jcr:lastModifiedBy="admin"
+                        jcr:primaryType="nt:unstructured"
+                        sling:resourceType="learning/components/container"
+                        id="home-container">
+                        <almwidget
+                            jcr:created="{Date}2026-01-09T17:55:48.304+05:30"
+                            jcr:createdBy="admin"
+                            jcr:lastModified="{Date}2026-01-09T17:56:38.998+05:30"
+                            jcr:lastModifiedBy="admin"
+                            jcr:primaryType="nt:unstructured"
+                            sling:resourceType="learning/components/ALMWidget"
+                            widgetConfig.attributes.selectionMode="all"
+                            widgetConfig.attributes.showDescription="\{Boolean}true"
+                            widgetConfig.attributes.showImage="\{Boolean}true"
+                            widgetConfig.attributes.source="ROLES"
+                            widgetConfig.attributes.title="Browse Role based trainings"
+                            widgetRefSelected="com.adobe.captivateprime.category"/>
+                        <almwidget_2006868024
+                            jcr:created="{Date}2026-01-21T10:35:39.914+05:30"
+                            jcr:createdBy="admin"
+                            jcr:lastModified="{Date}2026-01-21T10:36:19.245+05:30"
+                            jcr:lastModifiedBy="admin"
+                            jcr:primaryType="nt:unstructured"
+                            sling:resourceType="learning/components/ALMWidget"
+                            widgetConfig.attributes.selectionMode="select"
+                            widgetConfig.attributes.showDescription="\{Boolean}true"
+                            widgetConfig.attributes.showImage="\{Boolean}true"
+                            widgetConfig.attributes.source="CATALOGS"
+                            widgetConfig.attributes.sourceIds="53064, 53063, 53065"
+                            widgetConfig.attributes.sourceIds_display="3 items selected"
+                            widgetConfig.attributes.title="Browse trainings by Catalog"
+                            widgetRefSelected="com.adobe.captivateprime.category"/>
+                        <almwidget_2033367720
+                            jcr:created="{Date}2026-01-21T10:36:31.093+05:30"
+                            jcr:createdBy="admin"
+                            jcr:lastModified="{Date}2026-01-21T10:58:28.478+05:30"
+                            jcr:lastModifiedBy="admin"
+                            jcr:primaryType="nt:unstructured"
+                            sling:resourceType="learning/components/ALMWidget"
+                            widgetConfig.attributes.showDescription="\{Boolean}false"
+                            widgetConfig.attributes.showImage="\{Boolean}false"
+                            widgetConfig.attributes.title="Recommendations"
+                            widgetRefSelected="com.adobe.captivateprime.recommendations"/>
+                    </container>
+                    <embed
+                        jcr:created="{Date}2026-01-21T11:07:38.956+05:30"
+                        jcr:createdBy="admin"
+                        jcr:lastModified="{Date}2026-01-28T11:17:39.667+05:30"
+                        jcr:lastModifiedBy="admin"
+                        jcr:primaryType="nt:unstructured"
+                        sling:resourceType="learning/components/embed"
+                        html="&lt;br />&#xd;&#xa;&lt;style>&#xd;&#xa;    #home-container {&#xd;&#xa;        padding: 0 248px;&#xd;&#xa;    }&#xd;&#xa;.alm-training-card-v2-title {&#xd;&#xa;font-style: italic;&#xd;&#xa;}&#xd;&#xa;&lt;/style>"
+                        id="home-css"
+                        type="html"/>
+                </container>
+            </container>
+        </root>
+    </jcr:content>
+</jcr:root>

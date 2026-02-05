@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jcr:root xmlns:sling="http://sling.apache.org/jcr/sling/1.0" xmlns:cq="http://www.day.com/jcr/cq/1.0" xmlns:jcr="http://www.jcp.org/jcr/1.0" xmlns:nt="http://www.jcp.org/jcr/nt/1.0"
+    jcr:primaryType="cq:Page">
+    <jcr:content
+        cq:lastModified="{Date}2026-01-21T11:17:07.091+05:30"
+        cq:lastModifiedBy="admin"
+        cq:template="/conf/learning/settings/wcm/templates/aangandco-site-template"
+        jcr:primaryType="cq:PageContent"
+        jcr:title="Community"
+        sling:resourceType="learning/components/page">
+        <root
+            jcr:primaryType="nt:unstructured"
+            sling:resourceType="learning/components/container"
+            layout="responsiveGrid">
+            <container
+                jcr:primaryType="nt:unstructured"
+                sling:resourceType="learning/components/container"
+                layout="responsiveGrid">
+                <container
+                    jcr:primaryType="nt:unstructured"
+                    sling:resourceType="learning/components/container">
+                    <container
+                        jcr:created="{Date}2026-01-21T11:13:50.095+05:30"
+                        jcr:createdBy="admin"
+                        jcr:lastModified="{Date}2026-01-21T11:14:02.132+05:30"
+                        jcr:lastModifiedBy="admin"
+                        jcr:primaryType="nt:unstructured"
+                        sling:resourceType="learning/components/container"
+                        id="community-container"
+                        layout="responsiveGrid">
+                        <almwidget
+                            jcr:created="{Date}2026-01-21T11:15:03.025+05:30"
+                            jcr:createdBy="admin"
+                            jcr:lastModified="{Date}2026-01-21T11:15:17.233+05:30"
+                            jcr:lastModifiedBy="admin"
+                            jcr:primaryType="nt:unstructured"
+                            sling:resourceType="learning/components/ALMWidget"
+                            widgetConfig.attributes.showDescription="\{Boolean}false"
+                            widgetConfig.attributes.showImage="\{Boolean}false"
+                            widgetConfig.attributes.title="Trending in your network"
+                            widgetRefSelected="com.adobe.captivateprime.lostrip.trending"/>
+                        <almwidget_762317155
+                            jcr:created="{Date}2026-01-21T11:15:27.848+05:30"
+                            jcr:createdBy="admin"
+                            jcr:lastModified="{Date}2026-01-21T11:15:47.900+05:30"
+                            jcr:lastModifiedBy="admin"
+                            jcr:primaryType="nt:unstructured"
+                            sling:resourceType="learning/components/ALMWidget"
+                            widgetConfig.attributes.showDescription="\{Boolean}false"
+                            widgetConfig.attributes.showImage="\{Boolean}false"
+                            widgetConfig.attributes.title="Compete with peers"
+                            widgetRefSelected="com.adobe.captivateprime.leaderboard">
+                            <cq:responsive jcr:primaryType="nt:unstructured">
+                                <default
+                                    jcr:primaryType="nt:unstructured"
+                                    offset="0"
+                                    width="6"/>
+                            </cq:responsive>
+                        </almwidget_762317155>
+                        <almwidget_1436642098
+                            jcr:created="{Date}2026-01-21T11:15:55.215+05:30"
+                            jcr:createdBy="admin"
+                            jcr:lastModified="{Date}2026-01-21T11:16:16.197+05:30"
+                            jcr:lastModifiedBy="admin"
+                            jcr:primaryType="nt:unstructured"
+                            sling:resourceType="learning/components/ALMWidget"
+                            widgetConfig.attributes.showDescription="\{Boolean}false"
+                            widgetConfig.attributes.showImage="\{Boolean}false"
+                            widgetConfig.attributes.title="Social"
+                            widgetRefSelected="com.adobe.captivateprime.social">
+                            <cq:responsive jcr:primaryType="nt:unstructured">
+                                <default
+                                    jcr:primaryType="nt:unstructured"
+                                    offset="0"
+                                    width="6"/>
+                            </cq:responsive>
+                        </almwidget_1436642098>
+                    </container>
+                    <embed
+                        jcr:created="{Date}2026-01-21T11:14:09.208+05:30"
+                        jcr:createdBy="admin"
+                        jcr:lastModified="{Date}2026-01-21T11:17:07.089+05:30"
+                        jcr:lastModifiedBy="admin"
+                        jcr:primaryType="nt:unstructured"
+                        sling:resourceType="learning/components/embed"
+                        html="&lt;br />&#xd;&#xa;&lt;style>&#xd;&#xa;    #community-container {&#xd;&#xa;        padding: 0 248px;&#xd;&#xa;    }&#xd;&#xa;&lt;/style>"
+                        id="community-css"
+                        type="html"/>
+                </container>
+            </container>
+        </root>
+    </jcr:content>
+</jcr:root>

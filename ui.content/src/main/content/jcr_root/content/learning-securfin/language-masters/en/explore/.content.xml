@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jcr:root xmlns:sling="http://sling.apache.org/jcr/sling/1.0" xmlns:cq="http://www.day.com/jcr/cq/1.0" xmlns:jcr="http://www.jcp.org/jcr/1.0" xmlns:nt="http://www.jcp.org/jcr/nt/1.0"
+    jcr:primaryType="cq:Page">
+    <jcr:content
+        cq:lastModified="{Date}2026-01-21T11:21:06.786+05:30"
+        cq:lastModifiedBy="admin"
+        cq:template="/conf/learning/settings/wcm/templates/aangandco-site-template"
+        jcr:primaryType="cq:PageContent"
+        jcr:title="Explore"
+        sling:resourceType="learning/components/page">
+        <root
+            jcr:primaryType="nt:unstructured"
+            sling:resourceType="learning/components/container"
+            layout="responsiveGrid">
+            <container
+                jcr:primaryType="nt:unstructured"
+                sling:resourceType="learning/components/container"
+                layout="responsiveGrid">
+                <container
+                    jcr:primaryType="nt:unstructured"
+                    sling:resourceType="learning/components/container">
+                    <catalog
+                        jcr:created="{Date}2026-01-21T11:20:50.424+05:30"
+                        jcr:createdBy="admin"
+                        jcr:lastModified="{Date}2026-01-21T11:21:06.783+05:30"
+                        jcr:lastModifiedBy="admin"
+                        jcr:primaryType="nt:unstructured"
+                        sling:resourceType="learning/components/catalog"
+                        citiesFilter="false"
+                        durationFilter="true"
+                        formatFilter="true"
+                        priceFilter="false"
+                        showCatalogFilter="true"
+                        showFilters="true"
+                        showSearch="true"
+                        skillsFilter="true"
+                        skillsLevelFilter="false"
+                        statusFilter="false"
+                        tagsFilter="false"
+                        typeFilter="true"/>
+                </container>
+            </container>
+        </root>
+    </jcr:content>
+</jcr:root>

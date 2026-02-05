@@ -20,6 +20,8 @@ governing permissions and limitations under the License.
   background-image: none;
   background-color: transparent;
   position: relative;
+  width: 100%;
+  box-sizing: border-box;
 }
 .hasImage {
   background-size: cover;
@@ -41,10 +43,12 @@ governing permissions and limitations under the License.
   display: flex;
   flex-direction: column;
   width: 100%;
+  max-width: 100%;
   align-items: start;
   justify-content: end;
   color: var(--prime-color-white);
   z-index: 2;
+  box-sizing: border-box;
 }
 .start {
   text-align: left;
@@ -88,6 +92,14 @@ governing permissions and limitations under the License.
   text-decoration: none;
   font-weight: var(--prime-font-weight-700);
   margin: 16px 0 0 0;
+  display: inline-block;
+  max-width: 280px;
+  width: fit-content;
+  white-space: normal;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  line-height: 1.4;
+  text-align: center;
 }
 .backgroundImage {
   position: absolute;

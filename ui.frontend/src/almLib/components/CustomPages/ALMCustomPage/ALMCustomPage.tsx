@@ -74,6 +74,26 @@ const ALMCustomPage: React.FC<ALMCustomPageProps> = ({
       almObject.sendCustomPageSkipLinks(visibleRows, pageConfig);
   }, [pageConfig, visibleRows]);
 
+  useEffect(() => {
+    const keydownShortcuts = (event: KeyboardEvent) => {
+      const isAltPressed = event.altKey;
+      const key = event.key;
+      if (isAltPressed && key >= '1' && key <= '4') {
+        event.preventDefault();
+        SendMessageToParent(
+          { type: PrimeEvent.KEYBOARD_SHORTCUTS, key: key.charCodeAt(0) },
+          GetPrimeEmitEventLinks()
+        );
+      }
+    };
+
+    document.addEventListener('keydown', keydownShortcuts);
+
+    return () => {
+      document.removeEventListener('keydown', keydownShortcuts);
+    };
+  }, []);
+
   const loadMore = useCallback(() => {
     setVisibleRows(prev => {
       const nextRows = layout.slice(prev.length, prev.length + BATCH_SIZE);

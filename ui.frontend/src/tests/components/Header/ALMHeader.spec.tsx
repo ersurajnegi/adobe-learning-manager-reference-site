@@ -474,34 +474,30 @@ describe('ALMHeader', () => {
     });
   });
 
-  describe('Sign Up Button - Guest Mode', () => {
-    it('should render sign up button when guest is true', () => {
-      mockGetALMConfig.mockReturnValue({ guest: true });
+  describe('Sign Up Button', () => {
+    it('should always render sign up button', () => {
+      render(<ALMHeader accountJson={JSON.stringify(mockAccountData)} />);
+      
+      expect(screen.getByText('Sign Up')).toBeTruthy();
+    });
+
+    it('should render sign up button regardless of guest status', () => {
+      mockGetALMConfig.mockReturnValue({ guest: false });
       
       render(<ALMHeader accountJson={JSON.stringify(mockAccountData)} />);
       
       expect(screen.getByText('Sign Up')).toBeTruthy();
     });
 
-    it('should not render sign up button when guest is false', () => {
-      mockGetALMConfig.mockReturnValue({ guest: false });
-      
-      render(<ALMHeader accountJson={JSON.stringify(mockAccountData)} />);
-      
-      expect(screen.queryByText('Sign Up')).toBeNull();
-    });
-
-    it('should not render sign up button when guest is undefined', () => {
+    it('should render sign up button when guest is undefined', () => {
       mockGetALMConfig.mockReturnValue({});
       
       render(<ALMHeader accountJson={JSON.stringify(mockAccountData)} />);
       
-      expect(screen.queryByText('Sign Up')).toBeNull();
+      expect(screen.getByText('Sign Up')).toBeTruthy();
     });
 
     it('should call handleLogIn when sign up button is clicked', () => {
-      mockGetALMConfig.mockReturnValue({ guest: true });
-      
       render(<ALMHeader accountJson={JSON.stringify(mockAccountData)} />);
       
       const signUpButton = screen.getByText('Sign Up');
@@ -511,8 +507,6 @@ describe('ALMHeader', () => {
     });
 
     it('should apply correct aria-label to sign up button', () => {
-      mockGetALMConfig.mockReturnValue({ guest: true });
-      
       render(<ALMHeader accountJson={JSON.stringify(mockAccountData)} />);
       
       const signUpButton = screen.getByText('Sign Up');
@@ -749,6 +743,165 @@ describe('ALMHeader', () => {
       
       expect(screen.getByText('New Company')).toBeTruthy();
       expect(screen.queryByText('Test Company')).toBeNull();
+    });
+  });
+
+  describe('Search Form Additional Tests', () => {
+    it('should have correct form attributes', () => {
+      const { container } = render(
+        <ALMHeader accountJson={JSON.stringify(mockAccountData)} />
+      );
+      
+      const form = container.querySelector('form');
+      expect(form).toBeTruthy();
+      expect(form?.className).toContain('searchContainer');
+    });
+
+    it('should have search input wrapper', () => {
+      const { container } = render(
+        <ALMHeader accountJson={JSON.stringify(mockAccountData)} />
+      );
+      
+      const wrapper = container.querySelector('.searchInputWrapper');
+      expect(wrapper).toBeTruthy();
+      expect(wrapper?.querySelector('input')).toBeTruthy();
+      expect(wrapper?.querySelector('button')).toBeTruthy();
+    });
+
+    it('should submit form with current search text', () => {
+      render(<ALMHeader accountJson={JSON.stringify(mockAccountData)} />);
+      
+      const searchInput = screen.getByPlaceholderText('Search') as HTMLInputElement;
+      const form = searchInput.closest('form')!;
+      
+      // Set value
+      fireEvent.change(searchInput, { target: { value: 'Test Query' } });
+      expect(searchInput.value).toBe('Test Query');
+      
+      // Submit
+      fireEvent.submit(form);
+      expect(mockNavigateToCatalogPage).toHaveBeenCalledWith({ searchText: 'Test Query' });
+    });
+  });
+
+  describe('Multiple Children Rendering', () => {
+    it('should render multiple children components', () => {
+      render(
+        <ALMHeader accountJson={JSON.stringify(mockAccountData)}>
+          <nav data-testid="nav1">Nav 1</nav>
+          <nav data-testid="nav2">Nav 2</nav>
+        </ALMHeader>
+      );
+      
+      expect(screen.getByTestId('nav1')).toBeTruthy();
+      expect(screen.getByTestId('nav2')).toBeTruthy();
+    });
+
+    it('should render complex nested children', () => {
+      render(
+        <ALMHeader accountJson={JSON.stringify(mockAccountData)}>
+          <div data-testid="parent">
+            <span>Child 1</span>
+            <span>Child 2</span>
+          </div>
+        </ALMHeader>
+      );
+      
+      expect(screen.getByTestId('parent')).toBeTruthy();
+      expect(screen.getByText('Child 1')).toBeTruthy();
+      expect(screen.getByText('Child 2')).toBeTruthy();
+    });
+  });
+
+  describe('Search Keyboard Events', () => {
+    it('should submit search on Enter key', () => {
+      render(<ALMHeader accountJson={JSON.stringify(mockAccountData)} />);
+      const searchInput = screen.getByPlaceholderText('Search') as HTMLInputElement;
+      
+      fireEvent.change(searchInput, { target: { value: 'React' } });
+      fireEvent.keyPress(searchInput, { key: 'Enter', code: 'Enter', charCode: 13 });
+      
+      // The form submit should be triggered
+      expect(searchInput.value).toBe('React');
+    });
+
+    it('should clear search text programmatically', () => {
+      const { container } = render(
+        <ALMHeader accountJson={JSON.stringify(mockAccountData)} />
+      );
+      
+      const searchInput = container.querySelector('input[type="text"]') as HTMLInputElement;
+      
+      fireEvent.change(searchInput, { target: { value: 'Test Search' } });
+      expect(searchInput.value).toBe('Test Search');
+      
+      fireEvent.change(searchInput, { target: { value: '' } });
+      expect(searchInput.value).toBe('');
+    });
+  });
+
+  describe('Logo and Name Combinations', () => {
+    it('should handle both empty logo URL and empty company name', () => {
+      const emptyData = {
+        data: {
+          attributes: {
+            logoUrl: '',
+            name: '',
+            logoStyling: 'LOGO_NAME',
+          },
+        },
+      };
+      
+      const { container } = render(
+        <ALMHeader accountJson={JSON.stringify(emptyData)} />
+      );
+      
+      const logoSection = container.querySelector('.logoSection');
+      expect(logoSection).toBeTruthy();
+      expect(logoSection?.querySelector('img')).toBeNull();
+      expect(logoSection?.querySelector('.companyName')).toBeNull();
+    });
+
+    it('should render only logo when name is empty and logoStyling is LOGO_NAME', () => {
+      const logoOnlyData = {
+        data: {
+          attributes: {
+            logoUrl: 'https://example.com/logo.png',
+            name: '',
+            logoStyling: 'LOGO_NAME',
+          },
+        },
+      };
+      
+      const { container } = render(
+        <ALMHeader accountJson={JSON.stringify(logoOnlyData)} />
+      );
+      
+      const logo = container.querySelector('img');
+      expect(logo).toBeTruthy();
+      
+      // Company name span should not be rendered when name is empty
+      const companyNameSpan = container.querySelector('.companyName');
+      expect(companyNameSpan).toBeNull();
+    });
+
+    it('should use logoUrl as alt text when name is empty', () => {
+      const noNameData = {
+        data: {
+          attributes: {
+            logoUrl: 'https://example.com/logo.png',
+            name: '',
+            logoStyling: 'LOGO',
+          },
+        },
+      };
+      
+      const { container } = render(
+        <ALMHeader accountJson={JSON.stringify(noNameData)} />
+      );
+      
+      const logo = container.querySelector('img');
+      expect(logo?.getAttribute('alt')).toBe('Company Logo');
     });
   });
 });

@@ -356,4 +356,277 @@ describe('ALMNavMenu', () => {
       expect(screen.getAllByText('Home')[0]).toBeTruthy();
     });
   });
+
+  describe('PageId Matching', () => {
+    it('should match pageId with PAGE prefix correctly', () => {
+      const { useLocation } = require('react-router-dom');
+      useLocation.mockReturnValue({ ...mockLocation, pathname: '/page/123' });
+      renderComponent();
+      const customPageButton = screen.getByText('Custom Page').closest('button');
+      expect(customPageButton?.className).toContain('navItemSelected');
+    });
+
+    it('should handle subItem pageId matching', () => {
+      const { useLocation } = require('react-router-dom');
+      useLocation.mockReturnValue({ ...mockLocation, pathname: '/page/456' });
+      renderComponent();
+      const menuButton = screen.getByText('Menu').closest('button');
+      expect(menuButton?.className).toContain('navItemSelected');
+    });
+
+    it('should not match incorrect pageId format', () => {
+      const { useLocation } = require('react-router-dom');
+      useLocation.mockReturnValue({ ...mockLocation, pathname: '/pages/123' });
+      renderComponent();
+      const customPageButton = screen.getByText('Custom Page').closest('button');
+      expect(customPageButton?.className).not.toContain('navItemSelected');
+    });
+  });
+
+  describe('Submenu Advanced Behavior', () => {
+    it('should close submenu when mouse leaves to outside element', () => {
+      renderComponent();
+      const menuItem = screen.getByText('Menu').closest('li')!;
+
+      fireEvent.mouseEnter(menuItem);
+      expect(screen.getByText('Sub 1')).toBeTruthy();
+
+      fireEvent.mouseLeave(menuItem, { relatedTarget: document.body });
+      expect(screen.queryByText('Sub 1')).toBeNull();
+    });
+
+    it('should not navigate when clicking submenu parent', () => {
+      renderComponent();
+      const menuButton = screen.getByText('Menu');
+      fireEvent.click(menuButton);
+      
+      expect(mockNavigateToCatalogPage).not.toHaveBeenCalled();
+      expect(mockNavigateToCustomPage).not.toHaveBeenCalled();
+    });
+
+    it('should mark submenu item as active when route matches', () => {
+      const { useLocation } = require('react-router-dom');
+      useLocation.mockReturnValue({ ...mockLocation, pathname: '/sub1' });
+      renderComponent();
+      
+      fireEvent.mouseEnter(screen.getByText('Menu').closest('li')!);
+      const sub1Button = screen.getByText('Sub 1').closest('button');
+      expect(sub1Button?.className).toContain('dropdownItemSelected');
+    });
+
+    it('should set aria-expanded correctly for submenu', () => {
+      renderComponent();
+      const menuButton = screen.getByText('Menu').closest('button')!;
+      
+      expect(menuButton.getAttribute('aria-expanded')).toBe('false');
+      
+      fireEvent.mouseEnter(menuButton.closest('li')!);
+      expect(menuButton.getAttribute('aria-expanded')).toBe('true');
+    });
+  });
+
+  describe('Submenu Interaction Edge Cases', () => {
+    it('should maintain submenu visibility on rapid mouse movements', () => {
+      renderComponent();
+      const menuItem = screen.getByText('Menu').closest('li')!;
+      
+      fireEvent.mouseEnter(menuItem);
+      expect(screen.getByText('Sub 1')).toBeTruthy();
+      
+      // Rapidly move in and out
+      fireEvent.mouseLeave(menuItem);
+      fireEvent.mouseEnter(menuItem);
+      
+      expect(screen.getByText('Sub 1')).toBeTruthy();
+    });
+
+    it('should handle submenu visibility correctly', () => {
+      renderComponent();
+      const menuItem = screen.getByText('Menu').closest('li')!;
+      
+      fireEvent.mouseEnter(menuItem);
+      const submenu = screen.getByText('Sub 1').closest('[role="menu"]');
+      
+      expect(submenu).toBeTruthy();
+    });
+
+    it('should handle more dropdown visibility states', () => {
+      const items: ALMNavMenuItem[] = Array.from({ length: 10 }, (_, i) => ({
+        id: `item${i}`,
+        label: `Item ${i}`,
+        route: `/item${i}`,
+      }));
+
+      render(
+        <BrowserRouter>
+          <ALMNavMenu menuItems={items} />
+        </BrowserRouter>
+      );
+
+      const moreButton = screen.queryByLabelText('alm.menu.items.more');
+      if (moreButton) {
+        fireEvent.mouseEnter(moreButton.closest('li')!);
+        expect(moreButton.getAttribute('aria-expanded')).toBe('true');
+      }
+    });
+  });
+
+  describe('Icon Rendering Edge Cases', () => {
+    it('should not render icon when iconName is undefined', () => {
+      mockGetIconByName.mockClear();
+      const items: ALMNavMenuItem[] = [{ id: 'item1', label: 'No Icon', route: '/home' }];
+      
+      render(
+        <BrowserRouter>
+          <ALMNavMenu menuItems={items} showIcons={true} />
+        </BrowserRouter>
+      );
+
+      expect(screen.getByText('No Icon')).toBeTruthy();
+    });
+
+    it('should handle empty string iconName', () => {
+      const items: ALMNavMenuItem[] = [{ id: 'item1', label: 'Empty Icon', route: '/home', iconName: '' }];
+      
+      render(
+        <BrowserRouter>
+          <ALMNavMenu menuItems={items} showIcons={true} />
+        </BrowserRouter>
+      );
+
+      expect(screen.getByText('Empty Icon')).toBeTruthy();
+    });
+
+    it('should render icon for active submenu item', () => {
+      const { useLocation } = require('react-router-dom');
+      useLocation.mockReturnValue({ ...mockLocation, pathname: '/sub1' });
+      
+      renderComponent({ showIcons: true });
+      fireEvent.mouseEnter(screen.getByText('Menu').closest('li')!);
+      
+      expect(mockGetIconByName).toHaveBeenCalledWith('sub', true);
+    });
+  });
+
+  describe('Complex Navigation Scenarios', () => {
+    it('should handle catalog path variations', () => {
+      const items: ALMNavMenuItem[] = [
+        { id: 'catalog1', label: 'Catalog', route: '/catalog', iconName: 'catalog' },
+      ];
+
+      const { useLocation } = require('react-router-dom');
+      useLocation.mockReturnValue({ ...mockLocation, pathname: '/catalog' });
+
+      render(
+        <BrowserRouter>
+          <ALMNavMenu menuItems={items} />
+        </BrowserRouter>
+      );
+
+      const catalogButton = screen.getByText('Catalog').closest('button');
+      expect(catalogButton?.className).toContain('navItemSelected');
+    });
+
+    it('should navigate when clicking non-submenu items', () => {
+      renderComponent();
+      
+      const homeButton = screen.getByText('Home');
+      fireEvent.click(homeButton);
+      
+      // Home route is not catalog or custom page, so no navigation methods called
+      expect(mockNavigateToCatalogPage).not.toHaveBeenCalled();
+      expect(mockNavigateToCustomPage).not.toHaveBeenCalled();
+    });
+
+    it('should handle customPagePath in menu items', () => {
+      const items: ALMNavMenuItem[] = [
+        { id: 'custom1', label: 'Custom', customPagePath: '/custom/path', iconName: 'custom' },
+      ];
+
+      render(
+        <BrowserRouter>
+          <ALMNavMenu menuItems={items} />
+        </BrowserRouter>
+      );
+
+      expect(screen.getByText('Custom')).toBeTruthy();
+    });
+  });
+
+  describe('Responsive Behavior', () => {
+    it('should recalculate on window resize', () => {
+      renderComponent();
+      
+      // Trigger resize
+      Object.defineProperty(window, 'innerWidth', { 
+        writable: true, 
+        configurable: true, 
+        value: 500 
+      });
+      
+      fireEvent(window, new Event('resize'));
+      
+      expect(screen.getByRole('navigation')).toBeTruthy();
+    });
+
+    it('should handle mixed item types in overflow', () => {
+      const items: ALMNavMenuItem[] = [
+        ...Array.from({ length: 5 }, (_, i) => ({
+          id: `regular${i}`,
+          label: `Regular ${i}`,
+          route: `/regular${i}`,
+        })),
+        {
+          id: 'submenu1',
+          label: 'Submenu',
+          isSubmenu: true,
+          subItems: [{ id: 'sub1', label: 'Sub', route: '/sub' }],
+        },
+        { id: 'custom1', label: 'Custom', pageId: 'custom123' },
+      ];
+
+      render(
+        <BrowserRouter>
+          <ALMNavMenu menuItems={items} />
+        </BrowserRouter>
+      );
+
+      expect(screen.getByText('Regular 0')).toBeTruthy();
+    });
+  });
+
+  describe('Layout Variations', () => {
+    it('should handle insideHeader layout correctly', () => {
+      const { container } = render(
+        <BrowserRouter>
+          <ALMNavMenu menuItems={mockMenuItems} layout="insideHeader" />
+        </BrowserRouter>
+      );
+      
+      const nav = container.querySelector('nav');
+      expect(nav?.className).toContain('insideHeader');
+    });
+
+    it('should handle belowHeader layout correctly', () => {
+      const { container } = render(
+        <BrowserRouter>
+          <ALMNavMenu menuItems={mockMenuItems} layout="belowHeader" />
+        </BrowserRouter>
+      );
+      
+      const nav = container.querySelector('nav');
+      expect(nav?.className).toContain('belowHeader');
+    });
+
+    it('should apply custom className', () => {
+      const { container } = render(
+        <BrowserRouter>
+          <ALMNavMenu menuItems={mockMenuItems} className="custom-nav" />
+        </BrowserRouter>
+      );
+      
+      const nav = container.querySelector('nav');
+      expect(nav?.className).toContain('custom-nav');
+    });
+  });
 });

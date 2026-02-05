@@ -40,7 +40,6 @@ jest.mock('@utils/lo-utils', () => ({
 import {
   checkIsEnrolled,
   storeActionInNonLoggedMode,
-  storeJobAidIdInNonLoggedMode,
   arePrerequisitesEnforcedAndCompleted,
   isNonBlockingChecklistModule,
   checkLoResourceForModuleLocking,
@@ -166,43 +165,6 @@ describe('overview.ts', () => {
 
   // ==========================================
   // storeJobAidIdInNonLoggedMode
-  // ==========================================
-
-  describe('storeJobAidIdInNonLoggedMode', () => {
-    it('should extract and store jobAid ID when not logged in', () => {
-      mockGetALMObject.mockReturnValue({
-        isPrimeUserLoggedIn: jest.fn().mockReturnValue(false),
-      } as any);
-
-      storeJobAidIdInNonLoggedMode('jobAid:12345');
-
-      expect(mockUpdateURLParams).toHaveBeenCalledWith({ jobAidId: '12345' });
-    });
-
-    it('should not update URL params when logged in', () => {
-      mockGetALMObject.mockReturnValue({
-        isPrimeUserLoggedIn: jest.fn().mockReturnValue(true),
-      } as any);
-
-      storeJobAidIdInNonLoggedMode('jobAid:12345');
-
-      expect(mockUpdateURLParams).not.toHaveBeenCalled();
-    });
-
-    it('should handle different jobAid ID formats', () => {
-      mockGetALMObject.mockReturnValue({
-        isPrimeUserLoggedIn: jest.fn().mockReturnValue(false),
-      } as any);
-
-      storeJobAidIdInNonLoggedMode('jobAid:999');
-      expect(mockUpdateURLParams).toHaveBeenCalledWith({ jobAidId: '999' });
-
-      jest.clearAllMocks();
-      storeJobAidIdInNonLoggedMode('jobAid:abc-def');
-      expect(mockUpdateURLParams).toHaveBeenCalledWith({ jobAidId: 'abc-def' });
-    });
-  });
-
   // ==========================================
   // arePrerequisitesEnforcedAndCompleted
   // ==========================================

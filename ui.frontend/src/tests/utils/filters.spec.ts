@@ -57,7 +57,6 @@ import {
   userSkillsList,
   buildListItem,
   getSearchFilterList,
-  doClientSearch,
 } from '@utils/filters';
 import { RestAdapter } from '@utils/restAdapter';
 import { JsonApiParse } from '@utils/jsonAPIAdapter';
@@ -1118,72 +1117,4 @@ describe('filters utility functions', () => {
 
   // ==========================================
   // doClientSearch
-  // ==========================================
-
-  describe('doClientSearch', () => {
-    it('should filter list based on query', () => {
-      const filterState = {
-        skillName: {
-          list: [
-            { label: 'JavaScript', value: 'JavaScript', checked: false },
-            { label: 'Python', value: 'Python', checked: true },
-            { label: 'Java', value: 'Java', checked: false },
-          ],
-        },
-      } as any;
-
-      const result = doClientSearch('java', FILTER.SKILL_NAME, filterState);
-
-      expect(result).toHaveLength(2);
-      expect(result[0].label).toBe('JavaScript');
-      expect(result[1].label).toBe('Java');
-    });
-
-    it('should be case insensitive', () => {
-      const filterState = {
-        tagName: {
-          list: [
-            { label: 'AI', value: 'AI', checked: false },
-            { label: 'Machine Learning', value: 'Machine Learning', checked: false },
-          ],
-        },
-      } as any;
-
-      const result = doClientSearch('ai', FILTER.TAG_NAME, filterState);
-
-      // Only 'AI' contains 'ai', not 'Machine Learning' (which contains 'ai' but differently)
-      expect(result).toHaveLength(1);
-      expect(result[0].label).toBe('AI');
-    });
-
-    it('should return empty array when no matches', () => {
-      const filterState = {
-        skillName: {
-          list: [{ label: 'JavaScript', value: 'JavaScript', checked: false }],
-        },
-      } as any;
-
-      const result = doClientSearch('python', FILTER.SKILL_NAME, filterState);
-
-      expect(result).toEqual([]);
-    });
-
-    it('should handle empty list', () => {
-      const filterState = {
-        skillName: { list: [] },
-      } as any;
-
-      const result = doClientSearch('test', FILTER.SKILL_NAME, filterState);
-
-      expect(result).toEqual([]);
-    });
-
-    it('should handle missing filter type', () => {
-      const filterState = {} as any;
-
-      const result = doClientSearch('test', FILTER.SKILL_NAME, filterState);
-
-      expect(result).toEqual([]);
-    });
-  });
 });

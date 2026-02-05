@@ -25,6 +25,7 @@ jest.mock('../../almLib/utils/global', () => ({
   redirectToLoginAndAbort: jest.fn(),
   getQueryParamsFromUrl: jest.fn(),
   setALMAttribute: jest.fn(),
+  getALMUser: jest.fn(() => Promise.resolve({ user: {} })),
 }));
 
 jest.mock('../../almLib/utils/restAdapter', () => ({

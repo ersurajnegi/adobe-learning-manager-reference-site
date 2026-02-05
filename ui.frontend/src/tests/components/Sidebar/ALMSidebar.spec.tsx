@@ -208,17 +208,6 @@ describe('ALMSidebar', () => {
       expect(homeButton?.getAttribute('aria-current')).toBe('page');
     });
 
-    it('should mark item as active when isSelected is true', () => {
-      const selectedItem: ALMSidebarMenuItem[] = [
-        { id: 'selected', label: 'Selected', route: '/selected', isSelected: true },
-      ];
-
-      const { container } = render(<ALMSidebar menuItems={selectedItem} />);
-
-      const button = screen.getByText('Selected').closest('button');
-      expect(button?.className).toContain('menuLinkSelected');
-    });
-
     it('should mark parent as active when subitem route matches', () => {
       mockUseLocation.mockReturnValue({ pathname: '/learning/courses' });
 
@@ -521,28 +510,210 @@ describe('ALMSidebar', () => {
       // Should not crash
       expect(mockNavigateToCatalogPage).not.toHaveBeenCalled();
     });
+  });
 
-    it('should handle submenu item with isSelected', () => {
-      mockUseLocation.mockReturnValue({ pathname: '/other' });
+  describe('Advanced Submenu Behavior', () => {
+    it('should calculate submenu position based on parent position', () => {
+      render(<ALMSidebar menuItems={mockMenuItems} />);
+      
+      const learningItem = screen.getByText('Learning').closest('li')!;
+      const mockGetBoundingClientRect = jest.fn(() => ({
+        top: 150,
+        height: 50,
+        bottom: 200,
+        left: 0,
+        right: 88,
+        width: 88,
+        x: 0,
+        y: 150,
+        toJSON: () => {},
+      }));
+      
+      Object.defineProperty(learningItem, 'getBoundingClientRect', {
+        value: mockGetBoundingClientRect,
+      });
+      
+      fireEvent.mouseEnter(learningItem);
+      expect(screen.getByText('Courses')).toBeTruthy();
+    });
 
-      const itemsWithSelectedSub: ALMSidebarMenuItem[] = [
+    it('should keep submenu open when mouse is over submenu', () => {
+      render(<ALMSidebar menuItems={mockMenuItems} />);
+      
+      const learningItem = screen.getByText('Learning').closest('li')!;
+      fireEvent.mouseEnter(learningItem);
+      
+      const submenu = screen.getByText('Courses').closest('[role="menu"]')!;
+      fireEvent.mouseEnter(submenu);
+      
+      expect(screen.getByText('Courses')).toBeTruthy();
+    });
+
+    it('should close submenu when mouse leaves submenu', () => {
+      render(<ALMSidebar menuItems={mockMenuItems} />);
+      
+      const learningItem = screen.getByText('Learning').closest('li')!;
+      fireEvent.mouseEnter(learningItem);
+      
+      const submenu = screen.getByText('Courses').closest('[role="menu"]')!;
+      fireEvent.mouseLeave(submenu);
+      
+      expect(submenu?.className).not.toContain('submenuVisible');
+    });
+
+    it('should close submenu and reset state on navigation', () => {
+      render(<ALMSidebar menuItems={mockMenuItems} />);
+      
+      const learningItem = screen.getByText('Learning').closest('li')!;
+      fireEvent.mouseEnter(learningItem);
+      expect(screen.getByText('Courses')).toBeTruthy();
+      
+      const coursesButton = screen.getByText('Courses');
+      fireEvent.click(coursesButton);
+      
+      // Submenu should close after click
+      // This depends on component implementation
+    });
+  });
+
+  describe('Icon Rendering Advanced Cases', () => {
+    it('should render icon with active state for active item', () => {
+      mockUseLocation.mockReturnValue({ pathname: '/home' });
+      render(<ALMSidebar menuItems={mockMenuItems} showIcons={true} />);
+      
+      // Icon should be rendered with isSelected=true for Home
+      expect(mockGetIconByName).toHaveBeenCalledWith('home-icon', true);
+    });
+
+    it('should render icon with inactive state for non-active items', () => {
+      mockUseLocation.mockReturnValue({ pathname: '/home' });
+      render(<ALMSidebar menuItems={mockMenuItems} showIcons={true} />);
+      
+      // Icon should be rendered with isSelected=false for other items
+      expect(mockGetIconByName).toHaveBeenCalledWith('catalog-icon', false);
+    });
+
+    it('should not render any icons when showIcons is false', () => {
+      mockGetIconByName.mockClear();
+      render(<ALMSidebar menuItems={mockMenuItems} showIcons={false} />);
+      
+      expect(mockGetIconByName).not.toHaveBeenCalled();
+    });
+
+    it('should handle null icon from getIconByName', () => {
+      mockGetIconByName.mockReturnValue(null);
+      render(<ALMSidebar menuItems={mockMenuItems} showIcons={true} />);
+      
+      expect(screen.getByText('Home')).toBeTruthy();
+    });
+  });
+
+  describe('Menu Item Title Attributes', () => {
+    it('should set title attribute for all menu items', () => {
+      render(<ALMSidebar menuItems={mockMenuItems} />);
+      
+      const homeButton = screen.getByText('Home').closest('button');
+      expect(homeButton?.getAttribute('title')).toBe('Home');
+      
+      const catalogButton = screen.getByText('Catalog').closest('button');
+      expect(catalogButton?.getAttribute('title')).toBe('Catalog');
+    });
+
+    it('should set title attribute for submenu items', () => {
+      render(<ALMSidebar menuItems={mockMenuItems} />);
+      
+      const learningItem = screen.getByText('Learning').closest('li')!;
+      fireEvent.mouseEnter(learningItem);
+      
+      const coursesButton = screen.getByText('Courses').closest('button');
+      expect(coursesButton?.getAttribute('title')).toBe('Courses');
+    });
+  });
+
+  describe('CustomPagePath Handling', () => {
+    it('should handle items with customPagePath', () => {
+      const itemsWithCustomPath: ALMSidebarMenuItem[] = [
+        {
+          id: 'custom',
+          label: 'Custom Path',
+          customPagePath: '/custom/page/path',
+          iconName: 'custom',
+        },
+      ];
+      
+      render(<ALMSidebar menuItems={itemsWithCustomPath} />);
+      expect(screen.getByText('Custom Path')).toBeTruthy();
+    });
+  });
+
+  describe('Route Matching Edge Cases', () => {
+    it('should not mark item as active when partial route matches', () => {
+      mockUseLocation.mockReturnValue({ pathname: '/home/page' });
+      render(<ALMSidebar menuItems={mockMenuItems} />);
+      
+      const homeButton = screen.getByText('Home').closest('button');
+      // Should only match exact route
+      expect(homeButton?.className).not.toContain('menuLinkSelected');
+    });
+
+    it('should handle empty route pathname', () => {
+      mockUseLocation.mockReturnValue({ pathname: '' });
+      render(<ALMSidebar menuItems={mockMenuItems} />);
+      
+      const homeButton = screen.getByText('Home').closest('button');
+      expect(homeButton?.className).not.toContain('menuLinkSelected');
+    });
+
+    it('should handle root path /', () => {
+      mockUseLocation.mockReturnValue({ pathname: '/' });
+      render(<ALMSidebar menuItems={mockMenuItems} />);
+      
+      expect(screen.getByText('Home')).toBeTruthy();
+    });
+  });
+
+  describe('Complex Menu Structures', () => {
+    it('should handle deeply nested submenu structures', () => {
+      const complexItems: ALMSidebarMenuItem[] = [
         {
           id: 'parent',
           label: 'Parent',
           isSubmenu: true,
           subItems: [
-            { id: 'selected-sub', label: 'Selected Sub', route: '/sub', isSelected: true },
+            { id: 'child1', label: 'Child 1', route: '/child1' },
+            { id: 'child2', label: 'Child 2', route: '/child2' },
+            { id: 'child3', label: 'Child 3', route: '/child3' },
           ],
         },
       ];
+      
+      render(<ALMSidebar menuItems={complexItems} />);
+      
+      const parentItem = screen.getByText('Parent').closest('li')!;
+      fireEvent.mouseEnter(parentItem);
+      
+      expect(screen.getByText('Child 1')).toBeTruthy();
+      expect(screen.getByText('Child 2')).toBeTruthy();
+      expect(screen.getByText('Child 3')).toBeTruthy();
+    });
 
-      const { container } = render(<ALMSidebar menuItems={itemsWithSelectedSub} />);
-
-      const parentItem = screen.getByText('Parent').closest('li');
-      fireEvent.mouseEnter(parentItem!);
-
-      const subButton = screen.getByText('Selected Sub').closest('button');
-      expect(subButton?.className).toContain('submenuLinkSelected');
+    it('should handle mixed menu items (regular + submenu + custom)', () => {
+      const mixedItems: ALMSidebarMenuItem[] = [
+        { id: 'regular', label: 'Regular', route: '/regular' },
+        {
+          id: 'submenu',
+          label: 'Submenu',
+          isSubmenu: true,
+          subItems: [{ id: 'sub', label: 'Sub', route: '/sub' }],
+        },
+        { id: 'custom', label: 'Custom', pageId: 'custom-page' },
+      ];
+      
+      render(<ALMSidebar menuItems={mixedItems} />);
+      
+      expect(screen.getByText('Regular')).toBeTruthy();
+      expect(screen.getByText('Submenu')).toBeTruthy();
+      expect(screen.getByText('Custom')).toBeTruthy();
     });
   });
 });

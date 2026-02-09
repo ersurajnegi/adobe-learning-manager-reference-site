@@ -200,6 +200,7 @@ class ALMCustomHooks implements ICustomHooks {
     }
 
     // Apply standard filters
+    body['filter.loTypes'] = [COURSE, LEARNING_PROGRAM, CERTIFICATION, 'jobAid'];
     body['filter.ignoreEnhancedLP'] = false;
 
     // Apply learner state filter if provided

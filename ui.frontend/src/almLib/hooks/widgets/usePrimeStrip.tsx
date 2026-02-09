@@ -241,7 +241,18 @@ const getApiOptions = async (query: string, widget: Widget) => {
       }
       method = 'POST';
       break;
-
+    case WidgetType.VIRTUAL_COACH:
+      params['include'] = [
+        'enrollment',
+        'skills.skillLevel.skill',
+        'instances.enrollment',
+        'instances.loResources.resources',
+      ];
+      params['filter.loTypes'] = ['jobAid'];
+      params['filter.jobAidType'] = 'AI_COACH';
+      params['sort'] = '-date';
+      endpoint = loEndPoint;
+      break;
     default:
       break;
   }

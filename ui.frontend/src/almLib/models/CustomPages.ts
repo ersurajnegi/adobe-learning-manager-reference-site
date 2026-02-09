@@ -132,8 +132,6 @@ export interface WidgetTrainingFilters {
   };
   learnerState?: string[];
   sort: string;
-  loTypes?: string[];
-  jobAidType?: string;
 }
 
 /**

@@ -2,7 +2,6 @@ import { useCallback, useEffect } from 'react';
 import { PrimeEvent, Widget, WidgetTypeNew } from '../../../utils/widgets/common';
 import React from 'react';
 import { ALMPrimeStrip } from '../ALMPrimeStrip';
-import ALMCoursePathWidget from '../../CustomPages/ALMCoursePathWidget/ALMCoursePathWidget';
 import { ALMPrimeRecommendations } from '../ALMPrimeRecommendations';
 
 import { CalendarWidget } from '../../CalendarWidget';
@@ -14,9 +13,6 @@ import { ALMCompliance } from '../ALMComplianceWidget';
 import { ALMMasthead } from '../../Masthead';
 import { sendSkipLinksEvent } from '../ALMPrimeStrip/ALMPrimeStrip.helper';
 import { debounce } from '../../../utils/catalog';
-import { GetTranslation } from '../../../utils/translationService';
-import { VIRTUAL_COACH_STRIP_ICON } from '../../../utils/inline_svg';
-import { GetVirtualCoachPageLink } from '../../../utils/widgets/base/EventHandlingBase';
 
 const ALMSimpleRowLayoutEngine: React.FC<{
   config: any;
@@ -59,6 +55,7 @@ const ALMSimpleRowLayoutEngine: React.FC<{
         case WidgetTypeNew.RECOMMENDATIONS_STRIP:
         case WidgetTypeNew.ADMIN_RECO:
         case WidgetTypeNew.BOOKMARKS:
+        case WidgetTypeNew.VIRTUAL_COACH:
         case WidgetTypeNew.TRENDING_RECO:
         case WidgetTypeNew.AOI_RECO:
         case WidgetTypeNew.DISCOVERY_RECO:
@@ -119,18 +116,6 @@ const ALMSimpleRowLayoutEngine: React.FC<{
               user={user}
             />
           ) : null;
-        case WidgetTypeNew.VIRTUAL_COACH:
-          return (
-            <ALMCoursePathWidget 
-              widget={widget}
-                hideForNoResult={true}
-                headerLinkText={GetTranslation('text.viewAll')}
-                headerLink={GetVirtualCoachPageLink()}
-                icon={<VIRTUAL_COACH_STRIP_ICON />}
-                showNewTag={true}
-                containerClass={styles.singleWidgetContainer}
-              />
-          );
         default:
           console.error('Widget not supported', widget.widgetRef);
           return null;

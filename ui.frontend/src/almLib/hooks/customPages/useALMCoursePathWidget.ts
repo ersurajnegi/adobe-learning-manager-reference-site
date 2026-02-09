@@ -15,7 +15,7 @@ governing permissions and limitations under the License.
 import { useCallback, useState } from 'react';
 
 import { Widget, WidgetType } from '../../utils/widgets/common';
-import { CoursesAndPathWidgetAttributes, PrimeLearningObject } from '../../models';
+import { CoursesAndPathWidgetAttributes, PrimeLearningObject, WidgetTrainingFilters } from '../../models';
 
 import { getALMConfig } from '../../utils/global';
 import { IRestAdapterAjaxOptions, QueryParams, RestAdapter } from '../../utils/restAdapter';
@@ -30,6 +30,7 @@ import {
 import {
   SORT_DATE_ENROLLED_PARAM,
   SORT_MOST_RECOMMENDED_PARAM,
+  SORT_RECENTLY_PUBLISHED_PARAM,
   WIDGET_SOURCE,
 } from '../../utils/constants';
 import { DEFUALT_LO_INCLUDE } from '../../common/ALMCustomHooks';
@@ -110,7 +111,7 @@ export const useCoursePathWidget = (widget: Widget) => {
       );
     }
 
-    const filters = {
+    const filters: WidgetTrainingFilters = {
       loIds: paginatedLoIds,
       source,
       sourceDetails,
@@ -124,6 +125,12 @@ export const useCoursePathWidget = (widget: Widget) => {
       pageLimit,
       page: callNumber,
     };
+
+    if (widget.widgetRef === WidgetType.VIRTUAL_COACH) {
+      filters.loTypes = ['jobAid'];
+      filters.jobAidType = 'AI_COACH';
+      filters.sort = SORT_RECENTLY_PUBLISHED_PARAM;
+    }
 
     try {
       const response = await APIServiceInstance.getCoursePathWidgetTrainings(filters, pagination);

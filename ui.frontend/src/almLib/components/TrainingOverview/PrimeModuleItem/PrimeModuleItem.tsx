@@ -90,6 +90,7 @@ import {
   MODULE_PASSED_ICON,
   MODULE_FAILED_ICON,
   MODULE_IN_PROGRESS,
+  VIRTUAL_COACH_MODULE_ICON,
 } from '../../../utils/inline_svg';
 import {
   arePrerequisitesEnforcedAndCompleted,
@@ -147,6 +148,7 @@ const moduleIconMap = {
   HTML: { icon: HTML_SVG(), title: 'alm.text.HTML' },
   SCORM2004: { icon: SCORM_SVG(), title: 'alm.text.scorm2004' },
   TINCAN: { icon: SCORM_SVG(), title: 'alm.text.tincan' },
+  AI_COACH: { icon: VIRTUAL_COACH_MODULE_ICON(), title: 'alm.text.aiCoach' },
 };
 
 const FIFTEEN_MINUTES = 15 * 60 * 1000;

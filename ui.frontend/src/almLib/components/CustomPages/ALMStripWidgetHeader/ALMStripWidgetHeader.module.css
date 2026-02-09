@@ -16,7 +16,7 @@ governing permissions and limitations under the License.
   align-items: center;
   justify-content: space-between;
   padding-right: 10px;
-  width: 80%;
+  flex-grow: 1;
 }
 .stripDescription {
   font-size: var(--prime-font-size-14);
@@ -94,7 +94,30 @@ governing permissions and limitations under the License.
   margin-bottom: 16px;
 }
 
+.stripHeaderIcon {
+  margin-right: 6px;
+}
+
+.stripHeaderLink {
+  cursor: pointer;
+  color: var(--prime-color-link);
+  flex-shrink: 0;
+  font-size: var(--prime-font-size-14);
+  font-weight: var(--prime-font-weight-400);
+  margin: auto 12px 2px 0;
+  display: flex;
+  align-items: flex-end;
+}
+
 .stripHeaderNavIcons {
   display: block;
   margin-top: auto;
+}
+.stripHeaderNewTag {
+  background: linear-gradient(135deg, #664AFF 0%, #F43561 70.67%);
+  border-radius: 7px;
+  padding: 4px 9px 5px;
+  font-size: 12px;
+  color: #FFFFFF;
+  margin-left: 8px;
 }

@@ -169,7 +169,7 @@ class ALMCustomHooks implements ICustomHooks {
   }
 
   async getCoursePathWidgetTrainings(filters: WidgetTrainingFilters, pagination: PaginationParams) {
-    const { loIds, source, sourceDetails, learnerState, sort } = filters;
+    const { loIds, source, sourceDetails, learnerState, sort, loTypes, jobAidType } = filters;
     const { cursor, offset, pageLimit } = pagination;
 
     const params: QueryParams = {};
@@ -200,7 +200,10 @@ class ALMCustomHooks implements ICustomHooks {
     }
 
     // Apply standard filters
-    body['filter.loTypes'] = [COURSE, LEARNING_PROGRAM, CERTIFICATION, 'jobAid'];
+    body['filter.loTypes'] = loTypes || [COURSE, LEARNING_PROGRAM, CERTIFICATION, 'jobAid'];
+    if (jobAidType) {
+      body['filter.jobAidType'] = jobAidType;
+    }
     body['filter.ignoreEnhancedLP'] = false;
 
     // Apply learner state filter if provided

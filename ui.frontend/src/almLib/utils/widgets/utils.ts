@@ -608,7 +608,7 @@ export function getHeading(
       break;
     case WidgetType.BOOKMARKS:
       name = GetTranslation('myBookmarks', true);
-      link = link = `${GetCatalogPageLinkWithBookmarks()}`;
+      link = `${GetCatalogPageLinkWithBookmarks()}`;
       automationid = 'primelxp-myBookmarks';
       break;
     // case WidgetType.SEARCH:

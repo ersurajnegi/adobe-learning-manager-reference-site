@@ -179,6 +179,7 @@ export const CATALOG_PAGE_LINKS = [
   `${PRIME_LINK}:catalogGroupFilterLink`,
   `${PRIME_LINK}:catalogAllGroupFilterLink`,
   `${PRIME_LINK}:myLearningPageLink`,
+  `${PRIME_LINK}:virtualCoachPageLink`,
 ];
 export const LO_OVERVIEW_PAGE_LINKS = [
   `${PRIME_LINK}:coursePageLink`,
@@ -218,7 +219,6 @@ export const SORT_EFFECTIVENESS_PARAM = 'effectiveness';
 export const SORT_RATING_PARAM = '-rating';
 export const SORT_RELEVANCE_PARAM = 'relevance';
 export const SORT_DATE_ENROLLED_PARAM = '-dateEnrolled';
-
 export const LEVELS = 'levels';
 
 export const SNIPPET_TYPES = {

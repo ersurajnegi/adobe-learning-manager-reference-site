@@ -2,6 +2,7 @@ import React from 'react';
 import { GetTranslation } from '../../../utils/translationService';
 import { LEFT_ARROW_SVG } from '../../../utils/inline_svg';
 import styles from './ALMStripWidgetHeader.module.css';
+import { SendLinkEvent } from '../../../utils/widgets/base/EventHandlingBase';
 
 interface StripHeaderProps {
   heading: string;
@@ -11,6 +12,10 @@ interface StripHeaderProps {
   isRightNavIconDisabled: boolean;
   rollAPage: (right: boolean) => void;
   showNavIcons: boolean;
+  icon?: React.ReactNode;
+  showNewTag?: boolean;
+  headerLinkText?: string;
+  headerLink?: string;
 }
 
 const StripHeader: React.FC<StripHeaderProps> = StripHeaderProps => {
@@ -22,6 +27,10 @@ const StripHeader: React.FC<StripHeaderProps> = StripHeaderProps => {
     isRightNavIconDisabled,
     rollAPage,
     showNavIcons,
+    icon,
+    showNewTag,
+    headerLinkText,
+    headerLink,
   } = StripHeaderProps;
 
   const leftArrowId = `cb-leftNav-${heading}`;
@@ -58,10 +67,40 @@ const StripHeader: React.FC<StripHeaderProps> = StripHeaderProps => {
     );
   };
 
+  const handleLinkClick = (event: React.MouseEvent<HTMLAnchorElement>, link: string) => {
+    event && event.stopPropagation();
+    event && event.preventDefault();
+    SendLinkEvent(link);
+  };
+
+  const handleKeyDownEvent = (event: React.KeyboardEvent<HTMLAnchorElement>, link: string) => {
+    if (event && (event.key === 'Enter' || event.key === ' ' || event.key === 'Spacebar')) {
+      event.stopPropagation();
+      event.preventDefault();
+      SendLinkEvent(link);
+    }
+  };
+
+  const getHeaderLink = () => {
+    return (
+      headerLinkText && headerLink ? <a className={styles.stripHeaderLink}
+        tabIndex={0}
+        id={`cb-header-link-${heading}-${headerLinkText}`}
+        data-automationdid={`cb-header-link-${heading}-${headerLinkText}`}
+        aria-label={headerLinkText}
+        onClick={event => handleLinkClick(event, headerLink)}
+        onKeyDown={event => handleKeyDownEvent(event, headerLink)}
+      >
+        {headerLinkText}
+      </a> : null
+    );
+  };
+
   if (!heading) return null;
 
   return (
     <div className={styles.stripHeaderContainer}>
+      {icon ? <div className={styles.stripHeaderIcon}>{icon}</div> : null}
       <div className={styles.stripHeader}>
         <div className={styles.stripHeaderLeft}>
           <h2
@@ -73,6 +112,7 @@ const StripHeader: React.FC<StripHeaderProps> = StripHeaderProps => {
             aria-label={heading}
             tabIndex={-1}
           />
+          {showNewTag ? <div className={styles.stripHeaderNewTag}>{GetTranslation('alm.text.new')}</div> : null}
         </div>
         {widgetDescription && (
           <div
@@ -85,6 +125,7 @@ const StripHeader: React.FC<StripHeaderProps> = StripHeaderProps => {
           </div>
         )}
       </div>
+      {getHeaderLink()}
       {showNavIcons ? <div className={styles.stripHeaderRight}>{getNavIcons()}</div> : null}
     </div>
   );

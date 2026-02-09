@@ -35,7 +35,23 @@ const ALMCoursePathWidget: React.FC<{
   widget: any;
   disableLinks?: boolean;
   isInspectMode?: boolean;
-}> = ({ widget, disableLinks = false, isInspectMode = false }) => {
+  hideForNoResult?: boolean;
+  headerLinkText?: string;
+  headerLink?: string;
+  icon?: React.ReactNode;
+  showNewTag?: boolean;
+  containerClass?: string;
+}> = ({ 
+  widget,
+  disableLinks = false,
+  isInspectMode = false,
+  hideForNoResult = false,
+  containerClass = '',
+  headerLinkText,
+  headerLink,
+  icon,
+  showNewTag
+}) => {
   const { user } = useUserContext() || {};
   const account = user.account as PrimeAccount;
   const widgetsectionRef = useRef<HTMLElement>(null);
@@ -191,7 +207,7 @@ const ALMCoursePathWidget: React.FC<{
   };
 
   return (
-    <>
+    hideForNoResult && !hasWidgetItems ? null : <>
       {shouldLaunchFeedback && (
         <PrimeFeedbackWrapper
           trainingId={feedbackTrainingId}
@@ -207,7 +223,7 @@ const ALMCoursePathWidget: React.FC<{
         ref={widgetsectionRef}
         role="region"
         id={widget.id}
-        className={styles.container}
+        className={`${styles.container} ${containerClass}`}
         onMouseEnter={changeHoverState}
         onMouseLeave={changeHoverState}
       >
@@ -226,6 +242,10 @@ const ALMCoursePathWidget: React.FC<{
           isRightNavIconDisabled={isRightNavIconDisabled()}
           rollAPage={rollAPage}
           showNavIcons={showNavIcons}
+          headerLinkText={headerLinkText}
+          headerLink={headerLink}
+          icon={icon}
+          showNewTag={showNewTag}
         />
         <div
           id={cardContainerId}

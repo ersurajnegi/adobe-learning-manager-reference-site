@@ -408,3 +408,12 @@ const USER_PROFILE_PAGE_LINK = {
 export function GetUserProfilePageLink() {
   return addToPrimeLinksMap(USER_PROFILE_PAGE_LINK);
 }
+
+const VIRTUAL_COACH_PAGE_LINK = {
+  refLink_lxpv: 'primelink:virtualCoachPageLink',
+  desktopLink_lxpv: LEARNER_PREFIX + '#/catalog/index?virtualCoachSelected=true&selectedSortOption=-date',
+};
+
+export function GetVirtualCoachPageLink() {
+  return addToPrimeLinksMap(VIRTUAL_COACH_PAGE_LINK);
+}

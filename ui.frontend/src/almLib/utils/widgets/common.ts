@@ -373,6 +373,7 @@ export const enum WidgetType {
   HTML_WIDGET = 'com.adobe.captivateprime.html',
   CUSTOM_CONTENT_BOX = 'com.adobe.captivateprime.custom.content.box',
   IFRAME = 'com.adobe.captivateprime.iframe',
+  VIRTUAL_COACH = 'com.adobe.captivateprime.lostrip.virtualcoach',
 }
 
 export const enum WidgetTypeNew {
@@ -407,6 +408,7 @@ export const enum WidgetTypeNew {
   COURSES_AND_PATHS,
   HTML,
   CUSTOM_CONTENT_BOX,
+  VIRTUAL_COACH,
 }
 export const WIDGET_REF_TO_TYPE = {
   'com.adobe.captivateprime.calendar': WidgetTypeNew.CALENDAR,
@@ -446,4 +448,5 @@ export const WIDGET_REF_TO_TYPE = {
   'com.adobe.captivateprime.courses.and.paths': WidgetTypeNew.COURSES_AND_PATHS,
   'com.adobe.captivateprime.html': WidgetTypeNew.HTML,
   'com.adobe.captivateprime.custom.content.box': WidgetTypeNew.CUSTOM_CONTENT_BOX,
+  'com.adobe.captivateprime.lostrip.virtualcoach': WidgetTypeNew.VIRTUAL_COACH,
 };

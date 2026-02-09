@@ -117,6 +117,7 @@ a.details {
 
 .icon svg {
   fill: var(--prime-icon-color);
+  color: var(--prime-icon-color);
   width: 40px;
   height: 40px;
 }

@@ -26,6 +26,7 @@ import {
   GetCatalogPageLinkWithBookmarks,
   GetMyLearningPageLink,
   GetSkillsPageLink,
+  GetVirtualCoachPageLink,
   SendLinkEvent,
 } from './base/EventHandlingBase';
 import {
@@ -39,6 +40,7 @@ import { RestAdapter } from '../restAdapter';
 import { GetTranslation, GetTranslationReplaced } from '../translationService';
 import { getALMObject, getALMUser } from '../global';
 import { CPENEW, MODE, VIEW } from '../constants';
+import { VIRTUAL_COACH_STRIP_ICON } from '../inline_svg';
 import { ReactNode } from 'react';
 export const COURSE = 'course';
 export const LEARNING_PROGRAM = 'learningProgram';
@@ -576,6 +578,9 @@ export interface IPrimeStripHeading {
   seeAllLink?: string;
   headerAriaLabel?: string;
   showAOIExploreLinks?: boolean;
+  description?: string;
+  icon?: React.ReactNode;
+  showNewTag?: boolean;
 }
 export function getHeading(
   widget: Widget,
@@ -585,6 +590,9 @@ export function getHeading(
 ): IPrimeStripHeading {
   const orgName = account.name || '';
   let name = '';
+  let description = '';
+  let showNewTag = false;
+  let icon: React.ReactNode | undefined;
   let link: string | undefined;
   let seeAllLink: string | undefined;
   let needPaddedHeading = false;
@@ -608,7 +616,7 @@ export function getHeading(
       break;
     case WidgetType.BOOKMARKS:
       name = GetTranslation('myBookmarks', true);
-      link = link = `${GetCatalogPageLinkWithBookmarks()}`;
+      link = `${GetCatalogPageLinkWithBookmarks()}`;
       automationid = 'primelxp-myBookmarks';
       break;
     // case WidgetType.SEARCH:
@@ -688,6 +696,15 @@ export function getHeading(
       link = GetCatalogPageLink();
       automationid = 'primelxp-browsecatalog';
       break;
+    case WidgetType.VIRTUAL_COACH:
+      name = GetTranslation('alm.strip.virtualcoach.title', true);
+      description = GetTranslation('alm.strip.virtualcoach.description', true);
+      link = GetVirtualCoachPageLink();
+      automationid = 'primelxp-browsevirtualcoach';
+      seeAllLink = link;
+      showNewTag = true;
+      icon = VIRTUAL_COACH_STRIP_ICON();
+      break;
   }
   // this.widgetName = name;
   return {
@@ -699,6 +716,9 @@ export function getHeading(
     automationid,
     headerAriaLabel,
     showAOIExploreLinks,
+    description,
+    icon,
+    showNewTag,
   };
 }
 

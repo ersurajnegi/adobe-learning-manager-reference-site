@@ -55,6 +55,7 @@ const ALMSimpleRowLayoutEngine: React.FC<{
         case WidgetTypeNew.RECOMMENDATIONS_STRIP:
         case WidgetTypeNew.ADMIN_RECO:
         case WidgetTypeNew.BOOKMARKS:
+        case WidgetTypeNew.VIRTUAL_COACH:
         case WidgetTypeNew.TRENDING_RECO:
         case WidgetTypeNew.AOI_RECO:
         case WidgetTypeNew.DISCOVERY_RECO:
@@ -115,7 +116,6 @@ const ALMSimpleRowLayoutEngine: React.FC<{
               user={user}
             />
           ) : null;
-
         default:
           console.error('Widget not supported', widget.widgetRef);
           return null;

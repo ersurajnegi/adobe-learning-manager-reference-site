@@ -356,6 +356,12 @@ export const getDefaultFiltersState = (account?: PrimeAccount) => {
       item => item.value !== 'completedViaAlternate'
     );
   }
+  if (account?.enableAiCoach && !filtersDefault.loTypes.list?.some(item => item.value === 'virtualCoach')) {
+    filtersDefault.loTypes.list = [
+      ...(filtersDefault.loTypes.list || []),
+      { value: 'virtualCoach', label: 'alm.training.virtualCoach', checked: false }
+    ];
+  }
   filtersDefault.loTypes.list = updateFilterList(
     filtersDefault.loTypes.list,
     filtersFromUrl,

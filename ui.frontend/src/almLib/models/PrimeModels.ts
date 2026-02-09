@@ -71,6 +71,7 @@ export interface PrimeAccount {
   templatesConfig?: string;
   searchEnrolledChildLo?: boolean;
   alternateCompletionEnabled?: boolean;
+  enableAiCoach?: boolean;
 }
 
 export interface CssInjection {

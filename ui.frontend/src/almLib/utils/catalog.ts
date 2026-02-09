@@ -194,6 +194,13 @@ export async function getParamsForCatalogApi(
     params['filter.loTypes'] = splitStringIntoArray(
       isAttributeEnabled(catalogAttributes?.loTypes) ? loTypes : DEFUALT_FILTERS_VALUE['loTypes']
     );
+    if (params['filter.loTypes'].includes('virtualCoach')) {
+      params['filter.loTypes'].splice(params['filter.loTypes'].indexOf('virtualCoach'), 1);
+      if (!params['filter.loTypes'].includes('jobAid')) {
+        params['filter.loTypes'].push('jobAid');
+        params['filter.jobAidType'] = 'AI_COACH';
+      }
+    }
     if (skillName && hasKeys(skillName) && isAttributeEnabled(catalogAttributes?.skillName)) {
       params['filter.skillName'] = splitStringIntoArray(getTruePropertiesAsString(skillName) || '');
     }

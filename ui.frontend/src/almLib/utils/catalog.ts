@@ -119,19 +119,19 @@ export const isAttributeEnabled = (attribute: string) => {
  * Determines the appropriate filter parameters for learner state and alternate completion LO mode.
  * 
  * Logic:
- * 1. No completedViaAlternate selected -> filter.learnerState only (existing behavior)
- * 2. Only completedViaAlternate selected -> mode = ONLY::EXCLUDE_COMPLETED_OVERLAP
- * 3. completed + completedViaAlternate -> mode = INCLUDE + filter.learnerState
- * 4. Other states + completedViaAlternate -> mode = INCLUDE::EXCLUDE_COMPLETED_OVERLAP + filter.learnerState
+ * 1. No completedViaAlternate selected -> filter.learnerState only + exclude = null
+ * 2. Only completedViaAlternate selected -> mode = INTERSECTION + exclude = 'completed'
+ * 3. completed + completedViaAlternate -> mode = UNION
+ * 4. Other states + completedViaAlternate -> mode = UNION + exclude = 'completed'
  */
 export const getAlternateCompletionLOParams = (
   learnerState: string
-): { learnerStates: string[]; alternateCompletionMode: string | null } => {
+): { learnerStates: string[]; alternateCompletionMode: string | null; alternateCompleteLoExclude: string | null } => {
   const allStates = splitStringIntoArray(learnerState);
   const hasCompletedViaAlternate = allStates.includes(COMPLETED_VIA_ALTERNATE);
 
   if (!hasCompletedViaAlternate) {
-    return { learnerStates: allStates, alternateCompletionMode: null };
+    return { learnerStates: allStates, alternateCompletionMode: null, alternateCompleteLoExclude: null };
   }
 
   const otherStates = allStates.filter(state => state !== COMPLETED_VIA_ALTERNATE);
@@ -139,15 +139,23 @@ export const getAlternateCompletionLOParams = (
 
   const getCompletionMode = () => {
     if (otherStates.length === 0) {
-      return ALTERNATE_COMPLETION_LO_MODES.ONLY_EXCLUDE_OVERLAP;
+      return ALTERNATE_COMPLETION_LO_MODES.INTERSECTION;
     }
-    if (hasCompleted) {
-      return ALTERNATE_COMPLETION_LO_MODES.INCLUDE;
-    }
-    return ALTERNATE_COMPLETION_LO_MODES.INCLUDE_EXCLUDE_OVERLAP;
+    return ALTERNATE_COMPLETION_LO_MODES.UNION;
   };
 
-  return { learnerStates: otherStates, alternateCompletionMode: getCompletionMode() };
+  const getExcludeValue = () => {
+    if (hasCompleted) {
+      return null;
+    }
+    return COMPLETED_LOWERCASE;
+  };
+
+  return { 
+    learnerStates: otherStates, 
+    alternateCompletionMode: getCompletionMode(),
+    alternateCompleteLoExclude: getExcludeValue()
+  };
 };
 
 export async function getParamsForCatalogApi(
@@ -201,6 +209,10 @@ export async function getParamsForCatalogApi(
       
       if (alternateCompletionParams.alternateCompletionMode) {
         params['filter.alternateCompleteLo.mode'] = alternateCompletionParams.alternateCompletionMode;
+      }
+      
+      if (alternateCompletionParams.alternateCompleteLoExclude !== null) {
+        params['filter.alternateCompleteLo.exclude'] = alternateCompletionParams.alternateCompleteLoExclude;
       }
     }
     if (loFormat && isAttributeEnabled(catalogAttributes?.loFormat)) {

@@ -23,7 +23,7 @@ import { getLocale } from './translationService';
 import { PrimeDispatchEvent, SendMessageToParent } from './widgets/base/EventHandlingBase';
 import { PrimeEvent } from './widgets/common';
 import { GetTranslation } from './translationService';
-import { isOfflineModeInApp, launchOfflinePlayer } from './mobileAppUtils/appUtils';
+import { isOfflineModeInApp, launchOfflinePlayer, isLoadedInsideApp } from './mobileAppUtils/appUtils';
 import {
   generateAllOverviewLinksForLO,
   getOfflineSyncUrls,
@@ -206,7 +206,8 @@ export function GetPlayerURl(
   const playerEndPoint = '/app/player?';
   const key = `lo_id=${trainingId}`;
   //to-do handle preview/guest
-  let url = `${hostName}${playerEndPoint}${key}&hostname=${parsedHostName}&trapfocus=true&is_native=true&isInsideApp=true&reset_attempt=${isResetRequired}`;
+  const insideApp = isLoadedInsideApp();
+  let url = `${hostName}${playerEndPoint}${key}&hostname=${parsedHostName}&trapfocus=true&is_native=true${insideApp ? '&isInsideApp=true' : ''}&reset_attempt=${isResetRequired}`;
   if (moduleId) {
     url = `${url}&module_id=${moduleId}`;
   }

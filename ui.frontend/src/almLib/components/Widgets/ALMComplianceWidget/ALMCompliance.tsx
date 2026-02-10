@@ -89,6 +89,7 @@ const ALMCompliance = (props: any) => {
     handleComplianceLabelValueChange,
     selectedComplianceValueId,
     reloadDonutForNewCategory,
+    totalEnrollmentCount,
   } = useCompliance(isComplianceLabelEnabled, complianceLabelDefaultValueId);
 
   const { locale } = useIntl();
@@ -559,7 +560,7 @@ const ALMCompliance = (props: any) => {
         >
           <p className={styles.overflowEllipsis}>
             {GetTranslationsReplaced('cpw.more.enrollments.message', {
-              count: allEnrollmentsData.count,
+              count: totalEnrollmentCount,
             })}
           </p>
           {showSessionListArrow}
@@ -827,7 +828,7 @@ const ALMCompliance = (props: any) => {
               {GetTranslation('cpw.donut.total', true)}
             </tspan>
             <tspan x="0" dy="1.2em">
-              {allEnrollmentsData.count}
+              {totalEnrollmentCount}
             </tspan>
           </text>
         </g>
@@ -914,7 +915,7 @@ const ALMCompliance = (props: any) => {
                   {GetTranslationsReplaced(
                     'cpw.all.message',
                     {
-                      count: allEnrollmentsData.count,
+                      count: totalEnrollmentCount,
                     },
                     false
                   )}
@@ -998,7 +999,7 @@ const ALMCompliance = (props: any) => {
   function renderSessionsListView(containerWidth: string) {
     const enrollmentCount =
       cpCatagorySelected.current == ALL_DEADLINES
-        ? allEnrollmentsData.count
+        ? totalEnrollmentCount
         : getSelectedCategoryData(cpCatagorySelected.current).count;
 
     const enrollmentMessage =

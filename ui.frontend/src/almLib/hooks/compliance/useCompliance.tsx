@@ -630,6 +630,10 @@ export const useCompliance = (
     }
   }
 
+  // Compute total enrollment count as sum of all three category counts
+  const totalEnrollmentCount =
+    complianceData.OVERDUE.count + complianceData.UPCOMING.count + complianceData.ONTRACK.count;
+
   return {
     isEnrollmentsOverLimit,
     getDeadlineCategory,
@@ -647,5 +651,6 @@ export const useCompliance = (
     handleComplianceLabelValueChange,
     selectedComplianceValueId,
     reloadDonutForNewCategory,
+    totalEnrollmentCount,
   };
 };

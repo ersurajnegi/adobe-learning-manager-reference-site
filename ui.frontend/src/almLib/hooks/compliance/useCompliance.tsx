@@ -10,7 +10,7 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CatalogLabelValueId,
   ComplianceLabelDetails,
@@ -630,6 +630,11 @@ export const useCompliance = (
     }
   }
 
+  // Compute total enrollment count as sum of all three category counts
+  const totalEnrollmentCount = useMemo(() => {
+    return complianceData.OVERDUE.count + complianceData.UPCOMING.count + complianceData.ONTRACK.count;
+  }, [complianceData.OVERDUE.count, complianceData.UPCOMING.count, complianceData.ONTRACK.count]);
+
   return {
     isEnrollmentsOverLimit,
     getDeadlineCategory,
@@ -647,5 +652,6 @@ export const useCompliance = (
     handleComplianceLabelValueChange,
     selectedComplianceValueId,
     reloadDonutForNewCategory,
+    totalEnrollmentCount,
   };
 };

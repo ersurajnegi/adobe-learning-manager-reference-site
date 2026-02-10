@@ -180,6 +180,7 @@ jest.mock('../../../almLib/utils/inline_svg', () => ({
   MODULE_PASSED_ICON: createMockSvg('module-passed', 'Passed'),
   MODULE_FAILED_ICON: createMockSvg('module-failed', 'Failed'),
   MODULE_IN_PROGRESS: createMockSvg('module-progress', 'Progress'),
+  VIRTUAL_COACH_MODULE_ICON: createMockSvg('virtual-coach-module-icon', 'AI Coach'),
 }));
 
 // Mock ALMTooltip
@@ -497,6 +498,33 @@ describe('PrimeModuleItem', () => {
         />
       );
       expect(screen.getByTestId('scorm-svg')).toBeTruthy();
+    });
+
+    it('should render virtual coach module icon', () => {
+      mockUseResource.mockReturnValue({...mockResource, contentType: 'AI_COACH'});
+
+      renderWithIntl(
+        <PrimeModuleItem
+          training={mockTraining}
+          trainingInstance={mockTrainingInstance}
+          launchPlayerHandler={mockLaunchPlayerHandler}
+          loResource={mockLoResource}
+          isPreviewEnabled={false}
+          canPlay={true}
+          updateFileSubmissionUrl={mockUpdateFileSubmissionUrl}
+          isParentLOEnrolled={false}
+          isParentFlexLP={false}
+          parentHasEnforcedPrerequisites={false}
+          parentHasSubLoOrderEnforced={false}
+          lastPlayingLoResourceId=""
+          setTimeBetweenAttemptEnabled={mockSetTimeBetweenAttemptEnabled}
+          timeBetweenAttemptEnabled={false}
+          updatePlayerLoState={mockUpdatePlayerLoState}
+          isRootLoCompleted={false}
+          setEnrollViaModuleClick={mockSetEnrollViaModuleClick}
+        />
+      );
+      expect(screen.queryByTestId('virtual-coach-module-icon')).toBeTruthy();
     });
   });
 

@@ -987,6 +987,29 @@ describe('catalog utilities', () => {
 
       expect(params['filter.skillName']).toBeUndefined();
     });
+
+    it('should handle virtual coach filter', async () => {
+      mockGetALMAttribute.mockReturnValue({ showFilters: 'true', loTypes: 'true' });
+      const filterState = createMockFilterState({ loTypes: 'virtualCoach' });
+      const params = await getParamsForCatalogApi(filterState, mockUser, 'date');
+      expect(params['filter.loTypes']).toEqual(['jobAid']);
+      expect(params['filter.jobAidType']).toBe('AI_COACH');
+    });
+
+    it('should handle virtual coach filter with jobAid lo type', async () => {
+      mockGetALMAttribute.mockReturnValue({ showFilters: 'true', loTypes: 'true' });
+      const filterState = createMockFilterState({ loTypes: 'jobAid,virtualCoach' });
+      const params = await getParamsForCatalogApi(filterState, mockUser, 'date');
+      expect(params['filter.loTypes']).toEqual(['jobAid']);
+    });
+
+    it('should handle virtual coach filter with course lo type', async () => {
+      mockGetALMAttribute.mockReturnValue({ showFilters: 'true', loTypes: 'true' });
+      const filterState = createMockFilterState({ loTypes: 'course,virtualCoach' });
+      const params = await getParamsForCatalogApi(filterState, mockUser, 'date');
+      expect(params['filter.loTypes']).toEqual(['course', 'jobAid']);
+      expect(params['filter.jobAidType']).toBe('AI_COACH');
+    });
   });
 
   // ==========================================

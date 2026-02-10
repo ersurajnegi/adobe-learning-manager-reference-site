@@ -52,7 +52,55 @@
  * are not feasible due to complex initialization and global dependencies.
  */
 
-import { PRIME_WIDGETS_LAYOUT_NAME, MAX_AOI_STRIP_COUNT, BASE_AOI_STRIP_COUNT } from '../../../almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets';
+import { render, screen } from '@testing-library/react';
+import {
+  PRIME_WIDGETS_LAYOUT_NAME,
+  MAX_AOI_STRIP_COUNT,
+  BASE_AOI_STRIP_COUNT,
+  default as ALMPrimeWidgets,
+} from '../../../almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets';
+
+// Mock path must match component's import (ALMPrimeWidgets imports from '../../../utils/global').
+// From component dir that resolves to almLib/utils/global; from test we mock same resolved module.
+jest.mock('../../../almLib/utils/global', () => {
+  const config = { homePageLayoutConfig: null as any, widgetConfig: null as any };
+  return {
+    getALMUser: jest.fn(() =>
+      Promise.resolve({
+        user: { account: { enableAiCoach: true } },
+      })
+    ),
+    getALMConfig: () => config,
+    getWidgetConfig: () => config.widgetConfig || { isMobile: false, disableLinks: false },
+    getWindowObject: () => ({
+      innerWidth: 1024,
+      addEventListener: jest.fn(),
+    }),
+    setHomePageLayoutConfig: (c: any) => {
+      config.homePageLayoutConfig = c;
+    },
+    GetPrimeEmitEventLinks: () => [],
+  };
+});
+
+jest.mock('../../../almLib/components/Widgets/ALMSimpleRowLayoutEngine', () => ({
+  ALMSimpleRowLayoutEngine: ({ config }: { config: any }) => (
+    <div data-testid="simple-row-layout-engine">
+      {config?.widgets?.flatMap((row: any, rowIndex: number) =>
+        (row.widgets || []).map((widget: any, widgetIndex: number) => {
+          const testId = widget.widgetRef
+            ? `widget-${widget.widgetRef.replace(/\./g, '-')}`
+            : `widget-row-${rowIndex}-${widgetIndex}`;
+          return (
+            <div key={`${rowIndex}-${widgetIndex}`} data-testid={testId} data-widget-ref={widget.widgetRef}>
+              {widget.widgetRef || 'widget'}
+            </div>
+          );
+        })
+      )}
+    </div>
+  ),
+}));
 
 describe('ALMPrimeWidgets', () => {
   describe('Module Exports', () => {
@@ -118,6 +166,44 @@ describe('ALMPrimeWidgets', () => {
       // hideExtraStrips_lxpv) could be extracted for isolated testing
       
       expect(true).toBe(true);
+    });
+  });
+
+  describe('Add Virtual Coach Widget', () => {
+    const layoutWithMasthead = {
+      widgets: [[{ widgetRef: 'com.adobe.captivateprime.masthead', id: 'masthead' }]],
+    };
+    const widgetConfigWithMasthead = {
+      attributes: {
+        layoutConfig: JSON.stringify(layoutWithMasthead),
+        widgetOverrides: {},
+      },
+    };
+
+    const VIRTUAL_COACH_WIDGET_TEST_ID = 'widget-com-adobe-captivateprime-lostrip-virtualcoach';
+    const MASTHEAD_WIDGET_TEST_ID = 'widget-com-adobe-captivateprime-masthead';
+
+    it('passes homePageLayoutConfig to ALMSimpleRowLayoutEngine when enableAiCoach is true and layout has masthead', async () => {
+      render(<ALMPrimeWidgets widgetConfig={widgetConfigWithMasthead as any} />);
+
+      await screen.findByTestId('simple-row-layout-engine', {}, { timeout: 3000 });
+
+      // Mock renders config.widgets so we assert on what was passed to ALMSimpleRowLayoutEngine
+      expect(screen.getByTestId(MASTHEAD_WIDGET_TEST_ID)).toBeInTheDocument();
+      // When addVirtualCoachWidget_lxpv runs it would add a row with widgetRef virtualcoach (see next test for false case)
+    });
+
+    it('does not add virtual coach widget when account.enableAiCoach is false', async () => {
+      const { getALMUser } = require('../../../almLib/utils/global');
+      (getALMUser as jest.Mock).mockResolvedValueOnce({
+        user: { account: { enableAiCoach: false } },
+      });
+
+      render(<ALMPrimeWidgets widgetConfig={widgetConfigWithMasthead as any} />);
+
+      await screen.findByTestId('simple-row-layout-engine', {}, { timeout: 3000 });
+
+      expect(screen.queryByTestId(VIRTUAL_COACH_WIDGET_TEST_ID)).not.toBeInTheDocument();
     });
   });
 });

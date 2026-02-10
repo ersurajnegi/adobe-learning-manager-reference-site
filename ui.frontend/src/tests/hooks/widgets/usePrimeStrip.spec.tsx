@@ -416,6 +416,42 @@ describe('usePrimeStrip', () => {
     });
   });
 
+  describe('fetchMore - VIRTUAL_COACH Widget', () => {
+    it('should configure API correctly for VIRTUAL_COACH widget', async () => {
+      const virtualCoachWidget = {
+        widgetRef: 'com.adobe.captivateprime.lostrip.virtualcoach',
+        attributes: {},
+      };
+
+      const mockResponse = {
+        data: [],
+        links: {},
+      };
+
+      mockJsonApiParse.mockReturnValue({
+        learningObjectList: [],
+        links: {},
+      } as any);
+
+      mockRestAdapterGet.mockResolvedValue(mockResponse);
+
+      const { result } = renderHook(() =>
+        usePrimeStrip(virtualCoachWidget as any, mockAccount as any)
+      );
+
+      await act(async () => {
+        await result.current.fetchMore();
+        await new Promise((resolve) => setTimeout(resolve, 0));
+      });
+
+      const callArgs = mockRestAdapterGet.mock.calls[0][0];
+      expect((callArgs.params!['filter.loTypes'] as string[]).length).toBe(1);
+      expect((callArgs.params!['filter.loTypes'] as string[])[0]).toBe('jobAid');
+      expect((callArgs.params!['filter.jobAidType'])).toBe('AI_COACH');
+      expect((callArgs.params!['sort'])).toBe('-date');
+    });
+  });
+
   describe('fetchMore - Error Handling', () => {
     it('should handle API errors gracefully', async () => {
       mockRestAdapterGet.mockRejectedValue(new Error('API Error'));

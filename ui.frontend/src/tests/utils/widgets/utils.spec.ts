@@ -30,6 +30,7 @@ jest.mock('@almLib/utils/widgets/base/EventHandlingBase', () => ({
   GetMyLearningPageLink: jest.fn(() => '/mylearning'),
   GetSkillsPageLink: jest.fn(() => '/skills'),
   SendLinkEvent: jest.fn(),
+  GetVirtualCoachPageLink: jest.fn(() => '/catalog?virtualCoachSelected=true&selectedSortOption=-date'),
 }));
 
 jest.mock('@almLib/utils/global', () => ({
@@ -971,6 +972,15 @@ describe('utils/widgets/utils.ts', () => {
         const heading = getHeading(widget, mockAccount);
         expect(heading.name).toBe('Recommended');
         expect(heading.headerAriaLabel).toBe('Recommended courses');
+      });
+
+      it('should return VIRTUAL_COACH heading', () => {
+        const widget = { widgetRef: WidgetType.VIRTUAL_COACH, attributes: {} } as Widget;
+        const heading = getHeading(widget, mockAccount);
+        expect(heading.automationid).toBe('primelxp-browsevirtualcoach');
+        expect(heading.description).toBeDefined();
+        expect(heading.icon).toBeDefined();
+        expect(heading.showNewTag).toBeTruthy();
       });
     });
   });

@@ -433,3 +433,5 @@ export const MENU_BELOW_HEADER = 'belowHeader';
 export const PAGE = 'page';
 export const MENU = 'menu';
 export const MENU_ITEM = 'menuitem';
+
+export const NOTE_SLIDE_PREFIX_STR = 'SLIDE__';

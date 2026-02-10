@@ -411,6 +411,7 @@
   "alm.text.years": "{{x}} years",
   "alm.text.done": "Done",
   "alm.text.page": "Page {{x}}",
+  "alm.text.slide": "Slide {{x}}",
   "alm.text.courseMetadata": "||COURSE|| Metadata",
   "alm.text.moduleName": "<b>||MODULE|| name: </b>",
   "alm.text.moduleList": "||MODULE|| list",

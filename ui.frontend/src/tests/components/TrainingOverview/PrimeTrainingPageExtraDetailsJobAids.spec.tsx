@@ -38,9 +38,15 @@ jest.mock('../../../almLib/common/Alert/useAlert', () => ({
   useAlert: () => [mockAlert],
 }));
 
+const createMockSvg = (testId: string, text: string) => {
+  const React = require('react');
+  return () => React.createElement('svg', { 'data-testid': testId }, text);
+};
+
 jest.mock('../../../almLib/utils/inline_svg', () => ({
-  JOBAID_ICON_ADD: () => <span data-testid="add-icon">➕</span>,
-  JOBAID_ICON_REMOVE: () => <span data-testid="remove-icon">➖</span>,
+  JOBAID_ICON_ADD: createMockSvg('add-icon', '+'),
+  JOBAID_ICON_REMOVE: createMockSvg('remove-icon', '-'),
+  VIRTUAL_COACH_JOB_AID_ICON: createMockSvg('virtual-coach-icon', 'Virtual Coach'),
 }));
 
 describe('PrimeTrainingPageExtraJobAid', () => {
@@ -411,6 +417,14 @@ describe('PrimeTrainingPageExtraJobAid', () => {
       expect(jobAidDiv).toBeTruthy();
       expect(nameLink).toBeTruthy();
       expect(iconContainer).toBeTruthy();
+    });
+    it('should render Virtual Coach icon', () => {
+      const { container } = render(<PrimeTrainingPageExtraJobAid
+        {...defaultProps}
+        resource={{...mockResource, contentType: 'AI_COACH'}}
+      />);
+      const icon = container.querySelector('[data-testid="virtual-coach-icon"]');
+      expect(icon).toBeTruthy();
     });
   });
 

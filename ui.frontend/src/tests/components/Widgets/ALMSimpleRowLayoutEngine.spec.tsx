@@ -366,6 +366,20 @@ describe('ALMSimpleRowLayoutEngine', () => {
       );
       expect(screen.queryByTestId('prime-strip-widget-1')).toBeNull();
     });
+
+    it('should render VIRTUAL_COACH widget', () => {
+      const config = createConfig([createWidget(WidgetTypeNew.VIRTUAL_COACH)]);
+      render(
+        <ALMSimpleRowLayoutEngine
+          config={config}
+          doRefresh={false}
+          aoiStripCount={{}}
+          account={mockAccount as any}
+          user={mockUser as any}
+        />
+      );
+      expect(screen.getByTestId('prime-strip-widget-1')).toBeTruthy();
+    });
   });
 
   describe('Multiple Widgets', () => {

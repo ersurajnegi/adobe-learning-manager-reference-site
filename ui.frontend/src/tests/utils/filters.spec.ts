@@ -21,6 +21,7 @@ jest.mock('@utils/global', () => ({
   getItemFromStorage: jest.fn(),
   setItemToStorage: jest.fn(),
   isBookmarksEnabled: jest.fn(() => false),
+  isAccAltCompletionEnabled: jest.fn(() => false),
 }));
 
 jest.mock('@utils/restAdapter', () => ({
@@ -316,10 +317,29 @@ describe('filters utility functions', () => {
     it('should return default state with no URL params', () => {
       mockGetQueryParamsFromUrl.mockReturnValue({});
 
-      const result = getDefaultFiltersState();
+      const mockAccount = { enableAiCoach: false } as any;
+      const result = getDefaultFiltersState(mockAccount);
 
       expect(result.loTypes.list?.[0].checked).toBe(false);
       expect(result.learnerState.list?.[0].checked).toBe(false);
+      expect(result.loTypes.list).not.toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ value: 'virtualCoach' })
+        ])
+      );
+    });
+
+    it('should return default state with enableAiCoach', () => {
+      mockGetQueryParamsFromUrl.mockReturnValue({});
+
+      const mockAccount = { enableAiCoach: true } as any;
+      const result = getDefaultFiltersState(mockAccount);
+
+      expect(result.loTypes.list).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ value: 'virtualCoach' })
+        ])
+      );
     });
 
     it('should apply URL params to filter state', () => {

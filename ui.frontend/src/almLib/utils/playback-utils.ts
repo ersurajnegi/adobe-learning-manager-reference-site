@@ -206,7 +206,7 @@ export function GetPlayerURl(
   const playerEndPoint = '/app/player?';
   const key = `lo_id=${trainingId}`;
   //to-do handle preview/guest
-  let url = `${hostName}${playerEndPoint}${key}&hostname=${parsedHostName}&trapfocus=true&is_native=true&reset_attempt=${isResetRequired}`;
+  let url = `${hostName}${playerEndPoint}${key}&hostname=${parsedHostName}&trapfocus=true&is_native=true&isInsideApp=true&reset_attempt=${isResetRequired}`;
   if (moduleId) {
     url = `${url}&module_id=${moduleId}`;
   }

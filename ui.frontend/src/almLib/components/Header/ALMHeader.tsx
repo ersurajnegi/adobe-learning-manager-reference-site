@@ -1,7 +1,6 @@
 import { useState, useMemo, ReactNode } from 'react';
-import { useIntl } from 'react-intl';
 import styles from './ALMHeader.module.css';
-import { SEARCH_ICON, SEARCH_ICON_SVG } from '../../utils/inline_svg';
+import { SEARCH_ICON, CROSS_ICON } from '../../utils/inline_svg';
 import { getALMObject } from '../../utils/global';
 import { GetTranslation } from '../../utils/translationService';
 
@@ -49,6 +48,14 @@ const ALMHeader = ({ accountJson, className = '', children }: ALMHeaderProps) =>
     navigateToCatalog();
   };
 
+  const handleClearSearch = () => {
+    setSearchText('');
+    const almObject = getALMObject();
+    if (almObject?.navigateToCatalogPage) {
+      almObject.navigateToCatalogPage();
+    }
+  };
+
   const renderLogoSection = () => (
     <div className={styles.logoSection}>
       {showLogo && companyLogo && (
@@ -81,6 +88,16 @@ const ALMHeader = ({ accountJson, className = '', children }: ALMHeaderProps) =>
           >
             <SEARCH_ICON />
           </button>
+          {searchText.length > 0 && (
+            <button
+              type="button"
+              className={styles.searchClearButton}
+              onClick={handleClearSearch}
+              aria-label={GetTranslation('alm.header.clearSearch', true)}
+            >
+              <CROSS_ICON />
+            </button>
+          )}
         </div>
       </form>
     );

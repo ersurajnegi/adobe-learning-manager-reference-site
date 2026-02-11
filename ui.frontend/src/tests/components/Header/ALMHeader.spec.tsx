@@ -26,6 +26,7 @@ const mockGetALMConfig = jest.fn();
 const mockGetALMObject = jest.fn();
 const mockGetTranslation = jest.fn();
 const mockSEARCH_ICON = jest.fn();
+const mockCROSS_ICON = jest.fn();
 
 jest.mock('react-intl', () => ({
   useIntl: () => mockUseIntl(),
@@ -34,6 +35,7 @@ jest.mock('react-intl', () => ({
 jest.mock('../../../almLib/utils/inline_svg', () => ({
   SEARCH_ICON: () => mockSEARCH_ICON(),
   SEARCH_ICON_SVG: 'mock-search-icon-svg',
+  CROSS_ICON: () => mockCROSS_ICON(),
 }));
 
 jest.mock('../../../almLib/utils/global', () => ({
@@ -80,12 +82,17 @@ describe('ALMHeader', () => {
         'alm.header.companyLogo': 'Company Logo',
         'alm.header.search': 'Search',
         'alm.header.signUp': 'Sign Up',
+        'alm.header.clearSearch': 'Clear search',
       };
       return translations[key] || key;
     });
 
     mockSEARCH_ICON.mockReturnValue(
       require('react').createElement('svg', { 'data-testid': 'search-icon' })
+    );
+
+    mockCROSS_ICON.mockReturnValue(
+      require('react').createElement('svg', { 'data-testid': 'cross-icon' })
     );
   });
 
@@ -471,6 +478,114 @@ describe('ALMHeader', () => {
       expect(() => {
         fireEvent.submit(form!);
       }).not.toThrow();
+    });
+  });
+
+  describe('Clear Search Button', () => {
+    it('should not render clear button when search input is empty', () => {
+      const { container } = render(
+        <ALMHeader accountJson={JSON.stringify(mockAccountData)} />
+      );
+      
+      const clearButton = container.querySelector('.searchClearButton');
+      expect(clearButton).toBeNull();
+    });
+
+    it('should render clear button when search input has text', () => {
+      const { container } = render(
+        <ALMHeader accountJson={JSON.stringify(mockAccountData)} />
+      );
+      
+      const searchInput = container.querySelector('input[type="text"]') as HTMLInputElement;
+      fireEvent.change(searchInput, { target: { value: 'React' } });
+      
+      const clearButton = container.querySelector('.searchClearButton');
+      expect(clearButton).toBeTruthy();
+    });
+
+    it('should clear search text when clear button is clicked', () => {
+      const { container } = render(
+        <ALMHeader accountJson={JSON.stringify(mockAccountData)} />
+      );
+      
+      const searchInput = container.querySelector('input[type="text"]') as HTMLInputElement;
+      fireEvent.change(searchInput, { target: { value: 'JavaScript' } });
+      expect(searchInput.value).toBe('JavaScript');
+      
+      const clearButton = container.querySelector('.searchClearButton');
+      fireEvent.click(clearButton!);
+      
+      expect(searchInput.value).toBe('');
+    });
+
+    it('should call navigateToCatalogPage when clear button is clicked', () => {
+      const { container } = render(
+        <ALMHeader accountJson={JSON.stringify(mockAccountData)} />
+      );
+      
+      const searchInput = container.querySelector('input[type="text"]') as HTMLInputElement;
+      fireEvent.change(searchInput, { target: { value: 'Test' } });
+      
+      const clearButton = container.querySelector('.searchClearButton');
+      fireEvent.click(clearButton!);
+      
+      expect(mockNavigateToCatalogPage).toHaveBeenCalledTimes(1);
+      expect(mockNavigateToCatalogPage).toHaveBeenCalledWith();
+    });
+
+    it('should have correct aria-label on clear button', () => {
+      const { container } = render(
+        <ALMHeader accountJson={JSON.stringify(mockAccountData)} />
+      );
+      
+      const searchInput = container.querySelector('input[type="text"]') as HTMLInputElement;
+      fireEvent.change(searchInput, { target: { value: 'Search' } });
+      
+      const clearButton = container.querySelector('.searchClearButton');
+      expect(clearButton?.getAttribute('aria-label')).toBe('Clear search');
+    });
+
+    it('should render CROSS_ICON inside clear button', () => {
+      const { container } = render(
+        <ALMHeader accountJson={JSON.stringify(mockAccountData)} />
+      );
+      
+      const searchInput = container.querySelector('input[type="text"]') as HTMLInputElement;
+      fireEvent.change(searchInput, { target: { value: 'x' } });
+      
+      const clearButton = container.querySelector('.searchClearButton');
+      expect(clearButton?.querySelector('[data-testid="cross-icon"]')).toBeTruthy();
+    });
+
+    it('should hide clear button after clearing search', () => {
+      const { container } = render(
+        <ALMHeader accountJson={JSON.stringify(mockAccountData)} />
+      );
+      
+      const searchInput = container.querySelector('input[type="text"]') as HTMLInputElement;
+      fireEvent.change(searchInput, { target: { value: 'React' } });
+      
+      let clearButton = container.querySelector('.searchClearButton');
+      expect(clearButton).toBeTruthy();
+      
+      fireEvent.click(clearButton!);
+      
+      clearButton = container.querySelector('.searchClearButton');
+      expect(clearButton).toBeNull();
+    });
+
+    it('should not crash when navigateToCatalogPage is undefined on clear', () => {
+      mockGetALMObject.mockReturnValue({});
+      
+      const { container } = render(
+        <ALMHeader accountJson={JSON.stringify(mockAccountData)} />
+      );
+      
+      const searchInput = container.querySelector('input[type="text"]') as HTMLInputElement;
+      fireEvent.change(searchInput, { target: { value: 'Test' } });
+      
+      const clearButton = container.querySelector('.searchClearButton');
+      expect(() => fireEvent.click(clearButton!)).not.toThrow();
     });
   });
 

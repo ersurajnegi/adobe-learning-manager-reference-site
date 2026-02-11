@@ -61,7 +61,7 @@ export const useALMCategoryWidget = (widget: Widget) => {
       return;
     }
     let widgetInfo = widget.attributes as CategoryWidgetAttributes;
-    if (widgetInfo.sourceIds && widgetInfo.sourceIds.length < optionNumberLimit * callNumber) {
+    if (widgetInfo.sourceIds?.length && widgetInfo.sourceIds.length < optionNumberLimit * callNumber) {
       return;
     }
 

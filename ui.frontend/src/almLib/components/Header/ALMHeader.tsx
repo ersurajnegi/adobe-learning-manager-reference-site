@@ -1,7 +1,6 @@
 import { useState, useMemo, ReactNode } from 'react';
-import { useIntl } from 'react-intl';
 import styles from './ALMHeader.module.css';
-import { SEARCH_ICON, SEARCH_ICON_SVG, CROSS_ICON } from '../../utils/inline_svg';
+import { SEARCH_ICON, CROSS_ICON } from '../../utils/inline_svg';
 import { getALMObject } from '../../utils/global';
 import { GetTranslation } from '../../utils/translationService';
 

@@ -34,7 +34,6 @@ jest.mock('react-intl', () => ({
 
 jest.mock('../../../almLib/utils/inline_svg', () => ({
   SEARCH_ICON: () => mockSEARCH_ICON(),
-  SEARCH_ICON_SVG: 'mock-search-icon-svg',
   CROSS_ICON: () => mockCROSS_ICON(),
 }));
 

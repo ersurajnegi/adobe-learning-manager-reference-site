@@ -448,9 +448,10 @@ class ESCustomHooks implements ICustomHooks {
     }
 
     try {
+      const requestedSize = pageLimit ?? DEFAULT_PAGE_LIMIT;
       const requestBody: any = {
         lang: this.almConfig.locale || 'en-US',
-        size: pageLimit ?? DEFAULT_PAGE_LIMIT,
+        size: requestedSize,
         page: page ?? 0,
       };
 
@@ -502,7 +503,7 @@ class ESCustomHooks implements ICustomHooks {
 
       return {
         categories,
-        next: categories.length > 0 ? 'has_more' : '', // Empty string when no more pages
+        next: categories.length >= requestedSize ? 'has_more' : '',
         meta: {},
       };
     } catch (error) {

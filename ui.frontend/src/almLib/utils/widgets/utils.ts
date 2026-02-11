@@ -1225,8 +1225,6 @@ export const calculatePaginationState = (
       tempCursorBased = paginationInfo.cursorBased;
       tempCurrentCursor = paginationInfo.cursor;
       tempCurrentOffset = paginationInfo.offset;
-    } else {
-      tempFetchedAll = true;
     }
   }
 

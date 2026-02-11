@@ -358,19 +358,39 @@ export function getFiltersObjectForESApi(filterState: CatalogFilterState, prlCri
   return filters;
 }
 
+const SORT_FIELD_MAP: Record<string, string> = {
+  date: 'publishDate',
+  name: 'name',
+};
+
 export function getRequestObjectForESApi(
   filterState: CatalogFilterState,
   sort: string,
   searchText: string = '',
   prlCriteria: PRLCriteria | null = null
 ) {
+  const locale = getALMConfig().locale || ENGLISH_LOCALE;
+
+  const isDescending = sort.startsWith('-');
+  const baseSortKey = isDescending ? sort.slice(1) : sort;
+
+  let sortName = SORT_FIELD_MAP[baseSortKey] ?? baseSortKey;
+
+  // Handle locale-specific name sorting for public ES
+  if (sortName === 'name') {
+    const localePrefix = locale.split('-')[0];
+    sortName = `name_${localePrefix}`;
+  }
+
+  const sortOrder = (isDescending ? 'desc' : 'asc')
+
   const requestObject = {
     query: searchText,
     sort: {
-      name: sort,
-      order: 'desc',
+      name: sortName,
+      order: sortOrder,
     },
-    lang: [getALMConfig().locale || ENGLISH_LOCALE],
+    lang: [locale],
     filters: getFiltersObjectForESApi(filterState, prlCriteria),
   };
   return requestObject;

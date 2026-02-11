@@ -30,15 +30,6 @@ import ICustomHooks from './ICustomHooks';
 import { PrimeCatalog, PrimeUserBadge, PrimeLearningObject, PaginationParams, WidgetTrainingFilters, CategoryWidgetFilters, PrimeUser } from '../models';
 import { defaultCartValues } from '../utils/lo-utils';
 
-interface ISortMap {
-  date: string;
-  '-date': string;
-}
-const sortMap: any = {
-  date: 'publishDate',
-  '-date': 'publishDate',
-};
-
 const headers = {
   'Content-Type': 'application/json',
 };
@@ -68,7 +59,7 @@ class ESCustomHooks implements ICustomHooks {
     const user = userResponse?.user || ({} as PrimeUser);
     const requestObject = getRequestObjectForESApi(
       filterState,
-      sortMap[sort as keyof ISortMap],
+      sort,
       searchText,
       user?.account?.prlCriteria
     );
@@ -117,7 +108,7 @@ class ESCustomHooks implements ICustomHooks {
     const user = userResponse?.user || ({} as PrimeUser);
     const requestObject = getRequestObjectForESApi(
       filterState,
-      sortMap[sort as keyof ISortMap],
+      sort,
       searchText,
       user?.account?.prlCriteria
     );

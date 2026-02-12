@@ -77,11 +77,11 @@ const ALMCustomPage: React.FC<ALMCustomPageProps> = ({
   useEffect(() => {
     const keydownShortcuts = (event: KeyboardEvent) => {
       const isAltPressed = event.altKey;
-      const key = event.key;
-      if (isAltPressed && key >= '1' && key <= '4') {
+      const keyCode = event.which || event.keyCode;
+      if (isAltPressed && keyCode >= 49 && keyCode <= 52) {
         event.preventDefault();
         SendMessageToParent(
-          { type: PrimeEvent.KEYBOARD_SHORTCUTS, key: key.charCodeAt(0) },
+          { type: PrimeEvent.KEYBOARD_SHORTCUTS, key: keyCode },
           GetPrimeEmitEventLinks()
         );
       }

@@ -94,10 +94,7 @@ const getApiOptions = async (query: string, widget: Widget) => {
   let body: QueryParams = {};
   let method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE' = 'GET';
   params['filter.loTypes'] = ['course', 'learningProgram', 'certification', 'jobAid'];
-  params['include'] = [
-    'learningObject.instances.loResources.resources',
-    'learningObject.skills.skillLevel.skill',
-  ];
+  params['include'] = ['learningObject.instances', 'learningObject.skills.skillLevel.skill'];
   params['useCache'] = true;
   params['filter.ignoreEnhancedLP'] = false;
   if (widget.widgetRef === WidgetType.BOOKMARKS) {
@@ -110,12 +107,7 @@ const getApiOptions = async (query: string, widget: Widget) => {
   params['enforcedFields[learningObject]'] = 'extensionOverrides,effectivenessData';
   switch (widget.widgetRef) {
     case WidgetType.BOOKMARKS:
-      params['include'] = [
-        'enrollment',
-        'skills.skillLevel.skill',
-        'instances.enrollment',
-        'instances.loResources.resources',
-      ];
+      params['include'] = ['enrollment', 'skills.skillLevel.skill', 'instances.enrollment'];
       // params["filter.learnerState"] = "enrolled,started";
       params['sort'] = 'name';
       endpoint = loEndPoint;
@@ -125,7 +117,6 @@ const getApiOptions = async (query: string, widget: Widget) => {
         'enrollment.loInstance',
         'skills.skillLevel.skill',
         'instances.enrollment',
-        'instances.loResources.resources',
       ];
       params['filter.learnerState'] = ['enrolled', 'started'];
       params['sort'] = '-dateEnrolled';
@@ -140,12 +131,7 @@ const getApiOptions = async (query: string, widget: Widget) => {
       break;
     case WidgetType.CATALOG:
       setCatalogParams(widget, params);
-      params['include'] = [
-        'enrollment',
-        'skills.skillLevel.skill',
-        'instances.enrollment',
-        'instances.loResources.resources',
-      ];
+      params['include'] = ['enrollment', 'skills.skillLevel.skill', 'instances.enrollment'];
       endpoint = loEndPoint;
       break;
     case WidgetType.AOI_RECO:
@@ -160,12 +146,7 @@ const getApiOptions = async (query: string, widget: Widget) => {
     case WidgetType.CATALOG_BROWSER:
       setCatalogParams(widget, params);
       endpoint = '/catalogs';
-      params['include'] = [
-        'enrollment',
-        'instances.enrollment',
-        'skills.skillLevel.skill',
-        'instances.loResources.resources',
-      ];
+      params['include'] = ['enrollment', 'instances.enrollment', 'skills.skillLevel.skill'];
       params['filter.ignoreHigherOrderLOEnrollment'] =
         getWidgetConfig()?.ignoreHigherOrderLOEnrollment || false;
       break;
@@ -174,17 +155,13 @@ const getApiOptions = async (query: string, widget: Widget) => {
       if (query) {
         endpoint = '/search';
         params['include'] = [
-          'model.instances.loResources.resources',
+          'model.instances',
           'model.enrollment',
           'model.skills.skillLevel.skill',
         ];
         params['query'] = query;
       } else {
-        params['include'] = [
-          'enrollment',
-          'instances.loResources.resources',
-          'skills.skillLevel.skill',
-        ];
+        params['include'] = ['enrollment', 'instances', 'skills.skillLevel.skill'];
         params['sort'] = '-date';
         endpoint = loEndPoint;
       }
@@ -229,7 +206,7 @@ const getApiOptions = async (query: string, widget: Widget) => {
       body['filter.learnerState'] = ['notenrolled'];
       body['filter.externalCertifications'] = false;
       body['filter.enrollmentType'] = ['SELF_ENROLL', 'AUTO_ENROLL'];
-      params['include'] = 'instances.loResources.resources';
+      params['include'] = 'instances';
       const account = await getALMAccount();
       if (account.recommendationAccountType != CPENEW || account.prlCriteria?.enabled) {
         params['enforcedFields[learningObject]'] =
@@ -237,7 +214,7 @@ const getApiOptions = async (query: string, widget: Widget) => {
         body['filter.excludeIgnoredRecommendations'] = true;
       } else {
         body['filter.loTypes'] = ['course', 'learningProgram', 'certification'];
-        params['include'] = 'instances.loResources.resources,skills.skillLevel.skill';
+        params['include'] = 'instances,skills.skillLevel.skill';
       }
       method = 'POST';
       break;
@@ -478,7 +455,7 @@ export const usePrimeStrip = (widget: Widget, account: PrimeAccount) => {
 
   const updateLearningObject = async (loId: string): Promise<PrimeLearningObject | Error> => {
     try {
-      const response = await getTraining(loId,DEFUALT_LO_INCLUDE);
+      const response = await getTraining(loId, DEFUALT_LO_INCLUDE);
       setState(prevState => {
         const list = [...prevState.items] as PrimeLearningObject[] | PrimeRecommendation[];
         const index = getItemIndexFromList(list, loId, isPrimeLearningObjectList);

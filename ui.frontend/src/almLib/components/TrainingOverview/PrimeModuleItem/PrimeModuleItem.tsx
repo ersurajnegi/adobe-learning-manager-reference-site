@@ -457,8 +457,8 @@ const PrimeModuleItem: React.FC<{
     if (isPartOfParentLO && !isParentLOEnrolled && !isModulePreviewAble) {
       return;
     }
-    if (isEnrolled && (!canPlay || hasPendingPrerequisites)) {
-      // either parent training or current training has pending prerequisites
+   const isModuleCompleted = isModuleCompletedAndPassed();
+    if (isEnrolled && (hasPendingPrerequisites || (!isModuleCompleted && !canPlay))) {
       setShowDialog(true);
       setTimeout(() => setShowDialog(false), 3000);
       return;

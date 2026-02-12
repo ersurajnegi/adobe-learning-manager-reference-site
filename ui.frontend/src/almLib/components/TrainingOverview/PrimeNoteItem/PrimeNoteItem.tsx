@@ -190,7 +190,7 @@ const PrimeNoteItem: React.FC<{
     if (moduleType !== ELEARNING) {
       return;
     }
-    if (contentType === CP && note.marker.includes(NOTE_SLIDE_PREFIX_STR)) {
+    if (contentType === CP && note.marker?.includes(NOTE_SLIDE_PREFIX_STR)) {
       const slideNumber = note.marker.split(NOTE_SLIDE_PREFIX_STR)[1];
       return GetTranslationReplaced('alm.text.slide', `${slideNumber}`);
     }else if (

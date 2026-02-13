@@ -222,6 +222,18 @@ const PrimeTrainingList: React.FC<{
     return null;
   }, [training.enrollment?.state, training.isAlternateComplete]);
 
+  const imageContainerAriaLabel = useMemo(() => {
+    const isStandardCompleted = training.enrollment?.state === COMPLETED;
+    const isAlternateCompleted = isAccAltCompletionEnabled(account) && training.isAlternateComplete;
+
+    if (isStandardCompleted) {
+      return GetTranslation('text.completed', true);
+    } else if (isAlternateCompleted) {
+      return GetTranslation('text.completedViaAlternate', true);
+    }
+    return undefined;
+  }, [training.enrollment?.state, training.isAlternateComplete, account]);
+
   const showStateButton = () => {
     let buttonText = formatMessage({
       id: 'alm.text.explore',
@@ -517,7 +529,7 @@ const PrimeTrainingList: React.FC<{
             href={getTrainingLink(training.id, account.id)}
             onClick={redirectActionHandler}
             tabIndex={0}
-            aria-label={name}
+            aria-label={imageContainerAriaLabel}
           >
             {priceHtml}
             {training.loType !== JOBAID && completionStatusHtml}

@@ -73,9 +73,10 @@ const PrimeTrainingRelatedLO: React.FC<{
             <a
               className={styles.loName}
               onClick={navigateToLoOverview}
-              role="button"
+              role="link"
               aria-label={relatedLOName}
               data-automationid={relatedLOName}
+              tabIndex={0}
             >
               {relatedLOName}
             </a>

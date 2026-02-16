@@ -122,7 +122,7 @@ const PrimeTrainingRelatedLoList: React.FC<{
                   ref={closeButtonRef}
                   className={styles.modalCloseButton}
                   onClick={closeModal}
-                  aria-label={GetTranslation('alm.text.close', true)}
+                  aria-label={GetTranslation('text.close', true)}
                   role="button"
                 >
                   {CROSS_ICON()}

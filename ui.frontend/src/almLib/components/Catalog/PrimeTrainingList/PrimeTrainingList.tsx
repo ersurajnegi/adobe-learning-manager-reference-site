@@ -539,6 +539,7 @@ const PrimeTrainingList: React.FC<{
               className={styles.title}
               href={getTrainingLink(training.id, account.id)}
               onClick={redirectActionHandler}
+              aria-label={name}
             >
               {name}
             </a>

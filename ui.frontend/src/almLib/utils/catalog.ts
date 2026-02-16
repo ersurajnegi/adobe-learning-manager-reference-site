@@ -38,6 +38,7 @@ import {
   getALMObject,
   getItemFromStorage,
   getQueryParamsFromUrl,
+  isAccAltCompletionEnabled,
   isBookmarksEnabled,
   setItemToStorage,
 } from './global';
@@ -214,12 +215,15 @@ export async function getParamsForCatalogApi(
         params['filter.learnerState'] = alternateCompletionParams.learnerStates;
       }
       
-      if (alternateCompletionParams.alternateCompletionMode) {
-        params['filter.alternateCompleteLo.mode'] = alternateCompletionParams.alternateCompletionMode;
-      }
-      
-      if (alternateCompletionParams.alternateCompleteLoExclude !== null) {
-        params['filter.alternateCompleteLo.exclude'] = alternateCompletionParams.alternateCompleteLoExclude;
+      // Only send alternate completion filters if account has alternateCompletionEnabled
+      if (isAccAltCompletionEnabled(user.account)) {
+        if (alternateCompletionParams.alternateCompletionMode) {
+          params['filter.alternateCompleteLo.mode'] = alternateCompletionParams.alternateCompletionMode;
+        }
+        
+        if (alternateCompletionParams.alternateCompleteLoExclude !== null) {
+          params['filter.alternateCompleteLo.exclude'] = alternateCompletionParams.alternateCompleteLoExclude;
+        }
       }
     }
     if (loFormat && isAttributeEnabled(catalogAttributes?.loFormat)) {

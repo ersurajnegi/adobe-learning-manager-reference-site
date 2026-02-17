@@ -347,27 +347,34 @@ export const updatePriceRangeFilterList = (list: any, filtersFromUrl: any, type:
 
 export const getDefaultFiltersState = (account?: PrimeAccount) => {
   const filtersFromUrl = getQueryParamsFromUrl();
-  let filtersDefault = JSON.parse(JSON.stringify(filtersDefaultState));
+  let filtersDefault = filtersDefaultState;
 
   // Filter out completedViaAlternate if not enabled at account level
   if (!account || !isAccAltCompletionEnabled(account)) {
     filtersDefault.learnerState.list = filtersDefault.learnerState.list?.filter(
-      (item: { value: string }) => item.value !== 'completedViaAlternate'
+      (item) => item.value !== 'completedViaAlternate'
     );
     // Remove completedViaAlternate related params from URL
     const { completedViaAlternateSelected, learnerState } = filtersFromUrl;
-    const hasAlternateInLearnerState = learnerState?.includes('completedViaAlternate');
+    const hasAlternateInLearnerState = typeof learnerState === 'string' && learnerState.split(',').includes('completedViaAlternate');
     
     if (completedViaAlternateSelected || hasAlternateInLearnerState) {
-      updateURLParams({
-        ...(completedViaAlternateSelected && { completedViaAlternateSelected: '' }),
-        ...(hasAlternateInLearnerState && {
-          learnerState: learnerState.split(',').filter((s: string) => s !== 'completedViaAlternate').join(',')
-        })
-      });
+      const urlParamsToUpdate: { [key: string]: string } = {};
+      
+      if (completedViaAlternateSelected) {
+        urlParamsToUpdate.completedViaAlternateSelected = '';
+      }
+      if (hasAlternateInLearnerState) {
+        urlParamsToUpdate.learnerState = learnerState
+          .split(',')
+          .filter(s => s !== 'completedViaAlternate')
+          .join(',');
+      }
+      
+      updateURLParams(urlParamsToUpdate);
     }
   }
-  if (account?.enableAiCoach && !filtersDefault.loTypes.list?.some((item: { value: string }) => item.value === 'virtualCoach')) {
+  if (account?.enableAiCoach && !filtersDefault.loTypes.list?.some((item) => item.value === 'virtualCoach')) {
     filtersDefault.loTypes.list = [
       ...(filtersDefault.loTypes.list || []),
       { value: 'virtualCoach', label: 'alm.training.virtualCoach', checked: false }

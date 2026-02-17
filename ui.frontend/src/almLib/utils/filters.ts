@@ -31,7 +31,7 @@ import {
 import { CatalogFilterState } from '../store/reducers/catalog';
 import { getFilterNames } from './catalog';
 import { API_REQUEST_CANCEL_TOKEN, FILTER } from './constants';
-import { getALMConfig, getQueryParamsFromUrl, isAccAltCompletionEnabled } from './global';
+import { getALMConfig, getQueryParamsFromUrl, isAccAltCompletionEnabled, updateURLParams } from './global';
 import { JsonApiParse } from './jsonAPIAdapter';
 import { QueryParams, RestAdapter } from './restAdapter';
 import { GetTranslation } from './translationService';
@@ -350,11 +350,29 @@ export const getDefaultFiltersState = (account?: PrimeAccount) => {
   let filtersDefault = filtersDefaultState;
 
   // Filter out completedViaAlternate if not enabled at account level
-  const enableAlternateCompletion = account ? isAccAltCompletionEnabled(account) : false;
-  if (!enableAlternateCompletion) {
+  if (!account || !isAccAltCompletionEnabled(account)) {
     filtersDefault.learnerState.list = filtersDefault.learnerState.list?.filter(
       item => item.value !== 'completedViaAlternate'
     );
+    // Remove completedViaAlternate related params from URL
+    const { completedViaAlternateSelected, learnerState } = filtersFromUrl;
+    const hasAlternateInLearnerState = typeof learnerState === 'string' && learnerState.split(',').includes('completedViaAlternate');
+    
+    if (completedViaAlternateSelected || hasAlternateInLearnerState) {
+      const urlParamsToUpdate: { [key: string]: string } = {};
+      
+      if (completedViaAlternateSelected) {
+        urlParamsToUpdate.completedViaAlternateSelected = '';
+      }
+      if (hasAlternateInLearnerState) {
+        urlParamsToUpdate.learnerState = learnerState
+          .split(',')
+          .filter(s => s !== 'completedViaAlternate')
+          .join(',');
+      }
+      
+      updateURLParams(urlParamsToUpdate);
+    }
   }
   if (account?.enableAiCoach && !filtersDefault.loTypes.list?.some(item => item.value === 'virtualCoach')) {
     filtersDefault.loTypes.list = [

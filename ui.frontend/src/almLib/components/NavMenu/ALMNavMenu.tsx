@@ -381,7 +381,7 @@ const ALMNavMenu = ({
           aria-haspopup={MENU}
           aria-label={GetTranslation('alm.menu.items.more', true)}
         >
-          <span className={styles.iconContainer}>
+          <span className={`${styles.iconContainer} ${styles.moreIcon}`}>
             <MORE_ICON />
           </span>
           <span className={styles.navText}>{GetTranslation('alm.menu.items.more', true)}</span>

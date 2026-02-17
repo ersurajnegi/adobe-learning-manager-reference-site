@@ -30,6 +30,11 @@
   cursor: pointer;
   flex-shrink: 0;
   max-width: 392px;
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
 }
 
 /* Middle - Navigation Section */

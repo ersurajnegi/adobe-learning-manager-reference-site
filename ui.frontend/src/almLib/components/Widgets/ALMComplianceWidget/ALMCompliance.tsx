@@ -316,7 +316,6 @@ const ALMCompliance = (props: any) => {
         },
         '*'
       );
-      return;
     }
     getALMObject().navigateFromComplianceWidget(enrollment);
   }

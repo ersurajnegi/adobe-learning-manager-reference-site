@@ -188,6 +188,7 @@ const ALMPrimeStrip = (props: any) => {
       WidgetTypeNew.AOI_RECO,
       WidgetTypeNew.CATALOG_BROWSER,
       WidgetTypeNew.CATALOG,
+      WidgetTypeNew.VIRTUAL_COACH,
     ].includes(type as WidgetTypeNew);
 
     if (firstFetchDone && numberOfCardsLoaded === 0 && canHideList) {

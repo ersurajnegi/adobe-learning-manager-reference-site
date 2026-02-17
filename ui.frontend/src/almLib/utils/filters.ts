@@ -352,7 +352,7 @@ export const getDefaultFiltersState = (account?: PrimeAccount) => {
   // Filter out completedViaAlternate if not enabled at account level
   if (!account || !isAccAltCompletionEnabled(account)) {
     filtersDefault.learnerState.list = filtersDefault.learnerState.list?.filter(
-      (item) => item.value !== 'completedViaAlternate'
+      item => item.value !== 'completedViaAlternate'
     );
     // Remove completedViaAlternate related params from URL
     const { completedViaAlternateSelected, learnerState } = filtersFromUrl;
@@ -374,7 +374,7 @@ export const getDefaultFiltersState = (account?: PrimeAccount) => {
       updateURLParams(urlParamsToUpdate);
     }
   }
-  if (account?.enableAiCoach && !filtersDefault.loTypes.list?.some((item) => item.value === 'virtualCoach')) {
+  if (account?.enableAiCoach && !filtersDefault.loTypes.list?.some(item => item.value === 'virtualCoach')) {
     filtersDefault.loTypes.list = [
       ...(filtersDefault.loTypes.list || []),
       { value: 'virtualCoach', label: 'alm.training.virtualCoach', checked: false }

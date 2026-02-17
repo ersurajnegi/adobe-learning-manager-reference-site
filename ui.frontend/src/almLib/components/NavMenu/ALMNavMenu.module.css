@@ -113,10 +113,6 @@
   flex-shrink: 0;
 }
 
-.iconContainer svg path {
-  fill: var(--nav-vertical-icon-fill-color);
-}
-
 .navText {
   overflow: hidden;
   text-overflow: ellipsis;

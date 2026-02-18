@@ -116,7 +116,7 @@ import {
   redirectToLoginAndAbort,
   sendEvent,
   updateURLParams,
-  isAccAltCompletionEnabled
+  isAccAltCompletionEnabled,
 } from '../../../utils/global';
 import {
   useCanShowRating,
@@ -407,7 +407,6 @@ const PrimeTrainingPageMetaData: React.FC<{
       document.removeEventListener(PrimeEvent.PLAYER_CLOSE, handlePlayerClose);
     };
   }, []);
-
 
   const handlePlayerClose = async (event: any) => {
     const actionButton = document.getElementById(actionButtonId);
@@ -812,7 +811,10 @@ const PrimeTrainingPageMetaData: React.FC<{
     });
   };
 
-  const { hasPrerequisites, trainingType } = doesFirstTrainingHavePrerequisites(training, user?.account);
+  const { hasPrerequisites, trainingType } = doesFirstTrainingHavePrerequisites(
+    training,
+    user?.account
+  );
 
   const enrollmentClickHandler = async (launchPlayer = true) => {
     try {
@@ -2649,12 +2651,27 @@ const PrimeTrainingPageMetaData: React.FC<{
       resources.push(...getAllJobAidsInTraining(training));
     } else if (isLP) {
       resources.push(...getAllJobAidsInTraining(training));
-      training.subLOs.forEach(lo => {
+      training.subLOs?.forEach(lo => {
         resources.push(...getAllJobAidsInTraining(lo));
       });
     }
-    const uniqueResources = Array.from(new Map(resources.map(r => [r.resource.id, r])).values());
-    return uniqueResources.filter(r => r.resource.locale === contentLocale);
+
+    const jobAidToShow = (jobAidsForLo: PrimeJobAidTrainingMap[], preferredLocale: string) => {
+      const asUnderscore = preferredLocale.replace(/-/g, '_');
+      const asDash = preferredLocale.replace(/_/g, '-');
+      const byPreferred = jobAidsForLo.find(
+        jobAid => jobAid.resource.locale === asUnderscore || jobAid.resource.locale === asDash
+      );
+      if (byPreferred) return byPreferred;
+      const byEnglish = jobAidsForLo.find(jobAid => jobAid.resource.locale === ENGLISH_LOCALE);
+      return byEnglish ?? jobAidsForLo[0];
+    };
+
+    const jobAidIds = [...new Set(resources.map(jobAid => jobAid.item.id))];
+    return jobAidIds.map(loId => {
+      const jobAidsForLo = resources.filter(jobAid => jobAid.item.id === loId);
+      return jobAidToShow(jobAidsForLo, contentLocale);
+    });
   }, [training.supplementaryLOs, contentLocale]);
   const showJobAidsForLO = () => {
     return (

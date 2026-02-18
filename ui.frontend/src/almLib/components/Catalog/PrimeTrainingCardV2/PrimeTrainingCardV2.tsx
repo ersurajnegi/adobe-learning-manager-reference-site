@@ -41,6 +41,7 @@ import {
   STANDARD_COMPLETION_ICON,
   ALTERNATE_COMPLETION_ICON,
   DOT_SEPERATOR_ICON,
+  VIRTUAL_COACH_JOB_AID_ICON,
 } from '../../../utils/inline_svg';
 import {
   formatMap,
@@ -61,6 +62,7 @@ import {
   HUNDERED_PERCENT,
   JAVASCRIPT_VOID_0,
   COMPLETED,
+  AI_COACH
 } from '../../../utils/constants';
 import { InvocationType, getExtension } from '../../../utils/native-extensibility';
 import {
@@ -107,6 +109,10 @@ const LEVELS_NAME_MAP: Record<string, string> = {
   BEGINNER: 'beginner',
   INTERMEDIATE: 'intermediate',
   ADVANCED: 'advanced',
+};
+
+const FORMAT_ICON_MAP: Record<string, JSX.Element | null> = {
+  [AI_COACH]: VIRTUAL_COACH_JOB_AID_ICON(),
 };
 
 const PrimeTrainingCardV2: React.FC<{
@@ -224,6 +230,9 @@ const PrimeTrainingCardV2: React.FC<{
 
   const formatLabel = useMemo(() => {
     return format ? GetTranslation(`${formatMap[format]}`, true) : '';
+  }, [format]);
+  const formatIcon = useMemo(() => {
+    return format ? FORMAT_ICON_MAP[format]: null;
   }, [format]);
   const isTrainingDownloadable = training.downloadable;
   const dueDateorPublishedDate = useMemo(() => {
@@ -951,6 +960,7 @@ const PrimeTrainingCardV2: React.FC<{
             )}
             {showFormatInfo && formatLabel && (
               <div className={styles.loFormat} data-automationid={`${name}-format`}>
+                {formatIcon}
                 {formatLabel}
               </div>
             )}

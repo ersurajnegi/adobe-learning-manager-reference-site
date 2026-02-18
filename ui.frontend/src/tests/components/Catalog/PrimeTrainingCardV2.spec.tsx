@@ -91,7 +91,9 @@ jest.mock('../../../almLib/utils/dateTime', () => ({
 }));
 
 jest.mock('../../../almLib/utils/translationService', () => ({
-  formatMap: {},
+  formatMap: {
+    'Ai Coach': 'alm.training.jobAid',
+  },
   GetTranslation: jest.fn((key) => key),
   GetTranslationReplaced: jest.fn((key) => key),
   GetTranslationsReplaced: jest.fn((key) => key),
@@ -132,6 +134,26 @@ jest.mock('@spectrum-icons/workflow/MoreVertical', () => ({
   __esModule: true,
   default: () => <div>More</div>,
 }));
+
+jest.mock('../../../almLib/utils/inline_svg', () => {
+  const React = require('react');
+  return {
+    ADDED_TICK_SVG: () => React.createElement('span', null, 'ADDED_TICK_SVG'),
+    ADD_BUTTON_SVG: () => React.createElement('span', null, 'ADD_BUTTON_SVG'),
+    BOOKMARK_ICON: () => React.createElement('span', null, 'BOOKMARK_ICON'),
+    BOOKMARKED_ICON: () => React.createElement('span', null, 'BOOKMARKED_ICON'),
+    ERROR_ICON_SVG: () => React.createElement('span', null, 'ERROR_ICON_SVG'),
+    HEART_IN_CIRCLE: () => React.createElement('span', null, 'HEART_IN_CIRCLE'),
+    SKILL_SVG: () => React.createElement('span', null, 'SKILL_SVG'),
+    JOBAID_CARD_REMOVE: () => React.createElement('span', null, 'JOBAID_CARD_REMOVE'),
+    JOBAID_ICON_REMOVE: () => React.createElement('span', null, 'JOBAID_ICON_REMOVE'),
+    DOWNLOAD_ICON_ROUNDED: () => React.createElement('span', null, 'DOWNLOAD_ICON_ROUNDED'),
+    STANDARD_COMPLETION_ICON: () => React.createElement('span', null, 'STANDARD_COMPLETION_ICON'),
+    ALTERNATE_COMPLETION_ICON: () => React.createElement('span', null, 'ALTERNATE_COMPLETION_ICON'),
+    DOT_SEPERATOR_ICON: () => React.createElement('span', null, 'DOT_SEPERATOR_ICON'),
+    VIRTUAL_COACH_JOB_AID_ICON: () => React.createElement('span', null, 'VIRTUAL_COACH_JOB_AID_ICON'),
+  };
+});
 
 import { useTrainingCard } from '../../../almLib/hooks/catalog/useTrainingCard';
 import { useJobAids } from '../../../almLib/hooks/useJobAids';
@@ -198,6 +220,12 @@ describe('PrimeTrainingCardV2', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+
+    const translationService = require('../../../almLib/utils/translationService');
+    translationService.GetTranslation.mockImplementation((key: string) => key);
+    translationService.GetTranslationReplaced.mockImplementation((key: string) => key);
+    translationService.GetTranslationsReplaced.mockImplementation((key: string) => key);
+    translationService.ReplaceAccountTerminology.mockImplementation((text: string) => text);
 
     // Default mock implementations
     mockUseTrainingCard.mockReturnValue({
@@ -275,6 +303,37 @@ describe('PrimeTrainingCardV2', () => {
 
       // Component should render
       expect(screen.getByText('Test Course')).toBeInTheDocument();
+    });
+    
+    it('should render Virtual Coach Icon', () => {
+      mockUseTrainingCard.mockReturnValue({
+        format: 'Ai Coach',
+        type: 'jobAid',
+        skillNames: 'JavaScript',
+        name: 'Test Course',
+        description: 'Test Description',
+        cardBgStyle: {},
+        enrollment: {
+          progressPercent: 100,
+          state: 'COMPLETED',
+          loInstance: {},
+        },
+        overview: 'Overview',
+      });
+
+      const account = {
+        ...mockAccount,
+        templatesConfig: JSON.stringify({
+          loCardConfig: { showFormatInfo: true },
+        }),
+      };
+
+      renderWithIntl(<PrimeTrainingCardV2 {...defaultProps} account={account} />);
+
+      const formatLabel = screen.queryByText('alm.training.jobAid');
+      const formatIcon = screen.queryByText('VIRTUAL_COACH_JOB_AID_ICON');
+      expect(formatLabel).toBeInTheDocument();
+      expect(formatIcon).toBeInTheDocument();
     });
   });
 

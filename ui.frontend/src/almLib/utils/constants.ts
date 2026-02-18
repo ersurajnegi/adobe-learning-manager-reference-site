@@ -26,6 +26,7 @@ export const PREWORK = 'Pre Work';
 export const TESTOUT = 'Test Out';
 export const CONTENT = 'Content';
 export const JOBAID = 'jobAid';
+export const AI_COACH = 'Ai Coach';
 
 export const REQUIRED_ERROR_MESSAGE = 'Is required';
 export const PREVIEW = 'PREVIEW';

@@ -118,6 +118,8 @@ jest.mock('../../../almLib/utils/constants', () => ({
   COURSE: 'course',
   ENGLISH_LOCALE: 'en-US',
   LEARNING_PROGRAM: 'learningProgram',
+  JOBAID: 'jobAid',
+  AI_COACH: 'Ai Coach',
 }));
 
 jest.mock('../../../almLib/utils/playback-utils', () => ({
@@ -217,6 +219,22 @@ describe('useTrainingCard', () => {
       expect(result.current.id).toBe('training-123');
       expect(result.current.format).toBe('self-paced');
       expect(result.current.type).toBe('course');
+      expect(result.current.state).toBe('Active');
+    });
+
+    it('should extract training properties for Virtual Coach', () => {
+      let result: any;
+      act(() => {
+        result = renderHook(() => useTrainingCard({
+          ...mockTraining,
+          loType: 'jobAid',
+          loSubType: 'Ai Coach'
+        })).result;
+      });
+
+      expect(result.current.id).toBe('training-123');
+      expect(result.current.format).toBe('Ai Coach');
+      expect(result.current.type).toBe('jobAid');
       expect(result.current.state).toBe('Active');
     });
 

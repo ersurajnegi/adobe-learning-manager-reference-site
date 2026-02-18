@@ -203,11 +203,11 @@ export function GetPlayerURl(
     //do nothing, hostname=hostname
   }
   parsedHostName = parsedHostName || hostName;
-  const playerEndPoint = '/app/player?';
+  const playerEndPoint = 'http://localhost:8080/?';
   const key = `lo_id=${trainingId}`;
   //to-do handle preview/guest
   const insideApp = isLoadedInsideApp();
-  let url = `${hostName}${playerEndPoint}${key}&hostname=${parsedHostName}&trapfocus=true&is_native=true${insideApp ? '&isInsideApp=true' : ''}&reset_attempt=${isResetRequired}`;
+  let url = `${playerEndPoint}${key}&hostname=${parsedHostName}&trapfocus=true&is_native=true${insideApp ? '&isInsideApp=true' : ''}&reset_attempt=${isResetRequired}`;
   if (moduleId) {
     url = `${url}&module_id=${moduleId}`;
   }

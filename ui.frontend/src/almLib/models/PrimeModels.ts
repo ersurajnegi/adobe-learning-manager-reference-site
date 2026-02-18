@@ -429,6 +429,7 @@ export interface PrimeLearningObject {
   isSubLoOrderEnforced: boolean;
   loFormat: string;
   loType: string;
+  loSubType: string;
   moduleResetEnabled: boolean;
   multienrollmentEnabled: boolean;
   rootCertificationId: string;

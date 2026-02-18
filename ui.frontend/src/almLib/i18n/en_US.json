@@ -1306,5 +1306,6 @@
   "alm.header.signUp": "Sign Up",
   "alm.menu.items.more": "More",
   "alm.nativeApp.networkAvailable": "Network Available",
-  "alm.nativeApp.goBackOnlineMessage": "Go Back Online?"
+  "alm.nativeApp.goBackOnlineMessage": "Go Back Online?",
+  "alm.sidebar.downloads": "Downloads"
 }

@@ -1304,5 +1304,7 @@
   "alm.text.accessLimitInfoFormatted": "You can start this ||MODULE|| only between <strong>${startDate} . ${startTime}</strong> to <strong>${endDate} . ${endTime}</strong> ${timezone}",
   "alm.header.search": "Search",
   "alm.header.signUp": "Sign Up",
-  "alm.menu.items.more": "More"
+  "alm.menu.items.more": "More",
+  "alm.nativeApp.networkAvailable": "Network Available",
+  "alm.nativeApp.goBackOnlineMessage": "Go Back Online?"
 }

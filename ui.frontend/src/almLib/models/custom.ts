@@ -70,6 +70,7 @@ export interface ESPrimeLearningObject {
   publishDate: string;
   ratingsCount: number;
   description: string;
+  briefDescription: string;
   tags: string[];
   loInstances: ESPrimeLearningObjectInstance[];
   thumbnailImageUrl: string;

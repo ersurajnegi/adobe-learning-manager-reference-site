@@ -43,12 +43,12 @@ const PrimeCatalogFiltersMobile: React.FC<any> = (props: any) => {
 
   const cancelButtonAction = () => {
     resetFilters(initialFilters);
-    closeDialog(currentOpenDialogId || '');
+    closeDialog('alm-filters-dialog');
   };
 
   const applyButtonAction = () => {
     updateFilterList();
-    closeDialog(currentOpenDialogId || '');
+    closeDialog('alm-filters-dialog');
   };
 
   useEffect(() => {

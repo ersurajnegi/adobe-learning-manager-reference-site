@@ -1,10 +1,12 @@
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useMemo, useState, ReactNode } from 'react';
 
 // Define the shape of the context
 interface DialogContextType {
   isOpen: (id: string) => boolean;
   openDialog: (id: string) => void;
   closeDialog: (id: string) => void;
+  closeAllDialogs: () => void;
+  openedDialogIds: string[];
   currentOpenDialogId: string;
 }
 
@@ -34,8 +36,33 @@ export const DialogProvider: React.FC<DialogProviderProps> = ({ children }) => {
     }
   };
 
+  const closeAllDialogs = () => {
+    setOpenDialogs(prev => {
+      const next = { ...prev };
+      Object.keys(next).forEach(id => {
+        next[id] = false;
+      });
+      return next;
+    });
+    setCurrentOpenDialogId('');
+  };
+
+  const openedDialogIds = useMemo(
+    () => Object.keys(openDialogs).filter(id => openDialogs[id]),
+    [openDialogs]
+  );
+
   return (
-    <DialogContext.Provider value={{ isOpen, openDialog, closeDialog, currentOpenDialogId }}>
+    <DialogContext.Provider
+      value={{
+        isOpen,
+        openDialog,
+        closeDialog,
+        closeAllDialogs,
+        openedDialogIds,
+        currentOpenDialogId,
+      }}
+    >
       {children}
     </DialogContext.Provider>
   );

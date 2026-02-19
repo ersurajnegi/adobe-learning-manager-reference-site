@@ -94,7 +94,7 @@ export const useTrainingCard = (training: PrimeLearningObject) => {
   }, [skillNames, skills]);
 
   const computedLOFormat = useMemo(() => {
-    if (type === JOBAID && subType.toLowerCase() === AI_COACH.toLowerCase()) {
+    if (type === JOBAID && subType && subType.toLowerCase() === AI_COACH.toLowerCase()) {
       return AI_COACH;
     }
     return format;

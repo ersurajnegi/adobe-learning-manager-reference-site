@@ -2655,26 +2655,20 @@ const PrimeTrainingPageMetaData: React.FC<{
         resources.push(...getAllJobAidsInTraining(lo));
       });
     }
-
-    const jobAidToShow = (jobAidsForLo: PrimeJobAidTrainingMap[], preferredLocale: string) => {
-      const asUnderscore = preferredLocale.replace(/-/g, '_');
-      const asDash = preferredLocale.replace(/_/g, '-');
-      const byPreferred = jobAidsForLo.find(
-        jobAid => jobAid.resource.locale === asUnderscore || jobAid.resource.locale === asDash
-      );
-      if (byPreferred) return byPreferred;
-      const byEnglish = jobAidsForLo.find(jobAid => jobAid.resource.locale === ENGLISH_LOCALE);
-      return byEnglish ?? jobAidsForLo[0];
-    };
-
-    const jobAidIds = [...new Set(resources.map(jobAid => jobAid.item.id))];
-    return jobAidIds.map(loId => {
-      const jobAidsForLo = resources.filter(jobAid => jobAid.item.id === loId);
-      return jobAidToShow(jobAidsForLo, contentLocale);
+    const uniqueResources = Array.from(new Map(resources.map(r => [r.resource.id, r])).values());
+    const byItemId = new Map<string, PrimeJobAidTrainingMap[]>();
+    uniqueResources.forEach(r => {
+      const id = r.item.id;
+      if (!byItemId.has(id)) byItemId.set(id, []);
+      byItemId.get(id)!.push(r);
+    });
+    return Array.from(byItemId.values()).map(jobAidsForLo => {
+      const withLocale = jobAidsForLo.map(ja => ({ ...ja, locale: ja.resource.locale }));
+      return getPreferredLocalizedMetadata(withLocale, contentLocale);
     });
   }, [training.supplementaryLOs, contentLocale]);
   const showJobAidsForLO = () => {
-    return (
+    return (  
       showJobAids && (
         <div className={styles.paddingSeperator}>
           <div className={styles.headerContainer}>

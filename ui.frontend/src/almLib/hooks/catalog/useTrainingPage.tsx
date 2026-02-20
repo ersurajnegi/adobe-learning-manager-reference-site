@@ -793,7 +793,7 @@ export const useTrainingPage = (
       try {
         await RestAdapter.ajax({
           url: `${baseApiUrl}learningObjects/${loId}/resources/${loResourceId.id}/note/${note.id}`,
-          method: 'PATCH',
+          method: 'PATCH',  
           body: JSON.stringify(body),
           headers: headers,
         });

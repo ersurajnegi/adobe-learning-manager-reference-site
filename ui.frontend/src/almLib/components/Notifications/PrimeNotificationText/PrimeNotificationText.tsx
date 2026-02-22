@@ -124,22 +124,23 @@ const PrimeNotificationText: React.FC<{
   }
 
   const formattedNotificationText = (strType: string, loStr: string) => {
-    // Date Time formatting for session reminder channels
     if (dateTimeStr.includes(strType) && loReminderChannels.includes(notif.channel)) {
       return modifyTimeForSessionReminderNotif(notif.modelIds[1], locale);
     }
     return dateTimeStr.includes(strType) && !loReminderChannels.includes(notif.channel) ? (
       modifyTimeDDMMYY(loStr, locale)
     ) : (
-      <span
-        role="link"
-        className={getLearningObjClass(strType)}
-        onClick={() => {
+      <a
+        href="#"
+        tabIndex={0}
+        className={`${styles.notifLink} ${getLearningObjClass(strType)}`}
+        onClick={(e: React.MouseEvent) => {
+          e.preventDefault();
           clickHandler(notif);
         }}
       >
         {loStr}
-      </span>
+      </a>
     );
   };
 

@@ -17,17 +17,12 @@ import {
   canShowLevelsForProducts,
   canShowLevelsForRoles,
 } from '../../../utils/filters';
-import {
-  getALMObject,
-  getQueryParamsFromUrl,
-  isBookmarksEnabled,
-  updateURLParams,
-} from '../../../utils/global';
+import { getALMObject, getQueryParamsFromUrl } from '../../../utils/global';
 import { canShowPriceFilter } from '../../../utils/price';
 import { GetTranslation } from '../../../utils/translationService';
 import { ALMLoader } from '../../Common/ALMLoader';
 import styles from './PrimeCatalogFilters.module.css';
-import { clearAllFilters, clearLevelsFilter, updateShowFilterLists } from '../../../store';
+import { clearLevelsFilter, updateShowFilterLists } from '../../../store';
 import { useDispatch } from 'react-redux';
 import { FILTER, LEVELS, SEARCHED_FILTER_TYPES } from '../../../utils/constants';
 import { CATALOG_FILTERS_LOADER } from '../../../utils/inline_svg';
@@ -54,6 +49,7 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
     updatePriceRangeFilter,
     account,
     resetFilterList,
+    resetFilters,
     areFiltersLoading,
     searchFilters,
     clearFilterSearch,
@@ -135,26 +131,6 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
       });
       return data;
     });
-  };
-
-  const resetFilters = (filtersToExclude?: any) => {
-    // If bookmarks is enabled, reset filters and remove bookmarks from URL
-    if (isBookmarksEnabled()) {
-      updateURLParams({ bookmarks: '' });
-    }
-    Object.keys(filterState).forEach((filterType: string) => {
-      if (filterState[filterType]) {
-        resetFilterList(filterType);
-      }
-    });
-    if (deviceContext.isDesktop) {
-      dispatch(clearAllFilters());
-    }
-    if (filtersToExclude && filtersToExclude.length > 0) {
-      filtersToExclude.forEach((filter: any) => {
-        updateFilters(filter);
-      });
-    }
   };
 
   const showClearFiltersButton = () => {

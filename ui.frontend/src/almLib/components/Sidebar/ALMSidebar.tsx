@@ -75,6 +75,8 @@ const ALMSidebar = ({ menuItems, showIcons = true, className = '' }: ALMSidebarP
     const rect = e.currentTarget.getBoundingClientRect();
     setSubmenuTop(rect.top + rect.height / 3);
     setHoveredSubmenu(itemId);
+    const submenuEl = document.getElementById(`submenu-${itemId}`);
+    if (submenuEl) submenuEl.scrollTop = 0;
   };
 
   const handleSubmenuMouseLeave = () => {
@@ -135,7 +137,7 @@ const ALMSidebar = ({ menuItems, showIcons = true, className = '' }: ALMSidebarP
       <ul
         id={`submenu-${item.id}`}
         className={`${styles.submenu} ${isVisible ? styles.submenuVisible : ''}`}
-        style={{ top: submenuTop }}
+        style={{ top: submenuTop, maxHeight: `calc(100vh - ${submenuTop + 16}px)` }}
         role="menu"
         aria-labelledby={`submenu-heading-${item.id}`}
         onMouseEnter={() => setHoveredSubmenu(item.id)}

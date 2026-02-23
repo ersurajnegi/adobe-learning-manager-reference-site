@@ -173,6 +173,10 @@
   height: 20px;
 }
 
+.moreIcon path {
+  fill: var(--nav-vertical-icon-fill-color) !important;
+}
+
 .moreDropdown {
   position: fixed;
   min-width: 200px;

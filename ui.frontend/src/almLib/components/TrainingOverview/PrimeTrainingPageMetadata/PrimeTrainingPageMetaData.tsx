@@ -116,7 +116,7 @@ import {
   redirectToLoginAndAbort,
   sendEvent,
   updateURLParams,
-  isAccAltCompletionEnabled
+  isAccAltCompletionEnabled,
 } from '../../../utils/global';
 import {
   useCanShowRating,
@@ -407,7 +407,6 @@ const PrimeTrainingPageMetaData: React.FC<{
       document.removeEventListener(PrimeEvent.PLAYER_CLOSE, handlePlayerClose);
     };
   }, []);
-
 
   const handlePlayerClose = async (event: any) => {
     const actionButton = document.getElementById(actionButtonId);
@@ -812,7 +811,10 @@ const PrimeTrainingPageMetaData: React.FC<{
     });
   };
 
-  const { hasPrerequisites, trainingType } = doesFirstTrainingHavePrerequisites(training, user?.account);
+  const { hasPrerequisites, trainingType } = doesFirstTrainingHavePrerequisites(
+    training,
+    user?.account
+  );
 
   const enrollmentClickHandler = async (launchPlayer = true) => {
     try {
@@ -2649,15 +2651,26 @@ const PrimeTrainingPageMetaData: React.FC<{
       resources.push(...getAllJobAidsInTraining(training));
     } else if (isLP) {
       resources.push(...getAllJobAidsInTraining(training));
-      training.subLOs.forEach(lo => {
+      training.subLOs?.forEach(lo => {
         resources.push(...getAllJobAidsInTraining(lo));
       });
     }
     const uniqueResources = Array.from(new Map(resources.map(r => [r.resource.id, r])).values());
-    return uniqueResources.filter(r => r.resource.locale === contentLocale);
+    const byItemId = new Map<string, PrimeJobAidTrainingMap[]>();
+    uniqueResources.forEach(r => {
+      const id = r.item.id;
+      if (!byItemId.has(id)) {
+        byItemId.set(id, []);
+      }
+      byItemId.get(id)!.push(r);
+    });
+    return Array.from(byItemId.values()).map(jobAidsForLo => {
+      const withLocale = jobAidsForLo.map(ja => ({ ...ja, locale: ja.resource.locale }));
+      return getPreferredLocalizedMetadata(withLocale, contentLocale);
+    });
   }, [training.supplementaryLOs, contentLocale]);
   const showJobAidsForLO = () => {
-    return (
+    return (  
       showJobAids && (
         <div className={styles.paddingSeperator}>
           <div className={styles.headerContainer}>

@@ -83,6 +83,11 @@ const ALMNavMenu = ({
   const [submenuOpen, setSubmenuOpen] = useState<string | null>(null);
   const [dropdownPosition, setDropdownPosition] = useState({ top: 0, left: 0 });
   const [submenuOpenLeft, setSubmenuOpenLeft] = useState(false);
+  const [nestedSubmenuPosition, setNestedSubmenuPosition] = useState<{
+    top: number;
+    left: number;
+  } | null>(null);
+
   useEffect(() => {
     const calculateVisibleItems = () => {
       if (!menuItems?.length) {
@@ -292,7 +297,9 @@ const ALMNavMenu = ({
           aria-haspopup={hasSubmenu ? MENU : undefined}
         >
           {showIcons && item.iconName && (
-            <span className={styles.iconContainer}>{renderIcon(item.iconName, isActive && !hasSubmenu)}</span>
+            <span className={styles.iconContainer}>
+              {renderIcon(item.iconName, isActive && !hasSubmenu)}
+            </span>
           )}
           <span className={styles.navText}>{item.label}</span>
           {hasSubmenu && (
@@ -303,7 +310,9 @@ const ALMNavMenu = ({
         </button>
 
         {hasSubmenu && isSubmenuVisible && (
-          <div className={`${styles.submenuDropdown} ${submenuOpenLeft ? styles.submenuDropdownLeft : ''}`}>
+          <div
+            className={`${styles.submenuDropdown} ${submenuOpenLeft ? styles.submenuDropdownLeft : ''}`}
+          >
             {item.subItems?.map(subItem => (
               <button
                 key={subItem.id}
@@ -401,12 +410,24 @@ const ALMNavMenu = ({
               const hasSubmenu = item.isSubmenu && item.subItems?.length;
               const isSubmenuVisible = submenuOpen === item.id;
 
+              const handleSubmenuEnter = (e: React.MouseEvent<HTMLDivElement>) => {
+                if (!hasSubmenu) {
+                  setSubmenuOpen(null);
+                  return;
+                }
+                const rect = e.currentTarget.getBoundingClientRect();
+                const submenuWidth = 200;
+                const wouldOverflowRight = rect.right + submenuWidth > window.innerWidth;
+                const left = wouldOverflowRight ? rect.left - submenuWidth : rect.right - 2;
+                setNestedSubmenuPosition({ top: rect.top, left });
+                setSubmenuOpen(item.id);
+              };
+
               return (
                 <div
                   key={item.id}
                   className={styles.dropdownItemWrapper}
-                  onMouseEnter={hasSubmenu ? () => setSubmenuOpen(item.id) : undefined}
-                  onMouseLeave={hasSubmenu ? () => setSubmenuOpen(null) : undefined}
+                  onMouseEnter={handleSubmenuEnter}
                 >
                   <button
                     className={`${styles.dropdownItem} ${isActive ? styles.dropdownItemSelected : ''}`}
@@ -430,8 +451,16 @@ const ALMNavMenu = ({
                     )}
                   </button>
 
-                  {hasSubmenu && isSubmenuVisible && (
-                    <div className={styles.nestedSubmenu}>
+                  {hasSubmenu && isSubmenuVisible && nestedSubmenuPosition && (
+                    <div
+                      className={styles.nestedSubmenu}
+                      style={{
+                        position: 'fixed',
+                        top: nestedSubmenuPosition.top,
+                        left: nestedSubmenuPosition.left,
+                        zIndex: 10001,
+                      }}
+                    >
                       {item.subItems?.map(subItem => (
                         <button
                           key={subItem.id}

@@ -2659,7 +2659,9 @@ const PrimeTrainingPageMetaData: React.FC<{
     const byItemId = new Map<string, PrimeJobAidTrainingMap[]>();
     uniqueResources.forEach(r => {
       const id = r.item.id;
-      if (!byItemId.has(id)) byItemId.set(id, []);
+      if (!byItemId.has(id)) {
+        byItemId.set(id, []);
+      }
       byItemId.get(id)!.push(r);
     });
     return Array.from(byItemId.values()).map(jobAidsForLo => {

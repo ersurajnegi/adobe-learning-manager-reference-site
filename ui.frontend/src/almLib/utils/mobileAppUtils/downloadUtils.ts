@@ -191,7 +191,7 @@ export function generateResourceLinkForVideo(
     JOBAID: 'jobaid',
     ANNOUNCEMENT: 'announcement',
   };
-  const hostName = getALMConfig().almBaseURL;
+  let hostName = getALMConfig().primeApiURL;
   const assetId = lo.loType === LO_TYPES.JOB_AID ? lo.id : resource.id?.toString() || '';
   const assetType = lo.loType === LO_TYPES.JOB_AID ? ContentType.JOBAID : ContentType.RESOURCE;
   const videoId = resource.location;

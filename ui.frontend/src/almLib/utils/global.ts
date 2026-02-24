@@ -63,6 +63,7 @@ export interface PrimeTheme {
   homePageBackgroundColor?: string;
   homePageBackgroundImage?: string;
   fonts?: ExternalFont;
+  cssUrl?:string;
 }
 
 export interface ExternalFont {

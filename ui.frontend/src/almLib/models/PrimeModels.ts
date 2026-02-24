@@ -851,6 +851,7 @@ export interface PrimeResource {
   hasQuiz: boolean;
   hasToc: boolean;
   instructorNames: string[];
+  internalResourceId: string;
   isExternalUrl: boolean;
   isDefault: boolean;
   locale: string;

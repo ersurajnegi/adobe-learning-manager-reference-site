@@ -198,7 +198,7 @@ export function generateResourceLinkForVideo(
     : resource.internalResourceId?.toString() || ''
   const assetType = lo.loType === LO_TYPES.JOB_AID ? ContentType.JOBAID : ContentType.RESOURCE;
   const videoId = resource.location;
-  const videoUrl = `${hostName}/${PLAYER_API_CONSTS.CONTENT_URL_VIDEO}`
+  const videoUrl = `${hostName}${PLAYER_API_CONSTS.CONTENT_URL_VIDEO}`
     .replace('{videoId}', videoId)
     .replace('{assetId}', assetId)
     .replace('{assetType}', assetType);

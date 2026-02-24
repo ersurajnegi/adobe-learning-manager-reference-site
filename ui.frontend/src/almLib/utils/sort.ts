@@ -55,6 +55,17 @@ const sortConfigs: SortConfig = {
   },
 };
 
+const guestSortConfigs: SortConfig = {
+  catalog: {
+    options: [SORT_A_TO_Z_PARAM, SORT_Z_TO_A_PARAM, SORT_RECENTLY_PUBLISHED_PARAM],
+    defaultOption: SORT_RECENTLY_PUBLISHED_PARAM,
+  },
+  search: {
+    options: [SORT_A_TO_Z_PARAM, SORT_Z_TO_A_PARAM, SORT_RECENTLY_PUBLISHED_PARAM, SORT_RELEVANCE_PARAM],
+    defaultOption: SORT_RELEVANCE_PARAM,
+  }
+};
+
 //To check - make it work without passing the getTranslation function
 export const allSortOptions = (GetTranslation: Function) => {
   return [
@@ -98,7 +109,8 @@ export const getAvailableSortOptions = (account: PrimeAccount, GetTranslation: F
   if (isMyLearning) {
     ({ options: sortType, defaultOption } = sortConfigs.myLearning);
   } else if (isGuest) {
-    ({ options: sortType, defaultOption } = sortConfigs.default);
+    const searchOrCatalog = getSearchOrCatalog();
+    ({ options: sortType, defaultOption } = guestSortConfigs[searchOrCatalog]);
   } else {
     const searchOrCatalog = getSearchOrCatalog();
     ({ options: sortType, defaultOption } = sortConfigs[searchOrCatalog]);

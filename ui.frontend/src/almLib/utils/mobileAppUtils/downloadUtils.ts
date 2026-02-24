@@ -73,7 +73,7 @@ export const SupplementaryLOUrl = `{hostName}/primeapi/v2/learningObjects?page%5
   LO_DOWNLOAD_INCLUDES.LEARNING_OBJECT_INCLUDES
 )}`;
 
-export const bcAPIUrl = `{hostName}/bcproxy/formal/video/{videoId}/metadata?asset_id={assetId}&asset_type={assetType}`;
+export const bcAPIUrl = `{hostName}/primeapi/v2/bcproxy/formal/video/{videoId}/metadata?asset_id={assetId}&asset_type={assetType}`;
 
 export const otherUrls = [
   `{hostName}/primeapi/v2/data?filter.skillName=true`,

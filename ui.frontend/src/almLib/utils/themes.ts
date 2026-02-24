@@ -178,6 +178,7 @@ export function InitThemeData(themeDataStr: string, themeDataOverrides: IThemeDa
   }
   theme = {
     name: themeData.name,
+    cssUrl: themeData.url,
     tileColors,
     primaryColor,
     secondaryColor,

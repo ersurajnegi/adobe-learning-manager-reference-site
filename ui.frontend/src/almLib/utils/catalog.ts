@@ -362,10 +362,13 @@ export function getFiltersObjectForESApi(filterState: CatalogFilterState, prlCri
   return filters;
 }
 
-const SORT_FIELD_MAP: Record<string, string> = {
+const ES_SORT_FIELD_MAP: Record<string, string> = {
+  relevance: '_score',
   date: 'publishDate',
   name: 'name',
 };
+
+const ES_DESCENDING_FIELDS = new Set(['_score']);
 
 export function getRequestObjectForESApi(
   filterState: CatalogFilterState,
@@ -378,7 +381,7 @@ export function getRequestObjectForESApi(
   const isDescending = sort.startsWith('-');
   const baseSortKey = isDescending ? sort.slice(1) : sort;
 
-  let sortName = SORT_FIELD_MAP[baseSortKey] ?? baseSortKey;
+  let sortName = ES_SORT_FIELD_MAP[baseSortKey] ?? baseSortKey;
 
   // Handle locale-specific name sorting for public ES
   if (sortName === 'name') {
@@ -386,7 +389,7 @@ export function getRequestObjectForESApi(
     sortName = `name_${localePrefix}`;
   }
 
-  const sortOrder = (isDescending ? 'desc' : 'asc')
+  const sortOrder = (isDescending || ES_DESCENDING_FIELDS.has(sortName)) ? 'desc' : 'asc';
 
   const requestObject = {
     query: searchText,

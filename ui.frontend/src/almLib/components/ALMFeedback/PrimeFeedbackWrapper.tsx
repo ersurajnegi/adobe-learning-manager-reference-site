@@ -238,18 +238,19 @@ const PrimeFeedbackWrapper: React.FC<{
       notificationsReceived.current = true;
     }
     
-    // Only send L1_FEEDBACK_LAUNCHED if there are notifications that need feedback
-    // If no notifications need feedback, send L1_FEEDBACK_CLOSED to re-enable navigation controls
+    // Only close immediately when API confirmed all notifications exist but all have actionTaken=true
+    // (user already gave feedback). Otherwise retry - notification may be delayed after completion.
     if (loNotificationMap.current.size > 0) {
       SendMessageToParent({ type: PrimeEvent.L1_FEEDBACK_LAUNCHED }, GetPrimeEmitEventLinks());
-    } else {
-      // No notifications need feedback, re-enable navigation controls immediately
+    } else if (allNotificationsReceived) {
+      // API returned all notifications but all have actionTaken=true - close gracefully
       setGeneratingFeedback(false);
       showBody();
       sendEvent(PrimeEvent.ALM_ENABLE_NAV_CONTROLS);
       closeFeedbackPopUp();
       return;
     }
+    // loNotificationMap.size === 0 and allNotificationsReceived === false: notification pending, continue to retry loop
     
     console.log('Setting interval for LO');
 
@@ -265,6 +266,7 @@ const PrimeFeedbackWrapper: React.FC<{
         console.log('Max retries done interval for LO');
         numRetries.current = 0;
         if (loNotificationMap.current.size > 0) {
+          SendMessageToParent({ type: PrimeEvent.L1_FEEDBACK_LAUNCHED }, GetPrimeEmitEventLinks());
           setLaunchFeedbackDialog(true);
           return;
         }
@@ -283,7 +285,16 @@ const PrimeFeedbackWrapper: React.FC<{
         if (allNotificationsReceived || loNotificationMap.current.size >= 10) {
           clearInterval(interval);
           setGeneratingFeedback(false);
-          setLaunchFeedbackDialog(true);
+          if (loNotificationMap.current.size > 0) {
+            SendMessageToParent({ type: PrimeEvent.L1_FEEDBACK_LAUNCHED }, GetPrimeEmitEventLinks());
+            setLaunchFeedbackDialog(true);
+          } else {
+            // All notifications have actionTaken=true after retries
+            showBody();
+            sendEvent(PrimeEvent.ALM_ENABLE_NAV_CONTROLS);
+            SendMessageToParent({ type: PrimeEvent.L1_FEEDBACK_CLOSED }, GetPrimeEmitEventLinks());
+            closeFeedbackPopUp();
+          }
           return;
         }
       }

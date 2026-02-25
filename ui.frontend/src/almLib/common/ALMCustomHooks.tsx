@@ -288,7 +288,18 @@ class ALMCustomHooks implements ICustomHooks {
       params,
     });
 
-    const parsedResponse = JsonApiParse(response);
+    const rawResponse = typeof response === 'string' ? JSON.parse(response) : response;
+
+    if (Array.isArray(rawResponse.data)) {
+      rawResponse.data.forEach((item: any) => {
+        const pageId = item?.relationships?.pages?.data?.[0]?.id;
+        if (pageId && item.attributes) {
+          item.attributes.pageId = pageId;
+        }
+      });
+    }
+
+    const parsedResponse = JsonApiParse(rawResponse);
 
     if (widgetContainsSourceIds) {
       const items =

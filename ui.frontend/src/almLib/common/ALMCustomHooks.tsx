@@ -290,12 +290,11 @@ class ALMCustomHooks implements ICustomHooks {
 
     const rawResponse = typeof response === 'string' ? JSON.parse(response) : response;
 
-    const pageIdMap = new Map<string, string>();
     if (Array.isArray(rawResponse.data)) {
       rawResponse.data.forEach((item: any) => {
         const pageId = item?.relationships?.pages?.data?.[0]?.id;
-        if (pageId) {
-          pageIdMap.set(item.id, pageId);
+        if (pageId && item.attributes) {
+          item.attributes.pageId = pageId;
         }
       });
     }
@@ -328,18 +327,6 @@ class ALMCustomHooks implements ICustomHooks {
       parsedResponse.recommendationProductList ||
       parsedResponse.catalogList ||
       [];
-
-    if (pageIdMap.size > 0) {
-      categories.forEach((item: any) => {
-        const pageId = pageIdMap.get(item.id);
-        if (pageId) {
-          const dataObj = item.__storedataobj;
-          if (dataObj?.attributes) {
-            dataObj.attributes.pageId = pageId;
-          }
-        }
-      });
-    }
 
     return {
       categories,

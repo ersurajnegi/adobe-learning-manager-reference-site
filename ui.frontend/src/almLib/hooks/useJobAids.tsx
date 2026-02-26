@@ -23,7 +23,7 @@ import { AlertType } from '../common/Alert/AlertDialog';
 import { LaunchPlayer } from '../utils/playback-utils';
 import { getWidgetConfig, updateURLParams } from '../utils/global';
 import { CalculateIfTablet } from '../utils/widgets/utils';
-import { ENGLISH_LOCALE, JOB_AID_ID, UPDATE_LO_ERROR } from '../utils/constants';
+import { JOB_AID_ID, UPDATE_LO_ERROR } from '../utils/constants';
 import { fetchJobAidResource, getTraining } from '../utils/lo-utils';
 import { openJobAid } from '../components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper';
 import { DEFUALT_LO_INCLUDE } from '../common/ALMCustomHooks';
@@ -37,7 +37,7 @@ export const useJobAids = (
   removeTrainingFromListById?: Function
 ) => {
   const { user } = useUserContext() || {};
-  const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
+  const contentLocale = user?.contentLocale;
   const { formatMessage } = useIntl();
   //on click, if not enrolled show popup alert
   const [isEnrolled, setIsEnrolled] = useState(() => {

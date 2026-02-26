@@ -45,7 +45,7 @@ import {
 import { checkIfCompletionDeadlineNotPassed } from './instance';
 import { JsonApiParse } from './jsonAPIAdapter';
 import { RestAdapter } from './restAdapter';
-import { getBrowserLocale } from './translationService';
+import { getBrowserLocale, getPreferredLocalizedMetadata } from './translationService';
 
 const PRIME_CATALOG_FILTER = 'PRIME_CATALOG_FILTER';
 
@@ -59,9 +59,10 @@ export function isJobaidContentTypeUrl(training: PrimeLearningObject): boolean {
   return contentType === 'OTHER' ? true : false;
 }
 
-export function getJobaidUrl(training: PrimeLearningObject): string {
-  return training.instances[0]?.loResources?.[0]?.resources?.[0]?.location;
+export function getJobaidUrl(training: PrimeLearningObject, contentLocale: string = ENGLISH_LOCALE): string {
+  return getPreferredLocalizedMetadata(training.instances[0].loResources[0].resources, contentLocale).location;
 }
+
 
 export function getActiveInstances(training: PrimeLearningObject): PrimeLearningObjectInstance[] {
   // Instances which are active and have not passed the completion deadline

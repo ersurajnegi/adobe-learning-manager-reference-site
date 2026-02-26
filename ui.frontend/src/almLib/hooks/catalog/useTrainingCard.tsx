@@ -137,7 +137,7 @@ export const useTrainingCard = (training: PrimeLearningObject) => {
         //if user logged in, then enroll if not already enrolled.
         //need to enroll silently here and then do the following
         if (isJobaidContentTypeUrl(training)) {
-          window.open(getJobaidUrl(training), '_blank');
+          window.open(getJobaidUrl(training, contentLocale), '_blank');
         } else {
           LaunchPlayer({ trainingId: training.id, lo: training });
         }

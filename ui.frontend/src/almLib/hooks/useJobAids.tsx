@@ -27,6 +27,7 @@ import { JOB_AID_ID, UPDATE_LO_ERROR } from '../utils/constants';
 import { fetchJobAidResource, getTraining } from '../utils/lo-utils';
 import { openJobAid } from '../components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper';
 import { DEFUALT_LO_INCLUDE } from '../common/ALMCustomHooks';
+import { useUserContext } from '../contextProviders/userContextProvider';
 
 export const useJobAids = (
   training: PrimeLearningObject,
@@ -35,6 +36,8 @@ export const useJobAids = (
   unEnrollmentHandler?: Function,
   removeTrainingFromListById?: Function
 ) => {
+  const { user } = useUserContext() || {};
+  const contentLocale = user?.contentLocale;
   const { formatMessage } = useIntl();
   //on click, if not enrolled show popup alert
   const [isEnrolled, setIsEnrolled] = useState(() => {
@@ -64,7 +67,7 @@ export const useJobAids = (
   const handleJobAidClick = useCallback(
     (training: PrimeLearningObject, options?: { playerDimension?: string }) => {
       if (isJobaidContentTypeUrl(training)) {
-        window.open(getJobaidUrl(training), '_blank');
+        window.open(getJobaidUrl(training, contentLocale), '_blank');
       } else {
         const playerDimension =
           options?.playerDimension ??
@@ -72,7 +75,7 @@ export const useJobAids = (
         LaunchPlayer({ trainingId: training.id, playerDimension, lo: training });
       }
     },
-    []
+    [contentLocale]
   );
   const unenroll = () => {
     handleUnenrollment(training?.enrollment?.id);

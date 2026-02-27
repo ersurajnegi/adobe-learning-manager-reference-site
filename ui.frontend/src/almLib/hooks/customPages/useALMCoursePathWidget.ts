@@ -23,7 +23,7 @@ import {
   WidgetTrainingFilters,
 } from '../../models';
 
-import { getALMConfig } from '../../utils/global';
+import { getALMAccount, getALMConfig } from '../../utils/global';
 import { IRestAdapterAjaxOptions, QueryParams, RestAdapter } from '../../utils/restAdapter';
 import { enrollTraining, getTraining } from '../../utils/lo-utils';
 import { GetTranslation } from '../../utils/translationService';
@@ -38,6 +38,9 @@ import {
   SORT_MOST_RECOMMENDED_PARAM,
   SORT_A_TO_Z_PARAM,
   WIDGET_SOURCE,
+  SELF_ENROLL,
+  CPENEW,
+  LO_TYPES,
 } from '../../utils/constants';
 import { DEFUALT_LO_INCLUDE } from '../../common/ALMCustomHooks';
 import APIServiceInstance from '../../common/APIService';
@@ -49,6 +52,8 @@ const sortMap: { [ref: string]: string } = {
 };
 const learnerStateMap: { [ref: string]: string[] } = {
   [WidgetType.MYLEARNING]: ['enrolled', 'started'],
+  [WidgetType.DISCOVERY_RECO]: ['notenrolled'],
+  [WidgetType.RECOMMENDATIONS]: ['notenrolled'],
 };
 const recommendationTypeMap: { [ref: string]: string } = {
   [WidgetType.ADMIN_RECO]: 'announcement',
@@ -148,12 +153,25 @@ export const useCoursePathWidget = (widget: Widget) => {
       case WidgetType.ADMIN_RECO:
       case WidgetType.TRENDING_RECO:
       case WidgetType.AOI_RECO:
-      case WidgetType.DISCOVERY_RECO:
         recommendationFilters.recommendationType = recommendationTypeMap[widget.widgetRef] || '';
         break;
       case WidgetType.BOOKMARKS:
         trainingFilters.bookmarks = true;
         break;
+      case WidgetType.DISCOVERY_RECO:
+      case WidgetType.RECOMMENDATIONS:
+        trainingFilters.subLOsLang = false;
+        trainingFilters.externalCertifications = false;
+        trainingFilters.enrollmentType = ['SELF_ENROLL', 'AUTO_ENROLL'];
+        trainingFilters.include = 'instances.loResources.resources';
+        const account = await getALMAccount();
+        if (account.recommendationAccountType != CPENEW || account.prlCriteria?.enabled) {
+          trainingFilters.enforcedFieldsLO = 'products,roles,extensionOverrides,effectivenessData';
+          trainingFilters.excludeIgnoredRecommendations = true;
+        } else {
+          trainingFilters.loTypes = [LO_TYPES.COURSE, LO_TYPES.LEARNING_PROGRAM, LO_TYPES.CERTIFICATION];
+          trainingFilters.include = 'instances.loResources.resources,skills.skillLevel.skill';
+        }
     }
 
     try {
@@ -169,7 +187,6 @@ export const useCoursePathWidget = (widget: Widget) => {
         case WidgetType.ADMIN_RECO:
         case WidgetType.TRENDING_RECO:
         case WidgetType.AOI_RECO:
-        case WidgetType.DISCOVERY_RECO:
           response = await APIServiceInstance.getCoursePathWidgetRecommendations(
             recommendationFilters,
             pagination
@@ -177,6 +194,8 @@ export const useCoursePathWidget = (widget: Widget) => {
           break;
         case WidgetType.BOOKMARKS:
         case WidgetType.MYLEARNING:
+        case WidgetType.DISCOVERY_RECO:
+        case WidgetType.RECOMMENDATIONS:
         case WidgetType.COURSES_AND_PATHS:
         default:
           response = await APIServiceInstance.getCoursePathWidgetTrainings(

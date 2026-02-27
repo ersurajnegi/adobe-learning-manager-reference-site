@@ -137,6 +137,13 @@ export interface WidgetTrainingFilters {
   learnerState?: string[];
   sort: string;
   bookmarks?: boolean;
+  subLOsLang?: boolean;
+  externalCertifications?: boolean;
+  enrollmentType?: string[];
+  include?: string;
+  loTypes?: string[];
+  excludeIgnoredRecommendations?: boolean;
+  enforcedFieldsLO?: string;
 }
 
 export interface WidgetRecommendationFilters {

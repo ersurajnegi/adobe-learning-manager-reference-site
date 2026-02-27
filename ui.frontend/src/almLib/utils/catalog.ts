@@ -175,6 +175,7 @@ export const getAlternateCompletionLOParams = (
     alternateCompletionMode: getCompletionMode(),
     alternateCompleteLoExclude: getExcludeValue(),
   };
+};
 // Helper to parse Learner Desktop format: ["value1","value2"] -> "value1,value2"
 const parseLearnerDesktopParam = (param: string | undefined): string => {
   if (!param) return '';

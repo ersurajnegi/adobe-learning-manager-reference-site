@@ -177,7 +177,7 @@ class ALMCustomHooks implements ICustomHooks {
   }
 
   async getCoursePathWidgetTrainings(filters: WidgetTrainingFilters, pagination: PaginationParams) {
-    const { loIds, source, sourceDetails, learnerState, bookmarks, sort } = filters;
+    const { loIds, source, sourceDetails, learnerState, bookmarks, sort, subLOsLang, externalCertifications, enrollmentType, excludeIgnoredRecommendations, enforcedFieldsLO, loTypes, include } = filters;
     const { cursor, offset, pageLimit } = pagination;
 
     const params: QueryParams = {};
@@ -209,20 +209,33 @@ class ALMCustomHooks implements ICustomHooks {
     }
 
     // Apply standard filters
-    body['filter.loTypes'] = [COURSE, LEARNING_PROGRAM, CERTIFICATION, 'jobAid'];
+    body['filter.loTypes'] = loTypes || [COURSE, LEARNING_PROGRAM, CERTIFICATION, 'jobAid'];
     body['filter.ignoreEnhancedLP'] = false;
 
     // Apply learner state filter if provided
     if (learnerState && learnerState.length > 0) {
       body['filter.learnerState'] = learnerState;
     }
+    // Apply additional filters
     if (bookmarks) {
       body['filter.bookmarks'] = bookmarks;
     }
+    if (subLOsLang !== undefined) {
+      body['filter.lang.subLOs'] = subLOsLang;
+    }
+    if (externalCertifications !== undefined) {
+      body['filter.externalCertifications'] = externalCertifications;
+    }
+    if (enrollmentType !== undefined) {
+      body['filter.enrollmentType'] = enrollmentType;
+    }
+    if (excludeIgnoredRecommendations !== undefined) {
+      body['filter.excludeIgnoredRecommendations'] = excludeIgnoredRecommendations  ;
+    }
 
     // Set up params
-    params['enforcedFields[learningObject]'] = includeParams;
-    params['include'] = DEFUALT_LO_INCLUDE;
+    params['enforcedFields[learningObject]'] = enforcedFieldsLO || includeParams;
+    params['include'] = include || DEFUALT_LO_INCLUDE;
     params['sort'] = sort;
     params['page[limit]'] = pageLimit;
 

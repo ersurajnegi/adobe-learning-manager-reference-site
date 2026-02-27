@@ -108,7 +108,8 @@ const markJobAidCompleted = async (loId: string, loResourceId: string) => {
 
 export const fetchJobAidResource = async (
   training: PrimeLearningObject,
-  shouldReturnResourceLocation: boolean = false
+  shouldReturnResourceLocation: boolean = false,
+  contentLocale: string
 ) => {
   if (!training || training.loType !== JOBAID) {
     return '';
@@ -121,7 +122,6 @@ export const fetchJobAidResource = async (
       params: params,
     });
     const parsedResponse = JsonApiParse(response);
-    const contentLocale = getALMConfig().locale;
     const loResource = parsedResponse?.learningObject?.instances[0]?.loResources?.[0];
     const resource = getPreferredLocalizedMetadata(loResource?.resources, contentLocale);
     if (resource?.contentType === OTHER) {

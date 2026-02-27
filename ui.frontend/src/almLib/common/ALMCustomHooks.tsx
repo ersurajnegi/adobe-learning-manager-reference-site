@@ -311,10 +311,9 @@ class ALMCustomHooks implements ICustomHooks {
     }
 
     const url = `${this.primeApiURL}recommendations`;
-    const response = await RestAdapter.post({
+    const response = await RestAdapter.get({
       url,
       params,
-      method: 'GET',
       headers: {
         'Content-Type': 'application/vnd.api+json;charset=UTF-8',
       },

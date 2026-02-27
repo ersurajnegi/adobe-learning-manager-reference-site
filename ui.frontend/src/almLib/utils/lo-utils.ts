@@ -122,15 +122,13 @@ export const fetchJobAidResource = async (
     });
     const parsedResponse = JsonApiParse(response);
     const contentLocale = getALMConfig().locale;
-    const loResource = getPreferredLocalizedMetadata(
-      parsedResponse?.learningObject?.instances[0]?.loResources?.[0].resources,
-      contentLocale
-    );
-    if (loResource?.contentType === OTHER) {
-      markJobAidCompleted(training.id, loResource.id);
-      return loResource.location;
+    const loResources = parsedResponse?.learningObject?.instances[0]?.loResources?.[0].resources;
+    const resource = getPreferredLocalizedMetadata(loResources, contentLocale);
+    if (resource?.contentType === OTHER) {
+      markJobAidCompleted(training.id, resource.id);
+      return resource.location;
     }
-    return shouldReturnResourceLocation ? loResource.downloadUrl : '';
+    return shouldReturnResourceLocation ? resource.downloadUrl : '';
   } catch (e) {
     console.log('Error while calling job aid ' + e);
     return '';

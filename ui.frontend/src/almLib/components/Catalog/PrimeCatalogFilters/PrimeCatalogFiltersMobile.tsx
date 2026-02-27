@@ -30,11 +30,12 @@ const PrimeCatalogFiltersMobile: React.FC<any> = (props: any) => {
     updateFilterList,
     showClearFiltersButton,
     updatePriceRangeFilter,
-    selectedFilters,
     resetFilters,
+    getSelectedFilters,
   } = props;
 
   const [initialFilters, setInitialFilters] = useState({});
+  const selectedFilters = getSelectedFilters(filterState);
 
   const resetSearchResults = async () => {
     await clearFilterSearch(FILTER.SKILL_NAME);
@@ -150,7 +151,7 @@ const PrimeCatalogFiltersMobile: React.FC<any> = (props: any) => {
           <PrimeSelectedFiltersList
             updateFilters={updateFilters}
             updatePriceRangeFilter={updatePriceRangeFilter}
-            selectedFilters={selectedFiltersForDialog}
+            selectedFilters={getSelectedFilters(filterState)}
           />
         </Flex>
       </ALMDialogHeader>

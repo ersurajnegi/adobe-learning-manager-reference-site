@@ -280,6 +280,7 @@ const PrimeCatalogContainer = (props: any) => {
           clearFilterSearch={clearFilterSearch}
           updateFilterList={updateFilterList}
           selectedFilters={getSelectedFilters(filterState)}
+          getSelectedFilters={getSelectedFilters}
         ></PrimeCatalogFilters>
       </div>
     ) : (

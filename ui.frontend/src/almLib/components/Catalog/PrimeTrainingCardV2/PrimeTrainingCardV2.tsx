@@ -63,7 +63,7 @@ import {
   JAVASCRIPT_VOID_0,
   COMPLETED,
   AI_COACH,
-  ENGLISH_LOCALE
+  ENGLISH_LOCALE,
 } from '../../../utils/constants';
 import { InvocationType, getExtension } from '../../../utils/native-extensibility';
 import {

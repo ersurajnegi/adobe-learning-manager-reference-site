@@ -169,7 +169,11 @@ export const useCoursePathWidget = (widget: Widget) => {
           trainingFilters.enforcedFieldsLO = 'products,roles,extensionOverrides,effectivenessData';
           trainingFilters.excludeIgnoredRecommendations = true;
         } else {
-          trainingFilters.loTypes = [LO_TYPES.COURSE, LO_TYPES.LEARNING_PROGRAM, LO_TYPES.CERTIFICATION];
+          trainingFilters.loTypes = [
+            LO_TYPES.COURSE,
+            LO_TYPES.LEARNING_PROGRAM,
+            LO_TYPES.CERTIFICATION,
+          ];
           trainingFilters.include = 'instances.loResources.resources,skills.skillLevel.skill';
         }
     }

@@ -177,7 +177,21 @@ class ALMCustomHooks implements ICustomHooks {
   }
 
   async getCoursePathWidgetTrainings(filters: WidgetTrainingFilters, pagination: PaginationParams) {
-    const { loIds, source, sourceDetails, learnerState, bookmarks, sort, subLOsLang, externalCertifications, enrollmentType, excludeIgnoredRecommendations, enforcedFieldsLO, loTypes, include } = filters;
+    const {
+      loIds,
+      source,
+      sourceDetails,
+      learnerState,
+      bookmarks,
+      sort,
+      subLOsLang,
+      externalCertifications,
+      enrollmentType,
+      excludeIgnoredRecommendations,
+      enforcedFieldsLO,
+      loTypes,
+      include,
+    } = filters;
     const { cursor, offset, pageLimit } = pagination;
 
     const params: QueryParams = {};
@@ -230,7 +244,7 @@ class ALMCustomHooks implements ICustomHooks {
       body['filter.enrollmentType'] = enrollmentType;
     }
     if (excludeIgnoredRecommendations !== undefined) {
-      body['filter.excludeIgnoredRecommendations'] = excludeIgnoredRecommendations  ;
+      body['filter.excludeIgnoredRecommendations'] = excludeIgnoredRecommendations;
     }
 
     // Set up params

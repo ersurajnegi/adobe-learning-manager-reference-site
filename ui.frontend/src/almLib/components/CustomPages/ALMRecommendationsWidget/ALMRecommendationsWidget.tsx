@@ -24,7 +24,9 @@ const ALMRecommendationsWidget: React.FC<{
   const account = user?.account as PrimeAccount;
 
   const [recommendationCriteriaStripList, setRecommendationCriteriaStripList] = useState<any[]>([]);
-  const [allRecommendationCriteriaStripList, setAllRecommendationCriteriaStripList] = useState<any[]>([]);
+  const [allRecommendationCriteriaStripList, setAllRecommendationCriteriaStripList] = useState<
+    any[]
+  >([]);
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
@@ -84,16 +86,17 @@ const ALMRecommendationsWidget: React.FC<{
   };
 
   const handleLoadMore = useCallback(() => {
-    const loadCount = account?.recommendationAccountType === CPENEW && !account?.prlCriteria.enabled
-      ? 3
-      : STRIPS_TO_LOAD_COUNT;
+    const loadCount =
+      account?.recommendationAccountType === CPENEW && !account?.prlCriteria.enabled
+        ? 3
+        : STRIPS_TO_LOAD_COUNT;
 
     const nextStripsSet = allRecommendationCriteriaStripList.slice(0, loadCount);
     const remainingStrips = allRecommendationCriteriaStripList.slice(loadCount);
 
     const configuredStrips = makeStripsConfig(nextStripsSet, widget.attributes);
-    
-    setRecommendationCriteriaStripList((prev) => [...prev, ...configuredStrips]);
+
+    setRecommendationCriteriaStripList(prev => [...prev, ...configuredStrips]);
     setAllRecommendationCriteriaStripList(remainingStrips);
   }, [allRecommendationCriteriaStripList, account, widget.attributes]);
 
@@ -172,4 +175,3 @@ const ALMRecommendationsWidget: React.FC<{
 };
 
 export default ALMRecommendationsWidget;
-

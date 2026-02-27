@@ -96,8 +96,8 @@
     "postinstall": "(cd alm-commerce && npm install)",
     "test": "node scripts/test.js --watchAll ",
     "coverage": "node scripts/test.js --coverage --collectCoverage  --watchAll",
-    "prettier": "prettier --write \"**/*.{ts,css,scss,jsx,tsx}\"",
-    "prettier:check": "prettier --check \"**/*.{ts,css,scss,jsx,tsx}\""
+    "prettier": "npx prettier --write \"**/*.{ts,css,scss,jsx,tsx}\"",
+    "prettier:check": "npx prettier --check \"**/*.{ts,css,scss,jsx,tsx}\""
   },
   "eslintConfig": {
     "extends": [

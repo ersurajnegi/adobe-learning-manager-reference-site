@@ -1,53 +1,53 @@
 /**
  * Unit Tests for ALMPrimeWidgets Component
- * 
+ *
  * TESTING CHALLENGES:
- * 
+ *
  * This component presents significant unit testing challenges due to:
- * 
+ *
  * 1. **Complex Async Initialization**: Uses multiple useEffect hooks that execute
  *    async operations (getALMUser, configureWidgets) immediately on mount.
- * 
+ *
  * 2. **Deep Widget Configuration Logic**: Extensive widget layout configuration,
  *    transformation, and override application that depends on user data.
- * 
+ *
  * 3. **Event-Driven Architecture**: Heavy reliance on custom document events
  *    (LOAD_EXTRA_STRIPS, HIDE_EXTRA_STRIPS, FORCE_RELAYOUT, ALM_RESIZE_STRIP)
  *    and window resize handling.
- * 
+ *
  * 4. **Global State Dependencies**: Depends on getALMConfig, getALMUser,
  *    getWidgetConfig, setHomePageLayoutConfig, and other global utilities.
- * 
+ *
  * 5. **Dynamic Widget Loading**: Complex logic for loading and hiding extra AOI strips
  *    based on runtime events and configuration.
- * 
+ *
  * 6. **Layout Calculations**: Multiple layout-related functions (onResize,
  *    onResizeInternal_lxpv, updateDimensionsAndScroll_lxpv) that manipulate DOM
  *    and window state.
- * 
+ *
  * 7. **Widget Override System**: Complex system for applying widget overrides
  *    and fixing widget attributes during configuration.
- * 
+ *
  * RECOMMENDATIONS:
- * 
+ *
  * 1. **Integration Tests**: Test the widget loading and configuration flow with
  *    real or near-real widget data and user context.
- * 
+ *
  * 2. **E2E Tests**: Use Cypress/Playwright to test widget interactions, keyboard
  *    shortcuts, and dynamic widget loading in a real browser environment.
- * 
+ *
  * 3. **Component Refactoring**: Consider breaking down into:
  *    - ALMWidgetConfigurator (configuration logic)
  *    - ALMWidgetEventHandler (event management)
  *    - ALMWidgetKeyboardShortcuts (keyboard handling)
  *    - ALMWidgetLayoutRenderer (rendering logic)
- * 
+ *
  * 4. **Extract Business Logic**: Functions like configureWidgets_lxpv,
  *    updateWidgetConfiguration_lxpv, addBookmarkswidget_lxpv, loadMoreStrips_lxpv
  *    could be extracted and unit tested separately.
- * 
+ *
  * CURRENT STATUS:
- * 
+ *
  * Basic module and constant tests are provided. Full component rendering tests
  * are not feasible due to complex initialization and global dependencies.
  */
@@ -92,7 +92,11 @@ jest.mock('../../../almLib/components/Widgets/ALMSimpleRowLayoutEngine', () => (
             ? `widget-${widget.widgetRef.replace(/\./g, '-')}`
             : `widget-row-${rowIndex}-${widgetIndex}`;
           return (
-            <div key={`${rowIndex}-${widgetIndex}`} data-testid={testId} data-widget-ref={widget.widgetRef}>
+            <div
+              key={`${rowIndex}-${widgetIndex}`}
+              data-testid={testId}
+              data-widget-ref={widget.widgetRef}
+            >
               {widget.widgetRef || 'widget'}
             </div>
           );
@@ -149,7 +153,7 @@ describe('ALMPrimeWidgets', () => {
       // - Event-driven widget loading
       // - Global state dependencies
       // - Dynamic layout calculations
-      
+
       expect(true).toBe(true);
     });
 
@@ -157,14 +161,14 @@ describe('ALMPrimeWidgets', () => {
       // Functions like configureWidgets_lxpv, updateWidgetConfiguration_lxpv,
       // addBookmarkswidget_lxpv, and loadMoreStrips_lxpv could be extracted
       // into separate utility files for easier unit testing
-      
+
       expect(true).toBe(true);
     });
 
     it('should have event handlers extracted for testing', () => {
       // Event handling logic (keydownShortcuts_lxpv, loadMoreStrips_lxpv,
       // hideExtraStrips_lxpv) could be extracted for isolated testing
-      
+
       expect(true).toBe(true);
     });
   });

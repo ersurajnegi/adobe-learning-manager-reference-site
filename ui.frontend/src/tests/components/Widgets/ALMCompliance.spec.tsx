@@ -1,7 +1,9 @@
 import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { IntlProvider } from 'react-intl';
-import ALMCompliance, { COMPLIANCE_WIDGET_NAME } from '../../../almLib/components/Widgets/ALMComplianceWidget/ALMCompliance';
+import ALMCompliance, {
+  COMPLIANCE_WIDGET_NAME,
+} from '../../../almLib/components/Widgets/ALMComplianceWidget/ALMCompliance';
 
 // Mock dependencies
 const mockGetTranslation = jest.fn();
@@ -18,12 +20,12 @@ const mockSendMessageToParent = jest.fn();
 jest.mock('../../../almLib/utils/translationService', () => ({
   GetTranslation: (key: string, returnKey?: boolean) => mockGetTranslation(key, returnKey),
   GetTranslationReplaced: (key: string, value: any) => mockGetTranslationReplaced(key, value),
-  GetTranslationsReplaced: (key: string, params: any, returnKey?: boolean) => 
+  GetTranslationsReplaced: (key: string, params: any, returnKey?: boolean) =>
     mockGetTranslationsReplaced(key, params, returnKey),
 }));
 
 jest.mock('../../../almLib/hooks/compliance', () => ({
-  useCompliance: (isComplianceLabelEnabled: boolean, complianceLabelDefaultValueId: string) => 
+  useCompliance: (isComplianceLabelEnabled: boolean, complianceLabelDefaultValueId: string) =>
     mockUseCompliance(isComplianceLabelEnabled, complianceLabelDefaultValueId),
 }));
 
@@ -74,24 +76,30 @@ jest.mock('../../../almLib/components/Common/ALMErrorBoundary', () => ({
   ALMErrorBoundary: ({ children }: any) => <div data-testid="error-boundary">{children}</div>,
 }));
 
-jest.mock('../../../almLib/components/CustomPages/ALMStripWidgetHeader/ALMStripWidgetHeader', () => ({
-  __esModule: true,
-  default: ({ heading, widgetId }: any) => (
-    <div data-testid="strip-widget-header">
-      <h2>{heading}</h2>
-    </div>
-  ),
-}));
+jest.mock(
+  '../../../almLib/components/CustomPages/ALMStripWidgetHeader/ALMStripWidgetHeader',
+  () => ({
+    __esModule: true,
+    default: ({ heading, widgetId }: any) => (
+      <div data-testid="strip-widget-header">
+        <h2>{heading}</h2>
+      </div>
+    ),
+  })
+);
 
 jest.mock('../../../almLib/components/CustomPages/ALMWidgetLoader/ALMWidgetLoader', () => ({
   __esModule: true,
   default: () => <div data-testid="widget-loader">Loading...</div>,
 }));
 
-jest.mock('../../../almLib/components/CustomPages/ALMWidgetInspectMode/ALMWidgetInspectMode', () => ({
-  __esModule: true,
-  default: ({ widget }: any) => <div data-testid="inspect-mode">Inspect Mode</div>,
-}));
+jest.mock(
+  '../../../almLib/components/CustomPages/ALMWidgetInspectMode/ALMWidgetInspectMode',
+  () => ({
+    __esModule: true,
+    default: ({ widget }: any) => <div data-testid="inspect-mode">Inspect Mode</div>,
+  })
+);
 
 // Mock Spectrum components
 jest.mock('@adobe/react-spectrum', () => ({
@@ -104,7 +112,7 @@ jest.mock('@adobe/react-spectrum', () => ({
       data-testid="compliance-dropdown"
       aria-label={ariaLabel}
       value={selectedKey}
-      onChange={(e) => onSelectionChange && onSelectionChange(e.target.value)}
+      onChange={e => onSelectionChange && onSelectionChange(e.target.value)}
     >
       {children}
     </select>
@@ -220,11 +228,13 @@ describe('ALMCompliance', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    
+
     mockGetTranslation.mockImplementation((key: string) => key);
     mockGetTranslationReplaced.mockImplementation((key: string, value: any) => `${key}: ${value}`);
-    mockGetTranslationsReplaced.mockImplementation((key: string, params: any) => `${key}: ${JSON.stringify(params)}`);
-    
+    mockGetTranslationsReplaced.mockImplementation(
+      (key: string, params: any) => `${key}: ${JSON.stringify(params)}`
+    );
+
     mockUseWidgetLayout.mockReturnValue({
       containerWidth: 800,
       noOfCards: 1,
@@ -232,7 +242,7 @@ describe('ALMCompliance', () => {
       singleCardWidth: 400,
       widgetId: 'widget-123',
     });
-    
+
     mockUseUserContext.mockReturnValue({
       user: {
         account: {
@@ -241,7 +251,7 @@ describe('ALMCompliance', () => {
         },
       },
     });
-    
+
     const mockGetSelectedCategoryData = jest.fn((category: string) => {
       if (category === 'ALL_DEADLINES') {
         return {
@@ -251,14 +261,16 @@ describe('ALMCompliance', () => {
           },
         };
       }
-      return mockComplianceData[category as keyof typeof mockComplianceData] || {
-        count: 0,
-        enrollmentList: {
-          learningObjectInstanceEnrollmentList: [],
-        },
-      };
+      return (
+        mockComplianceData[category as keyof typeof mockComplianceData] || {
+          count: 0,
+          enrollmentList: {
+            learningObjectInstanceEnrollmentList: [],
+          },
+        }
+      );
     });
-    
+
     mockUseCompliance.mockReturnValue({
       isEnrollmentsOverLimit: 'false',
       getDeadlineCategory: (date: string) => 'UPCOMING',
@@ -290,14 +302,14 @@ describe('ALMCompliance', () => {
       selectedComplianceValueId: { current: '' },
       reloadDonutForNewCategory: { current: false },
     });
-    
+
     mockUseWidgetInspectMode.mockReturnValue({
       isHovered: false,
       widgetContainerWidth: 800,
       widgetContainerHeight: 400,
       changeHoverState: jest.fn(),
     });
-    
+
     mockGetIsCustomPage.mockReturnValue(false);
     mockGetALMObject.mockReturnValue({
       navigateFromComplianceWidget: jest.fn(),
@@ -355,7 +367,7 @@ describe('ALMCompliance', () => {
         ...mockUseCompliance(),
         fetchingData: false,
       });
-      
+
       renderWithIntl(<ALMCompliance widget={mockWidget} />);
       expect(screen.queryByTestId('widget-loader')).toBeNull();
     });
@@ -365,7 +377,7 @@ describe('ALMCompliance', () => {
         ...mockUseCompliance(),
         fetchingData: false,
       });
-      
+
       renderWithIntl(<ALMCompliance widget={mockWidget} />);
       expect(getByAutomationId('compliance-donut-container')).toBeTruthy();
     });
@@ -462,7 +474,7 @@ describe('ALMCompliance', () => {
           },
         },
       });
-      
+
       renderWithIntl(<ALMCompliance widget={mockWidget} />);
       expect(queryByAutomationId('compliance-dropdown-select')).toBeNull();
     });
@@ -476,7 +488,7 @@ describe('ALMCompliance', () => {
           },
         },
       });
-      
+
       renderWithIntl(<ALMCompliance widget={mockWidget} />);
       expect(getByAutomationId('compliance-donut-container')).toBeTruthy();
     });
@@ -498,7 +510,7 @@ describe('ALMCompliance', () => {
           },
         },
       });
-      
+
       renderWithIntl(<ALMCompliance widget={mockWidget} />);
       // Component should still render the donut container, just with zero counts
       expect(getByAutomationId('compliance-donut-container')).toBeTruthy();
@@ -511,7 +523,7 @@ describe('ALMCompliance', () => {
         ...mockUseCompliance(),
         isEnrollmentsOverLimit: 'false',
       });
-      
+
       renderWithIntl(<ALMCompliance widget={mockWidget} />);
       expect(getByAutomationId('compliance-donut-container')).toBeTruthy();
     });
@@ -521,7 +533,7 @@ describe('ALMCompliance', () => {
         ...mockUseCompliance(),
         isEnrollmentsOverLimit: '',
       });
-      
+
       renderWithIntl(<ALMCompliance widget={mockWidget} />);
       expect(getByAutomationId('compliance-donut-container')).toBeTruthy();
     });
@@ -536,7 +548,7 @@ describe('ALMCompliance', () => {
         widgetContainerHeight: 400,
         changeHoverState: jest.fn(),
       });
-      
+
       renderWithIntl(<ALMCompliance widget={mockWidget} isInspectMode={true} />);
       expect(screen.getByTestId('inspect-mode')).toBeTruthy();
     });
@@ -549,14 +561,14 @@ describe('ALMCompliance', () => {
         widgetContainerHeight: 400,
         changeHoverState: jest.fn(),
       });
-      
+
       renderWithIntl(<ALMCompliance widget={mockWidget} isInspectMode={true} />);
       expect(screen.queryByTestId('inspect-mode')).toBeNull();
     });
 
     it('should not show inspect mode on non-custom page', () => {
       mockGetIsCustomPage.mockReturnValue(false);
-      
+
       renderWithIntl(<ALMCompliance widget={mockWidget} isInspectMode={true} />);
       expect(screen.queryByTestId('inspect-mode')).toBeNull();
     });
@@ -582,7 +594,7 @@ describe('ALMCompliance', () => {
         singleCardWidth: 500,
         widgetId: 'widget-123',
       });
-      
+
       renderWithIntl(<ALMCompliance widget={mockWidget} />);
       const card = screen.getByRole('complementary');
       expect(card).toBeTruthy();
@@ -597,7 +609,7 @@ describe('ALMCompliance', () => {
         singleCardWidth: 400,
         widgetId: customWidgetId,
       });
-      
+
       renderWithIntl(<ALMCompliance widget={mockWidget} />);
       const section = document.getElementById(customWidgetId);
       expect(section).toBeTruthy();
@@ -610,18 +622,18 @@ describe('ALMCompliance', () => {
         showComplianceLabel: true,
         complianceLabelDefaultValueId: 'test-label',
       };
-      
+
       mockUseUserContext.mockReturnValue({
         user: { account: mockAccount },
       });
-      
+
       renderWithIntl(<ALMCompliance widget={mockWidget} />);
       expect(mockUseCompliance).toHaveBeenCalledWith(true, 'test-label');
     });
 
     it('should handle missing user context', () => {
       mockUseUserContext.mockReturnValue(null);
-      
+
       renderWithIntl(<ALMCompliance widget={mockWidget} />);
       expect(screen.getByTestId('error-boundary')).toBeTruthy();
     });
@@ -630,7 +642,7 @@ describe('ALMCompliance', () => {
       mockUseUserContext.mockReturnValue({
         user: {},
       });
-      
+
       renderWithIntl(<ALMCompliance widget={mockWidget} />);
       expect(screen.getByTestId('error-boundary')).toBeTruthy();
     });
@@ -651,7 +663,7 @@ describe('ALMCompliance', () => {
           },
         },
       });
-      
+
       renderWithIntl(<ALMCompliance widget={mockWidget} />);
       expect(mockUseCompliance).toHaveBeenCalledWith(true, 'label-123');
     });
@@ -679,7 +691,7 @@ describe('ALMCompliance', () => {
         singleCardWidth: 400,
         widgetId: 'widget-123',
       });
-      
+
       renderWithIntl(<ALMCompliance widget={mockWidget} />);
       const card = screen.getByRole('application');
       expect(card).toBeTruthy();
@@ -693,7 +705,7 @@ describe('ALMCompliance', () => {
         singleCardWidth: 400,
         widgetId: 'widget-123',
       });
-      
+
       renderWithIntl(<ALMCompliance widget={mockWidget} />);
       const card = screen.getByRole('complementary');
       expect(card).toBeTruthy();
@@ -721,10 +733,9 @@ describe('ALMCompliance', () => {
         singleCardWidth: 0,
         widgetId: 'widget-123',
       });
-      
+
       renderWithIntl(<ALMCompliance widget={mockWidget} />);
       expect(screen.getByTestId('error-boundary')).toBeTruthy();
     });
   });
 });
-

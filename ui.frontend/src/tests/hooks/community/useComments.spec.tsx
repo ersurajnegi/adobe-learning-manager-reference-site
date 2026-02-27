@@ -1,6 +1,6 @@
 /**
  * Unit Tests for useComments Hook
- * 
+ *
  * Hook handles:
  * - Fetching comments for a post (GET)
  * - Updating comment text (PATCH)
@@ -9,7 +9,7 @@
  * - Redux state management
  * - Bad word detection and error handling
  * - URL sanitization with addHttpsToHref
- * 
+ *
  * Testing Strategy:
  * - Module integrity and exports
  * - Redux integration (selector, dispatch)
@@ -26,7 +26,11 @@ import { act } from '@testing-library/react';
 import React from 'react';
 import ReactDOM from 'react-dom';
 import { useComments } from '../../../almLib/hooks/community/useComments';
-import { loadComments, paginateComments, updateComment } from '../../../almLib/store/actions/social/action';
+import {
+  loadComments,
+  paginateComments,
+  updateComment,
+} from '../../../almLib/store/actions/social/action';
 
 // Custom renderHook implementation for React Testing Library v9
 function renderHook<T>(hookCallback: () => T) {
@@ -98,9 +102,9 @@ jest.mock('../../../almLib/common/APIService', () => ({
 }));
 
 jest.mock('../../../almLib/store/actions/social/action', () => ({
-  loadComments: jest.fn((payload) => ({ type: 'LOAD_COMMENTS', payload })),
-  paginateComments: jest.fn((payload) => ({ type: 'PAGINATE_COMMENTS', payload })),
-  updateComment: jest.fn((payload) => ({ type: 'UPDATE_COMMENT', payload })),
+  loadComments: jest.fn(payload => ({ type: 'LOAD_COMMENTS', payload })),
+  paginateComments: jest.fn(payload => ({ type: 'PAGINATE_COMMENTS', payload })),
+  updateComment: jest.fn(payload => ({ type: 'UPDATE_COMMENT', payload })),
 }));
 
 describe('useComments', () => {
@@ -146,7 +150,7 @@ describe('useComments', () => {
       },
     });
 
-    mockAddHttpsToHref.mockImplementation((input) => input);
+    mockAddHttpsToHref.mockImplementation(input => input);
 
     mockLoadMore.mockResolvedValue({
       commentList: mockComments,
@@ -254,7 +258,7 @@ describe('useComments', () => {
           'filter.state': 'ACTIVE',
           'page[offset]': '0',
           'page[limit]': '10',
-          'include': 'createdBy',
+          include: 'createdBy',
         },
       });
     });
@@ -1001,4 +1005,3 @@ describe('useComments', () => {
     });
   });
 });
-

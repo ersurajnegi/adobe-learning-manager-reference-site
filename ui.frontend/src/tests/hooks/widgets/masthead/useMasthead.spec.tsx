@@ -1,6 +1,6 @@
 /**
  * Unit Tests for useMasthead Hook
- * 
+ *
  * Hook handles:
  * - Fetching announcements with sorting
  * - Providing locale-specific masthead banner images
@@ -475,9 +475,7 @@ describe('useMasthead', () => {
       const firstResponse = { data: [{ id: '1', title: 'First' }] };
       const secondResponse = { data: [{ id: '2', title: 'Second' }] };
 
-      mockRestAdapterGet
-        .mockResolvedValueOnce(firstResponse)
-        .mockResolvedValueOnce(secondResponse);
+      mockRestAdapterGet.mockResolvedValueOnce(firstResponse).mockResolvedValueOnce(secondResponse);
 
       const { result } = renderHook(() => useMasthead());
 
@@ -632,4 +630,3 @@ describe('useMasthead', () => {
     });
   });
 });
-

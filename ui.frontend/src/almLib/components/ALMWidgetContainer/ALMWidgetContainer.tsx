@@ -24,7 +24,6 @@ const handleError = (errorMessage: string, error?: unknown) => {
 };
 
 const ALMWidgetContainer: React.FC<ALMWidgetContainerProps> = ({ container, widgetProps }) => {
-
   useEffect(() => {
     setIsCustomPage(true);
     return () => setIsCustomPage(false);
@@ -43,7 +42,9 @@ const ALMWidgetContainer: React.FC<ALMWidgetContainerProps> = ({ container, widg
 
   try {
     if (!component) {
-      handleError(`No registered component found for ref: ${widgetProps.widgetRef} id: ${widgetProps.widgetId}`);
+      handleError(
+        `No registered component found for ref: ${widgetProps.widgetRef} id: ${widgetProps.widgetId}`
+      );
       return component;
     }
 
@@ -51,13 +52,13 @@ const ALMWidgetContainer: React.FC<ALMWidgetContainerProps> = ({ container, widg
       id: widgetProps.widgetId,
       widgetRef: widgetProps.widgetRef,
       attributes: handleCommaSeparatedValues(widgetProps.widgetRef, widgetProps.params || {}),
-    }
+    };
 
     return (
       <Portal key={`alm-widget-container-${widgetProps.widgetId}`} selector={container}>
         <Provider theme={lightTheme} colorScheme={'light'}>
           {component({
-            widget: componentProps
+            widget: componentProps,
           })}
         </Provider>
       </Portal>

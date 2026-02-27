@@ -53,7 +53,12 @@ import {
   INCLUDE_SUBLO_INSTANCES,
   WIDGET_SOURCE,
 } from '../utils/constants';
-import { getDefaultFiltersState, updateFilterList, getSearchFilterList, FilterListObject } from '../utils/filters';
+import {
+  getDefaultFiltersState,
+  updateFilterList,
+  getSearchFilterList,
+  FilterListObject,
+} from '../utils/filters';
 import {
   getALMAttribute,
   getALMConfig,
@@ -77,7 +82,8 @@ export const DEFAULT_PAGE_LIMIT = 9;
 export const DEFUALT_LO_INCLUDE = 'instances,enrollment.loResourceGrades,skills.skillLevel.skill';
 const DEFAULT_SEARCH_INCLUDE =
   'model.instances.loResources.resources,model.instances.badge,model.supplementaryResources,model.enrollment.loResourceGrades,model.skills.skillLevel.skill';
-const DEFAULT_RECOMMENDATIONS_INCLUDE = 'learningObject.instances.loResources.resources,learningObject.skills.skillLevel.skill';
+const DEFAULT_RECOMMENDATIONS_INCLUDE =
+  'learningObject.instances.loResources.resources,learningObject.skills.skillLevel.skill';
 const includeParams = 'products,roles,extensionOverrides,effectivenessData';
 class ALMCustomHooks implements ICustomHooks {
   primeApiURL = getALMConfig().primeApiURL;
@@ -196,9 +202,8 @@ class ALMCustomHooks implements ICustomHooks {
           },
         ];
       } else if (source === WIDGET_SOURCE.CATALOG_SOURCE) {
-        const catalogIds = sourceDetails?.id || sourceDetails
-          ? [sourceDetails.id || sourceDetails]
-          : [];
+        const catalogIds =
+          sourceDetails?.id || sourceDetails ? [sourceDetails.id || sourceDetails] : [];
         body['filter.catalogIds'] = catalogIds;
       }
     }
@@ -247,7 +252,10 @@ class ALMCustomHooks implements ICustomHooks {
     };
   }
 
-  async getCoursePathWidgetRecommendations(filters: WidgetRecommendationFilters, pagination: PaginationParams) {
+  async getCoursePathWidgetRecommendations(
+    filters: WidgetRecommendationFilters,
+    pagination: PaginationParams
+  ) {
     const { sort, recommendationType } = filters;
     const { cursor, offset, pageLimit } = pagination;
 
@@ -951,7 +959,11 @@ class ALMCustomHooks implements ICustomHooks {
     return;
   }
 
-  async getSearchFilterList(query: string, type: string, selectedItemsFromStore: { [key: string]: boolean }): Promise<FilterListObject[]> {
+  async getSearchFilterList(
+    query: string,
+    type: string,
+    selectedItemsFromStore: { [key: string]: boolean }
+  ): Promise<FilterListObject[]> {
     return await getSearchFilterList(query, type, selectedItemsFromStore);
   }
 }

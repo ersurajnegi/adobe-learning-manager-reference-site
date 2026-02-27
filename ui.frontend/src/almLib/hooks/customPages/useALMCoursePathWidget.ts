@@ -15,7 +15,13 @@ governing permissions and limitations under the License.
 import { useCallback, useState } from 'react';
 
 import { Widget, WidgetType } from '../../utils/widgets/common';
-import { CoursesAndPathWidgetAttributes, PrimeLearningObject, PrimeRecommendation, WidgetRecommendationFilters, WidgetTrainingFilters } from '../../models';
+import {
+  CoursesAndPathWidgetAttributes,
+  PrimeLearningObject,
+  PrimeRecommendation,
+  WidgetRecommendationFilters,
+  WidgetTrainingFilters,
+} from '../../models';
 
 import { getALMConfig } from '../../utils/global';
 import { IRestAdapterAjaxOptions, QueryParams, RestAdapter } from '../../utils/restAdapter';
@@ -37,14 +43,14 @@ import { DEFUALT_LO_INCLUDE } from '../../common/ALMCustomHooks';
 import APIServiceInstance from '../../common/APIService';
 import { calculatePaginationState } from '../../utils/widgets/utils';
 
-const sortMap: {[ref: string]: string} = {
+const sortMap: { [ref: string]: string } = {
   [WidgetType.MYLEARNING]: SORT_DATE_ENROLLED_PARAM,
   [WidgetType.BOOKMARKS]: SORT_A_TO_Z_PARAM,
 };
-const learnerStateMap: {[ref: string]: string[]} = {
+const learnerStateMap: { [ref: string]: string[] } = {
   [WidgetType.MYLEARNING]: ['enrolled', 'started'],
 };
-const recommendationTypeMap: {[ref: string]: string} = {
+const recommendationTypeMap: { [ref: string]: string } = {
   [WidgetType.ADMIN_RECO]: 'announcement',
   [WidgetType.TRENDING_RECO]: 'peer_group',
   [WidgetType.AOI_RECO]: 'skill_interest',
@@ -62,7 +68,7 @@ export const useCoursePathWidget = (widget: Widget) => {
     maxItemToFetch: getMaxItemsToFetchForWidget(widget) as number | undefined,
     totalFetched: 0,
     fetchingData: false,
-    items: [] as PrimeLearningObject[]|PrimeRecommendation[],
+    items: [] as PrimeLearningObject[] | PrimeRecommendation[],
     firstFetchDone: false,
     callNumber: 0,
     enableArrows: true,
@@ -117,10 +123,7 @@ export const useCoursePathWidget = (widget: Widget) => {
     // Prepare filter parameters
     let paginatedLoIds = undefined;
     if (loIds && loIds.length > 0) {
-      paginatedLoIds = loIds.slice(
-        pageLimit * callNumber,
-        pageLimit * callNumber + pageLimit
-      );
+      paginatedLoIds = loIds.slice(pageLimit * callNumber, pageLimit * callNumber + pageLimit);
     }
 
     const pagination = {
@@ -140,7 +143,7 @@ export const useCoursePathWidget = (widget: Widget) => {
     let recommendationFilters: WidgetRecommendationFilters = {
       recommendationType: '',
       sort: sortMap[widget.widgetRef] || SORT_MOST_RECOMMENDED_PARAM,
-    }
+    };
     switch (widget.widgetRef) {
       case WidgetType.ADMIN_RECO:
       case WidgetType.TRENDING_RECO:
@@ -154,23 +157,32 @@ export const useCoursePathWidget = (widget: Widget) => {
     }
 
     try {
-      let response: {
-        trainings: PrimeLearningObject[]|PrimeRecommendation[];
-        next: string;
-        meta?: any
-      } | null | undefined;
+      let response:
+        | {
+            trainings: PrimeLearningObject[] | PrimeRecommendation[];
+            next: string;
+            meta?: any;
+          }
+        | null
+        | undefined;
       switch (widget.widgetRef) {
         case WidgetType.ADMIN_RECO:
         case WidgetType.TRENDING_RECO:
         case WidgetType.AOI_RECO:
         case WidgetType.DISCOVERY_RECO:
-          response = await APIServiceInstance.getCoursePathWidgetRecommendations(recommendationFilters, pagination);
+          response = await APIServiceInstance.getCoursePathWidgetRecommendations(
+            recommendationFilters,
+            pagination
+          );
           break;
         case WidgetType.BOOKMARKS:
         case WidgetType.MYLEARNING:
         case WidgetType.COURSES_AND_PATHS:
         default:
-          response = await APIServiceInstance.getCoursePathWidgetTrainings(trainingFilters, pagination);
+          response = await APIServiceInstance.getCoursePathWidgetTrainings(
+            trainingFilters,
+            pagination
+          );
           break;
       }
       if (response) {
@@ -184,7 +196,11 @@ export const useCoursePathWidget = (widget: Widget) => {
   };
 
   const parseResponseFromAPI = (
-    response: { trainings: PrimeLearningObject[]|PrimeRecommendation[]; next: string; meta?: any },
+    response: {
+      trainings: PrimeLearningObject[] | PrimeRecommendation[];
+      next: string;
+      meta?: any;
+    },
     isSelectedLoIds: boolean
   ) => {
     const { trainings, next } = response;
@@ -218,7 +234,7 @@ export const useCoursePathWidget = (widget: Widget) => {
       ...prevState,
       fetchingData: false,
       ...paginationState,
-      items: [...prevState.items, ...trainings] as PrimeLearningObject[]|PrimeRecommendation[],
+      items: [...prevState.items, ...trainings] as PrimeLearningObject[] | PrimeRecommendation[],
       firstFetchDone: true,
       callNumber: prevState.callNumber + 1,
     }));

@@ -19,7 +19,13 @@ import { PrimeEvent } from '../../utils/widgets/common';
 import { SendMessageToParent } from '../../utils/widgets/base/EventHandlingBase';
 import { GetTranslation, getPreferredLocalizedMetadata } from '../../utils/translationService';
 import styles from './PrimeFeedback.module.css';
-import { COURSE, L1_QUALITATIVE, LEARNING_PROGRAM, LIKEABILITY, SCALE_TEN } from '../../utils/constants';
+import {
+  COURSE,
+  L1_QUALITATIVE,
+  LEARNING_PROGRAM,
+  LIKEABILITY,
+  SCALE_TEN,
+} from '../../utils/constants';
 import { GetPrimeEmitEventLinks, getALMUser, getWidgetConfig } from '../../utils/global';
 import PrimeFeedbackForm from './PrimeFeedbackForm';
 import CrossIcon from '../../assets/images/close_gray_normal.png';

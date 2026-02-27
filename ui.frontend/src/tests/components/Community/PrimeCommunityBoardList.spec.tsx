@@ -38,10 +38,19 @@ jest.mock('../../../almLib/components/Common/ALMLoader', () => ({
 }));
 
 jest.mock('../../../almLib/components/Community/PrimeCommunityBoardFilters', () => ({
-  PrimeCommunityBoardFilters: ({ sortFilterChangeHandler, skillFilterChangeHandler, skills, selectedSkill }: any) => (
+  PrimeCommunityBoardFilters: ({
+    sortFilterChangeHandler,
+    skillFilterChangeHandler,
+    skills,
+    selectedSkill,
+  }: any) => (
     <div data-testid="board-filters">
-      <button onClick={() => sortFilterChangeHandler('-dateCreated')} data-testid="sort-filter-btn">Sort</button>
-      <button onClick={() => skillFilterChangeHandler('skill123')} data-testid="skill-filter-btn">Filter Skill</button>
+      <button onClick={() => sortFilterChangeHandler('-dateCreated')} data-testid="sort-filter-btn">
+        Sort
+      </button>
+      <button onClick={() => skillFilterChangeHandler('skill123')} data-testid="skill-filter-btn">
+        Filter Skill
+      </button>
       <span data-testid="skills-count">{skills?.length || 0}</span>
       <span data-testid="selected-skill">{selectedSkill}</span>
     </div>
@@ -52,7 +61,9 @@ jest.mock('../../../almLib/components/Community/PrimeCommunityBoardsContainer', 
   PrimeCommunityBoardsContainer: ({ boards, loadMoreBoards, hasMoreItems }: any) => (
     <div data-testid="boards-container">
       <div data-testid="boards-count">{boards?.length || 0}</div>
-      <button onClick={loadMoreBoards} data-testid="load-more-btn" disabled={!hasMoreItems}>Load More</button>
+      <button onClick={loadMoreBoards} data-testid="load-more-btn" disabled={!hasMoreItems}>
+        Load More
+      </button>
       <span data-testid="has-more">{hasMoreItems ? 'yes' : 'no'}</span>
     </div>
   ),
@@ -71,18 +82,36 @@ jest.mock('../../../almLib/components/Community/PrimeCommunityPost', () => ({
 }));
 
 jest.mock('../../../almLib/components/Community/PrimeCommunitySearch', () => ({
-  PrimeCommunitySearch: ({ searchCountHandler, showLoaderHandler, searchModeHandler, resetSearchHandler, placeHolderText }: any) => (
+  PrimeCommunitySearch: ({
+    searchCountHandler,
+    showLoaderHandler,
+    searchModeHandler,
+    resetSearchHandler,
+    placeHolderText,
+  }: any) => (
     <div data-testid="search-component">
       <input placeholder={placeHolderText} data-testid="search-input" />
-      <button onClick={() => {
-        searchModeHandler(true);
-        showLoaderHandler(false);
-        searchCountHandler([{ id: '1' }, { id: '2' }], 'test query');
-      }} data-testid="search-btn">Search</button>
-      <button onClick={() => {
-        showLoaderHandler(true);
-      }} data-testid="show-loader-btn">Show Loader</button>
-      <button onClick={resetSearchHandler} data-testid="reset-search-btn">Reset</button>
+      <button
+        onClick={() => {
+          searchModeHandler(true);
+          showLoaderHandler(false);
+          searchCountHandler([{ id: '1' }, { id: '2' }], 'test query');
+        }}
+        data-testid="search-btn"
+      >
+        Search
+      </button>
+      <button
+        onClick={() => {
+          showLoaderHandler(true);
+        }}
+        data-testid="show-loader-btn"
+      >
+        Show Loader
+      </button>
+      <button onClick={resetSearchHandler} data-testid="reset-search-btn">
+        Reset
+      </button>
     </div>
   ),
 }));
@@ -98,7 +127,7 @@ describe('PrimeCommunityBoardList', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockGetQueryParamsFromUrl.mockReturnValue({ skill: '' });
-    
+
     // Reset mock state
     mockState.items = [
       { id: 'board1', name: 'Board 1' },
@@ -111,9 +140,9 @@ describe('PrimeCommunityBoardList', () => {
     mockState.currentSkill = '';
     mockState.posts = [];
     mockState.hasMoreItems = true;
-    
+
     mockFetchBoards.mockResolvedValue(undefined);
-    
+
     // Configure mock hooks
     mockUseBoards.mockReturnValue({
       items: mockState.items,
@@ -123,7 +152,7 @@ describe('PrimeCommunityBoardList', () => {
       skills: mockState.skills,
       currentSkill: mockState.currentSkill,
     });
-    
+
     mockUsePosts.mockReturnValue({
       posts: mockState.posts,
     });
@@ -248,20 +277,20 @@ describe('PrimeCommunityBoardList', () => {
   describe('Sort Filter Functionality', () => {
     it('should call fetchBoards when sort filter changes', async () => {
       renderWithIntl(<PrimeCommunityBoardList />);
-      
+
       const sortBtn = screen.getByTestId('sort-filter-btn');
       fireEvent.click(sortBtn);
-      
+
       await new Promise(resolve => setTimeout(resolve, 0));
       expect(mockFetchBoards).toHaveBeenCalledWith('-dateCreated', '');
     });
 
     it('should show loader when sorting', () => {
       renderWithIntl(<PrimeCommunityBoardList />);
-      
+
       const sortBtn = screen.getByTestId('sort-filter-btn');
       fireEvent.click(sortBtn);
-      
+
       expect(screen.getByTestId('loader')).toBeTruthy();
     });
   });
@@ -269,20 +298,20 @@ describe('PrimeCommunityBoardList', () => {
   describe('Skill Filter Functionality', () => {
     it('should call fetchBoards when skill filter changes', async () => {
       renderWithIntl(<PrimeCommunityBoardList />);
-      
+
       const skillBtn = screen.getByTestId('skill-filter-btn');
       fireEvent.click(skillBtn);
-      
+
       await new Promise(resolve => setTimeout(resolve, 0));
       expect(mockFetchBoards).toHaveBeenCalledWith('-dateUpdated', 'skill123');
     });
 
     it('should show loader when filtering by skill', () => {
       renderWithIntl(<PrimeCommunityBoardList />);
-      
+
       const skillBtn = screen.getByTestId('skill-filter-btn');
       fireEvent.click(skillBtn);
-      
+
       expect(screen.getByTestId('loader')).toBeTruthy();
     });
 
@@ -327,40 +356,40 @@ describe('PrimeCommunityBoardList', () => {
 
     it('should enter search mode when search is triggered', async () => {
       renderWithIntl(<PrimeCommunityBoardList />);
-      
+
       const searchBtn = screen.getByTestId('search-btn');
       fireEvent.click(searchBtn);
-      
+
       await new Promise(resolve => setTimeout(resolve, 0));
       expect(screen.getByText(/result\(s\) found for/)).toBeTruthy();
     });
 
     it('should display search results count', async () => {
       renderWithIntl(<PrimeCommunityBoardList />);
-      
+
       const searchBtn = screen.getByTestId('search-btn');
       fireEvent.click(searchBtn);
-      
+
       await new Promise(resolve => setTimeout(resolve, 0));
-      expect(screen.getByText('2 result(s) found for \'test query\'')).toBeTruthy();
+      expect(screen.getByText("2 result(s) found for 'test query'")).toBeTruthy();
     });
 
     it('should display search query string', async () => {
       renderWithIntl(<PrimeCommunityBoardList />);
-      
+
       const searchBtn = screen.getByTestId('search-btn');
       fireEvent.click(searchBtn);
-      
+
       await new Promise(resolve => setTimeout(resolve, 0));
       expect(screen.getByText(/'test query'/)).toBeTruthy();
     });
 
     it('should show clear button in search mode', async () => {
       renderWithIntl(<PrimeCommunityBoardList />);
-      
+
       const searchBtn = screen.getByTestId('search-btn');
       fireEvent.click(searchBtn);
-      
+
       await new Promise(resolve => setTimeout(resolve, 0));
       expect(screen.getByText(/Clear/)).toBeTruthy();
     });
@@ -373,12 +402,12 @@ describe('PrimeCommunityBoardList', () => {
       mockUsePosts.mockReturnValue({
         posts: mockState.posts,
       });
-      
+
       renderWithIntl(<PrimeCommunityBoardList />);
-      
+
       const searchBtn = screen.getByTestId('search-btn');
       fireEvent.click(searchBtn);
-      
+
       await new Promise(resolve => setTimeout(resolve, 0));
       expect(screen.getByTestId('post-post1')).toBeTruthy();
       expect(screen.getByTestId('post-post2')).toBeTruthy();
@@ -389,37 +418,37 @@ describe('PrimeCommunityBoardList', () => {
       mockUsePosts.mockReturnValue({
         posts: mockState.posts,
       });
-      
+
       renderWithIntl(<PrimeCommunityBoardList />);
-      
+
       const searchBtn = screen.getByTestId('search-btn');
       fireEvent.click(searchBtn);
-      
+
       await new Promise(resolve => setTimeout(resolve, 0));
       expect(screen.queryByTestId('boards-container')).toBeNull();
     });
 
     it('should reset search when clear is clicked', async () => {
       renderWithIntl(<PrimeCommunityBoardList />);
-      
+
       const searchBtn = screen.getByTestId('search-btn');
       fireEvent.click(searchBtn);
-      
+
       await new Promise(resolve => setTimeout(resolve, 0));
-      
+
       const clearBtn = screen.getByText(/Clear/).closest('button');
       fireEvent.click(clearBtn!);
-      
+
       await new Promise(resolve => setTimeout(resolve, 0));
       expect(mockFetchBoards).toHaveBeenCalled();
     });
 
     it('should call reset search handler from search component', async () => {
       renderWithIntl(<PrimeCommunityBoardList />);
-      
+
       const resetBtn = screen.getByTestId('reset-search-btn');
       fireEvent.click(resetBtn);
-      
+
       await new Promise(resolve => setTimeout(resolve, 0));
       expect(mockFetchBoards).toHaveBeenCalled();
     });
@@ -429,13 +458,13 @@ describe('PrimeCommunityBoardList', () => {
       mockUsePosts.mockReturnValue({
         posts: mockState.posts,
       });
-      
+
       renderWithIntl(<PrimeCommunityBoardList />);
-      
+
       // Show loader
       const showLoaderBtn = screen.getByTestId('show-loader-btn');
       fireEvent.click(showLoaderBtn);
-      
+
       // Search results should not be visible with loader
       expect(screen.queryByText(/result\(s\) found for/)).toBeNull();
     });
@@ -453,25 +482,25 @@ describe('PrimeCommunityBoardList', () => {
         skills: mockState.skills,
         currentSkill: mockState.currentSkill,
       });
-      
+
       renderWithIntl(<PrimeCommunityBoardList />);
-      
+
       expect(screen.getByTestId('selected-skill').textContent).toBe('react');
     });
 
     it('should handle missing query params', () => {
       mockGetQueryParamsFromUrl.mockReturnValue(null);
-      
+
       renderWithIntl(<PrimeCommunityBoardList />);
-      
+
       expect(screen.getByTestId('selected-skill').textContent).toBe('');
     });
 
     it('should handle empty skill in query params', () => {
       mockGetQueryParamsFromUrl.mockReturnValue({ skill: '' });
-      
+
       renderWithIntl(<PrimeCommunityBoardList />);
-      
+
       expect(screen.getByTestId('selected-skill').textContent).toBe('');
     });
   });
@@ -511,12 +540,12 @@ describe('PrimeCommunityBoardList', () => {
       mockUsePosts.mockReturnValue({
         posts: mockState.posts,
       });
-      
+
       renderWithIntl(<PrimeCommunityBoardList />);
-      
+
       const searchBtn = screen.getByTestId('search-btn');
       fireEvent.click(searchBtn);
-      
+
       await new Promise(resolve => setTimeout(resolve, 0));
       // Should not show any posts
       expect(screen.queryByTestId(/post-/)).toBeNull();
@@ -526,60 +555,60 @@ describe('PrimeCommunityBoardList', () => {
   describe('Integration', () => {
     it('should handle complete filter workflow', async () => {
       renderWithIntl(<PrimeCommunityBoardList />);
-      
+
       // Apply skill filter
       const skillBtn = screen.getByTestId('skill-filter-btn');
       fireEvent.click(skillBtn);
-      
+
       await new Promise(resolve => setTimeout(resolve, 0));
       expect(mockFetchBoards).toHaveBeenCalledWith('-dateUpdated', 'skill123');
-      
+
       // Apply sort filter
       const sortBtn = screen.getByTestId('sort-filter-btn');
       fireEvent.click(sortBtn);
-      
+
       await new Promise(resolve => setTimeout(resolve, 0));
       expect(mockFetchBoards).toHaveBeenCalledWith('-dateCreated', 'skill123');
     });
 
     it('should maintain filters when resetting search', async () => {
       renderWithIntl(<PrimeCommunityBoardList />);
-      
+
       // Apply filters
       const skillBtn = screen.getByTestId('skill-filter-btn');
       fireEvent.click(skillBtn);
-      
+
       await new Promise(resolve => setTimeout(resolve, 0));
       expect(mockFetchBoards).toHaveBeenCalled();
-      
+
       // Enter search mode
       const searchBtn = screen.getByTestId('search-btn');
       fireEvent.click(searchBtn);
-      
+
       await new Promise(resolve => setTimeout(resolve, 0));
-      
+
       // Reset search
       const resetBtn = screen.getByTestId('reset-search-btn');
       fireEvent.click(resetBtn);
-      
+
       await new Promise(resolve => setTimeout(resolve, 0));
       expect(mockFetchBoards).toHaveBeenCalledWith('-dateUpdated', 'skill123');
     });
 
     it('should load more boards after filtering', async () => {
       renderWithIntl(<PrimeCommunityBoardList />);
-      
+
       // Apply filter
       const sortBtn = screen.getByTestId('sort-filter-btn');
       fireEvent.click(sortBtn);
-      
+
       await new Promise(resolve => setTimeout(resolve, 0));
       expect(mockFetchBoards).toHaveBeenCalled();
-      
+
       // Load more
       const loadMoreBtn = screen.getByTestId('load-more-btn');
       fireEvent.click(loadMoreBtn);
-      
+
       expect(mockLoadMoreBoards).toHaveBeenCalled();
     });
   });

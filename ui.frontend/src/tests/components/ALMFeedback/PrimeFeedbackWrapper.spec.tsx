@@ -1,10 +1,10 @@
 /**
  * Unit Tests for PrimeFeedbackWrapper Component
- * 
+ *
  * TESTING CHALLENGES DOCUMENTED:
  * ================================
  * This component presents extreme challenges for comprehensive unit testing due to:
- * 
+ *
  * 1. **Complex Async Orchestration**: Multiple async operations with dependencies
  * 2. **Polling & Retry Logic**: setInterval with retry counters and conditional clearing
  * 3. **Side Effects on Mount**: useEffect that modifies DOM (hideBody/showBody)
@@ -15,7 +15,7 @@
  * 8. **11+ State Variables**: Complex state interactions and dependencies
  * 9. **Modal Rendering**: Conditional rendering based on multiple states
  * 10. **External API Calls**: Multiple async API dependencies (fetchCurrentLo, getFilteredNotificationForFeedback)
- * 
+ *
  * RECOMMENDATION:
  * ===============
  * - Focus on Integration/E2E tests for this component
@@ -26,7 +26,7 @@
  *   * Extract recursive LO processing into testable utilities
  *   * Replace refs with state where possible
  *   * Use state machines for complex state transitions
- * 
+ *
  * CURRENT APPROACH:
  * =================
  * These tests verify:
@@ -65,7 +65,7 @@ jest.mock('../../../almLib/hooks/notifications/useNotifications', () => ({
 }));
 
 jest.mock('../../../almLib/utils/translationService', () => ({
-  GetTranslation: jest.fn((key) => key),
+  GetTranslation: jest.fn(key => key),
 }));
 
 jest.mock('../../../almLib/utils/global', () => ({
@@ -378,7 +378,7 @@ describe('PrimeFeedbackWrapper - Module and Type Tests', () => {
  * ========
  * This test file documents the extreme challenges in unit testing PrimeFeedbackWrapper
  * due to its complexity, async orchestration, polling logic, and extensive side effects.
- * 
+ *
  * The component would benefit significantly from refactoring to improve testability:
  * 1. Extract notification polling into custom hook
  * 2. Extract LO processing into pure utility functions
@@ -386,10 +386,10 @@ describe('PrimeFeedbackWrapper - Module and Type Tests', () => {
  * 4. Separate UI from business logic
  * 5. Replace refs with state where possible
  * 6. Use dependency injection for external utilities
- * 
+ *
  * Until refactoring is complete, integration and E2E tests are strongly recommended
  * for comprehensive coverage of this component's functionality.
- * 
+ *
  * SIMILAR COMPONENTS:
  * ===================
  * This component shares testing challenges with:
@@ -398,4 +398,3 @@ describe('PrimeFeedbackWrapper - Module and Type Tests', () => {
  * - ALMPrimeWidgets - Event handling and dynamic widget loading
  * - ExternalSkillGraphComponent - Module-level side effects and DOM manipulation
  */
-

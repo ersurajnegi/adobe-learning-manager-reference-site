@@ -44,7 +44,8 @@ jest.mock('@contextProviders/DeviceContextProvider', () => ({
 }));
 
 jest.mock('@utils/overview', () => ({
-  checkIsEnrolled: (enrollment: any) => enrollment?.state === 'ENROLLED' || enrollment?.state === 'COMPLETED',
+  checkIsEnrolled: (enrollment: any) =>
+    enrollment?.state === 'ENROLLED' || enrollment?.state === 'COMPLETED',
 }));
 
 jest.mock('@utils/translationService', () => ({
@@ -92,7 +93,7 @@ jest.mock('@utils/dateTime', () => ({
 jest.mock('@utils/lo-utils', () => ({
   getCertificationProofPendingMessage: () => 'Proof pending message',
   getCertificationStatusMessage: () => 'Certification status message',
-  getTrainingLink: (trainingId: string, accountId: string) => 
+  getTrainingLink: (trainingId: string, accountId: string) =>
     `https://example.com/training/${trainingId}?account=${accountId}`,
 }));
 
@@ -116,51 +117,53 @@ Object.assign(navigator, {
 });
 
 // Mock data
-const createMockTraining = (overrides: any = {}): PrimeLearningObject => ({
-  id: 'training1',
-  loType: 'course',
-  localizedMetadata: [
-    {
-      locale: 'en-US',
-      name: 'Test Training',
-      description: 'Test Description',
-      overview: 'Test Overview',
-    },
-  ],
-  isBookmarked: false,
-  enrollment: null,
-  instances: [
-    {
-      id: 'instance1',
-      state: 'ACTIVE',
-      localizedMetadata: [{ locale: 'en-US', name: 'Instance 1' }],
+const createMockTraining = (overrides: any = {}): PrimeLearningObject =>
+  ({
+    id: 'training1',
+    loType: 'course',
+    localizedMetadata: [
+      {
+        locale: 'en-US',
+        name: 'Test Training',
+        description: 'Test Description',
+        overview: 'Test Overview',
+      },
+    ],
+    isBookmarked: false,
+    enrollment: null,
+    instances: [
+      {
+        id: 'instance1',
+        state: 'ACTIVE',
+        localizedMetadata: [{ locale: 'en-US', name: 'Instance 1' }],
+      } as any,
+    ],
+    duration: 3600,
+    hasPreview: false,
+    loFormat: 'Self Paced',
+    isExternal: false,
+    completionDateSameAsApprovalDate: false,
+    dateCreated: '2024-01-01T00:00:00Z',
+    isSubLoOrderEnforced: false,
+    subLOs: [],
+    sections: [],
+    prerequisiteLOs: [],
+    prequisiteConstraints: [],
+    rating: {
+      averageRating: 0,
+      ratingsCount: 0,
     } as any,
-  ],
-  duration: 3600,
-  hasPreview: false,
-  loFormat: 'Self Paced',
-  isExternal: false,
-  completionDateSameAsApprovalDate: false,
-  dateCreated: '2024-01-01T00:00:00Z',
-  isSubLoOrderEnforced: false,
-  subLOs: [],
-  sections: [],
-  prerequisiteLOs: [],
-  prequisiteConstraints: [],
-  rating: {
-    averageRating: 0,
-    ratingsCount: 0,
-  } as any,
-  ...overrides,
-} as any);
+    ...overrides,
+  }) as any;
 
-const createMockInstance = (): PrimeLearningObjectInstance => ({
-  id: 'instance1',
-  state: 'ACTIVE',
-  localizedMetadata: [{ locale: 'en-US', name: 'Instance 1' }],
-  isFlexible: false,
-  loResources: [],
-} as any);
+const createMockInstance = (): PrimeLearningObjectInstance =>
+  ({
+    id: 'instance1',
+    state: 'ACTIVE',
+    localizedMetadata: [{ locale: 'en-US', name: 'Instance 1' }],
+    isFlexible: false,
+    loResources: [],
+  }) as any;
 
 const defaultProps = {
   format: 'Self Paced',
@@ -238,7 +241,7 @@ describe('PrimeTrainingOverviewHeader', () => {
       const training = createMockTraining({ loType: 'course' });
       const instance = createMockInstance();
       instance.loResources = [{ resourceType: 'Activity' } as any];
-      
+
       const { container } = renderComponent({ training, trainingInstance: instance });
       expect(container).toBeTruthy();
     });
@@ -250,7 +253,7 @@ describe('PrimeTrainingOverviewHeader', () => {
         { resourceType: 'Activity' } as any,
         { resourceType: 'Video' } as any,
       ];
-      
+
       const { container } = renderComponent({ training, trainingInstance: instance });
       expect(container).toBeTruthy();
     });
@@ -297,21 +300,21 @@ describe('PrimeTrainingOverviewHeader', () => {
       const updateBookMark = jest.fn(() => Promise.resolve());
       const training = createMockTraining({ isBookmarked: false });
       const { container } = renderComponent({ training, updateBookMark });
-      
+
       const bookmarkButton = container.querySelector('button[class*="bookMark"]');
       fireEvent.click(bookmarkButton!);
-      
+
       expect(updateBookMark).toHaveBeenCalledWith(true, 'training1');
     });
 
     it('should not render bookmark button for non-enrollable courses', () => {
       const training = createMockTraining({ loType: 'course' });
-      const { container } = renderComponent({ 
-        training, 
+      const { container } = renderComponent({
+        training,
         isCourseEnrollable: false,
         isCourseEnrolled: false,
       });
-      
+
       const bookmarkButton = container.querySelector('button[class*="bookMark"]');
       expect(bookmarkButton).toBeFalsy();
     });
@@ -332,9 +335,9 @@ describe('PrimeTrainingOverviewHeader', () => {
     it('should toggle share menu on button click', () => {
       const { container } = renderComponent();
       const shareButton = screen.getByText('alm.text.share').closest('button');
-      
+
       fireEvent.click(shareButton!);
-      
+
       expect(screen.getByText('alm.text.shareUrl')).toBeTruthy();
       expect(screen.getByText('alm.text.shareViaEmail')).toBeTruthy();
     });
@@ -343,10 +346,10 @@ describe('PrimeTrainingOverviewHeader', () => {
       const { container } = renderComponent();
       const shareButton = screen.getByText('alm.text.share').closest('button');
       fireEvent.click(shareButton!);
-      
+
       const copyUrlButton = screen.getByText('alm.text.shareUrl').closest('button');
       fireEvent.click(copyUrlButton!);
-      
+
       expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
         'https://example.com/training/training1?account=account1'
       );
@@ -356,10 +359,10 @@ describe('PrimeTrainingOverviewHeader', () => {
       const { container } = renderComponent();
       const shareButton = screen.getByText('alm.text.share').closest('button');
       fireEvent.click(shareButton!);
-      
+
       const copyUrlButton = screen.getByText('alm.text.shareUrl').closest('button');
       fireEvent.click(copyUrlButton!);
-      
+
       expect(screen.queryByText('alm.text.shareUrl')).toBeFalsy();
     });
 
@@ -367,16 +370,16 @@ describe('PrimeTrainingOverviewHeader', () => {
       const originalLocation = window.location.href;
       delete (window as any).location;
       window.location = { href: '' } as any;
-      
+
       const { container } = renderComponent();
       const shareButton = screen.getByText('alm.text.share').closest('button');
       fireEvent.click(shareButton!);
-      
+
       const emailButton = screen.getByText('alm.text.shareViaEmail').closest('button');
       fireEvent.click(emailButton!);
-      
+
       expect(window.location.href).toContain('mailto:');
-      
+
       window.location.href = originalLocation;
     });
 
@@ -394,7 +397,7 @@ describe('PrimeTrainingOverviewHeader', () => {
           ratingsCount: 100,
         },
       });
-      
+
       const { container } = renderComponent({ training });
       expect(container).toBeTruthy();
     });
@@ -406,7 +409,7 @@ describe('PrimeTrainingOverviewHeader', () => {
           ratingsCount: 0,
         },
       });
-      
+
       renderComponent({ training });
       expect(screen.queryByTestId('star-rating')).toBeFalsy();
     });
@@ -418,7 +421,7 @@ describe('PrimeTrainingOverviewHeader', () => {
           ratingsCount: 250,
         },
       });
-      
+
       const { container } = renderComponent({ training });
       expect(container.textContent).toContain('250');
     });
@@ -430,8 +433,8 @@ describe('PrimeTrainingOverviewHeader', () => {
           ratingsCount: 1500,
         },
       });
-      
-      const { container} = renderComponent({ training });
+
+      const { container } = renderComponent({ training });
       expect(container).toBeTruthy();
     });
   });
@@ -439,7 +442,7 @@ describe('PrimeTrainingOverviewHeader', () => {
   describe('Enrollment Count Display', () => {
     it('should display enrollment count when not enrolled', () => {
       const instanceSummary = { enrollmentCount: 150 } as any;
-      
+
       const { container } = renderComponent({ instanceSummary, enrollment: undefined });
       expect(container.textContent).toContain('150');
     });
@@ -447,14 +450,14 @@ describe('PrimeTrainingOverviewHeader', () => {
     it('should not display enrollment count when enrolled', () => {
       const instanceSummary = { enrollmentCount: 150 } as any;
       const enrollment = { state: 'ENROLLED' } as any;
-      
+
       renderComponent({ instanceSummary, enrollment });
       expect(screen.queryByText('alm.overview.enrollment.count.text')).toBeFalsy();
     });
 
     it('should not display enrollment count when undefined', () => {
       const instanceSummary = {} as any;
-      
+
       renderComponent({ instanceSummary });
       expect(screen.queryByText('alm.overview.enrollment.count.text')).toBeFalsy();
     });
@@ -466,7 +469,7 @@ describe('PrimeTrainingOverviewHeader', () => {
         state: 'ENROLLED',
         progressPercent: 50,
       } as any;
-      
+
       renderComponent({ showProgressBar: true, enrollment });
       expect(screen.getByText('50%')).toBeTruthy();
     });
@@ -481,7 +484,7 @@ describe('PrimeTrainingOverviewHeader', () => {
         state: 'COMPLETED',
         progressPercent: 100,
       } as any;
-      
+
       renderComponent({ showProgressBar: true, enrollment });
       expect(screen.getByText('100%')).toBeTruthy();
     });
@@ -492,7 +495,7 @@ describe('PrimeTrainingOverviewHeader', () => {
         state: 'ENROLLED',
         progressPercent: 50,
       } as any;
-      
+
       renderComponent({ training, showProgressBar: true, enrollment });
       expect(screen.queryByText('50%')).toBeFalsy();
     });
@@ -502,7 +505,7 @@ describe('PrimeTrainingOverviewHeader', () => {
     it('should display pending approval message for external cert', () => {
       const training = createMockTraining({ loType: 'certification', isExternal: true });
       const enrollment = { state: 'PENDING_APPROVAL' } as any;
-      
+
       renderComponent({ training, enrollment });
       expect(screen.getByText('msg.approvalPending')).toBeTruthy();
     });
@@ -510,7 +513,7 @@ describe('PrimeTrainingOverviewHeader', () => {
     it('should display rejected message for external cert', () => {
       const training = createMockTraining({ loType: 'certification', isExternal: true });
       const enrollment = { state: 'REJECTED' } as any;
-      
+
       renderComponent({ training, enrollment });
       expect(screen.getByText('msg.proof.rejected')).toBeTruthy();
     });
@@ -518,7 +521,7 @@ describe('PrimeTrainingOverviewHeader', () => {
     it('should display completed message for external cert', () => {
       const training = createMockTraining({ loType: 'certification', isExternal: true });
       const enrollment = { state: 'COMPLETED' } as any;
-      
+
       renderComponent({ training, enrollment });
       expect(screen.getByText('alm.certification.completed')).toBeTruthy();
     });
@@ -526,24 +529,24 @@ describe('PrimeTrainingOverviewHeader', () => {
     it('should display proof pending message for enrolled external cert', () => {
       const training = createMockTraining({ loType: 'certification', isExternal: true });
       const enrollment = { state: 'ENROLLED' } as any;
-      
+
       renderComponent({ training, enrollment });
       expect(screen.getByText('Proof pending message')).toBeTruthy();
     });
 
     it('should display expired message for internal certification', () => {
-      const training = createMockTraining({ 
-        loType: 'certification', 
+      const training = createMockTraining({
+        loType: 'certification',
         isExternal: false,
         gracePeriod: 30,
       });
       const pastDate = new Date();
       pastDate.setDate(pastDate.getDate() - 10);
-      const enrollment = { 
+      const enrollment = {
         state: 'ENROLLED',
         previousExpiryDate: pastDate.toISOString(),
       } as any;
-      
+
       renderComponent({ training, enrollment });
       expect(screen.getByText('msg.validityExpired.internal')).toBeTruthy();
     });
@@ -599,7 +602,7 @@ describe('PrimeTrainingOverviewHeader', () => {
     it('should handle empty format', () => {
       const instance = createMockInstance();
       instance.loResources = [];
-      
+
       const { container } = renderComponent({ trainingInstance: instance });
       expect(container).toBeTruthy();
     });
@@ -651,7 +654,7 @@ describe('PrimeTrainingOverviewHeader', () => {
         state: 'ENROLLED',
         progressPercent: 50,
       } as any;
-      
+
       const { container } = renderComponent({ showProgressBar: true, enrollment });
       const progressBar = container.querySelector('[role="progressbar"]');
       expect(progressBar?.getAttribute('aria-label')).toBeTruthy();
@@ -676,7 +679,7 @@ describe('PrimeTrainingOverviewHeader', () => {
         state: 'ENROLLED',
         progressPercent: 75,
       } as any;
-      
+
       const { container } = renderComponent({ showProgressBar: true, enrollment });
       const progressValue = container.querySelector('[data-automationid="progress-value-75"]');
       expect(progressValue).toBeTruthy();
@@ -684,7 +687,7 @@ describe('PrimeTrainingOverviewHeader', () => {
 
     it('should have automation id on enrollment count', () => {
       const instanceSummary = { enrollmentCount: 100 } as any;
-      
+
       const { container } = renderComponent({ instanceSummary });
       const enrollmentCount = container.querySelector('[data-automationid="enrollmentCount"]');
       expect(enrollmentCount).toBeTruthy();
@@ -697,7 +700,7 @@ describe('PrimeTrainingOverviewHeader', () => {
           ratingsCount: 100,
         },
       });
-      
+
       const { container } = renderComponent({ training });
       const avgRating = container.querySelector('[data-automationid="avgRating"]');
       expect(avgRating).toBeTruthy();
@@ -721,4 +724,3 @@ describe('PrimeTrainingOverviewHeader', () => {
     });
   });
 });
-

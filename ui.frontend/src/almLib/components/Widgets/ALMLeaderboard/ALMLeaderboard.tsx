@@ -409,7 +409,8 @@ const ALMLeaderboard = (props: any) => {
   };
 
   const heading = GetTranslation(`${widgetId}.title`) || widget.attributes?.title;
-  const widgetDescription = GetTranslation(`${widgetId}.description`) || widget.attributes?.description;
+  const widgetDescription =
+    GetTranslation(`${widgetId}.description`) || widget.attributes?.description;
   const { isHovered, widgetContainerWidth, widgetContainerHeight, changeHoverState } =
     useWidgetInspectMode({
       sectionRef,

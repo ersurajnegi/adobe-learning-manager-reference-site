@@ -62,7 +62,7 @@ import {
   HUNDERED_PERCENT,
   JAVASCRIPT_VOID_0,
   COMPLETED,
-  AI_COACH
+  AI_COACH,
 } from '../../../utils/constants';
 import { InvocationType, getExtension } from '../../../utils/native-extensibility';
 import {
@@ -80,7 +80,7 @@ import {
   openJobAid,
   showToast,
 } from './PrimeTrainingCardV2.helper';
-import { getALMObject, getWidgetConfig , isAccAltCompletionEnabled } from '../../../utils/global';
+import { getALMObject, getWidgetConfig, isAccAltCompletionEnabled } from '../../../utils/global';
 import { fetchJobAidResource, getTrainingLink } from '../../../utils/lo-utils';
 import { ALMEffectivenessDialog } from '../../Common/ALMEffectivenessDialog';
 import { GetPrimeObj } from '../../../utils/widgets/windowWrapper';
@@ -232,7 +232,7 @@ const PrimeTrainingCardV2: React.FC<{
     return format ? GetTranslation(`${formatMap[format]}`, true) : '';
   }, [format]);
   const formatIcon = useMemo(() => {
-    return format ? FORMAT_ICON_MAP[format]: null;
+    return format ? FORMAT_ICON_MAP[format] : null;
   }, [format]);
   const isTrainingDownloadable = training.downloadable;
   const dueDateorPublishedDate = useMemo(() => {
@@ -873,7 +873,10 @@ const PrimeTrainingCardV2: React.FC<{
   }, [training.enrollment?.state, training.isAlternateComplete]);
 
   const shouldShowDurationAndStatusBadge = useMemo(() => {
-    const showCompletionStatus = showCompletionStatusInfo && completionStatus.hasCompletionStatus && training.loType !== JOBAID;
+    const showCompletionStatus =
+      showCompletionStatusInfo &&
+      completionStatus.hasCompletionStatus &&
+      training.loType !== JOBAID;
     const showDuration = showDurationInfo && training.duration > 0 && training.loType !== JOBAID;
     return showCompletionStatus || showDuration;
   }, [

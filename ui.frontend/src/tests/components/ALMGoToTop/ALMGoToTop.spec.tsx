@@ -1,6 +1,6 @@
 /**
  * Unit Tests for ALMGoToTop Component
- * 
+ *
  * Component handles:
  * - "Go to Top" button that appears when scrolling down
  * - Scroll threshold detection (300px)
@@ -30,7 +30,7 @@ jest.mock('../../../almLib/utils/global', () => ({
 }));
 
 jest.mock('../../../almLib/utils/catalog', () => ({
-  debounce: jest.fn((fn) => {
+  debounce: jest.fn(fn => {
     mockDebouncedFunction.mockImplementation(fn);
     return mockDebouncedFunction;
   }),
@@ -39,11 +39,15 @@ jest.mock('../../../almLib/utils/catalog', () => ({
 jest.mock('../../../almLib/utils/inline_svg', () => {
   const React = require('react');
   return {
-    LEFT_ARROW_SVG: jest.fn(() => 
-      React.createElement('svg', {
-        'data-testid': 'left-arrow-svg',
-        'aria-label': 'Go to top',
-      }, React.createElement('path', { d: 'M10 20 L20 10 L10 0' }))
+    LEFT_ARROW_SVG: jest.fn(() =>
+      React.createElement(
+        'svg',
+        {
+          'data-testid': 'left-arrow-svg',
+          'aria-label': 'Go to top',
+        },
+        React.createElement('path', { d: 'M10 20 L20 10 L10 0' })
+      )
     ),
   };
 });
@@ -53,10 +57,7 @@ describe('ALMGoToTop', () => {
 
   beforeAll(() => {
     // Save original descriptor
-    originalScrollTop = Object.getOwnPropertyDescriptor(
-      document.documentElement,
-      'scrollTop'
-    );
+    originalScrollTop = Object.getOwnPropertyDescriptor(document.documentElement, 'scrollTop');
 
     // Mock scrollTop
     Object.defineProperty(document.documentElement, 'scrollTop', {
@@ -76,16 +77,16 @@ describe('ALMGoToTop', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     document.documentElement.scrollTop = 0;
-    
+
     // Reset getWindowObject mock
     (globalUtils.getWindowObject as jest.Mock).mockReturnValue({
       addEventListener: mockAddEventListener,
       removeEventListener: mockRemoveEventListener,
       scrollTo: mockScrollTo,
     });
-    
+
     // Reset debounce mock
-    (catalogUtils.debounce as jest.Mock).mockImplementation((fn) => {
+    (catalogUtils.debounce as jest.Mock).mockImplementation(fn => {
       mockDebouncedFunction.mockImplementation(fn);
       return mockDebouncedFunction;
     });
@@ -152,10 +153,10 @@ describe('ALMGoToTop', () => {
 
     it('should remove same debounced function that was added', () => {
       const { unmount } = render(<ALMGoToTop />);
-      
+
       const addedFunction = mockAddEventListener.mock.calls[0][1];
       unmount();
-      
+
       const removedFunction = mockRemoveEventListener.mock.calls[0][1];
       expect(removedFunction).toBe(addedFunction);
     });
@@ -164,7 +165,7 @@ describe('ALMGoToTop', () => {
   describe('Scroll Threshold Detection', () => {
     it('should show button when scrollTop is above threshold (300px)', () => {
       const { container } = render(<ALMGoToTop />);
-      
+
       act(() => {
         document.documentElement.scrollTop = 350;
         mockDebouncedFunction();
@@ -176,7 +177,7 @@ describe('ALMGoToTop', () => {
 
     it('should not show button when scrollTop is below threshold', () => {
       const { container } = render(<ALMGoToTop />);
-      
+
       act(() => {
         document.documentElement.scrollTop = 200;
         mockDebouncedFunction();
@@ -188,7 +189,7 @@ describe('ALMGoToTop', () => {
 
     it('should not show button when scrollTop is exactly at threshold (300px)', () => {
       const { container } = render(<ALMGoToTop />);
-      
+
       act(() => {
         document.documentElement.scrollTop = 300;
         mockDebouncedFunction();
@@ -200,7 +201,7 @@ describe('ALMGoToTop', () => {
 
     it('should show button when scrollTop is just above threshold (301px)', () => {
       const { container } = render(<ALMGoToTop />);
-      
+
       act(() => {
         document.documentElement.scrollTop = 301;
         mockDebouncedFunction();
@@ -212,7 +213,7 @@ describe('ALMGoToTop', () => {
 
     it('should hide button when scrolling back below threshold', () => {
       const { container } = render(<ALMGoToTop />);
-      
+
       // Scroll down
       act(() => {
         document.documentElement.scrollTop = 400;
@@ -242,7 +243,7 @@ describe('ALMGoToTop', () => {
 
     it('should add show class when button is visible', () => {
       const { container } = render(<ALMGoToTop />);
-      
+
       act(() => {
         document.documentElement.scrollTop = 400;
         mockDebouncedFunction();
@@ -254,7 +255,7 @@ describe('ALMGoToTop', () => {
 
     it('should add fixedButton class when button is visible', () => {
       const { container } = render(<ALMGoToTop />);
-      
+
       act(() => {
         document.documentElement.scrollTop = 400;
         mockDebouncedFunction();
@@ -272,7 +273,7 @@ describe('ALMGoToTop', () => {
 
     it('should have all three classes when visible', () => {
       const { container } = render(<ALMGoToTop />);
-      
+
       act(() => {
         document.documentElement.scrollTop = 400;
         mockDebouncedFunction();
@@ -289,7 +290,7 @@ describe('ALMGoToTop', () => {
     it('should call scrollTo when button is clicked', () => {
       const { container } = render(<ALMGoToTop />);
       const button = container.querySelector('button');
-      
+
       if (button) {
         fireEvent.click(button);
       }
@@ -300,7 +301,7 @@ describe('ALMGoToTop', () => {
     it('should call scrollTo with top: 0', () => {
       const { container } = render(<ALMGoToTop />);
       const button = container.querySelector('button');
-      
+
       if (button) {
         fireEvent.click(button);
       }
@@ -314,7 +315,7 @@ describe('ALMGoToTop', () => {
     it('should call scrollTo with smooth behavior', () => {
       const { container } = render(<ALMGoToTop />);
       const button = container.querySelector('button');
-      
+
       if (button) {
         fireEvent.click(button);
       }
@@ -329,9 +330,9 @@ describe('ALMGoToTop', () => {
     it('should use getWindowObject for scrollTo', () => {
       const { container } = render(<ALMGoToTop />);
       const button = container.querySelector('button');
-      
+
       (globalUtils.getWindowObject as jest.Mock).mockClear();
-      
+
       if (button) {
         fireEvent.click(button);
       }
@@ -342,7 +343,7 @@ describe('ALMGoToTop', () => {
     it('should handle multiple clicks', () => {
       const { container } = render(<ALMGoToTop />);
       const button = container.querySelector('button');
-      
+
       if (button) {
         fireEvent.click(button);
         fireEvent.click(button);
@@ -354,14 +355,14 @@ describe('ALMGoToTop', () => {
 
     it('should work when button is visible', () => {
       const { container } = render(<ALMGoToTop />);
-      
+
       act(() => {
         document.documentElement.scrollTop = 400;
         mockDebouncedFunction();
       });
 
       const button = container.querySelector('button');
-      
+
       if (button) {
         fireEvent.click(button);
       }
@@ -375,7 +376,7 @@ describe('ALMGoToTop', () => {
     it('should work when button is hidden', () => {
       const { container } = render(<ALMGoToTop />);
       const button = container.querySelector('button');
-      
+
       if (button) {
         fireEvent.click(button);
       }
@@ -395,14 +396,14 @@ describe('ALMGoToTop', () => {
 
     it('should pass toggleVisible to debounce', () => {
       render(<ALMGoToTop />);
-      
+
       const debouncedFn = (catalogUtils.debounce as jest.Mock).mock.calls[0][0];
       expect(typeof debouncedFn).toBe('function');
     });
 
     it('should use debounced function for scroll listener', () => {
       render(<ALMGoToTop />);
-      
+
       const addedListener = mockAddEventListener.mock.calls[0][1];
       expect(addedListener).toBe(mockDebouncedFunction);
     });
@@ -412,26 +413,26 @@ describe('ALMGoToTop', () => {
     it('should maintain stable toggleVisible callback', () => {
       const { rerender } = render(<ALMGoToTop />);
       const firstCall = (catalogUtils.debounce as jest.Mock).mock.calls[0][0];
-      
+
       rerender(<ALMGoToTop />);
       const secondCall = (catalogUtils.debounce as jest.Mock).mock.calls[0][0];
-      
+
       expect(firstCall).toBe(secondCall);
     });
 
     it('should maintain stable scrollToTop callback', () => {
       const { container } = render(<ALMGoToTop />);
       const button = container.querySelector('button');
-      
+
       if (button) {
         fireEvent.click(button);
       }
       const firstCallCount = mockScrollTo.mock.calls.length;
-      
+
       if (button) {
         fireEvent.click(button);
       }
-      
+
       expect(mockScrollTo).toHaveBeenCalledTimes(firstCallCount + 1);
     });
   });
@@ -439,7 +440,7 @@ describe('ALMGoToTop', () => {
   describe('Edge Cases', () => {
     it('should handle scrollTop at 0', () => {
       const { container } = render(<ALMGoToTop />);
-      
+
       act(() => {
         document.documentElement.scrollTop = 0;
         mockDebouncedFunction();
@@ -451,7 +452,7 @@ describe('ALMGoToTop', () => {
 
     it('should handle very large scrollTop values', () => {
       const { container } = render(<ALMGoToTop />);
-      
+
       act(() => {
         document.documentElement.scrollTop = 10000;
         mockDebouncedFunction();
@@ -463,7 +464,7 @@ describe('ALMGoToTop', () => {
 
     it('should handle negative scrollTop values', () => {
       const { container } = render(<ALMGoToTop />);
-      
+
       act(() => {
         document.documentElement.scrollTop = -100;
         mockDebouncedFunction();
@@ -475,7 +476,7 @@ describe('ALMGoToTop', () => {
 
     it('should handle rapid scroll changes', () => {
       const { container } = render(<ALMGoToTop />);
-      
+
       act(() => {
         document.documentElement.scrollTop = 400;
         mockDebouncedFunction();
@@ -498,12 +499,12 @@ describe('ALMGoToTop', () => {
     it('should handle component remount', () => {
       const { unmount, rerender } = render(<ALMGoToTop />);
       unmount();
-      
+
       mockAddEventListener.mockClear();
       mockRemoveEventListener.mockClear();
-      
+
       rerender(<ALMGoToTop />);
-      
+
       expect(mockAddEventListener).toHaveBeenCalled();
     });
   });
@@ -531,46 +532,45 @@ describe('ALMGoToTop', () => {
   describe('Performance', () => {
     it('should use useMemo for classes calculation', () => {
       const { container, rerender } = render(<ALMGoToTop />);
-      
+
       const button = container.querySelector('button');
       const initialClassName = button?.className;
-      
+
       // Rerender without state change
       rerender(<ALMGoToTop />);
-      
+
       const newButton = container.querySelector('button');
       expect(newButton?.className).toBe(initialClassName);
     });
 
     it('should use useCallback for toggleVisible', () => {
       render(<ALMGoToTop />);
-      
+
       const firstToggleVisible = (catalogUtils.debounce as jest.Mock).mock.calls[0][0];
-      
+
       // Trigger a scroll to ensure callback is stable
       act(() => {
         document.documentElement.scrollTop = 400;
         mockDebouncedFunction();
       });
-      
+
       const secondToggleVisible = (catalogUtils.debounce as jest.Mock).mock.calls[0][0];
-      
+
       expect(firstToggleVisible).toBe(secondToggleVisible);
     });
 
     it('should use useCallback for scrollToTop', () => {
       const { container } = render(<ALMGoToTop />);
       const button = container.querySelector('button');
-      
+
       mockScrollTo.mockClear();
-      
+
       if (button) {
         fireEvent.click(button);
         fireEvent.click(button);
       }
-      
+
       expect(mockScrollTo).toHaveBeenCalledTimes(2);
     });
   });
 });
-

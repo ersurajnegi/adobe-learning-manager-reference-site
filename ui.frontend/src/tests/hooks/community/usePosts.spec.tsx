@@ -1,6 +1,6 @@
 /**
  * Unit Tests for usePosts Hook
- * 
+ *
  * Hook handles:
  * - Fetching posts for a board with sorting, filtering, and pagination
  * - Fetching board moderators
@@ -9,7 +9,7 @@
  * - Searching posts by query with board/skill filters
  * - Auto-fetching posts on mount when boardId is provided
  * - Redux state management
- * 
+ *
  * Testing Strategy:
  * - Module integrity and exports
  * - Redux integration (useSelector, useDispatch)
@@ -97,8 +97,8 @@ jest.mock('../../../almLib/common/APIService', () => {
 });
 
 jest.mock('../../../almLib/store/actions/social/action', () => ({
-  loadPosts: jest.fn((payload) => ({ type: 'LOAD_POSTS', payload })),
-  paginatePosts: jest.fn((payload) => ({ type: 'PAGINATE_POSTS', payload })),
+  loadPosts: jest.fn(payload => ({ type: 'LOAD_POSTS', payload })),
+  paginatePosts: jest.fn(payload => ({ type: 'PAGINATE_POSTS', payload })),
 }));
 
 describe('usePosts', () => {
@@ -110,7 +110,7 @@ describe('usePosts', () => {
       primeApiURL: 'https://api.example.com/',
     });
 
-    mockUseSelector.mockImplementation((selector) => {
+    mockUseSelector.mockImplementation(selector => {
       const state = {
         social: {
           posts: {
@@ -223,7 +223,7 @@ describe('usePosts', () => {
     });
 
     it('should return hasMoreItems as false when next is empty', async () => {
-      mockUseSelector.mockImplementation((selector) => {
+      mockUseSelector.mockImplementation(selector => {
         const state = {
           social: {
             posts: {
@@ -258,11 +258,11 @@ describe('usePosts', () => {
       expect(mockRestAdapterGet).toHaveBeenCalledWith({
         url: 'https://api.example.com//boards/board-123/posts?',
         params: expect.objectContaining({
-          'sort': '-dateCreated',
+          sort: '-dateCreated',
           'filter.state': 'ACTIVE',
           'page[offset]': '0',
           'page[limit]': '10',
-          'include': 'parent,createdBy',
+          include: 'parent,createdBy',
         }),
       });
     });
@@ -314,11 +314,11 @@ describe('usePosts', () => {
       expect(mockRestAdapterGet).toHaveBeenCalledWith({
         url: 'https://api.example.com//boards/board-456/posts?',
         params: {
-          'sort': '-dateCreated',
+          sort: '-dateCreated',
           'filter.state': 'ACTIVE',
           'page[offset]': '0',
           'page[limit]': '10',
-          'include': 'parent,createdBy',
+          include: 'parent,createdBy',
         },
       });
     });
@@ -622,7 +622,7 @@ describe('usePosts', () => {
     });
 
     it('should not call loadMore when next is empty', async () => {
-      mockUseSelector.mockImplementation((selector) => {
+      mockUseSelector.mockImplementation(selector => {
         const state = {
           social: {
             posts: {
@@ -694,13 +694,13 @@ describe('usePosts', () => {
       expect(mockRestAdapterGet).toHaveBeenCalledWith({
         url: 'https://api.example.com//social/search',
         params: expect.objectContaining({
-          'query': 'search query',
+          query: 'search query',
           'filter.state': 'ACTIVE',
           'page[limit]': '10',
-          'autoCompleteMode': 'true',
+          autoCompleteMode: 'true',
           'filter.socialTypes': 'post',
-          'sort': 'relevance',
-          'include': 'model.createdBy',
+          sort: 'relevance',
+          include: 'model.createdBy',
         }),
       });
     });
@@ -1053,4 +1053,3 @@ describe('usePosts', () => {
     });
   });
 });
-

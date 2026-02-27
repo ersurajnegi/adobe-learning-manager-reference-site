@@ -2,10 +2,7 @@ import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import PrimeTrainingPageExtraJobAid from '../../../almLib/components/TrainingOverview/PrimeTrainingPageExtraDetailsJobAids/PrimeTrainingPageExtraDetailsJobAids';
-import {
-  PrimeLearningObject,
-  PrimeResource,
-} from '../../../almLib/models';
+import { PrimeLearningObject, PrimeResource } from '../../../almLib/models';
 
 // Mock dependencies
 const mockEnrollJobAid = jest.fn();
@@ -140,9 +137,9 @@ describe('PrimeTrainingPageExtraJobAid', () => {
       const link = screen.getByText('Test Job Aid Resource');
       const event = new MouseEvent('click', { bubbles: true, cancelable: true });
       const preventDefaultSpy = jest.spyOn(event, 'preventDefault');
-      
+
       link.dispatchEvent(event);
-      
+
       expect(preventDefaultSpy).toHaveBeenCalled();
     });
 
@@ -266,11 +263,7 @@ describe('PrimeTrainingPageExtraJobAid', () => {
 
       render(<PrimeTrainingPageExtraJobAid {...defaultProps} />);
 
-      expect(mockAlert).toHaveBeenCalledWith(
-        true,
-        'Job aid not in list',
-        expect.anything()
-      );
+      expect(mockAlert).toHaveBeenCalledWith(true, 'Job aid not in list', expect.anything());
     });
 
     it('should not show alert when showAlert is false', () => {
@@ -293,16 +286,12 @@ describe('PrimeTrainingPageExtraJobAid', () => {
       const { AlertType } = require('../../../almLib/common/Alert/AlertDialog');
       render(<PrimeTrainingPageExtraJobAid {...defaultProps} />);
 
-      expect(mockAlert).toHaveBeenCalledWith(
-        true,
-        'Job aid not in list',
-        AlertType.error
-      );
+      expect(mockAlert).toHaveBeenCalledWith(true, 'Job aid not in list', AlertType.error);
     });
 
     it('should trigger alert on showAlert change', () => {
       const { useJobAids } = require('../../../almLib/hooks/useJobAids');
-      
+
       // Initial render with showAlert false
       useJobAids.mockReturnValue({
         enrollJobAid: mockEnrollJobAid,
@@ -329,7 +318,7 @@ describe('PrimeTrainingPageExtraJobAid', () => {
       });
 
       rerender(<PrimeTrainingPageExtraJobAid {...defaultProps} />);
-      
+
       // Alert should be called after rerender
       expect(mockAlert).toHaveBeenCalled();
     });
@@ -338,7 +327,7 @@ describe('PrimeTrainingPageExtraJobAid', () => {
   describe('useJobAids Hook Integration', () => {
     it('should call useJobAids with correct parameters', () => {
       const { useJobAids } = require('../../../almLib/hooks/useJobAids');
-      
+
       render(<PrimeTrainingPageExtraJobAid {...defaultProps} />);
 
       expect(useJobAids).toHaveBeenCalledWith(
@@ -354,10 +343,7 @@ describe('PrimeTrainingPageExtraJobAid', () => {
       const { useJobAids } = require('../../../almLib/hooks/useJobAids');
 
       render(
-        <PrimeTrainingPageExtraJobAid
-          {...defaultProps}
-          enrollmentHandler={customEnrollHandler}
-        />
+        <PrimeTrainingPageExtraJobAid {...defaultProps} enrollmentHandler={customEnrollHandler} />
       );
 
       expect(useJobAids).toHaveBeenCalledWith(
@@ -413,16 +399,18 @@ describe('PrimeTrainingPageExtraJobAid', () => {
       const jobAidDiv = container.querySelector('.jobAid');
       const nameLink = jobAidDiv?.querySelector('.name');
       const iconContainer = jobAidDiv?.querySelector('.jobAidIcon');
-      
+
       expect(jobAidDiv).toBeTruthy();
       expect(nameLink).toBeTruthy();
       expect(iconContainer).toBeTruthy();
     });
     it('should render Virtual Coach icon', () => {
-      const { container } = render(<PrimeTrainingPageExtraJobAid
-        {...defaultProps}
-        resource={{...mockResource, contentType: 'AI_COACH'}}
-      />);
+      const { container } = render(
+        <PrimeTrainingPageExtraJobAid
+          {...defaultProps}
+          resource={{ ...mockResource, contentType: 'AI_COACH' }}
+        />
+      );
       const icon = container.querySelector('[data-testid="virtual-coach-icon"]');
       expect(icon).toBeTruthy();
     });
@@ -437,10 +425,7 @@ describe('PrimeTrainingPageExtraJobAid', () => {
       };
 
       render(
-        <PrimeTrainingPageExtraJobAid
-          {...defaultProps}
-          resource={resourceWithLongName as any}
-        />
+        <PrimeTrainingPageExtraJobAid {...defaultProps} resource={resourceWithLongName as any} />
       );
       expect(screen.getByText(longName)).toBeTruthy();
     });
@@ -453,10 +438,7 @@ describe('PrimeTrainingPageExtraJobAid', () => {
       };
 
       render(
-        <PrimeTrainingPageExtraJobAid
-          {...defaultProps}
-          resource={resourceWithSpecialName as any}
-        />
+        <PrimeTrainingPageExtraJobAid {...defaultProps} resource={resourceWithSpecialName as any} />
       );
       expect(screen.getByText(specialName)).toBeTruthy();
     });
@@ -468,10 +450,7 @@ describe('PrimeTrainingPageExtraJobAid', () => {
       };
 
       const { container } = render(
-        <PrimeTrainingPageExtraJobAid
-          {...defaultProps}
-          resource={resourceWithEmptyName as any}
-        />
+        <PrimeTrainingPageExtraJobAid {...defaultProps} resource={resourceWithEmptyName as any} />
       );
       const nameLink = container.querySelector('.name');
       expect(nameLink?.textContent).toBe('');
@@ -479,7 +458,7 @@ describe('PrimeTrainingPageExtraJobAid', () => {
 
     it('should handle rapid enrollment state changes', () => {
       const { useJobAids } = require('../../../almLib/hooks/useJobAids');
-      
+
       useJobAids.mockReturnValue({
         enrollJobAid: mockEnrollJobAid,
         unenrollJobAid: mockUnenrollJobAid,
@@ -513,12 +492,7 @@ describe('PrimeTrainingPageExtraJobAid', () => {
         name: 'Minimal Resource',
       };
 
-      render(
-        <PrimeTrainingPageExtraJobAid
-          {...defaultProps}
-          resource={minimalResource as any}
-        />
-      );
+      render(<PrimeTrainingPageExtraJobAid {...defaultProps} resource={minimalResource as any} />);
       expect(screen.getByText('Minimal Resource')).toBeTruthy();
     });
   });
@@ -528,7 +502,7 @@ describe('PrimeTrainingPageExtraJobAid', () => {
       render(<PrimeTrainingPageExtraJobAid {...defaultProps} />);
       const nameLink = screen.getByText('Test Job Aid Resource');
       const iconContainer = screen.getByTestId('add-icon').parentElement;
-      
+
       expect(nameLink.getAttribute('role')).toBe('button');
       expect(iconContainer?.getAttribute('role')).toBe('button');
     });
@@ -537,7 +511,7 @@ describe('PrimeTrainingPageExtraJobAid', () => {
       render(<PrimeTrainingPageExtraJobAid {...defaultProps} />);
       const nameLink = screen.getByText('Test Job Aid Resource');
       const iconContainer = screen.getByTestId('add-icon').parentElement;
-      
+
       expect(nameLink.getAttribute('tabIndex')).toBe('0');
       expect(iconContainer?.getAttribute('tabIndex')).toBe('0');
     });
@@ -550,7 +524,7 @@ describe('PrimeTrainingPageExtraJobAid', () => {
 
     it('should have different tooltips for enrolled vs not enrolled', () => {
       const { useJobAids } = require('../../../almLib/hooks/useJobAids');
-      
+
       useJobAids.mockReturnValue({
         enrollJobAid: mockEnrollJobAid,
         unenrollJobAid: mockUnenrollJobAid,
@@ -588,12 +562,7 @@ describe('PrimeTrainingPageExtraJobAid', () => {
         name: 'Custom Job Aid',
       };
 
-      render(
-        <PrimeTrainingPageExtraJobAid
-          {...defaultProps}
-          resource={customResource as any}
-        />
-      );
+      render(<PrimeTrainingPageExtraJobAid {...defaultProps} resource={customResource as any} />);
       expect(screen.getByText('Custom Job Aid')).toBeTruthy();
     });
 
@@ -605,13 +574,8 @@ describe('PrimeTrainingPageExtraJobAid', () => {
       };
 
       const { useJobAids } = require('../../../almLib/hooks/useJobAids');
-      
-      render(
-        <PrimeTrainingPageExtraJobAid
-          {...defaultProps}
-          training={customTraining as any}
-        />
-      );
+
+      render(<PrimeTrainingPageExtraJobAid {...defaultProps} training={customTraining as any} />);
 
       expect(useJobAids).toHaveBeenCalledWith(
         customTraining,
@@ -642,4 +606,3 @@ describe('PrimeTrainingPageExtraJobAid', () => {
     });
   });
 });
-

@@ -1,6 +1,6 @@
 /**
  * Unit Tests for ExternalSkillGraphComponent
- * 
+ *
  * TESTING CHALLENGES:
  * This component presents exceptional difficulties for unit testing due to:
  * 1. Module-level iframe access (line 30-31) before React renders
@@ -11,12 +11,12 @@
  * 6. OrbitControls and Raycaster for 3D interactions
  * 7. TWEEN.js for camera animations
  * 8. Constructor-based Three.js classes that require proper instantiation
- * 
+ *
  * TESTING APPROACH:
  * - Tests focus on module integrity and basic structure
  * - Full rendering tests are avoided due to complex Three.js initialization
  * - Coverage is achieved through imports and basic prop validation
- * 
+ *
  * RECOMMENDATION:
  * - This component would benefit from refactoring to improve testability
  * - Extract business logic into testable pure functions
@@ -29,7 +29,7 @@ import React from 'react';
 describe('ExternalSkillGraphComponent', () => {
   beforeAll(() => {
     // Setup global mocks before component import
-    global.requestAnimationFrame = jest.fn((cb) => {
+    global.requestAnimationFrame = jest.fn(cb => {
       setTimeout(cb, 0);
       return 1;
     }) as any;
@@ -70,7 +70,7 @@ describe('ExternalSkillGraphComponent', () => {
 
     // Mock document.querySelector for iframe
     const originalQuerySelector = global.document.querySelector;
-    global.document.querySelector = function(selector) {
+    global.document.querySelector = function (selector) {
       if (selector === '#external-skill-iframe') {
         return {
           contentWindow: {
@@ -84,7 +84,8 @@ describe('ExternalSkillGraphComponent', () => {
 
   describe('Module Integrity', () => {
     it('should be defined as a module', () => {
-      const ExternalSkillGraphComponent = require('../../../../almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent').default;
+      const ExternalSkillGraphComponent =
+        require('../../../../almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent').default;
       expect(ExternalSkillGraphComponent).toBeDefined();
       expect(typeof ExternalSkillGraphComponent).toBe('object'); // forwardRef component
     });
@@ -96,7 +97,8 @@ describe('ExternalSkillGraphComponent', () => {
     });
 
     it('should export a React component', () => {
-      const ExternalSkillGraphComponent = require('../../../../almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent').default;
+      const ExternalSkillGraphComponent =
+        require('../../../../almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent').default;
       // forwardRef components are objects with special properties
       expect(ExternalSkillGraphComponent).toBeTruthy();
     });
@@ -156,7 +158,8 @@ describe('ExternalSkillGraphComponent', () => {
 
   describe('Component Structure', () => {
     it('should be a forwardRef component', () => {
-      const ExternalSkillGraphComponent = require('../../../../almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent').default;
+      const ExternalSkillGraphComponent =
+        require('../../../../almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent').default;
       // forwardRef components have a specific structure
       expect(ExternalSkillGraphComponent).toBeTruthy();
       expect(typeof ExternalSkillGraphComponent).toBe('object');
@@ -205,7 +208,8 @@ describe('ExternalSkillGraphComponent', () => {
 
   describe('Component Lifecycle', () => {
     it('should have proper component definition', () => {
-      const Component = require('../../../../almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent').default;
+      const Component =
+        require('../../../../almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent').default;
       expect(Component).not.toBeNull();
       expect(Component).not.toBeUndefined();
     });

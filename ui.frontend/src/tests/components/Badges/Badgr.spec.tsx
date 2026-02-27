@@ -1,15 +1,15 @@
 /**
  * Unit Tests for Badgr Component
- * 
+ *
  * Component handles:
  * - Badgr configuration dialog
  * - Region selection (US, EU, CA, AU)
  * - Connection status display
  * - Dialog open/close with state reset
  * - Integration with react-intl and Adobe React Spectrum
- * 
+ *
  * NOTE: Component has comment "Please Do not use this Component" - marked for deprecation.
- * 
+ *
  * TESTING CHALLENGES:
  * 1. Heavy reliance on Adobe React Spectrum components (Provider, DialogTrigger, Dialog, etc.)
  * 2. DialogTrigger uses render prop pattern with close function
@@ -17,7 +17,7 @@
  * 4. Dynamic state management across Spectrum components
  * 5. Spectrum components require specific provider setup and theme configuration
  * 6. Mocking Spectrum components breaks component rendering due to tight coupling
- * 
+ *
  * RECOMMENDATION: For comprehensive UI testing, use:
  * - Integration tests with proper Spectrum provider setup
  * - Visual regression testing tools (Chromatic, Percy)
@@ -58,7 +58,7 @@ describe('Badgr Component', () => {
     it('should be a React functional component', () => {
       // Functional components are functions
       expect(typeof Badgr).toBe('function');
-      
+
       // Should not be a class component
       expect(Badgr.prototype?.isReactComponent).toBeUndefined();
     });
@@ -167,7 +167,7 @@ describe('Badgr Component', () => {
     });
 
     it('should use expected CSS classes', () => {
-      // Expected classes: badgr, badgrIcon, dialog, dialogBox, heading, 
+      // Expected classes: badgr, badgrIcon, dialog, dialogBox, heading,
       // badgrBody, row, rowSelect, left, statusText, note, btn, picker
       expect(Badgr).toBeDefined();
     });

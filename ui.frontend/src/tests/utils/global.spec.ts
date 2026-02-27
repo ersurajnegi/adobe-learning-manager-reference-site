@@ -696,19 +696,31 @@ describe('global.ts utility functions', () => {
 
   describe('isScreenBelowDesktop', () => {
     it('should return false for desktop width', () => {
-      Object.defineProperty(window, 'innerWidth', { value: 1024, writable: true, configurable: true });
+      Object.defineProperty(window, 'innerWidth', {
+        value: 1024,
+        writable: true,
+        configurable: true,
+      });
       const result = isScreenBelowDesktop();
       expect(result).toBe(false);
     });
 
     it('should return true for mobile width', () => {
-      Object.defineProperty(window, 'innerWidth', { value: 768, writable: true, configurable: true });
+      Object.defineProperty(window, 'innerWidth', {
+        value: 768,
+        writable: true,
+        configurable: true,
+      });
       const result = isScreenBelowDesktop();
       expect(result).toBe(true);
     });
 
     it('should return true at exactly 992px', () => {
-      Object.defineProperty(window, 'innerWidth', { value: 992, writable: true, configurable: true });
+      Object.defineProperty(window, 'innerWidth', {
+        value: 992,
+        writable: true,
+        configurable: true,
+      });
       const result = isScreenBelowDesktop();
       expect(result).toBe(true);
     });
@@ -870,7 +882,7 @@ describe('global.ts utility functions', () => {
     beforeEach(() => {
       // Spy on console.log
       jest.spyOn(console, 'log').mockImplementation();
-      
+
       // Setup window.parent with postMessage
       postMessageMock = jest.fn();
       const parentArray: any = [];

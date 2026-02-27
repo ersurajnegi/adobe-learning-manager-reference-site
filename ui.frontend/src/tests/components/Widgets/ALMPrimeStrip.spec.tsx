@@ -94,12 +94,15 @@ jest.mock('../../../almLib/components/CustomPages/ALMWidgetLoader', () => ({
   ALMWidgetLoader: () => <div data-testid="widget-loader">Loading...</div>,
 }));
 
-jest.mock('../../../almLib/components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper', () => ({
-  handleLinkCLick: jest.fn(),
-  canShowPrice: jest.fn(() => true),
-  launchPlayerHandler: jest.fn(),
-  openJobAid: jest.fn(),
-}));
+jest.mock(
+  '../../../almLib/components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper',
+  () => ({
+    handleLinkCLick: jest.fn(),
+    canShowPrice: jest.fn(() => true),
+    launchPlayerHandler: jest.fn(),
+    openJobAid: jest.fn(),
+  })
+);
 
 jest.mock('../../../almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper', () => ({
   getEmptyActionCardDetails: jest.fn(() => ({
@@ -287,7 +290,12 @@ describe('ALMPrimeStrip', () => {
 
     it('should accept aoiStripCount prop', () => {
       render(
-        <ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} aoiStripCount={2} />
+        <ALMPrimeStrip
+          widget={mockWidget}
+          account={mockAccount}
+          user={mockUser}
+          aoiStripCount={2}
+        />
       );
       expect(screen.getByRole('region')).toBeTruthy();
     });
@@ -782,7 +790,7 @@ describe('ALMPrimeStrip', () => {
       const viewMoreButton = container.querySelector(
         '[data-automationid="primelxp-aoi-strip-showmore-button"]'
       );
-      
+
       if (viewMoreButton) {
         fireEvent.click(viewMoreButton);
         expect(mockPrimeDispatchEvent).toHaveBeenCalled();
@@ -964,4 +972,3 @@ describe('ALMPrimeStrip', () => {
     });
   });
 });
-

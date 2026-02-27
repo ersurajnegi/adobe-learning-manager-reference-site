@@ -1,6 +1,6 @@
 /**
  * Unit Tests for useLeaderboard Hook
- * 
+ *
  * Hook handles:
  * - Fetching competitor data for leaderboard
  * - Loading state management
@@ -112,7 +112,7 @@ describe('useLeaderboard', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockGetALMConfig.mockReturnValue(mockConfig as any);
-    
+
     // Suppress console.log in tests
     jest.spyOn(console, 'log').mockImplementation(() => {});
   });
@@ -381,9 +381,7 @@ describe('useLeaderboard', () => {
       const { result } = renderHook(() => useLeaderboard());
 
       await act(async () => {
-        await expect(result.current.getCompetitors()).rejects.toThrow(
-          'Network request failed'
-        );
+        await expect(result.current.getCompetitors()).rejects.toThrow('Network request failed');
       });
     });
 
@@ -405,9 +403,7 @@ describe('useLeaderboard', () => {
       const { result } = renderHook(() => useLeaderboard());
 
       await act(async () => {
-        await expect(result.current.getCompetitors()).rejects.toThrow(
-          '500 Internal Server Error'
-        );
+        await expect(result.current.getCompetitors()).rejects.toThrow('500 Internal Server Error');
       });
     });
   });
@@ -653,4 +649,3 @@ describe('useLeaderboard', () => {
     });
   });
 });
-

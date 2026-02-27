@@ -71,7 +71,8 @@ jest.mock('@components/Common/ALMTooltip', () => ({
 }));
 
 jest.mock('@components/ALMPopup', () => ({
-  ALMPopup: ({ children, isOpen }: any) => (isOpen ? <div data-testid="popup">{children}</div> : null),
+  ALMPopup: ({ children, isOpen }: any) =>
+    isOpen ? <div data-testid="popup">{children}</div> : null,
   ALMPopupContent: ({ children }: any) => <div>{children}</div>,
 }));
 
@@ -211,7 +212,7 @@ jest.mock('@utils/lo-utils', () => ({
   courseIsNotCrVcOrTimingEnabled: () => true,
   disableStart: () => false,
   findSubLoToLaunchForFlexLp: () => ({}),
-  getFirstSubLoOfParentLo: (lo) => lo,
+  getFirstSubLoOfParentLo: lo => lo,
   isReattemptAllowed: () => true,
   isRevisitAllowed: () => true,
   getCourseIdAndInstanceIdFromResourceId: () => ({ courseId: '', instanceId: '' }),
@@ -275,9 +276,13 @@ describe('PrimeTrainingPageMetaData', () => {
     training: {
       id: 'course1',
       loType: 'course',
-      localizedMetadata: [{ name: 'Test Course', description: 'Test Description', locale: 'en-US' }],
+      localizedMetadata: [
+        { name: 'Test Course', description: 'Test Description', locale: 'en-US' },
+      ],
       enrollment: null,
-      instances: [{ id: 'instance1', state: 'ACTIVE', localizedMetadata: [{ name: 'Instance 1' }] }],
+      instances: [
+        { id: 'instance1', state: 'ACTIVE', localizedMetadata: [{ name: 'Instance 1' }] },
+      ],
       subLOs: [],
       sections: [],
       isBookmarked: false,
@@ -400,12 +405,12 @@ describe('PrimeTrainingPageMetaData', () => {
           loInstance: { id: 'instance1' },
         } as any,
       };
-      
+
       const { container } = renderComponent({
         training: enrolledTraining,
         isCourseEnrolled: true,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -419,12 +424,12 @@ describe('PrimeTrainingPageMetaData', () => {
           loInstance: { id: 'instance1' },
         } as any,
       };
-      
+
       const { container } = renderComponent({
         training: completedTraining,
         isCourseEnrolled: true,
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -435,11 +440,11 @@ describe('PrimeTrainingPageMetaData', () => {
         ...defaultProps.training,
         isBookmarked: true,
       };
-      
+
       const { container } = renderComponent({
         training: bookmarkedTraining,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -448,11 +453,11 @@ describe('PrimeTrainingPageMetaData', () => {
         ...defaultProps.training,
         isBookmarked: false,
       };
-      
+
       const { container } = renderComponent({
         training: nonBookmarkedTraining,
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -463,7 +468,7 @@ describe('PrimeTrainingPageMetaData', () => {
         ...defaultProps.training,
         loType: 'course',
       };
-      
+
       const { container } = renderComponent({ training: courseTraining });
       expect(container).toBeTruthy();
     });
@@ -473,7 +478,7 @@ describe('PrimeTrainingPageMetaData', () => {
         ...defaultProps.training,
         loType: 'learningProgram',
       };
-      
+
       const { container } = renderComponent({ training: lpTraining });
       expect(container).toBeTruthy();
     });
@@ -483,7 +488,7 @@ describe('PrimeTrainingPageMetaData', () => {
         ...defaultProps.training,
         loType: 'certification',
       };
-      
+
       const { container } = renderComponent({ training: certTraining });
       expect(container).toBeTruthy();
     });
@@ -494,7 +499,7 @@ describe('PrimeTrainingPageMetaData', () => {
         loType: 'certification',
         isExternal: true,
       };
-      
+
       const { container } = renderComponent({ training: externalCertTraining });
       expect(container).toBeTruthy();
     });
@@ -516,7 +521,7 @@ describe('PrimeTrainingPageMetaData', () => {
           credits: 15,
         },
       ];
-      
+
       const { container } = renderComponent({ skills });
       expect(container).toBeTruthy();
     });
@@ -535,7 +540,7 @@ describe('PrimeTrainingPageMetaData', () => {
           credits: 5,
         },
       ];
-      
+
       const { container } = renderComponent({ skills });
       expect(container).toBeTruthy();
     });
@@ -547,12 +552,12 @@ describe('PrimeTrainingPageMetaData', () => {
         ...defaultProps.training,
         hasPreview: true,
       };
-      
+
       const { container } = renderComponent({
         training: trainingWithPreview,
         isPreviewEnabled: true,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -561,12 +566,12 @@ describe('PrimeTrainingPageMetaData', () => {
         ...defaultProps.training,
         hasPreview: false,
       };
-      
+
       const { container } = renderComponent({
         training: trainingWithoutPreview,
         isPreviewEnabled: false,
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -577,12 +582,12 @@ describe('PrimeTrainingPageMetaData', () => {
         ...defaultProps.training,
         authorNames: ['John Doe', 'Jane Smith'],
       };
-      
+
       const { container } = renderComponent({
         training: trainingWithAuthors,
         showAuthorInfo: 'true',
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -591,12 +596,12 @@ describe('PrimeTrainingPageMetaData', () => {
         ...defaultProps.training,
         authorNames: ['John Doe'],
       };
-      
+
       const { container } = renderComponent({
         training: trainingWithAuthors,
         showAuthorInfo: 'false',
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -605,12 +610,12 @@ describe('PrimeTrainingPageMetaData', () => {
         ...defaultProps.training,
         authorNames: ['Author 1', 'Author 2', 'Author 3'],
       };
-      
+
       const { container } = renderComponent({
         training: trainingWithMultipleAuthors,
         showAuthorInfo: 'true',
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -621,7 +626,7 @@ describe('PrimeTrainingPageMetaData', () => {
         ...defaultProps.training,
         price: 99.99,
       };
-      
+
       const { container } = renderComponent({ training: pricedTraining });
       expect(container).toBeTruthy();
     });
@@ -631,7 +636,7 @@ describe('PrimeTrainingPageMetaData', () => {
         ...defaultProps.training,
         price: 0,
       };
-      
+
       const { container } = renderComponent({ training: freeTraining });
       expect(container).toBeTruthy();
     });
@@ -641,7 +646,7 @@ describe('PrimeTrainingPageMetaData', () => {
         ...defaultProps.training,
         price: 999.99,
       };
-      
+
       const { container } = renderComponent({ training: expensiveTraining });
       expect(container).toBeTruthy();
     });
@@ -659,7 +664,7 @@ describe('PrimeTrainingPageMetaData', () => {
           },
         ],
       };
-      
+
       const { container } = renderComponent({ training: singleInstanceTraining });
       expect(container).toBeTruthy();
     });
@@ -680,7 +685,7 @@ describe('PrimeTrainingPageMetaData', () => {
           },
         ],
       };
-      
+
       const { container } = renderComponent({ training: multiInstanceTraining });
       expect(container).toBeTruthy();
     });
@@ -691,7 +696,7 @@ describe('PrimeTrainingPageMetaData', () => {
         state: 'RETIRED',
         localizedMetadata: [{ name: 'Retired Instance' }],
       } as any;
-      
+
       const { container } = renderComponent({ trainingInstance: retiredInstance });
       expect(container).toBeTruthy();
     });
@@ -703,7 +708,7 @@ describe('PrimeTrainingPageMetaData', () => {
         ...defaultProps.trainingInstance,
         enrollmentDeadline: '2024-12-31T23:59:59Z',
       };
-      
+
       const { container } = renderComponent({ trainingInstance: instanceWithDeadline });
       expect(container).toBeTruthy();
     });
@@ -713,7 +718,7 @@ describe('PrimeTrainingPageMetaData', () => {
         ...defaultProps.trainingInstance,
         completionDeadline: '2024-12-31T23:59:59Z',
       };
-      
+
       const { container } = renderComponent({ trainingInstance: instanceWithDeadline });
       expect(container).toBeTruthy();
     });
@@ -723,7 +728,7 @@ describe('PrimeTrainingPageMetaData', () => {
         ...defaultProps.trainingInstance,
         unenrollmentDeadline: '2024-12-31T23:59:59Z',
       };
-      
+
       const { container } = renderComponent({ trainingInstance: instanceWithDeadline });
       expect(container).toBeTruthy();
     });
@@ -735,7 +740,7 @@ describe('PrimeTrainingPageMetaData', () => {
         completionDeadline: '2024-12-31T23:59:59Z',
         unenrollmentDeadline: '2024-12-15T23:59:59Z',
       };
-      
+
       const { container } = renderComponent({ trainingInstance: instanceWithAllDeadlines });
       expect(container).toBeTruthy();
     });
@@ -748,7 +753,7 @@ describe('PrimeTrainingPageMetaData', () => {
         id: 'badge1',
         name: 'Test Badge',
       } as any;
-      
+
       const { container } = renderComponent({ badge });
       expect(container).toBeTruthy();
     });
@@ -757,7 +762,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const emptyBadge = {
         badgeUrl: '',
       } as any;
-      
+
       const { container } = renderComponent({ badge: emptyBadge });
       expect(container).toBeTruthy();
     });
@@ -772,7 +777,7 @@ describe('PrimeTrainingPageMetaData', () => {
           { id: 'lo2', loType: 'course' },
         ],
       };
-      
+
       const { container } = renderComponent({ training: trainingWithSupplementary });
       expect(container).toBeTruthy();
     });
@@ -785,7 +790,7 @@ describe('PrimeTrainingPageMetaData', () => {
           { id: 'res2', resourceType: 'Content' },
         ],
       };
-      
+
       const { container } = renderComponent({ training: trainingWithResources });
       expect(container).toBeTruthy();
     });
@@ -800,7 +805,7 @@ describe('PrimeTrainingPageMetaData', () => {
           { id: 'prod2', name: 'Adobe Illustrator' },
         ],
       };
-      
+
       const { container } = renderComponent({ training: trainingWithProducts });
       expect(container).toBeTruthy();
     });
@@ -813,7 +818,7 @@ describe('PrimeTrainingPageMetaData', () => {
           { id: 'role2', name: 'Designer' },
         ],
       };
-      
+
       const { container } = renderComponent({ training: trainingWithRoles });
       expect(container).toBeTruthy();
     });
@@ -824,7 +829,7 @@ describe('PrimeTrainingPageMetaData', () => {
         products: [{ id: 'prod1', name: 'Adobe Photoshop' }],
         roles: [{ id: 'role1', name: 'Developer' }],
       };
-      
+
       const { container } = renderComponent({ training: trainingWithBoth });
       expect(container).toBeTruthy();
     });
@@ -854,12 +859,12 @@ describe('PrimeTrainingPageMetaData', () => {
           loInstance: { id: 'instance1' },
         } as any,
       };
-      
+
       const { container } = renderComponent({
         training: trainingWithUnenroll,
         isCourseEnrolled: true,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -868,7 +873,7 @@ describe('PrimeTrainingPageMetaData', () => {
         ...defaultProps.training,
         unenrollmentAllowed: false,
       };
-      
+
       const { container } = renderComponent({ training: trainingWithoutUnenroll });
       expect(container).toBeTruthy();
     });
@@ -883,7 +888,7 @@ describe('PrimeTrainingPageMetaData', () => {
           { id: 'sublo2', loType: 'course' },
         ],
       };
-      
+
       const { container } = renderComponent({ training: trainingWithSubLOs });
       expect(container).toBeTruthy();
     });
@@ -896,7 +901,7 @@ describe('PrimeTrainingPageMetaData', () => {
           { id: 'section2', name: 'Advanced Topics' },
         ],
       };
-      
+
       const { container } = renderComponent({ training: trainingWithSections });
       expect(container).toBeTruthy();
     });
@@ -908,7 +913,7 @@ describe('PrimeTrainingPageMetaData', () => {
         ...defaultProps.training,
         hasOptionalLoResources: true,
       };
-      
+
       const { container } = renderComponent({ training: trainingWithOptional });
       expect(container).toBeTruthy();
     });
@@ -918,7 +923,7 @@ describe('PrimeTrainingPageMetaData', () => {
         ...defaultProps.training,
         hasOptionalLoResources: false,
       };
-      
+
       const { container } = renderComponent({ training: trainingWithoutOptional });
       expect(container).toBeTruthy();
     });
@@ -927,66 +932,66 @@ describe('PrimeTrainingPageMetaData', () => {
   describe('Handler Functions', () => {
     it('should call enrollmentHandler when provided', async () => {
       const mockEnrollmentHandler = jest.fn().mockResolvedValue({ id: 'new-enrollment' });
-      
+
       const { container } = renderComponent({
         enrollmentHandler: mockEnrollmentHandler,
         isCourseEnrollable: true,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
     it('should call updateBookMark when provided', () => {
       const mockUpdateBookMark = jest.fn();
-      
+
       const { container } = renderComponent({
         updateBookMark: mockUpdateBookMark,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
     it('should call unEnrollmentHandler when provided', () => {
       const mockUnEnrollmentHandler = jest.fn().mockResolvedValue({});
-      
+
       const { container } = renderComponent({
         unEnrollmentHandler: mockUnEnrollmentHandler,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
     it('should call launchPlayerHandler when provided', () => {
       const mockLaunchPlayerHandler = jest.fn();
-      
+
       const { container } = renderComponent({
         launchPlayerHandler: mockLaunchPlayerHandler,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
     it('should call addToCartHandler when provided', () => {
-      const mockAddToCartHandler = jest.fn().mockResolvedValue({ 
-        items: [], 
-        totalQuantity: 0, 
-        error: null 
+      const mockAddToCartHandler = jest.fn().mockResolvedValue({
+        items: [],
+        totalQuantity: 0,
+        error: null,
       });
-      
+
       const { container } = renderComponent({
         addToCartHandler: mockAddToCartHandler,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
     it('should call updateRating when provided', () => {
       const mockUpdateRating = jest.fn().mockResolvedValue({});
-      
+
       const { container } = renderComponent({
         updateRating: mockUpdateRating,
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -1002,12 +1007,12 @@ describe('PrimeTrainingPageMetaData', () => {
           loInstance: { id: 'instance1' },
         } as any,
       };
-      
+
       const { container } = renderComponent({
         training: pendingTraining,
         isCourseEnrolled: true,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -1021,13 +1026,13 @@ describe('PrimeTrainingPageMetaData', () => {
           loInstance: { id: 'instance1' },
         } as any,
       };
-      
+
       const { container } = renderComponent({
         training: waitlistedTraining,
         isCourseEnrolled: true,
         waitlistPosition: '5',
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -1041,11 +1046,11 @@ describe('PrimeTrainingPageMetaData', () => {
           loInstance: { id: 'instance1' },
         } as any,
       };
-      
+
       const { container } = renderComponent({
         training: rejectedTraining,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -1059,11 +1064,11 @@ describe('PrimeTrainingPageMetaData', () => {
           loInstance: { id: 'instance1' },
         } as any,
       };
-      
+
       const { container } = renderComponent({
         training: withdrawnTraining,
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -1087,7 +1092,7 @@ describe('PrimeTrainingPageMetaData', () => {
         seatLimit: 20,
         waitlistCount: 5,
       } as any;
-      
+
       const { container } = renderComponent({ instanceSummary });
       expect(container).toBeTruthy();
     });
@@ -1098,7 +1103,7 @@ describe('PrimeTrainingPageMetaData', () => {
         seatLimit: 20,
         waitlistCount: 10,
       } as any;
-      
+
       const { container } = renderComponent({ instanceSummary });
       expect(container).toBeTruthy();
     });
@@ -1109,7 +1114,7 @@ describe('PrimeTrainingPageMetaData', () => {
         seatLimit: 0,
         waitlistCount: 0,
       } as any;
-      
+
       const { container } = renderComponent({ instanceSummary });
       expect(container).toBeTruthy();
     });
@@ -1126,12 +1131,12 @@ describe('PrimeTrainingPageMetaData', () => {
           loInstance: { id: 'instance1' },
         } as any,
       };
-      
+
       const { container } = renderComponent({
         training: trainingWithZeroProgress,
         isCourseEnrolled: true,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -1145,12 +1150,12 @@ describe('PrimeTrainingPageMetaData', () => {
           loInstance: { id: 'instance1' },
         } as any,
       };
-      
+
       const { container } = renderComponent({
         training: trainingWithHalfProgress,
         isCourseEnrolled: true,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -1164,12 +1169,12 @@ describe('PrimeTrainingPageMetaData', () => {
           loInstance: { id: 'instance1' },
         } as any,
       };
-      
+
       const { container } = renderComponent({
         training: trainingWithFullProgress,
         isCourseEnrolled: true,
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -1184,7 +1189,7 @@ describe('PrimeTrainingPageMetaData', () => {
           { id: 'instance2', state: 'ACTIVE', localizedMetadata: [{ name: 'Instance 2' }] },
         ],
       };
-      
+
       const { container } = renderComponent({ training: multiEnrollTraining });
       expect(container).toBeTruthy();
     });
@@ -1194,7 +1199,7 @@ describe('PrimeTrainingPageMetaData', () => {
         ...defaultProps.training,
         instanceSwitchEnabled: true,
       };
-      
+
       const { container } = renderComponent({ training: switchableTraining });
       expect(container).toBeTruthy();
     });
@@ -1207,12 +1212,12 @@ describe('PrimeTrainingPageMetaData', () => {
         state: 'RETIRED',
         localizedMetadata: [{ name: 'Retired Instance' }],
       } as any;
-      
+
       const { container } = renderComponent({
         trainingInstance: retiredInstance,
         isRegisterInterestEnabled: false,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -1222,12 +1227,12 @@ describe('PrimeTrainingPageMetaData', () => {
         state: 'RETIRED',
         localizedMetadata: [{ name: 'Retired Instance' }],
       } as any;
-      
+
       const { container } = renderComponent({
         trainingInstance: retiredInstance,
         isRegisterInterestEnabled: true,
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -1237,7 +1242,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         timeBetweenAttemptEnabled: true,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -1245,7 +1250,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         timeBetweenAttemptEnabled: false,
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -1255,20 +1260,20 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         courseInstanceMapping: {},
       });
-      
+
       expect(container).toBeTruthy();
     });
 
     it('should handle course instance mapping with data', () => {
       const mapping = {
-        'course1': 'instance1',
-        'course2': 'instance2',
+        course1: 'instance1',
+        course2: 'instance2',
       };
-      
+
       const { container } = renderComponent({
         courseInstanceMapping: mapping,
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -1280,7 +1285,7 @@ describe('PrimeTrainingPageMetaData', () => {
         lastPlayingCourseId: 'course123',
         lastPlayingCourseInstanceId: 'instance123',
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -1290,7 +1295,7 @@ describe('PrimeTrainingPageMetaData', () => {
         lastPlayingCourseId: '',
         lastPlayingCourseInstanceId: '',
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -1301,11 +1306,11 @@ describe('PrimeTrainingPageMetaData', () => {
         { id: 'course1', loType: 'course', localizedMetadata: [{ name: 'Related Course 1' }] },
         { id: 'course2', loType: 'course', localizedMetadata: [{ name: 'Related Course 2' }] },
       ];
-      
+
       const { container } = renderComponent({
         relatedCoursesList: relatedCourses,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -1314,11 +1319,11 @@ describe('PrimeTrainingPageMetaData', () => {
         { id: 'lp1', loType: 'learningProgram', localizedMetadata: [{ name: 'Related LP 1' }] },
         { id: 'lp2', loType: 'learningProgram', localizedMetadata: [{ name: 'Related LP 2' }] },
       ];
-      
+
       const { container } = renderComponent({
         relatedLpList: relatedLPs,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -1326,16 +1331,16 @@ describe('PrimeTrainingPageMetaData', () => {
       const relatedCourses = [
         { id: 'course1', loType: 'course', localizedMetadata: [{ name: 'Related Course' }] },
       ];
-      
+
       const relatedLPs = [
         { id: 'lp1', loType: 'learningProgram', localizedMetadata: [{ name: 'Related LP' }] },
       ];
-      
+
       const { container } = renderComponent({
         relatedCoursesList: relatedCourses,
         relatedLpList: relatedLPs,
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -1346,24 +1351,24 @@ describe('PrimeTrainingPageMetaData', () => {
         { id: 'alt1', loType: 'course' },
         { id: 'alt2', loType: 'course' },
       ];
-      
+
       const { container } = renderComponent({
         sourceAlternateLOs,
         sourceAlternateLoCount: 2,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
     it('should handle loading all source alternate LOs', () => {
       const mockLoadAllSourceAlternateLOs = jest.fn();
-      
+
       const { container } = renderComponent({
         sourceAlternateLOs: [],
         sourceAlternateLoCount: 5,
         loadAllSourceAlternateLOs: mockLoadAllSourceAlternateLOs,
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -1371,14 +1376,14 @@ describe('PrimeTrainingPageMetaData', () => {
   describe('Enroll Via Module Click', () => {
     it('should handle enroll via module click', () => {
       const enrollViaModuleClick = {
-        'module1': true,
-        'module2': false,
+        module1: true,
+        module2: false,
       };
-      
+
       const { container } = renderComponent({
         enrollViaModuleClick,
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -1389,21 +1394,21 @@ describe('PrimeTrainingPageMetaData', () => {
         { locale: 'es-ES', name: 'Spanish' },
         { locale: 'fr-FR', name: 'French' },
       ]);
-      
+
       const { container } = renderComponent({
         alternateLanguages,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
     it('should handle no alternative languages', () => {
       const alternateLanguages = Promise.resolve([]);
-      
+
       const { container } = renderComponent({
         alternateLanguages,
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -1417,21 +1422,21 @@ describe('PrimeTrainingPageMetaData', () => {
           { id: 'ext2', name: 'Extension 2' },
         ],
       };
-      
+
       const { container } = renderComponent({
         training: trainingWithExtensions,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
     it('should handle setActiveExtension', () => {
       const mockSetActiveExtension = jest.fn();
-      
+
       const { container } = renderComponent({
         setActiveExtension: mockSetActiveExtension,
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -1442,7 +1447,7 @@ describe('PrimeTrainingPageMetaData', () => {
         ...defaultProps.training,
         enrollmentType: 'SELF',
       };
-      
+
       const { container } = renderComponent({ training: selfEnrollTraining });
       expect(container).toBeTruthy();
     });
@@ -1452,7 +1457,7 @@ describe('PrimeTrainingPageMetaData', () => {
         ...defaultProps.training,
         enrollmentType: 'MANAGER_APPROVAL',
       };
-      
+
       const { container } = renderComponent({ training: managerApprovalTraining });
       expect(container).toBeTruthy();
     });
@@ -1462,7 +1467,7 @@ describe('PrimeTrainingPageMetaData', () => {
         ...defaultProps.training,
         enrollmentType: 'ADMIN',
       };
-      
+
       const { container } = renderComponent({ training: adminEnrollTraining });
       expect(container).toBeTruthy();
     });
@@ -1474,7 +1479,7 @@ describe('PrimeTrainingPageMetaData', () => {
         ...defaultProps.training,
         dateCreated: new Date().toISOString(),
       };
-      
+
       const { container } = renderComponent({ training: recentTraining });
       expect(container).toBeTruthy();
     });
@@ -1484,7 +1489,7 @@ describe('PrimeTrainingPageMetaData', () => {
         ...defaultProps.training,
         dateCreated: '2020-01-01T00:00:00Z',
       };
-      
+
       const { container } = renderComponent({ training: oldTraining });
       expect(container).toBeTruthy();
     });
@@ -1496,7 +1501,7 @@ describe('PrimeTrainingPageMetaData', () => {
         ...defaultProps.training,
         showAggregatedResources: true,
       };
-      
+
       const { container } = renderComponent({ training: trainingWithAggregated });
       expect(container).toBeTruthy();
     });
@@ -1506,7 +1511,7 @@ describe('PrimeTrainingPageMetaData', () => {
         ...defaultProps.training,
         showAggregatedResources: false,
       };
-      
+
       const { container } = renderComponent({ training: trainingWithoutAggregated });
       expect(container).toBeTruthy();
     });
@@ -1518,7 +1523,7 @@ describe('PrimeTrainingPageMetaData', () => {
         ...defaultProps.training,
         loResourceCompletionCount: 0,
       };
-      
+
       const { container } = renderComponent({ training: trainingWithZeroCount });
       expect(container).toBeTruthy();
     });
@@ -1528,7 +1533,7 @@ describe('PrimeTrainingPageMetaData', () => {
         ...defaultProps.training,
         loResourceCompletionCount: 5,
       };
-      
+
       const { container } = renderComponent({ training: trainingWithCount });
       expect(container).toBeTruthy();
     });
@@ -1540,7 +1545,7 @@ describe('PrimeTrainingPageMetaData', () => {
         ...defaultProps.training,
         isSubLoOrderEnforced: true,
       };
-      
+
       const { container } = renderComponent({ training: trainingWithOrder });
       expect(container).toBeTruthy();
     });
@@ -1550,7 +1555,7 @@ describe('PrimeTrainingPageMetaData', () => {
         ...defaultProps.training,
         isSubLoOrderEnforced: false,
       };
-      
+
       const { container } = renderComponent({ training: trainingWithoutOrder });
       expect(container).toBeTruthy();
     });
@@ -1562,7 +1567,7 @@ describe('PrimeTrainingPageMetaData', () => {
         ...defaultProps.training,
         localizedMetadata: [],
       };
-      
+
       const { container } = renderComponent({ training: trainingWithoutMetadata });
       expect(container).toBeTruthy();
     });
@@ -1572,7 +1577,7 @@ describe('PrimeTrainingPageMetaData', () => {
         ...defaultProps.training,
         enrollment: null,
       };
-      
+
       const { container } = renderComponent({ training: trainingWithNullEnrollment });
       expect(container).toBeTruthy();
     });
@@ -1582,7 +1587,7 @@ describe('PrimeTrainingPageMetaData', () => {
         ...defaultProps.training,
         instances: [],
       };
-      
+
       const { container } = renderComponent({ training: trainingWithNoInstances });
       expect(container).toBeTruthy();
     });
@@ -1617,9 +1622,7 @@ describe('PrimeTrainingPageMetaData', () => {
         multienrollmentEnabled: true,
       };
 
-      const skills = [
-        { name: 'Design', level: 'ADVANCED', levelName: 'Advanced', credits: 20 },
-      ];
+      const skills = [{ name: 'Design', level: 'ADVANCED', levelName: 'Advanced', credits: 20 }];
 
       const badge = {
         badgeUrl: 'https://example.com/badge.png',
@@ -1634,7 +1637,7 @@ describe('PrimeTrainingPageMetaData', () => {
         isCourseEnrolled: true,
         showAuthorInfo: 'true',
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -1656,7 +1659,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         training: certificationTraining,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -1679,7 +1682,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: lpTraining,
         isFlexLPOrContainsFlexLP: true,
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -1702,7 +1705,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: completedTraining,
         isCourseEnrolled: true,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -1721,7 +1724,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: startedTraining,
         isCourseEnrolled: true,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -1735,7 +1738,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         trainingInstance: instanceWithExpiredDeadline,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -1749,7 +1752,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         trainingInstance: instanceWithFutureDeadline,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -1768,7 +1771,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: trainingWithPrereqs,
         isCourseEnrolled: true,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -1785,21 +1788,26 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         training: multiLocalTraining,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
     it('should handle different skill levels', () => {
       const skillsAtDifferentLevels = [
         { name: 'Beginner Skill', level: 'BEGINNER', levelName: 'Beginner', credits: 5 },
-        { name: 'Intermediate Skill', level: 'INTERMEDIATE', levelName: 'Intermediate', credits: 10 },
+        {
+          name: 'Intermediate Skill',
+          level: 'INTERMEDIATE',
+          levelName: 'Intermediate',
+          credits: 10,
+        },
         { name: 'Advanced Skill', level: 'ADVANCED', levelName: 'Advanced', credits: 20 },
       ];
 
       const { container } = renderComponent({
         skills: skillsAtDifferentLevels,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -1813,7 +1821,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         trainingInstance: flexibleInstance,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -1829,7 +1837,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         trainingInstance: instanceWithResources,
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -1845,7 +1853,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: trainingWithoutEnrollment,
         isCourseEnrolled: true, // Flag says enrolled but no enrollment object
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -1863,7 +1871,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         training: enrollmentWithoutInstance,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -1877,7 +1885,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: trainingWithManyAuthors,
         showAuthorInfo: 'true',
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -1891,7 +1899,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: trainingWithoutAuthors,
         showAuthorInfo: 'true',
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -1915,7 +1923,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         training: trainingWithSpecialChars,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -1928,7 +1936,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         training: trainingWithNegativePrice,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -1948,7 +1956,7 @@ describe('PrimeTrainingPageMetaData', () => {
         trainingInstance: instanceWithZeroSeats,
         instanceSummary,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -1956,7 +1964,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         waitlistPosition: '-1',
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -1974,7 +1982,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         training: trainingWithExcessProgress,
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -1989,7 +1997,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         training: freeTraining,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -2002,7 +2010,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         training: trainingWithDecimalPrice,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -2015,7 +2023,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         training: trainingWithRoundPrice,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -2029,7 +2037,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         addToCartHandler: mockAddToCartHandler,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -2042,7 +2050,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         addToCartNativeHandler: mockAddToCartNativeHandler,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -2055,7 +2063,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         buyNowNativeHandler: mockBuyNowNativeHandler,
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -2080,7 +2088,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: enrollmentWithGrades,
         isCourseEnrolled: true,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -2100,7 +2108,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: enrollmentWithDate,
         isCourseEnrolled: true,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -2120,7 +2128,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: enrollmentWithDeadline,
         isCourseEnrolled: true,
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -2132,7 +2140,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         jobAidClickHandler: mockJobAidClickHandler,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -2148,7 +2156,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         training: trainingWithJobAids,
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -2163,7 +2171,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         updateLearningObject: mockUpdateLearningObject,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -2173,7 +2181,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         updateLearningObject: mockUpdateLearningObject,
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -2188,7 +2196,7 @@ describe('PrimeTrainingPageMetaData', () => {
         flexLpEnrollHandler: mockFlexLpEnrollHandler,
         isFlexLPOrContainsFlexLP: true,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -2203,8 +2211,8 @@ describe('PrimeTrainingPageMetaData', () => {
       };
 
       const courseInstanceMapping = {
-        'course1': 'instance1',
-        'course2': 'instance2',
+        course1: 'instance1',
+        course2: 'instance2',
       };
 
       const { container } = renderComponent({
@@ -2212,7 +2220,7 @@ describe('PrimeTrainingPageMetaData', () => {
         isFlexLPOrContainsFlexLP: true,
         courseInstanceMapping,
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -2224,7 +2232,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         areAllInstancesSelected: mockAreAllInstancesSelected,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -2234,7 +2242,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         areAllInstancesSelected: mockAreAllInstancesSelected,
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -2249,19 +2257,19 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         updateEnrollmentHandler: mockUpdateEnrollmentHandler,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
     it('should handle update enrollment with rejection', () => {
-      const mockUpdateEnrollmentHandler = jest.fn().mockRejectedValue(
-        new Error('Enrollment update failed')
-      );
+      const mockUpdateEnrollmentHandler = jest
+        .fn()
+        .mockRejectedValue(new Error('Enrollment update failed'));
 
       const { container } = renderComponent({
         updateEnrollmentHandler: mockUpdateEnrollmentHandler,
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -2273,7 +2281,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         setCourseInstanceMapping: mockSetCourseInstanceMapping,
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -2285,7 +2293,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         setEnrollViaModuleClick: mockSetEnrollViaModuleClick,
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -2305,7 +2313,7 @@ describe('PrimeTrainingPageMetaData', () => {
         isFlexLPOrContainsFlexLP: true,
         flexLpEnrollHandler: mockFlexLpEnrollHandler,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -2326,7 +2334,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         training: trainingWithMultipleInstances,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -2348,7 +2356,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         training: trainingWithInstanceSwitch,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -2370,7 +2378,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         training: trainingWithMultiEnrollment,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -2383,7 +2391,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         training: trainingWithSingleInstance,
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -2398,7 +2406,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         trainingInstance: instanceInPendingState,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -2411,7 +2419,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         trainingInstance: instanceInCompletedState,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -2424,7 +2432,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         trainingInstance: instanceInRetiredState,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -2437,7 +2445,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         trainingInstance: instanceInWaitlistedState,
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -2453,7 +2461,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: trainingWithoutPreview,
         isPreviewEnabled: false,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -2467,7 +2475,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: trainingWithNoPreviewableModules,
         isPreviewEnabled: true,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -2482,7 +2490,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: externalTrainingWithPreview,
         isPreviewEnabled: true,
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -2503,7 +2511,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: trainingWithNoUnenrollment,
         isCourseEnrolled: true,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -2516,7 +2524,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         trainingInstance: instanceWithPassedUnenrollmentDeadline,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -2529,7 +2537,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         trainingInstance: instanceWithFutureUnenrollmentDeadline,
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -2544,7 +2552,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         training: trainingWithHighPrice,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -2596,7 +2604,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: trainingWithSingleAuthor,
         showAuthorInfo: 'false',
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -2610,7 +2618,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: trainingWithMultipleAuthors,
         showAuthorInfo: 'true',
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -2623,7 +2631,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         training: trainingWithExternalAuthor,
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -2639,7 +2647,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         badge: badgeWithoutImage,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -2654,7 +2662,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         badge: completeBadge,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -2662,7 +2670,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         badge: undefined,
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -2672,7 +2680,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         relatedCoursesList: [],
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -2688,7 +2696,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         relatedCoursesList: relatedCourses,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -2709,7 +2717,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         relatedLpList: relatedLPs,
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -2720,7 +2728,7 @@ describe('PrimeTrainingPageMetaData', () => {
         sourceAlternateLOs: [],
         sourceAlternateLoCount: 0,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -2734,7 +2742,7 @@ describe('PrimeTrainingPageMetaData', () => {
         sourceAlternateLOs,
         sourceAlternateLoCount: 5, // Count says 5 but only 2 provided
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -2745,7 +2753,7 @@ describe('PrimeTrainingPageMetaData', () => {
         sourceAlternateLoCount: 10,
         loadAllSourceAlternateLOs: mockLoadAllSourceAlternateLOs,
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -2772,7 +2780,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         timeBetweenAttemptEnabled: true,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -2780,7 +2788,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         timeBetweenAttemptEnabled: false,
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -2792,7 +2800,7 @@ describe('PrimeTrainingPageMetaData', () => {
         lastPlayingCourseId: 'course123',
         lastPlayingCourseInstanceId: 'instance123',
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -2802,7 +2810,7 @@ describe('PrimeTrainingPageMetaData', () => {
         lastPlayingCourseId: '',
         lastPlayingCourseInstanceId: '',
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -2815,7 +2823,7 @@ describe('PrimeTrainingPageMetaData', () => {
         isRegisterInterestEnabled: true,
         registerInterestHandler: mockRegisterInterestHandler,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -2823,7 +2831,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         isRegisterInterestEnabled: false,
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -2833,7 +2841,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         isCourseEnrollable: false,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -2842,7 +2850,7 @@ describe('PrimeTrainingPageMetaData', () => {
         isCourseEnrollable: true,
         isCourseEnrolled: false,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -2861,7 +2869,7 @@ describe('PrimeTrainingPageMetaData', () => {
         isCourseEnrollable: true,
         isCourseEnrolled: true,
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -2871,7 +2879,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         waitlistPosition: '5',
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -2879,7 +2887,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         waitlistPosition: '0',
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -2887,7 +2895,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         waitlistPosition: '999',
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -2897,7 +2905,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         alternateLanguages: Promise.resolve([]),
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -2911,7 +2919,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         alternateLanguages: Promise.resolve(languages),
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -2919,7 +2927,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         alternateLanguages: Promise.reject(new Error('Failed to load languages')),
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -2932,9 +2940,7 @@ describe('PrimeTrainingPageMetaData', () => {
           {
             id: 'instance1',
             state: 'ACTIVE',
-            loResources: [
-              { id: 'res1', resourceType: 'Classroom' },
-            ],
+            loResources: [{ id: 'res1', resourceType: 'Classroom' }],
           },
         ],
       };
@@ -2942,7 +2948,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         training: trainingWithClassroom,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -2953,9 +2959,7 @@ describe('PrimeTrainingPageMetaData', () => {
           {
             id: 'instance1',
             state: 'ACTIVE',
-            loResources: [
-              { id: 'res1', resourceType: 'Virtual Classroom' },
-            ],
+            loResources: [{ id: 'res1', resourceType: 'Virtual Classroom' }],
           },
         ],
       };
@@ -2963,7 +2967,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         training: trainingWithVC,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -2974,9 +2978,7 @@ describe('PrimeTrainingPageMetaData', () => {
           {
             id: 'instance1',
             state: 'ACTIVE',
-            loResources: [
-              { id: 'res1', resourceType: 'Activity' },
-            ],
+            loResources: [{ id: 'res1', resourceType: 'Activity' }],
           },
         ],
       };
@@ -2984,7 +2986,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         training: trainingWithActivity,
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -3004,7 +3006,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         training: trainingWithPendingApproval,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -3028,7 +3030,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: trainingWithPendingApprovalExpired,
         trainingInstance: instanceWithExpiredDeadline,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -3051,7 +3053,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: trainingWithPendingApprovalRetired,
         trainingInstance: retiredInstance,
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -3061,7 +3063,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         enrollViaModuleClick: ['course123'],
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -3069,7 +3071,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         enrollViaModuleClick: ['course123', 'course456', 'course789'],
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -3085,7 +3087,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         instanceSummary,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -3099,7 +3101,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         instanceSummary,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -3113,7 +3115,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         instanceSummary,
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -3132,22 +3134,20 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         training: trainingWithMixedResources,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
     it('should handle single supplementary resource', () => {
       const trainingWithSingleResource = {
         ...defaultProps.training,
-        supplementaryResources: [
-          { id: 'res1', resourceType: 'Content' },
-        ],
+        supplementaryResources: [{ id: 'res1', resourceType: 'Content' }],
       };
 
       const { container } = renderComponent({
         training: trainingWithSingleResource,
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -3166,7 +3166,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         training: trainingWithProducts,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -3183,25 +3183,21 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         training: trainingWithRoles,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
     it('should handle training with both products and roles', () => {
       const trainingWithBoth = {
         ...defaultProps.training,
-        products: [
-          { id: 'prod1', name: 'Adobe XD' },
-        ],
-        roles: [
-          { id: 'role1', name: 'UX Designer' },
-        ],
+        products: [{ id: 'prod1', name: 'Adobe XD' }],
+        roles: [{ id: 'role1', name: 'UX Designer' }],
       };
 
       const { container } = renderComponent({
         training: trainingWithBoth,
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -3230,7 +3226,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         setActiveExtension: mockSetActiveExtension,
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -3248,7 +3244,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         trainingInstance: instanceWithSessions,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -3261,7 +3257,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         trainingInstance: instanceWithoutSessions,
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -3275,7 +3271,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         skills: skillsWithZeroCredits,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -3287,7 +3283,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         skills: skillsWithHighCredits,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -3299,7 +3295,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         skills: skillsWithoutLevelName,
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -3318,7 +3314,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         training: lpWithCourses,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -3349,7 +3345,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         training: lpWithNestedLP,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -3366,7 +3362,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         training: certWithCourses,
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -3376,7 +3372,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         showEnrollDeadline: 'false',
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -3390,7 +3386,7 @@ describe('PrimeTrainingPageMetaData', () => {
         trainingInstance: instanceWithExpiredDeadline,
         showEnrollDeadline: 'true',
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -3398,11 +3394,11 @@ describe('PrimeTrainingPageMetaData', () => {
   describe('Interactive Button Tests', () => {
     it('should call enrollment handler when enroll button is clicked in guest mode', async () => {
       const mockEnrollmentHandler = jest.fn().mockResolvedValue({});
-      
+
       const { container } = renderComponent({
         enrollmentHandler: mockEnrollmentHandler,
       });
-      
+
       const enrollButtons = screen.queryAllByRole('button', { name: /ENROLL_ACTION/i });
       if (enrollButtons.length > 0) {
         fireEvent.click(enrollButtons[0]);
@@ -3417,14 +3413,14 @@ describe('PrimeTrainingPageMetaData', () => {
         id: 'training1',
         isBookmarked: true,
       } as any);
-      
+
       const mockUpdateBookMark = jest.fn();
-      
+
       const { container } = renderComponent({
         updateLearningObject: mockUpdateLearningObject,
         updateBookMark: mockUpdateBookMark,
       });
-      
+
       const bookmarkButtons = screen.queryAllByRole('button', { name: /add\.to\.list/i });
       if (bookmarkButtons.length > 0) {
         fireEvent.click(bookmarkButtons[0]);
@@ -3445,12 +3441,12 @@ describe('PrimeTrainingPageMetaData', () => {
       };
 
       const mockEnrollmentHandler = jest.fn().mockResolvedValue({});
-      
+
       const { container } = renderComponent({
         training: trainingWithMultipleInstances,
         enrollmentHandler: mockEnrollmentHandler,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -3467,13 +3463,13 @@ describe('PrimeTrainingPageMetaData', () => {
       };
 
       const mockUnEnrollmentHandler = jest.fn().mockResolvedValue({});
-      
+
       renderComponent({
         training: trainingWithEnrollment,
         isCourseEnrolled: true,
         unEnrollmentHandler: mockUnEnrollmentHandler,
       });
-      
+
       const unenrollButtons = screen.queryAllByRole('button', { name: /unenroll/i });
       if (unenrollButtons.length > 0) {
         fireEvent.click(unenrollButtons[0]);
@@ -3491,12 +3487,12 @@ describe('PrimeTrainingPageMetaData', () => {
         items: [{ id: 'item1' }],
         totalQuantity: 1,
       });
-      
+
       const { container } = renderComponent({
         training: paidTraining,
         addToCartHandler: mockAddToCartHandler,
       });
-      
+
       const addToCartButtons = screen.queryAllByRole('button', { name: /add.*cart/i });
       if (addToCartButtons.length > 0) {
         fireEvent.click(addToCartButtons[0]);
@@ -3513,13 +3509,13 @@ describe('PrimeTrainingPageMetaData', () => {
       };
 
       const mockLaunchPlayerHandler = jest.fn();
-      
+
       renderComponent({
         training: trainingWithPreview,
         isPreviewEnabled: true,
         launchPlayerHandler: mockLaunchPlayerHandler,
       });
-      
+
       const previewButtons = screen.queryAllByRole('button', { name: /preview/i });
       if (previewButtons.length > 0) {
         fireEvent.click(previewButtons[0]);
@@ -3539,13 +3535,13 @@ describe('PrimeTrainingPageMetaData', () => {
       };
 
       const mockLaunchPlayerHandler = jest.fn();
-      
+
       renderComponent({
         training: enrolledTraining,
         isCourseEnrolled: true,
         launchPlayerHandler: mockLaunchPlayerHandler,
       });
-      
+
       const startButtons = screen.queryAllByRole('button', { name: /start/i });
       if (startButtons.length > 0) {
         fireEvent.click(startButtons[0]);
@@ -3565,13 +3561,13 @@ describe('PrimeTrainingPageMetaData', () => {
       };
 
       const mockLaunchPlayerHandler = jest.fn();
-      
+
       renderComponent({
         training: inProgressTraining,
         isCourseEnrolled: true,
         launchPlayerHandler: mockLaunchPlayerHandler,
       });
-      
+
       const continueButtons = screen.queryAllByRole('button', { name: /continue/i });
       if (continueButtons.length > 0) {
         fireEvent.click(continueButtons[0]);
@@ -3591,13 +3587,13 @@ describe('PrimeTrainingPageMetaData', () => {
       };
 
       const mockLaunchPlayerHandler = jest.fn();
-      
+
       renderComponent({
         training: completedTraining,
         isCourseEnrolled: true,
         launchPlayerHandler: mockLaunchPlayerHandler,
       });
-      
+
       const revisitButtons = screen.queryAllByRole('button', { name: /revisit/i });
       if (revisitButtons.length > 0) {
         fireEvent.click(revisitButtons[0]);
@@ -3614,12 +3610,12 @@ describe('PrimeTrainingPageMetaData', () => {
       };
 
       const mockJobAidClickHandler = jest.fn();
-      
+
       renderComponent({
         training: trainingWithJobAid,
         jobAidClickHandler: mockJobAidClickHandler,
       });
-      
+
       expect(true).toBe(true);
     });
 
@@ -3627,19 +3623,17 @@ describe('PrimeTrainingPageMetaData', () => {
       const flexLPTraining = {
         ...defaultProps.training,
         loType: 'learningProgram',
-        subLOs: [
-          { id: 'course1', loType: 'course', localizedMetadata: [{ name: 'Course 1' }] },
-        ],
+        subLOs: [{ id: 'course1', loType: 'course', localizedMetadata: [{ name: 'Course 1' }] }],
       };
 
       const mockFlexLpEnrollHandler = jest.fn().mockResolvedValue({});
-      
+
       renderComponent({
         training: flexLPTraining,
         isFlexLPOrContainsFlexLP: true,
         flexLpEnrollHandler: mockFlexLpEnrollHandler,
       });
-      
+
       const enrollButtons = screen.queryAllByRole('button', { name: /enroll/i });
       if (enrollButtons.length > 0) {
         fireEvent.click(enrollButtons[0]);
@@ -3649,12 +3643,12 @@ describe('PrimeTrainingPageMetaData', () => {
 
     it('should handle register interest button click', async () => {
       const mockRegisterInterestHandler = jest.fn();
-      
+
       renderComponent({
         isRegisterInterestEnabled: true,
         registerInterestHandler: mockRegisterInterestHandler,
       });
-      
+
       const registerButtons = screen.queryAllByRole('button', { name: /register.*interest/i });
       if (registerButtons.length > 0) {
         fireEvent.click(registerButtons[0]);
@@ -3664,7 +3658,7 @@ describe('PrimeTrainingPageMetaData', () => {
 
     it('should handle download button click for mobile app', async () => {
       const { container } = renderComponent();
-      
+
       const downloadButtons = screen.queryAllByRole('button', { name: /download/i });
       if (downloadButtons.length > 0) {
         fireEvent.click(downloadButtons[0]);
@@ -3674,7 +3668,7 @@ describe('PrimeTrainingPageMetaData', () => {
 
     it('should handle share button click', async () => {
       renderComponent();
-      
+
       const shareButtons = screen.queryAllByRole('button', { name: /share/i });
       if (shareButtons.length > 0) {
         fireEvent.click(shareButtons[0]);
@@ -3697,7 +3691,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         training: trainingWithOrderEnforced,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -3717,7 +3711,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         training: trainingWithAggregatedResources,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -3736,7 +3730,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         training: trainingWithFailedEnrollment,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -3755,7 +3749,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         training: trainingWithPassedEnrollment,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -3768,7 +3762,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         trainingInstance: instanceWithCompletionDeadline,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -3781,7 +3775,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         trainingInstance: instanceWithValidity,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -3797,7 +3791,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         training: trainingWithTags,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -3816,7 +3810,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         training: trainingWithDateStarted,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -3829,7 +3823,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         trainingInstance: instanceWithIsDefault,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -3842,7 +3836,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         trainingInstance: instanceWithGamification,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -3874,7 +3868,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         training: trainingWithSections,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -3890,7 +3884,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         training: trainingWithLabels,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -3907,7 +3901,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         trainingInstance: instanceWithRoom,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -3920,7 +3914,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         training: trainingWithModifiedDate,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -3933,7 +3927,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         training: trainingWithManagerEnroll,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -3946,7 +3940,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         training: trainingWithAdminEnroll,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -3997,7 +3991,7 @@ describe('PrimeTrainingPageMetaData', () => {
         trainingInstance,
         isFlexLPOrContainsFlexLP: true,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -4019,7 +4013,7 @@ describe('PrimeTrainingPageMetaData', () => {
       };
 
       const courseInstanceMapping = {
-        'course1': 'c1inst1',
+        course1: 'c1inst1',
       };
 
       const { container } = renderComponent({
@@ -4027,7 +4021,7 @@ describe('PrimeTrainingPageMetaData', () => {
         isFlexLPOrContainsFlexLP: true,
         courseInstanceMapping,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -4046,7 +4040,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         training: trainingWithValidEnrollment,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -4071,7 +4065,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         training: trainingWithSortedSections,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -4085,7 +4079,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: trainingWithCourseId,
         enrollViaModuleClick: ['training123'],
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -4106,7 +4100,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         trainingInstance: instanceWithSessionTiming,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -4120,7 +4114,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         instanceSummary: instanceSummaryWithSeats,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -4138,9 +4132,7 @@ describe('PrimeTrainingPageMetaData', () => {
             id: 'nestedLP1',
             loType: 'learningProgram',
             localizedMetadata: [{ name: 'Nested LP' }],
-            subLOs: [
-              { id: 'course2', loType: 'course' },
-            ],
+            subLOs: [{ id: 'course2', loType: 'course' }],
           },
           {
             id: 'course3',
@@ -4153,7 +4145,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         training: mixedLP,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -4172,7 +4164,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         training: trainingWithDeadline,
       });
-      
+
       expect(container).toBeTruthy();
     });
   });

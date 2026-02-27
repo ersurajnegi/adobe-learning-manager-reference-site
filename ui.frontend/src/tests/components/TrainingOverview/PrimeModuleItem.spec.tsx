@@ -357,7 +357,9 @@ describe('PrimeModuleItem', () => {
           setEnrollViaModuleClick={mockSetEnrollViaModuleClick}
         />
       );
-      const moduleContainer = container.querySelector('[data-automationid="Test Module-module-container"]');
+      const moduleContainer = container.querySelector(
+        '[data-automationid="Test Module-module-container"]'
+      );
       expect(moduleContainer).toBeTruthy();
     });
 
@@ -383,7 +385,9 @@ describe('PrimeModuleItem', () => {
           setEnrollViaModuleClick={mockSetEnrollViaModuleClick}
         />
       );
-      const moduleHeader = container.querySelector('[data-automationid="Test Module-module-header"]');
+      const moduleHeader = container.querySelector(
+        '[data-automationid="Test Module-module-header"]'
+      );
       expect(moduleHeader).toBeTruthy();
     });
 
@@ -442,7 +446,9 @@ describe('PrimeModuleItem', () => {
           setEnrollViaModuleClick={mockSetEnrollViaModuleClick}
         />
       );
-      expect(screen.queryByTestId('classroom-svg') || screen.queryByTestId('scorm-svg')).toBeTruthy();
+      expect(
+        screen.queryByTestId('classroom-svg') || screen.queryByTestId('scorm-svg')
+      ).toBeTruthy();
     });
 
     it('should render virtual classroom module', () => {
@@ -501,7 +507,7 @@ describe('PrimeModuleItem', () => {
     });
 
     it('should render virtual coach module icon', () => {
-      mockUseResource.mockReturnValue({...mockResource, contentType: 'AI_COACH'});
+      mockUseResource.mockReturnValue({ ...mockResource, contentType: 'AI_COACH' });
 
       renderWithIntl(
         <PrimeModuleItem
@@ -707,7 +713,9 @@ describe('PrimeModuleItem', () => {
         />
       );
 
-      const moduleHeader = container.querySelector('[data-automationid="Test Module-module-header"]');
+      const moduleHeader = container.querySelector(
+        '[data-automationid="Test Module-module-header"]'
+      );
       expect(moduleHeader).toBeTruthy();
       expect(moduleHeader?.getAttribute('role')).toBe('button');
       expect(moduleHeader?.getAttribute('tabIndex')).toBe('0');
@@ -715,7 +723,7 @@ describe('PrimeModuleItem', () => {
 
     it('should render module as non-clickable when not enrolled and in flexLP', () => {
       mockCheckIsEnrolled.mockReturnValue(false);
-      
+
       const { container } = renderWithIntl(
         <PrimeModuleItem
           training={mockTraining}
@@ -738,7 +746,9 @@ describe('PrimeModuleItem', () => {
         />
       );
 
-      const moduleHeader = container.querySelector('[data-automationid="Test Module-module-header"]');
+      const moduleHeader = container.querySelector(
+        '[data-automationid="Test Module-module-header"]'
+      );
       expect(moduleHeader).toBeTruthy();
     });
   });
@@ -809,7 +819,7 @@ describe('PrimeModuleItem', () => {
           setEnrollViaModuleClick={mockSetEnrollViaModuleClick}
         />
       );
-      
+
       const moduleTitle = container.querySelector('[data-automationid="Test Module-module-title"]');
       expect(moduleTitle?.textContent).toContain('Prework');
     });
@@ -894,7 +904,9 @@ describe('PrimeModuleItem', () => {
           setEnrollViaModuleClick={mockSetEnrollViaModuleClick}
         />
       );
-      const moduleHeader = container.querySelector('[data-automationid="Test Module-module-header"]');
+      const moduleHeader = container.querySelector(
+        '[data-automationid="Test Module-module-header"]'
+      );
       expect(moduleHeader?.getAttribute('role')).toBe('button');
     });
 
@@ -920,7 +932,9 @@ describe('PrimeModuleItem', () => {
           setEnrollViaModuleClick={mockSetEnrollViaModuleClick}
         />
       );
-      const moduleHeader = container.querySelector('[data-automationid="Test Module-module-header"]');
+      const moduleHeader = container.querySelector(
+        '[data-automationid="Test Module-module-header"]'
+      );
       expect(moduleHeader?.getAttribute('tabIndex')).toBe('0');
     });
   });
@@ -991,4 +1005,3 @@ describe('PrimeModuleItem', () => {
     });
   });
 });
-

@@ -1,11 +1,11 @@
 /**
  * Unit Tests for useALMPrimeWidgets Hook
- * 
+ *
  * Hook handles:
  * - Integration with react-intl (useIntl)
  * - Exporting PRIME_WIDGETS_LAYOUT_NAME constant
  * - Returning empty object (stub/placeholder hook)
- * 
+ *
  * NOTE: This is a minimal hook that currently returns an empty object.
  * It appears to be a placeholder for future functionality.
  */
@@ -57,7 +57,7 @@ function renderHook<T>(hookCallback: () => T) {
 
 describe('useALMPrimeWidgets', () => {
   const mockUseIntl = useIntl as jest.MockedFunction<typeof useIntl>;
-  const mockFormatMessage = jest.fn((descriptor) => descriptor.defaultMessage || '');
+  const mockFormatMessage = jest.fn(descriptor => descriptor.defaultMessage || '');
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -168,7 +168,7 @@ describe('useALMPrimeWidgets', () => {
       const { result, rerender } = renderHook(() => useALMPrimeWidgets());
 
       const firstResult = result.current;
-      
+
       rerender();
 
       // Structure should be consistent (both empty objects)
@@ -268,7 +268,7 @@ describe('PRIME_WIDGETS_LAYOUT_NAME Constant', () => {
 
   it('should be immutable (read-only)', () => {
     const originalValue = PRIME_WIDGETS_LAYOUT_NAME;
-    
+
     // Try to reassign (this will fail in TypeScript but test runtime behavior)
     try {
       (PRIME_WIDGETS_LAYOUT_NAME as any) = 'new-value';
@@ -304,7 +304,7 @@ describe('Module Exports', () => {
 
   it('should have both named exports', () => {
     const exports = require('../../../almLib/hooks/widgets/useALMPrimeWidgets');
-    
+
     expect(exports).toHaveProperty('useALMPrimeWidgets');
     expect(exports).toHaveProperty('PRIME_WIDGETS_LAYOUT_NAME');
   });
@@ -312,14 +312,14 @@ describe('Module Exports', () => {
   it('should export exactly 2 items', () => {
     const exports = require('../../../almLib/hooks/widgets/useALMPrimeWidgets');
     const exportedKeys = Object.keys(exports);
-    
+
     expect(exportedKeys).toHaveLength(2);
   });
 });
 
 describe('Hook as Placeholder/Stub', () => {
   const mockUseIntl = useIntl as jest.MockedFunction<typeof useIntl>;
-  const mockFormatMessage = jest.fn((descriptor) => descriptor.defaultMessage || '');
+  const mockFormatMessage = jest.fn(descriptor => descriptor.defaultMessage || '');
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -356,7 +356,7 @@ describe('Hook as Placeholder/Stub', () => {
     const { result } = renderHook(() => useALMPrimeWidgets());
 
     const methods = Object.keys(result.current).filter(
-      (key) => typeof result.current[key] === 'function'
+      key => typeof result.current[key] === 'function'
     );
 
     expect(methods).toHaveLength(0);
@@ -379,4 +379,3 @@ describe('Hook as Placeholder/Stub', () => {
     // When expanded, this test should be updated to check for new functionality
   });
 });
-

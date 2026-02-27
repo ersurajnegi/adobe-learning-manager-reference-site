@@ -1,6 +1,6 @@
 /**
  * Unit Tests for DownloadPage Component
- * 
+ *
  * Component handles:
  * - Displaying list of offline/downloaded trainings
  * - Redux state integration for offline trainings and account
@@ -27,7 +27,7 @@ jest.mock('../../../almLib/utils/global', () => ({
 }));
 
 jest.mock('../../../almLib/utils/translationService', () => ({
-  GetTranslation: jest.fn((key) => key),
+  GetTranslation: jest.fn(key => key),
 }));
 
 jest.mock('../../../almLib/components/Common/ALMBackButton', () => ({
@@ -77,13 +77,13 @@ describe('DownloadPage', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    
+
     // Default mock setup
     (globalUtils.getALMConfig as jest.Mock).mockReturnValue({
       hideBackButton: false,
     });
 
-    (ReactRedux.useSelector as jest.Mock).mockImplementation((selector) => {
+    (ReactRedux.useSelector as jest.Mock).mockImplementation(selector => {
       const state = {
         catalog: {
           offlineTrainings: mockTrainings,
@@ -96,10 +96,14 @@ describe('DownloadPage', () => {
     // Setup PrimeTrainingList mock
     mockPrimeTrainingList.mockImplementation(({ training, ...props }) => {
       const React = require('react');
-      return React.createElement('li', {
-        'data-testid': `training-list-${training.id}`,
-        'data-training-name': training.name,
-      }, training.name);
+      return React.createElement(
+        'li',
+        {
+          'data-testid': `training-list-${training.id}`,
+          'data-training-name': training.name,
+        },
+        training.name
+      );
     });
   });
 
@@ -150,14 +154,14 @@ describe('DownloadPage', () => {
   describe('Training List Rendering', () => {
     it('should render training list when trainings are available', () => {
       render(<DownloadPage />);
-      
+
       const trainingList = screen.getByTestId('training-list-training-1');
       expect(trainingList).toBeTruthy();
     });
 
     it('should render all trainings from state', () => {
       render(<DownloadPage />);
-      
+
       expect(screen.getByTestId('training-list-training-1')).toBeTruthy();
       expect(screen.getByTestId('training-list-training-2')).toBeTruthy();
       expect(screen.getByTestId('training-list-training-3')).toBeTruthy();
@@ -165,7 +169,7 @@ describe('DownloadPage', () => {
 
     it('should render trainings with correct names', () => {
       render(<DownloadPage />);
-      
+
       expect(screen.getByText('JavaScript Fundamentals')).toBeTruthy();
       expect(screen.getByText('React Advanced')).toBeTruthy();
       expect(screen.getByText('TypeScript Basics')).toBeTruthy();
@@ -193,7 +197,7 @@ describe('DownloadPage', () => {
   describe('PrimeTrainingList Props', () => {
     it('should pass training object to PrimeTrainingList', () => {
       const { container } = render(<DownloadPage />);
-      
+
       const training1 = screen.getByTestId('training-list-training-1');
       expect(training1).toBeTruthy();
       expect(training1.getAttribute('data-training-name')).toBe('JavaScript Fundamentals');
@@ -212,23 +216,27 @@ describe('DownloadPage', () => {
     });
 
     it('should pass showRating prop', () => {
-      const { showRating } = require('../../../almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper');
+      const {
+        showRating,
+      } = require('../../../almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper');
       render(<DownloadPage />);
       expect(showRating).toHaveBeenCalled();
     });
 
     it('should pass showEffectivenessIndex prop', () => {
-      const { showEffectivenessIndex } = require('../../../almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper');
+      const {
+        showEffectivenessIndex,
+      } = require('../../../almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper');
       render(<DownloadPage />);
       expect(showEffectivenessIndex).toHaveBeenCalled();
     });
 
     it('should have unique key for each training', () => {
       const { container } = render(<DownloadPage />);
-      
+
       const training1 = screen.getByTestId('training-list-training-1');
       const training2 = screen.getByTestId('training-list-training-2');
-      
+
       expect(training1).toBeTruthy();
       expect(training2).toBeTruthy();
     });
@@ -236,37 +244,45 @@ describe('DownloadPage', () => {
 
   describe('Helper Functions', () => {
     it('should call showRating for each training', () => {
-      const { showRating } = require('../../../almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper');
+      const {
+        showRating,
+      } = require('../../../almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper');
       render(<DownloadPage />);
-      
+
       expect(showRating).toHaveBeenCalledTimes(mockTrainings.length);
     });
 
     it('should call showEffectivenessIndex for each training', () => {
-      const { showEffectivenessIndex } = require('../../../almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper');
+      const {
+        showEffectivenessIndex,
+      } = require('../../../almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper');
       render(<DownloadPage />);
-      
+
       expect(showEffectivenessIndex).toHaveBeenCalledTimes(mockTrainings.length);
     });
 
     it('should call showRating with training and account', () => {
-      const { showRating } = require('../../../almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper');
+      const {
+        showRating,
+      } = require('../../../almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper');
       render(<DownloadPage />);
-      
+
       expect(showRating).toHaveBeenCalledWith(mockTrainings[0], mockAccount);
     });
 
     it('should call showEffectivenessIndex with training and account', () => {
-      const { showEffectivenessIndex } = require('../../../almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper');
+      const {
+        showEffectivenessIndex,
+      } = require('../../../almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper');
       render(<DownloadPage />);
-      
+
       expect(showEffectivenessIndex).toHaveBeenCalledWith(mockTrainings[0], mockAccount);
     });
   });
 
   describe('Empty State', () => {
     it('should show no downloads message when list is empty', () => {
-      (ReactRedux.useSelector as jest.Mock).mockImplementation((selector) => {
+      (ReactRedux.useSelector as jest.Mock).mockImplementation(selector => {
         const state = {
           catalog: {
             offlineTrainings: [],
@@ -278,12 +294,12 @@ describe('DownloadPage', () => {
 
       const { GetTranslation } = require('../../../almLib/utils/translationService');
       render(<DownloadPage />);
-      
+
       expect(GetTranslation).toHaveBeenCalledWith('app.noDownloadsAvailable');
     });
 
     it('should not render training list when empty', () => {
-      (ReactRedux.useSelector as jest.Mock).mockImplementation((selector) => {
+      (ReactRedux.useSelector as jest.Mock).mockImplementation(selector => {
         const state = {
           catalog: {
             offlineTrainings: [],
@@ -294,12 +310,12 @@ describe('DownloadPage', () => {
       });
 
       render(<DownloadPage />);
-      
+
       expect(screen.queryByTestId('training-list-training-1')).toBeNull();
     });
 
     it('should show no downloads message when list is null', () => {
-      (ReactRedux.useSelector as jest.Mock).mockImplementation((selector) => {
+      (ReactRedux.useSelector as jest.Mock).mockImplementation(selector => {
         const state = {
           catalog: {
             offlineTrainings: null,
@@ -311,12 +327,12 @@ describe('DownloadPage', () => {
 
       const { GetTranslation } = require('../../../almLib/utils/translationService');
       render(<DownloadPage />);
-      
+
       expect(GetTranslation).toHaveBeenCalledWith('app.noDownloadsAvailable');
     });
 
     it('should show no downloads message when list is undefined', () => {
-      (ReactRedux.useSelector as jest.Mock).mockImplementation((selector) => {
+      (ReactRedux.useSelector as jest.Mock).mockImplementation(selector => {
         const state = {
           catalog: {
             offlineTrainings: undefined,
@@ -328,7 +344,7 @@ describe('DownloadPage', () => {
 
       const { GetTranslation } = require('../../../almLib/utils/translationService');
       render(<DownloadPage />);
-      
+
       expect(GetTranslation).toHaveBeenCalledWith('app.noDownloadsAvailable');
     });
   });
@@ -336,13 +352,13 @@ describe('DownloadPage', () => {
   describe('Redux State Integration', () => {
     it('should use useSelector to get offline trainings', () => {
       render(<DownloadPage />);
-      
+
       expect(ReactRedux.useSelector).toHaveBeenCalled();
     });
 
     it('should use useSelector to get account', () => {
       render(<DownloadPage />);
-      
+
       expect(ReactRedux.useSelector).toHaveBeenCalledTimes(2);
     });
 
@@ -355,7 +371,7 @@ describe('DownloadPage', () => {
         },
       ];
 
-      (ReactRedux.useSelector as jest.Mock).mockImplementation((selector) => {
+      (ReactRedux.useSelector as jest.Mock).mockImplementation(selector => {
         const state = {
           catalog: {
             offlineTrainings: singleTraining,
@@ -366,7 +382,7 @@ describe('DownloadPage', () => {
       });
 
       render(<DownloadPage />);
-      
+
       expect(screen.getByText('Single Course')).toBeTruthy();
     });
 
@@ -377,7 +393,7 @@ describe('DownloadPage', () => {
         type: 'course',
       }));
 
-      (ReactRedux.useSelector as jest.Mock).mockImplementation((selector) => {
+      (ReactRedux.useSelector as jest.Mock).mockImplementation(selector => {
         const state = {
           catalog: {
             offlineTrainings: manyTrainings,
@@ -388,7 +404,7 @@ describe('DownloadPage', () => {
       });
 
       render(<DownloadPage />);
-      
+
       const listItems = screen.getAllByText(/Training \d/);
       expect(listItems.length).toBe(10);
     });
@@ -449,7 +465,7 @@ describe('DownloadPage', () => {
     });
 
     it('should use correct translation key for no downloads available', () => {
-      (ReactRedux.useSelector as jest.Mock).mockImplementation((selector) => {
+      (ReactRedux.useSelector as jest.Mock).mockImplementation(selector => {
         const state = {
           catalog: {
             offlineTrainings: [],
@@ -467,7 +483,7 @@ describe('DownloadPage', () => {
 
   describe('Edge Cases', () => {
     it('should handle missing account in state', () => {
-      (ReactRedux.useSelector as jest.Mock).mockImplementation((selector) => {
+      (ReactRedux.useSelector as jest.Mock).mockImplementation(selector => {
         const state = {
           catalog: {
             offlineTrainings: mockTrainings,
@@ -488,7 +504,7 @@ describe('DownloadPage', () => {
         },
       ];
 
-      (ReactRedux.useSelector as jest.Mock).mockImplementation((selector) => {
+      (ReactRedux.useSelector as jest.Mock).mockImplementation(selector => {
         const state = {
           catalog: {
             offlineTrainings: incompleteTraining,
@@ -503,24 +519,27 @@ describe('DownloadPage', () => {
     });
 
     it('should handle showRating returning false', () => {
-      const { showRating } = require('../../../almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper');
+      const {
+        showRating,
+      } = require('../../../almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper');
       showRating.mockReturnValue(false);
 
       const { container } = render(<DownloadPage />);
-      
+
       expect(showRating).toHaveBeenCalled();
       expect(container).toBeTruthy();
     });
 
     it('should handle showEffectivenessIndex returning false', () => {
-      const { showEffectivenessIndex } = require('../../../almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper');
+      const {
+        showEffectivenessIndex,
+      } = require('../../../almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper');
       showEffectivenessIndex.mockReturnValue(false);
 
       const { container } = render(<DownloadPage />);
-      
+
       expect(showEffectivenessIndex).toHaveBeenCalled();
       expect(container).toBeTruthy();
     });
   });
 });
-

@@ -82,7 +82,7 @@ export default interface ICustomHooks {
   postDiscussion(trainingId: string, body: Object): Promise<JsonApiResponse | undefined>;
   deleteDiscussion(loId: string, discussionPostId: string): Promise<unknown | null>;
   getCatalogsByIds(catalogIds: string[]): Promise<PrimeCatalog[] | null>;
-  fetchCourseInstanceMapping (
+  fetchCourseInstanceMapping(
     training: PrimeLearningObject,
     trainingInstanceId: string
   ): Promise<JsonApiResponse | undefined>;

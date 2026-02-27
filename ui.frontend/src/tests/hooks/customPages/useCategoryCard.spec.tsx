@@ -1,6 +1,6 @@
 /**
  * Unit Tests for useCategoryCard Hook
- * 
+ *
  * Hook handles:
  * - Category card data extraction and processing
  * - Determining catalog vs non-catalog items
@@ -254,10 +254,7 @@ describe('useCategoryCard', () => {
         })
       );
       expect(result.current.description).toBe('Test catalog overview');
-      expect(mockGetLocalizedData).toHaveBeenCalledWith(
-        mockCatalogItem.localizedMetadata,
-        'en-US'
-      );
+      expect(mockGetLocalizedData).toHaveBeenCalledWith(mockCatalogItem.localizedMetadata, 'en-US');
     });
 
     it('should extract description directly for non-catalog items', () => {
@@ -596,7 +593,7 @@ describe('useCategoryCard', () => {
       // NOTE: The hook destructures `const { id, name } = item` on line 19,
       // which will throw a TypeError when item is null.
       // This is expected behavior - the hook is not designed to handle null items.
-      
+
       expect(() => {
         renderHook(() =>
           useCategoryCard({
@@ -645,4 +642,3 @@ describe('useCategoryCard', () => {
     });
   });
 });
-

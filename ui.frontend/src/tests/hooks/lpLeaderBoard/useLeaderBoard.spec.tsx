@@ -1,6 +1,6 @@
 /**
  * Unit Tests for useLeaderBoard Hook
- * 
+ *
  * Hook handles:
  * - Checking if gamification is enabled for a training instance
  * - Fetching leaderboard results with limit
@@ -136,7 +136,7 @@ describe('useLeaderBoard', () => {
       let result;
       await act(async () => {
         result = renderHook(() => useLeaderBoard(mockTraining as any, mockTrainingInstance as any));
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result).toBeDefined();
@@ -150,7 +150,7 @@ describe('useLeaderBoard', () => {
       let result;
       await act(async () => {
         result = renderHook(() => useLeaderBoard(mockTraining as any, mockTrainingInstance as any));
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.result.current).toHaveProperty('leaderBoardList');
@@ -169,7 +169,7 @@ describe('useLeaderBoard', () => {
       let result;
       await act(async () => {
         result = renderHook(() => useLeaderBoard(mockTraining as any, mockTrainingInstance as any));
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.result.current.leaderBoardList).toEqual([]);
@@ -183,7 +183,7 @@ describe('useLeaderBoard', () => {
       let result;
       await act(async () => {
         result = renderHook(() => useLeaderBoard(mockTraining as any, mockTrainingInstance as any));
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.result.current.currentUser).toEqual({});
@@ -197,7 +197,7 @@ describe('useLeaderBoard', () => {
       let result;
       await act(async () => {
         result = renderHook(() => useLeaderBoard(mockTraining as any, mockTrainingInstance as any));
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.result.current.isGamificationEnabled).toBe(false);
@@ -211,7 +211,7 @@ describe('useLeaderBoard', () => {
       let result;
       await act(async () => {
         result = renderHook(() => useLeaderBoard(mockTraining as any, mockTrainingInstance as any));
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.result.current.gamificationRules).toEqual([]);
@@ -226,7 +226,7 @@ describe('useLeaderBoard', () => {
 
       await act(async () => {
         renderHook(() => useLeaderBoard(mockTraining as any, mockTrainingInstance as any));
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterGet).toHaveBeenCalledWith({
@@ -244,7 +244,7 @@ describe('useLeaderBoard', () => {
       let result;
       await act(async () => {
         result = renderHook(() => useLeaderBoard(mockTraining as any, mockTrainingInstance as any));
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.result.current.isGamificationEnabled).toBe(true);
@@ -258,7 +258,7 @@ describe('useLeaderBoard', () => {
       let result;
       await act(async () => {
         result = renderHook(() => useLeaderBoard(mockTraining as any, mockTrainingInstance as any));
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.result.current.isGamificationEnabled).toBe(false);
@@ -271,7 +271,7 @@ describe('useLeaderBoard', () => {
 
       await act(async () => {
         renderHook(() => useLeaderBoard(mockTraining as any, mockTrainingInstance as any));
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const callArgs = mockRestAdapterGet.mock.calls[0][0];
@@ -297,10 +297,10 @@ describe('useLeaderBoard', () => {
 
       await act(async () => {
         renderHook(() => useLeaderBoard(mockTraining as any, mockTrainingInstance as any));
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
-      // Should call RestAdapter 4 times: 
+      // Should call RestAdapter 4 times:
       // 1. Check gamification enabled
       // 2. Fetch leaderboard
       // 3. Fetch rules
@@ -315,7 +315,7 @@ describe('useLeaderBoard', () => {
 
       await act(async () => {
         renderHook(() => useLeaderBoard(mockTraining as any, mockTrainingInstance as any));
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       // Should only call RestAdapter once to check gamification enabled
@@ -340,7 +340,7 @@ describe('useLeaderBoard', () => {
       let result;
       await act(async () => {
         result = renderHook(() => useLeaderBoard(mockTraining as any, mockTrainingInstance as any));
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.result.current.leaderBoardList).toEqual(mockLeaderBoardList);
@@ -364,7 +364,7 @@ describe('useLeaderBoard', () => {
       let result;
       await act(async () => {
         result = renderHook(() => useLeaderBoard(mockTraining as any, mockTrainingInstance as any));
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.result.current.gamificationRules).toEqual(mockGamificationSettings);
@@ -388,7 +388,7 @@ describe('useLeaderBoard', () => {
       let result;
       await act(async () => {
         result = renderHook(() => useLeaderBoard(mockTraining as any, mockTrainingInstance as any));
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.result.current.currentUser).toEqual(mockLeaderBoardUser);
@@ -403,7 +403,7 @@ describe('useLeaderBoard', () => {
 
       await act(async () => {
         renderHook(() => useLeaderBoard(mockTraining as any, mockTrainingInstance as any));
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterGet).toHaveBeenCalled();
@@ -416,7 +416,7 @@ describe('useLeaderBoard', () => {
 
       await act(async () => {
         renderHook(() => useLeaderBoard(mockTraining as any, mockTrainingInstance as any));
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const callArgs = mockRestAdapterGet.mock.calls[0][0];
@@ -430,7 +430,7 @@ describe('useLeaderBoard', () => {
 
       await act(async () => {
         renderHook(() => useLeaderBoard(mockTraining as any, mockTrainingInstance as any));
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockJsonApiParse).toHaveBeenCalled();
@@ -453,11 +453,11 @@ describe('useLeaderBoard', () => {
 
       await act(async () => {
         renderHook(() => useLeaderBoard(mockTraining as any, mockTrainingInstance as any));
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       // Check the leaderboard call which includes limit param
-      const leaderboardCall = mockRestAdapterGet.mock.calls.find((call) =>
+      const leaderboardCall = mockRestAdapterGet.mock.calls.find(call =>
         call[0].url.includes('/leaderboard')
       );
       expect(leaderboardCall).toBeDefined();
@@ -483,10 +483,10 @@ describe('useLeaderBoard', () => {
 
       await act(async () => {
         renderHook(() => useLeaderBoard(mockTraining as any, mockTrainingInstance as any));
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
-      const leaderboardCall = mockRestAdapterGet.mock.calls.find((call) =>
+      const leaderboardCall = mockRestAdapterGet.mock.calls.find(call =>
         call[0].url.endsWith('/leaderboard')
       );
       expect(leaderboardCall).toBeDefined();
@@ -510,13 +510,15 @@ describe('useLeaderBoard', () => {
 
       await act(async () => {
         renderHook(() => useLeaderBoard(mockTraining as any, mockTrainingInstance as any));
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
-      const leaderboardCall = mockRestAdapterGet.mock.calls.find((call) =>
+      const leaderboardCall = mockRestAdapterGet.mock.calls.find(call =>
         call[0].url.includes('/leaderboard')
       );
-      expect(leaderboardCall![0].url).toContain('/learningObjects/course:123/instances/instance:456/leaderboard');
+      expect(leaderboardCall![0].url).toContain(
+        '/learningObjects/course:123/instances/instance:456/leaderboard'
+      );
     });
 
     it('should be a function', async () => {
@@ -527,7 +529,7 @@ describe('useLeaderBoard', () => {
       let result;
       await act(async () => {
         result = renderHook(() => useLeaderBoard(mockTraining as any, mockTrainingInstance as any));
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(typeof result.result.current.fetchLeaderBoardResults).toBe('function');
@@ -552,14 +554,16 @@ describe('useLeaderBoard', () => {
 
       await act(async () => {
         renderHook(() => useLeaderBoard(mockTraining as any, mockTrainingInstance as any));
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
-      const myRankCall = mockRestAdapterGet.mock.calls.find((call) =>
+      const myRankCall = mockRestAdapterGet.mock.calls.find(call =>
         call[0].url.includes('/myRank')
       );
       expect(myRankCall).toBeDefined();
-      expect(myRankCall![0].url).toContain('/learningObjects/course:123/instances/instance:456/leaderboard/myRank');
+      expect(myRankCall![0].url).toContain(
+        '/learningObjects/course:123/instances/instance:456/leaderboard/myRank'
+      );
     });
 
     it('should set currentUser from response', async () => {
@@ -581,7 +585,7 @@ describe('useLeaderBoard', () => {
       let result;
       await act(async () => {
         result = renderHook(() => useLeaderBoard(mockTraining as any, mockTrainingInstance as any));
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.result.current.currentUser).toEqual(customUser);
@@ -606,19 +610,25 @@ describe('useLeaderBoard', () => {
 
       await act(async () => {
         renderHook(() => useLeaderBoard(mockTraining as any, mockTrainingInstance as any));
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
-      const rulesCall = mockRestAdapterGet.mock.calls.find((call) =>
+      const rulesCall = mockRestAdapterGet.mock.calls.find(call =>
         call[0].url.includes('/gamificationSettings')
       );
       expect(rulesCall).toBeDefined();
-      expect(rulesCall![0].url).toContain('/learningObjects/course:123/instances/instance:456/gamificationSettings');
+      expect(rulesCall![0].url).toContain(
+        '/learningObjects/course:123/instances/instance:456/gamificationSettings'
+      );
     });
 
     it('should set gamificationRules from response', async () => {
       const customRules = [
-        { id: 'setting:3', type: 'gamificationSetting', attributes: { name: 'Custom Rule', points: 20 } },
+        {
+          id: 'setting:3',
+          type: 'gamificationSetting',
+          attributes: { name: 'Custom Rule', points: 20 },
+        },
       ];
       mockRestAdapterGet
         .mockResolvedValueOnce({
@@ -637,7 +647,7 @@ describe('useLeaderBoard', () => {
       let result;
       await act(async () => {
         result = renderHook(() => useLeaderBoard(mockTraining as any, mockTrainingInstance as any));
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.result.current.gamificationRules).toEqual(customRules);
@@ -651,7 +661,7 @@ describe('useLeaderBoard', () => {
       let result;
       await act(async () => {
         result = renderHook(() => useLeaderBoard(mockTraining as any, mockTrainingInstance as any));
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(typeof result.result.current.fetchLoRules).toBe('function');
@@ -676,10 +686,10 @@ describe('useLeaderBoard', () => {
 
       await act(async () => {
         renderHook(() => useLeaderBoard(mockTraining as any, mockTrainingInstance as any));
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
-      const leaderboardCall = mockRestAdapterGet.mock.calls.find((call) =>
+      const leaderboardCall = mockRestAdapterGet.mock.calls.find(call =>
         call[0].url.endsWith('/leaderboard')
       );
       expect(leaderboardCall![0].params['page[limit]']).toBe(5);
@@ -692,7 +702,7 @@ describe('useLeaderBoard', () => {
 
       await act(async () => {
         renderHook(() => useLeaderBoard(mockTraining as any, mockTrainingInstance as any));
-        await new Promise((resolve) => setTimeout(resolve, 0));
+        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockGetALMConfig).toHaveBeenCalled();
@@ -707,4 +717,3 @@ describe('useLeaderBoard', () => {
     });
   });
 });
-

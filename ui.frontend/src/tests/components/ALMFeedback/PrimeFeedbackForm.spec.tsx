@@ -1,6 +1,6 @@
 /**
  * Unit Tests for PrimeFeedbackForm Component
- * 
+ *
  * Component handles:
  * - Rendering different question types (SCALE_TEN, LIKEABILITY, L1_QUALITATIVE)
  * - Radio button groups for rating questions
@@ -17,12 +17,12 @@ import PrimeFeedbackForm from '../../../almLib/components/ALMFeedback/PrimeFeedb
 jest.mock('react-intl', () => ({
   useIntl: jest.fn(() => ({
     locale: 'en-US',
-    formatMessage: jest.fn((msg) => msg.defaultMessage || msg.id),
+    formatMessage: jest.fn(msg => msg.defaultMessage || msg.id),
   })),
 }));
 
 jest.mock('../../../almLib/utils/translationService', () => ({
-  GetTranslation: jest.fn((key) => key),
+  GetTranslation: jest.fn(key => key),
   GetTranslationReplaced: jest.fn((key, value) => `${key} ${value}`),
 }));
 
@@ -41,9 +41,7 @@ describe('PrimeFeedbackForm', () => {
     questionId: 'scale-q1',
     questionType: 'scaleTen', // Must match constant from constants.ts
     mandatory: true,
-    localizedMetadata: [
-      { locale: 'en-US', name: 'How likely are you to recommend this course?' },
-    ],
+    localizedMetadata: [{ locale: 'en-US', name: 'How likely are you to recommend this course?' }],
     answer: '',
     _transient: null,
     userResponseLocale: '',
@@ -54,9 +52,7 @@ describe('PrimeFeedbackForm', () => {
     questionId: 'likert-q1',
     questionType: 'likeability', // Must match constant from constants.ts
     mandatory: false,
-    localizedMetadata: [
-      { locale: 'en-US', name: 'The course content was engaging.' },
-    ],
+    localizedMetadata: [{ locale: 'en-US', name: 'The course content was engaging.' }],
     answer: '',
     _transient: null,
     userResponseLocale: '',
@@ -67,9 +63,7 @@ describe('PrimeFeedbackForm', () => {
     questionId: 'text-q1',
     questionType: 'qualitative', // Different from scale/likeability
     mandatory: true,
-    localizedMetadata: [
-      { locale: 'en-US', name: 'What did you like most about this course?' },
-    ],
+    localizedMetadata: [{ locale: 'en-US', name: 'What did you like most about this course?' }],
     answer: '',
     _transient: null,
     userResponseLocale: '',
@@ -77,12 +71,12 @@ describe('PrimeFeedbackForm', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    
+
     // Reset useIntl mock
     const reactIntl = require('react-intl');
     reactIntl.useIntl.mockReturnValue({
       locale: 'en-US',
-      formatMessage: jest.fn((msg) => msg.defaultMessage || msg.id),
+      formatMessage: jest.fn(msg => msg.defaultMessage || msg.id),
     });
   });
 
@@ -403,14 +397,14 @@ describe('PrimeFeedbackForm', () => {
           isMandatory={true}
         />
       );
-      
+
       const textarea = container.querySelector('textarea') as HTMLTextAreaElement;
       const charCounter = container.querySelector('#text-q1-charCount') as HTMLDivElement;
-      
+
       // Simulate typing
       textarea.value = 'Test input';
       fireEvent.keyUp(textarea);
-      
+
       // Character counter should be updated (500 - 10 = 490)
       expect(charCounter).toBeTruthy();
     });
@@ -425,11 +419,11 @@ describe('PrimeFeedbackForm', () => {
           isMandatory={true}
         />
       );
-      
+
       const textarea = container.querySelector('textarea') as HTMLTextAreaElement;
       textarea.value = '';
       fireEvent.keyUp(textarea);
-      
+
       const charCounter = container.querySelector('#text-q1-charCount');
       expect(charCounter).toBeTruthy();
     });
@@ -444,11 +438,11 @@ describe('PrimeFeedbackForm', () => {
           isMandatory={true}
         />
       );
-      
+
       const textarea = container.querySelector('textarea') as HTMLTextAreaElement;
       textarea.value = 'a'.repeat(500);
       fireEvent.keyUp(textarea);
-      
+
       const charCounter = container.querySelector('#text-q1-charCount');
       expect(charCounter).toBeTruthy();
     });
@@ -463,12 +457,12 @@ describe('PrimeFeedbackForm', () => {
           isMandatory={true}
         />
       );
-      
+
       // Create a fake event with no target
       const fakeEvent = {
         target: null,
       };
-      
+
       // This should not throw an error
       const textarea = container.querySelector('textarea') as HTMLTextAreaElement;
       expect(textarea).toBeTruthy();
@@ -484,17 +478,17 @@ describe('PrimeFeedbackForm', () => {
           isMandatory={true}
         />
       );
-      
+
       const textarea = container.querySelector('textarea') as HTMLTextAreaElement;
-      
+
       // Remove the char counter div
       const charCounter = container.querySelector('#text-q1-charCount') as HTMLDivElement;
       charCounter?.remove();
-      
+
       // This should not throw an error when keyup is triggered
       textarea.value = 'Test';
       fireEvent.keyUp(textarea);
-      
+
       expect(textarea).toBeTruthy();
     });
   });
@@ -687,9 +681,7 @@ describe('PrimeFeedbackForm', () => {
     it('should handle special characters in question text', () => {
       const questionWithSpecialChars = {
         ...mockTextQuestion,
-        localizedMetadata: [
-          { locale: 'en-US', name: 'What\'s your <opinion> & feedback?' },
-        ],
+        localizedMetadata: [{ locale: 'en-US', name: "What's your <opinion> & feedback?" }],
       };
 
       const { container } = render(

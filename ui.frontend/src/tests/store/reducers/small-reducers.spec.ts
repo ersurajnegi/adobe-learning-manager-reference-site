@@ -1,6 +1,6 @@
 /**
  * Unit tests for small Redux reducers
- * Tests auth, user, comment, reply, account, appState, badge, fileUpload, 
+ * Tests auth, user, comment, reply, account, appState, badge, fileUpload,
  * recommendation, search, skill, userRecommendationPreference, and userSkillInterest reducers
  */
 
@@ -71,17 +71,17 @@ describe('auth reducer', () => {
     it('should update existing token', () => {
       const oldToken = 'old-token';
       const newToken = 'new-token';
-      
+
       let state = accessToken(undefined, {
         type: AUTHENTICATE_USER,
         payload: oldToken,
       });
-      
+
       state = accessToken(state, {
         type: AUTHENTICATE_USER,
         payload: newToken,
       });
-      
+
       expect(state).toBe(newToken);
     });
 
@@ -1040,4 +1040,3 @@ describe('userSkillInterest reducer', () => {
     expect(state.items.find(i => i.skill.id === 'skill:2')).toBeUndefined();
   });
 });
-

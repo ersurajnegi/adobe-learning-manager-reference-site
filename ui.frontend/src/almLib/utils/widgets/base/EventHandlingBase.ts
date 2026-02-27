@@ -173,13 +173,13 @@ export async function SendLinkEvent(refLink_lxpv: string | null) {
 }
 export function SendMessageToParent(msg: any, target: string) {
   const wnd = getWindowObject();
-  
+
   // Messages that need direct parent window handling (bypass React app)
   const MESSAGES_FOR_PARENT = ['KEYBOARD_SHORTCUTS'];
-  
+
   // Determine target window based on message type
   let targetWindow = wnd;
-  
+
   if (wnd.parent !== wnd) {
     // We're in an iframe
     if (MESSAGES_FOR_PARENT.includes(msg.type)) {
@@ -191,7 +191,7 @@ export function SendMessageToParent(msg: any, target: string) {
       targetWindow = wnd;
     }
   }
-  
+
   console.log('sending message', msg, 'to', targetWindow === wnd ? 'self' : 'parent');
   targetWindow.postMessage(msg, '*');
 }
@@ -411,7 +411,8 @@ export function GetUserProfilePageLink() {
 
 const VIRTUAL_COACH_PAGE_LINK = {
   refLink_lxpv: 'primelink:virtualCoachPageLink',
-  desktopLink_lxpv: LEARNER_PREFIX + '#/catalog/index?virtualCoachSelected=true&selectedSortOption=-date',
+  desktopLink_lxpv:
+    LEARNER_PREFIX + '#/catalog/index?virtualCoachSelected=true&selectedSortOption=-date',
 };
 
 export function GetVirtualCoachPageLink() {

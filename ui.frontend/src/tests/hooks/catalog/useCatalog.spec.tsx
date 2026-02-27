@@ -1,13 +1,13 @@
 /**
  * Unit Tests for useCatalog Hook
- * 
+ *
  * This is a complex hook with extensive dependencies:
  * - Redux state management (useSelector, useDispatch)
  * - Custom hooks (useFilter, useSearch)
  * - API service integration
  * - Debounced callbacks
  * - Multiple async operations
- * 
+ *
  * Testing Strategy:
  * - Module integrity and exports
  * - Basic hook structure
@@ -143,11 +143,11 @@ jest.mock('../../../almLib/common/APIService', () => ({
 
 // Mock store actions
 jest.mock('../../../almLib/store/actions/catalog/action', () => ({
-  loadTrainings: jest.fn((payload) => ({ type: 'LOAD_TRAININGS', payload })),
-  paginateTrainings: jest.fn((payload) => ({ type: 'PAGINATE_TRAININGS', payload })),
-  updateSnippetOnLoad: jest.fn((payload) => ({ type: 'UPDATE_SNIPPET_ON_LOAD', payload })),
-  updateSnippetType: jest.fn((payload) => ({ type: 'UPDATE_SNIPPET_TYPE', payload })),
-  updateTrainings: jest.fn((payload) => ({ type: 'UPDATE_TRAININGS', payload })),
+  loadTrainings: jest.fn(payload => ({ type: 'LOAD_TRAININGS', payload })),
+  paginateTrainings: jest.fn(payload => ({ type: 'PAGINATE_TRAININGS', payload })),
+  updateSnippetOnLoad: jest.fn(payload => ({ type: 'UPDATE_SNIPPET_ON_LOAD', payload })),
+  updateSnippetType: jest.fn(payload => ({ type: 'UPDATE_SNIPPET_TYPE', payload })),
+  updateTrainings: jest.fn(payload => ({ type: 'UPDATE_TRAININGS', payload })),
 }));
 
 // Mock store reducers
@@ -177,15 +177,15 @@ jest.mock('../../../almLib/utils/lo-utils', () => ({
 }));
 
 jest.mock('../../../almLib/utils/jsonAPIAdapter', () => ({
-  JsonApiParse: jest.fn((response) => response),
+  JsonApiParse: jest.fn(response => response),
 }));
 
 jest.mock('../../../almLib/utils/translationService', () => ({
-  GetTranslation: jest.fn((key) => key),
+  GetTranslation: jest.fn(key => key),
 }));
 
 jest.mock('../../../almLib/utils/catalog', () => ({
-  debounce: jest.fn((fn) => fn),
+  debounce: jest.fn(fn => fn),
 }));
 
 jest.mock('../../../almLib/utils/widgets/base/EventHandlingBase', () => ({
@@ -200,7 +200,7 @@ jest.mock('../../../almLib/utils/restAdapter', () => ({
 }));
 
 jest.mock('../../../almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper', () => ({
-  updateLOBookmark: jest.fn((trainings) => trainings),
+  updateLOBookmark: jest.fn(trainings => trainings),
 }));
 
 jest.mock('../../../almLib/common/ALMCustomHooks', () => ({
@@ -225,9 +225,9 @@ jest.mock('../../../almLib/utils/filters', () => ({
 describe('useCatalog', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    
+
     // Default mock implementations
-    mockUseSelector.mockImplementation((selector) => {
+    mockUseSelector.mockImplementation(selector => {
       const state = {
         catalog: {
           sort: '-datePublished',
@@ -271,7 +271,7 @@ describe('useCatalog', () => {
     it('should return an object with expected properties', () => {
       // Suppress console errors from useEffect and async operations
       const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-      
+
       let result: any;
       try {
         act(() => {
@@ -289,7 +289,7 @@ describe('useCatalog', () => {
 
     it('should define trainings property', () => {
       const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-      
+
       let result: any;
       try {
         act(() => {
@@ -308,7 +308,7 @@ describe('useCatalog', () => {
 
     it('should define updateLearningObject as a function', () => {
       const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-      
+
       let result: any;
       try {
         act(() => {
@@ -328,7 +328,7 @@ describe('useCatalog', () => {
 
     it('should define enrollmentHandler as a function', () => {
       const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-      
+
       let result: any;
       try {
         act(() => {
@@ -348,7 +348,7 @@ describe('useCatalog', () => {
 
     it('should define loadMoreTraining as a function', () => {
       const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-      
+
       let result: any;
       try {
         act(() => {
@@ -400,10 +400,10 @@ describe('useCatalog', () => {
       'hydrateSelectedCatalogs',
     ];
 
-    expectedProperties.forEach((property) => {
+    expectedProperties.forEach(property => {
       it(`should expose ${property}`, () => {
         const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-        
+
         let result: any;
         try {
           act(() => {
@@ -426,42 +426,42 @@ describe('useCatalog', () => {
     it('documents the complexity of comprehensive testing', () => {
       /**
        * COMPREHENSIVE TESTING CHALLENGES:
-       * 
+       *
        * 1. Redux Integration Complexity:
        *    - useSelector with complex state shape
        *    - Multiple dispatch actions
        *    - Store dependencies
-       * 
+       *
        * 2. Custom Hooks Dependencies:
        *    - useFilter hook with complex return values
        *    - useSearch hook integration
        *    - Interdependent state management
-       * 
+       *
        * 3. API Service Integration:
        *    - Multiple async API calls
        *    - Complex response handling
        *    - Error state management
-       * 
+       *
        * 4. Debounced Callbacks:
        *    - fetchTrainings uses debounce
        *    - Multiple useCallback dependencies
        *    - Timing-sensitive operations
-       * 
+       *
        * 5. useEffect with Timeouts:
        *    - setTimeout for data loading
        *    - Cleanup functions
        *    - Dependency array complexity
-       * 
+       *
        * 6. State Management:
        *    - Local state (useState)
        *    - Redux state (useSelector)
        *    - Computed state (hasMoreItems)
-       * 
+       *
        * 7. Complex Callbacks:
        *    - updateLearningObject with array manipulation
        *    - enrollmentHandler with chained async calls
        *    - Bookmark handlers with Redux updates
-       * 
+       *
        * RECOMMENDATION:
        * This hook requires integration testing or refactoring into smaller,
        * testable units. Consider:
@@ -470,41 +470,41 @@ describe('useCatalog', () => {
        * - Creating testable service layer
        * - Using integration tests with mock store
        */
-      
+
       expect(true).toBe(true); // Documentation test
     });
 
     it('documents recommended refactoring for better testability', () => {
       /**
        * REFACTORING RECOMMENDATIONS:
-       * 
+       *
        * 1. Extract Pure Functions:
        *    - updateTrainingsList(trainings, loId, newTraining)
        *    - removeTrainingById(trainings, loId)
        *    - updateBookmarkStatus(trainings, loId, isBookmarked)
-       * 
+       *
        * 2. Separate API Service Layer:
        *    - CatalogService.fetchTrainings()
        *    - CatalogService.enrollToTraining()
        *    - CatalogService.updateBookmark()
-       * 
+       *
        * 3. Simplify State Management:
        *    - Consider useReducer for complex state
        *    - Extract Redux logic to custom hooks
        *    - Separate local state from Redux state
-       * 
+       *
        * 4. Break Down Large Callbacks:
        *    - fetchTrainings -> useFetchTrainings hook
        *    - loadMoreTraining -> usePagination hook
        *    - enrollmentHandler -> useEnrollment hook
-       * 
+       *
        * 5. Integration Testing Strategy:
        *    - Test with real Redux store (mock-store)
        *    - Test API service separately
        *    - Test custom hooks in isolation
        *    - E2E tests for complete flow
        */
-      
+
       expect(true).toBe(true); // Documentation test
     });
   });
@@ -513,44 +513,44 @@ describe('useCatalog', () => {
     it('documents required integration tests', () => {
       /**
        * INTEGRATION TESTS NEEDED:
-       * 
+       *
        * 1. Catalog Loading Flow:
        *    - Initial fetch on mount
        *    - Loading state management
        *    - Error handling
        *    - MetaData updates
-       * 
+       *
        * 2. Pagination Flow:
        *    - Load more functionality
        *    - Next link handling
        *    - Preventing duplicate loads
-       * 
+       *
        * 3. Search Integration:
        *    - Search query updates
        *    - Debounced refetch
        *    - Search suggestions
-       * 
+       *
        * 4. Filter Integration:
        *    - Filter updates trigger refetch
        *    - Multiple filter combinations
        *    - Filter reset behavior
-       * 
+       *
        * 5. Enrollment Flow:
        *    - Enroll to training
        *    - Update local state
        *    - Error handling
-       * 
+       *
        * 6. Bookmark Flow:
        *    - Add bookmark
        *    - Remove bookmark
        *    - Update Redux state
-       * 
+       *
        * 7. Catalog Hydration:
        *    - Load missing catalogs
        *    - Update Redux with catalog data
        *    - Handle empty selections
        */
-      
+
       expect(true).toBe(true); // Documentation test
     });
   });
@@ -559,38 +559,37 @@ describe('useCatalog', () => {
     it('acknowledges unit testing limitations for this hook', () => {
       /**
        * UNIT TESTING LIMITATIONS:
-       * 
+       *
        * 1. Cannot Reliably Test:
        *    - Redux state updates (requires mock store)
        *    - Async callback chains (timing issues)
        *    - Debounced functions (timing complexity)
        *    - useEffect with setTimeout (async + cleanup)
-       * 
+       *
        * 2. Difficult to Mock:
        *    - Multiple useSelector calls
        *    - Nested custom hooks
        *    - APIService dependencies
        *    - Store.getState() calls
-       * 
+       *
        * 3. Complex Dependencies:
        *    - 15+ different imports
        *    - 3+ custom hooks
        *    - Redux integration
        *    - Multiple utility functions
-       * 
+       *
        * 4. State Management Complexity:
        *    - Local state + Redux state
        *    - Computed properties
        *    - Interdependent callbacks
-       * 
+       *
        * CONCLUSION:
        * This hook is best tested through integration tests
        * with a real Redux store and mocked API services.
        * Unit tests provide limited value due to tight coupling.
        */
-      
+
       expect(true).toBe(true); // Documentation test
     });
   });
 });
-

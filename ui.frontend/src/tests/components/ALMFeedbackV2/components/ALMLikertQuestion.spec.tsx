@@ -33,7 +33,16 @@ jest.mock('@react-spectrum/layout', () => ({
 }));
 
 jest.mock('@react-spectrum/radio', () => ({
-  RadioGroup: ({ children, isDisabled, isRequired, orientation, labelPosition, onChange, errorMessage, ...props }: any) => (
+  RadioGroup: ({
+    children,
+    isDisabled,
+    isRequired,
+    orientation,
+    labelPosition,
+    onChange,
+    errorMessage,
+    ...props
+  }: any) => (
     <div
       data-testid="radio-group"
       data-disabled={isDisabled}
@@ -56,12 +65,7 @@ jest.mock('@react-spectrum/radio', () => ({
       className={UNSAFE_className}
       data-margin-start={marginStart}
     >
-      <input
-        type="radio"
-        value={value}
-        data-testid={`radio-input-${value}`}
-        {...props}
-      />
+      <input type="radio" value={value} data-testid={`radio-input-${value}`} {...props} />
       <span>{children}</span>
     </label>
   ),
@@ -91,7 +95,7 @@ describe('ALMLikertQuestionComponent', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockScreenWidth = 800; // Default to wide screen
-    
+
     mockGetTranslation.mockImplementation((key: string) => {
       const translations: { [key: string]: string } = {
         'text.strongly.agree': 'strongly-agree-value',
@@ -108,7 +112,7 @@ describe('ALMLikertQuestionComponent', () => {
       };
       return translations[key] || key;
     });
-    
+
     mockGetTranslationsReplaced.mockImplementation((key: string, params: any) => {
       if (key === 'alm.feedback.text.question') {
         return `Question ${params.n}`;
@@ -167,7 +171,9 @@ describe('ALMLikertQuestionComponent', () => {
 
     it('should call GetTranslationsReplaced for question text with correct order', () => {
       render(<ALMLikertQuestionComponent {...defaultProps} order={5} />);
-      expect(mockGetTranslationsReplaced).toHaveBeenCalledWith('alm.feedback.text.question', { n: 5 });
+      expect(mockGetTranslationsReplaced).toHaveBeenCalledWith('alm.feedback.text.question', {
+        n: 5,
+      });
     });
 
     it('should apply aria_hidden class to question text span', () => {
@@ -411,17 +417,23 @@ describe('ALMLikertQuestionComponent', () => {
   describe('Question Order', () => {
     it('should handle order 1', () => {
       render(<ALMLikertQuestionComponent {...defaultProps} order={1} />);
-      expect(mockGetTranslationsReplaced).toHaveBeenCalledWith('alm.feedback.text.question', { n: 1 });
+      expect(mockGetTranslationsReplaced).toHaveBeenCalledWith('alm.feedback.text.question', {
+        n: 1,
+      });
     });
 
     it('should handle order 3', () => {
       render(<ALMLikertQuestionComponent {...defaultProps} order={3} />);
-      expect(mockGetTranslationsReplaced).toHaveBeenCalledWith('alm.feedback.text.question', { n: 3 });
+      expect(mockGetTranslationsReplaced).toHaveBeenCalledWith('alm.feedback.text.question', {
+        n: 3,
+      });
     });
 
     it('should handle order 10', () => {
       render(<ALMLikertQuestionComponent {...defaultProps} order={10} />);
-      expect(mockGetTranslationsReplaced).toHaveBeenCalledWith('alm.feedback.text.question', { n: 10 });
+      expect(mockGetTranslationsReplaced).toHaveBeenCalledWith('alm.feedback.text.question', {
+        n: 10,
+      });
     });
   });
 
@@ -462,7 +474,8 @@ describe('ALMLikertQuestionComponent', () => {
     });
 
     it('should handle very long question text', () => {
-      const longText = 'This is a very long question text that might wrap across multiple lines in the UI and should still render correctly';
+      const longText =
+        'This is a very long question text that might wrap across multiple lines in the UI and should still render correctly';
       render(<ALMLikertQuestionComponent {...defaultProps} questionText={longText} />);
       expect(screen.getByText(longText)).toBeTruthy();
     });
@@ -486,17 +499,17 @@ describe('ALMLikertQuestionComponent', () => {
     it('should memoize likert scale rendering', () => {
       const { rerender } = render(<ALMLikertQuestionComponent {...defaultProps} />);
       const initialRadios = screen.getAllByRole('radio');
-      
+
       rerender(<ALMLikertQuestionComponent {...defaultProps} questionText="Updated question" />);
       const updatedRadios = screen.getAllByRole('radio');
-      
+
       expect(updatedRadios).toHaveLength(initialRadios.length);
     });
 
     it('should update when onAnswerChange changes', () => {
       const { rerender } = render(<ALMLikertQuestionComponent {...defaultProps} />);
       expect(screen.getByTestId('radio-group')).toBeTruthy();
-      
+
       const newOnAnswerChange = jest.fn();
       rerender(<ALMLikertQuestionComponent {...defaultProps} onAnswerChange={newOnAnswerChange} />);
       expect(screen.getByTestId('radio-group')).toBeTruthy();
@@ -539,20 +552,20 @@ describe('ALMLikertQuestionComponent', () => {
     it('should render complete component with all elements for wide screen', () => {
       mockScreenWidth = 800;
       const { container } = render(<ALMLikertQuestionComponent {...defaultProps} />);
-      
+
       // Check label
       expect(container.querySelector('label#likert-question-123')).toBeTruthy();
-      
+
       // Check radio group
       expect(screen.getByTestId('radio-group')).toBeTruthy();
-      
+
       // Check all options
       expect(screen.getByText('Strongly Agree')).toBeTruthy();
       expect(screen.getByText('Agree')).toBeTruthy();
       expect(screen.getByText('Neutral')).toBeTruthy();
       expect(screen.getByText('Disagree')).toBeTruthy();
       expect(screen.getByText('Strongly Disagree')).toBeTruthy();
-      
+
       // Check orientation
       const radioGroup = screen.getByTestId('radio-group');
       expect(radioGroup.getAttribute('data-orientation')).toBe('horizontal');
@@ -561,20 +574,20 @@ describe('ALMLikertQuestionComponent', () => {
     it('should render complete component with all elements for narrow screen', () => {
       mockScreenWidth = 600;
       const { container } = render(<ALMLikertQuestionComponent {...defaultProps} />);
-      
+
       // Check label
       expect(container.querySelector('label#likert-question-123')).toBeTruthy();
-      
+
       // Check radio group
       expect(screen.getByTestId('radio-group')).toBeTruthy();
-      
+
       // Check all options
       expect(screen.getByText('Strongly Agree')).toBeTruthy();
       expect(screen.getByText('Agree')).toBeTruthy();
       expect(screen.getByText('Neutral')).toBeTruthy();
       expect(screen.getByText('Disagree')).toBeTruthy();
       expect(screen.getByText('Strongly Disagree')).toBeTruthy();
-      
+
       // Check orientation
       const radioGroup = screen.getByTestId('radio-group');
       expect(radioGroup.getAttribute('data-orientation')).toBe('vertical');
@@ -591,11 +604,10 @@ describe('ALMLikertQuestionComponent', () => {
       const { rerender } = render(<ALMLikertQuestionComponent {...defaultProps} />);
       const initialRadioGroup = screen.getByTestId('radio-group');
       expect(initialRadioGroup).toBeTruthy();
-      
+
       rerender(<ALMLikertQuestionComponent {...defaultProps} questionText="Updated question" />);
       const updatedRadioGroup = screen.getByTestId('radio-group');
       expect(updatedRadioGroup).toBeTruthy();
     });
   });
 });
-

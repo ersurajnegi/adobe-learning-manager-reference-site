@@ -29,7 +29,13 @@ import AkamaiCustomHooksInstance from './AkamaiCustomHooks';
 import { default as ALMCustomHooksInstance, DEFAULT_PAGE_LIMIT } from './ALMCustomHooks';
 import APIServiceInstance from './APIService';
 import ICustomHooks from './ICustomHooks';
-import { PaginationParams, PrimeCatalog, PrimeLearningObject, PrimeUserBadge, WidgetRecommendationFilters } from '../models';
+import {
+  PaginationParams,
+  PrimeCatalog,
+  PrimeLearningObject,
+  PrimeUserBadge,
+  WidgetRecommendationFilters,
+} from '../models';
 import { defaultCartValues } from '../utils/lo-utils';
 
 const CART_ID = 'CART_ID';
@@ -503,10 +509,7 @@ class CommerceCustomHooks implements ICustomHooks {
     }
     return;
   }
-  async getCoursePathWidgetTrainings(
-    filters: any,
-    pagination: any
-  ) {
+  async getCoursePathWidgetTrainings(filters: any, pagination: any) {
     if (isUserLoggedIn()) {
       return ALMCustomHooksInstance.getCoursePathWidgetTrainings(filters, pagination);
     }
@@ -527,7 +530,11 @@ class CommerceCustomHooks implements ICustomHooks {
     }
     return null;
   }
-  async getSearchFilterList(query: string, type: string, selectedItemsFromStore: { [key: string]: boolean }) {
+  async getSearchFilterList(
+    query: string,
+    type: string,
+    selectedItemsFromStore: { [key: string]: boolean }
+  ) {
     if (isUserLoggedIn()) {
       return ALMCustomHooksInstance.getSearchFilterList(query, type, selectedItemsFromStore);
     }

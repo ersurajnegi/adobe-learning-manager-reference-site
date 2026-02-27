@@ -1,6 +1,6 @@
 /**
  * Unit Tests for PrlWizard Component
- * 
+ *
  * COMPONENT COMPLEXITY NOTE:
  * This is a highly complex, stateful wizard component (531 lines) with:
  * - Multi-step wizard flow (START → PRODUCTS → ROLES → LEVELS → SUBMIT)
@@ -10,7 +10,7 @@
  * - Message passing to parent window
  * - Multiple conditional rendering paths
  * - Event listeners for custom events
- * 
+ *
  * TESTING STRATEGY:
  * Given the complexity, this test suite focuses on:
  * 1. Module integrity and basic structure
@@ -18,7 +18,7 @@
  * 3. Button interactions (where feasible)
  * 4. Documenting testing challenges
  * 5. Recommending integration/E2E tests
- * 
+ *
  * COMPREHENSIVE TESTING RECOMMENDATIONS:
  * - Integration tests for full wizard flow
  * - E2E tests for user journey (Cypress/Playwright)
@@ -60,32 +60,52 @@ jest.mock('../../../almLib/utils/global', () => ({
 }));
 
 jest.mock('../../../almLib/utils/inline_svg', () => ({
-  PRL_WIZARD_SVG: (altText: string) => require('react').createElement('svg', { 'data-testid': 'wizard-svg', 'aria-label': altText }),
-  PRL_WIZARD_SVG_SMALL: () => require('react').createElement('svg', { 'data-testid': 'wizard-svg-small' }),
+  PRL_WIZARD_SVG: (altText: string) =>
+    require('react').createElement('svg', { 'data-testid': 'wizard-svg', 'aria-label': altText }),
+  PRL_WIZARD_SVG_SMALL: () =>
+    require('react').createElement('svg', { 'data-testid': 'wizard-svg-small' }),
   PRL_WIZARD_ERROR_SVG: () => require('react').createElement('svg', { 'data-testid': 'error-svg' }),
 }));
 
 jest.mock('../../../almLib/components/PrlPreferenceSection/PrlChips/index', () => ({
   PrlChips: ({ onAdd, onRemove, options, selectedOptions }: any) =>
-    require('react').createElement('div', { 'data-testid': 'prl-chips' },
-      require('react').createElement('button', { 
-        'data-testid': 'chip-add-button',
-        onClick: () => onAdd && onAdd({ id: 'test-1', name: 'Test Item' })
-      }, 'Add'),
-      require('react').createElement('button', { 
-        'data-testid': 'chip-remove-button',
-        onClick: () => onRemove && onRemove({ id: 'test-1' })
-      }, 'Remove')
+    require('react').createElement(
+      'div',
+      { 'data-testid': 'prl-chips' },
+      require('react').createElement(
+        'button',
+        {
+          'data-testid': 'chip-add-button',
+          onClick: () => onAdd && onAdd({ id: 'test-1', name: 'Test Item' }),
+        },
+        'Add'
+      ),
+      require('react').createElement(
+        'button',
+        {
+          'data-testid': 'chip-remove-button',
+          onClick: () => onRemove && onRemove({ id: 'test-1' }),
+        },
+        'Remove'
+      )
     ),
 }));
 
 jest.mock('../../../almLib/components/PrlPreferenceSection/PrlLevelSelector/index', () => ({
   PrlLevelSelector: ({ onChangeHandler }: any) =>
-    require('react').createElement('div', { 'data-testid': 'level-selector' },
-      require('react').createElement('button', {
-        'data-testid': 'level-change-button',
-        onClick: () => onChangeHandler && onChangeHandler({ detail: { item: { id: 'test-1', levels: ['ADVANCED'] } } })
-      }, 'Change Level')
+    require('react').createElement(
+      'div',
+      { 'data-testid': 'level-selector' },
+      require('react').createElement(
+        'button',
+        {
+          'data-testid': 'level-change-button',
+          onClick: () =>
+            onChangeHandler &&
+            onChangeHandler({ detail: { item: { id: 'test-1', levels: ['ADVANCED'] } } }),
+        },
+        'Change Level'
+      )
     ),
 }));
 
@@ -148,7 +168,7 @@ describe('PrlWizard', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    
+
     mockUseUserContext.mockReturnValue({
       user: {
         account: mockAccount,
@@ -166,7 +186,7 @@ describe('PrlWizard', () => {
         'prl.error.info': 'Something went wrong',
         'prl.finish.text': 'Finish',
         'prl.next.text': 'Next',
-        'back': 'Back',
+        back: 'Back',
         'prl.wizard.select.products.text': 'Select Products',
         'prl.wizard.select.roles.text': 'Select Roles',
         'prl.wizard.choose.products': 'Choose Products',
@@ -204,7 +224,7 @@ describe('PrlWizard', () => {
 
     it('should render with dialog role', () => {
       const { container } = render(<PrlWizard />);
-      
+
       const dialog = container.querySelector('[role="dialog"]');
       expect(dialog).toBeTruthy();
       expect(dialog?.getAttribute('aria-modal')).toBe('true');
@@ -212,7 +232,7 @@ describe('PrlWizard', () => {
 
     it('should render overlay container', () => {
       const { container } = render(<PrlWizard />);
-      
+
       const overlay = container.querySelector('[tabindex="-1"]');
       expect(overlay).toBeTruthy();
     });
@@ -221,16 +241,13 @@ describe('PrlWizard', () => {
   describe('Initial Rendering', () => {
     it('should send hide footer message on mount', () => {
       render(<PrlWizard />);
-      
-      expect(mockSendMessageToParent).toHaveBeenCalledWith(
-        { type: 'ALM_HIDE_FOOTER' },
-        []
-      );
+
+      expect(mockSendMessageToParent).toHaveBeenCalledWith({ type: 'ALM_HIDE_FOOTER' }, []);
     });
 
     it('should call getUserRecommendationPreferences on mount', () => {
       render(<PrlWizard />);
-      
+
       // Called during useEffect initialization
       expect(mockRecommendations.getUserRecommendationPreferences).toHaveBeenCalled();
     });
@@ -379,21 +396,21 @@ describe('PrlWizard', () => {
   describe('Component Features (Limited Unit Tests)', () => {
     it('should have overlay with background image style', () => {
       const { container } = render(<PrlWizard />);
-      
+
       const overlay = container.querySelector('[tabindex="-1"]');
       expect(overlay?.getAttribute('style')).toContain('background-image');
     });
 
     it('should call GetTranslation for various keys', () => {
       render(<PrlWizard />);
-      
+
       // Translations are called during render
       expect(mockGetTranslation).toHaveBeenCalled();
     });
 
     it('should send messages via SendMessageToParent', () => {
       render(<PrlWizard />);
-      
+
       expect(mockSendMessageToParent).toHaveBeenCalled();
     });
   });
@@ -462,4 +479,3 @@ describe('PrlWizard', () => {
     });
   });
 });
-

@@ -36,7 +36,9 @@ import {
   PrlPreferenceSection,
 } from './almLib';
 import ALMPrimeWidgets from './almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets';
-import ALMWidgetContainer, { ALMWidgetProps } from './almLib/components/ALMWidgetContainer/ALMWidgetContainer';
+import ALMWidgetContainer, {
+  ALMWidgetProps,
+} from './almLib/components/ALMWidgetContainer/ALMWidgetContainer';
 import { PrimeAuthorPage } from './almLib/components/Author';
 import './almLib/utils/global';
 import './App.css';
@@ -141,7 +143,7 @@ const createPortalConfigs = (): PortalConfig[] => [
     id: 'home-page-widgets',
     selector: mountingPoints.homePageWidgets,
     component: <ALMPrimeWidgets />,
-  }
+  },
 ];
 
 /**
@@ -172,8 +174,10 @@ const App: React.FC<AppProps> = ({ locale, messages }) => {
   }, [portalConfigs]);
 
   const renderedWidgets = useMemo(() => {
-    const widgetContainers = Array.from(document.querySelectorAll<HTMLElement>(mountingPoints.genericWidgetContainer));
-    return widgetContainers.map((container) => {
+    const widgetContainers = Array.from(
+      document.querySelectorAll<HTMLElement>(mountingPoints.genericWidgetContainer)
+    );
+    return widgetContainers.map(container => {
       let widgetProps: ALMWidgetProps = {
         widgetId: '',
         widgetRef: '',
@@ -182,9 +186,18 @@ const App: React.FC<AppProps> = ({ locale, messages }) => {
       try {
         widgetProps = JSON.parse(container.dataset.widgetProps || '') as ALMWidgetProps;
       } catch (error) {
-        console.error(`Error parsing widget props for container ${container.dataset.widgetProps}:`, error);
+        console.error(
+          `Error parsing widget props for container ${container.dataset.widgetProps}:`,
+          error
+        );
       }
-      return <ALMWidgetContainer key={`container-${widgetProps.widgetId}`} container={container} widgetProps={widgetProps} />
+      return (
+        <ALMWidgetContainer
+          key={`container-${widgetProps.widgetId}`}
+          container={container}
+          widgetProps={widgetProps}
+        />
+      );
     });
   }, []);
 

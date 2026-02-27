@@ -20,7 +20,7 @@ jest.mock('@adobe/react-spectrum', () => ({
     const button = childArray[0];
     const dialogFn = childArray[1];
     const mockClose = jest.fn();
-    
+
     return (
       <div data-testid="dialog-trigger">
         {button}
@@ -45,11 +45,21 @@ jest.mock('@adobe/react-spectrum', () => ({
 
 // Mock PrimeCommunityAddPostDialog
 jest.mock('../../../almLib/components/Community/PrimeCommunityAddPostDialog', () => ({
-  PrimeCommunityAddPostDialog: ({ post, description, mode, saveHandler, close, closeHandler }: any) => (
+  PrimeCommunityAddPostDialog: ({
+    post,
+    description,
+    mode,
+    saveHandler,
+    close,
+    closeHandler,
+  }: any) => (
     <div data-testid="add-post-dialog">
       <span data-testid="dialog-mode">{mode}</span>
       <span data-testid="dialog-description">{description}</span>
-      <button onClick={() => saveHandler(null, 'test input', 'DISCUSSION', null, false, null, close)} data-testid="save-post-btn">
+      <button
+        onClick={() => saveHandler(null, 'test input', 'DISCUSSION', null, false, null, close)}
+        data-testid="save-post-btn"
+      >
         Save Post
       </button>
       <button onClick={closeHandler} data-testid="close-dialog-btn">
@@ -140,9 +150,9 @@ describe('PrimeCommunityAddPostDialogTrigger', () => {
     it('should call getUploadInfo when button is clicked', async () => {
       render(<PrimeCommunityAddPostDialogTrigger {...defaultProps} />);
       const button = screen.getByTestId('showAddPostDialog');
-      
+
       fireEvent.click(button);
-      
+
       await new Promise(resolve => setTimeout(resolve, 0));
       expect(mockGetUploadInfo).toHaveBeenCalled();
     });
@@ -150,9 +160,9 @@ describe('PrimeCommunityAddPostDialogTrigger', () => {
     it('should toggle mobile dialog state when clicked in mobile view', async () => {
       render(<PrimeCommunityAddPostDialogTrigger {...defaultProps} inMobileView={true} />);
       const button = screen.getByTestId('showAddPostDialog');
-      
+
       fireEvent.click(button);
-      
+
       await new Promise(resolve => setTimeout(resolve, 0));
       expect(button.disabled).toBe(true);
     });
@@ -160,9 +170,9 @@ describe('PrimeCommunityAddPostDialogTrigger', () => {
     it('should not disable button when not in mobile view', async () => {
       render(<PrimeCommunityAddPostDialogTrigger {...defaultProps} inMobileView={false} />);
       const button = screen.getByTestId('showAddPostDialog');
-      
+
       fireEvent.click(button);
-      
+
       await new Promise(resolve => setTimeout(resolve, 0));
       expect(button.disabled).toBe(false);
     });
@@ -170,18 +180,20 @@ describe('PrimeCommunityAddPostDialogTrigger', () => {
 
   describe('Auto-open Dialog', () => {
     it('should auto-click hidden button when openDialog prop is true', () => {
-      const { container } = render(<PrimeCommunityAddPostDialogTrigger {...defaultProps} openDialog={true} />);
+      const { container } = render(
+        <PrimeCommunityAddPostDialogTrigger {...defaultProps} openDialog={true} />
+      );
       const hiddenButton = container.querySelector('#hiddenActionButton');
       expect(hiddenButton).toBeTruthy();
     });
 
     it('should call getUploadInfo when auto-opened', async () => {
       render(<PrimeCommunityAddPostDialogTrigger {...defaultProps} openDialog={true} />);
-      
+
       // Simulate the click that happens in useEffect
       const hiddenButton = screen.getByTestId('hiddenActionButton');
       fireEvent.click(hiddenButton);
-      
+
       await new Promise(resolve => setTimeout(resolve, 0));
       expect(mockGetUploadInfo).toHaveBeenCalled();
     });
@@ -190,10 +202,10 @@ describe('PrimeCommunityAddPostDialogTrigger', () => {
   describe('Save Post Handler', () => {
     it('should call savePostHandler with correct arguments', async () => {
       render(<PrimeCommunityAddPostDialogTrigger {...defaultProps} />);
-      
+
       const saveButton = screen.getByTestId('save-post-btn');
       fireEvent.click(saveButton);
-      
+
       await new Promise(resolve => setTimeout(resolve, 0));
       expect(mockSavePostHandler).toHaveBeenCalledWith(
         'test input',
@@ -206,32 +218,32 @@ describe('PrimeCommunityAddPostDialogTrigger', () => {
 
     it('should toggle mobile dialog when saving in mobile view', async () => {
       render(<PrimeCommunityAddPostDialogTrigger {...defaultProps} inMobileView={true} />);
-      
+
       const saveButton = screen.getByTestId('save-post-btn');
       fireEvent.click(saveButton);
-      
+
       await new Promise(resolve => setTimeout(resolve, 0));
       expect(mockSavePostHandler).toHaveBeenCalled();
     });
 
     it('should not call savePostHandler if not provided', async () => {
       render(<PrimeCommunityAddPostDialogTrigger {...defaultProps} savePostHandler={undefined} />);
-      
+
       const saveButton = screen.getByTestId('save-post-btn');
       fireEvent.click(saveButton);
-      
+
       await new Promise(resolve => setTimeout(resolve, 0));
       expect(mockSavePostHandler).not.toHaveBeenCalled();
     });
 
     it('should return result from savePostHandler', async () => {
       mockSavePostHandler.mockResolvedValue({ success: true, postId: '123' });
-      
+
       render(<PrimeCommunityAddPostDialogTrigger {...defaultProps} />);
-      
+
       const saveButton = screen.getByTestId('save-post-btn');
       fireEvent.click(saveButton);
-      
+
       await new Promise(resolve => setTimeout(resolve, 0));
       expect(mockSavePostHandler).toHaveBeenCalled();
     });
@@ -240,29 +252,31 @@ describe('PrimeCommunityAddPostDialogTrigger', () => {
   describe('Close Dialog Handler', () => {
     it('should call closeDialogHandler when dialog is closed', () => {
       render(<PrimeCommunityAddPostDialogTrigger {...defaultProps} />);
-      
+
       const closeButton = screen.getByTestId('close-dialog-btn');
       fireEvent.click(closeButton);
-      
+
       expect(mockCloseDialogHandler).toHaveBeenCalled();
     });
 
     it('should not call closeDialogHandler if not provided', () => {
-      render(<PrimeCommunityAddPostDialogTrigger {...defaultProps} closeDialogHandler={undefined} />);
-      
+      render(
+        <PrimeCommunityAddPostDialogTrigger {...defaultProps} closeDialogHandler={undefined} />
+      );
+
       const closeButton = screen.getByTestId('close-dialog-btn');
       fireEvent.click(closeButton);
-      
+
       // Should not throw error
       expect(true).toBe(true);
     });
 
     it('should toggle mobile dialog when closing in mobile view', () => {
       render(<PrimeCommunityAddPostDialogTrigger {...defaultProps} inMobileView={true} />);
-      
+
       const closeButton = screen.getByTestId('close-dialog-btn');
       fireEvent.click(closeButton);
-      
+
       expect(mockCloseDialogHandler).toHaveBeenCalled();
     });
   });
@@ -275,7 +289,9 @@ describe('PrimeCommunityAddPostDialogTrigger', () => {
     });
 
     it('should pass description prop to dialog', () => {
-      render(<PrimeCommunityAddPostDialogTrigger {...defaultProps} description="Custom Description" />);
+      render(
+        <PrimeCommunityAddPostDialogTrigger {...defaultProps} description="Custom Description" />
+      );
       expect(screen.getByTestId('dialog-description').textContent).toBe('Custom Description');
     });
 
@@ -294,11 +310,11 @@ describe('PrimeCommunityAddPostDialogTrigger', () => {
     it('should disable button when mobile dialog is open', async () => {
       render(<PrimeCommunityAddPostDialogTrigger {...defaultProps} inMobileView={true} />);
       const button = screen.getByTestId('showAddPostDialog');
-      
+
       // First click opens dialog
       fireEvent.click(button);
       await new Promise(resolve => setTimeout(resolve, 0));
-      
+
       // Button should be disabled
       expect(button.disabled).toBe(true);
     });
@@ -306,29 +322,29 @@ describe('PrimeCommunityAddPostDialogTrigger', () => {
     it('should not disable button when not in mobile view', async () => {
       render(<PrimeCommunityAddPostDialogTrigger {...defaultProps} inMobileView={false} />);
       const button = screen.getByTestId('showAddPostDialog');
-      
+
       fireEvent.click(button);
       await new Promise(resolve => setTimeout(resolve, 0));
-      
+
       expect(button.disabled).toBe(false);
     });
 
     it('should toggle mobile dialog state on save in mobile view', async () => {
       render(<PrimeCommunityAddPostDialogTrigger {...defaultProps} inMobileView={true} />);
-      
+
       const saveButton = screen.getByTestId('save-post-btn');
       fireEvent.click(saveButton);
-      
+
       await new Promise(resolve => setTimeout(resolve, 0));
       expect(mockSavePostHandler).toHaveBeenCalled();
     });
 
     it('should toggle mobile dialog state on close in mobile view', () => {
       render(<PrimeCommunityAddPostDialogTrigger {...defaultProps} inMobileView={true} />);
-      
+
       const closeButton = screen.getByTestId('close-dialog-btn');
       fireEvent.click(closeButton);
-      
+
       expect(mockCloseDialogHandler).toHaveBeenCalled();
     });
   });
@@ -354,61 +370,61 @@ describe('PrimeCommunityAddPostDialogTrigger', () => {
   describe('Integration', () => {
     it('should handle complete flow: open dialog, save post, close dialog', async () => {
       render(<PrimeCommunityAddPostDialogTrigger {...defaultProps} />);
-      
+
       // Open dialog
       const openButton = screen.getByTestId('showAddPostDialog');
       fireEvent.click(openButton);
-      
+
       await new Promise(resolve => setTimeout(resolve, 0));
       expect(mockGetUploadInfo).toHaveBeenCalled();
-      
+
       // Save post
       const saveButton = screen.getByTestId('save-post-btn');
       fireEvent.click(saveButton);
-      
+
       await new Promise(resolve => setTimeout(resolve, 0));
       expect(mockSavePostHandler).toHaveBeenCalled();
-      
+
       // Close dialog
       const closeButton = screen.getByTestId('close-dialog-btn');
       fireEvent.click(closeButton);
-      
+
       expect(mockCloseDialogHandler).toHaveBeenCalled();
     });
 
     it('should handle mobile flow: open, save, close', async () => {
       render(<PrimeCommunityAddPostDialogTrigger {...defaultProps} inMobileView={true} />);
-      
+
       const openButton = screen.getByTestId('showAddPostDialog');
       fireEvent.click(openButton);
-      
+
       await new Promise(resolve => setTimeout(resolve, 0));
       expect(openButton.disabled).toBe(true);
-      
+
       const saveButton = screen.getByTestId('save-post-btn');
       fireEvent.click(saveButton);
-      
+
       await new Promise(resolve => setTimeout(resolve, 0));
       expect(mockSavePostHandler).toHaveBeenCalled();
-      
+
       const closeButton = screen.getByTestId('close-dialog-btn');
       fireEvent.click(closeButton);
-      
+
       expect(mockCloseDialogHandler).toHaveBeenCalled();
     });
 
     it('should handle auto-open flow', async () => {
       render(<PrimeCommunityAddPostDialogTrigger {...defaultProps} openDialog={true} />);
-      
+
       const hiddenButton = screen.getByTestId('hiddenActionButton');
       fireEvent.click(hiddenButton);
-      
+
       await new Promise(resolve => setTimeout(resolve, 0));
       expect(mockGetUploadInfo).toHaveBeenCalled();
-      
+
       const saveButton = screen.getByTestId('save-post-btn');
       fireEvent.click(saveButton);
-      
+
       await new Promise(resolve => setTimeout(resolve, 0));
       expect(mockSavePostHandler).toHaveBeenCalled();
     });
@@ -444,19 +460,18 @@ describe('PrimeCommunityAddPostDialogTrigger', () => {
     it('should toggle button state on multiple clicks in mobile view', async () => {
       render(<PrimeCommunityAddPostDialogTrigger {...defaultProps} inMobileView={true} />);
       const button = screen.getByTestId('showAddPostDialog');
-      
+
       // First click
       fireEvent.click(button);
       await new Promise(resolve => setTimeout(resolve, 0));
       expect(button.disabled).toBe(true);
-      
+
       // Close dialog
       const closeButton = screen.getByTestId('close-dialog-btn');
       fireEvent.click(closeButton);
-      
+
       // Button should be enabled again
       expect(button.disabled).toBe(false);
     });
   });
 });
-

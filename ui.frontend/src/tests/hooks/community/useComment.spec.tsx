@@ -1,11 +1,11 @@
 /**
  * Unit Tests for useComment Hook
- * 
+ *
  * Hook handles:
  * - Voting on comments (POST)
  * - Deleting comment votes (DELETE)
  * - API integration with query parameters
- * 
+ *
  * Testing Strategy:
  * - Module integrity and exports
  * - Hook structure and return values
@@ -777,4 +777,3 @@ describe('useComment', () => {
     });
   });
 });
-

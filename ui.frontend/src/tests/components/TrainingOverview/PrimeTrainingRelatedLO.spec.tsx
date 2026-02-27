@@ -71,46 +71,47 @@ jest.mock('@utils/constants', () => ({
 }));
 
 // Mock data
-const createMockLO = (isBookmarked = false, hasSkill = true): PrimeLearningObject => ({
-  id: 'lo123',
-  loType: 'course',
-  localizedMetadata: [
-    {
-      locale: 'en-US',
-      name: 'Test Related Course',
-      description: 'Test Description',
-      overview: 'Test Overview',
-    },
-  ],
-  isBookmarked,
-  skills: hasSkill
-    ? [
-        {
-          id: 'skill1',
-          skillLevel: {
-            id: 'level1',
-            skill: {
-              id: 'skill1',
-              name: 'JavaScript',
+const createMockLO = (isBookmarked = false, hasSkill = true): PrimeLearningObject =>
+  ({
+    id: 'lo123',
+    loType: 'course',
+    localizedMetadata: [
+      {
+        locale: 'en-US',
+        name: 'Test Related Course',
+        description: 'Test Description',
+        overview: 'Test Overview',
+      },
+    ],
+    isBookmarked,
+    skills: hasSkill
+      ? [
+          {
+            id: 'skill1',
+            skillLevel: {
+              id: 'level1',
+              skill: {
+                id: 'skill1',
+                name: 'JavaScript',
+              } as any,
             } as any,
           } as any,
-        } as any,
-      ]
-    : [],
-  enrollment: null,
-  instances: [],
-  duration: 3600,
-  hasPreview: false,
-  loFormat: 'Self Paced',
-  isExternal: false,
-  completionDateSameAsApprovalDate: false,
-  dateCreated: '2024-01-01T00:00:00Z',
-  isSubLoOrderEnforced: false,
-  subLOs: [],
-  sections: [],
-  prerequisiteLOs: [],
-  prequisiteConstraints: [],
-} as any);
+        ]
+      : [],
+    enrollment: null,
+    instances: [],
+    duration: 3600,
+    hasPreview: false,
+    loFormat: 'Self Paced',
+    isExternal: false,
+    completionDateSameAsApprovalDate: false,
+    dateCreated: '2024-01-01T00:00:00Z',
+    isSubLoOrderEnforced: false,
+    subLOs: [],
+    sections: [],
+    prerequisiteLOs: [],
+    prequisiteConstraints: [],
+  }) as any;
 
 const mockSkills: Skill[] = [
   { id: 'skill1', name: 'JavaScript', level: 'INTERMEDIATE' } as any,
@@ -287,34 +288,34 @@ describe('PrimeTrainingRelatedLO', () => {
 
     it('should toggle bookmark state on click', () => {
       const { container } = renderComponent({ relatedLO: createMockLO(false) });
-      
+
       expect(container.innerHTML).toContain('bookmark-icon');
-      
+
       const button = screen.getByRole('button', { name: /Bookmark Test Related Course/i });
       fireEvent.click(button);
-      
+
       expect(container.innerHTML).toContain('bookmarked-icon');
     });
 
     it('should call updateBookMark with correct parameters on click', () => {
       const updateBookMark = jest.fn(() => Promise.resolve());
       renderComponent({ updateBookMark, relatedLO: createMockLO(false) });
-      
+
       const button = screen.getByRole('button', { name: /Bookmark Test Related Course/i });
       fireEvent.click(button);
-      
+
       expect(updateBookMark).toHaveBeenCalledWith(true, 'lo123');
     });
 
     it('should toggle from bookmarked to not bookmarked', () => {
       const updateBookMark = jest.fn(() => Promise.resolve());
       const { container } = renderComponent({ updateBookMark, relatedLO: createMockLO(true) });
-      
+
       expect(container.innerHTML).toContain('bookmarked-icon');
-      
+
       const button = screen.getByRole('button', { name: /Bookmark Test Related Course/i });
       fireEvent.click(button);
-      
+
       expect(updateBookMark).toHaveBeenCalledWith(false, 'lo123');
       expect(container.innerHTML).toContain('bookmark-icon');
     });
@@ -322,18 +323,18 @@ describe('PrimeTrainingRelatedLO', () => {
     it('should handle multiple bookmark toggles', () => {
       const updateBookMark = jest.fn(() => Promise.resolve());
       const { container } = renderComponent({ updateBookMark, relatedLO: createMockLO(false) });
-      
+
       const button = screen.getByRole('button', { name: /Bookmark Test Related Course/i });
-      
+
       fireEvent.click(button);
       expect(updateBookMark).toHaveBeenCalledWith(true, 'lo123');
-      
+
       fireEvent.click(button);
       expect(updateBookMark).toHaveBeenCalledWith(false, 'lo123');
-      
+
       fireEvent.click(button);
       expect(updateBookMark).toHaveBeenCalledWith(true, 'lo123');
-      
+
       expect(updateBookMark).toHaveBeenCalledTimes(3);
     });
   });
@@ -346,9 +347,9 @@ describe('PrimeTrainingRelatedLO', () => {
 
       renderComponent();
       const link = screen.getByRole('button', { name: 'Test Related Course' });
-      
+
       fireEvent.click(link);
-      
+
       // Verify the link is still rendered
       expect(link).toBeTruthy();
     });
@@ -359,9 +360,9 @@ describe('PrimeTrainingRelatedLO', () => {
 
       renderComponent();
       const link = screen.getByRole('button', { name: 'Test Related Course' });
-      
+
       fireEvent.click(link);
-      
+
       // Verify the link is still rendered
       expect(link).toBeTruthy();
     });
@@ -372,9 +373,9 @@ describe('PrimeTrainingRelatedLO', () => {
 
       renderComponent();
       const link = screen.getByRole('button', { name: 'Test Related Course' });
-      
+
       fireEvent.click(link);
-      
+
       // Verify the link is still rendered
       expect(link).toBeTruthy();
     });
@@ -384,7 +385,7 @@ describe('PrimeTrainingRelatedLO', () => {
     it('should handle LO with no localizedMetadata gracefully', () => {
       const mockLO = createMockLO();
       mockLO.localizedMetadata = [] as any;
-      
+
       expect(() => renderComponent({ relatedLO: mockLO })).toThrow();
     });
 
@@ -406,7 +407,7 @@ describe('PrimeTrainingRelatedLO', () => {
           } as any,
         } as any,
       ];
-      
+
       renderComponent({ relatedLO: mockLO });
       // Should only display the first skill
       expect(screen.getByText('JavaScript')).toBeTruthy();
@@ -416,7 +417,7 @@ describe('PrimeTrainingRelatedLO', () => {
     it('should handle very long LO names', () => {
       const mockLO = createMockLO();
       mockLO.localizedMetadata[0].name = 'A'.repeat(200);
-      
+
       const { container } = renderComponent({ relatedLO: mockLO });
       expect(container.textContent).toContain('A'.repeat(200));
     });
@@ -424,7 +425,7 @@ describe('PrimeTrainingRelatedLO', () => {
     it('should handle special characters in LO name', () => {
       const mockLO = createMockLO();
       mockLO.localizedMetadata[0].name = 'Test & <Course> "Special"';
-      
+
       renderComponent({ relatedLO: mockLO });
       expect(screen.getByText('Test & <Course> "Special"')).toBeTruthy();
     });
@@ -432,7 +433,7 @@ describe('PrimeTrainingRelatedLO', () => {
     it('should handle different LO types', () => {
       const mockLO = createMockLO();
       mockLO.loType = 'learningProgram';
-      
+
       const { container } = renderComponent({ relatedLO: mockLO });
       expect(container.firstChild).toBeTruthy();
     });
@@ -440,10 +441,8 @@ describe('PrimeTrainingRelatedLO', () => {
 
   describe('Component Props', () => {
     it('should use provided skills prop', () => {
-      const customSkills: Skill[] = [
-        { id: 'skill3', name: 'TypeScript', level: 'EXPERT' } as any,
-      ];
-      
+      const customSkills: Skill[] = [{ id: 'skill3', name: 'TypeScript', level: 'EXPERT' } as any];
+
       renderComponent({ skills: customSkills });
       // Component uses relatedLO.skills, not the skills prop directly
       expect(screen.getByText('JavaScript')).toBeTruthy();
@@ -451,11 +450,11 @@ describe('PrimeTrainingRelatedLO', () => {
 
     it('should use provided updateBookMark function', () => {
       const customUpdateBookMark = jest.fn(() => Promise.resolve());
-      
+
       renderComponent({ updateBookMark: customUpdateBookMark });
       const button = screen.getByRole('button', { name: /Bookmark Test Related Course/i });
       fireEvent.click(button);
-      
+
       expect(customUpdateBookMark).toHaveBeenCalled();
     });
 
@@ -463,7 +462,7 @@ describe('PrimeTrainingRelatedLO', () => {
       const differentLO = createMockLO();
       differentLO.id = 'different123';
       differentLO.localizedMetadata[0].name = 'Different Course';
-      
+
       renderComponent({ relatedLO: differentLO });
       expect(screen.getByText('Different Course')).toBeTruthy();
     });
@@ -507,7 +506,7 @@ describe('PrimeTrainingRelatedLO', () => {
       const { container } = renderComponent();
       const image = container.querySelector('[class*="loImage"]');
       const style = (image as HTMLElement).style;
-      
+
       expect(style.backgroundImage).toBe('url(test-image.jpg)');
     });
   });
@@ -525,4 +524,3 @@ describe('PrimeTrainingRelatedLO', () => {
     });
   });
 });
-

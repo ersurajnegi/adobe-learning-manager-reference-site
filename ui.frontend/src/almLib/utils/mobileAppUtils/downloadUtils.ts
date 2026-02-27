@@ -193,9 +193,7 @@ export function generateResourceLinkForVideo(
   };
   const hostName = getALMConfig().primeApiURL;
   const assetId =
-  lo.loType === LO_TYPES.JOB_AID
-    ? lo.id
-    : resource.internalResourceId?.toString() || ''
+    lo.loType === LO_TYPES.JOB_AID ? lo.id : resource.internalResourceId?.toString() || '';
   const assetType = lo.loType === LO_TYPES.JOB_AID ? ContentType.JOBAID : ContentType.RESOURCE;
   const videoId = resource.location;
   const videoUrl = `${hostName}${PLAYER_API_CONSTS.CONTENT_URL_VIDEO}`

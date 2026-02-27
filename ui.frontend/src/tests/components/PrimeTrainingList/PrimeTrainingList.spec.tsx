@@ -108,9 +108,12 @@ jest.mock('@utils/overview', () => ({
   storeJobAidIdInNonLoggedMode: jest.fn(),
 }));
 
-jest.mock('../../../almLib/components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper', () => ({
-  canShowPrice: () => true,
-}));
+jest.mock(
+  '../../../almLib/components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper',
+  () => ({
+    canShowPrice: () => true,
+  })
+);
 
 jest.mock('@components/Common/ALMEffectivenessDialog', () => ({
   ALMEffectivenessDialog: ({ onClose }: { onClose: () => void }) => (
@@ -406,7 +409,7 @@ describe('PrimeTrainingList', () => {
         training: trainingWithEffectiveness,
         showEffectivenessIndex: true,
       });
-      
+
       const effectivenessLink = screen.queryByRole('link', { name: /effectiveness/i });
       if (effectivenessLink) {
         fireEvent.click(effectivenessLink);
@@ -894,7 +897,6 @@ describe('PrimeTrainingList', () => {
     });
   });
   describe('Accessibility', () => {
-
     it('should have proper aria-label on training link', () => {
       renderComponent();
       const links = screen.getAllByRole('link');
@@ -912,4 +914,3 @@ describe('PrimeTrainingList', () => {
     });
   });
 });
-

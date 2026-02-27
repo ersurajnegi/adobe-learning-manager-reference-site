@@ -69,7 +69,8 @@ const ALMCoursePathWidget: React.FC<{
   } = useFeedback();
 
   const heading = GetTranslation(`${widget.id}.title`) || widget.attributes?.title;
-  const widgetDescription = GetTranslation(`${widget.id}.description`) || widget.attributes?.description;
+  const widgetDescription =
+    GetTranslation(`${widget.id}.description`) || widget.attributes?.description;
   const cardContainerId = `cb-cardHolder-${heading}`;
   const hasWidgetItems = items?.length > 0;
 
@@ -127,8 +128,8 @@ const ALMCoursePathWidget: React.FC<{
         <ul className={styles.cardRow}>
           {items.map((element: any, idx: number) => {
             const item = isPrimeLearningObject(element.learningObject)
-            ? (element.learningObject as PrimeLearningObject)
-            : element;
+              ? (element.learningObject as PrimeLearningObject)
+              : element;
             return (
               <li key={`${item.id}_${widget.widgetRef}`} data-index={idx}>
                 <div className={`${styles.loCard} ${styles.catalogCard}`}>

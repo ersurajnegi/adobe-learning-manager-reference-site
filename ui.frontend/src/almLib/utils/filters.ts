@@ -31,7 +31,12 @@ import {
 import { CatalogFilterState } from '../store/reducers/catalog';
 import { getFilterNames } from './catalog';
 import { API_REQUEST_CANCEL_TOKEN, FILTER } from './constants';
-import { getALMConfig, getQueryParamsFromUrl, isAccAltCompletionEnabled, updateURLParams } from './global';
+import {
+  getALMConfig,
+  getQueryParamsFromUrl,
+  isAccAltCompletionEnabled,
+  updateURLParams,
+} from './global';
 import { JsonApiParse } from './jsonAPIAdapter';
 import { QueryParams, RestAdapter } from './restAdapter';
 import { GetTranslation } from './translationService';
@@ -384,11 +389,12 @@ export const getDefaultFiltersState = (account?: PrimeAccount) => {
     );
     // Remove completedViaAlternate related params from URL
     const { completedViaAlternateSelected, learnerState } = filtersFromUrl;
-    const hasAlternateInLearnerState = typeof learnerState === 'string' && learnerState.split(',').includes('completedViaAlternate');
-    
+    const hasAlternateInLearnerState =
+      typeof learnerState === 'string' && learnerState.split(',').includes('completedViaAlternate');
+
     if (completedViaAlternateSelected || hasAlternateInLearnerState) {
       const urlParamsToUpdate: { [key: string]: string } = {};
-      
+
       if (completedViaAlternateSelected) {
         urlParamsToUpdate.completedViaAlternateSelected = '';
       }
@@ -398,14 +404,17 @@ export const getDefaultFiltersState = (account?: PrimeAccount) => {
           .filter(s => s !== 'completedViaAlternate')
           .join(',');
       }
-      
+
       updateURLParams(urlParamsToUpdate);
     }
   }
-  if (account?.enableAiCoach && !filtersDefault.loTypes.list?.some(item => item.value === 'virtualCoach')) {
+  if (
+    account?.enableAiCoach &&
+    !filtersDefault.loTypes.list?.some(item => item.value === 'virtualCoach')
+  ) {
     filtersDefault.loTypes.list = [
       ...(filtersDefault.loTypes.list || []),
-      { value: 'virtualCoach', label: 'alm.training.virtualCoach', checked: false }
+      { value: 'virtualCoach', label: 'alm.training.virtualCoach', checked: false },
     ];
   }
   filtersDefault.loTypes.list = updateFilterList(

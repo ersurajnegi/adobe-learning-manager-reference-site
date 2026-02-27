@@ -17,18 +17,18 @@ jest.mock('../../../../almLib/utils/translationService', () => ({
 
 // Mock React Spectrum components
 jest.mock('@react-spectrum/textfield', () => ({
-  TextArea: ({ 
-    placeholder, 
-    minHeight, 
-    width, 
-    name, 
-    isRequired, 
-    maxLength, 
-    onChange, 
-    isDisabled, 
+  TextArea: ({
+    placeholder,
+    minHeight,
+    width,
+    name,
+    isRequired,
+    maxLength,
+    onChange,
+    isDisabled,
     errorMessage,
     UNSAFE_className,
-    ...props 
+    ...props
   }: any) => (
     <textarea
       data-testid="textarea"
@@ -38,7 +38,7 @@ jest.mock('@react-spectrum/textfield', () => ({
       name={name}
       data-required={isRequired?.toString()}
       maxLength={maxLength}
-      onChange={(e) => onChange && onChange(e.target.value)}
+      onChange={e => onChange && onChange(e.target.value)}
       disabled={isDisabled}
       className={UNSAFE_className}
       {...props}
@@ -78,7 +78,7 @@ describe('ALMTextQuestionComponent', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    
+
     mockGetTranslation.mockImplementation((key: string) => {
       const translations: { [key: string]: string } = {
         'alm.feedback.text.question.type.text': 'Text question type',
@@ -87,7 +87,7 @@ describe('ALMTextQuestionComponent', () => {
       };
       return translations[key] || key;
     });
-    
+
     mockGetTranslationsReplaced.mockImplementation((key: string, params: any) => {
       if (key === 'alm.feedback.text.question') {
         return `Question ${params.n}`;
@@ -152,7 +152,9 @@ describe('ALMTextQuestionComponent', () => {
 
     it('should call GetTranslationsReplaced for question text with correct order', () => {
       render(<ALMTextQuestionComponent {...defaultProps} order={5} />);
-      expect(mockGetTranslationsReplaced).toHaveBeenCalledWith('alm.feedback.text.question', { n: 5 });
+      expect(mockGetTranslationsReplaced).toHaveBeenCalledWith('alm.feedback.text.question', {
+        n: 5,
+      });
     });
 
     it('should call GetTranslation for question type info', () => {
@@ -207,7 +209,9 @@ describe('ALMTextQuestionComponent', () => {
     it('should set correct aria-labelledby', () => {
       render(<ALMTextQuestionComponent {...defaultProps} />);
       const textarea = screen.getByTestId('textarea');
-      expect(textarea.getAttribute('aria-labelledby')).toBe('text-question-123-question-text text-question-123-info');
+      expect(textarea.getAttribute('aria-labelledby')).toBe(
+        'text-question-123-question-text text-question-123-info'
+      );
     });
 
     it('should set maxLength from question', () => {
@@ -251,19 +255,19 @@ describe('ALMTextQuestionComponent', () => {
     it('should update character count when typing', () => {
       render(<ALMTextQuestionComponent {...defaultProps} />);
       const textarea = screen.getByTestId('textarea');
-      
+
       fireEvent.change(textarea, { target: { value: 'Hello' } });
-      
+
       expect(screen.getByText('495 characters remaining')).toBeTruthy();
     });
 
     it('should update character count correctly for longer text', () => {
       render(<ALMTextQuestionComponent {...defaultProps} />);
       const textarea = screen.getByTestId('textarea');
-      
+
       const longText = 'This is a longer text with more than 50 characters to test the counter';
       fireEvent.change(textarea, { target: { value: longText } });
-      
+
       expect(screen.getByText(`${500 - longText.length} characters remaining`)).toBeTruthy();
     });
 
@@ -291,10 +295,10 @@ describe('ALMTextQuestionComponent', () => {
     it('should update counter with different maxLength values', () => {
       const customQuestion = { ...mockQuestion, maxLength: 100 };
       render(<ALMTextQuestionComponent {...defaultProps} question={customQuestion} />);
-      
+
       const textarea = screen.getByTestId('textarea');
       fireEvent.change(textarea, { target: { value: 'Test' } });
-      
+
       expect(screen.getByText('96 characters remaining')).toBeTruthy();
     });
   });
@@ -303,18 +307,18 @@ describe('ALMTextQuestionComponent', () => {
     it('should call onAnswerChange when text is entered', () => {
       render(<ALMTextQuestionComponent {...defaultProps} />);
       const textarea = screen.getByTestId('textarea');
-      
+
       fireEvent.change(textarea, { target: { value: 'My feedback' } });
-      
+
       expect(mockOnAnswerChange).toHaveBeenCalledWith('text-question-123', 'My feedback');
     });
 
     it('should update internal state when text is entered', () => {
       render(<ALMTextQuestionComponent {...defaultProps} />);
       const textarea = screen.getByTestId('textarea');
-      
+
       fireEvent.change(textarea, { target: { value: 'Hello World' } });
-      
+
       expect(screen.getByText(`${500 - 11} characters remaining`)).toBeTruthy();
     });
 
@@ -322,20 +326,20 @@ describe('ALMTextQuestionComponent', () => {
       const customQuestion = { ...mockQuestion, id: 'custom-text-id' };
       render(<ALMTextQuestionComponent {...defaultProps} question={customQuestion} />);
       const textarea = screen.getByTestId('textarea');
-      
+
       fireEvent.change(textarea, { target: { value: 'Feedback' } });
-      
+
       expect(mockOnAnswerChange).toHaveBeenCalledWith('custom-text-id', 'Feedback');
     });
 
     it('should handle multiple text changes', () => {
       render(<ALMTextQuestionComponent {...defaultProps} />);
       const textarea = screen.getByTestId('textarea');
-      
+
       fireEvent.change(textarea, { target: { value: 'First' } });
       fireEvent.change(textarea, { target: { value: 'Second' } });
       fireEvent.change(textarea, { target: { value: 'Third' } });
-      
+
       expect(mockOnAnswerChange).toHaveBeenCalledTimes(3);
       expect(mockOnAnswerChange).toHaveBeenLastCalledWith('text-question-123', 'Third');
     });
@@ -343,9 +347,9 @@ describe('ALMTextQuestionComponent', () => {
     it('should handle empty string input', () => {
       render(<ALMTextQuestionComponent {...defaultProps} />);
       const textarea = screen.getByTestId('textarea');
-      
+
       fireEvent.change(textarea, { target: { value: '' } });
-      
+
       expect(mockOnAnswerChange).toHaveBeenCalledWith('text-question-123', '');
       expect(screen.getByText('500 characters remaining')).toBeTruthy();
     });
@@ -377,25 +381,19 @@ describe('ALMTextQuestionComponent', () => {
 
   describe('Different Locales', () => {
     it('should render with English locale', () => {
-      const { container } = render(
-        <ALMTextQuestionComponent {...defaultProps} locale="en" />
-      );
+      const { container } = render(<ALMTextQuestionComponent {...defaultProps} locale="en" />);
       const label = container.querySelector('label[lang="en"]');
       expect(label).toBeTruthy();
     });
 
     it('should render with French locale', () => {
-      const { container } = render(
-        <ALMTextQuestionComponent {...defaultProps} locale="fr" />
-      );
+      const { container } = render(<ALMTextQuestionComponent {...defaultProps} locale="fr" />);
       const label = container.querySelector('label[lang="fr"]');
       expect(label).toBeTruthy();
     });
 
     it('should render with Spanish locale', () => {
-      const { container } = render(
-        <ALMTextQuestionComponent {...defaultProps} locale="es" />
-      );
+      const { container } = render(<ALMTextQuestionComponent {...defaultProps} locale="es" />);
       const label = container.querySelector('label[lang="es"]');
       expect(label).toBeTruthy();
     });
@@ -404,17 +402,23 @@ describe('ALMTextQuestionComponent', () => {
   describe('Question Order', () => {
     it('should handle order 1', () => {
       render(<ALMTextQuestionComponent {...defaultProps} order={1} />);
-      expect(mockGetTranslationsReplaced).toHaveBeenCalledWith('alm.feedback.text.question', { n: 1 });
+      expect(mockGetTranslationsReplaced).toHaveBeenCalledWith('alm.feedback.text.question', {
+        n: 1,
+      });
     });
 
     it('should handle order 3', () => {
       render(<ALMTextQuestionComponent {...defaultProps} order={3} />);
-      expect(mockGetTranslationsReplaced).toHaveBeenCalledWith('alm.feedback.text.question', { n: 3 });
+      expect(mockGetTranslationsReplaced).toHaveBeenCalledWith('alm.feedback.text.question', {
+        n: 3,
+      });
     });
 
     it('should handle order 10', () => {
       render(<ALMTextQuestionComponent {...defaultProps} order={10} />);
-      expect(mockGetTranslationsReplaced).toHaveBeenCalledWith('alm.feedback.text.question', { n: 10 });
+      expect(mockGetTranslationsReplaced).toHaveBeenCalledWith('alm.feedback.text.question', {
+        n: 10,
+      });
     });
   });
 
@@ -425,7 +429,8 @@ describe('ALMTextQuestionComponent', () => {
     });
 
     it('should handle very long question text', () => {
-      const longText = 'This is a very long question text that might wrap across multiple lines in the UI and should still render correctly';
+      const longText =
+        'This is a very long question text that might wrap across multiple lines in the UI and should still render correctly';
       render(<ALMTextQuestionComponent {...defaultProps} questionText={longText} />);
       expect(screen.getByText(longText)).toBeTruthy();
     });
@@ -452,9 +457,9 @@ describe('ALMTextQuestionComponent', () => {
       const customQuestion = { ...mockQuestion, maxLength: 10 };
       render(<ALMTextQuestionComponent {...defaultProps} question={customQuestion} />);
       const textarea = screen.getByTestId('textarea');
-      
+
       fireEvent.change(textarea, { target: { value: '1234567890' } });
-      
+
       expect(screen.getByText('0 characters remaining')).toBeTruthy();
     });
 
@@ -503,7 +508,9 @@ describe('ALMTextQuestionComponent', () => {
     it('should have aria-labelledby on TextArea', () => {
       render(<ALMTextQuestionComponent {...defaultProps} />);
       const textarea = screen.getByTestId('textarea');
-      expect(textarea.getAttribute('aria-labelledby')).toBe('text-question-123-question-text text-question-123-info');
+      expect(textarea.getAttribute('aria-labelledby')).toBe(
+        'text-question-123-question-text text-question-123-info'
+      );
     });
 
     it('should mark TextArea as required when question is required', () => {
@@ -534,13 +541,13 @@ describe('ALMTextQuestionComponent', () => {
     it('should update state on every change', () => {
       render(<ALMTextQuestionComponent {...defaultProps} />);
       const textarea = screen.getByTestId('textarea');
-      
+
       fireEvent.change(textarea, { target: { value: 'A' } });
       expect(screen.getByText('499 characters remaining')).toBeTruthy();
-      
+
       fireEvent.change(textarea, { target: { value: 'AB' } });
       expect(screen.getByText('498 characters remaining')).toBeTruthy();
-      
+
       fireEvent.change(textarea, { target: { value: 'ABC' } });
       expect(screen.getByText('497 characters remaining')).toBeTruthy();
     });
@@ -548,10 +555,10 @@ describe('ALMTextQuestionComponent', () => {
     it('should handle state reset to empty', () => {
       render(<ALMTextQuestionComponent {...defaultProps} />);
       const textarea = screen.getByTestId('textarea');
-      
+
       fireEvent.change(textarea, { target: { value: 'Some text' } });
       expect(screen.getByText('491 characters remaining')).toBeTruthy();
-      
+
       fireEvent.change(textarea, { target: { value: '' } });
       expect(screen.getByText('500 characters remaining')).toBeTruthy();
     });
@@ -560,17 +567,17 @@ describe('ALMTextQuestionComponent', () => {
   describe('Integration', () => {
     it('should render complete component with all elements', () => {
       const { container } = render(<ALMTextQuestionComponent {...defaultProps} />);
-      
+
       // Check label
       expect(container.querySelector('label#text-question-123')).toBeTruthy();
-      
+
       // Check aria-hidden spans
       expect(container.querySelector('#text-question-123-question-text')).toBeTruthy();
       expect(container.querySelector('#text-question-123-info')).toBeTruthy();
-      
+
       // Check textarea
       expect(screen.getByTestId('textarea')).toBeTruthy();
-      
+
       // Check character counter
       expect(screen.getByText('500 characters remaining')).toBeTruthy();
     });
@@ -578,20 +585,23 @@ describe('ALMTextQuestionComponent', () => {
     it('should handle full user interaction flow', () => {
       render(<ALMTextQuestionComponent {...defaultProps} />);
       const textarea = screen.getByTestId('textarea');
-      
+
       // Initial state
       expect(screen.getByText('500 characters remaining')).toBeTruthy();
-      
+
       // Type some text
       fireEvent.change(textarea, { target: { value: 'This is my feedback' } });
       expect(mockOnAnswerChange).toHaveBeenCalledWith('text-question-123', 'This is my feedback');
       expect(screen.getByText('481 characters remaining')).toBeTruthy();
-      
+
       // Edit text
       fireEvent.change(textarea, { target: { value: 'This is my updated feedback' } });
-      expect(mockOnAnswerChange).toHaveBeenCalledWith('text-question-123', 'This is my updated feedback');
+      expect(mockOnAnswerChange).toHaveBeenCalledWith(
+        'text-question-123',
+        'This is my updated feedback'
+      );
       expect(screen.getByText('473 characters remaining')).toBeTruthy();
-      
+
       // Clear text
       fireEvent.change(textarea, { target: { value: '' } });
       expect(mockOnAnswerChange).toHaveBeenCalledWith('text-question-123', '');
@@ -601,7 +611,7 @@ describe('ALMTextQuestionComponent', () => {
     it('should maintain consistent structure across renders', () => {
       const { rerender } = render(<ALMTextQuestionComponent {...defaultProps} />);
       expect(screen.getByTestId('textarea')).toBeTruthy();
-      
+
       rerender(<ALMTextQuestionComponent {...defaultProps} questionText="Updated question" />);
       expect(screen.getByTestId('textarea')).toBeTruthy();
       expect(screen.getByText('Updated question')).toBeTruthy();
@@ -619,7 +629,7 @@ describe('ALMTextQuestionComponent', () => {
           order={5}
         />
       );
-      
+
       // Check all aspects
       expect(container.querySelector('label#custom-id[lang="de"]')).toBeTruthy();
       const textarea = screen.getByTestId('textarea');
@@ -630,4 +640,3 @@ describe('ALMTextQuestionComponent', () => {
     });
   });
 });
-

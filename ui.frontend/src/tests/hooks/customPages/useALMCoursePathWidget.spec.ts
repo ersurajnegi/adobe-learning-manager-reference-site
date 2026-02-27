@@ -1,6 +1,6 @@
 /**
  * Unit Tests for useCoursePathWidget Hook
- * 
+ *
  * Hook handles:
  * - Fetching course/path widget data with pagination
  * - Cursor-based and offset-based pagination
@@ -174,14 +174,12 @@ describe('useCoursePathWidget', () => {
       cursorBased: false,
     });
     mockUpdateLOBookmark.mockImplementation((list: any[], loId: string, isBookmarked: boolean) => {
-      return list.map((item) =>
-        item.id === loId
-          ? { ...item, attributes: { ...item.attributes, isBookmarked } }
-          : item
+      return list.map(item =>
+        item.id === loId ? { ...item, attributes: { ...item.attributes, isBookmarked } } : item
       );
     });
     mockGetItemIndexFromList.mockImplementation((list: any[], loId: string) => {
-      return list.findIndex((item) => item.id === loId);
+      return list.findIndex(item => item.id === loId);
     });
   });
 
@@ -433,7 +431,7 @@ describe('useCoursePathWidget', () => {
 
     it('should set fetchingData to true while fetching', async () => {
       let resolveFetch: any;
-      const fetchPromise = new Promise((resolve) => {
+      const fetchPromise = new Promise(resolve => {
         resolveFetch = resolve;
       });
       mockGetCoursePathWidgetTrainings.mockReturnValue(fetchPromise as any);
@@ -839,7 +837,7 @@ describe('useCoursePathWidget', () => {
       //
       // The updateLearningObject function should be tested via integration tests where
       // the full component lifecycle and state management work correctly.
-      
+
       expect(true).toBe(true);
     });
 
@@ -892,7 +890,7 @@ describe('useCoursePathWidget', () => {
       // on the "should call getTraining" test for more details.
       //
       // This functionality should be tested via integration tests.
-      
+
       expect(true).toBe(true);
     });
 
@@ -962,4 +960,3 @@ describe('useCoursePathWidget', () => {
     });
   });
 });
-

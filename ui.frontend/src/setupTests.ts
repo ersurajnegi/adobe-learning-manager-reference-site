@@ -8,7 +8,8 @@ jest.mock('./almLib/contextProviders/CommerceContextProviders', () => {
   return {
     __esModule: true,
     default: ({ children }: any) => React.createElement(React.Fragment, null, children),
-    CommerceContextProvider: ({ children }: any) => React.createElement(React.Fragment, null, children),
+    CommerceContextProvider: ({ children }: any) =>
+      React.createElement(React.Fragment, null, children),
   };
 });
 
@@ -32,23 +33,30 @@ jest.mock('linkify-html', () => ({
 // Using a Proxy to automatically handle all 144+ SVG exports
 jest.mock('./almLib/utils/inline_svg', () => {
   const React = require('react');
-  return new Proxy({}, {
-    get: (target, prop) => {
-      if (typeof prop === 'string' && prop !== '__esModule') {
-        // Convert property name to kebab-case for data-icon attribute
-        const iconName = prop.toLowerCase().replace(/_svg$/, '').replace(/_/g, '-');
-        // Return a function that optionally takes a parameter
-        // Make it a named function so it has a proper identity
-        const svgFunc = function(param?: any) {
-          return React.createElement('svg', { 'data-icon': iconName, 'data-testid': iconName }, null);
-        };
-        Object.defineProperty(svgFunc, 'name', { value: prop });
-        return svgFunc;
-      }
-      if (prop === '__esModule') return true;
-      return undefined;
+  return new Proxy(
+    {},
+    {
+      get: (target, prop) => {
+        if (typeof prop === 'string' && prop !== '__esModule') {
+          // Convert property name to kebab-case for data-icon attribute
+          const iconName = prop.toLowerCase().replace(/_svg$/, '').replace(/_/g, '-');
+          // Return a function that optionally takes a parameter
+          // Make it a named function so it has a proper identity
+          const svgFunc = function (param?: any) {
+            return React.createElement(
+              'svg',
+              { 'data-icon': iconName, 'data-testid': iconName },
+              null
+            );
+          };
+          Object.defineProperty(svgFunc, 'name', { value: prop });
+          return svgFunc;
+        }
+        if (prop === '__esModule') return true;
+        return undefined;
+      },
     }
-  });
+  );
 });
 
 // Mock APIServiceInstance to prevent circular dependency issues at module load time
@@ -85,7 +93,7 @@ jest.mock('./store/APIStore', () => ({
   },
 }));
 
-// Mock filters.ts to avoid circular dependency with FILTER constant  
+// Mock filters.ts to avoid circular dependency with FILTER constant
 // This prevents the module load time error when filtersDefaultState is created
 jest.mock('./almLib/utils/filters', () => {
   // Use lazy evaluation to avoid circular dependencies
@@ -96,14 +104,17 @@ jest.mock('./almLib/utils/filters', () => {
     }
     return actualFilters;
   };
-  
-  return new Proxy({}, {
-    get: (target, prop) => {
-      if (prop === '__esModule') return true;
-      const actual = getActual();
-      return actual[prop];
+
+  return new Proxy(
+    {},
+    {
+      get: (target, prop) => {
+        if (prop === '__esModule') return true;
+        const actual = getActual();
+        return actual[prop];
+      },
     }
-  });
+  );
 });
 
 // Mock ALMCustomHooks to prevent module load time instantiation with getALMConfig
@@ -115,17 +126,20 @@ jest.mock('./almLib/common/ALMCustomHooks', () => {
     }
     return actualModule;
   };
-  
-  return new Proxy({}, {
-    get: (target, prop) => {
-      if (prop === '__esModule') return true;
-      const actual = getActual();
-      return actual[prop];
+
+  return new Proxy(
+    {},
+    {
+      get: (target, prop) => {
+        if (prop === '__esModule') return true;
+        const actual = getActual();
+        return actual[prop];
+      },
     }
-  });
+  );
 });
 
-// Mock AkamaiCustomHooks to prevent module load time instantiation with getALMConfig  
+// Mock AkamaiCustomHooks to prevent module load time instantiation with getALMConfig
 jest.mock('./almLib/common/AkamaiCustomHooks', () => {
   let actualModule: any;
   const getActual = () => {
@@ -134,14 +148,17 @@ jest.mock('./almLib/common/AkamaiCustomHooks', () => {
     }
     return actualModule;
   };
-  
-  return new Proxy({}, {
-    get: (target, prop) => {
-      if (prop === '__esModule') return true;
-      const actual = getActual();
-      return actual[prop];
+
+  return new Proxy(
+    {},
+    {
+      get: (target, prop) => {
+        if (prop === '__esModule') return true;
+        const actual = getActual();
+        return actual[prop];
+      },
     }
-  });
+  );
 });
 
 // Mock CommerceCustomHooks to prevent module load time instantiation with getALMConfig
@@ -153,14 +170,17 @@ jest.mock('./almLib/common/CommerceCustomHooks', () => {
     }
     return actualModule;
   };
-  
-  return new Proxy({}, {
-    get: (target, prop) => {
-      if (prop === '__esModule') return true;
-      const actual = getActual();
-      return actual[prop];
+
+  return new Proxy(
+    {},
+    {
+      get: (target, prop) => {
+        if (prop === '__esModule') return true;
+        const actual = getActual();
+        return actual[prop];
+      },
     }
-  });
+  );
 });
 
 // Mock utils/global to ensure getALMConfig and other functions are available at module load time

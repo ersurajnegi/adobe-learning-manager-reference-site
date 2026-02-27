@@ -1,6 +1,6 @@
 /**
  * Unit Tests for PrlPreference Component
- * 
+ *
  * Component handles:
  * - Criteria selection with add/remove functionality
  * - Edit mode toggle
@@ -22,7 +22,10 @@ jest.mock('../../../almLib/components/PrlPreferenceSection/PrlChips', () => ({
       <button data-testid="add-chip-btn" onClick={() => onAdd({ id: 'new-1', name: 'New Skill' })}>
         Add Chip
       </button>
-      <button data-testid="remove-chip-btn" onClick={() => onRemove({ id: 'skill-1', name: 'Skill 1' })}>
+      <button
+        data-testid="remove-chip-btn"
+        onClick={() => onRemove({ id: 'skill-1', name: 'Skill 1' })}
+      >
         Remove Chip
       </button>
     </div>
@@ -47,11 +50,7 @@ jest.mock('../../../almLib/components/PrlPreferenceSection/PrlLevelSelector', ()
 }));
 
 jest.mock('../../../almLib/components/ALMDialog', () => ({
-  ALMDialog: ({ children, id }: any) => (
-    <div data-testid={`dialog-${id}`}>
-      {children}
-    </div>
-  ),
+  ALMDialog: ({ children, id }: any) => <div data-testid={`dialog-${id}`}>{children}</div>,
   ALMDialogHeader: ({ children }: any) => <div data-testid="dialog-header">{children}</div>,
 }));
 
@@ -168,10 +167,10 @@ describe('PrlPreference', () => {
       renderComponent();
       const editButton = screen.getByText(/edit/i);
       fireEvent.click(editButton);
-      
+
       const cancelButton = screen.getByText(/cancel/i);
       fireEvent.click(cancelButton);
-      
+
       expect(screen.queryByTestId('prl-chips')).toBeNull();
     });
   });
@@ -225,7 +224,7 @@ describe('PrlPreference', () => {
     it('should call onUpdate with updated criteria when save is clicked', () => {
       const mockOnUpdate = jest.fn();
       renderComponent({ onUpdate: mockOnUpdate });
-      
+
       const editButton = screen.getByText(/edit/i);
       fireEvent.click(editButton);
 
@@ -311,7 +310,7 @@ describe('PrlPreference', () => {
 
       // Trigger updateLevel with invalid data
       expect(screen.getByTestId('prl-level-selector')).toBeTruthy();
-      
+
       consoleErrorSpy.mockRestore();
     });
   });
@@ -347,10 +346,10 @@ describe('PrlPreference', () => {
       renderComponent();
       const editButton = screen.getByText(/edit/i);
       fireEvent.click(editButton); // Enter edit mode
-      
+
       mockOpenDialog.mockClear();
       mockCloseDialog.mockClear();
-      
+
       const cancelButton = screen.getByText(/cancel/i);
       fireEvent.click(cancelButton); // Exit edit mode
 
@@ -477,12 +476,12 @@ describe('PrlPreference', () => {
     it('should handle multiple screen transitions in mobile', () => {
       renderComponent({ isLevelsEnabled: true });
       const editButton = screen.getByText(/edit/i);
-      
+
       // Open dialog - should be on criteria screen
       fireEvent.click(editButton);
       expect(mockOpenDialog).toHaveBeenCalledWith('alm-prl-dialog');
       expect(screen.getByText(/next/i)).toBeTruthy();
-      
+
       // Navigate to levels screen
       const nextButton = screen.getByText(/next/i);
       fireEvent.click(nextButton);
@@ -499,11 +498,9 @@ describe('PrlPreference', () => {
   describe('Props Updates', () => {
     it('should update selectedCriteria when props change', () => {
       const { rerender } = renderComponent();
-      
-      const newCriteria = [
-        { id: 'skill-3', name: 'Skill 3', levels: ['beginner'] },
-      ];
-      
+
+      const newCriteria = [{ id: 'skill-3', name: 'Skill 3', levels: ['beginner'] }];
+
       rerender(
         <IntlProvider locale="en" messages={{}}>
           <PrlPreference {...defaultProps} selectedCriteria={newCriteria} />
@@ -536,9 +533,7 @@ describe('PrlPreference', () => {
     });
 
     it('should handle criteria without levels property', () => {
-      const criteriaWithoutLevels = [
-        { id: 'skill-1', name: 'Skill 1' },
-      ];
+      const criteriaWithoutLevels = [{ id: 'skill-1', name: 'Skill 1' }];
       const { container } = renderComponent({ selectedCriteria: criteriaWithoutLevels });
       expect(container.textContent).toContain('Skill 1');
     });

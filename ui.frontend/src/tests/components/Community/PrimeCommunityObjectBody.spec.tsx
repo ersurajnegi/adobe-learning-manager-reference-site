@@ -1038,7 +1038,7 @@ describe('PrimeCommunityObjectBody', () => {
     it('should handle null object', () => {
       // Suppress console errors for expected error scenarios
       const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-      
+
       expect(() => {
         renderComponent({
           type: POST,
@@ -1046,14 +1046,14 @@ describe('PrimeCommunityObjectBody', () => {
           description: 'Test',
         });
       }).toThrow();
-      
+
       consoleErrorSpy.mockRestore();
     });
 
     it('should handle undefined object', () => {
       // Suppress console errors for expected error scenarios
       const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-      
+
       expect(() => {
         renderComponent({
           type: POST,
@@ -1061,7 +1061,7 @@ describe('PrimeCommunityObjectBody', () => {
           description: 'Test',
         });
       }).toThrow();
-      
+
       consoleErrorSpy.mockRestore();
     });
 

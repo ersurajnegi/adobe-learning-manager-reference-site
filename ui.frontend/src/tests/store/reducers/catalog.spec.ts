@@ -49,7 +49,7 @@ import { ALL } from '@utils/constants';
 
 // Mock JsonApiParse before imports
 jest.mock('@utils/jsonAPIAdapter', () => ({
-  JsonApiParse: jest.fn((data) => ({
+  JsonApiParse: jest.fn(data => ({
     learningObject: data,
   })),
 }));
@@ -167,7 +167,7 @@ describe('catalog reducer', () => {
     beforeEach(() => {
       // Clear and setup mock
       (JsonApiParse as jest.Mock).mockClear();
-      (JsonApiParse as jest.Mock).mockImplementation((data) => ({
+      (JsonApiParse as jest.Mock).mockImplementation(data => ({
         learningObject: data,
       }));
     });
@@ -247,7 +247,16 @@ describe('catalog reducer', () => {
     });
 
     it('should handle all sort options', () => {
-      const sortOptions = ['name', 'date', '-name', '-date', 'effectiveness', 'rating', '-rating', 'dueDate'];
+      const sortOptions = [
+        'name',
+        'date',
+        '-name',
+        '-date',
+        'effectiveness',
+        'rating',
+        '-rating',
+        'dueDate',
+      ];
 
       sortOptions.forEach(sortValue => {
         const action = {
@@ -271,7 +280,7 @@ describe('catalog reducer', () => {
 
   describe('filterState.skillName reducer', () => {
     it('should update skill name filters on UPDATE_SKILLNAME_FILTERS', () => {
-      const skills = { 'JavaScript': true, 'React': true };
+      const skills = { JavaScript: true, React: true };
       const action = {
         type: UPDATE_SKILLNAME_FILTERS,
         payload: skills,
@@ -282,7 +291,7 @@ describe('catalog reducer', () => {
     });
 
     it('should load skill name from UPDATE_FILTERS_ON_LOAD', () => {
-      const skills = { 'Python': true };
+      const skills = { Python: true };
       const action = {
         type: UPDATE_FILTERS_ON_LOAD,
         payload: {
@@ -309,7 +318,7 @@ describe('catalog reducer', () => {
     });
 
     it('should clear skill name on CLEAR_ALL', () => {
-      const skills = { 'JavaScript': true };
+      const skills = { JavaScript: true };
       const setAction = {
         type: UPDATE_SKILLNAME_FILTERS,
         payload: skills,
@@ -331,7 +340,7 @@ describe('catalog reducer', () => {
 
   describe('filterState.tagName reducer', () => {
     it('should update tag name filters on UPDATE_TAGS_FILTERS', () => {
-      const tags = { 'beginner': true, 'advanced': true };
+      const tags = { beginner: true, advanced: true };
       const action = {
         type: UPDATE_TAGS_FILTERS,
         payload: tags,
@@ -342,7 +351,7 @@ describe('catalog reducer', () => {
     });
 
     it('should clear tag name on CLEAR_ALL', () => {
-      const tags = { 'beginner': true };
+      const tags = { beginner: true };
       const setAction = {
         type: UPDATE_TAGS_FILTERS,
         payload: tags,
@@ -827,8 +836,8 @@ describe('catalog reducer', () => {
   describe('UPDATE_ALL_FILTERS action', () => {
     it('should update all filters at once', () => {
       const allFilters = {
-        skillName: { 'JavaScript': true },
-        tagName: { 'beginner': true },
+        skillName: { JavaScript: true },
+        tagName: { beginner: true },
         loTypes: 'course',
         learnerState: 'enrolled',
         loFormat: 'self',
@@ -876,4 +885,3 @@ describe('catalog reducer', () => {
     });
   });
 });
-

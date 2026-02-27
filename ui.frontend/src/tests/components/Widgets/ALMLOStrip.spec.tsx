@@ -42,7 +42,7 @@ describe('ALMLOStrip', () => {
     it('should always return the same text', () => {
       const { container: container1 } = render(<ALMLOStrip />);
       const { container: container2 } = render(<ALMLOStrip />);
-      
+
       expect(container1.textContent).toBe(container2.textContent);
     });
 
@@ -64,7 +64,7 @@ describe('ALMLOStrip', () => {
     it('should maintain same output on re-render', () => {
       const { container, rerender } = render(<ALMLOStrip />);
       const initialText = container.textContent;
-      
+
       rerender(<ALMLOStrip />);
       expect(container.textContent).toBe(initialText);
     });
@@ -72,7 +72,7 @@ describe('ALMLOStrip', () => {
     it('should render independently in multiple instances', () => {
       const { container: container1 } = render(<ALMLOStrip />);
       const { container: container2 } = render(<ALMLOStrip />);
-      
+
       expect(container1.textContent).toBe('HI from LO Strip');
       expect(container2.textContent).toBe('HI from LO Strip');
     });
@@ -117,4 +117,3 @@ describe('ALMLOStrip', () => {
     });
   });
 });
-

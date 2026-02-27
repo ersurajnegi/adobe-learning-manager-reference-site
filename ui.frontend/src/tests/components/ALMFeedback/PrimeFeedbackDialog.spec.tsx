@@ -1,10 +1,10 @@
 /**
  * Unit Tests for PrimeFeedbackDialog Component
- * 
+ *
  * TESTING CHALLENGES DOCUMENTED:
  * ================================
  * This component presents significant challenges for comprehensive unit testing due to:
- * 
+ *
  * 1. **Direct DOM Manipulation**: Uses document.getElementById() extensively for form inputs
  * 2. **Complex Dependencies**: Multiple custom hooks (useAccount, useNotifications, useDeviceTypeContext)
  * 3. **Redux Integration**: Dispatches actions and reads from Redux store
@@ -13,7 +13,7 @@
  * 6. **Deep State Initialization**: Complex useEffect with multiple dependencies
  * 7. **Parent Communication**: SendMessageToParent calls that are difficult to test in isolation
  * 8. **External Services**: Notification API updates and feedback submissions
- * 
+ *
  * RECOMMENDATION:
  * ===============
  * - Focus on Integration/E2E tests for this component
@@ -22,7 +22,7 @@
  *   * Use refs or controlled components instead of document.getElementById
  *   * Separate state management from rendering logic
  *   * Create testable utility functions for payload generation
- * 
+ *
  * CURRENT APPROACH:
  * =================
  * These tests verify:
@@ -40,7 +40,7 @@ import PrimeFeedbackDialog from '../../../almLib/components/ALMFeedback/PrimeFee
 jest.mock('react-intl', () => ({
   useIntl: jest.fn(() => ({
     locale: 'en-US',
-    formatMessage: jest.fn((msg) => msg.defaultMessage || msg.id),
+    formatMessage: jest.fn(msg => msg.defaultMessage || msg.id),
   })),
 }));
 
@@ -66,7 +66,7 @@ jest.mock('../../../almLib/contextProviders/DeviceContextProvider', () => ({
 }));
 
 jest.mock('../../../almLib/utils/translationService', () => ({
-  GetTranslation: jest.fn((key) => key),
+  GetTranslation: jest.fn(key => key),
   getPreferredLocalizedMetadata: jest.fn(() => ({
     name: 'Test Training',
     description: 'Test Description',
@@ -101,7 +101,7 @@ jest.mock('../../../almLib/components/ALMFeedbackV2', () => ({
 
 jest.mock('../../../almLib/components/ALMFeedback/FeedbackUtil', () => ({
   getPrimeFeedbackAnswer: jest.fn(() => []),
-  mapQuestionType: jest.fn((q) => q),
+  mapQuestionType: jest.fn(q => q),
 }));
 
 jest.mock('../../../almLib/store/actions/notification/action', () => ({
@@ -129,7 +129,7 @@ describe('PrimeFeedbackDialog - Module and Type Tests', () => {
 
   describe('Props Interface', () => {
     it('documents component accepts 6 required props', () => {
-      // Component requires: training, trainingInstance, parentLo, 
+      // Component requires: training, trainingInstance, parentLo,
       // userNotification, closeFeedbackPopUp, submitL1Feedback
       // These props have complex types and deep nesting
       expect(true).toBe(true);
@@ -237,14 +237,13 @@ describe('PrimeFeedbackDialog - Module and Type Tests', () => {
  * ========
  * This test file documents the significant challenges in unit testing PrimeFeedbackDialog
  * due to its complexity and deep integration with external systems.
- * 
+ *
  * The component would benefit from refactoring to improve testability:
  * 1. Extract business logic into pure functions
  * 2. Replace direct DOM access with React patterns
  * 3. Separate rendering from data management
  * 4. Use dependency injection for external services
- * 
+ *
  * Until refactoring is complete, integration and E2E tests are recommended
  * for comprehensive coverage of this component's functionality.
  */
-

@@ -1,6 +1,6 @@
 /**
  * Unit Tests for useStripScroll Hook
- * 
+ *
  * Hook handles:
  * - Horizontal strip scrolling with navigation controls
  * - Automatic fetching when nearing end of items
@@ -786,4 +786,3 @@ describe('useStripScroll', () => {
     });
   });
 });
-

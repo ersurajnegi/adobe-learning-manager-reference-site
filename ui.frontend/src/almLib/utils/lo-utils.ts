@@ -125,7 +125,7 @@ export const fetchJobAidResource = async (
     const loResource = parsedResponse?.learningObject?.instances[0]?.loResources?.[0];
     const resource = getPreferredLocalizedMetadata(loResource?.resources, contentLocale);
     if (resource?.contentType === OTHER) {
-      markJobAidCompleted(training.id, loResource?.id);
+      markJobAidCompleted(training.id, loResource.id);
       return resource.location;
     }
     return shouldReturnResourceLocation ? resource.downloadUrl : '';

@@ -91,13 +91,13 @@
   },
   "scripts": {
     "start": "node scripts/start.js",
-    "build": "npm run prettier:check && node scripts/build.js && node_modules/.bin/clientlib && (cd alm-commerce && npm run build)",
+    "build": "npm run prettier:check && node scripts/build.js && clientlib && (cd alm-commerce && npm run build)",
     "sync": "aemsync -d -w ../ui.apps/src/main/content",
     "postinstall": "(cd alm-commerce && npm install)",
     "test": "node scripts/test.js --watchAll ",
     "coverage": "node scripts/test.js --coverage --collectCoverage  --watchAll",
-    "prettier": "node_modules/.bin/prettier --write \"**/*.{ts,css,scss,jsx,tsx}\"",
-    "prettier:check": "node_modules/.bin/prettier --check \"**/*.{ts,css,scss,jsx,tsx}\""
+    "prettier": "prettier --write \"**/*.{ts,css,scss,jsx,tsx}\"",
+    "prettier:check": "prettier --check \"**/*.{ts,css,scss,jsx,tsx}\""
   },
   "eslintConfig": {
     "extends": [

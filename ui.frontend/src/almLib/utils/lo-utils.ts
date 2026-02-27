@@ -36,7 +36,11 @@ import {
 } from './constants';
 import { getALMConfig, getALMObject, getALMUser, isAccAltCompletionEnabled } from './global';
 import { JsonApiParse } from './jsonAPIAdapter';
-import { GetTranslation, GetTranslationReplaced } from './translationService';
+import {
+  getPreferredLocalizedMetadata,
+  GetTranslation,
+  GetTranslationReplaced,
+} from './translationService';
 import { AlertType } from '../common/Alert/AlertDialog';
 import { arePrerequisitesEnforcedAndCompleted } from './overview';
 import { GetFormattedDate } from './dateTime';
@@ -117,8 +121,9 @@ export const fetchJobAidResource = async (
       params: params,
     });
     const parsedResponse = JsonApiParse(response);
+    const contentLocale = getALMConfig().locale;
     const loResource = parsedResponse?.learningObject?.instances[0]?.loResources?.[0];
-    const resource = loResource?.resources?.[0];
+    const resource = getPreferredLocalizedMetadata(loResource?.resources, contentLocale);
     if (resource?.contentType === OTHER) {
       markJobAidCompleted(training.id, loResource.id);
       return resource.location;

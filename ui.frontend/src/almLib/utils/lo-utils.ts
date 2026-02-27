@@ -122,10 +122,10 @@ export const fetchJobAidResource = async (
     });
     const parsedResponse = JsonApiParse(response);
     const contentLocale = getALMConfig().locale;
-    const loResources = parsedResponse?.learningObject?.instances[0]?.loResources?.[0].resources;
-    const resource = getPreferredLocalizedMetadata(loResources, contentLocale);
+    const loResource = parsedResponse?.learningObject?.instances[0]?.loResources?.[0];
+    const resource = getPreferredLocalizedMetadata(loResource?.resources, contentLocale);
     if (resource?.contentType === OTHER) {
-      markJobAidCompleted(training.id, resource.id);
+      markJobAidCompleted(training.id, loResource?.id);
       return resource.location;
     }
     return shouldReturnResourceLocation ? resource.downloadUrl : '';

@@ -23,7 +23,7 @@ import { AlertType } from '../common/Alert/AlertDialog';
 import { LaunchPlayer } from '../utils/playback-utils';
 import { getWidgetConfig, updateURLParams } from '../utils/global';
 import { CalculateIfTablet } from '../utils/widgets/utils';
-import { JOB_AID_ID, UPDATE_LO_ERROR } from '../utils/constants';
+import { ENGLISH_LOCALE, JOB_AID_ID, UPDATE_LO_ERROR } from '../utils/constants';
 import { fetchJobAidResource, getTraining } from '../utils/lo-utils';
 import { openJobAid } from '../components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper';
 import { DEFUALT_LO_INCLUDE } from '../common/ALMCustomHooks';
@@ -37,7 +37,7 @@ export const useJobAids = (
   removeTrainingFromListById?: Function
 ) => {
   const { user } = useUserContext() || {};
-  const contentLocale = user?.contentLocale;
+  const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
   const { formatMessage } = useIntl();
   //on click, if not enrolled show popup alert
   const [isEnrolled, setIsEnrolled] = useState(() => {
@@ -101,7 +101,7 @@ export const useJobAids = (
     try {
       const training = await getTraining(jobAidId, DEFUALT_LO_INCLUDE);
       if (training && training.enrollment) {
-        const resourceLocation = (await fetchJobAidResource(training)) || '';
+        const resourceLocation = (await fetchJobAidResource(training, false, contentLocale)) || '';
         openJobAid(training, resourceLocation);
       } else {
         throw new Error('Job Aid not enrolled or found');

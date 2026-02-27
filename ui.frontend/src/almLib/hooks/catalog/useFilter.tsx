@@ -372,9 +372,8 @@ export const useFilter = (props?: any) => {
         resetFilterList(filterType);
       }
     });
-    if (deviceContext.isDesktop) {
-      dispatch(clearAllFilters());
-    }
+    dispatch(clearAllFilters());
+    dispatch(updateAllFilters(getDefaultFilterValues()));
     if (filtersToExclude && filtersToExclude.length > 0) {
       filtersToExclude.forEach((filter: UpdateFiltersEvent) => {
         updateFilters(filter);

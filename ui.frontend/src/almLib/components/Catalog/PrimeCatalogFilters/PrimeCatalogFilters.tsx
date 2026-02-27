@@ -54,7 +54,7 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
     searchFilters,
     clearFilterSearch,
     updateFilterList,
-    selectedFilters,
+    getSelectedFilters,
   } = props;
 
   const { priceRange } = filterState;
@@ -353,8 +353,8 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
             updateFilterList={updateFilterList}
             showClearFiltersButton={showClearFiltersButton}
             updatePriceRangeFilter={updatePriceRangeFilter}
-            selectedFilters={selectedFilters}
             resetFilters={resetFilters}
+            getSelectedFilters={getSelectedFilters}
           />
         ) : null
       ) : (

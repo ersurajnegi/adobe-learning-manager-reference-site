@@ -56,8 +56,20 @@ const ALMHeader = ({ accountJson, className = '', children }: ALMHeaderProps) =>
     }
   };
 
+  const handleLogoClick = () => {
+    const almObject = getALMObject();
+    if (almObject?.navigateToCustomPage) {
+      almObject.navigateToCustomPage();
+    }
+  };
+
   const renderLogoSection = () => (
-    <div className={styles.logoSection}>
+    <button
+      type="button"
+      className={styles.logoSection}
+      onClick={handleLogoClick}
+      aria-label={GetTranslation('alm.header.companyLogo', true)}
+    >
       {showLogo && companyLogo && (
         <img
           src={companyLogo}
@@ -66,7 +78,7 @@ const ALMHeader = ({ accountJson, className = '', children }: ALMHeaderProps) =>
         />
       )}
       {showName && companyName && <span className={styles.companyName}>{companyName}</span>}
-    </div>
+    </button>
   );
 
   const renderSearchBar = () => {

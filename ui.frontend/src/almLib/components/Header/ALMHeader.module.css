@@ -30,6 +30,11 @@
   cursor: pointer;
   flex-shrink: 0;
   max-width: 392px;
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: inherit;
 }
 
 /* Middle - Navigation Section */
@@ -93,7 +98,7 @@
 .searchInputWrapper {
   display: flex;
   align-items: center;
-  background: var(--prime-color-background);
+  background: var(--text-input-bg-color);
   border: 1px solid var(--light-grey-4);
   border-radius: 200px;
   padding: 0;
@@ -113,14 +118,13 @@
   border: none;
   background: transparent;
   font-size: var(--prime-font-size-14);
-  color: var(--prime-color-body);
   width: 280px;
   outline: none;
   font-family: inherit;
 }
 
 .searchInput::placeholder {
-  color: var(--dark-grey-7);
+  color: var(--text-input-color);
 }
 
 .searchButton {
@@ -170,7 +174,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--primary-action);
+  background: var(--prime-color-primary);
   color: var(--prime-color-white);
   border: none;
   border-radius: 60px;

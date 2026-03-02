@@ -115,21 +115,7 @@ export const useALMCategoryWidget = (widget: Widget) => {
   ) => {
     const { categories, next, meta } = response;
 
-    // Add pageId to items if available from relationships
-    const processedCategories = categories.map((item: any) => {
-      if (item?.relationships?.pages?.data?.[0]?.id && item.attributes) {
-        return {
-          ...item,
-          attributes: {
-            ...item.attributes,
-            pageId: item.relationships.pages.data[0].id,
-          },
-        };
-      }
-      return item;
-    });
-
-    if (!processedCategories || (processedCategories.length === 0 && isSelectedSourceIds)) {
+    if (!categories || (categories.length === 0 && isSelectedSourceIds)) {
       // No data returned
       setState(prevState => ({
         ...prevState,
@@ -168,7 +154,7 @@ export const useALMCategoryWidget = (widget: Widget) => {
       currentCursor: tempCurrentCursor,
       currentOffset: tempCurrentOffset,
       cursorBased: tempCursorBased,
-      items: [...prevState.items, ...processedCategories],
+      items: [...prevState.items, ...categories],
       firstFetchDone: true,
       numberOfResults,
       callNumber: prevState.callNumber + incrementCallNumber,

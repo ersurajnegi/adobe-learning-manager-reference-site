@@ -85,6 +85,7 @@ const PrimeCatalogContainer = (props: any) => {
     enrollmentHandler,
     updateLearningObject,
     resetFilterList,
+    resetFilters,
     metaData,
     areFiltersLoading,
     searchFilters,
@@ -272,12 +273,13 @@ const PrimeCatalogContainer = (props: any) => {
           updatePriceRangeFilter={updatePriceRangeFilter}
           account={account}
           resetFilterList={resetFilterList}
+          resetFilters={resetFilters}
           areFiltersLoading={areFiltersLoading}
           user={user}
           searchFilters={searchFilters}
           clearFilterSearch={clearFilterSearch}
           updateFilterList={updateFilterList}
-          selectedFilters={getSelectedFilters(filterState)}
+          getSelectedFilters={getSelectedFilters}
         ></PrimeCatalogFilters>
       </div>
     ) : (

@@ -1305,5 +1305,8 @@
   "alm.header.search": "Search",
   "alm.header.clearSearch": "Clear search",
   "alm.header.signUp": "Sign Up",
-  "alm.menu.items.more": "More"
+  "alm.menu.items.more": "More",
+  "alm.nativeApp.networkAvailable": "Network Available",
+  "alm.nativeApp.goBackOnlineMessage": "Go Back Online?",
+  "alm.sidebar.downloads": "Downloads"
 }

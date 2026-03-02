@@ -60,6 +60,11 @@
   background-color: transparent;
 }
 
+.menuLink:hover .menuIcon {
+  background-color: var(--navbar-link-hover-bg-color);
+  border-radius: 8px;
+}
+
 .menuLinkSelected:hover .menuIcon {
   background-color: transparent;
 }
@@ -113,13 +118,14 @@
 }
 .submenu {
   position: fixed;
-  left: 84px;
+  left: 82px;
   list-style: none;
   margin: 0;
   padding: 0px;
   background-color: var(--navbar-background-color);
   border-radius: 8px;
   min-width: 170px;
+  overflow-y: auto;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -139,6 +145,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
+  padding: 8px 12px;
   color: var(--navbar-text-color);
   text-decoration: none;
   font-size: 12px;

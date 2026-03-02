@@ -62,7 +62,8 @@ import {
   HUNDERED_PERCENT,
   JAVASCRIPT_VOID_0,
   COMPLETED,
-  AI_COACH
+  AI_COACH,
+  ENGLISH_LOCALE
 } from '../../../utils/constants';
 import { InvocationType, getExtension } from '../../../utils/native-extensibility';
 import {
@@ -154,6 +155,7 @@ const PrimeTrainingCardV2: React.FC<{
   widget,
   training,
   account,
+  user,
   showProgressBar,
   showDontRecommend,
   showSkills,
@@ -182,6 +184,7 @@ const PrimeTrainingCardV2: React.FC<{
   disableLinks = false,
   isAuthorPage = false,
 }) => {
+  const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
   const { format, type, skillNames, name, description, cardBgStyle, enrollment, overview } =
     useTrainingCard(training);
   const { enroll, unenroll, isEnrolled } = useJobAids(
@@ -771,7 +774,7 @@ const PrimeTrainingCardV2: React.FC<{
         return;
       }
       await handleJobAidEnroll();
-      const resourceLocation = (await fetchJobAidResource(training)) || '';
+      const resourceLocation = (await fetchJobAidResource(training, false, contentLocale)) || '';
       openJobAid(training, resourceLocation);
       return;
     } catch (error) {
@@ -782,7 +785,7 @@ const PrimeTrainingCardV2: React.FC<{
     //If not enrolled, then enroll and download
     try {
       await handleJobAidEnroll();
-      const resourceLocation = await fetchJobAidResource(training, true);
+      const resourceLocation = await fetchJobAidResource(training, true, contentLocale);
       downloadFile(resourceLocation);
     } catch (error) {
       almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);
@@ -848,7 +851,7 @@ const PrimeTrainingCardV2: React.FC<{
     let resourceLocation = '';
     if (training.loType === JOBAID) {
       !enrollment && (await handleJobAidEnroll());
-      resourceLocation = (await fetchJobAidResource(training)) || '';
+      resourceLocation = (await fetchJobAidResource(training, false, contentLocale)) || '';
       openJobAid(training, resourceLocation);
       return;
     }

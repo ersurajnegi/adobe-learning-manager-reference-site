@@ -10,6 +10,11 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 @import '../../../styles/variables.css';
+.notifLink {
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+}
 .loLink {
   color: var(--prime-color-primary);
   cursor: pointer;

@@ -45,7 +45,7 @@ import {
 import { checkIfCompletionDeadlineNotPassed } from './instance';
 import { JsonApiParse } from './jsonAPIAdapter';
 import { RestAdapter } from './restAdapter';
-import { getBrowserLocale } from './translationService';
+import { getBrowserLocale, getPreferredLocalizedMetadata } from './translationService';
 
 const PRIME_CATALOG_FILTER = 'PRIME_CATALOG_FILTER';
 
@@ -59,8 +59,14 @@ export function isJobaidContentTypeUrl(training: PrimeLearningObject): boolean {
   return contentType === 'OTHER' ? true : false;
 }
 
-export function getJobaidUrl(training: PrimeLearningObject): string {
-  return training.instances[0]?.loResources?.[0]?.resources?.[0]?.location;
+export function getJobaidUrl(
+  training: PrimeLearningObject,
+  contentLocale: string
+): string {
+  return getPreferredLocalizedMetadata(
+    training.instances[0].loResources[0].resources,
+    contentLocale
+  ).location;
 }
 
 export function getActiveInstances(training: PrimeLearningObject): PrimeLearningObjectInstance[] {
@@ -118,7 +124,7 @@ export const isAttributeEnabled = (attribute: string) => {
 
 /**
  * Determines the appropriate filter parameters for learner state and alternate completion LO mode.
- * 
+ *
  * Logic:
  * 1. No completedViaAlternate selected -> filter.learnerState only + exclude = null
  * 2. Only completedViaAlternate selected -> mode = INTERSECTION + exclude = 'completed'
@@ -127,12 +133,20 @@ export const isAttributeEnabled = (attribute: string) => {
  */
 export const getAlternateCompletionLOParams = (
   learnerState: string
-): { learnerStates: string[]; alternateCompletionMode: string | null; alternateCompleteLoExclude: string | null } => {
+): {
+  learnerStates: string[];
+  alternateCompletionMode: string | null;
+  alternateCompleteLoExclude: string | null;
+} => {
   const allStates = splitStringIntoArray(learnerState);
   const hasCompletedViaAlternate = allStates.includes(COMPLETED_VIA_ALTERNATE);
 
   if (!hasCompletedViaAlternate) {
-    return { learnerStates: allStates, alternateCompletionMode: null, alternateCompleteLoExclude: null };
+    return {
+      learnerStates: allStates,
+      alternateCompletionMode: null,
+      alternateCompleteLoExclude: null,
+    };
   }
 
   const otherStates = allStates.filter(state => state !== COMPLETED_VIA_ALTERNATE);
@@ -152,10 +166,10 @@ export const getAlternateCompletionLOParams = (
     return COMPLETED_LOWERCASE;
   };
 
-  return { 
-    learnerStates: otherStates, 
+  return {
+    learnerStates: otherStates,
     alternateCompletionMode: getCompletionMode(),
-    alternateCompleteLoExclude: getExcludeValue()
+    alternateCompleteLoExclude: getExcludeValue(),
   };
 };
 
@@ -210,19 +224,21 @@ export async function getParamsForCatalogApi(
     }
     if (learnerState && isAttributeEnabled(catalogAttributes?.learnerState)) {
       const alternateCompletionParams = getAlternateCompletionLOParams(learnerState);
-      
+
       if (alternateCompletionParams.learnerStates.length > 0) {
         params['filter.learnerState'] = alternateCompletionParams.learnerStates;
       }
-      
+
       // Only send alternate completion filters if account has alternateCompletionEnabled
       if (isAccAltCompletionEnabled(user.account)) {
         if (alternateCompletionParams.alternateCompletionMode) {
-          params['filter.alternateCompleteLo.mode'] = alternateCompletionParams.alternateCompletionMode;
+          params['filter.alternateCompleteLo.mode'] =
+            alternateCompletionParams.alternateCompletionMode;
         }
-        
+
         if (alternateCompletionParams.alternateCompleteLoExclude !== null) {
-          params['filter.alternateCompleteLo.exclude'] = alternateCompletionParams.alternateCompleteLoExclude;
+          params['filter.alternateCompleteLo.exclude'] =
+            alternateCompletionParams.alternateCompleteLoExclude;
         }
       }
     }
@@ -304,8 +320,12 @@ function splitStringOrNull(value: string | undefined | null): string[] | null {
   return filtered.length > 0 ? filtered : null;
 }
 
-
-function getPRLFiltersForESApi(products: string, roles: string, levels: string, prlCriteria: PRLCriteria) {
+function getPRLFiltersForESApi(
+  products: string,
+  roles: string,
+  levels: string,
+  prlCriteria: PRLCriteria
+) {
   const prlEnabled = prlCriteria?.enabled;
   const prlProductsEnabled = prlCriteria?.products?.enabled;
   const prlRolesEnabled = prlCriteria?.roles?.enabled;
@@ -328,9 +348,23 @@ function getPRLFiltersForESApi(products: string, roles: string, levels: string, 
   return prlFilters;
 }
 
-export function getFiltersObjectForESApi(filterState: CatalogFilterState, prlCriteria: PRLCriteria | null = null) {
-  const { duration, loFormat, loTypes, skillLevel, skillName, tagName, cities, catalogs, products, roles, levels } =
-    filterState;
+export function getFiltersObjectForESApi(
+  filterState: CatalogFilterState,
+  prlCriteria: PRLCriteria | null = null
+) {
+  const {
+    duration,
+    loFormat,
+    loTypes,
+    skillLevel,
+    skillName,
+    tagName,
+    cities,
+    catalogs,
+    products,
+    roles,
+    levels,
+  } = filterState;
 
   const prlFilters = prlCriteria ? getPRLFiltersForESApi(products, roles, levels, prlCriteria) : {};
   const filters: any = {
@@ -362,10 +396,13 @@ export function getFiltersObjectForESApi(filterState: CatalogFilterState, prlCri
   return filters;
 }
 
-const SORT_FIELD_MAP: Record<string, string> = {
+const ES_SORT_FIELD_MAP: Record<string, string> = {
+  relevance: '_score',
   date: 'publishDate',
   name: 'name',
 };
+
+const ES_DESCENDING_FIELDS = new Set(['_score']);
 
 export function getRequestObjectForESApi(
   filterState: CatalogFilterState,
@@ -378,7 +415,7 @@ export function getRequestObjectForESApi(
   const isDescending = sort.startsWith('-');
   const baseSortKey = isDescending ? sort.slice(1) : sort;
 
-  let sortName = SORT_FIELD_MAP[baseSortKey] ?? baseSortKey;
+  let sortName = ES_SORT_FIELD_MAP[baseSortKey] ?? baseSortKey;
 
   // Handle locale-specific name sorting for public ES
   if (sortName === 'name') {
@@ -386,7 +423,7 @@ export function getRequestObjectForESApi(
     sortName = `name_${localePrefix}`;
   }
 
-  const sortOrder = (isDescending ? 'desc' : 'asc')
+  const sortOrder = isDescending || ES_DESCENDING_FIELDS.has(sortName) ? 'desc' : 'asc';
 
   const requestObject = {
     query: searchText,

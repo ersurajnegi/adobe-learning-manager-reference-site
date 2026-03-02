@@ -468,7 +468,7 @@ export const useTrainingPage = (
 
   const jobAidClickHandler = useCallback((supplymentaryLo: PrimeLearningObject) => {
     if (isJobaidContentTypeUrl(supplymentaryLo)) {
-      window.open(getJobaidUrl(supplymentaryLo), '_blank');
+      window.open(getJobaidUrl(supplymentaryLo, contentLocale), '_blank');
     } else {
       LaunchPlayer({ trainingId: supplymentaryLo.id, lo: supplymentaryLo });
     }
@@ -793,7 +793,7 @@ export const useTrainingPage = (
       try {
         await RestAdapter.ajax({
           url: `${baseApiUrl}learningObjects/${loId}/resources/${loResourceId.id}/note/${note.id}`,
-          method: 'PATCH',
+          method: 'PATCH',  
           body: JSON.stringify(body),
           headers: headers,
         });

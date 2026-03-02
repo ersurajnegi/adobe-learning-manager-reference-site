@@ -74,7 +74,7 @@ export const SupplementaryLOUrl = `{hostName}/primeapi/v2/learningObjects?page%5
   LO_DOWNLOAD_INCLUDES.LEARNING_OBJECT_INCLUDES
 )}`;
 
-export const bcAPIUrl = `{hostName}/bcproxy/formal/video/{videoId}/metadata?asset_id={assetId}&asset_type={assetType}`;
+export const bcAPIUrl = `{hostName}/primeapi/v2/bcproxy/formal/video/{videoId}/metadata?asset_id={assetId}&asset_type={assetType}`;
 
 export const otherUrls = [
   `{hostName}/primeapi/v2/data?filter.skillName=true`,
@@ -192,11 +192,14 @@ export function generateResourceLinkForVideo(
     JOBAID: 'jobaid',
     ANNOUNCEMENT: 'announcement',
   };
-  const hostName = getALMConfig().almBaseURL;
-  const assetId = lo.loType === LO_TYPES.JOB_AID ? lo.id : resource.id?.toString() || '';
+  const hostName = getALMConfig().primeApiURL;
+  const assetId =
+  lo.loType === LO_TYPES.JOB_AID
+    ? lo.id
+    : resource.internalResourceId?.toString() || ''
   const assetType = lo.loType === LO_TYPES.JOB_AID ? ContentType.JOBAID : ContentType.RESOURCE;
   const videoId = resource.location;
-  const videoUrl = `${hostName}/${PLAYER_API_CONSTS.CONTENT_URL_VIDEO}`
+  const videoUrl = `${hostName}${PLAYER_API_CONSTS.CONTENT_URL_VIDEO}`
     .replace('{videoId}', videoId)
     .replace('{assetId}', assetId)
     .replace('{assetType}', assetType);

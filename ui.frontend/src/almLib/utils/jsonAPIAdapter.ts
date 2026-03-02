@@ -286,11 +286,11 @@ export function parseESResponse(response: ESPrimeLearningObject[]): PrimeLearnin
     lo.imageUrl = item.thumbnailImageUrl;
     localizedData = {
       _transient: '',
-      description: item.description,
+      description: item.briefDescription,
       id: '',
       locale,
       name: item.name,
-      overview: '',
+      overview: item.description,
       richTextOverview: '',
       type: '',
     };

@@ -13,6 +13,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import APIServiceInstance from '../../common/APIService';
 import {
+  clearAllFilters,
   loadUserSkills,
   updateAllFilters,
   updateFiltersOnLoad,
@@ -362,6 +363,24 @@ export const useFilter = (props?: any) => {
     setFilterState({ ...filterState, [filterType]: { ...filters } });
   };
 
+  const resetFilters = (filtersToExclude?: UpdateFiltersEvent[]) => {
+    if (isBookmarksEnabled()) {
+      updateURLParams({ bookmarks: '' });
+    }
+    Object.keys(filterState).forEach((filterType: string) => {
+      if (filterState[filterType as keyof FilterState]) {
+        resetFilterList(filterType);
+      }
+    });
+    dispatch(clearAllFilters());
+    dispatch(updateAllFilters(getDefaultFilterValues()));
+    if (filtersToExclude && filtersToExclude.length > 0) {
+      filtersToExclude.forEach((filter: UpdateFiltersEvent) => {
+        updateFilters(filter);
+      });
+    }
+  };
+
   const getReactQueryParams = (queryParams: any) => {
     queryParams = convertToReactParams(queryParams);
     const url = new URL(window.location.href);
@@ -493,6 +512,7 @@ export const useFilter = (props?: any) => {
     updatePriceRangeFilter,
     setFilterState,
     resetFilterList,
+    resetFilters,
     searchFilters,
     clearFilterSearch,
     updateFilterList,

@@ -125,7 +125,6 @@ const PrimeFeedbackWrapper: React.FC<{
     setGeneratingFeedback(false);
     setIsFeedbackTakingLonger(false);
     emitL1FeedbackClosed([]);
-    closeFeedbackPopUp();
   };
   const closeFeedbackPopUp = (parentLoId?: string, userNotificationId?: string) => {
     console.log('close feedback popup wrapper function');

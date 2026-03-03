@@ -22,12 +22,14 @@ import { CatalogFilterState, CatalogState, DEFUALT_FILTERS_VALUE } from '../stor
 import {
   ACTIVE,
   ALTERNATE_COMPLETION_LO_MODES,
+  CATALOG,
   COMPLETED_LOWERCASE,
   COMPLETED_VIA_ALTERNATE,
   DEFAULT_SEARCH_SNIPPETTYPE,
   ENGLISH_LOCALE,
   LIST_VIEW,
   PROMISE_STATES,
+  SEARCH,
   SORT_A_TO_Z_PARAM,
   SORT_Z_TO_A_PARAM,
   TILE_VIEW,
@@ -594,12 +596,11 @@ export const isMyLearningPage = () => {
   return isMyLearning;
 };
 
-export const getSearchOrCatalog = (): 'search' | 'catalog' => {
+export const getSearchOrCatalog = (): string => {
   const queryParams = getQueryParamsFromUrl();
   const almObject = getALMObject();
   if (typeof almObject.getSearchOrCatalog === 'function') {
     return almObject.getSearchOrCatalog();
   }
-  const searchOrCatalog = queryParams['searchText'] ? 'search' : 'catalog';
-  return searchOrCatalog;
+  return queryParams['searchText'] ? SEARCH : CATALOG;
 };

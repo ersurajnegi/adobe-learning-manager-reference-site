@@ -8,12 +8,12 @@ import {
 import PrimeFeedbackDialog from './PrimeFeedbackDialog';
 import { PrimeEvent } from '../../utils/widgets/common';
 import { SendMessageToParent } from '../../utils/widgets/base/EventHandlingBase';
+import { GetPrimeEmitEventLinks, getALMObject, getWidgetConfig } from '../../utils/global';
 import {
-  GetPrimeEmitEventLinks,
-  getALMObject,
-  getWidgetConfig,
-  sendEvent,
-} from '../../utils/global';
+  emitL1FeedbackLaunchSetup,
+  emitL1FeedbackLaunched,
+  emitL1FeedbackClosed,
+} from './FeedbackUtil';
 import { LEARNING_PROGRAM } from '../../utils/constants';
 import { AlmModalDialog } from '../Common/AlmModalDialog';
 import { QueryParams } from '../../utils/restAdapter';
@@ -21,7 +21,6 @@ import { GetTranslation } from '../../utils/translationService';
 import styles from './PrimeFeedback.module.css';
 import { ALMLoader } from '../Common/ALMLoader';
 import { useNotifications } from '../../hooks/notifications/useNotifications';
-import { hideBody, showBody } from '../../utils/lo-utils';
 
 const PrimeFeedbackWrapper: React.FC<{
   trainingId: string;
@@ -102,13 +101,9 @@ const PrimeFeedbackWrapper: React.FC<{
   };
 
   useEffect(() => {
-    hideBody();
-    sendEvent(PrimeEvent.ALM_DISABLE_NAV_CONTROLS);
+    emitL1FeedbackLaunchSetup();
     fetchLoDetails();
-    return () => {
-      showBody();
-      sendEvent(PrimeEvent.ALM_ENABLE_NAV_CONTROLS);
-    };
+    return () => emitL1FeedbackClosed([]);
   }, []);
 
   const modalDialogBody = (showLoader: boolean, text1: string, text2: string) => {
@@ -127,10 +122,9 @@ const PrimeFeedbackWrapper: React.FC<{
     );
   };
   const closeAlmModalDialog = () => {
-    showBody();
-    sendEvent(PrimeEvent.ALM_ENABLE_NAV_CONTROLS);
     setGeneratingFeedback(false);
     setIsFeedbackTakingLonger(false);
+    emitL1FeedbackClosed([]);
   };
   const closeFeedbackPopUp = (parentLoId?: string, userNotificationId?: string) => {
     console.log('close feedback popup wrapper function');
@@ -237,20 +231,19 @@ const PrimeFeedbackWrapper: React.FC<{
     if (allNotificationsReceived) {
       notificationsReceived.current = true;
     }
-    
-    // Only send L1_FEEDBACK_LAUNCHED if there are notifications that need feedback
-    // If no notifications need feedback, send L1_FEEDBACK_CLOSED to re-enable navigation controls
+
+    // Only close immediately when API confirmed all notifications exist but all have actionTaken=true
+    // (user already gave feedback). Otherwise retry - notification may be delayed after completion.
     if (loNotificationMap.current.size > 0) {
-      SendMessageToParent({ type: PrimeEvent.L1_FEEDBACK_LAUNCHED }, GetPrimeEmitEventLinks());
-    } else {
-      // No notifications need feedback, re-enable navigation controls immediately
+      emitL1FeedbackLaunched();
+    } else if (allNotificationsReceived) {
+      // API returned all notifications but all have actionTaken=true - close gracefully
       setGeneratingFeedback(false);
-      showBody();
-      sendEvent(PrimeEvent.ALM_ENABLE_NAV_CONTROLS);
+      emitL1FeedbackClosed([]);
       closeFeedbackPopUp();
       return;
     }
-    
+
     console.log('Setting interval for LO');
 
     if (notificationsReceived.current || loNotificationMap.current.size >= 10) {
@@ -265,15 +258,13 @@ const PrimeFeedbackWrapper: React.FC<{
         console.log('Max retries done interval for LO');
         numRetries.current = 0;
         if (loNotificationMap.current.size > 0) {
+          emitL1FeedbackLaunched();
           setLaunchFeedbackDialog(true);
           return;
         }
-        // No notifications need feedback after retries, re-enable navigation controls
-        showBody();
-        sendEvent(PrimeEvent.ALM_ENABLE_NAV_CONTROLS);
-        SendMessageToParent({ type: PrimeEvent.L1_FEEDBACK_CLOSED }, GetPrimeEmitEventLinks());
-        setIsFeedbackTakingLonger(false);
-        closeFeedbackPopUp();
+        // Show "feedback taking longer" dialog - user can close to dismiss
+        setGeneratingFeedback(false);
+        setIsFeedbackTakingLonger(true);
       } else {
         numRetries.current = numRetries.current + 1;
         const allNotificationsReceived = await getAndRetryNotificationsForLOs(
@@ -283,7 +274,14 @@ const PrimeFeedbackWrapper: React.FC<{
         if (allNotificationsReceived || loNotificationMap.current.size >= 10) {
           clearInterval(interval);
           setGeneratingFeedback(false);
-          setLaunchFeedbackDialog(true);
+          if (loNotificationMap.current.size > 0) {
+            emitL1FeedbackLaunched();
+            setLaunchFeedbackDialog(true);
+          } else {
+            // All notifications have actionTaken=true after retries
+            emitL1FeedbackClosed([]);
+            closeFeedbackPopUp();
+          }
           return;
         }
       }
@@ -328,7 +326,7 @@ const PrimeFeedbackWrapper: React.FC<{
     if (emailNotificationId) {
       const emailNotification = await getUserNotification(emailNotificationId);
       if (emailNotification && !emailNotification.actionTaken) {
-        SendMessageToParent({ type: PrimeEvent.L1_FEEDBACK_LAUNCHED }, GetPrimeEmitEventLinks());
+        emitL1FeedbackLaunched();
         loNotificationMap.current = loNotificationMap.current.set(trainingId, emailNotification);
         notificationsReceived.current = true;
         setOrderedFeedbackLO([learningObject]);
@@ -338,9 +336,7 @@ const PrimeFeedbackWrapper: React.FC<{
         return;
       } else if (emailNotification && emailNotification.actionTaken) {
         // Notification already has actionTaken = true, re-enable navigation controls
-        showBody();
-        sendEvent(PrimeEvent.ALM_ENABLE_NAV_CONTROLS);
-        SendMessageToParent({ type: PrimeEvent.L1_FEEDBACK_CLOSED }, GetPrimeEmitEventLinks());
+        emitL1FeedbackClosed([]);
         closeFeedbackPopUp();
         return;
       }

@@ -36,27 +36,44 @@ export const storeActionInNonLoggedMode = (actionType: string) => {
   }
 };
 
+/**
+ * Returns the list of prerequisite LO ids that are mandatory (must be completed when enforced).
+ * When prequisiteConstraints is present, only LOs with mandatory: true are required.
+ * When prequisiteConstraints is empty or missing, all prerequisiteLOs are required.
+ */
+const getMandatoryPrerequisiteLoIds = (training: PrimeLearningObject): string[] | null => {
+  const constraints = training.prequisiteConstraints;
+  if (constraints?.length) {
+    return constraints.filter(c => c.mandatory).map(c => c.prerequisiteLOId);
+  }
+  return null;
+};
+
 export const arePrerequisitesEnforcedAndCompleted = (
   training: PrimeLearningObject,
   account: PrimeAccount,
   shouldConsiderPassStatus = false,
 ) => {
-  if (
-    training.prerequisiteLOs &&
-    training.isPrerequisiteEnforced &&
-    training.prerequisiteLOs.some(
-      l =>
-        // If prerequisite is alternate complete, consider it satisfied (only if alternate completion is enabled)
-        (!isAccAltCompletionEnabled(account) || !l.isAlternateComplete) &&
-        (!l.enrollment ||
-          l.enrollment.state !== COMPLETED ||
-          (shouldConsiderPassStatus && !l.enrollment.hasPassed))
-    )
-  ) {
-    // prerequisite enforced and not completed
-    return false;
+  if (!training.prerequisiteLOs?.length || !training.isPrerequisiteEnforced) {
+    return true;
   }
-  return true;
+
+  const mandatoryIds = getMandatoryPrerequisiteLoIds(training);
+  const prerequisiteLOsToCheck =
+    mandatoryIds === null
+      ? training.prerequisiteLOs
+      : training.prerequisiteLOs.filter(lo => mandatoryIds.includes(lo.id));
+
+  const hasIncompleteMandatory = prerequisiteLOsToCheck.some(
+    l =>
+      //if prerequiste is alternate complete, consider it satisfied (only if alternate completion is enabled)
+      (!isAccAltCompletionEnabled(account) || !l.isAlternateComplete) &&
+      (!l.enrollment ||
+        l.enrollment.state !== COMPLETED ||
+        (shouldConsiderPassStatus && !l.enrollment.hasPassed))
+  );
+
+  return !hasIncompleteMandatory;
 };
 
 export const isNonBlockingChecklistModule = (loResource: PrimeLearningObjectResource) => {

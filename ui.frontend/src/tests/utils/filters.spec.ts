@@ -327,6 +327,23 @@ describe('filters utility functions', () => {
       );
     });
 
+    it('should return default state with enableAiCoach and guest user', () => {
+      mockGetQueryParamsFromUrl.mockReturnValue({});
+
+      const mockAccount = { enableAiCoach: true } as any;
+      mockGetALMConfig.mockReturnValue({
+        primeApiURL: 'https://custom.api.com',
+        guest: true,
+      } as any);
+      const result = getDefaultFiltersState(mockAccount);
+
+      expect(result.loTypes.list).not.toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ value: 'virtualCoach' })
+        ])
+      );
+    });
+
     it('should return default state with enableAiCoach', () => {
       mockGetQueryParamsFromUrl.mockReturnValue({});
 

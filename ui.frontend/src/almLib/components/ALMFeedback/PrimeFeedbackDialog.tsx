@@ -17,6 +17,7 @@ import {
 } from '../../models';
 import { PrimeEvent } from '../../utils/widgets/common';
 import { SendMessageToParent } from '../../utils/widgets/base/EventHandlingBase';
+import { emitL1FeedbackClosed } from './FeedbackUtil';
 import { GetTranslation, getPreferredLocalizedMetadata } from '../../utils/translationService';
 import styles from './PrimeFeedback.module.css';
 import {
@@ -26,7 +27,7 @@ import {
   LIKEABILITY,
   SCALE_TEN,
 } from '../../utils/constants';
-import { GetPrimeEmitEventLinks, getALMUser, getWidgetConfig } from '../../utils/global';
+import { GetPrimeEmitEventLinks, getWidgetConfig } from '../../utils/global';
 import PrimeFeedbackForm from './PrimeFeedbackForm';
 import CrossIcon from '../../assets/images/close_gray_normal.png';
 import { useAccount, useNotifications } from '../../hooks';
@@ -257,13 +258,7 @@ const PrimeFeedbackDialog: React.FC<{
       updateNotificationFunction();
       setTimeout(() => {
         closeFeedbackPopUp(parentLo.id, userNotification.id);
-        SendMessageToParent(
-          {
-            type: PrimeEvent.L1_FEEDBACK_CLOSED,
-            notificationIds: [userNotification.id],
-          },
-          GetPrimeEmitEventLinks()
-        );
+        emitL1FeedbackClosed([userNotification.id]);
       }, feedbackSubmitTimer);
     } catch (error: any) {
       const errorInfo = JSON.parse(error.responseText).source.info;
@@ -287,13 +282,7 @@ const PrimeFeedbackDialog: React.FC<{
       updateNotificationFunction();
       setTimeout(() => {
         closeFeedbackPopUp(parentLo.id, userNotification.id);
-        SendMessageToParent(
-          {
-            type: PrimeEvent.L1_FEEDBACK_CLOSED,
-            notificationIds: [userNotification.id],
-          },
-          GetPrimeEmitEventLinks()
-        );
+        emitL1FeedbackClosed([userNotification.id]);
       }, feedbackSubmitTimer);
     } catch (error: any) {
       const errorInfo = JSON.parse(error.responseText).source.info;
@@ -309,14 +298,7 @@ const PrimeFeedbackDialog: React.FC<{
   const closeFeedbackDialog = () => {
     console.log('Feedback close inside dialog component');
     closeFeedbackPopUp(parentLo.id, userNotification.id);
-    // Send L1_FEEDBACK_CLOSED event to re-enable navigation controls when dialog is closed
-    SendMessageToParent(
-      {
-        type: PrimeEvent.L1_FEEDBACK_CLOSED,
-        notificationIds: [userNotification.id],
-      },
-      GetPrimeEmitEventLinks()
-    );
+    emitL1FeedbackClosed([]);
   };
   const getHeaderDetails = () => {
     return (

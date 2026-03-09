@@ -79,6 +79,7 @@ export const TILE_VIEW = 'TILE_VIEW';
 export const LIST_VIEW = 'LIST_VIEW';
 export const HOME = 'home';
 export const CATALOG = 'catalog';
+export const SEARCH = 'search';
 export const EARLY_COMPLETION = 'Early Completion';
 export const BETTER_ASSESSMENT = 'Better Assessment';
 export const COMPREHENSIVE_LEARNER = 'Comprehensive Learner';

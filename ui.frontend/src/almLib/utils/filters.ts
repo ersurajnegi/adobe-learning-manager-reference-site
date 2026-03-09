@@ -408,13 +408,11 @@ export const getDefaultFiltersState = (account?: PrimeAccount) => {
       updateURLParams(urlParamsToUpdate);
     }
   }
-  if (
-    account?.enableAiCoach &&
-    !filtersDefault.loTypes.list?.some(item => item.value === 'virtualCoach')
-  ) {
+  const guest = getALMConfig().guest;
+  if (!guest && account?.enableAiCoach && !filtersDefault.loTypes.list?.some(item => item.value === 'virtualCoach')) {
     filtersDefault.loTypes.list = [
       ...(filtersDefault.loTypes.list || []),
-      { value: 'virtualCoach', label: 'alm.training.virtualCoach', checked: false },
+      { value: 'virtualCoach', label: 'alm.training.virtualCoachJobAids', checked: false }
     ];
   }
   filtersDefault.loTypes.list = updateFilterList(

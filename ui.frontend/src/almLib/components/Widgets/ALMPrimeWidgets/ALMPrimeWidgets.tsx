@@ -319,11 +319,9 @@ const ALMPrimeWidgets: React.FC<{
     }
     return widgets;
   };
-  const addVirtualCoachWidget_lxpv = (
-    widgets: Array<Array<{ widgetRef: string; id: string }>>,
-    account?: PrimeAccount
-  ) => {
-    if (account?.enableAiCoach) {
+  const addVirtualCoachWidget_lxpv = (widgets: Array<Array<{ widgetRef: string, id: string }>>, account?: PrimeAccount) => {
+    const guest = getALMConfig().guest;
+    if (!guest && account?.enableAiCoach) {
       const mastheadWidgetIndex = widgets.findIndex(wl =>
         wl.find(w => w.widgetRef === 'com.adobe.captivateprime.masthead')
       );

@@ -1,8 +1,11 @@
-import { useState, useMemo, ReactNode } from 'react';
+import { useState, useMemo, ReactNode, useEffect } from 'react';
 import styles from './ALMHeader.module.css';
 import { SEARCH_ICON, CROSS_ICON } from '../../utils/inline_svg';
 import { getALMObject } from '../../utils/global';
 import { GetTranslation } from '../../utils/translationService';
+import { useLocation } from 'react-router-dom';
+import { getSearchOrCatalog } from '../../utils/catalog';
+import { SEARCH } from '../../utils/constants';
 
 export interface ALMHeaderProps {
   accountJson: string;
@@ -21,6 +24,7 @@ interface AccountData {
 }
 
 const ALMHeader = ({ accountJson, className = '', children }: ALMHeaderProps) => {
+  const location = useLocation();
   const [searchText, setSearchText] = useState('');
 
   const parsedData: AccountData = useMemo(() => JSON.parse(accountJson), [accountJson]);
@@ -62,6 +66,12 @@ const ALMHeader = ({ accountJson, className = '', children }: ALMHeaderProps) =>
       almObject.navigateToCustomPage();
     }
   };
+
+  useEffect(() => {
+    if (getSearchOrCatalog() !== SEARCH) {
+      setSearchText('');
+    }
+  }, [location.pathname]);
 
   const renderLogoSection = () => (
     <button

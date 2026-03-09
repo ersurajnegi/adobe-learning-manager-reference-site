@@ -47,7 +47,7 @@
   "alm.training.module": "||MODULE||",
   "alm.training.learningProgram": "||LEARNING_PATH||",
   "alm.training.certification": "||CERTIFICATION||",
-  "alm.training.virtualCoach": "Virtual Coach",
+  "alm.training.virtualCoachJobAids": "Virtual Coach |||JOB_AID|||",
   "alm.strip.virtualcoach.title": "Learn with virtual coach",
   "alm.strip.virtualcoach.description": "Get realistic practice, instant feedback, and personalized insights - anytime, at your pace.",
   "alm.catalog.card.course.plural": "|||COURSE|||",
@@ -1308,5 +1308,6 @@
   "alm.menu.items.more": "More",
   "alm.nativeApp.networkAvailable": "Network Available",
   "alm.nativeApp.goBackOnlineMessage": "Go Back Online?",
-  "alm.sidebar.downloads": "Downloads"
+  "alm.sidebar.downloads": "Downloads",
+  "alm.search.placeholder.assistant.text": "Search or ask AI Assistant"
 }

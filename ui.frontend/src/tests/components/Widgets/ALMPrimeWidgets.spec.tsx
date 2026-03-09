@@ -63,14 +63,21 @@ import {
 // Mock path must match component's import (ALMPrimeWidgets imports from '../../../utils/global').
 // From component dir that resolves to almLib/utils/global; from test we mock same resolved module.
 jest.mock('../../../almLib/utils/global', () => {
-  const config = { homePageLayoutConfig: null as any, widgetConfig: null as any };
+  const config = { homePageLayoutConfig: null as any, widgetConfig: null as any, guest: false };
+  let guestOverride: boolean | null = null;
   return {
     getALMUser: jest.fn(() =>
       Promise.resolve({
         user: { account: { enableAiCoach: true } },
       })
     ),
-    getALMConfig: () => config,
+    getALMConfig: () => (guestOverride !== null ? { ...config, guest: guestOverride } : config),
+    __setGuestForTest: (guest: boolean) => {
+      guestOverride = guest;
+    },
+    __clearGuestOverride: () => {
+      guestOverride = null;
+    },
     getWidgetConfig: () => config.widgetConfig || { isMobile: false, disableLinks: false },
     getWindowObject: () => ({
       innerWidth: 1024,
@@ -208,6 +215,23 @@ describe('ALMPrimeWidgets', () => {
       await screen.findByTestId('simple-row-layout-engine', {}, { timeout: 3000 });
 
       expect(screen.queryByTestId(VIRTUAL_COACH_WIDGET_TEST_ID)).not.toBeInTheDocument();
+    });
+
+    it('does not add virtual coach widget when guest is true', async () => {
+      const { getALMUser, __setGuestForTest, __clearGuestOverride } = require('../../../almLib/utils/global');
+      (getALMUser as jest.Mock).mockResolvedValueOnce({
+        user: { account: { enableAiCoach: true } },
+      });
+
+      __setGuestForTest(true);
+
+      render(<ALMPrimeWidgets widgetConfig={widgetConfigWithMasthead as any} />);
+
+      await screen.findByTestId('simple-row-layout-engine', {}, { timeout: 3000 });
+
+      expect(screen.queryByTestId(VIRTUAL_COACH_WIDGET_TEST_ID)).not.toBeInTheDocument();
+
+      __clearGuestOverride();
     });
   });
 });

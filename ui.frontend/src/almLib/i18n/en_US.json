@@ -1308,5 +1308,6 @@
   "alm.menu.items.more": "More",
   "alm.nativeApp.networkAvailable": "Network Available",
   "alm.nativeApp.goBackOnlineMessage": "Go Back Online?",
-  "alm.sidebar.downloads": "Downloads"
+  "alm.sidebar.downloads": "Downloads",
+  "alm.search.placeholder.assistant.text": "Search or ask AI Assistant"
 }

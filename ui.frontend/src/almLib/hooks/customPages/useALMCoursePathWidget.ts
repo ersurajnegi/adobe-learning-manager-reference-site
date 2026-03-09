@@ -60,6 +60,12 @@ const recommendationTypeMap: { [ref: string]: string } = {
   [WidgetType.TRENDING_RECO]: 'peer_group',
   [WidgetType.AOI_RECO]: 'skill_interest',
 };
+const canHideWidgetList = [
+  WidgetType.ADMIN_RECO,
+  WidgetType.RECOMMENDATIONS_STRIP,
+  WidgetType.BOOKMARKS,
+  WidgetType.AOI_RECO,
+];
 
 export const useCoursePathWidget = (widget: Widget) => {
   const [state, setState] = useState({
@@ -236,6 +242,7 @@ export const useCoursePathWidget = (widget: Widget) => {
         fetchingData: false,
         fetchedAll: true,
         firstFetchDone: true,
+        hideList: canHideWidgetList.includes(widget.widgetRef as WidgetType) && !prevState.items?.length,
       }));
       return;
     }

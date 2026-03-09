@@ -2,7 +2,7 @@ import React, { useEffect, useMemo } from 'react';
 import { CustomWidget } from '../../models';
 import { Portal } from '../Portal';
 import { widgetRegistry } from './widgetRegistry';
-import { WidgetType } from '../../utils/widgets/common';
+import { WidgetType, WIDGET_REF_TO_TYPE, WidgetTypeNew } from '../../utils/widgets/common';
 import { setIsCustomPage } from '../../utils/widgets/utils';
 import { Provider, lightTheme } from '@adobe/react-spectrum';
 import { handleCommaSeparatedValues } from './almWidgetUtils';
@@ -51,6 +51,7 @@ const ALMWidgetContainer: React.FC<ALMWidgetContainerProps> = ({ container, widg
     const componentProps: CustomWidget = {
       id: widgetProps.widgetId,
       widgetRef: widgetProps.widgetRef,
+      type: (WIDGET_REF_TO_TYPE as {[key: string]: WidgetTypeNew})[widgetProps.widgetRef],
       attributes: handleCommaSeparatedValues(widgetProps.widgetRef, widgetProps.params || {}),
     };
 

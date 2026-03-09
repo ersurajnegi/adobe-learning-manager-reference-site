@@ -1,3 +1,5 @@
+import { WidgetTypeNew } from "@almLib/utils/widgets/common";
+
 export interface BaseWidgetAttributes {
   title?: string;
   description?: string;
@@ -120,7 +122,7 @@ export interface CustomPageConfig {
 export interface CustomWidget {
   id: string;
   widgetRef: string;
-  type?: string;
+  type?: WidgetTypeNew;
   attributes: WidgetLayoutAttributes;
 }
 

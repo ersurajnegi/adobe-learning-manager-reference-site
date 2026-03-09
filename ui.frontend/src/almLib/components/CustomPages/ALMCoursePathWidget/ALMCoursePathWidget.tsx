@@ -11,6 +11,7 @@ import {
   showProgressBar,
   showRating,
   showSkills,
+  showRecommendedReason,
 } from '../../Widgets/ALMPrimeStrip/ALMPrimeStrip.helper';
 import { JOBAID } from '../../../utils/constants';
 import {
@@ -54,6 +55,7 @@ const ALMCoursePathWidget: React.FC<{
     removeBookmarkHandler,
     enrollmentHandler,
     updateLearningObject,
+    hideList,
   } = useCoursePathWidget(widget);
 
   const {
@@ -133,7 +135,7 @@ const ALMCoursePathWidget: React.FC<{
             return (
               <li key={`${item.id}_${widget.widgetRef}`} data-index={idx}>
                 <div className={`${styles.loCard} ${styles.catalogCard}`}>
-                  {getItemTemplate(item)}
+                  {getItemTemplate(item, element)}
                 </div>
               </li>
             );
@@ -143,7 +145,7 @@ const ALMCoursePathWidget: React.FC<{
     );
   }, []);
 
-  const getItemTemplate = (item: any) => {
+  const getItemTemplate = (item: any, element: any) => {
     return (
       <PrimeTrainingCardV2
         widget={widget}
@@ -167,6 +169,9 @@ const ALMCoursePathWidget: React.FC<{
         handlePlayerLaunch={launchPlayerHandler}
         handleL1FeedbackLaunch={handleL1FeedbackLaunch}
         disableLinks={disableLinks}
+        showRecommendedReason={showRecommendedReason(widget, item)}
+        recoReason={element?.reason}
+        recoReasonModel={element?.reasonModel}
       ></PrimeTrainingCardV2>
     );
   };
@@ -215,6 +220,9 @@ const ALMCoursePathWidget: React.FC<{
         className={styles.container}
         onMouseEnter={changeHoverState}
         onMouseLeave={changeHoverState}
+        style={{
+          display: hideList ? 'none' : '',
+        }}
       >
         {isInspectMode && isHovered && (
           <ALMWidgetInspectMode

@@ -338,9 +338,7 @@ describe('filters utility functions', () => {
       const result = getDefaultFiltersState(mockAccount);
 
       expect(result.loTypes.list).not.toEqual(
-        expect.arrayContaining([
-          expect.objectContaining({ value: 'virtualCoach' })
-        ])
+        expect.arrayContaining([expect.objectContaining({ value: 'virtualCoach' })])
       );
     });
 

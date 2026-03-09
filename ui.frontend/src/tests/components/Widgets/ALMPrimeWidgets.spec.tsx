@@ -218,7 +218,11 @@ describe('ALMPrimeWidgets', () => {
     });
 
     it('does not add virtual coach widget when guest is true', async () => {
-      const { getALMUser, __setGuestForTest, __clearGuestOverride } = require('../../../almLib/utils/global');
+      const {
+        getALMUser,
+        __setGuestForTest,
+        __clearGuestOverride,
+      } = require('../../../almLib/utils/global');
       (getALMUser as jest.Mock).mockResolvedValueOnce({
         user: { account: { enableAiCoach: true } },
       });

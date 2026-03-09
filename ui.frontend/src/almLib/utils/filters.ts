@@ -409,10 +409,14 @@ export const getDefaultFiltersState = (account?: PrimeAccount) => {
     }
   }
   const guest = getALMConfig().guest;
-  if (!guest && account?.enableAiCoach && !filtersDefault.loTypes.list?.some(item => item.value === 'virtualCoach')) {
+  if (
+    !guest &&
+    account?.enableAiCoach &&
+    !filtersDefault.loTypes.list?.some(item => item.value === 'virtualCoach')
+  ) {
     filtersDefault.loTypes.list = [
       ...(filtersDefault.loTypes.list || []),
-      { value: 'virtualCoach', label: 'alm.training.virtualCoachJobAids', checked: false }
+      { value: 'virtualCoach', label: 'alm.training.virtualCoachJobAids', checked: false },
     ];
   }
   filtersDefault.loTypes.list = updateFilterList(

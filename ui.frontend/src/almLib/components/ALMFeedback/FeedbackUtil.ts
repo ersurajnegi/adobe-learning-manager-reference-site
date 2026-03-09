@@ -22,10 +22,7 @@ export function emitL1FeedbackLaunchSetup(): void {
 
 /** Emits L1_FEEDBACK_LAUNCHED to parent. */
 export function emitL1FeedbackLaunched(): void {
-  SendMessageToParent(
-    { type: PrimeEvent.L1_FEEDBACK_LAUNCHED },
-    GetPrimeEmitEventLinks()
-  );
+  SendMessageToParent({ type: PrimeEvent.L1_FEEDBACK_LAUNCHED }, GetPrimeEmitEventLinks());
 }
 
 /** Emits close: showBody, enable nav, L1_FEEDBACK_CLOSED with notificationIds. */

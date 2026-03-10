@@ -971,6 +971,7 @@ const PrimeTrainingPage = (props: any) => {
         </div>
         <DatePicker
           id="inputDateBox"
+          width="size-2400"
           value={certProofUploadDate}
           minValue={parseDate(formattedDate) as any}
           maxValue={today(getLocalTimeZone()) as any}

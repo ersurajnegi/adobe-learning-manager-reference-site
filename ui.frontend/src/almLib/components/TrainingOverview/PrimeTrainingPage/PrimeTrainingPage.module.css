@@ -341,6 +341,10 @@ img {
   padding: 6px 0px 6px 15px;
 }
 
+.uploadFileSubmission:focus {
+  border-radius: 100px;
+}
+
 .uploadFileSubmission button {
   display: none;
 }
@@ -407,48 +411,69 @@ img {
   display: flex;
   padding-top: 24px;
   font-weight: var(--prime-font-weight-700);
-  align-items: center;
+  align-items: flex-start;
 }
 
 .uploadFileBox {
   display: flex;
   flex-direction: column;
-  width: 75%;
+  width: 50%;
 }
 
 .enterCompletionDate {
   display: flex;
   flex-direction: column;
-  width: 22%;
 }
 
-.enterCompletionDate [class$='spectrum-Field-field'] {
-  width: 85%;
-  margin-left: 5px;
-  width: 30%;
+.enterCompletionDate [class$='spectrum-Field-field']:focus-visible {
+  border-radius: 100px;
+}
+
+.enterCompletionDate [class$='spectrum-Field-field']:focus-visible::after {
+  box-shadow: none !important;
 }
 
 .enterCompletionDate [class$='spectrum-InputGroup-input'] {
   border-bottom-left-radius: 100px;
   border-top-left-radius: 100px;
-  height: 38px;
   border: 1px solid var(--prime-color-neutral-2);
   border-right: 0;
+  height: 38px;
   padding: 5px;
+  
+}
+
+.enterCompletionDate [class$='spectrum-InputGroup-input is-invalid'] {
+  border-bottom-left-radius: 100px;
+  border-top-left-radius: 100px;
+  height: 38px;
+  padding: 5px
 }
 
 .enterCompletionDate [class$='spectrum-FieldButton'] {
   height: 38px;
   width: 25%;
+  border-bottom-right-radius: 100px;
+  border-top-right-radius: 100px;
+}
+
+.enterCompletionDate [class$='spectrum-FieldButton']::after {
+  height: 38px;
+  width: 25%;
+  border-bottom-right-radius: 100px;
+  border-top-right-radius: 100px;
 }
 
 .enterCompletionDate [class$='focus-ring'] {
   height: 38px;
+  width: 25%;
+  border-bottom-right-radius: 100px;
+  border-top-right-radius: 100px;
 }
 
-.enterCompletionDate [class$='spectrum-FieldButton']:before {
-  border-bottom-right-radius: 100px !important;
-  border-top-right-radius: 100px !important;
+.enterCompletionDate [class$='spectrum-FieldButton']::before {
+  border-bottom-right-radius: 100px;
+  border-top-right-radius: 100px;
   border: 1px solid var(--prime-color-neutral-2);
 }
 
@@ -456,8 +481,13 @@ img {
   font-weight: var(--prime-font-weight-500);
 }
 
+.enterCompletionDate [class$='spectrum-Datepicker-fieldWrapper']:focus-visible {
+  border-radius: 100px;
+}
+
 .enterCompletionDate [class$='spectrum-Datepicker-inputContents'] {
-  justify-content: center;
+  justify-content:flex-start;
+  padding-left: 0.5rem
 }
 
 .enterCompletionDate [class$='spectrum-Icon'] {

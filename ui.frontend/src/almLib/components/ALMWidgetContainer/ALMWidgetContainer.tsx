@@ -51,7 +51,7 @@ const ALMWidgetContainer: React.FC<ALMWidgetContainerProps> = ({ container, widg
     const componentProps: CustomWidget = {
       id: widgetProps.widgetId,
       widgetRef: widgetProps.widgetRef,
-      type: (WIDGET_REF_TO_TYPE as {[key: string]: WidgetTypeNew})[widgetProps.widgetRef],
+      type: (WIDGET_REF_TO_TYPE as { [key: string]: WidgetTypeNew })[widgetProps.widgetRef],
       attributes: handleCommaSeparatedValues(widgetProps.widgetRef, widgetProps.params || {}),
     };
 

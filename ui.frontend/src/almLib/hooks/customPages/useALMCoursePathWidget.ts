@@ -242,7 +242,8 @@ export const useCoursePathWidget = (widget: Widget) => {
         fetchingData: false,
         fetchedAll: true,
         firstFetchDone: true,
-        hideList: canHideWidgetList.includes(widget.widgetRef as WidgetType) && !prevState.items?.length,
+        hideList:
+          canHideWidgetList.includes(widget.widgetRef as WidgetType) && !prevState.items?.length,
       }));
       return;
     }

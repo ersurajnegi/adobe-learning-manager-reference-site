@@ -19,6 +19,8 @@ import {
   CoursesAndPathWidgetAttributes,
   PrimeLearningObject,
   PrimeRecommendation,
+  PrimeRecommendations,
+  WidgetRecommendationConfigFilters,
   WidgetRecommendationFilters,
   WidgetTrainingFilters,
 } from '../../models';
@@ -53,7 +55,7 @@ const sortMap: { [ref: string]: string } = {
 const learnerStateMap: { [ref: string]: string[] } = {
   [WidgetType.MYLEARNING]: ['enrolled', 'started'],
   [WidgetType.DISCOVERY_RECO]: ['notenrolled'],
-  [WidgetType.RECOMMENDATIONS]: ['notenrolled'],
+  [WidgetType.RECOMMENDATIONS_STRIP]: ['notenrolled'],
 };
 const recommendationTypeMap: { [ref: string]: string } = {
   [WidgetType.ADMIN_RECO]: 'announcement',
@@ -165,11 +167,31 @@ export const useCoursePathWidget = (widget: Widget) => {
         trainingFilters.bookmarks = true;
         break;
       case WidgetType.DISCOVERY_RECO:
-      case WidgetType.RECOMMENDATIONS:
+      case WidgetType.RECOMMENDATIONS_STRIP:
+        const products: PrimeRecommendations[] = widget.attributes?.recommendationConfig?.products;
+        const roles: PrimeRecommendations[] = widget.attributes?.recommendationConfig?.roles;
+        const skills: PrimeRecommendations[] = widget.attributes?.recommendationConfig?.skills;
+        const recommendationConfig: WidgetRecommendationConfigFilters = {};
+        if (products?.length) {
+          recommendationConfig.products = products.map((product) => ({
+            name: product.name,
+            levels: product.levels,
+          }));
+        }
+        if (roles?.length) {
+          recommendationConfig.roles = roles.map((role) => ({
+            name: role.name,
+            levels: role.levels,
+          }));
+        }
+        if (skills?.length) {
+          recommendationConfig.skills = skills.map((skill) => (skill.name));
+        }
+        trainingFilters.recommendationConfig = recommendationConfig;
         trainingFilters.subLOsLang = false;
         trainingFilters.externalCertifications = false;
         trainingFilters.enrollmentType = ['SELF_ENROLL', 'AUTO_ENROLL'];
-        trainingFilters.include = 'instances.loResources.resources';
+        trainingFilters.include = 'instances,instances.loResources.resources';
         const account = await getALMAccount();
         if (account.recommendationAccountType != CPENEW || account.prlCriteria?.enabled) {
           trainingFilters.enforcedFieldsLO = 'products,roles,extensionOverrides,effectivenessData';
@@ -180,7 +202,7 @@ export const useCoursePathWidget = (widget: Widget) => {
             LO_TYPES.LEARNING_PROGRAM,
             LO_TYPES.CERTIFICATION,
           ];
-          trainingFilters.include = 'instances.loResources.resources,skills.skillLevel.skill';
+          trainingFilters.include = 'instances,instances.loResources.resources,skills.skillLevel.skill';
         }
     }
 
@@ -205,7 +227,7 @@ export const useCoursePathWidget = (widget: Widget) => {
         case WidgetType.BOOKMARKS:
         case WidgetType.MYLEARNING:
         case WidgetType.DISCOVERY_RECO:
-        case WidgetType.RECOMMENDATIONS:
+        case WidgetType.RECOMMENDATIONS_STRIP:
         case WidgetType.COURSES_AND_PATHS:
         default:
           response = await APIServiceInstance.getCoursePathWidgetTrainings(

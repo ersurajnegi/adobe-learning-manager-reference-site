@@ -146,11 +146,23 @@ export interface WidgetTrainingFilters {
   loTypes?: string[];
   excludeIgnoredRecommendations?: boolean;
   enforcedFieldsLO?: string;
+  recommendationConfig?: WidgetRecommendationConfigFilters;
 }
 
 export interface WidgetRecommendationFilters {
   sort?: string;
   recommendationType: string;
+}
+
+export interface WidgetRecommendationConfigFilters {
+  products?: WidgetRecommendationConfigLevels[];
+  roles?: WidgetRecommendationConfigLevels[];
+  skills?: string[];
+}
+
+export interface WidgetRecommendationConfigLevels {
+  name?: string;
+  levels?: string[];
 }
 
 /**

@@ -191,6 +191,7 @@ class ALMCustomHooks implements ICustomHooks {
       enforcedFieldsLO,
       loTypes,
       include,
+      recommendationConfig,
     } = filters;
     const { cursor, offset, pageLimit } = pagination;
 
@@ -245,6 +246,16 @@ class ALMCustomHooks implements ICustomHooks {
     }
     if (excludeIgnoredRecommendations !== undefined) {
       body['filter.excludeIgnoredRecommendations'] = excludeIgnoredRecommendations;
+    }
+    // Apply recommendations config
+    if (recommendationConfig?.products) {
+      body['filter.recommendationProducts'] = recommendationConfig.products;
+    }
+    if (recommendationConfig?.roles) {
+      body['filter.recommendationRoles'] = recommendationConfig.roles;
+    }
+    if (recommendationConfig?.skills) {
+      body['filter.skillName'] = recommendationConfig.skills;
     }
 
     // Set up params

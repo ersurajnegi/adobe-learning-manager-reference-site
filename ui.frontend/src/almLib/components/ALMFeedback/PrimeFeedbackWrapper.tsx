@@ -152,6 +152,7 @@ const PrimeFeedbackWrapper: React.FC<{
   };
 
   const fetchLoDetails = async () => {
+    console.log('Inside fetch lo details');
     const notificationParams: QueryParams = {};
     notificationParams['userSelectedChannels'] = COURSE_L1_FEEDBACK_CHANNEL;
     const learningObject = await fetchCurrentLo(trainingId, closeFeedbackPopUp);
@@ -258,7 +259,7 @@ const PrimeFeedbackWrapper: React.FC<{
       return;
     }
     const interval = setInterval(async () => {
-      if (numRetries.current === 50) {
+      if (numRetries.current === 2) {
         clearInterval(interval);
         setGeneratingFeedback(false);
         console.log('Max retries done interval for LO');
@@ -328,6 +329,7 @@ const PrimeFeedbackWrapper: React.FC<{
   };
 
   const processL1FeedbackEmailNotification = async (learningObject: PrimeLearningObject) => {
+    console.log('Inside email function');
     if (emailNotificationId) {
       const emailNotification = await getUserNotification(emailNotificationId);
       if (emailNotification && !emailNotification.actionTaken) {

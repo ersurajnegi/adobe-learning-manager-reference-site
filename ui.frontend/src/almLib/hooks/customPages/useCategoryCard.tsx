@@ -30,17 +30,22 @@ export const useCategoryCard = ({ item, source, hideImage = false }: UseCategory
 
   const navigateToCatalog = () => {
     const params = {
-      selectedListableCatalogIds: source === CategorySource.CATALOGS ? id : '',
-      selectedRecommendationRoles: source === CategorySource.ROLES ? name : '',
-      selectedRecommendationProducts: source === CategorySource.PRODUCTS ? name : '',
+      // selectedListableCatalogIds: source === CategorySource.CATALOGS ? id : '',
+      // selectedRecommendationRoles: source === CategorySource.ROLES ? name : '',
+      // selectedRecommendationProducts: source === CategorySource.PRODUCTS ? name : '',
+      catalogs: source === CategorySource.CATALOGS ? id : '',
+      roles: source === CategorySource.ROLES ? name : '',
+      products: source === CategorySource.PRODUCTS ? name : '',
     };
     alm.navigateToCatalogPage(params);
   };
 
   const navigateToCustomPage = () => {
-    if (item.pageId) {
+    if (item.pageId && typeof alm.navigateToCustomPage === 'function') {
       alm.navigateToCustomPage(item.pageId);
       return;
+    } else {
+      navigateToCatalog();
     }
   };
 

@@ -173,19 +173,19 @@ export const useCoursePathWidget = (widget: Widget) => {
         const skills: PrimeRecommendations[] = widget.attributes?.recommendationConfig?.skills;
         const recommendationConfig: WidgetRecommendationConfigFilters = {};
         if (products?.length) {
-          recommendationConfig.products = products.map((product) => ({
+          recommendationConfig.products = products.map(product => ({
             name: product.name,
             levels: product.levels,
           }));
         }
         if (roles?.length) {
-          recommendationConfig.roles = roles.map((role) => ({
+          recommendationConfig.roles = roles.map(role => ({
             name: role.name,
             levels: role.levels,
           }));
         }
         if (skills?.length) {
-          recommendationConfig.skills = skills.map((skill) => (skill.name));
+          recommendationConfig.skills = skills.map(skill => skill.name);
         }
         trainingFilters.recommendationConfig = recommendationConfig;
         trainingFilters.subLOsLang = false;
@@ -202,7 +202,8 @@ export const useCoursePathWidget = (widget: Widget) => {
             LO_TYPES.LEARNING_PROGRAM,
             LO_TYPES.CERTIFICATION,
           ];
-          trainingFilters.include = 'instances,instances.loResources.resources,skills.skillLevel.skill';
+          trainingFilters.include =
+            'instances,instances.loResources.resources,skills.skillLevel.skill';
         }
     }
 

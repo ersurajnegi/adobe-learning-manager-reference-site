@@ -101,7 +101,6 @@ const PrimeFeedbackWrapper: React.FC<{
   };
 
   useEffect(() => {
-    emitL1FeedbackLaunchSetup();
     fetchLoDetails();
     return () => emitL1FeedbackClosed([]);
   }, []);
@@ -153,20 +152,26 @@ const PrimeFeedbackWrapper: React.FC<{
   };
 
   const fetchLoDetails = async () => {
-    console.log('Inside fetch lo details');
     const notificationParams: QueryParams = {};
     notificationParams['userSelectedChannels'] = COURSE_L1_FEEDBACK_CHANNEL;
     const learningObject = await fetchCurrentLo(trainingId, closeFeedbackPopUp);
+    if (!learningObject) {
+      return;
+    }
     setLearningObject(learningObject);
     const enrolledInstance = trainingInstanceId
       ? (learningObject.instances || []).find(instance => instance.id === trainingInstanceId)
-      : learningObject.enrollment.loInstance;
+      : learningObject.enrollment?.loInstance;
     setEnrolledInstance(enrolledInstance);
     const enrollment = enrolledInstance?.enrollment
       ? enrolledInstance.enrollment
       : learningObject.enrollment;
+    if (!enrollment) {
+      closeFeedbackPopUp();
+      return;
+    }
     setEnrollment(enrollment);
-    setProgressPercent(enrollment.progressPercent);
+    setProgressPercent(enrollment.progressPercent ?? 0);
     if (emailNotificationId) {
       await processL1FeedbackEmailNotification(learningObject);
       return;
@@ -223,6 +228,7 @@ const PrimeFeedbackWrapper: React.FC<{
       closeFeedbackPopUp();
       return;
     }
+    emitL1FeedbackLaunchSetup();
     setGeneratingFeedback(true);
     const allNotificationsReceived = await getAndRetryNotificationsForLOs(
       learningObjects,
@@ -252,7 +258,7 @@ const PrimeFeedbackWrapper: React.FC<{
       return;
     }
     const interval = setInterval(async () => {
-      if (numRetries.current === 2) {
+      if (numRetries.current === 50) {
         clearInterval(interval);
         setGeneratingFeedback(false);
         console.log('Max retries done interval for LO');
@@ -322,10 +328,10 @@ const PrimeFeedbackWrapper: React.FC<{
   };
 
   const processL1FeedbackEmailNotification = async (learningObject: PrimeLearningObject) => {
-    console.log('Inside email function');
     if (emailNotificationId) {
       const emailNotification = await getUserNotification(emailNotificationId);
       if (emailNotification && !emailNotification.actionTaken) {
+        emitL1FeedbackLaunchSetup();
         emitL1FeedbackLaunched();
         loNotificationMap.current = loNotificationMap.current.set(trainingId, emailNotification);
         notificationsReceived.current = true;

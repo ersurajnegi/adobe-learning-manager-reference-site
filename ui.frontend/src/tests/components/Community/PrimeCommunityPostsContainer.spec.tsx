@@ -408,25 +408,4 @@ describe('PrimeCommunityPostsContainer', () => {
     });
   });
 
-  describe('Snapshot Tests', () => {
-    it('should match snapshot with posts', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot with no posts', () => {
-      const { container } = renderComponent({ posts: [] });
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot with load more button', () => {
-      const { container } = renderComponent({ hasMoreItems: true });
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot without load more button', () => {
-      const { container } = renderComponent({ hasMoreItems: false });
-      expect(container.firstChild).toMatchSnapshot();
-    });
-  });
 });

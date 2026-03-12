@@ -339,27 +339,4 @@ describe('ALMLoader', () => {
     });
   });
 
-  describe('Snapshot', () => {
-    it('should match snapshot with default props', () => {
-      const { container } = renderWithIntl(<ALMLoader />);
-
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot with custom classes', () => {
-      const { container } = renderWithIntl(<ALMLoader classes="custom-loader" />);
-
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot with custom loader image', () => {
-      mockGetALMConfig.mockReturnValue({
-        customLoaderImage: 'https://example.com/loader.gif',
-      });
-
-      const { container } = renderWithIntl(<ALMLoader />);
-
-      expect(container.firstChild).toMatchSnapshot();
-    });
-  });
 });

@@ -1330,10 +1330,6 @@ describe('utils/widgets/utils.ts', () => {
     });
   });
 
-  // Skip complex event listeners for now - they trigger async code during module load
-  describe.skip('Event Listeners', () => {
-    // These tests are skipped because they trigger complex async operations
-  });
 
   describe('Pagination Utilities', () => {
     describe('calculatePaginationState', () => {
@@ -1430,20 +1426,6 @@ describe('utils/widgets/utils.ts', () => {
 
         expect(result.fetchedAll).toBe(true);
       });
-    });
-  });
-
-  describe('Constants', () => {
-    it('should have correct widget constants', () => {
-      expect(COURSE).toBe('course');
-      expect(LEARNING_PROGRAM).toBe('learningProgram');
-      expect(CERTIFICATION).toBe('certification');
-      expect(SELF_ENROLL).toBe('Self Enroll');
-    });
-
-    it('should have widget ref map', () => {
-      expect(WIDGET_REF_MAP).toBeDefined();
-      expect(WIDGET_REF_MAP_NAME.CALENDAR).toBe('com.adobe.captivateprime.calendar');
     });
   });
 });

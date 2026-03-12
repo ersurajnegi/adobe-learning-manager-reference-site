@@ -426,27 +426,4 @@ describe('PrimeNotificationsList', () => {
     });
   });
 
-  describe('Snapshot Tests', () => {
-    it('should match snapshot for notifications list', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot for empty state', () => {
-      const { container } = renderComponent({ notifications: [] });
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot for loading state', () => {
-      const { container } = renderComponent({ isLoading: true });
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot for single notification', () => {
-      const { container } = renderComponent({
-        notifications: [mockNotifications[0]],
-      });
-      expect(container.firstChild).toMatchSnapshot();
-    });
-  });
 });

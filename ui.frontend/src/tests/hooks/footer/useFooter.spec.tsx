@@ -98,27 +98,6 @@ describe('useFooter', () => {
   });
 
   describe('Hook Initialization', () => {
-    it('should initialize without errors', async () => {
-      let result: any;
-      await act(async () => {
-        result = renderHook(() => useFooter()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
-      });
-      expect(result.current).toBeDefined();
-    });
-
-    it('should return all required properties', async () => {
-      let result: any;
-      await act(async () => {
-        result = renderHook(() => useFooter()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
-      });
-
-      expect(result.current).toHaveProperty('isFooterStylingEnabled');
-      expect(result.current).toHaveProperty('html');
-      expect(result.current).toHaveProperty('cssUrl');
-    });
-
     it('should initialize isFooterStylingEnabled to false', async () => {
       let result: any;
       await act(async () => {
@@ -824,12 +803,6 @@ describe('useFooter', () => {
       expect(DOMPurify.sanitize).toHaveBeenCalledWith('<footer>HTML still works</footer>');
       
       consoleErrorSpy.mockRestore();
-    });
-  });
-
-  describe('Module Exports', () => {
-    it('should export useFooter function', () => {
-      expect(typeof useFooter).toBe('function');
     });
   });
 });

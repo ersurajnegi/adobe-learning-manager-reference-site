@@ -414,16 +414,6 @@ describe('ALMCoursePathWidget Component', () => {
   // ============================================================================
 
   describe('Props', () => {
-    it('should default disableLinks to false', () => {
-      render(<ALMCoursePathWidget {...defaultProps} />);
-      expect(true).toBe(true); // disableLinks is passed to training cards
-    });
-
-    it('should handle disableLinks when true', () => {
-      render(<ALMCoursePathWidget {...defaultProps} disableLinks={true} />);
-      expect(true).toBe(true); // disableLinks is passed to training cards
-    });
-
     it('should default isInspectMode to false', () => {
       const { container } = render(<ALMCoursePathWidget {...defaultProps} />);
       expect(container.querySelector('[data-testid="widget-inspect-mode"]')).toBeFalsy();

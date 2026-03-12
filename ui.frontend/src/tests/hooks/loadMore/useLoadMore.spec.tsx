@@ -84,24 +84,6 @@ describe('useLoadMore', () => {
   });
 
   describe('Hook Initialization', () => {
-    it('should initialize without errors', () => {
-      const mockCallback = jest.fn();
-      const elementRef = createRef<HTMLDivElement>();
-      
-      const props = {
-        items: [],
-        callback: mockCallback,
-        elementRef,
-      };
-
-      let result: any;
-      act(() => {
-        result = renderHook(() => useLoadMore(props)).result;
-      });
-
-      expect(result.current).toBeDefined();
-    });
-
     it('should return elementRef in array', () => {
       const mockCallback = jest.fn();
       const elementRef = createRef<HTMLDivElement>();
@@ -357,30 +339,6 @@ describe('useLoadMore', () => {
       });
 
       expect(mockCallback).not.toHaveBeenCalled();
-    });
-
-    it('should handle callback as function check', () => {
-      const nonFunctionCallback = 'not a function' as any;
-      const mockElement = document.createElement('div');
-      const elementRef = { current: mockElement };
-      
-      const props = {
-        items: [],
-        callback: nonFunctionCallback,
-        elementRef,
-      };
-
-      act(() => {
-        renderHook(() => useLoadMore(props));
-      });
-
-      // Simulate intersection - should not throw
-      act(() => {
-        intersectionObserverCallback([{ isIntersecting: true }]);
-      });
-
-      // No error should occur
-      expect(true).toBe(true);
     });
 
     it('should invoke callback multiple times for multiple intersections', () => {
@@ -702,12 +660,6 @@ describe('useLoadMore', () => {
       expect(options.threshold).toBe(0.75);
       expect(options.rootMargin).toBe('100px'); // Default preserved
       expect(options.root).toBeNull(); // Default preserved
-    });
-  });
-
-  describe('Module Exports', () => {
-    it('should export useLoadMore as default', () => {
-      expect(typeof useLoadMore).toBe('function');
     });
   });
 });

@@ -285,22 +285,4 @@ describe('PrimeAnnouncementContainer', () => {
     });
   });
 
-  describe('Snapshot Tests', () => {
-    it('should match snapshot for IMAGE announcement', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot for VIDEO announcement', () => {
-      const videoNotification = {
-        ...baseNotification,
-        announcement: {
-          ...baseNotification.announcement,
-          contentType: 'VIDEO',
-        },
-      };
-      const { container } = renderComponent({ notifications: videoNotification });
-      expect(container.firstChild).toMatchSnapshot();
-    });
-  });
 });

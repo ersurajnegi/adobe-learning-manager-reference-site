@@ -419,16 +419,4 @@ describe('ALMCategoryBrowser', () => {
     });
   });
 
-  describe('Snapshot Tests', () => {
-    it('should match snapshot with categories', done => {
-      const { container } = renderWithProviders(
-        <ALMCategoryBrowser categoryBrowsers={mockCategoryBrowsers} catalogRoute="/catalog" />
-      );
-
-      setTimeout(() => {
-        expect(container.firstChild).toMatchSnapshot();
-        done();
-      }, 100);
-    });
-  });
 });

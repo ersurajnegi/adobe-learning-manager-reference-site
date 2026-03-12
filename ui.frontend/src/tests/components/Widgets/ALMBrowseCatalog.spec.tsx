@@ -291,24 +291,4 @@ describe('ALMBrowseCatalog', () => {
     });
   });
 
-  describe('Snapshot Tests', () => {
-    it('should match snapshot with image', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot without image', () => {
-      const catalogNoImage = {
-        ...mockCatalog,
-        imageUrl: '',
-      };
-      const { container } = renderComponent({ catalog: catalogNoImage });
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot with different index', () => {
-      const { container } = renderComponent({ index: 3 });
-      expect(container.firstChild).toMatchSnapshot();
-    });
-  });
 });

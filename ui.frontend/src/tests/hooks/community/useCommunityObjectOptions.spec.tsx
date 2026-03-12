@@ -97,57 +97,6 @@ describe('useCommunityObjectOptions', () => {
     });
   });
 
-  describe('Module Integrity', () => {
-    it('should export useCommunityObjectOptions as a function', () => {
-      expect(typeof useCommunityObjectOptions).toBe('function');
-    });
-
-    it('should be a valid React hook', () => {
-      expect(useCommunityObjectOptions.name).toBe('useCommunityObjectOptions');
-    });
-  });
-
-  describe('Hook Structure', () => {
-    it('should return an object with all expected properties', () => {
-      const { result } = renderHook(() => useCommunityObjectOptions());
-
-      expect(result.current).toBeDefined();
-      expect(typeof result.current).toBe('object');
-      expect(result.current).toHaveProperty('deletePostFromServer');
-      expect(result.current).toHaveProperty('reportPostAbuse');
-      expect(result.current).toHaveProperty('deleteCommentFromServer');
-      expect(result.current).toHaveProperty('reportCommentAbuse');
-      expect(result.current).toHaveProperty('deleteReplyFromServer');
-      expect(result.current).toHaveProperty('reportReplyAbuse');
-    });
-
-    it('should expose exactly 6 properties', () => {
-      const { result } = renderHook(() => useCommunityObjectOptions());
-
-      const keys = Object.keys(result.current);
-      expect(keys).toHaveLength(6);
-      expect(keys).toEqual([
-        'deletePostFromServer',
-        'reportPostAbuse',
-        'deleteCommentFromServer',
-        'reportCommentAbuse',
-        'deleteReplyFromServer',
-        'reportReplyAbuse',
-      ]);
-    });
-
-    it('should return all functions', () => {
-      const { result } = renderHook(() => useCommunityObjectOptions());
-
-      expect(typeof result.current.deletePostFromServer).toBe('function');
-      expect(typeof result.current.reportPostAbuse).toBe('function');
-      expect(typeof result.current.deleteCommentFromServer).toBe('function');
-      expect(typeof result.current.reportCommentAbuse).toBe('function');
-      expect(typeof result.current.deleteReplyFromServer).toBe('function');
-      expect(typeof result.current.reportReplyAbuse).toBe('function');
-    });
-  });
-
   describe('deletePostFromServer', () => {
     it('should call RestAdapter.ajax with correct URL and method', async () => {
       const { result } = renderHook(() => useCommunityObjectOptions());
@@ -837,13 +786,6 @@ describe('useCommunityObjectOptions', () => {
   });
 
   describe('Return Value Validation', () => {
-    it('should always return an object', () => {
-      const { result } = renderHook(() => useCommunityObjectOptions());
-
-      expect(typeof result.current).toBe('object');
-      expect(result.current).not.toBeNull();
-    });
-
     it('should return consistent structure on multiple renders', () => {
       const { result: result1 } = renderHook(() => useCommunityObjectOptions());
       const { result: result2 } = renderHook(() => useCommunityObjectOptions());

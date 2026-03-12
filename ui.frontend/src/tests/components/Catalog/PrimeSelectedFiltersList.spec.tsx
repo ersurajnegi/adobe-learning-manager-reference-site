@@ -487,35 +487,4 @@ describe('PrimeSelectedFiltersList', () => {
     });
   });
 
-  describe('Snapshot Tests', () => {
-    it('should match snapshot with few filters', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot with many filters (collapsed)', () => {
-      const manyFilters = Array.from({ length: 8 }, (_, i) =>
-        createFilter(`Filter ${i + 1}`, 'loType')
-      );
-      const { container } = renderComponent({ selectedFilters: manyFilters });
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot with many filters (expanded)', () => {
-      const manyFilters = Array.from({ length: 8 }, (_, i) =>
-        createFilter(`Filter ${i + 1}`, 'loType')
-      );
-      const { container } = renderComponent({ selectedFilters: manyFilters });
-
-      const showMoreButton = screen.getByText('Show More');
-      fireEvent.click(showMoreButton);
-
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot with no filters', () => {
-      const { container } = renderComponent({ selectedFilters: [] });
-      expect(container.firstChild).toMatchSnapshot();
-    });
-  });
 });

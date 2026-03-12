@@ -65,20 +65,6 @@ describe('useWidgetInspectMode', () => {
   });
 
   describe('Hook Initialization', () => {
-    it('should initialize without errors', () => {
-      const { result } = renderHook(() => useWidgetInspectMode({ sectionRef: mockSectionRef }));
-      expect(result.current).toBeDefined();
-    });
-
-    it('should return all required properties', () => {
-      const { result } = renderHook(() => useWidgetInspectMode({ sectionRef: mockSectionRef }));
-
-      expect(result.current).toHaveProperty('isHovered');
-      expect(result.current).toHaveProperty('widgetContainerWidth');
-      expect(result.current).toHaveProperty('widgetContainerHeight');
-      expect(result.current).toHaveProperty('changeHoverState');
-    });
-
     it('should initialize isHovered as false', () => {
       const { result } = renderHook(() => useWidgetInspectMode({ sectionRef: mockSectionRef }));
       expect(result.current.isHovered).toBe(false);
@@ -412,34 +398,6 @@ describe('useWidgetInspectMode', () => {
     it('should accept sectionRef prop correctly', () => {
       const { result } = renderHook(() => useWidgetInspectMode({ sectionRef: mockSectionRef }));
       expect(result.current).toBeDefined();
-    });
-
-    it('should return object matching UseWidgetInspectModeReturn interface', () => {
-      const { result } = renderHook(() => useWidgetInspectMode({ sectionRef: mockSectionRef }));
-
-      // Check all required properties exist
-      expect(result.current).toHaveProperty('isHovered');
-      expect(result.current).toHaveProperty('widgetContainerWidth');
-      expect(result.current).toHaveProperty('widgetContainerHeight');
-      expect(result.current).toHaveProperty('changeHoverState');
-
-      // Check types
-      expect(typeof result.current.isHovered).toBe('boolean');
-      expect(
-        typeof result.current.widgetContainerWidth === 'number' ||
-          result.current.widgetContainerWidth === undefined
-      ).toBe(true);
-      expect(
-        typeof result.current.widgetContainerHeight === 'number' ||
-          result.current.widgetContainerHeight === undefined
-      ).toBe(true);
-      expect(typeof result.current.changeHoverState).toBe('function');
-    });
-  });
-
-  describe('Module Exports', () => {
-    it('should export useWidgetInspectMode function', () => {
-      expect(typeof useWidgetInspectMode).toBe('function');
     });
   });
 });

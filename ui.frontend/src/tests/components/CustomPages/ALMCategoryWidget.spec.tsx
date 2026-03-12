@@ -806,13 +806,6 @@ describe('ALMCategoryWidget Component', () => {
       expect(inspectMode).toBeFalsy();
     });
 
-    it('should handle disableLinks when true', () => {
-      render(<ALMCategoryWidget {...defaultProps} disableLinks={true} />);
-
-      // disableLinks should be passed to cards (verified by component rendering)
-      expect(true).toBe(true);
-    });
-
     it('should handle isInspectMode when true', () => {
       mockUseWidgetInspectMode.mockReturnValue({
         ...defaultUseWidgetInspectMode,

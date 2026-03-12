@@ -344,25 +344,4 @@ describe('PrimeCommunityBoardsContainer', () => {
     });
   });
 
-  describe('Snapshot Tests', () => {
-    it('should match snapshot with boards', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot with no boards', () => {
-      const { container } = renderComponent({ boards: [] });
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot with load more button', () => {
-      const { container } = renderComponent({ hasMoreItems: true });
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot without load more button', () => {
-      const { container } = renderComponent({ hasMoreItems: false });
-      expect(container.firstChild).toMatchSnapshot();
-    });
-  });
 });

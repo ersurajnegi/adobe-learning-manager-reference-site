@@ -247,16 +247,6 @@ describe('PrimeCommunityAddPostDialogTrigger', () => {
       expect(mockCloseDialogHandler).toHaveBeenCalled();
     });
 
-    it('should not call closeDialogHandler if not provided', () => {
-      render(<PrimeCommunityAddPostDialogTrigger {...defaultProps} closeDialogHandler={undefined} />);
-      
-      const closeButton = screen.getByTestId('close-dialog-btn');
-      fireEvent.click(closeButton);
-      
-      // Should not throw error
-      expect(true).toBe(true);
-    });
-
     it('should toggle mobile dialog when closing in mobile view', () => {
       render(<PrimeCommunityAddPostDialogTrigger {...defaultProps} inMobileView={true} />);
       

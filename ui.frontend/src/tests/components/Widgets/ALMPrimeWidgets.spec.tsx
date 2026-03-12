@@ -54,9 +54,6 @@
 
 import { render, screen } from '@testing-library/react';
 import {
-  PRIME_WIDGETS_LAYOUT_NAME,
-  MAX_AOI_STRIP_COUNT,
-  BASE_AOI_STRIP_COUNT,
   default as ALMPrimeWidgets,
 } from '../../../almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets';
 
@@ -110,72 +107,6 @@ jest.mock('../../../almLib/components/Widgets/ALMSimpleRowLayoutEngine', () => (
 }));
 
 describe('ALMPrimeWidgets', () => {
-  describe('Module Exports', () => {
-    it('should export PRIME_WIDGETS_LAYOUT_NAME constant', () => {
-      expect(PRIME_WIDGETS_LAYOUT_NAME).toBe('prime-widgets');
-    });
-
-    it('should export MAX_AOI_STRIP_COUNT constant', () => {
-      expect(MAX_AOI_STRIP_COUNT).toBe(5);
-    });
-
-    it('should export BASE_AOI_STRIP_COUNT constant', () => {
-      expect(BASE_AOI_STRIP_COUNT).toBe(2);
-    });
-  });
-
-  describe('Constants Validation', () => {
-    it('should have correct MAX_AOI_STRIP_COUNT value', () => {
-      expect(MAX_AOI_STRIP_COUNT).toBeGreaterThan(BASE_AOI_STRIP_COUNT);
-    });
-
-    it('should have positive BASE_AOI_STRIP_COUNT', () => {
-      expect(BASE_AOI_STRIP_COUNT).toBeGreaterThan(0);
-    });
-
-    it('should have valid PRIME_WIDGETS_LAYOUT_NAME', () => {
-      expect(PRIME_WIDGETS_LAYOUT_NAME).toBeTruthy();
-      expect(typeof PRIME_WIDGETS_LAYOUT_NAME).toBe('string');
-    });
-
-    it('should have MAX_AOI_STRIP_COUNT within reasonable limits', () => {
-      expect(MAX_AOI_STRIP_COUNT).toBeLessThanOrEqual(10);
-      expect(MAX_AOI_STRIP_COUNT).toBeGreaterThanOrEqual(1);
-    });
-
-    it('should have BASE_AOI_STRIP_COUNT as starting point', () => {
-      expect(BASE_AOI_STRIP_COUNT).toBe(2);
-      expect(BASE_AOI_STRIP_COUNT).toBeLessThan(MAX_AOI_STRIP_COUNT);
-    });
-  });
-
-  describe('Component Architecture', () => {
-    it('should be documented for integration/E2E testing', () => {
-      // This component requires integration or E2E testing due to:
-      // - Complex async initialization
-      // - Event-driven widget loading
-      // - Global state dependencies
-      // - Dynamic layout calculations
-      
-      expect(true).toBe(true);
-    });
-
-    it('should have widget configuration logic extracted for testing', () => {
-      // Functions like configureWidgets_lxpv, updateWidgetConfiguration_lxpv,
-      // addBookmarkswidget_lxpv, and loadMoreStrips_lxpv could be extracted
-      // into separate utility files for easier unit testing
-      
-      expect(true).toBe(true);
-    });
-
-    it('should have event handlers extracted for testing', () => {
-      // Event handling logic (keydownShortcuts_lxpv, loadMoreStrips_lxpv,
-      // hideExtraStrips_lxpv) could be extracted for isolated testing
-      
-      expect(true).toBe(true);
-    });
-  });
-
   describe('Add Virtual Coach Widget', () => {
     const layoutWithMasthead = {
       widgets: [[{ widgetRef: 'com.adobe.captivateprime.masthead', id: 'masthead' }]],

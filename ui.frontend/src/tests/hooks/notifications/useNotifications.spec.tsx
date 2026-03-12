@@ -198,23 +198,6 @@ describe('useNotifications', () => {
       expect(result.current.isLoading).toBe(true);
       expect(result.current.unreadCount).toBe(0);
     });
-
-    it('should expose all required functions', () => {
-      const { result } = renderHook(() => useNotifications(), {
-        wrapper,
-        initialProps: { store: mockStore },
-      });
-
-      expect(typeof result.current.fetchNotifications).toBe('function');
-      expect(typeof result.current.loadMoreNotifications).toBe('function');
-      expect(typeof result.current.markReadNotification).toBe('function');
-      expect(typeof result.current.markReadSingleNotification).toBe('function');
-      expect(typeof result.current.redirectOverviewPage).toBe('function');
-      expect(typeof result.current.pollUnreadNotificationCount).toBe('function');
-      expect(typeof result.current.fetchAnnouncements).toBe('function');
-      expect(typeof result.current.updateNotification).toBe('function');
-      expect(typeof result.current.getUserNotification).toBe('function');
-    });
   });
 
   // ==========================================

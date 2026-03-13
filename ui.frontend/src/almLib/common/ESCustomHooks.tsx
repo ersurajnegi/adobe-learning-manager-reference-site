@@ -405,10 +405,6 @@ class ESCustomHooks implements ICustomHooks {
     // Build ES query request object
     const requestObject: any = {
       query: '',
-      sort: {
-        name: 'publishDate',
-        order: 'desc',
-      },
       lang: [this.almConfig.locale || 'en-US'],
       filters: {
         terms: {},

@@ -27,9 +27,12 @@ export function showDontRecommend(widget: Widget, account: PrimeAccount): boolea
   const accountTypes = [CPENEW, CPE, LMS];
 
   if (
-    [WidgetTypeNew.MYLEARNING, WidgetTypeNew.BOOKMARKS, WidgetTypeNew.ADMIN_RECO].includes(
-      widget.type!
-    ) ||
+    [
+      WidgetTypeNew.MYLEARNING,
+      WidgetTypeNew.BOOKMARKS,
+      WidgetTypeNew.ADMIN_RECO,
+      WidgetTypeNew.VIRTUAL_COACH,
+    ].includes(widget.type!) ||
     (accountTypes.includes(recommendationAccountType) && !enabled)
   ) {
     return false;

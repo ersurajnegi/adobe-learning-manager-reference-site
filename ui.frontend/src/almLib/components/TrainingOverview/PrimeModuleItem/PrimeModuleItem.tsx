@@ -35,6 +35,7 @@ import {
   CHECKLIST,
   CLASSROOM,
   COMPLETED,
+  COMPLETION,
   CONNECTOR,
   CONTENT_TYPES,
   ELEARNING,
@@ -863,7 +864,11 @@ const PrimeModuleItem: React.FC<{
     const maxAttempts = maxAttemptCount || 0;
     const attemptsFinished = learnerAttemptInfo?.attemptsFinishedCount || 0;
     const currentAttemptNum = learnerAttemptInfo?.currentAttemptNumber || 0;
-    const remainingCount = maxAttempts - (currentAttemptNum || attemptsFinished);
+    const attemptsUsed =
+      attemptEndCriteria === COMPLETION
+        ? attemptsFinished
+        : currentAttemptNum || attemptsFinished;
+    const remainingCount = maxAttempts - attemptsUsed;
 
     if (remainingCount >= 0) {
       return remainingCount;

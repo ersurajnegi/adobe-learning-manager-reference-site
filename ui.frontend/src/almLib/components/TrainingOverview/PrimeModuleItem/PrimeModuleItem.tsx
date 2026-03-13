@@ -865,9 +865,7 @@ const PrimeModuleItem: React.FC<{
     const attemptsFinished = learnerAttemptInfo?.attemptsFinishedCount || 0;
     const currentAttemptNum = learnerAttemptInfo?.currentAttemptNumber || 0;
     const attemptsUsed =
-      attemptEndCriteria === COMPLETION
-        ? attemptsFinished
-        : currentAttemptNum || attemptsFinished;
+      attemptEndCriteria === COMPLETION ? attemptsFinished : currentAttemptNum || attemptsFinished;
     const remainingCount = maxAttempts - attemptsUsed;
 
     if (remainingCount >= 0) {

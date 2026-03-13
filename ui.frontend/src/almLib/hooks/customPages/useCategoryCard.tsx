@@ -30,12 +30,11 @@ export const useCategoryCard = ({ item, source, hideImage = false }: UseCategory
 
   const navigateToCatalog = () => {
     const params = {
-      // selectedListableCatalogIds: source === CategorySource.CATALOGS ? id : '',
-      // selectedRecommendationRoles: source === CategorySource.ROLES ? name : '',
-      // selectedRecommendationProducts: source === CategorySource.PRODUCTS ? name : '',
-      catalogs: source === CategorySource.CATALOGS ? id : '',
+
+      catalogs: source === CategorySource.CATALOGS ? id: '',
       roles: source === CategorySource.ROLES ? name : '',
       products: source === CategorySource.PRODUCTS ? name : '',
+      convertParams:true
     };
     alm.navigateToCatalogPage(params);
   };

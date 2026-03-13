@@ -201,9 +201,12 @@ function isSearchParam(param: string) {
   return param === LEARNER_SEARCH_PARAM;
 }
 
-export function convertToLearnerDesktopParams() {
+export function convertToLearnerDesktopParams(params?: any) {
   const url = new URL(window.location.href);
-  const paramsList = url.search.substring(1).split('&');
+  let paramsList = url.search.substring(1).split('&');
+  if(params) {
+    paramsList = Object.keys(params).map(key => `${key}=${params[key]}`);
+  }
   const dataMap = {} as any;
   if (paramsList.length === 0) {
     return EMPTY_STR;

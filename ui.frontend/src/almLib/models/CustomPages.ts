@@ -1,4 +1,4 @@
-import { WidgetTypeNew } from '@almLib/utils/widgets/common';
+import { WidgetTypeNew } from '../utils/widgets/common';
 
 export interface BaseWidgetAttributes {
   title?: string;

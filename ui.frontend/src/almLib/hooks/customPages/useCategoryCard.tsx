@@ -30,11 +30,10 @@ export const useCategoryCard = ({ item, source, hideImage = false }: UseCategory
 
   const navigateToCatalog = () => {
     const params = {
-
-      catalogs: source === CategorySource.CATALOGS ? id: '',
+      catalogs: source === CategorySource.CATALOGS ? id : '',
       roles: source === CategorySource.ROLES ? name : '',
       products: source === CategorySource.PRODUCTS ? name : '',
-      convertParams:true
+      convertParams: true,
     };
     alm.navigateToCatalogPage(params);
   };

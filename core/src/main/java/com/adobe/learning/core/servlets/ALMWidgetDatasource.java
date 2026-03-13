@@ -304,17 +304,18 @@ public class ALMWidgetDatasource extends SlingAllMethodsServlet {
     vm.put("text", text);
     vm.put("value", "{Boolean}true");
     vm.put("uncheckedValue", "{Boolean}false");
-    
+
     // Determine checked state - value must be explicitly "true"
     if (value != null && "true".equalsIgnoreCase(value.trim())) {
       vm.put("checked", true);
     }
-    
+
     vm.put("renderHidden", hide);
     vm.put("fieldLabel", fieldLabel);
     vm.put("granite:itemtype", itemType);
     if (hideOption) {
       vm.put("labelId", "hideOption");
+      vm.put("granite:rel", "hideOption");
     }
     return new ValueMapResource(request.getResourceResolver(), "", resourceType, vm);
   }

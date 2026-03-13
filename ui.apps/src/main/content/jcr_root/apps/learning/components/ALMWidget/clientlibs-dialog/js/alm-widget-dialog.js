@@ -98,18 +98,14 @@ governing permissions and limitations under the License.
                     if (itemType !== selectedWidget) {
                         // Hide non-matching widgets
                         divWrapper.attr("hidden", '');
-                        if (divWrapper.find("label#hideOption").length < 1 && divWrapper.find("input.hideOption").length < 1) {
-                            let deleteName = elemName + "@Delete";
-                            $('<input>').attr({type:'hidden', name: deleteName}).appendTo(CP_DIALOG_REL);
-                            $elem.attr("disabled", "");
-                        }
+                        let deleteName = elemName + "@Delete";
+                        $('<input>').attr({type:'hidden', name: deleteName}).appendTo(CP_DIALOG_REL);
+                        $elem.attr("disabled", "");
                     } else {
                         // Show matching widgets
-                        if (divWrapper.find("label#hideOption").length < 1 && divWrapper.find("input.hideOption").length < 1) {
-                            divWrapper.removeAttr("hidden");
-                            if (isRadio) {
-                                $elem.removeAttr("hidden");
-                            }
+                        divWrapper.removeAttr("hidden");
+                        if (isRadio) {
+                            $elem.removeAttr("hidden");
                         }
                         $elem.removeAttr("disabled");
                     }

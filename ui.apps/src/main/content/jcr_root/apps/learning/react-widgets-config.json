@@ -46,6 +46,15 @@
         "type": "string",
         "default": "",
         "mandatory": false
+      },
+      {
+        "name": "Disable links",
+        "ref": "widgetConfig.attributes.disableLinks",
+        "description": "Disable navigation links in the widget",
+        "type": "boolean",
+        "default": true,
+        "mandatory": false,
+        "hidden": true
       }
     ]
   },

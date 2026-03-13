@@ -3,6 +3,10 @@
  * Increases dialog height to 80vh
  */
 
+coral-checkbox.hideOption {
+    display: none !important;
+}
+
 /* Target the dialog by its tracking feature */
 coral-dialog[trackingfeature*="learning:almwidget"] .coral3-Dialog-wrapper {
     height: 80vh !important;

@@ -170,7 +170,11 @@ const ALMLeaderboard = (props: any) => {
 
   function isLeaderboardLinkDisabled() {
     const config = getWidgetConfig();
-    return config?.disableLinks || config?.disableLeaderBoardWidgetLink;
+    return (
+      widget?.attributes?.disableLinks ||
+      config?.disableLinks ||
+      config?.disableLeaderBoardWidgetLink
+    );
   }
 
   function handleExploreClick() {

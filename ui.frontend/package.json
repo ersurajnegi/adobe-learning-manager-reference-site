@@ -2,6 +2,9 @@
   "name": "learning",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=18.20.8 <19"
+  },
   "dependencies": {
     "@adobe/react-spectrum": "3.32.2",
     "@apollo/client": "^3.5.10",
@@ -21,7 +24,7 @@
     "@types/node": "^16.11.19",
     "@types/react": "^17.0.38",
     "@types/react-dom": "^17.0.11",
-    "babel-jest": "^29.7.0",
+    "babel-jest": "^27.4.2",
     "babel-loader": "^8.2.3",
     "babel-plugin-named-asset-import": "^0.3.8",
     "babel-preset-react-app": "^10.1.0",
@@ -94,8 +97,6 @@
     "build": "npm run prettier:check && node scripts/build.js && clientlib && (cd alm-commerce && npm run build)",
     "sync": "aemsync -d -w ../ui.apps/src/main/content",
     "postinstall": "(cd alm-commerce && npm install)",
-    "test": "node scripts/test.js --watchAll ",
-    "coverage": "node scripts/test.js --coverage --collectCoverage  --watchAll",
     "prettier": "prettier --write \"**/*.{ts,css,scss,jsx,tsx}\"",
     "prettier:check": "prettier --check \"**/*.{ts,css,scss,jsx,tsx}\""
   },
@@ -124,11 +125,6 @@
   "browserslist": [
     "defaults"
   ],
-  "babel": {
-    "presets": [
-      "react-app"
-    ]
-  },
   "jest": {
     "roots": [
       "<rootDir>/src"
@@ -154,7 +150,7 @@
       "^(?!.*\\.(js|jsx|mjs|cjs|ts|tsx|css|json)$)": "<rootDir>/config/jest/fileTransform.js"
     },
     "transformIgnorePatterns": [
-      "[/\\\\]node_modules[/\\\\](?!(three|three-spritetext)[/\\\\]).+\\.(js|jsx|mjs|cjs|ts|tsx)$",
+      "[/\\\\]node_modules[/\\\\].+\\.(js|jsx|mjs|cjs|ts|tsx)$",
       "^.+\\.module\\.(css|sass|scss)$"
     ],
     "modulePaths": [],
@@ -190,5 +186,10 @@
       "jest-watch-typeahead/testname"
     ],
     "resetMocks": true
+  },
+  "babel": {
+    "presets": [
+      "react-app"
+    ]
   }
 }

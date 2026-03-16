@@ -169,12 +169,12 @@ const ALMLeaderboard = (props: any) => {
   };
 
   function isLeaderboardLinkDisabled() {
+    // Check widget attributes first for early return
+    if (widget?.attributes?.disableLinks) {
+      return true;
+    }
     const config = getWidgetConfig();
-    return (
-      widget?.attributes?.disableLinks ||
-      config?.disableLinks ||
-      config?.disableLeaderBoardWidgetLink
-    );
+    return config?.disableLinks || config?.disableLeaderBoardWidgetLink;
   }
 
   function handleExploreClick() {

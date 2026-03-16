@@ -317,10 +317,11 @@ const ALMCompliance = (props: any) => {
         '*'
       );
     }
-    if (typeof getALMObject().navigateFromComplianceWidget === 'function') {
-      getALMObject().navigateFromComplianceWidget(enrollment);
+    const almObject = getALMObject();
+    if (typeof almObject.navigateFromComplianceWidget === 'function') {
+      almObject.navigateFromComplianceWidget(enrollment);
     } else {
-      getALMObject().navigateToTrainingOverviewPage(
+      almObject.navigateToTrainingOverviewPage(
         enrollment?.learningObject?.id,
         enrollment?.loInstance?.id
       );

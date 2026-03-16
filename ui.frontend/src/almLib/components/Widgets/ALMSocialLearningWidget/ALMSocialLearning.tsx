@@ -85,14 +85,12 @@ const ALMSocialLearning = (props: any) => {
   };
 
   function isSocialLinkDisabled() {
+    if (widget?.attributes?.disableLinks) {
+      return true;
+    }
     const config = getWidgetConfig();
     const isMobileWeb = getALMConfig().learnerMobileApp;
-    return (
-      widget?.attributes?.disableLinks ||
-      config?.disableLinks ||
-      config?.disableSocialWidgetLink ||
-      isMobileWeb
-    );
+    return config?.disableLinks || config?.disableSocialWidgetLink || isMobileWeb;
   }
 
   function onExploreClick() {

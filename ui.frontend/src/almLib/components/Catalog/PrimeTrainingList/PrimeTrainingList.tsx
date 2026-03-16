@@ -24,7 +24,7 @@ import {
 } from '../../../models/PrimeModels';
 import { COMPLETED, JOBAID, LEARNING_PROGRAM, OTHER } from '../../../utils/constants';
 import { modifyTimeDDMMYY } from '../../../utils/dateTime';
-import { getALMObject, navigateToLogin } from '../../../utils/global';
+import { getALMObject, isAccAltCompletionEnabled, navigateToLogin, redirectToLoginAndAbort } from '../../../utils/global';
 import { getFormattedPrice } from '../../../utils/price';
 import {
   GetTranslation,
@@ -44,6 +44,7 @@ import { AlertType } from '../../../common/Alert/AlertDialog';
 import { useRatingsTemplate } from '../../../utils/hooks';
 import { canShowPrice } from '../PrimeTrainingCardV2/PrimeTrainingCardV2.helper';
 import { useDeviceTypeContext } from '../../../contextProviders/DeviceContextProvider';
+import { storeActionInNonLoggedMode } from '../../../utils/overview';
 
 interface SnippetTranslations {
   note: string;
@@ -115,6 +116,7 @@ const PrimeTrainingList: React.FC<{
   handleLoEnrollment?: Function;
   updateLearningObject?: Function;
   removeTrainingFromListById?: Function;
+  closeModal?: () => void;
 }> = ({
   training,
   guest,
@@ -126,6 +128,7 @@ const PrimeTrainingList: React.FC<{
   handleLoEnrollment,
   updateLearningObject,
   removeTrainingFromListById,
+  closeModal,
 }) => {
   const {
     format,
@@ -198,7 +201,7 @@ const PrimeTrainingList: React.FC<{
 
   const completionStatusHtml = useMemo(() => {
     const isStandardCompleted = training.enrollment?.state === COMPLETED;
-    const isAlternateCompleted = training.isAlternateComplete;
+    const isAlternateCompleted = isAccAltCompletionEnabled(account) && training.isAlternateComplete;
 
     if (isStandardCompleted) {
       return (
@@ -218,6 +221,18 @@ const PrimeTrainingList: React.FC<{
 
     return null;
   }, [training.enrollment?.state, training.isAlternateComplete]);
+
+  const imageContainerAriaLabel = useMemo(() => {
+    const isStandardCompleted = training.enrollment?.state === COMPLETED;
+    const isAlternateCompleted = isAccAltCompletionEnabled(account) && training.isAlternateComplete;
+
+    if (isStandardCompleted) {
+      return GetTranslation('text.completed', true);
+    } else if (isAlternateCompleted) {
+      return GetTranslation('text.completedViaAlternate', true);
+    }
+    return undefined;
+  }, [training.enrollment?.state, training.isAlternateComplete, account]);
 
   const showStateButton = () => {
     let buttonText = formatMessage({
@@ -395,12 +410,16 @@ const PrimeTrainingList: React.FC<{
 
   const exploreClickHandler = useCallback(async () => {
     try {
+      if (guest) {
+        redirectToLoginAndAbort(true);
+        return;
+      }
       await enroll();
       handleJobAidClick(training);
     } catch (error) {
       almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);
     }
-  }, [almAlert, enroll, handleJobAidClick, training]);
+  }, [almAlert, enroll, handleJobAidClick, training, guest]);
 
   const downloadClickHandler = useCallback(async () => {
     try {
@@ -418,6 +437,9 @@ const PrimeTrainingList: React.FC<{
   }, [enrollment, jobAidDownloadUrl, enroll, almAlert]);
 
   const getMetaDataHtmlForJobAid = () => {
+    if (guest) {
+      return null;
+    }
     const addLabel = GetTranslation('alm.overview.job.aid.add.from.list');
     const removeLabel = GetTranslation('alm.overview.job.aid.remove.from.list');
     const downloadLabel = GetTranslation('alm.text.download');
@@ -474,7 +496,15 @@ const PrimeTrainingList: React.FC<{
       return;
     }
     event.preventDefault();
-    type === JOBAID ? exploreClickHandler() : cardClickHandler();
+
+    if (closeModal) {
+      closeModal();
+      requestAnimationFrame(() => {
+        type === JOBAID ? exploreClickHandler() : cardClickHandler();
+      });
+    } else {
+      type === JOBAID ? exploreClickHandler() : cardClickHandler();
+    }
   };
 
   const publishedDateLabel = publishedDate.translationKey
@@ -499,16 +529,17 @@ const PrimeTrainingList: React.FC<{
             href={getTrainingLink(training.id, account.id)}
             onClick={redirectActionHandler}
             tabIndex={0}
-            aria-label={name}
+            aria-label={imageContainerAriaLabel}
           >
             {priceHtml}
-            {completionStatusHtml}
+            {training.loType !== JOBAID && completionStatusHtml}
           </a>
           <div className={styles.loDetailsContainer}>
             <a
               className={styles.title}
               href={getTrainingLink(training.id, account.id)}
               onClick={redirectActionHandler}
+              aria-label={name}
             >
               {name}
             </a>

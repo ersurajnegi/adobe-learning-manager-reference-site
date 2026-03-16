@@ -1,12 +1,16 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { Portal } from '../../Portal';
 import { PrimeAccount, PrimeLearningObject } from '../../../models/PrimeModels';
 import styles from './PrimeTrainingRelatedLoList.module.css';
 import { PrimeTrainingRelatedLO } from '../PrimeTrainingRelatedLO';
 import { Skill } from '../../../models';
-import { GetTranslationsReplaced } from '../../../utils/translationService';
+import { GetTranslation, GetTranslationsReplaced } from '../../../utils/translationService';
 import { CROSS_ICON } from '../../../utils/inline_svg';
 import { PrimeTrainingList } from '../../Catalog/PrimeTrainingList';
-import { showEffectivenessIndex, showRating } from '../../Widgets/ALMPrimeStrip/ALMPrimeStrip.helper';
+import {
+  showEffectivenessIndex,
+  showRating,
+} from '../../Widgets/ALMPrimeStrip/ALMPrimeStrip.helper';
 import { ALMLoader } from '../../Common/ALMLoader';
 import { ALMPopup } from '../../ALMPopup';
 
@@ -21,25 +25,35 @@ const PrimeTrainingRelatedLoList: React.FC<{
   loadAllItems?: () => Promise<void>;
   updateBookMark: (isBookmarked: boolean, loId: string) => Promise<void | undefined>;
 }> = props => {
-  const { relatedLOs, skills, relatedLoText, showDescription, totalCount, trainingName, account, loadAllItems, updateBookMark } = props;
-  
+  const {
+    relatedLOs,
+    skills,
+    relatedLoText,
+    showDescription,
+    totalCount,
+    trainingName,
+    account,
+    loadAllItems,
+    updateBookMark,
+  } = props;
+
   const [showModal, setShowModal] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   const remainingCount = totalCount ? totalCount - 3 : 0;
   const showSeeAllButton = remainingCount > 0;
   const allItemsLoaded = relatedLOs.length >= (totalCount || 0);
 
-  // Prevent background scrolling when modal is open
+  // Prevent background scroll + focus close button when modal opens
   useEffect(() => {
     if (showModal) {
       document.body.classList.add(styles.noScroll);
+      closeButtonRef.current?.focus();
     } else {
       document.body.classList.remove(styles.noScroll);
     }
-    return () => {
-      document.body.classList.remove(styles.noScroll);
-    };
+    return () => document.body.classList.remove(styles.noScroll);
   }, [showModal]);
 
   const openModal = async () => {
@@ -62,64 +76,94 @@ const PrimeTrainingRelatedLoList: React.FC<{
         {relatedLoText}
       </div>
       <div className={styles.descriptionText}>{showDescription}</div>
-      {displayedLOs.map((relatedLO, id) => (
-        <>
-          <PrimeTrainingRelatedLO
-            relatedLO={relatedLO}
-            skills={skills}
-            updateBookMark={updateBookMark}
-            key={relatedLO.id}
-          ></PrimeTrainingRelatedLO>
-          {id !== displayedLOs.length - 1 && <div className={styles.seperator}></div>}
-        </>
-      ))}
+      <ul className={styles.relatedLoList} role="list">
+        {displayedLOs.map((relatedLO, id) => (
+          <li key={relatedLO.id}>
+            <PrimeTrainingRelatedLO
+              relatedLO={relatedLO}
+              skills={skills}
+              updateBookMark={updateBookMark}
+            />
+            {id !== displayedLOs.length - 1 && <div className={styles.seperator}></div>}
+          </li>
+        ))}
+      </ul>
       {showSeeAllButton && (
         <button className={styles.seeAllButton} onClick={openModal}>
           {GetTranslationsReplaced('text.seeAllMore', { count: remainingCount }, true)}
         </button>
       )}
 
-      {/* Modal Overlay */}
-      {showModal && <div className={styles.modalOverlay} onClick={closeModal} />}
+      {/* Modal rendered via Portal to escape stacking context */}
+      {showModal && (
+        <Portal selector="body">
+          {/* Modal Overlay */}
+          <div className={styles.modalOverlay} onClick={closeModal} />
 
-      {/* Modal using ALMPopup */}
-      <ALMPopup
-        id="related-lo-modal"
-        direction="center"
-        isOpen={showModal}
-        onClose={closeModal}
-        dialogClass={styles.relatedLoModal}
-      >
-        <div className={styles.modalContainer}>
-          <div className={styles.modalHeader}>
-            <span className={styles.modalTitle}>{trainingName}</span>
-            <button className={styles.modalCloseButton} onClick={closeModal}>
-              {CROSS_ICON()}
-            </button>
-          </div>
-          <div className={styles.modalSubHeader}>
-            {GetTranslationsReplaced('text.alternateCoursesCount', { count: totalCount || 0 }, true)}
-          </div>
-          <div className={styles.modalBody}>
-            <ul className={styles.trainingListContainer}>
-              {relatedLOs.map(lo => (
-                <PrimeTrainingList
-                  training={lo}
-                  key={lo.id}
-                  account={account!}
-                  showRating={showRating(lo, account!)}
-                  showEffectivenessIndex={showEffectivenessIndex(lo, account!)}
-                />
-              ))}
-            </ul>
-            {isLoading && (
-              <div className={styles.loaderContainer}>
-                <ALMLoader />
+          {/* Modal using ALMPopup */}
+          <ALMPopup
+            id="related-lo-modal"
+            direction="center"
+            isOpen={showModal}
+            onClose={closeModal}
+            dialogClass={styles.relatedLoModal}
+          >
+            <div
+              className={styles.modalContainer}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="related-lo-modal-title"
+            >
+              <div className={styles.modalHeader}>
+                <span id="related-lo-modal-title" className={styles.modalTitle}>
+                  {trainingName}
+                </span>
+                <button
+                  ref={closeButtonRef}
+                  className={styles.modalCloseButton}
+                  onClick={closeModal}
+                  aria-label={GetTranslation('text.close', true)}
+                  role="button"
+                >
+                  {CROSS_ICON()}
+                </button>
               </div>
-            )}
-          </div>
-        </div>
-      </ALMPopup>
+              <div className={styles.modalSubHeader}>
+                {GetTranslationsReplaced(
+                  'text.alternateCoursesCount',
+                  { count: totalCount || 0 },
+                  true
+                )}
+              </div>
+              <div className={styles.modalBody}>
+                <ul className={styles.trainingListContainer}>
+                  {relatedLOs.map((lo, index) => (
+                    <PrimeTrainingList
+                      training={lo}
+                      key={lo.id}
+                      account={account!}
+                      showRating={showRating(lo, account!)}
+                      showEffectivenessIndex={showEffectivenessIndex(lo, account!)}
+                      closeModal={closeModal}
+                    />
+                  ))}
+                </ul>
+                {isLoading && (
+                  <div className={styles.loaderContainer}>
+                    <ALMLoader />
+                  </div>
+                )}
+              </div>
+              {/* Hidden element to trap focus back to close button */}
+              <div
+                tabIndex={0}
+                onFocus={() => closeButtonRef.current?.focus()}
+                aria-hidden="true"
+              />
+            </div>
+          </ALMPopup>
+        </Portal>
+      )}
     </>
   );
 };

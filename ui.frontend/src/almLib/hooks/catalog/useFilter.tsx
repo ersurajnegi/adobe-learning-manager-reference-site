@@ -13,6 +13,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import APIServiceInstance from '../../common/APIService';
 import {
+  clearAllFilters,
   loadUserSkills,
   updateAllFilters,
   updateFiltersOnLoad,
@@ -26,8 +27,8 @@ import {
   FilterType,
   UpdateFiltersEvent,
   userSkillsList,
-  searchFilterValue,
   FilterListObject,
+  buildListItem,
 } from '../../utils/filters';
 import {
   getALMConfig,
@@ -58,20 +59,6 @@ import { useDeviceTypeContext } from '../../contextProviders/DeviceContextProvid
 import { CatalogFilterState } from '../../store/reducers/catalog';
 import { JsonApiParse } from '../../utils/jsonAPIAdapter';
 
-const FILTER_TYPE_TO_API_PARAM: { [key: string]: string } = {
-  skillName: 'skill',
-  tagName: 'tag',
-  catalogs: 'catalog',
-};
-
-// Map filter type → response list key returned by APIs used in searchFilters
-// Defaults to 'tagList' for types not explicitly present here
-const FILTER_TYPE_TO_LIST_TYPE: { [key: string]: string } = {
-  [FILTER.SKILL_NAME]: 'skillList',
-  [FILTER.CATALOGS]: 'catalogList',
-  [FILTER.TAG_NAME]: 'tagList',
-};
-
 // Build the currently selected options map for a given filter type from the Redux store
 // - For catalogs, the store keeps a comma-separated string; convert it to { id: true }
 // - For other types, the store already has a boolean map; fall back to {}
@@ -90,31 +77,6 @@ const getSelectedItemsFromStore = (filterType: string): { [key: string]: boolean
       [key: string]: boolean;
     }) || {}
   );
-};
-
-// Normalize an API/option item into the list item shape consumed by filters UI
-// - For catalogs: label=name, value=id, checked by id
-// - For other types: label=name, value=name, checked by name (supports string or { name })
-const buildListItem = (
-  filterType: string,
-  item: { id: string; name: string },
-  selectedMap: { [key: string]: boolean }
-) => {
-  if (filterType === FILTER.CATALOGS) {
-    const id = item.id;
-    const name = item.name;
-    return {
-      label: name,
-      value: id,
-      checked: selectedMap[id] || false,
-    };
-  }
-  const name = typeof item === 'string' ? item : item.name;
-  return {
-    label: name,
-    value: name,
-    checked: selectedMap[name] || false,
-  };
 };
 
 export const useFilter = (props?: any) => {
@@ -401,6 +363,24 @@ export const useFilter = (props?: any) => {
     setFilterState({ ...filterState, [filterType]: { ...filters } });
   };
 
+  const resetFilters = (filtersToExclude?: UpdateFiltersEvent[]) => {
+    if (isBookmarksEnabled()) {
+      updateURLParams({ bookmarks: '' });
+    }
+    Object.keys(filterState).forEach((filterType: string) => {
+      if (filterState[filterType as keyof FilterState]) {
+        resetFilterList(filterType);
+      }
+    });
+    dispatch(clearAllFilters());
+    dispatch(updateAllFilters(getDefaultFilterValues()));
+    if (filtersToExclude && filtersToExclude.length > 0) {
+      filtersToExclude.forEach((filter: UpdateFiltersEvent) => {
+        updateFilters(filter);
+      });
+    }
+  };
+
   const getReactQueryParams = (queryParams: any) => {
     queryParams = convertToReactParams(queryParams);
     const url = new URL(window.location.href);
@@ -424,7 +404,7 @@ export const useFilter = (props?: any) => {
     }
     return { ...filtersFromState, ...queryParams };
   }, [filtersFromState]);
-
+  
   const searchFilters = debounce(async (query: string, type: string) => {
     if (query.length === 0) {
       clearFilterSearch(type);
@@ -443,13 +423,7 @@ export const useFilter = (props?: any) => {
     const selectedItemsFromStore: { [key: string]: boolean } = deviceContext.isDesktop
       ? getSelectedItemsFromStore(type)
       : getSelectedOptionsForMobile(type);
-    const response = await searchFilterValue(query, FILTER_TYPE_TO_API_PARAM[type]);
-    const listType = FILTER_TYPE_TO_LIST_TYPE[type];
-    const list = response
-      ? (response as any)[listType]?.map((item: any) =>
-          buildListItem(type, item, selectedItemsFromStore)
-        )
-      : [];
+    const list = await APIServiceInstance.getSearchFilterList(query, type, selectedItemsFromStore);
     setFilterState({
       ...filterState,
       [type as keyof typeof filterState]: {
@@ -462,6 +436,7 @@ export const useFilter = (props?: any) => {
 
   const clearFilterSearch = async (filterType: string) => {
     const baseApiUrl = getALMConfig().primeApiURL;
+    const guest = getALMConfig().guest;
     setFilterState({
       ...filterState,
       [filterType as keyof typeof filterState]: {
@@ -473,8 +448,8 @@ export const useFilter = (props?: any) => {
     //save in window object else call API
     let allFilterOptions: any = [];
     const optionsFromWindow = getALMAttribute(filterType);
-    if (optionsFromWindow) {
-      allFilterOptions = optionsFromWindow;
+    if (guest || optionsFromWindow) {
+      allFilterOptions = optionsFromWindow || [];
     } else {
       // Build API URL for fetching options: catalogs use the catalogs endpoint,
       // other filter types use the generic data endpoint with a filter param.
@@ -506,7 +481,7 @@ export const useFilter = (props?: any) => {
     const selectedOptions: { [key: string]: boolean } = deviceContext.isDesktop
       ? getSelectedItemsFromStore(filterType)
       : getSelectedOptionsForMobile(filterType);
-    if (filterType === FILTER.SKILL_NAME) {
+    if (filterType === FILTER.SKILL_NAME && !guest) {
       optionsList = [
         {
           value: '',
@@ -537,6 +512,7 @@ export const useFilter = (props?: any) => {
     updatePriceRangeFilter,
     setFilterState,
     resetFilterList,
+    resetFilters,
     searchFilters,
     clearFilterSearch,
     updateFilterList,

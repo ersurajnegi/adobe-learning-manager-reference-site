@@ -11,9 +11,15 @@
 .seperator {
   border-bottom: 1px solid var(--prime-color-neutral-3);
 }
-.descriptionText{
+.descriptionText {
   font-size: var(--prime-font-size-13);
   color: var(--prime-color-neutral-1);
+}
+
+.relatedLoList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
 }
 
 .seeAllButton {
@@ -41,11 +47,13 @@
   background: var(--prime-color-white);
   border-radius: 8px;
   width: 985px;
-  height: 746px;
+  max-width: 90vw;
+  max-height: 90vh;
   display: flex;
   flex-direction: column;
-  padding : 0 40px;
-  overflow: hidden;
+  padding: 0 40px 40px 40px;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .modalHeader {
@@ -53,6 +61,7 @@
   align-items: center;
   justify-content: space-between;
   margin-top: 40px;
+  flex-shrink: 0;
 }
 
 .modalTitle {
@@ -81,10 +90,10 @@
   font-size: var(--prime-font-size-14);
   border-bottom: 1px solid var(--prime-color-neutral-3);
   font-weight: var(--prime-font-weight-700);
+  flex-shrink: 0;
 }
 
 .modalBody {
-  overflow-y: auto;
   flex: 1;
   min-height: 0;
 }

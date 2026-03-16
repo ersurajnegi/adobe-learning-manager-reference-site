@@ -115,10 +115,13 @@ export const getExternalSkillFrameCss = (element: any) => {
       border: none;
       width: 24px;
       height: 24px;
+      min-width: 24px;
+      min-height: 24px;
       padding: 0;
       align-items: center;
       justify-content: center;
       display: flex;
+      margin-left: 10px;
       margin-left: 5px;
       outline: none;
     }
@@ -126,6 +129,8 @@ export const getExternalSkillFrameCss = (element: any) => {
       width: 14px;
       height: 14px;
       display: block;
+      pointer-events: none;
+      fill: currentColor;
     }
 
     .${element.closeButton}:hover {

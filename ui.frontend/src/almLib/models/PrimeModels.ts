@@ -70,6 +70,8 @@ export interface PrimeAccount {
   templatesEnabled: boolean;
   templatesConfig?: string;
   searchEnrolledChildLo?: boolean;
+  alternateCompletionEnabled?: boolean;
+  enableAiCoach?: boolean;
 }
 
 export interface CssInjection {
@@ -427,6 +429,7 @@ export interface PrimeLearningObject {
   isSubLoOrderEnforced: boolean;
   loFormat: string;
   loType: string;
+  loSubType: string;
   moduleResetEnabled: boolean;
   multienrollmentEnabled: boolean;
   rootCertificationId: string;
@@ -556,6 +559,7 @@ export interface PrimeLearningObjectResource {
   type: string;
   version: number;
   learnerAttemptInfo: LearnerAttemptInfo;
+  hasContentDrivenAttemptTracking: boolean;
   localizedMetadata: PrimeLocalizationMetadata[];
   multipleAttempt: MultipleAttempt;
   learningObject: PrimeLearningObject;
@@ -566,11 +570,11 @@ export interface PrimeLearningObjectResource {
   isChecklistMandatory: boolean;
   isExpiredSubmission?: boolean;
   vcHostingSystem: string;
+  timeSlot: PrimeModuleAccessLimit;
   checklistComment?: string;
   showChecklistComment?: boolean;
   showReviewerNameToLearner?: boolean;
   checklistReviewedBy?: PrimeUser;
-  timeSlot: PrimeModuleAccessLimit;
   submissionDate?:string;
 }
 
@@ -847,6 +851,7 @@ export interface PrimeResource {
   hasQuiz: boolean;
   hasToc: boolean;
   instructorNames: string[];
+  internalResourceId: string;
   isExternalUrl: boolean;
   isDefault: boolean;
   locale: string;

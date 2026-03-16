@@ -41,6 +41,7 @@ import {
   STANDARD_COMPLETION_ICON,
   ALTERNATE_COMPLETION_ICON,
   DOT_SEPERATOR_ICON,
+  VIRTUAL_COACH_JOB_AID_ICON,
 } from '../../../utils/inline_svg';
 import {
   formatMap,
@@ -61,6 +62,8 @@ import {
   HUNDERED_PERCENT,
   JAVASCRIPT_VOID_0,
   COMPLETED,
+  AI_COACH,
+  ENGLISH_LOCALE
 } from '../../../utils/constants';
 import { InvocationType, getExtension } from '../../../utils/native-extensibility';
 import {
@@ -78,7 +81,7 @@ import {
   openJobAid,
   showToast,
 } from './PrimeTrainingCardV2.helper';
-import { getALMObject, getWidgetConfig } from '../../../utils/global';
+import { getALMObject, getWidgetConfig , isAccAltCompletionEnabled } from '../../../utils/global';
 import { fetchJobAidResource, getTrainingLink } from '../../../utils/lo-utils';
 import { ALMEffectivenessDialog } from '../../Common/ALMEffectivenessDialog';
 import { GetPrimeObj } from '../../../utils/widgets/windowWrapper';
@@ -107,6 +110,10 @@ const LEVELS_NAME_MAP: Record<string, string> = {
   BEGINNER: 'beginner',
   INTERMEDIATE: 'intermediate',
   ADVANCED: 'advanced',
+};
+
+const FORMAT_ICON_MAP: Record<string, JSX.Element | null> = {
+  [AI_COACH]: VIRTUAL_COACH_JOB_AID_ICON(),
 };
 
 const PrimeTrainingCardV2: React.FC<{
@@ -148,6 +155,7 @@ const PrimeTrainingCardV2: React.FC<{
   widget,
   training,
   account,
+  user,
   showProgressBar,
   showDontRecommend,
   showSkills,
@@ -176,6 +184,7 @@ const PrimeTrainingCardV2: React.FC<{
   disableLinks = false,
   isAuthorPage = false,
 }) => {
+  const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
   const { format, type, skillNames, name, description, cardBgStyle, enrollment, overview } =
     useTrainingCard(training);
   const { enroll, unenroll, isEnrolled } = useJobAids(
@@ -225,6 +234,9 @@ const PrimeTrainingCardV2: React.FC<{
   const formatLabel = useMemo(() => {
     return format ? GetTranslation(`${formatMap[format]}`, true) : '';
   }, [format]);
+  const formatIcon = useMemo(() => {
+    return format ? FORMAT_ICON_MAP[format]: null;
+  }, [format]);
   const isTrainingDownloadable = training.downloadable;
   const dueDateorPublishedDate = useMemo(() => {
     let translationKey = 'alm.card.published.date';
@@ -263,7 +275,7 @@ const PrimeTrainingCardV2: React.FC<{
       return getActionTextForDisabledLinks(widget!);
     }
     return enrollment
-      ? enrollment.progressPercent == 100
+      ? enrollment.state === COMPLETED
         ? GetTranslation('locard.revisit')
         : canStart(training, isEnrollExtensionPresent, account)
           ? GetTranslation('continueCaps')
@@ -757,8 +769,12 @@ const PrimeTrainingCardV2: React.FC<{
   const jobAidActionHandler = async (event: React.MouseEvent<HTMLButtonElement>) => {
     //If not enrolled, then enroll and open JobAid
     try {
+      if (!getALMObject().isPrimeUserLoggedIn()) {
+        handleRedirectionForNonLoggedIn(training, training.instances);
+        return;
+      }
       await handleJobAidEnroll();
-      const resourceLocation = (await fetchJobAidResource(training)) || '';
+      const resourceLocation = (await fetchJobAidResource(training, false, contentLocale)) || '';
       openJobAid(training, resourceLocation);
       return;
     } catch (error) {
@@ -769,7 +785,7 @@ const PrimeTrainingCardV2: React.FC<{
     //If not enrolled, then enroll and download
     try {
       await handleJobAidEnroll();
-      const resourceLocation = await fetchJobAidResource(training, true);
+      const resourceLocation = await fetchJobAidResource(training, true, contentLocale);
       downloadFile(resourceLocation);
     } catch (error) {
       almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);
@@ -835,7 +851,7 @@ const PrimeTrainingCardV2: React.FC<{
     let resourceLocation = '';
     if (training.loType === JOBAID) {
       !enrollment && (await handleJobAidEnroll());
-      resourceLocation = (await fetchJobAidResource(training)) || '';
+      resourceLocation = (await fetchJobAidResource(training, false, contentLocale)) || '';
       openJobAid(training, resourceLocation);
       return;
     }
@@ -849,7 +865,7 @@ const PrimeTrainingCardV2: React.FC<{
 
   const completionStatus = useMemo(() => {
     const isStandardCompleted = training.enrollment?.state === COMPLETED;
-    const isAlternateCompleted = training.isAlternateComplete;
+    const isAlternateCompleted = isAccAltCompletionEnabled(account) && training.isAlternateComplete;
     const hasCompletionStatus = isStandardCompleted || isAlternateCompleted;
 
     return {
@@ -860,10 +876,16 @@ const PrimeTrainingCardV2: React.FC<{
   }, [training.enrollment?.state, training.isAlternateComplete]);
 
   const shouldShowDurationAndStatusBadge = useMemo(() => {
-    const showCompletionStatus = showCompletionStatusInfo && completionStatus.hasCompletionStatus;
-    const showDuration = showDurationInfo && training.duration;
+    const showCompletionStatus = showCompletionStatusInfo && completionStatus.hasCompletionStatus && training.loType !== JOBAID;
+    const showDuration = showDurationInfo && training.duration > 0 && training.loType !== JOBAID;
     return showCompletionStatus || showDuration;
-  }, [showCompletionStatusInfo, showDurationInfo, completionStatus.hasCompletionStatus, training.duration]);
+  }, [
+    showCompletionStatusInfo,
+    showDurationInfo,
+    completionStatus.hasCompletionStatus,
+    training.duration,
+    training.loType,
+  ]);
 
   const toggleEffectivenessDialog = () => {
     setShowEffectivenessDialog(value => !value);
@@ -941,6 +963,7 @@ const PrimeTrainingCardV2: React.FC<{
             )}
             {showFormatInfo && formatLabel && (
               <div className={styles.loFormat} data-automationid={`${name}-format`}>
+                {formatIcon}
                 {formatLabel}
               </div>
             )}

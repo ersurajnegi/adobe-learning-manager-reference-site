@@ -119,6 +119,7 @@ const ALMPrimeWidgets: React.FC<{
     layoutWidgetConfig = configureWidgetsForLayout(layoutWidgetConfig, user!);
     layoutConfigObj['widgets'] = layoutWidgetConfig;
 
+    addVirtualCoachWidget_lxpv(layoutWidgetConfig, user?.account);
     const config = addBookmarkswidget_lxpv(layoutWidgetConfig);
 
     if (config && config.length > 0) {
@@ -317,6 +318,22 @@ const ALMPrimeWidgets: React.FC<{
       ]);
     }
     return widgets;
+  };
+  const addVirtualCoachWidget_lxpv = (widgets: Array<Array<{ widgetRef: string, id: string }>>, account?: PrimeAccount) => {
+    const guest = getALMConfig().guest;
+    if (!guest && account?.enableAiCoach) {
+      const mastheadWidgetIndex = widgets.findIndex(wl =>
+        wl.find(w => w.widgetRef === 'com.adobe.captivateprime.masthead')
+      );
+      if (mastheadWidgetIndex >= 0) {
+        widgets.splice(mastheadWidgetIndex + 1, 0, [
+          { 
+            id: 'alm.strip.virtualcoach',
+            widgetRef: 'com.adobe.captivateprime.lostrip.virtualcoach'
+          },
+        ]);
+      }
+    }
   };
   const { homePageLayoutConfig } = getALMConfig();
   return (

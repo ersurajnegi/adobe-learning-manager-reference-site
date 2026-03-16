@@ -10,9 +10,10 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
+import { State } from '../../store/state';
 import { AlertType } from '../../common/Alert/AlertDialog';
 import { useAlert } from '../../common/Alert/useAlert';
 import APIServiceInstance from '../../common/APIService';
@@ -48,6 +49,7 @@ import {
   getALMObject,
   getALMUser,
   getPageAttributes,
+  isAccAltCompletionEnabled,
 } from '../../utils/global';
 import {
   filterTrainingInstance,
@@ -63,9 +65,13 @@ import { IRestAdapterAjaxOptions, QueryParams, RestAdapter } from '../../utils/r
 import { GetTranslation, getPreferredLocalizedMetadata } from '../../utils/translationService';
 import { findPrimaryEnrolledInstance } from './useTrainingPageHelper';
 import { useUserContext } from '../../contextProviders/userContextProvider';
-import { fetchCourseInstanceMapping, getTraining } from '../../utils/lo-utils';
-
-import { determineLoType, getErrorMessage } from '../../utils/lo-utils';
+import {
+  determineLoType,
+  fetchCourseInstanceMapping,
+  getErrorMessage,
+  getTraining,
+  getTrainingFromOfflineCache,
+} from '../../utils/lo-utils';
 import {
   clearBreadcrumbPathDetails,
   getBreadcrumbPath,
@@ -94,6 +100,7 @@ export const useTrainingPage = (
   const { formatMessage, locale } = useIntl();
   const [almAlert] = useAlert();
   const { user } = useUserContext() || {};
+  const account = user?.account;
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
 
   const [currentState, setCurrentState] = useState({
@@ -114,6 +121,7 @@ export const useTrainingPage = (
   } = currentState;
   const [instanceSummary, setInstanceSummary] = useState({} as PrimeLoInstanceSummary);
   const [notes, setNotes] = useState([] as PrimeNote[]);
+  const [isLoadingNotes, setIsLoadingNotes] = useState(false);
   const [discussions, setDiscussions] = useState([] as PrimeDiscussionPost[]);
   const [relatedCourses, setRelatedCourses] = useState([] as PrimeLearningObject[]);
   const [relatedLPs, setRelatedLPs] = useState([] as PrimeLearningObject[]);
@@ -122,7 +130,6 @@ export const useTrainingPage = (
   const [lastPlayingLoResourceId, setLastPlayingLoResourceId] = useState('');
   const [lastPlayingCourseId, setLastPlayingCourseId] = useState('');
   const [lastPlayingCourseInstanceId, setLastPlayingCourseInstanceId] = useState('');
-  const [refreshNotes, setRefreshNotes] = useState(false);
   const [showMoreDiscussionLink, setShowMoreDiscussionLink] = useState('');
   const [refreshTraining, setRefreshTraining] = useState(false);
   const [enrollViaModuleClick, setEnrollViaModuleClick] = useState([] as any); // storing training id, instance id and module id
@@ -138,6 +145,10 @@ export const useTrainingPage = (
   }>({}); // For flex lp instance mapping
   const [selectedLoList, setSelectedLoList] = useState({} as any);
   const dispatch = useDispatch();
+
+  const isOnline = useSelector((state: State) => state.appState.isOnline);
+  const offlineTrainings = useSelector((state: State) => state.catalog.offlineTrainings);
+
   const isCertification =
     training?.loType === CERTIFICATION || trainingId.includes('certification');
   const isCourse = training?.loType === COURSE;
@@ -185,11 +196,28 @@ export const useTrainingPage = (
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [training]);
-
   useEffect(() => {
     if (!trainingId) return;
     const getTrainingInstance = async () => {
       const loType = determineLoType(trainingId);
+      const offlineCacheTraining = getTrainingFromOfflineCache(
+        isOnline,
+        offlineTrainings,
+        trainingId,
+        instanceId
+      );
+
+      if (offlineCacheTraining) {
+        setCurrentState({
+          trainingInstance: offlineCacheTraining.cachedInstance,
+          isPreviewEnabled: false,
+          isFlexLPValidationEnabled: false,
+          isLoading: false,
+          errorCode: '',
+          courseInstanceMap: offlineCacheTraining.courseInstanceMap,
+        });
+        return;
+      }
       try {
         let queryParam: QueryParams = {};
         queryParam['include'] = params.include || DEFAULT_INCLUDE_LO_OVERVIEW;
@@ -236,10 +264,13 @@ export const useTrainingPage = (
       getTrainingInstance();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [trainingId, instanceId, params.include, refreshTraining]);
+  }, [trainingId, instanceId, params.include, refreshTraining, isOnline, offlineTrainings]);
 
   useEffect(() => {
     const getSummary = async () => {
+      if (!isOnline) {
+        return;
+      }
       const response = await APIServiceInstance.getTrainingInstanceSummary(
         trainingInstance.learningObject.id,
         trainingInstance.id
@@ -255,7 +286,7 @@ export const useTrainingPage = (
       getSummary();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [trainingInstance]);
+  }, [trainingInstance, isOnline]);
 
   const getWaitlistPosition = async ({ enrollmentId }: { enrollmentId: string }) => {
     try {
@@ -297,7 +328,7 @@ export const useTrainingPage = (
         if (!isSupplementaryLO) {
           //Refresh the training data
           setRefreshTraining(prevState => !prevState);
-          setRefreshNotes(prevState => !prevState);
+          getNotes();
         }
         if (response) {
           return response.learningObjectInstanceEnrollment;
@@ -341,7 +372,6 @@ export const useTrainingPage = (
         if (!isSupplementaryLO) {
           //Refresh the training data
           setRefreshTraining(prevState => !prevState);
-          setRefreshNotes(prevState => !prevState);
         }
         if (response) {
           return response.learningObjectInstanceEnrollment;
@@ -388,7 +418,6 @@ export const useTrainingPage = (
           headers: headers,
         });
         setRefreshTraining(prevState => !prevState);
-        setRefreshNotes(prevState => !prevState);
       } catch (error) {
         almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);
       }
@@ -439,9 +468,9 @@ export const useTrainingPage = (
 
   const jobAidClickHandler = useCallback((supplymentaryLo: PrimeLearningObject) => {
     if (isJobaidContentTypeUrl(supplymentaryLo)) {
-      window.open(getJobaidUrl(supplymentaryLo), '_blank');
+      window.open(getJobaidUrl(supplymentaryLo, contentLocale), '_blank');
     } else {
-      LaunchPlayer({ trainingId: supplymentaryLo.id });
+      LaunchPlayer({ trainingId: supplymentaryLo.id, lo: supplymentaryLo });
     }
   }, []);
 
@@ -548,13 +577,6 @@ export const useTrainingPage = (
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [trainingInstance]);
 
-  useEffect(() => {
-    if (training?.loType === COURSE && trainingInstance?.enrollment && !shouldSkipLOCalls) {
-      getNotes();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [trainingId, trainingInstance, refreshNotes]);
-
   const launchPlayerHandler = useCallback(
     async ({
       id,
@@ -567,7 +589,7 @@ export const useTrainingPage = (
     } = {}) => {
       const refreshTrainingandNotes = () => {
         setRefreshTraining(prevState => !prevState);
-        setRefreshNotes(prevState => !prevState);
+        getNotes();
       };
       const loId = id || trainingId;
       let loInstanceId = trainingInstanceId || instanceId || trainingInstance.id;
@@ -581,9 +603,10 @@ export const useTrainingPage = (
         note_id: note_id,
         note_position: note_position,
         isResetRequired: isResetRequired,
+        lo: training,
       });
     }, // eslint-disable-next-line react-hooks/exhaustive-deps
-    [trainingId]
+    [trainingId, training]
   );
 
   const alternateLanguages = useMemo(async () => {
@@ -770,11 +793,11 @@ export const useTrainingPage = (
       try {
         await RestAdapter.ajax({
           url: `${baseApiUrl}learningObjects/${loId}/resources/${loResourceId.id}/note/${note.id}`,
-          method: 'PATCH',
+          method: 'PATCH',  
           body: JSON.stringify(body),
           headers: headers,
         });
-        setRefreshNotes(prevState => !prevState);
+        getNotes();
       } catch (e) {
         almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);
         console.log(e);
@@ -791,7 +814,7 @@ export const useTrainingPage = (
           method: 'DELETE',
           headers: headers,
         });
-        setRefreshNotes(prevState => !prevState);
+        getNotes();
       } catch (e) {
         almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);
         console.log(e);
@@ -873,14 +896,21 @@ export const useTrainingPage = (
   );
 
   const getNotes = async () => {
-    const response = await getAllNotes();
-    if (response) {
-      setNotes(response);
-    } else {
-      setNotes([]);
+    if (notes.length === 0) {
+      setIsLoadingNotes(true);
     }
     try {
-    } catch (error) {}
+      const response = await getAllNotes();
+      if (response) {
+        setNotes(response);
+      } else {
+        setNotes([]);
+      }
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setIsLoadingNotes(false);
+    }
   };
   const getAllNotes = useCallback(async () => {
     try {
@@ -926,12 +956,20 @@ export const useTrainingPage = (
 
   // Check if training is not completed (via normal or alternate completion)
   const shouldFetchSourceAlternateLOs = useMemo(() => {
-    return !training?.isAlternateComplete && training?.enrollment?.state !== COMPLETED;
+    return (
+      isAccAltCompletionEnabled(account) &&
+      !training?.isAlternateComplete &&
+      training?.enrollment?.state !== COMPLETED
+    );
   }, [training?.isAlternateComplete, training?.enrollment?.state]);
 
   // Check if training should show alternate completion banner
   const shouldShowAlternateCompletionBanner = useMemo(() => {
-    return training?.enrollment?.state !== COMPLETED && training?.isAlternateComplete;
+    return (
+      isAccAltCompletionEnabled(account) &&
+      training?.enrollment?.state !== COMPLETED &&
+      training?.isAlternateComplete
+    );
   }, [training?.enrollment, training?.isAlternateComplete]);
 
   // Extract alternate LO data only when alternate completion is true
@@ -1130,7 +1168,6 @@ export const useTrainingPage = (
     isCourse && getIfCourseIsEnrollable();
   }, [trainingId, isCourse]);
 
-
   const setEnrollmentMetaForGuest = useCallback(() => {
     setIsCourseEnrollable(true);
     setIsCourseEnrolled(false);
@@ -1198,6 +1235,8 @@ export const useTrainingPage = (
     trainingOverviewAttributes,
     flexLpEnrollHandler,
     notes,
+    isLoadingNotes,
+    getNotes,
     relatedCourses,
     relatedLPs,
     sourceAlternateLOs,

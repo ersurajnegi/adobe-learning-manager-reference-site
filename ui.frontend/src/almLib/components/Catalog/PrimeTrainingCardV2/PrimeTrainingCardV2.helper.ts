@@ -2,6 +2,7 @@ import { PrimeAccount, PrimeLearningObject, PrimeLearningObjectInstance } from '
 import { GetTranslation, GetTranslationReplaced } from '../../../utils/translationService';
 import { Widget, WidgetTypeNew } from '../../../utils/widgets/common';
 import {
+  getALMConfig,
   getALMObject,
   getWidgetConfig,
   getWindowObject,
@@ -72,6 +73,7 @@ export const canStart = (
   account: PrimeAccount
 ): boolean => {
   if (
+    getALMConfig()?.guest ||
     training.isMqaEnabled ||
     (!training.enrollment && canShowPrice(training, account)) ||
     (isLinkedinLO(training) && getWidgetConfig()?.isLoadedInsideApp) ||
@@ -174,7 +176,7 @@ export const launchPlayerHandler = (training: PrimeLearningObject): void => {
     SendLinkEvent(`${GetPlayerOpenLink()}?loId=${training.id}`);
   } else {
     const playerDimension = getWidgetConfig().isMobile || CalculateIfTablet() ? '100%' : '70%';
-    LaunchPlayer({ trainingId: training.id, playerDimension });
+    LaunchPlayer({ trainingId: training.id, playerDimension, lo: training });
   }
 };
 

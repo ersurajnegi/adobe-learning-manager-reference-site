@@ -54,3 +54,7 @@ governing permissions and limitations under the License.
 .warningDialog hr {
   display: none;
 }
+.jobAidIcon {
+  vertical-align: text-top;
+  margin-left: 4px;
+}

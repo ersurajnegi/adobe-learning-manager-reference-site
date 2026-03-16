@@ -493,7 +493,7 @@ const PrimeCourseItemContainer: React.FC<{
   // checking if either parent has enforced prerequisites or the current training has enforced prerequisites
   const hasEnforcedPrerequisites =
     parentHasEnforcedPrerequisites ||
-    (training.enrollment?.progressPercent === 0 && !arePrerequisitesEnforcedAndCompleted(training));
+    (training.enrollment?.progressPercent === 0 && !arePrerequisitesEnforcedAndCompleted(training,user?.account));
 
   const isLocked = () =>
     checkIsLockedForDisplay(
@@ -503,7 +503,9 @@ const PrimeCourseItemContainer: React.FC<{
       hasEnforcedPrerequisites,
       isPartOfLP,
       isPartOfCertification,
-      isParentLOEnrolled
+      isParentLOEnrolled,
+      false,
+      user?.account
     );
 
   // Course is locked but not disabled if its part of a Flex LP

@@ -512,6 +512,18 @@ class CommerceCustomHooks implements ICustomHooks {
     }
     return null;
   }
+  async getCategoryWidgetData(filters: any, pagination: any) {
+    if (isUserLoggedIn()) {
+      return ALMCustomHooksInstance.getCategoryWidgetData(filters, pagination);
+    }
+    return null;
+  }
+  async getSearchFilterList(query: string, type: string, selectedItemsFromStore: { [key: string]: boolean }) {
+    if (isUserLoggedIn()) {
+      return ALMCustomHooksInstance.getSearchFilterList(query, type, selectedItemsFromStore);
+    }
+    return [];
+  }
 }
 
 const CommerceCustomHooksInstance = new CommerceCustomHooks();

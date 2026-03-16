@@ -99,7 +99,7 @@ import {
   EXTERNAL_AUTHOR,
   ENGLISH_LOCALE,
 } from '../../../utils/constants';
-import { modifyTime } from '../../../utils/dateTime';
+import { modifyTime, modifyTimeDDMMYY } from '../../../utils/dateTime';
 import { debounce } from '../../../utils/catalog';
 import {
   checkIfLinkedInLearningCourse,
@@ -111,8 +111,12 @@ import {
   isDarkThemeApplied,
   isExtensionAllowed,
   launchContentUrlInNewWindow,
+  navigateToLoggedInLO,
+  navigateToLogin,
+  redirectToLoginAndAbort,
   sendEvent,
   updateURLParams,
+  isAccAltCompletionEnabled,
 } from '../../../utils/global';
 import {
   useCanShowRating,
@@ -303,6 +307,7 @@ const PrimeTrainingPageMetaData: React.FC<{
 }) => {
   const { user } = useUserContext() || {};
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
+  const guest = getALMConfig().guest;
   const [almAlert] = useAlert();
   const [almConfirmationAlert] = useConfirmationAlert();
   const { formatMessage, locale } = useIntl();
@@ -350,9 +355,6 @@ const PrimeTrainingPageMetaData: React.FC<{
     return trainingInstance.state === RETIRED;
   }, [trainingInstance.state]);
   const { isDesktop, isTablet, isMobile } = useDeviceTypeContext();
-
-  const [showEnrollPopup, setShowEnrollPopup] = useState(true);
-  const SCROLL_THRESHOLD = 150;
 
   const isCourseNotEnrollable = isCourse && !isCourseEnrollable && !isCourseEnrolled;
   useEffect(() => {
@@ -405,30 +407,6 @@ const PrimeTrainingPageMetaData: React.FC<{
       document.removeEventListener(PrimeEvent.PLAYER_CLOSE, handlePlayerClose);
     };
   }, []);
-
-  const handleScroll = useCallback(() => {
-    const scrollTop = document.documentElement.scrollTop;
-    const showEnrollPopupValue = scrollTop <= SCROLL_THRESHOLD;
-    setShowEnrollPopup(showEnrollPopupValue);
-    if (!showEnrollPopupValue) {
-      setShowShareMenu(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!isMobile) {
-      return; // Only execute on mobile
-    }
-
-    const windowObject = getWindowObject();
-    const debouncedScroll = debounce(handleScroll, 100);
-
-    windowObject.addEventListener('scroll', debouncedScroll);
-
-    return () => {
-      windowObject.removeEventListener('scroll', debouncedScroll);
-    };
-  }, [handleScroll, isMobile]);
 
   const handlePlayerClose = async (event: any) => {
     const actionButton = document.getElementById(actionButtonId);
@@ -721,7 +699,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const shouldConsiderPassStatus = user.account?.shouldPreReqConsiderPassStatus;
 
   const prerequisiteCompletionText = action === START &&
-    !arePrerequisitesEnforcedAndCompleted(training, shouldConsiderPassStatus) && (
+    !arePrerequisitesEnforcedAndCompleted(training, user?.account, shouldConsiderPassStatus) && (
       <p
         className={`${styles.label} ${styles.centerAlign} ${styles.PreRequisiteAlert}`}
         data-automationid="complete-prerequisite-message"
@@ -833,7 +811,10 @@ const PrimeTrainingPageMetaData: React.FC<{
     });
   };
 
-  const { hasPrerequisites, trainingType } = doesFirstTrainingHavePrerequisites(training);
+  const { hasPrerequisites, trainingType } = doesFirstTrainingHavePrerequisites(
+    training,
+    user?.account
+  );
 
   const enrollmentClickHandler = async (launchPlayer = true) => {
     try {
@@ -1407,6 +1388,10 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const playerHandler = (newEnrollment?: PrimeLearningObjectInstanceEnrollment) => {
+    if (guest) {
+      navigateToLoggedInLO();
+      return;
+    }
     if (checkIfLinkedInLearningCourse(training) && getALMConfig().handleLinkedInContentExternally) {
       return launchContentUrlInNewWindow(training, coreContentModules[0]);
     }
@@ -1720,7 +1705,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       return modifyTime(completionDeadline, locale);
     }
     if (showCompletionDeadline) {
-      return modifyTime(showCompletionDeadline, locale)?.slice(0, -10);
+      return modifyTimeDDMMYY(showCompletionDeadline, locale);
     }
     return formatMessage(
       { id: 'alm.overview.certification.deadline' },
@@ -1866,6 +1851,18 @@ const PrimeTrainingPageMetaData: React.FC<{
     return completionCount;
   }, [coreContentModules?.length, isEnrolled, enrollment?.loResourceGrades, loType]);
 
+  const alternateCompletedCount = useMemo(() => {
+    // show completed via alternate status only for LP and if enabled at account level
+    if (!isEnrolled || !isLP || !isAccAltCompletionEnabled(user?.account)) {
+      return 0;
+    }
+    return (
+      training.subLOs?.filter(
+        subLO => subLO.isAlternateComplete && subLO.enrollment?.state !== COMPLETED
+      ).length || 0
+    );
+  }, [isEnrolled, isLP, training.subLOs]);
+
   function parseURLForHTTP(url: string) {
     const pattern = /^(ftp|http|https):\/\//;
     if (!pattern.test(url)) {
@@ -1938,7 +1935,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     if (isPrimeUserLoggedIn && !checkIsEnrolled(training.enrollment) && queryParams?.action) {
       updateURLParams({ action: '' });
       const action = queryParams.action;
-      switch (action) {
+      switch (action.toUpperCase()) {
         case PREVIEW:
           playerHandler();
           break;
@@ -2155,7 +2152,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const isButtonDisabled = () => {
     return (
       (action === START &&
-        (!arePrerequisitesEnforcedAndCompleted(training, shouldConsiderPassStatus) ||
+        (!arePrerequisitesEnforcedAndCompleted(training, user?.account, shouldConsiderPassStatus) ||
           hasPrerequisites ||
           disableStartForLo(training))) ||
       courseInstanceNotSelected ||
@@ -2265,8 +2262,10 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
   const isCompletionStatusAvailable = useCallback(() => {
     //Adding true/false because it was rendering the number on UI
-    return showMandatoryModulesCount || showCoreContent ? true : false;
-  }, [mandatoryModulesCount, coreContentCompleted]);
+    return showMandatoryModulesCount || showCoreContent || (isLP && alternateCompletedCount > 0)
+      ? true
+      : false;
+  }, [mandatoryModulesCount, coreContentCompleted, isLP, alternateCompletedCount]);
   const showMetaDataContainer = isCompletionStatusAvailable() || doLoSkillsExist || isCertification;
   const showCompletionStatus = () => {
     const totalCount = !isCourse ? training?.subLOs.length : coreContentModules?.length;
@@ -2288,14 +2287,24 @@ const PrimeTrainingPageMetaData: React.FC<{
         )}
       </div>
     );
-    // Return null if neither mandatoryModules nor coreContent is available
-    if (!mandatoryModules && !coreContent) {
+    const alternateCompleted = isLP && alternateCompletedCount > 0 && (
+      <div>
+        {getCompletionStatus(
+          alternateCompletedCount,
+          GetTranslation('alm.catalog.filter.completedViaAlternate', true),
+          totalCount
+        )}
+      </div>
+    );
+    // Return null if neither mandatoryModules nor coreContent nor alternateCompleted is available
+    if (!mandatoryModules && !coreContent && !alternateCompleted) {
       return null;
     }
     return (
       <div>
         {mandatoryModules}
         {coreContent}
+        {alternateCompleted}
       </div>
     );
   };
@@ -2642,15 +2651,26 @@ const PrimeTrainingPageMetaData: React.FC<{
       resources.push(...getAllJobAidsInTraining(training));
     } else if (isLP) {
       resources.push(...getAllJobAidsInTraining(training));
-      training.subLOs.forEach(lo => {
+      training.subLOs?.forEach(lo => {
         resources.push(...getAllJobAidsInTraining(lo));
       });
     }
     const uniqueResources = Array.from(new Map(resources.map(r => [r.resource.id, r])).values());
-    return uniqueResources;
-  }, [training.supplementaryLOs]);
+    const byItemId = new Map<string, PrimeJobAidTrainingMap[]>();
+    uniqueResources.forEach(r => {
+      const id = r.item.id;
+      if (!byItemId.has(id)) {
+        byItemId.set(id, []);
+      }
+      byItemId.get(id)!.push(r);
+    });
+    return Array.from(byItemId.values()).map(jobAidsForLo => {
+      const withLocale = jobAidsForLo.map(ja => ({ ...ja, locale: ja.resource.locale }));
+      return getPreferredLocalizedMetadata(withLocale, contentLocale);
+    });
+  }, [training.supplementaryLOs, contentLocale]);
   const showJobAidsForLO = () => {
-    return (
+    return (  
       showJobAids && (
         <div className={styles.paddingSeperator}>
           <div className={styles.headerContainer}>
@@ -2851,7 +2871,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const showLeaderBoard = () => {
     const isLp = training.loType === LEARNING_PROGRAM;
     // const isGamificationEnabled; get this for this training
-    if (!isLp || (isLp && !isEnrolled)) {
+    if (guest || !isLp || (isLp && !isEnrolled)) {
       return;
     }
     return <PrimeLoLeaderBoard training={training} trainingInstanceId={trainingInstance} />;
@@ -2905,7 +2925,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         {(action === ENROLL_ACTION || action === UPDATE_ENROLLMENT_ACTION) && (
           <button
             className={`almButton primary ${styles.commonButton}`}
-            onClick={checkConflictingSessions}
+            onClick={guest ? () => navigateToLoggedInLO(action) : checkConflictingSessions}
             disabled={isEnrollButtonDisabled || false}
             data-automationid={actionText}
             id={actionButtonId}
@@ -3001,7 +3021,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const showBookmarkButtonHTML = () => {
-    return !isCourseNotEnrollable ? (
+    return !guest && !isCourseNotEnrollable ? (
       <div className={`${styles.backgroundButton}`}>
         <button
           className={`almButton mobile secondary ${styles.bookmarkButton}`}
@@ -3016,7 +3036,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const showPreviewButtonHTML = () => {
-    return (
+    return !guest ? (
       <div
         className={`${styles.backgroundButton} ${isCourseNotEnrollable ? styles.commonContainer : ''}`}
       >
@@ -3038,7 +3058,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           )}
         </button>
       </div>
-    );
+    ) : null;
   };
 
   const { name, description } = useMemo((): PrimeLocalizationMetadata => {
@@ -3285,7 +3305,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       !courseInstanceNotSelected
         ? isInstanceNotSelected
         : ''}
-      {!showPreviewButton && !isCourseNotEnrollable && (isDesktop || isTablet) && (
+      {!guest && !showPreviewButton && !isCourseNotEnrollable && (isDesktop || isTablet) && (
         <div className={styles.actionContainer}>
           <button className={styles.bookMark} onClick={toggle} title={bookmarkTitle}>
             {getBookMarkStatus()}
@@ -3432,7 +3452,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           direction="bottom"
           borderRadius={'all'}
           closeOnClickOutside={false}
-          isOpen={showEnrollPopup}
+          isOpen={true}
         >
           <ALMPopupContent>
             <Flex direction="column" justifyContent="space-between" gap="size-125">

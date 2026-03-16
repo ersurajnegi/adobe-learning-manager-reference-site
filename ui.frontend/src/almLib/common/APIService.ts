@@ -19,9 +19,11 @@ import {
   PrimeUserBadge,
   WidgetTrainingFilters,
   PaginationParams,
+  CategoryWidgetFilters,
 } from '../models';
 import { CART_DATA, ERROR_ALREADY_ADDED } from '../utils/constants';
 import { defaultCartValues } from '../utils/lo-utils';
+import { FilterListObject } from '../utils/filters';
 
 class APIService {
   customHooks: ICustomHooks | null;
@@ -156,6 +158,15 @@ class APIService {
     pagination: PaginationParams
   ) {
     return this.customHooks?.getCoursePathWidgetTrainings(filters, pagination);
+  }
+  public async getCategoryWidgetData(
+    filters: CategoryWidgetFilters,
+    pagination: PaginationParams
+  ) {
+    return this.customHooks?.getCategoryWidgetData(filters, pagination);
+  }
+  public async getSearchFilterList(query: string, type: string, selectedItemsFromStore: { [key: string]: boolean }) {
+    return this.customHooks?.getSearchFilterList(query, type, selectedItemsFromStore);
   }
 }
 

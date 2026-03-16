@@ -206,6 +206,8 @@ const PrimeTrainingPage = (props: any) => {
     shouldShowAlternateCompletionBanner,
     alternateLo,
     alternateLoName,
+    getNotes,
+    isLoadingNotes,
   } = useTrainingPage(trainingId, trainingInstanceId);
 
   const {
@@ -826,7 +828,7 @@ const PrimeTrainingPage = (props: any) => {
           onChange={(event: any) => fileSelected(event)}
           ref={inputRef}
           data-automationid={`${name}-certUpload-input`}
-          disabled={!areAllMandatoryCoursesCompleted(training)}
+          disabled={!areAllMandatoryCoursesCompleted(training, user?.account)}
           accept={supportedFileTypes}
         />
         <label className={styles.fileSubmissionLabel} htmlFor={inputElementId}>
@@ -924,7 +926,8 @@ const PrimeTrainingPage = (props: any) => {
   };
 
   const hasEnforcedPrerequisites =
-    !arePrerequisitesEnforcedAndCompleted(training, shouldConsiderPassStatus) && isEnrolled;
+    !arePrerequisitesEnforcedAndCompleted(training, user?.account, shouldConsiderPassStatus) &&
+    isEnrolled;
   const hasSubLoOrderEnforced = training.isSubLoOrderEnforced;
 
   const getCompletionDateSection = () => {
@@ -968,6 +971,7 @@ const PrimeTrainingPage = (props: any) => {
         </div>
         <DatePicker
           id="inputDateBox"
+          width="size-2400"
           value={certProofUploadDate}
           minValue={parseDate(formattedDate) as any}
           maxValue={today(getLocalTimeZone()) as any}
@@ -1270,6 +1274,7 @@ const PrimeTrainingPage = (props: any) => {
                   isRootLoPreviewEnabled={hasPreview}
                   showNotes={isEnrolled}
                   notes={notes}
+                  isLoadingNotes={isLoadingNotes}
                   updateNote={updateNote}
                   deleteNote={deleteNote}
                   downloadNotes={downloadNotes}
@@ -1284,6 +1289,7 @@ const PrimeTrainingPage = (props: any) => {
                   isRootLoCompleted={isRootLoCompleted}
                   setEnrollViaModuleClick={setEnrollViaModuleClick}
                   discussionUtils={discussionUtils}
+                  getNotes={getNotes}
                 />
               )}
               {loType === CERTIFICATION && (

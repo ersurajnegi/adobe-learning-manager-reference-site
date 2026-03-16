@@ -12,7 +12,7 @@ governing permissions and limitations under the License.
 
 import { CustomPageConfig, Translations } from '../models';
 import { PrimeAccountTerminology, PrimePage } from '../models/PrimeModels';
-import { ENGLISH_LOCALE } from './constants';
+import { ENGLISH_LOCALE, AI_COACH } from './constants';
 import { getALMConfig } from './global';
 interface AccountTerminology {
   name_lxpv: string;
@@ -423,6 +423,7 @@ export const formatMap: any = {
   Classroom: 'alm.catalog.card.classroom',
   'Self Paced': 'alm.catalog.card.self.paced',
   Checklist: 'alm.catalog.card.checklistActivity',
+  [AI_COACH]: 'alm.training.jobAid',
 };
 
 export function setupCustomPageTranslations(

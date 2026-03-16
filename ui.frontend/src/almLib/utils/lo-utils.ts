@@ -2,6 +2,7 @@ import {
   JsonApiResponse,
   LearnerAttemptInfo,
   MultipleAttempt,
+  PrimeAccount,
   PrimeJobAidTrainingMap,
   PrimeLearningObject,
   PrimeLearningObjectInstance,
@@ -33,14 +34,19 @@ import {
   REJECTED,
   SNIPPET_TYPES,
 } from './constants';
-import { getALMConfig, getALMObject, getALMUser } from './global';
+import { getALMConfig, getALMObject, getALMUser, isAccAltCompletionEnabled } from './global';
 import { JsonApiParse } from './jsonAPIAdapter';
-import { GetTranslation, GetTranslationReplaced } from './translationService';
+import {
+  getPreferredLocalizedMetadata,
+  GetTranslation,
+  GetTranslationReplaced,
+} from './translationService';
 import { AlertType } from '../common/Alert/AlertDialog';
 import { arePrerequisitesEnforcedAndCompleted } from './overview';
 import { GetFormattedDate } from './dateTime';
 import {
   filterLoReourcesBasedOnResourceType,
+  filterTrainingInstance,
   getTrainingUrl,
   isValidSubLoForFlexLpToLaunch,
 } from './hooks';
@@ -102,7 +108,8 @@ const markJobAidCompleted = async (loId: string, loResourceId: string) => {
 
 export const fetchJobAidResource = async (
   training: PrimeLearningObject,
-  shouldReturnResourceLocation: boolean = false
+  shouldReturnResourceLocation: boolean = false,
+  contentLocale: string
 ) => {
   if (!training || training.loType !== JOBAID) {
     return '';
@@ -116,7 +123,7 @@ export const fetchJobAidResource = async (
     });
     const parsedResponse = JsonApiParse(response);
     const loResource = parsedResponse?.learningObject?.instances[0]?.loResources?.[0];
-    const resource = loResource?.resources?.[0];
+    const resource = getPreferredLocalizedMetadata(loResource?.resources, contentLocale);
     if (resource?.contentType === OTHER) {
       markJobAidCompleted(training.id, loResource.id);
       return resource.location;
@@ -367,9 +374,10 @@ export const isAdminReset = (loResource: PrimeLearningObjectResource) => {
 };
 
 export const doesFirstTrainingHavePrerequisites = (
-  training: PrimeLearningObject
+  training: PrimeLearningObject,
+  account: PrimeAccount
 ): { hasPrerequisites: boolean; trainingType: string } => {
-  if (!arePrerequisitesEnforcedAndCompleted(training)) {
+  if (!arePrerequisitesEnforcedAndCompleted(training, account)) {
     return { hasPrerequisites: true, trainingType: training.loType };
   }
 
@@ -379,7 +387,7 @@ export const doesFirstTrainingHavePrerequisites = (
 
   if (training.loType === CERTIFICATION) {
     const firstCourse = training.subLOs[0];
-    return doesFirstTrainingHavePrerequisites(firstCourse); // Return COURSE if certification's first course has prerequisites
+    return doesFirstTrainingHavePrerequisites(firstCourse, account); // Return COURSE if certification's first course has prerequisites
   }
 
   if (training.loType === LEARNING_PROGRAM) {
@@ -390,11 +398,11 @@ export const doesFirstTrainingHavePrerequisites = (
     }
 
     if (firstTraining.loType === LEARNING_PROGRAM) {
-      return doesFirstTrainingHavePrerequisites(firstTraining);
+      return doesFirstTrainingHavePrerequisites(firstTraining, account);
     }
 
     // For course inside LP
-    if (!arePrerequisitesEnforcedAndCompleted(firstTraining)) {
+    if (!arePrerequisitesEnforcedAndCompleted(firstTraining, account)) {
       return { hasPrerequisites: true, trainingType: LEARNING_PROGRAM }; // Return LEARNING_PROGRAM if LP's first child has prerequisites
     }
   }
@@ -452,14 +460,17 @@ export function shouldShowContinueButton(
   }
 }
 
-export function areAllMandatoryCoursesCompleted(training: PrimeLearningObject) {
+export function areAllMandatoryCoursesCompleted(
+  training: PrimeLearningObject,
+  account: PrimeAccount
+) {
   if (!training.modulesMandatory || !training.subLOs) {
     return true;
   }
 
   const completedCourses = training.subLOs.filter(
     subLO =>
-      subLO.isAlternateComplete ||
+      (isAccAltCompletionEnabled(account) && subLO.isAlternateComplete) ||
       subLO.enrollment?.state === COMPLETED ||
       subLO.enrollment?.progressPercent === 100
   );
@@ -580,10 +591,11 @@ export function isTrainingCompleted(enrollment: PrimeLearningObjectInstanceEnrol
  */
 export function isTrainingIncomplete(
   training: PrimeLearningObject,
-  trainingInstance: PrimeLearningObjectInstance
+  trainingInstance: PrimeLearningObjectInstance,
+  account: PrimeAccount
 ): boolean {
   return (
-    !training.isAlternateComplete &&
+    !(isAccAltCompletionEnabled(account) && training.isAlternateComplete) &&
     (!trainingInstance.enrollment || !isTrainingCompleted(trainingInstance.enrollment))
   );
 }
@@ -600,13 +612,14 @@ export function checkIsLockedForDisplay(
   isPartOfLP: boolean,
   isPartOfCertification: boolean,
   isParentLOEnrolled: boolean,
-  isprerequisiteLO: boolean = false
+  isprerequisiteLO: boolean = false,
+  account: PrimeAccount
 ): boolean {
   const isPartOfParentLO = isPartOfLP || isPartOfCertification;
   const parentEnrollmentStatus = !isPartOfParentLO || isParentLOEnrolled;
 
   return (
-    (isTrainingLocked && isTrainingIncomplete(training, trainingInstance)) ||
+    (isTrainingLocked && isTrainingIncomplete(training, trainingInstance, account)) ||
     (hasEnforcedPrerequisites && !isprerequisiteLO && parentEnrollmentStatus)
   );
 }
@@ -730,7 +743,10 @@ export const fetchCourseInstanceMapping = async (
   courseInstanceMap: { [key: string]: string } = {}
 ) => {
   try {
-    const parsedResponse = await APIServiceInstance.fetchCourseInstanceMapping(training, trainingInstanceId);
+    const parsedResponse = await APIServiceInstance.fetchCourseInstanceMapping(
+      training,
+      trainingInstanceId
+    );
 
     if (parsedResponse) {
       const subLoInstances = parsedResponse?.learningObjectInstance?.subLoInstances;
@@ -781,4 +797,31 @@ export const getTrainingTypeLabel = (loType: string | undefined): string => {
     default:
       return '';
   }
+};
+export interface OfflineCacheResult {
+  cachedInstance: PrimeLearningObjectInstance;
+  courseInstanceMap: { [key: string]: string };
+}
+
+export const getTrainingFromOfflineCache = (
+  isOnline: boolean,
+  offlineTrainings: PrimeLearningObject[] | null | undefined,
+  trainingId: string,
+  instanceId: string
+): OfflineCacheResult | null => {
+  if (!isOnline && offlineTrainings && offlineTrainings.length > 0) {
+    const cachedTraining = offlineTrainings.find(
+      (item: PrimeLearningObject) => item.id === trainingId
+    );
+
+    if (cachedTraining) {
+      const cachedInstance = filterTrainingInstance(cachedTraining, instanceId);
+      const courseInstanceMap: { [key: string]: string } = {};
+      if (cachedTraining.loType !== COURSE && !cachedTraining.enrollment) {
+        fetchCourseInstanceMapping(cachedTraining, cachedInstance.id, courseInstanceMap);
+      }
+      return { cachedInstance, courseInstanceMap };
+    }
+  }
+  return null;
 };

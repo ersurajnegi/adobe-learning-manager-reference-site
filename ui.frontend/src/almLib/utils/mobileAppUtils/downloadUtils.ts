@@ -5,6 +5,7 @@ import {
   NetworkStatus,
   PLAYER_API_CONSTS,
   LO_DOWNLOAD_INCLUDES,
+  CMI_ENFORCED_FIELDS_QP,
 } from './appConstants';
 import {
   CERTIFICATION,
@@ -73,7 +74,7 @@ export const SupplementaryLOUrl = `{hostName}/primeapi/v2/learningObjects?page%5
   LO_DOWNLOAD_INCLUDES.LEARNING_OBJECT_INCLUDES
 )}`;
 
-export const bcAPIUrl = `{hostName}/bcproxy/formal/video/{videoId}/metadata?asset_id={assetId}&asset_type={assetType}`;
+export const bcAPIUrl = `{hostName}/primeapi/v2/bcproxy/formal/video/{videoId}/metadata?asset_id={assetId}&asset_type={assetType}`;
 
 export const otherUrls = [
   `{hostName}/primeapi/v2/data?filter.skillName=true`,
@@ -191,11 +192,14 @@ export function generateResourceLinkForVideo(
     JOBAID: 'jobaid',
     ANNOUNCEMENT: 'announcement',
   };
-  const hostName = getALMConfig().almBaseURL;
-  const assetId = lo.loType === LO_TYPES.JOB_AID ? lo.id : resource.id?.toString() || '';
+  const hostName = getALMConfig().primeApiURL;
+  const assetId =
+  lo.loType === LO_TYPES.JOB_AID
+    ? lo.id
+    : resource.internalResourceId?.toString() || ''
   const assetType = lo.loType === LO_TYPES.JOB_AID ? ContentType.JOBAID : ContentType.RESOURCE;
   const videoId = resource.location;
-  const videoUrl = `${hostName}/${PLAYER_API_CONSTS.CONTENT_URL_VIDEO}`
+  const videoUrl = `${hostName}${PLAYER_API_CONSTS.CONTENT_URL_VIDEO}`
     .replace('{videoId}', videoId)
     .replace('{assetId}', assetId)
     .replace('{assetType}', assetType);
@@ -306,7 +310,9 @@ export function generatePlayerLinksForCourse(
   //   const notes = state.learningObject.notes;
   const hostName = getALMConfig().primeApiURL;
   let playerLinks: string[] = [];
-  playerLinks.push(`${hostName}${PLAYER_API_CONSTS.LO_INFO}`.replace('{loId}', loId)); // 5
+  playerLinks.push(
+    `${hostName}${PLAYER_API_CONSTS.LO_INFO}?${CMI_ENFORCED_FIELDS_QP}`.replace('{loId}', loId)
+  ); // 5
   playerLinks.push(`${hostName}${PLAYER_API_CONSTS.LO_INFO_PREVIEW}`.replace('{loId}', loId)); // 6
   playerLinks.push(
     `${hostName}${PLAYER_API_CONSTS.LO_INFO_MULTI_ENROLLMENT}`.replace('{loId}', loId)
@@ -322,7 +328,10 @@ export function generatePlayerLinksForCourse(
       .replace('{showLoContentSource}', 'true')
   ); // 11
   playerLinks.push(
-    `${hostName}${PLAYER_API_CONSTS.LO_INFO_WITH_ROOM_SOURCE}`.replace('{loId}', loId)
+    `${hostName}${PLAYER_API_CONSTS.LO_INFO_WITH_ROOM_SOURCE}${CMI_ENFORCED_FIELDS_QP}`.replace(
+      '{loId}',
+      loId
+    )
   ); // 12
   playerLinks.push(`${hostName}${PLAYER_API_CONSTS.LO_INFO_NEW}`.replace('{loId}', loId)); // 13
   playerLinks.push(`${hostName}${PLAYER_API_CONSTS.COURSE_NOTES}`.replace('{courseId}', courseId)); // 14
@@ -443,7 +452,10 @@ export function generatePlayerLinksForLP(
   let playerLinks: string[] = [];
   playerLinks.push(`${hostName}${PLAYER_API_CONSTS.LO_INFO_FOR_LP}`.replace('{loId}', loId)); // 1
   playerLinks.push(
-    `${hostName}${PLAYER_API_CONSTS.LO_INFO_WITH_GRADES_FOR_LP}`.replace('{loId}', loId)
+    `${hostName}${PLAYER_API_CONSTS.LO_INFO_WITH_GRADES_FOR_LP}${CMI_ENFORCED_FIELDS_QP}`.replace(
+      '{loId}',
+      loId
+    )
   ); // 2
   playerLinks.push(
     `${hostName}${PLAYER_API_CONSTS.LO_INFO_PREVIEW_FOR_LP}`.replace('{loId}', loId)

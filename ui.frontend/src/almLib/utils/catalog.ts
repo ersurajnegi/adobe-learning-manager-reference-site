@@ -16,17 +16,20 @@ import {
   PrimeLearningObjectInstance,
   PrimeUser,
   PrimeUserGroup,
+  PRLCriteria,
 } from '../models/PrimeModels';
 import { CatalogFilterState, CatalogState, DEFUALT_FILTERS_VALUE } from '../store/reducers/catalog';
 import {
   ACTIVE,
   ALTERNATE_COMPLETION_LO_MODES,
+  CATALOG,
   COMPLETED_LOWERCASE,
   COMPLETED_VIA_ALTERNATE,
   DEFAULT_SEARCH_SNIPPETTYPE,
   ENGLISH_LOCALE,
   LIST_VIEW,
   PROMISE_STATES,
+  SEARCH,
   SORT_A_TO_Z_PARAM,
   SORT_Z_TO_A_PARAM,
   TILE_VIEW,
@@ -37,13 +40,14 @@ import {
   getALMObject,
   getItemFromStorage,
   getQueryParamsFromUrl,
+  isAccAltCompletionEnabled,
   isBookmarksEnabled,
   setItemToStorage,
 } from './global';
 import { checkIfCompletionDeadlineNotPassed } from './instance';
 import { JsonApiParse } from './jsonAPIAdapter';
 import { RestAdapter } from './restAdapter';
-import { getBrowserLocale } from './translationService';
+import { getBrowserLocale, getPreferredLocalizedMetadata } from './translationService';
 
 const PRIME_CATALOG_FILTER = 'PRIME_CATALOG_FILTER';
 
@@ -57,8 +61,14 @@ export function isJobaidContentTypeUrl(training: PrimeLearningObject): boolean {
   return contentType === 'OTHER' ? true : false;
 }
 
-export function getJobaidUrl(training: PrimeLearningObject): string {
-  return training.instances[0]?.loResources?.[0]?.resources?.[0]?.location;
+export function getJobaidUrl(
+  training: PrimeLearningObject,
+  contentLocale: string
+): string {
+  return getPreferredLocalizedMetadata(
+    training.instances[0].loResources[0].resources,
+    contentLocale
+  ).location;
 }
 
 export function getActiveInstances(training: PrimeLearningObject): PrimeLearningObjectInstance[] {
@@ -116,21 +126,29 @@ export const isAttributeEnabled = (attribute: string) => {
 
 /**
  * Determines the appropriate filter parameters for learner state and alternate completion LO mode.
- * 
+ *
  * Logic:
- * 1. No completedViaAlternate selected -> filter.learnerState only (existing behavior)
- * 2. Only completedViaAlternate selected -> mode = ONLY::EXCLUDE_COMPLETED_OVERLAP
- * 3. completed + completedViaAlternate -> mode = INCLUDE + filter.learnerState
- * 4. Other states + completedViaAlternate -> mode = INCLUDE::EXCLUDE_COMPLETED_OVERLAP + filter.learnerState
+ * 1. No completedViaAlternate selected -> filter.learnerState only + exclude = null
+ * 2. Only completedViaAlternate selected -> mode = INTERSECTION + exclude = 'completed'
+ * 3. completed + completedViaAlternate -> mode = UNION
+ * 4. Other states + completedViaAlternate -> mode = UNION + exclude = 'completed'
  */
 export const getAlternateCompletionLOParams = (
   learnerState: string
-): { learnerStates: string[]; alternateCompletionMode: string | null } => {
+): {
+  learnerStates: string[];
+  alternateCompletionMode: string | null;
+  alternateCompleteLoExclude: string | null;
+} => {
   const allStates = splitStringIntoArray(learnerState);
   const hasCompletedViaAlternate = allStates.includes(COMPLETED_VIA_ALTERNATE);
 
   if (!hasCompletedViaAlternate) {
-    return { learnerStates: allStates, alternateCompletionMode: null };
+    return {
+      learnerStates: allStates,
+      alternateCompletionMode: null,
+      alternateCompleteLoExclude: null,
+    };
   }
 
   const otherStates = allStates.filter(state => state !== COMPLETED_VIA_ALTERNATE);
@@ -138,15 +156,23 @@ export const getAlternateCompletionLOParams = (
 
   const getCompletionMode = () => {
     if (otherStates.length === 0) {
-      return ALTERNATE_COMPLETION_LO_MODES.ONLY_EXCLUDE_OVERLAP;
+      return ALTERNATE_COMPLETION_LO_MODES.INTERSECTION;
     }
-    if (hasCompleted) {
-      return ALTERNATE_COMPLETION_LO_MODES.INCLUDE;
-    }
-    return ALTERNATE_COMPLETION_LO_MODES.INCLUDE_EXCLUDE_OVERLAP;
+    return ALTERNATE_COMPLETION_LO_MODES.UNION;
   };
 
-  return { learnerStates: otherStates, alternateCompletionMode: getCompletionMode() };
+  const getExcludeValue = () => {
+    if (hasCompleted) {
+      return null;
+    }
+    return COMPLETED_LOWERCASE;
+  };
+
+  return {
+    learnerStates: otherStates,
+    alternateCompletionMode: getCompletionMode(),
+    alternateCompleteLoExclude: getExcludeValue(),
+  };
 };
 
 export async function getParamsForCatalogApi(
@@ -185,6 +211,13 @@ export async function getParamsForCatalogApi(
     params['filter.loTypes'] = splitStringIntoArray(
       isAttributeEnabled(catalogAttributes?.loTypes) ? loTypes : DEFUALT_FILTERS_VALUE['loTypes']
     );
+    if (params['filter.loTypes'].includes('virtualCoach')) {
+      params['filter.loTypes'].splice(params['filter.loTypes'].indexOf('virtualCoach'), 1);
+      if (!params['filter.loTypes'].includes('jobAid')) {
+        params['filter.loTypes'].push('jobAid');
+        params['filter.jobAidType'] = 'AI_COACH';
+      }
+    }
     if (skillName && hasKeys(skillName) && isAttributeEnabled(catalogAttributes?.skillName)) {
       params['filter.skillName'] = splitStringIntoArray(getTruePropertiesAsString(skillName) || '');
     }
@@ -193,13 +226,22 @@ export async function getParamsForCatalogApi(
     }
     if (learnerState && isAttributeEnabled(catalogAttributes?.learnerState)) {
       const alternateCompletionParams = getAlternateCompletionLOParams(learnerState);
-      
+
       if (alternateCompletionParams.learnerStates.length > 0) {
         params['filter.learnerState'] = alternateCompletionParams.learnerStates;
       }
-      
-      if (alternateCompletionParams.alternateCompletionMode) {
-        params['filter.alternateCompleteLo.mode'] = alternateCompletionParams.alternateCompletionMode;
+
+      // Only send alternate completion filters if account has alternateCompletionEnabled
+      if (isAccAltCompletionEnabled(user.account)) {
+        if (alternateCompletionParams.alternateCompletionMode) {
+          params['filter.alternateCompleteLo.mode'] =
+            alternateCompletionParams.alternateCompletionMode;
+        }
+
+        if (alternateCompletionParams.alternateCompleteLoExclude !== null) {
+          params['filter.alternateCompleteLo.exclude'] =
+            alternateCompletionParams.alternateCompleteLoExclude;
+        }
       }
     }
     if (loFormat && isAttributeEnabled(catalogAttributes?.loFormat)) {
@@ -280,9 +322,53 @@ function splitStringOrNull(value: string | undefined | null): string[] | null {
   return filtered.length > 0 ? filtered : null;
 }
 
-export function getFiltersObjectForESApi(filterState: CatalogFilterState) {
-  const { duration, loFormat, loTypes, skillLevel, skillName, tagName, cities, catalogs } =
-    filterState;
+function getPRLFiltersForESApi(
+  products: string,
+  roles: string,
+  levels: string,
+  prlCriteria: PRLCriteria
+) {
+  const prlEnabled = prlCriteria?.enabled;
+  const prlProductsEnabled = prlCriteria?.products?.enabled;
+  const prlRolesEnabled = prlCriteria?.roles?.enabled;
+  const prlProductsLevelsEnabled = prlCriteria?.products?.levelsEnabled;
+  const prlRolesLevelsEnabled = prlCriteria?.roles?.levelsEnabled;
+
+  let prlFilters: any = {};
+  if (prlEnabled && prlProductsEnabled && products) {
+    prlFilters.recommendationProductNames = splitStringOrNull(products);
+    if (prlProductsLevelsEnabled) {
+      prlFilters.recommendationProductLevels = splitStringOrNull(levels);
+    }
+  }
+  if (prlEnabled && prlRolesEnabled && roles) {
+    prlFilters.recommendationRoleNames = splitStringOrNull(roles);
+    if (prlRolesLevelsEnabled) {
+      prlFilters.recommendationRoleLevels = splitStringOrNull(levels);
+    }
+  }
+  return prlFilters;
+}
+
+export function getFiltersObjectForESApi(
+  filterState: CatalogFilterState,
+  prlCriteria: PRLCriteria | null = null
+) {
+  const {
+    duration,
+    loFormat,
+    loTypes,
+    skillLevel,
+    skillName,
+    tagName,
+    cities,
+    catalogs,
+    products,
+    roles,
+    levels,
+  } = filterState;
+
+  const prlFilters = prlCriteria ? getPRLFiltersForESApi(products, roles, levels, prlCriteria) : {};
   const filters: any = {
     terms: {
       loSkillLevels: splitStringOrNull(skillLevel),
@@ -292,6 +378,7 @@ export function getFiltersObjectForESApi(filterState: CatalogFilterState) {
       tags: tagName ? splitStringOrNull(getTruePropertiesAsString(tagName)) : null,
       catalogNames: splitStringOrNull(catalogs),
       cities: splitStringOrNull(cities),
+      ...prlFilters,
     },
     range: {},
   };
@@ -311,19 +398,43 @@ export function getFiltersObjectForESApi(filterState: CatalogFilterState) {
   return filters;
 }
 
+const ES_SORT_FIELD_MAP: Record<string, string> = {
+  relevance: '_score',
+  date: 'publishDate',
+  name: 'name',
+};
+
+const ES_DESCENDING_FIELDS = new Set(['_score']);
+
 export function getRequestObjectForESApi(
   filterState: CatalogFilterState,
   sort: string,
-  searchText: string = ''
+  searchText: string = '',
+  prlCriteria: PRLCriteria | null = null
 ) {
+  const locale = getALMConfig().locale || ENGLISH_LOCALE;
+
+  const isDescending = sort.startsWith('-');
+  const baseSortKey = isDescending ? sort.slice(1) : sort;
+
+  let sortName = ES_SORT_FIELD_MAP[baseSortKey] ?? baseSortKey;
+
+  // Handle locale-specific name sorting for public ES
+  if (sortName === 'name') {
+    const localePrefix = locale.split('-')[0];
+    sortName = `name_${localePrefix}`;
+  }
+
+  const sortOrder = isDescending || ES_DESCENDING_FIELDS.has(sortName) ? 'desc' : 'asc';
+
   const requestObject = {
     query: searchText,
     sort: {
-      name: sort,
-      order: 'desc',
+      name: sortName,
+      order: sortOrder,
     },
-    lang: [getALMConfig().locale || ENGLISH_LOCALE],
-    filters: getFiltersObjectForESApi(filterState),
+    lang: [locale],
+    filters: getFiltersObjectForESApi(filterState, prlCriteria),
   };
   return requestObject;
 }
@@ -485,12 +596,11 @@ export const isMyLearningPage = () => {
   return isMyLearning;
 };
 
-export const getSearchOrCatalog = (): 'search' | 'catalog' => {
+export const getSearchOrCatalog = (): string => {
   const queryParams = getQueryParamsFromUrl();
   const almObject = getALMObject();
   if (typeof almObject.getSearchOrCatalog === 'function') {
     return almObject.getSearchOrCatalog();
   }
-  const searchOrCatalog = queryParams['searchText'] ? 'search' : 'catalog';
-  return searchOrCatalog;
+  return queryParams['searchText'] ? SEARCH : CATALOG;
 };

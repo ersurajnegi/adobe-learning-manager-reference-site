@@ -23,7 +23,7 @@ import {
   TRAINING_CARD_ICON_SIZE_OVERVIEW_PAGE,
 } from '../../../utils/constants';
 import { calculateSecondsToTime } from '../../../utils/dateTime';
-import { getALMObject, getTrimmedText } from '../../../utils/global';
+import { getALMObject, getTrimmedText, isAccAltCompletionEnabled } from '../../../utils/global';
 import {
   getEnrolledInstancesCount,
   hasSingleActiveInstance,
@@ -104,6 +104,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
     isTrainingLocked,
   } = props;
   const { formatMessage } = useIntl();
+  const { user } = useUserContext();
   const [almAlert] = useAlert();
   const authorNames = training.authorNames?.length ? training.authorNames.join(', ') : '';
 
@@ -119,7 +120,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   // checking if either parent has enforced prerequisites or the current training has enforced prerequisites
   const hasEnforcedPrerequisites =
     parentHasEnforcedPrerequisites ||
-    (primaryEnrollment?.progressPercent === 0 && !arePrerequisitesEnforcedAndCompleted(training));
+    (primaryEnrollment?.progressPercent === 0 && !arePrerequisitesEnforcedAndCompleted(training,user?.account));
 
   const isPartOfParentLO = isPartOfLP || isPartOfCertification;
 
@@ -131,7 +132,8 @@ const PrimeTrainingItemContainerHeader: React.FC<{
     isPartOfLP,
     isPartOfCertification,
     isParentLOEnrolled,
-    isprerequisiteLO
+    isprerequisiteLO,
+    user?.account
   );
 
   // If training is part of flex LP but locked due to subLO order enforced, then it should not be disabled
@@ -143,7 +145,6 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   const showRating = useCanShowRating(training) && avgRating !== 0;
   const enrolledWithNoInstance = primaryEnrollment && !primaryEnrollment.loInstance;
 
-  const { user } = useUserContext() || {};
   const shouldConsiderPassStatus = user.account?.shouldPreReqConsiderPassStatus;
 
   const handleDisabledLoClick = () => {
@@ -238,7 +239,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
     });
   } 
   // Priority 2: Check for alternate completion (second priority)
-  else if (training.isAlternateComplete) {
+  else if (isAccAltCompletionEnabled(user?.account) && training.isAlternateComplete) {
     showAlternateCompletionMark = true;
     statusText = GetTranslation('text.completedViaAlternate');
   } 
@@ -283,7 +284,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
       isParentLOEnrolled &&
       !isprerequisiteLO &&
       primaryEnrollment?.state !== COMPLETED &&
-      !arePrerequisitesEnforcedAndCompleted(training)
+      !arePrerequisitesEnforcedAndCompleted(training, user?.account)
     );
   };
 

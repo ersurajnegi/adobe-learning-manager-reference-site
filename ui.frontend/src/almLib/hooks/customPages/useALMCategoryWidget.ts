@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CategorySource, CategoryWidgetAttributes, PrimeRecommendation } from '../../models';
+import { CategoryWidgetAttributes, PrimeRecommendation } from '../../models';
 import { Widget } from '../../utils/widgets/common';
 import { JsonApiParse } from '../../utils/jsonAPIAdapter';
 import { getALMConfig } from '../../utils/global';
@@ -9,6 +9,9 @@ import {
   getMaxItemsToFetchForWidget,
   getPageLimitForWidget,
 } from '../../components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper';
+import APIServiceInstance from '../../common/APIService';
+import { calculatePaginationState } from '../../utils/widgets/utils';
+
 
 export const useALMCategoryWidget = (widget: Widget) => {
   const [state, setState] = useState({
@@ -53,166 +56,107 @@ export const useALMCategoryWidget = (widget: Widget) => {
   const incrementCallNumber = 1;
   const optionNumberLimit = 10;
 
-  const getApiOptions = (query: string, widget: Widget) => {
-    let params: QueryParams = {};
-    let body: QueryParams = {};
-
-    const catalogEndPoint = '/catalogs';
-    const recommendationProductsEndPoint = 'recommendationProducts';
-    const recommendationRolesEndPoint = 'recommendationRoles';
-    let endpoint = '/recommendations';
-    let maxItemToFetch = undefined;
-    let pageLimit = 10;
-
-    // Category widget specific logic
-    let widgetInfo = widget.attributes as CategoryWidgetAttributes;
-    let source = widgetInfo?.source;
-    if (widgetInfo?.sourceIds && widgetInfo.sourceIds.length > 0) {
-      let sourceIds = widgetInfo?.sourceIds as string[];
-      if (source === CategorySource.PRODUCTS) {
-        sourceIds = sourceIds.map(id => `recommendationProduct:${id}`);
-      } else if (source === CategorySource.ROLES) {
-        sourceIds = sourceIds?.map(id => `recommendationRole:${id}`);
-      }
-      const paginatedSourceIds = sourceIds.slice(
-        pageLimit * callNumber,
-        pageLimit * callNumber + pageLimit
-      );
-      params['ids'] = paginatedSourceIds;
-    }
-
-    if (source == CategorySource.CATALOGS) {
-      endpoint = catalogEndPoint;
-      params['sort'] = '-dateCreated';
-    } else if (source == CategorySource.PRODUCTS) {
-      endpoint = recommendationProductsEndPoint;
-      params['filter.showAllRecommendationCriteria'] = false;
-    } else if (source == CategorySource.ROLES) {
-      endpoint = recommendationRolesEndPoint;
-      params['filter.showAllRecommendationCriteria'] = false;
-    }
-
-    return {
-      url: `${getALMConfig().primeApiURL}${endpoint}`,
-      params: params,
-      body: JSON.stringify(body),
-      GET_REQUEST,
-      pageLimit,
-      maxItemToFetch,
-    };
-  };
-
   const fetchMore = async (query: string = '') => {
     if (!hasMoreResults() || fetchingData) {
       return;
     }
     let widgetInfo = widget.attributes as CategoryWidgetAttributes;
-    if (widgetInfo.sourceIds && widgetInfo.sourceIds.length < optionNumberLimit * callNumber) {
+    if (widgetInfo.sourceIds?.length && widgetInfo.sourceIds.length < optionNumberLimit * callNumber) {
       return;
     }
 
-    let apiOptions = await getApiOptions(query, widget);
-    let tempOptions = { ...options, ...apiOptions };
-
-    if (currentCursor) {
-      tempOptions.params['page[cursor]'] = currentCursor;
-    } else if (currentOffset) {
-      tempOptions.params['page[offset]'] = currentOffset;
-    }
-
-    tempOptions.params['page[limit]'] = tempOptions.pageLimit;
     setState(prevState => ({ ...prevState, fetchingData: true }));
 
-    let runningPromise = RestAdapter.get(tempOptions);
-    const isSelectedSourceIds = widgetInfo?.sourceIds ? true : false;
+    const { source, sourceIds } = widgetInfo;
+    const isSelectedSourceIds = sourceIds ? true : false;
 
-    runningPromise
-      .then(response => {
-        parseResponse(response, tempOptions, isSelectedSourceIds);
-      })
-      .catch(reason => {
-        console.log('Result fetching failed', reason);
+    // Prepare filter parameters
+    let paginatedSourceIds = undefined;
+    if (sourceIds && sourceIds.length > 0) {
+      paginatedSourceIds = sourceIds.slice(
+        pageLimit * callNumber,
+        pageLimit * callNumber + pageLimit
+      );
+    }
+
+    const filters = {
+      sourceIds: paginatedSourceIds,
+      source: source || '',
+      fetchAll: widgetInfo.fetchAll,
+    };
+
+    const pagination = {
+      cursor: currentCursor,
+      offset: currentOffset,
+      pageLimit,
+      page: callNumber,
+    };
+
+    try {
+      const response = await APIServiceInstance.getCategoryWidgetData(filters, pagination);
+      if (response) {
+        parseResponseFromAPI(response, isSelectedSourceIds);
+      } else {
         setState(prevState => ({ ...prevState, callFailed: true, fetchingData: false }));
-        const dummyResponse = { data: [] };
-        parseResponse(dummyResponse, tempOptions, isSelectedSourceIds);
-      });
+        const dummyResponse = { categories: [], next: '' };
+        parseResponseFromAPI(dummyResponse, isSelectedSourceIds);
+      }
+    } catch (reason) {
+      console.log('Result fetching failed', reason);
+      setState(prevState => ({ ...prevState, callFailed: true, fetchingData: false }));
+      const dummyResponse = { categories: [], next: '' };
+      parseResponseFromAPI(dummyResponse, isSelectedSourceIds);
+    }
   };
 
-  const parseResponse = (
-    response: any,
-    options: IRestAdapterAjaxOptions,
+  const parseResponseFromAPI = (
+    response: { categories: PrimeRecommendation[]; next: string; meta?: any },
     isSelectedSourceIds: boolean
   ) => {
-    let tempResponse;
-    if (response) {
-      tempResponse = JSON.parse(response);
-    }
-    if (tempResponse?.data) {
-      tempResponse.data.forEach((item: any) => {
-        if (item?.relationships?.pages?.data?.[0]?.id && item.attributes) {
-          item.attributes.pageId = item.relationships.pages.data[0].id;
-        }
-      });
-    } else if (isSelectedSourceIds) {
-      // increment call number
+    const { categories, next, meta } = response;
+
+    if (!categories || (categories.length === 0 && isSelectedSourceIds)) {
+      // No data returned
       setState(prevState => ({
         ...prevState,
-        callNumber: prevState.callNumber + incrementCallNumber,
+        fetchingData: false,
+        fetchedAll: true,
+        firstFetchDone: true,
       }));
-      fetchMore();
-    }
-    response = JSON.stringify(tempResponse);
-    const parsedResponse = JsonApiParse(response);
-    const links = parsedResponse.links;
-    const nextLink = links?.next;
-    let tempTotalFetched = totalFetched + pageLimit;
-    let tempFetchedAll = fetchedAll;
-    let tempCurrentCursor = currentCursor;
-    let tempCurrentOffset = currentOffset;
-    let tempCursorBased = cursorBased;
-
-    if (!nextLink || (maxItemToFetch && tempTotalFetched >= maxItemToFetch)) {
-      if (options?.params?.ids) {
-        tempFetchedAll = false;
-      } else {
-        tempFetchedAll = true;
-      }
-    } else {
-      const url = new URL(nextLink);
-
-      if (tempCursorBased === undefined) {
-        tempCursorBased = url.searchParams.get('page[cursor]') ? true : false;
-      }
-
-      if (tempCursorBased) {
-        tempCurrentCursor = url.searchParams.get('page[cursor]');
-      } else {
-        tempCurrentOffset = url.searchParams.get('page[offset]')!;
-      }
+      return;
     }
 
-    const meta = (parsedResponse as any)?.meta || {};
-    const numberOfResults = meta.formalCount || 0;
-
-    let items =
-      parsedResponse.recommendationList ||
-      parsedResponse.recommendationRoleList ||
-      parsedResponse.recommendationProductList ||
-      parsedResponse.catalogList ||
-      [];
-
-    setState(prevState => ({
-      ...prevState,
-      fetchingData: false,
-      options: { ...options },
+    // Continue with response processing - calculate pagination state using utility function
+    const {
       totalFetched: tempTotalFetched,
       fetchedAll: tempFetchedAll,
       currentCursor: tempCurrentCursor,
       currentOffset: tempCurrentOffset,
       cursorBased: tempCursorBased,
-      items: [...prevState.items, ...items],
-      firstFetchDone: !firstFetchDone || true,
-      numberOfResults: numberOfResults,
+    } = calculatePaginationState(
+      next,
+      isSelectedSourceIds,
+      totalFetched,
+      pageLimit,
+      maxItemToFetch,
+      currentCursor,
+      currentOffset,
+      cursorBased
+    );
+
+    const numberOfResults = meta?.formalCount || 0;
+
+    setState(prevState => ({
+      ...prevState,
+      fetchingData: false,
+      totalFetched: tempTotalFetched,
+      fetchedAll: tempFetchedAll,
+      currentCursor: tempCurrentCursor,
+      currentOffset: tempCurrentOffset,
+      cursorBased: tempCursorBased,
+      items: [...prevState.items, ...categories],
+      firstFetchDone: true,
+      numberOfResults,
       callNumber: prevState.callNumber + incrementCallNumber,
     }));
   };

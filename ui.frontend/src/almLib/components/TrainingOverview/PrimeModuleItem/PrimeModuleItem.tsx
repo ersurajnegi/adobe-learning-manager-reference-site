@@ -35,6 +35,7 @@ import {
   CHECKLIST,
   CLASSROOM,
   COMPLETED,
+  COMPLETION,
   CONNECTOR,
   CONTENT_TYPES,
   ELEARNING,
@@ -53,7 +54,7 @@ import {
   VIRTUAL_CLASSROOM,
 } from '../../../utils/constants';
 import { convertSecondsToHourAndMinsText, GetFormattedDate } from '../../../utils/dateTime';
-import { getALMObject } from '../../../utils/global';
+import { getALMObject, navigateToLoggedInLO } from '../../../utils/global';
 import { getEnrolledInstancesCount, getEnrollment, useResource } from '../../../utils/hooks';
 import {
   checkIfLinkedInLearningCourse,
@@ -90,6 +91,7 @@ import {
   MODULE_PASSED_ICON,
   MODULE_FAILED_ICON,
   MODULE_IN_PROGRESS,
+  VIRTUAL_COACH_MODULE_ICON,
 } from '../../../utils/inline_svg';
 import {
   arePrerequisitesEnforcedAndCompleted,
@@ -147,6 +149,7 @@ const moduleIconMap = {
   HTML: { icon: HTML_SVG(), title: 'alm.text.HTML' },
   SCORM2004: { icon: SCORM_SVG(), title: 'alm.text.scorm2004' },
   TINCAN: { icon: SCORM_SVG(), title: 'alm.text.tincan' },
+  AI_COACH: { icon: VIRTUAL_COACH_MODULE_ICON(), title: 'alm.text.aiCoach' },
 };
 
 const FIFTEEN_MINUTES = 15 * 60 * 1000;
@@ -214,7 +217,7 @@ const PrimeModuleItem: React.FC<{
 
   const showPreWorkLabel = loResource.loResourceType === PREWORK && isPartOfParentLO;
   const isPrimeUserLoggedIn = getALMObject().isPrimeUserLoggedIn();
-  const isEnforcedPrerequisiteIncomplete = !arePrerequisitesEnforcedAndCompleted(training);
+  const isEnforcedPrerequisiteIncomplete = !arePrerequisitesEnforcedAndCompleted(training,account);
   const hasPendingPrerequisites =
     isEnforcedPrerequisiteIncomplete || parentHasEnforcedPrerequisites;
 
@@ -281,8 +284,16 @@ const PrimeModuleItem: React.FC<{
   const isElearning = loResource.resourceType === ELEARNING;
 
   const hasSessionDetails = resource.dateStart && resource.completionDeadline ? true : false;
+
+  const hasContentDrivenAttemptTracking =
+    loResource.hasContentDrivenAttemptTracking;
+
   // With jsonAPIAdapter normalizing relationship ids, this will be a proxied PrimeUser
   const reviewerName = loResource.checklistReviewedBy?.name ?? '';
+  const shouldShowReviewerBlock = Boolean(
+    loResource?.showChecklistComment ||
+      (loResource?.showReviewerNameToLearner && reviewerName)
+  );
   const [attemptsDone, setAttemptsDone] = useState(
     loResource.learnerAttemptInfo?.attemptsFinishedCount as number
   );
@@ -309,8 +320,9 @@ const PrimeModuleItem: React.FC<{
       setAttemptsDone(0);
     }
   }, [attemptsDone]);
+
   function showReattemptButton() {
-    if (isPrimeUserLoggedIn) {
+    if (isPrimeUserLoggedIn && !hasContentDrivenAttemptTracking) {
       return (
         <button
           onClick={reattemptHandler}
@@ -327,6 +339,7 @@ const PrimeModuleItem: React.FC<{
       );
     }
   }
+
   function timeComparison() {
     const lastAttemptDate = new Date(loResource.learnerAttemptInfo?.lastAttemptEndTime);
     const currentTimeStamp = new Date();
@@ -445,8 +458,8 @@ const PrimeModuleItem: React.FC<{
     if (isPartOfParentLO && !isParentLOEnrolled && !isModulePreviewAble) {
       return;
     }
-    if (isEnrolled && (!canPlay || hasPendingPrerequisites)) {
-      // either parent training or current training has pending prerequisites
+   const isModuleCompleted = isModuleCompletedAndPassed();
+    if (isEnrolled && (hasPendingPrerequisites || (!isModuleCompleted && !canPlay))) {
       setShowDialog(true);
       setTimeout(() => setShowDialog(false), 3000);
       return;
@@ -525,6 +538,10 @@ const PrimeModuleItem: React.FC<{
     }
 
     return false;
+  };
+
+  const isModuleCompletedAndPassed = () => {
+    return loResourceGrade.completed  && loResourceGrade.hasPassed;
   };
   const state = store.getState();
   const [isUploading, setIsUploading] = useState(false);
@@ -849,7 +866,11 @@ const PrimeModuleItem: React.FC<{
     const maxAttempts = maxAttemptCount || 0;
     const attemptsFinished = learnerAttemptInfo?.attemptsFinishedCount || 0;
     const currentAttemptNum = learnerAttemptInfo?.currentAttemptNumber || 0;
-    const remainingCount = maxAttempts - (currentAttemptNum || attemptsFinished);
+    const attemptsUsed =
+      attemptEndCriteria === COMPLETION
+        ? attemptsFinished
+        : currentAttemptNum || attemptsFinished;
+    const remainingCount = maxAttempts - attemptsUsed;
 
     if (remainingCount >= 0) {
       return remainingCount;
@@ -880,6 +901,11 @@ const PrimeModuleItem: React.FC<{
   const resourceClickHandler = async (event: any) => {
     const isCourse = !(isPartOfLP || isPartOfCertification);
     const isNotEnrolled = isCourse ? !isEnrolled : !isParentFlexLP && !isRootLOEnrolled;
+
+    if (getALMConfig().guest) {
+      navigateToLoggedInLO();
+      return;
+    }
 
     if (isNotEnrolled) {
       if (isRootLoPreviewEnabled && !isModulePreviewAble) {
@@ -1026,7 +1052,7 @@ const PrimeModuleItem: React.FC<{
   };
 
   const attemptDescription = () => {
-    if (!loResource.multipleAttemptEnabled || !resource.hasQuiz) {
+    if (!loResource.multipleAttemptEnabled || !resource.hasQuiz  || hasContentDrivenAttemptTracking) {
       return;
     }
 
@@ -1202,7 +1228,7 @@ const PrimeModuleItem: React.FC<{
               )}
               {moduleIcon}
 
-              {gradeHasPassed() && isParentEnrollmentValid ? (
+              {isModuleCompletedAndPassed() && isParentEnrollmentValid ? (
                 <span className={styles.modulePassed}>
                   <CheckmarkCircle aria-hidden="true" />
                 </span>
@@ -1318,7 +1344,7 @@ const PrimeModuleItem: React.FC<{
         </div>
         {loResource.timeSlot && getModuleAccessTimeSection()}
         <div
-          className={`${descriptionTextHTML || sessionsTemplate ? styles.wrapperContainer : ''}`}
+          className={`${descriptionTextHTML || sessionsTemplate || shouldShowReviewerBlock ? styles.wrapperContainer : ''}`}
           data-automationid={`${name}-details-container`}
         >
           {descriptionTextHTML}

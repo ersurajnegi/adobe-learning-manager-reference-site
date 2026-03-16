@@ -317,7 +317,15 @@ const ALMCompliance = (props: any) => {
         '*'
       );
     }
-    getALMObject().navigateFromComplianceWidget(enrollment);
+    const almObject = getALMObject();
+    if (typeof almObject.navigateFromComplianceWidget === 'function') {
+      almObject.navigateFromComplianceWidget(enrollment);
+    } else {
+      almObject.navigateToTrainingOverviewPage(
+        enrollment?.learningObject?.id,
+        enrollment?.loInstance?.id
+      );
+    }
   }
 
   useEffect(() => {

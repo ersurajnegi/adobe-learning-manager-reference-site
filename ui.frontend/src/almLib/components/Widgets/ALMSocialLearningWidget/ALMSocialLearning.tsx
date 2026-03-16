@@ -85,6 +85,9 @@ const ALMSocialLearning = (props: any) => {
   };
 
   function isSocialLinkDisabled() {
+    if (widget?.attributes?.disableLinks) {
+      return true;
+    }
     const config = getWidgetConfig();
     const isMobileWeb = getALMConfig().learnerMobileApp;
     return config?.disableLinks || config?.disableSocialWidgetLink || isMobileWeb;

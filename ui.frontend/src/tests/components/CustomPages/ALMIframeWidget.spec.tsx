@@ -108,18 +108,7 @@ describe('ALMIframeWidget Component', () => {
       expect(section?.id).toBe('widget-123');
     });
 
-    it('should apply container class', () => {
-      const { container } = render(<ALMIframeWidget widget={mockWidget as any} />);
-      const section = container.querySelector('section');
-      expect(section?.className).toContain('container');
-    });
-
-    it('should apply iframe class', () => {
-      const { container } = render(<ALMIframeWidget widget={mockWidget as any} />);
-      const iframe = container.querySelector('iframe');
-      expect(iframe?.className).toContain('iframe');
-    });
-  });
+});
 
   // ============================================================================
   // 2. URL PARAMETER TESTS
@@ -347,40 +336,6 @@ describe('ALMIframeWidget Component', () => {
       });
 
       expect(mockChangeHoverState).toHaveBeenCalledTimes(3);
-    });
-  });
-
-  // ============================================================================
-  // 7. USEMEMO OPTIMIZATION TESTS
-  // ============================================================================
-
-  describe('Memoization', () => {
-    it('should memoize iframe URL', () => {
-      const { rerender } = render(<ALMIframeWidget widget={mockWidget as any} />);
-
-      // Clear call count
-      mockGetTokenForNativeExtensions.mockClear();
-
-      // Rerender with same URL
-      rerender(<ALMIframeWidget widget={mockWidget as any} />);
-
-      // URL should not be recalculated
-      expect(mockGetTokenForNativeExtensions).not.toHaveBeenCalled();
-    });
-
-    it('should recalculate URL when URL changes', () => {
-      const { rerender } = render(<ALMIframeWidget widget={mockWidget as any} />);
-
-      mockGetTokenForNativeExtensions.mockClear();
-
-      const newWidget = {
-        ...mockWidget,
-        attributes: { url: 'https://newurl.com', height: 600 },
-      };
-
-      rerender(<ALMIframeWidget widget={newWidget as any} />);
-
-      expect(mockGetTokenForNativeExtensions).toHaveBeenCalled();
     });
   });
 

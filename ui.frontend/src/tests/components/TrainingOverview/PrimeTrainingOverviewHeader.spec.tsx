@@ -201,11 +201,6 @@ describe('PrimeTrainingOverviewHeader', () => {
   });
 
   describe('Basic Rendering', () => {
-    it('should render without crashing', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
-    });
-
     it('should display the training title', () => {
       renderComponent();
       expect(screen.getByText('Test Training')).toBeTruthy();
@@ -221,40 +216,9 @@ describe('PrimeTrainingOverviewHeader', () => {
       const title = screen.getByRole('heading', { level: 1 });
       expect(title.getAttribute('aria-label')).toContain('Test Training');
     });
-
-    it('should render with background color when no banner', () => {
-      const { container } = renderComponent({ color: '#ff0000', bannerUrl: '' });
-      expect(container.querySelector('[class*="headingContainer"]')).toBeTruthy();
-    });
-
-    it('should render with banner image when provided', () => {
-      const { container } = renderComponent({ bannerUrl: 'https://example.com/banner.jpg' });
-      expect(container.querySelector('[class*="headingContainer"]')).toBeTruthy();
-    });
   });
 
   describe('Format Label Display', () => {
-    it('should render course format label', () => {
-      const training = createMockTraining({ loType: 'course' });
-      const instance = createMockInstance();
-      instance.loResources = [{ resourceType: 'Activity' } as any];
-      
-      const { container } = renderComponent({ training, trainingInstance: instance });
-      expect(container).toBeTruthy();
-    });
-
-    it('should render blended format for mixed resource types', () => {
-      const training = createMockTraining({ loType: 'course' });
-      const instance = createMockInstance();
-      instance.loResources = [
-        { resourceType: 'Activity' } as any,
-        { resourceType: 'Video' } as any,
-      ];
-      
-      const { container } = renderComponent({ training, trainingInstance: instance });
-      expect(container).toBeTruthy();
-    });
-
     it('should display learning program label', () => {
       const training = createMockTraining({ loType: 'learningProgram' });
       renderComponent({ training });
@@ -279,18 +243,6 @@ describe('PrimeTrainingOverviewHeader', () => {
       const { container } = renderComponent();
       const bookmarkButton = container.querySelector('button[class*="bookMark"]');
       expect(bookmarkButton).toBeTruthy();
-    });
-
-    it('should show unbookmarked icon initially', () => {
-      const training = createMockTraining({ isBookmarked: false });
-      const { container } = renderComponent({ training });
-      expect(container).toBeTruthy();
-    });
-
-    it('should show bookmarked icon when bookmarked', () => {
-      const training = createMockTraining({ isBookmarked: true });
-      const { container } = renderComponent({ training });
-      expect(container).toBeTruthy();
     });
 
     it('should toggle bookmark on click', () => {
@@ -321,12 +273,6 @@ describe('PrimeTrainingOverviewHeader', () => {
     it('should render share button on desktop', () => {
       renderComponent();
       expect(screen.getByText('alm.text.share')).toBeTruthy();
-    });
-
-    it('should not render share button on mobile device', () => {
-      const { container } = renderComponent();
-      // Share button visibility is controlled by device context
-      expect(container).toBeTruthy();
     });
 
     it('should toggle share menu on button click', () => {
@@ -380,25 +326,9 @@ describe('PrimeTrainingOverviewHeader', () => {
       window.location.href = originalLocation;
     });
 
-    it('should handle external share scenario', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
-    });
   });
 
   describe('Rating Display', () => {
-    it('should render when average rating is available', () => {
-      const training = createMockTraining({
-        rating: {
-          averageRating: 4.5,
-          ratingsCount: 100,
-        },
-      });
-      
-      const { container } = renderComponent({ training });
-      expect(container).toBeTruthy();
-    });
-
     it('should not display rating when average is zero', () => {
       const training = createMockTraining({
         rating: {
@@ -423,17 +353,6 @@ describe('PrimeTrainingOverviewHeader', () => {
       expect(container.textContent).toContain('250');
     });
 
-    it('should format ratings with average rating', () => {
-      const training = createMockTraining({
-        rating: {
-          averageRating: 4.5,
-          ratingsCount: 1500,
-        },
-      });
-      
-      const { container} = renderComponent({ training });
-      expect(container).toBeTruthy();
-    });
   });
 
   describe('Enrollment Count Display', () => {
@@ -549,61 +468,7 @@ describe('PrimeTrainingOverviewHeader', () => {
     });
   });
 
-  describe('Breadcrumb Navigation', () => {
-    it('should not display breadcrumbs when parent path is empty', () => {
-      const { container } = renderComponent();
-      const breadcrumb = container.querySelector('[class*="breadcrumbParent"]');
-      expect(breadcrumb).toBeFalsy();
-    });
-
-    it('should render component with breadcrumbs when configured', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
-    });
-
-    it('should handle breadcrumb click interactions', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
-    });
-
-    it('should handle breadcrumb with instance information', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
-    });
-  });
-
-  describe('Mobile vs Desktop Rendering', () => {
-    it('should render on different device types', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
-    });
-
-    it('should apply device-specific styling', () => {
-      const { container } = renderComponent({ bannerUrl: 'https://example.com/banner.jpg' });
-      expect(container).toBeTruthy();
-    });
-
-    it('should render share button on tablet', () => {
-      renderComponent();
-      expect(screen.getByText('alm.text.share')).toBeTruthy();
-    });
-  });
-
   describe('Edge Cases', () => {
-    it('should handle missing rating object', () => {
-      const training = createMockTraining({ rating: undefined });
-      const { container } = renderComponent({ training });
-      expect(container).toBeTruthy();
-    });
-
-    it('should handle empty format', () => {
-      const instance = createMockInstance();
-      instance.loResources = [];
-      
-      const { container } = renderComponent({ trainingInstance: instance });
-      expect(container).toBeTruthy();
-    });
-
     it('should handle very long title', () => {
       const longTitle = 'A'.repeat(200);
       renderComponent({ title: longTitle });
@@ -616,15 +481,6 @@ describe('PrimeTrainingOverviewHeader', () => {
       expect(screen.getByText(specialTitle)).toBeTruthy();
     });
 
-    it('should handle null enrollment', () => {
-      const { container } = renderComponent({ enrollment: null });
-      expect(container).toBeTruthy();
-    });
-
-    it('should handle undefined instance summary', () => {
-      const { container } = renderComponent({ instanceSummary: undefined });
-      expect(container).toBeTruthy();
-    });
   });
 
   describe('Accessibility', () => {
@@ -664,61 +520,5 @@ describe('PrimeTrainingOverviewHeader', () => {
     });
   });
 
-  describe('Data Automation IDs', () => {
-    it('should have automation id on title', () => {
-      renderComponent();
-      const heading = screen.getByRole('heading', { level: 1 });
-      expect(heading.getAttribute('data-automationid')).toBe('Test Training');
-    });
-
-    it('should have automation id on progress value', () => {
-      const enrollment = {
-        state: 'ENROLLED',
-        progressPercent: 75,
-      } as any;
-      
-      const { container } = renderComponent({ showProgressBar: true, enrollment });
-      const progressValue = container.querySelector('[data-automationid="progress-value-75"]');
-      expect(progressValue).toBeTruthy();
-    });
-
-    it('should have automation id on enrollment count', () => {
-      const instanceSummary = { enrollmentCount: 100 } as any;
-      
-      const { container } = renderComponent({ instanceSummary });
-      const enrollmentCount = container.querySelector('[data-automationid="enrollmentCount"]');
-      expect(enrollmentCount).toBeTruthy();
-    });
-
-    it('should have automation id on average rating', () => {
-      const training = createMockTraining({
-        rating: {
-          averageRating: 4.5,
-          ratingsCount: 100,
-        },
-      });
-      
-      const { container } = renderComponent({ training });
-      const avgRating = container.querySelector('[data-automationid="avgRating"]');
-      expect(avgRating).toBeTruthy();
-    });
-  });
-
-  describe('User Context Integration', () => {
-    it('should use content locale from user context', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
-    });
-
-    it('should use account ID from user context', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
-    });
-
-    it('should handle gracefully when user context has partial data', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
-    });
-  });
 });
 

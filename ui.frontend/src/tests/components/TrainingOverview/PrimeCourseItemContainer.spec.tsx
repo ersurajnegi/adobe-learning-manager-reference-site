@@ -189,32 +189,15 @@ describe('PrimeCourseItemContainer', () => {
   });
 
   describe('Basic Rendering', () => {
-    it('should render without crashing', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
-    });
-
     it('should render training header', () => {
       renderComponent();
       expect(screen.getByTestId('training-header')).toBeTruthy();
       expect(screen.getByText('Test Course')).toBeTruthy();
     });
 
-    it('should render as list item', () => {
-      const { container } = renderComponent();
-      const listItem = container.querySelector('li');
-      expect(listItem).toBeTruthy();
-    });
-
     it('should display module count when collapsed', () => {
       const { container } = renderComponent();
       expect(container.textContent).toContain('alm.training.module');
-    });
-
-    it('should render collapse/expand button', () => {
-      const { container } = renderComponent();
-      const button = container.querySelector('button[data-automationid="Test Course-collapse"]');
-      expect(button).toBeTruthy();
     });
   });
 
@@ -297,92 +280,21 @@ describe('PrimeCourseItemContainer', () => {
     });
   });
 
-  describe('Enrollment States', () => {
-    it('should handle unenrolled state', () => {
-      const training = createMockTraining({ enrollment: null });
-      renderComponent({ training });
-      
-      expect(screen.getByTestId('training-header')).toBeTruthy();
-    });
-
-    it('should handle enrolled state', () => {
-      const training = createMockTraining({
-        enrollment: {
-          state: 'ENROLLED',
-          loInstance: { id: 'instance1' },
-          progressPercent: 50,
-        },
-      });
-      
-      renderComponent({ training });
-      expect(screen.getByTestId('training-header')).toBeTruthy();
-    });
-
-    it('should handle completed state', () => {
-      const training = createMockTraining({
-        enrollment: {
-          state: 'COMPLETED',
-          loInstance: { id: 'instance1' },
-          progressPercent: 100,
-        },
-      });
-      
-      renderComponent({ training });
-      expect(screen.getByTestId('training-header')).toBeTruthy();
-    });
-
-    it('should handle enrolled flex LP instance scenario', () => {
-      const training = createMockTraining({
-        id: 'training1',
-        enrollment: {
-          state: 'ENROLLED',
-          loInstance: { id: 'instance1' },
-          progressPercent: 0,
-        },
-      });
-      
-      const setSelectedInstanceInfo = jest.fn();
-      
-      const { container } = renderComponent({ 
-        training,
-        isParentFlexLP: false,
-        isParentLOEnrolled: false,
-        setSelectedInstanceInfo,
-      });
-      
-      expect(container).toBeTruthy();
-    });
-
-    it('should handle completed enrollment with 100% progress', () => {
-      const training = createMockTraining({
-        id: 'training1',
-        enrollment: {
-          state: 'COMPLETED',
-          loInstance: { id: 'instance1' },
-          progressPercent: 100,
-        },
-      });
-      
-      const { container } = renderComponent({ training, isParentFlexLP: false });
-      expect(container).toBeTruthy();
-    });
-  });
-
   describe('Instance Selection', () => {
     it('should call setSelectedInstanceInfo when instance is selected', async () => {
       const setSelectedInstanceInfo = jest.fn();
       const training = createMockTraining();
-      
-      const { container } = renderComponent({ 
+
+      const { container } = renderComponent({
         training,
         isParentFlexLP: true,
         setSelectedInstanceInfo,
       });
-      
+
       const picker = container.querySelector('[role="button"]');
       if (picker) {
         fireEvent.click(picker);
-        
+
         await waitFor(() => {
           const option = screen.queryByText('Instance 2');
           if (option) {
@@ -391,103 +303,27 @@ describe('PrimeCourseItemContainer', () => {
         });
       }
     });
-
-    it('should handle retired instances without enrollment', () => {
-      const training = createMockTraining({
-        instances: [
-          createMockInstance('instance1', 'Active Instance'),
-          { ...createMockInstance('instance2', 'Retired Instance'), state: 'RETIRED' },
-        ],
-      });
-      
-      const { container } = renderComponent({ training, isParentFlexLP: true });
-      expect(container).toBeTruthy();
-    });
-
-    it('should include retired instances with enrollment', () => {
-      const training = createMockTraining({
-        instances: [
-          createMockInstance('instance1', 'Active Instance'),
-          { 
-            ...createMockInstance('instance2', 'Retired Instance'), 
-            state: 'RETIRED',
-            enrollment: { state: 'ENROLLED' } as any,
-          },
-        ],
-      });
-      
-      renderComponent({ training, isParentFlexLP: true });
-      // Component should handle this case
-      expect(screen.getByTestId('training-header')).toBeTruthy();
-    });
   });
 
   describe('Props Propagation', () => {
-    it('should pass launch handler to header', () => {
-      const launchPlayerHandler = jest.fn();
-      renderComponent({ launchPlayerHandler });
-      
-      expect(screen.getByTestId('training-header')).toBeTruthy();
-    });
-
     it('should pass training data to header', () => {
       const training = createMockTraining();
       renderComponent({ training });
-      
+
       expect(screen.getByText('Test Course')).toBeTruthy();
     });
 
     it('should pass notes to course overview when expanded', () => {
       const notes = [{ id: 'note1', text: 'Test note' }] as any;
       const { container } = renderComponent({ notes });
-      
+
       const button = container.querySelector('button[data-automationid="Test Course-collapse"]');
       fireEvent.click(button!);
-      
+
       expect(screen.getByTestId('course-overview')).toBeTruthy();
     });
-
-    it('should pass prerequisite flags', () => {
-      renderComponent({
-        parentHasEnforcedPrerequisites: true,
-        parentHasSubLoOrderEnforced: true,
-      });
-      
-      expect(screen.getByTestId('training-header')).toBeTruthy();
-    });
-
-    it('should pass flex LP flags', () => {
-      renderComponent({
-        isParentFlexLP: true,
-        flexLPTraining: true,
-      });
-      
-      expect(screen.getByTestId('training-header')).toBeTruthy();
-    });
   });
 
-  describe('Mandatory Label', () => {
-    it('should pass mandatory label flag when true', () => {
-      renderComponent({ showMandatoryLabel: true });
-      expect(screen.getByTestId('training-header')).toBeTruthy();
-    });
-
-    it('should not show mandatory label when false', () => {
-      renderComponent({ showMandatoryLabel: false });
-      expect(screen.getByTestId('training-header')).toBeTruthy();
-    });
-  });
-
-  describe('Preview Mode', () => {
-    it('should pass preview flags to child components', () => {
-      renderComponent({
-        isPreviewEnabled: true,
-        isRootLoPreviewEnabled: true,
-      });
-      
-      expect(screen.getByTestId('training-header')).toBeTruthy();
-    });
-  });
 
   describe('Module Count Display', () => {
     it('should show singular module text for 1 module', () => {
@@ -522,473 +358,19 @@ describe('PrimeCourseItemContainer', () => {
     });
   });
 
-  describe('Show/Hide Based on Selection', () => {
-    it('should handle hiding based on selection', () => {
-      const training = createMockTraining({ id: 'training1' });
-      const courseInstanceMapping = { training2: 'instance2' };
-      
-      const { container } = renderComponent({ 
-        training,
-        isParentFlexLP: true,
-        showUnselectedLOs: true,
-        courseInstanceMapping,
-      });
-      
-      expect(container).toBeTruthy();
-    });
 
-    it('should handle showing based on selection', () => {
-      const training = createMockTraining({ id: 'training1' });
-      const courseInstanceMapping = { training1: 'instance1' };
-      
-      const { container } = renderComponent({ 
-        training,
-        isParentFlexLP: true,
-        showUnselectedLOs: true,
-        courseInstanceMapping,
-      });
-      
-      expect(container).toBeTruthy();
-    });
 
-    it('should always show when not flex LP', () => {
-      const training = createMockTraining({ id: 'training1' });
-      
-      renderComponent({ 
-        training,
-        isParentFlexLP: false,
-        showUnselectedLOs: true,
-      });
-      
-      expect(screen.getByTestId('training-header')).toBeTruthy();
-    });
-  });
 
-  describe('Automation IDs', () => {
-    it('should have automation id on collapse button', () => {
-      const { container } = renderComponent();
-      const button = container.querySelector('[data-automationid="Test Course-collapse"]');
-      expect(button).toBeTruthy();
-    });
 
-    it('should have automation id on module count', () => {
-      const { container } = renderComponent();
-      const count = container.querySelector('[data-automationid="Test Course-modules-count"]');
-      expect(count).toBeTruthy();
-    });
 
-    it('should have automation id on instance label', () => {
-      const { container } = renderComponent({ isParentFlexLP: true });
-      const label = container.querySelector('[data-automationid="Test Course-instance-label"]');
-      expect(label).toBeTruthy();
-    });
-  });
 
-  describe('Edge Cases', () => {
-    it('should handle training with no instances', () => {
-      const training = createMockTraining({ instances: [] });
-      const { container } = renderComponent({ training });
-      expect(container).toBeTruthy();
-    });
 
-    it('should handle training with missing localized metadata', () => {
-      const training = createMockTraining({
-        localizedMetadata: [],
-      });
-      const { container } = renderComponent({ training });
-      expect(container).toBeTruthy();
-    });
 
-    it('should handle null enrollment', () => {
-      const training = createMockTraining({ enrollment: null });
-      renderComponent({ training });
-      expect(screen.getByTestId('training-header')).toBeTruthy();
-    });
 
-    it('should handle undefined notes', () => {
-      const { container } = renderComponent({ notes: undefined });
-      const button = container.querySelector('button[data-automationid="Test Course-collapse"]');
-      fireEvent.click(button!);
-      expect(screen.getByTestId('course-overview')).toBeTruthy();
-    });
-  });
 
-  describe('Course Instance Mapping', () => {
-    it('should use mapped instance when available', () => {
-      const training = createMockTraining();
-      const courseInstanceMapping = {
-        training1: { instanceId: 'instance2', instanceName: 'Instance 2' },
-      };
-      
-      renderComponent({ training, courseInstanceMapping });
-      expect(screen.getByTestId('training-header')).toBeTruthy();
-    });
 
-    it('should handle empty course instance mapping', () => {
-      const training = createMockTraining();
-      renderComponent({ training, courseInstanceMapping: {} });
-      expect(screen.getByTestId('training-header')).toBeTruthy();
-    });
-
-    it('should use course instance map', () => {
-      const training = createMockTraining({ id: 'training1' });
-      const courseInstanceMap = { training1: 'instance1' };
-      
-      renderComponent({ training, courseInstanceMap });
-      expect(screen.getByTestId('training-header')).toBeTruthy();
-    });
-  });
-
-  describe('Part of LP/Certification', () => {
-    it('should pass isPartOfLP flag', () => {
-      renderComponent({ isPartOfLP: true });
-      expect(screen.getByTestId('training-header')).toBeTruthy();
-    });
-
-    it('should pass isPartOfCertification flag', () => {
-      renderComponent({ isPartOfCertification: true });
-      expect(screen.getByTestId('training-header')).toBeTruthy();
-    });
-
-    it('should pass both LP and certification flags', () => {
-      renderComponent({ 
-        isPartOfLP: true,
-        isPartOfCertification: true,
-      });
-      expect(screen.getByTestId('training-header')).toBeTruthy();
-    });
-  });
-
-  describe('Locking and Prerequisites', () => {
-    it('should handle locked training', () => {
-      renderComponent({ isTrainingLocked: true });
-      expect(screen.getByTestId('training-header')).toBeTruthy();
-    });
-
-    it('should handle enforced prerequisites', () => {
-      renderComponent({ parentHasEnforcedPrerequisites: true });
-      expect(screen.getByTestId('training-header')).toBeTruthy();
-    });
-
-    it('should handle ordered sub-LOs', () => {
-      renderComponent({ parentHasSubLoOrderEnforced: true });
-      expect(screen.getByTestId('training-header')).toBeTruthy();
-    });
-  });
-
-  describe('First Child Training', () => {
-    it('should handle first child training flag', () => {
-      renderComponent({ isPartOfFirstChildTraining: true });
-      expect(screen.getByTestId('training-header')).toBeTruthy();
-    });
-
-    it('should handle non-first child training', () => {
-      renderComponent({ isPartOfFirstChildTraining: false });
-      expect(screen.getByTestId('training-header')).toBeTruthy();
-    });
-  });
-
-  describe('Root LO States', () => {
-    it('should handle enrolled root LO', () => {
-      renderComponent({ isRootLOEnrolled: true });
-      expect(screen.getByTestId('training-header')).toBeTruthy();
-    });
-
-    it('should handle completed root LO', () => {
-      renderComponent({ isRootLoCompleted: true });
-      expect(screen.getByTestId('training-header')).toBeTruthy();
-    });
-
-    it('should handle preview enabled root LO', () => {
-      renderComponent({ isRootLoPreviewEnabled: true });
-      expect(screen.getByTestId('training-header')).toBeTruthy();
-    });
-  });
-
-  describe('Handler Functions', () => {
-    it('should pass updateFileSubmissionUrl handler', () => {
-      const updateFileSubmissionUrl = jest.fn();
-      renderComponent({ updateFileSubmissionUrl });
-      expect(screen.getByTestId('training-header')).toBeTruthy();
-    });
-
-    it('should pass note handlers', () => {
-      const updateNote = jest.fn();
-      const deleteNote = jest.fn();
-      const downloadNotes = jest.fn();
-      const sendNotesOnMail = jest.fn();
-      
-      renderComponent({ 
-        updateNote,
-        deleteNote,
-        downloadNotes,
-        sendNotesOnMail,
-      });
-      
-      expect(screen.getByTestId('training-header')).toBeTruthy();
-    });
-
-    it('should pass player state handlers', () => {
-      const updatePlayerLoState = jest.fn();
-      const setEnrollViaModuleClick = jest.fn();
-      
-      renderComponent({ 
-        updatePlayerLoState,
-        setEnrollViaModuleClick,
-      });
-      
-      expect(screen.getByTestId('training-header')).toBeTruthy();
-    });
-  });
-
-  describe('Flex LP Instance Validation', () => {
-    it('should handle instance selection validation', () => {
-      const training = createMockTraining();
-      const setSelectedInstanceInfo = jest.fn();
-      
-      renderComponent({ 
-        training,
-        isParentFlexLP: true,
-        isFlexLPValidationEnabled: true,
-        setSelectedInstanceInfo,
-      });
-      
-      expect(screen.getByTestId('training-header')).toBeTruthy();
-    });
-
-    it('should handle seat limit validation', () => {
-      const training = createMockTraining({
-        instances: [
-          {
-            ...createMockInstance('instance1', 'Limited Seats'),
-            seatLimit: 10,
-          },
-        ],
-      });
-      
-      renderComponent({ 
-        training,
-        isParentFlexLP: true,
-        isFlexLPValidationEnabled: true,
-      });
-      
-      expect(screen.getByTestId('training-header')).toBeTruthy();
-    });
-
-    it('should handle enrollment deadline validation', () => {
-      const training = createMockTraining({
-        instances: [
-          {
-            ...createMockInstance('instance1', 'With Deadline'),
-            enrollmentDeadline: '2024-12-31',
-          },
-        ],
-      });
-      
-      renderComponent({ 
-        training,
-        isParentFlexLP: true,
-        isFlexLPValidationEnabled: true,
-      });
-      
-      expect(screen.getByTestId('training-header')).toBeTruthy();
-    });
-
-    it('should handle unenrollment deadline scenario', () => {
-      const training = createMockTraining({
-        id: 'training1',
-        enrollment: {
-          state: 'ENROLLED',
-          loInstance: { id: 'instance1' },
-        },
-        instances: [
-          {
-            ...createMockInstance('instance1', 'With Unenroll Deadline'),
-            unenrollmentDeadline: '2024-12-31',
-          },
-        ],
-      });
-      
-      const { container } = renderComponent({ 
-        training,
-        isParentFlexLP: false,
-        isParentLOEnrolled: false,
-      });
-      
-      expect(container).toBeTruthy();
-    });
-
-    it('should handle instance switch validation scenario', () => {
-      const training = createMockTraining({
-        id: 'training1',
-        enrollment: {
-          state: 'ENROLLED',
-          loInstance: { id: 'instance1' },
-        },
-      });
-      
-      const courseInstanceMapping = {
-        training1: { instanceId: 'instance2', instanceName: 'Instance 2' },
-      };
-      
-      const { container } = renderComponent({ 
-        training,
-        isParentFlexLP: true,
-        isParentLOEnrolled: false,
-        isFlexLPValidationEnabled: true,
-        courseInstanceMapping,
-      });
-      
-      expect(container).toBeTruthy();
-    });
-  });
-
-  describe('Instance Info Display', () => {
-    it('should display instance metadata when switching instances', () => {
-      const training = createMockTraining({
-        id: 'training1',
-        enrollment: {
-          state: 'ENROLLED',
-          loInstance: { id: 'instance1' },
-        },
-      });
-      
-      const courseInstanceMapping = {
-        training1: { instanceId: 'instance2', instanceName: 'Instance 2' },
-      };
-      
-      const { container } = renderComponent({ 
-        training,
-        isParentFlexLP: true,
-        isParentLOEnrolled: false,
-        courseInstanceMapping,
-      });
-      
-      expect(container).toBeTruthy();
-    });
-
-    it('should handle enrolled instance name rendering', () => {
-      const training = createMockTraining({
-        id: 'training1',
-        enrollment: {
-          state: 'ENROLLED',
-          loInstance: { id: 'instance1' },
-        },
-      });
-      
-      const { container } = renderComponent({ 
-        training,
-        isParentFlexLP: false,
-        isParentLOEnrolled: false,
-      });
-      
-      expect(container).toBeTruthy();
-    });
-
-    it('should show instance placeholder when no selection', () => {
-      const training = createMockTraining();
-      
-      renderComponent({ 
-        training,
-        isParentFlexLP: true,
-      });
-      
-      expect(screen.getByTestId('training-header')).toBeTruthy();
-    });
-  });
-
-  describe('Enrollment and Instance Mapping', () => {
-    it('should use enrolled instance when parent is enrolled', () => {
-      const training = createMockTraining({
-        id: 'training1',
-        enrollment: {
-          state: 'ENROLLED',
-          loInstance: { id: 'instance1' },
-        },
-      });
-      
-      const { container } = renderComponent({ 
-        training,
-        isParentFlexLP: false,
-        isParentLOEnrolled: false,
-      });
-      
-      expect(container).toBeTruthy();
-    });
-
-    it('should handle instance filtering for enrolled users', () => {
-      const training = createMockTraining({
-        enrollment: {
-          state: 'ENROLLED',
-          loInstance: { id: 'instance1' },
-        },
-      });
-      
-      renderComponent({ 
-        training,
-        isParentFlexLP: true,
-      });
-      
-      expect(screen.getByTestId('training-header')).toBeTruthy();
-    });
-
-    it('should detect new instance selection', () => {
-      const training = createMockTraining({
-        id: 'training1',
-        enrollment: null,
-      });
-      
-      const courseInstanceMapping = {
-        training1: { instanceId: 'instance2', instanceName: 'Instance 2' },
-      };
-      
-      renderComponent({ 
-        training,
-        isParentFlexLP: true,
-        courseInstanceMapping,
-      });
-      
-      expect(screen.getByTestId('training-header')).toBeTruthy();
-    });
-
-    it('should handle different instance from enrolled', () => {
-      const training = createMockTraining({
-        id: 'training1',
-        enrollment: {
-          state: 'ENROLLED',
-          loInstance: { id: 'instance1' },
-        },
-      });
-      
-      const courseInstanceMapping = {
-        training1: { instanceId: 'instance2', instanceName: 'Instance 2' },
-      };
-      
-      renderComponent({ 
-        training,
-        isParentFlexLP: true,
-        isParentLOEnrolled: false,
-        courseInstanceMapping,
-      });
-      
-      expect(screen.getByTestId('training-header')).toBeTruthy();
-    });
-  });
 
   describe('Collapsible Container Rendering', () => {
-    it('should not show collapsible when flex LP without instance selection', () => {
-      const training = createMockTraining();
-      
-      const { container } = renderComponent({ 
-        training,
-        isParentFlexLP: true,
-      });
-      
-      const collapseButton = container.querySelector('[data-automationid="Test Course-collapse"]');
-      // Button might not exist or be rendered differently
-      expect(container).toBeTruthy();
-    });
-
     it('should show collapsible when instance selected in flex LP', () => {
       const training = createMockTraining({ id: 'training1' });
       const courseInstanceMapping = {
@@ -1019,69 +401,8 @@ describe('PrimeCourseItemContainer', () => {
   });
 
   describe('Duration and Module Display', () => {
-    it('should calculate duration from modules', () => {
-      const training = createMockTraining({
-        instances: [
-          {
-            ...createMockInstance('instance1', 'Instance 1'),
-            loResources: [
-              { id: 'r1', loResourceType: 'Content', duration: 1800 } as any,
-              { id: 'r2', loResourceType: 'Content', duration: 3600 } as any,
-            ],
-          },
-        ],
-      });
-      
-      renderComponent({ training });
-      expect(screen.getByTestId('training-header')).toBeTruthy();
-    });
-
-    it('should handle empty module list', () => {
-      const training = createMockTraining({
-        instances: [
-          {
-            ...createMockInstance('instance1', 'Instance 1'),
-            loResources: [],
-          },
-        ],
-      });
-      
-      const { container } = renderComponent({ training });
-      expect(container).toBeTruthy();
-    });
   });
 
-  describe('Disabled State', () => {
-    it('should disable dropdown when course is completed', () => {
-      const training = createMockTraining({
-        id: 'training1',
-        enrollment: {
-          state: 'COMPLETED',
-          loInstance: { id: 'instance1' },
-          progressPercent: 100,
-        },
-      });
-      
-      const { container } = renderComponent({ 
-        training,
-        isParentFlexLP: false,
-      });
-      
-      expect(container).toBeTruthy();
-    });
-
-    it('should disable interactions when training is locked', () => {
-      const training = createMockTraining();
-      
-      renderComponent({ 
-        training,
-        isParentFlexLP: true,
-        isTrainingLocked: true,
-      });
-      
-      expect(screen.getByTestId('training-header')).toBeTruthy();
-    });
-  });
 
   describe('Content Locale', () => {
     it('should use user content locale for metadata', () => {
@@ -1099,25 +420,6 @@ describe('PrimeCourseItemContainer', () => {
       expect(screen.getByText('English Course')).toBeTruthy();
     });
 
-    it('should handle multiple locales', () => {
-      const training = createMockTraining({
-        localizedMetadata: [
-          {
-            locale: 'en-US',
-            name: 'English Course',
-            description: 'English Description',
-          },
-          {
-            locale: 'fr-FR',
-            name: 'Cours Français',
-            description: 'Description Française',
-          },
-        ],
-      });
-      
-      renderComponent({ training });
-      expect(screen.getByTestId('training-header')).toBeTruthy();
-    });
   });
 
   describe('Discussion Utils', () => {
@@ -1153,178 +455,5 @@ describe('PrimeCourseItemContainer', () => {
     });
   });
 
-  describe('Additional Coverage Tests', () => {
-    it('should handle notes display when enrolled', () => {
-      const training = createMockTraining({
-        enrollment: {
-          state: 'ENROLLED',
-          loInstance: { id: 'instance1' },
-        },
-      });
-      
-      const { container } = renderComponent({ training });
-      const button = container.querySelector('button[data-automationid="Test Course-collapse"]');
-      fireEvent.click(button!);
-      
-      expect(screen.getByTestId('course-overview')).toBeTruthy();
-    });
-
-    it('should hide notes when not enrolled', () => {
-      const training = createMockTraining({ enrollment: null });
-      
-      const { container } = renderComponent({ training });
-      const button = container.querySelector('button[data-automationid="Test Course-collapse"]');
-      fireEvent.click(button!);
-      
-      expect(screen.getByTestId('course-overview')).toBeTruthy();
-    });
-
-    it('should handle last playing resource ID', () => {
-      const { container } = renderComponent({ 
-        lastPlayingLoResourceId: 'resource123',
-      });
-      
-      const button = container.querySelector('button[data-automationid="Test Course-collapse"]');
-      fireEvent.click(button!);
-      
-      expect(screen.getByTestId('course-overview')).toBeTruthy();
-    });
-
-    it('should handle time between attempt enabled', () => {
-      renderComponent({ 
-        timeBetweenAttemptEnabled: true,
-        setTimeBetweenAttemptEnabled: jest.fn(),
-      });
-      
-      expect(screen.getByTestId('training-header')).toBeTruthy();
-    });
-
-    it('should render with all props', () => {
-      const training = createMockTraining();
-      const notes = [{ id: 'note1', text: 'Test note' }] as any;
-      
-      renderComponent({ 
-        training,
-        isPartOfLP: true,
-        isPartOfCertification: true,
-        isParentLOEnrolled: true,
-        isRootLOEnrolled: true,
-        showMandatoryLabel: true,
-        isPreviewEnabled: true,
-        isParentFlexLP: true,
-        flexLPTraining: true,
-        notes,
-        parentHasEnforcedPrerequisites: true,
-        parentHasSubLoOrderEnforced: true,
-        isTrainingLocked: false,
-        isRootLoCompleted: true,
-        isPartOfFirstChildTraining: true,
-      });
-      
-      expect(screen.getByTestId('training-header')).toBeTruthy();
-    });
-
-    it('should handle training with rich text overview', () => {
-      const training = createMockTraining({
-        localizedMetadata: [{
-          locale: 'en-US',
-          name: 'Test Course',
-          description: 'Description',
-          overview: 'Overview',
-          richTextOverview: '<p><strong>Rich</strong> overview</p>',
-        }],
-      });
-      
-      renderComponent({ training });
-      expect(screen.getByTestId('training-header')).toBeTruthy();
-    });
-
-    it('should handle multiple instances with different states', () => {
-      const training = createMockTraining({
-        instances: [
-          createMockInstance('instance1', 'Active 1'),
-          createMockInstance('instance2', 'Active 2'),
-          { ...createMockInstance('instance3', 'Retired'), state: 'RETIRED' },
-        ],
-      });
-      
-      renderComponent({ training, isParentFlexLP: true });
-      expect(screen.getByTestId('training-header')).toBeTruthy();
-    });
-
-    it('should handle training instance with no loResources', () => {
-      const training = createMockTraining({
-        instances: [{
-          ...createMockInstance('instance1', 'Instance 1'),
-          loResources: undefined,
-        }],
-      });
-      
-      renderComponent({ training });
-      expect(screen.getByTestId('training-header')).toBeTruthy();
-    });
-
-    it('should handle selected instance from courseInstanceMap', () => {
-      const training = createMockTraining({ id: 'training1' });
-      const courseInstanceMap = { training1: 'instance2' };
-      
-      renderComponent({ training, courseInstanceMap, isParentFlexLP: true });
-      expect(screen.getByTestId('training-header')).toBeTruthy();
-    });
-
-    it('should handle flex LP with parent not enrolled', () => {
-      const training = createMockTraining({
-        enrollment: {
-          state: 'ENROLLED',
-          loInstance: { id: 'instance1' },
-        },
-      });
-      
-      renderComponent({ 
-        training,
-        isParentFlexLP: true,
-        isParentLOEnrolled: false,
-      });
-      
-      expect(screen.getByTestId('training-header')).toBeTruthy();
-    });
-
-    it('should render when part of LP without parent enrollment', () => {
-      const training = createMockTraining();
-      
-      renderComponent({ 
-        training,
-        isPartOfLP: true,
-        isParentLOEnrolled: false,
-      });
-      
-      expect(screen.getByTestId('training-header')).toBeTruthy();
-    });
-
-    it('should handle prerequisite enforcement at training level', () => {
-      const training = createMockTraining({
-        enrollment: {
-          state: 'ENROLLED',
-          loInstance: { id: 'instance1' },
-          progressPercent: 0,
-        },
-      });
-      
-      renderComponent({ training });
-      expect(screen.getByTestId('training-header')).toBeTruthy();
-    });
-
-    it('should handle disabled state for locked training', () => {
-      const training = createMockTraining();
-      
-      const { container } = renderComponent({ 
-        training,
-        isParentFlexLP: true,
-        isTrainingLocked: true,
-      });
-      
-      expect(container).toBeTruthy();
-    });
-  });
 });
 

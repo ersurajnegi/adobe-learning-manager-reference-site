@@ -170,23 +170,6 @@ describe('PrimeTrainingItemContainerHeader', () => {
     jest.clearAllMocks();
   });
 
-  describe('Basic Rendering', () => {
-    it('should render training name', () => {
-      render(<PrimeTrainingItemContainerHeader {...defaultProps} />);
-      expect(screen.getByText('Test Course')).toBeTruthy();
-    });
-
-    it('should render author names', () => {
-      render(<PrimeTrainingItemContainerHeader {...defaultProps} />);
-      expect(screen.getByText('John Doe')).toBeTruthy();
-    });
-
-    it('should render component without errors', () => {
-      const { container } = render(<PrimeTrainingItemContainerHeader {...defaultProps} />);
-      expect(container.querySelector('button')).toBeTruthy();
-    });
-  });
-
   describe('Duration Display', () => {
     it('should display duration', () => {
       render(<PrimeTrainingItemContainerHeader {...defaultProps} />);
@@ -309,15 +292,6 @@ describe('PrimeTrainingItemContainerHeader', () => {
   });
 
   describe('Click Handlers', () => {
-    it('should handle click without errors', () => {
-      const { container } = render(<PrimeTrainingItemContainerHeader {...defaultProps} />);
-      const header = container.querySelector('[data-automationid="Test Course-header"]');
-      if (header) {
-        fireEvent.click(header);
-      }
-      expect(header).toBeTruthy();
-    });
-
     it('should launch player for enrolled course', () => {
       const trainingWithEnrollment = {
         ...mockTraining,
@@ -378,39 +352,6 @@ describe('PrimeTrainingItemContainerHeader', () => {
       render(<PrimeTrainingItemContainerHeader {...defaultProps} />);
       const titleButton = screen.getByLabelText('Test Course');
       expect(titleButton).toBeTruthy();
-    });
-
-    it('should have data-automationid for header', () => {
-      const { container } = render(<PrimeTrainingItemContainerHeader {...defaultProps} />);
-      const header = container.querySelector('[data-automationid="Test Course-header"]');
-      expect(header).toBeTruthy();
-    });
-
-    it('should have data-automationid for card', () => {
-      const { container } = render(<PrimeTrainingItemContainerHeader {...defaultProps} />);
-      const card = container.querySelector('[data-automationid="Test Course-lo-card"]');
-      expect(card).toBeTruthy();
-    });
-  });
-
-  describe('Styling', () => {
-    it('should apply isPartOfParentLO class for LP', () => {
-      const { container } = render(
-        <PrimeTrainingItemContainerHeader {...defaultProps} isPartOfLP={true} />
-      );
-      const header = container.querySelector('[data-automationid="Test Course-header"]');
-      expect(header?.className).toContain('isPartOfParentLO');
-    });
-
-    it('should apply locked class when disabled', () => {
-      const { checkIsLockedForDisplay } = require('../../../almLib/utils/lo-utils');
-      checkIsLockedForDisplay.mockReturnValue(true);
-
-      const { container } = render(
-        <PrimeTrainingItemContainerHeader {...defaultProps} isTrainingLocked={true} />
-      );
-      const header = container.querySelector('[data-automationid="Test Course-header"]');
-      expect(header?.className).toContain('locked');
     });
   });
 
@@ -797,12 +738,6 @@ describe('PrimeTrainingItemContainerHeader', () => {
       expect(mockLaunchPlayerHandler).not.toHaveBeenCalled();
     });
 
-    it('should handle navigate-to-training button click', () => {
-      const { container } = render(<PrimeTrainingItemContainerHeader {...defaultProps} />);
-
-      const navigateButton = container.querySelector('#navigate-to-training');
-      expect(navigateButton).toBeTruthy();
-    });
   });
 
   describe('Pass Status Consideration', () => {

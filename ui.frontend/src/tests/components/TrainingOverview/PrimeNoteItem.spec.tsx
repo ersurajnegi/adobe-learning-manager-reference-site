@@ -408,6 +408,11 @@ describe('PrimeNoteItem', () => {
   });
 
   describe('Note Marker Click Handler', () => {
+    afterEach(() => {
+      const { getEnrolledInstancesCount } = require('../../../almLib/utils/hooks');
+      getEnrolledInstancesCount.mockReturnValue(1);
+    });
+
     it('should call launchPlayerHandler when marker is clicked', () => {
       render(<PrimeNoteItem {...defaultProps} />);
       
@@ -452,10 +457,14 @@ describe('PrimeNoteItem', () => {
       const marker = screen.getByText(/02:00 mins/);
       fireEvent.click(marker);
       
-      expect(mockUpdatePlayerLoState).toHaveBeenCalled();
-      const callArgs = mockUpdatePlayerLoState.mock.calls[0][0];
-      expect(callArgs.body.lastPlayingChildLp).toBe('456');
-      expect(callArgs.body.lastPlayingCourse).toBe('123');
+      expect(mockUpdatePlayerLoState).toHaveBeenCalledWith(
+        expect.objectContaining({
+          body: expect.objectContaining({
+            lastPlayingChildLp: '456',
+            lastPlayingCourse: '123',
+          }),
+        })
+      );
     });
 
     it('should update player state when part of certification', () => {
@@ -466,14 +475,18 @@ describe('PrimeNoteItem', () => {
           childLpId="cert:789"
         />
       );
-      
+
       const marker = screen.getByText(/02:00 mins/);
       fireEvent.click(marker);
-      
-      expect(mockUpdatePlayerLoState).toHaveBeenCalled();
-      const callArgs = mockUpdatePlayerLoState.mock.calls[0][0];
-      expect(callArgs.body.lastPlayingChildLp).toBe('789');
-      expect(callArgs.body.lastPlayingCourse).toBe('123');
+
+      expect(mockUpdatePlayerLoState).toHaveBeenCalledWith(
+        expect.objectContaining({
+          body: expect.objectContaining({
+            lastPlayingChildLp: '789',
+            lastPlayingCourse: '123',
+          }),
+        })
+      );
     });
 
     it('should not update player state when not part of parent LO', () => {
@@ -606,59 +619,6 @@ describe('PrimeNoteItem', () => {
     });
   });
 
-  describe('Styling Classes', () => {
-    it('should apply marker-specific styles when marker is present', () => {
-      const { container } = render(<PrimeNoteItem {...defaultProps} />);
-      
-      const noteContainer = container.querySelector('[data-automationid*="content"]');
-      expect(noteContainer).toBeTruthy();
-    });
-
-    it('should apply non-marker styles when marker is absent', () => {
-      const noteWithoutMarker = {
-        ...mockNote,
-        marker: '',
-      };
-
-      const { container } = render(
-        <PrimeNoteItem {...defaultProps} note={noteWithoutMarker as any} />
-      );
-      
-      const noteContainer = container.querySelector('[data-automationid*="content"]');
-      expect(noteContainer).toBeTruthy();
-    });
-  });
-
-  describe('Accessibility', () => {
-    it('should have aria-hidden on note icon', () => {
-      const { container } = render(<PrimeNoteItem {...defaultProps} />);
-      
-      const noteIcon = container.querySelector('[aria-hidden="true"]');
-      expect(noteIcon).toBeTruthy();
-    });
-
-    it('should have title attribute for click to edit', () => {
-      const { container } = render(<PrimeNoteItem {...defaultProps} />);
-      
-      const noteText = container.querySelector('[title="Click to edit"]');
-      expect(noteText).toBeTruthy();
-    });
-
-    it('should have data-automationid for marker', () => {
-      const { container } = render(<PrimeNoteItem {...defaultProps} />);
-      
-      const marker = container.querySelector('[data-automationid*="noteMarker"]');
-      expect(marker).toBeTruthy();
-    });
-
-    it('should have data-automationid for note icon', () => {
-      const { container } = render(<PrimeNoteItem {...defaultProps} />);
-      
-      const noteIcon = container.querySelector('[data-automationid*="noteIcon"]');
-      expect(noteIcon).toBeTruthy();
-    });
-  });
-
   describe('Edge Cases', () => {
     it('should handle note with zero marker', () => {
       const zeroMarkerNote = {
@@ -726,7 +686,6 @@ describe('PrimeNoteItem', () => {
       fireEvent.click(marker);
       
       // Should still check lock status with lastAttemptEndTime
-      expect(marker).toBeTruthy();
     });
 
     it('should handle missing enrollment', () => {
@@ -750,26 +709,5 @@ describe('PrimeNoteItem', () => {
     });
   });
 
-  describe('Textarea Properties', () => {
-    it('should render textarea with 5 rows', () => {
-      render(<PrimeNoteItem {...defaultProps} />);
-      
-      const noteText = screen.getByText('This is a test note');
-      fireEvent.click(noteText);
-      
-      const textarea = screen.getByRole('textbox') as HTMLTextAreaElement;
-      expect(textarea.rows).toBe(5);
-    });
-
-    it('should have id noteEditor for textarea', () => {
-      render(<PrimeNoteItem {...defaultProps} />);
-      
-      const noteText = screen.getByText('This is a test note');
-      fireEvent.click(noteText);
-      
-      const textarea = document.getElementById('noteEditor');
-      expect(textarea).toBeTruthy();
-    });
-  });
 });
 

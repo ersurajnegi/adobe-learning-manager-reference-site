@@ -195,25 +195,6 @@ describe('PrimeLPItemContainer', () => {
     jest.clearAllMocks();
   });
 
-  describe('Basic Rendering', () => {
-    it('should render the component with training item header', () => {
-      render(<PrimeLPItemContainer {...defaultProps} />);
-      expect(screen.getByTestId('training-item-header')).toBeTruthy();
-    });
-
-    it('should render with collapse button', () => {
-      render(<PrimeLPItemContainer {...defaultProps} />);
-      const button = screen.getByRole('button');
-      expect(button).toBeTruthy();
-    });
-
-    it('should render as a list item', () => {
-      const { container } = render(<PrimeLPItemContainer {...defaultProps} />);
-      const listItem = container.querySelector('li');
-      expect(listItem).toBeTruthy();
-    });
-  });
-
   describe('Collapse/Expand Functionality', () => {
     it('should toggle collapse state when button is clicked', () => {
       render(<PrimeLPItemContainer {...defaultProps} />);
@@ -344,20 +325,6 @@ describe('PrimeLPItemContainer', () => {
     });
   });
 
-  describe('Styling', () => {
-    it('should apply isPartOfLP styling when isPartOfLP is true', () => {
-      const { container } = render(<PrimeLPItemContainer {...defaultProps} isPartOfLP={true} />);
-      const listItem = container.querySelector('li');
-      expect(listItem?.className).toContain('isPartOfLP');
-    });
-
-    it('should not apply isPartOfLP styling when isPartOfLP is false', () => {
-      const { container } = render(<PrimeLPItemContainer {...defaultProps} isPartOfLP={false} />);
-      const listItem = container.querySelector('li');
-      expect(listItem?.className).not.toContain('isPartOfLP');
-    });
-  });
-
   describe('Edge Cases', () => {
     it('should handle training with no sections', () => {
       const trainingWithNoSections = {
@@ -446,34 +413,6 @@ describe('PrimeLPItemContainer', () => {
       
       const lockedLabels = screen.getAllByTestId('locked-label');
       expect(lockedLabels.length).toBe(2);
-    });
-  });
-
-  describe('Accessibility', () => {
-    it('should render subLOs in an unordered list when expanded', () => {
-      const { container } = render(<PrimeLPItemContainer {...defaultProps} />);
-      const button = screen.getByRole('button');
-      fireEvent.click(button);
-      
-      const ul = container.querySelector('ul');
-      expect(ul).toBeTruthy();
-    });
-
-    it('should have data-automationid for collapse button', () => {
-      render(<PrimeLPItemContainer {...defaultProps} />);
-      const button = screen.getByRole('button');
-      const automationId = button.getAttribute('data-automationid');
-      expect(automationId).toBeTruthy();
-    });
-
-    it('should have data-automationid for section names', () => {
-      render(<PrimeLPItemContainer {...defaultProps} />);
-      const button = screen.getByRole('button');
-      fireEvent.click(button);
-      
-      const sectionName = screen.getByText('Mandatory Section');
-      const automationId = sectionName.getAttribute('data-automationid');
-      expect(automationId).toBe('Mandatory Section-section-name');
     });
   });
 

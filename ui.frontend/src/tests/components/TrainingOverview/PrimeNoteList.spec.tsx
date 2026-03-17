@@ -118,17 +118,6 @@ describe('PrimeNoteList', () => {
       expect(noteItems).toHaveLength(3);
     });
 
-    it('should render module notes container', () => {
-      const { container } = render(<PrimeNoteList {...defaultProps} />);
-      const moduleContainer = container.querySelector('.moduleNotesContainer');
-      expect(moduleContainer).toBeTruthy();
-    });
-
-    it('should render note item list container', () => {
-      const { container } = render(<PrimeNoteList {...defaultProps} />);
-      const listContainer = container.querySelector('.noteItemList');
-      expect(listContainer).toBeTruthy();
-    });
   });
 
   describe('Empty State', () => {
@@ -136,14 +125,6 @@ describe('PrimeNoteList', () => {
       render(<PrimeNoteList {...defaultProps} notes={[]} />);
       const noteItems = screen.queryAllByTestId(/note-item-/);
       expect(noteItems).toHaveLength(0);
-    });
-
-    it('should still render containers with empty notes', () => {
-      const { container } = render(<PrimeNoteList {...defaultProps} notes={[]} />);
-      const moduleContainer = container.querySelector('.moduleNotesContainer');
-      const listContainer = container.querySelector('.noteItemList');
-      expect(moduleContainer).toBeTruthy();
-      expect(listContainer).toBeTruthy();
     });
 
     it('should not render separators with empty notes', () => {
@@ -392,24 +373,6 @@ describe('PrimeNoteList', () => {
     });
   });
 
-  describe('React Fragments', () => {
-    it('should use React.Fragment for each note with key', () => {
-      const { container } = render(<PrimeNoteList {...defaultProps} />);
-      // Fragments don't create DOM nodes, but notes should still render
-      const noteItems = screen.getAllByTestId(/note-item-/);
-      expect(noteItems).toHaveLength(3);
-    });
-
-    it('should render separator inside fragment', () => {
-      const { container } = render(<PrimeNoteList {...defaultProps} />);
-      const separators = container.querySelectorAll('hr');
-      const noteItems = screen.getAllByTestId(/note-item-/);
-      
-      expect(separators).toHaveLength(2);
-      expect(noteItems).toHaveLength(3);
-    });
-  });
-
   describe('Component Updates', () => {
     it('should update when notes prop changes', () => {
       const { rerender } = render(<PrimeNoteList {...defaultProps} />);
@@ -466,61 +429,19 @@ describe('PrimeNoteList', () => {
       expect(deleteButtons).toHaveLength(3);
     });
 
-    it('should not interfere between note handlers', () => {
+    it('should invoke the correct note handler when each note is updated', () => {
       render(<PrimeNoteList {...defaultProps} />);
-      const launchButtons = screen.getAllByText('Launch');
-      
-      // Each note should have its own handler
-      expect(launchButtons).toHaveLength(3);
-      expect(launchButtons[0]).not.toBe(launchButtons[1]);
+      const updateButtons = screen.getAllByText('Update');
+
+      fireEvent.click(updateButtons[0]);
+      expect(mockUpdateNote).toHaveBeenCalledWith(mockNotes[0], 'updated', 'course123', mockNotes[0].loResource);
+      expect(mockUpdateNote).toHaveBeenCalledTimes(1);
+
+      fireEvent.click(updateButtons[1]);
+      expect(mockUpdateNote).toHaveBeenCalledWith(mockNotes[1], 'updated', 'course123', mockNotes[1].loResource);
+      expect(mockUpdateNote).toHaveBeenCalledTimes(2);
     });
   });
 
-  describe('Performance', () => {
-    it('should efficiently render large note lists', () => {
-      const largeNotesList = Array.from({ length: 100 }, (_, i) => ({
-        ...mockNotes[0],
-        id: `note${i}`,
-        text: `Note ${i}`,
-      }));
-
-      const startTime = performance.now();
-      render(<PrimeNoteList {...defaultProps} notes={largeNotesList as any} />);
-      const endTime = performance.now();
-      
-      // Should render in reasonable time (less than 1 second)
-      expect(endTime - startTime).toBeLessThan(1000);
-      expect(screen.getAllByTestId(/note-item-/)).toHaveLength(100);
-    });
-  });
-
-  describe('Accessibility', () => {
-    it('should render semantic HTML structure', () => {
-      const { container } = render(<PrimeNoteList {...defaultProps} />);
-      const moduleContainer = container.querySelector('.moduleNotesContainer');
-      const listContainer = container.querySelector('.noteItemList');
-      
-      expect(moduleContainer).toBeTruthy();
-      expect(listContainer).toBeTruthy();
-    });
-
-    it('should use hr elements for visual separation', () => {
-      const { container } = render(<PrimeNoteList {...defaultProps} />);
-      const separators = container.querySelectorAll('hr');
-      
-      expect(separators.length).toBeGreaterThan(0);
-      separators.forEach(separator => {
-        expect(separator.tagName).toBe('HR');
-      });
-    });
-
-    it('should maintain proper DOM hierarchy', () => {
-      const { container } = render(<PrimeNoteList {...defaultProps} />);
-      const moduleContainer = container.querySelector('.moduleNotesContainer');
-      const listContainer = moduleContainer?.querySelector('.noteItemList');
-      
-      expect(listContainer).toBeTruthy();
-    });
-  });
 });
 

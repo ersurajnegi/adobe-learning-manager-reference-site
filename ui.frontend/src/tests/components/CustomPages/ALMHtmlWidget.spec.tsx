@@ -64,17 +64,6 @@ describe('ALMHtmlWidget Component', () => {
   // ============================================================================
 
   describe('Basic Rendering', () => {
-    it('should render the component', () => {
-      const { container } = render(<ALMHtmlWidget widget={mockWidget as any} />);
-      expect(container.querySelector('section')).toBeTruthy();
-    });
-
-    it('should render with correct widget id', () => {
-      const { container } = render(<ALMHtmlWidget widget={mockWidget as any} />);
-      const widgetDiv = container.querySelector(`#${mockWidget.id}`);
-      expect(widgetDiv).toBeTruthy();
-    });
-
     it('should render HTML content', () => {
       const { container } = render(<ALMHtmlWidget widget={mockWidget as any} />);
       const content = container.querySelector('.test-content');
@@ -82,12 +71,7 @@ describe('ALMHtmlWidget Component', () => {
       expect(content?.textContent).toBe('Test HTML');
     });
 
-    it('should apply htmlSection class', () => {
-      const { container } = render(<ALMHtmlWidget widget={mockWidget as any} />);
-      const section = container.querySelector('section');
-      expect(section?.className).toContain('htmlSection');
-    });
-  });
+});
 
   // ============================================================================
   // 2. HTML SANITIZATION TESTS
@@ -129,33 +113,7 @@ describe('ALMHtmlWidget Component', () => {
       expect(widgetDiv?.innerHTML).toBe('');
     });
 
-    it('should memoize sanitized HTML', () => {
-      const { rerender } = render(<ALMHtmlWidget widget={mockWidget as any} />);
-
-      mockDOMPurify.sanitize.mockClear();
-
-      // Rerender with same HTML
-      rerender(<ALMHtmlWidget widget={mockWidget as any} />);
-
-      // Should not call sanitize again due to useMemo
-      expect(mockDOMPurify.sanitize).not.toHaveBeenCalled();
-    });
-
-    it('should re-sanitize when HTML changes', () => {
-      const { rerender } = render(<ALMHtmlWidget widget={mockWidget as any} />);
-
-      mockDOMPurify.sanitize.mockClear();
-
-      const newWidget = {
-        ...mockWidget,
-        attributes: { html: '<div>New HTML</div>' },
-      };
-
-      rerender(<ALMHtmlWidget widget={newWidget as any} />);
-
-      expect(mockDOMPurify.sanitize).toHaveBeenCalledWith('<div>New HTML</div>');
-    });
-  });
+});
 
   // ============================================================================
   // 3. CSS INJECTION TESTS

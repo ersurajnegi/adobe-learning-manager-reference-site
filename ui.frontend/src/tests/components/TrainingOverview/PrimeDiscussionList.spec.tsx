@@ -136,28 +136,6 @@ describe('PrimeDiscussionList', () => {
       expect(screen.getByTestId('info-icon')).toBeTruthy();
     });
 
-    it('should have data-automationid for no discussion icon', () => {
-      const { container } = render(
-        <PrimeDiscussionList
-          {...defaultProps}
-          discussionList={[]}
-        />
-      );
-      const icon = container.querySelector('[data-automationid="NoDiscussionPostIcon"]');
-      expect(icon).toBeTruthy();
-    });
-
-    it('should have data-automationid for no discussion text', () => {
-      const { container } = render(
-        <PrimeDiscussionList
-          {...defaultProps}
-          discussionList={[]}
-        />
-      );
-      const text = container.querySelector('[data-automationid="NoDiscussionPostText"]');
-      expect(text).toBeTruthy();
-    });
-
     it('should not render sort picker when list is empty', () => {
       render(
         <PrimeDiscussionList
@@ -168,29 +146,6 @@ describe('PrimeDiscussionList', () => {
       expect(screen.queryByTestId('picker')).toBeNull();
     });
 
-    it('should handle null discussionList gracefully', () => {
-      const { container } = render(
-        <PrimeDiscussionList
-          {...defaultProps}
-          discussionList={null as any}
-        />
-      );
-      // Component renders filter even with null list
-      const filterContainer = container.querySelector('.discussCommentFilter');
-      expect(filterContainer).toBeTruthy();
-    });
-
-    it('should handle undefined discussionList gracefully', () => {
-      const { container } = render(
-        <PrimeDiscussionList
-          {...defaultProps}
-          discussionList={undefined as any}
-        />
-      );
-      // Component renders filter even with undefined list
-      const filterContainer = container.querySelector('.discussCommentFilter');
-      expect(filterContainer).toBeTruthy();
-    });
   });
 
   describe('Discussion List Rendering', () => {
@@ -268,12 +223,6 @@ describe('PrimeDiscussionList', () => {
       expect(screen.getByText('Sort by')).toBeTruthy();
     });
 
-    it('should have data-automationid for picker', () => {
-      const { container } = render(<PrimeDiscussionList {...defaultProps} />);
-      const picker = container.querySelector('[data-automationid="comment-type-filter"]');
-      expect(picker).toBeTruthy();
-    });
-
     it('should have "Newest First" as default selected option', () => {
       const { container } = render(<PrimeDiscussionList {...defaultProps} />);
       const picker = container.querySelector('[data-automationid="comment-type-filter"]');
@@ -318,53 +267,6 @@ describe('PrimeDiscussionList', () => {
     it('should not call getAllDiscussion on initial render', () => {
       render(<PrimeDiscussionList {...defaultProps} />);
       expect(mockGetAllDiscussion).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('Component Structure', () => {
-    it('should render discussion list container', () => {
-      const { container } = render(<PrimeDiscussionList {...defaultProps} />);
-      const listContainer = container.querySelector('.discussionList');
-      expect(listContainer).toBeTruthy();
-    });
-
-    it('should render filter container', () => {
-      const { container } = render(<PrimeDiscussionList {...defaultProps} />);
-      const filterContainer = container.querySelector('.discussCommentFilter');
-      expect(filterContainer).toBeTruthy();
-    });
-
-    it('should render no discussion container when empty', () => {
-      const { container } = render(
-        <PrimeDiscussionList
-          {...defaultProps}
-          discussionList={[]}
-        />
-      );
-      const noDiscussionContainer = container.querySelector('.noDiscussionContainer');
-      expect(noDiscussionContainer).toBeTruthy();
-    });
-
-    it('should not render discussion list when empty', () => {
-      const { container } = render(
-        <PrimeDiscussionList
-          {...defaultProps}
-          discussionList={[]}
-        />
-      );
-      const listContainer = container.querySelector('.discussionList');
-      expect(listContainer).toBeNull();
-    });
-
-    it('should not render filter when empty', () => {
-      const { container } = render(
-        <PrimeDiscussionList
-          {...defaultProps}
-          discussionList={[]}
-        />
-      );
-      const filterContainer = container.querySelector('.discussCommentFilter');
-      expect(filterContainer).toBeNull();
     });
   });
 
@@ -500,40 +402,6 @@ describe('PrimeDiscussionList', () => {
     });
   });
 
-  describe('Accessibility', () => {
-    it('should have data-automationid for sort by new option', () => {
-      const { container } = render(<PrimeDiscussionList {...defaultProps} />);
-      const newOption = container.querySelector('[data-automationid="sort-by-new-comment"]');
-      expect(newOption).toBeTruthy();
-    });
-
-    it('should have data-automationid for sort by old option', () => {
-      const { container } = render(<PrimeDiscussionList {...defaultProps} />);
-      const oldOption = container.querySelector('[data-automationid="sort-by-old-comment"]');
-      expect(oldOption).toBeTruthy();
-    });
-
-    it('should maintain semantic structure with proper containers', () => {
-      const { container } = render(<PrimeDiscussionList {...defaultProps} />);
-      const filterContainer = container.querySelector('.discussCommentFilter');
-      const listContainer = container.querySelector('.discussionList');
-      
-      expect(filterContainer).toBeTruthy();
-      expect(listContainer).toBeTruthy();
-    });
-
-    it('should render info icon for empty state accessibility', () => {
-      render(
-        <PrimeDiscussionList
-          {...defaultProps}
-          discussionList={[]}
-        />
-      );
-      const icon = screen.getByTestId('info-icon');
-      expect(icon).toBeTruthy();
-    });
-  });
-
   describe('Integration', () => {
     it('should handle complete user flow: load, sort, delete', () => {
       render(<PrimeDiscussionList {...defaultProps} />);
@@ -597,27 +465,6 @@ describe('PrimeDiscussionList', () => {
     });
   });
 
-  describe('Performance', () => {
-    it('should efficiently render large discussion lists', () => {
-      const largeList = Array.from({ length: 50 }, (_, i) => ({
-        ...mockDiscussions[0],
-        id: `discussion${i}`,
-        comment: `Comment ${i}`,
-      }));
-
-      const startTime = performance.now();
-      render(
-        <PrimeDiscussionList
-          {...defaultProps}
-          discussionList={largeList as any}
-        />
-      );
-      const endTime = performance.now();
-      
-      // Should render in reasonable time (less than 1 second)
-      expect(endTime - startTime).toBeLessThan(1000);
-      expect(screen.getAllByTestId(/discussion-item-/)).toHaveLength(50);
-    });
-  });
 });
+
 

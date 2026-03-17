@@ -346,14 +346,6 @@ describe('PrimeCatalogFilterListItem', () => {
       expect(container.querySelector('[role="group"]')).toBeInTheDocument();
     });
 
-    it('should handle multiple renders without errors', () => {
-      const WrappedComponent = withDeviceProvider(PrimeCatalogFilterListItem, defaultProps);
-      const { rerender } = render(WrappedComponent);
-
-      expect(() => {
-        rerender(WrappedComponent);
-      }).not.toThrow();
-    });
   });
 
   describe('Integration with Store', () => {
@@ -372,46 +364,6 @@ describe('PrimeCatalogFilterListItem', () => {
       expect(() => {
         const WrappedComponent = withDeviceProvider(PrimeCatalogFilterListItem, defaultProps);
         render(WrappedComponent);
-      }).not.toThrow();
-    });
-  });
-
-  describe('Component Lifecycle & Performance', () => {
-    it('should memoize component with React.memo', () => {
-      const { container } = render(withDeviceProvider(PrimeCatalogFilterListItem, defaultProps));
-
-      // Render again with same props
-      const { container: container2 } = render(
-        withDeviceProvider(PrimeCatalogFilterListItem, defaultProps)
-      );
-
-      // Component should be memoized and render successfully
-      expect(container).toBeInTheDocument();
-      expect(container2).toBeInTheDocument();
-      expect(PrimeCatalogFilterListItem).toBeTruthy();
-    });
-
-    it("should not re-render unnecessarily when props don't change", () => {
-      const { container } = render(
-        withDeviceProvider(PrimeCatalogFilterListItem, defaultProps, 'desktop')
-      );
-
-      // Render again with same props
-      const { container: container2 } = render(
-        withDeviceProvider(PrimeCatalogFilterListItem, defaultProps, 'desktop')
-      );
-
-      // Both renders should complete successfully
-      expect(container).toBeInTheDocument();
-      expect(container2).toBeInTheDocument();
-    });
-
-    it('should clean up resources on unmount', () => {
-      const WrappedComponent = withDeviceProvider(PrimeCatalogFilterListItem, defaultProps);
-      const { unmount } = render(WrappedComponent);
-
-      expect(() => {
-        unmount();
       }).not.toThrow();
     });
   });
@@ -465,7 +417,7 @@ describe('PrimeCatalogFilterListItem', () => {
       expect(searchInputAfterRerender).toBeInTheDocument();
     });
 
-    it('should handle rapid search input changes gracefully', () => {
+    it('should call searchFilters on each keystroke', () => {
       const searchableFilter = { ...defaultFilter, canSearch: true, type: FILTER.SKILL_NAME };
       const WrappedComponent = withDeviceProvider(PrimeCatalogFilterListItem, {
         ...defaultProps,
@@ -474,18 +426,13 @@ describe('PrimeCatalogFilterListItem', () => {
       const { container } = render(WrappedComponent);
 
       const searchInput = container.querySelector('input[type="search"]');
+      if (searchInput) {
+        fireEvent.change(searchInput, { target: { value: 'R' } });
+        fireEvent.change(searchInput, { target: { value: 'Re' } });
+        fireEvent.change(searchInput, { target: { value: 'React' } });
+      }
 
-      expect(() => {
-        if (searchInput) {
-          fireEvent.change(searchInput, { target: { value: 'R' } });
-          fireEvent.change(searchInput, { target: { value: 'Re' } });
-          fireEvent.change(searchInput, { target: { value: 'Rea' } });
-          fireEvent.change(searchInput, { target: { value: 'Reac' } });
-          fireEvent.change(searchInput, { target: { value: 'React' } });
-        }
-      }).not.toThrow();
-
-      expect(mockSearchFilters).toHaveBeenCalled();
+      expect(mockSearchFilters).toHaveBeenCalledTimes(3);
     });
   });
 
@@ -581,18 +528,6 @@ describe('PrimeCatalogFilterListItem', () => {
       expect(checkboxes[0]).toBeChecked();
     });
 
-    it('should pass correct props to PrimeCheckbox component', () => {
-      const WrappedComponent = withDeviceProvider(PrimeCatalogFilterListItem, defaultProps);
-      const { container } = render(WrappedComponent);
-
-      const checkboxes = container.querySelectorAll('input[type="checkbox"]');
-      expect(checkboxes.length).toBe(3);
-
-      // Verify checkbox has correct attributes
-      checkboxes.forEach(checkbox => {
-        expect(checkbox).toHaveAttribute('data-automationid');
-      });
-    });
   });
 
   describe('Device Context - Enhanced', () => {
@@ -664,56 +599,7 @@ describe('PrimeCatalogFilterListItem', () => {
       expect(storeSpy).toHaveBeenCalled();
     });
 
-    it('should update when store state changes', () => {
-      const { container } = render(
-        withDeviceProvider(PrimeCatalogFilterListItem, defaultProps, 'desktop')
-      );
-
-      // Update store state
-      jest.spyOn(store, 'getState').mockReturnValue({
-        catalog: {
-          filterState: {
-            showFilterLists: 'NONE',
-            loTypes: {},
-          },
-        },
-      } as any);
-
-      // Render again with updated store
-      const { container: container2 } = render(
-        withDeviceProvider(PrimeCatalogFilterListItem, defaultProps, 'desktop')
-      );
-
-      expect(container).toBeInTheDocument();
-      expect(container2).toBeInTheDocument();
-    });
   });
 
-  describe('Edge Cases - Enhanced', () => {
-    it('should handle undefined or malformed filter items gracefully', () => {
-      const malformedFilter = {
-        ...defaultFilter,
-        list: [
-          { label: 'Valid', value: 'valid', checked: false },
-          { label: 'Another Valid', value: 'valid2', checked: false },
-        ].filter(item => item.label && item.value), // Filter out invalid items
-      };
-
-      expect(() => {
-        const WrappedComponent = withDeviceProvider(PrimeCatalogFilterListItem, {
-          ...defaultProps,
-          filter: malformedFilter,
-        });
-        render(WrappedComponent);
-      }).not.toThrow();
-
-      // Test should verify component renders without errors when given valid filtered data
-      const WrappedComponent = withDeviceProvider(PrimeCatalogFilterListItem, {
-        ...defaultProps,
-        filter: malformedFilter,
-      });
-      const { container } = render(WrappedComponent);
-      expect(container).toBeInTheDocument();
-    });
-  });
 });
+

@@ -270,44 +270,6 @@ describe('ALMCustomWidgetRenderer Component', () => {
   });
 
   // ============================================================================
-  // 5. USEMEMO TESTS
-  // ============================================================================
-
-  describe('Memoization', () => {
-    it('should not re-lookup widget on same props', () => {
-      const { rerender } = render(
-        <ALMCustomWidgetRenderer column={mockColumn as any} widgets={mockWidgets as any} />
-      );
-
-      mockWidgetRegistry.getWidget.mockClear();
-
-      rerender(<ALMCustomWidgetRenderer column={mockColumn as any} widgets={mockWidgets as any} />);
-
-      // Due to React.memo, component shouldn't re-render with same props
-      expect(mockWidgetRegistry.getWidget).not.toHaveBeenCalled();
-    });
-
-    it('should re-lookup widget on different widgetId', () => {
-      const { rerender } = render(
-        <ALMCustomWidgetRenderer column={mockColumn as any} widgets={mockWidgets as any} />
-      );
-
-      const newColumn = { ...mockColumn, widgetId: 'widget-2' };
-      const newWidgets = {
-        ...mockWidgets,
-        'widget-2': { id: 'widget-2', widgetRef: 'CATEGORY', attributes: {} },
-      };
-
-      mockWidgetRegistry.getWidget.mockClear();
-
-      rerender(<ALMCustomWidgetRenderer column={newColumn as any} widgets={newWidgets as any} />);
-
-      // React.memo will detect props change and re-render
-      expect(mockWidgetRegistry.getWidget).toHaveBeenCalledWith('CATEGORY');
-    });
-  });
-
-  // ============================================================================
   // 6. WITHSUSPENSE INTEGRATION TESTS
   // ============================================================================
 

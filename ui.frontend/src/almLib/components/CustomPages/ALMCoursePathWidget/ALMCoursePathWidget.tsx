@@ -37,7 +37,8 @@ const ALMCoursePathWidget: React.FC<{
   widget: any;
   disableLinks?: boolean;
   isInspectMode?: boolean;
-}> = ({ widget, disableLinks = false, isInspectMode = false }) => {
+  onMetaReceived?: (meta: any) => void;
+}> = ({ widget, disableLinks = false, isInspectMode = false, onMetaReceived }) => {
   const { user } = useUserContext() || {};
   const account = user.account as PrimeAccount;
   const widgetsectionRef = useRef<HTMLElement>(null);
@@ -51,6 +52,7 @@ const ALMCoursePathWidget: React.FC<{
     items,
     fetchMore,
     searchString,
+    meta,
     addBookmarkHandler,
     removeBookmarkHandler,
     enrollmentHandler,
@@ -69,6 +71,12 @@ const ALMCoursePathWidget: React.FC<{
     submitL1Feedback,
     closeFeedbackWrapper,
   } = useFeedback();
+
+  useEffect(() => {
+    if (onMetaReceived && meta) {
+      onMetaReceived(meta);
+    }
+  }, [meta, onMetaReceived]);
 
   const heading = GetTranslation(`${widget.id}.title`) || widget.attributes?.title;
   const widgetDescription =

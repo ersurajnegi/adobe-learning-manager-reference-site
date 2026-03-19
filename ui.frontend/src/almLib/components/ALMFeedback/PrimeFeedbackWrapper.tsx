@@ -377,10 +377,7 @@ const PrimeFeedbackWrapper: React.FC<{
     if (notificationId && notificationId.length > 0) {
       setNotificationIds(prevIds => [...prevIds, notificationId]);
     }
-    if (
-      parentLoId === learningObject?.id &&
-      learningObject?.loType === LEARNING_PROGRAM
-    ) {
+    if (parentLoId === learningObject?.id && learningObject?.loType === LEARNING_PROGRAM) {
       const remaining = orderedFeedbackLO.slice(1);
       setOrderedFeedbackLO(remaining);
       if (remaining.length === 0) {

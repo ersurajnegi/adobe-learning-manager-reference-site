@@ -77,7 +77,7 @@ widgetRegistry.registerWidget(
   ALMCoursePathWidget as WidgetComponentType
 );
 widgetRegistry.registerWidget(WidgetType.BOOKMARKS, ALMCoursePathWidget as WidgetComponentType);
-widgetRegistry.registerWidget(WidgetType.AOI_RECO, ALMCoursePathWidget as WidgetComponentType);
+widgetRegistry.registerWidget(WidgetType.AOI_RECO, ALMRecommendationsWidget as WidgetComponentType);
 widgetRegistry.registerWidget(WidgetType.CALENDAR, CalendarWidget as WidgetComponentType);
 widgetRegistry.registerWidget(WidgetType.COMPLIANCE, ALMCompliance as WidgetComponentType);
 widgetRegistry.registerWidget(WidgetType.SOCIAL, ALMSocialLearning as WidgetComponentType);

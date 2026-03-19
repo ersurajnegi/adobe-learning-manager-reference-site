@@ -14,7 +14,7 @@ governing permissions and limitations under the License.
 
 import { useCallback, useState } from 'react';
 
-import { Widget, WidgetType } from '../../utils/widgets/common';
+import { Widget, WidgetType, AOI_VIEW_TYPE_CONSOLIDATED } from '../../utils/widgets/common';
 import {
   CoursesAndPathWidgetAttributes,
   PrimeLearningObject,
@@ -87,6 +87,7 @@ export const useCoursePathWidget = (widget: Widget) => {
     enableArrows: true,
     searchString: '',
     hideList: false,
+    meta: null as any,
   });
   const {
     options,
@@ -160,9 +161,18 @@ export const useCoursePathWidget = (widget: Widget) => {
     switch (widget.widgetRef) {
       case WidgetType.ADMIN_RECO:
       case WidgetType.TRENDING_RECO:
-      case WidgetType.AOI_RECO:
         recommendationFilters.recommendationType = recommendationTypeMap[widget.widgetRef] || '';
         break;
+      case WidgetType.AOI_RECO: {
+        const view = widget.attributes?.view || AOI_VIEW_TYPE_CONSOLIDATED;
+        if (view === AOI_VIEW_TYPE_CONSOLIDATED) {
+          recommendationFilters.recommendationType = 'skill_interest';
+        } else {
+          recommendationFilters.recommendationType = 'multi_skill_interest';
+          recommendationFilters.strip = widget.attributes?.stripNum || 1;
+        }
+        break;
+      }
       case WidgetType.BOOKMARKS:
         trainingFilters.bookmarks = true;
         break;
@@ -255,7 +265,7 @@ export const useCoursePathWidget = (widget: Widget) => {
     },
     isSelectedLoIds: boolean
   ) => {
-    const { trainings, next } = response;
+    const { trainings, next, meta } = response;
 
     // Handle empty response
     if (!trainings || trainings.length === 0) {
@@ -291,6 +301,7 @@ export const useCoursePathWidget = (widget: Widget) => {
       items: [...prevState.items, ...trainings] as PrimeLearningObject[] | PrimeRecommendation[],
       firstFetchDone: true,
       callNumber: prevState.callNumber + 1,
+      meta: meta || prevState.meta,
     }));
   };
 

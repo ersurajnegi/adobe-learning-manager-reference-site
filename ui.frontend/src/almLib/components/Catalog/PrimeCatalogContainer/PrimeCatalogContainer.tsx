@@ -411,8 +411,7 @@ const PrimeCatalogContainer = (props: any) => {
     );
   };
 
-  const canShowClearButton =
-    formalResultsCount !== undefined && !almConfig.hideSearchClearButton;
+  const canShowClearButton = formalResultsCount !== undefined && !almConfig.hideSearchClearButton;
   const clearButtonPlacement = canShowClearButton
     ? socialLearningResultsCount > 0 && !hideSocialLearningResults
       ? 'withSocial'

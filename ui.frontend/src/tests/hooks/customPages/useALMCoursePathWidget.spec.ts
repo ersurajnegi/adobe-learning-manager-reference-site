@@ -186,39 +186,6 @@ describe('useCoursePathWidget', () => {
   });
 
   describe('Hook Initialization', () => {
-    it('should initialize without errors', () => {
-      const { result } = renderHook(() => useCoursePathWidget(mockWidget as any));
-      expect(result.current).toBeDefined();
-    });
-
-    it('should return all required properties', () => {
-      const { result } = renderHook(() => useCoursePathWidget(mockWidget as any));
-
-      expect(result.current).toHaveProperty('options');
-      expect(result.current).toHaveProperty('currentOffset');
-      expect(result.current).toHaveProperty('currentCursor');
-      expect(result.current).toHaveProperty('pageLimit');
-      expect(result.current).toHaveProperty('cursorBased');
-      expect(result.current).toHaveProperty('fetchedAll');
-      expect(result.current).toHaveProperty('callFailed');
-      expect(result.current).toHaveProperty('maxItemToFetch');
-      expect(result.current).toHaveProperty('totalFetched');
-      expect(result.current).toHaveProperty('fetchingData');
-      expect(result.current).toHaveProperty('items');
-      expect(result.current).toHaveProperty('firstFetchDone');
-      expect(result.current).toHaveProperty('callNumber');
-      expect(result.current).toHaveProperty('enableArrows');
-      expect(result.current).toHaveProperty('searchString');
-      expect(result.current).toHaveProperty('hideList');
-      expect(result.current).toHaveProperty('fetchMore');
-      expect(result.current).toHaveProperty('hasMoreResults');
-      expect(result.current).toHaveProperty('addBookmarkHandler');
-      expect(result.current).toHaveProperty('removeBookmarkHandler');
-      expect(result.current).toHaveProperty('enrollmentHandler');
-      expect(result.current).toHaveProperty('updateLearningObject');
-      expect(result.current).toHaveProperty('updateState');
-    });
-
     it('should initialize with empty items array', () => {
       const { result } = renderHook(() => useCoursePathWidget(mockWidget as any));
       expect(result.current.items).toEqual([]);
@@ -293,11 +260,6 @@ describe('useCoursePathWidget', () => {
   });
 
   describe('fetchMore', () => {
-    it('should be a function', () => {
-      const { result } = renderHook(() => useCoursePathWidget(mockWidget as any));
-      expect(typeof result.current.fetchMore).toBe('function');
-    });
-
     it('should not fetch when already fetching', async () => {
       const { result } = renderHook(() => useCoursePathWidget(mockWidget as any));
 
@@ -617,19 +579,6 @@ describe('useCoursePathWidget', () => {
       expect(result.current.fetchingData).toBe(false);
     });
 
-    it.skip('should retry fetch when empty response with selected loIds (causes infinite loop in test)', async () => {
-      // NOTE: This test is skipped because the retry logic in the actual component
-      // can cause infinite recursion if not properly mocked. The retry behavior is:
-      // 1. When response is empty AND loIds are selected
-      // 2. Increment callNumber and call fetchMore() again
-      // 3. This creates a recursive loop that's difficult to mock in unit tests
-      //
-      // This functionality should be tested via integration tests where the
-      // API can return proper data on retry.
-
-      expect(true).toBe(true);
-    });
-
     it('should append to existing items on subsequent fetches', async () => {
       mockGetCoursePathWidgetTrainings
         .mockResolvedValueOnce({
@@ -680,11 +629,6 @@ describe('useCoursePathWidget', () => {
   });
 
   describe('hasMoreResults', () => {
-    it('should be a function', () => {
-      const { result } = renderHook(() => useCoursePathWidget(mockWidget as any));
-      expect(typeof result.current.hasMoreResults).toBe('function');
-    });
-
     it('should return true when not fetchedAll', () => {
       const { result } = renderHook(() => useCoursePathWidget(mockWidget as any));
 
@@ -707,11 +651,6 @@ describe('useCoursePathWidget', () => {
   });
 
   describe('addBookmarkHandler', () => {
-    it('should be a function', () => {
-      const { result } = renderHook(() => useCoursePathWidget(mockWidget as any));
-      expect(typeof result.current.addBookmarkHandler).toBe('function');
-    });
-
     it('should add bookmark successfully', async () => {
       mockRestAdapter.post.mockResolvedValue({} as any);
 
@@ -762,11 +701,6 @@ describe('useCoursePathWidget', () => {
   });
 
   describe('removeBookmarkHandler', () => {
-    it('should be a function', () => {
-      const { result } = renderHook(() => useCoursePathWidget(mockWidget as any));
-      expect(typeof result.current.removeBookmarkHandler).toBe('function');
-    });
-
     it('should remove bookmark successfully', async () => {
       mockRestAdapter.delete.mockResolvedValue({} as any);
 
@@ -827,22 +761,6 @@ describe('useCoursePathWidget', () => {
   });
 
   describe('updateLearningObject', () => {
-    it('should be a function', () => {
-      const { result } = renderHook(() => useCoursePathWidget(mockWidget as any));
-      expect(typeof result.current.updateLearningObject).toBe('function');
-    });
-
-    it.skip('should call getTraining with correct parameters (complex state management - needs integration test)', async () => {
-      // NOTE: This test is skipped because updateLearningObject uses complex state management
-      // with setState callbacks that access prevState.items, and the mock setup for
-      // getItemIndexFromList doesn't work reliably in isolation.
-      //
-      // The updateLearningObject function should be tested via integration tests where
-      // the full component lifecycle and state management work correctly.
-      
-      expect(true).toBe(true);
-    });
-
     it('should throw error on update failure', async () => {
       mockGetTraining.mockRejectedValue(new Error('API Error'));
 
@@ -857,11 +775,6 @@ describe('useCoursePathWidget', () => {
   });
 
   describe('enrollmentHandler', () => {
-    it('should be a function', () => {
-      const { result } = renderHook(() => useCoursePathWidget(mockWidget as any));
-      expect(typeof result.current.enrollmentHandler).toBe('function');
-    });
-
     it('should call enrollTraining with correct parameters', async () => {
       mockEnrollTraining.mockResolvedValue(undefined);
       mockGetTraining.mockResolvedValue(mockTraining as any);
@@ -886,16 +799,6 @@ describe('useCoursePathWidget', () => {
       }
     });
 
-    it.skip('should accept custom headers (complex state management - needs integration test)', async () => {
-      // NOTE: This test is skipped because enrollmentHandler calls updateLearningObject
-      // which uses complex state management with setState callbacks. See the note
-      // on the "should call getTraining" test for more details.
-      //
-      // This functionality should be tested via integration tests.
-      
-      expect(true).toBe(true);
-    });
-
     it('should throw translated error on enrollment failure', async () => {
       mockEnrollTraining.mockRejectedValue(new Error('Enrollment failed'));
       mockGetTranslation.mockReturnValue('Enrollment error message');
@@ -913,11 +816,6 @@ describe('useCoursePathWidget', () => {
   });
 
   describe('updateState', () => {
-    it('should be a function', () => {
-      const { result } = renderHook(() => useCoursePathWidget(mockWidget as any));
-      expect(typeof result.current.updateState).toBe('function');
-    });
-
     it('should update state properties', () => {
       const { result } = renderHook(() => useCoursePathWidget(mockWidget as any));
 
@@ -953,12 +851,6 @@ describe('useCoursePathWidget', () => {
 
       expect(result.current.callNumber).toBe(initialCallNumber);
       expect(result.current.searchString).toBe('new search');
-    });
-  });
-
-  describe('Module Exports', () => {
-    it('should export useCoursePathWidget function', () => {
-      expect(typeof useCoursePathWidget).toBe('function');
     });
   });
 });

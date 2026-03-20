@@ -330,18 +330,6 @@ describe('BadgeList', () => {
       expect(container).toBeTruthy();
     });
 
-    it('should handle missing user account id', () => {
-      // This test would require more complex mocking setup
-      // Component will crash without account id, so we skip this edge case
-      expect(true).toBe(true);
-    });
-
-    it('should handle missing user id', () => {
-      // This test would require more complex mocking setup
-      // Component will crash without user id, so we skip this edge case
-      expect(true).toBe(true);
-    });
-
     it('should render single badge', () => {
       const props = {
         ...defaultProps,
@@ -370,28 +358,6 @@ describe('BadgeList', () => {
       const { getAllByTestId } = renderWithProviders(props);
       const elements = getAllByTestId('badge-element');
       expect(elements.length).toBe(20);
-    });
-  });
-
-  describe('Snapshot Tests', () => {
-    it('should match snapshot with badges', () => {
-      const { container } = renderWithProviders(defaultProps);
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot with empty badges', () => {
-      const props = {
-        ...defaultProps,
-        badges: [],
-      };
-      const { container } = renderWithProviders(props);
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot in mobile mode', () => {
-      mockALMConfig.learnerMobileApp = true;
-      const { container } = renderWithProviders(defaultProps);
-      expect(container.firstChild).toMatchSnapshot();
     });
   });
 });

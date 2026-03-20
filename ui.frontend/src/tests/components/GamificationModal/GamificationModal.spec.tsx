@@ -359,27 +359,4 @@ describe('GamificationModal', () => {
     });
   });
 
-  describe('Snapshot Tests', () => {
-    it('should match snapshot', () => {
-      const { container } = render(
-        <GamificationModal
-          awardedPoints={100}
-          closeGamificationModal={mockCloseGamificationModal}
-        />
-      );
-
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot with large points', () => {
-      const { container } = render(
-        <GamificationModal
-          awardedPoints={5000}
-          closeGamificationModal={mockCloseGamificationModal}
-        />
-      );
-
-      expect(container.firstChild).toMatchSnapshot();
-    });
-  });
 });

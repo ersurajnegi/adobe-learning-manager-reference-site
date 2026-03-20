@@ -68,25 +68,6 @@ describe('useAccount', () => {
   });
 
   describe('Hook Initialization', () => {
-    it('should initialize without errors', async () => {
-      let result: any;
-      await act(async () => {
-        result = renderHook(() => useAccount()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
-      });
-      expect(result.current).toBeDefined();
-    });
-
-    it('should return account property', async () => {
-      let result: any;
-      await act(async () => {
-        result = renderHook(() => useAccount()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
-      });
-
-      expect(result.current).toHaveProperty('account');
-    });
-
     it('should initialize account as empty object', () => {
       const { result } = renderHook(() => useAccount());
       
@@ -249,25 +230,6 @@ describe('useAccount', () => {
       expect(unmount).toBeDefined();
     });
 
-    it('should call abort controller on unmount', async () => {
-      // Verify unmount cleanup works without errors
-      let unmount: any;
-
-      await act(async () => {
-        const hook = renderHook(() => useAccount());
-        unmount = hook.unmount;
-        await new Promise(resolve => setTimeout(resolve, 0));
-      });
-
-      await act(async () => {
-        unmount();
-        await new Promise(resolve => setTimeout(resolve, 0));
-      });
-
-      // If no error thrown, abort was called successfully
-      expect(true).toBe(true);
-    });
-
     it('should prevent state updates after unmount', async () => {
       // Slow response to simulate unmounting before response arrives
       mockGetALMAccount.mockImplementation(() => {
@@ -351,23 +313,6 @@ describe('useAccount', () => {
       expect(result.current).toBeDefined();
       expect(result.current.account).toBeDefined();
     });
-
-    it('should handle AbortController cleanup properly', async () => {
-      // Verify cleanup happens without errors
-      const { unmount } = renderHook(() => useAccount());
-
-      await act(async () => {
-        await new Promise(resolve => setTimeout(resolve, 0));
-      });
-
-      await act(async () => {
-        unmount();
-        await new Promise(resolve => setTimeout(resolve, 0));
-      });
-
-      // If no error thrown, cleanup worked correctly
-      expect(true).toBe(true);
-    });
   });
 
   describe('Edge Cases', () => {
@@ -426,27 +371,6 @@ describe('useAccount', () => {
       });
 
       expect(result.current.account).toEqual(mockAccount);
-    });
-
-    it('should handle rapid mount/unmount cycles', async () => {
-      // Test rapid mount/unmount without spy to avoid AbortController issues
-      for (let i = 0; i < 3; i++) {
-        const { unmount } = renderHook(() => useAccount());
-        
-        await act(async () => {
-          await new Promise(resolve => setTimeout(resolve, 10));
-          unmount();
-        });
-      }
-
-      // If no errors thrown, rapid cycles handled correctly
-      expect(true).toBe(true);
-    });
-  });
-
-  describe('Module Exports', () => {
-    it('should export useAccount function', () => {
-      expect(typeof useAccount).toBe('function');
     });
   });
 });

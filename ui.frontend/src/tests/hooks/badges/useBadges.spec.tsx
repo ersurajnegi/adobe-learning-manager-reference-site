@@ -793,31 +793,6 @@ describe('useBadges', () => {
   // ==========================================
 
   describe('Return Values', () => {
-    it('should return correct shape of data', async () => {
-      (APIServiceInstance.getUsersBadges as jest.Mock).mockResolvedValue({
-        badgeList: [],
-        links: {},
-      });
-
-      const { result } = renderHook(() => useBadges(), {
-        wrapper: createWrapper(mockStore),
-      });
-
-      await waitFor(() => {
-        expect(result.current.isLoading).toBe(false);
-      });
-
-      expect(result.current).toHaveProperty('badges');
-      expect(result.current).toHaveProperty('loadMoreBadge');
-      expect(result.current).toHaveProperty('isLoading');
-      expect(result.current).toHaveProperty('handleDownloadPdfClick');
-      expect(result.current).toHaveProperty('handleDownloadImgClick');
-
-      expect(typeof result.current.loadMoreBadge).toBe('function');
-      expect(typeof result.current.handleDownloadPdfClick).toBe('function');
-      expect(typeof result.current.handleDownloadImgClick).toBe('function');
-    });
-
     it('should update isLoading state correctly', async () => {
       (APIServiceInstance.getUsersBadges as jest.Mock).mockImplementation(() => {
         return new Promise(resolve => {

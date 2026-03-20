@@ -396,23 +396,6 @@ describe('PrimeTrainingList', () => {
       });
       expect(container).toBeTruthy();
     });
-
-    it('should open effectiveness dialog when clicked', () => {
-      const trainingWithEffectiveness = {
-        ...mockTraining,
-        effectivenessIndex: 85,
-      };
-      renderComponent({
-        training: trainingWithEffectiveness,
-        showEffectivenessIndex: true,
-      });
-      
-      const effectivenessLink = screen.queryByRole('link', { name: /effectiveness/i });
-      if (effectivenessLink) {
-        fireEvent.click(effectivenessLink);
-      }
-      expect(true).toBe(true);
-    });
   });
 
   describe('Snippets', () => {

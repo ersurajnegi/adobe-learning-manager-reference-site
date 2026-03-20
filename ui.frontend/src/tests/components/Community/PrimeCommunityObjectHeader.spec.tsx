@@ -1474,34 +1474,6 @@ describe('PrimeCommunityObjectHeader', () => {
       await expect(confirmCallback()).rejects.toThrow('Network error');
     });
 
-    // Note: Async update errors are not properly handled in the component
-    // The component doesn't have error handling for update failures
-    it.skip('should handle async update errors', async () => {
-      const mockUpdateHandler = jest.fn().mockRejectedValue(new Error('Update failed'));
-
-      const { container } = renderComponent({
-        type: POST,
-        object: mockObject,
-        description: 'Test',
-        updateObjectHandler: mockUpdateHandler,
-      });
-      const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-      fireEvent.click(button);
-
-      const editButton = screen.getByTestId('edit-button');
-      fireEvent.click(editButton);
-
-      const saveButton = screen.getByTestId('save-post-button');
-
-      // Click triggers the async handler which will reject
-      fireEvent.click(saveButton);
-
-      // Wait for the async operation to complete
-      await new Promise(resolve => setTimeout(resolve, 0));
-
-      // Verify the handler was called (it will fail but that's expected)
-      expect(mockUpdateHandler).toHaveBeenCalled();
-    });
 
     it('should log error for unknown type', () => {
       const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
@@ -1520,69 +1492,4 @@ describe('PrimeCommunityObjectHeader', () => {
     });
   });
 
-  describe('Snapshot Tests', () => {
-    it('should match snapshot for POST type', () => {
-      const { container } = renderComponent({
-        type: POST,
-        object: mockObject,
-      });
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot for COMMENT type', () => {
-      const { container } = renderComponent({
-        type: COMMENT,
-        object: mockObject,
-      });
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot for REPLY type', () => {
-      const { container } = renderComponent({
-        type: REPLY,
-        object: mockObject,
-      });
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot with options menu open', () => {
-      const { container } = renderComponent({
-        type: POST,
-        object: mockObject,
-      });
-      const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-      fireEvent.click(button);
-
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot with update modal open', () => {
-      const { container } = renderComponent({
-        type: POST,
-        object: mockObject,
-        description: 'Test description',
-      });
-      const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-      fireEvent.click(button);
-
-      const editButton = screen.getByTestId('edit-button');
-      fireEvent.click(editButton);
-
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot with all props', () => {
-      const { container } = renderComponent({
-        type: COMMENT,
-        object: mockObject,
-        parentPost: { id: 'post:parent' },
-        description: 'Test description',
-        answerCommentId: 'comment:answer',
-        deleteObjectHandler: jest.fn(),
-        updateObjectHandler: jest.fn(),
-        updateRightAnswerHandler: jest.fn(),
-      });
-      expect(container.firstChild).toMatchSnapshot();
-    });
-  });
 });

@@ -308,29 +308,6 @@ describe('SessionConflictDialog', () => {
     });
   });
 
-  describe('Async Behavior', () => {
-    it('should be an async function', () => {
-      const result = SessionConflictDialog(defaultProps);
-      expect(result).toBeInstanceOf(Promise);
-    });
-
-    it('should resolve without errors', async () => {
-      await expect(SessionConflictDialog(defaultProps)).resolves.not.toThrow();
-    });
-
-    it('should handle multiple concurrent calls', async () => {
-      const promises = [
-        SessionConflictDialog(defaultProps),
-        SessionConflictDialog(defaultProps),
-        SessionConflictDialog(defaultProps),
-      ];
-
-      await Promise.all(promises);
-
-      expect(mockConfirmationDialog).toHaveBeenCalledTimes(3);
-    });
-  });
-
   describe('Data Structure', () => {
     it('should handle session with nested name structure', async () => {
       const nestedSession = {

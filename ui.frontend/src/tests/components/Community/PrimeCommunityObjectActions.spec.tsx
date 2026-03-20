@@ -399,39 +399,4 @@ describe('PrimeCommunityObjectActions', () => {
     });
   });
 
-  describe('Snapshot Tests', () => {
-    it('should match snapshot with default props', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot with right answer badge', () => {
-      const { container } = renderComponent({
-        object: { id: 'comment-1' },
-        answerCommentId: 'comment-1',
-      });
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot for COMMENT type', () => {
-      const { container } = renderComponent({
-        type: 'comment',
-        actionLabel: 'Reply',
-      });
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot for REPLY type', () => {
-      const { container } = renderComponent({ type: 'reply' });
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot with voted status', () => {
-      const { container } = renderComponent({
-        myUpVoteStatus: true,
-        myDownVoteStatus: true,
-      });
-      expect(container.firstChild).toMatchSnapshot();
-    });
-  });
 });

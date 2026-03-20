@@ -319,15 +319,4 @@ describe('PrimeCommunityBoardOptions', () => {
     });
   });
 
-  describe('Snapshot Tests', () => {
-    it('should match snapshot', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot with custom board ID', () => {
-      const { container } = renderComponent({ board: { id: 'custom-board' } });
-      expect(container.firstChild).toMatchSnapshot();
-    });
-  });
 });

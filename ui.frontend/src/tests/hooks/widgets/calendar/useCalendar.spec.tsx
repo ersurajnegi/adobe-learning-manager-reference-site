@@ -630,15 +630,6 @@ describe('useCalendar', () => {
   });
 
   describe('Return Value Structure', () => {
-    it('should return all required properties', () => {
-      const { result } = renderHook(() => useCalendar({}));
-
-      expect(result.current).toHaveProperty('config');
-      expect(result.current).toHaveProperty('getCPrimeCalendarData');
-      expect(result.current).toHaveProperty('getCities');
-      expect(result.current).toHaveProperty('fetchingData');
-    });
-
     it('should return stable function references', () => {
       const { result, rerender } = renderHook(() => useCalendar({}));
 

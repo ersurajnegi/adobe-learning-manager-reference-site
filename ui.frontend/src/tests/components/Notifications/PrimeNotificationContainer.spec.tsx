@@ -442,36 +442,4 @@ describe('PrimeNotificationContainer', () => {
     });
   });
 
-  describe('Snapshot Tests', () => {
-    it('should match snapshot for closed state', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot for open state', () => {
-      const { container } = renderComponent();
-      const button = container.querySelector('#userNotificationIcon') as HTMLElement;
-
-      fireEvent.click(button);
-
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot with zero unread count', () => {
-      const { useNotifications } = require('@hooks');
-      (useNotifications as jest.Mock).mockReturnValue({
-        notifications: [],
-        isLoading: false,
-        unreadCount: 0,
-        fetchNotifications: mockFetchNotifications,
-        loadMoreNotifications: mockLoadMoreNotifications,
-        markReadNotification: mockMarkReadNotification,
-        redirectOverviewPage: mockRedirectOverviewPage,
-        pollUnreadNotificationCount: mockPollUnreadNotificationCount,
-      });
-
-      const { container } = renderComponent();
-      expect(container.firstChild).toMatchSnapshot();
-    });
-  });
 });

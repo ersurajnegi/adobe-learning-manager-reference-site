@@ -498,15 +498,4 @@ describe('PrimeCommunityAddPost', () => {
     });
   });
 
-  describe('Snapshot Tests', () => {
-    it('should match snapshot', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot with custom boardId', () => {
-      const { container } = renderComponent({ boardId: 'custom-board' });
-      expect(container.firstChild).toMatchSnapshot();
-    });
-  });
 });

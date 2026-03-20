@@ -18,16 +18,6 @@ import { PrimeLearningObject } from '../../../almLib/models';
 import { COURSE, LEARNING_PROGRAM, CERTIFICATION } from '../../../almLib/utils/constants';
 
 describe('useTrainingPageHelper', () => {
-  describe('Module Integrity', () => {
-    it('should export findPrimaryEnrolledInstance as a function', () => {
-      expect(typeof findPrimaryEnrolledInstance).toBe('function');
-    });
-
-    it('should have correct function signature', () => {
-      expect(findPrimaryEnrolledInstance.length).toBe(2);
-    });
-  });
-
   describe('findPrimaryEnrolledInstance', () => {
     describe('Basic Functionality', () => {
       it('should return empty string when training has no subLOs', () => {

@@ -451,12 +451,6 @@ describe('ALMPrimeRecommendations', () => {
       });
     });
 
-    it('should handle API error gracefully', async () => {
-      // Skip this test as component doesn't handle async errors properly
-      // This is a known issue that would require component-level error handling
-      expect(true).toBe(true);
-    });
-
     it('should handle empty recommendation list', async () => {
       const { RestAdapter } = require('@utils/restAdapter');
       (RestAdapter.ajax as jest.Mock).mockResolvedValue({
@@ -491,18 +485,5 @@ describe('ALMPrimeRecommendations', () => {
       });
     });
   });
-
-  describe('Snapshot Tests', () => {
-    it('should match snapshot with strips', async () => {
-      const { container } = renderComponent();
-
-      await waitFor(() => {
-        expect(screen.getByTestId('strip-strip-0')).toBeTruthy();
-      });
-
-      // Check structure instead of snapshot in CI
-      expect(container.querySelector('.recoStripContainer')).toBeInTheDocument();
-      expect(screen.getByTestId('strip-strip-0')).toBeInTheDocument();
-    });
-  });
+  
 });

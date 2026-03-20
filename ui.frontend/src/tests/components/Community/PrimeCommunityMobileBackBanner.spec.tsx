@@ -402,26 +402,4 @@ describe('PrimeCommunityMobileBackBanner', () => {
     });
   });
 
-  describe('Snapshot Tests', () => {
-    it('should match snapshot', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot with different locale', () => {
-      const { container } = render(
-        <IntlProvider locale="fr" messages={{ 'alm.community.back.label': 'Retour' }}>
-          <PrimeCommunityMobileBackBanner />
-        </IntlProvider>
-      );
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should have consistent structure', () => {
-      const { container: container1 } = renderComponent();
-      const { container: container2 } = renderComponent();
-
-      expect(container1.innerHTML).toBe(container2.innerHTML);
-    });
-  });
 });

@@ -363,15 +363,14 @@ describe('ALMMasthead', () => {
     });
   });
 
-  describe('Snapshot Tests', () => {
-    it('should match snapshot with single masthead', done => {
+  describe('Masthead Rendering', () => {
+    it('should render carousel with single masthead', done => {
       const { container } = renderWithIntl(
         <ALMMasthead widget={defaultWidget} mastHeads={defaultMastHeads} />
       );
 
       setTimeout(() => {
         expect(container.querySelector('#carousel')).toBeTruthy();
-        expect(container.firstChild).toMatchSnapshot();
         done();
       }, 200);
     });

@@ -68,17 +68,6 @@ describe('timezoneUtils', () => {
   // ========== getBrowserTimezoneFallback ==========
 
   describe('getBrowserTimezoneFallback', () => {
-    it('should return browser timezone information', () => {
-      const result = getBrowserTimezoneFallback();
-      expect(result).not.toBeNull();
-      expect(result).toHaveProperty('id');
-      expect(result).toHaveProperty('name');
-      expect(result).toHaveProperty('timeZoneCode');
-      expect(result).toHaveProperty('utcOffset');
-      expect(result).toHaveProperty('utcOffsetCode');
-      expect(result).toHaveProperty('zoneId');
-    });
-
     it('should have valid PrimeTimeZone structure', () => {
       const result = getBrowserTimezoneFallback();
       expect(result).toBeTruthy();

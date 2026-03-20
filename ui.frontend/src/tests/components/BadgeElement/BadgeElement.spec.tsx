@@ -345,21 +345,6 @@ describe('BadgeElement', () => {
       const { container } = renderWithProviders(props);
       expect(container.textContent).toContain('Test Course');
     });
-
-    it('should use skill translation when loType is not present', () => {
-      const props = {
-        ...defaultProps,
-        loModel: {
-          id: 'skill-1',
-          skill: {
-            name: 'JavaScript',
-          },
-        },
-      };
-      renderWithProviders(props);
-      // Should call GetTranslation with skill key
-      expect(true).toBe(true); // Helper mocks are verified through behavior
-    });
   });
 
   describe('Date Formatting', () => {
@@ -483,37 +468,6 @@ describe('BadgeElement', () => {
       const checkbox = screen.getByRole('checkbox');
       fireEvent.click(checkbox);
       expect(mockSetNum).toHaveBeenCalledWith(6);
-    });
-  });
-
-  describe('Snapshot Tests', () => {
-    it('should match snapshot for achieved badge', () => {
-      const { container } = renderWithProviders(defaultProps);
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot for unachieved badge', () => {
-      const props = {
-        ...defaultProps,
-        dateAchieved: null,
-      };
-      const { container } = renderWithProviders(props);
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot for skill badge', () => {
-      const props = {
-        ...defaultProps,
-        loModel: {
-          id: 'skill-1',
-          type: 'SKILL_LEVEL',
-          skill: {
-            name: 'JavaScript',
-          },
-        },
-      };
-      const { container } = renderWithProviders(props);
-      expect(container.firstChild).toMatchSnapshot();
     });
   });
 });

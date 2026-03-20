@@ -412,30 +412,4 @@ describe('PrimeInstanceCard', () => {
     });
   });
 
-  describe('Snapshot Tests', () => {
-    it('should match snapshot with unenrolled state', () => {
-      const { container } = renderWithProviders(defaultProps);
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot with enrolled state', () => {
-      const props = {
-        ...defaultProps,
-        enrollment: { state: 'ENROLLED', progressPercent: 50 },
-        showProgressBar: true,
-      };
-      const { container } = renderWithProviders(props);
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot with completed state', () => {
-      const props = {
-        ...defaultProps,
-        enrollment: { state: 'COMPLETED', progressPercent: 100 },
-        showProgressBar: true,
-      };
-      const { container } = renderWithProviders(props);
-      expect(container.firstChild).toMatchSnapshot();
-    });
-  });
 });

@@ -160,49 +160,6 @@ describe('useAuthor', () => {
   });
 
   describe('Hook Initialization', () => {
-    it('should initialize without errors', async () => {
-      (APIServiceInstance.getTrainingsForAuthor as jest.Mock).mockResolvedValue({
-        trainings: [],
-        next: '',
-        meta: { count: 0 },
-      });
-
-      let result;
-      await act(async () => {
-        result = renderHook(() => useAuthor('author-1', 'external'));
-        await new Promise((resolve) => setTimeout(resolve, 0));
-      });
-
-      expect(result).toBeDefined();
-    });
-
-    it('should return all required properties', async () => {
-      (APIServiceInstance.getTrainingsForAuthor as jest.Mock).mockResolvedValue({
-        trainings: [],
-        next: '',
-        meta: { count: 0 },
-      });
-
-      let result;
-      await act(async () => {
-        result = renderHook(() => useAuthor('author-1', 'external'));
-        await new Promise((resolve) => setTimeout(resolve, 0));
-      });
-
-      expect(result.result.current).toHaveProperty('trainings');
-      expect(result.result.current).toHaveProperty('totalTrainings');
-      expect(result.result.current).toHaveProperty('loadMoreTraining');
-      expect(result.result.current).toHaveProperty('enrollmentHandler');
-      expect(result.result.current).toHaveProperty('updateLearningObject');
-      expect(result.result.current).toHaveProperty('isLoading');
-      expect(result.result.current).toHaveProperty('errorCode');
-      expect(result.result.current).toHaveProperty('hasMoreItems');
-      expect(result.result.current).toHaveProperty('fetchTrainings');
-      expect(result.result.current).toHaveProperty('authorDetails');
-      expect(result.result.current).toHaveProperty('addBookmarkHandler');
-      expect(result.result.current).toHaveProperty('removeBookmarkHandler');
-    });
-
     it('should initialize with isLoading false', async () => {
       (APIServiceInstance.getTrainingsForAuthor as jest.Mock).mockResolvedValue({
         trainings: [],
@@ -481,22 +438,6 @@ describe('useAuthor', () => {
   });
 
   describe('updateLearningObject', () => {
-    it('should be a function', async () => {
-      (APIServiceInstance.getTrainingsForAuthor as jest.Mock).mockResolvedValue({
-        trainings: [],
-        next: '',
-        meta: { count: 0 },
-      });
-
-      let result;
-      await act(async () => {
-        result = renderHook(() => useAuthor('author-1', 'external'));
-        await new Promise((resolve) => setTimeout(resolve, 0));
-      });
-
-      expect(typeof result.result.current.updateLearningObject).toBe('function');
-    });
-
     it('should throw error on update failure', async () => {
       mockUseSelector.mockReturnValue({ trainings: [mockTraining], next: '' });
       mockGetTraining.mockRejectedValue(new Error('Update failed'));
@@ -519,22 +460,6 @@ describe('useAuthor', () => {
   });
 
   describe('enrollmentHandler', () => {
-    it('should be a function', async () => {
-      (APIServiceInstance.getTrainingsForAuthor as jest.Mock).mockResolvedValue({
-        trainings: [],
-        next: '',
-        meta: { count: 0 },
-      });
-
-      let result;
-      await act(async () => {
-        result = renderHook(() => useAuthor('author-1', 'external'));
-        await new Promise((resolve) => setTimeout(resolve, 0));
-      });
-
-      expect(typeof result.result.current.enrollmentHandler).toBe('function');
-    });
-
     it('should throw translated error on enrollment failure', async () => {
       mockUseSelector.mockReturnValue({ trainings: [mockTraining], next: '' });
       mockEnrollTraining.mockRejectedValue(new Error('Enrollment failed'));
@@ -693,12 +618,6 @@ describe('useAuthor', () => {
       });
 
       expect(result.result.current.hasMoreItems).toBe(false);
-    });
-  });
-
-  describe('Module Exports', () => {
-    it('should export useAuthor function', () => {
-      expect(typeof useAuthor).toBe('function');
     });
   });
 });

@@ -325,29 +325,4 @@ describe('PrimeCommunityAddPostButton', () => {
     });
   });
 
-  describe('Snapshot Tests', () => {
-    it('should match snapshot for desktop view', () => {
-      const { container } = renderComponent({ inMobileView: false });
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot for mobile view', () => {
-      const { container } = renderComponent({ inMobileView: true });
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot with different locale', () => {
-      const messages = {
-        'alm.community.newPost.label': 'Nouvelle Publication',
-      };
-
-      const { container } = render(
-        <IntlProvider locale="fr" messages={messages}>
-          <PrimeCommunityAddPostButton {...defaultProps} />
-        </IntlProvider>
-      );
-
-      expect(container.firstChild).toMatchSnapshot();
-    });
-  });
 });

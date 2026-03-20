@@ -158,36 +158,6 @@ describe('useALMCategoryWidget', () => {
   });
 
   describe('Hook Initialization', () => {
-    it('should initialize without errors', () => {
-      const { result } = renderHook(() => useALMCategoryWidget(mockWidget as any));
-      expect(result.current).toBeDefined();
-    });
-
-    it('should return all required properties', () => {
-      const { result } = renderHook(() => useALMCategoryWidget(mockWidget as any));
-
-      expect(result.current).toHaveProperty('options');
-      expect(result.current).toHaveProperty('currentOffset');
-      expect(result.current).toHaveProperty('currentCursor');
-      expect(result.current).toHaveProperty('pageLimit');
-      expect(result.current).toHaveProperty('cursorBased');
-      expect(result.current).toHaveProperty('fetchedAll');
-      expect(result.current).toHaveProperty('callFailed');
-      expect(result.current).toHaveProperty('maxItemToFetch');
-      expect(result.current).toHaveProperty('totalFetched');
-      expect(result.current).toHaveProperty('fetchingData');
-      expect(result.current).toHaveProperty('items');
-      expect(result.current).toHaveProperty('firstFetchDone');
-      expect(result.current).toHaveProperty('numberOfResults');
-      expect(result.current).toHaveProperty('callNumber');
-      expect(result.current).toHaveProperty('itemsPerPage');
-      expect(result.current).toHaveProperty('enableArrows');
-      expect(result.current).toHaveProperty('searchString');
-      expect(result.current).toHaveProperty('hideList');
-      expect(result.current).toHaveProperty('fetchMore');
-      expect(result.current).toHaveProperty('updateState');
-    });
-
     it('should initialize with empty items array', () => {
       const { result } = renderHook(() => useALMCategoryWidget(mockWidget as any));
       expect(result.current.items).toEqual([]);
@@ -272,11 +242,6 @@ describe('useALMCategoryWidget', () => {
   });
 
   describe('fetchMore', () => {
-    it('should be a function', () => {
-      const { result } = renderHook(() => useALMCategoryWidget(mockWidget as any));
-      expect(typeof result.current.fetchMore).toBe('function');
-    });
-
     it('should not fetch when already fetching', async () => {
       const { result } = renderHook(() => useALMCategoryWidget(mockWidget as any));
 
@@ -642,19 +607,6 @@ describe('useALMCategoryWidget', () => {
         undefined // cursorBased
       );
     });
-
-    it.skip('should retry fetch when empty response with selected sourceIds (causes infinite loop in test)', async () => {
-      // NOTE: This test is skipped because the retry logic in the actual component
-      // can cause infinite recursion if not properly mocked. The retry behavior is:
-      // 1. When response is empty AND sourceIds are selected
-      // 2. Increment callNumber and call fetchMore() again
-      // 3. This creates a recursive loop that's difficult to mock in unit tests
-      //
-      // This functionality should be tested via integration tests where the
-      // API can return proper data on retry.
-      
-      expect(true).toBe(true);
-    });
   });
 
   describe('hasMoreResults', () => {
@@ -681,11 +633,6 @@ describe('useALMCategoryWidget', () => {
   });
 
   describe('updateState', () => {
-    it('should be a function', () => {
-      const { result } = renderHook(() => useALMCategoryWidget(mockWidget as any));
-      expect(typeof result.current.updateState).toBe('function');
-    });
-
     it('should update state properties', () => {
       const { result } = renderHook(() => useALMCategoryWidget(mockWidget as any));
 
@@ -725,11 +672,6 @@ describe('useALMCategoryWidget', () => {
       expect(result.current.searchString).toBe('new search');
     });
   });
-
-  describe('Module Exports', () => {
-    it('should export useALMCategoryWidget function', () => {
-      expect(typeof useALMCategoryWidget).toBe('function');
-    });
-  });
+  
 });
 

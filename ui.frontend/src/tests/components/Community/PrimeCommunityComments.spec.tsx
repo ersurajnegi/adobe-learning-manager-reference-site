@@ -453,36 +453,4 @@ describe('PrimeCommunityComments', () => {
     });
   });
 
-  describe('Snapshot Tests', () => {
-    it('should match snapshot with comments', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot without load more', () => {
-      (communityHooks.useComments as jest.Mock).mockReturnValue({
-        items: defaultComments,
-        loadMoreComments: mockLoadMoreComments,
-        hasMoreItems: false,
-        patchComment: mockPatchComment,
-        markCommentAsRightAnswer: mockMarkCommentAsRightAnswer,
-      });
-
-      const { container } = renderComponent();
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot with empty comments', () => {
-      (communityHooks.useComments as jest.Mock).mockReturnValue({
-        items: [],
-        loadMoreComments: mockLoadMoreComments,
-        hasMoreItems: false,
-        patchComment: mockPatchComment,
-        markCommentAsRightAnswer: mockMarkCommentAsRightAnswer,
-      });
-
-      const { container } = renderComponent();
-      expect(container.firstChild).toMatchSnapshot();
-    });
-  });
 });

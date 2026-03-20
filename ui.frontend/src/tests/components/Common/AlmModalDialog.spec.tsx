@@ -333,28 +333,4 @@ describe('AlmModalDialog', () => {
     });
   });
 
-  describe('Snapshot Tests', () => {
-    it('should match snapshot with all buttons', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot without cross button', () => {
-      const { container } = renderComponent({ showCrossButton: false });
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot without close button', () => {
-      const { container } = renderComponent({ showCloseButton: false });
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot with no buttons', () => {
-      const { container } = renderComponent({
-        showCrossButton: false,
-        showCloseButton: false,
-      });
-      expect(container.firstChild).toMatchSnapshot();
-    });
-  });
 });

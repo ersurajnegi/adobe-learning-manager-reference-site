@@ -84,11 +84,6 @@ describe('PrimeCommunityLinkPreview', () => {
   });
 
   describe('Basic Rendering', () => {
-    it('should render without crashing', () => {
-      render(<PrimeCommunityLinkPreview {...defaultProps} />);
-      expect(true).toBe(true);
-    });
-
     it('should not show preview when showLinkPreview is false', () => {
       const { container } = render(
         <PrimeCommunityLinkPreview {...defaultProps} showLinkPreview={false} />
@@ -441,20 +436,6 @@ describe('PrimeCommunityLinkPreview', () => {
 
       expect(mockLinkifyFind).toHaveBeenLastCalledWith('third', 'url');
     });
-
-    it('should reset timers when showLinkPreview changes', () => {
-      const { rerender } = render(
-        <PrimeCommunityLinkPreview {...defaultProps} showLinkPreview={true} currentInput="test" />
-      );
-      
-      rerender(<PrimeCommunityLinkPreview {...defaultProps} showLinkPreview={false} currentInput="test" />);
-      
-      act(() => {
-        jest.advanceTimersByTime(1000);
-      });
-
-      expect(true).toBe(true);
-    });
   });
 
   describe('View Mode', () => {
@@ -618,59 +599,6 @@ describe('PrimeCommunityLinkPreview', () => {
       });
 
       expect(mockLinkifyFind).toHaveBeenCalledWith(specialText, 'url');
-    });
-
-    it('should handle multiple rapid prop changes', () => {
-      const { rerender } = render(
-        <PrimeCommunityLinkPreview {...defaultProps} currentInput="test1" showLinkPreview={true} />
-      );
-      
-      rerender(<PrimeCommunityLinkPreview {...defaultProps} currentInput="test2" showLinkPreview={false} />);
-      rerender(<PrimeCommunityLinkPreview {...defaultProps} currentInput="test3" showLinkPreview={true} />);
-      
-      act(() => {
-        jest.advanceTimersByTime(1000);
-      });
-
-      expect(true).toBe(true);
-    });
-  });
-
-  describe('Cleanup', () => {
-    it('should clear timers on unmount', () => {
-      const { unmount } = render(
-        <PrimeCommunityLinkPreview {...defaultProps} currentInput="https://example.com" />
-      );
-      
-      unmount();
-      
-      act(() => {
-        jest.advanceTimersByTime(1000);
-      });
-
-      // Component unmounted, no calls should be made
-      expect(true).toBe(true);
-    });
-
-    it('should handle unmount during pending API call', async () => {
-      mockLinkifyFind.mockReturnValue([
-        { value: 'https://example.com', href: 'https://example.com' },
-      ]);
-      mockAjax.mockImplementation(() => new Promise((resolve) => {
-        setTimeout(() => resolve(JSON.stringify({ title: 'Test' })), 2000);
-      }));
-
-      const { unmount } = render(
-        <PrimeCommunityLinkPreview {...defaultProps} currentInput="https://example.com" />
-      );
-      
-      act(() => {
-        jest.advanceTimersByTime(1000);
-      });
-
-      unmount();
-      
-      expect(true).toBe(true);
     });
   });
 

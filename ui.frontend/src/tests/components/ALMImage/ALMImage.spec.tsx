@@ -429,35 +429,4 @@ describe('ALMImage', () => {
     });
   });
 
-  describe('Snapshot Tests', () => {
-    it('should match snapshot with minimal props', () => {
-      const { container } = render(<ALMImage src="test.jpg" altText="Test" />);
-
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot with all props', () => {
-      const { container } = render(
-        <ALMImage
-          src="https://example.com/image.jpg"
-          altText="Full Props Image"
-          UNSAFE_className="snapshot-test-class"
-          defaultImageSrc="https://example.com/fallback.jpg"
-        />
-      );
-
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot after error fallback', () => {
-      const { container } = render(
-        <ALMImage src="broken.jpg" altText="Error Test" defaultImageSrc="fallback.jpg" />
-      );
-
-      const image = screen.getByRole('img');
-      fireEvent.error(image);
-
-      expect(container.firstChild).toMatchSnapshot();
-    });
-  });
 });

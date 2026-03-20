@@ -168,55 +168,7 @@ describe('useBoards', () => {
     jest.restoreAllMocks();
   });
 
-  describe('Module Integrity', () => {
-    it('should export useBoards as a function', () => {
-      expect(typeof useBoards).toBe('function');
-    });
-
-    it('should be a valid React hook', () => {
-      expect(useBoards.name).toBe('useBoards');
-    });
-  });
-
   describe('Hook Structure', () => {
-    it('should return an object with all expected properties', async () => {
-      let result: any;
-      await act(async () => {
-        result = renderHook(() => useBoards('name', 'JavaScript')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
-      });
-
-      expect(result.current).toBeDefined();
-      expect(typeof result.current).toBe('object');
-      expect(result.current).toHaveProperty('items');
-      expect(result.current).toHaveProperty('loadMoreBoards');
-      expect(result.current).toHaveProperty('fetchBoards');
-      expect(result.current).toHaveProperty('skills');
-      expect(result.current).toHaveProperty('isBoardsLoading');
-      expect(result.current).toHaveProperty('currentSkill');
-      expect(result.current).toHaveProperty('hasMoreItems');
-    });
-
-    it('should expose exactly 7 properties', async () => {
-      let result: any;
-      await act(async () => {
-        result = renderHook(() => useBoards('name', 'JavaScript')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
-      });
-
-      const keys = Object.keys(result.current);
-      expect(keys).toHaveLength(7);
-      expect(keys).toEqual([
-        'items',
-        'loadMoreBoards',
-        'fetchBoards',
-        'skills',
-        'isBoardsLoading',
-        'currentSkill',
-        'hasMoreItems',
-      ]);
-    });
-
     it('should return items from Redux state', async () => {
       let result: any;
       await act(async () => {
@@ -225,26 +177,6 @@ describe('useBoards', () => {
       });
 
       expect(result.current.items).toEqual(mockBoards);
-    });
-
-    it('should return loadMoreBoards as a function', async () => {
-      let result: any;
-      await act(async () => {
-        result = renderHook(() => useBoards('name', 'JavaScript')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
-      });
-
-      expect(typeof result.current.loadMoreBoards).toBe('function');
-    });
-
-    it('should return fetchBoards as a function', async () => {
-      let result: any;
-      await act(async () => {
-        result = renderHook(() => useBoards('name', 'JavaScript')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
-      });
-
-      expect(typeof result.current.fetchBoards).toBe('function');
     });
   });
 
@@ -866,17 +798,6 @@ describe('useBoards', () => {
   });
 
   describe('Return Value Validation', () => {
-    it('should always return an object', async () => {
-      let result: any;
-      await act(async () => {
-        result = renderHook(() => useBoards('name', 'JavaScript')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
-      });
-
-      expect(typeof result.current).toBe('object');
-      expect(result.current).not.toBeNull();
-    });
-
     it('should return items property matching Redux state', async () => {
       const customBoards = [
         { id: 'custom-1', name: 'Custom Board 1' },

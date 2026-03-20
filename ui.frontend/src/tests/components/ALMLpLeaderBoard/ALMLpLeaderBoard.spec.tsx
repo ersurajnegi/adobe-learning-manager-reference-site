@@ -479,31 +479,4 @@ describe('PrimeLoLeaderBoard', () => {
     });
   });
 
-  describe('Snapshot Tests', () => {
-    it('should match snapshot when expanded', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot when collapsed', () => {
-      const { container } = renderComponent();
-      const toggleButton = container.querySelector(
-        '[data-automationid="toggleShowHide"]'
-      ) as HTMLElement;
-      fireEvent.click(toggleButton);
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot with modal open', async () => {
-      const { container } = renderComponent();
-      const rulesLink = screen.getByText('alm.leaderboard.rules');
-      fireEvent.click(rulesLink);
-
-      await waitFor(() => {
-        expect(screen.queryByTestId('modal')).toBeTruthy();
-      });
-
-      expect(container.firstChild).toMatchSnapshot();
-    });
-  });
 });

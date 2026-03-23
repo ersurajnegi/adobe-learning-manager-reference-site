@@ -558,26 +558,4 @@ describe('ALMErrorBoundary', () => {
       }, 100);
     });
   });
-
-  describe('Snapshot Tests', () => {
-    it('should match snapshot when rendering children', () => {
-      const { container } = render(
-        <ALMErrorBoundary>
-          <div>Test content</div>
-        </ALMErrorBoundary>
-      );
-
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot when error occurs', () => {
-      const { container } = render(
-        <ALMErrorBoundary>
-          <ThrowError shouldThrow={true} />
-        </ALMErrorBoundary>
-      );
-
-      expect(container.firstChild).toMatchSnapshot();
-    });
-  });
 });

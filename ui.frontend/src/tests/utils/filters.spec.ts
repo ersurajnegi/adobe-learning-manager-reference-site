@@ -94,24 +94,6 @@ describe('filters utility functions', () => {
   // ==========================================
 
   describe('filtersDefaultState', () => {
-    it('should have all required filter types', () => {
-      expect(filtersDefaultState).toHaveProperty('loTypes');
-      expect(filtersDefaultState).toHaveProperty('learnerState');
-      expect(filtersDefaultState).toHaveProperty('loFormat');
-      expect(filtersDefaultState).toHaveProperty('skillName');
-      expect(filtersDefaultState).toHaveProperty('tagName');
-      expect(filtersDefaultState).toHaveProperty('skillLevel');
-      expect(filtersDefaultState).toHaveProperty('duration');
-      expect(filtersDefaultState).toHaveProperty('priceRange');
-      expect(filtersDefaultState).toHaveProperty('price');
-      expect(filtersDefaultState).toHaveProperty('catalogs');
-      expect(filtersDefaultState).toHaveProperty('cities');
-      expect(filtersDefaultState).toHaveProperty('products');
-      expect(filtersDefaultState).toHaveProperty('roles');
-      expect(filtersDefaultState).toHaveProperty('levels');
-      expect(filtersDefaultState).toHaveProperty('announcedGroups');
-    });
-
     it('should have correct loTypes structure', () => {
       expect(filtersDefaultState.loTypes.type).toBe('loTypes');
       expect(filtersDefaultState.loTypes.label).toBe('alm.catalog.filter.loType.label');

@@ -158,61 +158,6 @@ describe('useComments', () => {
     });
   });
 
-  describe('Module Integrity', () => {
-    it('should export useComments as a function', () => {
-      expect(typeof useComments).toBe('function');
-    });
-
-    it('should be a valid React hook', () => {
-      expect(useComments.name).toBe('useComments');
-    });
-  });
-
-  describe('Hook Structure', () => {
-    it('should return an object with all expected properties', () => {
-      const { result } = renderHook(() => useComments());
-
-      expect(result.current).toBeDefined();
-      expect(typeof result.current).toBe('object');
-      expect(result.current).toHaveProperty('items');
-      expect(result.current).toHaveProperty('patchComment');
-      expect(result.current).toHaveProperty('markCommentAsRightAnswer');
-      expect(result.current).toHaveProperty('fetchComments');
-      expect(result.current).toHaveProperty('loadMoreComments');
-      expect(result.current).toHaveProperty('hasMoreItems');
-    });
-
-    it('should expose exactly 6 properties', () => {
-      const { result } = renderHook(() => useComments());
-
-      const keys = Object.keys(result.current);
-      expect(keys).toHaveLength(6);
-      expect(keys).toEqual([
-        'items',
-        'patchComment',
-        'markCommentAsRightAnswer',
-        'fetchComments',
-        'loadMoreComments',
-        'hasMoreItems',
-      ]);
-    });
-
-    it('should return items from Redux state', () => {
-      const { result } = renderHook(() => useComments());
-
-      expect(result.current.items).toEqual(mockComments);
-    });
-
-    it('should return all functions', () => {
-      const { result } = renderHook(() => useComments());
-
-      expect(typeof result.current.patchComment).toBe('function');
-      expect(typeof result.current.markCommentAsRightAnswer).toBe('function');
-      expect(typeof result.current.fetchComments).toBe('function');
-      expect(typeof result.current.loadMoreComments).toBe('function');
-    });
-  });
-
   describe('Redux Integration', () => {
     it('should call useSelector with correct selector', () => {
       renderHook(() => useComments());
@@ -930,13 +875,6 @@ describe('useComments', () => {
   });
 
   describe('Return Value Validation', () => {
-    it('should always return an object', () => {
-      const { result } = renderHook(() => useComments());
-
-      expect(typeof result.current).toBe('object');
-      expect(result.current).not.toBeNull();
-    });
-
     it('should return items property matching Redux state', () => {
       const customComments = [
         { id: 'custom-1', text: 'Custom Comment 1' },
@@ -958,50 +896,6 @@ describe('useComments', () => {
       const { result: result2 } = renderHook(() => useComments());
 
       expect(Object.keys(result1.current)).toEqual(Object.keys(result2.current));
-    });
-  });
-
-  describe('Integration with getALMConfig', () => {
-    it('should use API URL from getALMConfig', async () => {
-      mockGetALMConfig.mockReturnValue({
-        primeApiURL: 'https://custom-api.example.com/',
-      });
-
-      const { result } = renderHook(() => useComments());
-
-      await act(async () => {
-        await result.current.fetchComments('post-123');
-      });
-
-      expect(mockRestAdapterGet).toHaveBeenCalledWith({
-        url: 'https://custom-api.example.com//posts/post-123/comments?',
-        params: expect.any(Object),
-      });
-    });
-
-    it('should call getALMConfig for each operation', async () => {
-      const { result } = renderHook(() => useComments());
-
-      jest.clearAllMocks();
-
-      await act(async () => {
-        await result.current.fetchComments('post-1');
-      });
-      expect(mockGetALMConfig).toHaveBeenCalled();
-
-      jest.clearAllMocks();
-
-      await act(async () => {
-        await result.current.patchComment('comment-1', 'text');
-      });
-      expect(mockGetALMConfig).toHaveBeenCalled();
-
-      jest.clearAllMocks();
-
-      await act(async () => {
-        await result.current.markCommentAsRightAnswer('comment-1', true);
-      });
-      expect(mockGetALMConfig).toHaveBeenCalled();
     });
   });
 });

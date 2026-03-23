@@ -82,28 +82,6 @@ describe('ExternalSkillGraphComponent', () => {
     } as any;
   });
 
-  describe('Module Integrity', () => {
-    it('should be defined as a module', () => {
-      const ExternalSkillGraphComponent =
-        require('../../../../almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent').default;
-      expect(ExternalSkillGraphComponent).toBeDefined();
-      expect(typeof ExternalSkillGraphComponent).toBe('object'); // forwardRef component
-    });
-
-    it('should have proper module exports', () => {
-      const ExternalSkillGraphModule = require('../../../../almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent');
-      expect(ExternalSkillGraphModule).toBeDefined();
-      expect(ExternalSkillGraphModule.default).toBeDefined();
-    });
-
-    it('should export a React component', () => {
-      const ExternalSkillGraphComponent =
-        require('../../../../almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent').default;
-      // forwardRef components are objects with special properties
-      expect(ExternalSkillGraphComponent).toBeTruthy();
-    });
-  });
-
   describe('Props Interface', () => {
     it('should accept required props', () => {
       const mockSetSelectedExternalInterest = jest.fn();
@@ -139,79 +117,6 @@ describe('ExternalSkillGraphComponent', () => {
       expect(typeof mockCallback).toBe('function');
       mockCallback('test-skill');
       expect(mockCallback).toHaveBeenCalledWith('test-skill');
-    });
-  });
-
-  describe('Ref Handling', () => {
-    it('should accept optional ref prop', () => {
-      const ref = React.createRef<any>();
-      expect(ref).toBeDefined();
-      expect(ref.current).toBeNull(); // Before render
-    });
-
-    it('should create ref with proper type', () => {
-      const ref = React.createRef<{ stopThreeJS: () => void }>();
-      expect(ref).toBeTruthy();
-      expect(ref.current).toBeNull();
-    });
-  });
-
-  describe('Component Structure', () => {
-    it('should be a forwardRef component', () => {
-      const ExternalSkillGraphComponent =
-        require('../../../../almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent').default;
-      // forwardRef components have a specific structure
-      expect(ExternalSkillGraphComponent).toBeTruthy();
-      expect(typeof ExternalSkillGraphComponent).toBe('object');
-    });
-
-    it('should have consistent exports', () => {
-      const module1 = require('../../../../almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent');
-      const module2 = require('../../../../almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent');
-      expect(module1.default).toBe(module2.default);
-    });
-  });
-
-  describe('Data Structures', () => {
-    it('should handle skill arrays', () => {
-      const skills = ['React', 'TypeScript', 'Node.js'];
-      expect(Array.isArray(skills)).toBe(true);
-      expect(skills.every(skill => typeof skill === 'string')).toBe(true);
-    });
-
-    it('should handle empty skill arrays', () => {
-      const skills: string[] = [];
-      expect(Array.isArray(skills)).toBe(true);
-      expect(skills.length).toBe(0);
-    });
-
-    it('should handle skill selection callback', () => {
-      const mockSetSkills = jest.fn();
-      const newSkills = ['skill-1', 'skill-2'];
-      mockSetSkills(newSkills);
-      expect(mockSetSkills).toHaveBeenCalledWith(newSkills);
-      expect(mockSetSkills).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  describe('Type Safety', () => {
-    it('should enforce function type for setSelectedExternalInterest', () => {
-      const validCallback = jest.fn();
-      expect(typeof validCallback).toBe('function');
-    });
-
-    it('should enforce array type for selectedExternalInterest', () => {
-      const validArray: any[] = [];
-      expect(Array.isArray(validArray)).toBe(true);
-    });
-  });
-
-  describe('Component Lifecycle', () => {
-    it('should have proper component definition', () => {
-      const Component =
-        require('../../../../almLib/components/ALMSkills/ExternalSkillGraph/ExternalSkillGraphComponent').default;
-      expect(Component).not.toBeNull();
-      expect(Component).not.toBeUndefined();
     });
   });
 });

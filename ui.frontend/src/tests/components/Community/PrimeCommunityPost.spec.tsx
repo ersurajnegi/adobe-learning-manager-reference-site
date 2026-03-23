@@ -1178,62 +1178,6 @@ describe('PrimeCommunityPost', () => {
   });
 
   describe('Error Handling', () => {
-    it.skip('should handle votePost failure gracefully', () => {
-      // Skipped: Component doesn't handle promise rejections from hooks
-      mockVotePost.mockRejectedValueOnce(new Error('Vote failed'));
-      renderComponent();
-
-      const upvoteButton = screen.getByTestId('upvote-button');
-      expect(() => fireEvent.click(upvoteButton)).not.toThrow();
-    });
-
-    it.skip('should handle deletePostVote failure gracefully', () => {
-      // Skipped: Component doesn't handle promise rejections from hooks
-      mockDeletePostVote.mockRejectedValueOnce(new Error('Delete failed'));
-      renderComponent({ post: mockPostUpvoted });
-
-      const upvoteButton = screen.getByTestId('upvote-button');
-      expect(() => fireEvent.click(upvoteButton)).not.toThrow();
-    });
-
-    it.skip('should handle addComment failure gracefully', async () => {
-      // Skipped: Component doesn't handle promise rejections from hooks
-      mockAddComment.mockRejectedValueOnce(new Error('Add comment failed'));
-      renderComponent();
-
-      const saveButton = screen.getByTestId('save-comment-button');
-      expect(() => fireEvent.click(saveButton)).not.toThrow();
-    });
-
-    it.skip('should handle patchPost failure gracefully', async () => {
-      // Skipped: Component doesn't handle promise rejections from hooks
-      mockPatchPost.mockRejectedValueOnce(new Error('Patch failed'));
-      renderComponent();
-
-      const header = screen.getByTestId('object-header');
-      expect(() => fireEvent.click(header)).not.toThrow();
-    });
-
-    it.skip('should handle submitPollVote failure gracefully', () => {
-      // Skipped: Component doesn't handle errors from hooks
-      mockSubmitPollVote.mockImplementationOnce(() => {
-        throw new Error('Submit poll failed');
-      });
-      renderComponent();
-
-      const body = screen.getByTestId('object-body');
-      expect(() => fireEvent.click(body)).toThrow();
-    });
-
-    it.skip('should handle fetchComments failure gracefully', () => {
-      // Skipped: Component doesn't handle promise rejections from hooks
-      mockFetchComments.mockRejectedValueOnce(new Error('Fetch failed'));
-      renderComponent();
-
-      const viewButton = screen.getByTestId('view-comments-button');
-      expect(() => fireEvent.click(viewButton)).not.toThrow();
-    });
-
     it('should handle missing post.myVoteStatus', () => {
       const postWithoutVoteStatus = { ...mockPost };
       delete (postWithoutVoteStatus as any).myVoteStatus;

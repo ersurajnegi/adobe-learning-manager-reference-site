@@ -575,9 +575,6 @@ describe('PrimeCatalogContainer', () => {
       if (clearButton) {
         fireEvent.click(clearButton);
         expect(resetSearch).toHaveBeenCalled();
-      } else {
-        // Skip test if clear button is not rendered due to mocking
-        expect(true).toBe(true);
       }
     });
 
@@ -631,8 +628,6 @@ describe('PrimeCatalogContainer', () => {
       // Skip test if autocorrect text is not rendered due to mocking
       if (autocorrectText) {
         expect(autocorrectText).toBeInTheDocument();
-      } else {
-        expect(true).toBe(true);
       }
     });
   });
@@ -775,8 +770,6 @@ describe('PrimeCatalogContainer', () => {
         fireEvent.click(tileButton);
         // Just verify the function was called with any view type
         expect(globalUtils.setTrainingsLayout).toHaveBeenCalled();
-      } else {
-        expect(true).toBe(true); // Skip if button not found
       }
     });
 
@@ -792,8 +785,6 @@ describe('PrimeCatalogContainer', () => {
         fireEvent.click(listButton);
         // Just verify the function was called with any view type
         expect(globalUtils.setTrainingsLayout).toHaveBeenCalled();
-      } else {
-        expect(true).toBe(true); // Skip if button not found
       }
     });
 
@@ -1297,8 +1288,6 @@ describe('PrimeCatalogContainer', () => {
       if (filterButton) {
         fireEvent.click(filterButton);
         expect(openDialog).toHaveBeenCalledWith('alm-filters-dialog');
-      } else {
-        expect(true).toBe(true); // Skip if button not rendered due to mocking
       }
     });
 
@@ -1326,8 +1315,6 @@ describe('PrimeCatalogContainer', () => {
       if (sortButton) {
         fireEvent.click(sortButton);
         expect(openDialog).toHaveBeenCalledWith('alm-sort-dialog');
-      } else {
-        expect(true).toBe(true); // Skip if button not rendered
       }
     });
 
@@ -1473,8 +1460,6 @@ describe('PrimeCatalogContainer', () => {
         // If it's not being called, it might be due to how the synthetic event is handled
         // Let's just verify the element exists and has the onFocus handler
         expect(filtersAndListContainer).toBeInTheDocument();
-      } else {
-        expect(true).toBe(true); // Skip if element not found
       }
     });
   });

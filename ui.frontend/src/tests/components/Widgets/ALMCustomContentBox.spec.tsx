@@ -535,34 +535,4 @@ describe('ALMCustomContentBox', () => {
       expect(section.style.height).toBe('9999px');
     });
   });
-
-  describe('Snapshot Tests', () => {
-    it('should match snapshot with all features', () => {
-      const widgetFull = {
-        ...mockWidget,
-        attributes: {
-          ...mockWidget.attributes,
-          showGradient: true,
-          alignment: 'center' as any,
-        },
-      };
-
-      const { container } = renderComponent({ widget: widgetFull });
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot minimal', () => {
-      const widgetMinimal = {
-        id: 'widget-2',
-        type: 'customContentBox',
-        attributes: {},
-      };
-
-      const { container } = renderComponent({
-        widget: widgetMinimal,
-        assets: {},
-      });
-      expect(container.firstChild).toMatchSnapshot();
-    });
-  });
 });

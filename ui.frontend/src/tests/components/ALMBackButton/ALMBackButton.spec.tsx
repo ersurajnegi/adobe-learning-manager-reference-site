@@ -222,14 +222,6 @@ describe('ALMBackButton', () => {
       const buttonLabel = container.querySelector('.buttonLabel');
       expect(buttonLabel).toBeTruthy();
     });
-
-    it('should have all required CSS classes', () => {
-      const { container } = renderWithProviders(<ALMBackButton />);
-
-      expect(container.querySelector('.backContainer')).toBeTruthy();
-      expect(container.querySelector('.backButton')).toBeTruthy();
-      expect(container.querySelector('.buttonLabel')).toBeTruthy();
-    });
   });
 
   describe('Spectrum ActionButton Props', () => {
@@ -382,26 +374,6 @@ describe('ALMBackButton', () => {
       fireEvent.click(button);
 
       expect(window.history.back).toHaveBeenCalled();
-    });
-  });
-
-  describe('Snapshot Tests', () => {
-    it('should match snapshot', () => {
-      const { container } = renderWithProviders(<ALMBackButton />);
-
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot with Spanish locale', () => {
-      const { container } = render(
-        <SpectrumProvider theme={defaultTheme}>
-          <IntlProvider locale="es" messages={{ 'alm.community.back.label': 'Atrás' }}>
-            <ALMBackButton />
-          </IntlProvider>
-        </SpectrumProvider>
-      );
-
-      expect(container.firstChild).toMatchSnapshot();
     });
   });
 

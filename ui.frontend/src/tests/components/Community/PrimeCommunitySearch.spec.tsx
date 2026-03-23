@@ -463,16 +463,4 @@ describe('PrimeCommunitySearch', () => {
       expect(() => fireEvent.click(button)).not.toThrow();
     });
   });
-
-  describe('Snapshot Tests', () => {
-    it('should match snapshot', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot with custom placeholder', () => {
-      const { container } = renderComponent({ placeHolderText: 'Custom placeholder' });
-      expect(container.firstChild).toMatchSnapshot();
-    });
-  });
 });

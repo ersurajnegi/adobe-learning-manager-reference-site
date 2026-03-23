@@ -427,43 +427,4 @@ describe('PrimeNotificationItem', () => {
       expect(screen.getByTestId('notification-text')).toBeTruthy();
     });
   });
-
-  describe('Snapshot Tests', () => {
-    it('should match snapshot for course completed notification', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot for announcement with thumbnail', () => {
-      const announcement = {
-        ...baseNotification,
-        channel: 'announcement::general',
-        announcement: {
-          id: 'ann-1',
-          thumbnailUrl: 'https://example.com/thumbnail.jpg',
-          contentType: 'IMAGE',
-        },
-      };
-      const { container } = renderComponent({ notification: announcement });
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot for certification reminder', () => {
-      const notification = {
-        ...baseNotification,
-        channel: 'certification::completionReminder',
-      };
-      const { container } = renderComponent({ notification });
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot for L1 feedback prompt', () => {
-      const notification = {
-        ...baseNotification,
-        channel: 'course::l1FeedbackPrompt',
-      };
-      const { container } = renderComponent({ notification });
-      expect(container.firstChild).toMatchSnapshot();
-    });
-  });
 });

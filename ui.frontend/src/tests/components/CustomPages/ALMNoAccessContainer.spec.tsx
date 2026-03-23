@@ -388,13 +388,4 @@ describe('ALMNoAccessContainer Component', () => {
   // ============================================================================
   // 10. SNAPSHOT TEST (OPTIONAL)
   // ============================================================================
-
-  describe('Snapshot', () => {
-    it('should match snapshot', () => {
-      mockGetTranslation.mockReturnValue('No Access');
-
-      const { container } = render(<ALMNoAccessContainer />);
-      expect(container.firstChild).toMatchSnapshot();
-    });
-  });
 });

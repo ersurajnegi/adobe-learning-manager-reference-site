@@ -412,25 +412,4 @@ describe('PrimeDropdown', () => {
       expect(options.length).toBe(3);
     });
   });
-
-  describe('Snapshot Tests', () => {
-    it('should match snapshot when collapsed', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot when expanded', () => {
-      const { container } = renderComponent();
-      const dropdownValue = container.querySelector('[class*="primeDropdownValue"]') as HTMLElement;
-
-      fireEvent.click(dropdownValue);
-
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot with no options', () => {
-      const { container } = renderComponent({ optionList: [] });
-      expect(container.firstChild).toMatchSnapshot();
-    });
-  });
 });

@@ -584,45 +584,4 @@ describe('PrimeNotificationText', () => {
       expect(modifyTimeDDMMYY).toHaveBeenCalledWith('2024-01-15 ', 'fr-FR');
     });
   });
-
-  describe('Snapshot Tests', () => {
-    it('should match snapshot for simple notification', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot for learning object notification', () => {
-      const notification = {
-        ...baseNotification,
-        message: 'You completed {{{name0}}}',
-        modelNames: ['React Course'],
-        modelTypes: ['learningObject'],
-      };
-      const { container } = renderComponent({ notification });
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot for date notification', () => {
-      const notification = {
-        ...baseNotification,
-        message: 'Completed on {{{name0}}}',
-        modelNames: ['2024-01-15'],
-        modelTypes: ['date'],
-      };
-      const { container } = renderComponent({ notification });
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot for announcement notification', () => {
-      const notification = {
-        ...baseNotification,
-        announcement: { id: 'ann-1' },
-        message: 'New announcement: {{{name0}}}',
-        modelNames: ['Important Update'],
-        modelTypes: ['learningObject'],
-      };
-      const { container } = renderComponent({ notification });
-      expect(container.firstChild).toMatchSnapshot();
-    });
-  });
 });

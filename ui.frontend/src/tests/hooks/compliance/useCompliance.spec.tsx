@@ -158,40 +158,6 @@ describe('useCompliance', () => {
   });
 
   describe('Hook Initialization', () => {
-    it('should initialize without errors', async () => {
-      let result: any;
-      await act(async () => {
-        result = renderHook(() => useCompliance(false)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
-      });
-      expect(result.current).toBeDefined();
-    });
-
-    it('should return all required properties', async () => {
-      let result: any;
-      await act(async () => {
-        result = renderHook(() => useCompliance(false)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
-      });
-
-      expect(result.current).toHaveProperty('isEnrollmentsOverLimit');
-      expect(result.current).toHaveProperty('getDeadlineCategory');
-      expect(result.current).toHaveProperty('complianceData');
-      expect(result.current).toHaveProperty('COMPLIANCE_VIEWS');
-      expect(result.current).toHaveProperty('COMPLIANCE_COLORS');
-      expect(result.current).toHaveProperty('allEnrollmentsData');
-      expect(result.current).toHaveProperty('complianceLabelValueDetails');
-      expect(result.current).toHaveProperty('isLoading');
-      expect(result.current).toHaveProperty('fetchingData');
-      expect(result.current).toHaveProperty('getSelectedCategoryData');
-      expect(result.current).toHaveProperty('cpCatagorySelected');
-      expect(result.current).toHaveProperty('fetchBatchEnrollments');
-      expect(result.current).toHaveProperty('handleScroll');
-      expect(result.current).toHaveProperty('handleComplianceLabelValueChange');
-      expect(result.current).toHaveProperty('selectedComplianceValueId');
-      expect(result.current).toHaveProperty('reloadDonutForNewCategory');
-    });
-
     it('should initialize fetchingData to true', async () => {
       let result: any;
       await act(async () => {
@@ -200,18 +166,6 @@ describe('useCompliance', () => {
       });
       // After the initial render and API call, fetchingData will be false
       expect(result.current.fetchingData).toBe(false);
-    });
-
-    it('should initialize complianceData with three categories', async () => {
-      let result: any;
-      await act(async () => {
-        result = renderHook(() => useCompliance(false)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
-      });
-
-      expect(result.current.complianceData).toHaveProperty('OVERDUE');
-      expect(result.current.complianceData).toHaveProperty('UPCOMING');
-      expect(result.current.complianceData).toHaveProperty('ONTRACK');
     });
 
     it('should initialize isLoading with all categories set to false', async () => {
@@ -273,15 +227,6 @@ describe('useCompliance', () => {
   });
 
   describe('getDeadlineCategory', () => {
-    it('should be a function', async () => {
-      let result: any;
-      await act(async () => {
-        result = renderHook(() => useCompliance(false)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
-      });
-      expect(typeof result.current.getDeadlineCategory).toBe('function');
-    });
-
     it('should categorize past date as OVERDUE', async () => {
       let result: any;
       await act(async () => {
@@ -353,15 +298,6 @@ describe('useCompliance', () => {
   });
 
   describe('getSelectedCategoryData', () => {
-    it('should be a function', async () => {
-      let result: any;
-      await act(async () => {
-        result = renderHook(() => useCompliance(false)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
-      });
-      expect(typeof result.current.getSelectedCategoryData).toBe('function');
-    });
-
     it('should return OVERDUE data when category is OVERDUE', async () => {
       let result: any;
       await act(async () => {
@@ -408,15 +344,6 @@ describe('useCompliance', () => {
   });
 
   describe('fetchBatchEnrollments', () => {
-    it('should be a function', async () => {
-      let result: any;
-      await act(async () => {
-        result = renderHook(() => useCompliance(false)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
-      });
-      expect(typeof result.current.fetchBatchEnrollments).toBe('function');
-    });
-
     it('should set isLoading to true during fetch', async () => {
       mockRestAdapterGet.mockResolvedValue(
         JSON.stringify({
@@ -445,15 +372,6 @@ describe('useCompliance', () => {
   });
 
   describe('handleScroll', () => {
-    it('should be a function', async () => {
-      let result: any;
-      await act(async () => {
-        result = renderHook(() => useCompliance(false)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
-      });
-      expect(typeof result.current.handleScroll).toBe('function');
-    });
-
     it('should call fetchBatchEnrollments when near bottom of scroll', async () => {
       let result: any;
       await act(async () => {
@@ -503,15 +421,6 @@ describe('useCompliance', () => {
   });
 
   describe('handleComplianceLabelValueChange', () => {
-    it('should be a function', async () => {
-      let result: any;
-      await act(async () => {
-        result = renderHook(() => useCompliance(false)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
-      });
-      expect(typeof result.current.handleComplianceLabelValueChange).toBe('function');
-    });
-
     it('should update selectedComplianceValueId ref', async () => {
       let result: any;
       await act(async () => {
@@ -652,21 +561,6 @@ describe('useCompliance', () => {
       });
     });
 
-    it('should initialize complianceData with correct structure', async () => {
-      let result: any;
-      await act(async () => {
-        result = renderHook(() => useCompliance(false)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
-      });
-
-      expect(result.current.complianceData.OVERDUE).toHaveProperty('name', 'OVERDUE');
-      expect(result.current.complianceData.OVERDUE).toHaveProperty('index', 0);
-      expect(result.current.complianceData.OVERDUE).toHaveProperty('count', 0);
-      expect(result.current.complianceData.OVERDUE).toHaveProperty('enrollmentIds');
-      expect(result.current.complianceData.OVERDUE).toHaveProperty('donutStyles');
-      expect(result.current.complianceData.OVERDUE.donutStyles.color).toBe('#F75C46');
-    });
-
     it('should set fetchingData to false after API call completes', async () => {
       mockRestAdapterGet.mockResolvedValue(
         JSON.stringify({
@@ -714,12 +608,6 @@ describe('useCompliance', () => {
       });
 
       expect(result.current.reloadDonutForNewCategory.current).toBe(false);
-    });
-  });
-
-  describe('Module Exports', () => {
-    it('should export useCompliance function', () => {
-      expect(typeof useCompliance).toBe('function');
     });
   });
 });

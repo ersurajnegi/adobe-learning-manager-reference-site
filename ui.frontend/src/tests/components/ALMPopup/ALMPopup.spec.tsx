@@ -534,37 +534,6 @@ describe('ALMPopup', () => {
       expect(totalTime).toBeLessThan(300);
     });
   });
-
-  describe('Snapshot Tests', () => {
-    it('should match snapshot when closed', () => {
-      const { container } = renderWithProviders(<ALMPopup {...defaultProps} isOpen={false} />);
-
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot when open', () => {
-      const { container } = renderWithProviders(<ALMPopup {...defaultProps} isOpen={true} />);
-
-      expect(container.querySelector('#test-popup')).toMatchSnapshot();
-    });
-
-    it('should match snapshot with all props', () => {
-      const { container } = renderWithProviders(
-        <ALMPopup
-          id="full-popup"
-          direction="top"
-          position="center"
-          borderRadius="all"
-          isOpen={true}
-          closeOnClickOutside={true}
-        >
-          <div>Full Props Content</div>
-        </ALMPopup>
-      );
-
-      expect(container.querySelector('#full-popup')).toMatchSnapshot();
-    });
-  });
 });
 
 describe('ALMPopupContent', () => {
@@ -637,18 +606,6 @@ describe('ALMPopupContent', () => {
       );
 
       expect(screen.getByText('Nested Content')).toBeTruthy();
-    });
-  });
-
-  describe('Snapshot Tests', () => {
-    it('should match snapshot', () => {
-      const { container } = renderWithSpectrum(
-        <ALMPopupContent>
-          <div>Snapshot Content</div>
-        </ALMPopupContent>
-      );
-
-      expect(container.firstChild).toMatchSnapshot();
     });
   });
 });

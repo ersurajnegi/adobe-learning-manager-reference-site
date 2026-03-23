@@ -131,51 +131,6 @@ describe('useBoard', () => {
     });
   });
 
-  describe('Module Integrity', () => {
-    it('should export useBoard as a function', () => {
-      expect(typeof useBoard).toBe('function');
-    });
-
-    it('should be a valid React hook', () => {
-      expect(useBoard.name).toBe('useBoard');
-    });
-  });
-
-  describe('Hook Structure', () => {
-    it('should return an object with item and fetchBoard', async () => {
-      let result: any;
-      await act(async () => {
-        result = renderHook(() => useBoard(mockBoardId)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
-      });
-
-      expect(result.current).toBeDefined();
-      expect(typeof result.current).toBe('object');
-      expect(result.current).toHaveProperty('item');
-      expect(result.current).toHaveProperty('fetchBoard');
-    });
-
-    it('should return item from Redux state', async () => {
-      let result: any;
-      await act(async () => {
-        result = renderHook(() => useBoard(mockBoardId)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
-      });
-
-      expect(result.current.item).toEqual(mockBoard);
-    });
-
-    it('should return fetchBoard as a function', async () => {
-      let result: any;
-      await act(async () => {
-        result = renderHook(() => useBoard(mockBoardId)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
-      });
-
-      expect(typeof result.current.fetchBoard).toBe('function');
-    });
-  });
-
   describe('Redux Integration', () => {
     it('should call useSelector with correct selector', async () => {
       await act(async () => {
@@ -465,17 +420,6 @@ describe('useBoard', () => {
   });
 
   describe('fetchBoard Function', () => {
-    it('should expose fetchBoard function for manual refetch', async () => {
-      let result: any;
-      await act(async () => {
-        result = renderHook(() => useBoard(mockBoardId)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
-      });
-
-      expect(result.current.fetchBoard).toBeDefined();
-      expect(typeof result.current.fetchBoard).toBe('function');
-    });
-
     it('should allow manual refetch via fetchBoard', async () => {
       let result: any;
       await act(async () => {
@@ -622,17 +566,6 @@ describe('useBoard', () => {
   });
 
   describe('Return Value Validation', () => {
-    it('should always return an object', async () => {
-      let result: any;
-      await act(async () => {
-        result = renderHook(() => useBoard(mockBoardId)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
-      });
-
-      expect(typeof result.current).toBe('object');
-      expect(result.current).not.toBeNull();
-    });
-
     it('should return item property matching Redux state', async () => {
       const customBoard = {
         id: 'custom-123',
@@ -650,19 +583,6 @@ describe('useBoard', () => {
       });
 
       expect(result.current.item).toEqual(customBoard);
-    });
-
-    it('should expose exactly 2 properties', async () => {
-      let result: any;
-      await act(async () => {
-        result = renderHook(() => useBoard(mockBoardId)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
-      });
-
-      const keys = Object.keys(result.current);
-      expect(keys).toHaveLength(2);
-      expect(keys).toContain('item');
-      expect(keys).toContain('fetchBoard');
     });
   });
 

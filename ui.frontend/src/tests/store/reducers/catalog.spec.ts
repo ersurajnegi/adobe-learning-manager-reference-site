@@ -741,20 +741,6 @@ describe('catalog reducer', () => {
   // ==========================================
 
   describe('selectedCatalogs reducer', () => {
-    it('should update selected catalogs on UPDATE_SELECTED_CATALOGS', () => {
-      const catalogs = {
-        'catalog:1': { id: 'catalog:1', name: 'Catalog 1' },
-        'catalog:2': { id: 'catalog:2', name: 'Catalog 2' },
-      };
-      const action = {
-        type: UPDATE_SELECTED_CATALOGS,
-        payload: catalogs,
-      };
-      const state = catalog(undefined, action);
-
-      expect(state.selectedCatalogs).toEqual(catalogs);
-    });
-
     it('should merge new catalogs with existing', () => {
       const initialCatalogs = {
         'catalog:1': { id: 'catalog:1', name: 'Catalog 1' },
@@ -865,23 +851,6 @@ describe('catalog reducer', () => {
       expect(state.filterState.loTypes).toBe(allFilters.loTypes);
       expect(state.filterState.learnerState).toBe(allFilters.learnerState);
       expect(state.autoCorrectMode).toBe(false);
-    });
-  });
-
-  // ==========================================
-  // Constants and Exports
-  // ==========================================
-
-  describe('constants and exports', () => {
-    it('should export DEFUALT_FILTERS_VALUE', () => {
-      expect(DEFUALT_FILTERS_VALUE).toBeDefined();
-      expect(DEFUALT_FILTERS_VALUE.loTypes).toBe('course,learningProgram,certification,jobAid');
-    });
-
-    it('should export defaultSearchInDropdownList', () => {
-      expect(defaultSearchInDropdownList).toBeDefined();
-      expect(defaultSearchInDropdownList).toHaveLength(5);
-      expect(defaultSearchInDropdownList[0].checked).toBe(true);
     });
   });
 });

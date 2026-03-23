@@ -332,10 +332,6 @@ describe('ALMCompliance', () => {
       renderWithIntl(<ALMCompliance widget={mockWidget} />);
       expect(getByAutomationId('compliance-donut-container')).toBeTruthy();
     });
-
-    it('should export COMPLIANCE_WIDGET_NAME constant', () => {
-      expect(COMPLIANCE_WIDGET_NAME).toBe('compliance-widget');
-    });
   });
 
   describe('Props Handling', () => {

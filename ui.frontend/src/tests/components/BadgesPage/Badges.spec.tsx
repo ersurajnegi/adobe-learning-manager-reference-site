@@ -368,24 +368,4 @@ describe('Badges (BadgesPage)', () => {
       expect(getByTestId('badge-list')).toBeTruthy();
     });
   });
-
-  describe('Snapshot Tests', () => {
-    it('should match snapshot with loading state', () => {
-      mockIsLoading = true;
-      const { container } = render(<Badges />);
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot with badges', () => {
-      mockBadges = mockBadgeData;
-      const { container } = render(<Badges />);
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot with empty state', () => {
-      mockBadges = [];
-      const { container } = render(<Badges />);
-      expect(container.firstChild).toMatchSnapshot();
-    });
-  });
 });

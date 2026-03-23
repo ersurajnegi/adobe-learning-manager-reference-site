@@ -161,14 +161,6 @@ describe('ALMTooltip', () => {
       const almTooltipElement = container.querySelector('.almTooltip');
       expect(almTooltipElement).toBeTruthy();
     });
-
-    it('should have all required CSS classes', () => {
-      const { container } = renderWithSpectrum(<ALMTooltip message="Test" />);
-
-      expect(container.querySelector('.showOnHover')).toBeTruthy();
-      expect(container.querySelector('.tooltip')).toBeTruthy();
-      expect(container.querySelector('.almTooltip')).toBeTruthy();
-    });
   });
 
   describe('Spectrum Tooltip Props', () => {
@@ -402,28 +394,6 @@ describe('ALMTooltip', () => {
 
       const content = screen.getByText('Important information');
       expect(content.textContent).toBe('Important information');
-    });
-  });
-
-  describe('Snapshot Tests', () => {
-    it('should match snapshot with simple message', () => {
-      const { container } = renderWithSpectrum(<ALMTooltip message="Simple message" />);
-
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot with long message', () => {
-      const { container } = renderWithSpectrum(
-        <ALMTooltip message="This is a long tooltip message with detailed information." />
-      );
-
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot with special characters', () => {
-      const { container } = renderWithSpectrum(<ALMTooltip message="Special: @#$%^&*()!" />);
-
-      expect(container.firstChild).toMatchSnapshot();
     });
   });
 

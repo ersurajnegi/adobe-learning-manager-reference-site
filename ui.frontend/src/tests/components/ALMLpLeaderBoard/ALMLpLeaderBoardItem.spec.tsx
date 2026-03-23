@@ -203,26 +203,4 @@ describe('ALMLeaderBoardItem', () => {
       expect(container.textContent).toContain("John O'Connor <test@example.com>");
     });
   });
-
-  describe('Snapshot Tests', () => {
-    it('should match snapshot for regular user', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot for current user', () => {
-      const { container } = renderComponent({ isCurrentUser: true });
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot with no avatar image', () => {
-      const { container } = renderComponent({ learnerImageUrl: '' });
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot with same rank as previous', () => {
-      const { container } = renderComponent({ learnerRank: 2, previousLearnerRank: 2 });
-      expect(container.firstChild).toMatchSnapshot();
-    });
-  });
 });

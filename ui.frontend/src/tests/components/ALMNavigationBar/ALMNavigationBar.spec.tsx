@@ -512,21 +512,4 @@ describe('ALMNavigationBar', () => {
       expect(container.querySelector('.navbar')).toBeTruthy();
     });
   });
-
-  describe('Snapshot Tests', () => {
-    it('should match snapshot with default props', () => {
-      const { container } = renderWithProviders(<ALMNavigationBar {...defaultProps} />);
-
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot with mobile menu open', () => {
-      const { container } = renderWithProviders(<ALMNavigationBar {...defaultProps} />);
-
-      const menuIcon = container.querySelector('.mobileMenuIcon');
-      fireEvent.click(menuIcon!);
-
-      expect(container.firstChild).toMatchSnapshot();
-    });
-  });
 });

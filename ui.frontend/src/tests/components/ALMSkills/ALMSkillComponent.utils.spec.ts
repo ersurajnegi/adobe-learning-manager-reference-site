@@ -662,28 +662,4 @@ describe('ALMSkillComponent.utils', () => {
       expect(call[0].widgets).toHaveLength(2);
     });
   });
-
-  describe('Module Exports', () => {
-    it('should export all utility functions', () => {
-      expect(getCssFromParentFrame).toBeDefined();
-      expect(getExternalSkillFrameCss).toBeDefined();
-      expect(getAttrStyle).toBeDefined();
-      expect(addBodyStyles).toBeDefined();
-      expect(addExternalFontLink).toBeDefined();
-      expect(addExternalSkillFrameCss).toBeDefined();
-      expect(copyStyleSheetsToChildFrame).toBeDefined();
-      expect(sendSkillsSkipLinks).toBeDefined();
-    });
-
-    it('should export functions with correct types', () => {
-      expect(typeof getCssFromParentFrame).toBe('function');
-      expect(typeof getExternalSkillFrameCss).toBe('function');
-      expect(typeof getAttrStyle).toBe('function');
-      expect(typeof addBodyStyles).toBe('function');
-      expect(typeof addExternalFontLink).toBe('function');
-      expect(typeof addExternalSkillFrameCss).toBe('function');
-      expect(typeof copyStyleSheetsToChildFrame).toBe('function');
-      expect(typeof sendSkillsSkipLinks).toBe('function');
-    });
-  });
 });

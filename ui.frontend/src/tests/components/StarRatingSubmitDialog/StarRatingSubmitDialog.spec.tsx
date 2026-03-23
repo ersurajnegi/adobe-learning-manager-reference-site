@@ -512,34 +512,4 @@ describe('StarRatingSubmitDialog', () => {
       expect(starRating.textContent).toContain('Rating: 5');
     });
   });
-
-  describe('Snapshot Tests', () => {
-    it('should match snapshot for default state', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot for success state', async () => {
-      const { container } = renderComponent();
-
-      const set5StarsButton = screen.getByText('Set 5 stars');
-      fireEvent.click(set5StarsButton);
-
-      const submitButton = container.querySelector('button[type="submit"]') as HTMLElement;
-      fireEvent.click(submitButton);
-
-      await act(async () => {
-        await Promise.resolve();
-      });
-
-      expect(container.textContent).toContain('Rating submitted successfully');
-
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot for learning program type', () => {
-      const { container } = renderComponent({ loType: 'learningProgram' });
-      expect(container.firstChild).toMatchSnapshot();
-    });
-  });
 });

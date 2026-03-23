@@ -115,29 +115,9 @@ describe('useFeedback', () => {
   });
 
   describe('Hook Initialization', () => {
-    it('should initialize without errors', () => {
-      const { result } = renderHook(() => useFeedback());
-      expect(result.current).toBeDefined();
-    });
-
     it('should initialize with widget parameter', () => {
       const { result } = renderHook(() => useFeedback(mockWidget as any));
       expect(result.current).toBeDefined();
-    });
-
-    it('should return all required properties', () => {
-      const { result } = renderHook(() => useFeedback());
-
-      expect(result.current).toHaveProperty('fetchCurrentLo');
-      expect(result.current).toHaveProperty('submitL1Feedback');
-      expect(result.current).toHaveProperty('getFilteredNotificationForFeedback');
-      expect(result.current).toHaveProperty('feedbackTrainingId');
-      expect(result.current).toHaveProperty('trainingInstanceId');
-      expect(result.current).toHaveProperty('playerLaunchTimeStamp');
-      expect(result.current).toHaveProperty('shouldLaunchFeedback');
-      expect(result.current).toHaveProperty('handleL1FeedbackLaunch');
-      expect(result.current).toHaveProperty('notificationId');
-      expect(result.current).toHaveProperty('closeFeedbackWrapper');
     });
 
     it('should initialize with empty feedbackTrainingId', () => {
@@ -167,11 +147,6 @@ describe('useFeedback', () => {
   });
 
   describe('handleL1FeedbackLaunch', () => {
-    it('should be a function', () => {
-      const { result } = renderHook(() => useFeedback());
-      expect(typeof result.current.handleL1FeedbackLaunch).toBe('function');
-    });
-
     it('should set feedbackTrainingId', () => {
       const { result } = renderHook(() => useFeedback());
 
@@ -529,11 +504,6 @@ describe('useFeedback', () => {
   });
 
   describe('closeFeedbackWrapper', () => {
-    it('should be a function', () => {
-      const { result } = renderHook(() => useFeedback());
-      expect(typeof result.current.closeFeedbackWrapper).toBe('function');
-    });
-
     it('should reset shouldLaunchFeedback to false', () => {
       const { result } = renderHook(() => useFeedback());
 
@@ -669,12 +639,6 @@ describe('useFeedback', () => {
       expect(mockGetALMConfig).toHaveBeenCalled();
       const callUrl = mockRestAdapterGet.mock.calls[0][0].url;
       expect(callUrl).toContain('https://learningmanager.adobe.com/primeapi/v2');
-    });
-  });
-
-  describe('Module Exports', () => {
-    it('should export useFeedback function', () => {
-      expect(typeof useFeedback).toBe('function');
     });
   });
 });

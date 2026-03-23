@@ -129,24 +129,6 @@ describe('useSocialLearning', () => {
   });
 
   describe('Hook Initialization', () => {
-    it('should initialize with default values', async () => {
-      mockRestAdapterGet.mockResolvedValue(mockApiResponse);
-      mockJsonApiParse.mockReturnValue(mockParsedResponse);
-
-      let result: any;
-      await act(async () => {
-        const hook = renderHook(() => useSocialLearning());
-        result = hook.result;
-        // Wait for useEffect to complete
-        await new Promise(resolve => setTimeout(resolve, 0));
-      });
-
-      expect(result.current).toHaveProperty('posts');
-      expect(result.current).toHaveProperty('showExploreBox');
-      expect(result.current).toHaveProperty('emptyView');
-      expect(result.current).toHaveProperty('fetchingData');
-    });
-
     it('should start with fetchingData as true', () => {
       const { result } = renderHook(() => useSocialLearning());
 
@@ -684,15 +666,6 @@ describe('useSocialLearning', () => {
   });
 
   describe('Return Value Structure', () => {
-    it('should return all required properties', () => {
-      const { result } = renderHook(() => useSocialLearning());
-
-      expect(result.current).toHaveProperty('posts');
-      expect(result.current).toHaveProperty('showExploreBox');
-      expect(result.current).toHaveProperty('emptyView');
-      expect(result.current).toHaveProperty('fetchingData');
-    });
-
     it('should have posts as array', () => {
       const { result } = renderHook(() => useSocialLearning());
 

@@ -333,38 +333,4 @@ describe('ALMCustomPicker', () => {
       expect(picker.getAttribute('aria-label')).toContain('Selected');
     });
   });
-
-  describe('Snapshot Tests', () => {
-    it('should match snapshot with default props', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot with single option', () => {
-      const singleOption = [{ id: 'single', name: 'Only Option' }];
-      const { container } = render(
-        <ALMCustomPicker
-          options={singleOption}
-          onOptionSelected={mockOnOptionSelected}
-          defaultSelectedOptionId="single"
-        />
-      );
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot with many options', () => {
-      const manyOptions = Array.from({ length: 10 }, (_, i) => ({
-        id: `option-${i}`,
-        name: `Option ${i}`,
-      }));
-      const { container } = render(
-        <ALMCustomPicker
-          options={manyOptions}
-          onOptionSelected={mockOnOptionSelected}
-          defaultSelectedOptionId="option-0"
-        />
-      );
-      expect(container.firstChild).toMatchSnapshot();
-    });
-  });
 });

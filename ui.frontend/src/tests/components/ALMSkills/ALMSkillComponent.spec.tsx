@@ -344,12 +344,4 @@ describe('ALMSkillComponent', () => {
       expect(container).toBeTruthy();
     });
   });
-
-  describe('Snapshot Tests', () => {
-    it('should match snapshot in view mode', async () => {
-      const { container } = await renderComponent();
-      // Component renders successfully
-      expect(container).toBeTruthy();
-    });
-  });
 });

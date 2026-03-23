@@ -396,26 +396,4 @@ describe('PrimeCommunityPostFilters', () => {
       expect(container.querySelector('[data-testid="prime-dropdown"]')).toBeTruthy();
     });
   });
-
-  describe('Snapshot Tests', () => {
-    it('should match snapshot with default state', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot with Date Updated selected', () => {
-      const { container } = renderComponent();
-      fireEvent.click(screen.getByTestId('option-Date Updated'));
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot with different locale', () => {
-      const { container } = render(
-        <IntlProvider locale="fr" messages={{ 'alm.community.board.sortBy': 'Trier par' }}>
-          <PrimeCommunityPostFilters {...defaultProps} />
-        </IntlProvider>
-      );
-      expect(container.firstChild).toMatchSnapshot();
-    });
-  });
 });

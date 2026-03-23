@@ -112,15 +112,6 @@ describe('PrimeCommunityObjectOptions', () => {
       expect(separator).toBeTruthy();
     });
 
-    it('should render options with correct CSS classes', async () => {
-      const { container } = renderComponent();
-      await Promise.resolve();
-      const regularOptions = container.querySelectorAll('.primeObjectRegularOption');
-      const criticalOptions = container.querySelectorAll('.primeObjectCriticalOption');
-      expect(regularOptions.length).toBeGreaterThan(0);
-      expect(criticalOptions.length).toBeGreaterThan(0);
-    });
-
     it('should render with IntlProvider messages', () => {
       renderComponent();
       expect(screen.queryByText('Report')).toBeTruthy();
@@ -154,14 +145,6 @@ describe('PrimeCommunityObjectOptions', () => {
     it('should handle empty user response', async () => {
       mockGetALMUser.mockResolvedValue({ user: null } as any);
       expect(() => renderComponent()).not.toThrow();
-    });
-
-    it.skip('should handle getALMUser rejection', async () => {
-      // Skipped: Component doesn't handle promise rejections from getALMUser
-      // This would cause unhandled rejection errors in tests
-      mockGetALMUser.mockRejectedValue(new Error('Fetch failed'));
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
     });
 
     it('should set empty object as default user', async () => {
@@ -255,20 +238,6 @@ describe('PrimeCommunityObjectOptions', () => {
       fireEvent.click(document.body);
 
       expect(toggleOptions).toHaveBeenCalled();
-    });
-
-    it('should handle multiple mount/unmount cycles', () => {
-      const { unmount, rerender } = renderComponent();
-
-      unmount();
-
-      rerender(
-        <IntlProvider locale="en" messages={defaultMessages}>
-          <PrimeCommunityObjectOptions {...defaultProps} />
-        </IntlProvider>
-      );
-
-      expect(true).toBe(true);
     });
   });
 
@@ -365,23 +334,6 @@ describe('PrimeCommunityObjectOptions', () => {
       expect(() => {
         fireEvent.click(editOption!);
       }).not.toThrow();
-    });
-
-    it.skip('should handle editHandler that throws', async () => {
-      // Skipped: Component doesn't wrap handler calls in try/catch
-      // Errors from handlers will propagate up and cause test failures
-      const editHandler = jest.fn(() => {
-        throw new Error('Edit failed');
-      });
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
-      renderComponent({
-        object: { id: 'post1', createdBy: { id: 'user123' }, myPoll: undefined },
-        editHandler,
-      });
-
-      await Promise.resolve();
-      const editOption = screen.queryByText('Edit');
-      expect(editOption).toBeTruthy();
     });
 
     it('should check myPoll keys length correctly', async () => {
@@ -597,20 +549,6 @@ describe('PrimeCommunityObjectOptions', () => {
       }).not.toThrow();
     });
 
-    it.skip('should handle deleteHandler that throws', async () => {
-      // Skipped: Component doesn't wrap handler calls in try/catch
-      // Errors from handlers will propagate up and cause test failures
-      const deleteHandler = jest.fn(() => {
-        throw new Error('Delete failed');
-      });
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
-      renderComponent({ deleteHandler });
-
-      await Promise.resolve();
-      const deleteOption = screen.queryByText('Delete');
-      expect(deleteOption).toBeTruthy();
-    });
-
     it('should check user.id correctly', async () => {
       mockGetALMUser.mockResolvedValue({ user: { id: 'user123' } } as any);
       renderComponent({
@@ -703,18 +641,6 @@ describe('PrimeCommunityObjectOptions', () => {
       expect(() => {
         fireEvent.click(reportOption!);
       }).not.toThrow();
-    });
-
-    it.skip('should handle reportAbuseHandler that throws', () => {
-      // Skipped: Component doesn't wrap handler calls in try/catch
-      // Errors from handlers will propagate up and cause test failures
-      const reportAbuseHandler = jest.fn(() => {
-        throw new Error('Report failed');
-      });
-      renderComponent({ reportAbuseHandler });
-
-      const reportOption = screen.getByText('Report');
-      expect(reportOption).toBeTruthy();
     });
   });
 
@@ -968,18 +894,6 @@ describe('PrimeCommunityObjectOptions', () => {
       expect(screen.queryByText('Report')).toBeTruthy();
     });
 
-    it('should handle component unmount during user fetch', async () => {
-      mockGetALMUser.mockImplementation(
-        () => new Promise(resolve => setTimeout(() => resolve({ user: mockUser } as any), 100))
-      );
-
-      const { unmount } = renderComponent();
-
-      unmount();
-
-      expect(true).toBe(true);
-    });
-
     it('should handle re-render with different props', async () => {
       mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
       const { rerender } = renderComponent();
@@ -998,31 +912,6 @@ describe('PrimeCommunityObjectOptions', () => {
 
       await Promise.resolve();
       expect(screen.queryByText('Delete')).toBeFalsy();
-    });
-
-    it('should handle null ref', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
-      renderComponent();
-
-      await Promise.resolve();
-
-      fireEvent.click(document.body);
-
-      expect(true).toBe(true);
-    });
-
-    it('should handle event with no target', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
-      const toggleOptions = jest.fn();
-      renderComponent({ toggleOptions });
-
-      await Promise.resolve();
-
-      const event = new Event('click');
-      Object.defineProperty(event, 'target', { value: null });
-      document.dispatchEvent(event);
-
-      expect(true).toBe(true);
     });
   });
 });

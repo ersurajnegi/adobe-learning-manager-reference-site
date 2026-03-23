@@ -925,20 +925,6 @@ describe('PrimeCommunityReply', () => {
       expect(() => fireEvent.click(saveButton)).not.toThrow();
     });
 
-    it.skip('should handle vote function rejections', async () => {
-      mockVoteReply.mockRejectedValueOnce(new Error('Vote failed'));
-      renderComponent();
-
-      const upvoteButton = screen.getByTestId('upvote-button');
-
-      await expect(async () => {
-        await act(async () => {
-          fireEvent.click(upvoteButton);
-          await Promise.resolve();
-        });
-      }).not.toThrow();
-    });
-
     it('should handle malformed reply object', () => {
       const malformedReply = { id: 'reply123' } as any;
       expect(() => renderComponent({ reply: malformedReply })).not.toThrow();

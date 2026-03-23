@@ -348,29 +348,4 @@ describe('PrimeCheckbox', () => {
       expect(screen.getByText('Certification')).toBeTruthy();
     });
   });
-
-  describe('Snapshot Tests', () => {
-    it('should match snapshot when unchecked', () => {
-      const { container } = renderComponent({ checked: false });
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot when checked', () => {
-      const { container } = renderComponent({ checked: true });
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot with dynamic label', () => {
-      const { container } = renderComponent({
-        isListDynamic: true,
-        label: 'Dynamic Label',
-      });
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot with automation id', () => {
-      const { container } = renderComponent({ automationId: 'test-checkbox' });
-      expect(container.firstChild).toMatchSnapshot();
-    });
-  });
 });

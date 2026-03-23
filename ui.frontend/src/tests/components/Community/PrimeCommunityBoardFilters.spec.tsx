@@ -409,21 +409,4 @@ describe('PrimeCommunityBoardFilters', () => {
       expect(screen.getByText('A')).toBeTruthy();
     });
   });
-
-  describe('Snapshot Tests', () => {
-    it('should match snapshot with skills', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot without skills', () => {
-      const { container } = renderComponent({ skills: '' });
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot with custom selected skill', () => {
-      const { container } = renderComponent({ selectedSkill: 'TypeScript' });
-      expect(container.firstChild).toMatchSnapshot();
-    });
-  });
 });

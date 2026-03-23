@@ -940,23 +940,6 @@ describe('PrimeCommunityPosts', () => {
   });
 
   describe('Error Handling', () => {
-    it.skip('should handle getALMUser failure', async () => {
-      mockGetALMUser.mockRejectedValueOnce(new Error('User fetch failed'));
-      expect(() => renderComponent()).not.toThrow();
-    });
-
-    it.skip('should handle fetchBoardModerators failure', async () => {
-      mockFetchBoardModerators.mockRejectedValueOnce(new Error('Moderators fetch failed'));
-      expect(() => renderComponent()).not.toThrow();
-    });
-
-    it.skip('should handle fetchPosts failure', async () => {
-      mockFetchPosts.mockRejectedValueOnce(new Error('Posts fetch failed'));
-      renderComponent({ board: mockPublicBoard });
-
-      await act(async () => {
-        await Promise.resolve();
-      });
       const addPostButton = screen.getByTestId('add-post-button');
 
       await expect(async () => {
@@ -982,9 +965,5 @@ describe('PrimeCommunityPosts', () => {
       expect(screen.queryByTestId('add-post')).toBeFalsy();
     });
 
-    it.skip('should handle undefined moderators userList', async () => {
-      mockFetchBoardModerators.mockResolvedValueOnce({});
-      expect(() => renderComponent()).not.toThrow();
-    });
   });
 });

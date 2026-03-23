@@ -1193,34 +1193,6 @@ describe('global.ts utility functions', () => {
   });
 
   describe('getSelectedOptionsForMobile', () => {
-    it.skip('should return skill name object from query params (JSDOM URLSearchParams limitation)', () => {
-      // Note: This test is skipped due to JSDOM's URLSearchParams not parsing encoded commas correctly
-      delete (mockWindow as any).location;
-      mockWindow.location = {
-        href: 'https://test.adobe.com/learner?skillName=skill1,skill2',
-        pathname: '/learner',
-        search: '?skillName=skill1%2Cskill2',
-        hash: '#/catalog',
-        origin: 'https://test.adobe.com',
-      };
-      const result = getSelectedOptionsForMobile(FILTER.SKILL_NAME);
-      expect(result).toEqual({ skill1: true, skill2: true });
-    });
-
-    it.skip('should return tag name object from query params (JSDOM URLSearchParams limitation)', () => {
-      // Note: This test is skipped due to JSDOM's URLSearchParams not parsing encoded commas correctly
-      delete (mockWindow as any).location;
-      mockWindow.location = {
-        href: 'https://test.adobe.com/learner?tagName=tag1,tag2',
-        pathname: '/learner',
-        search: '?tagName=tag1%2Ctag2',
-        hash: '#/catalog',
-        origin: 'https://test.adobe.com',
-      };
-      const result = getSelectedOptionsForMobile(FILTER.TAG_NAME);
-      expect(result).toEqual({ tag1: true, tag2: true });
-    });
-
     it('should return catalogs map from CSV in query params', () => {
       // Use Object.defineProperty to set location properly
       delete (window as any).location;

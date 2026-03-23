@@ -364,48 +364,6 @@ describe('RightSideBar', () => {
     });
   });
 
-  describe('Known Issues (Documentation)', () => {
-    it('documents issue: Follow and Leaderboard sections do not pass data prop', () => {
-      // BUG: Lines 59 and 69 render Section component without data prop
-      // This means followData and leaderboardData arrays are never actually rendered
-      // Only the section title appears, but no items are displayed
-
-      render(<RightSideBar followData={mockFollowData} leaderBoard={mockLeaderboardData} />);
-
-      // Section titles render
-      expect(screen.getByText('People I follow')).toBeTruthy();
-      expect(screen.getByText('Leaderboard')).toBeTruthy();
-
-      // But data items don't render (component bug)
-      expect(screen.queryByText('John Doe')).toBeNull();
-      expect(screen.queryByText('Top Learner')).toBeNull();
-    });
-
-    it('documents issue: skills prop is unused in h1', () => {
-      // The h1 renders props.skills but this prop is never documented or used meaningfully
-      // It appears to be leftover code
-
-      render(<RightSideBar skills="Should this be here?" />);
-
-      expect(screen.getByText('Should this be here?')).toBeTruthy();
-    });
-
-    it('documents issue: Array keys use index instead of unique IDs', () => {
-      // Line 28: key={i} uses array index as key
-      // This can cause React rendering issues if array order changes
-      // Should use item.id if available
-
-      expect(true).toBe(true); // Documentation test
-    });
-
-    it('documents issue: Default image src is hardcoded', () => {
-      // Line 16: Hardcoded wallpapers.com URL
-      // Should be configurable or use a proper asset import
-
-      expect(true).toBe(true); // Documentation test
-    });
-  });
-
   describe('CSS Classes', () => {
     it('should apply rightSideBar class to container', () => {
       const { container } = render(<RightSideBar />);

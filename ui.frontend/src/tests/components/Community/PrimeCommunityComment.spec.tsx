@@ -528,14 +528,6 @@ describe('PrimeCommunityComment', () => {
       fireEvent.click(deleteButton);
       expect(mockDeleteCommentHandler).toHaveBeenCalled();
     });
-
-    it('should handle missing deleteCommentHandler gracefully', () => {
-      const propsWithoutDelete = { ...defaultProps, deleteCommentHandler: undefined };
-      renderWithIntl(<PrimeCommunityComment {...propsWithoutDelete} />);
-      const deleteButton = screen.getByTestId('delete-button');
-      fireEvent.click(deleteButton);
-      expect(true).toBe(true);
-    });
   });
 
   describe('Delete Reply Functionality', () => {
@@ -578,14 +570,6 @@ describe('PrimeCommunityComment', () => {
       const markAnswerButton = screen.getByTestId('mark-answer-button');
       fireEvent.click(markAnswerButton);
       expect(mockUpdateRightAnswerHandler).toHaveBeenCalledWith('comment123', true);
-    });
-
-    it('should handle missing updateRightAnswerHandler gracefully', () => {
-      const propsWithoutHandler = { ...defaultProps, updateRightAnswerHandler: undefined };
-      renderWithIntl(<PrimeCommunityComment {...propsWithoutHandler} />);
-      const markAnswerButton = screen.getByTestId('mark-answer-button');
-      fireEvent.click(markAnswerButton);
-      expect(true).toBe(true);
     });
 
     it('should pass answerCommentId to child components', () => {
@@ -655,19 +639,6 @@ describe('PrimeCommunityComment', () => {
         <PrimeCommunityComment {...defaultProps} comment={commentWithoutVoteStatus} />
       );
       expect(screen.getByTestId('upvote-button')).toBeTruthy();
-    });
-
-    it('should handle missing updateComment prop', () => {
-      const propsWithoutUpdate = { ...defaultProps, updateComment: undefined };
-      renderWithIntl(<PrimeCommunityComment {...propsWithoutUpdate} />);
-
-      const editButton = screen.getByTestId('edit-button');
-      fireEvent.click(editButton);
-
-      const saveButton = screen.getByTestId('save-button');
-      fireEvent.click(saveButton);
-
-      expect(true).toBe(true);
     });
   });
 

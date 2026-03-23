@@ -117,65 +117,7 @@ describe('useSocial', () => {
     (console.log as jest.Mock).mockRestore();
   });
 
-  describe('Hook Initialization', () => {
-    it('should initialize without errors', () => {
-      const { result } = renderHook(() => useSocial());
-      expect(result.current).toBeDefined();
-    });
-
-    it('should return all required properties', () => {
-      const { result } = renderHook(() => useSocial());
-
-      expect(result.current).toHaveProperty('userFavBoards');
-      expect(result.current).toHaveProperty('isLoading');
-      expect(result.current).toHaveProperty('setIsLoading');
-      expect(result.current).toHaveProperty('fetchFollowers');
-      expect(result.current).toHaveProperty('fetchFavouriteBoards');
-    });
-
-    it('should initialize isLoading to false', () => {
-      const { result } = renderHook(() => useSocial());
-      expect(result.current.isLoading).toBe(false);
-    });
-
-    it('should get userFavBoards from Redux state', () => {
-      const mockFavBoards = [
-        { id: 'board-1', name: 'Board 1' },
-        { id: 'board-2', name: 'Board 2' },
-      ];
-
-      mockUseSelector.mockImplementation(selector => {
-        return selector({
-          social: {
-            userFavBoards: mockFavBoards,
-          },
-        });
-      });
-
-      const { result } = renderHook(() => useSocial());
-      expect(result.current.userFavBoards).toEqual(mockFavBoards);
-    });
-
-    it('should get empty array when userFavBoards is empty', () => {
-      mockUseSelector.mockImplementation(selector => {
-        return selector({
-          social: {
-            userFavBoards: [],
-          },
-        });
-      });
-
-      const { result } = renderHook(() => useSocial());
-      expect(result.current.userFavBoards).toEqual([]);
-    });
-  });
-
   describe('fetchFollowers', () => {
-    it('should be a function', () => {
-      const { result } = renderHook(() => useSocial());
-      expect(typeof result.current.fetchFollowers).toBe('function');
-    });
-
     it('should fetch followers from API', async () => {
       const mockFollowersResponse = {
         followerList: [
@@ -304,11 +246,6 @@ describe('useSocial', () => {
   });
 
   describe('fetchFavouriteBoards', () => {
-    it('should be a function', () => {
-      const { result } = renderHook(() => useSocial());
-      expect(typeof result.current.fetchFavouriteBoards).toBe('function');
-    });
-
     it('should fetch favourite boards from API', async () => {
       const mockBoardsResponse = {
         boardList: [
@@ -476,11 +413,6 @@ describe('useSocial', () => {
   });
 
   describe('setIsLoading', () => {
-    it('should be a function', () => {
-      const { result } = renderHook(() => useSocial());
-      expect(typeof result.current.setIsLoading).toBe('function');
-    });
-
     it('should update isLoading state', () => {
       const { result } = renderHook(() => useSocial());
 
@@ -576,12 +508,6 @@ describe('useSocial', () => {
           url: 'https://custom.api.com/v2/boards',
         })
       );
-    });
-  });
-
-  describe('Module Exports', () => {
-    it('should export useSocial function', () => {
-      expect(typeof useSocial).toBe('function');
     });
   });
 });

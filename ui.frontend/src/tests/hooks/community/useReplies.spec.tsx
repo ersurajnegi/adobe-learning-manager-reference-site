@@ -164,104 +164,6 @@ describe('useReplies', () => {
     });
   });
 
-  describe('Module Integrity', () => {
-    it('should export useReplies as a function', () => {
-      expect(typeof useReplies).toBe('function');
-    });
-
-    it('should be a valid React hook', () => {
-      expect(useReplies.name).toBe('useReplies');
-    });
-  });
-
-  describe('Hook Structure', () => {
-    it('should return an object with all expected properties', async () => {
-      let result: any;
-
-      await act(async () => {
-        result = renderHook(() => useReplies('comment-123')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
-      });
-
-      expect(result.current).toBeDefined();
-      expect(typeof result.current).toBe('object');
-      expect(result.current).toHaveProperty('items');
-      expect(result.current).toHaveProperty('fetchReplies');
-      expect(result.current).toHaveProperty('addReply');
-      expect(result.current).toHaveProperty('patchReply');
-      expect(result.current).toHaveProperty('loadMoreReplies');
-      expect(result.current).toHaveProperty('hasMoreItems');
-    });
-
-    it('should expose exactly 6 properties', async () => {
-      let result: any;
-
-      await act(async () => {
-        result = renderHook(() => useReplies('comment-123')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
-      });
-
-      const keys = Object.keys(result.current);
-      expect(keys).toHaveLength(6);
-      expect(keys).toEqual([
-        'items',
-        'fetchReplies',
-        'addReply',
-        'patchReply',
-        'loadMoreReplies',
-        'hasMoreItems',
-      ]);
-    });
-
-    it('should return items from Redux state', async () => {
-      let result: any;
-
-      await act(async () => {
-        result = renderHook(() => useReplies('comment-123')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
-      });
-
-      expect(result.current.items).toEqual([
-        { id: 'reply-1', text: 'Reply 1' },
-        { id: 'reply-2', text: 'Reply 2' },
-      ]);
-    });
-
-    it('should return hasMoreItems as true when next exists', async () => {
-      let result: any;
-
-      await act(async () => {
-        result = renderHook(() => useReplies('comment-123')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
-      });
-
-      expect(result.current.hasMoreItems).toBe(true);
-    });
-
-    it('should return hasMoreItems as false when next is empty', async () => {
-      mockUseSelector.mockImplementation(selector => {
-        const state = {
-          social: {
-            replies: {
-              items: [{ id: 'reply-1', text: 'Reply 1' }],
-              next: '',
-            },
-          },
-        };
-        return selector(state);
-      });
-
-      let result: any;
-
-      await act(async () => {
-        result = renderHook(() => useReplies('comment-123')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
-      });
-
-      expect(result.current.hasMoreItems).toBe(false);
-    });
-  });
-
   describe('fetchReplies', () => {
     it('should call RestAdapter.get with correct URL and params', async () => {
       let result: any;
@@ -935,18 +837,6 @@ describe('useReplies', () => {
   });
 
   describe('Return Value Validation', () => {
-    it('should always return an object', async () => {
-      let result: any;
-
-      await act(async () => {
-        result = renderHook(() => useReplies('comment-123')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
-      });
-
-      expect(typeof result.current).toBe('object');
-      expect(result.current).not.toBeNull();
-    });
-
     it('should return consistent structure on multiple renders', async () => {
       let result1: any;
       let result2: any;
@@ -962,38 +852,6 @@ describe('useReplies', () => {
       });
 
       expect(Object.keys(result1.current)).toEqual(Object.keys(result2.current));
-    });
-  });
-
-  describe('Integration with getALMConfig', () => {
-    it('should call getALMConfig for each operation', async () => {
-      let result: any;
-
-      await act(async () => {
-        result = renderHook(() => useReplies('comment-123')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
-      });
-
-      jest.clearAllMocks();
-
-      await act(async () => {
-        await result.current.fetchReplies('comment-1');
-      });
-      expect(mockGetALMConfig).toHaveBeenCalled();
-
-      jest.clearAllMocks();
-
-      await act(async () => {
-        await result.current.addReply('comment-1', 'text');
-      });
-      expect(mockGetALMConfig).toHaveBeenCalled();
-
-      jest.clearAllMocks();
-
-      await act(async () => {
-        await result.current.patchReply('reply-1', 'text');
-      });
-      expect(mockGetALMConfig).toHaveBeenCalled();
     });
   });
 

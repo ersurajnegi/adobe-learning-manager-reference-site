@@ -188,26 +188,6 @@ describe('usePrimeStrip', () => {
   });
 
   describe('Hook Initialization', () => {
-    it('should initialize without errors', () => {
-      const { result } = renderHook(() => usePrimeStrip(mockWidget as any, mockAccount as any));
-
-      expect(result.current).toBeDefined();
-    });
-
-    it('should return all required properties', () => {
-      const { result } = renderHook(() => usePrimeStrip(mockWidget as any, mockAccount as any));
-
-      expect(result.current).toHaveProperty('fetchMore');
-      expect(result.current).toHaveProperty('hasMoreResults');
-      expect(result.current).toHaveProperty('addBookmarkHandler');
-      expect(result.current).toHaveProperty('removeBookmarkHandler');
-      expect(result.current).toHaveProperty('removeItemFromList');
-      expect(result.current).toHaveProperty('blockLORecommendationHandler');
-      expect(result.current).toHaveProperty('unblockLORecommendationHandler');
-      expect(result.current).toHaveProperty('enrollmentHandler');
-      expect(result.current).toHaveProperty('updateLearningObject');
-    });
-
     it('should initialize with empty items array', () => {
       const { result } = renderHook(() => usePrimeStrip(mockWidget as any, mockAccount as any));
 
@@ -980,12 +960,6 @@ describe('usePrimeStrip', () => {
       });
 
       expect(result.current.items).toHaveLength(2); // Only non-default catalogs
-    });
-  });
-
-  describe('Module Exports', () => {
-    it('should export usePrimeStrip function', () => {
-      expect(typeof usePrimeStrip).toBe('function');
     });
   });
 

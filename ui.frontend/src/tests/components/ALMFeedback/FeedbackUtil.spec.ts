@@ -419,20 +419,6 @@ describe('FeedbackUtil', () => {
     });
 
     describe('Return Value Structure', () => {
-      it('should return array of PrimeFeedbackQuestion objects', () => {
-        const userAnswers = { q1: '8' };
-        const result = getPrimeFeedbackAnswer(userAnswers, mockQuestions, 'en-US');
-
-        expect(Array.isArray(result)).toBe(true);
-        result.forEach(item => {
-          expect(item).toHaveProperty('questionId');
-          expect(item).toHaveProperty('mandatory');
-          expect(item).toHaveProperty('questionType');
-          expect(item).toHaveProperty('answer');
-          expect(item).toHaveProperty('userResponseLocale');
-        });
-      });
-
       it('should maintain order of questions', () => {
         const userAnswers = { q1: 'a', q2: 'b', q3: 'c' };
         const result = getPrimeFeedbackAnswer(userAnswers, mockQuestions, 'en-US');

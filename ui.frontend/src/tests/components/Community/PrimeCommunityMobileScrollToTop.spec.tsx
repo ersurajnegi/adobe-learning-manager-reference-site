@@ -273,18 +273,4 @@ describe('PrimeCommunityMobileScrollToTop', () => {
       expect(scrollToSpy).toHaveBeenCalledWith(0, 0);
     });
   });
-
-  describe('Snapshot Tests', () => {
-    it('should match snapshot', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should have consistent structure', () => {
-      const { container: container1 } = renderComponent();
-      const { container: container2 } = renderComponent();
-
-      expect(container1.innerHTML).toBe(container2.innerHTML);
-    });
-  });
 });

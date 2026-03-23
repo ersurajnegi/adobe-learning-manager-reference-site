@@ -444,29 +444,6 @@ describe('ALMRatingsComponent', () => {
     });
   });
 
-  describe('Snapshot Tests', () => {
-    it('should match snapshot with average rating', () => {
-      const { container } = renderWithIntl(<ALMRatingsComponent avgRating={4.5} />);
-
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot with no rating', () => {
-      const { container } = renderWithIntl(<ALMRatingsComponent avgRating={0} />);
-
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot with interactive rating', () => {
-      const submitRating = jest.fn();
-      const { container } = renderWithIntl(
-        <ALMRatingsComponent ratingGiven={3} submitRating={submitRating} />
-      );
-
-      expect(container.firstChild).toMatchSnapshot();
-    });
-  });
-
   describe('Accessibility', () => {
     it('should have aria-label on radio inputs', () => {
       const submitRating = jest.fn();

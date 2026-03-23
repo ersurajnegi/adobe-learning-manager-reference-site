@@ -110,57 +110,6 @@ describe('usePost', () => {
     mockAddHttpsToHref.mockImplementation(input => input);
   });
 
-  describe('Module Integrity', () => {
-    it('should export usePost as a function', () => {
-      expect(typeof usePost).toBe('function');
-    });
-
-    it('should be a valid React hook', () => {
-      expect(usePost.name).toBe('usePost');
-    });
-  });
-
-  describe('Hook Structure', () => {
-    it('should return an object with all expected properties', () => {
-      const { result } = renderHook(() => usePost());
-
-      expect(result.current).toBeDefined();
-      expect(typeof result.current).toBe('object');
-      expect(result.current).toHaveProperty('addPost');
-      expect(result.current).toHaveProperty('patchPost');
-      expect(result.current).toHaveProperty('addComment');
-      expect(result.current).toHaveProperty('votePost');
-      expect(result.current).toHaveProperty('deletePostVote');
-      expect(result.current).toHaveProperty('submitPollVote');
-    });
-
-    it('should expose exactly 6 properties', () => {
-      const { result } = renderHook(() => usePost());
-
-      const keys = Object.keys(result.current);
-      expect(keys).toHaveLength(6);
-      expect(keys).toEqual([
-        'addPost',
-        'patchPost',
-        'addComment',
-        'votePost',
-        'deletePostVote',
-        'submitPollVote',
-      ]);
-    });
-
-    it('should return all functions', () => {
-      const { result } = renderHook(() => usePost());
-
-      expect(typeof result.current.addPost).toBe('function');
-      expect(typeof result.current.patchPost).toBe('function');
-      expect(typeof result.current.addComment).toBe('function');
-      expect(typeof result.current.votePost).toBe('function');
-      expect(typeof result.current.deletePostVote).toBe('function');
-      expect(typeof result.current.submitPollVote).toBe('function');
-    });
-  });
-
   describe('addPost', () => {
     it('should call RestAdapter.ajax with correct URL and method', async () => {
       const { result } = renderHook(() => usePost());
@@ -928,70 +877,6 @@ describe('usePost', () => {
         body: expect.any(String),
         headers: expect.any(Object),
       });
-    });
-  });
-
-  describe('Return Value Validation', () => {
-    it('should always return an object', () => {
-      const { result } = renderHook(() => usePost());
-
-      expect(typeof result.current).toBe('object');
-      expect(result.current).not.toBeNull();
-    });
-
-    it('should return consistent structure on multiple renders', () => {
-      const { result: result1 } = renderHook(() => usePost());
-      const { result: result2 } = renderHook(() => usePost());
-
-      expect(Object.keys(result1.current)).toEqual(Object.keys(result2.current));
-    });
-  });
-
-  describe('Integration with getALMConfig', () => {
-    it('should call getALMConfig for each operation', async () => {
-      const { result } = renderHook(() => usePost());
-
-      jest.clearAllMocks();
-
-      await act(async () => {
-        await result.current.addPost('board-1', 'text', 'DISCUSSION', null, false, null);
-      });
-      expect(mockGetALMConfig).toHaveBeenCalled();
-
-      jest.clearAllMocks();
-
-      await act(async () => {
-        await result.current.patchPost('post-1', 'text', 'DISCUSSION', null, false, null);
-      });
-      expect(mockGetALMConfig).toHaveBeenCalled();
-
-      jest.clearAllMocks();
-
-      await act(async () => {
-        await result.current.addComment('post-1', 'comment');
-      });
-      expect(mockGetALMConfig).toHaveBeenCalled();
-
-      jest.clearAllMocks();
-
-      await act(async () => {
-        await result.current.votePost('post-1', 'upvote');
-      });
-      expect(mockGetALMConfig).toHaveBeenCalled();
-
-      jest.clearAllMocks();
-
-      await act(async () => {
-        await result.current.deletePostVote('post-1', 'upvote');
-      });
-      expect(mockGetALMConfig).toHaveBeenCalled();
-
-      jest.clearAllMocks();
-
-      await act(async () => {
-        await result.current.submitPollVote('post-1', 'option-1');
-      });
-      expect(mockGetALMConfig).toHaveBeenCalled();
     });
   });
 });

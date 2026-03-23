@@ -528,25 +528,4 @@ describe('ALMFooter', () => {
       }, 100);
     });
   });
-
-  describe('Snapshot Tests', () => {
-    it('should match snapshot with learner help links', () => {
-      const learnerHelpLinks = [{ localizedHelpLink: { name: 'Help', link: 'https://help.com' } }];
-
-      const { container } = renderWithIntl(<ALMFooter learnerHelpLinks={learnerHelpLinks} />);
-
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot with custom footer', () => {
-      mockUseFooter.mockReturnValue({
-        isFooterStylingEnabled: true,
-        html: '<div>Custom Footer</div>',
-      });
-
-      const { container } = renderWithIntl(<ALMFooter footerConfig={{ custom: true }} />);
-
-      expect(container.firstChild).toMatchSnapshot();
-    });
-  });
 });

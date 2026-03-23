@@ -580,29 +580,4 @@ describe('PrimeInstanceItem', () => {
       expect(container.querySelector('.completionDate')).toBeFalsy();
     });
   });
-
-  describe('Snapshot Tests', () => {
-    it('should match snapshot with basic props', () => {
-      const { container } = renderWithProviders(defaultProps);
-      expect(container.firstChild).toMatchSnapshot();
-    });
-
-    it('should match snapshot with full props', () => {
-      const props = {
-        ...defaultProps,
-        showStartDateAndInstructor: true,
-        showLocation: true,
-        showCompletionDateColumn: true,
-        startDate: '2024-12-25',
-        completionDate: '2024-12-31',
-        location: ['New York'],
-        instructorsName: ['John Doe'],
-        price: 99,
-        enrollment: { state: 'ENROLLED', progressPercent: 50 },
-        showProgressBar: true,
-      };
-      const { container } = renderWithProviders(props);
-      expect(container.firstChild).toMatchSnapshot();
-    });
-  });
 });

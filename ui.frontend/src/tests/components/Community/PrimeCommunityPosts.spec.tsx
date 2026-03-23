@@ -940,16 +940,6 @@ describe('PrimeCommunityPosts', () => {
   });
 
   describe('Error Handling', () => {
-      const addPostButton = screen.getByTestId('add-post-button');
-
-      await expect(async () => {
-        await act(async () => {
-          fireEvent.click(addPostButton);
-          await Promise.resolve();
-        });
-      }).not.toThrow();
-    });
-
     it('should handle missing board.id', () => {
       const boardWithoutId = { visibility: 'PRIVATE' };
       expect(() => renderComponent({ board: boardWithoutId })).not.toThrow();

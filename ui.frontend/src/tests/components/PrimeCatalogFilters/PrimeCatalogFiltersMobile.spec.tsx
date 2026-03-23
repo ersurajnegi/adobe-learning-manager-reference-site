@@ -14,7 +14,8 @@ governing permissions and limitations under the License.
 */
 
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
+import { waitFor } from '@testing-library/dom';
 import '@testing-library/jest-dom/extend-expect';
 import PrimeCatalogFiltersMobile from '@components/Catalog/PrimeCatalogFilters/PrimeCatalogFiltersMobile';
 import { withProviders } from '../../common/hoc';
@@ -168,6 +169,7 @@ describe('PrimeCatalogFiltersMobile', () => {
     updatePriceRangeFilter: jest.fn(),
     selectedFilters: [],
     resetFilters: jest.fn(),
+    getSelectedFilters: jest.fn(),
   };
 
   beforeEach(() => {
@@ -175,6 +177,51 @@ describe('PrimeCatalogFiltersMobile', () => {
     mockDeviceContext.isMobile = false;
     mockDeviceContext.isTablet = false;
     mockDeviceContext.isDesktop = true;
+
+    // resetMocks:true resets implementations — restore them each test
+    mockPropsBasic.updateShowFilterLists.mockImplementation((type: string) => ({
+      type: 'UPDATE_SHOW_FILTER_LISTS',
+      payload: type,
+    }));
+    mockPropsBasic.renderPriceRangeFilter.mockImplementation(
+      () => <div data-testid="price-range-filter">Price Range</div>
+    );
+    mockPropsBasic.showClearFiltersButton.mockImplementation(
+      () => <button data-testid="clear-filters-btn">Clear</button>
+    );
+    mockPropsBasic.clearFilterSearch.mockResolvedValue(undefined);
+    mockPropsBasic.getSelectedFilters.mockImplementation((fs: any) => {
+      if (!fs) return [];
+      const result: any[] = [];
+      Object.keys(fs).forEach((key: string) => {
+        const filter = fs[key];
+        if (!filter || !filter.list) return;
+        // Handle price range specially
+        if (key === FILTER.PRICE_RANGE) {
+          const start = filter.list?.[0]?.value || 0;
+          const end = filter.list?.[1]?.value || 0;
+          if (start || end) {
+            result.push({ filterType: key, label: `${start}-${end}`, checked: true });
+          }
+          return;
+        }
+        // Handle catalogs: only include items with truthy labels
+        if (key === FILTER.CATALOGS) {
+          filter.list.forEach((item: any) => {
+            if (item && item.checked && item.label) {
+              result.push({ filterType: key, label: item.label, checked: true });
+            }
+          });
+          return;
+        }
+        filter.list.forEach((item: any) => {
+          if (item && item.checked) {
+            result.push({ filterType: key, label: item.label, checked: true });
+          }
+        });
+      });
+      return result;
+    });
   });
 
   afterEach(() => {
@@ -187,10 +234,10 @@ describe('PrimeCatalogFiltersMobile', () => {
       const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, mockPropsBasic);
       renderWithIntl(WrappedComponent);
 
-      expect(screen.getByTestId('alm-dialog')).toBeInTheDocument();
-      expect(screen.getByTestId('alm-dialog-header')).toBeInTheDocument();
-      expect(screen.getByTestId('alm-dialog-content')).toBeInTheDocument();
-      expect(screen.getByTestId('alm-dialog-footer')).toBeInTheDocument();
+      expect(screen.getByTestId('alm-dialog')).toHaveAttribute('id', 'alm-filters-dialog');
+      expect(screen.getByTestId('alm-dialog-header').children.length).toBeGreaterThan(0);
+      expect(screen.getByTestId('alm-dialog-content').children.length).toBeGreaterThan(0);
+      expect(screen.getByTestId('alm-dialog-footer').children.length).toBeGreaterThan(0);
     });
 
     it('should render with mobile-specific height (80%) when isMobile is true', () => {
@@ -223,7 +270,7 @@ describe('PrimeCatalogFiltersMobile', () => {
       renderWithIntl(WrappedComponent);
 
       const header = screen.getByTestId('alm-dialog-header');
-      expect(header).toBeInTheDocument();
+      expect(header).toHaveTextContent('alm.catalog.filters');
 
       // Verify GetTranslation was called with the filters title
       expect(mockGetTranslation).toHaveBeenCalledWith('alm.catalog.filters');
@@ -235,8 +282,7 @@ describe('PrimeCatalogFiltersMobile', () => {
       const { rerender } = renderWithIntl(WrappedComponent);
 
       let dialog = screen.getByTestId('alm-dialog');
-      expect(dialog).toBeInTheDocument();
-      // Note: borderRadius is a Dialog component prop, not a DOM attribute
+      expect(dialog).toHaveAttribute('data-borderradius', 'top');
 
       mockDeviceContext.isMobile = false;
       mockDeviceContext.isTablet = true;
@@ -248,7 +294,7 @@ describe('PrimeCatalogFiltersMobile', () => {
       );
 
       dialog = screen.getByTestId('alm-dialog');
-      expect(dialog).toBeInTheDocument();
+      expect(dialog).toHaveAttribute('data-borderradius', 'all');
     });
 
     it('should enable overlay close and sticky position', () => {
@@ -256,8 +302,8 @@ describe('PrimeCatalogFiltersMobile', () => {
       renderWithIntl(WrappedComponent);
 
       const dialog = screen.getByTestId('alm-dialog');
-      expect(dialog).toBeInTheDocument();
-      // Note: overlayClose and stickyPosition are Dialog component props, not DOM attributes
+      expect(dialog).toHaveAttribute('data-overlayclose', 'true');
+      expect(dialog).toHaveAttribute('data-stickyposition', 'true');
     });
   });
 
@@ -329,8 +375,8 @@ describe('PrimeCatalogFiltersMobile', () => {
       const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, mockPropsBasic);
       renderWithIntl(WrappedComponent);
 
-      // Selected filter (loTypes) should have ChevronRight
-      expect(screen.getByTestId('chevron-right')).toBeInTheDocument();
+      // Selected filter (loTypes) should have ChevronRight rendered as ">"
+      expect(screen.getByTestId('chevron-right')).toHaveTextContent('>');
     });
 
     it('should show no results message for skill/tag filters with empty list', () => {
@@ -414,7 +460,10 @@ describe('PrimeCatalogFiltersMobile', () => {
       const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, mockPropsBasic);
       renderWithIntl(WrappedComponent);
 
-      expect(screen.getByTestId('prime-catalog-filter-list-item')).toBeInTheDocument();
+      expect(screen.getByTestId('prime-catalog-filter-list-item')).toHaveAttribute(
+        'data-filter-type',
+        'loTypes'
+      );
     });
 
     it('should render price range filter when price filter is selected', () => {
@@ -467,7 +516,9 @@ describe('PrimeCatalogFiltersMobile', () => {
       const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, mockPropsBasic);
       renderWithIntl(WrappedComponent);
 
-      expect(screen.getByTestId('prime-selected-filters-list')).toBeInTheDocument();
+      // Verify PrimeSelectedFiltersList is rendered inside the dialog header
+      const header = screen.getByTestId('alm-dialog-header');
+      expect(header.querySelector('[data-testid="prime-selected-filters-list"]')).not.toBeNull();
     });
 
     it('should build selectedFiltersForDialog from filterState', () => {
@@ -620,8 +671,8 @@ describe('PrimeCatalogFiltersMobile', () => {
       const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, mockPropsBasic);
       renderWithIntl(WrappedComponent);
 
-      expect(screen.getByText('Cancel')).toBeInTheDocument();
-      expect(screen.getByText('Apply')).toBeInTheDocument();
+      expect(screen.getByText('Cancel')).toHaveTextContent('Cancel');
+      expect(screen.getByText('Apply')).toHaveTextContent('Apply');
     });
 
     it('should call cancelButtonAction when Cancel is clicked', () => {
@@ -651,7 +702,10 @@ describe('PrimeCatalogFiltersMobile', () => {
       const cancelButton = screen.getByText('Cancel');
       fireEvent.click(cancelButton);
 
-      expect(mockPropsBasic.resetFilters).toHaveBeenCalledWith([]);
+      // initialFilters is set from getSelectedFilters(filterState) on mount
+      expect(mockPropsBasic.resetFilters).toHaveBeenCalledWith(
+        mockPropsBasic.getSelectedFilters(mockFilterState)
+      );
     });
 
     it('should close dialog on Cancel', () => {
@@ -661,7 +715,7 @@ describe('PrimeCatalogFiltersMobile', () => {
       const cancelButton = screen.getByText('Cancel');
       fireEvent.click(cancelButton);
 
-      expect(mockDialogContext.closeDialog).toHaveBeenCalledWith('test-dialog-id');
+      expect(mockDialogContext.closeDialog).toHaveBeenCalledWith('alm-filters-dialog');
     });
 
     it('should call updateFilterList on Apply', () => {
@@ -681,22 +735,16 @@ describe('PrimeCatalogFiltersMobile', () => {
       const applyButton = screen.getByText('Apply');
       fireEvent.click(applyButton);
 
-      expect(mockDialogContext.closeDialog).toHaveBeenCalledWith('test-dialog-id');
+      expect(mockDialogContext.closeDialog).toHaveBeenCalledWith('alm-filters-dialog');
     });
 
     it('should use correct button variants (secondary for Cancel, cta for Apply)', () => {
       const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, mockPropsBasic);
-      const { container } = renderWithIntl(WrappedComponent);
+      renderWithIntl(WrappedComponent);
 
       const footer = screen.getByTestId('alm-dialog-footer');
-      expect(footer).toBeInTheDocument();
-
-      // Buttons should be rendered in footer
-      const cancelButton = screen.getByText('Cancel');
-      const applyButton = screen.getByText('Apply');
-
-      expect(cancelButton).toBeInTheDocument();
-      expect(applyButton).toBeInTheDocument();
+      expect(footer).toHaveTextContent('Cancel');
+      expect(footer).toHaveTextContent('Apply');
     });
   });
 
@@ -714,11 +762,8 @@ describe('PrimeCatalogFiltersMobile', () => {
 
       unmount();
 
-      // Wait for async cleanup to complete
-      await new Promise(resolve => setTimeout(resolve, 0));
-
       // Verify cleanup was called
-      expect(mockClearFilterSearch).toHaveBeenCalledWith(FILTER.SKILL_NAME);
+      await waitFor(() => expect(mockClearFilterSearch).toHaveBeenCalledWith(FILTER.SKILL_NAME));
     });
 
     it('should clear tag name search on component unmount', async () => {
@@ -733,11 +778,8 @@ describe('PrimeCatalogFiltersMobile', () => {
 
       unmount();
 
-      // Wait for async cleanup to complete
-      await new Promise(resolve => setTimeout(resolve, 0));
-
       // Verify cleanup was called
-      expect(mockClearFilterSearch).toHaveBeenCalledWith(FILTER.TAG_NAME);
+      await waitFor(() => expect(mockClearFilterSearch).toHaveBeenCalledWith(FILTER.TAG_NAME));
     });
 
     it('should call clearFilterSearch with FILTER.SKILL_NAME', async () => {
@@ -752,12 +794,11 @@ describe('PrimeCatalogFiltersMobile', () => {
 
       unmount();
 
-      // Wait for async cleanup to complete
-      await new Promise(resolve => setTimeout(resolve, 0));
-
-      const calls = mockClearFilterSearch.mock.calls;
-      const hasSkillNameCall = calls.some((call: any[]) => call[0] === FILTER.SKILL_NAME);
-      expect(hasSkillNameCall).toBe(true);
+      await waitFor(() => {
+        const calls = mockClearFilterSearch.mock.calls;
+        const hasSkillNameCall = calls.some((call: any[]) => call[0] === FILTER.SKILL_NAME);
+        expect(hasSkillNameCall).toBe(true);
+      });
     });
 
     it('should call clearFilterSearch with FILTER.TAG_NAME', async () => {
@@ -772,12 +813,11 @@ describe('PrimeCatalogFiltersMobile', () => {
 
       unmount();
 
-      // Wait for async cleanup to complete
-      await new Promise(resolve => setTimeout(resolve, 0));
-
-      const calls = mockClearFilterSearch.mock.calls;
-      const hasTagNameCall = calls.some((call: any[]) => call[0] === FILTER.TAG_NAME);
-      expect(hasTagNameCall).toBe(true);
+      await waitFor(() => {
+        const calls = mockClearFilterSearch.mock.calls;
+        const hasTagNameCall = calls.some((call: any[]) => call[0] === FILTER.TAG_NAME);
+        expect(hasTagNameCall).toBe(true);
+      });
     });
 
     it('should reset search results asynchronously', async () => {
@@ -792,11 +832,8 @@ describe('PrimeCatalogFiltersMobile', () => {
 
       unmount();
 
-      // Wait for async cleanup to complete
-      await new Promise(resolve => setTimeout(resolve, 0));
-
       // Both SKILL_NAME and TAG_NAME should be cleared
-      expect(mockClearFilterSearch).toHaveBeenCalledTimes(2);
+      await waitFor(() => expect(mockClearFilterSearch).toHaveBeenCalledTimes(2));
     });
 
     it('should handle clearFilterSearch errors gracefully', async () => {
@@ -817,11 +854,8 @@ describe('PrimeCatalogFiltersMobile', () => {
       // Unmount should not throw even if cleanup functions fail
       unmount();
 
-      // Wait for async cleanup to attempt completion
-      await new Promise(resolve => setTimeout(resolve, 10));
-
       // Verify the function was called despite the error
-      expect(mockClearFilterSearchWithError).toHaveBeenCalled();
+      await waitFor(() => expect(mockClearFilterSearchWithError).toHaveBeenCalled());
     });
   });
 
@@ -837,32 +871,29 @@ describe('PrimeCatalogFiltersMobile', () => {
       const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, propsWithSelections);
       renderWithIntl(WrappedComponent);
 
-      // Component should mount successfully
-      expect(screen.getByTestId('alm-dialog')).toBeInTheDocument();
+      expect(screen.getByTestId('alm-dialog')).toHaveAttribute('id', 'alm-filters-dialog');
     });
 
     it('should store selectedFilters in initialFilters state', () => {
-      const selectedFilters = [{ filterType: 'loTypes', label: 'program', checked: true }];
       const propsWithSelections = {
         ...mockPropsBasic,
-        selectedFilters,
       };
 
       const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, propsWithSelections);
       renderWithIntl(WrappedComponent);
 
-      // Click cancel to verify initialFilters were stored
+      // Click cancel to verify initialFilters were stored (derived from getSelectedFilters)
       const cancelButton = screen.getByText('Cancel');
       fireEvent.click(cancelButton);
 
-      expect(mockPropsBasic.resetFilters).toHaveBeenCalledWith(selectedFilters);
+      expect(mockPropsBasic.resetFilters).toHaveBeenCalledWith(
+        mockPropsBasic.getSelectedFilters(mockFilterState)
+      );
     });
 
     it('should use initialFilters when cancel is clicked', () => {
-      const selectedFilters = [{ filterType: 'loTypes', label: 'program', checked: true }];
       const propsWithSelections = {
         ...mockPropsBasic,
-        selectedFilters,
       };
 
       const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, propsWithSelections);
@@ -871,14 +902,14 @@ describe('PrimeCatalogFiltersMobile', () => {
       const cancelButton = screen.getByText('Cancel');
       fireEvent.click(cancelButton);
 
-      expect(propsWithSelections.resetFilters).toHaveBeenCalledWith(selectedFilters);
+      expect(propsWithSelections.resetFilters).toHaveBeenCalledWith(
+        mockPropsBasic.getSelectedFilters(mockFilterState)
+      );
     });
 
     it('should maintain initialFilters throughout dialog lifecycle', () => {
-      const selectedFilters = [{ filterType: 'loTypes', label: 'program', checked: true }];
       const propsWithSelections = {
         ...mockPropsBasic,
-        selectedFilters,
       };
 
       const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, propsWithSelections);
@@ -888,29 +919,30 @@ describe('PrimeCatalogFiltersMobile', () => {
       const filterLabels = container.querySelectorAll('[data-automationid="filtersText"]');
       fireEvent.click(filterLabels[0]);
 
-      // Cancel should still use original initialFilters
+      // Cancel should still use original initialFilters (not affected by filter clicks)
       const cancelButton = screen.getByText('Cancel');
       fireEvent.click(cancelButton);
 
-      expect(propsWithSelections.resetFilters).toHaveBeenCalledWith(selectedFilters);
+      expect(propsWithSelections.resetFilters).toHaveBeenCalledWith(
+        mockPropsBasic.getSelectedFilters(mockFilterState)
+      );
     });
 
     it('should not update initialFilters when selections change', () => {
-      const selectedFilters = [{ filterType: 'loTypes', label: 'program', checked: true }];
       const propsWithSelections = {
         ...mockPropsBasic,
-        selectedFilters,
       };
 
       const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, propsWithSelections);
       renderWithIntl(WrappedComponent);
 
-      // Simulate filter changes (these don't affect initialFilters)
       const cancelButton = screen.getByText('Cancel');
       fireEvent.click(cancelButton);
 
-      // Should still reset to original selectedFilters
-      expect(propsWithSelections.resetFilters).toHaveBeenCalledWith(selectedFilters);
+      // initialFilters captured at mount from getSelectedFilters; should not have changed
+      expect(propsWithSelections.resetFilters).toHaveBeenCalledWith(
+        mockPropsBasic.getSelectedFilters(mockFilterState)
+      );
     });
   });
 
@@ -932,8 +964,7 @@ describe('PrimeCatalogFiltersMobile', () => {
       const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, mockPropsBasic);
       renderWithIntl(WrappedComponent);
 
-      // Component should render successfully
-      expect(screen.getByTestId('alm-dialog')).toBeInTheDocument();
+      expect(screen.getByTestId('alm-dialog')).toHaveAttribute('data-height', '60');
     });
 
     it('should apply size-1200 width for mobile filter container', () => {
@@ -943,7 +974,7 @@ describe('PrimeCatalogFiltersMobile', () => {
       const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, mockPropsBasic);
       renderWithIntl(WrappedComponent);
 
-      expect(screen.getByTestId('alm-dialog')).toBeInTheDocument();
+      expect(screen.getByTestId('alm-dialog')).toHaveAttribute('data-height', '80');
     });
 
     it('should apply size-1700 width for tablet filter container', () => {
@@ -953,7 +984,7 @@ describe('PrimeCatalogFiltersMobile', () => {
       const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, mockPropsBasic);
       renderWithIntl(WrappedComponent);
 
-      expect(screen.getByTestId('alm-dialog')).toBeInTheDocument();
+      expect(screen.getByTestId('alm-dialog')).toHaveAttribute('data-height', '60');
     });
   });
 
@@ -1022,8 +1053,9 @@ describe('PrimeCatalogFiltersMobile', () => {
       );
       renderWithIntl(WrappedComponent);
 
-      // Should render without error
-      expect(screen.getByTestId('alm-dialog')).toBeInTheDocument();
+      // priceRange with empty list produces no selected chip (start=0, end=0 → falsy)
+      const selectedFiltersList = screen.getByTestId('prime-selected-filters-list');
+      expect(selectedFiltersList).toHaveAttribute('data-filters-count', '2');
     });
 
     it('should handle catalog filter without value (no data.id)', () => {
@@ -1042,7 +1074,9 @@ describe('PrimeCatalogFiltersMobile', () => {
       const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, propsWithInvalidCatalog);
       renderWithIntl(WrappedComponent);
 
-      expect(screen.getByTestId('alm-dialog')).toBeInTheDocument();
+      // Catalog with no value still shows its label chip (label is truthy)
+      const selectedFiltersList = screen.getByTestId('prime-selected-filters-list');
+      expect(selectedFiltersList).toHaveAttribute('data-filters-count', '3');
     });
 
     it('should handle filters with null list property', () => {
@@ -1058,10 +1092,9 @@ describe('PrimeCatalogFiltersMobile', () => {
         },
       };
 
-      expect(() => {
-        const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, propsWithNullList);
-        renderWithIntl(WrappedComponent);
-      }).not.toThrow();
+      const WrappedComponent = withProviders(PrimeCatalogFiltersMobile, propsWithNullList);
+      renderWithIntl(WrappedComponent);
+      expect(screen.getByTestId('alm-dialog')).not.toBeNull();
     });
 
     it('should handle rapid Apply/Cancel button clicks', () => {
@@ -1071,11 +1104,11 @@ describe('PrimeCatalogFiltersMobile', () => {
       const applyButton = screen.getByText('Apply');
       const cancelButton = screen.getByText('Cancel');
 
-      expect(() => {
-        fireEvent.click(applyButton);
-        fireEvent.click(cancelButton);
-        fireEvent.click(applyButton);
-      }).not.toThrow();
+      fireEvent.click(applyButton);
+      fireEvent.click(cancelButton);
+      fireEvent.click(applyButton);
+      // Dialog remains rendered after rapid clicks
+      expect(screen.getByTestId('alm-dialog')).not.toBeNull();
     });
 
     it('should handle dialog close via overlay click', () => {
@@ -1083,8 +1116,7 @@ describe('PrimeCatalogFiltersMobile', () => {
       renderWithIntl(WrappedComponent);
 
       const dialog = screen.getByTestId('alm-dialog');
-      expect(dialog).toBeInTheDocument();
-      // Note: overlayClose is a Dialog component prop, not a DOM attribute
+      expect(dialog).toHaveAttribute('data-overlayclose', 'true');
     });
   });
 });

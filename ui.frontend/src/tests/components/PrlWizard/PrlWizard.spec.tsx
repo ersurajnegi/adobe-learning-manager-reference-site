@@ -196,9 +196,9 @@ describe('PrlWizard', () => {
 
     it('should render overlay container', () => {
       const { container } = render(<PrlWizard />);
-      
+
       const overlay = container.querySelector('[tabindex="-1"]');
-      expect(overlay).toBeTruthy();
+      expect(overlay?.getAttribute('tabindex')).toBe('-1');
     });
   });
 

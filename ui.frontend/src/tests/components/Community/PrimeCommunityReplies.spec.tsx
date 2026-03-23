@@ -102,13 +102,13 @@ describe('PrimeCommunityReplies', () => {
   describe('Component Rendering', () => {
     it('should render without crashing', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.querySelector('[class*="primeReplySectionWrapper"]')).not.toBeNull();
     });
 
     it('should render reply section wrapper', () => {
       const { container } = renderComponent();
       const wrapper = container.querySelector('[class*="primeReplySectionWrapper"]');
-      expect(wrapper).toBeTruthy();
+      expect(wrapper).not.toBeNull();
     });
 
     it('should render PrimeCommunityReply for each matching reply', () => {
@@ -121,35 +121,35 @@ describe('PrimeCommunityReplies', () => {
     it('should not render Show more replies button when hasMoreItems is false', () => {
       mockHasMoreItems = false;
       renderComponent();
-      expect(screen.queryByText('Show more replies')).toBeFalsy();
+      expect(screen.queryByText('Show more replies')).not.toBeInTheDocument();
     });
 
     it('should render Show more replies button when hasMoreItems is true', () => {
       renderComponent();
-      expect(screen.queryByText('Show more replies')).toBeTruthy();
+      expect(screen.getByText('Show more replies').tagName).toBe('BUTTON');
     });
 
     it('should pass correct props to PrimeCommunityReply', () => {
       renderComponent();
-      // Check that reply1 is rendered
-      expect(screen.queryByTestId('reply-reply1')).toBeTruthy();
+      // Check that reply1 is rendered with content
+      expect(screen.getByTestId('reply-reply1')).toHaveTextContent('Reply 1');
       // Check that delete button exists
-      expect(screen.queryByTestId('delete-reply1')).toBeTruthy();
+      expect(screen.getByTestId('delete-reply1')).toHaveTextContent('Delete');
       // Check that update button exists
-      expect(screen.queryByTestId('update-reply1')).toBeTruthy();
+      expect(screen.getByTestId('update-reply1')).toHaveTextContent('Update');
     });
 
     it('should use correct key for reply items', () => {
       renderComponent();
       // Replies should be rendered with their IDs
-      expect(screen.queryByTestId('reply-reply1')).toBeTruthy();
-      expect(screen.queryByTestId('reply-reply2')).toBeTruthy();
-      expect(screen.queryByTestId('reply-reply4')).toBeTruthy();
+      expect(screen.getByTestId('reply-reply1')).toHaveTextContent('Reply 1');
+      expect(screen.getByTestId('reply-reply2')).toHaveTextContent('Reply 2');
+      expect(screen.getByTestId('reply-reply4')).toHaveTextContent('Reply 4');
     });
 
     it('should use formatMessage for button text', () => {
       renderComponent();
-      expect(screen.queryByText('Show more replies')).toBeTruthy();
+      expect(screen.getByText('Show more replies')).toHaveTextContent('Show more replies');
     });
   });
 
@@ -157,9 +157,9 @@ describe('PrimeCommunityReplies', () => {
     it('should filter replies by parent.id matching commentId', () => {
       renderComponent();
       // Should show reply1, reply2, reply4 (parent.id = comment1)
-      expect(screen.queryByTestId('reply-reply1')).toBeTruthy();
-      expect(screen.queryByTestId('reply-reply2')).toBeTruthy();
-      expect(screen.queryByTestId('reply-reply4')).toBeTruthy();
+      expect(screen.getByTestId('reply-reply1')).toHaveTextContent('Reply 1');
+      expect(screen.getByTestId('reply-reply2')).toHaveTextContent('Reply 2');
+      expect(screen.getByTestId('reply-reply4')).toHaveTextContent('Reply 4');
     });
 
     it('should exclude replies with different parent.id', () => {
@@ -202,13 +202,13 @@ describe('PrimeCommunityReplies', () => {
     it('should not show button when hasMoreItems is false', () => {
       mockHasMoreItems = false;
       renderComponent();
-      expect(screen.queryByText('Show more replies')).toBeFalsy();
+      expect(screen.queryByText('Show more replies')).not.toBeInTheDocument();
     });
 
     it('should show button when hasMoreItems is true', () => {
       mockHasMoreItems = true;
       renderComponent();
-      expect(screen.queryByText('Show more replies')).toBeTruthy();
+      expect(screen.getByText('Show more replies').tagName).toBe('BUTTON');
     });
 
     it('should handle multiple loadMore clicks', () => {
@@ -225,26 +225,27 @@ describe('PrimeCommunityReplies', () => {
     it('should pass correct formatMessage to button', () => {
       renderComponent();
       const loadMoreButton = screen.getByText('Show more replies');
-      expect(loadMoreButton).toBeTruthy();
+      expect(loadMoreButton.tagName).toBe('BUTTON');
     });
 
     it('should use correct message ID for button', () => {
       renderComponent();
       // formatMessage should have been called with correct ID
-      expect(screen.queryByText('Show more replies')).toBeTruthy();
+      expect(screen.getByText('Show more replies')).toHaveTextContent('Show more replies');
     });
 
     it('should use correct CSS class for button', () => {
       const { container } = renderComponent();
       const button = container.querySelector('[class*="showMoreRepliesButton"]');
-      expect(button).toBeTruthy();
+      expect(button?.tagName).toBe('BUTTON');
     });
 
     it('should handle loadMoreReplies being called', () => {
       renderComponent();
       const loadMoreButton = screen.getByText('Show more replies');
 
-      expect(() => fireEvent.click(loadMoreButton)).not.toThrow();
+      fireEvent.click(loadMoreButton);
+      expect(mockLoadMoreReplies).toHaveBeenCalled();
     });
   });
 
@@ -268,12 +269,12 @@ describe('PrimeCommunityReplies', () => {
 
       const deleteButton = screen.getByTestId('delete-reply1');
 
-      await expect(async () => {
-        await act(async () => {
-          fireEvent.click(deleteButton);
-          await Promise.resolve();
-        });
-      }).not.toThrow();
+      await act(async () => {
+        fireEvent.click(deleteButton);
+        await Promise.resolve();
+      });
+
+      expect(screen.getByTestId('delete-reply1').tagName).toBe('BUTTON');
     });
 
     it('should check if deleteReplyHandler is a function', async () => {
@@ -306,13 +307,13 @@ describe('PrimeCommunityReplies', () => {
     it('should pass updateReply to PrimeCommunityReply', () => {
       renderComponent();
       const updateButton = screen.getByTestId('update-reply1');
-      expect(updateButton).toBeTruthy();
+      expect(updateButton.tagName).toBe('BUTTON');
     });
 
     it('should pass deleteReplyHandler to PrimeCommunityReply', () => {
       renderComponent();
       const deleteButton = screen.getByTestId('delete-reply1');
-      expect(deleteButton).toBeTruthy();
+      expect(deleteButton.tagName).toBe('BUTTON');
     });
 
     it('should handle async updateReply', async () => {
@@ -349,7 +350,7 @@ describe('PrimeCommunityReplies', () => {
       const { container } = renderComponent();
 
       const section = container.querySelector('[class*="primeReplySection"]');
-      expect(section).toBeTruthy();
+      expect(section).not.toBeNull();
 
       const replies = screen.queryAllByTestId('community-reply');
       expect(replies.length).toBe(0);
@@ -357,12 +358,14 @@ describe('PrimeCommunityReplies', () => {
 
     it('should handle null items array', () => {
       mockItems = null as any;
-      expect(() => renderComponent()).not.toThrow();
+      renderComponent();
+      expect(screen.queryAllByTestId('community-reply')).toHaveLength(0);
     });
 
     it('should handle undefined items array', () => {
       mockItems = undefined as any;
-      expect(() => renderComponent()).not.toThrow();
+      renderComponent();
+      expect(screen.queryAllByTestId('community-reply')).toHaveLength(0);
     });
 
     it('should handle items array with no matching parent.id', () => {
@@ -379,28 +382,31 @@ describe('PrimeCommunityReplies', () => {
       renderComponent();
 
       // Button should still show because hasMoreItems is true
-      expect(screen.queryByText('Show more replies')).toBeTruthy();
+      expect(screen.getByText('Show more replies').tagName).toBe('BUTTON');
     });
   });
 
   describe('Edge Cases', () => {
 
     it('should handle missing props.object.id', () => {
-      expect(() => renderComponent({ object: {} })).not.toThrow();
+      renderComponent({ object: {} });
+      expect(screen.queryAllByTestId('community-reply')).toHaveLength(0);
     });
 
     it('should handle undefined deleteReplyHandler prop', () => {
       renderComponent({ deleteReplyHandler: undefined });
       const deleteButton = screen.getByTestId('delete-reply1');
 
-      expect(() => fireEvent.click(deleteButton)).not.toThrow();
+      fireEvent.click(deleteButton);
+      expect(screen.getByTestId('delete-reply1').tagName).toBe('BUTTON');
     });
 
     it('should handle non-function deleteReplyHandler prop', () => {
       renderComponent({ deleteReplyHandler: 'not a function' as any });
       const deleteButton = screen.getByTestId('delete-reply1');
 
-      expect(() => fireEvent.click(deleteButton)).not.toThrow();
+      fireEvent.click(deleteButton);
+      expect(screen.getByTestId('delete-reply1').tagName).toBe('BUTTON');
     });
 
 

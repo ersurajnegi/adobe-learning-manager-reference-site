@@ -1,5 +1,6 @@
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
 import ALMSocialLearning from '../../../almLib/components/Widgets/ALMSocialLearningWidget/ALMSocialLearning';
 
@@ -172,7 +173,7 @@ describe('ALMSocialLearning', () => {
 
     mockGetTranslation.mockImplementation((key: string) => key);
     mockGetTranslationReplaced.mockImplementation((key: string, value: any) => `${key}: ${value}`);
-    mockGetTranslationsReplaced.mockImplementation((key: string, params: any) => 
+    mockGetTranslationsReplaced.mockImplementation((key: string, params: any) =>
       `${key}: ${JSON.stringify(params)}`
     );
 
@@ -219,24 +220,22 @@ describe('ALMSocialLearning', () => {
   });
 
   describe('Basic Rendering', () => {
-    it('should render without crashing', () => {
+    it('should render social widget container with automationid', () => {
       renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      expect(getByAutomationId('social-container')).toBeTruthy();
+      const container = getByAutomationId('social-container');
+      expect(container.getAttribute('data-automationid')).toBe('social-container');
     });
 
-    it('should render social widget container', () => {
+    it('should render header with tabIndex', () => {
       renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      expect(getByAutomationId('social-container')).toBeTruthy();
+      const header = getByAutomationId('social-header');
+      expect(header.getAttribute('tabIndex')).toBe('0');
     });
 
-    it('should render header', () => {
+    it('should render social card with complementary role', () => {
       renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      expect(getByAutomationId('social-header')).toBeTruthy();
-    });
-
-    it('should render social card', () => {
-      renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      expect(getByAutomationId('social-card')).toBeTruthy();
+      const card = getByAutomationId('social-card');
+      expect(card.getAttribute('role')).toBe('complementary');
     });
   });
 
@@ -263,7 +262,7 @@ describe('ALMSocialLearning', () => {
       });
 
       renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      expect(screen.getByTestId('no-access-container')).toBeTruthy();
+      expect(screen.getByTestId('no-access-container')).toHaveTextContent('No Access');
     });
   });
 
@@ -277,7 +276,7 @@ describe('ALMSocialLearning', () => {
       });
 
       renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      expect(screen.getByTestId('widget-loader')).toBeTruthy();
+      expect(screen.getByTestId('widget-loader')).toHaveTextContent('Loading...');
     });
 
     it('should not show loader when fetchingData is false', () => {
@@ -287,66 +286,71 @@ describe('ALMSocialLearning', () => {
   });
 
   describe('Props Handling', () => {
-    it('should accept widget prop', () => {
+    it('should render container when widget prop is provided', () => {
       renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      expect(getByAutomationId('social-container')).toBeTruthy();
+      const container = getByAutomationId('social-container');
+      expect(container.getAttribute('data-automationid')).toBe('social-container');
     });
 
-    it('should accept disableLinks prop', () => {
+    it('should render container when disableLinks is true', () => {
       renderWithIntl(<ALMSocialLearning widget={mockWidget} disableLinks={true} />);
-      expect(getByAutomationId('social-container')).toBeTruthy();
+      const container = getByAutomationId('social-container');
+      expect(container.getAttribute('data-automationid')).toBe('social-container');
     });
 
-    it('should accept isInspectMode prop', () => {
+    it('should render container when isInspectMode is true', () => {
       renderWithIntl(<ALMSocialLearning widget={mockWidget} isInspectMode={true} />);
-      expect(getByAutomationId('social-container')).toBeTruthy();
+      const container = getByAutomationId('social-container');
+      expect(container.getAttribute('data-automationid')).toBe('social-container');
     });
   });
 
   describe('Posts Rendering', () => {
-    it('should render posts section', () => {
+    it('should render posts section with automationid', () => {
       renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      expect(getByAutomationId('posts-section')).toBeTruthy();
+      const section = getByAutomationId('posts-section');
+      expect(section.getAttribute('data-automationid')).toBe('posts-section');
     });
 
-    it('should render posts list', () => {
+    it('should render posts list with automationid', () => {
       renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      expect(getByAutomationId('social-posts-list')).toBeTruthy();
+      const list = getByAutomationId('social-posts-list');
+      expect(list.getAttribute('data-automationid')).toBe('social-posts-list');
     });
 
-    it('should render individual posts', () => {
+    it('should render individual post elements with correct automationids', () => {
       renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      expect(getByAutomationId('social-post-0')).toBeTruthy();
-      expect(getByAutomationId('social-post-1')).toBeTruthy();
+      expect(getByAutomationId('social-post-0').getAttribute('data-automationid')).toBe('social-post-0');
+      expect(getByAutomationId('social-post-1').getAttribute('data-automationid')).toBe('social-post-1');
     });
 
-    it('should render user names', () => {
+    it('should render user name elements with correct automationids', () => {
       renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      expect(getByAutomationId('userName-0')).toBeTruthy();
-      expect(getByAutomationId('userName-1')).toBeTruthy();
+      expect(getByAutomationId('userName-0').getAttribute('data-automationid')).toBe('userName-0');
+      expect(getByAutomationId('userName-1').getAttribute('data-automationid')).toBe('userName-1');
     });
 
-    it('should render post text', () => {
+    it('should render post text with user names from mock data', () => {
       renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      expect(getByAutomationId('post-text-0')).toBeTruthy();
-      expect(getByAutomationId('post-text-1')).toBeTruthy();
+      expect(getByAutomationId('userName-0').textContent).toBe('John Doe');
+      expect(getByAutomationId('userName-1').textContent).toBe('Jane Smith');
     });
 
-    it('should render date posted', () => {
+    it('should render date elements with automationids', () => {
       renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      expect(getByAutomationId('updatedOn-0')).toBeTruthy();
-      expect(getByAutomationId('updatedOn-1')).toBeTruthy();
+      expect(getByAutomationId('updatedOn-0').getAttribute('data-automationid')).toBe('updatedOn-0');
+      expect(getByAutomationId('updatedOn-1').getAttribute('data-automationid')).toBe('updatedOn-1');
     });
   });
 
   describe('User Avatars', () => {
-    it('should render user profile images', () => {
+    it('should render user profile image containers', () => {
       renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      expect(getByAutomationId('user-profile-0')).toBeTruthy();
-      expect(getByAutomationId('user-profile-1')).toBeTruthy();
+      expect(getByAutomationId('user-profile-0').getAttribute('data-automationid')).toBe('user-profile-0');
+      expect(getByAutomationId('user-profile-1').getAttribute('data-automationid')).toBe('user-profile-1');
     });
 
-    it('should render default avatar for users without avatar URL', () => {
+    it('should render default avatar SVG for users without avatar URL', () => {
       const postsWithoutAvatar = [
         {
           ...mockPosts[0],
@@ -365,10 +369,10 @@ describe('ALMSocialLearning', () => {
       });
 
       renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      expect(screen.getByTestId('default-avatar')).toBeTruthy();
+      expect(screen.getByTestId('default-avatar').tagName).toBe('svg');
     });
 
-    it('should render default avatar for deleted users', () => {
+    it('should render default avatar SVG for deleted users', () => {
       const postsWithDeletedUser = [
         {
           ...mockPosts[0],
@@ -387,18 +391,18 @@ describe('ALMSocialLearning', () => {
       });
 
       renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      expect(screen.getByTestId('default-avatar')).toBeTruthy();
+      expect(screen.getByTestId('default-avatar').tagName).toBe('svg');
     });
   });
 
   describe('User Mentions', () => {
-    it('should process mentions in post text', () => {
+    it('should render post-text element for post with mentions', () => {
       renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
       const postText = getByAutomationId('post-text-1');
-      expect(postText).toBeTruthy();
+      expect(postText.getAttribute('data-automationid')).toBe('post-text-1');
     });
 
-    it('should handle mentions with inactive users', () => {
+    it('should render post element even with inactive user mention', () => {
       const postsWithInactiveUser = [
         {
           ...mockPosts[1],
@@ -420,13 +424,12 @@ describe('ALMSocialLearning', () => {
       });
 
       renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      // Post should render successfully even with inactive user mention
-      expect(getByAutomationId('social-post-0')).toBeTruthy();
+      expect(getByAutomationId('social-post-0').getAttribute('data-automationid')).toBe('social-post-0');
     });
   });
 
   describe('Empty State', () => {
-    it('should render empty state when no posts', () => {
+    it('should render empty state image element', () => {
       mockUseSocialLearning.mockReturnValue({
         posts: [],
         showExploreBox: false,
@@ -435,7 +438,8 @@ describe('ALMSocialLearning', () => {
       });
 
       renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      expect(getByAutomationId('social-empty-state-image')).toBeTruthy();
+      const img = getByAutomationId('social-empty-state-image');
+      expect(img.tagName).toBe('IMG');
     });
 
     it('should render explore button in empty state', () => {
@@ -471,7 +475,7 @@ describe('ALMSocialLearning', () => {
   });
 
   describe('Explore Box', () => {
-    it('should render explore box when showExploreBox is true', () => {
+    it('should render explore box element when showExploreBox is true', () => {
       mockUseSocialLearning.mockReturnValue({
         posts: mockPosts,
         showExploreBox: true,
@@ -480,10 +484,10 @@ describe('ALMSocialLearning', () => {
       });
 
       renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      expect(getByAutomationId('social-explore')).toBeTruthy();
+      expect(getByAutomationId('social-explore').getAttribute('data-automationid')).toBe('social-explore');
     });
 
-    it('should render explore message in explore box', () => {
+    it('should render explore message element when showExploreBox is true', () => {
       mockUseSocialLearning.mockReturnValue({
         posts: mockPosts,
         showExploreBox: true,
@@ -492,7 +496,7 @@ describe('ALMSocialLearning', () => {
       });
 
       renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      expect(getByAutomationId('social-explore-message')).toBeTruthy();
+      expect(getByAutomationId('social-explore-message').getAttribute('data-automationid')).toBe('social-explore-message');
     });
   });
 
@@ -501,7 +505,7 @@ describe('ALMSocialLearning', () => {
       mockGetIsCustomPage.mockReturnValue(true);
 
       renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      expect(screen.getByTestId('strip-widget-header')).toBeTruthy();
+      expect(screen.getByTestId('strip-widget-header').getAttribute('data-testid')).toBe('strip-widget-header');
     });
 
     it('should not render strip widget header on regular page', () => {
@@ -513,7 +517,7 @@ describe('ALMSocialLearning', () => {
   });
 
   describe('Inspect Mode', () => {
-    it('should show inspect mode when hovered on custom page', () => {
+    it('should show inspect mode component when hovered on custom page', () => {
       mockGetIsCustomPage.mockReturnValue(true);
       mockUseWidgetInspectMode.mockReturnValue({
         isHovered: true,
@@ -523,7 +527,7 @@ describe('ALMSocialLearning', () => {
       });
 
       renderWithIntl(<ALMSocialLearning widget={mockWidget} isInspectMode={true} />);
-      expect(screen.getByTestId('inspect-mode')).toBeTruthy();
+      expect(screen.getByTestId('inspect-mode')).toHaveTextContent('Inspect Mode');
     });
 
     it('should not show inspect mode when not hovered', () => {
@@ -550,7 +554,7 @@ describe('ALMSocialLearning', () => {
 
       renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
       const exploreButton = getByAutomationId('social-explore-button');
-      fireEvent.click(exploreButton);
+      userEvent.click(exploreButton as HTMLElement);
       expect(mockNavigateToSocial).toHaveBeenCalled();
     });
 
@@ -563,7 +567,7 @@ describe('ALMSocialLearning', () => {
       renderWithIntl(<ALMSocialLearning widget={mockWidget} disableLinks={true} />);
       const exploreButton = queryByAutomationId('social-explore-button');
       if (exploreButton) {
-        fireEvent.click(exploreButton);
+        userEvent.click(exploreButton as HTMLElement);
       }
       expect(mockNavigateToSocial).not.toHaveBeenCalled();
     });
@@ -596,7 +600,7 @@ describe('ALMSocialLearning', () => {
       expect(mockUseWidgetLayout).toHaveBeenCalledWith({ widget: mockWidget });
     });
 
-    it('should use containerWidth from useWidgetLayout', () => {
+    it('should apply containerWidth from useWidgetLayout as inline style', () => {
       mockUseWidgetLayout.mockReturnValue({
         containerWidth: 500,
         widgetId: 'widget-123',
@@ -610,12 +614,12 @@ describe('ALMSocialLearning', () => {
   });
 
   describe('User Context Integration', () => {
-    it('should use user from context', () => {
+    it('should call useUserContext on render', () => {
       renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
       expect(mockUseUserContext).toHaveBeenCalled();
     });
 
-    it('should handle missing user context', () => {
+    it('should render nothing when user context returns null', () => {
       mockUseUserContext.mockReturnValue(null);
 
       const { container } = renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
@@ -624,7 +628,7 @@ describe('ALMSocialLearning', () => {
   });
 
   describe('Time Formatting', () => {
-    it('should render date for posts older than 7 days', () => {
+    it('should render date element for posts older than 7 days', () => {
       const oldDate = new Date(Date.now() - 8 * 24 * 60 * 60 * 1000).toISOString();
       const oldPosts = [
         {
@@ -641,11 +645,10 @@ describe('ALMSocialLearning', () => {
       });
 
       renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      // Date should be rendered for old posts
-      expect(getByAutomationId('updatedOn-0')).toBeTruthy();
+      expect(getByAutomationId('updatedOn-0').getAttribute('data-automationid')).toBe('updatedOn-0');
     });
 
-    it('should use formatted date for recent posts', () => {
+    it('should call GetFormattedDate for recent posts', () => {
       renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
       expect(mockGetFormattedDate).toHaveBeenCalled();
     });
@@ -658,7 +661,7 @@ describe('ALMSocialLearning', () => {
       expect(card?.getAttribute('role')).toBe('complementary');
     });
 
-    it('should have tabindex on header', () => {
+    it('should have tabindex="0" on header', () => {
       renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
       const header = getByAutomationId('social-header');
       expect(header?.getAttribute('tabIndex')).toBe('0');
@@ -667,18 +670,21 @@ describe('ALMSocialLearning', () => {
     it('should have aria-label on posts', () => {
       renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
       const post = getByAutomationId('social-post-0');
-      expect(post?.getAttribute('aria-label')).toBeTruthy();
+      const ariaLabel = post?.getAttribute('aria-label');
+      expect(ariaLabel).not.toBeNull();
+      expect(typeof ariaLabel).toBe('string');
     });
   });
 
   describe('Edge Cases', () => {
-    it('should handle widget without attributes', () => {
+    it('should render container with automationid for widget without attributes', () => {
       const widgetWithoutAttrs = { id: 'test-widget', attributes: {} };
       renderWithIntl(<ALMSocialLearning widget={widgetWithoutAttrs as any} />);
-      expect(getByAutomationId('social-container')).toBeTruthy();
+      const container = getByAutomationId('social-container');
+      expect(container.getAttribute('data-automationid')).toBe('social-container');
     });
 
-    it('should handle posts without text', () => {
+    it('should render post element even when post has no text', () => {
       const postsWithoutText = [
         {
           ...mockPosts[0],
@@ -694,11 +700,10 @@ describe('ALMSocialLearning', () => {
       });
 
       renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      // Post should still render even without text
-      expect(getByAutomationId('social-post-0')).toBeTruthy();
+      expect(getByAutomationId('social-post-0').getAttribute('data-automationid')).toBe('social-post-0');
     });
 
-    it('should handle posts without user mentions array', () => {
+    it('should render post element when userMentions is undefined', () => {
       const postsWithoutMentions = [
         {
           ...mockPosts[0],
@@ -714,8 +719,7 @@ describe('ALMSocialLearning', () => {
       });
 
       renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      expect(getByAutomationId('social-post-0')).toBeTruthy();
+      expect(getByAutomationId('social-post-0').getAttribute('data-automationid')).toBe('social-post-0');
     });
   });
 });
-

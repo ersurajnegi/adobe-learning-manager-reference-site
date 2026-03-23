@@ -108,7 +108,7 @@ describe('ALMCategoryBrowser', () => {
         <ALMCategoryBrowser categoryBrowsers={mockCategoryBrowsers} catalogRoute="/catalog" />
       );
 
-      expect(container.querySelector('section')).toBeTruthy();
+      expect(container.querySelector('section')?.tagName).toBe('SECTION');
     });
 
     it('should render heading', done => {
@@ -117,7 +117,7 @@ describe('ALMCategoryBrowser', () => {
       );
 
       setTimeout(() => {
-        expect(screen.getByText('Browse Categories')).toBeTruthy();
+        expect(screen.getByText('Browse Categories').textContent).toBe('Browse Categories');
         done();
       }, 100);
     });
@@ -128,7 +128,7 @@ describe('ALMCategoryBrowser', () => {
       );
 
       setTimeout(() => {
-        expect(screen.getByText('Explore our learning categories')).toBeTruthy();
+        expect(screen.getByText('Explore our learning categories').textContent).toBe('Explore our learning categories');
         done();
       }, 100);
     });
@@ -138,7 +138,7 @@ describe('ALMCategoryBrowser', () => {
         <ALMCategoryBrowser categoryBrowsers={mockCategoryBrowsers} catalogRoute="/catalog" />
       );
 
-      expect(container.querySelector('#carousel')).toBeTruthy();
+      expect(container.querySelector('#carousel')?.id).toBe('carousel');
     });
 
     it('should render category list', () => {
@@ -146,7 +146,7 @@ describe('ALMCategoryBrowser', () => {
         <ALMCategoryBrowser categoryBrowsers={mockCategoryBrowsers} catalogRoute="/catalog" />
       );
 
-      expect(container.querySelector('#category-id')).toBeTruthy();
+      expect(container.querySelector('#category-id')?.id).toBe('category-id');
     });
   });
 
@@ -157,8 +157,8 @@ describe('ALMCategoryBrowser', () => {
       );
 
       setTimeout(() => {
-        expect(screen.getByText('Technology')).toBeTruthy();
-        expect(screen.getByText('Business')).toBeTruthy();
+        expect(screen.getByText('Technology').textContent).toBe('Technology');
+        expect(screen.getByText('Business').textContent).toBe('Business');
         done();
       }, 100);
     });
@@ -169,7 +169,7 @@ describe('ALMCategoryBrowser', () => {
       );
 
       setTimeout(() => {
-        expect(screen.getByText('Technology')).toBeTruthy();
+        expect(screen.getByText('Technology').textContent).toBe('Technology');
         done();
       }, 100);
     });
@@ -180,7 +180,7 @@ describe('ALMCategoryBrowser', () => {
       );
 
       setTimeout(() => {
-        expect(screen.getByText('Tech courses')).toBeTruthy();
+        expect(screen.getByText('Tech courses').textContent).toBe('Tech courses');
         done();
       }, 100);
     });
@@ -192,7 +192,7 @@ describe('ALMCategoryBrowser', () => {
 
       setTimeout(() => {
         const images = container.querySelectorAll('img');
-        expect(images.length).toBeGreaterThan(0);
+        expect(images.length).toBe(2);
         expect(images[0].getAttribute('src')).toBe('https://example.com/tech.jpg');
         done();
       }, 100);
@@ -205,7 +205,7 @@ describe('ALMCategoryBrowser', () => {
 
       setTimeout(() => {
         const image = container.querySelector('[alt="Tech courses"]');
-        expect(image).toBeTruthy();
+        expect(image?.getAttribute('alt')).toBe('Tech courses');
         done();
       }, 100);
     });
@@ -229,7 +229,7 @@ describe('ALMCategoryBrowser', () => {
         <ALMCategoryBrowser categoryBrowsers={mockCategoryBrowsers} catalogRoute="/catalog" />
       );
 
-      expect(screen.getByTestId('chevron-left')).toBeTruthy();
+      expect(screen.getByTestId('chevron-left').getAttribute('data-testid')).toBe('chevron-left');
     });
 
     it('should render right navigation arrow', () => {
@@ -237,7 +237,7 @@ describe('ALMCategoryBrowser', () => {
         <ALMCategoryBrowser categoryBrowsers={mockCategoryBrowsers} catalogRoute="/catalog" />
       );
 
-      expect(screen.getByTestId('chevron-right')).toBeTruthy();
+      expect(screen.getByTestId('chevron-right').getAttribute('data-testid')).toBe('chevron-right');
     });
 
     it('should have disabled left scroll initially', done => {
@@ -352,7 +352,7 @@ describe('ALMCategoryBrowser', () => {
         <ALMCategoryBrowser categoryBrowsers={undefined} catalogRoute="/catalog" />
       );
 
-      expect(container.querySelector('section')).toBeTruthy();
+      expect(container.querySelector('section')?.tagName).toBe('SECTION');
     });
 
     it('should handle empty categories array', done => {
@@ -383,7 +383,7 @@ describe('ALMCategoryBrowser', () => {
       );
 
       setTimeout(() => {
-        expect(screen.getByText('Technology')).toBeTruthy();
+        expect(screen.getByText('Technology').textContent).toBe('Technology');
         done();
       }, 100);
     });

@@ -94,12 +94,12 @@ describe('ALMIframeWidget Component', () => {
   describe('Basic Rendering', () => {
     it('should render the component', () => {
       const { container } = render(<ALMIframeWidget widget={mockWidget as any} />);
-      expect(container.querySelector('section')).toBeTruthy();
+      expect(container.querySelector('section')?.id).toBe('widget-123');
     });
 
     it('should render iframe element', () => {
       const { container } = render(<ALMIframeWidget widget={mockWidget as any} />);
-      expect(container.querySelector('iframe')).toBeTruthy();
+      expect(container.querySelector('iframe')).toHaveAttribute('src');
     });
 
     it('should render with correct widget id', () => {
@@ -232,13 +232,17 @@ describe('ALMIframeWidget Component', () => {
         attributes: { url: 'not-a-valid-url', height: 600 },
       };
 
-      expect(() => render(<ALMIframeWidget widget={widgetWithInvalidUrl as any} />)).not.toThrow();
+      const { container } = render(<ALMIframeWidget widget={widgetWithInvalidUrl as any} />);
+      expect(container.querySelector('iframe')).not.toBeNull();
     });
 
     it('should handle missing user gracefully', () => {
       // Component has a bug - it doesn't check if user exists before accessing user.account
-      // This test documents the current behavior - component will crash
-      // Skipping this test as it's a component bug that should be fixed in the component
+      // This test documents the current behavior - component will crash with TypeError
+      mockUseUserContext.mockReturnValue({ user: undefined } as any);
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+      expect(() => render(<ALMIframeWidget widget={mockWidget as any} />)).toThrow();
+      consoleErrorSpy.mockRestore();
     });
 
     it('should handle missing account gracefully', () => {
@@ -246,7 +250,8 @@ describe('ALMIframeWidget Component', () => {
 
       const { container } = render(<ALMIframeWidget widget={mockWidget as any} />);
       const iframe = container.querySelector('iframe');
-      expect(iframe).toBeTruthy();
+      // account.id access inside useMemo try/catch returns '' on TypeError
+      expect(iframe?.getAttribute('src')).toBe('');
     });
   });
 
@@ -391,13 +396,16 @@ describe('ALMIframeWidget Component', () => {
       };
 
       const { container } = render(<ALMIframeWidget widget={widgetWithoutAttributes as any} />);
-      expect(container.querySelector('iframe')).toBeTruthy();
+      expect(container.querySelector('iframe')?.getAttribute('src')).toBe('');
     });
 
     it('should handle null user', () => {
       // Component has a bug - it doesn't check if user exists before accessing user.account
-      // This test documents the current behavior - component will crash
-      // Skipping this test as it's a component bug that should be fixed in the component
+      // This test documents the current behavior - component will crash with TypeError
+      mockUseUserContext.mockReturnValue({ user: null } as any);
+      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+      expect(() => render(<ALMIframeWidget widget={mockWidget as any} />)).toThrow();
+      consoleErrorSpy.mockRestore();
     });
 
     it('should handle empty userId', () => {
@@ -469,9 +477,9 @@ describe('ALMIframeWidget Component', () => {
         <ALMIframeWidget widget={mockWidget as any} isInspectMode={true} />
       );
 
-      expect(container.querySelector('section')).toBeTruthy();
-      expect(container.querySelector('iframe')).toBeTruthy();
-      expect(container.querySelector('[data-testid="widget-inspect-mode"]')).toBeTruthy();
+      expect(container.querySelector('section')?.id).toBe('widget-123');
+      expect(container.querySelector('iframe')?.getAttribute('src')).toContain('example.com/embed');
+      expect(container.querySelector('[data-testid="widget-inspect-mode"]')?.textContent).toBe('widget-123');
     });
 
     it('should have correct iframe src with all parameters', () => {

@@ -76,8 +76,7 @@ describe('GamificationModal', () => {
         />
       );
 
-      // Check that the component renders without crashing
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should render modal content', () => {
@@ -88,9 +87,12 @@ describe('GamificationModal', () => {
         />
       );
 
-      // Check for gamification content via text
-      expect(screen.getByText('Congratulations! You earned 100 points')).toBeTruthy();
-      expect(screen.getByText('Keep learning to improve your skills')).toBeTruthy();
+      expect(screen.getByText('Congratulations! You earned 100 points')).toHaveTextContent(
+        'Congratulations! You earned 100 points'
+      );
+      expect(screen.getByText('Keep learning to improve your skills')).toHaveTextContent(
+        'Keep learning to improve your skills'
+      );
     });
 
     it('should render gamification image', () => {
@@ -102,8 +104,7 @@ describe('GamificationModal', () => {
       );
 
       const image = screen.getByAltText('Points achieved');
-      expect(image).toBeTruthy();
-      expect(image.getAttribute('src')).toBe('mocked-gamification-icon.svg');
+      expect(image).toHaveAttribute('src', 'mocked-gamification-icon.svg');
     });
 
     it('should display awarded points', () => {
@@ -114,7 +115,7 @@ describe('GamificationModal', () => {
         />
       );
 
-      expect(screen.getByText('150')).toBeTruthy();
+      expect(screen.getByText('150')).toHaveTextContent('150');
     });
 
     it('should render congratulations message with points', () => {
@@ -125,7 +126,9 @@ describe('GamificationModal', () => {
         />
       );
 
-      expect(screen.getByText('Congratulations! You earned 200 points')).toBeTruthy();
+      expect(screen.getByText('Congratulations! You earned 200 points')).toHaveTextContent(
+        'Congratulations! You earned 200 points'
+      );
     });
 
     it('should render improvement message', () => {
@@ -136,7 +139,9 @@ describe('GamificationModal', () => {
         />
       );
 
-      expect(screen.getByText('Keep learning to improve your skills')).toBeTruthy();
+      expect(screen.getByText('Keep learning to improve your skills')).toHaveTextContent(
+        'Keep learning to improve your skills'
+      );
     });
   });
 
@@ -149,7 +154,7 @@ describe('GamificationModal', () => {
         />
       );
 
-      expect(screen.getByText('Awesome!')).toBeTruthy();
+      expect(screen.getByText('Awesome!')).toHaveTextContent('Awesome!');
     });
 
     it('should have data-automationid on close button', () => {
@@ -188,7 +193,7 @@ describe('GamificationModal', () => {
         />
       );
 
-      expect(screen.getByText('View')).toBeTruthy();
+      expect(screen.getByText('View')).toHaveTextContent('View');
     });
 
     it('should render leaderboard link', () => {
@@ -199,7 +204,7 @@ describe('GamificationModal', () => {
         />
       );
 
-      expect(screen.getByText('Leaderboard')).toBeTruthy();
+      expect(screen.getByText('Leaderboard')).toHaveTextContent('Leaderboard');
     });
 
     it('should call navigateToLeaderboardPage when leaderboard link is clicked', () => {
@@ -273,8 +278,10 @@ describe('GamificationModal', () => {
         <GamificationModal awardedPoints={5} closeGamificationModal={mockCloseGamificationModal} />
       );
 
-      expect(screen.getByText('5')).toBeTruthy();
-      expect(screen.getByText('Congratulations! You earned 5 points')).toBeTruthy();
+      expect(screen.getByText('5')).toHaveTextContent('5');
+      expect(screen.getByText('Congratulations! You earned 5 points')).toHaveTextContent(
+        'Congratulations! You earned 5 points'
+      );
     });
 
     it('should display double digit points', () => {
@@ -282,8 +289,10 @@ describe('GamificationModal', () => {
         <GamificationModal awardedPoints={50} closeGamificationModal={mockCloseGamificationModal} />
       );
 
-      expect(screen.getByText('50')).toBeTruthy();
-      expect(screen.getByText('Congratulations! You earned 50 points')).toBeTruthy();
+      expect(screen.getByText('50')).toHaveTextContent('50');
+      expect(screen.getByText('Congratulations! You earned 50 points')).toHaveTextContent(
+        'Congratulations! You earned 50 points'
+      );
     });
 
     it('should display triple digit points', () => {
@@ -294,8 +303,10 @@ describe('GamificationModal', () => {
         />
       );
 
-      expect(screen.getByText('999')).toBeTruthy();
-      expect(screen.getByText('Congratulations! You earned 999 points')).toBeTruthy();
+      expect(screen.getByText('999')).toHaveTextContent('999');
+      expect(screen.getByText('Congratulations! You earned 999 points')).toHaveTextContent(
+        'Congratulations! You earned 999 points'
+      );
     });
 
     it('should display large point values', () => {
@@ -306,8 +317,10 @@ describe('GamificationModal', () => {
         />
       );
 
-      expect(screen.getByText('10000')).toBeTruthy();
-      expect(screen.getByText('Congratulations! You earned 10000 points')).toBeTruthy();
+      expect(screen.getByText('10000')).toHaveTextContent('10000');
+      expect(screen.getByText('Congratulations! You earned 10000 points')).toHaveTextContent(
+        'Congratulations! You earned 10000 points'
+      );
     });
 
     it('should display zero points', () => {
@@ -315,8 +328,10 @@ describe('GamificationModal', () => {
         <GamificationModal awardedPoints={0} closeGamificationModal={mockCloseGamificationModal} />
       );
 
-      expect(screen.getByText('0')).toBeTruthy();
-      expect(screen.getByText('Congratulations! You earned 0 points')).toBeTruthy();
+      expect(screen.getByText('0')).toHaveTextContent('0');
+      expect(screen.getByText('Congratulations! You earned 0 points')).toHaveTextContent(
+        'Congratulations! You earned 0 points'
+      );
     });
   });
 
@@ -329,9 +344,8 @@ describe('GamificationModal', () => {
         />
       );
 
-      // Check that key content is present and accessible
-      expect(screen.getByAltText('Points achieved')).toBeTruthy();
-      expect(screen.getByText('Awesome!')).toBeTruthy();
+      expect(screen.getByAltText('Points achieved')).toHaveAttribute('alt', 'Points achieved');
+      expect(screen.getByText('Awesome!')).toHaveTextContent('Awesome!');
     });
 
     it('should have alt text on image', () => {
@@ -342,8 +356,7 @@ describe('GamificationModal', () => {
         />
       );
 
-      const image = screen.getByAltText('Points achieved');
-      expect(image).toBeTruthy();
+      expect(screen.getByAltText('Points achieved')).toHaveAttribute('alt', 'Points achieved');
     });
 
     it('should have aria-label on leaderboard link', () => {
@@ -358,5 +371,4 @@ describe('GamificationModal', () => {
       expect(link.closest('a')?.getAttribute('aria-label')).toBe('Go to leaderboard');
     });
   });
-
 });

@@ -70,12 +70,12 @@ describe('ALMCustomPicker', () => {
   describe('Basic Rendering', () => {
     it('should render the component', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should render Picker component', () => {
       renderComponent();
-      expect(screen.getByTestId('custom-picker')).toBeTruthy();
+      expect(screen.getByTestId('custom-picker').getAttribute('data-testid')).toBe('custom-picker');
     });
 
     it('should render all option items', () => {
@@ -86,9 +86,9 @@ describe('ALMCustomPicker', () => {
 
     it('should display option names correctly', () => {
       renderComponent();
-      expect(screen.getByText('Sort by Name')).toBeTruthy();
-      expect(screen.getByText('Sort by Date')).toBeTruthy();
-      expect(screen.getByText('Sort by Popular')).toBeTruthy();
+      expect(screen.getByText('Sort by Name').textContent).toBe('Sort by Name');
+      expect(screen.getByText('Sort by Date').textContent).toBe('Sort by Date');
+      expect(screen.getByText('Sort by Popular').textContent).toBe('Sort by Popular');
     });
   });
 
@@ -108,7 +108,7 @@ describe('ALMCustomPicker', () => {
       const matchingCall = calls.find(
         call => call[0] === 'alm.sort.selectedOption' && call[1].selectedOption === 'Sort by Name'
       );
-      expect(matchingCall).toBeTruthy();
+      expect(matchingCall).toBeDefined();
     });
 
     it('should set aria-label with default selection', () => {
@@ -193,7 +193,7 @@ describe('ALMCustomPicker', () => {
 
   describe('Edge Cases', () => {
     it('should handle empty options array gracefully', () => {
-      const { container } = render(
+      render(
         <ALMCustomPicker
           options={[]}
           onOptionSelected={mockOnOptionSelected}
@@ -201,12 +201,13 @@ describe('ALMCustomPicker', () => {
         />
       );
 
-      expect(container).toBeTruthy();
+      expect(screen.getByTestId('custom-picker').getAttribute('data-testid')).toBe('custom-picker');
     });
 
     it('should handle defaultSelectedOptionId not in options', () => {
-      const { container } = renderComponent({ defaultSelectedOptionId: 'nonexistent' });
-      expect(container).toBeTruthy();
+      renderComponent({ defaultSelectedOptionId: 'nonexistent' });
+      // All options still render; no option is highlighted but picker is shown
+      expect(screen.getAllByTestId('picker-item')).toHaveLength(3);
     });
 
     it('should handle options with special characters', () => {
@@ -224,9 +225,9 @@ describe('ALMCustomPicker', () => {
         />
       );
 
-      expect(screen.getByText('Sort by A-Z')).toBeTruthy();
-      expect(screen.getByText('Sort by 0-9')).toBeTruthy();
-      expect(screen.getByText('Sort by @#$')).toBeTruthy();
+      expect(screen.getByText('Sort by A-Z').textContent).toBe('Sort by A-Z');
+      expect(screen.getByText('Sort by 0-9').textContent).toBe('Sort by 0-9');
+      expect(screen.getByText('Sort by @#$').textContent).toBe('Sort by @#$');
     });
 
     it('should handle options with very long names', () => {
@@ -245,7 +246,7 @@ describe('ALMCustomPicker', () => {
         />
       );
 
-      expect(screen.getByText(/very long option name/)).toBeTruthy();
+      expect(screen.getByText(/very long option name/).textContent).toMatch(/very long option name/);
     });
 
     it('should handle options with duplicate names but different ids', () => {

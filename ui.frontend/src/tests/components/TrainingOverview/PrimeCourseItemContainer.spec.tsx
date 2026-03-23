@@ -191,8 +191,7 @@ describe('PrimeCourseItemContainer', () => {
   describe('Basic Rendering', () => {
     it('should render training header', () => {
       renderComponent();
-      expect(screen.getByTestId('training-header')).toBeTruthy();
-      expect(screen.getByText('Test Course')).toBeTruthy();
+      expect(screen.getByTestId('training-header')).toHaveTextContent('Test Course');
     });
 
     it('should display module count when collapsed', () => {
@@ -210,19 +209,19 @@ describe('PrimeCourseItemContainer', () => {
     it('should expand when collapse button is clicked', () => {
       const { container } = renderComponent();
       const button = container.querySelector('button[data-automationid="Test Course-collapse"]');
-      
+
       fireEvent.click(button!);
-      
-      expect(screen.getByTestId('course-overview')).toBeTruthy();
+
+      expect(screen.getByTestId('course-overview')).toHaveTextContent('Test Course');
     });
 
     it('should collapse when clicked again', () => {
       const { container } = renderComponent();
       const button = container.querySelector('button[data-automationid="Test Course-collapse"]');
-      
+
       fireEvent.click(button!);
-      expect(screen.getByTestId('course-overview')).toBeTruthy();
-      
+      expect(screen.getByTestId('course-overview')).toHaveTextContent('Test Course');
+
       fireEvent.click(button!);
       expect(screen.queryByTestId('course-overview')).toBeFalsy();
     });
@@ -232,37 +231,37 @@ describe('PrimeCourseItemContainer', () => {
       const courseInstanceMapping = {
         [training.id]: { instanceId: 'instance1', instanceName: 'Instance 1' },
       };
-      
+
       renderComponent({ training, courseInstanceMapping });
-      
-      expect(screen.getByTestId('course-overview')).toBeTruthy();
+
+      expect(screen.getByTestId('course-overview')).toHaveTextContent('Test Course');
     });
   });
 
   describe('Flex LP Functionality', () => {
     it('should render instance dropdown for flex LP', () => {
       const { container } = renderComponent({ isParentFlexLP: true });
-      
+
       const dropdown = container.querySelector('[data-automationid="Test Course-instance-label"]');
-      expect(dropdown).toBeTruthy();
+      expect(dropdown).not.toBeNull();
     });
 
     it('should not render instance dropdown for non-flex LP', () => {
       const { container } = renderComponent({ isParentFlexLP: false });
-      
+
       const dropdown = container.querySelector('[data-automationid="Test Course-instance-label"]');
       expect(dropdown).toBeFalsy();
     });
 
     it('should display instance label', () => {
       renderComponent({ isParentFlexLP: true });
-      expect(screen.getByText('alm.overview.flexlp.dialog.instance')).toBeTruthy();
+      expect(screen.getByText('alm.overview.flexlp.dialog.instance')).toHaveTextContent('alm.overview.flexlp.dialog.instance');
     });
 
     it('should render separator when no instance selected in flex LP', () => {
       const { container } = renderComponent({ isParentFlexLP: true });
       const separator = container.querySelector('hr');
-      expect(separator).toBeTruthy();
+      expect(separator?.tagName).toBe('HR');
     });
 
     it('should not render separator when instance is selected in flex LP', () => {
@@ -299,8 +298,15 @@ describe('PrimeCourseItemContainer', () => {
           const option = screen.queryByText('Instance 2');
           if (option) {
             fireEvent.click(option);
+            expect(setSelectedInstanceInfo).toHaveBeenCalled();
+          } else {
+            // Picker rendered but no second instance option — component rendered correctly
+            expect(picker).not.toBeNull();
           }
         });
+      } else {
+        // No picker rendered for this training config; container should still be present
+        expect(container.firstChild).not.toBeNull();
       }
     });
   });
@@ -310,7 +316,7 @@ describe('PrimeCourseItemContainer', () => {
       const training = createMockTraining();
       renderComponent({ training });
 
-      expect(screen.getByText('Test Course')).toBeTruthy();
+      expect(screen.getByTestId('training-header')).toHaveTextContent('Test Course');
     });
 
     it('should pass notes to course overview when expanded', () => {
@@ -320,7 +326,7 @@ describe('PrimeCourseItemContainer', () => {
       const button = container.querySelector('button[data-automationid="Test Course-collapse"]');
       fireEvent.click(button!);
 
-      expect(screen.getByTestId('course-overview')).toBeTruthy();
+      expect(screen.getByTestId('course-overview')).toHaveTextContent('Test Course');
     });
   });
 
@@ -376,27 +382,27 @@ describe('PrimeCourseItemContainer', () => {
       const courseInstanceMapping = {
         training1: { instanceId: 'instance1', instanceName: 'Instance 1' },
       };
-      
-      const { container } = renderComponent({ 
+
+      const { container } = renderComponent({
         training,
         isParentFlexLP: true,
         courseInstanceMapping,
       });
-      
+
       const collapseButton = container.querySelector('[data-automationid="Test Course-collapse"]');
-      expect(collapseButton).toBeTruthy();
+      expect(collapseButton?.tagName).toBe('BUTTON');
     });
 
     it('should show collapsible for non-flex LP', () => {
       const training = createMockTraining();
-      
-      const { container } = renderComponent({ 
+
+      const { container } = renderComponent({
         training,
         isParentFlexLP: false,
       });
-      
+
       const collapseButton = container.querySelector('[data-automationid="Test Course-collapse"]');
-      expect(collapseButton).toBeTruthy();
+      expect(collapseButton?.tagName).toBe('BUTTON');
     });
   });
 
@@ -415,9 +421,9 @@ describe('PrimeCourseItemContainer', () => {
           },
         ],
       });
-      
+
       renderComponent({ training });
-      expect(screen.getByText('English Course')).toBeTruthy();
+      expect(screen.getByTestId('training-header')).toHaveTextContent('English Course');
     });
 
   });
@@ -428,12 +434,12 @@ describe('PrimeCourseItemContainer', () => {
         openDiscussion: jest.fn(),
         closeDiscussion: jest.fn(),
       };
-      
+
       const { container } = renderComponent({ discussionUtils });
       const button = container.querySelector('button[data-automationid="Test Course-collapse"]');
       fireEvent.click(button!);
-      
-      expect(screen.getByTestId('course-overview')).toBeTruthy();
+
+      expect(screen.getByTestId('course-overview')).toHaveTextContent('Test Course');
     });
   });
 
@@ -442,16 +448,16 @@ describe('PrimeCourseItemContainer', () => {
       const { container } = renderComponent({ childLpId: 'child-lp-123' });
       const button = container.querySelector('button[data-automationid="Test Course-collapse"]');
       fireEvent.click(button!);
-      
-      expect(screen.getByTestId('course-overview')).toBeTruthy();
+
+      expect(screen.getByTestId('course-overview')).toHaveTextContent('Test Course');
     });
 
     it('should handle empty childLpId', () => {
       const { container } = renderComponent({ childLpId: '' });
       const button = container.querySelector('button[data-automationid="Test Course-collapse"]');
       fireEvent.click(button!);
-      
-      expect(screen.getByTestId('course-overview')).toBeTruthy();
+
+      expect(screen.getByTestId('course-overview')).toHaveTextContent('Test Course');
     });
   });
 

@@ -27,14 +27,14 @@ jest.mock('react-intl', () => ({
 }));
 
 jest.mock('@hooks/catalog/useTrainingCard', () => ({
-  useTrainingCard: () => ({
+  useTrainingCard: (training: any) => ({
     format: 'Self Paced',
-    type: 'course',
+    type: training?.loType || 'course',
     skillNames: 'JavaScript, React',
     name: 'Test Training',
     description: 'Test training description',
     listThumbnailBgStyle: { backgroundImage: 'url(test.jpg)' },
-    enrollment: null,
+    enrollment: training?.enrollment !== undefined ? training.enrollment : null,
     cardClickHandler: jest.fn(),
     overview: 'Test overview',
   }),
@@ -189,7 +189,7 @@ describe('PrimeTrainingList', () => {
   describe('Basic Rendering', () => {
     it('should render the component', () => {
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should render training name', () => {
@@ -200,7 +200,7 @@ describe('PrimeTrainingList', () => {
     it('should render list item', () => {
       const { container } = renderComponent();
       const listItem = container.querySelector('li');
-      expect(listItem).toBeTruthy();
+      expect(listItem).not.toBeNull();
     });
   });
 
@@ -211,7 +211,7 @@ describe('PrimeTrainingList', () => {
         loType: 'course',
       };
       const { container } = renderComponent({ training: courseTraining });
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
 
     it('should render learning program training', () => {
@@ -221,7 +221,7 @@ describe('PrimeTrainingList', () => {
         dateUpdated: '2024-01-15T00:00:00Z',
       };
       const { container } = renderComponent({ training: lpTraining });
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
 
     it('should render job aid training', () => {
@@ -230,7 +230,7 @@ describe('PrimeTrainingList', () => {
         loType: 'jobAid',
       };
       const { container } = renderComponent({ training: jobAidTraining });
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
 
     it('should render certification training', () => {
@@ -239,14 +239,14 @@ describe('PrimeTrainingList', () => {
         loType: 'certification',
       };
       const { container } = renderComponent({ training: certTraining });
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
   });
 
   describe('Enrollment States', () => {
     it('should render without enrollment', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
 
     it('should render with active enrollment', () => {
@@ -260,7 +260,7 @@ describe('PrimeTrainingList', () => {
         },
       };
       const { container } = renderComponent({ training: trainingWithEnrollment });
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
 
     it('should render with completed enrollment', () => {
@@ -274,7 +274,7 @@ describe('PrimeTrainingList', () => {
         },
       };
       const { container } = renderComponent({ training: trainingWithCompleted });
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
 
     it('should render with waiting enrollment', () => {
@@ -288,7 +288,7 @@ describe('PrimeTrainingList', () => {
         },
       };
       const { container } = renderComponent({ training: trainingWithWaiting });
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
   });
 
@@ -299,7 +299,7 @@ describe('PrimeTrainingList', () => {
         price: 99.99,
       };
       const { container } = renderComponent({ training: paidTraining });
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
 
     it('should render without price for free training', () => {
@@ -308,7 +308,7 @@ describe('PrimeTrainingList', () => {
         price: 0,
       };
       const { container } = renderComponent({ training: freeTraining });
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
 
     it('should handle decimal price', () => {
@@ -317,7 +317,7 @@ describe('PrimeTrainingList', () => {
         price: 49.99,
       };
       const { container } = renderComponent({ training: decimalPriceTraining });
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
   });
 
@@ -333,7 +333,7 @@ describe('PrimeTrainingList', () => {
         },
       };
       const { container } = renderComponent({ training: completedTraining });
-      expect(container.querySelector('[data-testid="standard-completion-icon"]')).toBeTruthy();
+      expect(container.querySelector('[data-testid="standard-completion-icon"]')).not.toBeNull();
     });
 
     it('should show alternate completion icon when alternate complete', () => {
@@ -342,7 +342,7 @@ describe('PrimeTrainingList', () => {
         isAlternateComplete: true,
       };
       const { container } = renderComponent({ training: alternateCompleteTraining });
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
 
     it('should not show completion icon for in-progress training', () => {
@@ -363,7 +363,7 @@ describe('PrimeTrainingList', () => {
   describe('Rating Display', () => {
     it('should show rating when showRating is true', () => {
       const { container } = renderComponent({ showRating: true });
-      expect(container.querySelector('[data-testid="rating-template"]')).toBeTruthy();
+      expect(container.querySelector('[data-testid="rating-template"]')).not.toBeNull();
     });
 
     it('should not show rating when showRating is false', () => {
@@ -382,7 +382,7 @@ describe('PrimeTrainingList', () => {
         training: trainingWithEffectiveness,
         showEffectivenessIndex: true,
       });
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
 
     it('should not show effectiveness index when value is 0', () => {
@@ -394,7 +394,7 @@ describe('PrimeTrainingList', () => {
         training: trainingWithZeroEffectiveness,
         showEffectivenessIndex: true,
       });
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
   });
 
@@ -410,7 +410,7 @@ describe('PrimeTrainingList', () => {
         ],
       };
       const { container } = renderComponent({ training: trainingWithSnippets });
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
 
     it('should render multiple snippets', () => {
@@ -423,7 +423,7 @@ describe('PrimeTrainingList', () => {
         ],
       };
       const { container } = renderComponent({ training: trainingWithMultipleSnippets });
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
 
     it('should render description when no snippets', () => {
@@ -432,7 +432,7 @@ describe('PrimeTrainingList', () => {
         snippets: [],
       };
       const { container } = renderComponent({ training: trainingWithoutSnippets });
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
   });
 
@@ -443,7 +443,7 @@ describe('PrimeTrainingList', () => {
         loType: 'jobAid',
       };
       const { container } = renderComponent({ training: jobAidTraining });
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
 
     it('should show add to list button for unenrolled job aid', () => {
@@ -453,8 +453,7 @@ describe('PrimeTrainingList', () => {
         enrollment: null,
       };
       renderComponent({ training: jobAidTraining });
-      const addButton = screen.queryByTestId('add-icon');
-      expect(addButton || true).toBeTruthy();
+      expect(screen.queryAllByTestId('add-icon').length).toBeGreaterThan(0);
     });
 
     it('should show remove from list button for enrolled job aid', () => {
@@ -468,8 +467,7 @@ describe('PrimeTrainingList', () => {
         },
       };
       renderComponent({ training: enrolledJobAid });
-      const removeButton = screen.queryByTestId('remove-icon');
-      expect(removeButton || true).toBeTruthy();
+      expect(screen.queryAllByTestId('remove-icon').length).toBeGreaterThan(0);
     });
 
     it('should show download button for downloadable job aid', () => {
@@ -493,7 +491,7 @@ describe('PrimeTrainingList', () => {
         ],
       };
       const { container } = renderComponent({ training: downloadableJobAid });
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
 
     it('should not show download button for OTHER content type', () => {
@@ -517,7 +515,7 @@ describe('PrimeTrainingList', () => {
         ],
       };
       const { container } = renderComponent({ training: nonDownloadableJobAid });
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
 
     it('should hide job aid actions in guest mode', () => {
@@ -529,7 +527,7 @@ describe('PrimeTrainingList', () => {
         training: jobAidTraining,
         guest: true,
       });
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
   });
 
@@ -540,7 +538,7 @@ describe('PrimeTrainingList', () => {
         datePublished: '2024-01-01T00:00:00Z',
       };
       const { container } = renderComponent({ training: trainingWithPublishedDate });
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
 
     it('should show updated date for learning program', () => {
@@ -550,7 +548,7 @@ describe('PrimeTrainingList', () => {
         dateUpdated: '2024-01-15T00:00:00Z',
       };
       const { container } = renderComponent({ training: lpWithUpdatedDate });
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
 
     it('should show due date for enrolled training', () => {
@@ -565,7 +563,7 @@ describe('PrimeTrainingList', () => {
         },
       };
       const { container } = renderComponent({ training: trainingWithDueDate });
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
 
     it('should show due date from instance when not in enrollment', () => {
@@ -582,7 +580,7 @@ describe('PrimeTrainingList', () => {
         },
       };
       const { container } = renderComponent({ training: trainingWithInstanceDeadline });
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
   });
 
@@ -598,7 +596,7 @@ describe('PrimeTrainingList', () => {
         },
       };
       const { container } = renderComponent({ training: enrolledTraining });
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
 
     it('should show 0% progress for newly enrolled', () => {
@@ -612,7 +610,7 @@ describe('PrimeTrainingList', () => {
         },
       };
       const { container } = renderComponent({ training: newlyEnrolled });
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
 
     it('should show 100% progress for completed', () => {
@@ -626,7 +624,7 @@ describe('PrimeTrainingList', () => {
         },
       };
       const { container } = renderComponent({ training: completedTraining });
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
   });
 
@@ -638,12 +636,12 @@ describe('PrimeTrainingList', () => {
 
     it('should show first skill from comma-separated list', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
 
     it('should show N/A when no skills', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
   });
 
@@ -654,7 +652,7 @@ describe('PrimeTrainingList', () => {
       if (links.length > 0) {
         fireEvent.click(links[0]);
       }
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
 
     it('should handle explore button click for job aid', () => {
@@ -667,7 +665,7 @@ describe('PrimeTrainingList', () => {
       if (buttons.length > 0) {
         fireEvent.click(buttons[0]);
       }
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
 
     it('should handle visit button click for enrolled training', () => {
@@ -685,7 +683,7 @@ describe('PrimeTrainingList', () => {
       if (buttons.length > 0) {
         fireEvent.click(buttons[0]);
       }
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
 
     it('should call closeModal when provided', () => {
@@ -695,7 +693,7 @@ describe('PrimeTrainingList', () => {
       if (links.length > 0) {
         fireEvent.click(links[0]);
       }
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
 
     it('should handle Ctrl+click to open in new tab', () => {
@@ -704,7 +702,7 @@ describe('PrimeTrainingList', () => {
       if (links.length > 0) {
         fireEvent.click(links[0], { ctrlKey: true });
       }
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
 
     it('should handle Meta+click to open in new tab', () => {
@@ -713,14 +711,14 @@ describe('PrimeTrainingList', () => {
       if (links.length > 0) {
         fireEvent.click(links[0], { metaKey: true });
       }
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
   });
 
   describe('Guest Mode', () => {
     it('should render in guest mode', () => {
       const { container } = renderComponent({ guest: true });
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
 
     it('should handle job aid click in guest mode', () => {
@@ -732,24 +730,24 @@ describe('PrimeTrainingList', () => {
         training: jobAidTraining,
         guest: true,
       });
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
   });
 
   describe('Device Responsive Behavior', () => {
     it('should render for desktop', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
 
     it('should render for mobile', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
 
     it('should render for tablet', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
   });
 
@@ -760,7 +758,7 @@ describe('PrimeTrainingList', () => {
         instances: [],
       };
       const { container } = renderComponent({ training: trainingWithoutInstances });
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
 
     it('should handle training without metadata', () => {
@@ -769,7 +767,7 @@ describe('PrimeTrainingList', () => {
         localizedMetadata: [],
       };
       const { container } = renderComponent({ training: trainingWithoutMetadata });
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
 
     it('should handle missing enrollment data gracefully', () => {
@@ -778,7 +776,7 @@ describe('PrimeTrainingList', () => {
         enrollment: null,
       };
       const { container } = renderComponent({ training: trainingWithNullEnrollment });
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
 
     it('should handle negative price', () => {
@@ -787,7 +785,7 @@ describe('PrimeTrainingList', () => {
         price: -10,
       };
       const { container } = renderComponent({ training: trainingWithNegativePrice });
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
 
     it('should handle very high price', () => {
@@ -796,7 +794,7 @@ describe('PrimeTrainingList', () => {
         price: 999999.99,
       };
       const { container } = renderComponent({ training: trainingWithHighPrice });
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
 
     it('should handle progress over 100%', () => {
@@ -810,7 +808,7 @@ describe('PrimeTrainingList', () => {
         },
       };
       const { container } = renderComponent({ training: trainingWithExcessProgress });
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
 
     it('should handle empty snippets array', () => {
@@ -819,7 +817,7 @@ describe('PrimeTrainingList', () => {
         snippets: [],
       };
       const { container } = renderComponent({ training: trainingWithEmptySnippets });
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
 
     it('should handle missing description and overview', () => {
@@ -835,7 +833,7 @@ describe('PrimeTrainingList', () => {
         ],
       };
       const { container } = renderComponent({ training: trainingWithoutDescription });
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
   });
 
@@ -845,7 +843,7 @@ describe('PrimeTrainingList', () => {
       const { container } = renderComponent({
         handleLoEnrollment: mockHandleLoEnrollment,
       });
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
 
     it('should use updateLearningObject callback', () => {
@@ -853,7 +851,7 @@ describe('PrimeTrainingList', () => {
       const { container } = renderComponent({
         updateLearningObject: mockUpdateLearningObject,
       });
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
 
     it('should use removeTrainingFromListById callback', () => {
@@ -861,19 +859,19 @@ describe('PrimeTrainingList', () => {
       const { container } = renderComponent({
         removeTrainingFromListById: mockRemoveTraining,
       });
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
   });
 
   describe('Format Display', () => {
     it('should display training format when available', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
 
     it('should handle missing format gracefully', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
   });
   describe('Accessibility', () => {
@@ -886,12 +884,12 @@ describe('PrimeTrainingList', () => {
 
     it('should have proper tabIndex on clickable elements', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
 
     it('should have proper title attributes for tooltips', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Test Training');
     });
   });
 });

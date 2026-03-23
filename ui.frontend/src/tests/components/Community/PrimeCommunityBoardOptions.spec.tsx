@@ -63,39 +63,37 @@ describe('PrimeCommunityBoardOptions', () => {
   describe('Basic Rendering', () => {
     it('should render the component', () => {
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.querySelector('.primeBoardOptionsList')).not.toBeNull();
     });
 
     it('should render Copy URL option', () => {
       renderComponent();
-      expect(screen.getByText('Copy URL')).toBeTruthy();
+      expect(screen.getByText('Copy URL')).toHaveTextContent('Copy URL');
     });
 
     it('should render Report option', () => {
       renderComponent();
-      expect(screen.getByText('Report')).toBeTruthy();
+      expect(screen.getByText('Report')).toHaveTextContent('Report');
     });
 
     it('should render separator', () => {
       const { container } = renderComponent();
       const separator = container.querySelector('.primeSeperator');
-      expect(separator).toBeTruthy();
+      expect(separator?.tagName).toBe('DIV');
     });
   });
 
   describe('Copy URL Functionality', () => {
     it('should have Copy URL option visible', () => {
       renderComponent();
-      expect(screen.getByText('Copy URL')).toBeTruthy();
+      expect(screen.getByText('Copy URL')).toHaveTextContent('Copy URL');
     });
 
-    it('should handle copy URL button click without errors', () => {
+    it('should render Copy URL option inside the primeBoardOption container', () => {
       renderComponent();
       const copyButton = screen.getByText('Copy URL');
 
-      // Component calls getALMConfig which may fail in test environment
-      // Just verify button exists and can be clicked
-      expect(copyButton).toBeTruthy();
+      expect(copyButton.parentElement?.className).toContain('primeBoardOption');
     });
   });
 
@@ -113,7 +111,9 @@ describe('PrimeCommunityBoardOptions', () => {
       renderComponent({ reportBoardHandler: undefined });
       const reportButton = screen.getByText('Report');
 
-      expect(() => fireEvent.click(reportButton)).not.toThrow();
+      fireEvent.click(reportButton);
+
+      expect(mockReportBoardHandler).not.toHaveBeenCalled();
     });
 
     it('should handle multiple report clicks', () => {
@@ -150,7 +150,7 @@ describe('PrimeCommunityBoardOptions', () => {
     });
 
     it('should call boardOptionsHandler when clicking outside', () => {
-      const { container } = renderComponent();
+      renderComponent();
 
       // Click outside the component
       fireEvent.click(document.body);
@@ -171,7 +171,9 @@ describe('PrimeCommunityBoardOptions', () => {
     it('should handle missing boardOptionsHandler', () => {
       renderComponent({ boardOptionsHandler: undefined });
 
-      expect(() => fireEvent.click(document.body)).not.toThrow();
+      fireEvent.click(document.body);
+
+      expect(mockBoardOptionsHandler).not.toHaveBeenCalled();
     });
 
     it('should handle multiple outside clicks', () => {
@@ -187,36 +189,36 @@ describe('PrimeCommunityBoardOptions', () => {
 
   describe('Board Props', () => {
     it('should accept board with different ID', () => {
-      const { container } = renderComponent({ board: { id: 'xyz-789' } });
-      expect(container.firstChild).toBeTruthy();
+      renderComponent({ board: { id: 'xyz-789' } });
+      expect(screen.getByText('Copy URL')).toHaveTextContent('Copy URL');
     });
 
     it('should accept board with special characters in ID', () => {
-      const { container } = renderComponent({ board: { id: 'board-<test>-123' } });
-      expect(container.firstChild).toBeTruthy();
+      renderComponent({ board: { id: 'board-<test>-123' } });
+      expect(screen.getByText('Report')).toHaveTextContent('Report');
     });
 
     it('should accept board with empty ID', () => {
-      const { container } = renderComponent({ board: { id: '' } });
-      expect(container.firstChild).toBeTruthy();
+      renderComponent({ board: { id: '' } });
+      expect(screen.getByText('Copy URL')).toHaveTextContent('Copy URL');
     });
 
     it('should accept board with very long ID', () => {
       const longId = 'a'.repeat(1000);
-      const { container } = renderComponent({ board: { id: longId } });
-      expect(container.firstChild).toBeTruthy();
+      renderComponent({ board: { id: longId } });
+      expect(screen.getByText('Copy URL')).toHaveTextContent('Copy URL');
     });
   });
 
   describe('Internationalization', () => {
     it('should use translated Copy URL text', () => {
       renderComponent();
-      expect(screen.getByText('Copy URL')).toBeTruthy();
+      expect(screen.getByText('Copy URL')).toHaveTextContent('Copy URL');
     });
 
     it('should use translated Report text', () => {
       renderComponent();
-      expect(screen.getByText('Report')).toBeTruthy();
+      expect(screen.getByText('Report')).toHaveTextContent('Report');
     });
 
     it('should handle different locales', () => {
@@ -231,8 +233,8 @@ describe('PrimeCommunityBoardOptions', () => {
         </IntlProvider>
       );
 
-      expect(screen.getByText("Copier l'URL")).toBeTruthy();
-      expect(screen.getByText('Signaler')).toBeTruthy();
+      expect(screen.getByText("Copier l'URL")).toHaveTextContent("Copier l'URL");
+      expect(screen.getByText('Signaler')).toHaveTextContent('Signaler');
     });
 
     it('should use default messages if translations missing', () => {
@@ -242,14 +244,14 @@ describe('PrimeCommunityBoardOptions', () => {
         </IntlProvider>
       );
 
-      expect(screen.getByText('Copy URL')).toBeTruthy();
-      expect(screen.getByText('Report')).toBeTruthy();
+      expect(screen.getByText('Copy URL')).toHaveTextContent('Copy URL');
+      expect(screen.getByText('Report')).toHaveTextContent('Report');
     });
   });
 
   describe('CSS Classes', () => {
     it('should apply primeBoardOption class to Copy URL', () => {
-      const { container } = renderComponent();
+      renderComponent();
       const copyOption = screen.getByText('Copy URL').parentElement;
       expect(copyOption?.className).toContain('primeBoardOption');
     });
@@ -257,14 +259,13 @@ describe('PrimeCommunityBoardOptions', () => {
     it('should apply primeBoardCriticalOption class to Report', () => {
       const { container } = renderComponent();
       const reportOption = container.querySelector('.primeBoardCriticalOption');
-      expect(reportOption).toBeTruthy();
-      expect(reportOption?.textContent).toContain('Report');
+      expect(reportOption?.textContent).toBe('Report');
     });
 
     it('should have primeBoardOptionsList class on container', () => {
       const { container } = renderComponent();
       const optionsList = container.querySelector('.primeBoardOptionsList');
-      expect(optionsList).toBeTruthy();
+      expect(optionsList?.tagName).toBe('DIV');
     });
   });
 
@@ -280,13 +281,14 @@ describe('PrimeCommunityBoardOptions', () => {
     });
 
     it('should handle all handlers being undefined', () => {
-      const { container } = renderComponent({
+      renderComponent({
         boardOptionsHandler: undefined,
         copyBoardUrlHandler: undefined,
         reportBoardHandler: undefined,
       });
 
-      expect(container.firstChild).toBeTruthy();
+      expect(screen.getByText('Copy URL')).toHaveTextContent('Copy URL');
+      expect(screen.getByText('Report')).toHaveTextContent('Report');
     });
 
     it('should handle component remount', () => {
@@ -318,5 +320,4 @@ describe('PrimeCommunityBoardOptions', () => {
       removeEventListenerSpy.mockRestore();
     });
   });
-
 });

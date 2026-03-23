@@ -46,14 +46,14 @@ describe('PrlLevelSelector', () => {
   describe('Basic Rendering', () => {
     it('should render without crashing', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.querySelectorAll('input[type="radio"]').length).toBe(9);
     });
 
     it('should render all criteria items', () => {
       renderComponent();
-      expect(screen.getByText('JavaScript')).toBeTruthy();
-      expect(screen.getByText('Python')).toBeTruthy();
-      expect(screen.getByText('React')).toBeTruthy();
+      expect(screen.getByText('JavaScript').tagName).toBe('H3');
+      expect(screen.getByText('Python').tagName).toBe('H3');
+      expect(screen.getByText('React').tagName).toBe('H3');
     });
 
     it('should render radio groups for each criterion', () => {
@@ -73,7 +73,7 @@ describe('PrlLevelSelector', () => {
       const { container } = renderComponent();
       const ul = container.querySelector('ul');
       const li = container.querySelectorAll('li');
-      expect(ul).toBeTruthy();
+      expect(ul?.tagName).toBe('UL');
       expect(li.length).toBe(3);
     });
   });
@@ -81,7 +81,7 @@ describe('PrlLevelSelector', () => {
   describe('Header Rendering', () => {
     it('should render header when headerText prop is provided', () => {
       renderComponent({ headerText: 'Select Your Level' });
-      expect(screen.getByText('Select Your Level')).toBeTruthy();
+      expect(screen.getByText('Select Your Level').tagName).toBe('H2');
     });
 
     it('should not render header when headerText is empty', () => {
@@ -93,7 +93,7 @@ describe('PrlLevelSelector', () => {
     it('should render header with proper heading level', () => {
       const { container } = renderComponent({ headerText: 'Skill Levels' });
       const h2 = container.querySelector('h2');
-      expect(h2).toBeTruthy();
+      expect(h2?.tagName).toBe('H2');
       expect(h2?.textContent).toBe('Skill Levels');
     });
 
@@ -193,7 +193,10 @@ describe('PrlLevelSelector', () => {
       const { container } = renderComponent({ onChangeHandler: undefined });
 
       const beginnerRadio = container.querySelector('#skill-1beginner') as HTMLInputElement;
+      // Clicking should not throw even without an onChangeHandler
       expect(() => fireEvent.click(beginnerRadio)).not.toThrow();
+      // Controlled component: checked state only changes if the handler updates state
+      expect(beginnerRadio.checked).toBe(false);
     });
 
     it('should handle onChange event with correct value', () => {
@@ -230,20 +233,20 @@ describe('PrlLevelSelector', () => {
 
     it('should have unique IDs for each radio button', () => {
       const { container } = renderComponent();
-      
-      expect(container.querySelector('#skill-1beginner')).toBeTruthy();
-      expect(container.querySelector(`#skill-1${INTERMEDIATE}`)).toBeTruthy();
-      expect(container.querySelector(`#skill-1${ADVANCED}`)).toBeTruthy();
+
+      expect((container.querySelector('#skill-1beginner') as HTMLInputElement)?.value).toBe('beginner');
+      expect((container.querySelector(`#skill-1${INTERMEDIATE}`) as HTMLInputElement)?.value).toBe(INTERMEDIATE);
+      expect((container.querySelector(`#skill-1${ADVANCED}`) as HTMLInputElement)?.value).toBe(ADVANCED);
     });
 
     it('should have proper label associations', () => {
       const { container } = renderComponent();
-      
+
       const radio = container.querySelector('#skill-1beginner') as HTMLInputElement;
       const label = container.querySelector(`label[for="skill-1beginner"]`);
-      
-      expect(radio).toBeTruthy();
-      expect(label).toBeTruthy();
+
+      expect(radio?.type).toBe('radio');
+      expect(label?.getAttribute('for')).toBe('skill-1beginner');
     });
 
     it('should render radio buttons with correct type', () => {
@@ -290,14 +293,14 @@ describe('PrlLevelSelector', () => {
 
     it('should have aria-labelledby for each radiogroup', () => {
       const { container } = renderComponent();
-      
+
       const jsRadioGroup = container.querySelector('[aria-labelledby="skill-1"]');
       const pythonRadioGroup = container.querySelector('[aria-labelledby="skill-2"]');
       const reactRadioGroup = container.querySelector('[aria-labelledby="skill-3"]');
 
-      expect(jsRadioGroup).toBeTruthy();
-      expect(pythonRadioGroup).toBeTruthy();
-      expect(reactRadioGroup).toBeTruthy();
+      expect(jsRadioGroup?.getAttribute('aria-labelledby')).toBe('skill-1');
+      expect(pythonRadioGroup?.getAttribute('aria-labelledby')).toBe('skill-2');
+      expect(reactRadioGroup?.getAttribute('aria-labelledby')).toBe('skill-3');
     });
 
     it('should have h3 heading for each criterion', () => {
@@ -308,12 +311,12 @@ describe('PrlLevelSelector', () => {
 
     it('should associate h3 id with radiogroup aria-labelledby', () => {
       const { container } = renderComponent();
-      
+
       const h3 = container.querySelector('#skill-1');
       const radioGroup = container.querySelector('[aria-labelledby="skill-1"]');
-      
-      expect(h3).toBeTruthy();
-      expect(radioGroup).toBeTruthy();
+
+      expect(h3?.textContent).toBe('JavaScript');
+      expect(radioGroup?.getAttribute('role')).toBe('radiogroup');
     });
   });
 
@@ -326,14 +329,14 @@ describe('PrlLevelSelector', () => {
 
     it('should handle undefined options', () => {
       const { container } = renderComponent({ options: undefined });
-      expect(container).toBeTruthy();
+      expect(container.querySelectorAll('input[type="radio"]').length).toBe(0);
     });
 
     it('should handle single criterion', () => {
       const singleOption = [{ id: 'skill-1', name: 'Solo Skill', levels: [INTERMEDIATE] }];
       const { container } = renderComponent({ options: singleOption });
-      
-      expect(screen.getByText('Solo Skill')).toBeTruthy();
+
+      expect(screen.getByText('Solo Skill').tagName).toBe('H3');
       const radioInputs = container.querySelectorAll('input[type="radio"]');
       expect(radioInputs.length).toBe(3);
     });
@@ -341,19 +344,19 @@ describe('PrlLevelSelector', () => {
     it('should handle criterion with special characters in name', () => {
       const specialOption = [{ id: 'skill-1', name: 'C++/C#', levels: [ADVANCED] }];
       renderComponent({ options: specialOption });
-      expect(screen.getByText('C++/C#')).toBeTruthy();
+      expect(screen.getByText('C++/C#').tagName).toBe('H3');
     });
 
     it('should handle very long criterion names', () => {
       const longNameOption = [
-        { 
-          id: 'skill-1', 
+        {
+          id: 'skill-1',
           name: 'Very Long Skill Name That Might Cause Layout Issues In The UI',
-          levels: [INTERMEDIATE] 
+          levels: [INTERMEDIATE],
         }
       ];
       renderComponent({ options: longNameOption });
-      expect(screen.getByText('Very Long Skill Name That Might Cause Layout Issues In The UI')).toBeTruthy();
+      expect(screen.getByText('Very Long Skill Name That Might Cause Layout Issues In The UI').tagName).toBe('H3');
     });
   });
 
@@ -407,14 +410,14 @@ describe('PrlLevelSelector', () => {
         </IntlProvider>
       );
 
-      expect(screen.getByText('New Skill')).toBeTruthy();
+      expect(screen.getByText('New Skill').tagName).toBe('H3');
       const radioInputs = container.querySelectorAll('input[type="radio"]');
       expect(radioInputs.length).toBe(3); // 1 criterion × 3 levels
     });
 
     it('should update when headerText changes', () => {
       const { rerender } = renderComponent({ headerText: 'Initial Header' });
-      expect(screen.getByText('Initial Header')).toBeTruthy();
+      expect(screen.getByText('Initial Header').tagName).toBe('H2');
 
       rerender(
         <IntlProvider locale="en" messages={{}}>
@@ -423,7 +426,7 @@ describe('PrlLevelSelector', () => {
       );
 
       expect(screen.queryByText('Initial Header')).toBeNull();
-      expect(screen.getByText('Updated Header')).toBeTruthy();
+      expect(screen.getByText('Updated Header').tagName).toBe('H2');
     });
   });
 
@@ -431,13 +434,13 @@ describe('PrlLevelSelector', () => {
     it('should render container with correct class', () => {
       const { container } = renderComponent();
       const containerDiv = container.querySelector('.prlLevelSelectContainer');
-      expect(containerDiv).toBeTruthy();
+      expect(containerDiv?.tagName).toBe('DIV');
     });
 
     it('should render ul element', () => {
       const { container } = renderComponent();
       const ul = container.querySelector('ul');
-      expect(ul).toBeTruthy();
+      expect(ul?.tagName).toBe('UL');
     });
 
     it('should render li elements for each option', () => {

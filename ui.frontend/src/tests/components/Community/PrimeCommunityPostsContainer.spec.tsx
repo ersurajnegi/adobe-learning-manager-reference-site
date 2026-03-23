@@ -67,34 +67,34 @@ describe('PrimeCommunityPostsContainer', () => {
   describe('Basic Rendering', () => {
     it('should render the component', () => {
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.querySelector('#load-more-posts')).not.toBeNull();
     });
 
     it('should render all posts', () => {
       renderComponent();
-      expect(screen.getByTestId('post-post-1')).toBeTruthy();
-      expect(screen.getByTestId('post-post-2')).toBeTruthy();
-      expect(screen.getByTestId('post-post-3')).toBeTruthy();
+      expect(screen.getByTestId('post-post-1').getAttribute('data-testid')).toBe('post-post-1');
+      expect(screen.getByTestId('post-post-2').getAttribute('data-testid')).toBe('post-post-2');
+      expect(screen.getByTestId('post-post-3').getAttribute('data-testid')).toBe('post-post-3');
     });
 
     it('should render load more container', () => {
       renderComponent();
-      expect(screen.getByText('Load more')).toBeTruthy();
+      expect(screen.getByText('Load more').tagName).toBe('BUTTON');
     });
 
     it('should render posts with correct content', () => {
       renderComponent();
-      expect(screen.getByText('Post: Post 1')).toBeTruthy();
-      expect(screen.getByText('Post: Post 2')).toBeTruthy();
-      expect(screen.getByText('Post: Post 3')).toBeTruthy();
+      expect(screen.getByText('Post: Post 1').textContent).toBe('Post: Post 1');
+      expect(screen.getByText('Post: Post 2').textContent).toBe('Post: Post 2');
+      expect(screen.getByText('Post: Post 3').textContent).toBe('Post: Post 3');
     });
   });
 
   describe('Posts Rendering', () => {
     it('should render single post', () => {
       renderComponent({ posts: [createMockPost('post-1', 'Solo Post')] });
-      expect(screen.getByTestId('post-post-1')).toBeTruthy();
-      expect(screen.getByText('Post: Solo Post')).toBeTruthy();
+      expect(screen.getByTestId('post-post-1').getAttribute('data-testid')).toBe('post-post-1');
+      expect(screen.getByText('Post: Solo Post').textContent).toBe('Post: Solo Post');
     });
 
     it('should render many posts', () => {
@@ -103,8 +103,8 @@ describe('PrimeCommunityPostsContainer', () => {
       );
       renderComponent({ posts: manyPosts });
 
-      expect(screen.getByTestId('post-post-0')).toBeTruthy();
-      expect(screen.getByTestId('post-post-9')).toBeTruthy();
+      expect(screen.getByTestId('post-post-0').getAttribute('data-testid')).toBe('post-post-0');
+      expect(screen.getByTestId('post-post-9').getAttribute('data-testid')).toBe('post-post-9');
     });
 
     it('should render empty when posts is null', () => {
@@ -121,8 +121,8 @@ describe('PrimeCommunityPostsContainer', () => {
       const posts = [createMockPost('unique-1', 'Post 1'), createMockPost('unique-2', 'Post 2')];
       renderComponent({ posts });
 
-      expect(screen.getByTestId('post-unique-1')).toBeTruthy();
-      expect(screen.getByTestId('post-unique-2')).toBeTruthy();
+      expect(screen.getByTestId('post-unique-1').getAttribute('data-testid')).toBe('post-unique-1');
+      expect(screen.getByTestId('post-unique-2').getAttribute('data-testid')).toBe('post-unique-2');
     });
 
     it('should render posts in order', () => {
@@ -138,7 +138,7 @@ describe('PrimeCommunityPostsContainer', () => {
   describe('Load More Button', () => {
     it('should show load more button when hasMoreItems is true', () => {
       renderComponent({ hasMoreItems: true });
-      expect(screen.getByText('Load more')).toBeTruthy();
+      expect(screen.getByText('Load more').tagName).toBe('BUTTON');
     });
 
     it('should not show load more button when hasMoreItems is false', () => {
@@ -181,12 +181,12 @@ describe('PrimeCommunityPostsContainer', () => {
     it('should have isQuiet attribute', () => {
       renderComponent();
       const button = screen.getByText('Load more');
-      expect(button.getAttribute('data-isquiet')).toBeTruthy();
+      expect(button.getAttribute('data-isquiet')).toBe('true');
     });
 
     it('should be wrapped in Spectrum Provider', () => {
       renderComponent();
-      expect(screen.getByTestId('spectrum-provider')).toBeTruthy();
+      expect(screen.getByTestId('spectrum-provider').getAttribute('data-testid')).toBe('spectrum-provider');
     });
   });
 
@@ -194,7 +194,7 @@ describe('PrimeCommunityPostsContainer', () => {
     it('should have load-more-posts id', () => {
       const { container } = renderComponent();
       const loadMoreContainer = container.querySelector('#load-more-posts');
-      expect(loadMoreContainer).toBeTruthy();
+      expect(loadMoreContainer?.id).toBe('load-more-posts');
     });
 
     it('should render empty string when no more items', () => {
@@ -207,7 +207,7 @@ describe('PrimeCommunityPostsContainer', () => {
       const { container } = renderComponent({ hasMoreItems: true });
       const loadMoreContainer = container.querySelector('#load-more-posts');
       const button = loadMoreContainer?.querySelector('button');
-      expect(button).toBeTruthy();
+      expect(button?.tagName).toBe('BUTTON');
     });
 
     it('should have correct CSS class', () => {
@@ -220,7 +220,7 @@ describe('PrimeCommunityPostsContainer', () => {
   describe('Internationalization', () => {
     it('should display translated "Load more" text', () => {
       renderComponent();
-      expect(screen.getByText('Load more')).toBeTruthy();
+      expect(screen.getByText('Load more').textContent).toBe('Load more');
     });
 
     it('should handle different locales', () => {
@@ -234,7 +234,7 @@ describe('PrimeCommunityPostsContainer', () => {
         </IntlProvider>
       );
 
-      expect(screen.getByText('Charger plus')).toBeTruthy();
+      expect(screen.getByText('Charger plus').textContent).toBe('Charger plus');
     });
 
     it('should use default message if translation missing', () => {
@@ -244,7 +244,7 @@ describe('PrimeCommunityPostsContainer', () => {
         </IntlProvider>
       );
 
-      expect(screen.getByText('Load more')).toBeTruthy();
+      expect(screen.getByText('Load more').textContent).toBe('Load more');
     });
 
     it('should handle German locale', () => {
@@ -258,7 +258,7 @@ describe('PrimeCommunityPostsContainer', () => {
         </IntlProvider>
       );
 
-      expect(screen.getByText('Mehr laden')).toBeTruthy();
+      expect(screen.getByText('Mehr laden').textContent).toBe('Mehr laden');
     });
   });
 
@@ -266,13 +266,19 @@ describe('PrimeCommunityPostsContainer', () => {
     it('should handle loadMorePosts being undefined', () => {
       renderComponent({ loadMorePosts: undefined });
       const button = screen.getByText('Load more');
-      expect(() => fireEvent.click(button)).not.toThrow();
+
+      fireEvent.click(button);
+
+      expect(mockLoadMorePosts).not.toHaveBeenCalled();
     });
 
     it('should handle loadMorePosts being null', () => {
       renderComponent({ loadMorePosts: null as any });
       const button = screen.getByText('Load more');
-      expect(() => fireEvent.click(button)).not.toThrow();
+
+      fireEvent.click(button);
+
+      expect(mockLoadMorePosts).not.toHaveBeenCalled();
     });
 
     it('should render with minimal props', () => {
@@ -285,7 +291,7 @@ describe('PrimeCommunityPostsContainer', () => {
           />
         </IntlProvider>
       );
-      expect(container.firstChild).toBeTruthy();
+      expect(container.querySelector('#load-more-posts')?.id).toBe('load-more-posts');
     });
   });
 
@@ -297,30 +303,30 @@ describe('PrimeCommunityPostsContainer', () => {
       ];
 
       const { container } = renderComponent({ posts: duplicatePosts });
-      expect(container.firstChild).toBeTruthy();
+      expect(container.querySelectorAll('[data-testid="post-same-id"]').length).toBeGreaterThan(0);
     });
 
     it('should handle very long post text', () => {
       const longTextPost = createMockPost('post-1', 'A'.repeat(5000));
       renderComponent({ posts: [longTextPost] });
-      expect(screen.getByText(`Post: ${'A'.repeat(5000)}`)).toBeTruthy();
+      expect(screen.getByText(`Post: ${'A'.repeat(5000)}`).textContent).toBe(`Post: ${'A'.repeat(5000)}`);
     });
 
     it('should handle special characters in post text', () => {
       const specialPost = createMockPost('post-1', 'Post & <Test> "with" \'quotes\'');
       renderComponent({ posts: [specialPost] });
-      expect(screen.getByText('Post: Post & <Test> "with" \'quotes\'')).toBeTruthy();
+      expect(screen.getByText('Post: Post & <Test> "with" \'quotes\'').textContent).toBe('Post: Post & <Test> "with" \'quotes\'');
     });
 
     it('should handle empty post ID', () => {
       const emptyIdPost = createMockPost('', 'Empty ID Post');
       renderComponent({ posts: [emptyIdPost] });
-      expect(screen.getByTestId('post-')).toBeTruthy();
+      expect(screen.getByTestId('post-').getAttribute('data-testid')).toBe('post-');
     });
 
     it('should handle hasMoreItems with no posts', () => {
       renderComponent({ posts: [], hasMoreItems: true });
-      expect(screen.getByText('Load more')).toBeTruthy();
+      expect(screen.getByText('Load more').tagName).toBe('BUTTON');
     });
 
     it('should handle hasMoreItems false with many posts', () => {
@@ -334,13 +340,13 @@ describe('PrimeCommunityPostsContainer', () => {
     it('should handle unicode in post text', () => {
       const unicodePost = createMockPost('post-1', 'Post with emoji 🎉 and unicode ñ');
       renderComponent({ posts: [unicodePost] });
-      expect(screen.getByText('Post: Post with emoji 🎉 and unicode ñ')).toBeTruthy();
+      expect(screen.getByText('Post: Post with emoji 🎉 and unicode ñ').textContent).toBe('Post: Post with emoji 🎉 and unicode ñ');
     });
 
     it('should handle HTML-like content in post text', () => {
       const htmlPost = createMockPost('post-1', '<script>alert("test")</script>');
       renderComponent({ posts: [htmlPost] });
-      expect(screen.getByText('Post: <script>alert("test")</script>')).toBeTruthy();
+      expect(screen.getByText('Post: <script>alert("test")</script>').textContent).toBe('Post: <script>alert("test")</script>');
     });
   });
 
@@ -361,12 +367,12 @@ describe('PrimeCommunityPostsContainer', () => {
       );
 
       expect(screen.getAllByTestId(/post-/).length).toBe(1);
-      expect(screen.getByText('Post: New Post')).toBeTruthy();
+      expect(screen.getByText('Post: New Post').textContent).toBe('Post: New Post');
     });
 
     it('should update when hasMoreItems changes', () => {
       const { rerender } = renderComponent({ hasMoreItems: true });
-      expect(screen.getByText('Load more')).toBeTruthy();
+      expect(screen.getByText('Load more').tagName).toBe('BUTTON');
 
       rerender(
         <IntlProvider locale="en" messages={{ 'alm.community.loadMore': 'Load more' }}>

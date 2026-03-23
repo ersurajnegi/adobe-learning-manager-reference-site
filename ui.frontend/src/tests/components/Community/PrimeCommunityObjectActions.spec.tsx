@@ -58,22 +58,22 @@ describe('PrimeCommunityObjectActions', () => {
   describe('Basic Rendering', () => {
     it('should render the component', () => {
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should render view button with label and count', () => {
       renderComponent();
-      expect(screen.getByText('Comments (5)')).toBeTruthy();
+      expect(screen.getByText('Comments (5)')).toHaveTextContent('Comments (5)');
     });
 
     it('should render upvote button with count', () => {
       renderComponent();
-      expect(screen.getByText('10')).toBeTruthy();
+      expect(screen.getByText('10')).toHaveTextContent('10');
     });
 
     it('should render downvote button with count', () => {
       renderComponent();
-      expect(screen.getByText('2')).toBeTruthy();
+      expect(screen.getByText('2')).toHaveTextContent('2');
     });
 
     it('should render unfilled like icon when not upvoted', () => {
@@ -167,7 +167,9 @@ describe('PrimeCommunityObjectActions', () => {
       renderComponent({ viewButtonClickHandler: undefined });
       const button = screen.getByText('Comments (5)');
 
-      expect(() => fireEvent.click(button)).not.toThrow();
+      fireEvent.click(button);
+
+      expect(mockViewButtonClickHandler).not.toHaveBeenCalled();
     });
 
     it('should handle missing upVoteButtonClickHandler', () => {
@@ -175,7 +177,9 @@ describe('PrimeCommunityObjectActions', () => {
       const buttons = screen.getAllByRole('button');
       const upvoteButton = buttons.find(btn => btn.textContent?.includes('10'));
 
-      expect(() => fireEvent.click(upvoteButton!)).not.toThrow();
+      fireEvent.click(upvoteButton!);
+
+      expect(mockUpVoteButtonClickHandler).not.toHaveBeenCalled();
     });
 
     it('should handle missing downVoteButtonClickHandler', () => {
@@ -183,14 +187,16 @@ describe('PrimeCommunityObjectActions', () => {
       const buttons = screen.getAllByRole('button');
       const downvoteButton = buttons.find(btn => btn.textContent?.includes('2'));
 
-      expect(() => fireEvent.click(downvoteButton!)).not.toThrow();
+      fireEvent.click(downvoteButton!);
+
+      expect(mockDownVoteButtonClickHandler).not.toHaveBeenCalled();
     });
   });
 
   describe('Type-specific Rendering', () => {
     it('should render action button for COMMENT type', () => {
       renderComponent({ type: 'comment', actionLabel: 'Reply' });
-      expect(screen.getByText('Reply')).toBeTruthy();
+      expect(screen.getByText('Reply')).toHaveTextContent('Reply');
     });
 
     it('should call actionClickHandler for COMMENT type', () => {
@@ -214,12 +220,12 @@ describe('PrimeCommunityObjectActions', () => {
 
     it('should render view button for non-REPLY types', () => {
       renderComponent({ type: 'post' });
-      expect(screen.getByText('Comments (5)')).toBeTruthy();
+      expect(screen.getByText('Comments (5)')).toHaveTextContent('Comments (5)');
     });
 
     it('should render view button for COMMENT type', () => {
       renderComponent({ type: 'comment' });
-      expect(screen.getByText('Comments (5)')).toBeTruthy();
+      expect(screen.getByText('Comments (5)')).toHaveTextContent('Comments (5)');
     });
   });
 
@@ -242,7 +248,7 @@ describe('PrimeCommunityObjectActions', () => {
         object: { id: 'comment-1' },
         answerCommentId: 'comment-1',
       });
-      expect(screen.getByText('RIGHT ANSWER')).toBeTruthy();
+      expect(screen.getByText('RIGHT ANSWER')).toHaveTextContent('RIGHT ANSWER');
     });
 
     it('should not show right answer badge when answerCommentId is undefined', () => {
@@ -265,46 +271,46 @@ describe('PrimeCommunityObjectActions', () => {
   describe('Vote Counts', () => {
     it('should display zero upvote count', () => {
       renderComponent({ upVoteCount: 0 });
-      expect(screen.getByText('0')).toBeTruthy();
+      expect(screen.getByText('0')).toHaveTextContent('0');
     });
 
     it('should display zero downvote count', () => {
       renderComponent({ downVoteCount: 0 });
-      expect(screen.getByText('0')).toBeTruthy();
+      expect(screen.getByText('0')).toHaveTextContent('0');
     });
 
     it('should display large vote counts', () => {
       renderComponent({ upVoteCount: 9999, downVoteCount: 8888 });
-      expect(screen.getByText('9999')).toBeTruthy();
-      expect(screen.getByText('8888')).toBeTruthy();
+      expect(screen.getByText('9999')).toHaveTextContent('9999');
+      expect(screen.getByText('8888')).toHaveTextContent('8888');
     });
 
     it('should handle negative vote counts', () => {
       renderComponent({ upVoteCount: -5, downVoteCount: -3 });
-      expect(screen.getByText('-5')).toBeTruthy();
-      expect(screen.getByText('-3')).toBeTruthy();
+      expect(screen.getByText('-5')).toHaveTextContent('-5');
+      expect(screen.getByText('-3')).toHaveTextContent('-3');
     });
   });
 
   describe('Button Counts', () => {
     it('should display zero button count', () => {
       renderComponent({ buttonCount: 0 });
-      expect(screen.getByText('Comments (0)')).toBeTruthy();
+      expect(screen.getByText('Comments (0)')).toHaveTextContent('Comments (0)');
     });
 
     it('should display large button count', () => {
       renderComponent({ buttonCount: 10000 });
-      expect(screen.getByText('Comments (10000)')).toBeTruthy();
+      expect(screen.getByText('Comments (10000)')).toHaveTextContent('Comments (10000)');
     });
 
     it('should handle custom button label', () => {
       renderComponent({ buttonLabel: 'Replies', buttonCount: 3 });
-      expect(screen.getByText('Replies (3)')).toBeTruthy();
+      expect(screen.getByText('Replies (3)')).toHaveTextContent('Replies (3)');
     });
 
     it('should handle empty button label', () => {
       renderComponent({ buttonLabel: '', buttonCount: 5 });
-      expect(screen.getByText('(5)')).toBeTruthy();
+      expect(screen.getByText('(5)')).toHaveTextContent('(5)');
     });
   });
 
@@ -314,7 +320,7 @@ describe('PrimeCommunityObjectActions', () => {
         object: { id: 'comment-1' },
         answerCommentId: 'comment-1',
       });
-      expect(screen.getByText('RIGHT ANSWER')).toBeTruthy();
+      expect(screen.getByText('RIGHT ANSWER')).toHaveTextContent('RIGHT ANSWER');
     });
 
     it('should handle different locales', () => {
@@ -332,7 +338,7 @@ describe('PrimeCommunityObjectActions', () => {
         </IntlProvider>
       );
 
-      expect(screen.getByText('BONNE RÉPONSE')).toBeTruthy();
+      expect(screen.getByText('BONNE RÉPONSE')).toHaveTextContent('BONNE RÉPONSE');
     });
 
     it('should use default message if translation missing', () => {
@@ -346,7 +352,7 @@ describe('PrimeCommunityObjectActions', () => {
         </IntlProvider>
       );
 
-      expect(screen.getByText('RIGHT ANSWER')).toBeTruthy();
+      expect(screen.getByText('RIGHT ANSWER')).toHaveTextContent('RIGHT ANSWER');
     });
   });
 
@@ -359,7 +365,7 @@ describe('PrimeCommunityObjectActions', () => {
         actionClickHandler: undefined,
       });
 
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle special characters in labels', () => {
@@ -368,7 +374,7 @@ describe('PrimeCommunityObjectActions', () => {
         actionLabel: 'Reply "now"',
       });
 
-      expect(screen.getByText(/Comments & Replies <test>/)).toBeTruthy();
+      expect(screen.getByText(/Comments & Replies <test>/)).toHaveTextContent('Comments & Replies <test> (5)');
     });
 
     it('should render all buttons simultaneously', () => {
@@ -382,7 +388,7 @@ describe('PrimeCommunityObjectActions', () => {
     it('should handle very long action label', () => {
       const longLabel = 'A'.repeat(100);
       renderComponent({ type: 'comment', actionLabel: longLabel });
-      expect(screen.getByText(longLabel)).toBeTruthy();
+      expect(screen.getByText(longLabel)).toHaveTextContent(longLabel);
     });
 
     it('should maintain vote status with zero counts', () => {

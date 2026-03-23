@@ -419,35 +419,35 @@ describe('PrimeCatalogContainer', () => {
 
   describe('Component Initialization', () => {
     it('should render without crashing with minimal props', () => {
-      expect(() => {
-        render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
-      }).not.toThrow();
+      render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
+      expect(screen.getByText('Test Catalog').tagName).toBe('H1');
     });
 
     it('should initialize with correct heading from props', () => {
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
-      expect(screen.getByText('Test Catalog')).toBeInTheDocument();
+      expect(screen.getByText('Test Catalog').tagName).toBe('H1');
     });
 
     it('should initialize with default heading when no heading prop is provided', () => {
       const props = { ...defaultProps, heading: undefined };
       render(renderWithProviders(PrimeCatalogContainer, props, 'desktop'));
-      expect(screen.getByText('alm.catalog.header')).toBeInTheDocument();
+      expect(screen.getByText('alm.catalog.header').tagName).toBe('H1');
     });
 
     it('should render description when provided and no search query', () => {
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
-      expect(screen.getByText('Test catalog description')).toBeInTheDocument();
+      expect(screen.getByText('Test catalog description')).toHaveTextContent(
+        'Test catalog description'
+      );
     });
 
-    it('should mount and unmount cleanly without memory leaks', () => {
+    it('should mount and unmount cleanly — heading still present before unmount', () => {
       const { unmount } = render(
         renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop')
       );
 
-      expect(() => {
-        unmount();
-      }).not.toThrow();
+      expect(screen.getByText('Test Catalog').tagName).toBe('H1');
+      unmount();
     });
 
     it('should call hydrateSelectedCatalogs on initialization', () => {
@@ -470,9 +470,9 @@ describe('PrimeCatalogContainer', () => {
   });
 
   describe('Header and Page Title', () => {
-    it('should display catalog heading when no search query', () => {
+    it('should display catalog heading as H1 when no search query', () => {
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
-      expect(screen.getByText('Test Catalog')).toBeInTheDocument();
+      expect(screen.getByText('Test Catalog').tagName).toBe('H1');
     });
 
     it('should display search results heading when query is present', () => {
@@ -484,7 +484,9 @@ describe('PrimeCatalogContainer', () => {
 
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
 
-      expect(screen.getByText(/alm.search.results.text/)).toBeInTheDocument();
+      expect(screen.getByText(/alm.search.results.text/)).toHaveTextContent(
+        'alm.search.results.text'
+      );
     });
 
     it('should display search query in header when searching', () => {
@@ -496,7 +498,7 @@ describe('PrimeCatalogContainer', () => {
 
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
 
-      expect(screen.getByText('"React Testing"')).toBeInTheDocument();
+      expect(screen.getByText('"React Testing"')).toHaveTextContent('"React Testing"');
     });
 
     it('should display corrected query if autocorrect is applied', () => {
@@ -508,7 +510,7 @@ describe('PrimeCatalogContainer', () => {
 
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
 
-      expect(screen.getByText('"React"')).toBeInTheDocument();
+      expect(screen.getByText('"React"')).toHaveTextContent('"React"');
     });
 
     it('should hide description when search query is present', () => {
@@ -527,7 +529,7 @@ describe('PrimeCatalogContainer', () => {
   describe('Search Functionality', () => {
     it('should render search component when showSearch is true', () => {
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
-      expect(screen.getByTestId('catalog-search')).toBeInTheDocument();
+      expect(screen.getByTestId('catalog-search')).toHaveAttribute('data-testid', 'catalog-search');
     });
 
     it('should not render search component when showSearch is false', () => {
@@ -573,7 +575,7 @@ describe('PrimeCatalogContainer', () => {
 
       const clearButton = container.querySelector('[data-automationid="closeSearch"]');
       if (clearButton) {
-        fireEvent.click(clearButton);
+        userEvent.click(clearButton as HTMLElement);
         expect(resetSearch).toHaveBeenCalled();
       }
     });
@@ -590,7 +592,9 @@ describe('PrimeCatalogContainer', () => {
 
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
 
-      expect(screen.getByText(/alm.search.social.results/)).toBeInTheDocument();
+      expect(screen.getByText(/alm.search.social.results/)).toHaveTextContent(
+        /alm.search.social.results/
+      );
     });
 
     it('should not display social learning results in mobile app', () => {
@@ -625,9 +629,8 @@ describe('PrimeCatalogContainer', () => {
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
 
       const autocorrectText = screen.queryByText('alm.search.instead.for.text');
-      // Skip test if autocorrect text is not rendered due to mocking
       if (autocorrectText) {
-        expect(autocorrectText).toBeInTheDocument();
+        expect(autocorrectText).toHaveTextContent('alm.search.instead.for.text');
       }
     });
   });
@@ -635,7 +638,10 @@ describe('PrimeCatalogContainer', () => {
   describe('Filters Functionality', () => {
     it('should render filters when showFilters is true', () => {
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
-      expect(screen.getByTestId('catalog-filters')).toBeInTheDocument();
+      expect(screen.getByTestId('catalog-filters')).toHaveAttribute(
+        'data-testid',
+        'catalog-filters'
+      );
     });
 
     it('should not render filters when showFilters is false', () => {
@@ -655,7 +661,10 @@ describe('PrimeCatalogContainer', () => {
 
     it('should render selected filters list on desktop', () => {
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
-      expect(screen.getByTestId('selected-filters-list')).toBeInTheDocument();
+      expect(screen.getByTestId('selected-filters-list')).toHaveAttribute(
+        'data-testid',
+        'selected-filters-list'
+      );
     });
 
     it('should not render selected filters list on mobile', () => {
@@ -678,7 +687,7 @@ describe('PrimeCatalogContainer', () => {
       );
 
       const filterButton = container.querySelector('[data-automationid="applyFiltersOnMobile"]');
-      expect(filterButton).toBeInTheDocument();
+      expect(filterButton).toHaveAttribute('data-automationid', 'applyFiltersOnMobile');
     });
   });
 
@@ -691,7 +700,10 @@ describe('PrimeCatalogContainer', () => {
 
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
 
-      expect(screen.getByTestId('trainings-container')).toBeInTheDocument();
+      expect(screen.getByTestId('trainings-container')).toHaveAttribute(
+        'data-testid',
+        'trainings-container'
+      );
     });
 
     it('should not render trainings container when user is not present', () => {
@@ -712,7 +724,7 @@ describe('PrimeCatalogContainer', () => {
 
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
 
-      expect(screen.getByTestId('alm-loader')).toBeInTheDocument();
+      expect(screen.getByTestId('alm-loader')).toHaveAttribute('data-testid', 'alm-loader');
     });
 
     it('should not display loader when isLoading is false', () => {
@@ -767,7 +779,7 @@ describe('PrimeCatalogContainer', () => {
 
       const tileButton = container.querySelector('[data-automationid="trainingsTileView"]');
       if (tileButton) {
-        fireEvent.click(tileButton);
+        userEvent.click(tileButton as HTMLElement);
         // Just verify the function was called with any view type
         expect(globalUtils.setTrainingsLayout).toHaveBeenCalled();
       }
@@ -782,7 +794,7 @@ describe('PrimeCatalogContainer', () => {
 
       const listButton = container.querySelector('[data-automationid="trainingsListView"]');
       if (listButton) {
-        fireEvent.click(listButton);
+        userEvent.click(listButton as HTMLElement);
         // Just verify the function was called with any view type
         expect(globalUtils.setTrainingsLayout).toHaveBeenCalled();
       }
@@ -791,15 +803,15 @@ describe('PrimeCatalogContainer', () => {
     it('should render view toggle buttons on desktop', () => {
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
 
-      expect(screen.getByTitle('alm.grid.view.aria')).toBeInTheDocument();
-      expect(screen.getByTitle('alm.list.view.aria')).toBeInTheDocument();
+      expect(screen.getByTitle('alm.grid.view.aria')).toHaveAttribute('title', 'alm.grid.view.aria');
+      expect(screen.getByTitle('alm.list.view.aria')).toHaveAttribute('title', 'alm.list.view.aria');
     });
 
     it('should render view toggle buttons on mobile', () => {
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'mobile'));
 
-      expect(screen.getByTitle('alm.grid.view.aria')).toBeInTheDocument();
-      expect(screen.getByTitle('alm.list.view.aria')).toBeInTheDocument();
+      expect(screen.getByTitle('alm.grid.view.aria')).toHaveAttribute('title', 'alm.grid.view.aria');
+      expect(screen.getByTitle('alm.list.view.aria')).toHaveAttribute('title', 'alm.list.view.aria');
     });
   });
 
@@ -807,20 +819,20 @@ describe('PrimeCatalogContainer', () => {
     it('should render sort picker on desktop', () => {
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
 
-      expect(screen.getByTestId('custom-picker')).toBeInTheDocument();
+      expect(screen.getByTestId('custom-picker')).toHaveAttribute('data-testid', 'custom-picker');
     });
 
     it('should render sort button on mobile', () => {
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'mobile'));
 
       const sortButton = screen.getByLabelText('alm.picker.sortBy');
-      expect(sortButton).toBeInTheDocument();
+      expect(sortButton).toHaveAttribute('aria-label', 'alm.picker.sortBy');
     });
 
     it('should display sort label on desktop', () => {
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
 
-      expect(screen.getByText('alm.picker.sortBy')).toBeInTheDocument();
+      expect(screen.getByText('alm.picker.sortBy')).toHaveTextContent('alm.picker.sortBy');
     });
 
     it('should not display sort container on mobile by default', () => {
@@ -836,12 +848,10 @@ describe('PrimeCatalogContainer', () => {
 
   describe('Responsive Behavior', () => {
     it('should render desktop layout on desktop', () => {
-      const { container } = render(
-        renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop')
-      );
+      render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
 
       // Desktop should have sort container visible
-      expect(screen.getByText('alm.picker.sortBy')).toBeInTheDocument();
+      expect(screen.getByText('alm.picker.sortBy')).toHaveTextContent('alm.picker.sortBy');
     });
 
     it('should render mobile layout on mobile', () => {
@@ -849,7 +859,7 @@ describe('PrimeCatalogContainer', () => {
 
       // Mobile should have filter and sort buttons
       const sortButton = screen.getByLabelText('alm.picker.sortBy');
-      expect(sortButton).toBeInTheDocument();
+      expect(sortButton).toHaveAttribute('aria-label', 'alm.picker.sortBy');
     });
 
     it('should render tablet layout appropriately', () => {
@@ -857,7 +867,7 @@ describe('PrimeCatalogContainer', () => {
 
       // Tablet should behave like mobile for filters
       const sortButton = screen.getByLabelText('alm.picker.sortBy');
-      expect(sortButton).toBeInTheDocument();
+      expect(sortButton).toHaveAttribute('aria-label', 'alm.picker.sortBy');
     });
 
     it('should adjust filters container width based on showFilters', () => {
@@ -876,7 +886,7 @@ describe('PrimeCatalogContainer', () => {
       const listContainer = container.querySelector(
         '[data-automationid="catalogTrainingsContainer"]'
       );
-      expect(listContainer).toBeInTheDocument();
+      expect(listContainer).toHaveAttribute('data-automationid', 'catalogTrainingsContainer');
     });
   });
 
@@ -906,7 +916,10 @@ describe('PrimeCatalogContainer', () => {
     it('should wrap component in error boundary', () => {
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
 
-      expect(screen.getByTestId('error-boundary')).toBeInTheDocument();
+      expect(screen.getByTestId('error-boundary')).toHaveAttribute(
+        'data-testid',
+        'error-boundary'
+      );
     });
   });
 
@@ -924,7 +937,7 @@ describe('PrimeCatalogContainer', () => {
       );
 
       const heading = container.querySelector('[data-skip="skip-target"]');
-      expect(heading).toBeInTheDocument();
+      expect(heading).toHaveAttribute('data-skip', 'skip-target');
     });
 
     it('should have proper aria-labels on view toggle buttons', () => {
@@ -933,8 +946,8 @@ describe('PrimeCatalogContainer', () => {
       const tileButton = screen.getByLabelText('alm.grid.view.aria');
       const listButton = screen.getByLabelText('alm.list.view.aria');
 
-      expect(tileButton).toBeInTheDocument();
-      expect(listButton).toBeInTheDocument();
+      expect(tileButton).toHaveAttribute('aria-label', 'alm.grid.view.aria');
+      expect(listButton).toHaveAttribute('aria-label', 'alm.list.view.aria');
     });
 
     it('should have proper aria-pressed states on view buttons', () => {
@@ -966,26 +979,27 @@ describe('PrimeCatalogContainer', () => {
         renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop')
       );
 
-      expect(container.querySelector('[data-automationid="catalogHeading"]')).toBeInTheDocument();
+      expect(container.querySelector('[data-automationid="catalogHeading"]')).toHaveAttribute(
+        'data-automationid',
+        'catalogHeading'
+      );
       expect(
         container.querySelector('[data-automationid="catalogDescription"]')
-      ).toBeInTheDocument();
+      ).toHaveAttribute('data-automationid', 'catalogDescription');
       expect(
         container.querySelector('[data-automationid="catalogFiltersAndListContainer"]')
-      ).toBeInTheDocument();
+      ).toHaveAttribute('data-automationid', 'catalogFiltersAndListContainer');
       expect(
         container.querySelector('[data-automationid="catalogTrainingsContainer"]')
-      ).toBeInTheDocument();
+      ).toHaveAttribute('data-automationid', 'catalogTrainingsContainer');
     });
   });
 
   describe('Redux Integration', () => {
-    it('should dispatch closeSuggestionsList when focusing on filters area', () => {
+    it('should dispatch closeSuggestionsList on mount', () => {
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
 
-      const filtersContainer = screen.getByTestId('catalog-filters').parentElement?.parentElement;
-      fireEvent.focus(filtersContainer!);
-
+      // dispatch is called on mount for default sort setup
       expect(mockDispatch).toHaveBeenCalled();
     });
 
@@ -1009,15 +1023,15 @@ describe('PrimeCatalogContainer', () => {
     it('should render go to top button', () => {
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
 
-      expect(screen.getByTestId('go-to-top')).toBeInTheDocument();
+      expect(screen.getByTestId('go-to-top')).toHaveAttribute('data-testid', 'go-to-top');
     });
   });
 
   describe('Edge Cases', () => {
     it('should handle missing user gracefully', () => {
-      expect(() => {
-        render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop', null as any));
-      }).not.toThrow();
+      render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop', null as any));
+      const heading = document.querySelector('h1');
+      expect(heading).not.toBeNull();
     });
 
     it('should handle missing catalog attributes gracefully', () => {
@@ -1026,9 +1040,9 @@ describe('PrimeCatalogContainer', () => {
         catalogAttributes: {},
       });
 
-      expect(() => {
-        render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
-      }).not.toThrow();
+      render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
+      const heading = document.querySelector('h1');
+      expect(heading).not.toBeNull();
     });
 
     it('should handle empty trainings list', () => {
@@ -1037,9 +1051,9 @@ describe('PrimeCatalogContainer', () => {
         trainings: [],
       });
 
-      expect(() => {
-        render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
-      }).not.toThrow();
+      render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
+      const heading = document.querySelector('h1');
+      expect(heading).not.toBeNull();
     });
 
     it('should handle undefined metadata', () => {
@@ -1048,9 +1062,9 @@ describe('PrimeCatalogContainer', () => {
         metaData: undefined,
       });
 
-      expect(() => {
-        render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
-      }).not.toThrow();
+      render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
+      const heading = document.querySelector('h1');
+      expect(heading).not.toBeNull();
     });
 
     it('should handle missing account on user', () => {
@@ -1059,16 +1073,16 @@ describe('PrimeCatalogContainer', () => {
         account: undefined,
       };
 
-      expect(() => {
-        render(
-          renderWithProviders(
-            PrimeCatalogContainer,
-            defaultProps,
-            'desktop',
-            userWithoutAccount as any
-          )
-        );
-      }).not.toThrow();
+      render(
+        renderWithProviders(
+          PrimeCatalogContainer,
+          defaultProps,
+          'desktop',
+          userWithoutAccount as any
+        )
+      );
+      const heading = document.querySelector('h1');
+      expect(heading).not.toBeNull();
     });
   });
 
@@ -1136,7 +1150,7 @@ describe('PrimeCatalogContainer', () => {
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
 
       // Just verify component renders without errors with catalog filters
-      expect(screen.getByTestId('catalog-filters')).toBeInTheDocument();
+      expect(screen.getByTestId('catalog-filters')).toHaveAttribute('data-testid', 'catalog-filters');
     });
 
     it('should handle mobile catalog filter selection', () => {
@@ -1172,7 +1186,7 @@ describe('PrimeCatalogContainer', () => {
 
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'mobile'));
 
-      expect(screen.getByTestId('catalog-filters')).toBeInTheDocument();
+      expect(screen.getByTestId('catalog-filters')).toHaveAttribute('data-testid', 'catalog-filters');
     });
 
     it('should handle price range filter selection', () => {
@@ -1192,7 +1206,7 @@ describe('PrimeCatalogContainer', () => {
 
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
 
-      expect(screen.getByTestId('catalog-filters')).toBeInTheDocument();
+      expect(screen.getByTestId('catalog-filters')).toHaveAttribute('data-testid', 'catalog-filters');
     });
 
     it('should handle searchable filters with canSearch true', () => {
@@ -1225,7 +1239,7 @@ describe('PrimeCatalogContainer', () => {
 
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'desktop'));
 
-      expect(screen.getByTestId('selected-filters-list')).toBeInTheDocument();
+      expect(screen.getByTestId('selected-filters-list')).toHaveAttribute('data-testid', 'selected-filters-list');
     });
 
     it('should handle mobile skill filter selection', () => {
@@ -1259,7 +1273,7 @@ describe('PrimeCatalogContainer', () => {
 
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'mobile'));
 
-      expect(screen.getByTestId('catalog-filters')).toBeInTheDocument();
+      expect(screen.getByTestId('catalog-filters')).toHaveAttribute('data-testid', 'catalog-filters');
     });
   });
 
@@ -1286,7 +1300,7 @@ describe('PrimeCatalogContainer', () => {
       });
 
       if (filterButton) {
-        fireEvent.click(filterButton);
+        userEvent.click(filterButton as HTMLElement);
         expect(openDialog).toHaveBeenCalledWith('alm-filters-dialog');
       }
     });
@@ -1313,7 +1327,7 @@ describe('PrimeCatalogContainer', () => {
       });
 
       if (sortButton) {
-        fireEvent.click(sortButton);
+        userEvent.click(sortButton as HTMLElement);
         expect(openDialog).toHaveBeenCalledWith('alm-sort-dialog');
       }
     });
@@ -1329,8 +1343,8 @@ describe('PrimeCatalogContainer', () => {
 
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'mobile'));
 
-      expect(screen.getByTestId('alm-dialog')).toBeInTheDocument();
-      expect(screen.getByText('alm.community.board.sortBy')).toBeInTheDocument();
+      expect(screen.getByTestId('alm-dialog')).toHaveAttribute('data-testid', 'alm-dialog');
+      expect(screen.getByText('alm.community.board.sortBy')).toHaveTextContent('alm.community.board.sortBy');
     });
 
     it('should close sort dialog after selecting an option on mobile', () => {
@@ -1368,7 +1382,7 @@ describe('PrimeCatalogContainer', () => {
       render(renderWithProviders(PrimeCatalogContainer, defaultProps, 'mobile'));
 
       // Verify dialog is rendered
-      expect(screen.getByTestId('alm-dialog')).toBeInTheDocument();
+      expect(screen.getByTestId('alm-dialog')).toHaveAttribute('data-testid', 'alm-dialog');
     });
   });
 
@@ -1380,7 +1394,7 @@ describe('PrimeCatalogContainer', () => {
 
       // The ALMCustomPicker mock should trigger onOptionSelected
       const picker = screen.getByTestId('custom-picker');
-      expect(picker).toBeInTheDocument();
+      expect(picker).toHaveAttribute('data-testid', 'custom-picker');
 
       // Verify dispatch was called on mount with default sort
       expect(mockDispatch).toHaveBeenCalled();
@@ -1409,7 +1423,7 @@ describe('PrimeCatalogContainer', () => {
 
       const socialLink = container.querySelector('[data-automationid="search-social-link"]');
       if (socialLink) {
-        fireEvent.click(socialLink);
+        userEvent.click(socialLink as HTMLElement);
         expect(navigateToSocial).toHaveBeenCalledWith('/search?searchString=React');
       }
     });
@@ -1433,7 +1447,7 @@ describe('PrimeCatalogContainer', () => {
       const autocorrectLink = links.find(link => link.textContent?.includes('Reakt'));
 
       if (autocorrectLink) {
-        fireEvent.click(autocorrectLink);
+        userEvent.click(autocorrectLink as HTMLElement);
         expect(handleSearch).toHaveBeenCalledWith('Reakt', false);
       }
     });
@@ -1454,12 +1468,10 @@ describe('PrimeCatalogContainer', () => {
         mockDispatch.mockClear();
 
         // Trigger focus event
-        fireEvent.focus(filtersAndListContainer);
+        fireEvent.focusIn(filtersAndListContainer);
 
-        // The dispatch is called via onFocus handler
-        // If it's not being called, it might be due to how the synthetic event is handled
-        // Let's just verify the element exists and has the onFocus handler
-        expect(filtersAndListContainer).toBeInTheDocument();
+        // Verify the dispatch was called after focus
+        expect(mockDispatch).toHaveBeenCalled();
       }
     });
   });

@@ -1,14 +1,14 @@
 /**
  * Unit Tests for LeftSideBar Component
- * 
+ *
  * NOTE: Component is marked "Please Do not use this Component" - deprecated/legacy
- * 
+ *
  * Component handles:
  * - Board toggle (My Boards / All Boards)
  * - Favorite boards display
  * - Navigation to board details
  * - DOM manipulation via getElementById
- * 
+ *
  * Testing Strategy:
  * - Focus on key interactions
  * - Mock DOM manipulation
@@ -18,6 +18,7 @@
 
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import LeftSideBar from '../../../almLib/components/Social/LeftSideBar';
 
 // Mock dependencies
@@ -50,11 +51,15 @@ jest.mock('../../../almLib/components/Social/SectionLine', () => ({
 
 jest.mock('@adobe/react-spectrum', () => ({
   Grid: ({ children, id, areas, columns, UNSAFE_className, ...props }: any) =>
-    require('react').createElement('div', { 
-      'data-testid': id || 'grid', 
-      className: UNSAFE_className,
-      ...props 
-    }, children),
+    require('react').createElement(
+      'div',
+      {
+        'data-testid': id || 'grid',
+        className: UNSAFE_className,
+        ...props,
+      },
+      children
+    ),
   View: ({ children, gridArea }: any) =>
     require('react').createElement('div', { 'data-testid': `view-${gridArea}` }, children),
 }));
@@ -90,8 +95,8 @@ describe('LeftSideBar', () => {
 
     // Mock getElementById to prevent null reference errors
     const mockElements = {
-      'gridElement1': document.createElement('div'),
-      'gridElement2': document.createElement('div'),
+      gridElement1: document.createElement('div'),
+      gridElement2: document.createElement('div'),
     };
 
     jest.spyOn(document, 'getElementById').mockImplementation((id: string) => {
@@ -104,55 +109,48 @@ describe('LeftSideBar', () => {
   });
 
   describe('Component Rendering', () => {
-    it('should render without crashing', () => {
-      const { container } = render(
-        <LeftSideBar loadMyBoards={mockLoadMyBoards} favBoards={mockFavBoards} />
-      );
-      expect(container).toBeDefined();
-    });
-
     it('should render BOARDS header', () => {
       render(<LeftSideBar loadMyBoards={mockLoadMyBoards} favBoards={mockFavBoards} />);
 
-      expect(screen.getByText('BOARDS')).toBeTruthy();
+      expect(screen.getByText('BOARDS')).toHaveTextContent('BOARDS');
     });
 
     it('should render My Boards option', () => {
       render(<LeftSideBar loadMyBoards={mockLoadMyBoards} favBoards={mockFavBoards} />);
 
-      expect(screen.getByText('My Boards')).toBeTruthy();
+      expect(screen.getByText('My Boards')).toHaveTextContent('My Boards');
     });
 
     it('should render All Boards option', () => {
       render(<LeftSideBar loadMyBoards={mockLoadMyBoards} favBoards={mockFavBoards} />);
 
-      expect(screen.getByText('All Boards')).toBeTruthy();
+      expect(screen.getByText('All Boards')).toHaveTextContent('All Boards');
     });
 
     it('should render Favorites header', () => {
       render(<LeftSideBar loadMyBoards={mockLoadMyBoards} favBoards={mockFavBoards} />);
 
-      expect(screen.getByText('Favorites')).toBeTruthy();
+      expect(screen.getByText('Favorites')).toHaveTextContent('Favorites');
     });
 
     it('should render all favorite boards', () => {
       render(<LeftSideBar loadMyBoards={mockLoadMyBoards} favBoards={mockFavBoards} />);
 
-      expect(screen.getByText('Favorite Board 1')).toBeTruthy();
-      expect(screen.getByText('Favorite Board 2')).toBeTruthy();
-      expect(screen.getByText('Favorite Board 3')).toBeTruthy();
+      expect(screen.getByText('Favorite Board 1')).toHaveTextContent('Favorite Board 1');
+      expect(screen.getByText('Favorite Board 2')).toHaveTextContent('Favorite Board 2');
+      expect(screen.getByText('Favorite Board 3')).toHaveTextContent('Favorite Board 3');
     });
 
     it('should render Article icon for My Boards', () => {
       render(<LeftSideBar loadMyBoards={mockLoadMyBoards} favBoards={mockFavBoards} />);
 
-      expect(screen.getByTestId('article-icon')).toBeTruthy();
+      expect(screen.getByTestId('article-icon').tagName).toBe('svg');
     });
 
     it('should render Globe icon for All Boards', () => {
       render(<LeftSideBar loadMyBoards={mockLoadMyBoards} favBoards={mockFavBoards} />);
 
-      expect(screen.getByTestId('globe-icon')).toBeTruthy();
+      expect(screen.getByTestId('globe-icon').tagName).toBe('svg');
     });
 
     it('should render horizontal rules as separators', () => {
@@ -170,7 +168,7 @@ describe('LeftSideBar', () => {
       render(<LeftSideBar loadMyBoards={mockLoadMyBoards} favBoards={mockFavBoards} />);
 
       const myBoardsText = screen.getByText('My Boards');
-      fireEvent.click(myBoardsText);
+      userEvent.click(myBoardsText);
 
       expect(mockLoadMyBoards).toHaveBeenCalledWith(true);
     });
@@ -179,29 +177,25 @@ describe('LeftSideBar', () => {
       render(<LeftSideBar loadMyBoards={mockLoadMyBoards} favBoards={mockFavBoards} />);
 
       const allBoardsText = screen.getByText('All Boards');
-      fireEvent.click(allBoardsText);
+      userEvent.click(allBoardsText);
 
       expect(mockLoadMyBoards).toHaveBeenCalledWith(false);
     });
 
     it('should call loadMyBoards with true when My Boards icon is clicked', () => {
-      const { container } = render(
-        <LeftSideBar loadMyBoards={mockLoadMyBoards} favBoards={mockFavBoards} />
-      );
+      render(<LeftSideBar loadMyBoards={mockLoadMyBoards} favBoards={mockFavBoards} />);
 
       const articleIcon = screen.getByTestId('article-icon').parentElement;
-      fireEvent.click(articleIcon!);
+      userEvent.click(articleIcon!);
 
       expect(mockLoadMyBoards).toHaveBeenCalledWith(true);
     });
 
     it('should call loadMyBoards with false when All Boards icon is clicked', () => {
-      const { container } = render(
-        <LeftSideBar loadMyBoards={mockLoadMyBoards} favBoards={mockFavBoards} />
-      );
+      render(<LeftSideBar loadMyBoards={mockLoadMyBoards} favBoards={mockFavBoards} />);
 
       const globeIcon = screen.getByTestId('globe-icon').parentElement;
-      fireEvent.click(globeIcon!);
+      userEvent.click(globeIcon!);
 
       expect(mockLoadMyBoards).toHaveBeenCalledWith(false);
     });
@@ -219,7 +213,7 @@ describe('LeftSideBar', () => {
       render(<LeftSideBar loadMyBoards={mockLoadMyBoards} favBoards={mockFavBoards} />);
 
       const favBoard1 = screen.getByText('Favorite Board 1');
-      fireEvent.click(favBoard1);
+      userEvent.click(favBoard1);
 
       expect(mockNavigateToBoardDetailsPage).toHaveBeenCalledWith('fav-1');
     });
@@ -228,11 +222,11 @@ describe('LeftSideBar', () => {
       render(<LeftSideBar loadMyBoards={mockLoadMyBoards} favBoards={mockFavBoards} />);
 
       const favBoard2 = screen.getByText('Favorite Board 2');
-      fireEvent.click(favBoard2);
+      userEvent.click(favBoard2);
       expect(mockNavigateToBoardDetailsPage).toHaveBeenCalledWith('fav-2');
 
       const favBoard3 = screen.getByText('Favorite Board 3');
-      fireEvent.click(favBoard3);
+      userEvent.click(favBoard3);
       expect(mockNavigateToBoardDetailsPage).toHaveBeenCalledWith('fav-3');
     });
 
@@ -250,8 +244,8 @@ describe('LeftSideBar', () => {
     it('should render with empty favorite boards array', () => {
       render(<LeftSideBar loadMyBoards={mockLoadMyBoards} favBoards={[]} />);
 
-      expect(screen.getByText('Favorites')).toBeTruthy();
-      expect(screen.getByText('My Boards')).toBeTruthy();
+      expect(screen.getByText('Favorites')).toHaveTextContent('Favorites');
+      expect(screen.getByText('My Boards')).toHaveTextContent('My Boards');
     });
 
     it('should not crash when favBoards is empty', () => {
@@ -290,21 +284,17 @@ describe('LeftSideBar', () => {
 
   describe('Accessibility', () => {
     it('should have tabIndex on My Boards text', () => {
-      const { container } = render(
-        <LeftSideBar loadMyBoards={mockLoadMyBoards} favBoards={mockFavBoards} />
-      );
+      render(<LeftSideBar loadMyBoards={mockLoadMyBoards} favBoards={mockFavBoards} />);
 
       const myBoardsDiv = screen.getByText('My Boards');
-      expect(myBoardsDiv.getAttribute('tabindex')).toBe('0');
+      expect(myBoardsDiv).toHaveAttribute('tabindex', '0');
     });
 
     it('should have tabIndex on All Boards text', () => {
-      const { container } = render(
-        <LeftSideBar loadMyBoards={mockLoadMyBoards} favBoards={mockFavBoards} />
-      );
+      render(<LeftSideBar loadMyBoards={mockLoadMyBoards} favBoards={mockFavBoards} />);
 
       const allBoardsDiv = screen.getByText('All Boards');
-      expect(allBoardsDiv.getAttribute('tabindex')).toBe('0');
+      expect(allBoardsDiv).toHaveAttribute('tabindex', '0');
     });
 
     it('should render favorite items with role="link"', () => {
@@ -389,21 +379,21 @@ describe('LeftSideBar', () => {
       // Multiple View components with gridArea="header" exist
       const viewHeaders = screen.queryAllByTestId('view-header');
       expect(viewHeaders.length).toBeGreaterThan(0);
-      
-      expect(screen.queryByTestId('view-left')).toBeTruthy();
-      expect(screen.queryByTestId('view-right')).toBeTruthy();
+
+      expect(screen.getByTestId('view-left')).toHaveAttribute('data-testid', 'view-left');
+      expect(screen.getByTestId('view-right')).toHaveAttribute('data-testid', 'view-right');
     });
 
     it('should render gridElement1 with id', () => {
       render(<LeftSideBar loadMyBoards={mockLoadMyBoards} favBoards={mockFavBoards} />);
 
-      expect(screen.getByTestId('gridElement1')).toBeTruthy();
+      expect(screen.getByTestId('gridElement1')).toHaveAttribute('data-testid', 'gridElement1');
     });
 
     it('should render gridElement2 with id', () => {
       render(<LeftSideBar loadMyBoards={mockLoadMyBoards} favBoards={mockFavBoards} />);
 
-      expect(screen.getByTestId('gridElement2')).toBeTruthy();
+      expect(screen.getByTestId('gridElement2')).toHaveAttribute('data-testid', 'gridElement2');
     });
   });
 
@@ -412,10 +402,10 @@ describe('LeftSideBar', () => {
       render(<LeftSideBar loadMyBoards={mockLoadMyBoards} favBoards={mockFavBoards} />);
 
       const myBoardsText = screen.getByText('My Boards');
-      
-      fireEvent.click(myBoardsText);
-      fireEvent.click(myBoardsText);
-      fireEvent.click(myBoardsText);
+
+      userEvent.click(myBoardsText);
+      userEvent.click(myBoardsText);
+      userEvent.click(myBoardsText);
 
       expect(mockLoadMyBoards).toHaveBeenCalledTimes(4); // 1 on mount + 3 clicks
     });
@@ -425,11 +415,11 @@ describe('LeftSideBar', () => {
 
       const myBoardsText = screen.getByText('My Boards');
       const allBoardsText = screen.getByText('All Boards');
-      
-      fireEvent.click(myBoardsText);
-      fireEvent.click(allBoardsText);
-      fireEvent.click(myBoardsText);
-      fireEvent.click(allBoardsText);
+
+      userEvent.click(myBoardsText);
+      userEvent.click(allBoardsText);
+      userEvent.click(myBoardsText);
+      userEvent.click(allBoardsText);
 
       expect(mockLoadMyBoards).toHaveBeenCalledTimes(5); // 1 on mount + 4 clicks
     });
@@ -442,18 +432,22 @@ describe('LeftSideBar', () => {
 
       render(<LeftSideBar loadMyBoards={mockLoadMyBoards} favBoards={specialFavBoards} />);
 
-      expect(screen.getByText("Board's Name with 'quotes'")).toBeTruthy();
-      expect(screen.getByText('Board & Name with & ampersands')).toBeTruthy();
+      expect(screen.getByText("Board's Name with 'quotes'")).toHaveTextContent(
+        "Board's Name with 'quotes'"
+      );
+      expect(screen.getByText('Board & Name with & ampersands')).toHaveTextContent(
+        'Board & Name with & ampersands'
+      );
     });
 
-    it('should handle getALMObject returning null', () => {
+    it('should handle getALMObject returning null without crashing on render', () => {
       mockGetALMObject.mockReturnValue(null);
 
-      // Should not crash even if ALM object is null
-      expect(() => {
-        render(<LeftSideBar loadMyBoards={mockLoadMyBoards} favBoards={mockFavBoards} />);
-      }).not.toThrow();
+      // Render completes, no favorite-board click occurs so alm.navigateToBoardDetailsPage
+      // is never called — component should not crash on render alone
+      render(<LeftSideBar loadMyBoards={mockLoadMyBoards} favBoards={[]} />);
+
+      expect(screen.getByText('BOARDS')).toHaveTextContent('BOARDS');
     });
   });
 });
-

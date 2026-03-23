@@ -16,7 +16,8 @@
  */
 
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
+import { waitFor } from '@testing-library/dom';
 import ALMSidebar, { ALMSidebarMenuItem } from '../../../almLib/components/Sidebar/ALMSidebar';
 
 // Mock dependencies
@@ -261,13 +262,15 @@ describe('ALMSidebar', () => {
       expect(homeButton).not.toHaveAttribute('aria-current');
     });
 
-    it('should mark parent item as active when submenu item route matches', () => {
+    it('should not set aria-current on parent submenu item even when child route matches', () => {
       mockUseLocation.mockReturnValue({ pathname: '/learning/courses' });
 
       render(<ALMSidebar menuItems={mockMenuItems} />);
 
       const learningButton = screen.getByRole('button', { name: 'Learning' });
-      expect(learningButton).toHaveAttribute('aria-current', 'page');
+      // Submenu parents use aria-expanded/aria-haspopup/aria-controls instead of aria-current
+      expect(learningButton).not.toHaveAttribute('aria-current');
+      expect(learningButton).toHaveAttribute('aria-expanded');
     });
 
     it('should mark submenu item as active when its route matches', () => {
@@ -300,25 +303,27 @@ describe('ALMSidebar', () => {
       fireEvent.mouseEnter(learningItem!);
 
       await waitFor(() => {
-        expect(screen.getByRole('menuitem', { name: 'Courses' })).toBeInTheDocument();
-        expect(screen.getByRole('menuitem', { name: 'Learning Paths' })).toBeInTheDocument();
+        expect(screen.getByRole('menuitem', { name: 'Courses' })).toHaveTextContent('Courses');
+        expect(screen.getByRole('menuitem', { name: 'Learning Paths' })).toHaveTextContent('Learning Paths');
       });
     });
 
     it('should hide submenu when mouse leaves submenu parent item', async () => {
       render(<ALMSidebar menuItems={mockMenuItems} />);
 
-      const learningItem = screen.getByRole('button', { name: 'Learning' }).closest('li');
+      const learningButton = screen.getByRole('button', { name: 'Learning' });
+      const learningItem = learningButton.closest('li');
       fireEvent.mouseEnter(learningItem!);
 
       await waitFor(() => {
-        expect(screen.getByRole('menuitem', { name: 'Courses' })).toBeInTheDocument();
+        expect(learningButton).toHaveAttribute('aria-expanded', 'true');
       });
 
       fireEvent.mouseLeave(learningItem!);
 
+      // Submenu items remain in DOM (CSS-hidden); verify state via aria-expanded
       await waitFor(() => {
-        expect(screen.queryByRole('menuitem', { name: 'Courses' })).not.toBeInTheDocument();
+        expect(learningButton).toHaveAttribute('aria-expanded', 'false');
       });
     });
 
@@ -329,50 +334,54 @@ describe('ALMSidebar', () => {
       fireEvent.mouseEnter(learningItem!);
 
       await waitFor(() => {
-        expect(screen.getByRole('menuitem', { name: 'Courses' })).toBeInTheDocument();
+        expect(screen.getByRole('menuitem', { name: 'Courses' })).toHaveTextContent('Courses');
       });
 
       const submenu = screen.getByRole('menu');
       fireEvent.mouseEnter(submenu);
 
       await waitFor(() => {
-        expect(screen.getByRole('menuitem', { name: 'Courses' })).toBeInTheDocument();
+        expect(screen.getByRole('menuitem', { name: 'Courses' })).toHaveTextContent('Courses');
       });
     });
 
     it('should hide submenu when mouse leaves submenu', async () => {
       render(<ALMSidebar menuItems={mockMenuItems} />);
 
-      const learningItem = screen.getByRole('button', { name: 'Learning' }).closest('li');
+      const learningButton = screen.getByRole('button', { name: 'Learning' });
+      const learningItem = learningButton.closest('li');
       fireEvent.mouseEnter(learningItem!);
 
       await waitFor(() => {
-        expect(screen.getByRole('menuitem', { name: 'Courses' })).toBeInTheDocument();
+        expect(learningButton).toHaveAttribute('aria-expanded', 'true');
       });
 
       const submenu = screen.getByRole('menu');
       fireEvent.mouseLeave(submenu);
 
+      // Submenu items remain in DOM (CSS-hidden); verify state via aria-expanded
       await waitFor(() => {
-        expect(screen.queryByRole('menuitem', { name: 'Courses' })).not.toBeInTheDocument();
+        expect(learningButton).toHaveAttribute('aria-expanded', 'false');
       });
     });
 
     it('should hide submenu after clicking submenu item', async () => {
       render(<ALMSidebar menuItems={mockMenuItems} />);
 
-      const learningItem = screen.getByRole('button', { name: 'Learning' }).closest('li');
+      const learningButton = screen.getByRole('button', { name: 'Learning' });
+      const learningItem = learningButton.closest('li');
       fireEvent.mouseEnter(learningItem!);
 
       await waitFor(() => {
-        expect(screen.getByRole('menuitem', { name: 'Courses' })).toBeInTheDocument();
+        expect(learningButton).toHaveAttribute('aria-expanded', 'true');
       });
 
       const coursesButton = screen.getByRole('menuitem', { name: 'Courses' });
       fireEvent.click(coursesButton);
 
+      // Submenu items remain in DOM (CSS-hidden); verify state via aria-expanded
       await waitFor(() => {
-        expect(screen.queryByRole('menuitem', { name: 'Courses' })).not.toBeInTheDocument();
+        expect(learningButton).toHaveAttribute('aria-expanded', 'false');
       });
     });
 
@@ -405,7 +414,7 @@ describe('ALMSidebar', () => {
       const item = screen.getByRole('button', { name: 'No Submenu' }).closest('li');
       fireEvent.mouseEnter(item!);
 
-      expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+      expect(screen.queryByRole('menu')).toBeNull();
     });
   });
 

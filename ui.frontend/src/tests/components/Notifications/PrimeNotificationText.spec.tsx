@@ -73,7 +73,7 @@ describe('PrimeNotificationText', () => {
   describe('Basic Rendering', () => {
     it('should render the component', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Simple notification message');
     });
 
     it('should render simple message', () => {
@@ -84,7 +84,7 @@ describe('PrimeNotificationText', () => {
     it('should render as div', () => {
       const { container } = renderComponent();
       const div = container.querySelector('div');
-      expect(div).toBeTruthy();
+      expect(div?.textContent).toContain('Simple notification message');
     });
   });
 
@@ -324,8 +324,8 @@ describe('PrimeNotificationText', () => {
         modelTypes: ['learningObject'],
       };
       const { container } = renderComponent({ notification });
-      const link = container.querySelector('[role="link"]');
-      expect(link).toBeTruthy();
+      const link = container.querySelector('a');
+      expect(link?.textContent?.trim()).toBe('React Course');
     });
 
     it('should call redirectOverviewPage when learning object clicked', () => {
@@ -336,7 +336,7 @@ describe('PrimeNotificationText', () => {
         modelTypes: ['learningObject'],
       };
       const { container } = renderComponent({ notification });
-      const link = container.querySelector('[role="link"]') as HTMLElement;
+      const link = container.querySelector('a') as HTMLElement;
 
       fireEvent.click(link);
 
@@ -351,7 +351,7 @@ describe('PrimeNotificationText', () => {
         modelTypes: ['learningObject'],
       };
       const { container } = renderComponent({ notification });
-      const link = container.querySelector('[role="link"]');
+      const link = container.querySelector('a');
       expect(link?.className).toContain('loLink');
     });
 
@@ -364,7 +364,7 @@ describe('PrimeNotificationText', () => {
       };
       const { container } = renderComponent({ notification });
       // Date is rendered as text, not a link with loLink class
-      const link = container.querySelector('[role="link"]');
+      const link = container.querySelector('a');
       expect(link).toBeNull();
     });
   });
@@ -381,7 +381,7 @@ describe('PrimeNotificationText', () => {
     it('should use announcement click handler when announcement present', () => {
       const { container } = renderComponent({ notification: announcementNotification });
       const div = container.querySelector('div');
-      expect(div).toBeTruthy();
+      expect(div?.textContent).toContain('Simple notification message');
     });
 
     it('should call setAnnouncementOpen when announcement text clicked', () => {
@@ -392,7 +392,7 @@ describe('PrimeNotificationText', () => {
         modelTypes: ['learningObject'],
       };
       const { container } = renderComponent({ notification });
-      const link = container.querySelector('[role="link"]') as HTMLElement;
+      const link = container.querySelector('a') as HTMLElement;
 
       fireEvent.click(link);
 
@@ -407,7 +407,7 @@ describe('PrimeNotificationText', () => {
         modelTypes: ['learningObject'],
       };
       const { container } = renderComponent({ notification });
-      const link = container.querySelector('[role="link"]') as HTMLElement;
+      const link = container.querySelector('a') as HTMLElement;
 
       fireEvent.click(link);
 
@@ -422,7 +422,7 @@ describe('PrimeNotificationText', () => {
         modelTypes: ['learningObject'],
       };
       const { container } = renderComponent({ notification });
-      const link = container.querySelector('[role="link"]') as HTMLElement;
+      const link = container.querySelector('a') as HTMLElement;
 
       fireEvent.click(link);
 
@@ -487,7 +487,7 @@ describe('PrimeNotificationText', () => {
         modelTypes: [],
       };
       const { container } = renderComponent({ notification });
-      expect(container).toBeTruthy();
+      expect(container.firstChild?.nodeName).toBe('DIV');
     });
 
     it('should handle message without placeholders', () => {

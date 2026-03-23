@@ -77,25 +77,19 @@ describe('SessionConflictDialog', () => {
     it('should call GetTranslation for dialog title', async () => {
       await SessionConflictDialog(defaultProps);
 
-      const calls = mockGetTranslation.mock.calls;
-      const titleCall = calls.find(call => call[0] === 'text.warning');
-      expect(titleCall).toBeTruthy();
+      expect(mockGetTranslation.mock.calls.some(c => c[0] === 'text.warning')).toBe(true);
     });
 
     it('should call GetTranslation for enroll button text', async () => {
       await SessionConflictDialog(defaultProps);
 
-      const calls = mockGetTranslation.mock.calls;
-      const enrollCall = calls.find(call => call[0] === 'alm.overview.button.enroll');
-      expect(enrollCall).toBeTruthy();
+      expect(mockGetTranslation.mock.calls.some(c => c[0] === 'alm.overview.button.enroll')).toBe(true);
     });
 
     it('should call GetTranslation for cancel button text', async () => {
       await SessionConflictDialog(defaultProps);
 
-      const calls = mockGetTranslation.mock.calls;
-      const cancelCall = calls.find(call => call[0] === 'alm.overview.cancel');
-      expect(cancelCall).toBeTruthy();
+      expect(mockGetTranslation.mock.calls.some(c => c[0] === 'alm.overview.cancel')).toBe(true);
     });
 
     it('should call GetTranslation for message texts', async () => {
@@ -149,7 +143,9 @@ describe('SessionConflictDialog', () => {
       await SessionConflictDialog(defaultProps);
 
       const content = mockConfirmationDialog.mock.calls[0][1];
-      expect(content).toBeTruthy();
+      // content is a React element (JSX fragment) containing the session list
+      expect(content).not.toBeNull();
+      expect(typeof content).toBe('object');
     });
 
     it('should handle multiple conflicting sessions', async () => {
@@ -169,7 +165,9 @@ describe('SessionConflictDialog', () => {
 
       expect(mockConfirmationDialog).toHaveBeenCalled();
       const content = mockConfirmationDialog.mock.calls[0][1];
-      expect(content).toBeTruthy();
+      // content is a React element (JSX fragment) containing all conflicting sessions
+      expect(content).not.toBeNull();
+      expect(typeof content).toBe('object');
     });
 
     it('should use course id as key for list items', async () => {

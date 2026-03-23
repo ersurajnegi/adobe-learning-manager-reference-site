@@ -138,33 +138,28 @@ describe('FormRenderer', () => {
   describe('Basic Rendering', () => {
     it('should render without crashing', () => {
       render(<FormRenderer {...defaultProps} />);
-      expect(screen.getByTestId('form')).toBeTruthy();
+      expect(screen.getByTestId('form').getAttribute('data-validation-behavior')).toBe('native');
     });
 
-    it('should render Provider component', () => {
+    it('should render Provider component with locale', () => {
       render(<FormRenderer {...defaultProps} />);
-      expect(screen.getByTestId('provider')).toBeTruthy();
+      expect(screen.getByTestId('provider').getAttribute('data-locale')).toBe('en');
     });
 
-    it('should render Form component', () => {
+    it('should render all questions with their text', () => {
       render(<FormRenderer {...defaultProps} />);
-      expect(screen.getByTestId('form')).toBeTruthy();
+      expect(screen.getByTestId('question-text-q1').textContent).toBe('What did you think?');
+      expect(screen.getByTestId('question-text-q2').textContent).toBe('How likely are you to recommend?');
     });
 
-    it('should render all questions', () => {
+    it('should render cancel button with correct type', () => {
       render(<FormRenderer {...defaultProps} />);
-      expect(screen.getByTestId('question-q1')).toBeTruthy();
-      expect(screen.getByTestId('question-q2')).toBeTruthy();
+      expect(screen.getByText('Cancel').getAttribute('type')).toBe('button');
     });
 
-    it('should render cancel button', () => {
+    it('should render submit button with correct type', () => {
       render(<FormRenderer {...defaultProps} />);
-      expect(screen.getByText('Cancel')).toBeTruthy();
-    });
-
-    it('should render submit button', () => {
-      render(<FormRenderer {...defaultProps} />);
-      expect(screen.getByText('Submit')).toBeTruthy();
+      expect(screen.getByText('Submit').getAttribute('type')).toBe('submit');
     });
   });
 
@@ -232,8 +227,8 @@ describe('FormRenderer', () => {
 
     it('should pass correct locale to questions', () => {
       render(<FormRenderer {...defaultProps} locale="es" />);
-      expect(screen.getByTestId('question-q1')).toBeTruthy();
-      expect(screen.getByTestId('question-q2')).toBeTruthy();
+      expect(screen.getByTestId('question-text-q1').textContent).toBe('What did you think?');
+      expect(screen.getByTestId('question-text-q2').textContent).toBe('How likely are you to recommend?');
     });
 
     it('should render question text correctly', () => {
@@ -280,10 +275,10 @@ describe('FormRenderer', () => {
         ],
       };
       render(<FormRenderer {...defaultProps} feedbackForm={manyQuestionsForm} />);
-      expect(screen.getByTestId('question-q1')).toBeTruthy();
-      expect(screen.getByTestId('question-q2')).toBeTruthy();
-      expect(screen.getByTestId('question-q3')).toBeTruthy();
-      
+      expect(screen.getByTestId('question-text-q1').textContent).toBe('What did you think?');
+      expect(screen.getByTestId('question-text-q2').textContent).toBe('How likely are you to recommend?');
+      expect(screen.getByTestId('question-text-q3').textContent).toBe('I am satisfied');
+
       const dividers = screen.getAllByTestId('divider');
       expect(dividers).toHaveLength(2); // Two dividers between three questions
     });
@@ -425,10 +420,10 @@ describe('FormRenderer', () => {
   });
 
   describe('Buttons Layout', () => {
-    it('should render buttons in Flex container', () => {
+    it('should render buttons in Flex container with gap', () => {
       render(<FormRenderer {...defaultProps} />);
       const flex = screen.getByTestId('flex');
-      expect(flex).toBeTruthy();
+      expect(flex.getAttribute('data-gap')).toBe('size-200');
     });
 
     it('should set Flex direction responsively', () => {
@@ -460,16 +455,16 @@ describe('FormRenderer', () => {
       expect(flex.getAttribute('data-margin-bottom')).toBe('size-115');
     });
 
-    it('should apply feedback_cancel_button class to cancel button', () => {
+    it('should apply feedback_cancel_button class to a button of type button', () => {
       const { container } = render(<FormRenderer {...defaultProps} />);
       const cancelButton = container.querySelector('.feedback_cancel_button');
-      expect(cancelButton).toBeTruthy();
+      expect(cancelButton?.getAttribute('type')).toBe('button');
     });
 
-    it('should apply feedback_submit_button class to submit button', () => {
+    it('should apply feedback_submit_button class to a button of type submit', () => {
       const { container } = render(<FormRenderer {...defaultProps} />);
       const submitButton = container.querySelector('.feedback_submit_button');
-      expect(submitButton).toBeTruthy();
+      expect(submitButton?.getAttribute('type')).toBe('submit');
     });
   });
 
@@ -490,10 +485,10 @@ describe('FormRenderer', () => {
         if (key === 'alm.feedback.text.submit') return 'Soumettre';
         return key;
       });
-      
+
       render(<FormRenderer {...defaultProps} />);
-      expect(screen.getByText('Annuler')).toBeTruthy();
-      expect(screen.getByText('Soumettre')).toBeTruthy();
+      expect(screen.getByText('Annuler').getAttribute('type')).toBe('button');
+      expect(screen.getByText('Soumettre').getAttribute('type')).toBe('submit');
     });
   });
 
@@ -524,7 +519,7 @@ describe('FormRenderer', () => {
         questions: [mockFeedbackForm.questions[0]],
       };
       render(<FormRenderer {...defaultProps} feedbackForm={singleQuestionForm} />);
-      expect(screen.getByTestId('question-q1')).toBeTruthy();
+      expect(screen.getByTestId('question-text-q1').textContent).toBe('What did you think?');
       expect(screen.queryByTestId('divider')).toBeNull();
     });
 
@@ -537,16 +532,16 @@ describe('FormRenderer', () => {
         maxLength: 500,
         translations: {},
       }));
-      
+
       const manyQuestionsForm = {
         ...mockFeedbackForm,
         questions,
       };
-      
+
       render(<FormRenderer {...defaultProps} feedbackForm={manyQuestionsForm} />);
-      
+
       questions.forEach((q, i) => {
-        expect(screen.getByTestId(`question-${q.id}`)).toBeTruthy();
+        expect(screen.getByTestId(`question-text-${q.id}`).textContent).toBe(`Question ${i + 1}`);
         expect(screen.getByTestId(`question-order-${q.id}`).textContent).toBe((i + 1).toString());
       });
       
@@ -556,46 +551,44 @@ describe('FormRenderer', () => {
 
     it('should handle missing theme data gracefully', () => {
       mockGetALMConfig.mockReturnValue(null);
-      
-      expect(() => {
-        render(<FormRenderer {...defaultProps} />);
-      }).not.toThrow();
+
+      const { container } = render(<FormRenderer {...defaultProps} />);
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle undefined themeData name', () => {
       mockGetALMConfig.mockReturnValue({
         themeData: {},
       });
-      
-      expect(() => {
-        render(<FormRenderer {...defaultProps} />);
-      }).not.toThrow();
+
+      const { container } = render(<FormRenderer {...defaultProps} />);
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
   describe('Integration', () => {
     it('should render complete form with all elements', () => {
-      const { container } = render(<FormRenderer {...defaultProps} />);
-      
-      // Check Provider
-      expect(screen.getByTestId('provider')).toBeTruthy();
-      
-      // Check Form
-      expect(screen.getByTestId('form')).toBeTruthy();
-      
-      // Check all questions
-      expect(screen.getByTestId('question-q1')).toBeTruthy();
-      expect(screen.getByTestId('question-q2')).toBeTruthy();
-      
-      // Check divider
-      expect(screen.getByTestId('divider')).toBeTruthy();
-      
-      // Check buttons
-      expect(screen.getByText('Cancel')).toBeTruthy();
-      expect(screen.getByText('Submit')).toBeTruthy();
-      
-      // Check button container
-      expect(screen.getByTestId('flex')).toBeTruthy();
+      render(<FormRenderer {...defaultProps} />);
+
+      // Check Provider locale
+      expect(screen.getByTestId('provider').getAttribute('data-locale')).toBe('en');
+
+      // Check Form validation behavior
+      expect(screen.getByTestId('form').getAttribute('data-validation-behavior')).toBe('native');
+
+      // Check all questions render their text
+      expect(screen.getByTestId('question-text-q1').textContent).toBe('What did you think?');
+      expect(screen.getByTestId('question-text-q2').textContent).toBe('How likely are you to recommend?');
+
+      // Check divider between two questions
+      expect(screen.getAllByTestId('divider')).toHaveLength(1);
+
+      // Check buttons have correct types
+      expect(screen.getByText('Cancel').getAttribute('type')).toBe('button');
+      expect(screen.getByText('Submit').getAttribute('type')).toBe('submit');
+
+      // Check button container gap
+      expect(screen.getByTestId('flex').getAttribute('data-gap')).toBe('size-200');
     });
 
     it('should handle full user flow: answer and submit', () => {

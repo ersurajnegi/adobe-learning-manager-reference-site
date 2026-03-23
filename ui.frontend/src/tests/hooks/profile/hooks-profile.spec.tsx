@@ -355,7 +355,11 @@ describe('hooks/profile', () => {
         await result.current.updateAccountActiveFields({ field1: 'value1' }, 'user-123');
       });
 
-      // Note: We can't assert on almAlert being called since it's a different mock instance each time
+      // The API was called despite rejection
+      expect(mockUpdateAccountActiveFieldsDetails).toHaveBeenCalledWith(
+        { field1: 'value1' } as any,
+        'user-123'
+      );
     });
 
     it('should update profile settings', async () => {

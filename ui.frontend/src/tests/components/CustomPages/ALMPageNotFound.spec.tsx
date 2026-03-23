@@ -91,7 +91,8 @@ describe('ALMPageNotFound Component', () => {
 
   describe('Basic Rendering', () => {
     it('should render without errors with no props', () => {
-      expect(() => render(<ALMPageNotFound />)).not.toThrow();
+      const { container } = render(<ALMPageNotFound />);
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should render without errors with all props', () => {
@@ -104,37 +105,17 @@ describe('ALMPageNotFound Component', () => {
 
       const mockHandleNavigation = jest.fn();
 
-      expect(() =>
-        render(
-          <ALMPageNotFound
-            url="/home"
-            page={mockPage}
-            showNavigationLink={true}
-            handleNavigation={mockHandleNavigation}
-          />
-        )
-      ).not.toThrow();
+      const { container } = render(
+        <ALMPageNotFound
+          url="/home"
+          page={mockPage}
+          showNavigationLink={true}
+          handleNavigation={mockHandleNavigation}
+        />
+      );
+      expect(container.querySelector('a.link')).not.toBeNull();
     });
 
-    it('should render centerWrapper', () => {
-      const { container } = render(<ALMPageNotFound />);
-      expect(container.querySelector('.centerWrapper')).toBeTruthy();
-    });
-
-    it('should render content container', () => {
-      const { container } = render(<ALMPageNotFound />);
-      expect(container.querySelector('.content')).toBeTruthy();
-    });
-
-    it('should render messageContainer', () => {
-      const { container } = render(<ALMPageNotFound />);
-      expect(container.querySelector('.messageContainer')).toBeTruthy();
-    });
-
-    it('should render imageContainer', () => {
-      const { container } = render(<ALMPageNotFound />);
-      expect(container.querySelector('.imageContainer')).toBeTruthy();
-    });
   });
 
   // ============================================================================
@@ -167,13 +148,13 @@ describe('ALMPageNotFound Component', () => {
     it('should render title in h1 tag', () => {
       const { container } = render(<ALMPageNotFound />);
       const h1 = container.querySelector('h1.messageTitle');
-      expect(h1).toBeTruthy();
+      expect(h1?.textContent).toBe('Translated: alm.custom.page.not.found');
     });
 
     it('should render message in p tag', () => {
       const { container } = render(<ALMPageNotFound />);
       const p = container.querySelector('p.messageDescription');
-      expect(p).toBeTruthy();
+      expect(p?.textContent).toBe('Translated: alm.custom.page.not.found.message');
     });
   });
 
@@ -185,7 +166,7 @@ describe('ALMPageNotFound Component', () => {
     it('should render image element', () => {
       const { container } = render(<ALMPageNotFound />);
       const img = container.querySelector('img');
-      expect(img).toBeTruthy();
+      expect(img?.getAttribute('src')).toBe('mocked-image.png');
     });
 
     it('should set correct image src', () => {
@@ -221,7 +202,7 @@ describe('ALMPageNotFound Component', () => {
     it('should show navigation link when showNavigationLink is true', () => {
       const { container } = render(<ALMPageNotFound showNavigationLink={true} />);
       const link = container.querySelector('.link');
-      expect(link).toBeTruthy();
+      expect(link?.tagName).toBe('A');
     });
 
     it('should hide navigation link when showNavigationLink is false', () => {
@@ -239,7 +220,7 @@ describe('ALMPageNotFound Component', () => {
     it('should render link as anchor tag', () => {
       const { container } = render(<ALMPageNotFound showNavigationLink={true} />);
       const link = container.querySelector('a.link');
-      expect(link).toBeTruthy();
+      expect(link?.getAttribute('href')).toBe('javascript:void(0)');
     });
   });
 
@@ -320,7 +301,9 @@ describe('ALMPageNotFound Component', () => {
       const { container } = render(<ALMPageNotFound showNavigationLink={true} />);
       const link = container.querySelector('a.link') as HTMLElement;
 
-      expect(() => fireEvent.click(link)).not.toThrow();
+      fireEvent.click(link);
+      // No navigation handler — link is still present and clickable without error
+      expect(link).not.toBeNull();
     });
 
     it('should not call handleNavigation when link is not shown', () => {
@@ -341,22 +324,23 @@ describe('ALMPageNotFound Component', () => {
   describe('getPageName Helper Function', () => {
     it('should handle page being undefined (uses default empty object)', () => {
       // When page is undefined, component uses default page = {} as PrimePage
-      expect(() =>
-        render(<ALMPageNotFound showNavigationLink={true} page={undefined} />)
-      ).not.toThrow();
+      const { container } = render(<ALMPageNotFound showNavigationLink={true} page={undefined} />);
+      expect(container.querySelector('a.link')).not.toBeNull();
     });
 
     it('should handle page being null (uses default empty object)', () => {
       // When page is null, component uses default page = {} as PrimePage
-      expect(() =>
-        render(<ALMPageNotFound showNavigationLink={true} page={null as any} />)
-      ).not.toThrow();
+      const { container } = render(
+        <ALMPageNotFound showNavigationLink={true} page={null as any} />
+      );
+      expect(container.querySelector('a.link')).not.toBeNull();
     });
 
     it('should handle page being empty object', () => {
-      expect(() =>
-        render(<ALMPageNotFound showNavigationLink={true} page={{} as PrimePage} />)
-      ).not.toThrow();
+      const { container } = render(
+        <ALMPageNotFound showNavigationLink={true} page={{} as PrimePage} />
+      );
+      expect(container.querySelector('a.link')).not.toBeNull();
     });
 
     it('should return translated page type for default pages', () => {
@@ -411,9 +395,8 @@ describe('ALMPageNotFound Component', () => {
 
       mockGetLocalizedData.mockReturnValue({ name: '' } as any);
 
-      expect(() =>
-        render(<ALMPageNotFound showNavigationLink={true} page={mockPage} />)
-      ).not.toThrow();
+      const { container } = render(<ALMPageNotFound showNavigationLink={true} page={mockPage} />);
+      expect(container.querySelector('a.link')).not.toBeNull();
     });
   });
 
@@ -447,7 +430,6 @@ describe('ALMPageNotFound Component', () => {
       // LEFT_ARROW_SVG is called and renders SVG content
       const link = container.querySelector('a.link');
       const span = link?.querySelector('span');
-      expect(span).toBeTruthy();
       expect(span?.innerHTML).toContain('svg');
     });
 
@@ -456,7 +438,6 @@ describe('ALMPageNotFound Component', () => {
       const link = container.querySelector('a.link');
       const span = link?.querySelector('span');
 
-      expect(span).toBeTruthy();
       // The setupTests.ts mock returns SVG with data-icon attribute
       expect(span?.innerHTML).toContain('data-icon="left-arrow"');
     });
@@ -524,9 +505,8 @@ describe('ALMPageNotFound Component', () => {
 
       mockGetLocalizedData.mockReturnValue({ name: 'Fallback' } as any);
 
-      expect(() =>
-        render(<ALMPageNotFound showNavigationLink={true} page={mockPage} />)
-      ).not.toThrow();
+      const { container } = render(<ALMPageNotFound showNavigationLink={true} page={mockPage} />);
+      expect(container.querySelector('a.link')).not.toBeNull();
     });
 
     it('should handle page with undefined pageType', () => {
@@ -535,9 +515,8 @@ describe('ALMPageNotFound Component', () => {
         isDefault: true,
       } as PrimePage;
 
-      expect(() =>
-        render(<ALMPageNotFound showNavigationLink={true} page={mockPage} />)
-      ).not.toThrow();
+      const { container } = render(<ALMPageNotFound showNavigationLink={true} page={mockPage} />);
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle very long URL', () => {
@@ -568,9 +547,8 @@ describe('ALMPageNotFound Component', () => {
         localizedMetadata: [],
       } as PrimePage;
 
-      expect(() =>
-        render(<ALMPageNotFound showNavigationLink={true} page={mockPage} />)
-      ).not.toThrow();
+      const { container } = render(<ALMPageNotFound showNavigationLink={true} page={mockPage} />);
+      expect(container.querySelector('a.link')).not.toBeNull();
     });
   });
 
@@ -587,10 +565,8 @@ describe('ALMPageNotFound Component', () => {
       const messageContainer = content?.querySelector('.messageContainer');
       const imageContainer = content?.querySelector('.imageContainer');
 
-      expect(centerWrapper).toBeTruthy();
-      expect(content).toBeTruthy();
-      expect(messageContainer).toBeTruthy();
-      expect(imageContainer).toBeTruthy();
+      expect(messageContainer?.querySelector('h1')?.textContent).toBe('Translated: alm.custom.page.not.found');
+      expect(imageContainer?.querySelector('img')?.getAttribute('src')).toBe('mocked-image.png');
     });
 
     it('should render message before image', () => {

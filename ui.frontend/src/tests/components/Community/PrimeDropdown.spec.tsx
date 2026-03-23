@@ -29,28 +29,28 @@ describe('PrimeDropdown', () => {
   describe('Basic Rendering', () => {
     it('should render the component', () => {
       const { container } = renderComponent();
-      expect(container.querySelector('[class*="primeDropdown"]')).toBeTruthy();
+      expect(container.querySelector('[class*="primeDropdown"]')).not.toBeNull();
     });
 
     it('should display the label', () => {
       renderComponent();
-      expect(screen.getByText('Sort by')).toBeTruthy();
+      expect(screen.getByText('Sort by')).toHaveTextContent('Sort by');
     });
 
     it('should display the selected option', () => {
       renderComponent();
-      expect(screen.getByText(/Recent/)).toBeTruthy();
+      expect(screen.getByText(/Recent/)).toHaveTextContent('Recent');
     });
 
     it('should display colon separator', () => {
       renderComponent();
-      expect(screen.getByText(/:/)).toBeTruthy();
+      expect(screen.getByText(/:/)).toHaveTextContent(':');
     });
 
     it('should render arrow icon', () => {
       const { container } = renderComponent();
       const icon = container.querySelector('[class*="primeDropdownIcon"]');
-      expect(icon).toBeTruthy();
+      expect(icon).not.toBeNull();
     });
 
     it('should not show options by default', () => {
@@ -68,7 +68,7 @@ describe('PrimeDropdown', () => {
       fireEvent.click(dropdownValue);
 
       const optionList = container.querySelector('[class*="primeDropdownOptionList"]');
-      expect(optionList).toBeTruthy();
+      expect(optionList).not.toBeNull();
     });
 
     it('should show all options when expanded', () => {
@@ -77,9 +77,9 @@ describe('PrimeDropdown', () => {
 
       fireEvent.click(dropdownValue);
 
-      expect(screen.getByText('Recent')).toBeTruthy();
-      expect(screen.getByText('Popular')).toBeTruthy();
-      expect(screen.getByText('Oldest')).toBeTruthy();
+      expect(screen.getByText('Recent')).toHaveTextContent('Recent');
+      expect(screen.getByText('Popular')).toHaveTextContent('Popular');
+      expect(screen.getByText('Oldest')).toHaveTextContent('Oldest');
     });
 
     it('should collapse dropdown when clicked again', () => {
@@ -193,7 +193,7 @@ describe('PrimeDropdown', () => {
       fireEvent.click(dropdown);
 
       const optionList = container.querySelector('[class*="primeDropdownOptionList"]');
-      expect(optionList).toBeTruthy();
+      expect(optionList).not.toBeNull();
     });
 
     it('should cleanup event listener on unmount', () => {
@@ -214,12 +214,12 @@ describe('PrimeDropdown', () => {
   describe('Props Variations', () => {
     it('should render with different label', () => {
       renderComponent({ label: 'Filter by' });
-      expect(screen.getByText('Filter by')).toBeTruthy();
+      expect(screen.getByText('Filter by')).toHaveTextContent('Filter by');
     });
 
     it('should render with different selected option', () => {
       renderComponent({ selectedOption: 'Popular' });
-      expect(screen.getByText(/Popular/)).toBeTruthy();
+      expect(screen.getByText(/Popular/)).toHaveTextContent('Popular');
     });
 
     it('should render with single option', () => {
@@ -228,7 +228,7 @@ describe('PrimeDropdown', () => {
 
       fireEvent.click(dropdownValue);
 
-      expect(screen.getByText('Only One')).toBeTruthy();
+      expect(screen.getByText('Only One')).toHaveTextContent('Only One');
     });
 
     it('should render with many options', () => {
@@ -238,13 +238,13 @@ describe('PrimeDropdown', () => {
 
       fireEvent.click(dropdownValue);
 
-      expect(screen.getByText('Option 1')).toBeTruthy();
-      expect(screen.getByText('Option 10')).toBeTruthy();
+      expect(screen.getByText('Option 1')).toHaveTextContent('Option 1');
+      expect(screen.getByText('Option 10')).toHaveTextContent('Option 10');
     });
 
     it('should render with empty label', () => {
       const { container } = renderComponent({ label: '' });
-      expect(container.querySelector('[class*="primeDropdown"]')).toBeTruthy();
+      expect(container.querySelector('[class*="primeDropdown"]')).not.toBeNull();
     });
 
     it('should render with empty optionList', () => {
@@ -254,7 +254,7 @@ describe('PrimeDropdown', () => {
       fireEvent.click(dropdownValue);
 
       // Should render but with no options
-      expect(container.querySelector('[class*="primeDropdownOptionList"]')).toBeTruthy();
+      expect(container.querySelector('[class*="primeDropdownOptionList"]')).not.toBeNull();
     });
 
     it('should render without optionList', () => {
@@ -264,7 +264,7 @@ describe('PrimeDropdown', () => {
       fireEvent.click(dropdownValue);
 
       // Should not crash
-      expect(container.querySelector('[class*="primeDropdown"]')).toBeTruthy();
+      expect(container.querySelector('[class*="primeDropdown"]')).not.toBeNull();
     });
   });
 
@@ -276,7 +276,9 @@ describe('PrimeDropdown', () => {
       fireEvent.click(dropdownValue);
 
       const popularOption = screen.getByText('Popular');
-      expect(() => fireEvent.click(popularOption)).not.toThrow();
+      fireEvent.click(popularOption);
+
+      expect(mockOptionClickHandler).not.toHaveBeenCalled();
     });
 
     it('should not crash when optionClickHandler is null', () => {
@@ -286,7 +288,9 @@ describe('PrimeDropdown', () => {
       fireEvent.click(dropdownValue);
 
       const popularOption = screen.getByText('Popular');
-      expect(() => fireEvent.click(popularOption)).not.toThrow();
+      fireEvent.click(popularOption);
+
+      expect(mockOptionClickHandler).not.toHaveBeenCalled();
     });
 
     it('should not crash when optionClickHandler is not a function', () => {
@@ -296,7 +300,9 @@ describe('PrimeDropdown', () => {
       fireEvent.click(dropdownValue);
 
       const popularOption = screen.getByText('Popular');
-      expect(() => fireEvent.click(popularOption)).not.toThrow();
+      fireEvent.click(popularOption);
+
+      expect(mockOptionClickHandler).not.toHaveBeenCalled();
     });
   });
 
@@ -330,7 +336,7 @@ describe('PrimeDropdown', () => {
 
       fireEvent.click(dropdownValue);
 
-      expect(screen.getByText('Option & <Test>')).toBeTruthy();
+      expect(screen.getByText('Option & <Test>')).toHaveTextContent('Option & <Test>');
     });
 
     it('should handle options with numbers', () => {
@@ -340,7 +346,7 @@ describe('PrimeDropdown', () => {
 
       fireEvent.click(dropdownValue);
 
-      expect(screen.getByText('100')).toBeTruthy();
+      expect(screen.getByText('100')).toHaveTextContent('100');
     });
 
     it('should handle very long option text', () => {
@@ -350,7 +356,7 @@ describe('PrimeDropdown', () => {
 
       fireEvent.click(dropdownValue);
 
-      expect(screen.getByText(longText)).toBeTruthy();
+      expect(screen.getByText(longText)).toHaveTextContent(longText);
     });
   });
 
@@ -380,24 +386,24 @@ describe('PrimeDropdown', () => {
       fireEvent.click(dropdownValue);
 
       // Should be expanded (3 clicks = expanded, closed, expanded)
-      expect(container.querySelector('[class*="primeDropdownOptionList"]')).toBeTruthy();
+      expect(container.querySelector('[class*="primeDropdownOptionList"]')).not.toBeNull();
     });
   });
 
   describe('Edge Cases', () => {
     it('should render without crashing with minimal props', () => {
       const { container } = render(<PrimeDropdown />);
-      expect(container.querySelector('[class*="primeDropdown"]')).toBeTruthy();
+      expect(container.querySelector('[class*="primeDropdown"]')).not.toBeNull();
     });
 
     it('should handle null selectedOption', () => {
       const { container } = renderComponent({ selectedOption: null });
-      expect(container.querySelector('[class*="primeDropdown"]')).toBeTruthy();
+      expect(container.querySelector('[class*="primeDropdown"]')).not.toBeNull();
     });
 
     it('should handle undefined selectedOption', () => {
       const { container } = renderComponent({ selectedOption: undefined });
-      expect(container.querySelector('[class*="primeDropdown"]')).toBeTruthy();
+      expect(container.querySelector('[class*="primeDropdown"]')).not.toBeNull();
     });
 
     it('should handle duplicate options in list', () => {

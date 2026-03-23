@@ -348,7 +348,7 @@ describe('ALMHtmlWidget Component', () => {
       };
 
       const { container } = render(<ALMHtmlWidget widget={htmlOnlyWidget as any} />);
-      expect(container.querySelector(`#${mockWidget.id}`)).toBeTruthy();
+      expect(container.querySelector(`#${mockWidget.id}`)?.innerHTML).toBe('<div>HTML Only</div>');
     });
 
     it('should handle widget with only CSS', () => {
@@ -357,7 +357,8 @@ describe('ALMHtmlWidget Component', () => {
         attributes: { css: '.test { color: blue; }' },
       };
 
-      expect(() => render(<ALMHtmlWidget widget={cssOnlyWidget as any} />)).not.toThrow();
+      render(<ALMHtmlWidget widget={cssOnlyWidget as any} />);
+      expect(mockUseStyleInjection).toHaveBeenCalledWith('.test { color: blue; }', mockWidget.id);
     });
 
     it('should handle widget with only JavaScript', () => {
@@ -366,7 +367,8 @@ describe('ALMHtmlWidget Component', () => {
         attributes: { javascript: 'console.log("test");' },
       };
 
-      expect(() => render(<ALMHtmlWidget widget={jsOnlyWidget as any} />)).not.toThrow();
+      render(<ALMHtmlWidget widget={jsOnlyWidget as any} />);
+      expect(mockUseScriptExecution).toHaveBeenCalledWith('console.log("test");', mockWidget.id);
     });
 
     it('should handle completely empty attributes', () => {
@@ -375,7 +377,8 @@ describe('ALMHtmlWidget Component', () => {
         attributes: {},
       };
 
-      expect(() => render(<ALMHtmlWidget widget={emptyWidget as any} />)).not.toThrow();
+      render(<ALMHtmlWidget widget={emptyWidget as any} />);
+      expect(mockDOMPurify.sanitize).toHaveBeenCalledWith('');
     });
 
     it('should handle null attributes', () => {
@@ -384,7 +387,8 @@ describe('ALMHtmlWidget Component', () => {
         attributes: null,
       };
 
-      expect(() => render(<ALMHtmlWidget widget={nullAttributesWidget as any} />)).not.toThrow();
+      render(<ALMHtmlWidget widget={nullAttributesWidget as any} />);
+      expect(mockDOMPurify.sanitize).toHaveBeenCalledWith('');
     });
   });
 
@@ -414,9 +418,9 @@ describe('ALMHtmlWidget Component', () => {
         <ALMHtmlWidget widget={mockWidget as any} isInspectMode={true} />
       );
 
-      expect(container.querySelector('section')).toBeTruthy();
-      expect(container.querySelector(`#${mockWidget.id}`)).toBeTruthy();
-      expect(container.querySelector('[data-testid="widget-inspect-mode"]')).toBeTruthy();
+      expect(container.querySelector('section')?.tagName).toBe('SECTION');
+      expect(container.querySelector(`#${mockWidget.id}`)?.id).toBe(mockWidget.id);
+      expect(container.querySelector('[data-testid="widget-inspect-mode"]')?.textContent).toBe('widget-123');
     });
   });
 });

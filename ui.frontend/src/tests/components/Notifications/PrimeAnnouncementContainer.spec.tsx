@@ -102,8 +102,9 @@ describe('PrimeAnnouncementContainer', () => {
 
   describe('Basic Rendering', () => {
     it('should render the component', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      renderComponent();
+      // Dialog content is rendered in a portal; verify the announcement description is present
+      expect(document.body.textContent).toContain('Important announcement about new features');
     });
 
     it('should render announcement description', () => {
@@ -154,7 +155,7 @@ describe('PrimeAnnouncementContainer', () => {
       renderComponent({ notifications: videoNotification });
       // Query by title attribute
       const iframe = screen.getByTitle('primePostVideo');
-      expect(iframe).toBeInTheDocument();
+      expect(iframe).toHaveAttribute('title', 'primePostVideo');
     });
 
     it('should construct iframe src with video ID', () => {
@@ -239,8 +240,9 @@ describe('PrimeAnnouncementContainer', () => {
         },
       };
 
-      const { container } = renderComponent({ notifications: emptyDescription });
-      expect(container).toBeTruthy();
+      renderComponent({ notifications: emptyDescription });
+      // Should still render the sent-date line even with empty description
+      expect(document.body.textContent).toContain('Sent On');
     });
 
     it('should handle long description', () => {
@@ -252,8 +254,9 @@ describe('PrimeAnnouncementContainer', () => {
         },
       };
 
-      const { container } = renderComponent({ notifications: longDescription });
-      expect(container).toBeTruthy();
+      renderComponent({ notifications: longDescription });
+      // Should render the full long description inside the dialog
+      expect(document.body.textContent).toContain('A'.repeat(1000));
     });
 
     it('should handle VIDEO content without crashing', () => {
@@ -265,11 +268,13 @@ describe('PrimeAnnouncementContainer', () => {
         },
       };
 
-      expect(() => renderComponent({ notifications: videoNotification })).not.toThrow();
+      renderComponent({ notifications: videoNotification });
+      expect(screen.getByTitle('primePostVideo')).not.toBeNull();
     });
 
     it('should handle IMAGE content without crashing', () => {
-      expect(() => renderComponent()).not.toThrow();
+      const { container } = renderComponent();
+      expect(container.querySelector('iframe')).toBeNull();
     });
 
     it('should handle TEXT content without crashing', () => {
@@ -281,7 +286,8 @@ describe('PrimeAnnouncementContainer', () => {
         },
       };
 
-      expect(() => renderComponent({ notifications: textNotification })).not.toThrow();
+      const { container } = renderComponent({ notifications: textNotification });
+      expect(container.querySelector('iframe')).toBeNull();
     });
   });
 

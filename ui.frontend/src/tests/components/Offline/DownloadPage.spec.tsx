@@ -106,12 +106,12 @@ describe('DownloadPage', () => {
   describe('Basic Rendering', () => {
     it('should render without crashing', () => {
       const { container } = render(<DownloadPage />);
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should render error boundary', () => {
       render(<DownloadPage />);
-      expect(screen.getByTestId('error-boundary')).toBeTruthy();
+      expect(screen.getByTestId('error-boundary')).toHaveAttribute('data-testid', 'error-boundary');
     });
 
     it('should render heading', () => {
@@ -122,7 +122,7 @@ describe('DownloadPage', () => {
 
     it('should render back button when not hidden', () => {
       render(<DownloadPage />);
-      expect(screen.getByTestId('back-button')).toBeTruthy();
+      expect(screen.getByTestId('back-button')).toHaveTextContent('Back');
     });
 
     it('should not render back button when hideBackButton is true', () => {
@@ -137,78 +137,78 @@ describe('DownloadPage', () => {
     it('should render page container', () => {
       const { container } = render(<DownloadPage />);
       const pageContainer = container.querySelector('.pageContainer');
-      expect(pageContainer).toBeTruthy();
+      expect(pageContainer?.tagName).toBe('SECTION');
     });
 
     it('should render background page', () => {
       const { container } = render(<DownloadPage />);
       const backgroundPage = container.querySelector('.backgroundPage');
-      expect(backgroundPage).toBeTruthy();
+      expect(backgroundPage?.tagName).toBe('DIV');
     });
   });
 
   describe('Training List Rendering', () => {
     it('should render training list when trainings are available', () => {
       render(<DownloadPage />);
-      
+
       const trainingList = screen.getByTestId('training-list-training-1');
-      expect(trainingList).toBeTruthy();
+      expect(trainingList).toHaveTextContent('JavaScript Fundamentals');
     });
 
     it('should render all trainings from state', () => {
       render(<DownloadPage />);
-      
-      expect(screen.getByTestId('training-list-training-1')).toBeTruthy();
-      expect(screen.getByTestId('training-list-training-2')).toBeTruthy();
-      expect(screen.getByTestId('training-list-training-3')).toBeTruthy();
+
+      expect(screen.getByTestId('training-list-training-1')).toHaveAttribute('data-training-name', 'JavaScript Fundamentals');
+      expect(screen.getByTestId('training-list-training-2')).toHaveAttribute('data-training-name', 'React Advanced');
+      expect(screen.getByTestId('training-list-training-3')).toHaveAttribute('data-training-name', 'TypeScript Basics');
     });
 
     it('should render trainings with correct names', () => {
       render(<DownloadPage />);
-      
-      expect(screen.getByText('JavaScript Fundamentals')).toBeTruthy();
-      expect(screen.getByText('React Advanced')).toBeTruthy();
-      expect(screen.getByText('TypeScript Basics')).toBeTruthy();
+
+      expect(screen.getByText('JavaScript Fundamentals')).toHaveTextContent('JavaScript Fundamentals');
+      expect(screen.getByText('React Advanced')).toHaveTextContent('React Advanced');
+      expect(screen.getByText('TypeScript Basics')).toHaveTextContent('TypeScript Basics');
     });
 
     it('should render list with correct CSS class', () => {
       const { container } = render(<DownloadPage />);
       const list = container.querySelector('.primeTrainingsList');
-      expect(list).toBeTruthy();
+      expect(list?.tagName).toBe('UL');
     });
 
     it('should render list with automation id', () => {
       const { container } = render(<DownloadPage />);
       const list = container.querySelector('[data-automationid="trainingsList"]');
-      expect(list).toBeTruthy();
+      expect(list?.getAttribute('data-automationid')).toBe('trainingsList');
     });
 
     it('should render list as ul element', () => {
       const { container } = render(<DownloadPage />);
       const list = container.querySelector('ul.primeTrainingsList');
-      expect(list).toBeTruthy();
+      expect(list?.tagName).toBe('UL');
     });
   });
 
   describe('PrimeTrainingList Props', () => {
     it('should pass training object to PrimeTrainingList', () => {
-      const { container } = render(<DownloadPage />);
-      
+      render(<DownloadPage />);
+
       const training1 = screen.getByTestId('training-list-training-1');
-      expect(training1).toBeTruthy();
       expect(training1.getAttribute('data-training-name')).toBe('JavaScript Fundamentals');
     });
 
     it('should pass guest prop as false', () => {
       // Verified by component rendering correctly
       const { container } = render(<DownloadPage />);
-      expect(container).toBeTruthy();
+      expect(container.querySelector('[data-automationid="trainingsList"]')).not.toBeNull();
     });
 
     it('should pass account from Redux state', () => {
-      // Verified by component rendering correctly with account data
-      const { container } = render(<DownloadPage />);
-      expect(container).toBeTruthy();
+      // showRating is called with the account from Redux state
+      const { showRating } = require('../../../almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper');
+      render(<DownloadPage />);
+      expect(showRating).toHaveBeenCalledWith(mockTrainings[0], mockAccount);
     });
 
     it('should pass showRating prop', () => {
@@ -224,13 +224,12 @@ describe('DownloadPage', () => {
     });
 
     it('should have unique key for each training', () => {
-      const { container } = render(<DownloadPage />);
-      
+      render(<DownloadPage />);
+
       const training1 = screen.getByTestId('training-list-training-1');
       const training2 = screen.getByTestId('training-list-training-2');
-      
-      expect(training1).toBeTruthy();
-      expect(training2).toBeTruthy();
+
+      expect(training1).not.toBe(training2);
     });
   });
 
@@ -366,8 +365,8 @@ describe('DownloadPage', () => {
       });
 
       render(<DownloadPage />);
-      
-      expect(screen.getByText('Single Course')).toBeTruthy();
+
+      expect(screen.getByText('Single Course')).toHaveTextContent('Single Course');
     });
 
     it('should handle many trainings', () => {
@@ -397,26 +396,26 @@ describe('DownloadPage', () => {
   describe('Component Structure', () => {
     it('should render Provider with lightTheme', () => {
       const { container } = render(<DownloadPage />);
-      expect(container.querySelector('[class*="spectrum"]')).toBeTruthy();
+      expect(container.querySelector('[class*="spectrum"]')).not.toBeNull();
     });
 
     it('should render section element', () => {
       const { container } = render(<DownloadPage />);
       const section = container.querySelector('section');
-      expect(section).toBeTruthy();
+      expect(section?.tagName).toBe('SECTION');
     });
 
     it('should render div wrapper inside section', () => {
       const { container } = render(<DownloadPage />);
       const section = container.querySelector('section');
       const div = section?.querySelector('div');
-      expect(div).toBeTruthy();
+      expect(div?.tagName).toBe('DIV');
     });
 
     it('should render h2 heading', () => {
       const { container } = render(<DownloadPage />);
       const heading = container.querySelector('h2');
-      expect(heading).toBeTruthy();
+      expect(heading?.tagName).toBe('H2');
     });
   });
 
@@ -430,7 +429,7 @@ describe('DownloadPage', () => {
     it('should render list as unordered list', () => {
       const { container } = render(<DownloadPage />);
       const list = container.querySelector('ul');
-      expect(list).toBeTruthy();
+      expect(list?.tagName).toBe('UL');
     });
 
     it('should have automation id on list', () => {
@@ -478,7 +477,7 @@ describe('DownloadPage', () => {
       });
 
       const { container } = render(<DownloadPage />);
-      expect(container).toBeTruthy();
+      expect(container.querySelector('[data-automationid="trainingsList"]')).not.toBeNull();
     });
 
     it('should handle training with missing properties', () => {
@@ -499,7 +498,7 @@ describe('DownloadPage', () => {
       });
 
       const { container } = render(<DownloadPage />);
-      expect(container).toBeTruthy();
+      expect(screen.getByTestId('training-list-training-1')).toHaveAttribute('data-testid', 'training-list-training-1');
     });
 
     it('should handle showRating returning false', () => {

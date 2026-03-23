@@ -157,23 +157,23 @@ describe('PrimeCommunityReply', () => {
 
   describe('Component Rendering', () => {
     it('should render without crashing', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      renderComponent();
+      expect(screen.queryByTestId('header-type')).toHaveTextContent(REPLY);
     });
 
     it('should render PrimeCommunityObjectHeader', () => {
       renderComponent();
-      expect(screen.queryByTestId('object-header')).toBeTruthy();
+      expect(screen.queryByTestId('object-header')).toHaveTextContent(REPLY);
     });
 
     it('should render PrimeCommunityObjectBody', () => {
       renderComponent();
-      expect(screen.queryByTestId('object-body')).toBeTruthy();
+      expect(screen.queryByTestId('object-body')).toHaveTextContent('This is a test reply');
     });
 
     it('should render PrimeCommunityObjectActions', () => {
       renderComponent();
-      expect(screen.queryByTestId('object-actions')).toBeTruthy();
+      expect(screen.queryByTestId('actions-type')).toHaveTextContent(REPLY);
     });
 
     it('should not render PrimeCommunityObjectInput initially', () => {
@@ -196,7 +196,7 @@ describe('PrimeCommunityReply', () => {
     it('should use correct CSS class for wrapper', () => {
       const { container } = renderComponent();
       const wrapper = container.querySelector('[class*="primeReplyWrapper"]');
-      expect(wrapper).toBeTruthy();
+      expect(wrapper).toHaveTextContent('This is a test reply');
     });
 
     it('should render edit view when showEditReplyView is true', async () => {
@@ -208,7 +208,7 @@ describe('PrimeCommunityReply', () => {
         await Promise.resolve();
       });
 
-      expect(screen.queryByTestId('object-input')).toBeTruthy();
+      expect(screen.queryByTestId('input-field')).toHaveAttribute('placeholder', 'Reply here');
     });
 
     it('should hide default view when in edit mode', async () => {
@@ -641,7 +641,7 @@ describe('PrimeCommunityReply', () => {
         await Promise.resolve();
       });
 
-      expect(screen.queryByTestId('object-input')).toBeTruthy();
+      expect(screen.queryByTestId('input-field')).toHaveAttribute('placeholder', 'Reply here');
     });
 
     it('should pass correct props to PrimeCommunityObjectInput', async () => {
@@ -753,10 +753,8 @@ describe('PrimeCommunityReply', () => {
         await Promise.resolve();
       });
 
-      // Check that object input is rendered (it receives defaultValue internally)
-      expect(screen.queryByTestId('object-input')).toBeTruthy();
-      const input = screen.getByTestId('input-field');
-      expect(input).toBeTruthy();
+      // React sets defaultValue as the DOM element's initial .value property
+      expect(screen.getByTestId('input-field')).toHaveValue('This is a test reply');
     });
 
     it('should use correct placeholder text', async () => {
@@ -792,24 +790,24 @@ describe('PrimeCommunityReply', () => {
       renderComponent({ deleteReplyHandler: undefined });
       const deleteButton = screen.getByTestId('delete-button');
 
-      await expect(async () => {
-        await act(async () => {
-          fireEvent.click(deleteButton);
-          await Promise.resolve();
-        });
-      }).not.toThrow();
+      await act(async () => {
+        fireEvent.click(deleteButton);
+        await Promise.resolve();
+      });
+
+      expect(screen.getByTestId('delete-button').tagName).toBe('BUTTON');
     });
 
     it('should not throw when deleteReplyHandler is undefined', async () => {
       renderComponent();
       const deleteButton = screen.getByTestId('delete-button');
 
-      await expect(async () => {
-        await act(async () => {
-          fireEvent.click(deleteButton);
-          await Promise.resolve();
-        });
-      }).not.toThrow();
+      await act(async () => {
+        fireEvent.click(deleteButton);
+        await Promise.resolve();
+      });
+
+      expect(screen.getByTestId('delete-button').tagName).toBe('BUTTON');
     });
 
     it('should call props.updateReply with reply.id and value', async () => {
@@ -844,12 +842,12 @@ describe('PrimeCommunityReply', () => {
 
       const saveButton = screen.getByTestId('save-button');
 
-      await expect(async () => {
-        await act(async () => {
-          fireEvent.click(saveButton);
-          await Promise.resolve();
-        });
-      }).not.toThrow();
+      await act(async () => {
+        fireEvent.click(saveButton);
+        await Promise.resolve();
+      });
+
+      expect(screen.getByTestId('save-button').tagName).toBe('BUTTON');
     });
 
     it('should handle async updateReply', async () => {
@@ -891,24 +889,28 @@ describe('PrimeCommunityReply', () => {
   describe('Edge Cases', () => {
     it('should handle missing myVoteStatus', () => {
       const replyWithoutVoteStatus = { ...mockReply, myVoteStatus: undefined };
-      expect(() => renderComponent({ reply: replyWithoutVoteStatus })).not.toThrow();
+      renderComponent({ reply: replyWithoutVoteStatus });
+      expect(screen.queryByText(/\(active\)/)).toBeFalsy();
     });
 
     it('should handle missing vote counts', () => {
       const replyWithoutCounts = { ...mockReply, upVote: undefined, downVote: undefined };
-      expect(() => renderComponent({ reply: replyWithoutCounts })).not.toThrow();
+      renderComponent({ reply: replyWithoutCounts });
+      expect(screen.getByTestId('object-actions').tagName).toBe('DIV');
     });
 
     it('should handle missing richText', () => {
       const replyWithoutText = { ...mockReply, richText: undefined };
-      expect(() => renderComponent({ reply: replyWithoutText })).not.toThrow();
+      renderComponent({ reply: replyWithoutText });
+      expect(screen.getByTestId('body-text')).toHaveTextContent('');
     });
 
     it('should handle non-function deleteReplyHandler', () => {
       renderComponent({ deleteReplyHandler: 'not a function' as any });
       const deleteButton = screen.getByTestId('delete-button');
 
-      expect(() => fireEvent.click(deleteButton)).not.toThrow();
+      fireEvent.click(deleteButton);
+      expect(screen.getByTestId('delete-button').tagName).toBe('BUTTON');
     });
 
     it('should handle non-function updateReply', async () => {
@@ -922,13 +924,15 @@ describe('PrimeCommunityReply', () => {
 
       const saveButton = screen.getByTestId('save-button');
 
-      expect(() => fireEvent.click(saveButton)).not.toThrow();
+      fireEvent.click(saveButton);
+      expect(screen.getByTestId('save-button').tagName).toBe('BUTTON');
     });
 
 
     it('should handle malformed reply object', () => {
       const malformedReply = { id: 'reply123' } as any;
-      expect(() => renderComponent({ reply: malformedReply })).not.toThrow();
+      renderComponent({ reply: malformedReply });
+      expect(screen.getByTestId('object-header').tagName).toBe('DIV');
     });
   });
 });

@@ -63,18 +63,18 @@ describe('ALMBrowseCatalog', () => {
   describe('Basic Rendering', () => {
     it('should render the component', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('JavaScript Fundamentals');
     });
 
     it('should render as a button', () => {
       const { container } = renderComponent();
       const button = container.querySelector('button');
-      expect(button).toBeTruthy();
+      expect(button?.getAttribute('aria-label')).toBe('JavaScript Fundamentals');
     });
 
     it('should display catalog name', () => {
       renderComponent();
-      expect(screen.getByText('JavaScript Fundamentals')).toBeTruthy();
+      expect(screen.getByText('JavaScript Fundamentals')).toHaveTextContent('JavaScript Fundamentals');
     });
 
     it('should render catalog name in text container', () => {
@@ -106,10 +106,9 @@ describe('ALMBrowseCatalog', () => {
       };
 
       const { container } = renderComponent({ catalog: catalogNoImage });
-      const button = container.querySelector('button');
+      const button = container.querySelector('button') as HTMLButtonElement;
 
-      // Button should exist and not have hasImage class
-      expect(button).toBeTruthy();
+      expect(button.style.backgroundImage).toBe('');
       expect(button?.className).not.toContain('hasImage');
     });
 
@@ -217,7 +216,8 @@ describe('ALMBrowseCatalog', () => {
       };
 
       const { container } = renderComponent({ catalog: catalogEmptyName });
-      expect(container).toBeTruthy();
+      const button = container.querySelector('button');
+      expect(button?.getAttribute('aria-label')).toBe('');
     });
 
     it('should handle catalog with null imageUrl', () => {
@@ -229,7 +229,7 @@ describe('ALMBrowseCatalog', () => {
       const { container } = renderComponent({ catalog: catalogNullImage });
       const button = container.querySelector('button');
 
-      expect(button).toBeTruthy();
+      expect(button?.getAttribute('aria-label')).toBe('JavaScript Fundamentals');
       expect(button?.className).not.toContain('hasImage');
     });
 
@@ -242,7 +242,7 @@ describe('ALMBrowseCatalog', () => {
       const { container } = renderComponent({ catalog: catalogUndefinedImage });
       const button = container.querySelector('button');
 
-      expect(button).toBeTruthy();
+      expect(button?.getAttribute('aria-label')).toBe('JavaScript Fundamentals');
       expect(button?.className).not.toContain('hasImage');
     });
 
@@ -253,7 +253,9 @@ describe('ALMBrowseCatalog', () => {
       };
 
       renderComponent({ catalog: catalogLongName });
-      expect(screen.getByText(/very long catalog name/)).toBeTruthy();
+      expect(screen.getByText(/very long catalog name/)).toHaveTextContent(
+        'This is a very long catalog name that might overflow the text container area'
+      );
     });
 
     it('should handle high index values', () => {

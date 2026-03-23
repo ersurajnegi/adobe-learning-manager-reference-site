@@ -185,18 +185,20 @@ describe('ALMCustomPage Component', () => {
   describe('Basic Rendering', () => {
     it('should render the component', () => {
       const { container } = render(<ALMCustomPage {...defaultProps} />);
-      expect(container.querySelector('[data-testid="spectrum-provider"]')).toBeTruthy();
+      expect(container.querySelector('[data-testid="spectrum-provider"]')?.contains(
+        container.querySelector('[data-testid="alm-layout"]')
+      )).toBe(true);
     });
 
     it('should render ALMLayout', () => {
       const { container } = render(<ALMCustomPage {...defaultProps} />);
-      expect(container.querySelector('[data-testid="alm-layout"]')).toBeTruthy();
+      expect(container.querySelector('[data-testid="alm-layout"]')?.textContent).toContain('rows');
     });
 
     it('should render with correct page id', () => {
       const { container } = render(<ALMCustomPage {...defaultProps} />);
       const pageDiv = container.querySelector('#page-test-page-123');
-      expect(pageDiv).toBeTruthy();
+      expect(pageDiv?.id).toBe('page-test-page-123');
     });
 
     it('should return null when layout is empty', () => {
@@ -221,7 +223,7 @@ describe('ALMCustomPage Component', () => {
 
     it('should show loader when more rows available', () => {
       const { container } = render(<ALMCustomPage {...defaultProps} />);
-      expect(container.querySelector('[data-testid="widget-loader"]')).toBeTruthy();
+      expect(container.querySelector('[data-testid="widget-loader"]')?.textContent).toBe('Loading...');
     });
 
     it('should not show loader when all rows visible', () => {
@@ -248,7 +250,11 @@ describe('ALMCustomPage Component', () => {
 
     it('should show inspect mode toggle when disableLinks is true', () => {
       const { container } = render(<ALMCustomPage {...defaultProps} disableLinks={true} />);
-      expect(container.querySelector('[data-automationid="inspect-mode-toggle"]')).toBeTruthy();
+      expect(
+        container.querySelector('[data-automationid="inspect-mode-toggle"]')?.contains(
+          container.querySelector('[data-testid="inspect-mode-switch"]')
+        )
+      ).toBe(true);
     });
 
     it('should toggle inspect mode on switch change', async () => {
@@ -291,8 +297,8 @@ describe('ALMCustomPage Component', () => {
 
       const toggleText = container.querySelector('[data-automationid="inspect-mode-toggle-text"]');
       // Component renders based on actual isSelected state, which may not update in test
-      // Just verify the toggle switch changed
-      expect(toggleSwitch).toBeTruthy();
+      // Just verify the toggle switch is present in the DOM
+      expect(toggleSwitch?.getAttribute('data-testid')).toBe('inspect-mode-switch');
     });
   });
 
@@ -404,7 +410,8 @@ describe('ALMCustomPage Component', () => {
 
     it('should handle missing sendCustomPageSkipLinks', () => {
       mockGetALMObject.mockReturnValue({} as any);
-      expect(() => render(<ALMCustomPage {...defaultProps} />)).not.toThrow();
+      const { container } = render(<ALMCustomPage {...defaultProps} />);
+      expect(container.querySelector('[data-testid="alm-layout"]')).not.toBeNull();
     });
   });
 
@@ -440,7 +447,11 @@ describe('ALMCustomPage Component', () => {
 
     it('should handle disableLinks when true', () => {
       const { container } = render(<ALMCustomPage {...defaultProps} disableLinks={true} />);
-      expect(container.querySelector('[data-automationid="inspect-mode-toggle"]')).toBeTruthy();
+      expect(
+        container.querySelector('[data-automationid="inspect-mode-toggle"]')?.contains(
+          container.querySelector('[data-testid="inspect-mode-switch"]')
+        )
+      ).toBe(true);
     });
 
     it('should handle pageConfig updates', () => {
@@ -464,28 +475,32 @@ describe('ALMCustomPage Component', () => {
   describe('Edge Cases', () => {
     it('should handle missing user', () => {
       mockUseUserContext.mockReturnValue({ user: undefined } as any);
-      expect(() => render(<ALMCustomPage {...defaultProps} />)).not.toThrow();
+      const { container } = render(<ALMCustomPage {...defaultProps} />);
+      expect(container.querySelector('[data-testid="alm-layout"]')).not.toBeNull();
     });
 
     it('should handle missing pageData.localizedMetadata', () => {
       const pageDataWithoutMeta = { ...mockPageData, localizedMetadata: undefined };
-      expect(() =>
-        render(<ALMCustomPage {...defaultProps} pageData={pageDataWithoutMeta as any} />)
-      ).not.toThrow();
+      const { container } = render(
+        <ALMCustomPage {...defaultProps} pageData={pageDataWithoutMeta as any} />
+      );
+      expect(container.querySelector('[data-testid="alm-layout"]')).not.toBeNull();
     });
 
     it('should handle empty widgets object', () => {
       const configWithoutWidgets = { ...mockPageConfig, widgets: {} };
-      expect(() =>
-        render(<ALMCustomPage {...defaultProps} pageConfig={configWithoutWidgets as any} />)
-      ).not.toThrow();
+      const { container } = render(
+        <ALMCustomPage {...defaultProps} pageConfig={configWithoutWidgets as any} />
+      );
+      expect(container.querySelector('[data-testid="alm-layout"]')).not.toBeNull();
     });
 
     it('should handle undefined widgets', () => {
       const configWithUndefinedWidgets = { ...mockPageConfig, widgets: undefined };
-      expect(() =>
-        render(<ALMCustomPage {...defaultProps} pageConfig={configWithUndefinedWidgets as any} />)
-      ).not.toThrow();
+      const { container } = render(
+        <ALMCustomPage {...defaultProps} pageConfig={configWithUndefinedWidgets as any} />
+      );
+      expect(container.querySelector('[data-testid="alm-layout"]')).not.toBeNull();
     });
   });
 
@@ -496,21 +511,23 @@ describe('ALMCustomPage Component', () => {
   describe('Accessibility', () => {
     it('should have automation id on toggle container', () => {
       const { container } = render(<ALMCustomPage {...defaultProps} disableLinks={true} />);
-      expect(container.querySelector('[data-automationid="inspect-mode-toggle"]')).toBeTruthy();
+      expect(
+        container.querySelector('[data-automationid="inspect-mode-toggle"]')?.getAttribute('data-automationid')
+      ).toBe('inspect-mode-toggle');
     });
 
     it('should have automation id on toggle switch', () => {
       const { container } = render(<ALMCustomPage {...defaultProps} disableLinks={true} />);
       expect(
-        container.querySelector('[data-automationid="inspect-mode-toggle-switch"]')
-      ).toBeTruthy();
+        container.querySelector('[data-automationid="inspect-mode-toggle-switch"]')?.getAttribute('data-automationid')
+      ).toBe('inspect-mode-toggle-switch');
     });
 
     it('should have automation id on toggle text', () => {
       const { container } = render(<ALMCustomPage {...defaultProps} disableLinks={true} />);
       expect(
-        container.querySelector('[data-automationid="inspect-mode-toggle-text"]')
-      ).toBeTruthy();
+        container.querySelector('[data-automationid="inspect-mode-toggle-text"]')?.getAttribute('data-automationid')
+      ).toBe('inspect-mode-toggle-text');
     });
   });
 });

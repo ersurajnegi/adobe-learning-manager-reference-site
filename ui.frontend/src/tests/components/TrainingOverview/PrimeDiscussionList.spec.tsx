@@ -123,7 +123,7 @@ describe('PrimeDiscussionList', () => {
           discussionList={[]}
         />
       );
-      expect(screen.getByText('No discussions yet')).toBeTruthy();
+      expect(screen.getByText('No discussions yet').textContent).toBe('No discussions yet');
     });
 
     it('should render info icon when no discussions', () => {
@@ -133,7 +133,7 @@ describe('PrimeDiscussionList', () => {
           discussionList={[]}
         />
       );
-      expect(screen.getByTestId('info-icon')).toBeTruthy();
+      expect(screen.getByTestId('info-icon').textContent).toContain('ℹ️');
     });
 
     it('should not render sort picker when list is empty', () => {
@@ -151,16 +151,16 @@ describe('PrimeDiscussionList', () => {
   describe('Discussion List Rendering', () => {
     it('should render all discussions', () => {
       render(<PrimeDiscussionList {...defaultProps} />);
-      expect(screen.getByTestId('discussion-item-discussion1')).toBeTruthy();
-      expect(screen.getByTestId('discussion-item-discussion2')).toBeTruthy();
-      expect(screen.getByTestId('discussion-item-discussion3')).toBeTruthy();
+      expect(screen.getByTestId('discussion-item-discussion1').getAttribute('data-testid')).toBe('discussion-item-discussion1');
+      expect(screen.getByTestId('discussion-item-discussion2').getAttribute('data-testid')).toBe('discussion-item-discussion2');
+      expect(screen.getByTestId('discussion-item-discussion3').getAttribute('data-testid')).toBe('discussion-item-discussion3');
     });
 
     it('should render discussion comments', () => {
       render(<PrimeDiscussionList {...defaultProps} />);
-      expect(screen.getByText('This is a great course!')).toBeTruthy();
-      expect(screen.getByText('Very helpful content')).toBeTruthy();
-      expect(screen.getByText('Excellent explanations')).toBeTruthy();
+      expect(screen.getByText('This is a great course!').textContent).toBe('This is a great course!');
+      expect(screen.getByText('Very helpful content').textContent).toBe('Very helpful content');
+      expect(screen.getByText('Excellent explanations').textContent).toBe('Excellent explanations');
     });
 
     it('should render correct number of discussions', () => {
@@ -190,7 +190,7 @@ describe('PrimeDiscussionList', () => {
           discussionList={singleDiscussion}
         />
       );
-      expect(screen.getByTestId('discussion-item-discussion1')).toBeTruthy();
+      expect(screen.getByTestId('discussion-item-discussion1').textContent).toContain('This is a great course!');
       expect(screen.queryByTestId('discussion-item-discussion2')).toBeNull();
     });
 
@@ -215,26 +215,25 @@ describe('PrimeDiscussionList', () => {
   describe('Sort Functionality', () => {
     it('should render sort picker when discussions exist', () => {
       render(<PrimeDiscussionList {...defaultProps} />);
-      expect(screen.getByTestId('picker')).toBeTruthy();
+      expect(screen.getByTestId('picker').getAttribute('data-automationid')).toBe('comment-type-filter');
     });
 
     it('should render "Sort by" label', () => {
       render(<PrimeDiscussionList {...defaultProps} />);
-      expect(screen.getByText('Sort by')).toBeTruthy();
+      expect(screen.getByText('Sort by')).toBeInTheDocument();
     });
 
     it('should have "Newest First" as default selected option', () => {
       const { container } = render(<PrimeDiscussionList {...defaultProps} />);
       const picker = container.querySelector('[data-automationid="comment-type-filter"]');
-      expect(picker).toBeTruthy();
-      // Verify picker component exists with correct default
-      expect(screen.getByText('Newest First')).toBeTruthy();
+      const select = picker?.querySelector('select') as HTMLSelectElement;
+      expect(select?.value).toBe('Newest First');
     });
 
     it('should render both sort options', () => {
       render(<PrimeDiscussionList {...defaultProps} />);
-      expect(screen.getByText('Newest First')).toBeTruthy();
-      expect(screen.getByText('Oldest First')).toBeTruthy();
+      expect(screen.getByText('Newest First').textContent).toBe('Newest First');
+      expect(screen.getByText('Oldest First').textContent).toBe('Oldest First');
     });
 
     it('should call getAllDiscussion with true when "Newest First" is selected', () => {
@@ -291,10 +290,10 @@ describe('PrimeDiscussionList', () => {
 
     it('should pass correct discussion to each item', () => {
       render(<PrimeDiscussionList {...defaultProps} />);
-      
-      expect(screen.getByText('This is a great course!')).toBeTruthy();
-      expect(screen.getByText('Very helpful content')).toBeTruthy();
-      expect(screen.getByText('Excellent explanations')).toBeTruthy();
+
+      expect(screen.getByText('This is a great course!').textContent).toBe('This is a great course!');
+      expect(screen.getByText('Very helpful content').textContent).toBe('Very helpful content');
+      expect(screen.getByText('Excellent explanations').textContent).toBe('Excellent explanations');
     });
 
     it('should maintain discussion order', () => {
@@ -323,7 +322,7 @@ describe('PrimeDiscussionList', () => {
           discussionList={discussionWithLongComment as any}
         />
       );
-      expect(screen.getByText(longComment)).toBeTruthy();
+      expect(screen.getByText(longComment).textContent).toBe(longComment);
     });
 
     it('should handle discussion with special characters', () => {
@@ -341,7 +340,7 @@ describe('PrimeDiscussionList', () => {
           discussionList={discussionWithSpecialChars as any}
         />
       );
-      expect(screen.getByText(specialComment)).toBeTruthy();
+      expect(screen.getByText(specialComment).textContent).toBe(specialComment);
     });
 
     it('should handle discussion with empty comment', () => {
@@ -358,8 +357,9 @@ describe('PrimeDiscussionList', () => {
           discussionList={discussionWithEmptyComment as any}
         />
       );
-      const discussion = screen.getByTestId('discussion-item-discussion1');
-      expect(discussion).toBeTruthy();
+      // Empty comment item renders but shows the sort picker (non-empty list), not the no-discussion message
+      expect(screen.getByTestId('discussion-item-discussion1')).toBeInTheDocument();
+      expect(screen.queryByText('No discussions yet')).not.toBeInTheDocument();
     });
 
     it('should handle discussion with duplicate IDs gracefully', () => {
@@ -439,28 +439,28 @@ describe('PrimeDiscussionList', () => {
           discussionList={[]}
         />
       );
-      
-      expect(screen.getByText('No discussions yet')).toBeTruthy();
-      
+
+      expect(screen.getByText('No discussions yet')).toBeInTheDocument();
+
       rerender(<PrimeDiscussionList {...defaultProps} />);
-      
+
       expect(screen.queryByText('No discussions yet')).toBeNull();
       expect(screen.getAllByTestId(/discussion-item-/)).toHaveLength(3);
     });
 
     it('should handle transition from populated to empty list', () => {
       const { rerender } = render(<PrimeDiscussionList {...defaultProps} />);
-      
+
       expect(screen.getAllByTestId(/discussion-item-/)).toHaveLength(3);
-      
+
       rerender(
         <PrimeDiscussionList
           {...defaultProps}
           discussionList={[]}
         />
       );
-      
-      expect(screen.getByText('No discussions yet')).toBeTruthy();
+
+      expect(screen.getByText('No discussions yet')).toBeInTheDocument();
       expect(screen.queryByTestId(/discussion-item-/)).toBeNull();
     });
   });

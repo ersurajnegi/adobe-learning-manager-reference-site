@@ -97,7 +97,7 @@ describe('PrimeCommunityLinkPreview', () => {
         <PrimeCommunityLinkPreview {...defaultProps} showLinkPreview={true} />
       );
       const previewContainer = container.querySelector('.primeCommunityLinkPreview');
-      expect(previewContainer).toBeTruthy();
+      expect(previewContainer).not.toBeNull();
     });
 
     it('should not call API for empty input', () => {
@@ -112,7 +112,8 @@ describe('PrimeCommunityLinkPreview', () => {
 
     it('should render empty when no input provided', () => {
       const { container } = render(<PrimeCommunityLinkPreview {...defaultProps} currentInput="" />);
-      expect(container).toBeTruthy();
+      // showLinkPreview is true so the outer wrapper renders, but no preview content inside
+      expect(container.querySelector('.primeCommunityLinkPreview')).not.toBeNull();
     });
   });
 
@@ -219,7 +220,8 @@ describe('PrimeCommunityLinkPreview', () => {
       });
 
       expect(mockAjax).toHaveBeenCalled();
-      expect(container).toBeTruthy();
+      // Preview container still renders even when API call fails
+      expect(container.querySelector('.primeCommunityLinkPreview')).not.toBeNull();
     });
 
     it('should handle empty JSON response', async () => {
@@ -607,7 +609,7 @@ describe('PrimeCommunityLinkPreview', () => {
       const { container } = render(
         <PrimeCommunityLinkPreview {...defaultProps} showLinkPreview={true} />
       );
-      expect(container.firstChild).toBeTruthy();
+      expect(container.querySelector('.primeCommunityLinkPreview')).not.toBeNull();
     });
 
     it('should handle showLinkPreview toggle', () => {
@@ -616,7 +618,7 @@ describe('PrimeCommunityLinkPreview', () => {
       );
       
       let previewContainer = container.querySelector('.primeCommunityLinkPreview');
-      expect(previewContainer).toBeTruthy();
+      expect(previewContainer).not.toBeNull();
       
       rerender(<PrimeCommunityLinkPreview {...defaultProps} showLinkPreview={false} />);
       

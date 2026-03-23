@@ -86,13 +86,13 @@ describe('Badges (BadgesPage)', () => {
   describe('Basic Rendering', () => {
     it('should render the component', () => {
       const { container } = render(<Badges />);
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should render with correct container id', () => {
       const { container } = render(<Badges />);
       const badgesContainer = container.querySelector('#badges');
-      expect(badgesContainer).toBeTruthy();
+      expect(badgesContainer).not.toBeNull();
     });
 
     it('should render page heading', () => {
@@ -108,7 +108,7 @@ describe('Badges (BadgesPage)', () => {
     it('should use h1 for heading', () => {
       const { container } = render(<Badges />);
       const heading = container.querySelector('h1');
-      expect(heading).toBeTruthy();
+      expect(heading).not.toBeNull();
       expect(heading?.textContent).toContain('alm.text.badges.header');
     });
   });
@@ -117,7 +117,7 @@ describe('Badges (BadgesPage)', () => {
     it('should show loader when isLoading is true', () => {
       mockIsLoading = true;
       const { getByTestId } = render(<Badges />);
-      expect(getByTestId('alm-loader')).toBeTruthy();
+      expect(getByTestId('alm-loader')).toHaveTextContent('Loading...');
     });
 
     it('should not show BadgeList when loading', () => {
@@ -138,7 +138,7 @@ describe('Badges (BadgesPage)', () => {
     it('should render BadgeList when badges exist', () => {
       mockBadges = mockBadgeData;
       const { getByTestId } = render(<Badges />);
-      expect(getByTestId('badge-list')).toBeTruthy();
+      expect(getByTestId('badge-list')).toHaveTextContent('BadgeList with 2 badges');
     });
 
     it('should pass badges to BadgeList', () => {
@@ -185,7 +185,7 @@ describe('Badges (BadgesPage)', () => {
     it('should show empty state when no badges', () => {
       mockBadges = [];
       const { getByTestId } = render(<Badges />);
-      expect(getByTestId('empty-state-icon')).toBeTruthy();
+      expect(getByTestId('empty-state-icon')).toHaveTextContent('Empty');
     });
 
     it('should show empty state header text', () => {
@@ -315,8 +315,8 @@ describe('Badges (BadgesPage)', () => {
   describe('Spectrum Provider', () => {
     it('should wrap content in Spectrum Provider', () => {
       const { container } = render(<Badges />);
-      // Provider is rendered (component doesn't crash)
-      expect(container).toBeTruthy();
+      // Provider wraps the content — verified by the presence of the inner #badges container
+      expect(container.querySelector('#badges')).not.toBeNull();
     });
   });
 
@@ -324,48 +324,50 @@ describe('Badges (BadgesPage)', () => {
     it('should handle null badges from hook', () => {
       mockBadges = null as any;
       const { container } = render(<Badges />);
-      expect(container).toBeTruthy();
+      // Null badges should not render BadgeList or loader — falls through to empty state
+      expect(container.querySelector('#badges')).not.toBeNull();
     });
 
     it('should handle undefined badges from hook', () => {
       mockBadges = undefined as any;
       const { container } = render(<Badges />);
-      expect(container).toBeTruthy();
+      // Undefined badges should not render BadgeList or loader — falls through to empty state
+      expect(container.querySelector('#badges')).not.toBeNull();
     });
 
     it('should transition from loading to badges', () => {
       mockIsLoading = true;
       const { rerender, getByTestId, queryByTestId } = render(<Badges />);
-      expect(getByTestId('alm-loader')).toBeTruthy();
+      expect(getByTestId('alm-loader')).toHaveTextContent('Loading...');
 
       mockIsLoading = false;
       mockBadges = mockBadgeData;
       rerender(<Badges />);
       expect(queryByTestId('alm-loader')).toBeFalsy();
-      expect(getByTestId('badge-list')).toBeTruthy();
+      expect(getByTestId('badge-list')).toHaveTextContent('BadgeList with 2 badges');
     });
 
     it('should transition from loading to empty state', () => {
       mockIsLoading = true;
       const { rerender, getByTestId, queryByTestId } = render(<Badges />);
-      expect(getByTestId('alm-loader')).toBeTruthy();
+      expect(getByTestId('alm-loader')).toHaveTextContent('Loading...');
 
       mockIsLoading = false;
       mockBadges = [];
       rerender(<Badges />);
       expect(queryByTestId('alm-loader')).toBeFalsy();
-      expect(getByTestId('empty-state-icon')).toBeTruthy();
+      expect(getByTestId('empty-state-icon')).toHaveTextContent('Empty');
     });
 
     it('should transition from empty to badges when loaded', () => {
       mockBadges = [];
       const { rerender, getByTestId, queryByTestId } = render(<Badges />);
-      expect(getByTestId('empty-state-icon')).toBeTruthy();
+      expect(getByTestId('empty-state-icon')).toHaveTextContent('Empty');
 
       mockBadges = mockBadgeData;
       rerender(<Badges />);
       expect(queryByTestId('empty-state-icon')).toBeFalsy();
-      expect(getByTestId('badge-list')).toBeTruthy();
+      expect(getByTestId('badge-list')).toHaveTextContent('BadgeList with 2 badges');
     });
   });
 

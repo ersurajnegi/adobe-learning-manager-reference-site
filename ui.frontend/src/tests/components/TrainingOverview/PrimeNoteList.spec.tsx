@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import PrimeNoteList from '../../../almLib/components/TrainingOverview/PrimeNoteList/PrimeNoteList';
 import {
@@ -100,16 +100,16 @@ describe('PrimeNoteList', () => {
   describe('Basic Rendering', () => {
     it('should render all notes', () => {
       render(<PrimeNoteList {...defaultProps} />);
-      expect(screen.getByTestId('note-item-note1')).toBeTruthy();
-      expect(screen.getByTestId('note-item-note2')).toBeTruthy();
-      expect(screen.getByTestId('note-item-note3')).toBeTruthy();
+      expect(screen.getByTestId('note-item-note1')).toHaveAttribute('data-testid', 'note-item-note1');
+      expect(screen.getByTestId('note-item-note2')).toHaveAttribute('data-testid', 'note-item-note2');
+      expect(screen.getByTestId('note-item-note3')).toHaveAttribute('data-testid', 'note-item-note3');
     });
 
     it('should render note texts', () => {
       render(<PrimeNoteList {...defaultProps} />);
-      expect(screen.getByText('First note')).toBeTruthy();
-      expect(screen.getByText('Second note')).toBeTruthy();
-      expect(screen.getByText('Third note')).toBeTruthy();
+      expect(screen.getByText('First note')).toHaveTextContent('First note');
+      expect(screen.getByText('Second note')).toHaveTextContent('Second note');
+      expect(screen.getByText('Third note')).toHaveTextContent('Third note');
     });
 
     it('should render correct number of notes', () => {
@@ -138,7 +138,7 @@ describe('PrimeNoteList', () => {
     it('should render single note', () => {
       const singleNote = [mockNotes[0]];
       render(<PrimeNoteList {...defaultProps} notes={singleNote} />);
-      expect(screen.getByTestId('note-item-note1')).toBeTruthy();
+      expect(screen.getByTestId('note-item-note1')).toHaveAttribute('data-testid', 'note-item-note1');
     });
 
     it('should not render separator for single note', () => {
@@ -151,7 +151,7 @@ describe('PrimeNoteList', () => {
     it('should render note text for single note', () => {
       const singleNote = [mockNotes[0]];
       render(<PrimeNoteList {...defaultProps} notes={singleNote} />);
-      expect(screen.getByText('First note')).toBeTruthy();
+      expect(screen.getByText('First note')).toHaveTextContent('First note');
     });
   });
 
@@ -251,9 +251,9 @@ describe('PrimeNoteList', () => {
 
     it('should pass individual note to each note item', () => {
       render(<PrimeNoteList {...defaultProps} />);
-      expect(screen.getByText('First note')).toBeTruthy();
-      expect(screen.getByText('Second note')).toBeTruthy();
-      expect(screen.getByText('Third note')).toBeTruthy();
+      expect(screen.getByText('First note')).toHaveTextContent('First note');
+      expect(screen.getByText('Second note')).toHaveTextContent('Second note');
+      expect(screen.getByText('Third note')).toHaveTextContent('Third note');
     });
   });
 
@@ -325,7 +325,7 @@ describe('PrimeNoteList', () => {
       }];
 
       render(<PrimeNoteList {...defaultProps} notes={minimalNote as any} />);
-      expect(screen.getByText('Minimal note')).toBeTruthy();
+      expect(screen.getByText('Minimal note')).toHaveTextContent('Minimal note');
     });
 
     it('should handle notes with very long text', () => {
@@ -336,7 +336,7 @@ describe('PrimeNoteList', () => {
       }];
 
       render(<PrimeNoteList {...defaultProps} notes={noteWithLongText} />);
-      expect(screen.getByText(longText)).toBeTruthy();
+      expect(screen.getByText(longText)).toHaveTextContent(longText);
     });
 
     it('should handle notes with special characters', () => {
@@ -347,7 +347,7 @@ describe('PrimeNoteList', () => {
       }];
 
       render(<PrimeNoteList {...defaultProps} notes={noteWithSpecialChars} />);
-      expect(screen.getByText(specialText)).toBeTruthy();
+      expect(screen.getByText(specialText)).toHaveTextContent(specialText);
     });
 
     it('should handle notes with empty text', () => {
@@ -358,7 +358,7 @@ describe('PrimeNoteList', () => {
 
       render(<PrimeNoteList {...defaultProps} notes={noteWithEmptyText} />);
       const noteItem = screen.getByTestId('note-item-note1');
-      expect(noteItem).toBeTruthy();
+      expect(noteItem).toHaveAttribute('data-testid', 'note-item-note1');
     });
 
     it('should handle duplicate note IDs gracefully', () => {

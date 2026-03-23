@@ -100,7 +100,7 @@ describe('ALMQuestionRenderer', () => {
         translations: {},
       };
       render(<ALMQuestionRenderer {...baseProps} question={textQuestion} />);
-      expect(screen.getByTestId('text-question')).toBeTruthy();
+      expect(screen.getByTestId('text-question-id').textContent).toBe('q1');
     });
 
     it('should render without crashing with NPS question', () => {
@@ -113,7 +113,7 @@ describe('ALMQuestionRenderer', () => {
         max: 10,
       };
       render(<ALMQuestionRenderer {...baseProps} question={npsQuestion} />);
-      expect(screen.getByTestId('nps-question')).toBeTruthy();
+      expect(screen.getByTestId('nps-question-id').textContent).toBe('q2');
     });
 
     it('should render without crashing with LIKERT question', () => {
@@ -125,7 +125,7 @@ describe('ALMQuestionRenderer', () => {
         required: true,
       };
       render(<ALMQuestionRenderer {...baseProps} question={likertQuestion} />);
-      expect(screen.getByTestId('likert-question')).toBeTruthy();
+      expect(screen.getByTestId('likert-question-id').textContent).toBe('q3');
     });
 
     it('should render without crashing with COURSE_EFFECTIVENESS question', () => {
@@ -136,7 +136,7 @@ describe('ALMQuestionRenderer', () => {
         translations: {},
       };
       render(<ALMQuestionRenderer {...baseProps} question={courseEffectivenessQuestion} />);
-      expect(screen.getByTestId('course-effectiveness-question')).toBeTruthy();
+      expect(screen.getByTestId('course-effectiveness-question-id').textContent).toBe('q4');
     });
 
     it('should render wrapped in a div', () => {
@@ -257,7 +257,7 @@ describe('ALMQuestionRenderer', () => {
         translations: {},
       };
       render(<ALMQuestionRenderer {...baseProps} question={textQuestion} order={3} />);
-      expect(screen.getByText('Question 3')).toBeTruthy();
+      expect(screen.getByText('Question 3')).toHaveTextContent('Question 3');
     });
   });
 
@@ -270,7 +270,6 @@ describe('ALMQuestionRenderer', () => {
         translations: {},
       };
       render(<ALMQuestionRenderer {...baseProps} question={textQuestion} />);
-      expect(screen.getByTestId('text-question')).toBeTruthy();
       expect(screen.getByTestId('text-question-id').textContent).toBe('text-q1');
     });
 
@@ -310,7 +309,6 @@ describe('ALMQuestionRenderer', () => {
         max: 10,
       };
       render(<ALMQuestionRenderer {...baseProps} question={npsQuestion} />);
-      expect(screen.getByTestId('nps-question')).toBeTruthy();
       expect(screen.getByTestId('nps-question-id').textContent).toBe('nps-q1');
     });
 
@@ -353,7 +351,6 @@ describe('ALMQuestionRenderer', () => {
         required: true,
       };
       render(<ALMQuestionRenderer {...baseProps} question={likertQuestion} />);
-      expect(screen.getByTestId('likert-question')).toBeTruthy();
       expect(screen.getByTestId('likert-question-id').textContent).toBe('likert-q1');
     });
 
@@ -393,7 +390,6 @@ describe('ALMQuestionRenderer', () => {
         translations: {},
       };
       render(<ALMQuestionRenderer {...baseProps} question={courseEffectivenessQuestion} />);
-      expect(screen.getByTestId('course-effectiveness-question')).toBeTruthy();
       expect(screen.getByTestId('course-effectiveness-question-id').textContent).toBe('ce-q1');
     });
 
@@ -431,7 +427,7 @@ describe('ALMQuestionRenderer', () => {
         translations: {},
       };
       render(<ALMQuestionRenderer {...baseProps} question={textQuestion} />);
-      expect(screen.getByTestId('flex')).toBeTruthy();
+      expect(screen.getByTestId('flex').getAttribute('data-direction')).toBe('column');
     });
 
     it('should set Flex direction to column', () => {
@@ -493,8 +489,7 @@ describe('ALMQuestionRenderer', () => {
         translations: {},
       };
       render(<ALMQuestionRenderer {...baseProps} question={textQuestion} onAnswerChange={customOnAnswerChange} />);
-      // The mock component doesn't actually use onAnswerChange, but we verify it's passed through props
-      expect(screen.getByTestId('text-question')).toBeTruthy();
+      expect(screen.getByTestId('text-question-id').textContent).toBe('q1');
     });
 
     it('should pass locale to child component', () => {
@@ -533,7 +528,7 @@ describe('ALMQuestionRenderer', () => {
         translations: {},
       };
       render(<ALMQuestionRenderer {...baseProps} question={textQuestion} disabled={true} />);
-      expect(screen.getByTestId('text-question')).toBeTruthy();
+      expect(screen.getByTestId('text-question-id').textContent).toBe('q1');
     });
   });
 
@@ -655,16 +650,16 @@ describe('ALMQuestionRenderer', () => {
         
         switch (question.type) {
           case QuestionType.TEXT:
-            expect(screen.getByTestId('text-question')).toBeTruthy();
+            expect(screen.getByTestId('text-question-id').textContent).toBe(question.id);
             break;
           case QuestionType.NPS:
-            expect(screen.getByTestId('nps-question')).toBeTruthy();
+            expect(screen.getByTestId('nps-question-id').textContent).toBe(question.id);
             break;
           case QuestionType.LIKERT:
-            expect(screen.getByTestId('likert-question')).toBeTruthy();
+            expect(screen.getByTestId('likert-question-id').textContent).toBe(question.id);
             break;
           case QuestionType.COURSE_EFFECTIVENESS:
-            expect(screen.getByTestId('course-effectiveness-question')).toBeTruthy();
+            expect(screen.getByTestId('course-effectiveness-question-id').textContent).toBe(question.id);
             break;
         }
         
@@ -685,17 +680,14 @@ describe('ALMQuestionRenderer', () => {
       };
       const { container } = render(<ALMQuestionRenderer {...baseProps} question={textQuestion} order={2} />);
       
-      // Check wrapper div
-      expect(container.querySelector('div')).toBeTruthy();
-      
-      // Check Flex container
-      expect(screen.getByTestId('flex')).toBeTruthy();
-      
+      // Check Flex container has correct layout attributes
+      expect(screen.getByTestId('flex').getAttribute('data-direction')).toBe('column');
+
       // Check question number
-      expect(screen.getByText('Question 2')).toBeTruthy();
-      
-      // Check question component
-      expect(screen.getByTestId('text-question')).toBeTruthy();
+      expect(screen.getByText('Question 2')).toBeInTheDocument();
+
+      // Check question component renders correct id and text
+      expect(screen.getByTestId('text-question-id').textContent).toBe('q1');
       expect(screen.getByTestId('text-question-text').textContent).toBe('English version');
     });
 
@@ -707,8 +699,8 @@ describe('ALMQuestionRenderer', () => {
         translations: {},
       };
       const { rerender } = render(<ALMQuestionRenderer {...baseProps} question={textQuestion} />);
-      expect(screen.getByTestId('text-question')).toBeTruthy();
-      
+      expect(screen.getByTestId('text-question-id').textContent).toBe('q1');
+
       const npsQuestion = {
         id: 'q2',
         type: QuestionType.NPS,
@@ -718,7 +710,7 @@ describe('ALMQuestionRenderer', () => {
         max: 10,
       };
       rerender(<ALMQuestionRenderer {...baseProps} question={npsQuestion} />);
-      expect(screen.getByTestId('nps-question')).toBeTruthy();
+      expect(screen.getByTestId('nps-question-id').textContent).toBe('q2');
       expect(screen.queryByTestId('text-question')).toBeNull();
     });
 

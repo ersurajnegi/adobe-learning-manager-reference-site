@@ -75,33 +75,29 @@ describe('OfflinePage', () => {
   });
 
   describe('Basic Rendering', () => {
-    it('should render without crashing', () => {
-      const { container } = render(<OfflinePage />);
-      expect(container).toBeTruthy();
-    });
-
-    it('should render error boundary', () => {
+    it('should render error boundary wrapping the page content', () => {
       render(<OfflinePage />);
-      expect(screen.getByTestId('error-boundary')).toBeTruthy();
+      const errorBoundary = screen.getByTestId('error-boundary');
+      expect(errorBoundary.querySelector('.backgroundPage')).not.toBeNull();
     });
 
     it('should call OFFLINE_ICON when rendering', () => {
       const { OFFLINE_ICON } = require('../../../almLib/utils/inline_svg');
       render(<OfflinePage />);
-      
+
       expect(OFFLINE_ICON).toHaveBeenCalled();
     });
 
-    it('should render heading element', () => {
+    it('should render heading element inside pageContainer', () => {
       const { container } = render(<OfflinePage />);
-      const heading = container.querySelector('h2');
-      expect(heading).toBeTruthy();
+      const pageContainer = container.querySelector('.pageContainer');
+      expect(pageContainer?.querySelector('h2')).not.toBeNull();
     });
 
-    it('should render paragraph element', () => {
+    it('should render paragraph element inside pageContainer', () => {
       const { container } = render(<OfflinePage />);
-      const paragraph = container.querySelector('p');
-      expect(paragraph).toBeTruthy();
+      const pageContainer = container.querySelector('.pageContainer');
+      expect(pageContainer?.querySelector('p')).not.toBeNull();
     });
 
     it('should render two buttons', () => {
@@ -113,7 +109,7 @@ describe('OfflinePage', () => {
 
     it('should render back button when not hidden', () => {
       render(<OfflinePage />);
-      expect(screen.getByTestId('back-button')).toBeTruthy();
+      expect(screen.getByTestId('back-button').textContent).toBe('Back');
     });
 
     it('should not render back button when hideBackButton is true', () => {
@@ -343,11 +339,11 @@ describe('OfflinePage', () => {
       (globalUtils.getALMObject as jest.Mock).mockReturnValue({});
 
       const { container } = render(<OfflinePage />);
-      
-      const downloadButton = container.querySelector('button[type="button"]');
-      expect(() => {
-        if (downloadButton) fireEvent.click(downloadButton);
-      }).not.toThrow();
+
+      const downloadButton = container.querySelector('button[type="button"]') as HTMLElement;
+      if (downloadButton) fireEvent.click(downloadButton);
+      // Component still renders even when navigateToDownloadsPage is absent
+      expect(container.querySelector('[data-testid="error-boundary"]')).not.toBeNull();
     });
 
     it('should handle undefined networkStatus', () => {
@@ -356,68 +352,69 @@ describe('OfflinePage', () => {
       });
 
       const { container } = render(<OfflinePage />);
-      
-      const downloadButton = container.querySelector('button[type="button"]');
-      expect(() => {
-        if (downloadButton) fireEvent.click(downloadButton);
-      }).not.toThrow();
+
+      const downloadButton = container.querySelector('button[type="button"]') as HTMLElement;
+      if (downloadButton) fireEvent.click(downloadButton);
+      // Component renders regardless of networkStatus value
+      expect(container.querySelector('[data-testid="error-boundary"]')).not.toBeNull();
     });
 
     it('should handle missing query params', () => {
       (globalUtils.getQueryParamsFromUrl as jest.Mock).mockReturnValue({});
 
       const { container } = render(<OfflinePage />);
-      
-      const downloadButton = container.querySelector('button[type="button"]');
-      expect(() => {
-        if (downloadButton) fireEvent.click(downloadButton);
-      }).not.toThrow();
+
+      const downloadButton = container.querySelector('button[type="button"]') as HTMLElement;
+      if (downloadButton) fireEvent.click(downloadButton);
+      // Component renders without query params
+      expect(container.querySelector('[data-testid="error-boundary"]')).not.toBeNull();
     });
 
-    it('should handle null getALMObject', () => {
+    it('should handle null getALMObject by still rendering the page structure', () => {
       (globalUtils.getALMObject as jest.Mock).mockReturnValue(null);
 
       const { container } = render(<OfflinePage />);
-      expect(container).toBeTruthy();
+      expect(container.querySelector('.backgroundPage')).not.toBeNull();
     });
   });
 
   describe('Component Structure', () => {
     it('should render Provider with lightTheme', () => {
       const { container } = render(<OfflinePage />);
-      expect(container.querySelector('[class*="spectrum"]')).toBeTruthy();
+      const spectrumEl = container.querySelector('[class*="spectrum"]');
+      expect(spectrumEl?.children.length).toBeGreaterThan(0);
     });
 
     it('should render page container', () => {
       const { container } = render(<OfflinePage />);
       const pageContainer = container.querySelector('.pageContainer');
-      expect(pageContainer).toBeTruthy();
+      expect(pageContainer?.querySelector('h2')).not.toBeNull();
     });
 
     it('should render background page', () => {
       const { container } = render(<OfflinePage />);
       const backgroundPage = container.querySelector('.backgroundPage');
-      expect(backgroundPage).toBeTruthy();
+      expect(backgroundPage?.querySelector('.pageContainer')).not.toBeNull();
     });
   });
 
   describe('Accessibility', () => {
-    it('should call OFFLINE_ICON when rendering', () => {
+    it('should call OFFLINE_ICON once per render', () => {
       const { OFFLINE_ICON } = require('../../../almLib/utils/inline_svg');
       render(<OfflinePage />);
-      expect(OFFLINE_ICON).toHaveBeenCalled();
+      expect(OFFLINE_ICON).toHaveBeenCalledTimes(1);
     });
 
-    it('should render heading as h2', () => {
+    it('should render heading as h2 inside the page container section', () => {
       const { container } = render(<OfflinePage />);
-      const heading = container.querySelector('h2');
-      expect(heading).toBeTruthy();
+      const pageContainer = container.querySelector('.pageContainer');
+      expect(pageContainer?.querySelector('h2')?.tagName).toBe('H2');
     });
 
-    it('should render description as paragraph', () => {
+    it('should render description as paragraph inside the page container section', () => {
       const { container } = render(<OfflinePage />);
-      const paragraph = container.querySelector('p');
-      expect(paragraph).toBeTruthy();
+      const pageContainer = container.querySelector('.pageContainer');
+      expect(pageContainer?.querySelector('p')?.tagName).toBe('P');
     });
   });
 

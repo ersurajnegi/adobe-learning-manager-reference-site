@@ -68,8 +68,8 @@ describe('PrimeCommunityPoll', () => {
 
   describe('Component Rendering', () => {
     it('should render without crashing', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      renderComponent();
+      expect(screen.getAllByRole('radio')).toHaveLength(3);
     });
 
     it('should render correct number of poll options', () => {
@@ -80,19 +80,16 @@ describe('PrimeCommunityPoll', () => {
 
     it('should render radio buttons for each option', () => {
       renderComponent();
-      const option1 = screen.queryByDisplayValue('Option 1');
-      const option2 = screen.queryByDisplayValue('Option 2');
-      const option3 = screen.queryByDisplayValue('Option 3');
-      expect(option1).toBeTruthy();
-      expect(option2).toBeTruthy();
-      expect(option3).toBeTruthy();
+      expect(screen.getByDisplayValue('Option 1')).toHaveAttribute('type', 'radio');
+      expect(screen.getByDisplayValue('Option 2')).toHaveAttribute('type', 'radio');
+      expect(screen.getByDisplayValue('Option 3')).toHaveAttribute('type', 'radio');
     });
 
     it('should render option text correctly', () => {
       renderComponent();
-      expect(screen.queryByText('Option 1')).toBeTruthy();
-      expect(screen.queryByText('Option 2')).toBeTruthy();
-      expect(screen.queryByText('Option 3')).toBeTruthy();
+      expect(screen.getByText('Option 1')).toHaveTextContent('Option 1');
+      expect(screen.getByText('Option 2')).toHaveTextContent('Option 2');
+      expect(screen.getByText('Option 3')).toHaveTextContent('Option 3');
     });
 
     it('should not render submit button initially', () => {
@@ -112,8 +109,7 @@ describe('PrimeCommunityPoll', () => {
       const option1 = screen.getByDisplayValue('Option 1');
       fireEvent.click(option1);
 
-      const submitButton = screen.queryByText('Submit Choice');
-      expect(submitButton).toBeTruthy();
+      expect(screen.getByText('Submit Choice')).toHaveTextContent('Submit Choice');
     });
 
     it('should render single poll option correctly', () => {
@@ -122,7 +118,7 @@ describe('PrimeCommunityPoll', () => {
         otherData: JSON.stringify([{ text: 'Only Option' }]),
       };
       renderComponent({ post: singleOptionPost });
-      expect(screen.queryByText('Only Option')).toBeTruthy();
+      expect(screen.getByText('Only Option')).toHaveTextContent('Only Option');
     });
 
     it('should render many poll options correctly', () => {
@@ -164,21 +160,21 @@ describe('PrimeCommunityPoll', () => {
 
     it('should parse otherData JSON correctly', () => {
       renderComponent();
-      expect(screen.queryByText('Option 1')).toBeTruthy();
-      expect(screen.queryByText('Option 2')).toBeTruthy();
-      expect(screen.queryByText('Option 3')).toBeTruthy();
+      expect(screen.getByText('Option 1')).toHaveTextContent('Option 1');
+      expect(screen.getByText('Option 2')).toHaveTextContent('Option 2');
+      expect(screen.getByText('Option 3')).toHaveTextContent('Option 3');
     });
 
     it('should handle missing myPoll gracefully', () => {
-      expect(() => renderComponent()).not.toThrow();
+      renderComponent();
+      expect(screen.getAllByRole('radio')).toHaveLength(3);
     });
 
     it('should show submitted message when already voted', async () => {
       renderComponent({ post: mockPostWithVote });
       await Promise.resolve();
 
-      const message = screen.queryByText('You have submitted your choice');
-      expect(message).toBeTruthy();
+      expect(screen.getByText('You have submitted your choice')).toHaveTextContent('You have submitted your choice');
     });
 
     it('should not show submit button when already voted', async () => {
@@ -191,9 +187,9 @@ describe('PrimeCommunityPoll', () => {
 
     it('should render radio inputs with correct IDs', () => {
       const { container } = renderComponent();
-      expect(container.querySelector('#post123-input-1')).toBeTruthy();
-      expect(container.querySelector('#post123-input-2')).toBeTruthy();
-      expect(container.querySelector('#post123-input-3')).toBeTruthy();
+      expect(container.querySelector('#post123-input-1')).toHaveAttribute('id', 'post123-input-1');
+      expect(container.querySelector('#post123-input-2')).toHaveAttribute('id', 'post123-input-2');
+      expect(container.querySelector('#post123-input-3')).toHaveAttribute('id', 'post123-input-3');
     });
 
     it('should render radio inputs with correct names', () => {
@@ -211,8 +207,7 @@ describe('PrimeCommunityPoll', () => {
       const option1 = screen.getByDisplayValue('Option 1');
       fireEvent.click(option1);
 
-      const submitButton = screen.queryByText('Submit Choice');
-      expect(submitButton).toBeTruthy();
+      expect(screen.getByText('Submit Choice')).toHaveTextContent('Submit Choice');
     });
 
     it('should show submit button after selection', () => {
@@ -220,8 +215,7 @@ describe('PrimeCommunityPoll', () => {
       const option2 = screen.getByDisplayValue('Option 2');
       fireEvent.click(option2);
 
-      const submitButton = screen.queryByText('Submit Choice');
-      expect(submitButton).toBeTruthy();
+      expect(screen.getByText('Submit Choice')).toHaveTextContent('Submit Choice');
     });
 
     it('should allow changing selection before submission', () => {
@@ -230,10 +224,10 @@ describe('PrimeCommunityPoll', () => {
       const option2 = screen.getByDisplayValue('Option 2');
 
       fireEvent.click(option1);
-      expect(screen.queryByText('Submit Choice')).toBeTruthy();
+      expect(screen.getByText('Submit Choice')).toHaveTextContent('Submit Choice');
 
       fireEvent.click(option2);
-      expect(screen.queryByText('Submit Choice')).toBeTruthy();
+      expect(screen.getByText('Submit Choice')).toHaveTextContent('Submit Choice');
     });
 
     it('should maintain selected state across renders', () => {
@@ -247,7 +241,7 @@ describe('PrimeCommunityPoll', () => {
         </IntlProvider>
       );
 
-      expect(screen.queryByText('Submit Choice')).toBeTruthy();
+      expect(screen.getByText('Submit Choice')).toHaveTextContent('Submit Choice');
     });
 
     it('should not trigger selection when disabled', async () => {
@@ -278,7 +272,7 @@ describe('PrimeCommunityPoll', () => {
       fireEvent.click(option2);
       fireEvent.click(option3);
 
-      expect(screen.queryByText('Submit Choice')).toBeTruthy();
+      expect(screen.getByText('Submit Choice')).toHaveTextContent('Submit Choice');
     });
 
     it('should use 1-based indexing for selection', () => {
@@ -355,8 +349,7 @@ describe('PrimeCommunityPoll', () => {
       const submitButton = screen.getByText('Submit Choice');
       fireEvent.click(submitButton);
 
-      const message = screen.queryByText('You have submitted your choice');
-      expect(message).toBeTruthy();
+      expect(screen.getByText('You have submitted your choice')).toHaveTextContent('You have submitted your choice');
     });
 
     it('should hide submit button after submission', () => {
@@ -380,8 +373,7 @@ describe('PrimeCommunityPoll', () => {
       const submitButton = screen.getByText('Submit Choice');
       fireEvent.click(submitButton);
 
-      const message = screen.queryByText('You have submitted your choice');
-      expect(message).toBeTruthy();
+      expect(screen.getByText('You have submitted your choice')).toHaveTextContent('You have submitted your choice');
     });
 
     it('should disable radio buttons after submission', () => {
@@ -400,6 +392,7 @@ describe('PrimeCommunityPoll', () => {
     });
 
     it('should handle missing submitPoll prop gracefully', () => {
+      // Without a submitPoll function, clicking Submit does nothing (typeof check prevents call)
       renderComponent({ submitPoll: undefined });
 
       const option1 = screen.getByDisplayValue('Option 1');
@@ -407,16 +400,22 @@ describe('PrimeCommunityPoll', () => {
 
       const submitButton = screen.getByText('Submit Choice');
       expect(() => fireEvent.click(submitButton)).not.toThrow();
+      // alreadyVoted stays false, so submitted message is not shown
+      expect(screen.queryByText('You have submitted your choice')).toBeNull();
     });
 
     it('should check typeof submitPoll before calling', () => {
-      renderComponent({ submitPoll: 'not a function' });
+      // With a non-function submitPoll, typeof check prevents the call
+      renderComponent({ submitPoll: 'not a function' as any });
 
       const option1 = screen.getByDisplayValue('Option 1');
       fireEvent.click(option1);
 
       const submitButton = screen.getByText('Submit Choice');
-      expect(() => fireEvent.click(submitButton)).not.toThrow();
+      fireEvent.click(submitButton);
+      // alreadyVoted stays false, submit button remains visible and submitted message is not shown
+      expect(screen.getByText('Submit Choice')).toBeInTheDocument();
+      expect(screen.queryByText('You have submitted your choice')).not.toBeInTheDocument();
     });
 
     it('should update local statistics after submission', () => {
@@ -429,7 +428,7 @@ describe('PrimeCommunityPoll', () => {
       fireEvent.click(submitButton);
 
       // Should show vote count after submission
-      expect(screen.queryByText(/1.*vote/)).toBeTruthy();
+      expect(screen.getByText(/1.*vote/)).toHaveTextContent('vote');
     });
 
     it('should render horizontal rule after submission', () => {
@@ -472,8 +471,7 @@ describe('PrimeCommunityPoll', () => {
       renderComponent({ post: mockPostWithVote });
       await Promise.resolve();
 
-      const message = screen.queryByText('You have submitted your choice');
-      expect(message).toBeTruthy();
+      expect(screen.getByText('You have submitted your choice')).toHaveTextContent('You have submitted your choice');
     });
 
     it('should pre-select voted option on mount', async () => {
@@ -481,8 +479,7 @@ describe('PrimeCommunityPoll', () => {
       await Promise.resolve();
 
       // Option 2 should be selected (optionId: '2')
-      const option2 = screen.getByDisplayValue('Option 2');
-      expect(option2).toBeTruthy();
+      expect(screen.getByDisplayValue('Option 2')).toHaveAttribute('value', 'Option 2');
     });
 
     it('should handle myPoll with optionId', async () => {
@@ -493,8 +490,7 @@ describe('PrimeCommunityPoll', () => {
       renderComponent({ post: postWithVote });
       await Promise.resolve();
 
-      const message = screen.queryByText('You have submitted your choice');
-      expect(message).toBeTruthy();
+      expect(screen.getByText('You have submitted your choice')).toHaveTextContent('You have submitted your choice');
     });
 
     it('should handle myPoll without optionId', () => {
@@ -502,7 +498,8 @@ describe('PrimeCommunityPoll', () => {
         ...mockPost,
         myPoll: {},
       };
-      expect(() => renderComponent({ post: postWithInvalidVote })).not.toThrow();
+      renderComponent({ post: postWithInvalidVote });
+      expect(screen.getAllByRole('radio')).toHaveLength(3);
     });
 
     it('should show poll statistics when voted', async () => {
@@ -520,22 +517,23 @@ describe('PrimeCommunityPoll', () => {
 
       // Should show percentages (10, 20, 15 votes = 45 total)
       // Option 1: 22.22%, Option 2: 44.44%, Option 3: 33.33%
-      expect(screen.queryByText(/22\.22%/)).toBeTruthy();
-      expect(screen.queryByText(/44\.44%/)).toBeTruthy();
-      expect(screen.queryByText(/33\.33%/)).toBeTruthy();
+      expect(screen.getByText(/22\.22%/)).toHaveTextContent('%');
+      expect(screen.getByText(/44\.44%/)).toHaveTextContent('%');
+      expect(screen.getByText(/33\.33%/)).toHaveTextContent('%');
     });
 
     it('should show vote counts when voted', async () => {
       renderComponent({ post: mockPostWithVote });
       await Promise.resolve();
 
-      expect(screen.queryByText(/10.*vote/)).toBeTruthy();
-      expect(screen.queryByText(/20.*vote/)).toBeTruthy();
-      expect(screen.queryByText(/15.*vote/)).toBeTruthy();
+      expect(screen.getByText(/10.*vote/)).toHaveTextContent('vote');
+      expect(screen.getByText(/20.*vote/)).toHaveTextContent('vote');
+      expect(screen.getByText(/15.*vote/)).toHaveTextContent('vote');
     });
 
     it('should handle myPoll as undefined', () => {
-      expect(() => renderComponent({ post: mockPost })).not.toThrow();
+      renderComponent({ post: mockPost });
+      expect(screen.queryByText('You have submitted your choice')).toBeFalsy();
     });
 
     it('should handle numeric optionId', async () => {
@@ -546,8 +544,7 @@ describe('PrimeCommunityPoll', () => {
       renderComponent({ post: postWithNumericVote });
       await Promise.resolve();
 
-      const message = screen.queryByText('You have submitted your choice');
-      expect(message).toBeTruthy();
+      expect(screen.getByText('You have submitted your choice')).toHaveTextContent('You have submitted your choice');
     });
 
     it('should not show statistics for options without votes', async () => {
@@ -559,7 +556,7 @@ describe('PrimeCommunityPoll', () => {
       renderComponent({ post: postWithPartialStats });
       await Promise.resolve();
 
-      expect(screen.queryByText(/5.*vote/)).toBeTruthy();
+      expect(screen.getByText(/5.*vote/)).toHaveTextContent('vote');
     });
 
     it('should render progress bar containers when voted', async () => {
@@ -567,9 +564,9 @@ describe('PrimeCommunityPoll', () => {
       await Promise.resolve();
 
       // Progress bar fill elements should be rendered
-      expect(container.querySelector('#post123-fill-0')).toBeTruthy();
-      expect(container.querySelector('#post123-fill-1')).toBeTruthy();
-      expect(container.querySelector('#post123-fill-2')).toBeTruthy();
+      expect(container.querySelector('#post123-fill-0')).toHaveAttribute('id', 'post123-fill-0');
+      expect(container.querySelector('#post123-fill-1')).toHaveAttribute('id', 'post123-fill-1');
+      expect(container.querySelector('#post123-fill-2')).toHaveAttribute('id', 'post123-fill-2');
     });
 
     it('should not render progress bars when not voted', () => {
@@ -591,7 +588,8 @@ describe('PrimeCommunityPoll', () => {
     });
 
     it('should handle pollStats as JSON string', () => {
-      expect(() => renderComponent({ post: mockPostWithStats })).not.toThrow();
+      renderComponent({ post: mockPostWithStats });
+      expect(screen.getAllByRole('radio')).toHaveLength(3);
     });
 
     it('should calculate total votes correctly', async () => {
@@ -600,13 +598,14 @@ describe('PrimeCommunityPoll', () => {
 
       // Total votes: 10 + 20 + 15 = 45
       // Percentages should add up to 100% (approximately)
-      expect(screen.queryByText(/22\.22%/)).toBeTruthy(); // 10/45
-      expect(screen.queryByText(/44\.44%/)).toBeTruthy(); // 20/45
-      expect(screen.queryByText(/33\.33%/)).toBeTruthy(); // 15/45
+      expect(screen.getByText(/22\.22%/)).toHaveTextContent('%'); // 10/45
+      expect(screen.getByText(/44\.44%/)).toHaveTextContent('%'); // 20/45
+      expect(screen.getByText(/33\.33%/)).toHaveTextContent('%'); // 15/45
     });
 
     it('should handle missing pollStats prop', () => {
-      expect(() => renderComponent()).not.toThrow();
+      renderComponent();
+      expect(screen.queryByText(/vote/i)).toBeFalsy();
     });
 
     it('should handle empty pollStats', () => {
@@ -614,7 +613,8 @@ describe('PrimeCommunityPoll', () => {
         ...mockPost,
         pollStats: JSON.stringify({}),
       };
-      expect(() => renderComponent({ post: postWithEmptyStats })).not.toThrow();
+      renderComponent({ post: postWithEmptyStats });
+      expect(screen.getAllByRole('radio')).toHaveLength(3);
     });
 
     it('should display vote label using formatMessage', async () => {
@@ -659,8 +659,8 @@ describe('PrimeCommunityPoll', () => {
       renderComponent({ post: postWithSparseStats });
       await Promise.resolve();
 
-      expect(screen.queryByText(/5.*vote/)).toBeTruthy();
-      expect(screen.queryByText(/10.*vote/)).toBeTruthy();
+      expect(screen.getByText(/5.*vote/)).toHaveTextContent('vote');
+      expect(screen.getByText(/10.*vote/)).toHaveTextContent('vote');
     });
 
     it('should display correct percentages for equal votes', async () => {
@@ -687,7 +687,7 @@ describe('PrimeCommunityPoll', () => {
       await Promise.resolve();
 
       // Single vote = 100%
-      expect(screen.queryByText(/100%/)).toBeTruthy();
+      expect(screen.getByText(/100%/)).toHaveTextContent('%');
     });
 
     it('should handle large vote counts', async () => {
@@ -699,9 +699,9 @@ describe('PrimeCommunityPoll', () => {
       renderComponent({ post: postWithLargeVotes });
       await Promise.resolve();
 
-      expect(screen.queryByText(/1000.*vote/)).toBeTruthy();
-      expect(screen.queryByText(/2000.*vote/)).toBeTruthy();
-      expect(screen.queryByText(/1500.*vote/)).toBeTruthy();
+      expect(screen.getByText(/1000.*vote/)).toHaveTextContent('vote');
+      expect(screen.getByText(/2000.*vote/)).toHaveTextContent('vote');
+      expect(screen.getByText(/1500.*vote/)).toHaveTextContent('vote');
     });
   });
 
@@ -725,8 +725,8 @@ describe('PrimeCommunityPoll', () => {
       await Promise.resolve();
 
       // 10/45 = 22.22%, 20/45 = 44.44%, 15/45 = 33.33%
-      expect(screen.queryByText(/22\.22%/)).toBeTruthy();
-      expect(screen.queryByText(/44\.44%/)).toBeTruthy();
+      expect(screen.getByText(/22\.22%/)).toHaveTextContent('%');
+      expect(screen.getByText(/44\.44%/)).toHaveTextContent('%');
     });
 
     it('should calculate percentage of 100 correctly', async () => {
@@ -738,7 +738,7 @@ describe('PrimeCommunityPoll', () => {
       renderComponent({ post: postWith100Percent });
       await Promise.resolve();
 
-      expect(screen.queryByText(/100%/)).toBeTruthy();
+      expect(screen.getByText(/100%/)).toHaveTextContent('%');
     });
 
     it('should handle very small percentages', async () => {
@@ -751,9 +751,9 @@ describe('PrimeCommunityPoll', () => {
       await Promise.resolve();
 
       // 1/1000 = 0.10%
-      expect(screen.queryByText(/0\.1%/)).toBeTruthy();
+      expect(screen.getByText(/0\.1%/)).toHaveTextContent('%');
       // 999/1000 = 99.90%
-      expect(screen.queryByText(/99\.9%/)).toBeTruthy();
+      expect(screen.getByText(/99\.9%/)).toHaveTextContent('%');
     });
 
     it('should round to 2 decimal places correctly', async () => {
@@ -766,9 +766,9 @@ describe('PrimeCommunityPoll', () => {
       await Promise.resolve();
 
       // 1/7 = 14.28%, 2/7 = 28.57%, 4/7 = 57.14%
-      expect(screen.queryByText(/14\.28%/)).toBeTruthy();
-      expect(screen.queryByText(/28\.57%/)).toBeTruthy();
-      expect(screen.queryByText(/57\.14%/)).toBeTruthy();
+      expect(screen.getByText(/14\.28%/)).toHaveTextContent('%');
+      expect(screen.getByText(/28\.57%/)).toHaveTextContent('%');
+      expect(screen.getByText(/57\.14%/)).toHaveTextContent('%');
     });
 
     it('should handle percentages with trailing zeros', async () => {
@@ -781,9 +781,9 @@ describe('PrimeCommunityPoll', () => {
       await Promise.resolve();
 
       // 1/10 = 10%, should not show 10.00%
-      expect(screen.queryByText(/^10%/)).toBeTruthy();
+      expect(screen.getByText(/^10%/)).toHaveTextContent('%');
       // 9/10 = 90%, should not show 90.00%
-      expect(screen.queryByText(/^90%/)).toBeTruthy();
+      expect(screen.getByText(/^90%/)).toHaveTextContent('%');
     });
 
     it('should handle three decimal places correctly', async () => {
@@ -796,7 +796,7 @@ describe('PrimeCommunityPoll', () => {
       await Promise.resolve();
 
       // Should truncate to 2 decimal places, not round third
-      expect(screen.queryByText(/0\.1%/)).toBeTruthy();
+      expect(screen.getByText(/0\.1%/)).toHaveTextContent('%');
     });
 
     it('should display percentage before vote count', async () => {
@@ -812,20 +812,22 @@ describe('PrimeCommunityPoll', () => {
   describe('Props Handling', () => {
     it('should use post.id for generating element IDs', () => {
       const { container } = renderComponent();
-      expect(container.querySelector('#post123-input-1')).toBeTruthy();
+      expect(container.querySelector('#post123-input-1')).toHaveAttribute('id', 'post123-input-1');
     });
 
     it('should parse post.otherData as JSON', () => {
       renderComponent();
-      expect(screen.queryByText('Option 1')).toBeTruthy();
+      expect(screen.getByText('Option 1')).toHaveTextContent('Option 1');
     });
 
     it('should handle post.myPoll as optional', () => {
-      expect(() => renderComponent({ post: mockPost })).not.toThrow();
+      renderComponent({ post: mockPost });
+      expect(screen.queryByText('You have submitted your choice')).toBeFalsy();
     });
 
     it('should handle post.pollStats as optional', () => {
-      expect(() => renderComponent({ post: mockPost })).not.toThrow();
+      renderComponent({ post: mockPost });
+      expect(screen.queryByText(/vote/i)).toBeFalsy();
     });
 
     it('should handle different post.id values', () => {
@@ -834,11 +836,12 @@ describe('PrimeCommunityPoll', () => {
         id: 'custom-id-456',
       };
       const { container } = renderComponent({ post: customPost });
-      expect(container.querySelector('#custom-id-456-input-1')).toBeTruthy();
+      expect(container.querySelector('#custom-id-456-input-1')).toHaveAttribute('id', 'custom-id-456-input-1');
     });
 
     it('should handle submitPoll as optional', () => {
-      expect(() => renderComponent({ submitPoll: undefined })).not.toThrow();
+      renderComponent({ submitPoll: undefined });
+      expect(screen.getAllByRole('radio')).toHaveLength(3);
     });
 
     it('should pass choiceSelectedIndex to submitPoll', () => {
@@ -867,8 +870,8 @@ describe('PrimeCommunityPoll', () => {
       };
       renderComponent({ post: complexPost });
 
-      expect(screen.queryByText(/special chars/)).toBeTruthy();
-      expect(screen.queryByText(/Very long option/)).toBeTruthy();
+      expect(screen.getByText(/special chars/)).toHaveTextContent('@#$%');
+      expect(screen.getByText(/Very long option/)).toHaveTextContent('long option');
     });
 
     it('should handle empty text in poll options', () => {
@@ -876,7 +879,8 @@ describe('PrimeCommunityPoll', () => {
         ...mockPost,
         otherData: JSON.stringify([{ text: '' }, { text: 'Option 2' }]),
       };
-      expect(() => renderComponent({ post: emptyTextPost })).not.toThrow();
+      renderComponent({ post: emptyTextPost });
+      expect(screen.getAllByRole('radio')).toHaveLength(2);
     });
 
     it('should re-render when post prop changes', () => {
@@ -893,7 +897,7 @@ describe('PrimeCommunityPoll', () => {
         </IntlProvider>
       );
 
-      expect(screen.queryByText('New Option')).toBeTruthy();
+      expect(screen.getByText('New Option')).toHaveTextContent('New Option');
     });
   });
 
@@ -911,7 +915,7 @@ describe('PrimeCommunityPoll', () => {
       const option1 = screen.getByDisplayValue('Option 1');
       fireEvent.click(option1);
 
-      expect(screen.queryByText('Submit Choice')).toBeTruthy();
+      expect(screen.getByText('Submit Choice')).toHaveTextContent('Submit Choice');
     });
 
     it('should use formatMessage for submitted message', () => {
@@ -922,7 +926,7 @@ describe('PrimeCommunityPoll', () => {
       const submitButton = screen.getByText('Submit Choice');
       fireEvent.click(submitButton);
 
-      expect(screen.queryByText('You have submitted your choice')).toBeTruthy();
+      expect(screen.getByText('You have submitted your choice')).toHaveTextContent('You have submitted your choice');
     });
 
     it('should use correct message ID for vote label', async () => {
@@ -941,7 +945,7 @@ describe('PrimeCommunityPoll', () => {
       fireEvent.click(option1);
 
       // Message ID: 'alm.community.post.poll.submitChoice'
-      expect(screen.queryByText('Submit Choice')).toBeTruthy();
+      expect(screen.getByText('Submit Choice')).toHaveTextContent('Submit Choice');
     });
 
     it('should use correct message ID for submitted message', () => {
@@ -953,7 +957,7 @@ describe('PrimeCommunityPoll', () => {
       fireEvent.click(submitButton);
 
       // Message ID: 'alm.community.post.poll.submittedChoice'
-      expect(screen.queryByText('You have submitted your choice')).toBeTruthy();
+      expect(screen.getByText('You have submitted your choice')).toHaveTextContent('You have submitted your choice');
     });
 
     it('should render vote label multiple times for multiple options', async () => {
@@ -980,7 +984,8 @@ describe('PrimeCommunityPoll', () => {
         ...mockPost,
         otherData: JSON.stringify([]),
       };
-      expect(() => renderComponent({ post: emptyPost })).not.toThrow();
+      renderComponent({ post: emptyPost });
+      expect(screen.queryAllByRole('radio')).toHaveLength(0);
     });
 
     it('should handle single poll option', () => {
@@ -1014,7 +1019,8 @@ describe('PrimeCommunityPoll', () => {
         myPoll: { optionId: '1' },
         pollStats: JSON.stringify({}),
       };
-      expect(() => renderComponent({ post: zeroVotesPost })).not.toThrow();
+      renderComponent({ post: zeroVotesPost });
+      expect(screen.queryByText(/vote/i)).toBeFalsy();
     });
 
     it('should handle rapid selection and submission', () => {
@@ -1035,7 +1041,8 @@ describe('PrimeCommunityPoll', () => {
     it('should handle missing DOM elements in pollSubmitCss', () => {
       // Component uses getElementById which may return null
       // This is tested indirectly through normal rendering
-      expect(() => renderComponent()).not.toThrow();
+      renderComponent();
+      expect(screen.getAllByRole('radio')).toHaveLength(3);
     });
 
     it('should handle updatePostStats with empty pollStats', () => {
@@ -1045,7 +1052,8 @@ describe('PrimeCommunityPoll', () => {
       fireEvent.click(option1);
 
       const submitButton = screen.getByText('Submit Choice');
-      expect(() => fireEvent.click(submitButton)).not.toThrow();
+      fireEvent.click(submitButton);
+      expect(screen.getByText('You have submitted your choice')).toHaveTextContent('You have submitted your choice');
     });
 
     it('should handle postSubmitActions with invalid ID', () => {
@@ -1053,7 +1061,8 @@ describe('PrimeCommunityPoll', () => {
         ...mockPost,
         myPoll: { optionId: 'invalid-id' },
       };
-      expect(() => renderComponent({ post: invalidVotePost })).not.toThrow();
+      renderComponent({ post: invalidVotePost });
+      expect(screen.getAllByRole('radio')).toHaveLength(3);
     });
 
     it('should handle missing text property in poll option', () => {
@@ -1061,7 +1070,8 @@ describe('PrimeCommunityPoll', () => {
         ...mockPost,
         otherData: JSON.stringify([{}, { text: 'Option 2' }]),
       };
-      expect(() => renderComponent({ post: missingTextPost })).not.toThrow();
+      renderComponent({ post: missingTextPost });
+      expect(screen.getAllByRole('radio')).toHaveLength(2);
     });
 
     it('should handle poll option with null text', () => {
@@ -1069,7 +1079,8 @@ describe('PrimeCommunityPoll', () => {
         ...mockPost,
         otherData: JSON.stringify([{ text: null }, { text: 'Option 2' }]),
       };
-      expect(() => renderComponent({ post: nullTextPost })).not.toThrow();
+      renderComponent({ post: nullTextPost });
+      expect(screen.getAllByRole('radio')).toHaveLength(2);
     });
 
     it('should handle very large percentage values', async () => {
@@ -1127,9 +1138,9 @@ describe('PrimeCommunityPoll', () => {
 
     it('should provide accessible option text', () => {
       renderComponent();
-      expect(screen.queryByText('Option 1')).toBeTruthy();
-      expect(screen.queryByText('Option 2')).toBeTruthy();
-      expect(screen.queryByText('Option 3')).toBeTruthy();
+      expect(screen.getByText('Option 1')).toHaveTextContent('Option 1');
+      expect(screen.getByText('Option 2')).toHaveTextContent('Option 2');
+      expect(screen.getByText('Option 3')).toHaveTextContent('Option 3');
     });
 
     it('should render options in consistent order', () => {

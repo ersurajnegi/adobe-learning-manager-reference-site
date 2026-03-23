@@ -139,7 +139,7 @@ describe('BadgeList', () => {
   describe('Basic Rendering', () => {
     it('should render the component', () => {
       const { container } = renderWithProviders(defaultProps);
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('alm.text.downloadAll');
     });
 
     it('should render all badges', () => {
@@ -151,7 +151,7 @@ describe('BadgeList', () => {
     it('should render badges in a list', () => {
       const { container } = renderWithProviders(defaultProps);
       const list = container.querySelector('ul');
-      expect(list).toBeTruthy();
+      expect(list).toBeInTheDocument();
       const listItems = list?.querySelectorAll('li');
       expect(listItems?.length).toBe(4); // 3 badges + 1 empty div
     });
@@ -170,8 +170,8 @@ describe('BadgeList', () => {
         badges: [],
       };
       const { container } = renderWithProviders(props);
-      expect(container).toBeTruthy();
       const list = container.querySelector('ul');
+      expect(list).toBeInTheDocument();
       expect(list?.querySelectorAll('li').length).toBe(1); // Only the empty div
     });
   });
@@ -192,14 +192,14 @@ describe('BadgeList', () => {
       const { container } = renderWithProviders(defaultProps);
       const links = container.querySelectorAll('a');
       const pdfLink = Array.from(links).find(a => a.href.includes('/badges/pdf'));
-      expect(pdfLink).toBeTruthy();
+      expect(pdfLink?.getAttribute('href')).toContain('/badges/pdf');
     });
 
     it('should render badge image download link', () => {
       const { container } = renderWithProviders(defaultProps);
       const links = container.querySelectorAll('a');
       const imgLink = Array.from(links).find(a => a.href.includes('/badges/img'));
-      expect(imgLink).toBeTruthy();
+      expect(imgLink?.getAttribute('href')).toContain('/badges/img');
     });
 
     it('should construct correct PDF download URL', () => {
@@ -256,20 +256,20 @@ describe('BadgeList', () => {
       const { container } = renderWithProviders(defaultProps);
       const links = container.querySelectorAll('a');
       const pdfLink = Array.from(links).find(a => a.href.includes('/badges/pdf'));
-      expect(pdfLink?.getAttribute('aria-label')).toBeTruthy();
+      expect(pdfLink?.getAttribute('aria-label')).toBe('alm.badge.downloadAllPdf');
     });
 
     it('should have aria-label on image download link', () => {
       const { container } = renderWithProviders(defaultProps);
       const links = container.querySelectorAll('a');
       const imgLink = Array.from(links).find(a => a.href.includes('/badges/img'));
-      expect(imgLink?.getAttribute('aria-label')).toBeTruthy();
+      expect(imgLink?.getAttribute('aria-label')).toBe('alm.badge.downloadAllImg');
     });
 
     it('should have proper list structure with ul and li', () => {
       const { container } = renderWithProviders(defaultProps);
       const ul = container.querySelector('ul');
-      expect(ul).toBeTruthy();
+      expect(ul).toBeInTheDocument();
       const lis = ul?.querySelectorAll('li');
       expect(lis?.length).toBeGreaterThan(0);
     });
@@ -301,8 +301,8 @@ describe('BadgeList', () => {
         ...defaultProps,
         badges: null,
       };
-      const { container } = renderWithProviders(props);
-      expect(container).toBeTruthy();
+      const { queryAllByTestId } = renderWithProviders(props);
+      expect(queryAllByTestId('badge-element').length).toBe(0);
     });
 
     it('should handle undefined badges array', () => {
@@ -310,8 +310,8 @@ describe('BadgeList', () => {
         ...defaultProps,
         badges: undefined,
       };
-      const { container } = renderWithProviders(props);
-      expect(container).toBeTruthy();
+      const { queryAllByTestId } = renderWithProviders(props);
+      expect(queryAllByTestId('badge-element').length).toBe(0);
     });
 
     it('should handle badges with missing properties', () => {
@@ -326,8 +326,8 @@ describe('BadgeList', () => {
           },
         ],
       };
-      const { container } = renderWithProviders(props);
-      expect(container).toBeTruthy();
+      const { getAllByTestId } = renderWithProviders(props);
+      expect(getAllByTestId('badge-element').length).toBe(1);
     });
 
     it('should render single badge', () => {

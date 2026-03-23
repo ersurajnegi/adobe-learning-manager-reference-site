@@ -127,7 +127,7 @@ describe('ALMPrimeWidgets', () => {
       await screen.findByTestId('simple-row-layout-engine', {}, { timeout: 3000 });
 
       // Mock renders config.widgets so we assert on what was passed to ALMSimpleRowLayoutEngine
-      expect(screen.getByTestId(MASTHEAD_WIDGET_TEST_ID)).toBeInTheDocument();
+      expect(screen.getByTestId(MASTHEAD_WIDGET_TEST_ID)).toHaveAttribute('data-widget-ref', 'com.adobe.captivateprime.masthead');
       // When addVirtualCoachWidget_lxpv runs it would add a row with widgetRef virtualcoach (see next test for false case)
     });
 
@@ -141,7 +141,8 @@ describe('ALMPrimeWidgets', () => {
 
       await screen.findByTestId('simple-row-layout-engine', {}, { timeout: 3000 });
 
-      expect(screen.queryByTestId(VIRTUAL_COACH_WIDGET_TEST_ID)).not.toBeInTheDocument();
+      expect(screen.getByTestId(MASTHEAD_WIDGET_TEST_ID)).toHaveAttribute('data-widget-ref', 'com.adobe.captivateprime.masthead');
+      expect(screen.queryByTestId(VIRTUAL_COACH_WIDGET_TEST_ID)).toBeNull();
     });
 
     it('does not add virtual coach widget when guest is true', async () => {
@@ -156,7 +157,8 @@ describe('ALMPrimeWidgets', () => {
 
       await screen.findByTestId('simple-row-layout-engine', {}, { timeout: 3000 });
 
-      expect(screen.queryByTestId(VIRTUAL_COACH_WIDGET_TEST_ID)).not.toBeInTheDocument();
+      expect(screen.getByTestId(MASTHEAD_WIDGET_TEST_ID)).toHaveAttribute('data-widget-ref', 'com.adobe.captivateprime.masthead');
+      expect(screen.queryByTestId(VIRTUAL_COACH_WIDGET_TEST_ID)).toBeNull();
 
       __clearGuestOverride();
     });

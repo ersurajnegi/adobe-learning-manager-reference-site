@@ -45,7 +45,8 @@ describe('ALMLeaderBoardItem', () => {
   describe('Basic Rendering', () => {
     it('should render the component', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      const wrapper = container.querySelector('[data-automationid]');
+      expect(wrapper).toHaveAttribute('data-automationid', 'leaderBoardDetailsOf-John Doe');
     });
 
     it('should render learner name', () => {
@@ -69,20 +70,18 @@ describe('ALMLeaderBoardItem', () => {
     it('should render avatar image when URL is provided', () => {
       const { container } = renderComponent();
       const img = container.querySelector('img');
-      expect(img).toBeTruthy();
+      expect(img).toBeInTheDocument();
       expect(img?.getAttribute('src')).toBe('https://example.com/avatar.jpg');
     });
 
     it('should render default avatar SVG when URL is empty', () => {
       renderComponent({ learnerImageUrl: '' });
-      const defaultAvatar = screen.getByTestId('default-avatar');
-      expect(defaultAvatar).toBeTruthy();
+      expect(screen.getByTestId('default-avatar')).toHaveTextContent('Avatar');
     });
 
     it('should render default avatar SVG when URL is null', () => {
       renderComponent({ learnerImageUrl: null as any });
-      const defaultAvatar = screen.getByTestId('default-avatar');
-      expect(defaultAvatar).toBeTruthy();
+      expect(screen.getByTestId('default-avatar')).toHaveTextContent('Avatar');
     });
 
     it('should apply correct avatar class for regular user', () => {
@@ -144,35 +143,33 @@ describe('ALMLeaderBoardItem', () => {
     it('should apply leaderBoardItem class when rank is different', () => {
       const { container } = renderComponent({ learnerRank: 2, previousLearnerRank: 1 });
       const item = container.querySelector('div[class*="leaderBoardItem"]');
-      expect(item).toBeTruthy();
+      expect(item).toHaveTextContent('John Doe');
     });
 
     it('should apply leaderBoardExistingItem class when rank is same', () => {
       const { container } = renderComponent({ learnerRank: 2, previousLearnerRank: 2 });
       const item = container.querySelector('div[class*="leaderBoardExistingItem"]');
-      expect(item).toBeTruthy();
+      expect(item).toHaveTextContent('John Doe');
     });
   });
 
   describe('Data Attributes', () => {
     it('should have correct automationid for main container', () => {
       const { container } = renderComponent();
-      const element = container.querySelector(
-        '[data-automationid="leaderBoardDetailsOf-John Doe"]'
-      );
-      expect(element).toBeTruthy();
+      const element = container.querySelector('[data-automationid]');
+      expect(element).toHaveAttribute('data-automationid', 'leaderBoardDetailsOf-John Doe');
     });
 
     it('should have correct automationid for rank', () => {
       const { container } = renderComponent();
       const element = container.querySelector('[data-automationid="Rank of John Doe"]');
-      expect(element).toBeTruthy();
+      expect(element).toHaveTextContent('1.');
     });
 
     it('should have correct automationid for points', () => {
       const { container } = renderComponent();
       const element = container.querySelector('[data-automationid="Points-earned-by-John Doe"]');
-      expect(element).toBeTruthy();
+      expect(element).toHaveTextContent('150');
     });
   });
 

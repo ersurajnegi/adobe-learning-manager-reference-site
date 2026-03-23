@@ -10,7 +10,8 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import React from 'react';
-import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
+import { render, screen, fireEvent, act } from '@testing-library/react';
+import { waitFor } from '@testing-library/dom';
 import '@testing-library/jest-dom';
 import { IntlProvider } from 'react-intl';
 import StarRatingSubmitDialog from '@components/StarRatingSubmitDialog/StarRatingSubmitDialog';
@@ -81,7 +82,7 @@ describe('StarRatingSubmitDialog', () => {
   describe('Basic Rendering', () => {
     it('should render the component', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.querySelector('button[type="submit"]')?.textContent).toBe('Submit');
     });
 
     it('should render rating heading', () => {
@@ -92,7 +93,7 @@ describe('StarRatingSubmitDialog', () => {
     it('should render ALMStarRating component', () => {
       renderComponent();
       const starRating = screen.getByTestId('star-rating');
-      expect(starRating).toBeTruthy();
+      expect(starRating.textContent).toContain('Rating: 3');
     });
 
     it('should render submit button', () => {
@@ -113,13 +114,13 @@ describe('StarRatingSubmitDialog', () => {
     it('should display heading for course type', () => {
       const { container } = renderComponent({ loType: 'course' });
       const heading = container.querySelector('h3');
-      expect(heading).toBeTruthy();
+      expect(heading?.textContent).toContain('alm.text.provideRating');
     });
 
     it('should display heading for learningProgram type', () => {
       const { container } = renderComponent({ loType: 'learningProgram' });
       const heading = container.querySelector('h3');
-      expect(heading).toBeTruthy();
+      expect(heading?.textContent).toContain('alm.text.provideRating');
     });
   });
 
@@ -264,17 +265,16 @@ describe('StarRatingSubmitDialog', () => {
       const submitButton = container.querySelector('button[type="submit"]') as HTMLElement;
       fireEvent.click(submitButton);
 
-      // Wait for async update
-      await new Promise(resolve => setTimeout(resolve, 50));
-
       // Check if success message is shown
-      expect(container.textContent).toContain('Rating submitted successfully');
+      await waitFor(() => {
+        expect(container.textContent).toContain('Rating submitted successfully');
 
-      // Check for success SVG by class name
-      const successDialog = container.querySelector('.ratingSubmittedSuccessfullyDialog');
-      expect(successDialog).toBeTruthy();
-      const tickSvg = container.querySelector('.ratingSuccessfullySubmittedSvg');
-      expect(tickSvg).toBeTruthy();
+        // Check for success dialog containing the tick SVG
+        const successDialog = container.querySelector('.ratingSubmittedSuccessfullyDialog');
+        expect(successDialog?.textContent).toContain('Rating submitted successfully');
+        // Verify the success dialog has h3 with the success text (after icon)
+        expect(successDialog?.querySelector('h3')?.textContent).toBe('Rating submitted successfully');
+      });
 
       jest.useFakeTimers(); // Restore fake timers
     });
@@ -339,7 +339,7 @@ describe('StarRatingSubmitDialog', () => {
       });
 
       const starRating = screen.queryByTestId('star-rating');
-      expect(starRating).toBeTruthy();
+      expect(starRating?.textContent).toContain('Rating:');
     });
   });
 
@@ -390,25 +390,25 @@ describe('StarRatingSubmitDialog', () => {
     it('should have screen reader region for success message', () => {
       const { container } = renderComponent();
       const srRegion = container.querySelector('[role="region"]');
-      expect(srRegion).toBeTruthy();
+      expect(srRegion?.getAttribute('aria-live')).toBe('polite');
     });
 
     it('should have aria-live on screen reader region', () => {
       const { container } = renderComponent();
       const srRegion = container.querySelector('[aria-live="polite"]');
-      expect(srRegion).toBeTruthy();
+      expect(srRegion?.getAttribute('role')).toBe('region');
     });
 
     it('should have aria-atomic on screen reader region', () => {
       const { container } = renderComponent();
       const srRegion = container.querySelector('[aria-atomic="false"]');
-      expect(srRegion).toBeTruthy();
+      expect(srRegion?.getAttribute('aria-live')).toBe('polite');
     });
 
     it('should have aria-relevant on screen reader region', () => {
       const { container } = renderComponent();
       const srRegion = container.querySelector('[aria-relevant="additions"]');
-      expect(srRegion).toBeTruthy();
+      expect(srRegion?.getAttribute('role')).toBe('region');
     });
 
     it('should announce success message to screen readers', async () => {
@@ -431,7 +431,7 @@ describe('StarRatingSubmitDialog', () => {
     it('should have heading for rating section', () => {
       const { container } = renderComponent();
       const heading = container.querySelector('h3');
-      expect(heading).toBeTruthy();
+      expect(heading?.textContent).toContain('alm.text.provideRating');
     });
 
     it('should have submit button type', () => {
@@ -444,7 +444,7 @@ describe('StarRatingSubmitDialog', () => {
   describe('Edge Cases', () => {
     it('should handle undefined rating', () => {
       const { container } = renderComponent({ ratingGiven: undefined });
-      expect(container).toBeTruthy();
+      expect(container.querySelector('button[type="submit"]')).not.toBeNull();
     });
 
     it('should handle zero rating', () => {

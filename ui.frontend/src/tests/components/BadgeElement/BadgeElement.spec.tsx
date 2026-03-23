@@ -112,7 +112,7 @@ describe('BadgeElement', () => {
   describe('Basic Rendering', () => {
     it('should render the component', () => {
       const { container } = renderWithProviders(defaultProps);
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('Excellence Badge');
     });
 
     it('should render badge name', () => {
@@ -225,7 +225,7 @@ describe('BadgeElement', () => {
     it('should render checkbox when not in mobile app', () => {
       const { container } = renderWithProviders(defaultProps);
       const checkbox = container.querySelector('[type="checkbox"]');
-      expect(checkbox).toBeTruthy();
+      expect(checkbox?.getAttribute('type')).toBe('checkbox');
     });
 
     it('should have checkbox disabled for unachieved badges', () => {
@@ -360,7 +360,7 @@ describe('BadgeElement', () => {
         dateAchieved: null,
       };
       const { container } = renderWithProviders(props);
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('alm.badge.status.inProgress');
     });
   });
 
@@ -375,7 +375,7 @@ describe('BadgeElement', () => {
       const { container } = renderWithProviders(defaultProps);
       const links = container.querySelectorAll('a[href="javascript:void(0)"]');
       const pdfLink = Array.from(links).find(a => a.textContent?.includes('alm.text.pdf'));
-      expect(pdfLink?.getAttribute('aria-label')).toBeTruthy();
+      expect(pdfLink?.getAttribute('aria-label')).toBe('alm.badge.downloadPdf');
     });
 
     it('should have aria-hidden true for unachieved badge links', () => {
@@ -399,14 +399,14 @@ describe('BadgeElement', () => {
     it('should have aria-label on checkbox', () => {
       renderWithProviders(defaultProps);
       const checkbox = screen.getByRole('checkbox');
-      expect(checkbox.getAttribute('aria-label')).toBeTruthy();
+      expect(checkbox.getAttribute('aria-label')).toBe('alm.badge.checkbox');
     });
 
     it('should have aria-label on badge type link', () => {
       const { container } = renderWithProviders(defaultProps);
       const links = container.querySelectorAll('a');
       const badgeTypeLink = Array.from(links).find(link => link.textContent === 'Test Course');
-      expect(badgeTypeLink?.getAttribute('aria-label')).toBeTruthy();
+      expect(badgeTypeLink?.getAttribute('aria-label')).toBe('Test Course');
     });
   });
 
@@ -420,7 +420,7 @@ describe('BadgeElement', () => {
         },
       };
       const { container } = renderWithProviders(props);
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('alm.badge.status.achieved');
     });
 
     it('should handle missing loModel', () => {
@@ -429,7 +429,7 @@ describe('BadgeElement', () => {
         loModel: null,
       };
       const { container } = renderWithProviders(props);
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('alm.badge.status.achieved');
     });
 
     it('should handle missing localizedMetadata', () => {
@@ -442,7 +442,7 @@ describe('BadgeElement', () => {
         },
       };
       const { container } = renderWithProviders(props);
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('alm.badge.status.achieved');
     });
 
     it('should handle badge without imageUrl', () => {

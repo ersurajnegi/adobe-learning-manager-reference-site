@@ -295,13 +295,16 @@ describe('ALMImage', () => {
 
   describe('Component Lifecycle', () => {
     it('should not throw error on mount', () => {
-      expect(() => render(<ALMImage {...defaultProps} />)).not.toThrow();
+      const { container } = render(<ALMImage {...defaultProps} />);
+      expect(container.querySelector('img')).not.toBeNull();
     });
 
     it('should not throw error on unmount', () => {
-      const { unmount } = render(<ALMImage {...defaultProps} />);
+      const { unmount, container } = render(<ALMImage {...defaultProps} />);
 
-      expect(() => unmount()).not.toThrow();
+      expect(container.querySelector('img')).not.toBeNull();
+      unmount();
+      expect(container.querySelector('img')).toBeNull();
     });
 
     it('should update src when props change', () => {

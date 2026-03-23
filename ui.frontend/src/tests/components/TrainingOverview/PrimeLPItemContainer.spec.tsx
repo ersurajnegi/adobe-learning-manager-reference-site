@@ -203,20 +203,20 @@ describe('PrimeLPItemContainer', () => {
       // Initially collapsed after mount (useEffect)
       fireEvent.click(button);
       // Should be expanded now
-      expect(screen.getByTestId('course-item-course1')).toBeTruthy();
-      
+      expect(screen.getByTestId('course-item-course1')).toBeInTheDocument();
+
       // Click again to collapse
       fireEvent.click(button);
-      expect(screen.queryByTestId('course-item-course1')).toBeNull();
+      expect(screen.queryByTestId('course-item-course1')).not.toBeInTheDocument();
     });
 
     it('should show subLOs when expanded', () => {
       render(<PrimeLPItemContainer {...defaultProps} />);
       const button = screen.getByRole('button');
       fireEvent.click(button);
-      
-      expect(screen.getByTestId('course-item-course1')).toBeTruthy();
-      expect(screen.getByTestId('course-item-course2')).toBeTruthy();
+
+      expect(screen.getByTestId('course-item-course1')).toHaveTextContent('Course: course1');
+      expect(screen.getByTestId('course-item-course2')).toHaveTextContent('Course: course2');
     });
 
     it('should hide subLOs when collapsed', () => {
@@ -231,8 +231,8 @@ describe('PrimeLPItemContainer', () => {
       render(<PrimeLPItemContainer {...defaultProps} />);
       const button = screen.getByRole('button');
       fireEvent.click(button);
-      
-      expect(screen.getByText('Mandatory Section')).toBeTruthy();
+
+      expect(screen.getByText('Mandatory Section')).toHaveTextContent('Mandatory Section');
     });
 
     it('should display "Optional" label for optional sections', () => {
@@ -258,7 +258,7 @@ describe('PrimeLPItemContainer', () => {
       const button = screen.getByRole('button');
       fireEvent.click(button);
       
-      expect(screen.getByText('Optional')).toBeTruthy();
+      expect(screen.getByText('Optional')).toBeInTheDocument();
     });
 
     it('should display "x out of y" for partial mandatory sections', () => {
@@ -284,7 +284,7 @@ describe('PrimeLPItemContainer', () => {
       const button = screen.getByRole('button');
       fireEvent.click(button);
       
-      expect(screen.getByText('1 out of 2')).toBeTruthy();
+      expect(screen.getByText('1 out of 2')).toBeInTheDocument();
     });
   });
 
@@ -338,7 +338,8 @@ describe('PrimeLPItemContainer', () => {
           training={trainingWithNoSections as any}
         />
       );
-      expect(screen.getByTestId('training-item-header')).toBeTruthy();
+      expect(screen.getByTestId('training-item-header')).toHaveTextContent('Header: Test Learning Program');
+      expect(screen.getByText('Header: Test Learning Program')).toHaveTextContent('Header: Test Learning Program');
     });
 
     it('should handle training with empty subLOs array', () => {
@@ -353,7 +354,8 @@ describe('PrimeLPItemContainer', () => {
           training={trainingWithNoSubLOs as any}
         />
       );
-      expect(screen.getByTestId('training-item-header')).toBeTruthy();
+      expect(screen.getByTestId('training-item-header')).toHaveTextContent('Header: Test Learning Program');
+      expect(screen.getByText('Header: Test Learning Program')).toHaveTextContent('Header: Test Learning Program');
     });
 
     it('should handle training with enrollment', () => {
@@ -371,7 +373,8 @@ describe('PrimeLPItemContainer', () => {
           training={trainingWithEnrollment as any}
         />
       );
-      expect(screen.getByTestId('training-item-header')).toBeTruthy();
+      expect(screen.getByTestId('training-item-header')).toHaveTextContent('Header: Test Learning Program');
+      expect(screen.getByText('Header: Test Learning Program')).toHaveTextContent('Header: Test Learning Program');
     });
   });
 
@@ -585,7 +588,7 @@ describe('PrimeLPItemContainer', () => {
       fireEvent.click(button);
       
       // Section should still be visible as not all nested courses are selected
-      expect(screen.getByText('Section with Nested LP')).toBeTruthy();
+      expect(screen.getByText('Section with Nested LP')).toHaveTextContent('Section with Nested LP');
     });
   });
 
@@ -605,21 +608,23 @@ describe('PrimeLPItemContainer', () => {
           training={trainingWithEnrollment as any}
         />
       );
-      
+
       const button = screen.getByRole('button');
       fireEvent.click(button);
-      
-      // Courses should receive isParentLOEnrolled as true
-      expect(screen.getByTestId('course-item-course1')).toBeTruthy();
+
+      // Courses should receive isParentLOEnrolled as true — both subLOs render
+      expect(screen.getByTestId('course-item-course1')).toHaveTextContent('Course: course1');
+      expect(screen.getByText('Course: course1')).toHaveTextContent('Course: course1');
     });
 
     it('should pass isParentLOEnrolled as false when training has no enrollment', () => {
       render(<PrimeLPItemContainer {...defaultProps} />);
-      
+
       const button = screen.getByRole('button');
       fireEvent.click(button);
-      
-      expect(screen.getByTestId('course-item-course1')).toBeTruthy();
+
+      expect(screen.getByTestId('course-item-course1')).toHaveTextContent('Course: course1');
+      expect(screen.getByText('Course: course1')).toHaveTextContent('Course: course1');
     });
   });
 
@@ -637,12 +642,13 @@ describe('PrimeLPItemContainer', () => {
           parentHasSubLoOrderEnforced={false}
         />
       );
-      
+
       const button = screen.getByRole('button');
       fireEvent.click(button);
-      
-      // Children should receive true for parentHasSubLoOrderEnforced
-      expect(screen.getByTestId('course-item-course1')).toBeTruthy();
+
+      // Children should receive true for parentHasSubLoOrderEnforced — both render
+      expect(screen.getByTestId('course-item-course1')).toHaveTextContent('Course: course1');
+      expect(screen.getByTestId('course-item-course2')).toHaveTextContent('Course: course2');
     });
 
     it('should pass parent subLO order enforcement to children', () => {
@@ -652,11 +658,12 @@ describe('PrimeLPItemContainer', () => {
           parentHasSubLoOrderEnforced={true}
         />
       );
-      
+
       const button = screen.getByRole('button');
       fireEvent.click(button);
-      
-      expect(screen.getByTestId('course-item-course1')).toBeTruthy();
+
+      expect(screen.getByTestId('course-item-course1')).toHaveTextContent('Course: course1');
+      expect(screen.getByTestId('course-item-course2')).toHaveTextContent('Course: course2');
     });
   });
 });

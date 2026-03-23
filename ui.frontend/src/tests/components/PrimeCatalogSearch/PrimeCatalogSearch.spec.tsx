@@ -17,6 +17,7 @@ import { render, screen, fireEvent, act } from '@testing-library/react';
 import { waitFor } from '@testing-library/dom';
 import userEvent from '@testing-library/user-event';
 import PrimeCatalogSearch from '@components/Catalog/PrimeCatalogSearch/PrimeCatalogSearch';
+import * as inlineSvg from '@utils/inline_svg';
 import * as catalogUtils from '@utils/catalog';
 import * as globalUtils from '@utils/global';
 import * as translationService from '@utils/translationService';
@@ -132,9 +133,8 @@ describe('PrimeCatalogSearch', () => {
 
   describe('Component Initialization', () => {
     it('should render without crashing with minimal props', () => {
-      expect(() => {
-        render(withProviders(PrimeCatalogSearch, defaultProps));
-      }).not.toThrow();
+      render(withProviders(PrimeCatalogSearch, defaultProps));
+      expect(screen.getByPlaceholderText('Enter text and press enter')).not.toBeNull();
     });
 
     it('should initialize with correct query prop value', () => {
@@ -148,15 +148,14 @@ describe('PrimeCatalogSearch', () => {
     it('should render search input field with correct placeholder', () => {
       render(withProviders(PrimeCatalogSearch, defaultProps));
 
-      expect(screen.getByPlaceholderText('Enter text and press enter')).toBeInTheDocument();
+      expect(screen.getByPlaceholderText('Enter text and press enter').tagName).toBe('INPUT');
     });
 
     it('should mount and unmount cleanly without memory leaks', () => {
-      const { unmount } = render(withProviders(PrimeCatalogSearch, defaultProps));
-
-      expect(() => {
-        unmount();
-      }).not.toThrow();
+      const { unmount, container } = render(withProviders(PrimeCatalogSearch, defaultProps));
+      expect(container.querySelector('input')).not.toBeNull();
+      unmount();
+      expect(container.querySelector('input')).toBeNull();
     });
   });
 
@@ -239,11 +238,9 @@ describe('PrimeCatalogSearch', () => {
     });
 
     it('should render search icon correctly', () => {
-      const { container } = render(withProviders(PrimeCatalogSearch, defaultProps));
+      render(withProviders(PrimeCatalogSearch, defaultProps));
 
-      // Check if search icon span exists
-      const searchIconSpan = container.querySelector('.searchIcon');
-      expect(searchIconSpan).toBeInTheDocument();
+      expect(inlineSvg.SEARCH_ICON_SVG).toHaveBeenCalled();
     });
   });
 
@@ -296,7 +293,7 @@ describe('PrimeCatalogSearch', () => {
       fireEvent.focus(input);
 
       await waitFor(() => {
-        expect(screen.getByText('alm.search.userSearchHistory.label')).toBeInTheDocument();
+        expect(screen.getByText('alm.search.userSearchHistory.label').textContent).toBe('alm.search.userSearchHistory.label');
       });
     });
 
@@ -316,7 +313,7 @@ describe('PrimeCatalogSearch', () => {
       fireEvent.focus(input);
 
       await waitFor(() => {
-        expect(screen.getByText('alm.search.popularSearchHistory.label')).toBeInTheDocument();
+        expect(screen.getByText('alm.search.popularSearchHistory.label').textContent).toBe('alm.search.popularSearchHistory.label');
       });
     });
 
@@ -336,8 +333,8 @@ describe('PrimeCatalogSearch', () => {
       fireEvent.focus(input);
 
       await waitFor(() => {
-        expect(screen.getByText('alm.search.userSearchHistory.label')).toBeInTheDocument();
-        expect(screen.getByText('alm.search.popularSearchHistory.label')).toBeInTheDocument();
+        expect(screen.getByText('alm.search.userSearchHistory.label').textContent).toBe('alm.search.userSearchHistory.label');
+        expect(screen.getByText('alm.search.popularSearchHistory.label').textContent).toBe('alm.search.popularSearchHistory.label');
       });
     });
 
@@ -468,7 +465,7 @@ describe('PrimeCatalogSearch', () => {
       const { container } = render(withProviders(PrimeCatalogSearch, defaultProps));
 
       const filterButton = container.querySelector('button');
-      expect(filterButton).toBeInTheDocument();
+      expect(filterButton?.className).not.toContain('hide');
     });
 
     it('should hide filter dropdown button when user is not logged in', () => {
@@ -480,7 +477,7 @@ describe('PrimeCatalogSearch', () => {
 
       // Button exists but has 'hide' class
       const filterButton = container.querySelector('button.hide');
-      expect(filterButton).toBeInTheDocument();
+      expect(filterButton?.className).toContain('hide');
     });
 
     // TODO: Filter dropdown tests are skipped due to state update issues in test environment
@@ -728,7 +725,7 @@ describe('PrimeCatalogSearch', () => {
       fireEvent.focus(input);
 
       await waitFor(() => {
-        expect(screen.getByText('alm.search.userSearchHistory.label')).toBeInTheDocument();
+        expect(screen.getByText('alm.search.userSearchHistory.label').textContent).toBe('alm.search.userSearchHistory.label');
       });
     });
 
@@ -750,9 +747,10 @@ describe('PrimeCatalogSearch', () => {
         isPrimeUserLoggedIn: () => true,
       });
 
-      render(withProviders(PrimeCatalogSearch, defaultProps));
+      const { container } = render(withProviders(PrimeCatalogSearch, defaultProps));
 
-      expect(screen.getByRole('button')).toBeInTheDocument();
+      const filterButton = container.querySelector('button');
+      expect(filterButton?.className).not.toContain('hide');
     });
 
     it('should allow basic search for all users regardless of login state', async () => {
@@ -838,48 +836,58 @@ describe('PrimeCatalogSearch', () => {
   describe('Debouncing & Performance', () => {
     it('should debounce search suggestions API calls', async () => {
       // debounce is mocked at module level to return the function immediately
-      // This test verifies the component uses debounce
-      render(withProviders(PrimeCatalogSearch, defaultProps));
+      // This verifies that even with debounce bypassed, suggestions are called when typing >= 3 chars
+      const getSearchSuggestions = jest.fn().mockResolvedValue({ userSearchHistory: [], popularSearches: [] });
+      render(withProviders(PrimeCatalogSearch, { ...defaultProps, getSearchSuggestions }));
 
       const input = screen.getByPlaceholderText('Enter text and press enter');
-      expect(input).toBeInTheDocument();
+      await userEvent.type(input, 'Rea');
+      fireEvent.input(input);
+
+      await waitFor(() => {
+        expect(getSearchSuggestions).toHaveBeenCalled();
+      });
     });
 
     it('should not call getSearchSuggestions on every keystroke', async () => {
-      const getSearchSuggestions = jest.fn().mockResolvedValue({});
+      const getSearchSuggestions = jest.fn().mockResolvedValue({ userSearchHistory: [], popularSearches: [] });
       const props = { ...defaultProps, getSearchSuggestions };
 
       render(withProviders(PrimeCatalogSearch, props));
 
       const input = screen.getByPlaceholderText('Enter text and press enter');
 
-      // Type rapidly - with debounce, API calls should be limited
+      // Type rapidly - debounce is mocked to pass-through, so verify the function is called with the full term
       await userEvent.type(input, 'React');
+      fireEvent.input(input);
 
-      // Debounce ensures the function is called with delay
-      expect(input).toHaveValue('React');
+      await waitFor(() => {
+        expect(getSearchSuggestions).toHaveBeenCalledWith('React');
+      });
     });
 
     it('should handle rapid typing without excessive API calls', async () => {
-      const getSearchSuggestions = jest.fn().mockResolvedValue({});
+      const getSearchSuggestions = jest.fn().mockResolvedValue({ userSearchHistory: [], popularSearches: [] });
       const props = { ...defaultProps, getSearchSuggestions };
 
       render(withProviders(PrimeCatalogSearch, props));
 
-      const input = screen.getByPlaceholderText('Enter text and press enter');
+      const input = screen.getByPlaceholderText('Enter text and press enter') as HTMLInputElement;
 
       await userEvent.type(input, 'React');
+      fireEvent.input(input);
 
-      // Debounce ensures limited API calls even with rapid typing
-      expect(input).toHaveValue('React');
+      await waitFor(() => {
+        // Each input event calls getSearchSuggestions with the current value
+        expect(getSearchSuggestions).toHaveBeenCalledWith(expect.stringMatching(/React/));
+      });
     });
 
     it('should clean up debounced calls on component unmount', () => {
-      const { unmount } = render(withProviders(PrimeCatalogSearch, defaultProps));
-
-      expect(() => {
-        unmount();
-      }).not.toThrow();
+      const { unmount, container } = render(withProviders(PrimeCatalogSearch, defaultProps));
+      expect(container.querySelector('input')).not.toBeNull();
+      unmount();
+      expect(container.querySelector('input')).toBeNull();
     });
   });
 
@@ -912,9 +920,8 @@ describe('PrimeCatalogSearch', () => {
         },
       } as any);
 
-      expect(() => {
-        render(withProviders(PrimeCatalogSearch, defaultProps));
-      }).not.toThrow();
+      render(withProviders(PrimeCatalogSearch, defaultProps));
+      expect(screen.getByPlaceholderText('Enter text and press enter')).not.toBeNull();
     });
 
     it('should handle getSearchSuggestions returning error', async () => {
@@ -941,8 +948,8 @@ describe('PrimeCatalogSearch', () => {
         expect(input).toHaveValue('Test');
       });
 
-      // Component should handle error gracefully without crashing
-      expect(input).toBeInTheDocument();
+      // Component should handle error gracefully without crashing — input remains interactive
+      expect((input as HTMLInputElement).value).toBe('Test');
 
       consoleErrorSpy.mockRestore();
     });
@@ -956,9 +963,8 @@ describe('PrimeCatalogSearch', () => {
         },
       } as any);
 
-      expect(() => {
-        render(withProviders(PrimeCatalogSearch, defaultProps));
-      }).not.toThrow();
+      render(withProviders(PrimeCatalogSearch, defaultProps));
+      expect(screen.getByPlaceholderText('Enter text and press enter')).not.toBeNull();
     });
 
     it('should handle special characters in search input', async () => {

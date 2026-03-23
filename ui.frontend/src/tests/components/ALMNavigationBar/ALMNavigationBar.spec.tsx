@@ -110,22 +110,21 @@ describe('ALMNavigationBar', () => {
     it('should render navigation bar', () => {
       const { container } = renderWithProviders(<ALMNavigationBar {...defaultProps} />);
 
-      expect(container.querySelector('.header')).toBeTruthy();
-      expect(container.querySelector('.navbar')).toBeTruthy();
+      expect(container.querySelector('.header')?.tagName).toBe('DIV');
+      expect(container.querySelector('.navbar')?.tagName).toBe('DIV');
     });
 
     it('should render company logo', () => {
       renderWithProviders(<ALMNavigationBar {...defaultProps} />);
 
       const logo = screen.getByAltText('https://example.com/logo.png');
-      expect(logo).toBeTruthy();
       expect(logo.getAttribute('src')).toBe('https://example.com/logo.png');
     });
 
     it('should render company name', () => {
       renderWithProviders(<ALMNavigationBar {...defaultProps} />);
 
-      expect(screen.getByText('Test Company')).toBeTruthy();
+      expect(screen.getByText('Test Company')).toHaveTextContent('Test Company');
     });
 
     it('should render home button', () => {
@@ -162,13 +161,13 @@ describe('ALMNavigationBar', () => {
       renderWithProviders(<ALMNavigationBar {...defaultProps} />);
 
       const logo = screen.getByAltText('https://example.com/logo.png');
-      expect(logo).toBeTruthy();
+      expect(logo.getAttribute('src')).toBe('https://example.com/logo.png');
     });
 
     it('should show company name when logoStyling contains NAME', () => {
       renderWithProviders(<ALMNavigationBar {...defaultProps} />);
 
-      expect(screen.getByText('Test Company')).toBeTruthy();
+      expect(screen.getByText('Test Company')).toHaveTextContent('Test Company');
     });
 
     it('should hide logo when logoStyling does not contain LOGO', () => {
@@ -233,8 +232,8 @@ describe('ALMNavigationBar', () => {
 
       renderWithProviders(<ALMNavigationBar {...propsWithoutStyling} />);
 
-      expect(screen.getByText('Test Company')).toBeTruthy();
-      expect(screen.getByAltText('https://example.com/logo.png')).toBeTruthy();
+      expect(screen.getByText('Test Company')).toHaveTextContent('Test Company');
+      expect(screen.getByAltText('https://example.com/logo.png').getAttribute('src')).toBe('https://example.com/logo.png');
     });
   });
 
@@ -304,18 +303,18 @@ describe('ALMNavigationBar', () => {
     it('should show mobile menu icon', () => {
       renderWithProviders(<ALMNavigationBar {...defaultProps} />);
 
-      expect(screen.getByTestId('show-menu-icon')).toBeTruthy();
+      expect(screen.getByTestId('show-menu-icon').tagName).toBe('svg');
     });
 
     it('should toggle mobile menu on icon click', () => {
       const { container } = renderWithProviders(<ALMNavigationBar {...defaultProps} />);
 
       const menuIcon = container.querySelector('.mobileMenuIcon');
-      expect(menuIcon).toBeTruthy();
+      expect(menuIcon?.tagName).toBe('DIV');
 
       fireEvent.click(menuIcon!);
 
-      expect(container.querySelector('.mobileMenu')).toBeTruthy();
+      expect(container.querySelector('.mobileMenu')?.tagName).toBe('DIV');
     });
 
     it('should show close icon in mobile menu', () => {
@@ -324,7 +323,7 @@ describe('ALMNavigationBar', () => {
       const menuIcon = container.querySelector('.mobileMenuIcon');
       fireEvent.click(menuIcon!);
 
-      expect(screen.getByTestId('close-icon')).toBeTruthy();
+      expect(screen.getByTestId('close-icon').tagName).toBe('svg');
     });
 
     it('should close mobile menu on close button click', () => {
@@ -333,7 +332,7 @@ describe('ALMNavigationBar', () => {
       const menuIcon = container.querySelector('.mobileMenuIcon');
       fireEvent.click(menuIcon!);
 
-      expect(container.querySelector('.mobileMenu')).toBeTruthy();
+      expect(container.querySelector('.mobileMenu')?.tagName).toBe('DIV');
 
       const closeButton = container.querySelector('.closeMenuButton');
       fireEvent.click(closeButton!);
@@ -378,73 +377,73 @@ describe('ALMNavigationBar', () => {
     it('should apply header class', () => {
       const { container } = renderWithProviders(<ALMNavigationBar {...defaultProps} />);
 
-      expect(container.querySelector('.header')).toBeTruthy();
+      expect(container.querySelector('.header')?.tagName).toBe('DIV');
     });
 
     it('should apply navbarFixed class', () => {
       const { container } = renderWithProviders(<ALMNavigationBar {...defaultProps} />);
 
-      expect(container.querySelector('.navbarFixed')).toBeTruthy();
+      expect(container.querySelector('.navbarFixed')?.tagName).toBe('DIV');
     });
 
     it('should apply navbar class', () => {
       const { container } = renderWithProviders(<ALMNavigationBar {...defaultProps} />);
 
-      expect(container.querySelector('.navbar')).toBeTruthy();
+      expect(container.querySelector('.navbar')?.tagName).toBe('DIV');
     });
 
     it('should apply companyLogo class', () => {
       const { container } = renderWithProviders(<ALMNavigationBar {...defaultProps} />);
 
-      expect(container.querySelector('.companyLogo')).toBeTruthy();
+      expect(container.querySelector('.companyLogo')?.tagName).toBe('IMG');
     });
 
     it('should apply companyName class', () => {
       const { container } = renderWithProviders(<ALMNavigationBar {...defaultProps} />);
 
-      expect(container.querySelector('.companyName')).toBeTruthy();
+      expect(container.querySelector('.companyName')?.textContent).toBe('Test Company');
     });
 
     it('should apply headerMenu class', () => {
       const { container } = renderWithProviders(<ALMNavigationBar {...defaultProps} />);
 
-      expect(container.querySelector('.headerMenu')).toBeTruthy();
+      expect(container.querySelector('.headerMenu')?.tagName).toBe('UL');
     });
 
     it('should apply homeButton class', () => {
       const { container } = renderWithProviders(<ALMNavigationBar {...defaultProps} />);
 
-      expect(container.querySelector('.homeButton')).toBeTruthy();
+      expect(container.querySelector('.homeButton')?.tagName).toBe('A');
     });
 
     it('should apply catalogButton class', () => {
       const { container } = renderWithProviders(<ALMNavigationBar {...defaultProps} />);
 
-      expect(container.querySelector('.catalogButton')).toBeTruthy();
+      expect(container.querySelector('.catalogButton')?.tagName).toBe('A');
     });
 
     it('should apply actionMenu class', () => {
       const { container } = renderWithProviders(<ALMNavigationBar {...defaultProps} />);
 
-      expect(container.querySelector('.actionMenu')).toBeTruthy();
+      expect(container.querySelector('.actionMenu')?.tagName).toBe('DIV');
     });
 
     it('should apply signUpButton class', () => {
       const { container } = renderWithProviders(<ALMNavigationBar {...defaultProps} />);
 
-      expect(container.querySelector('.signUpButton')).toBeTruthy();
+      expect(container.querySelector('.signUpButton')?.getAttribute('href')).toBe('https://example.com/signup');
     });
 
     it('should apply signInButton class', () => {
       const { container } = renderWithProviders(<ALMNavigationBar {...defaultProps} />);
 
-      expect(container.querySelector('.signInButton')).toBeTruthy();
+      expect(container.querySelector('.signInButton')?.getAttribute('href')).toBe('https://example.com/signin');
     });
 
     it('should apply mobileMenuIcon class', () => {
       const { container } = renderWithProviders(<ALMNavigationBar {...defaultProps} />);
 
-      expect(container.querySelector('.mobileMenuIcon')).toBeTruthy();
+      expect(container.querySelector('.mobileMenuIcon')?.tagName).toBe('DIV');
     });
   });
 
@@ -509,7 +508,7 @@ describe('ALMNavigationBar', () => {
       const { container } = renderWithProviders(<ALMNavigationBar {...propsWithoutAttributes} />);
 
       // Component should still render even with empty attributes
-      expect(container.querySelector('.navbar')).toBeTruthy();
+      expect(container.querySelector('.navbar')?.tagName).toBe('DIV');
     });
   });
 

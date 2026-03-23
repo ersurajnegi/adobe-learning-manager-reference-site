@@ -88,23 +88,23 @@ describe('PrimeCommunityAddPost', () => {
   describe('Basic Rendering', () => {
     it('should render the component', () => {
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should render desktop add post button', () => {
       renderComponent();
-      expect(screen.getByTestId('desktop-button')).toBeTruthy();
+      expect(screen.getByTestId('desktop-button')).toHaveTextContent('Desktop Add Post');
     });
 
     it('should render mobile add post button', () => {
       renderComponent();
-      expect(screen.getByTestId('mobile-button')).toBeTruthy();
+      expect(screen.getByTestId('mobile-button')).toHaveTextContent('Mobile Add Post');
     });
 
     it('should render both desktop and mobile buttons', () => {
       renderComponent();
-      expect(screen.getByText('Desktop Add Post')).toBeTruthy();
-      expect(screen.getByText('Mobile Add Post')).toBeTruthy();
+      expect(screen.getByText('Desktop Add Post')).toHaveTextContent('Desktop Add Post');
+      expect(screen.getByText('Mobile Add Post')).toHaveTextContent('Mobile Add Post');
     });
   });
 
@@ -182,7 +182,7 @@ describe('PrimeCommunityAddPost', () => {
       fireEvent.click(button);
 
       const result = await mockAddPost.mock.results[0].value;
-      expect(result).toBeTruthy();
+      expect(result).toEqual({ id: 'new-post', status: 'success' });
       expect(mockAddPost).toHaveBeenCalled();
     });
   });
@@ -392,14 +392,12 @@ describe('PrimeCommunityAddPost', () => {
   describe('Mobile vs Desktop Rendering', () => {
     it('should render mobile button with inMobileView prop', () => {
       renderComponent();
-      const mobileButton = screen.getByTestId('mobile-button');
-      expect(mobileButton).toBeTruthy();
+      expect(screen.getByTestId('mobile-button')).toHaveTextContent('Mobile Add Post');
     });
 
     it('should render desktop button without inMobileView prop', () => {
       renderComponent();
-      const desktopButton = screen.getByTestId('desktop-button');
-      expect(desktopButton).toBeTruthy();
+      expect(screen.getByTestId('desktop-button')).toHaveTextContent('Desktop Add Post');
     });
 
     it('should have different CSS classes for mobile and desktop', () => {
@@ -408,8 +406,8 @@ describe('PrimeCommunityAddPost', () => {
       const desktopSection = container.querySelector('.primeAddPostButtonDiv');
       const mobileSection = container.querySelector('.primeAddPostButtonMobile');
 
-      expect(desktopSection).toBeTruthy();
-      expect(mobileSection).toBeTruthy();
+      expect(desktopSection).not.toBeNull();
+      expect(mobileSection).not.toBeNull();
     });
   });
 

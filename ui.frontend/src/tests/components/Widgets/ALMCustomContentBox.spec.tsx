@@ -92,20 +92,10 @@ describe('ALMCustomContentBox', () => {
   };
 
   describe('Basic Rendering', () => {
-    it('should render the component', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
-    });
-
-    it('should render as section element', () => {
+    it('should render as section element with widget id', () => {
       const { container } = renderComponent();
       const section = container.querySelector('section');
-      expect(section).toBeTruthy();
-    });
-
-    it('should have widget id', () => {
-      const { container } = renderComponent();
-      const section = container.querySelector('section');
+      expect(section).toBeInTheDocument();
       expect(section?.id).toBe('widget-1');
     });
 
@@ -116,20 +106,17 @@ describe('ALMCustomContentBox', () => {
 
     it('should display title', () => {
       renderComponent();
-      const title = screen.queryByText('Welcome to Learning');
-      expect(title).toBeTruthy();
+      expect(screen.getByText('Welcome to Learning').textContent).toBe('Welcome to Learning');
     });
 
     it('should display description', () => {
       renderComponent();
-      const description = screen.queryByText('Start your learning journey today');
-      expect(description).toBeTruthy();
+      expect(screen.getByText('Start your learning journey today').textContent).toBe('Start your learning journey today');
     });
 
     it('should display action text', () => {
       renderComponent();
-      const actionText = screen.queryByText('Get Started');
-      expect(actionText).toBeTruthy();
+      expect(screen.getByText('Get Started').textContent).toBe('Get Started');
     });
   });
 
@@ -183,7 +170,7 @@ describe('ALMCustomContentBox', () => {
       const { container } = renderComponent();
       const img = container.querySelector('img');
 
-      expect(img).toBeTruthy();
+      expect(img).toBeInTheDocument();
       expect(img?.src).toBe('https://example.com/background.jpg');
     });
 
@@ -237,7 +224,7 @@ describe('ALMCustomContentBox', () => {
       const { container } = renderComponent({ widget: widgetWithGradient });
       const gradient = container.querySelector('[class*="gradient"]');
 
-      expect(gradient).toBeTruthy();
+      expect(gradient?.className).toMatch(/gradient/);
     });
 
     it('should not render gradient when showGradient is false', () => {
@@ -450,7 +437,7 @@ describe('ALMCustomContentBox', () => {
       });
 
       renderComponent();
-      expect(screen.getByTestId('inspect-mode')).toBeTruthy();
+      expect(screen.getByTestId('inspect-mode').getAttribute('data-testid')).toBe('inspect-mode');
     });
 
     it('should not render inspect mode when not hovered', () => {
@@ -504,12 +491,14 @@ describe('ALMCustomContentBox', () => {
         assets: {},
       });
 
-      expect(container).toBeTruthy();
+      // Section element renders even with empty attributes
+      expect(container.querySelector('section')?.tagName).toBe('SECTION');
     });
 
     it('should handle undefined assets', () => {
       const { container } = renderComponent({ assets: undefined });
-      expect(container).toBeTruthy();
+      // No background image when assets are undefined
+      expect(container.querySelector('img')).not.toBeInTheDocument();
     });
 
     it('should handle very long text content', () => {
@@ -517,7 +506,7 @@ describe('ALMCustomContentBox', () => {
       renderComponent({ widget: widgetLong });
 
       const longText = 'A'.repeat(200);
-      expect(screen.getByText(longText)).toBeTruthy();
+      expect(screen.getByText(longText).textContent).toBe(longText);
     });
 
     it('should handle extreme height values', () => {

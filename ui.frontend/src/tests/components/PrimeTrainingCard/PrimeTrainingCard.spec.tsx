@@ -11,6 +11,7 @@ governing permissions and limitations under the License.
 */
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import PrimeTrainingCard from '@components/Catalog/PrimeTrainingCard/PrimeTrainingCard';
 import '@testing-library/jest-dom/extend-expect';
 import { Provider as ReduxProvider } from 'react-redux';
@@ -230,6 +231,23 @@ describe('PrimeTrainingCard', () => {
     jest.clearAllMocks();
     jest.spyOn(store, 'getState').mockReturnValue({} as any);
 
+    // Restore GetTranslation mock implementation (resetMocks: true clears it)
+    const { GetTranslation } = require('@utils/translationService');
+    GetTranslation.mockImplementation((key: string) => {
+      const translations: Record<string, string> = {
+        'alm.text.description': 'Description',
+        'alm.jobaid.view': 'View',
+        'alm.text.download': 'Download',
+        'alm.catalog.card.skills.label': 'Skills',
+        'alm.training.course': 'Course',
+        'alm.training.learningProgram': 'Learning Program',
+        'alm.training.jobAid': 'Job Aid',
+        'alm.text.format.self.paced': 'Self Paced',
+        'alm.label.view': 'View {name}',
+      };
+      return translations[key] || key;
+    });
+
     // Reset hook mocks
     mockUseTrainingCard = require('@hooks/catalog/useTrainingCard').useTrainingCard;
     mockUseTrainingCard.mockReturnValue({
@@ -267,62 +285,52 @@ describe('PrimeTrainingCard', () => {
   });
 
   describe('Basic Rendering', () => {
-    it('should render without crashing', () => {
-      expect(() => {
-        renderWithProviders(<PrimeTrainingCard {...defaultProps} />);
-      }).not.toThrow();
-    });
-
-    it('should render as a list item', async () => {
+    it('should render as a list item with training name', async () => {
       const { container } = renderWithProviders(<PrimeTrainingCard {...defaultProps} />);
       const name = await screen.findByText('Test Training');
-      expect(name).toBeInTheDocument();
+      expect(name).toHaveTextContent('Test Training');
 
       const listItem = container.querySelector('li');
-      expect(listItem).toBeInTheDocument();
+      expect(listItem!.tagName).toBe('LI');
     });
 
     it('should display training name', async () => {
       renderWithProviders(<PrimeTrainingCard {...defaultProps} />);
       const name = await screen.findByText('Test Training');
-      expect(name).toBeInTheDocument();
+      expect(name).toHaveTextContent('Test Training');
     });
 
     it('should display training description', async () => {
       renderWithProviders(<PrimeTrainingCard {...defaultProps} />);
       const description = await screen.findByText('Test Description');
-      expect(description).toBeInTheDocument();
+      expect(description).toHaveTextContent('Test Description');
     });
 
-    it('should display training type', async () => {
-      const { container } = renderWithProviders(<PrimeTrainingCard {...defaultProps} />);
+    it('should display training type label', async () => {
+      renderWithProviders(<PrimeTrainingCard {...defaultProps} />);
       await screen.findByText('Test Training');
-
-      // Check that training type class exists
-      const trainingType = container.querySelector('[class*="trainingType"]');
-      expect(trainingType).toBeInTheDocument();
+      // Course type label is rendered via GetTranslation('alm.training.course', true) => 'Course'
+      const typeEl = screen.getByText('Course');
+      expect(typeEl).toHaveTextContent('Course');
     });
 
     it('should display format label', async () => {
-      const { container } = renderWithProviders(<PrimeTrainingCard {...defaultProps} />);
+      renderWithProviders(<PrimeTrainingCard {...defaultProps} />);
       await screen.findByText('Test Training');
-
-      // Check that format class exists
-      const format = container.querySelector('[class*="format"]');
-      expect(format).toBeInTheDocument();
+      // format 'self-paced' maps to GetTranslation('alm.text.format.self.paced', true) => 'Self Paced'
+      const formatEl = screen.getByText('Self Paced');
+      expect(formatEl).toHaveTextContent('Self Paced');
     });
   });
 
   describe('Skills Display', () => {
-    it('should display skills label and value', async () => {
-      const { container } = renderWithProviders(<PrimeTrainingCard {...defaultProps} />);
+    it('should display skills value', async () => {
+      renderWithProviders(<PrimeTrainingCard {...defaultProps} />);
       await screen.findByText('Test Training');
-
-      // Check for skills value in the component
-      const skillsElement = container.querySelector(
-        '[class*="skillsValue"], [class*="extraLabel"]'
-      );
-      expect(skillsElement).toBeInTheDocument();
+      // skillNames 'React, TypeScript' appears in extraLabel and showOnHover sections
+      const skillsElements = screen.getAllByText('React, TypeScript');
+      expect(skillsElements.length).toBeGreaterThan(0);
+      expect(skillsElements[0]).toHaveTextContent('React, TypeScript');
     });
 
     it('should display send icon with skills', async () => {
@@ -330,7 +338,7 @@ describe('PrimeTrainingCard', () => {
       await screen.findByText('Test Training');
 
       const sendIcon = screen.getByTestId('send-icon');
-      expect(sendIcon).toBeInTheDocument();
+      expect(sendIcon).toHaveTextContent('→');
     });
   });
 
@@ -357,7 +365,7 @@ describe('PrimeTrainingCard', () => {
 
   describe('Rating Display', () => {
     it('should display star rating when available', async () => {
-      const { container } = renderWithProviders(<PrimeTrainingCard {...defaultProps} />);
+      renderWithProviders(<PrimeTrainingCard {...defaultProps} />);
       await screen.findByText('Test Training');
 
       // Rating may not be immediately visible, check if useCanShowRating was called
@@ -377,7 +385,7 @@ describe('PrimeTrainingCard', () => {
   });
 
   describe('Enrollment State', () => {
-    it('should display progress bar for enrolled training', async () => {
+    it('should display progress percent for enrolled training', async () => {
       mockUseTrainingCard.mockReturnValue({
         format: 'self-paced',
         type: 'course',
@@ -394,7 +402,7 @@ describe('PrimeTrainingCard', () => {
       renderWithProviders(<PrimeTrainingCard {...props} />);
       await screen.findByText('Test Training');
 
-      expect(screen.getByText('50% complete')).toBeInTheDocument();
+      expect(screen.getByText('50% complete')).toHaveTextContent('50% complete');
     });
 
     it('should display "Complete" label for passed training', async () => {
@@ -422,7 +430,7 @@ describe('PrimeTrainingCard', () => {
       renderWithProviders(<PrimeTrainingCard {...props} />);
       await screen.findByText('Test Training');
 
-      expect(screen.getByText('Complete')).toBeInTheDocument();
+      expect(screen.getByText('Complete')).toHaveTextContent('Complete');
     });
 
     it('should display due date for enrolled training', async () => {
@@ -442,7 +450,7 @@ describe('PrimeTrainingCard', () => {
       renderWithProviders(<PrimeTrainingCard {...props} />);
       await screen.findByText('Test Training');
 
-      expect(screen.getByText(/Due:/)).toBeInTheDocument();
+      expect(screen.getByText(/Due:/)).toHaveTextContent(/Due:/);
     });
   });
 
@@ -462,14 +470,16 @@ describe('PrimeTrainingCard', () => {
     });
 
     it('should display "View" option for job aids', async () => {
-      const { container } = renderWithProviders(
+      renderWithProviders(
         <PrimeTrainingCard {...defaultProps} training={mockJobAidTraining as any} />
       );
       await screen.findByText('Quick Reference Guide');
 
-      // Check for job aid action container
-      const jobAidAction = container.querySelector('[class*="jobAidAction"]');
-      expect(jobAidAction).toBeInTheDocument();
+      // GetTranslation('alm.jobaid.view', true) => 'View' (exact match, not substring)
+      const viewEl = screen.getByText((content, element) => {
+        return element?.tagName !== 'BODY' && content === 'View';
+      });
+      expect(viewEl).toHaveTextContent('View');
     });
 
     it('should display "Add to My Learning" for non-enrolled job aids', async () => {
@@ -477,7 +487,7 @@ describe('PrimeTrainingCard', () => {
       renderWithProviders(<PrimeTrainingCard {...props} />);
       await screen.findByText('Quick Reference Guide');
 
-      expect(screen.getByText('Add to My Learning')).toBeInTheDocument();
+      expect(screen.getByText('Add to My Learning')).toHaveTextContent('Add to My Learning');
     });
 
     it('should display "Remove from My Learning" for enrolled job aids', async () => {
@@ -494,7 +504,9 @@ describe('PrimeTrainingCard', () => {
       renderWithProviders(<PrimeTrainingCard {...props} />);
       await screen.findByText('Quick Reference Guide');
 
-      expect(screen.getByText('Remove from My Learning')).toBeInTheDocument();
+      expect(screen.getByText('Remove from My Learning')).toHaveTextContent(
+        'Remove from My Learning'
+      );
     });
 
     it('should call enroll when "Add to My Learning" is clicked', async () => {
@@ -503,7 +515,7 @@ describe('PrimeTrainingCard', () => {
       await screen.findByText('Quick Reference Guide');
 
       const addButton = screen.getByText('Add to My Learning');
-      fireEvent.click(addButton);
+      userEvent.click(addButton);
 
       expect(mockEnroll).toHaveBeenCalled();
     });
@@ -523,7 +535,7 @@ describe('PrimeTrainingCard', () => {
       await screen.findByText('Quick Reference Guide');
 
       const removeButton = screen.getByText('Remove from My Learning');
-      fireEvent.click(removeButton);
+      userEvent.click(removeButton);
 
       expect(mockUnenroll).toHaveBeenCalled();
     });
@@ -558,7 +570,7 @@ describe('PrimeTrainingCard', () => {
       await screen.findByText('Test Training');
 
       const card = container.querySelector('[role="link"]');
-      fireEvent.click(card!);
+      userEvent.click(card!);
 
       expect(mockCardClickHandler).toHaveBeenCalled();
     });
@@ -568,26 +580,25 @@ describe('PrimeTrainingCard', () => {
   });
 
   describe('Hover State', () => {
-    it('should apply hover class on mouse enter', async () => {
+    it('should toggle hover state without crashing on mouse enter', async () => {
       const { container } = renderWithProviders(<PrimeTrainingCard {...defaultProps} />);
       await screen.findByText('Test Training');
 
-      const descriptionContainer = container.querySelector('[class*="descriptionContainer"]');
-      fireEvent.mouseEnter(descriptionContainer!);
+      const card = container.querySelector('[role="link"]')!;
+      fireEvent.mouseEnter(card);
 
-      // The hover state is managed internally, just verify it doesn't crash
-      expect(descriptionContainer).toBeInTheDocument();
+      // After hover the card's aria-label should still be present
+      expect(card).toHaveAttribute('role', 'link');
     });
 
-    it('should remove hover class on mouse leave', async () => {
+    it('should remove hover state without crashing on mouse leave', async () => {
       const { container } = renderWithProviders(<PrimeTrainingCard {...defaultProps} />);
       await screen.findByText('Test Training');
 
-      const card = container.querySelector('[class*="card"]');
-      fireEvent.mouseLeave(card!);
+      const card = container.querySelector('[role="link"]')!;
+      fireEvent.mouseLeave(card);
 
-      // The hover state is managed internally, just verify it doesn't crash
-      expect(card).toBeInTheDocument();
+      expect(card).toHaveAttribute('role', 'link');
     });
   });
 
@@ -597,7 +608,7 @@ describe('PrimeTrainingCard', () => {
       await screen.findByText('Test Training');
 
       const card = container.querySelector('[role="link"]');
-      expect(card).toBeInTheDocument();
+      expect(card).toHaveAttribute('role', 'link');
     });
 
     it('should have tabIndex on card for keyboard navigation', async () => {
@@ -608,18 +619,17 @@ describe('PrimeTrainingCard', () => {
       expect(card).toHaveAttribute('tabIndex', '0');
     });
 
-    it('should have aria-label on description', async () => {
+    it('should have aria-label on the card element', async () => {
       const { container } = renderWithProviders(<PrimeTrainingCard {...defaultProps} />);
       await screen.findByText('Test Training');
 
-      // Check that description element exists
-      const description = container.querySelector('[class*="description"]');
-      expect(description).toBeInTheDocument();
+      const card = container.querySelector('[role="link"]');
+      expect(card).toHaveAttribute('aria-label');
     });
   });
 
   describe('Edge Cases', () => {
-    it('should handle training without description', async () => {
+    it('should handle training without description and still render name', async () => {
       mockUseTrainingCard.mockReturnValue({
         format: 'self-paced',
         type: 'course',
@@ -632,12 +642,12 @@ describe('PrimeTrainingCard', () => {
         cardClickHandler: mockCardClickHandler,
       });
 
-      expect(() => {
-        renderWithProviders(<PrimeTrainingCard {...defaultProps} />);
-      }).not.toThrow();
+      renderWithProviders(<PrimeTrainingCard {...defaultProps} />);
+      const name = await screen.findByText('Test Training');
+      expect(name).toHaveTextContent('Test Training');
     });
 
-    it('should handle training without skills', async () => {
+    it('should handle training without skills and still render name', async () => {
       mockUseTrainingCard.mockReturnValue({
         format: 'self-paced',
         type: 'course',
@@ -650,36 +660,36 @@ describe('PrimeTrainingCard', () => {
         cardClickHandler: mockCardClickHandler,
       });
 
-      expect(() => {
-        renderWithProviders(<PrimeTrainingCard {...defaultProps} />);
-      }).not.toThrow();
+      renderWithProviders(<PrimeTrainingCard {...defaultProps} />);
+      const name = await screen.findByText('Test Training');
+      expect(name).toHaveTextContent('Test Training');
     });
 
-    it('should handle training without price', async () => {
+    it('should handle training without price and still render name', async () => {
       const trainingWithoutPrice = { ...mockTraining, price: '' };
       const props = { ...defaultProps, training: trainingWithoutPrice as any };
 
-      expect(() => {
-        renderWithProviders(<PrimeTrainingCard {...props} />);
-      }).not.toThrow();
+      renderWithProviders(<PrimeTrainingCard {...props} />);
+      const name = await screen.findByText('Test Training');
+      expect(name).toHaveTextContent('Test Training');
     });
 
-    it('should handle training without rating', async () => {
+    it('should handle training without rating and still render name', async () => {
       const trainingWithoutRating = { ...mockTraining, rating: undefined };
       const props = { ...defaultProps, training: trainingWithoutRating as any };
 
-      expect(() => {
-        renderWithProviders(<PrimeTrainingCard {...props} />);
-      }).not.toThrow();
+      renderWithProviders(<PrimeTrainingCard {...props} />);
+      const name = await screen.findByText('Test Training');
+      expect(name).toHaveTextContent('Test Training');
     });
 
     it('should mount and unmount cleanly', async () => {
       const { unmount } = renderWithProviders(<PrimeTrainingCard {...defaultProps} />);
       await screen.findByText('Test Training');
 
-      expect(() => {
-        unmount();
-      }).not.toThrow();
+      unmount();
+
+      expect(screen.queryByText('Test Training')).not.toBeInTheDocument();
     });
   });
 });

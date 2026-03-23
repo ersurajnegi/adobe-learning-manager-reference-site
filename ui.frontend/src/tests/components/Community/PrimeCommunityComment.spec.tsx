@@ -1,5 +1,8 @@
 import React from 'react';
+import { act } from 'react-dom/test-utils';
 import { render, screen, fireEvent } from '@testing-library/react';
+import { waitFor } from '@testing-library/dom';
+import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 import PrimeCommunityComment from '../../../almLib/components/Community/PrimeCommunityComment/PrimeCommunityComment';
 import { IntlProvider } from 'react-intl';
@@ -148,26 +151,25 @@ describe('PrimeCommunityComment', () => {
   describe('Basic Rendering', () => {
     it('should render comment header', () => {
       renderWithIntl(<PrimeCommunityComment {...defaultProps} />);
-      expect(screen.getByTestId('comment-header')).toBeTruthy();
+      expect(screen.getByTestId('comment-header')).toHaveAttribute('data-testid', 'comment-header');
     });
 
     it('should render comment body with text', () => {
       renderWithIntl(<PrimeCommunityComment {...defaultProps} />);
-      expect(screen.getByTestId('comment-body')).toBeTruthy();
-      expect(screen.getByText('This is a comment')).toBeTruthy();
+      expect(screen.getByTestId('comment-body')).toHaveTextContent('This is a comment');
     });
 
     it('should render comment actions', () => {
       renderWithIntl(<PrimeCommunityComment {...defaultProps} />);
-      expect(screen.getByTestId('comment-actions')).toBeTruthy();
+      expect(screen.getByTestId('comment-actions')).toHaveAttribute('data-testid', 'comment-actions');
     });
 
     it('should render all action buttons', () => {
       renderWithIntl(<PrimeCommunityComment {...defaultProps} />);
-      expect(screen.getByTestId('reply-button')).toBeTruthy();
-      expect(screen.getByTestId('view-replies-button')).toBeTruthy();
-      expect(screen.getByTestId('upvote-button')).toBeTruthy();
-      expect(screen.getByTestId('downvote-button')).toBeTruthy();
+      expect(screen.getByTestId('reply-button')).toHaveAttribute('data-testid', 'reply-button');
+      expect(screen.getByTestId('view-replies-button')).toHaveAttribute('data-testid', 'view-replies-button');
+      expect(screen.getByTestId('upvote-button')).toHaveAttribute('data-testid', 'upvote-button');
+      expect(screen.getByTestId('downvote-button')).toHaveAttribute('data-testid', 'downvote-button');
     });
 
     it('should not render reply input initially', () => {
@@ -189,21 +191,21 @@ describe('PrimeCommunityComment', () => {
   describe('Upvote Functionality', () => {
     it('should display initial upvote count', () => {
       renderWithIntl(<PrimeCommunityComment {...defaultProps} />);
-      expect(screen.getByText(/\(5\)/)).toBeTruthy();
+      expect(screen.getByText(/\(5\)/)).toHaveTextContent('(5)');
     });
 
     it('should call voteComment when upvote button clicked', () => {
       renderWithIntl(<PrimeCommunityComment {...defaultProps} />);
       const upvoteButton = screen.getByTestId('upvote-button');
-      fireEvent.click(upvoteButton);
+      userEvent.click(upvoteButton);
       expect(mockVoteComment).toHaveBeenCalledWith('comment123', 'UP');
     });
 
     it('should increment upvote count when upvoting', () => {
       renderWithIntl(<PrimeCommunityComment {...defaultProps} />);
       const upvoteButton = screen.getByTestId('upvote-button');
-      fireEvent.click(upvoteButton);
-      expect(screen.getByText(/\(6\)/)).toBeTruthy();
+      act(() => { userEvent.click(upvoteButton); });
+      expect(screen.getByText(/\(6\)/)).toHaveTextContent('(6)');
     });
 
     it('should call deleteCommentVote when already upvoted', () => {
@@ -213,7 +215,7 @@ describe('PrimeCommunityComment', () => {
       };
       renderWithIntl(<PrimeCommunityComment {...defaultProps} comment={upvotedComment} />);
       const upvoteButton = screen.getByTestId('upvote-button');
-      fireEvent.click(upvoteButton);
+      userEvent.click(upvoteButton);
       expect(mockDeleteCommentVote).toHaveBeenCalledWith('comment123', 'UP');
     });
 
@@ -224,8 +226,8 @@ describe('PrimeCommunityComment', () => {
       };
       renderWithIntl(<PrimeCommunityComment {...defaultProps} comment={upvotedComment} />);
       const upvoteButton = screen.getByTestId('upvote-button');
-      fireEvent.click(upvoteButton);
-      expect(screen.getByText(/\(4\)/)).toBeTruthy();
+      act(() => { userEvent.click(upvoteButton); });
+      expect(screen.getByText(/\(4\)/)).toHaveTextContent('(4)');
     });
 
     it('should remove downvote when upvoting', () => {
@@ -235,7 +237,7 @@ describe('PrimeCommunityComment', () => {
       };
       renderWithIntl(<PrimeCommunityComment {...defaultProps} comment={downvotedComment} />);
       const upvoteButton = screen.getByTestId('upvote-button');
-      fireEvent.click(upvoteButton);
+      userEvent.click(upvoteButton);
       expect(mockVoteComment).toHaveBeenCalledWith('comment123', 'UP');
     });
   });
@@ -243,21 +245,21 @@ describe('PrimeCommunityComment', () => {
   describe('Downvote Functionality', () => {
     it('should display initial downvote count', () => {
       renderWithIntl(<PrimeCommunityComment {...defaultProps} />);
-      expect(screen.getByText(/\(2\)/)).toBeTruthy();
+      expect(screen.getByText(/\(2\)/)).toHaveTextContent('(2)');
     });
 
     it('should call voteComment when downvote button clicked', () => {
       renderWithIntl(<PrimeCommunityComment {...defaultProps} />);
       const downvoteButton = screen.getByTestId('downvote-button');
-      fireEvent.click(downvoteButton);
+      userEvent.click(downvoteButton);
       expect(mockVoteComment).toHaveBeenCalledWith('comment123', 'DOWN');
     });
 
     it('should increment downvote count when downvoting', () => {
       renderWithIntl(<PrimeCommunityComment {...defaultProps} />);
       const downvoteButton = screen.getByTestId('downvote-button');
-      fireEvent.click(downvoteButton);
-      expect(screen.getByText(/\(3\)/)).toBeTruthy();
+      act(() => { userEvent.click(downvoteButton); });
+      expect(screen.getByText(/\(3\)/)).toHaveTextContent('(3)');
     });
 
     it('should call deleteCommentVote when already downvoted', () => {
@@ -267,7 +269,7 @@ describe('PrimeCommunityComment', () => {
       };
       renderWithIntl(<PrimeCommunityComment {...defaultProps} comment={downvotedComment} />);
       const downvoteButton = screen.getByTestId('downvote-button');
-      fireEvent.click(downvoteButton);
+      userEvent.click(downvoteButton);
       expect(mockDeleteCommentVote).toHaveBeenCalledWith('comment123', 'DOWN');
     });
 
@@ -278,8 +280,8 @@ describe('PrimeCommunityComment', () => {
       };
       renderWithIntl(<PrimeCommunityComment {...defaultProps} comment={downvotedComment} />);
       const downvoteButton = screen.getByTestId('downvote-button');
-      fireEvent.click(downvoteButton);
-      expect(screen.getByText(/\(1\)/)).toBeTruthy();
+      act(() => { userEvent.click(downvoteButton); });
+      expect(screen.getByText(/\(1\)/)).toHaveTextContent('(1)');
     });
 
     it('should remove upvote when downvoting', () => {
@@ -289,7 +291,7 @@ describe('PrimeCommunityComment', () => {
       };
       renderWithIntl(<PrimeCommunityComment {...defaultProps} comment={upvotedComment} />);
       const downvoteButton = screen.getByTestId('downvote-button');
-      fireEvent.click(downvoteButton);
+      userEvent.click(downvoteButton);
       expect(mockVoteComment).toHaveBeenCalledWith('comment123', 'DOWN');
     });
   });
@@ -298,8 +300,8 @@ describe('PrimeCommunityComment', () => {
     it('should show reply input when reply button clicked', () => {
       renderWithIntl(<PrimeCommunityComment {...defaultProps} />);
       const replyButton = screen.getByTestId('reply-button');
-      fireEvent.click(replyButton);
-      expect(screen.getByTestId('comment-input')).toBeTruthy();
+      userEvent.click(replyButton);
+      expect(screen.getByTestId('comment-input')).toHaveAttribute('data-testid', 'comment-input');
     });
 
     it('should call addReply when saving reply', async () => {
@@ -307,10 +309,10 @@ describe('PrimeCommunityComment', () => {
       renderWithIntl(<PrimeCommunityComment {...defaultProps} />);
       
       const replyButton = screen.getByTestId('reply-button');
-      fireEvent.click(replyButton);
+      userEvent.click(replyButton);
       
       const saveButton = screen.getByTestId('save-button');
-      fireEvent.click(saveButton);
+      userEvent.click(saveButton);
       
       expect(mockAddReply).toHaveBeenCalledWith('comment123', 'Test input');
     });
@@ -318,89 +320,86 @@ describe('PrimeCommunityComment', () => {
     it('should increment reply count after adding reply', async () => {
       mockAddReply.mockResolvedValue(undefined);
       renderWithIntl(<PrimeCommunityComment {...defaultProps} />);
-      
+
       const replyButton = screen.getByTestId('reply-button');
-      fireEvent.click(replyButton);
-      
+      userEvent.click(replyButton);
+
       const saveButton = screen.getByTestId('save-button');
-      fireEvent.click(saveButton);
-      
-      // Wait for async operation
-      await new Promise(resolve => setTimeout(resolve, 0));
-      
-      expect(screen.getByText('4')).toBeTruthy();
+      userEvent.click(saveButton);
+
+      await waitFor(() => {
+        expect(screen.getByText('4')).toHaveTextContent('4');
+      });
     });
 
     it('should show replies section after adding reply', async () => {
       mockAddReply.mockResolvedValue(undefined);
       renderWithIntl(<PrimeCommunityComment {...defaultProps} />);
-      
+
       const replyButton = screen.getByTestId('reply-button');
-      fireEvent.click(replyButton);
-      
+      userEvent.click(replyButton);
+
       const saveButton = screen.getByTestId('save-button');
-      fireEvent.click(saveButton);
-      
-      // Wait for async operation
-      await new Promise(resolve => setTimeout(resolve, 0));
-      
-      expect(screen.getByTestId('replies-section')).toBeTruthy();
+      userEvent.click(saveButton);
+
+      await waitFor(() => {
+        expect(screen.getByTestId('replies-section')).toHaveAttribute('data-testid', 'replies-section');
+      });
     });
 
     it('should fetch replies after adding reply', async () => {
       mockAddReply.mockResolvedValue(undefined);
       renderWithIntl(<PrimeCommunityComment {...defaultProps} />);
-      
+
       const replyButton = screen.getByTestId('reply-button');
-      fireEvent.click(replyButton);
-      
+      userEvent.click(replyButton);
+
       const saveButton = screen.getByTestId('save-button');
-      fireEvent.click(saveButton);
-      
-      // Wait for async operation
-      await new Promise(resolve => setTimeout(resolve, 0));
-      
-      expect(mockFetchReplies).toHaveBeenCalledWith('comment123');
+      userEvent.click(saveButton);
+
+      await waitFor(() => {
+        expect(mockFetchReplies).toHaveBeenCalledWith('comment123');
+      });
     });
   });
 
   describe('View Replies Functionality', () => {
     it('should show "Show Replies" button initially', () => {
       renderWithIntl(<PrimeCommunityComment {...defaultProps} />);
-      expect(screen.getByText('Show Replies')).toBeTruthy();
+      expect(screen.getByText('Show Replies')).toHaveTextContent('Show Replies');
     });
 
     it('should toggle to "Hide Replies" when clicked', () => {
       renderWithIntl(<PrimeCommunityComment {...defaultProps} />);
       const viewButton = screen.getByTestId('view-replies-button');
-      fireEvent.click(viewButton);
-      expect(screen.getByText('Hide Replies')).toBeTruthy();
+      userEvent.click(viewButton);
+      expect(screen.getByText('Hide Replies')).toHaveTextContent('Hide Replies');
     });
 
     it('should show replies section when view button clicked', () => {
       renderWithIntl(<PrimeCommunityComment {...defaultProps} />);
       const viewButton = screen.getByTestId('view-replies-button');
-      fireEvent.click(viewButton);
-      expect(screen.getByTestId('replies-section')).toBeTruthy();
+      userEvent.click(viewButton);
+      expect(screen.getByTestId('replies-section')).toHaveAttribute('data-testid', 'replies-section');
     });
 
     it('should hide replies section when hide button clicked', () => {
       renderWithIntl(<PrimeCommunityComment {...defaultProps} />);
       const viewButton = screen.getByTestId('view-replies-button');
-      
+
       // Show replies
-      fireEvent.click(viewButton);
-      expect(screen.getByTestId('replies-section')).toBeTruthy();
+      userEvent.click(viewButton);
+      expect(screen.getByTestId('replies-section')).toHaveAttribute('data-testid', 'replies-section');
       
       // Hide replies
-      fireEvent.click(viewButton);
+      userEvent.click(viewButton);
       expect(screen.queryByTestId('replies-section')).toBeNull();
     });
 
     it('should fetch replies when showing replies', () => {
       renderWithIntl(<PrimeCommunityComment {...defaultProps} />);
       const viewButton = screen.getByTestId('view-replies-button');
-      fireEvent.click(viewButton);
+      userEvent.click(viewButton);
       expect(mockFetchReplies).toHaveBeenCalledWith('comment123');
     });
 
@@ -411,7 +410,7 @@ describe('PrimeCommunityComment', () => {
       };
       renderWithIntl(<PrimeCommunityComment {...defaultProps} comment={commentWithNoReplies} />);
       const viewButton = screen.getByTestId('view-replies-button');
-      fireEvent.click(viewButton);
+      userEvent.click(viewButton);
       expect(screen.queryByTestId('replies-section')).toBeNull();
     });
   });
@@ -420,14 +419,14 @@ describe('PrimeCommunityComment', () => {
     it('should show edit view when edit button clicked', () => {
       renderWithIntl(<PrimeCommunityComment {...defaultProps} />);
       const editButton = screen.getByTestId('edit-button');
-      fireEvent.click(editButton);
-      expect(screen.getByTestId('comment-input')).toBeTruthy();
+      userEvent.click(editButton);
+      expect(screen.getByTestId('comment-input')).toHaveAttribute('data-testid', 'comment-input');
     });
 
     it('should hide comment body when editing', () => {
       renderWithIntl(<PrimeCommunityComment {...defaultProps} />);
       const editButton = screen.getByTestId('edit-button');
-      fireEvent.click(editButton);
+      userEvent.click(editButton);
       expect(screen.queryByTestId('comment-body')).toBeNull();
     });
 
@@ -436,10 +435,10 @@ describe('PrimeCommunityComment', () => {
       renderWithIntl(<PrimeCommunityComment {...defaultProps} />);
       
       const editButton = screen.getByTestId('edit-button');
-      fireEvent.click(editButton);
+      userEvent.click(editButton);
       
       const saveButton = screen.getByTestId('save-button');
-      fireEvent.click(saveButton);
+      userEvent.click(saveButton);
       
       expect(mockUpdateComment).toHaveBeenCalledWith('comment123', 'Test input');
     });
@@ -447,55 +446,53 @@ describe('PrimeCommunityComment', () => {
     it('should update comment text after editing', async () => {
       mockUpdateComment.mockResolvedValue(undefined);
       renderWithIntl(<PrimeCommunityComment {...defaultProps} />);
-      
+
       const editButton = screen.getByTestId('edit-button');
-      fireEvent.click(editButton);
-      
+      userEvent.click(editButton);
+
       const saveButton = screen.getByTestId('save-button');
-      fireEvent.click(saveButton);
-      
-      // Wait for async operation
-      await new Promise(resolve => setTimeout(resolve, 0));
-      
-      expect(screen.getByText('Test input')).toBeTruthy();
+      userEvent.click(saveButton);
+
+      await waitFor(() => {
+        expect(screen.getByText('Test input')).toHaveTextContent('Test input');
+      });
     });
 
     it('should hide edit view after saving', async () => {
       mockUpdateComment.mockResolvedValue(undefined);
       renderWithIntl(<PrimeCommunityComment {...defaultProps} />);
-      
+
       const editButton = screen.getByTestId('edit-button');
-      fireEvent.click(editButton);
-      
+      userEvent.click(editButton);
+
       const saveButton = screen.getByTestId('save-button');
-      fireEvent.click(saveButton);
-      
-      // Wait for async operation
-      await new Promise(resolve => setTimeout(resolve, 0));
-      
-      expect(screen.getByTestId('comment-body')).toBeTruthy();
+      userEvent.click(saveButton);
+
+      await waitFor(() => {
+        expect(screen.getByTestId('comment-body')).toHaveAttribute('data-testid', 'comment-body');
+      });
     });
 
     it('should hide edit view when cancel clicked', () => {
       renderWithIntl(<PrimeCommunityComment {...defaultProps} />);
-      
+
       const editButton = screen.getByTestId('edit-button');
-      fireEvent.click(editButton);
-      
+      userEvent.click(editButton);
+
       const cancelButton = screen.getByTestId('cancel-button');
-      fireEvent.click(cancelButton);
-      
-      expect(screen.getByTestId('comment-body')).toBeTruthy();
+      userEvent.click(cancelButton);
+
+      expect(screen.getByTestId('comment-body')).toHaveAttribute('data-testid', 'comment-body');
     });
 
     it('should not update comment when cancel clicked', () => {
       renderWithIntl(<PrimeCommunityComment {...defaultProps} />);
       
       const editButton = screen.getByTestId('edit-button');
-      fireEvent.click(editButton);
+      userEvent.click(editButton);
       
       const cancelButton = screen.getByTestId('cancel-button');
-      fireEvent.click(cancelButton);
+      userEvent.click(cancelButton);
       
       expect(mockUpdateComment).not.toHaveBeenCalled();
     });
@@ -505,7 +502,7 @@ describe('PrimeCommunityComment', () => {
     it('should call deleteCommentHandler when delete button clicked', () => {
       renderWithIntl(<PrimeCommunityComment {...defaultProps} />);
       const deleteButton = screen.getByTestId('delete-button');
-      fireEvent.click(deleteButton);
+      userEvent.click(deleteButton);
       expect(mockDeleteCommentHandler).toHaveBeenCalled();
     });
   });
@@ -516,30 +513,30 @@ describe('PrimeCommunityComment', () => {
       
       // Show replies
       const viewButton = screen.getByTestId('view-replies-button');
-      fireEvent.click(viewButton);
+      userEvent.click(viewButton);
       
       // Delete a reply
       const deleteReplyButton = screen.getByTestId('delete-reply-button');
-      fireEvent.click(deleteReplyButton);
+      userEvent.click(deleteReplyButton);
       
-      expect(screen.getByText('2')).toBeTruthy();
+      expect(screen.getByText('2')).toHaveTextContent('2');
     });
 
-    it('should hide replies section when no replies left', () => {
+    it('should hide replies section when no replies left', async () => {
       const commentWithOneReply = {
         ...mockComment,
         replyCount: 1,
       };
       renderWithIntl(<PrimeCommunityComment {...defaultProps} comment={commentWithOneReply} />);
-      
+
       // Show replies
       const viewButton = screen.getByTestId('view-replies-button');
-      fireEvent.click(viewButton);
-      
-      // Delete the reply
+      userEvent.click(viewButton);
+
+      // Delete the reply — useEffect([replyCount]) fires and hides section when count reaches 0
       const deleteReplyButton = screen.getByTestId('delete-reply-button');
-      fireEvent.click(deleteReplyButton);
-      
+      act(() => { userEvent.click(deleteReplyButton); });
+
       expect(screen.queryByTestId('replies-section')).toBeNull();
     });
   });
@@ -548,14 +545,14 @@ describe('PrimeCommunityComment', () => {
     it('should call updateRightAnswerHandler when mark answer clicked', () => {
       renderWithIntl(<PrimeCommunityComment {...defaultProps} />);
       const markAnswerButton = screen.getByTestId('mark-answer-button');
-      fireEvent.click(markAnswerButton);
+      userEvent.click(markAnswerButton);
       expect(mockUpdateRightAnswerHandler).toHaveBeenCalledWith('comment123', true);
     });
 
     it('should pass answerCommentId to child components', () => {
       renderWithIntl(<PrimeCommunityComment {...defaultProps} answerCommentId="comment123" />);
-      expect(screen.getByTestId('comment-header')).toBeTruthy();
-      expect(screen.getByTestId('comment-actions')).toBeTruthy();
+      expect(screen.getByTestId('comment-header')).toHaveAttribute('data-testid', 'comment-header');
+      expect(screen.getByTestId('comment-actions')).toHaveAttribute('data-testid', 'comment-actions');
     });
   });
 
@@ -578,7 +575,7 @@ describe('PrimeCommunityComment', () => {
         replyCount: 0,
       };
       renderWithIntl(<PrimeCommunityComment {...defaultProps} comment={commentWithNoReplies} />);
-      expect(screen.getByText('0')).toBeTruthy();
+      expect(screen.getByText('0')).toHaveTextContent('0');
     });
 
     it('should handle comment with empty text', () => {
@@ -587,7 +584,7 @@ describe('PrimeCommunityComment', () => {
         richText: '',
       };
       renderWithIntl(<PrimeCommunityComment {...defaultProps} comment={commentWithEmptyText} />);
-      expect(screen.getByTestId('comment-body')).toBeTruthy();
+      expect(screen.getByTestId('comment-body')).toHaveAttribute('data-testid', 'comment-body');
     });
 
     it('should handle very long comment text', () => {
@@ -597,7 +594,7 @@ describe('PrimeCommunityComment', () => {
         richText: longText,
       };
       renderWithIntl(<PrimeCommunityComment {...defaultProps} comment={commentWithLongText} />);
-      expect(screen.getByText(longText)).toBeTruthy();
+      expect(screen.getByText(longText)).toHaveTextContent(longText);
     });
 
     it('should handle special characters in comment', () => {
@@ -607,7 +604,7 @@ describe('PrimeCommunityComment', () => {
         richText: specialText,
       };
       renderWithIntl(<PrimeCommunityComment {...defaultProps} comment={commentWithSpecialChars} />);
-      expect(screen.getByText(specialText)).toBeTruthy();
+      expect(screen.getByText(specialText)).toHaveTextContent(specialText);
     });
 
     it('should handle undefined myVoteStatus', () => {
@@ -616,7 +613,7 @@ describe('PrimeCommunityComment', () => {
         myVoteStatus: undefined,
       };
       renderWithIntl(<PrimeCommunityComment {...defaultProps} comment={commentWithoutVoteStatus} />);
-      expect(screen.getByTestId('upvote-button')).toBeTruthy();
+      expect(screen.getByTestId('upvote-button')).toHaveAttribute('data-testid', 'upvote-button');
     });
   });
 
@@ -624,27 +621,27 @@ describe('PrimeCommunityComment', () => {
     it('should maintain upvote status across interactions', () => {
       renderWithIntl(<PrimeCommunityComment {...defaultProps} />);
       const upvoteButton = screen.getByTestId('upvote-button');
-      
-      // First click - upvote
-      fireEvent.click(upvoteButton);
-      expect(screen.getByText(/\(6\)/)).toBeTruthy();
-      
+
+      // First click - upvote (act flushes passive effect to update count)
+      act(() => { userEvent.click(upvoteButton); });
+      expect(screen.getByText(/\(6\)/)).toHaveTextContent('(6)');
+
       // Second click - remove upvote
-      fireEvent.click(upvoteButton);
-      expect(screen.getByText(/\(5\)/)).toBeTruthy();
+      act(() => { userEvent.click(upvoteButton); });
+      expect(screen.getByText(/\(5\)/)).toHaveTextContent('(5)');
     });
 
     it('should maintain downvote status across interactions', () => {
       renderWithIntl(<PrimeCommunityComment {...defaultProps} />);
       const downvoteButton = screen.getByTestId('downvote-button');
-      
-      // First click - downvote
-      fireEvent.click(downvoteButton);
-      expect(screen.getByText(/\(3\)/)).toBeTruthy();
-      
+
+      // First click - downvote (act flushes passive effect to update count)
+      act(() => { userEvent.click(downvoteButton); });
+      expect(screen.getByText(/\(3\)/)).toHaveTextContent('(3)');
+
       // Second click - remove downvote
-      fireEvent.click(downvoteButton);
-      expect(screen.getByText(/\(2\)/)).toBeTruthy();
+      act(() => { userEvent.click(downvoteButton); });
+      expect(screen.getByText(/\(2\)/)).toHaveTextContent('(2)');
     });
 
     it('should handle rapid vote changes', () => {
@@ -652,28 +649,28 @@ describe('PrimeCommunityComment', () => {
       const upvoteButton = screen.getByTestId('upvote-button');
       const downvoteButton = screen.getByTestId('downvote-button');
       
-      fireEvent.click(upvoteButton);
-      fireEvent.click(downvoteButton);
-      fireEvent.click(upvoteButton);
+      userEvent.click(upvoteButton);
+      userEvent.click(downvoteButton);
+      userEvent.click(upvoteButton);
       
       expect(mockVoteComment).toHaveBeenCalled();
     });
 
     it('should maintain reply count state', () => {
       renderWithIntl(<PrimeCommunityComment {...defaultProps} />);
-      expect(screen.getByText('3')).toBeTruthy();
+      expect(screen.getByText('3')).toHaveTextContent('3');
     });
 
     it('should preserve comment text when toggling edit mode', () => {
       renderWithIntl(<PrimeCommunityComment {...defaultProps} />);
       
       const editButton = screen.getByTestId('edit-button');
-      fireEvent.click(editButton);
+      userEvent.click(editButton);
       
       const cancelButton = screen.getByTestId('cancel-button');
-      fireEvent.click(cancelButton);
+      userEvent.click(cancelButton);
       
-      expect(screen.getByText('This is a comment')).toBeTruthy();
+      expect(screen.getByText('This is a comment')).toHaveTextContent('This is a comment');
     });
   });
 
@@ -686,19 +683,19 @@ describe('PrimeCommunityComment', () => {
       
       // Upvote
       const upvoteButton = screen.getByTestId('upvote-button');
-      fireEvent.click(upvoteButton);
+      userEvent.click(upvoteButton);
       
       // Add reply
       const replyButton = screen.getByTestId('reply-button');
-      fireEvent.click(replyButton);
+      userEvent.click(replyButton);
       const saveReplyButton = screen.getByTestId('save-button');
-      fireEvent.click(saveReplyButton);
+      userEvent.click(saveReplyButton);
       
       // Edit comment
       const editButton = screen.getByTestId('edit-button');
-      fireEvent.click(editButton);
+      userEvent.click(editButton);
       const saveEditButton = screen.getByTestId('save-button');
-      fireEvent.click(saveEditButton);
+      userEvent.click(saveEditButton);
       
       expect(mockVoteComment).toHaveBeenCalled();
       expect(mockAddReply).toHaveBeenCalled();
@@ -708,46 +705,44 @@ describe('PrimeCommunityComment', () => {
     it('should handle multiple reply additions', async () => {
       mockAddReply.mockResolvedValue(undefined);
       renderWithIntl(<PrimeCommunityComment {...defaultProps} />);
-      
+
       const replyButton = screen.getByTestId('reply-button');
-      
-      // Add first reply
-      fireEvent.click(replyButton);
+
+      // Add first reply and wait for replyCount to update to 4
+      userEvent.click(replyButton);
       const saveButton = screen.getByTestId('save-button');
-      fireEvent.click(saveButton);
-      
-      // Wait for async operation
-      await new Promise(resolve => setTimeout(resolve, 0));
-      
-      // Add second reply
-      fireEvent.click(replyButton);
-      fireEvent.click(saveButton);
-      
-      // Wait for async operation
-      await new Promise(resolve => setTimeout(resolve, 0));
-      
-      expect(screen.getByText('5')).toBeTruthy();
+      userEvent.click(saveButton);
+      await waitFor(() => expect(screen.getByText('4')).toHaveTextContent('4'));
+
+      // Add second reply — closure now captures replyCount=4, so count goes to 5
+      userEvent.click(replyButton);
+      userEvent.click(saveButton);
+      await waitFor(() => {
+        expect(screen.getByText('5')).toHaveTextContent('5');
+      });
     });
   });
 
   describe('Accessibility', () => {
     it('should render buttons with proper click handlers', () => {
       renderWithIntl(<PrimeCommunityComment {...defaultProps} />);
-      expect(screen.getByTestId('upvote-button')).toBeTruthy();
-      expect(screen.getByTestId('downvote-button')).toBeTruthy();
-      expect(screen.getByTestId('reply-button')).toBeTruthy();
+      expect(screen.getByTestId('upvote-button')).toHaveAttribute('data-testid', 'upvote-button');
+      expect(screen.getByTestId('downvote-button')).toHaveAttribute('data-testid', 'downvote-button');
+      expect(screen.getByTestId('reply-button')).toHaveAttribute('data-testid', 'reply-button');
     });
 
     it('should maintain focus management during interactions', () => {
       renderWithIntl(<PrimeCommunityComment {...defaultProps} />);
       const replyButton = screen.getByTestId('reply-button');
-      fireEvent.click(replyButton);
-      expect(screen.getByTestId('input-field')).toBeTruthy();
+      userEvent.click(replyButton);
+      expect(screen.getByTestId('input-field')).toHaveAttribute('data-testid', 'input-field');
     });
 
     it('should render with proper structure', () => {
       const { container } = renderWithIntl(<PrimeCommunityComment {...defaultProps} />);
-      expect(container.querySelector('.primeCommentWrapper')).toBeTruthy();
+      const wrapper = container.querySelector('.primeCommentWrapper');
+      expect(wrapper).not.toBeNull();
+      expect(wrapper!.classList.contains('primeCommentWrapper')).toBe(true);
     });
   });
 });

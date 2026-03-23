@@ -173,7 +173,7 @@ describe('PrimeTrainingItemContainerHeader', () => {
   describe('Duration Display', () => {
     it('should display duration', () => {
       render(<PrimeTrainingItemContainerHeader {...defaultProps} />);
-      expect(screen.getByText(/Duration:/)).toBeTruthy();
+      expect(screen.getByText(/Duration:/)).toHaveTextContent(/Duration:/);
     });
 
     it('should not display duration for prerequisite LO', () => {
@@ -185,7 +185,7 @@ describe('PrimeTrainingItemContainerHeader', () => {
   describe('Mandatory Label', () => {
     it('should display required label when mandatory', () => {
       render(<PrimeTrainingItemContainerHeader {...defaultProps} showMandatoryLabel={true} />);
-      expect(screen.getByText('Required')).toBeTruthy();
+      expect(screen.getByText('Required')).toHaveTextContent('Required');
     });
 
     it('should not display required label by default', () => {
@@ -210,7 +210,7 @@ describe('PrimeTrainingItemContainerHeader', () => {
   describe('Rating Display', () => {
     it('should display rating', () => {
       render(<PrimeTrainingItemContainerHeader {...defaultProps} />);
-      expect(screen.getByTestId('star-rating')).toBeTruthy();
+      expect(screen.getByTestId('star-rating')).toHaveTextContent('★★★★☆');
     });
   });
 
@@ -232,7 +232,7 @@ describe('PrimeTrainingItemContainerHeader', () => {
           isParentLOEnrolled={true}
         />
       );
-      expect(screen.getByText('Completed')).toBeTruthy();
+      expect(screen.getByText('Completed')).toHaveTextContent('Completed');
     });
 
     it('should display in progress status', () => {
@@ -251,7 +251,7 @@ describe('PrimeTrainingItemContainerHeader', () => {
           isParentLOEnrolled={true}
         />
       );
-      expect(screen.getByText('In Progress')).toBeTruthy();
+      expect(screen.getByText('In Progress')).toHaveTextContent('In Progress');
     });
   });
 
@@ -269,7 +269,7 @@ describe('PrimeTrainingItemContainerHeader', () => {
           isPreviewEnabled={true}
         />
       );
-      expect(screen.getByText('Preview')).toBeTruthy();
+      expect(screen.getByText('Preview')).toHaveTextContent('Preview');
     });
 
     it('should call handler when preview clicked', () => {
@@ -343,7 +343,7 @@ describe('PrimeTrainingItemContainerHeader', () => {
         />
       );
 
-      expect(screen.getByText('Complete prerequisite')).toBeTruthy();
+      expect(screen.getByText('Complete prerequisite')).toHaveTextContent('Complete prerequisite');
     });
   });
 
@@ -351,7 +351,7 @@ describe('PrimeTrainingItemContainerHeader', () => {
     it('should have aria-label for title', () => {
       render(<PrimeTrainingItemContainerHeader {...defaultProps} />);
       const titleButton = screen.getByLabelText('Test Course');
-      expect(titleButton).toBeTruthy();
+      expect(titleButton).toHaveAttribute('aria-label', 'Test Course');
     });
   });
 
@@ -615,8 +615,8 @@ describe('PrimeTrainingItemContainerHeader', () => {
         />
       );
 
-      expect(screen.getByText('Completed via Alternate')).toBeTruthy();
-      expect(screen.getByTestId('alternate-icon')).toBeTruthy();
+      expect(screen.getByText('Completed via Alternate')).toHaveTextContent('Completed via Alternate');
+      expect(screen.getByTestId('alternate-icon')).toHaveTextContent('Alt');
     });
 
     it('should not display alternate completion when feature disabled', () => {
@@ -760,7 +760,7 @@ describe('PrimeTrainingItemContainerHeader', () => {
         />
       );
 
-      expect(screen.getByText('Completed')).toBeTruthy();
+      expect(screen.getByText('Completed')).toHaveTextContent('Completed');
     });
   });
 });

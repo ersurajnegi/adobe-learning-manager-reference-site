@@ -745,9 +745,8 @@ describe('RestAdapter', () => {
 
       const promise = RestAdapter.get(options);
 
-      // Promise should not resolve/reject (new Promise with no resolve/reject call)
       // Just verify navigation was called
-      await new Promise(resolve => setTimeout(resolve, 0));
+      await Promise.resolve();
 
       expect(navigateToOfflinePage).toHaveBeenCalled();
     });
@@ -959,13 +958,14 @@ describe('RestAdapter', () => {
     });
 
     it('should handle non-existent cancel token', () => {
-      expect(() => {
-        RestAdapter.resetPreviousRequest({
-          url: 'https://api.example.com/test',
-          method: 'GET',
-          cancelToken: 'non-existent',
-        });
-      }).not.toThrow();
+      RestAdapter.resetPreviousRequest({
+        url: 'https://api.example.com/test',
+        method: 'GET',
+        cancelToken: 'non-existent',
+      });
+
+      // A non-existent token should not create an entry in currentRequest
+      expect(RestAdapter.currentRequest['non-existent']).toBeUndefined();
     });
   });
 });

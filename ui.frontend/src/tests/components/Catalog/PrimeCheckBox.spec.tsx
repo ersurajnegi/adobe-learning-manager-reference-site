@@ -63,23 +63,24 @@ describe('PrimeCheckbox', () => {
   describe('Basic Rendering', () => {
     it('should render the component', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should render checkbox input', () => {
       renderComponent();
-      expect(screen.getByTestId('checkbox-input')).toBeTruthy();
+      const checkbox = screen.getByTestId('checkbox-input') as HTMLInputElement;
+      expect(checkbox.type).toBe('checkbox');
     });
 
     it('should display translated label', () => {
       renderComponent();
-      expect(screen.getByText('Course')).toBeTruthy();
+      expect(screen.getByText('Course')).toHaveTextContent('Course');
     });
 
     it('should render wrapper with custom class', () => {
       const { container } = renderComponent();
       const wrapper = container.querySelector('[class*="primeCheckbox"]');
-      expect(wrapper).toBeTruthy();
+      expect(wrapper?.tagName).toBe('DIV');
     });
   });
 
@@ -165,13 +166,13 @@ describe('PrimeCheckbox', () => {
       renderComponent({ isListDynamic: true, label: 'Dynamic Label' });
 
       expect(mockGetTranslation).not.toHaveBeenCalled();
-      expect(screen.getByText('Dynamic Label')).toBeTruthy();
+      expect(screen.getByText('Dynamic Label')).toHaveTextContent('Dynamic Label');
     });
 
     it('should display translated text for static labels', () => {
       renderComponent({ label: 'alm.filter.jobAid' });
 
-      expect(screen.getByText('Job Aid')).toBeTruthy();
+      expect(screen.getByText('Job Aid')).toHaveTextContent('Job Aid');
     });
 
     it('should display raw label for dynamic lists', () => {
@@ -180,7 +181,7 @@ describe('PrimeCheckbox', () => {
         label: 'Custom Dynamic Value',
       });
 
-      expect(screen.getByText('Custom Dynamic Value')).toBeTruthy();
+      expect(screen.getByText('Custom Dynamic Value')).toHaveTextContent('Custom Dynamic Value');
     });
   });
 
@@ -189,18 +190,18 @@ describe('PrimeCheckbox', () => {
       const { container } = renderComponent({ automationId: 'course-filter' });
       const checkbox = container.querySelector('[data-automationid="course-filter"]');
 
-      expect(checkbox).toBeTruthy();
+      expect(checkbox).toHaveAttribute('data-automationid', 'course-filter');
     });
 
     it('should not have automationId when not provided', () => {
-      const { container } = renderComponent();
+      renderComponent();
       const input = screen.getByTestId('checkbox-input');
 
       expect(input.getAttribute('data-automationid')).toBeNull();
     });
 
     it('should handle empty automationId', () => {
-      const { container } = renderComponent({ automationId: '' });
+      renderComponent({ automationId: '' });
       const input = screen.getByTestId('checkbox-input');
 
       // Empty string is treated as falsy, so attribute won't be set
@@ -212,7 +213,7 @@ describe('PrimeCheckbox', () => {
     it('should have title with translated label', () => {
       renderComponent();
       const title = screen.getByTitle('Course');
-      expect(title).toBeTruthy();
+      expect(title).toHaveAttribute('title', 'Course');
     });
 
     it('should have title with dynamic label', () => {
@@ -221,13 +222,13 @@ describe('PrimeCheckbox', () => {
         label: 'My Custom Label',
       });
       const title = screen.getByTitle('My Custom Label');
-      expect(title).toBeTruthy();
+      expect(title).toHaveAttribute('title', 'My Custom Label');
     });
 
     it('should update title for different labels', () => {
       renderComponent({ label: 'alm.filter.learningProgram' });
       const title = screen.getByTitle('Learning Program');
-      expect(title).toBeTruthy();
+      expect(title).toHaveAttribute('title', 'Learning Program');
     });
   });
 
@@ -274,20 +275,19 @@ describe('PrimeCheckbox', () => {
       const longLabel = 'A'.repeat(200);
       renderComponent({ isListDynamic: true, label: longLabel });
 
-      expect(screen.getByText(longLabel)).toBeTruthy();
+      expect(screen.getByText(longLabel)).toHaveTextContent(longLabel);
     });
 
     it('should handle special characters in label', () => {
       const specialLabel = 'Test & <Label> "with" \'quotes\'';
       renderComponent({ isListDynamic: true, label: specialLabel });
 
-      expect(screen.getByText(specialLabel)).toBeTruthy();
+      expect(screen.getByText(specialLabel)).toHaveTextContent(specialLabel);
     });
 
     it('should handle empty label', () => {
-      renderComponent({ isListDynamic: true, label: '' });
       const { container } = renderComponent({ isListDynamic: true, label: '' });
-      expect(container).toBeTruthy();
+      expect(container.querySelector('[data-testid="checkbox-wrapper"]')).not.toBeNull();
     });
 
     it('should handle empty filterType', () => {
@@ -312,11 +312,8 @@ describe('PrimeCheckbox', () => {
 
     it('should handle missing translation', () => {
       mockGetTranslation.mockReturnValue(undefined);
-      renderComponent({ label: 'alm.missing.key' });
-
-      // Component should still render
       const { container } = renderComponent({ label: 'alm.missing.key' });
-      expect(container).toBeTruthy();
+      expect(container.querySelector('[data-testid="checkbox-wrapper"]')).not.toBeNull();
     });
   });
 
@@ -330,7 +327,7 @@ describe('PrimeCheckbox', () => {
 
     it('should work without automationId prop', () => {
       renderComponent();
-      expect(screen.getByTestId('checkbox-input')).toBeTruthy();
+      expect(screen.getByTestId('checkbox-input').getAttribute('data-automationid')).toBeNull();
     });
 
     it('should handle all props together', () => {
@@ -345,8 +342,7 @@ describe('PrimeCheckbox', () => {
 
       const checkbox = screen.getByTestId('checkbox-input') as HTMLInputElement;
       expect(checkbox.checked).toBe(true);
-      expect(screen.getByText('Certification')).toBeTruthy();
+      expect(screen.getByText('Certification')).toHaveTextContent('Certification');
     });
   });
-
 });

@@ -108,7 +108,7 @@ describe('ALMSimpleRowLayoutEngine', () => {
           user={mockUser as any}
         />
       );
-      expect(screen.getByTestId('prime-strip-widget-1')).toBeTruthy();
+      expect(screen.getByTestId('prime-strip-widget-1').textContent).toBe('ALMPrimeStrip');
     });
 
     it('should render widget rows', () => {
@@ -139,7 +139,7 @@ describe('ALMSimpleRowLayoutEngine', () => {
           user={mockUser as any}
         />
       );
-      expect(screen.getByTestId('masthead-widget-1')).toBeTruthy();
+      expect(screen.getByTestId('masthead-widget-1').textContent).toBe('ALMMasthead');
     });
 
     it('should render MYLEARNING widget', () => {
@@ -153,7 +153,7 @@ describe('ALMSimpleRowLayoutEngine', () => {
           user={mockUser as any}
         />
       );
-      expect(screen.getByTestId('prime-strip-widget-1')).toBeTruthy();
+      expect(screen.getByTestId('prime-strip-widget-1').textContent).toBe('ALMPrimeStrip');
     });
 
     it('should render RECOMMENDATIONS_STRIP widget', () => {
@@ -167,7 +167,7 @@ describe('ALMSimpleRowLayoutEngine', () => {
           user={mockUser as any}
         />
       );
-      expect(screen.getByTestId('prime-strip-widget-1')).toBeTruthy();
+      expect(screen.getByTestId('prime-strip-widget-1').textContent).toBe('ALMPrimeStrip');
     });
 
     it('should render ADMIN_RECO widget', () => {
@@ -181,7 +181,7 @@ describe('ALMSimpleRowLayoutEngine', () => {
           user={mockUser as any}
         />
       );
-      expect(screen.getByTestId('prime-strip-widget-1')).toBeTruthy();
+      expect(screen.getByTestId('prime-strip-widget-1').textContent).toBe('ALMPrimeStrip');
     });
 
     it('should render BOOKMARKS widget', () => {
@@ -195,7 +195,7 @@ describe('ALMSimpleRowLayoutEngine', () => {
           user={mockUser as any}
         />
       );
-      expect(screen.getByTestId('prime-strip-widget-1')).toBeTruthy();
+      expect(screen.getByTestId('prime-strip-widget-1').textContent).toBe('ALMPrimeStrip');
     });
 
     it('should render TRENDING_RECO widget', () => {
@@ -209,7 +209,7 @@ describe('ALMSimpleRowLayoutEngine', () => {
           user={mockUser as any}
         />
       );
-      expect(screen.getByTestId('prime-strip-widget-1')).toBeTruthy();
+      expect(screen.getByTestId('prime-strip-widget-1').textContent).toBe('ALMPrimeStrip');
     });
 
     it('should render AOI_RECO widget', () => {
@@ -223,7 +223,7 @@ describe('ALMSimpleRowLayoutEngine', () => {
           user={mockUser as any}
         />
       );
-      expect(screen.getByTestId('prime-strip-widget-1')).toBeTruthy();
+      expect(screen.getByTestId('prime-strip-widget-1').textContent).toBe('ALMPrimeStrip');
     });
 
     it('should render DISCOVERY_RECO widget', () => {
@@ -237,7 +237,7 @@ describe('ALMSimpleRowLayoutEngine', () => {
           user={mockUser as any}
         />
       );
-      expect(screen.getByTestId('prime-strip-widget-1')).toBeTruthy();
+      expect(screen.getByTestId('prime-strip-widget-1').textContent).toBe('ALMPrimeStrip');
     });
 
     it('should render CATALOG widget', () => {
@@ -251,7 +251,7 @@ describe('ALMSimpleRowLayoutEngine', () => {
           user={mockUser as any}
         />
       );
-      expect(screen.getByTestId('prime-strip-widget-1')).toBeTruthy();
+      expect(screen.getByTestId('prime-strip-widget-1').textContent).toBe('ALMPrimeStrip');
     });
 
     it('should render CALENDAR widget', () => {
@@ -265,7 +265,7 @@ describe('ALMSimpleRowLayoutEngine', () => {
           user={mockUser as any}
         />
       );
-      expect(screen.getByTestId('calendar-widget-widget-1')).toBeTruthy();
+      expect(screen.getByTestId('calendar-widget-widget-1').textContent).toBe('CalendarWidget');
     });
 
     it('should render GAMIFICATION widget', () => {
@@ -279,7 +279,7 @@ describe('ALMSimpleRowLayoutEngine', () => {
           user={mockUser as any}
         />
       );
-      expect(screen.getByTestId('leaderboard-widget-1')).toBeTruthy();
+      expect(screen.getByTestId('leaderboard-widget-1').textContent).toBe('ALMLeaderboard');
     });
 
     it('should render SOCIAL widget', () => {
@@ -293,7 +293,7 @@ describe('ALMSimpleRowLayoutEngine', () => {
           user={mockUser as any}
         />
       );
-      expect(screen.getByTestId('social-learning-widget-1')).toBeTruthy();
+      expect(screen.getByTestId('social-learning-widget-1').textContent).toBe('ALMSocialLearning');
     });
 
     it('should render COMPLIANCE widget', () => {
@@ -307,7 +307,7 @@ describe('ALMSimpleRowLayoutEngine', () => {
           user={mockUser as any}
         />
       );
-      expect(screen.getByTestId('compliance-widget-1')).toBeTruthy();
+      expect(screen.getByTestId('compliance-widget-1').textContent).toBe('ALMCompliance');
     });
 
     it('should render RECOMMENDATIONS widget', () => {
@@ -321,7 +321,7 @@ describe('ALMSimpleRowLayoutEngine', () => {
           user={mockUser as any}
         />
       );
-      expect(screen.getByTestId('prime-recommendations-widget-1')).toBeTruthy();
+      expect(screen.getByTestId('prime-recommendations-widget-1').textContent).toBe('ALMPrimeRecommendations');
     });
 
     it('should render FOOTER widget', () => {
@@ -335,8 +335,9 @@ describe('ALMSimpleRowLayoutEngine', () => {
           user={mockUser as any}
         />
       );
-      // Footer is an empty div currently
-      expect(container.querySelector('section')).toBeTruthy();
+      // Footer renders an empty section
+      const section = container.querySelector('section');
+      expect(section?.tagName).toBe('SECTION');
     });
 
     it('should render CATALOG_BROWSER when catalogs are visible', () => {
@@ -350,7 +351,7 @@ describe('ALMSimpleRowLayoutEngine', () => {
           user={mockUser as any}
         />
       );
-      expect(screen.getByTestId('prime-strip-widget-1')).toBeTruthy();
+      expect(screen.getByTestId('prime-strip-widget-1').textContent).toBe('ALMPrimeStrip');
     });
 
     it('should not render CATALOG_BROWSER when catalogs are not visible', () => {
@@ -378,7 +379,7 @@ describe('ALMSimpleRowLayoutEngine', () => {
           user={mockUser as any}
         />
       );
-      expect(screen.getByTestId('prime-strip-widget-1')).toBeTruthy();
+      expect(screen.getByTestId('prime-strip-widget-1').textContent).toBe('ALMPrimeStrip');
     });
   });
 
@@ -397,8 +398,8 @@ describe('ALMSimpleRowLayoutEngine', () => {
           user={mockUser as any}
         />
       );
-      expect(screen.getByTestId('prime-strip-widget-1')).toBeTruthy();
-      expect(screen.getByTestId('calendar-widget-widget-2')).toBeTruthy();
+      expect(screen.getByTestId('prime-strip-widget-1').textContent).toBe('ALMPrimeStrip');
+      expect(screen.getByTestId('calendar-widget-widget-2').textContent).toBe('CalendarWidget');
     });
 
     it('should render multiple rows', () => {
@@ -425,8 +426,8 @@ describe('ALMSimpleRowLayoutEngine', () => {
           user={mockUser as any}
         />
       );
-      expect(screen.getByTestId('prime-strip-widget-1')).toBeTruthy();
-      expect(screen.getByTestId('calendar-widget-widget-2')).toBeTruthy();
+      expect(screen.getByTestId('prime-strip-widget-1').textContent).toBe('ALMPrimeStrip');
+      expect(screen.getByTestId('calendar-widget-widget-2').textContent).toBe('CalendarWidget');
     });
   });
 
@@ -442,7 +443,7 @@ describe('ALMSimpleRowLayoutEngine', () => {
           user={mockUser as any}
         />
       );
-      expect(screen.getByTestId('calendar-widget-widget-1')).toBeTruthy();
+      expect(screen.getByTestId('calendar-widget-widget-1').textContent).toBe('CalendarWidget');
     });
 
     it('should pass account prop to COMPLIANCE widget', () => {
@@ -456,7 +457,7 @@ describe('ALMSimpleRowLayoutEngine', () => {
           user={mockUser as any}
         />
       );
-      expect(screen.getByTestId('compliance-widget-1')).toBeTruthy();
+      expect(screen.getByTestId('compliance-widget-1').textContent).toBe('ALMCompliance');
     });
 
     it('should pass user prop to GAMIFICATION widget', () => {
@@ -470,7 +471,7 @@ describe('ALMSimpleRowLayoutEngine', () => {
           user={mockUser as any}
         />
       );
-      expect(screen.getByTestId('leaderboard-widget-1')).toBeTruthy();
+      expect(screen.getByTestId('leaderboard-widget-1').textContent).toBe('ALMLeaderboard');
     });
   });
 
@@ -598,7 +599,7 @@ describe('ALMSimpleRowLayoutEngine', () => {
           user={mockUser as any}
         />
       );
-      expect(container.querySelector('section')).toBeTruthy();
+      expect(container.querySelector('section')?.tagName).toBe('SECTION');
     });
 
     it('should handle unsupported widget type', () => {

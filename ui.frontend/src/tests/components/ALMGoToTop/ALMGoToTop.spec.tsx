@@ -94,13 +94,13 @@ describe('ALMGoToTop', () => {
   describe('Basic Rendering', () => {
     it('should render without crashing', () => {
       const { container } = render(<ALMGoToTop />);
-      expect(container).toBeTruthy();
+      expect(container.querySelector('button')).not.toBeNull();
     });
 
     it('should render button element', () => {
       const { container } = render(<ALMGoToTop />);
       const button = container.querySelector('button');
-      expect(button).toBeTruthy();
+      expect(button?.tagName).toBe('BUTTON');
     });
 
     it('should call LEFT_ARROW_SVG to render icon', () => {
@@ -513,12 +513,6 @@ describe('ALMGoToTop', () => {
       const { container } = render(<ALMGoToTop />);
       const button = container.querySelector('button');
       expect(button?.tagName).toBe('BUTTON');
-    });
-
-    it('should be clickable', () => {
-      const { container } = render(<ALMGoToTop />);
-      const button = container.querySelector('button');
-      expect(button).toBeTruthy();
     });
 
     it('should call LEFT_ARROW_SVG for visual indication', () => {

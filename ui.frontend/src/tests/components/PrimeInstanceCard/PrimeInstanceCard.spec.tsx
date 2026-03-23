@@ -121,38 +121,38 @@ describe('PrimeInstanceCard', () => {
   describe('Basic Rendering', () => {
     it('should render instance card', () => {
       const { container } = renderWithProviders(defaultProps);
-      expect(container.querySelector('.card')).toBeTruthy();
+      expect(container.querySelector('.card')?.getAttribute('aria-label')).toBe('Test Instance');
     });
 
     it('should render instance name', () => {
       renderWithProviders(defaultProps);
-      expect(screen.getByText('Test Instance')).toBeTruthy();
+      expect(screen.getByText('Test Instance').textContent).toBe('Test Instance');
     });
 
     it('should render training type', () => {
       renderWithProviders(defaultProps);
-      expect(screen.getByText('Course')).toBeTruthy();
+      expect(screen.getByText('Course').textContent).toContain('Course');
     });
 
     it('should render format', () => {
       renderWithProviders(defaultProps);
-      expect(screen.getByText(/Self Paced/)).toBeTruthy();
+      expect(screen.getByText(/Self Paced/).textContent).toContain('Self Paced');
     });
 
     it('should render instance language', () => {
       renderWithProviders(defaultProps);
-      expect(screen.getByText(/English/)).toBeTruthy();
+      expect(screen.getByText(/English/).textContent).toContain('English');
     });
 
     it('should render completion date', () => {
       renderWithProviders(defaultProps);
-      expect(screen.getByText('12/31/2024')).toBeTruthy();
+      expect(screen.getByText('12/31/2024').textContent).toContain('12/31/2024');
     });
 
     it('should render no deadline message when no completion date', () => {
       const props = { ...defaultProps, completionDate: null };
       renderWithProviders(props);
-      expect(screen.getByText('No Deadline')).toBeTruthy();
+      expect(screen.getByText('No Deadline').textContent).toBe('No Deadline');
     });
   });
 
@@ -160,7 +160,7 @@ describe('PrimeInstanceCard', () => {
     it('should render price when provided', () => {
       const props = { ...defaultProps, price: 99 };
       renderWithProviders(props);
-      expect(screen.getByText('$99')).toBeTruthy();
+      expect(screen.getByText('$99').textContent).toContain('$99');
     });
 
     it('should not render price when not provided', () => {
@@ -172,12 +172,12 @@ describe('PrimeInstanceCard', () => {
   describe('Skills Display', () => {
     it('should render skills when provided', () => {
       renderWithProviders(defaultProps);
-      expect(screen.getByText('JavaScript, React')).toBeTruthy();
+      expect(screen.getByText('JavaScript, React').textContent).toBe('JavaScript, React');
     });
 
     it('should render skills label', () => {
       renderWithProviders(defaultProps);
-      expect(screen.getByText('Skills')).toBeTruthy();
+      expect(screen.getByText('Skills').textContent).toBe('Skills');
     });
 
     it('should not render skills when not provided', () => {
@@ -195,7 +195,7 @@ describe('PrimeInstanceCard', () => {
         showProgressBar: true,
       };
       const { container } = renderWithProviders(props);
-      expect(container.querySelector('[role="progressbar"]')).toBeTruthy();
+      expect(container.querySelector('[role="progressbar"]')?.getAttribute('role')).toBe('progressbar');
     });
 
     it('should render completed status', () => {
@@ -205,7 +205,7 @@ describe('PrimeInstanceCard', () => {
         showProgressBar: true,
       };
       renderWithProviders(props);
-      expect(screen.getByText('Completed')).toBeTruthy();
+      expect(screen.getByText('Completed').textContent).toBe('Completed');
     });
 
     it('should render progress percentage', () => {
@@ -216,12 +216,12 @@ describe('PrimeInstanceCard', () => {
       };
       renderWithProviders(props);
       const progressTexts = screen.getAllByText(/75% complete/);
-      expect(progressTexts.length).toBeGreaterThan(0);
+      expect(progressTexts[0].textContent).toContain('75% complete');
     });
 
     it('should render select button for unenrolled user', () => {
       renderWithProviders(defaultProps);
-      expect(screen.getByText('Select')).toBeTruthy();
+      expect(screen.getByText('Select').textContent).toBe('Select');
     });
   });
 
@@ -233,7 +233,7 @@ describe('PrimeInstanceCard', () => {
         seatsAvailable: 5,
       };
       renderWithProviders(props);
-      expect(screen.getByText('5 seats available')).toBeTruthy();
+      expect(screen.getByText('5 seats available').textContent).toBe('5 seats available');
     });
 
     it('should render no seats available message', () => {
@@ -243,7 +243,7 @@ describe('PrimeInstanceCard', () => {
         seatsAvailable: 0,
       };
       renderWithProviders(props);
-      expect(screen.getByText('No seats available')).toBeTruthy();
+      expect(screen.getByText('No seats available').textContent).toBe('No seats available');
     });
 
     it('should render waitlist position', () => {
@@ -255,11 +255,8 @@ describe('PrimeInstanceCard', () => {
         waitlistPosition: 3,
       };
       const { container } = renderWithProviders(props);
-      // Check for waitlist text
-      expect(screen.getByText(/Waitlist position:/)).toBeTruthy();
-      // Check that waitlist position number is in the DOM
-      const text = container.textContent;
-      expect(text).toContain('3');
+      expect(screen.getByText(/Waitlist position:/).textContent).toContain('Waitlist position:');
+      expect(container.textContent).toContain('3');
     });
 
     it('should render seats info message for CR/VC modules', () => {
@@ -268,7 +265,7 @@ describe('PrimeInstanceCard', () => {
         hasCrVcModule: true,
       };
       renderWithProviders(props);
-      expect(screen.getByText('Seats information not available')).toBeTruthy();
+      expect(screen.getByText('Seats information not available').textContent).toBe('Seats information not available');
     });
   });
 
@@ -327,7 +324,7 @@ describe('PrimeInstanceCard', () => {
         },
       };
       renderWithProviders(props);
-      expect(screen.getByText('Launch Extension')).toBeTruthy();
+      expect(screen.getByText('Launch Extension').textContent).toBe('Launch Extension');
     });
 
     it('should call extensionClickHandler when extension link is clicked', () => {
@@ -364,7 +361,7 @@ describe('PrimeInstanceCard', () => {
 
     it('should render calendar icon with aria-hidden on mobile', () => {
       const { container } = renderWithProviders(defaultProps);
-      expect(container.querySelector('[aria-hidden="true"]')).toBeTruthy();
+      expect(container.querySelector('[aria-hidden="true"]')?.getAttribute('aria-hidden')).toBe('true');
     });
   });
 
@@ -372,7 +369,7 @@ describe('PrimeInstanceCard', () => {
     it('should handle missing completion date', () => {
       const props = { ...defaultProps, completionDate: '' };
       renderWithProviders(props);
-      expect(screen.getByText('No Deadline')).toBeTruthy();
+      expect(screen.getByText('No Deadline')).toHaveTextContent('No Deadline');
     });
 
     it('should handle zero progress', () => {
@@ -383,7 +380,7 @@ describe('PrimeInstanceCard', () => {
       };
       renderWithProviders(props);
       const progressTexts = screen.getAllByText(/0% complete/);
-      expect(progressTexts.length).toBeGreaterThan(0);
+      expect(progressTexts[0].textContent).toContain('0% complete');
     });
 
     it('should handle 100% progress', () => {
@@ -394,7 +391,7 @@ describe('PrimeInstanceCard', () => {
       };
       renderWithProviders(props);
       const progressTexts = screen.getAllByText(/100% complete/);
-      expect(progressTexts.length).toBeGreaterThan(0);
+      expect(progressTexts[0].textContent).toContain('100% complete');
     });
 
     it('should handle missing skills', () => {

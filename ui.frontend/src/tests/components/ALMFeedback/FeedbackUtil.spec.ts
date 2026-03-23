@@ -16,8 +16,9 @@ import {
 import { QuestionType } from '@models/FeedbackModel';
 import { PrimeFeedbackQuestion } from '../../../models';
 
-// Mock constants
+// Mock constants - spread actual to avoid breaking lo-utils module-level initialization
 jest.mock('@utils/constants', () => ({
+  ...jest.requireActual('@utils/constants'),
   SCALE_TEN: 'SCALE_TEN',
   LIKEABILITY: 'LIKEABILITY',
   L1_QUALITATIVE: 'L1_QUALITATIVE',

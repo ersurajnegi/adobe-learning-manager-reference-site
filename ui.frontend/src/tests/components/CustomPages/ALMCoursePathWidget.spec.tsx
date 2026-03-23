@@ -212,13 +212,13 @@ describe('ALMCoursePathWidget Component', () => {
   describe('Basic Rendering', () => {
     it('should render widget container', () => {
       const { container } = render(<ALMCoursePathWidget {...defaultProps} />);
-      expect(container.querySelector('section')).toBeTruthy();
+      expect(container.querySelector('section')).not.toBeNull();
     });
 
     it('should render training items', () => {
       const { container } = render(<ALMCoursePathWidget {...defaultProps} />);
-      expect(container.querySelector('[data-testid="training-card-training-1"]')).toBeTruthy();
-      expect(container.querySelector('[data-testid="training-card-training-2"]')).toBeTruthy();
+      expect(container.querySelector('[data-testid="training-card-training-1"]')).toHaveTextContent('Test Course 1');
+      expect(container.querySelector('[data-testid="training-card-training-2"]')).toHaveTextContent('Test LP 1');
     });
 
     it('should render loader when fetching', () => {
@@ -234,7 +234,7 @@ describe('ALMCoursePathWidget Component', () => {
       } as any);
 
       const { container } = render(<ALMCoursePathWidget {...defaultProps} />);
-      expect(container.querySelector('[data-testid="widget-loader"]')).toBeTruthy();
+      expect(container.querySelector('[data-testid="widget-loader"]')).toHaveTextContent('Loading...');
     });
 
     it('should render no access when no items', () => {
@@ -250,7 +250,7 @@ describe('ALMCoursePathWidget Component', () => {
       } as any);
 
       const { container } = render(<ALMCoursePathWidget {...defaultProps} />);
-      expect(container.querySelector('[data-testid="no-access-container"]')).toBeTruthy();
+      expect(container.querySelector('[data-testid="no-access-container"]')).toHaveTextContent('No Access');
     });
   });
 
@@ -311,7 +311,7 @@ describe('ALMCoursePathWidget Component', () => {
 
       const { container } = render(<ALMCoursePathWidget {...defaultProps} />);
       const feedbackWrapper = container.querySelector('[data-testid="feedback-wrapper"]');
-      expect(feedbackWrapper).toBeTruthy();
+      expect(feedbackWrapper).not.toBeNull();
       expect(feedbackWrapper?.textContent).toContain('training-123');
     });
   });
@@ -333,7 +333,7 @@ describe('ALMCoursePathWidget Component', () => {
       } as any);
 
       const { container } = render(<ALMCoursePathWidget {...defaultProps} />);
-      expect(container.querySelector('[data-testid="nav-icons"]')).toBeTruthy();
+      expect(container.querySelector('[data-testid="nav-icons"]')).toHaveTextContent('Nav Icons');
     });
 
     it('should not show nav icons when items <= itemsPerPage', () => {
@@ -393,7 +393,7 @@ describe('ALMCoursePathWidget Component', () => {
       });
 
       const { container } = render(<ALMCoursePathWidget {...defaultProps} isInspectMode={true} />);
-      expect(container.querySelector('[data-testid="widget-inspect-mode"]')).toBeTruthy();
+      expect(container.querySelector('[data-testid="widget-inspect-mode"]')).toHaveTextContent('test-widget-123');
     });
 
     it('should call changeHoverState on mouse enter', async () => {
@@ -473,9 +473,9 @@ describe('ALMCoursePathWidget Component', () => {
   describe('Integration', () => {
     it('should render complete widget', () => {
       const { container } = render(<ALMCoursePathWidget {...defaultProps} />);
-      expect(container.querySelector('section')).toBeTruthy();
-      expect(container.querySelector('[data-testid="strip-widget-header"]')).toBeTruthy();
-      expect(container.querySelector('[data-testid="training-card-training-1"]')).toBeTruthy();
+      expect(container.querySelector('section')).not.toBeNull();
+      expect(container.querySelector('[data-testid="strip-widget-header"]')).toHaveTextContent('Test Widget Title');
+      expect(container.querySelector('[data-testid="training-card-training-1"]')).toHaveTextContent('Test Course 1');
     });
 
     it('should integrate all hooks', () => {

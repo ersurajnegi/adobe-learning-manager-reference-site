@@ -37,17 +37,17 @@ describe('PrimeCommunityMobileBackBanner', () => {
   describe('Basic Rendering', () => {
     it('should render the component', () => {
       const { container } = renderComponent();
-      expect(container.querySelector('[class*="primeCommunityTopRow"]')).toBeTruthy();
+      expect(container.querySelector('[class*="primeCommunityTopRow"]')?.tagName).toBe('DIV');
     });
 
     it('should render back button with text', () => {
       renderComponent();
-      expect(screen.getByText('Back')).toBeTruthy();
+      expect(screen.getByText('Back')).toHaveTextContent('Back');
     });
 
     it('should render ChevronLeft icon', () => {
       renderComponent();
-      expect(screen.getByTestId('chevron-left-icon')).toBeTruthy();
+      expect(screen.getByTestId('chevron-left-icon').tagName).toBe('svg');
     });
 
     it('should have correct button element', () => {
@@ -58,12 +58,12 @@ describe('PrimeCommunityMobileBackBanner', () => {
 
     it('should render top row wrapper', () => {
       const { container } = renderComponent();
-      expect(container.querySelector('[class*="primeCommunityTopRow"]')).toBeTruthy();
+      expect(container.querySelector('[class*="primeCommunityTopRow"]')?.tagName).toBe('DIV');
     });
 
     it('should render back wrapper', () => {
       const { container } = renderComponent();
-      expect(container.querySelector('[class*="primeCommunityTopBack"]')).toBeTruthy();
+      expect(container.querySelector('[class*="primeCommunityTopBack"]')?.tagName).toBe('DIV');
     });
   });
 
@@ -132,7 +132,7 @@ describe('PrimeCommunityMobileBackBanner', () => {
       const topRow = container.querySelector('[class*="primeCommunityTopRow"]');
       const backWrapper = topRow?.querySelector('[class*="primeCommunityTopBack"]');
 
-      expect(backWrapper).toBeTruthy();
+      expect(backWrapper?.tagName).toBe('DIV');
     });
 
     it('should have icon wrapper inside back wrapper', () => {
@@ -140,7 +140,7 @@ describe('PrimeCommunityMobileBackBanner', () => {
       const backWrapper = container.querySelector('[class*="primeCommunityTopBack"]');
       const iconWrapper = backWrapper?.querySelector('[class*="primeCommunityChevronLeftSvg"]');
 
-      expect(iconWrapper).toBeTruthy();
+      expect(iconWrapper?.tagName).toBe('DIV');
     });
 
     it('should have button inside back wrapper', () => {
@@ -148,7 +148,7 @@ describe('PrimeCommunityMobileBackBanner', () => {
       const backWrapper = container.querySelector('[class*="primeCommunityTopBack"]');
       const button = backWrapper?.querySelector('button');
 
-      expect(button).toBeTruthy();
+      expect(button?.tagName).toBe('BUTTON');
     });
 
     it('should render icon before button text', () => {
@@ -161,7 +161,7 @@ describe('PrimeCommunityMobileBackBanner', () => {
 
     it('should render in a fragment', () => {
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect((container.firstChild as HTMLElement).tagName).toBe('DIV');
     });
   });
 
@@ -198,7 +198,7 @@ describe('PrimeCommunityMobileBackBanner', () => {
   describe('Internationalization', () => {
     it('should display translated "Back" text', () => {
       renderComponent();
-      expect(screen.getByText('Back')).toBeTruthy();
+      expect(screen.getByText('Back')).toHaveTextContent('Back');
     });
 
     it('should handle different locales', () => {
@@ -212,7 +212,7 @@ describe('PrimeCommunityMobileBackBanner', () => {
         </IntlProvider>
       );
 
-      expect(screen.getByText('Retour')).toBeTruthy();
+      expect(screen.getByText('Retour')).toHaveTextContent('Retour');
     });
 
     it('should handle Spanish locale', () => {
@@ -226,7 +226,7 @@ describe('PrimeCommunityMobileBackBanner', () => {
         </IntlProvider>
       );
 
-      expect(screen.getByText('Atrás')).toBeTruthy();
+      expect(screen.getByText('Atrás')).toHaveTextContent('Atrás');
     });
 
     it('should use default message if translation missing', () => {
@@ -236,7 +236,7 @@ describe('PrimeCommunityMobileBackBanner', () => {
         </IntlProvider>
       );
 
-      expect(screen.getByText('Back')).toBeTruthy();
+      expect(screen.getByText('Back')).toHaveTextContent('Back');
     });
   });
 
@@ -244,7 +244,7 @@ describe('PrimeCommunityMobileBackBanner', () => {
     it('should render ChevronLeft icon component', () => {
       renderComponent();
       const icon = screen.getByTestId('chevron-left-icon');
-      expect(icon).toBeTruthy();
+      expect(icon.tagName).toBe('svg');
     });
 
     it('should render icon in wrapper div', () => {
@@ -252,7 +252,7 @@ describe('PrimeCommunityMobileBackBanner', () => {
       const iconWrapper = container.querySelector('[class*="primeCommunityChevronLeftSvg"]');
       const icon = iconWrapper?.querySelector('[data-testid="chevron-left-icon"]');
 
-      expect(icon).toBeTruthy();
+      expect(icon?.tagName).toBe('svg');
     });
   });
 
@@ -261,7 +261,6 @@ describe('PrimeCommunityMobileBackBanner', () => {
       const { container } = renderComponent();
       const button = container.querySelector('button');
 
-      expect(button).toBeTruthy();
       expect(button?.tagName).toBe('BUTTON');
     });
 
@@ -271,7 +270,7 @@ describe('PrimeCommunityMobileBackBanner', () => {
         '[class*="primeCommunityTopBack"]'
       ) as HTMLElement;
 
-      expect(backWrapper).toBeTruthy();
+      expect(backWrapper?.tagName).toBe('DIV');
       fireEvent.click(backWrapper);
 
       expect(historyBackSpy).toHaveBeenCalled();
@@ -279,12 +278,12 @@ describe('PrimeCommunityMobileBackBanner', () => {
 
     it('should have text label for screen readers', () => {
       renderComponent();
-      expect(screen.getByText('Back')).toBeTruthy();
+      expect(screen.getByText('Back')).toHaveTextContent('Back');
     });
 
     it('should have icon for visual indication', () => {
       renderComponent();
-      expect(screen.getByTestId('chevron-left-icon')).toBeTruthy();
+      expect(screen.getByTestId('chevron-left-icon').tagName).toBe('svg');
     });
   });
 
@@ -295,7 +294,9 @@ describe('PrimeCommunityMobileBackBanner', () => {
         '[class*="primeCommunityTopBack"]'
       ) as HTMLElement;
 
-      expect(() => fireEvent.click(backWrapper)).not.toThrow();
+      fireEvent.click(backWrapper);
+
+      expect(historyBackSpy).toHaveBeenCalled();
     });
 
     it('should handle click when no history exists', () => {
@@ -317,7 +318,7 @@ describe('PrimeCommunityMobileBackBanner', () => {
           <PrimeCommunityMobileBackBanner />
         </IntlProvider>
       );
-      expect(container.querySelector('[class*="primeCommunityTopRow"]')).toBeTruthy();
+      expect(container.querySelector('[class*="primeCommunityTopRow"]')?.tagName).toBe('DIV');
     });
 
     it('should ignore additional props', () => {
@@ -326,7 +327,7 @@ describe('PrimeCommunityMobileBackBanner', () => {
           <PrimeCommunityMobileBackBanner extraProp="test" />
         </IntlProvider>
       );
-      expect(container.querySelector('[class*="primeCommunityTopRow"]')).toBeTruthy();
+      expect(container.querySelector('[class*="primeCommunityTopRow"]')?.tagName).toBe('DIV');
     });
   });
 
@@ -337,7 +338,7 @@ describe('PrimeCommunityMobileBackBanner', () => {
           <PrimeCommunityMobileBackBanner {...(null as any)} />
         </IntlProvider>
       );
-      expect(container.querySelector('[class*="primeCommunityTopRow"]')).toBeTruthy();
+      expect(container.querySelector('[class*="primeCommunityTopRow"]')?.tagName).toBe('DIV');
     });
 
     it('should not break with undefined props', () => {
@@ -346,7 +347,7 @@ describe('PrimeCommunityMobileBackBanner', () => {
           <PrimeCommunityMobileBackBanner {...(undefined as any)} />
         </IntlProvider>
       );
-      expect(container.querySelector('[class*="primeCommunityTopRow"]')).toBeTruthy();
+      expect(container.querySelector('[class*="primeCommunityTopRow"]')?.tagName).toBe('DIV');
     });
 
     it('should handle empty translation message', () => {
@@ -366,7 +367,7 @@ describe('PrimeCommunityMobileBackBanner', () => {
           <PrimeCommunityMobileBackBanner />
         </IntlProvider>
       );
-      expect(container.querySelector('button')).toBeTruthy();
+      expect(container.querySelector('button')?.tagName).toBe('BUTTON');
     });
   });
 
@@ -390,7 +391,7 @@ describe('PrimeCommunityMobileBackBanner', () => {
 
     it('should update text when locale changes', () => {
       const { rerender } = renderComponent('en');
-      expect(screen.getByText('Back')).toBeTruthy();
+      expect(screen.getByText('Back')).toHaveTextContent('Back');
 
       rerender(
         <IntlProvider locale="fr" messages={{ 'alm.community.back.label': 'Retour' }}>
@@ -398,7 +399,7 @@ describe('PrimeCommunityMobileBackBanner', () => {
         </IntlProvider>
       );
 
-      expect(screen.getByText('Retour')).toBeTruthy();
+      expect(screen.getByText('Retour')).toHaveTextContent('Retour');
     });
   });
 

@@ -93,9 +93,9 @@ describe('ALMFooter', () => {
     it('should render without learner help links', () => {
       const { container } = renderWithIntl(<ALMFooter />);
 
-      expect(container.querySelector('.header')).toBeTruthy();
-      expect(container.querySelector('.footer')).toBeTruthy();
-      expect(container.querySelector('.footerMenu')).toBeTruthy();
+      expect(container.querySelector('.header')).not.toBeNull();
+      expect(container.querySelector('.footer')).not.toBeNull();
+      expect(container.querySelector('.footerMenu')).not.toBeNull();
     });
 
     it('should render with learner help links', () => {
@@ -110,7 +110,7 @@ describe('ALMFooter', () => {
 
       renderWithIntl(<ALMFooter learnerHelpLinks={learnerHelpLinks} />);
 
-      expect(screen.getByText('Help Center')).toBeTruthy();
+      expect(screen.getByText('Help Center')).toHaveTextContent('Help Center');
     });
 
     it('should render multiple learner help links', () => {
@@ -122,9 +122,9 @@ describe('ALMFooter', () => {
 
       renderWithIntl(<ALMFooter learnerHelpLinks={learnerHelpLinks} />);
 
-      expect(screen.getByText('Help')).toBeTruthy();
-      expect(screen.getByText('Support')).toBeTruthy();
-      expect(screen.getByText('Contact')).toBeTruthy();
+      expect(screen.getByText('Help')).toHaveTextContent('Help');
+      expect(screen.getByText('Support')).toHaveTextContent('Support');
+      expect(screen.getByText('Contact')).toHaveTextContent('Contact');
     });
   });
 
@@ -161,7 +161,7 @@ describe('ALMFooter', () => {
       );
 
       const button = container.querySelector('.helpButtonDisabled');
-      expect(button).toBeTruthy();
+      expect(button).not.toBeNull();
       expect(button?.hasAttribute('disabled')).toBe(true);
     });
   });
@@ -184,7 +184,7 @@ describe('ALMFooter', () => {
       renderWithIntl(<ALMFooter nativeExtensions={extensions} />);
 
       setTimeout(() => {
-        expect(screen.getByText('Extension 1')).toBeTruthy();
+        expect(screen.getByText('Extension 1')).toHaveTextContent('Extension 1');
         done();
       }, 100);
     });
@@ -209,7 +209,7 @@ describe('ALMFooter', () => {
 
         setTimeout(() => {
           const dialog = screen.queryByTestId('extension-iframe-dialog');
-          expect(dialog).toBeTruthy();
+          expect(dialog).not.toBeNull();
           done();
         }, 100);
       }, 100);
@@ -314,7 +314,7 @@ describe('ALMFooter', () => {
 
       const { container } = renderWithIntl(<ALMFooter footerConfig={{ custom: true }} />);
 
-      expect(container.querySelector('#custom-footer-injections')).toBeTruthy();
+      expect(container.querySelector('#custom-footer-injections')).not.toBeNull();
     });
 
     it('should not render default footer when custom styling is enabled', () => {
@@ -357,7 +357,7 @@ describe('ALMFooter', () => {
 
       renderWithIntl(<ALMFooter accountJson={accountJson} />);
 
-      expect(screen.getByText('Account Help')).toBeTruthy();
+      expect(screen.getByText('Account Help')).toHaveTextContent('Account Help');
     });
 
     it('should prioritize accountJson over learnerHelpLinks prop', () => {
@@ -379,7 +379,7 @@ describe('ALMFooter', () => {
 
       renderWithIntl(<ALMFooter accountJson={accountJson} learnerHelpLinks={learnerHelpLinks} />);
 
-      expect(screen.getByText('Account Link')).toBeTruthy();
+      expect(screen.getByText('Account Link')).toHaveTextContent('Account Link');
       expect(screen.queryByText('Prop Link')).toBeNull();
     });
   });
@@ -388,19 +388,19 @@ describe('ALMFooter', () => {
     it('should apply header class', () => {
       const { container } = renderWithIntl(<ALMFooter />);
 
-      expect(container.querySelector('.header')).toBeTruthy();
+      expect(container.querySelector('.header')).not.toBeNull();
     });
 
     it('should apply footer class', () => {
       const { container } = renderWithIntl(<ALMFooter />);
 
-      expect(container.querySelector('.footer')).toBeTruthy();
+      expect(container.querySelector('.footer')).not.toBeNull();
     });
 
     it('should apply footerMenu class', () => {
       const { container } = renderWithIntl(<ALMFooter />);
 
-      expect(container.querySelector('.footerMenu')).toBeTruthy();
+      expect(container.querySelector('.footerMenu')).not.toBeNull();
     });
 
     it('should apply helpButton class when links are enabled', () => {
@@ -408,7 +408,7 @@ describe('ALMFooter', () => {
 
       const { container } = renderWithIntl(<ALMFooter learnerHelpLinks={learnerHelpLinks} />);
 
-      expect(container.querySelector('.helpButton')).toBeTruthy();
+      expect(container.querySelector('.helpButton')).not.toBeNull();
     });
 
     it('should apply helpButtonDisabled class when links are disabled', () => {
@@ -418,7 +418,7 @@ describe('ALMFooter', () => {
         <ALMFooter learnerHelpLinks={learnerHelpLinks} disableLinks={true} />
       );
 
-      expect(container.querySelector('.helpButtonDisabled')).toBeTruthy();
+      expect(container.querySelector('.helpButtonDisabled')).not.toBeNull();
     });
 
     it('should apply marginOnly class for separator when learnerHelpLinks exists', () => {
@@ -429,7 +429,7 @@ describe('ALMFooter', () => {
 
       const { container } = renderWithIntl(<ALMFooter learnerHelpLinks={learnerHelpLinks} />);
 
-      expect(container.querySelector('.marginOnly')).toBeTruthy();
+      expect(container.querySelector('.marginOnly')).not.toBeNull();
     });
   });
 
@@ -450,7 +450,7 @@ describe('ALMFooter', () => {
       const { container } = renderWithIntl(<ALMFooter />);
 
       // Component should still render
-      expect(container.querySelector('.footerMenu')).toBeTruthy();
+      expect(container.querySelector('.footerMenu')).not.toBeNull();
     });
   });
 
@@ -458,25 +458,25 @@ describe('ALMFooter', () => {
     it('should handle empty learnerHelpLinks array', () => {
       const { container } = renderWithIntl(<ALMFooter learnerHelpLinks={[]} />);
 
-      expect(container.querySelector('.footerMenu')).toBeTruthy();
+      expect(container.querySelector('.footerMenu')).not.toBeNull();
     });
 
     it('should handle undefined learnerHelpLinks', () => {
       const { container } = renderWithIntl(<ALMFooter />);
 
-      expect(container.querySelector('.footerMenu')).toBeTruthy();
+      expect(container.querySelector('.footerMenu')).not.toBeNull();
     });
 
     it('should handle empty extensions array', () => {
       const { container } = renderWithIntl(<ALMFooter nativeExtensions={[]} />);
 
-      expect(container.querySelector('.footerMenu')).toBeTruthy();
+      expect(container.querySelector('.footerMenu')).not.toBeNull();
     });
 
     it('should handle undefined extensions', () => {
       const { container } = renderWithIntl(<ALMFooter />);
 
-      expect(container.querySelector('.footerMenu')).toBeTruthy();
+      expect(container.querySelector('.footerMenu')).not.toBeNull();
     });
 
     it('should handle malformed accountJson', () => {
@@ -524,6 +524,7 @@ describe('ALMFooter', () => {
       setTimeout(() => {
         const button = screen.getByText('Extension') as HTMLButtonElement;
         expect(button.disabled).toBe(true);
+        expect(button.tagName).toBe('BUTTON');
         done();
       }, 100);
     });

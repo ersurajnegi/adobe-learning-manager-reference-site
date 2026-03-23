@@ -50,20 +50,18 @@ describe('PrlChips', () => {
   describe('Basic Rendering', () => {
     it('should render without crashing', () => {
       const { container } = render(<PrlChips {...defaultProps} />);
-      expect(container).toBeTruthy();
+      expect(container.querySelector('[role="radiogroup"]')).toHaveAttribute('aria-label', 'Select skills');
     });
 
     it('should render all option chips', () => {
-      render(<PrlChips {...defaultProps} />);
-      expect(screen.getByText('JavaScript')).toBeTruthy();
-      expect(screen.getByText('Python')).toBeTruthy();
-      expect(screen.getByText('React')).toBeTruthy();
+      const { container } = render(<PrlChips {...defaultProps} />);
+      expect(container.querySelectorAll('[role="checkbox"]').length).toBe(mockOptions.length);
     });
 
     it('should render container with radiogroup role', () => {
       const { container } = render(<PrlChips {...defaultProps} />);
       const radioGroup = container.querySelector('[role="radiogroup"]');
-      expect(radioGroup).toBeTruthy();
+      expect(radioGroup).toHaveAttribute('aria-label', 'Select skills');
     });
 
     it('should render container with aria-label', () => {
@@ -82,10 +80,10 @@ describe('PrlChips', () => {
   describe('Selection State with Array', () => {
     it('should show selected state for items in selectedOptions array', () => {
       render(<PrlChips {...defaultProps} />);
-      
+
       const jsButton = screen.getByLabelText('JavaScript');
       expect(jsButton.getAttribute('aria-checked')).toBe('true');
-      expect(screen.getByTestId('checkmark-icon')).toBeTruthy();
+      expect(screen.getByTestId('checkmark-icon')).toBeInTheDocument();
     });
 
     it('should not show selected state for unselected items', () => {
@@ -215,10 +213,12 @@ describe('PrlChips', () => {
   describe('Checkmark Icon', () => {
     it('should display checkmark icon for selected items', () => {
       render(<PrlChips {...defaultProps} />);
-      
-      // JavaScript is selected, should have checkmark
+
+      // JavaScript is selected; checkmark icon is present; Python is not selected so it has none
       const jsButton = screen.getByLabelText('JavaScript');
-      expect(jsButton.querySelector('[data-testid="checkmark-icon"]')).toBeTruthy();
+      const pythonButton = screen.getByLabelText('Python');
+      expect(jsButton.querySelector('[data-testid="checkmark-icon"]')).toBeInTheDocument();
+      expect(pythonButton.querySelector('[data-testid="checkmark-icon"]')).toBeNull();
     });
 
     it('should not display checkmark icon for unselected items', () => {
@@ -258,16 +258,16 @@ describe('PrlChips', () => {
       const { container } = render(
         <PrlChips {...defaultProps} options={undefined} />
       );
-      
-      expect(container).toBeTruthy();
+
+      expect(container.querySelectorAll('[role="checkbox"]').length).toBe(0);
     });
 
     it('should handle null options', () => {
       const { container } = render(
         <PrlChips {...defaultProps} options={null} />
       );
-      
-      expect(container).toBeTruthy();
+
+      expect(container.querySelectorAll('[role="checkbox"]').length).toBe(0);
     });
 
     it('should handle empty selectedOptions array', () => {
@@ -288,22 +288,21 @@ describe('PrlChips', () => {
 
     it('should handle single option', () => {
       const singleOption = [{ id: 'skill-1', name: 'Only Skill' }];
-      
-      render(<PrlChips {...defaultProps} options={singleOption} />);
-      
-      expect(screen.getByText('Only Skill')).toBeTruthy();
+      const { container } = render(<PrlChips {...defaultProps} options={singleOption} />);
+
+      expect(container.querySelectorAll('[role="checkbox"]').length).toBe(1);
     });
 
     it('should handle options with special characters in name', () => {
       const specialOptions = [
-        { id: 'skill-1', name: 'C++/C#' },
-        { id: 'skill-2', name: 'Node.js & Express' },
+        { id: 'skill-special-1', name: 'C++/C#' },
+        { id: 'skill-special-2', name: 'Node.js & Express' },
       ];
 
-      render(<PrlChips {...defaultProps} options={specialOptions} />);
-      
-      expect(screen.getByText('C++/C#')).toBeTruthy();
-      expect(screen.getByText('Node.js & Express')).toBeTruthy();
+      render(<PrlChips {...defaultProps} options={specialOptions} selectedOptions={[]} />);
+
+      expect(screen.getByLabelText('C++/C#').getAttribute('aria-checked')).toBe('false');
+      expect(screen.getByLabelText('Node.js & Express').getAttribute('aria-checked')).toBe('false');
     });
   });
 
@@ -311,7 +310,7 @@ describe('PrlChips', () => {
     it('should have proper role for container', () => {
       const { container } = render(<PrlChips {...defaultProps} />);
       const radioGroup = container.querySelector('[role="radiogroup"]');
-      expect(radioGroup).toBeTruthy();
+      expect(radioGroup).toHaveAttribute('aria-label', 'Select skills');
     });
 
     it('should have proper role for each chip button', () => {
@@ -329,10 +328,10 @@ describe('PrlChips', () => {
 
     it('should have aria-label on each button', () => {
       render(<PrlChips {...defaultProps} />);
-      
+
       mockOptions.forEach(option => {
         const button = screen.getByLabelText(option.name);
-        expect(button).toBeTruthy();
+        expect(button.getAttribute('aria-label')).toBe(option.name);
       });
     });
 
@@ -357,8 +356,8 @@ describe('PrlChips', () => {
 
   describe('Props Handling', () => {
     it('should accept all required props', () => {
-      const { container } = render(<PrlChips {...defaultProps} />);
-      expect(container).toBeTruthy();
+      render(<PrlChips {...defaultProps} />);
+      expect(screen.getByLabelText('Select skills').getAttribute('aria-label')).toBe('Select skills');
     });
 
     it('should work with minimal props', () => {
@@ -370,7 +369,7 @@ describe('PrlChips', () => {
       };
 
       const { container } = render(<PrlChips {...minimalProps} />);
-      expect(container).toBeTruthy();
+      expect(container.querySelectorAll('[role="checkbox"]').length).toBe(mockOptions.length);
     });
 
     it('should call onAdd when defined', () => {
@@ -401,9 +400,10 @@ describe('PrlChips', () => {
   describe('Component Structure', () => {
     it('should render with proper CSS classes', () => {
       const { container } = render(<PrlChips {...defaultProps} />);
-      
+
       const chipContainer = container.querySelector('.prlChipsContainer');
-      expect(chipContainer).toBeTruthy();
+      expect(chipContainer).toBeInTheDocument();
+      expect(chipContainer?.querySelectorAll('[role="checkbox"]').length).toBe(mockOptions.length);
     });
 
     it('should render each chip with proper class', () => {
@@ -415,10 +415,10 @@ describe('PrlChips', () => {
 
     it('should render label inside button', () => {
       render(<PrlChips {...defaultProps} />);
-      
+
       const button = screen.getByLabelText('JavaScript');
       const label = button.querySelector('label');
-      expect(label).toBeTruthy();
+      expect(label).toBeInTheDocument();
       expect(label?.textContent).toBe('JavaScript');
     });
   });

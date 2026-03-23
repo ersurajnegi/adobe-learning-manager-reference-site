@@ -1,5 +1,6 @@
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 import { IntlProvider } from 'react-intl';
 import PrimeCommunityComments from '@components/Community/PrimeCommunityComments/PrimeCommunityComments';
@@ -97,27 +98,27 @@ describe('PrimeCommunityComments', () => {
 
   describe('Basic Rendering', () => {
     it('should render the component', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      renderComponent();
+      expect(screen.getByText('Show more comments').tagName).toBe('BUTTON');
     });
 
     it('should render all comments for the post', () => {
       renderComponent();
-      expect(screen.getByTestId('comment-comment-1')).toBeTruthy();
-      expect(screen.getByTestId('comment-comment-2')).toBeTruthy();
-      expect(screen.getByTestId('comment-comment-3')).toBeTruthy();
+      expect(screen.getByTestId('comment-comment-1').textContent).toContain('First comment');
+      expect(screen.getByTestId('comment-comment-2').textContent).toContain('Second comment');
+      expect(screen.getByTestId('comment-comment-3').textContent).toContain('Answer comment');
     });
 
     it('should render comments with correct content', () => {
       renderComponent();
-      expect(screen.getByText('Comment: First comment')).toBeTruthy();
-      expect(screen.getByText('Comment: Second comment')).toBeTruthy();
-      expect(screen.getByText('Comment: Answer comment')).toBeTruthy();
+      expect(screen.getByTestId('comment-comment-1').textContent).toContain('Comment: First comment');
+      expect(screen.getByTestId('comment-comment-2').textContent).toContain('Comment: Second comment');
+      expect(screen.getByTestId('comment-comment-3').textContent).toContain('Comment: Answer comment');
     });
 
     it('should show load more button when has more items', () => {
       renderComponent();
-      expect(screen.getByText('Show more comments')).toBeTruthy();
+      expect(screen.getByText('Show more comments').tagName).toBe('BUTTON');
     });
 
     it('should not show load more button when no more items', () => {
@@ -152,9 +153,9 @@ describe('PrimeCommunityComments', () => {
 
       renderComponent();
 
-      expect(screen.getByTestId('comment-comment-1')).toBeTruthy();
+      expect(screen.getByTestId('comment-comment-1').textContent).toContain('Post 123 comment');
       expect(screen.queryByTestId('comment-comment-2')).toBeNull();
-      expect(screen.getByTestId('comment-comment-3')).toBeTruthy();
+      expect(screen.getByTestId('comment-comment-3').textContent).toContain('Another Post 123 comment');
     });
 
     it('should handle empty comments list', () => {
@@ -246,7 +247,7 @@ describe('PrimeCommunityComments', () => {
       renderComponent();
       const button = screen.getByText('Show more comments');
 
-      fireEvent.click(button);
+      userEvent.click(button);
 
       expect(mockLoadMoreComments).toHaveBeenCalledTimes(1);
     });
@@ -255,9 +256,9 @@ describe('PrimeCommunityComments', () => {
       renderComponent();
       const button = screen.getByText('Show more comments');
 
-      fireEvent.click(button);
-      fireEvent.click(button);
-      fireEvent.click(button);
+      userEvent.click(button);
+      userEvent.click(button);
+      userEvent.click(button);
 
       expect(mockLoadMoreComments).toHaveBeenCalledTimes(3);
     });
@@ -276,8 +277,8 @@ describe('PrimeCommunityComments', () => {
     it('should handle missing deleteCommentHandler gracefully', () => {
       renderComponent({ deleteCommentHandler: undefined });
 
-      // Component should render without errors
-      expect(screen.getByTestId('comment-comment-1')).toBeTruthy();
+      // All comments still render when handler is absent
+      expect(screen.getByTestId('comment-comment-1').textContent).toContain('First comment');
     });
   });
 
@@ -300,7 +301,7 @@ describe('PrimeCommunityComments', () => {
       renderComponent();
       const button = screen.getAllByText('Mark as Answer')[0];
 
-      fireEvent.click(button);
+      userEvent.click(button);
 
       await mockMarkCommentAsRightAnswer.mock.results[0].value;
       expect(mockMarkCommentAsRightAnswer).toHaveBeenCalledWith('comment-1', true);
@@ -310,12 +311,12 @@ describe('PrimeCommunityComments', () => {
       renderComponent();
       const button = screen.getAllByText('Mark as Answer')[0];
 
-      fireEvent.click(button);
+      userEvent.click(button);
 
       await mockMarkCommentAsRightAnswer.mock.results[0].value;
 
       // The answerCommentId state should be updated
-      expect(mockMarkCommentAsRightAnswer).toHaveBeenCalled();
+      expect(mockMarkCommentAsRightAnswer).toHaveBeenCalledWith('comment-1', true);
     });
 
     it('should handle unmark as correct answer', async () => {
@@ -325,10 +326,10 @@ describe('PrimeCommunityComments', () => {
       const button = screen.getAllByText('Mark as Answer')[2]; // The answer comment
 
       // Mock marking as false (unmarking)
-      fireEvent.click(button);
+      userEvent.click(button);
 
       await mockMarkCommentAsRightAnswer.mock.results[0].value;
-      expect(mockMarkCommentAsRightAnswer).toHaveBeenCalled();
+      expect(mockMarkCommentAsRightAnswer).toHaveBeenCalledWith('comment-3', true);
     });
 
     it('should handle error when marking answer', async () => {
@@ -338,7 +339,7 @@ describe('PrimeCommunityComments', () => {
       renderComponent();
       const button = screen.getAllByText('Mark as Answer')[0];
 
-      fireEvent.click(button);
+      userEvent.click(button);
 
       try {
         await mockMarkCommentAsRightAnswer.mock.results[0].value;
@@ -356,7 +357,7 @@ describe('PrimeCommunityComments', () => {
   describe('Internationalization', () => {
     it('should display translated load more text', () => {
       renderComponent();
-      expect(screen.getByText('Show more comments')).toBeTruthy();
+      expect(screen.getByText('Show more comments').tagName).toBe('BUTTON');
     });
 
     it('should handle different locales', () => {
@@ -370,7 +371,7 @@ describe('PrimeCommunityComments', () => {
         </IntlProvider>
       );
 
-      expect(screen.getByText('Voir plus de commentaires')).toBeTruthy();
+      expect(screen.getByText('Voir plus de commentaires').tagName).toBe('BUTTON');
     });
 
     it('should use default message if translation missing', () => {
@@ -380,7 +381,7 @@ describe('PrimeCommunityComments', () => {
         </IntlProvider>
       );
 
-      expect(screen.getByText('Show more comments')).toBeTruthy();
+      expect(screen.getByText('Show more comments').tagName).toBe('BUTTON');
     });
   });
 
@@ -407,8 +408,8 @@ describe('PrimeCommunityComments', () => {
 
       renderComponent();
 
-      expect(screen.getByTestId('comment-comment-0')).toBeTruthy();
-      expect(screen.getByTestId('comment-comment-49')).toBeTruthy();
+      expect(screen.getByTestId('comment-comment-0').textContent).toContain('Comment 0');
+      expect(screen.getByTestId('comment-comment-49').textContent).toContain('Comment 49');
     });
 
     it('should handle comments with special characters', () => {
@@ -426,7 +427,9 @@ describe('PrimeCommunityComments', () => {
 
       renderComponent();
 
-      expect(screen.getByText('Comment: Comment with <html> & "quotes"')).toBeTruthy();
+      expect(screen.getByTestId('comment-comment-1').textContent).toContain(
+        'Comment: Comment with <html> & "quotes"'
+      );
     });
 
     it('should handle multiple correct answers in different posts', () => {
@@ -447,9 +450,9 @@ describe('PrimeCommunityComments', () => {
       renderComponent();
 
       // Should only show comments from post-123
-      expect(screen.getByTestId('comment-comment-1')).toBeTruthy();
+      expect(screen.getByTestId('comment-comment-1').getAttribute('data-is-answer')).toBe('true');
       expect(screen.queryByTestId('comment-comment-2')).toBeNull();
-      expect(screen.getByTestId('comment-comment-3')).toBeTruthy();
+      expect(screen.getByTestId('comment-comment-3').getAttribute('data-is-answer')).toBe('false');
     });
   });
 

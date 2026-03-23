@@ -120,7 +120,7 @@ describe('ALMLikertQuestionComponent', () => {
   describe('Basic Rendering', () => {
     it('should render without crashing', () => {
       render(<ALMLikertQuestionComponent {...defaultProps} />);
-      expect(screen.getByText('I am satisfied with this course')).toBeTruthy();
+      expect(screen.getByText('I am satisfied with this course')).toHaveTextContent('I am satisfied with this course');
     });
 
     it('should render question label with correct text', () => {
@@ -132,27 +132,29 @@ describe('ALMLikertQuestionComponent', () => {
     it('should render question label with question id', () => {
       const { container } = render(<ALMLikertQuestionComponent {...defaultProps} />);
       const label = container.querySelector('#likert-question-123');
-      expect(label).toBeTruthy();
+      expect(label).not.toBeNull();
+      expect(label?.id).toBe('likert-question-123');
     });
 
     it('should render question label with locale attribute', () => {
       const { container } = render(<ALMLikertQuestionComponent {...defaultProps} locale="fr" />);
       const label = container.querySelector('label[lang="fr"]');
-      expect(label).toBeTruthy();
+      expect(label).not.toBeNull();
+      expect(label?.getAttribute('lang')).toBe('fr');
     });
 
     it('should render RadioGroup', () => {
       render(<ALMLikertQuestionComponent {...defaultProps} />);
-      expect(screen.getByTestId('radio-group')).toBeTruthy();
+      expect(screen.getByTestId('radio-group')).toHaveAttribute('data-testid', 'radio-group');
     });
 
     it('should render all 5 Likert scale options', () => {
       render(<ALMLikertQuestionComponent {...defaultProps} />);
-      expect(screen.getByText('Strongly Agree')).toBeTruthy();
-      expect(screen.getByText('Agree')).toBeTruthy();
-      expect(screen.getByText('Neutral')).toBeTruthy();
-      expect(screen.getByText('Disagree')).toBeTruthy();
-      expect(screen.getByText('Strongly Disagree')).toBeTruthy();
+      expect(screen.getByText('Strongly Agree')).toHaveTextContent('Strongly Agree');
+      expect(screen.getByText('Agree')).toHaveTextContent('Agree');
+      expect(screen.getByText('Neutral')).toHaveTextContent('Neutral');
+      expect(screen.getByText('Disagree')).toHaveTextContent('Disagree');
+      expect(screen.getByText('Strongly Disagree')).toHaveTextContent('Strongly Disagree');
     });
   });
 
@@ -160,7 +162,7 @@ describe('ALMLikertQuestionComponent', () => {
     it('should render aria-hidden question text span', () => {
       const { container } = render(<ALMLikertQuestionComponent {...defaultProps} />);
       const questionSpan = container.querySelector('#likert-question-123-question-text');
-      expect(questionSpan).toBeTruthy();
+      expect(questionSpan).not.toBeNull();
       expect(questionSpan?.textContent).toContain('Question 1');
       expect(questionSpan?.textContent).toContain('I am satisfied with this course');
     });
@@ -173,7 +175,8 @@ describe('ALMLikertQuestionComponent', () => {
     it('should apply aria_hidden class to question text span', () => {
       const { container } = render(<ALMLikertQuestionComponent {...defaultProps} />);
       const span = container.querySelector('#likert-question-123-question-text.aria_hidden');
-      expect(span).toBeTruthy();
+      expect(span).not.toBeNull();
+      expect(span?.id).toBe('likert-question-123-question-text');
     });
   });
 
@@ -212,7 +215,7 @@ describe('ALMLikertQuestionComponent', () => {
     it('should have role="radiogroup"', () => {
       render(<ALMLikertQuestionComponent {...defaultProps} />);
       const radioGroup = screen.getByRole('radiogroup');
-      expect(radioGroup).toBeTruthy();
+      expect(radioGroup).toHaveAttribute('role', 'radiogroup');
     });
   });
 
@@ -362,7 +365,8 @@ describe('ALMLikertQuestionComponent', () => {
     it('should apply feedback_mandatory class when question is required', () => {
       const { container } = render(<ALMLikertQuestionComponent {...defaultProps} />);
       const label = container.querySelector('.feedback_mandatory');
-      expect(label).toBeTruthy();
+      expect(label).not.toBeNull();
+      expect(label?.tagName).toBe('LABEL');
     });
 
     it('should not apply feedback_mandatory class when question is not required', () => {
@@ -378,7 +382,7 @@ describe('ALMLikertQuestionComponent', () => {
   describe('Error Message Handler', () => {
     it('should have error message handler configured', () => {
       render(<ALMLikertQuestionComponent {...defaultProps} />);
-      expect(screen.getByTestId('radio-group')).toBeTruthy();
+      expect(screen.getByTestId('error-message-handler')).toHaveTextContent('This field is required');
     });
 
     it('should display error message when validation fails', () => {
@@ -392,19 +396,22 @@ describe('ALMLikertQuestionComponent', () => {
     it('should render with English locale', () => {
       const { container } = render(<ALMLikertQuestionComponent {...defaultProps} locale="en" />);
       const label = container.querySelector('label[lang="en"]');
-      expect(label).toBeTruthy();
+      expect(label).not.toBeNull();
+      expect(label?.getAttribute('lang')).toBe('en');
     });
 
     it('should render with French locale', () => {
       const { container } = render(<ALMLikertQuestionComponent {...defaultProps} locale="fr" />);
       const label = container.querySelector('label[lang="fr"]');
-      expect(label).toBeTruthy();
+      expect(label).not.toBeNull();
+      expect(label?.getAttribute('lang')).toBe('fr');
     });
 
     it('should render with Spanish locale', () => {
       const { container } = render(<ALMLikertQuestionComponent {...defaultProps} locale="es" />);
       const label = container.querySelector('label[lang="es"]');
-      expect(label).toBeTruthy();
+      expect(label).not.toBeNull();
+      expect(label?.getAttribute('lang')).toBe('es');
     });
   });
 
@@ -458,19 +465,19 @@ describe('ALMLikertQuestionComponent', () => {
   describe('Edge Cases', () => {
     it('should handle empty question text', () => {
       render(<ALMLikertQuestionComponent {...defaultProps} questionText="" />);
-      expect(screen.getByTestId('radio-group')).toBeTruthy();
+      expect(screen.getByTestId('radio-group')).toHaveAttribute('role', 'radiogroup');
     });
 
     it('should handle very long question text', () => {
       const longText = 'This is a very long question text that might wrap across multiple lines in the UI and should still render correctly';
       render(<ALMLikertQuestionComponent {...defaultProps} questionText={longText} />);
-      expect(screen.getByText(longText)).toBeTruthy();
+      expect(screen.getByText(longText)).toHaveTextContent(longText);
     });
 
     it('should handle special characters in question text', () => {
       const specialText = "I'm satisfied with this course's quality & its content (100%)!";
       render(<ALMLikertQuestionComponent {...defaultProps} questionText={specialText} />);
-      expect(screen.getByText(specialText)).toBeTruthy();
+      expect(screen.getByText(specialText)).toHaveTextContent(specialText);
     });
 
     it('should handle question with different id format', () => {
@@ -478,7 +485,8 @@ describe('ALMLikertQuestionComponent', () => {
       const { container } = render(
         <ALMLikertQuestionComponent {...defaultProps} question={customQuestion} />
       );
-      expect(container.querySelector('#q-001-likert')).toBeTruthy();
+      expect(container.querySelector('#q-001-likert')).not.toBeNull();
+      expect(container.querySelector('#q-001-likert')?.id).toBe('q-001-likert');
     });
   });
 
@@ -495,11 +503,11 @@ describe('ALMLikertQuestionComponent', () => {
 
     it('should update when onAnswerChange changes', () => {
       const { rerender } = render(<ALMLikertQuestionComponent {...defaultProps} />);
-      expect(screen.getByTestId('radio-group')).toBeTruthy();
-      
+      expect(screen.getByTestId('radio-group')).toHaveAttribute('role', 'radiogroup');
+
       const newOnAnswerChange = jest.fn();
       rerender(<ALMLikertQuestionComponent {...defaultProps} onAnswerChange={newOnAnswerChange} />);
-      expect(screen.getByTestId('radio-group')).toBeTruthy();
+      expect(screen.getByTestId('radio-group')).toHaveAttribute('role', 'radiogroup');
     });
   });
 
@@ -507,7 +515,8 @@ describe('ALMLikertQuestionComponent', () => {
     it('should have proper label-input association', () => {
       const { container } = render(<ALMLikertQuestionComponent {...defaultProps} />);
       const label = container.querySelector('label#likert-question-123');
-      expect(label).toBeTruthy();
+      expect(label).not.toBeNull();
+      expect(label?.tagName).toBe('LABEL');
     });
 
     it('should have aria-labelledby on RadioGroup', () => {
@@ -525,13 +534,14 @@ describe('ALMLikertQuestionComponent', () => {
     it('should have role="radiogroup"', () => {
       render(<ALMLikertQuestionComponent {...defaultProps} />);
       const radioGroup = screen.getByRole('radiogroup');
-      expect(radioGroup).toBeTruthy();
+      expect(radioGroup).toHaveAttribute('role', 'radiogroup');
     });
 
     it('should have lang attribute on label', () => {
       const { container } = render(<ALMLikertQuestionComponent {...defaultProps} locale="en" />);
       const label = container.querySelector('label[lang="en"]');
-      expect(label).toBeTruthy();
+      expect(label).not.toBeNull();
+      expect(label?.getAttribute('lang')).toBe('en');
     });
   });
 
@@ -539,45 +549,39 @@ describe('ALMLikertQuestionComponent', () => {
     it('should render complete component with all elements for wide screen', () => {
       mockScreenWidth = 800;
       const { container } = render(<ALMLikertQuestionComponent {...defaultProps} />);
-      
+
       // Check label
-      expect(container.querySelector('label#likert-question-123')).toBeTruthy();
-      
-      // Check radio group
-      expect(screen.getByTestId('radio-group')).toBeTruthy();
-      
-      // Check all options
-      expect(screen.getByText('Strongly Agree')).toBeTruthy();
-      expect(screen.getByText('Agree')).toBeTruthy();
-      expect(screen.getByText('Neutral')).toBeTruthy();
-      expect(screen.getByText('Disagree')).toBeTruthy();
-      expect(screen.getByText('Strongly Disagree')).toBeTruthy();
-      
-      // Check orientation
+      expect(container.querySelector('label#likert-question-123')).not.toBeNull();
+
+      // Check radio group orientation
       const radioGroup = screen.getByTestId('radio-group');
       expect(radioGroup.getAttribute('data-orientation')).toBe('horizontal');
+
+      // Check all options
+      expect(screen.getByText('Strongly Agree')).toHaveTextContent('Strongly Agree');
+      expect(screen.getByText('Agree')).toHaveTextContent('Agree');
+      expect(screen.getByText('Neutral')).toHaveTextContent('Neutral');
+      expect(screen.getByText('Disagree')).toHaveTextContent('Disagree');
+      expect(screen.getByText('Strongly Disagree')).toHaveTextContent('Strongly Disagree');
     });
 
     it('should render complete component with all elements for narrow screen', () => {
       mockScreenWidth = 600;
       const { container } = render(<ALMLikertQuestionComponent {...defaultProps} />);
-      
+
       // Check label
-      expect(container.querySelector('label#likert-question-123')).toBeTruthy();
-      
-      // Check radio group
-      expect(screen.getByTestId('radio-group')).toBeTruthy();
-      
-      // Check all options
-      expect(screen.getByText('Strongly Agree')).toBeTruthy();
-      expect(screen.getByText('Agree')).toBeTruthy();
-      expect(screen.getByText('Neutral')).toBeTruthy();
-      expect(screen.getByText('Disagree')).toBeTruthy();
-      expect(screen.getByText('Strongly Disagree')).toBeTruthy();
-      
-      // Check orientation
+      expect(container.querySelector('label#likert-question-123')).not.toBeNull();
+
+      // Check radio group orientation
       const radioGroup = screen.getByTestId('radio-group');
       expect(radioGroup.getAttribute('data-orientation')).toBe('vertical');
+
+      // Check all options
+      expect(screen.getByText('Strongly Agree')).toHaveTextContent('Strongly Agree');
+      expect(screen.getByText('Agree')).toHaveTextContent('Agree');
+      expect(screen.getByText('Neutral')).toHaveTextContent('Neutral');
+      expect(screen.getByText('Disagree')).toHaveTextContent('Disagree');
+      expect(screen.getByText('Strongly Disagree')).toHaveTextContent('Strongly Disagree');
     });
 
     it('should handle disabled state with required question', () => {
@@ -589,12 +593,10 @@ describe('ALMLikertQuestionComponent', () => {
 
     it('should maintain consistent structure across renders', () => {
       const { rerender } = render(<ALMLikertQuestionComponent {...defaultProps} />);
-      const initialRadioGroup = screen.getByTestId('radio-group');
-      expect(initialRadioGroup).toBeTruthy();
-      
+      expect(screen.getByTestId('radio-group')).toHaveAttribute('role', 'radiogroup');
+
       rerender(<ALMLikertQuestionComponent {...defaultProps} questionText="Updated question" />);
-      const updatedRadioGroup = screen.getByTestId('radio-group');
-      expect(updatedRadioGroup).toBeTruthy();
+      expect(screen.getByTestId('radio-group')).toHaveAttribute('role', 'radiogroup');
     });
   });
 });

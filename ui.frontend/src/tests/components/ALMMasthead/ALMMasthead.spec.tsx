@@ -162,7 +162,7 @@ describe('ALMMasthead', () => {
       );
 
       setTimeout(() => {
-        expect(container.querySelector('#carousel')).toBeTruthy();
+        expect(container.querySelector('#carousel')?.getAttribute('role')).toBe('complementary');
         done();
       }, 200);
     });
@@ -171,7 +171,7 @@ describe('ALMMasthead', () => {
       const { container } = renderWithIntl(<ALMMasthead widget={defaultWidget} mastHeads={[]} />);
 
       setTimeout(() => {
-        expect(container.querySelector('#mastHead')).toBeTruthy();
+        expect(container.querySelector('#mastHead')).not.toBeNull();
         done();
       }, 200);
     });
@@ -192,7 +192,7 @@ describe('ALMMasthead', () => {
       renderWithIntl(<ALMMasthead widget={defaultWidget} mastHeads={defaultMastHeads} />);
 
       setTimeout(() => {
-        expect(screen.getByTestId('chevron-left')).toBeTruthy();
+        expect(screen.getByTestId('chevron-left').tagName).toBe('svg');
         done();
       }, 200);
     });
@@ -201,7 +201,7 @@ describe('ALMMasthead', () => {
       renderWithIntl(<ALMMasthead widget={defaultWidget} mastHeads={defaultMastHeads} />);
 
       setTimeout(() => {
-        expect(screen.getByTestId('chevron-right')).toBeTruthy();
+        expect(screen.getByTestId('chevron-right').tagName).toBe('svg');
         done();
       }, 200);
     });
@@ -236,7 +236,7 @@ describe('ALMMasthead', () => {
       renderWithIntl(<ALMMasthead widget={defaultWidget} mastHeads={defaultMastHeads} />);
 
       setTimeout(() => {
-        expect(screen.getByText('Learn More')).toBeTruthy();
+        expect(screen.getByText('Learn More').tagName).toBe('BUTTON');
         done();
       }, 200);
     });
@@ -306,7 +306,7 @@ describe('ALMMasthead', () => {
 
       setTimeout(() => {
         const title = document.querySelector('#masthead_title');
-        expect(title).toBeTruthy();
+        expect(title?.tagName).toBe('H2');
         done();
       }, 200);
     });
@@ -316,7 +316,7 @@ describe('ALMMasthead', () => {
 
       setTimeout(() => {
         const image = document.querySelector('[alt="First Slide"]');
-        expect(image).toBeTruthy();
+        expect(image?.tagName).toBe('IMG');
         done();
       }, 200);
     });
@@ -329,7 +329,7 @@ describe('ALMMasthead', () => {
       );
 
       setTimeout(() => {
-        expect(container.querySelector('#carousel')).toBeTruthy();
+        expect(container.querySelector('#carousel')?.getAttribute('role')).toBe('complementary');
         done();
       }, 200);
     });
@@ -338,7 +338,7 @@ describe('ALMMasthead', () => {
       const { container } = renderWithIntl(<ALMMasthead widget={defaultWidget} mastHeads={[]} />);
 
       setTimeout(() => {
-        expect(container.querySelector('#carousel')).toBeTruthy();
+        expect(container.querySelector('#carousel')?.getAttribute('role')).toBe('complementary');
         done();
       }, 200);
     });
@@ -357,7 +357,7 @@ describe('ALMMasthead', () => {
 
       setTimeout(() => {
         const image = document.querySelector('[alt="Masthead Image"]');
-        expect(image).toBeTruthy();
+        expect(image?.tagName).toBe('IMG');
         done();
       }, 200);
     });
@@ -370,7 +370,7 @@ describe('ALMMasthead', () => {
       );
 
       setTimeout(() => {
-        expect(container.querySelector('#carousel')).toBeTruthy();
+        expect(container.querySelector('#carousel')?.getAttribute('aria-labelledby')).toBe('masthead_title');
         done();
       }, 200);
     });

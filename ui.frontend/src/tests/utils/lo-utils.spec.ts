@@ -40,6 +40,7 @@ jest.mock('@almLib/utils/global', () => ({
 jest.mock('@almLib/utils/translationService', () => ({
   GetTranslation: jest.fn((key: string) => key),
   GetTranslationReplaced: jest.fn((key: string, value: string) => `${key} ${value}`),
+  getPreferredLocalizedMetadata: jest.fn((items: any[]) => items?.[0]),
 }));
 
 jest.mock('@almLib/utils/jsonAPIAdapter', () => ({
@@ -132,7 +133,7 @@ import APIServiceInstance from '@almLib/common/APIService';
 import { RestAdapter } from '@almLib/utils/restAdapter';
 import { JsonApiParse } from '@almLib/utils/jsonAPIAdapter';
 import { getALMConfig, getALMObject, getALMUser } from '@almLib/utils/global';
-import { GetTranslation, GetTranslationReplaced } from '@almLib/utils/translationService';
+import { GetTranslation, GetTranslationReplaced, getPreferredLocalizedMetadata } from '@almLib/utils/translationService';
 import { GetFormattedDate } from '@almLib/utils/dateTime';
 import { filterLoReourcesBasedOnResourceType, filterTrainingInstance } from '@almLib/utils/hooks';
 import { arePrerequisitesEnforcedAndCompleted } from '@almLib/utils/overview';
@@ -190,6 +191,7 @@ describe('utils/lo-utils.ts', () => {
     // Configure translation mocks
     (GetTranslation as jest.Mock).mockImplementation((key: string) => key);
     (GetTranslationReplaced as jest.Mock).mockImplementation((key: string, value: string) => `${key} ${value}`);
+    (getPreferredLocalizedMetadata as jest.Mock).mockImplementation((items: any[]) => items?.[0]);
   });
 
   describe('enrollTraining', () => {
@@ -469,7 +471,7 @@ describe('utils/lo-utils.ts', () => {
   describe('isSuccessfullyCompleted', () => {
     it('should return true if completed and succeeded', () => {
       const grade = { completed: true, dateSuccess: '2024-01-01' } as any;
-      expect(isSuccessfullyCompleted(grade)).toBeTruthy();
+      expect(isSuccessfullyCompleted(grade)).toBe('2024-01-01');
     });
 
     it('should return false if not completed', () => {
@@ -549,7 +551,7 @@ describe('utils/lo-utils.ts', () => {
         multipleAttempt: { maxAttemptCount: 3, infiniteAttempts: false },
         learnerAttemptInfo: { currentAttemptNumber: 4 },
       } as any;
-      expect(isAdminReset(loResource)).toBeTruthy();
+      expect(isAdminReset(loResource)).toBe(true);
     });
 
     it('should return false if no admin reset', () => {
@@ -1025,7 +1027,7 @@ describe('utils/lo-utils.ts', () => {
     it('should return true when passed and completed', () => {
       const grade = { completed: true, dateSuccess: '2024-01-01' } as any;
       const result = isSuccessfullyCompleted(grade);
-      expect(result).toBeTruthy(); // Returns dateSuccess string (truthy)
+      expect(result).toBe('2024-01-01');
     });
 
     it('should return false when not passed', () => {
@@ -1235,7 +1237,7 @@ describe('utils/lo-utils.ts', () => {
         learnerAttemptInfo: { currentAttemptNumber: 4 },
       } as any;
       const result = isAdminReset(loResource);
-      expect(result).toBeTruthy();
+      expect(result).toBe(true);
     });
 
     it('should return false when not admin reset', () => {
@@ -1561,9 +1563,10 @@ describe('utils/lo-utils.ts', () => {
         new Error('Fetch failed')
       );
 
-      await expect(
-        fetchCourseInstanceMapping(training, 'instance-1', courseInstanceMap)
-      ).resolves.not.toThrow();
+      await fetchCourseInstanceMapping(training, 'instance-1', courseInstanceMap);
+
+      // courseInstanceMap should remain unchanged when fetch fails
+      expect(Object.keys(courseInstanceMap)).toHaveLength(0);
     });
 
     it('should handle null response', async () => {

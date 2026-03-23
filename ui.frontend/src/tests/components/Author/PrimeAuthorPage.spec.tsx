@@ -283,52 +283,51 @@ describe('PrimeAuthorPage', () => {
 
       // For internal author (isLegacyAuthor=false), shows img, not SVG
       const avatar = container.querySelector('img.avatar');
-      expect(avatar).toBeTruthy();
       expect(avatar?.getAttribute('src')).toBe('https://example.com/avatar.jpg');
-      
-      expect(screen.getByText('All trainings by')).toBeTruthy();
-      expect(screen.getByText('John Doe')).toBeTruthy();
-      expect(screen.getByText('Experienced instructor')).toBeTruthy();
+
+      expect(screen.getByText('All trainings by').textContent).toBe('All trainings by');
+      expect(screen.getByText('John Doe').textContent).toBe('John Doe');
+      expect(screen.getByText('Experienced instructor').textContent).toBe('Experienced instructor');
     });
 
     it('should render back button', () => {
       render(<PrimeAuthorPage />);
 
       const backButton = screen.getByTestId('back-button-icon');
-      expect(backButton).toBeTruthy();
+      expect(backButton.getAttribute('data-testid')).toBe('back-button-icon');
     });
 
     it('should render training list', () => {
       render(<PrimeAuthorPage />);
 
-      expect(screen.getByTestId('training-list-training-1')).toBeTruthy();
-      expect(screen.getByTestId('training-list-training-2')).toBeTruthy();
+      expect(screen.getByTestId('training-list-training-1').textContent).toBe('Training 1');
+      expect(screen.getByTestId('training-list-training-2').textContent).toBe('Training 2');
     });
 
     it('should display total trainings count', () => {
       render(<PrimeAuthorPage />);
 
-      expect(screen.getByText('2 trainings')).toBeTruthy();
+      expect(screen.getByText('2 trainings').textContent).toBe('2 trainings');
     });
 
     it('should render view toggle buttons', () => {
       render(<PrimeAuthorPage />);
 
-      expect(screen.getByTestId('grid-view-icon')).toBeTruthy();
-      expect(screen.getByTestId('view-list-icon')).toBeTruthy();
+      expect(screen.getByTestId('grid-view-icon').getAttribute('data-testid')).toBe('grid-view-icon');
+      expect(screen.getByTestId('view-list-icon').getAttribute('data-testid')).toBe('view-list-icon');
     });
 
     it('should render sort picker in desktop view', () => {
       render(<PrimeAuthorPage />);
 
-      expect(screen.getByTestId('sort-picker')).toBeTruthy();
-      expect(screen.getByText('Sort by')).toBeTruthy();
+      expect((screen.getByTestId('sort-picker') as HTMLSelectElement).tagName).toBe('SELECT');
+      expect(screen.getByText('Sort by').textContent).toBe('Sort by');
     });
 
     it('should render go to top button', () => {
       render(<PrimeAuthorPage />);
 
-      expect(screen.getByTestId('go-to-top')).toBeTruthy();
+      expect(screen.getByTestId('go-to-top').getAttribute('data-testid')).toBe('go-to-top');
     });
   });
 
@@ -421,7 +420,7 @@ describe('PrimeAuthorPage', () => {
 
       render(<PrimeAuthorPage />);
 
-      expect(screen.getByText('No results found')).toBeTruthy();
+      expect(screen.getByText('No results found').textContent).toBe('No results found');
     });
 
     it('should not show no results when loading', () => {
@@ -447,7 +446,7 @@ describe('PrimeAuthorPage', () => {
 
       render(<PrimeAuthorPage />);
 
-      expect(screen.getByTestId('loader')).toBeTruthy();
+      expect(screen.getByTestId('loader').textContent).toBe('Loading...');
     });
 
     it('should show loader when has more items', () => {
@@ -459,7 +458,7 @@ describe('PrimeAuthorPage', () => {
 
       render(<PrimeAuthorPage />);
 
-      expect(screen.getByTestId('loader')).toBeTruthy();
+      expect(screen.getByTestId('loader').textContent).toBe('Loading...');
     });
   });
 
@@ -474,7 +473,7 @@ describe('PrimeAuthorPage', () => {
 
       render(<PrimeAuthorPage />);
 
-      expect(screen.getByTestId('feedback-wrapper')).toBeTruthy();
+      expect(screen.getByTestId('feedback-wrapper').getAttribute('data-testid')).toBe('feedback-wrapper');
     });
 
     it('should not render feedback wrapper when shouldLaunchFeedback is false', () => {
@@ -494,7 +493,7 @@ describe('PrimeAuthorPage', () => {
 
       render(<PrimeAuthorPage />);
 
-      expect(screen.getByTestId('sort-icon')).toBeTruthy();
+      expect(screen.getByTestId('sort-icon').getAttribute('data-testid')).toBe('sort-icon');
     });
 
     it('should not render sort picker in mobile view', () => {
@@ -519,7 +518,7 @@ describe('PrimeAuthorPage', () => {
       render(<PrimeAuthorPage />);
 
       const mobileCounts = screen.getAllByText('2 trainings');
-      expect(mobileCounts.length).toBeGreaterThan(0);
+      expect(mobileCounts[0].textContent).toBe('2 trainings');
     });
   });
 
@@ -533,7 +532,7 @@ describe('PrimeAuthorPage', () => {
 
       render(<PrimeAuthorPage {...props} />);
 
-      expect(screen.getByTestId('default-user-svg')).toBeTruthy();
+      expect(screen.getByTestId('default-user-svg').getAttribute('data-testid')).toBe('default-user-svg');
     });
 
     it('should use author name from props for external author', () => {
@@ -545,7 +544,7 @@ describe('PrimeAuthorPage', () => {
 
       render(<PrimeAuthorPage {...props} />);
 
-      expect(screen.getByText('External Author Name')).toBeTruthy();
+      expect(screen.getByText('External Author Name').textContent).toBe('External Author Name');
     });
   });
 

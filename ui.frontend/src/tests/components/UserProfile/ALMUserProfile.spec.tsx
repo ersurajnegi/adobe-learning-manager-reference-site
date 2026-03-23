@@ -99,15 +99,9 @@ describe('ALMUserProfile', () => {
   };
 
   describe('Basic Rendering', () => {
-    it('should render the component', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
-    });
-
     it('should render within error boundary', () => {
       renderComponent();
-      const errorBoundary = screen.getByTestId('error-boundary');
-      expect(errorBoundary).toBeTruthy();
+      expect(screen.getByTestId('error-boundary')).toHaveAttribute('data-testid', 'error-boundary');
     });
 
     it('should render profile header', () => {
@@ -117,14 +111,13 @@ describe('ALMUserProfile', () => {
 
     it('should render back button', () => {
       renderComponent();
-      const backButton = screen.getByTestId('back-button');
-      expect(backButton).toBeTruthy();
+      expect(screen.getByTestId('back-button')).toHaveTextContent('Back');
     });
 
-    it('should render file upload input', () => {
+    it('should render file upload input accepting images', () => {
       const { container } = renderComponent();
       const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
-      expect(fileInput).toBeTruthy();
+      expect(fileInput).toBeInTheDocument();
       expect(fileInput?.accept).toBe('image/*');
     });
   });
@@ -143,7 +136,7 @@ describe('ALMUserProfile', () => {
     it('should display user avatar', () => {
       const { container } = renderComponent();
       const avatar = container.querySelector('img.profileImage') as HTMLImageElement;
-      expect(avatar).toBeTruthy();
+      expect(avatar).toBeInTheDocument();
       expect(avatar?.src).toContain('avatar.jpg');
       expect(avatar?.alt).toBe('profile');
     });
@@ -194,7 +187,7 @@ describe('ALMUserProfile', () => {
     it('should render edit icon button', () => {
       const { container } = renderComponent();
       const editIcon = container.querySelector('.editIcon');
-      expect(editIcon).toBeTruthy();
+      expect(editIcon?.className).toContain('editIcon');
     });
 
     it('should trigger file input click when edit icon clicked', () => {
@@ -427,13 +420,13 @@ describe('ALMUserProfile', () => {
       }
 
       const containerWithPadding = container.querySelector('.detailsContainerWithBottomPadding');
-      expect(containerWithPadding).toBeTruthy();
+      expect(containerWithPadding?.className).toContain('detailsContainerWithBottomPadding');
     });
 
     it('should apply correct container class in normal state', () => {
       const { container } = renderComponent();
       const detailsContainer = container.querySelector('.detailsContainer');
-      expect(detailsContainer).toBeTruthy();
+      expect(detailsContainer?.className).toContain('detailsContainer');
     });
 
     it('should hide normal buttons during upload', async () => {
@@ -471,8 +464,7 @@ describe('ALMUserProfile', () => {
       fireEvent.change(fileInput);
 
       await waitFor(() => {
-        const progressArea = container.querySelector('.progressArea');
-        expect(progressArea).toBeTruthy();
+        expect(container.querySelector('.progressArea')?.className).toContain('progressArea');
       });
     });
 
@@ -489,8 +481,7 @@ describe('ALMUserProfile', () => {
       fireEvent.change(fileInput);
 
       await waitFor(() => {
-        const progressAreaMobile = container.querySelector('.progressAreaMobile');
-        expect(progressAreaMobile).toBeTruthy();
+        expect(container.querySelector('.progressAreaMobile')?.className).toContain('progressAreaMobile');
       });
     });
   });
@@ -513,7 +504,7 @@ describe('ALMUserProfile', () => {
       const { container } = renderComponent();
       const avatar = container.querySelector('img.profileImage') as HTMLImageElement;
       // When src is empty string, browser normalizes to current page URL
-      expect(avatar).toBeTruthy();
+      expect(avatar).toBeInTheDocument();
       expect(avatar?.getAttribute('src')).toBe('');
     });
 
@@ -537,8 +528,10 @@ describe('ALMUserProfile', () => {
 
       jest.advanceTimersByTime(500);
 
-      // Component should handle this gracefully
-      expect(container).toBeTruthy();
+      // Component should handle this gracefully — profile header remains visible
+      await waitFor(() => {
+        expect(container.textContent).toContain('Your Profile');
+      });
     });
   });
 
@@ -573,9 +566,9 @@ describe('ALMUserProfile', () => {
       const h2 = container.querySelector('h2');
       const h3 = container.querySelector('h3');
 
-      expect(h1).toBeTruthy();
-      expect(h2).toBeTruthy();
-      expect(h3).toBeTruthy();
+      expect(h1?.tagName).toBe('H1');
+      expect(h2?.tagName).toBe('H2');
+      expect(h3?.tagName).toBe('H3');
     });
   });
 });

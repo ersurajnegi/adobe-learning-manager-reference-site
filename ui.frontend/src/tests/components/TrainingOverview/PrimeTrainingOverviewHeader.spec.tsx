@@ -92,7 +92,7 @@ jest.mock('@utils/dateTime', () => ({
 jest.mock('@utils/lo-utils', () => ({
   getCertificationProofPendingMessage: () => 'Proof pending message',
   getCertificationStatusMessage: () => 'Certification status message',
-  getTrainingLink: (trainingId: string, accountId: string) => 
+  getTrainingLink: (trainingId: string, accountId: string) =>
     `https://example.com/training/${trainingId}?account=${accountId}`,
 }));
 
@@ -203,12 +203,12 @@ describe('PrimeTrainingOverviewHeader', () => {
   describe('Basic Rendering', () => {
     it('should display the training title', () => {
       renderComponent();
-      expect(screen.getByText('Test Training')).toBeTruthy();
+      expect(screen.getByText('Test Training')).toHaveTextContent('Test Training');
     });
 
     it('should apply sentence case to title', () => {
       renderComponent({ title: 'test training' });
-      expect(screen.getByText('Test training')).toBeTruthy();
+      expect(screen.getByText('Test training')).toHaveTextContent('Test training');
     });
 
     it('should display title with correct aria-label', () => {
@@ -222,19 +222,19 @@ describe('PrimeTrainingOverviewHeader', () => {
     it('should display learning program label', () => {
       const training = createMockTraining({ loType: 'learningProgram' });
       renderComponent({ training });
-      expect(screen.getByText('alm.training.learningProgram')).toBeTruthy();
+      expect(screen.getByText('alm.training.learningProgram')).toHaveTextContent('alm.training.learningProgram');
     });
 
     it('should display internal certification label', () => {
       const training = createMockTraining({ loType: 'certification', isExternal: false });
       renderComponent({ training });
-      expect(screen.getByText(/certification/i)).toBeTruthy();
+      expect(screen.getByText(/certification/i)).toHaveTextContent(/certification/i);
     });
 
     it('should display external certification label', () => {
       const training = createMockTraining({ loType: 'certification', isExternal: true });
       renderComponent({ training });
-      expect(screen.getByText(/certification/i)).toBeTruthy();
+      expect(screen.getByText(/certification/i)).toHaveTextContent(/certification/i);
     });
   });
 
@@ -242,28 +242,28 @@ describe('PrimeTrainingOverviewHeader', () => {
     it('should render bookmark button', () => {
       const { container } = renderComponent();
       const bookmarkButton = container.querySelector('button[class*="bookMark"]');
-      expect(bookmarkButton).toBeTruthy();
+      expect(bookmarkButton?.tagName).toBe('BUTTON');
     });
 
     it('should toggle bookmark on click', () => {
       const updateBookMark = jest.fn(() => Promise.resolve());
       const training = createMockTraining({ isBookmarked: false });
       const { container } = renderComponent({ training, updateBookMark });
-      
+
       const bookmarkButton = container.querySelector('button[class*="bookMark"]');
       fireEvent.click(bookmarkButton!);
-      
+
       expect(updateBookMark).toHaveBeenCalledWith(true, 'training1');
     });
 
     it('should not render bookmark button for non-enrollable courses', () => {
       const training = createMockTraining({ loType: 'course' });
-      const { container } = renderComponent({ 
-        training, 
+      const { container } = renderComponent({
+        training,
         isCourseEnrollable: false,
         isCourseEnrolled: false,
       });
-      
+
       const bookmarkButton = container.querySelector('button[class*="bookMark"]');
       expect(bookmarkButton).toBeFalsy();
     });
@@ -272,27 +272,27 @@ describe('PrimeTrainingOverviewHeader', () => {
   describe('Share Functionality', () => {
     it('should render share button on desktop', () => {
       renderComponent();
-      expect(screen.getByText('alm.text.share')).toBeTruthy();
+      expect(screen.getByText('alm.text.share')).toHaveTextContent('alm.text.share');
     });
 
     it('should toggle share menu on button click', () => {
       const { container } = renderComponent();
       const shareButton = screen.getByText('alm.text.share').closest('button');
-      
+
       fireEvent.click(shareButton!);
-      
-      expect(screen.getByText('alm.text.shareUrl')).toBeTruthy();
-      expect(screen.getByText('alm.text.shareViaEmail')).toBeTruthy();
+
+      expect(screen.getByText('alm.text.shareUrl')).toHaveTextContent('alm.text.shareUrl');
+      expect(screen.getByText('alm.text.shareViaEmail')).toHaveTextContent('alm.text.shareViaEmail');
     });
 
     it('should copy URL to clipboard', async () => {
       const { container } = renderComponent();
       const shareButton = screen.getByText('alm.text.share').closest('button');
       fireEvent.click(shareButton!);
-      
+
       const copyUrlButton = screen.getByText('alm.text.shareUrl').closest('button');
       fireEvent.click(copyUrlButton!);
-      
+
       expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
         'https://example.com/training/training1?account=account1'
       );
@@ -302,10 +302,10 @@ describe('PrimeTrainingOverviewHeader', () => {
       const { container } = renderComponent();
       const shareButton = screen.getByText('alm.text.share').closest('button');
       fireEvent.click(shareButton!);
-      
+
       const copyUrlButton = screen.getByText('alm.text.shareUrl').closest('button');
       fireEvent.click(copyUrlButton!);
-      
+
       expect(screen.queryByText('alm.text.shareUrl')).toBeFalsy();
     });
 
@@ -313,16 +313,16 @@ describe('PrimeTrainingOverviewHeader', () => {
       const originalLocation = window.location.href;
       delete (window as any).location;
       window.location = { href: '' } as any;
-      
+
       const { container } = renderComponent();
       const shareButton = screen.getByText('alm.text.share').closest('button');
       fireEvent.click(shareButton!);
-      
+
       const emailButton = screen.getByText('alm.text.shareViaEmail').closest('button');
       fireEvent.click(emailButton!);
-      
+
       expect(window.location.href).toContain('mailto:');
-      
+
       window.location.href = originalLocation;
     });
 
@@ -336,7 +336,7 @@ describe('PrimeTrainingOverviewHeader', () => {
           ratingsCount: 0,
         },
       });
-      
+
       renderComponent({ training });
       expect(screen.queryByTestId('star-rating')).toBeFalsy();
     });
@@ -348,7 +348,7 @@ describe('PrimeTrainingOverviewHeader', () => {
           ratingsCount: 250,
         },
       });
-      
+
       const { container } = renderComponent({ training });
       expect(container.textContent).toContain('250');
     });
@@ -358,7 +358,7 @@ describe('PrimeTrainingOverviewHeader', () => {
   describe('Enrollment Count Display', () => {
     it('should display enrollment count when not enrolled', () => {
       const instanceSummary = { enrollmentCount: 150 } as any;
-      
+
       const { container } = renderComponent({ instanceSummary, enrollment: undefined });
       expect(container.textContent).toContain('150');
     });
@@ -366,14 +366,14 @@ describe('PrimeTrainingOverviewHeader', () => {
     it('should not display enrollment count when enrolled', () => {
       const instanceSummary = { enrollmentCount: 150 } as any;
       const enrollment = { state: 'ENROLLED' } as any;
-      
+
       renderComponent({ instanceSummary, enrollment });
       expect(screen.queryByText('alm.overview.enrollment.count.text')).toBeFalsy();
     });
 
     it('should not display enrollment count when undefined', () => {
       const instanceSummary = {} as any;
-      
+
       renderComponent({ instanceSummary });
       expect(screen.queryByText('alm.overview.enrollment.count.text')).toBeFalsy();
     });
@@ -385,9 +385,9 @@ describe('PrimeTrainingOverviewHeader', () => {
         state: 'ENROLLED',
         progressPercent: 50,
       } as any;
-      
+
       renderComponent({ showProgressBar: true, enrollment });
-      expect(screen.getByText('50%')).toBeTruthy();
+      expect(screen.getByText('50%')).toHaveTextContent('50%');
     });
 
     it('should not display progress bar when not enrolled', () => {
@@ -400,9 +400,9 @@ describe('PrimeTrainingOverviewHeader', () => {
         state: 'COMPLETED',
         progressPercent: 100,
       } as any;
-      
+
       renderComponent({ showProgressBar: true, enrollment });
-      expect(screen.getByText('100%')).toBeTruthy();
+      expect(screen.getByText('100%')).toHaveTextContent('100%');
     });
 
     it('should not display progress bar for external certifications', () => {
@@ -411,7 +411,7 @@ describe('PrimeTrainingOverviewHeader', () => {
         state: 'ENROLLED',
         progressPercent: 50,
       } as any;
-      
+
       renderComponent({ training, showProgressBar: true, enrollment });
       expect(screen.queryByText('50%')).toBeFalsy();
     });
@@ -421,50 +421,50 @@ describe('PrimeTrainingOverviewHeader', () => {
     it('should display pending approval message for external cert', () => {
       const training = createMockTraining({ loType: 'certification', isExternal: true });
       const enrollment = { state: 'PENDING_APPROVAL' } as any;
-      
+
       renderComponent({ training, enrollment });
-      expect(screen.getByText('msg.approvalPending')).toBeTruthy();
+      expect(screen.getByText('msg.approvalPending')).toHaveTextContent('msg.approvalPending');
     });
 
     it('should display rejected message for external cert', () => {
       const training = createMockTraining({ loType: 'certification', isExternal: true });
       const enrollment = { state: 'REJECTED' } as any;
-      
+
       renderComponent({ training, enrollment });
-      expect(screen.getByText('msg.proof.rejected')).toBeTruthy();
+      expect(screen.getByText('msg.proof.rejected')).toHaveTextContent('msg.proof.rejected');
     });
 
     it('should display completed message for external cert', () => {
       const training = createMockTraining({ loType: 'certification', isExternal: true });
       const enrollment = { state: 'COMPLETED' } as any;
-      
+
       renderComponent({ training, enrollment });
-      expect(screen.getByText('alm.certification.completed')).toBeTruthy();
+      expect(screen.getByText('alm.certification.completed')).toHaveTextContent('alm.certification.completed');
     });
 
     it('should display proof pending message for enrolled external cert', () => {
       const training = createMockTraining({ loType: 'certification', isExternal: true });
       const enrollment = { state: 'ENROLLED' } as any;
-      
+
       renderComponent({ training, enrollment });
-      expect(screen.getByText('Proof pending message')).toBeTruthy();
+      expect(screen.getByText('Proof pending message')).toHaveTextContent('Proof pending message');
     });
 
     it('should display expired message for internal certification', () => {
-      const training = createMockTraining({ 
-        loType: 'certification', 
+      const training = createMockTraining({
+        loType: 'certification',
         isExternal: false,
         gracePeriod: 30,
       });
       const pastDate = new Date();
       pastDate.setDate(pastDate.getDate() - 10);
-      const enrollment = { 
+      const enrollment = {
         state: 'ENROLLED',
         previousExpiryDate: pastDate.toISOString(),
       } as any;
-      
+
       renderComponent({ training, enrollment });
-      expect(screen.getByText('msg.validityExpired.internal')).toBeTruthy();
+      expect(screen.getByText('msg.validityExpired.internal')).toHaveTextContent('msg.validityExpired.internal');
     });
   });
 
@@ -472,13 +472,13 @@ describe('PrimeTrainingOverviewHeader', () => {
     it('should handle very long title', () => {
       const longTitle = 'A'.repeat(200);
       renderComponent({ title: longTitle });
-      expect(screen.getByText(longTitle)).toBeTruthy();
+      expect(screen.getByText(longTitle)).toHaveTextContent(longTitle);
     });
 
     it('should handle special characters in title', () => {
       const specialTitle = 'Test & <Training> "Special"';
       renderComponent({ title: specialTitle });
-      expect(screen.getByText(specialTitle)).toBeTruthy();
+      expect(screen.getByText(specialTitle)).toHaveTextContent(specialTitle);
     });
 
   });
@@ -487,13 +487,13 @@ describe('PrimeTrainingOverviewHeader', () => {
     it('should have proper heading role', () => {
       renderComponent();
       const heading = screen.getByRole('heading', { level: 1 });
-      expect(heading).toBeTruthy();
+      expect(heading.tagName).toBe('H1');
     });
 
     it('should have aria-label for title', () => {
       renderComponent();
       const heading = screen.getByRole('heading', { level: 1 });
-      expect(heading.getAttribute('aria-label')).toBeTruthy();
+      expect(heading.getAttribute('aria-label')).toContain('Test Training');
     });
 
     it('should have tabindex for title', () => {
@@ -507,18 +507,17 @@ describe('PrimeTrainingOverviewHeader', () => {
         state: 'ENROLLED',
         progressPercent: 50,
       } as any;
-      
+
       const { container } = renderComponent({ showProgressBar: true, enrollment });
       const progressBar = container.querySelector('[role="progressbar"]');
-      expect(progressBar?.getAttribute('aria-label')).toBeTruthy();
+      expect(progressBar?.getAttribute('aria-label')).not.toBe('');
     });
 
     it('should have aria-label for share button', () => {
       renderComponent();
       const shareButton = screen.getByText('alm.text.share').closest('button');
-      expect(shareButton?.getAttribute('aria-label')).toBeTruthy();
+      expect(shareButton?.getAttribute('aria-label')).not.toBe('');
     });
   });
 
 });
-

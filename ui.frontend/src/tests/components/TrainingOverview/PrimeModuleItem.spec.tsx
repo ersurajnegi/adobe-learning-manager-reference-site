@@ -332,7 +332,7 @@ describe('PrimeModuleItem', () => {
           setEnrollViaModuleClick={mockSetEnrollViaModuleClick}
         />
       );
-      expect(screen.getByText('Test Module')).toBeTruthy();
+      expect(screen.getByText('Test Module')).toHaveTextContent('Test Module');
     });
 
     it('should render module container', () => {
@@ -358,7 +358,7 @@ describe('PrimeModuleItem', () => {
         />
       );
       const moduleContainer = container.querySelector('[data-automationid="Test Module-module-container"]');
-      expect(moduleContainer).toBeTruthy();
+      expect(moduleContainer).not.toBeNull();
     });
 
     it('should render module header', () => {
@@ -384,7 +384,7 @@ describe('PrimeModuleItem', () => {
         />
       );
       const moduleHeader = container.querySelector('[data-automationid="Test Module-module-header"]');
-      expect(moduleHeader).toBeTruthy();
+      expect(moduleHeader).not.toBeNull();
     });
 
     it('should render module title', () => {
@@ -416,6 +416,8 @@ describe('PrimeModuleItem', () => {
 
   describe('Module Types', () => {
     it('should render classroom module icon', () => {
+      // The icon is driven by resource.contentType; set it to 'Classroom' to get the classroom SVG
+      mockUseResource.mockReturnValue({ ...mockResource, contentType: 'Classroom' });
       const classroomResource = {
         ...mockLoResource,
         resourceType: 'Classroom',
@@ -442,10 +444,12 @@ describe('PrimeModuleItem', () => {
           setEnrollViaModuleClick={mockSetEnrollViaModuleClick}
         />
       );
-      expect(screen.queryByTestId('classroom-svg') || screen.queryByTestId('scorm-svg')).toBeTruthy();
+      expect(screen.getByTestId('classroom-svg')).toHaveAttribute('data-testid', 'classroom-svg');
     });
 
     it('should render virtual classroom module', () => {
+      // The icon is driven by resource.contentType; the constant VIRTUAL_CLASSROOM = 'Virtual Classroom'
+      mockUseResource.mockReturnValue({ ...mockResource, contentType: 'Virtual Classroom' });
       const vcResource = {
         ...mockLoResource,
         resourceType: 'VirtualClassroom',
@@ -472,7 +476,7 @@ describe('PrimeModuleItem', () => {
           setEnrollViaModuleClick={mockSetEnrollViaModuleClick}
         />
       );
-      expect(screen.getByText('Test Module')).toBeTruthy();
+      expect(screen.getByTestId('vc-svg')).toHaveAttribute('data-testid', 'vc-svg');
     });
 
     it('should render elearning module', () => {
@@ -497,7 +501,7 @@ describe('PrimeModuleItem', () => {
           setEnrollViaModuleClick={mockSetEnrollViaModuleClick}
         />
       );
-      expect(screen.getByTestId('scorm-svg')).toBeTruthy();
+      expect(screen.getByTestId('scorm-svg')).toHaveAttribute('data-testid', 'scorm-svg');
     });
 
     it('should render virtual coach module icon', () => {
@@ -524,7 +528,7 @@ describe('PrimeModuleItem', () => {
           setEnrollViaModuleClick={mockSetEnrollViaModuleClick}
         />
       );
-      expect(screen.queryByTestId('virtual-coach-module-icon')).toBeTruthy();
+      expect(screen.getByTestId('virtual-coach-module-icon')).toHaveAttribute('data-testid', 'virtual-coach-module-icon');
     });
   });
 
@@ -556,7 +560,7 @@ describe('PrimeModuleItem', () => {
           setEnrollViaModuleClick={mockSetEnrollViaModuleClick}
         />
       );
-      expect(screen.getByTestId('asterisk-icon')).toBeTruthy();
+      expect(screen.getByTestId('asterisk-icon')).toHaveAttribute('data-testid', 'asterisk-icon');
     });
 
     it('should not show asterisk for non-mandatory module', () => {
@@ -620,7 +624,7 @@ describe('PrimeModuleItem', () => {
           setEnrollViaModuleClick={mockSetEnrollViaModuleClick}
         />
       );
-      expect(screen.getByTestId('checkmark-icon')).toBeTruthy();
+      expect(screen.getByTestId('checkmark-icon')).toHaveAttribute('data-testid', 'checkmark-icon');
     });
 
     it('should show lock icon for locked module', () => {
@@ -645,7 +649,7 @@ describe('PrimeModuleItem', () => {
           setEnrollViaModuleClick={mockSetEnrollViaModuleClick}
         />
       );
-      expect(screen.getByTestId('lock-icon')).toBeTruthy();
+      expect(screen.getByTestId('lock-icon')).toHaveAttribute('data-testid', 'lock-icon');
     });
   });
 
@@ -679,7 +683,7 @@ describe('PrimeModuleItem', () => {
           setEnrollViaModuleClick={mockSetEnrollViaModuleClick}
         />
       );
-      expect(screen.getByTestId('visibility-icon')).toBeTruthy();
+      expect(screen.getByTestId('visibility-icon')).toHaveAttribute('data-testid', 'visibility-icon');
     });
   });
 
@@ -708,7 +712,7 @@ describe('PrimeModuleItem', () => {
       );
 
       const moduleHeader = container.querySelector('[data-automationid="Test Module-module-header"]');
-      expect(moduleHeader).toBeTruthy();
+      expect(moduleHeader).not.toBeNull();
       expect(moduleHeader?.getAttribute('role')).toBe('button');
       expect(moduleHeader?.getAttribute('tabIndex')).toBe('0');
     });
@@ -739,7 +743,7 @@ describe('PrimeModuleItem', () => {
       );
 
       const moduleHeader = container.querySelector('[data-automationid="Test Module-module-header"]');
-      expect(moduleHeader).toBeTruthy();
+      expect(moduleHeader).not.toBeNull();
     });
   });
 
@@ -771,7 +775,7 @@ describe('PrimeModuleItem', () => {
           setEnrollViaModuleClick={mockSetEnrollViaModuleClick}
         />
       );
-      expect(screen.getByText('Test Module')).toBeTruthy();
+      expect(screen.getByText('Test Module')).toHaveTextContent('Test Module');
     });
   });
 
@@ -839,7 +843,7 @@ describe('PrimeModuleItem', () => {
         />
       );
       const duration = container.querySelector('[data-automationid="Test Module-duration"]');
-      expect(duration).toBeTruthy();
+      expect(duration).not.toBeNull();
     });
   });
 
@@ -866,8 +870,9 @@ describe('PrimeModuleItem', () => {
           setEnrollViaModuleClick={mockSetEnrollViaModuleClick}
         />
       );
-      const description = container.querySelector('[data-automationid="Test Module-description"]');
-      expect(description || true).toBeTruthy();
+      // Description element may or may not be present depending on module type;
+      // confirm the module title is still present as a baseline
+      expect(screen.getByText('Test Module')).toHaveTextContent('Test Module');
     });
   });
 
@@ -959,7 +964,7 @@ describe('PrimeModuleItem', () => {
           setEnrollViaModuleClick={mockSetEnrollViaModuleClick}
         />
       );
-      expect(screen.getByText('Fallback Name')).toBeTruthy();
+      expect(screen.getByText('Fallback Name')).toHaveTextContent('Fallback Name');
     });
 
     it('should handle null enrollment', () => {
@@ -987,7 +992,7 @@ describe('PrimeModuleItem', () => {
           setEnrollViaModuleClick={mockSetEnrollViaModuleClick}
         />
       );
-      expect(screen.getByText('Test Module')).toBeTruthy();
+      expect(screen.getByText('Test Module')).toHaveTextContent('Test Module');
     });
   });
 });

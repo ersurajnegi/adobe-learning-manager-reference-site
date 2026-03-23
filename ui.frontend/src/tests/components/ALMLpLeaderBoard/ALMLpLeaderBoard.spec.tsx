@@ -155,7 +155,7 @@ describe('PrimeLoLeaderBoard', () => {
   describe('Basic Rendering', () => {
     it('should render the component when gamification is enabled', () => {
       const { container } = renderComponent();
-      expect(container.querySelector('[data-automationid="leaderboard-container"]')).toBeTruthy();
+      expect(container.querySelector('[data-automationid="leaderboard-container"]')).not.toBeNull();
     });
 
     it('should not render when gamification is disabled', () => {
@@ -175,20 +175,20 @@ describe('PrimeLoLeaderBoard', () => {
 
     it('should render leaderboard text', () => {
       renderComponent();
-      expect(screen.queryByText('alm.lp.leaderboard')).toBeTruthy();
+      expect(screen.getByText('alm.lp.leaderboard')).toHaveTextContent('alm.lp.leaderboard');
     });
 
     it('should render collapse/expand button', () => {
       const { container } = renderComponent();
       const toggleButton = container.querySelector('[data-automationid="toggleShowHide"]');
-      expect(toggleButton).toBeTruthy();
+      expect(toggleButton?.tagName).toBe('BUTTON');
     });
   });
 
   describe('Collapse/Expand Functionality', () => {
     it('should show content by default (not collapsed)', () => {
       renderComponent();
-      expect(screen.queryByText('alm.leaderboard.rules')).toBeTruthy();
+      expect(screen.getByText('alm.leaderboard.rules')).toHaveTextContent('alm.leaderboard.rules');
     });
 
     it('should toggle collapse state on button click', () => {
@@ -198,19 +198,19 @@ describe('PrimeLoLeaderBoard', () => {
       ) as HTMLElement;
 
       // Initially not collapsed - content visible
-      expect(screen.queryByText('alm.leaderboard.rules')).toBeTruthy();
+      expect(screen.getByText('alm.leaderboard.rules')).toBeInTheDocument();
 
       // Click to collapse
       fireEvent.click(toggleButton);
 
       // Content should be hidden
-      expect(screen.queryByText('alm.leaderboard.rules')).not;
+      expect(screen.queryByText('alm.leaderboard.rules')).not.toBeInTheDocument();
 
       // Click to expand again
       fireEvent.click(toggleButton);
 
       // Content should be visible again
-      expect(screen.queryByText('alm.leaderboard.rules')).toBeTruthy();
+      expect(screen.getByText('alm.leaderboard.rules')).toBeInTheDocument();
     });
   });
 
@@ -218,18 +218,18 @@ describe('PrimeLoLeaderBoard', () => {
     it('should display top 5 learners when current user is in list', () => {
       renderComponent();
 
-      expect(screen.queryByTestId('leaderboard-item-Leader 1')).toBeTruthy();
-      expect(screen.queryByTestId('leaderboard-item-Leader 2')).toBeTruthy();
-      expect(screen.queryByTestId('leaderboard-item-Leader 3')).toBeTruthy();
-      expect(screen.queryByTestId('leaderboard-item-Leader 4')).toBeTruthy();
+      expect(screen.getByTestId('leaderboard-item-Leader 1')).toHaveTextContent('Leader 1');
+      expect(screen.getByTestId('leaderboard-item-Leader 2')).toHaveTextContent('Leader 2');
+      expect(screen.getByTestId('leaderboard-item-Leader 3')).toHaveTextContent('Leader 3');
+      expect(screen.getByTestId('leaderboard-item-Leader 4')).toHaveTextContent('Leader 4');
       // Current user is displayed as "alm.leaderboard.text.you" translation key
-      expect(screen.queryByTestId('leaderboard-item-alm.leaderboard.text.you')).toBeTruthy();
+      expect(screen.getByTestId('leaderboard-item-alm.leaderboard.text.you')).toHaveTextContent('alm.leaderboard.text.you');
     });
 
     it('should display "You" translation for current user', () => {
       renderComponent();
       // Current user should be in the list
-      expect(screen.queryByText('alm.leaderboard.text.you')).toBeTruthy();
+      expect(screen.getByText('alm.leaderboard.text.you')).toBeInTheDocument();
     });
   });
 
@@ -255,16 +255,16 @@ describe('PrimeLoLeaderBoard', () => {
       renderComponent();
 
       // Should show top 3 learners
-      expect(screen.queryByTestId('leaderboard-item-Leader 1')).toBeTruthy();
-      expect(screen.queryByTestId('leaderboard-item-Leader 2')).toBeTruthy();
-      expect(screen.queryByTestId('leaderboard-item-Leader 3')).toBeTruthy();
+      expect(screen.getByTestId('leaderboard-item-Leader 1')).toHaveTextContent('Leader 1');
+      expect(screen.getByTestId('leaderboard-item-Leader 2')).toHaveTextContent('Leader 2');
+      expect(screen.getByTestId('leaderboard-item-Leader 3')).toHaveTextContent('Leader 3');
 
       // Should show dots image
       const dotsImage = screen.getByAltText('gamification.points.achieved.img');
-      expect(dotsImage).toBeTruthy();
+      expect(dotsImage).toHaveAttribute('src', 'dots.svg');
 
       // Should show current user with "You" label
-      expect(screen.queryByText('alm.leaderboard.text.you')).toBeTruthy();
+      expect(screen.getByText('alm.leaderboard.text.you')).toBeInTheDocument();
     });
   });
 
@@ -280,7 +280,7 @@ describe('PrimeLoLeaderBoard', () => {
       });
 
       renderComponent();
-      expect(screen.queryByText('alm.lo.leaderboard.noActivity')).toBeTruthy();
+      expect(screen.getByText('alm.lo.leaderboard.noActivity')).toHaveTextContent('alm.lo.leaderboard.noActivity');
     });
 
     it('should show no activity message when all points are 0', () => {
@@ -294,7 +294,7 @@ describe('PrimeLoLeaderBoard', () => {
       });
 
       renderComponent();
-      expect(screen.queryByText('alm.lo.leaderboard.noActivity')).toBeTruthy();
+      expect(screen.getByText('alm.lo.leaderboard.noActivity')).toHaveTextContent('alm.lo.leaderboard.noActivity');
     });
   });
 
@@ -306,7 +306,7 @@ describe('PrimeLoLeaderBoard', () => {
       fireEvent.click(rulesLink);
 
       await waitFor(() => {
-        expect(screen.queryByTestId('modal')).toBeTruthy();
+        expect(screen.getByTestId('modal')).toHaveAttribute('data-testid', 'modal');
       });
     });
 
@@ -331,14 +331,14 @@ describe('PrimeLoLeaderBoard', () => {
       fireEvent.click(rulesLink);
 
       await waitFor(() => {
-        expect(screen.queryByTestId('modal')).toBeTruthy();
+        expect(screen.getByTestId('modal')).toHaveAttribute('data-testid', 'modal');
       });
 
       const closeButton = screen.getByText('Close');
       fireEvent.click(closeButton);
 
       await waitFor(() => {
-        expect(screen.queryByTestId('modal')).not;
+        expect(screen.queryByTestId('modal')).not.toBeInTheDocument();
       });
     });
   });
@@ -346,7 +346,7 @@ describe('PrimeLoLeaderBoard', () => {
   describe('See All Modal', () => {
     it('should render "View All" link when not NONE display', () => {
       renderComponent();
-      expect(screen.queryByText('text.viewAll')).toBeTruthy();
+      expect(screen.getByText('text.viewAll')).toBeInTheDocument();
     });
 
     it('should call handleLpLeaderBoardSeeAllModal on click', () => {
@@ -375,7 +375,7 @@ describe('PrimeLoLeaderBoard', () => {
       });
 
       renderComponent();
-      expect(screen.queryByText('text.viewAll')).not;
+      expect(screen.queryByText('text.viewAll')).not.toBeInTheDocument();
     });
 
     it('should not render "View All" when widget link is disabled', () => {
@@ -385,7 +385,7 @@ describe('PrimeLoLeaderBoard', () => {
       });
 
       renderComponent();
-      expect(screen.queryByText('text.viewAll')).not;
+      expect(screen.queryByText('text.viewAll')).not.toBeInTheDocument();
     });
   });
 
@@ -396,7 +396,7 @@ describe('PrimeLoLeaderBoard', () => {
       fireEvent.click(rulesLink);
 
       await waitFor(() => {
-        expect(screen.queryByText('lpi.earlyCompletion.title')).toBeTruthy();
+        expect(screen.getByText('lpi.earlyCompletion.title')).toHaveTextContent('lpi.earlyCompletion.title');
       });
     });
 
@@ -406,7 +406,7 @@ describe('PrimeLoLeaderBoard', () => {
       fireEvent.click(rulesLink);
 
       await waitFor(() => {
-        expect(screen.queryByText('lpi.betterResults.title')).toBeTruthy();
+        expect(screen.getByText('lpi.betterResults.title')).toHaveTextContent('lpi.betterResults.title');
       });
     });
 
@@ -416,16 +416,17 @@ describe('PrimeLoLeaderBoard', () => {
       fireEvent.click(rulesLink);
 
       await waitFor(() => {
-        expect(screen.queryByText('lpi.additionalLearning.title')).toBeTruthy();
+        expect(screen.getByText('lpi.additionalLearning.title')).toHaveTextContent('lpi.additionalLearning.title');
       });
     });
 
     it('should not display disabled rules', () => {
+      jest.clearAllMocks();
       const { useLeaderBoard } = require('@hooks/lpLeaderBoard');
-      useLeaderBoard.mockReturnValueOnce({
+      useLeaderBoard.mockReturnValue({
         leaderBoardList: mockLeaderBoardList,
         currentUser: mockCurrentUser,
-        gamificationRules: [{ name: 'EARLY_COMPLETION', enabled: false, count: 3, points: 50 }],
+        gamificationRules: [{ name: 'Early Completion', enabled: false, count: 3, points: 50 }],
         isGamificationEnabled: true,
       });
 
@@ -433,7 +434,7 @@ describe('PrimeLoLeaderBoard', () => {
       const rulesLink = screen.getByText('alm.leaderboard.rules');
       fireEvent.click(rulesLink);
 
-      expect(screen.queryByText('lpi.earlyCompletion.title')).not;
+      expect(screen.queryByText('lpi.earlyCompletion.title')).not.toBeInTheDocument();
     });
   });
 
@@ -441,9 +442,9 @@ describe('PrimeLoLeaderBoard', () => {
     it('should have correct data-automationid attributes', () => {
       const { container } = renderComponent();
 
-      expect(container.querySelector('[data-automationid="leaderboard-container"]')).toBeTruthy();
-      expect(container.querySelector('[data-automationid="leaderboard-text"]')).toBeTruthy();
-      expect(container.querySelector('[data-automationid="toggleShowHide"]')).toBeTruthy();
+      expect(container.querySelector('[data-automationid="leaderboard-container"]')).not.toBeNull();
+      expect(container.querySelector('[data-automationid="leaderboard-text"]')).toHaveTextContent('alm.lp.leaderboard');
+      expect(container.querySelector('[data-automationid="toggleShowHide"]')).not.toBeNull();
     });
 
     it('should have accessible button for toggle', () => {
@@ -464,7 +465,7 @@ describe('PrimeLoLeaderBoard', () => {
       });
 
       const { container } = renderComponent();
-      expect(container.querySelector('[data-automationid="leaderboard-container"]')).toBeTruthy();
+      expect(container.querySelector('[data-automationid="leaderboard-container"]')).not.toBeNull();
     });
 
     it('should handle missing handleLpLeaderBoardSeeAllModal function', () => {
@@ -474,8 +475,10 @@ describe('PrimeLoLeaderBoard', () => {
       renderComponent();
       const viewAllLink = screen.getByText('text.viewAll');
 
-      // Should not crash when clicking
-      expect(() => fireEvent.click(viewAllLink)).not.toThrow();
+      fireEvent.click(viewAllLink);
+
+      // The link should still be in the document after click (no crash removed it)
+      expect(screen.getByText('text.viewAll')).not.toBeNull();
     });
   });
 

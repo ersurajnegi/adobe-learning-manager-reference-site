@@ -5,6 +5,7 @@
 
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
+import { waitFor } from '@testing-library/dom';
 import { IntlProvider } from 'react-intl';
 import ActiveFieldsContainter from '../../../almLib/components/ActiveFields/ActiveFieldsContainter';
 
@@ -244,9 +245,8 @@ describe('ActiveFieldsContainter', () => {
       
       fireEvent.click(screen.getByTestId('update-multi-Section 1'));
       
-      // This updates the predefinedMultiValues Map
-      // Covers lines 72-74
-      expect(screen.getByTestId('update-multi-Section 1')).toBeTruthy();
+      // updateSelectedMultiValues only updates local Map state — setUserFieldData must not be called
+      expect(mockSetUserFieldData).not.toHaveBeenCalled();
     });
 
     it('should handle onSwitchValueUpdate when turning off', () => {
@@ -273,9 +273,8 @@ describe('ActiveFieldsContainter', () => {
       const { container } = renderComponent();
       
       fireEvent.click(container.querySelector('.almButton.primary') as HTMLButtonElement);
-      await new Promise(resolve => setTimeout(resolve, 0));
-      
-      expect(mockUpdateAccountActiveFields).toHaveBeenCalledWith({}, 'user-123');
+
+      await waitFor(() => expect(mockUpdateAccountActiveFields).toHaveBeenCalledWith({}, 'user-123'));
     });
 
     it('should pass current userFieldData to save handler', async () => {
@@ -292,12 +291,11 @@ describe('ActiveFieldsContainter', () => {
 
       const { container } = renderComponent();
       fireEvent.click(container.querySelector('.almButton.primary') as HTMLButtonElement);
-      await new Promise(resolve => setTimeout(resolve, 0));
-      
-      expect(mockUpdateAccountActiveFields).toHaveBeenCalledWith(
+
+      await waitFor(() => expect(mockUpdateAccountActiveFields).toHaveBeenCalledWith(
         { department: 'Sales' },
         'user-123'
-      );
+      ));
     });
   });
 
@@ -323,7 +321,7 @@ describe('ActiveFieldsContainter', () => {
       mockGetConfigurableAttributes.mockReturnValue(null);
       
       const { container } = renderComponent();
-      expect(container.querySelector('.almButton.primary')).toBeTruthy();
+      expect(container.querySelector('.almButton.primary')?.textContent).toBe('Save Changes');
     });
 
     it('should handle empty activeFields string', () => {
@@ -335,7 +333,7 @@ describe('ActiveFieldsContainter', () => {
       });
 
       renderComponent();
-      expect(screen.getByText('Title')).toBeTruthy();
+      expect(screen.getByText('Title').textContent).toBe('Title');
     });
 
     it('should handle undefined field array in switch handler', () => {

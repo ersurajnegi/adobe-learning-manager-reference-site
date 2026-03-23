@@ -97,7 +97,7 @@ describe('PrimeFeedbackForm', () => {
           isMandatory={true}
         />
       );
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain('How likely are you to recommend this course?');
     });
 
     it('should render question number', () => {
@@ -138,7 +138,7 @@ describe('PrimeFeedbackForm', () => {
         />
       );
       const questionDiv = container.querySelector('[class*="feedback_mandatory"]');
-      expect(questionDiv).toBeTruthy();
+      expect(questionDiv).not.toBeNull();
     });
 
     it('should not apply mandatory class when isMandatory is false', () => {
@@ -197,7 +197,7 @@ describe('PrimeFeedbackForm', () => {
         />
       );
       const firstRadio = container.querySelector('#scaleTen-scale-q1-0');
-      expect(firstRadio).toBeTruthy();
+      expect(firstRadio?.getAttribute('id')).toBe('scaleTen-scale-q1-0');
     });
 
     it('should set correct name for radio button group', () => {
@@ -243,7 +243,7 @@ describe('PrimeFeedbackForm', () => {
         />
       );
       const form = container.querySelector('form');
-      expect(form).toBeTruthy();
+      expect(form?.tagName.toLowerCase()).toBe('form');
     });
   });
 
@@ -287,7 +287,7 @@ describe('PrimeFeedbackForm', () => {
         />
       );
       const verticalLayout = container.querySelector('[class*="feedback_likert_vertical"]');
-      expect(verticalLayout).toBeTruthy();
+      expect(verticalLayout).not.toBeNull();
     });
 
     it('should set correct id for likeability radio buttons', () => {
@@ -301,7 +301,7 @@ describe('PrimeFeedbackForm', () => {
         />
       );
       const firstRadio = container.querySelector('#likeability-likert-q1-0');
-      expect(firstRadio).toBeTruthy();
+      expect(firstRadio?.getAttribute('id')).toBe('likeability-likert-q1-0');
     });
   });
 
@@ -317,7 +317,7 @@ describe('PrimeFeedbackForm', () => {
         />
       );
       const textarea = container.querySelector('textarea');
-      expect(textarea).toBeTruthy();
+      expect(textarea?.tagName.toLowerCase()).toBe('textarea');
     });
 
     it('should set textarea id to questionId', () => {
@@ -359,7 +359,7 @@ describe('PrimeFeedbackForm', () => {
         />
       );
       const charCounter = container.querySelector('#text-q1-charCount');
-      expect(charCounter).toBeTruthy();
+      expect(charCounter?.getAttribute('id')).toBe('text-q1-charCount');
     });
 
     it('should initialize character counter with 500 chars left', () => {
@@ -377,6 +377,7 @@ describe('PrimeFeedbackForm', () => {
     });
 
     it('should have onKeyUp handler attached', () => {
+      const { GetTranslationReplaced } = require('../../../almLib/utils/translationService');
       const { container } = render(
         <PrimeFeedbackForm
           questionItem={mockTextQuestion}
@@ -386,14 +387,17 @@ describe('PrimeFeedbackForm', () => {
           isMandatory={true}
         />
       );
-      const textarea = container.querySelector('textarea');
-      // In React, the event is attached via props, not as DOM property
-      expect(textarea).toBeTruthy();
+      const textarea = container.querySelector('textarea') as HTMLTextAreaElement;
+      textarea.value = 'hello';
+      fireEvent.keyUp(textarea);
+      // countChar updates the charCount div via GetTranslationReplaced with remaining chars
+      expect(GetTranslationReplaced).toHaveBeenCalledWith('text.numCharsLeft', '495');
     });
   });
 
   describe('Character Counter Functionality', () => {
     it('should update character count on keyup', () => {
+      const { GetTranslationReplaced } = require('../../../almLib/utils/translationService');
       const { container } = render(
         <PrimeFeedbackForm
           questionItem={mockTextQuestion}
@@ -403,19 +407,19 @@ describe('PrimeFeedbackForm', () => {
           isMandatory={true}
         />
       );
-      
+
       const textarea = container.querySelector('textarea') as HTMLTextAreaElement;
-      const charCounter = container.querySelector('#text-q1-charCount') as HTMLDivElement;
-      
-      // Simulate typing
+
+      // Simulate typing 10 characters
       textarea.value = 'Test input';
       fireEvent.keyUp(textarea);
-      
+
       // Character counter should be updated (500 - 10 = 490)
-      expect(charCounter).toBeTruthy();
+      expect(GetTranslationReplaced).toHaveBeenCalledWith('text.numCharsLeft', '490');
     });
 
     it('should handle empty textarea', () => {
+      const { GetTranslationReplaced } = require('../../../almLib/utils/translationService');
       const { container } = render(
         <PrimeFeedbackForm
           questionItem={mockTextQuestion}
@@ -425,16 +429,16 @@ describe('PrimeFeedbackForm', () => {
           isMandatory={true}
         />
       );
-      
+
       const textarea = container.querySelector('textarea') as HTMLTextAreaElement;
       textarea.value = '';
       fireEvent.keyUp(textarea);
-      
-      const charCounter = container.querySelector('#text-q1-charCount');
-      expect(charCounter).toBeTruthy();
+
+      expect(GetTranslationReplaced).toHaveBeenCalledWith('text.numCharsLeft', '500');
     });
 
     it('should handle max length input', () => {
+      const { GetTranslationReplaced } = require('../../../almLib/utils/translationService');
       const { container } = render(
         <PrimeFeedbackForm
           questionItem={mockTextQuestion}
@@ -444,13 +448,12 @@ describe('PrimeFeedbackForm', () => {
           isMandatory={true}
         />
       );
-      
+
       const textarea = container.querySelector('textarea') as HTMLTextAreaElement;
       textarea.value = 'a'.repeat(500);
       fireEvent.keyUp(textarea);
-      
-      const charCounter = container.querySelector('#text-q1-charCount');
-      expect(charCounter).toBeTruthy();
+
+      expect(GetTranslationReplaced).toHaveBeenCalledWith('text.numCharsLeft', '0');
     });
 
     it('should handle keyup on non-existent element gracefully', () => {
@@ -463,18 +466,13 @@ describe('PrimeFeedbackForm', () => {
           isMandatory={true}
         />
       );
-      
-      // Create a fake event with no target
-      const fakeEvent = {
-        target: null,
-      };
-      
-      // This should not throw an error
+
       const textarea = container.querySelector('textarea') as HTMLTextAreaElement;
-      expect(textarea).toBeTruthy();
+      expect(textarea?.getAttribute('id')).toBe('text-q1');
     });
 
     it('should handle missing char counter element', () => {
+      const { GetTranslationReplaced } = require('../../../almLib/utils/translationService');
       const { container } = render(
         <PrimeFeedbackForm
           questionItem={mockTextQuestion}
@@ -484,18 +482,18 @@ describe('PrimeFeedbackForm', () => {
           isMandatory={true}
         />
       );
-      
+
       const textarea = container.querySelector('textarea') as HTMLTextAreaElement;
-      
-      // Remove the char counter div
+
+      // Remove the char counter div to verify countChar guards against missing element
       const charCounter = container.querySelector('#text-q1-charCount') as HTMLDivElement;
       charCounter?.remove();
-      
-      // This should not throw an error when keyup is triggered
+
+      // Trigger keyUp with no char counter present; textarea should still retain its value
       textarea.value = 'Test';
       fireEvent.keyUp(textarea);
-      
-      expect(textarea).toBeTruthy();
+
+      expect(textarea.value).toBe('Test');
     });
   });
 
@@ -549,7 +547,8 @@ describe('PrimeFeedbackForm', () => {
           isMandatory={true}
         />
       );
-      expect(container).toBeTruthy();
+      // No question text means only the sNo label is rendered; form still renders radio buttons
+      expect(container.querySelectorAll('input[type="radio"]').length).toBe(10);
     });
   });
 
@@ -609,7 +608,7 @@ describe('PrimeFeedbackForm', () => {
         />
       );
       const firstRadio = container.querySelector('[data-automationid="scaleTen-scale-q1-0"]');
-      expect(firstRadio).toBeTruthy();
+      expect(firstRadio?.getAttribute('data-automationid')).toBe('scaleTen-scale-q1-0');
     });
 
     it('should set automation id on textarea', () => {
@@ -623,7 +622,7 @@ describe('PrimeFeedbackForm', () => {
         />
       );
       const textarea = container.querySelector('[data-automationid="text-q1"]');
-      expect(textarea).toBeTruthy();
+      expect(textarea?.getAttribute('data-automationid')).toBe('text-q1');
     });
 
     it('should set automation id on character counter', () => {
@@ -637,7 +636,7 @@ describe('PrimeFeedbackForm', () => {
         />
       );
       const charCounter = container.querySelector('[data-automationid="text-q1-charCount"]');
-      expect(charCounter).toBeTruthy();
+      expect(charCounter?.getAttribute('data-automationid')).toBe('text-q1-charCount');
     });
 
     it('should set automation id on question label', () => {
@@ -651,7 +650,7 @@ describe('PrimeFeedbackForm', () => {
         />
       );
       const label = container.querySelector('[data-automationid*="isMandatory"]');
-      expect(label).toBeTruthy();
+      expect(label?.getAttribute('data-automationid')).toContain('isMandatory');
     });
   });
 
@@ -701,7 +700,7 @@ describe('PrimeFeedbackForm', () => {
           isMandatory={true}
         />
       );
-      expect(container).toBeTruthy();
+      expect(container.textContent).toContain("What's your");
     });
   });
 });

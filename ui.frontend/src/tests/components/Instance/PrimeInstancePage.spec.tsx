@@ -203,19 +203,14 @@ describe('PrimeInstancePage', () => {
       });
 
       render(<PrimeInstancePage />);
-      expect(screen.getByTestId('loader')).toBeTruthy();
+      expect(screen.getByTestId('loader')).toHaveAttribute('data-testid', 'loader');
     });
   });
 
   describe('Basic Rendering', () => {
-    it('should render without crashing', () => {
-      const { container } = render(<PrimeInstancePage />);
-      expect(container).toBeTruthy();
-    });
-
     it('should render training name', () => {
       render(<PrimeInstancePage />);
-      expect(screen.getByText('Test Course')).toBeTruthy();
+      expect(screen.getByText('Test Course')).toHaveTextContent('Test Course');
     });
 
     it('should render training type label', () => {
@@ -226,7 +221,7 @@ describe('PrimeInstancePage', () => {
 
     it('should show back button by default', () => {
       render(<PrimeInstancePage />);
-      expect(screen.getByTestId('back-button')).toBeTruthy();
+      expect(screen.getByTestId('back-button')).toHaveAttribute('data-testid', 'back-button');
     });
 
     it('should hide back button when configured', () => {
@@ -240,16 +235,22 @@ describe('PrimeInstancePage', () => {
     });
 
     it('should render overview', () => {
+      mockUseInstancePage.mockReturnValue({
+        ...mockUseInstancePage(),
+        overview: 'Test Overview',
+        richTextOverview: '',
+      });
       const { container } = render(<PrimeInstancePage />);
-      const overview = container.querySelector('[class*="overview"]');
-      expect(overview).toBeTruthy();
+      const overview = container.querySelector('[data-automationid="overview"]') ||
+        Array.from(container.querySelectorAll('div')).find(el => el.innerHTML.includes('Test Overview'));
+      expect(overview).not.toBeNull();
     });
   });
 
   describe('Props Handling', () => {
     it('should accept trainingId prop', () => {
       render(<PrimeInstancePage trainingId="course:456" />);
-      expect(screen.getByText('Test Course')).toBeTruthy();
+      expect(screen.getByText('Test Course')).toHaveTextContent('Test Course');
     });
 
     it('should extract trainingId from URL when no prop', () => {
@@ -320,7 +321,7 @@ describe('PrimeInstancePage', () => {
   });
 
   describe('Context Providers', () => {
-    it('should handle desktop device type', () => {
+    it('should not render divider for desktop device type', () => {
       mockUseDeviceTypeContext.mockReturnValue({
         isDesktop: true,
         isMobile: false,
@@ -328,10 +329,10 @@ describe('PrimeInstancePage', () => {
       });
 
       const { container } = render(<PrimeInstancePage />);
-      expect(container).toBeTruthy();
+      expect(container.querySelector('hr')).toBeNull();
     });
 
-    it('should handle mobile device type', () => {
+    it('should render divider for mobile device type', () => {
       mockUseDeviceTypeContext.mockReturnValue({
         isDesktop: false,
         isMobile: true,
@@ -339,10 +340,10 @@ describe('PrimeInstancePage', () => {
       });
 
       const { container } = render(<PrimeInstancePage />);
-      expect(container).toBeTruthy();
+      expect(container.querySelector('hr')).not.toBeNull();
     });
 
-    it('should handle tablet device type', () => {
+    it('should render divider for tablet device type', () => {
       mockUseDeviceTypeContext.mockReturnValue({
         isDesktop: false,
         isMobile: false,
@@ -350,7 +351,7 @@ describe('PrimeInstancePage', () => {
       });
 
       const { container } = render(<PrimeInstancePage />);
-      expect(container).toBeTruthy();
+      expect(container.querySelector('hr')).not.toBeNull();
     });
   });
 

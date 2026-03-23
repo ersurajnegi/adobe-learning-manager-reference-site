@@ -90,9 +90,9 @@ describe('ALMNavMenu', () => {
   describe('Basic Rendering', () => {
     it('should render navigation with menu items', () => {
       renderComponent();
-      expect(screen.getByRole('navigation')).toBeTruthy();
-      expect(screen.getByText('Home')).toBeTruthy();
-      expect(screen.getByText('Catalog')).toBeTruthy();
+      expect(screen.getByRole('navigation').getAttribute('aria-label')).toBe('alm.navmenu.navigation');
+      expect(screen.getByText('Home').tagName).toBe('SPAN');
+      expect(screen.getByText('Catalog').tagName).toBe('SPAN');
     });
 
     it('should render with layout variations', () => {
@@ -165,7 +165,7 @@ describe('ALMNavMenu', () => {
       const menuItem = screen.getByText('Menu').closest('li')!;
 
       fireEvent.mouseEnter(menuItem);
-      expect(screen.getByText('Sub 1')).toBeTruthy();
+      expect(screen.getByText('Sub 1').tagName).toBe('SPAN');
 
       fireEvent.mouseLeave(menuItem);
       expect(screen.queryByText('Sub 1')).toBeNull();
@@ -181,7 +181,7 @@ describe('ALMNavMenu', () => {
     it('should render chevron and have proper ARIA', () => {
       renderComponent();
       const menuButton = screen.getByText('Menu').closest('button')!;
-      expect(menuButton.querySelector('[data-testid="chevron-down"]')).toBeTruthy();
+      expect(menuButton.querySelector('[data-testid="chevron-down"]')?.getAttribute('data-testid')).toBe('chevron-down');
       expect(menuButton.getAttribute('aria-haspopup')).toBe('menu');
     });
   });
@@ -200,7 +200,7 @@ describe('ALMNavMenu', () => {
           <ALMNavMenu menuItems={[]} />
         </BrowserRouter>
       );
-      expect(screen.getByRole('navigation')).toBeTruthy();
+      expect(screen.getByRole('navigation').getAttribute('aria-label')).toBe('alm.navmenu.navigation');
     });
 
     it('should render more button for many items', () => {
@@ -216,7 +216,7 @@ describe('ALMNavMenu', () => {
         </BrowserRouter>
       );
 
-      expect(screen.getByRole('navigation')).toBeTruthy();
+      expect(screen.getByRole('navigation').getAttribute('aria-label')).toBe('alm.navmenu.navigation');
     });
   });
 
@@ -259,7 +259,7 @@ describe('ALMNavMenu', () => {
         </BrowserRouter>
       );
 
-      expect(screen.getByText('Empty Submenu')).toBeTruthy();
+      expect(screen.getByText('Empty Submenu').tagName).toBe('SPAN');
     });
 
     it('should cleanup event listeners on unmount', () => {
@@ -344,7 +344,7 @@ describe('ALMNavMenu', () => {
       });
 
       const { unmount } = renderComponent();
-      expect(screen.getByRole('navigation')).toBeTruthy();
+      expect(screen.getByRole('navigation').getAttribute('aria-label')).toBe('alm.navmenu.navigation');
       unmount();
 
       Object.defineProperty(HTMLElement.prototype, 'offsetWidth', {
@@ -353,7 +353,7 @@ describe('ALMNavMenu', () => {
       });
 
       renderComponent();
-      expect(screen.getAllByText('Home')[0]).toBeTruthy();
+      expect(screen.getAllByText('Home')[0].tagName).toBe('SPAN');
     });
   });
 
@@ -389,7 +389,7 @@ describe('ALMNavMenu', () => {
       const menuItem = screen.getByText('Menu').closest('li')!;
 
       fireEvent.mouseEnter(menuItem);
-      expect(screen.getByText('Sub 1')).toBeTruthy();
+      expect(screen.getByText('Sub 1').tagName).toBe('SPAN');
 
       fireEvent.mouseLeave(menuItem, { relatedTarget: document.body });
       expect(screen.queryByText('Sub 1')).toBeNull();
@@ -429,25 +429,25 @@ describe('ALMNavMenu', () => {
     it('should maintain submenu visibility on rapid mouse movements', () => {
       renderComponent();
       const menuItem = screen.getByText('Menu').closest('li')!;
-      
+
       fireEvent.mouseEnter(menuItem);
-      expect(screen.getByText('Sub 1')).toBeTruthy();
-      
+      expect(screen.getByText('Sub 1').tagName).toBe('SPAN');
+
       // Rapidly move in and out
       fireEvent.mouseLeave(menuItem);
       fireEvent.mouseEnter(menuItem);
-      
-      expect(screen.getByText('Sub 1')).toBeTruthy();
+
+      expect(screen.getByText('Sub 1').tagName).toBe('SPAN');
     });
 
     it('should handle submenu visibility correctly', () => {
       renderComponent();
       const menuItem = screen.getByText('Menu').closest('li')!;
-      
+
       fireEvent.mouseEnter(menuItem);
       const submenu = screen.getByText('Sub 1').closest('[role="menu"]');
-      
-      expect(submenu).toBeTruthy();
+
+      expect(submenu?.getAttribute('role')).toBe('menu');
     });
 
     it('should handle more dropdown visibility states', () => {
@@ -475,26 +475,27 @@ describe('ALMNavMenu', () => {
     it('should not render icon when iconName is undefined', () => {
       mockGetIconByName.mockClear();
       const items: ALMNavMenuItem[] = [{ id: 'item1', label: 'No Icon', route: '/home' }];
-      
+
       render(
         <BrowserRouter>
           <ALMNavMenu menuItems={items} showIcons={true} />
         </BrowserRouter>
       );
 
-      expect(screen.getByText('No Icon')).toBeTruthy();
+      expect(screen.getByText('No Icon').tagName).toBe('SPAN');
+      expect(mockGetIconByName).not.toHaveBeenCalled();
     });
 
     it('should handle empty string iconName', () => {
       const items: ALMNavMenuItem[] = [{ id: 'item1', label: 'Empty Icon', route: '/home', iconName: '' }];
-      
+
       render(
         <BrowserRouter>
           <ALMNavMenu menuItems={items} showIcons={true} />
         </BrowserRouter>
       );
 
-      expect(screen.getByText('Empty Icon')).toBeTruthy();
+      expect(screen.getByText('Empty Icon').tagName).toBe('SPAN');
     });
 
     it('should render icon for active submenu item', () => {
@@ -549,24 +550,24 @@ describe('ALMNavMenu', () => {
         </BrowserRouter>
       );
 
-      expect(screen.getByText('Custom')).toBeTruthy();
+      expect(screen.getByText('Custom').tagName).toBe('SPAN');
     });
   });
 
   describe('Responsive Behavior', () => {
     it('should recalculate on window resize', () => {
       renderComponent();
-      
+
       // Trigger resize
-      Object.defineProperty(window, 'innerWidth', { 
-        writable: true, 
-        configurable: true, 
-        value: 500 
+      Object.defineProperty(window, 'innerWidth', {
+        writable: true,
+        configurable: true,
+        value: 500,
       });
-      
+
       fireEvent(window, new Event('resize'));
-      
-      expect(screen.getByRole('navigation')).toBeTruthy();
+
+      expect(screen.getByRole('navigation').getAttribute('aria-label')).toBe('alm.navmenu.navigation');
     });
 
     it('should handle mixed item types in overflow', () => {
@@ -591,7 +592,7 @@ describe('ALMNavMenu', () => {
         </BrowserRouter>
       );
 
-      expect(screen.getByText('Regular 0')).toBeTruthy();
+      expect(screen.getByText('Regular 0').tagName).toBe('SPAN');
     });
   });
 

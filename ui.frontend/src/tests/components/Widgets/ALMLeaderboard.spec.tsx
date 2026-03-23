@@ -1,6 +1,7 @@
 import React from 'react';
-import { render, screen, waitFor, act } from '@testing-library/react';
-import { fireEvent } from '@testing-library/react';
+import { render, screen, act, fireEvent } from '@testing-library/react';
+import { waitFor } from '@testing-library/dom';
+import userEvent from '@testing-library/user-event';
 import ALMLeaderboard from '../../../almLib/components/Widgets/ALMLeaderboard/ALMLeaderboard';
 
 // Mock dependencies
@@ -177,24 +178,33 @@ describe('ALMLeaderboard', () => {
       await act(async () => {
         render(<ALMLeaderboard widget={mockWidget} />);
       });
-      await new Promise(resolve => setTimeout(resolve, 0));
-      expect(getByAutomationId('ALMLeaderboardWidget')).toBeTruthy();
+      await waitFor(() => {
+        expect(getByAutomationId('ALMLeaderboardWidget')).toHaveAttribute(
+          'data-automationid',
+          'ALMLeaderboardWidget'
+        );
+      });
     });
 
-    it('should render leaderboard widget', async () => {
+    it('should render leaderboard widget as a section element', async () => {
       await act(async () => {
         render(<ALMLeaderboard widget={mockWidget} />);
       });
-      await new Promise(resolve => setTimeout(resolve, 0));
-      expect(getByAutomationId('ALMLeaderboardWidget')).toBeTruthy();
+      await waitFor(() => {
+        const widget = getByAutomationId('ALMLeaderboardWidget');
+        expect(widget.tagName).toBe('SECTION');
+      });
     });
 
-    it('should render header', async () => {
+    it('should render header with leaderboard translation key', async () => {
       await act(async () => {
         render(<ALMLeaderboard widget={mockWidget} />);
       });
-      await new Promise(resolve => setTimeout(resolve, 0));
-      expect(getByAutomationId('leaderboardHeader')).toBeTruthy();
+      await waitFor(() => {
+        const header = getByAutomationId('leaderboardHeader');
+        expect(header).toHaveAttribute('data-automationid', 'leaderboardHeader');
+        expect(header.tagName).toBe('H2');
+      });
     });
   });
 
@@ -221,7 +231,7 @@ describe('ALMLeaderboard', () => {
       });
 
       render(<ALMLeaderboard widget={mockWidget} />);
-      expect(screen.getByTestId('no-access-container')).toBeTruthy();
+      expect(screen.getByTestId('no-access-container')).toHaveTextContent('No Access');
     });
   });
 
@@ -237,55 +247,73 @@ describe('ALMLeaderboard', () => {
       await act(async () => {
         render(<ALMLeaderboard widget={mockWidget} />);
       });
-      await new Promise(resolve => setTimeout(resolve, 0));
-      expect(screen.getByTestId('widget-loader')).toBeTruthy();
+      await waitFor(() => {
+        expect(screen.getByTestId('widget-loader')).toHaveTextContent('Loading...');
+      });
     });
 
     it('should not show loader when fetchingData is false', async () => {
       await act(async () => {
         render(<ALMLeaderboard widget={mockWidget} />);
       });
-      await new Promise(resolve => setTimeout(resolve, 0));
-      expect(screen.queryByTestId('widget-loader')).toBeNull();
+      await waitFor(() => {
+        expect(screen.queryByTestId('widget-loader')).toBeNull();
+      });
     });
   });
 
   describe('Props Handling', () => {
-    it('should accept widget prop', async () => {
+    it('should render widget container when widget prop is provided', async () => {
       await act(async () => {
         render(<ALMLeaderboard widget={mockWidget} />);
       });
-      await new Promise(resolve => setTimeout(resolve, 0));
-      expect(getByAutomationId('ALMLeaderboardWidget')).toBeTruthy();
+      await waitFor(() => {
+        expect(getByAutomationId('ALMLeaderboardWidget')).toHaveAttribute(
+          'data-automationid',
+          'ALMLeaderboardWidget'
+        );
+      });
     });
 
-    it('should accept disableLinks prop', async () => {
+    it('should render leaderboard container when disableLinks is true', async () => {
       await act(async () => {
         render(<ALMLeaderboard widget={mockWidget} disableLinks={true} />);
       });
-      await new Promise(resolve => setTimeout(resolve, 0));
-      expect(getByAutomationId('ALMLeaderboardWidget')).toBeTruthy();
+      await waitFor(() => {
+        expect(getByAutomationId('ALMLeaderboardWidget')).toHaveAttribute(
+          'data-automationid',
+          'ALMLeaderboardWidget'
+        );
+      });
     });
 
-    it('should accept isInspectMode prop', async () => {
+    it('should render leaderboard container when isInspectMode is true', async () => {
       await act(async () => {
         render(<ALMLeaderboard widget={mockWidget} isInspectMode={true} />);
       });
-      await new Promise(resolve => setTimeout(resolve, 0));
-      expect(getByAutomationId('ALMLeaderboardWidget')).toBeTruthy();
+      await waitFor(() => {
+        expect(getByAutomationId('ALMLeaderboardWidget')).toHaveAttribute(
+          'data-automationid',
+          'ALMLeaderboardWidget'
+        );
+      });
     });
 
-    it('should accept doRefresh prop', async () => {
+    it('should render leaderboard container when doRefresh is true', async () => {
       await act(async () => {
         render(<ALMLeaderboard widget={mockWidget} doRefresh={true} />);
       });
-      await new Promise(resolve => setTimeout(resolve, 0));
-      expect(getByAutomationId('ALMLeaderboardWidget')).toBeTruthy();
+      await waitFor(() => {
+        expect(getByAutomationId('ALMLeaderboardWidget')).toHaveAttribute(
+          'data-automationid',
+          'ALMLeaderboardWidget'
+        );
+      });
     });
   });
 
   describe('First Time View (Bronze Level)', () => {
-    it('should render first time view for users with 0 points', async () => {
+    it('should render first time view level container for users with 0 points', async () => {
       mockUseUserContext.mockReturnValue({
         user: {
           ...mockUser,
@@ -306,12 +334,15 @@ describe('ALMLeaderboard', () => {
       await act(async () => {
         render(<ALMLeaderboard widget={mockWidget} />);
       });
-      await new Promise(resolve => setTimeout(resolve, 0));
-      // Should render level container for first time view
-      expect(getByAutomationId('ALMLeaderboardLevelContainer')).toBeTruthy();
+      await waitFor(() => {
+        expect(getByAutomationId('ALMLeaderboardLevelContainer')).toHaveAttribute(
+          'data-automationid',
+          'ALMLeaderboardLevelContainer'
+        );
+      });
     });
 
-    it('should render keep going message for users with some points below bronze', async () => {
+    it('should render level container for users with points below bronze', async () => {
       mockUseUserContext.mockReturnValue({
         user: {
           ...mockUser,
@@ -332,12 +363,15 @@ describe('ALMLeaderboard', () => {
       await act(async () => {
         render(<ALMLeaderboard widget={mockWidget} />);
       });
-      await new Promise(resolve => setTimeout(resolve, 0));
-      // Component should render level container
-      expect(getByAutomationId('ALMLeaderboardLevelContainer')).toBeTruthy();
+      await waitFor(() => {
+        expect(getByAutomationId('ALMLeaderboardLevelContainer')).toHaveAttribute(
+          'data-automationid',
+          'ALMLeaderboardLevelContainer'
+        );
+      });
     });
 
-    it('should render progress bar in first time view', async () => {
+    it('should render progress bar with aria-label in first time view', async () => {
       mockUseUserContext.mockReturnValue({
         user: {
           ...mockUser,
@@ -355,8 +389,11 @@ describe('ALMLeaderboard', () => {
       await act(async () => {
         render(<ALMLeaderboard widget={mockWidget} />);
       });
-      await new Promise(resolve => setTimeout(resolve, 0));
-      expect(getByAutomationId('alm_leaderboard_progressBar')).toBeTruthy();
+      await waitFor(() => {
+        const progressBar = getByAutomationId('alm_leaderboard_progressBar');
+        expect(progressBar).toHaveAttribute('data-automationid', 'alm_leaderboard_progressBar');
+        expect(progressBar).toHaveAttribute('aria-label');
+      });
     });
   });
 
@@ -379,8 +416,9 @@ describe('ALMLeaderboard', () => {
       await act(async () => {
         render(<ALMLeaderboard widget={mockWidget} />);
       });
-      await new Promise(resolve => setTimeout(resolve, 0));
-      expect(screen.getByTestId('bronze-level')).toBeTruthy();
+      await waitFor(() => {
+        expect(screen.getByTestId('bronze-level')).toHaveTextContent('Bronze');
+      });
     });
 
     it('should render silver level badge for users at silver level', async () => {
@@ -401,8 +439,9 @@ describe('ALMLeaderboard', () => {
       await act(async () => {
         render(<ALMLeaderboard widget={mockWidget} />);
       });
-      await new Promise(resolve => setTimeout(resolve, 0));
-      expect(screen.getByTestId('silver-level')).toBeTruthy();
+      await waitFor(() => {
+        expect(screen.getByTestId('silver-level')).toHaveTextContent('Silver');
+      });
     });
 
     it('should render gold level badge for users at gold level', async () => {
@@ -423,37 +462,49 @@ describe('ALMLeaderboard', () => {
       await act(async () => {
         render(<ALMLeaderboard widget={mockWidget} />);
       });
-      await new Promise(resolve => setTimeout(resolve, 0));
-      expect(screen.getByTestId('gold-level')).toBeTruthy();
+      await waitFor(() => {
+        expect(screen.getByTestId('gold-level')).toHaveTextContent('Gold');
+      });
     });
 
-    it('should render your level text', async () => {
+    it('should render your level element with correct automationid', async () => {
       await act(async () => {
         render(<ALMLeaderboard widget={mockWidget} />);
       });
-      await new Promise(resolve => setTimeout(resolve, 0));
-      expect(getByAutomationId('ALMYourLevel')).toBeTruthy();
+      await waitFor(() => {
+        const el = getByAutomationId('ALMYourLevel');
+        expect(el).toHaveAttribute('data-automationid', 'ALMYourLevel');
+        expect(el).toHaveAttribute('aria-label');
+      });
     });
 
-    it('should render level text', async () => {
+    it('should render level text element with correct automationid', async () => {
       await act(async () => {
         render(<ALMLeaderboard widget={mockWidget} />);
       });
-      await new Promise(resolve => setTimeout(resolve, 0));
-      expect(getByAutomationId('ALMLevelText')).toBeTruthy();
+      await waitFor(() => {
+        expect(getByAutomationId('ALMLevelText')).toHaveAttribute(
+          'data-automationid',
+          'ALMLevelText'
+        );
+      });
     });
 
-    it('should render points to next level', async () => {
+    it('should render points to next level element with correct automationid', async () => {
       await act(async () => {
         render(<ALMLeaderboard widget={mockWidget} />);
       });
-      await new Promise(resolve => setTimeout(resolve, 0));
-      expect(getByAutomationId('ALMPointsToNextLevelText')).toBeTruthy();
+      await waitFor(() => {
+        expect(getByAutomationId('ALMPointsToNextLevelText')).toHaveAttribute(
+          'data-automationid',
+          'ALMPointsToNextLevelText'
+        );
+      });
     });
   });
 
   describe('All Levels Achieved View', () => {
-    it('should render all levels achieved view for platinum users', async () => {
+    it('should render all levels achieved svg group for platinum users', async () => {
       mockUseUserContext.mockReturnValue({
         user: {
           ...mockUser,
@@ -471,11 +522,15 @@ describe('ALMLeaderboard', () => {
       await act(async () => {
         render(<ALMLeaderboard widget={mockWidget} />);
       });
-      await new Promise(resolve => setTimeout(resolve, 0));
-      expect(getByAutomationId('ALMAllLevelsAchievedSvgGroup')).toBeTruthy();
+      await waitFor(() => {
+        expect(getByAutomationId('ALMAllLevelsAchievedSvgGroup')).toHaveAttribute(
+          'data-automationid',
+          'ALMAllLevelsAchievedSvgGroup'
+        );
+      });
     });
 
-    it('should render all level badges in achieved view', async () => {
+    it('should render all four level badges in achieved view', async () => {
       mockUseUserContext.mockReturnValue({
         user: {
           ...mockUser,
@@ -493,14 +548,15 @@ describe('ALMLeaderboard', () => {
       await act(async () => {
         render(<ALMLeaderboard widget={mockWidget} />);
       });
-      await new Promise(resolve => setTimeout(resolve, 0));
-      expect(screen.getByTestId('bronze-level')).toBeTruthy();
-      expect(screen.getByTestId('silver-level')).toBeTruthy();
-      expect(screen.getByTestId('gold-level')).toBeTruthy();
-      expect(screen.getByTestId('platinum-level')).toBeTruthy();
+      await waitFor(() => {
+        expect(screen.getByTestId('bronze-level')).toHaveTextContent('Bronze');
+        expect(screen.getByTestId('silver-level')).toHaveTextContent('Silver');
+        expect(screen.getByTestId('gold-level')).toHaveTextContent('Gold');
+        expect(screen.getByTestId('platinum-level')).toHaveTextContent('Platinum');
+      });
     });
 
-    it('should render all levels achieved text', async () => {
+    it('should render all levels achieved text element', async () => {
       mockUseUserContext.mockReturnValue({
         user: {
           ...mockUser,
@@ -518,11 +574,15 @@ describe('ALMLeaderboard', () => {
       await act(async () => {
         render(<ALMLeaderboard widget={mockWidget} />);
       });
-      await new Promise(resolve => setTimeout(resolve, 0));
-      expect(getByAutomationId('ALMAllLevelsAchievedText')).toBeTruthy();
+      await waitFor(() => {
+        expect(getByAutomationId('ALMAllLevelsAchievedText')).toHaveAttribute(
+          'data-automationid',
+          'ALMAllLevelsAchievedText'
+        );
+      });
     });
 
-    it('should render confetti emoji', async () => {
+    it('should render confetti element with aria-hidden', async () => {
       mockUseUserContext.mockReturnValue({
         user: {
           ...mockUser,
@@ -540,48 +600,65 @@ describe('ALMLeaderboard', () => {
       await act(async () => {
         render(<ALMLeaderboard widget={mockWidget} />);
       });
-      await new Promise(resolve => setTimeout(resolve, 0));
-      expect(getByAutomationId('ALMLbConfettiText')).toBeTruthy();
+      await waitFor(() => {
+        const confetti = getByAutomationId('ALMLbConfettiText');
+        expect(confetti).toHaveAttribute('aria-hidden', 'true');
+      });
     });
   });
 
   describe('Competitors List', () => {
-    it('should render competitors table', async () => {
+    it('should render competitors table element', async () => {
       await act(async () => {
         render(<ALMLeaderboard widget={mockWidget} />);
       });
-      await new Promise(resolve => setTimeout(resolve, 0));
-      expect(getByAutomationId('ALMCompetitorsTable')).toBeTruthy();
+      await waitFor(() => {
+        expect(getByAutomationId('ALMCompetitorsTable')).toHaveAttribute(
+          'data-automationid',
+          'ALMCompetitorsTable'
+        );
+      });
     });
 
-    it('should render competitor names', async () => {
+    it('should render competitor name rows with correct content', async () => {
       await act(async () => {
         render(<ALMLeaderboard widget={mockWidget} />);
       });
-      await new Promise(resolve => setTimeout(resolve, 0));
-      expect(getByAutomationId('ALMUserNameTest User')).toBeTruthy();
-      expect(getByAutomationId('ALMUserNameCompetitor 1')).toBeTruthy();
+      await waitFor(() => {
+        expect(getByAutomationId('ALMUserNameTest User')).toHaveAttribute('aria-label', 'Test User');
+        expect(getByAutomationId('ALMUserNameCompetitor 1')).toHaveAttribute(
+          'aria-label',
+          'Competitor 1'
+        );
+      });
     });
 
-    it('should render competitor points', async () => {
+    it('should render competitor points rows with correct automationids', async () => {
       await act(async () => {
         render(<ALMLeaderboard widget={mockWidget} />);
       });
-      await new Promise(resolve => setTimeout(resolve, 0));
-      expect(getByAutomationId('ALMUserPointsTest User')).toBeTruthy();
-      expect(getByAutomationId('ALMUserPointsCompetitor 1')).toBeTruthy();
+      await waitFor(() => {
+        expect(getByAutomationId('ALMUserPointsTest User')).toHaveAttribute(
+          'data-automationid',
+          'ALMUserPointsTest User'
+        );
+        expect(getByAutomationId('ALMUserPointsCompetitor 1')).toHaveAttribute(
+          'data-automationid',
+          'ALMUserPointsCompetitor 1'
+        );
+      });
     });
 
-    it('should mark current user in competitors list', async () => {
+    it('should render current user in competitors list with their name', async () => {
       await act(async () => {
         render(<ALMLeaderboard widget={mockWidget} />);
       });
-      await new Promise(resolve => setTimeout(resolve, 0));
-      // Current user should be present in the competitors list
-      expect(getByAutomationId('ALMUserNameTest User')).toBeTruthy();
+      await waitFor(() => {
+        expect(getByAutomationId('ALMUserNameTest User')).toHaveAttribute('title', 'Test User');
+      });
     });
 
-    it('should add current user to list if not present', async () => {
+    it('should render competitors table when current user is not in the returned list', async () => {
       mockUseLeaderboard.mockReturnValue({
         getCompetitors: jest.fn().mockResolvedValue({
           userList: [
@@ -595,13 +672,17 @@ describe('ALMLeaderboard', () => {
       await act(async () => {
         render(<ALMLeaderboard widget={mockWidget} />);
       });
-      await new Promise(resolve => setTimeout(resolve, 0));
-      expect(getByAutomationId('ALMCompetitorsTable')).toBeTruthy();
+      await waitFor(() => {
+        expect(getByAutomationId('ALMCompetitorsTable')).toHaveAttribute(
+          'data-automationid',
+          'ALMCompetitorsTable'
+        );
+      });
     });
   });
 
   describe('Empty Competitors State', () => {
-    it('should render no competitors view when all have zero points', async () => {
+    it('should render no competitors container when all have zero points', async () => {
       mockUseUserContext.mockReturnValue({
         user: {
           ...mockUser,
@@ -622,11 +703,15 @@ describe('ALMLeaderboard', () => {
       await act(async () => {
         render(<ALMLeaderboard widget={mockWidget} />);
       });
-      await new Promise(resolve => setTimeout(resolve, 0));
-      expect(getByAutomationId('ALMNoCompetitorsContainer')).toBeTruthy();
+      await waitFor(() => {
+        expect(getByAutomationId('ALMNoCompetitorsContainer')).toHaveAttribute(
+          'data-automationid',
+          'ALMNoCompetitorsContainer'
+        );
+      });
     });
 
-    it('should render empty state card', async () => {
+    it('should render empty state card SVG', async () => {
       mockUseUserContext.mockReturnValue({
         user: {
           ...mockUser,
@@ -647,11 +732,12 @@ describe('ALMLeaderboard', () => {
       await act(async () => {
         render(<ALMLeaderboard widget={mockWidget} />);
       });
-      await new Promise(resolve => setTimeout(resolve, 0));
-      expect(screen.getByTestId('empty-state-card')).toBeTruthy();
+      await waitFor(() => {
+        expect(screen.getByTestId('empty-state-card')).toHaveTextContent('Empty');
+      });
     });
 
-    it('should render lead the way text', async () => {
+    it('should render lead the way text element with aria-label', async () => {
       mockUseUserContext.mockReturnValue({
         user: {
           ...mockUser,
@@ -672,8 +758,9 @@ describe('ALMLeaderboard', () => {
       await act(async () => {
         render(<ALMLeaderboard widget={mockWidget} />);
       });
-      await new Promise(resolve => setTimeout(resolve, 0));
-      expect(getByAutomationId('ALMLbLeadWayText')).toBeTruthy();
+      await waitFor(() => {
+        expect(getByAutomationId('ALMLbLeadWayText')).toHaveAttribute('aria-label');
+      });
     });
 
     it('should not render explore button when all competitors have zero points', async () => {
@@ -697,9 +784,10 @@ describe('ALMLeaderboard', () => {
       await act(async () => {
         render(<ALMLeaderboard widget={mockWidget} />);
       });
-      await new Promise(resolve => setTimeout(resolve, 0));
-      // Explore button should not be shown when all competitors have zero points
-      expect(queryByAutomationId('ALMExploreLeaderboardButton')).toBeNull();
+      await waitFor(() => {
+        // Explore button should not be shown when all competitors have zero points
+        expect(queryByAutomationId('ALMExploreLeaderboardButton')).toBeNull();
+      });
     });
   });
 
@@ -713,12 +801,13 @@ describe('ALMLeaderboard', () => {
       await act(async () => {
         render(<ALMLeaderboard widget={mockWidget} />);
       });
-      await new Promise(resolve => setTimeout(resolve, 0));
-      const exploreButton = queryByAutomationId('social-explore-button');
-      if (exploreButton) {
-        fireEvent.click(exploreButton);
-        expect(mockNavigate).toHaveBeenCalled();
-      }
+      await waitFor(() => {
+        const exploreButton = queryByAutomationId('social-explore-button');
+        if (exploreButton) {
+          userEvent.click(exploreButton as HTMLElement);
+          expect(mockNavigate).toHaveBeenCalled();
+        }
+      });
     });
 
     it('should not navigate when links are disabled', async () => {
@@ -730,12 +819,13 @@ describe('ALMLeaderboard', () => {
       await act(async () => {
         render(<ALMLeaderboard widget={mockWidget} disableLinks={true} />);
       });
-      await new Promise(resolve => setTimeout(resolve, 0));
-      const exploreButton = queryByAutomationId('social-explore-button');
-      if (exploreButton) {
-        fireEvent.click(exploreButton);
-      }
-      expect(mockNavigate).not.toHaveBeenCalled();
+      await waitFor(() => {
+        const exploreButton = queryByAutomationId('social-explore-button');
+        if (exploreButton) {
+          userEvent.click(exploreButton as HTMLElement);
+        }
+        expect(mockNavigate).not.toHaveBeenCalled();
+      });
     });
 
     it('should not show explore button in mobile app', async () => {
@@ -746,8 +836,9 @@ describe('ALMLeaderboard', () => {
       await act(async () => {
         render(<ALMLeaderboard widget={mockWidget} />);
       });
-      await new Promise(resolve => setTimeout(resolve, 0));
-      expect(queryByAutomationId('social-explore-button')).toBeNull();
+      await waitFor(() => {
+        expect(queryByAutomationId('social-explore-button')).toBeNull();
+      });
     });
 
     it('should not show explore button when leaderboard link is disabled', async () => {
@@ -759,8 +850,9 @@ describe('ALMLeaderboard', () => {
       await act(async () => {
         render(<ALMLeaderboard widget={mockWidget} />);
       });
-      await new Promise(resolve => setTimeout(resolve, 0));
-      expect(queryByAutomationId('social-explore-button')).toBeNull();
+      await waitFor(() => {
+        expect(queryByAutomationId('social-explore-button')).toBeNull();
+      });
     });
   });
 
@@ -771,8 +863,11 @@ describe('ALMLeaderboard', () => {
       await act(async () => {
         render(<ALMLeaderboard widget={mockWidget} />);
       });
-      await new Promise(resolve => setTimeout(resolve, 0));
-      expect(screen.getByTestId('strip-widget-header')).toBeTruthy();
+      await waitFor(() => {
+        expect(screen.getByTestId('strip-widget-header')).toBeInTheDocument();
+        // Header should not show the default h2 when on a custom page
+        expect(queryByAutomationId('leaderboardHeader')).toBeNull();
+      });
     });
 
     it('should not render strip widget header on regular page', async () => {
@@ -781,8 +876,9 @@ describe('ALMLeaderboard', () => {
       await act(async () => {
         render(<ALMLeaderboard widget={mockWidget} />);
       });
-      await new Promise(resolve => setTimeout(resolve, 0));
-      expect(screen.queryByTestId('strip-widget-header')).toBeNull();
+      await waitFor(() => {
+        expect(screen.queryByTestId('strip-widget-header')).toBeNull();
+      });
     });
   });
 
@@ -799,8 +895,9 @@ describe('ALMLeaderboard', () => {
       await act(async () => {
         render(<ALMLeaderboard widget={mockWidget} isInspectMode={true} />);
       });
-      await new Promise(resolve => setTimeout(resolve, 0));
-      expect(screen.getByTestId('inspect-mode')).toBeTruthy();
+      await waitFor(() => {
+        expect(screen.getByTestId('inspect-mode')).toHaveTextContent('Inspect Mode');
+      });
     });
 
     it('should not show inspect mode when not hovered', async () => {
@@ -809,8 +906,9 @@ describe('ALMLeaderboard', () => {
       await act(async () => {
         render(<ALMLeaderboard widget={mockWidget} isInspectMode={true} />);
       });
-      await new Promise(resolve => setTimeout(resolve, 0));
-      expect(screen.queryByTestId('inspect-mode')).toBeNull();
+      await waitFor(() => {
+        expect(screen.queryByTestId('inspect-mode')).toBeNull();
+      });
     });
   });
 
@@ -819,16 +917,18 @@ describe('ALMLeaderboard', () => {
       await act(async () => {
         render(<ALMLeaderboard widget={mockWidget} />);
       });
-      await new Promise(resolve => setTimeout(resolve, 0));
-      expect(mockGetTranslation).toHaveBeenCalledWith('leaderboard', true);
+      await waitFor(() => {
+        expect(mockGetTranslation).toHaveBeenCalledWith('leaderboard', true);
+      });
     });
 
     it('should call GetTranslation for skip to leaderboard', async () => {
       await act(async () => {
         render(<ALMLeaderboard widget={mockWidget} />);
       });
-      await new Promise(resolve => setTimeout(resolve, 0));
-      expect(mockGetTranslation).toHaveBeenCalledWith('text.skipToLeaderboard', true);
+      await waitFor(() => {
+        expect(mockGetTranslation).toHaveBeenCalledWith('text.skipToLeaderboard', true);
+      });
     });
   });
 
@@ -837,41 +937,51 @@ describe('ALMLeaderboard', () => {
       await act(async () => {
         render(<ALMLeaderboard widget={mockWidget} />);
       });
-      await new Promise(resolve => setTimeout(resolve, 0));
-      const header = getByAutomationId('leaderboardHeader');
-      expect(header?.getAttribute('tabIndex')).toBe('0');
+      await waitFor(() => {
+        const header = getByAutomationId('leaderboardHeader');
+        expect(header?.getAttribute('tabIndex')).toBe('0');
+      });
     });
 
     it('should have aria-label on progress bar', async () => {
       await act(async () => {
         render(<ALMLeaderboard widget={mockWidget} />);
       });
-      await new Promise(resolve => setTimeout(resolve, 0));
-      const progressBar = getByAutomationId('alm_leaderboard_progressBar');
-      expect(progressBar?.getAttribute('aria-label')).toBeTruthy();
+      await waitFor(() => {
+        const progressBar = getByAutomationId('alm_leaderboard_progressBar');
+        const ariaLabel = progressBar?.getAttribute('aria-label');
+        expect(typeof ariaLabel).toBe('string');
+        expect(ariaLabel!.length).toBeGreaterThan(0);
+      });
     });
 
     it('should have aria-label on competitor names', async () => {
       await act(async () => {
         render(<ALMLeaderboard widget={mockWidget} />);
       });
-      await new Promise(resolve => setTimeout(resolve, 0));
-      const userName = getByAutomationId('ALMUserNameTest User');
-      expect(userName?.getAttribute('aria-label')).toBeTruthy();
+      await waitFor(() => {
+        const userName = getByAutomationId('ALMUserNameTest User');
+        const ariaLabel = userName?.getAttribute('aria-label');
+        expect(ariaLabel).toBe('Test User');
+      });
     });
   });
 
   describe('Edge Cases', () => {
-    it('should handle widget without attributes', async () => {
+    it('should render widget container for widget without attributes', async () => {
       const widgetWithoutAttrs = { id: 'test-widget', attributes: {} };
       await act(async () => {
         render(<ALMLeaderboard widget={widgetWithoutAttrs as any} />);
       });
-      await new Promise(resolve => setTimeout(resolve, 0));
-      expect(getByAutomationId('ALMLeaderboardWidget')).toBeTruthy();
+      await waitFor(() => {
+        expect(getByAutomationId('ALMLeaderboardWidget')).toHaveAttribute(
+          'data-automationid',
+          'ALMLeaderboardWidget'
+        );
+      });
     });
 
-    it('should handle empty competitors list', async () => {
+    it('should render widget container when competitors list is empty', async () => {
       mockUseLeaderboard.mockReturnValue({
         getCompetitors: jest.fn().mockResolvedValue({
           userList: [],
@@ -882,11 +992,15 @@ describe('ALMLeaderboard', () => {
       await act(async () => {
         render(<ALMLeaderboard widget={mockWidget} />);
       });
-      await new Promise(resolve => setTimeout(resolve, 0));
-      expect(getByAutomationId('ALMLeaderboardWidget')).toBeTruthy();
+      await waitFor(() => {
+        expect(getByAutomationId('ALMLeaderboardWidget')).toHaveAttribute(
+          'data-automationid',
+          'ALMLeaderboardWidget'
+        );
+      });
     });
 
-    it('should handle maximum competitors (5)', async () => {
+    it('should render competitors table for maximum competitors list', async () => {
       const maxCompetitors = Array.from({ length: 6 }, (_, i) => ({
         id: `user-${i}`,
         name: `Competitor ${i}`,
@@ -903,9 +1017,12 @@ describe('ALMLeaderboard', () => {
       await act(async () => {
         render(<ALMLeaderboard widget={mockWidget} />);
       });
-      await new Promise(resolve => setTimeout(resolve, 0));
-      expect(getByAutomationId('ALMCompetitorsTable')).toBeTruthy();
+      await waitFor(() => {
+        expect(getByAutomationId('ALMCompetitorsTable')).toHaveAttribute(
+          'data-automationid',
+          'ALMCompetitorsTable'
+        );
+      });
     });
   });
 });
-

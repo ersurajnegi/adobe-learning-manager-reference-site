@@ -10,9 +10,7 @@ import PrlPreferenceSection from '../../../almLib/components/PrlPreferenceSectio
 
 // Helper to wait for async operations
 const waitForAsync = async () => {
-  await act(async () => {
-    await new Promise(resolve => setTimeout(resolve, 10));
-  });
+  await act(async () => {});
 };
 
 // Mock dependencies
@@ -121,16 +119,14 @@ describe('PrlPreferenceSection', () => {
     });
 
     it('should render loader during save', async () => {
-      mockSaveUserRecommedations.mockImplementation(
-        () => new Promise(resolve => setTimeout(resolve, 50))
-      );
+      mockSaveUserRecommedations.mockImplementation(() => new Promise(() => {}));
 
       render(<PrlPreferenceSection />);
       await waitForAsync();
 
       fireEvent.click(screen.getAllByText('Update')[0]);
 
-      expect(screen.getByTestId('loader')).toBeTruthy();
+      expect(screen.getByTestId('loader')).toHaveTextContent('Loading...');
     });
   });
 

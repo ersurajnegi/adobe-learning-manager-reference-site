@@ -289,8 +289,10 @@ describe('fontLoading utility', () => {
         }
       };
       
-      // Trigger onload - should not throw
-      expect(() => tk.onload()).not.toThrow();
+      // Trigger onload — Typekit is absent so the catch block swallows the error
+      tk.onload();
+      // The flag `f` should now be true, meaning onload ran once
+      expect(f).toBe(true);
     };
 
     fn(mockDocument);

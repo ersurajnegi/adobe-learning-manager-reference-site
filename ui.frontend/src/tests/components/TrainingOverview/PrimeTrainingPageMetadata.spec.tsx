@@ -2,7 +2,7 @@
 Copyright 2021 Adobe. All rights reserved.
 */
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { IntlProvider } from 'react-intl';
 import { Provider } from 'react-redux';
@@ -358,18 +358,18 @@ describe('PrimeTrainingPageMetaData', () => {
   describe('Basic Rendering', () => {
     it('should render the component', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should render component structure', () => {
       const { container } = renderComponent();
       const section = container.querySelector('section');
-      expect(section).toBeTruthy();
+      expect(section).not.toBeNull();
     });
 
     it('should render without errors with default props', () => {
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -379,7 +379,7 @@ describe('PrimeTrainingPageMetaData', () => {
         isCourseEnrolled: false,
         isCourseEnrollable: true,
       });
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should render when course is not enrollable', () => {
@@ -387,7 +387,7 @@ describe('PrimeTrainingPageMetaData', () => {
         isCourseEnrolled: false,
         isCourseEnrollable: false,
       });
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle enrolled state', () => {
@@ -406,7 +406,7 @@ describe('PrimeTrainingPageMetaData', () => {
         isCourseEnrolled: true,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle completed enrollment state', () => {
@@ -425,7 +425,7 @@ describe('PrimeTrainingPageMetaData', () => {
         isCourseEnrolled: true,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -440,7 +440,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: bookmarkedTraining,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should render with non-bookmarked state', () => {
@@ -453,7 +453,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: nonBookmarkedTraining,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -465,7 +465,7 @@ describe('PrimeTrainingPageMetaData', () => {
       };
       
       const { container } = renderComponent({ training: courseTraining });
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should render learning program type', () => {
@@ -475,7 +475,7 @@ describe('PrimeTrainingPageMetaData', () => {
       };
       
       const { container } = renderComponent({ training: lpTraining });
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should render certification type', () => {
@@ -485,7 +485,7 @@ describe('PrimeTrainingPageMetaData', () => {
       };
       
       const { container } = renderComponent({ training: certTraining });
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should render external certification', () => {
@@ -496,7 +496,7 @@ describe('PrimeTrainingPageMetaData', () => {
       };
       
       const { container } = renderComponent({ training: externalCertTraining });
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -518,12 +518,12 @@ describe('PrimeTrainingPageMetaData', () => {
       ];
       
       const { container } = renderComponent({ skills });
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should render without skills', () => {
       const { container } = renderComponent({ skills: [] });
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should render with single skill', () => {
@@ -537,7 +537,7 @@ describe('PrimeTrainingPageMetaData', () => {
       ];
       
       const { container } = renderComponent({ skills });
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -553,7 +553,7 @@ describe('PrimeTrainingPageMetaData', () => {
         isPreviewEnabled: true,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle preview disabled', () => {
@@ -567,7 +567,7 @@ describe('PrimeTrainingPageMetaData', () => {
         isPreviewEnabled: false,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -583,7 +583,7 @@ describe('PrimeTrainingPageMetaData', () => {
         showAuthorInfo: 'true',
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should render with author info hidden', () => {
@@ -597,7 +597,7 @@ describe('PrimeTrainingPageMetaData', () => {
         showAuthorInfo: 'false',
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should render with multiple authors', () => {
@@ -611,7 +611,7 @@ describe('PrimeTrainingPageMetaData', () => {
         showAuthorInfo: 'true',
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -623,7 +623,7 @@ describe('PrimeTrainingPageMetaData', () => {
       };
       
       const { container } = renderComponent({ training: pricedTraining });
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should render without pricing', () => {
@@ -633,7 +633,7 @@ describe('PrimeTrainingPageMetaData', () => {
       };
       
       const { container } = renderComponent({ training: freeTraining });
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should render with high price', () => {
@@ -643,7 +643,7 @@ describe('PrimeTrainingPageMetaData', () => {
       };
       
       const { container } = renderComponent({ training: expensiveTraining });
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -661,7 +661,7 @@ describe('PrimeTrainingPageMetaData', () => {
       };
       
       const { container } = renderComponent({ training: singleInstanceTraining });
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should render with multiple instances', () => {
@@ -682,7 +682,7 @@ describe('PrimeTrainingPageMetaData', () => {
       };
       
       const { container } = renderComponent({ training: multiInstanceTraining });
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should render with retired instance', () => {
@@ -693,7 +693,7 @@ describe('PrimeTrainingPageMetaData', () => {
       } as any;
       
       const { container } = renderComponent({ trainingInstance: retiredInstance });
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -705,7 +705,7 @@ describe('PrimeTrainingPageMetaData', () => {
       };
       
       const { container } = renderComponent({ trainingInstance: instanceWithDeadline });
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should render with completion deadline', () => {
@@ -715,7 +715,7 @@ describe('PrimeTrainingPageMetaData', () => {
       };
       
       const { container } = renderComponent({ trainingInstance: instanceWithDeadline });
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should render with unenrollment deadline', () => {
@@ -725,7 +725,7 @@ describe('PrimeTrainingPageMetaData', () => {
       };
       
       const { container } = renderComponent({ trainingInstance: instanceWithDeadline });
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should render with all deadlines', () => {
@@ -737,7 +737,7 @@ describe('PrimeTrainingPageMetaData', () => {
       };
       
       const { container } = renderComponent({ trainingInstance: instanceWithAllDeadlines });
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -750,7 +750,7 @@ describe('PrimeTrainingPageMetaData', () => {
       } as any;
       
       const { container } = renderComponent({ badge });
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should render without badge', () => {
@@ -759,7 +759,7 @@ describe('PrimeTrainingPageMetaData', () => {
       } as any;
       
       const { container } = renderComponent({ badge: emptyBadge });
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -774,7 +774,7 @@ describe('PrimeTrainingPageMetaData', () => {
       };
       
       const { container } = renderComponent({ training: trainingWithSupplementary });
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should render with supplementary resources', () => {
@@ -787,7 +787,7 @@ describe('PrimeTrainingPageMetaData', () => {
       };
       
       const { container } = renderComponent({ training: trainingWithResources });
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -802,7 +802,7 @@ describe('PrimeTrainingPageMetaData', () => {
       };
       
       const { container } = renderComponent({ training: trainingWithProducts });
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should render with role recommendations', () => {
@@ -815,7 +815,7 @@ describe('PrimeTrainingPageMetaData', () => {
       };
       
       const { container } = renderComponent({ training: trainingWithRoles });
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should render with both products and roles', () => {
@@ -826,19 +826,19 @@ describe('PrimeTrainingPageMetaData', () => {
       };
       
       const { container } = renderComponent({ training: trainingWithBoth });
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
   describe('Flexible Learning Program', () => {
     it('should handle FlexLP', () => {
       const { container } = renderComponent({ isFlexLPOrContainsFlexLP: true });
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle non-FlexLP', () => {
       const { container } = renderComponent({ isFlexLPOrContainsFlexLP: false });
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -860,7 +860,7 @@ describe('PrimeTrainingPageMetaData', () => {
         isCourseEnrolled: true,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle unenrollment not allowed', () => {
@@ -870,7 +870,7 @@ describe('PrimeTrainingPageMetaData', () => {
       };
       
       const { container } = renderComponent({ training: trainingWithoutUnenroll });
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -885,7 +885,7 @@ describe('PrimeTrainingPageMetaData', () => {
       };
       
       const { container } = renderComponent({ training: trainingWithSubLOs });
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should render with sections', () => {
@@ -898,7 +898,7 @@ describe('PrimeTrainingPageMetaData', () => {
       };
       
       const { container } = renderComponent({ training: trainingWithSections });
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -910,7 +910,7 @@ describe('PrimeTrainingPageMetaData', () => {
       };
       
       const { container } = renderComponent({ training: trainingWithOptional });
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle no optional resources', () => {
@@ -920,7 +920,7 @@ describe('PrimeTrainingPageMetaData', () => {
       };
       
       const { container } = renderComponent({ training: trainingWithoutOptional });
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -933,7 +933,7 @@ describe('PrimeTrainingPageMetaData', () => {
         isCourseEnrollable: true,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should call updateBookMark when provided', () => {
@@ -943,7 +943,7 @@ describe('PrimeTrainingPageMetaData', () => {
         updateBookMark: mockUpdateBookMark,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should call unEnrollmentHandler when provided', () => {
@@ -953,7 +953,7 @@ describe('PrimeTrainingPageMetaData', () => {
         unEnrollmentHandler: mockUnEnrollmentHandler,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should call launchPlayerHandler when provided', () => {
@@ -963,7 +963,7 @@ describe('PrimeTrainingPageMetaData', () => {
         launchPlayerHandler: mockLaunchPlayerHandler,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should call addToCartHandler when provided', () => {
@@ -977,7 +977,7 @@ describe('PrimeTrainingPageMetaData', () => {
         addToCartHandler: mockAddToCartHandler,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should call updateRating when provided', () => {
@@ -987,7 +987,7 @@ describe('PrimeTrainingPageMetaData', () => {
         updateRating: mockUpdateRating,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -1008,7 +1008,7 @@ describe('PrimeTrainingPageMetaData', () => {
         isCourseEnrolled: true,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle waitlist state', () => {
@@ -1028,7 +1028,7 @@ describe('PrimeTrainingPageMetaData', () => {
         waitlistPosition: '5',
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle rejected enrollment', () => {
@@ -1046,7 +1046,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: rejectedTraining,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle withdrawn enrollment', () => {
@@ -1064,19 +1064,19 @@ describe('PrimeTrainingPageMetaData', () => {
         training: withdrawnTraining,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
   describe('Device Context', () => {
     it('should render on desktop', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle different screen sizes', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -1089,7 +1089,7 @@ describe('PrimeTrainingPageMetaData', () => {
       } as any;
       
       const { container } = renderComponent({ instanceSummary });
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should render with full instance', () => {
@@ -1100,7 +1100,7 @@ describe('PrimeTrainingPageMetaData', () => {
       } as any;
       
       const { container } = renderComponent({ instanceSummary });
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should render with unlimited seats', () => {
@@ -1111,7 +1111,7 @@ describe('PrimeTrainingPageMetaData', () => {
       } as any;
       
       const { container } = renderComponent({ instanceSummary });
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -1132,7 +1132,7 @@ describe('PrimeTrainingPageMetaData', () => {
         isCourseEnrolled: true,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle 50% progress', () => {
@@ -1151,7 +1151,7 @@ describe('PrimeTrainingPageMetaData', () => {
         isCourseEnrolled: true,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle 100% progress', () => {
@@ -1170,7 +1170,7 @@ describe('PrimeTrainingPageMetaData', () => {
         isCourseEnrolled: true,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -1186,7 +1186,7 @@ describe('PrimeTrainingPageMetaData', () => {
       };
       
       const { container } = renderComponent({ training: multiEnrollTraining });
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle instance switching enabled', () => {
@@ -1196,7 +1196,7 @@ describe('PrimeTrainingPageMetaData', () => {
       };
       
       const { container } = renderComponent({ training: switchableTraining });
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -1213,7 +1213,7 @@ describe('PrimeTrainingPageMetaData', () => {
         isRegisterInterestEnabled: false,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle unregister interest', () => {
@@ -1228,7 +1228,7 @@ describe('PrimeTrainingPageMetaData', () => {
         isRegisterInterestEnabled: true,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -1238,7 +1238,7 @@ describe('PrimeTrainingPageMetaData', () => {
         timeBetweenAttemptEnabled: true,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle time between attempts disabled', () => {
@@ -1246,7 +1246,7 @@ describe('PrimeTrainingPageMetaData', () => {
         timeBetweenAttemptEnabled: false,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -1256,7 +1256,7 @@ describe('PrimeTrainingPageMetaData', () => {
         courseInstanceMapping: {},
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle course instance mapping with data', () => {
@@ -1269,7 +1269,7 @@ describe('PrimeTrainingPageMetaData', () => {
         courseInstanceMapping: mapping,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -1281,7 +1281,7 @@ describe('PrimeTrainingPageMetaData', () => {
         lastPlayingCourseInstanceId: 'instance123',
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle no last playing state', () => {
@@ -1291,7 +1291,7 @@ describe('PrimeTrainingPageMetaData', () => {
         lastPlayingCourseInstanceId: '',
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -1306,7 +1306,7 @@ describe('PrimeTrainingPageMetaData', () => {
         relatedCoursesList: relatedCourses,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle related learning programs', () => {
@@ -1319,7 +1319,7 @@ describe('PrimeTrainingPageMetaData', () => {
         relatedLpList: relatedLPs,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle both related courses and LPs', () => {
@@ -1336,7 +1336,7 @@ describe('PrimeTrainingPageMetaData', () => {
         relatedLpList: relatedLPs,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -1352,7 +1352,7 @@ describe('PrimeTrainingPageMetaData', () => {
         sourceAlternateLoCount: 2,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle loading all source alternate LOs', () => {
@@ -1364,7 +1364,7 @@ describe('PrimeTrainingPageMetaData', () => {
         loadAllSourceAlternateLOs: mockLoadAllSourceAlternateLOs,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -1379,7 +1379,7 @@ describe('PrimeTrainingPageMetaData', () => {
         enrollViaModuleClick,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -1394,7 +1394,7 @@ describe('PrimeTrainingPageMetaData', () => {
         alternateLanguages,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle no alternative languages', () => {
@@ -1404,7 +1404,7 @@ describe('PrimeTrainingPageMetaData', () => {
         alternateLanguages,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -1422,7 +1422,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: trainingWithExtensions,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle setActiveExtension', () => {
@@ -1432,7 +1432,7 @@ describe('PrimeTrainingPageMetaData', () => {
         setActiveExtension: mockSetActiveExtension,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -1444,7 +1444,7 @@ describe('PrimeTrainingPageMetaData', () => {
       };
       
       const { container } = renderComponent({ training: selfEnrollTraining });
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle MANAGER_APPROVAL enrollment type', () => {
@@ -1454,7 +1454,7 @@ describe('PrimeTrainingPageMetaData', () => {
       };
       
       const { container } = renderComponent({ training: managerApprovalTraining });
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle ADMIN enrollment type', () => {
@@ -1464,7 +1464,7 @@ describe('PrimeTrainingPageMetaData', () => {
       };
       
       const { container } = renderComponent({ training: adminEnrollTraining });
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -1476,7 +1476,7 @@ describe('PrimeTrainingPageMetaData', () => {
       };
       
       const { container } = renderComponent({ training: recentTraining });
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle old date created', () => {
@@ -1486,7 +1486,7 @@ describe('PrimeTrainingPageMetaData', () => {
       };
       
       const { container } = renderComponent({ training: oldTraining });
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -1498,7 +1498,7 @@ describe('PrimeTrainingPageMetaData', () => {
       };
       
       const { container } = renderComponent({ training: trainingWithAggregated });
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle aggregated resources hidden', () => {
@@ -1508,7 +1508,7 @@ describe('PrimeTrainingPageMetaData', () => {
       };
       
       const { container } = renderComponent({ training: trainingWithoutAggregated });
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -1520,7 +1520,7 @@ describe('PrimeTrainingPageMetaData', () => {
       };
       
       const { container } = renderComponent({ training: trainingWithZeroCount });
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle positive completion count', () => {
@@ -1530,7 +1530,7 @@ describe('PrimeTrainingPageMetaData', () => {
       };
       
       const { container } = renderComponent({ training: trainingWithCount });
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -1542,7 +1542,7 @@ describe('PrimeTrainingPageMetaData', () => {
       };
       
       const { container } = renderComponent({ training: trainingWithOrder });
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle sub LO order not enforced', () => {
@@ -1552,7 +1552,7 @@ describe('PrimeTrainingPageMetaData', () => {
       };
       
       const { container } = renderComponent({ training: trainingWithoutOrder });
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -1564,7 +1564,7 @@ describe('PrimeTrainingPageMetaData', () => {
       };
       
       const { container } = renderComponent({ training: trainingWithoutMetadata });
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle null enrollment', () => {
@@ -1574,7 +1574,7 @@ describe('PrimeTrainingPageMetaData', () => {
       };
       
       const { container } = renderComponent({ training: trainingWithNullEnrollment });
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle empty instances array', () => {
@@ -1584,12 +1584,12 @@ describe('PrimeTrainingPageMetaData', () => {
       };
       
       const { container } = renderComponent({ training: trainingWithNoInstances });
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle all props as default', () => {
       const { container } = renderComponent(defaultProps);
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -1635,7 +1635,7 @@ describe('PrimeTrainingPageMetaData', () => {
         showAuthorInfo: 'true',
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle certification with all features', () => {
@@ -1657,7 +1657,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: certificationTraining,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle learning program with flex LP', () => {
@@ -1680,7 +1680,7 @@ describe('PrimeTrainingPageMetaData', () => {
         isFlexLPOrContainsFlexLP: true,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -1703,7 +1703,7 @@ describe('PrimeTrainingPageMetaData', () => {
         isCourseEnrolled: true,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle course with low progress and started state', () => {
@@ -1722,7 +1722,7 @@ describe('PrimeTrainingPageMetaData', () => {
         isCourseEnrolled: true,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle expired enrollment deadline', () => {
@@ -1736,7 +1736,7 @@ describe('PrimeTrainingPageMetaData', () => {
         trainingInstance: instanceWithExpiredDeadline,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle future enrollment deadline', () => {
@@ -1750,7 +1750,7 @@ describe('PrimeTrainingPageMetaData', () => {
         trainingInstance: instanceWithFutureDeadline,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle course with both prerequisites and enrollment', () => {
@@ -1769,7 +1769,7 @@ describe('PrimeTrainingPageMetaData', () => {
         isCourseEnrolled: true,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle training with multiple localizations', () => {
@@ -1786,7 +1786,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: multiLocalTraining,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle different skill levels', () => {
@@ -1800,7 +1800,7 @@ describe('PrimeTrainingPageMetaData', () => {
         skills: skillsAtDifferentLevels,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle instance with flexible scheduling', () => {
@@ -1814,7 +1814,7 @@ describe('PrimeTrainingPageMetaData', () => {
         trainingInstance: flexibleInstance,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle instance with loResources', () => {
@@ -1830,7 +1830,7 @@ describe('PrimeTrainingPageMetaData', () => {
         trainingInstance: instanceWithResources,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -1846,7 +1846,7 @@ describe('PrimeTrainingPageMetaData', () => {
         isCourseEnrolled: true, // Flag says enrolled but no enrollment object
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle enrollment with missing loInstance', () => {
@@ -1864,7 +1864,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: enrollmentWithoutInstance,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle very long author names list', () => {
@@ -1878,7 +1878,7 @@ describe('PrimeTrainingPageMetaData', () => {
         showAuthorInfo: 'true',
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle empty author names array with showAuthorInfo true', () => {
@@ -1892,12 +1892,12 @@ describe('PrimeTrainingPageMetaData', () => {
         showAuthorInfo: 'true',
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle very long training name', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle special characters in training data', () => {
@@ -1916,7 +1916,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: trainingWithSpecialChars,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle negative price value', () => {
@@ -1929,7 +1929,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: trainingWithNegativePrice,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle zero seat limit with enrollments', () => {
@@ -1949,7 +1949,7 @@ describe('PrimeTrainingPageMetaData', () => {
         instanceSummary,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle negative waitlist position', () => {
@@ -1957,7 +1957,7 @@ describe('PrimeTrainingPageMetaData', () => {
         waitlistPosition: '-1',
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle progress percent over 100', () => {
@@ -1975,7 +1975,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: trainingWithExcessProgress,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -1990,7 +1990,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: freeTraining,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle course with decimal price', () => {
@@ -2003,7 +2003,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: trainingWithDecimalPrice,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle course with round price', () => {
@@ -2016,7 +2016,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: trainingWithRoundPrice,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle add to cart error response', () => {
@@ -2030,7 +2030,7 @@ describe('PrimeTrainingPageMetaData', () => {
         addToCartHandler: mockAddToCartHandler,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle add to cart native with redirection URL', () => {
@@ -2043,7 +2043,7 @@ describe('PrimeTrainingPageMetaData', () => {
         addToCartNativeHandler: mockAddToCartNativeHandler,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle buy now native with error', () => {
@@ -2056,7 +2056,7 @@ describe('PrimeTrainingPageMetaData', () => {
         buyNowNativeHandler: mockBuyNowNativeHandler,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -2081,7 +2081,7 @@ describe('PrimeTrainingPageMetaData', () => {
         isCourseEnrolled: true,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle enrollment with dateEnrolled', () => {
@@ -2101,7 +2101,7 @@ describe('PrimeTrainingPageMetaData', () => {
         isCourseEnrolled: true,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle enrollment with completionDeadline', () => {
@@ -2121,7 +2121,7 @@ describe('PrimeTrainingPageMetaData', () => {
         isCourseEnrolled: true,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -2133,7 +2133,7 @@ describe('PrimeTrainingPageMetaData', () => {
         jobAidClickHandler: mockJobAidClickHandler,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle training with job aids', () => {
@@ -2149,7 +2149,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: trainingWithJobAids,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -2164,7 +2164,7 @@ describe('PrimeTrainingPageMetaData', () => {
         updateLearningObject: mockUpdateLearningObject,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle update learning object with error', () => {
@@ -2174,7 +2174,7 @@ describe('PrimeTrainingPageMetaData', () => {
         updateLearningObject: mockUpdateLearningObject,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -2189,7 +2189,7 @@ describe('PrimeTrainingPageMetaData', () => {
         isFlexLPOrContainsFlexLP: true,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle flex LP with course instance mapping', () => {
@@ -2213,7 +2213,7 @@ describe('PrimeTrainingPageMetaData', () => {
         courseInstanceMapping,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -2225,7 +2225,7 @@ describe('PrimeTrainingPageMetaData', () => {
         areAllInstancesSelected: mockAreAllInstancesSelected,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle areAllInstancesSelected returning false', () => {
@@ -2235,7 +2235,7 @@ describe('PrimeTrainingPageMetaData', () => {
         areAllInstancesSelected: mockAreAllInstancesSelected,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -2250,7 +2250,7 @@ describe('PrimeTrainingPageMetaData', () => {
         updateEnrollmentHandler: mockUpdateEnrollmentHandler,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle update enrollment with rejection', () => {
@@ -2262,7 +2262,7 @@ describe('PrimeTrainingPageMetaData', () => {
         updateEnrollmentHandler: mockUpdateEnrollmentHandler,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -2274,7 +2274,7 @@ describe('PrimeTrainingPageMetaData', () => {
         setCourseInstanceMapping: mockSetCourseInstanceMapping,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -2286,7 +2286,7 @@ describe('PrimeTrainingPageMetaData', () => {
         setEnrollViaModuleClick: mockSetEnrollViaModuleClick,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -2306,7 +2306,7 @@ describe('PrimeTrainingPageMetaData', () => {
         flexLpEnrollHandler: mockFlexLpEnrollHandler,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle multiple instances with waiting state', () => {
@@ -2327,7 +2327,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: trainingWithMultipleInstances,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle instance switch enabled scenario', () => {
@@ -2349,7 +2349,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: trainingWithInstanceSwitch,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle multi-enrollment enabled scenario', () => {
@@ -2371,7 +2371,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: trainingWithMultiEnrollment,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle single instance enrollment', () => {
@@ -2384,7 +2384,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: trainingWithSingleInstance,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -2399,7 +2399,7 @@ describe('PrimeTrainingPageMetaData', () => {
         trainingInstance: instanceInPendingState,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle instance in COMPLETED state', () => {
@@ -2412,7 +2412,7 @@ describe('PrimeTrainingPageMetaData', () => {
         trainingInstance: instanceInCompletedState,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle instance in RETIRED state', () => {
@@ -2425,7 +2425,7 @@ describe('PrimeTrainingPageMetaData', () => {
         trainingInstance: instanceInRetiredState,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle instance in WAITLISTED state', () => {
@@ -2438,7 +2438,7 @@ describe('PrimeTrainingPageMetaData', () => {
         trainingInstance: instanceInWaitlistedState,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -2454,7 +2454,7 @@ describe('PrimeTrainingPageMetaData', () => {
         isPreviewEnabled: false,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle preview enabled but no previewable modules', () => {
@@ -2468,7 +2468,7 @@ describe('PrimeTrainingPageMetaData', () => {
         isPreviewEnabled: true,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle external training with preview', () => {
@@ -2483,7 +2483,7 @@ describe('PrimeTrainingPageMetaData', () => {
         isPreviewEnabled: true,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -2504,7 +2504,7 @@ describe('PrimeTrainingPageMetaData', () => {
         isCourseEnrolled: true,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle unenrollment with passed deadline', () => {
@@ -2517,7 +2517,7 @@ describe('PrimeTrainingPageMetaData', () => {
         trainingInstance: instanceWithPassedUnenrollmentDeadline,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle unenrollment with future deadline', () => {
@@ -2530,7 +2530,7 @@ describe('PrimeTrainingPageMetaData', () => {
         trainingInstance: instanceWithFutureUnenrollmentDeadline,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -2545,7 +2545,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: trainingWithHighPrice,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle commerce with multiItemCart enabled', () => {
@@ -2563,7 +2563,7 @@ describe('PrimeTrainingPageMetaData', () => {
       };
 
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle commerce with multiItemCart disabled', () => {
@@ -2581,7 +2581,7 @@ describe('PrimeTrainingPageMetaData', () => {
       };
 
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -2597,7 +2597,7 @@ describe('PrimeTrainingPageMetaData', () => {
         showAuthorInfo: 'false',
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle multiple authors with showAuthorInfo true', () => {
@@ -2611,7 +2611,7 @@ describe('PrimeTrainingPageMetaData', () => {
         showAuthorInfo: 'true',
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle external author only scenario', () => {
@@ -2624,7 +2624,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: trainingWithExternalAuthor,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -2640,7 +2640,7 @@ describe('PrimeTrainingPageMetaData', () => {
         badge: badgeWithoutImage,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle badge with all details', () => {
@@ -2655,7 +2655,7 @@ describe('PrimeTrainingPageMetaData', () => {
         badge: completeBadge,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle no badge provided', () => {
@@ -2663,7 +2663,7 @@ describe('PrimeTrainingPageMetaData', () => {
         badge: undefined,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -2673,7 +2673,7 @@ describe('PrimeTrainingPageMetaData', () => {
         relatedCoursesList: [],
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle single related course', () => {
@@ -2689,7 +2689,7 @@ describe('PrimeTrainingPageMetaData', () => {
         relatedCoursesList: relatedCourses,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle multiple related learning programs', () => {
@@ -2710,7 +2710,7 @@ describe('PrimeTrainingPageMetaData', () => {
         relatedLpList: relatedLPs,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -2721,7 +2721,7 @@ describe('PrimeTrainingPageMetaData', () => {
         sourceAlternateLoCount: 0,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle source alternate LOs with count mismatch', () => {
@@ -2735,7 +2735,7 @@ describe('PrimeTrainingPageMetaData', () => {
         sourceAlternateLoCount: 5, // Count says 5 but only 2 provided
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle load all source alternate LOs callback', () => {
@@ -2746,24 +2746,24 @@ describe('PrimeTrainingPageMetaData', () => {
         loadAllSourceAlternateLOs: mockLoadAllSourceAlternateLOs,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
   describe('Device Context Variations', () => {
     it('should handle tablet device', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle mobile device', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle desktop device', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -2773,7 +2773,7 @@ describe('PrimeTrainingPageMetaData', () => {
         timeBetweenAttemptEnabled: true,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle time between attempts disabled', () => {
@@ -2781,7 +2781,7 @@ describe('PrimeTrainingPageMetaData', () => {
         timeBetweenAttemptEnabled: false,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -2793,7 +2793,7 @@ describe('PrimeTrainingPageMetaData', () => {
         lastPlayingCourseInstanceId: 'instance123',
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle empty last playing LO resource', () => {
@@ -2803,7 +2803,7 @@ describe('PrimeTrainingPageMetaData', () => {
         lastPlayingCourseInstanceId: '',
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -2816,7 +2816,7 @@ describe('PrimeTrainingPageMetaData', () => {
         registerInterestHandler: mockRegisterInterestHandler,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle register interest disabled', () => {
@@ -2824,7 +2824,7 @@ describe('PrimeTrainingPageMetaData', () => {
         isRegisterInterestEnabled: false,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -2834,7 +2834,7 @@ describe('PrimeTrainingPageMetaData', () => {
         isCourseEnrollable: false,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle course enrollable but not enrolled', () => {
@@ -2843,7 +2843,7 @@ describe('PrimeTrainingPageMetaData', () => {
         isCourseEnrolled: false,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle course both enrollable and enrolled', () => {
@@ -2862,7 +2862,7 @@ describe('PrimeTrainingPageMetaData', () => {
         isCourseEnrolled: true,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -2872,7 +2872,7 @@ describe('PrimeTrainingPageMetaData', () => {
         waitlistPosition: '5',
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle waitlist position as zero', () => {
@@ -2880,7 +2880,7 @@ describe('PrimeTrainingPageMetaData', () => {
         waitlistPosition: '0',
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle very high waitlist position', () => {
@@ -2888,7 +2888,7 @@ describe('PrimeTrainingPageMetaData', () => {
         waitlistPosition: '999',
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -2898,7 +2898,7 @@ describe('PrimeTrainingPageMetaData', () => {
         alternateLanguages: Promise.resolve([]),
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle promise resolving to multiple languages', () => {
@@ -2912,7 +2912,7 @@ describe('PrimeTrainingPageMetaData', () => {
         alternateLanguages: Promise.resolve(languages),
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle promise rejection', () => {
@@ -2920,7 +2920,7 @@ describe('PrimeTrainingPageMetaData', () => {
         alternateLanguages: Promise.reject(new Error('Failed to load languages')),
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -2943,7 +2943,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: trainingWithClassroom,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle training with virtual classroom resource', () => {
@@ -2964,7 +2964,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: trainingWithVC,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle training with activity resource', () => {
@@ -2985,7 +2985,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: trainingWithActivity,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -3005,7 +3005,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: trainingWithPendingApproval,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle pending approval with expired enrollment deadline', () => {
@@ -3029,7 +3029,7 @@ describe('PrimeTrainingPageMetaData', () => {
         trainingInstance: instanceWithExpiredDeadline,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle pending approval with retired instance', () => {
@@ -3052,7 +3052,7 @@ describe('PrimeTrainingPageMetaData', () => {
         trainingInstance: retiredInstance,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -3062,7 +3062,7 @@ describe('PrimeTrainingPageMetaData', () => {
         enrollViaModuleClick: ['course123'],
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle enroll via module click with multiple IDs', () => {
@@ -3070,7 +3070,7 @@ describe('PrimeTrainingPageMetaData', () => {
         enrollViaModuleClick: ['course123', 'course456', 'course789'],
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -3086,7 +3086,7 @@ describe('PrimeTrainingPageMetaData', () => {
         instanceSummary,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle instance summary with full seats', () => {
@@ -3100,7 +3100,7 @@ describe('PrimeTrainingPageMetaData', () => {
         instanceSummary,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle instance summary with no seat limit', () => {
@@ -3114,7 +3114,7 @@ describe('PrimeTrainingPageMetaData', () => {
         instanceSummary,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -3133,7 +3133,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: trainingWithMixedResources,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle single supplementary resource', () => {
@@ -3148,7 +3148,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: trainingWithSingleResource,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -3167,7 +3167,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: trainingWithProducts,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle training with roles only', () => {
@@ -3184,7 +3184,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: trainingWithRoles,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle training with both products and roles', () => {
@@ -3202,24 +3202,24 @@ describe('PrimeTrainingPageMetaData', () => {
         training: trainingWithBoth,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
   describe('User Context Variations', () => {
     it('should handle user with enrollOnClick enabled', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle user with shouldPreReqConsiderPassStatus enabled', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle user with enableOffline enabled', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -3231,7 +3231,7 @@ describe('PrimeTrainingPageMetaData', () => {
         setActiveExtension: mockSetActiveExtension,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -3249,7 +3249,7 @@ describe('PrimeTrainingPageMetaData', () => {
         trainingInstance: instanceWithSessions,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle instance without sessions', () => {
@@ -3262,7 +3262,7 @@ describe('PrimeTrainingPageMetaData', () => {
         trainingInstance: instanceWithoutSessions,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -3276,7 +3276,7 @@ describe('PrimeTrainingPageMetaData', () => {
         skills: skillsWithZeroCredits,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle skills with high credits', () => {
@@ -3288,7 +3288,7 @@ describe('PrimeTrainingPageMetaData', () => {
         skills: skillsWithHighCredits,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle skills without level name', () => {
@@ -3300,7 +3300,7 @@ describe('PrimeTrainingPageMetaData', () => {
         skills: skillsWithoutLevelName,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -3319,7 +3319,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: lpWithCourses,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle LP with nested LP subLOs', () => {
@@ -3350,7 +3350,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: lpWithNestedLP,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle certification with course subLOs', () => {
@@ -3367,7 +3367,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: certWithCourses,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -3377,7 +3377,7 @@ describe('PrimeTrainingPageMetaData', () => {
         showEnrollDeadline: 'false',
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle showEnrollDeadline with expired deadline', () => {
@@ -3391,7 +3391,7 @@ describe('PrimeTrainingPageMetaData', () => {
         showEnrollDeadline: 'true',
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -3406,10 +3406,9 @@ describe('PrimeTrainingPageMetaData', () => {
       const enrollButtons = screen.queryAllByRole('button', { name: /ENROLL_ACTION/i });
       if (enrollButtons.length > 0) {
         fireEvent.click(enrollButtons[0]);
-        // Give a moment for async operations
-        await new Promise(resolve => setTimeout(resolve, 100));
+        await act(async () => {});
       }
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should trigger update learning object when bookmark is toggled', async () => {
@@ -3428,10 +3427,9 @@ describe('PrimeTrainingPageMetaData', () => {
       const bookmarkButtons = screen.queryAllByRole('button', { name: /add\.to\.list/i });
       if (bookmarkButtons.length > 0) {
         fireEvent.click(bookmarkButtons[0]);
-        // Give a moment for async operations
-        await new Promise(resolve => setTimeout(resolve, 100));
+        await act(async () => {});
       }
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle enrollment with multiple instances and trigger confirmation', async () => {
@@ -3451,7 +3449,7 @@ describe('PrimeTrainingPageMetaData', () => {
         enrollmentHandler: mockEnrollmentHandler,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle add to cart button click for paid course', async () => {
@@ -3473,10 +3471,9 @@ describe('PrimeTrainingPageMetaData', () => {
       const addToCartButtons = screen.queryAllByRole('button', { name: /add.*cart/i });
       if (addToCartButtons.length > 0) {
         fireEvent.click(addToCartButtons[0]);
-        // Give a moment for async operations
-        await new Promise(resolve => setTimeout(resolve, 100));
+        await act(async () => {});
       }
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle download button click for mobile app', async () => {
@@ -3486,7 +3483,7 @@ describe('PrimeTrainingPageMetaData', () => {
       if (downloadButtons.length > 0) {
         fireEvent.click(downloadButtons[0]);
       }
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -3505,7 +3502,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: trainingWithOrderEnforced,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle training with showAggregatedResources true', () => {
@@ -3525,7 +3522,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: trainingWithAggregatedResources,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle enrollment with hasPassed false', () => {
@@ -3544,7 +3541,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: trainingWithFailedEnrollment,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle enrollment with hasPassed true', () => {
@@ -3563,7 +3560,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: trainingWithPassedEnrollment,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle instance with completionDeadline', () => {
@@ -3576,7 +3573,7 @@ describe('PrimeTrainingPageMetaData', () => {
         trainingInstance: instanceWithCompletionDeadline,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle instance with validity period', () => {
@@ -3589,7 +3586,7 @@ describe('PrimeTrainingPageMetaData', () => {
         trainingInstance: instanceWithValidity,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle training with tags', () => {
@@ -3605,7 +3602,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: trainingWithTags,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle enrollment with dateStarted', () => {
@@ -3624,7 +3621,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: trainingWithDateStarted,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle instance with isDefault true', () => {
@@ -3637,7 +3634,7 @@ describe('PrimeTrainingPageMetaData', () => {
         trainingInstance: instanceWithIsDefault,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle instance with gamificationEnabled true', () => {
@@ -3650,7 +3647,7 @@ describe('PrimeTrainingPageMetaData', () => {
         trainingInstance: instanceWithGamification,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle training with nested sections', () => {
@@ -3682,7 +3679,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: trainingWithSections,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle training with catalog labels', () => {
@@ -3698,7 +3695,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: trainingWithLabels,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle instance with room information', () => {
@@ -3715,7 +3712,7 @@ describe('PrimeTrainingPageMetaData', () => {
         trainingInstance: instanceWithRoom,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle training with effectiveModifiedDate', () => {
@@ -3728,7 +3725,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: trainingWithModifiedDate,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle training with enrollment type as MANAGER_ENROLL', () => {
@@ -3741,7 +3738,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: trainingWithManagerEnroll,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle training with enrollment type as ADMIN_ENROLL', () => {
@@ -3754,7 +3751,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: trainingWithAdminEnroll,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle flexible LP with nested LPs', () => {
@@ -3805,7 +3802,7 @@ describe('PrimeTrainingPageMetaData', () => {
         isFlexLPOrContainsFlexLP: true,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle course instance mapping with selected instances', () => {
@@ -3835,7 +3832,7 @@ describe('PrimeTrainingPageMetaData', () => {
         courseInstanceMapping,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle training with valid enrollment', () => {
@@ -3854,7 +3851,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: trainingWithValidEnrollment,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle sections with sorted subLOs', () => {
@@ -3879,7 +3876,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: trainingWithSortedSections,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle enrollViaModuleClick with course in list', () => {
@@ -3893,7 +3890,7 @@ describe('PrimeTrainingPageMetaData', () => {
         enrollViaModuleClick: ['training123'],
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle instance with session data and timing', () => {
@@ -3914,7 +3911,7 @@ describe('PrimeTrainingPageMetaData', () => {
         trainingInstance: instanceWithSessionTiming,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle training with seat consumed information', () => {
@@ -3928,7 +3925,7 @@ describe('PrimeTrainingPageMetaData', () => {
         instanceSummary: instanceSummaryWithSeats,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle LP with mix of course and nested LP subLOs', () => {
@@ -3961,7 +3958,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: mixedLP,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle training with completionDeadline and enrollment', () => {
@@ -3980,7 +3977,7 @@ describe('PrimeTrainingPageMetaData', () => {
         training: trainingWithDeadline,
       });
       
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 });

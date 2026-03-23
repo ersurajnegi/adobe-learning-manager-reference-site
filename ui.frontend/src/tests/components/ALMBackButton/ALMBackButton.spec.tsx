@@ -52,42 +52,40 @@ describe('ALMBackButton', () => {
     it('should render the component', () => {
       const { container } = renderWithProviders(<ALMBackButton />);
 
-      expect(container.firstChild).toBeTruthy();
+      expect((container.firstChild as HTMLElement).tagName).toBe('DIV');
     });
 
     it('should render the back button container', () => {
       const { container } = renderWithProviders(<ALMBackButton />);
 
       const backContainer = container.querySelector('.backContainer');
-      expect(backContainer).toBeTruthy();
+      expect(backContainer?.tagName).toBe('DIV');
     });
 
     it('should render ActionButton with correct props', () => {
       renderWithProviders(<ALMBackButton />);
 
       const button = screen.getByRole('button');
-      expect(button).toBeTruthy();
+      expect(button.tagName).toBe('BUTTON');
     });
 
     it('should render ChevronLeft icon', () => {
       renderWithProviders(<ALMBackButton />);
 
       const icon = screen.getByTestId('chevron-left-icon');
-      expect(icon).toBeTruthy();
+      expect(icon.tagName).toBe('svg');
     });
 
     it('should render back label text', () => {
       renderWithProviders(<ALMBackButton />);
 
-      const label = screen.getByText('Back');
-      expect(label).toBeTruthy();
+      expect(screen.getByText('Back')).toHaveTextContent('Back');
     });
 
     it('should apply buttonLabel class to span', () => {
       const { container } = renderWithProviders(<ALMBackButton />);
 
       const labelSpan = container.querySelector('.buttonLabel');
-      expect(labelSpan).toBeTruthy();
       expect(labelSpan?.textContent).toBe('Back');
     });
   });
@@ -96,8 +94,7 @@ describe('ALMBackButton', () => {
     it('should use formatMessage for back label', () => {
       renderWithProviders(<ALMBackButton />);
 
-      const label = screen.getByText('Back');
-      expect(label).toBeTruthy();
+      expect(screen.getByText('Back')).toHaveTextContent('Back');
     });
 
     it('should render with different locale', () => {
@@ -109,8 +106,7 @@ describe('ALMBackButton', () => {
         </SpectrumProvider>
       );
 
-      const label = screen.getByText('Atrás');
-      expect(label).toBeTruthy();
+      expect(screen.getByText('Atrás')).toHaveTextContent('Atrás');
     });
 
     it('should render with French locale', () => {
@@ -122,8 +118,7 @@ describe('ALMBackButton', () => {
         </SpectrumProvider>
       );
 
-      const label = screen.getByText('Retour');
-      expect(label).toBeTruthy();
+      expect(screen.getByText('Retour')).toHaveTextContent('Retour');
     });
 
     it('should render with German locale', () => {
@@ -135,8 +130,7 @@ describe('ALMBackButton', () => {
         </SpectrumProvider>
       );
 
-      const label = screen.getByText('Zurück');
-      expect(label).toBeTruthy();
+      expect(screen.getByText('Zurück')).toHaveTextContent('Zurück');
     });
 
     it('should use defaultMessage when translation is missing', () => {
@@ -148,8 +142,7 @@ describe('ALMBackButton', () => {
         </SpectrumProvider>
       );
 
-      const label = screen.getByText('Back');
-      expect(label).toBeTruthy();
+      expect(screen.getByText('Back')).toHaveTextContent('Back');
     });
   });
 
@@ -206,38 +199,37 @@ describe('ALMBackButton', () => {
       const { container } = renderWithProviders(<ALMBackButton />);
 
       const backContainer = container.querySelector('.backContainer');
-      expect(backContainer).toBeTruthy();
+      expect(backContainer?.tagName).toBe('DIV');
     });
 
     it('should apply backButton class via UNSAFE_className', () => {
       const { container } = renderWithProviders(<ALMBackButton />);
 
       const backButton = container.querySelector('.backButton');
-      expect(backButton).toBeTruthy();
+      expect(backButton?.tagName).toBe('BUTTON');
     });
 
     it('should apply buttonLabel class to span', () => {
       const { container } = renderWithProviders(<ALMBackButton />);
 
       const buttonLabel = container.querySelector('.buttonLabel');
-      expect(buttonLabel).toBeTruthy();
+      expect(buttonLabel?.textContent).toBe('Back');
     });
   });
 
   describe('Spectrum ActionButton Props', () => {
     it('should render ActionButton with isQuiet prop', () => {
-      const { container } = renderWithProviders(<ALMBackButton />);
+      renderWithProviders(<ALMBackButton />);
 
-      // ActionButton with isQuiet should be rendered
       const button = screen.getByRole('button');
-      expect(button).toBeTruthy();
+      expect(button.tagName).toBe('BUTTON');
     });
 
     it('should apply UNSAFE_className to ActionButton', () => {
       const { container } = renderWithProviders(<ALMBackButton />);
 
       const button = container.querySelector('.backButton');
-      expect(button).toBeTruthy();
+      expect(button?.tagName).toBe('BUTTON');
     });
 
     it('should have onPress handler attached', () => {
@@ -259,8 +251,8 @@ describe('ALMBackButton', () => {
       const icon = screen.getByTestId('chevron-left-icon');
       const label = screen.getByText('Back');
 
-      expect(icon).toBeTruthy();
-      expect(label).toBeTruthy();
+      expect(icon.tagName).toBe('svg');
+      expect(label).toHaveTextContent('Back');
     });
 
     it('should render icon before label', () => {
@@ -280,7 +272,6 @@ describe('ALMBackButton', () => {
       const { container } = renderWithProviders(<ALMBackButton />);
 
       const backContainer = container.firstChild;
-      expect(backContainer).toBeTruthy();
 
       // Check that it's a div
       expect((backContainer as HTMLElement).tagName).toBe('DIV');
@@ -292,7 +283,7 @@ describe('ALMBackButton', () => {
       renderWithProviders(<ALMBackButton />);
 
       const button = screen.getByRole('button');
-      expect(button).toBeTruthy();
+      expect(button.tagName).toBe('BUTTON');
     });
 
     it('should have button role', () => {
@@ -300,7 +291,6 @@ describe('ALMBackButton', () => {
 
       const button = screen.getByRole('button');
       // Button has implicit role, so just verify it's queryable by role
-      expect(button).toBeTruthy();
       expect(button.tagName).toBe('BUTTON');
     });
 
@@ -316,8 +306,7 @@ describe('ALMBackButton', () => {
     it('should have descriptive text for screen readers', () => {
       renderWithProviders(<ALMBackButton />);
 
-      const label = screen.getByText('Back');
-      expect(label).toBeTruthy();
+      expect(screen.getByText('Back')).toHaveTextContent('Back');
     });
   });
 
@@ -327,12 +316,13 @@ describe('ALMBackButton', () => {
       const originalBack = window.history.back;
       delete (window.history as any).back;
 
-      renderWithProviders(<ALMBackButton />);
+      const { container } = renderWithProviders(<ALMBackButton />);
 
       const button = screen.getByRole('button');
+      fireEvent.click(button);
 
-      // Should not throw
-      expect(() => fireEvent.click(button)).not.toThrow();
+      // Component should still be rendered after clicking with missing history.back
+      expect(container.firstChild).not.toBeNull();
 
       // Restore
       window.history.back = originalBack;
@@ -348,14 +338,15 @@ describe('ALMBackButton', () => {
       );
 
       // Should use defaultMessage
-      const label = screen.getByText('Back');
-      expect(label).toBeTruthy();
+      expect(screen.getByText('Back')).toHaveTextContent('Back');
     });
 
     it('should handle component unmount gracefully', () => {
-      const { unmount } = renderWithProviders(<ALMBackButton />);
+      const { unmount, container } = renderWithProviders(<ALMBackButton />);
 
-      expect(() => unmount()).not.toThrow();
+      expect(container.firstChild).not.toBeNull();
+      unmount();
+      expect(container.firstChild).toBeNull();
     });
 
     it('should maintain functionality after re-render', () => {
@@ -382,14 +373,13 @@ describe('ALMBackButton', () => {
     it('should work with SpectrumProvider', () => {
       const { container } = renderWithProviders(<ALMBackButton />);
 
-      expect(container.firstChild).toBeTruthy();
+      expect((container.firstChild as HTMLElement).tagName).toBe('DIV');
     });
 
     it('should work with IntlProvider', () => {
       renderWithProviders(<ALMBackButton />);
 
-      const label = screen.getByText('Back');
-      expect(label).toBeTruthy();
+      expect(screen.getByText('Back')).toHaveTextContent('Back');
     });
 
     it('should integrate icon, text, and button correctly', () => {
@@ -397,11 +387,10 @@ describe('ALMBackButton', () => {
 
       const button = screen.getByRole('button');
       const icon = screen.getByTestId('chevron-left-icon');
-      const label = screen.getByText('Back');
 
-      expect(button).toBeTruthy();
-      expect(icon).toBeTruthy();
-      expect(label).toBeTruthy();
+      expect(button.tagName).toBe('BUTTON');
+      expect(icon.tagName).toBe('svg');
+      expect(screen.getByText('Back')).toHaveTextContent('Back');
 
       // Test interaction
       fireEvent.click(button);

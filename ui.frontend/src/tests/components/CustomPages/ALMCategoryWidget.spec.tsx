@@ -1,4 +1,5 @@
 import { render, fireEvent } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { act } from 'react-dom/test-utils';
 import ALMCategoryWidget from '@components/CustomPages/ALMCategoryWidget/ALMCategoryWidget';
 import { useALMCategoryWidget } from '@hooks/customPages/useALMCategoryWidget';
@@ -231,7 +232,7 @@ describe('ALMCategoryWidget Component', () => {
       const { container } = render(<ALMCategoryWidget {...defaultProps} />);
 
       const header = container.querySelector('[data-testid="strip-widget-header"]');
-      expect(header).toBeTruthy();
+      expect(header?.getAttribute('data-testid')).toBe('strip-widget-header');
     });
 
     it('should render card container with correct ID', () => {
@@ -261,7 +262,7 @@ describe('ALMCategoryWidget Component', () => {
       const { container } = render(<ALMCategoryWidget {...defaultProps} />);
 
       const loader = container.querySelector('[data-testid="widget-loader"]');
-      expect(loader).toBeTruthy();
+      expect(loader?.textContent).toBe('Loading...');
     });
 
     it('should render ALMNoAccessContainer when no items and not fetching', () => {
@@ -274,7 +275,7 @@ describe('ALMCategoryWidget Component', () => {
       const { container } = render(<ALMCategoryWidget {...defaultProps} />);
 
       const noAccess = container.querySelector('[data-testid="no-access-container"]');
-      expect(noAccess).toBeTruthy();
+      expect(noAccess?.textContent).toBe('No Access');
     });
 
     it('should not render inspect mode overlay when isInspectMode is false', () => {
@@ -293,7 +294,7 @@ describe('ALMCategoryWidget Component', () => {
       const { container } = render(<ALMCategoryWidget {...defaultProps} isInspectMode={true} />);
 
       const inspectMode = container.querySelector('[data-testid="widget-inspect-mode"]');
-      expect(inspectMode).toBeTruthy();
+      expect(inspectMode?.getAttribute('data-testid')).toBe('widget-inspect-mode');
     });
 
     it('should not render inspect mode overlay when isInspectMode but not hovered', () => {
@@ -326,7 +327,7 @@ describe('ALMCategoryWidget Component', () => {
 
       // Should show loader when fetchingData is true
       const loader = container.querySelector('[data-testid="widget-loader"]');
-      expect(loader).toBeTruthy();
+      expect(loader?.textContent).toBe('Loading...');
     });
 
     it('should receive items array from hook', () => {
@@ -352,7 +353,7 @@ describe('ALMCategoryWidget Component', () => {
       const { container } = render(<ALMCategoryWidget {...defaultProps} />);
 
       const noAccess = container.querySelector('[data-testid="no-access-container"]');
-      expect(noAccess).toBeTruthy();
+      expect(noAccess?.textContent).toBe('No Access');
     });
   });
 
@@ -372,8 +373,9 @@ describe('ALMCategoryWidget Component', () => {
     it('should pass CARD_WIDTH to useStripScroll', () => {
       render(<ALMCategoryWidget {...defaultProps} />);
 
-      const call = mockUseStripScroll.mock.calls[0][0];
-      expect(call.cardWidth).toBe(CARD_WIDTH);
+      expect(mockUseStripScroll).toHaveBeenCalledWith(
+        expect.objectContaining({ cardWidth: CARD_WIDTH })
+      );
     });
 
     it('should receive rollContainer ref from hook', () => {
@@ -390,13 +392,12 @@ describe('ALMCategoryWidget Component', () => {
   });
 
   describe('useWidgetInspectMode Hook', () => {
-    it('should call useWidgetInspectMode with sectionRef', () => {
+    it('should call useWidgetInspectMode with a sectionRef object', () => {
       render(<ALMCategoryWidget {...defaultProps} />);
 
-      expect(mockUseWidgetInspectMode).toHaveBeenCalled();
-      const call = mockUseWidgetInspectMode.mock.calls[0][0];
-      expect(call.sectionRef).toBeDefined();
-      expect(call.sectionRef.current).toBeDefined();
+      expect(mockUseWidgetInspectMode).toHaveBeenCalledWith(
+        expect.objectContaining({ sectionRef: expect.objectContaining({ current: expect.anything() }) })
+      );
     });
 
     it('should receive widgetContainerWidth from hook', () => {
@@ -477,8 +478,8 @@ describe('ALMCategoryWidget Component', () => {
 
       const card0 = container.querySelector('[data-testid="category-card-0"]');
       const card1 = container.querySelector('[data-testid="category-card-1"]');
-      expect(card0).toBeTruthy();
-      expect(card1).toBeTruthy();
+      expect(card0?.getAttribute('data-testid')).toBe('category-card-0');
+      expect(card1?.getAttribute('data-testid')).toBe('category-card-1');
     });
 
     it('should render cards in list items', () => {
@@ -501,8 +502,8 @@ describe('ALMCategoryWidget Component', () => {
 
       const firstItem = container.querySelector('li[data-index="0"]');
       const secondItem = container.querySelector('li[data-index="1"]');
-      expect(firstItem).toBeTruthy();
-      expect(secondItem).toBeTruthy();
+      expect(firstItem?.getAttribute('data-index')).toBe('0');
+      expect(secondItem?.getAttribute('data-index')).toBe('1');
     });
   });
 
@@ -511,21 +512,21 @@ describe('ALMCategoryWidget Component', () => {
       const { container } = render(<ALMCategoryWidget {...defaultProps} />);
 
       const row = container.querySelector('.stripCardContainerRow');
-      expect(row).toBeTruthy();
+      expect(row?.className).toContain('stripCardContainerRow');
     });
 
     it('should render ul with cardRow class', () => {
       const { container } = render(<ALMCategoryWidget {...defaultProps} />);
 
       const ul = container.querySelector('ul.cardRow');
-      expect(ul).toBeTruthy();
+      expect(ul?.tagName).toBe('UL');
     });
 
     it('should apply loCard and catalogCard classes', () => {
       const { container } = render(<ALMCategoryWidget {...defaultProps} />);
 
       const cardWrapper = container.querySelector('.loCard.catalogCard');
-      expect(cardWrapper).toBeTruthy();
+      expect(cardWrapper?.className).toContain('loCard');
     });
   });
 
@@ -543,7 +544,7 @@ describe('ALMCategoryWidget Component', () => {
       const { container } = render(<ALMCategoryWidget {...defaultProps} />);
 
       const navLeft = container.querySelector('[data-testid="nav-left"]');
-      expect(navLeft).toBeTruthy();
+      expect(navLeft?.getAttribute('data-testid')).toBe('nav-left');
     });
 
     it('should not show nav icons when items.length <= itemsPerPage', () => {
@@ -602,7 +603,7 @@ describe('ALMCategoryWidget Component', () => {
 
       const navRight = container.querySelector('[data-testid="nav-right"]') as HTMLButtonElement;
       await act(async () => {
-        fireEvent.click(navRight);
+        userEvent.click(navRight);
         await Promise.resolve();
       });
 
@@ -615,7 +616,7 @@ describe('ALMCategoryWidget Component', () => {
       const { container } = render(<ALMCategoryWidget {...defaultProps} />);
 
       const cardContainer = getByAutomationId(container, 'cb-cardHolder-Test Widget Title');
-      expect(cardContainer).toBeTruthy();
+      expect(cardContainer?.getAttribute('data-automationid')).toBe('cb-cardHolder-Test Widget Title');
     });
 
     it('should call onScroll when container scrolls', async () => {
@@ -779,7 +780,7 @@ describe('ALMCategoryWidget Component', () => {
     it('should render with widget prop', () => {
       const { container } = render(<ALMCategoryWidget {...defaultProps} />);
 
-      expect(container.querySelector('section')).toBeTruthy();
+      expect(container.querySelector('section')?.getAttribute('id')).toBe('test-widget-123');
     });
 
     it('should handle widget.id correctly', () => {
@@ -815,7 +816,7 @@ describe('ALMCategoryWidget Component', () => {
       const { container } = render(<ALMCategoryWidget {...defaultProps} isInspectMode={true} />);
 
       const inspectMode = container.querySelector('[data-testid="widget-inspect-mode"]');
-      expect(inspectMode).toBeTruthy();
+      expect(inspectMode?.getAttribute('data-testid')).toBe('widget-inspect-mode');
     });
   });
 
@@ -834,7 +835,7 @@ describe('ALMCategoryWidget Component', () => {
       const { container } = render(<ALMCategoryWidget {...defaultProps} />);
 
       const loader = container.querySelector('[data-testid="widget-loader"]');
-      expect(loader).toBeTruthy();
+      expect(loader?.textContent).toBe('Loading...');
     });
 
     it('should apply loadingContainerSection class when loading', () => {
@@ -847,7 +848,7 @@ describe('ALMCategoryWidget Component', () => {
       const { container } = render(<ALMCategoryWidget {...defaultProps} />);
 
       const loadingContainer = container.querySelector('.loadingContainerSection');
-      expect(loadingContainer).toBeTruthy();
+      expect(loadingContainer?.className).toContain('loadingContainerSection');
     });
 
     it('should not show items when loading', () => {
@@ -875,7 +876,7 @@ describe('ALMCategoryWidget Component', () => {
       const { container } = render(<ALMCategoryWidget {...defaultProps} />);
 
       const noAccess = container.querySelector('[data-testid="no-access-container"]');
-      expect(noAccess).toBeTruthy();
+      expect(noAccess?.textContent).toBe('No Access');
     });
 
     it('should not show empty state when has items', () => {
@@ -931,21 +932,21 @@ describe('ALMCategoryWidget Component', () => {
       const { container } = render(<ALMCategoryWidget {...defaultProps} />);
 
       const cardContainer = container.querySelector('.stripCardContainer');
-      expect(cardContainer).toBeTruthy();
+      expect(cardContainer?.className).toContain('stripCardContainer');
     });
 
     it('should apply stripCardContainerRow class to row div', () => {
       const { container } = render(<ALMCategoryWidget {...defaultProps} />);
 
       const row = container.querySelector('.stripCardContainerRow');
-      expect(row).toBeTruthy();
+      expect(row?.className).toContain('stripCardContainerRow');
     });
 
     it('should apply cardRow class to ul', () => {
       const { container } = render(<ALMCategoryWidget {...defaultProps} />);
 
       const ul = container.querySelector('.cardRow');
-      expect(ul).toBeTruthy();
+      expect(ul?.className).toContain('cardRow');
     });
   });
 
@@ -980,15 +981,13 @@ describe('ALMCategoryWidget Component', () => {
     it('should use section element for widget', () => {
       const { container } = render(<ALMCategoryWidget {...defaultProps} />);
 
-      const section = container.querySelector('section');
-      expect(section).toBeTruthy();
+      expect(container.querySelector('section')?.tagName).toBe('SECTION');
     });
 
     it('should use ul for card list', () => {
       const { container } = render(<ALMCategoryWidget {...defaultProps} />);
 
-      const ul = container.querySelector('ul');
-      expect(ul).toBeTruthy();
+      expect(container.querySelector('ul')?.tagName).toBe('UL');
     });
 
     it('should use li for each card item', () => {
@@ -1013,10 +1012,10 @@ describe('ALMCategoryWidget Component', () => {
       const { container } = render(<ALMCategoryWidget {...defaultProps} />);
 
       const noAccess = container.querySelector('[data-testid="no-access-container"]');
-      expect(noAccess).toBeTruthy();
+      expect(noAccess?.textContent).toBe('No Access');
     });
 
-    it('should handle missing widget.attributes.source', () => {
+    it('should handle missing widget.attributes.source and still render section', () => {
       const widgetWithoutSource = {
         ...mockWidget,
         attributes: {
@@ -1027,10 +1026,10 @@ describe('ALMCategoryWidget Component', () => {
 
       const { container } = render(<ALMCategoryWidget widget={widgetWithoutSource as any} />);
 
-      expect(container.querySelector('section')).toBeTruthy();
+      expect(container.querySelector('section')?.getAttribute('id')).toBe('test-widget-123');
     });
 
-    it('should handle missing showImage attribute', () => {
+    it('should handle missing showImage attribute and still render section', () => {
       const widgetWithoutShowImage = {
         ...mockWidget,
         attributes: {
@@ -1041,7 +1040,7 @@ describe('ALMCategoryWidget Component', () => {
 
       const { container } = render(<ALMCategoryWidget widget={widgetWithoutShowImage as any} />);
 
-      expect(container.querySelector('section')).toBeTruthy();
+      expect(container.querySelector('section')?.getAttribute('id')).toBe('test-widget-123');
     });
   });
 

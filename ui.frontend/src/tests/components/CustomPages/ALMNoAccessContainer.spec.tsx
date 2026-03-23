@@ -35,36 +35,37 @@ describe('ALMNoAccessContainer Component', () => {
 
   describe('Basic Rendering', () => {
     it('should render without errors', () => {
-      expect(() => render(<ALMNoAccessContainer />)).not.toThrow();
+      const { container } = render(<ALMNoAccessContainer />);
+      expect(container.querySelector('.noAccessSection')).not.toBeNull();
     });
 
     it('should render the component', () => {
       const { container } = render(<ALMNoAccessContainer />);
-      expect(container.firstChild).toBeTruthy();
+      expect((container.firstChild as HTMLElement)?.className).toBe('noAccessSection');
     });
 
     it('should render noAccessSection container', () => {
       const { container } = render(<ALMNoAccessContainer />);
       const section = container.querySelector('.noAccessSection');
-      expect(section).toBeTruthy();
+      expect(section?.className).toBe('noAccessSection');
     });
 
     it('should render noAccessContainer', () => {
       const { container } = render(<ALMNoAccessContainer />);
       const noAccessContainer = container.querySelector('.noAccessContainer');
-      expect(noAccessContainer).toBeTruthy();
+      expect(noAccessContainer?.className).toBe('noAccessContainer');
     });
 
     it('should render noAccessIcon container', () => {
       const { container } = render(<ALMNoAccessContainer />);
       const iconContainer = container.querySelector('.noAccessIcon');
-      expect(iconContainer).toBeTruthy();
+      expect(iconContainer?.className).toBe('noAccessIcon');
     });
 
     it('should render noAccessText container', () => {
       const { container } = render(<ALMNoAccessContainer />);
       const textContainer = container.querySelector('.noAccessText');
-      expect(textContainer).toBeTruthy();
+      expect(textContainer?.textContent).toBe('Translated: alm.default.widget.noAccess');
     });
   });
 
@@ -104,10 +105,10 @@ describe('ALMNoAccessContainer Component', () => {
       const iconContainer = noAccessContainer?.querySelector('.noAccessIcon');
       const textContainer = noAccessContainer?.querySelector('.noAccessText');
 
-      expect(section).toBeTruthy();
-      expect(noAccessContainer).toBeTruthy();
-      expect(iconContainer).toBeTruthy();
-      expect(textContainer).toBeTruthy();
+      expect(section?.className).toBe('noAccessSection');
+      expect(noAccessContainer?.className).toBe('noAccessContainer');
+      expect(iconContainer?.className).toBe('noAccessIcon');
+      expect(textContainer?.className).toBe('noAccessText');
     });
   });
 
@@ -119,7 +120,7 @@ describe('ALMNoAccessContainer Component', () => {
     it('should render Info icon', () => {
       const { queryByTestId } = render(<ALMNoAccessContainer />);
       const icon = queryByTestId('info-icon');
-      expect(icon).toBeTruthy();
+      expect(icon?.tagName).toBe('svg');
     });
 
     it('should render icon inside noAccessIcon container', () => {
@@ -221,8 +222,7 @@ describe('ALMNoAccessContainer Component', () => {
     it('should have text content for screen readers', () => {
       const { container } = render(<ALMNoAccessContainer />);
       const textContainer = container.querySelector('.noAccessText');
-      expect(textContainer?.textContent).toBeTruthy();
-      expect(textContainer?.textContent?.trim().length).toBeGreaterThan(0);
+      expect(textContainer?.textContent).toBe('Translated: alm.default.widget.noAccess');
     });
   });
 
@@ -352,7 +352,8 @@ describe('ALMNoAccessContainer Component', () => {
     it('should handle GetTranslation returning undefined', () => {
       mockGetTranslation.mockReturnValue(undefined as any);
 
-      expect(() => render(<ALMNoAccessContainer />)).not.toThrow();
+      const { container } = render(<ALMNoAccessContainer />);
+      expect(container.querySelector('.noAccessSection')).not.toBeNull();
     });
 
     it('should handle GetTranslation returning null', () => {
@@ -362,7 +363,7 @@ describe('ALMNoAccessContainer Component', () => {
       const textContainer = container.querySelector('.noAccessText');
 
       // React will render null as empty string
-      expect(textContainer).toBeTruthy();
+      expect(textContainer?.textContent).toBe('');
     });
 
     it('should handle very long translation text', () => {

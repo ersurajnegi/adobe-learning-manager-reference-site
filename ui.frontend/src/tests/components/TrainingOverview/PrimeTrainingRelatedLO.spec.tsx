@@ -137,44 +137,43 @@ describe('PrimeTrainingRelatedLO', () => {
   describe('Basic Rendering', () => {
     it('should render the component', () => {
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.querySelector('[data-automation="related-lo-card"]')).not.toBeNull();
     });
 
     it('should display the LO name', () => {
       renderComponent();
-      expect(screen.getByText('Test Related Course')).toBeTruthy();
+      expect(screen.getByText('Test Related Course').textContent).toBe('Test Related Course');
     });
 
     it('should have correct data-automation attribute', () => {
       const { container } = renderComponent();
       const card = container.querySelector('[data-automation="related-lo-card"]');
-      expect(card).toBeTruthy();
+      expect(card?.getAttribute('data-automation')).toBe('related-lo-card');
     });
 
     it('should render LO image container', () => {
       const { container } = renderComponent();
-      const image = container.querySelector('[class*="loImage"]');
-      expect(image).toBeTruthy();
+      const image = container.querySelector('[data-automationid="Test Related Course"]');
+      expect(image?.getAttribute('data-automationid')).toBe('Test Related Course');
     });
 
     it('should render LO details container', () => {
       const { container } = renderComponent();
-      const details = container.querySelector('[class*="loDetails"]');
-      expect(details).toBeTruthy();
+      const details = container.querySelector('[data-automationid="skills"]');
+      expect(details?.getAttribute('data-automationid')).toBe('skills');
     });
   });
 
   describe('LO Image Styling', () => {
     it('should render LO image with styling', () => {
       const { container } = renderComponent();
-      const image = container.querySelector('[class*="loImage"]');
-      expect(image).toBeTruthy();
+      const image = container.querySelector('[data-automationid="Test Related Course"]');
+      expect(image?.getAttribute('data-automationid')).toBe('Test Related Course');
     });
 
     it('should apply background image style from useCardIcon', () => {
       const { container } = renderComponent();
       const image = container.querySelector('[class*="loImage"]');
-      expect(image).toBeTruthy();
       const style = (image as HTMLElement).style;
       expect(style.backgroundImage).toBe('url(test-image.jpg)');
     });
@@ -182,34 +181,34 @@ describe('PrimeTrainingRelatedLO', () => {
     it('should have automation id with LO name', () => {
       const { container } = renderComponent();
       const image = container.querySelector('[data-automationid="Test Related Course"]');
-      expect(image).toBeTruthy();
+      expect(image?.getAttribute('data-automationid')).toBe('Test Related Course');
     });
 
     it('should render with different LO id', () => {
       const mockLO = createMockLO();
       mockLO.id = 'abc456';
       const { container } = renderComponent({ relatedLO: mockLO });
-      const image = container.querySelector('[class*="loImage"]');
-      expect(image).toBeTruthy();
+      const image = container.querySelector('[data-automationid="Test Related Course"]');
+      expect(image?.getAttribute('data-automationid')).toBe('Test Related Course');
     });
   });
 
   describe('LO Name Link', () => {
     it('should render LO name as a clickable link', () => {
       renderComponent();
-      const link = screen.getByRole('button', { name: 'Test Related Course' });
-      expect(link).toBeTruthy();
+      const link = screen.getByRole('link', { name: 'Test Related Course' });
+      expect(link.getAttribute('aria-label')).toBe('Test Related Course');
     });
 
     it('should have correct aria-label', () => {
       renderComponent();
-      const link = screen.getByRole('button', { name: 'Test Related Course' });
+      const link = screen.getByRole('link', { name: 'Test Related Course' });
       expect(link.getAttribute('aria-label')).toBe('Test Related Course');
     });
 
     it('should have automation id', () => {
       renderComponent();
-      const link = screen.getByRole('button', { name: 'Test Related Course' });
+      const link = screen.getByRole('link', { name: 'Test Related Course' });
       expect(link.getAttribute('data-automationid')).toBe('Test Related Course');
     });
   });
@@ -217,24 +216,24 @@ describe('PrimeTrainingRelatedLO', () => {
   describe('Skills Display', () => {
     it('should display skill name when skill exists', () => {
       renderComponent();
-      expect(screen.getByText('JavaScript')).toBeTruthy();
+      expect(screen.getByText('JavaScript').textContent).toBe('JavaScript');
     });
 
     it('should display skills label', () => {
       renderComponent();
-      expect(screen.getByText('alm.related.lo.skills')).toBeTruthy();
+      expect(screen.getByText('alm.related.lo.skills').textContent).toContain('alm.related.lo.skills');
     });
 
     it('should have automation id on skills container', () => {
       const { container } = renderComponent();
       const skillsContainer = container.querySelector('[data-automationid="skills"]');
-      expect(skillsContainer).toBeTruthy();
+      expect(skillsContainer?.getAttribute('data-automationid')).toBe('skills');
     });
 
     it('should have automation id on skill name', () => {
       const { container } = renderComponent();
       const skillName = container.querySelector('[data-automationid="JavaScript"]');
-      expect(skillName).toBeTruthy();
+      expect(skillName?.getAttribute('data-automationid')).toBe('JavaScript');
     });
 
     it('should not display skills section when skills array has no valid data', () => {
@@ -260,7 +259,7 @@ describe('PrimeTrainingRelatedLO', () => {
     it('should render bookmark button', () => {
       renderComponent();
       const button = screen.getByRole('button', { name: /Bookmark Test Related Course/i });
-      expect(button).toBeTruthy();
+      expect(button.getAttribute('data-automationid')).toBe('bookmark');
     });
 
     it('should have correct aria-label for bookmark button', () => {
@@ -345,12 +344,11 @@ describe('PrimeTrainingRelatedLO', () => {
       getTraining.mockResolvedValue(mockTraining);
 
       renderComponent();
-      const link = screen.getByRole('button', { name: 'Test Related Course' });
-      
+      const link = screen.getByRole('link', { name: 'Test Related Course' });
+
       fireEvent.click(link);
-      
-      // Verify the link is still rendered
-      expect(link).toBeTruthy();
+
+      expect(link.getAttribute('aria-label')).toBe('Test Related Course');
     });
 
     it('should handle navigation when training response is null', () => {
@@ -358,12 +356,11 @@ describe('PrimeTrainingRelatedLO', () => {
       getTraining.mockResolvedValue(null);
 
       renderComponent();
-      const link = screen.getByRole('button', { name: 'Test Related Course' });
-      
+      const link = screen.getByRole('link', { name: 'Test Related Course' });
+
       fireEvent.click(link);
-      
-      // Verify the link is still rendered
-      expect(link).toBeTruthy();
+
+      expect(link.getAttribute('aria-label')).toBe('Test Related Course');
     });
 
     it('should handle navigation when training response is undefined', () => {
@@ -371,12 +368,11 @@ describe('PrimeTrainingRelatedLO', () => {
       getTraining.mockResolvedValue(undefined);
 
       renderComponent();
-      const link = screen.getByRole('button', { name: 'Test Related Course' });
-      
+      const link = screen.getByRole('link', { name: 'Test Related Course' });
+
       fireEvent.click(link);
-      
-      // Verify the link is still rendered
-      expect(link).toBeTruthy();
+
+      expect(link.getAttribute('aria-label')).toBe('Test Related Course');
     });
   });
 
@@ -424,17 +420,17 @@ describe('PrimeTrainingRelatedLO', () => {
     it('should handle special characters in LO name', () => {
       const mockLO = createMockLO();
       mockLO.localizedMetadata[0].name = 'Test & <Course> "Special"';
-      
+
       renderComponent({ relatedLO: mockLO });
-      expect(screen.getByText('Test & <Course> "Special"')).toBeTruthy();
+      expect(screen.getByText('Test & <Course> "Special"').textContent).toBe('Test & <Course> "Special"');
     });
 
     it('should handle different LO types', () => {
       const mockLO = createMockLO();
       mockLO.loType = 'learningProgram';
-      
+
       const { container } = renderComponent({ relatedLO: mockLO });
-      expect(container.firstChild).toBeTruthy();
+      expect(container.querySelector('[data-automation="related-lo-card"]')?.getAttribute('data-automation')).toBe('related-lo-card');
     });
   });
 
@@ -443,10 +439,10 @@ describe('PrimeTrainingRelatedLO', () => {
       const customSkills: Skill[] = [
         { id: 'skill3', name: 'TypeScript', level: 'EXPERT' } as any,
       ];
-      
+
       renderComponent({ skills: customSkills });
       // Component uses relatedLO.skills, not the skills prop directly
-      expect(screen.getByText('JavaScript')).toBeTruthy();
+      expect(screen.getByText('JavaScript').textContent).toBe('JavaScript');
     });
 
     it('should use provided updateBookMark function', () => {
@@ -463,29 +459,29 @@ describe('PrimeTrainingRelatedLO', () => {
       const differentLO = createMockLO();
       differentLO.id = 'different123';
       differentLO.localizedMetadata[0].name = 'Different Course';
-      
+
       renderComponent({ relatedLO: differentLO });
-      expect(screen.getByText('Different Course')).toBeTruthy();
+      expect(screen.getByText('Different Course').textContent).toBe('Different Course');
     });
   });
 
   describe('Accessibility', () => {
     it('should have proper role for LO name link', () => {
       renderComponent();
-      const link = screen.getByRole('button', { name: 'Test Related Course' });
-      expect(link.getAttribute('role')).toBe('button');
+      const link = screen.getByRole('link', { name: 'Test Related Course' });
+      expect(link.getAttribute('role')).toBe('link');
     });
 
     it('should have aria-label for LO name link', () => {
       renderComponent();
-      const link = screen.getByRole('button', { name: 'Test Related Course' });
+      const link = screen.getByRole('link', { name: 'Test Related Course' });
       expect(link.getAttribute('aria-label')).toBe('Test Related Course');
     });
 
     it('should have aria-label for bookmark button', () => {
       renderComponent();
       const button = screen.getByRole('button', { name: /Bookmark Test Related Course/i });
-      expect(button.getAttribute('aria-label')).toBeTruthy();
+      expect(button.getAttribute('aria-label')).toBe('Bookmark Test Related Course');
     });
 
     it('should have proper button element for bookmark', () => {
@@ -496,9 +492,9 @@ describe('PrimeTrainingRelatedLO', () => {
 
     it('should have automation ids for testing', () => {
       const { container } = renderComponent();
-      expect(container.querySelector('[data-automation="related-lo-card"]')).toBeTruthy();
-      expect(container.querySelector('[data-automationid="bookmark"]')).toBeTruthy();
-      expect(container.querySelector('[data-automationid="skills"]')).toBeTruthy();
+      expect(container.querySelector('[data-automation="related-lo-card"]')?.getAttribute('data-automation')).toBe('related-lo-card');
+      expect(container.querySelector('[data-automationid="bookmark"]')?.getAttribute('data-automationid')).toBe('bookmark');
+      expect(container.querySelector('[data-automationid="skills"]')?.getAttribute('data-automationid')).toBe('skills');
     });
   });
 
@@ -515,7 +511,7 @@ describe('PrimeTrainingRelatedLO', () => {
   describe('Translation Integration', () => {
     it('should display translated skills label', () => {
       renderComponent();
-      expect(screen.getByText('alm.related.lo.skills')).toBeTruthy();
+      expect(screen.getByText('alm.related.lo.skills').textContent).toContain('alm.related.lo.skills');
     });
 
     it('should display bookmark aria-label with LO name', () => {

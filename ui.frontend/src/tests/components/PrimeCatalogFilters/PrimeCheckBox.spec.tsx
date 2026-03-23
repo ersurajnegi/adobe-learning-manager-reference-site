@@ -21,14 +21,6 @@ describe('PrimeCheckBox', () => {
     const mockGetTranslation = jest.fn((key: string) => key);
     jest.spyOn(translationService, 'GetTranslation').mockImplementation(mockGetTranslation);
   });
-  it('should render without crashing', () => {
-    //automationId="test-id"
-    const WrappedComponent = withProviders(PrimeCheckBox, defaultMockProps);
-    const { getByText } = render(WrappedComponent);
-    const label = getByText('Automation');
-    expect(label).toBeInTheDocument();
-  });
-
   it('should display the passed label in UI', () => {
     const WrappedComponent = withProviders(PrimeCheckBox, defaultMockProps);
     const { container } = render(WrappedComponent);
@@ -84,7 +76,7 @@ describe('PrimeCheckBox', () => {
       const WrappedComponent = withProviders(PrimeCheckBox, defaultMockProps);
       const { container } = render(WrappedComponent);
       const checkbox = container.querySelector('[class*="primeCheckbox"]');
-      expect(checkbox).toBeInTheDocument();
+      expect(checkbox?.tagName).toBe('LABEL');
     });
 
     it('should render as Adobe React Spectrum Checkbox', () => {
@@ -153,9 +145,10 @@ describe('PrimeCheckBox', () => {
         label: '',
       });
 
-      expect(() => {
-        render(WrappedComponent);
-      }).not.toThrow();
+      const { container } = render(WrappedComponent);
+      // Renders with an empty label — span title attribute is empty string
+      const labelSpan = container.querySelector('span[title]');
+      expect(labelSpan).not.toBeNull();
     });
   });
 

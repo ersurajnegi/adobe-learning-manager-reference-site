@@ -10,7 +10,8 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 import { IntlProvider } from 'react-intl';
 import PrimeNotificationItem from '@components/Notifications/PrimeNotificationItem/PrimeNotificationItem';
@@ -66,37 +67,18 @@ describe('PrimeNotificationItem', () => {
   };
 
   describe('Basic Rendering', () => {
-    it('should render the component', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
-    });
-
     it('should render as list item', () => {
       const { container } = renderComponent();
       const listItem = container.querySelector('li');
-      expect(listItem).toBeTruthy();
+      expect(listItem).not.toBeNull();
+      expect(listItem!.tagName).toBe('LI');
     });
 
-    it('should render PrimeNotificationText component', () => {
+    it('should render PrimeNotificationText with notification message', () => {
       renderComponent();
-      const notificationText = screen.getByTestId('notification-text');
-      expect(notificationText).toBeTruthy();
+      expect(screen.getByTestId('notification-text')).toHaveTextContent('Test notification message');
     });
 
-    it('should display notification message', () => {
-      renderComponent();
-      const notificationText = screen.getByTestId('notification-text');
-      expect(notificationText.textContent).toBe('Test notification message');
-    });
-
-    it('should display time', () => {
-      const { container } = renderComponent();
-      const timeElement = container.querySelector('[class*="notificationTime"]');
-      // Check that time element exists and modifyTime was called
-      expect(timeElement).toBeTruthy();
-      const { modifyTime } = require('@utils/dateTime');
-      expect(modifyTime).toHaveBeenCalled();
-    });
   });
 
   describe('Icon Rendering', () => {
@@ -107,53 +89,53 @@ describe('PrimeNotificationItem', () => {
       };
       const { container } = renderComponent({ notification });
       const img = container.querySelector('img[alt="AnnouncementIcon"]');
-      expect(img).toBeTruthy();
+      expect(img).not.toBeNull();
+      expect(img!.getAttribute('alt')).toBe('AnnouncementIcon');
     });
 
-    it('should render Alert icon for certification completion reminder', () => {
+    it('should render notification-text for certification completionReminder', () => {
       const notification = {
         ...baseNotification,
         channel: 'certification::completionReminder',
       };
       renderComponent({ notification });
-      // Alert icon is rendered as SVG from Spectrum
-      expect(screen.getByTestId('notification-text')).toBeTruthy();
+      expect(screen.getByTestId('notification-text')).toHaveTextContent('Test notification message');
     });
 
-    it('should render Star icon for course completed', () => {
+    it('should render notification-text for course completed', () => {
       const notification = {
         ...baseNotification,
         channel: 'course::completed',
       };
       renderComponent({ notification });
-      expect(screen.getByTestId('notification-text')).toBeTruthy();
+      expect(screen.getByTestId('notification-text')).toHaveTextContent('Test notification message');
     });
 
-    it('should render AlertCircleFilled icon for session reminder', () => {
+    it('should render notification-text for session reminder', () => {
       const notification = {
         ...baseNotification,
         channel: 'course::sessionReminder',
       };
       renderComponent({ notification });
-      expect(screen.getByTestId('notification-text')).toBeTruthy();
+      expect(screen.getByTestId('notification-text')).toHaveTextContent('Test notification message');
     });
 
-    it('should render EditCircle icon for L1 feedback prompt', () => {
+    it('should render notification-text for L1 feedback prompt', () => {
       const notification = {
         ...baseNotification,
         channel: 'course::l1FeedbackPrompt',
       };
       renderComponent({ notification });
-      expect(screen.getByTestId('notification-text')).toBeTruthy();
+      expect(screen.getByTestId('notification-text')).toHaveTextContent('Test notification message');
     });
 
-    it('should render default AlertCircleFilled icon for unknown channel', () => {
+    it('should render notification-text for unknown channel', () => {
       const notification = {
         ...baseNotification,
         channel: 'unknown::type',
       };
       renderComponent({ notification });
-      expect(screen.getByTestId('notification-text')).toBeTruthy();
+      expect(screen.getByTestId('notification-text')).toHaveTextContent('Test notification message');
     });
   });
 
@@ -170,8 +152,9 @@ describe('PrimeNotificationItem', () => {
 
     it('should render thumbnail for announcement with image content', () => {
       const { container } = renderComponent({ notification: announcementNotification });
-      const thumbnail = container.querySelector('img[alt="thumbnail"]');
-      expect(thumbnail).toBeTruthy();
+      const thumbnail = container.querySelector('img[alt="thumbnail"]') as HTMLImageElement;
+      expect(thumbnail).not.toBeNull();
+      expect(thumbnail.getAttribute('alt')).toBe('thumbnail');
     });
 
     it('should have correct thumbnail URL', () => {
@@ -208,7 +191,7 @@ describe('PrimeNotificationItem', () => {
       const { container } = renderComponent({ notification: announcementNotification });
       const thumbnail = container.querySelector('img[alt="thumbnail"]') as HTMLElement;
 
-      fireEvent.click(thumbnail);
+      userEvent.click(thumbnail);
 
       expect(mockSetAnnouncementOpen).toHaveBeenCalledWith(true);
       expect(mockSetShowNotifications).toHaveBeenCalledWith(false);
@@ -228,8 +211,9 @@ describe('PrimeNotificationItem', () => {
         },
       };
       const { container } = renderComponent({ notification: announcement });
-      const contentView = container.querySelector('[class*="pointer"]');
-      expect(contentView).toBeTruthy();
+      const contentView = container.querySelector('.pointer');
+      expect(contentView).not.toBeNull();
+      expect(contentView!.className).toMatch(/pointer/);
     });
 
     it('should apply default cursor for non-announcement notifications', () => {
@@ -239,113 +223,80 @@ describe('PrimeNotificationItem', () => {
         announcement: null,
       };
       const { container } = renderComponent({ notification: courseNotification });
-      const contentView = container.querySelector('[class*="cursorDefault"]');
-      expect(contentView).toBeTruthy();
+      const contentView = container.querySelector('.cursorDefault');
+      expect(contentView).not.toBeNull();
+      expect(contentView!.className).toMatch(/cursorDefault/);
     });
   });
 
   describe('PrimeNotificationText Props', () => {
-    it('should pass notification to PrimeNotificationText', () => {
+    it('should pass notification message to PrimeNotificationText', () => {
       renderComponent();
-      const notificationText = screen.getByTestId('notification-text');
-      expect(notificationText.textContent).toBe('Test notification message');
-    });
-
-    it('should pass redirectOverviewPage function', () => {
-      renderComponent();
-      // Component renders with the function prop
-      expect(screen.getByTestId('notification-text')).toBeTruthy();
-    });
-
-    it('should pass setAnnouncementOpen function', () => {
-      renderComponent();
-      expect(screen.getByTestId('notification-text')).toBeTruthy();
-    });
-
-    it('should pass setShowNotifications function', () => {
-      renderComponent();
-      expect(screen.getByTestId('notification-text')).toBeTruthy();
-    });
-
-    it('should pass setAnnouncementData function', () => {
-      renderComponent();
-      expect(screen.getByTestId('notification-text')).toBeTruthy();
+      expect(screen.getByTestId('notification-text')).toHaveTextContent('Test notification message');
     });
   });
 
   describe('Grid Layout', () => {
-    it('should use Spectrum Grid component', () => {
+    it('should render as li with an icon area', () => {
       const { container } = renderComponent();
-      // Grid is rendered by Adobe Spectrum
-      expect(container.querySelector('li')).toBeTruthy();
+      expect(container.querySelector('li')).not.toBeNull();
+      const icon = container.querySelector('.icon');
+      expect(icon).not.toBeNull();
+      expect(icon!.className).toMatch(/icon/);
     });
 
-    it('should have sidebar area for icon', () => {
-      const { container } = renderComponent();
-      const icon = container.querySelector('[class*="icon"]');
-      expect(icon).toBeTruthy();
-    });
-
-    it('should have content area', () => {
+    it('should have content area with notification text', () => {
       renderComponent();
-      const notificationText = screen.getByTestId('notification-text');
-      expect(notificationText).toBeTruthy();
+      expect(screen.getByTestId('notification-text')).toHaveTextContent('Test notification message');
     });
   });
 
   describe('Channel Type Parsing', () => {
-    it('should parse announcement channel correctly', () => {
+    it('should render announcement icon for any announcement sub-channel', () => {
       const notification = {
         ...baseNotification,
         channel: 'announcement::urgent',
       };
       const { container } = renderComponent({ notification });
       const img = container.querySelector('img[alt="AnnouncementIcon"]');
-      expect(img).toBeTruthy();
+      expect(img).not.toBeNull();
+      expect(img!.getAttribute('alt')).toBe('AnnouncementIcon');
     });
 
-    it('should parse certification channel correctly', () => {
+    it('should render notification text for certification channel', () => {
       const notification = {
         ...baseNotification,
         channel: 'certification::completionReminder',
       };
       renderComponent({ notification });
-      expect(screen.getByTestId('notification-text')).toBeTruthy();
+      expect(screen.getByTestId('notification-text')).toHaveTextContent('Test notification message');
     });
 
-    it('should parse course channel correctly', () => {
+    it('should render notification text for course channel', () => {
       const notification = {
         ...baseNotification,
         channel: 'course::completed',
       };
       renderComponent({ notification });
-      expect(screen.getByTestId('notification-text')).toBeTruthy();
+      expect(screen.getByTestId('notification-text')).toHaveTextContent('Test notification message');
     });
 
-    it('should handle channel with multiple colons', () => {
+    it('should handle channel with multiple colons by using first segment', () => {
       const notification = {
         ...baseNotification,
         channel: 'course::completed::extra',
       };
       renderComponent({ notification });
-      expect(screen.getByTestId('notification-text')).toBeTruthy();
+      // Still renders notification text — first segment parsed as 'course'
+      expect(screen.getByTestId('notification-text')).toHaveTextContent('Test notification message');
     });
   });
 
   describe('Date/Time Formatting', () => {
-    it('should call modifyTime with dateCreated', () => {
+    it('should call modifyTime with dateCreated and locale', () => {
       const { modifyTime } = require('@utils/dateTime');
       renderComponent();
       expect(modifyTime).toHaveBeenCalledWith('2024-01-01T12:00:00Z', 'en-US');
-    });
-
-    it('should display formatted time', () => {
-      const { container } = renderComponent();
-      const timeElement = container.querySelector('[class*="notificationTime"]');
-      // Check that time element exists and modifyTime was called
-      expect(timeElement).toBeTruthy();
-      const { modifyTime } = require('@utils/dateTime');
-      expect(modifyTime).toHaveBeenCalled();
     });
 
     it('should use current locale for time formatting', () => {
@@ -360,25 +311,26 @@ describe('PrimeNotificationItem', () => {
   });
 
   describe('Edge Cases', () => {
-    it('should handle notification without announcement', () => {
+    it('should render as li when announcement is null', () => {
       const notification = {
         ...baseNotification,
         announcement: null,
       };
       const { container } = renderComponent({ notification });
-      expect(container).toBeTruthy();
+      expect(container.querySelector('li')).not.toBeNull();
+      expect(container.querySelector('li')!.tagName).toBe('LI');
     });
 
-    it('should handle notification with undefined announcement', () => {
+    it('should render as li when announcement is undefined', () => {
       const notification = {
         ...baseNotification,
         announcement: undefined,
       };
       const { container } = renderComponent({ notification });
-      expect(container).toBeTruthy();
+      expect(container.querySelector('li')).not.toBeNull();
     });
 
-    it('should handle announcement without thumbnailUrl', () => {
+    it('should render thumbnail with empty src when thumbnailUrl is empty', () => {
       const announcement = {
         ...baseNotification,
         channel: 'announcement::general',
@@ -394,7 +346,7 @@ describe('PrimeNotificationItem', () => {
       expect(thumbnail?.getAttribute('src')).toBe('');
     });
 
-    it('should handle announcement without contentType', () => {
+    it('should render thumbnail when contentType is undefined', () => {
       const announcement = {
         ...baseNotification,
         channel: 'announcement::general',
@@ -405,26 +357,27 @@ describe('PrimeNotificationItem', () => {
         },
       };
       const { container } = renderComponent({ notification: announcement });
-      const thumbnail = container.querySelector('img[alt="thumbnail"]');
-      expect(thumbnail).toBeTruthy();
+      const thumbnail = container.querySelector('img[alt="thumbnail"]') as HTMLImageElement;
+      expect(thumbnail).not.toBeNull();
+      expect(thumbnail.getAttribute('alt')).toBe('thumbnail');
     });
 
-    it('should handle empty channel string', () => {
+    it('should render notification text when channel is empty string', () => {
       const notification = {
         ...baseNotification,
         channel: '',
       };
       renderComponent({ notification });
-      expect(screen.getByTestId('notification-text')).toBeTruthy();
+      expect(screen.getByTestId('notification-text')).toHaveTextContent('Test notification message');
     });
 
-    it('should handle channel without separator', () => {
+    it('should render notification text when channel has no separator', () => {
       const notification = {
         ...baseNotification,
         channel: 'singlechannel',
       };
       renderComponent({ notification });
-      expect(screen.getByTestId('notification-text')).toBeTruthy();
+      expect(screen.getByTestId('notification-text')).toHaveTextContent('Test notification message');
     });
   });
 

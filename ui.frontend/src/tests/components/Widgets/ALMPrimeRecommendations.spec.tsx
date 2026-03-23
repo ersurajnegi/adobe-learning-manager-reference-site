@@ -160,9 +160,10 @@ describe('ALMPrimeRecommendations', () => {
 
   describe('Basic Rendering', () => {
     it('should render the component', async () => {
-      const { container } = renderComponent();
+      renderComponent();
       await waitFor(() => {
-        expect(container).toBeTruthy();
+        // At least one recommendation strip should be rendered after data loads
+        expect(screen.queryAllByTestId(/strip-strip-/).length).toBeGreaterThan(0);
       });
     });
 
@@ -193,7 +194,7 @@ describe('ALMPrimeRecommendations', () => {
       renderComponent();
 
       await waitFor(() => {
-        expect(screen.getByTestId('strip-strip-0')).toBeTruthy();
+        expect(screen.getByTestId('strip-strip-0')).toHaveTextContent('strip-0');
       });
     });
 
@@ -269,7 +270,7 @@ describe('ALMPrimeRecommendations', () => {
         // If container exists, button might be there
         const button = screen.queryByText('viewMore');
         // Button should exist if there are more strips to load
-        expect(container).toBeInTheDocument();
+        expect(container.textContent).not.toBe('');
       }
     });
 
@@ -334,8 +335,8 @@ describe('ALMPrimeRecommendations', () => {
       const updateLink = screen.queryByText('lo.strip.update');
       // If links exist, both should exist
       if (viewLink && updateLink) {
-        expect(viewLink).toBeTruthy();
-        expect(updateLink).toBeTruthy();
+        expect(viewLink).toHaveTextContent('lo.strip.view');
+        expect(updateLink).toHaveTextContent('lo.strip.update');
       }
     });
 
@@ -428,13 +429,13 @@ describe('ALMPrimeRecommendations', () => {
       const { rerender } = renderComponent();
 
       await waitFor(() => {
-        expect(screen.getByTestId('strip-strip-0')).toBeTruthy();
+        expect(screen.getByTestId('strip-strip-0')).toHaveTextContent('strip-0');
       });
 
       rerender(<ALMPrimeRecommendations widget={mockWidget} doRefresh={true} />);
 
       await waitFor(() => {
-        expect(screen.getByTestId('strip-strip-0')).toBeTruthy();
+        expect(screen.getByTestId('strip-strip-0')).toHaveTextContent('strip-0');
       });
     });
   });
@@ -444,10 +445,11 @@ describe('ALMPrimeRecommendations', () => {
       const { getALMUser } = require('@utils/global');
       (getALMUser as jest.Mock).mockResolvedValue({ user: null });
 
-      const { container } = renderComponent();
+      renderComponent();
 
       await waitFor(() => {
-        expect(container).toBeTruthy();
+        // When user is null no strips are fetched, so strip list is empty
+        expect(screen.queryAllByTestId(/strip-strip-/).length).toBe(0);
       });
     });
 

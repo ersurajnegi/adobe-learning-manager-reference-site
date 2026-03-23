@@ -166,9 +166,9 @@ describe('PrimeModuleList', () => {
       
       renderComponent({ loResources });
       
-      expect(screen.getByTestId('module-item-module1')).toBeTruthy();
-      expect(screen.getByTestId('module-item-module2')).toBeTruthy();
-      expect(screen.getByTestId('module-item-module3')).toBeTruthy();
+      expect(screen.getByTestId('module-item-module1')).toHaveTextContent('Module: Module 1');
+      expect(screen.getByTestId('module-item-module2')).toHaveTextContent('Module: Module 2');
+      expect(screen.getByTestId('module-item-module3')).toHaveTextContent('Module: Module 3');
     });
 
     it('should render correct number of modules', () => {
@@ -322,7 +322,7 @@ describe('PrimeModuleList', () => {
       
       renderComponent({ loResources });
       
-      expect(screen.getByTestId('module-item-module1')).toBeTruthy();
+      expect(screen.getByTestId('module-item-module1')).toHaveTextContent('Module: Only Module');
     });
 
     it('should handle large number of modules', () => {
@@ -342,7 +342,7 @@ describe('PrimeModuleList', () => {
       
       renderComponent({ loResources });
       
-      expect(screen.getByText(/Module & <Special> "Characters"/)).toBeTruthy();
+      expect(screen.getByText(/Module & <Special> "Characters"/)).toHaveTextContent('Module & <Special> "Characters"');
     });
 
   });
@@ -602,9 +602,9 @@ describe('PrimeModuleList', () => {
         isParentLOEnrolled: true,
       });
       
-      expect(screen.getByTestId('module-item-checklist1')).toBeTruthy();
-      expect(screen.getByTestId('module-item-module1')).toBeTruthy();
-      expect(screen.getByTestId('module-item-module2')).toBeTruthy();
+      expect(screen.getByTestId('module-item-checklist1')).toHaveTextContent('Module: Checklist');
+      expect(screen.getByTestId('module-item-module1')).toHaveTextContent('Module: Module 1');
+      expect(screen.getByTestId('module-item-module2')).toHaveTextContent('Module: Module 2');
     });
 
     it('should handle mixed resource types with enrollment', () => {
@@ -662,8 +662,8 @@ describe('PrimeModuleList', () => {
         parentHasSubLoOrderEnforced: true,
       });
       
-      expect(screen.getByTestId('module-item-checklist1')).toBeTruthy();
-      expect(screen.getByTestId('module-item-module1')).toBeTruthy();
+      expect(screen.getByTestId('module-item-checklist1')).toHaveTextContent('Module: Checklist');
+      expect(screen.getByTestId('module-item-module1')).toHaveTextContent('Module: Module 1');
     });
   });
 
@@ -725,7 +725,7 @@ describe('PrimeModuleList', () => {
       
       renderComponent({ loResources });
       
-      expect(screen.getByTestId('module-item-module1')).toBeTruthy();
+      expect(screen.getByTestId('module-item-module1')).toHaveTextContent('Module: Module 1');
     });
 
     it('should render separator after each module', () => {

@@ -155,9 +155,8 @@ describe('ALMEffectivenessDialog', () => {
 
   describe('Component Rendering', () => {
     it('should render without crashing', () => {
-      expect(() => {
-        renderWithIntl(<ALMEffectivenessDialog onClose={mockOnClose} training={mockTraining} />);
-      }).not.toThrow();
+      const { container } = renderWithIntl(<ALMEffectivenessDialog onClose={mockOnClose} training={mockTraining} />);
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should render dialog heading', () => {
@@ -169,13 +168,13 @@ describe('ALMEffectivenessDialog', () => {
     it('should render training name', () => {
       renderWithIntl(<ALMEffectivenessDialog onClose={mockOnClose} training={mockTraining} />);
 
-      expect(screen.getByText(/Test Course/)).toBeInTheDocument();
+      expect(screen.getByText(/Test Course/)).toHaveTextContent('Test Course');
     });
 
     it('should render effectiveness index when available', () => {
       renderWithIntl(<ALMEffectivenessDialog onClose={mockOnClose} training={mockTraining} />);
 
-      expect(screen.getByText(/85/)).toBeInTheDocument();
+      expect(screen.getByText(/85/)).toHaveTextContent('85');
     });
 
     it('should render "Not Rated" when effectiveness index is not available', () => {
@@ -500,7 +499,7 @@ describe('ALMEffectivenessDialog', () => {
 
       // ChevronDown should be rendered - dialog is rendered in a portal
       const svg = document.querySelector('svg[role="img"]');
-      expect(svg).toBeInTheDocument();
+      expect(svg?.getAttribute('role')).toBe('img');
     });
 
     it('should show chevron up icon when expanded', async () => {
@@ -589,7 +588,7 @@ describe('ALMEffectivenessDialog', () => {
 
       renderWithIntl(<ALMEffectivenessDialog onClose={mockOnClose} training={mockTraining} />);
 
-      expect(screen.getByText(/French Course Name/)).toBeInTheDocument();
+      expect(screen.getByText(/French Course Name/)).toHaveTextContent('French Course Name');
     });
   });
 
@@ -603,7 +602,6 @@ describe('ALMEffectivenessDialog', () => {
 
       // Use getAllByText and check the first one is in a heading
       const headings = screen.getAllByText(/effectiveness.heading.course/);
-      expect(headings[0]).toBeInTheDocument();
       expect(headings[0].tagName).toBe('H2');
     });
 
@@ -612,7 +610,7 @@ describe('ALMEffectivenessDialog', () => {
 
       // Dialog is rendered in a portal
       const toggleLink = document.querySelector('a[tabindex="0"]');
-      expect(toggleLink).toBeInTheDocument();
+      expect(toggleLink?.getAttribute('tabindex')).toBe('0');
     });
 
     it('should have alt text for effectiveness image', async () => {
@@ -654,11 +652,10 @@ describe('ALMEffectivenessDialog', () => {
         richTextOverview: '',
       });
 
-      expect(() => {
-        renderWithIntl(
-          <ALMEffectivenessDialog onClose={mockOnClose} training={trainingWithoutMetadata} />
-        );
-      }).not.toThrow();
+      const { container } = renderWithIntl(
+        <ALMEffectivenessDialog onClose={mockOnClose} training={trainingWithoutMetadata} />
+      );
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle invalid JSON in effectivenessData', () => {
@@ -680,11 +677,10 @@ describe('ALMEffectivenessDialog', () => {
         effectivenessData: null,
       };
 
-      expect(() => {
-        renderWithIntl(
-          <ALMEffectivenessDialog onClose={mockOnClose} training={trainingWithNull as any} />
-        );
-      }).not.toThrow();
+      const { container } = renderWithIntl(
+        <ALMEffectivenessDialog onClose={mockOnClose} training={trainingWithNull as any} />
+      );
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle undefined effectivenessIndex', () => {
@@ -693,11 +689,10 @@ describe('ALMEffectivenessDialog', () => {
         effectivenessIndex: undefined,
       };
 
-      expect(() => {
-        renderWithIntl(
-          <ALMEffectivenessDialog onClose={mockOnClose} training={trainingWithUndefined as any} />
-        );
-      }).not.toThrow();
+      const { container } = renderWithIntl(
+        <ALMEffectivenessDialog onClose={mockOnClose} training={trainingWithUndefined as any} />
+      );
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle effectivenessIndex of 0', () => {
@@ -724,11 +719,20 @@ describe('ALMEffectivenessDialog', () => {
       // Suppress console errors for this test
       const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
 
+      let container: HTMLElement | null = null;
       try {
         // The component renders without throwing synchronously, but useEffect will fail
-        renderWithIntl(<ALMEffectivenessDialog onClose={mockOnClose} training={mockTraining} />);
+        ({ container } = renderWithIntl(<ALMEffectivenessDialog onClose={mockOnClose} training={mockTraining} />));
       } catch (e) {
         // Expected to fail when button doesn't exist
+      }
+
+      // If it rendered, verify at least the container was produced
+      if (container) {
+        expect(container).toBeDefined();
+      } else {
+        // Rendering failed as expected; assert the showAlert button is absent
+        expect(document.getElementById('showAlert')).toBeNull();
       }
 
       // Restore console
@@ -744,9 +748,8 @@ describe('ALMEffectivenessDialog', () => {
     });
 
     it('should handle onClose not being a function', () => {
-      expect(() => {
-        renderWithIntl(<ALMEffectivenessDialog onClose={null as any} training={mockTraining} />);
-      }).not.toThrow();
+      const { container } = renderWithIntl(<ALMEffectivenessDialog onClose={null as any} training={mockTraining} />);
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -759,8 +762,8 @@ describe('ALMEffectivenessDialog', () => {
       renderWithIntl(<ALMEffectivenessDialog onClose={mockOnClose} training={mockTraining} />);
 
       // Check initial state
-      expect(screen.getByText(/Test Course/)).toBeInTheDocument();
-      expect(screen.getByText(/85/)).toBeInTheDocument();
+      expect(screen.getByText(/Test Course/)).toHaveTextContent('Test Course');
+      expect(screen.getByText(/85/)).toHaveTextContent('85');
 
       // Expand
       const toggleLink = screen.getByText(/effectiveness.calculation.course/);

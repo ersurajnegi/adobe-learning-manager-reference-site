@@ -66,8 +66,10 @@ describe('PrimeCommunityBoardFilters', () => {
 
   describe('Basic Rendering', () => {
     it('should render the component', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      renderComponent();
+      // Sort dropdown is always rendered; its label confirms the component mounted correctly
+      const labels = screen.getAllByTestId('dropdown-label');
+      expect(labels[labels.length - 1]).toHaveTextContent('Sort by');
     });
 
     it('should render sort dropdown', () => {
@@ -110,16 +112,17 @@ describe('PrimeCommunityBoardFilters', () => {
 
     it('should parse comma-separated skills', () => {
       renderComponent({ skills: 'Skill1,Skill2,Skill3' });
-      expect(screen.getByText('Skill1')).toBeTruthy();
-      expect(screen.getByText('Skill2')).toBeTruthy();
-      expect(screen.getByText('Skill3')).toBeTruthy();
+      expect(screen.getByText('Skill1').tagName).toBe('BUTTON');
+      expect(screen.getByText('Skill2').tagName).toBe('BUTTON');
+      expect(screen.getByText('Skill3').tagName).toBe('BUTTON');
     });
 
     it('should filter out empty skills', () => {
       renderComponent({ skills: 'Skill1,,Skill2, ,Skill3' });
-      expect(screen.getByText('Skill1')).toBeTruthy();
-      expect(screen.getByText('Skill2')).toBeTruthy();
-      expect(screen.getByText('Skill3')).toBeTruthy();
+      // Only non-empty skills should appear as buttons
+      expect(screen.getByText('Skill1').tagName).toBe('BUTTON');
+      expect(screen.getByText('Skill2').tagName).toBe('BUTTON');
+      expect(screen.getByText('Skill3').tagName).toBe('BUTTON');
     });
 
     it('should show selected skill', () => {
@@ -149,10 +152,10 @@ describe('PrimeCommunityBoardFilters', () => {
 
     it('should handle skills with special characters', () => {
       renderComponent({ skills: 'C++,C#,.NET,Node.js' });
-      expect(screen.getByText('C++')).toBeTruthy();
-      expect(screen.getByText('C#')).toBeTruthy();
-      expect(screen.getByText('.NET')).toBeTruthy();
-      expect(screen.getByText('Node.js')).toBeTruthy();
+      expect(screen.getByText('C++').tagName).toBe('BUTTON');
+      expect(screen.getByText('C#').tagName).toBe('BUTTON');
+      expect(screen.getByText('.NET').tagName).toBe('BUTTON');
+      expect(screen.getByText('Node.js').tagName).toBe('BUTTON');
     });
 
     it('should handle single skill', () => {
@@ -165,7 +168,8 @@ describe('PrimeCommunityBoardFilters', () => {
   describe('Sort Dropdown', () => {
     it('should render sort dropdown', () => {
       renderComponent();
-      expect(screen.getByText('Sort by')).toBeTruthy();
+      const labels = screen.getAllByTestId('dropdown-label');
+      expect(labels[labels.length - 1]).toHaveTextContent('Sort by');
     });
 
     it('should show default sort option as Date Updated', () => {
@@ -177,9 +181,9 @@ describe('PrimeCommunityBoardFilters', () => {
 
     it('should show all sort options', () => {
       renderComponent();
-      expect(screen.getByText('Date Created')).toBeTruthy();
+      expect(screen.getByText('Date Created')).toBeInTheDocument();
       expect(screen.getAllByText('Date Updated').length).toBeGreaterThanOrEqual(1);
-      expect(screen.getByText('Name')).toBeTruthy();
+      expect(screen.getByText('Name')).toBeInTheDocument();
     });
 
     it('should call sortFilterChangeHandler with correct value for Date Created', () => {
@@ -225,23 +229,28 @@ describe('PrimeCommunityBoardFilters', () => {
       renderComponent({ skillFilterChangeHandler: undefined });
       const button = screen.getByText('Python');
 
-      expect(() => fireEvent.click(button)).not.toThrow();
+      fireEvent.click(button);
+
+      expect(mockSkillFilterChangeHandler).not.toHaveBeenCalled();
     });
 
     it('should handle missing sortFilterChangeHandler', () => {
       renderComponent({ sortFilterChangeHandler: undefined });
       const button = screen.getByText('Name');
 
-      expect(() => fireEvent.click(button)).not.toThrow();
+      fireEvent.click(button);
+
+      expect(mockSortFilterChangeHandler).not.toHaveBeenCalled();
     });
 
     it('should handle both handlers missing', () => {
-      const { container } = renderComponent({
+      renderComponent({
         skillFilterChangeHandler: undefined,
         sortFilterChangeHandler: undefined,
       });
 
-      expect(container.firstChild).toBeTruthy();
+      const labels = screen.getAllByTestId('dropdown-label');
+      expect(labels[labels.length - 1]).toHaveTextContent('Sort by');
     });
   });
 
@@ -277,8 +286,8 @@ describe('PrimeCommunityBoardFilters', () => {
       const manySkills = Array.from({ length: 50 }, (_, i) => `Skill${i}`).join(',');
       renderComponent({ skills: manySkills });
 
-      expect(screen.getByText('Skill0')).toBeTruthy();
-      expect(screen.getByText('Skill49')).toBeTruthy();
+      expect(screen.getByText('Skill0').tagName).toBe('BUTTON');
+      expect(screen.getByText('Skill49').tagName).toBe('BUTTON');
     });
 
     it('should handle skills with whitespace', () => {
@@ -291,8 +300,8 @@ describe('PrimeCommunityBoardFilters', () => {
 
     it('should handle empty string in skill list', () => {
       renderComponent({ skills: 'Skill1,,,,Skill2' });
-      expect(screen.getByText('Skill1')).toBeTruthy();
-      expect(screen.getByText('Skill2')).toBeTruthy();
+      expect(screen.getByText('Skill1').tagName).toBe('BUTTON');
+      expect(screen.getByText('Skill2').tagName).toBe('BUTTON');
     });
 
     it('should handle skills with only commas', () => {
@@ -332,7 +341,8 @@ describe('PrimeCommunityBoardFilters', () => {
   describe('Internationalization', () => {
     it('should use translated sort label', () => {
       renderComponent();
-      expect(screen.getByText('Sort by')).toBeTruthy();
+      const labels = screen.getAllByTestId('dropdown-label');
+      expect(labels[labels.length - 1]).toHaveTextContent('Sort by');
     });
 
     it('should handle different locales', () => {
@@ -346,7 +356,8 @@ describe('PrimeCommunityBoardFilters', () => {
         </IntlProvider>
       );
 
-      expect(screen.getByText('Trier par')).toBeTruthy();
+      const labels = screen.getAllByTestId('dropdown-label');
+      expect(labels[labels.length - 1]).toHaveTextContent('Trier par');
     });
 
     it('should use default message if translation missing', () => {
@@ -356,7 +367,8 @@ describe('PrimeCommunityBoardFilters', () => {
         </IntlProvider>
       );
 
-      expect(screen.getByText('Sort by')).toBeTruthy();
+      const labels = screen.getAllByTestId('dropdown-label');
+      expect(labels[labels.length - 1]).toHaveTextContent('Sort by');
     });
 
     it('should use GetTranslation for skills label', () => {
@@ -391,9 +403,9 @@ describe('PrimeCommunityBoardFilters', () => {
   describe('useEffect Behavior', () => {
     it('should process skills on first render', () => {
       renderComponent({ skills: 'A,B,C' });
-      expect(screen.getByText('A')).toBeTruthy();
-      expect(screen.getByText('B')).toBeTruthy();
-      expect(screen.getByText('C')).toBeTruthy();
+      expect(screen.getByText('A').tagName).toBe('BUTTON');
+      expect(screen.getByText('B').tagName).toBe('BUTTON');
+      expect(screen.getByText('C').tagName).toBe('BUTTON');
     });
 
     it('should not re-process skills on re-render', () => {
@@ -406,7 +418,7 @@ describe('PrimeCommunityBoardFilters', () => {
       );
 
       // Should still show original skills due to firstRun.current logic
-      expect(screen.getByText('A')).toBeTruthy();
+      expect(screen.getByText('A').tagName).toBe('BUTTON');
     });
   });
 

@@ -11,6 +11,7 @@ governing permissions and limitations under the License.
 */
 import React from 'react';
 import { render, screen, fireEvent, act } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 import { Provider as SpectrumProvider, defaultTheme } from '@adobe/react-spectrum';
 import {
@@ -66,7 +67,8 @@ describe('ALMDialog', () => {
     it('should render when dialog is open', () => {
       renderWithProviders(<ALMDialog {...defaultProps} />);
 
-      expect(screen.getByText('Dialog Content')).toBeTruthy();
+      expect(screen.getByText('Dialog Content')).toBeInTheDocument();
+      expect(screen.getByText('Dialog Content')).toHaveTextContent('Dialog Content');
     });
 
     it('should not render when dialog is closed and not closing', () => {
@@ -75,7 +77,7 @@ describe('ALMDialog', () => {
       // Render with dialog open first
       mockIsOpen.mockReturnValue(true);
       const { rerender } = renderWithProviders(<ALMDialog {...defaultProps} />);
-      expect(screen.getByText('Dialog Content')).toBeTruthy();
+      expect(screen.getByText('Dialog Content')).toBeInTheDocument();
 
       // Close the dialog
       mockIsOpen.mockReturnValue(false);
@@ -101,6 +103,8 @@ describe('ALMDialog', () => {
         </SpectrumProvider>
       );
 
+      expect(screen.queryByText('Dialog Content')).not.toBeInTheDocument();
+
       jest.useRealTimers();
     });
 
@@ -108,14 +112,16 @@ describe('ALMDialog', () => {
       const { container } = renderWithProviders(<ALMDialog {...defaultProps} />);
 
       const overlay = container.querySelector('.almDialogOverlay');
-      expect(overlay).toBeTruthy();
+      expect(overlay).toBeInTheDocument();
+      expect(overlay!.tagName.toLowerCase()).toBe('div');
     });
 
     it('should render with dialog container', () => {
       const { container } = renderWithProviders(<ALMDialog {...defaultProps} />);
 
       const dialog = container.querySelector('.almDialog');
-      expect(dialog).toBeTruthy();
+      expect(dialog).toBeInTheDocument();
+      expect(dialog!.tagName.toLowerCase()).toBe('div');
     });
 
     it('should render children correctly', () => {
@@ -126,8 +132,8 @@ describe('ALMDialog', () => {
         </ALMDialog>
       );
 
-      expect(screen.getByText('Child 1')).toBeTruthy();
-      expect(screen.getByText('Child 2')).toBeTruthy();
+      expect(screen.getByText('Child 1')).toHaveTextContent('Child 1');
+      expect(screen.getByText('Child 2')).toHaveTextContent('Child 2');
     });
   });
 
@@ -136,42 +142,48 @@ describe('ALMDialog', () => {
       const { container } = renderWithProviders(<ALMDialog {...defaultProps} direction="top" />);
 
       const dialog = container.querySelector('.almDialogTop');
-      expect(dialog).toBeTruthy();
+      expect(dialog).toBeInTheDocument();
+      expect(dialog!.classList.contains('almDialogTop')).toBe(true);
     });
 
     it('should apply bottom direction class', () => {
       const { container } = renderWithProviders(<ALMDialog {...defaultProps} direction="bottom" />);
 
       const dialog = container.querySelector('.almDialogBottom');
-      expect(dialog).toBeTruthy();
+      expect(dialog).toBeInTheDocument();
+      expect(dialog!.classList.contains('almDialogBottom')).toBe(true);
     });
 
     it('should apply left direction class', () => {
       const { container } = renderWithProviders(<ALMDialog {...defaultProps} direction="left" />);
 
       const dialog = container.querySelector('.almDialogLeft');
-      expect(dialog).toBeTruthy();
+      expect(dialog).toBeInTheDocument();
+      expect(dialog!.classList.contains('almDialogLeft')).toBe(true);
     });
 
     it('should apply right direction class', () => {
       const { container } = renderWithProviders(<ALMDialog {...defaultProps} direction="right" />);
 
       const dialog = container.querySelector('.almDialogRight');
-      expect(dialog).toBeTruthy();
+      expect(dialog).toBeInTheDocument();
+      expect(dialog!.classList.contains('almDialogRight')).toBe(true);
     });
 
     it('should apply center direction class', () => {
       const { container } = renderWithProviders(<ALMDialog {...defaultProps} direction="center" />);
 
       const dialog = container.querySelector('.almDialogCenter');
-      expect(dialog).toBeTruthy();
+      expect(dialog).toBeInTheDocument();
+      expect(dialog!.classList.contains('almDialogCenter')).toBe(true);
     });
 
     it('should use default direction when not specified', () => {
       const { container } = renderWithProviders(<ALMDialog {...defaultProps} />);
 
       const dialog = container.querySelector('.almDialog');
-      expect(dialog).toBeTruthy();
+      expect(dialog).toBeInTheDocument();
+      expect(dialog!.classList.contains('almDialog')).toBe(true);
     });
   });
 
@@ -180,14 +192,16 @@ describe('ALMDialog', () => {
       const { container } = renderWithProviders(<ALMDialog {...defaultProps} />);
 
       const dialog = container.querySelector('.almDialogBorderRadiusAll');
-      expect(dialog).toBeTruthy();
+      expect(dialog).toBeInTheDocument();
+      expect(dialog!.classList.contains('almDialogBorderRadiusAll')).toBe(true);
     });
 
     it('should apply top border radius', () => {
       const { container } = renderWithProviders(<ALMDialog {...defaultProps} borderRadius="top" />);
 
       const dialog = container.querySelector('.almDialogBorderRadiusTop');
-      expect(dialog).toBeTruthy();
+      expect(dialog).toBeInTheDocument();
+      expect(dialog!.classList.contains('almDialogBorderRadiusTop')).toBe(true);
     });
 
     it('should apply bottom border radius', () => {
@@ -196,7 +210,8 @@ describe('ALMDialog', () => {
       );
 
       const dialog = container.querySelector('.almDialogBorderRadiusBottom');
-      expect(dialog).toBeTruthy();
+      expect(dialog).toBeInTheDocument();
+      expect(dialog!.classList.contains('almDialogBorderRadiusBottom')).toBe(true);
     });
 
     it('should apply left border radius', () => {
@@ -205,7 +220,8 @@ describe('ALMDialog', () => {
       );
 
       const dialog = container.querySelector('.almDialogBorderRadiusLeft');
-      expect(dialog).toBeTruthy();
+      expect(dialog).toBeInTheDocument();
+      expect(dialog!.classList.contains('almDialogBorderRadiusLeft')).toBe(true);
     });
 
     it('should apply right border radius', () => {
@@ -214,7 +230,8 @@ describe('ALMDialog', () => {
       );
 
       const dialog = container.querySelector('.almDialogBorderRadiusRight');
-      expect(dialog).toBeTruthy();
+      expect(dialog).toBeInTheDocument();
+      expect(dialog!.classList.contains('almDialogBorderRadiusRight')).toBe(true);
     });
   });
 
@@ -285,7 +302,7 @@ describe('ALMDialog', () => {
       );
 
       const overlay = container.querySelector('.almDialogOverlay') as HTMLElement;
-      fireEvent.click(overlay);
+      userEvent.click(overlay);
 
       expect(mockCloseDialog).toHaveBeenCalledWith('test-dialog');
     });
@@ -296,7 +313,7 @@ describe('ALMDialog', () => {
       );
 
       const overlay = container.querySelector('.almDialogOverlay') as HTMLElement;
-      fireEvent.click(overlay);
+      userEvent.click(overlay);
 
       expect(mockCloseDialog).not.toHaveBeenCalled();
     });
@@ -305,7 +322,7 @@ describe('ALMDialog', () => {
       renderWithProviders(<ALMDialog {...defaultProps} overlayClose={true} />);
 
       const content = screen.getByText('Dialog Content');
-      fireEvent.click(content);
+      userEvent.click(content);
 
       expect(mockCloseDialog).not.toHaveBeenCalled();
     });
@@ -316,9 +333,7 @@ describe('ALMDialog', () => {
       );
 
       const dialog = container.querySelector('.almDialog') as HTMLElement;
-      const stopPropagation = jest.fn();
-
-      fireEvent.click(dialog, { stopPropagation });
+      userEvent.click(dialog);
 
       expect(mockCloseDialog).not.toHaveBeenCalled();
     });
@@ -346,11 +361,10 @@ describe('ALMDialog', () => {
       expect(document.body.classList.contains('noScroll')).toBe(true);
       expect(document.body.style.top).toBe('-100px'); // Uses scrollY from beforeEach
 
-      unmount();
+      act(() => { unmount(); });
 
       // Should call scrollTo with saved position (100 from beforeEach)
       expect(window.scrollTo).toHaveBeenCalledWith(0, 100);
-      // Note: document.body.style.top may not be cleared in test environment between tests
     });
 
     it('should remove noScroll class on unmount', () => {
@@ -360,11 +374,9 @@ describe('ALMDialog', () => {
 
       expect(document.body.classList.contains('noScroll')).toBe(true);
 
-      unmount();
+      act(() => { unmount(); });
 
-      // After unmount, class should be removed (though may persist in test environment)
-      // Just verify unmount doesn't throw
-      expect(unmount).not.toThrow();
+      expect(document.body.classList.contains('noScroll')).toBe(false);
     });
   });
 
@@ -385,8 +397,8 @@ describe('ALMDialog', () => {
         </SpectrumProvider>
       );
 
-      // Dialog should still be visible during animation
-      expect(screen.queryByText('Dialog Content')).toBeTruthy();
+      // Dialog should still be visible during animation (closing state)
+      expect(screen.getByText('Dialog Content')).toHaveTextContent('Dialog Content');
 
       // Fast-forward past animation duration
       act(() => {
@@ -400,8 +412,8 @@ describe('ALMDialog', () => {
       const { container } = renderWithProviders(<ALMDialog {...defaultProps} direction="bottom" />);
 
       const dialog = container.querySelector('.almDialog');
-      // Should have slideInFromBottom or similar animation class
-      expect(dialog?.className).toContain('almDialog');
+      expect(dialog).toBeInTheDocument();
+      expect(dialog!.className).toContain('almDialog');
     });
   });
 
@@ -412,9 +424,10 @@ describe('ALMDialog', () => {
       );
 
       const dialog = container.querySelector('.almDialog');
-      expect(dialog?.classList.contains('almDialog')).toBe(true);
-      expect(dialog?.classList.contains('almDialogTop')).toBe(true);
-      expect(dialog?.classList.contains('almDialogBorderRadiusBottom')).toBe(true);
+      expect(dialog).toBeInTheDocument();
+      expect(dialog!.classList.contains('almDialog')).toBe(true);
+      expect(dialog!.classList.contains('almDialogTop')).toBe(true);
+      expect(dialog!.classList.contains('almDialogBorderRadiusBottom')).toBe(true);
     });
 
     it('should apply all required classes', () => {
@@ -423,9 +436,10 @@ describe('ALMDialog', () => {
       );
 
       const dialog = container.querySelector('.almDialog');
-      expect(dialog?.className).toContain('almDialog');
-      expect(dialog?.className).toContain('almDialogCenter');
-      expect(dialog?.className).toContain('almDialogBorderRadiusAll');
+      expect(dialog).toBeInTheDocument();
+      expect(dialog!.className).toContain('almDialog');
+      expect(dialog!.className).toContain('almDialogCenter');
+      expect(dialog!.className).toContain('almDialogBorderRadiusAll');
     });
   });
 
@@ -456,6 +470,9 @@ describe('ALMDialog', () => {
         );
       }
 
+      // Dialog should still be rendered when open
+      expect(screen.getByText('Dialog Content')).toHaveTextContent('Dialog Content');
+
       jest.useRealTimers();
     });
 
@@ -470,15 +487,17 @@ describe('ALMDialog', () => {
         </ALMDialog>
       );
 
-      expect(screen.getByText('Title')).toBeTruthy();
-      expect(screen.getByText('Description')).toBeTruthy();
-      expect(screen.getByText('Action')).toBeTruthy();
+      expect(screen.getByText('Title')).toHaveTextContent('Title');
+      expect(screen.getByText('Description')).toHaveTextContent('Description');
+      expect(screen.getByText('Action')).toHaveTextContent('Action');
     });
 
     it('should handle unmount gracefully', () => {
       const { unmount } = renderWithProviders(<ALMDialog {...defaultProps} />);
 
-      expect(() => unmount()).not.toThrow();
+      unmount();
+
+      expect(screen.queryByText('Dialog Content')).not.toBeInTheDocument();
     });
 
     it('should handle multiple dialogs with different ids', () => {
@@ -495,8 +514,8 @@ describe('ALMDialog', () => {
         </>
       );
 
-      expect(screen.getByText('Dialog 1')).toBeTruthy();
-      expect(screen.getByText('Dialog 2')).toBeTruthy();
+      expect(screen.getByText('Dialog 1')).toHaveTextContent('Dialog 1');
+      expect(screen.getByText('Dialog 2')).toHaveTextContent('Dialog 2');
     });
   });
 
@@ -514,7 +533,7 @@ describe('ALMDialogHeader', () => {
       </ALMDialogHeader>
     );
 
-    expect(screen.getByText('Header Title')).toBeTruthy();
+    expect(screen.getByText('Header Title')).toHaveTextContent('Header Title');
   });
 
   it('should apply almDialogHeader class', () => {
@@ -525,7 +544,8 @@ describe('ALMDialogHeader', () => {
     );
 
     const header = container.querySelector('.almDialogHeader');
-    expect(header).toBeTruthy();
+    expect(header).toBeInTheDocument();
+    expect(header!.classList.contains('almDialogHeader')).toBe(true);
   });
 
   it('should render notch element', () => {
@@ -536,7 +556,8 @@ describe('ALMDialogHeader', () => {
     );
 
     const notch = container.querySelector('.almDialogNotch');
-    expect(notch).toBeTruthy();
+    expect(notch).toBeInTheDocument();
+    expect(notch!.classList.contains('almDialogNotch')).toBe(true);
   });
 
 });
@@ -553,7 +574,7 @@ describe('ALMDialogContent', () => {
       </ALMDialogContent>
     );
 
-    expect(screen.getByText('Content text')).toBeTruthy();
+    expect(screen.getByText('Content text')).toHaveTextContent('Content text');
   });
 
   it('should apply almDialogContent class', () => {
@@ -564,7 +585,8 @@ describe('ALMDialogContent', () => {
     );
 
     const content = container.querySelector('.almDialogContent');
-    expect(content).toBeTruthy();
+    expect(content).toBeInTheDocument();
+    expect(content!.classList.contains('almDialogContent')).toBe(true);
   });
 
   it('should render multiple children', () => {
@@ -575,8 +597,8 @@ describe('ALMDialogContent', () => {
       </ALMDialogContent>
     );
 
-    expect(screen.getByText('Paragraph 1')).toBeTruthy();
-    expect(screen.getByText('Paragraph 2')).toBeTruthy();
+    expect(screen.getByText('Paragraph 1')).toHaveTextContent('Paragraph 1');
+    expect(screen.getByText('Paragraph 2')).toHaveTextContent('Paragraph 2');
   });
 
 });
@@ -598,8 +620,8 @@ describe('ALMDialogFooter', () => {
       </ALMDialogFooter>
     );
 
-    expect(screen.getByText('OK')).toBeTruthy();
-    expect(screen.getByText('Cancel')).toBeTruthy();
+    expect(screen.getByText('OK')).toHaveTextContent('OK');
+    expect(screen.getByText('Cancel')).toHaveTextContent('Cancel');
   });
 
   it('should apply almDialogFooter class', () => {
@@ -610,7 +632,8 @@ describe('ALMDialogFooter', () => {
     );
 
     const footer = container.querySelector('.almDialogFooter');
-    expect(footer).toBeTruthy();
+    expect(footer).toBeInTheDocument();
+    expect(footer!.classList.contains('almDialogFooter')).toBe(true);
   });
 
   it('should handle left alignment', () => {
@@ -620,7 +643,7 @@ describe('ALMDialogFooter', () => {
       </ALMDialogFooter>
     );
 
-    expect(screen.getByText('OK')).toBeTruthy();
+    expect(screen.getByText('OK')).toHaveTextContent('OK');
   });
 
   it('should handle center alignment', () => {
@@ -630,7 +653,7 @@ describe('ALMDialogFooter', () => {
       </ALMDialogFooter>
     );
 
-    expect(screen.getByText('OK')).toBeTruthy();
+    expect(screen.getByText('OK')).toHaveTextContent('OK');
   });
 
   it('should handle right alignment', () => {
@@ -640,7 +663,7 @@ describe('ALMDialogFooter', () => {
       </ALMDialogFooter>
     );
 
-    expect(screen.getByText('OK')).toBeTruthy();
+    expect(screen.getByText('OK')).toHaveTextContent('OK');
   });
 
   it('should use default alignment when not specified', () => {
@@ -650,7 +673,7 @@ describe('ALMDialogFooter', () => {
       </ALMDialogFooter>
     );
 
-    expect(screen.getByText('OK')).toBeTruthy();
+    expect(screen.getByText('OK')).toHaveTextContent('OK');
   });
 
 });
@@ -685,10 +708,10 @@ describe('ALMDialog Integration', () => {
       </ALMDialog>
     );
 
-    expect(screen.getByText('Dialog Title')).toBeTruthy();
-    expect(screen.getByText('Dialog content goes here')).toBeTruthy();
-    expect(screen.getByText('Cancel')).toBeTruthy();
-    expect(screen.getByText('OK')).toBeTruthy();
+    expect(screen.getByText('Dialog Title')).toHaveTextContent('Dialog Title');
+    expect(screen.getByText('Dialog content goes here')).toHaveTextContent('Dialog content goes here');
+    expect(screen.getByText('Cancel')).toHaveTextContent('Cancel');
+    expect(screen.getByText('OK')).toHaveTextContent('OK');
   });
 
 });

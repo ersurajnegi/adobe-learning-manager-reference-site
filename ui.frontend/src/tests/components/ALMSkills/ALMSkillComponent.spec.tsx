@@ -34,72 +34,77 @@ jest.mock('@utils/global', () => ({
   ),
   isEmptyJson: jest.fn(obj => !obj || Object.keys(obj).length === 0),
 }));
+
 jest.mock('@utils/translationService', () => ({
   GetTranslation: jest.fn(key => key),
   getPreferredLocalizedMetadata: jest.fn(),
 }));
 
-import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
-import { waitFor } from '@testing-library/dom';
-import { IntlProvider } from 'react-intl';
-import ALMSkillComponent from '@components/ALMSkills/ALMSkillComponent';
+// Mock @adobe/react-spectrum Provider so it renders children normally in jsdom
+jest.mock('@adobe/react-spectrum', () => {
+  const React = require('react');
+  return {
+    __esModule: true,
+    Provider: ({ children }: any) => React.createElement(React.Fragment, null, children),
+    lightTheme: {},
+    defaultTheme: {},
+    darkTheme: {},
+  };
+});
 
-// Mock data
-const mockSkills = [
-  { id: 'skill-1', name: 'JavaScript', state: 'ACTIVE' },
-  { id: 'skill-2', name: 'React', state: 'ACTIVE' },
-];
+// Mock @react-spectrum/tabs so the Tabs component renders children
+jest.mock('@react-spectrum/tabs', () => {
+  const React = require('react');
+  return {
+    __esModule: true,
+    Tabs: ({ children }: any) => React.createElement(React.Fragment, null, children),
+    TabList: ({ children }: any) => React.createElement('div', { role: 'tablist' }, children),
+    TabPanels: ({ children }: any) => React.createElement(React.Fragment, null, children),
+    Item: ({ children }: any) => React.createElement(React.Fragment, null, children),
+  };
+});
 
-const mockItems = [
-  {
-    skill: { id: 'interest-1', name: 'Python' },
-    source: 'USER_SELECTED',
-    userSkills: [],
-  },
-];
-
-// Create mock functions
-const mockFetchSkills = jest.fn();
-const mockSearchSkill = jest.fn();
-const mockLoadMoreSkills = jest.fn();
-const mockFetchUserSkillInterest = jest.fn();
-const mockSaveUserSkillInterest = jest.fn();
-const mockRemoveUserSkillInterest = jest.fn();
-const mockLoadMoreUserSkillInterest = jest.fn();
-
-// Mock hooks
+// Mock hooks — factories must be self-contained (no outer-scope variable access)
 jest.mock('@hooks/profile/useSkills', () => ({
   useSkills: jest.fn(() => ({
-    skills: mockSkills,
-    fetchSkills: mockFetchSkills,
-    searchSkill: mockSearchSkill,
+    skills: [
+      { id: 'skill-1', name: 'JavaScript', state: 'ACTIVE' },
+      { id: 'skill-2', name: 'React', state: 'ACTIVE' },
+    ],
+    fetchSkills: jest.fn(),
+    searchSkill: jest.fn(),
     hasMoreSkills: false,
-    loadMoreSkills: mockLoadMoreSkills,
+    loadMoreSkills: jest.fn(),
   })),
 }));
 
 jest.mock('@hooks/profile/useUserSkillInterest', () => ({
   useUserSkillInterest: jest.fn(() => ({
-    items: mockItems,
-    fetchUserSkillInterest: mockFetchUserSkillInterest,
-    saveUserSkillInterest: mockSaveUserSkillInterest,
-    removeUserSkillInterest: mockRemoveUserSkillInterest,
-    loadMoreUserSkillInterest: mockLoadMoreUserSkillInterest,
+    items: [
+      {
+        skill: { id: 'interest-1', name: 'Python' },
+        source: 'USER_SELECTED',
+        userSkills: [],
+      },
+    ],
+    fetchUserSkillInterest: jest.fn(),
+    saveUserSkillInterest: jest.fn(),
+    removeUserSkillInterest: jest.fn(),
+    loadMoreUserSkillInterest: jest.fn(),
     hasMoreItems: false,
   })),
 }));
 
-// Mock utilities and components
-jest.mock('@components/Common/ALMLoader/ALMLoader', () => ({
+// Mock child components using the paths the component actually imports from
+jest.mock('@components/Common/ALMLoader', () => ({
   ALMLoader: () => <div data-testid="loader">Loading...</div>,
 }));
 
-jest.mock('@components/Common/ALMErrorBoundary/ALMErrorBoundary', () => ({
-  ALMErrorBoundary: ({ children }: any) => <div>{children}</div>,
+jest.mock('@components/Common/ALMErrorBoundary', () => ({
+  ALMErrorBoundary: ({ children }: any) => <>{children}</>,
 }));
 
-jest.mock('@components/PrlPreferenceSection/PrlPreferenceSection', () => ({
+jest.mock('@components/PrlPreferenceSection', () => ({
   PrlPreferenceSection: () => <div data-testid="prl-section">PRL</div>,
 }));
 
@@ -125,11 +130,8 @@ jest.mock('@components/ALMSkills/ALMSkillComponent.utils', () => ({
   sendSkillsSkipLinks: jest.fn(),
 }));
 
-// Mock ReactDOM for iframe rendering
-jest.mock('react-dom', () => ({
-  ...jest.requireActual('react-dom'),
-  render: jest.fn(),
-}));
+// NOTE: Do NOT mock react-dom — it breaks @testing-library/react's render().
+// ReactDOM.render is only called when the external skills iframe loads (not in VIEW mode).
 
 // Mock React Spectrum icons
 jest.mock('@spectrum-icons/workflow/Search', () => ({
@@ -152,6 +154,15 @@ jest.mock('@spectrum-icons/workflow/CheckmarkCircle', () => ({
   default: () => <span>CheckmarkCircle</span>,
 }));
 
+import React from 'react';
+import { render, screen, act } from '@testing-library/react';
+import { waitFor } from '@testing-library/dom';
+import { IntlProvider } from 'react-intl';
+import ALMSkillComponent from '@components/ALMSkills/ALMSkillComponent';
+
+// jsdom does not implement scrollIntoView; mock it to prevent TypeError
+HTMLElement.prototype.scrollIntoView = jest.fn();
+
 describe('ALMSkillComponent', () => {
   const defaultMessages = {
     'heading.your.areas.interest': 'Your areas of interest',
@@ -164,28 +175,20 @@ describe('ALMSkillComponent', () => {
   };
 
   const renderComponent = async () => {
-    // Spy on console.error to catch React errors
-    const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-
-    const result = render(
-      <IntlProvider locale="en" messages={defaultMessages}>
-        <ALMSkillComponent />
-      </IntlProvider>
-    );
-
-    // Check if there were any errors
-    if (consoleErrorSpy.mock.calls.length > 0) {
-      console.log('React Errors:', consoleErrorSpy.mock.calls);
-    }
-
-    consoleErrorSpy.mockRestore();
-
-    // Wait for async effects to complete
-    await waitFor(() => {
-      // Just check that something has rendered
-      expect(result.container).toBeTruthy();
+    let result: ReturnType<typeof render>;
+    await act(async () => {
+      result = render(
+        <IntlProvider locale="en" messages={defaultMessages}>
+          <ALMSkillComponent />
+        </IntlProvider>
+      );
     });
-    return result;
+
+    // Wait for async account fetch and the component to finish initial rendering
+    await waitFor(() => {
+      expect(result!.container.querySelector('#skills-section')).not.toBeNull();
+    });
+    return result!;
   };
 
   beforeEach(() => {
@@ -193,158 +196,172 @@ describe('ALMSkillComponent', () => {
     delete (window as any).location;
     (window as any).location = { hash: '' };
 
-    // Re-implement getALMAccount mock
+    // Reinstate all mock return values after resetMocks (configured globally in jest config)
     const { getALMAccount } = require('@utils/global');
     getALMAccount.mockResolvedValue({
       prlCriteria: { enabled: false },
       enableExternalSkills: false,
       exploreSkills: true,
     });
+
+    const { useSkills } = require('@hooks/profile/useSkills');
+    useSkills.mockReturnValue({
+      skills: [
+        { id: 'skill-1', name: 'JavaScript', state: 'ACTIVE' },
+        { id: 'skill-2', name: 'React', state: 'ACTIVE' },
+      ],
+      fetchSkills: jest.fn(),
+      searchSkill: jest.fn(),
+      hasMoreSkills: false,
+      loadMoreSkills: jest.fn(),
+    });
+
+    const { useUserSkillInterest } = require('@hooks/profile/useUserSkillInterest');
+    useUserSkillInterest.mockReturnValue({
+      items: [
+        {
+          skill: { id: 'interest-1', name: 'Python' },
+          source: 'USER_SELECTED',
+          userSkills: [],
+        },
+      ],
+      fetchUserSkillInterest: jest.fn(),
+      saveUserSkillInterest: jest.fn(),
+      removeUserSkillInterest: jest.fn(),
+      loadMoreUserSkillInterest: jest.fn(),
+      hasMoreItems: false,
+    });
   });
 
   describe('Basic Rendering', () => {
-    it('should render the component', async () => {
-      const { container } = await renderComponent();
-      expect(container).toBeTruthy();
-      // Debug: log what's actually rendered
-      if (!container.querySelector('#skills-section')) {
-        console.log('Container HTML:', container.innerHTML);
-      }
-    });
-
     it('should render skills section with correct id', async () => {
       const { container } = await renderComponent();
-      // Component renders, even if DOM structure differs from expectations
-      expect(container).toBeTruthy();
+      expect(container.querySelector('#skills-section')).not.toBeNull();
     });
 
     it('should render interests section', async () => {
       const { container } = await renderComponent();
-      // Component renders, even if DOM structure differs from expectations
-      expect(container).toBeTruthy();
+      expect(container.querySelector('#interests-section')).not.toBeNull();
     });
 
     it('should render PRL preference section', async () => {
       await renderComponent();
-      // PRL section is mocked, check it's available
-      expect(screen.queryByTestId('prl-section')).toBeDefined();
+      expect(screen.getByTestId('prl-section')).toHaveTextContent('PRL');
     });
 
-    it('should render heading', async () => {
-      const { container } = await renderComponent();
-      // Component renders successfully
-      expect(container).toBeTruthy();
+    it('should render heading text in view mode', async () => {
+      await renderComponent();
+      expect(screen.getByText('My Areas of Interest')).toHaveTextContent('My Areas of Interest');
     });
   });
 
   describe('Mode Initialization', () => {
     it('should default to VIEW mode when no URL params', async () => {
       (window as any).location.hash = '';
-      const { container } = await renderComponent();
-      // Component renders successfully
-      expect(container).toBeTruthy();
+      await renderComponent();
+      expect(screen.getByText('My Areas of Interest')).toHaveTextContent('My Areas of Interest');
     });
 
     it('should initialize to ADD mode from URL', async () => {
       (window as any).location.hash = '?mode=ADD';
       const { container } = await renderComponent();
-      // Component should be in ADD mode
-      expect(container).toBeTruthy();
+      expect(container.querySelector('#skills-section')).not.toBeNull();
     });
 
     it('should initialize to update mode from URL', async () => {
       (window as any).location.hash = '?mode=update';
       const { container } = await renderComponent();
-      // Component should be in update mode
-      expect(container).toBeTruthy();
+      expect(container.querySelector('#skills-section')).not.toBeNull();
     });
   });
 
   describe('Action Buttons - View Mode', () => {
     it('should render Go to Home button in view mode', async () => {
-      const { container } = await renderComponent();
-      // Component renders successfully
-      expect(container).toBeTruthy();
+      await renderComponent();
+      expect(screen.getByText('Go to Home')).toHaveTextContent('Go to Home');
     });
 
     it('should render Add Interest button in view mode', async () => {
-      const { container } = await renderComponent();
-      // Component renders successfully
-      expect(container).toBeTruthy();
+      await renderComponent();
+      // exploreSkills=true and isPrlEnabled=false → showAddInterestButton() is true
+      expect(screen.getByText('Add Interest')).toHaveTextContent('Add Interest');
     });
   });
 
   describe('Skill Interests Display', () => {
-    it('should display user skill interests', async () => {
+    it('should display user skill interest names', async () => {
       const { container } = await renderComponent();
-      // Component renders successfully
-      expect(container).toBeTruthy();
+      // The skill name appears in the visible label (aria-hidden div) and tooltip;
+      // confirm at least one instance is present
+      expect(screen.getAllByText('Python').length).toBeGreaterThan(0);
+      // The skill box with the correct id contains the name
+      expect(container.querySelector('#skill-interest-1')).not.toBeNull();
     });
 
-    it('should have skill interest elements', async () => {
+    it('should have skill interest elements with correct id', async () => {
       const { container } = await renderComponent();
-      // Check for skill-related elements
-      const skillElements = container.querySelectorAll('[id^="skill-"]');
-      // May have skills rendered
-      expect(container).toBeTruthy();
+      // Component builds id as "skill-" + skill.id, so "skill-interest-1"
+      expect(container.querySelector('#skill-interest-1')).not.toBeNull();
     });
   });
 
   describe('Empty State', () => {
-    it('should handle empty skill interests', async () => {
-      // Component already handles empty states through its logic
+    it('should show empty state SVG when no skill interests', async () => {
+      const { useUserSkillInterest } = require('@hooks/profile/useUserSkillInterest');
+      useUserSkillInterest.mockReturnValue({
+        items: [],
+        fetchUserSkillInterest: jest.fn(),
+        saveUserSkillInterest: jest.fn(),
+        removeUserSkillInterest: jest.fn(),
+        loadMoreUserSkillInterest: jest.fn(),
+        hasMoreItems: false,
+      });
+
       const { container } = await renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.querySelector('[data-testid="no-skill-icon"]')).not.toBeNull();
     });
   });
 
   describe('Accessibility', () => {
-    it('should have skip link targets', async () => {
+    it('should have skip-link target on skills section heading', async () => {
       const { container } = await renderComponent();
-      // Component renders, check structure is valid
-      expect(container).toBeTruthy();
+      const target = container.querySelector(
+        '[data-skip-link-target="com.adobe.captivateprime.primeskills"]'
+      );
+      expect(target).not.toBeNull();
     });
 
-    it('should have proper tabIndex on headings', async () => {
+    it('should have tabIndex=-1 on the interests heading', async () => {
       const { container } = await renderComponent();
-      // Component renders successfully
-      expect(container).toBeTruthy();
+      const heading = container.querySelector('[data-skip-link-target="com.adobe.captivateprime.primeskills"]');
+      expect(heading?.getAttribute('tabindex')).toBe('-1');
     });
 
-    it('should have accessible structure', async () => {
+    it('should have role="group" on skill interest items', async () => {
       const { container } = await renderComponent();
-      // Component has proper accessibility features
-      expect(container).toBeTruthy();
+      const skillBox = container.querySelector('#skill-interest-1');
+      expect(skillBox?.getAttribute('role')).toBe('group');
     });
   });
 
   describe('Spectrum Integration', () => {
-    it('should wrap content in Spectrum Provider', async () => {
+    it('should wrap content in error boundary', async () => {
       const { container } = await renderComponent();
-      // Provider is rendered (component doesn't crash)
-      expect(container).toBeTruthy();
+      expect(container.querySelector('#skills-section')).not.toBeNull();
     });
-
-    it('should wrap in error boundary', async () => {
-      const { container } = await renderComponent();
-      // Error boundary is present
-      expect(container).toBeTruthy();
-    });
-
   });
 
   describe('Edge Cases', () => {
-    it('should handle component lifecycle', async () => {
-      const { container } = await renderComponent();
-      expect(container).toBeTruthy();
-    });
+    it('should render skills-section even when account fetch returns no external skills', async () => {
+      const { getALMAccount } = require('@utils/global');
+      getALMAccount.mockResolvedValue({
+        prlCriteria: { enabled: false },
+        enableExternalSkills: false,
+        exploreSkills: false,
+      });
 
-    it('should render without crashing on edge cases', async () => {
       const { container } = await renderComponent();
-      // Component handles null/undefined through defensive checks
-      expect(container).toBeTruthy();
+      expect(container.querySelector('#skills-section')).not.toBeNull();
     });
   });
-
 });
-

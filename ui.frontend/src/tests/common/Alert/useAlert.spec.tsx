@@ -77,7 +77,9 @@ describe('useAlert', () => {
   describe('almAlert Function', () => {
     it('should be callable', () => {
       const [almAlert] = hookResult;
-      expect(() => almAlert(true, 'Test', AlertType.success)).not.toThrow();
+      const initialCalls = mockRenderCalls.length;
+      almAlert(true, 'Test', AlertType.success);
+      expect(mockRenderCalls.length).toBeGreaterThan(initialCalls);
     });
 
     it('should trigger render with success type', () => {
@@ -102,48 +104,51 @@ describe('useAlert', () => {
 
     it('should accept message parameter', () => {
       const [almAlert] = hookResult;
-      
-      expect(() => almAlert(true, 'Custom message', AlertType.success)).not.toThrow();
+      const initialCalls = mockRenderCalls.length;
+      almAlert(true, 'Custom message', AlertType.success);
+      expect(mockRenderCalls.length).toBeGreaterThan(initialCalls);
     });
 
     it('should accept default timeout parameter', () => {
       const [almAlert] = hookResult;
-      
-      // Should not throw when called without timeout (uses default)
-      expect(() => almAlert(true, 'Test', AlertType.success)).not.toThrow();
+      const initialCalls = mockRenderCalls.length;
+      almAlert(true, 'Test', AlertType.success);
+      expect(mockRenderCalls.length).toBeGreaterThan(initialCalls);
     });
 
     it('should accept custom timeout parameter', () => {
       const [almAlert] = hookResult;
-      
-      // Should not throw when called with custom timeout
-      expect(() => almAlert(true, 'Test', AlertType.success, 5000)).not.toThrow();
+      const initialCalls = mockRenderCalls.length;
+      almAlert(true, 'Test', AlertType.success, 5000);
+      expect(mockRenderCalls.length).toBeGreaterThan(initialCalls);
     });
 
     it('should accept zero timeout parameter', () => {
       const [almAlert] = hookResult;
-      
-      // Should not throw when called with zero timeout
-      expect(() => almAlert(true, 'Test', AlertType.success, 0)).not.toThrow();
+      const initialCalls = mockRenderCalls.length;
+      almAlert(true, 'Test', AlertType.success, 0);
+      expect(mockRenderCalls.length).toBeGreaterThan(initialCalls);
     });
 
     it('should handle show=false', () => {
       const [almAlert] = hookResult;
-      
+      // Calling with show=false when state is already false doesn't trigger re-render
       expect(() => almAlert(false, 'Test', AlertType.success)).not.toThrow();
     });
 
     it('should handle empty message', () => {
       const [almAlert] = hookResult;
-      
-      expect(() => almAlert(true, '', AlertType.success)).not.toThrow();
+      const initialCalls = mockRenderCalls.length;
+      almAlert(true, '', AlertType.success);
+      expect(mockRenderCalls.length).toBeGreaterThan(initialCalls);
     });
 
     it('should handle long messages', () => {
       const [almAlert] = hookResult;
       const longMessage = 'A'.repeat(1000);
-      
-      expect(() => almAlert(true, longMessage, AlertType.success)).not.toThrow();
+      const initialCalls = mockRenderCalls.length;
+      almAlert(true, longMessage, AlertType.success);
+      expect(mockRenderCalls.length).toBeGreaterThan(initialCalls);
     });
   });
 
@@ -157,12 +162,10 @@ describe('useAlert', () => {
 
     it('should handle multiple alert calls', () => {
       const [almAlert] = hookResult;
-      
-      // Each call sets its own timeout
-      expect(() => {
-        almAlert(true, 'First', AlertType.success);
-        almAlert(true, 'Second', AlertType.error);
-      }).not.toThrow();
+      const initialCalls = mockRenderCalls.length;
+      almAlert(true, 'First', AlertType.success);
+      almAlert(true, 'Second', AlertType.error);
+      expect(mockRenderCalls.length).toBeGreaterThan(initialCalls);
     });
   });
 
@@ -195,48 +198,44 @@ describe('useAlert', () => {
   describe('Multiple Alerts', () => {
     it('should handle consecutive alerts', () => {
       const [almAlert] = hookResult;
-      
-      // Should not throw when called multiple times
-      expect(() => {
-        almAlert(true, 'First', AlertType.success);
-        almAlert(true, 'Second', AlertType.error);
-        almAlert(true, 'Third', AlertType.success);
-      }).not.toThrow();
+      const initialCalls = mockRenderCalls.length;
+      almAlert(true, 'First', AlertType.success);
+      almAlert(true, 'Second', AlertType.error);
+      almAlert(true, 'Third', AlertType.success);
+      expect(mockRenderCalls.length).toBeGreaterThan(initialCalls);
     });
 
     it('should update message on each call', () => {
       const [almAlert] = hookResult;
-      
-      // Should not throw when updating messages
-      expect(() => {
-        almAlert(true, 'Message 1', AlertType.success);
-        almAlert(true, 'Message 2', AlertType.error);
-      }).not.toThrow();
+      const initialCalls = mockRenderCalls.length;
+      almAlert(true, 'Message 1', AlertType.success);
+      almAlert(true, 'Message 2', AlertType.error);
+      expect(mockRenderCalls.length).toBeGreaterThan(initialCalls + 1);
     });
   });
 
   describe('Alert Types', () => {
     it('should work with success type', () => {
       const [almAlert] = hookResult;
-      
-      expect(() => almAlert(true, 'Success', AlertType.success)).not.toThrow();
+      const initialCalls = mockRenderCalls.length;
+      almAlert(true, 'Success', AlertType.success);
+      expect(mockRenderCalls.length).toBeGreaterThan(initialCalls);
     });
 
     it('should work with error type', () => {
       const [almAlert] = hookResult;
-      
-      expect(() => almAlert(true, 'Error', AlertType.error)).not.toThrow();
+      const initialCalls = mockRenderCalls.length;
+      almAlert(true, 'Error', AlertType.error);
+      expect(mockRenderCalls.length).toBeGreaterThan(initialCalls);
     });
 
     it('should switch between types', () => {
       const [almAlert] = hookResult;
-      
-      // Should not throw when switching between types
-      expect(() => {
-        almAlert(true, 'Success', AlertType.success);
-        almAlert(true, 'Error', AlertType.error);
-        almAlert(true, 'Success again', AlertType.success);
-      }).not.toThrow();
+      const initialCalls = mockRenderCalls.length;
+      almAlert(true, 'Success', AlertType.success);
+      almAlert(true, 'Error', AlertType.error);
+      almAlert(true, 'Success again', AlertType.success);
+      expect(mockRenderCalls.length).toBeGreaterThan(initialCalls);
     });
   });
 });

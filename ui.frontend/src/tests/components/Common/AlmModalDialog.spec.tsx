@@ -62,30 +62,30 @@ describe('AlmModalDialog', () => {
   describe('Basic Rendering', () => {
     it('should render the component', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should render modal overlay', () => {
       const { container } = renderComponent();
       const overlay = container.querySelector('[class*="modalDialogOverlay"]');
-      expect(overlay).toBeTruthy();
+      expect(overlay).not.toBeNull();
     });
 
     it('should render modal dialog', () => {
       const { container } = renderComponent();
       const dialog = container.querySelector('[class*="modalDialog"]');
-      expect(dialog).toBeTruthy();
+      expect(dialog).not.toBeNull();
     });
 
     it('should display title', () => {
       renderComponent();
-      expect(screen.getByText('Test Modal Title')).toBeTruthy();
+      expect(screen.getByText('Test Modal Title')).toHaveTextContent('Test Modal Title');
     });
 
     it('should render body content', () => {
       renderComponent();
-      expect(screen.getByTestId('modal-body-content')).toBeTruthy();
-      expect(screen.getByText('Test body content')).toBeTruthy();
+      expect(screen.getByTestId('modal-body-content')).toHaveAttribute('data-testid', 'modal-body-content');
+      expect(screen.getByText('Test body content')).toHaveTextContent('Test body content');
     });
   });
 
@@ -93,7 +93,8 @@ describe('AlmModalDialog', () => {
     it('should render cross button when showCrossButton is true', () => {
       const { container } = renderComponent({ showCrossButton: true });
       const crossButton = container.querySelector('[class*="modalCloseButton"]');
-      expect(crossButton).toBeTruthy();
+      expect(crossButton).not.toBeNull();
+      expect(crossButton?.tagName).toBe('BUTTON');
     });
 
     it('should not render cross button when showCrossButton is false', () => {
@@ -121,7 +122,7 @@ describe('AlmModalDialog', () => {
     it('should render close button when showCloseButton is true', () => {
       renderComponent({ showCloseButton: true });
       const closeButton = screen.getByText('OK');
-      expect(closeButton).toBeTruthy();
+      expect(closeButton).toHaveTextContent('OK');
     });
 
     it('should not render close button when showCloseButton is false', () => {
@@ -133,13 +134,15 @@ describe('AlmModalDialog', () => {
     it('should have automation id on close button', () => {
       const { container } = renderComponent({ showCloseButton: true });
       const closeButton = container.querySelector('[data-automationid="close"]');
-      expect(closeButton).toBeTruthy();
+      expect(closeButton).not.toBeNull();
+      expect(closeButton?.getAttribute('data-automationid')).toBe('close');
     });
 
     it('should have id on close button', () => {
       renderComponent({ showCloseButton: true });
       const closeButton = document.getElementById('close');
-      expect(closeButton).toBeTruthy();
+      expect(closeButton).not.toBeNull();
+      expect(closeButton?.id).toBe('close');
     });
 
     it('should call closeDialog when close button clicked', () => {
@@ -182,25 +185,25 @@ describe('AlmModalDialog', () => {
     it('should have correct header structure', () => {
       const { container } = renderComponent();
       const header = container.querySelector('[class*="modalDialogHeader"]');
-      expect(header).toBeTruthy();
+      expect(header).not.toBeNull();
     });
 
     it('should have correct body structure', () => {
       const { container } = renderComponent();
       const body = container.querySelector('[class*="modalBody"]');
-      expect(body).toBeTruthy();
+      expect(body).not.toBeNull();
     });
 
     it('should have correct footer structure', () => {
       const { container } = renderComponent();
       const footer = container.querySelector('[class*="modalFooter"]');
-      expect(footer).toBeTruthy();
+      expect(footer).not.toBeNull();
     });
 
     it('should have correct content wrapper', () => {
       const { container } = renderComponent();
       const content = container.querySelector('[class*="modalDialogContent"]');
-      expect(content).toBeTruthy();
+      expect(content).not.toBeNull();
     });
   });
 
@@ -228,7 +231,7 @@ describe('AlmModalDialog', () => {
     it('should handle very long title', () => {
       const longTitle = 'A'.repeat(200);
       renderComponent({ title: longTitle });
-      expect(screen.getByText(longTitle)).toBeTruthy();
+      expect(screen.getByText(longTitle)).toHaveTextContent(longTitle);
     });
 
     it('should handle complex body content', () => {
@@ -241,17 +244,19 @@ describe('AlmModalDialog', () => {
       );
 
       renderComponent({ body: complexBody });
-      expect(screen.getByText('Complex Header')).toBeTruthy();
-      expect(screen.getByText('Paragraph text')).toBeTruthy();
-      expect(screen.getByText('Action Button')).toBeTruthy();
+      expect(screen.getByText('Complex Header')).toHaveTextContent('Complex Header');
+      expect(screen.getByText('Paragraph text')).toHaveTextContent('Paragraph text');
+      expect(screen.getByText('Action Button')).toHaveTextContent('Action Button');
     });
 
     it('should handle missing closeDialog function', () => {
       const { container } = renderComponent({ closeDialog: undefined });
       const crossButton = container.querySelector('[class*="modalCloseButton"]') as HTMLElement;
 
-      // Should not throw error when clicked
-      expect(() => fireEvent.click(crossButton)).not.toThrow();
+      fireEvent.click(crossButton);
+
+      // Dialog overlay should still be present after click with no closeDialog handler
+      expect(container.querySelector('[class*="modalDialogOverlay"]')).not.toBeNull();
     });
 
     it('should handle both buttons hidden', () => {
@@ -260,7 +265,7 @@ describe('AlmModalDialog', () => {
         showCloseButton: false,
       });
 
-      expect(container).toBeTruthy();
+      expect(container.querySelector('[class*="modalDialogOverlay"]')).not.toBeNull();
       expect(screen.queryByText('OK')).toBeNull();
     });
 
@@ -270,13 +275,12 @@ describe('AlmModalDialog', () => {
         showCloseButton: true,
       });
 
-      const closeButton = screen.getByText('OK');
-      expect(closeButton).toBeTruthy();
+      expect(screen.getByText('OK')).toHaveTextContent('OK');
     });
 
     it('should handle special characters in title', () => {
       renderComponent({ title: 'Test & <Title> "with" \'quotes\'' });
-      expect(screen.getByText('Test & <Title> "with" \'quotes\'')).toBeTruthy();
+      expect(screen.getByText('Test & <Title> "with" \'quotes\'')).toHaveTextContent('Test & <Title> "with" \'quotes\'');
     });
   });
 
@@ -284,13 +288,14 @@ describe('AlmModalDialog', () => {
     it('should apply modalFadeIn class', () => {
       const { container } = renderComponent();
       const overlay = container.querySelector('[class*="modalFadeIn"]');
-      expect(overlay).toBeTruthy();
+      expect(overlay).not.toBeNull();
     });
 
     it('should apply modalPrimaryButton class to close button', () => {
       const { container } = renderComponent({ showCloseButton: true });
       const closeButton = container.querySelector('[class*="modalPrimaryButton"]');
-      expect(closeButton).toBeTruthy();
+      expect(closeButton).not.toBeNull();
+      expect(closeButton?.tagName).toBe('BUTTON');
     });
   });
 
@@ -316,7 +321,7 @@ describe('AlmModalDialog', () => {
 
     it('should update title on rerender', () => {
       const { rerender } = renderComponent({ title: 'Original Title' });
-      expect(screen.getByText('Original Title')).toBeTruthy();
+      expect(screen.getByText('Original Title')).toHaveTextContent('Original Title');
 
       rerender(
         <AlmModalDialog
@@ -328,7 +333,7 @@ describe('AlmModalDialog', () => {
         />
       );
 
-      expect(screen.getByText('Updated Title')).toBeTruthy();
+      expect(screen.getByText('Updated Title')).toHaveTextContent('Updated Title');
       expect(screen.queryByText('Original Title')).toBeNull();
     });
   });

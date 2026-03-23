@@ -88,7 +88,7 @@ describe('ALMCategoryCard Component', () => {
       const { container } = render(<ALMCategoryCard {...defaultProps} />);
 
       const card = container.querySelector('[data-automationid="category-card-Test Category"]');
-      expect(card).toBeTruthy();
+      expect(card?.tagName.toLowerCase()).toBe('a');
     });
 
     it('should render card with catalog item', () => {
@@ -114,20 +114,20 @@ describe('ALMCategoryCard Component', () => {
     it('should apply correct automation IDs to elements', () => {
       const { container } = render(<ALMCategoryCard {...defaultProps} />);
 
-      expect(getByAutomationId(container, 'category-card-Test Category')).toBeTruthy();
-      expect(getByAutomationId(container, 'category-card-image-Test Category')).toBeTruthy();
-      expect(getByAutomationId(container, 'category-card-title-Test Category')).toBeTruthy();
-      expect(getByAutomationId(container, 'category-card-description-Test Category')).toBeTruthy();
+      expect(getByAutomationId(container, 'category-card-Test Category')?.tagName.toLowerCase()).toBe('a');
+      expect(getByAutomationId(container, 'category-card-image-Test Category')?.getAttribute('data-automationid')).toBe('category-card-image-Test Category');
+      expect(getByAutomationId(container, 'category-card-title-Test Category')?.textContent).toBe('Test Category');
+      expect(getByAutomationId(container, 'category-card-description-Test Category')?.textContent).toBe('Test description');
     });
 
     it('should render with correct index prop', () => {
       const { container, rerender } = render(<ALMCategoryCard {...defaultProps} index={0} />);
       let card = getByAutomationId(container, 'category-card-Test Category');
-      expect(card).toBeTruthy();
+      expect(card?.tagName.toLowerCase()).toBe('a');
 
       rerender(<ALMCategoryCard {...defaultProps} index={5} />);
       card = getByAutomationId(container, 'category-card-Test Category');
-      expect(card).toBeTruthy();
+      expect(card?.tagName.toLowerCase()).toBe('a');
     });
   });
 
@@ -136,7 +136,6 @@ describe('ALMCategoryCard Component', () => {
       const { container } = render(<ALMCategoryCard {...defaultProps} />);
 
       const imageDiv = getByAutomationId(container, 'category-card-image-Test Category');
-      expect(imageDiv).toBeTruthy();
       expect(imageDiv?.getAttribute('role')).toBe('img');
     });
 
@@ -165,7 +164,6 @@ describe('ALMCategoryCard Component', () => {
       const { container } = render(<ALMCategoryCard {...defaultProps} />);
 
       const description = getByAutomationId(container, 'category-card-description-Test Category');
-      expect(description).toBeTruthy();
       expect(description?.textContent).toBe('Test description');
     });
 
@@ -275,7 +273,6 @@ describe('ALMCategoryCard Component', () => {
       const { container } = render(<ALMCategoryCard {...defaultProps} />);
 
       const headerDiv = getByAutomationId(container, 'category-card-image-Test Category');
-      expect(headerDiv).toBeTruthy();
       expect(headerDiv?.getAttribute('role')).toBeFalsy();
     });
 
@@ -329,7 +326,7 @@ describe('ALMCategoryCard Component', () => {
       const { container } = render(<ALMCategoryCard {...defaultProps} />);
 
       const title = getByAutomationId(container, 'category-card-title-Test Category');
-      expect(title).toBeTruthy();
+      expect(title?.getAttribute('data-automationid')).toBe('category-card-title-Test Category');
     });
 
     it('should render title in correct styles container', () => {
@@ -359,7 +356,7 @@ describe('ALMCategoryCard Component', () => {
       const { container } = render(<ALMCategoryCard {...defaultProps} />);
 
       const description = getByAutomationId(container, 'category-card-description-Test Category');
-      expect(description).toBeTruthy();
+      expect(description?.getAttribute('data-automationid')).toBe('category-card-description-Test Category');
     });
 
     it('should not render description element when hideDescription is true', () => {
@@ -556,7 +553,7 @@ describe('ALMCategoryCard Component', () => {
     it('should handle index prop correctly', () => {
       const { container } = render(<ALMCategoryCard {...defaultProps} index={3} />);
       const card = getByAutomationId(container, 'category-card-Test Category');
-      expect(card).toBeTruthy();
+      expect(card?.tagName.toLowerCase()).toBe('a');
     });
 
     it('should handle source prop correctly', () => {
@@ -587,7 +584,7 @@ describe('ALMCategoryCard Component', () => {
       const { container } = render(<ALMCategoryCard {...defaultProps} />);
 
       const description = getByAutomationId(container, 'category-card-description-Test Category');
-      expect(description).toBeTruthy();
+      expect(description?.textContent).toBe('Test description');
     });
 
     it('should default disableLinks to false', () => {
@@ -680,28 +677,28 @@ describe('ALMCategoryCard Component', () => {
       const { container } = render(<ALMCategoryCard {...defaultProps} />);
 
       const cardContainer = container.querySelector('.cardContainer');
-      expect(cardContainer).toBeTruthy();
+      expect(cardContainer?.className).toContain('cardContainer');
     });
 
     it('should apply card class', () => {
       const { container } = render(<ALMCategoryCard {...defaultProps} />);
 
       const cardElement = container.querySelector('.card');
-      expect(cardElement).toBeTruthy();
+      expect(cardElement?.className).toContain('card');
     });
 
     it('should apply header class', () => {
       const { container } = render(<ALMCategoryCard {...defaultProps} />);
 
       const header = container.querySelector('.header');
-      expect(header).toBeTruthy();
+      expect(header?.className).toContain('header');
     });
 
     it('should apply content class', () => {
       const { container } = render(<ALMCategoryCard {...defaultProps} />);
 
       const content = container.querySelector('.content');
-      expect(content).toBeTruthy();
+      expect(content?.className).toContain('content');
     });
 
     it('should apply title class', () => {
@@ -767,7 +764,7 @@ describe('ALMCategoryCard Component', () => {
       const { container } = render(<ALMCategoryCard {...defaultProps} />);
 
       const headerDiv = getByAutomationId(container, 'category-card-image-Test Category');
-      expect(headerDiv).toBeTruthy();
+      expect(headerDiv?.getAttribute('data-automationid')).toBe('category-card-image-Test Category');
     });
 
     it('should handle missing description gracefully', () => {
@@ -791,7 +788,7 @@ describe('ALMCategoryCard Component', () => {
       const { container } = render(<ALMCategoryCard {...defaultProps} />);
 
       const title = getByAutomationId(container, 'category-card-title-');
-      expect(title).toBeTruthy();
+      expect(title?.textContent).toBe('');
     });
 
     it('should handle missing pageId gracefully', () => {
@@ -801,7 +798,7 @@ describe('ALMCategoryCard Component', () => {
       const { container } = render(<ALMCategoryCard {...defaultProps} item={itemWithoutPageId} />);
 
       const card = getByAutomationId(container, 'category-card-Test Category');
-      expect(card).toBeTruthy();
+      expect(card?.tagName.toLowerCase()).toBe('a');
     });
   });
 
@@ -819,7 +816,7 @@ describe('ALMCategoryCard Component', () => {
     it('should handle negative index', () => {
       const { container } = render(<ALMCategoryCard {...defaultProps} index={-1} />);
       const card = getByAutomationId(container, 'category-card-Test Category');
-      expect(card).toBeTruthy();
+      expect(card?.tagName.toLowerCase()).toBe('a');
     });
 
     it('should handle empty string values', () => {
@@ -833,7 +830,7 @@ describe('ALMCategoryCard Component', () => {
       const { container } = render(<ALMCategoryCard {...defaultProps} />);
 
       const title = getByAutomationId(container, 'category-card-title-');
-      expect(title).toBeTruthy();
+      expect(title?.textContent).toBe('');
     });
   });
 
@@ -845,10 +842,10 @@ describe('ALMCategoryCard Component', () => {
     it('should render complete card with all elements', () => {
       const { container } = render(<ALMCategoryCard {...defaultProps} />);
 
-      expect(getByAutomationId(container, 'category-card-Test Category')).toBeTruthy();
-      expect(getByAutomationId(container, 'category-card-image-Test Category')).toBeTruthy();
-      expect(getByAutomationId(container, 'category-card-title-Test Category')).toBeTruthy();
-      expect(getByAutomationId(container, 'category-card-description-Test Category')).toBeTruthy();
+      expect(getByAutomationId(container, 'category-card-Test Category')?.tagName.toLowerCase()).toBe('a');
+      expect(getByAutomationId(container, 'category-card-image-Test Category')?.getAttribute('role')).toBe('img');
+      expect(getByAutomationId(container, 'category-card-title-Test Category')?.textContent).toBe('Test Category');
+      expect(getByAutomationId(container, 'category-card-description-Test Category')?.textContent).toBe('Test description');
     });
 
     it('should handle full user interaction flow', async () => {
@@ -868,7 +865,7 @@ describe('ALMCategoryCard Component', () => {
       const { container, rerender } = render(<ALMCategoryCard {...defaultProps} />);
 
       let description = getByAutomationId(container, 'category-card-description-Test Category');
-      expect(description).toBeTruthy();
+      expect(description?.textContent).toBe('Test description');
 
       rerender(<ALMCategoryCard {...defaultProps} hideDescription={true} />);
 
@@ -881,11 +878,11 @@ describe('ALMCategoryCard Component', () => {
     it('should render multiple cards with different indices', () => {
       const { container, rerender } = render(<ALMCategoryCard {...defaultProps} index={0} />);
       let card = getByAutomationId(container, 'category-card-Test Category');
-      expect(card).toBeTruthy();
+      expect(card?.tagName.toLowerCase()).toBe('a');
 
       rerender(<ALMCategoryCard {...defaultProps} index={1} />);
       card = getByAutomationId(container, 'category-card-Test Category');
-      expect(card).toBeTruthy();
+      expect(card?.tagName.toLowerCase()).toBe('a');
     });
 
     it('should maintain unique automation IDs per card', () => {
@@ -895,7 +892,7 @@ describe('ALMCategoryCard Component', () => {
       });
 
       const { container, rerender } = render(<ALMCategoryCard {...defaultProps} />);
-      expect(getByAutomationId(container, 'category-card-First Card')).toBeTruthy();
+      expect(getByAutomationId(container, 'category-card-First Card')?.tagName.toLowerCase()).toBe('a');
 
       mockUseCategoryCard.mockReturnValue({
         ...defaultHookReturn,
@@ -903,7 +900,7 @@ describe('ALMCategoryCard Component', () => {
       });
 
       rerender(<ALMCategoryCard {...defaultProps} />);
-      expect(getByAutomationId(container, 'category-card-Second Card')).toBeTruthy();
+      expect(getByAutomationId(container, 'category-card-Second Card')?.tagName.toLowerCase()).toBe('a');
     });
 
     it('should handle different items correctly', () => {

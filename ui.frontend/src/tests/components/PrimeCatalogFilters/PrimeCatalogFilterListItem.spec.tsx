@@ -133,7 +133,7 @@ describe('PrimeCatalogFilterListItem', () => {
       });
       const { container } = render(WrappedComponent);
       const levelsContainer = container.querySelector('[class*="levelsFilterContainer"]');
-      expect(levelsContainer).toBeInTheDocument();
+      expect(levelsContainer?.className).toMatch(/levelsFilterContainer/);
     });
 
     it('should not apply special classes for non-levels filter types', () => {
@@ -153,7 +153,7 @@ describe('PrimeCatalogFilterListItem', () => {
       });
       const { container } = render(WrappedComponent);
       const searchField = container.querySelector('[data-automationid*="filterSearchField"]');
-      expect(searchField).toBeInTheDocument();
+      expect(searchField?.getAttribute('data-automationid')).toMatch(/filterSearchField/);
     });
 
     it('should not render search field when filter.canSearch is false', () => {
@@ -209,7 +209,7 @@ describe('PrimeCatalogFilterListItem', () => {
         showNoResultsFound: true,
       });
       const { getByText } = render(WrappedComponent);
-      expect(getByText('No results found')).toBeInTheDocument();
+      expect(getByText('No results found').textContent).toBe('No results found');
     });
 
     it('should not display filter items when showNoResultsFound is true', () => {
@@ -266,8 +266,8 @@ describe('PrimeCatalogFilterListItem', () => {
       });
       const { getByText } = render(WrappedComponent);
 
-      expect(getByText('React')).toBeInTheDocument();
-      expect(getByText('Angular')).toBeInTheDocument();
+      expect(getByText('React').textContent).toBe('React');
+      expect(getByText('Angular').textContent).toBe('Angular');
     });
   });
 
@@ -343,7 +343,7 @@ describe('PrimeCatalogFilterListItem', () => {
         filter: noTypeFilter,
       });
       const { container } = render(WrappedComponent);
-      expect(container.querySelector('[role="group"]')).toBeInTheDocument();
+      expect(container.querySelector('[role="group"]')?.getAttribute('role')).toBe('group');
     });
 
   });
@@ -361,10 +361,9 @@ describe('PrimeCatalogFilterListItem', () => {
         catalog: {},
       } as any);
 
-      expect(() => {
-        const WrappedComponent = withDeviceProvider(PrimeCatalogFilterListItem, defaultProps);
-        render(WrappedComponent);
-      }).not.toThrow();
+      const WrappedComponent = withDeviceProvider(PrimeCatalogFilterListItem, defaultProps);
+      const { container } = render(WrappedComponent);
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -386,7 +385,7 @@ describe('PrimeCatalogFilterListItem', () => {
       const { container } = render(WrappedComponent);
 
       const searchInput = container.querySelector('input[type="search"]');
-      expect(searchInput).toBeInTheDocument();
+      expect(searchInput?.type).toBe('search');
       expect(mockGetTranslation).toHaveBeenCalledWith(
         'alm.catalog.skillName.search.placeholder',
         true
@@ -403,7 +402,7 @@ describe('PrimeCatalogFilterListItem', () => {
       );
 
       const searchInput = container.querySelector('input[type="search"]');
-      expect(searchInput).toBeInTheDocument();
+      expect(searchInput?.type).toBe('search');
 
       // Render again
       const { container: container2 } = render(
@@ -414,7 +413,7 @@ describe('PrimeCatalogFilterListItem', () => {
       );
 
       const searchInputAfterRerender = container2.querySelector('input[type="search"]');
-      expect(searchInputAfterRerender).toBeInTheDocument();
+      expect(searchInputAfterRerender?.type).toBe('search');
     });
 
     it('should call searchFilters on each keystroke', () => {

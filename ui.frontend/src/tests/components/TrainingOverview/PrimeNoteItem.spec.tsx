@@ -114,17 +114,17 @@ describe('PrimeNoteItem', () => {
   describe('Basic Rendering', () => {
     it('should render note text', () => {
       render(<PrimeNoteItem {...defaultProps} />);
-      expect(screen.getByText('This is a test note')).toBeTruthy();
+      expect(screen.getByText('This is a test note').textContent).toBe('This is a test note');
     });
 
     it('should render note icon', () => {
       render(<PrimeNoteItem {...defaultProps} />);
-      expect(screen.getByTestId('note-icon')).toBeTruthy();
+      expect(screen.getByTestId('note-icon').getAttribute('data-testid')).toBe('note-icon');
     });
 
     it('should render note with marker when marker is present', () => {
       render(<PrimeNoteItem {...defaultProps} />);
-      expect(screen.getByText(/02:00 mins/)).toBeTruthy();
+      expect(screen.getByText(/02:00 mins/).textContent).toContain('02:00 mins');
     });
 
     it('should render note without marker when marker is absent', () => {
@@ -141,11 +141,11 @@ describe('PrimeNoteItem', () => {
   describe('Edit Mode', () => {
     it('should enter edit mode when note text is clicked', () => {
       render(<PrimeNoteItem {...defaultProps} />);
-      
+
       const noteText = screen.getByText('This is a test note');
       fireEvent.click(noteText);
-      
-      expect(screen.getByRole('textbox')).toBeTruthy();
+
+      expect((screen.getByRole('textbox') as HTMLTextAreaElement).tagName.toLowerCase()).toBe('textarea');
     });
 
     it('should display textarea with current note value in edit mode', () => {
@@ -172,12 +172,12 @@ describe('PrimeNoteItem', () => {
 
     it('should display Delete and Done buttons in edit mode', () => {
       render(<PrimeNoteItem {...defaultProps} />);
-      
+
       const noteText = screen.getByText('This is a test note');
       fireEvent.click(noteText);
-      
-      expect(screen.getByText('Delete')).toBeTruthy();
-      expect(screen.getByText('Done')).toBeTruthy();
+
+      expect(screen.getByText('Delete').textContent).toBe('Delete');
+      expect(screen.getByText('Done').textContent).toBe('Done');
     });
 
     it('should exit edit mode when Done is clicked', () => {
@@ -276,7 +276,7 @@ describe('PrimeNoteItem', () => {
   describe('Note Marker Formatting - Video/Audio', () => {
     it('should format marker for video content in minutes and seconds', () => {
       render(<PrimeNoteItem {...defaultProps} />);
-      expect(screen.getByText(/02:00 mins/)).toBeTruthy();
+      expect(screen.getByText(/02:00 mins/).textContent).toContain('02:00 mins');
     });
 
     it('should format marker for video content in hours, minutes and seconds', () => {
@@ -286,7 +286,7 @@ describe('PrimeNoteItem', () => {
       };
 
       render(<PrimeNoteItem {...defaultProps} note={noteWithHours as any} />);
-      expect(screen.getByText(/01:02:05 hrs/)).toBeTruthy();
+      expect(screen.getByText(/01:02:05 hrs/).textContent).toContain('01:02:05 hrs');
     });
 
     it('should format marker for video content in seconds only', () => {
@@ -296,7 +296,7 @@ describe('PrimeNoteItem', () => {
       };
 
       render(<PrimeNoteItem {...defaultProps} note={noteWithSeconds as any} />);
-      expect(screen.getByText(/00:45 secs/)).toBeTruthy();
+      expect(screen.getByText(/00:45 secs/).textContent).toContain('00:45 secs');
     });
 
     it('should format marker for audio content', () => {
@@ -311,7 +311,7 @@ describe('PrimeNoteItem', () => {
       };
 
       render(<PrimeNoteItem {...defaultProps} note={audioNote as any} />);
-      expect(screen.getByText(/03:00 mins/)).toBeTruthy();
+      expect(screen.getByText(/03:00 mins/).textContent).toContain('03:00 mins');
     });
 
     it('should format marker for Captivate Prime content', () => {
@@ -326,7 +326,7 @@ describe('PrimeNoteItem', () => {
       };
 
       render(<PrimeNoteItem {...defaultProps} note={cpNote as any} />);
-      expect(screen.getByText(/01:30 mins/)).toBeTruthy();
+      expect(screen.getByText(/01:30 mins/).textContent).toContain('01:30 mins');
     });
 
     it('should format marker for Presenter content', () => {
@@ -341,7 +341,7 @@ describe('PrimeNoteItem', () => {
       };
 
       render(<PrimeNoteItem {...defaultProps} note={prNote as any} />);
-      expect(screen.getByText(/01:00 mins/)).toBeTruthy();
+      expect(screen.getByText(/01:00 mins/).textContent).toContain('01:00 mins');
     });
   });
 
@@ -358,7 +358,7 @@ describe('PrimeNoteItem', () => {
       };
 
       render(<PrimeNoteItem {...defaultProps} note={pdfNote as any} />);
-      expect(screen.getByText('Page 5')).toBeTruthy();
+      expect(screen.getByText('Page 5').textContent).toBe('Page 5');
     });
 
     it('should format marker for DOC content as page number', () => {
@@ -373,7 +373,7 @@ describe('PrimeNoteItem', () => {
       };
 
       render(<PrimeNoteItem {...defaultProps} note={docNote as any} />);
-      expect(screen.getByText('Page 10')).toBeTruthy();
+      expect(screen.getByText('Page 10').textContent).toBe('Page 10');
     });
 
     it('should format marker for PPT content as page number', () => {
@@ -388,7 +388,7 @@ describe('PrimeNoteItem', () => {
       };
 
       render(<PrimeNoteItem {...defaultProps} note={pptNote as any} />);
-      expect(screen.getByText('Page 15')).toBeTruthy();
+      expect(screen.getByText('Page 15').textContent).toBe('Page 15');
     });
 
     it('should format marker for XLS content as page number', () => {
@@ -403,7 +403,7 @@ describe('PrimeNoteItem', () => {
       };
 
       render(<PrimeNoteItem {...defaultProps} note={xlsNote as any} />);
-      expect(screen.getByText('Page 3')).toBeTruthy();
+      expect(screen.getByText('Page 3').textContent).toBe('Page 3');
     });
   });
 
@@ -627,7 +627,7 @@ describe('PrimeNoteItem', () => {
       };
 
       render(<PrimeNoteItem {...defaultProps} note={zeroMarkerNote as any} />);
-      expect(screen.getByText(/00:00 secs/)).toBeTruthy();
+      expect(screen.getByText(/00:00 secs/).textContent).toContain('00:00 secs');
     });
 
     it('should handle missing loResourceGrades', () => {
@@ -659,7 +659,7 @@ describe('PrimeNoteItem', () => {
       };
 
       render(<PrimeNoteItem {...defaultProps} note={noteWithMissingResources as any} />);
-      expect(screen.getByText('This is a test note')).toBeTruthy();
+      expect(screen.getByText('This is a test note').textContent).toBe('This is a test note');
     });
 
     it('should handle lastAttemptEndTime when currentAttemptEndTime is not available', () => {
@@ -681,11 +681,12 @@ describe('PrimeNoteItem', () => {
       };
 
       render(<PrimeNoteItem {...defaultProps} note={noteWithLastAttempt as any} />);
-      
+
       const marker = screen.getByText(/02:00 mins/);
       fireEvent.click(marker);
-      
-      // Should still check lock status with lastAttemptEndTime
+
+      // Marker should remain visible after click — lock check used lastAttemptEndTime
+      expect(screen.getByText(/02:00 mins/)).not.toBeNull();
     });
 
     it('should handle missing enrollment', () => {
@@ -695,7 +696,7 @@ describe('PrimeNoteItem', () => {
       };
 
       render(<PrimeNoteItem {...defaultProps} trainingInstance={instanceWithoutEnrollment as any} />);
-      expect(screen.getByText('This is a test note')).toBeTruthy();
+      expect(screen.getByText('This is a test note').textContent).toBe('This is a test note');
     });
 
     it('should handle note with very long text', () => {
@@ -705,7 +706,7 @@ describe('PrimeNoteItem', () => {
       };
 
       render(<PrimeNoteItem {...defaultProps} note={longTextNote as any} />);
-      expect(screen.getByText('A'.repeat(500))).toBeTruthy();
+      expect(screen.getByText('A'.repeat(500)).textContent).toBe('A'.repeat(500));
     });
   });
 

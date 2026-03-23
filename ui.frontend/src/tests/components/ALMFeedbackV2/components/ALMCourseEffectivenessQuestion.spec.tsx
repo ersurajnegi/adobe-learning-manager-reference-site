@@ -121,7 +121,7 @@ describe('ALMCourseEffectivenessQuestionComponent', () => {
   describe('Basic Rendering', () => {
     it('should render without crashing', () => {
       render(<ALMCourseEffectivenessQuestionComponent {...defaultProps} />);
-      expect(screen.getByText('How effective was this course?')).toBeTruthy();
+      expect(screen.getByText('How effective was this course?')).toHaveTextContent('How effective was this course?');
     });
 
     it('should render question label with correct text', () => {
@@ -133,24 +133,26 @@ describe('ALMCourseEffectivenessQuestionComponent', () => {
     it('should render question label with question id', () => {
       const { container } = render(<ALMCourseEffectivenessQuestionComponent {...defaultProps} />);
       const label = container.querySelector('#question-123');
-      expect(label).toBeTruthy();
+      expect(label).not.toBeNull();
+      expect(label?.id).toBe('question-123');
     });
 
     it('should render question label with locale attribute', () => {
       const { container } = render(<ALMCourseEffectivenessQuestionComponent {...defaultProps} locale="fr" />);
       const label = container.querySelector('label[lang="fr"]');
-      expect(label).toBeTruthy();
+      expect(label).not.toBeNull();
+      expect(label?.getAttribute('lang')).toBe('fr');
     });
 
     it('should render RadioGroup', () => {
       render(<ALMCourseEffectivenessQuestionComponent {...defaultProps} />);
-      expect(screen.getByTestId('radio-group')).toBeTruthy();
+      expect(screen.getByTestId('radio-group')).toHaveAttribute('data-testid', 'radio-group');
     });
 
     it('should render all radio buttons from 1 to 10', () => {
       render(<ALMCourseEffectivenessQuestionComponent {...defaultProps} />);
       for (let i = 1; i <= 10; i++) {
-        expect(screen.getByTestId(`radio-${i}`)).toBeTruthy();
+        expect(screen.getByTestId(`radio-${i}`)).toHaveAttribute('data-testid', `radio-${i}`);
       }
     });
   });
@@ -159,7 +161,7 @@ describe('ALMCourseEffectivenessQuestionComponent', () => {
     it('should render aria-hidden question text span', () => {
       const { container } = render(<ALMCourseEffectivenessQuestionComponent {...defaultProps} />);
       const questionSpan = container.querySelector('#question-123-question-text');
-      expect(questionSpan).toBeTruthy();
+      expect(questionSpan).not.toBeNull();
       expect(questionSpan?.textContent).toContain('Question 1');
       expect(questionSpan?.textContent).toContain('How effective was this course?');
     });
@@ -167,7 +169,7 @@ describe('ALMCourseEffectivenessQuestionComponent', () => {
     it('should render aria-hidden info span', () => {
       const { container } = render(<ALMCourseEffectivenessQuestionComponent {...defaultProps} />);
       const infoSpan = container.querySelector('#question-123-info');
-      expect(infoSpan).toBeTruthy();
+      expect(infoSpan).not.toBeNull();
       expect(infoSpan?.textContent).toContain('Rate from 1 to 10');
     });
 
@@ -295,12 +297,12 @@ describe('ALMCourseEffectivenessQuestionComponent', () => {
   describe('Helper Text', () => {
     it('should render "Not at all likely" text', () => {
       render(<ALMCourseEffectivenessQuestionComponent {...defaultProps} />);
-      expect(screen.getByText('Not at all likely')).toBeTruthy();
+      expect(screen.getByText('Not at all likely')).toHaveTextContent('Not at all likely');
     });
 
     it('should render "Extremely likely" text', () => {
       render(<ALMCourseEffectivenessQuestionComponent {...defaultProps} />);
-      expect(screen.getByText('Extremely likely')).toBeTruthy();
+      expect(screen.getByText('Extremely likely')).toHaveTextContent('Extremely likely');
     });
 
     it('should call GetTranslation for helper texts', () => {
@@ -319,7 +321,7 @@ describe('ALMCourseEffectivenessQuestionComponent', () => {
   describe('Error Message Handler', () => {
     it('should have error message handler configured', () => {
       render(<ALMCourseEffectivenessQuestionComponent {...defaultProps} />);
-      expect(screen.getByTestId('radio-group')).toBeTruthy();
+      expect(screen.getByTestId('error-message-handler')).toHaveTextContent('This field is required');
     });
 
     it('should display error message when validation fails', () => {
@@ -340,7 +342,8 @@ describe('ALMCourseEffectivenessQuestionComponent', () => {
       render(<ALMCourseEffectivenessQuestionComponent {...defaultProps} />);
       const flexComponents = screen.getAllByTestId('flex');
       const columnFlex = flexComponents.find(f => f.getAttribute('data-direction') === 'column');
-      expect(columnFlex).toBeTruthy();
+      expect(columnFlex).not.toBeUndefined();
+      expect(columnFlex?.getAttribute('data-direction')).toBe('column');
     });
 
     it('should render flex with space-between justification for helper text', () => {
@@ -349,7 +352,8 @@ describe('ALMCourseEffectivenessQuestionComponent', () => {
       const spaceBetweenFlex = flexComponents.find(
         f => f.getAttribute('data-justify-content') === 'space-between'
       );
-      expect(spaceBetweenFlex).toBeTruthy();
+      expect(spaceBetweenFlex).not.toBeUndefined();
+      expect(spaceBetweenFlex?.getAttribute('data-justify-content')).toBe('space-between');
     });
   });
 
@@ -359,7 +363,8 @@ describe('ALMCourseEffectivenessQuestionComponent', () => {
         <ALMCourseEffectivenessQuestionComponent {...defaultProps} locale="en" />
       );
       const label = container.querySelector('label[lang="en"]');
-      expect(label).toBeTruthy();
+      expect(label).not.toBeNull();
+      expect(label?.getAttribute('lang')).toBe('en');
     });
 
     it('should render with French locale', () => {
@@ -367,7 +372,8 @@ describe('ALMCourseEffectivenessQuestionComponent', () => {
         <ALMCourseEffectivenessQuestionComponent {...defaultProps} locale="fr" />
       );
       const label = container.querySelector('label[lang="fr"]');
-      expect(label).toBeTruthy();
+      expect(label).not.toBeNull();
+      expect(label?.getAttribute('lang')).toBe('fr');
     });
 
     it('should render with German locale', () => {
@@ -375,7 +381,8 @@ describe('ALMCourseEffectivenessQuestionComponent', () => {
         <ALMCourseEffectivenessQuestionComponent {...defaultProps} locale="de" />
       );
       const label = container.querySelector('label[lang="de"]');
-      expect(label).toBeTruthy();
+      expect(label).not.toBeNull();
+      expect(label?.getAttribute('lang')).toBe('de');
     });
   });
 
@@ -399,19 +406,19 @@ describe('ALMCourseEffectivenessQuestionComponent', () => {
   describe('Edge Cases', () => {
     it('should handle empty question text', () => {
       render(<ALMCourseEffectivenessQuestionComponent {...defaultProps} questionText="" />);
-      expect(screen.getByTestId('radio-group')).toBeTruthy();
+      expect(screen.getByTestId('radio-group')).toHaveAttribute('role', 'radiogroup');
     });
 
     it('should handle very long question text', () => {
       const longText = 'This is a very long question text that might wrap across multiple lines in the UI';
       render(<ALMCourseEffectivenessQuestionComponent {...defaultProps} questionText={longText} />);
-      expect(screen.getByText(longText)).toBeTruthy();
+      expect(screen.getByText(longText)).toHaveTextContent(longText);
     });
 
     it('should handle special characters in question text', () => {
       const specialText = "How effective was this course? (Rate 1-10, where 1 is 'poor' and 10 is 'excellent')";
       render(<ALMCourseEffectivenessQuestionComponent {...defaultProps} questionText={specialText} />);
-      expect(screen.getByText(specialText)).toBeTruthy();
+      expect(screen.getByText(specialText)).toHaveTextContent(specialText);
     });
 
     it('should handle missing theme', () => {
@@ -426,19 +433,22 @@ describe('ALMCourseEffectivenessQuestionComponent', () => {
     it('should apply feedback_mandatory class to label', () => {
       const { container } = render(<ALMCourseEffectivenessQuestionComponent {...defaultProps} />);
       const label = container.querySelector('.feedback_mandatory');
-      expect(label).toBeTruthy();
+      expect(label).not.toBeNull();
+      expect(label?.tagName).toBe('LABEL');
     });
 
     it('should apply aria_hidden class to question text span', () => {
       const { container } = render(<ALMCourseEffectivenessQuestionComponent {...defaultProps} />);
       const span = container.querySelector('#question-123-question-text.aria_hidden');
-      expect(span).toBeTruthy();
+      expect(span).not.toBeNull();
+      expect(span?.id).toBe('question-123-question-text');
     });
 
     it('should apply aria_hidden class to info span', () => {
       const { container } = render(<ALMCourseEffectivenessQuestionComponent {...defaultProps} />);
       const span = container.querySelector('#question-123-info.aria_hidden');
-      expect(span).toBeTruthy();
+      expect(span).not.toBeNull();
+      expect(span?.id).toBe('question-123-info');
     });
   });
 
@@ -446,7 +456,8 @@ describe('ALMCourseEffectivenessQuestionComponent', () => {
     it('should have proper label-input association', () => {
       const { container } = render(<ALMCourseEffectivenessQuestionComponent {...defaultProps} />);
       const label = container.querySelector('label#question-123');
-      expect(label).toBeTruthy();
+      expect(label).not.toBeNull();
+      expect(label?.tagName).toBe('LABEL');
     });
 
     it('should have aria-labelledby on RadioGroup', () => {
@@ -466,7 +477,7 @@ describe('ALMCourseEffectivenessQuestionComponent', () => {
     it('should have role="radiogroup"', () => {
       render(<ALMCourseEffectivenessQuestionComponent {...defaultProps} />);
       const radioGroup = screen.getByRole('radiogroup');
-      expect(radioGroup).toBeTruthy();
+      expect(radioGroup).toHaveAttribute('role', 'radiogroup');
     });
   });
 
@@ -494,21 +505,21 @@ describe('ALMCourseEffectivenessQuestionComponent', () => {
   describe('Integration', () => {
     it('should render complete component with all elements', () => {
       const { container } = render(<ALMCourseEffectivenessQuestionComponent {...defaultProps} />);
-      
+
       // Check label
-      expect(container.querySelector('label#question-123')).toBeTruthy();
-      
+      expect(container.querySelector('label#question-123')).not.toBeNull();
+
       // Check radio group
-      expect(screen.getByTestId('radio-group')).toBeTruthy();
-      
+      expect(screen.getByTestId('radio-group')).toHaveAttribute('role', 'radiogroup');
+
       // Check all radio buttons
       for (let i = 1; i <= 10; i++) {
-        expect(screen.getByTestId(`radio-${i}`)).toBeTruthy();
+        expect(screen.getByTestId(`radio-${i}`)).toHaveAttribute('data-testid', `radio-${i}`);
       }
-      
+
       // Check helper texts
-      expect(screen.getByText('Not at all likely')).toBeTruthy();
-      expect(screen.getByText('Extremely likely')).toBeTruthy();
+      expect(screen.getByText('Not at all likely')).toHaveTextContent('Not at all likely');
+      expect(screen.getByText('Extremely likely')).toHaveTextContent('Extremely likely');
     });
 
     it('should maintain consistent structure across renders', () => {

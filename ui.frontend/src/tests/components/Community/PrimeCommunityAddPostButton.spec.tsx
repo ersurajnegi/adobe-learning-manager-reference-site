@@ -47,26 +47,18 @@ describe('PrimeCommunityAddPostButton', () => {
   };
 
   describe('Basic Rendering', () => {
-    it('should render the component', () => {
-      renderComponent();
-      expect(screen.getByTestId('add-post-dialog-trigger')).toBeTruthy();
-    });
-
     it('should render with "New Post" button label', () => {
       renderComponent();
-      expect(screen.getByText('New Post')).toBeTruthy();
-    });
-
-    it('should render the dialog trigger component', () => {
-      renderComponent();
-      expect(screen.getByTestId('trigger-button')).toBeTruthy();
+      expect(screen.getByTestId('trigger-button').textContent).toBe('New Post');
     });
   });
 
   describe('Props Forwarding', () => {
     it('should forward savePostHandler to dialog trigger', () => {
+      mockSavePostHandler.mockResolvedValue(undefined);
       renderComponent();
-      expect(screen.getByTestId('add-post-dialog-trigger')).toBeTruthy();
+      screen.getByTestId('save-post-button').click();
+      expect(mockSavePostHandler).toHaveBeenCalledTimes(1);
     });
 
     it('should forward inMobileView prop', () => {
@@ -131,18 +123,20 @@ describe('PrimeCommunityAddPostButton', () => {
   });
 
   describe('Save Handler - Missing or Invalid', () => {
-    it('should not throw when savePostHandler is not a function', () => {
+    it('should not call null savePostHandler', () => {
       renderComponent({ savePostHandler: null });
 
-      const saveButton = screen.getByTestId('save-post-button');
-      expect(() => saveButton.click()).not.toThrow();
+      screen.getByTestId('save-post-button').click();
+
+      expect(mockSavePostHandler).not.toHaveBeenCalled();
     });
 
-    it('should not throw when savePostHandler is undefined', () => {
+    it('should not call undefined savePostHandler', () => {
       renderComponent({ savePostHandler: undefined });
 
-      const saveButton = screen.getByTestId('save-post-button');
-      expect(() => saveButton.click()).not.toThrow();
+      screen.getByTestId('save-post-button').click();
+
+      expect(mockSavePostHandler).not.toHaveBeenCalled();
     });
 
     it('should not call non-function savePostHandler', () => {
@@ -152,8 +146,8 @@ describe('PrimeCommunityAddPostButton', () => {
       const saveButton = screen.getByTestId('save-post-button');
       saveButton.click();
 
-      // No error should occur
-      expect(screen.getByTestId('add-post-dialog-trigger')).toBeTruthy();
+      // The non-function handler must never be invoked
+      expect(mockSavePostHandler).not.toHaveBeenCalled();
     });
   });
 
@@ -213,14 +207,14 @@ describe('PrimeCommunityAddPostButton', () => {
 
     it('should handle undefined inMobileView', () => {
       renderComponent({ inMobileView: undefined });
-      expect(screen.getByTestId('add-post-dialog-trigger')).toBeTruthy();
+      expect(screen.getByTestId('mobile-view').textContent).toBe('desktop');
     });
   });
 
   describe('Internationalization', () => {
     it('should use translated button label', () => {
       renderComponent();
-      expect(screen.getByText('New Post')).toBeTruthy();
+      expect(screen.getByTestId('trigger-button').textContent).toBe('New Post');
     });
 
     it('should handle different locales', () => {
@@ -234,7 +228,7 @@ describe('PrimeCommunityAddPostButton', () => {
         </IntlProvider>
       );
 
-      expect(screen.getByText('Nuevo Post')).toBeTruthy();
+      expect(screen.getByTestId('trigger-button').textContent).toBe('Nuevo Post');
     });
 
     it('should fallback to default message if translation missing', () => {
@@ -244,8 +238,8 @@ describe('PrimeCommunityAddPostButton', () => {
         </IntlProvider>
       );
 
-      // The component should still render even with missing translations
-      expect(screen.getByTestId('add-post-dialog-trigger')).toBeTruthy();
+      // Component renders with the hard-coded defaultMessage 'New Post'
+      expect(screen.getByTestId('trigger-button').textContent).toBe('New Post');
     });
   });
 
@@ -269,7 +263,7 @@ describe('PrimeCommunityAddPostButton', () => {
         </IntlProvider>
       );
 
-      expect(screen.getByTestId('add-post-dialog-trigger')).toBeTruthy();
+      expect(screen.getByTestId('trigger-button').textContent).toBe('New Post');
     });
 
     it('should handle multiple save attempts', async () => {
@@ -302,7 +296,7 @@ describe('PrimeCommunityAddPostButton', () => {
   describe('Component Integration', () => {
     it('should render nested dialog trigger component', () => {
       renderComponent();
-      expect(screen.getByTestId('add-post-dialog-trigger')).toBeTruthy();
+      expect(screen.getByTestId('trigger-button').textContent).toBe('New Post');
     });
 
     it('should pass buttonLabel to child component', () => {

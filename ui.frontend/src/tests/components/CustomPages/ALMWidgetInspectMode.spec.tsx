@@ -50,9 +50,10 @@ describe('ALMWidgetInspectMode Component', () => {
   describe('Basic Rendering', () => {
     it('should render without errors', () => {
       const widget = { widgetRef: WidgetType.CATEGORY };
-      expect(() =>
-        render(<ALMWidgetInspectMode widget={widget} widgetWidth={500} widgetHeight={300} />)
-      ).not.toThrow();
+      const { container } = render(
+        <ALMWidgetInspectMode widget={widget} widgetWidth={500} widgetHeight={300} />
+      );
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should render tooltip div', () => {
@@ -60,7 +61,7 @@ describe('ALMWidgetInspectMode Component', () => {
       const { container } = render(
         <ALMWidgetInspectMode widget={widget} widgetWidth={500} widgetHeight={300} />
       );
-      expect(container.querySelector('.tooltip')).toBeTruthy();
+      expect(container.querySelector('.tooltip')?.className).toBe('tooltip');
     });
 
     it('should render widgetOverlay div', () => {
@@ -68,7 +69,7 @@ describe('ALMWidgetInspectMode Component', () => {
       const { container } = render(
         <ALMWidgetInspectMode widget={widget} widgetWidth={500} widgetHeight={300} />
       );
-      expect(container.querySelector('.widgetOverlay')).toBeTruthy();
+      expect(container.querySelector('.widgetOverlay')?.className).toBe('widgetOverlay');
     });
 
     it('should render widget type span', () => {
@@ -76,7 +77,7 @@ describe('ALMWidgetInspectMode Component', () => {
       const { container } = render(
         <ALMWidgetInspectMode widget={widget} widgetWidth={500} widgetHeight={300} />
       );
-      expect(container.querySelector('.widgetType')).toBeTruthy();
+      expect(container.querySelector('.widgetType')?.className).toBe('widgetType');
     });
 
     it('should render two dimension spans', () => {
@@ -224,8 +225,9 @@ describe('ALMWidgetInspectMode Component', () => {
         <ALMWidgetInspectMode widget={widget} widgetWidth={500} widgetHeight={300} />
       );
       const typeSpan = container.querySelector('.widgetType');
-      // Should render empty or undefined text
-      expect(typeSpan).toBeTruthy();
+      // Unknown widgetRef has no mapping, so textContent should be empty
+      expect(typeSpan).toBeInTheDocument();
+      expect(typeSpan?.textContent).toBe('');
     });
   });
 
@@ -417,7 +419,7 @@ describe('ALMWidgetInspectMode Component', () => {
       const { container } = render(
         <ALMWidgetInspectMode widget={widget} widgetWidth={500} widgetHeight={300} />
       );
-      expect(container.querySelector('.tooltip')).toBeTruthy();
+      expect(container.querySelector('.tooltip')?.className).toBe('tooltip');
     });
 
     it('should apply widgetType class to type span', () => {
@@ -425,7 +427,7 @@ describe('ALMWidgetInspectMode Component', () => {
       const { container } = render(
         <ALMWidgetInspectMode widget={widget} widgetWidth={500} widgetHeight={300} />
       );
-      expect(container.querySelector('.widgetType')).toBeTruthy();
+      expect(container.querySelector('.widgetType')?.className).toBe('widgetType');
     });
 
     it('should apply widgetDimensions class to dimension spans', () => {
@@ -451,7 +453,7 @@ describe('ALMWidgetInspectMode Component', () => {
       const { container } = render(
         <ALMWidgetInspectMode widget={widget} widgetWidth={500} widgetHeight={300} />
       );
-      expect(container.querySelector('.widgetOverlay')).toBeTruthy();
+      expect(container.querySelector('.widgetOverlay')?.className).toBe('widgetOverlay');
     });
   });
 
@@ -470,9 +472,9 @@ describe('ALMWidgetInspectMode Component', () => {
       const tooltip = outerDiv?.querySelector('.tooltip');
       const overlay = outerDiv?.querySelector('.widgetOverlay');
 
-      expect(outerDiv).toBeTruthy();
-      expect(tooltip).toBeTruthy();
-      expect(overlay).toBeTruthy();
+      expect(outerDiv?.tagName).toBe('DIV');
+      expect(tooltip?.className).toBe('tooltip');
+      expect(overlay?.className).toBe('widgetOverlay');
     });
 
     it('should render widget type before dimensions', () => {
@@ -552,16 +554,18 @@ describe('ALMWidgetInspectMode Component', () => {
 
     it('should handle widget with empty widgetRef', () => {
       const widget = { widgetRef: '' };
-      expect(() =>
-        render(<ALMWidgetInspectMode widget={widget} widgetWidth={500} widgetHeight={300} />)
-      ).not.toThrow();
+      const { container } = render(
+        <ALMWidgetInspectMode widget={widget} widgetWidth={500} widgetHeight={300} />
+      );
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle widget with null widgetRef', () => {
       const widget = { widgetRef: null };
-      expect(() =>
-        render(<ALMWidgetInspectMode widget={widget} widgetWidth={500} widgetHeight={300} />)
-      ).not.toThrow();
+      const { container } = render(
+        <ALMWidgetInspectMode widget={widget} widgetWidth={500} widgetHeight={300} />
+      );
+      expect(container.firstChild).not.toBeNull();
     });
   });
 });

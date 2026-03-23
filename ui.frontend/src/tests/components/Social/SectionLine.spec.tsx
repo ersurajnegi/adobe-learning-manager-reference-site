@@ -59,8 +59,8 @@ describe('SectionLine', () => {
 
     it('should render title', () => {
       render(<SectionLine title="My Section Title" />);
-      
-      expect(screen.getByText('My Section Title')).toBeTruthy();
+
+      expect(screen.getByText('My Section Title')).toHaveTextContent('My Section Title');
     });
 
     it('should render title with tabIndex for accessibility', () => {
@@ -72,17 +72,17 @@ describe('SectionLine', () => {
 
     it('should render section grid container', () => {
       const { container } = render(<SectionLine title="Title" />);
-      
+
       const gridContainer = container.querySelector('.sectionGridContainer');
-      expect(gridContainer).toBeTruthy();
+      expect(gridContainer).toHaveTextContent('Title');
     });
   });
 
   describe('Thumbnail Rendering - FAVOURITES Type', () => {
     it('should render Archive icon for FAVOURITES type', () => {
       render(<SectionLine title="Favorite" type="favs" />);
-      
-      expect(screen.getByTestId('archive-icon')).toBeTruthy();
+
+      expect(screen.getByTestId('archive-icon')).toHaveAttribute('data-testid', 'archive-icon');
     });
 
     it('should apply sectionImage class to Archive icon container', () => {
@@ -108,8 +108,8 @@ describe('SectionLine', () => {
   describe('Thumbnail Rendering - SKILLS Type', () => {
     it('should render Send icon for SKILLS type', () => {
       render(<SectionLine title="Skill" type="skills" />);
-      
-      expect(screen.getByTestId('send-icon')).toBeTruthy();
+
+      expect(screen.getByTestId('send-icon')).toHaveAttribute('data-testid', 'send-icon');
     });
 
     it('should apply sectionImage class to Send icon container', () => {
@@ -173,15 +173,15 @@ describe('SectionLine', () => {
 
     it('should apply sectionImageContainer class to image container', () => {
       const { container } = render(
-        <SectionLine 
-          title="User" 
-          type="leaderboard" 
-          src="https://example.com/image.jpg" 
+        <SectionLine
+          title="User"
+          type="leaderboard"
+          src="https://example.com/image.jpg"
         />
       );
-      
+
       const imgContainer = container.querySelector('.sectionImageContainer');
-      expect(imgContainer).toBeTruthy();
+      expect(imgContainer?.querySelector('img')?.getAttribute('src')).toBe('https://example.com/image.jpg');
     });
 
     it('should render image alt text', () => {
@@ -351,8 +351,8 @@ describe('SectionLine', () => {
     it('should handle title with special characters', () => {
       const specialTitle = 'Board\'s & <Special> "Name"';
       render(<SectionLine title={specialTitle} type="favs" />);
-      
-      expect(screen.getByText(specialTitle)).toBeTruthy();
+
+      expect(screen.getByText(specialTitle)).toHaveTextContent(specialTitle);
     });
 
     it('should handle very large count', () => {
@@ -404,23 +404,23 @@ describe('SectionLine', () => {
   describe('CSS Classes', () => {
     it('should apply sectionGridContainer class to root', () => {
       const { container } = render(<SectionLine title="Title" />);
-      
-      expect(container.querySelector('.sectionGridContainer')).toBeTruthy();
+
+      expect(container.querySelector('.sectionGridContainer')).toHaveTextContent('Title');
     });
 
     it('should apply subTitle class to title element', () => {
       const { container } = render(<SectionLine title="Title" />);
-      
+
       const titleElement = container.querySelector('.subTitle');
-      expect(titleElement).toBeTruthy();
+      expect(titleElement).toHaveTextContent('Title');
     });
 
     it('should apply metaData class to metadata container', () => {
       const { container } = render(
         <SectionLine title="Title" type="skills" count={5} />
       );
-      
-      expect(container.querySelector('.metaData')).toBeTruthy();
+
+      expect(container.querySelector('.metaData')).toHaveTextContent('5');
     });
   });
 });

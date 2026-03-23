@@ -71,7 +71,7 @@ describe('ALMLayout Component', () => {
       ];
 
       const { container } = render(<ALMLayout layout={layout as any} />);
-      expect(container.querySelector('section')).toBeTruthy();
+      expect(container.querySelector('section.almLayoutContainer')).not.toBeNull();
     });
 
     it('should return null for empty layout', () => {
@@ -99,7 +99,7 @@ describe('ALMLayout Component', () => {
       ];
 
       const { container } = render(<ALMLayout layout={layout as any} />);
-      expect(container.querySelector('#row-0')).toBeTruthy();
+      expect(container.querySelector('#row-0')).not.toBeNull();
     });
 
   });
@@ -354,14 +354,15 @@ describe('ALMLayout Component', () => {
         },
       ];
 
-      expect(() => render(<ALMLayout layout={layout as any} />)).not.toThrow();
+      const { container } = render(<ALMLayout layout={layout as any} />);
+      expect(container.querySelector('section.almLayoutContainer')).not.toBeNull();
     });
 
     it('should handle empty layout array', () => {
       const layout: any[] = [];
 
       const { container } = render(<ALMLayout layout={layout as any} />);
-      expect(container.querySelector('section')).toBeTruthy();
+      expect(container.querySelector('section.almLayoutContainer')).not.toBeNull();
     });
 
     it('should handle column without widgetId or rows', () => {
@@ -372,7 +373,8 @@ describe('ALMLayout Component', () => {
         },
       ];
 
-      expect(() => render(<ALMLayout layout={layout as any} />)).not.toThrow();
+      const { container } = render(<ALMLayout layout={layout as any} />);
+      expect(container.querySelector('.almLayoutColumn')).not.toBeNull();
     });
 
     it('should handle missing colSpan', () => {
@@ -386,7 +388,7 @@ describe('ALMLayout Component', () => {
       const { container } = render(<ALMLayout layout={layout as any} />);
       const column = container.querySelector('.almLayoutColumn');
       // Missing colSpan becomes "almLayoutColumnundefined" which is expected behavior
-      expect(column).toBeTruthy();
+      expect(column).not.toBeNull();
     });
   });
 

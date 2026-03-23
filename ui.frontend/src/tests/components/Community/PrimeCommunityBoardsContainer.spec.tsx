@@ -59,19 +59,19 @@ describe('PrimeCommunityBoardsContainer', () => {
   describe('Basic Rendering', () => {
     it('should render the component', () => {
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should render all boards', () => {
       renderComponent();
-      expect(screen.getByTestId('board-board-1')).toBeTruthy();
-      expect(screen.getByTestId('board-board-2')).toBeTruthy();
-      expect(screen.getByTestId('board-board-3')).toBeTruthy();
+      expect(screen.getByTestId('board-board-1')).toHaveAttribute('data-testid', 'board-board-1');
+      expect(screen.getByTestId('board-board-2')).toHaveAttribute('data-testid', 'board-board-2');
+      expect(screen.getByTestId('board-board-3')).toHaveAttribute('data-testid', 'board-board-3');
     });
 
     it('should render load more container', () => {
       renderComponent();
-      expect(screen.getByText('Load more')).toBeTruthy();
+      expect(screen.getByText('Load more')).toHaveTextContent('Load more');
     });
 
     it('should pass showBorder true to boards', () => {
@@ -84,15 +84,15 @@ describe('PrimeCommunityBoardsContainer', () => {
   describe('Boards Rendering', () => {
     it('should render boards with correct content', () => {
       renderComponent();
-      expect(screen.getByText('Board: Board 1')).toBeTruthy();
-      expect(screen.getByText('Board: Board 2')).toBeTruthy();
-      expect(screen.getByText('Board: Board 3')).toBeTruthy();
+      expect(screen.getByText('Board: Board 1')).toHaveTextContent('Board: Board 1');
+      expect(screen.getByText('Board: Board 2')).toHaveTextContent('Board: Board 2');
+      expect(screen.getByText('Board: Board 3')).toHaveTextContent('Board: Board 3');
     });
 
     it('should render single board', () => {
       renderComponent({ boards: [createMockBoard('board-1', 'Solo Board')] });
-      expect(screen.getByTestId('board-board-1')).toBeTruthy();
-      expect(screen.getByText('Board: Solo Board')).toBeTruthy();
+      expect(screen.getByTestId('board-board-1')).toHaveAttribute('data-testid', 'board-board-1');
+      expect(screen.getByText('Board: Solo Board')).toHaveTextContent('Board: Solo Board');
     });
 
     it('should render many boards', () => {
@@ -101,8 +101,8 @@ describe('PrimeCommunityBoardsContainer', () => {
       );
       renderComponent({ boards: manyBoards });
 
-      expect(screen.getByTestId('board-board-0')).toBeTruthy();
-      expect(screen.getByTestId('board-board-9')).toBeTruthy();
+      expect(screen.getByTestId('board-board-0')).toHaveAttribute('data-testid', 'board-board-0');
+      expect(screen.getByTestId('board-board-9')).toHaveAttribute('data-testid', 'board-board-9');
     });
 
     it('should render empty when boards is null', () => {
@@ -122,15 +122,15 @@ describe('PrimeCommunityBoardsContainer', () => {
       ];
       renderComponent({ boards });
 
-      expect(screen.getByTestId('board-unique-1')).toBeTruthy();
-      expect(screen.getByTestId('board-unique-2')).toBeTruthy();
+      expect(screen.getByTestId('board-unique-1')).toHaveAttribute('data-testid', 'board-unique-1');
+      expect(screen.getByTestId('board-unique-2')).toHaveAttribute('data-testid', 'board-unique-2');
     });
   });
 
   describe('Load More Button', () => {
     it('should show load more button when hasMoreItems is true', () => {
       renderComponent({ hasMoreItems: true });
-      expect(screen.getByText('Load more')).toBeTruthy();
+      expect(screen.getByText('Load more')).toHaveTextContent('Load more');
     });
 
     it('should not show load more button when hasMoreItems is false', () => {
@@ -173,7 +173,7 @@ describe('PrimeCommunityBoardsContainer', () => {
 
     it('should be wrapped in Spectrum Provider', () => {
       renderComponent();
-      expect(screen.getByTestId('spectrum-provider')).toBeTruthy();
+      expect(screen.getByTestId('spectrum-provider')).toHaveAttribute('data-testid', 'spectrum-provider');
     });
   });
 
@@ -181,7 +181,8 @@ describe('PrimeCommunityBoardsContainer', () => {
     it('should have load-more-boards id', () => {
       const { container } = renderComponent();
       const loadMoreContainer = container.querySelector('#load-more-boards');
-      expect(loadMoreContainer).toBeTruthy();
+      expect(loadMoreContainer).not.toBeNull();
+      expect(loadMoreContainer?.id).toBe('load-more-boards');
     });
 
     it('should render empty string when no more items', () => {
@@ -194,14 +195,15 @@ describe('PrimeCommunityBoardsContainer', () => {
       const { container } = renderComponent({ hasMoreItems: true });
       const loadMoreContainer = container.querySelector('#load-more-boards');
       const button = loadMoreContainer?.querySelector('button');
-      expect(button).toBeTruthy();
+      expect(button).not.toBeNull();
+      expect(button?.tagName).toBe('BUTTON');
     });
   });
 
   describe('Internationalization', () => {
     it('should display translated "Load more" text', () => {
       renderComponent();
-      expect(screen.getByText('Load more')).toBeTruthy();
+      expect(screen.getByText('Load more')).toHaveTextContent('Load more');
     });
 
     it('should handle different locales', () => {
@@ -215,7 +217,7 @@ describe('PrimeCommunityBoardsContainer', () => {
         </IntlProvider>
       );
 
-      expect(screen.getByText('Charger plus')).toBeTruthy();
+      expect(screen.getByText('Charger plus')).toHaveTextContent('Charger plus');
     });
 
     it('should use default message if translation missing', () => {
@@ -225,7 +227,7 @@ describe('PrimeCommunityBoardsContainer', () => {
         </IntlProvider>
       );
 
-      expect(screen.getByText('Load more')).toBeTruthy();
+      expect(screen.getByText('Load more')).toHaveTextContent('Load more');
     });
   });
 
@@ -233,26 +235,22 @@ describe('PrimeCommunityBoardsContainer', () => {
     it('should handle loadMoreBoards being undefined', () => {
       renderComponent({ loadMoreBoards: undefined });
       const button = screen.getByText('Load more');
-      expect(() => fireEvent.click(button)).not.toThrow();
+
+      fireEvent.click(button);
+
+      expect(mockLoadMoreBoards).not.toHaveBeenCalled();
     });
 
     it('should handle loadMoreBoards being null', () => {
       renderComponent({ loadMoreBoards: null as any });
       const button = screen.getByText('Load more');
-      expect(() => fireEvent.click(button)).not.toThrow();
+
+      fireEvent.click(button);
+
+      expect(mockLoadMoreBoards).not.toHaveBeenCalled();
     });
 
     it('should render with minimal props', () => {
-      render(
-        <IntlProvider locale="en" messages={{ 'alm.community.loadMore': 'Load more' }}>
-          <PrimeCommunityBoardsContainer
-            boards={null}
-            loadMoreBoards={jest.fn()}
-            hasMoreItems={false}
-          />
-        </IntlProvider>
-      );
-
       const { container } = render(
         <IntlProvider locale="en" messages={{ 'alm.community.loadMore': 'Load more' }}>
           <PrimeCommunityBoardsContainer
@@ -262,7 +260,8 @@ describe('PrimeCommunityBoardsContainer', () => {
           />
         </IntlProvider>
       );
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
+      expect(container.querySelector('#load-more-boards')).not.toBeNull();
     });
   });
 
@@ -275,30 +274,30 @@ describe('PrimeCommunityBoardsContainer', () => {
 
       // React will warn about duplicate keys but shouldn't crash
       const { container } = renderComponent({ boards: duplicateBoards });
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle very long board names', () => {
       const longNameBoard = createMockBoard('board-1', 'A'.repeat(500));
       renderComponent({ boards: [longNameBoard] });
-      expect(screen.getByText(`Board: ${'A'.repeat(500)}`)).toBeTruthy();
+      expect(screen.getByText(`Board: ${'A'.repeat(500)}`)).toHaveTextContent(`Board: ${'A'.repeat(500)}`);
     });
 
     it('should handle special characters in board names', () => {
       const specialBoard = createMockBoard('board-1', 'Board & <Test> "with" \'quotes\'');
       renderComponent({ boards: [specialBoard] });
-      expect(screen.getByText('Board: Board & <Test> "with" \'quotes\'')).toBeTruthy();
+      expect(screen.getByText('Board: Board & <Test> "with" \'quotes\'')).toHaveTextContent('Board: Board & <Test> "with" \'quotes\'');
     });
 
     it('should handle empty board ID', () => {
       const emptyIdBoard = createMockBoard('', 'Empty ID Board');
       renderComponent({ boards: [emptyIdBoard] });
-      expect(screen.getByTestId('board-')).toBeTruthy();
+      expect(screen.getByTestId('board-')).toHaveAttribute('data-testid', 'board-');
     });
 
     it('should handle hasMoreItems with no boards', () => {
       renderComponent({ boards: [], hasMoreItems: true });
-      expect(screen.getByText('Load more')).toBeTruthy();
+      expect(screen.getByText('Load more')).toHaveTextContent('Load more');
     });
 
     it('should handle hasMoreItems false with many boards', () => {
@@ -327,12 +326,12 @@ describe('PrimeCommunityBoardsContainer', () => {
       );
 
       expect(screen.getAllByTestId(/board-/).length).toBe(1);
-      expect(screen.getByText('Board: New Board')).toBeTruthy();
+      expect(screen.getByText('Board: New Board')).toHaveTextContent('Board: New Board');
     });
 
     it('should update when hasMoreItems changes', () => {
       const { rerender } = renderComponent({ hasMoreItems: true });
-      expect(screen.getByText('Load more')).toBeTruthy();
+      expect(screen.getByText('Load more')).toHaveTextContent('Load more');
 
       rerender(
         <IntlProvider locale="en" messages={{ 'alm.community.loadMore': 'Load more' }}>

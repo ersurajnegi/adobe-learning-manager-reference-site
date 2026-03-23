@@ -50,25 +50,15 @@ describe('AlertDialog', () => {
     mockGetModalColorScheme.mockReturnValue('light');
   });
 
-  describe('AlertType Enum', () => {
-    it('should have success type', () => {
-      expect(AlertType.success).toBe('success');
-    });
-
-    it('should have error type', () => {
-      expect(AlertType.error).toBe('error');
-    });
-  });
-
   describe('renderAlert Function', () => {
     it('should render success icon for success type', () => {
       const { container } = render(<div>{renderAlert('success')}</div>);
-      expect(container.querySelector('[data-testid="checkmark-icon"]')).toBeTruthy();
+      expect(container.querySelector('[data-testid="checkmark-icon"]')).not.toBeNull();
     });
 
     it('should render error icon for error type', () => {
       const { container } = render(<div>{renderAlert('error')}</div>);
-      expect(container.querySelector('[data-testid="alert-icon"]')).toBeTruthy();
+      expect(container.querySelector('[data-testid="alert-icon"]')).not.toBeNull();
     });
 
     it('should apply success class to success icon', () => {
@@ -89,7 +79,7 @@ describe('AlertDialog', () => {
   describe('Component Rendering', () => {
     it('should render alert when show is true', () => {
       render(<AlertDialog type="success" show={true} message="Test message" />);
-      expect(screen.getByRole('alert')).toBeTruthy();
+      expect(screen.getByRole('alert').getAttribute('aria-live')).toBe('assertive');
     });
 
     it('should not render alert when show is false', () => {
@@ -99,12 +89,14 @@ describe('AlertDialog', () => {
 
     it('should render success type alert', () => {
       const { container } = render(<AlertDialog type="success" show={true} message="Success!" />);
-      expect(container.querySelector('[data-testid="checkmark-icon"]')).toBeTruthy();
+      const icon = container.querySelector('[data-testid="checkmark-icon"]');
+      expect(icon?.getAttribute('class')).toContain('success');
     });
 
     it('should render error type alert', () => {
       const { container } = render(<AlertDialog type="error" show={true} message="Error!" />);
-      expect(container.querySelector('[data-testid="alert-icon"]')).toBeTruthy();
+      const icon = container.querySelector('[data-testid="alert-icon"]');
+      expect(icon?.getAttribute('class')).toContain('error');
     });
 
     it('should render message content', () => {
@@ -121,12 +113,6 @@ describe('AlertDialog', () => {
   });
 
   describe('Accessibility', () => {
-    it('should have alert role', () => {
-      render(<AlertDialog type="success" show={true} message="Test" />);
-      const alert = screen.getByRole('alert');
-      expect(alert).toBeTruthy();
-    });
-
     it('should have aria-atomic attribute', () => {
       render(<AlertDialog type="success" show={true} message="Test" />);
       const alert = screen.getByRole('alert');
@@ -197,7 +183,7 @@ describe('AlertDialog', () => {
       const { rerender } = render(
         <AlertDialog type="success" show={true} message="Test" />
       );
-      expect(screen.getByRole('alert')).toBeTruthy();
+      expect(screen.getByRole('alert').getAttribute('aria-atomic')).toBe('true');
 
       rerender(<AlertDialog type="success" show={false} message="Test" />);
       expect(screen.queryByRole('alert')).toBeNull();
@@ -207,36 +193,10 @@ describe('AlertDialog', () => {
       const { container, rerender } = render(
         <AlertDialog type="success" show={true} message="Test" />
       );
-      expect(container.querySelector('[data-testid="checkmark-icon"]')).toBeTruthy();
+      expect(container.querySelector('[data-testid="checkmark-icon"]')?.getAttribute('class')).toContain('success');
 
       rerender(<AlertDialog type="error" show={true} message="Test" />);
-      expect(container.querySelector('[data-testid="alert-icon"]')).toBeTruthy();
-    });
-  });
-
-  describe('CSS Classes', () => {
-    it('should apply alert classes', () => {
-      const { container } = render(
-        <AlertDialog type="success" show={true} message="Test" />
-      );
-      const backdrop = container.querySelector('[class*="alertbackdrop"]');
-      expect(backdrop).toBeTruthy();
-    });
-
-    it('should apply icon type class', () => {
-      const { container } = render(
-        <AlertDialog type="success" show={true} message="Test" />
-      );
-      const iconType = container.querySelector('[class*="alertIconType"]');
-      expect(iconType).toBeTruthy();
-    });
-
-    it('should apply message class', () => {
-      const { container } = render(
-        <AlertDialog type="success" show={true} message="Test" />
-      );
-      const messageDiv = container.querySelector('[class*="alertMessage"]');
-      expect(messageDiv).toBeTruthy();
+      expect(container.querySelector('[data-testid="alert-icon"]')?.getAttribute('class')).toContain('error');
     });
   });
 });

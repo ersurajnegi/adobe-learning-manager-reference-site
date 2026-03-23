@@ -64,20 +64,18 @@ describe('ALMPopup', () => {
       expect(popup).toBeNull();
     });
 
-    it('should render when isOpen is true', () => {
+    it('should render children text when isOpen is true', () => {
       renderWithProviders(<ALMPopup {...defaultProps} isOpen={true} />);
-
-      const popup = screen.getByText('Popup Content');
-      expect(popup).toBeTruthy();
+      expect(screen.getByText('Popup Content')).toHaveTextContent('Popup Content');
     });
 
-    it('should render with correct id', () => {
+    it('should render with correct id attribute', () => {
       const { container } = renderWithProviders(
         <ALMPopup {...defaultProps} id="custom-id" isOpen={true} />
       );
-
       const popup = container.querySelector('#custom-id');
-      expect(popup).toBeTruthy();
+      expect(popup).not.toBeNull();
+      expect(popup!.id).toBe('custom-id');
     });
 
     it('should render children correctly', () => {
@@ -87,16 +85,15 @@ describe('ALMPopup', () => {
           <div>Child 2</div>
         </ALMPopup>
       );
-
-      expect(screen.getByText('Child 1')).toBeTruthy();
-      expect(screen.getByText('Child 2')).toBeTruthy();
+      expect(screen.getByText('Child 1')).toHaveTextContent('Child 1');
+      expect(screen.getByText('Child 2')).toHaveTextContent('Child 2');
     });
 
     it('should apply base almPopup class', () => {
       const { container } = renderWithProviders(<ALMPopup {...defaultProps} isOpen={true} />);
-
-      const popup = container.querySelector('.almPopup');
-      expect(popup).toBeTruthy();
+      const popup = container.querySelector('#test-popup');
+      expect(popup).not.toBeNull();
+      expect(popup!.className).toContain('almPopup');
     });
   });
 
@@ -105,106 +102,106 @@ describe('ALMPopup', () => {
       const { container } = renderWithProviders(
         <ALMPopup {...defaultProps} direction="top" isOpen={true} />
       );
-
-      const popup = container.querySelector('.almPopupTop');
-      expect(popup).toBeTruthy();
+      const popup = container.querySelector('#test-popup');
+      expect(popup).not.toBeNull();
+      expect(popup!.className).toContain('almPopupTop');
     });
 
     it('should apply bottom direction class', () => {
       const { container } = renderWithProviders(
         <ALMPopup {...defaultProps} direction="bottom" isOpen={true} />
       );
-
-      const popup = container.querySelector('.almPopupBottom');
-      expect(popup).toBeTruthy();
+      const popup = container.querySelector('#test-popup');
+      expect(popup).not.toBeNull();
+      expect(popup!.className).toContain('almPopupBottom');
     });
 
     it('should apply left direction class', () => {
       const { container } = renderWithProviders(
         <ALMPopup {...defaultProps} direction="left" isOpen={true} />
       );
-
-      const popup = container.querySelector('.almPopupLeft');
-      expect(popup).toBeTruthy();
+      const popup = container.querySelector('#test-popup');
+      expect(popup).not.toBeNull();
+      expect(popup!.className).toContain('almPopupLeft');
     });
 
     it('should apply right direction class', () => {
       const { container } = renderWithProviders(
         <ALMPopup {...defaultProps} direction="right" isOpen={true} />
       );
-
-      const popup = container.querySelector('.almPopupRight');
-      expect(popup).toBeTruthy();
+      const popup = container.querySelector('#test-popup');
+      expect(popup).not.toBeNull();
+      expect(popup!.className).toContain('almPopupRight');
     });
 
     it('should apply center direction class', () => {
       const { container } = renderWithProviders(
         <ALMPopup {...defaultProps} direction="center" isOpen={true} />
       );
-
-      const popup = container.querySelector('.almPopupCenter');
-      expect(popup).toBeTruthy();
+      const popup = container.querySelector('#test-popup');
+      expect(popup).not.toBeNull();
+      expect(popup!.className).toContain('almPopupCenter');
     });
 
-    it('should use default direction when not specified', () => {
+    it('should contain almPopup base class when no direction specified', () => {
       const { container } = renderWithProviders(<ALMPopup {...defaultProps} isOpen={true} />);
-
-      const popup = container.querySelector('.almPopup');
-      expect(popup).toBeTruthy();
+      const popup = container.querySelector('#test-popup');
+      expect(popup).not.toBeNull();
+      expect(popup!.className).toContain('almPopup');
     });
   });
 
   describe('Border Radius Prop', () => {
-    it('should apply all border radius by default', () => {
+    it('should apply all border radius class by default', () => {
       const { container } = renderWithProviders(<ALMPopup {...defaultProps} isOpen={true} />);
-
-      const popup = container.querySelector('.almPopupBorderRadiusAll');
-      expect(popup).toBeTruthy();
+      const popup = container.querySelector('#test-popup');
+      expect(popup).not.toBeNull();
+      expect(popup!.className).toContain('almPopupBorderRadiusAll');
     });
 
-    it('should apply top border radius', () => {
+    it('should apply top border radius class', () => {
       const { container } = renderWithProviders(
         <ALMPopup {...defaultProps} borderRadius="top" isOpen={true} />
       );
-
-      const popup = container.querySelector('.almPopupBorderRadiusTop');
-      expect(popup).toBeTruthy();
+      const popup = container.querySelector('#test-popup');
+      expect(popup).not.toBeNull();
+      expect(popup!.className).toContain('almPopupBorderRadiusTop');
     });
 
-    it('should apply bottom border radius', () => {
+    it('should apply bottom border radius class', () => {
       const { container } = renderWithProviders(
         <ALMPopup {...defaultProps} borderRadius="bottom" isOpen={true} />
       );
-
-      const popup = container.querySelector('.almPopupBorderRadiusBottom');
-      expect(popup).toBeTruthy();
+      const popup = container.querySelector('#test-popup');
+      expect(popup).not.toBeNull();
+      expect(popup!.className).toContain('almPopupBorderRadiusBottom');
     });
 
-    it('should apply left border radius', () => {
+    it('should apply left border radius class', () => {
       const { container } = renderWithProviders(
         <ALMPopup {...defaultProps} borderRadius="left" isOpen={true} />
       );
-
-      const popup = container.querySelector('.almPopupBorderRadiusLeft');
-      expect(popup).toBeTruthy();
+      const popup = container.querySelector('#test-popup');
+      expect(popup).not.toBeNull();
+      expect(popup!.className).toContain('almPopupBorderRadiusLeft');
     });
 
-    it('should apply right border radius', () => {
+    it('should apply right border radius class', () => {
       const { container } = renderWithProviders(
         <ALMPopup {...defaultProps} borderRadius="right" isOpen={true} />
       );
-
-      const popup = container.querySelector('.almPopupBorderRadiusRight');
-      expect(popup).toBeTruthy();
+      const popup = container.querySelector('#test-popup');
+      expect(popup).not.toBeNull();
+      expect(popup!.className).toContain('almPopupBorderRadiusRight');
     });
 
-    it('should apply all border radius explicitly', () => {
+    it('should apply all border radius class when explicitly set to all', () => {
       const { container } = renderWithProviders(
         <ALMPopup {...defaultProps} borderRadius="all" isOpen={true} />
       );
-
-      const popup = container.querySelector('.almPopupBorderRadiusAll');
-      expect(popup).toBeTruthy();
+      const popup = container.querySelector('#test-popup');
+      expect(popup).not.toBeNull();
+      expect(popup!.className).toContain('almPopupBorderRadiusAll');
     });
   });
 
@@ -247,22 +244,21 @@ describe('ALMPopup', () => {
       expect(onClose).not.toHaveBeenCalled();
     });
 
-    it('should remove event listener on unmount', () => {
+    it('should not call onClose after unmount', () => {
       const onClose = jest.fn();
 
       const { unmount } = renderWithProviders(
         <ALMPopup {...defaultProps} isOpen={true} onClose={onClose} closeOnClickOutside={true} />
       );
 
-      // Component should unmount without errors
-      expect(() => unmount()).not.toThrow();
+      unmount();
 
       // After unmount, clicking outside should not call onClose
       fireEvent.mouseDown(document.body);
       expect(onClose).not.toHaveBeenCalled();
     });
 
-    it('should not add event listener when not open', () => {
+    it('should not add mousedown event listener when not open', () => {
       const addEventListenerSpy = jest.spyOn(document, 'addEventListener');
 
       renderWithProviders(<ALMPopup {...defaultProps} isOpen={false} closeOnClickOutside={true} />);
@@ -285,11 +281,9 @@ describe('ALMPopup', () => {
       );
     };
 
-    it('should position popup relative to trigger', () => {
+    it('should render popup content when trigger ref is provided', () => {
       renderWithProviders(<TestComponent />);
-
-      const popup = screen.getByText('Popup Content');
-      expect(popup).toBeTruthy();
+      expect(screen.getByText('Popup Content')).toHaveTextContent('Popup Content');
     });
 
     it('should not call onClose when clicking on trigger', () => {
@@ -319,36 +313,36 @@ describe('ALMPopup', () => {
       fireEvent.mouseDown(trigger);
 
       // onClose should not be called when clicking trigger
-      expect(trigger).toBeTruthy();
+      expect(trigger.getAttribute('data-testid')).toBe('trigger');
     });
   });
 
   describe('Position Prop', () => {
-    it('should handle left position', () => {
+    it('should render popup with id when position is left', () => {
       const { container } = renderWithProviders(
         <ALMPopup {...defaultProps} position="left" isOpen={true} />
       );
-
       const popup = container.querySelector('#test-popup');
-      expect(popup).toBeTruthy();
+      expect(popup).not.toBeNull();
+      expect(popup!.id).toBe('test-popup');
     });
 
-    it('should handle right position', () => {
+    it('should render popup with id when position is right', () => {
       const { container } = renderWithProviders(
         <ALMPopup {...defaultProps} position="right" isOpen={true} />
       );
-
       const popup = container.querySelector('#test-popup');
-      expect(popup).toBeTruthy();
+      expect(popup).not.toBeNull();
+      expect(popup!.id).toBe('test-popup');
     });
 
-    it('should handle center position', () => {
+    it('should render popup with id when position is center', () => {
       const { container } = renderWithProviders(
         <ALMPopup {...defaultProps} position="center" isOpen={true} />
       );
-
       const popup = container.querySelector('#test-popup');
-      expect(popup).toBeTruthy();
+      expect(popup).not.toBeNull();
+      expect(popup!.id).toBe('test-popup');
     });
   });
 
@@ -366,12 +360,11 @@ describe('ALMPopup', () => {
         </SpectrumProvider>
       );
 
-      expect(screen.getByText('Popup Content')).toBeTruthy();
+      expect(screen.getByText('Popup Content')).toHaveTextContent('Popup Content');
     });
 
     it('should return null when closed', () => {
       const { container } = renderWithProviders(<ALMPopup {...defaultProps} isOpen={false} />);
-
       const popup = container.querySelector('#test-popup');
       expect(popup).toBeNull();
     });
@@ -402,14 +395,14 @@ describe('ALMPopup', () => {
   });
 
   describe('Edge Cases', () => {
-    it('should handle missing onClose gracefully', () => {
+    it('should not throw when clicking outside without onClose handler', () => {
       renderWithProviders(<ALMPopup {...defaultProps} isOpen={true} closeOnClickOutside={true} />);
-
-      // Should not throw when clicking outside without onClose
       expect(() => fireEvent.mouseDown(document.body)).not.toThrow();
+      // Popup content still present after outside click without onClose
+      expect(screen.getByText('Popup Content')).toHaveTextContent('Popup Content');
     });
 
-    it('should handle multiple popups simultaneously', () => {
+    it('should render two popup contents when multiple popups are open', () => {
       renderWithProviders(
         <>
           <ALMPopup id="popup1" isOpen={true}>
@@ -421,11 +414,11 @@ describe('ALMPopup', () => {
         </>
       );
 
-      expect(screen.getByText('Popup 1')).toBeTruthy();
-      expect(screen.getByText('Popup 2')).toBeTruthy();
+      expect(screen.getByText('Popup 1')).toHaveTextContent('Popup 1');
+      expect(screen.getByText('Popup 2')).toHaveTextContent('Popup 2');
     });
 
-    it('should handle complex children structures', () => {
+    it('should render complex children structures', () => {
       renderWithProviders(
         <ALMPopup {...defaultProps} isOpen={true}>
           <div>
@@ -436,29 +429,30 @@ describe('ALMPopup', () => {
         </ALMPopup>
       );
 
-      expect(screen.getByText('Title')).toBeTruthy();
-      expect(screen.getByText('Description')).toBeTruthy();
-      expect(screen.getByText('Action')).toBeTruthy();
+      expect(screen.getByText('Title')).toHaveTextContent('Title');
+      expect(screen.getByText('Description')).toHaveTextContent('Description');
+      expect(screen.getByText('Action')).toHaveTextContent('Action');
     });
 
-    it('should handle empty children', () => {
+    it('should render popup div with correct id when children are empty fragment', () => {
       const { container } = renderWithProviders(
         <ALMPopup {...defaultProps} isOpen={true}>
           <></>
         </ALMPopup>
       );
-
       const popup = container.querySelector('#test-popup');
-      expect(popup).toBeTruthy();
+      expect(popup).not.toBeNull();
+      expect(popup!.id).toBe('test-popup');
     });
 
-    it('should handle unmount when open', () => {
+    it('should unmount cleanly and remove popup content', () => {
       const { unmount } = renderWithProviders(<ALMPopup {...defaultProps} isOpen={true} />);
-
-      expect(() => unmount()).not.toThrow();
+      expect(screen.getByText('Popup Content')).toHaveTextContent('Popup Content');
+      unmount();
+      expect(screen.queryByText('Popup Content')).toBeNull();
     });
 
-    it('should handle rapid open/close toggles', () => {
+    it('should not render popup content after rapid open/close toggles ending on closed', () => {
       const { rerender } = renderWithProviders(<ALMPopup {...defaultProps} isOpen={false} />);
 
       const renderOpenState = (isOpen: boolean) => {
@@ -482,40 +476,26 @@ describe('ALMPopup', () => {
   });
 
   describe('Spectrum Integration', () => {
-    it('should render Flex component inside popup', () => {
+    it('should render popup content text inside the popup div', () => {
       const { container } = renderWithProviders(<ALMPopup {...defaultProps} isOpen={true} />);
-
-      // Popup should contain children within its structure
       const popup = container.querySelector('#test-popup');
-      expect(popup).toBeTruthy();
+      expect(popup).not.toBeNull();
       expect(popup?.textContent).toContain('Popup Content');
-    });
-
-    it('should apply column direction to Flex', () => {
-      const { container } = renderWithProviders(<ALMPopup {...defaultProps} isOpen={true} />);
-
-      const popup = container.querySelector('#test-popup');
-      expect(popup).toBeTruthy();
     });
   });
 
   describe('Performance', () => {
     it('should render quickly', () => {
       const startTime = performance.now();
-
       renderWithProviders(<ALMPopup {...defaultProps} isOpen={true} />);
-
       const endTime = performance.now();
-      const renderTime = endTime - startTime;
-
-      expect(renderTime).toBeLessThan(100);
+      expect(endTime - startTime).toBeLessThan(100);
     });
 
-    it('should handle multiple re-renders efficiently', () => {
+    it('should handle multiple re-renders and show last content', () => {
       const { rerender } = renderWithProviders(<ALMPopup {...defaultProps} isOpen={true} />);
 
       const startTime = performance.now();
-
       for (let i = 0; i < 10; i++) {
         rerender(
           <SpectrumProvider theme={defaultTheme}>
@@ -527,11 +507,10 @@ describe('ALMPopup', () => {
           </SpectrumProvider>
         );
       }
-
       const endTime = performance.now();
-      const totalTime = endTime - startTime;
 
-      expect(totalTime).toBeLessThan(300);
+      expect(endTime - startTime).toBeLessThan(300);
+      expect(screen.getByText('Content 9')).toHaveTextContent('Content 9');
     });
   });
 
@@ -543,14 +522,13 @@ describe('ALMPopupContent', () => {
   };
 
   describe('Rendering', () => {
-    it('should render children', () => {
+    it('should render children text', () => {
       renderWithSpectrum(
         <ALMPopupContent>
           <div>Content</div>
         </ALMPopupContent>
       );
-
-      expect(screen.getByText('Content')).toBeTruthy();
+      expect(screen.getByText('Content')).toHaveTextContent('Content');
     });
 
     it('should apply almPopupContent class', () => {
@@ -559,9 +537,9 @@ describe('ALMPopupContent', () => {
           <div>Content</div>
         </ALMPopupContent>
       );
-
       const content = container.querySelector('.almPopupContent');
-      expect(content).toBeTruthy();
+      expect(content).not.toBeNull();
+      expect(content!.className).toContain('almPopupContent');
     });
 
     it('should render multiple children', () => {
@@ -572,28 +550,25 @@ describe('ALMPopupContent', () => {
           <div>Child 3</div>
         </ALMPopupContent>
       );
-
-      expect(screen.getByText('Child 1')).toBeTruthy();
-      expect(screen.getByText('Child 2')).toBeTruthy();
-      expect(screen.getByText('Child 3')).toBeTruthy();
+      expect(screen.getByText('Child 1')).toHaveTextContent('Child 1');
+      expect(screen.getByText('Child 2')).toHaveTextContent('Child 2');
+      expect(screen.getByText('Child 3')).toHaveTextContent('Child 3');
     });
 
-    it('should use Spectrum Flex component', () => {
+    it('should wrap children with almPopupContent class container', () => {
       const { container } = renderWithSpectrum(
         <ALMPopupContent>
           <div>Content</div>
         </ALMPopupContent>
       );
-
-      // ALMPopupContent wraps children in a structure
       const content = container.querySelector('.almPopupContent');
-      expect(content).toBeTruthy();
-      expect(screen.getByText('Content')).toBeTruthy();
+      expect(content).not.toBeNull();
+      expect(content!.textContent).toContain('Content');
     });
   });
 
   describe('Integration with ALMPopup', () => {
-    it('should work inside ALMPopup', () => {
+    it('should render nested content text inside ALMPopup', () => {
       render(
         <SpectrumProvider theme={defaultTheme}>
           <DeviceTypeProvider>
@@ -605,8 +580,7 @@ describe('ALMPopupContent', () => {
           </DeviceTypeProvider>
         </SpectrumProvider>
       );
-
-      expect(screen.getByText('Nested Content')).toBeTruthy();
+      expect(screen.getByText('Nested Content')).toHaveTextContent('Nested Content');
     });
   });
 

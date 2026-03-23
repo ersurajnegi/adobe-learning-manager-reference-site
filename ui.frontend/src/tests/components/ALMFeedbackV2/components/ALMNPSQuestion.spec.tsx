@@ -1,5 +1,6 @@
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { ALMNPSQuestionComponent } from '../../../../almLib/components/ALMFeedbackV2/components/ALMNPSQuestion';
 import { QuestionType } from '../../../../almLib/models/FeedbackModel';
 
@@ -120,7 +121,7 @@ describe('ALMNPSQuestionComponent', () => {
   describe('Basic Rendering', () => {
     it('should render without crashing', () => {
       render(<ALMNPSQuestionComponent {...defaultProps} />);
-      expect(screen.getByText('How likely are you to recommend this course?')).toBeTruthy();
+      expect(screen.getByText('How likely are you to recommend this course?').tagName).toBe('LABEL');
     });
 
     it('should render question label with correct text', () => {
@@ -132,24 +133,24 @@ describe('ALMNPSQuestionComponent', () => {
     it('should render question label with question id', () => {
       const { container } = render(<ALMNPSQuestionComponent {...defaultProps} />);
       const label = container.querySelector('#nps-question-123');
-      expect(label).toBeTruthy();
+      expect(label?.tagName).toBe('LABEL');
     });
 
     it('should render question label with locale attribute', () => {
       const { container } = render(<ALMNPSQuestionComponent {...defaultProps} locale="fr" />);
       const label = container.querySelector('label[lang="fr"]');
-      expect(label).toBeTruthy();
+      expect(label?.getAttribute('lang')).toBe('fr');
     });
 
     it('should render RadioGroup', () => {
       render(<ALMNPSQuestionComponent {...defaultProps} />);
-      expect(screen.getByTestId('radio-group')).toBeTruthy();
+      expect(screen.getByTestId('radio-group').getAttribute('role')).toBe('radiogroup');
     });
 
     it('should render radio buttons from min to max', () => {
       render(<ALMNPSQuestionComponent {...defaultProps} />);
       for (let i = 0; i <= 10; i++) {
-        expect(screen.getByTestId(`radio-${i}`)).toBeTruthy();
+        expect(screen.getByTestId(`radio-${i}`).tagName).toBe('LABEL');
       }
     });
   });
@@ -281,7 +282,7 @@ describe('ALMNPSQuestionComponent', () => {
       const customQuestion = { ...mockQuestion, min: 1, max: 5 };
       render(<ALMNPSQuestionComponent {...defaultProps} question={customQuestion} />);
       for (let i = 1; i <= 5; i++) {
-        expect(screen.getByTestId(`radio-${i}`)).toBeTruthy();
+        expect(screen.getByTestId(`radio-${i}`).tagName).toBe('LABEL');
       }
     });
 
@@ -296,7 +297,7 @@ describe('ALMNPSQuestionComponent', () => {
       const customQuestion = { ...mockQuestion, min: 1, max: 10 };
       render(<ALMNPSQuestionComponent {...defaultProps} question={customQuestion} />);
       for (let i = 1; i <= 10; i++) {
-        expect(screen.getByTestId(`radio-${i}`)).toBeTruthy();
+        expect(screen.getByTestId(`radio-${i}`).tagName).toBe('LABEL');
       }
     });
 
@@ -321,7 +322,7 @@ describe('ALMNPSQuestionComponent', () => {
     it('should call onAnswerChange when RadioGroup onChange is triggered', () => {
       render(<ALMNPSQuestionComponent {...defaultProps} />);
       const radioGroup = screen.getByTestId('radio-group');
-      fireEvent.click(radioGroup);
+      userEvent.click(radioGroup);
       expect(mockOnAnswerChange).toHaveBeenCalledWith('nps-question-123', '5');
     });
 
@@ -334,7 +335,7 @@ describe('ALMNPSQuestionComponent', () => {
         />
       );
       const radioGroup = screen.getByTestId('radio-group');
-      fireEvent.click(radioGroup);
+      userEvent.click(radioGroup);
       expect(mockOnAnswerChange).toHaveBeenCalledWith('custom-nps-id', '5');
     });
 
@@ -342,7 +343,7 @@ describe('ALMNPSQuestionComponent', () => {
       const customQuestion = { ...mockQuestion, id: 'nps-001' };
       render(<ALMNPSQuestionComponent {...defaultProps} question={customQuestion} />);
       const radioGroup = screen.getByTestId('radio-group');
-      fireEvent.click(radioGroup);
+      userEvent.click(radioGroup);
       expect(mockOnAnswerChange).toHaveBeenCalledWith('nps-001', '5');
     });
   });
@@ -350,12 +351,12 @@ describe('ALMNPSQuestionComponent', () => {
   describe('Helper Text', () => {
     it('should render "Not at all likely" text', () => {
       render(<ALMNPSQuestionComponent {...defaultProps} />);
-      expect(screen.getByText('Not at all likely')).toBeTruthy();
+      expect(screen.getByText('Not at all likely').textContent).toBe('Not at all likely');
     });
 
     it('should render "Extremely likely" text', () => {
       render(<ALMNPSQuestionComponent {...defaultProps} />);
-      expect(screen.getByText('Extremely likely')).toBeTruthy();
+      expect(screen.getByText('Extremely likely').textContent).toBe('Extremely likely');
     });
 
     it('should call GetTranslation for helper texts', () => {
@@ -375,7 +376,7 @@ describe('ALMNPSQuestionComponent', () => {
     it('should apply feedback_mandatory class when question is required', () => {
       const { container } = render(<ALMNPSQuestionComponent {...defaultProps} />);
       const label = container.querySelector('.feedback_mandatory');
-      expect(label).toBeTruthy();
+      expect(label?.tagName).toBe('LABEL');
     });
 
     it('should not apply feedback_mandatory class when question is not required', () => {
@@ -391,7 +392,7 @@ describe('ALMNPSQuestionComponent', () => {
   describe('Error Message Handler', () => {
     it('should have error message handler configured', () => {
       render(<ALMNPSQuestionComponent {...defaultProps} />);
-      expect(screen.getByTestId('radio-group')).toBeTruthy();
+      expect(screen.getByTestId('radio-group').getAttribute('role')).toBe('radiogroup');
     });
 
     it('should display error message when validation fails', () => {
@@ -412,7 +413,7 @@ describe('ALMNPSQuestionComponent', () => {
       render(<ALMNPSQuestionComponent {...defaultProps} />);
       const flexComponents = screen.getAllByTestId('flex');
       const columnFlex = flexComponents.find(f => f.getAttribute('data-direction') === 'column');
-      expect(columnFlex).toBeTruthy();
+      expect(columnFlex?.getAttribute('data-direction')).toBe('column');
     });
 
     it('should render flex with space-between justification for helper text', () => {
@@ -421,7 +422,7 @@ describe('ALMNPSQuestionComponent', () => {
       const spaceBetweenFlex = flexComponents.find(
         f => f.getAttribute('data-justify-content') === 'space-between'
       );
-      expect(spaceBetweenFlex).toBeTruthy();
+      expect(spaceBetweenFlex?.getAttribute('data-justify-content')).toBe('space-between');
     });
 
     it('should render flex with marginTop for helper text container', () => {
@@ -430,7 +431,7 @@ describe('ALMNPSQuestionComponent', () => {
       const marginTopFlex = flexComponents.find(
         f => f.getAttribute('data-margin-top') === 'size-50'
       );
-      expect(marginTopFlex).toBeTruthy();
+      expect(marginTopFlex?.getAttribute('data-margin-top')).toBe('size-50');
     });
   });
 
@@ -440,7 +441,7 @@ describe('ALMNPSQuestionComponent', () => {
         <ALMNPSQuestionComponent {...defaultProps} locale="en" />
       );
       const label = container.querySelector('label[lang="en"]');
-      expect(label).toBeTruthy();
+      expect(label?.getAttribute('lang')).toBe('en');
     });
 
     it('should render with French locale', () => {
@@ -448,7 +449,7 @@ describe('ALMNPSQuestionComponent', () => {
         <ALMNPSQuestionComponent {...defaultProps} locale="fr" />
       );
       const label = container.querySelector('label[lang="fr"]');
-      expect(label).toBeTruthy();
+      expect(label?.getAttribute('lang')).toBe('fr');
     });
 
     it('should render with German locale', () => {
@@ -456,7 +457,7 @@ describe('ALMNPSQuestionComponent', () => {
         <ALMNPSQuestionComponent {...defaultProps} locale="de" />
       );
       const label = container.querySelector('label[lang="de"]');
-      expect(label).toBeTruthy();
+      expect(label?.getAttribute('lang')).toBe('de');
     });
 
     it('should render with Spanish locale', () => {
@@ -464,7 +465,7 @@ describe('ALMNPSQuestionComponent', () => {
         <ALMNPSQuestionComponent {...defaultProps} locale="es" />
       );
       const label = container.querySelector('label[lang="es"]');
-      expect(label).toBeTruthy();
+      expect(label?.getAttribute('lang')).toBe('es');
     });
   });
 
@@ -488,19 +489,19 @@ describe('ALMNPSQuestionComponent', () => {
   describe('Edge Cases', () => {
     it('should handle empty question text', () => {
       render(<ALMNPSQuestionComponent {...defaultProps} questionText="" />);
-      expect(screen.getByTestId('radio-group')).toBeTruthy();
+      expect(screen.getByTestId('radio-group').getAttribute('role')).toBe('radiogroup');
     });
 
     it('should handle very long question text', () => {
       const longText = 'This is a very long question text that might wrap across multiple lines in the UI';
       render(<ALMNPSQuestionComponent {...defaultProps} questionText={longText} />);
-      expect(screen.getByText(longText)).toBeTruthy();
+      expect(screen.getByText(longText).tagName).toBe('LABEL');
     });
 
     it('should handle special characters in question text', () => {
       const specialText = "How likely are you to recommend this course? (Rate 0-10, where 0 is 'not at all' and 10 is 'extremely')";
       render(<ALMNPSQuestionComponent {...defaultProps} questionText={specialText} />);
-      expect(screen.getByText(specialText)).toBeTruthy();
+      expect(screen.getByText(specialText).tagName).toBe('LABEL');
     });
 
     it('should handle missing theme', () => {
@@ -515,7 +516,7 @@ describe('ALMNPSQuestionComponent', () => {
       render(<ALMNPSQuestionComponent {...defaultProps} question={singleValueQuestion} />);
       const radioButtons = screen.getAllByTestId(/^radio-\d+$/);
       expect(radioButtons).toHaveLength(1);
-      expect(screen.getByTestId('radio-5')).toBeTruthy();
+      expect(screen.getByTestId('radio-5').tagName).toBe('LABEL');
     });
   });
 
@@ -523,19 +524,19 @@ describe('ALMNPSQuestionComponent', () => {
     it('should apply feedback_mandatory class to label when required', () => {
       const { container } = render(<ALMNPSQuestionComponent {...defaultProps} />);
       const label = container.querySelector('.feedback_mandatory');
-      expect(label).toBeTruthy();
+      expect(label?.className).toContain('feedback_mandatory');
     });
 
     it('should apply aria_hidden class to question text span', () => {
       const { container } = render(<ALMNPSQuestionComponent {...defaultProps} />);
       const span = container.querySelector('#nps-question-123-question-text.aria_hidden');
-      expect(span).toBeTruthy();
+      expect(span?.className).toContain('aria_hidden');
     });
 
     it('should apply aria_hidden class to info span', () => {
       const { container } = render(<ALMNPSQuestionComponent {...defaultProps} />);
       const span = container.querySelector('#nps-question-123-info.aria_hidden');
-      expect(span).toBeTruthy();
+      expect(span?.className).toContain('aria_hidden');
     });
 
     it('should apply both nps_radio_button and theme-specific classes', () => {
@@ -551,7 +552,7 @@ describe('ALMNPSQuestionComponent', () => {
     it('should have proper label-input association', () => {
       const { container } = render(<ALMNPSQuestionComponent {...defaultProps} />);
       const label = container.querySelector('label#nps-question-123');
-      expect(label).toBeTruthy();
+      expect(label?.tagName).toBe('LABEL');
     });
 
     it('should have aria-labelledby on RadioGroup', () => {
@@ -571,7 +572,7 @@ describe('ALMNPSQuestionComponent', () => {
     it('should have role="radiogroup"', () => {
       render(<ALMNPSQuestionComponent {...defaultProps} />);
       const radioGroup = screen.getByRole('radiogroup');
-      expect(radioGroup).toBeTruthy();
+      expect(radioGroup.getAttribute('role')).toBe('radiogroup');
     });
   });
 
@@ -616,35 +617,35 @@ describe('ALMNPSQuestionComponent', () => {
       
       // Check that radio buttons range from 2 to 8
       for (let i = 2; i <= 8; i++) {
-        expect(screen.getByTestId(`radio-${i}`)).toBeTruthy();
+        expect(screen.getByTestId(`radio-${i}`).tagName).toBe('LABEL');
       }
     });
 
     it('should handle min=0 and max=0', () => {
       const zeroQuestion = { ...mockQuestion, min: 0, max: 0 };
       render(<ALMNPSQuestionComponent {...defaultProps} question={zeroQuestion} />);
-      expect(screen.getByTestId('radio-0')).toBeTruthy();
+      expect(screen.getByTestId('radio-0').tagName).toBe('LABEL');
     });
   });
 
   describe('Integration', () => {
     it('should render complete component with all elements', () => {
       const { container } = render(<ALMNPSQuestionComponent {...defaultProps} />);
-      
+
       // Check label
-      expect(container.querySelector('label#nps-question-123')).toBeTruthy();
-      
+      expect(container.querySelector('label#nps-question-123')?.tagName).toBe('LABEL');
+
       // Check radio group
-      expect(screen.getByTestId('radio-group')).toBeTruthy();
-      
+      expect(screen.getByTestId('radio-group').getAttribute('role')).toBe('radiogroup');
+
       // Check all radio buttons (0-10)
       for (let i = 0; i <= 10; i++) {
-        expect(screen.getByTestId(`radio-${i}`)).toBeTruthy();
+        expect(screen.getByTestId(`radio-${i}`).tagName).toBe('LABEL');
       }
-      
+
       // Check helper texts
-      expect(screen.getByText('Not at all likely')).toBeTruthy();
-      expect(screen.getByText('Extremely likely')).toBeTruthy();
+      expect(screen.getByText('Not at all likely').tagName).toBe('SPAN');
+      expect(screen.getByText('Extremely likely').tagName).toBe('SPAN');
     });
 
     it('should maintain consistent structure across renders', () => {

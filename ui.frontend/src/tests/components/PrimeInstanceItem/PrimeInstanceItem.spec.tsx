@@ -151,27 +151,27 @@ describe('PrimeInstanceItem', () => {
   describe('Basic Rendering', () => {
     it('should render instance item with row role', () => {
       const { container } = renderWithProviders(defaultProps);
-      expect(container.querySelector('[role="row"]')).toBeTruthy();
+      expect(container.querySelector('[role="row"]')?.getAttribute('role')).toBe('row');
     });
 
     it('should render instance name', () => {
       renderWithProviders(defaultProps);
-      expect(screen.getByText('Test Instance')).toBeTruthy();
+      expect(screen.getByText('Test Instance')).toHaveTextContent('Test Instance');
     });
 
     it('should render format label', () => {
       renderWithProviders(defaultProps);
-      expect(screen.getByText('alm.format.selfPaced')).toBeTruthy();
+      expect(screen.getByText('alm.format.selfPaced')).toHaveTextContent('alm.format.selfPaced');
     });
 
     it('should render instance language', () => {
       renderWithProviders(defaultProps);
-      expect(screen.getByText('English')).toBeTruthy();
+      expect(screen.getByText('English')).toHaveTextContent('English');
     });
 
     it('should render select button', () => {
       renderWithProviders(defaultProps);
-      expect(screen.getByText('Select')).toBeTruthy();
+      expect(screen.getByText('Select')).toHaveTextContent('Select');
     });
   });
 
@@ -193,7 +193,7 @@ describe('PrimeInstanceItem', () => {
     it('should have correct data-automationid on instance name', () => {
       const { container } = renderWithProviders(defaultProps);
       const nameLink = container.querySelector('[data-automationid*="selectInstance"]');
-      expect(nameLink).toBeTruthy();
+      expect(nameLink?.getAttribute('data-automationid')).toMatch(/selectInstance/);
     });
   });
 
@@ -218,7 +218,7 @@ describe('PrimeInstanceItem', () => {
         seatsAvailable: 0,
       };
       renderWithProviders(props);
-      expect(screen.getByText('No seats available')).toBeTruthy();
+      expect(screen.getByText('No seats available')).toHaveTextContent('No seats available');
     });
 
     it('should render waitlist position', () => {
@@ -230,7 +230,7 @@ describe('PrimeInstanceItem', () => {
         waitlistPosition: 3,
       };
       const { container } = renderWithProviders(props);
-      expect(screen.getByText(/Waitlist position:/)).toBeTruthy();
+      expect(screen.getByText(/Waitlist position:/)).toHaveTextContent('Waitlist position:');
       expect(container.textContent).toContain('3');
     });
 
@@ -266,7 +266,7 @@ describe('PrimeInstanceItem', () => {
         showProgressBar: true,
       };
       const { container } = renderWithProviders(props);
-      expect(container.querySelector('[role="progressbar"]')).toBeTruthy();
+      expect(container.querySelector('[role="progressbar"]')?.getAttribute('role')).toBe('progressbar');
     });
 
     it('should render progress percentage', () => {
@@ -276,7 +276,7 @@ describe('PrimeInstanceItem', () => {
         showProgressBar: true,
       };
       renderWithProviders(props);
-      expect(screen.getByText('75%')).toBeTruthy();
+      expect(screen.getByText('75%')).toHaveTextContent('75%');
     });
 
     it('should render completed status with checkmark', () => {
@@ -288,7 +288,7 @@ describe('PrimeInstanceItem', () => {
       const { container } = renderWithProviders(props);
       const text = container.textContent;
       expect(text).toContain('Completed');
-      expect(screen.getByTestId('checkmark-icon')).toBeTruthy();
+      expect(screen.getByTestId('checkmark-icon').tagName).toBe('svg');
     });
 
     it('should not render progress bar when showProgressBar is false', () => {
@@ -344,8 +344,8 @@ describe('PrimeInstanceItem', () => {
         startDate: '2024-12-25',
       };
       renderWithProviders(props);
-      expect(screen.getByText(/10:00 AM/)).toBeTruthy();
-      expect(screen.getByText('PST')).toBeTruthy();
+      expect(screen.getByText(/10:00 AM/)).toHaveTextContent('10:00 AM');
+      expect(screen.getByText('PST')).toHaveTextContent('PST');
     });
 
     it('should render instructors name', () => {
@@ -355,7 +355,7 @@ describe('PrimeInstanceItem', () => {
         instructorsName: ['John Doe'],
       };
       renderWithProviders(props);
-      expect(screen.getByText('John Doe')).toBeTruthy();
+      expect(screen.getByText('John Doe')).toHaveTextContent('John Doe');
     });
 
     it('should render multiple instructors with more link', () => {
@@ -365,8 +365,8 @@ describe('PrimeInstanceItem', () => {
         instructorsName: ['John Doe', 'Jane Smith', 'Bob Johnson'],
       };
       renderWithProviders(props);
-      expect(screen.getByText('John Doe')).toBeTruthy();
-      expect(screen.getByText('+2 more')).toBeTruthy();
+      expect(screen.getByText('John Doe')).toHaveTextContent('John Doe');
+      expect(screen.getByText('+2 more')).toHaveTextContent('+2 more');
     });
 
     it('should render user icon for mobile', () => {
@@ -376,7 +376,7 @@ describe('PrimeInstanceItem', () => {
         instructorsName: ['John Doe'],
       };
       renderWithProviders(props);
-      expect(screen.getByTestId('user-icon')).toBeTruthy();
+      expect(screen.getByTestId('user-icon').tagName).toBe('svg');
     });
   });
 
@@ -399,7 +399,7 @@ describe('PrimeInstanceItem', () => {
         completionDate: '2024-12-31',
       };
       renderWithProviders(props);
-      expect(screen.getByText(/10:00 AM/)).toBeTruthy();
+      expect(screen.getByText(/10:00 AM/)).toHaveTextContent('10:00 AM');
     });
 
     it('should render calendar icon for mobile', () => {
@@ -422,7 +422,7 @@ describe('PrimeInstanceItem', () => {
         location: ['New York'],
       };
       renderWithProviders(props);
-      expect(screen.getByText('New York')).toBeTruthy();
+      expect(screen.getByText('New York')).toHaveTextContent('New York');
     });
 
     it('should render multiple locations with more link', () => {
@@ -432,8 +432,8 @@ describe('PrimeInstanceItem', () => {
         location: ['New York', 'Los Angeles', 'Chicago'],
       };
       renderWithProviders(props);
-      expect(screen.getByText('New York')).toBeTruthy();
-      expect(screen.getByText('+2 more')).toBeTruthy();
+      expect(screen.getByText('New York')).toHaveTextContent('New York');
+      expect(screen.getByText('+2 more')).toHaveTextContent('+2 more');
     });
 
     it('should render location icon for mobile', () => {
@@ -443,7 +443,7 @@ describe('PrimeInstanceItem', () => {
         location: ['New York'],
       };
       renderWithProviders(props);
-      expect(screen.getByTestId('location-icon')).toBeTruthy();
+      expect(screen.getByTestId('location-icon').tagName).toBe('svg');
     });
   });
 
@@ -454,7 +454,7 @@ describe('PrimeInstanceItem', () => {
         price: 99,
       };
       renderWithProviders(props);
-      expect(screen.getByText('$99')).toBeTruthy();
+      expect(screen.getByText('$99')).toHaveTextContent('$99');
     });
 
     it('should render money icon for mobile', () => {
@@ -463,7 +463,7 @@ describe('PrimeInstanceItem', () => {
         price: 99,
       };
       renderWithProviders(props);
-      expect(screen.getByTestId('money-icon')).toBeTruthy();
+      expect(screen.getByTestId('money-icon').tagName).toBe('svg');
     });
 
     it('should not render price when not provided', () => {
@@ -481,7 +481,7 @@ describe('PrimeInstanceItem', () => {
         },
       };
       renderWithProviders(props);
-      expect(screen.getByText('Launch Extension')).toBeTruthy();
+      expect(screen.getByText('Launch Extension')).toHaveTextContent('Launch Extension');
     });
 
     it('should call extensionClickHandler when clicked', () => {
@@ -506,7 +506,7 @@ describe('PrimeInstanceItem', () => {
   describe('Accessibility', () => {
     it('should have role row on container', () => {
       const { container } = renderWithProviders(defaultProps);
-      expect(container.querySelector('[role="row"]')).toBeTruthy();
+      expect(container.querySelector('[role="row"]')?.getAttribute('role')).toBe('row');
     });
 
     it('should have role cell on cells', () => {

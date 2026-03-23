@@ -36,7 +36,7 @@ jest.mock('@utils/global', () => ({
 
 // Now import React and other dependencies
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { IntlProvider } from 'react-intl';
 import PrimeCommunityObjectBody from '@components/Community/PrimeCommunityObjectBody/PrimeCommunityObjectBody';
@@ -163,7 +163,7 @@ describe('PrimeCommunityObjectBody', () => {
   describe('Basic Rendering', () => {
     it('should render the component without errors', () => {
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.textContent).toContain('Test description');
     });
 
     it('should render description for POST type', () => {
@@ -209,7 +209,7 @@ describe('PrimeCommunityObjectBody', () => {
         object: { id: 'board:1', richTextdescription: 'Board content' },
       });
       const descElement = container.querySelector('.primeBoardDescription');
-      expect(descElement).toBeTruthy();
+      expect(descElement?.textContent).toContain('Board content');
     });
 
     it('should apply primeQuestionPostDescription class for QUESTION posting type', () => {
@@ -219,7 +219,7 @@ describe('PrimeCommunityObjectBody', () => {
         description: 'Question content',
       });
       const descElement = container.querySelector('.primeQuestionPostDescription');
-      expect(descElement).toBeTruthy();
+      expect(descElement?.textContent).toContain('Question content');
     });
 
     it('should apply primePostDescription class for non-QUESTION POST type', () => {
@@ -229,7 +229,7 @@ describe('PrimeCommunityObjectBody', () => {
         description: 'Post content',
       });
       const descElement = container.querySelector('.primePostDescription');
-      expect(descElement).toBeTruthy();
+      expect(descElement?.textContent).toContain('Post content');
     });
   });
 
@@ -241,7 +241,7 @@ describe('PrimeCommunityObjectBody', () => {
         description: 'Question',
       });
       const questionIcon = container.querySelector('.primeCommunityQuestionIcon');
-      expect(questionIcon).toBeTruthy();
+      expect(questionIcon?.className).toContain('primeCommunityQuestionIcon');
     });
 
     it('should not render question icon for non-QUESTION types', () => {
@@ -263,7 +263,7 @@ describe('PrimeCommunityObjectBody', () => {
         object: { id: 'post:1' },
       });
       const link = container.querySelector('a[href="https://example.com"]');
-      expect(link).toBeTruthy();
+      expect(link?.getAttribute('href')).toBe('https://example.com');
     });
 
     it('should add target="_blank" to links', () => {
@@ -296,21 +296,21 @@ describe('PrimeCommunityObjectBody', () => {
     });
 
     it('should handle empty description', () => {
-      const { container } = renderComponent({
+      renderComponent({
         type: POST,
         description: '',
         object: { id: 'post:1' },
       });
-      expect(container.firstChild).toBeTruthy();
+      expect(screen.getByTestId('link-preview').getAttribute('data-testid')).toBe('link-preview');
     });
 
     it('should handle undefined description', () => {
-      const { container } = renderComponent({
+      renderComponent({
         type: POST,
         description: undefined,
         object: { id: 'post:1' },
       });
-      expect(container.firstChild).toBeTruthy();
+      expect(screen.getByTestId('link-preview').getAttribute('data-testid')).toBe('link-preview');
     });
 
     it('should handle special characters in description', () => {
@@ -412,7 +412,7 @@ describe('PrimeCommunityObjectBody', () => {
         </IntlProvider>
       );
 
-      expect(screen.queryByText(/Initial description/)).toBeTruthy();
+      expect(screen.getByText(/Initial description/).textContent).toContain('Initial description');
 
       rerender(
         <IntlProvider locale="en" messages={defaultMessages}>
@@ -424,7 +424,7 @@ describe('PrimeCommunityObjectBody', () => {
         </IntlProvider>
       );
 
-      expect(screen.queryByText(/Updated description/)).toBeTruthy();
+      expect(screen.getByText(/Updated description/).textContent).toContain('Updated description');
     });
   });
 
@@ -435,7 +435,7 @@ describe('PrimeCommunityObjectBody', () => {
         description: 'Post with link',
         object: { id: 'post:1' },
       });
-      expect(screen.queryByTestId('link-preview')).toBeTruthy();
+      expect(screen.getByTestId('link-preview').getAttribute('data-testid')).toBe('link-preview');
     });
 
     it('should render PrimeCommunityLinkPreview for COMMENT type', () => {
@@ -444,7 +444,7 @@ describe('PrimeCommunityObjectBody', () => {
         text: 'Comment with link',
         object: { id: 'comment:1' },
       });
-      expect(screen.queryByTestId('link-preview')).toBeTruthy();
+      expect(screen.getByTestId('link-preview').getAttribute('data-testid')).toBe('link-preview');
     });
 
     it('should not render PrimeCommunityLinkPreview for BOARD type', () => {
@@ -478,7 +478,7 @@ describe('PrimeCommunityObjectBody', () => {
         },
         description: 'Poll question',
       });
-      expect(screen.queryByTestId('poll-component')).toBeTruthy();
+      expect(screen.getByTestId('poll-component').getAttribute('data-post-id')).toBe('post:1');
     });
 
     it('should not render poll for non-POLL types', () => {
@@ -521,18 +521,17 @@ describe('PrimeCommunityObjectBody', () => {
     });
 
     it('should not crash when submitPoll is undefined', () => {
-      expect(() => {
-        renderComponent({
-          type: POST,
-          object: {
-            id: 'post:1',
-            postingType: POLL,
-            otherData: '[]',
-          },
-          description: 'Poll',
-          submitPoll: undefined,
-        });
-      }).not.toThrow();
+      const { container } = renderComponent({
+        type: POST,
+        object: {
+          id: 'post:1',
+          postingType: POLL,
+          otherData: '[]',
+        },
+        description: 'Poll',
+        submitPoll: undefined,
+      });
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -587,7 +586,7 @@ describe('PrimeCommunityObjectBody', () => {
     });
 
     it('should handle missing resource.data gracefully', () => {
-      const { container } = renderComponent({
+      renderComponent({
         type: POST,
         object: {
           id: 'post:1',
@@ -598,7 +597,8 @@ describe('PrimeCommunityObjectBody', () => {
         },
         description: 'Image post',
       });
-      expect(container.firstChild).toBeTruthy();
+      // No image rendered when data is missing, but link-preview still renders
+      expect(screen.getByTestId('link-preview').getAttribute('data-testid')).toBe('link-preview');
     });
   });
 
@@ -748,8 +748,10 @@ describe('PrimeCommunityObjectBody', () => {
         description: 'Image',
       });
 
-      // Unmounting should not throw errors
-      expect(() => unmount()).not.toThrow();
+      const removeEventListenerSpy = jest.spyOn(document, 'removeEventListener');
+      act(() => { unmount(); });
+      expect(removeEventListenerSpy).toHaveBeenCalledWith('fullscreenchange', expect.any(Function));
+      removeEventListenerSpy.mockRestore();
     });
   });
 
@@ -766,8 +768,8 @@ describe('PrimeCommunityObjectBody', () => {
         },
         description: 'Video post',
       });
-      const iframe = screen.queryByTitle('primePostVideo');
-      expect(iframe).toBeTruthy();
+      const iframe = screen.getByTitle('primePostVideo');
+      expect(iframe.getAttribute('title')).toBe('primePostVideo');
     });
 
     it('should set allowFullScreen attribute on video iframe', () => {
@@ -850,8 +852,8 @@ describe('PrimeCommunityObjectBody', () => {
         },
         description: 'Audio post',
       });
-      const iframe = screen.queryByTitle('primePostAudio');
-      expect(iframe).toBeTruthy();
+      const iframe = screen.getByTitle('primePostAudio');
+      expect(iframe.getAttribute('title')).toBe('primePostAudio');
     });
 
     it('should set correct attributes for audio iframe', () => {
@@ -886,8 +888,8 @@ describe('PrimeCommunityObjectBody', () => {
         },
         description: 'PDF post',
       });
-      const iframe = screen.queryByTitle('primePostStatic');
-      expect(iframe).toBeTruthy();
+      const iframe = screen.getByTitle('primePostStatic');
+      expect(iframe.getAttribute('title')).toBe('primePostStatic');
     });
 
     it('should render iframe for XLS contentType', () => {
@@ -902,8 +904,8 @@ describe('PrimeCommunityObjectBody', () => {
         },
         description: 'Excel post',
       });
-      const iframe = screen.queryByTitle('primePostStatic');
-      expect(iframe).toBeTruthy();
+      const iframe = screen.getByTitle('primePostStatic');
+      expect(iframe.getAttribute('title')).toBe('primePostStatic');
     });
 
     it('should render iframe for PPTX contentType', () => {
@@ -918,8 +920,8 @@ describe('PrimeCommunityObjectBody', () => {
         },
         description: 'PowerPoint post',
       });
-      const iframe = screen.queryByTitle('primePostStatic');
-      expect(iframe).toBeTruthy();
+      const iframe = screen.getByTitle('primePostStatic');
+      expect(iframe.getAttribute('title')).toBe('primePostStatic');
     });
 
     it('should render iframe for DOC contentType', () => {
@@ -934,8 +936,8 @@ describe('PrimeCommunityObjectBody', () => {
         },
         description: 'Word post',
       });
-      const iframe = screen.queryByTitle('primePostStatic');
-      expect(iframe).toBeTruthy();
+      const iframe = screen.getByTitle('primePostStatic');
+      expect(iframe.getAttribute('title')).toBe('primePostStatic');
     });
 
     it('should set correct attributes for document iframe', () => {
@@ -1000,9 +1002,9 @@ describe('PrimeCommunityObjectBody', () => {
         },
         description: 'Full post',
       });
-      expect(screen.queryByTestId('link-preview')).toBeTruthy();
-      expect(screen.queryByTestId('poll-component')).toBeTruthy();
-      expect(screen.queryByAltText('primePostImage')).toBeTruthy();
+      expect(screen.getByTestId('link-preview').getAttribute('data-testid')).toBe('link-preview');
+      expect(screen.getByTestId('poll-component').getAttribute('data-post-id')).toBe('post:1');
+      expect(screen.getByAltText('primePostImage').getAttribute('src')).toBe('image.jpg');
     });
 
     it('COMMENT type should render link preview but not media', () => {
@@ -1014,9 +1016,9 @@ describe('PrimeCommunityObjectBody', () => {
         },
         text: 'Comment',
       });
-      expect(screen.queryByTestId('link-preview')).toBeTruthy();
+      expect(screen.getByTestId('link-preview').getAttribute('data-testid')).toBe('link-preview');
       // Note: Component currently renders media for COMMENT type (may need component fix if this is not desired)
-      expect(screen.queryByAltText('primePostImage')).toBeTruthy();
+      expect(screen.getByAltText('primePostImage').getAttribute('src')).toBe('image.jpg');
     });
 
     it('REPLY type should render link preview but not media', () => {
@@ -1028,9 +1030,9 @@ describe('PrimeCommunityObjectBody', () => {
         },
         text: 'Reply',
       });
-      expect(screen.queryByTestId('link-preview')).toBeTruthy();
+      expect(screen.getByTestId('link-preview').getAttribute('data-testid')).toBe('link-preview');
       // Note: Component currently renders media for REPLY type (may need component fix if this is not desired)
-      expect(screen.queryByAltText('primePostImage')).toBeTruthy();
+      expect(screen.getByAltText('primePostImage').getAttribute('src')).toBe('image.jpg');
     });
   });
 
@@ -1066,47 +1068,45 @@ describe('PrimeCommunityObjectBody', () => {
     });
 
     it('should handle missing postingType', () => {
-      expect(() => {
-        renderComponent({
-          type: POST,
-          object: { id: 'post:1' },
-          description: 'Test',
-        });
-      }).not.toThrow();
+      const { container } = renderComponent({
+        type: POST,
+        object: { id: 'post:1' },
+        description: 'Test',
+      });
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle missing resource object', () => {
-      expect(() => {
-        renderComponent({
-          type: POST,
-          object: { id: 'post:1', resource: undefined },
-          description: 'Test',
-        });
-      }).not.toThrow();
+      const { container } = renderComponent({
+        type: POST,
+        object: { id: 'post:1', resource: undefined },
+        description: 'Test',
+      });
+      expect(container.querySelector('img')).toBeNull();
+      expect(container.querySelector('iframe')).toBeNull();
     });
 
     it('should handle invalid resource.contentType', () => {
-      expect(() => {
-        renderComponent({
-          type: POST,
-          object: {
-            id: 'post:1',
-            resource: { contentType: 'INVALID', data: 'test' },
-          },
-          description: 'Test',
-        });
-      }).not.toThrow();
+      const { container } = renderComponent({
+        type: POST,
+        object: {
+          id: 'post:1',
+          resource: { contentType: 'INVALID', data: 'test' },
+        },
+        description: 'Test',
+      });
+      expect(container.querySelector('img')).toBeNull();
+      expect(container.querySelector('iframe')).toBeNull();
     });
 
     it('should handle very long description (>10000 chars)', () => {
       const veryLongDescription = 'A'.repeat(10000);
-      expect(() => {
-        renderComponent({
-          type: POST,
-          object: { id: 'post:1' },
-          description: veryLongDescription,
-        });
-      }).not.toThrow();
+      renderComponent({
+        type: POST,
+        object: { id: 'post:1' },
+        description: veryLongDescription,
+      });
+      expect(screen.getByText('View more')).toHaveTextContent('View more');
     });
 
     it('should handle description with only whitespace', () => {
@@ -1119,13 +1119,12 @@ describe('PrimeCommunityObjectBody', () => {
     });
 
     it('should handle malformed HTML in description', () => {
-      expect(() => {
-        renderComponent({
-          type: POST,
-          object: { id: 'post:1' },
-          description: '<div><span>Unclosed tags',
-        });
-      }).not.toThrow();
+      const { container } = renderComponent({
+        type: POST,
+        object: { id: 'post:1' },
+        description: '<div><span>Unclosed tags',
+      });
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -1163,7 +1162,7 @@ describe('PrimeCommunityObjectBody', () => {
         },
         { 'alm.community.viewMore': 'View more' }
       );
-      expect(screen.queryByText('View more')).toBeTruthy();
+      expect(screen.getByText('View more').textContent).toBe('View more');
     });
   });
 

@@ -59,19 +59,19 @@ describe('PrimeCommunitySearch', () => {
   describe('Basic Rendering', () => {
     it('should render the component', () => {
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect((container.firstChild as HTMLElement)?.tagName).toBe('DIV');
     });
 
     it('should render search button', () => {
       renderComponent();
       const button = screen.getByRole('button');
-      expect(button).toBeTruthy();
+      expect(button.tagName).toBe('BUTTON');
     });
 
     it('should render search input', () => {
       renderComponent();
       const input = screen.getByRole('textbox');
-      expect(input).toBeTruthy();
+      expect(input).toHaveAttribute('placeholder', 'Search posts...');
     });
 
     it('should render search icon', () => {
@@ -84,12 +84,12 @@ describe('PrimeCommunitySearch', () => {
     it('should display placeholder text', () => {
       renderComponent();
       const input = screen.getByPlaceholderText('Search posts...');
-      expect(input).toBeTruthy();
+      expect(input).toHaveAttribute('placeholder', 'Search posts...');
     });
 
     it('should render with custom placeholder', () => {
       renderComponent({ placeHolderText: 'Find something...' });
-      expect(screen.getByPlaceholderText('Find something...')).toBeTruthy();
+      expect(screen.getByRole('textbox')).toHaveAttribute('placeholder', 'Find something...');
     });
   });
 

@@ -46,17 +46,18 @@ describe('ALMStripWidgetHeader Component', () => {
 
   describe('Basic Rendering', () => {
     it('should render without errors', () => {
-      expect(() => render(<ALMStripWidgetHeader {...defaultProps} />)).not.toThrow();
+      const { container } = render(<ALMStripWidgetHeader {...defaultProps} />);
+      expect(container.querySelector('.stripHeaderContainer')).not.toBeNull();
     });
 
     it('should render stripHeaderContainer', () => {
       const { container } = render(<ALMStripWidgetHeader {...defaultProps} />);
-      expect(container.querySelector('.stripHeaderContainer')).toBeTruthy();
+      expect(container.querySelector('.stripHeaderContainer')?.className).toBe('stripHeaderContainer');
     });
 
     it('should render stripHeader', () => {
       const { container } = render(<ALMStripWidgetHeader {...defaultProps} />);
-      expect(container.querySelector('.stripHeader')).toBeTruthy();
+      expect(container.querySelector('.stripHeader')?.className).toBe('stripHeader');
     });
 
     it('should return null when heading is empty', () => {
@@ -87,7 +88,7 @@ describe('ALMStripWidgetHeader Component', () => {
     it('should render heading in h2 tag', () => {
       const { container } = render(<ALMStripWidgetHeader {...defaultProps} />);
       const h2 = container.querySelector('h2');
-      expect(h2).toBeTruthy();
+      expect(h2?.innerHTML).toBe('Test Widget Heading');
     });
 
     it('should render heading text via dangerouslySetInnerHTML', () => {
@@ -150,7 +151,7 @@ describe('ALMStripWidgetHeader Component', () => {
     it('should render description when provided', () => {
       const { container } = render(<ALMStripWidgetHeader {...defaultProps} />);
       const description = container.querySelector('.stripDescription');
-      expect(description).toBeTruthy();
+      expect(description?.textContent).toBe('Test widget description');
     });
 
     it('should not render description when not provided', () => {
@@ -202,7 +203,7 @@ describe('ALMStripWidgetHeader Component', () => {
     it('should show navigation when showNavIcons is true', () => {
       const { container } = render(<ALMStripWidgetHeader {...defaultProps} />);
       const navIcons = container.querySelector('.stripHeaderNavIcons');
-      expect(navIcons).toBeTruthy();
+      expect(navIcons?.querySelectorAll('button').length).toBe(2);
     });
 
     it('should hide navigation when showNavIcons is false', () => {
@@ -214,7 +215,7 @@ describe('ALMStripWidgetHeader Component', () => {
     it('should render stripHeaderRight when showNavIcons is true', () => {
       const { container } = render(<ALMStripWidgetHeader {...defaultProps} />);
       const rightContainer = container.querySelector('.stripHeaderRight');
-      expect(rightContainer).toBeTruthy();
+      expect(rightContainer?.className).toBe('stripHeaderRight');
     });
 
     it('should not render stripHeaderRight when showNavIcons is false', () => {
@@ -232,13 +233,13 @@ describe('ALMStripWidgetHeader Component', () => {
     it('should render left navigation button', () => {
       const { container } = render(<ALMStripWidgetHeader {...defaultProps} />);
       const leftButton = container.querySelector('#cb-leftNav-Test\\ Widget\\ Heading');
-      expect(leftButton).toBeTruthy();
+      expect(leftButton?.getAttribute('id')).toBe('cb-leftNav-Test Widget Heading');
     });
 
     it('should render right navigation button', () => {
       const { container } = render(<ALMStripWidgetHeader {...defaultProps} />);
       const rightButton = container.querySelector('#cb-rightNav-Test\\ Widget\\ Heading');
-      expect(rightButton).toBeTruthy();
+      expect(rightButton?.getAttribute('id')).toBe('cb-rightNav-Test Widget Heading');
     });
 
     it('should set correct id for left button', () => {
@@ -596,31 +597,31 @@ describe('ALMStripWidgetHeader Component', () => {
       const stripHeaderLeft = stripHeader?.querySelector('.stripHeaderLeft');
       const stripHeaderRight = stripHeaderContainer?.querySelector('.stripHeaderRight');
 
-      expect(stripHeaderContainer).toBeTruthy();
-      expect(stripHeader).toBeTruthy();
-      expect(stripHeaderLeft).toBeTruthy();
-      expect(stripHeaderRight).toBeTruthy();
+      expect(stripHeaderContainer?.className).toBe('stripHeaderContainer');
+      expect(stripHeader?.className).toBe('stripHeader');
+      expect(stripHeaderLeft?.className).toBe('stripHeaderLeft');
+      expect(stripHeaderRight?.className).toBe('stripHeaderRight');
     });
 
     it('should render heading inside stripHeaderLeft', () => {
       const { container } = render(<ALMStripWidgetHeader {...defaultProps} />);
       const stripHeaderLeft = container.querySelector('.stripHeaderLeft');
       const h2 = stripHeaderLeft?.querySelector('h2');
-      expect(h2).toBeTruthy();
+      expect(h2?.innerHTML).toBe('Test Widget Heading');
     });
 
     it('should render description inside stripHeader', () => {
       const { container } = render(<ALMStripWidgetHeader {...defaultProps} />);
       const stripHeader = container.querySelector('.stripHeader');
       const description = stripHeader?.querySelector('.stripDescription');
-      expect(description).toBeTruthy();
+      expect(description?.textContent).toBe('Test widget description');
     });
 
     it('should render navigation inside stripHeaderRight', () => {
       const { container } = render(<ALMStripWidgetHeader {...defaultProps} />);
       const stripHeaderRight = container.querySelector('.stripHeaderRight');
       const navIcons = stripHeaderRight?.querySelector('.stripHeaderNavIcons');
-      expect(navIcons).toBeTruthy();
+      expect(navIcons?.querySelectorAll('button').length).toBe(2);
     });
 
     it('should render buttons inside stripHeaderNavIcons', () => {

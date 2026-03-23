@@ -1094,7 +1094,7 @@ describe('global.ts utility functions', () => {
         loType: 'course',
         enrollment: { id: '123' },
       } as any;
-      expect(isEnrolled(training, 'course')).toBeTruthy();
+      expect(isEnrolled(training, 'course')).toEqual({ id: '123' });
     });
 
     it('should return falsy when training type does not match', () => {

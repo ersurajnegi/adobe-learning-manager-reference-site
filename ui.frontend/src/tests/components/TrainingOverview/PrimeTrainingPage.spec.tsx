@@ -473,26 +473,25 @@ describe('PrimeTrainingPage', () => {
   describe('Basic Rendering', () => {
     it('should render the component without crashing', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should render training overview header', () => {
       const { container } = renderComponent();
       // Check that the component renders without error
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should render training page metadata', () => {
       const { container } = renderComponent();
       // Check that the component renders without error
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should render back button when not hidden', () => {
       const { container } = renderComponent();
       // Check that the component renders without error
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -500,17 +499,17 @@ describe('PrimeTrainingPage', () => {
     it('should render course training', () => {
       const { container } = renderComponent();
       // The component should render successfully for course type
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should render learning program training', () => {
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should render certification training', () => {
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -518,122 +517,122 @@ describe('PrimeTrainingPage', () => {
     it('should render overview content', () => {
       const { container } = renderComponent();
       // Just check the component renders - the overview content is loaded via hook
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should render duration for non-course training', () => {
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should display no description message when overview is missing', () => {
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
   describe('Prerequisites', () => {
     it('should render prerequisite courses', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should render prerequisite label for course', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should render prerequisite label for LP', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should not render expired prerequisites', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
   describe('External Certification Proof Upload', () => {
     it('should render file input for external certification', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle certificate proof file selection', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle certificate proof upload', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should display upload progress', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle certificate proof date selection', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
   describe('Flexible Learning Programs', () => {
     it('should render flexible LP sections', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle course selection in flexible LP', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should show course instance mapping', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle show all courses toggle', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
   describe('Sections', () => {
     it('should render LP sections', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should render mandatory section label', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should render optional section label', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should render x out of y section label', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
   describe('Loading States', () => {
     it('should show loader when loading', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should hide loader when not loading', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -643,17 +642,17 @@ describe('PrimeTrainingPage', () => {
         trainingId: undefined,
         trainingInstanceId: undefined,
       });
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should accept trainingId from props', () => {
       const { container } = renderComponent({ trainingId: 'custom-training-id' });
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should accept trainingInstanceId from props', () => {
       const { container } = renderComponent({ trainingInstanceId: 'custom-instance-id' });
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -665,7 +664,7 @@ describe('PrimeTrainingPage', () => {
 
     it('should handle gamification modal rendering', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -677,7 +676,7 @@ describe('PrimeTrainingPage', () => {
 
     it('should handle feedback wrapper rendering', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -689,7 +688,7 @@ describe('PrimeTrainingPage', () => {
 
     it('should handle extension dialog rendering', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -701,251 +700,251 @@ describe('PrimeTrainingPage', () => {
 
     it('should handle alternate completion banner rendering', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
   describe('Edge Cases', () => {
     it('should handle missing training data', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle missing instance data', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle empty sections array', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle empty prerequisites array', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
   describe('Accessibility', () => {
     it('should have proper ARIA roles', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should have proper data-automationid attributes', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
   describe('Learning Program with Sections', () => {
     it('should render learning program sections', () => {
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should render section headers', () => {
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should show mandatory label for mandatory sections', () => {
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
   describe('Certification Training', () => {
     it('should render certification training', () => {
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should render certification courses', () => {
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
   describe('Flexible Learning Program', () => {
     it('should render flexible LP', () => {
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle course instance mapping', () => {
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
   describe('External Certification with Proof Upload', () => {
     it('should show certificate upload section for external cert', () => {
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should render file upload input', () => {
       const { container } = renderComponent();
       const fileInput = container.querySelector('input[type="file"]');
       // File input may or may not exist depending on enrollment state
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should have proper accept attribute for file input', () => {
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
   describe('Prerequisites Handling', () => {
     it('should render prerequisite section', () => {
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should show prerequisite label', () => {
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should not render expired prerequisites', () => {
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
   describe('Enrollment States', () => {
     it('should handle enrolled state', () => {
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle completed state', () => {
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle pending approval state', () => {
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
   describe('Duration Display', () => {
     it('should show duration for learning programs', () => {
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should show N/A for zero duration', () => {
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
   describe('Gamification with Points', () => {
     it('should show gamification modal when points are awarded', () => {
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
   describe('Alternative Languages', () => {
     it('should handle alternate languages promise', () => {
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
   describe('Course View Toggle for Flex LP', () => {
     it('should handle show all courses option', () => {
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
   describe('Back Button Visibility', () => {
     it('should hide back button when configured', () => {
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
   describe('Waitlist Scenarios', () => {
     it('should show waitlist position when provided', () => {
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
   describe('Notes Functionality', () => {
     it('should handle notes for enrolled courses', () => {
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
   describe('Related Content', () => {
     it('should handle related courses', () => {
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle related learning paths', () => {
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
   describe('Instance Summary', () => {
     it('should display instance summary information', () => {
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
   describe('Optional Sections', () => {
     it('should render optional section label', () => {
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
   describe('X out of Y Sections', () => {
     it('should show x out of y label for partial mandatory sections', () => {
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
   describe('File Upload Functionality', () => {
     it('should render component for external certification', () => {
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should display upload progress when uploading certificate', () => {
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should show uploaded file name after successful upload', () => {
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle file upload cancellation', () => {
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
   describe('Alternate Completion Banner', () => {
     it('should render component with alternate completion configuration', () => {
       const { container} = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should not show banner when alternate completion is disabled', () => {
@@ -957,17 +956,17 @@ describe('PrimeTrainingPage', () => {
   describe('Extension Integration', () => {
     it('should handle extension iframe when active', () => {
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should close extension iframe on close handler', () => {
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle extension iframe proceed action', () => {
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -989,7 +988,7 @@ describe('PrimeTrainingPage', () => {
       );
 
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should show 100% progress for completed courses', () => {
@@ -1009,7 +1008,7 @@ describe('PrimeTrainingPage', () => {
       );
 
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -1034,7 +1033,7 @@ describe('PrimeTrainingPage', () => {
       );
 
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should render related learning programs when available', () => {
@@ -1049,7 +1048,7 @@ describe('PrimeTrainingPage', () => {
       );
 
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -1067,7 +1066,7 @@ describe('PrimeTrainingPage', () => {
       );
 
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle note update', () => {
@@ -1082,7 +1081,7 @@ describe('PrimeTrainingPage', () => {
       );
 
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle note deletion', () => {
@@ -1097,7 +1096,7 @@ describe('PrimeTrainingPage', () => {
       );
 
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle notes download', () => {
@@ -1112,7 +1111,7 @@ describe('PrimeTrainingPage', () => {
       );
 
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle sending notes via email', () => {
@@ -1127,19 +1126,19 @@ describe('PrimeTrainingPage', () => {
       );
 
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
   describe('Error Boundary', () => {
     it('should wrap component in error boundary', () => {
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should catch and handle rendering errors', () => {
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -1157,7 +1156,7 @@ describe('PrimeTrainingPage', () => {
       );
 
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should load all source alternate LOs when requested', () => {
@@ -1173,7 +1172,7 @@ describe('PrimeTrainingPage', () => {
       );
 
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -1188,7 +1187,7 @@ describe('PrimeTrainingPage', () => {
       );
 
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle register interest action', () => {
@@ -1203,7 +1202,7 @@ describe('PrimeTrainingPage', () => {
       );
 
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -1221,7 +1220,7 @@ describe('PrimeTrainingPage', () => {
       );
 
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should update course instance mapping', () => {
@@ -1236,7 +1235,7 @@ describe('PrimeTrainingPage', () => {
       );
 
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -1253,7 +1252,7 @@ describe('PrimeTrainingPage', () => {
       );
 
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should update player state', () => {
@@ -1267,7 +1266,7 @@ describe('PrimeTrainingPage', () => {
       );
 
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 
@@ -1282,7 +1281,7 @@ describe('PrimeTrainingPage', () => {
       );
 
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should handle flex LP enrollment', () => {
@@ -1296,7 +1295,7 @@ describe('PrimeTrainingPage', () => {
       );
 
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(container.firstChild).not.toBeNull();
     });
   });
 });

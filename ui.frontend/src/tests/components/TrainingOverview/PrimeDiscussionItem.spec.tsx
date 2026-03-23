@@ -1,5 +1,6 @@
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
+import { waitFor } from '@testing-library/dom';
 import '@testing-library/jest-dom';
 import PrimeDiscussionItem from '../../../almLib/components/TrainingOverview/PrimeDiscussionItem/PrimeDiscussionItem';
 import {
@@ -102,12 +103,12 @@ describe('PrimeDiscussionItem', () => {
   describe('Basic Rendering', () => {
     it('should render discussion comment', () => {
       render(<PrimeDiscussionItem {...defaultProps} />);
-      expect(screen.getByText('This is a great course!')).toBeTruthy();
+      expect(screen.getByText('This is a great course!')).toHaveTextContent('This is a great course!');
     });
 
     it('should render learner name', () => {
       render(<PrimeDiscussionItem {...defaultProps} />);
-      expect(screen.getByText('Jane Smith')).toBeTruthy();
+      expect(screen.getByText('Jane Smith')).toHaveTextContent('Jane Smith');
     });
 
     it('should render learner avatar', () => {
@@ -171,22 +172,6 @@ describe('PrimeDiscussionItem', () => {
       expect(screen.getByText('Unknown')).toBeTruthy();
     });
 
-    it('should use UNKNOWN id when learner is not provided', () => {
-      const discussionWithoutLearner = {
-        ...mockDiscussion,
-        learner: undefined,
-      };
-
-      render(
-        <PrimeDiscussionItem
-          {...defaultProps}
-          discussion={discussionWithoutLearner as any}
-        />
-      );
-      
-      // Verify Unknown text is rendered
-      expect(screen.getByText('Unknown')).toBeTruthy();
-    });
   });
 
   describe('Delete Functionality - Owner', () => {
@@ -201,7 +186,7 @@ describe('PrimeDiscussionItem', () => {
       };
 
       render(<PrimeDiscussionItem {...defaultProps} discussion={ownDiscussion as any} />);
-      expect(screen.getByTestId('delete-icon')).toBeTruthy();
+      expect(screen.getByTestId('delete-icon')).toHaveAttribute('data-testid', 'delete-icon');
     });
 
     it('should not show delete button for other users comments', () => {
@@ -423,7 +408,7 @@ describe('PrimeDiscussionItem', () => {
           discussion={discussionWithLongComment as any}
         />
       );
-      expect(screen.getByText(longComment)).toBeTruthy();
+      expect(screen.getByText(longComment)).toHaveTextContent(longComment);
     });
 
     it('should handle special characters in comment', () => {
@@ -439,7 +424,7 @@ describe('PrimeDiscussionItem', () => {
           discussion={discussionWithSpecialChars as any}
         />
       );
-      expect(screen.getByText(specialComment)).toBeTruthy();
+      expect(screen.getByText(specialComment)).toHaveTextContent(specialComment);
     });
 
     it('should handle empty comment', () => {
@@ -454,7 +439,7 @@ describe('PrimeDiscussionItem', () => {
       const commentSpan = container.querySelector(
         '[data-automationid="discussions-comment-"]'
       );
-      expect(commentSpan).toBeTruthy();
+      expect(commentSpan).toHaveAttribute('data-automationid', 'discussions-comment-');
     });
 
     it('should handle very long learner names', () => {
@@ -473,7 +458,7 @@ describe('PrimeDiscussionItem', () => {
           discussion={discussionWithLongName as any}
         />
       );
-      expect(screen.getByText(longName)).toBeTruthy();
+      expect(screen.getByText(longName)).toHaveTextContent(longName);
     });
 
     it('should handle past dates correctly', () => {
@@ -514,7 +499,7 @@ describe('PrimeDiscussionItem', () => {
       });
 
       render(<PrimeDiscussionItem {...defaultProps} />);
-      expect(screen.getByTestId('delete-icon')).toBeTruthy();
+      expect(screen.getByTestId('delete-icon')).toHaveAttribute('data-testid', 'delete-icon');
     });
 
     it('should not show delete for non-admin, non-owner', () => {

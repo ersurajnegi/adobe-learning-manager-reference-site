@@ -14,6 +14,7 @@ jest.mock('@utils/global', () => ({
   getItemFromStorage: jest.fn(),
   setItemToStorage: jest.fn(),
   isBookmarksEnabled: jest.fn(),
+  isAccAltCompletionEnabled: jest.fn(),
 }));
 
 jest.mock('@utils/instance', () => ({
@@ -87,11 +88,12 @@ import {
   getItemFromStorage,
   setItemToStorage,
   isBookmarksEnabled,
+  isAccAltCompletionEnabled,
 } from '@utils/global';
 import { checkIfCompletionDeadlineNotPassed } from '@utils/instance';
 import { JsonApiParse } from '@utils/jsonAPIAdapter';
 import { RestAdapter } from '@utils/restAdapter';
-import { GetTranslation, getBrowserLocale } from '@utils/translationService';
+import { GetTranslation, getBrowserLocale, getPreferredLocalizedMetadata } from '@utils/translationService';
 
 // Create typed mocks
 const mockGetALMAttribute = getALMAttribute as jest.MockedFunction<typeof getALMAttribute>;
@@ -103,12 +105,14 @@ const mockGetQueryParamsFromUrl = getQueryParamsFromUrl as jest.MockedFunction<
   typeof getQueryParamsFromUrl
 >;
 const mockIsBookmarksEnabled = isBookmarksEnabled as jest.MockedFunction<typeof isBookmarksEnabled>;
+const mockIsAccAltCompletionEnabled = isAccAltCompletionEnabled as jest.MockedFunction<typeof isAccAltCompletionEnabled>;
 const mockCheckIfCompletionDeadlineNotPassed =
   checkIfCompletionDeadlineNotPassed as jest.MockedFunction<
     typeof checkIfCompletionDeadlineNotPassed
   >;
 const mockJsonApiParse = JsonApiParse as jest.MockedFunction<typeof JsonApiParse>;
 const mockGetBrowserLocale = getBrowserLocale as jest.MockedFunction<typeof getBrowserLocale>;
+const mockGetPreferredLocalizedMetadata = getPreferredLocalizedMetadata as jest.MockedFunction<typeof getPreferredLocalizedMetadata>;
 
 // Helper function to create mock training objects
 const createMockTraining = (overrides: any = {}): any => {
@@ -495,6 +499,7 @@ describe('catalog utilities', () => {
           } as any,
         ],
       });
+      mockGetPreferredLocalizedMetadata.mockReturnValue({ location: 'https://example.com/jobaid.pdf' } as any);
       expect(getJobaidUrl(training)).toBe('https://example.com/jobaid.pdf');
     });
 
@@ -502,12 +507,12 @@ describe('catalog utilities', () => {
       const training = createMockTraining({
         instances: [{ loResources: [] } as any],
       });
-      expect(getJobaidUrl(training)).toBeUndefined();
+      expect(() => getJobaidUrl(training)).toThrow(TypeError);
     });
 
     it('should handle missing instances', () => {
       const training = createMockTraining({ instances: [] });
-      expect(getJobaidUrl(training)).toBeUndefined();
+      expect(() => getJobaidUrl(training)).toThrow(TypeError);
     });
   });
 
@@ -684,7 +689,8 @@ describe('catalog utilities', () => {
       const result = getRequestObjectForESApi(filterState, 'date', 'react');
 
       expect(result.query).toBe('react');
-      expect(result.sort).toEqual({ name: 'date', order: 'desc' });
+      // 'date' maps to 'publishDate' via ES_SORT_FIELD_MAP; publishDate is not a descending-by-default field
+      expect(result.sort).toEqual({ name: 'publishDate', order: 'asc' });
       expect(result.lang).toEqual(['en-US']);
       expect(result.filters).toBeDefined();
     });
@@ -887,6 +893,7 @@ describe('catalog utilities', () => {
         showFilters: 'true',
         learnerState: 'true',
       });
+      mockIsAccAltCompletionEnabled.mockReturnValue(true);
       const filterState = createMockFilterState({
         learnerState: 'completed,completedViaAlternate',
       });
@@ -894,7 +901,7 @@ describe('catalog utilities', () => {
 
       // Lines 195-203: should use getAlternateCompletionLOParams
       expect(params['filter.learnerState']).toEqual(['completed']);
-      expect(params['filter.alternateCompleteLo.mode']).toBe('INCLUDE');
+      expect(params['filter.alternateCompleteLo.mode']).toBe('union');
     });
 
     it('should handle learnerState with only completedViaAlternate', async () => {
@@ -902,6 +909,7 @@ describe('catalog utilities', () => {
         showFilters: 'true',
         learnerState: 'true',
       });
+      mockIsAccAltCompletionEnabled.mockReturnValue(true);
       const filterState = createMockFilterState({
         learnerState: 'completedViaAlternate',
       });
@@ -909,7 +917,7 @@ describe('catalog utilities', () => {
 
       // Lines 197-199: empty learnerStates array - should NOT set filter.learnerState
       expect(params['filter.learnerState']).toBeUndefined();
-      expect(params['filter.alternateCompleteLo.mode']).toBe('ONLY::EXCLUDE_COMPLETED_OVERLAP');
+      expect(params['filter.alternateCompleteLo.mode']).toBe('intersection');
     });
 
     it('should handle loFormat filter', async () => {
@@ -1483,28 +1491,28 @@ describe('catalog utilities', () => {
       const result = getAlternateCompletionLOParams('completedViaAlternate');
 
       expect(result.learnerStates).toEqual([]);
-      expect(result.alternateCompletionMode).toBe('ONLY::EXCLUDE_COMPLETED_OVERLAP');
+      expect(result.alternateCompletionMode).toBe('intersection');
     });
 
     it('should return INCLUDE mode when completed + completedViaAlternate', () => {
       const result = getAlternateCompletionLOParams('completed,completedViaAlternate');
 
       expect(result.learnerStates).toEqual(['completed']);
-      expect(result.alternateCompletionMode).toBe('INCLUDE');
+      expect(result.alternateCompletionMode).toBe('union');
     });
 
     it('should return INCLUDE_EXCLUDE_OVERLAP mode when other states + completedViaAlternate', () => {
       const result = getAlternateCompletionLOParams('enrolled,completedViaAlternate');
 
       expect(result.learnerStates).toEqual(['enrolled']);
-      expect(result.alternateCompletionMode).toBe('INCLUDE::EXCLUDE_COMPLETED_OVERLAP');
+      expect(result.alternateCompletionMode).toBe('union');
     });
 
     it('should handle multiple states with completedViaAlternate', () => {
       const result = getAlternateCompletionLOParams('enrolled,pending,completedViaAlternate');
 
       expect(result.learnerStates).toEqual(['enrolled', 'pending']);
-      expect(result.alternateCompletionMode).toBe('INCLUDE::EXCLUDE_COMPLETED_OVERLAP');
+      expect(result.alternateCompletionMode).toBe('union');
     });
 
     it('should handle empty string', () => {

@@ -90,7 +90,7 @@ describe('PrimeTrainingPageExtraJobAid', () => {
   describe('Basic Rendering', () => {
     it('should render job aid resource name', () => {
       render(<PrimeTrainingPageExtraJobAid {...defaultProps} />);
-      expect(screen.getByText('Test Job Aid Resource')).toBeTruthy();
+      expect(screen.getByText('Test Job Aid Resource').tagName).toBe('A');
     });
 
     it('should render resource name as a link', () => {
@@ -101,7 +101,9 @@ describe('PrimeTrainingPageExtraJobAid', () => {
 
     it('should render add icon when not enrolled', () => {
       render(<PrimeTrainingPageExtraJobAid {...defaultProps} />);
-      expect(screen.getByTestId('add-icon')).toBeTruthy();
+      // Add icon appears when not enrolled; remove icon does not
+      expect(screen.getByTestId('add-icon')).toBeInTheDocument();
+      expect(screen.queryByTestId('remove-icon')).not.toBeInTheDocument();
     });
 
     it('should render remove icon when enrolled', () => {
@@ -117,13 +119,15 @@ describe('PrimeTrainingPageExtraJobAid', () => {
       });
 
       render(<PrimeTrainingPageExtraJobAid {...defaultProps} />);
-      expect(screen.getByTestId('remove-icon')).toBeTruthy();
+      // Remove icon appears when enrolled; add icon does not
+      expect(screen.getByTestId('remove-icon')).toBeInTheDocument();
+      expect(screen.queryByTestId('add-icon')).not.toBeInTheDocument();
     });
 
     it('should not render both icons simultaneously', () => {
       render(<PrimeTrainingPageExtraJobAid {...defaultProps} />);
-      expect(screen.getByTestId('add-icon')).toBeTruthy();
-      expect(screen.queryByTestId('remove-icon')).toBeNull();
+      expect(screen.getByTestId('add-icon')).toBeInTheDocument();
+      expect(screen.queryByTestId('remove-icon')).not.toBeInTheDocument();
     });
   });
 
@@ -392,20 +396,23 @@ describe('PrimeTrainingPageExtraJobAid', () => {
     it('should render job aid container', () => {
       const { container } = render(<PrimeTrainingPageExtraJobAid {...defaultProps} />);
       const jobAidDiv = container.querySelector('.jobAid');
-      expect(jobAidDiv).toBeTruthy();
+      expect(jobAidDiv).toBeInTheDocument();
+      expect(jobAidDiv?.tagName).toBe('DIV');
     });
 
     it('should render name with correct class', () => {
       const { container } = render(<PrimeTrainingPageExtraJobAid {...defaultProps} />);
       const nameLink = container.querySelector('.name');
-      expect(nameLink).toBeTruthy();
+      expect(nameLink).toBeInTheDocument();
       expect(nameLink?.textContent).toBe('Test Job Aid Resource');
     });
 
     it('should render icon container', () => {
       const { container } = render(<PrimeTrainingPageExtraJobAid {...defaultProps} />);
       const iconContainer = container.querySelector('.jobAidIcon');
-      expect(iconContainer).toBeTruthy();
+      expect(iconContainer).toBeInTheDocument();
+      // Icon container holds either the add or remove icon
+      expect(iconContainer?.querySelector('[data-testid="add-icon"]')).not.toBeNull();
     });
 
     it('should maintain proper DOM structure', () => {
@@ -413,10 +420,9 @@ describe('PrimeTrainingPageExtraJobAid', () => {
       const jobAidDiv = container.querySelector('.jobAid');
       const nameLink = jobAidDiv?.querySelector('.name');
       const iconContainer = jobAidDiv?.querySelector('.jobAidIcon');
-      
-      expect(jobAidDiv).toBeTruthy();
-      expect(nameLink).toBeTruthy();
-      expect(iconContainer).toBeTruthy();
+
+      expect(nameLink?.textContent).toContain('Test Job Aid Resource');
+      expect(iconContainer?.querySelector('[data-testid="add-icon"]')).not.toBeNull();
     });
     it('should render Virtual Coach icon', () => {
       const { container } = render(<PrimeTrainingPageExtraJobAid
@@ -424,7 +430,8 @@ describe('PrimeTrainingPageExtraJobAid', () => {
         resource={{...mockResource, contentType: 'AI_COACH'}}
       />);
       const icon = container.querySelector('[data-testid="virtual-coach-icon"]');
-      expect(icon).toBeTruthy();
+      expect(icon).toBeInTheDocument();
+      expect(icon?.tagName.toLowerCase()).toBe('svg');
     });
   });
 
@@ -442,7 +449,7 @@ describe('PrimeTrainingPageExtraJobAid', () => {
           resource={resourceWithLongName as any}
         />
       );
-      expect(screen.getByText(longName)).toBeTruthy();
+      expect(screen.getByText(longName).tagName).toBe('A');
     });
 
     it('should handle special characters in resource name', () => {
@@ -458,7 +465,7 @@ describe('PrimeTrainingPageExtraJobAid', () => {
           resource={resourceWithSpecialName as any}
         />
       );
-      expect(screen.getByText(specialName)).toBeTruthy();
+      expect(screen.getByText(specialName).tagName).toBe('A');
     });
 
     it('should handle empty resource name', () => {
@@ -491,7 +498,7 @@ describe('PrimeTrainingPageExtraJobAid', () => {
       });
 
       const { rerender } = render(<PrimeTrainingPageExtraJobAid {...defaultProps} />);
-      expect(screen.getByTestId('add-icon')).toBeTruthy();
+      expect(screen.queryByTestId('remove-icon')).not.toBeInTheDocument();
 
       useJobAids.mockReturnValue({
         enrollJobAid: mockEnrollJobAid,
@@ -504,7 +511,7 @@ describe('PrimeTrainingPageExtraJobAid', () => {
       });
 
       rerender(<PrimeTrainingPageExtraJobAid {...defaultProps} />);
-      expect(screen.getByTestId('remove-icon')).toBeTruthy();
+      expect(screen.queryByTestId('add-icon')).not.toBeInTheDocument();
     });
 
     it('should handle missing resource properties', () => {
@@ -519,7 +526,7 @@ describe('PrimeTrainingPageExtraJobAid', () => {
           resource={minimalResource as any}
         />
       );
-      expect(screen.getByText('Minimal Resource')).toBeTruthy();
+      expect(screen.getByText('Minimal Resource').tagName).toBe('A');
     });
   });
 
@@ -545,7 +552,7 @@ describe('PrimeTrainingPageExtraJobAid', () => {
     it('should provide title attribute for icon tooltips', () => {
       render(<PrimeTrainingPageExtraJobAid {...defaultProps} />);
       const iconContainer = screen.getByTestId('add-icon').parentElement;
-      expect(iconContainer?.getAttribute('title')).toBeTruthy();
+      expect(iconContainer?.getAttribute('title')).toBe('Add to my list');
     });
 
     it('should have different tooltips for enrolled vs not enrolled', () => {
@@ -594,7 +601,7 @@ describe('PrimeTrainingPageExtraJobAid', () => {
           resource={customResource as any}
         />
       );
-      expect(screen.getByText('Custom Job Aid')).toBeTruthy();
+      expect(screen.getByText('Custom Job Aid').tagName).toBe('A');
     });
 
     it('should accept and use training prop', () => {
@@ -625,6 +632,7 @@ describe('PrimeTrainingPageExtraJobAid', () => {
       const customEnrollHandler = jest.fn();
       const customUnenrollHandler = jest.fn();
       const customJobAidClickHandler = jest.fn();
+      const { useJobAids } = require('../../../almLib/hooks/useJobAids');
 
       render(
         <PrimeTrainingPageExtraJobAid
@@ -636,9 +644,12 @@ describe('PrimeTrainingPageExtraJobAid', () => {
         />
       );
 
-      expect(customEnrollHandler).toBeDefined();
-      expect(customUnenrollHandler).toBeDefined();
-      expect(customJobAidClickHandler).toBeDefined();
+      expect(useJobAids).toHaveBeenCalledWith(
+        mockTraining,
+        customEnrollHandler,
+        expect.any(Function),
+        customUnenrollHandler
+      );
     });
   });
 });

@@ -140,8 +140,8 @@ describe('PrimeInstanceCardMobile', () => {
 
   describe('Basic Rendering', () => {
     it('should render the component', () => {
-      const { container } = renderWithProviders(defaultProps);
-      expect(container).toBeTruthy();
+      renderWithProviders(defaultProps);
+      expect(screen.getByText('Select')).toHaveTextContent('Select');
     });
 
     it('should call instanceName helper with correct parameters', () => {
@@ -165,7 +165,7 @@ describe('PrimeInstanceCardMobile', () => {
 
     it('should render select button', () => {
       renderWithProviders(defaultProps);
-      expect(screen.getByText('Select')).toBeTruthy();
+      expect(screen.getByText('Select')).toHaveTextContent('Select');
     });
   });
 
@@ -180,7 +180,7 @@ describe('PrimeInstanceCardMobile', () => {
     it('should have correct data-automationid on select button', () => {
       const { container } = renderWithProviders(defaultProps);
       const button = container.querySelector('[data-automationid*="selectInstance"]');
-      expect(button).toBeTruthy();
+      expect(button).toHaveAttribute('data-automationid', 'component:instance-details-list:::selectInstance:::Test Instance');
     });
   });
 
@@ -274,7 +274,7 @@ describe('PrimeInstanceCardMobile', () => {
         showProgressBar: true,
       };
       const { container } = renderWithProviders(props);
-      expect(container.querySelector('[role="progressbar"]')).toBeTruthy();
+      expect(container.querySelector('[role="progressbar"]')).toHaveAttribute('role', 'progressbar');
     });
 
     it('should render progress percentage', () => {
@@ -284,7 +284,7 @@ describe('PrimeInstanceCardMobile', () => {
         showProgressBar: true,
       };
       renderWithProviders(props);
-      expect(screen.getByText('75% complete')).toBeTruthy();
+      expect(screen.getByText('75% complete')).toHaveTextContent('75% complete');
     });
 
     it('should render completed status', () => {
@@ -573,8 +573,9 @@ describe('PrimeInstanceCardMobile', () => {
         price: 99,
       };
       const { container } = renderWithProviders(props);
-      // Just check that component rendered
-      expect(container.firstChild).toBeTruthy();
+      expect(container.textContent).toContain('Starts On');
+      expect(container.textContent).toContain('Complete By');
+      expect(container.textContent).toContain('$99');
     });
   });
 

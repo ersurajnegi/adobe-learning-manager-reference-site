@@ -82,28 +82,26 @@ describe('PrimeNotificationsList', () => {
   };
 
   describe('Basic Rendering', () => {
-    it('should render the component', () => {
+    it('should render the component with notifications container id', () => {
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.querySelector('#notifications')).not.toBeNull();
     });
 
     it('should render notifications container with id', () => {
       const { container } = renderComponent();
-      const notificationsDiv = container.querySelector('#notifications');
-      expect(notificationsDiv).toBeTruthy();
+      expect(container.querySelector('#notifications')).not.toBeNull();
     });
 
     it('should render as unordered list', () => {
       const { container } = renderComponent();
-      const ul = container.querySelector('ul');
-      expect(ul).toBeTruthy();
+      expect(container.querySelector('ul')).not.toBeNull();
     });
 
     it('should render all notifications', () => {
       renderComponent();
-      expect(screen.getByTestId('notification-notif-1')).toBeTruthy();
-      expect(screen.getByTestId('notification-notif-2')).toBeTruthy();
-      expect(screen.getByTestId('notification-notif-3')).toBeTruthy();
+      expect(screen.getByTestId('notification-notif-1')).toHaveTextContent('You completed React Course');
+      expect(screen.getByTestId('notification-notif-2')).toHaveTextContent('Session starts at 10 AM');
+      expect(screen.getByTestId('notification-notif-3')).toHaveTextContent('New announcement available');
     });
 
     it('should render notification messages', () => {
@@ -135,7 +133,7 @@ describe('PrimeNotificationsList', () => {
     it('should render empty message with correct formatting', () => {
       const { container } = renderComponent({ notifications: [] });
       const emptyDiv = container.querySelector('[class*="notificationEmpty"]');
-      expect(emptyDiv).toBeTruthy();
+      expect(emptyDiv).not.toBeNull();
     });
 
     it('should handle null notifications', () => {
@@ -152,7 +150,7 @@ describe('PrimeNotificationsList', () => {
   describe('Loading State', () => {
     it('should render loader when isLoading is true', () => {
       renderComponent({ isLoading: true });
-      expect(screen.getByTestId('loader')).toBeTruthy();
+      expect(screen.getByTestId('loader')).toHaveTextContent('Loading...');
     });
 
     it('should not render notifications when loading', () => {
@@ -172,12 +170,12 @@ describe('PrimeNotificationsList', () => {
     it('should render loader in wrapper div', () => {
       const { container } = renderComponent({ isLoading: true });
       const loaderWrapper = container.querySelector('[class*="notificationLoaderWrapper"]');
-      expect(loaderWrapper).toBeTruthy();
+      expect(loaderWrapper).not.toBeNull();
     });
 
     it('should render notifications when not loading', () => {
       renderComponent({ isLoading: false });
-      expect(screen.getByTestId('notification-notif-1')).toBeTruthy();
+      expect(screen.getByTestId('notification-notif-1')).toHaveTextContent('You completed React Course');
     });
   });
 
@@ -207,7 +205,7 @@ describe('PrimeNotificationsList', () => {
     it('should render elementRef div at the bottom', () => {
       const { container } = renderComponent();
       const refDiv = container.querySelector('#notifications > div:last-child');
-      expect(refDiv).toBeTruthy();
+      expect(refDiv).not.toBeNull();
     });
 
     it('should call useLoadMore when notifications change', () => {
@@ -247,31 +245,31 @@ describe('PrimeNotificationsList', () => {
 
     it('should pass redirectOverviewPage to items', () => {
       renderComponent();
-      // Component renders, prop is passed
-      expect(screen.getByTestId('notification-notif-1')).toBeTruthy();
+      // Each notification item is rendered with correct message content
+      expect(screen.getByTestId('notification-notif-1')).toHaveTextContent('You completed React Course');
     });
 
     it('should pass setAnnouncementOpen to items', () => {
       renderComponent();
-      expect(screen.getByTestId('notification-notif-1')).toBeTruthy();
+      expect(screen.getByTestId('notification-notif-1')).toHaveTextContent('You completed React Course');
     });
 
     it('should pass setShowNotifications to items', () => {
       renderComponent();
-      expect(screen.getByTestId('notification-notif-1')).toBeTruthy();
+      expect(screen.getByTestId('notification-notif-1')).toHaveTextContent('You completed React Course');
     });
 
     it('should pass setAnnouncementData to items', () => {
       renderComponent();
-      expect(screen.getByTestId('notification-notif-1')).toBeTruthy();
+      expect(screen.getByTestId('notification-notif-1')).toHaveTextContent('You completed React Course');
     });
 
     it('should use notification id as key', () => {
-      const { container } = renderComponent();
-      // Keys are used internally by React, check that items render
-      expect(screen.getByTestId('notification-notif-1')).toBeTruthy();
-      expect(screen.getByTestId('notification-notif-2')).toBeTruthy();
-      expect(screen.getByTestId('notification-notif-3')).toBeTruthy();
+      renderComponent();
+      // Each unique notification is rendered with its own message
+      expect(screen.getByTestId('notification-notif-1')).toHaveTextContent('You completed React Course');
+      expect(screen.getByTestId('notification-notif-2')).toHaveTextContent('Session starts at 10 AM');
+      expect(screen.getByTestId('notification-notif-3')).toHaveTextContent('New announcement available');
     });
   });
 
@@ -281,20 +279,20 @@ describe('PrimeNotificationsList', () => {
     // These tests verify that the functions exist but acknowledge they don't work.
 
     it('should have keyboard navigation functions defined (unused)', () => {
-      // The component has handleKeyPress defined but not attached
+      // The component has handleKeyPress defined but not attached; notifications still render
       const { container } = renderComponent();
-      expect(container).toBeTruthy();
+      expect(container.querySelector('#notifications')).not.toBeNull();
     });
 
     it('should not crash when keyboard events occur', () => {
       const { container } = renderComponent();
       const notificationsDiv = container.querySelector('#notifications') as HTMLElement;
 
-      expect(() => {
-        fireEvent.keyDown(notificationsDiv, { code: 'ArrowDown' });
-        fireEvent.keyDown(notificationsDiv, { code: 'ArrowUp' });
-        fireEvent.keyDown(notificationsDiv, { code: 'Tab' });
-      }).not.toThrow();
+      fireEvent.keyDown(notificationsDiv, { code: 'ArrowDown' });
+      fireEvent.keyDown(notificationsDiv, { code: 'ArrowUp' });
+      fireEvent.keyDown(notificationsDiv, { code: 'Tab' });
+      // handleKeyPress is defined but not attached — notifications remain rendered after key events
+      expect(container.querySelector('#notifications')).not.toBeNull();
     });
   });
 
@@ -357,7 +355,7 @@ describe('PrimeNotificationsList', () => {
         </IntlProvider>
       );
 
-      expect(container).toBeTruthy();
+      expect(container.querySelector('#notifications')).not.toBeNull();
     });
 
     it('should handle empty string message', () => {
@@ -371,7 +369,8 @@ describe('PrimeNotificationsList', () => {
       ];
 
       renderComponent({ notifications: emptyMessage });
-      expect(screen.getByTestId('notification-notif-1')).toBeTruthy();
+      // Item is rendered even when message is empty — verify element exists with empty content
+      expect(screen.getByTestId('notification-notif-1')).toHaveTextContent('');
     });
 
     it('should render correctly when switching from loading to loaded', () => {
@@ -381,7 +380,7 @@ describe('PrimeNotificationsList', () => {
         </IntlProvider>
       );
 
-      expect(screen.getByTestId('loader')).toBeTruthy();
+      expect(screen.getByTestId('loader')).toHaveTextContent('Loading...');
 
       rerender(
         <IntlProvider locale="en-US">
@@ -390,7 +389,7 @@ describe('PrimeNotificationsList', () => {
       );
 
       expect(screen.queryByTestId('loader')).toBeNull();
-      expect(screen.getByTestId('notification-notif-1')).toBeTruthy();
+      expect(screen.getByTestId('notification-notif-1')).toHaveTextContent('You completed React Course');
     });
 
     it('should render correctly when switching from empty to loaded', () => {
@@ -409,7 +408,7 @@ describe('PrimeNotificationsList', () => {
       );
 
       expect(container.textContent).not.toContain('No notifications available');
-      expect(screen.getByTestId('notification-notif-1')).toBeTruthy();
+      expect(screen.getByTestId('notification-notif-1')).toHaveTextContent('You completed React Course');
     });
   });
 

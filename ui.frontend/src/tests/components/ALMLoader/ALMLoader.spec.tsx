@@ -54,7 +54,7 @@ describe('ALMLoader', () => {
       renderWithIntl(<ALMLoader />);
 
       const image = screen.getByRole('img');
-      expect(image).toBeTruthy();
+      expect(image.tagName).toBe('IMG');
     });
 
     it('should have correct section with loadingContainer class', () => {
@@ -267,7 +267,7 @@ describe('ALMLoader', () => {
       renderWithIntl(<ALMLoader />);
 
       const image = screen.getByAltText('Loading');
-      expect(image).toBeTruthy();
+      expect(image.getAttribute('alt')).toBe('Loading');
     });
 
     it('should be findable by alt text', () => {
@@ -278,19 +278,22 @@ describe('ALMLoader', () => {
       renderWithIntl(<ALMLoader />, messages);
 
       const image = screen.getByAltText('Please wait...');
-      expect(image).toBeTruthy();
+      expect(image.getAttribute('alt')).toBe('Please wait...');
     });
   });
 
   describe('Component Lifecycle', () => {
     it('should not throw error on mount', () => {
-      expect(() => renderWithIntl(<ALMLoader />)).not.toThrow();
+      const { container } = renderWithIntl(<ALMLoader />);
+      expect(container.firstChild).not.toBeNull();
     });
 
     it('should not throw error on unmount', () => {
-      const { unmount } = renderWithIntl(<ALMLoader />);
+      const { unmount, container } = renderWithIntl(<ALMLoader />);
 
-      expect(() => unmount()).not.toThrow();
+      expect(container.firstChild).not.toBeNull();
+      unmount();
+      expect(container.firstChild).toBeNull();
     });
 
     it('should re-render with different props', () => {

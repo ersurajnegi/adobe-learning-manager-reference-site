@@ -306,42 +306,37 @@ describe('ALMCompliance', () => {
   });
 
   describe('Basic Rendering', () => {
-    it('should render without crashing', () => {
+    it('should render wrapped in ALMErrorBoundary', () => {
       renderWithIntl(<ALMCompliance widget={mockWidget} />);
-      expect(screen.getByTestId('error-boundary')).toBeTruthy();
+      expect(screen.getByTestId('error-boundary').getAttribute('data-testid')).toBe('error-boundary');
     });
 
-    it('should render with ALMErrorBoundary', () => {
+    it('should render compliance donut container element', () => {
       renderWithIntl(<ALMCompliance widget={mockWidget} />);
-      expect(screen.getByTestId('error-boundary')).toBeTruthy();
-    });
-
-    it('should render compliance donut container', () => {
-      renderWithIntl(<ALMCompliance widget={mockWidget} />);
-      expect(getByAutomationId('compliance-donut-container')).toBeTruthy();
+      expect(getByAutomationId('compliance-donut-container').getAttribute('data-automationid')).toBe('compliance-donut-container');
     });
   });
 
   describe('Props Handling', () => {
-    it('should accept widget prop', () => {
+    it('should render compliance donut container with widget prop', () => {
       renderWithIntl(<ALMCompliance widget={mockWidget} />);
-      expect(getByAutomationId('compliance-donut-container')).toBeTruthy();
+      expect(getByAutomationId('compliance-donut-container').getAttribute('data-automationid')).toBe('compliance-donut-container');
     });
 
-    it('should accept doRefresh prop', () => {
+    it('should render compliance donut container when doRefresh is provided', () => {
       const doRefresh = jest.fn();
       renderWithIntl(<ALMCompliance widget={mockWidget} doRefresh={doRefresh} />);
-      expect(getByAutomationId('compliance-donut-container')).toBeTruthy();
+      expect(getByAutomationId('compliance-donut-container').getAttribute('data-automationid')).toBe('compliance-donut-container');
     });
 
-    it('should accept disableLinks prop', () => {
+    it('should call useWidgetLayout with disableLinks widget attribute', () => {
       renderWithIntl(<ALMCompliance widget={mockWidget} disableLinks={true} />);
-      expect(getByAutomationId('compliance-donut-container')).toBeTruthy();
+      expect(mockUseWidgetLayout).toHaveBeenCalledWith(expect.objectContaining({ widget: mockWidget }));
     });
 
-    it('should accept isInspectMode prop', () => {
+    it('should not render inspect mode when isInspectMode is true but not custom page', () => {
       renderWithIntl(<ALMCompliance widget={mockWidget} isInspectMode={true} />);
-      expect(getByAutomationId('compliance-donut-container')).toBeTruthy();
+      expect(screen.queryByTestId('inspect-mode')).toBeNull();
     });
   });
 
@@ -361,9 +356,9 @@ describe('ALMCompliance', () => {
         ...mockUseCompliance(),
         fetchingData: false,
       });
-      
+
       renderWithIntl(<ALMCompliance widget={mockWidget} />);
-      expect(getByAutomationId('compliance-donut-container')).toBeTruthy();
+      expect(getByAutomationId('compliance-donut-container').getAttribute('data-automationid')).toBe('compliance-donut-container');
     });
   });
 
@@ -386,12 +381,12 @@ describe('ALMCompliance', () => {
 
     it('should render compliance donut container', () => {
       renderWithIntl(<ALMCompliance widget={mockWidget} />);
-      expect(getByAutomationId('compliance-donut-container')).toBeTruthy();
+      expect(getByAutomationId('compliance-donut-container').getAttribute('data-automationid')).toBe('compliance-donut-container');
     });
 
-    it('should render category buttons', () => {
+    it('should render category buttons container', () => {
       renderWithIntl(<ALMCompliance widget={mockWidget} />);
-      expect(getByAutomationId('compliance-buttons')).toBeTruthy();
+      expect(getByAutomationId('compliance-buttons').getAttribute('data-automationid')).toBe('compliance-buttons');
     });
 
     it('should render category buttons for filtering', () => {
@@ -423,28 +418,28 @@ describe('ALMCompliance', () => {
       renderWithIntl(<ALMCompliance widget={mockWidget} />);
       const dividers = screen.getAllByTestId('divider');
       const verticalDivider = dividers.find(d => d.getAttribute('data-orientation') === 'vertical');
-      expect(verticalDivider).toBeTruthy();
+      expect(verticalDivider?.getAttribute('data-orientation')).toBe('vertical');
     });
 
     it('should render both donut and detail view', () => {
       renderWithIntl(<ALMCompliance widget={mockWidget} />);
-      expect(getByAutomationId('compliance-donut-container')).toBeTruthy();
-      expect(getByAutomationId('enrollments-detail-card')).toBeTruthy();
+      expect(getByAutomationId('compliance-donut-container').getAttribute('data-automationid')).toBe('compliance-donut-container');
+      expect(getByAutomationId('enrollments-detail-card').getAttribute('data-automationid')).toBe('enrollments-detail-card');
     });
   });
 
   describe('Header Rendering', () => {
-    it('should render header with title on non-custom page', () => {
+    it('should render h2 heading on non-custom page', () => {
       mockGetIsCustomPage.mockReturnValue(false);
       renderWithIntl(<ALMCompliance widget={mockWidget} />);
       const heading = screen.getByRole('heading', { level: 2 });
-      expect(heading).toBeTruthy();
+      expect(heading.tagName).toBe('H2');
     });
 
     it('should render ALMStripWidgetHeader on custom page', () => {
       mockGetIsCustomPage.mockReturnValue(true);
       renderWithIntl(<ALMCompliance widget={mockWidget} />);
-      expect(screen.getByTestId('strip-widget-header')).toBeTruthy();
+      expect(screen.getByTestId('strip-widget-header').getAttribute('data-testid')).toBe('strip-widget-header');
     });
   });
 
@@ -472,14 +467,14 @@ describe('ALMCompliance', () => {
           },
         },
       });
-      
+
       renderWithIntl(<ALMCompliance widget={mockWidget} />);
-      expect(getByAutomationId('compliance-donut-container')).toBeTruthy();
+      expect(getByAutomationId('compliance-donut-container').getAttribute('data-automationid')).toBe('compliance-donut-container');
     });
   });
 
   describe('Empty States', () => {
-    it('should show empty state when all counts are zero', () => {
+    it('should still render donut container when all counts are zero', () => {
       mockUseCompliance.mockReturnValueOnce({
         ...mockUseCompliance(),
         complianceData: {
@@ -494,32 +489,32 @@ describe('ALMCompliance', () => {
           },
         },
       });
-      
+
       renderWithIntl(<ALMCompliance widget={mockWidget} />);
       // Component should still render the donut container, just with zero counts
-      expect(getByAutomationId('compliance-donut-container')).toBeTruthy();
+      expect(getByAutomationId('compliance-donut-container').getAttribute('data-automationid')).toBe('compliance-donut-container');
     });
   });
 
   describe('More Enrollments State', () => {
-    it('should render compliance donut when enrollments are within limit', () => {
+    it('should render compliance donut container when enrollments are within limit', () => {
       mockUseCompliance.mockReturnValueOnce({
         ...mockUseCompliance(),
         isEnrollmentsOverLimit: 'false',
       });
-      
+
       renderWithIntl(<ALMCompliance widget={mockWidget} />);
-      expect(getByAutomationId('compliance-donut-container')).toBeTruthy();
+      expect(getByAutomationId('compliance-donut-container').getAttribute('data-automationid')).toBe('compliance-donut-container');
     });
 
-    it('should handle empty enrollments over limit state', () => {
+    it('should render compliance donut container when isEnrollmentsOverLimit is empty string', () => {
       mockUseCompliance.mockReturnValueOnce({
         ...mockUseCompliance(),
         isEnrollmentsOverLimit: '',
       });
-      
+
       renderWithIntl(<ALMCompliance widget={mockWidget} />);
-      expect(getByAutomationId('compliance-donut-container')).toBeTruthy();
+      expect(getByAutomationId('compliance-donut-container').getAttribute('data-automationid')).toBe('compliance-donut-container');
     });
   });
 
@@ -532,9 +527,9 @@ describe('ALMCompliance', () => {
         widgetContainerHeight: 400,
         changeHoverState: jest.fn(),
       });
-      
+
       renderWithIntl(<ALMCompliance widget={mockWidget} isInspectMode={true} />);
-      expect(screen.getByTestId('inspect-mode')).toBeTruthy();
+      expect(screen.getByTestId('inspect-mode').textContent).toBe('Inspect Mode');
     });
 
     it('should not show inspect mode when not hovered', () => {
@@ -578,13 +573,13 @@ describe('ALMCompliance', () => {
         singleCardWidth: 500,
         widgetId: 'widget-123',
       });
-      
+
       renderWithIntl(<ALMCompliance widget={mockWidget} />);
       const card = screen.getByRole('complementary');
-      expect(card).toBeTruthy();
+      expect(card.tagName).toBe('SECTION');
     });
 
-    it('should use widgetId from useWidgetLayout', () => {
+    it('should use widgetId from useWidgetLayout as section id', () => {
       const customWidgetId = 'custom-widget-id';
       mockUseWidgetLayout.mockReturnValue({
         containerWidth: 800,
@@ -593,10 +588,10 @@ describe('ALMCompliance', () => {
         singleCardWidth: 400,
         widgetId: customWidgetId,
       });
-      
+
       renderWithIntl(<ALMCompliance widget={mockWidget} />);
       const section = document.getElementById(customWidgetId);
-      expect(section).toBeTruthy();
+      expect(section?.getAttribute('id')).toBe(customWidgetId);
     });
   });
 
@@ -615,20 +610,20 @@ describe('ALMCompliance', () => {
       expect(mockUseCompliance).toHaveBeenCalledWith(true, 'test-label');
     });
 
-    it('should handle missing user context', () => {
+    it('should render with error boundary when user context is null', () => {
       mockUseUserContext.mockReturnValue(null);
-      
+
       renderWithIntl(<ALMCompliance widget={mockWidget} />);
-      expect(screen.getByTestId('error-boundary')).toBeTruthy();
+      expect(screen.getByTestId('error-boundary').getAttribute('data-testid')).toBe('error-boundary');
     });
 
-    it('should handle missing account in user', () => {
+    it('should render with error boundary when account is missing from user', () => {
       mockUseUserContext.mockReturnValue({
         user: {},
       });
-      
+
       renderWithIntl(<ALMCompliance widget={mockWidget} />);
-      expect(screen.getByTestId('error-boundary')).toBeTruthy();
+      expect(screen.getByTestId('error-boundary').getAttribute('data-testid')).toBe('error-boundary');
     });
   });
 
@@ -659,10 +654,9 @@ describe('ALMCompliance', () => {
       expect(mockGetTranslation).toHaveBeenCalledWith('cpw.detail.header', true);
     });
 
-    it('should use intl locale', () => {
+    it('should call GetTranslation for widget title with the correct key', () => {
       renderWithIntl(<ALMCompliance widget={mockWidget} />);
-      // Just verify the component renders successfully with intl
-      expect(screen.getByTestId('error-boundary')).toBeTruthy();
+      expect(mockGetTranslation).toHaveBeenCalledWith('cpw.detail.header', true);
     });
   });
 
@@ -703,13 +697,13 @@ describe('ALMCompliance', () => {
   });
 
   describe('Edge Cases', () => {
-    it('should handle widget without attributes', () => {
+    it('should render compliance donut container with widget without custom attributes', () => {
       const widgetWithoutAttrs = { id: 'test-widget', attributes: {} };
       renderWithIntl(<ALMCompliance widget={widgetWithoutAttrs as any} />);
-      expect(getByAutomationId('compliance-donut-container')).toBeTruthy();
+      expect(getByAutomationId('compliance-donut-container').getAttribute('data-automationid')).toBe('compliance-donut-container');
     });
 
-    it('should handle zero container width', () => {
+    it('should render with error boundary when container width is zero', () => {
       mockUseWidgetLayout.mockReturnValue({
         containerWidth: 0,
         noOfCards: 1,
@@ -717,9 +711,9 @@ describe('ALMCompliance', () => {
         singleCardWidth: 0,
         widgetId: 'widget-123',
       });
-      
+
       renderWithIntl(<ALMCompliance widget={mockWidget} />);
-      expect(screen.getByTestId('error-boundary')).toBeTruthy();
+      expect(screen.getByTestId('error-boundary').getAttribute('data-testid')).toBe('error-boundary');
     });
   });
 });

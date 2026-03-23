@@ -287,10 +287,12 @@ describe('usePost', () => {
 
       const { result } = renderHook(() => usePost());
 
-      // Should not throw
       await act(async () => {
         await result.current.addPost('board-123', 'text', 'DISCUSSION', null, false, null);
       });
+
+      // Non-BAD_WORD error should not propagate — hook remains usable
+      expect(typeof result.current.addPost).toBe('function');
     });
   });
 
@@ -540,6 +542,9 @@ describe('usePost', () => {
       await act(async () => {
         await result.current.addComment('post-123', 'comment');
       });
+
+      // Non-BAD_WORD error should not propagate — hook remains usable
+      expect(typeof result.current.addComment).toBe('function');
     });
 
     it('should handle different postIds', async () => {

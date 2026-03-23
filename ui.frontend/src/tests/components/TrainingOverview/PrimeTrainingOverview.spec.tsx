@@ -178,9 +178,9 @@ describe('PrimeTrainingOverview', () => {
     it('should render a single course', () => {
       const course = createMockCourse('course1', 'Test Course');
       renderComponent({ trainings: [course] });
-      
-      expect(screen.getByTestId('course-container-course1')).toBeTruthy();
-      expect(screen.getByText('Course: Test Course')).toBeTruthy();
+
+      expect(screen.getByTestId('course-container-course1')).toHaveTextContent('Course: Test Course');
+      expect(screen.getByText('Course: Test Course')).toHaveTextContent('Course: Test Course');
     });
 
     it('should render multiple courses', () => {
@@ -190,10 +190,10 @@ describe('PrimeTrainingOverview', () => {
         createMockCourse('course3', 'Course 3'),
       ];
       renderComponent({ trainings: courses });
-      
-      expect(screen.getByTestId('course-container-course1')).toBeTruthy();
-      expect(screen.getByTestId('course-container-course2')).toBeTruthy();
-      expect(screen.getByTestId('course-container-course3')).toBeTruthy();
+
+      expect(screen.getByTestId('course-container-course1')).toHaveTextContent('Course: Course 1');
+      expect(screen.getByTestId('course-container-course2')).toHaveTextContent('Course: Course 2');
+      expect(screen.getByTestId('course-container-course3')).toHaveTextContent('Course: Course 3');
     });
 
     it('should not render course when showUnselectedLOs is true and not parent flex LP', () => {
@@ -213,9 +213,9 @@ describe('PrimeTrainingOverview', () => {
     it('should render a single learning program', () => {
       const lp = createMockLP('lp1', 'Test LP');
       renderComponent({ trainings: [lp] });
-      
-      expect(screen.getByTestId('lp-container-lp1')).toBeTruthy();
-      expect(screen.getByText('LP: Test LP')).toBeTruthy();
+
+      expect(screen.getByTestId('lp-container-lp1')).toHaveTextContent('LP: Test LP');
+      expect(screen.getByText('LP: Test LP')).toHaveTextContent('LP: Test LP');
     });
 
     it('should render multiple learning programs', () => {
@@ -224,16 +224,16 @@ describe('PrimeTrainingOverview', () => {
         createMockLP('lp2', 'LP 2'),
       ];
       renderComponent({ trainings: lps });
-      
-      expect(screen.getByTestId('lp-container-lp1')).toBeTruthy();
-      expect(screen.getByTestId('lp-container-lp2')).toBeTruthy();
+
+      expect(screen.getByTestId('lp-container-lp1')).toHaveTextContent('LP: LP 1');
+      expect(screen.getByTestId('lp-container-lp2')).toHaveTextContent('LP: LP 2');
     });
 
     it('should render flexible learning program', () => {
       const flexLP = createMockLP('flex1', 'Flexible LP', true);
       renderComponent({ trainings: [flexLP] });
-      
-      expect(screen.getByTestId('lp-container-flex1')).toBeTruthy();
+
+      expect(screen.getByTestId('lp-container-flex1')).toHaveTextContent('LP: Flexible LP');
     });
 
   });
@@ -249,10 +249,10 @@ describe('PrimeTrainingOverview', () => {
       
       renderComponent({ trainings });
       
-      expect(screen.getByTestId('course-container-course1')).toBeTruthy();
-      expect(screen.getByTestId('lp-container-lp1')).toBeTruthy();
-      expect(screen.getByTestId('course-container-course2')).toBeTruthy();
-      expect(screen.getByTestId('lp-container-lp2')).toBeTruthy();
+      expect(screen.getByTestId('course-container-course1')).toHaveTextContent('Course: Course 1');
+      expect(screen.getByTestId('lp-container-lp1')).toHaveTextContent('LP: LP 1');
+      expect(screen.getByTestId('course-container-course2')).toHaveTextContent('Course: Course 2');
+      expect(screen.getByTestId('lp-container-lp2')).toHaveTextContent('LP: LP 2');
     });
 
     it('should maintain correct order of mixed trainings', () => {
@@ -272,13 +272,13 @@ describe('PrimeTrainingOverview', () => {
   describe('Flex LP Logic', () => {
     it('should handle flexible LP as parent', () => {
       const course = createMockCourse('course1', 'Course in Flex LP');
-      
-      renderComponent({ 
+
+      renderComponent({
         trainings: [course],
         isFlexible: true,
       });
-      
-      expect(screen.getByTestId('course-container-course1')).toBeTruthy();
+
+      expect(screen.getByTestId('course-container-course1')).toHaveTextContent('Course: Course in Flex LP');
     });
 
     it('should hide unselected courses in non-flex LP when showUnselectedLOs is true', () => {
@@ -295,14 +295,14 @@ describe('PrimeTrainingOverview', () => {
 
     it('should handle selected courses in flex LP', () => {
       const course = createMockCourse('course1', 'Selected Course');
-      
-      renderComponent({ 
+
+      renderComponent({
         trainings: [course],
         isFlexible: true,
         selectedLoList: { course1: true },
       });
-      
-      expect(screen.getByTestId('course-container-course1')).toBeTruthy();
+
+      expect(screen.getByTestId('course-container-course1')).toHaveTextContent('Course: Selected Course');
     });
 
     it('should handle flexible LP with all courses selected', () => {
@@ -339,21 +339,21 @@ describe('PrimeTrainingOverview', () => {
     it('should handle training with missing instances', () => {
       const course = createMockCourse('course1', 'No Instances');
       course.instances = [];
-      
-      const { container } = renderComponent({ trainings: [course] });
-      
-      expect(container).toBeTruthy();
+
+      renderComponent({ trainings: [course] });
+
+      expect(screen.getByTestId('course-container-course1')).toHaveTextContent('Course: No Instances');
     });
 
     it('should handle very long training list', () => {
-      const trainings = Array.from({ length: 50 }, (_, i) => 
+      const trainings = Array.from({ length: 50 }, (_, i) =>
         createMockCourse(`course${i}`, `Course ${i}`)
       );
-      
+
       renderComponent({ trainings });
-      
-      expect(screen.getByTestId('course-container-course0')).toBeTruthy();
-      expect(screen.getByTestId('course-container-course49')).toBeTruthy();
+
+      expect(screen.getByTestId('course-container-course0')).toHaveTextContent('Course: Course 0');
+      expect(screen.getByTestId('course-container-course49')).toHaveTextContent('Course: Course 49');
     });
   });
 });

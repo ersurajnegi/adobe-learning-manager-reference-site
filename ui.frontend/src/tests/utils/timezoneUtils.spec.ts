@@ -70,29 +70,17 @@ describe('timezoneUtils', () => {
   describe('getBrowserTimezoneFallback', () => {
     it('should have valid PrimeTimeZone structure', () => {
       const result = getBrowserTimezoneFallback();
-      expect(result).toBeTruthy();
-      if (result) {
-        expect(typeof result.id).toBe('string');
-        expect(typeof result.name).toBe('string');
-        expect(typeof result.timeZoneCode).toBe('string');
-        expect(typeof result.utcOffset).toBe('number');
-        expect(typeof result.utcOffsetCode).toBe('string');
-        expect(typeof result.zoneId).toBe('string');
-        expect(result._transient).toBeNull();
-      }
+      expect(result?.timeZoneCode).toBe('America/New_York');
+      expect(result?.zoneId).toBe('America/New_York');
+      expect(result?._transient).toBeNull();
     });
 
     it('should calculate UTC offset correctly', () => {
       const result = getBrowserTimezoneFallback();
-      expect(result).toBeTruthy();
-      if (result) {
-        // UTC offset should be a number
-        expect(typeof result.utcOffset).toBe('number');
-        // UTC offset code should contain "UTC"
-        expect(result.utcOffsetCode).toContain('UTC');
-        // UTC offset code should have correct format (EST: UTC+/-X:XX)
-        expect(result.utcOffsetCode).toMatch(/^[A-Z]+:\s*UTC[+-]\d{1,2}:\d{2}$/);
-      }
+      // UTC offset code should contain "UTC"
+      expect(result?.utcOffsetCode).toContain('UTC');
+      // UTC offset code should have correct format (EST: UTC+/-X:XX)
+      expect(result?.utcOffsetCode).toMatch(/^[A-Z]+:\s*UTC[+-]\d{1,2}:\d{2}$/);
     });
 
     it('should return null if Intl is not available', () => {
@@ -111,11 +99,8 @@ describe('timezoneUtils', () => {
 
     it('should handle timezone abbreviations', () => {
       const result = getBrowserTimezoneFallback();
-      expect(result).toBeTruthy();
-      if (result) {
-        // UTC offset code should start with timezone abbreviation
-        expect(result.utcOffsetCode).toMatch(/^[A-Z]+:/);
-      }
+      // result is non-null; utcOffsetCode starts with the timezone abbreviation
+      expect(result?.utcOffsetCode).toMatch(/^[A-Z]+:/);
     });
   });
 
@@ -270,10 +255,8 @@ describe('timezoneUtils', () => {
       const endDate = '2024-01-15T11:00:00Z';
 
       const result = formatTimeRangeWithTimezone(startDate, endDate, mockUser, 'en-US');
-      expect(result).toHaveProperty('timeRange');
-      expect(result).toHaveProperty('timezoneDisplay');
-      expect(result.timeRange).toBeTruthy();
-      expect(result.timezoneDisplay).toBeTruthy();
+      expect(result.timeRange).toMatch(/-/); // timeRange contains " - " separator
+      expect(result.timezoneDisplay).toContain('Eastern Time');
     });
 
     it('should return time range without timezone display when user is null and no browser fallback', () => {
@@ -303,8 +286,8 @@ describe('timezoneUtils', () => {
       } as any;
 
       const result = formatTimeRangeWithTimezone(startDate, endDate, mockUser, 'en-US', account);
-      expect(result.timeRange).toBeTruthy();
-      expect(result.timezoneDisplay).toBeTruthy();
+      expect(result.timeRange).toMatch(/-/);
+      expect(result.timezoneDisplay).toContain('Eastern Time');
     });
 
     it('should handle different locales', () => {
@@ -314,8 +297,8 @@ describe('timezoneUtils', () => {
       const resultEN = formatTimeRangeWithTimezone(startDate, endDate, mockUser, 'en-US');
       const resultFR = formatTimeRangeWithTimezone(startDate, endDate, mockUser, 'fr-FR');
 
-      expect(resultEN.timeRange).toBeTruthy();
-      expect(resultFR.timeRange).toBeTruthy();
+      expect(resultEN.timeRange).toMatch(/-/);
+      expect(resultFR.timeRange).toMatch(/-/);
     });
   });
 
@@ -343,8 +326,7 @@ describe('timezoneUtils', () => {
 
     it('should return formatted timezone display for user', () => {
       const result = getFormattedTimezoneDisplay(mockUser);
-      expect(result).toBeTruthy();
-      expect(typeof result).toBe('string');
+      expect(result).toContain('Eastern Time');
     });
 
     it('should return empty string when user is null and no browser fallback', () => {
@@ -368,7 +350,7 @@ describe('timezoneUtils', () => {
       } as any;
 
       const result = getFormattedTimezoneDisplay(mockUser, account);
-      expect(result).toBeTruthy();
+      expect(result).toContain('Eastern Time');
     });
 
     it('should handle various timezone name formats', () => {
@@ -423,10 +405,8 @@ describe('timezoneUtils', () => {
       const date = '2024-01-15T10:00:00Z';
 
       const result = formatSingleTimeWithTimezone(date, mockUser, 'en-US');
-      expect(result).toHaveProperty('time');
-      expect(result).toHaveProperty('timezoneDisplay');
-      expect(result.time).toBeTruthy();
-      expect(result.timezoneDisplay).toBeTruthy();
+      expect(result.time).toMatch(/\d/); // time string contains at least one digit
+      expect(result.timezoneDisplay).toContain('Eastern Time');
     });
 
     it('should return time without timezone display when user is null and no browser fallback', () => {
@@ -454,8 +434,8 @@ describe('timezoneUtils', () => {
       } as any;
 
       const result = formatSingleTimeWithTimezone(date, mockUser, 'en-US', account);
-      expect(result.time).toBeTruthy();
-      expect(result.timezoneDisplay).toBeTruthy();
+      expect(result.time).toMatch(/\d/);
+      expect(result.timezoneDisplay).toContain('Eastern Time');
     });
 
     it('should handle different locales', () => {
@@ -464,8 +444,8 @@ describe('timezoneUtils', () => {
       const resultEN = formatSingleTimeWithTimezone(date, mockUser, 'en-US');
       const resultFR = formatSingleTimeWithTimezone(date, mockUser, 'fr-FR');
 
-      expect(resultEN.time).toBeTruthy();
-      expect(resultFR.time).toBeTruthy();
+      expect(resultEN.time).toMatch(/\d/);
+      expect(resultFR.time).toMatch(/\d/);
     });
   });
 
@@ -513,7 +493,7 @@ describe('timezoneUtils', () => {
       const date = '2024-01-15T10:00:00Z';
 
       const result = formatDateWithTimezone(date, null, 'en-US');
-      expect(result).toBeTruthy();
+      expect(result).toMatch(/\d{4}/); // result contains a 4-digit year
     });
 
     it('should format Chinese dates correctly', () => {
@@ -555,7 +535,7 @@ describe('timezoneUtils', () => {
       } as any;
 
       const result = formatDateWithTimezone(date, mockUser, 'en-US', account);
-      expect(result).toBeTruthy();
+      expect(result).toMatch(/\d{4}/); // result contains a 4-digit year
     });
 
     it('should use browser fallback for Chinese locale when user is null', () => {
@@ -773,12 +753,14 @@ describe('timezoneUtils', () => {
     it('should handle null user gracefully across all functions', () => {
       const date = '2024-01-15T10:00:00Z';
 
-      expect(() => formatDateWithTimezone(date, null, 'en-US')).not.toThrow();
-      expect(() => formatSingleTimeWithTimezone(date, null, 'en-US')).not.toThrow();
-      expect(() => formatTimeRangeWithTimezone(date, date, null, 'en-US')).not.toThrow();
-      expect(() => getFormattedTimezoneDisplay(null)).not.toThrow();
-      expect(() => isSameDayInTimezone(date, date, null, 'en-US')).not.toThrow();
-      expect(() => getDatePartsInTimezone(date, null)).not.toThrow();
+      expect(formatDateWithTimezone(date, null, 'en-US')).toBeTruthy();
+      expect(formatSingleTimeWithTimezone(date, null, 'en-US')).toBeTruthy();
+      expect(formatTimeRangeWithTimezone(date, date, null, 'en-US')).toBeTruthy();
+      // getFormattedTimezoneDisplay with null returns empty string or a fallback string
+      expect(typeof getFormattedTimezoneDisplay(null)).toBe('string');
+      expect(typeof isSameDayInTimezone(date, date, null, 'en-US')).toBe('boolean');
+      const parts = getDatePartsInTimezone(date, null);
+      expect(parts.year).toBeGreaterThan(0);
     });
 
     it('should handle invalid dates gracefully', () => {
@@ -852,7 +834,7 @@ describe('timezoneUtils', () => {
       } as any;
 
       const result = getFormattedTimezoneDisplay(user);
-      expect(result).toBeTruthy();
+      expect(result).toContain('Custom Time');
     });
   });
 

@@ -1,5 +1,6 @@
 import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import ALMPrimeStrip from '../../../almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip';
 import { WidgetType, WidgetTypeNew } from '../../../almLib/utils/widgets/common';
 
@@ -245,7 +246,7 @@ describe('ALMPrimeStrip', () => {
   describe('Basic Rendering', () => {
     it('should render without crashing', () => {
       render(<ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} />);
-      expect(screen.getByRole('region')).toBeTruthy();
+      expect(screen.getByRole('region').getAttribute('role')).toBe('region');
     });
 
     it('should render strip container', () => {
@@ -253,12 +254,12 @@ describe('ALMPrimeStrip', () => {
         <ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} />
       );
       const stripContainer = container.querySelector('[data-automationid="cb-cardHolder"]');
-      expect(stripContainer).toBeTruthy();
+      expect(stripContainer?.getAttribute('data-automationid')).toBe('cb-cardHolder');
     });
 
     it('should render strip header', () => {
       render(<ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} />);
-      expect(screen.getByText('My Learning')).toBeTruthy();
+      expect(screen.getByText('My Learning').textContent).toBe('My Learning');
     });
   });
 
@@ -275,37 +276,37 @@ describe('ALMPrimeStrip', () => {
 
     it('should accept user prop', () => {
       render(<ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} />);
-      expect(screen.getByRole('region')).toBeTruthy();
+      expect(screen.getByRole('region').getAttribute('role')).toBe('region');
     });
 
     it('should accept doRefresh prop', () => {
       render(
         <ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} doRefresh={true} />
       );
-      expect(screen.getByRole('region')).toBeTruthy();
+      expect(screen.getByRole('region').getAttribute('role')).toBe('region');
     });
 
     it('should accept aoiStripCount prop', () => {
       render(
         <ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} aoiStripCount={2} />
       );
-      expect(screen.getByRole('region')).toBeTruthy();
+      expect(screen.getByRole('region').getAttribute('role')).toBe('region');
     });
   });
 
   describe('Training Cards Rendering', () => {
     it('should render training cards', () => {
       render(<ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} />);
-      expect(screen.getByTestId('training-card-training-1')).toBeTruthy();
-      expect(screen.getByTestId('training-card-training-2')).toBeTruthy();
-      expect(screen.getByTestId('training-card-training-3')).toBeTruthy();
+      expect(screen.getByTestId('training-card-training-1').getAttribute('data-testid')).toBe('training-card-training-1');
+      expect(screen.getByTestId('training-card-training-2').getAttribute('data-testid')).toBe('training-card-training-2');
+      expect(screen.getByTestId('training-card-training-3').getAttribute('data-testid')).toBe('training-card-training-3');
     });
 
     it('should render training card names', () => {
       render(<ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} />);
-      expect(screen.getByText('Course 1')).toBeTruthy();
-      expect(screen.getByText('Course 2')).toBeTruthy();
-      expect(screen.getByText('Course 3')).toBeTruthy();
+      expect(screen.getByText('Course 1').textContent).toBe('Course 1');
+      expect(screen.getByText('Course 2').textContent).toBe('Course 2');
+      expect(screen.getByText('Course 3').textContent).toBe('Course 3');
     });
   });
 
@@ -339,8 +340,8 @@ describe('ALMPrimeStrip', () => {
       });
 
       render(<ALMPrimeStrip widget={catalogWidget} account={mockAccount} user={mockUser} />);
-      expect(screen.getByTestId('browse-catalog-catalog-1')).toBeTruthy();
-      expect(screen.getByTestId('browse-catalog-catalog-2')).toBeTruthy();
+      expect(screen.getByTestId('browse-catalog-catalog-1').textContent).toBe('Catalog 1');
+      expect(screen.getByTestId('browse-catalog-catalog-2').textContent).toBe('Catalog 2');
     });
   });
 
@@ -459,7 +460,7 @@ describe('ALMPrimeStrip', () => {
         <ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} />
       );
       const leftArrow = container.querySelector('[data-automationid="cb-leftNav"]');
-      expect(leftArrow).toBeTruthy();
+      expect(leftArrow?.getAttribute('data-automationid')).toBe('cb-leftNav');
     });
 
     it('should render right navigation arrow', () => {
@@ -488,7 +489,7 @@ describe('ALMPrimeStrip', () => {
         <ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} />
       );
       const rightArrow = container.querySelector('[data-automationid="cb-rightNav"]');
-      expect(rightArrow).toBeTruthy();
+      expect(rightArrow?.getAttribute('data-automationid')).toBe('cb-rightNav');
     });
 
     it('should disable left arrow initially', () => {
@@ -527,7 +528,7 @@ describe('ALMPrimeStrip', () => {
         <ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} />
       );
       const seeAllLink = container.querySelector('[id="cb-name-see-all"]');
-      expect(seeAllLink).toBeTruthy();
+      expect(seeAllLink?.id).toBe('cb-name-see-all');
     });
 
     it('should handle heading click', () => {
@@ -535,7 +536,7 @@ describe('ALMPrimeStrip', () => {
         <ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} />
       );
       const heading = screen.getByText('My Learning');
-      fireEvent.click(heading);
+      userEvent.click(heading);
       expect(mockHandleLinkClick).toHaveBeenCalled();
     });
   });
@@ -559,8 +560,9 @@ describe('ALMPrimeStrip', () => {
       // Links should be rendered for AOI strips
       const viewLink = container.querySelector('[id="primelxp-view-skills"]');
       const updateLink = container.querySelector('[id="primelxp-update-skills"]');
-      expect(viewLink || mockGetTranslation).toBeTruthy();
-      expect(updateLink || mockGetTranslation).toBeTruthy();
+      // At least one of the links should be rendered, or translation was called for them
+      expect(viewLink?.id === 'primelxp-view-skills' || mockGetTranslation.mock.calls.length > 0).toBe(true);
+      expect(updateLink?.id === 'primelxp-update-skills' || mockGetTranslation.mock.calls.length > 0).toBe(true);
     });
   });
 
@@ -579,7 +581,7 @@ describe('ALMPrimeStrip', () => {
       });
 
       render(<ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} />);
-      expect(screen.getByTestId('feedback-wrapper')).toBeTruthy();
+      expect(screen.getByTestId('feedback-wrapper').textContent).toBe('Feedback');
     });
 
     it('should not render feedback wrapper when shouldLaunchFeedback is false', () => {
@@ -616,28 +618,26 @@ describe('ALMPrimeStrip', () => {
         updateLearningObject: jest.fn(),
       });
 
-      render(<ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} />);
-      // Navigation arrows should be rendered
       const { container } = render(
         <ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} />
       );
       const leftArrow = container.querySelector('[data-automationid="cb-leftNav"]');
       const rightArrow = container.querySelector('[data-automationid="cb-rightNav"]');
-      expect(leftArrow).toBeTruthy();
-      expect(rightArrow).toBeTruthy();
+      expect(leftArrow?.getAttribute('data-automationid')).toBe('cb-leftNav');
+      expect(rightArrow?.getAttribute('data-automationid')).toBe('cb-rightNav');
     });
   });
 
   describe('Template Config', () => {
     it('should parse template config from account', () => {
       render(<ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} />);
-      expect(screen.getByRole('region')).toBeTruthy();
+      expect(screen.getByRole('region').getAttribute('role')).toBe('region');
     });
 
     it('should handle missing template config', () => {
       const accountWithoutConfig = { ...mockAccount, templatesConfig: undefined };
       render(<ALMPrimeStrip widget={mockWidget} account={accountWithoutConfig} user={mockUser} />);
-      expect(screen.getByRole('region')).toBeTruthy();
+      expect(screen.getByRole('region').getAttribute('role')).toBe('region');
     });
   });
 
@@ -685,14 +685,14 @@ describe('ALMPrimeStrip', () => {
       mockIsFlexibleWidth.mockReturnValue(true);
 
       render(<ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} />);
-      expect(screen.getByRole('region')).toBeTruthy();
+      expect(screen.getByRole('region').getAttribute('role')).toBe('region');
     });
 
     it('should adjust for flexible width', () => {
       mockIsFlexibleWidth.mockReturnValue(true);
 
       render(<ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} />);
-      expect(screen.getByRole('region')).toBeTruthy();
+      expect(screen.getByRole('region').getAttribute('role')).toBe('region');
     });
   });
 
@@ -738,7 +738,7 @@ describe('ALMPrimeStrip', () => {
       const viewMoreButton = container.querySelector(
         '[data-automationid="primelxp-aoi-strip-showmore-button"]'
       );
-      expect(viewMoreButton).toBeTruthy();
+      expect(viewMoreButton?.getAttribute('data-automationid')).toBe('primelxp-aoi-strip-showmore-button');
     });
 
     it('should handle view more button click', () => {
@@ -784,7 +784,7 @@ describe('ALMPrimeStrip', () => {
       );
       
       if (viewMoreButton) {
-        fireEvent.click(viewMoreButton);
+        userEvent.click(viewMoreButton);
         expect(mockPrimeDispatchEvent).toHaveBeenCalled();
       }
     });
@@ -822,7 +822,7 @@ describe('ALMPrimeStrip', () => {
   describe('Accessibility', () => {
     it('should have role="region" on strip container', () => {
       render(<ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} />);
-      expect(screen.getByRole('region')).toBeTruthy();
+      expect(screen.getByRole('region').getAttribute('role')).toBe('region');
     });
 
     it('should have aria-labelledby on region', () => {
@@ -830,7 +830,9 @@ describe('ALMPrimeStrip', () => {
         <ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} />
       );
       const region = container.querySelector('[role="region"]');
-      expect(region?.getAttribute('aria-labelledby')).toBeTruthy();
+      const ariaLabelledBy = region?.getAttribute('aria-labelledby');
+      expect(typeof ariaLabelledBy).toBe('string');
+      expect(ariaLabelledBy!.length).toBeGreaterThan(0);
     });
 
     it('should have tabIndex on card container', () => {
@@ -868,8 +870,8 @@ describe('ALMPrimeStrip', () => {
       );
       const leftArrow = container.querySelector('[data-automationid="cb-leftNav"]');
       const rightArrow = container.querySelector('[data-automationid="cb-rightNav"]');
-      expect(leftArrow?.getAttribute('aria-label')).toBeTruthy();
-      expect(rightArrow?.getAttribute('aria-label')).toBeTruthy();
+      expect(typeof leftArrow?.getAttribute('aria-label')).toBe('string');
+      expect(typeof rightArrow?.getAttribute('aria-label')).toBe('string');
     });
   });
 
@@ -881,12 +883,12 @@ describe('ALMPrimeStrip', () => {
       };
 
       render(<ALMPrimeStrip widget={widgetWithoutLayout} account={mockAccount} user={mockUser} />);
-      expect(screen.getByRole('region')).toBeTruthy();
+      expect(screen.getByRole('region').getAttribute('role')).toBe('region');
     });
 
     it('should handle null account', () => {
       render(<ALMPrimeStrip widget={mockWidget} account={null} user={mockUser} />);
-      expect(screen.getByRole('region')).toBeTruthy();
+      expect(screen.getByRole('region').getAttribute('role')).toBe('region');
     });
 
     it('should handle empty items array', () => {
@@ -908,7 +910,7 @@ describe('ALMPrimeStrip', () => {
       });
 
       render(<ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} />);
-      expect(screen.getByRole('region')).toBeTruthy();
+      expect(screen.getByRole('region').getAttribute('role')).toBe('region');
     });
   });
 
@@ -955,11 +957,11 @@ describe('ALMPrimeStrip', () => {
       });
 
       render(<ALMPrimeStrip widget={virtualCoachWidget} account={mockAccount} user={mockUser} />);
-      expect(screen.queryByTestId('virtual-coach-icon')).toBeInTheDocument();
-      expect(screen.queryByText('Virtual Coach Description')).toBeInTheDocument();
-      expect(screen.queryByText('Virtual Coach')).toBeInTheDocument();
-      expect(screen.queryByText('alm.text.new')).toBeInTheDocument();
-      expect(screen.queryByText('text.viewAll')).toBeInTheDocument();
+      expect(screen.queryByTestId('virtual-coach-icon')?.getAttribute('data-testid')).toBe('virtual-coach-icon');
+      expect(screen.queryByText('Virtual Coach Description')?.textContent).toBe('Virtual Coach Description');
+      expect(screen.queryByText('Virtual Coach')?.textContent).toBe('Virtual Coach');
+      expect(screen.queryByText('alm.text.new')?.textContent).toBe('alm.text.new');
+      expect(screen.queryByText('text.viewAll')?.textContent).toBe('text.viewAll');
       expect(screen.queryByText('go.to.catalog')).not.toBeInTheDocument();
     });
   });

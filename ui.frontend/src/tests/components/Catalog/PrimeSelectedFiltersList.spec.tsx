@@ -63,16 +63,17 @@ describe('PrimeSelectedFiltersList', () => {
   };
 
   describe('Basic Rendering', () => {
-    it('should render the component', () => {
+    it('should render the component with 3 filter items', () => {
       const { container } = renderComponent();
-      expect(container.querySelector('[class*="selectedFiltersContainer"]')).toBeTruthy();
+      const filtersContainer = container.querySelector('[class*="selectedFiltersContainer"]');
+      expect(filtersContainer?.querySelectorAll('div[class*="selectedFilter"]').length).toBe(3);
     });
 
     it('should render all filters when count is less than or equal to 5', () => {
       renderComponent();
-      expect(screen.getByText('Course')).toBeTruthy();
-      expect(screen.getByText('Certification')).toBeTruthy();
-      expect(screen.getByText('0-30 minutes')).toBeTruthy();
+      expect(screen.getByText('Course').tagName).toBe('SPAN');
+      expect(screen.getByText('Certification').tagName).toBe('SPAN');
+      expect(screen.getByText('0-30 minutes').tagName).toBe('SPAN');
     });
 
     it('should render remove button for each filter', () => {
@@ -87,9 +88,10 @@ describe('PrimeSelectedFiltersList', () => {
       expect(filtersContainer?.children.length).toBe(0);
     });
 
-    it('should render null/undefined selectedFilters gracefully', () => {
+    it('should render null/undefined selectedFilters gracefully without any filter items', () => {
       const { container } = renderComponent({ selectedFilters: null });
-      expect(container.querySelector('[class*="selectedFiltersContainer"]')).toBeTruthy();
+      const filtersContainer = container.querySelector('[class*="selectedFiltersContainer"]');
+      expect(filtersContainer?.querySelectorAll('div[class*="selectedFilter"]').length).toBe(0);
     });
   });
 
@@ -100,22 +102,21 @@ describe('PrimeSelectedFiltersList', () => {
       );
       renderComponent({ selectedFilters: manyFilters });
 
-      expect(screen.getByText('Filter 1')).toBeTruthy();
-      expect(screen.getByText('Filter 5')).toBeTruthy();
+      expect(screen.getByText('Filter 1').tagName).toBe('SPAN');
+      expect(screen.getByText('Filter 5').tagName).toBe('SPAN');
       expect(screen.queryByText('Filter 6')).toBeNull();
     });
 
     it('should display filter label as title attribute', () => {
       renderComponent();
       const filterSpan = screen.getByTitle('Course');
-      expect(filterSpan).toBeTruthy();
       expect(filterSpan.textContent).toBe('Course');
     });
 
-    it('should render filter with data-automationid', () => {
+    it('should render filter with data-automationid that matches label', () => {
       const { container } = renderComponent();
       const removeButton = container.querySelector('[data-automationid="removeFilterCourse"]');
-      expect(removeButton).toBeTruthy();
+      expect(removeButton?.getAttribute('aria-label')).toBe('Course');
     });
   });
 
@@ -126,7 +127,7 @@ describe('PrimeSelectedFiltersList', () => {
 
     it('should show "Show More" button when more than 5 filters', () => {
       renderComponent({ selectedFilters: manyFilters });
-      expect(screen.getByText('Show More')).toBeTruthy();
+      expect(screen.getByText('Show More').tagName).toBe('BUTTON');
     });
 
     it('should not show "Show More" button when 5 or fewer filters', () => {
@@ -140,9 +141,9 @@ describe('PrimeSelectedFiltersList', () => {
       const showMoreButton = screen.getByText('Show More');
       fireEvent.click(showMoreButton);
 
-      expect(screen.getByText('Filter 6')).toBeTruthy();
-      expect(screen.getByText('Filter 7')).toBeTruthy();
-      expect(screen.getByText('Filter 8')).toBeTruthy();
+      expect(screen.getByText('Filter 6').tagName).toBe('SPAN');
+      expect(screen.getByText('Filter 7').tagName).toBe('SPAN');
+      expect(screen.getByText('Filter 8').tagName).toBe('SPAN');
     });
 
     it('should change button text to "Show Less" after expanding', () => {
@@ -151,7 +152,7 @@ describe('PrimeSelectedFiltersList', () => {
       const showMoreButton = screen.getByText('Show More');
       fireEvent.click(showMoreButton);
 
-      expect(screen.getByText('Show Less')).toBeTruthy();
+      expect(screen.getByText('Show Less').tagName).toBe('BUTTON');
       expect(screen.queryByText('Show More')).toBeNull();
     });
 
@@ -164,7 +165,7 @@ describe('PrimeSelectedFiltersList', () => {
       const showLessButton = screen.getByText('Show Less');
       fireEvent.click(showLessButton);
 
-      expect(screen.getByText('Filter 5')).toBeTruthy();
+      expect(screen.getByText('Filter 5').tagName).toBe('SPAN');
       expect(screen.queryByText('Filter 6')).toBeNull();
     });
 
@@ -177,12 +178,12 @@ describe('PrimeSelectedFiltersList', () => {
       let showLessButton = screen.getByText('Show Less');
       fireEvent.click(showLessButton);
 
-      expect(screen.getByText('Show More')).toBeTruthy();
+      expect(screen.queryByText('Filter 6')).toBeNull();
 
       const showMoreAgain = screen.getByText('Show More');
       fireEvent.click(showMoreAgain);
 
-      expect(screen.getByText('Filter 8')).toBeTruthy();
+      expect(screen.getByText('Filter 8').tagName).toBe('SPAN');
     });
   });
 
@@ -362,17 +363,17 @@ describe('PrimeSelectedFiltersList', () => {
   });
 
   describe('Accessibility', () => {
-    it('should have aria-label on remove button', () => {
+    it('should have aria-label on remove button matching filter label', () => {
       const { container } = renderComponent();
       const removeButton = container.querySelector('[aria-label="Course"]');
-      expect(removeButton).toBeTruthy();
+      expect(removeButton?.tagName).toBe('BUTTON');
     });
 
     it('should have unique aria-labels for each filter', () => {
       const { container } = renderComponent();
-      expect(container.querySelector('[aria-label="Course"]')).toBeTruthy();
-      expect(container.querySelector('[aria-label="Certification"]')).toBeTruthy();
-      expect(container.querySelector('[aria-label="0-30 minutes"]')).toBeTruthy();
+      expect(container.querySelector('[aria-label="Course"]')?.tagName).toBe('BUTTON');
+      expect(container.querySelector('[aria-label="Certification"]')?.tagName).toBe('BUTTON');
+      expect(container.querySelector('[aria-label="0-30 minutes"]')?.tagName).toBe('BUTTON');
     });
 
     it('should render Show More button as a button element', () => {
@@ -399,14 +400,14 @@ describe('PrimeSelectedFiltersList', () => {
       const longLabelFilter = createFilter('A'.repeat(200), 'loType');
       renderComponent({ selectedFilters: [longLabelFilter] });
 
-      expect(screen.getByTitle('A'.repeat(200))).toBeTruthy();
+      expect(screen.getByTitle('A'.repeat(200)).textContent).toBe('A'.repeat(200));
     });
 
     it('should handle filter with special characters in label', () => {
       const specialFilter = createFilter('Test & <Label> "with" \'quotes\'', 'loType');
       renderComponent({ selectedFilters: [specialFilter] });
 
-      expect(screen.getByText('Test & <Label> "with" \'quotes\'')).toBeTruthy();
+      expect(screen.getByText('Test & <Label> "with" \'quotes\'').tagName).toBe('SPAN');
     });
 
     it('should handle exactly 5 filters (boundary case)', () => {
@@ -424,7 +425,7 @@ describe('PrimeSelectedFiltersList', () => {
       );
       renderComponent({ selectedFilters: sixFilters });
 
-      expect(screen.getByText('Show More')).toBeTruthy();
+      expect(screen.getByText('Show More').tagName).toBe('BUTTON');
       expect(screen.queryByText('Filter 6')).toBeNull();
     });
 
@@ -432,7 +433,7 @@ describe('PrimeSelectedFiltersList', () => {
       const singleFilter = [createFilter('Single', 'loType')];
       renderComponent({ selectedFilters: singleFilter });
 
-      expect(screen.getByText('Single')).toBeTruthy();
+      expect(screen.getByText('Single').tagName).toBe('SPAN');
       expect(screen.queryByText('Show More')).toBeNull();
     });
 
@@ -440,7 +441,8 @@ describe('PrimeSelectedFiltersList', () => {
       const emptyLabelFilter = createFilter('', 'loType');
       const { container } = renderComponent({ selectedFilters: [emptyLabelFilter] });
 
-      expect(container.querySelector('[class*="selectedFilter"]')).toBeTruthy();
+      // An empty-label filter still renders the filter container element
+      expect(container.querySelector('[class*="selectedFilter"]')?.tagName).toBe('DIV');
     });
 
     it('should handle filter without data property', () => {
@@ -451,7 +453,7 @@ describe('PrimeSelectedFiltersList', () => {
       };
       renderComponent({ selectedFilters: [filterWithoutData] });
 
-      expect(screen.getByText('No Data Filter')).toBeTruthy();
+      expect(screen.getByText('No Data Filter').tagName).toBe('SPAN');
     });
 
     it('should handle rapid clicks on remove button', () => {
@@ -483,7 +485,7 @@ describe('PrimeSelectedFiltersList', () => {
       const showMoreAgain = screen.getByText('Show More');
       fireEvent.click(showMoreAgain);
 
-      expect(screen.getByText('Filter 10')).toBeTruthy();
+      expect(screen.getByText('Filter 10').tagName).toBe('SPAN');
     });
   });
 

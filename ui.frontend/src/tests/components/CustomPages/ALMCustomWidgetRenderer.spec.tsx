@@ -70,7 +70,7 @@ describe('ALMCustomWidgetRenderer Component', () => {
       const { container } = render(
         <ALMCustomWidgetRenderer column={mockColumn as any} widgets={mockWidgets as any} />
       );
-      expect(container.querySelector('[data-testid="mock-widget"]')).toBeTruthy();
+      expect(container.querySelector('[data-testid="mock-widget"]')?.textContent).toBe('widget-1');
     });
 
     it('should render widget with correct id', () => {

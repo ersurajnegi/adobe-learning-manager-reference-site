@@ -82,27 +82,28 @@ describe('PrimeCommunityBoardPage', () => {
   describe('Basic Rendering', () => {
     it('should render without crashing', () => {
       render(<PrimeCommunityBoardPage />);
-      expect(screen.getByTestId('error-boundary')).toBeTruthy();
+      expect(screen.getByTestId('error-boundary').getAttribute('data-testid')).toBe('error-boundary');
     });
 
     it('should wrap content in ALMErrorBoundary', () => {
       render(<PrimeCommunityBoardPage />);
-      expect(screen.getByTestId('error-boundary')).toBeTruthy();
+      expect(screen.getByTestId('community-board')).toBeInTheDocument();
+      expect(screen.getByTestId('error-boundary').contains(screen.getByTestId('community-board'))).toBe(true);
     });
 
     it('should render mobile back banner', () => {
       render(<PrimeCommunityBoardPage />);
-      expect(screen.getByTestId('mobile-back-banner')).toBeTruthy();
+      expect(screen.getByTestId('mobile-back-banner')).toHaveTextContent('Back');
     });
 
     it('should render mobile scroll to top button', () => {
       render(<PrimeCommunityBoardPage />);
-      expect(screen.getByTestId('mobile-scroll-top')).toBeTruthy();
+      expect(screen.getByTestId('mobile-scroll-top')).toHaveTextContent('Scroll Top');
     });
 
     it('should render board parent container', () => {
       const { container } = render(<PrimeCommunityBoardPage />);
-      expect(container.querySelector('.primeBoardParent')).toBeTruthy();
+      expect(container.querySelector('.primeBoardParent')).not.toBeNull();
     });
   });
 
@@ -141,7 +142,7 @@ describe('PrimeCommunityBoardPage', () => {
   describe('Board Rendering', () => {
     it('should render PrimeCommunityBoard when item exists', () => {
       render(<PrimeCommunityBoardPage />);
-      expect(screen.getByTestId('community-board')).toBeTruthy();
+      expect(screen.getByTestId('community-board').getAttribute('data-testid')).toBe('community-board');
     });
 
     it('should pass board data to PrimeCommunityBoard', () => {
@@ -171,7 +172,7 @@ describe('PrimeCommunityBoardPage', () => {
   describe('Posts Rendering', () => {
     it('should render PrimeCommunityPosts when item exists', () => {
       render(<PrimeCommunityBoardPage />);
-      expect(screen.getByTestId('community-posts')).toBeTruthy();
+      expect(screen.getByTestId('community-posts').getAttribute('data-testid')).toBe('community-posts');
     });
 
     it('should pass board data to PrimeCommunityPosts', () => {
@@ -196,13 +197,13 @@ describe('PrimeCommunityBoardPage', () => {
     it('should always render mobile back banner regardless of item state', () => {
       mockUseBoard.mockReturnValue({ item: null });
       render(<PrimeCommunityBoardPage />);
-      expect(screen.getByTestId('mobile-back-banner')).toBeTruthy();
+      expect(screen.getByTestId('mobile-back-banner')).toHaveTextContent('Back');
     });
 
     it('should always render mobile scroll to top regardless of item state', () => {
       mockUseBoard.mockReturnValue({ item: null });
       render(<PrimeCommunityBoardPage />);
-      expect(screen.getByTestId('mobile-scroll-top')).toBeTruthy();
+      expect(screen.getByTestId('mobile-scroll-top')).toHaveTextContent('Scroll Top');
     });
 
     it('should render mobile components before board content', () => {
@@ -210,10 +211,10 @@ describe('PrimeCommunityBoardPage', () => {
       const mobileBackBanner = screen.getByTestId('mobile-back-banner');
       const mobileScrollTop = screen.getByTestId('mobile-scroll-top');
       const boardContainer = container.querySelector('.primeBoardParent');
-      
-      expect(mobileBackBanner).toBeTruthy();
-      expect(mobileScrollTop).toBeTruthy();
-      expect(boardContainer).toBeTruthy();
+
+      expect(mobileBackBanner).toHaveTextContent('Back');
+      expect(mobileScrollTop).toHaveTextContent('Scroll Top');
+      expect(boardContainer).not.toBeNull();
     });
   });
 
@@ -227,11 +228,11 @@ describe('PrimeCommunityBoardPage', () => {
         viewsCount: 500,
         userCount: 100,
       };
-      
+
       mockUseBoard.mockReturnValue({ item: fullBoard });
       render(<PrimeCommunityBoardPage />);
-      
-      expect(screen.getByTestId('community-board')).toBeTruthy();
+
+      expect(screen.getByTestId('community-board')).toBeInTheDocument();
       expect(screen.getByTestId('board-id').textContent).toBe('board-123');
     });
 
@@ -240,11 +241,11 @@ describe('PrimeCommunityBoardPage', () => {
         id: 'board-456',
         name: 'Minimal Board',
       };
-      
+
       mockUseBoard.mockReturnValue({ item: minimalBoard });
       render(<PrimeCommunityBoardPage />);
-      
-      expect(screen.getByTestId('community-board')).toBeTruthy();
+
+      expect(screen.getByTestId('community-board')).toBeInTheDocument();
       expect(screen.getByTestId('board-id').textContent).toBe('board-456');
       expect(screen.getByTestId('board-name').textContent).toBe('Minimal Board');
     });
@@ -293,7 +294,7 @@ describe('PrimeCommunityBoardPage', () => {
     it('should handle empty board object', () => {
       mockUseBoard.mockReturnValue({ item: {} });
       render(<PrimeCommunityBoardPage />);
-      expect(screen.getByTestId('community-board')).toBeTruthy();
+      expect(screen.getByTestId('community-board').getAttribute('data-testid')).toBe('community-board');
     });
 
     it('should handle useBoard returning empty object', () => {
@@ -332,16 +333,16 @@ describe('PrimeCommunityBoardPage', () => {
   describe('Component Layout', () => {
     it('should render components in correct order', () => {
       const { container } = render(<PrimeCommunityBoardPage />);
-      
+
       const errorBoundary = screen.getByTestId('error-boundary');
       const mobileBackBanner = screen.getByTestId('mobile-back-banner');
       const mobileScrollTop = screen.getByTestId('mobile-scroll-top');
       const boardParent = container.querySelector('.primeBoardParent');
-      
-      expect(errorBoundary).toBeTruthy();
-      expect(mobileBackBanner).toBeTruthy();
-      expect(mobileScrollTop).toBeTruthy();
-      expect(boardParent).toBeTruthy();
+
+      expect(errorBoundary).toBeInTheDocument();
+      expect(mobileBackBanner).toHaveTextContent('Back');
+      expect(mobileScrollTop).toHaveTextContent('Scroll Top');
+      expect(boardParent).not.toBeNull();
     });
 
     it('should render board inside primeBoardParent container', () => {
@@ -364,29 +365,29 @@ describe('PrimeCommunityBoardPage', () => {
   describe('Integration', () => {
     it('should complete full initialization and rendering flow', () => {
       render(<PrimeCommunityBoardPage />);
-      
+
       // Verify initialization
       expect(mockGetALMConfig).toHaveBeenCalled();
       expect(mockGetPathParams).toHaveBeenCalled();
       expect(mockCustomEncode).toHaveBeenCalled();
       expect(mockUseBoard).toHaveBeenCalled();
-      
+
       // Verify rendering
-      expect(screen.getByTestId('error-boundary')).toBeTruthy();
-      expect(screen.getByTestId('mobile-back-banner')).toBeTruthy();
-      expect(screen.getByTestId('mobile-scroll-top')).toBeTruthy();
-      expect(screen.getByTestId('community-board')).toBeTruthy();
-      expect(screen.getByTestId('community-posts')).toBeTruthy();
+      expect(screen.getByTestId('error-boundary')).toBeInTheDocument();
+      expect(screen.getByTestId('mobile-back-banner')).toHaveTextContent('Back');
+      expect(screen.getByTestId('mobile-scroll-top')).toHaveTextContent('Scroll Top');
+      expect(screen.getByTestId('board-id')).toHaveTextContent('board-123');
+      expect(screen.getByTestId('posts-board-id')).toHaveTextContent('board-123');
     });
 
     it('should handle board loading state (no item)', () => {
       mockUseBoard.mockReturnValue({ item: null });
       render(<PrimeCommunityBoardPage />);
-      
+
       // Mobile components should still render
-      expect(screen.getByTestId('mobile-back-banner')).toBeTruthy();
-      expect(screen.getByTestId('mobile-scroll-top')).toBeTruthy();
-      
+      expect(screen.getByTestId('mobile-back-banner')).toHaveTextContent('Back');
+      expect(screen.getByTestId('mobile-scroll-top')).toHaveTextContent('Scroll Top');
+
       // Board and posts should not render
       expect(screen.queryByTestId('community-board')).toBeNull();
       expect(screen.queryByTestId('community-posts')).toBeNull();
@@ -406,11 +407,11 @@ describe('PrimeCommunityBoardPage', () => {
 
   describe('Error Boundary', () => {
     it('should wrap all content in error boundary', () => {
-      const { container } = render(<PrimeCommunityBoardPage />);
+      render(<PrimeCommunityBoardPage />);
       const errorBoundary = screen.getByTestId('error-boundary');
       const mobileBackBanner = screen.getByTestId('mobile-back-banner');
       const board = screen.getByTestId('community-board');
-      
+
       expect(errorBoundary.contains(mobileBackBanner)).toBe(true);
       expect(errorBoundary.contains(board)).toBe(true);
     });
@@ -420,15 +421,15 @@ describe('PrimeCommunityBoardPage', () => {
     it('should render both board and posts when item exists', () => {
       mockUseBoard.mockReturnValue({ item: mockBoard });
       render(<PrimeCommunityBoardPage />);
-      
-      expect(screen.getByTestId('community-board')).toBeTruthy();
-      expect(screen.getByTestId('community-posts')).toBeTruthy();
+
+      expect(screen.getByTestId('board-id')).toHaveTextContent('board-123');
+      expect(screen.getByTestId('posts-board-id')).toHaveTextContent('board-123');
     });
 
     it('should not render board or posts when item is falsy', () => {
       mockUseBoard.mockReturnValue({ item: null });
       render(<PrimeCommunityBoardPage />);
-      
+
       expect(screen.queryByTestId('community-board')).toBeNull();
       expect(screen.queryByTestId('community-posts')).toBeNull();
     });
@@ -436,9 +437,9 @@ describe('PrimeCommunityBoardPage', () => {
     it('should handle truthy but incomplete board data', () => {
       mockUseBoard.mockReturnValue({ item: { id: 'board-789' } });
       render(<PrimeCommunityBoardPage />);
-      
-      expect(screen.getByTestId('community-board')).toBeTruthy();
-      expect(screen.getByTestId('community-posts')).toBeTruthy();
+
+      expect(screen.getByTestId('board-id')).toHaveTextContent('board-789');
+      expect(screen.getByTestId('posts-board-id')).toHaveTextContent('board-789');
     });
   });
 });

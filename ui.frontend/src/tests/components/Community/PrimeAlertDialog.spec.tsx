@@ -102,7 +102,7 @@ describe('PrimeAlertDialog', () => {
   describe('Basic Rendering', () => {
     it('should render when show prop is true', () => {
       render(<PrimeAlertDialog {...defaultProps} />);
-      expect(screen.getByTestId('provider')).toBeTruthy();
+      expect(screen.getByTestId('provider').contains(screen.getByTestId('dialog-trigger'))).toBe(true);
     });
 
     it('should not render when show prop is false', () => {
@@ -112,17 +112,16 @@ describe('PrimeAlertDialog', () => {
 
     it('should render DialogTrigger', () => {
       render(<PrimeAlertDialog {...defaultProps} />);
-      expect(screen.getByTestId('dialog-trigger')).toBeTruthy();
+      expect(screen.getByTestId('dialog-trigger').contains(screen.getByTestId('alert-dialog'))).toBe(true);
     });
 
     it('should render AlertDialog', () => {
       render(<PrimeAlertDialog {...defaultProps} />);
-      expect(screen.getByTestId('alert-dialog')).toBeTruthy();
+      expect(screen.getByTestId('dialog-title').textContent).toBe('Confirm Action');
     });
 
     it('should render hidden ActionButton with correct id', () => {
       render(<PrimeAlertDialog {...defaultProps} />);
-      expect(screen.getByTestId('showAlert')).toBeTruthy();
       expect(screen.getByTestId('showAlert').id).toBe('showAlert');
     });
   });
@@ -212,8 +211,10 @@ describe('PrimeAlertDialog', () => {
     it('should handle primary action without errors', () => {
       render(<PrimeAlertDialog {...defaultProps} />);
       const primaryBtn = screen.getByTestId('primary-action-btn');
-      
-      expect(() => fireEvent.click(primaryBtn)).not.toThrow();
+
+      fireEvent.click(primaryBtn);
+
+      expect(mockOnPrimaryAction).toHaveBeenCalled();
     });
   });
 
@@ -253,8 +254,10 @@ describe('PrimeAlertDialog', () => {
     it('should handle secondary action without errors', () => {
       render(<PrimeAlertDialog {...defaultProps} />);
       const secondaryBtn = screen.getByTestId('secondary-action-btn');
-      
-      expect(() => fireEvent.click(secondaryBtn)).not.toThrow();
+
+      fireEvent.click(secondaryBtn);
+
+      expect(mockOnSecondaryAction).toHaveBeenCalled();
     });
   });
 
@@ -262,7 +265,7 @@ describe('PrimeAlertDialog', () => {
     it('should auto-click hidden button when show prop is true', () => {
       render(<PrimeAlertDialog {...defaultProps} show={true} />);
       const hiddenButton = document.getElementById('showAlert');
-      expect(hiddenButton).toBeTruthy();
+      expect(hiddenButton?.id).toBe('showAlert');
     });
 
     it('should send disable nav controls event when dialog is shown', () => {
@@ -355,7 +358,7 @@ describe('PrimeAlertDialog', () => {
 
     it('should handle empty classes prop', () => {
       render(<PrimeAlertDialog {...defaultProps} classes="" />);
-      expect(screen.getByTestId('alert-dialog')).toBeTruthy();
+      expect(screen.getByTestId('dialog-title').textContent).toBe('Confirm Action');
     });
   });
 
@@ -378,7 +381,7 @@ describe('PrimeAlertDialog', () => {
         </div>
       );
       render(<PrimeAlertDialog {...defaultProps} body={complexBody} />);
-      expect(screen.getByTestId('dialog-body')).toBeTruthy();
+      expect(screen.getByTestId('dialog-body').textContent).toContain('Line 1');
     });
 
     it('should handle null primary action label', () => {
@@ -397,12 +400,12 @@ describe('PrimeAlertDialog', () => {
       expect(screen.queryByTestId('provider')).toBeNull();
       
       rerender(<PrimeAlertDialog {...defaultProps} show={true} />);
-      expect(screen.getByTestId('provider')).toBeTruthy();
+      expect(screen.getByTestId('provider').contains(screen.getByTestId('dialog-trigger'))).toBe(true);
     });
 
     it('should not render when show changes from true to false', () => {
       const { rerender } = render(<PrimeAlertDialog {...defaultProps} show={true} />);
-      expect(screen.getByTestId('provider')).toBeTruthy();
+      expect(screen.getByTestId('provider').contains(screen.getByTestId('dialog-trigger'))).toBe(true);
       
       rerender(<PrimeAlertDialog {...defaultProps} show={false} />);
       expect(screen.queryByTestId('provider')).toBeNull();
@@ -412,9 +415,9 @@ describe('PrimeAlertDialog', () => {
   describe('Integration', () => {
     it('should handle complete flow: show dialog, click primary', () => {
       render(<PrimeAlertDialog {...defaultProps} />);
-      
-      // Dialog is shown
-      expect(screen.getByTestId('alert-dialog')).toBeTruthy();
+
+      // Dialog is shown with correct title
+      expect(screen.getByTestId('dialog-title').textContent).toBe('Confirm Action');
       
       // Simulate auto-open
       const hiddenButton = screen.getByTestId('showAlert');
@@ -431,9 +434,9 @@ describe('PrimeAlertDialog', () => {
 
     it('should handle complete flow: show dialog, click secondary', () => {
       render(<PrimeAlertDialog {...defaultProps} />);
-      
-      // Dialog is shown
-      expect(screen.getByTestId('alert-dialog')).toBeTruthy();
+
+      // Dialog is shown with correct title
+      expect(screen.getByTestId('dialog-title').textContent).toBe('Confirm Action');
       
       // Simulate auto-open
       const hiddenButton = screen.getByTestId('showAlert');
@@ -484,8 +487,8 @@ describe('PrimeAlertDialog', () => {
     it('should configure Provider with theme and color scheme', () => {
       render(<PrimeAlertDialog {...defaultProps} />);
       const provider = screen.getByTestId('provider');
-      expect(provider.getAttribute('data-theme')).toBeTruthy();
-      expect(provider.getAttribute('data-color-scheme')).toBeTruthy();
+      expect(provider.getAttribute('data-theme')).toBe('lightTheme');
+      expect(provider.getAttribute('data-color-scheme')).toBe('light');
     });
   });
 
@@ -499,7 +502,7 @@ describe('PrimeAlertDialog', () => {
     it('should have correct button id', () => {
       render(<PrimeAlertDialog {...defaultProps} />);
       const hiddenButton = document.getElementById('showAlert');
-      expect(hiddenButton).toBeTruthy();
+      expect(hiddenButton?.id).toBe('showAlert');
     });
   });
 
@@ -546,8 +549,8 @@ describe('PrimeAlertDialog', () => {
 
     it('should have action buttons with labels', () => {
       render(<PrimeAlertDialog {...defaultProps} />);
-      expect(screen.getByTestId('primary-action-btn').textContent).toBeTruthy();
-      expect(screen.getByTestId('secondary-action-btn').textContent).toBeTruthy();
+      expect(screen.getByTestId('primary-action-btn').textContent).toBe('Confirm');
+      expect(screen.getByTestId('secondary-action-btn').textContent).toBe('Cancel');
     });
   });
 });

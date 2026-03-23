@@ -141,7 +141,10 @@ describe('PrimeSelectedFiltersList', () => {
     it('should render without crashing with empty filters', () => {
       const WrappedComponent = withProviders(PrimeSelectedFiltersList, mockPropsEmpty);
       const { container } = render(WrappedComponent);
-      expect(container).toBeInTheDocument();
+      // The outer container div is rendered; no filter items appear for an empty list
+      const containerDiv = container.querySelector('[class*="selectedFiltersContainer"]');
+      expect(containerDiv).not.toBeNull();
+      expect(containerDiv?.children.length).toBe(0);
     });
 
     it('should render nothing when selectedFilters is null/undefined', () => {
@@ -196,9 +199,9 @@ describe('PrimeSelectedFiltersList', () => {
       const WrappedComponent = withProviders(PrimeSelectedFiltersList, mockPropsWithFewFilters);
       render(WrappedComponent);
 
-      expect(screen.getByText('Course')).toBeInTheDocument();
-      expect(screen.getByText('Beginner')).toBeInTheDocument();
-      expect(screen.getByText('Technology')).toBeInTheDocument();
+      expect(screen.getByText('Course')).toHaveTextContent('Course');
+      expect(screen.getByText('Beginner')).toHaveTextContent('Beginner');
+      expect(screen.getByText('Technology')).toHaveTextContent('Technology');
     });
 
     it('should display title attribute with labelToShow', () => {
@@ -236,7 +239,7 @@ describe('PrimeSelectedFiltersList', () => {
       const { container } = render(WrappedComponent);
 
       const showMoreButton = container.querySelector('[class*="showFiltersButton"]');
-      expect(showMoreButton).toBeInTheDocument();
+      expect(showMoreButton?.tagName.toLowerCase()).toBe('button');
     });
 
     it('should not show toggle button when filters are 5 or less', () => {
@@ -244,7 +247,7 @@ describe('PrimeSelectedFiltersList', () => {
       const { container } = render(WrappedComponent);
 
       const showMoreButton = container.querySelector('[class*="showFiltersButton"]');
-      expect(showMoreButton).not.toBeInTheDocument();
+      expect(showMoreButton).toBeNull();
     });
 
     it('should not show toggle button when filters are exactly 5', () => {
@@ -252,7 +255,7 @@ describe('PrimeSelectedFiltersList', () => {
       const { container } = render(WrappedComponent);
 
       const showMoreButton = container.querySelector('[class*="showFiltersButton"]');
-      expect(showMoreButton).not.toBeInTheDocument();
+      expect(showMoreButton).toBeNull();
     });
 
     it('should display all filters when "Show More" is clicked', () => {
@@ -478,10 +481,8 @@ describe('PrimeSelectedFiltersList', () => {
       const { container } = render(WrappedComponent);
 
       const removeButtons = container.querySelectorAll('[class*="removeFilterButton"]');
-
-      expect(() => {
-        fireEvent.click(removeButtons[0]);
-      }).not.toThrow();
+      fireEvent.click(removeButtons[0]);
+      expect(propsWithoutDataId.updateFilters).toHaveBeenCalled();
     });
   });
 
@@ -544,7 +545,7 @@ describe('PrimeSelectedFiltersList', () => {
 
       // Initially should show button (6 filters)
       let showMoreButton = container.querySelector('[class*="showFiltersButton"]');
-      expect(showMoreButton).toBeInTheDocument();
+      expect(showMoreButton?.tagName.toLowerCase()).toBe('button');
 
       // Simulate removal by providing 5 filters
       const UpdatedComponent = withProviders(PrimeSelectedFiltersList, {
@@ -555,7 +556,7 @@ describe('PrimeSelectedFiltersList', () => {
 
       // Button should now be hidden (5 filters)
       showMoreButton = container.querySelector('[class*="showFiltersButton"]');
-      expect(showMoreButton).not.toBeInTheDocument();
+      expect(showMoreButton).toBeNull();
     });
 
     it('should maintain show all state when removing filters does not reduce count below 6', () => {
@@ -608,9 +609,9 @@ describe('PrimeSelectedFiltersList', () => {
       const WrappedComponent = withProviders(PrimeSelectedFiltersList, propsWithLongLabel);
       const { container } = render(WrappedComponent);
 
-      expect(screen.getByText(longLabel)).toBeInTheDocument();
+      expect(screen.getByText(longLabel)).toHaveTextContent(longLabel);
       const titleElement = container.querySelector(`[title="${longLabel}"]`);
-      expect(titleElement).toBeInTheDocument();
+      expect(titleElement).toHaveAttribute('title', longLabel);
     });
 
     it('should handle filter with special characters in labelToShow', () => {
@@ -706,10 +707,8 @@ describe('PrimeSelectedFiltersList', () => {
       const { container } = render(WrappedComponent);
 
       const removeButtons = container.querySelectorAll('[class*="removeFilterButton"]');
-
-      expect(() => {
-        fireEvent.click(removeButtons[0]);
-      }).not.toThrow();
+      fireEvent.click(removeButtons[0]);
+      expect(propsWithMissingPriceData.updatePriceRangeFilter).toHaveBeenCalled();
     });
 
     it('should handle rapid consecutive filter removals', () => {

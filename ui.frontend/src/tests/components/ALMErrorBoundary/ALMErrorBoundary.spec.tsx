@@ -98,13 +98,14 @@ describe('ALMErrorBoundary', () => {
 
   describe('Normal Rendering', () => {
     it('should render children when no error occurs', () => {
-      render(
+      const { container } = render(
         <ALMErrorBoundary>
           <div>Test content</div>
         </ALMErrorBoundary>
       );
 
-      expect(screen.getByText('Test content')).toBeTruthy();
+      expect(screen.getByText('Test content')).toBeInTheDocument();
+      expect(container.querySelector('.errorMessageContainer')).not.toBeInTheDocument();
     });
 
     it('should render multiple children when no error', () => {
@@ -116,9 +117,9 @@ describe('ALMErrorBoundary', () => {
         </ALMErrorBoundary>
       );
 
-      expect(screen.getByText('Child 1')).toBeTruthy();
-      expect(screen.getByText('Child 2')).toBeTruthy();
-      expect(screen.getByText('Child 3')).toBeTruthy();
+      expect(screen.getByText('Child 1')).toHaveTextContent('Child 1');
+      expect(screen.getByText('Child 2')).toHaveTextContent('Child 2');
+      expect(screen.getByText('Child 3')).toHaveTextContent('Child 3');
     });
 
     it('should render complex children structures', () => {
@@ -132,9 +133,9 @@ describe('ALMErrorBoundary', () => {
         </ALMErrorBoundary>
       );
 
-      expect(screen.getByText('Title')).toBeTruthy();
-      expect(screen.getByText('Description')).toBeTruthy();
-      expect(screen.getByText('Action')).toBeTruthy();
+      expect(screen.getByText('Title').tagName).toBe('H1');
+      expect(screen.getByText('Description').tagName).toBe('P');
+      expect(screen.getByText('Action').tagName).toBe('BUTTON');
     });
   });
 
@@ -146,8 +147,8 @@ describe('ALMErrorBoundary', () => {
         </ALMErrorBoundary>
       );
 
-      expect(screen.getByText('Something went wrong')).toBeTruthy();
-      expect(screen.getByText('Retry')).toBeTruthy();
+      expect(screen.getByText('Something went wrong')).toHaveTextContent('Something went wrong');
+      expect(screen.queryByText('Normal content')).not.toBeInTheDocument();
     });
 
     it('should display error message container', () => {
@@ -158,7 +159,8 @@ describe('ALMErrorBoundary', () => {
       );
 
       const errorContainer = container.querySelector('.errorMessageContainer');
-      expect(errorContainer).toBeTruthy();
+      expect(errorContainer).toBeInTheDocument();
+      expect(errorContainer?.textContent).toContain('Something went wrong');
     });
 
     it('should display error message with correct class', () => {
@@ -169,7 +171,7 @@ describe('ALMErrorBoundary', () => {
       );
 
       const errorMessage = container.querySelector('.errorMessage');
-      expect(errorMessage).toBeTruthy();
+      expect(errorMessage).toBeInTheDocument();
       expect(errorMessage?.textContent).toBe('Something went wrong');
     });
 
@@ -181,7 +183,8 @@ describe('ALMErrorBoundary', () => {
       );
 
       const retryButton = container.querySelector('[data-automationid="error-reload-button"]');
-      expect(retryButton).toBeTruthy();
+      expect(retryButton).toBeInTheDocument();
+      expect(retryButton?.textContent).toContain('Retry');
     });
 
     it('should log error to console', () => {
@@ -317,7 +320,7 @@ describe('ALMErrorBoundary', () => {
       );
 
       // Should still render error UI even if logging fails
-      expect(screen.getByText('Something went wrong')).toBeTruthy();
+      expect(screen.getByText('Something went wrong')).toBeInTheDocument();
 
       setTimeout(() => {
         expect(console.error).toHaveBeenCalledWith('Error logging UI error:', expect.any(Error));
@@ -339,7 +342,7 @@ describe('ALMErrorBoundary', () => {
       setTimeout(() => {
         expect(mockGetALMUser).toHaveBeenCalled();
         // Should not crash when user data is missing
-        expect(screen.getByText('Something went wrong')).toBeTruthy();
+        expect(screen.getByText('Something went wrong')).toBeInTheDocument();
         done();
       }, 100);
     });
@@ -360,7 +363,7 @@ describe('ALMErrorBoundary', () => {
 
       setTimeout(() => {
         expect(mockGetALMUser).toHaveBeenCalled();
-        expect(screen.getByText('Something went wrong')).toBeTruthy();
+        expect(screen.getByText('Something went wrong')).toBeInTheDocument();
         done();
       }, 100);
     });
@@ -376,7 +379,7 @@ describe('ALMErrorBoundary', () => {
 
       setTimeout(() => {
         expect(mockGetALMUser).toHaveBeenCalled();
-        expect(screen.getByText('Something went wrong')).toBeTruthy();
+        expect(screen.getByText('Something went wrong')).toBeInTheDocument();
         done();
       }, 100);
     });
@@ -384,14 +387,15 @@ describe('ALMErrorBoundary', () => {
 
   describe('Component State', () => {
     it('should update state when error is caught', () => {
-      const wrapper = render(
+      render(
         <ALMErrorBoundary>
           <ThrowError shouldThrow={true} />
         </ALMErrorBoundary>
       );
 
-      // Error UI should be visible, indicating state was updated
-      expect(screen.getByText('Something went wrong')).toBeTruthy();
+      // Error UI should be visible and children should be replaced, indicating state was updated
+      expect(screen.getByText('Something went wrong')).toHaveTextContent('Something went wrong');
+      expect(screen.queryByText('Normal content')).not.toBeInTheDocument();
     });
 
     it('should store error and errorInfo in state', () => {
@@ -401,44 +405,43 @@ describe('ALMErrorBoundary', () => {
         </ALMErrorBoundary>
       );
 
-      // Verify error UI is rendered (which means state.error is truthy)
-      expect(screen.getByText('Retry')).toBeTruthy();
+      // Verify error UI is rendered (which means state.error is set)
+      expect(screen.getByText('Retry')).toHaveTextContent('Retry');
     });
   });
 
   describe('Translations', () => {
     it('should use GetTranslation for error message', () => {
-      render(
-        <ALMErrorBoundary>
-          <ThrowError shouldThrow={true} />
-        </ALMErrorBoundary>
-      );
-
-      expect(screen.getByText('Something went wrong')).toBeTruthy();
-    });
-
-    it('should use GetTranslation for retry button', () => {
-      render(
-        <ALMErrorBoundary>
-          <ThrowError shouldThrow={true} />
-        </ALMErrorBoundary>
-      );
-
-      expect(screen.getByText('Retry')).toBeTruthy();
-    });
-  });
-
-  describe('Spectrum Provider Integration', () => {
-    it('should wrap error UI in Spectrum Provider', () => {
       const { container } = render(
         <ALMErrorBoundary>
           <ThrowError shouldThrow={true} />
         </ALMErrorBoundary>
       );
 
-      // Spectrum Provider should be present in error UI
-      const provider = container.querySelector('[class*="spectrum"]');
-      expect(provider).toBeTruthy();
+      expect(container.querySelector('.errorMessage')).toHaveTextContent('Something went wrong');
+    });
+
+    it('should use GetTranslation for retry button', () => {
+      const { container } = render(
+        <ALMErrorBoundary>
+          <ThrowError shouldThrow={true} />
+        </ALMErrorBoundary>
+      );
+
+      expect(container.querySelector('[data-automationid="error-reload-button"]')).toHaveTextContent('Retry');
+    });
+  });
+
+  describe('Spectrum Provider Integration', () => {
+    it('should wrap error UI in Spectrum Provider', () => {
+      render(
+        <ALMErrorBoundary>
+          <ThrowError shouldThrow={true} />
+        </ALMErrorBoundary>
+      );
+
+      // Spectrum Provider wraps the error UI — verify the button it provides renders with correct text
+      expect(screen.getByRole('button')).toHaveTextContent('Retry');
     });
 
     it('should render Spectrum Button in error UI', () => {
@@ -449,7 +452,7 @@ describe('ALMErrorBoundary', () => {
       );
 
       const button = container.querySelector('button');
-      expect(button).toBeTruthy();
+      expect(button).toBeInTheDocument();
       expect(button?.textContent).toContain('Retry');
     });
   });
@@ -463,7 +466,8 @@ describe('ALMErrorBoundary', () => {
       );
 
       const errorContainer = container.querySelector('.errorMessageContainer');
-      expect(errorContainer).toBeTruthy();
+      expect(errorContainer).toBeInTheDocument();
+      expect(errorContainer?.textContent).toContain('Something went wrong');
     });
 
     it('should apply errorMessage class to h2', () => {
@@ -474,14 +478,14 @@ describe('ALMErrorBoundary', () => {
       );
 
       const errorMessage = container.querySelector('.errorMessage');
-      expect(errorMessage).toBeTruthy();
+      expect(errorMessage).toBeInTheDocument();
       expect(errorMessage?.tagName).toBe('H2');
     });
   });
 
   describe('Edge Cases', () => {
     it('should handle errors in nested components', () => {
-      render(
+      const { container } = render(
         <ALMErrorBoundary>
           <div>
             <div>
@@ -491,7 +495,7 @@ describe('ALMErrorBoundary', () => {
         </ALMErrorBoundary>
       );
 
-      expect(screen.getByText('Something went wrong')).toBeTruthy();
+      expect(container.querySelector('.errorMessageContainer')).toHaveTextContent('Something went wrong');
     });
 
     it('should handle synchronous errors', () => {
@@ -499,13 +503,13 @@ describe('ALMErrorBoundary', () => {
         throw new Error('Sync error');
       };
 
-      render(
+      const { container } = render(
         <ALMErrorBoundary>
           <SyncError />
         </ALMErrorBoundary>
       );
 
-      expect(screen.getByText('Something went wrong')).toBeTruthy();
+      expect(container.querySelector('.errorMessageContainer')).toHaveTextContent('Something went wrong');
     });
 
     it('should not show error UI when children is null', () => {

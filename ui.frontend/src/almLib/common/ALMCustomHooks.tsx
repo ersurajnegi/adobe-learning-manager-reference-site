@@ -294,7 +294,7 @@ class ALMCustomHooks implements ICustomHooks {
     filters: WidgetRecommendationFilters,
     pagination: PaginationParams
   ) {
-    const { sort, recommendationType } = filters;
+    const { sort, recommendationType, strip } = filters;
     const { cursor, offset, pageLimit } = pagination;
 
     const params: QueryParams = {};
@@ -305,6 +305,11 @@ class ALMCustomHooks implements ICustomHooks {
 
     // Apply recommendation type
     params['filter.recType'] = recommendationType;
+
+    // Apply strip number for multi_skill_interest AOI calls
+    if (strip) {
+      params['strip'] = strip;
+    }
 
     // Set up params
     params['enforcedFields[learningObject]'] = includeParams;

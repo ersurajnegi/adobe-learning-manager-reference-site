@@ -425,5 +425,4 @@ describe('PrimeNotificationsList', () => {
       expect(container.textContent).toContain('No notifications available');
     });
   });
-
 });

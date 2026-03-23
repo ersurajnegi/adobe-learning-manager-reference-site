@@ -1,6 +1,13 @@
 import {
-  ONE_SEC, ONE_MIN, ONE_HOUR, ONE_DAY,
-  msToDays, msToHours, isAfter, add, diffBetweenDates
+  ONE_SEC,
+  ONE_MIN,
+  ONE_HOUR,
+  ONE_DAY,
+  msToDays,
+  msToHours,
+  isAfter,
+  add,
+  diffBetweenDates,
 } from '@almLib/utils/widgets/dates';
 
 describe('dates.ts', () => {
@@ -42,4 +49,3 @@ describe('dates.ts', () => {
     diffBetweenDates('2024-01-15', '2024-01-20', 'h');
   });
 });
-

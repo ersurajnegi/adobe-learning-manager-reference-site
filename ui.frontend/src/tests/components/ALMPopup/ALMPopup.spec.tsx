@@ -534,7 +534,6 @@ describe('ALMPopup', () => {
       expect(totalTime).toBeLessThan(300);
     });
   });
-
 });
 
 describe('ALMPopupContent', () => {
@@ -609,5 +608,4 @@ describe('ALMPopupContent', () => {
       expect(screen.getByText('Nested Content')).toBeTruthy();
     });
   });
-
 });

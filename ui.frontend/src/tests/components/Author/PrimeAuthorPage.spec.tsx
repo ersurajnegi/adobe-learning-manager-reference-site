@@ -1,8 +1,8 @@
 /**
  * Unit Tests for PrimeAuthorPage Component
- * 
+ *
  * NOTE: Component is marked "Please Do not use this Component" - appears to be deprecated/legacy
- * 
+ *
  * Component handles:
  * - Author profile display (avatar, name, bio)
  * - Training list with grid/list view toggle
@@ -10,7 +10,7 @@
  * - Enrollment and bookmarking
  * - Feedback wrapper integration
  * - Mobile/desktop responsive layouts
- * 
+ *
  * Testing Strategy:
  * - Focused tests for critical paths
  * - Mock all complex dependencies
@@ -87,24 +87,37 @@ jest.mock('../../../almLib/utils/catalog', () => ({
 }));
 
 jest.mock('../../../almLib/utils/inline_svg', () => ({
-  DEFAULT_USER_SVG: () => require('react').createElement('svg', { 'data-testid': 'default-user-svg' }),
-  BACK_BUTTON_ICON: () => require('react').createElement('svg', { 'data-testid': 'back-button-icon' }),
+  DEFAULT_USER_SVG: () =>
+    require('react').createElement('svg', { 'data-testid': 'default-user-svg' }),
+  BACK_BUTTON_ICON: () =>
+    require('react').createElement('svg', { 'data-testid': 'back-button-icon' }),
 }));
 
 jest.mock('../../../almLib/components/Catalog/PrimeTrainingList', () => ({
   PrimeTrainingList: ({ training }: any) =>
-    require('react').createElement('div', { 'data-testid': `training-list-${training.id}` }, training.name),
+    require('react').createElement(
+      'div',
+      { 'data-testid': `training-list-${training.id}` },
+      training.name
+    ),
 }));
 
 jest.mock('../../../almLib/components/Catalog/PrimeTrainingCardV2', () => ({
   PrimeTrainingCardV2: ({ training }: any) =>
-    require('react').createElement('div', { 'data-testid': `training-card-${training.id}` }, training.name),
+    require('react').createElement(
+      'div',
+      { 'data-testid': `training-card-${training.id}` },
+      training.name
+    ),
 }));
 
-jest.mock('../../../almLib/components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper', () => ({
-  canShowPrice: () => true,
-  launchPlayerHandler: jest.fn(),
-}));
+jest.mock(
+  '../../../almLib/components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper',
+  () => ({
+    canShowPrice: () => true,
+    launchPlayerHandler: jest.fn(),
+  })
+);
 
 jest.mock('../../../almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper', () => ({
   showEffectivenessIndex: () => true,
@@ -113,13 +126,17 @@ jest.mock('../../../almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper
 
 jest.mock('../../../almLib/components/Common/ALMCustomPicker', () => ({
   ALMCustomPicker: ({ options, onOptionSelected, defaultSelectedOptionId }: any) =>
-    require('react').createElement('select', {
-      'data-testid': 'sort-picker',
-      value: defaultSelectedOptionId,
-      onChange: (e: any) => onOptionSelected(e.target.value),
-    }, options.map((opt: any) =>
-      require('react').createElement('option', { key: opt.id, value: opt.id }, opt.name)
-    )),
+    require('react').createElement(
+      'select',
+      {
+        'data-testid': 'sort-picker',
+        value: defaultSelectedOptionId,
+        onChange: (e: any) => onOptionSelected(e.target.value),
+      },
+      options.map((opt: any) =>
+        require('react').createElement('option', { key: opt.id, value: opt.id }, opt.name)
+      )
+    ),
 }));
 
 jest.mock('../../../almLib/components/Common/ALMLoader', () => ({
@@ -127,7 +144,8 @@ jest.mock('../../../almLib/components/Common/ALMLoader', () => ({
 }));
 
 jest.mock('../../../almLib/components/ALMFeedback', () => ({
-  PrimeFeedbackWrapper: () => require('react').createElement('div', { 'data-testid': 'feedback-wrapper' }),
+  PrimeFeedbackWrapper: () =>
+    require('react').createElement('div', { 'data-testid': 'feedback-wrapper' }),
 }));
 
 jest.mock('../../../almLib/components/ALMGoToTop', () => ({
@@ -135,8 +153,10 @@ jest.mock('../../../almLib/components/ALMGoToTop', () => ({
 }));
 
 jest.mock('../../../almLib/components/ALMDialog', () => ({
-  ALMDialog: ({ children }: any) => require('react').createElement('div', { 'data-testid': 'alm-dialog' }, children),
-  ALMDialogHeader: ({ children }: any) => require('react').createElement('div', { 'data-testid': 'dialog-header' }, children),
+  ALMDialog: ({ children }: any) =>
+    require('react').createElement('div', { 'data-testid': 'alm-dialog' }, children),
+  ALMDialogHeader: ({ children }: any) =>
+    require('react').createElement('div', { 'data-testid': 'dialog-header' }, children),
 }));
 
 jest.mock('@adobe/react-spectrum', () => ({
@@ -145,7 +165,9 @@ jest.mock('@adobe/react-spectrum', () => ({
   Divider: () => require('react').createElement('hr', { 'data-testid': 'divider' }),
   Heading: ({ children }: any) => require('react').createElement('h3', null, children),
   ListBox: ({ children, items }: any) =>
-    require('react').createElement('div', { 'data-testid': 'listbox' },
+    require('react').createElement(
+      'div',
+      { 'data-testid': 'listbox' },
       items.map((item: any) => children(item))
     ),
   Item: ({ children }: any) => require('react').createElement('div', null, children),
@@ -187,7 +209,7 @@ describe('PrimeAuthorPage', () => {
     });
 
     mockGetPathParams.mockReturnValue({
-      'author': 'author-123',
+      author: 'author-123',
     });
 
     mockGetQueryParamsFromUrl.mockReturnValue({
@@ -285,7 +307,7 @@ describe('PrimeAuthorPage', () => {
       const avatar = container.querySelector('img.avatar');
       expect(avatar).toBeTruthy();
       expect(avatar?.getAttribute('src')).toBe('https://example.com/avatar.jpg');
-      
+
       expect(screen.getByText('All trainings by')).toBeTruthy();
       expect(screen.getByText('John Doe')).toBeTruthy();
       expect(screen.getByText('Experienced instructor')).toBeTruthy();
@@ -347,7 +369,7 @@ describe('PrimeAuthorPage', () => {
 
     it('should fallback to URL params when props not provided', () => {
       mockGetPathParams.mockReturnValue({
-        'author': 'author-123',
+        author: 'author-123',
       });
 
       mockGetQueryParamsFromUrl.mockReturnValue({
@@ -566,4 +588,3 @@ describe('PrimeAuthorPage', () => {
     });
   });
 });
-

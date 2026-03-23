@@ -333,5 +333,4 @@ describe('ALMCustomPicker', () => {
       expect(picker.getAttribute('aria-label')).toContain('Selected');
     });
   });
-
 });

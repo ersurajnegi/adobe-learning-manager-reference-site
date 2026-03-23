@@ -10,12 +10,25 @@ import {
 
 // Mock PrimeNoteItem component
 jest.mock('../../../almLib/components/TrainingOverview/PrimeNoteItem', () => ({
-  PrimeNoteItem: ({ note, training, trainingInstance, updateNote, deleteNote, launchPlayerHandler, isPartOfLP, isPartOfCertification, updatePlayerLoState, childLpId }: any) => (
+  PrimeNoteItem: ({
+    note,
+    training,
+    trainingInstance,
+    updateNote,
+    deleteNote,
+    launchPlayerHandler,
+    isPartOfLP,
+    isPartOfCertification,
+    updatePlayerLoState,
+    childLpId,
+  }: any) => (
     <div data-testid={`note-item-${note.id}`}>
       <span>{note.text}</span>
       <span data-testid={`note-training-${training.id}`}></span>
       <span data-testid={`note-instance-${trainingInstance.id}`}></span>
-      <button onClick={() => updateNote(note, 'updated', training.id, note.loResource)}>Update</button>
+      <button onClick={() => updateNote(note, 'updated', training.id, note.loResource)}>
+        Update
+      </button>
       <button onClick={() => deleteNote(note.id, training.id, note.loResource.id)}>Delete</button>
       <button onClick={() => launchPlayerHandler({ id: training.id })}>Launch</button>
       {isPartOfLP && <span data-testid="is-part-of-lp">LP</span>}
@@ -187,7 +200,7 @@ describe('PrimeNoteList', () => {
       const separators = container.querySelectorAll('hr');
       const lastNoteItem = screen.getByTestId('note-item-note3');
       const lastSeparator = separators[separators.length - 1];
-      
+
       // Last separator should come before last note in DOM order
       expect(separators).toHaveLength(2);
     });
@@ -280,7 +293,7 @@ describe('PrimeNoteList', () => {
     it('should render notes in the provided order', () => {
       const { container } = render(<PrimeNoteList {...defaultProps} />);
       const noteItems = container.querySelectorAll('[data-testid^="note-item-"]');
-      
+
       expect(noteItems[0].getAttribute('data-testid')).toBe('note-item-note1');
       expect(noteItems[1].getAttribute('data-testid')).toBe('note-item-note2');
       expect(noteItems[2].getAttribute('data-testid')).toBe('note-item-note3');
@@ -290,7 +303,7 @@ describe('PrimeNoteList', () => {
       const reversedNotes = [...mockNotes].reverse();
       const { container } = render(<PrimeNoteList {...defaultProps} notes={reversedNotes} />);
       const noteItems = container.querySelectorAll('[data-testid^="note-item-"]');
-      
+
       expect(noteItems[0].getAttribute('data-testid')).toBe('note-item-note3');
       expect(noteItems[1].getAttribute('data-testid')).toBe('note-item-note2');
       expect(noteItems[2].getAttribute('data-testid')).toBe('note-item-note1');
@@ -300,7 +313,7 @@ describe('PrimeNoteList', () => {
       const customOrder = [mockNotes[1], mockNotes[0], mockNotes[2]];
       const { container } = render(<PrimeNoteList {...defaultProps} notes={customOrder} />);
       const noteItems = container.querySelectorAll('[data-testid^="note-item-"]');
-      
+
       expect(noteItems[0].getAttribute('data-testid')).toBe('note-item-note2');
       expect(noteItems[1].getAttribute('data-testid')).toBe('note-item-note1');
       expect(noteItems[2].getAttribute('data-testid')).toBe('note-item-note3');
@@ -327,21 +340,25 @@ describe('PrimeNoteList', () => {
         text: `Note ${i}`,
       }));
 
-      const { container } = render(<PrimeNoteList {...defaultProps} notes={longNotesList as any} />);
+      const { container } = render(
+        <PrimeNoteList {...defaultProps} notes={longNotesList as any} />
+      );
       const separators = container.querySelectorAll('hr');
       expect(separators).toHaveLength(49);
     });
 
     it('should handle notes with missing optional fields', () => {
-      const minimalNote = [{
-        id: 'minimal-note',
-        text: 'Minimal note',
-        loResource: {
-          id: 'resource-min',
+      const minimalNote = [
+        {
+          id: 'minimal-note',
+          text: 'Minimal note',
+          loResource: {
+            id: 'resource-min',
+          },
+          dateCreated: Date.now(),
+          dateUpdated: Date.now(),
         },
-        dateCreated: Date.now(),
-        dateUpdated: Date.now(),
-      }];
+      ];
 
       render(<PrimeNoteList {...defaultProps} notes={minimalNote as any} />);
       expect(screen.getByText('Minimal note')).toBeTruthy();
@@ -349,10 +366,12 @@ describe('PrimeNoteList', () => {
 
     it('should handle notes with very long text', () => {
       const longText = 'A'.repeat(1000);
-      const noteWithLongText = [{
-        ...mockNotes[0],
-        text: longText,
-      }];
+      const noteWithLongText = [
+        {
+          ...mockNotes[0],
+          text: longText,
+        },
+      ];
 
       render(<PrimeNoteList {...defaultProps} notes={noteWithLongText} />);
       expect(screen.getByText(longText)).toBeTruthy();
@@ -360,20 +379,24 @@ describe('PrimeNoteList', () => {
 
     it('should handle notes with special characters', () => {
       const specialText = '<script>alert("XSS")</script> & "quotes" \'apostrophes\'';
-      const noteWithSpecialChars = [{
-        ...mockNotes[0],
-        text: specialText,
-      }];
+      const noteWithSpecialChars = [
+        {
+          ...mockNotes[0],
+          text: specialText,
+        },
+      ];
 
       render(<PrimeNoteList {...defaultProps} notes={noteWithSpecialChars} />);
       expect(screen.getByText(specialText)).toBeTruthy();
     });
 
     it('should handle notes with empty text', () => {
-      const noteWithEmptyText = [{
-        ...mockNotes[0],
-        text: '',
-      }];
+      const noteWithEmptyText = [
+        {
+          ...mockNotes[0],
+          text: '',
+        },
+      ];
 
       render(<PrimeNoteList {...defaultProps} notes={noteWithEmptyText} />);
       const noteItem = screen.getByTestId('note-item-note1');
@@ -381,10 +404,7 @@ describe('PrimeNoteList', () => {
     });
 
     it('should handle duplicate note IDs gracefully', () => {
-      const duplicateNotes = [
-        mockNotes[0],
-        { ...mockNotes[0], text: 'Duplicate note' },
-      ];
+      const duplicateNotes = [mockNotes[0], { ...mockNotes[0], text: 'Duplicate note' }];
 
       render(<PrimeNoteList {...defaultProps} notes={duplicateNotes} />);
       const noteItems = screen.getAllByTestId('note-item-note1');
@@ -404,7 +424,7 @@ describe('PrimeNoteList', () => {
       const { container } = render(<PrimeNoteList {...defaultProps} />);
       const separators = container.querySelectorAll('hr');
       const noteItems = screen.getAllByTestId(/note-item-/);
-      
+
       expect(separators).toHaveLength(2);
       expect(noteItems).toHaveLength(3);
     });
@@ -461,7 +481,7 @@ describe('PrimeNoteList', () => {
       render(<PrimeNoteList {...defaultProps} />);
       const updateButtons = screen.getAllByText('Update');
       const deleteButtons = screen.getAllByText('Delete');
-      
+
       expect(updateButtons).toHaveLength(3);
       expect(deleteButtons).toHaveLength(3);
     });
@@ -469,7 +489,7 @@ describe('PrimeNoteList', () => {
     it('should not interfere between note handlers', () => {
       render(<PrimeNoteList {...defaultProps} />);
       const launchButtons = screen.getAllByText('Launch');
-      
+
       // Each note should have its own handler
       expect(launchButtons).toHaveLength(3);
       expect(launchButtons[0]).not.toBe(launchButtons[1]);
@@ -487,7 +507,7 @@ describe('PrimeNoteList', () => {
       const startTime = performance.now();
       render(<PrimeNoteList {...defaultProps} notes={largeNotesList as any} />);
       const endTime = performance.now();
-      
+
       // Should render in reasonable time (less than 1 second)
       expect(endTime - startTime).toBeLessThan(1000);
       expect(screen.getAllByTestId(/note-item-/)).toHaveLength(100);
@@ -499,7 +519,7 @@ describe('PrimeNoteList', () => {
       const { container } = render(<PrimeNoteList {...defaultProps} />);
       const moduleContainer = container.querySelector('.moduleNotesContainer');
       const listContainer = container.querySelector('.noteItemList');
-      
+
       expect(moduleContainer).toBeTruthy();
       expect(listContainer).toBeTruthy();
     });
@@ -507,7 +527,7 @@ describe('PrimeNoteList', () => {
     it('should use hr elements for visual separation', () => {
       const { container } = render(<PrimeNoteList {...defaultProps} />);
       const separators = container.querySelectorAll('hr');
-      
+
       expect(separators.length).toBeGreaterThan(0);
       separators.forEach(separator => {
         expect(separator.tagName).toBe('HR');
@@ -518,9 +538,8 @@ describe('PrimeNoteList', () => {
       const { container } = render(<PrimeNoteList {...defaultProps} />);
       const moduleContainer = container.querySelector('.moduleNotesContainer');
       const listContainer = moduleContainer?.querySelector('.noteItemList');
-      
+
       expect(listContainer).toBeTruthy();
     });
   });
 });
-

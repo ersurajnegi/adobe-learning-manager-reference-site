@@ -580,5 +580,4 @@ describe('PrimeInstanceItem', () => {
       expect(container.querySelector('.completionDate')).toBeFalsy();
     });
   });
-
 });

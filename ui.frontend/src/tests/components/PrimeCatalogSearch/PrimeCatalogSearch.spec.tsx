@@ -185,7 +185,6 @@ describe('PrimeCatalogSearch', () => {
       expect(handleSearch).toHaveBeenCalledWith('React', false);
     });
 
-
     it('should pass correct search text to handleSearch callback', async () => {
       const handleSearch = jest.fn();
       const props = { ...defaultProps, handleSearch };
@@ -654,7 +653,6 @@ describe('PrimeCatalogSearch', () => {
         }
       });
     });
-
   });
 
   describe('Click Outside Handling', () => {
@@ -681,7 +679,6 @@ describe('PrimeCatalogSearch', () => {
 
       expect(mockDispatch).toHaveBeenCalled();
     });
-
 
     it('should add click event listener on mount', () => {
       const addEventListenerSpy = jest.spyOn(document, 'addEventListener');

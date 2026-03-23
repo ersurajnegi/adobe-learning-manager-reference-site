@@ -558,5 +558,4 @@ describe('ALMErrorBoundary', () => {
       }, 100);
     });
   });
-
 });

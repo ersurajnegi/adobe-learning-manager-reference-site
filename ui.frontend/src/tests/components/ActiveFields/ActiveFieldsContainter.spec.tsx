@@ -96,7 +96,10 @@ describe('ActiveFieldsContainter', () => {
 
   const renderComponent = () => {
     return render(
-      <IntlProvider locale="en" messages={{ 'alm.profile.fields.saveProfileChanges': 'Save Changes' }}>
+      <IntlProvider
+        locale="en"
+        messages={{ 'alm.profile.fields.saveProfileChanges': 'Save Changes' }}
+      >
         <ActiveFieldsContainter />
       </IntlProvider>
     );
@@ -123,7 +126,7 @@ describe('ActiveFieldsContainter', () => {
   describe('Rendering', () => {
     it('should render component with two sections', () => {
       renderComponent();
-      
+
       expect(screen.getByTestId('error-boundary')).toBeTruthy();
       expect(screen.getAllByTestId('alm-active-fields')).toHaveLength(2);
       expect(screen.getByText('Section 1')).toBeTruthy();
@@ -132,7 +135,7 @@ describe('ActiveFieldsContainter', () => {
 
     it('should render save button when fields exist', () => {
       const { container } = renderComponent();
-      
+
       const saveButton = container.querySelector('.almButton.primary');
       expect(saveButton).toBeTruthy();
       expect(saveButton?.textContent).toContain('Save Changes');
@@ -200,9 +203,9 @@ describe('ActiveFieldsContainter', () => {
   describe('Event Handlers', () => {
     it('should handle onActiveFieldUpdate', () => {
       renderComponent();
-      
+
       fireEvent.click(screen.getByTestId('update-field-Section 1'));
-      
+
       expect(mockSetUserFieldData).toHaveBeenCalledWith({
         fields: { 'test-field': 'test-value' },
       });
@@ -222,7 +225,7 @@ describe('ActiveFieldsContainter', () => {
 
       renderComponent();
       fireEvent.click(screen.getByTestId('update-field-Section 1'));
-      
+
       expect(mockSetUserFieldData).toHaveBeenCalledWith({
         fields: { existing: 'value', 'test-field': 'test-value' },
       });
@@ -230,10 +233,10 @@ describe('ActiveFieldsContainter', () => {
 
     it('should handle onSwitchValueUpdate when turning on', () => {
       renderComponent();
-      
+
       // Click switch on button - creates new array field
       fireEvent.click(screen.getByTestId('switch-on-Section 1'));
-      
+
       // When attrValue is truthy, it pushes to array but doesn't call setUserFieldData
       // This covers lines 86-89
       expect(screen.getByTestId('switch-on-Section 1')).toBeTruthy();
@@ -241,9 +244,9 @@ describe('ActiveFieldsContainter', () => {
 
     it('should handle updateSelectedMultiValues', () => {
       renderComponent();
-      
+
       fireEvent.click(screen.getByTestId('update-multi-Section 1'));
-      
+
       // This updates the predefinedMultiValues Map
       // Covers lines 72-74
       expect(screen.getByTestId('update-multi-Section 1')).toBeTruthy();
@@ -263,7 +266,7 @@ describe('ActiveFieldsContainter', () => {
 
       renderComponent();
       fireEvent.click(screen.getByTestId('switch-off-Section 1'));
-      
+
       expect(mockSetUserFieldData).toHaveBeenCalledWith({
         fields: { field: ['other'] },
       });
@@ -271,10 +274,10 @@ describe('ActiveFieldsContainter', () => {
 
     it('should handle save button click', async () => {
       const { container } = renderComponent();
-      
+
       fireEvent.click(container.querySelector('.almButton.primary') as HTMLButtonElement);
       await new Promise(resolve => setTimeout(resolve, 0));
-      
+
       expect(mockUpdateAccountActiveFields).toHaveBeenCalledWith({}, 'user-123');
     });
 
@@ -293,7 +296,7 @@ describe('ActiveFieldsContainter', () => {
       const { container } = renderComponent();
       fireEvent.click(container.querySelector('.almButton.primary') as HTMLButtonElement);
       await new Promise(resolve => setTimeout(resolve, 0));
-      
+
       expect(mockUpdateAccountActiveFields).toHaveBeenCalledWith(
         { department: 'Sales' },
         'user-123'
@@ -304,16 +307,16 @@ describe('ActiveFieldsContainter', () => {
   describe('Props Integration', () => {
     it('should pass props correctly to both ALMActiveFields', () => {
       renderComponent();
-      
+
       expect(screen.getByText('Section 1')).toBeTruthy();
       expect(screen.getByText('Section 2')).toBeTruthy();
-      
+
       const updateButtons = screen.getAllByText('Update');
       expect(updateButtons).toHaveLength(2);
-      
+
       fireEvent.click(updateButtons[0]);
       fireEvent.click(updateButtons[1]);
-      
+
       expect(mockSetUserFieldData).toHaveBeenCalledTimes(2);
     });
   });
@@ -321,7 +324,7 @@ describe('ActiveFieldsContainter', () => {
   describe('Edge Cases', () => {
     it('should handle missing configurable attributes', () => {
       mockGetConfigurableAttributes.mockReturnValue(null);
-      
+
       const { container } = renderComponent();
       expect(container.querySelector('.almButton.primary')).toBeTruthy();
     });
@@ -352,7 +355,7 @@ describe('ActiveFieldsContainter', () => {
 
       renderComponent();
       fireEvent.click(screen.getByTestId('switch-off-Section 1'));
-      
+
       expect(mockSetUserFieldData).toHaveBeenCalled();
     });
 
@@ -369,9 +372,9 @@ describe('ActiveFieldsContainter', () => {
       });
 
       const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-      
+
       expect(() => renderComponent()).toThrow();
-      
+
       consoleErrorSpy.mockRestore();
     });
   });
@@ -380,7 +383,7 @@ describe('ActiveFieldsContainter', () => {
     it('should re-run useEffect when dependencies change', () => {
       const { useProfile } = require('../../../almLib/hooks');
       const { rerender } = renderComponent();
-      
+
       useProfile.mockReturnValue({
         profileAttributes: {
           user: { ...mockUser, id: 'user-456' },
@@ -390,13 +393,16 @@ describe('ActiveFieldsContainter', () => {
         userFieldData: { fields: {} },
         setUserFieldData: mockSetUserFieldData,
       });
-      
+
       rerender(
-        <IntlProvider locale="en" messages={{ 'alm.profile.fields.saveProfileChanges': 'Save Changes' }}>
+        <IntlProvider
+          locale="en"
+          messages={{ 'alm.profile.fields.saveProfileChanges': 'Save Changes' }}
+        >
           <ActiveFieldsContainter />
         </IntlProvider>
       );
-      
+
       expect(screen.getAllByTestId('alm-active-fields')).toHaveLength(2);
     });
   });
@@ -404,10 +410,9 @@ describe('ActiveFieldsContainter', () => {
   describe('Configuration', () => {
     it('should call getALMConfig and getConfigurableAttributes', () => {
       renderComponent();
-      
+
       expect(mockGetALMConfig).toHaveBeenCalled();
       expect(mockGetConfigurableAttributes).toHaveBeenCalledWith('#active-fields-container');
     });
   });
 });
-

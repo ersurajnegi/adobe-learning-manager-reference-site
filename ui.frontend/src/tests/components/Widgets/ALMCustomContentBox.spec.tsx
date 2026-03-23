@@ -535,5 +535,4 @@ describe('ALMCustomContentBox', () => {
       expect(section.style.height).toBe('9999px');
     });
   });
-
 });

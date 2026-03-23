@@ -107,12 +107,7 @@ describe('ALMPrimeRecommendations', () => {
     jest.clearAllMocks();
 
     // Setup default mocks
-    const {
-      getALMConfig,
-      getALMObject,
-      getALMUser,
-      getWidgetConfig,
-    } = require('@utils/global');
+    const { getALMConfig, getALMObject, getALMUser, getWidgetConfig } = require('@utils/global');
     const { JsonApiParse } = require('@utils/jsonAPIAdapter');
     const {
       makeStripsConfig,
@@ -485,5 +480,4 @@ describe('ALMPrimeRecommendations', () => {
       });
     });
   });
-  
 });

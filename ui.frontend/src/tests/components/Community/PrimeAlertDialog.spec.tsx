@@ -35,7 +35,7 @@ jest.mock('@adobe/react-spectrum', () => ({
     const childArray = Array.isArray(children) ? children : [children];
     const button = childArray[0];
     const dialog = childArray[1];
-    
+
     return (
       <div data-testid="dialog-trigger">
         {button}
@@ -135,7 +135,9 @@ describe('PrimeAlertDialog', () => {
 
     it('should render dialog body', () => {
       render(<PrimeAlertDialog {...defaultProps} />);
-      expect(screen.getByTestId('dialog-body').textContent).toBe('Are you sure you want to proceed?');
+      expect(screen.getByTestId('dialog-body').textContent).toBe(
+        'Are you sure you want to proceed?'
+      );
     });
 
     it('should render primary action button with label', () => {
@@ -185,34 +187,34 @@ describe('PrimeAlertDialog', () => {
     it('should call onPrimaryAction when primary button is clicked', () => {
       render(<PrimeAlertDialog {...defaultProps} />);
       const primaryBtn = screen.getByTestId('primary-action-btn');
-      
+
       fireEvent.click(primaryBtn);
-      
+
       expect(mockOnPrimaryAction).toHaveBeenCalled();
     });
 
     it('should send enable nav controls event when primary action is triggered', () => {
       render(<PrimeAlertDialog {...defaultProps} />);
       const primaryBtn = screen.getByTestId('primary-action-btn');
-      
+
       fireEvent.click(primaryBtn);
-      
+
       expect(mockSendEvent).toHaveBeenCalledWith('ALM_ENABLE_NAV_CONTROLS');
     });
 
     it('should not call onPrimaryAction if not provided', () => {
       render(<PrimeAlertDialog {...defaultProps} onPrimaryAction={undefined} />);
       const primaryBtn = screen.getByTestId('primary-action-btn');
-      
+
       fireEvent.click(primaryBtn);
-      
+
       expect(mockOnPrimaryAction).not.toHaveBeenCalled();
     });
 
     it('should handle primary action without errors', () => {
       render(<PrimeAlertDialog {...defaultProps} />);
       const primaryBtn = screen.getByTestId('primary-action-btn');
-      
+
       expect(() => fireEvent.click(primaryBtn)).not.toThrow();
     });
   });
@@ -221,27 +223,27 @@ describe('PrimeAlertDialog', () => {
     it('should call onSecondaryAction when secondary button is clicked', () => {
       render(<PrimeAlertDialog {...defaultProps} />);
       const secondaryBtn = screen.getByTestId('secondary-action-btn');
-      
+
       fireEvent.click(secondaryBtn);
-      
+
       expect(mockOnSecondaryAction).toHaveBeenCalled();
     });
 
     it('should send enable nav controls event when secondary action is triggered', () => {
       render(<PrimeAlertDialog {...defaultProps} />);
       const secondaryBtn = screen.getByTestId('secondary-action-btn');
-      
+
       fireEvent.click(secondaryBtn);
-      
+
       expect(mockSendEvent).toHaveBeenCalledWith('ALM_ENABLE_NAV_CONTROLS');
     });
 
     it('should not call onSecondaryAction if not provided', () => {
       render(<PrimeAlertDialog {...defaultProps} onSecondaryAction={undefined} />);
       const secondaryBtn = screen.getByTestId('secondary-action-btn');
-      
+
       fireEvent.click(secondaryBtn);
-      
+
       expect(mockOnSecondaryAction).not.toHaveBeenCalled();
     });
 
@@ -253,7 +255,7 @@ describe('PrimeAlertDialog', () => {
     it('should handle secondary action without errors', () => {
       render(<PrimeAlertDialog {...defaultProps} />);
       const secondaryBtn = screen.getByTestId('secondary-action-btn');
-      
+
       expect(() => fireEvent.click(secondaryBtn)).not.toThrow();
     });
   });
@@ -267,11 +269,11 @@ describe('PrimeAlertDialog', () => {
 
     it('should send disable nav controls event when dialog is shown', () => {
       render(<PrimeAlertDialog {...defaultProps} show={true} />);
-      
+
       // Simulate the click that happens in useEffect
       const hiddenButton = screen.getByTestId('showAlert');
       fireEvent.click(hiddenButton);
-      
+
       expect(mockSendEvent).toHaveBeenCalledWith('ALM_DISABLE_NAV_CONTROLS');
     });
 
@@ -317,18 +319,18 @@ describe('PrimeAlertDialog', () => {
       });
       mockGetModalTheme.mockReturnValue('darkTheme');
       mockGetModalColorScheme.mockReturnValue('dark');
-      
+
       render(<PrimeAlertDialog {...defaultProps} />);
-      
+
       expect(mockGetModalTheme).toHaveBeenCalledWith('dark');
       expect(mockGetModalColorScheme).toHaveBeenCalledWith('dark');
     });
 
     it('should handle missing theme data', () => {
       mockGetALMConfig.mockReturnValue({});
-      
+
       render(<PrimeAlertDialog {...defaultProps} />);
-      
+
       expect(mockGetModalTheme).toHaveBeenCalledWith(undefined);
       expect(mockGetModalColorScheme).toHaveBeenCalledWith(undefined);
     });
@@ -395,7 +397,7 @@ describe('PrimeAlertDialog', () => {
     it('should render when show changes from false to true', () => {
       const { rerender } = render(<PrimeAlertDialog {...defaultProps} show={false} />);
       expect(screen.queryByTestId('provider')).toBeNull();
-      
+
       rerender(<PrimeAlertDialog {...defaultProps} show={true} />);
       expect(screen.getByTestId('provider')).toBeTruthy();
     });
@@ -403,7 +405,7 @@ describe('PrimeAlertDialog', () => {
     it('should not render when show changes from true to false', () => {
       const { rerender } = render(<PrimeAlertDialog {...defaultProps} show={true} />);
       expect(screen.getByTestId('provider')).toBeTruthy();
-      
+
       rerender(<PrimeAlertDialog {...defaultProps} show={false} />);
       expect(screen.queryByTestId('provider')).toBeNull();
     });
@@ -412,38 +414,38 @@ describe('PrimeAlertDialog', () => {
   describe('Integration', () => {
     it('should handle complete flow: show dialog, click primary', () => {
       render(<PrimeAlertDialog {...defaultProps} />);
-      
+
       // Dialog is shown
       expect(screen.getByTestId('alert-dialog')).toBeTruthy();
-      
+
       // Simulate auto-open
       const hiddenButton = screen.getByTestId('showAlert');
       fireEvent.click(hiddenButton);
       expect(mockSendEvent).toHaveBeenCalledWith('ALM_DISABLE_NAV_CONTROLS');
-      
+
       // Click primary action
       const primaryBtn = screen.getByTestId('primary-action-btn');
       fireEvent.click(primaryBtn);
-      
+
       expect(mockOnPrimaryAction).toHaveBeenCalled();
       expect(mockSendEvent).toHaveBeenCalledWith('ALM_ENABLE_NAV_CONTROLS');
     });
 
     it('should handle complete flow: show dialog, click secondary', () => {
       render(<PrimeAlertDialog {...defaultProps} />);
-      
+
       // Dialog is shown
       expect(screen.getByTestId('alert-dialog')).toBeTruthy();
-      
+
       // Simulate auto-open
       const hiddenButton = screen.getByTestId('showAlert');
       fireEvent.click(hiddenButton);
       expect(mockSendEvent).toHaveBeenCalledWith('ALM_DISABLE_NAV_CONTROLS');
-      
+
       // Click secondary action
       const secondaryBtn = screen.getByTestId('secondary-action-btn');
       fireEvent.click(secondaryBtn);
-      
+
       expect(mockOnSecondaryAction).toHaveBeenCalled();
       expect(mockSendEvent).toHaveBeenCalledWith('ALM_ENABLE_NAV_CONTROLS');
     });
@@ -451,11 +453,11 @@ describe('PrimeAlertDialog', () => {
     it('should handle multiple primary action clicks', () => {
       render(<PrimeAlertDialog {...defaultProps} />);
       const primaryBtn = screen.getByTestId('primary-action-btn');
-      
+
       fireEvent.click(primaryBtn);
       fireEvent.click(primaryBtn);
       fireEvent.click(primaryBtn);
-      
+
       expect(mockOnPrimaryAction).toHaveBeenCalledTimes(3);
     });
 
@@ -463,11 +465,11 @@ describe('PrimeAlertDialog', () => {
       render(<PrimeAlertDialog {...defaultProps} />);
       const primaryBtn = screen.getByTestId('primary-action-btn');
       const secondaryBtn = screen.getByTestId('secondary-action-btn');
-      
+
       fireEvent.click(primaryBtn);
       fireEvent.click(secondaryBtn);
       fireEvent.click(primaryBtn);
-      
+
       expect(mockOnPrimaryAction).toHaveBeenCalledTimes(2);
       expect(mockOnSecondaryAction).toHaveBeenCalledTimes(1);
     });
@@ -506,29 +508,29 @@ describe('PrimeAlertDialog', () => {
   describe('Event Handling', () => {
     it('should send disable nav controls only once on initial render', () => {
       render(<PrimeAlertDialog {...defaultProps} />);
-      
+
       const hiddenButton = screen.getByTestId('showAlert');
       fireEvent.click(hiddenButton);
-      
+
       expect(mockSendEvent).toHaveBeenCalledWith('ALM_DISABLE_NAV_CONTROLS');
       expect(mockSendEvent).toHaveBeenCalledTimes(1);
     });
 
     it('should send enable nav controls when primary action is clicked', () => {
       render(<PrimeAlertDialog {...defaultProps} />);
-      
+
       const primaryBtn = screen.getByTestId('primary-action-btn');
       fireEvent.click(primaryBtn);
-      
+
       expect(mockSendEvent).toHaveBeenCalledWith('ALM_ENABLE_NAV_CONTROLS');
     });
 
     it('should send enable nav controls when secondary action is clicked', () => {
       render(<PrimeAlertDialog {...defaultProps} />);
-      
+
       const secondaryBtn = screen.getByTestId('secondary-action-btn');
       fireEvent.click(secondaryBtn);
-      
+
       expect(mockSendEvent).toHaveBeenCalledWith('ALM_ENABLE_NAV_CONTROLS');
     });
   });
@@ -551,4 +553,3 @@ describe('PrimeAlertDialog', () => {
     });
   });
 });
-

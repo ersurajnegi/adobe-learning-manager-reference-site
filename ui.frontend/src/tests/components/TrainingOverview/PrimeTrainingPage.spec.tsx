@@ -265,15 +265,21 @@ jest.mock('@hooks/profile/useProfile', () => ({
 }));
 
 // Mock child components
-jest.mock('../../../almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData', () => ({
-  __esModule: true,
-  default: jest.fn(() => <div data-testid="training-page-metadata">Mock Metadata</div>),
-}));
+jest.mock(
+  '../../../almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData',
+  () => ({
+    __esModule: true,
+    default: jest.fn(() => <div data-testid="training-page-metadata">Mock Metadata</div>),
+  })
+);
 
-jest.mock('../../../almLib/components/TrainingOverview/PrimeTrainingOverview/PrimeTrainingOverview', () => ({
-  __esModule: true,
-  default: jest.fn(() => <div data-testid="training-overview">Mock Overview</div>),
-}));
+jest.mock(
+  '../../../almLib/components/TrainingOverview/PrimeTrainingOverview/PrimeTrainingOverview',
+  () => ({
+    __esModule: true,
+    default: jest.fn(() => <div data-testid="training-overview">Mock Overview</div>),
+  })
+);
 
 jest.mock('../../../almLib/components/Common/ALMBackButton', () => ({
   ALMBackButton: jest.fn(() => <button data-testid="alm-back-button">Back</button>),
@@ -386,17 +392,17 @@ describe('PrimeTrainingPage', () => {
   beforeAll(() => {
     console.error = jest.fn();
   });
-  
+
   afterAll(() => {
     console.error = originalError;
   });
-  
+
   beforeEach(() => {
     jest.clearAllMocks();
-    
+
     // Import the mocked useTrainingPage and update its return value with real mock data
     const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
-    
+
     // Update the mock to return training and instance data
     (useTrainingPage as jest.Mock).mockReturnValue({
       name: 'Test Training',
@@ -458,7 +464,9 @@ describe('PrimeTrainingPage', () => {
       isRegisterInterestEnabled: false,
       registerInterestHandler: jest.fn(),
       awardedPoints: 0,
-      updateLearningObject: jest.fn(() => Promise.resolve({ enrollment: { progressPercent: 100 } })),
+      updateLearningObject: jest.fn(() =>
+        Promise.resolve({ enrollment: { progressPercent: 100 } })
+      ),
       isCourseEnrollable: true,
       isCourseEnrolled: false,
       discussionUtils: {},
@@ -944,7 +952,7 @@ describe('PrimeTrainingPage', () => {
 
   describe('Alternate Completion Banner', () => {
     it('should render component with alternate completion configuration', () => {
-      const { container} = renderComponent();
+      const { container } = renderComponent();
       expect(container.firstChild).toBeTruthy();
     });
 
@@ -974,7 +982,7 @@ describe('PrimeTrainingPage', () => {
   describe('Course Progress', () => {
     it('should show progress bar for enrolled courses', () => {
       const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
-      
+
       (useTrainingPage as jest.Mock).mockReturnValueOnce(
         createMockReturnValue({
           training: {
@@ -994,7 +1002,7 @@ describe('PrimeTrainingPage', () => {
 
     it('should show 100% progress for completed courses', () => {
       const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
-      
+
       (useTrainingPage as jest.Mock).mockReturnValueOnce(
         createMockReturnValue({
           training: {
@@ -1023,7 +1031,7 @@ describe('PrimeTrainingPage', () => {
   describe('Related Content Display', () => {
     it('should render related courses when available', () => {
       const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
-      
+
       (useTrainingPage as jest.Mock).mockReturnValue(
         createMockReturnValue({
           relatedCourses: [
@@ -1039,12 +1047,10 @@ describe('PrimeTrainingPage', () => {
 
     it('should render related learning programs when available', () => {
       const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
-      
+
       (useTrainingPage as jest.Mock).mockReturnValue(
         createMockReturnValue({
-          relatedLPs: [
-            { id: 'rlp1', localizedMetadata: [{ name: 'Related LP 1' }] },
-          ],
+          relatedLPs: [{ id: 'rlp1', localizedMetadata: [{ name: 'Related LP 1' }] }],
         })
       );
 
@@ -1056,7 +1062,7 @@ describe('PrimeTrainingPage', () => {
   describe('Notes Functionality', () => {
     it('should display notes for enrolled training', () => {
       const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
-      
+
       (useTrainingPage as jest.Mock).mockReturnValue(
         createMockReturnValue({
           notes: [
@@ -1073,7 +1079,7 @@ describe('PrimeTrainingPage', () => {
     it('should handle note update', () => {
       const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
       const updateNote = jest.fn();
-      
+
       (useTrainingPage as jest.Mock).mockReturnValue(
         createMockReturnValue({
           notes: [{ id: 'note1', text: 'Test note', dateCreated: '2024-01-01' }],
@@ -1088,7 +1094,7 @@ describe('PrimeTrainingPage', () => {
     it('should handle note deletion', () => {
       const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
       const deleteNote = jest.fn();
-      
+
       (useTrainingPage as jest.Mock).mockReturnValue(
         createMockReturnValue({
           notes: [{ id: 'note1', text: 'Test note', dateCreated: '2024-01-01' }],
@@ -1103,7 +1109,7 @@ describe('PrimeTrainingPage', () => {
     it('should handle notes download', () => {
       const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
       const downloadNotes = jest.fn();
-      
+
       (useTrainingPage as jest.Mock).mockReturnValue(
         createMockReturnValue({
           notes: [{ id: 'note1', text: 'Test note', dateCreated: '2024-01-01' }],
@@ -1118,7 +1124,7 @@ describe('PrimeTrainingPage', () => {
     it('should handle sending notes via email', () => {
       const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
       const sendNotesOnMail = jest.fn();
-      
+
       (useTrainingPage as jest.Mock).mockReturnValue(
         createMockReturnValue({
           notes: [{ id: 'note1', text: 'Test note', dateCreated: '2024-01-01' }],
@@ -1146,12 +1152,10 @@ describe('PrimeTrainingPage', () => {
   describe('Source Alternate LOs', () => {
     it('should display source alternate learning objects', () => {
       const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
-      
+
       (useTrainingPage as jest.Mock).mockReturnValue(
         createMockReturnValue({
-          sourceAlternateLOs: [
-            { id: 'alt1', localizedMetadata: [{ name: 'Alternate 1' }] },
-          ],
+          sourceAlternateLOs: [{ id: 'alt1', localizedMetadata: [{ name: 'Alternate 1' }] }],
           sourceAlternateLoCount: 5,
         })
       );
@@ -1163,7 +1167,7 @@ describe('PrimeTrainingPage', () => {
     it('should load all source alternate LOs when requested', () => {
       const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
       const loadAllSourceAlternateLOs = jest.fn();
-      
+
       (useTrainingPage as jest.Mock).mockReturnValue(
         createMockReturnValue({
           sourceAlternateLOs: [],
@@ -1180,7 +1184,7 @@ describe('PrimeTrainingPage', () => {
   describe('Register Interest', () => {
     it('should show register interest option when enabled', () => {
       const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
-      
+
       (useTrainingPage as jest.Mock).mockReturnValue(
         createMockReturnValue({
           isRegisterInterestEnabled: true,
@@ -1194,7 +1198,7 @@ describe('PrimeTrainingPage', () => {
     it('should handle register interest action', () => {
       const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
       const registerInterestHandler = jest.fn();
-      
+
       (useTrainingPage as jest.Mock).mockReturnValue(
         createMockReturnValue({
           isRegisterInterestEnabled: true,
@@ -1210,7 +1214,7 @@ describe('PrimeTrainingPage', () => {
   describe('Course Instance Mapping', () => {
     it('should handle course instance mapping for flex LP', () => {
       const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
-      
+
       (useTrainingPage as jest.Mock).mockReturnValue(
         createMockReturnValue({
           courseInstanceMapping: {
@@ -1227,7 +1231,7 @@ describe('PrimeTrainingPage', () => {
     it('should update course instance mapping', () => {
       const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
       const setCourseInstanceMapping = jest.fn();
-      
+
       (useTrainingPage as jest.Mock).mockReturnValue(
         createMockReturnValue({
           courseInstanceMapping: {},
@@ -1243,7 +1247,7 @@ describe('PrimeTrainingPage', () => {
   describe('Player State Updates', () => {
     it('should handle last playing resource tracking', () => {
       const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
-      
+
       (useTrainingPage as jest.Mock).mockReturnValue(
         createMockReturnValue({
           lastPlayingLoResourceId: 'resource123',
@@ -1259,7 +1263,7 @@ describe('PrimeTrainingPage', () => {
     it('should update player state', () => {
       const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
       const updatePlayerLoState = jest.fn();
-      
+
       (useTrainingPage as jest.Mock).mockReturnValue(
         createMockReturnValue({
           updatePlayerLoState,
@@ -1274,7 +1278,7 @@ describe('PrimeTrainingPage', () => {
   describe('Flex LP Validation', () => {
     it('should enable flex LP validation when configured', () => {
       const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
-      
+
       (useTrainingPage as jest.Mock).mockReturnValue(
         createMockReturnValue({
           isFlexLPValidationEnabled: true,
@@ -1288,7 +1292,7 @@ describe('PrimeTrainingPage', () => {
     it('should handle flex LP enrollment', () => {
       const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
       const flexLpEnrollHandler = jest.fn();
-      
+
       (useTrainingPage as jest.Mock).mockReturnValue(
         createMockReturnValue({
           flexLpEnrollHandler,
@@ -1300,4 +1304,3 @@ describe('PrimeTrainingPage', () => {
     });
   });
 });
-

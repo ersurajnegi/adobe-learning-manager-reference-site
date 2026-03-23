@@ -13,7 +13,11 @@ import React from 'react';
 import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import PrimeModuleList from '@components/TrainingOverview/PrimeModuleList/PrimeModuleList';
-import { PrimeLearningObject, PrimeLearningObjectInstance, PrimeLearningObjectResource } from '@models/PrimeModels';
+import {
+  PrimeLearningObject,
+  PrimeLearningObjectInstance,
+  PrimeLearningObjectResource,
+} from '@models/PrimeModels';
 
 // Mock dependencies
 jest.mock('@contextProviders/userContextProvider', () => ({
@@ -36,9 +40,11 @@ jest.mock('@utils/hooks', () => ({
     return instance.loResources || [];
   },
   filterChecklistResources: (instance: any, type: string) => {
-    return instance.loResources?.filter((r: any) => 
-      r.resourceType === 'Activity' && r.resourceSubType === 'Checklist'
-    ) || [];
+    return (
+      instance.loResources?.filter(
+        (r: any) => r.resourceType === 'Activity' && r.resourceSubType === 'Checklist'
+      ) || []
+    );
   },
 }));
 
@@ -57,60 +63,69 @@ jest.mock('@components/TrainingOverview/PrimeModuleItem', () => ({
 }));
 
 // Mock data
-const createMockLoResource = (id: string, name: string, loResourceType = 'Content'): PrimeLearningObjectResource => ({
-  id,
-  localizedMetadata: [
-    {
-      locale: 'en-US',
-      name,
-      description: `Description for ${name}`,
-    },
-  ],
-  loResourceType,
-  resourceType: 'Activity',
-  resourceSubType: '',
-  mandatory: true,
-  hasPassed: false,
-  dateCompleted: null,
-  score: null,
-  progressPercent: 0,
-} as any);
+const createMockLoResource = (
+  id: string,
+  name: string,
+  loResourceType = 'Content'
+): PrimeLearningObjectResource =>
+  ({
+    id,
+    localizedMetadata: [
+      {
+        locale: 'en-US',
+        name,
+        description: `Description for ${name}`,
+      },
+    ],
+    loResourceType,
+    resourceType: 'Activity',
+    resourceSubType: '',
+    mandatory: true,
+    hasPassed: false,
+    dateCompleted: null,
+    score: null,
+    progressPercent: 0,
+  }) as any;
 
-const createMockTraining = (overrides: any = {}): PrimeLearningObject => ({
-  id: 'training1',
-  loType: 'course',
-  localizedMetadata: [
-    {
-      locale: 'en-US',
-      name: 'Test Training',
-      description: 'Test Description',
-      overview: 'Test Overview',
-    },
-  ],
-  isSubLoOrderEnforced: false,
-  enrollment: null,
-  instances: [],
-  duration: 3600,
-  hasPreview: false,
-  loFormat: 'Self Paced',
-  isExternal: false,
-  completionDateSameAsApprovalDate: false,
-  dateCreated: '2024-01-01T00:00:00Z',
-  subLOs: [],
-  sections: [],
-  prerequisiteLOs: [],
-  prequisiteConstraints: [],
-  ...overrides,
-} as any);
+const createMockTraining = (overrides: any = {}): PrimeLearningObject =>
+  ({
+    id: 'training1',
+    loType: 'course',
+    localizedMetadata: [
+      {
+        locale: 'en-US',
+        name: 'Test Training',
+        description: 'Test Description',
+        overview: 'Test Overview',
+      },
+    ],
+    isSubLoOrderEnforced: false,
+    enrollment: null,
+    instances: [],
+    duration: 3600,
+    hasPreview: false,
+    loFormat: 'Self Paced',
+    isExternal: false,
+    completionDateSameAsApprovalDate: false,
+    dateCreated: '2024-01-01T00:00:00Z',
+    subLOs: [],
+    sections: [],
+    prerequisiteLOs: [],
+    prequisiteConstraints: [],
+    ...overrides,
+  }) as any;
 
-const createMockInstance = (loResources: PrimeLearningObjectResource[] = []): PrimeLearningObjectInstance => ({
-  id: 'instance1',
-  state: 'ACTIVE',
-  localizedMetadata: [{ locale: 'en-US', name: 'Instance 1' }],
-  isFlexible: false,
-  loResources,
-  enrollment: null,
-} as any);
+const createMockInstance = (
+  loResources: PrimeLearningObjectResource[] = []
+): PrimeLearningObjectInstance =>
+  ({
+    id: 'instance1',
+    state: 'ACTIVE',
+    localizedMetadata: [{ locale: 'en-US', name: 'Instance 1' }],
+    isFlexible: false,
+    loResources,
+    enrollment: null,
+  }) as any;
 
 const defaultProps = {
   training: createMockTraining(),
@@ -168,9 +183,9 @@ describe('PrimeModuleList', () => {
         createMockLoResource('module2', 'Module 2'),
         createMockLoResource('module3', 'Module 3'),
       ];
-      
+
       renderComponent({ loResources });
-      
+
       expect(screen.getByTestId('module-item-module1')).toBeTruthy();
       expect(screen.getByTestId('module-item-module2')).toBeTruthy();
       expect(screen.getByTestId('module-item-module3')).toBeTruthy();
@@ -181,7 +196,7 @@ describe('PrimeModuleList', () => {
         createMockLoResource('module1', 'Module 1'),
         createMockLoResource('module2', 'Module 2'),
       ];
-      
+
       const { container } = renderComponent({ loResources });
       const items = container.querySelectorAll('li');
       expect(items.length).toBe(2);
@@ -192,7 +207,7 @@ describe('PrimeModuleList', () => {
         createMockLoResource('module1', 'Module 1'),
         createMockLoResource('module2', 'Module 2'),
       ];
-      
+
       const { container } = renderComponent({ loResources });
       const separators = container.querySelectorAll('hr');
       expect(separators.length).toBe(2);
@@ -204,7 +219,7 @@ describe('PrimeModuleList', () => {
       const training = createMockTraining({
         localizedMetadata: [{ locale: 'en-US', name: 'My Training' }],
       });
-      
+
       const { container } = renderComponent({ training });
       const list = container.querySelector('[data-automationid="My Training-modules-list"]');
       expect(list).toBeTruthy();
@@ -217,21 +232,21 @@ describe('PrimeModuleList', () => {
         createMockLoResource('module1', 'Module 1'),
         createMockLoResource('module2', 'Module 2'),
       ];
-      
+
       renderComponent({ loResources, isLocked: true });
-      
+
       const module1 = screen.getByTestId('module-item-module1');
       const module2 = screen.getByTestId('module-item-module2');
-      
+
       expect(module1.getAttribute('data-can-play')).toBe('false');
       expect(module2.getAttribute('data-can-play')).toBe('false');
     });
 
     it('should unlock modules when isLocked is false', () => {
       const loResources = [createMockLoResource('module1', 'Module 1')];
-      
+
       renderComponent({ loResources, isLocked: false });
-      
+
       const module = screen.getByTestId('module-item-module1');
       expect(module.getAttribute('data-can-play')).toBe('true');
     });
@@ -244,16 +259,16 @@ describe('PrimeModuleList', () => {
         createMockLoResource('module2', 'Module 2'),
       ];
       const training = createMockTraining({ isSubLoOrderEnforced: false });
-      
-      renderComponent({ 
-        loResources, 
+
+      renderComponent({
+        loResources,
         training,
         parentHasSubLoOrderEnforced: false,
       });
-      
+
       const module1 = screen.getByTestId('module-item-module1');
       const module2 = screen.getByTestId('module-item-module2');
-      
+
       expect(module1.getAttribute('data-can-play')).toBe('true');
       expect(module2.getAttribute('data-can-play')).toBe('true');
     });
@@ -265,13 +280,13 @@ describe('PrimeModuleList', () => {
       ];
       const training = createMockTraining({ isSubLoOrderEnforced: true });
       const instance = createMockInstance(loResources);
-      
-      renderComponent({ 
-        loResources, 
+
+      renderComponent({
+        loResources,
         training,
         trainingInstance: instance,
       });
-      
+
       expect(screen.getByTestId('module-item-module1')).toBeTruthy();
       expect(screen.getByTestId('module-item-module2')).toBeTruthy();
     });
@@ -279,26 +294,24 @@ describe('PrimeModuleList', () => {
     it('should handle parent-level order enforcement', () => {
       const loResources = [createMockLoResource('module1', 'Module 1')];
       const training = createMockTraining();
-      
-      renderComponent({ 
-        loResources, 
+
+      renderComponent({
+        loResources,
         training,
         parentHasSubLoOrderEnforced: true,
       });
-      
+
       expect(screen.getByTestId('module-item-module1')).toBeTruthy();
     });
   });
 
   describe('Module Locking - First Child Training', () => {
     it('should handle first child training with parent order enforcement', () => {
-      const loResources = [
-        createMockLoResource('module1', 'Module 1', 'Content'),
-      ];
+      const loResources = [createMockLoResource('module1', 'Module 1', 'Content')];
       const training = createMockTraining({ isSubLoOrderEnforced: false });
       const instance = createMockInstance(loResources);
-      
-      renderComponent({ 
+
+      renderComponent({
         loResources,
         training,
         trainingInstance: instance,
@@ -307,7 +320,7 @@ describe('PrimeModuleList', () => {
         parentHasSubLoOrderEnforced: true,
         isPartOfFirstChildTraining: true,
       });
-      
+
       const module1 = screen.getByTestId('module-item-module1');
       expect(module1.getAttribute('data-can-play')).toBe('true');
     });
@@ -315,8 +328,8 @@ describe('PrimeModuleList', () => {
     it('should lock modules in non-first child training', () => {
       const loResources = [createMockLoResource('module1', 'Module 1')];
       const training = createMockTraining();
-      
-      renderComponent({ 
+
+      renderComponent({
         loResources,
         training,
         isPartOfLP: true,
@@ -324,7 +337,7 @@ describe('PrimeModuleList', () => {
         parentHasSubLoOrderEnforced: true,
         isPartOfFirstChildTraining: false,
       });
-      
+
       const module1 = screen.getByTestId('module-item-module1');
       expect(module1.getAttribute('data-can-play')).toBe('false');
     });
@@ -335,13 +348,13 @@ describe('PrimeModuleList', () => {
       const loResources = [createMockLoResource('module1', 'Prework', 'Prework')];
       const training = createMockTraining({ isSubLoOrderEnforced: true });
       const instance = createMockInstance(loResources);
-      
-      renderComponent({ 
+
+      renderComponent({
         loResources,
         training,
         trainingInstance: instance,
       });
-      
+
       const module = screen.getByTestId('module-item-module1');
       expect(module.getAttribute('data-can-play')).toBe('true');
     });
@@ -350,13 +363,13 @@ describe('PrimeModuleList', () => {
       const loResources = [createMockLoResource('module1', 'Testout', 'Testout')];
       const training = createMockTraining({ isSubLoOrderEnforced: true });
       const instance = createMockInstance(loResources);
-      
-      renderComponent({ 
+
+      renderComponent({
         loResources,
         training,
         trainingInstance: instance,
       });
-      
+
       const module = screen.getByTestId('module-item-module1');
       expect(module.getAttribute('data-can-play')).toBe('true');
     });
@@ -368,13 +381,13 @@ describe('PrimeModuleList', () => {
       ];
       const training = createMockTraining({ isSubLoOrderEnforced: true });
       const instance = createMockInstance(loResources);
-      
-      renderComponent({ 
+
+      renderComponent({
         loResources,
         training,
         trainingInstance: instance,
       });
-      
+
       expect(screen.getByTestId('module-item-module1')).toBeTruthy();
       expect(screen.getByTestId('module-item-module2')).toBeTruthy();
     });
@@ -386,28 +399,28 @@ describe('PrimeModuleList', () => {
       const training = createMockTraining({
         enrollment: { state: 'ENROLLED' } as any,
       });
-      
-      renderComponent({ 
+
+      renderComponent({
         loResources,
         training,
         isParentFlexLP: true,
         isParentLOEnrolled: true,
       });
-      
+
       expect(screen.getByTestId('module-item-module1')).toBeTruthy();
     });
 
     it('should handle flex LP without enrollment', () => {
       const loResources = [createMockLoResource('module1', 'Module 1')];
       const training = createMockTraining({ enrollment: null });
-      
-      renderComponent({ 
+
+      renderComponent({
         loResources,
         training,
         isParentFlexLP: true,
         isParentLOEnrolled: false,
       });
-      
+
       expect(screen.getByTestId('module-item-module1')).toBeTruthy();
     });
   });
@@ -416,60 +429,60 @@ describe('PrimeModuleList', () => {
     it('should pass launchPlayerHandler to module items', () => {
       const launchPlayerHandler = jest.fn();
       const loResources = [createMockLoResource('module1', 'Module 1')];
-      
+
       renderComponent({ loResources, launchPlayerHandler });
-      
+
       expect(screen.getByTestId('module-item-module1')).toBeTruthy();
     });
 
     it('should pass isPartOfLP flag', () => {
       const loResources = [createMockLoResource('module1', 'Module 1')];
-      
+
       renderComponent({ loResources, isPartOfLP: true });
-      
+
       expect(screen.getByTestId('module-item-module1')).toBeTruthy();
     });
 
     it('should pass isPartOfCertification flag', () => {
       const loResources = [createMockLoResource('module1', 'Module 1')];
-      
+
       renderComponent({ loResources, isPartOfCertification: true });
-      
+
       expect(screen.getByTestId('module-item-module1')).toBeTruthy();
     });
 
     it('should pass preview flags', () => {
       const loResources = [createMockLoResource('module1', 'Module 1')];
-      
-      renderComponent({ 
-        loResources, 
+
+      renderComponent({
+        loResources,
         isPreviewEnabled: true,
         isRootLoPreviewEnabled: true,
       });
-      
+
       expect(screen.getByTestId('module-item-module1')).toBeTruthy();
     });
 
     it('should pass enrollment flags', () => {
       const loResources = [createMockLoResource('module1', 'Module 1')];
-      
-      renderComponent({ 
+
+      renderComponent({
         loResources,
         isParentLOEnrolled: true,
         isRootLOEnrolled: true,
       });
-      
+
       expect(screen.getByTestId('module-item-module1')).toBeTruthy();
     });
 
     it('should pass prerequisite flags', () => {
       const loResources = [createMockLoResource('module1', 'Module 1')];
-      
-      renderComponent({ 
+
+      renderComponent({
         loResources,
         parentHasEnforcedPrerequisites: true,
       });
-      
+
       expect(screen.getByTestId('module-item-module1')).toBeTruthy();
     });
 
@@ -479,49 +492,49 @@ describe('PrimeModuleList', () => {
       const updatePlayerLoState = jest.fn();
       const setEnrollViaModuleClick = jest.fn();
       const loResources = [createMockLoResource('module1', 'Module 1')];
-      
-      renderComponent({ 
+
+      renderComponent({
         loResources,
         updateFileSubmissionUrl,
         setTimeBetweenAttemptEnabled,
         updatePlayerLoState,
         setEnrollViaModuleClick,
       });
-      
+
       expect(screen.getByTestId('module-item-module1')).toBeTruthy();
     });
 
     it('should pass player state', () => {
       const loResources = [createMockLoResource('module1', 'Module 1')];
-      
-      renderComponent({ 
+
+      renderComponent({
         loResources,
         lastPlayingLoResourceId: 'module1',
         timeBetweenAttemptEnabled: true,
       });
-      
+
       expect(screen.getByTestId('module-item-module1')).toBeTruthy();
     });
 
     it('should pass childLpId', () => {
       const loResources = [createMockLoResource('module1', 'Module 1')];
-      
-      renderComponent({ 
+
+      renderComponent({
         loResources,
         childLpId: 'lp123',
       });
-      
+
       expect(screen.getByTestId('module-item-module1')).toBeTruthy();
     });
 
     it('should pass completion status', () => {
       const loResources = [createMockLoResource('module1', 'Module 1')];
-      
-      renderComponent({ 
+
+      renderComponent({
         loResources,
         isRootLoCompleted: true,
       });
-      
+
       expect(screen.getByTestId('module-item-module1')).toBeTruthy();
     });
   });
@@ -530,7 +543,7 @@ describe('PrimeModuleList', () => {
     it('should apply base styling', () => {
       const loResources = [createMockLoResource('module1', 'Module 1')];
       const { container } = renderComponent({ loResources });
-      
+
       const list = container.querySelector('ul');
       expect(list?.className).toContain('moduleListContainer');
     });
@@ -538,7 +551,7 @@ describe('PrimeModuleList', () => {
     it('should apply parent LO styling when part of LP', () => {
       const loResources = [createMockLoResource('module1', 'Module 1')];
       const { container } = renderComponent({ loResources, isPartOfLP: true });
-      
+
       const list = container.querySelector('ul');
       expect(list?.className).toContain('isPartOfParentLO');
     });
@@ -546,19 +559,19 @@ describe('PrimeModuleList', () => {
     it('should apply parent LO styling when part of certification', () => {
       const loResources = [createMockLoResource('module1', 'Module 1')];
       const { container } = renderComponent({ loResources, isPartOfCertification: true });
-      
+
       const list = container.querySelector('ul');
       expect(list?.className).toContain('isPartOfParentLO');
     });
 
     it('should not apply parent LO styling for standalone course', () => {
       const loResources = [createMockLoResource('module1', 'Module 1')];
-      const { container } = renderComponent({ 
-        loResources, 
+      const { container } = renderComponent({
+        loResources,
         isPartOfLP: false,
         isPartOfCertification: false,
       });
-      
+
       const list = container.querySelector('ul');
       expect(list?.className).not.toContain('isPartOfParentLO');
     });
@@ -577,29 +590,27 @@ describe('PrimeModuleList', () => {
 
     it('should handle single module', () => {
       const loResources = [createMockLoResource('module1', 'Only Module')];
-      
+
       renderComponent({ loResources });
-      
+
       expect(screen.getByTestId('module-item-module1')).toBeTruthy();
     });
 
     it('should handle large number of modules', () => {
-      const loResources = Array.from({ length: 50 }, (_, i) => 
+      const loResources = Array.from({ length: 50 }, (_, i) =>
         createMockLoResource(`module${i}`, `Module ${i}`)
       );
-      
+
       const { container } = renderComponent({ loResources });
       const items = container.querySelectorAll('li');
       expect(items.length).toBe(50);
     });
 
     it('should handle modules with special characters in name', () => {
-      const loResources = [
-        createMockLoResource('module1', 'Module & <Special> "Characters"'),
-      ];
-      
+      const loResources = [createMockLoResource('module1', 'Module & <Special> "Characters"')];
+
       renderComponent({ loResources });
-      
+
       expect(screen.getByText(/Module & <Special> "Characters"/)).toBeTruthy();
     });
 
@@ -608,8 +619,8 @@ describe('PrimeModuleList', () => {
       const training = createMockTraining({
         localizedMetadata: [{ locale: 'en-US', name: 'Training' }],
       });
-      
-      const { container } = renderComponent({ 
+
+      const { container } = renderComponent({
         loResources: [resource],
         training,
       });
@@ -626,14 +637,14 @@ describe('PrimeModuleList', () => {
       ];
       const training = createMockTraining({ isSubLoOrderEnforced: true });
       const instance = createMockInstance(loResources);
-      
-      renderComponent({ 
+
+      renderComponent({
         loResources,
         training,
         trainingInstance: instance,
         isPartOfLP: true,
       });
-      
+
       expect(screen.getByTestId('module-item-module1')).toBeTruthy();
       expect(screen.getByTestId('module-item-module2')).toBeTruthy();
       expect(screen.getByTestId('module-item-module3')).toBeTruthy();
@@ -646,15 +657,15 @@ describe('PrimeModuleList', () => {
       ];
       const training = createMockTraining({ isSubLoOrderEnforced: true });
       const instance = createMockInstance(loResources);
-      
-      renderComponent({ 
+
+      renderComponent({
         loResources,
         training,
         trainingInstance: instance,
         isPartOfCertification: true,
         parentHasSubLoOrderEnforced: true,
       });
-      
+
       expect(screen.getByTestId('module-item-module1')).toBeTruthy();
       expect(screen.getByTestId('module-item-module2')).toBeTruthy();
     });
@@ -664,25 +675,25 @@ describe('PrimeModuleList', () => {
       const training = createMockTraining({
         enrollment: { state: 'ENROLLED', loResourceGrades: [] } as any,
       });
-      
-      renderComponent({ 
+
+      renderComponent({
         loResources,
         training,
         isParentFlexLP: true,
         isParentLOEnrolled: true,
       });
-      
+
       expect(screen.getByTestId('module-item-module1')).toBeTruthy();
     });
 
     it('should handle completed root LO', () => {
       const loResources = [createMockLoResource('module1', 'Module 1')];
-      
-      renderComponent({ 
+
+      renderComponent({
         loResources,
         isRootLoCompleted: true,
       });
-      
+
       expect(screen.getByTestId('module-item-module1')).toBeTruthy();
     });
   });
@@ -690,9 +701,9 @@ describe('PrimeModuleList', () => {
   describe('User Context Integration', () => {
     it('should use user account for prerequisite checking', () => {
       const loResources = [createMockLoResource('module1', 'Module 1')];
-      
+
       renderComponent({ loResources });
-      
+
       expect(screen.getByTestId('module-item-module1')).toBeTruthy();
     });
   });
@@ -702,23 +713,23 @@ describe('PrimeModuleList', () => {
       const checklistResource = createMockLoResource('checklist1', 'Checklist', 'Content');
       checklistResource.resourceType = 'Activity';
       checklistResource.resourceSubType = 'Checklist';
-      
+
       const contentResource = createMockLoResource('module1', 'Module 1', 'Content');
-      
+
       const loResources = [checklistResource, contentResource];
       const training = createMockTraining({ isSubLoOrderEnforced: true });
       const instance = createMockInstance(loResources);
       instance.enrollment = {
         loResourceGrades: [],
       } as any;
-      
-      renderComponent({ 
+
+      renderComponent({
         loResources,
         training,
         trainingInstance: instance,
         isParentLOEnrolled: true,
       });
-      
+
       expect(screen.getByTestId('module-item-checklist1')).toBeTruthy();
       expect(screen.getByTestId('module-item-module1')).toBeTruthy();
     });
@@ -727,23 +738,23 @@ describe('PrimeModuleList', () => {
       const checklistResource = createMockLoResource('checklist1', 'Checklist', 'Content');
       checklistResource.resourceType = 'Activity';
       checklistResource.resourceSubType = 'Checklist';
-      
+
       const contentResource = createMockLoResource('module1', 'Module 1', 'Content');
-      
+
       const loResources = [checklistResource, contentResource];
       const training = createMockTraining({ isSubLoOrderEnforced: false });
       const instance = createMockInstance(loResources);
       instance.enrollment = {
         loResourceGrades: [],
       } as any;
-      
-      renderComponent({ 
+
+      renderComponent({
         loResources,
         training,
         trainingInstance: instance,
         isParentLOEnrolled: true,
       });
-      
+
       const module1 = screen.getByTestId('module-item-module1');
       expect(module1.getAttribute('data-can-play')).toBe('true');
     });
@@ -753,25 +764,23 @@ describe('PrimeModuleList', () => {
       checklistResource.resourceType = 'Activity';
       checklistResource.resourceSubType = 'Checklist';
       checklistResource.checklistEvaluationStatus = 'PENDING';
-      
+
       const contentResource = createMockLoResource('module1', 'Module 1', 'Content');
-      
+
       const loResources = [checklistResource, contentResource];
       const training = createMockTraining({ isSubLoOrderEnforced: true });
       const instance = createMockInstance(loResources);
       instance.enrollment = {
-        loResourceGrades: [
-          { id: 'grade-checklist1', hasPassed: false },
-        ],
+        loResourceGrades: [{ id: 'grade-checklist1', hasPassed: false }],
       } as any;
-      
-      const { container } = renderComponent({ 
+
+      const { container } = renderComponent({
         loResources,
         training,
         trainingInstance: instance,
         isParentLOEnrolled: true,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -779,25 +788,23 @@ describe('PrimeModuleList', () => {
       const checklistResource = createMockLoResource('checklist1', 'Checklist', 'Content');
       checklistResource.resourceType = 'Activity';
       checklistResource.resourceSubType = 'Checklist';
-      
+
       const contentResource = createMockLoResource('module1', 'Module 1', 'Content');
-      
+
       const loResources = [checklistResource, contentResource];
       const training = createMockTraining({ isSubLoOrderEnforced: true });
       const instance = createMockInstance(loResources);
       instance.enrollment = {
-        loResourceGrades: [
-          { id: 'grade-checklist1', hasPassed: true },
-        ],
+        loResourceGrades: [{ id: 'grade-checklist1', hasPassed: true }],
       } as any;
-      
-      renderComponent({ 
+
+      renderComponent({
         loResources,
         training,
         trainingInstance: instance,
         isParentLOEnrolled: true,
       });
-      
+
       const module1 = screen.getByTestId('module-item-module1');
       expect(module1.getAttribute('data-can-play')).toBe('true');
     });
@@ -806,25 +813,23 @@ describe('PrimeModuleList', () => {
       const checklistResource = createMockLoResource('checklist1', 'Checklist', 'Content');
       checklistResource.resourceType = 'Activity';
       checklistResource.resourceSubType = 'Checklist';
-      
+
       const contentResource = createMockLoResource('module1', 'Module 1', 'Content');
-      
+
       const loResources = [checklistResource, contentResource];
       const training = createMockTraining({ isSubLoOrderEnforced: true });
       const instance = createMockInstance(loResources);
       instance.enrollment = {
-        loResourceGrades: [
-          { id: 'grade-checklist1', hasPassed: false },
-        ],
+        loResourceGrades: [{ id: 'grade-checklist1', hasPassed: false }],
       } as any;
-      
-      const { container } = renderComponent({ 
+
+      const { container } = renderComponent({
         loResources,
         training,
         trainingInstance: instance,
         isParentLOEnrolled: true,
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -838,14 +843,14 @@ describe('PrimeModuleList', () => {
       const training = createMockTraining({ isSubLoOrderEnforced: true });
       const instance = createMockInstance(loResources);
       instance.enrollment = { loResourceGrades: [] } as any;
-      
-      const { container } = renderComponent({ 
+
+      const { container } = renderComponent({
         loResources,
         training,
         trainingInstance: instance,
         isParentLOEnrolled: true,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -853,13 +858,13 @@ describe('PrimeModuleList', () => {
       const loResources = [createMockLoResource('module1', 'Module 1', 'Content')];
       const training = createMockTraining({ isSubLoOrderEnforced: false });
       const instance = createMockInstance(loResources);
-      
-      const { container } = renderComponent({ 
+
+      const { container } = renderComponent({
         loResources,
         training,
         trainingInstance: instance,
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -873,33 +878,31 @@ describe('PrimeModuleList', () => {
       const training = createMockTraining({ isSubLoOrderEnforced: true });
       const instance = createMockInstance(loResources);
       instance.enrollment = null;
-      
-      renderComponent({ 
+
+      renderComponent({
         loResources,
         training,
         trainingInstance: instance,
         isParentLOEnrolled: false,
       });
-      
+
       expect(screen.getByTestId('module-item-module1')).toBeTruthy();
       expect(screen.getByTestId('module-item-module2')).toBeTruthy();
     });
 
     it('should unlock first module when no enrollment', () => {
-      const loResources = [
-        createMockLoResource('module1', 'Module 1', 'Content'),
-      ];
+      const loResources = [createMockLoResource('module1', 'Module 1', 'Content')];
       const training = createMockTraining({ isSubLoOrderEnforced: true });
       const instance = createMockInstance(loResources);
       instance.enrollment = null;
-      
-      renderComponent({ 
+
+      renderComponent({
         loResources,
         training,
         trainingInstance: instance,
         isParentLOEnrolled: false,
       });
-      
+
       const module1 = screen.getByTestId('module-item-module1');
       expect(module1.getAttribute('data-can-play')).toBe('true');
     });
@@ -912,14 +915,14 @@ describe('PrimeModuleList', () => {
       const training = createMockTraining({ isSubLoOrderEnforced: true });
       const instance = createMockInstance(loResources);
       instance.enrollment = null;
-      
-      renderComponent({ 
+
+      renderComponent({
         loResources,
         training,
         trainingInstance: instance,
         isParentLOEnrolled: false,
       });
-      
+
       const module2 = screen.getByTestId('module-item-module2');
       expect(module2.getAttribute('data-can-play')).toBe('false');
     });
@@ -933,8 +936,8 @@ describe('PrimeModuleList', () => {
       ];
       const training = createMockTraining({ isSubLoOrderEnforced: true });
       const instance = createMockInstance(loResources);
-      
-      renderComponent({ 
+
+      renderComponent({
         loResources,
         training,
         trainingInstance: instance,
@@ -943,10 +946,10 @@ describe('PrimeModuleList', () => {
         parentHasSubLoOrderEnforced: true,
         isPartOfFirstChildTraining: true,
       });
-      
+
       const module1 = screen.getByTestId('module-item-module1');
       const module2 = screen.getByTestId('module-item-module2');
-      
+
       expect(module1.getAttribute('data-can-play')).toBe('true');
       expect(module2.getAttribute('data-can-play')).toBe('false');
     });
@@ -958,8 +961,8 @@ describe('PrimeModuleList', () => {
       ];
       const training = createMockTraining({ isSubLoOrderEnforced: false });
       const instance = createMockInstance(loResources);
-      
-      renderComponent({ 
+
+      renderComponent({
         loResources,
         training,
         trainingInstance: instance,
@@ -968,10 +971,10 @@ describe('PrimeModuleList', () => {
         parentHasSubLoOrderEnforced: true,
         isPartOfFirstChildTraining: true,
       });
-      
+
       const module1 = screen.getByTestId('module-item-module1');
       const module2 = screen.getByTestId('module-item-module2');
-      
+
       expect(module1.getAttribute('data-can-play')).toBe('true');
       expect(module2.getAttribute('data-can-play')).toBe('true');
     });
@@ -986,14 +989,14 @@ describe('PrimeModuleList', () => {
       const training = createMockTraining({ isSubLoOrderEnforced: true });
       const instance = createMockInstance(loResources);
       instance.enrollment = { loResourceGrades: [] } as any;
-      
-      const { container } = renderComponent({ 
+
+      const { container } = renderComponent({
         loResources,
         training,
         trainingInstance: instance,
         isParentLOEnrolled: true,
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -1003,23 +1006,23 @@ describe('PrimeModuleList', () => {
       const checklistResource = createMockLoResource('checklist1', 'Checklist', 'Content');
       checklistResource.resourceType = 'Activity';
       checklistResource.resourceSubType = 'Checklist';
-      
+
       const contentResource = createMockLoResource('module1', 'Module 1', 'Content');
-      
+
       const loResources = [checklistResource, contentResource];
       const training = createMockTraining({ isSubLoOrderEnforced: true });
       const instance = createMockInstance(loResources);
       instance.enrollment = {
         loResourceGrades: [],
       } as any;
-      
-      const { container } = renderComponent({ 
+
+      const { container } = renderComponent({
         loResources,
         training,
         trainingInstance: instance,
         isParentLOEnrolled: true,
       });
-      
+
       expect(container).toBeTruthy();
       expect(screen.getByTestId('module-item-module1')).toBeTruthy();
     });
@@ -1028,23 +1031,23 @@ describe('PrimeModuleList', () => {
       const checklistResource = createMockLoResource('checklist1', 'Checklist', 'Content');
       checklistResource.resourceType = 'Activity';
       checklistResource.resourceSubType = 'Checklist';
-      
+
       const contentResource = createMockLoResource('module1', 'Module 1', 'Content');
-      
+
       const loResources = [checklistResource, contentResource];
       const training = createMockTraining({ isSubLoOrderEnforced: true });
       const instance = createMockInstance(loResources);
       instance.enrollment = {
         loResourceGrades: [],
       } as any;
-      
-      const { container } = renderComponent({ 
+
+      const { container } = renderComponent({
         loResources,
         training,
         trainingInstance: instance,
         isParentLOEnrolled: true,
       });
-      
+
       expect(container).toBeTruthy();
       expect(screen.getByTestId('module-item-module1')).toBeTruthy();
     });
@@ -1054,25 +1057,23 @@ describe('PrimeModuleList', () => {
       checklistResource.resourceType = 'Activity';
       checklistResource.resourceSubType = 'Checklist';
       checklistResource.checklistEvaluationStatus = 'PENDING';
-      
+
       const contentResource = createMockLoResource('module1', 'Module 1', 'Content');
-      
+
       const loResources = [checklistResource, contentResource];
       const training = createMockTraining({ isSubLoOrderEnforced: true });
       const instance = createMockInstance(loResources);
       instance.enrollment = {
-        loResourceGrades: [
-          { id: 'checklist1', hasPassed: false },
-        ],
+        loResourceGrades: [{ id: 'checklist1', hasPassed: false }],
       } as any;
-      
-      const { container } = renderComponent({ 
+
+      const { container } = renderComponent({
         loResources,
         training,
         trainingInstance: instance,
         isParentLOEnrolled: true,
       });
-      
+
       expect(container).toBeTruthy();
       expect(screen.getByTestId('module-item-module1')).toBeTruthy();
     });
@@ -1082,25 +1083,23 @@ describe('PrimeModuleList', () => {
       checklistResource.resourceType = 'Activity';
       checklistResource.resourceSubType = 'Checklist';
       checklistResource.checklistEvaluationStatus = 'APPROVED';
-      
+
       const contentResource = createMockLoResource('module1', 'Module 1', 'Content');
-      
+
       const loResources = [checklistResource, contentResource];
       const training = createMockTraining({ isSubLoOrderEnforced: true });
       const instance = createMockInstance(loResources);
       instance.enrollment = {
-        loResourceGrades: [
-          { id: 'checklist1', hasPassed: true },
-        ],
+        loResourceGrades: [{ id: 'checklist1', hasPassed: true }],
       } as any;
-      
-      renderComponent({ 
+
+      renderComponent({
         loResources,
         training,
         trainingInstance: instance,
         isParentLOEnrolled: true,
       });
-      
+
       const module1 = screen.getByTestId('module-item-module1');
       expect(module1.getAttribute('data-can-play')).toBe('true');
     });
@@ -1111,25 +1110,23 @@ describe('PrimeModuleList', () => {
       checklistResource.resourceSubType = 'Checklist';
       checklistResource.checklistEvaluationStatus = 'APPROVED';
       checklistResource.mandatory = true;
-      
+
       const contentResource = createMockLoResource('module1', 'Module 1', 'Content');
-      
+
       const loResources = [checklistResource, contentResource];
       const training = createMockTraining({ isSubLoOrderEnforced: true });
       const instance = createMockInstance(loResources);
       instance.enrollment = {
-        loResourceGrades: [
-          { id: 'checklist1', hasPassed: false },
-        ],
+        loResourceGrades: [{ id: 'checklist1', hasPassed: false }],
       } as any;
-      
-      const { container } = renderComponent({ 
+
+      const { container } = renderComponent({
         loResources,
         training,
         trainingInstance: instance,
         isParentLOEnrolled: true,
       });
-      
+
       expect(container).toBeTruthy();
       expect(screen.getByTestId('module-item-module1')).toBeTruthy();
     });
@@ -1138,13 +1135,13 @@ describe('PrimeModuleList', () => {
       const checklist1 = createMockLoResource('checklist1', 'Checklist 1', 'Content');
       checklist1.resourceType = 'Activity';
       checklist1.resourceSubType = 'Checklist';
-      
+
       const checklist2 = createMockLoResource('checklist2', 'Checklist 2', 'Content');
       checklist2.resourceType = 'Activity';
       checklist2.resourceSubType = 'Checklist';
-      
+
       const contentResource = createMockLoResource('module1', 'Module 1', 'Content');
-      
+
       const loResources = [checklist1, checklist2, contentResource];
       const training = createMockTraining({ isSubLoOrderEnforced: true });
       const instance = createMockInstance(loResources);
@@ -1154,14 +1151,14 @@ describe('PrimeModuleList', () => {
           { id: 'checklist2', hasPassed: true },
         ],
       } as any;
-      
-      renderComponent({ 
+
+      renderComponent({
         loResources,
         training,
         trainingInstance: instance,
         isParentLOEnrolled: true,
       });
-      
+
       expect(screen.getByTestId('module-item-checklist1')).toBeTruthy();
       expect(screen.getByTestId('module-item-checklist2')).toBeTruthy();
       expect(screen.getByTestId('module-item-module1')).toBeTruthy();
@@ -1172,8 +1169,10 @@ describe('PrimeModuleList', () => {
     it('should handle enforced prerequisites that are not completed', () => {
       // Override the mock for this specific test
       const originalMock = jest.requireMock('@utils/overview').arePrerequisitesEnforcedAndCompleted;
-      jest.requireMock('@utils/overview').arePrerequisitesEnforcedAndCompleted = jest.fn(() => false);
-      
+      jest.requireMock('@utils/overview').arePrerequisitesEnforcedAndCompleted = jest.fn(
+        () => false
+      );
+
       const loResources = [
         createMockLoResource('module1', 'Module 1', 'Content'),
         createMockLoResource('module2', 'Module 2', 'Content'),
@@ -1181,36 +1180,34 @@ describe('PrimeModuleList', () => {
       const training = createMockTraining({ isSubLoOrderEnforced: true });
       const instance = createMockInstance(loResources);
       instance.enrollment = { loResourceGrades: [] } as any;
-      
-      renderComponent({ 
+
+      renderComponent({
         loResources,
         training,
         trainingInstance: instance,
         isParentLOEnrolled: true,
       });
-      
+
       const module2 = screen.getByTestId('module-item-module2');
       expect(module2.getAttribute('data-can-play')).toBe('false');
-      
+
       // Restore original mock
       jest.requireMock('@utils/overview').arePrerequisitesEnforcedAndCompleted = originalMock;
     });
 
     it('should unlock when prerequisites are enforced and completed', () => {
-      const loResources = [
-        createMockLoResource('module1', 'Module 1', 'Content'),
-      ];
+      const loResources = [createMockLoResource('module1', 'Module 1', 'Content')];
       const training = createMockTraining({ isSubLoOrderEnforced: true });
       const instance = createMockInstance(loResources);
       instance.enrollment = { loResourceGrades: [] } as any;
-      
-      renderComponent({ 
+
+      renderComponent({
         loResources,
         training,
         trainingInstance: instance,
         isParentLOEnrolled: true,
       });
-      
+
       const module1 = screen.getByTestId('module-item-module1');
       expect(module1.getAttribute('data-can-play')).toBe('true');
     });
@@ -1221,20 +1218,18 @@ describe('PrimeModuleList', () => {
       const checklistResource = createMockLoResource('checklist1', 'Checklist', 'Content');
       checklistResource.resourceType = 'Activity';
       checklistResource.resourceSubType = 'Checklist';
-      
+
       const contentResource1 = createMockLoResource('module1', 'Module 1', 'Content');
       const contentResource2 = createMockLoResource('module2', 'Module 2', 'Content');
-      
+
       const loResources = [checklistResource, contentResource1, contentResource2];
       const training = createMockTraining({ isSubLoOrderEnforced: true });
       const instance = createMockInstance(loResources);
       instance.enrollment = {
-        loResourceGrades: [
-          { id: 'checklist1', hasPassed: true },
-        ],
+        loResourceGrades: [{ id: 'checklist1', hasPassed: true }],
       } as any;
-      
-      renderComponent({ 
+
+      renderComponent({
         loResources,
         training,
         trainingInstance: instance,
@@ -1244,7 +1239,7 @@ describe('PrimeModuleList', () => {
         isPartOfFirstChildTraining: true,
         isParentLOEnrolled: true,
       });
-      
+
       expect(screen.getByTestId('module-item-checklist1')).toBeTruthy();
       expect(screen.getByTestId('module-item-module1')).toBeTruthy();
       expect(screen.getByTestId('module-item-module2')).toBeTruthy();
@@ -1255,26 +1250,24 @@ describe('PrimeModuleList', () => {
       const contentResource1 = createMockLoResource('module1', 'Module 1', 'Content');
       const contentResource2 = createMockLoResource('module2', 'Module 2', 'Content');
       const testoutResource = createMockLoResource('testout1', 'Testout', 'Testout');
-      
+
       const loResources = [preworkResource, contentResource1, contentResource2, testoutResource];
       const training = createMockTraining({ isSubLoOrderEnforced: true });
       const instance = createMockInstance(loResources);
       instance.enrollment = {
-        loResourceGrades: [
-          { id: 'module1', hasPassed: true },
-        ],
+        loResourceGrades: [{ id: 'module1', hasPassed: true }],
       } as any;
-      
-      renderComponent({ 
+
+      renderComponent({
         loResources,
         training,
         trainingInstance: instance,
         isParentLOEnrolled: true,
       });
-      
+
       const prework = screen.getByTestId('module-item-prework1');
       const testout = screen.getByTestId('module-item-testout1');
-      
+
       // Prework and testout should always be unlocked
       expect(prework.getAttribute('data-can-play')).toBe('true');
       expect(testout.getAttribute('data-can-play')).toBe('true');
@@ -1284,19 +1277,17 @@ describe('PrimeModuleList', () => {
       const checklistResource = createMockLoResource('checklist1', 'Checklist', 'Content');
       checklistResource.resourceType = 'Activity';
       checklistResource.resourceSubType = 'Checklist';
-      
+
       const contentResource = createMockLoResource('module1', 'Module 1', 'Content');
-      
+
       const loResources = [checklistResource, contentResource];
       const training = createMockTraining({ isSubLoOrderEnforced: true });
       const instance = createMockInstance(loResources);
       instance.enrollment = {
-        loResourceGrades: [
-          { id: 'checklist1', hasPassed: true },
-        ],
+        loResourceGrades: [{ id: 'checklist1', hasPassed: true }],
       } as any;
-      
-      renderComponent({ 
+
+      renderComponent({
         loResources,
         training,
         trainingInstance: instance,
@@ -1304,7 +1295,7 @@ describe('PrimeModuleList', () => {
         isParentLOEnrolled: true,
         parentHasSubLoOrderEnforced: true,
       });
-      
+
       expect(screen.getByTestId('module-item-checklist1')).toBeTruthy();
       expect(screen.getByTestId('module-item-module1')).toBeTruthy();
     });
@@ -1316,14 +1307,14 @@ describe('PrimeModuleList', () => {
       const training = createMockTraining({ isSubLoOrderEnforced: false });
       const instance = createMockInstance(loResources);
       instance.enrollment = { loResourceGrades: [] } as any;
-      
-      renderComponent({ 
+
+      renderComponent({
         loResources,
         training,
         trainingInstance: instance,
         isParentLOEnrolled: true,
       });
-      
+
       const module1 = screen.getByTestId('module-item-module1');
       expect(module1.getAttribute('data-can-play')).toBe('true');
     });
@@ -1335,16 +1326,16 @@ describe('PrimeModuleList', () => {
       ];
       const training = createMockTraining({ isSubLoOrderEnforced: false });
       const instance = createMockInstance(loResources);
-      
-      renderComponent({ 
+
+      renderComponent({
         loResources,
         training,
         trainingInstance: instance,
       });
-      
+
       const module1 = screen.getByTestId('module-item-module1');
       const module2 = screen.getByTestId('module-item-module2');
-      
+
       expect(module1.getAttribute('data-can-play')).toBe('true');
       expect(module2.getAttribute('data-can-play')).toBe('true');
     });
@@ -1356,18 +1347,18 @@ describe('PrimeModuleList', () => {
         createMockLoResource('module1', 'Module 1'),
         createMockLoResource('module2', 'Module 2'),
       ];
-      
+
       const { container } = renderComponent({ loResources });
       const listItems = container.querySelectorAll('li');
-      
+
       expect(listItems.length).toBe(2);
     });
 
     it('should render module with correct key', () => {
       const loResources = [createMockLoResource('module1', 'Module 1')];
-      
+
       renderComponent({ loResources });
-      
+
       expect(screen.getByTestId('module-item-module1')).toBeTruthy();
     });
 
@@ -1376,10 +1367,10 @@ describe('PrimeModuleList', () => {
         createMockLoResource('module1', 'Module 1'),
         createMockLoResource('module2', 'Module 2'),
       ];
-      
+
       const { container } = renderComponent({ loResources });
       const separators = container.querySelectorAll('hr');
-      
+
       expect(separators.length).toBe(2);
       separators.forEach(separator => {
         expect(separator.className).toContain('loResourceSeparator');
@@ -1387,4 +1378,3 @@ describe('PrimeModuleList', () => {
     });
   });
 });
-

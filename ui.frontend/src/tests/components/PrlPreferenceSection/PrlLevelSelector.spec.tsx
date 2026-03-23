@@ -1,6 +1,6 @@
 /**
  * Unit Tests for PrlLevelSelector Component
- * 
+ *
  * Component handles:
  * - Rendering level selection radio groups for multiple criteria
  * - Radio button selection for beginner/intermediate/advanced levels
@@ -107,13 +107,15 @@ describe('PrlLevelSelector', () => {
   describe('Level Selection', () => {
     it('should check the correct radio button based on item levels', () => {
       const { container } = renderComponent();
-      
+
       // JavaScript has ADVANCED level
       const jsAdvancedRadio = container.querySelector(`#skill-1${ADVANCED}`) as HTMLInputElement;
       expect(jsAdvancedRadio?.checked).toBe(true);
 
       // Python has INTERMEDIATE level
-      const pythonIntermediateRadio = container.querySelector(`#skill-2${INTERMEDIATE}`) as HTMLInputElement;
+      const pythonIntermediateRadio = container.querySelector(
+        `#skill-2${INTERMEDIATE}`
+      ) as HTMLInputElement;
       expect(pythonIntermediateRadio?.checked).toBe(true);
 
       // React has beginner level
@@ -122,21 +124,17 @@ describe('PrlLevelSelector', () => {
     });
 
     it('should default to ADVANCED when levels array is empty', () => {
-      const optionsWithoutLevels = [
-        { id: 'skill-1', name: 'TypeScript', levels: [] },
-      ];
+      const optionsWithoutLevels = [{ id: 'skill-1', name: 'TypeScript', levels: [] }];
       const { container } = renderComponent({ options: optionsWithoutLevels });
-      
+
       const advancedRadio = container.querySelector(`#skill-1${ADVANCED}`) as HTMLInputElement;
       expect(advancedRadio?.checked).toBe(true);
     });
 
     it('should default to ADVANCED when levels property is undefined', () => {
-      const optionsWithoutLevels = [
-        { id: 'skill-1', name: 'TypeScript' },
-      ];
+      const optionsWithoutLevels = [{ id: 'skill-1', name: 'TypeScript' }];
       const { container } = renderComponent({ options: optionsWithoutLevels });
-      
+
       const advancedRadio = container.querySelector(`#skill-1${ADVANCED}`) as HTMLInputElement;
       expect(advancedRadio?.checked).toBe(true);
     });
@@ -200,7 +198,9 @@ describe('PrlLevelSelector', () => {
       const mockOnChangeHandler = jest.fn();
       const { container } = renderComponent({ onChangeHandler: mockOnChangeHandler });
 
-      const intermediateRadio = container.querySelector(`#skill-1${INTERMEDIATE}`) as HTMLInputElement;
+      const intermediateRadio = container.querySelector(
+        `#skill-1${INTERMEDIATE}`
+      ) as HTMLInputElement;
       fireEvent.click(intermediateRadio);
 
       expect(mockOnChangeHandler).toHaveBeenCalledWith(
@@ -218,7 +218,7 @@ describe('PrlLevelSelector', () => {
   describe('Radio Button Properties', () => {
     it('should have correct radio button names', () => {
       const { container } = renderComponent();
-      
+
       const jsRadios = container.querySelectorAll('input[name="JavaScript"]');
       const pythonRadios = container.querySelectorAll('input[name="Python"]');
       const reactRadios = container.querySelectorAll('input[name="React"]');
@@ -230,7 +230,7 @@ describe('PrlLevelSelector', () => {
 
     it('should have unique IDs for each radio button', () => {
       const { container } = renderComponent();
-      
+
       expect(container.querySelector('#skill-1beginner')).toBeTruthy();
       expect(container.querySelector(`#skill-1${INTERMEDIATE}`)).toBeTruthy();
       expect(container.querySelector(`#skill-1${ADVANCED}`)).toBeTruthy();
@@ -238,10 +238,10 @@ describe('PrlLevelSelector', () => {
 
     it('should have proper label associations', () => {
       const { container } = renderComponent();
-      
+
       const radio = container.querySelector('#skill-1beginner') as HTMLInputElement;
       const label = container.querySelector(`label[for="skill-1beginner"]`);
-      
+
       expect(radio).toBeTruthy();
       expect(label).toBeTruthy();
     });
@@ -249,7 +249,7 @@ describe('PrlLevelSelector', () => {
     it('should render radio buttons with correct type', () => {
       const { container } = renderComponent();
       const radios = container.querySelectorAll('input[type="radio"]');
-      
+
       radios.forEach(radio => {
         expect((radio as HTMLInputElement).type).toBe('radio');
       });
@@ -290,7 +290,7 @@ describe('PrlLevelSelector', () => {
 
     it('should have aria-labelledby for each radiogroup', () => {
       const { container } = renderComponent();
-      
+
       const jsRadioGroup = container.querySelector('[aria-labelledby="skill-1"]');
       const pythonRadioGroup = container.querySelector('[aria-labelledby="skill-2"]');
       const reactRadioGroup = container.querySelector('[aria-labelledby="skill-3"]');
@@ -308,10 +308,10 @@ describe('PrlLevelSelector', () => {
 
     it('should associate h3 id with radiogroup aria-labelledby', () => {
       const { container } = renderComponent();
-      
+
       const h3 = container.querySelector('#skill-1');
       const radioGroup = container.querySelector('[aria-labelledby="skill-1"]');
-      
+
       expect(h3).toBeTruthy();
       expect(radioGroup).toBeTruthy();
     });
@@ -332,7 +332,7 @@ describe('PrlLevelSelector', () => {
     it('should handle single criterion', () => {
       const singleOption = [{ id: 'skill-1', name: 'Solo Skill', levels: [INTERMEDIATE] }];
       const { container } = renderComponent({ options: singleOption });
-      
+
       expect(screen.getByText('Solo Skill')).toBeTruthy();
       const radioInputs = container.querySelectorAll('input[type="radio"]');
       expect(radioInputs.length).toBe(3);
@@ -346,14 +346,16 @@ describe('PrlLevelSelector', () => {
 
     it('should handle very long criterion names', () => {
       const longNameOption = [
-        { 
-          id: 'skill-1', 
+        {
+          id: 'skill-1',
           name: 'Very Long Skill Name That Might Cause Layout Issues In The UI',
-          levels: [INTERMEDIATE] 
-        }
+          levels: [INTERMEDIATE],
+        },
       ];
       renderComponent({ options: longNameOption });
-      expect(screen.getByText('Very Long Skill Name That Might Cause Layout Issues In The UI')).toBeTruthy();
+      expect(
+        screen.getByText('Very Long Skill Name That Might Cause Layout Issues In The UI')
+      ).toBeTruthy();
     });
   });
 
@@ -379,14 +381,16 @@ describe('PrlLevelSelector', () => {
 
       // skill-1 (JavaScript) starts with ADVANCED selected
       const beginnerRadio = container.querySelector('#skill-1beginner') as HTMLInputElement;
-      const intermediateRadio = container.querySelector(`#skill-1${INTERMEDIATE}`) as HTMLInputElement;
+      const intermediateRadio = container.querySelector(
+        `#skill-1${INTERMEDIATE}`
+      ) as HTMLInputElement;
 
       fireEvent.click(beginnerRadio);
       fireEvent.click(intermediateRadio);
       fireEvent.click(beginnerRadio); // Change back to beginner
 
       expect(mockOnChangeHandler).toHaveBeenCalledTimes(3);
-      
+
       // Last call should have beginner level
       const lastCall = mockOnChangeHandler.mock.calls[2][0];
       expect(lastCall.detail.item.levels).toEqual(['beginner']);
@@ -396,11 +400,9 @@ describe('PrlLevelSelector', () => {
   describe('Props Updates', () => {
     it('should update when options prop changes', () => {
       const { rerender, container } = renderComponent();
-      
-      const newOptions = [
-        { id: 'skill-4', name: 'New Skill', levels: [INTERMEDIATE] },
-      ];
-      
+
+      const newOptions = [{ id: 'skill-4', name: 'New Skill', levels: [INTERMEDIATE] }];
+
       rerender(
         <IntlProvider locale="en" messages={{}}>
           <PrlLevelSelector {...defaultProps} options={newOptions} />
@@ -447,4 +449,3 @@ describe('PrlLevelSelector', () => {
     });
   });
 });
-

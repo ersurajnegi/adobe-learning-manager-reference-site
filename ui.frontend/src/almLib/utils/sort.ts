@@ -61,9 +61,14 @@ const guestSortConfigs: SortConfig = {
     defaultOption: SORT_RECENTLY_PUBLISHED_PARAM,
   },
   search: {
-    options: [SORT_A_TO_Z_PARAM, SORT_Z_TO_A_PARAM, SORT_RECENTLY_PUBLISHED_PARAM, SORT_RELEVANCE_PARAM],
+    options: [
+      SORT_A_TO_Z_PARAM,
+      SORT_Z_TO_A_PARAM,
+      SORT_RECENTLY_PUBLISHED_PARAM,
+      SORT_RELEVANCE_PARAM,
+    ],
     defaultOption: SORT_RELEVANCE_PARAM,
-  }
+  },
 };
 
 //To check - make it work without passing the getTranslation function

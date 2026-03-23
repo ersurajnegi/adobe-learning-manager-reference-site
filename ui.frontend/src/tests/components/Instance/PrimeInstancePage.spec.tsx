@@ -100,9 +100,12 @@ jest.mock('../../../almLib/utils/catalog', () => ({
   getInitialView: jest.fn((val: string) => val),
 }));
 
-jest.mock('../../../almLib/components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper', () => ({
-  canShowPrice: jest.fn(() => false),
-}));
+jest.mock(
+  '../../../almLib/components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper',
+  () => ({
+    canShowPrice: jest.fn(() => false),
+  })
+);
 
 jest.mock('react-intl', () => ({
   useIntl: () => ({ formatMessage: mockFormatMessage }),
@@ -117,15 +120,18 @@ jest.mock('../../../almLib/components/Common/ALMBackButton', () => ({
 }));
 
 jest.mock('../../../almLib/components/Instance/PrimeInstanceItem', () => ({
-  PrimeInstanceItem: () => require('react').createElement('div', { 'data-testid': 'instance-item' }),
+  PrimeInstanceItem: () =>
+    require('react').createElement('div', { 'data-testid': 'instance-item' }),
 }));
 
 jest.mock('../../../almLib/components/Instance/PrimeInstanceCard', () => ({
-  PrimeInstanceCard: () => require('react').createElement('div', { 'data-testid': 'instance-card' }),
+  PrimeInstanceCard: () =>
+    require('react').createElement('div', { 'data-testid': 'instance-card' }),
 }));
 
 jest.mock('../../../almLib/components/Instance/PrimeInstanceCardMobile', () => ({
-  PrimeInstanceCardMobile: () => require('react').createElement('div', { 'data-testid': 'instance-card-mobile' }),
+  PrimeInstanceCardMobile: () =>
+    require('react').createElement('div', { 'data-testid': 'instance-card-mobile' }),
 }));
 
 describe('PrimeInstancePage', () => {
@@ -264,9 +270,7 @@ describe('PrimeInstancePage', () => {
         ...mockUseInstancePage(),
         training: {
           ...mockTraining,
-          skills: [
-            { skillLevel: { skill: { name: 'JavaScript' } } },
-          ],
+          skills: [{ skillLevel: { skill: { name: 'JavaScript' } } }],
         },
       });
 

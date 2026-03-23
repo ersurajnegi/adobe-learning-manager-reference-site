@@ -512,5 +512,4 @@ describe('ALMNavigationBar', () => {
       expect(container.querySelector('.navbar')).toBeTruthy();
     });
   });
-
 });

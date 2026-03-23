@@ -34,12 +34,20 @@ jest.mock('@spectrum-icons/workflow/Visibility', () => ({
 
 jest.mock('@spectrum-icons/workflow/CheckmarkCircle', () => ({
   __esModule: true,
-  default: ({ ...props }) => <span data-testid="checkmark-circle" {...props}>✓</span>,
+  default: ({ ...props }) => (
+    <span data-testid="checkmark-circle" {...props}>
+      ✓
+    </span>
+  ),
 }));
 
 jest.mock('@spectrum-icons/workflow/LockClosed', () => ({
   __esModule: true,
-  default: ({ ...props }) => <span data-testid="lock-closed" {...props}>🔒</span>,
+  default: ({ ...props }) => (
+    <span data-testid="lock-closed" {...props}>
+      🔒
+    </span>
+  ),
 }));
 
 jest.mock('../../../almLib/contextProviders/userContextProvider', () => ({
@@ -466,7 +474,10 @@ describe('PrimeTrainingItemContainerHeader', () => {
 
   describe('Locked Training Behavior', () => {
     it('should call handleDisabledLoClick for locked course', () => {
-      const { checkIsLockedForDisplay, displayPendingRequirements } = require('../../../almLib/utils/lo-utils');
+      const {
+        checkIsLockedForDisplay,
+        displayPendingRequirements,
+      } = require('../../../almLib/utils/lo-utils');
       checkIsLockedForDisplay.mockReturnValue(true);
 
       const { container } = render(
@@ -482,7 +493,10 @@ describe('PrimeTrainingItemContainerHeader', () => {
     });
 
     it('should not call handleDisabledLoClick for locked non-course', () => {
-      const { checkIsLockedForDisplay, displayPendingRequirements } = require('../../../almLib/utils/lo-utils');
+      const {
+        checkIsLockedForDisplay,
+        displayPendingRequirements,
+      } = require('../../../almLib/utils/lo-utils');
       checkIsLockedForDisplay.mockReturnValue(true);
 
       const lpTraining = {
@@ -568,7 +582,7 @@ describe('PrimeTrainingItemContainerHeader', () => {
     it('should navigate to instance page when multiple instances exist', () => {
       const { getALMObject } = require('../../../almLib/utils/global');
       const { hasSingleActiveInstance } = require('../../../almLib/utils/hooks');
-      
+
       hasSingleActiveInstance.mockReturnValue(false);
       const mockNavigateToInstancePage = jest.fn();
       getALMObject.mockReturnValue({
@@ -587,7 +601,7 @@ describe('PrimeTrainingItemContainerHeader', () => {
     it('should navigate to instance page when enrollment has no instance', () => {
       const { getALMObject } = require('../../../almLib/utils/global');
       const { hasSingleActiveInstance } = require('../../../almLib/utils/hooks');
-      
+
       hasSingleActiveInstance.mockReturnValue(false);
       const mockNavigateToInstancePage = jest.fn();
       getALMObject.mockReturnValue({
@@ -619,8 +633,11 @@ describe('PrimeTrainingItemContainerHeader', () => {
 
     it('should navigate to instance page for multienrollment with multiple enrolled', () => {
       const { getALMObject } = require('../../../almLib/utils/global');
-      const { hasSingleActiveInstance, getEnrolledInstancesCount } = require('../../../almLib/utils/hooks');
-      
+      const {
+        hasSingleActiveInstance,
+        getEnrolledInstancesCount,
+      } = require('../../../almLib/utils/hooks');
+
       hasSingleActiveInstance.mockReturnValue(false);
       getEnrolledInstancesCount.mockReturnValue(2);
       const mockNavigateToInstancePage = jest.fn();
@@ -706,10 +723,7 @@ describe('PrimeTrainingItemContainerHeader', () => {
   describe('Player Launch Scenarios', () => {
     it('should not launch player when not enrolled', () => {
       const { container } = render(
-        <PrimeTrainingItemContainerHeader
-          {...defaultProps}
-          isRootLOEnrolled={true}
-        />
+        <PrimeTrainingItemContainerHeader {...defaultProps} isRootLOEnrolled={true} />
       );
 
       const header = container.querySelector('[data-automationid="Test Course-header"]');
@@ -829,4 +843,3 @@ describe('PrimeTrainingItemContainerHeader', () => {
     });
   });
 });
-

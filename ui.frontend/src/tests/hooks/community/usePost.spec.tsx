@@ -1,6 +1,6 @@
 /**
  * Unit Tests for usePost Hook
- * 
+ *
  * Hook handles:
  * - Adding posts (POST) with optional polls and resources
  * - Patching posts (PATCH) with Redux dispatch
@@ -10,7 +10,7 @@
  * - URL sanitization with addHttpsToHref
  * - Bad word detection and error handling
  * - Poll option transformation
- * 
+ *
  * Testing Strategy:
  * - Module integrity and exports
  * - Redux integration for patchPost
@@ -87,7 +87,7 @@ jest.mock('../../../almLib/utils/global', () => ({
 }));
 
 jest.mock('../../../almLib/store/actions/social/action', () => ({
-  updatePost: jest.fn((payload) => ({ type: 'UPDATE_POST', payload })),
+  updatePost: jest.fn(payload => ({ type: 'UPDATE_POST', payload })),
 }));
 
 describe('usePost', () => {
@@ -107,7 +107,7 @@ describe('usePost', () => {
       post: { id: 'post-1', text: 'Post text' },
     });
 
-    mockAddHttpsToHref.mockImplementation((input) => input);
+    mockAddHttpsToHref.mockImplementation(input => input);
   });
 
   describe('addPost', () => {
@@ -121,7 +121,14 @@ describe('usePost', () => {
       const pollOptions = null;
 
       await act(async () => {
-        await result.current.addPost(boardId, input, postingType, resource, isResourceModified, pollOptions);
+        await result.current.addPost(
+          boardId,
+          input,
+          postingType,
+          resource,
+          isResourceModified,
+          pollOptions
+        );
       });
 
       expect(mockRestAdapterAjax).toHaveBeenCalledWith({
@@ -217,7 +224,14 @@ describe('usePost', () => {
       const pollOptions = ['Option 1', 'Option 2', 'Option 3'];
 
       await act(async () => {
-        await result.current.addPost('board-123', 'Poll question?', 'POLL', null, false, pollOptions);
+        await result.current.addPost(
+          'board-123',
+          'Poll question?',
+          'POLL',
+          null,
+          false,
+          pollOptions
+        );
       });
 
       const callArgs = mockRestAdapterAjax.mock.calls[0][0];
@@ -273,7 +287,14 @@ describe('usePost', () => {
 
       await expect(async () => {
         await act(async () => {
-          await result.current.addPost('board-123', 'bad word text', 'DISCUSSION', null, false, null);
+          await result.current.addPost(
+            'board-123',
+            'bad word text',
+            'DISCUSSION',
+            null,
+            false,
+            null
+          );
         });
       }).rejects.toThrow('BAD_WORD_FOUND');
     });
@@ -402,7 +423,14 @@ describe('usePost', () => {
       const pollOptions = ['Updated Option 1', 'Updated Option 2'];
 
       await act(async () => {
-        await result.current.patchPost('post-123', 'Updated poll?', 'POLL', null, false, pollOptions);
+        await result.current.patchPost(
+          'post-123',
+          'Updated poll?',
+          'POLL',
+          null,
+          false,
+          pollOptions
+        );
       });
 
       const callArgs = mockRestAdapterAjax.mock.calls[0][0];
@@ -852,4 +880,3 @@ describe('usePost', () => {
     });
   });
 });
-

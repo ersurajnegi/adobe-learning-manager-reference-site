@@ -1,6 +1,6 @@
 /**
  * Unit Tests for useFooter Hook
- * 
+ *
  * Hook handles:
  * - Props-based footer configuration (HTML + CSS)
  * - Account-based footer configuration (from templatesConfig)
@@ -74,17 +74,17 @@ jest.mock('dompurify', () => ({
 describe('useFooter', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    
+
     // Default mock implementations
     mockUseAccount.mockReturnValue({
       account: {},
     });
-    
+
     (DOMPurify.sanitize as jest.Mock).mockImplementation((html: string) => html);
     (DOMPurify.addHook as jest.Mock).mockImplementation(() => {});
-    
+
     mockRestAdapterGet.mockResolvedValue('');
-    
+
     // Clear DOM
     document.head.innerHTML = '';
   });
@@ -225,7 +225,7 @@ describe('useFooter', () => {
       };
 
       const { rerender } = renderHook(() => useFooter(footerConfig));
-      
+
       await act(async () => {
         await new Promise(resolve => setTimeout(resolve, 0));
       });
@@ -699,10 +699,7 @@ describe('useFooter', () => {
         await new Promise(resolve => setTimeout(resolve, 0));
       });
 
-      expect(consoleErrorSpy).toHaveBeenCalledWith(
-        'Error setting up footer:',
-        expect.any(Error)
-      );
+      expect(consoleErrorSpy).toHaveBeenCalledWith('Error setting up footer:', expect.any(Error));
       expect(result.current.html).toBe('');
       expect(result.current.cssUrl).toBe('');
 
@@ -801,9 +798,8 @@ describe('useFooter', () => {
       });
 
       expect(DOMPurify.sanitize).toHaveBeenCalledWith('<footer>HTML still works</footer>');
-      
+
       consoleErrorSpy.mockRestore();
     });
   });
 });
-

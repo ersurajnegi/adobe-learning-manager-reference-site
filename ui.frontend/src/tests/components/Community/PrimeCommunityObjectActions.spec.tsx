@@ -398,5 +398,4 @@ describe('PrimeCommunityObjectActions', () => {
       expect(container.textContent).toContain('0');
     });
   });
-
 });

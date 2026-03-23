@@ -407,5 +407,4 @@ describe('PrimeCommunityPostsContainer', () => {
       expect(screen.queryByTestId(/post-/)).toBeNull();
     });
   });
-
 });

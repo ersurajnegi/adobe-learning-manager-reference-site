@@ -584,5 +584,4 @@ describe('PrimeNotificationText', () => {
       expect(modifyTimeDDMMYY).toHaveBeenCalledWith('2024-01-15 ', 'fr-FR');
     });
   });
-
 });

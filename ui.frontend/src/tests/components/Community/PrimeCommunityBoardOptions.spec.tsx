@@ -318,5 +318,4 @@ describe('PrimeCommunityBoardOptions', () => {
       removeEventListenerSpy.mockRestore();
     });
   });
-
 });

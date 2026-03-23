@@ -1,6 +1,6 @@
 /**
  * Unit Tests for useSocialLearning Hook
- * 
+ *
  * Hook handles:
  * - Fetching social learning posts on mount
  * - Managing multiple UI states (posts, showExploreBox, emptyView, fetchingData)
@@ -119,7 +119,7 @@ describe('useSocialLearning', () => {
     jest.clearAllMocks();
     mockGetALMConfig.mockReturnValue(mockConfig as any);
     mockGetUserId.mockResolvedValue('user-1');
-    
+
     // Suppress console.log in tests
     jest.spyOn(console, 'log').mockImplementation(() => {});
   });
@@ -691,4 +691,3 @@ describe('useSocialLearning', () => {
     });
   });
 });
-

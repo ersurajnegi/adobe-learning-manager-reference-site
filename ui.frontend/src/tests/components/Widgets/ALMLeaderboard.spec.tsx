@@ -59,10 +59,13 @@ jest.mock('../../../almLib/utils/inline_svg', () => ({
 }));
 
 // Mock child components
-jest.mock('../../../almLib/components/CustomPages/ALMStripWidgetHeader/ALMStripWidgetHeader', () => ({
-  __esModule: true,
-  default: ({ heading }: any) => <div data-testid="strip-widget-header">{heading}</div>,
-}));
+jest.mock(
+  '../../../almLib/components/CustomPages/ALMStripWidgetHeader/ALMStripWidgetHeader',
+  () => ({
+    __esModule: true,
+    default: ({ heading }: any) => <div data-testid="strip-widget-header">{heading}</div>,
+  })
+);
 
 jest.mock('../../../almLib/components/CustomPages/ALMNoAccessContainer', () => ({
   ALMNoAccessContainer: () => <div data-testid="no-access-container">No Access</div>,
@@ -73,10 +76,13 @@ jest.mock('../../../almLib/components/CustomPages/ALMWidgetLoader/ALMWidgetLoade
   default: () => <div data-testid="widget-loader">Loading...</div>,
 }));
 
-jest.mock('../../../almLib/components/CustomPages/ALMWidgetInspectMode/ALMWidgetInspectMode', () => ({
-  __esModule: true,
-  default: () => <div data-testid="inspect-mode">Inspect Mode</div>,
-}));
+jest.mock(
+  '../../../almLib/components/CustomPages/ALMWidgetInspectMode/ALMWidgetInspectMode',
+  () => ({
+    __esModule: true,
+    default: () => <div data-testid="inspect-mode">Inspect Mode</div>,
+  })
+);
 
 // Helper to query by data-automationid
 const getByAutomationId = (automationId: string) => {
@@ -124,8 +130,8 @@ describe('ALMLeaderboard', () => {
 
     mockGetTranslation.mockImplementation((key: string) => key);
     mockGetTranslationReplaced.mockImplementation((key: string, value: any) => `${key}: ${value}`);
-    mockGetTranslationsReplaced.mockImplementation((key: string, params: any) =>
-      `${key}: ${JSON.stringify(params)}`
+    mockGetTranslationsReplaced.mockImplementation(
+      (key: string, params: any) => `${key}: ${JSON.stringify(params)}`
     );
 
     mockUseUserContext.mockReturnValue({
@@ -908,4 +914,3 @@ describe('ALMLeaderboard', () => {
     });
   });
 });
-

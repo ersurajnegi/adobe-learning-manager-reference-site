@@ -486,5 +486,4 @@ describe('PrimeSelectedFiltersList', () => {
       expect(screen.getByText('Filter 10')).toBeTruthy();
     });
   });
-
 });

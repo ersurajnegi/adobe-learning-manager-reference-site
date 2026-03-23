@@ -8,7 +8,7 @@ const mockGetTranslationsReplaced = jest.fn();
 const mockOnAnswerChange = jest.fn();
 
 jest.mock('../../../../almLib/utils/translationService', () => ({
-  GetTranslationsReplaced: (key: string, params: any, fallback?: boolean) => 
+  GetTranslationsReplaced: (key: string, params: any, fallback?: boolean) =>
     mockGetTranslationsReplaced(key, params, fallback),
 }));
 
@@ -40,14 +40,17 @@ jest.mock('../../../../almLib/components/ALMFeedbackV2/components/ALMLikertQuest
   ),
 }));
 
-jest.mock('../../../../almLib/components/ALMFeedbackV2/components/ALMCourseEffectivenessQuestion', () => ({
-  ALMCourseEffectivenessQuestionComponent: ({ questionText, question }: any) => (
-    <div data-testid="course-effectiveness-question">
-      <span data-testid="course-effectiveness-question-text">{questionText}</span>
-      <span data-testid="course-effectiveness-question-id">{question.id}</span>
-    </div>
-  ),
-}));
+jest.mock(
+  '../../../../almLib/components/ALMFeedbackV2/components/ALMCourseEffectivenessQuestion',
+  () => ({
+    ALMCourseEffectivenessQuestionComponent: ({ questionText, question }: any) => (
+      <div data-testid="course-effectiveness-question">
+        <span data-testid="course-effectiveness-question-text">{questionText}</span>
+        <span data-testid="course-effectiveness-question-id">{question.id}</span>
+      </div>
+    ),
+  })
+);
 
 // Mock React Spectrum components
 jest.mock('@react-spectrum/layout', () => ({
@@ -365,7 +368,9 @@ describe('ALMQuestionRenderer', () => {
         translations: {},
         required: false,
       };
-      render(<ALMQuestionRenderer {...baseProps} question={likertQuestion} locale="es" order={4} />);
+      render(
+        <ALMQuestionRenderer {...baseProps} question={likertQuestion} locale="es" order={4} />
+      );
       expect(screen.getByTestId('likert-question-text').textContent).toBe('Likert question text');
     });
 
@@ -404,8 +409,17 @@ describe('ALMQuestionRenderer', () => {
         questionText: 'Course effectiveness text',
         translations: {},
       };
-      render(<ALMQuestionRenderer {...baseProps} question={courseEffectivenessQuestion} locale="ja" order={5} />);
-      expect(screen.getByTestId('course-effectiveness-question-text').textContent).toBe('Course effectiveness text');
+      render(
+        <ALMQuestionRenderer
+          {...baseProps}
+          question={courseEffectivenessQuestion}
+          locale="ja"
+          order={5}
+        />
+      );
+      expect(screen.getByTestId('course-effectiveness-question-text').textContent).toBe(
+        'Course effectiveness text'
+      );
     });
 
     it('should not render other question types when type is COURSE_EFFECTIVENESS', () => {
@@ -492,7 +506,13 @@ describe('ALMQuestionRenderer', () => {
         questionText: 'What did you think?',
         translations: {},
       };
-      render(<ALMQuestionRenderer {...baseProps} question={textQuestion} onAnswerChange={customOnAnswerChange} />);
+      render(
+        <ALMQuestionRenderer
+          {...baseProps}
+          question={textQuestion}
+          onAnswerChange={customOnAnswerChange}
+        />
+      );
       // The mock component doesn't actually use onAnswerChange, but we verify it's passed through props
       expect(screen.getByTestId('text-question')).toBeTruthy();
     });
@@ -578,7 +598,8 @@ describe('ALMQuestionRenderer', () => {
     });
 
     it('should handle very long question text', () => {
-      const longText = 'This is a very long question text that might wrap across multiple lines and should still render correctly without breaking the layout or causing any issues';
+      const longText =
+        'This is a very long question text that might wrap across multiple lines and should still render correctly without breaking the layout or causing any issues';
       const textQuestion = {
         id: 'q1',
         type: QuestionType.TEXT,
@@ -652,7 +673,7 @@ describe('ALMQuestionRenderer', () => {
 
       questions.forEach(question => {
         const { unmount } = render(<ALMQuestionRenderer {...baseProps} question={question} />);
-        
+
         switch (question.type) {
           case QuestionType.TEXT:
             expect(screen.getByTestId('text-question')).toBeTruthy();
@@ -667,7 +688,7 @@ describe('ALMQuestionRenderer', () => {
             expect(screen.getByTestId('course-effectiveness-question')).toBeTruthy();
             break;
         }
-        
+
         unmount();
       });
     });
@@ -683,17 +704,19 @@ describe('ALMQuestionRenderer', () => {
           en: 'English version',
         },
       };
-      const { container } = render(<ALMQuestionRenderer {...baseProps} question={textQuestion} order={2} />);
-      
+      const { container } = render(
+        <ALMQuestionRenderer {...baseProps} question={textQuestion} order={2} />
+      );
+
       // Check wrapper div
       expect(container.querySelector('div')).toBeTruthy();
-      
+
       // Check Flex container
       expect(screen.getByTestId('flex')).toBeTruthy();
-      
+
       // Check question number
       expect(screen.getByText('Question 2')).toBeTruthy();
-      
+
       // Check question component
       expect(screen.getByTestId('text-question')).toBeTruthy();
       expect(screen.getByTestId('text-question-text').textContent).toBe('English version');
@@ -708,7 +731,7 @@ describe('ALMQuestionRenderer', () => {
       };
       const { rerender } = render(<ALMQuestionRenderer {...baseProps} question={textQuestion} />);
       expect(screen.getByTestId('text-question')).toBeTruthy();
-      
+
       const npsQuestion = {
         id: 'q2',
         type: QuestionType.NPS,
@@ -725,23 +748,35 @@ describe('ALMQuestionRenderer', () => {
     it('should maintain consistent layout across different question types', () => {
       const questions = [
         { id: 'q1', type: QuestionType.TEXT, questionText: 'Text', translations: {} },
-        { id: 'q2', type: QuestionType.NPS, questionText: 'NPS', translations: {}, min: 0, max: 10 },
-        { id: 'q3', type: QuestionType.LIKERT, questionText: 'Likert', translations: {}, required: true },
+        {
+          id: 'q2',
+          type: QuestionType.NPS,
+          questionText: 'NPS',
+          translations: {},
+          min: 0,
+          max: 10,
+        },
+        {
+          id: 'q3',
+          type: QuestionType.LIKERT,
+          questionText: 'Likert',
+          translations: {},
+          required: true,
+        },
         { id: 'q4', type: QuestionType.COURSE_EFFECTIVENESS, questionText: 'CE', translations: {} },
       ];
 
       questions.forEach(question => {
         const { unmount } = render(<ALMQuestionRenderer {...baseProps} question={question} />);
-        
+
         const flex = screen.getByTestId('flex');
         expect(flex.getAttribute('data-direction')).toBe('column');
         expect(flex.getAttribute('data-gap')).toBe('size-100');
         expect(flex.getAttribute('data-margin-bottom')).toBe('size-300');
         expect(flex.getAttribute('data-margin-top')).toBe('size-200');
-        
+
         unmount();
       });
     });
   });
 });
-

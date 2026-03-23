@@ -1,6 +1,6 @@
 /**
  * Unit Tests for useSocial Hook
- * 
+ *
  * Hook handles:
  * - Redux integration for social state (userFavBoards)
  * - Fetching followers from API
@@ -95,7 +95,7 @@ describe('useSocial', () => {
     jest.clearAllMocks();
 
     // Default mock implementations
-    mockUseSelector.mockImplementation((selector) => {
+    mockUseSelector.mockImplementation(selector => {
       return selector({
         social: {
           userFavBoards: [],
@@ -274,7 +274,7 @@ describe('useSocial', () => {
 
     it('should set isLoading to true before fetching', async () => {
       mockRestAdapterGet.mockImplementation(() => {
-        return new Promise((resolve) => {
+        return new Promise(resolve => {
           // During the fetch, isLoading should be true
           setTimeout(() => resolve({}), 100);
         });
@@ -467,7 +467,7 @@ describe('useSocial', () => {
     it('should access userFavBoards from Redux state', () => {
       const mockBoards = [{ id: '1', name: 'Test Board' }];
 
-      mockUseSelector.mockImplementation((selector) => {
+      mockUseSelector.mockImplementation(selector => {
         return selector({
           social: {
             userFavBoards: mockBoards,
@@ -511,4 +511,3 @@ describe('useSocial', () => {
     });
   });
 });
-

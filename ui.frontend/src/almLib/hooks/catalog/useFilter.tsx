@@ -404,7 +404,7 @@ export const useFilter = (props?: any) => {
     }
     return { ...filtersFromState, ...queryParams };
   }, [filtersFromState]);
-  
+
   const searchFilters = debounce(async (query: string, type: string) => {
     if (query.length === 0) {
       clearFilterSearch(type);

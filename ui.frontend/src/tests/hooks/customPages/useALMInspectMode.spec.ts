@@ -1,6 +1,6 @@
 /**
  * Unit Tests for useWidgetInspectMode Hook
- * 
+ *
  * Hook handles:
  * - Managing hover state for widget inspection
  * - Extracting widget container dimensions from sectionRef
@@ -365,9 +365,7 @@ describe('useWidgetInspectMode', () => {
       });
 
       const fractionalRef: React.RefObject<HTMLElement> = { current: fractionalElement };
-      const { result } = renderHook(() =>
-        useWidgetInspectMode({ sectionRef: fractionalRef })
-      );
+      const { result } = renderHook(() => useWidgetInspectMode({ sectionRef: fractionalRef }));
 
       // clientWidth/clientHeight are always integers in real browsers,
       // but we should handle any numeric value
@@ -401,4 +399,3 @@ describe('useWidgetInspectMode', () => {
     });
   });
 });
-

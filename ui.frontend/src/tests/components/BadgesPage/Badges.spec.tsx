@@ -368,5 +368,4 @@ describe('Badges (BadgesPage)', () => {
       expect(getByTestId('badge-list')).toBeTruthy();
     });
   });
-
 });

@@ -273,5 +273,4 @@ describe('PrimeCommunityMobileScrollToTop', () => {
       expect(scrollToSpy).toHaveBeenCalledWith(0, 0);
     });
   });
-
 });

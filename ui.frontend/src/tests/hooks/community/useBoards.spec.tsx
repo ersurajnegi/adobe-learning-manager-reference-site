@@ -1,6 +1,6 @@
 /**
  * Unit Tests for useBoards Hook
- * 
+ *
  * Hook handles:
  * - Fetching boards list with filters (sort, skill, myBoards)
  * - Pagination with loadMore
@@ -9,7 +9,7 @@
  * - Helper functions for skill selection
  * - Automatic fetching on mount
  * - Loading state management
- * 
+ *
  * Testing Strategy:
  * - Module integrity and exports
  * - Helper functions (setSkillValues, getSelectedSkill)
@@ -160,7 +160,7 @@ describe('useBoards', () => {
     const mockElement = document.createElement('div');
     mockElement.setAttribute('data-products', 'JavaScript,React,Node.js');
     document.body.appendChild(mockElement);
-    
+
     jest.spyOn(document, 'querySelector').mockReturnValue(mockElement);
   });
 
@@ -341,12 +341,12 @@ describe('useBoards', () => {
       expect(mockRestAdapterGet).toHaveBeenCalledWith({
         url: 'https://api.example.com//boards?',
         params: {
-          'sort': 'name',
+          sort: 'name',
           'filter.state': 'ACTIVE',
           'page[offset]': '0',
           'page[limit]': '10',
           'filter.board.skills': 'JavaScript',
-          'include': 'createdBy,skills',
+          include: 'createdBy,skills',
         },
       });
     });
@@ -864,4 +864,3 @@ describe('useBoards', () => {
     });
   });
 });
-

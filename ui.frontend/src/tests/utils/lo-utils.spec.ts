@@ -165,18 +165,18 @@ const mockFilterTrainingInstance = filterTrainingInstance as jest.MockedFunction
 describe('utils/lo-utils.ts', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    
+
     // Configure getALMConfig mock
     (getALMConfig as jest.Mock).mockReturnValue({
       primeApiURL: 'https://test.adobe.com',
       locale: 'en-US',
     });
-    
+
     // Configure getALMObject mock
     (getALMObject as jest.Mock).mockReturnValue({
       navigateToTrainingOverviewPage: jest.fn(),
     });
-    
+
     // Configure getALMUser mock
     (getALMUser as jest.Mock).mockResolvedValue({
       user: {
@@ -186,10 +186,12 @@ describe('utils/lo-utils.ts', () => {
         },
       },
     });
-    
+
     // Configure translation mocks
     (GetTranslation as jest.Mock).mockImplementation((key: string) => key);
-    (GetTranslationReplaced as jest.Mock).mockImplementation((key: string, value: string) => `${key} ${value}`);
+    (GetTranslationReplaced as jest.Mock).mockImplementation(
+      (key: string, value: string) => `${key} ${value}`
+    );
   });
 
   describe('enrollTraining', () => {
@@ -227,9 +229,12 @@ describe('utils/lo-utils.ts', () => {
 
     it('should get training with custom include', async () => {
       await getTraining('lo-123', 'instances,enrollment');
-      expect(APIServiceInstance.getTraining).toHaveBeenCalledWith('lo-123', expect.objectContaining({
-        include: 'instances,enrollment',
-      }));
+      expect(APIServiceInstance.getTraining).toHaveBeenCalledWith(
+        'lo-123',
+        expect.objectContaining({
+          include: 'instances,enrollment',
+        })
+      );
     });
   });
 
@@ -246,12 +251,16 @@ describe('utils/lo-utils.ts', () => {
       (RestAdapter.get as jest.Mock).mockResolvedValue(mockResponse);
       (JsonApiParse as jest.Mock).mockReturnValue({
         learningObject: {
-          instances: [{
-            loResources: [{
-              id: 'resource-123',
-              resources: [{ contentType: 'OTHER', location: 'https://example.com/file.pdf' }],
-            }],
-          }],
+          instances: [
+            {
+              loResources: [
+                {
+                  id: 'resource-123',
+                  resources: [{ contentType: 'OTHER', location: 'https://example.com/file.pdf' }],
+                },
+              ],
+            },
+          ],
         },
       });
 
@@ -265,15 +274,21 @@ describe('utils/lo-utils.ts', () => {
       (RestAdapter.get as jest.Mock).mockResolvedValue(mockResponse);
       (JsonApiParse as jest.Mock).mockReturnValue({
         learningObject: {
-          instances: [{
-            loResources: [{
-              id: 'resource-123',
-              resources: [{
-                contentType: 'video',
-                downloadUrl: 'https://example.com/download.pdf',
-              }],
-            }],
-          }],
+          instances: [
+            {
+              loResources: [
+                {
+                  id: 'resource-123',
+                  resources: [
+                    {
+                      contentType: 'video',
+                      downloadUrl: 'https://example.com/download.pdf',
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
         },
       });
 
@@ -367,40 +382,26 @@ describe('utils/lo-utils.ts', () => {
     it('should display prerequisite message for LP', () => {
       const mockAlert = jest.fn();
       displayPendingRequirements(true, true, false, true, false, mockAlert);
-      expect(mockAlert).toHaveBeenCalledWith(
-        true,
-        expect.any(String),
-        AlertType.error
-      );
+      expect(mockAlert).toHaveBeenCalledWith(true, expect.any(String), AlertType.error);
     });
 
     it('should display prerequisite message for course', () => {
       const mockAlert = jest.fn();
       displayPendingRequirements(true, false, false, false, false, mockAlert);
-      expect(mockAlert).toHaveBeenCalledWith(
-        true,
-        expect.any(String),
-        AlertType.error
-      );
+      expect(mockAlert).toHaveBeenCalledWith(true, expect.any(String), AlertType.error);
     });
 
     it('should display order enforcement message', () => {
       const mockAlert = jest.fn();
       displayPendingRequirements(false, false, true, true, false, mockAlert);
-      expect(mockAlert).toHaveBeenCalledWith(
-        true,
-        expect.any(String),
-        AlertType.error
-      );
+      expect(mockAlert).toHaveBeenCalledWith(true, expect.any(String), AlertType.error);
     });
   });
 
   describe('getSectionLOsOrder', () => {
     it('should get ordered LOs for sections', () => {
       const training = {
-        sections: [
-          { loIds: ['lo-2', 'lo-1', 'lo-3'] },
-        ],
+        sections: [{ loIds: ['lo-2', 'lo-1', 'lo-3'] }],
         subLOs: [
           { id: 'lo-1', name: 'Course 1' },
           { id: 'lo-2', name: 'Course 2' },
@@ -425,9 +426,7 @@ describe('utils/lo-utils.ts', () => {
     it('should return true if training has active instance', () => {
       const futureDate = new Date(Date.now() + 86400000).toISOString();
       const training = {
-        instances: [
-          { state: 'Active', completionDeadline: futureDate },
-        ],
+        instances: [{ state: 'Active', completionDeadline: futureDate }],
       } as any;
       expect(doesLPHaveActiveInstance(training)).toBe(true);
     });
@@ -435,9 +434,7 @@ describe('utils/lo-utils.ts', () => {
     it('should return false if all instances are inactive', () => {
       const pastDate = new Date(Date.now() - 86400000).toISOString();
       const training = {
-        instances: [
-          { state: 'Active', completionDeadline: pastDate },
-        ],
+        instances: [{ state: 'Active', completionDeadline: pastDate }],
       } as any;
       expect(doesLPHaveActiveInstance(training)).toBe(false);
     });
@@ -481,7 +478,10 @@ describe('utils/lo-utils.ts', () => {
   describe('remainingAttempts', () => {
     it('should calculate remaining attempts correctly', () => {
       const mqa = { maxAttemptCount: 5, attemptEndCriteria: 'completion' } as MultipleAttempt;
-      const attemptInfo = { attemptsFinishedCount: 2, currentAttemptNumber: 0 } as LearnerAttemptInfo;
+      const attemptInfo = {
+        attemptsFinishedCount: 2,
+        currentAttemptNumber: 0,
+      } as LearnerAttemptInfo;
       expect(remainingAttempts(mqa, attemptInfo)).toBe(3);
     });
 
@@ -512,7 +512,10 @@ describe('utils/lo-utils.ts', () => {
         maxAttemptCount: 3,
         attemptEndCriteria: 'completion',
       } as MultipleAttempt;
-      const attemptInfo = { attemptsFinishedCount: 3, currentAttemptNumber: 0 } as LearnerAttemptInfo;
+      const attemptInfo = {
+        attemptsFinishedCount: 3,
+        currentAttemptNumber: 0,
+      } as LearnerAttemptInfo;
       expect(areAllAttemptsDone(mqa, attemptInfo)).toBe(true);
     });
   });
@@ -584,9 +587,7 @@ describe('utils/lo-utils.ts', () => {
   describe('areAllMandatoryCoursesCompleted', () => {
     it('should return true if all mandatory courses completed', () => {
       const training = {
-        subLOs: [
-          { id: 'course-1', enrollment: { state: 'COMPLETED' } },
-        ],
+        subLOs: [{ id: 'course-1', enrollment: { state: 'COMPLETED' } }],
       } as any;
       expect(areAllMandatoryCoursesCompleted(training)).toBe(true);
     });
@@ -608,20 +609,28 @@ describe('utils/lo-utils.ts', () => {
           {
             loType: 'jobAid',
             id: 'ja-1',
-            instances: [{
-              loResources: [{
-                resources: [{ id: 'res-1' }],
-              }],
-            }],
+            instances: [
+              {
+                loResources: [
+                  {
+                    resources: [{ id: 'res-1' }],
+                  },
+                ],
+              },
+            ],
           },
           {
             loType: 'jobAid',
             id: 'ja-2',
-            instances: [{
-              loResources: [{
-                resources: [{ id: 'res-2' }],
-              }],
-            }],
+            instances: [
+              {
+                loResources: [
+                  {
+                    resources: [{ id: 'res-2' }],
+                  },
+                ],
+              },
+            ],
           },
         ],
       } as any;
@@ -690,7 +699,9 @@ describe('utils/lo-utils.ts', () => {
 
     it('should generate training link with instance', () => {
       (getALMObject as jest.Mock).mockReturnValue({
-        getTrainingUrl: jest.fn(() => 'https://test.adobe.com/training/course:123?instance=instance-789'),
+        getTrainingUrl: jest.fn(
+          () => 'https://test.adobe.com/training/course:123?instance=instance-789'
+        ),
       });
       const link = getTrainingLink('course:123', 'account-456', 'instance-789');
       expect(link).toBeDefined();
@@ -714,7 +725,7 @@ describe('utils/lo-utils.ts', () => {
     it('should return true if no CR/VC modules', () => {
       const modules = [
         { resourceType: 'Elearning' }, // ELEARNING constant
-        { resourceType: 'Activity' },  // ACTIVITY constant
+        { resourceType: 'Activity' }, // ACTIVITY constant
       ] as any;
       expect(courseIsNotCrVcOrTimingEnabled(modules)).toBe(true);
     });
@@ -843,9 +854,7 @@ describe('utils/lo-utils.ts', () => {
 
     it('should return undefined for non-existent instance', () => {
       const course = {
-        instances: [
-          { id: 'instance-123', name: 'Instance 1' },
-        ],
+        instances: [{ id: 'instance-123', name: 'Instance 1' }],
       } as any;
       const result = getInstanceDetails(course, 'instance-999');
       expect(result).toBeUndefined();
@@ -855,10 +864,12 @@ describe('utils/lo-utils.ts', () => {
   describe('getModuleIdToLaunch', () => {
     it('should get first module ID when enrollment exists', () => {
       const course = {
-        instances: [{
-          id: 'instance-123',
-          loResources: [{ id: 'resource-123', resourceType: 'Content' }],
-        }],
+        instances: [
+          {
+            id: 'instance-123',
+            loResources: [{ id: 'resource-123', resourceType: 'Content' }],
+          },
+        ],
       } as any;
       (filterLoReourcesBasedOnResourceType as jest.Mock).mockReturnValue([{ id: 'resource-123' }]);
       const result = getModuleIdToLaunch(course, 'instance-123');
@@ -915,19 +926,25 @@ describe('utils/lo-utils.ts', () => {
       (RestAdapter.get as jest.Mock).mockResolvedValue({});
       (JsonApiParse as jest.Mock).mockReturnValue({
         learningObject: {
-          instances: [{
-            loResources: [{
-              id: 'resource-1',
-              resources: [{
-                contentType: 'other',
-                location: 'https://test.com/resource.pdf',
-                downloadUrl: 'https://test.com/download.pdf',
-              }],
-            }],
-          }],
+          instances: [
+            {
+              loResources: [
+                {
+                  id: 'resource-1',
+                  resources: [
+                    {
+                      contentType: 'other',
+                      location: 'https://test.com/resource.pdf',
+                      downloadUrl: 'https://test.com/download.pdf',
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
         },
       });
-      
+
       const result = await fetchJobAidResource(training, true);
       expect(RestAdapter.get).toHaveBeenCalled();
     });
@@ -935,7 +952,7 @@ describe('utils/lo-utils.ts', () => {
     it('should handle errors and return empty string', async () => {
       const training = { id: 'jobAid:123', loType: 'jobAid' } as any;
       (RestAdapter.get as jest.Mock).mockRejectedValue(new Error('API Error'));
-      
+
       const result = await fetchJobAidResource(training);
       expect(result).toBe('');
     });
@@ -977,7 +994,7 @@ describe('utils/lo-utils.ts', () => {
         id: 'resource-1',
         multipleAttempt: { attemptDuration: 60 },
       } as any;
-      
+
       const result = shouldResetAttempt(training, enrollment, loResource);
       expect(typeof result === 'boolean' || result === null).toBe(true);
     });
@@ -1009,7 +1026,7 @@ describe('utils/lo-utils.ts', () => {
         hasPassed: false,
         dateCompleted: null,
       } as any;
-      
+
       const result = isRevisitAllowed(loResource, loResourceGrade);
       expect(typeof result).toBe('boolean');
     });
@@ -1053,14 +1070,22 @@ describe('utils/lo-utils.ts', () => {
 
   describe('areAllAttemptsDone', () => {
     it('should return true when all attempts used', () => {
-      const mqa = { infiniteAttempts: false, maxAttemptCount: 3, attemptEndCriteria: 'completion' } as any;
+      const mqa = {
+        infiniteAttempts: false,
+        maxAttemptCount: 3,
+        attemptEndCriteria: 'completion',
+      } as any;
       const attemptInfo = { attemptsFinishedCount: 3, currentAttemptNumber: 0 } as any;
       const result = areAllAttemptsDone(mqa, attemptInfo);
       expect(result).toBe(true); // remainingAttempts = 0
     });
 
     it('should return false when attempts remaining', () => {
-      const mqa = { infiniteAttempts: false, maxAttemptCount: 5, attemptEndCriteria: 'completion' } as any;
+      const mqa = {
+        infiniteAttempts: false,
+        maxAttemptCount: 5,
+        attemptEndCriteria: 'completion',
+      } as any;
       const attemptInfo = { attemptsFinishedCount: 2, currentAttemptNumber: 0 } as any;
       const result = areAllAttemptsDone(mqa, attemptInfo);
       expect(result).toBe(false); // remainingAttempts = 3
@@ -1117,7 +1142,7 @@ describe('utils/lo-utils.ts', () => {
         learnerAttemptInfo: {},
       } as any;
       const loResourceGrade = {} as any; // No dateStarted
-      
+
       const result = isReattemptAllowed(loResource, loResourceGrade);
       expect(result).toBe(false);
     });
@@ -1136,7 +1161,7 @@ describe('utils/lo-utils.ts', () => {
         hasScore: true,
         score: 80,
       } as any;
-      
+
       const result = isReattemptAllowed(loResource, loResourceGrade);
       // Returns true when hasPassed alone, need more conditions for false
       expect(typeof result).toBe('boolean');
@@ -1159,7 +1184,7 @@ describe('utils/lo-utils.ts', () => {
         dateStarted: '2024-01-01',
         hasPassed: false,
       } as any;
-      
+
       // Mock isLockTimeOver to return true
       const result = isReattemptAllowed(loResource, loResourceGrade);
       expect(typeof result).toBe('boolean');
@@ -1182,7 +1207,7 @@ describe('utils/lo-utils.ts', () => {
         dateStarted: '2024-01-01',
         hasPassed: false,
       } as any;
-      
+
       const result = isReattemptAllowed(loResource, loResourceGrade);
       expect(typeof result).toBe('boolean');
     });
@@ -1204,7 +1229,7 @@ describe('utils/lo-utils.ts', () => {
         dateStarted: '2024-01-01',
         hasPassed: false,
       } as any;
-      
+
       const result = isReattemptAllowed(loResource, loResourceGrade);
       // The function returns false when currentAttemptNum exists
       expect(typeof result).toBe('boolean');
@@ -1222,7 +1247,7 @@ describe('utils/lo-utils.ts', () => {
         dateStarted: '2024-01-01',
         hasPassed: false,
       } as any;
-      
+
       const result = isReattemptAllowed(loResource, loResourceGrade);
       expect(result).toBe(true);
     });
@@ -1290,7 +1315,7 @@ describe('utils/lo-utils.ts', () => {
       (arePrerequisitesEnforcedAndCompleted as jest.Mock).mockReturnValue(false);
       const training = { loType: 'course', subLOs: [] } as any;
       const account = {} as any;
-      
+
       const result = doesFirstTrainingHavePrerequisites(training, account);
       expect(result.hasPrerequisites).toBe(true);
       expect(result.trainingType).toBe('course');
@@ -1300,7 +1325,7 @@ describe('utils/lo-utils.ts', () => {
       (arePrerequisitesEnforcedAndCompleted as jest.Mock).mockReturnValue(true);
       const training = { loType: 'course', subLOs: null } as any; // No subLOs
       const account = {} as any;
-      
+
       const result = doesFirstTrainingHavePrerequisites(training, account);
       expect(result.hasPrerequisites).toBe(false);
       expect(result.trainingType).toBe('');
@@ -1310,13 +1335,11 @@ describe('utils/lo-utils.ts', () => {
       (arePrerequisitesEnforcedAndCompleted as jest.Mock).mockReturnValue(true);
       const training = {
         loType: 'certification',
-        subLOs: [
-          { loType: 'course', id: 'course:1', subLOs: null },
-        ],
+        subLOs: [{ loType: 'course', id: 'course:1', subLOs: null }],
         sections: [],
       } as any;
       const account = {} as any;
-      
+
       const result = doesFirstTrainingHavePrerequisites(training, account);
       expect(result.hasPrerequisites).toBe(false); // First course has no prerequisites or subLOs
       expect(result.trainingType).toBe('');
@@ -1328,7 +1351,7 @@ describe('utils/lo-utils.ts', () => {
       const training = { isSubLoOrderEnforced: true, loType: 'learningProgram' } as any;
       const trainingInstance = { id: 'instance-1' } as any;
       const account = { alternateCompletionEnabled: false } as any;
-      
+
       const result = shouldShowContinueButton(training, trainingInstance, account, false, false);
       expect(typeof result).toBe('boolean');
     });
@@ -1340,7 +1363,7 @@ describe('utils/lo-utils.ts', () => {
       } as any;
       const trainingInstance = { id: 'instance-1' } as any;
       const account = {} as any;
-      
+
       const result = shouldShowContinueButton(training, trainingInstance, account, false, false);
       expect(typeof result).toBe('boolean');
     });
@@ -1349,7 +1372,7 @@ describe('utils/lo-utils.ts', () => {
       const training = { loType: 'course' } as any;
       const trainingInstance = { id: 'instance-1' } as any;
       const account = {} as any;
-      
+
       const result = shouldShowContinueButton(training, trainingInstance, account, true, true);
       expect(typeof result).toBe('boolean');
     });
@@ -1361,14 +1384,12 @@ describe('utils/lo-utils.ts', () => {
         instances: [
           {
             id: 'instance-1',
-            loResources: [
-              { id: 'module-1', resourceType: 'Content' },
-            ],
+            loResources: [{ id: 'module-1', resourceType: 'Content' }],
           },
         ],
       } as any;
       (filterLoReourcesBasedOnResourceType as jest.Mock).mockReturnValue([{ id: 'module-1' }]);
-      
+
       const result = getModuleIdToLaunch(course, 'instance-1');
       expect(result).toBe('module-1');
     });
@@ -1386,7 +1407,7 @@ describe('utils/lo-utils.ts', () => {
         { id: 'mod-2', previewEnabled: false, resources: [{}] },
         { id: 'mod-3', previewEnabled: true, resources: [] },
       ] as any;
-      
+
       const result = getAllPreviewableModules(modules);
       expect(result.length).toBe(1);
       expect(result[0].id).toBe('mod-1');
@@ -1430,7 +1451,7 @@ describe('utils/lo-utils.ts', () => {
       const training = { loType: 'course' } as any;
       const instance = { id: 'inst-1' } as any;
       (filterLoReourcesBasedOnResourceType as jest.Mock).mockReturnValue([{ id: 'mod-1' }]);
-      
+
       const result = getAllCoreContentModulesOfTraining(training, instance);
       expect(Array.isArray(result)).toBe(true);
     });
@@ -1447,7 +1468,7 @@ describe('utils/lo-utils.ts', () => {
       } as any;
       const instance = { id: 'inst-1' } as any;
       (filterLoReourcesBasedOnResourceType as jest.Mock).mockReturnValue([{ id: 'mod-1' }]);
-      
+
       const result = getAllCoreContentModulesOfTraining(training, instance);
       expect(Array.isArray(result)).toBe(true);
     });
@@ -1467,14 +1488,8 @@ describe('utils/lo-utils.ts', () => {
       mockGetTranslationReplaced.mockReturnValue('Expiring on date');
       mockGetFormattedDate.mockReturnValue('Jan 15, 2024');
 
-      const result = getCertificationStatusMessage(
-        true,
-        training,
-        '2024-01-15',
-        true,
-        'en-US'
-      );
-      
+      const result = getCertificationStatusMessage(true, training, '2024-01-15', true, 'en-US');
+
       expect(result).toContain('Expiring on date');
     });
 
@@ -1483,7 +1498,7 @@ describe('utils/lo-utils.ts', () => {
       mockGetTranslation.mockReturnValue('Proof rejected');
 
       const result = getCertificationStatusMessage(false, training, '', true, 'en-US');
-      
+
       expect(result).toBe('Proof rejected');
     });
 
@@ -1492,7 +1507,7 @@ describe('utils/lo-utils.ts', () => {
       mockGetTranslation.mockReturnValue('Manager approval pending');
 
       const result = getCertificationStatusMessage(false, training, '', true, 'en-US');
-      
+
       expect(result).toContain('Manager approval pending');
     });
 
@@ -1501,7 +1516,7 @@ describe('utils/lo-utils.ts', () => {
       mockGetTranslation.mockReturnValue('Certification completed');
 
       const result = getCertificationStatusMessage(false, training, '', true, 'en-US');
-      
+
       expect(result).toBe('Certification completed');
     });
 
@@ -1509,7 +1524,7 @@ describe('utils/lo-utils.ts', () => {
       const training = { enrollment: { state: 'UNKNOWN' } } as any;
 
       const result = getCertificationStatusMessage(false, training, '', true, 'en-US');
-      
+
       expect(result).toBe('');
     });
 
@@ -1518,7 +1533,7 @@ describe('utils/lo-utils.ts', () => {
       mockGetTranslation.mockReturnValue('Validity expired');
 
       const result = getCertificationStatusMessage(false, training, '', true, 'en-US');
-      
+
       expect(mockGetTranslation).toHaveBeenCalledWith('msg.validity.expired.external');
     });
   });

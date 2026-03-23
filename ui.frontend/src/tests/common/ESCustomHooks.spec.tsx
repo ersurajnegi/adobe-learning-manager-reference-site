@@ -1,16 +1,16 @@
 /**
  * Unit Tests for ESCustomHooks
- * 
+ *
  * NOTE: This is a complex class (526 lines) with extensive dependencies:
  * - Elasticsearch API integration
  * - Multiple custom hooks instances
  * - Filter parsing and transformations
- * 
+ *
  * This lean test suite focuses on:
  * - Core business logic (sort mapping, ID prefixing, config management)
  * - Login delegation patterns
  * - Widget filter building
- * 
+ *
  * Recommend integration tests for complete ES API flows.
  */
 
@@ -54,12 +54,12 @@ jest.mock('../../almLib/utils/filters', () => {
   };
   return {
     getDefaultFiltersState: jest.fn(() => ({ ...defaultState })),
-    updateFilterList: jest.fn((list) => list),
+    updateFilterList: jest.fn(list => list),
   };
 });
 
 jest.mock('../../almLib/utils/jsonAPIAdapter', () => ({
-  parseESResponse: jest.fn((results) => results || []),
+  parseESResponse: jest.fn(results => results || []),
 }));
 
 jest.mock('../../almLib/utils/lo-utils', () => ({
@@ -455,9 +455,7 @@ describe('ESCustomHooks', () => {
 
     it('should handle product source', async () => {
       const mockData = {
-        recommendationProducts: [
-          { id: 'recommendationProduct:1', name: 'Product 1' },
-        ],
+        recommendationProducts: [{ id: 'recommendationProduct:1', name: 'Product 1' }],
       };
       mockRestAdapterPost.mockResolvedValue(JSON.stringify(mockData));
 
@@ -475,9 +473,7 @@ describe('ESCustomHooks', () => {
 
     it('should handle role source', async () => {
       const mockData = {
-        recommendationRoles: [
-          { id: 'recommendationRole:1', name: 'Role 1' },
-        ],
+        recommendationRoles: [{ id: 'recommendationRole:1', name: 'Role 1' }],
       };
       mockRestAdapterPost.mockResolvedValue(JSON.stringify(mockData));
 
@@ -495,9 +491,7 @@ describe('ESCustomHooks', () => {
 
     it('should handle catalog source', async () => {
       const mockData = {
-        catalogInfo: [
-          { id: 'cat1', name: 'Catalog 1' },
-        ],
+        catalogInfo: [{ id: 'cat1', name: 'Catalog 1' }],
       };
       mockRestAdapterPost.mockResolvedValue(JSON.stringify(mockData));
 
@@ -561,4 +555,3 @@ describe('ESCustomHooks', () => {
     });
   });
 });
-

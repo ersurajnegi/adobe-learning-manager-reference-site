@@ -1,13 +1,13 @@
 /**
  * Unit Tests for useBoardOptions Hook
- * 
+ *
  * Hook handles:
  * - Adding board to favorites (POST)
  * - Removing board from favorites (DELETE)
  * - Deleting board from server (DELETE)
  * - Reporting board abuse (POST)
  * - Redux state management
- * 
+ *
  * Testing Strategy:
  * - Module integrity and exports
  * - Redux integration (selector, dispatch)
@@ -80,9 +80,12 @@ jest.mock('../../../almLib/utils/global', () => ({
 }));
 
 jest.mock('../../../almLib/store/actions/social/action', () => ({
-  addBoardToFavourites: jest.fn((payload) => ({ type: 'ADD_BOARD_TO_FAVOURITES', payload })),
-  removeBoardFromFavourites: jest.fn((payload) => ({ type: 'REMOVE_BOARD_FROM_FAVOURITES', payload })),
-  deleteBoard: jest.fn((payload) => ({ type: 'DELETE_BOARD', payload })),
+  addBoardToFavourites: jest.fn(payload => ({ type: 'ADD_BOARD_TO_FAVOURITES', payload })),
+  removeBoardFromFavourites: jest.fn(payload => ({
+    type: 'REMOVE_BOARD_FROM_FAVOURITES',
+    payload,
+  })),
+  deleteBoard: jest.fn(payload => ({ type: 'DELETE_BOARD', payload })),
 }));
 
 describe('useBoardOptions', () => {
@@ -498,19 +501,19 @@ describe('useBoardOptions', () => {
 
     it('should memoize removeBoardFromFavourite with useCallback', () => {
       const { result } = renderHook(() => useBoardOptions());
-      
+
       expect(typeof result.current.removeBoardFromFavourite).toBe('function');
     });
 
     it('should memoize deleteBoardFromServer with useCallback', () => {
       const { result } = renderHook(() => useBoardOptions());
-      
+
       expect(typeof result.current.deleteBoardFromServer).toBe('function');
     });
 
     it('should memoize reportBoard with useCallback', () => {
       const { result } = renderHook(() => useBoardOptions());
-      
+
       expect(typeof result.current.reportBoard).toBe('function');
     });
   });
@@ -699,4 +702,3 @@ describe('useBoardOptions', () => {
     });
   });
 });
-

@@ -46,8 +46,18 @@ jest.mock('../../../almLib/utils/inline_svg', () => ({
 jest.mock('../../../almLib/utils/themes', () => ({
   themesMap: {
     'Prime Default': [
-      '#FF5733', '#33FF57', '#3357FF', '#FF33A1', '#A133FF', '#33FFF5',
-      '#FF8C33', '#8CFF33', '#338CFF', '#FF338C', '#8C33FF', '#33FF8C',
+      '#FF5733',
+      '#33FF57',
+      '#3357FF',
+      '#FF33A1',
+      '#A133FF',
+      '#33FFF5',
+      '#FF8C33',
+      '#8CFF33',
+      '#338CFF',
+      '#FF338C',
+      '#8C33FF',
+      '#33FF8C',
     ],
   },
 }));
@@ -74,7 +84,9 @@ describe('PrimeCommunityLinkPreview', () => {
     jest.useFakeTimers();
     mockGetALMConfig.mockReturnValue(mockConfig);
     mockGetTranslation.mockImplementation((key: string) => key);
-    mockSetHttp.mockImplementation((url: string) => url.startsWith('http') ? url : `http://${url}`);
+    mockSetHttp.mockImplementation((url: string) =>
+      url.startsWith('http') ? url : `http://${url}`
+    );
     mockLinkifyFind.mockReturnValue([]);
   });
 
@@ -102,11 +114,11 @@ describe('PrimeCommunityLinkPreview', () => {
 
     it('should not call API for empty input', () => {
       render(<PrimeCommunityLinkPreview {...defaultProps} currentInput="" />);
-      
+
       act(() => {
         jest.advanceTimersByTime(1000);
       });
-      
+
       expect(mockAjax).not.toHaveBeenCalled();
     });
 
@@ -121,7 +133,7 @@ describe('PrimeCommunityLinkPreview', () => {
       mockLinkifyFind.mockReturnValue([]);
 
       render(<PrimeCommunityLinkPreview {...defaultProps} currentInput="Some text" />);
-      
+
       act(() => {
         jest.advanceTimersByTime(1000);
       });
@@ -133,7 +145,7 @@ describe('PrimeCommunityLinkPreview', () => {
       mockLinkifyFind.mockReturnValue([]);
 
       render(<PrimeCommunityLinkPreview {...defaultProps} currentInput="No links here" />);
-      
+
       act(() => {
         jest.advanceTimersByTime(1000);
       });
@@ -146,8 +158,13 @@ describe('PrimeCommunityLinkPreview', () => {
         { value: 'https://example.com<div>', href: 'https://example.com<div>' },
       ]);
 
-      render(<PrimeCommunityLinkPreview {...defaultProps} currentInput="https://example.com<div>text</div>" />);
-      
+      render(
+        <PrimeCommunityLinkPreview
+          {...defaultProps}
+          currentInput="https://example.com<div>text</div>"
+        />
+      );
+
       act(() => {
         jest.advanceTimersByTime(1000);
       });
@@ -157,7 +174,7 @@ describe('PrimeCommunityLinkPreview', () => {
 
     it('should handle undefined currentInput', () => {
       render(<PrimeCommunityLinkPreview {...defaultProps} currentInput={undefined as any} />);
-      
+
       act(() => {
         jest.advanceTimersByTime(1000);
       });
@@ -167,7 +184,7 @@ describe('PrimeCommunityLinkPreview', () => {
 
     it('should handle null currentInput', () => {
       render(<PrimeCommunityLinkPreview {...defaultProps} currentInput={null as any} />);
-      
+
       act(() => {
         jest.advanceTimersByTime(1000);
       });
@@ -181,15 +198,17 @@ describe('PrimeCommunityLinkPreview', () => {
       mockLinkifyFind.mockReturnValue([
         { value: 'https://external.com', href: 'https://external.com' },
       ]);
-      mockAjax.mockResolvedValue(JSON.stringify({
-        title: 'External Site',
-        description: 'External description',
-        thumbnail_url: 'https://external.com/thumb.jpg',
-        url: 'https://external.com',
-      }));
+      mockAjax.mockResolvedValue(
+        JSON.stringify({
+          title: 'External Site',
+          description: 'External description',
+          thumbnail_url: 'https://external.com/thumb.jpg',
+          url: 'https://external.com',
+        })
+      );
 
       render(<PrimeCommunityLinkPreview {...defaultProps} currentInput="https://external.com" />);
-      
+
       await act(async () => {
         jest.advanceTimersByTime(1000);
         await Promise.resolve();
@@ -212,7 +231,7 @@ describe('PrimeCommunityLinkPreview', () => {
       const { container } = render(
         <PrimeCommunityLinkPreview {...defaultProps} currentInput="https://external.com" />
       );
-      
+
       await act(async () => {
         jest.advanceTimersByTime(1000);
         await Promise.resolve();
@@ -229,7 +248,7 @@ describe('PrimeCommunityLinkPreview', () => {
       mockAjax.mockResolvedValue('{}');
 
       render(<PrimeCommunityLinkPreview {...defaultProps} currentInput="https://example.com" />);
-      
+
       await act(async () => {
         jest.advanceTimersByTime(1000);
         await Promise.resolve();
@@ -245,7 +264,7 @@ describe('PrimeCommunityLinkPreview', () => {
       mockAjax.mockResolvedValue('invalid json');
 
       render(<PrimeCommunityLinkPreview {...defaultProps} currentInput="https://example.com" />);
-      
+
       await act(async () => {
         jest.advanceTimersByTime(1000);
         await Promise.resolve();
@@ -258,7 +277,7 @@ describe('PrimeCommunityLinkPreview', () => {
   describe('Training URL Preview', () => {
     it('should detect ALM training URL', async () => {
       mockLinkifyFind.mockReturnValue([
-        { 
+        {
           value: 'https://learningmanager.adobe.com/app/learner#/course/123',
           href: 'https://learningmanager.adobe.com/app/learner#/course/123',
         },
@@ -293,7 +312,7 @@ describe('PrimeCommunityLinkPreview', () => {
           currentInput="https://learningmanager.adobe.com/app/learner#/course/123"
         />
       );
-      
+
       await act(async () => {
         jest.advanceTimersByTime(1000);
         await Promise.resolve();
@@ -304,7 +323,7 @@ describe('PrimeCommunityLinkPreview', () => {
 
     it('should handle training URL with trainingOverviewPath', async () => {
       mockLinkifyFind.mockReturnValue([
-        { 
+        {
           value: 'https://learningmanager.adobe.com/app/learner/training/trainingId/course:123',
           href: 'https://learningmanager.adobe.com/app/learner/training/trainingId/course:123',
         },
@@ -337,7 +356,7 @@ describe('PrimeCommunityLinkPreview', () => {
           currentInput="https://learningmanager.adobe.com/app/learner/training/trainingId/course:123"
         />
       );
-      
+
       await act(async () => {
         jest.advanceTimersByTime(1000);
         await Promise.resolve();
@@ -348,7 +367,7 @@ describe('PrimeCommunityLinkPreview', () => {
 
     it('should use default thumbnail when imageUrl not provided', async () => {
       mockLinkifyFind.mockReturnValue([
-        { 
+        {
           value: 'https://learningmanager.adobe.com/app/learner#/course/123',
           href: 'https://learningmanager.adobe.com/app/learner#/course/123',
         },
@@ -382,7 +401,7 @@ describe('PrimeCommunityLinkPreview', () => {
           currentInput="https://learningmanager.adobe.com/app/learner#/course/123"
         />
       );
-      
+
       await act(async () => {
         jest.advanceTimersByTime(1000);
         await Promise.resolve();
@@ -399,13 +418,13 @@ describe('PrimeCommunityLinkPreview', () => {
       ]);
 
       render(<PrimeCommunityLinkPreview {...defaultProps} currentInput="https://example.com" />);
-      
+
       act(() => {
         jest.advanceTimersByTime(500);
       });
 
       expect(mockAjax).not.toHaveBeenCalled();
-      
+
       act(() => {
         jest.advanceTimersByTime(500);
       });
@@ -417,19 +436,19 @@ describe('PrimeCommunityLinkPreview', () => {
       const { rerender } = render(
         <PrimeCommunityLinkPreview {...defaultProps} currentInput="first" />
       );
-      
+
       act(() => {
         jest.advanceTimersByTime(500);
       });
 
       rerender(<PrimeCommunityLinkPreview {...defaultProps} currentInput="second" />);
-      
+
       act(() => {
         jest.advanceTimersByTime(500);
       });
 
       rerender(<PrimeCommunityLinkPreview {...defaultProps} currentInput="third" />);
-      
+
       act(() => {
         jest.advanceTimersByTime(1000);
       });
@@ -440,13 +459,13 @@ describe('PrimeCommunityLinkPreview', () => {
 
   describe('View Mode', () => {
     it('should extract URL from href attribute in view mode', async () => {
-      mockLinkifyFind.mockReturnValue([
-        { value: 'link', href: 'https://example.com' },
-      ]);
-      mockAjax.mockResolvedValue(JSON.stringify({
-        title: 'Example',
-        url: 'https://example.com',
-      }));
+      mockLinkifyFind.mockReturnValue([{ value: 'link', href: 'https://example.com' }]);
+      mockAjax.mockResolvedValue(
+        JSON.stringify({
+          title: 'Example',
+          url: 'https://example.com',
+        })
+      );
 
       render(
         <PrimeCommunityLinkPreview
@@ -455,7 +474,7 @@ describe('PrimeCommunityLinkPreview', () => {
           currentInput='<a href="https://example.com">link</a>'
         />
       );
-      
+
       await act(async () => {
         jest.advanceTimersByTime(1000);
         await Promise.resolve();
@@ -468,10 +487,12 @@ describe('PrimeCommunityLinkPreview', () => {
       mockLinkifyFind.mockReturnValue([
         { value: 'https://example.com', href: 'https://example.com' },
       ]);
-      mockAjax.mockResolvedValue(JSON.stringify({
-        title: 'Example',
-        url: 'https://example.com',
-      }));
+      mockAjax.mockResolvedValue(
+        JSON.stringify({
+          title: 'Example',
+          url: 'https://example.com',
+        })
+      );
 
       render(
         <PrimeCommunityLinkPreview
@@ -480,7 +501,7 @@ describe('PrimeCommunityLinkPreview', () => {
           currentInput="https://example.com"
         />
       );
-      
+
       await act(async () => {
         jest.advanceTimersByTime(1000);
         await Promise.resolve();
@@ -499,7 +520,7 @@ describe('PrimeCommunityLinkPreview', () => {
       const { rerender } = render(
         <PrimeCommunityLinkPreview {...defaultProps} currentInput="https://example.com" />
       );
-      
+
       act(() => {
         jest.advanceTimersByTime(1000);
       });
@@ -508,9 +529,9 @@ describe('PrimeCommunityLinkPreview', () => {
 
       mockLinkifyFind.mockClear();
       mockLinkifyFind.mockReturnValue([]);
-      
+
       rerender(<PrimeCommunityLinkPreview {...defaultProps} currentInput="" />);
-      
+
       act(() => {
         jest.advanceTimersByTime(1000);
       });
@@ -520,14 +541,12 @@ describe('PrimeCommunityLinkPreview', () => {
     });
 
     it('should handle rapid input changes', () => {
-      const { rerender } = render(
-        <PrimeCommunityLinkPreview {...defaultProps} currentInput="a" />
-      );
-      
+      const { rerender } = render(<PrimeCommunityLinkPreview {...defaultProps} currentInput="a" />);
+
       rerender(<PrimeCommunityLinkPreview {...defaultProps} currentInput="ab" />);
       rerender(<PrimeCommunityLinkPreview {...defaultProps} currentInput="abc" />);
       rerender(<PrimeCommunityLinkPreview {...defaultProps} currentInput="abcd" />);
-      
+
       act(() => {
         jest.advanceTimersByTime(1000);
       });
@@ -539,13 +558,13 @@ describe('PrimeCommunityLinkPreview', () => {
       const { rerender } = render(
         <PrimeCommunityLinkPreview {...defaultProps} showLinkPreview={true} />
       );
-      
+
       rerender(<PrimeCommunityLinkPreview {...defaultProps} showLinkPreview={false} />);
-      
+
       const { container } = render(
         <PrimeCommunityLinkPreview {...defaultProps} showLinkPreview={false} />
       );
-      
+
       const previewContainer = container.querySelector('.primeCommunityLinkPreview');
       expect(previewContainer).toBeNull();
     });
@@ -554,12 +573,10 @@ describe('PrimeCommunityLinkPreview', () => {
   describe('Edge Cases', () => {
     it('should handle very long URLs', () => {
       const longUrl = 'https://example.com/' + 'a'.repeat(1000);
-      mockLinkifyFind.mockReturnValue([
-        { value: longUrl, href: longUrl },
-      ]);
+      mockLinkifyFind.mockReturnValue([{ value: longUrl, href: longUrl }]);
 
       render(<PrimeCommunityLinkPreview {...defaultProps} currentInput={longUrl} />);
-      
+
       act(() => {
         jest.advanceTimersByTime(1000);
       });
@@ -578,7 +595,7 @@ describe('PrimeCommunityLinkPreview', () => {
           currentInput="https://example.com/?q=test&page=1"
         />
       );
-      
+
       act(() => {
         jest.advanceTimersByTime(1000);
       });
@@ -593,7 +610,7 @@ describe('PrimeCommunityLinkPreview', () => {
       ]);
 
       render(<PrimeCommunityLinkPreview {...defaultProps} currentInput={specialText} />);
-      
+
       act(() => {
         jest.advanceTimersByTime(1000);
       });
@@ -614,12 +631,12 @@ describe('PrimeCommunityLinkPreview', () => {
       const { container, rerender } = render(
         <PrimeCommunityLinkPreview {...defaultProps} showLinkPreview={true} />
       );
-      
+
       let previewContainer = container.querySelector('.primeCommunityLinkPreview');
       expect(previewContainer).toBeTruthy();
-      
+
       rerender(<PrimeCommunityLinkPreview {...defaultProps} showLinkPreview={false} />);
-      
+
       previewContainer = container.querySelector('.primeCommunityLinkPreview');
       expect(previewContainer).toBeNull();
     });
@@ -628,7 +645,7 @@ describe('PrimeCommunityLinkPreview', () => {
   describe('Translation Integration', () => {
     it('should call GetTranslation for translations', () => {
       render(<PrimeCommunityLinkPreview {...defaultProps} />);
-      
+
       act(() => {
         jest.advanceTimersByTime(1000);
       });
@@ -639,7 +656,7 @@ describe('PrimeCommunityLinkPreview', () => {
 
     it('should use translation service correctly', async () => {
       mockLinkifyFind.mockReturnValue([
-        { 
+        {
           value: 'https://learningmanager.adobe.com/app/learner#/course/123',
           href: 'https://learningmanager.adobe.com/app/learner#/course/123',
         },
@@ -662,7 +679,7 @@ describe('PrimeCommunityLinkPreview', () => {
           currentInput="https://learningmanager.adobe.com/app/learner#/course/123"
         />
       );
-      
+
       await act(async () => {
         jest.advanceTimersByTime(1000);
         await Promise.resolve();

@@ -27,7 +27,7 @@ jest.mock('../../../almLib/components/ALMFeedbackV2/components/ALMQuestionRender
       <span data-testid={`question-order-${question.id}`}>{order}</span>
       <input
         data-testid={`question-input-${question.id}`}
-        onChange={(e) => onAnswerChange(question.id, e.target.value)}
+        onChange={e => onAnswerChange(question.id, e.target.value)}
       />
     </div>
   ),
@@ -36,12 +36,7 @@ jest.mock('../../../almLib/components/ALMFeedbackV2/components/ALMQuestionRender
 // Mock React Spectrum components
 jest.mock('@adobe/react-spectrum', () => ({
   Provider: ({ children, locale, theme, UNSAFE_style }: any) => (
-    <div
-      data-testid="provider"
-      data-locale={locale}
-      data-theme={theme}
-      style={UNSAFE_style}
-    >
+    <div data-testid="provider" data-locale={locale} data-theme={theme} style={UNSAFE_style}>
       {children}
     </div>
   ),
@@ -67,7 +62,9 @@ jest.mock('@adobe/react-spectrum', () => ({
     <div
       data-testid="flex"
       data-direction={typeof direction === 'object' ? JSON.stringify(direction) : direction}
-      data-justify-content={typeof justifyContent === 'object' ? JSON.stringify(justifyContent) : justifyContent}
+      data-justify-content={
+        typeof justifyContent === 'object' ? JSON.stringify(justifyContent) : justifyContent
+      }
       data-gap={gap}
       data-margin-top={marginTop}
       data-margin-bottom={marginBottom}
@@ -114,7 +111,7 @@ describe('FormRenderer', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     jest.useFakeTimers();
-    
+
     mockGetTranslation.mockImplementation((key: string) => {
       const translations: { [key: string]: string } = {
         'alm.feedback.text.cancel': 'Cancel',
@@ -122,11 +119,11 @@ describe('FormRenderer', () => {
       };
       return translations[key] || key;
     });
-    
+
     mockGetALMConfig.mockReturnValue({
       themeData: { name: 'light' },
     });
-    
+
     mockGetModalTheme.mockReturnValue('light-theme');
   });
 
@@ -202,7 +199,7 @@ describe('FormRenderer', () => {
         themeData: { name: 'dark' },
       });
       mockGetModalTheme.mockReturnValue('dark-theme');
-      
+
       render(<FormRenderer {...defaultProps} />);
       expect(mockGetModalTheme).toHaveBeenCalledWith('dark');
     });
@@ -239,7 +236,9 @@ describe('FormRenderer', () => {
     it('should render question text correctly', () => {
       render(<FormRenderer {...defaultProps} />);
       expect(screen.getByTestId('question-text-q1').textContent).toBe('What did you think?');
-      expect(screen.getByTestId('question-text-q2').textContent).toBe('How likely are you to recommend?');
+      expect(screen.getByTestId('question-text-q2').textContent).toBe(
+        'How likely are you to recommend?'
+      );
     });
 
     it('should render dividers between questions', () => {
@@ -283,7 +282,7 @@ describe('FormRenderer', () => {
       expect(screen.getByTestId('question-q1')).toBeTruthy();
       expect(screen.getByTestId('question-q2')).toBeTruthy();
       expect(screen.getByTestId('question-q3')).toBeTruthy();
-      
+
       const dividers = screen.getAllByTestId('divider');
       expect(dividers).toHaveLength(2); // Two dividers between three questions
     });
@@ -293,13 +292,13 @@ describe('FormRenderer', () => {
     it('should update response state when answer changes', () => {
       render(<FormRenderer {...defaultProps} />);
       const input1 = screen.getByTestId('question-input-q1');
-      
+
       fireEvent.change(input1, { target: { value: 'My answer' } });
-      
+
       // Verify by checking if subsequent submit would include the answer
       const form = screen.getByTestId('form');
       fireEvent.submit(form);
-      
+
       expect(mockOnFormSubmit).toHaveBeenCalledWith({
         q1: 'My answer',
       });
@@ -309,13 +308,13 @@ describe('FormRenderer', () => {
       render(<FormRenderer {...defaultProps} />);
       const input1 = screen.getByTestId('question-input-q1');
       const input2 = screen.getByTestId('question-input-q2');
-      
+
       fireEvent.change(input1, { target: { value: 'Answer 1' } });
       fireEvent.change(input2, { target: { value: 'Answer 2' } });
-      
+
       const form = screen.getByTestId('form');
       fireEvent.submit(form);
-      
+
       expect(mockOnFormSubmit).toHaveBeenCalledWith({
         q1: 'Answer 1',
         q2: 'Answer 2',
@@ -325,13 +324,13 @@ describe('FormRenderer', () => {
     it('should update existing answer when changed', () => {
       render(<FormRenderer {...defaultProps} />);
       const input1 = screen.getByTestId('question-input-q1');
-      
+
       fireEvent.change(input1, { target: { value: 'First answer' } });
       fireEvent.change(input1, { target: { value: 'Updated answer' } });
-      
+
       const form = screen.getByTestId('form');
       fireEvent.submit(form);
-      
+
       expect(mockOnFormSubmit).toHaveBeenCalledWith({
         q1: 'Updated answer',
       });
@@ -342,9 +341,9 @@ describe('FormRenderer', () => {
     it('should call onFormSubmit when form is submitted', () => {
       render(<FormRenderer {...defaultProps} />);
       const form = screen.getByTestId('form');
-      
+
       fireEvent.submit(form);
-      
+
       expect(mockOnFormSubmit).toHaveBeenCalled();
     });
 
@@ -352,13 +351,13 @@ describe('FormRenderer', () => {
       render(<FormRenderer {...defaultProps} />);
       const input1 = screen.getByTestId('question-input-q1');
       const input2 = screen.getByTestId('question-input-q2');
-      
+
       fireEvent.change(input1, { target: { value: 'Text response' } });
       fireEvent.change(input2, { target: { value: '8' } });
-      
+
       const form = screen.getByTestId('form');
       fireEvent.submit(form);
-      
+
       expect(mockOnFormSubmit).toHaveBeenCalledWith({
         q1: 'Text response',
         q2: '8',
@@ -368,30 +367,30 @@ describe('FormRenderer', () => {
     it('should prevent default form submission', () => {
       render(<FormRenderer {...defaultProps} />);
       const form = screen.getByTestId('form');
-      
+
       const event = new Event('submit', { bubbles: true, cancelable: true });
       const preventDefaultSpy = jest.spyOn(event, 'preventDefault');
-      
+
       form.dispatchEvent(event);
-      
+
       expect(preventDefaultSpy).toHaveBeenCalled();
     });
 
     it('should handle submission with empty responses', () => {
       render(<FormRenderer {...defaultProps} />);
       const form = screen.getByTestId('form');
-      
+
       fireEvent.submit(form);
-      
+
       expect(mockOnFormSubmit).toHaveBeenCalledWith({});
     });
 
     it('should handle submission via submit button', () => {
       render(<FormRenderer {...defaultProps} />);
       const submitButton = screen.getByText('Submit');
-      
+
       fireEvent.click(submitButton);
-      
+
       expect(mockOnFormSubmit).toHaveBeenCalled();
     });
   });
@@ -400,25 +399,25 @@ describe('FormRenderer', () => {
     it('should call onCancel when cancel button is clicked', () => {
       render(<FormRenderer {...defaultProps} />);
       const cancelButton = screen.getByText('Cancel');
-      
+
       fireEvent.click(cancelButton);
-      
+
       expect(mockOnCancel).toHaveBeenCalled();
     });
 
     it('should be a button of type button (not submit)', () => {
       render(<FormRenderer {...defaultProps} />);
       const cancelButton = screen.getByText('Cancel');
-      
+
       expect(cancelButton.getAttribute('type')).toBe('button');
     });
 
     it('should not trigger form submission when cancel is clicked', () => {
       render(<FormRenderer {...defaultProps} />);
       const cancelButton = screen.getByText('Cancel');
-      
+
       fireEvent.click(cancelButton);
-      
+
       expect(mockOnFormSubmit).not.toHaveBeenCalled();
       expect(mockOnCancel).toHaveBeenCalled();
     });
@@ -490,7 +489,7 @@ describe('FormRenderer', () => {
         if (key === 'alm.feedback.text.submit') return 'Soumettre';
         return key;
       });
-      
+
       render(<FormRenderer {...defaultProps} />);
       expect(screen.getByText('Annuler')).toBeTruthy();
       expect(screen.getByText('Soumettre')).toBeTruthy();
@@ -537,26 +536,26 @@ describe('FormRenderer', () => {
         maxLength: 500,
         translations: {},
       }));
-      
+
       const manyQuestionsForm = {
         ...mockFeedbackForm,
         questions,
       };
-      
+
       render(<FormRenderer {...defaultProps} feedbackForm={manyQuestionsForm} />);
-      
+
       questions.forEach((q, i) => {
         expect(screen.getByTestId(`question-${q.id}`)).toBeTruthy();
         expect(screen.getByTestId(`question-order-${q.id}`).textContent).toBe((i + 1).toString());
       });
-      
+
       const dividers = screen.getAllByTestId('divider');
       expect(dividers).toHaveLength(4); // 4 dividers between 5 questions
     });
 
     it('should handle missing theme data gracefully', () => {
       mockGetALMConfig.mockReturnValue(null);
-      
+
       expect(() => {
         render(<FormRenderer {...defaultProps} />);
       }).not.toThrow();
@@ -566,7 +565,7 @@ describe('FormRenderer', () => {
       mockGetALMConfig.mockReturnValue({
         themeData: {},
       });
-      
+
       expect(() => {
         render(<FormRenderer {...defaultProps} />);
       }).not.toThrow();
@@ -576,42 +575,42 @@ describe('FormRenderer', () => {
   describe('Integration', () => {
     it('should render complete form with all elements', () => {
       const { container } = render(<FormRenderer {...defaultProps} />);
-      
+
       // Check Provider
       expect(screen.getByTestId('provider')).toBeTruthy();
-      
+
       // Check Form
       expect(screen.getByTestId('form')).toBeTruthy();
-      
+
       // Check all questions
       expect(screen.getByTestId('question-q1')).toBeTruthy();
       expect(screen.getByTestId('question-q2')).toBeTruthy();
-      
+
       // Check divider
       expect(screen.getByTestId('divider')).toBeTruthy();
-      
+
       // Check buttons
       expect(screen.getByText('Cancel')).toBeTruthy();
       expect(screen.getByText('Submit')).toBeTruthy();
-      
+
       // Check button container
       expect(screen.getByTestId('flex')).toBeTruthy();
     });
 
     it('should handle full user flow: answer and submit', () => {
       render(<FormRenderer {...defaultProps} />);
-      
+
       // Answer questions
       const input1 = screen.getByTestId('question-input-q1');
       const input2 = screen.getByTestId('question-input-q2');
-      
+
       fireEvent.change(input1, { target: { value: 'Great course!' } });
       fireEvent.change(input2, { target: { value: '9' } });
-      
+
       // Submit form
       const submitButton = screen.getByText('Submit');
       fireEvent.click(submitButton);
-      
+
       // Verify submission
       expect(mockOnFormSubmit).toHaveBeenCalledWith({
         q1: 'Great course!',
@@ -621,15 +620,15 @@ describe('FormRenderer', () => {
 
     it('should handle full user flow: answer and cancel', () => {
       render(<FormRenderer {...defaultProps} />);
-      
+
       // Answer questions
       const input1 = screen.getByTestId('question-input-q1');
       fireEvent.change(input1, { target: { value: 'Some feedback' } });
-      
+
       // Cancel
       const cancelButton = screen.getByText('Cancel');
       fireEvent.click(cancelButton);
-      
+
       // Verify cancel was called and submit was not
       expect(mockOnCancel).toHaveBeenCalled();
       expect(mockOnFormSubmit).not.toHaveBeenCalled();
@@ -637,21 +636,20 @@ describe('FormRenderer', () => {
 
     it('should maintain state across re-renders', () => {
       const { rerender } = render(<FormRenderer {...defaultProps} />);
-      
+
       const input1 = screen.getByTestId('question-input-q1');
       fireEvent.change(input1, { target: { value: 'My answer' } });
-      
+
       // Re-render with same props
       rerender(<FormRenderer {...defaultProps} />);
-      
+
       // Submit and verify state was maintained
       const form = screen.getByTestId('form');
       fireEvent.submit(form);
-      
+
       expect(mockOnFormSubmit).toHaveBeenCalledWith({
         q1: 'My answer',
       });
     });
   });
 });
-

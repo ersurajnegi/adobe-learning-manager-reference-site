@@ -11,14 +11,7 @@ governing permissions and limitations under the License.
 */
 /* eslint-disable no-script-url */
 /* eslint-disable jsx-a11y/anchor-is-valid */
-import {
-  Divider,
-  Item,
-  Key,
-  lightTheme,
-  Picker,
-  Provider,
-} from '@adobe/react-spectrum';
+import { Divider, Item, Key, lightTheme, Picker, Provider } from '@adobe/react-spectrum';
 import Alert from '@spectrum-icons/workflow/Alert';
 import { useEffect, useState } from 'react';
 import { useIntl } from 'react-intl';
@@ -420,8 +413,6 @@ const PrimeInstancePage = (props: PrimeInstancePageProps) => {
     }
     return;
   };
-
-
 
   return (
     <ALMErrorBoundary>

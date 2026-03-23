@@ -478,5 +478,4 @@ describe('PrimeLoLeaderBoard', () => {
       expect(() => fireEvent.click(viewAllLink)).not.toThrow();
     });
   });
-
 });

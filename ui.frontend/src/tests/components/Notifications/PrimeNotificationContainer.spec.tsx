@@ -441,5 +441,4 @@ describe('PrimeNotificationContainer', () => {
       expect(container.textContent).toContain('999');
     });
   });
-
 });

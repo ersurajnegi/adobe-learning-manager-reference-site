@@ -503,10 +503,7 @@ class CommerceCustomHooks implements ICustomHooks {
     }
     return;
   }
-  async getCoursePathWidgetTrainings(
-    filters: any,
-    pagination: any
-  ) {
+  async getCoursePathWidgetTrainings(filters: any, pagination: any) {
     if (isUserLoggedIn()) {
       return ALMCustomHooksInstance.getCoursePathWidgetTrainings(filters, pagination);
     }
@@ -518,7 +515,11 @@ class CommerceCustomHooks implements ICustomHooks {
     }
     return null;
   }
-  async getSearchFilterList(query: string, type: string, selectedItemsFromStore: { [key: string]: boolean }) {
+  async getSearchFilterList(
+    query: string,
+    type: string,
+    selectedItemsFromStore: { [key: string]: boolean }
+  ) {
     if (isUserLoggedIn()) {
       return ALMCustomHooksInstance.getSearchFilterList(query, type, selectedItemsFromStore);
     }

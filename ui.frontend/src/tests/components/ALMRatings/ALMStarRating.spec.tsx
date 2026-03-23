@@ -444,7 +444,6 @@ describe('ALMRatingsComponent', () => {
     });
   });
 
-
   describe('Accessibility', () => {
     it('should have aria-label on radio inputs', () => {
       const submitRating = jest.fn();

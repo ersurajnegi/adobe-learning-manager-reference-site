@@ -44,7 +44,8 @@ jest.mock('@utils/hooks', () => ({
 
 jest.mock('@utils/overview', () => ({
   arePrerequisitesEnforcedAndCompleted: () => true,
-  checkIsEnrolled: (enrollment: any) => enrollment?.state === 'ENROLLED' || enrollment?.state === 'COMPLETED',
+  checkIsEnrolled: (enrollment: any) =>
+    enrollment?.state === 'ENROLLED' || enrollment?.state === 'COMPLETED',
 }));
 
 jest.mock('@utils/translationService', () => ({
@@ -84,53 +85,55 @@ jest.mock('@components/TrainingOverview/PrimeCourseOverview', () => ({
 }));
 
 // Mock data
-const createMockInstance = (id: string, name: string): PrimeLearningObjectInstance => ({
-  id,
-  state: 'ACTIVE',
-  localizedMetadata: [{ locale: 'en-US', name }],
-  isFlexible: false,
-  loResources: [
-    {
-      id: `${id}-resource1`,
-      localizedMetadata: [{ locale: 'en-US', name: 'Resource 1' }],
-      loResourceType: 'Content',
-    } as any,
-  ],
-  enrollmentDeadline: '',
-  unenrollmentDeadline: '',
-  seatLimit: 0,
-} as any);
+const createMockInstance = (id: string, name: string): PrimeLearningObjectInstance =>
+  ({
+    id,
+    state: 'ACTIVE',
+    localizedMetadata: [{ locale: 'en-US', name }],
+    isFlexible: false,
+    loResources: [
+      {
+        id: `${id}-resource1`,
+        localizedMetadata: [{ locale: 'en-US', name: 'Resource 1' }],
+        loResourceType: 'Content',
+      } as any,
+    ],
+    enrollmentDeadline: '',
+    unenrollmentDeadline: '',
+    seatLimit: 0,
+  }) as any;
 
-const createMockTraining = (overrides: any = {}): PrimeLearningObject => ({
-  id: 'training1',
-  loType: 'course',
-  localizedMetadata: [
-    {
-      locale: 'en-US',
-      name: 'Test Course',
-      description: 'Test Description',
-      overview: 'Test Overview',
-      richTextOverview: '<p>Test Rich Overview</p>',
-    },
-  ],
-  enrollment: null,
-  instances: [
-    createMockInstance('instance1', 'Instance 1'),
-    createMockInstance('instance2', 'Instance 2'),
-  ],
-  duration: 3600,
-  hasPreview: false,
-  loFormat: 'Self Paced',
-  isExternal: false,
-  completionDateSameAsApprovalDate: false,
-  dateCreated: '2024-01-01T00:00:00Z',
-  isSubLoOrderEnforced: false,
-  subLOs: [],
-  sections: [],
-  prerequisiteLOs: [],
-  prequisiteConstraints: [],
-  ...overrides,
-} as any);
+const createMockTraining = (overrides: any = {}): PrimeLearningObject =>
+  ({
+    id: 'training1',
+    loType: 'course',
+    localizedMetadata: [
+      {
+        locale: 'en-US',
+        name: 'Test Course',
+        description: 'Test Description',
+        overview: 'Test Overview',
+        richTextOverview: '<p>Test Rich Overview</p>',
+      },
+    ],
+    enrollment: null,
+    instances: [
+      createMockInstance('instance1', 'Instance 1'),
+      createMockInstance('instance2', 'Instance 2'),
+    ],
+    duration: 3600,
+    hasPreview: false,
+    loFormat: 'Self Paced',
+    isExternal: false,
+    completionDateSameAsApprovalDate: false,
+    dateCreated: '2024-01-01T00:00:00Z',
+    isSubLoOrderEnforced: false,
+    subLOs: [],
+    sections: [],
+    prerequisiteLOs: [],
+    prequisiteConstraints: [],
+    ...overrides,
+  }) as any;
 
 const defaultProps = {
   training: createMockTraining(),
@@ -173,7 +176,7 @@ const defaultProps = {
 
 const renderComponent = (props: any = {}) => {
   const finalProps = { ...defaultProps, ...props };
-  
+
   return render(
     <SpectrumProvider theme={defaultTheme}>
       <IntlProvider locale="en" messages={{}}>
@@ -227,19 +230,19 @@ describe('PrimeCourseItemContainer', () => {
     it('should expand when collapse button is clicked', () => {
       const { container } = renderComponent();
       const button = container.querySelector('button[data-automationid="Test Course-collapse"]');
-      
+
       fireEvent.click(button!);
-      
+
       expect(screen.getByTestId('course-overview')).toBeTruthy();
     });
 
     it('should collapse when clicked again', () => {
       const { container } = renderComponent();
       const button = container.querySelector('button[data-automationid="Test Course-collapse"]');
-      
+
       fireEvent.click(button!);
       expect(screen.getByTestId('course-overview')).toBeTruthy();
-      
+
       fireEvent.click(button!);
       expect(screen.queryByTestId('course-overview')).toBeFalsy();
     });
@@ -249,9 +252,9 @@ describe('PrimeCourseItemContainer', () => {
       const courseInstanceMapping = {
         [training.id]: { instanceId: 'instance1', instanceName: 'Instance 1' },
       };
-      
+
       renderComponent({ training, courseInstanceMapping });
-      
+
       expect(screen.getByTestId('course-overview')).toBeTruthy();
     });
   });
@@ -259,14 +262,14 @@ describe('PrimeCourseItemContainer', () => {
   describe('Flex LP Functionality', () => {
     it('should render instance dropdown for flex LP', () => {
       const { container } = renderComponent({ isParentFlexLP: true });
-      
+
       const dropdown = container.querySelector('[data-automationid="Test Course-instance-label"]');
       expect(dropdown).toBeTruthy();
     });
 
     it('should not render instance dropdown for non-flex LP', () => {
       const { container } = renderComponent({ isParentFlexLP: false });
-      
+
       const dropdown = container.querySelector('[data-automationid="Test Course-instance-label"]');
       expect(dropdown).toBeFalsy();
     });
@@ -286,12 +289,12 @@ describe('PrimeCourseItemContainer', () => {
       const courseInstanceMapping = {
         training1: { instanceId: 'instance1', instanceName: 'Instance 1' },
       };
-      
-      const { container } = renderComponent({ 
+
+      const { container } = renderComponent({
         isParentFlexLP: true,
         courseInstanceMapping,
       });
-      
+
       const separators = container.querySelectorAll('hr');
       expect(separators.length).toBe(0);
     });
@@ -301,7 +304,7 @@ describe('PrimeCourseItemContainer', () => {
     it('should handle unenrolled state', () => {
       const training = createMockTraining({ enrollment: null });
       renderComponent({ training });
-      
+
       expect(screen.getByTestId('training-header')).toBeTruthy();
     });
 
@@ -313,7 +316,7 @@ describe('PrimeCourseItemContainer', () => {
           progressPercent: 50,
         },
       });
-      
+
       renderComponent({ training });
       expect(screen.getByTestId('training-header')).toBeTruthy();
     });
@@ -326,7 +329,7 @@ describe('PrimeCourseItemContainer', () => {
           progressPercent: 100,
         },
       });
-      
+
       renderComponent({ training });
       expect(screen.getByTestId('training-header')).toBeTruthy();
     });
@@ -340,16 +343,16 @@ describe('PrimeCourseItemContainer', () => {
           progressPercent: 0,
         },
       });
-      
+
       const setSelectedInstanceInfo = jest.fn();
-      
-      const { container } = renderComponent({ 
+
+      const { container } = renderComponent({
         training,
         isParentFlexLP: false,
         isParentLOEnrolled: false,
         setSelectedInstanceInfo,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -362,7 +365,7 @@ describe('PrimeCourseItemContainer', () => {
           progressPercent: 100,
         },
       });
-      
+
       const { container } = renderComponent({ training, isParentFlexLP: false });
       expect(container).toBeTruthy();
     });
@@ -372,17 +375,17 @@ describe('PrimeCourseItemContainer', () => {
     it('should call setSelectedInstanceInfo when instance is selected', async () => {
       const setSelectedInstanceInfo = jest.fn();
       const training = createMockTraining();
-      
-      const { container } = renderComponent({ 
+
+      const { container } = renderComponent({
         training,
         isParentFlexLP: true,
         setSelectedInstanceInfo,
       });
-      
+
       const picker = container.querySelector('[role="button"]');
       if (picker) {
         fireEvent.click(picker);
-        
+
         await waitFor(() => {
           const option = screen.queryByText('Instance 2');
           if (option) {
@@ -399,7 +402,7 @@ describe('PrimeCourseItemContainer', () => {
           { ...createMockInstance('instance2', 'Retired Instance'), state: 'RETIRED' },
         ],
       });
-      
+
       const { container } = renderComponent({ training, isParentFlexLP: true });
       expect(container).toBeTruthy();
     });
@@ -408,14 +411,14 @@ describe('PrimeCourseItemContainer', () => {
       const training = createMockTraining({
         instances: [
           createMockInstance('instance1', 'Active Instance'),
-          { 
-            ...createMockInstance('instance2', 'Retired Instance'), 
+          {
+            ...createMockInstance('instance2', 'Retired Instance'),
             state: 'RETIRED',
             enrollment: { state: 'ENROLLED' } as any,
           },
         ],
       });
-      
+
       renderComponent({ training, isParentFlexLP: true });
       // Component should handle this case
       expect(screen.getByTestId('training-header')).toBeTruthy();
@@ -426,24 +429,24 @@ describe('PrimeCourseItemContainer', () => {
     it('should pass launch handler to header', () => {
       const launchPlayerHandler = jest.fn();
       renderComponent({ launchPlayerHandler });
-      
+
       expect(screen.getByTestId('training-header')).toBeTruthy();
     });
 
     it('should pass training data to header', () => {
       const training = createMockTraining();
       renderComponent({ training });
-      
+
       expect(screen.getByText('Test Course')).toBeTruthy();
     });
 
     it('should pass notes to course overview when expanded', () => {
       const notes = [{ id: 'note1', text: 'Test note' }] as any;
       const { container } = renderComponent({ notes });
-      
+
       const button = container.querySelector('button[data-automationid="Test Course-collapse"]');
       fireEvent.click(button!);
-      
+
       expect(screen.getByTestId('course-overview')).toBeTruthy();
     });
 
@@ -452,7 +455,7 @@ describe('PrimeCourseItemContainer', () => {
         parentHasEnforcedPrerequisites: true,
         parentHasSubLoOrderEnforced: true,
       });
-      
+
       expect(screen.getByTestId('training-header')).toBeTruthy();
     });
 
@@ -461,7 +464,7 @@ describe('PrimeCourseItemContainer', () => {
         isParentFlexLP: true,
         flexLPTraining: true,
       });
-      
+
       expect(screen.getByTestId('training-header')).toBeTruthy();
     });
   });
@@ -484,7 +487,7 @@ describe('PrimeCourseItemContainer', () => {
         isPreviewEnabled: true,
         isRootLoPreviewEnabled: true,
       });
-      
+
       expect(screen.getByTestId('training-header')).toBeTruthy();
     });
   });
@@ -499,7 +502,7 @@ describe('PrimeCourseItemContainer', () => {
           },
         ],
       });
-      
+
       const { container } = renderComponent({ training });
       expect(container.textContent).toContain('alm.training.module');
     });
@@ -516,7 +519,7 @@ describe('PrimeCourseItemContainer', () => {
           },
         ],
       });
-      
+
       const { container } = renderComponent({ training });
       expect(container.textContent).toContain('alm.training.modules');
     });
@@ -526,40 +529,40 @@ describe('PrimeCourseItemContainer', () => {
     it('should handle hiding based on selection', () => {
       const training = createMockTraining({ id: 'training1' });
       const courseInstanceMapping = { training2: 'instance2' };
-      
-      const { container } = renderComponent({ 
+
+      const { container } = renderComponent({
         training,
         isParentFlexLP: true,
         showUnselectedLOs: true,
         courseInstanceMapping,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
     it('should handle showing based on selection', () => {
       const training = createMockTraining({ id: 'training1' });
       const courseInstanceMapping = { training1: 'instance1' };
-      
-      const { container } = renderComponent({ 
+
+      const { container } = renderComponent({
         training,
         isParentFlexLP: true,
         showUnselectedLOs: true,
         courseInstanceMapping,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
     it('should always show when not flex LP', () => {
       const training = createMockTraining({ id: 'training1' });
-      
-      renderComponent({ 
+
+      renderComponent({
         training,
         isParentFlexLP: false,
         showUnselectedLOs: true,
       });
-      
+
       expect(screen.getByTestId('training-header')).toBeTruthy();
     });
   });
@@ -619,7 +622,7 @@ describe('PrimeCourseItemContainer', () => {
       const courseInstanceMapping = {
         training1: { instanceId: 'instance2', instanceName: 'Instance 2' },
       };
-      
+
       renderComponent({ training, courseInstanceMapping });
       expect(screen.getByTestId('training-header')).toBeTruthy();
     });
@@ -633,7 +636,7 @@ describe('PrimeCourseItemContainer', () => {
     it('should use course instance map', () => {
       const training = createMockTraining({ id: 'training1' });
       const courseInstanceMap = { training1: 'instance1' };
-      
+
       renderComponent({ training, courseInstanceMap });
       expect(screen.getByTestId('training-header')).toBeTruthy();
     });
@@ -651,7 +654,7 @@ describe('PrimeCourseItemContainer', () => {
     });
 
     it('should pass both LP and certification flags', () => {
-      renderComponent({ 
+      renderComponent({
         isPartOfLP: true,
         isPartOfCertification: true,
       });
@@ -717,26 +720,26 @@ describe('PrimeCourseItemContainer', () => {
       const deleteNote = jest.fn();
       const downloadNotes = jest.fn();
       const sendNotesOnMail = jest.fn();
-      
-      renderComponent({ 
+
+      renderComponent({
         updateNote,
         deleteNote,
         downloadNotes,
         sendNotesOnMail,
       });
-      
+
       expect(screen.getByTestId('training-header')).toBeTruthy();
     });
 
     it('should pass player state handlers', () => {
       const updatePlayerLoState = jest.fn();
       const setEnrollViaModuleClick = jest.fn();
-      
-      renderComponent({ 
+
+      renderComponent({
         updatePlayerLoState,
         setEnrollViaModuleClick,
       });
-      
+
       expect(screen.getByTestId('training-header')).toBeTruthy();
     });
   });
@@ -745,14 +748,14 @@ describe('PrimeCourseItemContainer', () => {
     it('should handle instance selection validation', () => {
       const training = createMockTraining();
       const setSelectedInstanceInfo = jest.fn();
-      
-      renderComponent({ 
+
+      renderComponent({
         training,
         isParentFlexLP: true,
         isFlexLPValidationEnabled: true,
         setSelectedInstanceInfo,
       });
-      
+
       expect(screen.getByTestId('training-header')).toBeTruthy();
     });
 
@@ -765,13 +768,13 @@ describe('PrimeCourseItemContainer', () => {
           },
         ],
       });
-      
-      renderComponent({ 
+
+      renderComponent({
         training,
         isParentFlexLP: true,
         isFlexLPValidationEnabled: true,
       });
-      
+
       expect(screen.getByTestId('training-header')).toBeTruthy();
     });
 
@@ -784,13 +787,13 @@ describe('PrimeCourseItemContainer', () => {
           },
         ],
       });
-      
-      renderComponent({ 
+
+      renderComponent({
         training,
         isParentFlexLP: true,
         isFlexLPValidationEnabled: true,
       });
-      
+
       expect(screen.getByTestId('training-header')).toBeTruthy();
     });
 
@@ -808,13 +811,13 @@ describe('PrimeCourseItemContainer', () => {
           },
         ],
       });
-      
-      const { container } = renderComponent({ 
+
+      const { container } = renderComponent({
         training,
         isParentFlexLP: false,
         isParentLOEnrolled: false,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -826,19 +829,19 @@ describe('PrimeCourseItemContainer', () => {
           loInstance: { id: 'instance1' },
         },
       });
-      
+
       const courseInstanceMapping = {
         training1: { instanceId: 'instance2', instanceName: 'Instance 2' },
       };
-      
-      const { container } = renderComponent({ 
+
+      const { container } = renderComponent({
         training,
         isParentFlexLP: true,
         isParentLOEnrolled: false,
         isFlexLPValidationEnabled: true,
         courseInstanceMapping,
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
@@ -852,18 +855,18 @@ describe('PrimeCourseItemContainer', () => {
           loInstance: { id: 'instance1' },
         },
       });
-      
+
       const courseInstanceMapping = {
         training1: { instanceId: 'instance2', instanceName: 'Instance 2' },
       };
-      
-      const { container } = renderComponent({ 
+
+      const { container } = renderComponent({
         training,
         isParentFlexLP: true,
         isParentLOEnrolled: false,
         courseInstanceMapping,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -875,24 +878,24 @@ describe('PrimeCourseItemContainer', () => {
           loInstance: { id: 'instance1' },
         },
       });
-      
-      const { container } = renderComponent({ 
+
+      const { container } = renderComponent({
         training,
         isParentFlexLP: false,
         isParentLOEnrolled: false,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
     it('should show instance placeholder when no selection', () => {
       const training = createMockTraining();
-      
-      renderComponent({ 
+
+      renderComponent({
         training,
         isParentFlexLP: true,
       });
-      
+
       expect(screen.getByTestId('training-header')).toBeTruthy();
     });
   });
@@ -906,13 +909,13 @@ describe('PrimeCourseItemContainer', () => {
           loInstance: { id: 'instance1' },
         },
       });
-      
-      const { container } = renderComponent({ 
+
+      const { container } = renderComponent({
         training,
         isParentFlexLP: false,
         isParentLOEnrolled: false,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
@@ -923,12 +926,12 @@ describe('PrimeCourseItemContainer', () => {
           loInstance: { id: 'instance1' },
         },
       });
-      
-      renderComponent({ 
+
+      renderComponent({
         training,
         isParentFlexLP: true,
       });
-      
+
       expect(screen.getByTestId('training-header')).toBeTruthy();
     });
 
@@ -937,17 +940,17 @@ describe('PrimeCourseItemContainer', () => {
         id: 'training1',
         enrollment: null,
       });
-      
+
       const courseInstanceMapping = {
         training1: { instanceId: 'instance2', instanceName: 'Instance 2' },
       };
-      
-      renderComponent({ 
+
+      renderComponent({
         training,
         isParentFlexLP: true,
         courseInstanceMapping,
       });
-      
+
       expect(screen.getByTestId('training-header')).toBeTruthy();
     });
 
@@ -959,18 +962,18 @@ describe('PrimeCourseItemContainer', () => {
           loInstance: { id: 'instance1' },
         },
       });
-      
+
       const courseInstanceMapping = {
         training1: { instanceId: 'instance2', instanceName: 'Instance 2' },
       };
-      
-      renderComponent({ 
+
+      renderComponent({
         training,
         isParentFlexLP: true,
         isParentLOEnrolled: false,
         courseInstanceMapping,
       });
-      
+
       expect(screen.getByTestId('training-header')).toBeTruthy();
     });
   });
@@ -978,12 +981,12 @@ describe('PrimeCourseItemContainer', () => {
   describe('Collapsible Container Rendering', () => {
     it('should not show collapsible when flex LP without instance selection', () => {
       const training = createMockTraining();
-      
-      const { container } = renderComponent({ 
+
+      const { container } = renderComponent({
         training,
         isParentFlexLP: true,
       });
-      
+
       const collapseButton = container.querySelector('[data-automationid="Test Course-collapse"]');
       // Button might not exist or be rendered differently
       expect(container).toBeTruthy();
@@ -994,25 +997,25 @@ describe('PrimeCourseItemContainer', () => {
       const courseInstanceMapping = {
         training1: { instanceId: 'instance1', instanceName: 'Instance 1' },
       };
-      
-      const { container } = renderComponent({ 
+
+      const { container } = renderComponent({
         training,
         isParentFlexLP: true,
         courseInstanceMapping,
       });
-      
+
       const collapseButton = container.querySelector('[data-automationid="Test Course-collapse"]');
       expect(collapseButton).toBeTruthy();
     });
 
     it('should show collapsible for non-flex LP', () => {
       const training = createMockTraining();
-      
-      const { container } = renderComponent({ 
+
+      const { container } = renderComponent({
         training,
         isParentFlexLP: false,
       });
-      
+
       const collapseButton = container.querySelector('[data-automationid="Test Course-collapse"]');
       expect(collapseButton).toBeTruthy();
     });
@@ -1031,7 +1034,7 @@ describe('PrimeCourseItemContainer', () => {
           },
         ],
       });
-      
+
       renderComponent({ training });
       expect(screen.getByTestId('training-header')).toBeTruthy();
     });
@@ -1045,7 +1048,7 @@ describe('PrimeCourseItemContainer', () => {
           },
         ],
       });
-      
+
       const { container } = renderComponent({ training });
       expect(container).toBeTruthy();
     });
@@ -1061,24 +1064,24 @@ describe('PrimeCourseItemContainer', () => {
           progressPercent: 100,
         },
       });
-      
-      const { container } = renderComponent({ 
+
+      const { container } = renderComponent({
         training,
         isParentFlexLP: false,
       });
-      
+
       expect(container).toBeTruthy();
     });
 
     it('should disable interactions when training is locked', () => {
       const training = createMockTraining();
-      
-      renderComponent({ 
+
+      renderComponent({
         training,
         isParentFlexLP: true,
         isTrainingLocked: true,
       });
-      
+
       expect(screen.getByTestId('training-header')).toBeTruthy();
     });
   });
@@ -1094,7 +1097,7 @@ describe('PrimeCourseItemContainer', () => {
           },
         ],
       });
-      
+
       renderComponent({ training });
       expect(screen.getByText('English Course')).toBeTruthy();
     });
@@ -1114,7 +1117,7 @@ describe('PrimeCourseItemContainer', () => {
           },
         ],
       });
-      
+
       renderComponent({ training });
       expect(screen.getByTestId('training-header')).toBeTruthy();
     });
@@ -1126,11 +1129,11 @@ describe('PrimeCourseItemContainer', () => {
         openDiscussion: jest.fn(),
         closeDiscussion: jest.fn(),
       };
-      
+
       const { container } = renderComponent({ discussionUtils });
       const button = container.querySelector('button[data-automationid="Test Course-collapse"]');
       fireEvent.click(button!);
-      
+
       expect(screen.getByTestId('course-overview')).toBeTruthy();
     });
   });
@@ -1140,7 +1143,7 @@ describe('PrimeCourseItemContainer', () => {
       const { container } = renderComponent({ childLpId: 'child-lp-123' });
       const button = container.querySelector('button[data-automationid="Test Course-collapse"]');
       fireEvent.click(button!);
-      
+
       expect(screen.getByTestId('course-overview')).toBeTruthy();
     });
 
@@ -1148,7 +1151,7 @@ describe('PrimeCourseItemContainer', () => {
       const { container } = renderComponent({ childLpId: '' });
       const button = container.querySelector('button[data-automationid="Test Course-collapse"]');
       fireEvent.click(button!);
-      
+
       expect(screen.getByTestId('course-overview')).toBeTruthy();
     });
   });
@@ -1161,49 +1164,49 @@ describe('PrimeCourseItemContainer', () => {
           loInstance: { id: 'instance1' },
         },
       });
-      
+
       const { container } = renderComponent({ training });
       const button = container.querySelector('button[data-automationid="Test Course-collapse"]');
       fireEvent.click(button!);
-      
+
       expect(screen.getByTestId('course-overview')).toBeTruthy();
     });
 
     it('should hide notes when not enrolled', () => {
       const training = createMockTraining({ enrollment: null });
-      
+
       const { container } = renderComponent({ training });
       const button = container.querySelector('button[data-automationid="Test Course-collapse"]');
       fireEvent.click(button!);
-      
+
       expect(screen.getByTestId('course-overview')).toBeTruthy();
     });
 
     it('should handle last playing resource ID', () => {
-      const { container } = renderComponent({ 
+      const { container } = renderComponent({
         lastPlayingLoResourceId: 'resource123',
       });
-      
+
       const button = container.querySelector('button[data-automationid="Test Course-collapse"]');
       fireEvent.click(button!);
-      
+
       expect(screen.getByTestId('course-overview')).toBeTruthy();
     });
 
     it('should handle time between attempt enabled', () => {
-      renderComponent({ 
+      renderComponent({
         timeBetweenAttemptEnabled: true,
         setTimeBetweenAttemptEnabled: jest.fn(),
       });
-      
+
       expect(screen.getByTestId('training-header')).toBeTruthy();
     });
 
     it('should render with all props', () => {
       const training = createMockTraining();
       const notes = [{ id: 'note1', text: 'Test note' }] as any;
-      
-      renderComponent({ 
+
+      renderComponent({
         training,
         isPartOfLP: true,
         isPartOfCertification: true,
@@ -1220,21 +1223,23 @@ describe('PrimeCourseItemContainer', () => {
         isRootLoCompleted: true,
         isPartOfFirstChildTraining: true,
       });
-      
+
       expect(screen.getByTestId('training-header')).toBeTruthy();
     });
 
     it('should handle training with rich text overview', () => {
       const training = createMockTraining({
-        localizedMetadata: [{
-          locale: 'en-US',
-          name: 'Test Course',
-          description: 'Description',
-          overview: 'Overview',
-          richTextOverview: '<p><strong>Rich</strong> overview</p>',
-        }],
+        localizedMetadata: [
+          {
+            locale: 'en-US',
+            name: 'Test Course',
+            description: 'Description',
+            overview: 'Overview',
+            richTextOverview: '<p><strong>Rich</strong> overview</p>',
+          },
+        ],
       });
-      
+
       renderComponent({ training });
       expect(screen.getByTestId('training-header')).toBeTruthy();
     });
@@ -1247,19 +1252,21 @@ describe('PrimeCourseItemContainer', () => {
           { ...createMockInstance('instance3', 'Retired'), state: 'RETIRED' },
         ],
       });
-      
+
       renderComponent({ training, isParentFlexLP: true });
       expect(screen.getByTestId('training-header')).toBeTruthy();
     });
 
     it('should handle training instance with no loResources', () => {
       const training = createMockTraining({
-        instances: [{
-          ...createMockInstance('instance1', 'Instance 1'),
-          loResources: undefined,
-        }],
+        instances: [
+          {
+            ...createMockInstance('instance1', 'Instance 1'),
+            loResources: undefined,
+          },
+        ],
       });
-      
+
       renderComponent({ training });
       expect(screen.getByTestId('training-header')).toBeTruthy();
     });
@@ -1267,7 +1274,7 @@ describe('PrimeCourseItemContainer', () => {
     it('should handle selected instance from courseInstanceMap', () => {
       const training = createMockTraining({ id: 'training1' });
       const courseInstanceMap = { training1: 'instance2' };
-      
+
       renderComponent({ training, courseInstanceMap, isParentFlexLP: true });
       expect(screen.getByTestId('training-header')).toBeTruthy();
     });
@@ -1279,25 +1286,25 @@ describe('PrimeCourseItemContainer', () => {
           loInstance: { id: 'instance1' },
         },
       });
-      
-      renderComponent({ 
+
+      renderComponent({
         training,
         isParentFlexLP: true,
         isParentLOEnrolled: false,
       });
-      
+
       expect(screen.getByTestId('training-header')).toBeTruthy();
     });
 
     it('should render when part of LP without parent enrollment', () => {
       const training = createMockTraining();
-      
-      renderComponent({ 
+
+      renderComponent({
         training,
         isPartOfLP: true,
         isParentLOEnrolled: false,
       });
-      
+
       expect(screen.getByTestId('training-header')).toBeTruthy();
     });
 
@@ -1309,22 +1316,21 @@ describe('PrimeCourseItemContainer', () => {
           progressPercent: 0,
         },
       });
-      
+
       renderComponent({ training });
       expect(screen.getByTestId('training-header')).toBeTruthy();
     });
 
     it('should handle disabled state for locked training', () => {
       const training = createMockTraining();
-      
-      const { container } = renderComponent({ 
+
+      const { container } = renderComponent({
         training,
         isParentFlexLP: true,
         isTrainingLocked: true,
       });
-      
+
       expect(container).toBeTruthy();
     });
   });
 });
-

@@ -377,7 +377,6 @@ describe('ALMBackButton', () => {
     });
   });
 
-
   describe('Integration', () => {
     it('should work with SpectrumProvider', () => {
       const { container } = renderWithProviders(<ALMBackButton />);

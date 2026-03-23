@@ -30,7 +30,9 @@ jest.mock('@almLib/utils/widgets/base/EventHandlingBase', () => ({
   GetMyLearningPageLink: jest.fn(() => '/mylearning'),
   GetSkillsPageLink: jest.fn(() => '/skills'),
   SendLinkEvent: jest.fn(),
-  GetVirtualCoachPageLink: jest.fn(() => '/catalog?virtualCoachSelected=true&selectedSortOption=-date'),
+  GetVirtualCoachPageLink: jest.fn(
+    () => '/catalog?virtualCoachSelected=true&selectedSortOption=-date'
+  ),
 }));
 
 jest.mock('@almLib/utils/global', () => ({
@@ -151,8 +153,14 @@ import { PrimeLearningObject, PrimeLearningObjectInstance } from '@models/PrimeM
 import { RestAdapter } from '@almLib/utils/restAdapter';
 
 // Get the mocked functions to properly set them up
-const { getALMConfig, getWidgetConfig, getWindowObject, getALMAccount, getALMObject, getALMUser } =
-  require('@almLib/utils/global');
+const {
+  getALMConfig,
+  getWidgetConfig,
+  getWindowObject,
+  getALMAccount,
+  getALMObject,
+  getALMUser,
+} = require('@almLib/utils/global');
 const { GetPrimeObj } = require('@almLib/utils/widgets/windowWrapper');
 const { GetTranslation, GetTranslationReplaced } = require('@almLib/utils/translationService');
 
@@ -319,7 +327,11 @@ describe('utils/widgets/utils.ts', () => {
       it('should handle exact division', () => {
         const arr = [1, 2, 3, 4, 5, 6];
         const chunks = SpliceArrayIntoChunks(arr, 2);
-        expect(chunks).toEqual([[1, 2], [3, 4], [5, 6]]);
+        expect(chunks).toEqual([
+          [1, 2],
+          [3, 4],
+          [5, 6],
+        ]);
       });
 
       it('should handle empty array', () => {
@@ -1330,7 +1342,6 @@ describe('utils/widgets/utils.ts', () => {
     });
   });
 
-
   describe('Pagination Utilities', () => {
     describe('calculatePaginationState', () => {
       it('should calculate pagination with cursor', () => {
@@ -1398,16 +1409,7 @@ describe('utils/widgets/utils.ts', () => {
       });
 
       it('should not mark fetched all for selected lo ids', () => {
-        const result = calculatePaginationState(
-          '',
-          true,
-          10,
-          10,
-          undefined,
-          null,
-          null,
-          undefined
-        );
+        const result = calculatePaginationState('', true, 10, 10, undefined, null, null, undefined);
 
         expect(result.fetchedAll).toBe(false);
       });

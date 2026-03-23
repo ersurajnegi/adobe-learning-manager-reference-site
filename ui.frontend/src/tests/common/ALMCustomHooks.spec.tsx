@@ -1,6 +1,6 @@
 /**
  * Unit Tests for ALMCustomHooks
- * 
+ *
  * NOTE: This is a large, complex class (895 lines) with extensive dependencies.
  * This test suite focuses on a lean, pragmatic approach covering critical paths.
  * Integration/E2E tests are recommended for comprehensive coverage of complex flows.
@@ -35,24 +35,24 @@ jest.mock('../../store/APIStore', () => ({
 jest.mock('../../almLib/utils/global', () => ({
   getALMConfig: () => mockGetALMConfig(),
   getALMUser: () => mockGetALMUser(),
-  getALMAttribute: (attr) => mockGetALMAttribute(attr),
+  getALMAttribute: attr => mockGetALMAttribute(attr),
   setALMAttribute: (key, value) => mockSetALMAttribute(key, value),
   getQueryParamsFromUrl: () => mockGetQueryParamsFromUrl(),
-  getSkuId: (id) => mockGetSkuId(id),
+  getSkuId: id => mockGetSkuId(id),
   sendEvent: (...args) => mockSendEvent(...args),
   isAccAltCompletionEnabled: jest.fn(() => false),
 }));
 
 jest.mock('../../almLib/utils/jsonAPIAdapter', () => ({
-  JsonApiParse: (response) => mockJsonApiParse(response),
+  JsonApiParse: response => mockJsonApiParse(response),
 }));
 
 jest.mock('../../almLib/utils/restAdapter', () => ({
   RestAdapter: {
-    get: (params) => mockRestAdapterGet(params),
-    post: (params) => mockRestAdapterPost(params),
-    delete: (params) => mockRestAdapterDelete(params),
-    ajax: (params) => mockRestAdapterAjax(params),
+    get: params => mockRestAdapterGet(params),
+    post: params => mockRestAdapterPost(params),
+    delete: params => mockRestAdapterDelete(params),
+    ajax: params => mockRestAdapterAjax(params),
   },
 }));
 
@@ -65,7 +65,7 @@ jest.mock('../../almLib/utils/catalog', () => ({
   getLocalesForSearch: jest.fn(() => 'en-US'),
   getOrUpdateCatalogFilters: jest.fn(() => Promise.resolve([])),
   getParamsForCatalogApi: jest.fn(() => Promise.resolve({})),
-  getSettledValue: jest.fn((result) => result.status === 'fulfilled' ? result.value : null),
+  getSettledValue: jest.fn(result => (result.status === 'fulfilled' ? result.value : null)),
   getSnippetTypes: jest.fn(() => 'course'),
   isAttributeEnabled: jest.fn(() => true),
   isMyLearningPage: jest.fn(() => false),
@@ -87,7 +87,7 @@ jest.mock('../../almLib/utils/filters', () => ({
     levels: { list: [] },
     announcedGroups: { list: [] },
   })),
-  updateFilterList: jest.fn((list) => list),
+  updateFilterList: jest.fn(list => list),
 }));
 
 jest.mock('../../almLib/utils/price', () => ({
@@ -95,7 +95,7 @@ jest.mock('../../almLib/utils/price', () => ({
 }));
 
 jest.mock('../../almLib/utils/translationService', () => ({
-  GetTranslation: jest.fn((key) => key),
+  GetTranslation: jest.fn(key => key),
 }));
 
 jest.mock('../../almLib/common/APIService', () => ({
@@ -160,7 +160,7 @@ describe('ALMCustomHooks', () => {
     it('should fetch training by ID', async () => {
       const trainingId = 'course:123';
       const params = { include: 'instances' };
-      
+
       mockJsonApiParse.mockReturnValue({
         learningObject: { id: trainingId, name: 'Test Course' },
       });
@@ -194,7 +194,8 @@ describe('ALMCustomHooks', () => {
       expect(mockRestAdapterGet).toHaveBeenCalledWith(
         expect.objectContaining({
           params: expect.objectContaining({
-            'enforcedFields[learningObjectInstanceEnrollment]': expect.stringContaining('previousState'),
+            'enforcedFields[learningObjectInstanceEnrollment]':
+              expect.stringContaining('previousState'),
           }),
         })
       );
@@ -202,7 +203,7 @@ describe('ALMCustomHooks', () => {
 
     it('should handle API errors gracefully', async () => {
       mockRestAdapterGet.mockRejectedValue({ status: 400 });
-      
+
       // Mock window.postMessage
       window.postMessage = jest.fn();
 
@@ -232,7 +233,10 @@ describe('ALMCustomHooks', () => {
       const mockSummary = { enrollmentCount: 10 };
       mockJsonApiParse.mockReturnValue(mockSummary);
 
-      const result = await ALMCustomHooksInstance.getTrainingInstanceSummary('course:123', 'inst456');
+      const result = await ALMCustomHooksInstance.getTrainingInstanceSummary(
+        'course:123',
+        'inst456'
+      );
 
       expect(result).toEqual(mockSummary);
     });
@@ -588,4 +592,3 @@ describe('ALMCustomHooks', () => {
     });
   });
 });
-

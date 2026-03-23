@@ -411,5 +411,4 @@ describe('PrimeInstanceCard', () => {
       expect(formatElement?.textContent).toContain('Course');
     });
   });
-
 });

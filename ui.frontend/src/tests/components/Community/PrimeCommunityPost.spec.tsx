@@ -1178,7 +1178,6 @@ describe('PrimeCommunityPost', () => {
   });
 
   describe('Error Handling', () => {
-
     it('should handle missing post.myVoteStatus', () => {
       const postWithoutVoteStatus = { ...mockPost };
       delete (postWithoutVoteStatus as any).myVoteStatus;

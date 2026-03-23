@@ -428,5 +428,4 @@ describe('ALMImage', () => {
       expect(image.src).toBe(newSrc);
     });
   });
-
 });

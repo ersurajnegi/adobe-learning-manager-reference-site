@@ -187,6 +187,12 @@ governing permissions and limitations under the License.
   margin-left: 10px;
 }
 
+.clearSearch.withQuery {
+  svg {
+    width: 10px;
+    height: 10px;
+  }
+}
 @media screen and (max-width: 1024px) {
   .pageContainer {
     max-width: var(--prime-container-max-width-tablet);

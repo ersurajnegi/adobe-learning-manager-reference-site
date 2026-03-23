@@ -411,6 +411,24 @@ const PrimeCatalogContainer = (props: any) => {
     );
   };
 
+  const canShowClearButton = formalResultsCount !== undefined && !almConfig.hideSearchClearButton;
+  const clearButtonPlacement = canShowClearButton
+    ? socialLearningResultsCount > 0 && !hideSocialLearningResults
+      ? 'withSocial'
+      : 'withQuery'
+    : null;
+
+  const renderClearSearchButton = () => (
+    <button
+      className={`${styles.clearSearch} ${clearButtonPlacement === 'withQuery' ? styles.withQuery : ''}`}
+      onClick={resetSearch}
+      data-automationid="closeSearch"
+      aria-label={clearButtonTitle}
+    >
+      {CLOSE_SVG()}
+    </button>
+  );
+
   const renderSearchResultsDescription = () => (
     <>
       <div>
@@ -431,16 +449,7 @@ const PrimeCatalogContainer = (props: any) => {
             </span>
           </>
         )}
-        {formalResultsCount !== undefined && !almConfig.hideSearchClearButton && (
-          <button
-            className={styles.clearSearch}
-            onClick={resetSearch}
-            data-automationid="closeSearch"
-            aria-label={clearButtonTitle}
-          >
-            {CLOSE_SVG()}
-          </button>
-        )}
+        {clearButtonPlacement === 'withSocial' && renderClearSearchButton()}
       </div>
       <div>
         {correctedQuery && (
@@ -487,7 +496,10 @@ const PrimeCatalogContainer = (props: any) => {
                   {pageHeader}
 
                   {formalResultsCount !== undefined && searchQuery && (
-                    <span className={styles.queryText}>"{searchQuery}"</span>
+                    <span className={styles.queryText}>
+                      "{searchQuery}"
+                      {clearButtonPlacement === 'withQuery' && renderClearSearchButton()}
+                    </span>
                   )}
                 </Heading>
               </div>

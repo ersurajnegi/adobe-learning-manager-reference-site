@@ -152,6 +152,7 @@ export interface WidgetTrainingFilters {
 export interface WidgetRecommendationFilters {
   sort?: string;
   recommendationType: string;
+  strip?: number;
 }
 
 export interface WidgetRecommendationConfigFilters {

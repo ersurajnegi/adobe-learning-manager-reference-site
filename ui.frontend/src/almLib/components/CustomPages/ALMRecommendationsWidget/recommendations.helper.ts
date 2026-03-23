@@ -12,7 +12,14 @@ governing permissions and limitations under the License.
 
 import { PrimeRecommendationCriteriaStrip } from '../../../models';
 import { GetTranslation, GetTranslationsReplaced } from '../../../utils/translationService';
-import { Attributes, WIDGET_REF_TO_TYPE } from '../../../utils/widgets/common';
+import {
+  Attributes,
+  WIDGET_REF_TO_TYPE,
+  WidgetType,
+  WidgetTypeNew,
+  AOI_VIEW_TYPE_INDIVIDUAL,
+} from '../../../utils/widgets/common';
+import { BASE_AOI_STRIP_COUNT } from '../../../utils/widgets/utils';
 
 export const STRIP_TYPES = {
   PRODUCT_STRIP: 'PRODUCT_STRIP',
@@ -155,3 +162,39 @@ export const makeStripsConfig = (
     }
   });
 };
+
+/**
+ * Checks if a widget is an AOI recommendation widget
+ */
+export const isAoiRecoWidget = (widget: any): boolean =>
+  widget.widgetRef === WidgetType.AOI_RECO || widget.type === WidgetTypeNew.AOI_RECO;
+
+/**
+ * Creates a child AOI strip widget config for rendering by ALMCoursePathWidget
+ */
+export const createAoiStripWidget = (
+  parentWidget: any,
+  stripNum: number,
+  view: string
+) => ({
+  widgetRef: WidgetType.AOI_RECO,
+  type: WidgetTypeNew.AOI_RECO,
+  id: `${parentWidget.id}-aoi-strip-${stripNum}`,
+  attributes: {
+    ...parentWidget.attributes,
+    view,
+    stripNum,
+  },
+});
+
+/**
+ * Creates the initial set of individual AOI strip widgets
+ */
+export const createInitialAoiStrips = (parentWidget: any): any[] => {
+  const strips: any[] = [];
+  for (let i = 1; i <= BASE_AOI_STRIP_COUNT; i++) {
+    strips.push(createAoiStripWidget(parentWidget, i, AOI_VIEW_TYPE_INDIVIDUAL));
+  }
+  return strips;
+};
+

@@ -1,6 +1,6 @@
 /**
  * Unit Tests for useTrainingCard Hook
- * 
+ *
  * Hook handles:
  * - Training card data extraction and formatting
  * - Localized metadata computation
@@ -8,7 +8,7 @@
  * - Card click navigation logic
  * - Job aid enrollment and launch
  * - Multi-instance handling
- * 
+ *
  * Testing Strategy:
  * - Module integrity and exports
  * - Basic hook structure with mocked dependencies
@@ -94,7 +94,7 @@ const mockGetPreferredLocalizedMetadata = jest.fn();
 
 jest.mock('../../../almLib/utils/translationService', () => ({
   getPreferredLocalizedMetadata: (...args: any[]) => mockGetPreferredLocalizedMetadata(...args),
-  GetTranslation: jest.fn((key) => key),
+  GetTranslation: jest.fn(key => key),
 }));
 
 jest.mock('../../../almLib/utils/global', () => ({
@@ -170,7 +170,7 @@ describe('useTrainingCard', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    
+
     // Ensure getPreferredLocalizedMetadata returns valid data
     mockGetPreferredLocalizedMetadata.mockReturnValue({
       name: 'Test Training',
@@ -178,7 +178,7 @@ describe('useTrainingCard', () => {
       overview: 'Test Overview',
       richTextOverview: '<p>Test Overview</p>',
     });
-    
+
     // Ensure useCardIcon returns valid data
     mockUseCardIcon.mockReturnValue({
       cardIconUrl: 'https://example.com/icon.png',
@@ -422,4 +422,3 @@ describe('useTrainingCard', () => {
     });
   });
 });
-

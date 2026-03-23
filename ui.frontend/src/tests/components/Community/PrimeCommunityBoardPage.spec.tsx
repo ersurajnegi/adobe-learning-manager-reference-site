@@ -63,17 +63,17 @@ describe('PrimeCommunityBoardPage', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    
+
     mockGetALMConfig.mockReturnValue({
       communityBoardDetailsPath: '/community/board/:boardId',
     });
-    
+
     mockGetPathParams.mockReturnValue({
       boardId: 'board-123',
     });
-    
+
     mockCustomEncode.mockReturnValue('board-123-encoded');
-    
+
     mockUseBoard.mockReturnValue({
       item: mockBoard,
     });
@@ -114,10 +114,7 @@ describe('PrimeCommunityBoardPage', () => {
 
     it('should call getPathParams with communityBoardDetailsPath', () => {
       render(<PrimeCommunityBoardPage />);
-      expect(mockGetPathParams).toHaveBeenCalledWith(
-        '/community/board/:boardId',
-        ['boardId']
-      );
+      expect(mockGetPathParams).toHaveBeenCalledWith('/community/board/:boardId', ['boardId']);
     });
 
     it('should call customEncode with boardId from path params', () => {
@@ -210,7 +207,7 @@ describe('PrimeCommunityBoardPage', () => {
       const mobileBackBanner = screen.getByTestId('mobile-back-banner');
       const mobileScrollTop = screen.getByTestId('mobile-scroll-top');
       const boardContainer = container.querySelector('.primeBoardParent');
-      
+
       expect(mobileBackBanner).toBeTruthy();
       expect(mobileScrollTop).toBeTruthy();
       expect(boardContainer).toBeTruthy();
@@ -227,10 +224,10 @@ describe('PrimeCommunityBoardPage', () => {
         viewsCount: 500,
         userCount: 100,
       };
-      
+
       mockUseBoard.mockReturnValue({ item: fullBoard });
       render(<PrimeCommunityBoardPage />);
-      
+
       expect(screen.getByTestId('community-board')).toBeTruthy();
       expect(screen.getByTestId('board-id').textContent).toBe('board-123');
     });
@@ -240,10 +237,10 @@ describe('PrimeCommunityBoardPage', () => {
         id: 'board-456',
         name: 'Minimal Board',
       };
-      
+
       mockUseBoard.mockReturnValue({ item: minimalBoard });
       render(<PrimeCommunityBoardPage />);
-      
+
       expect(screen.getByTestId('community-board')).toBeTruthy();
       expect(screen.getByTestId('board-id').textContent).toBe('board-456');
       expect(screen.getByTestId('board-name').textContent).toBe('Minimal Board');
@@ -255,13 +252,12 @@ describe('PrimeCommunityBoardPage', () => {
       mockGetALMConfig.mockReturnValue({
         communityBoardDetailsPath: '/app/community/boards/:boardId/details',
       });
-      
+
       render(<PrimeCommunityBoardPage />);
-      
-      expect(mockGetPathParams).toHaveBeenCalledWith(
-        '/app/community/boards/:boardId/details',
-        ['boardId']
-      );
+
+      expect(mockGetPathParams).toHaveBeenCalledWith('/app/community/boards/:boardId/details', [
+        'boardId',
+      ]);
     });
 
     it('should handle boardId with special characters', () => {
@@ -269,9 +265,9 @@ describe('PrimeCommunityBoardPage', () => {
         boardId: 'board-123-test',
       });
       mockCustomEncode.mockReturnValue('board-123-test-encoded');
-      
+
       render(<PrimeCommunityBoardPage />);
-      
+
       expect(mockCustomEncode).toHaveBeenCalledWith('board-123-test');
       expect(mockUseBoard).toHaveBeenCalledWith('board-123-test-encoded');
     });
@@ -281,9 +277,9 @@ describe('PrimeCommunityBoardPage', () => {
         boardId: '12345',
       });
       mockCustomEncode.mockReturnValue('12345-encoded');
-      
+
       render(<PrimeCommunityBoardPage />);
-      
+
       expect(mockCustomEncode).toHaveBeenCalledWith('12345');
       expect(mockUseBoard).toHaveBeenCalledWith('12345-encoded');
     });
@@ -305,26 +301,26 @@ describe('PrimeCommunityBoardPage', () => {
 
     it('should handle missing communityBoardDetailsPath in config', () => {
       mockGetALMConfig.mockReturnValue({});
-      
+
       render(<PrimeCommunityBoardPage />);
-      
+
       expect(mockGetPathParams).toHaveBeenCalledWith(undefined, ['boardId']);
     });
 
     it('should handle getPathParams returning empty object', () => {
       mockGetPathParams.mockReturnValue({});
       mockCustomEncode.mockReturnValue('undefined-encoded');
-      
+
       render(<PrimeCommunityBoardPage />);
-      
+
       expect(mockCustomEncode).toHaveBeenCalledWith(undefined);
     });
 
     it('should handle customEncode returning empty string', () => {
       mockCustomEncode.mockReturnValue('');
-      
+
       render(<PrimeCommunityBoardPage />);
-      
+
       expect(mockUseBoard).toHaveBeenCalledWith('');
     });
   });
@@ -332,12 +328,12 @@ describe('PrimeCommunityBoardPage', () => {
   describe('Component Layout', () => {
     it('should render components in correct order', () => {
       const { container } = render(<PrimeCommunityBoardPage />);
-      
+
       const errorBoundary = screen.getByTestId('error-boundary');
       const mobileBackBanner = screen.getByTestId('mobile-back-banner');
       const mobileScrollTop = screen.getByTestId('mobile-scroll-top');
       const boardParent = container.querySelector('.primeBoardParent');
-      
+
       expect(errorBoundary).toBeTruthy();
       expect(mobileBackBanner).toBeTruthy();
       expect(mobileScrollTop).toBeTruthy();
@@ -348,7 +344,7 @@ describe('PrimeCommunityBoardPage', () => {
       const { container } = render(<PrimeCommunityBoardPage />);
       const boardParent = container.querySelector('.primeBoardParent');
       const board = screen.getByTestId('community-board');
-      
+
       expect(boardParent?.contains(board)).toBe(true);
     });
 
@@ -356,7 +352,7 @@ describe('PrimeCommunityBoardPage', () => {
       const { container } = render(<PrimeCommunityBoardPage />);
       const boardParent = container.querySelector('.primeBoardParent');
       const posts = screen.getByTestId('community-posts');
-      
+
       expect(boardParent?.contains(posts)).toBe(false);
     });
   });
@@ -364,13 +360,13 @@ describe('PrimeCommunityBoardPage', () => {
   describe('Integration', () => {
     it('should complete full initialization and rendering flow', () => {
       render(<PrimeCommunityBoardPage />);
-      
+
       // Verify initialization
       expect(mockGetALMConfig).toHaveBeenCalled();
       expect(mockGetPathParams).toHaveBeenCalled();
       expect(mockCustomEncode).toHaveBeenCalled();
       expect(mockUseBoard).toHaveBeenCalled();
-      
+
       // Verify rendering
       expect(screen.getByTestId('error-boundary')).toBeTruthy();
       expect(screen.getByTestId('mobile-back-banner')).toBeTruthy();
@@ -382,11 +378,11 @@ describe('PrimeCommunityBoardPage', () => {
     it('should handle board loading state (no item)', () => {
       mockUseBoard.mockReturnValue({ item: null });
       render(<PrimeCommunityBoardPage />);
-      
+
       // Mobile components should still render
       expect(screen.getByTestId('mobile-back-banner')).toBeTruthy();
       expect(screen.getByTestId('mobile-scroll-top')).toBeTruthy();
-      
+
       // Board and posts should not render
       expect(screen.queryByTestId('community-board')).toBeNull();
       expect(screen.queryByTestId('community-posts')).toBeNull();
@@ -394,11 +390,11 @@ describe('PrimeCommunityBoardPage', () => {
 
     it('should maintain component state across re-renders', () => {
       const { rerender } = render(<PrimeCommunityBoardPage />);
-      
+
       const initialCallCount = mockGetALMConfig.mock.calls.length;
-      
+
       rerender(<PrimeCommunityBoardPage />);
-      
+
       // Config should only be called once during initial mount
       expect(mockGetALMConfig).toHaveBeenCalledTimes(initialCallCount);
     });
@@ -410,7 +406,7 @@ describe('PrimeCommunityBoardPage', () => {
       const errorBoundary = screen.getByTestId('error-boundary');
       const mobileBackBanner = screen.getByTestId('mobile-back-banner');
       const board = screen.getByTestId('community-board');
-      
+
       expect(errorBoundary.contains(mobileBackBanner)).toBe(true);
       expect(errorBoundary.contains(board)).toBe(true);
     });
@@ -420,7 +416,7 @@ describe('PrimeCommunityBoardPage', () => {
     it('should render both board and posts when item exists', () => {
       mockUseBoard.mockReturnValue({ item: mockBoard });
       render(<PrimeCommunityBoardPage />);
-      
+
       expect(screen.getByTestId('community-board')).toBeTruthy();
       expect(screen.getByTestId('community-posts')).toBeTruthy();
     });
@@ -428,7 +424,7 @@ describe('PrimeCommunityBoardPage', () => {
     it('should not render board or posts when item is falsy', () => {
       mockUseBoard.mockReturnValue({ item: null });
       render(<PrimeCommunityBoardPage />);
-      
+
       expect(screen.queryByTestId('community-board')).toBeNull();
       expect(screen.queryByTestId('community-posts')).toBeNull();
     });
@@ -436,10 +432,9 @@ describe('PrimeCommunityBoardPage', () => {
     it('should handle truthy but incomplete board data', () => {
       mockUseBoard.mockReturnValue({ item: { id: 'board-789' } });
       render(<PrimeCommunityBoardPage />);
-      
+
       expect(screen.getByTestId('community-board')).toBeTruthy();
       expect(screen.getByTestId('community-posts')).toBeTruthy();
     });
   });
 });
-

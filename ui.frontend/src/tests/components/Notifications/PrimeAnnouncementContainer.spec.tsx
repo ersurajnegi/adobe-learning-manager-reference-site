@@ -284,5 +284,4 @@ describe('PrimeAnnouncementContainer', () => {
       expect(() => renderComponent({ notifications: textNotification })).not.toThrow();
     });
   });
-
 });

@@ -358,5 +358,4 @@ describe('GamificationModal', () => {
       expect(link.closest('a')?.getAttribute('aria-label')).toBe('Go to leaderboard');
     });
   });
-
 });

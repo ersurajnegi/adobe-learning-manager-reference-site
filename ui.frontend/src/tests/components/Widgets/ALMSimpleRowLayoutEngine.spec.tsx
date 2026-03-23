@@ -5,7 +5,7 @@ import { WidgetTypeNew, PrimeEvent } from '../../../almLib/utils/widgets/common'
 
 // Mock dependencies
 const mockSendSkipLinksEvent = jest.fn();
-const mockDebounce = jest.fn((fn) => fn);
+const mockDebounce = jest.fn(fn => fn);
 
 jest.mock('../../../almLib/utils/catalog', () => ({
   debounce: (fn: any) => mockDebounce(fn),
@@ -53,9 +53,7 @@ jest.mock('../../../almLib/components/Widgets/ALMComplianceWidget', () => ({
 }));
 
 jest.mock('../../../almLib/components/Masthead', () => ({
-  ALMMasthead: ({ widget }: any) => (
-    <div data-testid={`masthead-${widget.id}`}>ALMMasthead</div>
-  ),
+  ALMMasthead: ({ widget }: any) => <div data-testid={`masthead-${widget.id}`}>ALMMasthead</div>,
 }));
 
 describe('ALMSimpleRowLayoutEngine', () => {
@@ -492,7 +490,7 @@ describe('ALMSimpleRowLayoutEngine', () => {
     it('should add event listener for WIDGETS_TO_RENDER', () => {
       const addEventListenerSpy = jest.spyOn(document, 'addEventListener');
       const config = createConfig([createWidget(WidgetTypeNew.MYLEARNING)]);
-      
+
       render(
         <ALMSimpleRowLayoutEngine
           config={config}
@@ -502,19 +500,19 @@ describe('ALMSimpleRowLayoutEngine', () => {
           user={mockUser as any}
         />
       );
-      
+
       expect(addEventListenerSpy).toHaveBeenCalledWith(
         PrimeEvent.WIDGETS_TO_RENDER,
         expect.any(Function)
       );
-      
+
       addEventListenerSpy.mockRestore();
     });
 
     it('should remove event listener on unmount', () => {
       const removeEventListenerSpy = jest.spyOn(document, 'removeEventListener');
       const config = createConfig([createWidget(WidgetTypeNew.MYLEARNING)]);
-      
+
       const { unmount } = render(
         <ALMSimpleRowLayoutEngine
           config={config}
@@ -524,14 +522,14 @@ describe('ALMSimpleRowLayoutEngine', () => {
           user={mockUser as any}
         />
       );
-      
+
       unmount();
-      
+
       expect(removeEventListenerSpy).toHaveBeenCalledWith(
         PrimeEvent.WIDGETS_TO_RENDER,
         expect.any(Function)
       );
-      
+
       removeEventListenerSpy.mockRestore();
     });
   });
@@ -604,7 +602,7 @@ describe('ALMSimpleRowLayoutEngine', () => {
     it('should handle unsupported widget type', () => {
       const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
       const config = createConfig([createWidget('UNSUPPORTED_TYPE')]);
-      
+
       render(
         <ALMSimpleRowLayoutEngine
           config={config}
@@ -614,12 +612,9 @@ describe('ALMSimpleRowLayoutEngine', () => {
           user={mockUser as any}
         />
       );
-      
-      expect(consoleSpy).toHaveBeenCalledWith(
-        'Widget not supported',
-        'UNSUPPORTED_TYPE-ref'
-      );
-      
+
+      expect(consoleSpy).toHaveBeenCalledWith('Widget not supported', 'UNSUPPORTED_TYPE-ref');
+
       consoleSpy.mockRestore();
     });
 
@@ -654,4 +649,3 @@ describe('ALMSimpleRowLayoutEngine', () => {
     });
   });
 });
-

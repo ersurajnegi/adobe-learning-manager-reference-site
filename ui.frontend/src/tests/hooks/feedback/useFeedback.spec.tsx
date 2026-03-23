@@ -1,6 +1,6 @@
 /**
  * Unit Tests for useFeedback Hook
- * 
+ *
  * Hook handles:
  * - L1 feedback form state management
  * - Fetching notifications for feedback prompts
@@ -191,7 +191,12 @@ describe('useFeedback', () => {
       const { result } = renderHook(() => useFeedback());
 
       act(() => {
-        result.current.handleL1FeedbackLaunch('course:123', 'instance:456', 1234567890, 'notification:1');
+        result.current.handleL1FeedbackLaunch(
+          'course:123',
+          'instance:456',
+          1234567890,
+          'notification:1'
+        );
       });
 
       expect(result.current.notificationId).toBe('notification:1');
@@ -211,7 +216,12 @@ describe('useFeedback', () => {
       const { result } = renderHook(() => useFeedback());
 
       act(() => {
-        result.current.handleL1FeedbackLaunch('course:999', 'instance:888', 9999999999, 'notification:777');
+        result.current.handleL1FeedbackLaunch(
+          'course:999',
+          'instance:888',
+          9999999999,
+          'notification:777'
+        );
       });
 
       expect(result.current.feedbackTrainingId).toBe('course:999');
@@ -336,7 +346,8 @@ describe('useFeedback', () => {
       expect(mockRestAdapterGet).toHaveBeenCalledWith({
         url: 'https://learningmanager.adobe.com/primeapi/v2/learningObjects/course:123',
         params: {
-          include: 'subLOs.enrollment.loInstance.l1FeedbackInfo,enrollment.loInstance.l1FeedbackInfo,instances.enrollment.loInstance.l1FeedbackInfo',
+          include:
+            'subLOs.enrollment.loInstance.l1FeedbackInfo,enrollment.loInstance.l1FeedbackInfo,instances.enrollment.loInstance.l1FeedbackInfo',
         },
       });
     });
@@ -497,7 +508,12 @@ describe('useFeedback', () => {
       const { result } = renderHook(() => useFeedback());
 
       act(() => {
-        result.current.handleL1FeedbackLaunch('course:123', 'instance:456', 1234567890, 'notification:1');
+        result.current.handleL1FeedbackLaunch(
+          'course:123',
+          'instance:456',
+          1234567890,
+          'notification:1'
+        );
       });
 
       expect(result.current.shouldLaunchFeedback).toBe(true);
@@ -561,7 +577,12 @@ describe('useFeedback', () => {
       const { result } = renderHook(() => useFeedback());
 
       act(() => {
-        result.current.handleL1FeedbackLaunch('course:123', 'instance:456', 1234567890, 'notification:1');
+        result.current.handleL1FeedbackLaunch(
+          'course:123',
+          'instance:456',
+          1234567890,
+          'notification:1'
+        );
       });
 
       expect(result.current.notificationId).toBe('notification:1');
@@ -577,7 +598,12 @@ describe('useFeedback', () => {
       const { result } = renderHook(() => useFeedback());
 
       act(() => {
-        result.current.handleL1FeedbackLaunch('course:999', 'instance:888', 9999999999, 'notification:777');
+        result.current.handleL1FeedbackLaunch(
+          'course:999',
+          'instance:888',
+          9999999999,
+          'notification:777'
+        );
       });
 
       act(() => {
@@ -616,4 +642,3 @@ describe('useFeedback', () => {
     });
   });
 });
-

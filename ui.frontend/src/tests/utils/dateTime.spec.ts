@@ -4,8 +4,10 @@ jest.mock('@almLib/utils/translationService', () => ({
 }));
 
 import {
-  convertSecondsToHourAndMinsText, modifyTime, GetFormattedDate,
-  calculateSecondsToTime
+  convertSecondsToHourAndMinsText,
+  modifyTime,
+  GetFormattedDate,
+  calculateSecondsToTime,
 } from '@almLib/utils/dateTime';
 
 describe('dateTime', () => {
@@ -31,4 +33,3 @@ describe('dateTime', () => {
     calculateSecondsToTime(3661);
   });
 });
-

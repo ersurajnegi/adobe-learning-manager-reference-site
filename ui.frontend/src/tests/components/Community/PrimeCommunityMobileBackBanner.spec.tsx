@@ -401,5 +401,4 @@ describe('PrimeCommunityMobileBackBanner', () => {
       expect(screen.getByText('Retour')).toBeTruthy();
     });
   });
-
 });

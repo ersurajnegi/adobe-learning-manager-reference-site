@@ -499,7 +499,6 @@ describe('ALMDialog', () => {
       expect(screen.getByText('Dialog 2')).toBeTruthy();
     });
   });
-
 });
 
 describe('ALMDialogHeader', () => {
@@ -538,7 +537,6 @@ describe('ALMDialogHeader', () => {
     const notch = container.querySelector('.almDialogNotch');
     expect(notch).toBeTruthy();
   });
-
 });
 
 describe('ALMDialogContent', () => {
@@ -578,7 +576,6 @@ describe('ALMDialogContent', () => {
     expect(screen.getByText('Paragraph 1')).toBeTruthy();
     expect(screen.getByText('Paragraph 2')).toBeTruthy();
   });
-
 });
 
 describe('ALMDialogFooter', () => {
@@ -652,7 +649,6 @@ describe('ALMDialogFooter', () => {
 
     expect(screen.getByText('OK')).toBeTruthy();
   });
-
 });
 
 describe('ALMDialog Integration', () => {
@@ -690,5 +686,4 @@ describe('ALMDialog Integration', () => {
     expect(screen.getByText('Cancel')).toBeTruthy();
     expect(screen.getByText('OK')).toBeTruthy();
   });
-
 });

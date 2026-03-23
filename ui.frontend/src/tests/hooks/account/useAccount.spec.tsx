@@ -1,6 +1,6 @@
 /**
  * Unit Tests for useAccount Hook
- * 
+ *
  * Hook handles:
  * - Fetching account information on mount
  * - AbortController for cleanup on unmount
@@ -70,7 +70,7 @@ describe('useAccount', () => {
   describe('Hook Initialization', () => {
     it('should initialize account as empty object', () => {
       const { result } = renderHook(() => useAccount());
-      
+
       // Before async call completes, account is empty object
       expect(result.current.account).toEqual({});
     });
@@ -149,7 +149,7 @@ describe('useAccount', () => {
 
     it('should update account state asynchronously', async () => {
       let result: any;
-      
+
       // Before async completes
       result = renderHook(() => useAccount()).result;
       expect(result.current.account).toEqual({});
@@ -357,7 +357,7 @@ describe('useAccount', () => {
       });
 
       let result: any;
-      
+
       await act(async () => {
         result = renderHook(() => useAccount()).result;
       });
@@ -374,4 +374,3 @@ describe('useAccount', () => {
     });
   });
 });
-

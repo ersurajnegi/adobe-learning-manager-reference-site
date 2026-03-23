@@ -2,10 +2,7 @@ import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import PrimeDiscussionList from '../../../almLib/components/TrainingOverview/PrimeDiscussionList/PrimeDiscussionList';
-import {
-  PrimeLearningObject,
-  PrimeDiscussionPost,
-} from '../../../almLib/models';
+import { PrimeLearningObject, PrimeDiscussionPost } from '../../../almLib/models';
 
 // Mock dependencies
 jest.mock('../../../almLib/utils/translationService', () => ({
@@ -26,17 +23,26 @@ jest.mock('@spectrum-icons/workflow/InfoOutline', () => ({
 }));
 
 jest.mock('@adobe/react-spectrum', () => ({
-  Picker: ({ children, onSelectionChange, defaultSelectedKey, 'data-automationid': automationId }: any) => {
+  Picker: ({
+    children,
+    onSelectionChange,
+    defaultSelectedKey,
+    'data-automationid': automationId,
+  }: any) => {
     const childArray = Array.isArray(children) ? children : [children];
     return (
       <div data-testid="picker" data-automationid={automationId}>
         <select
           data-testid="picker-select"
           defaultValue={defaultSelectedKey}
-          onChange={(e) => onSelectionChange(e.target.value)}
+          onChange={e => onSelectionChange(e.target.value)}
         >
           {childArray.map((child: any, index: number) => (
-            <option key={child.key || index} value={child.key} data-automationid={child.props['data-automationid']}>
+            <option
+              key={child.key || index}
+              value={child.key}
+              data-automationid={child.props['data-automationid']}
+            >
               {child.props.children}
             </option>
           ))}
@@ -117,63 +123,35 @@ describe('PrimeDiscussionList', () => {
 
   describe('Empty State', () => {
     it('should render no discussions message when list is empty', () => {
-      render(
-        <PrimeDiscussionList
-          {...defaultProps}
-          discussionList={[]}
-        />
-      );
+      render(<PrimeDiscussionList {...defaultProps} discussionList={[]} />);
       expect(screen.getByText('No discussions yet')).toBeTruthy();
     });
 
     it('should render info icon when no discussions', () => {
-      render(
-        <PrimeDiscussionList
-          {...defaultProps}
-          discussionList={[]}
-        />
-      );
+      render(<PrimeDiscussionList {...defaultProps} discussionList={[]} />);
       expect(screen.getByTestId('info-icon')).toBeTruthy();
     });
 
     it('should have data-automationid for no discussion icon', () => {
-      const { container } = render(
-        <PrimeDiscussionList
-          {...defaultProps}
-          discussionList={[]}
-        />
-      );
+      const { container } = render(<PrimeDiscussionList {...defaultProps} discussionList={[]} />);
       const icon = container.querySelector('[data-automationid="NoDiscussionPostIcon"]');
       expect(icon).toBeTruthy();
     });
 
     it('should have data-automationid for no discussion text', () => {
-      const { container } = render(
-        <PrimeDiscussionList
-          {...defaultProps}
-          discussionList={[]}
-        />
-      );
+      const { container } = render(<PrimeDiscussionList {...defaultProps} discussionList={[]} />);
       const text = container.querySelector('[data-automationid="NoDiscussionPostText"]');
       expect(text).toBeTruthy();
     });
 
     it('should not render sort picker when list is empty', () => {
-      render(
-        <PrimeDiscussionList
-          {...defaultProps}
-          discussionList={[]}
-        />
-      );
+      render(<PrimeDiscussionList {...defaultProps} discussionList={[]} />);
       expect(screen.queryByTestId('picker')).toBeNull();
     });
 
     it('should handle null discussionList gracefully', () => {
       const { container } = render(
-        <PrimeDiscussionList
-          {...defaultProps}
-          discussionList={null as any}
-        />
+        <PrimeDiscussionList {...defaultProps} discussionList={null as any} />
       );
       // Component renders filter even with null list
       const filterContainer = container.querySelector('.discussCommentFilter');
@@ -182,10 +160,7 @@ describe('PrimeDiscussionList', () => {
 
     it('should handle undefined discussionList gracefully', () => {
       const { container } = render(
-        <PrimeDiscussionList
-          {...defaultProps}
-          discussionList={undefined as any}
-        />
+        <PrimeDiscussionList {...defaultProps} discussionList={undefined as any} />
       );
       // Component renders filter even with undefined list
       const filterContainer = container.querySelector('.discussCommentFilter');
@@ -229,12 +204,7 @@ describe('PrimeDiscussionList', () => {
 
     it('should render single discussion', () => {
       const singleDiscussion = [mockDiscussions[0]];
-      render(
-        <PrimeDiscussionList
-          {...defaultProps}
-          discussionList={singleDiscussion}
-        />
-      );
+      render(<PrimeDiscussionList {...defaultProps} discussionList={singleDiscussion} />);
       expect(screen.getByTestId('discussion-item-discussion1')).toBeTruthy();
       expect(screen.queryByTestId('discussion-item-discussion2')).toBeNull();
     });
@@ -246,12 +216,7 @@ describe('PrimeDiscussionList', () => {
         comment: `Comment ${i}`,
       }));
 
-      render(
-        <PrimeDiscussionList
-          {...defaultProps}
-          discussionList={longList as any}
-        />
-      );
+      render(<PrimeDiscussionList {...defaultProps} discussionList={longList as any} />);
       const discussions = screen.getAllByTestId(/discussion-item-/);
       expect(discussions).toHaveLength(100);
     });
@@ -305,13 +270,13 @@ describe('PrimeDiscussionList', () => {
     it('should handle multiple sort changes', () => {
       render(<PrimeDiscussionList {...defaultProps} />);
       const select = screen.getByTestId('picker-select');
-      
+
       fireEvent.change(select, { target: { value: 'Oldest First' } });
       expect(mockGetAllDiscussion).toHaveBeenCalledWith(false);
-      
+
       fireEvent.change(select, { target: { value: 'Newest First' } });
       expect(mockGetAllDiscussion).toHaveBeenCalledWith(true);
-      
+
       expect(mockGetAllDiscussion).toHaveBeenCalledTimes(2);
     });
 
@@ -335,34 +300,19 @@ describe('PrimeDiscussionList', () => {
     });
 
     it('should render no discussion container when empty', () => {
-      const { container } = render(
-        <PrimeDiscussionList
-          {...defaultProps}
-          discussionList={[]}
-        />
-      );
+      const { container } = render(<PrimeDiscussionList {...defaultProps} discussionList={[]} />);
       const noDiscussionContainer = container.querySelector('.noDiscussionContainer');
       expect(noDiscussionContainer).toBeTruthy();
     });
 
     it('should not render discussion list when empty', () => {
-      const { container } = render(
-        <PrimeDiscussionList
-          {...defaultProps}
-          discussionList={[]}
-        />
-      );
+      const { container } = render(<PrimeDiscussionList {...defaultProps} discussionList={[]} />);
       const listContainer = container.querySelector('.discussionList');
       expect(listContainer).toBeNull();
     });
 
     it('should not render filter when empty', () => {
-      const { container } = render(
-        <PrimeDiscussionList
-          {...defaultProps}
-          discussionList={[]}
-        />
-      );
+      const { container } = render(<PrimeDiscussionList {...defaultProps} discussionList={[]} />);
       const filterContainer = container.querySelector('.discussCommentFilter');
       expect(filterContainer).toBeNull();
     });
@@ -375,12 +325,7 @@ describe('PrimeDiscussionList', () => {
         id: 'custom-training-123',
       };
 
-      render(
-        <PrimeDiscussionList
-          {...defaultProps}
-          training={customTraining as any}
-        />
-      );
+      render(<PrimeDiscussionList {...defaultProps} training={customTraining as any} />);
 
       const deleteButtons = screen.getAllByText('Delete');
       fireEvent.click(deleteButtons[0]);
@@ -389,7 +334,7 @@ describe('PrimeDiscussionList', () => {
 
     it('should pass correct discussion to each item', () => {
       render(<PrimeDiscussionList {...defaultProps} />);
-      
+
       expect(screen.getByText('This is a great course!')).toBeTruthy();
       expect(screen.getByText('Very helpful content')).toBeTruthy();
       expect(screen.getByText('Excellent explanations')).toBeTruthy();
@@ -398,7 +343,7 @@ describe('PrimeDiscussionList', () => {
     it('should maintain discussion order', () => {
       const { container } = render(<PrimeDiscussionList {...defaultProps} />);
       const discussions = container.querySelectorAll('[data-testid^="discussion-item-"]');
-      
+
       expect(discussions[0].getAttribute('data-testid')).toBe('discussion-item-discussion1');
       expect(discussions[1].getAttribute('data-testid')).toBe('discussion-item-discussion2');
       expect(discussions[2].getAttribute('data-testid')).toBe('discussion-item-discussion3');
@@ -416,10 +361,7 @@ describe('PrimeDiscussionList', () => {
       ];
 
       render(
-        <PrimeDiscussionList
-          {...defaultProps}
-          discussionList={discussionWithLongComment as any}
-        />
+        <PrimeDiscussionList {...defaultProps} discussionList={discussionWithLongComment as any} />
       );
       expect(screen.getByText(longComment)).toBeTruthy();
     });
@@ -434,10 +376,7 @@ describe('PrimeDiscussionList', () => {
       ];
 
       render(
-        <PrimeDiscussionList
-          {...defaultProps}
-          discussionList={discussionWithSpecialChars as any}
-        />
+        <PrimeDiscussionList {...defaultProps} discussionList={discussionWithSpecialChars as any} />
       );
       expect(screen.getByText(specialComment)).toBeTruthy();
     });
@@ -451,10 +390,7 @@ describe('PrimeDiscussionList', () => {
       ];
 
       render(
-        <PrimeDiscussionList
-          {...defaultProps}
-          discussionList={discussionWithEmptyComment as any}
-        />
+        <PrimeDiscussionList {...defaultProps} discussionList={discussionWithEmptyComment as any} />
       );
       const discussion = screen.getByTestId('discussion-item-discussion1');
       expect(discussion).toBeTruthy();
@@ -489,12 +425,7 @@ describe('PrimeDiscussionList', () => {
         },
       ];
 
-      render(
-        <PrimeDiscussionList
-          {...defaultProps}
-          discussionList={mixedDiscussions as any}
-        />
-      );
+      render(<PrimeDiscussionList {...defaultProps} discussionList={mixedDiscussions as any} />);
       const discussions = screen.getAllByTestId(/discussion-item-/);
       expect(discussions).toHaveLength(3);
     });
@@ -517,18 +448,13 @@ describe('PrimeDiscussionList', () => {
       const { container } = render(<PrimeDiscussionList {...defaultProps} />);
       const filterContainer = container.querySelector('.discussCommentFilter');
       const listContainer = container.querySelector('.discussionList');
-      
+
       expect(filterContainer).toBeTruthy();
       expect(listContainer).toBeTruthy();
     });
 
     it('should render info icon for empty state accessibility', () => {
-      render(
-        <PrimeDiscussionList
-          {...defaultProps}
-          discussionList={[]}
-        />
-      );
+      render(<PrimeDiscussionList {...defaultProps} discussionList={[]} />);
       const icon = screen.getByTestId('info-icon');
       expect(icon).toBeTruthy();
     });
@@ -537,15 +463,15 @@ describe('PrimeDiscussionList', () => {
   describe('Integration', () => {
     it('should handle complete user flow: load, sort, delete', () => {
       render(<PrimeDiscussionList {...defaultProps} />);
-      
+
       // Initial load
       expect(screen.getAllByTestId(/discussion-item-/)).toHaveLength(3);
-      
+
       // Sort by oldest
       const select = screen.getByTestId('picker-select');
       fireEvent.change(select, { target: { value: 'Oldest First' } });
       expect(mockGetAllDiscussion).toHaveBeenCalledWith(false);
-      
+
       // Delete a discussion
       const deleteButtons = screen.getAllByText('Delete');
       fireEvent.click(deleteButtons[0]);
@@ -555,43 +481,33 @@ describe('PrimeDiscussionList', () => {
     it('should support rapid sort changes', () => {
       render(<PrimeDiscussionList {...defaultProps} />);
       const select = screen.getByTestId('picker-select');
-      
+
       // Rapidly change sort
       fireEvent.change(select, { target: { value: 'Oldest First' } });
       fireEvent.change(select, { target: { value: 'Newest First' } });
       fireEvent.change(select, { target: { value: 'Oldest First' } });
-      
+
       expect(mockGetAllDiscussion).toHaveBeenCalledTimes(3);
     });
 
     it('should handle transition from empty to populated list', () => {
-      const { rerender } = render(
-        <PrimeDiscussionList
-          {...defaultProps}
-          discussionList={[]}
-        />
-      );
-      
+      const { rerender } = render(<PrimeDiscussionList {...defaultProps} discussionList={[]} />);
+
       expect(screen.getByText('No discussions yet')).toBeTruthy();
-      
+
       rerender(<PrimeDiscussionList {...defaultProps} />);
-      
+
       expect(screen.queryByText('No discussions yet')).toBeNull();
       expect(screen.getAllByTestId(/discussion-item-/)).toHaveLength(3);
     });
 
     it('should handle transition from populated to empty list', () => {
       const { rerender } = render(<PrimeDiscussionList {...defaultProps} />);
-      
+
       expect(screen.getAllByTestId(/discussion-item-/)).toHaveLength(3);
-      
-      rerender(
-        <PrimeDiscussionList
-          {...defaultProps}
-          discussionList={[]}
-        />
-      );
-      
+
+      rerender(<PrimeDiscussionList {...defaultProps} discussionList={[]} />);
+
       expect(screen.getByText('No discussions yet')).toBeTruthy();
       expect(screen.queryByTestId(/discussion-item-/)).toBeNull();
     });
@@ -606,18 +522,12 @@ describe('PrimeDiscussionList', () => {
       }));
 
       const startTime = performance.now();
-      render(
-        <PrimeDiscussionList
-          {...defaultProps}
-          discussionList={largeList as any}
-        />
-      );
+      render(<PrimeDiscussionList {...defaultProps} discussionList={largeList as any} />);
       const endTime = performance.now();
-      
+
       // Should render in reasonable time (less than 1 second)
       expect(endTime - startTime).toBeLessThan(1000);
       expect(screen.getAllByTestId(/discussion-item-/)).toHaveLength(50);
     });
   });
 });
-

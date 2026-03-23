@@ -1,14 +1,14 @@
 /**
  * Unit Tests for LeftSideBar Component
- * 
+ *
  * NOTE: Component is marked "Please Do not use this Component" - deprecated/legacy
- * 
+ *
  * Component handles:
  * - Board toggle (My Boards / All Boards)
  * - Favorite boards display
  * - Navigation to board details
  * - DOM manipulation via getElementById
- * 
+ *
  * Testing Strategy:
  * - Focus on key interactions
  * - Mock DOM manipulation
@@ -50,11 +50,15 @@ jest.mock('../../../almLib/components/Social/SectionLine', () => ({
 
 jest.mock('@adobe/react-spectrum', () => ({
   Grid: ({ children, id, areas, columns, UNSAFE_className, ...props }: any) =>
-    require('react').createElement('div', { 
-      'data-testid': id || 'grid', 
-      className: UNSAFE_className,
-      ...props 
-    }, children),
+    require('react').createElement(
+      'div',
+      {
+        'data-testid': id || 'grid',
+        className: UNSAFE_className,
+        ...props,
+      },
+      children
+    ),
   View: ({ children, gridArea }: any) =>
     require('react').createElement('div', { 'data-testid': `view-${gridArea}` }, children),
 }));
@@ -90,8 +94,8 @@ describe('LeftSideBar', () => {
 
     // Mock getElementById to prevent null reference errors
     const mockElements = {
-      'gridElement1': document.createElement('div'),
-      'gridElement2': document.createElement('div'),
+      gridElement1: document.createElement('div'),
+      gridElement2: document.createElement('div'),
     };
 
     jest.spyOn(document, 'getElementById').mockImplementation((id: string) => {
@@ -255,9 +259,7 @@ describe('LeftSideBar', () => {
     });
 
     it('should not crash when favBoards is empty', () => {
-      const { container } = render(
-        <LeftSideBar loadMyBoards={mockLoadMyBoards} favBoards={[]} />
-      );
+      const { container } = render(<LeftSideBar loadMyBoards={mockLoadMyBoards} favBoards={[]} />);
 
       const favLinks = container.querySelectorAll('[role="link"]');
       expect(favLinks.length).toBe(0);
@@ -319,7 +321,7 @@ describe('LeftSideBar', () => {
 
   describe('Translation Integration', () => {
     it('should call formatMessage for BOARDS header', () => {
-      const mockFormatMessage = jest.fn((msg) => msg.defaultMessage);
+      const mockFormatMessage = jest.fn(msg => msg.defaultMessage);
       mockUseIntl.mockReturnValue({
         formatMessage: mockFormatMessage,
       });
@@ -333,7 +335,7 @@ describe('LeftSideBar', () => {
     });
 
     it('should call formatMessage for My Boards', () => {
-      const mockFormatMessage = jest.fn((msg) => msg.defaultMessage);
+      const mockFormatMessage = jest.fn(msg => msg.defaultMessage);
       mockUseIntl.mockReturnValue({
         formatMessage: mockFormatMessage,
       });
@@ -347,7 +349,7 @@ describe('LeftSideBar', () => {
     });
 
     it('should call formatMessage for All Boards', () => {
-      const mockFormatMessage = jest.fn((msg) => msg.defaultMessage);
+      const mockFormatMessage = jest.fn(msg => msg.defaultMessage);
       mockUseIntl.mockReturnValue({
         formatMessage: mockFormatMessage,
       });
@@ -361,7 +363,7 @@ describe('LeftSideBar', () => {
     });
 
     it('should call formatMessage for Favorites', () => {
-      const mockFormatMessage = jest.fn((msg) => msg.defaultMessage);
+      const mockFormatMessage = jest.fn(msg => msg.defaultMessage);
       mockUseIntl.mockReturnValue({
         formatMessage: mockFormatMessage,
       });
@@ -389,7 +391,7 @@ describe('LeftSideBar', () => {
       // Multiple View components with gridArea="header" exist
       const viewHeaders = screen.queryAllByTestId('view-header');
       expect(viewHeaders.length).toBeGreaterThan(0);
-      
+
       expect(screen.queryByTestId('view-left')).toBeTruthy();
       expect(screen.queryByTestId('view-right')).toBeTruthy();
     });
@@ -412,7 +414,7 @@ describe('LeftSideBar', () => {
       render(<LeftSideBar loadMyBoards={mockLoadMyBoards} favBoards={mockFavBoards} />);
 
       const myBoardsText = screen.getByText('My Boards');
-      
+
       fireEvent.click(myBoardsText);
       fireEvent.click(myBoardsText);
       fireEvent.click(myBoardsText);
@@ -425,7 +427,7 @@ describe('LeftSideBar', () => {
 
       const myBoardsText = screen.getByText('My Boards');
       const allBoardsText = screen.getByText('All Boards');
-      
+
       fireEvent.click(myBoardsText);
       fireEvent.click(allBoardsText);
       fireEvent.click(myBoardsText);
@@ -456,4 +458,3 @@ describe('LeftSideBar', () => {
     });
   });
 });
-

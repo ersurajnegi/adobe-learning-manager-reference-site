@@ -1,6 +1,6 @@
 /**
  * Unit Tests for PrimeTrainingCardV2
- * 
+ *
  * NOTE: This is an extremely complex component (1242 lines) with:
  * - 30+ props
  * - 15+ state variables
@@ -8,13 +8,13 @@
  * - 40+ handler functions
  * - Extensive conditional rendering
  * - Multiple external dependencies (hooks, utils, alerts, dialogs)
- * 
+ *
  * This lean test suite focuses on:
  * - Basic rendering scenarios
  * - Key prop variations (enrolled, jobAid, bookmark states)
  * - Critical handler invocations
  * - Template visibility logic
- * 
+ *
  * Recommend E2E tests for complete user workflows (enroll, bookmark, actions).
  */
 
@@ -44,10 +44,10 @@ jest.mock('../../../almLib/utils/global', () => ({
   getALMObject: jest.fn(),
   getWidgetConfig: jest.fn(),
   isAccAltCompletionEnabled: jest.fn(),
-  GetTranslation: jest.fn((key) => key),
-  GetTranslationReplaced: jest.fn((key) => key),
-  GetTranslationsReplaced: jest.fn((key) => key),
-  ReplaceAccountTerminology: jest.fn((text) => text),
+  GetTranslation: jest.fn(key => key),
+  GetTranslationReplaced: jest.fn(key => key),
+  GetTranslationsReplaced: jest.fn(key => key),
+  ReplaceAccountTerminology: jest.fn(text => text),
 }));
 
 jest.mock('../../../almLib/utils/lo-utils', () => ({
@@ -69,21 +69,24 @@ jest.mock('../../../almLib/utils/breadcrumbUtils', () => ({
   clearBreadcrumbPathDetails: jest.fn(),
 }));
 
-jest.mock('../../../almLib/components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper', () => ({
-  canStart: jest.fn(() => true),
-  checkIfRecoOrCPENEWDiscoveryStrip: jest.fn(() => false),
-  getActionTextForDisabledLinks: jest.fn(() => ''),
-  getActiveInstance: jest.fn(),
-  getAuthorName: jest.fn(() => ''),
-  handleRedirectionForLoggedIn: jest.fn(),
-  handleRedirectionForNonLoggedIn: jest.fn(),
-  hasSingleActiveInstance: jest.fn(() => true),
-  isExtensionAllowed: jest.fn(() => false),
-  isLinkedinLO: jest.fn(() => false),
-  canShowPrice: jest.fn(() => false),
-  openJobAid: jest.fn(),
-  showToast: jest.fn(),
-}));
+jest.mock(
+  '../../../almLib/components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper',
+  () => ({
+    canStart: jest.fn(() => true),
+    checkIfRecoOrCPENEWDiscoveryStrip: jest.fn(() => false),
+    getActionTextForDisabledLinks: jest.fn(() => ''),
+    getActiveInstance: jest.fn(),
+    getAuthorName: jest.fn(() => ''),
+    handleRedirectionForLoggedIn: jest.fn(),
+    handleRedirectionForNonLoggedIn: jest.fn(),
+    hasSingleActiveInstance: jest.fn(() => true),
+    isExtensionAllowed: jest.fn(() => false),
+    isLinkedinLO: jest.fn(() => false),
+    canShowPrice: jest.fn(() => false),
+    openJobAid: jest.fn(),
+    showToast: jest.fn(),
+  })
+);
 
 jest.mock('../../../almLib/utils/dateTime', () => ({
   convertSecondsToHourAndMinsText: jest.fn(() => '1h'),
@@ -94,14 +97,14 @@ jest.mock('../../../almLib/utils/translationService', () => ({
   formatMap: {
     'Ai Coach': 'alm.training.jobAid',
   },
-  GetTranslation: jest.fn((key) => key),
-  GetTranslationReplaced: jest.fn((key) => key),
-  GetTranslationsReplaced: jest.fn((key) => key),
-  ReplaceAccountTerminology: jest.fn((text) => text),
+  GetTranslation: jest.fn(key => key),
+  GetTranslationReplaced: jest.fn(key => key),
+  GetTranslationsReplaced: jest.fn(key => key),
+  ReplaceAccountTerminology: jest.fn(text => text),
 }));
 
 jest.mock('../../../almLib/utils/price', () => ({
-  getFormattedPrice: jest.fn((price) => `$${price}`),
+  getFormattedPrice: jest.fn(price => `$${price}`),
 }));
 
 jest.mock('../../../almLib/utils/widgets/utils', () => ({
@@ -151,7 +154,8 @@ jest.mock('../../../almLib/utils/inline_svg', () => {
     STANDARD_COMPLETION_ICON: () => React.createElement('span', null, 'STANDARD_COMPLETION_ICON'),
     ALTERNATE_COMPLETION_ICON: () => React.createElement('span', null, 'ALTERNATE_COMPLETION_ICON'),
     DOT_SEPERATOR_ICON: () => React.createElement('span', null, 'DOT_SEPERATOR_ICON'),
-    VIRTUAL_COACH_JOB_AID_ICON: () => React.createElement('span', null, 'VIRTUAL_COACH_JOB_AID_ICON'),
+    VIRTUAL_COACH_JOB_AID_ICON: () =>
+      React.createElement('span', null, 'VIRTUAL_COACH_JOB_AID_ICON'),
   };
 });
 
@@ -159,7 +163,11 @@ import { useTrainingCard } from '../../../almLib/hooks/catalog/useTrainingCard';
 import { useJobAids } from '../../../almLib/hooks/useJobAids';
 import { useConfirmationAlert } from '../../../almLib/common/Alert/useConfirmationAlert';
 import { useAlert } from '../../../almLib/common/Alert/useAlert';
-import { getALMObject, getWidgetConfig, isAccAltCompletionEnabled } from '../../../almLib/utils/global';
+import {
+  getALMObject,
+  getWidgetConfig,
+  isAccAltCompletionEnabled,
+} from '../../../almLib/utils/global';
 import { getActiveInstances, splitStringIntoArray } from '../../../almLib/utils/catalog';
 import { useRatingsTemplate, getConflictingSessions } from '../../../almLib/utils/hooks';
 
@@ -247,7 +255,7 @@ describe('PrimeTrainingCardV2', () => {
 
     mockUseConfirmationAlert.mockReturnValue([jest.fn()]);
     mockUseAlert.mockReturnValue([jest.fn()]);
-    
+
     mockGetALMObject.mockReturnValue({
       isPrimeUserLoggedIn: jest.fn().mockReturnValue(true),
       navigateToCatalogPage: jest.fn(),
@@ -304,7 +312,7 @@ describe('PrimeTrainingCardV2', () => {
       // Component should render
       expect(screen.getByText('Test Course')).toBeInTheDocument();
     });
-    
+
     it('should render Virtual Coach Icon', () => {
       mockUseTrainingCard.mockReturnValue({
         format: 'Ai Coach',
@@ -562,9 +570,7 @@ describe('PrimeTrainingCardV2', () => {
         }),
       };
 
-      renderWithIntl(
-        <PrimeTrainingCardV2 {...defaultProps} account={account} showSkills={true} />
-      );
+      renderWithIntl(<PrimeTrainingCardV2 {...defaultProps} account={account} showSkills={true} />);
 
       expect(screen.getByText('Test Course')).toBeInTheDocument();
     });
@@ -844,7 +850,9 @@ describe('PrimeTrainingCardV2', () => {
         }),
       };
 
-      renderWithIntl(<PrimeTrainingCardV2 {...defaultProps} training={training} account={account} />);
+      renderWithIntl(
+        <PrimeTrainingCardV2 {...defaultProps} training={training} account={account} />
+      );
 
       expect(screen.getByText('Test Course')).toBeInTheDocument();
     });
@@ -864,7 +872,9 @@ describe('PrimeTrainingCardV2', () => {
         }),
       };
 
-      renderWithIntl(<PrimeTrainingCardV2 {...defaultProps} training={training} account={account} />);
+      renderWithIntl(
+        <PrimeTrainingCardV2 {...defaultProps} training={training} account={account} />
+      );
 
       expect(screen.getByText('Test Course')).toBeInTheDocument();
     });
@@ -918,11 +928,14 @@ describe('PrimeTrainingCardV2', () => {
 
     it('should handle guest mode', () => {
       renderWithIntl(
-        <PrimeTrainingCardV2 {...defaultProps} guest={true} signUpURL="https://signup.example.com" />
+        <PrimeTrainingCardV2
+          {...defaultProps}
+          guest={true}
+          signUpURL="https://signup.example.com"
+        />
       );
 
       expect(screen.getByText('Test Course')).toBeInTheDocument();
     });
   });
 });
-

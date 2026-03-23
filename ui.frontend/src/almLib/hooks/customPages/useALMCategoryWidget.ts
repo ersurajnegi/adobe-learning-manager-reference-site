@@ -12,7 +12,6 @@ import {
 import APIServiceInstance from '../../common/APIService';
 import { calculatePaginationState } from '../../utils/widgets/utils';
 
-
 export const useALMCategoryWidget = (widget: Widget) => {
   const [state, setState] = useState({
     options: {} as IRestAdapterAjaxOptions,
@@ -61,7 +60,10 @@ export const useALMCategoryWidget = (widget: Widget) => {
       return;
     }
     let widgetInfo = widget.attributes as CategoryWidgetAttributes;
-    if (widgetInfo.sourceIds?.length && widgetInfo.sourceIds.length < optionNumberLimit * callNumber) {
+    if (
+      widgetInfo.sourceIds?.length &&
+      widgetInfo.sourceIds.length < optionNumberLimit * callNumber
+    ) {
       return;
     }
 

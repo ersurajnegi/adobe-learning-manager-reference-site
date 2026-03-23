@@ -141,54 +141,54 @@ describe('PrimeNoteItem', () => {
   describe('Edit Mode', () => {
     it('should enter edit mode when note text is clicked', () => {
       render(<PrimeNoteItem {...defaultProps} />);
-      
+
       const noteText = screen.getByText('This is a test note');
       fireEvent.click(noteText);
-      
+
       expect(screen.getByRole('textbox')).toBeTruthy();
     });
 
     it('should display textarea with current note value in edit mode', () => {
       render(<PrimeNoteItem {...defaultProps} />);
-      
+
       const noteText = screen.getByText('This is a test note');
       fireEvent.click(noteText);
-      
+
       const textarea = screen.getByRole('textbox') as HTMLTextAreaElement;
       expect(textarea.value).toBe('This is a test note');
     });
 
     it('should update textarea value on change', () => {
       render(<PrimeNoteItem {...defaultProps} />);
-      
+
       const noteText = screen.getByText('This is a test note');
       fireEvent.click(noteText);
-      
+
       const textarea = screen.getByRole('textbox');
       fireEvent.change(textarea, { target: { value: 'Updated note text' } });
-      
+
       expect((textarea as HTMLTextAreaElement).value).toBe('Updated note text');
     });
 
     it('should display Delete and Done buttons in edit mode', () => {
       render(<PrimeNoteItem {...defaultProps} />);
-      
+
       const noteText = screen.getByText('This is a test note');
       fireEvent.click(noteText);
-      
+
       expect(screen.getByText('Delete')).toBeTruthy();
       expect(screen.getByText('Done')).toBeTruthy();
     });
 
     it('should exit edit mode when Done is clicked', () => {
       render(<PrimeNoteItem {...defaultProps} />);
-      
+
       const noteText = screen.getByText('This is a test note');
       fireEvent.click(noteText);
-      
+
       const doneButton = screen.getByText('Done');
       fireEvent.click(doneButton);
-      
+
       expect(screen.queryByRole('textbox')).toBeNull();
     });
   });
@@ -196,16 +196,16 @@ describe('PrimeNoteItem', () => {
   describe('Update Note', () => {
     it('should call updateNote with new text when Done is clicked', () => {
       render(<PrimeNoteItem {...defaultProps} />);
-      
+
       const noteText = screen.getByText('This is a test note');
       fireEvent.click(noteText);
-      
+
       const textarea = screen.getByRole('textbox');
       fireEvent.change(textarea, { target: { value: 'Updated note' } });
-      
+
       const doneButton = screen.getByText('Done');
       fireEvent.click(doneButton);
-      
+
       expect(mockUpdateNote).toHaveBeenCalledWith(
         mockNote,
         'Updated note',
@@ -216,28 +216,28 @@ describe('PrimeNoteItem', () => {
 
     it('should call deleteNote when Done is clicked with empty text', () => {
       render(<PrimeNoteItem {...defaultProps} />);
-      
+
       const noteText = screen.getByText('This is a test note');
       fireEvent.click(noteText);
-      
+
       const textarea = screen.getByRole('textbox');
       fireEvent.change(textarea, { target: { value: '   ' } });
-      
+
       const doneButton = screen.getByText('Done');
       fireEvent.click(doneButton);
-      
+
       expect(mockDeleteNote).toHaveBeenCalledWith('note123', 'course123', 'resource123');
     });
 
     it('should not call updateNote when text is unchanged', () => {
       render(<PrimeNoteItem {...defaultProps} />);
-      
+
       const noteText = screen.getByText('This is a test note');
       fireEvent.click(noteText);
-      
+
       const doneButton = screen.getByText('Done');
       fireEvent.click(doneButton);
-      
+
       expect(mockUpdateNote).toHaveBeenCalledWith(
         mockNote,
         'This is a test note',
@@ -250,25 +250,25 @@ describe('PrimeNoteItem', () => {
   describe('Delete Note', () => {
     it('should call deleteNote when Delete button is clicked', () => {
       render(<PrimeNoteItem {...defaultProps} />);
-      
+
       const noteText = screen.getByText('This is a test note');
       fireEvent.click(noteText);
-      
+
       const deleteButton = screen.getByText('Delete');
       fireEvent.click(deleteButton);
-      
+
       expect(mockDeleteNote).toHaveBeenCalledWith('note123', 'course123', 'resource123');
     });
 
     it('should exit edit mode after deleting', () => {
       render(<PrimeNoteItem {...defaultProps} />);
-      
+
       const noteText = screen.getByText('This is a test note');
       fireEvent.click(noteText);
-      
+
       const deleteButton = screen.getByText('Delete');
       fireEvent.click(deleteButton);
-      
+
       expect(screen.queryByRole('textbox')).toBeNull();
     });
   });
@@ -410,10 +410,10 @@ describe('PrimeNoteItem', () => {
   describe('Note Marker Click Handler', () => {
     it('should call launchPlayerHandler when marker is clicked', () => {
       render(<PrimeNoteItem {...defaultProps} />);
-      
+
       const marker = screen.getByText(/02:00 mins/);
       fireEvent.click(marker);
-      
+
       expect(mockLaunchPlayerHandler).toHaveBeenCalledWith({
         id: 'course123',
         moduleId: 'resource123',
@@ -429,10 +429,10 @@ describe('PrimeNoteItem', () => {
       getEnrolledInstancesCount.mockReturnValue(2);
 
       render(<PrimeNoteItem {...defaultProps} />);
-      
+
       const marker = screen.getByText(/02:00 mins/);
       fireEvent.click(marker);
-      
+
       expect(mockLaunchPlayerHandler).toHaveBeenCalledWith(
         expect.objectContaining({
           isMultienrolled: true,
@@ -441,17 +441,11 @@ describe('PrimeNoteItem', () => {
     });
 
     it('should update player state when part of LP', () => {
-      render(
-        <PrimeNoteItem
-          {...defaultProps}
-          isPartOfLP={true}
-          childLpId="lp:456"
-        />
-      );
-      
+      render(<PrimeNoteItem {...defaultProps} isPartOfLP={true} childLpId="lp:456" />);
+
       const marker = screen.getByText(/02:00 mins/);
       fireEvent.click(marker);
-      
+
       expect(mockUpdatePlayerLoState).toHaveBeenCalled();
       const callArgs = mockUpdatePlayerLoState.mock.calls[0][0];
       expect(callArgs.body.lastPlayingChildLp).toBe('456');
@@ -459,17 +453,11 @@ describe('PrimeNoteItem', () => {
     });
 
     it('should update player state when part of certification', () => {
-      render(
-        <PrimeNoteItem
-          {...defaultProps}
-          isPartOfCertification={true}
-          childLpId="cert:789"
-        />
-      );
-      
+      render(<PrimeNoteItem {...defaultProps} isPartOfCertification={true} childLpId="cert:789" />);
+
       const marker = screen.getByText(/02:00 mins/);
       fireEvent.click(marker);
-      
+
       expect(mockUpdatePlayerLoState).toHaveBeenCalled();
       const callArgs = mockUpdatePlayerLoState.mock.calls[0][0];
       expect(callArgs.body.lastPlayingChildLp).toBe('789');
@@ -478,10 +466,10 @@ describe('PrimeNoteItem', () => {
 
     it('should not update player state when not part of parent LO', () => {
       render(<PrimeNoteItem {...defaultProps} />);
-      
+
       const marker = screen.getByText(/02:00 mins/);
       fireEvent.click(marker);
-      
+
       expect(mockUpdatePlayerLoState).not.toHaveBeenCalled();
     });
   });
@@ -507,15 +495,11 @@ describe('PrimeNoteItem', () => {
       };
 
       render(<PrimeNoteItem {...defaultProps} note={lockedNote as any} />);
-      
+
       const marker = screen.getByText(/02:00 mins/);
       fireEvent.click(marker);
-      
-      expect(mockAlert).toHaveBeenCalledWith(
-        true,
-        'Module is locked',
-        expect.anything()
-      );
+
+      expect(mockAlert).toHaveBeenCalledWith(true, 'Module is locked', expect.anything());
       expect(mockLaunchPlayerHandler).not.toHaveBeenCalled();
     });
 
@@ -553,10 +537,10 @@ describe('PrimeNoteItem', () => {
           trainingInstance={instanceWithGrade as any}
         />
       );
-      
+
       const marker = screen.getByText(/02:00 mins/);
       fireEvent.click(marker);
-      
+
       expect(mockLaunchPlayerHandler).not.toHaveBeenCalled();
     });
 
@@ -579,10 +563,10 @@ describe('PrimeNoteItem', () => {
       };
 
       render(<PrimeNoteItem {...defaultProps} note={unlockedNote as any} />);
-      
+
       const marker = screen.getByText(/02:00 mins/);
       fireEvent.click(marker);
-      
+
       expect(mockLaunchPlayerHandler).toHaveBeenCalled();
     });
   });
@@ -601,7 +585,7 @@ describe('PrimeNoteItem', () => {
       };
 
       render(<PrimeNoteItem {...defaultProps} note={nonElearningNote as any} />);
-      
+
       expect(screen.queryByText(/02:00/)).toBeNull();
     });
   });
@@ -609,7 +593,7 @@ describe('PrimeNoteItem', () => {
   describe('Styling Classes', () => {
     it('should apply marker-specific styles when marker is present', () => {
       const { container } = render(<PrimeNoteItem {...defaultProps} />);
-      
+
       const noteContainer = container.querySelector('[data-automationid*="content"]');
       expect(noteContainer).toBeTruthy();
     });
@@ -623,7 +607,7 @@ describe('PrimeNoteItem', () => {
       const { container } = render(
         <PrimeNoteItem {...defaultProps} note={noteWithoutMarker as any} />
       );
-      
+
       const noteContainer = container.querySelector('[data-automationid*="content"]');
       expect(noteContainer).toBeTruthy();
     });
@@ -632,28 +616,28 @@ describe('PrimeNoteItem', () => {
   describe('Accessibility', () => {
     it('should have aria-hidden on note icon', () => {
       const { container } = render(<PrimeNoteItem {...defaultProps} />);
-      
+
       const noteIcon = container.querySelector('[aria-hidden="true"]');
       expect(noteIcon).toBeTruthy();
     });
 
     it('should have title attribute for click to edit', () => {
       const { container } = render(<PrimeNoteItem {...defaultProps} />);
-      
+
       const noteText = container.querySelector('[title="Click to edit"]');
       expect(noteText).toBeTruthy();
     });
 
     it('should have data-automationid for marker', () => {
       const { container } = render(<PrimeNoteItem {...defaultProps} />);
-      
+
       const marker = container.querySelector('[data-automationid*="noteMarker"]');
       expect(marker).toBeTruthy();
     });
 
     it('should have data-automationid for note icon', () => {
       const { container } = render(<PrimeNoteItem {...defaultProps} />);
-      
+
       const noteIcon = container.querySelector('[data-automationid*="noteIcon"]');
       expect(noteIcon).toBeTruthy();
     });
@@ -680,10 +664,10 @@ describe('PrimeNoteItem', () => {
       };
 
       render(<PrimeNoteItem {...defaultProps} trainingInstance={instanceWithoutGrades as any} />);
-      
+
       const marker = screen.getByText(/02:00 mins/);
       fireEvent.click(marker);
-      
+
       expect(mockLaunchPlayerHandler).toHaveBeenCalled();
     });
 
@@ -721,10 +705,10 @@ describe('PrimeNoteItem', () => {
       };
 
       render(<PrimeNoteItem {...defaultProps} note={noteWithLastAttempt as any} />);
-      
+
       const marker = screen.getByText(/02:00 mins/);
       fireEvent.click(marker);
-      
+
       // Should still check lock status with lastAttemptEndTime
       expect(marker).toBeTruthy();
     });
@@ -735,7 +719,9 @@ describe('PrimeNoteItem', () => {
         enrollment: undefined,
       };
 
-      render(<PrimeNoteItem {...defaultProps} trainingInstance={instanceWithoutEnrollment as any} />);
+      render(
+        <PrimeNoteItem {...defaultProps} trainingInstance={instanceWithoutEnrollment as any} />
+      );
       expect(screen.getByText('This is a test note')).toBeTruthy();
     });
 
@@ -753,23 +739,22 @@ describe('PrimeNoteItem', () => {
   describe('Textarea Properties', () => {
     it('should render textarea with 5 rows', () => {
       render(<PrimeNoteItem {...defaultProps} />);
-      
+
       const noteText = screen.getByText('This is a test note');
       fireEvent.click(noteText);
-      
+
       const textarea = screen.getByRole('textbox') as HTMLTextAreaElement;
       expect(textarea.rows).toBe(5);
     });
 
     it('should have id noteEditor for textarea', () => {
       render(<PrimeNoteItem {...defaultProps} />);
-      
+
       const noteText = screen.getByText('This is a test note');
       fireEvent.click(noteText);
-      
+
       const textarea = document.getElementById('noteEditor');
       expect(textarea).toBeTruthy();
     });
   });
 });
-

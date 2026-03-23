@@ -332,5 +332,4 @@ describe('AlmModalDialog', () => {
       expect(screen.queryByText('Original Title')).toBeNull();
     });
   });
-
 });

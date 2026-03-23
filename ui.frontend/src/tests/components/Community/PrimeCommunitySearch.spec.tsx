@@ -463,5 +463,4 @@ describe('PrimeCommunitySearch', () => {
       expect(() => fireEvent.click(button)).not.toThrow();
     });
   });
-
 });

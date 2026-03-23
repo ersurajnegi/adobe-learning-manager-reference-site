@@ -1152,5 +1152,4 @@ describe('PrimeCommunityObjectInput', () => {
       }).not.toThrow();
     });
   });
-
 });

@@ -230,7 +230,11 @@ export const sendSkipLinksEvent = (widgets: Widget[], recommendationStripList?: 
   widgets.forEach((item: any) => {
     if (item.widgets && item.widgets.length > 0) {
       item.widgets.forEach((widget: Widget) => {
-        if (widget.type === WidgetTypeNew.RECOMMENDATIONS && recommendationStripList && recommendationStripList?.length > 0) {
+        if (
+          widget.type === WidgetTypeNew.RECOMMENDATIONS &&
+          recommendationStripList &&
+          recommendationStripList?.length > 0
+        ) {
           recommendationStripList?.forEach((recommendationStrip: Widget) => {
             const { attributes, layoutAttributes } = recommendationStrip;
             if (attributes?.heading && attributes?.isStripHidden !== true && layoutAttributes?.id) {

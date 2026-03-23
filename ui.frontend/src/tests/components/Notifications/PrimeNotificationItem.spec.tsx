@@ -427,5 +427,4 @@ describe('PrimeNotificationItem', () => {
       expect(screen.getByTestId('notification-text')).toBeTruthy();
     });
   });
-
 });

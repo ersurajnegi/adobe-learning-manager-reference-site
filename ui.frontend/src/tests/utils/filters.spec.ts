@@ -305,9 +305,7 @@ describe('filters utility functions', () => {
       expect(result.loTypes.list?.[0].checked).toBe(false);
       expect(result.learnerState.list?.[0].checked).toBe(false);
       expect(result.loTypes.list).not.toEqual(
-        expect.arrayContaining([
-          expect.objectContaining({ value: 'virtualCoach' })
-        ])
+        expect.arrayContaining([expect.objectContaining({ value: 'virtualCoach' })])
       );
     });
 
@@ -322,9 +320,7 @@ describe('filters utility functions', () => {
       const result = getDefaultFiltersState(mockAccount);
 
       expect(result.loTypes.list).not.toEqual(
-        expect.arrayContaining([
-          expect.objectContaining({ value: 'virtualCoach' })
-        ])
+        expect.arrayContaining([expect.objectContaining({ value: 'virtualCoach' })])
       );
     });
 
@@ -335,9 +331,7 @@ describe('filters utility functions', () => {
       const result = getDefaultFiltersState(mockAccount);
 
       expect(result.loTypes.list).toEqual(
-        expect.arrayContaining([
-          expect.objectContaining({ value: 'virtualCoach' })
-        ])
+        expect.arrayContaining([expect.objectContaining({ value: 'virtualCoach' })])
       );
     });
 

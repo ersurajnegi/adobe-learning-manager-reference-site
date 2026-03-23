@@ -3,7 +3,10 @@
  * Lean test suite focused on critical functionality
  */
 
-import { useConfirmationAlert, VariantType } from '../../../almLib/common/Alert/useConfirmationAlert';
+import {
+  useConfirmationAlert,
+  VariantType,
+} from '../../../almLib/common/Alert/useConfirmationAlert';
 
 // Mock react-dom render
 let mockRenderCalls: any[] = [];
@@ -46,13 +49,13 @@ describe('useConfirmationAlert', () => {
     jest.clearAllMocks();
     mockRenderCalls = [];
     dispatchedEvents = [];
-    
+
     // Spy on document.dispatchEvent
     jest.spyOn(document, 'dispatchEvent').mockImplementation((event: Event) => {
       dispatchedEvents.push(event);
       return true;
     });
-    
+
     // Create alert container
     alertContainer = document.createElement('div');
     alertContainer.id = 'alertDialog';
@@ -108,18 +111,16 @@ describe('useConfirmationAlert', () => {
   describe('almConfirmationAlert Function', () => {
     it('should be callable with required parameters', () => {
       const [almConfirmationAlert] = hookResult;
-      
-      expect(() => 
-        almConfirmationAlert('Title', 'Body', 'Primary')
-      ).not.toThrow();
+
+      expect(() => almConfirmationAlert('Title', 'Body', 'Primary')).not.toThrow();
     });
 
     it('should accept all parameters', () => {
       const [almConfirmationAlert] = hookResult;
       const onPrimary = jest.fn();
       const onSecondary = jest.fn();
-      
-      expect(() => 
+
+      expect(() =>
         almConfirmationAlert(
           'Title',
           'Body',
@@ -135,17 +136,17 @@ describe('useConfirmationAlert', () => {
     it('should trigger render', () => {
       const [almConfirmationAlert] = hookResult;
       const initialCalls = mockRenderCalls.length;
-      
+
       almConfirmationAlert('Title', 'Body', 'Primary');
-      
+
       expect(mockRenderCalls.length).toBeGreaterThan(initialCalls);
     });
 
     it('should dispatch almDisableBackground event', () => {
       const [almConfirmationAlert] = hookResult;
-      
+
       almConfirmationAlert('Title', 'Body', 'Primary');
-      
+
       const disableEvent = dispatchedEvents.find(e => e.type === 'almDisableBackground');
       expect(disableEvent).toBeTruthy();
     });
@@ -154,50 +155,90 @@ describe('useConfirmationAlert', () => {
   describe('Variant Types', () => {
     it('should use CONFIRMATION as default variant', () => {
       const [almConfirmationAlert] = hookResult;
-      
+
       almConfirmationAlert('Title', 'Body', 'Primary');
-      
+
       // Default variant should be confirmation
       expect(() => almConfirmationAlert('Title', 'Body', 'Primary')).not.toThrow();
     });
 
     it('should accept CONFIRMATION variant', () => {
       const [almConfirmationAlert] = hookResult;
-      
-      expect(() => 
-        almConfirmationAlert('Title', 'Body', 'Primary', undefined, undefined, undefined, VariantType.CONFIRMATION)
+
+      expect(() =>
+        almConfirmationAlert(
+          'Title',
+          'Body',
+          'Primary',
+          undefined,
+          undefined,
+          undefined,
+          VariantType.CONFIRMATION
+        )
       ).not.toThrow();
     });
 
     it('should accept INFORMATION variant', () => {
       const [almConfirmationAlert] = hookResult;
-      
-      expect(() => 
-        almConfirmationAlert('Title', 'Body', 'Primary', undefined, undefined, undefined, VariantType.INFORMATION)
+
+      expect(() =>
+        almConfirmationAlert(
+          'Title',
+          'Body',
+          'Primary',
+          undefined,
+          undefined,
+          undefined,
+          VariantType.INFORMATION
+        )
       ).not.toThrow();
     });
 
     it('should accept DESTRUCTIVE variant', () => {
       const [almConfirmationAlert] = hookResult;
-      
-      expect(() => 
-        almConfirmationAlert('Title', 'Body', 'Primary', undefined, undefined, undefined, VariantType.DESTRUCTIVE)
+
+      expect(() =>
+        almConfirmationAlert(
+          'Title',
+          'Body',
+          'Primary',
+          undefined,
+          undefined,
+          undefined,
+          VariantType.DESTRUCTIVE
+        )
       ).not.toThrow();
     });
 
     it('should accept ERROR variant', () => {
       const [almConfirmationAlert] = hookResult;
-      
-      expect(() => 
-        almConfirmationAlert('Title', 'Body', 'Primary', undefined, undefined, undefined, VariantType.ERROR)
+
+      expect(() =>
+        almConfirmationAlert(
+          'Title',
+          'Body',
+          'Primary',
+          undefined,
+          undefined,
+          undefined,
+          VariantType.ERROR
+        )
       ).not.toThrow();
     });
 
     it('should accept WARNING variant', () => {
       const [almConfirmationAlert] = hookResult;
-      
-      expect(() => 
-        almConfirmationAlert('Title', 'Body', 'Primary', undefined, undefined, undefined, VariantType.WARNING)
+
+      expect(() =>
+        almConfirmationAlert(
+          'Title',
+          'Body',
+          'Primary',
+          undefined,
+          undefined,
+          undefined,
+          VariantType.WARNING
+        )
       ).not.toThrow();
     });
   });
@@ -206,42 +247,36 @@ describe('useConfirmationAlert', () => {
     it('should call primary action handler', () => {
       const [almConfirmationAlert] = hookResult;
       const onPrimary = jest.fn();
-      
+
       almConfirmationAlert('Title', 'Body', 'Primary', undefined, onPrimary);
-      
+
       // Simulate clicking primary button by calling the handler from the mock
       const lastRenderCall = mockRenderCalls[mockRenderCalls.length - 1];
       const renderedElement = lastRenderCall[0];
-      
+
       // The component should have been rendered with the handlers
       expect(onPrimary).not.toHaveBeenCalled(); // Not called yet
     });
 
     it('should handle missing primary action handler', () => {
       const [almConfirmationAlert] = hookResult;
-      
+
       // Should not throw when primary handler is undefined
-      expect(() => 
-        almConfirmationAlert('Title', 'Body', 'Primary')
-      ).not.toThrow();
+      expect(() => almConfirmationAlert('Title', 'Body', 'Primary')).not.toThrow();
     });
 
     it('should handle missing secondary action handler', () => {
       const [almConfirmationAlert] = hookResult;
-      
+
       // Should not throw when secondary handler is undefined
-      expect(() => 
-        almConfirmationAlert('Title', 'Body', 'Primary', 'Secondary')
-      ).not.toThrow();
+      expect(() => almConfirmationAlert('Title', 'Body', 'Primary', 'Secondary')).not.toThrow();
     });
 
     it('should use empty string for missing secondary label', () => {
       const [almConfirmationAlert] = hookResult;
-      
+
       // Should not throw when secondary label is undefined
-      expect(() => 
-        almConfirmationAlert('Title', 'Body', 'Primary')
-      ).not.toThrow();
+      expect(() => almConfirmationAlert('Title', 'Body', 'Primary')).not.toThrow();
     });
   });
 
@@ -249,18 +284,18 @@ describe('useConfirmationAlert', () => {
     it('should dispatch almDisableBackground on show', () => {
       const [almConfirmationAlert] = hookResult;
       dispatchedEvents = [];
-      
+
       almConfirmationAlert('Title', 'Body', 'Primary');
-      
+
       const disableEvents = dispatchedEvents.filter(e => e.type === 'almDisableBackground');
       expect(disableEvents.length).toBeGreaterThan(0);
     });
 
     it('should dispatch event to document', () => {
       const [almConfirmationAlert] = hookResult;
-      
+
       almConfirmationAlert('Title', 'Body', 'Primary');
-      
+
       expect(document.dispatchEvent).toHaveBeenCalled();
     });
   });
@@ -268,9 +303,9 @@ describe('useConfirmationAlert', () => {
   describe('DOM Integration', () => {
     it('should render to element with id alertDialog', () => {
       const [almConfirmationAlert] = hookResult;
-      
+
       almConfirmationAlert('Title', 'Body', 'Primary');
-      
+
       // Check that render was called with the alertDialog element
       const renderCallsWithContainer = mockRenderCalls.filter(
         call => call[1] && call[1].id === 'alertDialog'
@@ -282,9 +317,9 @@ describe('useConfirmationAlert', () => {
       // Remove the alert container
       const el = document.getElementById('alertDialog');
       if (el) el.remove();
-      
+
       const [almConfirmationAlert] = hookResult;
-      
+
       // React will throw when trying to render to null element
       expect(() => almConfirmationAlert('Title', 'Body', 'Primary')).toThrow();
     });
@@ -293,68 +328,54 @@ describe('useConfirmationAlert', () => {
   describe('Parameter Handling', () => {
     it('should handle title parameter', () => {
       const [almConfirmationAlert] = hookResult;
-      
-      expect(() => 
-        almConfirmationAlert('Custom Title', 'Body', 'Primary')
-      ).not.toThrow();
+
+      expect(() => almConfirmationAlert('Custom Title', 'Body', 'Primary')).not.toThrow();
     });
 
     it('should handle body parameter', () => {
       const [almConfirmationAlert] = hookResult;
-      
-      expect(() => 
-        almConfirmationAlert('Title', 'Custom Body Content', 'Primary')
-      ).not.toThrow();
+
+      expect(() => almConfirmationAlert('Title', 'Custom Body Content', 'Primary')).not.toThrow();
     });
 
     it('should handle JSX body', () => {
       const [almConfirmationAlert] = hookResult;
       const React = require('react');
       const jsxBody = React.createElement('div', {}, 'JSX Content');
-      
-      expect(() => 
-        almConfirmationAlert('Title', jsxBody, 'Primary')
-      ).not.toThrow();
+
+      expect(() => almConfirmationAlert('Title', jsxBody, 'Primary')).not.toThrow();
     });
 
     it('should handle primary action label', () => {
       const [almConfirmationAlert] = hookResult;
-      
-      expect(() => 
-        almConfirmationAlert('Title', 'Body', 'Confirm')
-      ).not.toThrow();
+
+      expect(() => almConfirmationAlert('Title', 'Body', 'Confirm')).not.toThrow();
     });
 
     it('should handle secondary action label', () => {
       const [almConfirmationAlert] = hookResult;
-      
-      expect(() => 
-        almConfirmationAlert('Title', 'Body', 'Confirm', 'Cancel')
-      ).not.toThrow();
+
+      expect(() => almConfirmationAlert('Title', 'Body', 'Confirm', 'Cancel')).not.toThrow();
     });
 
     it('should handle empty strings', () => {
       const [almConfirmationAlert] = hookResult;
-      
-      expect(() => 
-        almConfirmationAlert('', '', '', '')
-      ).not.toThrow();
+
+      expect(() => almConfirmationAlert('', '', '', '')).not.toThrow();
     });
 
     it('should handle long text', () => {
       const [almConfirmationAlert] = hookResult;
       const longText = 'A'.repeat(1000);
-      
-      expect(() => 
-        almConfirmationAlert(longText, longText, longText, longText)
-      ).not.toThrow();
+
+      expect(() => almConfirmationAlert(longText, longText, longText, longText)).not.toThrow();
     });
   });
 
   describe('Multiple Alerts', () => {
     it('should handle consecutive calls', () => {
       const [almConfirmationAlert] = hookResult;
-      
+
       expect(() => {
         almConfirmationAlert('Title 1', 'Body 1', 'Primary 1');
         almConfirmationAlert('Title 2', 'Body 2', 'Primary 2');
@@ -364,7 +385,7 @@ describe('useConfirmationAlert', () => {
 
     it('should update alert content on subsequent calls', () => {
       const [almConfirmationAlert] = hookResult;
-      
+
       expect(() => {
         almConfirmationAlert('First', 'First Body', 'OK');
         almConfirmationAlert('Second', 'Second Body', 'OK');
@@ -377,8 +398,8 @@ describe('useConfirmationAlert', () => {
       const [almConfirmationAlert] = hookResult;
       const primaryFn = jest.fn();
       const secondaryFn = jest.fn();
-      
-      expect(() => 
+
+      expect(() =>
         almConfirmationAlert('Title', 'Body', 'Primary', 'Secondary', primaryFn, secondaryFn)
       ).not.toThrow();
     });
@@ -386,19 +407,18 @@ describe('useConfirmationAlert', () => {
     it('should handle mixed optional parameters', () => {
       const [almConfirmationAlert] = hookResult;
       const primaryFn = jest.fn();
-      
-      expect(() => 
+
+      expect(() =>
         almConfirmationAlert('Title', 'Body', 'Primary', undefined, primaryFn)
       ).not.toThrow();
     });
 
     it('should handle all undefined optional parameters', () => {
       const [almConfirmationAlert] = hookResult;
-      
-      expect(() => 
+
+      expect(() =>
         almConfirmationAlert('Title', 'Body', 'Primary', undefined, undefined, undefined, undefined)
       ).not.toThrow();
     });
   });
 });
-

@@ -203,5 +203,4 @@ describe('ALMLeaderBoardItem', () => {
       expect(container.textContent).toContain("John O'Connor <test@example.com>");
     });
   });
-
 });

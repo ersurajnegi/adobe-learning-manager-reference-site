@@ -290,5 +290,4 @@ describe('ALMBrowseCatalog', () => {
       expect(container2.textContent).toContain('Catalog 2');
     });
   });
-
 });

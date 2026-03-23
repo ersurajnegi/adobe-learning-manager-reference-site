@@ -338,5 +338,4 @@ describe('ALMLoader', () => {
       expect(section?.className).toContain('456class');
     });
   });
-
 });

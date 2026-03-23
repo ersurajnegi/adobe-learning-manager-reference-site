@@ -396,5 +396,4 @@ describe('PrimeCommunityPostFilters', () => {
       expect(container.querySelector('[data-testid="prime-dropdown"]')).toBeTruthy();
     });
   });
-
 });

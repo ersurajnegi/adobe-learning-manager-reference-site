@@ -409,5 +409,4 @@ describe('PrimeCommunityBoardFilters', () => {
       expect(screen.getByText('A')).toBeTruthy();
     });
   });
-
 });

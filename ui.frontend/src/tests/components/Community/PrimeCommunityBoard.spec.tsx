@@ -48,8 +48,12 @@ jest.mock('../../../almLib/utils/inline_svg', () => ({
 jest.mock('../../../almLib/components/Community/PrimeCommunityBoardOptions', () => ({
   PrimeCommunityBoardOptions: ({ reportBoardHandler, copyBoardUrlHandler }: any) => (
     <div data-testid="board-options">
-      <button onClick={reportBoardHandler} data-testid="report-board-btn">Report</button>
-      <button onClick={copyBoardUrlHandler} data-testid="copy-url-btn">Copy URL</button>
+      <button onClick={reportBoardHandler} data-testid="report-board-btn">
+        Report
+      </button>
+      <button onClick={copyBoardUrlHandler} data-testid="copy-url-btn">
+        Copy URL
+      </button>
     </div>
   ),
 }));
@@ -164,12 +168,16 @@ describe('PrimeCommunityBoard', () => {
     });
 
     it('should render with border when showBorder prop is true', () => {
-      const { container } = renderWithIntl(<PrimeCommunityBoard board={mockBoard} showBorder={true} />);
+      const { container } = renderWithIntl(
+        <PrimeCommunityBoard board={mockBoard} showBorder={true} />
+      );
       expect(container.querySelector('.primeBoardItemWithBorder')).toBeTruthy();
     });
 
     it('should render without border when showBorder prop is false', () => {
-      const { container } = renderWithIntl(<PrimeCommunityBoard board={mockBoard} showBorder={false} />);
+      const { container } = renderWithIntl(
+        <PrimeCommunityBoard board={mockBoard} showBorder={false} />
+      );
       expect(container.querySelector('.primeBoardItem')).toBeTruthy();
     });
   });
@@ -325,14 +333,14 @@ describe('PrimeCommunityBoard', () => {
     it('should toggle board options on click', () => {
       renderWithIntl(<PrimeCommunityBoard board={mockBoard} />);
       const optionsButton = document.getElementById('prime-board-options-board-123');
-      
+
       // Initially options should not be visible
       expect(screen.queryByTestId('board-options')).toBeNull();
-      
+
       // Click to show options
       fireEvent.click(optionsButton!);
       expect(screen.getByTestId('board-options')).toBeTruthy();
-      
+
       // Click again to hide options
       fireEvent.click(optionsButton!);
       expect(screen.queryByTestId('board-options')).toBeNull();
@@ -341,7 +349,7 @@ describe('PrimeCommunityBoard', () => {
     it('should show board options when toggled', () => {
       renderWithIntl(<PrimeCommunityBoard board={mockBoard} />);
       const optionsButton = document.getElementById('prime-board-options-board-123');
-      
+
       fireEvent.click(optionsButton!);
       expect(screen.getByTestId('report-board-btn')).toBeTruthy();
       expect(screen.getByTestId('copy-url-btn')).toBeTruthy();
@@ -352,7 +360,7 @@ describe('PrimeCommunityBoard', () => {
     it('should navigate to board details page when board name is clicked', () => {
       renderWithIntl(<PrimeCommunityBoard board={mockBoard} />);
       const boardName = screen.getByText('Test Board');
-      
+
       fireEvent.click(boardName);
       expect(mockNavigateToBoardDetailsPage).toHaveBeenCalledWith('board-123');
     });
@@ -360,7 +368,7 @@ describe('PrimeCommunityBoard', () => {
     it('should navigate to board details page when board name is accessed via keyboard', () => {
       renderWithIntl(<PrimeCommunityBoard board={mockBoard} />);
       const boardName = screen.getByText('Test Board');
-      
+
       fireEvent.keyDown(boardName);
       expect(mockNavigateToBoardDetailsPage).toHaveBeenCalledWith('board-123');
     });
@@ -368,7 +376,7 @@ describe('PrimeCommunityBoard', () => {
     it('should have correct accessibility attributes for board name', () => {
       renderWithIntl(<PrimeCommunityBoard board={mockBoard} />);
       const boardName = screen.getByText('Test Board');
-      
+
       expect(boardName.getAttribute('role')).toBe('button');
       expect(boardName.getAttribute('tabIndex')).toBe('0');
     });
@@ -378,11 +386,11 @@ describe('PrimeCommunityBoard', () => {
     it('should show confirmation alert when report is clicked', () => {
       renderWithIntl(<PrimeCommunityBoard board={mockBoard} />);
       const optionsButton = document.getElementById('prime-board-options-board-123');
-      
+
       fireEvent.click(optionsButton!);
       const reportButton = screen.getByTestId('report-board-btn');
       fireEvent.click(reportButton);
-      
+
       expect(mockAlmConfirmationAlert).toHaveBeenCalledWith(
         'Confirmation Required',
         expect.stringContaining('Are you sure you want to report this board'),
@@ -396,14 +404,14 @@ describe('PrimeCommunityBoard', () => {
       mockAlmConfirmationAlert.mockImplementation((title, message, confirm, cancel, callback) => {
         callback();
       });
-      
+
       renderWithIntl(<PrimeCommunityBoard board={mockBoard} />);
       const optionsButton = document.getElementById('prime-board-options-board-123');
-      
+
       fireEvent.click(optionsButton!);
       const reportButton = screen.getByTestId('report-board-btn');
       fireEvent.click(reportButton);
-      
+
       await new Promise(resolve => setTimeout(resolve, 0));
       expect(mockReportBoard).toHaveBeenCalledWith('board-123');
     });
@@ -413,16 +421,12 @@ describe('PrimeCommunityBoard', () => {
     it('should show success alert when copy URL is clicked', () => {
       renderWithIntl(<PrimeCommunityBoard board={mockBoard} />);
       const optionsButton = document.getElementById('prime-board-options-board-123');
-      
+
       fireEvent.click(optionsButton!);
       const copyUrlButton = screen.getByTestId('copy-url-btn');
       fireEvent.click(copyUrlButton);
-      
-      expect(mockAlmAlert).toHaveBeenCalledWith(
-        true,
-        'URL copied successfully',
-        'success'
-      );
+
+      expect(mockAlmAlert).toHaveBeenCalledWith(true, 'URL copied successfully', 'success');
     });
   });
 
@@ -430,9 +434,9 @@ describe('PrimeCommunityBoard', () => {
     it('should show tooltip on touch start', () => {
       renderWithIntl(<PrimeCommunityBoard board={mockBoard} />);
       const infoIcon = screen.getByTestId('info-icon').parentElement;
-      
+
       fireEvent.touchStart(infoIcon!);
-      
+
       const tooltip = document.getElementById('board-123-tooltipText');
       expect(tooltip?.getAttribute('style')).toContain('display:block');
     });
@@ -440,13 +444,13 @@ describe('PrimeCommunityBoard', () => {
     it('should hide tooltip when clicking outside', () => {
       renderWithIntl(<PrimeCommunityBoard board={mockBoard} />);
       const infoIcon = screen.getByTestId('info-icon').parentElement;
-      
+
       // Show tooltip
       fireEvent.touchStart(infoIcon!);
-      
+
       // Click outside
       fireEvent.click(document.body);
-      
+
       const tooltip = document.getElementById('board-123-tooltipText');
       expect(tooltip?.getAttribute('style')).toContain('display:none');
     });
@@ -500,21 +504,21 @@ describe('PrimeCommunityBoard', () => {
       mockAlmConfirmationAlert.mockImplementation((title, message, confirm, cancel, callback) => {
         callback();
       });
-      
+
       renderWithIntl(<PrimeCommunityBoard board={mockBoard} />);
-      
+
       // Open options
       const optionsButton = document.getElementById('prime-board-options-board-123');
       fireEvent.click(optionsButton!);
       expect(screen.getByTestId('board-options')).toBeTruthy();
-      
+
       // Click report
       const reportButton = screen.getByTestId('report-board-btn');
       fireEvent.click(reportButton);
-      
+
       // Verify confirmation shown
       expect(mockAlmConfirmationAlert).toHaveBeenCalled();
-      
+
       // Verify report was called
       await new Promise(resolve => setTimeout(resolve, 0));
       expect(mockReportBoard).toHaveBeenCalledWith('board-123');
@@ -522,16 +526,16 @@ describe('PrimeCommunityBoard', () => {
 
     it('should handle complete user flow: open options, copy URL', () => {
       renderWithIntl(<PrimeCommunityBoard board={mockBoard} />);
-      
+
       // Open options
       const optionsButton = document.getElementById('prime-board-options-board-123');
       fireEvent.click(optionsButton!);
       expect(screen.getByTestId('board-options')).toBeTruthy();
-      
+
       // Click copy URL
       const copyUrlButton = screen.getByTestId('copy-url-btn');
       fireEvent.click(copyUrlButton);
-      
+
       // Verify success alert shown
       expect(mockAlmAlert).toHaveBeenCalledWith(true, 'URL copied successfully', 'success');
     });
@@ -539,12 +543,12 @@ describe('PrimeCommunityBoard', () => {
     it('should handle tooltip show and hide cycle', () => {
       renderWithIntl(<PrimeCommunityBoard board={mockBoard} />);
       const infoIcon = screen.getByTestId('info-icon').parentElement;
-      
+
       // Show tooltip
       fireEvent.touchStart(infoIcon!);
       let tooltip = document.getElementById('board-123-tooltipText');
       expect(tooltip?.getAttribute('style')).toContain('display:block');
-      
+
       // Hide tooltip
       fireEvent.click(document.body);
       tooltip = document.getElementById('board-123-tooltipText');
@@ -569,7 +573,7 @@ describe('PrimeCommunityBoard', () => {
     it('should support keyboard navigation for board name', () => {
       renderWithIntl(<PrimeCommunityBoard board={mockBoard} />);
       const boardName = screen.getByText('Test Board');
-      
+
       fireEvent.keyDown(boardName);
       expect(mockNavigateToBoardDetailsPage).toHaveBeenCalled();
     });
@@ -581,4 +585,3 @@ describe('PrimeCommunityBoard', () => {
     });
   });
 });
-

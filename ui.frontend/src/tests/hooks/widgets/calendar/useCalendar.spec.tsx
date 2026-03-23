@@ -1,6 +1,6 @@
 /**
  * Unit Tests for useCalendar Hook
- * 
+ *
  * Hook handles:
  * - Calendar data fetching with optional year/month filters
  * - Cities data fetching
@@ -281,9 +281,7 @@ describe('useCalendar', () => {
       const { result } = renderHook(() => useCalendar({}));
 
       await act(async () => {
-        await expect(
-          result.current.getCPrimeCalendarData('user-123')
-        ).rejects.toThrow('API Error');
+        await expect(result.current.getCPrimeCalendarData('user-123')).rejects.toThrow('API Error');
       });
     });
 
@@ -536,9 +534,7 @@ describe('useCalendar', () => {
       const { result } = renderHook(() => useCalendar({}));
 
       await act(async () => {
-        await expect(
-          result.current.getCPrimeCalendarData('user-123')
-        ).rejects.toThrow();
+        await expect(result.current.getCPrimeCalendarData('user-123')).rejects.toThrow();
       });
     });
 
@@ -548,9 +544,7 @@ describe('useCalendar', () => {
       const { result } = renderHook(() => useCalendar({}));
 
       await act(async () => {
-        await expect(
-          result.current.getCPrimeCalendarData('user-123')
-        ).rejects.toThrow();
+        await expect(result.current.getCPrimeCalendarData('user-123')).rejects.toThrow();
       });
     });
 
@@ -645,4 +639,3 @@ describe('useCalendar', () => {
     });
   });
 });
-

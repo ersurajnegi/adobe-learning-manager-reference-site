@@ -412,5 +412,4 @@ describe('PrimeDropdown', () => {
       expect(options.length).toBe(3);
     });
   });
-
 });

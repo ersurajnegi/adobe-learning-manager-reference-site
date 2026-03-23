@@ -181,7 +181,6 @@ describe('PrimeCommunityReplies', () => {
       expect(replies.length).toBe(0);
     });
 
-
     it('should handle items with undefined parent.id', () => {
       mockItems = [{ id: 'reply6', parent: {}, content: 'Reply 6' }];
       renderComponent();
@@ -384,7 +383,6 @@ describe('PrimeCommunityReplies', () => {
   });
 
   describe('Edge Cases', () => {
-
     it('should handle missing props.object.id', () => {
       expect(() => renderComponent({ object: {} })).not.toThrow();
     });
@@ -402,7 +400,5 @@ describe('PrimeCommunityReplies', () => {
 
       expect(() => fireEvent.click(deleteButton)).not.toThrow();
     });
-
-
   });
 });

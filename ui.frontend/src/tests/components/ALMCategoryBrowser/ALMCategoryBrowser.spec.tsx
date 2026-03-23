@@ -418,5 +418,4 @@ describe('ALMCategoryBrowser', () => {
       }, 100);
     });
   });
-
 });

@@ -620,5 +620,4 @@ describe('PrimeInstanceCardMobile', () => {
       expect(container.querySelector('[role="progressbar"]')).toBeFalsy();
     });
   });
-
 });

@@ -194,9 +194,7 @@ describe('AlertDialog', () => {
     });
 
     it('should toggle visibility', () => {
-      const { rerender } = render(
-        <AlertDialog type="success" show={true} message="Test" />
-      );
+      const { rerender } = render(<AlertDialog type="success" show={true} message="Test" />);
       expect(screen.getByRole('alert')).toBeTruthy();
 
       rerender(<AlertDialog type="success" show={false} message="Test" />);
@@ -216,28 +214,21 @@ describe('AlertDialog', () => {
 
   describe('CSS Classes', () => {
     it('should apply alert classes', () => {
-      const { container } = render(
-        <AlertDialog type="success" show={true} message="Test" />
-      );
+      const { container } = render(<AlertDialog type="success" show={true} message="Test" />);
       const backdrop = container.querySelector('[class*="alertbackdrop"]');
       expect(backdrop).toBeTruthy();
     });
 
     it('should apply icon type class', () => {
-      const { container } = render(
-        <AlertDialog type="success" show={true} message="Test" />
-      );
+      const { container } = render(<AlertDialog type="success" show={true} message="Test" />);
       const iconType = container.querySelector('[class*="alertIconType"]');
       expect(iconType).toBeTruthy();
     });
 
     it('should apply message class', () => {
-      const { container } = render(
-        <AlertDialog type="success" show={true} message="Test" />
-      );
+      const { container } = render(<AlertDialog type="success" show={true} message="Test" />);
       const messageDiv = container.querySelector('[class*="alertMessage"]');
       expect(messageDiv).toBeTruthy();
     });
   });
 });
-

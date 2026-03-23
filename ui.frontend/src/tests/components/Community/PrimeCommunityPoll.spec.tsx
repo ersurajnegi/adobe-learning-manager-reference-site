@@ -1007,7 +1007,6 @@ describe('PrimeCommunityPoll', () => {
       expect(radioButtons.length).toBe(15);
     });
 
-
     it('should handle totalVotes of 0 in percentage calculation', () => {
       const zeroVotesPost = {
         ...mockPost,

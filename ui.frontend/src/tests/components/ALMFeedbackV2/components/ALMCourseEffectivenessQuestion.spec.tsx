@@ -40,7 +40,15 @@ jest.mock('@react-spectrum/layout', () => ({
 }));
 
 jest.mock('@react-spectrum/radio', () => ({
-  RadioGroup: ({ children, isDisabled, isRequired, orientation, onChange, errorMessage, ...props }: any) => (
+  RadioGroup: ({
+    children,
+    isDisabled,
+    isRequired,
+    orientation,
+    onChange,
+    errorMessage,
+    ...props
+  }: any) => (
     <div
       data-testid="radio-group"
       data-disabled={isDisabled}
@@ -58,12 +66,7 @@ jest.mock('@react-spectrum/radio', () => ({
   ),
   Radio: ({ value, children, UNSAFE_className, ...props }: any) => (
     <label data-testid={`radio-${value}`} className={UNSAFE_className}>
-      <input
-        type="radio"
-        value={value}
-        data-testid={`radio-input-${value}`}
-        {...props}
-      />
+      <input type="radio" value={value} data-testid={`radio-input-${value}`} {...props} />
       <span>{children}</span>
     </label>
   ),
@@ -104,7 +107,7 @@ describe('ALMCourseEffectivenessQuestionComponent', () => {
       };
       return translations[key] || key;
     });
-    
+
     mockGetTranslationsReplaced.mockImplementation((key: string, params: any) => {
       if (key === 'alm.feedback.text.question') {
         return `Question ${params.n}`;
@@ -114,7 +117,7 @@ describe('ALMCourseEffectivenessQuestionComponent', () => {
       }
       return key;
     });
-    
+
     mockUseProvider.mockReturnValue({ theme: 'light-theme' });
   });
 
@@ -137,7 +140,9 @@ describe('ALMCourseEffectivenessQuestionComponent', () => {
     });
 
     it('should render question label with locale attribute', () => {
-      const { container } = render(<ALMCourseEffectivenessQuestionComponent {...defaultProps} locale="fr" />);
+      const { container } = render(
+        <ALMCourseEffectivenessQuestionComponent {...defaultProps} locale="fr" />
+      );
       const label = container.querySelector('label[lang="fr"]');
       expect(label).toBeTruthy();
     });
@@ -173,7 +178,9 @@ describe('ALMCourseEffectivenessQuestionComponent', () => {
 
     it('should call GetTranslationsReplaced for question text with correct order', () => {
       render(<ALMCourseEffectivenessQuestionComponent {...defaultProps} order={5} />);
-      expect(mockGetTranslationsReplaced).toHaveBeenCalledWith('alm.feedback.text.question', { n: 5 });
+      expect(mockGetTranslationsReplaced).toHaveBeenCalledWith('alm.feedback.text.question', {
+        n: 5,
+      });
     });
 
     it('should call GetTranslationsReplaced for description with min and max', () => {
@@ -207,7 +214,9 @@ describe('ALMCourseEffectivenessQuestionComponent', () => {
     it('should set correct aria-labelledby', () => {
       render(<ALMCourseEffectivenessQuestionComponent {...defaultProps} />);
       const radioGroup = screen.getByTestId('radio-group');
-      expect(radioGroup.getAttribute('aria-labelledby')).toBe('question-123-question-text question-123-info');
+      expect(radioGroup.getAttribute('aria-labelledby')).toBe(
+        'question-123-question-text question-123-info'
+      );
     });
 
     it('should not be disabled by default', () => {
@@ -274,10 +283,7 @@ describe('ALMCourseEffectivenessQuestionComponent', () => {
     it('should pass correct question id to onAnswerChange', () => {
       const customQuestion = { ...mockQuestion, id: 'custom-id' };
       render(
-        <ALMCourseEffectivenessQuestionComponent
-          {...defaultProps}
-          question={customQuestion}
-        />
+        <ALMCourseEffectivenessQuestionComponent {...defaultProps} question={customQuestion} />
       );
       const radioGroup = screen.getByTestId('radio-group');
       fireEvent.click(radioGroup);
@@ -382,17 +388,23 @@ describe('ALMCourseEffectivenessQuestionComponent', () => {
   describe('Question Order', () => {
     it('should handle order 1', () => {
       render(<ALMCourseEffectivenessQuestionComponent {...defaultProps} order={1} />);
-      expect(mockGetTranslationsReplaced).toHaveBeenCalledWith('alm.feedback.text.question', { n: 1 });
+      expect(mockGetTranslationsReplaced).toHaveBeenCalledWith('alm.feedback.text.question', {
+        n: 1,
+      });
     });
 
     it('should handle order 5', () => {
       render(<ALMCourseEffectivenessQuestionComponent {...defaultProps} order={5} />);
-      expect(mockGetTranslationsReplaced).toHaveBeenCalledWith('alm.feedback.text.question', { n: 5 });
+      expect(mockGetTranslationsReplaced).toHaveBeenCalledWith('alm.feedback.text.question', {
+        n: 5,
+      });
     });
 
     it('should handle order 10', () => {
       render(<ALMCourseEffectivenessQuestionComponent {...defaultProps} order={10} />);
-      expect(mockGetTranslationsReplaced).toHaveBeenCalledWith('alm.feedback.text.question', { n: 10 });
+      expect(mockGetTranslationsReplaced).toHaveBeenCalledWith('alm.feedback.text.question', {
+        n: 10,
+      });
     });
   });
 
@@ -403,14 +415,18 @@ describe('ALMCourseEffectivenessQuestionComponent', () => {
     });
 
     it('should handle very long question text', () => {
-      const longText = 'This is a very long question text that might wrap across multiple lines in the UI';
+      const longText =
+        'This is a very long question text that might wrap across multiple lines in the UI';
       render(<ALMCourseEffectivenessQuestionComponent {...defaultProps} questionText={longText} />);
       expect(screen.getByText(longText)).toBeTruthy();
     });
 
     it('should handle special characters in question text', () => {
-      const specialText = "How effective was this course? (Rate 1-10, where 1 is 'poor' and 10 is 'excellent')";
-      render(<ALMCourseEffectivenessQuestionComponent {...defaultProps} questionText={specialText} />);
+      const specialText =
+        "How effective was this course? (Rate 1-10, where 1 is 'poor' and 10 is 'excellent')";
+      render(
+        <ALMCourseEffectivenessQuestionComponent {...defaultProps} questionText={specialText} />
+      );
       expect(screen.getByText(specialText)).toBeTruthy();
     });
 
@@ -494,18 +510,18 @@ describe('ALMCourseEffectivenessQuestionComponent', () => {
   describe('Integration', () => {
     it('should render complete component with all elements', () => {
       const { container } = render(<ALMCourseEffectivenessQuestionComponent {...defaultProps} />);
-      
+
       // Check label
       expect(container.querySelector('label#question-123')).toBeTruthy();
-      
+
       // Check radio group
       expect(screen.getByTestId('radio-group')).toBeTruthy();
-      
+
       // Check all radio buttons
       for (let i = 1; i <= 10; i++) {
         expect(screen.getByTestId(`radio-${i}`)).toBeTruthy();
       }
-      
+
       // Check helper texts
       expect(screen.getByText('Not at all likely')).toBeTruthy();
       expect(screen.getByText('Extremely likely')).toBeTruthy();
@@ -514,12 +530,16 @@ describe('ALMCourseEffectivenessQuestionComponent', () => {
     it('should maintain consistent structure across renders', () => {
       const { rerender } = render(<ALMCourseEffectivenessQuestionComponent {...defaultProps} />);
       const initialRadios = screen.getAllByTestId(/^radio-\d+$/);
-      
-      rerender(<ALMCourseEffectivenessQuestionComponent {...defaultProps} questionText="Updated question" />);
+
+      rerender(
+        <ALMCourseEffectivenessQuestionComponent
+          {...defaultProps}
+          questionText="Updated question"
+        />
+      );
       const updatedRadios = screen.getAllByTestId(/^radio-\d+$/);
-      
+
       expect(updatedRadios).toHaveLength(initialRadios.length);
     });
   });
 });
-

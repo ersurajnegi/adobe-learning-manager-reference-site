@@ -64,30 +64,37 @@ jest.mock('../../../almLib/utils/inline_svg', () => ({
 
 // Mock child components
 jest.mock('../../../almLib/components/Common/ALMImage', () => ({
-  ALMImage: ({ src, altText }: any) => (
-    <img data-testid="alm-image" src={src} alt={altText} />
-  ),
+  ALMImage: ({ src, altText }: any) => <img data-testid="alm-image" src={src} alt={altText} />,
 }));
 
-jest.mock('../../../almLib/components/CustomPages/ALMStripWidgetHeader/ALMStripWidgetHeader', () => ({
-  __esModule: true,
-  default: ({ heading }: any) => <div data-testid="strip-widget-header">{heading}</div>,
-}));
+jest.mock(
+  '../../../almLib/components/CustomPages/ALMStripWidgetHeader/ALMStripWidgetHeader',
+  () => ({
+    __esModule: true,
+    default: ({ heading }: any) => <div data-testid="strip-widget-header">{heading}</div>,
+  })
+);
 
-jest.mock('../../../almLib/components/CustomPages/ALMNoAccessContainer/ALMNoAccessContainer', () => ({
-  __esModule: true,
-  default: () => <div data-testid="no-access-container">No Access</div>,
-}));
+jest.mock(
+  '../../../almLib/components/CustomPages/ALMNoAccessContainer/ALMNoAccessContainer',
+  () => ({
+    __esModule: true,
+    default: () => <div data-testid="no-access-container">No Access</div>,
+  })
+);
 
 jest.mock('../../../almLib/components/CustomPages/ALMWidgetLoader/ALMWidgetLoader', () => ({
   __esModule: true,
   default: () => <div data-testid="widget-loader">Loading...</div>,
 }));
 
-jest.mock('../../../almLib/components/CustomPages/ALMWidgetInspectMode/ALMWidgetInspectMode', () => ({
-  __esModule: true,
-  default: () => <div data-testid="inspect-mode">Inspect Mode</div>,
-}));
+jest.mock(
+  '../../../almLib/components/CustomPages/ALMWidgetInspectMode/ALMWidgetInspectMode',
+  () => ({
+    __esModule: true,
+    default: () => <div data-testid="inspect-mode">Inspect Mode</div>,
+  })
+);
 
 // Helper to wrap component with IntlProvider
 const renderWithIntl = (component: React.ReactElement) => {
@@ -172,8 +179,8 @@ describe('ALMSocialLearning', () => {
 
     mockGetTranslation.mockImplementation((key: string) => key);
     mockGetTranslationReplaced.mockImplementation((key: string, value: any) => `${key}: ${value}`);
-    mockGetTranslationsReplaced.mockImplementation((key: string, params: any) => 
-      `${key}: ${JSON.stringify(params)}`
+    mockGetTranslationsReplaced.mockImplementation(
+      (key: string, params: any) => `${key}: ${JSON.stringify(params)}`
     );
 
     mockUseWidgetLayout.mockReturnValue({
@@ -447,7 +454,9 @@ describe('ALMSocialLearning', () => {
       });
 
       renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      const exploreButtons = document.querySelectorAll('[data-automationid="social-explore-button"]');
+      const exploreButtons = document.querySelectorAll(
+        '[data-automationid="social-explore-button"]'
+      );
       expect(exploreButtons.length).toBeGreaterThan(0);
     });
 
@@ -465,7 +474,9 @@ describe('ALMSocialLearning', () => {
       });
 
       renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      const exploreButtons = document.querySelectorAll('[data-automationid="social-explore-button"]');
+      const exploreButtons = document.querySelectorAll(
+        '[data-automationid="social-explore-button"]'
+      );
       expect(exploreButtons.length).toBe(0);
     });
   });
@@ -718,4 +729,3 @@ describe('ALMSocialLearning', () => {
     });
   });
 });
-

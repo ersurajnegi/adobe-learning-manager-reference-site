@@ -452,5 +452,4 @@ describe('PrimeCommunityComments', () => {
       expect(screen.getByTestId('comment-comment-3')).toBeTruthy();
     });
   });
-
 });

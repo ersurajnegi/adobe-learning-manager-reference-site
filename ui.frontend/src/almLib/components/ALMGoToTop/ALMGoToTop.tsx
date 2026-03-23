@@ -31,7 +31,9 @@ const ALMGoToTop = () => {
   }, []);
 
   const classes = useMemo(() => {
-    return showGoToTopButton ? `${styles.goToTopButton} ${styles.show} fixedButton` : styles.goToTopButton;
+    return showGoToTopButton
+      ? `${styles.goToTopButton} ${styles.show} fixedButton`
+      : styles.goToTopButton;
   }, [showGoToTopButton]);
 
   return (

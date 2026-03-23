@@ -336,7 +336,6 @@ describe('PrimeCommunityObjectOptions', () => {
       }).not.toThrow();
     });
 
-
     it('should check myPoll keys length correctly', async () => {
       mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
 
@@ -550,7 +549,6 @@ describe('PrimeCommunityObjectOptions', () => {
       }).not.toThrow();
     });
 
-
     it('should check user.id correctly', async () => {
       mockGetALMUser.mockResolvedValue({ user: { id: 'user123' } } as any);
       renderComponent({
@@ -644,7 +642,6 @@ describe('PrimeCommunityObjectOptions', () => {
         fireEvent.click(reportOption!);
       }).not.toThrow();
     });
-
   });
 
   describe('Separator Rendering', () => {

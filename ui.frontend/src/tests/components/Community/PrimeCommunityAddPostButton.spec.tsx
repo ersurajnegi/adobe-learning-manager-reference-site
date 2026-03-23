@@ -324,5 +324,4 @@ describe('PrimeCommunityAddPostButton', () => {
       expect(mockSavePostHandler).toBe(initialHandler);
     });
   });
-
 });

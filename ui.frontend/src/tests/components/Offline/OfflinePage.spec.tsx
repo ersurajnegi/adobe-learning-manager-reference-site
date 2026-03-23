@@ -1,6 +1,6 @@
 /**
  * Unit Tests for OfflinePage Component
- * 
+ *
  * Component handles:
  * - Offline state display
  * - Navigation to downloads page
@@ -34,17 +34,17 @@ jest.mock('../../../almLib/utils/mobileAppUtils/appUtils', () => ({
 }));
 
 jest.mock('../../../almLib/utils/translationService', () => ({
-  GetTranslation: jest.fn((key) => key),
+  GetTranslation: jest.fn(key => key),
 }));
 
 jest.mock('../../../almLib/utils/inline_svg', () => {
   const React = require('react');
   return {
-    OFFLINE_ICON: jest.fn((altText) => 
+    OFFLINE_ICON: jest.fn(altText =>
       React.createElement('svg', {
         'data-testid': 'offline-icon',
         'aria-label': altText,
-        children: React.createElement('title', {}, altText)
+        children: React.createElement('title', {}, altText),
       })
     ),
   };
@@ -61,7 +61,7 @@ jest.mock('../../../almLib/components/Common/ALMErrorBoundary', () => ({
 describe('OfflinePage', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    
+
     // Reset mocks to default values
     (globalUtils.getALMConfig as jest.Mock).mockReturnValue({
       hideBackButton: false,
@@ -88,7 +88,7 @@ describe('OfflinePage', () => {
     it('should call OFFLINE_ICON when rendering', () => {
       const { OFFLINE_ICON } = require('../../../almLib/utils/inline_svg');
       render(<OfflinePage />);
-      
+
       expect(OFFLINE_ICON).toHaveBeenCalled();
     });
 
@@ -137,12 +137,12 @@ describe('OfflinePage', () => {
       });
 
       const { container } = render(<OfflinePage />);
-      
+
       const buttons = container.querySelectorAll('button[type="button"]');
-      const downloadButton = Array.from(buttons).find(btn => 
+      const downloadButton = Array.from(buttons).find(btn =>
         btn.className.includes('spectrum-Button')
       );
-      
+
       if (downloadButton) {
         fireEvent.click(downloadButton);
         expect(mockNavigateToDownloads).toHaveBeenCalledTimes(1);
@@ -155,12 +155,12 @@ describe('OfflinePage', () => {
       });
 
       const { container } = render(<OfflinePage />);
-      
+
       const buttons = container.querySelectorAll('button[type="button"]');
-      const downloadButton = Array.from(buttons).find(btn => 
+      const downloadButton = Array.from(buttons).find(btn =>
         btn.className.includes('spectrum-Button')
       );
-      
+
       if (downloadButton) {
         fireEvent.click(downloadButton);
         expect(appUtils.sendEventsToApp).not.toHaveBeenCalled();
@@ -179,12 +179,12 @@ describe('OfflinePage', () => {
       });
 
       const { container } = render(<OfflinePage />);
-      
+
       const buttons = container.querySelectorAll('button[type="button"]');
-      const downloadButton = Array.from(buttons).find(btn => 
+      const downloadButton = Array.from(buttons).find(btn =>
         btn.className.includes('spectrum-Button')
       );
-      
+
       if (downloadButton) {
         fireEvent.click(downloadButton);
         expect(mockNavigateToDownloads).toHaveBeenCalledTimes(1);
@@ -197,21 +197,18 @@ describe('OfflinePage', () => {
       });
 
       const { container } = render(<OfflinePage />);
-      
+
       const buttons = container.querySelectorAll('button[type="button"]');
-      const downloadButton = Array.from(buttons).find(btn => 
+      const downloadButton = Array.from(buttons).find(btn =>
         btn.className.includes('spectrum-Button')
       );
-      
+
       if (downloadButton) {
         fireEvent.click(downloadButton);
-        expect(appUtils.sendEventsToApp).toHaveBeenCalledWith(
-          NATIVEAPPEVENTS.RELOAD_IMMERSIVE,
-          {
-            loadDownloadsPage: true,
-            networkStatus: NetworkStatus.OFFLINE,
-          }
-        );
+        expect(appUtils.sendEventsToApp).toHaveBeenCalledWith(NATIVEAPPEVENTS.RELOAD_IMMERSIVE, {
+          loadDownloadsPage: true,
+          networkStatus: NetworkStatus.OFFLINE,
+        });
       }
     });
 
@@ -225,12 +222,12 @@ describe('OfflinePage', () => {
       });
 
       const { container } = render(<OfflinePage />);
-      
+
       const buttons = container.querySelectorAll('button[type="button"]');
-      const downloadButton = Array.from(buttons).find(btn => 
+      const downloadButton = Array.from(buttons).find(btn =>
         btn.className.includes('spectrum-Button')
       );
-      
+
       if (downloadButton) {
         fireEvent.click(downloadButton);
         expect(mockNavigateToDownloads).toHaveBeenCalled();
@@ -242,12 +239,12 @@ describe('OfflinePage', () => {
   describe('Retry Button Click', () => {
     it('should send retry network connection event when clicked', () => {
       const { container } = render(<OfflinePage />);
-      
+
       const buttons = container.querySelectorAll('button');
-      const retryButton = Array.from(buttons).find(btn => 
-        !btn.hasAttribute('type') && btn.className.includes('spectrum-Button')
+      const retryButton = Array.from(buttons).find(
+        btn => !btn.hasAttribute('type') && btn.className.includes('spectrum-Button')
       );
-      
+
       if (retryButton) {
         fireEvent.click(retryButton);
         expect(appUtils.sendEventsToApp).toHaveBeenCalledWith(
@@ -259,12 +256,12 @@ describe('OfflinePage', () => {
 
     it('should send retry event only once per click', () => {
       const { container } = render(<OfflinePage />);
-      
+
       const buttons = container.querySelectorAll('button');
-      const retryButton = Array.from(buttons).find(btn => 
-        !btn.hasAttribute('type') && btn.className.includes('spectrum-Button')
+      const retryButton = Array.from(buttons).find(
+        btn => !btn.hasAttribute('type') && btn.className.includes('spectrum-Button')
       );
-      
+
       if (retryButton) {
         fireEvent.click(retryButton);
         expect(appUtils.sendEventsToApp).toHaveBeenCalledTimes(1);
@@ -273,12 +270,12 @@ describe('OfflinePage', () => {
 
     it('should send retry event on multiple clicks', () => {
       const { container } = render(<OfflinePage />);
-      
+
       const buttons = container.querySelectorAll('button');
-      const retryButton = Array.from(buttons).find(btn => 
-        !btn.hasAttribute('type') && btn.className.includes('spectrum-Button')
+      const retryButton = Array.from(buttons).find(
+        btn => !btn.hasAttribute('type') && btn.className.includes('spectrum-Button')
       );
-      
+
       if (retryButton) {
         fireEvent.click(retryButton);
         fireEvent.click(retryButton);
@@ -299,7 +296,7 @@ describe('OfflinePage', () => {
     it('should render retry button', () => {
       const { container } = render(<OfflinePage />);
       const buttons = container.querySelectorAll('button');
-      const spectrumButtons = Array.from(buttons).filter(btn => 
+      const spectrumButtons = Array.from(buttons).filter(btn =>
         btn.className.includes('spectrum-Button')
       );
       expect(spectrumButtons.length).toBeGreaterThanOrEqual(2);
@@ -343,7 +340,7 @@ describe('OfflinePage', () => {
       (globalUtils.getALMObject as jest.Mock).mockReturnValue({});
 
       const { container } = render(<OfflinePage />);
-      
+
       const downloadButton = container.querySelector('button[type="button"]');
       expect(() => {
         if (downloadButton) fireEvent.click(downloadButton);
@@ -356,7 +353,7 @@ describe('OfflinePage', () => {
       });
 
       const { container } = render(<OfflinePage />);
-      
+
       const downloadButton = container.querySelector('button[type="button"]');
       expect(() => {
         if (downloadButton) fireEvent.click(downloadButton);
@@ -367,7 +364,7 @@ describe('OfflinePage', () => {
       (globalUtils.getQueryParamsFromUrl as jest.Mock).mockReturnValue({});
 
       const { container } = render(<OfflinePage />);
-      
+
       const downloadButton = container.querySelector('button[type="button"]');
       expect(() => {
         if (downloadButton) fireEvent.click(downloadButton);
@@ -428,7 +425,7 @@ describe('OfflinePage', () => {
       });
 
       const { container } = render(<OfflinePage />);
-      
+
       const downloadButton = container.querySelector('button[type="button"]');
       if (downloadButton) {
         fireEvent.click(downloadButton);
@@ -442,7 +439,7 @@ describe('OfflinePage', () => {
       });
 
       const { container } = render(<OfflinePage />);
-      
+
       const downloadButton = container.querySelector('button[type="button"]');
       if (downloadButton) {
         fireEvent.click(downloadButton);
@@ -452,4 +449,3 @@ describe('OfflinePage', () => {
     });
   });
 });
-

@@ -2670,7 +2670,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     });
   }, [training.supplementaryLOs, contentLocale]);
   const showJobAidsForLO = () => {
-    return (  
+    return (
       showJobAids && (
         <div className={styles.paddingSeperator}>
           <div className={styles.headerContainer}>

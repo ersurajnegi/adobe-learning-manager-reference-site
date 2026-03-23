@@ -52,7 +52,12 @@ jest.mock('../../../almLib/contextProviders/userContextProvider', () => ({
 jest.mock('../../../almLib/utils/translationService', () => ({
   getPreferredLocalizedMetadata: (metadata: any) => {
     if (!metadata || metadata.length === 0) {
-      return { name: 'Test Name', description: 'Test Description', overview: '', richTextOverview: '' };
+      return {
+        name: 'Test Name',
+        description: 'Test Description',
+        overview: '',
+        richTextOverview: '',
+      };
     }
     return metadata[0];
   },
@@ -218,12 +223,12 @@ describe('PrimeLPItemContainer', () => {
     it('should toggle collapse state when button is clicked', () => {
       render(<PrimeLPItemContainer {...defaultProps} />);
       const button = screen.getByRole('button');
-      
+
       // Initially collapsed after mount (useEffect)
       fireEvent.click(button);
       // Should be expanded now
       expect(screen.getByTestId('course-item-course1')).toBeTruthy();
-      
+
       // Click again to collapse
       fireEvent.click(button);
       expect(screen.queryByTestId('course-item-course1')).toBeNull();
@@ -233,7 +238,7 @@ describe('PrimeLPItemContainer', () => {
       render(<PrimeLPItemContainer {...defaultProps} />);
       const button = screen.getByRole('button');
       fireEvent.click(button);
-      
+
       expect(screen.getByTestId('course-item-course1')).toBeTruthy();
       expect(screen.getByTestId('course-item-course2')).toBeTruthy();
     });
@@ -250,7 +255,7 @@ describe('PrimeLPItemContainer', () => {
       render(<PrimeLPItemContainer {...defaultProps} />);
       const button = screen.getByRole('button');
       fireEvent.click(button);
-      
+
       expect(screen.getByText('Mandatory Section')).toBeTruthy();
     });
 
@@ -269,14 +274,11 @@ describe('PrimeLPItemContainer', () => {
       };
 
       render(
-        <PrimeLPItemContainer
-          {...defaultProps}
-          training={trainingWithOptionalSection as any}
-        />
+        <PrimeLPItemContainer {...defaultProps} training={trainingWithOptionalSection as any} />
       );
       const button = screen.getByRole('button');
       fireEvent.click(button);
-      
+
       expect(screen.getByText('Optional')).toBeTruthy();
     });
 
@@ -295,14 +297,11 @@ describe('PrimeLPItemContainer', () => {
       };
 
       render(
-        <PrimeLPItemContainer
-          {...defaultProps}
-          training={trainingWithPartialMandatory as any}
-        />
+        <PrimeLPItemContainer {...defaultProps} training={trainingWithPartialMandatory as any} />
       );
       const button = screen.getByRole('button');
       fireEvent.click(button);
-      
+
       expect(screen.getByText('1 out of 2')).toBeTruthy();
     });
   });
@@ -312,7 +311,7 @@ describe('PrimeLPItemContainer', () => {
       render(<PrimeLPItemContainer {...defaultProps} />);
       const button = screen.getByRole('button');
       fireEvent.click(button);
-      
+
       const mandatoryLabels = screen.getAllByTestId('mandatory-label');
       expect(mandatoryLabels.length).toBe(2);
     });
@@ -332,14 +331,11 @@ describe('PrimeLPItemContainer', () => {
       };
 
       render(
-        <PrimeLPItemContainer
-          {...defaultProps}
-          training={trainingWithPartialMandatory as any}
-        />
+        <PrimeLPItemContainer {...defaultProps} training={trainingWithPartialMandatory as any} />
       );
       const button = screen.getByRole('button');
       fireEvent.click(button);
-      
+
       expect(screen.queryByTestId('mandatory-label')).toBeNull();
     });
   });
@@ -365,12 +361,7 @@ describe('PrimeLPItemContainer', () => {
         sections: [],
       };
 
-      render(
-        <PrimeLPItemContainer
-          {...defaultProps}
-          training={trainingWithNoSections as any}
-        />
-      );
+      render(<PrimeLPItemContainer {...defaultProps} training={trainingWithNoSections as any} />);
       expect(screen.getByTestId('training-item-header')).toBeTruthy();
     });
 
@@ -380,12 +371,7 @@ describe('PrimeLPItemContainer', () => {
         subLOs: [],
       };
 
-      render(
-        <PrimeLPItemContainer
-          {...defaultProps}
-          training={trainingWithNoSubLOs as any}
-        />
-      );
+      render(<PrimeLPItemContainer {...defaultProps} training={trainingWithNoSubLOs as any} />);
       expect(screen.getByTestId('training-item-header')).toBeTruthy();
     });
 
@@ -398,12 +384,7 @@ describe('PrimeLPItemContainer', () => {
         },
       };
 
-      render(
-        <PrimeLPItemContainer
-          {...defaultProps}
-          training={trainingWithEnrollment as any}
-        />
-      );
+      render(<PrimeLPItemContainer {...defaultProps} training={trainingWithEnrollment as any} />);
       expect(screen.getByTestId('training-item-header')).toBeTruthy();
     });
   });
@@ -423,15 +404,10 @@ describe('PrimeLPItemContainer', () => {
         ],
       };
 
-      render(
-        <PrimeLPItemContainer
-          {...defaultProps}
-          training={trainingWithCustomOrder as any}
-        />
-      );
+      render(<PrimeLPItemContainer {...defaultProps} training={trainingWithCustomOrder as any} />);
       const button = screen.getByRole('button');
       fireEvent.click(button);
-      
+
       const courses = screen.getAllByTestId(/course-item-/);
       expect(courses[0].getAttribute('data-testid')).toBe('course-item-course2');
       expect(courses[1].getAttribute('data-testid')).toBe('course-item-course1');
@@ -443,7 +419,7 @@ describe('PrimeLPItemContainer', () => {
       render(<PrimeLPItemContainer {...defaultProps} isTrainingLocked={true} />);
       const button = screen.getByRole('button');
       fireEvent.click(button);
-      
+
       const lockedLabels = screen.getAllByTestId('locked-label');
       expect(lockedLabels.length).toBe(2);
     });
@@ -454,7 +430,7 @@ describe('PrimeLPItemContainer', () => {
       const { container } = render(<PrimeLPItemContainer {...defaultProps} />);
       const button = screen.getByRole('button');
       fireEvent.click(button);
-      
+
       const ul = container.querySelector('ul');
       expect(ul).toBeTruthy();
     });
@@ -470,7 +446,7 @@ describe('PrimeLPItemContainer', () => {
       render(<PrimeLPItemContainer {...defaultProps} />);
       const button = screen.getByRole('button');
       fireEvent.click(button);
-      
+
       const sectionName = screen.getByText('Mandatory Section');
       const automationId = sectionName.getAttribute('data-automationid');
       expect(automationId).toBe('Mandatory Section-section-name');
@@ -515,10 +491,10 @@ describe('PrimeLPItemContainer', () => {
           selectedLoList={selectedLoList}
         />
       );
-      
+
       const button = screen.getByRole('button');
       fireEvent.click(button);
-      
+
       // Section should be hidden as all courses are selected
       expect(screen.queryByText('Section 1')).toBeNull();
     });
@@ -578,10 +554,10 @@ describe('PrimeLPItemContainer', () => {
           selectedLoList={selectedLoList}
         />
       );
-      
+
       const button = screen.getByRole('button');
       fireEvent.click(button);
-      
+
       // Section should be hidden as all nested courses are selected
       expect(screen.queryByText('Section with Nested LP')).toBeNull();
     });
@@ -641,10 +617,10 @@ describe('PrimeLPItemContainer', () => {
           selectedLoList={selectedLoList}
         />
       );
-      
+
       const button = screen.getByRole('button');
       fireEvent.click(button);
-      
+
       // Section should still be visible as not all nested courses are selected
       expect(screen.getByText('Section with Nested LP')).toBeTruthy();
     });
@@ -660,26 +636,21 @@ describe('PrimeLPItemContainer', () => {
         },
       };
 
-      render(
-        <PrimeLPItemContainer
-          {...defaultProps}
-          training={trainingWithEnrollment as any}
-        />
-      );
-      
+      render(<PrimeLPItemContainer {...defaultProps} training={trainingWithEnrollment as any} />);
+
       const button = screen.getByRole('button');
       fireEvent.click(button);
-      
+
       // Courses should receive isParentLOEnrolled as true
       expect(screen.getByTestId('course-item-course1')).toBeTruthy();
     });
 
     it('should pass isParentLOEnrolled as false when training has no enrollment', () => {
       render(<PrimeLPItemContainer {...defaultProps} />);
-      
+
       const button = screen.getByRole('button');
       fireEvent.click(button);
-      
+
       expect(screen.getByTestId('course-item-course1')).toBeTruthy();
     });
   });
@@ -698,27 +669,21 @@ describe('PrimeLPItemContainer', () => {
           parentHasSubLoOrderEnforced={false}
         />
       );
-      
+
       const button = screen.getByRole('button');
       fireEvent.click(button);
-      
+
       // Children should receive true for parentHasSubLoOrderEnforced
       expect(screen.getByTestId('course-item-course1')).toBeTruthy();
     });
 
     it('should pass parent subLO order enforcement to children', () => {
-      render(
-        <PrimeLPItemContainer
-          {...defaultProps}
-          parentHasSubLoOrderEnforced={true}
-        />
-      );
-      
+      render(<PrimeLPItemContainer {...defaultProps} parentHasSubLoOrderEnforced={true} />);
+
       const button = screen.getByRole('button');
       fireEvent.click(button);
-      
+
       expect(screen.getByTestId('course-item-course1')).toBeTruthy();
     });
   });
 });
-

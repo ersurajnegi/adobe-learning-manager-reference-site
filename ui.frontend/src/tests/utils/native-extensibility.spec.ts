@@ -1,17 +1,27 @@
 jest.mock('@almLib/utils/global', () => ({ getWindowObject: jest.fn(() => ({})) }));
 jest.mock('@almLib/utils/constants', () => ({
-  CERTIFICATION: 'certification', COURSE: 'course',
-  LEARNING_PROGRAM: 'learningProgram', SELF_ENROLL: 'self',
+  CERTIFICATION: 'certification',
+  COURSE: 'course',
+  LEARNING_PROGRAM: 'learningProgram',
+  SELF_ENROLL: 'self',
 }));
 
 import {
-  EXTENSION_LAUNCH_TYPE, EXTENSION_SCOPE_TYPE, InvocationType,
-  openLink, getExtensionAppUrl, getParsedJwt,
-  getExtensionWithinvocationType, getExtension, isExtensionAllowedForLO
+  EXTENSION_LAUNCH_TYPE,
+  EXTENSION_SCOPE_TYPE,
+  InvocationType,
+  openLink,
+  getExtensionAppUrl,
+  getParsedJwt,
+  getExtensionWithinvocationType,
+  getExtension,
+  isExtensionAllowedForLO,
 } from '@almLib/utils/native-extensibility';
 
 describe('native-extensibility', () => {
-  beforeEach(() => { global.open = jest.fn(); });
+  beforeEach(() => {
+    global.open = jest.fn();
+  });
 
   it('enums', () => {
     expect(EXTENSION_LAUNCH_TYPE.NEW_TAB).toBe('NEW_TAB');
@@ -52,9 +62,12 @@ describe('native-extensibility', () => {
   });
 
   it('isExtensionAllowedForLO', () => {
-    expect(isExtensionAllowedForLO({ loType: 'course', enrollmentType: 'self' } as any, {} as any)).toBe(true);
-    expect(isExtensionAllowedForLO({ loType: 'course', enrollmentType: 'admin' } as any, {} as any)).toBe(false);
+    expect(
+      isExtensionAllowedForLO({ loType: 'course', enrollmentType: 'self' } as any, {} as any)
+    ).toBe(true);
+    expect(
+      isExtensionAllowedForLO({ loType: 'course', enrollmentType: 'admin' } as any, {} as any)
+    ).toBe(false);
     isExtensionAllowedForLO({ loType: 'certification' } as any, { validity: '2024' } as any);
   });
 });
-

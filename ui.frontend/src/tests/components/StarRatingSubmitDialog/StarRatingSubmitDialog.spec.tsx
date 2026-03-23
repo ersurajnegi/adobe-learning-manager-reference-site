@@ -512,5 +512,4 @@ describe('StarRatingSubmitDialog', () => {
       expect(starRating.textContent).toContain('Rating: 5');
     });
   });
-
 });

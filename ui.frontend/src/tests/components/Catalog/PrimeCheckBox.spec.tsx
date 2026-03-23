@@ -348,5 +348,4 @@ describe('PrimeCheckbox', () => {
       expect(screen.getByText('Certification')).toBeTruthy();
     });
   });
-
 });

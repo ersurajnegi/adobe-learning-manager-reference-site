@@ -343,5 +343,4 @@ describe('PrimeCommunityBoardsContainer', () => {
       expect(screen.queryByText('Load more')).toBeNull();
     });
   });
-
 });

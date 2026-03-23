@@ -38,7 +38,11 @@ jest.mock('../../../almLib/utils/translationService', () => ({
 }));
 
 jest.mock('../../../almLib/components/Common/ALMLoader', () => ({
-  ALMLoader: ({ classes }: any) => <div data-testid="loader" className={classes}>Loading...</div>,
+  ALMLoader: ({ classes }: any) => (
+    <div data-testid="loader" className={classes}>
+      Loading...
+    </div>
+  ),
 }));
 
 jest.mock('../../../almLib/components/PrlPreferenceSection/PrlPreference/PrlPreference', () => ({

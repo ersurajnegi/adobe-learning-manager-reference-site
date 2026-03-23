@@ -397,7 +397,6 @@ describe('ALMTooltip', () => {
     });
   });
 
-
   describe('Performance', () => {
     it('should render quickly with short message', () => {
       const startTime = performance.now();

@@ -1,11 +1,11 @@
 /**
  * Unit Tests for useALMPrimeWidgets Hook
- * 
+ *
  * Hook handles:
  * - Integration with react-intl (useIntl)
  * - Exporting PRIME_WIDGETS_LAYOUT_NAME constant
  * - Returning empty object (stub/placeholder hook)
- * 
+ *
  * NOTE: This is a minimal hook that currently returns an empty object.
  * It appears to be a placeholder for future functionality.
  */
@@ -57,7 +57,7 @@ function renderHook<T>(hookCallback: () => T) {
 
 describe('useALMPrimeWidgets', () => {
   const mockUseIntl = useIntl as jest.MockedFunction<typeof useIntl>;
-  const mockFormatMessage = jest.fn((descriptor) => descriptor.defaultMessage || '');
+  const mockFormatMessage = jest.fn(descriptor => descriptor.defaultMessage || '');
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -88,7 +88,7 @@ describe('useALMPrimeWidgets', () => {
       const { result, rerender } = renderHook(() => useALMPrimeWidgets());
 
       const firstResult = result.current;
-      
+
       rerender();
 
       // Structure should be consistent (both empty objects)
@@ -157,7 +157,7 @@ describe('useALMPrimeWidgets', () => {
 
 describe('Hook as Placeholder/Stub', () => {
   const mockUseIntl = useIntl as jest.MockedFunction<typeof useIntl>;
-  const mockFormatMessage = jest.fn((descriptor) => descriptor.defaultMessage || '');
+  const mockFormatMessage = jest.fn(descriptor => descriptor.defaultMessage || '');
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -183,4 +183,3 @@ describe('Hook as Placeholder/Stub', () => {
     } as any);
   });
 });
-

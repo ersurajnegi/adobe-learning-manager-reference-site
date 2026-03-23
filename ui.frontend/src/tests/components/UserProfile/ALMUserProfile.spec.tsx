@@ -252,7 +252,6 @@ describe('ALMUserProfile', () => {
       });
     });
 
-
     it('should only accept image files', async () => {
       const { container } = renderComponent();
       const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
@@ -496,7 +495,6 @@ describe('ALMUserProfile', () => {
   });
 
   describe('Edge Cases', () => {
-
     it('should handle user with no avatar URL', () => {
       hooks.useProfile.mockReturnValue({
         profileAttributes: {

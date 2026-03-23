@@ -925,7 +925,6 @@ describe('PrimeCommunityReply', () => {
       expect(() => fireEvent.click(saveButton)).not.toThrow();
     });
 
-
     it('should handle malformed reply object', () => {
       const malformedReply = { id: 'reply123' } as any;
       expect(() => renderComponent({ reply: malformedReply })).not.toThrow();

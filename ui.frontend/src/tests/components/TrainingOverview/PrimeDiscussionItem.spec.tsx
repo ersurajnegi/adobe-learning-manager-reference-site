@@ -2,10 +2,7 @@ import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import PrimeDiscussionItem from '../../../almLib/components/TrainingOverview/PrimeDiscussionItem/PrimeDiscussionItem';
-import {
-  PrimeLearningObject,
-  PrimeDiscussionPost,
-} from '../../../almLib/models';
+import { PrimeLearningObject, PrimeDiscussionPost } from '../../../almLib/models';
 
 // Mock user data
 const mockUser = {
@@ -56,12 +53,7 @@ jest.mock('../../../almLib/utils/dateTime', () => ({
 
 jest.mock('../../../almLib/components/Common/ALMImage', () => ({
   ALMImage: ({ src, altText, 'data-automationid': automationId }: any) => (
-    <img
-      src={src}
-      alt={altText}
-      data-automationid={automationId}
-      data-testid="alm-image"
-    />
+    <img src={src} alt={altText} data-automationid={automationId} data-testid="alm-image" />
   ),
 }));
 
@@ -119,21 +111,15 @@ describe('PrimeDiscussionItem', () => {
     it('should render discussion timestamp', () => {
       const { modifyTimeFor24hourCycle } = require('../../../almLib/utils/dateTime');
       render(<PrimeDiscussionItem {...defaultProps} />);
-      expect(modifyTimeFor24hourCycle).toHaveBeenCalledWith(
-        mockDiscussion.dateCreated,
-        'en-US'
-      );
+      expect(modifyTimeFor24hourCycle).toHaveBeenCalledWith(mockDiscussion.dateCreated, 'en-US');
     });
 
     it('should display formatted timestamp', () => {
       const { modifyTimeFor24hourCycle } = require('../../../almLib/utils/dateTime');
       render(<PrimeDiscussionItem {...defaultProps} />);
-      
+
       // Verify the mock was called with correct parameters
-      expect(modifyTimeFor24hourCycle).toHaveBeenCalledWith(
-        mockDiscussion.dateCreated,
-        'en-US'
-      );
+      expect(modifyTimeFor24hourCycle).toHaveBeenCalledWith(mockDiscussion.dateCreated, 'en-US');
     });
   });
 
@@ -147,9 +133,7 @@ describe('PrimeDiscussionItem', () => {
         },
       };
 
-      render(
-        <PrimeDiscussionItem {...defaultProps} discussion={discussionWithoutAvatar as any} />
-      );
+      render(<PrimeDiscussionItem {...defaultProps} discussion={discussionWithoutAvatar as any} />);
       const avatar = screen.getByTestId('alm-image');
       expect(avatar.getAttribute('src')).toBe(
         'https://cpcontents.adobe.com/public/images/default_user_avatar.svg'
@@ -163,10 +147,7 @@ describe('PrimeDiscussionItem', () => {
       };
 
       render(
-        <PrimeDiscussionItem
-          {...defaultProps}
-          discussion={discussionWithoutLearner as any}
-        />
+        <PrimeDiscussionItem {...defaultProps} discussion={discussionWithoutLearner as any} />
       );
       expect(screen.getByText('Unknown')).toBeTruthy();
     });
@@ -178,12 +159,9 @@ describe('PrimeDiscussionItem', () => {
       };
 
       render(
-        <PrimeDiscussionItem
-          {...defaultProps}
-          discussion={discussionWithoutLearner as any}
-        />
+        <PrimeDiscussionItem {...defaultProps} discussion={discussionWithoutLearner as any} />
       );
-      
+
       // Verify Unknown text is rendered
       expect(screen.getByText('Unknown')).toBeTruthy();
     });
@@ -227,15 +205,18 @@ describe('PrimeDiscussionItem', () => {
       fireEvent.click(deleteButton);
 
       // Wait for async delete to complete
-      await new Promise((resolve) => setTimeout(resolve, 10));
-      
+      await new Promise(resolve => setTimeout(resolve, 10));
+
       expect(mockDeleteDiscussion).toHaveBeenCalledWith('course123', 'discussion123');
     });
 
     it('should prevent deletion when already deleting', async () => {
       let resolveDelete: any;
       mockDeleteDiscussion.mockImplementation(
-        () => new Promise((resolve) => { resolveDelete = resolve; })
+        () =>
+          new Promise(resolve => {
+            resolveDelete = resolve;
+          })
       );
 
       const ownDiscussion = {
@@ -250,19 +231,19 @@ describe('PrimeDiscussionItem', () => {
       render(<PrimeDiscussionItem {...defaultProps} discussion={ownDiscussion as any} />);
 
       const deleteButton = screen.getByRole('button', { name: 'Delete comment' });
-      
+
       // First click starts deletion
       fireEvent.click(deleteButton);
-      
+
       // Verify deleteDiscussion was called once
       expect(mockDeleteDiscussion).toHaveBeenCalledTimes(1);
-      
+
       // Try to click again while first deletion is in progress
       fireEvent.click(deleteButton);
-      
+
       // Should still only have been called once
       expect(mockDeleteDiscussion).toHaveBeenCalledTimes(1);
-      
+
       // Resolve the promise
       if (resolveDelete) resolveDelete();
       await new Promise(resolve => setTimeout(resolve, 10));
@@ -286,14 +267,14 @@ describe('PrimeDiscussionItem', () => {
       fireEvent.click(deleteButton);
 
       // Wait for async delete to complete
-      await new Promise((resolve) => setTimeout(resolve, 50));
-      
+      await new Promise(resolve => setTimeout(resolve, 50));
+
       expect(mockDeleteDiscussion).toHaveBeenCalledWith('course123', 'discussion123');
     });
 
     it('should not call deleteDiscussion multiple times when button is clicked rapidly', async () => {
       mockDeleteDiscussion.mockImplementation(
-        () => new Promise((resolve) => setTimeout(resolve, 100))
+        () => new Promise(resolve => setTimeout(resolve, 100))
       );
 
       const ownDiscussion = {
@@ -308,14 +289,14 @@ describe('PrimeDiscussionItem', () => {
       render(<PrimeDiscussionItem {...defaultProps} discussion={ownDiscussion as any} />);
 
       const deleteButton = screen.getByRole('button', { name: 'Delete comment' });
-      
+
       // Click multiple times rapidly
       fireEvent.click(deleteButton);
       fireEvent.click(deleteButton);
       fireEvent.click(deleteButton);
 
-      await new Promise((resolve) => setTimeout(resolve, 150));
-      
+      await new Promise(resolve => setTimeout(resolve, 150));
+
       expect(mockDeleteDiscussion).toHaveBeenCalledTimes(1);
     });
   });
@@ -336,7 +317,7 @@ describe('PrimeDiscussionItem', () => {
 
         // Mock the useUserContext for this specific render
         jest.spyOn(React, 'useContext').mockReturnValue(mockAdminContext);
-        
+
         return <PrimeDiscussionItem {...defaultProps} />;
       };
 
@@ -370,8 +351,8 @@ describe('PrimeDiscussionItem', () => {
       const deleteButton = screen.getByRole('button', { name: 'Delete comment' });
       fireEvent.click(deleteButton);
 
-      await new Promise((resolve) => setTimeout(resolve, 50));
-      
+      await new Promise(resolve => setTimeout(resolve, 50));
+
       expect(consoleErrorSpy).toHaveBeenCalledWith('Error deleting discussion', error);
 
       consoleErrorSpy.mockRestore();
@@ -395,14 +376,14 @@ describe('PrimeDiscussionItem', () => {
       const deleteButton = screen.getByRole('button', { name: 'Delete comment' });
       fireEvent.click(deleteButton);
 
-      await new Promise((resolve) => setTimeout(resolve, 50));
+      await new Promise(resolve => setTimeout(resolve, 50));
 
       // Should be able to retry after error
       mockDeleteDiscussion.mockResolvedValue(undefined);
       fireEvent.click(deleteButton);
 
-      await new Promise((resolve) => setTimeout(resolve, 50));
-      
+      await new Promise(resolve => setTimeout(resolve, 50));
+
       expect(mockDeleteDiscussion).toHaveBeenCalledTimes(2);
 
       consoleErrorSpy.mockRestore();
@@ -420,13 +401,10 @@ describe('PrimeDiscussionItem', () => {
       });
 
       const { modifyTimeFor24hourCycle } = require('../../../almLib/utils/dateTime');
-      
+
       render(<PrimeDiscussionItem {...defaultProps} />);
 
-      expect(modifyTimeFor24hourCycle).toHaveBeenCalledWith(
-        mockDiscussion.dateCreated,
-        'fr-FR'
-      );
+      expect(modifyTimeFor24hourCycle).toHaveBeenCalledWith(mockDiscussion.dateCreated, 'fr-FR');
     });
 
     it('should default to ENGLISH_LOCALE when user uiLocale is not available', () => {
@@ -439,19 +417,16 @@ describe('PrimeDiscussionItem', () => {
       });
 
       const { modifyTimeFor24hourCycle } = require('../../../almLib/utils/dateTime');
-      
+
       render(<PrimeDiscussionItem {...defaultProps} />);
 
-      expect(modifyTimeFor24hourCycle).toHaveBeenCalledWith(
-        mockDiscussion.dateCreated,
-        'en-US'
-      );
+      expect(modifyTimeFor24hourCycle).toHaveBeenCalledWith(mockDiscussion.dateCreated, 'en-US');
     });
 
     it('should handle missing user context', () => {
       // Component should handle missing user context gracefully
       const { modifyTimeFor24hourCycle } = require('../../../almLib/utils/dateTime');
-      
+
       // Just verify the function exists and can be called
       expect(typeof modifyTimeFor24hourCycle).toBe('function');
     });
@@ -535,10 +510,7 @@ describe('PrimeDiscussionItem', () => {
       };
 
       render(
-        <PrimeDiscussionItem
-          {...defaultProps}
-          discussion={discussionWithLongComment as any}
-        />
+        <PrimeDiscussionItem {...defaultProps} discussion={discussionWithLongComment as any} />
       );
       expect(screen.getByText(longComment)).toBeTruthy();
     });
@@ -551,10 +523,7 @@ describe('PrimeDiscussionItem', () => {
       };
 
       render(
-        <PrimeDiscussionItem
-          {...defaultProps}
-          discussion={discussionWithSpecialChars as any}
-        />
+        <PrimeDiscussionItem {...defaultProps} discussion={discussionWithSpecialChars as any} />
       );
       expect(screen.getByText(specialComment)).toBeTruthy();
     });
@@ -568,9 +537,7 @@ describe('PrimeDiscussionItem', () => {
       const { container } = render(
         <PrimeDiscussionItem {...defaultProps} discussion={emptyDiscussion as any} />
       );
-      const commentSpan = container.querySelector(
-        '[data-automationid="discussions-comment-"]'
-      );
+      const commentSpan = container.querySelector('[data-automationid="discussions-comment-"]');
       expect(commentSpan).toBeTruthy();
     });
 
@@ -584,12 +551,7 @@ describe('PrimeDiscussionItem', () => {
         },
       };
 
-      render(
-        <PrimeDiscussionItem
-          {...defaultProps}
-          discussion={discussionWithLongName as any}
-        />
-      );
+      render(<PrimeDiscussionItem {...defaultProps} discussion={discussionWithLongName as any} />);
       expect(screen.getByText(longName)).toBeTruthy();
     });
 
@@ -613,9 +575,7 @@ describe('PrimeDiscussionItem', () => {
         dateCreated: futureDate,
       };
 
-      render(
-        <PrimeDiscussionItem {...defaultProps} discussion={futureDiscussion as any} />
-      );
+      render(<PrimeDiscussionItem {...defaultProps} discussion={futureDiscussion as any} />);
       expect(modifyTimeFor24hourCycle).toHaveBeenCalledWith(futureDate, 'en-US');
     });
   });
@@ -706,4 +666,3 @@ describe('PrimeDiscussionItem', () => {
     });
   });
 });
-

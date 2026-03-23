@@ -1474,7 +1474,6 @@ describe('PrimeCommunityObjectHeader', () => {
       await expect(confirmCallback()).rejects.toThrow('Network error');
     });
 
-
     it('should log error for unknown type', () => {
       const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
       const { container } = renderComponent({
@@ -1491,5 +1490,4 @@ describe('PrimeCommunityObjectHeader', () => {
       consoleSpy.mockRestore();
     });
   });
-
 });

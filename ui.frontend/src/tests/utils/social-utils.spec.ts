@@ -19,4 +19,3 @@ describe('social-utils', () => {
     expect(result.actionlabel).toBe('text.close');
   });
 });
-

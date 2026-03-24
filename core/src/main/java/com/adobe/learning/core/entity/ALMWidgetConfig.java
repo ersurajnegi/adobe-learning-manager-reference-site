@@ -24,6 +24,7 @@ public class ALMWidgetConfig {
   private String type;
   private String defaultValue;
   private List<ALMWidgetOptions> options;
+  private List<String> allowedAccountTypes;
 
   public ALMWidgetConfig() {}
 
@@ -81,5 +82,13 @@ public class ALMWidgetConfig {
 
   public void setDefault(String defaultValue) {
     this.defaultValue = defaultValue;
+  }
+
+  public List<String> getAllowedAccountTypes() {
+    return allowedAccountTypes;
+  }
+
+  public void setAllowedAccountTypes(List<String> allowedAccountTypes) {
+    this.allowedAccountTypes = allowedAccountTypes;
   }
 }

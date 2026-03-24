@@ -19,8 +19,7 @@ governing permissions and limitations under the License.
       if (!$(this).attr('rendered')) {
         $(this).attr('rendered', 'true');
         $(this).html('<div class="alm-widget-placeholder" style="padding: 20px; border: 2px dashed #ccc; text-align: center; background: #f9f9f9;">' +
-          '<h3>🚀 ALM Widget Placeholder</h3>' +
-          '<p><strong>React widgets coming soon!</strong></p>' +
+          '<h3>🚀 Adobe Learning Manager Widget Placeholder</h3>' +
           '<p>Click CONFIGURE to change widget type and settings</p>' +
           '</div>');
       }

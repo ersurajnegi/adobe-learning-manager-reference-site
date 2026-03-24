@@ -193,11 +193,13 @@
           },
           {
             "label": "nomenclature.PRODUCT.plural",
-            "value": "PRODUCTS"
+            "value": "PRODUCTS",
+            "requiresFeature": "prlProductsEnabled"
           },
           {
             "label": "nomenclature.ROLE.plural",
-            "value": "ROLES"
+            "value": "ROLES",
+            "requiresFeature": "prlRolesEnabled"
           }
         ],
         "default": "CATALOGS",
@@ -288,11 +290,13 @@
           },
           {
             "label": "nomenclature.PRODUCT.plural",
-            "value": "PRODUCTS"
+            "value": "PRODUCTS",
+            "requiresFeature": "prlProductsEnabled"
           },
           {
             "label": "nomenclature.ROLE.plural",
-            "value": "ROLES"
+            "value": "ROLES",
+            "requiresFeature": "prlRolesEnabled"
           }
         ],
         "default": "CATALOGS",
@@ -359,6 +363,7 @@
     "widgetRef": "learning/components/trendingRecommendation",
     "description": "Display trending courses and learning paths from your peer group",
     "type": "widget",
+    "allowedAccountTypes": ["CPE"],
     "options": [
       {
         "name": "Widget title",
@@ -425,6 +430,7 @@
     "widgetRef": "learning/components/aoiRecommendation",
     "description": "Display recommendations based on your areas of interest and skills",
     "type": "widget",
+    "allowedAccountTypes": ["CPE"],
     "options": [
       {
         "name": "Widget title",
@@ -476,6 +482,7 @@
     "widgetRef": "learning/components/discoveryRecommendation",
     "description": "Display personalized content discovery recommendations",
     "type": "widget",
+    "allowedAccountTypes": ["CPENEW"],
     "options": [
       {
         "name": "Widget title",
@@ -509,6 +516,7 @@
     "widgetRef": "learning/components/recommendations",
     "description": "Display personalized learning recommendations",
     "type": "widget",
+    "allowedAccountTypes": ["LMS", "CPENEW", "PRL"],
     "options": [
       {
         "name": "View",

@@ -61,6 +61,9 @@ window.ALM.ALMConfig = window.ALM.ALMConfig || {};
         const userStr = JSON.stringify(user);
         window.ALM.storage.setItem("user", userStr, 900);
         return userStr;
+      } else if (userResponse && userResponse.status == 401) {
+        window.ALM.storage.removeItem("user");
+        await handleLogIn();
       } else {
         console.error("User call failed!!");
         window.ALM.storage.removeItem("user");

@@ -24,6 +24,8 @@ public class AccountResponse {
   private String type;
   private String locale;
   private List<AccountTerminology> accountTerminologies;
+  private String recommendationAccountType;
+  private PrlCriteria prlCriteria;
 
   public AccountResponse() {}
 
@@ -62,6 +64,55 @@ public class AccountResponse {
         accountTerminologies != null
             ? Collections.unmodifiableList(accountTerminologies)
             : Collections.emptyList();
+  }
+
+  public String getRecommendationAccountType() {
+    return recommendationAccountType;
+  }
+
+  public void setRecommendationAccountType(String recommendationAccountType) {
+    this.recommendationAccountType = recommendationAccountType;
+  }
+
+  public PrlCriteria getPrlCriteria() {
+    return prlCriteria;
+  }
+
+  public void setPrlCriteria(PrlCriteria prlCriteria) {
+    this.prlCriteria = prlCriteria;
+  }
+
+  /**
+   * Determines the effective account type based on prlCriteria and recommendationAccountType.
+   * If prlCriteria.enabled is true, returns "PRL".
+   * Otherwise, returns the recommendationAccountType value (CPE, CPENEW, or LMS).
+   * Returns null if account type cannot be determined.
+   */
+  public String getEffectiveAccountType() {
+    if (prlCriteria != null && Boolean.TRUE.equals(prlCriteria.getEnabled())) {
+      return "PRL";
+    }
+    return recommendationAccountType;
+  }
+
+  /**
+   * Returns true if PRL is enabled and the products feature is enabled.
+   */
+  public boolean isPrlProductsEnabled() {
+    return prlCriteria != null
+        && Boolean.TRUE.equals(prlCriteria.getEnabled())
+        && prlCriteria.getProducts() != null
+        && Boolean.TRUE.equals(prlCriteria.getProducts().getEnabled());
+  }
+
+  /**
+   * Returns true if PRL is enabled and the roles feature is enabled.
+   */
+  public boolean isPrlRolesEnabled() {
+    return prlCriteria != null
+        && Boolean.TRUE.equals(prlCriteria.getEnabled())
+        && prlCriteria.getRoles() != null
+        && Boolean.TRUE.equals(prlCriteria.getRoles().getEnabled());
   }
 }
 

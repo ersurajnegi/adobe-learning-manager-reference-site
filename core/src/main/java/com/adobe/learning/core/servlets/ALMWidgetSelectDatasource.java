@@ -71,10 +71,20 @@ public class ALMWidgetSelectDatasource extends SlingAllMethodsServlet {
         List<ALMWidgetConfig> widgets = ALMWidgetUtils.getALMWidgetsConfig(resolver);
         List<ALMWidgetConfig> availableWidgetsList = getAvailableWidgets(widgets);
 
-        // Fetch nomenclature map from account service
-        Map<String, String> nomenclatureMap = getNomenclatureMap(resolver, requestSuffix);
+        // Fetch account response for nomenclature and filtering
+        AccountResponse accountResponse = getAccountResponse(resolver, requestSuffix);
+        Map<String, String> nomenclatureMap =
+            (accountResponse != null)
+                ? accountService.buildNomenclatureMap(accountResponse)
+                : Collections.emptyMap();
+        String effectiveAccountType =
+            (accountResponse != null) ? accountResponse.getEffectiveAccountType() : null;
 
-        for (ALMWidgetConfig widgetConfig : availableWidgetsList) {
+        // Filter widgets by account type
+        List<ALMWidgetConfig> filteredWidgets =
+            filterWidgetsByAccountType(availableWidgetsList, effectiveAccountType);
+
+        for (ALMWidgetConfig widgetConfig : filteredWidgets) {
           ValueMap vm = new ValueMapDecorator(new HashMap<String, Object>());
           String value = widgetConfig.getRef();
           vm.put("value", value);
@@ -90,40 +100,58 @@ public class ALMWidgetSelectDatasource extends SlingAllMethodsServlet {
   }
 
   /**
-   * Fetches the nomenclature map from the AccountService.
+   * Fetches the AccountResponse from the AccountService.
    *
    * @param resolver The resource resolver
    * @param resourcePath The path to resolve the page from
-   * @return Map of nomenclature keys to values, or empty map if unable to fetch
+   * @return AccountResponse or null if unable to fetch
    */
-  private Map<String, String> getNomenclatureMap(ResourceResolver resolver, String resourcePath) {
+  private AccountResponse getAccountResponse(ResourceResolver resolver, String resourcePath) {
     try {
       PageManager pageManager = resolver.adaptTo(PageManager.class);
       if (pageManager == null) {
         LOGGER.debug("CPPrime::ALMWidgetSelectDatasource:: Unable to get PageManager");
-        return Collections.emptyMap();
+        return null;
       }
 
       Page currentPage = pageManager.getContainingPage(resourcePath);
       if (currentPage == null) {
         LOGGER.debug(
             "CPPrime::ALMWidgetSelectDatasource:: Unable to get page from path: {}", resourcePath);
-        return Collections.emptyMap();
+        return null;
       }
 
       AccountResponse accountResponse = accountService.getAccountDetails(currentPage);
       if (accountResponse == null) {
         LOGGER.debug("CPPrime::ALMWidgetSelectDatasource:: Unable to get account details");
-        return Collections.emptyMap();
       }
 
-      return accountService.buildNomenclatureMap(accountResponse);
+      return accountResponse;
 
     } catch (Exception e) {
       LOGGER.error(
-          "CPPrime::ALMWidgetSelectDatasource:: Exception while fetching nomenclature map", e);
-      return Collections.emptyMap();
+          "CPPrime::ALMWidgetSelectDatasource:: Exception while fetching account response", e);
+      return null;
     }
+  }
+
+  /**
+   * Filters widgets based on the effective account type.
+   * Widgets with no allowedAccountTypes restriction are always included.
+   * If effectiveAccountType is null, no filtering is applied (fail-open).
+   */
+  private List<ALMWidgetConfig> filterWidgetsByAccountType(
+      List<ALMWidgetConfig> widgets, String effectiveAccountType) {
+    if (effectiveAccountType == null) {
+      return widgets;
+    }
+    return widgets.stream()
+        .filter(
+            widget -> {
+              List<String> allowed = widget.getAllowedAccountTypes();
+              return allowed == null || allowed.isEmpty() || allowed.contains(effectiveAccountType);
+            })
+        .collect(Collectors.toList());
   }
 
   /**

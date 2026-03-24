@@ -14,6 +14,7 @@ package com.adobe.learning.core.services;
 
 import com.adobe.learning.core.entity.AccountResponse;
 import com.adobe.learning.core.entity.AccountTerminology;
+import com.adobe.learning.core.entity.PrlCriteria;
 import com.adobe.learning.core.utils.Constants;
 import com.adobe.learning.core.utils.RequestUtils;
 import com.day.cq.wcm.api.Page;
@@ -280,6 +281,19 @@ public class AccountServiceImpl implements AccountService {
         if (attributesObj.has("accountTerminologies")) {
           List<AccountTerminology> terminologies = parseAccountTerminologies(attributesObj);
           accountResponse.setAccountTerminologies(terminologies);
+        }
+
+        if (attributesObj.has("recommendationAccountType")
+            && !attributesObj.get("recommendationAccountType").isJsonNull()) {
+          accountResponse.setRecommendationAccountType(
+              attributesObj.get("recommendationAccountType").getAsString());
+        }
+
+        if (attributesObj.has("prlCriteria")
+            && !attributesObj.get("prlCriteria").isJsonNull()) {
+          PrlCriteria prlCriteria =
+              gson.fromJson(attributesObj.getAsJsonObject("prlCriteria"), PrlCriteria.class);
+          accountResponse.setPrlCriteria(prlCriteria);
         }
       }
 

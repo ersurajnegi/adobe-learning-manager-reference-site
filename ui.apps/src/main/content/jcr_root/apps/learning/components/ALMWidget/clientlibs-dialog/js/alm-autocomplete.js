@@ -186,8 +186,9 @@ governing permissions and limitations under the License.
                     const firstText = self.selectedItems[firstValue];
                     self.$field.val(firstText);
                 }
-                // Update hidden input for both modes
+                // Update hidden input and field display for both modes
                 self.updateHiddenInput();
+                self.updateFieldDisplay();
             };
             
             // Get array of selected IDs
@@ -199,13 +200,25 @@ governing permissions and limitations under the License.
             
             // Fetch items by IDs using the datasource
             this.dataSource({ ids: selectedIds }, function(suggestions) {
-                // Update selectedItems with proper text from datasource
+                // Build a set of resolved IDs from the datasource response
+                const resolvedIds = {};
                 suggestions.forEach(function(suggestion) {
-                    if (self.selectedItems.hasOwnProperty(suggestion.value)) {
-                        self.selectedItems[suggestion.value] = suggestion.text;
+                    resolvedIds[suggestion.value] = suggestion.text;
+                });
+
+                // Remove IDs that were not resolved (deleted from backend)
+                selectedIds.forEach(function(id) {
+                    if (!resolvedIds.hasOwnProperty(id)) {
+                        delete self.selectedItems[id];
+                        var orderIndex = self.selectedOrder.indexOf(id);
+                        if (orderIndex > -1) {
+                            self.selectedOrder.splice(orderIndex, 1);
+                        }
+                    } else {
+                        self.selectedItems[id] = resolvedIds[id];
                     }
                 });
-                
+
                 updateUI();
             });
         },

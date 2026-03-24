@@ -246,6 +246,7 @@ window.ALM.ALMConfig = window.ALM.ALMConfig || {};
   window.ALM.navigateToBoardDetailsPage = navigateToBoardDetailsPage;
   window.ALM.navigateToBoardsPage = navigateToBoardsPage;
   window.ALM.navigateToHomePage = navigateToHomePage;
+  window.ALM.navigateToLearningPage = navigateToLearningPage;
   window.ALM.navigateToMyLearningPage = navigateToLearningPage;
   window.ALM.navigateToCommunityPage = navigateToCommunityPage;
   window.ALM.navigateToSupportPage = navigateToSupportPage;

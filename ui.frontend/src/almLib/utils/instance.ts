@@ -11,12 +11,40 @@ governing permissions and limitations under the License.
 */
 import { Key } from '@adobe/react-spectrum';
 import {
+  PrimeLearningObject,
   PrimeLearningObjectInstance,
   PrimeLearningObjectResource,
   PrimeLocalizationMetadata,
   PrimeResource,
 } from '../models/PrimeModels';
 import { GetTranslation } from './translationService';
+
+//training actions for “active” learner enrollment */
+const OFFLINE_DOWNLOAD_ENROLLMENT_STATES = new Set(['ENROLLED', 'STARTED', 'COMPLETED']);
+
+/**
+ * Instance ids to include in offline download (multi-enrollment: all active instance enrollments).
+ * Falls back to primary / caller instance when instance-level enrollment is not on the payload.
+ */
+export const getInstanceIdsForOfflineDownload = (
+  lo: PrimeLearningObject,
+  fallbackInstanceId?: string
+): string[] => {
+  const downloadInstanceIds = (lo.instances ?? [])
+    .filter(
+      inst =>
+        inst.enrollment?.state &&
+        OFFLINE_DOWNLOAD_ENROLLMENT_STATES.has(inst.enrollment.state)
+    )
+    .map(inst => inst.id);
+  const uniqueDownloadInstanceIds = [...new Set(downloadInstanceIds)];
+  if (uniqueDownloadInstanceIds.length > 0) {
+    return uniqueDownloadInstanceIds;
+  }
+  const primaryInstanceId =
+    lo.enrollment?.loInstance?.id || (fallbackInstanceId ? String(fallbackInstanceId) : '');
+  return primaryInstanceId ? [primaryInstanceId] : [];
+};
 
 export const checkIfEnrollmentDeadlineNotPassed = (instance: PrimeLearningObjectInstance) => {
   const enrollmentDeadlineStr = instance.enrollmentDeadline;

@@ -788,10 +788,8 @@ const PrimeTrainingPageMetaData: React.FC<{
   }
 
   const removeOfflineContentAfterUnenroll = useCallback(() => {
-    const instanceId = training.enrollment?.loInstance?.id ?? trainingInstance?.id;
-    deleteDownloadedContentForTraining(training, instanceId || '', user, {
-      requireInOfflineCatalog: true,
-    }).catch(() => {});
+    const instanceId = trainingInstance.id;
+    deleteDownloadedContentForTraining(training, instanceId, user, true).catch(() => {});
   }, [training, trainingInstance, user]);
 
   const unEnrollmentClickHandler = async () => {
@@ -3202,15 +3200,15 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const startDownload = async (): Promise<void> => {
-    const instanceId = training.enrollment?.loInstance?.id ?? trainingInstance?.id;
-    getDownloadLinks(training, instanceId || '', user).then(offlineLinks => {
+    const instanceId = enrollment?.loInstance?.id ?? '';
+    getDownloadLinks(training, instanceId, user).then(offlineLinks => {
       sendDownloadContentEvent(offlineLinks);
     });
   };
 
   const confirmAndDeleteCompletedDownload = (): void => {
-    const instanceId = training.enrollment?.loInstance?.id ?? trainingInstance?.id;
-    deleteDownloadedContentForTraining(training, instanceId || '', user).catch(() => {});
+    const instanceId = enrollment?.loInstance?.id ?? '';
+    deleteDownloadedContentForTraining(training, instanceId, user).catch(() => {});
   };
 
   const handleOfflineDownloadControlClick = (
@@ -3222,25 +3220,10 @@ const PrimeTrainingPageMetaData: React.FC<{
     }
     if (downloadCompleted) {
       almConfirmationAlert(
-        formatMessage({
-          id: 'alm.app.offline.deleteDownload.title',
-          defaultMessage: 'Delete',
-        }),
-        formatMessage(
-          {
-            id: 'alm.app.offline.deleteDownload.confirmMessage',
-            defaultMessage: 'Are you sure you want to delete {name}?',
-          },
-          { name }
-        ),
-        formatMessage({
-          id: 'alm.app.offline.deleteDownload.ok',
-          defaultMessage: 'OK',
-        }),
-        formatMessage({
-          id: 'text.cancel',
-          defaultMessage: 'Cancel',
-        }),
+        GetTranslation('alm.app.offline.deleteDownload.title'),
+        GetTranslationsReplaced('alm.app.offline.deleteDownload.confirmMessage', { name }),
+        GetTranslation('alm.app.offline.deleteDownload.ok'),
+        GetTranslation('text.cancel'),
         confirmAndDeleteCompletedDownload
       );
     } else {

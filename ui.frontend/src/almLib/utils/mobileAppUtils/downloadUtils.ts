@@ -658,15 +658,11 @@ export function sendDeleteContentEvent(offlineLinks: OfflineLink[]): void {
   });
 }
 
-export type DeleteDownloadedContentOptions = {
-  requireInOfflineCatalog?: boolean;
-};
-
 export function deleteDownloadedContentForTraining(
   training: PrimeLearningObject,
   instanceId: string,
   user: PrimeUser | undefined,
-  options?: DeleteDownloadedContentOptions
+  requireInOfflineCatalog = false
 ): Promise<void> {
   if (!user) {
     return Promise.resolve();
@@ -675,7 +671,7 @@ export function deleteDownloadedContentForTraining(
   if (s.appState.appMode !== AppMode.INSIDEAPP) {
     return Promise.resolve();
   }
-  if (options?.requireInOfflineCatalog) {
+  if (requireInOfflineCatalog) {
     const inOfflineList =
       s.catalog.offlineTrainings?.some(item => item.id === training.id) ?? false;
     if (!inOfflineList) {

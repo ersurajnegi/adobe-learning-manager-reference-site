@@ -1,411 +1,291 @@
 /**
- * Unit Tests for ActiveFieldsContainter
- * Lightweight test suite with maximum code coverage
- */
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
 
-import React from 'react';
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
+
 import { render, screen, fireEvent } from '@testing-library/react';
 import { waitFor } from '@testing-library/dom';
 import { IntlProvider } from 'react-intl';
-import ActiveFieldsContainter from '../../../almLib/components/ActiveFields/ActiveFieldsContainter';
+import ActiveFieldsContainter from '@components/ActiveFields/ActiveFieldsContainter';
 
-// Mock dependencies
-const mockUpdateAccountActiveFields = jest.fn();
-const mockSetUserFieldData = jest.fn();
+const mockUseProfile = jest.fn();
 const mockGetALMConfig = jest.fn();
 const mockGetConfigurableAttributes = jest.fn();
+const mockUpdateAccountActiveFields = jest.fn();
+const mockSetUserFieldData = jest.fn();
 
-jest.mock('../../../almLib/hooks', () => ({
-  useProfile: jest.fn(),
+// Captures the last set of props passed to ALMActiveFields — used to inspect
+// predefinedMultiValues state after useEffect runs.
+let mockCapturedProps: any = null;
+
+jest.mock('@hooks', () => ({
+  useProfile: () => mockUseProfile(),
 }));
 
-jest.mock('../../../almLib/utils/global', () => ({
+jest.mock('@utils/global', () => ({
   getALMConfig: () => mockGetALMConfig(),
   getConfigurableAttributes: (selector: string) => mockGetConfigurableAttributes(selector),
 }));
 
-jest.mock('../../../almLib/components/Common/ALMErrorBoundary', () => ({
-  ALMErrorBoundary: ({ children }: any) => <div data-testid="error-boundary">{children}</div>,
+jest.mock('@components/Common/ALMErrorBoundary', () => ({
+  ALMErrorBoundary: ({ children }: any) => <>{children}</>,
 }));
 
-jest.mock('../../../almLib/components/ActiveFields/ALMActiveFields', () => ({
+jest.mock('@components/ActiveFields/ALMActiveFields', () => ({
   __esModule: true,
-  default: (props: any) => (
-    <div data-testid="alm-active-fields">
-      <div data-testid="field-title">{props.title}</div>
-      <button
-        data-testid={`update-field-${props.title}`}
-        onClick={() => props.onActiveFieldUpdate('test-value', 'test-field')}
-      >
-        Update
-      </button>
-      <button
-        data-testid={`switch-on-${props.title}`}
-        onClick={() => props.onSwitchValueUpdate('newAttr', 'value', 'newField')}
-      >
-        Switch On
-      </button>
-      <button
-        data-testid={`switch-off-${props.title}`}
-        onClick={() => props.onSwitchValueUpdate('attr', '', 'field')}
-      >
-        Switch Off
-      </button>
-      <button
-        data-testid={`update-multi-${props.title}`}
-        onClick={() => props.updateSelectedMultiValues('value', true)}
-      >
-        Update Multi
-      </button>
-    </div>
-  ),
+  default: (props: any) => {
+    mockCapturedProps = props;
+    return (
+      <div data-testid="alm-active-fields">
+        <span data-testid={`title-${props.title}`}>{props.title}</span>
+        <button
+          data-testid={`update-field-${props.title}`}
+          onClick={() => props.onActiveFieldUpdate('test-value', 'test-field')}
+        >
+          Update
+        </button>
+        <button
+          data-testid={`switch-on-${props.title}`}
+          onClick={() => props.onSwitchValueUpdate('newAttr', 'value', 'newField')}
+        >
+          Switch On
+        </button>
+        <button
+          data-testid={`switch-off-${props.title}`}
+          onClick={() => props.onSwitchValueUpdate('attr', '', 'field')}
+        >
+          Switch Off
+        </button>
+        <button
+          data-testid={`update-multi-${props.title}`}
+          onClick={() => props.updateSelectedMultiValues('multiVal', true)}
+        >
+          Update Multi
+        </button>
+      </div>
+    );
+  },
 }));
+
+const mockConfig = {
+  mountingPoints: { activeFieldsContainer: '#active-fields-container' },
+};
+
+const mockAccountActiveFields = {
+  fields: [
+    { name: 'skills', allowedValues: ['React', 'TypeScript', 'Node.js'], isMultiValue: true },
+  ],
+};
+
+const mockUser = {
+  id: 'user-123',
+  fields: { skills: ['React', 'TypeScript'] },
+};
+
+const renderComponent = () =>
+  render(
+    <IntlProvider locale="en" messages={{ 'alm.profile.fields.saveProfileChanges': 'Save Changes' }}>
+      <ActiveFieldsContainter />
+    </IntlProvider>
+  );
 
 describe('ActiveFieldsContainter', () => {
-  const mockUser = {
-    id: 'user-123',
-    fields: {
-      department: 'Engineering',
-      skills: ['React', 'TypeScript'],
-    },
-  };
-
-  const mockAccountActiveFields = {
-    fields: [
-      {
-        name: 'skills',
-        allowedValues: ['React', 'TypeScript', 'Node.js'],
-        isMultiValue: true,
-      },
-    ],
-  };
-
-  const mockConfig = {
-    mountingPoints: {
-      activeFieldsContainer: '#active-fields-container',
-    },
-  };
-
-  const mockActiveFieldAttributes = {
-    section1ActiveFields: 'department',
-    section1Description: 'Section 1',
-    section1Title: 'Section 1',
-    section2ActiveFields: 'skills',
-    section2Description: 'Section 2',
-    section2Title: 'Section 2',
-  };
-
-  const renderComponent = () => {
-    return render(
-      <IntlProvider locale="en" messages={{ 'alm.profile.fields.saveProfileChanges': 'Save Changes' }}>
-        <ActiveFieldsContainter />
-      </IntlProvider>
-    );
-  };
-
   beforeEach(() => {
     jest.clearAllMocks();
+    mockCapturedProps = null;
     mockGetALMConfig.mockReturnValue(mockConfig);
-    mockGetConfigurableAttributes.mockReturnValue(mockActiveFieldAttributes);
+    mockGetConfigurableAttributes.mockReturnValue({
+      section1ActiveFields: 'department',
+      section1Description: 'Section 1 desc',
+      section1Title: 'Section 1',
+      section2ActiveFields: 'skills',
+      section2Description: 'Section 2 desc',
+      section2Title: 'Section 2',
+    });
     mockUpdateAccountActiveFields.mockResolvedValue(undefined);
-
-    const { useProfile } = require('../../../almLib/hooks');
-    useProfile.mockReturnValue({
-      profileAttributes: {
-        user: mockUser,
-        accountActiveFields: mockAccountActiveFields,
-      },
+    mockUseProfile.mockReturnValue({
+      profileAttributes: { user: mockUser, accountActiveFields: mockAccountActiveFields },
       updateAccountActiveFields: mockUpdateAccountActiveFields,
       userFieldData: { fields: {} },
       setUserFieldData: mockSetUserFieldData,
     });
   });
 
-  describe('Rendering', () => {
-    it('should render component with two sections', () => {
-      renderComponent();
-      
-      expect(screen.getByTestId('error-boundary')).toBeTruthy();
-      expect(screen.getAllByTestId('alm-active-fields')).toHaveLength(2);
-      expect(screen.getByText('Section 1')).toBeTruthy();
-      expect(screen.getByText('Section 2')).toBeTruthy();
+  it('renders_twoSections_withConfigTitles', () => {
+    renderComponent();
+
+    expect(screen.getAllByTestId('alm-active-fields')).toHaveLength(2);
+    expect(screen.getByTestId('title-Section 1')).toBeInTheDocument();
+    expect(screen.getByTestId('title-Section 2')).toBeInTheDocument();
+  });
+
+  it('renders_saveButton_whenFieldsExist', () => {
+    const { container } = renderComponent();
+
+    const saveButton = container.querySelector('.almButton.primary');
+    expect(saveButton).not.toBeNull();
+    expect(saveButton!.textContent).toBe('Save Changes');
+  });
+
+  it('renders_noSaveButton_whenNoFields', () => {
+    mockUseProfile.mockReturnValue({
+      profileAttributes: {
+        user: { id: 'user-123', fields: null },
+        accountActiveFields: { fields: [] },
+      },
+      updateAccountActiveFields: mockUpdateAccountActiveFields,
+      userFieldData: { fields: {} },
+      setUserFieldData: mockSetUserFieldData,
     });
 
-    it('should render save button when fields exist', () => {
-      const { container } = renderComponent();
-      
-      const saveButton = container.querySelector('.almButton.primary');
-      expect(saveButton).toBeTruthy();
-      expect(saveButton?.textContent).toContain('Save Changes');
+    const { container } = renderComponent();
+
+    expect(container.querySelector('.almButton.primary')).toBeNull();
+  });
+
+  it('getConfigurableAttributes_usesAlmConfigSelector', () => {
+    renderComponent();
+
+    expect(mockGetConfigurableAttributes).toHaveBeenCalledWith('#active-fields-container');
+  });
+
+  it('initMap_nullUserFields_allFalse', () => {
+    mockUseProfile.mockReturnValue({
+      profileAttributes: {
+        user: { id: 'user-123', fields: null },
+        accountActiveFields: mockAccountActiveFields,
+      },
+      updateAccountActiveFields: mockUpdateAccountActiveFields,
+      userFieldData: { fields: {} },
+      setUserFieldData: mockSetUserFieldData,
     });
 
-    it('should not render save button when no fields', () => {
-      const { useProfile } = require('../../../almLib/hooks');
-      useProfile.mockReturnValue({
-        profileAttributes: {
-          user: { id: 'user-123', fields: null },
-          accountActiveFields: { fields: [] },
-        },
-        updateAccountActiveFields: mockUpdateAccountActiveFields,
-        userFieldData: { fields: {} },
-        setUserFieldData: mockSetUserFieldData,
-      });
+    renderComponent();
 
-      const { container } = renderComponent();
-      expect(container.querySelector('.almButton.primary')).toBeNull();
+    const map: Map<any, any> = mockCapturedProps.predefinedMultiValues;
+    expect(map.get(mockAccountActiveFields.fields[0])).toBe(false);
+  });
+
+  it('initMap_existingUserFields_selectedValuesTrue', () => {
+    renderComponent();
+
+    const map: Map<string, boolean> = mockCapturedProps.predefinedMultiValues;
+    expect(map.get('React')).toBe(true);
+    expect(map.get('TypeScript')).toBe(true);
+  });
+
+  it('initMap_invalidUserValues_ignoredInMap', () => {
+    mockUseProfile.mockReturnValue({
+      profileAttributes: {
+        user: { id: 'user-123', fields: { skills: ['React', 'InvalidSkill', 'TypeScript'] } },
+        accountActiveFields: mockAccountActiveFields,
+      },
+      updateAccountActiveFields: mockUpdateAccountActiveFields,
+      userFieldData: { fields: {} },
+      setUserFieldData: mockSetUserFieldData,
+    });
+
+    renderComponent();
+
+    const map: Map<string, boolean> = mockCapturedProps.predefinedMultiValues;
+    expect(map.get('React')).toBe(true);
+    expect(map.get('TypeScript')).toBe(true);
+    expect(map.has('InvalidSkill')).toBe(false);
+  });
+
+  it('onActiveFieldUpdate_newField_mergedIntoUserData', () => {
+    renderComponent();
+
+    fireEvent.click(screen.getByTestId('update-field-Section 1'));
+
+    expect(mockSetUserFieldData).toHaveBeenCalledTimes(1);
+    expect(mockSetUserFieldData).toHaveBeenCalledWith({ fields: { 'test-field': 'test-value' } });
+  });
+
+  it('onActiveFieldUpdate_existingFields_preserved', () => {
+    mockUseProfile.mockReturnValue({
+      profileAttributes: { user: mockUser, accountActiveFields: mockAccountActiveFields },
+      updateAccountActiveFields: mockUpdateAccountActiveFields,
+      userFieldData: { fields: { existing: 'kept' } },
+      setUserFieldData: mockSetUserFieldData,
+    });
+
+    renderComponent();
+    fireEvent.click(screen.getByTestId('update-field-Section 1'));
+
+    expect(mockSetUserFieldData).toHaveBeenCalledWith({
+      fields: { existing: 'kept', 'test-field': 'test-value' },
     });
   });
 
-  describe('State Management', () => {
-    it('should initialize predefinedMultiValues when user has no fields', () => {
-      const { useProfile } = require('../../../almLib/hooks');
-      useProfile.mockReturnValue({
-        profileAttributes: {
-          user: { id: 'user-123', fields: null },
-          accountActiveFields: mockAccountActiveFields,
-        },
-        updateAccountActiveFields: mockUpdateAccountActiveFields,
-        userFieldData: { fields: {} },
-        setUserFieldData: mockSetUserFieldData,
-      });
+  it('onSwitchValueUpdate_valueSelected_noDataUpdate', () => {
+    renderComponent();
 
-      renderComponent();
-      expect(screen.getAllByTestId('alm-active-fields')).toHaveLength(2);
-    });
+    fireEvent.click(screen.getByTestId('switch-on-Section 1'));
 
-    it('should process multi-value fields with allowed values', () => {
-      renderComponent();
-      expect(screen.getAllByTestId('alm-active-fields')).toHaveLength(2);
-    });
-
-    it('should filter invalid values from user fields', () => {
-      const { useProfile } = require('../../../almLib/hooks');
-      useProfile.mockReturnValue({
-        profileAttributes: {
-          user: {
-            ...mockUser,
-            fields: { skills: ['React', 'InvalidSkill', 'TypeScript'] },
-          },
-          accountActiveFields: mockAccountActiveFields,
-        },
-        updateAccountActiveFields: mockUpdateAccountActiveFields,
-        userFieldData: { fields: {} },
-        setUserFieldData: mockSetUserFieldData,
-      });
-
-      renderComponent();
-      expect(screen.getAllByTestId('alm-active-fields')).toHaveLength(2);
-    });
+    expect(mockSetUserFieldData).not.toHaveBeenCalled();
   });
 
-  describe('Event Handlers', () => {
-    it('should handle onActiveFieldUpdate', () => {
-      renderComponent();
-      
-      fireEvent.click(screen.getByTestId('update-field-Section 1'));
-      
-      expect(mockSetUserFieldData).toHaveBeenCalledWith({
-        fields: { 'test-field': 'test-value' },
-      });
+  it('onSwitchValueUpdate_valueDeselected_removedFromArray', () => {
+    mockUseProfile.mockReturnValue({
+      profileAttributes: { user: mockUser, accountActiveFields: mockAccountActiveFields },
+      updateAccountActiveFields: mockUpdateAccountActiveFields,
+      userFieldData: { fields: { field: ['attr', 'other'] } },
+      setUserFieldData: mockSetUserFieldData,
     });
 
-    it('should preserve existing fields when updating', () => {
-      const { useProfile } = require('../../../almLib/hooks');
-      useProfile.mockReturnValue({
-        profileAttributes: {
-          user: mockUser,
-          accountActiveFields: mockAccountActiveFields,
-        },
-        updateAccountActiveFields: mockUpdateAccountActiveFields,
-        userFieldData: { fields: { existing: 'value' } },
-        setUserFieldData: mockSetUserFieldData,
-      });
+    renderComponent();
+    fireEvent.click(screen.getByTestId('switch-off-Section 1'));
 
-      renderComponent();
-      fireEvent.click(screen.getByTestId('update-field-Section 1'));
-      
-      expect(mockSetUserFieldData).toHaveBeenCalledWith({
-        fields: { existing: 'value', 'test-field': 'test-value' },
-      });
+    expect(mockSetUserFieldData).toHaveBeenCalledWith({ fields: { field: ['other'] } });
+  });
+
+  it('onSwitchValueUpdate_undefinedArray_keepsUndefined', () => {
+    mockUseProfile.mockReturnValue({
+      profileAttributes: { user: mockUser, accountActiveFields: mockAccountActiveFields },
+      updateAccountActiveFields: mockUpdateAccountActiveFields,
+      userFieldData: { fields: { field: undefined } },
+      setUserFieldData: mockSetUserFieldData,
     });
 
-    it('should handle onSwitchValueUpdate when turning on', () => {
-      renderComponent();
-      
-      // Click switch on button - creates new array field
-      fireEvent.click(screen.getByTestId('switch-on-Section 1'));
-      
-      // When attrValue is truthy, it pushes to array but doesn't call setUserFieldData
-      // This covers lines 86-89
-      expect(screen.getByTestId('switch-on-Section 1')).toBeTruthy();
+    renderComponent();
+    fireEvent.click(screen.getByTestId('switch-off-Section 1'));
+
+    expect(mockSetUserFieldData).toHaveBeenCalledWith({ fields: { field: undefined } });
+  });
+
+  it('updateSelectedMultiValues_updatesMapOnly', () => {
+    renderComponent();
+
+    fireEvent.click(screen.getByTestId('update-multi-Section 1'));
+
+    expect(mockSetUserFieldData).not.toHaveBeenCalled();
+    expect(mockCapturedProps.predefinedMultiValues.get('multiVal')).toBe(true);
+  });
+
+  it('saveButton_click_callsUpdateWithFieldsAndUserId', async () => {
+    mockUseProfile.mockReturnValue({
+      profileAttributes: { user: mockUser, accountActiveFields: mockAccountActiveFields },
+      updateAccountActiveFields: mockUpdateAccountActiveFields,
+      userFieldData: { fields: { department: 'Engineering' } },
+      setUserFieldData: mockSetUserFieldData,
     });
 
-    it('should handle updateSelectedMultiValues', () => {
-      renderComponent();
-      
-      fireEvent.click(screen.getByTestId('update-multi-Section 1'));
-      
-      // updateSelectedMultiValues only updates local Map state — setUserFieldData must not be called
-      expect(mockSetUserFieldData).not.toHaveBeenCalled();
-    });
+    const { container } = renderComponent();
+    fireEvent.click(container.querySelector('.almButton.primary') as HTMLButtonElement);
 
-    it('should handle onSwitchValueUpdate when turning off', () => {
-      const { useProfile } = require('../../../almLib/hooks');
-      useProfile.mockReturnValue({
-        profileAttributes: {
-          user: mockUser,
-          accountActiveFields: mockAccountActiveFields,
-        },
-        updateAccountActiveFields: mockUpdateAccountActiveFields,
-        userFieldData: { fields: { field: ['attr', 'other'] } },
-        setUserFieldData: mockSetUserFieldData,
-      });
-
-      renderComponent();
-      fireEvent.click(screen.getByTestId('switch-off-Section 1'));
-      
-      expect(mockSetUserFieldData).toHaveBeenCalledWith({
-        fields: { field: ['other'] },
-      });
-    });
-
-    it('should handle save button click', async () => {
-      const { container } = renderComponent();
-      
-      fireEvent.click(container.querySelector('.almButton.primary') as HTMLButtonElement);
-
-      await waitFor(() => expect(mockUpdateAccountActiveFields).toHaveBeenCalledWith({}, 'user-123'));
-    });
-
-    it('should pass current userFieldData to save handler', async () => {
-      const { useProfile } = require('../../../almLib/hooks');
-      useProfile.mockReturnValue({
-        profileAttributes: {
-          user: mockUser,
-          accountActiveFields: mockAccountActiveFields,
-        },
-        updateAccountActiveFields: mockUpdateAccountActiveFields,
-        userFieldData: { fields: { department: 'Sales' } },
-        setUserFieldData: mockSetUserFieldData,
-      });
-
-      const { container } = renderComponent();
-      fireEvent.click(container.querySelector('.almButton.primary') as HTMLButtonElement);
-
-      await waitFor(() => expect(mockUpdateAccountActiveFields).toHaveBeenCalledWith(
-        { department: 'Sales' },
+    await waitFor(() =>
+      expect(mockUpdateAccountActiveFields).toHaveBeenCalledWith(
+        { department: 'Engineering' },
         'user-123'
-      ));
-    });
-  });
-
-  describe('Props Integration', () => {
-    it('should pass props correctly to both ALMActiveFields', () => {
-      renderComponent();
-      
-      expect(screen.getByText('Section 1')).toBeTruthy();
-      expect(screen.getByText('Section 2')).toBeTruthy();
-      
-      const updateButtons = screen.getAllByText('Update');
-      expect(updateButtons).toHaveLength(2);
-      
-      fireEvent.click(updateButtons[0]);
-      fireEvent.click(updateButtons[1]);
-      
-      expect(mockSetUserFieldData).toHaveBeenCalledTimes(2);
-    });
-  });
-
-  describe('Edge Cases', () => {
-    it('should handle missing configurable attributes', () => {
-      mockGetConfigurableAttributes.mockReturnValue(null);
-      
-      const { container } = renderComponent();
-      expect(container.querySelector('.almButton.primary')?.textContent).toBe('Save Changes');
-    });
-
-    it('should handle empty activeFields string', () => {
-      mockGetConfigurableAttributes.mockReturnValue({
-        section1ActiveFields: '',
-        section1Title: 'Title',
-        section2ActiveFields: '',
-        section2Title: '',
-      });
-
-      renderComponent();
-      expect(screen.getByText('Title').textContent).toBe('Title');
-    });
-
-    it('should handle undefined field array in switch handler', () => {
-      const { useProfile } = require('../../../almLib/hooks');
-      useProfile.mockReturnValue({
-        profileAttributes: {
-          user: mockUser,
-          accountActiveFields: mockAccountActiveFields,
-        },
-        updateAccountActiveFields: mockUpdateAccountActiveFields,
-        userFieldData: { fields: { field: undefined } },
-        setUserFieldData: mockSetUserFieldData,
-      });
-
-      renderComponent();
-      fireEvent.click(screen.getByTestId('switch-off-Section 1'));
-      
-      expect(mockSetUserFieldData).toHaveBeenCalled();
-    });
-
-    it('should throw error when user is null', () => {
-      const { useProfile } = require('../../../almLib/hooks');
-      useProfile.mockReturnValue({
-        profileAttributes: {
-          user: null,
-          accountActiveFields: mockAccountActiveFields,
-        },
-        updateAccountActiveFields: mockUpdateAccountActiveFields,
-        userFieldData: { fields: {} },
-        setUserFieldData: mockSetUserFieldData,
-      });
-
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-      
-      expect(() => renderComponent()).toThrow();
-      
-      consoleErrorSpy.mockRestore();
-    });
-  });
-
-  describe('useEffect Behavior', () => {
-    it('should re-run useEffect when dependencies change', () => {
-      const { useProfile } = require('../../../almLib/hooks');
-      const { rerender } = renderComponent();
-      
-      useProfile.mockReturnValue({
-        profileAttributes: {
-          user: { ...mockUser, id: 'user-456' },
-          accountActiveFields: mockAccountActiveFields,
-        },
-        updateAccountActiveFields: mockUpdateAccountActiveFields,
-        userFieldData: { fields: {} },
-        setUserFieldData: mockSetUserFieldData,
-      });
-      
-      rerender(
-        <IntlProvider locale="en" messages={{ 'alm.profile.fields.saveProfileChanges': 'Save Changes' }}>
-          <ActiveFieldsContainter />
-        </IntlProvider>
-      );
-      
-      expect(screen.getAllByTestId('alm-active-fields')).toHaveLength(2);
-    });
-  });
-
-  describe('Configuration', () => {
-    it('should call getALMConfig and getConfigurableAttributes', () => {
-      renderComponent();
-      
-      expect(mockGetALMConfig).toHaveBeenCalled();
-      expect(mockGetConfigurableAttributes).toHaveBeenCalledWith('#active-fields-container');
-    });
+      )
+    );
   });
 });
-

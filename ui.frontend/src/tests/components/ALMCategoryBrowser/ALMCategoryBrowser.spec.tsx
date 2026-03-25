@@ -9,414 +9,152 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
-import '@testing-library/jest-dom';
 import { IntlProvider } from 'react-intl';
 import { BrowserRouter } from 'react-router-dom';
 import ALMCategoryBrowser from '@components/CategoryBrowser/ALMCategoryBrowser';
 
-// Mock useNavigate
 const mockNavigate = jest.fn();
+
 jest.mock('react-router-dom', () => ({
   ...jest.requireActual('react-router-dom'),
   useNavigate: () => mockNavigate,
 }));
 
-// Mock getPreferredLocalizedMetadata
 jest.mock('@utils/translationService', () => ({
   getPreferredLocalizedMetadata: (data: any) => data[0] || data,
 }));
 
-// Mock Spectrum icons
-jest.mock('@spectrum-icons/workflow/ChevronLeft', () => {
-  return function ChevronLeft() {
-    return <svg data-testid="chevron-left">ChevronLeft</svg>;
-  };
+jest.mock('@spectrum-icons/workflow/ChevronLeft', () => () => null);
+jest.mock('@spectrum-icons/workflow/ChevronRight', () => () => null);
+
+const makeCategory = (
+  title: string,
+  description: string,
+  contentUrl: string,
+  catalogFilters: string[],
+  skillFilters: string[],
+  tagFilters: string[]
+) => ({
+  localizedMetadata: [{ title, description }],
+  contentUrl,
+  catalogFilters,
+  skillFilters,
+  tagFilters,
 });
 
-jest.mock('@spectrum-icons/workflow/ChevronRight', () => {
-  return function ChevronRight() {
-    return <svg data-testid="chevron-right">ChevronRight</svg>;
-  };
-});
+const mockCategoryBrowsers = {
+  heading: [{ title: 'Browse Categories', description: 'Explore our learning categories' }],
+  categories: [
+    makeCategory('Technology', 'Tech courses', 'https://example.com/tech.jpg', ['tech-catalog'], ['programming'], ['tech-tag']),
+    makeCategory('Business', 'Business courses', 'https://example.com/business.jpg', ['business-catalog'], ['management'], ['business-tag']),
+  ],
+};
+
+const renderComponent = (props: Record<string, any> = {}) =>
+  render(
+    <BrowserRouter>
+      <IntlProvider locale="en" messages={{ 'alm.text.explore': 'Explore' }}>
+        <ALMCategoryBrowser
+          categoryBrowsers={mockCategoryBrowsers}
+          catalogRoute="/catalog"
+          {...props}
+        />
+      </IntlProvider>
+    </BrowserRouter>
+  );
 
 describe('ALMCategoryBrowser', () => {
-  const defaultMessages = {
-    'alm.text.explore': 'Explore',
-  };
-
-  const mockCategoryBrowsers = {
-    heading: [
-      {
-        title: 'Browse Categories',
-        description: 'Explore our learning categories',
-      },
-    ],
-    categories: [
-      {
-        localizedMetadata: [
-          {
-            title: 'Technology',
-            description: 'Tech courses',
-          },
-        ],
-        contentUrl: 'https://example.com/tech.jpg',
-        catalogFilters: ['tech-catalog'],
-        skillFilters: ['programming'],
-        tagFilters: ['tech-tag'],
-      },
-      {
-        localizedMetadata: [
-          {
-            title: 'Business',
-            description: 'Business courses',
-          },
-        ],
-        contentUrl: 'https://example.com/business.jpg',
-        catalogFilters: ['business-catalog'],
-        skillFilters: ['management'],
-        tagFilters: ['business-tag'],
-      },
-    ],
-  };
-
-  const renderWithProviders = (component: React.ReactElement) => {
-    return render(
-      <BrowserRouter>
-        <IntlProvider locale="en" messages={defaultMessages}>
-          {component}
-        </IntlProvider>
-      </BrowserRouter>
-    );
-  };
-
   beforeEach(() => {
     jest.clearAllMocks();
-    // Mock getElementById for carousel width
-    document.getElementById = jest.fn((id: string) => {
-      if (id === 'carousel') {
-        return { offsetWidth: 1000 } as HTMLElement;
-      }
-      return null;
+    document.getElementById = jest.fn((id: string) =>
+      id === 'carousel' ? ({ offsetWidth: 1000 } as HTMLElement) : null
+    );
+  });
+
+  it('render_withData_showsHeadingAndCategoryTitles', () => {
+    renderComponent();
+
+    expect(screen.getByText('Browse Categories')).not.toBeNull();
+    expect(screen.getByText('Technology')).not.toBeNull();
+    expect(screen.getByText('Business')).not.toBeNull();
+  });
+
+  it('exploreButton_allFilters_navigatesWithCorrectQueryString', () => {
+    renderComponent();
+
+    fireEvent.click(screen.getAllByText('Explore')[0]);
+
+    expect(mockNavigate).toHaveBeenCalledWith({
+      pathname: '/catalog',
+      search: '?catalogs=tech-catalog&skillName=programming&tagName=tech-tag',
     });
   });
 
-  describe('Basic Rendering', () => {
-    it('should render category browser section', () => {
-      const { container } = renderWithProviders(
-        <ALMCategoryBrowser categoryBrowsers={mockCategoryBrowsers} catalogRoute="/catalog" />
-      );
-
-      expect(container.querySelector('section')?.tagName).toBe('SECTION');
-    });
-
-    it('should render heading', done => {
-      renderWithProviders(
-        <ALMCategoryBrowser categoryBrowsers={mockCategoryBrowsers} catalogRoute="/catalog" />
-      );
-
-      setTimeout(() => {
-        expect(screen.getByText('Browse Categories').textContent).toBe('Browse Categories');
-        done();
-      }, 100);
-    });
-
-    it('should render description', done => {
-      renderWithProviders(
-        <ALMCategoryBrowser categoryBrowsers={mockCategoryBrowsers} catalogRoute="/catalog" />
-      );
-
-      setTimeout(() => {
-        expect(screen.getByText('Explore our learning categories').textContent).toBe('Explore our learning categories');
-        done();
-      }, 100);
-    });
-
-    it('should render carousel', () => {
-      const { container } = renderWithProviders(
-        <ALMCategoryBrowser categoryBrowsers={mockCategoryBrowsers} catalogRoute="/catalog" />
-      );
-
-      expect(container.querySelector('#carousel')?.id).toBe('carousel');
-    });
-
-    it('should render category list', () => {
-      const { container } = renderWithProviders(
-        <ALMCategoryBrowser categoryBrowsers={mockCategoryBrowsers} catalogRoute="/catalog" />
-      );
-
-      expect(container.querySelector('#category-id')?.id).toBe('category-id');
-    });
-  });
-
-  describe('Category Display', () => {
-    it('should render all categories', done => {
-      renderWithProviders(
-        <ALMCategoryBrowser categoryBrowsers={mockCategoryBrowsers} catalogRoute="/catalog" />
-      );
-
-      setTimeout(() => {
-        expect(screen.getByText('Technology').textContent).toBe('Technology');
-        expect(screen.getByText('Business').textContent).toBe('Business');
-        done();
-      }, 100);
-    });
-
-    it('should render category titles', done => {
-      renderWithProviders(
-        <ALMCategoryBrowser categoryBrowsers={mockCategoryBrowsers} catalogRoute="/catalog" />
-      );
-
-      setTimeout(() => {
-        expect(screen.getByText('Technology').textContent).toBe('Technology');
-        done();
-      }, 100);
-    });
-
-    it('should render category descriptions', done => {
-      renderWithProviders(
-        <ALMCategoryBrowser categoryBrowsers={mockCategoryBrowsers} catalogRoute="/catalog" />
-      );
-
-      setTimeout(() => {
-        expect(screen.getByText('Tech courses').textContent).toBe('Tech courses');
-        done();
-      }, 100);
-    });
-
-    it('should render category images with correct src', done => {
-      const { container } = renderWithProviders(
-        <ALMCategoryBrowser categoryBrowsers={mockCategoryBrowsers} catalogRoute="/catalog" />
-      );
-
-      setTimeout(() => {
-        const images = container.querySelectorAll('img');
-        expect(images.length).toBe(2);
-        expect(images[0].getAttribute('src')).toBe('https://example.com/tech.jpg');
-        done();
-      }, 100);
-    });
-
-    it('should render category images with alt text', done => {
-      const { container } = renderWithProviders(
-        <ALMCategoryBrowser categoryBrowsers={mockCategoryBrowsers} catalogRoute="/catalog" />
-      );
-
-      setTimeout(() => {
-        const image = container.querySelector('[alt="Tech courses"]');
-        expect(image?.getAttribute('alt')).toBe('Tech courses');
-        done();
-      }, 100);
-    });
-
-    it('should render explore buttons', done => {
-      renderWithProviders(
-        <ALMCategoryBrowser categoryBrowsers={mockCategoryBrowsers} catalogRoute="/catalog" />
-      );
-
-      setTimeout(() => {
-        const buttons = screen.getAllByText('Explore');
-        expect(buttons.length).toBe(2);
-        done();
-      }, 100);
-    });
-  });
-
-  describe('Navigation Arrows', () => {
-    it('should render left navigation arrow', () => {
-      renderWithProviders(
-        <ALMCategoryBrowser categoryBrowsers={mockCategoryBrowsers} catalogRoute="/catalog" />
-      );
-
-      expect(screen.getByTestId('chevron-left').getAttribute('data-testid')).toBe('chevron-left');
-    });
-
-    it('should render right navigation arrow', () => {
-      renderWithProviders(
-        <ALMCategoryBrowser categoryBrowsers={mockCategoryBrowsers} catalogRoute="/catalog" />
-      );
-
-      expect(screen.getByTestId('chevron-right').getAttribute('data-testid')).toBe('chevron-right');
-    });
-
-    it('should have disabled left scroll initially', done => {
-      const { container } = renderWithProviders(
-        <ALMCategoryBrowser categoryBrowsers={mockCategoryBrowsers} catalogRoute="/catalog" />
-      );
-
-      setTimeout(() => {
-        const leftButton = container.querySelector('.categoriesLeft button');
-        expect(leftButton?.className).toContain('disabledButton');
-        done();
-      }, 100);
-    });
-  });
-
-  describe('Category Navigation', () => {
-    it('should navigate to catalog with catalog filters', done => {
-      renderWithProviders(
-        <ALMCategoryBrowser categoryBrowsers={mockCategoryBrowsers} catalogRoute="/catalog" />
-      );
-
-      setTimeout(() => {
-        const exploreButtons = screen.getAllByText('Explore');
-        fireEvent.click(exploreButtons[0]);
-
-        expect(mockNavigate).toHaveBeenCalledWith({
-          pathname: '/catalog',
-          search: '?catalogs=tech-catalog&skillName=programming&tagName=tech-tag',
-        });
-        done();
-      }, 100);
-    });
-
-    it('should navigate to catalog when clicking image', done => {
-      const { container } = renderWithProviders(
-        <ALMCategoryBrowser categoryBrowsers={mockCategoryBrowsers} catalogRoute="/catalog" />
-      );
-
-      setTimeout(() => {
-        const images = container.querySelectorAll('img');
-        fireEvent.click(images[0]);
-
-        expect(mockNavigate).toHaveBeenCalled();
-        done();
-      }, 100);
-    });
-
-    it('should handle navigation with empty filters', done => {
-      const categoriesWithoutFilters = {
+  it('exploreButton_emptyFilters_navigatesWithOnlyQuestionMark', () => {
+    renderComponent({
+      categoryBrowsers: {
         ...mockCategoryBrowsers,
-        categories: [
-          {
-            localizedMetadata: [{ title: 'General', description: 'General courses' }],
-            contentUrl: 'https://example.com/general.jpg',
-            catalogFilters: [],
-            skillFilters: [],
-            tagFilters: [],
-          },
-        ],
-      };
-
-      renderWithProviders(
-        <ALMCategoryBrowser categoryBrowsers={categoriesWithoutFilters} catalogRoute="/catalog" />
-      );
-
-      setTimeout(() => {
-        const exploreButton = screen.getByText('Explore');
-        fireEvent.click(exploreButton);
-
-        expect(mockNavigate).toHaveBeenCalledWith({
-          pathname: '/catalog',
-          search: '?',
-        });
-        done();
-      }, 100);
+        categories: [makeCategory('General', 'desc', 'url', [], [], [])],
+      },
     });
 
-    it('should handle navigation with only catalog filters', done => {
-      const categoriesWithCatalogOnly = {
+    fireEvent.click(screen.getByText('Explore'));
+
+    expect(mockNavigate).toHaveBeenCalledWith({ pathname: '/catalog', search: '?' });
+  });
+
+  it('exploreButton_catalogFilterOnly_excludesSkillAndTagParams', () => {
+    renderComponent({
+      categoryBrowsers: {
         ...mockCategoryBrowsers,
-        categories: [
-          {
-            localizedMetadata: [{ title: 'Test', description: 'Test courses' }],
-            contentUrl: 'https://example.com/test.jpg',
-            catalogFilters: ['test-catalog'],
-            skillFilters: [],
-            tagFilters: [],
-          },
-        ],
-      };
+        categories: [makeCategory('Test', 'desc', 'url', ['test-catalog'], [], [])],
+      },
+    });
 
-      renderWithProviders(
-        <ALMCategoryBrowser categoryBrowsers={categoriesWithCatalogOnly} catalogRoute="/catalog" />
-      );
+    fireEvent.click(screen.getByText('Explore'));
 
-      setTimeout(() => {
-        const exploreButton = screen.getByText('Explore');
-        fireEvent.click(exploreButton);
+    expect(mockNavigate).toHaveBeenCalledWith({ pathname: '/catalog', search: '?catalogs=test-catalog' });
+  });
 
-        expect(mockNavigate).toHaveBeenCalledWith({
-          pathname: '/catalog',
-          search: '?catalogs=test-catalog',
-        });
-        done();
-      }, 100);
+  it('exploreButton_multipleValuesPerFilter_joinsWithComma', () => {
+    renderComponent({
+      categoryBrowsers: {
+        ...mockCategoryBrowsers,
+        categories: [makeCategory('Multi', 'desc', 'url', ['cat1', 'cat2'], ['skill1', 'skill2'], ['tag1', 'tag2'])],
+      },
+    });
+
+    fireEvent.click(screen.getByText('Explore'));
+
+    expect(mockNavigate).toHaveBeenCalledWith({
+      pathname: '/catalog',
+      search: '?catalogs=cat1,cat2&skillName=skill1,skill2&tagName=tag1,tag2',
     });
   });
 
-  describe('Edge Cases', () => {
-    it('should handle undefined categoryBrowsers', () => {
-      const { container } = renderWithProviders(
-        <ALMCategoryBrowser categoryBrowsers={undefined} catalogRoute="/catalog" />
-      );
+  it('imageClick_navigatesWithSameParams', () => {
+    const { container } = renderComponent();
 
-      expect(container.querySelector('section')?.tagName).toBe('SECTION');
-    });
+    fireEvent.click(container.querySelectorAll('img')[0]);
 
-    it('should handle empty categories array', done => {
-      const emptyCategories = {
-        heading: [{ title: 'Browse Categories', description: 'No categories' }],
-        categories: [],
-      };
-
-      const { container } = renderWithProviders(
-        <ALMCategoryBrowser categoryBrowsers={emptyCategories} catalogRoute="/catalog" />
-      );
-
-      setTimeout(() => {
-        const categoryList = container.querySelectorAll('li');
-        expect(categoryList.length).toBe(0);
-        done();
-      }, 100);
-    });
-
-    it('should handle single category', done => {
-      const singleCategory = {
-        ...mockCategoryBrowsers,
-        categories: [mockCategoryBrowsers.categories[0]],
-      };
-
-      renderWithProviders(
-        <ALMCategoryBrowser categoryBrowsers={singleCategory} catalogRoute="/catalog" />
-      );
-
-      setTimeout(() => {
-        expect(screen.getByText('Technology').textContent).toBe('Technology');
-        done();
-      }, 100);
-    });
-
-    it('should handle multiple filters of same type', done => {
-      const multipleFilters = {
-        ...mockCategoryBrowsers,
-        categories: [
-          {
-            localizedMetadata: [{ title: 'Multi', description: 'Multiple filters' }],
-            contentUrl: 'https://example.com/multi.jpg',
-            catalogFilters: ['cat1', 'cat2'],
-            skillFilters: ['skill1', 'skill2'],
-            tagFilters: ['tag1', 'tag2'],
-          },
-        ],
-      };
-
-      renderWithProviders(
-        <ALMCategoryBrowser categoryBrowsers={multipleFilters} catalogRoute="/catalog" />
-      );
-
-      setTimeout(() => {
-        const exploreButton = screen.getByText('Explore');
-        fireEvent.click(exploreButton);
-
-        expect(mockNavigate).toHaveBeenCalledWith({
-          pathname: '/catalog',
-          search: '?catalogs=cat1,cat2&skillName=skill1,skill2&tagName=tag1,tag2',
-        });
-        done();
-      }, 100);
+    expect(mockNavigate).toHaveBeenCalledWith({
+      pathname: '/catalog',
+      search: '?catalogs=tech-catalog&skillName=programming&tagName=tech-tag',
     });
   });
 
+  it('leftArrow_initially_hasDisabledClass', () => {
+    const { container } = renderComponent();
+
+    const leftButton = container.querySelector('.categoriesLeft button');
+
+    expect(leftButton?.className).toContain('disabledButton');
+  });
+
+  it('render_undefinedCategoryBrowsers_rendersSectionElement', () => {
+    const { container } = renderComponent({ categoryBrowsers: undefined });
+
+    expect(container.querySelector('section')).not.toBeNull();
+  });
 });

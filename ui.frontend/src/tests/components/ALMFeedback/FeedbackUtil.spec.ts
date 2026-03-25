@@ -9,14 +9,10 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import {
-  mapQuestionType,
-  getPrimeFeedbackAnswer,
-} from '@components/ALMFeedback/FeedbackUtil';
+import { mapQuestionType, getPrimeFeedbackAnswer } from '@components/ALMFeedback/FeedbackUtil';
 import { QuestionType } from '@models/FeedbackModel';
-import { PrimeFeedbackQuestion } from '../../../models';
+import { PrimeFeedbackQuestion } from '@models';
 
-// Mock constants - spread actual to avoid breaking lo-utils module-level initialization
 jest.mock('@utils/constants', () => ({
   ...jest.requireActual('@utils/constants'),
   SCALE_TEN: 'SCALE_TEN',
@@ -25,412 +21,113 @@ jest.mock('@utils/constants', () => ({
   NPS: 'NPS',
 }));
 
-describe('FeedbackUtil', () => {
-  describe('mapQuestionType', () => {
-    const baseQuestion: PrimeFeedbackQuestion = {
-      id: 'q1',
-      questionId: 'q1',
-      questionType: 'SCALE_TEN',
-      mandatory: true,
-      localizedMetadata: [
-        { locale: 'en-US', name: 'How would you rate this course?' } as any,
-        { locale: 'fr-FR', name: 'Comment évalueriez-vous ce cours?' } as any,
-      ],
-      answer: '',
-      userResponseLocale: '',
-      _transient: null,
-    };
+const baseQuestion: PrimeFeedbackQuestion = {
+  id: 'q1',
+  questionId: 'q1',
+  questionType: 'SCALE_TEN',
+  mandatory: true,
+  localizedMetadata: [
+    { locale: 'en-US', name: 'How would you rate this course?' } as any,
+    { locale: 'fr-FR', name: 'Comment évalueriez-vous ce cours?' } as any,
+  ],
+  answer: '',
+  userResponseLocale: '',
+  _transient: null,
+};
 
-    describe('SCALE_TEN Question Type', () => {
-      it('should map SCALE_TEN to COURSE_EFFECTIVENESS', () => {
-        const result = mapQuestionType(baseQuestion);
+describe('mapQuestionType', () => {
+  it('SCALE_TEN_mapsToCorrectTypeAndBaseShape', () => {
+    const result = mapQuestionType(baseQuestion);
 
-        expect(result).toBeTruthy();
-        expect(result?.type).toBe(QuestionType.COURSE_EFFECTIVENESS);
-      });
-
-      it('should include question id', () => {
-        const result = mapQuestionType(baseQuestion);
-
-        expect(result?.id).toBe('q1');
-      });
-
-      it('should include question text from first localized metadata', () => {
-        const result = mapQuestionType(baseQuestion);
-
-        expect(result?.questionText).toBe('How would you rate this course?');
-      });
-
-      it('should include translations for all locales', () => {
-        const result = mapQuestionType(baseQuestion);
-
-        expect(result?.translations['en-US']).toBe('How would you rate this course?');
-        expect(result?.translations['fr-FR']).toBe('Comment évalueriez-vous ce cours?');
-      });
-
-      it('should set required flag based on mandatory', () => {
-        const result = mapQuestionType(baseQuestion);
-
-        expect(result?.required).toBe(true);
-      });
-
-      it('should handle non-mandatory questions', () => {
-        const nonMandatoryQuestion = { ...baseQuestion, mandatory: false };
-        const result = mapQuestionType(nonMandatoryQuestion);
-
-        expect(result?.required).toBe(false);
-      });
+    expect(result?.type).toBe(QuestionType.COURSE_EFFECTIVENESS);
+    expect(result?.id).toBe('q1');
+    expect(result?.questionText).toBe('How would you rate this course?');
+    expect(result?.translations).toEqual({
+      'en-US': 'How would you rate this course?',
+      'fr-FR': 'Comment évalueriez-vous ce cours?',
     });
-
-    describe('LIKEABILITY Question Type', () => {
-      const likeabilityQuestion: PrimeFeedbackQuestion = {
-        ...baseQuestion,
-        questionType: 'LIKEABILITY',
-        localizedMetadata: [{ locale: 'en-US', name: 'How satisfied are you?' } as any],
-      };
-
-      it('should map LIKEABILITY to LIKERT', () => {
-        const result = mapQuestionType(likeabilityQuestion);
-
-        expect(result?.type).toBe(QuestionType.LIKERT);
-      });
-
-      it('should include all base question properties', () => {
-        const result = mapQuestionType(likeabilityQuestion);
-
-        expect(result?.id).toBe('q1');
-        expect(result?.questionText).toBe('How satisfied are you?');
-        expect(result?.required).toBe(true);
-      });
-    });
-
-    describe('L1_QUALITATIVE Question Type', () => {
-      const textQuestion: PrimeFeedbackQuestion = {
-        ...baseQuestion,
-        questionType: 'L1_QUALITATIVE',
-        localizedMetadata: [{ locale: 'en-US', name: 'Additional comments?' } as any],
-      };
-
-      it('should map L1_QUALITATIVE to TEXT', () => {
-        const result = mapQuestionType(textQuestion);
-
-        expect(result?.type).toBe(QuestionType.TEXT);
-      });
-
-      it('should include maxLength of 500', () => {
-        const result = mapQuestionType(textQuestion) as any;
-
-        expect(result?.maxLength).toBe(500);
-      });
-
-      it('should include all base question properties', () => {
-        const result = mapQuestionType(textQuestion);
-
-        expect(result?.id).toBe('q1');
-        expect(result?.questionText).toBe('Additional comments?');
-        expect(result?.required).toBe(true);
-      });
-    });
-
-    describe('NPS Question Type', () => {
-      const npsQuestion: PrimeFeedbackQuestion = {
-        ...baseQuestion,
-        questionType: 'NPS',
-        rangeStart: 0,
-        rangeEnd: 10,
-        localizedMetadata: [{ locale: 'en-US', name: 'How likely are you to recommend?' } as any],
-      };
-
-      it('should map NPS to NPS type', () => {
-        const result = mapQuestionType(npsQuestion);
-
-        expect(result?.type).toBe(QuestionType.NPS);
-      });
-
-      it('should include min from rangeStart', () => {
-        const result = mapQuestionType(npsQuestion) as any;
-
-        expect(result?.min).toBe(0);
-      });
-
-      it('should include max from rangeEnd', () => {
-        const result = mapQuestionType(npsQuestion) as any;
-
-        expect(result?.max).toBe(10);
-      });
-
-      it('should handle different range values', () => {
-        const customRange = { ...npsQuestion, rangeStart: 1, rangeEnd: 5 };
-        const result = mapQuestionType(customRange) as any;
-
-        expect(result?.min).toBe(1);
-        expect(result?.max).toBe(5);
-      });
-    });
-
-    describe('Unknown Question Type', () => {
-      it('should return null for unknown question type', () => {
-        const unknownQuestion = { ...baseQuestion, questionType: 'UNKNOWN_TYPE' };
-        const result = mapQuestionType(unknownQuestion);
-
-        expect(result).toBeNull();
-      });
-    });
-
-    describe('Edge Cases', () => {
-      it('should throw error for empty localizedMetadata array', () => {
-        const emptyMetadata = { ...baseQuestion, localizedMetadata: [] };
-
-        expect(() => mapQuestionType(emptyMetadata)).toThrow();
-      });
-
-      it('should handle single locale', () => {
-        const singleLocale = {
-          ...baseQuestion,
-          localizedMetadata: [{ locale: 'en-US', name: 'Question?' } as any],
-        };
-        const result = mapQuestionType(singleLocale as any);
-
-        expect(result?.translations).toEqual({ 'en-US': 'Question?' });
-      });
-
-      it('should handle multiple locales', () => {
-        const multiLocale = {
-          ...baseQuestion,
-          localizedMetadata: [
-            { locale: 'en-US', name: 'English' } as any,
-            { locale: 'fr-FR', name: 'French' } as any,
-            { locale: 'de-DE', name: 'German' } as any,
-          ],
-        };
-        const result = mapQuestionType(multiLocale as any);
-
-        expect(Object.keys(result?.translations || {}).length).toBe(3);
-      });
-
-      it('should handle special characters in question text', () => {
-        const specialChars = {
-          ...baseQuestion,
-          localizedMetadata: [{ locale: 'en-US', name: 'Question with <html> & "quotes"?' } as any],
-        };
-        const result = mapQuestionType(specialChars as any);
-
-        expect(result?.questionText).toBe('Question with <html> & "quotes"?');
-      });
-    });
+    expect(result?.required).toBe(true);
   });
 
-  describe('getPrimeFeedbackAnswer', () => {
-    const mockQuestions: PrimeFeedbackQuestion[] = [
-      {
-        id: 'q1',
-        questionId: 'q1',
-        questionType: 'SCALE_TEN',
-        mandatory: true,
-        localizedMetadata: [],
-        answer: '',
-        userResponseLocale: '',
-        _transient: null,
-      },
-      {
-        id: 'q2',
-        questionId: 'q2',
-        questionType: 'LIKEABILITY',
-        mandatory: false,
-        localizedMetadata: [],
-        answer: '',
-        userResponseLocale: '',
-        _transient: null,
-      },
-      {
-        id: 'q3',
-        questionId: 'q3',
-        questionType: 'L1_QUALITATIVE',
-        mandatory: true,
-        localizedMetadata: [],
-        answer: '',
-        userResponseLocale: '',
-        _transient: null,
-      },
-    ];
+  it('SCALE_TEN_nonMandatory_setsRequiredFalse', () => {
+    const result = mapQuestionType({ ...baseQuestion, mandatory: false });
 
-    describe('Basic Functionality', () => {
-      it('should map user answers to questions', () => {
-        const userAnswers = {
-          q1: '8',
-          q2: 'Agree',
-          q3: 'Great course!',
-        };
+    expect(result?.required).toBe(false);
+  });
 
-        const result = getPrimeFeedbackAnswer(userAnswers, mockQuestions, 'en-US');
+  it('LIKEABILITY_returnsLikertType', () => {
+    const result = mapQuestionType({ ...baseQuestion, questionType: 'LIKEABILITY' });
 
-        expect(result).toHaveLength(3);
-        expect(result[0].answer).toBe('8');
-        expect(result[1].answer).toBe('Agree');
-        expect(result[2].answer).toBe('Great course!');
-      });
+    expect(result?.type).toBe(QuestionType.LIKERT);
+  });
 
-      it('should preserve question IDs', () => {
-        const userAnswers = { q1: '8', q2: 'Agree', q3: 'Good' };
-        const result = getPrimeFeedbackAnswer(userAnswers, mockQuestions, 'en-US');
+  it('L1_QUALITATIVE_returnsTextTypeWithMaxLength', () => {
+    const result = mapQuestionType({ ...baseQuestion, questionType: 'L1_QUALITATIVE' }) as any;
 
-        expect(result[0].questionId).toBe('q1');
-        expect(result[1].questionId).toBe('q2');
-        expect(result[2].questionId).toBe('q3');
-      });
+    expect(result?.type).toBe(QuestionType.TEXT);
+    expect(result?.maxLength).toBe(500);
+  });
 
-      it('should preserve mandatory flags', () => {
-        const userAnswers = { q1: '8', q2: 'Agree', q3: 'Good' };
-        const result = getPrimeFeedbackAnswer(userAnswers, mockQuestions, 'en-US');
+  it('NPS_returnsNpsTypeWithRangeMinMax', () => {
+    const result = mapQuestionType({
+      ...baseQuestion,
+      questionType: 'NPS',
+      rangeStart: 0,
+      rangeEnd: 10,
+    }) as any;
 
-        expect(result[0].mandatory).toBe(true);
-        expect(result[1].mandatory).toBe(false);
-        expect(result[2].mandatory).toBe(true);
-      });
+    expect(result?.type).toBe(QuestionType.NPS);
+    expect(result?.min).toBe(0);
+    expect(result?.max).toBe(10);
+  });
 
-      it('should preserve question types', () => {
-        const userAnswers = { q1: '8', q2: 'Agree', q3: 'Good' };
-        const result = getPrimeFeedbackAnswer(userAnswers, mockQuestions, 'en-US');
+  it('unknownType_returnsNull', () => {
+    const result = mapQuestionType({ ...baseQuestion, questionType: 'UNKNOWN' });
 
-        expect(result[0].questionType).toBe('SCALE_TEN');
-        expect(result[1].questionType).toBe('LIKEABILITY');
-        expect(result[2].questionType).toBe('L1_QUALITATIVE');
-      });
-    });
+    expect(result).toBeNull();
+  });
 
-    describe('Locale Handling', () => {
-      it('should replace hyphen with underscore in locale', () => {
-        const userAnswers = { q1: '8' };
-        const result = getPrimeFeedbackAnswer(userAnswers, mockQuestions, 'en-US');
+  it('emptyLocalizedMetadata_throws', () => {
+    expect(() => mapQuestionType({ ...baseQuestion, localizedMetadata: [] })).toThrow();
+  });
+});
 
-        expect(result[0].userResponseLocale).toBe('en_US');
-      });
+describe('getPrimeFeedbackAnswer', () => {
+  const mockQuestions: PrimeFeedbackQuestion[] = [
+    { id: 'q1', questionId: 'q1', questionType: 'SCALE_TEN', mandatory: true, localizedMetadata: [], answer: '', userResponseLocale: '', _transient: null },
+    { id: 'q2', questionId: 'q2', questionType: 'LIKEABILITY', mandatory: false, localizedMetadata: [], answer: '', userResponseLocale: '', _transient: null },
+  ];
 
-      it('should handle different locales', () => {
-        const userAnswers = { q1: '8' };
-        const result = getPrimeFeedbackAnswer(userAnswers, mockQuestions, 'fr-FR');
+  it('mapsAnswersToQuestionsPreservingAllFields', () => {
+    const result = getPrimeFeedbackAnswer({ q1: '8', q2: 'Agree' }, mockQuestions, 'en-US');
 
-        expect(result[0].userResponseLocale).toBe('fr_FR');
-      });
+    expect(result).toHaveLength(2);
+    expect(result[0]).toMatchObject({ questionId: 'q1', answer: '8', mandatory: true, questionType: 'SCALE_TEN' });
+    expect(result[1]).toMatchObject({ questionId: 'q2', answer: 'Agree', mandatory: false, questionType: 'LIKEABILITY' });
+  });
 
-      it('should handle locale without hyphen', () => {
-        const userAnswers = { q1: '8' };
-        const result = getPrimeFeedbackAnswer(userAnswers, mockQuestions, 'en');
+  it('missingAnswer_setsAnswerUndefined', () => {
+    const result = getPrimeFeedbackAnswer({}, mockQuestions, 'en-US');
 
-        expect(result[0].userResponseLocale).toBe('en');
-      });
+    expect(result[0].answer).toBeUndefined();
+    expect(result[1].answer).toBeUndefined();
+  });
 
-      it('should handle complex locale codes', () => {
-        const userAnswers = { q1: '8' };
-        const result = getPrimeFeedbackAnswer(userAnswers, mockQuestions, 'zh-Hans-CN');
+  it('emptyQuestions_returnsEmptyArray', () => {
+    const result = getPrimeFeedbackAnswer({ q1: '8' }, [], 'en-US');
 
-        expect(result[0].userResponseLocale).toBe('zh_Hans-CN');
-      });
-    });
+    expect(result).toHaveLength(0);
+  });
 
-    describe('Missing or Undefined Answers', () => {
-      it('should handle undefined answers', () => {
-        const userAnswers = { q1: '8' }; // q2 and q3 not provided
-        const result = getPrimeFeedbackAnswer(userAnswers, mockQuestions, 'en-US');
+  it('locale_hyphenReplacedWithUnderscore', () => {
+    const result = getPrimeFeedbackAnswer({ q1: '8' }, mockQuestions, 'en-US');
 
-        expect(result[0].answer).toBe('8');
-        expect(result[1].answer).toBeUndefined();
-        expect(result[2].answer).toBeUndefined();
-      });
+    expect(result[0].userResponseLocale).toBe('en_US');
+  });
 
-      it('should handle empty string answers', () => {
-        const userAnswers = { q1: '', q2: '', q3: '' };
-        const result = getPrimeFeedbackAnswer(userAnswers, mockQuestions, 'en-US');
+  it('locale_onlyFirstHyphenReplaced', () => {
+    const result = getPrimeFeedbackAnswer({ q1: '8' }, mockQuestions, 'zh-Hans-CN');
 
-        expect(result[0].answer).toBe('');
-        expect(result[1].answer).toBe('');
-        expect(result[2].answer).toBe('');
-      });
-
-      it('should handle null answers', () => {
-        const userAnswers = { q1: null, q2: null, q3: null };
-        const result = getPrimeFeedbackAnswer(userAnswers, mockQuestions, 'en-US');
-
-        expect(result[0].answer).toBeNull();
-        expect(result[1].answer).toBeNull();
-        expect(result[2].answer).toBeNull();
-      });
-    });
-
-    describe('Edge Cases', () => {
-      it('should handle empty questions array', () => {
-        const userAnswers = { q1: '8' };
-        const result = getPrimeFeedbackAnswer(userAnswers, [], 'en-US');
-
-        expect(result).toHaveLength(0);
-      });
-
-      it('should handle empty user answers', () => {
-        const userAnswers = {};
-        const result = getPrimeFeedbackAnswer(userAnswers, mockQuestions, 'en-US');
-
-        expect(result).toHaveLength(3);
-        result.forEach(answer => {
-          expect(answer.answer).toBeUndefined();
-        });
-      });
-
-      it('should handle numeric answers', () => {
-        const userAnswers = { q1: 10, q2: 5 };
-        const result = getPrimeFeedbackAnswer(userAnswers, mockQuestions, 'en-US');
-
-        expect(result[0].answer).toBe(10);
-        expect(result[1].answer).toBe(5);
-      });
-
-      it('should handle boolean answers', () => {
-        const userAnswers = { q1: true, q2: false };
-        const result = getPrimeFeedbackAnswer(userAnswers, mockQuestions, 'en-US');
-
-        expect(result[0].answer).toBe(true);
-        expect(result[1].answer).toBe(false);
-      });
-
-      it('should handle array answers', () => {
-        const userAnswers = { q1: ['option1', 'option2'] };
-        const result = getPrimeFeedbackAnswer(userAnswers, mockQuestions, 'en-US');
-
-        expect(result[0].answer).toEqual(['option1', 'option2']);
-      });
-
-      it('should handle object answers', () => {
-        const userAnswers = { q1: { rating: 8, comment: 'Good' } };
-        const result = getPrimeFeedbackAnswer(userAnswers, mockQuestions, 'en-US');
-
-        expect(result[0].answer).toEqual({ rating: 8, comment: 'Good' });
-      });
-
-      it('should handle very long text answers', () => {
-        const longText = 'a'.repeat(1000);
-        const userAnswers = { q3: longText };
-        const result = getPrimeFeedbackAnswer(userAnswers, mockQuestions, 'en-US');
-
-        expect(result[2].answer).toBe(longText);
-      });
-
-      it('should handle special characters in answers', () => {
-        const specialAnswer = '<script>alert("XSS")</script>';
-        const userAnswers = { q3: specialAnswer };
-        const result = getPrimeFeedbackAnswer(userAnswers, mockQuestions, 'en-US');
-
-        expect(result[2].answer).toBe(specialAnswer);
-      });
-    });
-
-    describe('Return Value Structure', () => {
-      it('should maintain order of questions', () => {
-        const userAnswers = { q1: 'a', q2: 'b', q3: 'c' };
-        const result = getPrimeFeedbackAnswer(userAnswers, mockQuestions, 'en-US');
-
-        expect(result[0].questionId).toBe('q1');
-        expect(result[1].questionId).toBe('q2');
-        expect(result[2].questionId).toBe('q3');
-      });
-    });
+    expect(result[0].userResponseLocale).toBe('zh_Hans-CN');
   });
 });

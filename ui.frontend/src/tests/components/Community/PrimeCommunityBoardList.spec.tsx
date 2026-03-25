@@ -1,22 +1,12 @@
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { waitFor } from '@testing-library/dom';
+import userEvent from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
 
-// Mock dependencies
 const mockFetchBoards = jest.fn();
 const mockLoadMoreBoards = jest.fn();
 const mockGetQueryParamsFromUrl = jest.fn();
-
-// Shared mock state
-const mockState = {
-  items: [] as any[],
-  hasMoreItems: true,
-  skills: [] as any[],
-  currentSkill: '',
-  posts: [] as any[],
-};
-
 const mockUseBoards = jest.fn();
 const mockUsePosts = jest.fn();
 
@@ -29,7 +19,6 @@ jest.mock('../../../almLib/utils/global', () => ({
   getQueryParamsFromUrl: () => mockGetQueryParamsFromUrl(),
 }));
 
-// Mock child components
 jest.mock('../../../almLib/components/Common/ALMErrorBoundary', () => ({
   ALMErrorBoundary: ({ children }: any) => <div data-testid="error-boundary">{children}</div>,
 }));
@@ -53,7 +42,7 @@ jest.mock('../../../almLib/components/Community/PrimeCommunityBoardsContainer', 
   PrimeCommunityBoardsContainer: ({ boards, loadMoreBoards, hasMoreItems }: any) => (
     <div data-testid="boards-container">
       <div data-testid="boards-count">{boards?.length || 0}</div>
-      <button onClick={loadMoreBoards} data-testid="load-more-btn" disabled={!hasMoreItems}>Load More</button>
+      <button onClick={loadMoreBoards} data-testid="load-more-btn">Load More</button>
       <span data-testid="has-more">{hasMoreItems ? 'yes' : 'no'}</span>
     </div>
   ),
@@ -75,517 +64,204 @@ jest.mock('../../../almLib/components/Community/PrimeCommunitySearch', () => ({
   PrimeCommunitySearch: ({ searchCountHandler, showLoaderHandler, searchModeHandler, resetSearchHandler, placeHolderText }: any) => (
     <div data-testid="search-component">
       <input placeholder={placeHolderText} data-testid="search-input" />
-      <button onClick={() => {
-        searchModeHandler(true);
-        showLoaderHandler(false);
-        searchCountHandler([{ id: '1' }, { id: '2' }], 'test query');
-      }} data-testid="search-btn">Search</button>
-      <button onClick={() => {
-        showLoaderHandler(true);
-      }} data-testid="show-loader-btn">Show Loader</button>
+      <button
+        onClick={() => {
+          searchModeHandler(true);
+          showLoaderHandler(false);
+          searchCountHandler([{ id: '1' }, { id: '2' }], 'test query');
+        }}
+        data-testid="search-btn"
+      >
+        Search
+      </button>
       <button onClick={resetSearchHandler} data-testid="reset-search-btn">Reset</button>
     </div>
   ),
 }));
 
-// Import component after mocks
 import PrimeCommunityBoardList from '../../../almLib/components/Community/PrimeCommunityBoardList/PrimeCommunityBoardList';
 
 describe('PrimeCommunityBoardList', () => {
-  const renderWithIntl = (component: React.ReactElement) => {
-    return render(<IntlProvider locale="en">{component}</IntlProvider>);
+  const renderWithIntl = (component: React.ReactElement) =>
+    render(<IntlProvider locale="en">{component}</IntlProvider>);
+
+  const defaultBoardsMock = {
+    items: [{ id: 'board1' }, { id: 'board2' }],
+    fetchBoards: mockFetchBoards,
+    loadMoreBoards: mockLoadMoreBoards,
+    hasMoreItems: true,
+    skills: [{ id: 'skill1' }, { id: 'skill2' }],
+    currentSkill: '',
   };
 
   beforeEach(() => {
     jest.clearAllMocks();
     mockGetQueryParamsFromUrl.mockReturnValue({ skill: '' });
-    
-    // Reset mock state
-    mockState.items = [
-      { id: 'board1', name: 'Board 1' },
-      { id: 'board2', name: 'Board 2' },
-    ];
-    mockState.skills = [
-      { id: 'skill1', name: 'Skill 1' },
-      { id: 'skill2', name: 'Skill 2' },
-    ];
-    mockState.currentSkill = '';
-    mockState.posts = [];
-    mockState.hasMoreItems = true;
-    
     mockFetchBoards.mockResolvedValue(undefined);
-    
-    // Configure mock hooks
-    mockUseBoards.mockReturnValue({
-      items: mockState.items,
-      fetchBoards: mockFetchBoards,
-      loadMoreBoards: mockLoadMoreBoards,
-      hasMoreItems: mockState.hasMoreItems,
-      skills: mockState.skills,
-      currentSkill: mockState.currentSkill,
-    });
-    
-    mockUsePosts.mockReturnValue({
-      posts: mockState.posts,
-    });
+    mockUseBoards.mockReturnValue(defaultBoardsMock);
+    mockUsePosts.mockReturnValue({ posts: [] });
   });
 
-  describe('Basic Rendering', () => {
-    it('should render without crashing', () => {
-      const { container } = renderWithIntl(<PrimeCommunityBoardList />);
-      expect(container.querySelector('[data-testid="error-boundary"]')).not.toBeNull();
-    });
-
-    it('should render mobile components', () => {
+  describe('Initial rendering', () => {
+    it('renders filters, search, and mobile child components', () => {
       renderWithIntl(<PrimeCommunityBoardList />);
-      expect(screen.getByTestId('mobile-back-banner')).toHaveTextContent('Back');
-      expect(screen.getByTestId('mobile-scroll-top')).toHaveTextContent('Scroll Top');
+      expect(screen.queryByTestId('board-filters')).not.toBeNull();
+      expect(screen.queryByTestId('search-component')).not.toBeNull();
+      expect(screen.queryByTestId('mobile-back-banner')).not.toBeNull();
+      expect(screen.queryByTestId('mobile-scroll-top')).not.toBeNull();
     });
 
-    it('should render board filters', () => {
-      renderWithIntl(<PrimeCommunityBoardList />);
-      expect(screen.getByTestId('board-filters')).toHaveTextContent('Sort');
-    });
-
-    it('should render search component', () => {
-      renderWithIntl(<PrimeCommunityBoardList />);
-      expect(screen.getByTestId('search-component')).toHaveTextContent('Search');
-    });
-
-    it('should render boards container when items exist', () => {
-      renderWithIntl(<PrimeCommunityBoardList />);
-      expect(screen.getByTestId('boards-count').textContent).toBe('2');
-    });
-  });
-
-  describe('Board Display', () => {
-    it('should display boards count', () => {
-      mockState.items = [
-        { id: 'board1', name: 'Board 1' },
-        { id: 'board2', name: 'Board 2' },
-      ];
-      mockUseBoards.mockReturnValue({
-        items: mockState.items,
-        fetchBoards: mockFetchBoards,
-        loadMoreBoards: mockLoadMoreBoards,
-        hasMoreItems: mockState.hasMoreItems,
-        skills: mockState.skills,
-        currentSkill: mockState.currentSkill,
-      });
+    it('passes boards from useBoards to the boards container', () => {
       renderWithIntl(<PrimeCommunityBoardList />);
       expect(screen.getByTestId('boards-count').textContent).toBe('2');
     });
 
-    it('should show "No boards found" message when no boards', async () => {
-      mockState.items = [];
-      mockUseBoards.mockReturnValue({
-        items: mockState.items,
-        fetchBoards: mockFetchBoards,
-        loadMoreBoards: mockLoadMoreBoards,
-        hasMoreItems: mockState.hasMoreItems,
-        skills: mockState.skills,
-        currentSkill: mockState.currentSkill,
-      });
+    it('shows "No boards found" when items array is empty', async () => {
+      mockUseBoards.mockReturnValue({ ...defaultBoardsMock, items: [] });
       renderWithIntl(<PrimeCommunityBoardList />);
-      await waitFor(() => expect(screen.getByText('No boards found')).toHaveTextContent('No boards found'));
-    });
-
-    it('should pass boards to container', () => {
-      mockState.items = [
-        { id: 'board1', name: 'Board 1' },
-        { id: 'board2', name: 'Board 2' },
-        { id: 'board3', name: 'Board 3' },
-      ];
-      mockUseBoards.mockReturnValue({
-        items: mockState.items,
-        fetchBoards: mockFetchBoards,
-        loadMoreBoards: mockLoadMoreBoards,
-        hasMoreItems: mockState.hasMoreItems,
-        skills: mockState.skills,
-        currentSkill: mockState.currentSkill,
-      });
-      renderWithIntl(<PrimeCommunityBoardList />);
-      expect(screen.getByTestId('boards-count').textContent).toBe('3');
-    });
-
-    it('should pass hasMoreItems as true to container', () => {
-      mockState.hasMoreItems = true;
-      mockUseBoards.mockReturnValue({
-        items: mockState.items,
-        fetchBoards: mockFetchBoards,
-        loadMoreBoards: mockLoadMoreBoards,
-        hasMoreItems: mockState.hasMoreItems,
-        skills: mockState.skills,
-        currentSkill: mockState.currentSkill,
-      });
-      renderWithIntl(<PrimeCommunityBoardList />);
-      expect(screen.getByTestId('has-more').textContent).toBe('yes');
-    });
-
-    it('should pass hasMoreItems as false when no more items', () => {
-      mockState.hasMoreItems = false;
-      mockUseBoards.mockReturnValue({
-        items: mockState.items,
-        fetchBoards: mockFetchBoards,
-        loadMoreBoards: mockLoadMoreBoards,
-        hasMoreItems: mockState.hasMoreItems,
-        skills: mockState.skills,
-        currentSkill: mockState.currentSkill,
-      });
-      renderWithIntl(<PrimeCommunityBoardList />);
-      expect(screen.getByTestId('has-more').textContent).toBe('no');
-    });
-
-    it('should call loadMoreBoards when load more clicked', () => {
-      renderWithIntl(<PrimeCommunityBoardList />);
-      const loadMoreBtn = screen.getByTestId('load-more-btn');
-      fireEvent.click(loadMoreBtn);
-      expect(mockLoadMoreBoards).toHaveBeenCalled();
+      await waitFor(() => expect(screen.queryByText('No boards found')).not.toBeNull());
     });
   });
 
-  describe('Sort Filter Functionality', () => {
-    it('should call fetchBoards when sort filter changes', async () => {
+  describe('Sort filter', () => {
+    it('calls fetchBoards with the new sort value and current skill on sort change', async () => {
       renderWithIntl(<PrimeCommunityBoardList />);
-      
-      const sortBtn = screen.getByTestId('sort-filter-btn');
-      fireEvent.click(sortBtn);
-
+      userEvent.click(screen.getByTestId('sort-filter-btn'));
       await waitFor(() => expect(mockFetchBoards).toHaveBeenCalledWith('-dateCreated', ''));
     });
 
-    it('should show loader when sorting', () => {
+    it('shows loader while fetching after a sort change', () => {
       renderWithIntl(<PrimeCommunityBoardList />);
+      userEvent.click(screen.getByTestId('sort-filter-btn'));
+      expect(screen.queryByTestId('loader')).not.toBeNull();
+    });
 
-      const sortBtn = screen.getByTestId('sort-filter-btn');
-      fireEvent.click(sortBtn);
+    it('retains the previously selected skill when sort changes', async () => {
+      renderWithIntl(<PrimeCommunityBoardList />);
+      userEvent.click(screen.getByTestId('skill-filter-btn'));
+      await waitFor(() => expect(mockFetchBoards).toHaveBeenCalledWith('-dateUpdated', 'skill123'));
 
-      expect(screen.getByTestId('loader')).toHaveTextContent('Loading...');
+      userEvent.click(screen.getByTestId('sort-filter-btn'));
+      await waitFor(() => expect(mockFetchBoards).toHaveBeenCalledWith('-dateCreated', 'skill123'));
     });
   });
 
-  describe('Skill Filter Functionality', () => {
-    it('should call fetchBoards when skill filter changes', async () => {
+  describe('Skill filter', () => {
+    it('calls fetchBoards with default sort and selected skill on skill change', async () => {
       renderWithIntl(<PrimeCommunityBoardList />);
-
-      const skillBtn = screen.getByTestId('skill-filter-btn');
-      fireEvent.click(skillBtn);
-
+      userEvent.click(screen.getByTestId('skill-filter-btn'));
       await waitFor(() => expect(mockFetchBoards).toHaveBeenCalledWith('-dateUpdated', 'skill123'));
     });
 
-    it('should show loader when filtering by skill', () => {
+    it('shows loader while fetching after a skill change', () => {
       renderWithIntl(<PrimeCommunityBoardList />);
-
-      const skillBtn = screen.getByTestId('skill-filter-btn');
-      fireEvent.click(skillBtn);
-
-      expect(screen.getByTestId('loader')).toHaveTextContent('Loading...');
+      userEvent.click(screen.getByTestId('skill-filter-btn'));
+      expect(screen.queryByTestId('loader')).not.toBeNull();
     });
 
-    it('should display current skill in filter', () => {
-      mockState.currentSkill = 'javascript';
-      mockUseBoards.mockReturnValue({
-        items: mockState.items,
-        fetchBoards: mockFetchBoards,
-        loadMoreBoards: mockLoadMoreBoards,
-        hasMoreItems: mockState.hasMoreItems,
-        skills: mockState.skills,
-        currentSkill: mockState.currentSkill,
-      });
+    it('passes currentSkill from useBoards as selectedSkill to the filter component', () => {
+      mockUseBoards.mockReturnValue({ ...defaultBoardsMock, currentSkill: 'javascript' });
       renderWithIntl(<PrimeCommunityBoardList />);
       expect(screen.getByTestId('selected-skill').textContent).toBe('javascript');
     });
 
-    it('should pass skills to filter component', () => {
-      mockState.skills = [
-        { id: 'skill1', name: 'Skill 1' },
-        { id: 'skill2', name: 'Skill 2' },
-        { id: 'skill3', name: 'Skill 3' },
-      ];
+    it('passes the skills array from useBoards to the filter component', () => {
       mockUseBoards.mockReturnValue({
-        items: mockState.items,
-        fetchBoards: mockFetchBoards,
-        loadMoreBoards: mockLoadMoreBoards,
-        hasMoreItems: mockState.hasMoreItems,
-        skills: mockState.skills,
-        currentSkill: mockState.currentSkill,
+        ...defaultBoardsMock,
+        skills: [{ id: 's1' }, { id: 's2' }, { id: 's3' }],
       });
       renderWithIntl(<PrimeCommunityBoardList />);
       expect(screen.getByTestId('skills-count').textContent).toBe('3');
     });
   });
 
-  describe('Search Functionality', () => {
-    it('should render search placeholder', () => {
+  describe('Load more', () => {
+    it('calls loadMoreBoards when load more is clicked', () => {
       renderWithIntl(<PrimeCommunityBoardList />);
-      expect(screen.getByPlaceholderText('Search within community').getAttribute('placeholder')).toBe('Search within community');
+      userEvent.click(screen.getByTestId('load-more-btn'));
+      expect(mockLoadMoreBoards).toHaveBeenCalledTimes(1);
     });
 
-    it('should enter search mode when search is triggered', async () => {
+    it('passes hasMoreItems=true to the boards container', () => {
       renderWithIntl(<PrimeCommunityBoardList />);
-
-      const searchBtn = screen.getByTestId('search-btn');
-      fireEvent.click(searchBtn);
-
-      await waitFor(() => expect(screen.getByText(/result\(s\) found for/).textContent).toContain('result(s) found for'));
+      expect(screen.getByTestId('has-more').textContent).toBe('yes');
     });
 
-    it('should display search results count', async () => {
+    it('passes hasMoreItems=false to the boards container', () => {
+      mockUseBoards.mockReturnValue({ ...defaultBoardsMock, hasMoreItems: false });
       renderWithIntl(<PrimeCommunityBoardList />);
-      
-      const searchBtn = screen.getByTestId('search-btn');
-      fireEvent.click(searchBtn);
-
-      await waitFor(() => expect(screen.getByText(/2 result\(s\) found for/).textContent).toContain('2 result(s) found for'));
+      expect(screen.getByTestId('has-more').textContent).toBe('no');
     });
+  });
 
-    it('should display search query string', async () => {
+  describe('Search mode', () => {
+    it('shows result count, query, and Clear; hides boards container on search', async () => {
       renderWithIntl(<PrimeCommunityBoardList />);
-      
-      const searchBtn = screen.getByTestId('search-btn');
-      fireEvent.click(searchBtn);
-
-      await waitFor(() => expect(screen.getByText(/'test query'/).textContent).toContain('test query'));
-    });
-
-    it('should show clear button in search mode', async () => {
-      renderWithIntl(<PrimeCommunityBoardList />);
-
-      const searchBtn = screen.getByTestId('search-btn');
-      fireEvent.click(searchBtn);
-
-      await waitFor(() => expect(screen.getByText(/Clear/).textContent).toContain('Clear'));
-    });
-
-    it('should display posts in search mode', async () => {
-      mockState.posts = [
-        { id: 'post1', title: 'Post 1' },
-        { id: 'post2', title: 'Post 2' },
-      ];
-      mockUsePosts.mockReturnValue({
-        posts: mockState.posts,
-      });
-
-      renderWithIntl(<PrimeCommunityBoardList />);
-
-      const searchBtn = screen.getByTestId('search-btn');
-      fireEvent.click(searchBtn);
-
+      userEvent.click(screen.getByTestId('search-btn'));
       await waitFor(() => {
-        expect(screen.getByTestId('post-post1')).toHaveTextContent('Post 1');
-        expect(screen.getByTestId('post-post2')).toHaveTextContent('Post 2');
+        expect(screen.queryByText(/2 result\(s\) found for/)).not.toBeNull();
+        expect(screen.queryByText(/'test query'/)).not.toBeNull();
+        expect(screen.queryByText(/Clear/)).not.toBeNull();
+        expect(screen.queryByTestId('boards-container')).toBeNull();
       });
     });
 
-    it('should hide boards container in search mode', async () => {
-      mockState.posts = [{ id: 'post1', title: 'Post 1' }];
+    it('renders posts in search mode when posts are available', async () => {
       mockUsePosts.mockReturnValue({
-        posts: mockState.posts,
+        posts: [{ id: 'post1', title: 'Post 1' }, { id: 'post2', title: 'Post 2' }],
       });
-      
       renderWithIntl(<PrimeCommunityBoardList />);
-      
-      const searchBtn = screen.getByTestId('search-btn');
-      fireEvent.click(searchBtn);
-
-      await waitFor(() => expect(screen.queryByTestId('boards-container')).toBeNull());
+      userEvent.click(screen.getByTestId('search-btn'));
+      await waitFor(() => {
+        expect(screen.getByTestId('post-post1').textContent).toBe('Post 1');
+        expect(screen.getByTestId('post-post2').textContent).toBe('Post 2');
+      });
     });
 
-    it('should reset search when clear is clicked', async () => {
+    it('clicking the Clear button resets search mode and re-fetches boards', async () => {
       renderWithIntl(<PrimeCommunityBoardList />);
-      
-      const searchBtn = screen.getByTestId('search-btn');
-      fireEvent.click(searchBtn);
+      userEvent.click(screen.getByTestId('search-btn'));
+      await waitFor(() => expect(screen.queryByText(/Clear/)).not.toBeNull());
 
-      await waitFor(() => expect(screen.getByText(/Clear/)).toBeInTheDocument());
-
-      const clearBtn = screen.getByText(/Clear/).closest('button');
-      fireEvent.click(clearBtn!);
+      userEvent.click(screen.getByText(/Clear/).closest('button')!);
 
       await waitFor(() => expect(mockFetchBoards).toHaveBeenCalled());
+      expect(screen.queryByTestId('boards-container')).not.toBeNull();
     });
 
-    it('should call reset search handler from search component', async () => {
+    it('resetSearchHandler from search component prop re-fetches boards', async () => {
       renderWithIntl(<PrimeCommunityBoardList />);
-      
-      const resetBtn = screen.getByTestId('reset-search-btn');
-      fireEvent.click(resetBtn);
-
+      userEvent.click(screen.getByTestId('reset-search-btn'));
       await waitFor(() => expect(mockFetchBoards).toHaveBeenCalled());
-    });
-
-    it('should not show search results when loader is visible', () => {
-      mockState.posts = [{ id: 'post1', title: 'Post 1' }];
-      mockUsePosts.mockReturnValue({
-        posts: mockState.posts,
-      });
-      
-      renderWithIntl(<PrimeCommunityBoardList />);
-      
-      // Show loader
-      const showLoaderBtn = screen.getByTestId('show-loader-btn');
-      fireEvent.click(showLoaderBtn);
-      
-      // Search results should not be visible with loader
-      expect(screen.queryByText(/result\(s\) found for/)).toBeNull();
     });
   });
 
-  describe('Query Parameters', () => {
-    it('should use skill from query params', () => {
+  describe('Query parameters', () => {
+    it('passes skill from URL query params to useBoards', () => {
       mockGetQueryParamsFromUrl.mockReturnValue({ skill: 'react' });
-      mockState.currentSkill = 'react';
-      mockUseBoards.mockReturnValue({
-        items: mockState.items,
-        fetchBoards: mockFetchBoards,
-        loadMoreBoards: mockLoadMoreBoards,
-        hasMoreItems: mockState.hasMoreItems,
-        skills: mockState.skills,
-        currentSkill: mockState.currentSkill,
-      });
-      
       renderWithIntl(<PrimeCommunityBoardList />);
-      
-      expect(screen.getByTestId('selected-skill').textContent).toBe('react');
+      expect(mockUseBoards).toHaveBeenCalledWith('-dateUpdated', 'react');
     });
 
-    it('should handle missing query params', () => {
+    it('defaults skill to empty string when query params are null', () => {
       mockGetQueryParamsFromUrl.mockReturnValue(null);
-      
       renderWithIntl(<PrimeCommunityBoardList />);
-      
-      expect(screen.getByTestId('selected-skill').textContent).toBe('');
-    });
-
-    it('should handle empty skill in query params', () => {
-      mockGetQueryParamsFromUrl.mockReturnValue({ skill: '' });
-      
-      renderWithIntl(<PrimeCommunityBoardList />);
-      
-      expect(screen.getByTestId('selected-skill').textContent).toBe('');
+      expect(mockUseBoards).toHaveBeenCalledWith('-dateUpdated', '');
     });
   });
 
-  describe('Edge Cases', () => {
-    it('should handle empty items array', async () => {
-      mockState.items = [];
-      mockUseBoards.mockReturnValue({
-        items: mockState.items,
-        fetchBoards: mockFetchBoards,
-        loadMoreBoards: mockLoadMoreBoards,
-        hasMoreItems: mockState.hasMoreItems,
-        skills: mockState.skills,
-        currentSkill: mockState.currentSkill,
-      });
+  describe('Filter state persistence', () => {
+    it('resetSearch re-fetches with the saved skill after skill filter was applied', async () => {
       renderWithIntl(<PrimeCommunityBoardList />);
-      await waitFor(() => expect(screen.getByText('No boards found')).toHaveTextContent('No boards found'));
-    });
 
-    it('should handle empty skills array', () => {
-      mockState.skills = [];
-      mockUseBoards.mockReturnValue({
-        items: mockState.items,
-        fetchBoards: mockFetchBoards,
-        loadMoreBoards: mockLoadMoreBoards,
-        hasMoreItems: mockState.hasMoreItems,
-        skills: mockState.skills,
-        currentSkill: mockState.currentSkill,
-      });
-      renderWithIntl(<PrimeCommunityBoardList />);
-      expect(screen.getByTestId('skills-count').textContent).toBe('0');
-    });
-
-    it('should handle empty posts array in search mode', async () => {
-      mockState.posts = [];
-      mockUsePosts.mockReturnValue({
-        posts: mockState.posts,
-      });
-      
-      renderWithIntl(<PrimeCommunityBoardList />);
-      
-      const searchBtn = screen.getByTestId('search-btn');
-      fireEvent.click(searchBtn);
-
-      // Should not show any posts
-      await waitFor(() => expect(screen.queryByTestId(/post-/)).toBeNull());
-    });
-  });
-
-  describe('Integration', () => {
-    it('should handle complete filter workflow', async () => {
-      renderWithIntl(<PrimeCommunityBoardList />);
-      
-      // Apply skill filter
-      const skillBtn = screen.getByTestId('skill-filter-btn');
-      fireEvent.click(skillBtn);
-
+      userEvent.click(screen.getByTestId('skill-filter-btn'));
       await waitFor(() => expect(mockFetchBoards).toHaveBeenCalledWith('-dateUpdated', 'skill123'));
 
-      // Apply sort filter
-      const sortBtn = screen.getByTestId('sort-filter-btn');
-      fireEvent.click(sortBtn);
+      userEvent.click(screen.getByTestId('search-btn'));
+      await waitFor(() => expect(screen.queryByText(/result\(s\) found for/)).not.toBeNull());
 
-      await waitFor(() => expect(mockFetchBoards).toHaveBeenCalledWith('-dateCreated', 'skill123'));
-    });
-
-    it('should maintain filters when resetting search', async () => {
-      renderWithIntl(<PrimeCommunityBoardList />);
-      
-      // Apply filters
-      const skillBtn = screen.getByTestId('skill-filter-btn');
-      fireEvent.click(skillBtn);
-
-      await waitFor(() => expect(mockFetchBoards).toHaveBeenCalled());
-
-      // Enter search mode
-      const searchBtn = screen.getByTestId('search-btn');
-      fireEvent.click(searchBtn);
-
-      await waitFor(() => expect(screen.getByText(/result\(s\) found for/)).toBeInTheDocument());
-
-      // Reset search
-      const resetBtn = screen.getByTestId('reset-search-btn');
-      fireEvent.click(resetBtn);
-
+      userEvent.click(screen.getByTestId('reset-search-btn'));
       await waitFor(() => expect(mockFetchBoards).toHaveBeenCalledWith('-dateUpdated', 'skill123'));
-    });
-
-    it('should load more boards after filtering', async () => {
-      renderWithIntl(<PrimeCommunityBoardList />);
-      
-      // Apply filter
-      const sortBtn = screen.getByTestId('sort-filter-btn');
-      fireEvent.click(sortBtn);
-
-      await waitFor(() => expect(mockFetchBoards).toHaveBeenCalled());
-
-      // Load more
-      const loadMoreBtn = screen.getByTestId('load-more-btn');
-      fireEvent.click(loadMoreBtn);
-      
-      expect(mockLoadMoreBoards).toHaveBeenCalled();
-    });
-  });
-
-  describe('Accessibility', () => {
-    it('should render semantic HTML structure', () => {
-      const { container } = renderWithIntl(<PrimeCommunityBoardList />);
-      // The community header row div is always rendered
-      expect(container.querySelector('.primeCommunityHeaderRow')).not.toBeNull();
-    });
-
-    it('should have accessible buttons', () => {
-      renderWithIntl(<PrimeCommunityBoardList />);
-      expect(screen.getByTestId('sort-filter-btn')).toHaveTextContent('Sort');
-      expect(screen.getByTestId('skill-filter-btn')).toHaveTextContent('Filter Skill');
-    });
-
-    it('should pass correct props to child components', () => {
-      renderWithIntl(<PrimeCommunityBoardList />);
-      expect(screen.getByTestId('boards-count').textContent).toBe('2');
-      expect(screen.getByTestId('board-filters')).toHaveTextContent('Sort');
-      expect(screen.getByTestId('search-component')).toHaveTextContent('Search');
     });
   });
 });

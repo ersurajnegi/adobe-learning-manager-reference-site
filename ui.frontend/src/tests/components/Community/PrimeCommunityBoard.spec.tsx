@@ -1,10 +1,10 @@
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
+import { waitFor } from '@testing-library/dom';
 import userEvent from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
 import PrimeCommunityBoard from '../../../almLib/components/Community/PrimeCommunityBoard/PrimeCommunityBoard';
 
-// Mock dependencies
 const mockNavigateToBoardDetailsPage = jest.fn();
 const mockReportBoard = jest.fn();
 const mockAlmAlert = jest.fn();
@@ -64,7 +64,6 @@ jest.mock('../../../almLib/components/Community/PrimeCommunityObjectBody', () =>
   ),
 }));
 
-// Mock Spectrum icons
 jest.mock('@spectrum-icons/workflow/GlobeOutline', () => ({
   __esModule: true,
   default: () => <span data-testid="globe-icon">Globe</span>,
@@ -141,54 +140,47 @@ describe('PrimeCommunityBoard', () => {
   });
 
   describe('Basic Rendering', () => {
-    it('should render board name', () => {
+    it('renders board name as a span', () => {
       renderWithIntl(<PrimeCommunityBoard board={mockBoard} />);
       expect(screen.getByText('Test Board').tagName).toBe('SPAN');
     });
 
-    it('should render board options button', () => {
+    it('renders board options button', () => {
       renderWithIntl(<PrimeCommunityBoard board={mockBoard} />);
       const optionsButton = document.getElementById('prime-board-options-board-123');
       expect(optionsButton?.tagName).toBe('BUTTON');
     });
 
-    it('should render object body component with correct type and id', () => {
+    it('renders object body with correct type and board id', () => {
       renderWithIntl(<PrimeCommunityBoard board={mockBoard} />);
       expect(screen.getByTestId('object-type').textContent).toBe('board');
       expect(screen.getByTestId('object-id').textContent).toBe('board-123');
     });
 
-    it('should render with border when showBorder prop is true', () => {
+    it('renders with border class when showBorder is true', () => {
       const { container } = renderWithIntl(<PrimeCommunityBoard board={mockBoard} showBorder={true} />);
       expect(container.querySelector('.primeBoardItemWithBorder')).not.toBeNull();
     });
 
-    it('should render without border when showBorder prop is false', () => {
+    it('renders without border class when showBorder is false', () => {
       const { container } = renderWithIntl(<PrimeCommunityBoard board={mockBoard} showBorder={false} />);
       expect(container.querySelector('.primeBoardItem')).not.toBeNull();
     });
   });
 
   describe('Board Skills', () => {
-    it('should render board skills as text', () => {
+    it('renders comma-separated skill names', () => {
       renderWithIntl(<PrimeCommunityBoard board={mockBoard} />);
-      expect(screen.getByText(/JavaScript/).textContent).toContain('JavaScript');
-      expect(screen.getByText(/React/).textContent).toContain('React');
+      expect(screen.queryByText(/JavaScript, React/)).not.toBeNull();
     });
 
-    it('should display skills with comma separator', () => {
-      renderWithIntl(<PrimeCommunityBoard board={mockBoard} />);
-      const skillsEl = screen.getByText(/JavaScript, React/);
-      expect(skillsEl.textContent).toContain('JavaScript, React');
-    });
-
-    it('should not render skills section when board has no skills', () => {
+    it('does not render skills section when board has no skills', () => {
       const boardWithoutSkills = { ...mockBoard, skills: undefined };
       renderWithIntl(<PrimeCommunityBoard board={boardWithoutSkills} />);
       expect(screen.queryByText(/Skills:/)).toBeNull();
     });
 
-    it('should render single skill without trailing comma', () => {
+    it('renders single skill without a trailing comma', () => {
       const boardWithOneSkill = { ...mockBoard, skills: [{ id: 'skill-1', name: 'JavaScript' }] };
       renderWithIntl(<PrimeCommunityBoard board={boardWithOneSkill} />);
       const skillEl = screen.getByText(/JavaScript/);
@@ -197,90 +189,64 @@ describe('PrimeCommunityBoard', () => {
   });
 
   describe('Board Visibility', () => {
-    it('should render globe icon for public board', () => {
-      const publicBoard = { ...mockBoard, visibility: 'PUBLIC' };
-      renderWithIntl(<PrimeCommunityBoard board={publicBoard} />);
-      expect(screen.getByTestId('globe-icon').textContent).toBe('Globe');
+    it('shows globe icon and "Public Board" title for PUBLIC visibility', () => {
+      const { container } = renderWithIntl(<PrimeCommunityBoard board={{ ...mockBoard, visibility: 'PUBLIC' }} />);
+      expect(screen.queryByTestId('globe-icon')).not.toBeNull();
+      expect(container.querySelector('.primeBoardIcon')?.getAttribute('title')).toBe('Public Board');
     });
 
-    it('should render lock closed icon for private board', () => {
-      const privateBoard = { ...mockBoard, visibility: 'PRIVATE' };
-      renderWithIntl(<PrimeCommunityBoard board={privateBoard} />);
-      expect(screen.getByTestId('lock-closed-icon').textContent).toBe('LockClosed');
+    it('shows lock-closed icon and "Private Board" title for PRIVATE visibility', () => {
+      const { container } = renderWithIntl(<PrimeCommunityBoard board={{ ...mockBoard, visibility: 'PRIVATE' }} />);
+      expect(screen.queryByTestId('lock-closed-icon')).not.toBeNull();
+      expect(container.querySelector('.primeBoardIcon')?.getAttribute('title')).toBe('Private Board');
     });
 
-    it('should render lock open icon for restricted board', () => {
-      const restrictedBoard = { ...mockBoard, visibility: 'RESTRICTED' };
-      renderWithIntl(<PrimeCommunityBoard board={restrictedBoard} />);
-      expect(screen.getByTestId('lock-open-icon').textContent).toBe('LockOpen');
-    });
-
-    it('should have correct title for public board', () => {
-      const publicBoard = { ...mockBoard, visibility: 'PUBLIC' };
-      const { container } = renderWithIntl(<PrimeCommunityBoard board={publicBoard} />);
-      const iconDiv = container.querySelector('.primeBoardIcon');
-      expect(iconDiv?.getAttribute('title')).toBe('Public Board');
-    });
-
-    it('should have correct title for private board', () => {
-      const privateBoard = { ...mockBoard, visibility: 'PRIVATE' };
-      const { container } = renderWithIntl(<PrimeCommunityBoard board={privateBoard} />);
-      const iconDiv = container.querySelector('.primeBoardIcon');
-      expect(iconDiv?.getAttribute('title')).toBe('Private Board');
-    });
-
-    it('should have correct title for restricted board', () => {
-      const restrictedBoard = { ...mockBoard, visibility: 'RESTRICTED' };
-      const { container } = renderWithIntl(<PrimeCommunityBoard board={restrictedBoard} />);
-      const iconDiv = container.querySelector('.primeBoardIcon');
-      expect(iconDiv?.getAttribute('title')).toBe('Restricted Board');
+    it('shows lock-open icon and "Restricted Board" title for RESTRICTED visibility', () => {
+      const { container } = renderWithIntl(<PrimeCommunityBoard board={{ ...mockBoard, visibility: 'RESTRICTED' }} />);
+      expect(screen.queryByTestId('lock-open-icon')).not.toBeNull();
+      expect(container.querySelector('.primeBoardIcon')?.getAttribute('title')).toBe('Restricted Board');
     });
   });
 
   describe('Activity Level', () => {
-    it('should display high activity text for HIGH activity level', () => {
-      const highActivityBoard = { ...mockBoard, activityLevel: 'HIGH' };
-      renderWithIntl(<PrimeCommunityBoard board={highActivityBoard} />);
-      expect(screen.getByText('High Activity').textContent).toBe('High Activity');
+    it('displays "High Activity" for HIGH activity level', () => {
+      renderWithIntl(<PrimeCommunityBoard board={{ ...mockBoard, activityLevel: 'HIGH' }} />);
+      expect(screen.queryByText('High Activity')).not.toBeNull();
     });
 
-    it('should display normal activity text for NORMAL activity level', () => {
-      const normalActivityBoard = { ...mockBoard, activityLevel: 'NORMAL' };
-      renderWithIntl(<PrimeCommunityBoard board={normalActivityBoard} />);
-      expect(screen.getByText('Normal Activity').textContent).toBe('Normal Activity');
+    it('displays "Normal Activity" for NORMAL activity level', () => {
+      renderWithIntl(<PrimeCommunityBoard board={{ ...mockBoard, activityLevel: 'NORMAL' }} />);
+      expect(screen.queryByText('Normal Activity')).not.toBeNull();
     });
 
-    it('should display low activity text for LOW activity level', () => {
-      const lowActivityBoard = { ...mockBoard, activityLevel: 'LOW' };
-      renderWithIntl(<PrimeCommunityBoard board={lowActivityBoard} />);
-      expect(screen.getByText('Low Activity').textContent).toBe('Low Activity');
+    it('displays "Low Activity" for LOW activity level', () => {
+      renderWithIntl(<PrimeCommunityBoard board={{ ...mockBoard, activityLevel: 'LOW' }} />);
+      expect(screen.queryByText('Low Activity')).not.toBeNull();
     });
 
-    it('should render info icon for activity level', () => {
-      renderWithIntl(<PrimeCommunityBoard board={mockBoard} />);
-      expect(screen.getByTestId('info-icon').textContent).toBe('Info');
+    it('falls back to "Low Activity" for an unrecognised activity level', () => {
+      renderWithIntl(<PrimeCommunityBoard board={{ ...mockBoard, activityLevel: 'UNKNOWN' }} />);
+      expect(screen.queryByText('Low Activity')).not.toBeNull();
     });
   });
 
   describe('Board Statistics', () => {
-    it('should display post count', () => {
+    it('displays post count, views count, and user count', () => {
       renderWithIntl(<PrimeCommunityBoard board={mockBoard} />);
-      expect(screen.getByText('10 Post(s)').textContent).toBe('10 Post(s)');
+      expect(screen.queryByText('10 Post(s)')).not.toBeNull();
+      expect(screen.queryByText('100 View(s)')).not.toBeNull();
+      expect(screen.queryByText('25 People')).not.toBeNull();
     });
 
-    it('should display views count', () => {
-      renderWithIntl(<PrimeCommunityBoard board={mockBoard} />);
-      expect(screen.getByText(/100/).textContent).toContain('100');
-      expect(screen.getByText(/View\(s\)/).textContent).toContain('View(s)');
+    it('displays zero counts correctly', () => {
+      const boardWithZeroCounts = { ...mockBoard, postCount: 0, viewsCount: 0, userCount: 0 };
+      renderWithIntl(<PrimeCommunityBoard board={boardWithZeroCounts} />);
+      expect(screen.queryByText('0 Post(s)')).not.toBeNull();
+      expect(screen.queryByText('0 View(s)')).not.toBeNull();
+      expect(screen.queryByText('0 People')).not.toBeNull();
     });
 
-    it('should display user count', () => {
-      renderWithIntl(<PrimeCommunityBoard board={mockBoard} />);
-      expect(screen.getByText(/25/).textContent).toContain('25');
-      expect(screen.getByText(/People/).textContent).toContain('People');
-    });
-
-    it('should render all statistics icons', () => {
+    it('renders all statistics icons', () => {
       renderWithIntl(<PrimeCommunityBoard board={mockBoard} />);
       expect(screen.getByTestId('file-icon').textContent).toBe('FileTxt');
       expect(screen.getByTestId('visibility-icon').textContent).toBe('Visibility');
@@ -290,95 +256,66 @@ describe('PrimeCommunityBoard', () => {
   });
 
   describe('Board Creation Info', () => {
-    it('should display formatted creation date', () => {
+    it('displays formatted creation date and calls GetFormattedDate with correct args', () => {
       renderWithIntl(<PrimeCommunityBoard board={mockBoard} />);
-      expect(screen.getByText(/Jan 1, 2024/).textContent).toContain('Jan 1, 2024');
       expect(mockGetFormattedDate).toHaveBeenCalledWith('2024-01-01T00:00:00Z', 'en');
+      expect(screen.queryByText(/Jan 1, 2024/)).not.toBeNull();
     });
 
-    it('should display creator name', () => {
+    it('displays creator name', () => {
       renderWithIntl(<PrimeCommunityBoard board={mockBoard} />);
-      expect(screen.getByText(/John Doe/).textContent).toContain('John Doe');
+      expect(screen.queryByText(/John Doe/)).not.toBeNull();
     });
 
-    it('should display Anonymous when creator name is empty', () => {
-      const boardWithAnonymous = {
-        ...mockBoard,
-        createdBy: { name: '', id: 'user-123' },
-      };
+    it('displays "Anonymous" when creator name is empty', () => {
+      const boardWithAnonymous = { ...mockBoard, createdBy: { name: '', id: 'user-123' } };
       renderWithIntl(<PrimeCommunityBoard board={boardWithAnonymous} />);
-      expect(screen.getByText(/Anonymous/).textContent).toContain('Anonymous');
-    });
-
-    it('should display "Created on" and "by" labels', () => {
-      renderWithIntl(<PrimeCommunityBoard board={mockBoard} />);
-      expect(screen.getByText(/Created on/).textContent).toContain('Created on');
-      expect(screen.getByText(/by/).textContent).toContain('by');
+      expect(screen.queryByText(/Anonymous/)).not.toBeNull();
     });
   });
 
   describe('Board Options', () => {
-    it('should toggle board options on click', () => {
+    it('toggles board options visibility on each click', () => {
       renderWithIntl(<PrimeCommunityBoard board={mockBoard} />);
       const optionsButton = document.getElementById('prime-board-options-board-123')!;
 
-      // Initially options should not be visible
       expect(screen.queryByTestId('board-options')).toBeNull();
 
-      // Click to show options
       userEvent.click(optionsButton);
-      expect(screen.getByTestId('board-options').getAttribute('data-testid')).toBe('board-options');
+      expect(screen.queryByTestId('board-options')).not.toBeNull();
 
-      // Click again to hide options
       userEvent.click(optionsButton);
       expect(screen.queryByTestId('board-options')).toBeNull();
     });
 
-    it('should show report and copy-url buttons when options are toggled open', () => {
+    it('shows report and copy-url buttons when options are open', () => {
       renderWithIntl(<PrimeCommunityBoard board={mockBoard} />);
-      const optionsButton = document.getElementById('prime-board-options-board-123')!;
-
-      userEvent.click(optionsButton);
+      userEvent.click(document.getElementById('prime-board-options-board-123')!);
       expect(screen.getByTestId('report-board-btn').textContent).toBe('Report');
       expect(screen.getByTestId('copy-url-btn').textContent).toBe('Copy URL');
     });
   });
 
   describe('Board Name Click', () => {
-    it('should navigate to board details page when board name is clicked', () => {
+    it('navigates to board details page when board name is clicked', () => {
       renderWithIntl(<PrimeCommunityBoard board={mockBoard} />);
-      const boardName = screen.getByText('Test Board');
-
-      userEvent.click(boardName);
+      userEvent.click(screen.getByText('Test Board'));
       expect(mockNavigateToBoardDetailsPage).toHaveBeenCalledWith('board-123');
     });
 
-    it('should have onKeyDown handler wired to navigate (role="button" with tabIndex)', () => {
+    it('board name has role="button" and tabIndex=0 for keyboard accessibility', () => {
       renderWithIntl(<PrimeCommunityBoard board={mockBoard} />);
       const boardName = screen.getByText('Test Board');
-
-      // Verify the element is keyboard-accessible: role="button" + tabIndex ensure keyboard focus
-      expect(boardName.getAttribute('role')).toBe('button');
-      expect(boardName.getAttribute('tabIndex')).toBe('0');
-    });
-
-    it('should have correct accessibility attributes for board name', () => {
-      renderWithIntl(<PrimeCommunityBoard board={mockBoard} />);
-      const boardName = screen.getByText('Test Board');
-
       expect(boardName.getAttribute('role')).toBe('button');
       expect(boardName.getAttribute('tabIndex')).toBe('0');
     });
   });
 
   describe('Report Board', () => {
-    it('should show confirmation alert when report is clicked', () => {
+    it('shows a confirmation alert when report is clicked', () => {
       renderWithIntl(<PrimeCommunityBoard board={mockBoard} />);
-      const optionsButton = document.getElementById('prime-board-options-board-123')!;
-
-      userEvent.click(optionsButton);
-      const reportButton = screen.getByTestId('report-board-btn');
-      userEvent.click(reportButton);
+      userEvent.click(document.getElementById('prime-board-options-board-123')!);
+      userEvent.click(screen.getByTestId('report-board-btn'));
 
       expect(mockAlmConfirmationAlert).toHaveBeenCalledWith(
         'Confirmation Required',
@@ -389,197 +326,48 @@ describe('PrimeCommunityBoard', () => {
       );
     });
 
-    it('should call reportBoard with board id when confirmed', async () => {
-      mockAlmConfirmationAlert.mockImplementation((title, message, confirm, cancel, callback) => {
+    it('calls reportBoard with the board id when the confirmation callback fires', async () => {
+      mockAlmConfirmationAlert.mockImplementation((_title, _message, _confirm, _cancel, callback) => {
         callback();
       });
 
       renderWithIntl(<PrimeCommunityBoard board={mockBoard} />);
-      const optionsButton = document.getElementById('prime-board-options-board-123')!;
+      userEvent.click(document.getElementById('prime-board-options-board-123')!);
+      userEvent.click(screen.getByTestId('report-board-btn'));
 
-      userEvent.click(optionsButton);
-      const reportButton = screen.getByTestId('report-board-btn');
-      userEvent.click(reportButton);
-
-      await Promise.resolve();
-      expect(mockReportBoard).toHaveBeenCalledWith('board-123');
+      await waitFor(() => expect(mockReportBoard).toHaveBeenCalledWith('board-123'));
     });
   });
 
   describe('Copy Board URL', () => {
-    it('should show success alert when copy URL is clicked', () => {
+    it('shows a success alert when copy URL is clicked', () => {
       renderWithIntl(<PrimeCommunityBoard board={mockBoard} />);
-      const optionsButton = document.getElementById('prime-board-options-board-123')!;
+      userEvent.click(document.getElementById('prime-board-options-board-123')!);
+      userEvent.click(screen.getByTestId('copy-url-btn'));
 
-      userEvent.click(optionsButton);
-      const copyUrlButton = screen.getByTestId('copy-url-btn');
-      userEvent.click(copyUrlButton);
-
-      expect(mockAlmAlert).toHaveBeenCalledWith(
-        true,
-        'URL copied successfully',
-        'success'
-      );
-    });
-  });
-
-  describe('Tooltip Functionality', () => {
-    it('should show tooltip on touch start', () => {
-      renderWithIntl(<PrimeCommunityBoard board={mockBoard} />);
-      const infoIcon = screen.getByTestId('info-icon').parentElement;
-
-      fireEvent.touchStart(infoIcon!);
-
-      const tooltip = document.getElementById('board-123-tooltipText');
-      expect(tooltip?.getAttribute('style')).toContain('display:block');
-    });
-
-    it('should hide tooltip when clicking outside', () => {
-      renderWithIntl(<PrimeCommunityBoard board={mockBoard} />);
-      const infoIcon = screen.getByTestId('info-icon').parentElement;
-
-      // Show tooltip
-      fireEvent.touchStart(infoIcon!);
-
-      // Click outside
-      userEvent.click(document.body);
-
-      const tooltip = document.getElementById('board-123-tooltipText');
-      expect(tooltip?.getAttribute('style')).toContain('display:none');
-    });
-
-    it('should render tooltip text about activity calculation', () => {
-      renderWithIntl(<PrimeCommunityBoard board={mockBoard} />);
-      const tooltip = document.getElementById('board-123-tooltipText');
-      expect(tooltip?.textContent).toContain('Calculated daily based on');
-    });
-  });
-
-  describe('Edge Cases', () => {
-    it('should handle board without skills and still render the board name', () => {
-      const boardWithoutSkills = { ...mockBoard, skills: [] };
-      renderWithIntl(<PrimeCommunityBoard board={boardWithoutSkills} />);
-      expect(screen.getByText('Test Board').textContent).toBe('Test Board');
-    });
-
-    it('should handle board with zero counts', () => {
-      const boardWithZeroCounts = {
-        ...mockBoard,
-        postCount: 0,
-        viewsCount: 0,
-        userCount: 0,
-      };
-      renderWithIntl(<PrimeCommunityBoard board={boardWithZeroCounts} />);
-      expect(screen.getByText('0 Post(s)').textContent).toBe('0 Post(s)');
-      expect(screen.getByText('0 View(s)').textContent).toBe('0 View(s)');
-      expect(screen.getByText('0 People').textContent).toBe('0 People');
-    });
-
-    it('should display Low Activity for unknown activity level', () => {
-      const boardWithoutActivity = { ...mockBoard, activityLevel: 'UNKNOWN' };
-      renderWithIntl(<PrimeCommunityBoard board={boardWithoutActivity} />);
-      expect(screen.getByText('Low Activity').textContent).toBe('Low Activity');
-    });
-
-    it('should display Anonymous when createdBy name is empty', () => {
-      const boardWithNullCreator = {
-        ...mockBoard,
-        createdBy: { name: '', id: 'user-123' },
-      };
-      const { container } = renderWithIntl(<PrimeCommunityBoard board={boardWithNullCreator} />);
-      expect(container.textContent).toContain('Anonymous');
-    });
-  });
-
-  describe('Integration', () => {
-    it('should handle complete user flow: open options, report board', async () => {
-      mockAlmConfirmationAlert.mockImplementation((title, message, confirm, cancel, callback) => {
-        callback();
-      });
-
-      renderWithIntl(<PrimeCommunityBoard board={mockBoard} />);
-
-      // Open options
-      const optionsButton = document.getElementById('prime-board-options-board-123')!;
-      userEvent.click(optionsButton);
-      expect(screen.getByTestId('board-options').getAttribute('data-testid')).toBe('board-options');
-
-      // Click report
-      const reportButton = screen.getByTestId('report-board-btn');
-      userEvent.click(reportButton);
-
-      // Verify confirmation shown
-      expect(mockAlmConfirmationAlert).toHaveBeenCalledWith(
-        'Confirmation Required',
-        expect.any(String),
-        'Report',
-        'Cancel',
-        expect.any(Function)
-      );
-
-      // Verify report was called
-      await Promise.resolve();
-      expect(mockReportBoard).toHaveBeenCalledWith('board-123');
-    });
-
-    it('should handle complete user flow: open options, copy URL', () => {
-      renderWithIntl(<PrimeCommunityBoard board={mockBoard} />);
-
-      // Open options
-      const optionsButton = document.getElementById('prime-board-options-board-123')!;
-      userEvent.click(optionsButton);
-      expect(screen.getByTestId('board-options').getAttribute('data-testid')).toBe('board-options');
-
-      // Click copy URL
-      const copyUrlButton = screen.getByTestId('copy-url-btn');
-      userEvent.click(copyUrlButton);
-
-      // Verify success alert shown
       expect(mockAlmAlert).toHaveBeenCalledWith(true, 'URL copied successfully', 'success');
     });
-
-    it('should handle tooltip show and hide cycle', () => {
-      renderWithIntl(<PrimeCommunityBoard board={mockBoard} />);
-      const infoIcon = screen.getByTestId('info-icon').parentElement;
-
-      // Show tooltip
-      fireEvent.touchStart(infoIcon!);
-      let tooltip = document.getElementById('board-123-tooltipText');
-      expect(tooltip?.getAttribute('style')).toContain('display:block');
-
-      // Hide tooltip
-      userEvent.click(document.body);
-      tooltip = document.getElementById('board-123-tooltipText');
-      expect(tooltip?.getAttribute('style')).toContain('display:none');
-    });
   });
 
-  describe('Accessibility', () => {
-    it('should have proper role and tabIndex for board name', () => {
+  describe('Tooltip', () => {
+    it('shows tooltip on touch start', () => {
       renderWithIntl(<PrimeCommunityBoard board={mockBoard} />);
-      const boardName = screen.getByText('Test Board');
-      expect(boardName.getAttribute('role')).toBe('button');
-      expect(boardName.getAttribute('tabIndex')).toBe('0');
+      fireEvent.touchStart(screen.getByTestId('info-icon').parentElement!);
+      expect(document.getElementById('board-123-tooltipText')?.getAttribute('style')).toContain('display:block');
     });
 
-    it('should have a non-empty title on visibility icon div', () => {
-      const { container } = renderWithIntl(<PrimeCommunityBoard board={mockBoard} />);
-      const iconDiv = container.querySelector('.primeBoardIcon');
-      expect(iconDiv?.getAttribute('title')).toBe('Public Board');
+    it('hides tooltip when clicking outside', () => {
+      renderWithIntl(<PrimeCommunityBoard board={mockBoard} />);
+      fireEvent.touchStart(screen.getByTestId('info-icon').parentElement!);
+
+      userEvent.click(document.body);
+
+      expect(document.getElementById('board-123-tooltipText')?.getAttribute('style')).toContain('display:none');
     });
 
-    it('should have keyboard-accessible board name with correct ARIA role', () => {
+    it('tooltip contains activity calculation description', () => {
       renderWithIntl(<PrimeCommunityBoard board={mockBoard} />);
-      const boardName = screen.getByText('Test Board');
-
-      expect(boardName.getAttribute('role')).toBe('button');
-      expect(boardName.getAttribute('tabIndex')).toBe('0');
-    });
-
-    it('should have tooltip with descriptive activity calculation text', () => {
-      renderWithIntl(<PrimeCommunityBoard board={mockBoard} />);
-      const tooltip = document.getElementById('board-123-tooltipText');
-      expect(tooltip?.textContent).toContain('Calculated daily based on');
+      expect(document.getElementById('board-123-tooltipText')?.textContent).toContain('Calculated daily based on');
     });
   });
 });

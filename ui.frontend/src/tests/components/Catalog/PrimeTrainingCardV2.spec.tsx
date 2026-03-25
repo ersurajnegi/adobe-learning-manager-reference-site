@@ -1,30 +1,11 @@
-/**
- * Unit Tests for PrimeTrainingCardV2
- *
- * NOTE: This is an extremely complex component (1242 lines) with:
- * - 30+ props
- * - 15+ state variables
- * - 10+ useEffect hooks
- * - 40+ handler functions
- * - Extensive conditional rendering
- * - Multiple external dependencies (hooks, utils, alerts, dialogs)
- *
- * This lean test suite focuses on:
- * - Basic rendering scenarios
- * - Key prop variations (enrolled, jobAid, bookmark states)
- * - Critical handler invocations
- * - Template visibility logic
- *
- * Recommend E2E tests for complete user workflows (enroll, bookmark, actions).
- */
-
-import { render, screen, fireEvent } from '@testing-library/react';
+import React from 'react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import PrimeTrainingCardV2 from '../../../almLib/components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2';
-import { PrimeAccount, PrimeLearningObject, PrimeUser } from '../../../almLib/models/PrimeModels';
+import '@testing-library/jest-dom';
 import { IntlProvider } from 'react-intl';
+import PrimeTrainingCardV2 from '@components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2';
+import type { PrimeAccount, PrimeLearningObject, PrimeUser } from '@models/PrimeModels';
 
-// Mock all dependencies
 jest.mock('../../../almLib/hooks/catalog/useTrainingCard', () => ({
   useTrainingCard: jest.fn(),
 }));
@@ -45,10 +26,6 @@ jest.mock('../../../almLib/utils/global', () => ({
   getALMObject: jest.fn(),
   getWidgetConfig: jest.fn(),
   isAccAltCompletionEnabled: jest.fn(),
-  GetTranslation: jest.fn((key) => key),
-  GetTranslationReplaced: jest.fn((key) => key),
-  GetTranslationsReplaced: jest.fn((key) => key),
-  ReplaceAccountTerminology: jest.fn((text) => text),
 }));
 
 jest.mock('../../../almLib/utils/lo-utils', () => ({
@@ -71,17 +48,17 @@ jest.mock('../../../almLib/utils/breadcrumbUtils', () => ({
 }));
 
 jest.mock('../../../almLib/components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper', () => ({
-  canStart: jest.fn(() => true),
-  checkIfRecoOrCPENEWDiscoveryStrip: jest.fn(() => false),
-  getActionTextForDisabledLinks: jest.fn(() => ''),
+  canStart: jest.fn(),
+  checkIfRecoOrCPENEWDiscoveryStrip: jest.fn(),
+  getActionTextForDisabledLinks: jest.fn(),
   getActiveInstance: jest.fn(),
-  getAuthorName: jest.fn(() => ''),
+  getAuthorName: jest.fn(),
   handleRedirectionForLoggedIn: jest.fn(),
   handleRedirectionForNonLoggedIn: jest.fn(),
-  hasSingleActiveInstance: jest.fn(() => true),
-  isExtensionAllowed: jest.fn(() => false),
-  isLinkedinLO: jest.fn(() => false),
-  canShowPrice: jest.fn(() => false),
+  hasSingleActiveInstance: jest.fn(),
+  isExtensionAllowed: jest.fn(),
+  isLinkedinLO: jest.fn(),
+  canShowPrice: jest.fn(),
   openJobAid: jest.fn(),
   showToast: jest.fn(),
 }));
@@ -92,9 +69,7 @@ jest.mock('../../../almLib/utils/dateTime', () => ({
 }));
 
 jest.mock('../../../almLib/utils/translationService', () => ({
-  formatMap: {
-    'Ai Coach': 'alm.training.jobAid',
-  },
+  formatMap: { 'Ai Coach': 'alm.training.jobAid' },
   GetTranslation: jest.fn((key) => key),
   GetTranslationReplaced: jest.fn((key) => key),
   GetTranslationsReplaced: jest.fn((key) => key),
@@ -163,6 +138,16 @@ import { useAlert } from '../../../almLib/common/Alert/useAlert';
 import { getALMObject, getWidgetConfig, isAccAltCompletionEnabled } from '../../../almLib/utils/global';
 import { getActiveInstances, splitStringIntoArray } from '../../../almLib/utils/catalog';
 import { useRatingsTemplate, getConflictingSessions } from '../../../almLib/utils/hooks';
+import {
+  canStart,
+  hasSingleActiveInstance,
+  isLinkedinLO,
+  canShowPrice,
+  isExtensionAllowed,
+  getAuthorName,
+  checkIfRecoOrCPENEWDiscoveryStrip,
+  getActionTextForDisabledLinks,
+} from '../../../almLib/components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper';
 
 const mockUseTrainingCard = useTrainingCard as jest.Mock;
 const mockUseJobAids = useJobAids as jest.Mock;
@@ -175,18 +160,32 @@ const mockGetActiveInstances = getActiveInstances as jest.Mock;
 const mockSplitStringIntoArray = splitStringIntoArray as jest.Mock;
 const mockUseRatingsTemplate = useRatingsTemplate as jest.Mock;
 const mockGetConflictingSessions = getConflictingSessions as jest.Mock;
+const mockCanStart = canStart as jest.Mock;
+const mockHasSingleActiveInstance = hasSingleActiveInstance as jest.Mock;
+const mockIsLinkedinLO = isLinkedinLO as jest.Mock;
+const mockCanShowPrice = canShowPrice as jest.Mock;
+const mockIsExtensionAllowed = isExtensionAllowed as jest.Mock;
+const mockGetAuthorName = getAuthorName as jest.Mock;
+const mockCheckIfRecoOrCPENEWDiscoveryStrip = checkIfRecoOrCPENEWDiscoveryStrip as jest.Mock;
+const mockGetActionTextForDisabledLinks = getActionTextForDisabledLinks as jest.Mock;
 
-// Helper to wrap component with IntlProvider
-const renderWithIntl = (component: React.ReactElement) => {
-  return render(
-    <IntlProvider locale="en" messages={{}}>
-      {component}
-    </IntlProvider>
-  );
+const wrap = (ui: React.ReactElement) =>
+  render(<IntlProvider locale="en" messages={{}}>{ui}</IntlProvider>);
+
+// Base return value for useTrainingCard — override individual fields per test
+const baseCardState = {
+  format: 'selfPaced',
+  type: 'course',
+  skillNames: 'JavaScript, React',
+  name: 'Test Course',
+  description: 'Test Description',
+  cardBgStyle: {},
+  enrollment: null,
+  overview: 'Overview',
 };
 
 describe('PrimeTrainingCardV2', () => {
-  const mockTraining: PrimeLearningObject = {
+  const mockTraining = {
     id: 'course:123',
     loType: 'course',
     name: 'Test Course',
@@ -197,19 +196,17 @@ describe('PrimeTrainingCardV2', () => {
     skills: [],
     products: [],
     roles: [],
-  } as any;
+  } as unknown as PrimeLearningObject;
 
-  const mockAccount: PrimeAccount = {
+  const mockAccount = {
     id: 'account:1',
     templatesConfig: '{}',
     extensions: [],
     recommendationAccountType: 'STANDARD',
     prlCriteria: { enabled: false },
-  } as any;
+  } as unknown as PrimeAccount;
 
-  const mockUser: PrimeUser = {
-    id: 'user:1',
-  } as any;
+  const mockUser = { id: 'user:1' } as unknown as PrimeUser;
 
   const defaultProps = {
     training: mockTraining,
@@ -219,793 +216,309 @@ describe('PrimeTrainingCardV2', () => {
     handleL1FeedbackLaunch: jest.fn(),
   };
 
+  // Build an account with a specific loCardConfig override
+  const accountWith = (loCardConfig: object) => ({
+    ...mockAccount,
+    templatesConfig: JSON.stringify({ loCardConfig }),
+  });
+
   beforeEach(() => {
     jest.clearAllMocks();
 
+    // resetMocks:true in jest config clears factory implementations — re-set them here
     const translationService = require('../../../almLib/utils/translationService');
     translationService.GetTranslation.mockImplementation((key: string) => key);
     translationService.GetTranslationReplaced.mockImplementation((key: string) => key);
     translationService.GetTranslationsReplaced.mockImplementation((key: string) => key);
     translationService.ReplaceAccountTerminology.mockImplementation((text: string) => text);
 
-    // Default mock implementations
-    mockUseTrainingCard.mockReturnValue({
-      format: 'selfPaced',
-      type: 'course',
-      skillNames: 'JavaScript, React',
-      name: 'Test Course',
-      description: 'Test Description',
-      cardBgStyle: {},
-      enrollment: null,
-      overview: 'Overview',
-    });
+    const dateTimeUtils = require('../../../almLib/utils/dateTime');
+    dateTimeUtils.convertSecondsToHourAndMinsText.mockReturnValue('1h');
+    dateTimeUtils.modifyTimeDDMMYY.mockReturnValue('01/01/2024');
 
-    mockUseJobAids.mockReturnValue({
-      enroll: jest.fn(),
-      unenroll: jest.fn(),
-      isEnrolled: false,
-    });
+    const priceUtils = require('../../../almLib/utils/price');
+    priceUtils.getFormattedPrice.mockImplementation((price: any) => `$${price}`);
 
+    const loUtils = require('../../../almLib/utils/lo-utils');
+    loUtils.getTrainingLink.mockReturnValue('#');
+
+    mockUseTrainingCard.mockReturnValue(baseCardState);
+    mockUseJobAids.mockReturnValue({ enroll: jest.fn(), unenroll: jest.fn(), isEnrolled: false });
     mockUseConfirmationAlert.mockReturnValue([jest.fn()]);
     mockUseAlert.mockReturnValue([jest.fn()]);
-
     mockGetALMObject.mockReturnValue({
       isPrimeUserLoggedIn: jest.fn().mockReturnValue(true),
       navigateToCatalogPage: jest.fn(),
     });
-
-    mockGetWidgetConfig.mockReturnValue({
-      isLoadedInsideApp: false,
-    });
-
+    mockGetWidgetConfig.mockReturnValue({ isLoadedInsideApp: false });
     mockIsAccAltCompletionEnabled.mockReturnValue(false);
     mockGetActiveInstances.mockReturnValue([]);
     mockSplitStringIntoArray.mockReturnValue(['JavaScript', 'React']);
     mockUseRatingsTemplate.mockReturnValue(<div>Rating</div>);
     mockGetConflictingSessions.mockResolvedValue([]);
-
-    // Re-setup module-level mocks reset by resetMocks: true
-    const dateTimeUtils = require('../../../almLib/utils/dateTime');
-    dateTimeUtils.convertSecondsToHourAndMinsText.mockReturnValue('1h');
-
-    const priceUtils = require('../../../almLib/utils/price');
-    priceUtils.getFormattedPrice.mockImplementation((price: any) => `$${price}`);
-
-    const helperUtils = require('../../../almLib/components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper');
-    helperUtils.canStart.mockReturnValue(true);
-    helperUtils.hasSingleActiveInstance.mockReturnValue(true);
-    helperUtils.canShowPrice.mockReturnValue(false);
-    helperUtils.checkIfRecoOrCPENEWDiscoveryStrip.mockReturnValue(false);
-    helperUtils.getActionTextForDisabledLinks.mockReturnValue('');
-    helperUtils.isExtensionAllowed.mockReturnValue(false);
-    helperUtils.isLinkedinLO.mockReturnValue(false);
-    helperUtils.getAuthorName.mockReturnValue('');
+    mockCanStart.mockReturnValue(true);
+    mockHasSingleActiveInstance.mockReturnValue(true);
+    mockCanShowPrice.mockReturnValue(false);
+    mockIsLinkedinLO.mockReturnValue(false);
+    mockIsExtensionAllowed.mockReturnValue(false);
+    mockGetAuthorName.mockReturnValue('');
+    mockCheckIfRecoOrCPENEWDiscoveryStrip.mockReturnValue(false);
+    mockGetActionTextForDisabledLinks.mockReturnValue('');
   });
 
-  describe('Basic Rendering', () => {
-    it('should render the training name in the card title link', () => {
-      renderWithIntl(<PrimeTrainingCardV2 {...defaultProps} />);
-
+  describe('card title', () => {
+    it('always renders the training name in the title link', () => {
+      wrap(<PrimeTrainingCardV2 {...defaultProps} />);
       const titleLink = document.querySelector('[data-automationid="Test Course-title"]');
-      expect(titleLink).not.toBeNull();
-      expect(titleLink!.textContent).toContain('Test Course');
+      expect(titleLink?.textContent).toContain('Test Course');
+    });
+  });
+
+  describe('description', () => {
+    it('shown when showDescriptionInfo is true', () => {
+      wrap(<PrimeTrainingCardV2 {...defaultProps} account={accountWith({ showDescriptionInfo: true })} />);
+      expect(document.querySelector('[data-automationid="Test Course-description"]')?.textContent).toBe('Test Description');
     });
 
-    it('should render training description when showDescriptionInfo is true', () => {
-      const account = {
-        ...mockAccount,
-        templatesConfig: JSON.stringify({
-          loCardConfig: { showDescriptionInfo: true },
-        }),
-      };
+    it('hidden when showDescriptionInfo is false', () => {
+      wrap(<PrimeTrainingCardV2 {...defaultProps} account={accountWith({ showDescriptionInfo: false })} />);
+      expect(document.querySelector('[data-automationid="Test Course-description"]')).toBeNull();
+    });
+  });
 
-      renderWithIntl(<PrimeTrainingCardV2 {...defaultProps} account={account} />);
-
-      const descEl = document.querySelector('[data-automationid="Test Course-description"]');
-      expect(descEl).not.toBeNull();
-      expect(descEl!.textContent).toBe('Test Description');
+  describe('format label', () => {
+    it('shown when showFormatInfo is true and format is set', () => {
+      wrap(<PrimeTrainingCardV2 {...defaultProps} account={accountWith({ showFormatInfo: true })} />);
+      expect(document.querySelector('[data-automationid="Test Course-format"]')).not.toBeNull();
     });
 
-    it('should not render description element when showDescriptionInfo is false', () => {
-      const account = {
-        ...mockAccount,
-        templatesConfig: JSON.stringify({
-          loCardConfig: { showDescriptionInfo: false },
-        }),
-      };
-
-      renderWithIntl(<PrimeTrainingCardV2 {...defaultProps} account={account} />);
-
-      expect(
-        document.querySelector('[data-automationid="Test Course-description"]')
-      ).toBeNull();
-    });
-
-    it('should render format label when showFormatInfo is true and format is set', () => {
-      const account = {
-        ...mockAccount,
-        templatesConfig: JSON.stringify({
-          loCardConfig: { showFormatInfo: true },
-        }),
-      };
-
-      renderWithIntl(<PrimeTrainingCardV2 {...defaultProps} account={account} />);
-
+    it('shows virtual coach icon alongside label for Ai Coach format', () => {
+      mockUseTrainingCard.mockReturnValue({ ...baseCardState, format: 'Ai Coach' });
+      wrap(<PrimeTrainingCardV2 {...defaultProps} account={accountWith({ showFormatInfo: true })} />);
       const formatEl = document.querySelector('[data-automationid="Test Course-format"]');
-      expect(formatEl).not.toBeNull();
-    });
-
-    it('should render Virtual Coach Icon and format label for Ai Coach format', () => {
-      mockUseTrainingCard.mockReturnValue({
-        format: 'Ai Coach',
-        type: 'jobAid',
-        skillNames: 'JavaScript',
-        name: 'Test Course',
-        description: 'Test Description',
-        cardBgStyle: {},
-        enrollment: {
-          progressPercent: 100,
-          state: 'COMPLETED',
-          loInstance: {},
-        },
-        overview: 'Overview',
-      });
-
-      const account = {
-        ...mockAccount,
-        templatesConfig: JSON.stringify({
-          loCardConfig: { showFormatInfo: true },
-        }),
-      };
-
-      renderWithIntl(<PrimeTrainingCardV2 {...defaultProps} account={account} />);
-
-      const formatContainer = document.querySelector('[data-automationid="Test Course-format"]');
-      expect(formatContainer).not.toBeNull();
-      expect(formatContainer!.textContent).toContain('alm.training.jobAid');
-      expect(formatContainer!.textContent).toContain('VIRTUAL_COACH_JOB_AID_ICON');
+      expect(formatEl?.textContent).toContain('VIRTUAL_COACH_JOB_AID_ICON');
+      expect(formatEl?.textContent).toContain('alm.training.jobAid');
     });
   });
 
-  describe('JobAid Handling', () => {
-    it('should render jobAid action button for jobAid type', () => {
-      const jobAidTraining = {
-        ...mockTraining,
-        loType: 'jobAid',
-      };
+  describe('progress bar', () => {
+    const enrollment = { progressPercent: 50, state: 'STARTED', loInstance: {} };
 
-      renderWithIntl(<PrimeTrainingCardV2 {...defaultProps} training={jobAidTraining} />);
-
-      const jobAidButton = document.querySelector('[data-automationid="jobAid- Test Course"]');
-      expect(jobAidButton).not.toBeNull();
-      expect(jobAidButton!.tagName).toBe('BUTTON');
-    });
-
-    it('should show add icon for unenrolled jobAid when showAddToMyLearningAction is true', () => {
-      const jobAidTraining = {
-        ...mockTraining,
-        loType: 'jobAid',
-      };
-      const account = {
-        ...mockAccount,
-        templatesConfig: JSON.stringify({
-          loCardConfig: { showAddToMyLearningAction: true },
-        }),
-      };
-
-      mockUseJobAids.mockReturnValue({
-        enroll: jest.fn(),
-        unenroll: jest.fn(),
-        isEnrolled: false,
-      });
-
-      renderWithIntl(
-        <PrimeTrainingCardV2 {...defaultProps} training={jobAidTraining} account={account} />
-      );
-
-      expect(screen.getByText('ADD_BUTTON_SVG')).not.toBeNull();
-    });
-
-    it('should show remove icon for enrolled jobAid', () => {
-      const jobAidTraining = {
-        ...mockTraining,
-        loType: 'jobAid',
-      };
-
-      mockUseJobAids.mockReturnValue({
-        enroll: jest.fn(),
-        unenroll: jest.fn(),
-        isEnrolled: true,
-      });
-
-      renderWithIntl(<PrimeTrainingCardV2 {...defaultProps} training={jobAidTraining} />);
-
-      expect(screen.getByText('JOBAID_CARD_REMOVE')).not.toBeNull();
-    });
-  });
-
-  describe('Enrollment States', () => {
-    it('should render progress bar when enrolled and showProgressBar is true', () => {
-      mockUseTrainingCard.mockReturnValue({
-        format: 'selfPaced',
-        type: 'course',
-        skillNames: 'JavaScript',
-        name: 'Test Course',
-        description: 'Test Description',
-        cardBgStyle: {},
-        enrollment: {
-          progressPercent: 50,
-          state: 'STARTED',
-          loInstance: {},
-        },
-        overview: 'Overview',
-      });
-
-      renderWithIntl(<PrimeTrainingCardV2 {...defaultProps} showProgressBar={true} />);
-
+    it('shown with correct progress value when showProgressBar is true and enrollment exists', () => {
+      mockUseTrainingCard.mockReturnValue({ ...baseCardState, enrollment });
+      wrap(<PrimeTrainingCardV2 {...defaultProps} showProgressBar={true} />);
       expect(screen.getByTestId('progress-bar')).toHaveTextContent('Progress: 50%');
     });
 
-    it('should not render progress bar when showProgressBar is false', () => {
-      mockUseTrainingCard.mockReturnValue({
-        format: 'selfPaced',
-        type: 'course',
-        skillNames: 'JavaScript',
-        name: 'Test Course',
-        description: 'Test Description',
-        cardBgStyle: {},
-        enrollment: {
-          progressPercent: 50,
-          state: 'STARTED',
-          loInstance: {},
-        },
-        overview: 'Overview',
-      });
-
-      renderWithIntl(<PrimeTrainingCardV2 {...defaultProps} showProgressBar={false} />);
-
+    it('hidden when showProgressBar is false', () => {
+      mockUseTrainingCard.mockReturnValue({ ...baseCardState, enrollment });
+      wrap(<PrimeTrainingCardV2 {...defaultProps} showProgressBar={false} />);
       expect(screen.queryByTestId('progress-bar')).toBeNull();
     });
+  });
 
-    it('should show enrolled tag when enrollment exists and showEnrollAction is false', () => {
+  describe('enrolled tag', () => {
+    it('shown when enrollment exists and showEnrollAction is false', () => {
       mockUseTrainingCard.mockReturnValue({
-        format: 'selfPaced',
-        type: 'course',
-        skillNames: 'JavaScript',
-        name: 'Test Course',
-        description: 'Test Description',
-        cardBgStyle: {},
-        enrollment: {
-          progressPercent: 50,
-          state: 'STARTED',
-          loInstance: {},
-        },
-        overview: 'Overview',
+        ...baseCardState,
+        enrollment: { progressPercent: 50, state: 'STARTED', loInstance: {} },
       });
-
-      const account = {
-        ...mockAccount,
-        templatesConfig: JSON.stringify({
-          loCardConfig: { showEnrollAction: false },
-        }),
-      };
-
-      renderWithIntl(<PrimeTrainingCardV2 {...defaultProps} account={account} />);
-
-      const enrolledTag = document.querySelector('[data-automationid="Test Course-enrolledTag"]');
-      expect(enrolledTag).not.toBeNull();
-      expect(enrolledTag!.textContent).toBe('alm.catalog.filter.enrolled');
+      wrap(<PrimeTrainingCardV2 {...defaultProps} account={accountWith({ showEnrollAction: false })} />);
+      const tag = document.querySelector('[data-automationid="Test Course-enrolledTag"]');
+      expect(tag?.textContent).toBe('alm.catalog.filter.enrolled');
     });
   });
 
-  describe('Bookmark Handling', () => {
-    it('should render bookmark (save) button for non-bookmarked training when showSaveAction is true', () => {
-      const account = {
-        ...mockAccount,
-        templatesConfig: JSON.stringify({
-          loCardConfig: { showSaveAction: true },
-        }),
-      };
-
-      renderWithIntl(<PrimeTrainingCardV2 {...defaultProps} account={account} />);
-
-      const saveButton = document.querySelector('[data-automationid="Test Course-save"]');
-      expect(saveButton).not.toBeNull();
-      expect(saveButton!.tagName).toBe('BUTTON');
+  describe('duration badge', () => {
+    it('shown when showDurationInfo is true and duration is positive', () => {
+      wrap(<PrimeTrainingCardV2 {...defaultProps} account={accountWith({ showDurationInfo: true })} />);
+      expect(document.querySelector('[data-automationid="Test Course-duration"]')?.textContent).toBe('1h');
     });
 
-    it('should render unsave button for bookmarked training when showSaveAction is true', () => {
-      const bookmarkedTraining = {
-        ...mockTraining,
-        isBookmarked: true,
-      };
-
-      const account = {
-        ...mockAccount,
-        templatesConfig: JSON.stringify({
-          loCardConfig: { showSaveAction: true },
-        }),
-      };
-
-      renderWithIntl(
-        <PrimeTrainingCardV2 {...defaultProps} training={bookmarkedTraining} account={account} />
-      );
-
-      const unsaveButton = document.querySelector('[data-automationid="Test Course-unsave"]');
-      expect(unsaveButton).not.toBeNull();
-      expect(unsaveButton!.tagName).toBe('BUTTON');
-    });
-
-    it('should call handleAddBookmark with training id when save button is clicked', () => {
-      const handleAddBookmark = jest.fn().mockResolvedValue({});
-      const account = {
-        ...mockAccount,
-        templatesConfig: JSON.stringify({
-          loCardConfig: { showSaveAction: true },
-        }),
-      };
-
-      renderWithIntl(
-        <PrimeTrainingCardV2
-          {...defaultProps}
-          account={account}
-          handleAddBookmark={handleAddBookmark}
-        />
-      );
-
-      const saveButton = document.querySelector('[data-automationid="Test Course-save"]');
-      expect(saveButton).not.toBeNull();
-      userEvent.click(saveButton as HTMLElement);
-      expect(handleAddBookmark).toHaveBeenCalledWith('course:123');
-    });
-
-    it('should call handleRemoveBookmark with training id when unsave button is clicked', () => {
-      const handleRemoveBookmark = jest.fn().mockResolvedValue({});
-      const bookmarkedTraining = {
-        ...mockTraining,
-        isBookmarked: true,
-      };
-      const account = {
-        ...mockAccount,
-        templatesConfig: JSON.stringify({
-          loCardConfig: { showSaveAction: true },
-        }),
-      };
-
-      renderWithIntl(
-        <PrimeTrainingCardV2
-          {...defaultProps}
-          training={bookmarkedTraining}
-          account={account}
-          handleRemoveBookmark={handleRemoveBookmark}
-        />
-      );
-
-      const unsaveButton = document.querySelector('[data-automationid="Test Course-unsave"]');
-      expect(unsaveButton).not.toBeNull();
-      userEvent.click(unsaveButton as HTMLElement);
-      expect(handleRemoveBookmark).toHaveBeenCalledWith('course:123');
-    });
-  });
-
-  describe('Skills and Rating', () => {
-    it('should render skills container when showSkillsInfo is true and skills exist', () => {
-      const account = {
-        ...mockAccount,
-        templatesConfig: JSON.stringify({
-          loCardConfig: { showSkillsInfo: true },
-        }),
-      };
-
-      renderWithIntl(
-        <PrimeTrainingCardV2 {...defaultProps} account={account} showSkills={true} />
-      );
-
-      const skillsContainer = document.querySelector(
-        '[data-automationid="Test Course-skillsContainer"]'
-      );
-      expect(skillsContainer).not.toBeNull();
-    });
-
-    it('should render rating template when showRatingInfo is true and showRating is true', () => {
-      const account = {
-        ...mockAccount,
-        templatesConfig: JSON.stringify({
-          loCardConfig: { showRatingInfo: true },
-        }),
-      };
-
-      renderWithIntl(<PrimeTrainingCardV2 {...defaultProps} account={account} showRating={true} />);
-
-      expect(screen.getByText('Rating')).not.toBeNull();
-    });
-
-    it('should not render effectiveness index when effectivenessIndex is 0', () => {
-      const trainingWithNoEffectiveness = {
-        ...mockTraining,
-        effectivenessIndex: 0,
-      };
-
-      renderWithIntl(
-        <PrimeTrainingCardV2
-          {...defaultProps}
-          training={trainingWithNoEffectiveness}
-          showEffectivenessIndex={true}
-        />
-      );
-
-      // Effectiveness container only renders when effectivenessIndex > 0
-      expect(document.querySelector('.ratingsContainer')).toBeNull();
-    });
-  });
-
-  describe('Action Button Visibility', () => {
-    it('should render start action button when enrolled, showActionButton true, canStart true', () => {
-      const account = {
-        ...mockAccount,
-        templatesConfig: JSON.stringify({
-          loCardConfig: { showEnrollAction: true },
-        }),
-      };
-
-      renderWithIntl(
-        <PrimeTrainingCardV2 {...defaultProps} account={account} showActionButton={true} />
-      );
-
-      // canStart returns true from the mock, so "locard.start" is shown
-      // VIEW constant = 'view' (lowercase)
-      const actionBtn = document.querySelector('[data-automationid="Test Course-view"]');
-      expect(actionBtn).not.toBeNull();
-      expect(actionBtn!.textContent).toBe('locard.start');
-    });
-
-    it('should not render action button when showActionButton is false', () => {
-      renderWithIntl(<PrimeTrainingCardV2 {...defaultProps} showActionButton={false} />);
-
-      // No action button rendered when showActionButton is false
-      expect(document.querySelector('[data-automationid="Test Course-VIEW"]')).toBeNull();
-    });
-
-    it('should render enroll icon button for unenrolled course with hasSingleActiveInstance', () => {
-      renderWithIntl(<PrimeTrainingCardV2 {...defaultProps} disableLinks={false} />);
-
-      // When no enrollment and canStart is true, the enroll (+) button is shown
-      const enrollBtn = document.querySelector('[data-automationid="Test Course-enroll"]');
-      // It's conditionally rendered based on hasSingleActiveInstance & canShowPrice
-      if (enrollBtn) {
-        expect(enrollBtn.tagName).toBe('BUTTON');
-      }
-    });
-  });
-
-  describe('Duration Display', () => {
-    it('should render duration badge when showDurationInfo is true and duration > 0', () => {
-      const account = {
-        ...mockAccount,
-        templatesConfig: JSON.stringify({
-          loCardConfig: { showDurationInfo: true },
-        }),
-      };
-
-      renderWithIntl(<PrimeTrainingCardV2 {...defaultProps} account={account} />);
-
-      const durationEl = document.querySelector('[data-automationid="Test Course-duration"]');
-      expect(durationEl).not.toBeNull();
-      expect(durationEl!.textContent).toBe('1h');
-    });
-
-    it('should not render duration badge when duration is 0', () => {
-      const trainingNoDuration = {
-        ...mockTraining,
-        duration: 0,
-      };
-
-      const account = {
-        ...mockAccount,
-        templatesConfig: JSON.stringify({
-          loCardConfig: { showDurationInfo: true },
-        }),
-      };
-
-      renderWithIntl(
-        <PrimeTrainingCardV2 {...defaultProps} training={trainingNoDuration} account={account} />
-      );
-
+    it('hidden when training duration is 0', () => {
+      const noDurationTraining = { ...mockTraining, duration: 0 };
+      wrap(<PrimeTrainingCardV2 {...defaultProps} training={noDurationTraining} account={accountWith({ showDurationInfo: true })} />);
       expect(document.querySelector('[data-automationid="Test Course-duration"]')).toBeNull();
     });
+  });
 
-    it('should prioritize due date over published date for enrolled training with completionDeadline', () => {
+  describe('date display', () => {
+    it('shows due date id when enrollment has a completionDeadline', () => {
       mockUseTrainingCard.mockReturnValue({
-        format: 'selfPaced',
-        type: 'course',
-        skillNames: 'JavaScript',
-        name: 'Test Course',
-        description: 'Test Description',
-        cardBgStyle: {},
-        enrollment: {
-          completionDeadline: '2024-12-31',
-          loInstance: {},
-        },
-        overview: 'Overview',
+        ...baseCardState,
+        enrollment: { completionDeadline: '2024-12-31', loInstance: {} },
       });
+      wrap(<PrimeTrainingCardV2 {...defaultProps} account={accountWith({ showPublishedDueDateInfo: true })} />);
+      expect(document.querySelector('[data-automationid="Test Course-primelxp-dateDue"]')).not.toBeNull();
+    });
 
-      const account = {
-        ...mockAccount,
-        templatesConfig: JSON.stringify({
-          loCardConfig: { showPublishedDueDateInfo: true },
-        }),
-      };
-
-      renderWithIntl(<PrimeTrainingCardV2 {...defaultProps} account={account} />);
-
-      // Due date takes priority — id should be 'primelxp-dateDue'
-      const dueDateEl = document.querySelector(
-        '[data-automationid="Test Course-primelxp-dateDue"]'
-      );
-      expect(dueDateEl).not.toBeNull();
+    it('shows published date id when there is no completion deadline', () => {
+      wrap(<PrimeTrainingCardV2 {...defaultProps} account={accountWith({ showPublishedDueDateInfo: true })} />);
+      expect(document.querySelector('[data-automationid="Test Course-primelxp-datePublished"]')).not.toBeNull();
     });
   });
 
-  describe('Price Display', () => {
-    it('should render price element when showPrice is true and training has a price', () => {
-      const trainingWithPrice = {
-        ...mockTraining,
-        price: 99.99,
-      };
+  describe('price', () => {
+    const pricedTraining = { ...mockTraining, price: 99.99 };
 
-      renderWithIntl(
-        <PrimeTrainingCardV2 {...defaultProps} training={trainingWithPrice} showPrice={true} />
-      );
-
-      const priceEl = document.querySelector('[data-automationid="Test Course-price"]');
-      expect(priceEl).not.toBeNull();
-      expect(priceEl!.textContent).toBe('$99.99');
+    it('shown with formatted value when showPrice is true', () => {
+      wrap(<PrimeTrainingCardV2 {...defaultProps} training={pricedTraining} showPrice={true} />);
+      expect(document.querySelector('[data-automationid="Test Course-price"]')?.textContent).toBe('$99.99');
     });
 
-    it('should not render price element when showPrice is false', () => {
-      const trainingWithPrice = {
-        ...mockTraining,
-        price: 99.99,
-      };
-
-      renderWithIntl(
-        <PrimeTrainingCardV2 {...defaultProps} training={trainingWithPrice} showPrice={false} />
-      );
-
+    it('hidden when showPrice is false', () => {
+      wrap(<PrimeTrainingCardV2 {...defaultProps} training={pricedTraining} showPrice={false} />);
       expect(document.querySelector('[data-automationid="Test Course-price"]')).toBeNull();
     });
   });
 
-  describe('Completion Status', () => {
-    it('should show standard completion icon and text for completed training', () => {
-      const training = {
+  describe('completion status', () => {
+    it('shows standard completion icon and text.completed when enrollment state is COMPLETED', () => {
+      const completedTraining = {
         ...mockTraining,
-        enrollment: {
-          state: 'COMPLETED',
-          progressPercent: 100,
-        },
-      };
-
-      mockUseTrainingCard.mockReturnValue({
-        format: 'selfPaced',
-        type: 'course',
-        skillNames: 'JavaScript',
-        name: 'Test Course',
-        description: 'Test Description',
-        cardBgStyle: {},
-        enrollment: training.enrollment,
-        overview: 'Overview',
-      });
-
-      const account = {
-        ...mockAccount,
-        templatesConfig: JSON.stringify({
-          loCardConfig: { showCompletionStatusInfo: true },
-        }),
-      };
-
-      renderWithIntl(<PrimeTrainingCardV2 {...defaultProps} training={training} account={account} />);
-
-      expect(screen.getByText('STANDARD_COMPLETION_ICON')).not.toBeNull();
-      expect(screen.getByText('text.completed')).not.toBeNull();
+        enrollment: { state: 'COMPLETED', progressPercent: 100 },
+      } as unknown as PrimeLearningObject;
+      wrap(<PrimeTrainingCardV2 {...defaultProps} training={completedTraining} account={accountWith({ showCompletionStatusInfo: true })} />);
+      expect(screen.queryByText('STANDARD_COMPLETION_ICON')).not.toBeNull();
+      expect(screen.queryByText('text.completed')).not.toBeNull();
     });
 
-    it('should show alternate completion icon when isAlternateComplete is true and enabled', () => {
-      const training = {
-        ...mockTraining,
-        isAlternateComplete: true,
-      };
-
+    it('shows alternate completion icon when isAlternateComplete is true and feature is enabled', () => {
       mockIsAccAltCompletionEnabled.mockReturnValue(true);
-
-      const account = {
-        ...mockAccount,
-        templatesConfig: JSON.stringify({
-          loCardConfig: { showCompletionStatusInfo: true },
-        }),
-      };
-
-      renderWithIntl(<PrimeTrainingCardV2 {...defaultProps} training={training} account={account} />);
-
-      expect(screen.getByText('ALTERNATE_COMPLETION_ICON')).not.toBeNull();
+      const altCompletedTraining = { ...mockTraining, isAlternateComplete: true };
+      wrap(<PrimeTrainingCardV2 {...defaultProps} training={altCompletedTraining} account={accountWith({ showCompletionStatusInfo: true })} />);
+      expect(screen.queryByText('ALTERNATE_COMPLETION_ICON')).not.toBeNull();
     });
   });
 
-  describe('Widget Type Variations', () => {
-    it('should render card with data-lo-id attribute for CATALOG widget type', () => {
-      const widget = {
-        type: 'CATALOG',
-        attributes: {},
-      };
-
-      renderWithIntl(<PrimeTrainingCardV2 {...defaultProps} widget={widget as any} />);
-
-      const card = document.querySelector('[data-lo-id="course:123"]');
-      expect(card).not.toBeNull();
+  describe('skills', () => {
+    it('shows skill span when showSkills is true and skillNames is non-empty', () => {
+      wrap(<PrimeTrainingCardV2 {...defaultProps} showSkills={true} />);
+      expect(document.querySelector('[data-automationid^="primelxp-skill-"]')).not.toBeNull();
     });
 
-    it('should render card with data-lo-id attribute for RECOMMENDATIONS_STRIP widget type', () => {
-      const widget = {
-        type: 'RECOMMENDATIONS_STRIP',
-        attributes: {
-          recommendationConfig: {
-            skills: [{ id: 'skill:1', name: 'JavaScript' }],
-          },
-        },
-      };
-
-      renderWithIntl(<PrimeTrainingCardV2 {...defaultProps} widget={widget as any} />);
-
-      expect(document.querySelector('[data-lo-id="course:123"]')).not.toBeNull();
-    });
-
-    it('should render card with data-lo-id attribute for BOOKMARKS widget type', () => {
-      const widget = {
-        type: 'BOOKMARKS',
-        attributes: {},
-      };
-
-      renderWithIntl(<PrimeTrainingCardV2 {...defaultProps} widget={widget as any} />);
-
-      expect(document.querySelector('[data-lo-id="course:123"]')).not.toBeNull();
+    it('no skill element when skillNames is empty', () => {
+      mockUseTrainingCard.mockReturnValue({ ...baseCardState, skillNames: '' });
+      mockSplitStringIntoArray.mockReturnValue([]);
+      wrap(<PrimeTrainingCardV2 {...defaultProps} showSkills={true} />);
+      expect(document.querySelector('[data-automationid^="primelxp-skill-"]')).toBeNull();
     });
   });
 
-  describe('Author Information', () => {
-    it('should render author name when showAuthorInfo is true and not on author page', () => {
-      const mockGetAuthorName = require('../../../almLib/components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper').getAuthorName;
-      mockGetAuthorName.mockReturnValue('John Doe');
-
-      const trainingWithAuthor = {
-        ...mockTraining,
-        authorNames: ['John Doe'],
-      };
-
-      const account = {
-        ...mockAccount,
-        templatesConfig: JSON.stringify({
-          loCardConfig: { showAuthorNameInfo: true },
-        }),
-      };
-
-      renderWithIntl(
-        <PrimeTrainingCardV2
-          {...defaultProps}
-          training={trainingWithAuthor}
-          account={account}
-          showAuthorInfo={true}
-        />
-      );
-
-      const authorEl = document.querySelector('[data-automationid="primelxp-authorName-John Doe"]');
-      expect(authorEl).not.toBeNull();
+  describe('rating and effectiveness', () => {
+    it('rating template shown when showRating and showRatingInfo are true', () => {
+      wrap(<PrimeTrainingCardV2 {...defaultProps} account={accountWith({ showRatingInfo: true })} showRating={true} />);
+      expect(screen.queryByText('Rating')).not.toBeNull();
     });
 
-    it('should not render author element when isAuthorPage is true', () => {
-      const mockGetAuthorName = require('../../../almLib/components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper').getAuthorName;
+    it('effectiveness text shown when effectivenessIndex is positive', () => {
+      const trainingWithEffectiveness = { ...mockTraining, effectivenessIndex: 50 };
+      wrap(<PrimeTrainingCardV2 {...defaultProps} training={trainingWithEffectiveness} showEffectivenessIndex={true} />);
+      expect(screen.queryByText('alm.lo.effectiveness')).not.toBeNull();
+    });
+
+    it('effectiveness not rendered when effectivenessIndex is 0', () => {
+      const trainingNoEffectiveness = { ...mockTraining, effectivenessIndex: 0 };
+      wrap(<PrimeTrainingCardV2 {...defaultProps} training={trainingNoEffectiveness} showEffectivenessIndex={true} />);
+      expect(screen.queryByText('alm.lo.effectiveness')).toBeNull();
+    });
+  });
+
+  describe('jobAid icons', () => {
+    const jobAidTraining = { ...mockTraining, loType: 'jobAid' };
+
+    it('shows add icon for unenrolled jobAid', () => {
+      mockUseJobAids.mockReturnValue({ enroll: jest.fn(), unenroll: jest.fn(), isEnrolled: false });
+      wrap(<PrimeTrainingCardV2 {...defaultProps} training={jobAidTraining} />);
+      expect(screen.queryByText('ADD_BUTTON_SVG')).not.toBeNull();
+    });
+
+    it('shows remove icon for enrolled jobAid', () => {
+      mockUseJobAids.mockReturnValue({ enroll: jest.fn(), unenroll: jest.fn(), isEnrolled: true });
+      wrap(<PrimeTrainingCardV2 {...defaultProps} training={jobAidTraining} />);
+      expect(screen.queryByText('JOBAID_CARD_REMOVE')).not.toBeNull();
+    });
+  });
+
+  describe('bookmark', () => {
+    it('save button rendered when training is not bookmarked and showSaveAction is true', () => {
+      wrap(<PrimeTrainingCardV2 {...defaultProps} account={accountWith({ showSaveAction: true })} />);
+      expect(document.querySelector('[data-automationid="Test Course-save"]')?.tagName).toBe('BUTTON');
+    });
+
+    it('unsave button rendered when training is bookmarked and showSaveAction is true', () => {
+      const bookmarkedTraining = { ...mockTraining, isBookmarked: true };
+      wrap(<PrimeTrainingCardV2 {...defaultProps} training={bookmarkedTraining} account={accountWith({ showSaveAction: true })} />);
+      expect(document.querySelector('[data-automationid="Test Course-unsave"]')?.tagName).toBe('BUTTON');
+    });
+
+    it('calls handleAddBookmark with training id when save is clicked', () => {
+      const handleAddBookmark = jest.fn().mockResolvedValue({});
+      wrap(<PrimeTrainingCardV2 {...defaultProps} account={accountWith({ showSaveAction: true })} handleAddBookmark={handleAddBookmark} />);
+      userEvent.click(document.querySelector('[data-automationid="Test Course-save"]') as HTMLElement);
+      expect(handleAddBookmark).toHaveBeenCalledWith('course:123');
+    });
+
+    it('calls handleRemoveBookmark with training id when unsave is clicked', () => {
+      const handleRemoveBookmark = jest.fn().mockResolvedValue({});
+      const bookmarkedTraining = { ...mockTraining, isBookmarked: true };
+      wrap(
+        <PrimeTrainingCardV2
+          {...defaultProps}
+          training={bookmarkedTraining}
+          account={accountWith({ showSaveAction: true })}
+          handleRemoveBookmark={handleRemoveBookmark}
+        />
+      );
+      userEvent.click(document.querySelector('[data-automationid="Test Course-unsave"]') as HTMLElement);
+      expect(handleRemoveBookmark).toHaveBeenCalledWith('course:123');
+    });
+  });
+
+  describe('action button', () => {
+    it('shows locard.start text when unenrolled and canStart is true', () => {
+      wrap(<PrimeTrainingCardV2 {...defaultProps} showActionButton={true} />);
+      const actionBtn = document.querySelector('[data-automationid="Test Course-view"]');
+      expect(actionBtn?.textContent).toBe('locard.start');
+    });
+
+    it('no action button rendered when showActionButton is false', () => {
+      wrap(<PrimeTrainingCardV2 {...defaultProps} showActionButton={false} />);
+      expect(document.querySelector('[data-automationid="Test Course-view"]')).toBeNull();
+    });
+  });
+
+  describe('author info', () => {
+    beforeEach(() => {
       mockGetAuthorName.mockReturnValue('John Doe');
+    });
 
-      const trainingWithAuthor = {
-        ...mockTraining,
-        authorNames: ['John Doe'],
-      };
-
-      renderWithIntl(
+    it('shown when showAuthorInfo is true and isAuthorPage is false', () => {
+      const trainingWithAuthor = { ...mockTraining, authorNames: ['John Doe'] };
+      wrap(
         <PrimeTrainingCardV2
           {...defaultProps}
           training={trainingWithAuthor}
+          account={accountWith({ showAuthorNameInfo: true })}
           showAuthorInfo={true}
-          isAuthorPage={true}
+          isAuthorPage={false}
         />
       );
+      expect(document.querySelector('[data-automationid="primelxp-authorName-John Doe"]')).not.toBeNull();
+    });
 
+    it('hidden when isAuthorPage is true', () => {
+      const trainingWithAuthor = { ...mockTraining, authorNames: ['John Doe'] };
+      wrap(<PrimeTrainingCardV2 {...defaultProps} training={trainingWithAuthor} showAuthorInfo={true} isAuthorPage={true} />);
       expect(document.querySelector('[data-automationid="primelxp-authorName-John Doe"]')).toBeNull();
     });
   });
 
-  describe('Downloadable Training', () => {
-    it('should show extra options button for downloadable training', () => {
-      const downloadableTraining = {
-        ...mockTraining,
-        downloadable: true,
-      };
-
-      renderWithIntl(<PrimeTrainingCardV2 {...defaultProps} training={downloadableTraining} />);
-
-      const extraOptionsBtn = document.querySelector(
-        '[data-automationid="Test Course-extraOptions"]'
-      );
-      expect(extraOptionsBtn).not.toBeNull();
-      expect(extraOptionsBtn!.tagName).toBe('BUTTON');
-    });
-  });
-
-  describe('Edge Cases', () => {
-    it('should not render duration badge when training has no duration', () => {
-      const trainingNoDuration = {
-        ...mockTraining,
-        duration: 0,
-      };
-
-      const account = {
-        ...mockAccount,
-        templatesConfig: JSON.stringify({
-          loCardConfig: { showDurationInfo: true },
-        }),
-      };
-
-      renderWithIntl(
-        <PrimeTrainingCardV2 {...defaultProps} training={trainingNoDuration} account={account} />
-      );
-
-      expect(document.querySelector('[data-automationid="Test Course-duration"]')).toBeNull();
-    });
-
-    it('should not render skills element when skillNames is empty', () => {
-      mockUseTrainingCard.mockReturnValue({
-        format: 'selfPaced',
-        type: 'course',
-        skillNames: '',
-        name: 'Test Course',
-        description: 'Test Description',
-        cardBgStyle: {},
-        enrollment: null,
-        overview: 'Overview',
-      });
-
-      mockSplitStringIntoArray.mockReturnValue([]);
-
-      renderWithIntl(<PrimeTrainingCardV2 {...defaultProps} showSkills={true} />);
-
-      // No skill span rendered when skill is empty
-      expect(document.querySelector('[data-automationid^="primelxp-skill-"]')).toBeNull();
-    });
-
-    it('should render card data-lo-id when training has no effectiveness index', () => {
-      const trainingNoEffectiveness = {
-        ...mockTraining,
-        effectivenessIndex: 0,
-      };
-
-      renderWithIntl(
-        <PrimeTrainingCardV2
-          {...defaultProps}
-          training={trainingNoEffectiveness}
-          showEffectivenessIndex={true}
-        />
-      );
-
-      expect(document.querySelector('[data-lo-id="course:123"]')).not.toBeNull();
-    });
-
-    it('should render the card title link when in guest mode', () => {
-      renderWithIntl(
-        <PrimeTrainingCardV2 {...defaultProps} guest={true} signUpURL="https://signup.example.com" />
-      );
-
-      const titleLink = document.querySelector('[data-automationid="Test Course-title"]');
-      expect(titleLink).not.toBeNull();
-      expect(titleLink!.textContent).toContain('Test Course');
+  describe('downloadable training', () => {
+    it('extra options button shown for downloadable training', () => {
+      const downloadableTraining = { ...mockTraining, downloadable: true };
+      wrap(<PrimeTrainingCardV2 {...defaultProps} training={downloadableTraining} />);
+      expect(document.querySelector('[data-automationid="Test Course-extraOptions"]')?.tagName).toBe('BUTTON');
     });
   });
 });

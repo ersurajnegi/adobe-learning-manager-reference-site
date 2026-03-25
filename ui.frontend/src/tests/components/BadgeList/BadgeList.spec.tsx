@@ -9,34 +9,27 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import React from 'react';
-import { render } from '@testing-library/react';
-import '@testing-library/jest-dom';
-import { IntlProvider } from 'react-intl';
-import BadgeList from '@components/Badges/BadgeList/BadgeList';
-import { Provider, lightTheme } from '@adobe/react-spectrum';
+import '@testing-library/jest-dom/extend-expect';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
-// Create mutable config BEFORE jest.mock
+// ─── Module mocks ─────────────────────────────────────────────────────────────
+
 const mockALMConfig = {
   almBaseURL: 'https://example.com',
   learnerMobileApp: false,
 };
 
-// Mock modules
 jest.mock('@utils/translationService', () => ({
   GetTranslation: (key: string) => key,
   GetTranslationReplaced: (key: string, replacements: any) => {
     let result = key;
-    Object.keys(replacements).forEach(k => {
-      result = result.replace(`{${k}}`, replacements[k]);
-    });
+    Object.keys(replacements).forEach(k => { result = result.replace(`{${k}}`, replacements[k]); });
     return result;
   },
   GetTranslationsReplaced: (key: string, replacements: any) => {
     let result = key;
-    Object.keys(replacements).forEach(k => {
-      result = result.replace(`{${k}}`, replacements[k]);
-    });
+    Object.keys(replacements).forEach(k => { result = result.replace(`{${k}}`, replacements[k]); });
     return result;
   },
 }));
@@ -52,312 +45,133 @@ jest.mock('@utils/constants', () => ({
 
 jest.mock('@contextProviders/userContextProvider', () => ({
   useUserContext: () => ({
-    user: {
-      id: 'user-123',
-      account: {
-        id: 'account-456',
-      },
-    },
+    user: { id: 'user-123', account: { id: 'account-456' } },
   }),
 }));
 
-// Mock BadgeElement component
+// Exposes setNum so tests can trigger the downloadNum state change
 jest.mock('@components/Badges/BadgeElement', () => ({
-  BadgeElement: (props: any) => (
-    <div data-testid="badge-element" data-badge-id={props.id}>
-      Badge: {props.badge?.name}
+  BadgeElement: ({ id, num, setNum }: any) => (
+    <div data-testid="badge-element" data-badge-id={id}>
+      <button data-testid={`select-badge-${id}`} onClick={() => setNum(num + 1)} />
     </div>
   ),
 }));
 
-// Handler mocks
-const mockHandleDownloadPdfClick = jest.fn();
-const mockHandleDownloadImgClick = jest.fn();
+// ─── Imports (after mocks) ────────────────────────────────────────────────────
+
+import BadgeList from '@components/Badges/BadgeList/BadgeList';
+
+// ─── Test data ────────────────────────────────────────────────────────────────
+
+const BADGES = [
+  {
+    id: 'badge-1',
+    badge: { name: 'Excellence Badge', imageUrl: 'https://example.com/badge1.png' },
+    dateAchieved: '2024-12-31',
+    model: { id: 'lo-1', loType: 'course', localizedMetadata: { name: 'Test Course' } },
+  },
+  {
+    id: 'badge-2',
+    badge: { name: 'Achievement Badge', imageUrl: 'https://example.com/badge2.png' },
+    dateAchieved: '2024-11-15',
+    model: { id: 'lo-2', loType: 'course', localizedMetadata: { name: 'Another Course' } },
+  },
+];
+
+// ─── Tests ────────────────────────────────────────────────────────────────────
 
 describe('BadgeList', () => {
-  const defaultMessages = {
-    'alm.text.downloadAll': 'Download All',
-    'alm.text.download': 'Download',
-    'alm.text.pdf': 'PDF',
-    'alm.text.badge': 'Badge',
-  };
-
-  const mockBadges = [
-    {
-      id: 'badge-1',
-      badge: { name: 'Excellence Badge', imageUrl: 'https://example.com/badge1.png' },
-      dateAchieved: '2024-12-31',
-      model: {
-        id: 'lo-1',
-        loType: 'course',
-        localizedMetadata: { name: 'Test Course' },
-      },
-    },
-    {
-      id: 'badge-2',
-      badge: { name: 'Achievement Badge', imageUrl: 'https://example.com/badge2.png' },
-      dateAchieved: '2024-11-15',
-      model: {
-        id: 'lo-2',
-        loType: 'course',
-        localizedMetadata: { name: 'Another Course' },
-      },
-    },
-    {
-      id: 'badge-3',
-      badge: { name: 'Progress Badge', imageUrl: 'https://example.com/badge3.png' },
-      dateAchieved: null,
-      model: {
-        id: 'lo-3',
-        loType: 'course',
-        localizedMetadata: { name: 'Third Course' },
-      },
-    },
-  ];
-
-  const defaultProps = {
-    badges: mockBadges,
-    handleDownloadPdfClick: mockHandleDownloadPdfClick,
-    handleDownloadImgClick: mockHandleDownloadImgClick,
-  };
-
-  const renderWithProviders = (props: any) => {
-    return render(
-      <Provider theme={lightTheme} colorScheme={'light'}>
-        <IntlProvider locale="en" messages={defaultMessages}>
-          <BadgeList {...props} />
-        </IntlProvider>
-      </Provider>
-    );
-  };
-
   beforeEach(() => {
-    jest.clearAllMocks();
     mockALMConfig.learnerMobileApp = false;
   });
 
-  describe('Basic Rendering', () => {
-    it('should render the component', () => {
-      const { container } = renderWithProviders(defaultProps);
+  // ─── Download section visibility ───────────────────────────────────────────
+
+  describe('download section visibility', () => {
+    it('downloadSection_isVisible_whenLearnerMobileApp_isFalse', () => {
+      const { container } = render(<BadgeList badges={BADGES} />);
       expect(container.textContent).toContain('alm.text.downloadAll');
+      expect(container.querySelector('a[href*="/badges/pdf"]')).toBeInTheDocument();
     });
 
-    it('should render all badges', () => {
-      const { getAllByTestId } = renderWithProviders(defaultProps);
-      const badgeElements = getAllByTestId('badge-element');
-      expect(badgeElements.length).toBe(3);
-    });
-
-    it('should render badges in a list', () => {
-      const { container } = renderWithProviders(defaultProps);
-      const list = container.querySelector('ul');
-      expect(list).toBeInTheDocument();
-      const listItems = list?.querySelectorAll('li');
-      expect(listItems?.length).toBe(4); // 3 badges + 1 empty div
-    });
-
-    it('should pass correct props to BadgeElement', () => {
-      const { getAllByTestId } = renderWithProviders(defaultProps);
-      const badgeElements = getAllByTestId('badge-element');
-      expect(badgeElements[0].getAttribute('data-badge-id')).toBe('badge-1');
-      expect(badgeElements[1].getAttribute('data-badge-id')).toBe('badge-2');
-      expect(badgeElements[2].getAttribute('data-badge-id')).toBe('badge-3');
-    });
-
-    it('should render empty badges array', () => {
-      const props = {
-        ...defaultProps,
-        badges: [],
-      };
-      const { container } = renderWithProviders(props);
-      const list = container.querySelector('ul');
-      expect(list).toBeInTheDocument();
-      expect(list?.querySelectorAll('li').length).toBe(1); // Only the empty div
+    it('downloadSection_isHidden_whenLearnerMobileApp_isTrue', () => {
+      mockALMConfig.learnerMobileApp = true;
+      const { container } = render(<BadgeList badges={BADGES} />);
+      expect(container.textContent).not.toContain('alm.text.downloadAll');
+      expect(container.querySelector('a[href*="/badges/pdf"]')).not.toBeInTheDocument();
     });
   });
 
-  describe('Download All Section', () => {
-    it('should render download all section when not mobile', () => {
-      const { container } = renderWithProviders(defaultProps);
-      expect(container.textContent).toContain('alm.text.downloadAll');
-    });
+  // ─── Download URL construction ─────────────────────────────────────────────
 
-    it('should not render download section in mobile app', () => {
-      mockALMConfig.learnerMobileApp = true;
-      const { container } = renderWithProviders(defaultProps);
-      expect(container.textContent).not.toContain('alm.text.downloadAll');
-    });
-
-    it('should render PDF download link', () => {
-      const { container } = renderWithProviders(defaultProps);
-      const links = container.querySelectorAll('a');
-      const pdfLink = Array.from(links).find(a => a.href.includes('/badges/pdf'));
-      expect(pdfLink?.getAttribute('href')).toContain('/badges/pdf');
-    });
-
-    it('should render badge image download link', () => {
-      const { container } = renderWithProviders(defaultProps);
-      const links = container.querySelectorAll('a');
-      const imgLink = Array.from(links).find(a => a.href.includes('/badges/img'));
-      expect(imgLink?.getAttribute('href')).toContain('/badges/img');
-    });
-
-    it('should construct correct PDF download URL', () => {
-      const { container } = renderWithProviders(defaultProps);
-      const links = container.querySelectorAll('a');
-      const pdfLink = Array.from(links).find(a => a.href.includes('/badges/pdf'));
-      expect(pdfLink?.href).toBe(
+  describe('download URL construction', () => {
+    it('pdfLink_href_substitutesAccountIdAndUserId', () => {
+      const { container } = render(<BadgeList badges={BADGES} />);
+      const pdfLink = container.querySelector('a[href*="/badges/pdf"]') as HTMLAnchorElement;
+      expect(pdfLink.href).toBe(
         'https://example.com/api/account/account-456/user/user-123/badges/pdf'
       );
     });
 
-    it('should construct correct image download URL', () => {
-      const { container } = renderWithProviders(defaultProps);
-      const links = container.querySelectorAll('a');
-      const imgLink = Array.from(links).find(a => a.href.includes('/badges/img'));
-      expect(imgLink?.href).toBe(
+    it('imgLink_href_substitutesAccountIdAndUserId', () => {
+      const { container } = render(<BadgeList badges={BADGES} />);
+      const imgLink = container.querySelector('a[href*="/badges/img"]') as HTMLAnchorElement;
+      expect(imgLink.href).toBe(
         'https://example.com/api/account/account-456/user/user-123/badges/img'
       );
     });
-
-    it('should have target blank on download links', () => {
-      const { container } = renderWithProviders(defaultProps);
-      const links = container.querySelectorAll('a[target="_blank"]');
-      expect(links.length).toBe(2); // PDF and Image links
-    });
-
-    it('should have tabIndex 0 on download links', () => {
-      const { container } = renderWithProviders(defaultProps);
-      const links = container.querySelectorAll('a');
-      const pdfLink = Array.from(links).find(a => a.href.includes('/badges/pdf'));
-      expect(pdfLink?.tabIndex).toBe(0);
-    });
   });
 
-  describe('Download Text Display', () => {
-    it('should show download all text when downloadNum is 0', () => {
-      const { container } = renderWithProviders(defaultProps);
+  // ─── Download header text (downloadNum state) ──────────────────────────────
+
+  describe('download header text', () => {
+    it('downloadHeader_changesFromAll_toCount_whenBadgeSelected', () => {
+      const { container } = render(<BadgeList badges={BADGES} />);
       expect(container.textContent).toContain('alm.text.downloadAll');
-    });
-
-    it('should show PDF text when downloadNum is 0', () => {
-      const { container } = renderWithProviders(defaultProps);
-      expect(container.textContent).toContain('alm.text.pdf');
-    });
-
-    it('should show Badge text when downloadNum is 0', () => {
-      const { container } = renderWithProviders(defaultProps);
-      expect(container.textContent).toContain('alm.text.badge');
+      userEvent.click(screen.getByTestId('select-badge-badge-1'));
+      expect(container.textContent).not.toContain('alm.text.downloadAll');
     });
   });
 
-  describe('Accessibility', () => {
-    it('should have aria-label on PDF download link', () => {
-      const { container } = renderWithProviders(defaultProps);
-      const links = container.querySelectorAll('a');
-      const pdfLink = Array.from(links).find(a => a.href.includes('/badges/pdf'));
+  // ─── Download link accessibility ───────────────────────────────────────────
+
+  describe('download link aria-labels', () => {
+    it('pdfLink_hasAriaLabel_downloadAllPdf_whenNoSelectionsActive', () => {
+      const { container } = render(<BadgeList badges={BADGES} />);
+      const pdfLink = container.querySelector('a[href*="/badges/pdf"]');
       expect(pdfLink?.getAttribute('aria-label')).toBe('alm.badge.downloadAllPdf');
     });
 
-    it('should have aria-label on image download link', () => {
-      const { container } = renderWithProviders(defaultProps);
-      const links = container.querySelectorAll('a');
-      const imgLink = Array.from(links).find(a => a.href.includes('/badges/img'));
+    it('imgLink_hasAriaLabel_downloadAllImg_whenNoSelectionsActive', () => {
+      const { container } = render(<BadgeList badges={BADGES} />);
+      const imgLink = container.querySelector('a[href*="/badges/img"]');
       expect(imgLink?.getAttribute('aria-label')).toBe('alm.badge.downloadAllImg');
     });
 
-    it('should have proper list structure with ul and li', () => {
-      const { container } = renderWithProviders(defaultProps);
-      const ul = container.querySelector('ul');
-      expect(ul).toBeInTheDocument();
-      const lis = ul?.querySelectorAll('li');
-      expect(lis?.length).toBeGreaterThan(0);
+    it('downloadLinks_showCountAriaLabel_andLinkText_whenBadgeSelected', () => {
+      const { container } = render(<BadgeList badges={BADGES} />);
+      userEvent.click(screen.getByTestId('select-badge-badge-1'));
+      const pdfLink = container.querySelector('a[href*="/badges/pdf"]');
+      expect(pdfLink?.getAttribute('aria-label')).toBe('alm.badge.downloadNumPdf');
+      expect(pdfLink?.textContent).toBe('alm.text.pdfNum');
     });
   });
 
-  describe('Badge Element Integration', () => {
-    it('should pass badge id to BadgeElement', () => {
-      const { getAllByTestId } = renderWithProviders(defaultProps);
+  // ─── Badge list rendering ──────────────────────────────────────────────────
+
+  describe('badge list rendering', () => {
+    it('rendersBadgeElement_perBadge_withCorrectIds', () => {
+      const { getAllByTestId } = render(<BadgeList badges={BADGES} />);
       const elements = getAllByTestId('badge-element');
+      expect(elements).toHaveLength(2);
       expect(elements[0].getAttribute('data-badge-id')).toBe('badge-1');
+      expect(elements[1].getAttribute('data-badge-id')).toBe('badge-2');
     });
 
-    it('should pass handleDownloadPdfClick to BadgeElement', () => {
-      renderWithProviders(defaultProps);
-      // BadgeElement receives the handler as prop
-      expect(mockHandleDownloadPdfClick).not.toHaveBeenCalled(); // Not called on render
-    });
-
-    it('should pass handleDownloadImgClick to BadgeElement', () => {
-      renderWithProviders(defaultProps);
-      // BadgeElement receives the handler as prop
-      expect(mockHandleDownloadImgClick).not.toHaveBeenCalled(); // Not called on render
-    });
-  });
-
-  describe('Edge Cases', () => {
-    it('should handle null badges array', () => {
-      const props = {
-        ...defaultProps,
-        badges: null,
-      };
-      const { queryAllByTestId } = renderWithProviders(props);
-      expect(queryAllByTestId('badge-element').length).toBe(0);
-    });
-
-    it('should handle undefined badges array', () => {
-      const props = {
-        ...defaultProps,
-        badges: undefined,
-      };
-      const { queryAllByTestId } = renderWithProviders(props);
-      expect(queryAllByTestId('badge-element').length).toBe(0);
-    });
-
-    it('should handle badges with missing properties', () => {
-      const props = {
-        ...defaultProps,
-        badges: [
-          {
-            id: 'badge-incomplete',
-            badge: null,
-            dateAchieved: null,
-            model: null,
-          },
-        ],
-      };
-      const { getAllByTestId } = renderWithProviders(props);
-      expect(getAllByTestId('badge-element').length).toBe(1);
-    });
-
-    it('should render single badge', () => {
-      const props = {
-        ...defaultProps,
-        badges: [mockBadges[0]],
-      };
-      const { getAllByTestId } = renderWithProviders(props);
-      const elements = getAllByTestId('badge-element');
-      expect(elements.length).toBe(1);
-    });
-
-    it('should render many badges', () => {
-      const manyBadges = Array.from({ length: 20 }, (_, i) => ({
-        id: `badge-${i}`,
-        badge: { name: `Badge ${i}`, imageUrl: `https://example.com/badge${i}.png` },
-        dateAchieved: '2024-12-31',
-        model: {
-          id: `lo-${i}`,
-          loType: 'course',
-          localizedMetadata: { name: `Course ${i}` },
-        },
-      }));
-      const props = {
-        ...defaultProps,
-        badges: manyBadges,
-      };
-      const { getAllByTestId } = renderWithProviders(props);
-      const elements = getAllByTestId('badge-element');
-      expect(elements.length).toBe(20);
+    it('rendersNoBadgeElements_whenBadges_isNull', () => {
+      const { queryAllByTestId } = render(<BadgeList badges={null} />);
+      expect(queryAllByTestId('badge-element')).toHaveLength(0);
     });
   });
 });

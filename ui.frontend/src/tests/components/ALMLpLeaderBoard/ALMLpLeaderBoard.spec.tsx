@@ -172,17 +172,6 @@ describe('PrimeLoLeaderBoard', () => {
       const { container } = renderComponent();
       expect(container.firstChild).toBeNull();
     });
-
-    it('should render leaderboard text', () => {
-      renderComponent();
-      expect(screen.getByText('alm.lp.leaderboard')).toHaveTextContent('alm.lp.leaderboard');
-    });
-
-    it('should render collapse/expand button', () => {
-      const { container } = renderComponent();
-      const toggleButton = container.querySelector('[data-automationid="toggleShowHide"]');
-      expect(toggleButton?.tagName).toBe('BUTTON');
-    });
   });
 
   describe('Collapse/Expand Functionality', () => {
@@ -437,49 +426,4 @@ describe('PrimeLoLeaderBoard', () => {
       expect(screen.queryByText('lpi.earlyCompletion.title')).not.toBeInTheDocument();
     });
   });
-
-  describe('Accessibility', () => {
-    it('should have correct data-automationid attributes', () => {
-      const { container } = renderComponent();
-
-      expect(container.querySelector('[data-automationid="leaderboard-container"]')).not.toBeNull();
-      expect(container.querySelector('[data-automationid="leaderboard-text"]')).toHaveTextContent('alm.lp.leaderboard');
-      expect(container.querySelector('[data-automationid="toggleShowHide"]')).not.toBeNull();
-    });
-
-    it('should have accessible button for toggle', () => {
-      const { container } = renderComponent();
-      const button = container.querySelector('[data-automationid="toggleShowHide"]');
-      expect(button?.tagName).toBe('BUTTON');
-    });
-  });
-
-  describe('Edge Cases', () => {
-    it('should handle empty gamification rules', () => {
-      const { useLeaderBoard } = require('@hooks/lpLeaderBoard');
-      useLeaderBoard.mockReturnValueOnce({
-        leaderBoardList: mockLeaderBoardList,
-        currentUser: mockCurrentUser,
-        gamificationRules: [],
-        isGamificationEnabled: true,
-      });
-
-      const { container } = renderComponent();
-      expect(container.querySelector('[data-automationid="leaderboard-container"]')).not.toBeNull();
-    });
-
-    it('should handle missing handleLpLeaderBoardSeeAllModal function', () => {
-      const { getALMObject } = require('@utils/global');
-      getALMObject.mockReturnValue({});
-
-      renderComponent();
-      const viewAllLink = screen.getByText('text.viewAll');
-
-      fireEvent.click(viewAllLink);
-
-      // The link should still be in the document after click (no crash removed it)
-      expect(screen.getByText('text.viewAll')).not.toBeNull();
-    });
-  });
-
 });

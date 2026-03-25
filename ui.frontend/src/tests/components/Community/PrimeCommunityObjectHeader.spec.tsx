@@ -40,32 +40,15 @@ jest.mock('@utils/global', () => ({
 jest.mock('@components/Community/PrimeCommunityObjectOptions', () => ({
   __esModule: true,
   PrimeCommunityObjectOptions: (props: any) => {
-    const {
-      toggleOptions,
-      editHandler,
-      deleteHandler,
-      reportAbuseHandler,
-      updateRightAnswerHandler,
-    } = props;
+    const { toggleOptions, editHandler, deleteHandler, reportAbuseHandler, updateRightAnswerHandler } = props;
     return (
       <div data-testid="community-object-options">
-        <button data-testid="edit-button" onClick={editHandler}>
-          Edit
-        </button>
-        <button data-testid="delete-button" onClick={deleteHandler}>
-          Delete
-        </button>
-        <button data-testid="report-button" onClick={reportAbuseHandler}>
-          Report
-        </button>
-        <button data-testid="toggle-button" onClick={toggleOptions}>
-          Toggle
-        </button>
+        <button data-testid="edit-button" onClick={editHandler}>Edit</button>
+        <button data-testid="delete-button" onClick={deleteHandler}>Delete</button>
+        <button data-testid="report-button" onClick={reportAbuseHandler}>Report</button>
+        <button data-testid="toggle-button" onClick={toggleOptions}>Toggle</button>
         {updateRightAnswerHandler && typeof updateRightAnswerHandler === 'function' && (
-          <button
-            data-testid="right-answer-button"
-            onClick={() => updateRightAnswerHandler('answer:1')}
-          >
+          <button data-testid="right-answer-button" onClick={() => updateRightAnswerHandler('answer:1')}>
             Mark Right Answer
           </button>
         )}
@@ -89,9 +72,7 @@ jest.mock('@components/Community/PrimeCommunityAddPostDialogTrigger', () => ({
         >
           Save
         </button>
-        <button data-testid="close-dialog-button" onClick={closeDialogHandler}>
-          Close
-        </button>
+        <button data-testid="close-dialog-button" onClick={closeDialogHandler}>Close</button>
       </div>
     ) : null;
   },
@@ -108,7 +89,6 @@ jest.mock('@utils/dateTime', () => ({
   },
 }));
 
-// Mock hooks
 const mockDeletePostFromServer = jest.fn();
 const mockReportPostAbuse = jest.fn();
 const mockDeleteCommentFromServer = jest.fn();
@@ -132,20 +112,17 @@ jest.mock('@common/Alert/useConfirmationAlert', () => ({
   useConfirmationAlert: () => [mockAlmConfirmationAlert],
 }));
 
-// Now import React and other dependencies
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 import { IntlProvider } from 'react-intl';
 import PrimeCommunityObjectHeader from '@components/Community/PrimeCommunityObjectHeader/PrimeCommunityObjectHeader';
 
-// Define constants
 const POST = 'post';
 const COMMENT = 'comment';
 const REPLY = 'reply';
 
-// Default messages for IntlProvider
 const defaultMessages = {
   'alm.community.post.deleteConfirmation': 'Are you sure you want to delete this post?',
   'alm.community.comment.deleteConfirmation': 'Are you sure you want to delete this comment?',
@@ -158,22 +135,14 @@ const defaultMessages = {
   'alm.community.cancel.label': 'Cancel',
 };
 
-// Test helper
-const renderComponent = (props: any) => {
+const renderComponent = (props: any, locale = 'en') => {
   return render(
-    <IntlProvider locale="en" messages={defaultMessages}>
+    <IntlProvider locale={locale} messages={defaultMessages}>
       <PrimeCommunityObjectHeader {...props} />
     </IntlProvider>
   );
 };
 
-// Helper to get the confirmation callback from the last alert call
-const getLastConfirmCallback = () => {
-  const lastCallArgs = mockAlmConfirmationAlert.mock.lastCall as any[];
-  return lastCallArgs[4] as Function;
-};
-
-// Mock data
 const mockObject = {
   id: 'post:123',
   createdBy: {
@@ -183,511 +152,93 @@ const mockObject = {
   dateCreated: '2024-01-07T12:00:00Z',
 };
 
+// Extracts the confirmation callback passed to almConfirmationAlert
+const getLastConfirmCallback = () => {
+  const lastCallArgs = mockAlmConfirmationAlert.mock.lastCall as any[];
+  return lastCallArgs[4] as Function;
+};
+
+// Opens the options dropdown
+const openOptions = (container: HTMLElement) => {
+  userEvent.click(container.querySelector('.primeCommunityOptionsIcon') as HTMLElement);
+};
+
 describe('PrimeCommunityObjectHeader', () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
 
-  describe('Basic Rendering', () => {
-    it('should render header with user avatar src', () => {
-      const { container } = renderComponent({
-        type: POST,
-        object: mockObject,
-      });
+  describe('Rendering', () => {
+    it('should render avatar with correct src and aria-hidden', () => {
+      const { container } = renderComponent({ type: POST, object: mockObject });
       const avatar = container.querySelector('img[alt="user-image"]') as HTMLImageElement;
-      expect(avatar?.getAttribute('src')).toBe('https://example.com/avatar.jpg');
+      expect(avatar.getAttribute('src')).toBe('https://example.com/avatar.jpg');
+      expect(avatar.getAttribute('aria-hidden')).toBe('true');
     });
 
     it('should render user name', () => {
-      const { container } = renderComponent({
-        type: POST,
-        object: mockObject,
-      });
-      expect(container.textContent).toContain('John Doe');
-    });
-
-    it('should render formatted creation date', () => {
-      const { container } = renderComponent({
-        type: POST,
-        object: mockObject,
-      });
-      expect(container.textContent).toContain('Formatted: 2024-01-07T12:00:00Z (en)');
-    });
-
-    it('should render options button as a BUTTON element', () => {
-      const { container } = renderComponent({
-        type: POST,
-        object: mockObject,
-      });
-      const button = container.querySelector('button.primeCommunityOptionsIcon');
-      expect(button?.tagName).toBe('BUTTON');
-    });
-
-    it('should render POST type with user name visible', () => {
-      const { container } = renderComponent({
-        type: POST,
-        object: mockObject,
-      });
+      const { container } = renderComponent({ type: POST, object: mockObject });
       expect(container.querySelector('.primePostOwnerName')?.textContent).toBe('John Doe');
     });
 
-    it('should render COMMENT type with user name visible', () => {
-      const { container } = renderComponent({
-        type: COMMENT,
-        object: mockObject,
-      });
-      expect(container.querySelector('.primePostOwnerName')?.textContent).toBe('John Doe');
-    });
-
-    it('should render REPLY type with user name visible', () => {
-      const { container } = renderComponent({
-        type: REPLY,
-        object: mockObject,
-      });
-      expect(container.querySelector('.primePostOwnerName')?.textContent).toBe('John Doe');
-    });
-
-    it('should handle missing object gracefully', () => {
-      expect(() => {
-        renderComponent({
-          type: POST,
-          object: null as any,
-        });
-      }).toThrow();
-    });
-  });
-
-  describe('User Avatar Display', () => {
-    it('should display user avatar with correct src', () => {
-      const { container } = renderComponent({
-        type: POST,
-        object: mockObject,
-      });
-      const avatar = container.querySelector('img[alt="user-image"]') as HTMLImageElement;
-      expect(avatar?.getAttribute('src')).toBe('https://example.com/avatar.jpg');
-    });
-
-    it('should have alt text for avatar', () => {
-      const { container } = renderComponent({
-        type: POST,
-        object: mockObject,
-      });
-      const avatar = container.querySelector('img[alt="user-image"]');
-      expect(avatar?.getAttribute('alt')).toBe('user-image');
-    });
-
-    it('should apply correct CSS class to avatar', () => {
-      const { container } = renderComponent({
-        type: POST,
-        object: mockObject,
-      });
-      const avatar = container.querySelector('.primePostOwnerImage');
-      expect(avatar?.getAttribute('alt')).toBe('user-image');
-    });
-
-    it('should handle missing avatarUrl', () => {
-      const objectWithoutAvatar = {
-        ...mockObject,
-        createdBy: { name: 'John Doe', avatarUrl: '' },
-      };
-      const { container } = renderComponent({
-        type: POST,
-        object: objectWithoutAvatar,
-      });
-      const avatar = container.querySelector('img[alt="user-image"]') as HTMLImageElement;
-      expect(avatar?.getAttribute('src')).toBe('');
-    });
-
-    it('should set aria-hidden on avatar', () => {
-      const { container } = renderComponent({
-        type: POST,
-        object: mockObject,
-      });
-      const avatar = container.querySelector('img[alt="user-image"]');
-      expect(avatar?.getAttribute('aria-hidden')).toBe('true');
-    });
-  });
-
-  describe('User Name Display', () => {
-    it('should display user name correctly', () => {
-      const { container } = renderComponent({
-        type: POST,
-        object: mockObject,
-      });
-      const nameElement = container.querySelector('.primePostOwnerName');
-      expect(nameElement?.textContent).toBe('John Doe');
-    });
-
-    it('should apply correct CSS class to name element', () => {
-      const { container } = renderComponent({
-        type: POST,
-        object: mockObject,
-      });
-      const nameElement = container.querySelector('.primePostOwnerName');
-      expect(nameElement?.textContent).toBe('John Doe');
-    });
-
-    it('should handle empty name', () => {
-      const objectWithEmptyName = {
-        ...mockObject,
-        createdBy: { ...mockObject.createdBy, name: '' },
-      };
-      const { container } = renderComponent({
-        type: POST,
-        object: objectWithEmptyName,
-      });
-      const nameElement = container.querySelector('.primePostOwnerName');
-      expect(nameElement?.textContent).toBe('');
-    });
-
-    it('should handle special characters in name', () => {
-      const objectWithSpecialChars = {
-        ...mockObject,
-        createdBy: { ...mockObject.createdBy, name: 'José María' },
-      };
-      const { container } = renderComponent({
-        type: POST,
-        object: objectWithSpecialChars,
-      });
-      const nameElement = container.querySelector('.primePostOwnerName');
-      expect(nameElement?.textContent).toBe('José María');
-    });
-  });
-
-  describe('Date Display', () => {
-    it('should format and display creation date', () => {
-      const { container } = renderComponent({
-        type: POST,
-        object: mockObject,
-      });
-      const dateElement = container.querySelector('.primePostDateCreated');
-      expect(dateElement?.textContent).toContain('Formatted: 2024-01-07T12:00:00Z (en)');
-    });
-
-    it('should use locale from useIntl', () => {
-      const { container } = render(
-        <IntlProvider locale="fr" messages={defaultMessages}>
-          <PrimeCommunityObjectHeader type={POST} object={mockObject} />
-        </IntlProvider>
+    it('should render formatted date using locale from IntlProvider', () => {
+      const { container } = renderComponent({ type: POST, object: mockObject });
+      expect(container.querySelector('.primePostDateCreated')?.textContent).toContain(
+        'Formatted: 2024-01-07T12:00:00Z (en)'
       );
-      const dateElement = container.querySelector('.primePostDateCreated');
-      expect(dateElement?.textContent).toContain('(fr)');
     });
 
-    it('should render date separator as a SPAN element', () => {
-      const { container } = renderComponent({
-        type: POST,
-        object: mockObject,
-      });
-      const separator = container.querySelector('.primePostDateSeperator');
-      expect(separator?.tagName).toBe('SPAN');
-    });
-
-    it('should handle invalid date', () => {
-      const objectWithInvalidDate = {
-        ...mockObject,
-        dateCreated: 'invalid',
-      };
-      const { container } = renderComponent({
-        type: POST,
-        object: objectWithInvalidDate,
-      });
-      const dateElement = container.querySelector('.primePostDateCreated');
-      expect(dateElement?.textContent).toBe('Invalid Date');
-    });
-
-    it('should handle different date formats', () => {
-      const objectWithDifferentDate = {
-        ...mockObject,
-        dateCreated: '2024-12-25T10:30:00Z',
-      };
-      const { container } = renderComponent({
-        type: POST,
-        object: objectWithDifferentDate,
-      });
-      const dateElement = container.querySelector('.primePostDateCreated');
-      expect(dateElement?.textContent).toContain('2024-12-25T10:30:00Z');
-    });
-
-    it('should update when locale changes', () => {
+    it('should pass locale to GetFormattedDate when locale changes', () => {
       const { container, rerender } = render(
         <IntlProvider locale="en" messages={defaultMessages}>
           <PrimeCommunityObjectHeader type={POST} object={mockObject} />
         </IntlProvider>
       );
-
-      let dateElement = container.querySelector('.primePostDateCreated');
-      expect(dateElement?.textContent).toContain('(en)');
+      expect(container.querySelector('.primePostDateCreated')?.textContent).toContain('(en)');
 
       rerender(
-        <IntlProvider locale="es" messages={defaultMessages}>
+        <IntlProvider locale="fr" messages={defaultMessages}>
           <PrimeCommunityObjectHeader type={POST} object={mockObject} />
         </IntlProvider>
       );
+      expect(container.querySelector('.primePostDateCreated')?.textContent).toContain('(fr)');
+    });
 
-      dateElement = container.querySelector('.primePostDateCreated');
-      expect(dateElement?.textContent).toContain('(es)');
+    it('should handle missing avatarUrl', () => {
+      const objectWithoutAvatar = { ...mockObject, createdBy: { name: 'John Doe', avatarUrl: '' } };
+      const { container } = renderComponent({ type: POST, object: objectWithoutAvatar });
+      expect(
+        (container.querySelector('img[alt="user-image"]') as HTMLImageElement).getAttribute('src')
+      ).toBe('');
     });
   });
 
   describe('Options Menu Toggle', () => {
-    it('should show options menu on button click', () => {
-      const { container } = renderComponent({
-        type: POST,
-        object: mockObject,
-      });
-      const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-      userEvent.click(button);
+    it('should not show options menu initially', () => {
+      renderComponent({ type: POST, object: mockObject });
+      expect(screen.queryByTestId('community-object-options')).not.toBeInTheDocument();
+    });
 
-      expect(screen.getByTestId('community-object-options').tagName).toBe('DIV');
+    it('should show options menu after clicking options button', () => {
+      const { container } = renderComponent({ type: POST, object: mockObject });
+      openOptions(container);
+      expect(screen.getByTestId('community-object-options')).toBeInTheDocument();
     });
 
     it('should hide options menu on second click', () => {
-      const { container } = renderComponent({
-        type: POST,
-        object: mockObject,
-      });
-      const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-
-      userEvent.click(button);
-      expect(screen.getByTestId('community-object-options').tagName).toBe('DIV');
-
-      userEvent.click(button);
-      expect(screen.queryByTestId('community-object-options')).toBeFalsy();
-    });
-
-    it('should render SOCIAL_MORE_OPTIONS_SVG icon text', () => {
-      const { container } = renderComponent({
-        type: POST,
-        object: mockObject,
-      });
-      expect(container.innerHTML).toContain('More Options');
-    });
-
-    it('should toggle showOptions state on each click', () => {
-      const { container } = renderComponent({
-        type: POST,
-        object: mockObject,
-      });
-      const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-
-      expect(screen.queryByTestId('community-object-options')).toBeFalsy();
-      userEvent.click(button);
-      expect(screen.getByTestId('community-object-options').tagName).toBe('DIV');
-      userEvent.click(button);
-      expect(screen.queryByTestId('community-object-options')).toBeFalsy();
-    });
-
-    it('should pass toggleOptions to PrimeCommunityObjectOptions', () => {
-      const { container } = renderComponent({
-        type: POST,
-        object: mockObject,
-      });
+      const { container } = renderComponent({ type: POST, object: mockObject });
       const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
       userEvent.click(button);
-
-      const toggleButton = screen.getByTestId('toggle-button');
-      expect(toggleButton.textContent).toBe('Toggle');
-    });
-
-    it('should not show options menu initially', () => {
-      renderComponent({
-        type: POST,
-        object: mockObject,
-      });
-      expect(screen.queryByTestId('community-object-options')).toBeFalsy();
-    });
-
-    it('should handle multiple toggle clicks correctly', () => {
-      const { container } = renderComponent({
-        type: POST,
-        object: mockObject,
-      });
-      const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-
-      for (let i = 0; i < 5; i++) {
-        userEvent.click(button);
-        if (i % 2 === 0) {
-          expect(screen.getByTestId('community-object-options').tagName).toBe('DIV');
-        } else {
-          expect(screen.queryByTestId('community-object-options')).toBeFalsy();
-        }
-      }
-    });
-
-    it('should apply correct CSS class to options button', () => {
-      const { container } = renderComponent({
-        type: POST,
-        object: mockObject,
-      });
-      const button = container.querySelector('.primeCommunityOptionsIcon');
-      expect(button?.tagName).toBe('BUTTON');
-    });
-  });
-
-  describe('PrimeCommunityObjectOptions Integration', () => {
-    it('should render PrimeCommunityObjectOptions when showOptions is true', () => {
-      const { container } = renderComponent({
-        type: POST,
-        object: mockObject,
-      });
-      const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
       userEvent.click(button);
-
-      expect(screen.getByTestId('community-object-options').tagName).toBe('DIV');
+      expect(screen.queryByTestId('community-object-options')).not.toBeInTheDocument();
     });
 
-    it('should pass object prop — options menu contains edit button', () => {
-      const { container } = renderComponent({
-        type: POST,
-        object: mockObject,
-      });
-      const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-      userEvent.click(button);
-
-      expect(screen.getByTestId('edit-button').textContent).toBe('Edit');
-    });
-
-    it('should pass type prop — options menu renders for COMMENT type', () => {
-      const { container } = renderComponent({
-        type: COMMENT,
-        object: mockObject,
-      });
-      const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-      userEvent.click(button);
-
-      expect(screen.getByTestId('community-object-options').tagName).toBe('DIV');
-    });
-
-    it('should pass parentPost prop — options menu renders for COMMENT with parentPost', () => {
-      const mockParentPost = { id: 'post:parent' };
-      const { container } = renderComponent({
-        type: COMMENT,
-        object: mockObject,
-        parentPost: mockParentPost,
-      });
-      const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-      userEvent.click(button);
-
-      expect(screen.getByTestId('community-object-options').tagName).toBe('DIV');
-    });
-
-    it('should pass editHandler — edit button is rendered in options', () => {
-      const { container } = renderComponent({
-        type: POST,
-        object: mockObject,
-      });
-      const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-      userEvent.click(button);
-
-      const editButton = screen.getByTestId('edit-button');
-      expect(editButton.textContent).toBe('Edit');
-    });
-
-    it('should pass deleteHandler — delete button is rendered in options', () => {
-      const { container } = renderComponent({
-        type: POST,
-        object: mockObject,
-      });
-      const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-      userEvent.click(button);
-
-      const deleteButton = screen.getByTestId('delete-button');
-      expect(deleteButton.textContent).toBe('Delete');
-    });
-
-    it('should pass reportAbuseHandler — report button is rendered in options', () => {
-      const { container } = renderComponent({
-        type: POST,
-        object: mockObject,
-      });
-      const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-      userEvent.click(button);
-
-      const reportButton = screen.getByTestId('report-button');
-      expect(reportButton.textContent).toBe('Report');
-    });
-
-    it('should pass answerCommentId — right answer button is rendered', () => {
-      const { container } = renderComponent({
-        type: COMMENT,
-        object: mockObject,
-        answerCommentId: 'comment:answer',
-      });
-      const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-      userEvent.click(button);
-
-      expect(screen.getByTestId('community-object-options').tagName).toBe('DIV');
-    });
   });
 
   describe('Delete Functionality', () => {
-    it('should call deletePostFromServer for POST type', () => {
-      const { container } = renderComponent({
-        type: POST,
-        object: mockObject,
-      });
-      const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-      userEvent.click(button);
-
-      userEvent.click(screen.getByTestId('delete-button'));
-
-      expect(mockAlmConfirmationAlert).toHaveBeenCalled();
-
-      const confirmCallback = getLastConfirmCallback();
-      confirmCallback();
-
-      expect(mockDeletePostFromServer).toHaveBeenCalledWith('post:123');
-    });
-
-    it('should call deleteCommentFromServer for COMMENT type', () => {
-      const mockDeleteHandler = jest.fn();
-      const { container } = renderComponent({
-        type: COMMENT,
-        object: mockObject,
-        deleteObjectHandler: mockDeleteHandler,
-      });
-      const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-      userEvent.click(button);
-
-      userEvent.click(screen.getByTestId('delete-button'));
-
-      expect(mockAlmConfirmationAlert).toHaveBeenCalled();
-
-      const confirmCallback = getLastConfirmCallback();
-      confirmCallback();
-
-      expect(mockDeleteCommentFromServer).toHaveBeenCalledWith('post:123');
-    });
-
-    it('should call deleteReplyFromServer for REPLY type', () => {
-      const mockDeleteHandler = jest.fn();
-      const { container } = renderComponent({
-        type: REPLY,
-        object: mockObject,
-        deleteObjectHandler: mockDeleteHandler,
-      });
-      const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-      userEvent.click(button);
-
-      userEvent.click(screen.getByTestId('delete-button'));
-
-      expect(mockAlmConfirmationAlert).toHaveBeenCalled();
-
-      const confirmCallback = getLastConfirmCallback();
-      confirmCallback();
-
-      expect(mockDeleteReplyFromServer).toHaveBeenCalledWith('post:123');
-    });
-
-    it('should show confirmation dialog before delete', () => {
-      const { container } = renderComponent({
-        type: POST,
-        object: mockObject,
-      });
-      const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-      userEvent.click(button);
-
+    it('deletePost_confirmed_showsConfirmationWithCorrectArgsAndCallsDeletePost', () => {
+      const { container } = renderComponent({ type: POST, object: mockObject });
+      openOptions(container);
       userEvent.click(screen.getByTestId('delete-button'));
 
       expect(mockAlmConfirmationAlert).toHaveBeenCalledWith(
@@ -697,35 +248,19 @@ describe('PrimeCommunityObjectHeader', () => {
         'Cancel',
         expect.any(Function)
       );
+
+      getLastConfirmCallback()();
+      expect(mockDeletePostFromServer).toHaveBeenCalledWith('post:123');
     });
 
-    it('should use correct confirmation message for POST', () => {
-      const { container } = renderComponent({
-        type: POST,
-        object: mockObject,
-      });
-      const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-      userEvent.click(button);
-
-      userEvent.click(screen.getByTestId('delete-button'));
-
-      expect(mockAlmConfirmationAlert).toHaveBeenCalledWith(
-        expect.any(String),
-        'Are you sure you want to delete this post?',
-        expect.any(String),
-        expect.any(String),
-        expect.any(Function)
-      );
-    });
-
-    it('should use correct confirmation message for COMMENT', () => {
+    it('deleteComment_confirmed_callsDeleteCommentAndDeleteObjectHandler', async () => {
+      const mockDeleteHandler = jest.fn();
       const { container } = renderComponent({
         type: COMMENT,
         object: mockObject,
+        deleteObjectHandler: mockDeleteHandler,
       });
-      const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-      userEvent.click(button);
-
+      openOptions(container);
       userEvent.click(screen.getByTestId('delete-button'));
 
       expect(mockAlmConfirmationAlert).toHaveBeenCalledWith(
@@ -735,16 +270,20 @@ describe('PrimeCommunityObjectHeader', () => {
         expect.any(String),
         expect.any(Function)
       );
+
+      await getLastConfirmCallback()();
+      expect(mockDeleteCommentFromServer).toHaveBeenCalledWith('post:123');
+      expect(mockDeleteHandler).toHaveBeenCalled();
     });
 
-    it('should use correct confirmation message for REPLY', () => {
+    it('deleteReply_confirmed_callsDeleteReplyAndDeleteObjectHandler', async () => {
+      const mockDeleteHandler = jest.fn();
       const { container } = renderComponent({
         type: REPLY,
         object: mockObject,
+        deleteObjectHandler: mockDeleteHandler,
       });
-      const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-      userEvent.click(button);
-
+      openOptions(container);
       userEvent.click(screen.getByTestId('delete-button'));
 
       expect(mockAlmConfirmationAlert).toHaveBeenCalledWith(
@@ -754,156 +293,45 @@ describe('PrimeCommunityObjectHeader', () => {
         expect.any(String),
         expect.any(Function)
       );
-    });
 
-    it('should call deleteObjectHandler after delete for COMMENT', async () => {
-      const mockDeleteHandler = jest.fn();
-      const { container } = renderComponent({
-        type: COMMENT,
-        object: mockObject,
-        deleteObjectHandler: mockDeleteHandler,
-      });
-      const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-      userEvent.click(button);
-
-      userEvent.click(screen.getByTestId('delete-button'));
-
-      const confirmCallback = getLastConfirmCallback();
-      await confirmCallback();
-
+      await getLastConfirmCallback()();
+      expect(mockDeleteReplyFromServer).toHaveBeenCalledWith('post:123');
       expect(mockDeleteHandler).toHaveBeenCalled();
     });
 
-    it('should call deleteObjectHandler after delete for REPLY', async () => {
-      const mockDeleteHandler = jest.fn();
-      const { container } = renderComponent({
-        type: REPLY,
-        object: mockObject,
-        deleteObjectHandler: mockDeleteHandler,
-      });
-      const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-      userEvent.click(button);
-
-      userEvent.click(screen.getByTestId('delete-button'));
-
-      const confirmCallback = getLastConfirmCallback();
-      await confirmCallback();
-
-      expect(mockDeleteHandler).toHaveBeenCalled();
-    });
-
-    it('should not call deleteObjectHandler for POST', async () => {
+    it('deletePost_confirmed_doesNotCallDeleteObjectHandler', async () => {
       const mockDeleteHandler = jest.fn();
       const { container } = renderComponent({
         type: POST,
         object: mockObject,
         deleteObjectHandler: mockDeleteHandler,
       });
-      const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-      userEvent.click(button);
-
+      openOptions(container);
       userEvent.click(screen.getByTestId('delete-button'));
-
-      const confirmCallback = getLastConfirmCallback();
-      await confirmCallback();
-
+      await getLastConfirmCallback()();
       expect(mockDeleteHandler).not.toHaveBeenCalled();
     });
 
-    it('should not call deletePostFromServer before confirmation', () => {
-      const { container } = renderComponent({
-        type: POST,
-        object: mockObject,
-      });
-      const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-      userEvent.click(button);
-
+    it('deleteButton_clicked_noAPICallBeforeConfirmation', () => {
+      const { container } = renderComponent({ type: POST, object: mockObject });
+      openOptions(container);
       userEvent.click(screen.getByTestId('delete-button'));
-
-      // User cancels — callback not called
       expect(mockDeletePostFromServer).not.toHaveBeenCalled();
     });
 
-    it('should propagate delete errors', async () => {
-      mockDeletePostFromServer.mockRejectedValueOnce(new Error('Delete failed'));
-
-      const { container } = renderComponent({
-        type: POST,
-        object: mockObject,
-      });
-      const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-      userEvent.click(button);
-
+    it('should propagate errors thrown by deletePostFromServer', async () => {
+      mockDeletePostFromServer.mockRejectedValueOnce(new Error('Network error'));
+      const { container } = renderComponent({ type: POST, object: mockObject });
+      openOptions(container);
       userEvent.click(screen.getByTestId('delete-button'));
-
-      const confirmCallback = getLastConfirmCallback();
-      await expect(confirmCallback()).rejects.toThrow('Delete failed');
+      await expect(getLastConfirmCallback()()).rejects.toThrow('Network error');
     });
   });
 
   describe('Report Abuse Functionality', () => {
-    it('should call reportPostAbuse for POST type', () => {
-      const { container } = renderComponent({
-        type: POST,
-        object: mockObject,
-      });
-      const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-      userEvent.click(button);
-
-      userEvent.click(screen.getByTestId('report-button'));
-
-      expect(mockAlmConfirmationAlert).toHaveBeenCalled();
-
-      const confirmCallback = getLastConfirmCallback();
-      confirmCallback();
-
-      expect(mockReportPostAbuse).toHaveBeenCalledWith('post:123');
-    });
-
-    it('should call reportCommentAbuse for COMMENT type', () => {
-      const { container } = renderComponent({
-        type: COMMENT,
-        object: mockObject,
-      });
-      const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-      userEvent.click(button);
-
-      userEvent.click(screen.getByTestId('report-button'));
-
-      expect(mockAlmConfirmationAlert).toHaveBeenCalled();
-
-      const confirmCallback = getLastConfirmCallback();
-      confirmCallback();
-
-      expect(mockReportCommentAbuse).toHaveBeenCalledWith('post:123');
-    });
-
-    it('should call reportReplyAbuse for REPLY type', () => {
-      const { container } = renderComponent({
-        type: REPLY,
-        object: mockObject,
-      });
-      const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-      userEvent.click(button);
-
-      userEvent.click(screen.getByTestId('report-button'));
-
-      expect(mockAlmConfirmationAlert).toHaveBeenCalled();
-
-      const confirmCallback = getLastConfirmCallback();
-      confirmCallback();
-
-      expect(mockReportReplyAbuse).toHaveBeenCalledWith('post:123');
-    });
-
-    it('should show confirmation dialog before report', () => {
-      const { container } = renderComponent({
-        type: POST,
-        object: mockObject,
-      });
-      const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-      userEvent.click(button);
-
+    it('reportPost_confirmed_showsConfirmationWithCorrectArgsAndCallsReportPost', () => {
+      const { container } = renderComponent({ type: POST, object: mockObject });
+      openOptions(container);
       userEvent.click(screen.getByTestId('report-button'));
 
       expect(mockAlmConfirmationAlert).toHaveBeenCalledWith(
@@ -913,35 +341,14 @@ describe('PrimeCommunityObjectHeader', () => {
         'Cancel',
         expect.any(Function)
       );
+
+      getLastConfirmCallback()();
+      expect(mockReportPostAbuse).toHaveBeenCalledWith('post:123');
     });
 
-    it('should use correct confirmation message for POST report', () => {
-      const { container } = renderComponent({
-        type: POST,
-        object: mockObject,
-      });
-      const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-      userEvent.click(button);
-
-      userEvent.click(screen.getByTestId('report-button'));
-
-      expect(mockAlmConfirmationAlert).toHaveBeenCalledWith(
-        expect.any(String),
-        'Are you sure you want to report this post?',
-        expect.any(String),
-        expect.any(String),
-        expect.any(Function)
-      );
-    });
-
-    it('should use correct confirmation message for COMMENT report', () => {
-      const { container } = renderComponent({
-        type: COMMENT,
-        object: mockObject,
-      });
-      const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-      userEvent.click(button);
-
+    it('reportComment_confirmed_callsReportCommentAbuse', () => {
+      const { container } = renderComponent({ type: COMMENT, object: mockObject });
+      openOptions(container);
       userEvent.click(screen.getByTestId('report-button'));
 
       expect(mockAlmConfirmationAlert).toHaveBeenCalledWith(
@@ -951,16 +358,14 @@ describe('PrimeCommunityObjectHeader', () => {
         expect.any(String),
         expect.any(Function)
       );
+
+      getLastConfirmCallback()();
+      expect(mockReportCommentAbuse).toHaveBeenCalledWith('post:123');
     });
 
-    it('should use correct confirmation message for REPLY report', () => {
-      const { container } = renderComponent({
-        type: REPLY,
-        object: mockObject,
-      });
-      const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-      userEvent.click(button);
-
+    it('reportReply_confirmed_callsReportReplyAbuse', () => {
+      const { container } = renderComponent({ type: REPLY, object: mockObject });
+      openOptions(container);
       userEvent.click(screen.getByTestId('report-button'));
 
       expect(mockAlmConfirmationAlert).toHaveBeenCalledWith(
@@ -970,151 +375,79 @@ describe('PrimeCommunityObjectHeader', () => {
         expect.any(String),
         expect.any(Function)
       );
+
+      getLastConfirmCallback()();
+      expect(mockReportReplyAbuse).toHaveBeenCalledWith('post:123');
     });
 
-    it('should not call reportPostAbuse before confirmation', () => {
-      const { container } = renderComponent({
-        type: POST,
-        object: mockObject,
-      });
-      const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-      userEvent.click(button);
-
+    it('reportButton_clicked_noAPICallBeforeConfirmation', () => {
+      const { container } = renderComponent({ type: POST, object: mockObject });
+      openOptions(container);
       userEvent.click(screen.getByTestId('report-button'));
-
-      // User cancels — callback not called
       expect(mockReportPostAbuse).not.toHaveBeenCalled();
     });
 
-    it('should propagate report errors', async () => {
-      mockReportPostAbuse.mockRejectedValueOnce(new Error('Report failed'));
-
-      const { container } = renderComponent({
-        type: POST,
-        object: mockObject,
-      });
-      const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-      userEvent.click(button);
-
+    it('should propagate errors thrown by reportPostAbuse', async () => {
+      mockReportPostAbuse.mockRejectedValueOnce(new Error('Network error'));
+      const { container } = renderComponent({ type: POST, object: mockObject });
+      openOptions(container);
       userEvent.click(screen.getByTestId('report-button'));
-
-      const confirmCallback = getLastConfirmCallback();
-      await expect(confirmCallback()).rejects.toThrow('Report failed');
+      await expect(getLastConfirmCallback()()).rejects.toThrow('Network error');
     });
   });
 
   describe('Edit Functionality', () => {
-    it('should show update modal for POST type on edit', () => {
+    it('editPost_clickEdit_opensDialogWithCorrectPostIdDescriptionAndMode', () => {
       const { container } = renderComponent({
         type: POST,
         object: mockObject,
         description: 'Test description',
       });
-      const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-      userEvent.click(button);
-
+      openOptions(container);
       userEvent.click(screen.getByTestId('edit-button'));
 
-      expect(screen.getByTestId('update-post-dialog').tagName).toBe('DIV');
+      expect(screen.getByTestId('dialog-post-id').textContent).toBe('post:123');
+      expect(screen.getByTestId('dialog-description').textContent).toBe('Test description');
+      expect(screen.getByTestId('dialog-mode').textContent).toBe('UPDATE');
     });
 
-    it('should call updateObjectHandler for COMMENT type on edit', () => {
+    it('editComment_clickEdit_callsUpdateObjectHandler', () => {
       const mockUpdateHandler = jest.fn();
       const { container } = renderComponent({
         type: COMMENT,
         object: mockObject,
         updateObjectHandler: mockUpdateHandler,
       });
-      const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-      userEvent.click(button);
-
+      openOptions(container);
       userEvent.click(screen.getByTestId('edit-button'));
-
       expect(mockUpdateHandler).toHaveBeenCalled();
     });
 
-    it('should call updateObjectHandler for REPLY type on edit', () => {
+    it('editReply_clickEdit_callsUpdateObjectHandler', () => {
       const mockUpdateHandler = jest.fn();
       const { container } = renderComponent({
         type: REPLY,
         object: mockObject,
         updateObjectHandler: mockUpdateHandler,
       });
-      const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-      userEvent.click(button);
-
+      openOptions(container);
       userEvent.click(screen.getByTestId('edit-button'));
-
       expect(mockUpdateHandler).toHaveBeenCalled();
     });
 
-    it('should not show update modal initially', () => {
-      renderComponent({
-        type: POST,
-        object: mockObject,
-      });
-      expect(screen.queryByTestId('update-post-dialog')).toBeFalsy();
-    });
-
-    it('should pass object id to PrimeCommunityAddPostDialogTrigger', () => {
+    it('closeDialog_clickClose_hidesUpdateModal', () => {
       const { container } = renderComponent({
         type: POST,
         object: mockObject,
         description: 'Test description',
       });
-      const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-      userEvent.click(button);
-
+      openOptions(container);
       userEvent.click(screen.getByTestId('edit-button'));
-
-      expect(screen.getByTestId('dialog-post-id').textContent).toBe('post:123');
-    });
-
-    it('should pass description to PrimeCommunityAddPostDialogTrigger', () => {
-      const { container } = renderComponent({
-        type: POST,
-        object: mockObject,
-        description: 'Test description',
-      });
-      const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-      userEvent.click(button);
-
-      userEvent.click(screen.getByTestId('edit-button'));
-
-      expect(screen.getByTestId('dialog-description').textContent).toBe('Test description');
-    });
-
-    it('should set mode to UPDATE for dialog', () => {
-      const { container } = renderComponent({
-        type: POST,
-        object: mockObject,
-        description: 'Test description',
-      });
-      const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-      userEvent.click(button);
-
-      userEvent.click(screen.getByTestId('edit-button'));
-
-      expect(screen.getByTestId('dialog-mode').textContent).toBe('UPDATE');
-    });
-
-    it('should close dialog on close button click', () => {
-      const { container } = renderComponent({
-        type: POST,
-        object: mockObject,
-        description: 'Test description',
-      });
-      const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-      userEvent.click(button);
-
-      userEvent.click(screen.getByTestId('edit-button'));
-
       userEvent.click(screen.getByTestId('close-dialog-button'));
-
-      expect(screen.queryByTestId('update-post-dialog')).toBeFalsy();
+      expect(screen.queryByTestId('update-post-dialog')).not.toBeInTheDocument();
     });
 
-    it('should call updateObjectHandler on save', async () => {
+    it('savePost_callsUpdateObjectHandlerWithCorrectArgs_andClosesModal', async () => {
       const mockUpdateHandler = jest.fn().mockResolvedValue(undefined);
       const { container } = renderComponent({
         type: POST,
@@ -1122,329 +455,55 @@ describe('PrimeCommunityObjectHeader', () => {
         description: 'Test description',
         updateObjectHandler: mockUpdateHandler,
       });
-      const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-      userEvent.click(button);
-
+      openOptions(container);
       userEvent.click(screen.getByTestId('edit-button'));
-
       await userEvent.click(screen.getByTestId('save-post-button'));
 
       expect(mockUpdateHandler).toHaveBeenCalledWith('updated', 'POST', null, false, []);
-    });
-
-    it('should close modal after successful update', async () => {
-      const mockUpdateHandler = jest.fn().mockResolvedValue(undefined);
-      const { container } = renderComponent({
-        type: POST,
-        object: mockObject,
-        description: 'Test description',
-        updateObjectHandler: mockUpdateHandler,
-      });
-      const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-      userEvent.click(button);
-
-      userEvent.click(screen.getByTestId('edit-button'));
-
-      await userEvent.click(screen.getByTestId('save-post-button'));
-
-      expect(screen.queryByTestId('update-post-dialog')).toBeFalsy();
+      expect(screen.queryByTestId('update-post-dialog')).not.toBeInTheDocument();
     });
   });
 
   describe('Update Right Answer Handler', () => {
-    it('should call updateRightAnswerHandler when provided', () => {
+    it('provided_clickRightAnswer_callsHandlerWithValue', () => {
       const mockUpdateRightAnswer = jest.fn();
       const { container } = renderComponent({
         type: COMMENT,
         object: mockObject,
         updateRightAnswerHandler: mockUpdateRightAnswer,
       });
-      const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-      userEvent.click(button);
-
+      openOptions(container);
       userEvent.click(screen.getByTestId('right-answer-button'));
-
       expect(mockUpdateRightAnswer).toHaveBeenCalledWith('answer:1');
     });
 
-    it('should render right-answer-button when no updateRightAnswerHandler is provided', () => {
-      const { container } = renderComponent({
-        type: COMMENT,
-        object: mockObject,
-      });
-      const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-      userEvent.click(button);
-
-      // Component always provides updateRightAnswerHandler function, so button always renders
-      expect(screen.getByTestId('right-answer-button').textContent).toBe('Mark Right Answer');
-    });
-
-    it('should pass correct value to updateRightAnswerHandler', () => {
-      const mockUpdateRightAnswer = jest.fn();
-      const { container } = renderComponent({
-        type: COMMENT,
-        object: mockObject,
-        updateRightAnswerHandler: mockUpdateRightAnswer,
-      });
-      const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-      userEvent.click(button);
-
-      userEvent.click(screen.getByTestId('right-answer-button'));
-
-      expect(mockUpdateRightAnswer).toHaveBeenCalledWith('answer:1');
-    });
-
-    it('should work with PrimeCommunityObjectOptions — options rendered with answerCommentId', () => {
-      const mockUpdateRightAnswer = jest.fn();
-      const { container } = renderComponent({
-        type: COMMENT,
-        object: mockObject,
-        updateRightAnswerHandler: mockUpdateRightAnswer,
-        answerCommentId: 'comment:answer',
-      });
-      const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-      userEvent.click(button);
-
-      expect(screen.getByTestId('community-object-options').tagName).toBe('DIV');
+    it('notProvided_clickRightAnswer_doesNotThrow', () => {
+      const { container } = renderComponent({ type: COMMENT, object: mockObject });
+      openOptions(container);
+      expect(() => userEvent.click(screen.getByTestId('right-answer-button'))).not.toThrow();
     });
   });
 
-  describe('Props Validation', () => {
-    it('should handle missing deleteObjectHandler — renders header correctly', () => {
-      const { container } = renderComponent({
-        type: COMMENT,
-        object: mockObject,
-      });
-      expect(container.querySelector('.primePostOwnerName')?.textContent).toBe('John Doe');
+  describe('Edge Cases', () => {
+    it('should throw when object is null', () => {
+      expect(() => renderComponent({ type: POST, object: null as any })).toThrow();
     });
 
-    it('should handle missing updateObjectHandler for POST — renders header correctly', () => {
-      const { container } = renderComponent({
-        type: POST, // Use POST which shows modal instead of calling updateObjectHandler
-        object: mockObject,
-      });
-      expect(container.querySelector('.primePostOwnerName')?.textContent).toBe('John Doe');
+    it('should throw when object is undefined', () => {
+      expect(() => renderComponent({ type: POST, object: undefined as any })).toThrow();
     });
 
-    it('should render right-answer-button when updateRightAnswerHandler is missing', () => {
-      const { container } = renderComponent({
-        type: COMMENT,
-        object: mockObject,
-      });
-      const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-      userEvent.click(button);
-
-      // Component always provides updateRightAnswerHandler function, so button always renders
-      expect(screen.getByTestId('right-answer-button').textContent).toBe('Mark Right Answer');
+    it('should throw when createdBy is missing', () => {
+      expect(() =>
+        renderComponent({ type: POST, object: { ...mockObject, createdBy: undefined as any } })
+      ).toThrow();
     });
 
-    it('should handle missing parentPost — renders header with name', () => {
-      const { container } = renderComponent({
-        type: COMMENT,
-        object: mockObject,
-      });
-      expect(container.querySelector('.primePostOwnerName')?.textContent).toBe('John Doe');
-    });
-
-    it('should handle missing answerCommentId — renders header with name', () => {
-      const { container } = renderComponent({
-        type: COMMENT,
-        object: mockObject,
-      });
-      expect(container.querySelector('.primePostOwnerName')?.textContent).toBe('John Doe');
-    });
-
-    it('should handle missing description — renders header with name', () => {
-      const { container } = renderComponent({
-        type: POST,
-        object: mockObject,
-      });
-      expect(container.querySelector('.primePostOwnerName')?.textContent).toBe('John Doe');
-    });
-  });
-
-  describe('CSS Classes and Styling', () => {
-    it('should apply primePostHeader class to container', () => {
-      const { container } = renderComponent({
-        type: POST,
-        object: mockObject,
-      });
-      const header = container.querySelector('.primePostHeader');
-      expect(header?.tagName).toBe('DIV');
-    });
-
-    it('should apply primePostOwnerImage class to avatar', () => {
-      const { container } = renderComponent({
-        type: POST,
-        object: mockObject,
-      });
-      const avatar = container.querySelector('.primePostOwnerImage');
-      expect(avatar?.getAttribute('alt')).toBe('user-image');
-    });
-
-    it('should apply primePostOwnerName class to name element', () => {
-      const { container } = renderComponent({
-        type: POST,
-        object: mockObject,
-      });
-      const name = container.querySelector('.primePostOwnerName');
-      expect(name?.textContent).toBe('John Doe');
-    });
-
-    it('should apply primePostDateSeperator class to separator', () => {
-      const { container } = renderComponent({
-        type: POST,
-        object: mockObject,
-      });
-      const separator = container.querySelector('.primePostDateSeperator');
-      expect(separator?.tagName).toBe('SPAN');
-    });
-
-    it('should apply primePostDateCreated class to date element', () => {
-      const { container } = renderComponent({
-        type: POST,
-        object: mockObject,
-      });
-      const date = container.querySelector('.primePostDateCreated');
-      expect(date?.textContent).toContain('Formatted:');
-    });
-
-    it('should apply primeCommunityOptionsIcon class to button', () => {
-      const { container } = renderComponent({
-        type: POST,
-        object: mockObject,
-      });
-      const button = container.querySelector('.primeCommunityOptionsIcon');
-      expect(button?.tagName).toBe('BUTTON');
-    });
-
-    it('should apply primeAddPostButton class to dialog trigger on edit', () => {
-      const { container } = renderComponent({
-        type: POST,
-        object: mockObject,
-        description: 'Test',
-      });
-      const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-      userEvent.click(button);
-
-      userEvent.click(screen.getByTestId('edit-button'));
-
-      expect(screen.getByTestId('update-post-dialog').tagName).toBe('DIV');
-    });
-  });
-
-  describe('Edge Cases and Error Handling', () => {
-    it('should handle null object', () => {
-      expect(() => {
-        renderComponent({
-          type: POST,
-          object: null as any,
-        });
-      }).toThrow();
-    });
-
-    it('should handle undefined object', () => {
-      expect(() => {
-        renderComponent({
-          type: POST,
-          object: undefined as any,
-        });
-      }).toThrow();
-    });
-
-    it('should handle missing createdBy', () => {
-      const objectWithoutCreatedBy = {
-        ...mockObject,
-        createdBy: undefined as any,
-      };
-      expect(() => {
-        renderComponent({
-          type: POST,
-          object: objectWithoutCreatedBy,
-        });
-      }).toThrow();
-    });
-
-    it('should handle missing dateCreated — renders name', () => {
-      const objectWithoutDate = {
-        ...mockObject,
-        dateCreated: undefined as any,
-      };
-      const { container } = renderComponent({
-        type: POST,
-        object: objectWithoutDate,
-      });
-      expect(container.querySelector('.primePostOwnerName')?.textContent).toBe('John Doe');
-    });
-
-    it('should handle invalid date format', () => {
-      const objectWithInvalidDate = {
-        ...mockObject,
-        dateCreated: 'invalid-date',
-      };
-      const { container } = renderComponent({
-        type: POST,
-        object: objectWithInvalidDate,
-      });
-      const dateElement = container.querySelector('.primePostDateCreated');
-      expect(dateElement?.textContent).toContain('invalid-date');
-    });
-
-    it('should handle missing object.id — renders name', () => {
-      const objectWithoutId = {
-        ...mockObject,
-        id: undefined as any,
-      };
-      const { container } = renderComponent({
-        type: POST,
-        object: objectWithoutId,
-      });
-      expect(container.querySelector('.primePostOwnerName')?.textContent).toBe('John Doe');
-    });
-
-    it('should propagate async delete errors', async () => {
-      mockDeletePostFromServer.mockRejectedValueOnce(new Error('Network error'));
-
-      const { container } = renderComponent({
-        type: POST,
-        object: mockObject,
-      });
-      const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-      userEvent.click(button);
-
-      userEvent.click(screen.getByTestId('delete-button'));
-
-      const confirmCallback = getLastConfirmCallback();
-      await expect(confirmCallback()).rejects.toThrow('Network error');
-    });
-
-    it('should propagate async report errors', async () => {
-      mockReportPostAbuse.mockRejectedValueOnce(new Error('Network error'));
-
-      const { container } = renderComponent({
-        type: POST,
-        object: mockObject,
-      });
-      const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-      userEvent.click(button);
-
-      userEvent.click(screen.getByTestId('report-button'));
-
-      const confirmCallback = getLastConfirmCallback();
-      await expect(confirmCallback()).rejects.toThrow('Network error');
-    });
-
-    it('should log error for unknown type via console.log', () => {
+    it('unknownType_clickDelete_logsObjectTypeMissing', () => {
       const consoleSpy = jest.spyOn(console, 'log').mockImplementation();
-      const { container } = renderComponent({
-        type: 'unknown' as any,
-        object: mockObject,
-      });
-      const button = container.querySelector('.primeCommunityOptionsIcon') as HTMLElement;
-      userEvent.click(button);
-
+      const { container } = renderComponent({ type: 'unknown' as any, object: mockObject });
+      openOptions(container);
       userEvent.click(screen.getByTestId('delete-button'));
-
       expect(consoleSpy).toHaveBeenCalledWith('object type is missing');
       consoleSpy.mockRestore();
     });

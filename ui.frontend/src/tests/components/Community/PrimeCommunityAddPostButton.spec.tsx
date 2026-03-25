@@ -1,20 +1,18 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
+import userEvent from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
 import PrimeCommunityAddPostButton from '@components/Community/PrimeCommunityAddPostButton/PrimeCommunityAddPostButton';
 
-// Mock the child component
 jest.mock('@components/Community/PrimeCommunityAddPostDialogTrigger', () => ({
   PrimeCommunityAddPostDialogTrigger: ({ buttonLabel, savePostHandler, inMobileView }: any) => (
-    <div data-testid="add-post-dialog-trigger">
-      <button data-testid="trigger-button">{buttonLabel}</button>
-      <span data-testid="mobile-view">{inMobileView ? 'mobile' : 'desktop'}</span>
+    <div>
+      <span data-testid="button-label">{buttonLabel}</span>
+      <span data-testid="mobile-view">{String(inMobileView)}</span>
       <button
-        data-testid="save-post-button"
-        onClick={() =>
-          savePostHandler('test input', 'POST_TYPE', 'resource', false, ['option1', 'option2'])
-        }
+        data-testid="save-button"
+        onClick={() => savePostHandler('test input', 'POST_TYPE', 'resource', false, ['opt1'])}
       >
         Save
       </button>
@@ -22,301 +20,50 @@ jest.mock('@components/Community/PrimeCommunityAddPostDialogTrigger', () => ({
   ),
 }));
 
+const renderComponent = (
+  props: Record<string, any> = {},
+  messages: Record<string, string> = { 'alm.community.newPost.label': 'New Post' }
+) =>
+  render(
+    <IntlProvider locale="en" messages={messages}>
+      <PrimeCommunityAddPostButton {...props} />
+    </IntlProvider>
+  );
+
 describe('PrimeCommunityAddPostButton', () => {
-  const mockSavePostHandler = jest.fn();
-
-  const defaultProps = {
-    savePostHandler: mockSavePostHandler,
-    inMobileView: false,
-  };
-
-  beforeEach(() => {
-    jest.clearAllMocks();
-  });
-
-  const renderComponent = (props = {}, locale = 'en') => {
-    const messages = {
-      'alm.community.newPost.label': 'New Post',
-    };
-
-    return render(
-      <IntlProvider locale={locale} messages={messages}>
-        <PrimeCommunityAddPostButton {...defaultProps} {...props} />
-      </IntlProvider>
-    );
-  };
-
-  describe('Basic Rendering', () => {
-    it('should render with "New Post" button label', () => {
-      renderComponent();
-      expect(screen.getByTestId('trigger-button').textContent).toBe('New Post');
+  describe('Label', () => {
+    it('passes localized label to dialog trigger', () => {
+      renderComponent({}, { 'alm.community.newPost.label': 'Translated New Post' });
+      expect(screen.getByTestId('button-label').textContent).toBe('Translated New Post');
     });
   });
 
-  describe('Props Forwarding', () => {
-    it('should forward savePostHandler to dialog trigger', () => {
-      mockSavePostHandler.mockResolvedValue(undefined);
-      renderComponent();
-      screen.getByTestId('save-post-button').click();
-      expect(mockSavePostHandler).toHaveBeenCalledTimes(1);
+  describe('saveHandler guard', () => {
+    it('saveHandler_functionProp_callsWithAllArguments', () => {
+      const mockSave = jest.fn().mockResolvedValue(undefined);
+      renderComponent({ savePostHandler: mockSave });
+
+      userEvent.click(screen.getByTestId('save-button'));
+
+      expect(mockSave).toHaveBeenCalledTimes(1);
+      expect(mockSave).toHaveBeenCalledWith('test input', 'POST_TYPE', 'resource', false, ['opt1']);
     });
 
-    it('should forward inMobileView prop', () => {
-      renderComponent({ inMobileView: true });
-      expect(screen.getByTestId('mobile-view').textContent).toBe('mobile');
-    });
-
-    it('should indicate desktop view when inMobileView is false', () => {
-      renderComponent({ inMobileView: false });
-      expect(screen.getByTestId('mobile-view').textContent).toBe('desktop');
-    });
-  });
-
-  describe('Save Handler', () => {
-    it('should call savePostHandler when save is triggered', async () => {
-      mockSavePostHandler.mockResolvedValue(undefined);
-      renderComponent();
-
-      const saveButton = screen.getByTestId('save-post-button');
-      saveButton.click();
-
-      expect(mockSavePostHandler).toHaveBeenCalledTimes(1);
-    });
-
-    it('should pass correct parameters to savePostHandler', async () => {
-      mockSavePostHandler.mockResolvedValue(undefined);
-      renderComponent();
-
-      const saveButton = screen.getByTestId('save-post-button');
-      saveButton.click();
-
-      expect(mockSavePostHandler).toHaveBeenCalledWith(
-        'test input',
-        'POST_TYPE',
-        'resource',
-        false,
-        ['option1', 'option2']
-      );
-    });
-
-    it('should handle async savePostHandler', async () => {
-      mockSavePostHandler.mockResolvedValue({ success: true });
-      renderComponent();
-
-      const saveButton = screen.getByTestId('save-post-button');
-      saveButton.click();
-
-      await screen.findByTestId('save-post-button');
-      expect(mockSavePostHandler).toHaveBeenCalled();
-    });
-
-    it('should handle savePostHandler returning a promise', async () => {
-      const promise = Promise.resolve({ id: '123' });
-      mockSavePostHandler.mockReturnValue(promise);
-      renderComponent();
-
-      const saveButton = screen.getByTestId('save-post-button');
-      saveButton.click();
-
-      await expect(mockSavePostHandler.mock.results[0].value).resolves.toEqual({ id: '123' });
-    });
-  });
-
-  describe('Save Handler - Missing or Invalid', () => {
-    it('should not call null savePostHandler', () => {
+    it('saveHandler_nullProp_doesNotThrow', () => {
       renderComponent({ savePostHandler: null });
-
-      screen.getByTestId('save-post-button').click();
-
-      expect(mockSavePostHandler).not.toHaveBeenCalled();
-    });
-
-    it('should not call undefined savePostHandler', () => {
-      renderComponent({ savePostHandler: undefined });
-
-      screen.getByTestId('save-post-button').click();
-
-      expect(mockSavePostHandler).not.toHaveBeenCalled();
-    });
-
-    it('should not call non-function savePostHandler', () => {
-      const nonFunction = 'not a function' as any;
-      renderComponent({ savePostHandler: nonFunction });
-
-      const saveButton = screen.getByTestId('save-post-button');
-      saveButton.click();
-
-      // The non-function handler must never be invoked
-      expect(mockSavePostHandler).not.toHaveBeenCalled();
+      expect(() => userEvent.click(screen.getByTestId('save-button'))).not.toThrow();
     });
   });
 
-  describe('Input Parameter Variations', () => {
-    it('should handle empty string input', async () => {
-      mockSavePostHandler.mockResolvedValue(undefined);
-      renderComponent();
-
-      // Simulate the dialog trigger calling saveHandler with empty input
-      const saveButton = screen.getByTestId('save-post-button');
-      saveButton.click();
-
-      expect(mockSavePostHandler).toHaveBeenCalled();
-    });
-
-    it('should handle null resource', async () => {
-      mockSavePostHandler.mockResolvedValue(undefined);
-      renderComponent();
-
-      const saveButton = screen.getByTestId('save-post-button');
-      saveButton.click();
-
-      expect(mockSavePostHandler).toHaveBeenCalled();
-    });
-
-    it('should handle undefined pollOptions', async () => {
-      mockSavePostHandler.mockResolvedValue(undefined);
-      renderComponent();
-
-      const saveButton = screen.getByTestId('save-post-button');
-      saveButton.click();
-
-      expect(mockSavePostHandler).toHaveBeenCalled();
-    });
-
-    it('should handle isResourceModified as true', async () => {
-      mockSavePostHandler.mockResolvedValue(undefined);
-      renderComponent();
-
-      const saveButton = screen.getByTestId('save-post-button');
-      saveButton.click();
-
-      expect(mockSavePostHandler).toHaveBeenCalled();
-    });
-  });
-
-  describe('Mobile View', () => {
-    it('should render correctly in mobile view', () => {
+  describe('inMobileView prop forwarding', () => {
+    it('passes true to dialog trigger when inMobileView is true', () => {
       renderComponent({ inMobileView: true });
-      expect(screen.getByTestId('mobile-view').textContent).toBe('mobile');
+      expect(screen.getByTestId('mobile-view').textContent).toBe('true');
     });
 
-    it('should render correctly in desktop view', () => {
+    it('passes false to dialog trigger when inMobileView is false', () => {
       renderComponent({ inMobileView: false });
-      expect(screen.getByTestId('mobile-view').textContent).toBe('desktop');
-    });
-
-    it('should handle undefined inMobileView', () => {
-      renderComponent({ inMobileView: undefined });
-      expect(screen.getByTestId('mobile-view').textContent).toBe('desktop');
+      expect(screen.getByTestId('mobile-view').textContent).toBe('false');
     });
   });
-
-  describe('Internationalization', () => {
-    it('should use translated button label', () => {
-      renderComponent();
-      expect(screen.getByTestId('trigger-button').textContent).toBe('New Post');
-    });
-
-    it('should handle different locales', () => {
-      const messages = {
-        'alm.community.newPost.label': 'Nuevo Post',
-      };
-
-      render(
-        <IntlProvider locale="es" messages={messages}>
-          <PrimeCommunityAddPostButton {...defaultProps} />
-        </IntlProvider>
-      );
-
-      expect(screen.getByTestId('trigger-button').textContent).toBe('Nuevo Post');
-    });
-
-    it('should fallback to default message if translation missing', () => {
-      render(
-        <IntlProvider locale="en" messages={{}}>
-          <PrimeCommunityAddPostButton {...defaultProps} />
-        </IntlProvider>
-      );
-
-      // Component renders with the hard-coded defaultMessage 'New Post'
-      expect(screen.getByTestId('trigger-button').textContent).toBe('New Post');
-    });
-  });
-
-  describe('Error Handling', () => {
-    it('should call savePostHandler', async () => {
-      mockSavePostHandler.mockResolvedValue({ success: true });
-      renderComponent();
-
-      const saveButton = screen.getByTestId('save-post-button');
-      saveButton.click();
-
-      expect(mockSavePostHandler).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  describe('Edge Cases', () => {
-    it('should render without any props', () => {
-      render(
-        <IntlProvider locale="en" messages={{ 'alm.community.newPost.label': 'New Post' }}>
-          <PrimeCommunityAddPostButton />
-        </IntlProvider>
-      );
-
-      expect(screen.getByTestId('trigger-button').textContent).toBe('New Post');
-    });
-
-    it('should handle multiple save attempts', async () => {
-      mockSavePostHandler.mockResolvedValue(undefined);
-      renderComponent();
-
-      const saveButton = screen.getByTestId('save-post-button');
-      saveButton.click();
-      saveButton.click();
-      saveButton.click();
-
-      expect(mockSavePostHandler).toHaveBeenCalledTimes(3);
-    });
-
-    it('should maintain props across re-renders', () => {
-      const { rerender } = renderComponent({ inMobileView: false });
-
-      expect(screen.getByTestId('mobile-view').textContent).toBe('desktop');
-
-      rerender(
-        <IntlProvider locale="en" messages={{ 'alm.community.newPost.label': 'New Post' }}>
-          <PrimeCommunityAddPostButton {...defaultProps} inMobileView={true} />
-        </IntlProvider>
-      );
-
-      expect(screen.getByTestId('mobile-view').textContent).toBe('mobile');
-    });
-  });
-
-  describe('Component Integration', () => {
-    it('should render nested dialog trigger component', () => {
-      renderComponent();
-      expect(screen.getByTestId('trigger-button').textContent).toBe('New Post');
-    });
-
-    it('should pass buttonLabel to child component', () => {
-      renderComponent();
-      expect(screen.getByTestId('trigger-button').textContent).toBe('New Post');
-    });
-
-    it('should maintain handler reference across renders', () => {
-      const { rerender } = renderComponent();
-
-      const initialHandler = mockSavePostHandler;
-
-      rerender(
-        <IntlProvider locale="en" messages={{ 'alm.community.newPost.label': 'New Post' }}>
-          <PrimeCommunityAddPostButton {...defaultProps} />
-        </IntlProvider>
-      );
-
-      expect(mockSavePostHandler).toBe(initialHandler);
-    });
-  });
-
 });

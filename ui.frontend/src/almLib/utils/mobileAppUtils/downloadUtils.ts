@@ -539,10 +539,6 @@ function dedupeStringList(urls: string[]): string[] {
   return urls.filter((item, index) => urls.indexOf(item) === index);
 }
 
-
-//To do - 
-// when alm-learner-mobile-web becomes the default for mobile app
-// make changes on mobile app to recieve per instance lo urls
 function mergeOfflineLinks(links: OfflineLink[], loId: string): OfflineLink {
   const mergedLoLinks: string[] = [];
   const mergedPlayer: string[] = [];

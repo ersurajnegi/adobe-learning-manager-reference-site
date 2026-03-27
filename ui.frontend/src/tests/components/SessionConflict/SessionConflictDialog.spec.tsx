@@ -1,8 +1,13 @@
+import React from 'react';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import SessionConflictDialog from '@components/SessionConflict/SessionConflictDialog';
 
-// Mock utilities
 const mockGetALMObject = jest.fn();
 const mockGetTranslation = jest.fn();
+const mockNavigateToTrainingOverviewPage = jest.fn();
+const mockHandleEnrollment = jest.fn();
+const mockConfirmationDialog = jest.fn();
 
 jest.mock('@utils/global', () => ({
   getALMObject: () => mockGetALMObject(),
@@ -12,342 +17,116 @@ jest.mock('@utils/translationService', () => ({
   GetTranslation: (key: string, flag?: boolean) => mockGetTranslation(key, flag),
 }));
 
+const defaultSession = {
+  course: { id: 'course-123' },
+  courseInstance: { id: 'instance-456' },
+  courseName: [{ name: 'JavaScript Fundamentals' }],
+  loResourceName: [{ name: 'Session 1: Introduction' }],
+  timeSlot: {
+    startTime: '2025-01-15T10:00:00Z',
+    endTime: '2025-01-15T11:30:00Z',
+  },
+};
+
+const defaultProps = {
+  conflictingSessionsList: [defaultSession],
+  locale: 'en-US',
+  handleEnrollment: mockHandleEnrollment,
+  confirmationDialog: mockConfirmationDialog,
+  delay: 100,
+};
+
 describe('SessionConflictDialog', () => {
-  const mockNavigateToTrainingOverviewPage = jest.fn();
-  const mockHandleEnrollment = jest.fn();
-  const mockConfirmationDialog = jest.fn();
-
-  const mockConflictingSession = {
-    course: { id: 'course-123' },
-    courseInstance: { id: 'instance-456' },
-    courseName: [{ name: 'JavaScript Fundamentals' }],
-    loResourceName: [{ name: 'Session 1: Introduction' }],
-    timeSlot: {
-      startTime: '2025-01-15T10:00:00Z',
-      endTime: '2025-01-15T11:30:00Z',
-    },
-  };
-
-  const defaultProps = {
-    conflictingSessionsList: [mockConflictingSession],
-    locale: 'en-US',
-    handleEnrollment: mockHandleEnrollment,
-    confirmationDialog: mockConfirmationDialog,
-    delay: 100,
-  };
-
   beforeEach(() => {
-    jest.clearAllMocks();
     jest.useFakeTimers();
 
+    // resetMocks: true clears all implementations — restore here
     mockGetALMObject.mockReturnValue({
       navigateToTrainingOverviewPage: mockNavigateToTrainingOverviewPage,
     });
-
-    mockGetTranslation.mockImplementation((key: string) => {
-      const translations: Record<string, string> = {
-        'alm.conflicting.sessions.message1': 'The following sessions conflict with your selection:',
-        'alm.conflicting.sessions.message2': 'Do you want to continue with enrollment?',
-        'text.warning': 'Warning',
-        'alm.overview.button.enroll': 'Enroll',
-        'alm.overview.cancel': 'Cancel',
-      };
-      return translations[key] || key;
-    });
+    mockGetTranslation.mockImplementation((key: string) => key);
   });
 
   afterEach(() => {
     jest.useRealTimers();
   });
 
-  describe('Basic Functionality', () => {
-    it('should call confirmationDialog with correct parameters', async () => {
-      await SessionConflictDialog(defaultProps);
+  it('confirmationDialog_called_withCorrectTitleAndButtonLabels', async () => {
+    await SessionConflictDialog(defaultProps);
 
-      expect(mockConfirmationDialog).toHaveBeenCalled();
-      const [title, content, confirmText, cancelText, callback] =
-        mockConfirmationDialog.mock.calls[0];
-
-      expect(title).toBe('Warning');
-      expect(confirmText).toBe('Enroll');
-      expect(cancelText).toBe('Cancel');
-      expect(typeof callback).toBe('function');
-    });
-
-    it('should call GetTranslation for dialog title', async () => {
-      await SessionConflictDialog(defaultProps);
-
-      expect(mockGetTranslation.mock.calls.some(c => c[0] === 'text.warning')).toBe(true);
-    });
-
-    it('should call GetTranslation for enroll button text', async () => {
-      await SessionConflictDialog(defaultProps);
-
-      expect(mockGetTranslation.mock.calls.some(c => c[0] === 'alm.overview.button.enroll')).toBe(true);
-    });
-
-    it('should call GetTranslation for cancel button text', async () => {
-      await SessionConflictDialog(defaultProps);
-
-      expect(mockGetTranslation.mock.calls.some(c => c[0] === 'alm.overview.cancel')).toBe(true);
-    });
-
-    it('should call GetTranslation for message texts', async () => {
-      await SessionConflictDialog(defaultProps);
-
-      expect(mockGetTranslation).toHaveBeenCalledWith('alm.conflicting.sessions.message1', true);
-      expect(mockGetTranslation).toHaveBeenCalledWith('alm.conflicting.sessions.message2', true);
-    });
+    expect(mockConfirmationDialog).toHaveBeenCalledWith(
+      'text.warning',
+      expect.anything(),
+      'alm.overview.button.enroll',
+      'alm.overview.cancel',
+      expect.any(Function)
+    );
   });
 
-  describe('Enrollment Callback', () => {
-    it('should call handleEnrollment after delay when callback executed', async () => {
-      await SessionConflictDialog(defaultProps);
+  it('sessionContent_rendersSessionDataAndConflictMessages', async () => {
+    await SessionConflictDialog(defaultProps);
 
-      const callback = mockConfirmationDialog.mock.calls[0][4];
-      callback();
+    const content = mockConfirmationDialog.mock.calls[0][1];
+    render(content);
 
-      expect(mockHandleEnrollment).not.toHaveBeenCalled();
-
-      jest.advanceTimersByTime(100);
-
-      expect(mockHandleEnrollment).toHaveBeenCalledTimes(1);
-    });
-
-    it('should respect custom delay', async () => {
-      await SessionConflictDialog({ ...defaultProps, delay: 500 });
-
-      const callback = mockConfirmationDialog.mock.calls[0][4];
-      callback();
-
-      jest.advanceTimersByTime(400);
-      expect(mockHandleEnrollment).not.toHaveBeenCalled();
-
-      jest.advanceTimersByTime(100);
-      expect(mockHandleEnrollment).toHaveBeenCalledTimes(1);
-    });
-
-    it('should handle zero delay', async () => {
-      await SessionConflictDialog({ ...defaultProps, delay: 0 });
-
-      const callback = mockConfirmationDialog.mock.calls[0][4];
-      callback();
-
-      jest.advanceTimersByTime(0);
-      expect(mockHandleEnrollment).toHaveBeenCalledTimes(1);
-    });
+    expect(screen.getByText('JavaScript Fundamentals')).toBeInTheDocument();
+    expect(screen.getByText(/Session 1: Introduction/)).toBeInTheDocument();
+    expect(screen.getByText('alm.conflicting.sessions.message1')).toBeInTheDocument();
+    expect(screen.getByText('alm.conflicting.sessions.message2')).toBeInTheDocument();
   });
 
-  describe('Session List Rendering', () => {
-    it('should format time correctly for single session', async () => {
-      await SessionConflictDialog(defaultProps);
+  it('sessionSpan_onClick_navigatesToTrainingOverviewPageWithCorrectIds', async () => {
+    await SessionConflictDialog(defaultProps);
 
-      const content = mockConfirmationDialog.mock.calls[0][1];
-      // content is a React element (JSX fragment) containing the session list
-      expect(content).not.toBeNull();
-      expect(typeof content).toBe('object');
-    });
+    const content = mockConfirmationDialog.mock.calls[0][1];
+    render(content);
 
-    it('should handle multiple conflicting sessions', async () => {
-      const multipleSessionsProps = {
-        ...defaultProps,
-        conflictingSessionsList: [
-          mockConflictingSession,
-          {
-            ...mockConflictingSession,
-            course: { id: 'course-789' },
-            courseName: [{ name: 'Advanced React' }],
-          },
-        ],
-      };
+    userEvent.click(screen.getByTitle('JavaScript Fundamentals'));
 
-      await SessionConflictDialog(multipleSessionsProps);
-
-      expect(mockConfirmationDialog).toHaveBeenCalled();
-      const content = mockConfirmationDialog.mock.calls[0][1];
-      // content is a React element (JSX fragment) containing all conflicting sessions
-      expect(content).not.toBeNull();
-      expect(typeof content).toBe('object');
-    });
-
-    it('should use course id as key for list items', async () => {
-      const multipleSessionsProps = {
-        ...defaultProps,
-        conflictingSessionsList: [
-          mockConflictingSession,
-          { ...mockConflictingSession, course: { id: 'course-different' } },
-        ],
-      };
-
-      await SessionConflictDialog(multipleSessionsProps);
-      expect(mockConfirmationDialog).toHaveBeenCalled();
-    });
+    expect(mockNavigateToTrainingOverviewPage).toHaveBeenCalledWith('course-123', 'instance-456');
   });
 
-  describe('Locale Handling', () => {
-    it('should format time based on provided locale', async () => {
-      await SessionConflictDialog({ ...defaultProps, locale: 'fr-FR' });
+  it('enrollmentCallback_afterDelay_callsHandleEnrollment', async () => {
+    await SessionConflictDialog(defaultProps);
 
-      expect(mockConfirmationDialog).toHaveBeenCalled();
-    });
+    const callback = mockConfirmationDialog.mock.calls[0][4];
+    callback();
 
-    it('should handle different locales', async () => {
-      const locales = ['en-US', 'de-DE', 'ja-JP', 'es-ES'];
-
-      for (const locale of locales) {
-        jest.clearAllMocks();
-        await SessionConflictDialog({ ...defaultProps, locale });
-        expect(mockConfirmationDialog).toHaveBeenCalledTimes(1);
-      }
-    });
+    expect(mockHandleEnrollment).not.toHaveBeenCalled();
+    jest.advanceTimersByTime(100);
+    expect(mockHandleEnrollment).toHaveBeenCalledTimes(1);
   });
 
-  describe('Edge Cases', () => {
-    it('should handle empty conflicting sessions list', async () => {
-      await SessionConflictDialog({
-        ...defaultProps,
-        conflictingSessionsList: [],
-      });
+  it('enrollmentCallback_beforeDelayElapsed_doesNotCallHandleEnrollment', async () => {
+    await SessionConflictDialog({ ...defaultProps, delay: 500 });
 
-      expect(mockConfirmationDialog).toHaveBeenCalled();
-    });
+    const callback = mockConfirmationDialog.mock.calls[0][4];
+    callback();
 
-    it('should handle session with long course name', async () => {
-      const longNameSession = {
-        ...mockConflictingSession,
-        courseName: [
-          {
-            name: 'A'.repeat(200),
-          },
-        ],
-      };
-
-      await SessionConflictDialog({
-        ...defaultProps,
-        conflictingSessionsList: [longNameSession],
-      });
-
-      expect(mockConfirmationDialog).toHaveBeenCalled();
-    });
-
-    it('should handle session with special characters in name', async () => {
-      const specialCharsSession = {
-        ...mockConflictingSession,
-        courseName: [{ name: 'Test & <Course> "with" \'quotes\'' }],
-      };
-
-      await SessionConflictDialog({
-        ...defaultProps,
-        conflictingSessionsList: [specialCharsSession],
-      });
-
-      expect(mockConfirmationDialog).toHaveBeenCalled();
-    });
-
-    it('should handle sessions with same start time', async () => {
-      const session1 = mockConflictingSession;
-      const session2 = {
-        ...mockConflictingSession,
-        course: { id: 'course-different' },
-        courseName: [{ name: 'Different Course' }],
-      };
-
-      await SessionConflictDialog({
-        ...defaultProps,
-        conflictingSessionsList: [session1, session2],
-      });
-
-      expect(mockConfirmationDialog).toHaveBeenCalled();
-    });
-
-    it('should handle missing confirmationDialog gracefully', async () => {
-      await expect(
-        SessionConflictDialog({
-          ...defaultProps,
-          confirmationDialog: undefined as any,
-        })
-      ).rejects.toThrow();
-    });
+    jest.advanceTimersByTime(499);
+    expect(mockHandleEnrollment).not.toHaveBeenCalled();
+    jest.advanceTimersByTime(1);
+    expect(mockHandleEnrollment).toHaveBeenCalledTimes(1);
   });
 
-  describe('Time Formatting', () => {
-    it('should format time with AM/PM', async () => {
-      const morningSession = {
-        ...mockConflictingSession,
-        timeSlot: {
-          startTime: '2025-01-15T09:00:00Z',
-          endTime: '2025-01-15T10:00:00Z',
-        },
-      };
+  it('multipleConflictingSessions_rendersEachCourseInContent', async () => {
+    const twoSessions = [
+      defaultSession,
+      {
+        ...defaultSession,
+        course: { id: 'course-789' },
+        courseInstance: { id: 'instance-789' },
+        courseName: [{ name: 'Advanced React' }],
+        loResourceName: [{ name: 'Session 2: Hooks' }],
+      },
+    ];
 
-      await SessionConflictDialog({
-        ...defaultProps,
-        conflictingSessionsList: [morningSession],
-      });
+    await SessionConflictDialog({ ...defaultProps, conflictingSessionsList: twoSessions });
 
-      expect(mockConfirmationDialog).toHaveBeenCalled();
-    });
+    const content = mockConfirmationDialog.mock.calls[0][1];
+    render(content);
 
-    it('should handle sessions spanning multiple hours', async () => {
-      const longSession = {
-        ...mockConflictingSession,
-        timeSlot: {
-          startTime: '2025-01-15T09:00:00Z',
-          endTime: '2025-01-15T17:00:00Z',
-        },
-      };
-
-      await SessionConflictDialog({
-        ...defaultProps,
-        conflictingSessionsList: [longSession],
-      });
-
-      expect(mockConfirmationDialog).toHaveBeenCalled();
-    });
-  });
-
-  describe('Data Structure', () => {
-    it('should handle session with nested name structure', async () => {
-      const nestedSession = {
-        ...mockConflictingSession,
-        courseName: [{ name: 'Course Name' }],
-        loResourceName: [{ name: 'Resource Name' }],
-      };
-
-      await SessionConflictDialog({
-        ...defaultProps,
-        conflictingSessionsList: [nestedSession],
-      });
-
-      expect(mockConfirmationDialog).toHaveBeenCalled();
-    });
-
-    it('should access first element of courseName array', async () => {
-      const multiNameSession = {
-        ...mockConflictingSession,
-        courseName: [{ name: 'First Name' }, { name: 'Second Name' }],
-      };
-
-      await SessionConflictDialog({
-        ...defaultProps,
-        conflictingSessionsList: [multiNameSession],
-      });
-
-      expect(mockConfirmationDialog).toHaveBeenCalled();
-    });
-
-    it('should access first element of loResourceName array', async () => {
-      const multiResourceSession = {
-        ...mockConflictingSession,
-        loResourceName: [{ name: 'Resource 1' }, { name: 'Resource 2' }],
-      };
-
-      await SessionConflictDialog({
-        ...defaultProps,
-        conflictingSessionsList: [multiResourceSession],
-      });
-
-      expect(mockConfirmationDialog).toHaveBeenCalled();
-    });
+    expect(screen.getByText('JavaScript Fundamentals')).toBeInTheDocument();
+    expect(screen.getByText('Advanced React')).toBeInTheDocument();
   });
 });

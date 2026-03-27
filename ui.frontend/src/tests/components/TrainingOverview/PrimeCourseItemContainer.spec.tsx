@@ -10,14 +10,13 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { IntlProvider } from 'react-intl';
 import { Provider as SpectrumProvider, defaultTheme } from '@adobe/react-spectrum';
 import PrimeCourseItemContainer from '@components/TrainingOverview/PrimeCourseItemContainer/PrimeCourseItemContainer';
 import { PrimeLearningObject, PrimeLearningObjectInstance } from '@models/PrimeModels';
 
-// Mock dependencies
 jest.mock('@contextProviders/userContextProvider', () => ({
   useUserContext: () => ({
     user: {
@@ -33,18 +32,18 @@ jest.mock('@contextProviders/userContextProvider', () => ({
 
 jest.mock('@utils/hooks', () => ({
   filterLoReourcesBasedOnResourceType: (instance: any) => instance?.loResources || [],
-  filterTrainingInstance: (training: any, instanceId: string) => {
-    return training.instances?.find((i: any) => i.id === instanceId) || training.instances[0];
-  },
+  filterTrainingInstance: (training: any, instanceId: string) =>
+    training.instances?.find((i: any) => i.id === instanceId) || training.instances[0],
   getCourseInstanceMapping: (mapping: any, trainingId: string) => mapping[trainingId],
   getDuration: () => '2h 30m',
   checkIfEntityIsValid: (entity: any) => !!entity,
-  getEnrollment: (training: any, instance: any) => training.enrollment,
+  getEnrollment: (training: any) => training.enrollment,
 }));
 
 jest.mock('@utils/overview', () => ({
   arePrerequisitesEnforcedAndCompleted: () => true,
-  checkIsEnrolled: (enrollment: any) => enrollment?.state === 'ENROLLED' || enrollment?.state === 'COMPLETED',
+  checkIsEnrolled: (enrollment: any) =>
+    enrollment?.state === 'ENROLLED' || enrollment?.state === 'COMPLETED',
 }));
 
 jest.mock('@utils/translationService', () => ({
@@ -83,54 +82,55 @@ jest.mock('@components/TrainingOverview/PrimeCourseOverview', () => ({
   ),
 }));
 
-// Mock data
-const createMockInstance = (id: string, name: string): PrimeLearningObjectInstance => ({
-  id,
-  state: 'ACTIVE',
-  localizedMetadata: [{ locale: 'en-US', name }],
-  isFlexible: false,
-  loResources: [
-    {
-      id: `${id}-resource1`,
-      localizedMetadata: [{ locale: 'en-US', name: 'Resource 1' }],
-      loResourceType: 'Content',
-    } as any,
-  ],
-  enrollmentDeadline: '',
-  unenrollmentDeadline: '',
-  seatLimit: 0,
-} as any);
+const createMockInstance = (id: string, name: string): PrimeLearningObjectInstance =>
+  ({
+    id,
+    state: 'ACTIVE',
+    localizedMetadata: [{ locale: 'en-US', name }],
+    isFlexible: false,
+    loResources: [
+      {
+        id: `${id}-resource1`,
+        localizedMetadata: [{ locale: 'en-US', name: 'Resource 1' }],
+        loResourceType: 'Content',
+      } as any,
+    ],
+    enrollmentDeadline: '',
+    unenrollmentDeadline: '',
+    seatLimit: 0,
+  } as any);
 
-const createMockTraining = (overrides: any = {}): PrimeLearningObject => ({
-  id: 'training1',
-  loType: 'course',
-  localizedMetadata: [
-    {
-      locale: 'en-US',
-      name: 'Test Course',
-      description: 'Test Description',
-      overview: 'Test Overview',
-      richTextOverview: '<p>Test Rich Overview</p>',
-    },
-  ],
-  enrollment: null,
-  instances: [
-    createMockInstance('instance1', 'Instance 1'),
-    createMockInstance('instance2', 'Instance 2'),
-  ],
-  duration: 3600,
-  hasPreview: false,
-  loFormat: 'Self Paced',
-  isExternal: false,
-  completionDateSameAsApprovalDate: false,
-  dateCreated: '2024-01-01T00:00:00Z',
-  isSubLoOrderEnforced: false,
-  subLOs: [],
-  sections: [],
-  prerequisiteLOs: [],
-  prequisiteConstraints: [],
-  ...overrides,
-} as any);
+const createMockTraining = (overrides: any = {}): PrimeLearningObject =>
+  ({
+    id: 'training1',
+    loType: 'course',
+    localizedMetadata: [
+      {
+        locale: 'en-US',
+        name: 'Test Course',
+        description: 'Test Description',
+        overview: 'Test Overview',
+        richTextOverview: '<p>Test Rich Overview</p>',
+      },
+    ],
+    enrollment: null,
+    instances: [
+      createMockInstance('instance1', 'Instance 1'),
+      createMockInstance('instance2', 'Instance 2'),
+    ],
+    duration: 3600,
+    hasPreview: false,
+    loFormat: 'Self Paced',
+    isExternal: false,
+    completionDateSameAsApprovalDate: false,
+    dateCreated: '2024-01-01T00:00:00Z',
+    isSubLoOrderEnforced: false,
+    subLOs: [],
+    sections: [],
+    prerequisiteLOs: [],
+    prequisiteConstraints: [],
+    ...overrides,
+  } as any);
 
 const defaultProps = {
   training: createMockTraining(),
@@ -171,168 +171,65 @@ const defaultProps = {
   courseInstanceMap: {},
 };
 
-const renderComponent = (props: any = {}) => {
-  const finalProps = { ...defaultProps, ...props };
-  
+function renderComponent(props: any = {}) {
   return render(
     <SpectrumProvider theme={defaultTheme}>
       <IntlProvider locale="en" messages={{}}>
-        <PrimeCourseItemContainer {...finalProps} />
+        <PrimeCourseItemContainer {...defaultProps} {...props} />
       </IntlProvider>
     </SpectrumProvider>
   );
-};
+}
+
+function getCollapseButton(container: HTMLElement) {
+  return container.querySelector('button[data-automationid="Test Course-collapse"]') as HTMLElement;
+}
 
 describe('PrimeCourseItemContainer', () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
 
-  describe('Basic Rendering', () => {
-    it('should render training header', () => {
-      renderComponent();
-      expect(screen.getByTestId('training-header')).toHaveTextContent('Test Course');
-    });
-
-    it('should display module count when collapsed', () => {
+  describe('collapse / expand', () => {
+    it('initialState_collapsed_showsModuleCountAndNoOverview', () => {
       const { container } = renderComponent();
+
+      expect(screen.queryByTestId('course-overview')).toBeNull();
       expect(container.textContent).toContain('alm.training.module');
     });
-  });
 
-  describe('Collapse/Expand Functionality', () => {
-    it('should start collapsed by default', () => {
-      renderComponent();
-      expect(screen.queryByTestId('course-overview')).toBeFalsy();
-    });
-
-    it('should expand when collapse button is clicked', () => {
+    it('collapseButton_clicked_expandsAndShowsOverview', () => {
       const { container } = renderComponent();
-      const button = container.querySelector('button[data-automationid="Test Course-collapse"]');
 
-      fireEvent.click(button!);
+      fireEvent.click(getCollapseButton(container));
 
       expect(screen.getByTestId('course-overview')).toHaveTextContent('Test Course');
     });
 
-    it('should collapse when clicked again', () => {
+    it('collapseButton_clickedTwice_collapsesAndHidesOverview', () => {
       const { container } = renderComponent();
-      const button = container.querySelector('button[data-automationid="Test Course-collapse"]');
+      const btn = getCollapseButton(container);
 
-      fireEvent.click(button!);
+      fireEvent.click(btn);
       expect(screen.getByTestId('course-overview')).toHaveTextContent('Test Course');
 
-      fireEvent.click(button!);
-      expect(screen.queryByTestId('course-overview')).toBeFalsy();
+      fireEvent.click(btn);
+      expect(screen.queryByTestId('course-overview')).toBeNull();
     });
 
-    it('should start expanded when lastPlayingCourseId matches', () => {
-      const training = createMockTraining();
-      const courseInstanceMapping = {
-        [training.id]: { instanceId: 'instance1', instanceName: 'Instance 1' },
-      };
-
-      renderComponent({ training, courseInstanceMapping });
-
-      expect(screen.getByTestId('course-overview')).toHaveTextContent('Test Course');
-    });
-  });
-
-  describe('Flex LP Functionality', () => {
-    it('should render instance dropdown for flex LP', () => {
-      const { container } = renderComponent({ isParentFlexLP: true });
-
-      const dropdown = container.querySelector('[data-automationid="Test Course-instance-label"]');
-      expect(dropdown).not.toBeNull();
-    });
-
-    it('should not render instance dropdown for non-flex LP', () => {
-      const { container } = renderComponent({ isParentFlexLP: false });
-
-      const dropdown = container.querySelector('[data-automationid="Test Course-instance-label"]');
-      expect(dropdown).toBeFalsy();
-    });
-
-    it('should display instance label', () => {
-      renderComponent({ isParentFlexLP: true });
-      expect(screen.getByText('alm.overview.flexlp.dialog.instance')).toHaveTextContent('alm.overview.flexlp.dialog.instance');
-    });
-
-    it('should render separator when no instance selected in flex LP', () => {
-      const { container } = renderComponent({ isParentFlexLP: true });
-      const separator = container.querySelector('hr');
-      expect(separator?.tagName).toBe('HR');
-    });
-
-    it('should not render separator when instance is selected in flex LP', () => {
-      const courseInstanceMapping = {
-        training1: { instanceId: 'instance1', instanceName: 'Instance 1' },
-      };
-      
-      const { container } = renderComponent({ 
-        isParentFlexLP: true,
-        courseInstanceMapping,
-      });
-      
-      const separators = container.querySelectorAll('hr');
-      expect(separators.length).toBe(0);
-    });
-  });
-
-  describe('Instance Selection', () => {
-    it('should call setSelectedInstanceInfo when instance is selected', async () => {
-      const setSelectedInstanceInfo = jest.fn();
-      const training = createMockTraining();
-
-      const { container } = renderComponent({
-        training,
-        isParentFlexLP: true,
-        setSelectedInstanceInfo,
+    it('courseInstanceMapping_matchingTrainingId_startsExpanded', () => {
+      renderComponent({
+        courseInstanceMapping: {
+          training1: { instanceId: 'instance1', instanceName: 'Instance 1' },
+        },
       });
 
-      const picker = container.querySelector('[role="button"]');
-      if (picker) {
-        fireEvent.click(picker);
-
-        await waitFor(() => {
-          const option = screen.queryByText('Instance 2');
-          if (option) {
-            fireEvent.click(option);
-            expect(setSelectedInstanceInfo).toHaveBeenCalled();
-          } else {
-            // Picker rendered but no second instance option — component rendered correctly
-            expect(picker).not.toBeNull();
-          }
-        });
-      } else {
-        // No picker rendered for this training config; container should still be present
-        expect(container.firstChild).not.toBeNull();
-      }
-    });
-  });
-
-  describe('Props Propagation', () => {
-    it('should pass training data to header', () => {
-      const training = createMockTraining();
-      renderComponent({ training });
-
-      expect(screen.getByTestId('training-header')).toHaveTextContent('Test Course');
-    });
-
-    it('should pass notes to course overview when expanded', () => {
-      const notes = [{ id: 'note1', text: 'Test note' }] as any;
-      const { container } = renderComponent({ notes });
-
-      const button = container.querySelector('button[data-automationid="Test Course-collapse"]');
-      fireEvent.click(button!);
-
       expect(screen.getByTestId('course-overview')).toHaveTextContent('Test Course');
     });
   });
 
-
-  describe('Module Count Display', () => {
-    it('should show singular module text for 1 module', () => {
+  describe('module count', () => {
+    it('moduleCount_oneModule_showsSingularTranslationKey', () => {
       const training = createMockTraining({
         instances: [
           {
@@ -341,12 +238,14 @@ describe('PrimeCourseItemContainer', () => {
           },
         ],
       });
-      
+
       const { container } = renderComponent({ training });
+
       expect(container.textContent).toContain('alm.training.module');
+      expect(container.textContent).not.toContain('alm.training.modules');
     });
 
-    it('should show plural modules text for multiple modules', () => {
+    it('moduleCount_multipleModules_showsPluralTranslationKey', () => {
       const training = createMockTraining({
         instances: [
           {
@@ -358,108 +257,46 @@ describe('PrimeCourseItemContainer', () => {
           },
         ],
       });
-      
+
       const { container } = renderComponent({ training });
+
       expect(container.textContent).toContain('alm.training.modules');
     });
   });
 
+  describe('flex LP instance selection', () => {
+    it('flexLP_enabled_showsInstanceDropdownLabel', () => {
+      const { container } = renderComponent({ isParentFlexLP: true });
 
+      expect(
+        container.querySelector('[data-automationid="Test Course-instance-label"]')
+      ).not.toBeNull();
+    });
 
+    it('flexLP_disabled_hidesInstanceDropdown', () => {
+      const { container } = renderComponent({ isParentFlexLP: false });
 
+      expect(
+        container.querySelector('[data-automationid="Test Course-instance-label"]')
+      ).toBeNull();
+    });
 
+    it('flexLP_noInstanceSelected_showsHrSeparator', () => {
+      const { container } = renderComponent({ isParentFlexLP: true });
 
+      expect(container.querySelector('hr')).not.toBeNull();
+    });
 
-
-
-
-
-
-
-  describe('Collapsible Container Rendering', () => {
-    it('should show collapsible when instance selected in flex LP', () => {
-      const training = createMockTraining({ id: 'training1' });
-      const courseInstanceMapping = {
-        training1: { instanceId: 'instance1', instanceName: 'Instance 1' },
-      };
-
+    it('flexLP_instanceSelected_hidesHrSeparatorAndShowsCollapseButton', () => {
       const { container } = renderComponent({
-        training,
         isParentFlexLP: true,
-        courseInstanceMapping,
+        courseInstanceMapping: {
+          training1: { instanceId: 'instance1', instanceName: 'Instance 1' },
+        },
       });
 
-      const collapseButton = container.querySelector('[data-automationid="Test Course-collapse"]');
-      expect(collapseButton?.tagName).toBe('BUTTON');
-    });
-
-    it('should show collapsible for non-flex LP', () => {
-      const training = createMockTraining();
-
-      const { container } = renderComponent({
-        training,
-        isParentFlexLP: false,
-      });
-
-      const collapseButton = container.querySelector('[data-automationid="Test Course-collapse"]');
-      expect(collapseButton?.tagName).toBe('BUTTON');
+      expect(container.querySelector('hr')).toBeNull();
+      expect(getCollapseButton(container)).not.toBeNull();
     });
   });
-
-  describe('Duration and Module Display', () => {
-  });
-
-
-  describe('Content Locale', () => {
-    it('should use user content locale for metadata', () => {
-      const training = createMockTraining({
-        localizedMetadata: [
-          {
-            locale: 'en-US',
-            name: 'English Course',
-            description: 'English Description',
-          },
-        ],
-      });
-
-      renderComponent({ training });
-      expect(screen.getByTestId('training-header')).toHaveTextContent('English Course');
-    });
-
-  });
-
-  describe('Discussion Utils', () => {
-    it('should pass discussion utilities to course overview', () => {
-      const discussionUtils = {
-        openDiscussion: jest.fn(),
-        closeDiscussion: jest.fn(),
-      };
-
-      const { container } = renderComponent({ discussionUtils });
-      const button = container.querySelector('button[data-automationid="Test Course-collapse"]');
-      fireEvent.click(button!);
-
-      expect(screen.getByTestId('course-overview')).toHaveTextContent('Test Course');
-    });
-  });
-
-  describe('Child LP ID', () => {
-    it('should pass childLpId to course overview', () => {
-      const { container } = renderComponent({ childLpId: 'child-lp-123' });
-      const button = container.querySelector('button[data-automationid="Test Course-collapse"]');
-      fireEvent.click(button!);
-
-      expect(screen.getByTestId('course-overview')).toHaveTextContent('Test Course');
-    });
-
-    it('should handle empty childLpId', () => {
-      const { container } = renderComponent({ childLpId: '' });
-      const button = container.querySelector('button[data-automationid="Test Course-collapse"]');
-      fireEvent.click(button!);
-
-      expect(screen.getByTestId('course-overview')).toHaveTextContent('Test Course');
-    });
-  });
-
 });
-

@@ -1,74 +1,69 @@
 /**
- * Unit Tests for PrlPreference Component
- * 
- * Component handles:
- * - Criteria selection with add/remove functionality
- * - Edit mode toggle
- * - Mobile vs Desktop responsive views
- * - Dialog-based mobile editing
- * - Level selection (when enabled)
- * - Multi-screen mobile flow (criteria -> levels)
- */
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
 
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
-import PrlPreference from '../../../almLib/components/PrlPreferenceSection/PrlPreference/PrlPreference';
+import '@testing-library/jest-dom';
 import { IntlProvider } from 'react-intl';
+import PrlPreference from '@components/PrlPreferenceSection/PrlPreference/PrlPreference';
+import { ADVANCED } from '@utils/widgets/common';
 
-// Mock child components
-jest.mock('../../../almLib/components/PrlPreferenceSection/PrlChips', () => ({
-  PrlChips: ({ onAdd, onRemove, options }: any) => (
+jest.mock('@components/PrlPreferenceSection/PrlChips', () => ({
+  PrlChips: ({ onAdd, onRemove }: any) => (
     <div data-testid="prl-chips">
       <button data-testid="add-chip-btn" onClick={() => onAdd({ id: 'new-1', name: 'New Skill' })}>
-        Add Chip
+        Add
       </button>
       <button data-testid="remove-chip-btn" onClick={() => onRemove({ id: 'skill-1', name: 'Skill 1' })}>
-        Remove Chip
+        Remove
       </button>
     </div>
   ),
 }));
 
-jest.mock('../../../almLib/components/PrlPreferenceSection/PrlLevelSelector', () => ({
+jest.mock('@components/PrlPreferenceSection/PrlLevelSelector', () => ({
   PrlLevelSelector: ({ onChangeHandler }: any) => (
     <div data-testid="prl-level-selector">
       <button
         data-testid="change-level-btn"
         onClick={() =>
-          onChangeHandler({
-            detail: { item: { id: 'skill-1', name: 'Skill 1', levels: ['intermediate'] } },
-          })
+          onChangeHandler({ detail: { item: { id: 'skill-1', name: 'Skill 1', levels: ['intermediate'] } } })
         }
       >
         Change Level
+      </button>
+      <button
+        data-testid="change-level-no-id-btn"
+        onClick={() => onChangeHandler({ detail: { item: {} } })}
+      >
+        Bad Level
       </button>
     </div>
   ),
 }));
 
-jest.mock('../../../almLib/components/ALMDialog', () => ({
-  ALMDialog: ({ children, id }: any) => (
-    <div data-testid={`dialog-${id}`}>
-      {children}
-    </div>
-  ),
-  ALMDialogHeader: ({ children }: any) => <div data-testid="dialog-header">{children}</div>,
+jest.mock('@components/ALMDialog', () => ({
+  ALMDialog: ({ children, id }: any) => <div data-testid={`dialog-${id}`}>{children}</div>,
+  ALMDialogHeader: ({ children }: any) => <div>{children}</div>,
 }));
 
 jest.mock('@adobe/react-spectrum', () => ({
-  Heading: ({ children, level, ...props }: any) => (
-    <h3 data-testid="heading" {...props}>
-      {children}
-    </h3>
-  ),
+  Heading: ({ children }: any) => <h3>{children}</h3>,
 }));
 
-// Mock dialog context
 const mockOpenDialog = jest.fn();
 const mockCloseDialog = jest.fn();
-const mockIsOpen = jest.fn(() => false);
+const mockIsOpen = jest.fn();
 
-jest.mock('../../../almLib/contextProviders/ALMDialogContextProvider', () => ({
+jest.mock('@contextProviders/ALMDialogContextProvider', () => ({
   useDialog: () => ({
     isOpen: mockIsOpen,
     openDialog: mockOpenDialog,
@@ -76,492 +71,270 @@ jest.mock('../../../almLib/contextProviders/ALMDialogContextProvider', () => ({
   }),
 }));
 
+const mockSelectedCriteria = [
+  { id: 'skill-1', name: 'Skill 1', levels: ['advanced'] },
+  { id: 'skill-2', name: 'Skill 2', levels: ['intermediate'] },
+];
+const mockAllCriteria = [
+  { id: 'skill-1', name: 'Skill 1' },
+  { id: 'skill-2', name: 'Skill 2' },
+  { id: 'skill-3', name: 'Skill 3' },
+];
+const mockLevels = ['beginner', 'intermediate', 'advanced'];
+
+const defaultProps = {
+  selectedCriteria: mockSelectedCriteria,
+  allCriteria: mockAllCriteria,
+  isLevelsEnabled: false,
+  levels: mockLevels,
+  onUpdate: jest.fn(),
+  isSaving: false,
+  heading: 'Skills',
+};
+
+const renderPreference = (overrides: Record<string, any> = {}) =>
+  render(
+    <IntlProvider locale="en" messages={{}}>
+      <PrlPreference {...defaultProps} {...overrides} />
+    </IntlProvider>
+  );
+
+beforeEach(() => {
+  mockIsOpen.mockReturnValue(false);
+  Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 1024 });
+});
+
 describe('PrlPreference', () => {
-  const mockSelectedCriteria = [
-    { id: 'skill-1', name: 'Skill 1', levels: ['advanced'] },
-    { id: 'skill-2', name: 'Skill 2', levels: ['intermediate'] },
-  ];
+  describe('View mode', () => {
+    it('viewMode_withSelectedCriteria_displaysJoinedNamesAndEditButton', () => {
+      renderPreference();
+      expect(screen.getByText('Skill 1, Skill 2')).toBeInTheDocument();
+      expect(screen.getByText('Edit')).toBeInTheDocument();
+      expect(screen.queryByTestId('prl-chips')).not.toBeInTheDocument();
+    });
 
-  const mockAllCriteria = [
-    { id: 'skill-1', name: 'Skill 1' },
-    { id: 'skill-2', name: 'Skill 2' },
-    { id: 'skill-3', name: 'Skill 3' },
-  ];
-
-  const mockLevels = ['beginner', 'intermediate', 'advanced'];
-
-  const defaultProps = {
-    selectedCriteria: mockSelectedCriteria,
-    allCriteria: mockAllCriteria,
-    isLevelsEnabled: false,
-    levels: mockLevels,
-    onUpdate: jest.fn(),
-    isSaving: false,
-    heading: 'Skills',
-  };
-
-  const renderComponent = (props = {}) => {
-    return render(
-      <IntlProvider locale="en" messages={{}}>
-        <PrlPreference {...defaultProps} {...props} />
-      </IntlProvider>
-    );
-  };
-
-  beforeEach(() => {
-    jest.clearAllMocks();
-    mockIsOpen.mockReturnValue(false);
-    // Mock window.innerWidth for desktop view by default
-    Object.defineProperty(window, 'innerWidth', {
-      writable: true,
-      configurable: true,
-      value: 1024,
+    it('viewMode_propsUpdate_displaysNewCriteriaNames', () => {
+      const { rerender } = renderPreference();
+      rerender(
+        <IntlProvider locale="en" messages={{}}>
+          <PrlPreference {...defaultProps} selectedCriteria={[{ id: 'skill-3', name: 'React', levels: [] }]} />
+        </IntlProvider>
+      );
+      expect(screen.getByText('React')).toBeInTheDocument();
     });
   });
 
-  describe('Basic Rendering', () => {
-    it('should render without crashing', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).not.toBeNull();
+  describe('Desktop edit mode', () => {
+    it('editMode_desktop_clickEdit_showsPrlChipsAndCancelSave', () => {
+      renderPreference();
+      fireEvent.click(screen.getByText('Edit'));
+      expect(screen.getByTestId('prl-chips')).toBeInTheDocument();
+      expect(screen.getByText('Cancel')).toBeInTheDocument();
+      expect(screen.getByText('Save')).toBeInTheDocument();
     });
 
-    it('should render heading from props', () => {
-      const { container } = renderComponent();
-      expect(container.textContent).toContain('Skills');
+    it('editMode_desktop_cancel_hidesChipsAndRestoresViewMode', () => {
+      renderPreference();
+      fireEvent.click(screen.getByText('Edit'));
+      fireEvent.click(screen.getByText('Cancel'));
+      expect(screen.queryByTestId('prl-chips')).not.toBeInTheDocument();
+      expect(screen.getByText('Edit')).toBeInTheDocument();
     });
 
-    it('should render formatted criteria in view mode', () => {
-      const { container } = renderComponent();
-      expect(container.textContent).toContain('Skill 1, Skill 2');
+    it('editMode_levelsEnabled_showsBothPrlChipsAndPrlLevelSelector', () => {
+      renderPreference({ isLevelsEnabled: true });
+      fireEvent.click(screen.getByText('Edit'));
+      expect(screen.getByTestId('prl-chips')).toBeInTheDocument();
+      expect(screen.getByTestId('prl-level-selector')).toBeInTheDocument();
     });
 
-    it('should render edit button in view mode', () => {
-      renderComponent();
-      expect(screen.getByText(/edit/i)).toHaveTextContent(/edit/i);
-    });
-  });
-
-  describe('Edit Mode Toggle', () => {
-    it('should enter edit mode when edit button is clicked', () => {
-      renderComponent();
-      const editButton = screen.getByText(/edit/i);
-      fireEvent.click(editButton);
-      expect(screen.getByTestId('prl-chips')).toHaveAttribute('data-testid', 'prl-chips');
-    });
-
-    it('should show PrlChips component in edit mode', () => {
-      renderComponent();
-      const editButton = screen.getByText(/edit/i);
-      fireEvent.click(editButton);
-      expect(screen.getByTestId('prl-chips')).toHaveAttribute('data-testid', 'prl-chips');
-    });
-
-    it('should show cancel and save buttons in edit mode (desktop)', () => {
-      renderComponent();
-      const editButton = screen.getByText(/edit/i);
-      fireEvent.click(editButton);
-      expect(screen.getByText(/cancel/i)).toHaveTextContent(/cancel/i);
-      expect(screen.getByText(/save/i)).toHaveTextContent(/save/i);
-    });
-
-    it('should exit edit mode when cancel is clicked', () => {
-      renderComponent();
-      const editButton = screen.getByText(/edit/i);
-      fireEvent.click(editButton);
-      
-      const cancelButton = screen.getByText(/cancel/i);
-      fireEvent.click(cancelButton);
-      
-      expect(screen.queryByTestId('prl-chips')).toBeNull();
+    it('editMode_levelsDisabled_showsPrlChipsNotLevelSelector', () => {
+      renderPreference({ isLevelsEnabled: false });
+      fireEvent.click(screen.getByText('Edit'));
+      expect(screen.getByTestId('prl-chips')).toBeInTheDocument();
+      expect(screen.queryByTestId('prl-level-selector')).not.toBeInTheDocument();
     });
   });
 
-  describe('Criteria Selection', () => {
-    it('should add new criterion when PrlChips triggers onAdd', () => {
-      renderComponent();
-      const editButton = screen.getByText(/edit/i);
-      fireEvent.click(editButton);
-
-      const addButton = screen.getByTestId('add-chip-btn');
-      fireEvent.click(addButton);
-
-      // Should be able to save after adding
-      const saveButton = screen.getByText(/save/i);
-      expect(saveButton.hasAttribute('disabled')).toBe(false);
+  describe('Save behavior', () => {
+    it('save_validCriteria_callsOnUpdateWithExactPayloadAndExitsEditMode', () => {
+      const onUpdate = jest.fn();
+      renderPreference({ onUpdate });
+      fireEvent.click(screen.getByText('Edit'));
+      fireEvent.click(screen.getByText('Save'));
+      expect(onUpdate).toHaveBeenCalledTimes(1);
+      expect(onUpdate).toHaveBeenCalledWith({ detail: { criteria: mockSelectedCriteria } });
+      expect(screen.queryByTestId('prl-chips')).not.toBeInTheDocument();
     });
 
-    it('should remove criterion when PrlChips triggers onRemove', () => {
-      renderComponent();
-      const editButton = screen.getByText(/edit/i);
-      fireEvent.click(editButton);
-
-      const removeButton = screen.getByTestId('remove-chip-btn');
-      fireEvent.click(removeButton);
-
-      // Criteria should be updated - prl-chips still shown
-      expect(screen.getByTestId('prl-chips')).toHaveAttribute('data-testid', 'prl-chips');
+    it('save_onUpdateUndefined_editModeRemainsOpen', () => {
+      renderPreference({ onUpdate: undefined });
+      fireEvent.click(screen.getByText('Edit'));
+      fireEvent.click(screen.getByText('Save'));
+      expect(screen.getByTestId('prl-chips')).toBeInTheDocument();
     });
 
-    it('should disable save button when no criteria selected', () => {
-      renderComponent({ selectedCriteria: [] });
-      const editButton = screen.getByText(/edit/i);
-      fireEvent.click(editButton);
-
-      const saveButton = screen.getByText(/save/i);
-      expect(saveButton.hasAttribute('disabled')).toBe(true);
+    it('save_emptyCriteria_saveButtonIsDisabled', () => {
+      renderPreference({ selectedCriteria: [] });
+      fireEvent.click(screen.getByText('Edit'));
+      expect(screen.getByText('Save')).toBeDisabled();
     });
 
-    it('should disable save button when isSaving is true', () => {
-      renderComponent({ isSaving: true });
-      const editButton = screen.getByText(/edit/i);
-      fireEvent.click(editButton);
-
-      const saveButton = screen.getByText(/save/i);
-      expect(saveButton.hasAttribute('disabled')).toBe(true);
+    it('save_isSavingTrue_saveButtonIsDisabled', () => {
+      renderPreference({ isSaving: true });
+      fireEvent.click(screen.getByText('Edit'));
+      expect(screen.getByText('Save')).toBeDisabled();
     });
   });
 
-  describe('Save Functionality', () => {
-    it('should call onUpdate with updated criteria when save is clicked', () => {
-      const mockOnUpdate = jest.fn();
-      renderComponent({ onUpdate: mockOnUpdate });
-      
-      const editButton = screen.getByText(/edit/i);
-      fireEvent.click(editButton);
-
-      const saveButton = screen.getByText(/save/i);
-      fireEvent.click(saveButton);
-
-      expect(mockOnUpdate).toHaveBeenCalledWith({
+  describe('Criteria add and remove', () => {
+    it('addSelected_levelsEnabled_savePayloadIncludesAdvancedLevelOnNewItem', () => {
+      const onUpdate = jest.fn();
+      renderPreference({ isLevelsEnabled: true, onUpdate });
+      fireEvent.click(screen.getByText('Edit'));
+      fireEvent.click(screen.getByTestId('add-chip-btn'));
+      fireEvent.click(screen.getByText('Save'));
+      expect(onUpdate).toHaveBeenCalledWith({
         detail: {
-          criteria: expect.any(Array),
+          criteria: expect.arrayContaining([
+            expect.objectContaining({ id: 'new-1', levels: [ADVANCED] }),
+          ]),
         },
       });
     });
 
-    it('should exit edit mode after save', () => {
-      renderComponent();
-      const editButton = screen.getByText(/edit/i);
-      fireEvent.click(editButton);
-
-      const saveButton = screen.getByText(/save/i);
-      fireEvent.click(saveButton);
-
-      expect(screen.queryByTestId('prl-chips')).toBeNull();
-    });
-
-    it('should not call onUpdate if onUpdate is not a function', () => {
-      renderComponent({ onUpdate: undefined });
-      const editButton = screen.getByText(/edit/i);
-      fireEvent.click(editButton);
-
-      const saveButton = screen.getByText(/save/i);
-      fireEvent.click(saveButton);
-
-      // onUpdate is undefined so save does nothing — edit mode stays open
-      expect(screen.getByTestId('prl-chips')).toHaveAttribute('data-testid', 'prl-chips');
-    });
-  });
-
-  describe('Level Selection', () => {
-    it('should render PrlLevelSelector when isLevelsEnabled is true in edit mode', () => {
-      renderComponent({ isLevelsEnabled: true });
-      const editButton = screen.getByText(/edit/i);
-      fireEvent.click(editButton);
-
-      expect(screen.getByTestId('prl-level-selector')).toHaveAttribute('data-testid', 'prl-level-selector');
-    });
-
-    it('should not render PrlLevelSelector when isLevelsEnabled is false', () => {
-      renderComponent({ isLevelsEnabled: false });
-      const editButton = screen.getByText(/edit/i);
-      fireEvent.click(editButton);
-
-      expect(screen.queryByTestId('prl-level-selector')).toBeNull();
-    });
-
-    it('should update level when PrlLevelSelector triggers onChange', () => {
-      renderComponent({ isLevelsEnabled: true });
-      const editButton = screen.getByText(/edit/i);
-      fireEvent.click(editButton);
-
-      const changeLevelButton = screen.getByTestId('change-level-btn');
-      fireEvent.click(changeLevelButton);
-
-      expect(screen.getByTestId('prl-level-selector')).toHaveAttribute('data-testid', 'prl-level-selector');
-    });
-
-    it('should add advanced level to new criteria when isLevelsEnabled', () => {
-      renderComponent({ isLevelsEnabled: true });
-      const editButton = screen.getByText(/edit/i);
-      fireEvent.click(editButton);
-
-      const addButton = screen.getByTestId('add-chip-btn');
-      fireEvent.click(addButton);
-
-      // New criteria should have advanced level by default — prl-chips remains visible
-      expect(screen.getByTestId('prl-chips')).toHaveAttribute('data-testid', 'prl-chips');
-    });
-
-    it('should handle updateLevel with no item.id gracefully', () => {
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation();
-      renderComponent({ isLevelsEnabled: true });
-      const editButton = screen.getByText(/edit/i);
-      fireEvent.click(editButton);
-
-      // Trigger updateLevel with invalid data — level selector remains rendered
-      expect(screen.getByTestId('prl-level-selector')).toHaveAttribute('data-testid', 'prl-level-selector');
-
-      consoleErrorSpy.mockRestore();
-    });
-  });
-
-  describe('Mobile View', () => {
-    beforeEach(() => {
-      // Mock mobile viewport
-      Object.defineProperty(window, 'innerWidth', {
-        writable: true,
-        configurable: true,
-        value: 375,
+    it('addSelected_levelsDisabled_savePayloadHasUndefinedLevelsOnNewItem', () => {
+      const onUpdate = jest.fn();
+      renderPreference({ isLevelsEnabled: false, onUpdate });
+      fireEvent.click(screen.getByText('Edit'));
+      fireEvent.click(screen.getByTestId('add-chip-btn'));
+      fireEvent.click(screen.getByText('Save'));
+      expect(onUpdate).toHaveBeenCalledWith({
+        detail: {
+          criteria: expect.arrayContaining([
+            expect.objectContaining({ id: 'new-1', levels: undefined }),
+          ]),
+        },
       });
     });
 
-    it('should detect mobile view when window width < 768', () => {
-      renderComponent();
-      const editButton = screen.getByText(/edit/i);
-      fireEvent.click(editButton);
+    it('removeSelected_savePayloadExcludesRemovedItemAndKeepsOthers', () => {
+      const onUpdate = jest.fn();
+      renderPreference({ onUpdate });
+      fireEvent.click(screen.getByText('Edit'));
+      fireEvent.click(screen.getByTestId('remove-chip-btn')); // removes skill-1
+      fireEvent.click(screen.getByText('Save'));
+      const passedCriteria = onUpdate.mock.calls[0][0].detail.criteria;
+      expect(passedCriteria.find((c: any) => c.id === 'skill-1')).toBeUndefined();
+      expect(passedCriteria.find((c: any) => c.id === 'skill-2')).toBeDefined();
+    });
+  });
 
-      expect(mockOpenDialog).toHaveBeenCalledWith('alm-prl-dialog');
+  describe('Level update', () => {
+    it('updateLevel_validItem_savePayloadReflectsNewLevel', () => {
+      const onUpdate = jest.fn();
+      renderPreference({ isLevelsEnabled: true, onUpdate });
+      fireEvent.click(screen.getByText('Edit'));
+      fireEvent.click(screen.getByTestId('change-level-btn')); // sets skill-1 levels → ['intermediate']
+      fireEvent.click(screen.getByText('Save'));
+      const passedCriteria = onUpdate.mock.calls[0][0].detail.criteria;
+      expect(passedCriteria.find((c: any) => c.id === 'skill-1').levels).toEqual(['intermediate']);
     });
 
-    it('should open dialog in mobile edit mode', () => {
-      renderComponent();
-      const editButton = screen.getByText(/edit/i);
-      fireEvent.click(editButton);
+    it('updateLevel_missingItemId_callsConsoleError', () => {
+      const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+      renderPreference({ isLevelsEnabled: true });
+      fireEvent.click(screen.getByText('Edit'));
+      fireEvent.click(screen.getByTestId('change-level-no-id-btn'));
+      expect(errorSpy).toHaveBeenCalledWith('NO data in custom event : ', expect.any(String));
+      errorSpy.mockRestore();
+    });
+  });
 
-      expect(mockOpenDialog).toHaveBeenCalledWith('alm-prl-dialog');
+  describe('Mobile edit mode', () => {
+    beforeEach(() => {
+      Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 375 });
     });
 
-    it('should close dialog when exiting mobile edit mode', () => {
+    it('mobile_editClick_callsOpenDialogNotCloseDialog', () => {
+      renderPreference();
+      fireEvent.click(screen.getByText('Edit'));
+      expect(mockOpenDialog).toHaveBeenCalledWith('alm-prl-dialog');
+      expect(mockCloseDialog).not.toHaveBeenCalled();
+    });
+
+    it('mobile_cancelClick_callsCloseDialog', () => {
       mockIsOpen.mockReturnValue(true);
-      renderComponent();
-      const editButton = screen.getByText(/edit/i);
-      fireEvent.click(editButton); // Enter edit mode
-      
-      mockOpenDialog.mockClear();
-      mockCloseDialog.mockClear();
-      
-      const cancelButton = screen.getByText(/cancel/i);
-      fireEvent.click(cancelButton); // Exit edit mode
-
+      renderPreference();
+      fireEvent.click(screen.getByText('Edit'));
+      fireEvent.click(screen.getByText('Cancel'));
       expect(mockCloseDialog).toHaveBeenCalledWith('alm-prl-dialog');
     });
 
-    it('should render mobile dialog when isOpen returns true', () => {
+    it('mobile_isOpenTrue_rendersDialogContainingPrlChips', () => {
       mockIsOpen.mockReturnValue(true);
-      renderComponent();
-      const editButton = screen.getByText(/edit/i);
-      fireEvent.click(editButton);
-
-      expect(screen.getByTestId('dialog-alm-prl-dialog')).toHaveAttribute('data-testid', 'dialog-alm-prl-dialog');
+      renderPreference();
+      fireEvent.click(screen.getByText('Edit'));
+      expect(screen.getByTestId('dialog-alm-prl-dialog')).toBeInTheDocument();
+      expect(screen.getByTestId('prl-chips')).toBeInTheDocument();
     });
 
-    it('should show formatted criteria outside dialog in mobile view', () => {
+    it('mobile_levelsDisabled_showsSaveAndCancelDirectly', () => {
       mockIsOpen.mockReturnValue(true);
-      renderComponent();
-      const editButton = screen.getByText(/edit/i);
-      fireEvent.click(editButton);
-
-      // Criteria should still be visible outside dialog
-      const container = screen.getByTestId('dialog-alm-prl-dialog').parentElement;
-      expect(container?.textContent).toContain('Skill 1, Skill 2');
+      renderPreference({ isLevelsEnabled: false });
+      fireEvent.click(screen.getByText('Edit'));
+      expect(screen.getByText('Save')).toBeInTheDocument();
+      expect(screen.getByText('Cancel')).toBeInTheDocument();
+      expect(screen.queryByText('Next')).not.toBeInTheDocument();
     });
-  });
 
-  describe('Mobile Multi-Screen Flow', () => {
-    beforeEach(() => {
-      Object.defineProperty(window, 'innerWidth', {
-        writable: true,
-        configurable: true,
-        value: 375,
-      });
+    it('mobile_levelsEnabled_criteriaScreen_showsNextAndCancelNotSave', () => {
       mockIsOpen.mockReturnValue(true);
+      renderPreference({ isLevelsEnabled: true });
+      fireEvent.click(screen.getByText('Edit'));
+      expect(screen.getByText('Next')).toBeInTheDocument();
+      expect(screen.getByText('Cancel')).toBeInTheDocument();
+      expect(screen.queryByText('Save')).not.toBeInTheDocument();
+      expect(screen.getByTestId('prl-chips')).toBeInTheDocument();
+      expect(screen.queryByTestId('prl-level-selector')).not.toBeInTheDocument();
     });
 
-    it('should show Next button on criteria screen when levels enabled', () => {
-      renderComponent({ isLevelsEnabled: true });
-      const editButton = screen.getByText(/edit/i);
-      fireEvent.click(editButton);
-
-      expect(screen.getByText(/next/i)).toHaveTextContent(/next/i);
+    it('mobile_levelsEnabled_nextDisabledWhenNoCriteriaSelected', () => {
+      mockIsOpen.mockReturnValue(true);
+      renderPreference({ isLevelsEnabled: true, selectedCriteria: [] });
+      fireEvent.click(screen.getByText('Edit'));
+      expect(screen.getByText('Next')).toBeDisabled();
     });
 
-    it('should navigate to levels screen when Next is clicked', () => {
-      renderComponent({ isLevelsEnabled: true });
-      const editButton = screen.getByText(/edit/i);
-      fireEvent.click(editButton);
-
-      const nextButton = screen.getByText(/next/i);
-      fireEvent.click(nextButton);
-
-      expect(screen.getByText(/back/i)).toHaveTextContent(/back/i);
+    it('mobile_levelsEnabled_nextClick_transitionsToLevelsScreenWithBackAndSave', () => {
+      mockIsOpen.mockReturnValue(true);
+      renderPreference({ isLevelsEnabled: true });
+      fireEvent.click(screen.getByText('Edit'));
+      fireEvent.click(screen.getByText('Next'));
+      expect(screen.getByText('Back')).toBeInTheDocument();
+      expect(screen.getByText('Save')).toBeInTheDocument();
+      expect(screen.queryByText('Next')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('prl-chips')).not.toBeInTheDocument();
+      expect(screen.getByTestId('prl-level-selector')).toBeInTheDocument();
     });
 
-    it('should show Back button on levels screen', () => {
-      renderComponent({ isLevelsEnabled: true });
-      const editButton = screen.getByText(/edit/i);
-      fireEvent.click(editButton);
-
-      const nextButton = screen.getByText(/next/i);
-      fireEvent.click(nextButton);
-
-      expect(screen.getByText(/back/i)).toHaveTextContent(/back/i);
+    it('mobile_levelsEnabled_backClick_returnsToChipsScreen', () => {
+      mockIsOpen.mockReturnValue(true);
+      renderPreference({ isLevelsEnabled: true });
+      fireEvent.click(screen.getByText('Edit'));
+      fireEvent.click(screen.getByText('Next'));
+      fireEvent.click(screen.getByText('Back'));
+      expect(screen.getByText('Next')).toBeInTheDocument();
+      expect(screen.getByTestId('prl-chips')).toBeInTheDocument();
+      expect(screen.queryByTestId('prl-level-selector')).not.toBeInTheDocument();
     });
 
-    it('should navigate back to criteria screen when Back is clicked', () => {
-      renderComponent({ isLevelsEnabled: true });
-      const editButton = screen.getByText(/edit/i);
-      fireEvent.click(editButton);
-
-      const nextButton = screen.getByText(/next/i);
-      fireEvent.click(nextButton);
-
-      const backButton = screen.getByText(/back/i);
-      fireEvent.click(backButton);
-
-      expect(screen.getByText(/next/i)).toHaveTextContent(/next/i);
-    });
-
-    it('should disable Next button when no criteria selected', () => {
-      renderComponent({ isLevelsEnabled: true, selectedCriteria: [] });
-      const editButton = screen.getByText(/edit/i);
-      fireEvent.click(editButton);
-
-      const nextButton = screen.getByText(/next/i);
-      expect(nextButton.hasAttribute('disabled')).toBe(true);
-    });
-
-    it('should show PrlChips on criteria screen in mobile', () => {
-      renderComponent({ isLevelsEnabled: true });
-      const editButton = screen.getByText(/edit/i);
-      fireEvent.click(editButton);
-
-      expect(screen.getByTestId('prl-chips')).toHaveAttribute('data-testid', 'prl-chips');
-      expect(screen.queryByTestId('prl-level-selector')).toBeNull();
-    });
-
-    it('should show PrlLevelSelector on levels screen in mobile', () => {
-      renderComponent({ isLevelsEnabled: true });
-      const editButton = screen.getByText(/edit/i);
-      fireEvent.click(editButton);
-
-      const nextButton = screen.getByText(/next/i);
-      fireEvent.click(nextButton);
-
-      expect(screen.queryByTestId('prl-chips')).toBeNull();
-      expect(screen.getByTestId('prl-level-selector')).toHaveAttribute('data-testid', 'prl-level-selector');
-    });
-
-    it('should update dialog heading on levels screen', () => {
-      renderComponent({ isLevelsEnabled: true });
-      const editButton = screen.getByText(/edit/i);
-      fireEvent.click(editButton);
-
-      const nextButton = screen.getByText(/next/i);
-      fireEvent.click(nextButton);
-
-      const heading = screen.getByTestId('heading');
-      expect(heading.textContent).toContain('Levels');
-    });
-
-    it('should handle multiple screen transitions in mobile', () => {
-      renderComponent({ isLevelsEnabled: true });
-      const editButton = screen.getByText(/edit/i);
-      
-      // Open dialog - should be on criteria screen
-      fireEvent.click(editButton);
-      expect(mockOpenDialog).toHaveBeenCalledWith('alm-prl-dialog');
-      expect(screen.getByText(/next/i)).toBeTruthy();
-      
-      // Navigate to levels screen
-      const nextButton = screen.getByText(/next/i);
-      fireEvent.click(nextButton);
-      expect(screen.getByText(/back/i)).toBeTruthy();
-      expect(screen.getByText(/save/i)).toBeTruthy();
-
-      // Navigate back to criteria screen
-      const backButton = screen.getByText(/back/i);
-      fireEvent.click(backButton);
-      expect(screen.getByText(/next/i)).toBeTruthy();
-    });
-  });
-
-  describe('Props Updates', () => {
-    it('should update selectedCriteria when props change', () => {
-      const { rerender } = renderComponent();
-
-      const newCriteria = [
-        { id: 'skill-3', name: 'Skill 3', levels: ['beginner'] },
-      ];
-
-      rerender(
-        <IntlProvider locale="en" messages={{}}>
-          <PrlPreference {...defaultProps} selectedCriteria={newCriteria} />
-        </IntlProvider>
-      );
-
-      expect(screen.getByText('Skill 3')).toHaveTextContent('Skill 3');
-    });
-
-    it('should handle undefined selectedCriteria', () => {
-      const { container } = renderComponent({ selectedCriteria: undefined });
-      expect(container.firstChild).not.toBeNull();
-    });
-  });
-
-  describe('Edge Cases', () => {
-    it('should handle empty selectedCriteria array', () => {
-      renderComponent({ selectedCriteria: [] });
-      expect(screen.getByText(/edit/i)).toHaveTextContent(/edit/i);
-    });
-
-    it('should handle empty allCriteria array', () => {
-      const { container } = renderComponent({ allCriteria: [] });
-      expect(container.firstChild).not.toBeNull();
-    });
-
-    it('should handle missing heading prop', () => {
-      const { container } = renderComponent({ heading: '' });
-      expect(container.firstChild).not.toBeNull();
-    });
-
-    it('should handle criteria without levels property', () => {
-      const criteriaWithoutLevels = [
-        { id: 'skill-1', name: 'Skill 1' },
-      ];
-      const { container } = renderComponent({ selectedCriteria: criteriaWithoutLevels });
-      expect(container.textContent).toContain('Skill 1');
-    });
-  });
-
-  describe('Accessibility', () => {
-    it('should render buttons with proper text', () => {
-      renderComponent();
-      expect(screen.getByText(/edit/i)).toHaveTextContent(/edit/i);
-    });
-
-    it('should have proper heading structure', () => {
-      const { container } = renderComponent();
-      expect(container.textContent).toContain('Skills');
-    });
-
-    it('should render disabled buttons with proper attribute', () => {
-      renderComponent({ selectedCriteria: [], isSaving: false });
-      const editButton = screen.getByText(/edit/i);
-      fireEvent.click(editButton);
-
-      const saveButton = screen.getByText(/save/i);
-      expect(saveButton.hasAttribute('disabled')).toBe(true);
+    it('mobile_levelsEnabled_levelsScreenHeading_containsLevels', () => {
+      mockIsOpen.mockReturnValue(true);
+      renderPreference({ isLevelsEnabled: true });
+      fireEvent.click(screen.getByText('Edit'));
+      fireEvent.click(screen.getByText('Next'));
+      expect(screen.getByText('Select Prefered Levels')).toBeInTheDocument();
     });
   });
 });

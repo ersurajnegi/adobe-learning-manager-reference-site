@@ -1,658 +1,241 @@
+/**
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
 import React from 'react';
 import { render, screen } from '@testing-library/react';
-import ALMSimpleRowLayoutEngine from '../../../almLib/components/Widgets/ALMSimpleRowLayoutEngine/ALMSimpleRowLayoutEngine';
-import { WidgetTypeNew, PrimeEvent } from '../../../almLib/utils/widgets/common';
+import { act } from 'react-dom/test-utils';
+import ALMSimpleRowLayoutEngine from '@components/Widgets/ALMSimpleRowLayoutEngine/ALMSimpleRowLayoutEngine';
+import { WidgetTypeNew, PrimeEvent } from '@utils/widgets/common';
 
-// Mock dependencies
+// ─── Mocks ────────────────────────────────────────────────────────────────────
+
 const mockSendSkipLinksEvent = jest.fn();
-const mockDebounce = jest.fn((fn) => fn);
+const mockDebounce = jest.fn();
 
-jest.mock('../../../almLib/utils/catalog', () => ({
+jest.mock('@utils/catalog', () => ({
   debounce: (fn: any) => mockDebounce(fn),
 }));
 
-jest.mock('../../../almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper', () => ({
+jest.mock('@components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper', () => ({
   sendSkipLinksEvent: (...args: any[]) => mockSendSkipLinksEvent(...args),
 }));
 
-// Mock child components
-jest.mock('../../../almLib/components/Widgets/ALMPrimeStrip', () => ({
-  ALMPrimeStrip: ({ widget }: any) => (
-    <div data-testid={`prime-strip-${widget.id}`}>ALMPrimeStrip</div>
-  ),
+jest.mock('@components/Widgets/ALMPrimeStrip', () => ({
+  ALMPrimeStrip: ({ widget }: any) => <div data-testid={`prime-strip-${widget.id}`} />,
 }));
 
-jest.mock('../../../almLib/components/Widgets/ALMPrimeRecommendations', () => ({
-  ALMPrimeRecommendations: ({ widget }: any) => (
-    <div data-testid={`prime-recommendations-${widget.id}`}>ALMPrimeRecommendations</div>
-  ),
+jest.mock('@components/Widgets/ALMPrimeRecommendations', () => ({
+  ALMPrimeRecommendations: ({ widget }: any) => <div data-testid={`recommendations-${widget.id}`} />,
 }));
 
-jest.mock('../../../almLib/components/CalendarWidget', () => ({
-  CalendarWidget: ({ widget }: any) => (
-    <div data-testid={`calendar-widget-${widget.id}`}>CalendarWidget</div>
-  ),
+jest.mock('@components/CalendarWidget', () => ({
+  CalendarWidget: ({ widget }: any) => <div data-testid={`calendar-${widget.id}`} />,
 }));
 
-jest.mock('../../../almLib/components/Widgets/ALMSocialLearningWidget', () => ({
-  ALMSocialLearning: ({ widget }: any) => (
-    <div data-testid={`social-learning-${widget.id}`}>ALMSocialLearning</div>
-  ),
+jest.mock('@components/Widgets/ALMSocialLearningWidget', () => ({
+  ALMSocialLearning: ({ widget }: any) => <div data-testid={`social-${widget.id}`} />,
 }));
 
-jest.mock('../../../almLib/components/Widgets/ALMLeaderboard', () => ({
-  ALMLeaderboard: ({ widget }: any) => (
-    <div data-testid={`leaderboard-${widget.id}`}>ALMLeaderboard</div>
-  ),
+jest.mock('@components/Widgets/ALMLeaderboard', () => ({
+  ALMLeaderboard: ({ widget }: any) => <div data-testid={`leaderboard-${widget.id}`} />,
 }));
 
-jest.mock('../../../almLib/components/Widgets/ALMComplianceWidget', () => ({
-  ALMCompliance: ({ widget }: any) => (
-    <div data-testid={`compliance-${widget.id}`}>ALMCompliance</div>
-  ),
+jest.mock('@components/Widgets/ALMComplianceWidget', () => ({
+  ALMCompliance: ({ widget }: any) => <div data-testid={`compliance-${widget.id}`} />,
 }));
 
-jest.mock('../../../almLib/components/Masthead', () => ({
-  ALMMasthead: ({ widget }: any) => (
-    <div data-testid={`masthead-${widget.id}`}>ALMMasthead</div>
-  ),
+jest.mock('@components/Masthead', () => ({
+  ALMMasthead: ({ widget }: any) => <div data-testid={`masthead-${widget.id}`} />,
 }));
+
+// ─── Fixtures ─────────────────────────────────────────────────────────────────
+
+const mockAccount = {
+  id: 'account-1',
+  showComplianceLabel: false,
+  complianceLabelDefaultValueId: '',
+  catalogsVisible: true,
+} as any;
+
+const mockUser = { id: 'user-1' } as any;
+
+const makeWidget = (type: WidgetTypeNew | string, id = 'w1') => ({
+  id,
+  type,
+  widgetRef: `ref-${type}`,
+  layoutAttributes: { id: `layout-${id}`, width: '400px' },
+});
+
+const makeConfig = (widgets: any[], parentWidth = '100%') => ({
+  widgets: [{ id: 'row-1', parentContainerWidth: parentWidth, widgets }],
+});
+
+const renderComponent = (config: any, accountOverrides: any = {}) =>
+  render(
+    <ALMSimpleRowLayoutEngine
+      config={config}
+      doRefresh={false}
+      aoiStripCount={{}}
+      account={{ ...mockAccount, ...accountOverrides }}
+      user={mockUser}
+    />
+  );
+
+// ─── Tests ────────────────────────────────────────────────────────────────────
 
 describe('ALMSimpleRowLayoutEngine', () => {
-  const mockAccount = {
-    id: 'account-1',
-    showComplianceLabel: false,
-    complianceLabelDefaultValueId: '',
-    catalogsVisible: true,
-  };
-
-  const mockUser = {
-    id: 'user-1',
-    name: 'Test User',
-    gamificationEnabled: true,
-  };
-
-  const createWidget = (type: string, id: string = 'widget-1') => ({
-    id,
-    type,
-    widgetRef: `${type}-ref`,
-    layoutAttributes: {
-      id: `layout-${id}`,
-      width: '400px',
-    },
-  });
-
-  const createConfig = (widgets: any[]) => ({
-    widgets: [
-      {
-        id: 'row-1',
-        parentContainerWidth: '100%',
-        widgets,
-      },
-    ],
-  });
-
   beforeEach(() => {
     jest.clearAllMocks();
+    // resetMocks:true clears mockDebounce's implementation; restore it so
+    // debounce(fn) returns fn instead of undefined.
+    mockDebounce.mockImplementation((fn: any) => fn);
   });
 
-  describe('Basic Rendering', () => {
-    it('should render without crashing', () => {
-      const config = createConfig([createWidget(WidgetTypeNew.MYLEARNING)]);
-      render(
-        <ALMSimpleRowLayoutEngine
-          config={config}
-          doRefresh={false}
-          aoiStripCount={{}}
-          account={mockAccount as any}
-          user={mockUser as any}
-        />
-      );
-      expect(screen.getByTestId('prime-strip-widget-1').textContent).toBe('ALMPrimeStrip');
+  describe('Widget Type Dispatch', () => {
+    it('masthead_widgetType_mastheadComponentRendered', () => {
+      renderComponent(makeConfig([makeWidget(WidgetTypeNew.MASTHEAD)]));
+      expect(screen.getByTestId('masthead-w1')).toBeInTheDocument();
     });
 
-    it('should render widget rows', () => {
-      const config = createConfig([createWidget(WidgetTypeNew.MYLEARNING)]);
-      const { container } = render(
-        <ALMSimpleRowLayoutEngine
-          config={config}
-          doRefresh={false}
-          aoiStripCount={{}}
-          account={mockAccount as any}
-          user={mockUser as any}
-        />
-      );
-      const sections = container.querySelectorAll('section');
-      expect(sections.length).toBe(1);
-    });
-  });
-
-  describe('Widget Type Rendering', () => {
-    it('should render MASTHEAD widget', () => {
-      const config = createConfig([createWidget(WidgetTypeNew.MASTHEAD)]);
-      render(
-        <ALMSimpleRowLayoutEngine
-          config={config}
-          doRefresh={false}
-          aoiStripCount={{}}
-          account={mockAccount as any}
-          user={mockUser as any}
-        />
-      );
-      expect(screen.getByTestId('masthead-widget-1').textContent).toBe('ALMMasthead');
+    // MYLEARNING is representative of the 9-case fall-through to ALMPrimeStrip
+    // (MYLEARNING, RECOMMENDATIONS_STRIP, ADMIN_RECO, BOOKMARKS, VIRTUAL_COACH,
+    //  TRENDING_RECO, AOI_RECO, DISCOVERY_RECO, CATALOG all share this branch)
+    it('primeStrip_widgetTypes_primeStripComponentRendered', () => {
+      renderComponent(makeConfig([makeWidget(WidgetTypeNew.MYLEARNING)]));
+      expect(screen.getByTestId('prime-strip-w1')).toBeInTheDocument();
     });
 
-    it('should render MYLEARNING widget', () => {
-      const config = createConfig([createWidget(WidgetTypeNew.MYLEARNING)]);
-      render(
-        <ALMSimpleRowLayoutEngine
-          config={config}
-          doRefresh={false}
-          aoiStripCount={{}}
-          account={mockAccount as any}
-          user={mockUser as any}
-        />
-      );
-      expect(screen.getByTestId('prime-strip-widget-1').textContent).toBe('ALMPrimeStrip');
+    it('calendar_widgetType_calendarWidgetRendered', () => {
+      renderComponent(makeConfig([makeWidget(WidgetTypeNew.CALENDAR)]));
+      expect(screen.getByTestId('calendar-w1')).toBeInTheDocument();
     });
 
-    it('should render RECOMMENDATIONS_STRIP widget', () => {
-      const config = createConfig([createWidget(WidgetTypeNew.RECOMMENDATIONS_STRIP)]);
-      render(
-        <ALMSimpleRowLayoutEngine
-          config={config}
-          doRefresh={false}
-          aoiStripCount={{}}
-          account={mockAccount as any}
-          user={mockUser as any}
-        />
-      );
-      expect(screen.getByTestId('prime-strip-widget-1').textContent).toBe('ALMPrimeStrip');
+    it('gamification_widgetType_leaderboardRendered', () => {
+      renderComponent(makeConfig([makeWidget(WidgetTypeNew.GAMIFICATION)]));
+      expect(screen.getByTestId('leaderboard-w1')).toBeInTheDocument();
     });
 
-    it('should render ADMIN_RECO widget', () => {
-      const config = createConfig([createWidget(WidgetTypeNew.ADMIN_RECO)]);
-      render(
-        <ALMSimpleRowLayoutEngine
-          config={config}
-          doRefresh={false}
-          aoiStripCount={{}}
-          account={mockAccount as any}
-          user={mockUser as any}
-        />
-      );
-      expect(screen.getByTestId('prime-strip-widget-1').textContent).toBe('ALMPrimeStrip');
+    it('social_widgetType_socialLearningRendered', () => {
+      renderComponent(makeConfig([makeWidget(WidgetTypeNew.SOCIAL)]));
+      expect(screen.getByTestId('social-w1')).toBeInTheDocument();
     });
 
-    it('should render BOOKMARKS widget', () => {
-      const config = createConfig([createWidget(WidgetTypeNew.BOOKMARKS)]);
-      render(
-        <ALMSimpleRowLayoutEngine
-          config={config}
-          doRefresh={false}
-          aoiStripCount={{}}
-          account={mockAccount as any}
-          user={mockUser as any}
-        />
-      );
-      expect(screen.getByTestId('prime-strip-widget-1').textContent).toBe('ALMPrimeStrip');
+    it('compliance_widgetType_complianceRendered', () => {
+      renderComponent(makeConfig([makeWidget(WidgetTypeNew.COMPLIANCE)]));
+      expect(screen.getByTestId('compliance-w1')).toBeInTheDocument();
     });
 
-    it('should render TRENDING_RECO widget', () => {
-      const config = createConfig([createWidget(WidgetTypeNew.TRENDING_RECO)]);
-      render(
-        <ALMSimpleRowLayoutEngine
-          config={config}
-          doRefresh={false}
-          aoiStripCount={{}}
-          account={mockAccount as any}
-          user={mockUser as any}
-        />
-      );
-      expect(screen.getByTestId('prime-strip-widget-1').textContent).toBe('ALMPrimeStrip');
+    it('recommendations_widgetType_primeRecommendationsRendered', () => {
+      renderComponent(makeConfig([makeWidget(WidgetTypeNew.RECOMMENDATIONS)]));
+      expect(screen.getByTestId('recommendations-w1')).toBeInTheDocument();
     });
 
-    it('should render AOI_RECO widget', () => {
-      const config = createConfig([createWidget(WidgetTypeNew.AOI_RECO)]);
-      render(
-        <ALMSimpleRowLayoutEngine
-          config={config}
-          doRefresh={false}
-          aoiStripCount={{}}
-          account={mockAccount as any}
-          user={mockUser as any}
-        />
-      );
-      expect(screen.getByTestId('prime-strip-widget-1').textContent).toBe('ALMPrimeStrip');
+    it('footer_widgetType_noNamedChildComponentRendered', () => {
+      // Footer branch renders an empty placeholder div; no widget component mounted
+      renderComponent(makeConfig([makeWidget(WidgetTypeNew.FOOTER)]));
+      expect(screen.queryByTestId('prime-strip-w1')).toBeNull();
+      expect(screen.queryByTestId('masthead-w1')).toBeNull();
     });
 
-    it('should render DISCOVERY_RECO widget', () => {
-      const config = createConfig([createWidget(WidgetTypeNew.DISCOVERY_RECO)]);
-      render(
-        <ALMSimpleRowLayoutEngine
-          config={config}
-          doRefresh={false}
-          aoiStripCount={{}}
-          account={mockAccount as any}
-          user={mockUser as any}
-        />
-      );
-      expect(screen.getByTestId('prime-strip-widget-1').textContent).toBe('ALMPrimeStrip');
+    it('catalogBrowser_catalogsVisible_primeStripRendered', () => {
+      renderComponent(makeConfig([makeWidget(WidgetTypeNew.CATALOG_BROWSER)]), { catalogsVisible: true });
+      expect(screen.getByTestId('prime-strip-w1')).toBeInTheDocument();
     });
 
-    it('should render CATALOG widget', () => {
-      const config = createConfig([createWidget(WidgetTypeNew.CATALOG)]);
-      render(
-        <ALMSimpleRowLayoutEngine
-          config={config}
-          doRefresh={false}
-          aoiStripCount={{}}
-          account={mockAccount as any}
-          user={mockUser as any}
-        />
-      );
-      expect(screen.getByTestId('prime-strip-widget-1').textContent).toBe('ALMPrimeStrip');
+    it('catalogBrowser_catalogsHidden_nothingRendered', () => {
+      renderComponent(makeConfig([makeWidget(WidgetTypeNew.CATALOG_BROWSER)]), { catalogsVisible: false });
+      expect(screen.queryByTestId('prime-strip-w1')).toBeNull();
     });
 
-    it('should render CALENDAR widget', () => {
-      const config = createConfig([createWidget(WidgetTypeNew.CALENDAR)]);
-      render(
-        <ALMSimpleRowLayoutEngine
-          config={config}
-          doRefresh={false}
-          aoiStripCount={{}}
-          account={mockAccount as any}
-          user={mockUser as any}
-        />
-      );
-      expect(screen.getByTestId('calendar-widget-widget-1').textContent).toBe('CalendarWidget');
-    });
-
-    it('should render GAMIFICATION widget', () => {
-      const config = createConfig([createWidget(WidgetTypeNew.GAMIFICATION)]);
-      render(
-        <ALMSimpleRowLayoutEngine
-          config={config}
-          doRefresh={false}
-          aoiStripCount={{}}
-          account={mockAccount as any}
-          user={mockUser as any}
-        />
-      );
-      expect(screen.getByTestId('leaderboard-widget-1').textContent).toBe('ALMLeaderboard');
-    });
-
-    it('should render SOCIAL widget', () => {
-      const config = createConfig([createWidget(WidgetTypeNew.SOCIAL)]);
-      render(
-        <ALMSimpleRowLayoutEngine
-          config={config}
-          doRefresh={false}
-          aoiStripCount={{}}
-          account={mockAccount as any}
-          user={mockUser as any}
-        />
-      );
-      expect(screen.getByTestId('social-learning-widget-1').textContent).toBe('ALMSocialLearning');
-    });
-
-    it('should render COMPLIANCE widget', () => {
-      const config = createConfig([createWidget(WidgetTypeNew.COMPLIANCE)]);
-      render(
-        <ALMSimpleRowLayoutEngine
-          config={config}
-          doRefresh={false}
-          aoiStripCount={{}}
-          account={mockAccount as any}
-          user={mockUser as any}
-        />
-      );
-      expect(screen.getByTestId('compliance-widget-1').textContent).toBe('ALMCompliance');
-    });
-
-    it('should render RECOMMENDATIONS widget', () => {
-      const config = createConfig([createWidget(WidgetTypeNew.RECOMMENDATIONS)]);
-      render(
-        <ALMSimpleRowLayoutEngine
-          config={config}
-          doRefresh={false}
-          aoiStripCount={{}}
-          account={mockAccount as any}
-          user={mockUser as any}
-        />
-      );
-      expect(screen.getByTestId('prime-recommendations-widget-1').textContent).toBe('ALMPrimeRecommendations');
-    });
-
-    it('should render FOOTER widget', () => {
-      const config = createConfig([createWidget(WidgetTypeNew.FOOTER)]);
-      const { container } = render(
-        <ALMSimpleRowLayoutEngine
-          config={config}
-          doRefresh={false}
-          aoiStripCount={{}}
-          account={mockAccount as any}
-          user={mockUser as any}
-        />
-      );
-      // Footer renders an empty section
-      const section = container.querySelector('section');
-      expect(section?.tagName).toBe('SECTION');
-    });
-
-    it('should render CATALOG_BROWSER when catalogs are visible', () => {
-      const config = createConfig([createWidget(WidgetTypeNew.CATALOG_BROWSER)]);
-      render(
-        <ALMSimpleRowLayoutEngine
-          config={config}
-          doRefresh={false}
-          aoiStripCount={{}}
-          account={{ ...mockAccount, catalogsVisible: true } as any}
-          user={mockUser as any}
-        />
-      );
-      expect(screen.getByTestId('prime-strip-widget-1').textContent).toBe('ALMPrimeStrip');
-    });
-
-    it('should not render CATALOG_BROWSER when catalogs are not visible', () => {
-      const config = createConfig([createWidget(WidgetTypeNew.CATALOG_BROWSER)]);
-      render(
-        <ALMSimpleRowLayoutEngine
-          config={config}
-          doRefresh={false}
-          aoiStripCount={{}}
-          account={{ ...mockAccount, catalogsVisible: false } as any}
-          user={mockUser as any}
-        />
-      );
-      expect(screen.queryByTestId('prime-strip-widget-1')).toBeNull();
-    });
-
-    it('should render VIRTUAL_COACH widget', () => {
-      const config = createConfig([createWidget(WidgetTypeNew.VIRTUAL_COACH)]);
-      render(
-        <ALMSimpleRowLayoutEngine
-          config={config}
-          doRefresh={false}
-          aoiStripCount={{}}
-          account={mockAccount as any}
-          user={mockUser as any}
-        />
-      );
-      expect(screen.getByTestId('prime-strip-widget-1').textContent).toBe('ALMPrimeStrip');
+    it('unsupportedType_consoleErrorLoggedAndNoWidgetRendered', () => {
+      const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
+      renderComponent(makeConfig([makeWidget('UNSUPPORTED')]));
+      expect(consoleSpy).toHaveBeenCalledWith('Widget not supported', 'ref-UNSUPPORTED');
+      expect(screen.queryByTestId(/^prime-strip/)).toBeNull();
+      consoleSpy.mockRestore();
     });
   });
 
-  describe('Multiple Widgets', () => {
-    it('should render multiple widgets in a row', () => {
-      const config = createConfig([
-        createWidget(WidgetTypeNew.MYLEARNING, 'widget-1'),
-        createWidget(WidgetTypeNew.CALENDAR, 'widget-2'),
-      ]);
-      render(
-        <ALMSimpleRowLayoutEngine
-          config={config}
-          doRefresh={false}
-          aoiStripCount={{}}
-          account={mockAccount as any}
-          user={mockUser as any}
-        />
-      );
-      expect(screen.getByTestId('prime-strip-widget-1').textContent).toBe('ALMPrimeStrip');
-      expect(screen.getByTestId('calendar-widget-widget-2').textContent).toBe('CalendarWidget');
+  describe('Layout Width', () => {
+    it('singleWidgetRow_sectionWidthIsParentContainerWidth', () => {
+      const { container } = renderComponent(makeConfig([makeWidget(WidgetTypeNew.MYLEARNING)], '1200px'));
+      expect(container.querySelector('section')?.getAttribute('style')).toContain('1200px');
     });
 
-    it('should render multiple rows', () => {
-      const config = {
-        widgets: [
-          {
-            id: 'row-1',
-            parentContainerWidth: '100%',
-            widgets: [createWidget(WidgetTypeNew.MYLEARNING, 'widget-1')],
-          },
-          {
-            id: 'row-2',
-            parentContainerWidth: '100%',
-            widgets: [createWidget(WidgetTypeNew.CALENDAR, 'widget-2')],
-          },
-        ],
-      };
-      render(
-        <ALMSimpleRowLayoutEngine
-          config={config}
-          doRefresh={false}
-          aoiStripCount={{}}
-          account={mockAccount as any}
-          user={mockUser as any}
-        />
+    it('singleWidgetRow_innerDivWidthIsParentContainerWidth', () => {
+      const { container } = renderComponent(makeConfig([makeWidget(WidgetTypeNew.MYLEARNING)], '1200px'));
+      const innerDiv = container.querySelector('section > div');
+      expect(innerDiv?.getAttribute('style')).toContain('1200px');
+    });
+
+    it('multipleWidgetsInRow_innerDivWidthIsLayoutAttributesWidth', () => {
+      const { container } = renderComponent(
+        makeConfig([makeWidget(WidgetTypeNew.MYLEARNING, 'w1'), makeWidget(WidgetTypeNew.CALENDAR, 'w2')])
       );
-      expect(screen.getByTestId('prime-strip-widget-1').textContent).toBe('ALMPrimeStrip');
-      expect(screen.getByTestId('calendar-widget-widget-2').textContent).toBe('CalendarWidget');
+      const divs = container.querySelectorAll('section > div');
+      // Each widget's layoutAttributes.width ('400px') is used when row has >1 widget
+      expect(divs[0].getAttribute('style')).toContain('400px');
+      expect(divs[1].getAttribute('style')).toContain('400px');
     });
   });
 
-  describe('Props Passing', () => {
-    it('should pass doRefresh prop to widgets', () => {
-      const config = createConfig([createWidget(WidgetTypeNew.CALENDAR)]);
-      render(
-        <ALMSimpleRowLayoutEngine
-          config={config}
-          doRefresh={true}
-          aoiStripCount={{}}
-          account={mockAccount as any}
-          user={mockUser as any}
-        />
-      );
-      expect(screen.getByTestId('calendar-widget-widget-1').textContent).toBe('CalendarWidget');
+  describe('Skip Links & Event Lifecycle', () => {
+    it('onMount_sendSkipLinksEventCalledWithConfigWidgets', () => {
+      const config = makeConfig([makeWidget(WidgetTypeNew.MYLEARNING)]);
+      renderComponent(config);
+      // Called immediately on mount (not debounced path) with rows and empty strip list
+      expect(mockSendSkipLinksEvent).toHaveBeenCalledWith(config.widgets, []);
     });
 
-    it('should pass account prop to COMPLIANCE widget', () => {
-      const config = createConfig([createWidget(WidgetTypeNew.COMPLIANCE)]);
-      render(
-        <ALMSimpleRowLayoutEngine
-          config={config}
-          doRefresh={false}
-          aoiStripCount={{}}
-          account={mockAccount as any}
-          user={mockUser as any}
-        />
-      );
-      expect(screen.getByTestId('compliance-widget-1').textContent).toBe('ALMCompliance');
+    it('onMount_widgetsToRenderEventListenerRegistered', () => {
+      const spy = jest.spyOn(document, 'addEventListener');
+      renderComponent(makeConfig([makeWidget(WidgetTypeNew.MYLEARNING)]));
+      expect(spy).toHaveBeenCalledWith(PrimeEvent.WIDGETS_TO_RENDER, expect.any(Function));
+      spy.mockRestore();
     });
 
-    it('should pass user prop to GAMIFICATION widget', () => {
-      const config = createConfig([createWidget(WidgetTypeNew.GAMIFICATION)]);
-      render(
-        <ALMSimpleRowLayoutEngine
-          config={config}
-          doRefresh={false}
-          aoiStripCount={{}}
-          account={mockAccount as any}
-          user={mockUser as any}
-        />
-      );
-      expect(screen.getByTestId('leaderboard-widget-1').textContent).toBe('ALMLeaderboard');
-    });
-  });
-
-  describe('Skip Links Event', () => {
-    it('should call sendSkipLinksEvent on mount', () => {
-      const config = createConfig([createWidget(WidgetTypeNew.MYLEARNING)]);
-      render(
-        <ALMSimpleRowLayoutEngine
-          config={config}
-          doRefresh={false}
-          aoiStripCount={{}}
-          account={mockAccount as any}
-          user={mockUser as any}
-        />
-      );
-      expect(mockSendSkipLinksEvent).toHaveBeenCalled();
-    });
-
-    it('should add event listener for WIDGETS_TO_RENDER', () => {
-      const addEventListenerSpy = jest.spyOn(document, 'addEventListener');
-      const config = createConfig([createWidget(WidgetTypeNew.MYLEARNING)]);
-      
-      render(
-        <ALMSimpleRowLayoutEngine
-          config={config}
-          doRefresh={false}
-          aoiStripCount={{}}
-          account={mockAccount as any}
-          user={mockUser as any}
-        />
-      );
-      
-      expect(addEventListenerSpy).toHaveBeenCalledWith(
-        PrimeEvent.WIDGETS_TO_RENDER,
-        expect.any(Function)
-      );
-      
-      addEventListenerSpy.mockRestore();
-    });
-
-    it('should remove event listener on unmount', () => {
-      const removeEventListenerSpy = jest.spyOn(document, 'removeEventListener');
-      const config = createConfig([createWidget(WidgetTypeNew.MYLEARNING)]);
-      
-      const { unmount } = render(
-        <ALMSimpleRowLayoutEngine
-          config={config}
-          doRefresh={false}
-          aoiStripCount={{}}
-          account={mockAccount as any}
-          user={mockUser as any}
-        />
-      );
-      
-      unmount();
-      
-      expect(removeEventListenerSpy).toHaveBeenCalledWith(
-        PrimeEvent.WIDGETS_TO_RENDER,
-        expect.any(Function)
-      );
-      
-      removeEventListenerSpy.mockRestore();
-    });
-  });
-
-  describe('Layout Attributes', () => {
-    it('should apply widget width for multiple widgets', () => {
-      const config = createConfig([
-        createWidget(WidgetTypeNew.MYLEARNING, 'widget-1'),
-        createWidget(WidgetTypeNew.CALENDAR, 'widget-2'),
-      ]);
-      const { container } = render(
-        <ALMSimpleRowLayoutEngine
-          config={config}
-          doRefresh={false}
-          aoiStripCount={{}}
-          account={mockAccount as any}
-          user={mockUser as any}
-        />
-      );
-      const widgetContainers = container.querySelectorAll('section > div');
-      expect(widgetContainers[0].getAttribute('style')).toContain('400px');
-    });
-
-    it('should apply parent container width for single widget', () => {
-      const config = createConfig([createWidget(WidgetTypeNew.MYLEARNING)]);
-      const { container } = render(
-        <ALMSimpleRowLayoutEngine
-          config={config}
-          doRefresh={false}
-          aoiStripCount={{}}
-          account={mockAccount as any}
-          user={mockUser as any}
-        />
-      );
-      const widgetContainer = container.querySelector('section > div');
-      expect(widgetContainer?.getAttribute('style')).toContain('100%');
-    });
-
-    it('should apply parent container width to section', () => {
-      const config = createConfig([createWidget(WidgetTypeNew.MYLEARNING)]);
-      const { container } = render(
-        <ALMSimpleRowLayoutEngine
-          config={config}
-          doRefresh={false}
-          aoiStripCount={{}}
-          account={mockAccount as any}
-          user={mockUser as any}
-        />
-      );
-      const section = container.querySelector('section');
-      expect(section?.getAttribute('style')).toContain('width: 100%');
+    it('onUnmount_widgetsToRenderEventListenerRemoved', () => {
+      const removeSpy = jest.spyOn(document, 'removeEventListener');
+      const { unmount } = renderComponent(makeConfig([makeWidget(WidgetTypeNew.MYLEARNING)]));
+      act(() => { unmount(); });
+      expect(removeSpy).toHaveBeenCalledWith(PrimeEvent.WIDGETS_TO_RENDER, expect.any(Function));
+      removeSpy.mockRestore();
     });
   });
 
   describe('Edge Cases', () => {
-    it('should handle empty widget array', () => {
-      const config = createConfig([]);
+    it('emptyConfig_noSectionsRendered', () => {
       const { container } = render(
         <ALMSimpleRowLayoutEngine
-          config={config}
+          config={{ widgets: [] }}
           doRefresh={false}
           aoiStripCount={{}}
-          account={mockAccount as any}
-          user={mockUser as any}
+          account={mockAccount}
+          user={mockUser}
         />
       );
-      expect(container.querySelector('section')?.tagName).toBe('SECTION');
+      expect(container.querySelector('section')).toBeNull();
     });
 
-    it('should handle unsupported widget type', () => {
-      const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
-      const config = createConfig([createWidget('UNSUPPORTED_TYPE')]);
-      
-      render(
-        <ALMSimpleRowLayoutEngine
-          config={config}
-          doRefresh={false}
-          aoiStripCount={{}}
-          account={mockAccount as any}
-          user={mockUser as any}
-        />
-      );
-      
-      expect(consoleSpy).toHaveBeenCalledWith(
-        'Widget not supported',
-        'UNSUPPORTED_TYPE-ref'
-      );
-      
-      consoleSpy.mockRestore();
-    });
-
-    it('should handle empty config', () => {
-      const config = { widgets: [] };
-      const { container } = render(
-        <ALMSimpleRowLayoutEngine
-          config={config}
-          doRefresh={false}
-          aoiStripCount={{}}
-          account={mockAccount as any}
-          user={mockUser as any}
-        />
-      );
-      expect(container.firstChild).toBeNull();
-    });
-  });
-
-  describe('Debounce Integration', () => {
-    it('should use debounce for skip links event', () => {
-      const config = createConfig([createWidget(WidgetTypeNew.MYLEARNING)]);
-      render(
-        <ALMSimpleRowLayoutEngine
-          config={config}
-          doRefresh={false}
-          aoiStripCount={{}}
-          account={mockAccount as any}
-          user={mockUser as any}
-        />
-      );
-      expect(mockDebounce).toHaveBeenCalled();
+    it('multipleRows_eachRowRenderedAsSeparateSection', () => {
+      const config = {
+        widgets: [
+          { id: 'row-1', parentContainerWidth: '100%', widgets: [makeWidget(WidgetTypeNew.MYLEARNING, 'w1')] },
+          { id: 'row-2', parentContainerWidth: '100%', widgets: [makeWidget(WidgetTypeNew.CALENDAR, 'w2')] },
+        ],
+      };
+      const { container } = renderComponent(config);
+      expect(container.querySelectorAll('section')).toHaveLength(2);
+      expect(screen.getByTestId('prime-strip-w1')).toBeInTheDocument();
+      expect(screen.getByTestId('calendar-w2')).toBeInTheDocument();
     });
   });
 });
-

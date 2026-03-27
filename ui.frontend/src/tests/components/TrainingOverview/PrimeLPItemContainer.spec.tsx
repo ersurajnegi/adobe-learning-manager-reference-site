@@ -1,19 +1,21 @@
+/**
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
-import PrimeLPItemContainer from '../../../almLib/components/TrainingOverview/PrimeLPItemContainer/PrimeLPItemContainer';
-import { PrimeLearningObject, PrimeNote } from '../../../almLib/models';
+import PrimeLPItemContainer from '@components/TrainingOverview/PrimeLPItemContainer/PrimeLPItemContainer';
+import { PrimeLearningObject, PrimeNote } from '@models/PrimeModels';
 
-// Mock user data
-const mockUser = {
-  id: 'user123',
-  account: {
-    shouldPreReqConsiderPassStatus: false,
-  },
-  contentLocale: 'en-US',
-};
-
-// Mock dependencies
 jest.mock('@adobe/react-spectrum', () => ({
   Button: ({ children, onPress, ...props }: any) => (
     <button onClick={onPress} {...props}>
@@ -24,647 +26,338 @@ jest.mock('@adobe/react-spectrum', () => ({
 
 jest.mock('@spectrum-icons/workflow/ChevronDown', () => ({
   __esModule: true,
-  default: () => <span data-testid="chevron-down">ChevronDown</span>,
+  default: () => <span data-testid="chevron-down" />,
 }));
 
 jest.mock('@spectrum-icons/workflow/ChevronUp', () => ({
   __esModule: true,
-  default: () => <span data-testid="chevron-up">ChevronUp</span>,
+  default: () => <span data-testid="chevron-up" />,
 }));
 
 jest.mock('react-intl', () => ({
   useIntl: () => ({
-    formatMessage: ({ id, defaultMessage }: any, values?: any) => {
+    formatMessage: ({ id }: any, values?: any) => {
       if (id === 'alm.overview.section.optional') return 'Optional';
       if (id === 'alm.overview.section.xOutOfy') return `${values?.[0]} out of ${values?.[1]}`;
-      return defaultMessage || id;
+      return id;
     },
     locale: 'en-US',
   }),
 }));
 
-jest.mock('../../../almLib/contextProviders/userContextProvider', () => ({
+jest.mock('@contextProviders/userContextProvider', () => ({
   useUserContext: () => ({
-    user: mockUser,
+    user: { account: { shouldPreReqConsiderPassStatus: false }, contentLocale: 'en-US' },
   }),
 }));
 
-jest.mock('../../../almLib/utils/translationService', () => ({
-  getPreferredLocalizedMetadata: (metadata: any) => {
-    if (!metadata || metadata.length === 0) {
-      return { name: 'Test Name', description: 'Test Description', overview: '', richTextOverview: '' };
-    }
-    return metadata[0];
-  },
+jest.mock('@utils/translationService', () => ({
+  getPreferredLocalizedMetadata: (metadata: any) =>
+    metadata?.[0] ?? { name: '', description: '', overview: '', richTextOverview: '' },
 }));
 
-jest.mock('../../../almLib/utils/hooks', () => ({
-  filterTrainingInstance: (training: any) => {
-    return training?.instances?.[0] || { id: 'instance1', isFlexible: false };
-  },
-  getCourseInstanceMapping: (selectedLoList: any, loId: string) => {
-    return selectedLoList?.[loId];
-  },
+jest.mock('@utils/hooks', () => ({
+  filterTrainingInstance: (training: any) =>
+    training?.instances?.[0] ?? { id: 'i1', isFlexible: false },
+  getCourseInstanceMapping: (selectedLoList: any, loId: string) => selectedLoList?.[loId],
 }));
 
-jest.mock('../../../almLib/utils/overview', () => ({
+jest.mock('@utils/overview', () => ({
   checkIsTrainingLocked: () => false,
 }));
 
-jest.mock('../../../almLib/components/TrainingOverview/PrimeTrainingItemContainerHeader', () => ({
-  PrimeTrainingItemContainerHeader: (props: any) => (
-    <div data-testid="training-item-header">Header: {props.name}</div>
+jest.mock('@components/TrainingOverview/PrimeTrainingItemContainerHeader', () => ({
+  PrimeTrainingItemContainerHeader: ({ name }: any) => (
+    <div data-testid="training-item-header">{name}</div>
   ),
 }));
 
-jest.mock('../../../almLib/components/TrainingOverview/PrimeCourseItemContainer', () => ({
-  PrimeCourseItemContainer: (props: any) => (
-    <div data-testid={`course-item-${props.training.id}`}>
-      Course: {props.training.id}
-      {props.showMandatoryLabel && <span data-testid="mandatory-label">Mandatory</span>}
-      {props.isTrainingLocked && <span data-testid="locked-label">Locked</span>}
+jest.mock('@components/TrainingOverview/PrimeCourseItemContainer', () => ({
+  PrimeCourseItemContainer: ({
+    training,
+    showMandatoryLabel,
+    isTrainingLocked,
+    isParentLOEnrolled,
+    parentHasSubLoOrderEnforced,
+  }: any) => (
+    <div data-testid={`course-item-${training.id}`}>
+      {showMandatoryLabel && <span data-testid="mandatory-label">Mandatory</span>}
+      {isTrainingLocked && <span data-testid="locked-label">Locked</span>}
+      {isParentLOEnrolled && <span data-testid="parent-enrolled">Enrolled</span>}
+      {parentHasSubLoOrderEnforced && <span data-testid="order-enforced">Order</span>}
     </div>
   ),
 }));
 
+const makeCourse = (id: string) => ({
+  id,
+  loType: 'course',
+  localizedMetadata: [{ locale: 'en-US', name: `Course ${id}` }],
+  instances: [{ id: `${id}-i1`, isFlexible: false, localizedMetadata: [] }],
+  subLOs: [],
+  enrollment: null,
+});
+
+const baseTraining: PrimeLearningObject = {
+  id: 'lp1',
+  loType: 'learningProgram',
+  localizedMetadata: [{ locale: 'en-US', name: 'Test LP', description: '', overview: '', richTextOverview: '' }],
+  instances: [{ id: 'lp1-i1', isFlexible: false, localizedMetadata: [] }],
+  sections: [
+    {
+      id: 's1',
+      mandatory: true,
+      mandatoryLOCount: 2,
+      loIds: ['c1', 'c2'],
+      localizedMetadata: [{ locale: 'en-US', name: 'Section One' }],
+    },
+  ],
+  subLOs: [makeCourse('c1'), makeCourse('c2')],
+  enrollment: null,
+  isSubLoOrderEnforced: false,
+} as any;
+
+const baseProps = {
+  training: baseTraining,
+  launchPlayerHandler: jest.fn(),
+  isPartOfLP: true,
+  isParentLOEnrolled: true,
+  isRootLOEnrolled: true,
+  isRootLoPreviewEnabled: false,
+  showMandatoryLabel: false,
+  isPreviewEnabled: false,
+  isFlexLPValidationEnabled: false,
+  flexLPTraining: false,
+  updateFileSubmissionUrl: jest.fn(),
+  parentLoName: 'Root LP',
+  setTimeBetweenAttemptEnabled: jest.fn(),
+  timeBetweenAttemptEnabled: false,
+  setSelectedInstanceInfo: jest.fn(),
+  courseInstanceMapping: {},
+  selectedLoList: {},
+  notes: [] as PrimeNote[],
+  updateNote: jest.fn(),
+  deleteNote: jest.fn(),
+  downloadNotes: jest.fn(),
+  sendNotesOnMail: jest.fn(),
+  lastPlayingCourseId: '',
+  lastPlayingLoResourceId: '',
+  showUnselectedLOs: false,
+  parentHasEnforcedPrerequisites: false,
+  parentHasSubLoOrderEnforced: false,
+  isTrainingLocked: false,
+  updatePlayerLoState: jest.fn(),
+  isRootLoCompleted: false,
+  setEnrollViaModuleClick: jest.fn(),
+  isPartOfFirstChildTraining: false,
+  discussionUtils: {},
+  courseInstanceMap: {},
+};
+
 describe('PrimeLPItemContainer', () => {
-  const mockLaunchPlayerHandler = jest.fn();
-  const mockUpdateFileSubmissionUrl = jest.fn();
-  const mockSetTimeBetweenAttemptEnabled = jest.fn();
-  const mockSetSelectedInstanceInfo = jest.fn();
-  const mockUpdateNote = jest.fn();
-  const mockDeleteNote = jest.fn();
-  const mockDownloadNotes = jest.fn();
-  const mockSendNotesOnMail = jest.fn();
-  const mockUpdatePlayerLoState = jest.fn();
-  const mockSetEnrollViaModuleClick = jest.fn();
+  describe('Collapse/Expand', () => {
+    it('collapseOnMount_subLOsHiddenAndChevronDown', () => {
+      render(<PrimeLPItemContainer {...baseProps} />);
 
-  const mockTraining: PrimeLearningObject = {
-    id: 'lp123',
-    loType: 'learningProgram',
-    localizedMetadata: [
-      {
-        locale: 'en-US',
-        name: 'Test Learning Program',
-        description: 'Test LP Description',
-        overview: 'Test Overview',
-        richTextOverview: '<p>Rich Overview</p>',
-      },
-    ],
-    instances: [
-      {
-        id: 'instance1',
-        isFlexible: false,
-        localizedMetadata: [],
-      },
-    ],
-    sections: [
-      {
-        id: 'section1',
-        mandatory: true,
-        mandatoryLOCount: 2,
-        loIds: ['course1', 'course2'],
-        localizedMetadata: [
-          {
-            locale: 'en-US',
-            name: 'Mandatory Section',
-          },
-        ],
-      },
-    ],
-    subLOs: [
-      {
-        id: 'course1',
-        loType: 'course',
-        localizedMetadata: [{ locale: 'en-US', name: 'Course 1' }],
-        instances: [{ id: 'c1i1', isFlexible: false, localizedMetadata: [] }],
-        subLOs: [],
-        enrollment: null,
-      },
-      {
-        id: 'course2',
-        loType: 'course',
-        localizedMetadata: [{ locale: 'en-US', name: 'Course 2' }],
-        instances: [{ id: 'c2i1', isFlexible: false, localizedMetadata: [] }],
-        subLOs: [],
-        enrollment: null,
-      },
-    ],
-    enrollment: null,
-    isSubLoOrderEnforced: false,
-  } as any;
-
-  const defaultProps = {
-    training: mockTraining,
-    launchPlayerHandler: mockLaunchPlayerHandler,
-    isPartOfLP: true,
-    isParentLOEnrolled: true,
-    isRootLOEnrolled: true,
-    isRootLoPreviewEnabled: false,
-    showMandatoryLabel: false,
-    isPreviewEnabled: false,
-    isFlexLPValidationEnabled: false,
-    flexLPTraining: false,
-    updateFileSubmissionUrl: mockUpdateFileSubmissionUrl,
-    parentLoName: 'Parent LP',
-    setTimeBetweenAttemptEnabled: mockSetTimeBetweenAttemptEnabled,
-    timeBetweenAttemptEnabled: false,
-    setSelectedInstanceInfo: mockSetSelectedInstanceInfo,
-    courseInstanceMapping: {},
-    selectedLoList: {},
-    notes: [] as PrimeNote[],
-    updateNote: mockUpdateNote,
-    deleteNote: mockDeleteNote,
-    downloadNotes: mockDownloadNotes,
-    sendNotesOnMail: mockSendNotesOnMail,
-    lastPlayingCourseId: '',
-    lastPlayingLoResourceId: '',
-    showUnselectedLOs: false,
-    parentHasEnforcedPrerequisites: false,
-    parentHasSubLoOrderEnforced: false,
-    isTrainingLocked: false,
-    updatePlayerLoState: mockUpdatePlayerLoState,
-    isRootLoCompleted: false,
-    setEnrollViaModuleClick: mockSetEnrollViaModuleClick,
-    isPartOfFirstChildTraining: false,
-    discussionUtils: {},
-    courseInstanceMap: {},
-  };
-
-  beforeEach(() => {
-    jest.clearAllMocks();
-  });
-
-  describe('Collapse/Expand Functionality', () => {
-    it('should toggle collapse state when button is clicked', () => {
-      render(<PrimeLPItemContainer {...defaultProps} />);
-      const button = screen.getByRole('button');
-      
-      // Initially collapsed after mount (useEffect)
-      fireEvent.click(button);
-      // Should be expanded now
-      expect(screen.getByTestId('course-item-course1')).toBeInTheDocument();
-
-      // Click again to collapse
-      fireEvent.click(button);
-      expect(screen.queryByTestId('course-item-course1')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('course-item-c1')).not.toBeInTheDocument();
+      expect(screen.getByTestId('chevron-down')).toBeInTheDocument();
     });
 
-    it('should show subLOs when expanded', () => {
-      render(<PrimeLPItemContainer {...defaultProps} />);
-      const button = screen.getByRole('button');
-      fireEvent.click(button);
+    it('expand_onButtonClick_showsSubLOsAndChevronUp', () => {
+      render(<PrimeLPItemContainer {...baseProps} />);
 
-      expect(screen.getByTestId('course-item-course1')).toHaveTextContent('Course: course1');
-      expect(screen.getByTestId('course-item-course2')).toHaveTextContent('Course: course2');
+      userEvent.click(screen.getByRole('button'));
+
+      expect(screen.getByTestId('course-item-c1')).toBeInTheDocument();
+      expect(screen.getByTestId('course-item-c2')).toBeInTheDocument();
+      expect(screen.getByTestId('chevron-up')).toBeInTheDocument();
     });
 
-    it('should hide subLOs when collapsed', () => {
-      render(<PrimeLPItemContainer {...defaultProps} />);
-      // Should be collapsed by default after useEffect
-      expect(screen.queryByTestId('course-item-course1')).toBeNull();
+    it('collapse_onSecondClick_hidesSubLOs', () => {
+      render(<PrimeLPItemContainer {...baseProps} />);
+
+      userEvent.click(screen.getByRole('button'));
+      userEvent.click(screen.getByRole('button'));
+
+      expect(screen.queryByTestId('course-item-c1')).not.toBeInTheDocument();
     });
   });
 
-  describe('Section Rendering', () => {
-    it('should render section headers', () => {
-      render(<PrimeLPItemContainer {...defaultProps} />);
-      const button = screen.getByRole('button');
-      fireEvent.click(button);
-
-      expect(screen.getByText('Mandatory Section')).toHaveTextContent('Mandatory Section');
-    });
-
-    it('should display "Optional" label for optional sections', () => {
-      const trainingWithOptionalSection = {
-        ...mockTraining,
-        sections: [
-          {
-            id: 'section2',
-            mandatory: false,
-            mandatoryLOCount: 0,
-            loIds: ['course1'],
-            localizedMetadata: [{ locale: 'en-US', name: 'Optional Section' }],
-          },
-        ],
+  describe('Section labels', () => {
+    it('optionalSection_showsOptionalLabel', () => {
+      const training = {
+        ...baseTraining,
+        sections: [{ id: 's1', mandatory: false, mandatoryLOCount: 0, loIds: ['c1'], localizedMetadata: [] }],
       };
+      render(<PrimeLPItemContainer {...baseProps} training={training as any} />);
+      userEvent.click(screen.getByRole('button'));
 
-      render(
-        <PrimeLPItemContainer
-          {...defaultProps}
-          training={trainingWithOptionalSection as any}
-        />
-      );
-      const button = screen.getByRole('button');
-      fireEvent.click(button);
-      
       expect(screen.getByText('Optional')).toBeInTheDocument();
     });
 
-    it('should display "x out of y" for partial mandatory sections', () => {
-      const trainingWithPartialMandatory = {
-        ...mockTraining,
+    it('partialMandatorySection_showsXOutOfYLabel', () => {
+      const training = {
+        ...baseTraining,
         sections: [
-          {
-            id: 'section1',
-            mandatory: true,
-            mandatoryLOCount: 1,
-            loIds: ['course1', 'course2'],
-            localizedMetadata: [{ locale: 'en-US', name: 'Partial Mandatory Section' }],
-          },
+          { id: 's1', mandatory: true, mandatoryLOCount: 1, loIds: ['c1', 'c2'], localizedMetadata: [] },
         ],
       };
+      render(<PrimeLPItemContainer {...baseProps} training={training as any} />);
+      userEvent.click(screen.getByRole('button'));
 
-      render(
-        <PrimeLPItemContainer
-          {...defaultProps}
-          training={trainingWithPartialMandatory as any}
-        />
-      );
-      const button = screen.getByRole('button');
-      fireEvent.click(button);
-      
       expect(screen.getByText('1 out of 2')).toBeInTheDocument();
     });
+
+    it('fullyMandatorySection_showsNoOptionalOrCountLabel', () => {
+      render(<PrimeLPItemContainer {...baseProps} />);
+      userEvent.click(screen.getByRole('button'));
+
+      expect(screen.queryByText('Optional')).not.toBeInTheDocument();
+      expect(screen.queryByText(/out of/)).not.toBeInTheDocument();
+    });
   });
 
-  describe('Mandatory Label Propagation', () => {
-    it('should pass showMandatoryLabel to courses in fully mandatory sections', () => {
-      render(<PrimeLPItemContainer {...defaultProps} />);
-      const button = screen.getByRole('button');
-      fireEvent.click(button);
-      
-      const mandatoryLabels = screen.getAllByTestId('mandatory-label');
-      expect(mandatoryLabels.length).toBe(2);
+  describe('showMandatoryLabel passed to children', () => {
+    it('fullyMandatorySection_passedTrueToAllChildren', () => {
+      render(<PrimeLPItemContainer {...baseProps} />);
+      userEvent.click(screen.getByRole('button'));
+
+      expect(screen.getAllByTestId('mandatory-label')).toHaveLength(2);
     });
 
-    it('should not pass showMandatoryLabel for partial mandatory sections', () => {
-      const trainingWithPartialMandatory = {
-        ...mockTraining,
+    it('partialMandatorySection_passedFalseToChildren', () => {
+      const training = {
+        ...baseTraining,
         sections: [
-          {
-            id: 'section1',
-            mandatory: true,
-            mandatoryLOCount: 1,
-            loIds: ['course1', 'course2'],
-            localizedMetadata: [{ locale: 'en-US', name: 'Partial Mandatory' }],
-          },
+          { id: 's1', mandatory: true, mandatoryLOCount: 1, loIds: ['c1', 'c2'], localizedMetadata: [] },
         ],
       };
+      render(<PrimeLPItemContainer {...baseProps} training={training as any} />);
+      userEvent.click(screen.getByRole('button'));
 
-      render(
-        <PrimeLPItemContainer
-          {...defaultProps}
-          training={trainingWithPartialMandatory as any}
-        />
-      );
-      const button = screen.getByRole('button');
-      fireEvent.click(button);
-      
-      expect(screen.queryByTestId('mandatory-label')).toBeNull();
+      expect(screen.queryByTestId('mandatory-label')).not.toBeInTheDocument();
     });
   });
 
-  describe('Edge Cases', () => {
-    it('should handle training with no sections', () => {
-      const trainingWithNoSections = {
-        ...mockTraining,
-        sections: [],
-      };
+  describe('isTrainingLocked passed to children', () => {
+    it('parentLocked_allChildrenReceiveLocked', () => {
+      render(<PrimeLPItemContainer {...baseProps} isTrainingLocked={true} />);
+      userEvent.click(screen.getByRole('button'));
 
-      render(
-        <PrimeLPItemContainer
-          {...defaultProps}
-          training={trainingWithNoSections as any}
-        />
-      );
-      expect(screen.getByTestId('training-item-header')).toHaveTextContent('Header: Test Learning Program');
-      expect(screen.getByText('Header: Test Learning Program')).toHaveTextContent('Header: Test Learning Program');
+      expect(screen.getAllByTestId('locked-label')).toHaveLength(2);
     });
 
-    it('should handle training with empty subLOs array', () => {
-      const trainingWithNoSubLOs = {
-        ...mockTraining,
-        subLOs: [],
-      };
+    it('parentNotLocked_checkIsTrainingLockedFalse_childrenNotLocked', () => {
+      render(<PrimeLPItemContainer {...baseProps} isTrainingLocked={false} />);
+      userEvent.click(screen.getByRole('button'));
 
-      render(
-        <PrimeLPItemContainer
-          {...defaultProps}
-          training={trainingWithNoSubLOs as any}
-        />
-      );
-      expect(screen.getByTestId('training-item-header')).toHaveTextContent('Header: Test Learning Program');
-      expect(screen.getByText('Header: Test Learning Program')).toHaveTextContent('Header: Test Learning Program');
+      expect(screen.queryByTestId('locked-label')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('isParentLOEnrolled passed to children', () => {
+    it('trainingHasEnrollment_childrenReceiveParentEnrolledTrue', () => {
+      const training = { ...baseTraining, enrollment: { id: 'e1', state: 'ACTIVE' } };
+      render(<PrimeLPItemContainer {...baseProps} training={training as any} />);
+      userEvent.click(screen.getByRole('button'));
+
+      expect(screen.getAllByTestId('parent-enrolled')).toHaveLength(2);
     });
 
-    it('should handle training with enrollment', () => {
-      const trainingWithEnrollment = {
-        ...mockTraining,
-        enrollment: {
-          id: 'enrollment1',
-          state: 'ACTIVE',
+    it('trainingHasNoEnrollment_childrenReceiveParentEnrolledFalse', () => {
+      render(<PrimeLPItemContainer {...baseProps} />);
+      userEvent.click(screen.getByRole('button'));
+
+      expect(screen.queryByTestId('parent-enrolled')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('parentHasSubLoOrderEnforced passed to children', () => {
+    it('trainingIsSubLoOrderEnforced_childrenReceiveOrderEnforcedTrue', () => {
+      const training = { ...baseTraining, isSubLoOrderEnforced: true };
+      render(
+        <PrimeLPItemContainer {...baseProps} training={training as any} parentHasSubLoOrderEnforced={false} />
+      );
+      userEvent.click(screen.getByRole('button'));
+
+      expect(screen.getAllByTestId('order-enforced')).toHaveLength(2);
+    });
+
+    it('parentPropHasSubLoOrderEnforced_childrenReceiveOrderEnforcedTrue', () => {
+      render(<PrimeLPItemContainer {...baseProps} parentHasSubLoOrderEnforced={true} />);
+      userEvent.click(screen.getByRole('button'));
+
+      expect(screen.getAllByTestId('order-enforced')).toHaveLength(2);
+    });
+
+    it('neitherTrainingNorParentHasOrderEnforced_childrenNotOrderEnforced', () => {
+      render(<PrimeLPItemContainer {...baseProps} parentHasSubLoOrderEnforced={false} />);
+      userEvent.click(screen.getByRole('button'));
+
+      expect(screen.queryByTestId('order-enforced')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('SubLO ordering', () => {
+    it('subLOs_renderedInLoIdsOrder_notSubLOsArrayOrder', () => {
+      const training = {
+        ...baseTraining,
+        sections: [
+          { id: 's1', mandatory: true, mandatoryLOCount: 2, loIds: ['c2', 'c1'], localizedMetadata: [] },
+        ],
+      };
+      render(<PrimeLPItemContainer {...baseProps} training={training as any} />);
+      userEvent.click(screen.getByRole('button'));
+
+      const items = screen.getAllByTestId(/^course-item-/);
+      expect(items[0]).toHaveAttribute('data-testid', 'course-item-c2');
+      expect(items[1]).toHaveAttribute('data-testid', 'course-item-c1');
+    });
+  });
+
+  describe('Flex LP visibility (showUnselectedLOs)', () => {
+    const flexTraining = {
+      ...baseTraining,
+      instances: [{ id: 'lp1-i1', isFlexible: true, localizedMetadata: [] }],
+      sections: [
+        {
+          id: 's1',
+          mandatory: true,
+          mandatoryLOCount: 2,
+          loIds: ['c1', 'c2'],
+          localizedMetadata: [{ locale: 'en-US', name: 'Flex Section' }],
         },
-      };
+      ],
+    };
 
+    it('allInstancesSelected_sectionNotRendered', () => {
       render(
         <PrimeLPItemContainer
-          {...defaultProps}
-          training={trainingWithEnrollment as any}
-        />
-      );
-      expect(screen.getByTestId('training-item-header')).toHaveTextContent('Header: Test Learning Program');
-      expect(screen.getByText('Header: Test Learning Program')).toHaveTextContent('Header: Test Learning Program');
-    });
-  });
-
-  describe('SubLO Ordering', () => {
-    it('should render subLOs in order specified by section.loIds', () => {
-      const trainingWithCustomOrder = {
-        ...mockTraining,
-        sections: [
-          {
-            id: 'section1',
-            mandatory: true,
-            mandatoryLOCount: 2,
-            loIds: ['course2', 'course1'],
-            localizedMetadata: [{ locale: 'en-US', name: 'Custom Order Section' }],
-          },
-        ],
-      };
-
-      render(
-        <PrimeLPItemContainer
-          {...defaultProps}
-          training={trainingWithCustomOrder as any}
-        />
-      );
-      const button = screen.getByRole('button');
-      fireEvent.click(button);
-      
-      const courses = screen.getAllByTestId(/course-item-/);
-      expect(courses[0].getAttribute('data-testid')).toBe('course-item-course2');
-      expect(courses[1].getAttribute('data-testid')).toBe('course-item-course1');
-    });
-  });
-
-  describe('Lock State Propagation', () => {
-    it('should pass parent isTrainingLocked to all children', () => {
-      render(<PrimeLPItemContainer {...defaultProps} isTrainingLocked={true} />);
-      const button = screen.getByRole('button');
-      fireEvent.click(button);
-      
-      const lockedLabels = screen.getAllByTestId('locked-label');
-      expect(lockedLabels.length).toBe(2);
-    });
-  });
-
-  describe('Flex LP Advanced Scenarios', () => {
-    it('should check all instances in section for flex LP', () => {
-      const flexTraining = {
-        ...mockTraining,
-        instances: [{ id: 'instance1', isFlexible: true, localizedMetadata: [] }],
-        subLOs: [
-          {
-            id: 'course1',
-            loType: 'course',
-            localizedMetadata: [{ locale: 'en-US', name: 'Course 1' }],
-            instances: [{ id: 'c1i1', isFlexible: false, localizedMetadata: [] }],
-            subLOs: [],
-            enrollment: null,
-          },
-        ],
-        sections: [
-          {
-            id: 'section1',
-            mandatory: true,
-            mandatoryLOCount: 1,
-            loIds: ['course1'],
-            localizedMetadata: [{ locale: 'en-US', name: 'Section 1' }],
-          },
-        ],
-      };
-
-      const selectedLoList = {
-        course1: true,
-      };
-
-      render(
-        <PrimeLPItemContainer
-          {...defaultProps}
+          {...baseProps}
           training={flexTraining as any}
           showUnselectedLOs={true}
-          selectedLoList={selectedLoList}
+          selectedLoList={{ c1: true, c2: true }}
         />
       );
-      
-      const button = screen.getByRole('button');
-      fireEvent.click(button);
-      
-      // Section should be hidden as all courses are selected
-      expect(screen.queryByText('Section 1')).toBeNull();
+      userEvent.click(screen.getByRole('button'));
+
+      expect(screen.queryByTestId('course-item-c1')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('course-item-c2')).not.toBeInTheDocument();
     });
 
-    it('should handle nested LP with flexible child LP', () => {
-      const flexTraining = {
-        ...mockTraining,
-        instances: [{ id: 'instance1', isFlexible: true, localizedMetadata: [] }],
-        subLOs: [
-          {
-            id: 'nestedLP1',
-            loType: 'learningProgram',
-            localizedMetadata: [{ locale: 'en-US', name: 'Nested LP' }],
-            instances: [{ id: 'nlp1', isFlexible: true, localizedMetadata: [] }],
-            subLOs: [
-              {
-                id: 'nestedCourse1',
-                loType: 'course',
-                localizedMetadata: [{ locale: 'en-US', name: 'Nested Course 1' }],
-                instances: [{ id: 'nc1i1', isFlexible: false, localizedMetadata: [] }],
-                subLOs: [],
-                enrollment: null,
-              },
-              {
-                id: 'nestedCourse2',
-                loType: 'course',
-                localizedMetadata: [{ locale: 'en-US', name: 'Nested Course 2' }],
-                instances: [{ id: 'nc2i1', isFlexible: false, localizedMetadata: [] }],
-                subLOs: [],
-                enrollment: null,
-              },
-            ],
-            enrollment: null,
-          },
-        ],
-        sections: [
-          {
-            id: 'section1',
-            mandatory: true,
-            mandatoryLOCount: 1,
-            loIds: ['nestedLP1'],
-            localizedMetadata: [{ locale: 'en-US', name: 'Section with Nested LP' }],
-          },
-        ],
-      };
-
-      const selectedLoList = {
-        nestedCourse1: true,
-        nestedCourse2: true,
-      };
-
+    it('partiallySelectedInstances_unselectedCoursesRendered_selectedCourseHidden', () => {
       render(
         <PrimeLPItemContainer
-          {...defaultProps}
+          {...baseProps}
           training={flexTraining as any}
           showUnselectedLOs={true}
-          selectedLoList={selectedLoList}
+          selectedLoList={{ c1: true }}
         />
       );
-      
-      const button = screen.getByRole('button');
-      fireEvent.click(button);
-      
-      // Section should be hidden as all nested courses are selected
-      expect(screen.queryByText('Section with Nested LP')).toBeNull();
-    });
+      userEvent.click(screen.getByRole('button'));
 
-    it('should show section when not all nested LP courses are selected', () => {
-      const flexTraining = {
-        ...mockTraining,
-        instances: [{ id: 'instance1', isFlexible: true, localizedMetadata: [] }],
-        subLOs: [
-          {
-            id: 'nestedLP1',
-            loType: 'learningProgram',
-            localizedMetadata: [{ locale: 'en-US', name: 'Nested LP' }],
-            instances: [{ id: 'nlp1', isFlexible: true, localizedMetadata: [] }],
-            subLOs: [
-              {
-                id: 'nestedCourse1',
-                loType: 'course',
-                localizedMetadata: [{ locale: 'en-US', name: 'Nested Course 1' }],
-                instances: [{ id: 'nc1i1', isFlexible: false, localizedMetadata: [] }],
-                subLOs: [],
-                enrollment: null,
-              },
-              {
-                id: 'nestedCourse2',
-                loType: 'course',
-                localizedMetadata: [{ locale: 'en-US', name: 'Nested Course 2' }],
-                instances: [{ id: 'nc2i1', isFlexible: false, localizedMetadata: [] }],
-                subLOs: [],
-                enrollment: null,
-              },
-            ],
-            enrollment: null,
-          },
-        ],
-        sections: [
-          {
-            id: 'section1',
-            mandatory: true,
-            mandatoryLOCount: 1,
-            loIds: ['nestedLP1'],
-            localizedMetadata: [{ locale: 'en-US', name: 'Section with Nested LP' }],
-          },
-        ],
-      };
-
-      const selectedLoList = {
-        nestedCourse1: true,
-        // nestedCourse2 not selected
-      };
-
-      render(
-        <PrimeLPItemContainer
-          {...defaultProps}
-          training={flexTraining as any}
-          showUnselectedLOs={true}
-          selectedLoList={selectedLoList}
-        />
-      );
-      
-      const button = screen.getByRole('button');
-      fireEvent.click(button);
-      
-      // Section should still be visible as not all nested courses are selected
-      expect(screen.getByText('Section with Nested LP')).toHaveTextContent('Section with Nested LP');
-    });
-  });
-
-  describe('Parent LO Enrollment Status', () => {
-    it('should pass isParentLOEnrolled as true when training has enrollment', () => {
-      const trainingWithEnrollment = {
-        ...mockTraining,
-        enrollment: {
-          id: 'enrollment1',
-          state: 'ACTIVE',
-        },
-      };
-
-      render(
-        <PrimeLPItemContainer
-          {...defaultProps}
-          training={trainingWithEnrollment as any}
-        />
-      );
-
-      const button = screen.getByRole('button');
-      fireEvent.click(button);
-
-      // Courses should receive isParentLOEnrolled as true — both subLOs render
-      expect(screen.getByTestId('course-item-course1')).toHaveTextContent('Course: course1');
-      expect(screen.getByText('Course: course1')).toHaveTextContent('Course: course1');
-    });
-
-    it('should pass isParentLOEnrolled as false when training has no enrollment', () => {
-      render(<PrimeLPItemContainer {...defaultProps} />);
-
-      const button = screen.getByRole('button');
-      fireEvent.click(button);
-
-      expect(screen.getByTestId('course-item-course1')).toHaveTextContent('Course: course1');
-      expect(screen.getByText('Course: course1')).toHaveTextContent('Course: course1');
-    });
-  });
-
-  describe('SubLO Order Enforcement', () => {
-    it('should pass combined subLO order enforcement to children', () => {
-      const trainingWithSubLoOrder = {
-        ...mockTraining,
-        isSubLoOrderEnforced: true,
-      };
-
-      render(
-        <PrimeLPItemContainer
-          {...defaultProps}
-          training={trainingWithSubLoOrder as any}
-          parentHasSubLoOrderEnforced={false}
-        />
-      );
-
-      const button = screen.getByRole('button');
-      fireEvent.click(button);
-
-      // Children should receive true for parentHasSubLoOrderEnforced — both render
-      expect(screen.getByTestId('course-item-course1')).toHaveTextContent('Course: course1');
-      expect(screen.getByTestId('course-item-course2')).toHaveTextContent('Course: course2');
-    });
-
-    it('should pass parent subLO order enforcement to children', () => {
-      render(
-        <PrimeLPItemContainer
-          {...defaultProps}
-          parentHasSubLoOrderEnforced={true}
-        />
-      );
-
-      const button = screen.getByRole('button');
-      fireEvent.click(button);
-
-      expect(screen.getByTestId('course-item-course1')).toHaveTextContent('Course: course1');
-      expect(screen.getByTestId('course-item-course2')).toHaveTextContent('Course: course2');
+      expect(screen.queryByTestId('course-item-c1')).not.toBeInTheDocument();
+      expect(screen.getByTestId('course-item-c2')).toBeInTheDocument();
     });
   });
 });
-

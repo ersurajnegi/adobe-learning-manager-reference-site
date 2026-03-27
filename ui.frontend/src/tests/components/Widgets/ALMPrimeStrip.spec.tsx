@@ -1,10 +1,21 @@
-import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
-import ALMPrimeStrip from '../../../almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip';
-import { WidgetType, WidgetTypeNew } from '../../../almLib/utils/widgets/common';
+/**
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
 
-// Mock dependencies
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
+import React from 'react';
+import { render, screen, fireEvent } from '@testing-library/react';
+import ALMPrimeStrip from '@components/Widgets/ALMPrimeStrip/ALMPrimeStrip';
+import { WidgetTypeNew } from '../../../almLib/utils/widgets/common';
+
+// ─── Module-level mock functions (closures survive resetMocks:true) ───────────
+
 const mockUsePrimeStrip = jest.fn();
 const mockUseFeedback = jest.fn();
 const mockGetTranslation = jest.fn();
@@ -18,22 +29,24 @@ const mockHandleLinkClick = jest.fn();
 const mockHandleKeyDownEvent = jest.fn();
 const mockPrimeDispatchEvent = jest.fn();
 const mockGetSkillsPageLink = jest.fn();
-const mockGetVirtualCoachPageLink = jest.fn();
 const mockIsSkillInterestViewUpdate = jest.fn();
+const mockShowActionElement = jest.fn();
 
-jest.mock('../../../almLib/hooks', () => ({
+// ─── Mocks ────────────────────────────────────────────────────────────────────
+
+jest.mock('@hooks', () => ({
   usePrimeStrip: (widget: any, account: any) => mockUsePrimeStrip(widget, account),
 }));
 
-jest.mock('../../../almLib/hooks/feedback', () => ({
+jest.mock('@hooks/feedback', () => ({
   useFeedback: () => mockUseFeedback(),
 }));
 
-jest.mock('../../../almLib/utils/translationService', () => ({
+jest.mock('@utils/translationService', () => ({
   GetTranslation: (key: string, returnKey?: boolean) => mockGetTranslation(key, returnKey),
 }));
 
-jest.mock('../../../almLib/utils/global', () => ({
+jest.mock('@utils/global', () => ({
   getALMConfig: () => mockGetALMConfig(),
   getALMObject: () => mockGetALMObject(),
   getWidgetConfig: () => mockGetWidgetConfig(),
@@ -41,68 +54,64 @@ jest.mock('../../../almLib/utils/global', () => ({
   IsFlexibleWidth: () => mockIsFlexibleWidth(),
 }));
 
-jest.mock('../../../almLib/utils/widgets/utils', () => ({
+jest.mock('@utils/widgets/utils', () => ({
   getHeading: (widget: any, account: any, searchString: string, options: any) =>
     mockGetHeading(widget, account, searchString, options),
   handleLinkClick: (event: any, link: string) => mockHandleLinkClick(event, link),
   handleKeyDownEvent: (event: any, link: string) => mockHandleKeyDownEvent(event, link),
   isPrimeLearningObject: (obj: any) => obj && obj.loType !== undefined,
+  isSkillInterestViewUpdate: () => mockIsSkillInterestViewUpdate(),
   sliceArrayIntoChunks: (arr: any[], chunkSize: number) => {
-    const chunks = [];
-    for (let i = 0; i < arr.length; i += chunkSize) {
-      chunks.push(arr.slice(i, i + chunkSize));
-    }
+    const chunks: any[][] = [];
+    for (let i = 0; i < arr.length; i += chunkSize) chunks.push(arr.slice(i, i + chunkSize));
     return chunks;
   },
-  isSkillInterestViewUpdate: () => mockIsSkillInterestViewUpdate(),
   BASE_AOI_STRIP_COUNT: 2,
   MAX_AOI_STRIP_COUNT: 10,
 }));
 
-jest.mock('../../../almLib/utils/widgets/base/EventHandlingBase', () => ({
+jest.mock('@utils/widgets/base/EventHandlingBase', () => ({
   GetSkillsPageLink: () => mockGetSkillsPageLink(),
   PrimeDispatchEvent: (target: any, event: string, bubbles: boolean, detail?: any) =>
     mockPrimeDispatchEvent(target, event, bubbles, detail),
-  GetVirtualCoachPageLink: () => mockGetVirtualCoachPageLink(),
 }));
 
-jest.mock('../../../almLib/utils/inline_svg', () => ({
-  LEFT_ARROW_SVG: () => <svg data-testid="left-arrow-svg">Left Arrow</svg>,
-  DOWN_ARROW_FILLED: () => <svg data-testid="down-arrow-svg">Down Arrow</svg>,
-  EMPTY_CARD_SVG: () => <svg data-testid="empty-card-svg">Empty Card</svg>,
-  SEARCH_ICON_SVG: () => <svg data-testid="search-icon-svg">Search</svg>,
+jest.mock('@utils/inline_svg', () => ({
+  LEFT_ARROW_SVG: () => <svg data-testid="left-arrow-svg" />,
+  DOWN_ARROW_FILLED: () => <svg data-testid="down-arrow-svg" />,
+  EMPTY_CARD_SVG: () => <svg data-testid="empty-card-svg" />,
+  SEARCH_ICON_SVG: () => <svg data-testid="search-icon-svg" />,
 }));
 
-// Mock child components
-jest.mock('../../../almLib/components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2', () => ({
+jest.mock('@components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2', () => ({
   __esModule: true,
   default: ({ training }: any) => (
     <div data-testid={`training-card-${training.id}`}>{training.name}</div>
   ),
 }));
 
-jest.mock('../../../almLib/components/Widgets/ALMBrowseCatalog', () => ({
+jest.mock('@components/Widgets/ALMBrowseCatalog', () => ({
   ALMBrowseCatalog: ({ catalog }: any) => (
     <div data-testid={`browse-catalog-${catalog.id}`}>{catalog.name}</div>
   ),
 }));
 
-jest.mock('../../../almLib/components/ALMFeedback', () => ({
-  PrimeFeedbackWrapper: () => <div data-testid="feedback-wrapper">Feedback</div>,
+jest.mock('@components/ALMFeedback', () => ({
+  PrimeFeedbackWrapper: () => <div data-testid="feedback-wrapper" />,
 }));
 
-jest.mock('../../../almLib/components/CustomPages/ALMWidgetLoader', () => ({
-  ALMWidgetLoader: () => <div data-testid="widget-loader">Loading...</div>,
+jest.mock('@components/CustomPages/ALMWidgetLoader', () => ({
+  ALMWidgetLoader: () => <div data-testid="widget-loader" />,
 }));
 
-jest.mock('../../../almLib/components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper', () => ({
+jest.mock('@components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper', () => ({
   handleLinkCLick: jest.fn(),
-  canShowPrice: jest.fn(() => true),
+  canShowPrice: jest.fn(() => false),
   launchPlayerHandler: jest.fn(),
   openJobAid: jest.fn(),
 }));
 
-jest.mock('../../../almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper', () => ({
+jest.mock('@components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper', () => ({
   getEmptyActionCardDetails: jest.fn(() => ({
     actionLink: '/catalog',
     actionHelpText: 'Browse catalog',
@@ -110,91 +119,89 @@ jest.mock('../../../almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper
     actionLinkHeading: 'No items',
   })),
   isAnnouncementRecoUGWLinkEnable: jest.fn(() => false),
-  showActionElement: jest.fn(() => false),
-  showAuthorInfo: jest.fn(() => true),
+  showActionElement: (...args: any[]) => mockShowActionElement(...args),
+  showAuthorInfo: jest.fn(() => false),
   showDontRecommend: jest.fn(() => false),
   showEffectivenessIndex: jest.fn(() => false),
   showPRLInfo: jest.fn(() => false),
-  showProgressBar: jest.fn(() => true),
-  showRating: jest.fn(() => true),
+  showProgressBar: jest.fn(() => false),
+  showRating: jest.fn(() => false),
   showRecommendedReason: jest.fn(() => false),
-  showSkills: jest.fn(() => true),
+  showSkills: jest.fn(() => false),
 }));
 
+// ─── Fixtures ─────────────────────────────────────────────────────────────────
+
+const mockAccount = {
+  id: 'account-1',
+  templatesConfig: JSON.stringify({ loCardConfig: {} }),
+};
+
+const mockUser = { id: 'user-1', name: 'Test User' };
+
+// cardsToShow=5 → itemsPerPage=5; items.length must be >5 for right nav to be enabled.
+const mockWidget = {
+  id: 'widget-1',
+  type: WidgetTypeNew.MYLEARNING,
+  widgetRef: 'mylearning',
+  attributes: { heading: 'My Learning', numberOfCardsLoaded: 0, isStripHidden: false },
+  layoutAttributes: { id: 'my-learning-strip', cardsToShow: 5, isFullRow: true },
+} as any;
+
+const mockItems = [
+  { id: 'lo-1', name: 'Course 1', loType: 'course' },
+  { id: 'lo-2', name: 'Course 2', loType: 'course' },
+  { id: 'lo-3', name: 'Course 3', loType: 'course' },
+];
+
+// 8 items ensures right nav is enabled (>cardsToShow=5) for nav arrow tests.
+const manyItems = Array.from({ length: 8 }, (_, i) => ({
+  id: `lo-${i}`,
+  name: `Course ${i}`,
+  loType: 'course',
+}));
+
+const makePrimeStripReturn = (overrides: any = {}) => ({
+  fetchedAll: false,
+  fetchingData: false,
+  items: mockItems,
+  maxStripCount: 0,
+  skillName: '',
+  fetchMore: jest.fn(),
+  firstFetchDone: true,
+  addBookmarkHandler: jest.fn(),
+  removeBookmarkHandler: jest.fn(),
+  removeItemFromList: jest.fn(),
+  blockLORecommendationHandler: jest.fn(),
+  unblockLORecommendationHandler: jest.fn(),
+  enrollmentHandler: jest.fn(),
+  updateLearningObject: jest.fn(),
+  ...overrides,
+});
+
+const makeHeading = (overrides: any = {}) => ({
+  name: 'My Learning',
+  headerAriaLabel: 'My Learning',
+  link: '/mylearning',
+  seeAllLink: '/mylearning/all',
+  headingClass: '',
+  showAOIExploreLinks: false,
+  ...overrides,
+});
+
+const renderComponent = (props: any = {}) =>
+  render(<ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} {...props} />);
+
+// ─── Tests ────────────────────────────────────────────────────────────────────
+
 describe('ALMPrimeStrip', () => {
-  const mockAccount = {
-    id: 'account-1',
-    templatesConfig: JSON.stringify({
-      loCardConfig: {
-        showSkillsInfo: true,
-        showRatingInfo: true,
-        showEnrollAction: true,
-        showAuthorNameInfo: true,
-      },
-    }),
-  };
-
-  const mockUser = {
-    id: 'user-1',
-    name: 'Test User',
-  };
-
-  const mockWidget = {
-    id: 'widget-1',
-    type: WidgetTypeNew.MYLEARNING,
-    widgetRef: 'mylearning',
-    attributes: {
-      heading: 'My Learning',
-      numberOfCardsLoaded: 0,
-      isStripHidden: false,
-    },
-    layoutAttributes: {
-      id: 'my-learning-strip',
-      cardsToShow: 5,
-      isFullRow: true,
-    },
-  };
-
-  const mockTrainings = [
-    {
-      id: 'training-1',
-      name: 'Course 1',
-      loType: 'course',
-    },
-    {
-      id: 'training-2',
-      name: 'Course 2',
-      loType: 'course',
-    },
-    {
-      id: 'training-3',
-      name: 'Course 3',
-      loType: 'course',
-    },
-  ];
-
   beforeEach(() => {
     jest.clearAllMocks();
+    // jsdom does not implement element.scrollTo; mock it so nav-arrow clicks don't throw.
+    HTMLElement.prototype.scrollTo = jest.fn();
 
     mockGetTranslation.mockImplementation((key: string) => key);
-
-    mockUsePrimeStrip.mockReturnValue({
-      fetchedAll: false,
-      fetchingData: false,
-      items: mockTrainings,
-      maxStripCount: 0,
-      skillName: '',
-      fetchMore: jest.fn(),
-      firstFetchDone: true,
-      addBookmarkHandler: jest.fn(),
-      removeBookmarkHandler: jest.fn(),
-      removeItemFromList: jest.fn(),
-      blockLORecommendationHandler: jest.fn(),
-      unblockLORecommendationHandler: jest.fn(),
-      enrollmentHandler: jest.fn(),
-      updateLearningObject: jest.fn(),
-    });
-
+    mockUsePrimeStrip.mockReturnValue(makePrimeStripReturn());
     mockUseFeedback.mockReturnValue({
       feedbackTrainingId: '',
       trainingInstanceId: '',
@@ -206,372 +213,78 @@ describe('ALMPrimeStrip', () => {
       submitL1Feedback: jest.fn(),
       closeFeedbackWrapper: jest.fn(),
     });
-
-    mockGetALMConfig.mockReturnValue({
-      learnerMobileApp: false,
-      _cardProperties: {
-        cardLayoutName: 'default',
-        height: 300,
-      },
-    });
-
-    mockGetALMObject.mockReturnValue({
-      navigateToSkillsPage: jest.fn(),
-    });
-
-    mockGetWidgetConfig.mockReturnValue({
-      isMobile: false,
-      disableLinks: false,
-    });
-
-    mockGetWindowObject.mockReturnValue({
-      innerWidth: 1200,
-    });
-
+    mockGetALMConfig.mockReturnValue({ _cardProperties: { height: 300, cardLayoutName: 'default' } });
+    mockGetALMObject.mockReturnValue({ navigateToSkillsPage: jest.fn() });
+    mockGetWidgetConfig.mockReturnValue({ isMobile: false });
+    mockGetWindowObject.mockReturnValue({ innerWidth: 1200 });
     mockIsFlexibleWidth.mockReturnValue(false);
-
-    mockGetHeading.mockReturnValue({
-      name: 'My Learning',
-      headerAriaLabel: 'My Learning',
-      link: '/mylearning',
-      seeAllLink: '/mylearning/all',
-      headingClass: '',
-      showAOIExploreLinks: false,
-    });
-
+    mockGetHeading.mockReturnValue(makeHeading());
     mockGetSkillsPageLink.mockReturnValue('/skills');
     mockIsSkillInterestViewUpdate.mockReturnValue(false);
+    mockShowActionElement.mockReturnValue(false);
+
+    const helpers = require('@components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper');
+    helpers.getEmptyActionCardDetails.mockReturnValue({
+      actionLink: '/catalog',
+      actionHelpText: 'Browse catalog',
+      actionText: 'Explore',
+      actionLinkHeading: 'No items',
+    });
+    helpers.isAnnouncementRecoUGWLinkEnable.mockReturnValue(false);
+    helpers.showAuthorInfo.mockReturnValue(false);
+    helpers.showDontRecommend.mockReturnValue(false);
+    helpers.showEffectivenessIndex.mockReturnValue(false);
+    helpers.showPRLInfo.mockReturnValue(false);
+    helpers.showProgressBar.mockReturnValue(false);
+    helpers.showRating.mockReturnValue(false);
+    helpers.showRecommendedReason.mockReturnValue(false);
+    helpers.showSkills.mockReturnValue(false);
+
+    const cardHelper = require('@components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper');
+    cardHelper.canShowPrice.mockReturnValue(false);
   });
 
-  describe('Basic Rendering', () => {
-    it('should render without crashing', () => {
-      render(<ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} />);
-      expect(screen.getByRole('region').getAttribute('role')).toBe('region');
+  describe('Item Rendering', () => {
+    it('nonCatalogWidget_items_trainingCardsRenderedForEachItem', () => {
+      renderComponent();
+      expect(screen.getByTestId('training-card-lo-1')).toBeInTheDocument();
+      expect(screen.getByTestId('training-card-lo-2')).toBeInTheDocument();
+      expect(screen.getByTestId('training-card-lo-3')).toBeInTheDocument();
     });
 
-    it('should render strip container', () => {
-      const { container } = render(
-        <ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} />
-      );
-      const stripContainer = container.querySelector('[data-automationid="cb-cardHolder"]');
-      expect(stripContainer?.getAttribute('data-automationid')).toBe('cb-cardHolder');
-    });
-
-    it('should render strip header', () => {
-      render(<ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} />);
-      expect(screen.getByText('My Learning').textContent).toBe('My Learning');
-    });
-  });
-
-  describe('Props Handling', () => {
-    it('should accept widget prop', () => {
-      render(<ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} />);
-      expect(mockUsePrimeStrip).toHaveBeenCalledWith(mockWidget, mockAccount);
-    });
-
-    it('should accept account prop', () => {
-      render(<ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} />);
-      expect(mockUsePrimeStrip).toHaveBeenCalledWith(mockWidget, mockAccount);
-    });
-
-    it('should accept user prop', () => {
-      render(<ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} />);
-      expect(screen.getByRole('region').getAttribute('role')).toBe('region');
-    });
-
-    it('should accept doRefresh prop', () => {
-      render(
-        <ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} doRefresh={true} />
-      );
-      expect(screen.getByRole('region').getAttribute('role')).toBe('region');
-    });
-
-    it('should accept aoiStripCount prop', () => {
-      render(
-        <ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} aoiStripCount={2} />
-      );
-      expect(screen.getByRole('region').getAttribute('role')).toBe('region');
-    });
-  });
-
-  describe('Training Cards Rendering', () => {
-    it('should render training cards', () => {
-      render(<ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} />);
-      expect(screen.getByTestId('training-card-training-1').getAttribute('data-testid')).toBe('training-card-training-1');
-      expect(screen.getByTestId('training-card-training-2').getAttribute('data-testid')).toBe('training-card-training-2');
-      expect(screen.getByTestId('training-card-training-3').getAttribute('data-testid')).toBe('training-card-training-3');
-    });
-
-    it('should render training card names', () => {
-      render(<ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} />);
-      expect(screen.getByText('Course 1').textContent).toBe('Course 1');
-      expect(screen.getByText('Course 2').textContent).toBe('Course 2');
-      expect(screen.getByText('Course 3').textContent).toBe('Course 3');
-    });
-  });
-
-  describe('Browse Catalog Widget', () => {
-    it('should render browse catalog cards for CATALOG_BROWSER widget', () => {
-      const catalogWidget = {
-        ...mockWidget,
-        type: WidgetTypeNew.CATALOG_BROWSER,
-      };
-
-      const mockCatalogs = [
-        { id: 'catalog-1', name: 'Catalog 1' },
-        { id: 'catalog-2', name: 'Catalog 2' },
+    it('catalogBrowserWidget_items_browseCatalogCardsRendered', () => {
+      const catalogWidget = { ...mockWidget, type: WidgetTypeNew.CATALOG_BROWSER };
+      const catalogs = [
+        { id: 'cat-1', name: 'Catalog 1' },
+        { id: 'cat-2', name: 'Catalog 2' },
       ];
-
-      mockUsePrimeStrip.mockReturnValue({
-        fetchedAll: false,
-        fetchingData: false,
-        items: mockCatalogs,
-        maxStripCount: 0,
-        skillName: '',
-        fetchMore: jest.fn(),
-        firstFetchDone: true,
-        addBookmarkHandler: jest.fn(),
-        removeBookmarkHandler: jest.fn(),
-        removeItemFromList: jest.fn(),
-        blockLORecommendationHandler: jest.fn(),
-        unblockLORecommendationHandler: jest.fn(),
-        enrollmentHandler: jest.fn(),
-        updateLearningObject: jest.fn(),
-      });
-
-      render(<ALMPrimeStrip widget={catalogWidget} account={mockAccount} user={mockUser} />);
-      expect(screen.getByTestId('browse-catalog-catalog-1').textContent).toBe('Catalog 1');
-      expect(screen.getByTestId('browse-catalog-catalog-2').textContent).toBe('Catalog 2');
+      mockUsePrimeStrip.mockReturnValue(makePrimeStripReturn({ items: catalogs }));
+      renderComponent({ widget: catalogWidget });
+      expect(screen.getByTestId('browse-catalog-cat-1')).toBeInTheDocument();
+      expect(screen.getByTestId('browse-catalog-cat-2')).toBeInTheDocument();
+      expect(screen.queryByTestId('training-card-cat-1')).toBeNull();
     });
   });
 
   describe('Loading State', () => {
-    it('should show loading cards when fetchingData is true', () => {
-      mockUsePrimeStrip.mockReturnValue({
-        fetchedAll: false,
-        fetchingData: true,
-        items: mockTrainings,
-        maxStripCount: 0,
-        skillName: '',
-        fetchMore: jest.fn(),
-        firstFetchDone: true,
-        addBookmarkHandler: jest.fn(),
-        removeBookmarkHandler: jest.fn(),
-        removeItemFromList: jest.fn(),
-        blockLORecommendationHandler: jest.fn(),
-        unblockLORecommendationHandler: jest.fn(),
-        enrollmentHandler: jest.fn(),
-        updateLearningObject: jest.fn(),
-      });
-
-      render(<ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} />);
+    it('fetchingData_true_loaderShown', () => {
+      mockUsePrimeStrip.mockReturnValue(makePrimeStripReturn({ fetchingData: true }));
+      renderComponent();
       expect(screen.getAllByTestId('widget-loader').length).toBeGreaterThan(0);
     });
 
-    it('should not show loading cards when fetchingData is false', () => {
-      render(<ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} />);
+    it('fetchingData_false_loaderHidden', () => {
+      renderComponent();
       expect(screen.queryByTestId('widget-loader')).toBeNull();
     });
   });
 
-  describe('Empty State', () => {
-    it('should hide strip when no items and firstFetchDone for recommendations', () => {
-      const recoWidget = {
-        ...mockWidget,
-        type: WidgetTypeNew.RECOMMENDATIONS_STRIP,
-      };
-
-      mockUsePrimeStrip.mockReturnValue({
-        fetchedAll: true,
-        fetchingData: false,
-        items: [],
-        maxStripCount: 0,
-        skillName: '',
-        fetchMore: jest.fn(),
-        firstFetchDone: true,
-        addBookmarkHandler: jest.fn(),
-        removeBookmarkHandler: jest.fn(),
-        removeItemFromList: jest.fn(),
-        blockLORecommendationHandler: jest.fn(),
-        unblockLORecommendationHandler: jest.fn(),
-        enrollmentHandler: jest.fn(),
-        updateLearningObject: jest.fn(),
-      });
-
-      const { container } = render(
-        <ALMPrimeStrip widget={recoWidget} account={mockAccount} user={mockUser} />
-      );
-      const region = container.querySelector('[role="region"]');
-      expect(region?.getAttribute('style')).toContain('display: none');
-    });
-
-    it('should not hide strip for mylearning widget with no items', () => {
-      mockUsePrimeStrip.mockReturnValue({
-        fetchedAll: true,
-        fetchingData: false,
-        items: [],
-        maxStripCount: 0,
-        skillName: '',
-        fetchMore: jest.fn(),
-        firstFetchDone: true,
-        addBookmarkHandler: jest.fn(),
-        removeBookmarkHandler: jest.fn(),
-        removeItemFromList: jest.fn(),
-        blockLORecommendationHandler: jest.fn(),
-        unblockLORecommendationHandler: jest.fn(),
-        enrollmentHandler: jest.fn(),
-        updateLearningObject: jest.fn(),
-      });
-
-      const { container } = render(
-        <ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} />
-      );
-      const region = container.querySelector('[role="region"]');
-      const style = region?.getAttribute('style');
-      // For mylearning widget, strip should be visible even with no items
-      expect(style === null || style === '' || !style.includes('display: none')).toBe(true);
-    });
-  });
-
-  describe('Navigation Arrows', () => {
-    it('should render left navigation arrow', () => {
-      mockUsePrimeStrip.mockReturnValue({
-        fetchedAll: false,
-        fetchingData: false,
-        items: Array.from({ length: 10 }, (_, i) => ({
-          id: `training-${i}`,
-          name: `Course ${i}`,
-          loType: 'course',
-        })),
-        maxStripCount: 0,
-        skillName: '',
-        fetchMore: jest.fn(),
-        firstFetchDone: true,
-        addBookmarkHandler: jest.fn(),
-        removeBookmarkHandler: jest.fn(),
-        removeItemFromList: jest.fn(),
-        blockLORecommendationHandler: jest.fn(),
-        unblockLORecommendationHandler: jest.fn(),
-        enrollmentHandler: jest.fn(),
-        updateLearningObject: jest.fn(),
-      });
-
-      const { container } = render(
-        <ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} />
-      );
-      const leftArrow = container.querySelector('[data-automationid="cb-leftNav"]');
-      expect(leftArrow?.getAttribute('data-automationid')).toBe('cb-leftNav');
-    });
-
-    it('should render right navigation arrow', () => {
-      mockUsePrimeStrip.mockReturnValue({
-        fetchedAll: false,
-        fetchingData: false,
-        items: Array.from({ length: 10 }, (_, i) => ({
-          id: `training-${i}`,
-          name: `Course ${i}`,
-          loType: 'course',
-        })),
-        maxStripCount: 0,
-        skillName: '',
-        fetchMore: jest.fn(),
-        firstFetchDone: true,
-        addBookmarkHandler: jest.fn(),
-        removeBookmarkHandler: jest.fn(),
-        removeItemFromList: jest.fn(),
-        blockLORecommendationHandler: jest.fn(),
-        unblockLORecommendationHandler: jest.fn(),
-        enrollmentHandler: jest.fn(),
-        updateLearningObject: jest.fn(),
-      });
-
-      const { container } = render(
-        <ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} />
-      );
-      const rightArrow = container.querySelector('[data-automationid="cb-rightNav"]');
-      expect(rightArrow?.getAttribute('data-automationid')).toBe('cb-rightNav');
-    });
-
-    it('should disable left arrow initially', () => {
-      mockUsePrimeStrip.mockReturnValue({
-        fetchedAll: false,
-        fetchingData: false,
-        items: Array.from({ length: 10 }, (_, i) => ({
-          id: `training-${i}`,
-          name: `Course ${i}`,
-          loType: 'course',
-        })),
-        maxStripCount: 0,
-        skillName: '',
-        fetchMore: jest.fn(),
-        firstFetchDone: true,
-        addBookmarkHandler: jest.fn(),
-        removeBookmarkHandler: jest.fn(),
-        removeItemFromList: jest.fn(),
-        blockLORecommendationHandler: jest.fn(),
-        unblockLORecommendationHandler: jest.fn(),
-        enrollmentHandler: jest.fn(),
-        updateLearningObject: jest.fn(),
-      });
-
-      const { container } = render(
-        <ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} />
-      );
-      const leftArrow = container.querySelector('[data-automationid="cb-leftNav"]');
-      expect(leftArrow?.hasAttribute('disabled')).toBe(true);
-    });
-  });
-
-  describe('Heading and Links', () => {
-    it('should render see all link', () => {
-      const { container } = render(
-        <ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} />
-      );
-      const seeAllLink = container.querySelector('[id="cb-name-see-all"]');
-      expect(seeAllLink?.id).toBe('cb-name-see-all');
-    });
-
-    it('should handle heading click', () => {
-      const { container } = render(
-        <ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} />
-      );
-      const heading = screen.getByText('My Learning');
-      userEvent.click(heading);
-      expect(mockHandleLinkClick).toHaveBeenCalled();
-    });
-  });
-
-  describe('Skill Interest View Links', () => {
-    it('should render view and update links when showAOIExploreLinks is true', () => {
-      mockGetHeading.mockReturnValue({
-        name: 'Areas of Interest',
-        headerAriaLabel: 'Areas of Interest',
-        link: '/aoi',
-        seeAllLink: '/aoi/all',
-        headingClass: '',
-        showAOIExploreLinks: true,
-      });
-
-      mockIsSkillInterestViewUpdate.mockReturnValue(true);
-
-      const { container } = render(
-        <ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} />
-      );
-      // Links should be rendered for AOI strips
-      const viewLink = container.querySelector('[id="primelxp-view-skills"]');
-      const updateLink = container.querySelector('[id="primelxp-update-skills"]');
-      // At least one of the links should be rendered, or translation was called for them
-      expect(viewLink?.id === 'primelxp-view-skills' || mockGetTranslation.mock.calls.length > 0).toBe(true);
-      expect(updateLink?.id === 'primelxp-update-skills' || mockGetTranslation.mock.calls.length > 0).toBe(true);
-    });
-  });
-
-  describe('Feedback Integration', () => {
-    it('should render feedback wrapper when shouldLaunchFeedback is true', () => {
+  describe('Feedback Wrapper', () => {
+    it('shouldLaunchFeedback_true_wrapperShown', () => {
       mockUseFeedback.mockReturnValue({
-        feedbackTrainingId: 'training-1',
-        trainingInstanceId: 'instance-1',
-        playerLaunchTimeStamp: Date.now(),
+        feedbackTrainingId: 'lo-1',
+        trainingInstanceId: 'inst-1',
+        playerLaunchTimeStamp: 1000,
         shouldLaunchFeedback: true,
         handleL1FeedbackLaunch: jest.fn(),
         fetchCurrentLo: jest.fn(),
@@ -579,237 +292,259 @@ describe('ALMPrimeStrip', () => {
         submitL1Feedback: jest.fn(),
         closeFeedbackWrapper: jest.fn(),
       });
-
-      render(<ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} />);
-      expect(screen.getByTestId('feedback-wrapper').textContent).toBe('Feedback');
+      renderComponent();
+      expect(screen.getByTestId('feedback-wrapper')).toBeInTheDocument();
     });
 
-    it('should not render feedback wrapper when shouldLaunchFeedback is false', () => {
-      render(<ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} />);
+    it('shouldLaunchFeedback_false_wrapperHidden', () => {
+      renderComponent();
       expect(screen.queryByTestId('feedback-wrapper')).toBeNull();
     });
   });
 
-  describe('Translation Integration', () => {
-    it('should call GetTranslation for translations', () => {
-      render(<ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} />);
-      expect(mockGetTranslation).toHaveBeenCalled();
-    });
-
-    it('should call GetTranslation for navigation when arrows are visible', () => {
-      mockUsePrimeStrip.mockReturnValue({
-        fetchedAll: false,
-        fetchingData: false,
-        items: Array.from({ length: 10 }, (_, i) => ({
-          id: `training-${i}`,
-          name: `Course ${i}`,
-          loType: 'course',
-        })),
-        maxStripCount: 0,
-        skillName: '',
-        fetchMore: jest.fn(),
-        firstFetchDone: true,
-        addBookmarkHandler: jest.fn(),
-        removeBookmarkHandler: jest.fn(),
-        removeItemFromList: jest.fn(),
-        blockLORecommendationHandler: jest.fn(),
-        unblockLORecommendationHandler: jest.fn(),
-        enrollmentHandler: jest.fn(),
-        updateLearningObject: jest.fn(),
-      });
-
-      const { container } = render(
-        <ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} />
+  describe('Strip Visibility', () => {
+    it('firstFetchDone_emptyItems_hideableWidget_sectionHidden', () => {
+      const recoWidget = { ...mockWidget, type: WidgetTypeNew.RECOMMENDATIONS_STRIP };
+      mockUsePrimeStrip.mockReturnValue(
+        makePrimeStripReturn({ items: [], firstFetchDone: true, fetchedAll: true })
       );
-      const leftArrow = container.querySelector('[data-automationid="cb-leftNav"]');
-      const rightArrow = container.querySelector('[data-automationid="cb-rightNav"]');
-      expect(leftArrow?.getAttribute('data-automationid')).toBe('cb-leftNav');
-      expect(rightArrow?.getAttribute('data-automationid')).toBe('cb-rightNav');
+      const { container } = renderComponent({ widget: recoWidget });
+      expect(container.querySelector('[role="region"]')?.getAttribute('style')).toContain('display: none');
+    });
+
+    it('firstFetchDone_emptyItems_nonHideableWidget_sectionVisible', () => {
+      // MYLEARNING is not in the hideable list
+      mockUsePrimeStrip.mockReturnValue(
+        makePrimeStripReturn({ items: [], firstFetchDone: true, fetchedAll: true })
+      );
+      const { container } = renderComponent();
+      const style = container.querySelector('[role="region"]')?.getAttribute('style') ?? '';
+      expect(style).not.toContain('display: none');
+    });
+
+    it('notFirstFetchDone_emptyItems_hideableWidget_sectionVisible', () => {
+      const recoWidget = { ...mockWidget, type: WidgetTypeNew.RECOMMENDATIONS_STRIP };
+      mockUsePrimeStrip.mockReturnValue(
+        makePrimeStripReturn({ items: [], firstFetchDone: false, fetchedAll: false })
+      );
+      const { container } = renderComponent({ widget: recoWidget });
+      const style = container.querySelector('[role="region"]')?.getAttribute('style') ?? '';
+      expect(style).not.toContain('display: none');
     });
   });
 
-  describe('Template Config', () => {
-    it('should parse template config from account', () => {
-      render(<ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} />);
-      expect(screen.getByRole('region').getAttribute('role')).toBe('region');
+  describe('Navigation Arrows', () => {
+    it('moreItemsThanPage_rightArrowPresent_leftArrowInitiallyDisabled', () => {
+      mockUsePrimeStrip.mockReturnValue(
+        makePrimeStripReturn({ items: manyItems, fetchedAll: false })
+      );
+      const { container } = renderComponent();
+      const leftArrow = container.querySelector('[data-automationid="cb-leftNav"]') as HTMLButtonElement;
+      const rightArrow = container.querySelector('[data-automationid="cb-rightNav"]') as HTMLButtonElement;
+      expect(leftArrow).not.toBeNull();
+      expect(rightArrow).not.toBeNull();
+      expect(leftArrow.disabled).toBe(true);
+      expect(rightArrow.disabled).toBe(false);
     });
 
-    it('should handle missing template config', () => {
-      const accountWithoutConfig = { ...mockAccount, templatesConfig: undefined };
-      render(<ALMPrimeStrip widget={mockWidget} account={accountWithoutConfig} user={mockUser} />);
-      expect(screen.getByRole('region').getAttribute('role')).toBe('region');
+    it('fewerItemsThanPage_bothArrowsDisabled_navNotRendered', () => {
+      // 3 items < cardsToShow=5 → both arrows disabled → getNavIcons returns null
+      renderComponent();
+      expect(
+        document.querySelector('[data-automationid="cb-leftNav"]')
+      ).toBeNull();
+      expect(
+        document.querySelector('[data-automationid="cb-rightNav"]')
+      ).toBeNull();
+    });
+
+    it('rightNavClick_leftArrowBecomesEnabled', () => {
+      mockUsePrimeStrip.mockReturnValue(
+        makePrimeStripReturn({ items: manyItems, fetchedAll: false })
+      );
+      const { container } = renderComponent();
+      const leftArrow = container.querySelector('[data-automationid="cb-leftNav"]') as HTMLButtonElement;
+      const rightArrow = container.querySelector('[data-automationid="cb-rightNav"]') as HTMLButtonElement;
+      expect(leftArrow.disabled).toBe(true);
+      fireEvent.click(rightArrow);
+      expect(leftArrow.disabled).toBe(false);
     });
   });
 
-  describe('Widget Attributes Updates', () => {
-    it('should update widget attributes with number of cards loaded', () => {
-      render(<ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} />);
-      expect(mockWidget.attributes.numberOfCardsLoaded).toBe(3);
+  describe('Heading', () => {
+    it('headingName_renderedInH2_withSkipLinkTarget', () => {
+      const { container } = renderComponent();
+      // heading.name rendered via dangerouslySetInnerHTML in the <a> inside <h2>
+      expect(container.querySelector('h2')).not.toBeNull();
+      expect(container.querySelector('[data-automationid="My Learning"]')).not.toBeNull();
+      expect(
+        container.querySelector('[data-skip-link-target="my-learning-strip"]')
+      ).not.toBeNull();
     });
 
-    it('should set isStripHidden when no items for recommendations', () => {
+    it('seeAllLink_present_viewAllTextShown', () => {
+      const { container } = renderComponent();
+      // seeAllLink renders getStripLink with 'text.viewAll' key
+      expect(container.querySelector('[id="cb-name-see-all"]')).not.toBeNull();
+      expect(screen.getByText('text.viewAll')).toBeInTheDocument();
+    });
+
+    it('seeAllLink_absent_viewAllLinkNotRendered', () => {
+      mockGetHeading.mockReturnValue(makeHeading({ seeAllLink: undefined }));
+      renderComponent();
+      expect(screen.queryByText('text.viewAll')).toBeNull();
+    });
+
+    it('heading_icon_renderedInHeader', () => {
+      mockGetHeading.mockReturnValue(
+        makeHeading({ icon: <div data-testid="custom-icon" /> })
+      );
+      renderComponent();
+      expect(screen.getByTestId('custom-icon')).toBeInTheDocument();
+    });
+
+    it('heading_showNewTag_newTagTextRendered', () => {
+      mockGetHeading.mockReturnValue(makeHeading({ showNewTag: true }));
+      renderComponent();
+      expect(screen.getByText('alm.text.new')).toBeInTheDocument();
+    });
+
+    it('heading_description_renderedInHeader', () => {
+      mockGetHeading.mockReturnValue(makeHeading({ description: 'Learn something new' }));
+      renderComponent();
+      expect(screen.getByText('Learn something new')).toBeInTheDocument();
+    });
+
+    it('disableLinks_seeAllAndHeadingLinkCleared', () => {
+      const widget = {
+        ...mockWidget,
+        attributes: { ...mockWidget.attributes, disableLinks: true },
+      };
+      // getHeading returns seeAllLink, but component clears it when disableLinks=true
+      renderComponent({ widget });
+      expect(screen.queryByText('text.viewAll')).toBeNull();
+    });
+  });
+
+  describe('Header Skill Links', () => {
+    it('showAOIExploreLinks_isSkillInterestViewUpdate_nonIndividualView_linksShown', () => {
+      mockGetHeading.mockReturnValue(makeHeading({ showAOIExploreLinks: true }));
+      mockIsSkillInterestViewUpdate.mockReturnValue(true);
+      // widget.attributes.view is unset → satisfies (!view || view !== 'individual')
+      renderComponent();
+      expect(screen.getByText('lo.strip.view')).toBeInTheDocument();
+      expect(screen.getByText('lo.strip.update')).toBeInTheDocument();
+    });
+
+    it('showAOIExploreLinks_individualView_linksHidden', () => {
+      mockGetHeading.mockReturnValue(makeHeading({ showAOIExploreLinks: true }));
+      mockIsSkillInterestViewUpdate.mockReturnValue(true);
+      const widget = {
+        ...mockWidget,
+        attributes: { ...mockWidget.attributes, view: 'individual' },
+      };
+      renderComponent({ widget });
+      expect(screen.queryByText('lo.strip.view')).toBeNull();
+    });
+  });
+
+  describe('Heading Click', () => {
+    it('headingNameClick_callsHandleLinkClick', () => {
+      const { container } = renderComponent();
+      const headingLink = container.querySelector('[data-automationid="My Learning"]')!;
+      fireEvent.click(headingLink);
+      expect(mockHandleLinkClick).toHaveBeenCalledWith(expect.anything(), '/mylearning');
+    });
+  });
+
+  describe('AOI Footer', () => {
+    const makeAoiWidget = (stripNum: number) => ({
+      ...mockWidget,
+      attributes: { ...mockWidget.attributes, stripNum },
+    });
+
+    it('stripNum2_aoiCount0_maxGt2_viewMoreButtonShown', () => {
+      mockUsePrimeStrip.mockReturnValue(makePrimeStripReturn({ maxStripCount: 5 }));
+      mockGetHeading.mockReturnValue(makeHeading({ showAOIExploreLinks: true }));
+      renderComponent({ widget: makeAoiWidget(2), aoiStripCount: 0 });
+      expect(
+        document.querySelector('[data-automationid="primelxp-aoi-strip-showmore-button"]')
+      ).not.toBeNull();
+    });
+
+    it('stripNum2_aoiCount0_maxLe2_viewMoreButtonHidden', () => {
+      mockUsePrimeStrip.mockReturnValue(makePrimeStripReturn({ maxStripCount: 2 }));
+      mockGetHeading.mockReturnValue(makeHeading({ showAOIExploreLinks: true }));
+      renderComponent({ widget: makeAoiWidget(2), aoiStripCount: 0 });
+      expect(
+        document.querySelector('[data-automationid="primelxp-aoi-strip-showmore-button"]')
+      ).toBeNull();
+    });
+
+    it('viewMoreButtonClick_dispatchesLoadExtraStripsEvent', () => {
+      mockUsePrimeStrip.mockReturnValue(makePrimeStripReturn({ maxStripCount: 5 }));
+      mockGetHeading.mockReturnValue(makeHeading({ showAOIExploreLinks: true }));
+      renderComponent({ widget: makeAoiWidget(2), aoiStripCount: 0 });
+      const btn = document.querySelector(
+        '[data-automationid="primelxp-aoi-strip-showmore-button"]'
+      )!;
+      fireEvent.click(btn);
+      expect(mockPrimeDispatchEvent).toHaveBeenCalledTimes(1);
+      expect(mockPrimeDispatchEvent).toHaveBeenCalledWith(
+        document,
+        expect.stringContaining('LOAD_EXTRA_STRIPS'),
+        false,
+        { maxStripCount: 5 }
+      );
+    });
+
+    it('stripGt2_aoiCountGt0_isSkillInterestViewUpdate_footerSkillLinksShown', () => {
+      mockUsePrimeStrip.mockReturnValue(makePrimeStripReturn({ maxStripCount: 10 }));
+      mockIsSkillInterestViewUpdate.mockReturnValue(true);
+      renderComponent({ widget: makeAoiWidget(10), aoiStripCount: 1 });
+      // Footer skill links use data-automationid (not id like header links)
+      expect(
+        document.querySelector('[data-automationid="primelxp-view-skills"]')
+      ).not.toBeNull();
+      expect(
+        document.querySelector('[data-automationid="primelxp-update-skills"]')
+      ).not.toBeNull();
+    });
+  });
+
+  describe('Widget Attribute Mutations', () => {
+    it('numberOfCardsLoaded_setToItemsLengthOnRender', () => {
+      const widget = {
+        ...mockWidget,
+        attributes: { ...mockWidget.attributes, numberOfCardsLoaded: 0 },
+      };
+      renderComponent({ widget });
+      expect(widget.attributes.numberOfCardsLoaded).toBe(3);
+    });
+
+    it('isStripHidden_setTrueWhenHideableWidgetHasNoItems', () => {
       const recoWidget = {
         ...mockWidget,
         type: WidgetTypeNew.RECOMMENDATIONS_STRIP,
+        attributes: { ...mockWidget.attributes, isStripHidden: false },
       };
-
-      mockUsePrimeStrip.mockReturnValue({
-        fetchedAll: true,
-        fetchingData: false,
-        items: [],
-        maxStripCount: 0,
-        skillName: '',
-        fetchMore: jest.fn(),
-        firstFetchDone: true,
-        addBookmarkHandler: jest.fn(),
-        removeBookmarkHandler: jest.fn(),
-        removeItemFromList: jest.fn(),
-        blockLORecommendationHandler: jest.fn(),
-        unblockLORecommendationHandler: jest.fn(),
-        enrollmentHandler: jest.fn(),
-        updateLearningObject: jest.fn(),
-      });
-
-      render(<ALMPrimeStrip widget={recoWidget} account={mockAccount} user={mockUser} />);
+      mockUsePrimeStrip.mockReturnValue(
+        makePrimeStripReturn({ items: [], firstFetchDone: true })
+      );
+      renderComponent({ widget: recoWidget });
       expect(recoWidget.attributes.isStripHidden).toBe(true);
     });
   });
 
-  describe('Responsive Behavior', () => {
-    it('should adjust for mobile view', () => {
-      mockGetWidgetConfig.mockReturnValue({
-        isMobile: true,
-        disableLinks: false,
-      });
-
-      mockIsFlexibleWidth.mockReturnValue(true);
-
-      render(<ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} />);
-      expect(screen.getByRole('region').getAttribute('role')).toBe('region');
+  describe('usePrimeStrip Integration', () => {
+    it('usePrimeStrip_calledWithWidgetAndAccount', () => {
+      renderComponent();
+      expect(mockUsePrimeStrip).toHaveBeenCalledWith(mockWidget, mockAccount);
     });
 
-    it('should adjust for flexible width', () => {
-      mockIsFlexibleWidth.mockReturnValue(true);
-
-      render(<ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} />);
-      expect(screen.getByRole('region').getAttribute('role')).toBe('region');
-    });
-  });
-
-  describe('AOI Footer Template', () => {
-    it('should render view more button for AOI strips', () => {
-      const aoiWidget = {
-        ...mockWidget,
-        attributes: {
-          ...mockWidget.attributes,
-          stripNum: 2,
-        },
-      };
-
-      mockUsePrimeStrip.mockReturnValue({
-        fetchedAll: false,
-        fetchingData: false,
-        items: mockTrainings,
-        maxStripCount: 5,
-        skillName: '',
-        fetchMore: jest.fn(),
-        firstFetchDone: true,
-        addBookmarkHandler: jest.fn(),
-        removeBookmarkHandler: jest.fn(),
-        removeItemFromList: jest.fn(),
-        blockLORecommendationHandler: jest.fn(),
-        unblockLORecommendationHandler: jest.fn(),
-        enrollmentHandler: jest.fn(),
-        updateLearningObject: jest.fn(),
-      });
-
-      mockGetHeading.mockReturnValue({
-        name: 'Areas of Interest',
-        headerAriaLabel: 'Areas of Interest',
-        link: '/aoi',
-        seeAllLink: '/aoi/all',
-        headingClass: '',
-        showAOIExploreLinks: true,
-      });
-
-      const { container } = render(
-        <ALMPrimeStrip widget={aoiWidget} account={mockAccount} user={mockUser} aoiStripCount={0} />
-      );
-      const viewMoreButton = container.querySelector(
-        '[data-automationid="primelxp-aoi-strip-showmore-button"]'
-      );
-      expect(viewMoreButton?.getAttribute('data-automationid')).toBe('primelxp-aoi-strip-showmore-button');
-    });
-
-    it('should handle view more button click', () => {
-      const aoiWidget = {
-        ...mockWidget,
-        attributes: {
-          ...mockWidget.attributes,
-          stripNum: 2,
-        },
-      };
-
-      mockUsePrimeStrip.mockReturnValue({
-        fetchedAll: false,
-        fetchingData: false,
-        items: mockTrainings,
-        maxStripCount: 5,
-        skillName: '',
-        fetchMore: jest.fn(),
-        firstFetchDone: true,
-        addBookmarkHandler: jest.fn(),
-        removeBookmarkHandler: jest.fn(),
-        removeItemFromList: jest.fn(),
-        blockLORecommendationHandler: jest.fn(),
-        unblockLORecommendationHandler: jest.fn(),
-        enrollmentHandler: jest.fn(),
-        updateLearningObject: jest.fn(),
-      });
-
-      mockGetHeading.mockReturnValue({
-        name: 'Areas of Interest',
-        headerAriaLabel: 'Areas of Interest',
-        link: '/aoi',
-        seeAllLink: '/aoi/all',
-        headingClass: '',
-        showAOIExploreLinks: true,
-      });
-
-      const { container } = render(
-        <ALMPrimeStrip widget={aoiWidget} account={mockAccount} user={mockUser} aoiStripCount={0} />
-      );
-      const viewMoreButton = container.querySelector(
-        '[data-automationid="primelxp-aoi-strip-showmore-button"]'
-      );
-      
-      if (viewMoreButton) {
-        userEvent.click(viewMoreButton);
-        expect(mockPrimeDispatchEvent).toHaveBeenCalled();
-      }
-    });
-  });
-
-  describe('Skill Name Handling', () => {
-    it('should update heading when skillName changes', () => {
-      mockUsePrimeStrip.mockReturnValue({
-        fetchedAll: false,
-        fetchingData: false,
-        items: mockTrainings,
-        maxStripCount: 0,
-        skillName: 'JavaScript',
-        fetchMore: jest.fn(),
-        firstFetchDone: true,
-        addBookmarkHandler: jest.fn(),
-        removeBookmarkHandler: jest.fn(),
-        removeItemFromList: jest.fn(),
-        blockLORecommendationHandler: jest.fn(),
-        unblockLORecommendationHandler: jest.fn(),
-        enrollmentHandler: jest.fn(),
-        updateLearningObject: jest.fn(),
-      });
-
-      render(<ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} />);
+    it('skillName_present_getHeadingCalledWithSkillName', () => {
+      mockUsePrimeStrip.mockReturnValue(makePrimeStripReturn({ skillName: 'JavaScript' }));
+      renderComponent();
       expect(mockGetHeading).toHaveBeenCalledWith(
         mockWidget,
         mockAccount,
@@ -818,152 +553,4 @@ describe('ALMPrimeStrip', () => {
       );
     });
   });
-
-  describe('Accessibility', () => {
-    it('should have role="region" on strip container', () => {
-      render(<ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} />);
-      expect(screen.getByRole('region').getAttribute('role')).toBe('region');
-    });
-
-    it('should have aria-labelledby on region', () => {
-      const { container } = render(
-        <ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} />
-      );
-      const region = container.querySelector('[role="region"]');
-      const ariaLabelledBy = region?.getAttribute('aria-labelledby');
-      expect(typeof ariaLabelledBy).toBe('string');
-      expect(ariaLabelledBy!.length).toBeGreaterThan(0);
-    });
-
-    it('should have tabIndex on card container', () => {
-      const { container } = render(
-        <ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} />
-      );
-      const cardContainer = container.querySelector('[data-automationid="cb-cardHolder"]');
-      expect(cardContainer?.getAttribute('tabIndex')).toBe('0');
-    });
-
-    it('should have aria-label on navigation arrows', () => {
-      mockUsePrimeStrip.mockReturnValue({
-        fetchedAll: false,
-        fetchingData: false,
-        items: Array.from({ length: 10 }, (_, i) => ({
-          id: `training-${i}`,
-          name: `Course ${i}`,
-          loType: 'course',
-        })),
-        maxStripCount: 0,
-        skillName: '',
-        fetchMore: jest.fn(),
-        firstFetchDone: true,
-        addBookmarkHandler: jest.fn(),
-        removeBookmarkHandler: jest.fn(),
-        removeItemFromList: jest.fn(),
-        blockLORecommendationHandler: jest.fn(),
-        unblockLORecommendationHandler: jest.fn(),
-        enrollmentHandler: jest.fn(),
-        updateLearningObject: jest.fn(),
-      });
-
-      const { container } = render(
-        <ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} />
-      );
-      const leftArrow = container.querySelector('[data-automationid="cb-leftNav"]');
-      const rightArrow = container.querySelector('[data-automationid="cb-rightNav"]');
-      expect(typeof leftArrow?.getAttribute('aria-label')).toBe('string');
-      expect(typeof rightArrow?.getAttribute('aria-label')).toBe('string');
-    });
-  });
-
-  describe('Edge Cases', () => {
-    it('should handle widget without layout attributes', () => {
-      const widgetWithoutLayout = {
-        ...mockWidget,
-        layoutAttributes: undefined,
-      };
-
-      render(<ALMPrimeStrip widget={widgetWithoutLayout} account={mockAccount} user={mockUser} />);
-      expect(screen.getByRole('region').getAttribute('role')).toBe('region');
-    });
-
-    it('should handle null account', () => {
-      render(<ALMPrimeStrip widget={mockWidget} account={null} user={mockUser} />);
-      expect(screen.getByRole('region').getAttribute('role')).toBe('region');
-    });
-
-    it('should handle empty items array', () => {
-      mockUsePrimeStrip.mockReturnValue({
-        fetchedAll: true,
-        fetchingData: false,
-        items: [],
-        maxStripCount: 0,
-        skillName: '',
-        fetchMore: jest.fn(),
-        firstFetchDone: true,
-        addBookmarkHandler: jest.fn(),
-        removeBookmarkHandler: jest.fn(),
-        removeItemFromList: jest.fn(),
-        blockLORecommendationHandler: jest.fn(),
-        unblockLORecommendationHandler: jest.fn(),
-        enrollmentHandler: jest.fn(),
-        updateLearningObject: jest.fn(),
-      });
-
-      render(<ALMPrimeStrip widget={mockWidget} account={mockAccount} user={mockUser} />);
-      expect(screen.getByRole('region').getAttribute('role')).toBe('region');
-    });
-  });
-
-  describe('Browse Virtual Coach Widget', () => {
-    it('should render virtual coach cards for VIRTUAL_COACH widget', () => {
-      const virtualCoachWidget = {
-        ...mockWidget,
-        type: WidgetTypeNew.VIRTUAL_COACH,
-        widgetRef: WidgetType.VIRTUAL_COACH,
-      };
-
-      const mockItems = [
-        { id: 'catalog-1', name: 'Catalog 1' },
-        { id: 'catalog-2', name: 'Catalog 2' },
-      ];
-
-      mockGetHeading.mockReturnValue({
-        name: 'Virtual Coach',
-        headerAriaLabel: 'Virtual Coach',
-        link: '/catalog',
-        seeAllLink: '/catalog?virtualCoachSelected=true&selectedSortOption=-date',
-        headingClass: '',
-        showAOIExploreLinks: false,
-        icon: React.createElement('div', { 'data-testid': 'virtual-coach-icon' }),
-        showNewTag: true,
-        description: 'Virtual Coach Description',
-      });
-
-      mockUsePrimeStrip.mockReturnValue({
-        fetchedAll: false,
-        fetchingData: false,
-        items: mockItems,
-        maxStripCount: 0,
-        skillName: '',
-        fetchMore: jest.fn(),
-        firstFetchDone: true,
-        addBookmarkHandler: jest.fn(),
-        removeBookmarkHandler: jest.fn(),
-        removeItemFromList: jest.fn(),
-        blockLORecommendationHandler: jest.fn(),
-        unblockLORecommendationHandler: jest.fn(),
-        enrollmentHandler: jest.fn(),
-        updateLearningObject: jest.fn(),
-      });
-
-      render(<ALMPrimeStrip widget={virtualCoachWidget} account={mockAccount} user={mockUser} />);
-      expect(screen.queryByTestId('virtual-coach-icon')?.getAttribute('data-testid')).toBe('virtual-coach-icon');
-      expect(screen.queryByText('Virtual Coach Description')?.textContent).toBe('Virtual Coach Description');
-      expect(screen.queryByText('Virtual Coach')?.textContent).toBe('Virtual Coach');
-      expect(screen.queryByText('alm.text.new')?.textContent).toBe('alm.text.new');
-      expect(screen.queryByText('text.viewAll')?.textContent).toBe('text.viewAll');
-      expect(screen.queryByText('go.to.catalog')).not.toBeInTheDocument();
-    });
-  });
 });
-

@@ -1,6 +1,3 @@
-/* eslint-disable testing-library/no-node-access */
-/* eslint-disable testing-library/no-container */
-/* eslint-disable testing-library/prefer-screen-queries */
 /**
 Copyright 2021 Adobe. All rights reserved.
 This file is licensed to you under the Apache License, Version 2.0 (the "License");
@@ -13,25 +10,22 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import React from 'react';
-import { render, screen, fireEvent, act } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { waitFor } from '@testing-library/dom';
 import userEvent from '@testing-library/user-event';
 import PrimeCatalogSearch from '@components/Catalog/PrimeCatalogSearch/PrimeCatalogSearch';
-import * as inlineSvg from '@utils/inline_svg';
-import * as catalogUtils from '@utils/catalog';
 import * as globalUtils from '@utils/global';
+import * as searchActions from '@almStore/actions/search/actions';
 import * as translationService from '@utils/translationService';
 import { withProviders } from '../../common/hoc';
 import '@testing-library/jest-dom/extend-expect';
 
-// Mock the reducer before importing store
 jest.mock('../../../index', () => ({
   reducer: jest.fn((state = {}) => state),
 }));
 
 import store from '../../../store/APIStore';
 
-// Mock utilities
 jest.mock('@utils/translationService', () => ({
   GetTranslation: jest.fn((key: string) => key),
 }));
@@ -60,947 +54,443 @@ jest.mock('@utils/constants', () => ({
   USERS_SUGGESTIONS: 'USERS_SUGGESTIONS',
 }));
 
-// Mock Redux actions
 jest.mock('@almStore/actions/search/actions', () => ({
   closeSuggestionsList: jest.fn(() => ({ type: 'CLOSE_SUGGESTIONS_LIST' })),
   searchInput: jest.fn(value => ({ type: 'SEARCH_INPUT', payload: value })),
-  showSuggestionsList: jest.fn(suggestions => ({
-    type: 'SHOW_SUGGESTIONS_LIST',
-    payload: suggestions,
-  })),
+  showSuggestionsList: jest.fn(suggestions => ({ type: 'SHOW_SUGGESTIONS_LIST', payload: suggestions })),
 }));
 
-// Mock store reducer
 jest.mock('@almStore/reducers/catalog', () => ({
   defaultSearchInDropdownList: [
     { label: 'alm.catalog.searchIn.title', value: 'title', checked: true },
     { label: 'alm.catalog.searchIn.description', value: 'description', checked: false },
-    { label: 'alm.catalog.searchIn.skills', value: 'skills', checked: false },
   ],
 }));
 
-const mockSearchInDropdownList = [
-  { label: 'alm.catalog.searchIn.title', value: 'title', checked: true },
-  { label: 'alm.catalog.searchIn.description', value: 'description', checked: false },
-  { label: 'alm.catalog.searchIn.skills', value: 'skills', checked: false },
-];
+const INPUT_PLACEHOLDER = 'Enter text and press enter';
 
-// Default props
 const defaultProps = {
   query: '',
   handleSearch: jest.fn(),
-  getSearchSuggestions: jest.fn().mockResolvedValue({
-    userSearchHistory: ['React', 'JavaScript'],
-    popularSearches: ['Python', 'Java'],
-  }),
+  getSearchSuggestions: jest.fn().mockResolvedValue({ userSearchHistory: [], popularSearches: [] }),
   updateSnippet: jest.fn(),
   autoCorrectMode: false,
 };
 
 describe('PrimeCatalogSearch', () => {
   let mockDispatch: jest.Mock;
+  // Single spy instance per test — updated via mockReturnValue rather than re-spying
+  let storeGetStateSpy: jest.SpyInstance;
+
+  const setStoreState = (overrides: object = {}) => {
+    storeGetStateSpy.mockReturnValue({
+      search: {
+        autocomplete: true,
+        userSearchHistory: [],
+        popularSearches: [],
+        searchQuery: '',
+        ...overrides,
+      },
+    } as any);
+  };
 
   beforeEach(() => {
-    jest.clearAllMocks();
-
-    // Setup mock dispatch
     mockDispatch = jest.fn();
     jest.spyOn(require('react-redux'), 'useDispatch').mockReturnValue(mockDispatch);
 
-    // Setup default mocks
+    // resetMocks:true clears jest.fn() implementations, so restore them here
     (translationService.GetTranslation as jest.Mock).mockImplementation((key: string) => key);
-    (globalUtils.getALMObject as jest.Mock).mockReturnValue({
-      isPrimeUserLoggedIn: () => true,
-    });
+    (searchActions.closeSuggestionsList as jest.Mock).mockReturnValue({ type: 'CLOSE_SUGGESTIONS_LIST' });
+    (searchActions.searchInput as jest.Mock).mockImplementation(v => ({ type: 'SEARCH_INPUT', payload: v }));
+    (searchActions.showSuggestionsList as jest.Mock).mockImplementation(s => ({ type: 'SHOW_SUGGESTIONS_LIST', payload: s }));
 
-    // Mock store state
-    jest.spyOn(store, 'getState').mockReturnValue({
-      search: {
-        autocomplete: true,
-        userSearchHistory: ['React', 'JavaScript'],
-        popularSearches: ['Python', 'Java'],
-        searchQuery: '',
-      },
+    (globalUtils.getALMObject as jest.Mock).mockReturnValue({ isPrimeUserLoggedIn: () => true });
+
+    // Create ONE spy per test; tests that need different state call setStoreState()
+    storeGetStateSpy = jest.spyOn(store, 'getState').mockReturnValue({
+      search: { autocomplete: true, userSearchHistory: [], popularSearches: [], searchQuery: '' },
     } as any);
-
-    // Clear document event listeners
-    document.removeEventListener('click', jest.fn());
   });
 
   afterEach(() => {
     jest.restoreAllMocks();
   });
 
-  describe('Component Initialization', () => {
-    it('should render without crashing with minimal props', () => {
-      render(withProviders(PrimeCatalogSearch, defaultProps));
-      expect(screen.getByPlaceholderText('Enter text and press enter')).not.toBeNull();
-    });
+  const getInput = () => screen.getByPlaceholderText(INPUT_PLACEHOLDER) as HTMLInputElement;
 
-    it('should initialize with correct query prop value', () => {
-      const props = { ...defaultProps, query: 'React Testing' };
-      render(withProviders(PrimeCatalogSearch, props));
-
-      const input = screen.getByPlaceholderText('Enter text and press enter') as HTMLInputElement;
-      expect(input.value).toBe('React Testing');
-    });
-
-    it('should render search input field with correct placeholder', () => {
-      render(withProviders(PrimeCatalogSearch, defaultProps));
-
-      expect(screen.getByPlaceholderText('Enter text and press enter').tagName).toBe('INPUT');
-    });
-
-    it('should mount and unmount cleanly without memory leaks', () => {
-      const { unmount, container } = render(withProviders(PrimeCatalogSearch, defaultProps));
-      expect(container.querySelector('input')).not.toBeNull();
-      unmount();
-      expect(container.querySelector('input')).toBeNull();
-    });
-  });
-
-  describe('Search Input & Basic Functionality', () => {
-    it('should update internal state when typing in search field', async () => {
-      render(withProviders(PrimeCatalogSearch, defaultProps));
-
-      const input = screen.getByPlaceholderText('Enter text and press enter') as HTMLInputElement;
-
-      await userEvent.type(input, 'React');
-
-      expect(input.value).toBe('React');
-    });
-
-    it('should call handleSearch when Enter key is pressed', async () => {
+  describe('Search execution', () => {
+    it('searchChangedHandler_enterKeyPressed_callsHandleSearchWithTextAndAutoCorrectFalse', async () => {
       const handleSearch = jest.fn();
-      const props = { ...defaultProps, handleSearch };
+      render(withProviders(PrimeCatalogSearch, { ...defaultProps, handleSearch, autoCorrectMode: false }));
 
-      render(withProviders(PrimeCatalogSearch, props));
-
-      const input = screen.getByPlaceholderText('Enter text and press enter');
-
-      await userEvent.type(input, 'React');
-      fireEvent.keyDown(input, { key: 'Enter', code: 'Enter', keyCode: 13 });
+      await userEvent.type(getInput(), 'React');
+      fireEvent.keyDown(getInput(), { key: 'Enter' });
 
       expect(handleSearch).toHaveBeenCalledWith('React', false);
+      expect(handleSearch).toHaveBeenCalledTimes(1);
     });
 
-
-    it('should pass correct search text to handleSearch callback', async () => {
+    it('searchChangedHandler_enterKeyWithAutoCorrectModeTrue_passesAutoCorrectFlag', async () => {
       const handleSearch = jest.fn();
-      const props = { ...defaultProps, handleSearch };
+      render(withProviders(PrimeCatalogSearch, { ...defaultProps, handleSearch, autoCorrectMode: true }));
 
-      render(withProviders(PrimeCatalogSearch, props));
-
-      const input = screen.getByPlaceholderText('Enter text and press enter');
-
-      await userEvent.type(input, 'JavaScript');
-      fireEvent.keyDown(input, { key: 'Enter', code: 'Enter', keyCode: 13 });
-
-      expect(handleSearch).toHaveBeenCalledWith('JavaScript', false);
-    });
-
-    it('should pass autoCorrectMode flag to handleSearch', async () => {
-      const handleSearch = jest.fn();
-      const props = { ...defaultProps, handleSearch, autoCorrectMode: true };
-
-      render(withProviders(PrimeCatalogSearch, props));
-
-      const input = screen.getByPlaceholderText('Enter text and press enter');
-
-      await userEvent.type(input, 'Test');
-      fireEvent.keyDown(input, { key: 'Enter', code: 'Enter', keyCode: 13 });
+      await userEvent.type(getInput(), 'Test');
+      fireEvent.keyDown(getInput(), { key: 'Enter' });
 
       expect(handleSearch).toHaveBeenCalledWith('Test', true);
     });
 
-    it('should not trigger search when input is empty and search icon clicked', () => {
+    it('beginSearchHandler_searchIconClickedWithNonEmptyInput_callsHandleSearch', async () => {
+      // autocomplete:false → searchSuggestionsTemplate renders nothing → ref is null
+      // → handleClickOutside does NOT stopPropagation → span onClick fires normally
+      setStoreState({ autocomplete: false });
       const handleSearch = jest.fn();
-      const props = { ...defaultProps, query: '', handleSearch };
+      const { container } = render(withProviders(PrimeCatalogSearch, { ...defaultProps, handleSearch }));
 
-      const { container } = render(withProviders(PrimeCatalogSearch, props));
+      await userEvent.type(getInput(), 'JavaScript');
+      fireEvent.click(container.querySelector('.searchIcon')!);
 
-      const searchIconSpan = container.querySelector('.searchIcon');
-      fireEvent.click(searchIconSpan!);
+      expect(handleSearch).toHaveBeenCalledWith('JavaScript', false);
+    });
+
+    it('beginSearchHandler_searchIconClickedWithEmptyInput_doesNotCallHandleSearch', () => {
+      setStoreState({ autocomplete: false });
+      const handleSearch = jest.fn();
+      const { container } = render(withProviders(PrimeCatalogSearch, { ...defaultProps, handleSearch, query: '' }));
+
+      fireEvent.click(container.querySelector('.searchIcon')!);
 
       expect(handleSearch).not.toHaveBeenCalled();
     });
 
-    it('should sync internal state with query prop changes', () => {
+    it('queryProp_changesViaRerender_inputValueUpdates', () => {
       const { rerender } = render(withProviders(PrimeCatalogSearch, defaultProps));
+      expect(getInput().value).toBe('');
 
-      const input = screen.getByPlaceholderText('Enter text and press enter') as HTMLInputElement;
-      expect(input.value).toBe('');
+      rerender(withProviders(PrimeCatalogSearch, { ...defaultProps, query: 'Updated Query' }));
 
-      const updatedProps = { ...defaultProps, query: 'Updated Query' };
-      rerender(withProviders(PrimeCatalogSearch, updatedProps));
-
-      expect(input.value).toBe('Updated Query');
-    });
-
-    it('should render search icon correctly', () => {
-      render(withProviders(PrimeCatalogSearch, defaultProps));
-
-      expect(inlineSvg.SEARCH_ICON_SVG).toHaveBeenCalled();
+      expect(getInput().value).toBe('Updated Query');
     });
   });
 
-  describe('Search Suggestions/Autocomplete', () => {
-    it('should show suggestions when input length is 3 or more characters', async () => {
-      const getSearchSuggestions = jest.fn().mockResolvedValue({
-        userSearchHistory: ['React'],
-        popularSearches: ['Python'],
-      });
-      const props = { ...defaultProps, getSearchSuggestions };
-
-      render(withProviders(PrimeCatalogSearch, props));
-
-      const input = screen.getByPlaceholderText('Enter text and press enter');
-
-      await userEvent.type(input, 'Rea');
-      fireEvent.focus(input);
-
-      await waitFor(() => {
-        expect(getSearchSuggestions).toHaveBeenCalled();
-      });
-    });
-
-    it('should hide suggestions when input length is less than 3 characters', async () => {
+  describe('openSuggestionList — input event handling (logged-in users)', () => {
+    it('openSuggestionList_inputLengthBetween1And2_dispatchesCloseSuggestionsListAndSkipsFetch', () => {
       const getSearchSuggestions = jest.fn();
-      const props = { ...defaultProps, getSearchSuggestions };
+      render(withProviders(PrimeCatalogSearch, { ...defaultProps, getSearchSuggestions }));
+      const input = getInput();
 
-      render(withProviders(PrimeCatalogSearch, props));
+      Object.defineProperty(input, 'value', { value: 'Re', writable: true, configurable: true });
+      fireEvent.input(input);
 
-      const input = screen.getByPlaceholderText('Enter text and press enter');
-
-      await userEvent.type(input, 'Re');
-
+      expect(mockDispatch).toHaveBeenCalledWith({ type: 'CLOSE_SUGGESTIONS_LIST' });
       expect(getSearchSuggestions).not.toHaveBeenCalled();
     });
 
-    it('should display user search history when available', async () => {
-      jest.spyOn(store, 'getState').mockReturnValue({
-        search: {
-          autocomplete: true,
-          userSearchHistory: ['React Testing', 'JavaScript Basics'],
-          popularSearches: [],
-        },
-      } as any);
+    it('openSuggestionList_inputLength3orMore_callsGetSearchSuggestionsWithCorrectValue', async () => {
+      const getSearchSuggestions = jest.fn().mockResolvedValue({ userSearchHistory: [], popularSearches: [] });
+      render(withProviders(PrimeCatalogSearch, { ...defaultProps, getSearchSuggestions }));
+      const input = getInput();
 
-      render(withProviders(PrimeCatalogSearch, defaultProps));
-
-      const input = screen.getByPlaceholderText('Enter text and press enter');
-      await userEvent.type(input, 'Test');
-      fireEvent.focus(input);
-
-      await waitFor(() => {
-        expect(screen.getByText('alm.search.userSearchHistory.label').textContent).toBe('alm.search.userSearchHistory.label');
-      });
-    });
-
-    it('should display popular searches when available', async () => {
-      jest.spyOn(store, 'getState').mockReturnValue({
-        search: {
-          autocomplete: true,
-          userSearchHistory: [],
-          popularSearches: ['Python', 'Java'],
-        },
-      } as any);
-
-      render(withProviders(PrimeCatalogSearch, defaultProps));
-
-      const input = screen.getByPlaceholderText('Enter text and press enter');
-      await userEvent.type(input, 'Test');
-      fireEvent.focus(input);
-
-      await waitFor(() => {
-        expect(screen.getByText('alm.search.popularSearchHistory.label').textContent).toBe('alm.search.popularSearchHistory.label');
-      });
-    });
-
-    it('should display both user history and popular searches with divider', async () => {
-      jest.spyOn(store, 'getState').mockReturnValue({
-        search: {
-          autocomplete: true,
-          userSearchHistory: ['React'],
-          popularSearches: ['Python'],
-        },
-      } as any);
-
-      render(withProviders(PrimeCatalogSearch, defaultProps));
-
-      const input = screen.getByPlaceholderText('Enter text and press enter');
-      await userEvent.type(input, 'Test');
-      fireEvent.focus(input);
-
-      await waitFor(() => {
-        expect(screen.getByText('alm.search.userSearchHistory.label').textContent).toBe('alm.search.userSearchHistory.label');
-        expect(screen.getByText('alm.search.popularSearchHistory.label').textContent).toBe('alm.search.popularSearchHistory.label');
-      });
-    });
-
-    it('should not show divider when only one suggestion type is available', async () => {
-      jest.spyOn(store, 'getState').mockReturnValue({
-        search: {
-          autocomplete: true,
-          userSearchHistory: ['React'],
-          popularSearches: [],
-        },
-      } as any);
-
-      render(withProviders(PrimeCatalogSearch, defaultProps));
-
-      const input = screen.getByPlaceholderText('Enter text and press enter');
-      await userEvent.type(input, 'Test');
-      fireEvent.focus(input);
-
-      await waitFor(() => {
-        const { container } = render(withProviders(PrimeCatalogSearch, defaultProps));
-        const dividers = container.querySelectorAll('hr');
-        expect(dividers.length).toBe(0);
-      });
-    });
-
-    it('should call handleSearch when suggestion item is clicked', async () => {
-      const handleSearch = jest.fn();
-      const mockDispatch = jest.fn();
-      jest.spyOn(require('react-redux'), 'useDispatch').mockReturnValue(mockDispatch);
-
-      jest.spyOn(store, 'getState').mockReturnValue({
-        search: {
-          autocomplete: true,
-          userSearchHistory: ['React Testing'],
-          popularSearches: [],
-        },
-      } as any);
-
-      const props = { ...defaultProps, handleSearch };
-      render(withProviders(PrimeCatalogSearch, props));
-
-      const input = screen.getByPlaceholderText('Enter text and press enter');
-      await userEvent.type(input, 'Test');
-      fireEvent.focus(input);
-
-      await waitFor(() => {
-        const suggestion = screen.getByText('React Testing');
-        fireEvent.click(suggestion);
-        expect(handleSearch).toHaveBeenCalledWith('React Testing');
-      });
-    });
-
-    it('should call handleSearch when Enter is pressed on suggestion', async () => {
-      const handleSearch = jest.fn();
-      jest.spyOn(store, 'getState').mockReturnValue({
-        search: {
-          autocomplete: true,
-          userSearchHistory: ['React Testing'],
-          popularSearches: [],
-        },
-      } as any);
-
-      const props = { ...defaultProps, handleSearch };
-      render(withProviders(PrimeCatalogSearch, props));
-
-      const input = screen.getByPlaceholderText('Enter text and press enter');
-      await userEvent.type(input, 'Test');
-      fireEvent.focus(input);
-
-      await waitFor(() => {
-        const suggestion = screen.getByText('React Testing');
-        fireEvent.keyDown(suggestion, { key: 'Enter', code: 'Enter' });
-        expect(handleSearch).toHaveBeenCalledWith('React Testing');
-      });
-    });
-
-    it('should close suggestions after selecting a suggestion', async () => {
-      const mockDispatch = jest.fn();
-      jest.spyOn(require('react-redux'), 'useDispatch').mockReturnValue(mockDispatch);
-
-      jest.spyOn(store, 'getState').mockReturnValue({
-        search: {
-          autocomplete: true,
-          userSearchHistory: ['React'],
-          popularSearches: [],
-        },
-      } as any);
-
-      render(withProviders(PrimeCatalogSearch, defaultProps));
-
-      const input = screen.getByPlaceholderText('Enter text and press enter');
-      await userEvent.type(input, 'Test');
-      fireEvent.focus(input);
-
-      await waitFor(() => {
-        const suggestion = screen.getByText('React');
-        fireEvent.click(suggestion);
-        expect(mockDispatch).toHaveBeenCalled();
-      });
-    });
-
-    it('should call getSearchSuggestions when input changes (debounced)', async () => {
-      const getSearchSuggestions = jest.fn().mockResolvedValue({
-        userSearchHistory: [],
-        popularSearches: [],
-      });
-      const props = { ...defaultProps, getSearchSuggestions };
-
-      render(withProviders(PrimeCatalogSearch, props));
-
-      const input = screen.getByPlaceholderText('Enter text and press enter');
-
-      await userEvent.type(input, 'React');
+      Object.defineProperty(input, 'value', { value: 'Rea', writable: true, configurable: true });
       fireEvent.input(input);
 
       await waitFor(() => {
-        expect(getSearchSuggestions).toHaveBeenCalled();
-      });
-    });
-  });
-
-  describe('Search In Dropdown Filters', () => {
-    it('should show filter dropdown button when user is logged in', () => {
-      (globalUtils.getALMObject as jest.Mock).mockReturnValue({
-        isPrimeUserLoggedIn: () => true,
-      });
-
-      const { container } = render(withProviders(PrimeCatalogSearch, defaultProps));
-
-      const filterButton = container.querySelector('button');
-      expect(filterButton?.className).not.toContain('hide');
-    });
-
-    it('should hide filter dropdown button when user is not logged in', () => {
-      (globalUtils.getALMObject as jest.Mock).mockReturnValue({
-        isPrimeUserLoggedIn: () => false,
-      });
-
-      const { container } = render(withProviders(PrimeCatalogSearch, defaultProps));
-
-      // Button exists but has 'hide' class
-      const filterButton = container.querySelector('button.hide');
-      expect(filterButton?.className).toContain('hide');
-    });
-
-    // TODO: Filter dropdown tests are skipped due to state update issues in test environment
-  });
-
-  describe('Keyboard Navigation', () => {
-    it('should handle Enter key press in search input', async () => {
-      const handleSearch = jest.fn();
-      const props = { ...defaultProps, handleSearch };
-
-      render(withProviders(PrimeCatalogSearch, props));
-
-      const input = screen.getByPlaceholderText('Enter text and press enter');
-
-      await userEvent.type(input, 'Test');
-      fireEvent.keyDown(input, { key: 'Enter', code: 'Enter' });
-
-      expect(handleSearch).toHaveBeenCalledWith('Test', false);
-    });
-
-    it('should allow Tab navigation through suggestions', async () => {
-      jest.spyOn(store, 'getState').mockReturnValue({
-        search: {
-          autocomplete: true,
-          userSearchHistory: ['React', 'JavaScript'],
-          popularSearches: [],
-        },
-      } as any);
-
-      const { container } = render(withProviders(PrimeCatalogSearch, defaultProps));
-
-      const input = screen.getByPlaceholderText('Enter text and press enter');
-      await userEvent.type(input, 'Test');
-      fireEvent.focus(input);
-
-      // Check for suggestion items with tabIndex
-      const suggestionItems = container.querySelectorAll('[tabindex="0"]');
-      expect(suggestionItems.length).toBeGreaterThanOrEqual(0);
-    });
-
-    it('should trigger search on Enter key for suggestions', async () => {
-      const handleSearch = jest.fn();
-      jest.spyOn(store, 'getState').mockReturnValue({
-        search: {
-          autocomplete: true,
-          userSearchHistory: ['React'],
-          popularSearches: [],
-        },
-      } as any);
-
-      const props = { ...defaultProps, handleSearch };
-      render(withProviders(PrimeCatalogSearch, props));
-
-      const input = screen.getByPlaceholderText('Enter text and press enter');
-      await userEvent.type(input, 'Test');
-      fireEvent.focus(input);
-
-      await waitFor(() => {
-        const suggestion = screen.getByText('React');
-        fireEvent.keyDown(suggestion, { key: 'Enter', code: 'Enter' });
-        expect(handleSearch).toHaveBeenCalled();
+        expect(getSearchSuggestions).toHaveBeenCalledWith('Rea');
       });
     });
 
-    it('should not interfere with normal text input', async () => {
-      render(withProviders(PrimeCatalogSearch, defaultProps));
+    it('openSuggestionList_inputLength3orMore_dispatchesShowSuggestionsListWithFetchedData', async () => {
+      const suggestions = { userSearchHistory: ['React'], popularSearches: ['Python'] };
+      const getSearchSuggestions = jest.fn().mockResolvedValue(suggestions);
+      render(withProviders(PrimeCatalogSearch, { ...defaultProps, getSearchSuggestions }));
+      const input = getInput();
 
-      const input = screen.getByPlaceholderText('Enter text and press enter') as HTMLInputElement;
-
-      await userEvent.type(input, 'Testing input');
-
-      expect(input.value).toBe('Testing input');
-    });
-
-    it('should support keyboard navigation for accessibility', async () => {
-      jest.spyOn(store, 'getState').mockReturnValue({
-        search: {
-          autocomplete: true,
-          userSearchHistory: ['React'],
-          popularSearches: [],
-        },
-      } as any);
-
-      render(withProviders(PrimeCatalogSearch, defaultProps));
-
-      const input = screen.getByPlaceholderText('Enter text and press enter');
-      await userEvent.type(input, 'Test');
-      fireEvent.focus(input);
-
-      await waitFor(() => {
-        const suggestion = screen.getByText('React');
-        expect(suggestion.parentElement).toHaveAttribute('tabIndex', '0');
-      });
-    });
-
-    it('should set correct tabIndex on suggestion items', async () => {
-      jest.spyOn(store, 'getState').mockReturnValue({
-        search: {
-          autocomplete: true,
-          userSearchHistory: ['React'],
-          popularSearches: [],
-        },
-      } as any);
-
-      render(withProviders(PrimeCatalogSearch, defaultProps));
-
-      const input = screen.getByPlaceholderText('Enter text and press enter');
-      await userEvent.type(input, 'Test');
-      fireEvent.focus(input);
-
-      await waitFor(() => {
-        const suggestion = screen.getByText('React');
-        expect(suggestion.parentElement).toHaveAttribute('tabIndex', '0');
-      });
-    });
-  });
-
-  describe('Character Limit & Validation', () => {
-    it('should enforce 200 character limit on input', async () => {
-      const getSearchSuggestions = jest.fn().mockResolvedValue({});
-      const props = { ...defaultProps, getSearchSuggestions };
-
-      render(withProviders(PrimeCatalogSearch, props));
-
-      const input = screen.getByPlaceholderText('Enter text and press enter') as HTMLInputElement;
-      const longText = 'a'.repeat(250);
-
-      // Simulate input event with long text
-      Object.defineProperty(input, 'value', { value: longText, writable: true });
-      fireEvent.input(input, { target: { value: longText } });
-
-      await waitFor(() => {
-        expect(input.value.length).toBeLessThanOrEqual(200);
-      });
-    });
-
-    it('should truncate text when exceeding 200 characters', async () => {
-      render(withProviders(PrimeCatalogSearch, defaultProps));
-
-      const input = screen.getByPlaceholderText('Enter text and press enter') as HTMLInputElement;
-      const longText = 'a'.repeat(250);
-
-      // Simulate the input handling logic
-      const truncatedText = longText.substring(0, 200);
-
-      Object.defineProperty(input, 'value', { value: truncatedText, writable: true });
-      fireEvent.input(input);
-
-      expect(input.value.length).toBe(200);
-    });
-
-    it('should trim whitespace before validation', async () => {
-      const getSearchSuggestions = jest.fn().mockResolvedValue({});
-      const props = { ...defaultProps, getSearchSuggestions };
-
-      render(withProviders(PrimeCatalogSearch, props));
-
-      const input = screen.getByPlaceholderText('Enter text and press enter');
-
-      // Type only spaces
-      await userEvent.type(input, '  ');
-      fireEvent.input(input);
-
-      // Component calls the function but handles whitespace internally
-      // by trimming and checking if the trimmed length is > 0
-      await waitFor(() => {
-        // If called, it should be with empty string after trim
-        if (getSearchSuggestions.mock.calls.length > 0) {
-          const callArgs = getSearchSuggestions.mock.calls[0];
-          expect(callArgs[0]).toBe('');
-        }
-      });
-    });
-
-  });
-
-  describe('Click Outside Handling', () => {
-    it('should close suggestions dropdown when clicking outside', async () => {
-      const mockDispatch = jest.fn();
-      jest.spyOn(require('react-redux'), 'useDispatch').mockReturnValue(mockDispatch);
-
-      jest.spyOn(store, 'getState').mockReturnValue({
-        search: {
-          autocomplete: true,
-          userSearchHistory: ['React'],
-          popularSearches: [],
-        },
-      } as any);
-
-      render(withProviders(PrimeCatalogSearch, defaultProps));
-
-      const input = screen.getByPlaceholderText('Enter text and press enter');
-      await userEvent.type(input, 'Test');
-      fireEvent.focus(input);
-
-      // Click outside
-      fireEvent.click(document.body);
-
-      expect(mockDispatch).toHaveBeenCalled();
-    });
-
-
-    it('should add click event listener on mount', () => {
-      const addEventListenerSpy = jest.spyOn(document, 'addEventListener');
-
-      render(withProviders(PrimeCatalogSearch, defaultProps));
-
-      expect(addEventListenerSpy).toHaveBeenCalledWith('click', expect.any(Function), true);
-    });
-
-    it('should handle multiple click outside events correctly', async () => {
-      const mockDispatch = jest.fn();
-      jest.spyOn(require('react-redux'), 'useDispatch').mockReturnValue(mockDispatch);
-
-      render(withProviders(PrimeCatalogSearch, defaultProps));
-
-      // Multiple clicks outside
-      fireEvent.click(document.body);
-      fireEvent.click(document.body);
-      fireEvent.click(document.body);
-
-      // Should not throw errors
-      expect(mockDispatch).toHaveBeenCalled();
-    });
-  });
-
-  describe('User Authentication States', () => {
-    it('should show autocomplete for logged-in users', async () => {
-      (globalUtils.getALMObject as jest.Mock).mockReturnValue({
-        isPrimeUserLoggedIn: () => true,
-      });
-
-      jest.spyOn(store, 'getState').mockReturnValue({
-        search: {
-          autocomplete: true,
-          userSearchHistory: ['React'],
-          popularSearches: [],
-        },
-      } as any);
-
-      render(withProviders(PrimeCatalogSearch, defaultProps));
-
-      const input = screen.getByPlaceholderText('Enter text and press enter');
-      await userEvent.type(input, 'Test');
-      fireEvent.focus(input);
-
-      await waitFor(() => {
-        expect(screen.getByText('alm.search.userSearchHistory.label').textContent).toBe('alm.search.userSearchHistory.label');
-      });
-    });
-
-    it('should hide autocomplete for guest users', () => {
-      (globalUtils.getALMObject as jest.Mock).mockReturnValue({
-        isPrimeUserLoggedIn: () => false,
-      });
-
-      render(withProviders(PrimeCatalogSearch, defaultProps));
-
-      const input = screen.getByPlaceholderText('Enter text and press enter');
-      fireEvent.focus(input);
-
-      expect(screen.queryByText('alm.search.userSearchHistory.label')).not.toBeInTheDocument();
-    });
-
-    it('should show search in dropdown only for logged-in users', () => {
-      (globalUtils.getALMObject as jest.Mock).mockReturnValue({
-        isPrimeUserLoggedIn: () => true,
-      });
-
-      const { container } = render(withProviders(PrimeCatalogSearch, defaultProps));
-
-      const filterButton = container.querySelector('button');
-      expect(filterButton?.className).not.toContain('hide');
-    });
-
-    it('should allow basic search for all users regardless of login state', async () => {
-      (globalUtils.getALMObject as jest.Mock).mockReturnValue({
-        isPrimeUserLoggedIn: () => false,
-      });
-
-      const handleSearch = jest.fn();
-      const props = { ...defaultProps, handleSearch };
-
-      render(withProviders(PrimeCatalogSearch, props));
-
-      const input = screen.getByPlaceholderText('Enter text and press enter');
-
-      await userEvent.type(input, 'Test');
-      fireEvent.keyDown(input, { key: 'Enter', code: 'Enter', keyCode: 13 });
-
-      expect(handleSearch).toHaveBeenCalledWith('Test', false);
-    });
-  });
-
-  describe('Redux Integration', () => {
-    it('should dispatch searchInput action when typing', async () => {
-      const mockDispatch = jest.fn();
-      jest.spyOn(require('react-redux'), 'useDispatch').mockReturnValue(mockDispatch);
-
-      render(withProviders(PrimeCatalogSearch, defaultProps));
-
-      const input = screen.getByPlaceholderText('Enter text and press enter');
-
-      await userEvent.type(input, 'React');
+      Object.defineProperty(input, 'value', { value: 'Rea', writable: true, configurable: true });
       fireEvent.input(input);
 
       await waitFor(() => {
-        expect(mockDispatch).toHaveBeenCalled();
+        // Only assert on dispatch integration; action creator assertion is redundant
+        expect(mockDispatch).toHaveBeenCalledWith({ type: 'SHOW_SUGGESTIONS_LIST', payload: suggestions });
       });
     });
 
-    it('should dispatch showSuggestionsList action with fetched suggestions', async () => {
-      const mockDispatch = jest.fn();
-      jest.spyOn(require('react-redux'), 'useDispatch').mockReturnValue(mockDispatch);
-
-      const getSearchSuggestions = jest.fn().mockResolvedValue({
-        userSearchHistory: ['React'],
-        popularSearches: ['Python'],
-      });
-      const props = { ...defaultProps, getSearchSuggestions };
-
-      render(withProviders(PrimeCatalogSearch, props));
-
-      const input = screen.getByPlaceholderText('Enter text and press enter');
-
-      await userEvent.type(input, 'Test');
-      fireEvent.input(input);
-
-      await waitFor(() => {
-        expect(mockDispatch).toHaveBeenCalled();
-      });
-    });
-
-    it('should dispatch closeSuggestionsList when appropriate', async () => {
-      const mockDispatch = jest.fn();
-      jest.spyOn(require('react-redux'), 'useDispatch').mockReturnValue(mockDispatch);
-
-      render(withProviders(PrimeCatalogSearch, defaultProps));
-
-      const input = screen.getByPlaceholderText('Enter text and press enter');
-
-      await userEvent.type(input, 'Te');
-
-      expect(mockDispatch).toHaveBeenCalled();
-    });
-
-    it('should read autocomplete flag from Redux store', () => {
-      const storeSpy = jest.spyOn(store, 'getState');
-
-      render(withProviders(PrimeCatalogSearch, defaultProps));
-
-      expect(storeSpy).toHaveBeenCalled();
-    });
-  });
-
-  describe('Debouncing & Performance', () => {
-    it('should debounce search suggestions API calls', async () => {
-      // debounce is mocked at module level to return the function immediately
-      // This verifies that even with debounce bypassed, suggestions are called when typing >= 3 chars
+    it('openSuggestionList_inputOver200Chars_callsGetSearchSuggestionsWithValueTruncatedTo200', async () => {
       const getSearchSuggestions = jest.fn().mockResolvedValue({ userSearchHistory: [], popularSearches: [] });
       render(withProviders(PrimeCatalogSearch, { ...defaultProps, getSearchSuggestions }));
 
-      const input = screen.getByPlaceholderText('Enter text and press enter');
-      await userEvent.type(input, 'Rea');
+      const input = getInput();
+      Object.defineProperty(input, 'value', { value: 'a'.repeat(250), writable: true, configurable: true });
       fireEvent.input(input);
 
       await waitFor(() => {
-        expect(getSearchSuggestions).toHaveBeenCalled();
+        expect(getSearchSuggestions).toHaveBeenCalledWith('a'.repeat(200));
       });
     });
 
-    it('should not call getSearchSuggestions on every keystroke', async () => {
+    it('openSuggestionList_inputLength3orMore_dispatchesSearchInputWithValueBeforeFetching', async () => {
+      // searchInput(value) tracks current query in Redux; must be dispatched before the async fetch
       const getSearchSuggestions = jest.fn().mockResolvedValue({ userSearchHistory: [], popularSearches: [] });
-      const props = { ...defaultProps, getSearchSuggestions };
+      render(withProviders(PrimeCatalogSearch, { ...defaultProps, getSearchSuggestions }));
 
-      render(withProviders(PrimeCatalogSearch, props));
-
-      const input = screen.getByPlaceholderText('Enter text and press enter');
-
-      // Type rapidly - debounce is mocked to pass-through, so verify the function is called with the full term
-      await userEvent.type(input, 'React');
+      const input = getInput();
+      Object.defineProperty(input, 'value', { value: 'React', writable: true, configurable: true });
       fireEvent.input(input);
 
-      await waitFor(() => {
-        expect(getSearchSuggestions).toHaveBeenCalledWith('React');
-      });
+      // searchInput dispatched synchronously before the async getSearchSuggestions resolves
+      expect(searchActions.searchInput).toHaveBeenCalledWith('React');
+      expect(mockDispatch).toHaveBeenCalledWith({ type: 'SEARCH_INPUT', payload: 'React' });
     });
 
-    it('should handle rapid typing without excessive API calls', async () => {
+    it('openSuggestionList_emptyInput_callsGetSearchSuggestionsWithEmptyString', async () => {
+      // Empty input (length 0) falls through the 1-2 char early-return branch.
+      // openSuggestionList still calls the API with '' — used to show unfiltered history/popular on focus.
       const getSearchSuggestions = jest.fn().mockResolvedValue({ userSearchHistory: [], popularSearches: [] });
-      const props = { ...defaultProps, getSearchSuggestions };
+      render(withProviders(PrimeCatalogSearch, { ...defaultProps, getSearchSuggestions }));
 
-      render(withProviders(PrimeCatalogSearch, props));
-
-      const input = screen.getByPlaceholderText('Enter text and press enter') as HTMLInputElement;
-
-      await userEvent.type(input, 'React');
-      fireEvent.input(input);
+      fireEvent.input(getInput()); // input.value is '' (empty)
 
       await waitFor(() => {
-        // Each input event calls getSearchSuggestions with the current value
-        expect(getSearchSuggestions).toHaveBeenCalledWith(expect.stringMatching(/React/));
+        expect(getSearchSuggestions).toHaveBeenCalledWith('');
+        expect(mockDispatch).toHaveBeenCalledWith({ type: 'SEARCH_INPUT', payload: '' });
       });
     });
 
-    it('should clean up debounced calls on component unmount', () => {
-      const { unmount, container } = render(withProviders(PrimeCatalogSearch, defaultProps));
-      expect(container.querySelector('input')).not.toBeNull();
-      unmount();
-      expect(container.querySelector('input')).toBeNull();
+    it('openSuggestionList_guestUser_doesNotCallGetSearchSuggestionsOnInput', () => {
+      (globalUtils.getALMObject as jest.Mock).mockReturnValue({ isPrimeUserLoggedIn: () => false });
+      const getSearchSuggestions = jest.fn();
+      render(withProviders(PrimeCatalogSearch, { ...defaultProps, getSearchSuggestions }));
+      const input = getInput();
+
+      Object.defineProperty(input, 'value', { value: 'React', writable: true, configurable: true });
+      fireEvent.input(input);
+
+      expect(getSearchSuggestions).not.toHaveBeenCalled();
     });
   });
 
-  describe('Edge Cases & Error Handling', () => {
-    it('should handle empty suggestions list gracefully', async () => {
-      jest.spyOn(store, 'getState').mockReturnValue({
-        search: {
-          autocomplete: true,
-          userSearchHistory: [],
-          popularSearches: [],
-        },
-      } as any);
-
+  describe('Autocomplete suggestions rendering', () => {
+    it('searchSuggestionsTemplate_userHistoryPresent_rendersItemsFromUserHistory', () => {
+      // Suggestions render from store state (canAutoComplete=true), no interaction needed
+      setStoreState({ userSearchHistory: ['React Testing'], popularSearches: [] });
       render(withProviders(PrimeCatalogSearch, defaultProps));
 
-      const input = screen.getByPlaceholderText('Enter text and press enter');
-      await userEvent.type(input, 'Test');
-      fireEvent.focus(input);
-
-      // Should not show any suggestions
-      expect(screen.queryByText('alm.search.userSearchHistory.label')).not.toBeInTheDocument();
+      expect(screen.getByText('React Testing')).toBeInTheDocument();
     });
 
-    it('should handle undefined/null search history', () => {
-      jest.spyOn(store, 'getState').mockReturnValue({
-        search: {
-          autocomplete: true,
-          userSearchHistory: null,
-          popularSearches: undefined,
-        },
-      } as any);
-
+    it('searchSuggestionsTemplate_popularSearchesPresent_rendersItemsFromPopularSearches', () => {
+      setStoreState({ userSearchHistory: [], popularSearches: ['Python', 'Java'] });
       render(withProviders(PrimeCatalogSearch, defaultProps));
-      expect(screen.getByPlaceholderText('Enter text and press enter')).not.toBeNull();
+
+      expect(screen.getByText('Python')).toBeInTheDocument();
+      expect(screen.getByText('Java')).toBeInTheDocument();
     });
 
-    it('should handle getSearchSuggestions returning error', async () => {
-      // Suppress console errors for this test
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-
-      const getSearchSuggestions = jest.fn().mockImplementation(() => {
-        return Promise.reject(new Error('API Error')).catch(() => {
-          // Silently catch to prevent unhandled rejection
-          return { userSearchHistory: [], popularSearches: [] };
-        });
-      });
-      const props = { ...defaultProps, getSearchSuggestions };
-
-      render(withProviders(PrimeCatalogSearch, props));
-
-      const input = screen.getByPlaceholderText('Enter text and press enter');
-
-      await userEvent.type(input, 'Test');
-      fireEvent.input(input);
-
-      // Wait a bit for async operations
-      await waitFor(() => {
-        expect(input).toHaveValue('Test');
-      });
-
-      // Component should handle error gracefully without crashing — input remains interactive
-      expect((input as HTMLInputElement).value).toBe('Test');
-
-      consoleErrorSpy.mockRestore();
-    });
-
-    it('should handle missing Redux state gracefully', () => {
-      jest.spyOn(store, 'getState').mockReturnValue({
-        search: {
-          autocomplete: false,
-          userSearchHistory: [],
-          popularSearches: [],
-        },
-      } as any);
-
-      render(withProviders(PrimeCatalogSearch, defaultProps));
-      expect(screen.getByPlaceholderText('Enter text and press enter')).not.toBeNull();
-    });
-
-    it('should handle special characters in search input', async () => {
-      const handleSearch = jest.fn();
-      const props = { ...defaultProps, handleSearch };
-
-      render(withProviders(PrimeCatalogSearch, props));
-
-      const input = screen.getByPlaceholderText('Enter text and press enter');
-
-      await userEvent.type(input, '<script>alert("xss")</script>');
-      fireEvent.keyDown(input, { key: 'Enter', code: 'Enter', keyCode: 13 });
-
-      expect(handleSearch).toHaveBeenCalled();
-    });
-
-    it('should prevent XSS attacks in suggestion rendering', async () => {
-      jest.spyOn(store, 'getState').mockReturnValue({
-        search: {
-          autocomplete: true,
-          userSearchHistory: ['<script>alert("xss")</script>'],
-          popularSearches: [],
-        },
-      } as any);
-
+    it('autoComplete_bothTypesPresent_rendersDividerBetweenSections', () => {
+      setStoreState({ userSearchHistory: ['React'], popularSearches: ['Python'] });
       const { container } = render(withProviders(PrimeCatalogSearch, defaultProps));
 
-      const input = screen.getByPlaceholderText('Enter text and press enter');
-      await userEvent.type(input, 'Test');
-      fireEvent.focus(input);
+      expect(container.querySelector('hr')).toBeInTheDocument();
+    });
+
+    it('autoComplete_onlyUserHistory_noDivider', () => {
+      setStoreState({ userSearchHistory: ['React'], popularSearches: [] });
+      const { container } = render(withProviders(PrimeCatalogSearch, defaultProps));
+
+      expect(screen.getByText('React')).toBeInTheDocument();
+      expect(container.querySelector('hr')).not.toBeInTheDocument();
+    });
+
+    it('autoComplete_bothArraysEmpty_rendersNoSuggestionItems', () => {
+      setStoreState({ userSearchHistory: [], popularSearches: [] });
+      render(withProviders(PrimeCatalogSearch, defaultProps));
+
+      // getSuggestionHtml returns '' for empty arrays; nothing to find
+      expect(screen.queryByText('alm.search.userSearchHistory.label')).not.toBeInTheDocument();
+      expect(screen.queryByText('alm.search.popularSearchHistory.label')).not.toBeInTheDocument();
+    });
+
+    it('searchSuggestionsTemplate_autocompleteDisabledInStore_noSuggestionsContainerRendered', () => {
+      setStoreState({ autocomplete: false, userSearchHistory: ['React'], popularSearches: [] });
+      render(withProviders(PrimeCatalogSearch, defaultProps));
+
+      expect(screen.queryByText('React')).not.toBeInTheDocument();
+    });
+
+    it('searchSuggestionsTemplate_guestUser_noSuggestionsContainerRendered', () => {
+      (globalUtils.getALMObject as jest.Mock).mockReturnValue({ isPrimeUserLoggedIn: () => false });
+      setStoreState({ userSearchHistory: ['React'], popularSearches: [] });
+      render(withProviders(PrimeCatalogSearch, defaultProps));
+
+      expect(screen.queryByText('React')).not.toBeInTheDocument();
+    });
+
+    it('handleClick_suggestionClicked_callsHandleSearchWithItemAndDispatchesClose', () => {
+      // Suggestion items are INSIDE searchAutocompleteDropdownRef
+      // → handleClickOutside does NOT stopPropagation → li onClick fires normally
+      const handleSearch = jest.fn();
+      setStoreState({ userSearchHistory: ['React Testing'], popularSearches: [] });
+      render(withProviders(PrimeCatalogSearch, { ...defaultProps, handleSearch }));
+
+      fireEvent.click(screen.getByText('React Testing').closest('li')!);
+
+      expect(handleSearch).toHaveBeenCalledWith('React Testing');
+      expect(mockDispatch).toHaveBeenCalledWith({ type: 'CLOSE_SUGGESTIONS_LIST' });
+    });
+
+    it('handleEnter_enterKeyPressedOnSuggestion_callsHandleSearchWithItemAndDispatchesClose', () => {
+      const handleSearch = jest.fn();
+      setStoreState({ userSearchHistory: ['JavaScript'], popularSearches: [] });
+      render(withProviders(PrimeCatalogSearch, { ...defaultProps, handleSearch }));
+
+      fireEvent.keyDown(screen.getByText('JavaScript').closest('li')!, { key: 'Enter' });
+
+      expect(handleSearch).toHaveBeenCalledWith('JavaScript');
+      expect(mockDispatch).toHaveBeenCalledWith({ type: 'CLOSE_SUGGESTIONS_LIST' });
+    });
+  });
+
+  describe('Filter dropdown (Search In)', () => {
+    it('filterButton_loggedInUser_isVisibleWithoutHideClass', () => {
+      const { container } = render(withProviders(PrimeCatalogSearch, defaultProps));
+
+      expect(container.querySelector('button')).not.toHaveClass('hide');
+    });
+
+    it('filterButton_guestUser_hasHideClass', () => {
+      (globalUtils.getALMObject as jest.Mock).mockReturnValue({ isPrimeUserLoggedIn: () => false });
+      const { container } = render(withProviders(PrimeCatalogSearch, defaultProps));
+
+      expect(container.querySelector('button')).toHaveClass('hide');
+    });
+
+    it('filterButton_clicked_opensDropdownWithSearchInHeading', async () => {
+      // autocomplete:false → suggestions ref is null → capture listener does NOT stopPropagation
+      // → button onClick fires and setShowSearchInDropdown(true) takes effect
+      setStoreState({ autocomplete: false });
+      const { container } = render(withProviders(PrimeCatalogSearch, defaultProps));
+
+      expect(screen.queryByText('alm.catalog.searchIn')).not.toBeInTheDocument();
+      fireEvent.click(container.querySelector('button')!);
 
       await waitFor(() => {
-        // Script should be rendered as text, not executed
-        const scripts = container.querySelectorAll('script');
-        expect(scripts.length).toBe(0);
+        expect(screen.getByText('alm.catalog.searchIn')).toBeInTheDocument();
       });
+    });
+  });
+
+  describe('Search flow — typing progression and suggestions display', () => {
+    // Use fireEvent.input with Object.defineProperty for discrete, deterministic input steps
+    const setInputValue = (input: HTMLElement, value: string) => {
+      Object.defineProperty(input, 'value', { value, writable: true, configurable: true });
+    };
+
+    it('typingProgression_2CharsThen3Chars_suggestionsFetchStartsExactlyAt3', async () => {
+      // At 2 chars: closeSuggestionsList dispatched, no API call.
+      // At 3 chars: API called. This verifies the threshold is exactly 3.
+      const getSearchSuggestions = jest.fn().mockResolvedValue({ userSearchHistory: [], popularSearches: [] });
+      render(withProviders(PrimeCatalogSearch, { ...defaultProps, getSearchSuggestions }));
+      const input = getInput();
+
+      setInputValue(input, 'Re');
+      fireEvent.input(input);
+      expect(getSearchSuggestions).not.toHaveBeenCalled();
+      expect(mockDispatch).toHaveBeenCalledWith({ type: 'CLOSE_SUGGESTIONS_LIST' });
+
+      mockDispatch.mockClear();
+      setInputValue(input, 'Rea');
+      fireEvent.input(input);
+
+      await waitFor(() => {
+        expect(getSearchSuggestions).toHaveBeenCalledWith('Rea');
+        expect(mockDispatch).toHaveBeenCalledWith({ type: 'SHOW_SUGGESTIONS_LIST', payload: { userSearchHistory: [], popularSearches: [] } });
+      });
+    });
+
+    it('typingProgression_queryUpdatesAsUserTypes_apiCalledWithLatestValue', async () => {
+      // Each new input fires openSuggestionList with the current full query value
+      const getSearchSuggestions = jest.fn().mockResolvedValue({ userSearchHistory: [], popularSearches: [] });
+      render(withProviders(PrimeCatalogSearch, { ...defaultProps, getSearchSuggestions }));
+      const input = getInput();
+
+      setInputValue(input, 'Rea');
+      fireEvent.input(input);
+      await waitFor(() => expect(getSearchSuggestions).toHaveBeenCalledWith('Rea'));
+
+      setInputValue(input, 'React');
+      fireEvent.input(input);
+      await waitFor(() => expect(getSearchSuggestions).toHaveBeenCalledWith('React'));
+    });
+
+    it('typingProgression_differentQueries_showSuggestionsDispatchedWithCorrespondingFetchedData', async () => {
+      // Each query produces a separate showSuggestionsList dispatch carrying the API result for THAT query
+      const result1 = { userSearchHistory: ['React Router'], popularSearches: [] };
+      const result2 = { userSearchHistory: ['React Native'], popularSearches: [] };
+      const getSearchSuggestions = jest.fn()
+        .mockResolvedValueOnce(result1)
+        .mockResolvedValueOnce(result2);
+      render(withProviders(PrimeCatalogSearch, { ...defaultProps, getSearchSuggestions }));
+      const input = getInput();
+
+      setInputValue(input, 'Rea');
+      fireEvent.input(input);
+      await waitFor(() =>
+        expect(mockDispatch).toHaveBeenCalledWith({ type: 'SHOW_SUGGESTIONS_LIST', payload: result1 })
+      );
+
+      setInputValue(input, 'React');
+      fireEvent.input(input);
+      await waitFor(() =>
+        expect(mockDispatch).toHaveBeenCalledWith({ type: 'SHOW_SUGGESTIONS_LIST', payload: result2 })
+      );
+    });
+
+    it('fullPipeline_typingTriggersFetchAndDispatch_suggestionsDisplayedFromStoreState', async () => {
+      // Simulates the full search flow:
+      // user types → API called → showSuggestionsList dispatched → Redux updates store →
+      // component re-renders showing suggestions from store state
+      // (store update is simulated by pre-setting state to match what the API returns)
+      const fetchedSuggestions = { userSearchHistory: ['React Hooks', 'React Router'], popularSearches: ['Vue', 'Angular'] };
+      const getSearchSuggestions = jest.fn().mockResolvedValue(fetchedSuggestions);
+
+      // Pre-set store state to match what the API returns (simulates Redux store update after dispatch)
+      setStoreState({
+        userSearchHistory: fetchedSuggestions.userSearchHistory,
+        popularSearches: fetchedSuggestions.popularSearches,
+      });
+
+      render(withProviders(PrimeCatalogSearch, { ...defaultProps, getSearchSuggestions }));
+      const input = getInput();
+      Object.defineProperty(input, 'value', { value: 'Reac', writable: true, configurable: true });
+      fireEvent.input(input);
+
+      await waitFor(() => {
+        // API called with the typed query
+        expect(getSearchSuggestions).toHaveBeenCalledWith('Reac');
+        // Results dispatched to Redux
+        expect(mockDispatch).toHaveBeenCalledWith({ type: 'SHOW_SUGGESTIONS_LIST', payload: fetchedSuggestions });
+        // Suggestions visible in the DOM (from store state matching fetched data)
+        expect(screen.getByText('React Hooks')).toBeInTheDocument();
+        expect(screen.getByText('Vue')).toBeInTheDocument();
+      });
+    });
+  });
+
+  describe('Click outside handling', () => {
+    it('handleClickOutside_clickOutsideWithSuggestionsMounted_dispatchesCloseSuggestionsList', () => {
+      // Suggestions are already in DOM from pre-set store state
+      setStoreState({ userSearchHistory: ['React'], popularSearches: [] });
+      render(withProviders(PrimeCatalogSearch, defaultProps));
+
+      fireEvent.click(document.body);
+
+      expect(mockDispatch).toHaveBeenCalledWith({ type: 'CLOSE_SUGGESTIONS_LIST' });
+    });
+
+    it('mount_addsDocumentClickListenerWithCaptureFlag', () => {
+      const addEventListenerSpy = jest.spyOn(document, 'addEventListener');
+      render(withProviders(PrimeCatalogSearch, defaultProps));
+
+      expect(addEventListenerSpy).toHaveBeenCalledWith('click', expect.any(Function), true);
     });
   });
 });

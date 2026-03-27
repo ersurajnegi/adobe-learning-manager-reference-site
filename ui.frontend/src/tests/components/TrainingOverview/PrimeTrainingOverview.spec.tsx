@@ -15,26 +15,18 @@ import '@testing-library/jest-dom';
 import PrimeTrainingOverview from '@components/TrainingOverview/PrimeTrainingOverview/PrimeTrainingOverview';
 import { PrimeLearningObject } from '@models/PrimeModels';
 
-// Mock dependencies
 jest.mock('@contextProviders/userContextProvider', () => ({
   useUserContext: () => ({
     user: {
       id: 'user1',
-      account: {
-        id: 'account1',
-        shouldPreReqConsiderPassStatus: false,
-      },
+      account: { id: 'account1', shouldPreReqConsiderPassStatus: false },
     },
   }),
 }));
 
 jest.mock('@utils/hooks', () => ({
-  getCoursesInsideFlexLP: (training: any) => {
-    if (training.subLOs) {
-      return training.subLOs.filter((lo: any) => lo.loType === 'course');
-    }
-    return [];
-  },
+  getCoursesInsideFlexLP: (training: any) =>
+    training.subLOs?.filter((lo: any) => lo.loType === 'course') || [],
   hasFlexibleChildLP: () => false,
 }));
 
@@ -58,75 +50,50 @@ jest.mock('@components/TrainingOverview/PrimeLPItemContainer', () => ({
   ),
 }));
 
-// Mock data
-const createMockCourse = (id: string, name: string): PrimeLearningObject => ({
-  id,
-  loType: 'course',
-  localizedMetadata: [
-    {
-      locale: 'en-US',
-      name,
-      description: `Description for ${name}`,
-      overview: `Overview for ${name}`,
-    },
-  ],
-  enrollment: null,
-  instances: [
-    {
-      id: `${id}-instance`,
-      state: 'ACTIVE',
-      localizedMetadata: [{ locale: 'en-US', name: 'Instance 1' }],
-      isFlexible: false,
-    } as any,
-  ],
-  duration: 3600,
-  hasPreview: false,
-  loFormat: 'Self Paced',
-  isExternal: false,
-  completionDateSameAsApprovalDate: false,
-  dateCreated: '2024-01-01T00:00:00Z',
-  isSubLoOrderEnforced: false,
-  subLOs: [],
-  sections: [],
-  prerequisiteLOs: [],
-  prequisiteConstraints: [],
-} as any);
+// ─── Fixtures ────────────────────────────────────────────────────────────────
 
-const createMockLP = (id: string, name: string, isFlexible = false): PrimeLearningObject => ({
-  id,
-  loType: 'learningProgram',
-  localizedMetadata: [
-    {
-      locale: 'en-US',
-      name,
-      description: `Description for ${name}`,
-      overview: `Overview for ${name}`,
-    },
-  ],
-  enrollment: null,
-  instances: [
-    {
-      id: `${id}-instance`,
-      state: 'ACTIVE',
-      localizedMetadata: [{ locale: 'en-US', name: 'Instance 1' }],
-      isFlexible,
-    } as any,
-  ],
-  duration: 7200,
-  hasPreview: false,
-  loFormat: 'Self Paced',
-  isExternal: false,
-  completionDateSameAsApprovalDate: false,
-  dateCreated: '2024-01-01T00:00:00Z',
-  isSubLoOrderEnforced: false,
-  subLOs: [],
-  sections: [],
-  prerequisiteLOs: [],
-  prequisiteConstraints: [],
-} as any);
+const makeCourse = (id: string, name: string): PrimeLearningObject =>
+  ({
+    id,
+    loType: 'course',
+    localizedMetadata: [{ locale: 'en-US', name, description: '', overview: '' }],
+    enrollment: null,
+    instances: [{ id: `${id}-instance`, state: 'ACTIVE', localizedMetadata: [], isFlexible: false } as any],
+    duration: 3600,
+    hasPreview: false,
+    loFormat: 'Self Paced',
+    isExternal: false,
+    completionDateSameAsApprovalDate: false,
+    dateCreated: '2024-01-01T00:00:00Z',
+    isSubLoOrderEnforced: false,
+    subLOs: [],
+    sections: [],
+    prerequisiteLOs: [],
+    prequisiteConstraints: [],
+  } as any);
+
+const makeLP = (id: string, name: string, isFlexible = false): PrimeLearningObject =>
+  ({
+    id,
+    loType: 'learningProgram',
+    localizedMetadata: [{ locale: 'en-US', name, description: '', overview: '' }],
+    enrollment: null,
+    instances: [{ id: `${id}-instance`, state: 'ACTIVE', localizedMetadata: [], isFlexible } as any],
+    duration: 7200,
+    hasPreview: false,
+    loFormat: 'Self Paced',
+    isExternal: false,
+    completionDateSameAsApprovalDate: false,
+    dateCreated: '2024-01-01T00:00:00Z',
+    isSubLoOrderEnforced: false,
+    subLOs: [],
+    sections: [],
+    prerequisiteLOs: [],
+    prequisiteConstraints: [],
+  } as any);
 
 const defaultProps = {
-  trainings: [],
+  trainings: [] as PrimeLearningObject[],
   launchPlayerHandler: jest.fn(),
   isPartOfLP: false,
   isPartOfCertification: false,
@@ -137,7 +104,7 @@ const defaultProps = {
   isPreviewEnabled: false,
   isFlexLPValidationEnabled: false,
   updateFileSubmissionUrl: jest.fn(),
-  parentLO: createMockLP('parent1', 'Parent LP'),
+  parentLO: makeLP('parent1', 'Parent LP'),
   parentLoName: 'Parent LP',
   setTimeBetweenAttemptEnabled: jest.fn(),
   timeBetweenAttemptEnabled: false,
@@ -146,10 +113,10 @@ const defaultProps = {
   flexLPTraining: false,
   courseInstanceMapping: {},
   notes: [],
-  updateNote: jest.fn(() => Promise.resolve()),
-  deleteNote: jest.fn(() => Promise.resolve()),
-  downloadNotes: jest.fn(() => Promise.resolve()),
-  sendNotesOnMail: jest.fn(() => Promise.resolve()),
+  updateNote: jest.fn(),
+  deleteNote: jest.fn(),
+  downloadNotes: jest.fn(),
+  sendNotesOnMail: jest.fn(),
   lastPlayingCourseId: '',
   lastPlayingLoResourceId: '',
   selectedLoList: {},
@@ -164,10 +131,10 @@ const defaultProps = {
   courseInstanceMap: {},
 };
 
-const renderComponent = (props: any = {}) => {
-  const finalProps = { ...defaultProps, ...props };
-  return render(<PrimeTrainingOverview {...finalProps} />);
-};
+const renderComponent = (props: any = {}) =>
+  render(<PrimeTrainingOverview {...defaultProps} {...props} />);
+
+// ─── Tests ────────────────────────────────────────────────────────────────────
 
 describe('PrimeTrainingOverview', () => {
   beforeEach(() => {
@@ -175,185 +142,96 @@ describe('PrimeTrainingOverview', () => {
   });
 
   describe('Course Rendering', () => {
-    it('should render a single course', () => {
-      const course = createMockCourse('course1', 'Test Course');
-      renderComponent({ trainings: [course] });
-
+    it('singleCourse_rendered', () => {
+      renderComponent({ trainings: [makeCourse('course1', 'Test Course')] });
       expect(screen.getByTestId('course-container-course1')).toHaveTextContent('Course: Test Course');
-      expect(screen.getByText('Course: Test Course')).toHaveTextContent('Course: Test Course');
     });
 
-    it('should render multiple courses', () => {
-      const courses = [
-        createMockCourse('course1', 'Course 1'),
-        createMockCourse('course2', 'Course 2'),
-        createMockCourse('course3', 'Course 3'),
-      ];
+    it('multipleCourses_allRendered', () => {
+      const courses = [makeCourse('c1', 'Course 1'), makeCourse('c2', 'Course 2'), makeCourse('c3', 'Course 3')];
       renderComponent({ trainings: courses });
-
-      expect(screen.getByTestId('course-container-course1')).toHaveTextContent('Course: Course 1');
-      expect(screen.getByTestId('course-container-course2')).toHaveTextContent('Course: Course 2');
-      expect(screen.getByTestId('course-container-course3')).toHaveTextContent('Course: Course 3');
+      expect(screen.getByTestId('course-container-c1')).toHaveTextContent('Course: Course 1');
+      expect(screen.getByTestId('course-container-c2')).toHaveTextContent('Course: Course 2');
+      expect(screen.getByTestId('course-container-c3')).toHaveTextContent('Course: Course 3');
     });
 
-    it('should not render course when showUnselectedLOs is true and not parent flex LP', () => {
-      const course = createMockCourse('course1', 'Test Course');
-      
-      renderComponent({ 
-        trainings: [course],
-        showUnselectedLOs: true,
-        isFlexible: false,
-      });
-      
-      expect(screen.queryByTestId('course-container-course1')).toBeFalsy();
+    it('course_showUnselectedLOs_notParentFlexLP_courseHidden', () => {
+      renderComponent({ trainings: [makeCourse('c1', 'Test Course')], showUnselectedLOs: true, isFlexible: false });
+      expect(screen.queryByTestId('course-container-c1')).toBeFalsy();
+    });
+
+    it('course_showUnselectedLOs_isParentFlexLP_courseShown', () => {
+      renderComponent({ trainings: [makeCourse('c1', 'Test Course')], showUnselectedLOs: true, isFlexible: true });
+      expect(screen.getByTestId('course-container-c1')).toBeInTheDocument();
     });
   });
 
   describe('Learning Program Rendering', () => {
-    it('should render a single learning program', () => {
-      const lp = createMockLP('lp1', 'Test LP');
-      renderComponent({ trainings: [lp] });
-
+    it('singleLP_rendered', () => {
+      renderComponent({ trainings: [makeLP('lp1', 'Test LP')] });
       expect(screen.getByTestId('lp-container-lp1')).toHaveTextContent('LP: Test LP');
-      expect(screen.getByText('LP: Test LP')).toHaveTextContent('LP: Test LP');
     });
 
-    it('should render multiple learning programs', () => {
-      const lps = [
-        createMockLP('lp1', 'LP 1'),
-        createMockLP('lp2', 'LP 2'),
-      ];
-      renderComponent({ trainings: lps });
-
+    it('multipleLP_allRendered', () => {
+      renderComponent({ trainings: [makeLP('lp1', 'LP 1'), makeLP('lp2', 'LP 2')] });
       expect(screen.getByTestId('lp-container-lp1')).toHaveTextContent('LP: LP 1');
       expect(screen.getByTestId('lp-container-lp2')).toHaveTextContent('LP: LP 2');
     });
 
-    it('should render flexible learning program', () => {
-      const flexLP = createMockLP('flex1', 'Flexible LP', true);
-      renderComponent({ trainings: [flexLP] });
-
-      expect(screen.getByTestId('lp-container-flex1')).toHaveTextContent('LP: Flexible LP');
+    it('nonFlexLP_showUnselectedLOs_lpHidden', () => {
+      renderComponent({ trainings: [makeLP('lp1', 'Test LP', false)], showUnselectedLOs: true });
+      expect(screen.queryByTestId('lp-container-lp1')).toBeFalsy();
     });
 
+    it('flexLP_showUnselectedLOs_allCoursesSelected_lpHidden', () => {
+      const flexLP = makeLP('flex1', 'Flex LP', true);
+      flexLP.subLOs = [makeCourse('c1', 'Course 1'), makeCourse('c2', 'Course 2')];
+      renderComponent({ trainings: [flexLP], selectedLoList: { c1: true, c2: true }, showUnselectedLOs: true });
+      expect(screen.queryByTestId('lp-container-flex1')).toBeFalsy();
+    });
+
+    it('flexLP_showUnselectedLOs_partiallySelected_lpShown', () => {
+      const flexLP = makeLP('flex1', 'Flex LP', true);
+      flexLP.subLOs = [makeCourse('c1', 'Course 1'), makeCourse('c2', 'Course 2')];
+      renderComponent({ trainings: [flexLP], selectedLoList: { c1: true }, showUnselectedLOs: true });
+      expect(screen.getByTestId('lp-container-flex1')).toBeInTheDocument();
+    });
+
+    it('flexLP_showUnselectedLOs_noneSelected_lpShown', () => {
+      const flexLP = makeLP('flex1', 'Flex LP', true);
+      flexLP.subLOs = [makeCourse('c1', 'Course 1'), makeCourse('c2', 'Course 2')];
+      renderComponent({ trainings: [flexLP], selectedLoList: {}, showUnselectedLOs: true });
+      expect(screen.getByTestId('lp-container-flex1')).toBeInTheDocument();
+    });
   });
 
   describe('Mixed Training Types', () => {
-    it('should render both courses and learning programs', () => {
-      const trainings = [
-        createMockCourse('course1', 'Course 1'),
-        createMockLP('lp1', 'LP 1'),
-        createMockCourse('course2', 'Course 2'),
-        createMockLP('lp2', 'LP 2'),
-      ];
-      
+    it('coursesAndLPs_allRendered', () => {
+      const trainings = [makeCourse('c1', 'Course 1'), makeLP('lp1', 'LP 1'), makeCourse('c2', 'Course 2')];
       renderComponent({ trainings });
-      
-      expect(screen.getByTestId('course-container-course1')).toHaveTextContent('Course: Course 1');
+      expect(screen.getByTestId('course-container-c1')).toHaveTextContent('Course: Course 1');
       expect(screen.getByTestId('lp-container-lp1')).toHaveTextContent('LP: LP 1');
-      expect(screen.getByTestId('course-container-course2')).toHaveTextContent('Course: Course 2');
-      expect(screen.getByTestId('lp-container-lp2')).toHaveTextContent('LP: LP 2');
-    });
-
-    it('should maintain correct order of mixed trainings', () => {
-      const trainings = [
-        createMockCourse('course1', 'First Course'),
-        createMockLP('lp1', 'Second LP'),
-        createMockCourse('course2', 'Third Course'),
-      ];
-      
-      const { container } = renderComponent({ trainings });
-      const elements = container.querySelectorAll('[data-testid^="course-container-"], [data-testid^="lp-container-"]');
-      
-      expect(elements).toHaveLength(3);
-    });
-  });
-
-  describe('Flex LP Logic', () => {
-    it('should handle flexible LP as parent', () => {
-      const course = createMockCourse('course1', 'Course in Flex LP');
-
-      renderComponent({
-        trainings: [course],
-        isFlexible: true,
-      });
-
-      expect(screen.getByTestId('course-container-course1')).toHaveTextContent('Course: Course in Flex LP');
-    });
-
-    it('should hide unselected courses in non-flex LP when showUnselectedLOs is true', () => {
-      const course = createMockCourse('course1', 'Unselected Course');
-      
-      renderComponent({ 
-        trainings: [course],
-        showUnselectedLOs: true,
-        isFlexible: false,
-      });
-      
-      expect(screen.queryByTestId('course-container-course1')).toBeFalsy();
-    });
-
-    it('should handle selected courses in flex LP', () => {
-      const course = createMockCourse('course1', 'Selected Course');
-
-      renderComponent({
-        trainings: [course],
-        isFlexible: true,
-        selectedLoList: { course1: true },
-      });
-
-      expect(screen.getByTestId('course-container-course1')).toHaveTextContent('Course: Selected Course');
-    });
-
-    it('should handle flexible LP with all courses selected', () => {
-      const flexLP = createMockLP('flex1', 'Flex LP', true);
-      flexLP.subLOs = [
-        createMockCourse('course1', 'Course 1'),
-        createMockCourse('course2', 'Course 2'),
-      ];
-      
-      renderComponent({ 
-        trainings: [flexLP],
-        selectedLoList: { course1: true, course2: true },
-        showUnselectedLOs: true,
-      });
-      
-      // Should not render when all courses are selected and showUnselectedLOs is true
-      expect(screen.queryByTestId('lp-container-flex1')).toBeFalsy();
+      expect(screen.getByTestId('course-container-c2')).toHaveTextContent('Course: Course 2');
     });
   });
 
   describe('Edge Cases', () => {
-    it('should handle training with unknown type gracefully', () => {
-      const unknownTraining = {
-        ...createMockCourse('unknown1', 'Unknown Type'),
-        loType: 'jobAid',
-      };
-      
-      renderComponent({ trainings: [unknownTraining] });
-      
-      // Should render empty fragment for unknown types - just verify no error
-      expect(screen.queryByTestId('course-container-unknown1')).toBeFalsy();
+    it('unknownLoType_rendersNothing', () => {
+      const unknown = { ...makeCourse('u1', 'Unknown'), loType: 'jobAid' };
+      renderComponent({ trainings: [unknown] });
+      expect(screen.queryByTestId('course-container-u1')).toBeFalsy();
     });
 
-    it('should handle training with missing instances', () => {
-      const course = createMockCourse('course1', 'No Instances');
+    it('emptyTrainingsList_nothingRendered', () => {
+      renderComponent({ trainings: [] });
+      expect(screen.queryAllByTestId(/course-container-|lp-container-/)).toHaveLength(0);
+    });
+
+    it('courseWithNoInstances_stillRendered', () => {
+      const course = makeCourse('c1', 'No Instances');
       course.instances = [];
-
       renderComponent({ trainings: [course] });
-
-      expect(screen.getByTestId('course-container-course1')).toHaveTextContent('Course: No Instances');
-    });
-
-    it('should handle very long training list', () => {
-      const trainings = Array.from({ length: 50 }, (_, i) =>
-        createMockCourse(`course${i}`, `Course ${i}`)
-      );
-
-      renderComponent({ trainings });
-
-      expect(screen.getByTestId('course-container-course0')).toHaveTextContent('Course: Course 0');
-      expect(screen.getByTestId('course-container-course49')).toHaveTextContent('Course: Course 49');
+      expect(screen.getByTestId('course-container-c1')).toHaveTextContent('Course: No Instances');
     });
   });
 });

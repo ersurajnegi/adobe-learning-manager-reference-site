@@ -1,6 +1,3 @@
-/* eslint-disable testing-library/no-node-access */
-/* eslint-disable testing-library/no-container */
-/* eslint-disable testing-library/prefer-screen-queries */
 /**
 Copyright 2021 Adobe. All rights reserved.
 This file is licensed to you under the Apache License, Version 2.0 (the "License");
@@ -13,28 +10,28 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import PrimeCatalogFilters from '@components/Catalog/PrimeCatalogFilters/PrimeCatalogFilters';
-import { FILTER } from '@utils/constants';
+import { FILTER, LEVELS } from '@utils/constants';
 import * as globalUtils from '@utils/global';
 import * as filterUtils from '@utils/filters';
 import * as priceUtils from '@utils/price';
 import * as catalogUtils from '@utils/catalog';
 import * as translationService from '@utils/translationService';
 import { DeviceTypeProvider } from '@contextProviders/DeviceContextProvider';
-import { DialogProvider } from '@contextProviders/ALMDialogContextProvider';
-import { withProviders } from '../../../tests/common/hoc';
+import { useDialog } from '@contextProviders/ALMDialogContextProvider';
+import { withProviders } from '../../common/hoc';
 import '@testing-library/jest-dom/extend-expect';
 
-// Mock the reducer before importing store
+// Must mock the root reducer before importing the store to avoid initialization errors
 jest.mock('../../../index', () => ({
   reducer: jest.fn((state = {}) => state),
 }));
 
 import store from '../../../store/APIStore';
+import * as storeModule from '../../../almLib/store';
 
-// Mock child components
 jest.mock('@components/Common/ALMLoader', () => {
   const React = require('react');
   return {
@@ -59,12 +56,10 @@ jest.mock('@components/Catalog/PrimeCatalogFilters/PrimeCatalogFiltersMobile', (
   const React = require('react');
   return {
     __esModule: true,
-    default: (props: any) =>
-      React.createElement('div', { 'data-testid': 'mobile-filters' }, 'Mobile Filters'),
+    default: () => React.createElement('div', { 'data-testid': 'mobile-filters' }, 'Mobile Filters'),
   };
 });
 
-// Mock utilities
 jest.mock('@utils/translationService', () => ({
   GetTranslation: jest.fn((key: string) => key),
 }));
@@ -95,52 +90,34 @@ jest.mock('@utils/catalog', () => ({
   isAttributeEnabled: jest.fn(),
   debounce: jest.fn(fn => fn),
 }));
+
 jest.mock('@utils/inline_svg', () => {
   const React = require('react');
-  const mockSvg = (testId: string) => () => React.createElement('svg', { 'data-testid': testId });
   return {
     CATALOG_FILTERS_LOADER: () =>
       React.createElement('div', { 'data-testid': 'catalog-filters-loader' }, 'Filter Loader'),
-    CLASSROOM_SVG: mockSvg('classroom-svg'),
-    VIRTUAL_CLASSROOM_SVG: mockSvg('virtual-classroom-svg'),
-    ACTIVITY_SVG: mockSvg('activity-svg'),
-    ELEARNING_SVG: mockSvg('elearning-svg'),
-    BLENDED_SVG: mockSvg('blended-svg'),
-    SCORM_SVG: mockSvg('scorm-svg'),
-    VIDEO_SVG: mockSvg('video-svg'),
-    PPT_SVG: mockSvg('ppt-svg'),
-    AUDIO_SVG: mockSvg('audio-svg'),
-    PDF_SVG: mockSvg('pdf-svg'),
-    DOC_SVG: mockSvg('doc-svg'),
-    XLS_SVG: mockSvg('xls-svg'),
-    HTML_SVG: mockSvg('html-svg'),
-    QUIZ_SVG: mockSvg('quiz-svg'),
-    CAPTIVATE_SVG: mockSvg('captivate-svg'),
-    PRESENTER_SVG: mockSvg('presenter-svg'),
-    LTI_ICON: mockSvg('lti-icon'),
   };
 });
 
-// Mock store dispatch
 jest.mock('../../../almLib/store', () => ({
   clearAllFilters: jest.fn(() => ({ type: 'CLEAR_ALL_FILTERS' })),
   clearLevelsFilter: jest.fn(() => ({ type: 'CLEAR_LEVELS_FILTER' })),
   updateShowFilterLists: jest.fn(() => ({ type: 'UPDATE_SHOW_FILTER_LISTS' })),
 }));
 
-// Mock data fixtures
+// Mock DialogProvider as a passthrough; control useDialog per test
+jest.mock('@contextProviders/ALMDialogContextProvider', () => ({
+  DialogProvider: ({ children }: any) => <>{children}</>,
+  useDialog: jest.fn(),
+}));
+
+// --- Fixtures ---
+
 const mockAccount = {
-  filterPanelSetting: {
-    recommendationLevel: true,
-  },
   prlCriteria: {
     enabled: true,
-    products: {
-      levelsEnabled: true,
-    },
-    roles: {
-      levelsEnabled: true,
-    },
+    products: { levelsEnabled: true },
+    roles: { levelsEnabled: true },
   },
 };
 
@@ -156,26 +133,17 @@ const mockFilterState = {
   products: {
     type: FILTER.PRODUCTS,
     label: 'alm.catalog.filter.products.label',
-    list: [
-      { value: 'product1', label: 'Product 1', checked: false },
-      { value: 'product2', label: 'Product 2', checked: true },
-    ],
+    list: [{ value: 'product1', label: 'Product 1', checked: false }],
   },
   roles: {
     type: FILTER.ROLES,
     label: 'alm.catalog.filter.roles.label',
-    list: [
-      { value: 'role1', label: 'Role 1', checked: false },
-      { value: 'role2', label: 'Role 2', checked: false },
-    ],
+    list: [{ value: 'role1', label: 'Role 1', checked: false }],
   },
   levels: {
     type: FILTER.LEVELS,
     label: 'alm.catalog.filter.levels.label',
-    list: [
-      { value: 'beginner', label: 'Beginner', checked: false },
-      { value: 'intermediate', label: 'Intermediate', checked: false },
-    ],
+    list: [{ value: 'beginner', label: 'Beginner', checked: false }],
   },
   skillName: {
     type: FILTER.SKILL_NAME,
@@ -198,10 +166,7 @@ const mockFilterState = {
   learnerState: {
     type: FILTER.LEARNER_STATE,
     label: 'alm.catalog.filter.status.label',
-    list: [
-      { value: 'enrolled', label: 'Enrolled', checked: false },
-      { value: 'completed', label: 'Completed', checked: false },
-    ],
+    list: [{ value: 'enrolled', label: 'Enrolled', checked: false }],
   },
   duration: {
     type: FILTER.DURATION,
@@ -221,10 +186,7 @@ const mockFilterState = {
   price: {
     type: FILTER.PRICE,
     label: 'alm.catalog.filter.price.label',
-    list: [
-      { value: 'free', label: 'Free', checked: false },
-      { value: 'paid', label: 'Paid', checked: false },
-    ],
+    list: [{ value: 'free', label: 'Free', checked: false }],
   },
   priceRange: {
     type: FILTER.PRICE_RANGE,
@@ -277,993 +239,293 @@ const defaultProps = {
   searchFilters: jest.fn(),
   clearFilterSearch: jest.fn(),
   updateFilterList: jest.fn(),
-  selectedFilters: {},
+  getSelectedFilters: jest.fn(),
 };
 
-// Helper to render component with providers
-function withDeviceAndDialogProvider(Component: React.FC<any>, props: any, deviceType = 'desktop') {
-  const screenWidth = deviceType === 'mobile' ? 400 : deviceType === 'tablet' ? 800 : 1200;
-
-  // Mock window.innerWidth
+function renderWithDevice(props: any, windowWidth = 1200) {
   Object.defineProperty(window, 'innerWidth', {
     writable: true,
     configurable: true,
-    value: screenWidth,
+    value: windowWidth,
   });
-
-  const WrappedComponent = function () {
-    return (
-      <DeviceTypeProvider>
-        <DialogProvider>
-          <Component {...props} />
-        </DialogProvider>
-      </DeviceTypeProvider>
-    );
-  };
-
-  return withProviders(WrappedComponent, {});
+  const Wrapper: React.FC<any> = () => (
+    <DeviceTypeProvider>
+      <PrimeCatalogFilters {...props} />
+    </DeviceTypeProvider>
+  );
+  return render(withProviders(Wrapper, {}));
 }
+
+// --- Tests ---
 
 describe('PrimeCatalogFilters', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-
-    // Setup default mocks
     (translationService.GetTranslation as jest.Mock).mockImplementation((key: string) => key);
     (globalUtils.getALMObject as jest.Mock).mockReturnValue({
       isPrimeUserLoggedIn: () => true,
     });
     (globalUtils.getQueryParamsFromUrl as jest.Mock).mockReturnValue({});
-    (globalUtils.isBookmarksEnabled as jest.Mock).mockReturnValue(false);
-    (globalUtils.updateURLParams as jest.Mock).mockImplementation(() => {});
     (filterUtils.canShowLevelsForProducts as jest.Mock).mockReturnValue(false);
     (filterUtils.canShowLevelsForRoles as jest.Mock).mockReturnValue(false);
     (filterUtils.canResetLevelsFilter as jest.Mock).mockReturnValue(false);
     (priceUtils.canShowPriceFilter as jest.Mock).mockReturnValue(true);
     (catalogUtils.isAttributeEnabled as unknown as jest.Mock).mockReturnValue(true);
-
-    // Mock store state
+    (useDialog as jest.Mock).mockReturnValue({ isOpen: () => false });
     jest.spyOn(store, 'getState').mockReturnValue({
-      catalog: {
-        filterState: {
-          showFilterLists: '',
-        },
-      },
+      catalog: { filterState: { showFilterLists: '' } },
     } as any);
   });
 
-  describe('Loading States', () => {
-    it('should render ALMLoader when filterState.isLoading is true', () => {
-      const props = {
-        ...defaultProps,
-        filterState: { ...mockFilterState, isLoading: true },
-      };
-
-      const { container } = render(
-        withDeviceAndDialogProvider(PrimeCatalogFilters, props, 'desktop')
-      );
-
-      // Check if loader is rendered (ALMLoader component is mocked)
-      const loader = container.querySelector('[data-testid="alm-loader"]');
-      expect(loader).toBeInTheDocument();
-      expect(loader).toHaveAttribute('data-testid', 'alm-loader');
+  describe('Loading states', () => {
+    it('render_filterStateIsLoading_showsALMLoaderOnly', () => {
+      renderWithDevice({ ...defaultProps, filterState: { ...mockFilterState, isLoading: true } });
+      expect(screen.getByTestId('alm-loader')).toHaveTextContent('Loading...');
+      expect(screen.queryByRole('heading', { name: 'alm.catalog.filters' })).not.toBeInTheDocument();
     });
 
-    it('should show catalog filters loader on desktop when areFiltersLoading is true', () => {
-      const props = {
-        ...defaultProps,
-        areFiltersLoading: true,
-      };
-
-      const { container } = render(
-        withDeviceAndDialogProvider(PrimeCatalogFilters, props, 'desktop')
-      );
-
-      expect(screen.getByText('alm.catalog.filters')).toHaveTextContent('alm.catalog.filters');
-      const filtersLoader = container.querySelector('[data-testid="catalog-filters-loader"]');
-      expect(filtersLoader).toBeInTheDocument();
-      expect(filtersLoader).toHaveAttribute('data-testid', 'catalog-filters-loader');
+    it('render_areFiltersLoadingDesktop_showsSkeletonAndHidesFilterItems', () => {
+      renderWithDevice({ ...defaultProps, areFiltersLoading: true });
+      expect(screen.getByTestId('catalog-filters-loader')).toHaveTextContent('Filter Loader');
+      expect(screen.queryByTestId(`filter-list-item-${FILTER.LO_TYPES}`)).not.toBeInTheDocument();
     });
   });
 
-  describe('Rendering on Desktop', () => {
-    it('should render filter container on desktop', () => {
-      render(withDeviceAndDialogProvider(PrimeCatalogFilters, defaultProps, 'desktop'));
-
-      expect(screen.getByText('alm.catalog.filters')).toHaveTextContent('alm.catalog.filters');
+  describe('Desktop layout', () => {
+    it('render_desktop_showsFiltersHeading', () => {
+      renderWithDevice(defaultProps);
+      // id="filterText" is referenced by aria-labelledby on each filter group
+      expect(screen.getByRole('heading', { name: 'alm.catalog.filters', level: 3 })).toHaveAttribute('id', 'filterText');
     });
 
-    it('should render all enabled filters on desktop', () => {
-      const { container } = render(
-        withDeviceAndDialogProvider(PrimeCatalogFilters, defaultProps, 'desktop')
+    it('render_desktop_rendersEnabledFilterItems', () => {
+      renderWithDevice(defaultProps);
+      expect(screen.getByTestId(`filter-list-item-${FILTER.LO_TYPES}`)).toHaveTextContent(
+        `FilterListItem-${FILTER.LO_TYPES}`
       );
-
-      const loTypesItem = container.querySelector(`[data-testid="filter-list-item-${FILTER.LO_TYPES}"]`);
-      expect(loTypesItem).toBeInTheDocument();
-      expect(loTypesItem).toHaveAttribute('data-testid', `filter-list-item-${FILTER.LO_TYPES}`);
-      const productsItem = container.querySelector(`[data-testid="filter-list-item-${FILTER.PRODUCTS}"]`);
-      expect(productsItem).toBeInTheDocument();
-      expect(productsItem).toHaveAttribute('data-testid', `filter-list-item-${FILTER.PRODUCTS}`);
+      expect(screen.getByTestId(`filter-list-item-${FILTER.DURATION}`)).toHaveTextContent(
+        `FilterListItem-${FILTER.DURATION}`
+      );
     });
   });
 
-  describe('Clear Filters Functionality', () => {
-    it('should show "Clear All" button when filters are applied', () => {
-      jest.spyOn(globalUtils, 'getQueryParamsFromUrl').mockReturnValue({
-        loTypes: 'course',
+  describe('Mobile/tablet layout', () => {
+    it('render_mobileDialogOpen_showsMobileFiltersComponent', () => {
+      (useDialog as jest.Mock).mockReturnValue({
+        isOpen: (id: string) => id === 'alm-filters-dialog',
       });
-
-      render(withDeviceAndDialogProvider(PrimeCatalogFilters, defaultProps, 'desktop'));
-
-      expect(screen.getByText('alm.filter.clearAll')).toBeInTheDocument();
+      renderWithDevice(defaultProps, 375); // mobile width < 450
+      expect(screen.getByTestId('mobile-filters')).toHaveTextContent('Mobile Filters');
+      expect(screen.queryByRole('heading', { name: 'alm.catalog.filters' })).not.toBeInTheDocument();
     });
 
-    it('should not show "Clear All" button when no filters are applied', () => {
-      jest.spyOn(globalUtils, 'getQueryParamsFromUrl').mockReturnValue({});
+    it('render_mobileDialogClosed_showsNothing', () => {
+      (useDialog as jest.Mock).mockReturnValue({ isOpen: () => false });
+      renderWithDevice(defaultProps, 375);
+      expect(screen.queryByTestId('mobile-filters')).not.toBeInTheDocument();
+      expect(screen.queryByRole('heading', { name: 'alm.catalog.filters' })).not.toBeInTheDocument();
+    });
+  });
 
-      render(withDeviceAndDialogProvider(PrimeCatalogFilters, defaultProps, 'desktop'));
-
-      expect(screen.queryByText('alm.filter.clearAll')).not.toBeInTheDocument();
+  describe('Clear All filters button', () => {
+    it('showClearFiltersButton_activeQueryParamMatchesFilter_showsButton', () => {
+      (globalUtils.getQueryParamsFromUrl as jest.Mock).mockReturnValue({ loTypes: 'course' });
+      renderWithDevice(defaultProps);
+      expect(screen.getByRole('button', { name: 'alm.filter.clearAll' })).not.toBeDisabled();
     });
 
-    it('should call resetFilters when "Clear All" is clicked', () => {
-      jest.spyOn(globalUtils, 'getQueryParamsFromUrl').mockReturnValue({
-        loTypes: 'course',
-      });
+    it('showClearFiltersButton_noMatchingQueryParams_hidesButton', () => {
+      (globalUtils.getQueryParamsFromUrl as jest.Mock).mockReturnValue({});
+      renderWithDevice(defaultProps);
+      expect(screen.queryByRole('button', { name: 'alm.filter.clearAll' })).not.toBeInTheDocument();
+    });
 
+    it('showClearFiltersButton_catalogsDisabledAttribute_skipsCatalogsAndHidesButton', () => {
+      (globalUtils.getQueryParamsFromUrl as jest.Mock).mockReturnValue({ catalogs: 'cat1' });
+      (catalogUtils.isAttributeEnabled as unknown as jest.Mock).mockReturnValue(false);
+      renderWithDevice(defaultProps);
+      expect(screen.queryByRole('button', { name: 'alm.filter.clearAll' })).not.toBeInTheDocument();
+    });
+
+    it('resetFilters_onClearAllClick_calledOnce', () => {
+      (globalUtils.getQueryParamsFromUrl as jest.Mock).mockReturnValue({ loTypes: 'course' });
       const resetFilters = jest.fn();
-      const props = { ...defaultProps, resetFilters };
-
-      render(withDeviceAndDialogProvider(PrimeCatalogFilters, props, 'desktop'));
-
-      const clearButton = screen.getByText('alm.filter.clearAll');
-      userEvent.click(clearButton);
-
-      expect(resetFilters).toHaveBeenCalled();
-    });
-
-    it('should call resetFilters when bookmarks are enabled and filters are cleared', () => {
-      jest.spyOn(globalUtils, 'getQueryParamsFromUrl').mockReturnValue({
-        loTypes: 'course',
-      });
-      jest.spyOn(globalUtils, 'isBookmarksEnabled').mockReturnValue(true);
-
-      const resetFilters = jest.fn();
-      const props = { ...defaultProps, resetFilters };
-
-      render(withDeviceAndDialogProvider(PrimeCatalogFilters, props, 'desktop'));
-
-      const clearButton = screen.getByText('alm.filter.clearAll');
-      userEvent.click(clearButton);
-
-      expect(resetFilters).toHaveBeenCalled();
-    });
-
-    it('should skip disabled catalog filter when checking if clear button should show', () => {
-      jest.spyOn(globalUtils, 'getQueryParamsFromUrl').mockReturnValue({
-        catalogs: 'catalog1',
-      });
-      jest.spyOn(catalogUtils, 'isAttributeEnabled').mockReturnValue(false);
-
-      render(withDeviceAndDialogProvider(PrimeCatalogFilters, defaultProps, 'desktop'));
-
-      expect(screen.queryByText('alm.filter.clearAll')).not.toBeInTheDocument();
+      renderWithDevice({ ...defaultProps, resetFilters });
+      userEvent.click(screen.getByRole('button', { name: 'alm.filter.clearAll' }));
+      expect(resetFilters).toHaveBeenCalledTimes(1);
     });
   });
 
-  describe('Price Range Filter', () => {
-    it('should render price range slider when enabled', () => {
-      render(withDeviceAndDialogProvider(PrimeCatalogFilters, defaultProps, 'desktop'));
-
-      expect(screen.getByText('alm.catalog.filter.priceRange.label')).toHaveTextContent('alm.catalog.filter.priceRange.label');
-    });
-
-    it('should not render price range filter when disabled', () => {
-      const props = {
+  describe('Filter visibility — catalog attributes', () => {
+    it('renderFilterList_catalogAttributeFalse_hidesFilterItem', () => {
+      renderWithDevice({
         ...defaultProps,
-        catalogAttributes: {
-          ...mockCatalogAttributes,
-          [FILTER.PRICE_RANGE]: 'false',
-        },
-      };
-
-      render(withDeviceAndDialogProvider(PrimeCatalogFilters, props, 'desktop'));
-
-      expect(screen.queryByText('alm.catalog.filter.priceRange.label')).not.toBeInTheDocument();
+        catalogAttributes: { ...mockCatalogAttributes, [FILTER.DURATION]: 'false' },
+      });
+      expect(screen.queryByTestId(`filter-list-item-${FILTER.DURATION}`)).not.toBeInTheDocument();
     });
 
-    it('should not render price range filter when maxPrice is not set', () => {
-      const props = {
+    it('renderFilterList_emptyListNonSearchableFilter_hidesFilterItem', () => {
+      renderWithDevice({
         ...defaultProps,
-        filterState: {
-          ...mockFilterState,
-          priceRange: {
-            ...mockFilterState.priceRange,
-            maxPrice: undefined,
-          },
-        },
-      };
-
-      render(withDeviceAndDialogProvider(PrimeCatalogFilters, props, 'desktop'));
-
-      expect(screen.queryByText('alm.catalog.filter.priceRange.label')).not.toBeInTheDocument();
+        filterState: { ...mockFilterState, duration: { ...mockFilterState.duration, list: [] } },
+      });
+      expect(screen.queryByTestId(`filter-list-item-${FILTER.DURATION}`)).not.toBeInTheDocument();
     });
 
-    it('should not render price range filter when account does not allow', () => {
-      jest.spyOn(priceUtils, 'canShowPriceFilter').mockReturnValue(false);
+    it('renderFilterList_emptyListSkillName_showsFilterItem', () => {
+      // SEARCHED_FILTER_TYPES render even with empty list (to show "no results")
+      renderWithDevice({
+        ...defaultProps,
+        filterState: { ...mockFilterState, skillName: { ...mockFilterState.skillName, list: [] } },
+      });
+      expect(screen.getByTestId(`filter-list-item-${FILTER.SKILL_NAME}`)).toHaveTextContent(
+        `FilterListItem-${FILTER.SKILL_NAME}`
+      );
+    });
 
-      render(withDeviceAndDialogProvider(PrimeCatalogFilters, defaultProps, 'desktop'));
+    it('renderFilterList_emptyListCatalogs_showsFilterItem', () => {
+      renderWithDevice({
+        ...defaultProps,
+        filterState: { ...mockFilterState, catalogs: { ...mockFilterState.catalogs, list: [] } },
+      });
+      expect(screen.getByTestId(`filter-list-item-${FILTER.CATALOGS}`)).toHaveTextContent(
+        `FilterListItem-${FILTER.CATALOGS}`
+      );
+    });
 
-      expect(screen.queryByText('alm.catalog.filter.priceRange.label')).not.toBeInTheDocument();
+    it('renderFilterList_emptyListTagName_showsFilterItem', () => {
+      renderWithDevice({
+        ...defaultProps,
+        filterState: { ...mockFilterState, tagName: { ...mockFilterState.tagName, list: [] } },
+      });
+      expect(screen.getByTestId(`filter-list-item-${FILTER.TAG_NAME}`)).toHaveTextContent(
+        `FilterListItem-${FILTER.TAG_NAME}`
+      );
     });
   });
 
-  describe('Levels Filter', () => {
-    it('should show levels filter when products are selected and PRL criteria met', () => {
-      jest.spyOn(filterUtils, 'canShowLevelsForProducts').mockReturnValue(true);
-
-      const { container } = render(
-        withDeviceAndDialogProvider(PrimeCatalogFilters, defaultProps, 'desktop')
+  describe('Levels filter visibility', () => {
+    it('levelsFilter_canShowForProducts_showsLevels', () => {
+      (filterUtils.canShowLevelsForProducts as jest.Mock).mockReturnValue(true);
+      renderWithDevice(defaultProps);
+      expect(screen.getByTestId(`filter-list-item-${FILTER.LEVELS}`)).toHaveTextContent(
+        `FilterListItem-${FILTER.LEVELS}`
       );
-
-      const levelsItem = container.querySelector(`[data-testid="filter-list-item-${FILTER.LEVELS}"]`);
-      expect(levelsItem).toBeInTheDocument();
-      expect(levelsItem).toHaveAttribute('data-testid', `filter-list-item-${FILTER.LEVELS}`);
     });
 
-    it('should show levels filter when roles are selected and PRL criteria met', () => {
-      jest.spyOn(filterUtils, 'canShowLevelsForRoles').mockReturnValue(true);
-
-      const { container } = render(
-        withDeviceAndDialogProvider(PrimeCatalogFilters, defaultProps, 'desktop')
+    it('levelsFilter_canShowForRoles_showsLevels', () => {
+      (filterUtils.canShowLevelsForRoles as jest.Mock).mockReturnValue(true);
+      renderWithDevice(defaultProps);
+      expect(screen.getByTestId(`filter-list-item-${FILTER.LEVELS}`)).toHaveTextContent(
+        `FilterListItem-${FILTER.LEVELS}`
       );
-
-      const levelsItem = container.querySelector(`[data-testid="filter-list-item-${FILTER.LEVELS}"]`);
-      expect(levelsItem).toBeInTheDocument();
-      expect(levelsItem).toHaveAttribute('data-testid', `filter-list-item-${FILTER.LEVELS}`);
     });
 
-    it('should hide levels filter when neither products nor roles criteria are met', () => {
-      jest.spyOn(filterUtils, 'canShowLevelsForProducts').mockReturnValue(false);
-      jest.spyOn(filterUtils, 'canShowLevelsForRoles').mockReturnValue(false);
-
-      const { container } = render(
-        withDeviceAndDialogProvider(PrimeCatalogFilters, defaultProps, 'desktop')
-      );
-
-      expect(
-        container.querySelector(`[data-testid="filter-list-item-${FILTER.LEVELS}"]`)
-      ).not.toBeInTheDocument();
+    it('levelsFilter_neitherProductsNorRolesMet_hidesLevels', () => {
+      renderWithDevice(defaultProps); // both return false in beforeEach
+      expect(screen.queryByTestId(`filter-list-item-${FILTER.LEVELS}`)).not.toBeInTheDocument();
     });
   });
 
-  describe('Learner State Filter', () => {
-    it('should show learner state filter when user is logged in', () => {
-      jest.spyOn(globalUtils, 'getALMObject').mockReturnValue({
+  describe('Learner state filter visibility', () => {
+    it('learnerStateFilter_userLoggedIn_showsFilter', () => {
+      (globalUtils.getALMObject as jest.Mock).mockReturnValue({
         isPrimeUserLoggedIn: () => true,
-      } as any);
-
-      const { container } = render(
-        withDeviceAndDialogProvider(PrimeCatalogFilters, defaultProps, 'desktop')
+      });
+      renderWithDevice(defaultProps);
+      expect(screen.getByTestId(`filter-list-item-${FILTER.LEARNER_STATE}`)).toHaveTextContent(
+        `FilterListItem-${FILTER.LEARNER_STATE}`
       );
-
-      const learnerStateItem = container.querySelector(`[data-testid="filter-list-item-${FILTER.LEARNER_STATE}"]`);
-      expect(learnerStateItem).toBeInTheDocument();
-      expect(learnerStateItem).toHaveAttribute('data-testid', `filter-list-item-${FILTER.LEARNER_STATE}`);
     });
 
-    it('should hide learner state filter when user is not logged in', () => {
-      jest.spyOn(globalUtils, 'getALMObject').mockReturnValue({
+    it('learnerStateFilter_userNotLoggedIn_hidesFilter', () => {
+      (globalUtils.getALMObject as jest.Mock).mockReturnValue({
         isPrimeUserLoggedIn: () => false,
-      } as any);
-
-      const { container } = render(
-        withDeviceAndDialogProvider(PrimeCatalogFilters, defaultProps, 'desktop')
-      );
-
+      });
+      renderWithDevice(defaultProps);
       expect(
-        container.querySelector(`[data-testid="filter-list-item-${FILTER.LEARNER_STATE}"]`)
+        screen.queryByTestId(`filter-list-item-${FILTER.LEARNER_STATE}`)
       ).not.toBeInTheDocument();
     });
   });
 
-  describe('Price Filter', () => {
-    it('should show price filter when account allows', () => {
-      jest.spyOn(priceUtils, 'canShowPriceFilter').mockReturnValue(true);
-
-      const { container } = render(
-        withDeviceAndDialogProvider(PrimeCatalogFilters, defaultProps, 'desktop')
+  describe('Price filter visibility', () => {
+    it('priceFilter_canShowPrice_showsFilter', () => {
+      (priceUtils.canShowPriceFilter as jest.Mock).mockReturnValue(true);
+      renderWithDevice(defaultProps);
+      expect(screen.getByTestId(`filter-list-item-${FILTER.PRICE}`)).toHaveTextContent(
+        `FilterListItem-${FILTER.PRICE}`
       );
-
-      const priceItem = container.querySelector(`[data-testid="filter-list-item-${FILTER.PRICE}"]`);
-      expect(priceItem).toBeInTheDocument();
-      expect(priceItem).toHaveAttribute('data-testid', `filter-list-item-${FILTER.PRICE}`);
     });
 
-    it('should hide price filter when account does not allow', () => {
-      jest.spyOn(priceUtils, 'canShowPriceFilter').mockReturnValue(false);
+    it('priceFilter_cannotShowPrice_hidesFilter', () => {
+      (priceUtils.canShowPriceFilter as jest.Mock).mockReturnValue(false);
+      renderWithDevice(defaultProps);
+      expect(screen.queryByTestId(`filter-list-item-${FILTER.PRICE}`)).not.toBeInTheDocument();
+    });
+  });
 
-      const { container } = render(
-        withDeviceAndDialogProvider(PrimeCatalogFilters, defaultProps, 'desktop')
-      );
-
+  describe('Price range filter visibility', () => {
+    it('priceRangeFilter_allConditionsMet_showsLabel', () => {
+      // canShowPriceFilter=true (default), attribute=true, maxPrice set
+      renderWithDevice(defaultProps);
       expect(
-        container.querySelector(`[data-testid="filter-list-item-${FILTER.PRICE}"]`)
-      ).not.toBeInTheDocument();
+        screen.getByText('alm.catalog.filter.priceRange.label')
+      ).toHaveAttribute('data-automationid', 'priceRangeFilterLabel');
     });
-  });
 
-  describe('Filter Visibility Based on Attributes', () => {
-    it('should not render filter when catalogAttributes is false', () => {
-      const props = {
+    it('priceRangeFilter_attributeFalse_hidesLabel', () => {
+      renderWithDevice({
         ...defaultProps,
-        catalogAttributes: {
-          ...mockCatalogAttributes,
-          [FILTER.DURATION]: 'false',
-        },
-      };
-
-      const { container } = render(
-        withDeviceAndDialogProvider(PrimeCatalogFilters, props, 'desktop')
-      );
-
-      expect(
-        container.querySelector(`[data-testid="filter-list-item-${FILTER.DURATION}"]`)
-      ).not.toBeInTheDocument();
-    });
-
-    it('should render all filter types when enabled', () => {
-      const { container } = render(
-        withDeviceAndDialogProvider(PrimeCatalogFilters, defaultProps, 'desktop')
-      );
-
-      const filterTypes = [FILTER.LO_TYPES, FILTER.LO_FORMAT, FILTER.DURATION, FILTER.SKILL_NAME, FILTER.SKILL_LEVEL, FILTER.TAG_NAME];
-      filterTypes.forEach(type => {
-        const item = container.querySelector(`[data-testid="filter-list-item-${type}"]`);
-        expect(item).toBeInTheDocument();
-        expect(item).toHaveAttribute('data-testid', `filter-list-item-${type}`);
+        catalogAttributes: { ...mockCatalogAttributes, [FILTER.PRICE_RANGE]: 'false' },
       });
+      expect(screen.queryByText('alm.catalog.filter.priceRange.label')).not.toBeInTheDocument();
     });
-  });
 
-  describe('Empty State and Search', () => {
-    it('should render filter even when list is empty for searchable filters', () => {
-      const props = {
+    it('priceRangeFilter_noMaxPrice_hidesLabel', () => {
+      renderWithDevice({
         ...defaultProps,
         filterState: {
           ...mockFilterState,
-          skillName: {
-            ...mockFilterState.skillName,
-            list: [],
-          },
+          priceRange: { ...mockFilterState.priceRange, maxPrice: undefined },
         },
-      };
-
-      const { container } = render(
-        withDeviceAndDialogProvider(PrimeCatalogFilters, props, 'desktop')
-      );
-
-      const skillNameItem = container.querySelector(`[data-testid="filter-list-item-${FILTER.SKILL_NAME}"]`);
-      expect(skillNameItem).toBeInTheDocument();
-      expect(skillNameItem).toHaveAttribute('data-testid', `filter-list-item-${FILTER.SKILL_NAME}`);
-    });
-
-    it('should hide filter when list is empty and not searchable', () => {
-      const props = {
-        ...defaultProps,
-        filterState: {
-          ...mockFilterState,
-          duration: {
-            ...mockFilterState.duration,
-            list: [],
-          },
-        },
-      };
-
-      const { container } = render(
-        withDeviceAndDialogProvider(PrimeCatalogFilters, props, 'desktop')
-      );
-
-      expect(
-        container.querySelector(`[data-testid="filter-list-item-${FILTER.DURATION}"]`)
-      ).not.toBeInTheDocument();
-    });
-
-    it('should render catalogs filter even when list is empty', () => {
-      const props = {
-        ...defaultProps,
-        filterState: {
-          ...mockFilterState,
-          catalogs: {
-            ...mockFilterState.catalogs,
-            list: [],
-          },
-        },
-      };
-
-      const { container } = render(
-        withDeviceAndDialogProvider(PrimeCatalogFilters, props, 'desktop')
-      );
-
-      const catalogsItem = container.querySelector(`[data-testid="filter-list-item-${FILTER.CATALOGS}"]`);
-      expect(catalogsItem).toBeInTheDocument();
-      expect(catalogsItem).toHaveAttribute('data-testid', `filter-list-item-${FILTER.CATALOGS}`);
-    });
-
-    it('should render tags filter even when list is empty', () => {
-      const props = {
-        ...defaultProps,
-        filterState: {
-          ...mockFilterState,
-          tagName: {
-            ...mockFilterState.tagName,
-            list: [],
-          },
-        },
-      };
-
-      const { container } = render(
-        withDeviceAndDialogProvider(PrimeCatalogFilters, props, 'desktop')
-      );
-
-      const tagNameItem = container.querySelector(`[data-testid="filter-list-item-${FILTER.TAG_NAME}"]`);
-      expect(tagNameItem).toBeInTheDocument();
-      expect(tagNameItem).toHaveAttribute('data-testid', `filter-list-item-${FILTER.TAG_NAME}`);
-    });
-  });
-
-  describe('Edge Cases', () => {
-    it('should handle missing filter gracefully', () => {
-      // Create filterState without loTypes
-      const { loTypes, ...filterStateWithoutLoTypes } = mockFilterState;
-
-      const props = {
-        ...defaultProps,
-        filterState: filterStateWithoutLoTypes,
-        catalogAttributes: {
-          ...mockCatalogAttributes,
-          [FILTER.LO_TYPES]: 'false', // Disable the missing filter
-        },
-      };
-
-      const { container } = render(
-        withDeviceAndDialogProvider(PrimeCatalogFilters, props, 'desktop')
-      );
-      // Should render without errors — filter header is still present
-      expect(screen.getByText('alm.catalog.filters')).toHaveTextContent('alm.catalog.filters');
-    });
-
-    it('should handle missing catalogAttributes gracefully', () => {
-      const props = {
-        ...defaultProps,
-        catalogAttributes: {},
-      };
-
-      render(withDeviceAndDialogProvider(PrimeCatalogFilters, props, 'desktop'));
-      // Filter header always renders regardless of empty attributes
-      expect(screen.getByText('alm.catalog.filters')).toHaveTextContent('alm.catalog.filters');
-    });
-
-    it('should handle missing account gracefully', () => {
-      const props = {
-        ...defaultProps,
-        account: {
-          filterPanelSetting: {},
-          prlCriteria: {},
-        },
-      };
-
-      render(withDeviceAndDialogProvider(PrimeCatalogFilters, props, 'desktop'));
-      // Filter header still renders with partial account config
-      expect(screen.getByText('alm.catalog.filters')).toHaveTextContent('alm.catalog.filters');
-    });
-
-    it('should handle missing filterState properties', () => {
-      const props = {
-        ...defaultProps,
-        filterState: {
-          ...mockFilterState,
-          products: { type: 'products', list: [], label: 'Products' },
-          roles: { type: 'roles', list: [], label: 'Roles' },
-        },
-      };
-
-      jest.spyOn(filterUtils, 'canResetLevelsFilter').mockReturnValue(false);
-
-      render(withDeviceAndDialogProvider(PrimeCatalogFilters, props, 'desktop'));
-      // Filter header still renders with empty product/role lists
-      expect(screen.getByText('alm.catalog.filters')).toHaveTextContent('alm.catalog.filters');
-    });
-  });
-
-  describe('Component Initialization', () => {
-    it('should render without crashing with minimal props', () => {
-      const minimalProps = {
-        filterState: {},
-        updateFilters: jest.fn(),
-        catalogAttributes: {},
-        updatePriceRangeFilter: jest.fn(),
-        account: {},
-        resetFilterList: jest.fn(),
-        areFiltersLoading: false,
-        searchFilters: jest.fn(),
-        clearFilterSearch: jest.fn(),
-        updateFilterList: jest.fn(),
-        selectedFilters: {},
-      };
-
-      render(withDeviceAndDialogProvider(PrimeCatalogFilters, minimalProps, 'desktop'));
-      expect(screen.getByText('alm.catalog.filters')).toHaveTextContent('alm.catalog.filters');
-    });
-
-    it('should initialize with correct default filter state', () => {
-      render(withDeviceAndDialogProvider(PrimeCatalogFilters, defaultProps, 'desktop'));
-
-      expect(screen.getByText('alm.catalog.filters')).toHaveTextContent('alm.catalog.filters');
-    });
-
-    it('should apply correct CSS classes based on device type', () => {
-      render(withDeviceAndDialogProvider(PrimeCatalogFilters, defaultProps, 'desktop'));
-      const desktopHeader = screen.getByText('alm.catalog.filters');
-      expect(desktopHeader).toHaveTextContent('alm.catalog.filters');
-    });
-
-    it('should mount and unmount cleanly without memory leaks', () => {
-      const { unmount } = render(
-        withDeviceAndDialogProvider(PrimeCatalogFilters, defaultProps, 'desktop')
-      );
-
-      unmount();
-      expect(screen.queryByText('alm.catalog.filters')).not.toBeInTheDocument();
-    });
-  });
-
-  describe('Rendering on Desktop - Additional', () => {
-    it('should display filters in correct order based on configuration', () => {
-      const { container } = render(
-        withDeviceAndDialogProvider(PrimeCatalogFilters, defaultProps, 'desktop')
-      );
-
-      const filterElements = container.querySelectorAll('[data-testid^="filter-list-item-"]');
-      expect(filterElements.length).toBeGreaterThan(0);
-
-      // Verify loTypes appears before other filters
-      const loTypesFilter = container.querySelector(
-        `[data-testid="filter-list-item-${FILTER.LO_TYPES}"]`
-      );
-      expect(loTypesFilter).toBeInTheDocument();
-      expect(loTypesFilter).toHaveAttribute('data-testid', `filter-list-item-${FILTER.LO_TYPES}`);
-    });
-  });
-
-  describe('Clear Filters Functionality - Additional', () => {
-    it('should call resetFilters prop when "Clear All" is clicked', () => {
-      jest.spyOn(globalUtils, 'getQueryParamsFromUrl').mockReturnValue({
-        loTypes: 'course',
       });
-
-      const resetFilters = jest.fn();
-      const props = { ...defaultProps, resetFilters };
-
-      render(withDeviceAndDialogProvider(PrimeCatalogFilters, props, 'desktop'));
-
-      const clearButton = screen.getByText('alm.filter.clearAll');
-      userEvent.click(clearButton);
-
-      expect(resetFilters).toHaveBeenCalled();
+      expect(screen.queryByText('alm.catalog.filter.priceRange.label')).not.toBeInTheDocument();
     });
 
-    it('should call resetFilters when multiple filter parameters are set', () => {
-      jest.spyOn(globalUtils, 'getQueryParamsFromUrl').mockReturnValue({
-        loTypes: 'course',
-        duration: '0-1800',
+    it('priceRangeFilter_cannotShowPrice_hidesLabel', () => {
+      (priceUtils.canShowPriceFilter as jest.Mock).mockReturnValue(false);
+      renderWithDevice(defaultProps);
+      expect(screen.queryByText('alm.catalog.filter.priceRange.label')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('Levels reset effect', () => {
+    it('levelsResetEffect_canResetLevelsTrue_callsResetFilterListAndDispatches', () => {
+      (filterUtils.canResetLevelsFilter as jest.Mock).mockReturnValue(true);
+      const resetFilterList = jest.fn();
+      renderWithDevice({ ...defaultProps, resetFilterList });
+      expect(resetFilterList).toHaveBeenCalledWith(LEVELS);
+      expect(storeModule.clearLevelsFilter).toHaveBeenCalled();
+    });
+
+    it('levelsResetEffect_canResetLevelsFalse_doesNotCallReset', () => {
+      (filterUtils.canResetLevelsFilter as jest.Mock).mockReturnValue(false);
+      const resetFilterList = jest.fn();
+      renderWithDevice({ ...defaultProps, resetFilterList });
+      expect(resetFilterList).not.toHaveBeenCalled();
+    });
+
+    it('levelsResetEffect_prlCriteriaDisabled_doesNotCallReset', () => {
+      (filterUtils.canResetLevelsFilter as jest.Mock).mockReturnValue(true);
+      const resetFilterList = jest.fn();
+      renderWithDevice({
+        ...defaultProps,
+        resetFilterList,
+        account: { prlCriteria: { enabled: false } },
       });
-
-      const resetFilters = jest.fn();
-      const props = { ...defaultProps, resetFilters };
-
-      render(withDeviceAndDialogProvider(PrimeCatalogFilters, props, 'desktop'));
-
-      const clearButton = screen.getByText('alm.filter.clearAll');
-      userEvent.click(clearButton);
-
-      expect(resetFilters).toHaveBeenCalled();
-    });
-
-    it('should call resetFilters and hide clear button after state update', () => {
-      jest.spyOn(globalUtils, 'getQueryParamsFromUrl').mockReturnValue({
-        loTypes: 'course',
-      });
-
-      const resetFilters = jest.fn();
-      const props = { ...defaultProps, resetFilters };
-
-      render(withDeviceAndDialogProvider(PrimeCatalogFilters, props, 'desktop'));
-
-      const clearButton = screen.getByText('alm.filter.clearAll');
-      expect(clearButton).toHaveTextContent('alm.filter.clearAll');
-
-      userEvent.click(clearButton);
-
-      // Verify clear action was triggered via resetFilters prop
-      expect(resetFilters).toHaveBeenCalled();
-    });
-  });
-
-  describe('Price Range Filter - Additional', () => {
-    it('should update price range when slider is moved', () => {
-      const mockUpdatePriceRange = jest.fn();
-      const props = {
-        ...defaultProps,
-        updatePriceRangeFilter: mockUpdatePriceRange,
-      };
-
-      render(withDeviceAndDialogProvider(PrimeCatalogFilters, props, 'desktop'));
-
-      expect(screen.getByText('alm.catalog.filter.priceRange.label')).toHaveTextContent('alm.catalog.filter.priceRange.label');
-    });
-
-    it('should display correct price values in currency format', () => {
-      render(withDeviceAndDialogProvider(PrimeCatalogFilters, defaultProps, 'desktop'));
-
-      expect(screen.getByText('alm.catalog.filter.priceRange.label')).toHaveTextContent('alm.catalog.filter.priceRange.label');
-    });
-
-    it('should call updatePriceRangeFilter with correct range values', () => {
-      const mockUpdatePriceRange = jest.fn();
-      const props = {
-        ...defaultProps,
-        updatePriceRangeFilter: mockUpdatePriceRange,
-      };
-
-      render(withDeviceAndDialogProvider(PrimeCatalogFilters, props, 'desktop'));
-
-      expect(screen.getByText('alm.catalog.filter.priceRange.label')).toHaveTextContent('alm.catalog.filter.priceRange.label');
-    });
-  });
-
-  describe('Filter Search Functionality', () => {
-    it('should render search field for searchable filters', () => {
-      const searchableFilterState = {
-        ...mockFilterState,
-        skillName: {
-          ...mockFilterState.skillName,
-          canSearch: true,
-        },
-      };
-
-      const props = {
-        ...defaultProps,
-        filterState: searchableFilterState,
-      };
-
-      const { container } = render(
-        withDeviceAndDialogProvider(PrimeCatalogFilters, props, 'desktop')
-      );
-
-      const searchableItem = container.querySelector(`[data-testid="filter-list-item-${FILTER.SKILL_NAME}"]`);
-      expect(searchableItem).toBeInTheDocument();
-      expect(searchableItem).toHaveAttribute('data-testid', `filter-list-item-${FILTER.SKILL_NAME}`);
-    });
-
-    it('should call searchFilters with correct query on search input', () => {
-      const mockSearchFilters = jest.fn();
-      const props = {
-        ...defaultProps,
-        searchFilters: mockSearchFilters,
-      };
-
-      const { container } = render(
-        withDeviceAndDialogProvider(PrimeCatalogFilters, props, 'desktop')
-      );
-
-      // Search functionality is delegated to PrimeCatalogFilterListItem
-      const skillNameFilter = container.querySelector(
-        `[data-testid="filter-list-item-${FILTER.SKILL_NAME}"]`
-      );
-      expect(skillNameFilter).toBeInTheDocument();
-      expect(skillNameFilter).toHaveAttribute('data-testid', `filter-list-item-${FILTER.SKILL_NAME}`);
-    });
-
-    it('should debounce search input to prevent excessive calls', () => {
-      const mockSearchFilters = jest.fn();
-      const props = {
-        ...defaultProps,
-        searchFilters: mockSearchFilters,
-      };
-
-      render(withDeviceAndDialogProvider(PrimeCatalogFilters, props, 'desktop'));
-
-      // Debounce is mocked in catalogUtils
-      expect(catalogUtils.debounce).toHaveBeenCalled();
-    });
-
-    it('should clear search query when clear button is clicked', () => {
-      const mockClearFilterSearch = jest.fn();
-      const props = {
-        ...defaultProps,
-        clearFilterSearch: mockClearFilterSearch,
-      };
-
-      render(withDeviceAndDialogProvider(PrimeCatalogFilters, props, 'desktop'));
-
-      // Clear search is passed down to child components
-      expect(screen.getByText('alm.catalog.filters')).toHaveTextContent('alm.catalog.filters');
-    });
-
-    it('should show "no results" message when search returns empty', () => {
-      const emptySearchState = {
-        ...mockFilterState,
-        skillName: {
-          ...mockFilterState.skillName,
-          list: [],
-          canSearch: true,
-        },
-      };
-
-      const props = {
-        ...defaultProps,
-        filterState: emptySearchState,
-      };
-
-      const { container } = render(
-        withDeviceAndDialogProvider(PrimeCatalogFilters, props, 'desktop')
-      );
-
-      // Filter should still render even with empty results
-      const emptySkillItem = container.querySelector(`[data-testid="filter-list-item-${FILTER.SKILL_NAME}"]`);
-      expect(emptySkillItem).toBeInTheDocument();
-      expect(emptySkillItem).toHaveAttribute('data-testid', `filter-list-item-${FILTER.SKILL_NAME}`);
-    });
-
-    it('should highlight matching text in filter results', () => {
-      const { container } = render(
-        withDeviceAndDialogProvider(PrimeCatalogFilters, defaultProps, 'desktop')
-      );
-
-      // Highlighting is handled by child component PrimeCatalogFilterListItem
-      const highlightItem = container.querySelector(`[data-testid="filter-list-item-${FILTER.SKILL_NAME}"]`);
-      expect(highlightItem).toBeInTheDocument();
-      expect(highlightItem).toHaveAttribute('data-testid', `filter-list-item-${FILTER.SKILL_NAME}`);
-    });
-  });
-
-  describe('Filter Selection & Updates', () => {
-    it('should call updateFilters when filter checkbox is toggled', () => {
-      const mockUpdateFilters = jest.fn();
-      const props = {
-        ...defaultProps,
-        updateFilters: mockUpdateFilters,
-      };
-
-      render(withDeviceAndDialogProvider(PrimeCatalogFilters, props, 'desktop'));
-
-      // updateFilters is passed as prop to child components
-      expect(screen.getByText('alm.catalog.filters')).toHaveTextContent('alm.catalog.filters');
-    });
-
-    it('should update multiple filters simultaneously', () => {
-      const mockUpdateFilters = jest.fn();
-      const props = {
-        ...defaultProps,
-        updateFilters: mockUpdateFilters,
-      };
-
-      const { container } = render(
-        withDeviceAndDialogProvider(PrimeCatalogFilters, props, 'desktop')
-      );
-
-      // Multiple filters can be rendered and updated
-      const loTypesItem = container.querySelector(`[data-testid="filter-list-item-${FILTER.LO_TYPES}"]`);
-      expect(loTypesItem).toBeInTheDocument();
-      expect(loTypesItem).toHaveAttribute('data-testid', `filter-list-item-${FILTER.LO_TYPES}`);
-      const productsItem = container.querySelector(`[data-testid="filter-list-item-${FILTER.PRODUCTS}"]`);
-      expect(productsItem).toBeInTheDocument();
-      expect(productsItem).toHaveAttribute('data-testid', `filter-list-item-${FILTER.PRODUCTS}`);
-    });
-
-    it('should persist filter selections in Redux store', () => {
-      const storeSpy = jest.spyOn(store, 'getState');
-
-      render(withDeviceAndDialogProvider(PrimeCatalogFilters, defaultProps, 'desktop'));
-
-      expect(storeSpy).toHaveBeenCalled();
-    });
-
-    it('should sync filter selections with URL parameters', () => {
-      jest.spyOn(globalUtils, 'getQueryParamsFromUrl').mockReturnValue({
-        loTypes: 'course',
-        duration: '0-1800',
-      });
-
-      render(withDeviceAndDialogProvider(PrimeCatalogFilters, defaultProps, 'desktop'));
-
-      expect(globalUtils.getQueryParamsFromUrl).toHaveBeenCalled();
-      expect(screen.getByText('alm.filter.clearAll')).toHaveTextContent('alm.filter.clearAll');
-    });
-
-    it('should handle rapid filter changes without errors', () => {
-      const mockUpdateFilters = jest.fn();
-      const props = {
-        ...defaultProps,
-        updateFilters: mockUpdateFilters,
-      };
-
-      const { container } = render(
-        withDeviceAndDialogProvider(PrimeCatalogFilters, props, 'desktop')
-      );
-
-      // Simulate rapid state changes
-      const updatedProps = {
-        ...props,
-        filterState: { ...mockFilterState },
-      };
-
-      render(withDeviceAndDialogProvider(PrimeCatalogFilters, updatedProps, 'desktop'));
-      render(withDeviceAndDialogProvider(PrimeCatalogFilters, updatedProps, 'desktop'));
-
-      // All renders should complete — filter header is present
-      expect(screen.getAllByText('alm.catalog.filters').length).toBeGreaterThan(0);
-    });
-
-    it('should update filter list when updateFilterList is called', () => {
-      const mockUpdateFilterList = jest.fn();
-      const props = {
-        ...defaultProps,
-        updateFilterList: mockUpdateFilterList,
-      };
-
-      render(withDeviceAndDialogProvider(PrimeCatalogFilters, props, 'desktop'));
-
-      // updateFilterList is passed as prop to child components
-      expect(screen.getByText('alm.catalog.filters')).toHaveTextContent('alm.catalog.filters');
-    });
-  });
-
-  describe('Performance & Optimization', () => {
-    it("should not re-render unnecessarily when props don't change", () => {
-      const { container } = render(
-        withDeviceAndDialogProvider(PrimeCatalogFilters, defaultProps, 'desktop')
-      );
-
-      // Render again with same props
-      const { container: container2 } = render(
-        withDeviceAndDialogProvider(PrimeCatalogFilters, defaultProps, 'desktop')
-      );
-
-      // Both renders should complete successfully — filter header present in each
-      expect(screen.getAllByText('alm.catalog.filters').length).toBeGreaterThan(0);
-    });
-
-    it('should handle large filter lists (1000+ items) efficiently', () => {
-      const largeList = Array.from({ length: 1000 }, (_, i) => ({
-        value: `item${i}`,
-        label: `Item ${i}`,
-        checked: false,
-      }));
-
-      const largeFilterState = {
-        ...mockFilterState,
-        loTypes: {
-          ...mockFilterState.loTypes,
-          list: largeList,
-        },
-      };
-
-      const props = {
-        ...defaultProps,
-        filterState: largeFilterState,
-      };
-
-      const startTime = Date.now();
-      const { container } = render(
-        withDeviceAndDialogProvider(PrimeCatalogFilters, props, 'desktop')
-      );
-      const renderTime = Date.now() - startTime;
-
-      expect(screen.getByText('alm.catalog.filters')).toHaveTextContent('alm.catalog.filters');
-      // Should render in reasonable time (< 1000ms)
-      expect(renderTime).toBeLessThan(1000);
-    });
-
-    it('should cancel pending search requests on component unmount', () => {
-      const mockSearchFilters = jest.fn();
-      const props = {
-        ...defaultProps,
-        searchFilters: mockSearchFilters,
-      };
-
-      const { unmount } = render(
-        withDeviceAndDialogProvider(PrimeCatalogFilters, props, 'desktop')
-      );
-
-      unmount();
-      // After unmount, filter header should no longer be in document
-      expect(screen.queryByText('alm.catalog.filters')).not.toBeInTheDocument();
-    });
-
-    it('should implement virtual scrolling for long filter lists', () => {
-      const longList = Array.from({ length: 500 }, (_, i) => ({
-        value: `item${i}`,
-        label: `Item ${i}`,
-        checked: false,
-      }));
-
-      const props = {
-        ...defaultProps,
-        filterState: {
-          ...mockFilterState,
-          skillName: {
-            ...mockFilterState.skillName,
-            list: longList,
-          },
-        },
-      };
-
-      const { container } = render(
-        withDeviceAndDialogProvider(PrimeCatalogFilters, props, 'desktop')
-      );
-
-      expect(screen.getByText('alm.catalog.filters')).toHaveTextContent('alm.catalog.filters');
-      // Component renders successfully with large dataset
-    });
-  });
-
-  describe('Integration with Redux Store', () => {
-    it('should read initial filter state from Redux store', () => {
-      const mockStoreState = {
-        catalog: {
-          filterState: {
-            showFilterLists: 'ALL',
-            loTypes: mockFilterState.loTypes,
-          },
-        },
-      };
-
-      jest.spyOn(store, 'getState').mockReturnValue(mockStoreState as any);
-
-      render(withDeviceAndDialogProvider(PrimeCatalogFilters, defaultProps, 'desktop'));
-
-      expect(store.getState).toHaveBeenCalled();
-    });
-
-    it('should dispatch actions when filters change', () => {
-      const mockDispatch = jest.fn();
-      jest.spyOn(require('react-redux'), 'useDispatch').mockReturnValue(mockDispatch);
-
-      render(withDeviceAndDialogProvider(PrimeCatalogFilters, defaultProps, 'desktop'));
-
-      expect(screen.getByText('alm.catalog.filters')).toHaveTextContent('alm.catalog.filters');
-    });
-
-    it('should update UI when store state changes', () => {
-      render(withDeviceAndDialogProvider(PrimeCatalogFilters, defaultProps, 'desktop'));
-
-      // Update store state
-      jest.spyOn(store, 'getState').mockReturnValue({
-        catalog: {
-          filterState: {
-            showFilterLists: 'NONE',
-          },
-        },
-      } as any);
-
-      // Render again with updated store
-      render(withDeviceAndDialogProvider(PrimeCatalogFilters, defaultProps, 'desktop'));
-
-      // Both renders should complete — multiple headers should be present
-      expect(screen.getAllByText('alm.catalog.filters').length).toBeGreaterThan(0);
-    });
-
-    it('should handle store errors gracefully', () => {
-      jest.spyOn(store, 'getState').mockImplementation(() => {
-        throw new Error('Store error');
-      });
-
-      // Component should handle store errors without crashing
-      expect(() => {
-        render(withDeviceAndDialogProvider(PrimeCatalogFilters, defaultProps, 'desktop'));
-      }).toThrow();
+      expect(resetFilterList).not.toHaveBeenCalled();
     });
   });
 });

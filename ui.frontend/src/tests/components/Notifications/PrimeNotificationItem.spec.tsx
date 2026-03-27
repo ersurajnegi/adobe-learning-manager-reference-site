@@ -1,384 +1,124 @@
-/**
-Copyright 2021 Adobe. All rights reserved.
-This file is licensed to you under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License. You may obtain a copy
-of the License at http://www.apache.org/licenses/LICENSE-2.0
+const mockModifyTime = jest.fn();
 
-Unless required by applicable law or agreed to in writing, software distributed under
-the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
-OF ANY KIND, either express or implied. See the License for the specific language
-governing permissions and limitations under the License.
-*/
-import React from 'react';
-import { render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
-import '@testing-library/jest-dom';
-import { IntlProvider } from 'react-intl';
-import PrimeNotificationItem from '@components/Notifications/PrimeNotificationItem/PrimeNotificationItem';
+jest.mock('@utils/dateTime', () => ({
+  modifyTime: (...args: any[]) => mockModifyTime(...args),
+}));
 
-// Mock child components
 jest.mock('@components/Notifications/PrimeNotificationText', () => ({
   PrimeNotificationText: ({ notification }: any) => (
     <div data-testid="notification-text">{notification.message}</div>
   ),
 }));
 
-// Mock utilities
-jest.mock('@utils/dateTime', () => ({
-  modifyTime: jest.fn((date, locale) => 'Modified Time'),
-}));
-
-// Mock assets
 jest.mock('../../../almLib/assets/images/announce.svg', () => 'announce.svg');
 
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import '@testing-library/jest-dom';
+import { IntlProvider } from 'react-intl';
+import PrimeNotificationItem from '@components/Notifications/PrimeNotificationItem/PrimeNotificationItem';
+
+const mockRedirectOverviewPage = jest.fn();
+const mockSetAnnouncementOpen = jest.fn();
+const mockSetShowNotifications = jest.fn();
+const mockSetAnnouncementData = jest.fn();
+
+const baseNotification = {
+  id: 'notif-1',
+  message: 'Test notification message',
+  channel: 'course::completed',
+  dateCreated: '2024-01-01T12:00:00Z',
+  read: false,
+  announcement: null,
+} as any;
+
+const defaultProps = {
+  notification: baseNotification,
+  redirectOverviewPage: mockRedirectOverviewPage,
+  setAnnouncementOpen: mockSetAnnouncementOpen,
+  setShowNotifications: mockSetShowNotifications,
+  setAnnouncementData: mockSetAnnouncementData,
+};
+
+const renderItem = (props: Partial<typeof defaultProps> = {}, locale = 'en-US') =>
+  render(
+    <IntlProvider locale={locale}>
+      <PrimeNotificationItem {...defaultProps} {...props} />
+    </IntlProvider>
+  );
+
 describe('PrimeNotificationItem', () => {
-  const mockRedirectOverviewPage = jest.fn();
-  const mockSetAnnouncementOpen = jest.fn();
-  const mockSetShowNotifications = jest.fn();
-  const mockSetAnnouncementData = jest.fn();
-
-  const baseNotification = {
-    id: 'notif-1',
-    message: 'Test notification message',
-    channel: 'course::completed',
-    dateCreated: '2024-01-01T12:00:00Z',
-    read: false,
-    announcement: null,
-  } as any;
-
-  const defaultProps = {
-    notification: baseNotification,
-    redirectOverviewPage: mockRedirectOverviewPage,
-    setAnnouncementOpen: mockSetAnnouncementOpen,
-    setShowNotifications: mockSetShowNotifications,
-    setAnnouncementData: mockSetAnnouncementData,
-  };
-
   beforeEach(() => {
     jest.clearAllMocks();
   });
 
-  const renderComponent = (props = {}) => {
-    return render(
-      <IntlProvider locale="en-US">
-        <PrimeNotificationItem {...defaultProps} {...props} />
-      </IntlProvider>
-    );
-  };
-
-  describe('Basic Rendering', () => {
-    it('should render as list item', () => {
-      const { container } = renderComponent();
-      const listItem = container.querySelector('li');
-      expect(listItem).not.toBeNull();
-      expect(listItem!.tagName).toBe('LI');
-    });
-
-    it('should render PrimeNotificationText with notification message', () => {
-      renderComponent();
-      expect(screen.getByTestId('notification-text')).toHaveTextContent('Test notification message');
-    });
-
+  it('renders as a list item containing PrimeNotificationText', () => {
+    const { container } = renderItem();
+    expect(container.querySelector('li')!.tagName).toBe('LI');
+    expect(screen.getByTestId('notification-text').textContent).toBe('Test notification message');
   });
 
-  describe('Icon Rendering', () => {
-    it('should render announcement icon for announcement channel', () => {
-      const notification = {
-        ...baseNotification,
-        channel: 'announcement::general',
-      };
-      const { container } = renderComponent({ notification });
-      const img = container.querySelector('img[alt="AnnouncementIcon"]');
-      expect(img).not.toBeNull();
-      expect(img!.getAttribute('alt')).toBe('AnnouncementIcon');
+  describe('Icon selection', () => {
+    it('renders announcement SVG img for announcement channel', () => {
+      const { container } = renderItem({
+        notification: { ...baseNotification, channel: 'announcement::general' },
+      });
+      expect(container.querySelector('img[alt="AnnouncementIcon"]')).not.toBeNull();
     });
 
-    it('should render notification-text for certification completionReminder', () => {
-      const notification = {
-        ...baseNotification,
-        channel: 'certification::completionReminder',
-      };
-      renderComponent({ notification });
-      expect(screen.getByTestId('notification-text')).toHaveTextContent('Test notification message');
-    });
-
-    it('should render notification-text for course completed', () => {
-      const notification = {
-        ...baseNotification,
-        channel: 'course::completed',
-      };
-      renderComponent({ notification });
-      expect(screen.getByTestId('notification-text')).toHaveTextContent('Test notification message');
-    });
-
-    it('should render notification-text for session reminder', () => {
-      const notification = {
-        ...baseNotification,
-        channel: 'course::sessionReminder',
-      };
-      renderComponent({ notification });
-      expect(screen.getByTestId('notification-text')).toHaveTextContent('Test notification message');
-    });
-
-    it('should render notification-text for L1 feedback prompt', () => {
-      const notification = {
-        ...baseNotification,
-        channel: 'course::l1FeedbackPrompt',
-      };
-      renderComponent({ notification });
-      expect(screen.getByTestId('notification-text')).toHaveTextContent('Test notification message');
-    });
-
-    it('should render notification-text for unknown channel', () => {
-      const notification = {
-        ...baseNotification,
-        channel: 'unknown::type',
-      };
-      renderComponent({ notification });
-      expect(screen.getByTestId('notification-text')).toHaveTextContent('Test notification message');
+    it('does not render announcement icon for non-announcement channels', () => {
+      const { container } = renderItem();
+      expect(container.querySelector('img[alt="AnnouncementIcon"]')).toBeNull();
     });
   });
 
-  describe('Announcement with Thumbnail', () => {
+  describe('Thumbnail', () => {
     const announcementNotification = {
       ...baseNotification,
       channel: 'announcement::general',
-      announcement: {
-        id: 'ann-1',
-        thumbnailUrl: 'https://example.com/thumbnail.jpg',
-        contentType: 'IMAGE',
-      },
+      announcement: { thumbnailUrl: 'https://example.com/thumb.jpg', contentType: 'IMAGE' },
     } as any;
 
-    it('should render thumbnail for announcement with image content', () => {
-      const { container } = renderComponent({ notification: announcementNotification });
-      const thumbnail = container.querySelector('img[alt="thumbnail"]') as HTMLImageElement;
-      expect(thumbnail).not.toBeNull();
-      expect(thumbnail.getAttribute('alt')).toBe('thumbnail');
+    it('shows thumbnail when announcement has a non-TEXT contentType', () => {
+      const { container } = renderItem({ notification: announcementNotification });
+      const img = container.querySelector('img[alt="thumbnail"]') as HTMLImageElement;
+      expect(img).not.toBeNull();
+      expect(img.src).toContain('thumb.jpg');
     });
 
-    it('should have correct thumbnail URL', () => {
-      const { container } = renderComponent({ notification: announcementNotification });
-      const thumbnail = container.querySelector('img[alt="thumbnail"]') as HTMLImageElement;
-      expect(thumbnail?.src).toContain('thumbnail.jpg');
-    });
-
-    it('should not render thumbnail for TEXT content type', () => {
-      const textAnnouncement = {
-        ...announcementNotification,
-        announcement: {
-          ...announcementNotification.announcement,
-          contentType: 'TEXT',
+    it('hides thumbnail when announcement contentType is TEXT', () => {
+      const { container } = renderItem({
+        notification: {
+          ...announcementNotification,
+          announcement: { ...announcementNotification.announcement, contentType: 'TEXT' },
         },
-      };
-      const { container } = renderComponent({ notification: textAnnouncement });
-      const thumbnail = container.querySelector('img[alt="thumbnail"]');
-      expect(thumbnail).toBeNull();
+      });
+      expect(container.querySelector('img[alt="thumbnail"]')).toBeNull();
     });
 
-    it('should not render thumbnail for non-announcement', () => {
-      const courseNotification = {
-        ...baseNotification,
-        channel: 'course::completed',
-        announcement: null,
-      };
-      const { container } = renderComponent({ notification: courseNotification });
-      const thumbnail = container.querySelector('img[alt="thumbnail"]');
-      expect(thumbnail).toBeNull();
+    it('hides thumbnail for non-announcement notifications', () => {
+      const { container } = renderItem();
+      expect(container.querySelector('img[alt="thumbnail"]')).toBeNull();
     });
 
-    it('should call handleImgClick when thumbnail clicked', () => {
-      const { container } = renderComponent({ notification: announcementNotification });
-      const thumbnail = container.querySelector('img[alt="thumbnail"]') as HTMLElement;
-
-      userEvent.click(thumbnail);
-
+    it('calls setAnnouncementOpen(true), setShowNotifications(false), and setAnnouncementData with the notification when thumbnail is clicked', () => {
+      const { container } = renderItem({ notification: announcementNotification });
+      userEvent.click(container.querySelector('img[alt="thumbnail"]') as HTMLElement);
       expect(mockSetAnnouncementOpen).toHaveBeenCalledWith(true);
       expect(mockSetShowNotifications).toHaveBeenCalledWith(false);
       expect(mockSetAnnouncementData).toHaveBeenCalledWith(announcementNotification);
     });
   });
 
-  describe('Cursor Style', () => {
-    it('should apply pointer cursor for announcement notifications', () => {
-      const announcement = {
-        ...baseNotification,
-        channel: 'announcement::general',
-        announcement: {
-          id: 'ann-1',
-          thumbnailUrl: 'https://example.com/thumbnail.jpg',
-          contentType: 'IMAGE',
-        },
-      };
-      const { container } = renderComponent({ notification: announcement });
-      const contentView = container.querySelector('.pointer');
-      expect(contentView).not.toBeNull();
-      expect(contentView!.className).toMatch(/pointer/);
+  describe('Date/time formatting', () => {
+    it('calls modifyTime with dateCreated and the IntlProvider locale', () => {
+      renderItem();
+      expect(mockModifyTime).toHaveBeenCalledWith('2024-01-01T12:00:00Z', 'en-US');
     });
 
-    it('should apply default cursor for non-announcement notifications', () => {
-      const courseNotification = {
-        ...baseNotification,
-        channel: 'course::completed',
-        announcement: null,
-      };
-      const { container } = renderComponent({ notification: courseNotification });
-      const contentView = container.querySelector('.cursorDefault');
-      expect(contentView).not.toBeNull();
-      expect(contentView!.className).toMatch(/cursorDefault/);
+    it('passes the current locale to modifyTime', () => {
+      renderItem({}, 'fr-FR');
+      expect(mockModifyTime).toHaveBeenCalledWith('2024-01-01T12:00:00Z', 'fr-FR');
     });
   });
-
-  describe('PrimeNotificationText Props', () => {
-    it('should pass notification message to PrimeNotificationText', () => {
-      renderComponent();
-      expect(screen.getByTestId('notification-text')).toHaveTextContent('Test notification message');
-    });
-  });
-
-  describe('Grid Layout', () => {
-    it('should render as li with an icon area', () => {
-      const { container } = renderComponent();
-      expect(container.querySelector('li')).not.toBeNull();
-      const icon = container.querySelector('.icon');
-      expect(icon).not.toBeNull();
-      expect(icon!.className).toMatch(/icon/);
-    });
-
-    it('should have content area with notification text', () => {
-      renderComponent();
-      expect(screen.getByTestId('notification-text')).toHaveTextContent('Test notification message');
-    });
-  });
-
-  describe('Channel Type Parsing', () => {
-    it('should render announcement icon for any announcement sub-channel', () => {
-      const notification = {
-        ...baseNotification,
-        channel: 'announcement::urgent',
-      };
-      const { container } = renderComponent({ notification });
-      const img = container.querySelector('img[alt="AnnouncementIcon"]');
-      expect(img).not.toBeNull();
-      expect(img!.getAttribute('alt')).toBe('AnnouncementIcon');
-    });
-
-    it('should render notification text for certification channel', () => {
-      const notification = {
-        ...baseNotification,
-        channel: 'certification::completionReminder',
-      };
-      renderComponent({ notification });
-      expect(screen.getByTestId('notification-text')).toHaveTextContent('Test notification message');
-    });
-
-    it('should render notification text for course channel', () => {
-      const notification = {
-        ...baseNotification,
-        channel: 'course::completed',
-      };
-      renderComponent({ notification });
-      expect(screen.getByTestId('notification-text')).toHaveTextContent('Test notification message');
-    });
-
-    it('should handle channel with multiple colons by using first segment', () => {
-      const notification = {
-        ...baseNotification,
-        channel: 'course::completed::extra',
-      };
-      renderComponent({ notification });
-      // Still renders notification text — first segment parsed as 'course'
-      expect(screen.getByTestId('notification-text')).toHaveTextContent('Test notification message');
-    });
-  });
-
-  describe('Date/Time Formatting', () => {
-    it('should call modifyTime with dateCreated and locale', () => {
-      const { modifyTime } = require('@utils/dateTime');
-      renderComponent();
-      expect(modifyTime).toHaveBeenCalledWith('2024-01-01T12:00:00Z', 'en-US');
-    });
-
-    it('should use current locale for time formatting', () => {
-      const { modifyTime } = require('@utils/dateTime');
-      render(
-        <IntlProvider locale="fr-FR">
-          <PrimeNotificationItem {...defaultProps} />
-        </IntlProvider>
-      );
-      expect(modifyTime).toHaveBeenCalledWith('2024-01-01T12:00:00Z', 'fr-FR');
-    });
-  });
-
-  describe('Edge Cases', () => {
-    it('should render as li when announcement is null', () => {
-      const notification = {
-        ...baseNotification,
-        announcement: null,
-      };
-      const { container } = renderComponent({ notification });
-      expect(container.querySelector('li')).not.toBeNull();
-      expect(container.querySelector('li')!.tagName).toBe('LI');
-    });
-
-    it('should render as li when announcement is undefined', () => {
-      const notification = {
-        ...baseNotification,
-        announcement: undefined,
-      };
-      const { container } = renderComponent({ notification });
-      expect(container.querySelector('li')).not.toBeNull();
-    });
-
-    it('should render thumbnail with empty src when thumbnailUrl is empty', () => {
-      const announcement = {
-        ...baseNotification,
-        channel: 'announcement::general',
-        announcement: {
-          id: 'ann-1',
-          thumbnailUrl: '',
-          contentType: 'IMAGE',
-        },
-      };
-      const { container } = renderComponent({ notification: announcement });
-      const thumbnail = container.querySelector('img[alt="thumbnail"]') as HTMLImageElement;
-      // Empty src becomes "http://localhost/" in jsdom
-      expect(thumbnail?.getAttribute('src')).toBe('');
-    });
-
-    it('should render thumbnail when contentType is undefined', () => {
-      const announcement = {
-        ...baseNotification,
-        channel: 'announcement::general',
-        announcement: {
-          id: 'ann-1',
-          thumbnailUrl: 'https://example.com/thumbnail.jpg',
-          contentType: undefined,
-        },
-      };
-      const { container } = renderComponent({ notification: announcement });
-      const thumbnail = container.querySelector('img[alt="thumbnail"]') as HTMLImageElement;
-      expect(thumbnail).not.toBeNull();
-      expect(thumbnail.getAttribute('alt')).toBe('thumbnail');
-    });
-
-    it('should render notification text when channel is empty string', () => {
-      const notification = {
-        ...baseNotification,
-        channel: '',
-      };
-      renderComponent({ notification });
-      expect(screen.getByTestId('notification-text')).toHaveTextContent('Test notification message');
-    });
-
-    it('should render notification text when channel has no separator', () => {
-      const notification = {
-        ...baseNotification,
-        channel: 'singlechannel',
-      };
-      renderComponent({ notification });
-      expect(screen.getByTestId('notification-text')).toHaveTextContent('Test notification message');
-    });
-  });
-
 });

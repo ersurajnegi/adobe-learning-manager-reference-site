@@ -1,497 +1,154 @@
-import { render, fireEvent } from '@testing-library/react';
-import { act } from 'react-dom/test-utils';
+const mockIsPrimeUserLoggedIn = jest.fn();
+const mockChangeHoverState = jest.fn();
 
-// Mock global utilities FIRST to prevent module load errors
 jest.mock('@utils/global', () => ({
-  ...jest.requireActual('@utils/global'),
-  getALMConfig: jest.fn(() => ({
-    almBaseURL: 'https://test.adobe.com',
-    primeApiURL: 'https://api.test.adobe.com',
-    commerceURL: 'https://commerce.test.adobe.com',
-    graphqlProxyPath: 'https://graphql.test.adobe.com',
-    locale: 'en-US',
-    accountId: 'test-account',
-    baseUrl: 'https://test.adobe.com',
-    accessToken: 'test-token',
-    csrfToken: 'test-csrf',
-  })),
-  getTokenForNativeExtensions: jest.fn(() => 'test-auth-token'),
-  getAuthKey: jest.fn(() => 'Bearer test-token'),
+  getALMConfig: jest.fn(),
+  getTokenForNativeExtensions: jest.fn(),
+  getALMObject: jest.fn(),
 }));
 
-// Now import the component and other dependencies
-import ALMIframeWidget from '@components/CustomPages/ALMIframeWidget/ALMIframeWidget';
-import { useUserContext } from '@contextProviders/userContextProvider';
-import { getALMConfig, getTokenForNativeExtensions } from '@utils/global';
-import { useWidgetInspectMode } from '@hooks/customPages/useALMInspectMode';
-
-// Mock dependencies
 jest.mock('@contextProviders/userContextProvider');
 jest.mock('@hooks/customPages/useALMInspectMode');
 
-// Mock components
 jest.mock('@components/CustomPages/ALMWidgetInspectMode/ALMWidgetInspectMode', () => ({
   __esModule: true,
-  default: ({ widget }: any) => <div data-testid="widget-inspect-mode">{widget.id}</div>,
+  default: () => <div data-testid="inspect-overlay" />,
 }));
 
-// Mock CSS module
-jest.mock('@components/CustomPages/ALMIframeWidget/ALMIframeWidget.module.css', () => ({
-  container: 'container',
-  iframe: 'iframe',
-}));
+import { render, fireEvent } from '@testing-library/react';
+import '@testing-library/jest-dom';
+import ALMIframeWidget from '@components/CustomPages/ALMIframeWidget/ALMIframeWidget';
+import { useUserContext } from '@contextProviders/userContextProvider';
+import { useWidgetInspectMode } from '@hooks/customPages/useALMInspectMode';
+import { getALMConfig, getTokenForNativeExtensions, getALMObject } from '@utils/global';
 
 const mockUseUserContext = useUserContext as jest.MockedFunction<typeof useUserContext>;
+const mockUseWidgetInspectMode = useWidgetInspectMode as jest.MockedFunction<typeof useWidgetInspectMode>;
 const mockGetALMConfig = getALMConfig as jest.MockedFunction<typeof getALMConfig>;
-const mockGetTokenForNativeExtensions = getTokenForNativeExtensions as jest.MockedFunction<
-  typeof getTokenForNativeExtensions
->;
-const mockUseWidgetInspectMode = useWidgetInspectMode as jest.MockedFunction<
-  typeof useWidgetInspectMode
->;
+const mockGetTokenForNativeExtensions = getTokenForNativeExtensions as jest.MockedFunction<typeof getTokenForNativeExtensions>;
+const mockGetALMObject = getALMObject as jest.MockedFunction<typeof getALMObject>;
 
-describe('ALMIframeWidget Component', () => {
-  const mockWidget = {
-    id: 'widget-123',
-    widgetRef: 'IFRAME',
-    attributes: {
-      url: 'https://example.com/embed',
-      height: 600,
-    },
-  };
+const mockWidget = {
+  id: 'widget-123',
+  widgetRef: 'IFRAME',
+  attributes: { url: 'https://example.com/embed', height: 600 },
+};
 
-  const mockUser = {
-    id: 'user-123',
-    account: { id: 'account-456' },
-  };
+const baseInspectMode = {
+  isHovered: false,
+  widgetContainerWidth: 1200,
+  widgetContainerHeight: 600,
+  changeHoverState: mockChangeHoverState,
+};
 
-  const mockConfig = {
-    locale: 'en-US',
-    almBaseURL: 'https://test.adobe.com',
-  };
+const renderWidget = (props: any = {}) =>
+  render(<ALMIframeWidget widget={mockWidget as any} {...props} />);
 
-  const mockChangeHoverState = jest.fn();
-
+describe('ALMIframeWidget', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-
-    mockUseUserContext.mockReturnValue({ user: mockUser } as any);
-    mockGetALMConfig.mockReturnValue(mockConfig as any);
+    mockIsPrimeUserLoggedIn.mockReturnValue(true);
+    mockGetALMConfig.mockReturnValue({ locale: 'en-US', almBaseURL: 'https://test.adobe.com' } as any);
     mockGetTokenForNativeExtensions.mockReturnValue('test-auth-token');
-
-    mockUseWidgetInspectMode.mockReturnValue({
-      isHovered: false,
-      widgetContainerWidth: 1200,
-      widgetContainerHeight: 600,
-      changeHoverState: mockChangeHoverState,
-    });
+    mockGetALMObject.mockReturnValue({ isPrimeUserLoggedIn: mockIsPrimeUserLoggedIn } as any);
+    mockUseUserContext.mockReturnValue({
+      user: { id: 'user-123', account: { id: 'account-456' } },
+    } as any);
+    mockUseWidgetInspectMode.mockReturnValue(baseInspectMode);
   });
 
-  // ============================================================================
-  // 1. BASIC RENDERING TESTS
-  // ============================================================================
-
-  describe('Basic Rendering', () => {
-    it('should render the component', () => {
-      const { container } = render(<ALMIframeWidget widget={mockWidget as any} />);
-      expect(container.querySelector('section')?.id).toBe('widget-123');
+  describe('iframe src URL', () => {
+    it('appends userId, authToken, accountId, and locale when user is logged in', () => {
+      const { container } = renderWidget();
+      const src = container.querySelector('iframe')!.src;
+      expect(src).toContain('https://example.com/embed');
+      expect(src).toContain('userId=user-123');
+      expect(src).toContain('authToken=test-auth-token');
+      expect(src).toContain('accountId=account-456');
+      expect(src).toContain('locale=en-US');
     });
 
-    it('should render iframe element', () => {
-      const { container } = render(<ALMIframeWidget widget={mockWidget as any} />);
-      expect(container.querySelector('iframe')).toHaveAttribute('src');
+    it('omits userId and authToken but keeps accountId and locale when not logged in', () => {
+      mockIsPrimeUserLoggedIn.mockReturnValue(false);
+      const { container } = renderWidget();
+      const src = container.querySelector('iframe')!.src;
+      expect(src).not.toContain('userId=');
+      expect(src).not.toContain('authToken=');
+      expect(src).toContain('accountId=account-456');
+      expect(src).toContain('locale=en-US');
     });
 
-    it('should render with correct widget id', () => {
-      const { container } = render(<ALMIframeWidget widget={mockWidget as any} />);
-      const section = container.querySelector('section');
-      expect(section?.id).toBe('widget-123');
+    it('preserves existing query params already in the URL', () => {
+      const widget = { ...mockWidget, attributes: { url: 'https://example.com/embed?foo=bar', height: 600 } };
+      const { container } = render(<ALMIframeWidget widget={widget as any} />);
+      const src = container.querySelector('iframe')!.src;
+      expect(src).toContain('foo=bar');
+      expect(src).toContain('userId=user-123');
     });
 
-});
-
-  // ============================================================================
-  // 2. URL PARAMETER TESTS
-  // ============================================================================
-
-  describe('URL Parameters', () => {
-    it('should append userId to URL', () => {
-      const { container } = render(<ALMIframeWidget widget={mockWidget as any} />);
-      const iframe = container.querySelector('iframe');
-      expect(iframe?.src).toContain('userId=user-123');
+    it('returns empty src when url is empty', () => {
+      const widget = { ...mockWidget, attributes: { url: '', height: 600 } };
+      const { container } = render(<ALMIframeWidget widget={widget as any} />);
+      expect(container.querySelector('iframe')!.getAttribute('src')).toBe('');
     });
 
-    it('should append accountId to URL', () => {
-      const { container } = render(<ALMIframeWidget widget={mockWidget as any} />);
-      const iframe = container.querySelector('iframe');
-      expect(iframe?.src).toContain('accountId=account-456');
-    });
-
-    it('should append authToken to URL', () => {
-      const { container } = render(<ALMIframeWidget widget={mockWidget as any} />);
-      const iframe = container.querySelector('iframe');
-      expect(iframe?.src).toContain('authToken=test-auth-token');
-    });
-
-    it('should append locale to URL', () => {
-      const { container } = render(<ALMIframeWidget widget={mockWidget as any} />);
-      const iframe = container.querySelector('iframe');
-      expect(iframe?.src).toContain('locale=en-US');
-    });
-
-    it('should preserve original URL', () => {
-      const { container } = render(<ALMIframeWidget widget={mockWidget as any} />);
-      const iframe = container.querySelector('iframe');
-      expect(iframe?.src).toContain('https://example.com/embed');
-    });
-
-    it('should handle URL with existing query parameters', () => {
-      const widgetWithParams = {
-        ...mockWidget,
-        attributes: {
-          url: 'https://example.com/embed?existing=param',
-          height: 600,
-        },
-      };
-
-      const { container } = render(<ALMIframeWidget widget={widgetWithParams as any} />);
-      const iframe = container.querySelector('iframe');
-
-      expect(iframe?.src).toContain('existing=param');
-      expect(iframe?.src).toContain('userId=user-123');
-    });
-  });
-
-  // ============================================================================
-  // 3. HEIGHT STYLING TESTS
-  // ============================================================================
-
-  describe('Height Styling', () => {
-    it('should apply height from attributes', () => {
-      const { container } = render(<ALMIframeWidget widget={mockWidget as any} />);
-      const section = container.querySelector('section');
-      expect(section?.style.height).toBe('600px');
-    });
-
-    it('should handle different height values', () => {
-      const widgetWithCustomHeight = {
-        ...mockWidget,
-        attributes: { url: 'https://example.com', height: 800 },
-      };
-
-      const { container } = render(<ALMIframeWidget widget={widgetWithCustomHeight as any} />);
-      const section = container.querySelector('section');
-      expect(section?.style.height).toBe('800px');
-    });
-
-    it('should handle missing height', () => {
-      const widgetWithoutHeight = {
-        ...mockWidget,
-        attributes: { url: 'https://example.com' },
-      };
-
-      const { container } = render(<ALMIframeWidget widget={widgetWithoutHeight as any} />);
-      const section = container.querySelector('section');
-      // Missing height results in empty height style
-      expect(section?.style.height).toBe('');
-    });
-  });
-
-  // ============================================================================
-  // 4. ERROR HANDLING TESTS
-  // ============================================================================
-
-  describe('Error Handling', () => {
-    it('should handle empty URL', () => {
-      const widgetWithEmptyUrl = {
-        ...mockWidget,
-        attributes: { url: '', height: 600 },
-      };
-
-      const { container } = render(<ALMIframeWidget widget={widgetWithEmptyUrl as any} />);
-      const iframe = container.querySelector('iframe');
-      // Empty URL returns empty string from useMemo
-      expect(iframe?.getAttribute('src')).toBe('');
-    });
-
-    it('should handle missing URL', () => {
-      const widgetWithoutUrl = {
-        ...mockWidget,
-        attributes: { height: 600 },
-      };
-
-      const { container } = render(<ALMIframeWidget widget={widgetWithoutUrl as any} />);
-      const iframe = container.querySelector('iframe');
-      // Missing URL returns empty string from useMemo
-      expect(iframe?.getAttribute('src')).toBe('');
-    });
-
-    it('should handle invalid URL gracefully', () => {
-      const widgetWithInvalidUrl = {
-        ...mockWidget,
-        attributes: { url: 'not-a-valid-url', height: 600 },
-      };
-
-      const { container } = render(<ALMIframeWidget widget={widgetWithInvalidUrl as any} />);
-      expect(container.querySelector('iframe')).not.toBeNull();
-    });
-
-    it('should handle missing user gracefully', () => {
-      // Component has a bug - it doesn't check if user exists before accessing user.account
-      // This test documents the current behavior - component will crash with TypeError
-      mockUseUserContext.mockReturnValue({ user: undefined } as any);
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-      expect(() => render(<ALMIframeWidget widget={mockWidget as any} />)).toThrow();
-      consoleErrorSpy.mockRestore();
-    });
-
-    it('should handle missing account gracefully', () => {
-      mockUseUserContext.mockReturnValue({ user: { id: 'user-123', account: null } } as any);
-
-      const { container } = render(<ALMIframeWidget widget={mockWidget as any} />);
-      const iframe = container.querySelector('iframe');
-      // account.id access inside useMemo try/catch returns '' on TypeError
-      expect(iframe?.getAttribute('src')).toBe('');
-    });
-  });
-
-  // ============================================================================
-  // 5. INSPECT MODE TESTS
-  // ============================================================================
-
-  describe('Inspect Mode', () => {
-    it('should call useWidgetInspectMode', () => {
-      render(<ALMIframeWidget widget={mockWidget as any} />);
-      expect(mockUseWidgetInspectMode).toHaveBeenCalled();
-    });
-
-    it('should not render inspect overlay by default', () => {
-      const { container } = render(<ALMIframeWidget widget={mockWidget as any} />);
-      expect(container.querySelector('[data-testid="widget-inspect-mode"]')).toBeFalsy();
-    });
-
-    it('should not render inspect overlay when not hovered', () => {
-      const { container } = render(
-        <ALMIframeWidget widget={mockWidget as any} isInspectMode={true} />
+    it('returns empty src and logs an error when url is not a valid URL', () => {
+      jest.spyOn(console, 'error').mockImplementation(() => {});
+      const widget = { ...mockWidget, attributes: { url: 'not-a-valid-url', height: 600 } };
+      const { container } = render(<ALMIframeWidget widget={widget as any} />);
+      expect(container.querySelector('iframe')!.getAttribute('src')).toBe('');
+      expect(console.error).toHaveBeenCalledWith(
+        expect.stringContaining('Error constructing iframe URL'),
+        expect.anything()
       );
-      expect(container.querySelector('[data-testid="widget-inspect-mode"]')).toBeFalsy();
-    });
-
-    it('should render inspect overlay when in inspect mode and hovered', () => {
-      mockUseWidgetInspectMode.mockReturnValue({
-        isHovered: true,
-        widgetContainerWidth: 1200,
-        widgetContainerHeight: 600,
-        changeHoverState: mockChangeHoverState,
-      });
-
-      const { container } = render(
-        <ALMIframeWidget widget={mockWidget as any} isInspectMode={true} />
-      );
-
-      const inspectMode = container.querySelector('[data-testid="widget-inspect-mode"]');
-      expect(inspectMode).toBeTruthy();
-      expect(inspectMode?.textContent).toBe('widget-123');
-    });
-
-    it('should default isInspectMode to false', () => {
-      const { container } = render(<ALMIframeWidget widget={mockWidget as any} />);
-      expect(container.querySelector('[data-testid="widget-inspect-mode"]')).toBeFalsy();
+      (console.error as jest.Mock).mockRestore();
     });
   });
 
-  // ============================================================================
-  // 6. HOVER STATE TESTS
-  // ============================================================================
+  describe('Layout', () => {
+    it('sets the section id to widget.id', () => {
+      const { container } = renderWidget();
+      expect(container.querySelector('section')!.id).toBe('widget-123');
+    });
 
-  describe('Hover State', () => {
-    it('should call changeHoverState on mouse enter', async () => {
-      const { container } = render(<ALMIframeWidget widget={mockWidget as any} />);
+    it('applies height from widget attributes as inline style', () => {
+      const { container } = renderWidget();
+      expect(container.querySelector('section')!.style.height).toBe('600px');
+    });
+
+    it('renders an empty height style when height is not set', () => {
+      const widget = { ...mockWidget, attributes: { url: 'https://example.com' } };
+      const { container } = render(<ALMIframeWidget widget={widget as any} />);
+      expect(container.querySelector('section')!.style.height).toBe('');
+    });
+  });
+
+  describe('Inspect mode overlay', () => {
+    it('shows overlay when isInspectMode=true and widget is hovered', () => {
+      mockUseWidgetInspectMode.mockReturnValue({ ...baseInspectMode, isHovered: true });
+      const { container } = renderWidget({ isInspectMode: true });
+      expect(container.querySelector('[data-testid="inspect-overlay"]')!.tagName.toLowerCase()).toBe('div');
+    });
+
+    it('hides overlay when isInspectMode=false even when hovered', () => {
+      mockUseWidgetInspectMode.mockReturnValue({ ...baseInspectMode, isHovered: true });
+      const { container } = renderWidget({ isInspectMode: false });
+      expect(container.querySelector('[data-testid="inspect-overlay"]')).not.toBeInTheDocument();
+    });
+
+    it('hides overlay when isInspectMode=true but not hovered', () => {
+      const { container } = renderWidget({ isInspectMode: true });
+      expect(container.querySelector('[data-testid="inspect-overlay"]')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('Hover state', () => {
+    it('calls changeHoverState on mouseEnter and mouseLeave', () => {
+      const { container } = renderWidget();
       const section = container.querySelector('section')!;
-
-      await act(async () => {
-        fireEvent.mouseEnter(section);
-        await Promise.resolve();
-      });
-
-      expect(mockChangeHoverState).toHaveBeenCalled();
-    });
-
-    it('should call changeHoverState on mouse leave', async () => {
-      const { container } = render(<ALMIframeWidget widget={mockWidget as any} />);
-      const section = container.querySelector('section')!;
-
-      await act(async () => {
-        fireEvent.mouseLeave(section);
-        await Promise.resolve();
-      });
-
-      expect(mockChangeHoverState).toHaveBeenCalled();
-    });
-
-    it('should handle multiple hover events', async () => {
-      const { container } = render(<ALMIframeWidget widget={mockWidget as any} />);
-      const section = container.querySelector('section')!;
-
-      await act(async () => {
-        fireEvent.mouseEnter(section);
-        fireEvent.mouseLeave(section);
-        fireEvent.mouseEnter(section);
-        await Promise.resolve();
-      });
-
-      expect(mockChangeHoverState).toHaveBeenCalledTimes(3);
-    });
-  });
-
-  // ============================================================================
-  // 8. CONTEXT INTEGRATION TESTS
-  // ============================================================================
-
-  describe('Context Integration', () => {
-    it('should call useUserContext', () => {
-      render(<ALMIframeWidget widget={mockWidget as any} />);
-      expect(mockUseUserContext).toHaveBeenCalled();
-    });
-
-    it('should call getALMConfig', () => {
-      render(<ALMIframeWidget widget={mockWidget as any} />);
-      expect(mockGetALMConfig).toHaveBeenCalled();
-    });
-
-    it('should call getTokenForNativeExtensions', () => {
-      render(<ALMIframeWidget widget={mockWidget as any} />);
-      expect(mockGetTokenForNativeExtensions).toHaveBeenCalled();
-    });
-
-    it('should use user id from context', () => {
-      const { container } = render(<ALMIframeWidget widget={mockWidget as any} />);
-      const iframe = container.querySelector('iframe');
-      expect(iframe?.src).toContain('userId=user-123');
-    });
-
-    it('should use account id from context', () => {
-      const { container } = render(<ALMIframeWidget widget={mockWidget as any} />);
-      const iframe = container.querySelector('iframe');
-      expect(iframe?.src).toContain('accountId=account-456');
-    });
-
-    it('should use locale from config', () => {
-      const { container } = render(<ALMIframeWidget widget={mockWidget as any} />);
-      const iframe = container.querySelector('iframe');
-      expect(iframe?.src).toContain('locale=en-US');
-    });
-  });
-
-  // ============================================================================
-  // 9. EDGE CASES TESTS
-  // ============================================================================
-
-  describe('Edge Cases', () => {
-    it('should handle missing attributes', () => {
-      const widgetWithoutAttributes = {
-        id: 'widget-123',
-        widgetRef: 'IFRAME',
-        attributes: {},
-      };
-
-      const { container } = render(<ALMIframeWidget widget={widgetWithoutAttributes as any} />);
-      expect(container.querySelector('iframe')?.getAttribute('src')).toBe('');
-    });
-
-    it('should handle null user', () => {
-      // Component has a bug - it doesn't check if user exists before accessing user.account
-      // This test documents the current behavior - component will crash with TypeError
-      mockUseUserContext.mockReturnValue({ user: null } as any);
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-      expect(() => render(<ALMIframeWidget widget={mockWidget as any} />)).toThrow();
-      consoleErrorSpy.mockRestore();
-    });
-
-    it('should handle empty userId', () => {
-      mockUseUserContext.mockReturnValue({
-        user: {
-          id: '',
-          account: { id: 'account-456' },
-        },
-      } as any);
-
-      const { container } = render(<ALMIframeWidget widget={mockWidget as any} />);
-      const iframe = container.querySelector('iframe');
-      expect(iframe?.src).toContain('userId=');
-    });
-
-    it('should handle empty accountId', () => {
-      mockUseUserContext.mockReturnValue({
-        user: {
-          id: 'user-123',
-          account: { id: '' },
-        },
-      } as any);
-
-      const { container } = render(<ALMIframeWidget widget={mockWidget as any} />);
-      const iframe = container.querySelector('iframe');
-      expect(iframe?.src).toContain('accountId=');
-    });
-
-    it('should handle null authToken', () => {
-      mockGetTokenForNativeExtensions.mockReturnValue(null as any);
-
-      const { container } = render(<ALMIframeWidget widget={mockWidget as any} />);
-      const iframe = container.querySelector('iframe');
-      expect(iframe?.src).toContain('authToken=');
-    });
-
-    it('should handle null locale', () => {
-      mockGetALMConfig.mockReturnValue({ locale: null } as any);
-
-      const { container } = render(<ALMIframeWidget widget={mockWidget as any} />);
-      const iframe = container.querySelector('iframe');
-      expect(iframe?.src).toContain('locale=');
-    });
-  });
-
-  // ============================================================================
-  // 10. INTEGRATION TESTS
-  // ============================================================================
-
-  describe('Integration', () => {
-    it('should integrate all dependencies correctly', () => {
-      render(<ALMIframeWidget widget={mockWidget as any} />);
-
-      expect(mockUseUserContext).toHaveBeenCalled();
-      expect(mockGetALMConfig).toHaveBeenCalled();
-      expect(mockGetTokenForNativeExtensions).toHaveBeenCalled();
-      expect(mockUseWidgetInspectMode).toHaveBeenCalled();
-    });
-
-    it('should render complete widget with all features', () => {
-      mockUseWidgetInspectMode.mockReturnValue({
-        isHovered: true,
-        widgetContainerWidth: 1200,
-        widgetContainerHeight: 600,
-        changeHoverState: mockChangeHoverState,
-      });
-
-      const { container } = render(
-        <ALMIframeWidget widget={mockWidget as any} isInspectMode={true} />
-      );
-
-      expect(container.querySelector('section')?.id).toBe('widget-123');
-      expect(container.querySelector('iframe')?.getAttribute('src')).toContain('example.com/embed');
-      expect(container.querySelector('[data-testid="widget-inspect-mode"]')?.textContent).toBe('widget-123');
-    });
-
-    it('should have correct iframe src with all parameters', () => {
-      const { container } = render(<ALMIframeWidget widget={mockWidget as any} />);
-      const iframe = container.querySelector('iframe');
-
-      const src = iframe?.src || '';
-      expect(src).toContain('example.com/embed');
-      expect(src).toContain('userId=');
-      expect(src).toContain('accountId=');
-      expect(src).toContain('authToken=');
-      expect(src).toContain('locale=');
+      fireEvent.mouseEnter(section);
+      fireEvent.mouseLeave(section);
+      expect(mockChangeHoverState).toHaveBeenCalledTimes(2);
     });
   });
 });

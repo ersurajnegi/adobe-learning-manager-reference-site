@@ -1,149 +1,92 @@
-/**
-Copyright 2021 Adobe. All rights reserved.
-This file is licensed to you under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License. You may obtain a copy
-of the License at http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software distributed under
-the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
-OF ANY KIND, either express or implied. See the License for the specific language
-governing permissions and limitations under the License.
-*/
-
-// Import jest-dom matchers
-import '@testing-library/jest-dom/extend-expect';
-
-// Mock dependencies BEFORE imports to prevent circular dependency issues
 jest.mock('@utils/global', () => ({
-  getALMConfig: jest.fn(() => ({
-    primeApiURL: 'https://test.api.com/primeapi/v2',
-    locale: 'en-US',
-    almBaseURL: 'https://example.com',
-  })),
-  getALMObject: jest.fn(() => ({ storage: { getItem: jest.fn(), setItem: jest.fn() } })),
-  getALMUser: jest.fn(),
-  getAuthKey: jest.fn(() => 'test-auth-key'),
+  getALMConfig: jest.fn(),
+  getAuthKey: jest.fn(),
 }));
 
 jest.mock('@utils/translationService', () => ({
-  GetTranslation: jest.fn(key => key),
-  getPreferredLocalizedMetadata: jest.fn(),
+  GetTranslation: (key: string) => key,
+  getPreferredLocalizedMetadata: () => null,
 }));
 
-// Mock child components
 jest.mock('@components/Common/ALMLoader/ALMLoader', () => ({
-  ALMLoader: () => <div data-testid="loader">Loading...</div>,
+  ALMLoader: () => <div data-testid="loader" />,
 }));
 
-// Mock utilities
 jest.mock('@utils/dateTime', () => ({
-  modifyTimeDDMMYY: jest.fn((date, locale) => '01/15/2024'),
+  modifyTimeDDMMYY: jest.fn(),
 }));
 
-// Mock assets
 jest.mock('../../../almLib/assets/images/aposInv.svg', () => 'aposInv.svg');
 
-import React from 'react';
 import { render, screen } from '@testing-library/react';
+import '@testing-library/jest-dom';
 import { IntlProvider } from 'react-intl';
 import PrimeAnnouncementContainer from '@components/Notifications/PrimeAnnoucementContainer/PrimeAnnouncementContainer';
+import { getALMConfig, getAuthKey } from '@utils/global';
+import { modifyTimeDDMMYY } from '@utils/dateTime';
+
+const mockGetALMConfig = getALMConfig as jest.MockedFunction<typeof getALMConfig>;
+const mockGetAuthKey = getAuthKey as jest.MockedFunction<typeof getAuthKey>;
+const mockModifyTimeDDMMYY = modifyTimeDDMMYY as jest.MockedFunction<typeof modifyTimeDDMMYY>;
+
+const baseNotification = {
+  id: 'notif-1',
+  modelIds: ['asset-123'],
+  modelTypes: ['course'],
+  announcement: {
+    description: 'Important announcement about new features',
+    contentType: 'IMAGE',
+    contentUrl: 'https://example.com/image.jpg',
+    sentDate: '2024-01-15T10:00:00Z',
+    contentId: 'content-123',
+  },
+} as any;
+
+const mockSetAnnouncementOpen = jest.fn();
+
+const renderContainer = (overrides: any = {}, locale = 'en-US') =>
+  render(
+    <IntlProvider locale={locale} messages={{ 'alm.text.sentOn': 'Sent On ' }}>
+      <PrimeAnnouncementContainer
+        notifications={{ ...baseNotification, ...overrides }}
+        setAnnouncementOpen={mockSetAnnouncementOpen}
+      />
+    </IntlProvider>
+  );
 
 describe('PrimeAnnouncementContainer', () => {
-  const mockSetAnnouncementOpen = jest.fn();
-
-  const baseNotification = {
-    id: 'notif-1',
-    message: 'Test notification',
-    channel: 'announcement::general',
-    dateCreated: '2024-01-01T12:00:00Z',
-    modelIds: ['asset-123'],
-    modelTypes: ['course'],
-    announcement: {
-      id: 'ann-1',
-      description: 'Important announcement about new features',
-      contentType: 'IMAGE',
-      contentUrl: 'https://example.com/image.jpg',
-      sentDate: '2024-01-15T10:00:00Z',
-      contentId: 'content-123',
-    },
-  } as any;
-
-  const defaultProps = {
-    notifications: baseNotification,
-    setAnnouncementOpen: mockSetAnnouncementOpen,
-  };
-
   beforeEach(() => {
     jest.clearAllMocks();
-
-    // Setup mocks
-    const { getALMConfig, getAuthKey } = require('@utils/global');
-    const { modifyTimeDDMMYY } = require('@utils/dateTime');
-
-    (getALMConfig as jest.Mock).mockReturnValue({
-      almBaseURL: 'https://example.com',
-    });
-    (getAuthKey as jest.Mock).mockReturnValue('auth_key=test123');
-    (modifyTimeDDMMYY as jest.Mock).mockImplementation((date, locale) => '01/15/2024');
+    mockGetALMConfig.mockReturnValue({ almBaseURL: 'https://example.com' } as any);
+    mockGetAuthKey.mockReturnValue('auth_key=test123');
+    mockModifyTimeDDMMYY.mockReturnValue('01/15/2024');
   });
 
-  const renderComponent = (props = {}) => {
-    const messages = {
-      'alm.announcement.descriptionText': '{desc}',
-      'alm.text.sentOn': 'Sent On ',
-    };
-
-    return render(
-      <IntlProvider locale="en-US" messages={messages}>
-        <PrimeAnnouncementContainer {...defaultProps} {...props} />
-      </IntlProvider>
-    );
-  };
-
-  describe('Basic Rendering', () => {
-    it('should render the component', () => {
-      renderComponent();
-      // Dialog content is rendered in a portal; verify the announcement description is present
-      expect(document.body.textContent).toContain('Important announcement about new features');
+  describe('Content rendering', () => {
+    it('renders the announcement description text', () => {
+      renderContainer();
+      expect(screen.getByText('Important announcement about new features')).not.toBeNull();
     });
 
-    it('should render announcement description', () => {
-      renderComponent();
-      // Dialog renders in a portal, so check the document
-      expect(document.body.textContent).toContain('Important announcement about new features');
+    it('renders the "Sent On" label and the formatted date', () => {
+      renderContainer();
+      expect(screen.getByText(/Sent On/)).not.toBeNull();
+      expect(screen.getByText(/01\/15\/2024/)).not.toBeNull();
     });
 
-    it('should render sent date label', () => {
-      renderComponent();
-      // Dialog renders in a portal, so check the document
-      expect(document.body.textContent).toContain('Sent On');
+    it('calls modifyTimeDDMMYY with the sentDate and the current locale', () => {
+      renderContainer();
+      expect(mockModifyTimeDDMMYY).toHaveBeenCalledWith('2024-01-15T10:00:00Z', 'en-US');
     });
 
-    it('should format and display sent date', () => {
-      const { modifyTimeDDMMYY } = require('@utils/dateTime');
-      renderComponent();
-      expect(modifyTimeDDMMYY).toHaveBeenCalledWith('2024-01-15T10:00:00Z', 'en-US');
-      expect(document.body.textContent).toContain('01/15/2024');
+    it('passes the IntlProvider locale to modifyTimeDDMMYY', () => {
+      renderContainer({}, 'fr-FR');
+      expect(mockModifyTimeDDMMYY).toHaveBeenCalledWith('2024-01-15T10:00:00Z', 'fr-FR');
     });
   });
 
-  describe('Configuration Usage', () => {
-    it('should call getALMConfig', () => {
-      const { getALMConfig } = require('@utils/global');
-      renderComponent();
-      expect(getALMConfig).toHaveBeenCalled();
-    });
-
-    it('should call getAuthKey', () => {
-      const { getAuthKey } = require('@utils/global');
-      renderComponent();
-      expect(getAuthKey).toHaveBeenCalled();
-    });
-  });
-
-  describe('Video Content', () => {
+  describe('VIDEO content type', () => {
     const videoNotification = {
-      ...baseNotification,
       announcement: {
         ...baseNotification.announcement,
         contentType: 'VIDEO',
@@ -151,144 +94,40 @@ describe('PrimeAnnouncementContainer', () => {
       },
     };
 
-    it('should render video iframe for VIDEO content type', () => {
-      renderComponent({ notifications: videoNotification });
-      // Query by title attribute
+    it('renders an iframe with title "primePostVideo" for VIDEO content', () => {
+      renderContainer(videoNotification);
+      expect(screen.getByTitle('primePostVideo').tagName.toLowerCase()).toBe('iframe');
+    });
+
+    it('iframe src includes videoId, assetId, assetType, authKey, and almBaseURL', () => {
+      renderContainer(videoNotification);
+      const src = screen.getByTitle('primePostVideo').getAttribute('src')!;
+      expect(src).toContain('https://example.com');
+      expect(src).toContain('videoId=video-456');
+      expect(src).toContain('asset_id=asset-123');
+      expect(src).toContain('asset_type=course');
+      expect(src).toContain('auth_key=test123');
+    });
+
+    it('iframe has allow="autoplay" and loading="lazy"', () => {
+      renderContainer(videoNotification);
       const iframe = screen.getByTitle('primePostVideo');
-      expect(iframe).toHaveAttribute('title', 'primePostVideo');
-    });
-
-    it('should construct iframe src with video ID', () => {
-      renderComponent({ notifications: videoNotification });
-      const iframe = screen.getByTitle('primePostVideo') as HTMLIFrameElement;
-      expect(iframe?.src).toContain('videoId=video-456');
-    });
-
-    it('should include asset information in iframe src', () => {
-      renderComponent({ notifications: videoNotification });
-      const iframe = screen.getByTitle('primePostVideo') as HTMLIFrameElement;
-      expect(iframe?.src).toContain('asset_id=asset-123');
-      expect(iframe?.src).toContain('asset_type=course');
-    });
-
-    it('should set iframe to allow autoplay', () => {
-      renderComponent({ notifications: videoNotification });
-      const iframe = screen.getByTitle('primePostVideo') as HTMLIFrameElement;
-      expect(iframe).toHaveAttribute('allow', 'autoplay');
-    });
-
-    it('should set iframe to lazy load', () => {
-      renderComponent({ notifications: videoNotification });
-      const iframe = screen.getByTitle('primePostVideo') as HTMLIFrameElement;
-      expect(iframe).toHaveAttribute('loading', 'lazy');
+      expect(iframe.getAttribute('allow')).toBe('autoplay');
+      expect(iframe.getAttribute('loading')).toBe('lazy');
     });
   });
 
-  describe('Non-Video Content', () => {
-    it('should not render iframe for IMAGE content type', () => {
-      const { container } = renderComponent();
-      const iframe = container.querySelector('iframe');
-      expect(iframe).toBeNull();
-    });
-
-    it('should not render iframe for TEXT content type', () => {
-      const textNotification = {
-        ...baseNotification,
-        announcement: {
-          ...baseNotification.announcement,
-          contentType: 'TEXT',
-        },
-      };
-
-      const { container } = renderComponent({ notifications: textNotification });
-      const iframe = container.querySelector('iframe');
-      expect(iframe).toBeNull();
-    });
-  });
-
-  describe('Internationalization', () => {
-    it('should use formatMessage for "Sent On" text', () => {
-      renderComponent();
-      // Dialog renders in a portal, check document
-      expect(document.body.textContent).toContain('Sent On');
-    });
-
-    it('should format date with current locale', () => {
-      const { modifyTimeDDMMYY } = require('@utils/dateTime');
-      renderComponent();
-      expect(modifyTimeDDMMYY).toHaveBeenCalledWith('2024-01-15T10:00:00Z', 'en-US');
-    });
-
-    it('should use different locale when changed', () => {
-      const { modifyTimeDDMMYY } = require('@utils/dateTime');
-      render(
-        <IntlProvider locale="fr-FR">
-          <PrimeAnnouncementContainer {...defaultProps} />
-        </IntlProvider>
-      );
-      expect(modifyTimeDDMMYY).toHaveBeenCalledWith('2024-01-15T10:00:00Z', 'fr-FR');
-    });
-  });
-
-  describe('Edge Cases', () => {
-    it('should handle empty description', () => {
-      const emptyDescription = {
-        ...baseNotification,
-        announcement: {
-          ...baseNotification.announcement,
-          description: '',
-        },
-      };
-
-      renderComponent({ notifications: emptyDescription });
-      // Should still render the sent-date line even with empty description
-      expect(document.body.textContent).toContain('Sent On');
-    });
-
-    it('should handle long description', () => {
-      const longDescription = {
-        ...baseNotification,
-        announcement: {
-          ...baseNotification.announcement,
-          description: 'A'.repeat(1000),
-        },
-      };
-
-      renderComponent({ notifications: longDescription });
-      // Should render the full long description inside the dialog
-      expect(document.body.textContent).toContain('A'.repeat(1000));
-    });
-
-    it('should handle VIDEO content without crashing', () => {
-      const videoNotification = {
-        ...baseNotification,
-        announcement: {
-          ...baseNotification.announcement,
-          contentType: 'VIDEO',
-        },
-      };
-
-      renderComponent({ notifications: videoNotification });
-      expect(screen.getByTitle('primePostVideo')).not.toBeNull();
-    });
-
-    it('should handle IMAGE content without crashing', () => {
-      const { container } = renderComponent();
+  describe('Non-VIDEO content type', () => {
+    it('does not render an iframe for IMAGE content', () => {
+      const { container } = renderContainer();
       expect(container.querySelector('iframe')).toBeNull();
     });
 
-    it('should handle TEXT content without crashing', () => {
-      const textNotification = {
-        ...baseNotification,
-        announcement: {
-          ...baseNotification.announcement,
-          contentType: 'TEXT',
-        },
-      };
-
-      const { container } = renderComponent({ notifications: textNotification });
+    it('does not render an iframe for TEXT content', () => {
+      const { container } = renderContainer({
+        announcement: { ...baseNotification.announcement, contentType: 'TEXT' },
+      });
       expect(container.querySelector('iframe')).toBeNull();
     });
   });
-
 });

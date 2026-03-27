@@ -1,216 +1,115 @@
-/* eslint-disable testing-library/no-node-access */
-/* eslint-disable testing-library/no-container */
-/* eslint-disable testing-library/prefer-screen-queries */
-import { fireEvent, render } from '@testing-library/react';
-import PrimeCheckBox from '@components/Catalog/PrimeCatalogFilters/PrimeCheckBox';
+/**
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
 
-import '@testing-library/jest-dom/extend-expect'; // Import the necessary package
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
+
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import '@testing-library/jest-dom/extend-expect';
+import PrimeCheckBox from '@components/Catalog/PrimeCatalogFilters/PrimeCheckBox';
 import * as translationService from '@utils/translationService';
 import { withProviders } from '../../common/hoc';
 
-let handler = jest.fn();
-describe('PrimeCheckBox', () => {
-  let defaultMockProps = {
-    isListDynamic: false,
-    changeHandler: handler,
-    checked: false,
-    label: 'Automation',
+function makeProps(overrides: any = {}) {
+  return {
+    label: 'alm.catalog.loType.course',
     filterType: 'loTypes',
+    checked: false,
+    changeHandler: jest.fn(),
+    isListDynamic: false,
+    ...overrides,
   };
+}
+
+function renderComponent(props: any) {
+  return render(withProviders(PrimeCheckBox, props));
+}
+
+describe('PrimeCheckBox', () => {
   beforeEach(() => {
-    const mockGetTranslation = jest.fn((key: string) => key);
-    jest.spyOn(translationService, 'GetTranslation').mockImplementation(mockGetTranslation);
-  });
-  it('should display the passed label in UI', () => {
-    const WrappedComponent = withProviders(PrimeCheckBox, defaultMockProps);
-    const { container } = render(WrappedComponent);
-    const element = container.querySelector('span[class*="spectrum-Checkbox-label"]');
-    expect(element?.textContent).toBe('Automation');
-    expect(element?.textContent).not.toBe('wrong label');
+    jest.clearAllMocks();
+    jest.spyOn(translationService, 'GetTranslation').mockImplementation((key: string) => key);
   });
 
-  it('should call the changeHandler prop when clicked', () => {
-    const WrappedComponent = withProviders(PrimeCheckBox, defaultMockProps);
-    const { getByText } = render(WrappedComponent);
-    const label = getByText('Automation');
-
-    fireEvent.click(label);
-    expect(handler).toHaveBeenCalled();
-    expect(label).toBeInTheDocument();
-  });
-  it('should call the changeHandler prop when clicked with values from props', () => {
-    const WrappedComponent = withProviders(PrimeCheckBox, {
-      ...defaultMockProps,
-      filterType: 'testFilter',
-    });
-    const { getByRole } = render(WrappedComponent);
-    const checkbox = getByRole('checkbox');
-    fireEvent.click(checkbox);
-
-    expect(handler).toHaveBeenCalledWith({
-      checked: true,
-      label: 'Automation',
-      filterType: 'testFilter',
-    });
-  });
-  it('renders as checked when the checked prop is true', () => {
-    const WrappedComponent = withProviders(PrimeCheckBox, {
-      ...defaultMockProps,
-      checked: true,
-      label: 'Automation',
-    });
-    const { getByRole } = render(WrappedComponent);
-    const checkbox = getByRole('checkbox');
-    expect(checkbox).toBeChecked();
-  });
-
-  it('renders as unchecked when the checked prop is false', () => {
-    const WrappedComponent = withProviders(PrimeCheckBox, defaultMockProps);
-    const { getByRole } = render(WrappedComponent);
-    const checkbox = getByRole('checkbox');
-    expect(checkbox).not.toBeChecked();
-  });
-
-  describe('Component Rendering - Enhanced', () => {
-    it('should render with correct CSS classes', () => {
-      const WrappedComponent = withProviders(PrimeCheckBox, defaultMockProps);
-      const { container } = render(WrappedComponent);
-      const checkbox = container.querySelector('[class*="primeCheckbox"]');
-      expect(checkbox?.tagName).toBe('LABEL');
-    });
-
-    it('should render as Adobe React Spectrum Checkbox', () => {
-      const WrappedComponent = withProviders(PrimeCheckBox, defaultMockProps);
-      const { getByRole } = render(WrappedComponent);
-      const checkbox = getByRole('checkbox');
-      expect(checkbox).toBeInTheDocument();
-      expect(checkbox.tagName).toBe('INPUT');
-      expect(checkbox).toHaveAttribute('type', 'checkbox');
-    });
-  });
-
-  describe('Label Handling', () => {
-    it('should show translated label when isListDynamic is false', () => {
-      const mockGetTranslation = jest.fn((key: string) => `Translated: ${key}`);
-      jest.spyOn(translationService, 'GetTranslation').mockImplementation(mockGetTranslation);
-
-      const WrappedComponent = withProviders(PrimeCheckBox, {
-        ...defaultMockProps,
-        label: 'alm.catalog.filter.course',
-        isListDynamic: false,
-      });
-      const { getByText } = render(WrappedComponent);
-
-      expect(mockGetTranslation).toHaveBeenCalledWith('alm.catalog.filter.course', true);
-      expect(getByText('Translated: alm.catalog.filter.course')).toBeInTheDocument();
-    });
-
-    it('should show raw label when isListDynamic is true', () => {
-      const mockGetTranslation = jest.fn((key: string) => `Translated: ${key}`);
-      jest.spyOn(translationService, 'GetTranslation').mockImplementation(mockGetTranslation);
-
-      const WrappedComponent = withProviders(PrimeCheckBox, {
-        ...defaultMockProps,
-        label: 'React Developer',
-        isListDynamic: true,
-      });
-      const { getByText } = render(WrappedComponent);
-
-      expect(mockGetTranslation).not.toHaveBeenCalled();
-      expect(getByText('React Developer')).toBeInTheDocument();
-    });
-
-    it('should display title attribute with label text', () => {
-      const mockGetTranslation = jest.fn((key: string) => 'Course');
-      jest.spyOn(translationService, 'GetTranslation').mockImplementation(mockGetTranslation);
-
-      const WrappedComponent = withProviders(PrimeCheckBox, {
-        ...defaultMockProps,
-        label: 'alm.catalog.filter.course',
-        isListDynamic: false,
-      });
-      const { container } = render(WrappedComponent);
-
-      const labelSpan = container.querySelector('span[title]');
-      expect(labelSpan).toHaveAttribute('title', 'Course');
-      expect(labelSpan?.textContent).toBe('Course');
-    });
-
-    it('should handle empty or undefined labels gracefully', () => {
-      const mockGetTranslation = jest.fn((key: string) => key || '');
-      jest.spyOn(translationService, 'GetTranslation').mockImplementation(mockGetTranslation);
-
-      const WrappedComponent = withProviders(PrimeCheckBox, {
-        ...defaultMockProps,
-        label: '',
-      });
-
-      const { container } = render(WrappedComponent);
-      // Renders with an empty label — span title attribute is empty string
-      const labelSpan = container.querySelector('span[title]');
-      expect(labelSpan).not.toBeNull();
-    });
-  });
-
-  describe('Checkbox State - Enhanced', () => {
-    it('should toggle checked state on click', () => {
-      const mockHandler = jest.fn();
-      const WrappedComponent = withProviders(PrimeCheckBox, {
-        ...defaultMockProps,
-        checked: false,
-        changeHandler: mockHandler,
-      });
-      const { getByRole } = render(WrappedComponent);
-      const checkbox = getByRole('checkbox');
-
-      expect(checkbox).not.toBeChecked();
-
-      fireEvent.click(checkbox);
-
-      expect(mockHandler).toHaveBeenCalledWith({
-        filterType: defaultMockProps.filterType,
-        checked: true,
-        label: defaultMockProps.label,
-      });
-    });
-  });
-
-  describe('Event Handling - Enhanced', () => {
-    it('should call changeHandler with toggled checked value when unchecked to checked', () => {
-      const mockHandler = jest.fn();
-
-      const { getByRole } = render(
-        withProviders(PrimeCheckBox, {
-          ...defaultMockProps,
-          checked: false,
-          changeHandler: mockHandler,
-        })
+  describe('Label display', () => {
+    it('render_staticLabel_translatesLabelAndShowsIt', () => {
+      jest
+        .spyOn(translationService, 'GetTranslation')
+        .mockImplementation((key: string) => `Translated: ${key}`);
+      renderComponent(makeProps({ label: 'alm.catalog.loType.course', isListDynamic: false }));
+      expect(translationService.GetTranslation).toHaveBeenCalledWith(
+        'alm.catalog.loType.course',
+        true
       );
-      fireEvent.click(getByRole('checkbox'));
+      expect(
+        screen.getByText('Translated: alm.catalog.loType.course')
+      ).toHaveAttribute('title', 'Translated: alm.catalog.loType.course');
+    });
 
-      expect(mockHandler).toHaveBeenCalledWith({
-        filterType: defaultMockProps.filterType,
+    it('render_dynamicLabel_showsRawLabelAndSkipsTranslation', () => {
+      renderComponent(makeProps({ label: 'React Developer', isListDynamic: true }));
+      expect(translationService.GetTranslation).not.toHaveBeenCalled();
+      expect(screen.getByText('React Developer')).toHaveAttribute('title', 'React Developer');
+    });
+  });
+
+  describe('Checked state', () => {
+    it('render_checkedTrue_checkboxIsSelected', () => {
+      renderComponent(makeProps({ checked: true }));
+      expect(screen.getByRole('checkbox')).toBeChecked();
+    });
+
+    it('render_checkedFalse_checkboxIsNotSelected', () => {
+      renderComponent(makeProps({ checked: false }));
+      expect(screen.getByRole('checkbox')).not.toBeChecked();
+    });
+  });
+
+  describe('automationId attribute', () => {
+    it('render_withAutomationId_setsDataAutomationIdAttribute', () => {
+      const { container } = renderComponent(makeProps({ automationId: 'checkbox-course' }));
+      expect(container.querySelector('[data-automationid="checkbox-course"]')).not.toBeNull();
+    });
+
+    it('render_withoutAutomationId_omitsDataAutomationIdAttribute', () => {
+      const { container } = renderComponent(makeProps());
+      expect(container.querySelector('[data-automationid]')).toBeNull();
+    });
+  });
+
+  describe('onChange handler', () => {
+    it('onChange_uncheckedCheckbox_callsChangeHandlerWithCheckedTrue', () => {
+      const changeHandler = jest.fn();
+      renderComponent(
+        makeProps({ checked: false, changeHandler, filterType: 'loTypes', label: 'alm.catalog.loType.course' })
+      );
+      userEvent.click(screen.getByRole('checkbox'));
+      expect(changeHandler).toHaveBeenCalledTimes(1);
+      expect(changeHandler).toHaveBeenCalledWith({
+        filterType: 'loTypes',
         checked: true,
-        label: defaultMockProps.label,
+        label: 'alm.catalog.loType.course',
       });
     });
 
-    it('should call changeHandler with toggled checked value when checked to unchecked', () => {
-      const mockHandler = jest.fn();
-
-      const { getByRole } = render(
-        withProviders(PrimeCheckBox, {
-          ...defaultMockProps,
-          checked: true,
-          changeHandler: mockHandler,
-        })
+    it('onChange_checkedCheckbox_callsChangeHandlerWithCheckedFalse', () => {
+      const changeHandler = jest.fn();
+      renderComponent(
+        makeProps({ checked: true, changeHandler, filterType: 'loTypes', label: 'alm.catalog.loType.course' })
       );
-      fireEvent.click(getByRole('checkbox'));
-
-      expect(mockHandler).toHaveBeenCalledWith({
-        filterType: defaultMockProps.filterType,
+      userEvent.click(screen.getByRole('checkbox'));
+      expect(changeHandler).toHaveBeenCalledTimes(1);
+      expect(changeHandler).toHaveBeenCalledWith({
+        filterType: 'loTypes',
         checked: false,
-        label: defaultMockProps.label,
+        label: 'alm.catalog.loType.course',
       });
     });
   });

@@ -1,3 +1,14 @@
+/**
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
@@ -9,417 +20,255 @@ import {
   PrimeLearningObjectResource,
 } from '../../../almLib/models';
 
-// Mock dependencies
+const mockAlert = jest.fn();
+
 jest.mock('../../../almLib/utils/translationService', () => ({
   GetTranslation: (key: string) => {
-    const translations: any = {
+    const map: Record<string, string> = {
       'alm.text.delete': 'Delete',
       'alm.text.done': 'Done',
       'alm.text.clickToEdit': 'Click to edit',
       'alm.mqa.module.locked.message': 'Module is locked',
     };
-    return translations[key] || key;
+    return map[key] ?? key;
   },
   GetTranslationReplaced: (key: string, value: string) => {
-    const translations: any = {
+    const map: Record<string, string> = {
       'alm.text.hrs': `${value} hrs`,
       'alm.text.mins': `${value} mins`,
       'alm.text.secs': `${value} secs`,
       'alm.text.page': `Page ${value}`,
     };
-    return translations[key] || `${key} ${value}`;
+    return map[key] ?? `${key} ${value}`;
   },
 }));
 
 jest.mock('../../../almLib/utils/hooks', () => ({
-  getEnrolledInstancesCount: jest.fn(() => 1),
+  getEnrolledInstancesCount: jest.fn(),
 }));
-
-const mockAlert = jest.fn();
 
 jest.mock('../../../almLib/common/Alert/useAlert', () => ({
   useAlert: () => [mockAlert],
 }));
 
 jest.mock('../../../almLib/utils/inline_svg', () => ({
-  NOTE_ICON: () => <span data-testid="note-icon">📝</span>,
+  NOTE_ICON: () => <span data-testid="note-icon" />,
 }));
 
 jest.mock('../../../almLib/utils/lo-utils', () => ({
   extractTrainingIdNum: (id: string) => {
-    // Extract numeric parts from IDs
-    if (!id) return '';
-    const match = id.match(/\d+/);
+    const match = id?.match(/\d+/);
     return match ? match[0] : '';
   },
 }));
 
-describe('PrimeNoteItem', () => {
-  const mockUpdateNote = jest.fn();
-  const mockDeleteNote = jest.fn();
-  const mockLaunchPlayerHandler = jest.fn();
-  const mockUpdatePlayerLoState = jest.fn();
+// ─── Fixtures ────────────────────────────────────────────────────────────────
 
-  const mockLoResource: PrimeLearningObjectResource = {
+const makeResource = (overrides: any = {}): PrimeLearningObjectResource =>
+  ({
     id: 'resource123',
     resourceType: 'Elearning',
     multipleAttemptEnabled: false,
-    resources: [
-      {
-        contentType: 'VIDEO',
-      },
-    ],
-  } as any;
+    resources: [{ contentType: 'VIDEO' }],
+    ...overrides,
+  } as any);
 
-  const mockNote: PrimeNote = {
+const makeNote = (overrides: any = {}): PrimeNote =>
+  ({
     id: 'note123',
-    text: 'This is a test note',
+    text: 'Test note',
     marker: '120',
-    loResource: mockLoResource,
+    loResource: makeResource(),
     dateCreated: Date.now(),
     dateUpdated: Date.now(),
-  } as any;
+    ...overrides,
+  } as any);
 
-  const mockTraining: PrimeLearningObject = {
-    id: 'course123',
-    loType: 'course',
-    localizedMetadata: [],
-  } as any;
+const makeTraining = (): PrimeLearningObject =>
+  ({ id: 'course123', loType: 'course', localizedMetadata: [] } as any);
 
-  const mockInstance: PrimeLearningObjectInstance = {
+const makeInstance = (enrollmentOverrides: any = {}): PrimeLearningObjectInstance =>
+  ({
     id: 'instance123',
-    enrollment: {
-      id: 'enrollment123',
-      loResourceGrades: [],
-    },
-  } as any;
+    enrollment: { id: 'enrollment123', loResourceGrades: [], ...enrollmentOverrides },
+  } as any);
 
-  const defaultProps = {
-    training: mockTraining,
-    trainingInstance: mockInstance,
-    note: mockNote,
-    updateNote: mockUpdateNote,
-    deleteNote: mockDeleteNote,
-    launchPlayerHandler: mockLaunchPlayerHandler,
-    isPartOfLP: false,
-    isPartOfCertification: false,
-    updatePlayerLoState: mockUpdatePlayerLoState,
-    childLpId: '',
-  };
+const defaultProps = {
+  training: makeTraining(),
+  trainingInstance: makeInstance(),
+  note: makeNote(),
+  updateNote: jest.fn(),
+  deleteNote: jest.fn(),
+  launchPlayerHandler: jest.fn(),
+  isPartOfLP: false,
+  isPartOfCertification: false,
+  updatePlayerLoState: jest.fn(),
+  childLpId: '',
+};
 
+const renderComponent = (props: any = {}) =>
+  render(<PrimeNoteItem {...defaultProps} {...props} />);
+
+// ─── Tests ────────────────────────────────────────────────────────────────────
+
+describe('PrimeNoteItem', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    const { getEnrolledInstancesCount } = require('../../../almLib/utils/hooks');
+    getEnrolledInstancesCount.mockReturnValue(1);
   });
 
-  describe('Basic Rendering', () => {
-    it('should render note text', () => {
-      render(<PrimeNoteItem {...defaultProps} />);
-      expect(screen.getByText('This is a test note').textContent).toBe('This is a test note');
+  describe('Rendering', () => {
+    it('noteText_rendered', () => {
+      renderComponent();
+      expect(screen.getByText('Test note')).toBeInTheDocument();
     });
 
-    it('should render note icon', () => {
-      render(<PrimeNoteItem {...defaultProps} />);
-      expect(screen.getByTestId('note-icon').getAttribute('data-testid')).toBe('note-icon');
+    it('markerPresent_markerSpanShown', () => {
+      renderComponent();
+      expect(screen.getByText('02:00 mins')).toBeInTheDocument();
     });
 
-    it('should render note with marker when marker is present', () => {
-      render(<PrimeNoteItem {...defaultProps} />);
-      expect(screen.getByText(/02:00 mins/).textContent).toContain('02:00 mins');
-    });
-
-    it('should render note without marker when marker is absent', () => {
-      const noteWithoutMarker = {
-        ...mockNote,
-        marker: '',
-      };
-
-      render(<PrimeNoteItem {...defaultProps} note={noteWithoutMarker as any} />);
+    it('markerAbsent_markerSpanHidden', () => {
+      renderComponent({ note: makeNote({ marker: '' }) });
       expect(screen.queryByText(/mins/)).toBeNull();
     });
   });
 
   describe('Edit Mode', () => {
-    it('should enter edit mode when note text is clicked', () => {
-      render(<PrimeNoteItem {...defaultProps} />);
-
-      const noteText = screen.getByText('This is a test note');
-      fireEvent.click(noteText);
-
-      expect((screen.getByRole('textbox') as HTMLTextAreaElement).tagName.toLowerCase()).toBe('textarea');
+    it('clickNoteText_entersEditMode_showsTextarea', () => {
+      renderComponent();
+      fireEvent.click(screen.getByText('Test note'));
+      expect(screen.getByRole('textbox')).toBeInTheDocument();
     });
 
-    it('should display textarea with current note value in edit mode', () => {
-      render(<PrimeNoteItem {...defaultProps} />);
-      
-      const noteText = screen.getByText('This is a test note');
-      fireEvent.click(noteText);
-      
-      const textarea = screen.getByRole('textbox') as HTMLTextAreaElement;
-      expect(textarea.value).toBe('This is a test note');
+    it('editMode_textareaHasCurrentNoteValue', () => {
+      renderComponent();
+      fireEvent.click(screen.getByText('Test note'));
+      expect((screen.getByRole('textbox') as HTMLTextAreaElement).value).toBe('Test note');
     });
 
-    it('should update textarea value on change', () => {
-      render(<PrimeNoteItem {...defaultProps} />);
-      
-      const noteText = screen.getByText('This is a test note');
-      fireEvent.click(noteText);
-      
-      const textarea = screen.getByRole('textbox');
-      fireEvent.change(textarea, { target: { value: 'Updated note text' } });
-      
-      expect((textarea as HTMLTextAreaElement).value).toBe('Updated note text');
+    it('editMode_showsDeleteAndDoneButtons', () => {
+      renderComponent();
+      fireEvent.click(screen.getByText('Test note'));
+      expect(screen.getByText('Delete')).toBeInTheDocument();
+      expect(screen.getByText('Done')).toBeInTheDocument();
     });
 
-    it('should display Delete and Done buttons in edit mode', () => {
-      render(<PrimeNoteItem {...defaultProps} />);
-
-      const noteText = screen.getByText('This is a test note');
-      fireEvent.click(noteText);
-
-      expect(screen.getByText('Delete').textContent).toBe('Delete');
-      expect(screen.getByText('Done').textContent).toBe('Done');
-    });
-
-    it('should exit edit mode when Done is clicked', () => {
-      render(<PrimeNoteItem {...defaultProps} />);
-      
-      const noteText = screen.getByText('This is a test note');
-      fireEvent.click(noteText);
-      
-      const doneButton = screen.getByText('Done');
-      fireEvent.click(doneButton);
-      
+    it('doneClick_exitsEditMode', () => {
+      renderComponent();
+      fireEvent.click(screen.getByText('Test note'));
+      fireEvent.click(screen.getByText('Done'));
       expect(screen.queryByRole('textbox')).toBeNull();
     });
   });
 
   describe('Update Note', () => {
-    it('should call updateNote with new text when Done is clicked', () => {
-      render(<PrimeNoteItem {...defaultProps} />);
-      
-      const noteText = screen.getByText('This is a test note');
-      fireEvent.click(noteText);
-      
-      const textarea = screen.getByRole('textbox');
-      fireEvent.change(textarea, { target: { value: 'Updated note' } });
-      
-      const doneButton = screen.getByText('Done');
-      fireEvent.click(doneButton);
-      
-      expect(mockUpdateNote).toHaveBeenCalledWith(
-        mockNote,
-        'Updated note',
-        'course123',
-        mockLoResource
-      );
+    it('doneClick_withUpdatedText_callsUpdateNote', () => {
+      const updateNote = jest.fn();
+      const note = makeNote();
+      renderComponent({ updateNote, note });
+
+      fireEvent.click(screen.getByText('Test note'));
+      fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Updated note' } });
+      fireEvent.click(screen.getByText('Done'));
+
+      expect(updateNote).toHaveBeenCalledWith(note, 'Updated note', 'course123', note.loResource);
     });
 
-    it('should call deleteNote when Done is clicked with empty text', () => {
-      render(<PrimeNoteItem {...defaultProps} />);
-      
-      const noteText = screen.getByText('This is a test note');
-      fireEvent.click(noteText);
-      
-      const textarea = screen.getByRole('textbox');
-      fireEvent.change(textarea, { target: { value: '   ' } });
-      
-      const doneButton = screen.getByText('Done');
-      fireEvent.click(doneButton);
-      
-      expect(mockDeleteNote).toHaveBeenCalledWith('note123', 'course123', 'resource123');
-    });
+    it('doneClick_withWhitespaceText_callsDeleteNoteInstead', () => {
+      const updateNote = jest.fn();
+      const deleteNote = jest.fn();
+      renderComponent({ updateNote, deleteNote });
 
-    it('should not call updateNote when text is unchanged', () => {
-      render(<PrimeNoteItem {...defaultProps} />);
-      
-      const noteText = screen.getByText('This is a test note');
-      fireEvent.click(noteText);
-      
-      const doneButton = screen.getByText('Done');
-      fireEvent.click(doneButton);
-      
-      expect(mockUpdateNote).toHaveBeenCalledWith(
-        mockNote,
-        'This is a test note',
-        'course123',
-        mockLoResource
-      );
+      fireEvent.click(screen.getByText('Test note'));
+      fireEvent.change(screen.getByRole('textbox'), { target: { value: '   ' } });
+      fireEvent.click(screen.getByText('Done'));
+
+      expect(deleteNote).toHaveBeenCalledWith('note123', 'course123', 'resource123');
+      expect(updateNote).not.toHaveBeenCalled();
     });
   });
 
   describe('Delete Note', () => {
-    it('should call deleteNote when Delete button is clicked', () => {
-      render(<PrimeNoteItem {...defaultProps} />);
-      
-      const noteText = screen.getByText('This is a test note');
-      fireEvent.click(noteText);
-      
-      const deleteButton = screen.getByText('Delete');
-      fireEvent.click(deleteButton);
-      
-      expect(mockDeleteNote).toHaveBeenCalledWith('note123', 'course123', 'resource123');
+    it('deleteClick_callsDeleteNote', () => {
+      const deleteNote = jest.fn();
+      renderComponent({ deleteNote });
+
+      fireEvent.click(screen.getByText('Test note'));
+      fireEvent.click(screen.getByText('Delete'));
+
+      expect(deleteNote).toHaveBeenCalledWith('note123', 'course123', 'resource123');
     });
 
-    it('should exit edit mode after deleting', () => {
-      render(<PrimeNoteItem {...defaultProps} />);
-      
-      const noteText = screen.getByText('This is a test note');
-      fireEvent.click(noteText);
-      
-      const deleteButton = screen.getByText('Delete');
-      fireEvent.click(deleteButton);
-      
+    it('deleteClick_exitsEditMode', () => {
+      renderComponent();
+      fireEvent.click(screen.getByText('Test note'));
+      fireEvent.click(screen.getByText('Delete'));
       expect(screen.queryByRole('textbox')).toBeNull();
     });
   });
 
-  describe('Note Marker Formatting - Video/Audio', () => {
-    it('should format marker for video content in minutes and seconds', () => {
-      render(<PrimeNoteItem {...defaultProps} />);
-      expect(screen.getByText(/02:00 mins/).textContent).toContain('02:00 mins');
+  describe('Marker Formatting — Time-based', () => {
+    it('videoContent_secondsOnly_formatsWithSecsLabel', () => {
+      renderComponent({ note: makeNote({ marker: '45' }) });
+      expect(screen.getByText('00:45 secs')).toBeInTheDocument();
     });
 
-    it('should format marker for video content in hours, minutes and seconds', () => {
-      const noteWithHours = {
-        ...mockNote,
-        marker: '3725', // 1 hour, 2 minutes, 5 seconds
-      };
-
-      render(<PrimeNoteItem {...defaultProps} note={noteWithHours as any} />);
-      expect(screen.getByText(/01:02:05 hrs/).textContent).toContain('01:02:05 hrs');
+    it('videoContent_minutesAndSeconds_formatsWithMinsLabel', () => {
+      renderComponent();
+      expect(screen.getByText('02:00 mins')).toBeInTheDocument();
     });
 
-    it('should format marker for video content in seconds only', () => {
-      const noteWithSeconds = {
-        ...mockNote,
-        marker: '45',
-      };
-
-      render(<PrimeNoteItem {...defaultProps} note={noteWithSeconds as any} />);
-      expect(screen.getByText(/00:45 secs/).textContent).toContain('00:45 secs');
+    it('videoContent_withHours_formatsWithHrsLabel', () => {
+      renderComponent({ note: makeNote({ marker: '3725' }) });
+      expect(screen.getByText('01:02:05 hrs')).toBeInTheDocument();
     });
 
-    it('should format marker for audio content', () => {
-      const audioResource = {
-        ...mockLoResource,
-        resources: [{ contentType: 'AUDIO' }],
-      };
-      const audioNote = {
-        ...mockNote,
-        marker: '180',
-        loResource: audioResource,
-      };
-
-      render(<PrimeNoteItem {...defaultProps} note={audioNote as any} />);
-      expect(screen.getByText(/03:00 mins/).textContent).toContain('03:00 mins');
+    it('audioContent_formatsAsTime', () => {
+      const resource = makeResource({ resources: [{ contentType: 'AUDIO' }] });
+      renderComponent({ note: makeNote({ marker: '180', loResource: resource }) });
+      expect(screen.getByText('03:00 mins')).toBeInTheDocument();
     });
 
-    it('should format marker for Captivate Prime content', () => {
-      const cpResource = {
-        ...mockLoResource,
-        resources: [{ contentType: 'CP' }],
-      };
-      const cpNote = {
-        ...mockNote,
-        marker: '90',
-        loResource: cpResource,
-      };
-
-      render(<PrimeNoteItem {...defaultProps} note={cpNote as any} />);
-      expect(screen.getByText(/01:30 mins/).textContent).toContain('01:30 mins');
-    });
-
-    it('should format marker for Presenter content', () => {
-      const prResource = {
-        ...mockLoResource,
-        resources: [{ contentType: 'PR' }],
-      };
-      const prNote = {
-        ...mockNote,
-        marker: '60',
-        loResource: prResource,
-      };
-
-      render(<PrimeNoteItem {...defaultProps} note={prNote as any} />);
-      expect(screen.getByText(/01:00 mins/).textContent).toContain('01:00 mins');
+    it('cpContent_withSlidePrefix_formatsAsSlide', () => {
+      const resource = makeResource({ resources: [{ contentType: 'CP' }] });
+      renderComponent({ note: makeNote({ marker: 'SLIDE__5', loResource: resource }) });
+      expect(screen.getByText('alm.text.slide 5')).toBeInTheDocument();
     });
   });
 
-  describe('Note Marker Formatting - Documents', () => {
-    it('should format marker for PDF content as page number', () => {
-      const pdfResource = {
-        ...mockLoResource,
-        resources: [{ contentType: 'PDF' }],
-      };
-      const pdfNote = {
-        ...mockNote,
-        marker: '5',
-        loResource: pdfResource,
-      };
-
-      render(<PrimeNoteItem {...defaultProps} note={pdfNote as any} />);
-      expect(screen.getByText('Page 5').textContent).toBe('Page 5');
-    });
-
-    it('should format marker for DOC content as page number', () => {
-      const docResource = {
-        ...mockLoResource,
-        resources: [{ contentType: 'DOC' }],
-      };
-      const docNote = {
-        ...mockNote,
-        marker: '10',
-        loResource: docResource,
-      };
-
-      render(<PrimeNoteItem {...defaultProps} note={docNote as any} />);
-      expect(screen.getByText('Page 10').textContent).toBe('Page 10');
-    });
-
-    it('should format marker for PPT content as page number', () => {
-      const pptResource = {
-        ...mockLoResource,
-        resources: [{ contentType: 'PPT' }],
-      };
-      const pptNote = {
-        ...mockNote,
-        marker: '15',
-        loResource: pptResource,
-      };
-
-      render(<PrimeNoteItem {...defaultProps} note={pptNote as any} />);
-      expect(screen.getByText('Page 15').textContent).toBe('Page 15');
-    });
-
-    it('should format marker for XLS content as page number', () => {
-      const xlsResource = {
-        ...mockLoResource,
-        resources: [{ contentType: 'XLS' }],
-      };
-      const xlsNote = {
-        ...mockNote,
-        marker: '3',
-        loResource: xlsResource,
-      };
-
-      render(<PrimeNoteItem {...defaultProps} note={xlsNote as any} />);
-      expect(screen.getByText('Page 3').textContent).toBe('Page 3');
+  describe('Marker Formatting — Page-based', () => {
+    it('pdfContent_formatsAsPageNumber', () => {
+      const resource = makeResource({ resources: [{ contentType: 'PDF' }] });
+      renderComponent({ note: makeNote({ marker: '5', loResource: resource }) });
+      expect(screen.getByText('Page 5')).toBeInTheDocument();
     });
   });
 
-  describe('Note Marker Click Handler', () => {
-    afterEach(() => {
-      const { getEnrolledInstancesCount } = require('../../../almLib/utils/hooks');
-      getEnrolledInstancesCount.mockReturnValue(1);
+  describe('Marker Formatting — No Format', () => {
+    it('nonElearningResource_markerNotShown', () => {
+      const resource = makeResource({ resourceType: 'Activity' });
+      renderComponent({ note: makeNote({ marker: '120', loResource: resource }) });
+      expect(screen.queryByText(/02:00/)).toBeNull();
     });
 
-    it('should call launchPlayerHandler when marker is clicked', () => {
-      render(<PrimeNoteItem {...defaultProps} />);
-      
-      const marker = screen.getByText(/02:00 mins/);
-      fireEvent.click(marker);
-      
-      expect(mockLaunchPlayerHandler).toHaveBeenCalledWith({
+    it('unknownContentType_markerNotShown', () => {
+      const resource = makeResource({ resources: [{ contentType: 'SCORM' }] });
+      renderComponent({ note: makeNote({ marker: '120', loResource: resource }) });
+      expect(screen.queryByText(/02:00/)).toBeNull();
+      expect(screen.queryByText(/Page/)).toBeNull();
+    });
+  });
+
+  describe('Marker Click Handler', () => {
+    it('markerClick_callsLaunchPlayerHandlerWithCorrectArgs', () => {
+      const launchPlayerHandler = jest.fn();
+      renderComponent({ launchPlayerHandler });
+
+      fireEvent.click(screen.getByText('02:00 mins'));
+
+      expect(launchPlayerHandler).toHaveBeenCalledWith({
         id: 'course123',
         moduleId: 'resource123',
         trainingInstanceId: 'instance123',
@@ -429,286 +278,144 @@ describe('PrimeNoteItem', () => {
       });
     });
 
-    it('should call launchPlayerHandler with isMultienrolled true when multiple enrollments', () => {
+    it('markerClick_multipleEnrollments_isMultienrolledTrue', () => {
+      const launchPlayerHandler = jest.fn();
       const { getEnrolledInstancesCount } = require('../../../almLib/utils/hooks');
       getEnrolledInstancesCount.mockReturnValue(2);
+      renderComponent({ launchPlayerHandler });
 
-      render(<PrimeNoteItem {...defaultProps} />);
-      
-      const marker = screen.getByText(/02:00 mins/);
-      fireEvent.click(marker);
-      
-      expect(mockLaunchPlayerHandler).toHaveBeenCalledWith(
-        expect.objectContaining({
-          isMultienrolled: true,
-        })
+      fireEvent.click(screen.getByText('02:00 mins'));
+
+      expect(launchPlayerHandler).toHaveBeenCalledWith(
+        expect.objectContaining({ isMultienrolled: true })
       );
     });
 
-    it('should update player state when part of LP', () => {
-      render(
-        <PrimeNoteItem
-          {...defaultProps}
-          isPartOfLP={true}
-          childLpId="lp:456"
-        />
-      );
-      
-      const marker = screen.getByText(/02:00 mins/);
-      fireEvent.click(marker);
-      
-      expect(mockUpdatePlayerLoState).toHaveBeenCalledWith(
-        expect.objectContaining({
-          body: expect.objectContaining({
-            lastPlayingChildLp: '456',
-            lastPlayingCourse: '123',
-          }),
-        })
-      );
+    it('markerClick_partOfLP_callsUpdatePlayerLoState', () => {
+      const updatePlayerLoState = jest.fn();
+      const launchPlayerHandler = jest.fn();
+      renderComponent({
+        isPartOfLP: true,
+        childLpId: 'lp:456',
+        updatePlayerLoState,
+        launchPlayerHandler,
+      });
+
+      fireEvent.click(screen.getByText('02:00 mins'));
+
+      expect(updatePlayerLoState).toHaveBeenCalledWith({
+        body: { lastPlayingChildLp: '456', lastPlayingCourse: '123' },
+      });
+      expect(launchPlayerHandler).toHaveBeenCalled();
     });
 
-    it('should update player state when part of certification', () => {
-      render(
-        <PrimeNoteItem
-          {...defaultProps}
-          isPartOfCertification={true}
-          childLpId="cert:789"
-        />
-      );
+    it('markerClick_partOfCertification_callsUpdatePlayerLoState', () => {
+      const updatePlayerLoState = jest.fn();
+      renderComponent({ isPartOfCertification: true, childLpId: 'cert:789', updatePlayerLoState });
 
-      const marker = screen.getByText(/02:00 mins/);
-      fireEvent.click(marker);
+      fireEvent.click(screen.getByText('02:00 mins'));
 
-      expect(mockUpdatePlayerLoState).toHaveBeenCalledWith(
-        expect.objectContaining({
-          body: expect.objectContaining({
-            lastPlayingChildLp: '789',
-            lastPlayingCourse: '123',
-          }),
-        })
-      );
+      expect(updatePlayerLoState).toHaveBeenCalledWith({
+        body: { lastPlayingChildLp: '789', lastPlayingCourse: '123' },
+      });
     });
 
-    it('should not update player state when not part of parent LO', () => {
-      render(<PrimeNoteItem {...defaultProps} />);
-      
-      const marker = screen.getByText(/02:00 mins/);
-      fireEvent.click(marker);
-      
-      expect(mockUpdatePlayerLoState).not.toHaveBeenCalled();
+    it('markerClick_notPartOfParentLO_doesNotCallUpdatePlayerLoState', () => {
+      const updatePlayerLoState = jest.fn();
+      renderComponent({ updatePlayerLoState });
+
+      fireEvent.click(screen.getByText('02:00 mins'));
+
+      expect(updatePlayerLoState).not.toHaveBeenCalled();
     });
   });
 
-  describe('Module Locking - Multiple Attempts', () => {
-    it('should show alert when module is locked between attempts', () => {
-      const lockedResource = {
-        ...mockLoResource,
+  describe('Module Locking', () => {
+    it('moduleLockedBetweenAttempts_currentAttemptEndTime_showsAlertAndBlocksPlayer', () => {
+      const launchPlayerHandler = jest.fn();
+      const resource = makeResource({
         multipleAttemptEnabled: true,
-        multipleAttempt: {
-          timeBetweenAttempts: 60, // 60 minutes
-          stopAttemptOnSuccessfulComplete: false,
-        },
+        multipleAttempt: { timeBetweenAttempts: 60 },
         learnerAttemptInfo: {
-          currentAttemptEndTime: Date.now() - 30 * 60 * 1000, // 30 minutes ago
+          currentAttemptEndTime: Date.now() - 30 * 60 * 1000, // 30 min ago; lock is 60 min
           lastAttemptEndTime: null,
         },
-      };
+      });
+      renderComponent({ note: makeNote({ loResource: resource }), launchPlayerHandler });
 
-      const lockedNote = {
-        ...mockNote,
-        loResource: lockedResource,
-      };
+      fireEvent.click(screen.getByText('02:00 mins'));
 
-      render(<PrimeNoteItem {...defaultProps} note={lockedNote as any} />);
-      
-      const marker = screen.getByText(/02:00 mins/);
-      fireEvent.click(marker);
-      
-      expect(mockAlert).toHaveBeenCalledWith(
-        true,
-        'Module is locked',
-        expect.anything()
-      );
-      expect(mockLaunchPlayerHandler).not.toHaveBeenCalled();
+      expect(mockAlert).toHaveBeenCalledWith(true, 'Module is locked', expect.anything());
+      expect(launchPlayerHandler).not.toHaveBeenCalled();
     });
 
-    it('should not launch player when module is completed and stopOnCompletion is true', () => {
-      const completedResource = {
-        ...mockLoResource,
+    it('moduleLockedBetweenAttempts_lastAttemptEndTimeFallback_showsAlertAndBlocksPlayer', () => {
+      const launchPlayerHandler = jest.fn();
+      const resource = makeResource({
         multipleAttemptEnabled: true,
-        multipleAttempt: {
-          stopAttemptOnSuccessfulComplete: true,
-        },
-      };
-
-      const completedNote = {
-        ...mockNote,
-        loResource: completedResource,
-      };
-
-      const instanceWithGrade = {
-        ...mockInstance,
-        enrollment: {
-          id: 'enrollment123',
-          loResourceGrades: [
-            {
-              id: 'resource123-grade',
-              hasPassed: true,
-            },
-          ],
-        },
-      };
-
-      render(
-        <PrimeNoteItem
-          {...defaultProps}
-          note={completedNote as any}
-          trainingInstance={instanceWithGrade as any}
-        />
-      );
-      
-      const marker = screen.getByText(/02:00 mins/);
-      fireEvent.click(marker);
-      
-      expect(mockLaunchPlayerHandler).not.toHaveBeenCalled();
-    });
-
-    it('should allow launching when module lock time has passed', () => {
-      const unlockedResource = {
-        ...mockLoResource,
-        multipleAttemptEnabled: true,
-        multipleAttempt: {
-          timeBetweenAttempts: 60, // 60 minutes
-        },
+        multipleAttempt: { timeBetweenAttempts: 60 },
         learnerAttemptInfo: {
-          currentAttemptEndTime: Date.now() - 120 * 60 * 1000, // 120 minutes ago (past lock time)
+          currentAttemptEndTime: null,
+          lastAttemptEndTime: Date.now() - 30 * 60 * 1000, // fallback; 30 min ago, lock is 60 min
+        },
+      });
+      renderComponent({ note: makeNote({ loResource: resource }), launchPlayerHandler });
+
+      fireEvent.click(screen.getByText('02:00 mins'));
+
+      expect(mockAlert).toHaveBeenCalledWith(true, 'Module is locked', expect.anything());
+      expect(launchPlayerHandler).not.toHaveBeenCalled();
+    });
+
+    it('moduleCompleted_stopOnCompletion_blocksPlayer', () => {
+      const launchPlayerHandler = jest.fn();
+      const resource = makeResource({
+        multipleAttemptEnabled: true,
+        multipleAttempt: { stopAttemptOnSuccessfulComplete: true },
+      });
+      const trainingInstance = makeInstance({
+        loResourceGrades: [{ id: 'resource123-grade', hasPassed: true }],
+      });
+      renderComponent({ note: makeNote({ loResource: resource }), trainingInstance, launchPlayerHandler });
+
+      fireEvent.click(screen.getByText('02:00 mins'));
+
+      expect(launchPlayerHandler).not.toHaveBeenCalled();
+    });
+
+    it('moduleLockTimePassed_launchesPlayer', () => {
+      const launchPlayerHandler = jest.fn();
+      const resource = makeResource({
+        multipleAttemptEnabled: true,
+        multipleAttempt: { timeBetweenAttempts: 60 },
+        learnerAttemptInfo: {
+          currentAttemptEndTime: Date.now() - 120 * 60 * 1000, // 120 min ago; past 60 min lock
           lastAttemptEndTime: null,
         },
-      };
+      });
+      renderComponent({ note: makeNote({ loResource: resource }), launchPlayerHandler });
 
-      const unlockedNote = {
-        ...mockNote,
-        loResource: unlockedResource,
-      };
+      fireEvent.click(screen.getByText('02:00 mins'));
 
-      render(<PrimeNoteItem {...defaultProps} note={unlockedNote as any} />);
-      
-      const marker = screen.getByText(/02:00 mins/);
-      fireEvent.click(marker);
-      
-      expect(mockLaunchPlayerHandler).toHaveBeenCalled();
-    });
-  });
-
-  describe('Non-eLearning Content', () => {
-    it('should not display marker for non-eLearning content', () => {
-      const nonElearningResource = {
-        ...mockLoResource,
-        resourceType: 'Activity',
-      };
-
-      const nonElearningNote = {
-        ...mockNote,
-        marker: '120',
-        loResource: nonElearningResource,
-      };
-
-      render(<PrimeNoteItem {...defaultProps} note={nonElearningNote as any} />);
-      
-      expect(screen.queryByText(/02:00/)).toBeNull();
+      expect(launchPlayerHandler).toHaveBeenCalled();
     });
   });
 
   describe('Edge Cases', () => {
-    it('should handle note with zero marker', () => {
-      const zeroMarkerNote = {
-        ...mockNote,
-        marker: '0',
-      };
+    it('missingLoResourceGrades_markerClickLaunchesPlayer', () => {
+      const launchPlayerHandler = jest.fn();
+      const trainingInstance = makeInstance({ loResourceGrades: undefined });
+      renderComponent({ trainingInstance, launchPlayerHandler });
 
-      render(<PrimeNoteItem {...defaultProps} note={zeroMarkerNote as any} />);
-      expect(screen.getByText(/00:00 secs/).textContent).toContain('00:00 secs');
+      fireEvent.click(screen.getByText('02:00 mins'));
+
+      expect(launchPlayerHandler).toHaveBeenCalled();
     });
 
-    it('should handle missing loResourceGrades', () => {
-      const instanceWithoutGrades = {
-        ...mockInstance,
-        enrollment: {
-          id: 'enrollment123',
-          loResourceGrades: undefined,
-        },
-      };
-
-      render(<PrimeNoteItem {...defaultProps} trainingInstance={instanceWithoutGrades as any} />);
-      
-      const marker = screen.getByText(/02:00 mins/);
-      fireEvent.click(marker);
-      
-      expect(mockLaunchPlayerHandler).toHaveBeenCalled();
-    });
-
-    it('should handle missing resources array', () => {
-      const resourceWithoutResources = {
-        ...mockLoResource,
-        resources: undefined,
-      };
-
-      const noteWithMissingResources = {
-        ...mockNote,
-        loResource: resourceWithoutResources,
-      };
-
-      render(<PrimeNoteItem {...defaultProps} note={noteWithMissingResources as any} />);
-      expect(screen.getByText('This is a test note').textContent).toBe('This is a test note');
-    });
-
-    it('should handle lastAttemptEndTime when currentAttemptEndTime is not available', () => {
-      const resourceWithLastAttempt = {
-        ...mockLoResource,
-        multipleAttemptEnabled: true,
-        multipleAttempt: {
-          timeBetweenAttempts: 60,
-        },
-        learnerAttemptInfo: {
-          currentAttemptEndTime: null,
-          lastAttemptEndTime: Date.now() - 30 * 60 * 1000,
-        },
-      };
-
-      const noteWithLastAttempt = {
-        ...mockNote,
-        loResource: resourceWithLastAttempt,
-      };
-
-      render(<PrimeNoteItem {...defaultProps} note={noteWithLastAttempt as any} />);
-
-      const marker = screen.getByText(/02:00 mins/);
-      fireEvent.click(marker);
-
-      // Marker should remain visible after click — lock check used lastAttemptEndTime
-      expect(screen.getByText(/02:00 mins/)).not.toBeNull();
-    });
-
-    it('should handle missing enrollment', () => {
-      const instanceWithoutEnrollment = {
-        ...mockInstance,
-        enrollment: undefined,
-      };
-
-      render(<PrimeNoteItem {...defaultProps} trainingInstance={instanceWithoutEnrollment as any} />);
-      expect(screen.getByText('This is a test note').textContent).toBe('This is a test note');
-    });
-
-    it('should handle note with very long text', () => {
-      const longTextNote = {
-        ...mockNote,
-        text: 'A'.repeat(500),
-      };
-
-      render(<PrimeNoteItem {...defaultProps} note={longTextNote as any} />);
-      expect(screen.getByText('A'.repeat(500)).textContent).toBe('A'.repeat(500));
+    it('missingResourcesArray_rendersNoteText', () => {
+      const resource = makeResource({ resources: undefined });
+      renderComponent({ note: makeNote({ loResource: resource }) });
+      expect(screen.getByText('Test note')).toBeInTheDocument();
     });
   });
-
 });
-

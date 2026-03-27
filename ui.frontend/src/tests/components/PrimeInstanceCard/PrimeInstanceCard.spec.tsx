@@ -11,28 +11,13 @@ governing permissions and limitations under the License.
 */
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
-import '@testing-library/jest-dom';
 import { IntlProvider } from 'react-intl';
+import { Provider as SpectrumProvider, defaultTheme } from '@adobe/react-spectrum';
 import PrimeInstanceCard from '@components/Instance/PrimeInstanceCard/PrimeInstanceCard';
-import { Provider, lightTheme } from '@adobe/react-spectrum';
-
-// Mock dependencies
-const mockSelectInstanceHandler = jest.fn();
-const mockExtensionClickHandler = jest.fn();
+import '@testing-library/jest-dom/extend-expect';
 
 jest.mock('@utils/translationService', () => ({
-  GetTranslation: (key: string) => {
-    const translations: { [key: string]: string } = {
-      'alm.training.course': 'Course',
-      'alm.training.learningProgram': 'Learning Program',
-      'alm.format.selfPaced': 'Self Paced',
-      'alm.format.classroom': 'Classroom',
-      'alm.catalog.card.skills.label': 'Skills',
-      'alm.instance.select': 'Select',
-      'alm.instance.noDeadLine': 'No Deadline',
-    };
-    return translations[key] || key;
-  },
+  GetTranslation: (key: string) => key,
   getPreferredLocalizedMetadata: (data: any) => data,
   formatMap: {
     'Self Paced': 'alm.format.selfPaced',
@@ -45,7 +30,7 @@ jest.mock('@utils/dateTime', () => ({
 }));
 
 jest.mock('@utils/overview', () => ({
-  checkIsEnrolled: (enrollment: any) => enrollment && enrollment.state !== 'WAITING',
+  checkIsEnrolled: (enrollment: any) => enrollment?.state !== 'WAITING',
 }));
 
 jest.mock('@utils/price', () => ({
@@ -53,360 +38,231 @@ jest.mock('@utils/price', () => ({
 }));
 
 jest.mock('@utils/inline_svg', () => ({
-  THREE_DOTS_MENU_SVG: () => '<svg>ThreeDots</svg>',
+  THREE_DOTS_MENU_SVG: () => null,
 }));
 
 jest.mock('@contextProviders/userContextProvider', () => ({
-  useUserContext: () => ({
-    user: {
-      contentLocale: 'en-US',
-    },
-  }),
+  useUserContext: () => ({ user: { contentLocale: 'en-US' } }),
 }));
 
-// Mock Spectrum icons
-jest.mock('@spectrum-icons/workflow/Calendar', () => {
-  return function Calendar() {
-    return <svg data-testid="calendar-icon">Calendar</svg>;
-  };
+jest.mock('@spectrum-icons/workflow/Calendar', () => () => null);
+
+// These messages are required because the component uses formatMessage without defaultMessage
+// for seat/waitlist strings. Progress/completed strings have defaultMessage so are not listed.
+const intlMessages = {
+  'alm.overview.seatsAvailable': '{x} seats available',
+  'alm.overview.no.seats.available': 'No seats available',
+  'alm.overview.waitlist.position': 'Waitlist position: ',
+  'alm.overviewseatsAvailableMsg': 'Seats information not available',
+  'alm.catalog.filter.completed': 'Completed',
+  'alm.catalog.card.progress.percent': '{0}% complete',
+};
+
+const renderCard = (props: any) =>
+  render(
+    <SpectrumProvider theme={defaultTheme}>
+      <IntlProvider locale="en" messages={intlMessages}>
+        <PrimeInstanceCard {...props} />
+      </IntlProvider>
+    </SpectrumProvider>
+  );
+
+// Each call creates fresh jest.fn() instances — avoids resetMocks:true clearing shared fns
+const makeProps = (overrides: object = {}) => ({
+  id: 'instance-1',
+  instanceId: 'instance-1',
+  name: 'Test Instance',
+  type: 'course',
+  format: 'Self Paced',
+  completionDate: '2024-12-31',
+  selectInstanceHandler: jest.fn(),
+  locale: 'en-US',
+  enrollment: null,
+  showProgressBar: false,
+  seatLimit: null,
+  seatsAvailable: null,
+  cardBgStyle: {},
+  extension: null,
+  extensionClickHandler: jest.fn(),
+  price: null,
+  hasCrVcModule: false,
+  waitlistPosition: null,
+  instanceLanguage: 'English',
+  skill: 'JavaScript, React',
+  ...overrides,
 });
 
 describe('PrimeInstanceCard', () => {
-  const defaultMessages = {
-    'alm.overview.seatsAvailable': '{x} seats available',
-    'alm.overview.no.seats.available': 'No seats available',
-    'alm.overview.waitlist.position': 'Waitlist position: ',
-    'alm.overviewseatsAvailableMsg': 'Seats information not available',
-    'alm.catalog.filter.completed': 'Completed',
-    'alm.catalog.card.progress.percent': '{0}% complete',
-  };
+  describe('Select handler', () => {
+    it('selectHandler_cardTileViewClicked_callsSelectInstanceHandlerWithId', () => {
+      const selectInstanceHandler = jest.fn();
+      const { container } = renderCard(makeProps({ selectInstanceHandler }));
 
-  const defaultProps = {
-    id: 'instance-1',
-    instanceId: 'instance-1',
-    name: 'Test Instance',
-    type: 'course',
-    format: 'Self Paced',
-    completionDate: '2024-12-31',
-    selectInstanceHandler: mockSelectInstanceHandler,
-    locale: 'en-US',
-    enrollment: null,
-    showProgressBar: false,
-    seatLimit: null,
-    seatsAvailable: null,
-    cardBgStyle: {},
-    extension: null,
-    extensionClickHandler: mockExtensionClickHandler,
-    price: null,
-    hasCrVcModule: false,
-    waitlistPosition: null,
-    instanceLanguage: 'English',
-    skill: 'JavaScript, React',
-  };
+      fireEvent.click(container.querySelector('.cardTileView')!);
 
-  const renderWithProviders = (props: any) => {
-    return render(
-      <Provider theme={lightTheme} colorScheme={'light'}>
-        <IntlProvider locale="en" messages={defaultMessages}>
-          <PrimeInstanceCard {...props} />
-        </IntlProvider>
-      </Provider>
-    );
-  };
-
-  beforeEach(() => {
-    jest.clearAllMocks();
-  });
-
-  describe('Basic Rendering', () => {
-    it('should render instance card', () => {
-      const { container } = renderWithProviders(defaultProps);
-      expect(container.querySelector('.card')?.getAttribute('aria-label')).toBe('Test Instance');
+      expect(selectInstanceHandler).toHaveBeenCalledWith('instance-1');
+      expect(selectInstanceHandler).toHaveBeenCalledTimes(1);
     });
 
-    it('should render instance name', () => {
-      renderWithProviders(defaultProps);
-      expect(screen.getByText('Test Instance').textContent).toBe('Test Instance');
+    it('selectHandler_selectButtonClicked_callsSelectInstanceHandlerWithId', () => {
+      const selectInstanceHandler = jest.fn();
+      renderCard(makeProps({ selectInstanceHandler }));
+
+      // Unenrolled path: single Select span in hoverBlock
+      fireEvent.click(screen.getByText('alm.instance.select'));
+
+      expect(selectInstanceHandler).toHaveBeenCalledWith('instance-1');
     });
 
-    it('should render training type', () => {
-      renderWithProviders(defaultProps);
-      expect(screen.getByText('Course').textContent).toContain('Course');
-    });
+    it('selectHandler_enterKeyOnSelectButton_callsSelectInstanceHandlerWithId', () => {
+      const selectInstanceHandler = jest.fn();
+      renderCard(makeProps({ selectInstanceHandler }));
 
-    it('should render format', () => {
-      renderWithProviders(defaultProps);
-      expect(screen.getByText(/Self Paced/).textContent).toContain('Self Paced');
-    });
+      // onKeyDownCapture fires selectHandler when Enter pressed
+      fireEvent.keyDown(screen.getByText('alm.instance.select'), { key: 'Enter' });
 
-    it('should render instance language', () => {
-      renderWithProviders(defaultProps);
-      expect(screen.getByText(/English/).textContent).toContain('English');
-    });
-
-    it('should render completion date', () => {
-      renderWithProviders(defaultProps);
-      expect(screen.getByText('12/31/2024').textContent).toContain('12/31/2024');
-    });
-
-    it('should render no deadline message when no completion date', () => {
-      const props = { ...defaultProps, completionDate: null };
-      renderWithProviders(props);
-      expect(screen.getByText('No Deadline').textContent).toBe('No Deadline');
+      expect(selectInstanceHandler).toHaveBeenCalledWith('instance-1');
     });
   });
 
-  describe('Price Display', () => {
-    it('should render price when provided', () => {
-      const props = { ...defaultProps, price: 99 };
-      renderWithProviders(props);
-      expect(screen.getByText('$99').textContent).toContain('$99');
+  describe('Completion date', () => {
+    it('completionDate_provided_formattedDateRendered', () => {
+      renderCard(makeProps({ completionDate: '2024-12-31' }));
+      expect(screen.getByText('12/31/2024')).toBeInTheDocument();
     });
 
-    it('should not render price when not provided', () => {
-      renderWithProviders(defaultProps);
-      expect(screen.queryByText(/\$/)).toBeFalsy();
-    });
-  });
-
-  describe('Skills Display', () => {
-    it('should render skills when provided', () => {
-      renderWithProviders(defaultProps);
-      expect(screen.getByText('JavaScript, React').textContent).toBe('JavaScript, React');
-    });
-
-    it('should render skills label', () => {
-      renderWithProviders(defaultProps);
-      expect(screen.getByText('Skills').textContent).toBe('Skills');
-    });
-
-    it('should not render skills when not provided', () => {
-      const props = { ...defaultProps, skill: '' };
-      const { container } = renderWithProviders(props);
-      expect(container.querySelector('.skillsContainer')).toBeFalsy();
+    it('completionDate_null_noDeadlineTextRendered', () => {
+      renderCard(makeProps({ completionDate: null }));
+      expect(screen.getByText('alm.instance.noDeadLine')).toBeInTheDocument();
     });
   });
 
-  describe('Enrollment Status', () => {
-    it('should render progress bar for enrolled user', () => {
-      const props = {
-        ...defaultProps,
-        enrollment: { state: 'ENROLLED', progressPercent: 50 },
-        showProgressBar: true,
-      };
-      const { container } = renderWithProviders(props);
-      expect(container.querySelector('[role="progressbar"]')?.getAttribute('role')).toBe('progressbar');
+  describe('Price', () => {
+    it('price_provided_formattedPriceRendered', () => {
+      renderCard(makeProps({ price: 99 }));
+      expect(screen.getByText('$99')).toBeInTheDocument();
     });
 
-    it('should render completed status', () => {
-      const props = {
-        ...defaultProps,
-        enrollment: { state: 'COMPLETED', progressPercent: 100 },
-        showProgressBar: true,
-      };
-      renderWithProviders(props);
-      expect(screen.getByText('Completed').textContent).toBe('Completed');
-    });
-
-    it('should render progress percentage', () => {
-      const props = {
-        ...defaultProps,
-        enrollment: { state: 'ENROLLED', progressPercent: 75 },
-        showProgressBar: true,
-      };
-      renderWithProviders(props);
-      const progressTexts = screen.getAllByText(/75% complete/);
-      expect(progressTexts[0].textContent).toContain('75% complete');
-    });
-
-    it('should render select button for unenrolled user', () => {
-      renderWithProviders(defaultProps);
-      expect(screen.getByText('Select').textContent).toBe('Select');
+    it('price_null_priceNotRendered', () => {
+      renderCard(makeProps({ price: null }));
+      expect(screen.queryByText(/\$/)).not.toBeInTheDocument();
     });
   });
 
-  describe('Seat Availability', () => {
-    it('should render seats available when seats exist', () => {
-      const props = {
-        ...defaultProps,
-        seatLimit: 10,
-        seatsAvailable: 5,
-      };
-      renderWithProviders(props);
-      expect(screen.getByText('5 seats available').textContent).toBe('5 seats available');
+  describe('Seat availability', () => {
+    it('seatsAvailableText_seatLimitWithPositiveCount_showsAvailableSeats', () => {
+      renderCard(makeProps({ seatLimit: 10, seatsAvailable: 5 }));
+      expect(screen.getByText('5 seats available')).toBeInTheDocument();
     });
 
-    it('should render no seats available message', () => {
-      const props = {
-        ...defaultProps,
-        seatLimit: 10,
-        seatsAvailable: 0,
-      };
-      renderWithProviders(props);
-      expect(screen.getByText('No seats available').textContent).toBe('No seats available');
+    it('seatsAvailableText_seatLimitWithZeroSeatsUnenrolled_showsNoSeatsAvailable', () => {
+      renderCard(makeProps({ seatLimit: 10, seatsAvailable: 0 }));
+      expect(screen.getByText('No seats available')).toBeInTheDocument();
     });
 
-    it('should render waitlist position', () => {
-      const props = {
-        ...defaultProps,
+    it('seatsAvailableText_seatLimitWithZeroSeatsAndWaitingEnrollment_showsWaitlistPosition', () => {
+      renderCard(makeProps({
         seatLimit: 10,
         seatsAvailable: 0,
         enrollment: { state: 'WAITING' },
         waitlistPosition: 3,
-      };
-      const { container } = renderWithProviders(props);
-      expect(screen.getByText(/Waitlist position:/).textContent).toContain('Waitlist position:');
-      expect(container.textContent).toContain('3');
+      }));
+      const el = screen.getByText(/Waitlist position:/);
+      expect(el.textContent).toBe('Waitlist position: 3');
     });
 
-    it('should render seats info message for CR/VC modules', () => {
-      const props = {
-        ...defaultProps,
-        hasCrVcModule: true,
-      };
-      renderWithProviders(props);
-      expect(screen.getByText('Seats information not available').textContent).toBe('Seats information not available');
-    });
-  });
-
-  describe('Click Handlers', () => {
-    it('should call selectInstanceHandler when card is clicked', () => {
-      const { container } = renderWithProviders(defaultProps);
-      const card = container.querySelector('.cardTileView');
-      fireEvent.click(card!);
-      expect(mockSelectInstanceHandler).toHaveBeenCalledWith('instance-1');
+    it('seatsAvailableText_hasCrVcModuleNoSeatLimit_showsSeatsInfoNotAvailable', () => {
+      renderCard(makeProps({ hasCrVcModule: true, seatLimit: null }));
+      expect(screen.getByText('Seats information not available')).toBeInTheDocument();
     });
 
-    it('should call selectInstanceHandler when select button is clicked', () => {
-      renderWithProviders(defaultProps);
-      const selectButton = screen.getByText('Select');
-      fireEvent.click(selectButton);
-      expect(mockSelectInstanceHandler).toHaveBeenCalledWith('instance-1');
-    });
-
-    it('should call selectInstanceHandler on Enter key', () => {
-      renderWithProviders(defaultProps);
-      const selectButton = screen.getByText('Select');
-      fireEvent.keyDown(selectButton, { key: 'Enter' });
-      expect(mockSelectInstanceHandler).toHaveBeenCalled();
+    it('seatsAvailableText_enrolledNonWaiting_seatsInfoNotRendered', () => {
+      const { container } = renderCard(makeProps({
+        seatLimit: 10,
+        seatsAvailable: 5,
+        enrollment: { state: 'ENROLLED' },
+      }));
+      expect(container.querySelector('.seatsAvailableContainer')).not.toBeInTheDocument();
     });
   });
 
-  describe('Hover States', () => {
-    it('should add hover class on mouse enter', () => {
-      const { container } = renderWithProviders(defaultProps);
-      const hoverArea = container.querySelector('.descriptionContainer');
-      fireEvent.mouseEnter(hoverArea!);
-
-      const card = container.querySelector('.card');
-      expect(card?.className).toContain('hover');
-    });
-
-    it('should remove hover class on mouse leave', () => {
-      const { container } = renderWithProviders(defaultProps);
-      const cardTileView = container.querySelector('.cardTileView');
-      const hoverArea = container.querySelector('.descriptionContainer');
-
-      fireEvent.mouseEnter(hoverArea!);
-      fireEvent.mouseLeave(cardTileView!);
-
-      const card = container.querySelector('.card');
-      expect(card?.className).not.toContain('hover');
-    });
-  });
-
-  describe('Extension Support', () => {
-    it('should render extension link when extension is provided', () => {
-      const props = {
-        ...defaultProps,
-        extension: {
-          localizedMetadata: { label: 'Launch Extension' },
-        },
-      };
-      renderWithProviders(props);
-      expect(screen.getByText('Launch Extension').textContent).toBe('Launch Extension');
-    });
-
-    it('should call extensionClickHandler when extension link is clicked', () => {
-      const props = {
-        ...defaultProps,
-        extension: {
-          localizedMetadata: { label: 'Launch Extension' },
-        },
-      };
-      renderWithProviders(props);
-      const extensionLink = screen.getByText('Launch Extension');
-      fireEvent.click(extensionLink);
-      expect(mockExtensionClickHandler).toHaveBeenCalledWith('instance-1', expect.any(Object));
-    });
-
-    it('should not render extension link when extension is null', () => {
-      renderWithProviders(defaultProps);
-      expect(screen.queryByText('Launch Extension')).toBeFalsy();
-    });
-  });
-
-  describe('Accessibility', () => {
-    it('should have aria-label on card', () => {
-      const { container } = renderWithProviders(defaultProps);
-      const card = container.querySelector('.card');
-      expect(card?.getAttribute('aria-label')).toBe('Test Instance');
-    });
-
-    it('should have tabIndex on select button', () => {
-      renderWithProviders(defaultProps);
-      const selectButton = screen.getByText('Select');
-      expect(selectButton.getAttribute('tabIndex')).toBe('0');
-    });
-
-    it('should render calendar icon with aria-hidden on mobile', () => {
-      const { container } = renderWithProviders(defaultProps);
-      expect(container.querySelector('[aria-hidden="true"]')?.getAttribute('aria-hidden')).toBe('true');
-    });
-  });
-
-  describe('Edge Cases', () => {
-    it('should handle missing completion date', () => {
-      const props = { ...defaultProps, completionDate: '' };
-      renderWithProviders(props);
-      expect(screen.getByText('No Deadline')).toHaveTextContent('No Deadline');
-    });
-
-    it('should handle zero progress', () => {
-      const props = {
-        ...defaultProps,
-        enrollment: { state: 'ENROLLED', progressPercent: 0 },
+  describe('Progress and enrollment state', () => {
+    it('progressBar_showProgressBarWithEnrolledState_rendersProgressPercent', () => {
+      renderCard(makeProps({
+        enrollment: { state: 'ENROLLED', progressPercent: 75 },
         showProgressBar: true,
-      };
-      renderWithProviders(props);
-      const progressTexts = screen.getAllByText(/0% complete/);
-      expect(progressTexts[0].textContent).toContain('0% complete');
+      }));
+      // Component renders the progress label in both extraBlock and hoverBlock — two occurrences expected
+      expect(screen.getAllByText('75% complete')).toHaveLength(2);
     });
 
-    it('should handle 100% progress', () => {
-      const props = {
-        ...defaultProps,
-        enrollment: { state: 'ENROLLED', progressPercent: 100 },
+    it('progressBar_showProgressBarWithCompletedState_rendersCompletedText', () => {
+      renderCard(makeProps({
+        enrollment: { state: 'COMPLETED', progressPercent: 100 },
         showProgressBar: true,
-      };
-      renderWithProviders(props);
-      const progressTexts = screen.getAllByText(/100% complete/);
-      expect(progressTexts[0].textContent).toContain('100% complete');
+      }));
+      expect(screen.getByText('Completed')).toBeInTheDocument();
     });
 
-    it('should handle missing skills', () => {
-      const props = { ...defaultProps, skill: null };
-      const { container } = renderWithProviders(props);
-      expect(container.querySelector('.skillsValue')).toBeFalsy();
-    });
-
-    it('should handle missing format', () => {
-      const props = { ...defaultProps, format: null };
-      const { container } = renderWithProviders(props);
-      // Format should not be rendered
-      const formatElement = container.querySelector('.format');
-      expect(formatElement?.textContent).toContain('Course');
+    it.each([
+      ['showProgressBarFalse', { enrollment: { state: 'ENROLLED', progressPercent: 50 }, showProgressBar: false }],
+      ['nullEnrollment',       { enrollment: null, showProgressBar: true }],
+    ])('progressBar_%s_progressContainerNotRendered', (_, props) => {
+      const { container } = renderCard(makeProps(props));
+      expect(container.querySelector('.progressContainer')).not.toBeInTheDocument();
     });
   });
 
+  describe('Skills', () => {
+    it('skills_provided_skillsValueRendered', () => {
+      renderCard(makeProps({ skill: 'JavaScript, React' }));
+      expect(screen.getByText('JavaScript, React')).toBeInTheDocument();
+    });
+
+    it('skills_empty_skillsContainerNotRendered', () => {
+      // enrollment:null so no second skillsContainer (enrollment block) is present
+      const { container } = renderCard(makeProps({ skill: '' }));
+      expect(container.querySelector('.skillsContainer')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('Hover state', () => {
+    it('hover_mouseEnterDescriptionContainer_addsHoverClassToCard', () => {
+      const { container } = renderCard(makeProps());
+
+      fireEvent.mouseEnter(container.querySelector('.descriptionContainer')!);
+
+      expect(container.querySelector('.card')).toHaveClass('hover');
+    });
+
+    it('hover_mouseLeaveCardTileView_removesHoverClassFromCard', () => {
+      const { container } = renderCard(makeProps());
+
+      fireEvent.mouseEnter(container.querySelector('.descriptionContainer')!);
+      fireEvent.mouseLeave(container.querySelector('.cardTileView')!);
+
+      expect(container.querySelector('.card')).not.toHaveClass('hover');
+    });
+  });
+
+  describe('Extension', () => {
+    it('extension_provided_rendersLinkAndCallsHandlerWithInstanceIdOnClick', () => {
+      const extensionClickHandler = jest.fn();
+      renderCard(makeProps({
+        extension: { localizedMetadata: { label: 'Launch Extension' } },
+        extensionClickHandler,
+      }));
+
+      const link = screen.getByText('Launch Extension');
+      expect(link).toBeInTheDocument();
+
+      fireEvent.click(link);
+      expect(extensionClickHandler).toHaveBeenCalledWith('instance-1', expect.any(Object));
+    });
+
+    it('extension_null_extensionLinkNotRendered', () => {
+      renderCard(makeProps({ extension: null }));
+      expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    });
+  });
 });

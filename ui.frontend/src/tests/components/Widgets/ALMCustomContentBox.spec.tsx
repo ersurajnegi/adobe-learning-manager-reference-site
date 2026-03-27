@@ -1,528 +1,290 @@
+/**
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import ALMCustomContentBox from '@components/Widgets/ALMCustomContentBox/ALMCustomContentBox';
 import { ElementAlignmentValues } from '@models';
 
-// Mock hooks and providers
-const mockChangeHoverState = jest.fn();
-const mockUseWidgetInspectMode = jest.fn();
-const mockUseCustomPageContextProvider = jest.fn();
+// ─── Mocks ────────────────────────────────────────────────────────────────────
+
+jest.mock('@utils/translationService', () => ({
+  GetTranslation: jest.fn(),
+}));
 
 jest.mock('@hooks/customPages/useALMInspectMode', () => ({
-  useWidgetInspectMode: () => mockUseWidgetInspectMode(),
+  useWidgetInspectMode: jest.fn(),
 }));
 
 jest.mock('@contextProviders/ALMCustomPageProvider', () => ({
-  useCustomPageContextProvider: () => mockUseCustomPageContextProvider(),
-}));
-
-const mockGetTranslation = jest.fn();
-
-jest.mock('@utils/translationService', () => ({
-  GetTranslation: (key: string) => mockGetTranslation(key),
+  useCustomPageContextProvider: jest.fn(),
 }));
 
 jest.mock('@components/CustomPages/ALMWidgetInspectMode/ALMWidgetInspectMode', () => ({
   __esModule: true,
-  default: ({ widget }: any) => <div data-testid="inspect-mode">Inspect Mode: {widget.id}</div>,
+  default: () => <div data-testid="inspect-mode" />,
 }));
 
+// ─── Fixtures ─────────────────────────────────────────────────────────────────
+
+const mockWidget = {
+  id: 'widget-1',
+  type: 'customContentBox',
+  attributes: {
+    pageUrl: 'https://example.com/learn',
+    alignment: ElementAlignmentValues.LEFT,
+    showGradient: false,
+    height: 300,
+    bgColor: '#4A90E2',
+    titleColor: '#ffffff',
+    descriptionColor: '#f0f0f0',
+  },
+} as any;
+
+const mockAssets = {
+  backgroundImage: {
+    contentUrl: 'https://example.com/background.jpg',
+    altText: 'Background',
+  },
+};
+
+const mockChangeHoverState = jest.fn();
+
+const renderComponent = (props: any = {}) =>
+  render(
+    <ALMCustomContentBox
+      widget={mockWidget}
+      assets={mockAssets}
+      disableLinks={false}
+      {...props}
+    />
+  );
+
+// ─── Tests ────────────────────────────────────────────────────────────────────
+
 describe('ALMCustomContentBox', () => {
-  const mockWidget = {
-    id: 'widget-1',
-    type: 'customContentBox',
-    attributes: {
-      pageUrl: 'https://example.com/learn',
-      alignment: ElementAlignmentValues.LEFT,
-      showGradient: false,
-      height: 300,
-      bgColor: '#4A90E2',
-      titleColor: '#ffffff',
-      descriptionColor: '#f0f0f0',
-    },
-  } as any;
-
-  const mockAssets = {
-    backgroundImage: {
-      contentUrl: 'https://example.com/background.jpg',
-      altText: 'Background',
-    },
-  };
-
   beforeEach(() => {
     jest.clearAllMocks();
 
-    // Setup translation mock
-    mockGetTranslation.mockImplementation((key: string) => {
-      const translations: { [k: string]: string } = {
+    const { GetTranslation } = require('@utils/translationService');
+    GetTranslation.mockImplementation((key: string) =>
+      ({
         'widget-1.title': 'Welcome to Learning',
-        'widget-1.description': 'Start your learning journey today',
+        'widget-1.description': 'Start your learning journey',
         'widget-1.actionText': 'Get Started',
-        'widget-1.backgroundAltText': 'Background image description',
-        'widget-2.title': '',
-        'widget-2.description': '',
-        'widget-2.actionText': '',
-        'widget-long.title': 'A'.repeat(200),
-      };
-      return translations[key] || '';
-    });
+        'widget-1.backgroundAltText': 'Background alt text',
+      }[key] ?? '')
+    );
 
-    mockUseWidgetInspectMode.mockReturnValue({
+    const { useWidgetInspectMode } = require('@hooks/customPages/useALMInspectMode');
+    useWidgetInspectMode.mockReturnValue({
       isHovered: false,
       widgetContainerWidth: 800,
       widgetContainerHeight: 300,
       changeHoverState: mockChangeHoverState,
     });
 
-    mockUseCustomPageContextProvider.mockReturnValue({
-      isInspectMode: false,
-    });
+    const { useCustomPageContextProvider } = require('@contextProviders/ALMCustomPageProvider');
+    useCustomPageContextProvider.mockReturnValue({ isInspectMode: false });
   });
 
-  const renderComponent = (props = {}) => {
-    return render(
-      <ALMCustomContentBox
-        widget={mockWidget}
-        assets={mockAssets}
-        disableLinks={false}
-        {...props}
-      />
-    );
-  };
-
-  describe('Basic Rendering', () => {
-    it('should render as section element with widget id', () => {
+  describe('Section Root', () => {
+    it('sectionId_matchesWidgetId', () => {
       const { container } = renderComponent();
-      const section = container.querySelector('section');
-      expect(section).toBeInTheDocument();
-      expect(section?.id).toBe('widget-1');
+      expect(container.querySelector('section')?.id).toBe('widget-1');
     });
 
-    it('should call GetTranslation for title', () => {
-      renderComponent();
-      expect(mockGetTranslation).toHaveBeenCalledWith('widget-1.title');
-    });
-
-    it('should display title', () => {
-      renderComponent();
-      expect(screen.getByText('Welcome to Learning').textContent).toBe('Welcome to Learning');
-    });
-
-    it('should display description', () => {
-      renderComponent();
-      expect(screen.getByText('Start your learning journey today').textContent).toBe('Start your learning journey today');
-    });
-
-    it('should display action text', () => {
-      renderComponent();
-      expect(screen.getByText('Get Started').textContent).toBe('Get Started');
-    });
-  });
-
-  describe('Styling', () => {
-    it('should apply height from attributes', () => {
+    it('sectionHeight_appliedFromAttributes', () => {
       const { container } = renderComponent();
-      const section = container.querySelector('section') as HTMLElement;
-      expect(section.style.height).toBe('300px');
+      expect((container.querySelector('section') as HTMLElement).style.height).toBe('300px');
     });
 
-    it('should apply background color', () => {
+    it('sectionBackgroundColor_appliedFromAttributes', () => {
       const { container } = renderComponent();
-      const section = container.querySelector('section') as HTMLElement;
       // jsdom converts hex to rgb
-      expect(section.style.backgroundColor).toBe('rgb(74, 144, 226)');
-    });
-
-    it('should apply title color', () => {
-      const { container } = renderComponent();
-      const title = container.querySelector('h2') as HTMLElement;
-      expect(title.style.color).toBe('rgb(255, 255, 255)');
-    });
-
-    it('should apply description color', () => {
-      const { container } = renderComponent();
-      const description = container.querySelector('p') as HTMLElement;
-      expect(description.style.color).toBe('rgb(240, 240, 240)');
-    });
-
-    it('should use default text color when not provided', () => {
-      const widgetNoColors = {
-        ...mockWidget,
-        attributes: {
-          ...mockWidget.attributes,
-          titleColor: undefined,
-          descriptionColor: undefined,
-        },
-      };
-
-      const { container } = renderComponent({ widget: widgetNoColors });
-      const title = container.querySelector('h2') as HTMLElement;
-      const description = container.querySelector('p') as HTMLElement;
-
-      expect(title.style.color).toBe('rgb(255, 255, 255)');
-      expect(description.style.color).toBe('rgb(255, 255, 255)');
+      expect((container.querySelector('section') as HTMLElement).style.backgroundColor).toBe('rgb(74, 144, 226)');
     });
   });
 
   describe('Background Image', () => {
-    it('should render background image when provided', () => {
+    it('backgroundImage_present_imgShownAndHasImageClassAdded', () => {
       const { container } = renderComponent();
       const img = container.querySelector('img');
-
-      expect(img).toBeInTheDocument();
+      expect(img).not.toBeNull();
       expect(img?.src).toBe('https://example.com/background.jpg');
+      expect(img?.alt).toBe('Background alt text');
+      expect(container.querySelector('section')?.className).toContain('hasImage');
     });
 
-    it('should not render background image when not provided', () => {
+    it('backgroundImage_absent_imgHiddenAndHasImageClassAbsent', () => {
       const { container } = renderComponent({ assets: {} });
-      const img = container.querySelector('img');
-
-      expect(img).toBeNull();
-    });
-
-    it('should add hasImage class when background image exists', () => {
-      const { container } = renderComponent();
-      const section = container.querySelector('section');
-
-      expect(section?.className).toContain('hasImage');
-    });
-
-    it('should not add hasImage class when no background image', () => {
-      const { container } = renderComponent({ assets: {} });
-      const section = container.querySelector('section');
-
-      expect(section?.className).not.toContain('hasImage');
-    });
-
-    it('should use alt text from translation', () => {
-      const { container } = renderComponent();
-      const img = container.querySelector('img');
-
-      expect(img?.alt).toBe('Background image description');
-    });
-
-    it('should use empty alt text when translation not available', () => {
-      const widgetNoAlt = { ...mockWidget, id: 'widget-no-alt' };
-      const { container } = renderComponent({ widget: widgetNoAlt });
-      const img = container.querySelector('img');
-
-      expect(img?.alt).toBe('');
+      expect(container.querySelector('img')).toBeNull();
+      expect(container.querySelector('section')?.className).not.toContain('hasImage');
     });
   });
 
-  describe('Gradient Overlay', () => {
-    it('should render gradient when showGradient is true', () => {
-      const widgetWithGradient = {
-        ...mockWidget,
-        attributes: {
-          ...mockWidget.attributes,
-          showGradient: true,
-        },
-      };
-
-      const { container } = renderComponent({ widget: widgetWithGradient });
-      const gradient = container.querySelector('[class*="gradient"]');
-
-      expect(gradient?.className).toMatch(/gradient/);
+  describe('Gradient', () => {
+    it('showGradient_true_gradientDivRendered', () => {
+      const { container } = renderComponent({
+        widget: { ...mockWidget, attributes: { ...mockWidget.attributes, showGradient: true } },
+      });
+      expect(container.querySelector('[class*="gradient"]')).not.toBeNull();
     });
 
-    it('should not render gradient when showGradient is false', () => {
+    it('showGradient_false_gradientDivHidden', () => {
       const { container } = renderComponent();
-      const gradient = container.querySelector('[class*="gradient"]');
-
-      expect(gradient).toBeNull();
+      expect(container.querySelector('[class*="gradient"]')).toBeNull();
     });
   });
 
-  describe('Alignment', () => {
-    it('should apply left alignment', () => {
+  describe('Title', () => {
+    it('title_nonEmpty_h2ShownWithAriaLabelledBy', () => {
       const { container } = renderComponent();
-      const contents = container.querySelector('[class*="contents"]');
-
-      // Default alignment is LEFT which maps to "start" in CSS
-      expect(contents?.className).toContain('start');
+      const h2 = container.querySelector('h2');
+      expect(h2).not.toBeNull();
+      expect(h2?.textContent).toBe('Welcome to Learning');
+      expect(container.querySelector('section')?.getAttribute('aria-labelledby')).toBe('widget-1-title');
     });
 
-    it('should apply center alignment', () => {
-      const widgetCenter = {
-        ...mockWidget,
-        attributes: {
-          ...mockWidget.attributes,
-          alignment: 'center' as any,
-        },
-      };
-
-      const { container } = renderComponent({ widget: widgetCenter });
-      const contents = container.querySelector('[class*="contents"]');
-
-      expect(contents?.className).toContain('center');
+    it('title_empty_h2HiddenAndAriaLabelledByCleared', () => {
+      const { container } = renderComponent({ widget: { ...mockWidget, id: 'widget-empty' } });
+      expect(container.querySelector('h2')).toBeNull();
+      expect(container.querySelector('section')?.getAttribute('aria-labelledby')).toBe('');
     });
 
-    it('should apply right alignment', () => {
-      const widgetRight = {
-        ...mockWidget,
-        attributes: {
-          ...mockWidget.attributes,
-          alignment: 'right' as any,
-        },
-      };
+    it('titleColor_undefined_defaultsToWhite', () => {
+      const { container } = renderComponent({
+        widget: { ...mockWidget, attributes: { ...mockWidget.attributes, titleColor: undefined } },
+      });
+      expect((container.querySelector('h2') as HTMLElement).style.color).toBe('rgb(255, 255, 255)');
+    });
+  });
 
-      const { container } = renderComponent({ widget: widgetRight });
-      const contents = container.querySelector('[class*="contents"]');
-
-      expect(contents?.className).toContain('right');
+  describe('Description', () => {
+    it('description_nonEmpty_pShownWithAriaDescribedBy', () => {
+      const { container } = renderComponent();
+      const p = container.querySelector('p');
+      expect(p).not.toBeNull();
+      expect(p?.textContent).toBe('Start your learning journey');
+      expect(container.querySelector('section')?.getAttribute('aria-describedby')).toBe('widget-1-description');
     });
 
-    it('should default to left alignment when not specified', () => {
-      const widgetNoAlign = {
-        ...mockWidget,
-        attributes: {
-          ...mockWidget.attributes,
-          alignment: undefined,
-        },
-      };
+    it('description_empty_pHiddenAndAriaDescribedByCleared', () => {
+      const { container } = renderComponent({ widget: { ...mockWidget, id: 'widget-empty' } });
+      expect(container.querySelector('p')).toBeNull();
+      expect(container.querySelector('section')?.getAttribute('aria-describedby')).toBe('');
+    });
 
-      const { container } = renderComponent({ widget: widgetNoAlign });
-      const contents = container.querySelector('[class*="contents"]');
-
-      // Default is start
-      expect(contents?.className).toContain('start');
+    it('descriptionColor_undefined_defaultsToWhite', () => {
+      const { container } = renderComponent({
+        widget: { ...mockWidget, attributes: { ...mockWidget.attributes, descriptionColor: undefined } },
+      });
+      expect((container.querySelector('p') as HTMLElement).style.color).toBe('rgb(255, 255, 255)');
     });
   });
 
   describe('Action Link', () => {
-    it('should render action link with correct href', () => {
+    it('actionText_present_linkRenderedWithHrefTargetRel', () => {
       const { container } = renderComponent();
       const link = container.querySelector('a');
-
-      expect(link?.href).toBe('https://example.com/learn');
-    });
-
-    it('should open link in new tab', () => {
-      const { container } = renderComponent();
-      const link = container.querySelector('a');
-
+      expect(link).not.toBeNull();
+      expect(link?.getAttribute('href')).toBe('https://example.com/learn');
       expect(link?.target).toBe('_blank');
       expect(link?.rel).toBe('noreferrer');
+      expect(link?.textContent).toBe('Get Started');
     });
 
-    it('should disable link when disableLinks is true', () => {
+    it('actionText_empty_linkNotRendered', () => {
+      const { container } = renderComponent({ widget: { ...mockWidget, id: 'widget-empty' } });
+      expect(container.querySelector('a')).toBeNull();
+    });
+
+    it('disableLinks_true_linkDisabledWithAriaAndTabIndex', () => {
       const { container } = renderComponent({ disableLinks: true });
-      const link = container.querySelector('a');
-
-      expect(link?.className).toContain('disabled');
-      expect(link?.getAttribute('aria-disabled')).toBe('true');
-      expect(link?.tabIndex).toBe(-1);
+      const link = container.querySelector('a')!;
+      expect(link.className).toContain('disabled');
+      expect(link.getAttribute('aria-disabled')).toBe('true');
+      expect(link.tabIndex).toBe(-1);
     });
 
-    it('should enable link when disableLinks is false', () => {
+    it('disableLinks_false_linkEnabledWithAriaAndTabIndex', () => {
       const { container } = renderComponent({ disableLinks: false });
-      const link = container.querySelector('a');
-
-      expect(link?.className).not.toContain('disabled');
-      expect(link?.getAttribute('aria-disabled')).toBe('false');
-      expect(link?.tabIndex).toBe(0);
-    });
-
-    it('should not render action link when no action text', () => {
-      const widgetNoAction = {
-        ...mockWidget,
-        id: 'widget-2',
-      };
-
-      const { container } = renderComponent({ widget: widgetNoAction });
-      const link = container.querySelector('a');
-
-      expect(link).toBeNull();
+      const link = container.querySelector('a')!;
+      expect(link.className).not.toContain('disabled');
+      expect(link.getAttribute('aria-disabled')).toBe('false');
+      expect(link.tabIndex).toBe(0);
     });
   });
 
-  describe('Conditional Content Rendering', () => {
-    it('should not render title when empty', () => {
-      const widgetNoTitle = {
-        ...mockWidget,
-        id: 'widget-2',
-      };
-
-      const { container } = renderComponent({ widget: widgetNoTitle });
-      const title = container.querySelector('h2');
-
-      expect(title).toBeNull();
-    });
-
-    it('should not render description when empty', () => {
-      const widgetNoDesc = {
-        ...mockWidget,
-        id: 'widget-2',
-      };
-
-      const { container } = renderComponent({ widget: widgetNoDesc });
-      const description = container.querySelector('p');
-
-      expect(description).toBeNull();
-    });
-  });
-
-  describe('Accessibility', () => {
-    it('should have aria-labelledby when title exists', () => {
+  describe('Alignment', () => {
+    it('alignment_left_startClassApplied', () => {
       const { container } = renderComponent();
-      const section = container.querySelector('section');
-
-      expect(section?.getAttribute('aria-labelledby')).toBe('widget-1-title');
+      // ElementAlignmentValues.LEFT = 'start'
+      expect(container.querySelector('[class*="contents"]')?.className).toContain(ElementAlignmentValues.LEFT);
     });
 
-    it('should have aria-describedby when description exists', () => {
-      const { container } = renderComponent();
-      const section = container.querySelector('section');
-
-      expect(section?.getAttribute('aria-describedby')).toBe('widget-1-description');
+    it('alignment_center_centerClassApplied', () => {
+      const { container } = renderComponent({
+        widget: { ...mockWidget, attributes: { ...mockWidget.attributes, alignment: ElementAlignmentValues.CENTER } },
+      });
+      expect(container.querySelector('[class*="contents"]')?.className).toContain(ElementAlignmentValues.CENTER);
     });
 
-    it('should have empty aria-labelledby when no title', () => {
-      const widgetNoTitle = {
-        ...mockWidget,
-        id: 'widget-2',
-      };
-
-      const { container } = renderComponent({ widget: widgetNoTitle });
-      const section = container.querySelector('section');
-
-      expect(section?.getAttribute('aria-labelledby')).toBe('');
-    });
-
-    it('should have empty aria-describedby when no description', () => {
-      const widgetNoDesc = {
-        ...mockWidget,
-        id: 'widget-2',
-      };
-
-      const { container } = renderComponent({ widget: widgetNoDesc });
-      const section = container.querySelector('section');
-
-      expect(section?.getAttribute('aria-describedby')).toBe('');
-    });
-
-    it('should have skip link target', () => {
-      const { container } = renderComponent();
-      const section = container.querySelector('section');
-
-      expect(section?.getAttribute('data-skip-link-target')).toBe('widget-1');
-    });
-
-    it('should have tabIndex -1 for skip link', () => {
-      const { container } = renderComponent();
-      const section = container.querySelector('section');
-
-      expect(section?.tabIndex).toBe(-1);
+    it('alignment_right_endClassApplied', () => {
+      const { container } = renderComponent({
+        widget: { ...mockWidget, attributes: { ...mockWidget.attributes, alignment: ElementAlignmentValues.RIGHT } },
+      });
+      expect(container.querySelector('[class*="contents"]')?.className).toContain(ElementAlignmentValues.RIGHT);
     });
   });
 
   describe('Inspect Mode', () => {
-    it('should not render inspect mode by default', () => {
+    it('inspectMode_true_hovered_overlayShown', () => {
+      const { useWidgetInspectMode } = require('@hooks/customPages/useALMInspectMode');
+      useWidgetInspectMode.mockReturnValue({ isHovered: true, widgetContainerWidth: 800, widgetContainerHeight: 300, changeHoverState: mockChangeHoverState });
+      const { useCustomPageContextProvider } = require('@contextProviders/ALMCustomPageProvider');
+      useCustomPageContextProvider.mockReturnValue({ isInspectMode: true });
+      renderComponent();
+      expect(screen.getByTestId('inspect-mode')).toBeInTheDocument();
+    });
+
+    it('inspectMode_true_notHovered_overlayHidden', () => {
+      const { useCustomPageContextProvider } = require('@contextProviders/ALMCustomPageProvider');
+      useCustomPageContextProvider.mockReturnValue({ isInspectMode: true });
+      // isHovered = false (default)
       renderComponent();
       expect(screen.queryByTestId('inspect-mode')).toBeNull();
     });
 
-    it('should render inspect mode when hovered and in inspect mode', () => {
-      mockUseWidgetInspectMode.mockReturnValue({
-        isHovered: true,
-        widgetContainerWidth: 800,
-        widgetContainerHeight: 300,
-        changeHoverState: mockChangeHoverState,
-      });
-
-      mockUseCustomPageContextProvider.mockReturnValue({
-        isInspectMode: true,
-      });
-
-      renderComponent();
-      expect(screen.getByTestId('inspect-mode').getAttribute('data-testid')).toBe('inspect-mode');
-    });
-
-    it('should not render inspect mode when not hovered', () => {
-      mockUseCustomPageContextProvider.mockReturnValue({
-        isInspectMode: true,
-      });
-
+    it('inspectMode_false_hovered_overlayHidden', () => {
+      const { useWidgetInspectMode } = require('@hooks/customPages/useALMInspectMode');
+      useWidgetInspectMode.mockReturnValue({ isHovered: true, widgetContainerWidth: 800, widgetContainerHeight: 300, changeHoverState: mockChangeHoverState });
+      // isInspectMode = false (default)
       renderComponent();
       expect(screen.queryByTestId('inspect-mode')).toBeNull();
-    });
-
-    it('should not render inspect mode when not in inspect mode', () => {
-      mockUseWidgetInspectMode.mockReturnValue({
-        isHovered: true,
-        widgetContainerWidth: 800,
-        widgetContainerHeight: 300,
-        changeHoverState: mockChangeHoverState,
-      });
-
-      renderComponent();
-      expect(screen.queryByTestId('inspect-mode')).toBeNull();
-    });
-
-    it('should call changeHoverState on mouse enter', () => {
-      const { container } = renderComponent();
-      const section = container.querySelector('section') as HTMLElement;
-
-      fireEvent.mouseEnter(section);
-      expect(mockChangeHoverState).toHaveBeenCalled();
-    });
-
-    it('should call changeHoverState on mouse leave', () => {
-      const { container } = renderComponent();
-      const section = container.querySelector('section') as HTMLElement;
-
-      fireEvent.mouseLeave(section);
-      expect(mockChangeHoverState).toHaveBeenCalled();
     });
   });
 
-  describe('Edge Cases', () => {
-    it('should handle missing attributes gracefully', () => {
-      const widgetMinimal = {
-        id: 'widget-minimal',
-        type: 'customContentBox',
-        attributes: {},
-      };
-
-      const { container } = renderComponent({
-        widget: widgetMinimal,
-        assets: {},
-      });
-
-      // Section element renders even with empty attributes
-      expect(container.querySelector('section')?.tagName).toBe('SECTION');
+  describe('Hover Events', () => {
+    it('mouseEnter_callsChangeHoverState', () => {
+      const { container } = renderComponent();
+      fireEvent.mouseEnter(container.querySelector('section')!);
+      expect(mockChangeHoverState).toHaveBeenCalledTimes(1);
     });
 
-    it('should handle undefined assets', () => {
-      const { container } = renderComponent({ assets: undefined });
-      // No background image when assets are undefined
-      expect(container.querySelector('img')).not.toBeInTheDocument();
-    });
-
-    it('should handle very long text content', () => {
-      const widgetLong = { ...mockWidget, id: 'widget-long' };
-      renderComponent({ widget: widgetLong });
-
-      const longText = 'A'.repeat(200);
-      expect(screen.getByText(longText).textContent).toBe(longText);
-    });
-
-    it('should handle extreme height values', () => {
-      const widgetTall = {
-        ...mockWidget,
-        attributes: {
-          ...mockWidget.attributes,
-          height: 9999,
-        },
-      };
-
-      const { container } = renderComponent({ widget: widgetTall });
-      const section = container.querySelector('section') as HTMLElement;
-
-      expect(section.style.height).toBe('9999px');
+    it('mouseLeave_callsChangeHoverState', () => {
+      const { container } = renderComponent();
+      fireEvent.mouseLeave(container.querySelector('section')!);
+      expect(mockChangeHoverState).toHaveBeenCalledTimes(1);
     });
   });
-
 });

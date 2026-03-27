@@ -1,5 +1,7 @@
 import React from 'react';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
+import { waitFor } from '@testing-library/dom';
+import { act } from 'react-dom/test-utils';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 import { IntlProvider } from 'react-intl';
@@ -87,7 +89,7 @@ describe('PrimeCommunityAddPost', () => {
 
   it('unmount_cleanup_doesNotFireHandlerAfterUnmount', () => {
     const { unmount } = renderComponent();
-    unmount();
+    act(() => { unmount(); });
 
     document.dispatchEvent(new Event(ALM_SHOW_POST_CONFIRMATION));
 

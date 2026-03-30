@@ -43,7 +43,10 @@ export function ALMLikertQuestionComponent({
           aria-labelledby={`${question.id}-question-text`}
           onChange={handleAnswerChange}
         >
-          <Radio {...radioLabelProps} value={GetTranslation('text.strongly.disagree')}>
+          <Radio
+            UNSAFE_className={isNarrow ? '' : styles.radio_label}
+            value={GetTranslation('text.strongly.disagree')}
+          >
             {GetTranslation('alm.feedback.text.stronglydisagree')}
           </Radio>
           <Radio {...radioLabelProps} value={GetTranslation('text.disagree')}>
@@ -55,10 +58,7 @@ export function ALMLikertQuestionComponent({
           <Radio {...radioLabelProps} value={GetTranslation('text.agree')}>
             {GetTranslation('alm.feedback.text.agree')}
           </Radio>
-          <Radio
-            UNSAFE_className={isNarrow ? '' : styles.radio_label}
-            value={GetTranslation('text.strongly.agree')}
-          >
+          <Radio {...radioLabelProps} value={GetTranslation('text.strongly.agree')}>
             {GetTranslation('alm.feedback.text.stronglyagree')}
           </Radio>
         </RadioGroup>

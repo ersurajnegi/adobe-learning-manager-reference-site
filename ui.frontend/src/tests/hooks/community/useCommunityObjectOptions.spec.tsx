@@ -1,6 +1,6 @@
 /**
  * Unit Tests for useCommunityObjectOptions Hook
- * 
+ *
  * Hook handles:
  * - Deleting posts (DELETE + Redux dispatch)
  * - Reporting post abuse (POST with body)
@@ -8,7 +8,7 @@
  * - Reporting comment abuse (POST with body)
  * - Deleting replies (DELETE + Redux dispatch)
  * - Reporting reply abuse (POST with body)
- * 
+ *
  * Testing Strategy:
  * - Module integrity and exports
  * - Redux integration (useDispatch)
@@ -25,7 +25,11 @@ import { act } from '@testing-library/react';
 import React from 'react';
 import ReactDOM from 'react-dom';
 import { useCommunityObjectOptions } from '../../../almLib/hooks/community/useCommunityObjectOptions';
-import { deletePost, deleteComment, deleteReply } from '../../../almLib/store/actions/social/action';
+import {
+  deletePost,
+  deleteComment,
+  deleteReply,
+} from '../../../almLib/store/actions/social/action';
 
 // Custom renderHook implementation for React Testing Library v9
 function renderHook<T>(hookCallback: () => T) {
@@ -78,9 +82,9 @@ jest.mock('../../../almLib/utils/global', () => ({
 }));
 
 jest.mock('../../../almLib/store/actions/social/action', () => ({
-  deletePost: jest.fn((payload) => ({ type: 'DELETE_POST', payload })),
-  deleteComment: jest.fn((payload) => ({ type: 'DELETE_COMMENT', payload })),
-  deleteReply: jest.fn((payload) => ({ type: 'DELETE_REPLY', payload })),
+  deletePost: jest.fn(payload => ({ type: 'DELETE_POST', payload })),
+  deleteComment: jest.fn(payload => ({ type: 'DELETE_COMMENT', payload })),
+  deleteReply: jest.fn(payload => ({ type: 'DELETE_REPLY', payload })),
 }));
 
 describe('useCommunityObjectOptions', () => {
@@ -964,4 +968,3 @@ describe('useCommunityObjectOptions', () => {
     });
   });
 });
-

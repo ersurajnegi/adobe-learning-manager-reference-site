@@ -1,6 +1,6 @@
 /**
  * Unit Tests for useCompliance Hook
- * 
+ *
  * Hook handles:
  * - Compliance enrollment data fetching and categorization
  * - Deadline categorization (OVERDUE, UPCOMING, ONTRACK)
@@ -10,7 +10,7 @@
  * - Alternative completion filtering
  * - Complex state management across multiple useEffect chains
  * - Donut chart data preparation
- * 
+ *
  * Testing Strategy:
  * Due to the complexity of this hook (multiple chained useEffects, complex state updates,
  * and API orchestration), this test suite focuses on:
@@ -18,7 +18,7 @@
  * 2. Pure utility functions (getDeadlineCategory, getSelectedCategoryData)
  * 3. Basic state management
  * 4. Error handling
- * 
+ *
  * Note: Comprehensive integration testing is recommended for the full useEffect chains
  * and complex state update scenarios.
  */
@@ -93,7 +93,8 @@ jest.mock('../../../almLib/utils/jsonAPIAdapter', () => ({
 }));
 
 jest.mock('../../../almLib/utils/catalog', () => ({
-  splitStringIntoArray: (str: string, delimiter: string) => mockSplitStringIntoArray(str, delimiter),
+  splitStringIntoArray: (str: string, delimiter: string) =>
+    mockSplitStringIntoArray(str, delimiter),
 }));
 
 jest.mock('../../../almLib/utils/translationService', () => ({
@@ -128,15 +129,17 @@ describe('useCompliance', () => {
     mockGetALMConfig.mockReturnValue(mockConfig);
     mockIsAccAltCompletionEnabled.mockReturnValue(false);
     mockGetTranslation.mockImplementation((key: string) => key);
-    mockSplitStringIntoArray.mockImplementation((str: string, delimiter: string) => 
+    mockSplitStringIntoArray.mockImplementation((str: string, delimiter: string) =>
       str ? str.split(delimiter) : []
     );
 
     // Default API responses
-    mockRestAdapterGet.mockResolvedValue(JSON.stringify({
-      data: [],
-      links: { next: '' }
-    }));
+    mockRestAdapterGet.mockResolvedValue(
+      JSON.stringify({
+        data: [],
+        links: { next: '' },
+      })
+    );
 
     mockJsonApiParse.mockReturnValue({
       learningObjectInstanceEnrollmentList: [],
@@ -228,7 +231,7 @@ describe('useCompliance', () => {
 
       const pastDate = new Date();
       pastDate.setDate(pastDate.getDate() - 5);
-      
+
       const category = result.current.getDeadlineCategory(pastDate.toISOString());
       expect(category).toBe('OVERDUE');
     });
@@ -241,7 +244,7 @@ describe('useCompliance', () => {
 
       const upcomingDate = new Date();
       upcomingDate.setDate(upcomingDate.getDate() + 15);
-      
+
       const category = result.current.getDeadlineCategory(upcomingDate.toISOString());
       expect(category).toBe('UPCOMING');
     });
@@ -254,7 +257,7 @@ describe('useCompliance', () => {
 
       const futureDate = new Date();
       futureDate.setDate(futureDate.getDate() + 45);
-      
+
       const category = result.current.getDeadlineCategory(futureDate.toISOString());
       expect(category).toBe('ONTRACK');
     });
@@ -266,7 +269,7 @@ describe('useCompliance', () => {
       });
 
       const today = new Date();
-      
+
       const category = result.current.getDeadlineCategory(today.toISOString());
       expect(category).toBe('UPCOMING');
     });
@@ -279,7 +282,7 @@ describe('useCompliance', () => {
 
       const thirtyDaysFromNow = new Date();
       thirtyDaysFromNow.setDate(thirtyDaysFromNow.getDate() + 30);
-      
+
       const category = result.current.getDeadlineCategory(thirtyDaysFromNow.toISOString());
       expect(category).toBe('UPCOMING');
     });
@@ -329,10 +332,12 @@ describe('useCompliance', () => {
 
   describe('fetchBatchEnrollments', () => {
     it('should set isLoading to true during fetch', async () => {
-      mockRestAdapterGet.mockResolvedValue(JSON.stringify({
-        data: [],
-        links: { next: '' }
-      }));
+      mockRestAdapterGet.mockResolvedValue(
+        JSON.stringify({
+          data: [],
+          links: { next: '' },
+        })
+      );
       mockJsonApiParse.mockReturnValue({
         learningObjectInstanceEnrollmentList: [],
       });
@@ -489,9 +494,9 @@ describe('useCompliance', () => {
             'filter.hasDeadline': true,
             'filter.completed': false,
             'filter.states': 'active',
-            'sort': 'dueDate',
+            sort: 'dueDate',
             'page[limit]': 100,
-            'includeHierarchicalEnrollments': true,
+            includeHierarchicalEnrollments: true,
           }),
         })
       );
@@ -529,10 +534,12 @@ describe('useCompliance', () => {
     });
 
     it('should set fetchingData to false after API call completes', async () => {
-      mockRestAdapterGet.mockResolvedValue(JSON.stringify({
-        data: [],
-        links: { next: '' }
-      }));
+      mockRestAdapterGet.mockResolvedValue(
+        JSON.stringify({
+          data: [],
+          links: { next: '' },
+        })
+      );
 
       let result: any;
       await act(async () => {
@@ -572,4 +579,3 @@ describe('useCompliance', () => {
     });
   });
 });
-

@@ -22,7 +22,7 @@ describe('price', () => {
 
   it('isCommerceEnabled', () => {
     expect(isCommerceEnabled()).toBe(true);
-    
+
     (getALMConfig as jest.Mock).mockReturnValue({ usageType: 'other' });
     expect(isCommerceEnabled()).toBe(false);
   });
@@ -30,10 +30,9 @@ describe('price', () => {
   it('canShowPriceFilter', () => {
     (getALMConfig as jest.Mock).mockReturnValue({ usageType: 'aem-commerce' });
     expect(canShowPriceFilter({} as any)).toBe(true);
-    
+
     (getALMConfig as jest.Mock).mockReturnValue({ usageType: 'other' });
     expect(canShowPriceFilter({ enableECommerce: true } as any)).toBe(true);
     expect(canShowPriceFilter({ enableECommerce: false } as any)).toBe(false);
   });
 });
-

@@ -352,11 +352,12 @@ const PrimeFeedbackWrapper: React.FC<{
   };
 
   const launchL1Feedback = () => {
-    const learningObjectForFeedback = launchFromEmail
-      ? orderedFeedbackLO[0]
-      : orderedFeedbackLO.shift();
+    if (orderedFeedbackLO.length === 0) {
+      return null;
+    }
+    const learningObjectForFeedback = orderedFeedbackLO[0];
     if (!learningObjectForFeedback) {
-      return;
+      return null;
     }
     const userNotification =
       loNotificationMap.current.get(learningObjectForFeedback.id) || ({} as PrimeUserNotification);
@@ -373,18 +374,29 @@ const PrimeFeedbackWrapper: React.FC<{
     );
   };
   const onL1FeedbackClose = (parentLoId: string, notificationId: string) => {
-    console.log('onL1FeedbackClose function triggered');
     if (notificationId && notificationId.length > 0) {
       setNotificationIds(prevIds => [...prevIds, notificationId]);
     }
-    if (
-      orderedFeedbackLO.length > 0 &&
-      parentLoId === learningObject?.id &&
-      learningObject?.loType === LEARNING_PROGRAM
-    ) {
-      setLaunchFeedbackDialog(true);
+    if (parentLoId === learningObject?.id && learningObject?.loType === LEARNING_PROGRAM) {
+      const remaining = orderedFeedbackLO.slice(1);
+      setOrderedFeedbackLO(remaining);
+      if (remaining.length === 0) {
+        setLaunchFeedbackDialog(false);
+        const allNotificationIds = notificationId
+          ? [...notificationIds, notificationId]
+          : notificationIds;
+        emitL1FeedbackClosed(allNotificationIds);
+        closeFeedbackWrapper();
+      } else {
+        setLaunchFeedbackDialog(true);
+      }
     } else {
-      closeFeedbackPopUp();
+      const allNotificationIds = notificationId
+        ? [...notificationIds, notificationId]
+        : notificationIds;
+      emitL1FeedbackClosed(allNotificationIds);
+      setLaunchFeedbackDialog(false);
+      closeFeedbackWrapper();
     }
   };
 

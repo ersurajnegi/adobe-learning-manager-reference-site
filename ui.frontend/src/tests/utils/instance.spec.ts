@@ -53,19 +53,13 @@ describe('instance', () => {
   });
 
   it('filterInstanceList', () => {
-    const instances = [
-      { locale: { name: 'en-US' } },
-      { locale: { name: 'fr-FR' } },
-    ] as any;
+    const instances = [{ locale: { name: 'en-US' } }, { locale: { name: 'fr-FR' } }] as any;
     const result = filterInstanceList(instances, 'en-US');
     expect(Array.isArray(result)).toBe(true);
   });
 
   it('getLoInstanceLocales', () => {
-    const instances = [
-      { locale: 'en-US' },
-      { locale: 'fr-FR' },
-    ] as any;
+    const instances = [{ locale: 'en-US' }, { locale: 'fr-FR' }] as any;
     const result = getLoInstanceLocales(instances);
     expect(result).toBeInstanceOf(Set);
     expect(result.has('en-US')).toBe(true);
@@ -82,4 +76,3 @@ describe('instance', () => {
     expect(result.all).toBeDefined();
   });
 });
-

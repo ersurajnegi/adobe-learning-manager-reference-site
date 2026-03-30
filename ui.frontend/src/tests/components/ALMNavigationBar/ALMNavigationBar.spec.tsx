@@ -352,5 +352,4 @@ describe('ALMNavigationBar', () => {
       expect(container.querySelector('.navbar')?.tagName).toBe('DIV');
     });
   });
-
 });

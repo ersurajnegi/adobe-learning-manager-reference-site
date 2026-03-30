@@ -314,5 +314,4 @@ describe('PrimeCommunityObjectInput', () => {
       expect(screen.getByTestId('link-preview')).toBeInTheDocument();
     });
   });
-
 });

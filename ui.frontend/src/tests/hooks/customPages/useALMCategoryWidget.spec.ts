@@ -1,6 +1,6 @@
 /**
  * Unit Tests for useALMCategoryWidget Hook
- * 
+ *
  * Hook handles:
  * - Fetching category widget data with pagination
  * - Cursor-based and offset-based pagination
@@ -334,7 +334,7 @@ describe('useALMCategoryWidget', () => {
           sourceIds: ['cat:1', 'cat:2', 'cat:3'],
         },
       };
-      
+
       mockGetPageLimitForWidget.mockReturnValue(2);
       mockGetCategoryWidgetData.mockResolvedValue({
         categories: mockCategories,
@@ -355,7 +355,7 @@ describe('useALMCategoryWidget', () => {
 
     it('should set fetchingData to true while fetching', async () => {
       let resolveFetch: any;
-      const fetchPromise = new Promise((resolve) => {
+      const fetchPromise = new Promise(resolve => {
         resolveFetch = resolve;
       });
       mockGetCategoryWidgetData.mockReturnValue(fetchPromise as any);
@@ -616,7 +616,7 @@ describe('useALMCategoryWidget', () => {
   describe('hasMoreResults', () => {
     it('should return true when not fetchedAll', () => {
       const { result } = renderHook(() => useALMCategoryWidget(mockWidget as any));
-      
+
       act(() => {
         result.current.updateState({ fetchedAll: false });
       });
@@ -627,7 +627,7 @@ describe('useALMCategoryWidget', () => {
 
     it('should return false when fetchedAll', () => {
       const { result } = renderHook(() => useALMCategoryWidget(mockWidget as any));
-      
+
       act(() => {
         result.current.updateState({ fetchedAll: true });
       });
@@ -676,6 +676,4 @@ describe('useALMCategoryWidget', () => {
       expect(result.current.searchString).toBe('new search');
     });
   });
-  
 });
-

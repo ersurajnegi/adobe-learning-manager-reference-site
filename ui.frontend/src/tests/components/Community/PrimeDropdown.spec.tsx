@@ -71,5 +71,4 @@ describe('PrimeDropdown', () => {
     fireEvent.click(document.body);
     expect(isOpen(container)).toBe(false);
   });
-
 });

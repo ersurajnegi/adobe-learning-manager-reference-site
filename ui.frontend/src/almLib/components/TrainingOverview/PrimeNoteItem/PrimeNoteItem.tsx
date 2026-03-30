@@ -9,7 +9,18 @@ import {
 import styles from './PrimeNoteItem.module.css';
 import { GetTranslation, GetTranslationReplaced } from '../../../utils/translationService';
 import { getEnrolledInstancesCount } from '../../../utils/hooks';
-import { AUDIO, CP, DOC, ELEARNING, NOTE_SLIDE_PREFIX_STR, PDF, PPT, PR, VIDEO, XLS } from '../../../utils/constants';
+import {
+  AUDIO,
+  CP,
+  DOC,
+  ELEARNING,
+  NOTE_SLIDE_PREFIX_STR,
+  PDF,
+  PPT,
+  PR,
+  VIDEO,
+  XLS,
+} from '../../../utils/constants';
 import { AlertType } from '../../../common/Alert/AlertDialog';
 import { useAlert } from '../../../common/Alert/useAlert';
 import { NOTE_ICON } from '../../../utils/inline_svg';
@@ -193,7 +204,7 @@ const PrimeNoteItem: React.FC<{
     if (contentType === CP && note.marker?.includes(NOTE_SLIDE_PREFIX_STR)) {
       const slideNumber = note.marker.split(NOTE_SLIDE_PREFIX_STR)[1];
       return GetTranslationReplaced('alm.text.slide', `${slideNumber}`);
-    }else if (
+    } else if (
       contentType === CP ||
       contentType === PR ||
       contentType === VIDEO ||

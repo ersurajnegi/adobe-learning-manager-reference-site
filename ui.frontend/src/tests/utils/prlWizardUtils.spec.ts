@@ -4,8 +4,15 @@ jest.mock('@almLib/utils/constants', () => ({
 }));
 
 import {
-  WIZARD_STEP, POPUP_VIEW, isNextButtonEnable, getIsRolesEnabled, getIsProductsEnabled,
-  checkIfWeCanShowPRLWizard, getProductsData, getRolesData, getLevelsData
+  WIZARD_STEP,
+  POPUP_VIEW,
+  isNextButtonEnable,
+  getIsRolesEnabled,
+  getIsProductsEnabled,
+  checkIfWeCanShowPRLWizard,
+  getProductsData,
+  getRolesData,
+  getLevelsData,
 } from '@almLib/utils/prlWizardUtils';
 
 describe('prlWizardUtils', () => {
@@ -34,7 +41,9 @@ describe('prlWizardUtils', () => {
   });
 
   it('checkIfWeCanShowPRLWizard', () => {
-    const account = { prlCriteria: { roles: { enabled: true }, products: { enabled: true } } } as any;
+    const account = {
+      prlCriteria: { roles: { enabled: true }, products: { enabled: true } },
+    } as any;
     expect(checkIfWeCanShowPRLWizard(account, [{}] as any, [{}] as any)).toBe(true);
     checkIfWeCanShowPRLWizard(account, [], [{}] as any);
   });
@@ -66,4 +75,3 @@ describe('prlWizardUtils', () => {
     expect(emptyResult.networkCall).toBeDefined();
   });
 });
-

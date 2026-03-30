@@ -23,11 +23,12 @@ import { getLocale } from './translationService';
 import { PrimeDispatchEvent, SendMessageToParent } from './widgets/base/EventHandlingBase';
 import { PrimeEvent } from './widgets/common';
 import { GetTranslation } from './translationService';
-import { isOfflineModeInApp, launchOfflinePlayer, isLoadedInsideApp } from './mobileAppUtils/appUtils';
 import {
-  generateAllOverviewLinksForLO,
-  getOfflineSyncUrls,
-} from './mobileAppUtils/downloadUtils';
+  isOfflineModeInApp,
+  launchOfflinePlayer,
+  isLoadedInsideApp,
+} from './mobileAppUtils/appUtils';
+import { generateAllOverviewLinksForLO, getOfflineSyncUrls } from './mobileAppUtils/downloadUtils';
 // let currenttrainingId = "";
 let playerIframe: HTMLIFrameElement | null = null;
 let savedScrollPosition = 0;
@@ -53,25 +54,25 @@ export function LaunchPlayer(props: any) {
 
   if (isOfflineModeInApp()) {
     console.log('LaunchPlayer: Offline mode detected, launching offline player');
-    
+
     const lo = props.lo;
     const instanceId = props.instanceId || '';
-    
+
     let overviewLinks: string[] = [];
     let offlineSyncLinks: string[] = [];
-    
+
     if (lo) {
       overviewLinks = generateAllOverviewLinksForLO(lo, instanceId);
       offlineSyncLinks = getOfflineSyncUrls(lo, instanceId);
     }
-    
+
     launchOfflinePlayer({
       offlinePlayerUrl: playeURL,
       loOverviewLink: overviewLinks[0] || '',
       offlineSyncLinks: offlineSyncLinks,
       subLoOverviewLinks: overviewLinks.slice(1),
     });
-    
+
     getALMObject().playerLaunchTimeStamp = Date.now();
     return;
   }

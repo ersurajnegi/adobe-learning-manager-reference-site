@@ -992,7 +992,7 @@ describe('timezoneUtils', () => {
       // Should fallback to timezone map
       const result = getFormattedTimezoneDisplay(mockUser);
       expect(result).toBeDefined();
-      
+
       // Restore original
       global.Intl.DateTimeFormat = originalDateTimeFormat;
     });
@@ -1024,14 +1024,14 @@ describe('timezoneUtils', () => {
 
       const result = getFormattedTimezoneDisplay(mockUser);
       expect(result).toBeDefined();
-      
+
       global.Intl.DateTimeFormat = originalDateTimeFormat;
     });
 
     it('should handle date formatting edge cases', () => {
       const veryEarlyDate = '1970-01-01T00:00:00Z';
       const veryLateDate = '2099-12-31T23:59:59Z';
-      
+
       const mockUser: PrimeUser = {
         id: 'user1',
         timeZoneCode: 'America/New_York',
@@ -1053,7 +1053,7 @@ describe('timezoneUtils', () => {
 
       const result1 = formatDateWithTimezone(veryEarlyDate, mockUser, 'en-US');
       expect(result1).toBeDefined();
-      
+
       const result2 = formatDateWithTimezone(veryLateDate, mockUser, 'en-US');
       expect(result2).toBeDefined();
     });
@@ -1097,7 +1097,7 @@ describe('timezoneUtils', () => {
     it('should handle same day comparison across timezones', () => {
       const date1 = '2024-01-15T23:00:00Z'; // Late in UTC
       const date2 = '2024-01-16T01:00:00Z'; // Early next day in UTC
-      
+
       const mockUser: PrimeUser = {
         id: 'user1',
         timeZoneCode: 'America/Los_Angeles', // PST is UTC-8

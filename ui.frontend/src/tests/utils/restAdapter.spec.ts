@@ -39,11 +39,7 @@ jest.mock('../../store/APIStore', () => ({
   },
 }));
 
-import {
-  RestAdapter,
-  IRestAdapterGetOptions,
-  IRestAdapterAjaxOptions,
-} from '@utils/restAdapter';
+import { RestAdapter, IRestAdapterGetOptions, IRestAdapterAjaxOptions } from '@utils/restAdapter';
 import * as globalUtils from '@utils/global';
 import store from '../../store/APIStore';
 import { AppMode, NetworkStatus } from '@utils/mobileAppUtils/appConstants';

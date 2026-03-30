@@ -27,9 +27,12 @@ export function showDontRecommend(widget: Widget, account: PrimeAccount): boolea
   const accountTypes = [CPENEW, CPE, LMS];
 
   if (
-    [WidgetTypeNew.MYLEARNING, WidgetTypeNew.BOOKMARKS, WidgetTypeNew.ADMIN_RECO].includes(
-      widget.type!
-    ) ||
+    [
+      WidgetTypeNew.MYLEARNING,
+      WidgetTypeNew.BOOKMARKS,
+      WidgetTypeNew.ADMIN_RECO,
+      WidgetTypeNew.VIRTUAL_COACH,
+    ].includes(widget.type!) ||
     (accountTypes.includes(recommendationAccountType) && !enabled)
   ) {
     return false;
@@ -227,7 +230,11 @@ export const sendSkipLinksEvent = (widgets: Widget[], recommendationStripList?: 
   widgets.forEach((item: any) => {
     if (item.widgets && item.widgets.length > 0) {
       item.widgets.forEach((widget: Widget) => {
-        if (widget.type === WidgetTypeNew.RECOMMENDATIONS && recommendationStripList && recommendationStripList?.length > 0) {
+        if (
+          widget.type === WidgetTypeNew.RECOMMENDATIONS &&
+          recommendationStripList &&
+          recommendationStripList?.length > 0
+        ) {
           recommendationStripList?.forEach((recommendationStrip: Widget) => {
             const { attributes, layoutAttributes } = recommendationStrip;
             if (attributes?.heading && attributes?.isStripHidden !== true && layoutAttributes?.id) {

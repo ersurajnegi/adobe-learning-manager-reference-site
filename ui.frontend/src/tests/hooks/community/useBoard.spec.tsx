@@ -1,12 +1,12 @@
 /**
  * Unit Tests for useBoard Hook
- * 
+ *
  * Hook handles:
  * - Fetching board data from API
  * - Redux state management (useSelector, useDispatch)
  * - Automatic fetching on mount
  * - Error handling
- * 
+ *
  * Testing Strategy:
  * - Module integrity and exports
  * - Redux integration (selector, dispatch)
@@ -182,7 +182,7 @@ describe('useBoard', () => {
         url: 'https://api.example.com/boards/board-123',
         params: {
           'filter.state': 'ACTIVE',
-          'include': 'createdBy,skills',
+          include: 'createdBy,skills',
         },
       });
     });
@@ -344,9 +344,7 @@ describe('useBoard', () => {
         renderHook(() => useBoard(mockBoardId));
       });
 
-      expect(consoleLogSpy).toHaveBeenCalledWith(
-        expect.stringContaining(errorMessage)
-      );
+      expect(consoleLogSpy).toHaveBeenCalledWith(expect.stringContaining(errorMessage));
 
       consoleLogSpy.mockRestore();
     });
@@ -431,18 +429,18 @@ describe('useBoard', () => {
       });
 
       const fetchBoard = result.current.fetchBoard;
-      
+
       // Verify it's a stable function
       expect(typeof fetchBoard).toBe('function');
       expect(fetchBoard).toBeDefined();
-      
+
       // Can be called multiple times
       jest.clearAllMocks();
       await act(async () => {
         await fetchBoard();
       });
       expect(mockRestAdapterGet).toHaveBeenCalledTimes(1);
-      
+
       jest.clearAllMocks();
       await act(async () => {
         await fetchBoard();
@@ -607,4 +605,3 @@ describe('useBoard', () => {
     });
   });
 });
-

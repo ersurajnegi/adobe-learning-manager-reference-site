@@ -1,6 +1,6 @@
 /**
  * Unit Tests for useReplies Hook
- * 
+ *
  * Hook handles:
  * - Fetching replies for a comment with error handling
  * - Adding new replies with bad word detection
@@ -8,7 +8,7 @@
  * - Loading more replies (pagination)
  * - Redux state management
  * - URL sanitization with addHttpsToHref
- * 
+ *
  * Testing Strategy:
  * - Module integrity and exports
  * - Redux integration (useSelector, useDispatch)
@@ -24,7 +24,11 @@ import { act } from '@testing-library/react';
 import React from 'react';
 import ReactDOM from 'react-dom';
 import { useReplies } from '../../../almLib/hooks/community/useReplies';
-import { loadReplies, paginateReplies, updateReply } from '../../../almLib/store/actions/social/action';
+import {
+  loadReplies,
+  paginateReplies,
+  updateReply,
+} from '../../../almLib/store/actions/social/action';
 
 // Custom renderHook implementation for React Testing Library v9
 function renderHook<T>(hookCallback: () => T) {
@@ -100,9 +104,9 @@ jest.mock('../../../almLib/common/APIService', () => {
 });
 
 jest.mock('../../../almLib/store/actions/social/action', () => ({
-  loadReplies: jest.fn((payload) => ({ type: 'LOAD_REPLIES', payload })),
-  paginateReplies: jest.fn((payload) => ({ type: 'PAGINATE_REPLIES', payload })),
-  updateReply: jest.fn((payload) => ({ type: 'UPDATE_REPLY', payload })),
+  loadReplies: jest.fn(payload => ({ type: 'LOAD_REPLIES', payload })),
+  paginateReplies: jest.fn(payload => ({ type: 'PAGINATE_REPLIES', payload })),
+  updateReply: jest.fn(payload => ({ type: 'UPDATE_REPLY', payload })),
 }));
 
 describe('useReplies', () => {
@@ -117,7 +121,7 @@ describe('useReplies', () => {
       primeApiURL: 'https://api.example.com/',
     });
 
-    mockUseSelector.mockImplementation((selector) => {
+    mockUseSelector.mockImplementation(selector => {
       const state = {
         social: {
           replies: {
@@ -152,7 +156,7 @@ describe('useReplies', () => {
       reply: { id: 'reply-1', text: 'Updated reply' },
     });
 
-    mockAddHttpsToHref.mockImplementation((input) => input);
+    mockAddHttpsToHref.mockImplementation(input => input);
 
     mockAPIServiceLoadMore.mockResolvedValue({
       replyList: [{ id: 'reply-3', text: 'Reply 3' }],
@@ -177,11 +181,11 @@ describe('useReplies', () => {
       expect(mockRestAdapterGet).toHaveBeenCalledWith({
         url: 'https://api.example.com//comments/comment-456/replies?',
         params: {
-          'sort': '-dateCreated',
+          sort: '-dateCreated',
           'filter.state': 'ACTIVE',
           'page[offset]': '0',
           'page[limit]': '10',
-          'include': 'createdBy',
+          include: 'createdBy',
         },
       });
     });
@@ -625,7 +629,7 @@ describe('useReplies', () => {
     });
 
     it('should not call loadMore when next is empty', async () => {
-      mockUseSelector.mockImplementation((selector) => {
+      mockUseSelector.mockImplementation(selector => {
         const state = {
           social: {
             replies: {
@@ -849,4 +853,3 @@ describe('useReplies', () => {
     });
   });
 });
-

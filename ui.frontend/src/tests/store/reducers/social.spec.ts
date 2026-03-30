@@ -609,9 +609,7 @@ describe('social reducer', () => {
     });
 
     it('should update comment count on LOAD_COMMENTS', () => {
-      const posts: PrimePost[] = [
-        { id: 'post:1', text: 'Post 1', commentCount: 0 } as PrimePost,
-      ];
+      const posts: PrimePost[] = [{ id: 'post:1', text: 'Post 1', commentCount: 0 } as PrimePost];
 
       const loadAction = {
         type: LOAD_BOARD_DETAILS,
@@ -633,9 +631,7 @@ describe('social reducer', () => {
     });
 
     it('should not update comment count if no selectedPostId', () => {
-      const posts: PrimePost[] = [
-        { id: 'post:1', text: 'Post 1', commentCount: 0 } as PrimePost,
-      ];
+      const posts: PrimePost[] = [{ id: 'post:1', text: 'Post 1', commentCount: 0 } as PrimePost];
 
       const loadAction = {
         type: LOAD_BOARD_DETAILS,
@@ -657,9 +653,7 @@ describe('social reducer', () => {
     });
 
     it('should add user poll for post', () => {
-      const posts: PrimePost[] = [
-        { id: 'post:1', text: 'Post 1', userPoll: null } as PrimePost,
-      ];
+      const posts: PrimePost[] = [{ id: 'post:1', text: 'Post 1', userPoll: null } as PrimePost];
 
       const loadAction = {
         type: LOAD_BOARD_DETAILS,
@@ -678,9 +672,7 @@ describe('social reducer', () => {
     });
 
     it('should update post', () => {
-      const posts: PrimePost[] = [
-        { id: 'post:1', text: 'Old Text' } as PrimePost,
-      ];
+      const posts: PrimePost[] = [{ id: 'post:1', text: 'Old Text' } as PrimePost];
 
       const loadAction = {
         type: LOAD_BOARD_DETAILS,
@@ -708,7 +700,10 @@ describe('social reducer', () => {
 
       // Starting with state that has null posts items
       const baseState = social(undefined, { type: '@@INIT' });
-      const stateWithNullPosts = { ...baseState, posts: { items: null, next: null, paginating: false } };
+      const stateWithNullPosts = {
+        ...baseState,
+        posts: { items: null, next: null, paginating: false },
+      };
       const state = social(stateWithNullPosts as any, action);
 
       expect(state.posts.items).toEqual([]);
@@ -722,7 +717,10 @@ describe('social reducer', () => {
 
       // Starting with state that has null posts items
       const baseState = social(undefined, { type: '@@INIT' });
-      const stateWithNullPosts = { ...baseState, posts: { items: null, next: null, paginating: false } };
+      const stateWithNullPosts = {
+        ...baseState,
+        posts: { items: null, next: null, paginating: false },
+      };
       const state = social(stateWithNullPosts as any, action);
 
       expect(state.posts.items).toEqual([]);
@@ -737,7 +735,10 @@ describe('social reducer', () => {
 
       // Starting with state that has null posts items
       const baseState = social(undefined, { type: '@@INIT' });
-      const stateWithNullPosts = { ...baseState, posts: { items: null, next: null, paginating: false } };
+      const stateWithNullPosts = {
+        ...baseState,
+        posts: { items: null, next: null, paginating: false },
+      };
       const state = social(stateWithNullPosts as any, action);
 
       expect(state.posts.items).toEqual([]);
@@ -766,9 +767,7 @@ describe('social reducer', () => {
     });
 
     it('should update post preview data', () => {
-      const posts: PrimePost[] = [
-        { id: 'post:1', text: 'Post 1', previewData: null } as PrimePost,
-      ];
+      const posts: PrimePost[] = [{ id: 'post:1', text: 'Post 1', previewData: null } as PrimePost];
 
       const loadAction = {
         type: LOAD_BOARD_DETAILS,
@@ -1110,7 +1109,12 @@ describe('social reducer', () => {
 
     it('should update reply count on LOAD_REPLIES', () => {
       const comments: PrimeComment[] = [
-        { id: 'comment:1', text: 'Comment 1', replyCount: 0, parent: { id: 'post:1' } } as PrimeComment,
+        {
+          id: 'comment:1',
+          text: 'Comment 1',
+          replyCount: 0,
+          parent: { id: 'post:1' },
+        } as PrimeComment,
       ];
 
       const loadCommentsAction = {
@@ -1205,7 +1209,12 @@ describe('social reducer', () => {
 
     it('should update comment preview data', () => {
       const comments: PrimeComment[] = [
-        { id: 'comment:1', text: 'Comment', previewData: null, parent: { id: 'post:1' } } as PrimeComment,
+        {
+          id: 'comment:1',
+          text: 'Comment',
+          previewData: null,
+          parent: { id: 'post:1' },
+        } as PrimeComment,
       ];
 
       const loadAction = {
@@ -1581,7 +1590,10 @@ describe('social reducer', () => {
 
       // Starting with state that has null replies items
       const baseState = social(undefined, { type: '@@INIT' });
-      const stateWithNullReplies = { ...baseState, replies: { items: null, next: null, paginating: false } };
+      const stateWithNullReplies = {
+        ...baseState,
+        replies: { items: null, next: null, paginating: false },
+      };
       const state = social(stateWithNullReplies as any, action);
 
       expect(state.replies.items).toEqual([]);
@@ -1596,7 +1608,10 @@ describe('social reducer', () => {
 
       // Starting with state that has null replies items
       const baseState = social(undefined, { type: '@@INIT' });
-      const stateWithNullReplies = { ...baseState, replies: { items: null, next: null, paginating: false } };
+      const stateWithNullReplies = {
+        ...baseState,
+        replies: { items: null, next: null, paginating: false },
+      };
       const state = social(stateWithNullReplies as any, action);
 
       expect(state.replies.items).toEqual([]);
@@ -1630,7 +1645,12 @@ describe('social reducer', () => {
 
     it('should update reply preview data', () => {
       const replies: PrimeReply[] = [
-        { id: 'reply:1', text: 'Reply', previewData: null, parent: { id: 'comment:1' } } as PrimeReply,
+        {
+          id: 'reply:1',
+          text: 'Reply',
+          previewData: null,
+          parent: { id: 'comment:1' },
+        } as PrimeReply,
       ];
 
       const loadAction = {
@@ -1761,4 +1781,3 @@ describe('social reducer', () => {
     });
   });
 });
-

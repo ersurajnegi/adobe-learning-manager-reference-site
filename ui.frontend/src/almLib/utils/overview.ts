@@ -52,7 +52,7 @@ const getMandatoryPrerequisiteLoIds = (training: PrimeLearningObject): string[] 
 export const arePrerequisitesEnforcedAndCompleted = (
   training: PrimeLearningObject,
   account: PrimeAccount,
-  shouldConsiderPassStatus = false,
+  shouldConsiderPassStatus = false
 ) => {
   if (!training.prerequisiteLOs?.length || !training.isPrerequisiteEnforced) {
     return true;
@@ -173,7 +173,7 @@ export const checkIsTrainingLocked = (
     }
     return false;
   }
-  if (!arePrerequisitesEnforcedAndCompleted(parentLO,account,shouldConsiderPassStatus)) {
+  if (!arePrerequisitesEnforcedAndCompleted(parentLO, account, shouldConsiderPassStatus)) {
     return true;
   }
   if (!isSubLoOrderEnforced) {
@@ -268,7 +268,13 @@ const checkIsTrainingLockedInsideSections = (
   }
 
   // For Section Index > 0 and LO Index > 0
-  return checkIsTrainingLockedForSubLOs(training, parentSubLOs, shouldConsiderPassStatus,account, sections);
+  return checkIsTrainingLockedForSubLOs(
+    training,
+    parentSubLOs,
+    shouldConsiderPassStatus,
+    account,
+    sections
+  );
 };
 
 const checkIsTrainingLockedForSubLOs = (
@@ -276,7 +282,7 @@ const checkIsTrainingLockedForSubLOs = (
   parentSubLOs: PrimeLearningObject[],
   shouldConsiderPassStatus: boolean,
   account: PrimeAccount,
-  sections?: PrimeSections[],
+  sections?: PrimeSections[]
 ) => {
   // For subLO inside Certification, check all subLOs before the current subLO from parentSubLOs
   // For subLO inside LP Section, check all subLOs before the current subLO from its section

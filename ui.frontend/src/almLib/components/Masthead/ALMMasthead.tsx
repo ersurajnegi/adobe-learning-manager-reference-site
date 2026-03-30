@@ -333,25 +333,35 @@ const ALMMasthead = (props: any) => {
 
   const videoPlayer = (id: string, resetInterval: any, shouldResetInterval = false) => {
     const player = GetPrimeWindow().videojs(id);
-    if (player.error()) {
-      console.log(player.error());
-      player.error(null);
-      //player.errorDisplay!.el_!.classList!.add("vjs-hidden");
-      player.errors.timeout(300 * 1000);
-    }
-
-    player.controls(false);
-    player.muted(true);
-
     player.ready(() => {
-      if (shouldResetInterval && typeof resetInterval === 'function') {
-        resetInterval();
+      if (player.error()) {
+        console.log(player.error());
+        player.error(null);
+        //player.errorDisplay!.el_!.classList!.add("vjs-hidden");
+        player.errors.timeout(300 * 1000);
       }
-      player.currentTime(0);
-      const playPromise = player.play();
-      playPromise.catch((error: Error) => {
-        console.error('Error while playing video:', error);
-      });
+
+      player.controls(false);
+      player.muted(true);
+
+      const playVideo = () => {
+        if (shouldResetInterval && typeof resetInterval === 'function') {
+          resetInterval();
+        }
+        player.currentTime(0);
+        const playPromise = player.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch((error: Error) => {
+            console.error('Error while playing video:', error);
+          });
+        }
+      };
+
+      if (player.readyState() >= 3) {
+        playVideo();
+      } else {
+        player.one('canplay', playVideo);
+      }
 
       player.on('timeupdate', function () {
         if (player.currentTime() >= speed / 1000) {
@@ -459,6 +469,9 @@ const ALMMasthead = (props: any) => {
     if (mastHeadsArray.length === 1) {
       setRightArrowDisabled(true);
       setHideDots(true);
+      if (videoMap.has(0)) {
+        videoPlayer(videoMap.get(0), resetInterval);
+      }
       //no need to add event listeners if there is only one element
       return;
     }

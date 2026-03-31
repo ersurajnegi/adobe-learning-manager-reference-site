@@ -517,7 +517,8 @@ describe('useCategoryCard', () => {
       );
 
       // Should default to non-catalog behavior
-      expect(result.current).toBeDefined();
+      expect(result.current.imageUrl).toBeUndefined();
+      expect(result.current.description).toBeUndefined();
     });
   });
 
@@ -570,7 +571,8 @@ describe('useCategoryCard', () => {
         })
       );
 
-      expect(result.current).toBeDefined();
+      expect(result.current.id).toBeUndefined();
+      expect(result.current.name).toBeUndefined();
     });
   });
 });

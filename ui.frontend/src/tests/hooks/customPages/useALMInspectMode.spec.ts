@@ -349,8 +349,8 @@ describe('useWidgetInspectMode', () => {
       const { result } = renderHook(() => useWidgetInspectMode({ sectionRef: ref }));
 
       // Should return the default values (0 for client dimensions in DOM elements)
-      expect(result.current.widgetContainerWidth).toBeDefined();
-      expect(result.current.widgetContainerHeight).toBeDefined();
+      expect(result.current.widgetContainerWidth).toBe(0);
+      expect(result.current.widgetContainerHeight).toBe(0);
     });
 
     it('should work with fractional dimensions', () => {
@@ -395,7 +395,8 @@ describe('useWidgetInspectMode', () => {
   describe('Type Safety and Interface', () => {
     it('should accept sectionRef prop correctly', () => {
       const { result } = renderHook(() => useWidgetInspectMode({ sectionRef: mockSectionRef }));
-      expect(result.current).toBeDefined();
+      expect(result.current.isHovered).toBe(false);
+      expect(result.current.widgetContainerWidth).toBe(800);
     });
   });
 });

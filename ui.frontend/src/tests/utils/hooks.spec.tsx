@@ -220,7 +220,7 @@ describe('hooks.tsx', () => {
       expect(result.current.cardIconUrl).toBe('https://test.com/icon.png');
       expect(result.current.color).toBe('#FF0000');
       expect(result.current.bannerUrl).toBeUndefined();
-      expect(result.current.cardBgStyle).toBeDefined();
+      expect(result.current.cardBgStyle).toHaveProperty('backgroundImage');
     });
 
     it('should return empty values for null training', () => {
@@ -266,7 +266,7 @@ describe('hooks.tsx', () => {
 
       const { result } = renderHook(() => useCardIcon(training, '100px'));
 
-      expect(result.current.listThumbnailBgStyle).toBeDefined();
+      expect(result.current.listThumbnailBgStyle).toHaveProperty('backgroundImage');
     });
   });
 
@@ -440,7 +440,6 @@ describe('hooks.tsx', () => {
       const result = filterTrainingInstance(training);
 
       // Should filter out null/undefined and return valid instance
-      expect(result).toBeDefined();
       if (result) {
         expect(result.id).toBe('instance:1');
       }

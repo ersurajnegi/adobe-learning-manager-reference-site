@@ -68,10 +68,10 @@ describe('prlWizardUtils', () => {
     const result = getLevelsData(account, mockGetLevels);
     // levelsEnabled is true so networkCall should be set from getRecommendationLevels
     expect(mockGetLevels).toHaveBeenCalledTimes(1);
-    expect(result.networkCall).toBeDefined();
+    expect(result.networkCall).toBeInstanceOf(Promise);
 
     const emptyResult = getLevelsData({} as any, jest.fn());
     // No prlCriteria — networkCall resolves immediately without calling callback
-    expect(emptyResult.networkCall).toBeDefined();
+    expect(emptyResult.networkCall).toBeInstanceOf(Promise);
   });
 });

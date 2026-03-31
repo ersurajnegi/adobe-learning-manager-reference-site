@@ -432,7 +432,6 @@ describe('useBoard', () => {
 
       // Verify it's a stable function
       expect(typeof fetchBoard).toBe('function');
-      expect(fetchBoard).toBeDefined();
 
       // Can be called multiple times
       jest.clearAllMocks();

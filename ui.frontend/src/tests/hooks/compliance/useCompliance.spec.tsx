@@ -353,7 +353,7 @@ describe('useCompliance', () => {
       });
 
       // Note: Full testing of this async behavior requires integration tests
-      expect(result.current.fetchBatchEnrollments).toBeDefined();
+      expect(typeof result.current.fetchBatchEnrollments).toBe('function');
     });
   });
 
@@ -374,11 +374,11 @@ describe('useCompliance', () => {
 
       // Note: This tests the scroll handler existence and basic structure
       // Full integration testing would verify the fetchBatchEnrollments call
+      expect(typeof result.current.handleScroll).toBe('function');
+
       act(() => {
         result.current.handleScroll(mockScrollEvent);
       });
-
-      expect(result.current.handleScroll).toBeDefined();
     });
 
     it('should not trigger fetch when far from bottom', async () => {
@@ -399,8 +399,8 @@ describe('useCompliance', () => {
         result.current.handleScroll(mockScrollEvent);
       });
 
-      // No error should occur
-      expect(result.current).toBeDefined();
+      // No error should occur — hook remains usable after far-from-bottom scroll
+      expect(result.current.fetchingData).toBe(false);
     });
   });
 
@@ -456,7 +456,7 @@ describe('useCompliance', () => {
       await act(async () => {
         result = renderHook(() => useCompliance(true)).result;
       });
-      expect(result.current).toBeDefined();
+      expect(result.current.COMPLIANCE_VIEWS).toEqual({ COMPLIANCE: 'COMPLIANCE', SESSIONS: 'SESSIONS' });
     });
 
     it('should accept complianceLabelDefaultValueId parameter', async () => {
@@ -464,7 +464,8 @@ describe('useCompliance', () => {
       await act(async () => {
         result = renderHook(() => useCompliance(true, 'label-123')).result;
       });
-      expect(result.current).toBeDefined();
+      expect(result.current.COMPLIANCE_VIEWS).toEqual({ COMPLIANCE: 'COMPLIANCE', SESSIONS: 'SESSIONS' });
+      expect(result.current.fetchingData).toBe(false);
     });
 
     it('should initialize complianceLabelValueDetails', async () => {

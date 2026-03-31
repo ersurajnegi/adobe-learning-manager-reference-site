@@ -873,7 +873,7 @@ describe('useNotifications', () => {
           'notif-1',
           requestBody
         );
-        expect(response).toBeDefined();
+        expect(response).toEqual({ data: {} });
       });
 
       expect(mockRestAdapter.patch).toHaveBeenCalledWith({

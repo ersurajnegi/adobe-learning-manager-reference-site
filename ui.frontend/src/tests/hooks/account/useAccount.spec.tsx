@@ -217,7 +217,7 @@ describe('useAccount', () => {
       // Note: After unmount, result.current reflects the last rendered state
       // The cleanup happens but we can't observe it since the component is unmounted
       // This test verifies that unmount doesn't cause errors
-      expect(unmount).toBeDefined();
+      expect(typeof unmount).toBe('function');
     });
 
     it('should prevent state updates after unmount', async () => {
@@ -293,8 +293,7 @@ describe('useAccount', () => {
         result = renderHook(() => useAccount()).result;
       });
 
-      expect(result.current).toBeDefined();
-      expect(result.current.account).toBeDefined();
+      expect(result.current.account).toEqual(mockAccount);
     });
   });
 

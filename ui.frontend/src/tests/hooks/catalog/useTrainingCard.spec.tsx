@@ -364,8 +364,8 @@ describe('useTrainingCard', () => {
         rerender();
       });
 
-      // Metadata should be recomputed on training change
-      expect(result.current.name).toBeDefined();
+      // Metadata should be recomputed on training change — name comes from the mocked localizedMetadata
+      expect(result.current.name).toBe('Test Training');
     });
   });
 

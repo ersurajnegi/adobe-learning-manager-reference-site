@@ -120,7 +120,6 @@ describe('useCalendar', () => {
 
       const { result } = renderHook(() => useCalendar(widget));
 
-      expect(result.current).toBeDefined();
       expect(result.current.fetchingData).toBe(true);
     });
 
@@ -129,19 +128,19 @@ describe('useCalendar', () => {
 
       const { result } = renderHook(() => useCalendar(widget));
 
-      expect(result.current).toBeDefined();
+      expect(result.current.fetchingData).toBe(true);
     });
 
     it('should handle null widget', () => {
       const { result } = renderHook(() => useCalendar(null));
 
-      expect(result.current).toBeDefined();
+      expect(result.current.fetchingData).toBe(true);
     });
 
     it('should handle undefined widget', () => {
       const { result } = renderHook(() => useCalendar(undefined));
 
-      expect(result.current).toBeDefined();
+      expect(result.current.fetchingData).toBe(true);
     });
   });
 

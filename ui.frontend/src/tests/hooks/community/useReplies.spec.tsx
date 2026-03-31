@@ -732,7 +732,8 @@ describe('useReplies', () => {
       });
 
       // Should not throw error
-      expect(result.current).toBeDefined();
+      expect(typeof result.current.fetchReplies).toBe('function');
+      expect(typeof result.current.addReply).toBe('function');
     });
 
     it('should handle null input in addReply', async () => {

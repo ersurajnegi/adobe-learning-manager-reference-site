@@ -630,8 +630,8 @@ describe('urlConv.tsx utility functions', () => {
       };
 
       const result = convertToReactParams(params);
-      // Should handle gracefully without errors
-      expect(result).toBeDefined();
+      // Unknown params are silently ignored — the result is an empty object
+      expect(result).toEqual({});
     });
   });
 });

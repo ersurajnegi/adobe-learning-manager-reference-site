@@ -97,7 +97,8 @@
     "test": "node scripts/test.js --watchAll ",
     "coverage": "node scripts/test.js --coverage --collectCoverage  --watchAll",
     "prettier": "prettier --write \"**/*.{ts,css,scss,jsx,tsx}\"",
-    "prettier:check": "prettier --check \"**/*.{ts,css,scss,jsx,tsx}\""
+    "prettier:check": "prettier --check \"**/*.{ts,css,scss,jsx,tsx}\"",
+    "check:tests": "node scripts/checkTestQuality.js"
   },
   "eslintConfig": {
     "extends": [

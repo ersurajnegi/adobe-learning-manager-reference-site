@@ -182,7 +182,6 @@ describe('ALMSkillComponent.utils', () => {
       const result = getExternalSkillFrameCss(mockStyles);
 
       // getCssFromParentFrame is called at runtime
-      expect(result).toBeDefined();
       expect(typeof result).toBe('string');
     });
 

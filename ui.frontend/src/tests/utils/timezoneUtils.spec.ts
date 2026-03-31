@@ -643,7 +643,6 @@ describe('timezoneUtils', () => {
       // Explicitly test fallback path with null user
       const result = isSameDayInTimezone(date1, date2, null, 'en-US');
       expect(typeof result).toBe('boolean');
-      expect(result).toBeDefined();
     });
   });
 
@@ -934,7 +933,6 @@ describe('timezoneUtils', () => {
       } as any;
 
       const result = getUserTimezoneInfo(mockUser);
-      expect(result).toBeDefined();
       expect(result?.zoneId).toBe('UTC');
     });
 
@@ -959,7 +957,6 @@ describe('timezoneUtils', () => {
       } as any;
 
       const result = getFormattedTimezoneDisplay(mockUser);
-      expect(result).toBeDefined();
       expect(typeof result).toBe('string');
     });
 
@@ -991,7 +988,7 @@ describe('timezoneUtils', () => {
 
       // Should fallback to timezone map
       const result = getFormattedTimezoneDisplay(mockUser);
-      expect(result).toBeDefined();
+      expect(typeof result).toBe('string');
 
       // Restore original
       global.Intl.DateTimeFormat = originalDateTimeFormat;
@@ -1023,7 +1020,7 @@ describe('timezoneUtils', () => {
       } as any;
 
       const result = getFormattedTimezoneDisplay(mockUser);
-      expect(result).toBeDefined();
+      expect(typeof result).toBe('string');
 
       global.Intl.DateTimeFormat = originalDateTimeFormat;
     });
@@ -1052,10 +1049,10 @@ describe('timezoneUtils', () => {
       } as any;
 
       const result1 = formatDateWithTimezone(veryEarlyDate, mockUser, 'en-US');
-      expect(result1).toBeDefined();
+      expect(typeof result1).toBe('string');
 
       const result2 = formatDateWithTimezone(veryLateDate, mockUser, 'en-US');
-      expect(result2).toBeDefined();
+      expect(typeof result2).toBe('string');
     });
 
     it('should handle timezone without abbreviation in offset', () => {
@@ -1079,13 +1076,11 @@ describe('timezoneUtils', () => {
       } as any;
 
       const result = getFormattedTimezoneDisplay(mockUser);
-      expect(result).toBeDefined();
       expect(typeof result).toBe('string');
     });
 
     it('should handle browser timezone fallback when user timezone is unavailable', () => {
       const result = getBrowserTimezoneFallback();
-      expect(result).toBeDefined();
       // Returns PrimeTimeZone object or null
       if (result) {
         expect(result).toHaveProperty('timeZoneCode');

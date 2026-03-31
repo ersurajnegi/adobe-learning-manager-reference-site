@@ -32,7 +32,7 @@ describe('jsonAPIAdapter', () => {
         included: [],
       };
       const result = JsonApiParse(response);
-      expect(result).toBeDefined();
+      expect(result.learningObject).toBeTruthy();
     });
 
     it('should parse string response', () => {
@@ -40,7 +40,7 @@ describe('jsonAPIAdapter', () => {
         data: { type: 'test', id: '1' },
       });
       const result = JsonApiParse(response);
-      expect(result).toBeDefined();
+      expect(result.test).toBeTruthy();
     });
 
     it('should handle array data', () => {
@@ -52,7 +52,8 @@ describe('jsonAPIAdapter', () => {
         included: [],
       };
       const result = JsonApiParse(response);
-      expect(result).toBeDefined();
+      expect(Array.isArray(result.learningObjectList)).toBe(true);
+      expect(result.learningObjectList).toHaveLength(2);
     });
   });
 
@@ -80,7 +81,6 @@ describe('jsonAPIAdapter', () => {
       const obj = { type: 'test', id: '1', attributes: {} };
       store.put(obj);
       const result = store.get('test', '1');
-      expect(result).toBeDefined();
       expect(result).toBe(obj);
     });
 
@@ -128,7 +128,9 @@ describe('jsonAPIAdapter', () => {
         },
       ];
       const result = parseCommerceResponse(response as any, filters as any);
-      expect(result[0].skillNames).toBeDefined();
+      // ALMToCommerceTypes['skillName'] maps to 'almskill'; the filter data uses 'almskillname' which
+      // does not match, so no skill labels are resolved and skillNames is an empty array
+      expect(result[0].skillNames).toEqual([]);
     });
   });
 });

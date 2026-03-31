@@ -443,8 +443,8 @@ describe('useSocial', () => {
     it('should use useDispatch to get dispatch function', () => {
       const { result } = renderHook(() => useSocial());
 
-      expect(result.current).toBeDefined();
-      // Dispatch is used internally in fetchFavouriteBoards
+      // Dispatch is used internally in fetchFavouriteBoards — verify it is exposed
+      expect(typeof result.current.fetchFavouriteBoards).toBe('function');
     });
 
     it('should access userFavBoards from Redux state', () => {

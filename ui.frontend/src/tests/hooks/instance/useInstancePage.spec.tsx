@@ -479,8 +479,8 @@ describe('useInstancePage', () => {
       expect(result.current.cardIconUrl).toBe('https://example.com/icon.png');
       expect(result.current.color).toBe('#FF0000');
       expect(result.current.bannerUrl).toBe('https://example.com/banner.jpg');
-      expect(result.current.cardBgStyle).toBeDefined();
-      expect(result.current.listThumbnailBgStyle).toBeDefined();
+      expect(result.current.cardBgStyle).toEqual({});
+      expect(result.current.listThumbnailBgStyle).toEqual({});
     });
 
     it('should call useCardIcon with correct size parameter', async () => {
@@ -698,7 +698,6 @@ describe('useInstancePage', () => {
 
       const element = result.current.instanceName('Instance 1', selectHandler, styles);
 
-      expect(element).toBeDefined();
       expect(element.props.children).toBe('Instance 1');
       expect(element.props.className).toBe('instance-name-class');
     });

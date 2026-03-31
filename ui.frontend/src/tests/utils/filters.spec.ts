@@ -973,10 +973,9 @@ describe('filters utility functions', () => {
 
       const result = getDefaultFiltersState();
 
-      // Just verify it doesn't crash with malformed values
-      expect(result).toBeDefined();
-      expect(result.loTypes).toBeDefined();
-      expect(result.loTypes.list).toBeDefined();
+      // Malformed values should not crash; loTypes is always present with a list
+      expect(Array.isArray(result.loTypes.list)).toBe(true);
+      expect(result.loTypes.list!.length).toBeGreaterThan(0);
     });
 
     it('should handle undefined prlCriteria gracefully', () => {

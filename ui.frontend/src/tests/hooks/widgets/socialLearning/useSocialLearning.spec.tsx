@@ -498,7 +498,8 @@ describe('useSocialLearning', () => {
       });
 
       // Hook should still expose its return value after API failure
-      expect(result.current).toBeDefined();
+      expect(result.current.posts).toEqual([]);
+      expect(result.current.fetchingData).toBe(false);
     });
 
     it('should handle JsonApiParse error', async () => {

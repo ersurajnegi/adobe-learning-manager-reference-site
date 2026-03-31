@@ -237,7 +237,6 @@ describe('usePost', () => {
       const callArgs = mockRestAdapterAjax.mock.calls[0][0];
       const body = JSON.parse(callArgs.body);
 
-      expect(body.data.attributes.otherData).toBeDefined();
       const otherData = JSON.parse(body.data.attributes.otherData);
       expect(otherData).toHaveLength(3);
       expect(otherData[0]).toEqual({ id: 1, text: 'Option 1', resourceId: null });
@@ -438,7 +437,6 @@ describe('usePost', () => {
       const callArgs = mockRestAdapterAjax.mock.calls[0][0];
       const body = JSON.parse(callArgs.body);
 
-      expect(body.data.attributes.otherData).toBeDefined();
       const otherData = JSON.parse(body.data.attributes.otherData);
       expect(otherData).toHaveLength(2);
     });

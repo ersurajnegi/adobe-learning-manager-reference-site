@@ -111,7 +111,6 @@ describe('useWidgetLayout', () => {
 
     it('sectionRef_returned_isRefObject', () => {
       const { result } = renderHook({ isMultiCard: false });
-      expect(result.current.sectionRef).toBeDefined();
       expect(typeof result.current.sectionRef).toBe('object');
     });
 

@@ -243,6 +243,8 @@ const BARE_EXISTENCE_RE = [
   /\.toBeTruthy\s*\(\s*\)/,
   // Only flag *positive* toBeInTheDocument — .not.toBeInTheDocument() is a meaningful absence check.
   /(?<!\.not)\.toBeInTheDocument\s*\(\s*\)/,
+  // toBeDefined() only asserts something is not undefined — no content verified.
+  /\.toBeDefined\s*\(\s*\)/,
 ];
 
 /**

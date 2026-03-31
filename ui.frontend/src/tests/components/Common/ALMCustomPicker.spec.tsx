@@ -96,7 +96,7 @@ describe('ALMCustomPicker', () => {
       const matchingCall = calls.find(
         call => call[0] === 'alm.sort.selectedOption' && call[1].selectedOption === 'Sort by Name'
       );
-      expect(matchingCall).toBeDefined();
+      expect(matchingCall).toEqual(['alm.sort.selectedOption', { selectedOption: 'Sort by Name' }, true]);
     });
   });
 

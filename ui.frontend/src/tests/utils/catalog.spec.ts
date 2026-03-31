@@ -692,7 +692,7 @@ describe('catalog utilities', () => {
       // 'date' maps to 'publishDate' via ES_SORT_FIELD_MAP; publishDate is not a descending-by-default field
       expect(result.sort).toEqual({ name: 'publishDate', order: 'asc' });
       expect(result.lang).toEqual(['en-US']);
-      expect(result.filters).toBeDefined();
+      expect(result.filters).toEqual(expect.objectContaining({ terms: expect.any(Object), range: expect.any(Object) }));
     });
 
     it('should handle empty search text', () => {

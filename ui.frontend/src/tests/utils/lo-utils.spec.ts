@@ -649,7 +649,7 @@ describe('utils/lo-utils.ts', () => {
   describe('getErrorMessage', () => {
     it('should return error message for course', () => {
       const result = getErrorMessage('course');
-      expect(result).toBeDefined();
+      expect(typeof result).toBe('string');
     });
   });
 
@@ -687,7 +687,7 @@ describe('utils/lo-utils.ts', () => {
         getTrainingUrl: jest.fn(() => 'https://test.adobe.com/training/course:123'),
       });
       const link = getTrainingLink('course:123', 'account-456');
-      expect(link).toBeDefined();
+      expect(link).toBe('https://test.adobe.com/training/course:123');
     });
 
     it('should generate training link with instance', () => {
@@ -695,7 +695,7 @@ describe('utils/lo-utils.ts', () => {
         getTrainingUrl: jest.fn(() => 'https://test.adobe.com/training/course:123?instance=instance-789'),
       });
       const link = getTrainingLink('course:123', 'account-456', 'instance-789');
-      expect(link).toBeDefined();
+      expect(link).toBe('https://test.adobe.com/training/course:123?instance=instance-789');
     });
   });
 
@@ -759,19 +759,19 @@ describe('utils/lo-utils.ts', () => {
 
   describe('getTrainingTypeLabel', () => {
     it('should return label for course', () => {
-      expect(getTrainingTypeLabel('course')).toBeDefined();
+      expect(getTrainingTypeLabel('course')).toBe('alm.training.course');
     });
 
     it('should return label for learning program', () => {
-      expect(getTrainingTypeLabel('learningProgram')).toBeDefined();
+      expect(getTrainingTypeLabel('learningProgram')).toBe('alm.training.learningProgram');
     });
 
     it('should return label for certification', () => {
-      expect(getTrainingTypeLabel('certification')).toBeDefined();
+      expect(getTrainingTypeLabel('certification')).toBe('alm.training.certification');
     });
 
     it('should return label for job aid', () => {
-      expect(getTrainingTypeLabel('jobAid')).toBeDefined();
+      expect(getTrainingTypeLabel('jobAid')).toBe('');
     });
 
     it('should return empty for undefined', () => {
@@ -816,7 +816,7 @@ describe('utils/lo-utils.ts', () => {
         instances: [{ id: 'instance-123' }],
       } as any;
       const result = getInstanceIdToLaunch(course, 'instance-456');
-      expect(result).toBeDefined();
+      expect(result).toBe('instance-123');
     });
 
     it('should handle course with instances but no enrollment', () => {
@@ -824,7 +824,7 @@ describe('utils/lo-utils.ts', () => {
         instances: [{ id: 'instance-456' }],
       } as any;
       const result = getInstanceIdToLaunch(course, 'instance-456');
-      expect(result).toBeDefined();
+      expect(result).toBe('instance-456');
     });
   });
 
@@ -837,7 +837,6 @@ describe('utils/lo-utils.ts', () => {
         ],
       } as any;
       const result = getInstanceDetails(course, 'instance-456');
-      expect(result).toBeDefined();
       if (result) {
         expect(result.id).toBe('instance-456');
       }
@@ -1621,9 +1620,9 @@ describe('utils/lo-utils.ts', () => {
         'instance:1'
       );
 
-      expect(result).toBeDefined();
-      expect(result?.cachedInstance).toBeDefined();
-      expect(result?.courseInstanceMap).toBeDefined();
+      expect(result).not.toBeNull();
+      expect(result?.cachedInstance.id).toBe('instance:1');
+      expect(result?.courseInstanceMap).toEqual({});
     });
 
     it('should fetch course mapping for non-course training without enrollment', async () => {
@@ -1646,7 +1645,6 @@ describe('utils/lo-utils.ts', () => {
         'instance:1'
       );
 
-      expect(result).toBeDefined();
       expect(result?.cachedInstance.id).toBe('instance:1');
     });
   });

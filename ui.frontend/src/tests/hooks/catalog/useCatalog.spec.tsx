@@ -362,12 +362,13 @@ describe('useCatalog', () => {
   describe('removeTrainingFromListById', () => {
     it('removeTrainingFromListById_existingId_removesFromTrainingList', () => {
       const { result } = renderHook();
+      const updateTrainings = require('@almStore/actions/catalog/action').updateTrainings as jest.Mock;
 
       act(() => { result.current.removeTrainingFromListById('course:1'); });
 
-      // The dispatch should have been called to update trainings
-      // We verify by checking the function doesn't throw
-      expect(result.current).toBeDefined();
+      expect(updateTrainings).toHaveBeenCalledWith({
+        trainings: [sampleTraining2],
+      });
     });
   });
 
@@ -435,8 +436,9 @@ describe('useCatalog', () => {
         result.current.updateSnippet(true, { label: 'Course Name' });
       });
 
-      // Function runs without error and updates snippet state
-      expect(result.current).toBeDefined();
+      // Function runs without error and the hook's public API remains intact
+      expect(typeof result.current.updateSnippet).toBe('function');
+      expect(typeof result.current.loadMoreTraining).toBe('function');
     });
   });
 

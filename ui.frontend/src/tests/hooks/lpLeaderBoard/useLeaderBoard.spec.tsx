@@ -410,7 +410,6 @@ describe('useLeaderBoard', () => {
       const leaderboardCall = mockRestAdapterGet.mock.calls.find((call) =>
         call[0].url.includes('/leaderboard')
       );
-      expect(leaderboardCall).toBeDefined();
       expect(leaderboardCall![0].params['page[limit]']).toBe(5);
     });
   });
@@ -438,7 +437,6 @@ describe('useLeaderBoard', () => {
       const leaderboardCall = mockRestAdapterGet.mock.calls.find((call) =>
         call[0].url.endsWith('/leaderboard')
       );
-      expect(leaderboardCall).toBeDefined();
       expect(leaderboardCall![0].params['page[limit]']).toBe(5);
     });
 
@@ -491,7 +489,6 @@ describe('useLeaderBoard', () => {
       const myRankCall = mockRestAdapterGet.mock.calls.find((call) =>
         call[0].url.includes('/myRank')
       );
-      expect(myRankCall).toBeDefined();
       expect(myRankCall![0].url).toContain('/learningObjects/course:123/instances/instance:456/leaderboard/myRank');
     });
 
@@ -543,7 +540,6 @@ describe('useLeaderBoard', () => {
       const rulesCall = mockRestAdapterGet.mock.calls.find((call) =>
         call[0].url.includes('/gamificationSettings')
       );
-      expect(rulesCall).toBeDefined();
       expect(rulesCall![0].url).toContain('/learningObjects/course:123/instances/instance:456/gamificationSettings');
     });
 

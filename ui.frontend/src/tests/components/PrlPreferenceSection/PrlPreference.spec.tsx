@@ -226,7 +226,7 @@ describe('PrlPreference', () => {
       fireEvent.click(screen.getByText('Save'));
       const passedCriteria = onUpdate.mock.calls[0][0].detail.criteria;
       expect(passedCriteria.find((c: any) => c.id === 'skill-1')).toBeUndefined();
-      expect(passedCriteria.find((c: any) => c.id === 'skill-2')).toBeDefined();
+      expect(passedCriteria.find((c: any) => c.id === 'skill-2')).toEqual(expect.objectContaining({ id: 'skill-2', name: 'Skill 2' }));
     });
   });
 

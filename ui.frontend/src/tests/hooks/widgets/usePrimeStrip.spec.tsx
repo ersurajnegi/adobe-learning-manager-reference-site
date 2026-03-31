@@ -351,7 +351,7 @@ describe('usePrimeStrip', () => {
       });
 
       const callArgs = mockRestAdapterGet.mock.calls[0][0];
-      expect(callArgs.params['filter.catalogIds']).toBeDefined();
+      expect(callArgs.params['filter.catalogIds']).toBe('1,2');
       expect(callArgs.params['sort']).toBe('name');
     });
   });
@@ -967,7 +967,7 @@ describe('usePrimeStrip', () => {
       });
 
       const callArgs = mockRestAdapterGet.mock.calls[0][0];
-      expect(callArgs.params['filter.skillName']).toBeDefined();
+      expect(callArgs.params['filter.skillName']).toBe('JavaScript,React');
     });
 
     it('should handle CATALOG widget with tagName filter', async () => {
@@ -992,7 +992,7 @@ describe('usePrimeStrip', () => {
       });
 
       const callArgs = mockRestAdapterGet.mock.calls[0][0];
-      expect(callArgs.params['filter.tagName']).toBeDefined();
+      expect(callArgs.params['filter.tagName']).toBe('beginner,advanced');
     });
 
     it('should handle CATALOG widget with loTypes filter', async () => {
@@ -1017,7 +1017,7 @@ describe('usePrimeStrip', () => {
       });
 
       const callArgs = mockRestAdapterGet.mock.calls[0][0];
-      expect(callArgs.params['filter.loTypes']).toBeDefined();
+      expect(callArgs.params['filter.loTypes']).toBe('course,certification');
     });
 
     it('should handle CATALOG widget with progress sort and partition order', async () => {
@@ -1043,7 +1043,7 @@ describe('usePrimeStrip', () => {
       });
 
       const callArgs = mockRestAdapterGet.mock.calls[0][0];
-      expect(callArgs.params['preferredSortPartitionOrder']).toBeDefined();
+      expect(callArgs.params['preferredSortPartitionOrder']).toBe('enrolled,started');
     });
 
     it('should handle AOI_RECO widget with multi_skill_interest view', async () => {

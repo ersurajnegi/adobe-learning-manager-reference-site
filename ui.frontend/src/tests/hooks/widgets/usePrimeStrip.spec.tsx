@@ -186,26 +186,6 @@ describe('usePrimeStrip', () => {
   });
 
   describe('Hook Initialization', () => {
-    it('should initialize without errors', () => {
-      const { result } = renderHook(() => usePrimeStrip(mockWidget as any, mockAccount as any));
-
-      expect(result.current).toBeDefined();
-    });
-
-    it('should return all required properties', () => {
-      const { result } = renderHook(() => usePrimeStrip(mockWidget as any, mockAccount as any));
-
-      expect(result.current).toHaveProperty('fetchMore');
-      expect(result.current).toHaveProperty('hasMoreResults');
-      expect(result.current).toHaveProperty('addBookmarkHandler');
-      expect(result.current).toHaveProperty('removeBookmarkHandler');
-      expect(result.current).toHaveProperty('removeItemFromList');
-      expect(result.current).toHaveProperty('blockLORecommendationHandler');
-      expect(result.current).toHaveProperty('unblockLORecommendationHandler');
-      expect(result.current).toHaveProperty('enrollmentHandler');
-      expect(result.current).toHaveProperty('updateLearningObject');
-    });
-
     it('should initialize with empty items array', () => {
       const { result } = renderHook(() => usePrimeStrip(mockWidget as any, mockAccount as any));
 
@@ -270,7 +250,6 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterGet).toHaveBeenCalled();
@@ -295,7 +274,6 @@ describe('usePrimeStrip', () => {
       // First fetch sets fetchedAll = true
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       expect(result.current.fetchedAll).toBe(true);
@@ -304,7 +282,6 @@ describe('usePrimeStrip', () => {
       // Try second fetch after fetchedAll is true
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       // Should not call API again
@@ -337,7 +314,6 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       const callArgs = mockRestAdapterGet.mock.calls[0][0];
@@ -372,11 +348,10 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       const callArgs = mockRestAdapterGet.mock.calls[0][0];
-      expect(callArgs.params['filter.catalogIds']).toBeDefined();
+      expect(callArgs.params['filter.catalogIds']).toBe('1,2');
       expect(callArgs.params['sort']).toBe('name');
     });
   });
@@ -408,7 +383,6 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterAjax).toHaveBeenCalled();
@@ -441,7 +415,6 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       const callArgs = mockRestAdapterGet.mock.calls[0][0];
@@ -465,7 +438,6 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       expect(result.current.callFailed).toBe(true);
@@ -503,7 +475,6 @@ describe('usePrimeStrip', () => {
       // First fetch
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       expect(result.current.items).toHaveLength(1);
@@ -512,7 +483,6 @@ describe('usePrimeStrip', () => {
       // Second fetch
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       expect(result.current.items).toHaveLength(2);
@@ -535,7 +505,6 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       expect(result.current.currentOffset).toBe('10');
@@ -558,7 +527,6 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       expect(result.current.fetchedAll).toBe(true);
@@ -649,7 +617,6 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       expect(result.current.items).toHaveLength(2);
@@ -729,7 +696,6 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       // Update
@@ -778,7 +744,6 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       // Enroll
@@ -828,7 +793,6 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       const callArgs = mockRestAdapterGet.mock.calls[0][0];
@@ -852,7 +816,6 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       const callArgs = mockRestAdapterGet.mock.calls[0][0];
@@ -878,7 +841,6 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       const callArgs = mockRestAdapterGet.mock.calls[0][0];
@@ -902,7 +864,6 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       const callArgs = mockRestAdapterGet.mock.calls[0][0];
@@ -929,7 +890,6 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       expect(mockShuffleResults).toHaveBeenCalled();
@@ -949,7 +909,6 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       expect(result.current.items).toHaveLength(2); // 1 LO + 1 action element
@@ -979,16 +938,9 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       expect(result.current.items).toHaveLength(2); // Only non-default catalogs
-    });
-  });
-
-  describe('Module Exports', () => {
-    it('should export usePrimeStrip function', () => {
-      expect(typeof usePrimeStrip).toBe('function');
     });
   });
 
@@ -1012,11 +964,10 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       const callArgs = mockRestAdapterGet.mock.calls[0][0];
-      expect(callArgs.params['filter.skillName']).toBeDefined();
+      expect(callArgs.params['filter.skillName']).toBe('JavaScript,React');
     });
 
     it('should handle CATALOG widget with tagName filter', async () => {
@@ -1038,11 +989,10 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       const callArgs = mockRestAdapterGet.mock.calls[0][0];
-      expect(callArgs.params['filter.tagName']).toBeDefined();
+      expect(callArgs.params['filter.tagName']).toBe('beginner,advanced');
     });
 
     it('should handle CATALOG widget with loTypes filter', async () => {
@@ -1064,11 +1014,10 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       const callArgs = mockRestAdapterGet.mock.calls[0][0];
-      expect(callArgs.params['filter.loTypes']).toBeDefined();
+      expect(callArgs.params['filter.loTypes']).toBe('course,certification');
     });
 
     it('should handle CATALOG widget with progress sort and partition order', async () => {
@@ -1091,11 +1040,10 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       const callArgs = mockRestAdapterGet.mock.calls[0][0];
-      expect(callArgs.params['preferredSortPartitionOrder']).toBeDefined();
+      expect(callArgs.params['preferredSortPartitionOrder']).toBe('enrolled,started');
     });
 
     it('should handle AOI_RECO widget with multi_skill_interest view', async () => {
@@ -1118,7 +1066,6 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       const callArgs = mockRestAdapterGet.mock.calls[0][0];
@@ -1143,7 +1090,6 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       const callArgs = mockRestAdapterGet.mock.calls[0][0];
@@ -1171,7 +1117,6 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterAjax).toHaveBeenCalled();
@@ -1198,7 +1143,6 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterAjax).toHaveBeenCalled();
@@ -1229,7 +1173,6 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       const callArgs = mockRestAdapterAjax.mock.calls[0][0];
@@ -1261,7 +1204,6 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       const callArgs = mockRestAdapterGet.mock.calls[0][0];
@@ -1320,7 +1262,6 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       expect(result.current.totalFetched).toBe(10);
@@ -1337,7 +1278,6 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       // Should set fetchedAll to true because totalFetched (20) >= maxItemToFetch (15)
@@ -1387,7 +1327,6 @@ describe('usePrimeStrip', () => {
 
       await act(async () => {
         await result.current.fetchMore();
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       expect(result.current.isPrimeLearningObjectList).toBe(false);

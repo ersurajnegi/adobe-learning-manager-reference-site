@@ -48,24 +48,17 @@ describe('instance', () => {
       ],
     } as any;
     const result = getResourceBasedOnLocale(loResource, 'en-US');
-    expect(result).toBeDefined();
     expect(result.locale).toBe('en-US');
   });
 
   it('filterInstanceList', () => {
-    const instances = [
-      { locale: { name: 'en-US' } },
-      { locale: { name: 'fr-FR' } },
-    ] as any;
+    const instances = [{ locale: { name: 'en-US' } }, { locale: { name: 'fr-FR' } }] as any;
     const result = filterInstanceList(instances, 'en-US');
     expect(Array.isArray(result)).toBe(true);
   });
 
   it('getLoInstanceLocales', () => {
-    const instances = [
-      { locale: 'en-US' },
-      { locale: 'fr-FR' },
-    ] as any;
+    const instances = [{ locale: 'en-US' }, { locale: 'fr-FR' }] as any;
     const result = getLoInstanceLocales(instances);
     expect(result).toBeInstanceOf(Set);
     expect(result.has('en-US')).toBe(true);
@@ -79,7 +72,6 @@ describe('instance', () => {
     const loInstanceLocales = new Set(['en-US', 'fr-FR']);
     const result = getLanguageDropdownObject(contentLocales, loInstanceLocales);
     expect(typeof result).toBe('object');
-    expect(result.all).toBeDefined();
+    expect(result.all).toBe('alm.instance.all');
   });
 });
-

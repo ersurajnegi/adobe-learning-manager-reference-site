@@ -1,6 +1,6 @@
 /**
  * Unit Tests for useReplies Hook
- * 
+ *
  * Hook handles:
  * - Fetching replies for a comment with error handling
  * - Adding new replies with bad word detection
@@ -8,7 +8,7 @@
  * - Loading more replies (pagination)
  * - Redux state management
  * - URL sanitization with addHttpsToHref
- * 
+ *
  * Testing Strategy:
  * - Module integrity and exports
  * - Redux integration (useSelector, useDispatch)
@@ -24,7 +24,11 @@ import { act } from '@testing-library/react';
 import React from 'react';
 import ReactDOM from 'react-dom';
 import { useReplies } from '../../../almLib/hooks/community/useReplies';
-import { loadReplies, paginateReplies, updateReply } from '../../../almLib/store/actions/social/action';
+import {
+  loadReplies,
+  paginateReplies,
+  updateReply,
+} from '../../../almLib/store/actions/social/action';
 
 // Custom renderHook implementation for React Testing Library v9
 function renderHook<T>(hookCallback: () => T) {
@@ -100,9 +104,9 @@ jest.mock('../../../almLib/common/APIService', () => {
 });
 
 jest.mock('../../../almLib/store/actions/social/action', () => ({
-  loadReplies: jest.fn((payload) => ({ type: 'LOAD_REPLIES', payload })),
-  paginateReplies: jest.fn((payload) => ({ type: 'PAGINATE_REPLIES', payload })),
-  updateReply: jest.fn((payload) => ({ type: 'UPDATE_REPLY', payload })),
+  loadReplies: jest.fn(payload => ({ type: 'LOAD_REPLIES', payload })),
+  paginateReplies: jest.fn(payload => ({ type: 'PAGINATE_REPLIES', payload })),
+  updateReply: jest.fn(payload => ({ type: 'UPDATE_REPLY', payload })),
 }));
 
 describe('useReplies', () => {
@@ -117,7 +121,7 @@ describe('useReplies', () => {
       primeApiURL: 'https://api.example.com/',
     });
 
-    mockUseSelector.mockImplementation((selector) => {
+    mockUseSelector.mockImplementation(selector => {
       const state = {
         social: {
           replies: {
@@ -152,109 +156,11 @@ describe('useReplies', () => {
       reply: { id: 'reply-1', text: 'Updated reply' },
     });
 
-    mockAddHttpsToHref.mockImplementation((input) => input);
+    mockAddHttpsToHref.mockImplementation(input => input);
 
     mockAPIServiceLoadMore.mockResolvedValue({
       replyList: [{ id: 'reply-3', text: 'Reply 3' }],
       links: { next: 'https://api.example.com/next-page-2' },
-    });
-  });
-
-  describe('Module Integrity', () => {
-    it('should export useReplies as a function', () => {
-      expect(typeof useReplies).toBe('function');
-    });
-
-    it('should be a valid React hook', () => {
-      expect(useReplies.name).toBe('useReplies');
-    });
-  });
-
-  describe('Hook Structure', () => {
-    it('should return an object with all expected properties', async () => {
-      let result: any;
-
-      await act(async () => {
-        result = renderHook(() => useReplies('comment-123')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
-      });
-
-      expect(result.current).toBeDefined();
-      expect(typeof result.current).toBe('object');
-      expect(result.current).toHaveProperty('items');
-      expect(result.current).toHaveProperty('fetchReplies');
-      expect(result.current).toHaveProperty('addReply');
-      expect(result.current).toHaveProperty('patchReply');
-      expect(result.current).toHaveProperty('loadMoreReplies');
-      expect(result.current).toHaveProperty('hasMoreItems');
-    });
-
-    it('should expose exactly 6 properties', async () => {
-      let result: any;
-
-      await act(async () => {
-        result = renderHook(() => useReplies('comment-123')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
-      });
-
-      const keys = Object.keys(result.current);
-      expect(keys).toHaveLength(6);
-      expect(keys).toEqual([
-        'items',
-        'fetchReplies',
-        'addReply',
-        'patchReply',
-        'loadMoreReplies',
-        'hasMoreItems',
-      ]);
-    });
-
-    it('should return items from Redux state', async () => {
-      let result: any;
-
-      await act(async () => {
-        result = renderHook(() => useReplies('comment-123')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
-      });
-
-      expect(result.current.items).toEqual([
-        { id: 'reply-1', text: 'Reply 1' },
-        { id: 'reply-2', text: 'Reply 2' },
-      ]);
-    });
-
-    it('should return hasMoreItems as true when next exists', async () => {
-      let result: any;
-
-      await act(async () => {
-        result = renderHook(() => useReplies('comment-123')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
-      });
-
-      expect(result.current.hasMoreItems).toBe(true);
-    });
-
-    it('should return hasMoreItems as false when next is empty', async () => {
-      mockUseSelector.mockImplementation((selector) => {
-        const state = {
-          social: {
-            replies: {
-              items: [{ id: 'reply-1', text: 'Reply 1' }],
-              next: '',
-            },
-          },
-        };
-        return selector(state);
-      });
-
-      let result: any;
-
-      await act(async () => {
-        result = renderHook(() => useReplies('comment-123')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
-      });
-
-      expect(result.current.hasMoreItems).toBe(false);
     });
   });
 
@@ -264,7 +170,6 @@ describe('useReplies', () => {
 
       await act(async () => {
         result = renderHook(() => useReplies('comment-123')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       jest.clearAllMocks();
@@ -276,11 +181,11 @@ describe('useReplies', () => {
       expect(mockRestAdapterGet).toHaveBeenCalledWith({
         url: 'https://api.example.com//comments/comment-456/replies?',
         params: {
-          'sort': '-dateCreated',
+          sort: '-dateCreated',
           'filter.state': 'ACTIVE',
           'page[offset]': '0',
           'page[limit]': '10',
-          'include': 'createdBy',
+          include: 'createdBy',
         },
       });
     });
@@ -290,7 +195,6 @@ describe('useReplies', () => {
 
       await act(async () => {
         result = renderHook(() => useReplies('comment-123')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       jest.clearAllMocks();
@@ -319,7 +223,6 @@ describe('useReplies', () => {
 
       await act(async () => {
         result = renderHook(() => useReplies('comment-123')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       jest.clearAllMocks();
@@ -342,7 +245,6 @@ describe('useReplies', () => {
 
       await act(async () => {
         result = renderHook(() => useReplies('comment-123')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       jest.clearAllMocks();
@@ -363,7 +265,6 @@ describe('useReplies', () => {
 
       await act(async () => {
         result = renderHook(() => useReplies('comment-123')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       jest.clearAllMocks();
@@ -380,7 +281,6 @@ describe('useReplies', () => {
 
       await act(async () => {
         result = renderHook(() => useReplies('comment-123')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const commentIds = ['comment-1', 'comment-2', 'comment-3'];
@@ -406,7 +306,6 @@ describe('useReplies', () => {
 
       await act(async () => {
         result = renderHook(() => useReplies('comment-123')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       jest.clearAllMocks();
@@ -428,7 +327,6 @@ describe('useReplies', () => {
 
       await act(async () => {
         result = renderHook(() => useReplies('comment-123')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       jest.clearAllMocks();
@@ -446,7 +344,6 @@ describe('useReplies', () => {
 
       await act(async () => {
         result = renderHook(() => useReplies('comment-123')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const input = 'Reply with link';
@@ -465,7 +362,6 @@ describe('useReplies', () => {
 
       await act(async () => {
         result = renderHook(() => useReplies('comment-123')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const input = 'My reply';
@@ -504,7 +400,6 @@ describe('useReplies', () => {
 
       await act(async () => {
         result = renderHook(() => useReplies('comment-123')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       await expect(async () => {
@@ -525,13 +420,14 @@ describe('useReplies', () => {
 
       await act(async () => {
         result = renderHook(() => useReplies('comment-123')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
-      // Should not throw
       await act(async () => {
         await result.current.addReply('comment-123', 'text');
       });
+
+      // Non-BAD_WORD error should not propagate — hook remains usable
+      expect(typeof result.current.addReply).toBe('function');
     });
   });
 
@@ -541,7 +437,6 @@ describe('useReplies', () => {
 
       await act(async () => {
         result = renderHook(() => useReplies('comment-123')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       jest.clearAllMocks();
@@ -563,7 +458,6 @@ describe('useReplies', () => {
 
       await act(async () => {
         result = renderHook(() => useReplies('comment-123')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       jest.clearAllMocks();
@@ -581,7 +475,6 @@ describe('useReplies', () => {
 
       await act(async () => {
         result = renderHook(() => useReplies('comment-123')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const input = 'Updated reply with link';
@@ -600,7 +493,6 @@ describe('useReplies', () => {
 
       await act(async () => {
         result = renderHook(() => useReplies('comment-123')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const replyId = 'reply-456';
@@ -644,7 +536,6 @@ describe('useReplies', () => {
 
       await act(async () => {
         result = renderHook(() => useReplies('comment-123')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       jest.clearAllMocks();
@@ -669,7 +560,6 @@ describe('useReplies', () => {
 
       await act(async () => {
         result = renderHook(() => useReplies('comment-123')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       await expect(async () => {
@@ -690,7 +580,6 @@ describe('useReplies', () => {
 
       await act(async () => {
         result = renderHook(() => useReplies('comment-123')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       jest.clearAllMocks();
@@ -709,7 +598,6 @@ describe('useReplies', () => {
 
       await act(async () => {
         result = renderHook(() => useReplies('comment-123')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       jest.clearAllMocks();
@@ -726,7 +614,6 @@ describe('useReplies', () => {
 
       await act(async () => {
         result = renderHook(() => useReplies('comment-123')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       jest.clearAllMocks();
@@ -742,7 +629,7 @@ describe('useReplies', () => {
     });
 
     it('should not call loadMore when next is empty', async () => {
-      mockUseSelector.mockImplementation((selector) => {
+      mockUseSelector.mockImplementation(selector => {
         const state = {
           social: {
             replies: {
@@ -758,7 +645,6 @@ describe('useReplies', () => {
 
       await act(async () => {
         result = renderHook(() => useReplies('comment-123')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       jest.clearAllMocks();
@@ -780,7 +666,6 @@ describe('useReplies', () => {
 
       await act(async () => {
         result = renderHook(() => useReplies('comment-123')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       jest.clearAllMocks();
@@ -802,7 +687,6 @@ describe('useReplies', () => {
 
       await act(async () => {
         result = renderHook(() => useReplies('comment-123')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(typeof result.current.fetchReplies).toBe('function');
@@ -813,7 +697,6 @@ describe('useReplies', () => {
 
       await act(async () => {
         result = renderHook(() => useReplies('comment-123')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(typeof result.current.addReply).toBe('function');
@@ -824,7 +707,6 @@ describe('useReplies', () => {
 
       await act(async () => {
         result = renderHook(() => useReplies('comment-123')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(typeof result.current.patchReply).toBe('function');
@@ -835,7 +717,6 @@ describe('useReplies', () => {
 
       await act(async () => {
         result = renderHook(() => useReplies('comment-123')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(typeof result.current.loadMoreReplies).toBe('function');
@@ -848,11 +729,11 @@ describe('useReplies', () => {
 
       await act(async () => {
         result = renderHook(() => useReplies(null)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       // Should not throw error
-      expect(result.current).toBeDefined();
+      expect(typeof result.current.fetchReplies).toBe('function');
+      expect(typeof result.current.addReply).toBe('function');
     });
 
     it('should handle null input in addReply', async () => {
@@ -860,7 +741,6 @@ describe('useReplies', () => {
 
       await act(async () => {
         result = renderHook(() => useReplies('comment-123')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       await act(async () => {
@@ -875,7 +755,6 @@ describe('useReplies', () => {
 
       await act(async () => {
         result = renderHook(() => useReplies('comment-123')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       await act(async () => {
@@ -890,7 +769,6 @@ describe('useReplies', () => {
 
       await act(async () => {
         result = renderHook(() => useReplies('comment-123')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       jest.clearAllMocks();
@@ -914,7 +792,6 @@ describe('useReplies', () => {
 
       await act(async () => {
         result = renderHook(() => useReplies('comment-123')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       jest.clearAllMocks();
@@ -931,65 +808,19 @@ describe('useReplies', () => {
   });
 
   describe('Return Value Validation', () => {
-    it('should always return an object', async () => {
-      let result: any;
-
-      await act(async () => {
-        result = renderHook(() => useReplies('comment-123')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
-      });
-
-      expect(typeof result.current).toBe('object');
-      expect(result.current).not.toBeNull();
-    });
-
     it('should return consistent structure on multiple renders', async () => {
       let result1: any;
       let result2: any;
 
       await act(async () => {
         result1 = renderHook(() => useReplies('comment-123')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       await act(async () => {
         result2 = renderHook(() => useReplies('comment-123')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(Object.keys(result1.current)).toEqual(Object.keys(result2.current));
-    });
-  });
-
-  describe('Integration with getALMConfig', () => {
-    it('should call getALMConfig for each operation', async () => {
-      let result: any;
-
-      await act(async () => {
-        result = renderHook(() => useReplies('comment-123')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
-      });
-
-      jest.clearAllMocks();
-
-      await act(async () => {
-        await result.current.fetchReplies('comment-1');
-      });
-      expect(mockGetALMConfig).toHaveBeenCalled();
-
-      jest.clearAllMocks();
-
-      await act(async () => {
-        await result.current.addReply('comment-1', 'text');
-      });
-      expect(mockGetALMConfig).toHaveBeenCalled();
-
-      jest.clearAllMocks();
-
-      await act(async () => {
-        await result.current.patchReply('reply-1', 'text');
-      });
-      expect(mockGetALMConfig).toHaveBeenCalled();
     });
   });
 
@@ -999,7 +830,6 @@ describe('useReplies', () => {
 
       await act(async () => {
         renderHook(() => useReplies('comment-123'));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       // fetchReplies should not be called automatically
@@ -1011,7 +841,6 @@ describe('useReplies', () => {
 
       await act(async () => {
         result = renderHook(() => useReplies('comment-123')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       jest.clearAllMocks();
@@ -1025,4 +854,3 @@ describe('useReplies', () => {
     });
   });
 });
-

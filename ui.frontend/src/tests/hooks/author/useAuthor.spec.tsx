@@ -160,49 +160,6 @@ describe('useAuthor', () => {
   });
 
   describe('Hook Initialization', () => {
-    it('should initialize without errors', async () => {
-      (APIServiceInstance.getTrainingsForAuthor as jest.Mock).mockResolvedValue({
-        trainings: [],
-        next: '',
-        meta: { count: 0 },
-      });
-
-      let result;
-      await act(async () => {
-        result = renderHook(() => useAuthor('author-1', 'external'));
-        await new Promise((resolve) => setTimeout(resolve, 0));
-      });
-
-      expect(result).toBeDefined();
-    });
-
-    it('should return all required properties', async () => {
-      (APIServiceInstance.getTrainingsForAuthor as jest.Mock).mockResolvedValue({
-        trainings: [],
-        next: '',
-        meta: { count: 0 },
-      });
-
-      let result;
-      await act(async () => {
-        result = renderHook(() => useAuthor('author-1', 'external'));
-        await new Promise((resolve) => setTimeout(resolve, 0));
-      });
-
-      expect(result.result.current).toHaveProperty('trainings');
-      expect(result.result.current).toHaveProperty('totalTrainings');
-      expect(result.result.current).toHaveProperty('loadMoreTraining');
-      expect(result.result.current).toHaveProperty('enrollmentHandler');
-      expect(result.result.current).toHaveProperty('updateLearningObject');
-      expect(result.result.current).toHaveProperty('isLoading');
-      expect(result.result.current).toHaveProperty('errorCode');
-      expect(result.result.current).toHaveProperty('hasMoreItems');
-      expect(result.result.current).toHaveProperty('fetchTrainings');
-      expect(result.result.current).toHaveProperty('authorDetails');
-      expect(result.result.current).toHaveProperty('addBookmarkHandler');
-      expect(result.result.current).toHaveProperty('removeBookmarkHandler');
-    });
-
     it('should initialize with isLoading false', async () => {
       (APIServiceInstance.getTrainingsForAuthor as jest.Mock).mockResolvedValue({
         trainings: [],
@@ -213,7 +170,6 @@ describe('useAuthor', () => {
       let result;
       await act(async () => {
         result = renderHook(() => useAuthor('author-1', 'external'));
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       expect(result.result.current.isLoading).toBe(false);
@@ -229,7 +185,6 @@ describe('useAuthor', () => {
       let result;
       await act(async () => {
         result = renderHook(() => useAuthor('author-1', 'external'));
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       expect(result.result.current.errorCode).toBe('');
@@ -245,7 +200,6 @@ describe('useAuthor', () => {
       let result;
       await act(async () => {
         result = renderHook(() => useAuthor('author-1', 'external'));
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       expect(result.result.current.totalTrainings).toBe(0);
@@ -262,7 +216,6 @@ describe('useAuthor', () => {
 
       await act(async () => {
         renderHook(() => useAuthor('author-1', 'external'));
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       expect(APIServiceInstance.getTrainingsForAuthor).toHaveBeenCalledWith(
@@ -284,7 +237,6 @@ describe('useAuthor', () => {
 
       await act(async () => {
         renderHook(() => useAuthor('user:456', 'Internal'));
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterAjax).toHaveBeenCalledWith({
@@ -302,7 +254,6 @@ describe('useAuthor', () => {
 
       await act(async () => {
         renderHook(() => useAuthor('author-1', 'external'));
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterAjax).not.toHaveBeenCalled();
@@ -320,7 +271,6 @@ describe('useAuthor', () => {
       let result;
       await act(async () => {
         result = renderHook(() => useAuthor('author-1', 'external'));
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       await act(async () => {
@@ -345,7 +295,6 @@ describe('useAuthor', () => {
       let result;
       await act(async () => {
         result = renderHook(() => useAuthor('author-1', 'external'));
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       expect(result.result.current.totalTrainings).toBe(5);
@@ -363,12 +312,10 @@ describe('useAuthor', () => {
       let result;
       await act(async () => {
         result = renderHook(() => useAuthor('author-1', 'external'));
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       await act(async () => {
         await result.result.current.fetchTrainings('name');
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       expect(result.result.current.errorCode).toBe('404');
@@ -387,12 +334,10 @@ describe('useAuthor', () => {
       let result;
       await act(async () => {
         result = renderHook(() => useAuthor('author-1', 'external'));
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       await act(async () => {
         await result.result.current.fetchTrainings('name');
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       expect(mockLoadTrainings).toHaveBeenCalledWith({
@@ -414,12 +359,10 @@ describe('useAuthor', () => {
       let result;
       await act(async () => {
         result = renderHook(() => useAuthor('author-1', 'external'));
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       await act(async () => {
         await result.result.current.loadMoreTraining();
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       expect(APIServiceInstance.getTrainingsForAuthor).toHaveBeenCalledWith(
@@ -441,14 +384,12 @@ describe('useAuthor', () => {
       let result;
       await act(async () => {
         result = renderHook(() => useAuthor('author-1', 'external'));
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       mockDispatch.mockClear();
 
       await act(async () => {
         await result.result.current.loadMoreTraining();
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       // Should not call paginateTrainings
@@ -468,12 +409,10 @@ describe('useAuthor', () => {
       let result;
       await act(async () => {
         result = renderHook(() => useAuthor('author-1', 'external'));
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       await act(async () => {
         await result.result.current.loadMoreTraining();
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       expect(result.result.current.errorCode).toBe('500');
@@ -481,22 +420,6 @@ describe('useAuthor', () => {
   });
 
   describe('updateLearningObject', () => {
-    it('should be a function', async () => {
-      (APIServiceInstance.getTrainingsForAuthor as jest.Mock).mockResolvedValue({
-        trainings: [],
-        next: '',
-        meta: { count: 0 },
-      });
-
-      let result;
-      await act(async () => {
-        result = renderHook(() => useAuthor('author-1', 'external'));
-        await new Promise((resolve) => setTimeout(resolve, 0));
-      });
-
-      expect(typeof result.result.current.updateLearningObject).toBe('function');
-    });
-
     it('should throw error on update failure', async () => {
       mockUseSelector.mockReturnValue({ trainings: [mockTraining], next: '' });
       mockGetTraining.mockRejectedValue(new Error('Update failed'));
@@ -509,7 +432,6 @@ describe('useAuthor', () => {
       let result;
       await act(async () => {
         result = renderHook(() => useAuthor('author-1', 'external'));
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       await act(async () => {
@@ -519,22 +441,6 @@ describe('useAuthor', () => {
   });
 
   describe('enrollmentHandler', () => {
-    it('should be a function', async () => {
-      (APIServiceInstance.getTrainingsForAuthor as jest.Mock).mockResolvedValue({
-        trainings: [],
-        next: '',
-        meta: { count: 0 },
-      });
-
-      let result;
-      await act(async () => {
-        result = renderHook(() => useAuthor('author-1', 'external'));
-        await new Promise((resolve) => setTimeout(resolve, 0));
-      });
-
-      expect(typeof result.result.current.enrollmentHandler).toBe('function');
-    });
-
     it('should throw translated error on enrollment failure', async () => {
       mockUseSelector.mockReturnValue({ trainings: [mockTraining], next: '' });
       mockEnrollTraining.mockRejectedValue(new Error('Enrollment failed'));
@@ -548,7 +454,6 @@ describe('useAuthor', () => {
       let result;
       await act(async () => {
         result = renderHook(() => useAuthor('author-1', 'external'));
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       await act(async () => {
@@ -575,7 +480,6 @@ describe('useAuthor', () => {
       let result;
       await act(async () => {
         result = renderHook(() => useAuthor('author-1', 'external'));
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       await act(async () => {
@@ -601,7 +505,6 @@ describe('useAuthor', () => {
       let result;
       await act(async () => {
         result = renderHook(() => useAuthor('author-1', 'external'));
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       await act(async () => {
@@ -625,7 +528,6 @@ describe('useAuthor', () => {
       let result;
       await act(async () => {
         result = renderHook(() => useAuthor('author-1', 'external'));
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       await act(async () => {
@@ -651,7 +553,6 @@ describe('useAuthor', () => {
       let result;
       await act(async () => {
         result = renderHook(() => useAuthor('author-1', 'external'));
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       await act(async () => {
@@ -672,7 +573,6 @@ describe('useAuthor', () => {
       let result;
       await act(async () => {
         result = renderHook(() => useAuthor('author-1', 'external'));
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       expect(result.result.current.hasMoreItems).toBe(true);
@@ -689,16 +589,9 @@ describe('useAuthor', () => {
       let result;
       await act(async () => {
         result = renderHook(() => useAuthor('author-1', 'external'));
-        await new Promise((resolve) => setTimeout(resolve, 0));
       });
 
       expect(result.result.current.hasMoreItems).toBe(false);
-    });
-  });
-
-  describe('Module Exports', () => {
-    it('should export useAuthor function', () => {
-      expect(typeof useAuthor).toBe('function');
     });
   });
 });

@@ -1,6 +1,6 @@
 /**
  * Unit Tests for useStripScroll Hook
- * 
+ *
  * Hook handles:
  * - Horizontal strip scrolling with navigation controls
  * - Automatic fetching when nearing end of items
@@ -67,36 +67,6 @@ describe('useStripScroll', () => {
   });
 
   describe('Hook Initialization', () => {
-    it('should initialize without errors', () => {
-      const { result } = renderHook(() =>
-        useStripScroll({
-          ...defaultProps,
-          fetchMore: mockFetchMore,
-        })
-      );
-      expect(result.current).toBeDefined();
-    });
-
-    it('should return all required properties', () => {
-      const { result } = renderHook(() =>
-        useStripScroll({
-          ...defaultProps,
-          fetchMore: mockFetchMore,
-        })
-      );
-
-      expect(result.current).toHaveProperty('rollContainer');
-      expect(result.current).toHaveProperty('firstVisibleItemPosition');
-      expect(result.current).toHaveProperty('disableRightNavIcon');
-      expect(result.current).toHaveProperty('disableLeftNavIcon');
-      expect(result.current).toHaveProperty('onScroll');
-      expect(result.current).toHaveProperty('rollAPage');
-      expect(result.current).toHaveProperty('isLeftNavIconDisabled');
-      expect(result.current).toHaveProperty('isRightNavIconDisabled');
-      expect(result.current).toHaveProperty('itemsPerPage');
-      expect(result.current).toHaveProperty('updateItemsPerPage');
-    });
-
     it('should initialize firstVisibleItemPosition to 0', () => {
       const { result } = renderHook(() =>
         useStripScroll({
@@ -149,16 +119,6 @@ describe('useStripScroll', () => {
   });
 
   describe('updateItemsPerPage', () => {
-    it('should be a function', () => {
-      const { result } = renderHook(() =>
-        useStripScroll({
-          ...defaultProps,
-          fetchMore: mockFetchMore,
-        })
-      );
-      expect(typeof result.current.updateItemsPerPage).toBe('function');
-    });
-
     it('should update itemsPerPage', () => {
       const { result } = renderHook(() =>
         useStripScroll({
@@ -227,16 +187,6 @@ describe('useStripScroll', () => {
   });
 
   describe('isLeftNavIconDisabled', () => {
-    it('should be a function', () => {
-      const { result } = renderHook(() =>
-        useStripScroll({
-          ...defaultProps,
-          fetchMore: mockFetchMore,
-        })
-      );
-      expect(typeof result.current.isLeftNavIconDisabled).toBe('function');
-    });
-
     it('should return true when firstVisibleItemPosition is 0', () => {
       const { result } = renderHook(() =>
         useStripScroll({
@@ -282,16 +232,6 @@ describe('useStripScroll', () => {
   });
 
   describe('isRightNavIconDisabled', () => {
-    it('should be a function', () => {
-      const { result } = renderHook(() =>
-        useStripScroll({
-          ...defaultProps,
-          fetchMore: mockFetchMore,
-        })
-      );
-      expect(typeof result.current.isRightNavIconDisabled).toBe('function');
-    });
-
     it('should return true when items.length <= itemsPerPage', () => {
       const { result } = renderHook(() =>
         useStripScroll({
@@ -348,16 +288,6 @@ describe('useStripScroll', () => {
   });
 
   describe('rollAPage', () => {
-    it('should be a function', () => {
-      const { result } = renderHook(() =>
-        useStripScroll({
-          ...defaultProps,
-          fetchMore: mockFetchMore,
-        })
-      );
-      expect(typeof result.current.rollAPage).toBe('function');
-    });
-
     it('should scroll right by itemsPerPage', () => {
       const { result } = renderHook(() =>
         useStripScroll({
@@ -495,16 +425,6 @@ describe('useStripScroll', () => {
   });
 
   describe('onScroll', () => {
-    it('should be a function', () => {
-      const { result } = renderHook(() =>
-        useStripScroll({
-          ...defaultProps,
-          fetchMore: mockFetchMore,
-        })
-      );
-      expect(typeof result.current.onScroll).toBe('function');
-    });
-
     it('should not process scroll events when fetchingData is true', () => {
       const { result } = renderHook(() =>
         useStripScroll({
@@ -692,7 +612,6 @@ describe('useStripScroll', () => {
         })
       );
 
-      expect(result.current).toBeDefined();
       expect(result.current.isRightNavIconDisabled()).toBe(true);
     });
 
@@ -717,7 +636,7 @@ describe('useStripScroll', () => {
         })
       );
 
-      expect(result.current).toBeDefined();
+      expect(result.current.firstVisibleItemPosition).toBe(0);
     });
 
     it('should handle very large items array', () => {
@@ -729,7 +648,6 @@ describe('useStripScroll', () => {
         })
       );
 
-      expect(result.current).toBeDefined();
       expect(result.current.isRightNavIconDisabled()).toBe(false);
     });
 
@@ -746,44 +664,7 @@ describe('useStripScroll', () => {
         result.current.rollAPage(true);
       });
 
-      expect(result.current).toBeDefined();
-    });
-  });
-
-  describe('Ref Management', () => {
-    it('should provide rollContainer ref object', () => {
-      const { result } = renderHook(() =>
-        useStripScroll({
-          ...defaultProps,
-          fetchMore: mockFetchMore,
-        })
-      );
-
-      expect(result.current.rollContainer).toHaveProperty('current');
-    });
-
-    it('should allow setting rollContainer.current', () => {
-      const { result } = renderHook(() =>
-        useStripScroll({
-          ...defaultProps,
-          fetchMore: mockFetchMore,
-        })
-      );
-
-      const mockElement = document.createElement('div');
-
-      act(() => {
-        result.current.rollContainer.current = mockElement as any;
-      });
-
-      expect(result.current.rollContainer.current).toBe(mockElement);
-    });
-  });
-
-  describe('Module Exports', () => {
-    it('should export useStripScroll function', () => {
-      expect(typeof useStripScroll).toBe('function');
+      expect(result.current.firstVisibleItemPosition).toBe(4);
     });
   });
 });
-

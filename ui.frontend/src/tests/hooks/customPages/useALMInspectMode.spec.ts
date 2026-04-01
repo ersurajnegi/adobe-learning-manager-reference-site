@@ -1,6 +1,6 @@
 /**
  * Unit Tests for useWidgetInspectMode Hook
- * 
+ *
  * Hook handles:
  * - Managing hover state for widget inspection
  * - Extracting widget container dimensions from sectionRef
@@ -65,20 +65,6 @@ describe('useWidgetInspectMode', () => {
   });
 
   describe('Hook Initialization', () => {
-    it('should initialize without errors', () => {
-      const { result } = renderHook(() => useWidgetInspectMode({ sectionRef: mockSectionRef }));
-      expect(result.current).toBeDefined();
-    });
-
-    it('should return all required properties', () => {
-      const { result } = renderHook(() => useWidgetInspectMode({ sectionRef: mockSectionRef }));
-
-      expect(result.current).toHaveProperty('isHovered');
-      expect(result.current).toHaveProperty('widgetContainerWidth');
-      expect(result.current).toHaveProperty('widgetContainerHeight');
-      expect(result.current).toHaveProperty('changeHoverState');
-    });
-
     it('should initialize isHovered as false', () => {
       const { result } = renderHook(() => useWidgetInspectMode({ sectionRef: mockSectionRef }));
       expect(result.current.isHovered).toBe(false);
@@ -363,8 +349,8 @@ describe('useWidgetInspectMode', () => {
       const { result } = renderHook(() => useWidgetInspectMode({ sectionRef: ref }));
 
       // Should return the default values (0 for client dimensions in DOM elements)
-      expect(result.current.widgetContainerWidth).toBeDefined();
-      expect(result.current.widgetContainerHeight).toBeDefined();
+      expect(result.current.widgetContainerWidth).toBe(0);
+      expect(result.current.widgetContainerHeight).toBe(0);
     });
 
     it('should work with fractional dimensions', () => {
@@ -379,9 +365,7 @@ describe('useWidgetInspectMode', () => {
       });
 
       const fractionalRef: React.RefObject<HTMLElement> = { current: fractionalElement };
-      const { result } = renderHook(() =>
-        useWidgetInspectMode({ sectionRef: fractionalRef })
-      );
+      const { result } = renderHook(() => useWidgetInspectMode({ sectionRef: fractionalRef }));
 
       // clientWidth/clientHeight are always integers in real browsers,
       // but we should handle any numeric value
@@ -411,36 +395,8 @@ describe('useWidgetInspectMode', () => {
   describe('Type Safety and Interface', () => {
     it('should accept sectionRef prop correctly', () => {
       const { result } = renderHook(() => useWidgetInspectMode({ sectionRef: mockSectionRef }));
-      expect(result.current).toBeDefined();
-    });
-
-    it('should return object matching UseWidgetInspectModeReturn interface', () => {
-      const { result } = renderHook(() => useWidgetInspectMode({ sectionRef: mockSectionRef }));
-
-      // Check all required properties exist
-      expect(result.current).toHaveProperty('isHovered');
-      expect(result.current).toHaveProperty('widgetContainerWidth');
-      expect(result.current).toHaveProperty('widgetContainerHeight');
-      expect(result.current).toHaveProperty('changeHoverState');
-
-      // Check types
-      expect(typeof result.current.isHovered).toBe('boolean');
-      expect(
-        typeof result.current.widgetContainerWidth === 'number' ||
-          result.current.widgetContainerWidth === undefined
-      ).toBe(true);
-      expect(
-        typeof result.current.widgetContainerHeight === 'number' ||
-          result.current.widgetContainerHeight === undefined
-      ).toBe(true);
-      expect(typeof result.current.changeHoverState).toBe('function');
-    });
-  });
-
-  describe('Module Exports', () => {
-    it('should export useWidgetInspectMode function', () => {
-      expect(typeof useWidgetInspectMode).toBe('function');
+      expect(result.current.isHovered).toBe(false);
+      expect(result.current.widgetContainerWidth).toBe(800);
     });
   });
 });
-

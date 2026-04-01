@@ -61,10 +61,7 @@ export function isJobaidContentTypeUrl(training: PrimeLearningObject): boolean {
   return contentType === 'OTHER' ? true : false;
 }
 
-export function getJobaidUrl(
-  training: PrimeLearningObject,
-  contentLocale: string
-): string {
+export function getJobaidUrl(training: PrimeLearningObject, contentLocale: string): string {
   return getPreferredLocalizedMetadata(
     training.instances[0].loResources[0].resources,
     contentLocale

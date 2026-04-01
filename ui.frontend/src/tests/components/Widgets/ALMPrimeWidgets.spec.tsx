@@ -1,233 +1,296 @@
 /**
- * Unit Tests for ALMPrimeWidgets Component
- * 
- * TESTING CHALLENGES:
- * 
- * This component presents significant unit testing challenges due to:
- * 
- * 1. **Complex Async Initialization**: Uses multiple useEffect hooks that execute
- *    async operations (getALMUser, configureWidgets) immediately on mount.
- * 
- * 2. **Deep Widget Configuration Logic**: Extensive widget layout configuration,
- *    transformation, and override application that depends on user data.
- * 
- * 3. **Event-Driven Architecture**: Heavy reliance on custom document events
- *    (LOAD_EXTRA_STRIPS, HIDE_EXTRA_STRIPS, FORCE_RELAYOUT, ALM_RESIZE_STRIP)
- *    and window resize handling.
- * 
- * 4. **Global State Dependencies**: Depends on getALMConfig, getALMUser,
- *    getWidgetConfig, setHomePageLayoutConfig, and other global utilities.
- * 
- * 5. **Dynamic Widget Loading**: Complex logic for loading and hiding extra AOI strips
- *    based on runtime events and configuration.
- * 
- * 6. **Layout Calculations**: Multiple layout-related functions (onResize,
- *    onResizeInternal_lxpv, updateDimensionsAndScroll_lxpv) that manipulate DOM
- *    and window state.
- * 
- * 7. **Widget Override System**: Complex system for applying widget overrides
- *    and fixing widget attributes during configuration.
- * 
- * RECOMMENDATIONS:
- * 
- * 1. **Integration Tests**: Test the widget loading and configuration flow with
- *    real or near-real widget data and user context.
- * 
- * 2. **E2E Tests**: Use Cypress/Playwright to test widget interactions, keyboard
- *    shortcuts, and dynamic widget loading in a real browser environment.
- * 
- * 3. **Component Refactoring**: Consider breaking down into:
- *    - ALMWidgetConfigurator (configuration logic)
- *    - ALMWidgetEventHandler (event management)
- *    - ALMWidgetKeyboardShortcuts (keyboard handling)
- *    - ALMWidgetLayoutRenderer (rendering logic)
- * 
- * 4. **Extract Business Logic**: Functions like configureWidgets_lxpv,
- *    updateWidgetConfiguration_lxpv, addBookmarkswidget_lxpv, loadMoreStrips_lxpv
- *    could be extracted and unit tested separately.
- * 
- * CURRENT STATUS:
- * 
- * Basic module and constant tests are provided. Full component rendering tests
- * are not feasible due to complex initialization and global dependencies.
- */
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
 
-import { render, screen } from '@testing-library/react';
-import {
-  PRIME_WIDGETS_LAYOUT_NAME,
-  MAX_AOI_STRIP_COUNT,
-  BASE_AOI_STRIP_COUNT,
-  default as ALMPrimeWidgets,
-} from '../../../almLib/components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets';
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
+import React from 'react';
+import { render, screen, fireEvent } from '@testing-library/react';
+import { act } from 'react-dom/test-utils';
+import ALMPrimeWidgets from '@components/Widgets/ALMPrimeWidgets/ALMPrimeWidgets';
 
-// Mock path must match component's import (ALMPrimeWidgets imports from '../../../utils/global').
-// From component dir that resolves to almLib/utils/global; from test we mock same resolved module.
-jest.mock('../../../almLib/utils/global', () => {
-  const config = { homePageLayoutConfig: null as any, widgetConfig: null as any, guest: false };
-  let guestOverride: boolean | null = null;
-  return {
-    getALMUser: jest.fn(() =>
-      Promise.resolve({
-        user: { account: { enableAiCoach: true } },
-      })
-    ),
-    getALMConfig: () => (guestOverride !== null ? { ...config, guest: guestOverride } : config),
-    __setGuestForTest: (guest: boolean) => {
-      guestOverride = guest;
-    },
-    __clearGuestOverride: () => {
-      guestOverride = null;
-    },
-    getWidgetConfig: () => config.widgetConfig || { isMobile: false, disableLinks: false },
-    getWindowObject: () => ({
-      innerWidth: 1024,
-      addEventListener: jest.fn(),
-    }),
-    setHomePageLayoutConfig: (c: any) => {
-      config.homePageLayoutConfig = c;
-    },
-    GetPrimeEmitEventLinks: () => [],
-  };
-});
+// ─── Shared state container (survives resetMocks:true as a plain object) ──────
 
-jest.mock('../../../almLib/components/Widgets/ALMSimpleRowLayoutEngine', () => ({
-  ALMSimpleRowLayoutEngine: ({ config }: { config: any }) => (
-    <div data-testid="simple-row-layout-engine">
-      {config?.widgets?.flatMap((row: any, rowIndex: number) =>
-        (row.widgets || []).map((widget: any, widgetIndex: number) => {
-          const testId = widget.widgetRef
-            ? `widget-${widget.widgetRef.replace(/\./g, '-')}`
-            : `widget-row-${rowIndex}-${widgetIndex}`;
-          return (
-            <div key={`${rowIndex}-${widgetIndex}`} data-testid={testId} data-widget-ref={widget.widgetRef}>
-              {widget.widgetRef || 'widget'}
-            </div>
-          );
-        })
+const mockGlobal = { homePageLayoutConfig: null as any, guest: false };
+const mockSendMessageToParent = jest.fn();
+
+// ─── Mocks ────────────────────────────────────────────────────────────────────
+
+jest.mock('@utils/global', () => ({
+  getALMUser: jest.fn(),
+  getALMConfig: jest.fn(() => mockGlobal),
+  getWidgetConfig: jest.fn(() => ({ isMobile: false })),
+  getWindowObject: jest.fn(() => ({ innerWidth: 1024, addEventListener: jest.fn() })),
+  setHomePageLayoutConfig: jest.fn((c: any) => { mockGlobal.homePageLayoutConfig = c; }),
+  GetPrimeEmitEventLinks: jest.fn(() => []),
+}));
+
+// generateWidgetsForLayout populates homePageLayoutConfig.widgets from layoutConfigObj.widgets
+// so the rendered ALMSimpleRowLayoutEngine can expose them via data-testid.
+jest.mock('@utils/widgets/utils', () => ({
+  randomIdGenerator: jest.fn(() => 'test-id'),
+  GetJsonParsedIfNeeded: jest.fn((v: any) => (typeof v === 'string' ? JSON.parse(v) : v)),
+  configureWidgetsForLayout: jest.fn((widgets: any) => widgets),
+  generateWidgetsForLayout: jest.fn((layoutConfigObj: any, homePageLayoutConfig: any) => {
+    homePageLayoutConfig.widgets = (layoutConfigObj.widgets || []).map((row: any) => ({
+      widgets: Array.isArray(row) ? row : [row],
+      id: 'row',
+    }));
+  }),
+  updateWidgetsForLayout: jest.fn(),
+  ApplyWidgetOverrides: jest.fn(),
+  fixWidgetAttributes: jest.fn(),
+}));
+
+jest.mock('@utils/catalog', () => ({
+  debounce: (fn: any) => fn,
+}));
+
+jest.mock('@utils/widgets/base/EventHandlingBase', () => ({
+  SendMessageToParent: (...args: any[]) => mockSendMessageToParent(...args),
+}));
+
+jest.mock('@components/Widgets/ALMSimpleRowLayoutEngine', () => ({
+  ALMSimpleRowLayoutEngine: ({ config }: any) => (
+    <div data-testid="layout-engine">
+      {(config?.widgets || []).flatMap((row: any, ri: number) =>
+        (row.widgets || []).map((w: any, wi: number) => (
+          <div
+            key={`${ri}-${wi}`}
+            data-testid={`widget-${(w.widgetRef || '').replace(/\./g, '-')}`}
+          />
+        ))
       )}
     </div>
   ),
 }));
 
+jest.mock('@components/Common/ALMErrorBoundary', () => ({
+  ALMErrorBoundary: ({ children }: any) => <>{children}</>,
+}));
+
+// ─── Fixtures ─────────────────────────────────────────────────────────────────
+
+const VIRTUAL_COACH_REF = 'com.adobe.captivateprime.lostrip.virtualcoach';
+const MASTHEAD_REF = 'com.adobe.captivateprime.masthead';
+const MYLEARNING_REF = 'com.adobe.captivateprime.lostrip.mylearning';
+const BOOKMARKS_REF = 'com.adobe.captivateprime.lostrip.mybookmarks';
+const LEADERBOARD_REF = 'com.adobe.captivateprime.leaderboard';
+
+const testId = (ref: string) => `widget-${ref.replace(/\./g, '-')}`;
+
+const makeWidgetConfig = (widgets: any[]) => ({
+  attributes: {
+    layoutConfig: JSON.stringify({ widgets }),
+    widgetOverrides: {},
+  },
+} as any);
+
+const makeUser = (accountOverrides: any = {}) => ({
+  account: { enableAiCoach: true, ...accountOverrides },
+});
+
+const renderAndWait = async (props: any = {}) => {
+  let result: any;
+  await act(async () => {
+    result = render(<ALMPrimeWidgets {...props} />);
+  });
+  return result!;
+};
+
+// ─── Tests ────────────────────────────────────────────────────────────────────
+
+// Track keydown handlers registered by the component so we can clean them up
+// between tests. Without this, each mount adds a new handler to `document`
+// and the accumulated calls inflate mockSendMessageToParent's call count.
+let capturedKeydownHandlers: EventListener[] = [];
+
 describe('ALMPrimeWidgets', () => {
-  describe('Module Exports', () => {
-    it('should export PRIME_WIDGETS_LAYOUT_NAME constant', () => {
-      expect(PRIME_WIDGETS_LAYOUT_NAME).toBe('prime-widgets');
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockGlobal.homePageLayoutConfig = null;
+    mockGlobal.guest = false;
+
+    capturedKeydownHandlers = [];
+    const origAdd = document.addEventListener.bind(document);
+    jest.spyOn(document, 'addEventListener').mockImplementation(
+      (type: string, handler: any, ...rest: any[]) => {
+        if (type === 'keydown') capturedKeydownHandlers.push(handler);
+        return origAdd(type, handler, ...rest);
+      }
+    );
+
+    const {
+      getALMUser,
+      getALMConfig,
+      getWidgetConfig,
+      getWindowObject,
+      GetPrimeEmitEventLinks,
+      setHomePageLayoutConfig,
+    } = require('@utils/global');
+    getALMUser.mockResolvedValue({ user: makeUser() });
+    getALMConfig.mockImplementation(() => mockGlobal);
+    getWidgetConfig.mockReturnValue({ isMobile: false });
+    getWindowObject.mockReturnValue({ innerWidth: 1024, addEventListener: jest.fn() });
+    GetPrimeEmitEventLinks.mockReturnValue([]);
+    setHomePageLayoutConfig.mockImplementation((c: any) => {
+      mockGlobal.homePageLayoutConfig = c;
     });
 
-    it('should export MAX_AOI_STRIP_COUNT constant', () => {
-      expect(MAX_AOI_STRIP_COUNT).toBe(5);
-    });
-
-    it('should export BASE_AOI_STRIP_COUNT constant', () => {
-      expect(BASE_AOI_STRIP_COUNT).toBe(2);
-    });
+    const utils = require('@utils/widgets/utils');
+    utils.randomIdGenerator.mockReturnValue('test-id');
+    utils.GetJsonParsedIfNeeded.mockImplementation((v: any) =>
+      typeof v === 'string' ? JSON.parse(v) : v
+    );
+    utils.configureWidgetsForLayout.mockImplementation((widgets: any) => widgets);
+    utils.generateWidgetsForLayout.mockImplementation(
+      (layoutConfigObj: any, homePageLayoutConfig: any) => {
+        homePageLayoutConfig.widgets = (layoutConfigObj.widgets || []).map((row: any) => ({
+          widgets: Array.isArray(row) ? row : [row],
+          id: 'row',
+        }));
+      }
+    );
+    utils.updateWidgetsForLayout.mockImplementation(() => {});
+    utils.ApplyWidgetOverrides.mockImplementation(() => {});
+    utils.fixWidgetAttributes.mockImplementation(() => {});
   });
 
-  describe('Constants Validation', () => {
-    it('should have correct MAX_AOI_STRIP_COUNT value', () => {
-      expect(MAX_AOI_STRIP_COUNT).toBeGreaterThan(BASE_AOI_STRIP_COUNT);
-    });
-
-    it('should have positive BASE_AOI_STRIP_COUNT', () => {
-      expect(BASE_AOI_STRIP_COUNT).toBeGreaterThan(0);
-    });
-
-    it('should have valid PRIME_WIDGETS_LAYOUT_NAME', () => {
-      expect(PRIME_WIDGETS_LAYOUT_NAME).toBeTruthy();
-      expect(typeof PRIME_WIDGETS_LAYOUT_NAME).toBe('string');
-    });
-
-    it('should have MAX_AOI_STRIP_COUNT within reasonable limits', () => {
-      expect(MAX_AOI_STRIP_COUNT).toBeLessThanOrEqual(10);
-      expect(MAX_AOI_STRIP_COUNT).toBeGreaterThanOrEqual(1);
-    });
-
-    it('should have BASE_AOI_STRIP_COUNT as starting point', () => {
-      expect(BASE_AOI_STRIP_COUNT).toBe(2);
-      expect(BASE_AOI_STRIP_COUNT).toBeLessThan(MAX_AOI_STRIP_COUNT);
-    });
+  afterEach(() => {
+    capturedKeydownHandlers.forEach(h => document.removeEventListener('keydown', h));
+    jest.restoreAllMocks();
   });
 
-  describe('Component Architecture', () => {
-    it('should be documented for integration/E2E testing', () => {
-      // This component requires integration or E2E testing due to:
-      // - Complex async initialization
-      // - Event-driven widget loading
-      // - Global state dependencies
-      // - Dynamic layout calculations
-      
-      expect(true).toBe(true);
-    });
-
-    it('should have widget configuration logic extracted for testing', () => {
-      // Functions like configureWidgets_lxpv, updateWidgetConfiguration_lxpv,
-      // addBookmarkswidget_lxpv, and loadMoreStrips_lxpv could be extracted
-      // into separate utility files for easier unit testing
-      
-      expect(true).toBe(true);
-    });
-
-    it('should have event handlers extracted for testing', () => {
-      // Event handling logic (keydownShortcuts_lxpv, loadMoreStrips_lxpv,
-      // hideExtraStrips_lxpv) could be extracted for isolated testing
-      
-      expect(true).toBe(true);
-    });
-  });
-
-  describe('Add Virtual Coach Widget', () => {
-    const layoutWithMasthead = {
-      widgets: [[{ widgetRef: 'com.adobe.captivateprime.masthead', id: 'masthead' }]],
-    };
-    const widgetConfigWithMasthead = {
-      attributes: {
-        layoutConfig: JSON.stringify(layoutWithMasthead),
-        widgetOverrides: {},
-      },
-    };
-
-    const VIRTUAL_COACH_WIDGET_TEST_ID = 'widget-com-adobe-captivateprime-lostrip-virtualcoach';
-    const MASTHEAD_WIDGET_TEST_ID = 'widget-com-adobe-captivateprime-masthead';
-
-    it('passes homePageLayoutConfig to ALMSimpleRowLayoutEngine when enableAiCoach is true and layout has masthead', async () => {
-      render(<ALMPrimeWidgets widgetConfig={widgetConfigWithMasthead as any} />);
-
-      await screen.findByTestId('simple-row-layout-engine', {}, { timeout: 3000 });
-
-      // Mock renders config.widgets so we assert on what was passed to ALMSimpleRowLayoutEngine
-      expect(screen.getByTestId(MASTHEAD_WIDGET_TEST_ID)).toBeInTheDocument();
-      // When addVirtualCoachWidget_lxpv runs it would add a row with widgetRef virtualcoach (see next test for false case)
-    });
-
-    it('does not add virtual coach widget when account.enableAiCoach is false', async () => {
-      const { getALMUser } = require('../../../almLib/utils/global');
-      (getALMUser as jest.Mock).mockResolvedValueOnce({
-        user: { account: { enableAiCoach: false } },
+  describe('Body Class Effect', () => {
+    it('mount_homeBackgroundClassAddedToBody', async () => {
+      await renderAndWait({
+        widgetConfig: makeWidgetConfig([[{ widgetRef: MASTHEAD_REF, id: 'masthead' }]]),
       });
-
-      render(<ALMPrimeWidgets widgetConfig={widgetConfigWithMasthead as any} />);
-
-      await screen.findByTestId('simple-row-layout-engine', {}, { timeout: 3000 });
-
-      expect(screen.queryByTestId(VIRTUAL_COACH_WIDGET_TEST_ID)).not.toBeInTheDocument();
+      expect(document.body.classList.contains('home-bg-class-transparent')).toBe(true);
     });
 
-    it('does not add virtual coach widget when guest is true', async () => {
-      const { getALMUser, __setGuestForTest, __clearGuestOverride } = require('../../../almLib/utils/global');
-      (getALMUser as jest.Mock).mockResolvedValueOnce({
-        user: { account: { enableAiCoach: true } },
+    it('unmount_homeBackgroundClassRemovedFromBody', async () => {
+      const { unmount } = await renderAndWait({
+        widgetConfig: makeWidgetConfig([[{ widgetRef: MASTHEAD_REF, id: 'masthead' }]]),
       });
+      expect(document.body.classList.contains('home-bg-class-transparent')).toBe(true);
+      act(() => { unmount(); });
+      expect(document.body.classList.contains('home-bg-class-transparent')).toBe(false);
+    });
+  });
 
-      __setGuestForTest(true);
+  describe('Virtual Coach Widget', () => {
+    it('enableAiCoach_notGuest_mastheadPresent_virtualCoachInsertedAfterMasthead', async () => {
+      // enableAiCoach=true (default), guest=false (default), masthead present
+      await renderAndWait({
+        widgetConfig: makeWidgetConfig([[{ widgetRef: MASTHEAD_REF, id: 'masthead' }]]),
+      });
+      await screen.findByTestId('layout-engine');
+      expect(screen.getByTestId(testId(VIRTUAL_COACH_REF))).toBeInTheDocument();
+      expect(screen.getByTestId(testId(MASTHEAD_REF))).toBeInTheDocument();
+    });
 
-      render(<ALMPrimeWidgets widgetConfig={widgetConfigWithMasthead as any} />);
+    it('enableAiCoachFalse_virtualCoachNotAdded', async () => {
+      const { getALMUser } = require('@utils/global');
+      getALMUser.mockResolvedValue({ user: makeUser({ enableAiCoach: false }) });
+      await renderAndWait({
+        widgetConfig: makeWidgetConfig([[{ widgetRef: MASTHEAD_REF, id: 'masthead' }]]),
+      });
+      await screen.findByTestId('layout-engine');
+      expect(screen.queryByTestId(testId(VIRTUAL_COACH_REF))).toBeNull();
+    });
 
-      await screen.findByTestId('simple-row-layout-engine', {}, { timeout: 3000 });
+    it('guestMode_virtualCoachNotAdded', async () => {
+      mockGlobal.guest = true;
+      await renderAndWait({
+        widgetConfig: makeWidgetConfig([[{ widgetRef: MASTHEAD_REF, id: 'masthead' }]]),
+      });
+      await screen.findByTestId('layout-engine');
+      expect(screen.queryByTestId(testId(VIRTUAL_COACH_REF))).toBeNull();
+    });
 
-      expect(screen.queryByTestId(VIRTUAL_COACH_WIDGET_TEST_ID)).not.toBeInTheDocument();
+    it('mastheadAbsent_virtualCoachNotAdded', async () => {
+      await renderAndWait({
+        widgetConfig: makeWidgetConfig([[{ widgetRef: MYLEARNING_REF, id: 'ml' }]]),
+      });
+      await screen.findByTestId('layout-engine');
+      expect(screen.queryByTestId(testId(VIRTUAL_COACH_REF))).toBeNull();
+    });
+  });
 
-      __clearGuestOverride();
+  describe('Bookmarks Widget', () => {
+    it('noBookmark_mylearningPresent_noSocialRow_bookmarkAddedAfterMylearning', async () => {
+      await renderAndWait({
+        widgetConfig: makeWidgetConfig([
+          [{ widgetRef: MASTHEAD_REF, id: 'masthead' }],
+          [{ widgetRef: MYLEARNING_REF, id: 'ml' }],
+        ]),
+      });
+      await screen.findByTestId('layout-engine');
+      expect(screen.getByTestId(testId(BOOKMARKS_REF))).toBeInTheDocument();
+    });
+
+    it('noBookmark_mylearningPresent_leaderboardRowPresent_bookmarkAddedAfterLeaderboardRow', async () => {
+      await renderAndWait({
+        widgetConfig: makeWidgetConfig([
+          [{ widgetRef: MYLEARNING_REF, id: 'ml' }],
+          [{ widgetRef: LEADERBOARD_REF, id: 'lb' }],
+        ]),
+      });
+      await screen.findByTestId('layout-engine');
+      expect(screen.getByTestId(testId(BOOKMARKS_REF))).toBeInTheDocument();
+    });
+
+    it('bookmarkAlreadyPresent_noDuplicate', async () => {
+      await renderAndWait({
+        widgetConfig: makeWidgetConfig([
+          [{ widgetRef: MYLEARNING_REF, id: 'ml' }],
+          [{ widgetRef: BOOKMARKS_REF, id: 'bm' }],
+        ]),
+      });
+      await screen.findByTestId('layout-engine');
+      expect(screen.getAllByTestId(testId(BOOKMARKS_REF))).toHaveLength(1);
+    });
+
+    it('mylearningAbsent_bookmarkNotAdded', async () => {
+      await renderAndWait({
+        widgetConfig: makeWidgetConfig([[{ widgetRef: MASTHEAD_REF, id: 'masthead' }]]),
+      });
+      await screen.findByTestId('layout-engine');
+      expect(screen.queryByTestId(testId(BOOKMARKS_REF))).toBeNull();
+    });
+  });
+
+  describe('Keyboard Shortcuts', () => {
+    it('altKey_keyInRange_sendMessageToParentCalled', async () => {
+      await renderAndWait({
+        widgetConfig: makeWidgetConfig([[{ widgetRef: MASTHEAD_REF, id: 'masthead' }]]),
+      });
+      // key=49 ('1') satisfies key > 48 && key < 53
+      fireEvent.keyDown(document, { altKey: true, which: 49 });
+      expect(mockSendMessageToParent).toHaveBeenCalledTimes(1);
+    });
+
+    it('altKey_keyOutOfRange_noMessage', async () => {
+      await renderAndWait({
+        widgetConfig: makeWidgetConfig([[{ widgetRef: MASTHEAD_REF, id: 'masthead' }]]),
+      });
+      // key=53 ('5') fails key < 53
+      fireEvent.keyDown(document, { altKey: true, which: 53 });
+      expect(mockSendMessageToParent).not.toHaveBeenCalled();
+    });
+
+    it('noAltKey_noMessage', async () => {
+      await renderAndWait({
+        widgetConfig: makeWidgetConfig([[{ widgetRef: MASTHEAD_REF, id: 'masthead' }]]),
+      });
+      fireEvent.keyDown(document, { altKey: false, which: 49 });
+      expect(mockSendMessageToParent).not.toHaveBeenCalled();
     });
   });
 });

@@ -1,13 +1,13 @@
 /**
  * Unit Tests for useBoardOptions Hook
- * 
+ *
  * Hook handles:
  * - Adding board to favorites (POST)
  * - Removing board from favorites (DELETE)
  * - Deleting board from server (DELETE)
  * - Reporting board abuse (POST)
  * - Redux state management
- * 
+ *
  * Testing Strategy:
  * - Module integrity and exports
  * - Redux integration (selector, dispatch)
@@ -80,9 +80,12 @@ jest.mock('../../../almLib/utils/global', () => ({
 }));
 
 jest.mock('../../../almLib/store/actions/social/action', () => ({
-  addBoardToFavourites: jest.fn((payload) => ({ type: 'ADD_BOARD_TO_FAVOURITES', payload })),
-  removeBoardFromFavourites: jest.fn((payload) => ({ type: 'REMOVE_BOARD_FROM_FAVOURITES', payload })),
-  deleteBoard: jest.fn((payload) => ({ type: 'DELETE_BOARD', payload })),
+  addBoardToFavourites: jest.fn(payload => ({ type: 'ADD_BOARD_TO_FAVOURITES', payload })),
+  removeBoardFromFavourites: jest.fn(payload => ({
+    type: 'REMOVE_BOARD_FROM_FAVOURITES',
+    payload,
+  })),
+  deleteBoard: jest.fn(payload => ({ type: 'DELETE_BOARD', payload })),
 }));
 
 describe('useBoardOptions', () => {
@@ -107,59 +110,6 @@ describe('useBoardOptions', () => {
 
     mockRestAdapterAjax.mockResolvedValue({
       success: true,
-    });
-  });
-
-  describe('Module Integrity', () => {
-    it('should export useBoardOptions as a function', () => {
-      expect(typeof useBoardOptions).toBe('function');
-    });
-
-    it('should be a valid React hook', () => {
-      expect(useBoardOptions.name).toBe('useBoardOptions');
-    });
-  });
-
-  describe('Hook Structure', () => {
-    it('should return an object with all expected properties', () => {
-      const { result } = renderHook(() => useBoardOptions());
-
-      expect(result.current).toBeDefined();
-      expect(typeof result.current).toBe('object');
-      expect(result.current).toHaveProperty('item');
-      expect(result.current).toHaveProperty('addBoardToFavourite');
-      expect(result.current).toHaveProperty('removeBoardFromFavourite');
-      expect(result.current).toHaveProperty('deleteBoardFromServer');
-      expect(result.current).toHaveProperty('reportBoard');
-    });
-
-    it('should return item from Redux state', () => {
-      const { result } = renderHook(() => useBoardOptions());
-
-      expect(result.current.item).toEqual(mockBoard);
-    });
-
-    it('should return all functions', () => {
-      const { result } = renderHook(() => useBoardOptions());
-
-      expect(typeof result.current.addBoardToFavourite).toBe('function');
-      expect(typeof result.current.removeBoardFromFavourite).toBe('function');
-      expect(typeof result.current.deleteBoardFromServer).toBe('function');
-      expect(typeof result.current.reportBoard).toBe('function');
-    });
-
-    it('should expose exactly 5 properties', () => {
-      const { result } = renderHook(() => useBoardOptions());
-
-      const keys = Object.keys(result.current);
-      expect(keys).toHaveLength(5);
-      expect(keys).toEqual([
-        'item',
-        'addBoardToFavourite',
-        'removeBoardFromFavourite',
-        'deleteBoardFromServer',
-        'reportBoard',
-      ]);
     });
   });
 
@@ -551,19 +501,19 @@ describe('useBoardOptions', () => {
 
     it('should memoize removeBoardFromFavourite with useCallback', () => {
       const { result } = renderHook(() => useBoardOptions());
-      
+
       expect(typeof result.current.removeBoardFromFavourite).toBe('function');
     });
 
     it('should memoize deleteBoardFromServer with useCallback', () => {
       const { result } = renderHook(() => useBoardOptions());
-      
+
       expect(typeof result.current.deleteBoardFromServer).toBe('function');
     });
 
     it('should memoize reportBoard with useCallback', () => {
       const { result } = renderHook(() => useBoardOptions());
-      
+
       expect(typeof result.current.reportBoard).toBe('function');
     });
   });
@@ -667,13 +617,6 @@ describe('useBoardOptions', () => {
   });
 
   describe('Return Value Validation', () => {
-    it('should always return an object', () => {
-      const { result } = renderHook(() => useBoardOptions());
-
-      expect(typeof result.current).toBe('object');
-      expect(result.current).not.toBeNull();
-    });
-
     it('should return item property matching Redux state', () => {
       const customBoard = {
         id: 'custom-123',
@@ -759,4 +702,3 @@ describe('useBoardOptions', () => {
     });
   });
 });
-

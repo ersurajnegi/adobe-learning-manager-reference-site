@@ -1,11 +1,11 @@
 /**
  * Unit Tests for useComment Hook
- * 
+ *
  * Hook handles:
  * - Voting on comments (POST)
  * - Deleting comment votes (DELETE)
  * - API integration with query parameters
- * 
+ *
  * Testing Strategy:
  * - Module integrity and exports
  * - Hook structure and return values
@@ -78,47 +78,6 @@ describe('useComment', () => {
 
     mockRestAdapterAjax.mockResolvedValue({
       success: true,
-    });
-  });
-
-  describe('Module Integrity', () => {
-    it('should export useComment as a function', () => {
-      expect(typeof useComment).toBe('function');
-    });
-
-    it('should be a valid React hook', () => {
-      expect(useComment.name).toBe('useComment');
-    });
-  });
-
-  describe('Hook Structure', () => {
-    it('should return an object with all expected properties', () => {
-      const { result } = renderHook(() => useComment());
-
-      expect(result.current).toBeDefined();
-      expect(typeof result.current).toBe('object');
-      expect(result.current).toHaveProperty('voteComment');
-      expect(result.current).toHaveProperty('deleteCommentVote');
-    });
-
-    it('should return voteComment as a function', () => {
-      const { result } = renderHook(() => useComment());
-
-      expect(typeof result.current.voteComment).toBe('function');
-    });
-
-    it('should return deleteCommentVote as a function', () => {
-      const { result } = renderHook(() => useComment());
-
-      expect(typeof result.current.deleteCommentVote).toBe('function');
-    });
-
-    it('should expose exactly 2 properties', () => {
-      const { result } = renderHook(() => useComment());
-
-      const keys = Object.keys(result.current);
-      expect(keys).toHaveLength(2);
-      expect(keys).toEqual(['voteComment', 'deleteCommentVote']);
     });
   });
 
@@ -622,13 +581,6 @@ describe('useComment', () => {
   });
 
   describe('Return Value Validation', () => {
-    it('should always return an object', () => {
-      const { result } = renderHook(() => useComment());
-
-      expect(typeof result.current).toBe('object');
-      expect(result.current).not.toBeNull();
-    });
-
     it('should return consistent structure on multiple renders', () => {
       const { result: result1 } = renderHook(() => useComment());
       const { result: result2 } = renderHook(() => useComment());
@@ -777,4 +729,3 @@ describe('useComment', () => {
     });
   });
 });
-

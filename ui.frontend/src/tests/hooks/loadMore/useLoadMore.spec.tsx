@@ -1,6 +1,6 @@
 /**
  * Unit Tests for useLoadMore Hook
- * 
+ *
  * Hook handles:
  * - IntersectionObserver setup for infinite scroll
  * - Element visibility detection
@@ -84,28 +84,10 @@ describe('useLoadMore', () => {
   });
 
   describe('Hook Initialization', () => {
-    it('should initialize without errors', () => {
-      const mockCallback = jest.fn();
-      const elementRef = createRef<HTMLDivElement>();
-      
-      const props = {
-        items: [],
-        callback: mockCallback,
-        elementRef,
-      };
-
-      let result: any;
-      act(() => {
-        result = renderHook(() => useLoadMore(props)).result;
-      });
-
-      expect(result.current).toBeDefined();
-    });
-
     it('should return elementRef in array', () => {
       const mockCallback = jest.fn();
       const elementRef = createRef<HTMLDivElement>();
-      
+
       const props = {
         items: [],
         callback: mockCallback,
@@ -124,7 +106,7 @@ describe('useLoadMore', () => {
     it('should handle null elementRef', () => {
       const mockCallback = jest.fn();
       const elementRef = { current: null };
-      
+
       const props = {
         items: [],
         callback: mockCallback,
@@ -143,7 +125,7 @@ describe('useLoadMore', () => {
       const mockCallback = jest.fn();
       const mockElement = document.createElement('div');
       const elementRef = { current: mockElement };
-      
+
       const props = {
         items: [],
         callback: mockCallback,
@@ -163,7 +145,7 @@ describe('useLoadMore', () => {
       const mockCallback = jest.fn();
       const mockElement = document.createElement('div');
       const elementRef = { current: mockElement };
-      
+
       const props = {
         items: [],
         callback: mockCallback,
@@ -188,7 +170,7 @@ describe('useLoadMore', () => {
       const mockCallback = jest.fn();
       const mockElement = document.createElement('div');
       const elementRef = { current: mockElement };
-      
+
       const customOptions = {
         rootMargin: '200px',
         threshold: 0.5,
@@ -219,7 +201,7 @@ describe('useLoadMore', () => {
       const mockCallback = jest.fn();
       const mockElement = document.createElement('div');
       const elementRef = { current: mockElement };
-      
+
       const props = {
         items: [],
         callback: mockCallback,
@@ -233,9 +215,9 @@ describe('useLoadMore', () => {
 
       const calls = mockIntersectionObserver.mock.calls;
       const options = calls[0][1];
-      
+
       expect(document.getElementById).toHaveBeenCalledWith('scroll-container');
-      expect(options.root).toBeDefined();
+      expect(options.root).not.toBeNull();
       expect(options.root?.id).toBe('scroll-container');
     });
 
@@ -245,7 +227,7 @@ describe('useLoadMore', () => {
       const mockCallback = jest.fn();
       const mockElement = document.createElement('div');
       const elementRef = { current: mockElement };
-      
+
       const props = {
         items: [],
         callback: mockCallback,
@@ -264,7 +246,7 @@ describe('useLoadMore', () => {
       const mockCallback = jest.fn();
       const mockElement = document.createElement('div');
       const elementRef = { current: mockElement };
-      
+
       const customOptions = {
         rootMargin: '50px',
         threshold: 0.8,
@@ -284,7 +266,7 @@ describe('useLoadMore', () => {
 
       const calls = mockIntersectionObserver.mock.calls;
       const options = calls[0][1];
-      
+
       expect(options.rootMargin).toBe('50px');
       expect(options.threshold).toBe(0.8);
     });
@@ -295,7 +277,7 @@ describe('useLoadMore', () => {
       const mockCallback = jest.fn();
       const mockElement = document.createElement('div');
       const elementRef = { current: mockElement };
-      
+
       const props = {
         items: [],
         callback: mockCallback,
@@ -312,11 +294,13 @@ describe('useLoadMore', () => {
     it('should invoke callback when element is intersecting', () => {
       const mockCallback = jest.fn();
       // Wrap in a real function to ensure instanceof Function works
-      const wrappedCallback = function() { mockCallback(); };
-      
+      const wrappedCallback = function () {
+        mockCallback();
+      };
+
       const mockElement = document.createElement('div');
       const elementRef = { current: mockElement };
-      
+
       const props = {
         items: [],
         callback: wrappedCallback,
@@ -340,7 +324,7 @@ describe('useLoadMore', () => {
       const mockCallback = jest.fn();
       const mockElement = document.createElement('div');
       const elementRef = { current: mockElement };
-      
+
       const props = {
         items: [],
         callback: mockCallback,
@@ -359,38 +343,16 @@ describe('useLoadMore', () => {
       expect(mockCallback).not.toHaveBeenCalled();
     });
 
-    it('should handle callback as function check', () => {
-      const nonFunctionCallback = 'not a function' as any;
-      const mockElement = document.createElement('div');
-      const elementRef = { current: mockElement };
-      
-      const props = {
-        items: [],
-        callback: nonFunctionCallback,
-        elementRef,
-      };
-
-      act(() => {
-        renderHook(() => useLoadMore(props));
-      });
-
-      // Simulate intersection - should not throw
-      act(() => {
-        intersectionObserverCallback([{ isIntersecting: true }]);
-      });
-
-      // No error should occur
-      expect(true).toBe(true);
-    });
-
     it('should invoke callback multiple times for multiple intersections', () => {
       const mockCallback = jest.fn();
       // Wrap in a real function to ensure instanceof Function works
-      const wrappedCallback = function() { mockCallback(); };
-      
+      const wrappedCallback = function () {
+        mockCallback();
+      };
+
       const mockElement = document.createElement('div');
       const elementRef = { current: mockElement };
-      
+
       const props = {
         items: [],
         callback: wrappedCallback,
@@ -418,7 +380,7 @@ describe('useLoadMore', () => {
       const mockCallback = jest.fn();
       const mockElement = document.createElement('div');
       const elementRef = { current: mockElement };
-      
+
       const props = {
         items: [],
         callback: mockCallback,
@@ -437,7 +399,7 @@ describe('useLoadMore', () => {
     it('should handle cleanup when observer is not created', () => {
       const mockCallback = jest.fn();
       const elementRef = { current: null };
-      
+
       const props = {
         items: [],
         callback: mockCallback,
@@ -458,12 +420,14 @@ describe('useLoadMore', () => {
       const mockCallback = jest.fn();
       const mockElement = document.createElement('div');
       const elementRef = { current: mockElement };
-      
-      const { unmount } = renderHook(() => useLoadMore({
-        items: [1, 2, 3],
-        callback: mockCallback,
-        elementRef,
-      }));
+
+      const { unmount } = renderHook(() =>
+        useLoadMore({
+          items: [1, 2, 3],
+          callback: mockCallback,
+          elementRef,
+        })
+      );
 
       // Unmount to trigger cleanup
       act(() => {
@@ -481,9 +445,9 @@ describe('useLoadMore', () => {
       const mockCallback2 = jest.fn();
       const mockElement = document.createElement('div');
       const elementRef = { current: mockElement };
-      
+
       act(() => {
-        renderHook(() => 
+        renderHook(() =>
           useLoadMore({
             items: [],
             callback: mockCallback1,
@@ -496,7 +460,7 @@ describe('useLoadMore', () => {
 
       // Re-render with new callback
       act(() => {
-        renderHook(() => 
+        renderHook(() =>
           useLoadMore({
             items: [],
             callback: mockCallback2,
@@ -512,9 +476,9 @@ describe('useLoadMore', () => {
       const mockCallback = jest.fn();
       const mockElement = document.createElement('div');
       const elementRef = { current: mockElement };
-      
+
       act(() => {
-        renderHook(() => 
+        renderHook(() =>
           useLoadMore({
             items: [1, 2, 3],
             callback: mockCallback,
@@ -527,7 +491,7 @@ describe('useLoadMore', () => {
 
       // Re-render with new items
       act(() => {
-        renderHook(() => 
+        renderHook(() =>
           useLoadMore({
             items: [1, 2, 3, 4, 5],
             callback: mockCallback,
@@ -543,9 +507,9 @@ describe('useLoadMore', () => {
       const mockCallback = jest.fn();
       const mockElement = document.createElement('div');
       const elementRef = { current: mockElement };
-      
+
       act(() => {
-        renderHook(() => 
+        renderHook(() =>
           useLoadMore({
             items: [],
             callback: mockCallback,
@@ -559,7 +523,7 @@ describe('useLoadMore', () => {
 
       // Re-render with new containerId
       act(() => {
-        renderHook(() => 
+        renderHook(() =>
           useLoadMore({
             items: [],
             callback: mockCallback,
@@ -576,9 +540,9 @@ describe('useLoadMore', () => {
       const mockCallback = jest.fn();
       const mockElement = document.createElement('div');
       const elementRef = { current: mockElement };
-      
+
       act(() => {
-        renderHook(() => 
+        renderHook(() =>
           useLoadMore({
             items: [],
             callback: mockCallback,
@@ -592,7 +556,7 @@ describe('useLoadMore', () => {
 
       // Re-render with new options
       act(() => {
-        renderHook(() => 
+        renderHook(() =>
           useLoadMore({
             items: [],
             callback: mockCallback,
@@ -609,7 +573,7 @@ describe('useLoadMore', () => {
   describe('Edge Cases', () => {
     it('should handle undefined elementRef', () => {
       const mockCallback = jest.fn();
-      
+
       const props = {
         items: [],
         callback: mockCallback,
@@ -629,7 +593,7 @@ describe('useLoadMore', () => {
       const mockCallback = jest.fn();
       const mockElement = document.createElement('div');
       const elementRef = { current: mockElement };
-      
+
       const props = {
         items: [],
         callback: mockCallback,
@@ -647,7 +611,7 @@ describe('useLoadMore', () => {
       const mockCallback = jest.fn();
       const mockElement = document.createElement('div');
       const elementRef = { current: mockElement };
-      
+
       const props = {
         items: Array.from({ length: 1000 }, (_, i) => i),
         callback: mockCallback,
@@ -665,7 +629,7 @@ describe('useLoadMore', () => {
       const mockCallback = jest.fn();
       const mockElement = document.createElement('div');
       const elementRef = { current: mockElement };
-      
+
       const props = {
         items: [],
         callback: mockCallback,
@@ -684,7 +648,7 @@ describe('useLoadMore', () => {
       const mockCallback = jest.fn();
       const mockElement = document.createElement('div');
       const elementRef = { current: mockElement };
-      
+
       const props = {
         items: [],
         callback: mockCallback,
@@ -698,17 +662,10 @@ describe('useLoadMore', () => {
 
       const calls = mockIntersectionObserver.mock.calls;
       const options = calls[0][1];
-      
+
       expect(options.threshold).toBe(0.75);
       expect(options.rootMargin).toBe('100px'); // Default preserved
       expect(options.root).toBeNull(); // Default preserved
     });
   });
-
-  describe('Module Exports', () => {
-    it('should export useLoadMore as default', () => {
-      expect(typeof useLoadMore).toBe('function');
-    });
-  });
 });
-

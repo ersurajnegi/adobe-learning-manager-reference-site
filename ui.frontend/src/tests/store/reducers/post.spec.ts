@@ -33,7 +33,6 @@ describe('post reducer', () => {
   // ==========================================
 
   it('should return initial state', () => {
-    expect(initialState).toBeDefined();
     expect(initialState.boardId).toBe('');
     expect(initialState.boardName).toBe('');
     expect(initialState.boardSkill).toBe('');
@@ -195,9 +194,7 @@ describe('post reducer', () => {
     });
 
     it('should paginate search boards', () => {
-      const initialBoards: PrimeSearchResult[] = [
-        { id: 'board:1' } as PrimeSearchResult,
-      ];
+      const initialBoards: PrimeSearchResult[] = [{ id: 'board:1' } as PrimeSearchResult];
       const newBoards: PrimeSearchResult[] = [
         { id: 'board:2' } as PrimeSearchResult,
         { id: 'board:3' } as PrimeSearchResult,
@@ -602,9 +599,7 @@ describe('post reducer', () => {
       // Search for boards
       state = post(state, {
         type: SET_CREATEPOST_SOCIAL_SEARCH_RESULTS,
-        data: [
-          { id: 'board:1', title: 'Board 1' } as PrimeSearchResult,
-        ],
+        data: [{ id: 'board:1', title: 'Board 1' } as PrimeSearchResult],
         term: 'javascript',
         next: 'page2',
       });
@@ -643,4 +638,3 @@ describe('post reducer', () => {
     });
   });
 });
-

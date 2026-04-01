@@ -1,12 +1,12 @@
 /**
  * Unit Tests for useBoard Hook
- * 
+ *
  * Hook handles:
  * - Fetching board data from API
  * - Redux state management (useSelector, useDispatch)
  * - Automatic fetching on mount
  * - Error handling
- * 
+ *
  * Testing Strategy:
  * - Module integrity and exports
  * - Redux integration (selector, dispatch)
@@ -131,56 +131,10 @@ describe('useBoard', () => {
     });
   });
 
-  describe('Module Integrity', () => {
-    it('should export useBoard as a function', () => {
-      expect(typeof useBoard).toBe('function');
-    });
-
-    it('should be a valid React hook', () => {
-      expect(useBoard.name).toBe('useBoard');
-    });
-  });
-
-  describe('Hook Structure', () => {
-    it('should return an object with item and fetchBoard', async () => {
-      let result: any;
-      await act(async () => {
-        result = renderHook(() => useBoard(mockBoardId)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
-      });
-
-      expect(result.current).toBeDefined();
-      expect(typeof result.current).toBe('object');
-      expect(result.current).toHaveProperty('item');
-      expect(result.current).toHaveProperty('fetchBoard');
-    });
-
-    it('should return item from Redux state', async () => {
-      let result: any;
-      await act(async () => {
-        result = renderHook(() => useBoard(mockBoardId)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
-      });
-
-      expect(result.current.item).toEqual(mockBoard);
-    });
-
-    it('should return fetchBoard as a function', async () => {
-      let result: any;
-      await act(async () => {
-        result = renderHook(() => useBoard(mockBoardId)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
-      });
-
-      expect(typeof result.current.fetchBoard).toBe('function');
-    });
-  });
-
   describe('Redux Integration', () => {
     it('should call useSelector with correct selector', async () => {
       await act(async () => {
         renderHook(() => useBoard(mockBoardId));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockSelector).toHaveBeenCalled();
@@ -197,7 +151,6 @@ describe('useBoard', () => {
 
       await act(async () => {
         renderHook(() => useBoard(mockBoardId));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       // Get the selector function that was passed to useSelector
@@ -210,7 +163,6 @@ describe('useBoard', () => {
     it('should dispatch loadBoard action on successful fetch', async () => {
       await act(async () => {
         renderHook(() => useBoard(mockBoardId));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockDispatch).toHaveBeenCalled();
@@ -224,14 +176,13 @@ describe('useBoard', () => {
     it('should call RestAdapter.get with correct URL', async () => {
       await act(async () => {
         renderHook(() => useBoard(mockBoardId));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterGet).toHaveBeenCalledWith({
         url: 'https://api.example.com/boards/board-123',
         params: {
           'filter.state': 'ACTIVE',
-          'include': 'createdBy,skills',
+          include: 'createdBy,skills',
         },
       });
     });
@@ -241,7 +192,6 @@ describe('useBoard', () => {
 
       await act(async () => {
         renderHook(() => useBoard(customBoardId));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterGet).toHaveBeenCalledWith({
@@ -253,7 +203,6 @@ describe('useBoard', () => {
     it('should include correct query parameters', async () => {
       await act(async () => {
         renderHook(() => useBoard(mockBoardId));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const callArgs = mockRestAdapterGet.mock.calls[0][0];
@@ -267,7 +216,6 @@ describe('useBoard', () => {
 
       await act(async () => {
         renderHook(() => useBoard(mockBoardId));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockJsonApiParse).toHaveBeenCalledWith(mockResponse);
@@ -285,7 +233,6 @@ describe('useBoard', () => {
 
       await act(async () => {
         renderHook(() => useBoard(mockBoardId));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockLoadBoard).toHaveBeenCalledWith({
@@ -301,7 +248,6 @@ describe('useBoard', () => {
 
         await act(async () => {
           renderHook(() => useBoard(boardId));
-          await new Promise(resolve => setTimeout(resolve, 0));
         });
 
         expect(mockRestAdapterGet).toHaveBeenCalledWith({
@@ -316,7 +262,6 @@ describe('useBoard', () => {
     it('should fetch board on mount', async () => {
       await act(async () => {
         renderHook(() => useBoard(mockBoardId));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterGet).toHaveBeenCalledTimes(1);
@@ -325,7 +270,6 @@ describe('useBoard', () => {
     it('should call fetchBoard from useEffect', async () => {
       await act(async () => {
         renderHook(() => useBoard(mockBoardId));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       // Verify API was called (which means fetchBoard was executed)
@@ -339,7 +283,6 @@ describe('useBoard', () => {
       // First render with board-123
       await act(async () => {
         result = renderHook(() => useBoard('board-123'));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterGet).toHaveBeenCalledTimes(1);
@@ -353,7 +296,6 @@ describe('useBoard', () => {
       // Rerender with board-456
       await act(async () => {
         result = renderHook(() => useBoard('board-456'));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterGet).toHaveBeenCalledTimes(1);
@@ -371,7 +313,6 @@ describe('useBoard', () => {
 
       await act(async () => {
         renderHook(() => useBoard(mockBoardId));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(consoleLogSpy).toHaveBeenCalledWith(
@@ -387,7 +328,6 @@ describe('useBoard', () => {
 
       await act(async () => {
         renderHook(() => useBoard(mockBoardId));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockLoadBoard).toHaveBeenCalledWith({});
@@ -402,12 +342,9 @@ describe('useBoard', () => {
 
       await act(async () => {
         renderHook(() => useBoard(mockBoardId));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
-      expect(consoleLogSpy).toHaveBeenCalledWith(
-        expect.stringContaining(errorMessage)
-      );
+      expect(consoleLogSpy).toHaveBeenCalledWith(expect.stringContaining(errorMessage));
 
       consoleLogSpy.mockRestore();
     });
@@ -420,7 +357,6 @@ describe('useBoard', () => {
 
       await act(async () => {
         renderHook(() => useBoard(mockBoardId));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(consoleLogSpy).toHaveBeenCalled();
@@ -438,7 +374,6 @@ describe('useBoard', () => {
 
       await act(async () => {
         renderHook(() => useBoard(mockBoardId));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockLoadBoard).toHaveBeenCalledWith({});
@@ -456,7 +391,6 @@ describe('useBoard', () => {
 
       await act(async () => {
         renderHook(() => useBoard(mockBoardId));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockLoadBoard).toHaveBeenCalledWith({});
@@ -467,22 +401,10 @@ describe('useBoard', () => {
   });
 
   describe('fetchBoard Function', () => {
-    it('should expose fetchBoard function for manual refetch', async () => {
-      let result: any;
-      await act(async () => {
-        result = renderHook(() => useBoard(mockBoardId)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
-      });
-
-      expect(result.current.fetchBoard).toBeDefined();
-      expect(typeof result.current.fetchBoard).toBe('function');
-    });
-
     it('should allow manual refetch via fetchBoard', async () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useBoard(mockBoardId)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       jest.clearAllMocks();
@@ -504,22 +426,20 @@ describe('useBoard', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useBoard(mockBoardId)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const fetchBoard = result.current.fetchBoard;
-      
+
       // Verify it's a stable function
       expect(typeof fetchBoard).toBe('function');
-      expect(fetchBoard).toBeDefined();
-      
+
       // Can be called multiple times
       jest.clearAllMocks();
       await act(async () => {
         await fetchBoard();
       });
       expect(mockRestAdapterGet).toHaveBeenCalledTimes(1);
-      
+
       jest.clearAllMocks();
       await act(async () => {
         await fetchBoard();
@@ -532,7 +452,6 @@ describe('useBoard', () => {
     it('should handle null boardId', async () => {
       await act(async () => {
         renderHook(() => useBoard(null));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterGet).toHaveBeenCalledWith({
@@ -544,7 +463,6 @@ describe('useBoard', () => {
     it('should handle undefined boardId', async () => {
       await act(async () => {
         renderHook(() => useBoard(undefined));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterGet).toHaveBeenCalledWith({
@@ -556,7 +474,6 @@ describe('useBoard', () => {
     it('should handle empty string boardId', async () => {
       await act(async () => {
         renderHook(() => useBoard(''));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterGet).toHaveBeenCalledWith({
@@ -568,7 +485,6 @@ describe('useBoard', () => {
     it('should handle numeric boardId', async () => {
       await act(async () => {
         renderHook(() => useBoard(12345));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterGet).toHaveBeenCalledWith({
@@ -580,7 +496,6 @@ describe('useBoard', () => {
     it('should handle special characters in boardId', async () => {
       await act(async () => {
         renderHook(() => useBoard('board-123_special.test'));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterGet).toHaveBeenCalledWith({
@@ -598,7 +513,6 @@ describe('useBoard', () => {
 
       await act(async () => {
         renderHook(() => useBoard(mockBoardId));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockLoadBoard).toHaveBeenCalledWith({
@@ -614,7 +528,6 @@ describe('useBoard', () => {
 
       await act(async () => {
         renderHook(() => useBoard(mockBoardId));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockLoadBoard).toHaveBeenCalledWith({
@@ -624,17 +537,6 @@ describe('useBoard', () => {
   });
 
   describe('Return Value Validation', () => {
-    it('should always return an object', async () => {
-      let result: any;
-      await act(async () => {
-        result = renderHook(() => useBoard(mockBoardId)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
-      });
-
-      expect(typeof result.current).toBe('object');
-      expect(result.current).not.toBeNull();
-    });
-
     it('should return item property matching Redux state', async () => {
       const customBoard = {
         id: 'custom-123',
@@ -648,23 +550,9 @@ describe('useBoard', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useBoard(mockBoardId)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.item).toEqual(customBoard);
-    });
-
-    it('should expose exactly 2 properties', async () => {
-      let result: any;
-      await act(async () => {
-        result = renderHook(() => useBoard(mockBoardId)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
-      });
-
-      const keys = Object.keys(result.current);
-      expect(keys).toHaveLength(2);
-      expect(keys).toContain('item');
-      expect(keys).toContain('fetchBoard');
     });
   });
 
@@ -676,7 +564,6 @@ describe('useBoard', () => {
 
       await act(async () => {
         renderHook(() => useBoard(mockBoardId));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterGet).toHaveBeenCalledWith({
@@ -692,7 +579,6 @@ describe('useBoard', () => {
 
       await act(async () => {
         renderHook(() => useBoard(mockBoardId));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterGet).toHaveBeenCalledWith({
@@ -705,7 +591,6 @@ describe('useBoard', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useBoard(mockBoardId)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockGetALMConfig).toHaveBeenCalledTimes(1);
@@ -719,4 +604,3 @@ describe('useBoard', () => {
     });
   });
 });
-

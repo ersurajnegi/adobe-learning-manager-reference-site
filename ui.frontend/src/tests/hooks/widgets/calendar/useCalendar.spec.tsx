@@ -1,6 +1,6 @@
 /**
  * Unit Tests for useCalendar Hook
- * 
+ *
  * Hook handles:
  * - Calendar data fetching with optional year/month filters
  * - Cities data fetching
@@ -120,7 +120,6 @@ describe('useCalendar', () => {
 
       const { result } = renderHook(() => useCalendar(widget));
 
-      expect(result.current).toBeDefined();
       expect(result.current.fetchingData).toBe(true);
     });
 
@@ -129,19 +128,19 @@ describe('useCalendar', () => {
 
       const { result } = renderHook(() => useCalendar(widget));
 
-      expect(result.current).toBeDefined();
+      expect(result.current.fetchingData).toBe(true);
     });
 
     it('should handle null widget', () => {
       const { result } = renderHook(() => useCalendar(null));
 
-      expect(result.current).toBeDefined();
+      expect(result.current.fetchingData).toBe(true);
     });
 
     it('should handle undefined widget', () => {
       const { result } = renderHook(() => useCalendar(undefined));
 
-      expect(result.current).toBeDefined();
+      expect(result.current.fetchingData).toBe(true);
     });
   });
 
@@ -281,9 +280,7 @@ describe('useCalendar', () => {
       const { result } = renderHook(() => useCalendar({}));
 
       await act(async () => {
-        await expect(
-          result.current.getCPrimeCalendarData('user-123')
-        ).rejects.toThrow('API Error');
+        await expect(result.current.getCPrimeCalendarData('user-123')).rejects.toThrow('API Error');
       });
     });
 
@@ -536,9 +533,7 @@ describe('useCalendar', () => {
       const { result } = renderHook(() => useCalendar({}));
 
       await act(async () => {
-        await expect(
-          result.current.getCPrimeCalendarData('user-123')
-        ).rejects.toThrow();
+        await expect(result.current.getCPrimeCalendarData('user-123')).rejects.toThrow();
       });
     });
 
@@ -548,9 +543,7 @@ describe('useCalendar', () => {
       const { result } = renderHook(() => useCalendar({}));
 
       await act(async () => {
-        await expect(
-          result.current.getCPrimeCalendarData('user-123')
-        ).rejects.toThrow();
+        await expect(result.current.getCPrimeCalendarData('user-123')).rejects.toThrow();
       });
     });
 
@@ -630,15 +623,6 @@ describe('useCalendar', () => {
   });
 
   describe('Return Value Structure', () => {
-    it('should return all required properties', () => {
-      const { result } = renderHook(() => useCalendar({}));
-
-      expect(result.current).toHaveProperty('config');
-      expect(result.current).toHaveProperty('getCPrimeCalendarData');
-      expect(result.current).toHaveProperty('getCities');
-      expect(result.current).toHaveProperty('fetchingData');
-    });
-
     it('should return stable function references', () => {
       const { result, rerender } = renderHook(() => useCalendar({}));
 
@@ -654,4 +638,3 @@ describe('useCalendar', () => {
     });
   });
 });
-

@@ -51,8 +51,8 @@ const useConfirmationAlert = (): [
       alertBody = body;
       alertPrimaryActionLabel = primaryActionLabel;
       alertSecondaryActionLabel = secondaryActionLabel || '';
-      primaryActionHandler = onPrimaryAction || function () { };
-      secondaryActionHandler = onSecondaryAction || function () { };
+      primaryActionHandler = onPrimaryAction || function () {};
+      secondaryActionHandler = onSecondaryAction || function () {};
       handleShowConfirmation(true);
       variant = variantType || VariantType.CONFIRMATION;
     },
@@ -76,7 +76,6 @@ const useConfirmationAlert = (): [
   useEffect(() => {
     const alertDialogContainer = document.getElementById('alertDialog');
     if (!alertDialogContainer) return;
-
 
     if (showConfirmation || alertDialogContainer.hasChildNodes()) {
       render(

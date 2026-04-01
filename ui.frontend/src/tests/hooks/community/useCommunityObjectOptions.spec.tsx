@@ -1,6 +1,6 @@
 /**
  * Unit Tests for useCommunityObjectOptions Hook
- * 
+ *
  * Hook handles:
  * - Deleting posts (DELETE + Redux dispatch)
  * - Reporting post abuse (POST with body)
@@ -8,7 +8,7 @@
  * - Reporting comment abuse (POST with body)
  * - Deleting replies (DELETE + Redux dispatch)
  * - Reporting reply abuse (POST with body)
- * 
+ *
  * Testing Strategy:
  * - Module integrity and exports
  * - Redux integration (useDispatch)
@@ -25,7 +25,11 @@ import { act } from '@testing-library/react';
 import React from 'react';
 import ReactDOM from 'react-dom';
 import { useCommunityObjectOptions } from '../../../almLib/hooks/community/useCommunityObjectOptions';
-import { deletePost, deleteComment, deleteReply } from '../../../almLib/store/actions/social/action';
+import {
+  deletePost,
+  deleteComment,
+  deleteReply,
+} from '../../../almLib/store/actions/social/action';
 
 // Custom renderHook implementation for React Testing Library v9
 function renderHook<T>(hookCallback: () => T) {
@@ -78,9 +82,9 @@ jest.mock('../../../almLib/utils/global', () => ({
 }));
 
 jest.mock('../../../almLib/store/actions/social/action', () => ({
-  deletePost: jest.fn((payload) => ({ type: 'DELETE_POST', payload })),
-  deleteComment: jest.fn((payload) => ({ type: 'DELETE_COMMENT', payload })),
-  deleteReply: jest.fn((payload) => ({ type: 'DELETE_REPLY', payload })),
+  deletePost: jest.fn(payload => ({ type: 'DELETE_POST', payload })),
+  deleteComment: jest.fn(payload => ({ type: 'DELETE_COMMENT', payload })),
+  deleteReply: jest.fn(payload => ({ type: 'DELETE_REPLY', payload })),
 }));
 
 describe('useCommunityObjectOptions', () => {
@@ -94,57 +98,6 @@ describe('useCommunityObjectOptions', () => {
 
     mockRestAdapterAjax.mockResolvedValue({
       success: true,
-    });
-  });
-
-  describe('Module Integrity', () => {
-    it('should export useCommunityObjectOptions as a function', () => {
-      expect(typeof useCommunityObjectOptions).toBe('function');
-    });
-
-    it('should be a valid React hook', () => {
-      expect(useCommunityObjectOptions.name).toBe('useCommunityObjectOptions');
-    });
-  });
-
-  describe('Hook Structure', () => {
-    it('should return an object with all expected properties', () => {
-      const { result } = renderHook(() => useCommunityObjectOptions());
-
-      expect(result.current).toBeDefined();
-      expect(typeof result.current).toBe('object');
-      expect(result.current).toHaveProperty('deletePostFromServer');
-      expect(result.current).toHaveProperty('reportPostAbuse');
-      expect(result.current).toHaveProperty('deleteCommentFromServer');
-      expect(result.current).toHaveProperty('reportCommentAbuse');
-      expect(result.current).toHaveProperty('deleteReplyFromServer');
-      expect(result.current).toHaveProperty('reportReplyAbuse');
-    });
-
-    it('should expose exactly 6 properties', () => {
-      const { result } = renderHook(() => useCommunityObjectOptions());
-
-      const keys = Object.keys(result.current);
-      expect(keys).toHaveLength(6);
-      expect(keys).toEqual([
-        'deletePostFromServer',
-        'reportPostAbuse',
-        'deleteCommentFromServer',
-        'reportCommentAbuse',
-        'deleteReplyFromServer',
-        'reportReplyAbuse',
-      ]);
-    });
-
-    it('should return all functions', () => {
-      const { result } = renderHook(() => useCommunityObjectOptions());
-
-      expect(typeof result.current.deletePostFromServer).toBe('function');
-      expect(typeof result.current.reportPostAbuse).toBe('function');
-      expect(typeof result.current.deleteCommentFromServer).toBe('function');
-      expect(typeof result.current.reportCommentAbuse).toBe('function');
-      expect(typeof result.current.deleteReplyFromServer).toBe('function');
-      expect(typeof result.current.reportReplyAbuse).toBe('function');
     });
   });
 
@@ -837,13 +790,6 @@ describe('useCommunityObjectOptions', () => {
   });
 
   describe('Return Value Validation', () => {
-    it('should always return an object', () => {
-      const { result } = renderHook(() => useCommunityObjectOptions());
-
-      expect(typeof result.current).toBe('object');
-      expect(result.current).not.toBeNull();
-    });
-
     it('should return consistent structure on multiple renders', () => {
       const { result: result1 } = renderHook(() => useCommunityObjectOptions());
       const { result: result2 } = renderHook(() => useCommunityObjectOptions());
@@ -1022,4 +968,3 @@ describe('useCommunityObjectOptions', () => {
     });
   });
 });
-

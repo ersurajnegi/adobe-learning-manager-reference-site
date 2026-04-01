@@ -113,6 +113,7 @@ export const useNotifications = () => {
       params['page[limit]'] = pageLimit;
       params['announcementsOnly'] = false;
       params['userSelectedChannels'] = getChannels();
+      params['language'] = (config.locale || 'en-US').replace('-', '_');
       const response = await RestAdapter.get({
         url: `${config.primeApiURL}/users/${userId}/userNotifications`,
         params: params,
@@ -134,7 +135,7 @@ export const useNotifications = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [config.primeApiURL, dispatch]);
+  }, [config.primeApiURL, config.locale, dispatch]);
 
   const pollUnreadNotificationCount = useCallback(async () => {
     try {

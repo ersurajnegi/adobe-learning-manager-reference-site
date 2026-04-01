@@ -26,6 +26,7 @@ import {
   GetCatalogPageLinkWithBookmarks,
   GetMyLearningPageLink,
   GetSkillsPageLink,
+  GetVirtualCoachPageLink,
   SendLinkEvent,
 } from './base/EventHandlingBase';
 import {
@@ -39,6 +40,7 @@ import { RestAdapter } from '../restAdapter';
 import { GetTranslation, GetTranslationReplaced } from '../translationService';
 import { getALMObject, getALMUser } from '../global';
 import { CPENEW, MODE, VIEW } from '../constants';
+import { VIRTUAL_COACH_STRIP_ICON } from '../inline_svg';
 import { ReactNode } from 'react';
 export const COURSE = 'course';
 export const LEARNING_PROGRAM = 'learningProgram';
@@ -576,6 +578,9 @@ export interface IPrimeStripHeading {
   seeAllLink?: string;
   headerAriaLabel?: string;
   showAOIExploreLinks?: boolean;
+  description?: string;
+  icon?: React.ReactNode;
+  showNewTag?: boolean;
 }
 export function getHeading(
   widget: Widget,
@@ -585,6 +590,9 @@ export function getHeading(
 ): IPrimeStripHeading {
   const orgName = account.name || '';
   let name = '';
+  let description = '';
+  let showNewTag = false;
+  let icon: React.ReactNode | undefined;
   let link: string | undefined;
   let seeAllLink: string | undefined;
   let needPaddedHeading = false;
@@ -608,7 +616,7 @@ export function getHeading(
       break;
     case WidgetType.BOOKMARKS:
       name = GetTranslation('myBookmarks', true);
-      link = link = `${GetCatalogPageLinkWithBookmarks()}`;
+      link = `${GetCatalogPageLinkWithBookmarks()}`;
       automationid = 'primelxp-myBookmarks';
       break;
     // case WidgetType.SEARCH:
@@ -688,6 +696,15 @@ export function getHeading(
       link = GetCatalogPageLink();
       automationid = 'primelxp-browsecatalog';
       break;
+    case WidgetType.VIRTUAL_COACH:
+      name = GetTranslation('alm.strip.virtualcoach.title', true);
+      description = GetTranslation('alm.strip.virtualcoach.description', true);
+      link = GetVirtualCoachPageLink();
+      automationid = 'primelxp-browsevirtualcoach';
+      seeAllLink = link;
+      showNewTag = true;
+      icon = VIRTUAL_COACH_STRIP_ICON();
+      break;
   }
   // this.widgetName = name;
   return {
@@ -699,6 +716,9 @@ export function getHeading(
     automationid,
     headerAriaLabel,
     showAOIExploreLinks,
+    description,
+    icon,
+    showNewTag,
   };
 }
 
@@ -1052,13 +1072,14 @@ const isWidgetValid = (widgetId: string, widgets: WidgetMap): boolean => {
   }
   return Object.values(widgets).some(widget => widget.id === widgetId);
 };
-const dispatchALMConfigEvent = async (): Promise<void> => {
+const dispatchALMConfigEvent = async (widgetId: string): Promise<void> => {
   const userResponse = await getALMUser();
   const userId = userResponse?.user?.id;
   const accountId = userResponse?.user?.account?.id;
   const { nativeExtensionToken, primeApiURL, locale } = getALMConfig();
   const configEvent = new CustomEvent(PrimeEvent.ALM_EB_SENT_CONFIG, {
     detail: {
+      ALM_WidgetId: widgetId,
       ALM_token: nativeExtensionToken,
       ALM_primeApiUrl: primeApiURL,
       ALM_locale: locale,
@@ -1076,7 +1097,7 @@ export const setupALMConfigEventListener = (widgets: WidgetMap): (() => void) =>
     if (!isWidgetValid(widgetId, widgets)) {
       return;
     }
-    dispatchALMConfigEvent();
+    dispatchALMConfigEvent(widgetId);
   };
 
   document.addEventListener(PrimeEvent.ALM_EB_GET_CONFIG, handleGetConfigRequest as EventListener);
@@ -1149,5 +1170,69 @@ export const setupHTMLWidgetNavigationListener = (widgets: WidgetMap): (() => vo
       PrimeEvent.ALM_EB_NAVIGATE,
       handleNavigationRequest as EventListener
     );
+  };
+};
+
+const extractPaginationFromNextUrl = (
+  nextUrl: string,
+  currentCursorBased: boolean | undefined
+): {
+  cursorBased: boolean;
+  cursor: string | null;
+  offset: string | null;
+} | null => {
+  try {
+    const url = new URL(nextUrl);
+    const cursor = url.searchParams.get('page[cursor]');
+    const offset = url.searchParams.get('page[offset]');
+
+    const cursorBased = currentCursorBased !== undefined ? currentCursorBased : !!cursor;
+
+    return {
+      cursorBased,
+      cursor: cursorBased ? cursor : null,
+      offset: !cursorBased ? offset : null,
+    };
+  } catch (error) {
+    return null;
+  }
+};
+
+/**
+ * Calculate pagination state from API response
+ */
+export const calculatePaginationState = (
+  next: string,
+  isSelectedLoIds: boolean,
+  totalFetched: number,
+  pageLimit: number,
+  maxItemToFetch: number | undefined,
+  currentCursor: string | null,
+  currentOffset: string | null,
+  cursorBased: boolean | undefined
+) => {
+  const tempTotalFetched = totalFetched + pageLimit;
+  let tempFetchedAll = false;
+  let tempCurrentCursor = currentCursor;
+  let tempCurrentOffset = currentOffset;
+  let tempCursorBased = cursorBased;
+
+  if (!next || (maxItemToFetch && tempTotalFetched >= maxItemToFetch)) {
+    tempFetchedAll = true;
+  } else {
+    const paginationInfo = extractPaginationFromNextUrl(next, cursorBased);
+    if (paginationInfo) {
+      tempCursorBased = paginationInfo.cursorBased;
+      tempCurrentCursor = paginationInfo.cursor;
+      tempCurrentOffset = paginationInfo.offset;
+    }
+  }
+
+  return {
+    totalFetched: tempTotalFetched,
+    fetchedAll: tempFetchedAll,
+    currentCursor: tempCurrentCursor,
+    currentOffset: tempCurrentOffset,
+    cursorBased: tempCursorBased,
   };
 };

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { getErrorMessagehandler, QuestionRendererProps } from './question-renderer-props';
 import { Flex } from '@react-spectrum/layout';
 import { Radio, RadioGroup } from '@react-spectrum/radio';
@@ -25,11 +25,7 @@ export function ALMLikertQuestionComponent({
   };
 
   const { screenWidth } = useDeviceTypeContext();
-  const [isNarrow, setIsNarrow] = useState(screenWidth < 750); // Match mobile-immersive behavior under 750px
-
-  useEffect(() => {
-    setIsNarrow(screenWidth < 750);
-  }, [screenWidth]);
+  const isNarrow = screenWidth < 750;
 
   const likertScale = React.useMemo(() => {
     const radioLabelProps = {
@@ -49,26 +45,26 @@ export function ALMLikertQuestionComponent({
         >
           <Radio
             UNSAFE_className={isNarrow ? '' : styles.radio_label}
-            value={GetTranslation('text.strongly.agree')}
+            value={GetTranslation('text.strongly.disagree')}
           >
-            {GetTranslation('alm.feedback.text.stronglyagree')}
-          </Radio>
-          <Radio {...radioLabelProps} value={GetTranslation('text.agree')}>
-            {GetTranslation('alm.feedback.text.agree')}
-          </Radio>
-          <Radio {...radioLabelProps} value={GetTranslation('text.ok')}>
-            {GetTranslation('alm.feedback.text.neutral')}
+            {GetTranslation('alm.feedback.text.stronglydisagree')}
           </Radio>
           <Radio {...radioLabelProps} value={GetTranslation('text.disagree')}>
             {GetTranslation('alm.feedback.text.disagree')}
           </Radio>
-          <Radio {...radioLabelProps} value={GetTranslation('text.strongly.disagree')}>
-            {GetTranslation('alm.feedback.text.stronglydisagree')}
+          <Radio {...radioLabelProps} value={GetTranslation('text.ok')}>
+            {GetTranslation('alm.feedback.text.neutral')}
+          </Radio>
+          <Radio {...radioLabelProps} value={GetTranslation('text.agree')}>
+            {GetTranslation('alm.feedback.text.agree')}
+          </Radio>
+          <Radio {...radioLabelProps} value={GetTranslation('text.strongly.agree')}>
+            {GetTranslation('alm.feedback.text.stronglyagree')}
           </Radio>
         </RadioGroup>
       </Flex>
     );
-  }, [onAnswerChange, isNarrow]);
+  }, [onAnswerChange]);
   return (
     <>
       <label

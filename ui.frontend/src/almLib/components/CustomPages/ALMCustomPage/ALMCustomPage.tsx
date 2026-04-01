@@ -50,12 +50,12 @@ const ALMCustomPage: React.FC<ALMCustomPageProps> = ({
 
   useEffect(() => {
     const pageTitle =
-      getPreferredLocalizedMetadata(pageData.localizedMetadata!, user?.locale) || {};
+      getPreferredLocalizedMetadata(pageData.localizedMetadata!, user?.uiLocale) || {};
     SendMessageToParent(
       { type: PrimeEvent.ALM_PAGE_TITLE_UPDATE, title: pageTitle.name },
       GetPrimeEmitEventLinks()
     );
-  }, [pageData.localizedMetadata, user?.locale]);
+  }, [pageData.localizedMetadata, user?.uiLocale]);
 
   useEffect(() => {
     const cleanupConfig = setupALMConfigEventListener(pageConfig.widgets || {});
@@ -73,6 +73,26 @@ const ALMCustomPage: React.FC<ALMCustomPageProps> = ({
       almObject.sendCustomPageSkipLinks &&
       almObject.sendCustomPageSkipLinks(visibleRows, pageConfig);
   }, [pageConfig, visibleRows]);
+
+  useEffect(() => {
+    const keydownShortcuts = (event: KeyboardEvent) => {
+      const isAltPressed = event.altKey;
+      const keyCode = event.which || event.keyCode;
+      if (isAltPressed && keyCode >= 49 && keyCode <= 52) {
+        event.preventDefault();
+        SendMessageToParent(
+          { type: PrimeEvent.KEYBOARD_SHORTCUTS, key: keyCode },
+          GetPrimeEmitEventLinks()
+        );
+      }
+    };
+
+    document.addEventListener('keydown', keydownShortcuts);
+
+    return () => {
+      document.removeEventListener('keydown', keydownShortcuts);
+    };
+  }, []);
 
   const loadMore = useCallback(() => {
     setVisibleRows(prev => {

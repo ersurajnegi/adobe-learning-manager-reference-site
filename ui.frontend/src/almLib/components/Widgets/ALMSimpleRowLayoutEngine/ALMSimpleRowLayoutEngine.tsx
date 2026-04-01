@@ -21,13 +21,23 @@ const ALMSimpleRowLayoutEngine: React.FC<{
   account: PrimeAccount;
   user: PrimeUser;
 }> = ({ config, doRefresh, aoiStripCount, account, user }) => {
+  // Define before useEffect so TypeScript knows the explicit signature
+  const sendSkipLinksData = (event?: CustomEvent) => {
+    const recommendationsStripList: Widget[] = event?.detail?.recommendationsStripList || [];
+    sendSkipLinksEvent(config.widgets, recommendationsStripList);
+  };
+
   useEffect(() => {
     const debouncedSendSkipLinksData = debounce(sendSkipLinksData, 5000);
-    document.addEventListener(PrimeEvent.WIDGETS_TO_RENDER, debouncedSendSkipLinksData);
-    //emitting event for the first time to send the skip links data
-    debouncedSendSkipLinksData();
+    // Wrap in arrow function to properly type the event
+    const handleWidgetsToRender = (e: Event) => debouncedSendSkipLinksData(e as CustomEvent);
+
+    document.addEventListener(PrimeEvent.WIDGETS_TO_RENDER, handleWidgetsToRender);
+    // Send skip links immediately on mount so Tab key works right after page load
+    sendSkipLinksData();
+
     return () => {
-      document.removeEventListener(PrimeEvent.WIDGETS_TO_RENDER, debouncedSendSkipLinksData);
+      document.removeEventListener(PrimeEvent.WIDGETS_TO_RENDER, handleWidgetsToRender);
     };
   }, []);
 
@@ -45,6 +55,7 @@ const ALMSimpleRowLayoutEngine: React.FC<{
         case WidgetTypeNew.RECOMMENDATIONS_STRIP:
         case WidgetTypeNew.ADMIN_RECO:
         case WidgetTypeNew.BOOKMARKS:
+        case WidgetTypeNew.VIRTUAL_COACH:
         case WidgetTypeNew.TRENDING_RECO:
         case WidgetTypeNew.AOI_RECO:
         case WidgetTypeNew.DISCOVERY_RECO:
@@ -105,7 +116,6 @@ const ALMSimpleRowLayoutEngine: React.FC<{
               user={user}
             />
           ) : null;
-
         default:
           console.error('Widget not supported', widget.widgetRef);
           return null;
@@ -113,10 +123,6 @@ const ALMSimpleRowLayoutEngine: React.FC<{
     },
     [doRefresh, aoiStripCount, account]
   );
-
-  const sendSkipLinksData = () => {
-    sendSkipLinksEvent(config.widgets);
-  };
 
   return config.widgets.map((widgetRow: any, index: number) => {
     return (

@@ -15,6 +15,7 @@ import CheckmarkCircle from '@spectrum-icons/workflow/CheckmarkCircle';
 import LockClosed from '@spectrum-icons/workflow/LockClosed';
 import Visibility from '@spectrum-icons/workflow/Visibility';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import Info from '@spectrum-icons/workflow/Info';
 import { useIntl } from 'react-intl';
 import store from '../../../../store/APIStore';
 import { AlertType } from '../../../common/Alert/AlertDialog';
@@ -34,6 +35,7 @@ import {
   CHECKLIST,
   CLASSROOM,
   COMPLETED,
+  COMPLETION,
   CONNECTOR,
   CONTENT_TYPES,
   ELEARNING,
@@ -52,7 +54,7 @@ import {
   VIRTUAL_CLASSROOM,
 } from '../../../utils/constants';
 import { convertSecondsToHourAndMinsText, GetFormattedDate } from '../../../utils/dateTime';
-import { getALMObject } from '../../../utils/global';
+import { getALMObject, navigateToLoggedInLO } from '../../../utils/global';
 import { getEnrolledInstancesCount, getEnrollment, useResource } from '../../../utils/hooks';
 import {
   checkIfLinkedInLearningCourse,
@@ -89,6 +91,7 @@ import {
   MODULE_PASSED_ICON,
   MODULE_FAILED_ICON,
   MODULE_IN_PROGRESS,
+  VIRTUAL_COACH_MODULE_ICON,
 } from '../../../utils/inline_svg';
 import {
   arePrerequisitesEnforcedAndCompleted,
@@ -100,6 +103,7 @@ import {
   GetTranslation,
   formatMap,
   GetTranslationReplaced,
+  GetTranslationsReplaced,
 } from '../../../utils/translationService';
 import { cancelUploadFile, getUploadInfo, uploadFile } from '../../../utils/uploadUtils';
 import styles from './PrimeModuleItem.module.css';
@@ -145,9 +149,11 @@ const moduleIconMap = {
   HTML: { icon: HTML_SVG(), title: 'alm.text.HTML' },
   SCORM2004: { icon: SCORM_SVG(), title: 'alm.text.scorm2004' },
   TINCAN: { icon: SCORM_SVG(), title: 'alm.text.tincan' },
+  AI_COACH: { icon: VIRTUAL_COACH_MODULE_ICON(), title: 'alm.text.aiCoach' },
 };
 
 const FIFTEEN_MINUTES = 15 * 60 * 1000;
+const ACCESS_LIMIT_ID_PREFIX = 'access-limit';
 
 const PrimeModuleItem: React.FC<{
   training: PrimeLearningObject;
@@ -211,7 +217,7 @@ const PrimeModuleItem: React.FC<{
 
   const showPreWorkLabel = loResource.loResourceType === PREWORK && isPartOfParentLO;
   const isPrimeUserLoggedIn = getALMObject().isPrimeUserLoggedIn();
-  const isEnforcedPrerequisiteIncomplete = !arePrerequisitesEnforcedAndCompleted(training);
+  const isEnforcedPrerequisiteIncomplete = !arePrerequisitesEnforcedAndCompleted(training, account);
   const hasPendingPrerequisites =
     isEnforcedPrerequisiteIncomplete || parentHasEnforcedPrerequisites;
 
@@ -279,6 +285,13 @@ const PrimeModuleItem: React.FC<{
 
   const hasSessionDetails = resource.dateStart && resource.completionDeadline ? true : false;
 
+  const hasContentDrivenAttemptTracking = loResource.hasContentDrivenAttemptTracking;
+
+  // With jsonAPIAdapter normalizing relationship ids, this will be a proxied PrimeUser
+  const reviewerName = loResource.checklistReviewedBy?.name ?? '';
+  const shouldShowReviewerBlock = Boolean(
+    loResource?.showChecklistComment || (loResource?.showReviewerNameToLearner && reviewerName)
+  );
   const [attemptsDone, setAttemptsDone] = useState(
     loResource.learnerAttemptInfo?.attemptsFinishedCount as number
   );
@@ -305,8 +318,9 @@ const PrimeModuleItem: React.FC<{
       setAttemptsDone(0);
     }
   }, [attemptsDone]);
+
   function showReattemptButton() {
-    if (isPrimeUserLoggedIn) {
+    if (isPrimeUserLoggedIn && !hasContentDrivenAttemptTracking) {
       return (
         <button
           onClick={reattemptHandler}
@@ -323,6 +337,7 @@ const PrimeModuleItem: React.FC<{
       );
     }
   }
+
   function timeComparison() {
     const lastAttemptDate = new Date(loResource.learnerAttemptInfo?.lastAttemptEndTime);
     const currentTimeStamp = new Date();
@@ -441,8 +456,8 @@ const PrimeModuleItem: React.FC<{
     if (isPartOfParentLO && !isParentLOEnrolled && !isModulePreviewAble) {
       return;
     }
-    if (isEnrolled && (!canPlay || hasPendingPrerequisites)) {
-      // either parent training or current training has pending prerequisites
+    const isModuleCompleted = isModuleCompletedAndPassed();
+    if (isEnrolled && (hasPendingPrerequisites || (!isModuleCompleted && !canPlay))) {
       setShowDialog(true);
       setTimeout(() => setShowDialog(false), 3000);
       return;
@@ -521,6 +536,10 @@ const PrimeModuleItem: React.FC<{
     }
 
     return false;
+  };
+
+  const isModuleCompletedAndPassed = () => {
+    return loResourceGrade.completed && loResourceGrade.hasPassed;
   };
   const state = store.getState();
   const [isUploading, setIsUploading] = useState(false);
@@ -760,16 +779,28 @@ const PrimeModuleItem: React.FC<{
     }
     return true;
   };
+  const enableUploadButton = () => {
+    if (!loResource.timeSlot) {
+      return true;
+    }
+    const currentTime = new Date();
+    return (
+      currentTime >= new Date(loResource.timeSlot?.startTime) &&
+      currentTime <= new Date(loResource.timeSlot?.endTime)
+    );
+  };
+
   const getUploadFileSection = (hasSession: Boolean, state?: String) => {
+    const isUploadEnabled = enableUploadButton();
     return (
       showUpload(hasSession) && (
         <span>
           <button
             onClick={startFileUpload}
-            className={`${styles.uploadButton} ${styles.link}`}
+            className={`${styles.uploadButton} ${styles.link} ${!isUploadEnabled ? styles.clickDisabled : ''}`}
             data-automationid={`${name}-upload-button`}
+            disabled={!isUploadEnabled as boolean}
           >
-            (
             {state === CHANGE
               ? formatMessage({
                   id: 'alm.module.change',
@@ -779,7 +810,6 @@ const PrimeModuleItem: React.FC<{
                   id: 'alm.overview.module.uploadFile',
                   defaultMessage: 'Upload File',
                 })}
-            )
           </button>
           <input
             type="file"
@@ -834,7 +864,9 @@ const PrimeModuleItem: React.FC<{
     const maxAttempts = maxAttemptCount || 0;
     const attemptsFinished = learnerAttemptInfo?.attemptsFinishedCount || 0;
     const currentAttemptNum = learnerAttemptInfo?.currentAttemptNumber || 0;
-    const remainingCount = maxAttempts - (currentAttemptNum || attemptsFinished);
+    const attemptsUsed =
+      attemptEndCriteria === COMPLETION ? attemptsFinished : currentAttemptNum || attemptsFinished;
+    const remainingCount = maxAttempts - attemptsUsed;
 
     if (remainingCount >= 0) {
       return remainingCount;
@@ -865,6 +897,11 @@ const PrimeModuleItem: React.FC<{
   const resourceClickHandler = async (event: any) => {
     const isCourse = !(isPartOfLP || isPartOfCertification);
     const isNotEnrolled = isCourse ? !isEnrolled : !isParentFlexLP && !isRootLOEnrolled;
+
+    if (getALMConfig().guest) {
+      navigateToLoggedInLO();
+      return;
+    }
 
     if (isNotEnrolled) {
       if (isRootLoPreviewEnabled && !isModulePreviewAble) {
@@ -1011,7 +1048,11 @@ const PrimeModuleItem: React.FC<{
   };
 
   const attemptDescription = () => {
-    if (!loResource.multipleAttemptEnabled || !resource.hasQuiz) {
+    if (
+      !loResource.multipleAttemptEnabled ||
+      !resource.hasQuiz ||
+      hasContentDrivenAttemptTracking
+    ) {
       return;
     }
 
@@ -1096,11 +1137,61 @@ const PrimeModuleItem: React.FC<{
     return getAttemptInfo();
   };
 
+  const accessLimitStartTime = loResource.timeSlot?.startTime;
+  const accessLimitEndTime = loResource.timeSlot?.endTime;
+
+  const accessLimitInfo = useMemo(() => {
+    const timeRange = formatTimeRangeWithTimezone(
+      accessLimitStartTime,
+      accessLimitEndTime,
+      user,
+      locale,
+      user?.account
+    );
+
+    const replacements = {
+      startDate: GetFormattedDate(accessLimitStartTime, locale),
+      startTime: timeRange.timeRange.split(' - ')[0],
+      endDate: GetFormattedDate(accessLimitEndTime, locale),
+      endTime: timeRange.timeRange.split(' - ')[1],
+      timezone: timeRange.timezoneDisplay,
+    };
+
+    return {
+      plainText: GetTranslationsReplaced('alm.text.accessLimitInfo', replacements, true),
+      formattedHtml: GetTranslationsReplaced(
+        'alm.text.accessLimitInfoFormatted',
+        replacements,
+        true
+      ),
+    };
+  }, [accessLimitStartTime, accessLimitEndTime, user, locale]);
+
+  const getModuleAccessTimeSection = () => {
+    return (
+      <div
+        id={`${ACCESS_LIMIT_ID_PREFIX}-${loResource.id}`}
+        className={styles.accessLimitContainer}
+        aria-label={accessLimitInfo.plainText}
+      >
+        <div className={styles.accessLimitInfoIcon} aria-hidden="true">
+          <Info />
+        </div>
+        <div
+          className={styles.accessLimitInfoText}
+          aria-hidden="true"
+          dangerouslySetInnerHTML={{
+            __html: accessLimitInfo.formattedHtml,
+          }}
+        ></div>
+      </div>
+    );
+  };
+
   const showLtiBanner =
     resource.contentType === CONTENT_TYPES.LTI &&
     !!loResourceGrade.dateStarted &&
     !loResourceGrade.hasPassed;
-
   return (
     <>
       <div
@@ -1117,6 +1208,9 @@ const PrimeModuleItem: React.FC<{
           onKeyDown={keyDownHandler}
           role="button"
           data-automationid={`${name}-module-header`}
+          aria-describedby={
+            loResource.timeSlot ? `${ACCESS_LIMIT_ID_PREFIX}-${loResource.id}` : undefined
+          }
         >
           <div className={isMobileScreen ? styles.moduleIconContainer : ''}>
             <div
@@ -1134,7 +1228,7 @@ const PrimeModuleItem: React.FC<{
               )}
               {moduleIcon}
 
-              {gradeHasPassed() && isParentEnrollmentValid ? (
+              {isModuleCompletedAndPassed() && isParentEnrollmentValid ? (
                 <span className={styles.modulePassed}>
                   <CheckmarkCircle aria-hidden="true" />
                 </span>
@@ -1248,12 +1342,51 @@ const PrimeModuleItem: React.FC<{
             ) : null}
           </div>
         </div>
+        {loResource.timeSlot && getModuleAccessTimeSection()}
         <div
-          className={`${descriptionTextHTML || sessionsTemplate ? styles.wrapperContainer : ''}`}
+          className={`${descriptionTextHTML || sessionsTemplate || shouldShowReviewerBlock ? styles.wrapperContainer : ''}`}
           data-automationid={`${name}-details-container`}
         >
           {descriptionTextHTML}
           {sessionsTemplate}
+
+          {loResource?.showChecklistComment ||
+          (loResource?.showReviewerNameToLearner && reviewerName) ? (
+            <div data-automationid={`${name}-reviewer-remarks`}>
+              <div className={styles.reviewerRemarksByContainer}>
+                {loResource?.showChecklistComment && (
+                  <span className={styles.reviewerRemarksContainer}>
+                    {GetTranslation('alm.module.reviewerRemarks')}
+                  </span>
+                )}
+                {loResource?.showChecklistComment &&
+                loResource?.showReviewerNameToLearner &&
+                reviewerName
+                  ? ' '
+                  : null}
+                {loResource?.showReviewerNameToLearner &&
+                  reviewerName &&
+                  (loResource?.showChecklistComment ? (
+                    <span className={styles.reviewerRemarksBy}>
+                      {GetTranslationsReplaced('alm.module.reviewerRemarks.by', {
+                        name: reviewerName,
+                        date: GetFormattedDate(loResource?.submissionDate as string, locale),
+                      })}
+                    </span>
+                  ) : (
+                    <span className={`${styles.reviewerRemarksBy} ${styles.reviewerOnlyBold}`}>
+                      {GetTranslationsReplaced('alm.module.reviewerRemarks.by.only', {
+                        name: reviewerName,
+                        date: GetFormattedDate(loResource?.submissionDate as string, locale),
+                      })}
+                    </span>
+                  ))}
+              </div>
+              {loResource?.showChecklistComment && loResource?.checklistComment && (
+                <div className={styles.reviewerCommentContainer}>{loResource.checklistComment}</div>
+              )}
+            </div>
+          ) : null}
         </div>
       </div>
     </>

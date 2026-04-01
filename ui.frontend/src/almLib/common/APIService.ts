@@ -14,9 +14,16 @@ import { getALMConfig, getItemFromStorage } from '../utils/global';
 import { QueryParams } from '../utils/restAdapter';
 // import ALMCustomHooksInstance from "./ALMCustomHooks";
 import ICustomHooks from './ICustomHooks';
-import { PrimeUserBadge } from '../models';
+import {
+  PrimeLearningObject,
+  PrimeUserBadge,
+  WidgetTrainingFilters,
+  PaginationParams,
+  CategoryWidgetFilters,
+} from '../models';
 import { CART_DATA, ERROR_ALREADY_ADDED } from '../utils/constants';
 import { defaultCartValues } from '../utils/lo-utils';
+import { FilterListObject } from '../utils/filters';
 
 class APIService {
   customHooks: ICustomHooks | null;
@@ -142,6 +149,28 @@ class APIService {
   }
   public async getCatalogsByIds(catalogIds: string[]) {
     return this.customHooks?.getCatalogsByIds(catalogIds);
+  }
+  public async fetchCourseInstanceMapping(
+    training: PrimeLearningObject,
+    trainingInstanceId: string
+  ) {
+    return this.customHooks?.fetchCourseInstanceMapping(training, trainingInstanceId);
+  }
+  public async getCoursePathWidgetTrainings(
+    filters: WidgetTrainingFilters,
+    pagination: PaginationParams
+  ) {
+    return this.customHooks?.getCoursePathWidgetTrainings(filters, pagination);
+  }
+  public async getCategoryWidgetData(filters: CategoryWidgetFilters, pagination: PaginationParams) {
+    return this.customHooks?.getCategoryWidgetData(filters, pagination);
+  }
+  public async getSearchFilterList(
+    query: string,
+    type: string,
+    selectedItemsFromStore: { [key: string]: boolean }
+  ) {
+    return this.customHooks?.getSearchFilterList(query, type, selectedItemsFromStore);
   }
 }
 

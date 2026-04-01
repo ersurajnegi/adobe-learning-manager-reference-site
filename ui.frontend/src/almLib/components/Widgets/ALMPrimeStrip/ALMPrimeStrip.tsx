@@ -188,6 +188,7 @@ const ALMPrimeStrip = (props: any) => {
       WidgetTypeNew.AOI_RECO,
       WidgetTypeNew.CATALOG_BROWSER,
       WidgetTypeNew.CATALOG,
+      WidgetTypeNew.VIRTUAL_COACH,
     ].includes(type as WidgetTypeNew);
 
     if (firstFetchDone && numberOfCardsLoaded === 0 && canHideList) {
@@ -594,22 +595,41 @@ const ALMPrimeStrip = (props: any) => {
         {heading?.name ? (
           <div className={styles.stripHeader}>
             <div className={styles.stripHeaderLeft}>
-              <h2>
-                <a
-                  href="#"
-                  className={`${styles.stripContainerName} ${heading?.headingClass}`}
-                  role="heading"
-                  id={headingId}
-                  data-automationid={headerAriaLabel}
-                  title={headerAriaLabel}
-                  style={{
-                    cursor: heading?.link ? 'pointer' : '',
-                  }}
-                  dangerouslySetInnerHTML={{ __html: heading?.name! }}
-                  onClick={event => handleLinkClick(event, heading?.link)}
-                  data-skip-link-target={widget.layoutAttributes?.id}
-                />
-              </h2>
+              {heading?.icon ? <div className={styles.stripHeaderIcon}>{heading?.icon}</div> : null}
+              <div>
+                <div className={styles.stripHeaderNameContainer}>
+                  <h2 className={styles.stripContainerName}>
+                    <a
+                      href="#"
+                      className={`${styles.stripContainerName} ${heading?.headingClass}`}
+                      role="heading"
+                      id={headingId}
+                      data-automationid={headerAriaLabel}
+                      title={headerAriaLabel}
+                      style={{
+                        cursor: heading?.link ? 'pointer' : '',
+                      }}
+                      dangerouslySetInnerHTML={{ __html: heading?.name! }}
+                      onClick={event => handleLinkClick(event, heading?.link)}
+                      data-skip-link-target={widget.layoutAttributes?.id}
+                    />
+                  </h2>
+                  {heading?.showNewTag ? (
+                    <span className={styles.stripHeaderNewTag}>
+                      {GetTranslation('alm.text.new')}
+                    </span>
+                  ) : null}
+                </div>
+                {heading?.description ? (
+                  <div
+                    title={heading?.description}
+                    data-automationid={`${headingId}-description`}
+                    aria-label={heading?.description}
+                  >
+                    {heading?.description}
+                  </div>
+                ) : null}
+              </div>
             </div>
             <div className={styles.stripHeaderRight}>
               {heading?.showAOIExploreLinks &&

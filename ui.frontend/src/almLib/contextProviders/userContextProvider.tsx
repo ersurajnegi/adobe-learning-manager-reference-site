@@ -1,44 +1,94 @@
-import { createContext, useContext, useEffect, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { State, initAccountUser } from '../store';
+import {
+  ReactNode,
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  useCallback,
+  useMemo,
+} from 'react';
 import { PrimeUser } from '../models';
 import { getALMUser, updateALMUser } from '../utils/global';
 import { PrimeEvent } from '../utils/widgets/common';
 
-const UserContext = createContext<any | undefined>(undefined);
-const Provider = (props: any) => {
-  const { children } = props;
-  //   const user = useSelector((state: State) => state.user);
-  const [user, setUser] = useState({} as PrimeUser); // [1
+/**
+ * User context value interface
+ */
+interface UserContextValue {
+  user: PrimeUser;
+  setUser: (user: PrimeUser) => void;
+}
+
+/**
+ * User context provider props interface
+ */
+interface UserContextProviderProps {
+  children: ReactNode;
+}
+
+/**
+ * Context for managing user state across the application
+ */
+const UserContext = createContext<UserContextValue | undefined>(undefined);
+
+/**
+ * Provider component for user context
+ *
+ * @param props - Provider configuration
+ * @param props.children - Child components to render
+ */
+const Provider = ({ children }: UserContextProviderProps) => {
+  const [user, setUser] = useState<PrimeUser>({} as PrimeUser);
+
+  /**
+   * Updates user profile when ALM_USER_PROFILE_UPDATED event is triggered
+   */
+  const updateUser = useCallback(async () => {
+    const response = await updateALMUser();
+    const updatedUser = response?.user;
+    if (updatedUser) {
+      setUser(updatedUser);
+    }
+  }, []);
+
+  // Fetch user data on mount if needed
   useEffect(() => {
     (async () => {
       const response = await getALMUser();
-      const user = response?.user;
-      setUser(user || ({} as PrimeUser));
+      const fetchedUser = response?.user;
+      setUser(fetchedUser || ({} as PrimeUser));
     })();
   }, []);
+
+  // Listen for user profile update events
   useEffect(() => {
     document.addEventListener(PrimeEvent.ALM_USER_PROFILE_UPDATED, updateUser);
     return () => {
       document.removeEventListener(PrimeEvent.ALM_USER_PROFILE_UPDATED, updateUser);
     };
-  }, []);
+  }, [updateUser]);
 
-  const updateUser = async () => {
-    const response = await updateALMUser();
-    const user = response?.user;
-    user && setUser(user);
-  };
+  // Check if user account details are available for NL experience, or wait for user in logged-in apps
+  const nlAccountLoaded = user?.account?.id;
+  const shouldRenderChildren = nlAccountLoaded || user?.id;
+
+  // Memoize context value to prevent unnecessary re-renders of consumers
+  const contextValue = useMemo(() => ({ user, setUser }), [user, setUser]);
 
   return (
-    <UserContext.Provider value={{ user, setUser }}>
-      {user && user.id ? children : null}
+    <UserContext.Provider value={contextValue}>
+      {shouldRenderChildren ? children : null}
     </UserContext.Provider>
   );
 };
 
-// const useUserContext = () => useContext(UserContext);
-const useUserContext = () => {
+/**
+ * Hook to access user context
+ *
+ * @throws Error if used outside of UserContextProvider
+ * @returns User context value containing user state and setter
+ */
+const useUserContext = (): UserContextValue => {
   const context = useContext(UserContext);
   if (!context) {
     throw new Error('useUserContext must be used within a UserContextProvider');

@@ -27,9 +27,12 @@ export function showDontRecommend(widget: Widget, account: PrimeAccount): boolea
   const accountTypes = [CPENEW, CPE, LMS];
 
   if (
-    [WidgetTypeNew.MYLEARNING, WidgetTypeNew.BOOKMARKS, WidgetTypeNew.ADMIN_RECO].includes(
-      widget.type!
-    ) ||
+    [
+      WidgetTypeNew.MYLEARNING,
+      WidgetTypeNew.BOOKMARKS,
+      WidgetTypeNew.ADMIN_RECO,
+      WidgetTypeNew.VIRTUAL_COACH,
+    ].includes(widget.type!) ||
     (accountTypes.includes(recommendationAccountType) && !enabled)
   ) {
     return false;
@@ -148,6 +151,7 @@ export function showActionElement(widget: Widget, account: PrimeAccount): boolea
     WidgetTypeNew.BOOKMARKS,
     WidgetTypeNew.CATALOG_BROWSER,
     WidgetTypeNew.AOI_RECO,
+    WidgetTypeNew.VIRTUAL_COACH,
   ];
   if (
     widget.attributes?.disableLinks ||
@@ -221,18 +225,35 @@ export const shuffleResults = <T>(entries: T[]): T[] => {
   return retval;
 };
 
-export const sendSkipLinksEvent = (widgets: Widget[]) => {
+export const sendSkipLinksEvent = (widgets: Widget[], recommendationStripList?: Widget[]) => {
   const skipLinks: { elementId: string; label: string; widgetRef: string }[] = [];
   widgets.forEach((item: any) => {
     if (item.widgets && item.widgets.length > 0) {
       item.widgets.forEach((widget: Widget) => {
-        const { attributes, layoutAttributes } = widget;
-        if (attributes?.heading && attributes?.isStripHidden !== true && layoutAttributes?.id) {
-          skipLinks.push({
-            elementId: layoutAttributes.id,
-            label: attributes.heading,
-            widgetRef: widget.widgetRef,
+        if (
+          widget.type === WidgetTypeNew.RECOMMENDATIONS &&
+          recommendationStripList &&
+          recommendationStripList?.length > 0
+        ) {
+          recommendationStripList?.forEach((recommendationStrip: Widget) => {
+            const { attributes, layoutAttributes } = recommendationStrip;
+            if (attributes?.heading && attributes?.isStripHidden !== true && layoutAttributes?.id) {
+              skipLinks.push({
+                elementId: layoutAttributes.id,
+                label: attributes.headerAriaLabel || attributes.heading,
+                widgetRef: widget.widgetRef,
+              });
+            }
           });
+        } else {
+          const { attributes, layoutAttributes } = widget;
+          if (attributes?.heading && attributes?.isStripHidden !== true && layoutAttributes?.id) {
+            skipLinks.push({
+              elementId: layoutAttributes.id,
+              label: attributes.heading,
+              widgetRef: widget.widgetRef,
+            });
+          }
         }
       });
     }

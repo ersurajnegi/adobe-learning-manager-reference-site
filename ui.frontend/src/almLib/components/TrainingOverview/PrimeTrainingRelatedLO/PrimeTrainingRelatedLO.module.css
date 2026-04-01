@@ -57,6 +57,7 @@
   background: var(--prime-color-neutral-5);
   border: transparent;
   cursor: pointer;
+  margin-left: auto;
 }
 .bookMarkIcon svg {
   width: 18px;

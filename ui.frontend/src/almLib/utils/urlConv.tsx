@@ -14,6 +14,7 @@ const LEARNER_DESKTOP_PARAMS_MAP = {
     completed: 'completedSelected=true',
     started: 'notenrolledSelected=true',
     notenrolled: 'notenrolled=true',
+    completedViaAlternate: 'completedViaAlternateSelected=true',
   },
   loFormat: {
     Activity: 'activitySelected=true',
@@ -27,6 +28,7 @@ const LEARNER_DESKTOP_PARAMS_MAP = {
     learningProgram: 'lpsSelected=true',
     jobAid: 'jobAidsSelected=true',
     certification: 'certificationsSelected=true',
+    virtualCoach: 'virtualCoachSelected=true',
   },
   duration: {
     '0-1800': 'shortDurationSelected=true',
@@ -63,6 +65,7 @@ const REACT_PARAMS_MAP = {
     completed: 'completedSelected',
     started: 'notenrolledSelected',
     notenrolled: 'notenrolled',
+    completedViaAlternate: 'completedViaAlternateSelected',
   },
   loFormat: {
     Activity: 'activitySelected',
@@ -76,6 +79,7 @@ const REACT_PARAMS_MAP = {
     learningProgram: 'lpsSelected',
     jobAid: 'jobAidsSelected',
     certification: 'certificationsSelected',
+    virtualCoach: 'virtualCoachSelected',
   },
   duration: {
     '0-1800': 'shortDurationSelected',

@@ -31,10 +31,16 @@ import {
 import { CatalogFilterState } from '../store/reducers/catalog';
 import { getFilterNames } from './catalog';
 import { API_REQUEST_CANCEL_TOKEN, FILTER } from './constants';
-import { getALMConfig, getQueryParamsFromUrl } from './global';
+import {
+  getALMConfig,
+  getQueryParamsFromUrl,
+  isAccAltCompletionEnabled,
+  updateURLParams,
+} from './global';
 import { JsonApiParse } from './jsonAPIAdapter';
 import { QueryParams, RestAdapter } from './restAdapter';
 import { GetTranslation } from './translationService';
+import { useUserContext } from '../contextProviders/userContextProvider';
 export const filtersDefaultState: FilterState = {
   loTypes: {
     type: 'loTypes',
@@ -79,6 +85,11 @@ export const filtersDefaultState: FilterState = {
       {
         value: 'completed',
         label: 'alm.catalog.filter.completed',
+        checked: false,
+      },
+      {
+        value: 'completedViaAlternate',
+        label: 'alm.catalog.filter.completedViaAlternate',
         checked: false,
       },
       {
@@ -339,9 +350,47 @@ export const updatePriceRangeFilterList = (list: any, filtersFromUrl: any, type:
   return list || [];
 };
 
-export const getDefaultFiltersState = () => {
+export const getDefaultFiltersState = (account?: PrimeAccount) => {
   const filtersFromUrl = getQueryParamsFromUrl();
   let filtersDefault = filtersDefaultState;
+
+  // Filter out completedViaAlternate if not enabled at account level
+  if (!account || !isAccAltCompletionEnabled(account)) {
+    filtersDefault.learnerState.list = filtersDefault.learnerState.list?.filter(
+      item => item.value !== 'completedViaAlternate'
+    );
+    // Remove completedViaAlternate related params from URL
+    const { completedViaAlternateSelected, learnerState } = filtersFromUrl;
+    const hasAlternateInLearnerState =
+      typeof learnerState === 'string' && learnerState.split(',').includes('completedViaAlternate');
+
+    if (completedViaAlternateSelected || hasAlternateInLearnerState) {
+      const urlParamsToUpdate: { [key: string]: string } = {};
+
+      if (completedViaAlternateSelected) {
+        urlParamsToUpdate.completedViaAlternateSelected = '';
+      }
+      if (hasAlternateInLearnerState) {
+        urlParamsToUpdate.learnerState = learnerState
+          .split(',')
+          .filter(s => s !== 'completedViaAlternate')
+          .join(',');
+      }
+
+      updateURLParams(urlParamsToUpdate);
+    }
+  }
+  const guest = getALMConfig().guest;
+  if (
+    !guest &&
+    account?.enableAiCoach &&
+    !filtersDefault.loTypes.list?.some(item => item.value === 'virtualCoach')
+  ) {
+    filtersDefault.loTypes.list = [
+      ...(filtersDefault.loTypes.list || []),
+      { value: 'virtualCoach', label: 'alm.training.virtualCoachJobAids', checked: false },
+    ];
+  }
   filtersDefault.loTypes.list = updateFilterList(
     filtersDefault.loTypes.list,
     filtersFromUrl,
@@ -503,4 +552,107 @@ export const userSkillsList = async () => {
   const userSkillsResponse = await getMySkills();
   const userSkills = getFilterNames(userSkillsResponse);
   return userSkills;
+};
+
+// Mapping constants for filter search
+export const FILTER_TYPE_TO_API_PARAM: { [key: string]: string } = {
+  skillName: 'skill',
+  tagName: 'tag',
+  catalogs: 'catalog',
+};
+
+export const FILTER_TYPE_TO_LIST_TYPE: { [key: string]: string } = {
+  [FILTER.SKILL_NAME]: 'skillList',
+  [FILTER.CATALOGS]: 'catalogList',
+  [FILTER.TAG_NAME]: 'tagList',
+};
+
+// Mapping constants for ES filter search API
+export const ES_FILTER_TYPE_TO_API_PARAM: { [key: string]: string } = {
+  skillName: 'skill',
+  tagName: 'tag',
+  catalogs: 'catalog',
+};
+
+export const ES_FILTER_TYPE_TO_RESPONSE_KEY: { [key: string]: string } = {
+  skillName: 'skills',
+  tagName: 'tags',
+  catalogs: 'catalogs',
+};
+
+/**
+ * ES server-side filter search - fetches search results from ES API for non-logged-in users
+ */
+export const getESSearchFilterList = async (
+  query: string,
+  type: string,
+  selectedItemsFromStore: { [key: string]: boolean }
+): Promise<FilterListObject[]> => {
+  const esBaseUrl = getALMConfig().esBaseUrl;
+  const filterLoType = ES_FILTER_TYPE_TO_API_PARAM[type];
+  const responseKey = ES_FILTER_TYPE_TO_RESPONSE_KEY[type];
+
+  const response = await RestAdapter.post({
+    url: `${esBaseUrl}/searchfilters`,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      query,
+      filterLoType,
+      size: FILTER_SEARCH_PAGE_LIMIT,
+    }),
+  });
+
+  const data = JSON.parse(response as string);
+  const items = data[responseKey] || [];
+
+  return items.map((name: string) => ({
+    label: name,
+    value: name,
+    checked: selectedItemsFromStore[name] || false,
+  }));
+};
+
+/**
+ * Normalize an API/option item into the list item shape consumed by filters UI
+ * - For catalogs: label=name, value=id, checked by id
+ * - For other types: label=name, value=name, checked by name (supports string or { name })
+ */
+export const buildListItem = (
+  filterType: string,
+  item: { id: string; name: string } | string,
+  selectedMap: { [key: string]: boolean }
+): FilterListObject => {
+  if (filterType === FILTER.CATALOGS) {
+    const typedItem = item as { id: string; name: string };
+    return {
+      label: typedItem.name,
+      value: typedItem.id,
+      checked: selectedMap[typedItem.id] || false,
+    };
+  }
+  const name = typeof item === 'string' ? item : item.name;
+  return {
+    label: name,
+    value: name,
+    checked: selectedMap[name] || false,
+  };
+};
+
+/**
+ * Server-side filter search - fetches search results from API
+ */
+export const getSearchFilterList = async (
+  query: string,
+  type: string,
+  selectedItemsFromStore: { [key: string]: boolean }
+): Promise<FilterListObject[]> => {
+  const response = await searchFilterValue(query, FILTER_TYPE_TO_API_PARAM[type]);
+  const listType = FILTER_TYPE_TO_LIST_TYPE[type];
+  const list = response
+    ? (response as any)[listType]?.map((item: any) =>
+        buildListItem(type, item, selectedItemsFromStore)
+      )
+    : [];
+  return list;
 };

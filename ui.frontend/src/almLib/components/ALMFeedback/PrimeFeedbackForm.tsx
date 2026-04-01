@@ -34,7 +34,10 @@ const PrimeFeedbackForm: React.FC<{
   const getRadioOptions = (questionValues: any) => {
     return questionValues.map((item: any, index: number) => {
       return (
-        <span className={styles.feedback_l1_radio_button_container}>
+        <span
+          key={`${questionItem.questionId}-${index}`}
+          className={styles.feedback_l1_radio_button_container}
+        >
           <label className={styles.feedback_radioLabel}>
             <input
               className={styles.feedback_input_radio}

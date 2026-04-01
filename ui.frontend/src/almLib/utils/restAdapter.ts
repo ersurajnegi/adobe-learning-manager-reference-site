@@ -98,6 +98,8 @@ export class RestAdapter {
       }
     }
     return new Promise(function (resolve, reject) {
+      const nonLoggedInUser =
+        getALMConfig().learnerMobileApp || getALMConfig().usageType === 'aem-es';
       if (getALMObject().isPrimeUserLoggedIn()) {
         if (getALMConfig().csrfToken) {
           const location = new URL(options.url);
@@ -109,7 +111,7 @@ export class RestAdapter {
           xhr.open(options.method, getUrl(options.url, options.params));
           xhr.setRequestHeader('Authorization', `oauth ${getALMObject().getAccessToken()}`);
         }
-      } else if (getALMConfig().learnerMobileApp) {
+      } else if (nonLoggedInUser) {
         xhr.open(options.method, getUrl(options.url, options.params));
         options.withCredentials = false;
       }

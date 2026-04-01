@@ -99,7 +99,8 @@ import {
   EXTERNAL_AUTHOR,
   ENGLISH_LOCALE,
 } from '../../../utils/constants';
-import { modifyTime } from '../../../utils/dateTime';
+import { modifyTime, modifyTimeDDMMYY } from '../../../utils/dateTime';
+import { debounce } from '../../../utils/catalog';
 import {
   checkIfLinkedInLearningCourse,
   getALMAccount,
@@ -110,8 +111,12 @@ import {
   isDarkThemeApplied,
   isExtensionAllowed,
   launchContentUrlInNewWindow,
+  navigateToLoggedInLO,
+  navigateToLogin,
+  redirectToLoginAndAbort,
   sendEvent,
   updateURLParams,
+  isAccAltCompletionEnabled,
 } from '../../../utils/global';
 import {
   useCanShowRating,
@@ -171,6 +176,7 @@ import {
   getModuleIdToLaunch,
   getSectionLOsOrder,
   getTrainingLink,
+  getTrainingTypeLabel,
   isReattemptAllowed,
   isRevisitAllowed,
   shouldResetAttempt,
@@ -193,8 +199,8 @@ import ShareAndroid from '@spectrum-icons/workflow/ShareAndroid';
 import Link from '@spectrum-icons/workflow/Link';
 import Email from '@spectrum-icons/workflow/Email';
 import ArrowDown from '@spectrum-icons/workflow/ArrowDown';
-import store from '../../../../store/APIStore';
 import {
+  deleteDownloadedContentForTraining,
   getDownloadLinks,
   sendDownloadContentEvent,
   showDownloadButton,
@@ -246,6 +252,9 @@ const PrimeTrainingPageMetaData: React.FC<{
   lastPlayingCourseInstanceId: string;
   relatedCoursesList: PrimeLearningObject[];
   relatedLpList: PrimeLearningObject[];
+  sourceAlternateLOs: PrimeLearningObject[];
+  sourceAlternateLoCount: number;
+  loadAllSourceAlternateLOs: () => Promise<void>;
   setCourseInstanceMapping: any;
   enrollViaModuleClick: any;
   setEnrollViaModuleClick: Function;
@@ -285,6 +294,9 @@ const PrimeTrainingPageMetaData: React.FC<{
   lastPlayingCourseInstanceId,
   relatedCoursesList,
   relatedLpList,
+  sourceAlternateLOs,
+  sourceAlternateLoCount,
+  loadAllSourceAlternateLOs,
   setCourseInstanceMapping,
   enrollViaModuleClick,
   setEnrollViaModuleClick,
@@ -295,6 +307,7 @@ const PrimeTrainingPageMetaData: React.FC<{
 }) => {
   const { user } = useUserContext() || {};
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
+  const guest = getALMConfig().guest;
   const [almAlert] = useAlert();
   const [almConfirmationAlert] = useConfirmationAlert();
   const { formatMessage, locale } = useIntl();
@@ -310,6 +323,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const enrolledInstancesCount = getEnrolledInstancesCount(training);
 
   const loType = training.loType;
+  const trainingTypeLabel = useMemo(() => getTrainingTypeLabel(loType), [loType]);
   const isCourse = loType === COURSE;
   const isLP = loType === LEARNING_PROGRAM;
   const isCertification = loType === CERTIFICATION;
@@ -321,7 +335,8 @@ const PrimeTrainingPageMetaData: React.FC<{
   const learnerDesktopApp = getALMConfig().learnerDesktopApp;
   const learnerMobileApp = getALMConfig().learnerMobileApp;
   const isPricingEnabled =
-    loPrice && (getALMConfig().usageType === ADOBE_COMMERCE || learnerDesktopApp || learnerMobileApp);
+    loPrice &&
+    (getALMConfig().usageType === ADOBE_COMMERCE || learnerDesktopApp || learnerMobileApp);
   const isAutoInstanceEnrolled = isEnrolledInAutoInstance(training);
   const isCourseEnrolledInstanceAutoInstance = isCourse && isEnrolledInstanceAutoInstance(training);
   const hasOptionalLoResources = training.hasOptionalLoResources;
@@ -511,7 +526,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         enrollment.state !== COMPLETED
       ) {
         return CONTINUE;
-      } else if (trainingProgressPercent === 0) {
+      } else if (trainingProgressPercent === 0 && enrollment.state !== COMPLETED) {
         return START;
       } else if (trainingProgressPercent === 100 || enrollment.state === COMPLETED) {
         return REVISIT;
@@ -684,7 +699,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const shouldConsiderPassStatus = user.account?.shouldPreReqConsiderPassStatus;
 
   const prerequisiteCompletionText = action === START &&
-    !arePrerequisitesEnforcedAndCompleted(training, shouldConsiderPassStatus) && (
+    !arePrerequisitesEnforcedAndCompleted(training, user?.account, shouldConsiderPassStatus) && (
       <p
         className={`${styles.label} ${styles.centerAlign} ${styles.PreRequisiteAlert}`}
         data-automationid="complete-prerequisite-message"
@@ -772,6 +787,11 @@ const PrimeTrainingPageMetaData: React.FC<{
     return showUnenrollmentMessage(false);
   }
 
+  const removeOfflineContentAfterUnenroll = useCallback(() => {
+    const instanceId = trainingInstance.id;
+    deleteDownloadedContentForTraining(training, instanceId, user, true).catch(() => {});
+  }, [training, trainingInstance, user]);
+
   const unEnrollmentClickHandler = async () => {
     try {
       await unEnrollmentHandler({
@@ -779,6 +799,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         isFlexLp: isFlexLPOrContainsFlexLP,
       });
       showUnenrollmentSuccessMessage();
+      removeOfflineContentAfterUnenroll();
     } catch (e) {
       showUnenrollmentErrorMessage();
     }
@@ -796,7 +817,10 @@ const PrimeTrainingPageMetaData: React.FC<{
     });
   };
 
-  const { hasPrerequisites, trainingType } = doesFirstTrainingHavePrerequisites(training);
+  const { hasPrerequisites, trainingType } = doesFirstTrainingHavePrerequisites(
+    training,
+    user?.account
+  );
 
   const enrollmentClickHandler = async (launchPlayer = true) => {
     try {
@@ -866,6 +890,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   // Need to update this later
   const updateEnrollmentClickHandler = () => {
     unEnrollmentHandler({ enrollmentId: primaryEnrollment.id }).then(() => {
+      removeOfflineContentAfterUnenroll();
       enrollmentClickHandler();
     });
   };
@@ -1370,6 +1395,10 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const playerHandler = (newEnrollment?: PrimeLearningObjectInstanceEnrollment) => {
+    if (guest) {
+      navigateToLoggedInLO();
+      return;
+    }
     if (checkIfLinkedInLearningCourse(training) && getALMConfig().handleLinkedInContentExternally) {
       return launchContentUrlInNewWindow(training, coreContentModules[0]);
     }
@@ -1683,7 +1712,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       return modifyTime(completionDeadline, locale);
     }
     if (showCompletionDeadline) {
-      return modifyTime(showCompletionDeadline, locale)?.slice(0, -10);
+      return modifyTimeDDMMYY(showCompletionDeadline, locale);
     }
     return formatMessage(
       { id: 'alm.overview.certification.deadline' },
@@ -1829,6 +1858,18 @@ const PrimeTrainingPageMetaData: React.FC<{
     return completionCount;
   }, [coreContentModules?.length, isEnrolled, enrollment?.loResourceGrades, loType]);
 
+  const alternateCompletedCount = useMemo(() => {
+    // show completed via alternate status only for LP and if enabled at account level
+    if (!isEnrolled || !isLP || !isAccAltCompletionEnabled(user?.account)) {
+      return 0;
+    }
+    return (
+      training.subLOs?.filter(
+        subLO => subLO.isAlternateComplete && subLO.enrollment?.state !== COMPLETED
+      ).length || 0
+    );
+  }, [isEnrolled, isLP, training.subLOs]);
+
   function parseURLForHTTP(url: string) {
     const pattern = /^(ftp|http|https):\/\//;
     if (!pattern.test(url)) {
@@ -1901,7 +1942,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     if (isPrimeUserLoggedIn && !checkIsEnrolled(training.enrollment) && queryParams?.action) {
       updateURLParams({ action: '' });
       const action = queryParams.action;
-      switch (action) {
+      switch (action.toUpperCase()) {
         case PREVIEW:
           playerHandler();
           break;
@@ -2118,7 +2159,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const isButtonDisabled = () => {
     return (
       (action === START &&
-        (!arePrerequisitesEnforcedAndCompleted(training, shouldConsiderPassStatus) ||
+        (!arePrerequisitesEnforcedAndCompleted(training, user?.account, shouldConsiderPassStatus) ||
           hasPrerequisites ||
           disableStartForLo(training))) ||
       courseInstanceNotSelected ||
@@ -2228,8 +2269,10 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
   const isCompletionStatusAvailable = useCallback(() => {
     //Adding true/false because it was rendering the number on UI
-    return showMandatoryModulesCount || showCoreContent ? true : false;
-  }, [mandatoryModulesCount, coreContentCompleted]);
+    return showMandatoryModulesCount || showCoreContent || (isLP && alternateCompletedCount > 0)
+      ? true
+      : false;
+  }, [mandatoryModulesCount, coreContentCompleted, isLP, alternateCompletedCount]);
   const showMetaDataContainer = isCompletionStatusAvailable() || doLoSkillsExist || isCertification;
   const showCompletionStatus = () => {
     const totalCount = !isCourse ? training?.subLOs.length : coreContentModules?.length;
@@ -2251,14 +2294,24 @@ const PrimeTrainingPageMetaData: React.FC<{
         )}
       </div>
     );
-    // Return null if neither mandatoryModules nor coreContent is available
-    if (!mandatoryModules && !coreContent) {
+    const alternateCompleted = isLP && alternateCompletedCount > 0 && (
+      <div>
+        {getCompletionStatus(
+          alternateCompletedCount,
+          GetTranslation('alm.catalog.filter.completedViaAlternate', true),
+          totalCount
+        )}
+      </div>
+    );
+    // Return null if neither mandatoryModules nor coreContent nor alternateCompleted is available
+    if (!mandatoryModules && !coreContent && !alternateCompleted) {
       return null;
     }
     return (
       <div>
         {mandatoryModules}
         {coreContent}
+        {alternateCompleted}
       </div>
     );
   };
@@ -2605,13 +2658,24 @@ const PrimeTrainingPageMetaData: React.FC<{
       resources.push(...getAllJobAidsInTraining(training));
     } else if (isLP) {
       resources.push(...getAllJobAidsInTraining(training));
-      training.subLOs.forEach(lo => {
+      training.subLOs?.forEach(lo => {
         resources.push(...getAllJobAidsInTraining(lo));
       });
     }
     const uniqueResources = Array.from(new Map(resources.map(r => [r.resource.id, r])).values());
-    return uniqueResources;
-  }, [training.supplementaryLOs]);
+    const byItemId = new Map<string, PrimeJobAidTrainingMap[]>();
+    uniqueResources.forEach(r => {
+      const id = r.item.id;
+      if (!byItemId.has(id)) {
+        byItemId.set(id, []);
+      }
+      byItemId.get(id)!.push(r);
+    });
+    return Array.from(byItemId.values()).map(jobAidsForLo => {
+      const withLocale = jobAidsForLo.map(ja => ({ ...ja, locale: ja.resource.locale }));
+      return getPreferredLocalizedMetadata(withLocale, contentLocale);
+    });
+  }, [training.supplementaryLOs, contentLocale]);
   const showJobAidsForLO = () => {
     return (
       showJobAids && (
@@ -2790,7 +2854,9 @@ const PrimeTrainingPageMetaData: React.FC<{
   const getRelatedLos = (
     relatedLoList: PrimeLearningObject[],
     relatedLoText: string,
-    showDescription?: string
+    showDescription?: string,
+    totalCount?: number,
+    loadAllItems?: () => Promise<void>
   ) => {
     return Object.keys(relatedLoList[0] || {}).length ? (
       <div className={`${styles.borderContainer} ${styles.paddingSeperatorForBorderContainer}`}>
@@ -2800,6 +2866,10 @@ const PrimeTrainingPageMetaData: React.FC<{
           updateBookMark={updateBookMark}
           relatedLoText={relatedLoText}
           showDescription={showDescription}
+          totalCount={totalCount}
+          trainingName={name}
+          account={account}
+          loadAllItems={loadAllItems}
         />
       </div>
     ) : null;
@@ -2808,7 +2878,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const showLeaderBoard = () => {
     const isLp = training.loType === LEARNING_PROGRAM;
     // const isGamificationEnabled; get this for this training
-    if (!isLp || (isLp && !isEnrolled)) {
+    if (guest || !isLp || (isLp && !isEnrolled)) {
       return;
     }
     return <PrimeLoLeaderBoard training={training} trainingInstanceId={trainingInstance} />;
@@ -2862,7 +2932,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         {(action === ENROLL_ACTION || action === UPDATE_ENROLLMENT_ACTION) && (
           <button
             className={`almButton primary ${styles.commonButton}`}
-            onClick={checkConflictingSessions}
+            onClick={guest ? () => navigateToLoggedInLO(action) : checkConflictingSessions}
             disabled={isEnrollButtonDisabled || false}
             data-automationid={actionText}
             id={actionButtonId}
@@ -2958,7 +3028,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const showBookmarkButtonHTML = () => {
-    return !isCourseNotEnrollable ? (
+    return !guest && !isCourseNotEnrollable ? (
       <div className={`${styles.backgroundButton}`}>
         <button
           className={`almButton mobile secondary ${styles.bookmarkButton}`}
@@ -2973,7 +3043,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const showPreviewButtonHTML = () => {
-    return (
+    return !guest ? (
       <div
         className={`${styles.backgroundButton} ${isCourseNotEnrollable ? styles.commonContainer : ''}`}
       >
@@ -2995,7 +3065,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           )}
         </button>
       </div>
-    );
+    ) : null;
   };
 
   const { name, description } = useMemo((): PrimeLocalizationMetadata => {
@@ -3130,10 +3200,35 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const startDownload = async (): Promise<void> => {
-    const instanceId = trainingInstance?.id;
-    getDownloadLinks(training, instanceId || '', user).then(offlineLinks => {
+    const instanceId = enrollment?.loInstance?.id ?? '';
+    getDownloadLinks(training, instanceId, user).then(offlineLinks => {
       sendDownloadContentEvent(offlineLinks);
     });
+  };
+
+  const confirmAndDeleteCompletedDownload = (): void => {
+    const instanceId = enrollment?.loInstance?.id ?? '';
+    deleteDownloadedContentForTraining(training, instanceId, user).catch(() => {});
+  };
+
+  const handleOfflineDownloadControlClick = (
+    downloadCompleted: boolean,
+    isButtonDisabled: boolean
+  ): void => {
+    if (isButtonDisabled) {
+      return;
+    }
+    if (downloadCompleted) {
+      almConfirmationAlert(
+        GetTranslation('alm.app.offline.deleteDownload.title'),
+        GetTranslationsReplaced('alm.app.offline.deleteDownload.confirmMessage', { name }),
+        GetTranslation('alm.app.offline.deleteDownload.ok'),
+        GetTranslation('text.cancel'),
+        confirmAndDeleteCompletedDownload
+      );
+    } else {
+      startDownload();
+    }
   };
 
   const downloadProgress = useSelector((state: any) =>
@@ -3179,7 +3274,9 @@ const PrimeTrainingPageMetaData: React.FC<{
       <div className={`${styles.backgroundButton}`}>
         <button
           className={`almButton mobile secondary ${styles.bookmarkButton}`}
-          onClick={startDownload}
+          onClick={() =>
+            handleOfflineDownloadControlClick(downloadCompleted, isButtonDisabled)
+          }
           disabled={isButtonDisabled}
           data-automationid="download-lo"
           aria-label={GetTranslationsReplaced(
@@ -3242,7 +3339,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       !courseInstanceNotSelected
         ? isInstanceNotSelected
         : ''}
-      {!showPreviewButton && !isCourseNotEnrollable && (isDesktop || isTablet) && (
+      {!guest && !showPreviewButton && !isCourseNotEnrollable && (isDesktop || isTablet) && (
         <div className={styles.actionContainer}>
           <button className={styles.bookMark} onClick={toggle} title={bookmarkTitle}>
             {getBookMarkStatus()}
@@ -3361,6 +3458,18 @@ const PrimeTrainingPageMetaData: React.FC<{
             </button>
           </div>
         </div>
+      )}
+      {/* Source Alternate LOs */}
+      {getRelatedLos(
+        sourceAlternateLOs,
+        GetTranslation('alm.source.alternate.los', true),
+        GetTranslationsReplaced(
+          'alm.source.alternates.description',
+          { trainingType: trainingTypeLabel },
+          true
+        ),
+        sourceAlternateLoCount,
+        loadAllSourceAlternateLOs
       )}
       {/* Related Learning paths */}
       {getRelatedLos(

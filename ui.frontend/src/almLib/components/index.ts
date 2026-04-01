@@ -66,3 +66,6 @@ export * from './UserProfile';
 export * from './Widgets';
 export * from './ALMGoToTop';
 export * from './CustomPages';
+export * from './Header';
+export * from './Sidebar';
+export * from './NavMenu';

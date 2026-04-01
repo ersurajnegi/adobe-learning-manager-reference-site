@@ -172,17 +172,28 @@ export async function SendLinkEvent(refLink_lxpv: string | null) {
   }
 }
 export function SendMessageToParent(msg: any, target: string) {
-  //TODO:r do we have to secure it?
-  let wndToUse = getWindowObject();
-  // if (target == 'top') {
-  //   wndToUse = wndToUse.top;
-  // }
-  if (wndToUse) {
-    console.log('sending message', msg);
-    wndToUse.postMessage(msg, '*');
-  } else {
-    console.log('cant send message', msg);
+  const wnd = getWindowObject();
+
+  // Messages that need direct parent window handling (bypass React app)
+  const MESSAGES_FOR_PARENT = ['KEYBOARD_SHORTCUTS'];
+
+  // Determine target window based on message type
+  let targetWindow = wnd;
+
+  if (wnd.parent !== wnd) {
+    // We're in an iframe
+    if (MESSAGES_FOR_PARENT.includes(msg.type)) {
+      // Send directly to parent (e.g., for keyboard shortcuts like Alt+1)
+      targetWindow = wnd.parent;
+    } else {
+      // Send to self so React app can handle it first
+      // React app (App.tsx) will then forward to parent if needed
+      targetWindow = wnd;
+    }
   }
+
+  console.log('sending message', msg, 'to', targetWindow === wnd ? 'self' : 'parent');
+  targetWindow.postMessage(msg, '*');
 }
 
 export function SendDimensionsToParent(dimensions: Dimensions | undefined) {
@@ -396,4 +407,14 @@ const USER_PROFILE_PAGE_LINK = {
 };
 export function GetUserProfilePageLink() {
   return addToPrimeLinksMap(USER_PROFILE_PAGE_LINK);
+}
+
+const VIRTUAL_COACH_PAGE_LINK = {
+  refLink_lxpv: 'primelink:virtualCoachPageLink',
+  desktopLink_lxpv:
+    LEARNER_PREFIX + '#/catalog/index?virtualCoachSelected=true&selectedSortOption=-date',
+};
+
+export function GetVirtualCoachPageLink() {
+  return addToPrimeLinksMap(VIRTUAL_COACH_PAGE_LINK);
 }

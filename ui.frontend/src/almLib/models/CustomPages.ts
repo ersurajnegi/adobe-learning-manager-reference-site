@@ -2,6 +2,8 @@ export interface BaseWidgetAttributes {
   title?: string;
   //common Attributes can come Here
   //widgetRef:string; //com.adobe.captivateprime.html
+  isVisibleOnMobile?: boolean;
+  isMobileOnlyWidget?: boolean;
 }
 
 export enum CategorySource {
@@ -117,5 +119,39 @@ export interface CustomPageConfig {
 export interface CustomWidget {
   id: string;
   widgetRef: string;
+  type?: string;
   attributes: WidgetLayoutAttributes;
+}
+
+/**
+ * Filter parameters for widget training queries
+ */
+export interface WidgetTrainingFilters {
+  loIds?: string[];
+  source?: string;
+  sourceDetails?: {
+    name?: string;
+    id?: string | string[];
+  };
+  learnerState?: string[];
+  sort: string;
+}
+
+/**
+ * Pagination parameters for widget training queries
+ */
+export interface PaginationParams {
+  cursor?: string | null;
+  offset?: string | null;
+  pageLimit: number;
+  page?: number;
+}
+
+/**
+ * Filter parameters for category widget queries
+ */
+export interface CategoryWidgetFilters {
+  sourceIds?: string[];
+  source: string;
+  fetchAll?: boolean;
 }

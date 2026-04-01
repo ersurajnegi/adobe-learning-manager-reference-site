@@ -11,16 +11,7 @@ governing permissions and limitations under the License.
 */
 /* eslint-disable no-script-url */
 /* eslint-disable jsx-a11y/anchor-is-valid */
-import {
-  Divider,
-  Heading,
-  Item,
-  Key,
-  lightTheme,
-  ListBox,
-  Picker,
-  Provider,
-} from '@adobe/react-spectrum';
+import { Divider, Item, Key, lightTheme, Picker, Provider } from '@adobe/react-spectrum';
 import Alert from '@spectrum-icons/workflow/Alert';
 import { useEffect, useState } from 'react';
 import { useIntl } from 'react-intl';
@@ -93,9 +84,6 @@ import { getBreadcrumbPath } from '../../../utils/breadcrumbUtils';
 import { useDeviceTypeContext } from '../../../contextProviders/DeviceContextProvider';
 import { PrimeInstanceCardMobile } from '../PrimeInstanceCardMobile';
 import { getInitialView } from '../../../utils/catalog';
-import { ALMDialog, ALMDialogHeader } from '../../ALMDialog';
-import SortOrderDown from '@spectrum-icons/workflow/SortOrderDown';
-import { useDialog } from '../../../contextProviders/ALMDialogContextProvider';
 
 //TO-DO move training id str to common
 const TRAINING_ID_STR = 'trainingId';
@@ -196,18 +184,6 @@ const PrimeInstancePage = (props: PrimeInstancePageProps) => {
       areCrVcrModulesOnly(activeInstances[0].loResources));
 
   const { isDesktop, isMobile, isTablet } = useDeviceTypeContext();
-  const { openDialog, closeDialog, isOpen } = useDialog();
-  const instanceSortOptions = [
-    { id: 'name', name: GetTranslation('alm.picker.sort.nameAZ') },
-    { id: '-name', name: GetTranslation('alm.picker.sort.nameZA') },
-    { id: 'startDate', name: GetTranslation('alm.picker.sort.startDateNewest') },
-    { id: '-startDate', name: GetTranslation('alm.picker.sort.startDateOldest') },
-    { id: 'completionDate', name: GetTranslation('alm.picker.sort.completionDateNewest') },
-    { id: '-completionDate', name: GetTranslation('alm.picker.sort.completionDateOldest') },
-    { id: 'location', name: GetTranslation('alm.picker.sort.locationAZ') },
-    { id: '-location', name: GetTranslation('alm.picker.sort.locationZA') },
-  ];
-  const [currentSelectedSort, setCurrentSelectedSort] = useState<string>(instanceSortOptions[0].id);
 
   useEffect(() => {
     if (activeInstances && activeInstances.length) {
@@ -438,39 +414,6 @@ const PrimeInstancePage = (props: PrimeInstancePageProps) => {
     return;
   };
 
-  const handleOptionSelected = (selectedOption: string) => {
-    setCurrentSelectedSort(selectedOption);
-    let isAscending = true;
-    if (selectedOption[0] === '-') {
-      isAscending = false;
-      selectedOption = selectedOption.slice(1);
-    }
-    const sortedList = sortList(list, selectedOption, isAscending);
-    setList(sortedList as any[]);
-    applySort(selectedOption);
-    closeDialog('alm-sort-instance-dialog');
-  };
-
-  const renderInstanceSortPickerHTML = () => {
-    return (
-      <ListBox
-        selectionMode="single"
-        items={instanceSortOptions}
-        selectedKeys={new Set([currentSelectedSort])}
-        onSelectionChange={selected => {
-          const selectedSort = Array.from(selected);
-          if (selectedSort.length === 0) {
-            closeDialog('alm-sort-instance-dialog');
-            return;
-          }
-          handleOptionSelected(selectedSort[0].toString());
-        }}
-      >
-        {item => <Item key={item.id}>{item.name}</Item>}
-      </ListBox>
-    );
-  };
-
   return (
     <ALMErrorBoundary>
       <Provider theme={lightTheme} colorScheme={'light'}>
@@ -574,37 +517,7 @@ const PrimeInstancePage = (props: PrimeInstancePageProps) => {
                     )}
                   </Picker>
                 )}
-                {
-                  <div className={styles.sortContainer}>
-                    {
-                      <button
-                        className={styles.instanceSortButton}
-                        onClick={() => openDialog('alm-sort-instance-dialog')}
-                        data-automationid="applySortOnInstance"
-                        aria-label={GetTranslation('alm.picker.sortBy')}
-                      >
-                        <SortOrderDown />
-                      </button>
-                    }
-                    {isOpen('alm-sort-instance-dialog') && (
-                      <ALMDialog
-                        id="alm-sort-instance-dialog"
-                        height={30}
-                        stickyPosition={true}
-                        overlayClose={true}
-                        borderRadius={isMobile ? 'top' : 'all'}
-                      >
-                        <ALMDialogHeader>
-                          <Heading level={3} UNSAFE_className={styles.almDialogTitle}>
-                            {GetTranslation('alm.community.board.sortBy')}
-                          </Heading>
-                        </ALMDialogHeader>
-                        {renderInstanceSortPickerHTML()}
-                      </ALMDialog>
-                    )}
-                  </div>
-                }
-                {!showNoActiveInstanceMessage && isDesktop && (
+                {!showNoActiveInstanceMessage && (
                   <div className={styles.viewButtonBox}>
                     <button
                       className={
@@ -814,42 +727,76 @@ const PrimeInstancePage = (props: PrimeInstancePageProps) => {
                   </div>
                 )
               ) : filteredList!.length ? (
-                <div className={styles.instancesMobileContainer}>
-                  {filteredList!.map((item: any) => (
-                    <PrimeInstanceCardMobile
-                      key={item.id}
-                      id={item.id}
-                      instanceId={item.id}
-                      name={item.name}
-                      showCompletionDateColumn={showColumn(COMPLETION_DATE)}
-                      format={item.format}
-                      enrollByDate={item.enrollByDate}
-                      completionDate={item.completionDate}
-                      locale={locale}
-                      price={getPrice()}
-                      selectInstanceHandler={selectInstanceHandler}
-                      enrollment={item.enrollment}
-                      showProgressBar={item.enrollment}
-                      extension={loInstanceExtension}
-                      extensionClickHandler={extensionClickHandler}
-                      instanceLanguage={languageDropdownObject[item.locale]}
-                      extensionLocalizedMetadata={extensionLocalizedMetadata}
-                      loFormat={loFormat}
-                      instanceName={instanceName}
-                      languageText={languageText}
-                      seatsAvailableText={seatsAvailableText}
-                      showStartDateAndInstructor={showStartDateAndInstructor ? true : false}
-                      showLocation={showStartDateAndInstructor ? showColumn(LOCATION) : false}
-                      startDate={showStartDateAndInstructor ? item.startDate : null}
-                      location={showStartDateAndInstructor ? item.location : null}
-                      instructorsName={showStartDateAndInstructor ? item.instructorsName : null}
-                      seatLimit={showStartDateAndInstructor ? item.seatLimit : null}
-                      seatsAvailable={showStartDateAndInstructor ? item.seatsAvailable : null}
-                      hasCrVcModule={showStartDateAndInstructor ? hasCrVcModule : null}
-                      waitlistPosition={showStartDateAndInstructor ? waitlistPosition : null}
-                    />
-                  ))}
-                </div>
+                isListView() ? (
+                  <div className={styles.instancesMobileContainer}>
+                    {filteredList!.map((item: any) => (
+                      <PrimeInstanceCardMobile
+                        key={item.id}
+                        id={item.id}
+                        instanceId={item.id}
+                        name={item.name}
+                        showCompletionDateColumn={showColumn(COMPLETION_DATE)}
+                        format={item.format}
+                        enrollByDate={item.enrollByDate}
+                        completionDate={item.completionDate}
+                        locale={locale}
+                        price={getPrice()}
+                        selectInstanceHandler={selectInstanceHandler}
+                        enrollment={item.enrollment}
+                        showProgressBar={item.enrollment}
+                        extension={loInstanceExtension}
+                        extensionClickHandler={extensionClickHandler}
+                        instanceLanguage={languageDropdownObject[item.locale]}
+                        extensionLocalizedMetadata={extensionLocalizedMetadata}
+                        loFormat={loFormat}
+                        instanceName={instanceName}
+                        languageText={languageText}
+                        seatsAvailableText={seatsAvailableText}
+                        showStartDateAndInstructor={showStartDateAndInstructor ? true : false}
+                        showLocation={showStartDateAndInstructor ? showColumn(LOCATION) : false}
+                        startDate={showStartDateAndInstructor ? item.startDate : null}
+                        location={showStartDateAndInstructor ? item.location : null}
+                        instructorsName={showStartDateAndInstructor ? item.instructorsName : null}
+                        seatLimit={showStartDateAndInstructor ? item.seatLimit : null}
+                        seatsAvailable={showStartDateAndInstructor ? item.seatsAvailable : null}
+                        hasCrVcModule={showStartDateAndInstructor ? hasCrVcModule : null}
+                        waitlistPosition={showStartDateAndInstructor ? waitlistPosition : null}
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <ul className={styles.primeTrainingsCards}>
+                    {filteredList!.map((item: any) => (
+                      <li key={item.id} className={styles.listItem}>
+                        <PrimeInstanceCard
+                          key={item.id}
+                          id={item.id}
+                          instanceId={item.id}
+                          name={item.name}
+                          skill={skillNames}
+                          type={type}
+                          isCrVcCourse={isCrVcCourse}
+                          format={item.format}
+                          completionDate={item.completionDate}
+                          enrollByDate={item.enrollByDate}
+                          locale={locale}
+                          price={getPrice()}
+                          selectInstanceHandler={selectInstanceHandler}
+                          enrollment={item.enrollment}
+                          showProgressBar={item.enrollment}
+                          cardBgStyle={cardBgStyle}
+                          extensionClickHandler={extensionClickHandler}
+                          extension={loInstanceExtension}
+                          instanceLanguage={languageDropdownObject[item.locale]}
+                          seatLimit={showStartDateAndInstructor ? item.seatLimit : null}
+                          seatsAvailable={showStartDateAndInstructor ? item.seatsAvailable : null}
+                          hasCrVcModule={showStartDateAndInstructor ? hasCrVcModule : null}
+                          waitlistPosition={showStartDateAndInstructor ? waitlistPosition : null}
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                )
               ) : null}
             </section>
           </section>

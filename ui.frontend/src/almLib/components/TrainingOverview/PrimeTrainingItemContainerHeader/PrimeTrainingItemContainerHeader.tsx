@@ -23,7 +23,7 @@ import {
   TRAINING_CARD_ICON_SIZE_OVERVIEW_PAGE,
 } from '../../../utils/constants';
 import { calculateSecondsToTime } from '../../../utils/dateTime';
-import { getALMObject, getTrimmedText } from '../../../utils/global';
+import { getALMObject, getTrimmedText, isAccAltCompletionEnabled } from '../../../utils/global';
 import {
   getEnrolledInstancesCount,
   hasSingleActiveInstance,
@@ -40,6 +40,7 @@ import {
 } from '../../../utils/translationService';
 import CheckmarkCircle from '@spectrum-icons/workflow/CheckmarkCircle';
 import LockClosed from '@spectrum-icons/workflow/LockClosed';
+import { ALTERNATE_COMPLETION_ICON } from '../../../utils/inline_svg';
 import { ALMStarRating } from '../../ALMRatings';
 import {
   arePrerequisitesEnforcedAndCompleted,
@@ -47,6 +48,7 @@ import {
 } from '../../../utils/overview';
 import { useAlert } from '../../../common/Alert/useAlert';
 import {
+  checkIsLockedForDisplay,
   displayPendingRequirements,
   isTrainingCompleted,
   shouldShowOnlyExternalAuthor,
@@ -102,6 +104,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
     isTrainingLocked,
   } = props;
   const { formatMessage } = useIntl();
+  const { user } = useUserContext();
   const [almAlert] = useAlert();
   const authorNames = training.authorNames?.length ? training.authorNames.join(', ') : '';
 
@@ -117,19 +120,22 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   // checking if either parent has enforced prerequisites or the current training has enforced prerequisites
   const hasEnforcedPrerequisites =
     parentHasEnforcedPrerequisites ||
-    (primaryEnrollment?.progressPercent === 0 && !arePrerequisitesEnforcedAndCompleted(training));
+    (primaryEnrollment?.progressPercent === 0 &&
+      !arePrerequisitesEnforcedAndCompleted(training, user?.account));
 
   const isPartOfParentLO = isPartOfLP || isPartOfCertification;
-  const parentEnrollmentStatus = !isPartOfParentLO || isParentLOEnrolled;
 
-  // Training should not be locked if its completed
-  const isTrainingIncomplete =
-    !trainingInstance.enrollment ||
-    (trainingInstance.enrollment && !isTrainingCompleted(trainingInstance.enrollment));
-
-  const isLocked =
-    (isTrainingLocked && isTrainingIncomplete) ||
-    (hasEnforcedPrerequisites && !isprerequisiteLO && parentEnrollmentStatus);
+  const isLocked = checkIsLockedForDisplay(
+    isTrainingLocked,
+    training,
+    trainingInstance,
+    hasEnforcedPrerequisites,
+    isPartOfLP,
+    isPartOfCertification,
+    isParentLOEnrolled,
+    isprerequisiteLO,
+    user?.account
+  );
 
   // If training is part of flex LP but locked due to subLO order enforced, then it should not be disabled
   // Navigation are prohibited for locked trainings
@@ -140,7 +146,6 @@ const PrimeTrainingItemContainerHeader: React.FC<{
   const showRating = useCanShowRating(training) && avgRating !== 0;
   const enrolledWithNoInstance = primaryEnrollment && !primaryEnrollment.loInstance;
 
-  const { user } = useUserContext() || {};
   const shouldConsiderPassStatus = user.account?.shouldPreReqConsiderPassStatus;
 
   const handleDisabledLoClick = () => {
@@ -220,30 +225,43 @@ const PrimeTrainingItemContainerHeader: React.FC<{
 
   let statusText = '';
   let showCompletionMark = false;
-  if (primaryEnrollment?.state) {
-    const { state, hasPassed } = primaryEnrollment;
-    if (state === STARTED) {
-      statusText = formatMessage({
-        id: 'alm.overview.label.inProgress',
-        defaultMessage: 'In Progress',
-      });
-    } else if (isTrainingCompleted(primaryEnrollment) && (!shouldConsiderPassStatus || hasPassed)) {
-      showCompletionMark = true;
-      statusText = formatMessage({
-        id: 'alm.overview.label.completed',
-        defaultMessage: 'Completed',
-      });
-    }
+  let showAlternateCompletionMark = false;
+
+  // Priority 1: Check for standard completion first (highest priority)
+  if (
+    primaryEnrollment?.state &&
+    isTrainingCompleted(primaryEnrollment) &&
+    (!shouldConsiderPassStatus || primaryEnrollment.hasPassed)
+  ) {
+    showCompletionMark = true;
+    statusText = formatMessage({
+      id: 'alm.overview.label.completed',
+      defaultMessage: 'Completed',
+    });
+  }
+  // Priority 2: Check for alternate completion (second priority)
+  else if (isAccAltCompletionEnabled(user?.account) && training.isAlternateComplete) {
+    showAlternateCompletionMark = true;
+    statusText = GetTranslation('text.completedViaAlternate');
+  }
+  // Priority 3: Check for in-progress status (lowest priority)
+  else if (primaryEnrollment?.state === STARTED) {
+    statusText = formatMessage({
+      id: 'alm.overview.label.inProgress',
+      defaultMessage: 'In Progress',
+    });
   }
 
   const showStatus = () => {
+    const statusIcon = showCompletionMark ? (
+      <CheckmarkCircle aria-hidden="true" />
+    ) : showAlternateCompletionMark ? (
+      ALTERNATE_COMPLETION_ICON()
+    ) : null;
+
     return (
       <div className={styles.status} data-automationid={`${name}-status`}>
-        {showCompletionMark && (
-          <p className={styles.trainingCompleted}>
-            <CheckmarkCircle aria-hidden="true" />
-          </p>
-        )}
+        {statusIcon && <p className={styles.trainingCompleted}>{statusIcon}</p>}
         {statusText}
       </div>
     );
@@ -267,7 +285,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
       isParentLOEnrolled &&
       !isprerequisiteLO &&
       primaryEnrollment?.state !== COMPLETED &&
-      !arePrerequisitesEnforcedAndCompleted(training)
+      !arePrerequisitesEnforcedAndCompleted(training, user?.account)
     );
   };
 

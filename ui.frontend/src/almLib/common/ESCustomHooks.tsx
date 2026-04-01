@@ -11,13 +11,20 @@ governing permissions and limitations under the License.
 */
 import { CatalogFilterState } from '../store/reducers/catalog';
 import { getRequestObjectForESApi } from '../utils/catalog';
-import { JOBAID } from '../utils/constants';
-import { getDefaultFiltersState, updateFilterList } from '../utils/filters';
+import { FILTER, JOBAID, WIDGET_SOURCE } from '../utils/constants';
+import {
+  FilterListObject,
+  getDefaultFiltersState,
+  getESSearchFilterList,
+  updateFilterList,
+} from '../utils/filters';
 import {
   getALMConfig,
+  getALMUser,
   getQueryParamsFromUrl,
   isUserLoggedIn,
   redirectToLoginAndAbort,
+  setALMAttribute,
 } from '../utils/global';
 import { parseESResponse } from '../utils/jsonAPIAdapter';
 import { QueryParams, RestAdapter } from '../utils/restAdapter';
@@ -25,17 +32,16 @@ import AkamaiCustomHooksInstance from './AkamaiCustomHooks';
 import { default as ALMCustomHooksInstance, DEFAULT_PAGE_LIMIT } from './ALMCustomHooks';
 import APIServiceInstance from './APIService';
 import ICustomHooks from './ICustomHooks';
-import { PrimeCatalog, PrimeUserBadge } from '../models';
+import {
+  PrimeCatalog,
+  PrimeUserBadge,
+  PrimeLearningObject,
+  PaginationParams,
+  WidgetTrainingFilters,
+  CategoryWidgetFilters,
+  PrimeUser,
+} from '../models';
 import { defaultCartValues } from '../utils/lo-utils';
-
-interface ISortMap {
-  date: string;
-  '-date': string;
-}
-const sortMap: any = {
-  date: 'publishDate',
-  '-date': 'publishDate',
-};
 
 const headers = {
   'Content-Type': 'application/json',
@@ -45,6 +51,14 @@ class ESCustomHooks implements ICustomHooks {
   primeCdnTrainingBaseEndpoint = this.almConfig.primeCdnTrainingBaseEndpoint;
   esBaseUrl = this.almConfig.esBaseUrl;
   almCdnBaseUrl = this.almConfig.almCdnBaseUrl;
+
+  setConfigUrls(): void {
+    this.almConfig = getALMConfig();
+    this.primeCdnTrainingBaseEndpoint = this.almConfig.primeCdnTrainingBaseEndpoint;
+    this.esBaseUrl = this.almConfig.esBaseUrl;
+    this.almCdnBaseUrl = this.almConfig.almCdnBaseUrl;
+  }
+
   async getTrainings(
     filterState: CatalogFilterState,
     sort: string,
@@ -54,10 +68,13 @@ class ESCustomHooks implements ICustomHooks {
     if (isUserLoggedIn()) {
       return ALMCustomHooksInstance.getTrainings(filterState, sort, searchText, autoCorrectMode);
     }
+    const userResponse = await getALMUser();
+    const user = userResponse?.user || ({} as PrimeUser);
     const requestObject = getRequestObjectForESApi(
       filterState,
-      sortMap[sort as keyof ISortMap],
-      searchText
+      sort,
+      searchText,
+      user?.account?.prlCriteria
     );
     //below if needed for alm-non-logged-in
     if (!this.esBaseUrl) {
@@ -78,6 +95,9 @@ class ESCustomHooks implements ICustomHooks {
     return {
       trainings: results || [],
       next: response.next || '',
+      meta: {
+        formalCount: response?.count,
+      },
     };
   }
 
@@ -97,10 +117,13 @@ class ESCustomHooks implements ICustomHooks {
         autoCorrectMode
       );
     }
+    const userResponse = await getALMUser();
+    const user = userResponse?.user || ({} as PrimeUser);
     const requestObject = getRequestObjectForESApi(
       filterState,
-      sortMap[sort as keyof ISortMap],
-      searchText
+      sort,
+      searchText,
+      user?.account?.prlCriteria
     );
     let response: any = await RestAdapter.post({
       url,
@@ -197,13 +220,53 @@ class ESCustomHooks implements ICustomHooks {
       let catalogList: any[] = terms?.catalogNames?.map((item: string) => ({
         value: item,
         label: item,
+        id: item,
+        name: item,
         checked: false,
       }));
       catalogList = updateFilterList(catalogList, queryParams, 'catalogs');
+
+      //generating the products list
+      let productsList: any[] = terms.recommendationProductNames?.map((item: string) => ({
+        value: item,
+        label: item,
+        checked: false,
+      }));
+      productsList = updateFilterList(productsList, queryParams, 'products');
+
+      //generating the roles list
+      let rolesList: any[] = terms.recommendationRoleNames?.map((item: string) => ({
+        value: item,
+        label: item,
+        checked: false,
+      }));
+      rolesList = updateFilterList(rolesList, queryParams, 'roles');
+
+      let recommendationLevels =
+        terms.recommendationRoleLevels || terms.recommendationProductLevels;
+      let levelsList: any[] = recommendationLevels?.map((item: string) => ({
+        value: item,
+        label: item,
+        checked: false,
+      }));
+      levelsList = updateFilterList(levelsList, queryParams, 'levels');
+
+      // Store filter data for guest mode client-side search
+      setALMAttribute(FILTER.SKILL_NAME, terms?.loSkillNames || []);
+      setALMAttribute(FILTER.TAG_NAME, terms?.tags || []);
+      setALMAttribute(FILTER.CATALOGS, catalogList || []);
+      setALMAttribute(FILTER.CITIES, terms?.cities || []);
+      if (terms?.recommendationProductNames) {
+        setALMAttribute(FILTER.PRODUCTS, terms.recommendationProductNames || []);
+      }
+      if (terms?.recommendationRoleNames) {
+        setALMAttribute(FILTER.ROLES, terms.recommendationRoleNames || []);
+      }
+      if (terms?.recommendationLevels) {
+        setALMAttribute(FILTER.LEVELS, terms.recommendationLevels || []);
+      }
+
       const defaultFiltersState: any = getDefaultFiltersState();
-      defaultFiltersState['loTypes'].list = defaultFiltersState['loTypes'].list?.filter(
-        (item: any) => item.value !== JOBAID
-      );
 
       return {
         ...defaultFiltersState,
@@ -223,6 +286,24 @@ class ESCustomHooks implements ICustomHooks {
           ...defaultFiltersState.cities,
           list: citiesList,
         },
+        ...(productsList && {
+          products: {
+            ...defaultFiltersState.products,
+            list: productsList,
+          },
+        }),
+        ...(rolesList && {
+          roles: {
+            ...defaultFiltersState.roles,
+            list: rolesList,
+          },
+        }),
+        ...(levelsList && {
+          levels: {
+            ...defaultFiltersState.levels,
+            list: levelsList,
+          },
+        }),
       };
     }
   }
@@ -300,6 +381,157 @@ class ESCustomHooks implements ICustomHooks {
       return ALMCustomHooksInstance.getCatalogsByIds(catalogIds);
     }
     return null;
+  }
+  async fetchCourseInstanceMapping(training: PrimeLearningObject, trainingInstanceId: string) {
+    if (isUserLoggedIn()) {
+      return ALMCustomHooksInstance.fetchCourseInstanceMapping(training, trainingInstanceId);
+    }
+    return;
+  }
+
+  async getCoursePathWidgetTrainings(filters: WidgetTrainingFilters, pagination: PaginationParams) {
+    if (isUserLoggedIn()) {
+      return ALMCustomHooksInstance.getCoursePathWidgetTrainings(filters, pagination);
+    }
+
+    const { loIds, source, sourceDetails } = filters;
+    const { page = 0, pageLimit } = pagination;
+
+    if (!this.esBaseUrl) {
+      this.setConfigUrls();
+    }
+
+    // Build ES query request object
+    const requestObject: any = {
+      query: '',
+      lang: [this.almConfig.locale || 'en-US'],
+      filters: {
+        terms: {},
+        range: {},
+      },
+    };
+
+    // Build filters - loIds takes precedence
+    if (loIds && loIds.length > 0) {
+      requestObject.filters.terms.loId = loIds;
+    } else {
+      // Apply source-based filtering when loIds is not provided
+      if (source === WIDGET_SOURCE.PRODUCT_SOURCE && sourceDetails?.name) {
+        requestObject.filters.terms.recommendationProductNames = [sourceDetails.name];
+      } else if (source === WIDGET_SOURCE.ROLE_SOURCE && sourceDetails?.name) {
+        requestObject.filters.terms.recommendationRoleNames = [sourceDetails.name];
+      } else if (source === WIDGET_SOURCE.CATALOG_SOURCE && sourceDetails?.name) {
+        requestObject.filters.terms.catalogNames = [sourceDetails.name];
+      }
+    }
+
+    const response: any = await RestAdapter.post({
+      url: `${this.esBaseUrl}/search?page=${page}&size=${pageLimit}`,
+      method: 'POST',
+      headers,
+      body: JSON.stringify(requestObject),
+    });
+
+    const parsedResponse = JSON.parse(response);
+    const results = parseESResponse(parsedResponse.results);
+
+    return {
+      trainings: results || [],
+      next: parsedResponse.next || '',
+      meta: {},
+    };
+  }
+
+  async getCategoryWidgetData(filters: CategoryWidgetFilters, pagination: PaginationParams) {
+    if (isUserLoggedIn()) {
+      return ALMCustomHooksInstance.getCategoryWidgetData(filters, pagination);
+    }
+
+    const { sourceIds, source } = filters;
+    const { pageLimit, page } = pagination;
+
+    if (!this.esBaseUrl) {
+      this.setConfigUrls();
+    }
+
+    try {
+      const requestedSize = pageLimit ?? DEFAULT_PAGE_LIMIT;
+      const requestBody: any = {
+        lang: this.almConfig.locale || 'en-US',
+        size: requestedSize,
+        page: page ?? 0,
+      };
+
+      // Set the appropriate flag based on source
+      if (source === WIDGET_SOURCE.CATALOG_SOURCE) {
+        requestBody.includeCatalogInfo = true;
+      } else if (source === WIDGET_SOURCE.PRODUCT_SOURCE) {
+        requestBody.includeRecommendationProducts = true;
+      } else if (source === WIDGET_SOURCE.ROLE_SOURCE) {
+        requestBody.includeRecommendationRoles = true;
+      }
+
+      if (sourceIds && sourceIds.length > 0) {
+        if (source === WIDGET_SOURCE.CATALOG_SOURCE) {
+          requestBody.catalogIds = sourceIds.map((id: string) => `catalog:${id}`);
+        } else if (source === WIDGET_SOURCE.PRODUCT_SOURCE) {
+          requestBody.productIds = sourceIds.map((id: string) => `recommendationProduct:${id}`);
+        } else if (source === WIDGET_SOURCE.ROLE_SOURCE) {
+          requestBody.roleIds = sourceIds.map((id: string) => `recommendationRole:${id}`);
+        }
+      }
+
+      // Fetch filterable data with POST request
+      const response = await RestAdapter.post({
+        url: `${this.esBaseUrl}/categories`,
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(requestBody),
+      });
+
+      const data = JSON.parse(response as string);
+
+      let allItems: any[] = [];
+
+      // Determine which array to use based on source
+      if (source === WIDGET_SOURCE.CATALOG_SOURCE) {
+        allItems = data.catalogInfo || [];
+      } else if (source === WIDGET_SOURCE.PRODUCT_SOURCE) {
+        allItems = data.recommendationProducts || [];
+      } else if (source === WIDGET_SOURCE.ROLE_SOURCE) {
+        allItems = data.recommendationRoles || [];
+      }
+
+      // Transform to minimal structure matching widget expectations
+      const categories = allItems.map(item => ({
+        ...item,
+        ...(item.contentImageUrl && { imageUrl: item.contentImageUrl }),
+      })) as any[];
+
+      return {
+        categories,
+        next: categories.length >= requestedSize ? 'has_more' : '',
+        meta: {},
+      };
+    } catch (error) {
+      console.error('Error fetching category data from ES:', error);
+      return {
+        categories: [],
+        next: '',
+        meta: {},
+      };
+    }
+  }
+
+  async getSearchFilterList(
+    query: string,
+    type: string,
+    selectedItemsFromStore: { [key: string]: boolean }
+  ): Promise<FilterListObject[]> {
+    if (isUserLoggedIn()) {
+      return ALMCustomHooksInstance.getSearchFilterList(query, type, selectedItemsFromStore);
+    }
+    return await getESSearchFilterList(query, type, selectedItemsFromStore);
   }
 }
 

@@ -27,6 +27,7 @@ import {
 } from '../../../utils/overview';
 import { PrimeModuleItem } from '../PrimeModuleItem';
 import styles from './PrimeModuleList.module.css';
+import { useUserContext } from '../../../contextProviders/userContextProvider';
 
 const PrimeModuleList: React.FC<{
   training: PrimeLearningObject;
@@ -82,6 +83,7 @@ const PrimeModuleList: React.FC<{
   } = props;
 
   const isPartOfParentLO = isPartOfLP || isPartOfCertification;
+  const { user } = useUserContext();
 
   /**
    * - If the current learning object has order enforcement enabled, lock the modules sequentially
@@ -183,13 +185,13 @@ const PrimeModuleList: React.FC<{
 
     //////////////////////////////////////////////////////////////////////////////////////////
 
-    if (!arePrerequisitesEnforcedAndCompleted(training)) {
+    if (!arePrerequisitesEnforcedAndCompleted(training, user?.account)) {
       // prerequisite enforced and not completed
       return true;
     }
 
     if (training.isSubLoOrderEnforced) {
-      return checkLoResourceForModuleLocking(loResource, training, trainingInstance);
+      return checkLoResourceForModuleLocking(loResource, trainingInstance);
     }
 
     return false;

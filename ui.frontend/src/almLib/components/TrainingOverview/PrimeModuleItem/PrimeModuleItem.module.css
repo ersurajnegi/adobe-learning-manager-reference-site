@@ -117,6 +117,7 @@ a.details {
 
 .icon svg {
   fill: var(--prime-icon-color);
+  color: var(--prime-icon-color);
   width: 40px;
   height: 40px;
 }
@@ -215,6 +216,10 @@ a.details {
 
 .linkDisabled {
   pointer-events: none;
+}
+
+.linkDisabled,
+.clickDisabled {
   color: var(--prime-color-neutral-2);
 }
 
@@ -284,6 +289,25 @@ a.details {
   flex-wrap: wrap;
 }
 
+.accessLimitContainer {
+  border: 1px solid var(--prime-color-primary);
+  margin: 5px 0px;
+  margin-left: 52px;
+  background: var(--prime-color-light-blue);
+  display: flex;
+  padding: 10px 10px;
+}
+
+.accessLimitInfoIcon > svg {
+  margin-right: 10px;
+  width: 18px;
+  fill: var(--prime-color-link);
+}
+
+.accessLimitInfoText {
+  padding-right: 10px;
+}
+
 @media screen and (max-width: 450px) {
   .metaDataContainer {
     display: flex;
@@ -340,6 +364,10 @@ a.details {
 
   .headerWrapper {
     padding-right: 1rem;
+  }
+
+  .accessLimitContainer {
+    margin-left: 0px;
   }
 }
 
@@ -536,4 +564,28 @@ a.details {
   text-overflow: ellipsis;
   white-space: nowrap;
   max-width: 250px;
+}
+
+.normalWeight {
+  font-weight: var(--prime-font-weight-400);
+}
+
+.reviewerRemarksContainer {
+  font-weight: bold;
+}
+
+.reviewerCommentContainer {
+  padding: 12px;
+  font-size: var(--prime-font-size-12);
+  border-left: 2px solid var(--prime-color-darkgray);
+  background: var(--prime-color-background);
+}
+.reviewerRemarksByContainer {
+  margin: 12px 0px;
+  display: inline-flex;
+  gap: 4px;
+}
+
+.reviewerOnlyBold {
+  font-weight: var(--prime-font-weight-700);
 }

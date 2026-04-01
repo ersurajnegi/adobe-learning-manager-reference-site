@@ -23,6 +23,12 @@ import { getLocale } from './translationService';
 import { PrimeDispatchEvent, SendMessageToParent } from './widgets/base/EventHandlingBase';
 import { PrimeEvent } from './widgets/common';
 import { GetTranslation } from './translationService';
+import {
+  isOfflineModeInApp,
+  launchOfflinePlayer,
+  isLoadedInsideApp,
+} from './mobileAppUtils/appUtils';
+import { generateAllOverviewLinksForLO, getOfflineSyncUrls } from './mobileAppUtils/downloadUtils';
 // let currenttrainingId = "";
 let playerIframe: HTMLIFrameElement | null = null;
 let savedScrollPosition = 0;
@@ -35,6 +41,42 @@ export function LaunchPlayer(props: any) {
   if (redirectToLoginAndAbort()) {
     return;
   }
+
+  const playeURL: string = GetPlayerURl(
+    props.trainingId,
+    props.moduleId,
+    props.instanceId,
+    props.isMultienrolled,
+    props.note_id,
+    props.note_position,
+    props.isResetRequired
+  );
+
+  if (isOfflineModeInApp()) {
+    console.log('LaunchPlayer: Offline mode detected, launching offline player');
+
+    const lo = props.lo;
+    const instanceId = props.instanceId || '';
+
+    let overviewLinks: string[] = [];
+    let offlineSyncLinks: string[] = [];
+
+    if (lo) {
+      overviewLinks = generateAllOverviewLinksForLO(lo, instanceId);
+      offlineSyncLinks = getOfflineSyncUrls(lo, instanceId);
+    }
+
+    launchOfflinePlayer({
+      offlinePlayerUrl: playeURL,
+      loOverviewLink: overviewLinks[0] || '',
+      offlineSyncLinks: offlineSyncLinks,
+      subLoOverviewLinks: overviewLinks.slice(1),
+    });
+
+    getALMObject().playerLaunchTimeStamp = Date.now();
+    return;
+  }
+
   const playerEventsHandler = (event: MessageEvent) => {
     if (event.data === 'status:close' || event.data.type === ALM_PLAYER_CLOSE_FROM_PARENT) {
       getWindowObject().removeEventListener('message', playerEventsHandler);
@@ -58,15 +100,6 @@ export function LaunchPlayer(props: any) {
 
   getWindowObject().addEventListener('message', playerEventsHandler, false);
 
-  const playeURL: string = GetPlayerURl(
-    props.trainingId,
-    props.moduleId,
-    props.instanceId,
-    props.isMultienrolled,
-    props.note_id,
-    props.note_position,
-    props.isResetRequired
-  );
   // Save current scroll position BEFORE cleanup (in case cleanup restores a previous position)
   savedScrollPosition = window.scrollY;
   cleanUp();
@@ -90,6 +123,7 @@ export function LaunchPlayer(props: any) {
   document.body.style.width = '100%';
   document.body.style.height = '100%';
   document.body.style.overflow = 'hidden';
+  document.body.style.touchAction = 'none';
   document.body.style.overscrollBehavior = 'none';
   playerIframe = document.createElement('iframe');
   playerIframe.style.display = 'flex';
@@ -127,6 +161,8 @@ function cleanUp() {
     overlay.style.display = 'none';
     overlay.remove();
   }
+  document.body.style.overflow = 'hidden scroll';
+  document.body.style.touchAction = 'auto';
   // Restore scroll position only if we have a saved position
   if (savedScrollPosition !== 0 || document.body.style.position === 'fixed') {
     document.body.style.position = '';
@@ -171,7 +207,8 @@ export function GetPlayerURl(
   const playerEndPoint = '/app/player?';
   const key = `lo_id=${trainingId}`;
   //to-do handle preview/guest
-  let url = `${hostName}${playerEndPoint}${key}&hostname=${parsedHostName}&trapfocus=true&is_native=true&reset_attempt=${isResetRequired}`;
+  const insideApp = isLoadedInsideApp();
+  let url = `${hostName}${playerEndPoint}${key}&hostname=${parsedHostName}&trapfocus=true&is_native=true${insideApp ? '&isInsideApp=true' : ''}&reset_attempt=${isResetRequired}`;
   if (moduleId) {
     url = `${url}&module_id=${moduleId}`;
   }

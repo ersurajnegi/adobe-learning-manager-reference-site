@@ -8,12 +8,12 @@ import {
 import PrimeFeedbackDialog from './PrimeFeedbackDialog';
 import { PrimeEvent } from '../../utils/widgets/common';
 import { SendMessageToParent } from '../../utils/widgets/base/EventHandlingBase';
+import { GetPrimeEmitEventLinks, getALMObject, getWidgetConfig } from '../../utils/global';
 import {
-  GetPrimeEmitEventLinks,
-  getALMObject,
-  getWidgetConfig,
-  sendEvent,
-} from '../../utils/global';
+  emitL1FeedbackLaunchSetup,
+  emitL1FeedbackLaunched,
+  emitL1FeedbackClosed,
+} from './FeedbackUtil';
 import { LEARNING_PROGRAM } from '../../utils/constants';
 import { AlmModalDialog } from '../Common/AlmModalDialog';
 import { QueryParams } from '../../utils/restAdapter';
@@ -21,7 +21,6 @@ import { GetTranslation } from '../../utils/translationService';
 import styles from './PrimeFeedback.module.css';
 import { ALMLoader } from '../Common/ALMLoader';
 import { useNotifications } from '../../hooks/notifications/useNotifications';
-import { hideBody, showBody } from '../../utils/lo-utils';
 
 const PrimeFeedbackWrapper: React.FC<{
   trainingId: string;
@@ -102,13 +101,8 @@ const PrimeFeedbackWrapper: React.FC<{
   };
 
   useEffect(() => {
-    hideBody();
-    sendEvent(PrimeEvent.ALM_DISABLE_NAV_CONTROLS);
     fetchLoDetails();
-    return () => {
-      showBody();
-      sendEvent(PrimeEvent.ALM_ENABLE_NAV_CONTROLS);
-    };
+    return () => emitL1FeedbackClosed([]);
   }, []);
 
   const modalDialogBody = (showLoader: boolean, text1: string, text2: string) => {
@@ -127,10 +121,9 @@ const PrimeFeedbackWrapper: React.FC<{
     );
   };
   const closeAlmModalDialog = () => {
-    showBody();
-    sendEvent(PrimeEvent.ALM_ENABLE_NAV_CONTROLS);
     setGeneratingFeedback(false);
     setIsFeedbackTakingLonger(false);
+    emitL1FeedbackClosed([]);
   };
   const closeFeedbackPopUp = (parentLoId?: string, userNotificationId?: string) => {
     console.log('close feedback popup wrapper function');
@@ -163,16 +156,23 @@ const PrimeFeedbackWrapper: React.FC<{
     const notificationParams: QueryParams = {};
     notificationParams['userSelectedChannels'] = COURSE_L1_FEEDBACK_CHANNEL;
     const learningObject = await fetchCurrentLo(trainingId, closeFeedbackPopUp);
+    if (!learningObject) {
+      return;
+    }
     setLearningObject(learningObject);
     const enrolledInstance = trainingInstanceId
       ? (learningObject.instances || []).find(instance => instance.id === trainingInstanceId)
-      : learningObject.enrollment.loInstance;
+      : learningObject.enrollment?.loInstance;
     setEnrolledInstance(enrolledInstance);
     const enrollment = enrolledInstance?.enrollment
       ? enrolledInstance.enrollment
       : learningObject.enrollment;
+    if (!enrollment) {
+      closeFeedbackPopUp();
+      return;
+    }
     setEnrollment(enrollment);
-    setProgressPercent(enrollment.progressPercent);
+    setProgressPercent(enrollment.progressPercent ?? 0);
     if (emailNotificationId) {
       await processL1FeedbackEmailNotification(learningObject);
       return;
@@ -229,7 +229,7 @@ const PrimeFeedbackWrapper: React.FC<{
       closeFeedbackPopUp();
       return;
     }
-    SendMessageToParent({ type: PrimeEvent.L1_FEEDBACK_LAUNCHED }, GetPrimeEmitEventLinks());
+    emitL1FeedbackLaunchSetup();
     setGeneratingFeedback(true);
     const allNotificationsReceived = await getAndRetryNotificationsForLOs(
       learningObjects,
@@ -238,6 +238,19 @@ const PrimeFeedbackWrapper: React.FC<{
     if (allNotificationsReceived) {
       notificationsReceived.current = true;
     }
+
+    // Only close immediately when API confirmed all notifications exist but all have actionTaken=true
+    // (user already gave feedback). Otherwise retry - notification may be delayed after completion.
+    if (loNotificationMap.current.size > 0) {
+      emitL1FeedbackLaunched();
+    } else if (allNotificationsReceived) {
+      // API returned all notifications but all have actionTaken=true - close gracefully
+      setGeneratingFeedback(false);
+      emitL1FeedbackClosed([]);
+      closeFeedbackPopUp();
+      return;
+    }
+
     console.log('Setting interval for LO');
 
     if (notificationsReceived.current || loNotificationMap.current.size >= 10) {
@@ -252,9 +265,11 @@ const PrimeFeedbackWrapper: React.FC<{
         console.log('Max retries done interval for LO');
         numRetries.current = 0;
         if (loNotificationMap.current.size > 0) {
+          emitL1FeedbackLaunched();
           setLaunchFeedbackDialog(true);
           return;
         }
+        // Show "feedback taking longer" dialog - user can close to dismiss
         setGeneratingFeedback(false);
         setIsFeedbackTakingLonger(true);
       } else {
@@ -266,7 +281,14 @@ const PrimeFeedbackWrapper: React.FC<{
         if (allNotificationsReceived || loNotificationMap.current.size >= 10) {
           clearInterval(interval);
           setGeneratingFeedback(false);
-          setLaunchFeedbackDialog(true);
+          if (loNotificationMap.current.size > 0) {
+            emitL1FeedbackLaunched();
+            setLaunchFeedbackDialog(true);
+          } else {
+            // All notifications have actionTaken=true after retries
+            emitL1FeedbackClosed([]);
+            closeFeedbackPopUp();
+          }
           return;
         }
       }
@@ -311,7 +333,8 @@ const PrimeFeedbackWrapper: React.FC<{
     if (emailNotificationId) {
       const emailNotification = await getUserNotification(emailNotificationId);
       if (emailNotification && !emailNotification.actionTaken) {
-        SendMessageToParent({ type: PrimeEvent.L1_FEEDBACK_LAUNCHED }, GetPrimeEmitEventLinks());
+        emitL1FeedbackLaunchSetup();
+        emitL1FeedbackLaunched();
         loNotificationMap.current = loNotificationMap.current.set(trainingId, emailNotification);
         notificationsReceived.current = true;
         setOrderedFeedbackLO([learningObject]);
@@ -319,16 +342,22 @@ const PrimeFeedbackWrapper: React.FC<{
         setLaunchFromEmail(true);
         setLaunchFeedbackDialog(true);
         return;
+      } else if (emailNotification && emailNotification.actionTaken) {
+        // Notification already has actionTaken = true, re-enable navigation controls
+        emitL1FeedbackClosed([]);
+        closeFeedbackPopUp();
+        return;
       }
     }
   };
 
   const launchL1Feedback = () => {
-    const learningObjectForFeedback = launchFromEmail
-      ? orderedFeedbackLO[0]
-      : orderedFeedbackLO.shift();
+    if (orderedFeedbackLO.length === 0) {
+      return null;
+    }
+    const learningObjectForFeedback = orderedFeedbackLO[0];
     if (!learningObjectForFeedback) {
-      return;
+      return null;
     }
     const userNotification =
       loNotificationMap.current.get(learningObjectForFeedback.id) || ({} as PrimeUserNotification);
@@ -345,18 +374,29 @@ const PrimeFeedbackWrapper: React.FC<{
     );
   };
   const onL1FeedbackClose = (parentLoId: string, notificationId: string) => {
-    console.log('onL1FeedbackClose function triggered');
     if (notificationId && notificationId.length > 0) {
       setNotificationIds(prevIds => [...prevIds, notificationId]);
     }
-    if (
-      orderedFeedbackLO.length > 0 &&
-      parentLoId === learningObject?.id &&
-      learningObject?.loType === LEARNING_PROGRAM
-    ) {
-      setLaunchFeedbackDialog(true);
+    if (parentLoId === learningObject?.id && learningObject?.loType === LEARNING_PROGRAM) {
+      const remaining = orderedFeedbackLO.slice(1);
+      setOrderedFeedbackLO(remaining);
+      if (remaining.length === 0) {
+        setLaunchFeedbackDialog(false);
+        const allNotificationIds = notificationId
+          ? [...notificationIds, notificationId]
+          : notificationIds;
+        emitL1FeedbackClosed(allNotificationIds);
+        closeFeedbackWrapper();
+      } else {
+        setLaunchFeedbackDialog(true);
+      }
     } else {
-      closeFeedbackPopUp();
+      const allNotificationIds = notificationId
+        ? [...notificationIds, notificationId]
+        : notificationIds;
+      emitL1FeedbackClosed(allNotificationIds);
+      setLaunchFeedbackDialog(false);
+      closeFeedbackWrapper();
     }
   };
 

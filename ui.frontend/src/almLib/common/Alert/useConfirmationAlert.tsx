@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { render } from 'react-dom';
 import { PrimeAlertDialog } from '../../components/Community/PrimeAlertDialog';
 
@@ -31,64 +31,69 @@ const useConfirmationAlert = (): [
 ] => {
   const [showConfirmation, setShowConfirmation] = useState<boolean>(false);
 
-  const almConfirmationAlert = (
-    title: String,
-    body: any,
-    primaryActionLabel: String,
-    secondaryActionLabel?: String,
-    onPrimaryAction?: Function,
-    onSecondaryAction?: Function,
-    variantType?: string
-  ) => {
-    alertTitle = title;
-    alertBody = body;
-    alertPrimaryActionLabel = primaryActionLabel;
-    alertSecondaryActionLabel = secondaryActionLabel || '';
-    primaryActionHandler = onPrimaryAction || function () {};
-    secondaryActionHandler = onSecondaryAction || function () {};
-    handleShowConfirmation(true);
-    variant = variantType || VariantType.CONFIRMATION;
-  };
-
-  const handleShowConfirmation = (value: boolean) => {
+  const handleShowConfirmation = useCallback((value: boolean) => {
     setShowConfirmation(value);
-    let backgroundEvent = new Event(value ? 'almDisableBackground' : 'almEnableBackground');
+    const backgroundEvent = new Event(value ? 'almDisableBackground' : 'almEnableBackground');
     document.dispatchEvent(backgroundEvent);
-  };
+  }, []);
 
-  const onPrimaryActionHandler = () => {
+  const almConfirmationAlert = useCallback(
+    (
+      title: String,
+      body: any,
+      primaryActionLabel: String,
+      secondaryActionLabel?: String,
+      onPrimaryAction?: Function,
+      onSecondaryAction?: Function,
+      variantType?: string
+    ) => {
+      alertTitle = title;
+      alertBody = body;
+      alertPrimaryActionLabel = primaryActionLabel;
+      alertSecondaryActionLabel = secondaryActionLabel || '';
+      primaryActionHandler = onPrimaryAction || function () {};
+      secondaryActionHandler = onSecondaryAction || function () {};
+      handleShowConfirmation(true);
+      variant = variantType || VariantType.CONFIRMATION;
+    },
+    [handleShowConfirmation]
+  );
+
+  const onPrimaryActionHandler = useCallback(() => {
     handleShowConfirmation(false);
     if (typeof primaryActionHandler === 'function') {
       primaryActionHandler();
     }
-  };
+  }, [handleShowConfirmation]);
 
-  const onSecondaryActionHandler = () => {
+  const onSecondaryActionHandler = useCallback(() => {
     handleShowConfirmation(false);
     if (typeof secondaryActionHandler === 'function') {
       secondaryActionHandler();
     }
-  };
-
-  const alertTemplate = () => {
-    return (
-      <PrimeAlertDialog
-        variant={variant}
-        title={alertTitle}
-        body={alertBody}
-        primaryActionLabel={alertPrimaryActionLabel}
-        secondaryActionLabel={alertSecondaryActionLabel}
-        onPrimaryAction={onPrimaryActionHandler}
-        onSecondaryAction={onSecondaryActionHandler}
-        show={showConfirmation}
-        classes="confirmationAlert"
-      ></PrimeAlertDialog>
-    );
-  };
+  }, [handleShowConfirmation]);
 
   useEffect(() => {
-    render(alertTemplate(), document.getElementById('alertDialog'));
-  }, [showConfirmation]);
+    const alertDialogContainer = document.getElementById('alertDialog');
+    if (!alertDialogContainer) return;
+
+    if (showConfirmation || alertDialogContainer.hasChildNodes()) {
+      render(
+        <PrimeAlertDialog
+          variant={variant}
+          title={alertTitle}
+          body={alertBody}
+          primaryActionLabel={alertPrimaryActionLabel}
+          secondaryActionLabel={alertSecondaryActionLabel}
+          onPrimaryAction={onPrimaryActionHandler}
+          onSecondaryAction={onSecondaryActionHandler}
+          show={showConfirmation}
+          classes="confirmationAlert"
+        />,
+        alertDialogContainer
+      );
+    }
+  }, [showConfirmation, onPrimaryActionHandler, onSecondaryActionHandler]);
 
   return [almConfirmationAlert];
 };

@@ -157,3 +157,6 @@ export const NativeAppEvents = {
   SET_APP_RATING_INFO: 'SET_APP_RATING_INFO',
   OPEN_APP_RATING_PANEL: 'OPEN_APP_RATING_PANEL',
 };
+
+export const CMI_ENFORCED_FIELDS_QP =
+  '&enforcedFields%5Bresource%5D=inferPassOnComplete,clearStateOnCmiExitNormal';

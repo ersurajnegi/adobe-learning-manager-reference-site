@@ -9,6 +9,31 @@ import {
   NpsQuestion,
 } from '../../models/FeedbackModel';
 import { L1_QUALITATIVE, NPS, LIKEABILITY, SCALE_TEN } from '../../utils/constants';
+import { PrimeEvent } from '../../utils/widgets/common';
+import { SendMessageToParent } from '../../utils/widgets/base/EventHandlingBase';
+import { GetPrimeEmitEventLinks, sendEvent } from '../../utils/global';
+import { hideBody, showBody } from '../../utils/lo-utils';
+
+/** Emits launch setup: hideBody, disable nav controls. */
+export function emitL1FeedbackLaunchSetup(): void {
+  hideBody();
+  sendEvent(PrimeEvent.ALM_DISABLE_NAV_CONTROLS);
+}
+
+/** Emits L1_FEEDBACK_LAUNCHED to parent. */
+export function emitL1FeedbackLaunched(): void {
+  SendMessageToParent({ type: PrimeEvent.L1_FEEDBACK_LAUNCHED }, GetPrimeEmitEventLinks());
+}
+
+/** Emits close: showBody, enable nav, L1_FEEDBACK_CLOSED with notificationIds. */
+export function emitL1FeedbackClosed(notificationIds: string[] = []): void {
+  showBody();
+  sendEvent(PrimeEvent.ALM_ENABLE_NAV_CONTROLS);
+  SendMessageToParent(
+    { type: PrimeEvent.L1_FEEDBACK_CLOSED, notificationIds },
+    GetPrimeEmitEventLinks()
+  );
+}
 
 function createBaseQuestion(question: PrimeFeedbackQuestion, type: QuestionType): BaseQuestion {
   return {

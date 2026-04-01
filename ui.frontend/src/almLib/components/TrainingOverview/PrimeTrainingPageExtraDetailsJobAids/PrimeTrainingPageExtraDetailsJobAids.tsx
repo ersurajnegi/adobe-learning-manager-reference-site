@@ -17,9 +17,17 @@ import { PrimeLearningObject, PrimeResource } from '../../../models/PrimeModels'
 import { useEffect } from 'react';
 import { GetTranslation } from '../../../utils/translationService';
 import { useJobAids } from '../../../hooks/useJobAids';
-import { JOBAID_ICON_REMOVE, JOBAID_ICON_ADD } from '../../../utils/inline_svg';
+import {
+  JOBAID_ICON_REMOVE,
+  JOBAID_ICON_ADD,
+  VIRTUAL_COACH_JOB_AID_ICON,
+} from '../../../utils/inline_svg';
 import { useAlert } from '../../../common/Alert/useAlert';
 import { AlertType } from '../../../common/Alert/AlertDialog';
+
+const jobAidIconMap: { [key: string]: JSX.Element } = {
+  AI_COACH: VIRTUAL_COACH_JOB_AID_ICON(),
+};
 
 const PrimeTrainingPageExtraJobAid: React.FC<{
   resource: PrimeResource;
@@ -56,6 +64,9 @@ const PrimeTrainingPageExtraJobAid: React.FC<{
         href=""
       >
         {resource.name}
+        {jobAidIconMap[resource.contentType] ? (
+          <span className={styles.jobAidIcon}>{jobAidIconMap[resource.contentType]}</span>
+        ) : null}
       </a>
       <span className={styles.jobAidIcon}>
         {isEnrolled ? (

@@ -60,6 +60,10 @@ import { getInitialView, splitStringIntoArray } from '../../../utils/catalog';
 import { getFilterLabel } from '../../../utils/filters';
 import { useJobAids } from '../../../hooks/useJobAids';
 import { PrimeEvent } from '../../../utils/widgets/common';
+import {
+  sendCatalogSkipLinks,
+  CATALOG_MAIN_CONTENT_WIDGET_REF,
+} from './PrimeCatalogContainer.utils';
 
 const PrimeCatalogContainer = (props: any) => {
   const { user } = useUserContext() || {};
@@ -81,6 +85,7 @@ const PrimeCatalogContainer = (props: any) => {
     enrollmentHandler,
     updateLearningObject,
     resetFilterList,
+    resetFilters,
     metaData,
     areFiltersLoading,
     searchFilters,
@@ -143,7 +148,7 @@ const PrimeCatalogContainer = (props: any) => {
   useEffect(() => {
     const defaultSortOption = sortOptions?.defaultOption;
     dispatch(updateSortOrder(defaultSortOption));
-    if (params && params[JOB_AID_ID]) {
+    if (params && params[JOB_AID_ID] && getALMObject().isPrimeUserLoggedIn()) {
       document.addEventListener(PrimeEvent.ALM_TRAININGS_LOADED, handleJobAidParam);
     }
     // Hydrate selected catalog names (IDs not present in initial list)
@@ -268,12 +273,13 @@ const PrimeCatalogContainer = (props: any) => {
           updatePriceRangeFilter={updatePriceRangeFilter}
           account={account}
           resetFilterList={resetFilterList}
+          resetFilters={resetFilters}
           areFiltersLoading={areFiltersLoading}
           user={user}
           searchFilters={searchFilters}
           clearFilterSearch={clearFilterSearch}
           updateFilterList={updateFilterList}
-          selectedFilters={getSelectedFilters(filterState)}
+          getSelectedFilters={getSelectedFilters}
         ></PrimeCatalogFilters>
       </div>
     ) : (
@@ -455,24 +461,36 @@ const PrimeCatalogContainer = (props: any) => {
   const searchDescription = isQueryPresent ? renderSearchResultsDescription() : null;
   const headerCssForSearch = isQueryPresent ? styles.searchHeader : '';
 
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      sendCatalogSkipLinks();
+    }, 100);
+    return () => clearTimeout(timer);
+  }, []);
+
   return (
     <ALMErrorBoundary>
       <Provider theme={lightTheme} colorScheme={'light'}>
         <div className={styles.pageContainer}>
           <div className={styles.headerContainer}>
             <div className={styles.header}>
-              <Heading
-                level={1}
-                UNSAFE_className={`${styles.label} ${headerCssForSearch}`}
-                data-automationid="catalogHeading"
+              <div
+                data-skip-link-target={CATALOG_MAIN_CONTENT_WIDGET_REF}
+                tabIndex={-1}
                 data-skip="skip-target"
               >
-                {pageHeader}
+                <Heading
+                  level={1}
+                  UNSAFE_className={`${styles.label} ${headerCssForSearch}`}
+                  data-automationid="catalogHeading"
+                >
+                  {pageHeader}
 
-                {formalResultsCount !== undefined && searchQuery && (
-                  <span className={styles.queryText}>"{searchQuery}"</span>
-                )}
-              </Heading>
+                  {formalResultsCount !== undefined && searchQuery && (
+                    <span className={styles.queryText}>"{searchQuery}"</span>
+                  )}
+                </Heading>
+              </div>
               {!hideSearchInput && searchContainerHTML}
             </div>
 

@@ -26,6 +26,8 @@ import {
   COURSE,
   ENGLISH_LOCALE,
   LEARNING_PROGRAM,
+  JOBAID,
+  AI_COACH,
 } from '../../utils/constants';
 import { getALMObject } from '../../utils/global';
 import {
@@ -49,6 +51,7 @@ export const useTrainingCard = (training: PrimeLearningObject) => {
   let {
     loFormat: format,
     loType: type,
+    loSubType: subType,
     id,
     rating,
     imageUrl,
@@ -90,6 +93,13 @@ export const useTrainingCard = (training: PrimeLearningObject) => {
     return Array.from(tempSkillNames).join(', ');
   }, [skillNames, skills]);
 
+  const computedLOFormat = useMemo(() => {
+    if (type === JOBAID && subType && subType.toLowerCase() === AI_COACH.toLowerCase()) {
+      return AI_COACH;
+    }
+    return format;
+  }, [format, type, subType]);
+
   const cardClickHandler = useCallback(async () => {
     if (!training) return;
     let alm = getALMObject();
@@ -127,9 +137,9 @@ export const useTrainingCard = (training: PrimeLearningObject) => {
         //if user logged in, then enroll if not already enrolled.
         //need to enroll silently here and then do the following
         if (isJobaidContentTypeUrl(training)) {
-          window.open(getJobaidUrl(training), '_blank');
+          window.open(getJobaidUrl(training, contentLocale), '_blank');
         } else {
-          LaunchPlayer({ trainingId: training.id });
+          LaunchPlayer({ trainingId: training.id, lo: training });
         }
       } catch (error) {}
       return;
@@ -178,7 +188,7 @@ export const useTrainingCard = (training: PrimeLearningObject) => {
 
   return {
     id,
-    format,
+    format: computedLOFormat,
     type,
     skillNames: computedSkillsName,
     rating,

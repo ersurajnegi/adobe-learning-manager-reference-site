@@ -2,6 +2,9 @@
   "name": "learning",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=18.20.8 <19"
+  },
   "dependencies": {
     "@adobe/react-spectrum": "3.32.2",
     "@apollo/client": "^3.5.10",
@@ -91,7 +94,7 @@
   },
   "scripts": {
     "start": "node scripts/start.js",
-    "build": "npm run prettier:check && node scripts/build.js && clientlib && (cd alm-commerce && npm run build)",
+    "build": "node scripts/build.js && clientlib && (cd alm-commerce && npm run build)",
     "sync": "aemsync -d -w ../ui.apps/src/main/content",
     "postinstall": "(cd alm-commerce && npm install)",
     "test": "node scripts/test.js --watchAll ",

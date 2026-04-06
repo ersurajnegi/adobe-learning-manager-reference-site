@@ -51,7 +51,6 @@ const PrimeFeedbackWrapper: React.FC<{
 }) => {
   const COURSE_L1_FEEDBACK_CHANNEL = 'course::l1FeedbackPrompt';
   const LP_L1_FEEDBACK_CHANNEL = 'learningProgram::l1Feedback';
-  const [notificationIds, setNotificationIds] = useState([] as string[]);
   const [learningObject, setLearningObject] = useState({} as PrimeLearningObject);
   const [enrolledInstance, setEnrolledInstance] = useState<PrimeLearningObjectInstance>();
   const [progressPercent, setProgressPercent] = useState(0);
@@ -374,27 +373,16 @@ const PrimeFeedbackWrapper: React.FC<{
     );
   };
   const onL1FeedbackClose = (parentLoId: string, notificationId: string) => {
-    if (notificationId && notificationId.length > 0) {
-      setNotificationIds(prevIds => [...prevIds, notificationId]);
-    }
     if (parentLoId === learningObject?.id && learningObject?.loType === LEARNING_PROGRAM) {
       const remaining = orderedFeedbackLO.slice(1);
       setOrderedFeedbackLO(remaining);
       if (remaining.length === 0) {
         setLaunchFeedbackDialog(false);
-        const allNotificationIds = notificationId
-          ? [...notificationIds, notificationId]
-          : notificationIds;
-        emitL1FeedbackClosed(allNotificationIds);
         closeFeedbackWrapper();
       } else {
         setLaunchFeedbackDialog(true);
       }
     } else {
-      const allNotificationIds = notificationId
-        ? [...notificationIds, notificationId]
-        : notificationIds;
-      emitL1FeedbackClosed(allNotificationIds);
       setLaunchFeedbackDialog(false);
       closeFeedbackWrapper();
     }

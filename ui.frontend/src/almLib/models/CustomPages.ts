@@ -1,5 +1,8 @@
+import { WidgetTypeNew } from '../utils/widgets/common';
+
 export interface BaseWidgetAttributes {
   title?: string;
+  description?: string;
   //common Attributes can come Here
   //widgetRef:string; //com.adobe.captivateprime.html
   isVisibleOnMobile?: boolean;
@@ -119,7 +122,7 @@ export interface CustomPageConfig {
 export interface CustomWidget {
   id: string;
   widgetRef: string;
-  type?: string;
+  type?: WidgetTypeNew;
   attributes: WidgetLayoutAttributes;
 }
 
@@ -135,6 +138,32 @@ export interface WidgetTrainingFilters {
   };
   learnerState?: string[];
   sort: string;
+  bookmarks?: boolean;
+  subLOsLang?: boolean;
+  externalCertifications?: boolean;
+  enrollmentType?: string[];
+  include?: string;
+  loTypes?: string[];
+  excludeIgnoredRecommendations?: boolean;
+  enforcedFieldsLO?: string;
+  recommendationConfig?: WidgetRecommendationConfigFilters;
+}
+
+export interface WidgetRecommendationFilters {
+  sort?: string;
+  recommendationType: string;
+  strip?: number;
+}
+
+export interface WidgetRecommendationConfigFilters {
+  products?: WidgetRecommendationConfigLevels[];
+  roles?: WidgetRecommendationConfigLevels[];
+  skills?: string[];
+}
+
+export interface WidgetRecommendationConfigLevels {
+  name?: string;
+  levels?: string[];
 }
 
 /**

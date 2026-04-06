@@ -169,6 +169,10 @@ const ALMLeaderboard = (props: any) => {
   };
 
   function isLeaderboardLinkDisabled() {
+    // Check widget attributes first for early return
+    if (widget?.attributes?.disableLinks) {
+      return true;
+    }
     const config = getWidgetConfig();
     return config?.disableLinks || config?.disableLeaderBoardWidgetLink;
   }
@@ -408,8 +412,9 @@ const ALMLeaderboard = (props: any) => {
     );
   };
 
-  const heading = GetTranslation(`${widgetId}.title`);
-  const widgetDescription = GetTranslation(`${widgetId}.description`);
+  const heading = GetTranslation(`${widgetId}.title`) || widget.attributes?.title;
+  const widgetDescription =
+    GetTranslation(`${widgetId}.description`) || widget.attributes?.description;
   const { isHovered, widgetContainerWidth, widgetContainerHeight, changeHoverState } =
     useWidgetInspectMode({
       sectionRef,

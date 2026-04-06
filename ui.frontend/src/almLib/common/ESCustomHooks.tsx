@@ -40,6 +40,7 @@ import {
   WidgetTrainingFilters,
   CategoryWidgetFilters,
   PrimeUser,
+  WidgetRecommendationFilters,
 } from '../models';
 import { defaultCartValues } from '../utils/lo-utils';
 
@@ -440,6 +441,16 @@ class ESCustomHooks implements ICustomHooks {
       next: parsedResponse.next || '',
       meta: {},
     };
+  }
+
+  async getCoursePathWidgetRecommendations(
+    filters: WidgetRecommendationFilters,
+    pagination: PaginationParams
+  ) {
+    if (isUserLoggedIn()) {
+      return ALMCustomHooksInstance.getCoursePathWidgetRecommendations(filters, pagination);
+    }
+    return null;
   }
 
   async getCategoryWidgetData(filters: CategoryWidgetFilters, pagination: PaginationParams) {

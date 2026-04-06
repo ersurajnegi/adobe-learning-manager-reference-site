@@ -317,7 +317,15 @@ const ALMCompliance = (props: any) => {
         '*'
       );
     }
-    getALMObject().navigateFromComplianceWidget(enrollment);
+    const almObject = getALMObject();
+    if (typeof almObject.navigateFromComplianceWidget === 'function') {
+      almObject.navigateFromComplianceWidget(enrollment);
+    } else {
+      almObject.navigateToTrainingOverviewPage(
+        enrollment?.learningObject?.id,
+        enrollment?.loInstance?.id
+      );
+    }
   }
 
   useEffect(() => {
@@ -1102,8 +1110,9 @@ const ALMCompliance = (props: any) => {
   }
 
   const widgetTitle = GetTranslation('cpw.detail.header', true);
-  const heading = GetTranslation(`${widget.id}.title`);
-  const widgetDescription = GetTranslation(`${widget.id}.description`);
+  const heading = GetTranslation(`${widget.id}.title`) || widget.attributes?.title;
+  const widgetDescription =
+    GetTranslation(`${widget.id}.description`) || widget.attributes?.description;
   const parentContainerClass = `${styles.parentContainer} ${isCustomPage ? '' : styles.parentContainerWithGap}`;
   const { isHovered, widgetContainerWidth, widgetContainerHeight, changeHoverState } =
     useWidgetInspectMode({

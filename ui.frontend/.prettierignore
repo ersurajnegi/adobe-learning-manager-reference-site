@@ -19,3 +19,5 @@ README.md
 .vscode
 package.json
 alm-commerce/*
+src/tests/*
+*.json

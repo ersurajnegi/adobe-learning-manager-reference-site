@@ -81,7 +81,7 @@ governing permissions and limitations under the License.
   cursor: pointer;
   height: 38px;
   width: 32px;
-  border: 1px solid var(--prime-color-nc3);
+  border: 1px solid var(--prime-color-black);
   border-radius: 3px 0 0 3px;
   display: inline-block;
   background: var(--prime-color-white);

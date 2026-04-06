@@ -19,8 +19,9 @@ const ALMCategoryWidget: React.FC<{
 }> = ({ widget, disableLinks, isInspectMode = false }) => {
   const { fetchingData, items, fetchMore, searchString } = useALMCategoryWidget(widget as any);
 
-  const heading = GetTranslation(`${widget.id}.title`);
-  const widgetDescription = GetTranslation(`${widget.id}.description`);
+  const heading = GetTranslation(`${widget.id}.title`) || widget.attributes?.title || '';
+  const widgetDescription =
+    GetTranslation(`${widget.id}.description`) || widget.attributes?.description || '';
   const nameId = `cb-name-${widget.id}`;
   const cardContainerId = `cb-cardHolder-${heading}`;
 

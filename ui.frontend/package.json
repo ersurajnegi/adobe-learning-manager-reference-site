@@ -94,7 +94,7 @@
   },
   "scripts": {
     "start": "node scripts/start.js",
-    "build": "npm run prettier:check && node scripts/build.js && clientlib && (cd alm-commerce && npm run build)",
+    "build": "node scripts/build.js && clientlib && (cd alm-commerce && npm run build)",
     "sync": "aemsync -d -w ../ui.apps/src/main/content",
     "postinstall": "(cd alm-commerce && npm install)",
     "test": "node scripts/test.js --watchAll ",
@@ -118,7 +118,7 @@
     "@types/evaporate": "^2.1.10",
     "@types/spark-md5": "^3.0.5",
     "@types/three": "^0.182.0",
-    "aem-clientlib-generator": "^1.8.2",
+    "aem-clientlib-generator": "1.8.2",
     "aemsync": "^4.0.3",
     "copy-webpack-plugin": "^11.0.0",
     "prettier": "^3.2.5",

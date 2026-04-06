@@ -1,6 +1,6 @@
 /**
  * Unit Tests for useReply Hook
- * 
+ *
  * Simple hook for voting operations on replies (POST/DELETE).
  * Focused test suite with 100% coverage.
  */
@@ -234,4 +234,3 @@ describe('useReply', () => {
     });
   });
 });
-

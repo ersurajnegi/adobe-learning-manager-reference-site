@@ -12,7 +12,12 @@ governing permissions and limitations under the License.
 import { CatalogFilterState } from '../store/reducers/catalog';
 import { getRequestObjectForESApi } from '../utils/catalog';
 import { FILTER, JOBAID, WIDGET_SOURCE } from '../utils/constants';
-import { FilterListObject, getDefaultFiltersState, getESSearchFilterList, updateFilterList } from '../utils/filters';
+import {
+  FilterListObject,
+  getDefaultFiltersState,
+  getESSearchFilterList,
+  updateFilterList,
+} from '../utils/filters';
 import {
   getALMConfig,
   getALMUser,
@@ -27,7 +32,15 @@ import AkamaiCustomHooksInstance from './AkamaiCustomHooks';
 import { default as ALMCustomHooksInstance, DEFAULT_PAGE_LIMIT } from './ALMCustomHooks';
 import APIServiceInstance from './APIService';
 import ICustomHooks from './ICustomHooks';
-import { PrimeCatalog, PrimeUserBadge, PrimeLearningObject, PaginationParams, WidgetTrainingFilters, CategoryWidgetFilters, PrimeUser } from '../models';
+import {
+  PrimeCatalog,
+  PrimeUserBadge,
+  PrimeLearningObject,
+  PaginationParams,
+  WidgetTrainingFilters,
+  CategoryWidgetFilters,
+  PrimeUser,
+} from '../models';
 import { defaultCartValues } from '../utils/lo-utils';
 
 const headers = {
@@ -45,7 +58,7 @@ class ESCustomHooks implements ICustomHooks {
     this.esBaseUrl = this.almConfig.esBaseUrl;
     this.almCdnBaseUrl = this.almConfig.almCdnBaseUrl;
   }
-  
+
   async getTrainings(
     filterState: CatalogFilterState,
     sort: string,
@@ -84,7 +97,7 @@ class ESCustomHooks implements ICustomHooks {
       next: response.next || '',
       meta: {
         formalCount: response?.count,
-      }
+      },
     };
   }
 
@@ -229,7 +242,8 @@ class ESCustomHooks implements ICustomHooks {
       }));
       rolesList = updateFilterList(rolesList, queryParams, 'roles');
 
-      let recommendationLevels = terms.recommendationRoleLevels || terms.recommendationProductLevels;
+      let recommendationLevels =
+        terms.recommendationRoleLevels || terms.recommendationProductLevels;
       let levelsList: any[] = recommendationLevels?.map((item: string) => ({
         value: item,
         label: item,
@@ -375,10 +389,7 @@ class ESCustomHooks implements ICustomHooks {
     return;
   }
 
-  async getCoursePathWidgetTrainings(
-    filters: WidgetTrainingFilters,
-    pagination: PaginationParams
-  ) {
+  async getCoursePathWidgetTrainings(filters: WidgetTrainingFilters, pagination: PaginationParams) {
     if (isUserLoggedIn()) {
       return ALMCustomHooksInstance.getCoursePathWidgetTrainings(filters, pagination);
     }
@@ -512,7 +523,11 @@ class ESCustomHooks implements ICustomHooks {
     }
   }
 
-  async getSearchFilterList(query: string, type: string, selectedItemsFromStore: { [key: string]: boolean }): Promise<FilterListObject[]> {
+  async getSearchFilterList(
+    query: string,
+    type: string,
+    selectedItemsFromStore: { [key: string]: boolean }
+  ): Promise<FilterListObject[]> {
     if (isUserLoggedIn()) {
       return ALMCustomHooksInstance.getSearchFilterList(query, type, selectedItemsFromStore);
     }

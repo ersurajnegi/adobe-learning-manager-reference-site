@@ -1,6 +1,6 @@
 /**
  * Unit Tests for useFeedback Hook
- * 
+ *
  * Hook handles:
  * - L1 feedback form state management
  * - Fetching notifications for feedback prompts
@@ -115,29 +115,10 @@ describe('useFeedback', () => {
   });
 
   describe('Hook Initialization', () => {
-    it('should initialize without errors', () => {
-      const { result } = renderHook(() => useFeedback());
-      expect(result.current).toBeDefined();
-    });
-
     it('should initialize with widget parameter', () => {
       const { result } = renderHook(() => useFeedback(mockWidget as any));
-      expect(result.current).toBeDefined();
-    });
-
-    it('should return all required properties', () => {
-      const { result } = renderHook(() => useFeedback());
-      
-      expect(result.current).toHaveProperty('fetchCurrentLo');
-      expect(result.current).toHaveProperty('submitL1Feedback');
-      expect(result.current).toHaveProperty('getFilteredNotificationForFeedback');
-      expect(result.current).toHaveProperty('feedbackTrainingId');
-      expect(result.current).toHaveProperty('trainingInstanceId');
-      expect(result.current).toHaveProperty('playerLaunchTimeStamp');
-      expect(result.current).toHaveProperty('shouldLaunchFeedback');
-      expect(result.current).toHaveProperty('handleL1FeedbackLaunch');
-      expect(result.current).toHaveProperty('notificationId');
-      expect(result.current).toHaveProperty('closeFeedbackWrapper');
+      expect(result.current.feedbackTrainingId).toBe('');
+      expect(result.current.shouldLaunchFeedback).toBe(false);
     });
 
     it('should initialize with empty feedbackTrainingId', () => {
@@ -167,11 +148,6 @@ describe('useFeedback', () => {
   });
 
   describe('handleL1FeedbackLaunch', () => {
-    it('should be a function', () => {
-      const { result } = renderHook(() => useFeedback());
-      expect(typeof result.current.handleL1FeedbackLaunch).toBe('function');
-    });
-
     it('should set feedbackTrainingId', () => {
       const { result } = renderHook(() => useFeedback());
 
@@ -216,7 +192,12 @@ describe('useFeedback', () => {
       const { result } = renderHook(() => useFeedback());
 
       act(() => {
-        result.current.handleL1FeedbackLaunch('course:123', 'instance:456', 1234567890, 'notification:1');
+        result.current.handleL1FeedbackLaunch(
+          'course:123',
+          'instance:456',
+          1234567890,
+          'notification:1'
+        );
       });
 
       expect(result.current.notificationId).toBe('notification:1');
@@ -236,7 +217,12 @@ describe('useFeedback', () => {
       const { result } = renderHook(() => useFeedback());
 
       act(() => {
-        result.current.handleL1FeedbackLaunch('course:999', 'instance:888', 9999999999, 'notification:777');
+        result.current.handleL1FeedbackLaunch(
+          'course:999',
+          'instance:888',
+          9999999999,
+          'notification:777'
+        );
       });
 
       expect(result.current.feedbackTrainingId).toBe('course:999');
@@ -361,7 +347,8 @@ describe('useFeedback', () => {
       expect(mockRestAdapterGet).toHaveBeenCalledWith({
         url: 'https://learningmanager.adobe.com/primeapi/v2/learningObjects/course:123',
         params: {
-          include: 'subLOs.enrollment.loInstance.l1FeedbackInfo,enrollment.loInstance.l1FeedbackInfo,instances.enrollment.loInstance.l1FeedbackInfo',
+          include:
+            'subLOs.enrollment.loInstance.l1FeedbackInfo,enrollment.loInstance.l1FeedbackInfo,instances.enrollment.loInstance.l1FeedbackInfo',
         },
       });
     });
@@ -518,16 +505,16 @@ describe('useFeedback', () => {
   });
 
   describe('closeFeedbackWrapper', () => {
-    it('should be a function', () => {
-      const { result } = renderHook(() => useFeedback());
-      expect(typeof result.current.closeFeedbackWrapper).toBe('function');
-    });
-
     it('should reset shouldLaunchFeedback to false', () => {
       const { result } = renderHook(() => useFeedback());
 
       act(() => {
-        result.current.handleL1FeedbackLaunch('course:123', 'instance:456', 1234567890, 'notification:1');
+        result.current.handleL1FeedbackLaunch(
+          'course:123',
+          'instance:456',
+          1234567890,
+          'notification:1'
+        );
       });
 
       expect(result.current.shouldLaunchFeedback).toBe(true);
@@ -591,7 +578,12 @@ describe('useFeedback', () => {
       const { result } = renderHook(() => useFeedback());
 
       act(() => {
-        result.current.handleL1FeedbackLaunch('course:123', 'instance:456', 1234567890, 'notification:1');
+        result.current.handleL1FeedbackLaunch(
+          'course:123',
+          'instance:456',
+          1234567890,
+          'notification:1'
+        );
       });
 
       expect(result.current.notificationId).toBe('notification:1');
@@ -607,7 +599,12 @@ describe('useFeedback', () => {
       const { result } = renderHook(() => useFeedback());
 
       act(() => {
-        result.current.handleL1FeedbackLaunch('course:999', 'instance:888', 9999999999, 'notification:777');
+        result.current.handleL1FeedbackLaunch(
+          'course:999',
+          'instance:888',
+          9999999999,
+          'notification:777'
+        );
       });
 
       act(() => {
@@ -623,11 +620,22 @@ describe('useFeedback', () => {
   });
 
   describe('Constants', () => {
-    it('should use correct L1 feedback channel constant', () => {
-      // The constant is internal to the hook, but we can verify it's used correctly
-      // by checking the notification params
+    it('should use correct L1 feedback channel constant', async () => {
+      // Verify the L1 feedback channel is used correctly in notification calls
+      mockRestAdapterGet.mockResolvedValue({ data: [] });
+      mockJsonApiParse.mockReturnValue({ userNotificationList: [] });
+
       const { result } = renderHook(() => useFeedback());
-      expect(result.current).toBeDefined();
+
+      await act(async () => {
+        await result.current.getFilteredNotificationForFeedback({ userSelectedChannels: 'course::l1FeedbackPrompt' });
+      });
+
+      expect(mockRestAdapterGet).toHaveBeenCalledWith(
+        expect.objectContaining({
+          params: expect.objectContaining({ userSelectedChannels: 'course::l1FeedbackPrompt' }),
+        })
+      );
     });
 
     it('should use baseApiUrl from config', async () => {
@@ -645,11 +653,4 @@ describe('useFeedback', () => {
       expect(callUrl).toContain('https://learningmanager.adobe.com/primeapi/v2');
     });
   });
-
-  describe('Module Exports', () => {
-    it('should export useFeedback function', () => {
-      expect(typeof useFeedback).toBe('function');
-    });
-  });
 });
-

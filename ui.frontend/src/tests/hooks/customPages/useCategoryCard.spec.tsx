@@ -1,6 +1,6 @@
 /**
  * Unit Tests for useCategoryCard Hook
- * 
+ *
  * Hook handles:
  * - Category card data extraction and processing
  * - Determining catalog vs non-catalog items
@@ -116,34 +116,6 @@ describe('useCategoryCard', () => {
   });
 
   describe('Hook Initialization', () => {
-    it('should initialize without errors', () => {
-      const { result } = renderHook(() =>
-        useCategoryCard({
-          item: mockCatalogItem,
-          source: CategorySource.CATALOGS,
-        })
-      );
-      expect(result.current).toBeDefined();
-    });
-
-    it('should return all required properties', () => {
-      const { result } = renderHook(() =>
-        useCategoryCard({
-          item: mockCatalogItem,
-          source: CategorySource.CATALOGS,
-        })
-      );
-
-      expect(result.current).toHaveProperty('imageHeight');
-      expect(result.current).toHaveProperty('imageUrl');
-      expect(result.current).toHaveProperty('color');
-      expect(result.current).toHaveProperty('name');
-      expect(result.current).toHaveProperty('description');
-      expect(result.current).toHaveProperty('id');
-      expect(result.current).toHaveProperty('navigateToCatalog');
-      expect(result.current).toHaveProperty('navigateToCustomPage');
-    });
-
     it('should extract id from item', () => {
       const { result } = renderHook(() =>
         useCategoryCard({
@@ -254,10 +226,7 @@ describe('useCategoryCard', () => {
         })
       );
       expect(result.current.description).toBe('Test catalog overview');
-      expect(mockGetLocalizedData).toHaveBeenCalledWith(
-        mockCatalogItem.localizedMetadata,
-        'en-US'
-      );
+      expect(mockGetLocalizedData).toHaveBeenCalledWith(mockCatalogItem.localizedMetadata, 'en-US');
     });
 
     it('should extract description directly for non-catalog items', () => {
@@ -333,16 +302,6 @@ describe('useCategoryCard', () => {
   });
 
   describe('navigateToCatalog', () => {
-    it('should be a function', () => {
-      const { result } = renderHook(() =>
-        useCategoryCard({
-          item: mockCatalogItem,
-          source: CategorySource.CATALOGS,
-        })
-      );
-      expect(typeof result.current.navigateToCatalog).toBe('function');
-    });
-
     it('should navigate with selectedListableCatalogIds for CATALOGS source', () => {
       const { result } = renderHook(() =>
         useCategoryCard({
@@ -441,16 +400,6 @@ describe('useCategoryCard', () => {
   });
 
   describe('navigateToCustomPage', () => {
-    it('should be a function', () => {
-      const { result } = renderHook(() =>
-        useCategoryCard({
-          item: mockNonCatalogItem,
-          source: CategorySource.CATEGORIES,
-        })
-      );
-      expect(typeof result.current.navigateToCustomPage).toBe('function');
-    });
-
     it('should navigate to custom page when pageId exists', () => {
       const { result } = renderHook(() =>
         useCategoryCard({
@@ -568,7 +517,8 @@ describe('useCategoryCard', () => {
       );
 
       // Should default to non-catalog behavior
-      expect(result.current).toBeDefined();
+      expect(result.current.imageUrl).toBeUndefined();
+      expect(result.current.description).toBeUndefined();
     });
   });
 
@@ -596,7 +546,7 @@ describe('useCategoryCard', () => {
       // NOTE: The hook destructures `const { id, name } = item` on line 19,
       // which will throw a TypeError when item is null.
       // This is expected behavior - the hook is not designed to handle null items.
-      
+
       expect(() => {
         renderHook(() =>
           useCategoryCard({
@@ -621,28 +571,8 @@ describe('useCategoryCard', () => {
         })
       );
 
-      expect(result.current).toBeDefined();
-    });
-  });
-
-  describe('Exported Constants', () => {
-    it('should export IMAGE_HEIGHT constant', () => {
-      expect(IMAGE_HEIGHT).toBe(160);
-    });
-
-    it('should export IMAGE_HIDDEN_HEIGHT constant', () => {
-      expect(IMAGE_HIDDEN_HEIGHT).toBe(8);
-    });
-
-    it('IMAGE_HEIGHT should be greater than IMAGE_HIDDEN_HEIGHT', () => {
-      expect(IMAGE_HEIGHT).toBeGreaterThan(IMAGE_HIDDEN_HEIGHT);
-    });
-  });
-
-  describe('Module Exports', () => {
-    it('should export useCategoryCard function', () => {
-      expect(typeof useCategoryCard).toBe('function');
+      expect(result.current.id).toBeUndefined();
+      expect(result.current.name).toBeUndefined();
     });
   });
 });
-

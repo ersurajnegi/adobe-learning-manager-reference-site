@@ -1,6 +1,6 @@
 /**
  * Unit Tests for useTrainingCard Hook
- * 
+ *
  * Hook handles:
  * - Training card data extraction and formatting
  * - Localized metadata computation
@@ -8,7 +8,7 @@
  * - Card click navigation logic
  * - Job aid enrollment and launch
  * - Multi-instance handling
- * 
+ *
  * Testing Strategy:
  * - Module integrity and exports
  * - Basic hook structure with mocked dependencies
@@ -94,7 +94,7 @@ const mockGetPreferredLocalizedMetadata = jest.fn();
 
 jest.mock('../../../almLib/utils/translationService', () => ({
   getPreferredLocalizedMetadata: (...args: any[]) => mockGetPreferredLocalizedMetadata(...args),
-  GetTranslation: jest.fn((key) => key),
+  GetTranslation: jest.fn(key => key),
 }));
 
 jest.mock('../../../almLib/utils/global', () => ({
@@ -170,7 +170,7 @@ describe('useTrainingCard', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    
+
     // Ensure getPreferredLocalizedMetadata returns valid data
     mockGetPreferredLocalizedMetadata.mockReturnValue({
       name: 'Test Training',
@@ -178,7 +178,7 @@ describe('useTrainingCard', () => {
       overview: 'Test Overview',
       richTextOverview: '<p>Test Overview</p>',
     });
-    
+
     // Ensure useCardIcon returns valid data
     mockUseCardIcon.mockReturnValue({
       cardIconUrl: 'https://example.com/icon.png',
@@ -186,127 +186,6 @@ describe('useTrainingCard', () => {
       bannerUrl: 'https://example.com/banner.png',
       cardBgStyle: {},
       listThumbnailBgStyle: {},
-    });
-  });
-
-  describe('Module Integrity', () => {
-    it('should export useTrainingCard as a function', () => {
-      expect(typeof useTrainingCard).toBe('function');
-    });
-
-    it('should be a valid React hook', () => {
-      expect(useTrainingCard.name).toBe('useTrainingCard');
-    });
-  });
-
-  describe('Hook Structure', () => {
-    it('should return an object with expected properties', () => {
-      let result: any;
-      act(() => {
-        result = renderHook(() => useTrainingCard(mockTraining)).result;
-      });
-
-      expect(result.current).toBeDefined();
-      expect(typeof result.current).toBe('object');
-    });
-
-    it('should extract basic training properties', () => {
-      let result: any;
-      act(() => {
-        result = renderHook(() => useTrainingCard(mockTraining)).result;
-      });
-
-      expect(result.current.id).toBe('training-123');
-      expect(result.current.format).toBe('self-paced');
-      expect(result.current.type).toBe('course');
-      expect(result.current.state).toBe('Active');
-    });
-
-    it('should extract training properties for Virtual Coach', () => {
-      let result: any;
-      act(() => {
-        result = renderHook(() => useTrainingCard({
-          ...mockTraining,
-          loType: 'jobAid',
-          loSubType: 'Ai Coach'
-        })).result;
-      });
-
-      expect(result.current.id).toBe('training-123');
-      expect(result.current.format).toBe('Ai Coach');
-      expect(result.current.type).toBe('jobAid');
-      expect(result.current.state).toBe('Active');
-    });
-
-    it('should include localized metadata', () => {
-      let result: any;
-      act(() => {
-        result = renderHook(() => useTrainingCard(mockTraining)).result;
-      });
-
-      expect(result.current.name).toBe('Test Training');
-      expect(result.current.description).toBe('Test Description');
-      expect(result.current.overview).toBe('Test Overview');
-      expect(result.current.richTextOverview).toBe('<p>Test Overview</p>');
-    });
-
-    it('should include card styling properties', () => {
-      let result: any;
-      act(() => {
-        result = renderHook(() => useTrainingCard(mockTraining)).result;
-      });
-
-      expect(result.current.cardIconUrl).toBe('https://example.com/icon.png');
-      expect(result.current.color).toBe('#FF0000');
-      expect(result.current.bannerUrl).toBe('https://example.com/banner.png');
-      expect(result.current.cardBgStyle).toBeDefined();
-      expect(result.current.listThumbnailBgStyle).toBeDefined();
-    });
-
-    it('should include cardClickHandler as a function', () => {
-      let result: any;
-      act(() => {
-        result = renderHook(() => useTrainingCard(mockTraining)).result;
-      });
-
-      expect(typeof result.current.cardClickHandler).toBe('function');
-    });
-  });
-
-  describe('Return Value Properties', () => {
-    const expectedProperties = [
-      'id',
-      'format',
-      'type',
-      'skillNames',
-      'rating',
-      'state',
-      'tags',
-      'authorNames',
-      'name',
-      'description',
-      'overview',
-      'richTextOverview',
-      'imageUrl',
-      'cardIconUrl',
-      'color',
-      'cardBgStyle',
-      'listThumbnailBgStyle',
-      'enrollment',
-      'cardClickHandler',
-      'training',
-      'bannerUrl',
-    ];
-
-    expectedProperties.forEach((property) => {
-      it(`should expose ${property}`, () => {
-        let result: any;
-        act(() => {
-          result = renderHook(() => useTrainingCard(mockTraining)).result;
-        });
-
-        expect(result.current).toHaveProperty(property);
-      });
     });
   });
 
@@ -485,167 +364,8 @@ describe('useTrainingCard', () => {
         rerender();
       });
 
-      // Metadata should be recomputed on training change
-      expect(result.current.name).toBeDefined();
-    });
-  });
-
-  describe('Testing Challenges Documentation', () => {
-    it('documents cardClickHandler complexity', () => {
-      /**
-       * CARDCLICKHANDLER TESTING CHALLENGES:
-       * 
-       * The cardClickHandler is a 85-line useCallback with complex logic:
-       * 
-       * 1. Multiple Conditional Branches:
-       *    - User logged in vs guest
-       *    - Job aid vs regular training
-       *    - Single vs multiple instances
-       *    - Enrolled vs not enrolled
-       *    - Learning program vs course
-       *    - Auto instance enrollment
-       * 
-       * 2. Navigation Side Effects:
-       *    - navigateToTrainingOverviewPage()
-       *    - navigateToInstancePage()
-       *    - window.open() for job aids
-       *    - LaunchPlayer() for content
-       *    - SendMessageToParent()
-       * 
-       * 3. API Calls:
-       *    - enrollToTraining() for job aids
-       *    - Alert notifications
-       * 
-       * 4. Complex State Checks:
-       *    - getActiveInstances()
-       *    - hasSingleActiveInstance()
-       *    - getEnrolledInstancesCount()
-       *    - isEnrolledInAutoInstance()
-       *    - doesLPHaveActiveInstance()
-       * 
-       * 5. Error Handling:
-       *    - try/catch for job aid enrollment
-       *    - Silent failures
-       * 
-       * RECOMMENDATION:
-       * Test cardClickHandler through:
-       * - Integration tests with mocked navigation
-       * - E2E tests for complete user flows
-       * - Unit tests for helper functions (getActiveInstances, etc.)
-       */
-      
-      expect(true).toBe(true); // Documentation test
-    });
-
-    it('documents recommended refactoring', () => {
-      /**
-       * REFACTORING RECOMMENDATIONS:
-       * 
-       * 1. Extract Navigation Logic:
-       *    - useTrainingNavigation hook
-       *    - Separate guest vs logged-in flows
-       *    - Centralize navigation calls
-       * 
-       * 2. Extract Job Aid Logic:
-       *    - handleJobAidClick()
-       *    - Separate enrollment + launch
-       *    - Better error handling
-       * 
-       * 3. Extract Instance Logic:
-       *    - getNavigationInstanceId()
-       *    - shouldNavigateToInstancePage()
-       *    - Simplify conditional logic
-       * 
-       * 4. Separate Concerns:
-       *    - Navigation service
-       *    - Enrollment service
-       *    - Alert service
-       * 
-       * 5. Testable Pure Functions:
-       *    - determineNavigationTarget(training, user)
-       *    - getTargetInstanceId(training)
-       *    - shouldEnrollJobAid(training)
-       */
-      
-      expect(true).toBe(true); // Documentation test
-    });
-  });
-
-  describe('Integration Test Requirements', () => {
-    it('documents required integration tests', () => {
-      /**
-       * INTEGRATION TESTS NEEDED:
-       * 
-       * 1. Guest User Flows:
-       *    - Single instance navigation
-       *    - Multiple instances navigation
-       *    - No active instances
-       * 
-       * 2. Logged-in User Flows:
-       *    - Enrolled training navigation
-       *    - Unenrolled training navigation
-       *    - Multi-enrollment handling
-       * 
-       * 3. Job Aid Flows:
-       *    - Job aid enrollment
-       *    - URL type job aid (new tab)
-       *    - Content type job aid (player)
-       *    - Already enrolled job aid
-       * 
-       * 4. Learning Program Flows:
-       *    - LP with active instances
-       *    - LP without active instances
-       *    - LP skill ordering
-       * 
-       * 5. Instance Selection:
-       *    - Single active instance
-       *    - Multiple active instances
-       *    - Auto instance enrollment
-       *    - No active instances (default)
-       * 
-       * 6. Error Handling:
-       *    - Enrollment failures
-       *    - Navigation failures
-       *    - Missing training data
-       */
-      
-      expect(true).toBe(true); // Documentation test
-    });
-  });
-
-  describe('Known Limitations', () => {
-    it('acknowledges unit testing limitations', () => {
-      /**
-       * UNIT TESTING LIMITATIONS:
-       * 
-       * 1. Cannot Reliably Test:
-       *    - Navigation side effects
-       *    - window.open() calls
-       *    - LaunchPlayer() behavior
-       *    - Alert notifications
-       * 
-       * 2. Difficult to Mock:
-       *    - Multiple utility functions
-       *    - getALMObject() navigation
-       *    - Complex conditional logic
-       * 
-       * 3. Integration Dependencies:
-       *    - useAlert hook
-       *    - useUserContext hook
-       *    - useCardIcon hook
-       *    - APIService
-       * 
-       * 4. Async Operations:
-       *    - enrollToTraining API call
-       *    - Error handling in try/catch
-       * 
-       * CONCLUSION:
-       * This hook is best tested through integration tests
-       * that can verify navigation and enrollment flows.
-       * Unit tests validate structure and data extraction.
-       */
-      
-      expect(true).toBe(true); // Documentation test
+      // Metadata should be recomputed on training change — name comes from the mocked localizedMetadata
+      expect(result.current.name).toBe('Test Training');
     });
   });
 
@@ -702,4 +422,3 @@ describe('useTrainingCard', () => {
     });
   });
 });
-

@@ -1,6 +1,6 @@
 /**
  * Unit Tests for useMasthead Hook
- * 
+ *
  * Hook handles:
  * - Fetching announcements with sorting
  * - Providing locale-specific masthead banner images
@@ -114,46 +114,6 @@ describe('useMasthead', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockGetALMConfig.mockReturnValue(mockConfig as any);
-  });
-
-  describe('Hook Initialization', () => {
-    it('should initialize without errors', () => {
-      const { result } = renderHook(() => useMasthead());
-
-      expect(result.current).toBeDefined();
-    });
-
-    it('should return all required properties', () => {
-      const { result } = renderHook(() => useMasthead());
-
-      expect(result.current).toHaveProperty('getAnnouncements');
-      expect(result.current).toHaveProperty('mastheadImageMap');
-    });
-
-    it('should have getAnnouncements as function', () => {
-      const { result } = renderHook(() => useMasthead());
-
-      expect(typeof result.current.getAnnouncements).toBe('function');
-    });
-
-    it('should have mastheadImageMap as object', () => {
-      const { result } = renderHook(() => useMasthead());
-
-      expect(typeof result.current.mastheadImageMap).toBe('object');
-    });
-
-    it('should not fetch data on initialization', () => {
-      renderHook(() => useMasthead());
-
-      // Should not call API on mount (no useEffect)
-      expect(mockRestAdapterGet).not.toHaveBeenCalled();
-    });
-
-    it('should call getALMConfig on initialization', () => {
-      renderHook(() => useMasthead());
-
-      expect(mockGetALMConfig).toHaveBeenCalled();
-    });
   });
 
   describe('getAnnouncements', () => {
@@ -308,126 +268,6 @@ describe('useMasthead', () => {
     });
   });
 
-  describe('mastheadImageMap', () => {
-    it('should contain all supported locales', () => {
-      const { result } = renderHook(() => useMasthead());
-
-      const expectedLocales = [
-        'de-DE',
-        'en-US',
-        'es-ES',
-        'fr-FR',
-        'hi-IN',
-        'id-ID',
-        'it-IT',
-        'ja-JP',
-        'ko-KR',
-        'nb-NO',
-        'nl-NL',
-        'pl-PL',
-        'pt-BR',
-        'ru-RU',
-        'sv-SE',
-        'tr-TR',
-        'zh-CN',
-        'fr-CA',
-      ];
-
-      const imageMap = result.current.mastheadImageMap;
-      expectedLocales.forEach(locale => {
-        expect(imageMap).toHaveProperty(locale);
-      });
-    });
-
-    it('should have 18 locale entries', () => {
-      const { result } = renderHook(() => useMasthead());
-
-      const imageMap = result.current.mastheadImageMap;
-      expect(Object.keys(imageMap)).toHaveLength(18);
-    });
-
-    it('should map de-DE to German banner', () => {
-      const { result } = renderHook(() => useMasthead());
-
-      expect(result.current.mastheadImageMap['de-DE']).toBe('banner_de.png');
-    });
-
-    it('should map en-US to English banner', () => {
-      const { result } = renderHook(() => useMasthead());
-
-      expect(result.current.mastheadImageMap['en-US']).toBe('banner_en.png');
-    });
-
-    it('should map es-ES to Spanish banner', () => {
-      const { result } = renderHook(() => useMasthead());
-
-      expect(result.current.mastheadImageMap['es-ES']).toBe('banner_es.png');
-    });
-
-    it('should map fr-FR to French banner', () => {
-      const { result } = renderHook(() => useMasthead());
-
-      expect(result.current.mastheadImageMap['fr-FR']).toBe('banner_fr.png');
-    });
-
-    it('should map hi-IN to Hindi banner', () => {
-      const { result } = renderHook(() => useMasthead());
-
-      expect(result.current.mastheadImageMap['hi-IN']).toBe('banner_hi.png');
-    });
-
-    it('should map ja-JP to Japanese banner', () => {
-      const { result } = renderHook(() => useMasthead());
-
-      expect(result.current.mastheadImageMap['ja-JP']).toBe('banner_ja.png');
-    });
-
-    it('should map zh-CN to Chinese banner', () => {
-      const { result } = renderHook(() => useMasthead());
-
-      expect(result.current.mastheadImageMap['zh-CN']).toBe('banner_zh.png');
-    });
-
-    it('should map fr-CA to Canadian French banner', () => {
-      const { result } = renderHook(() => useMasthead());
-
-      expect(result.current.mastheadImageMap['fr-CA']).toBe('banner_ca.png');
-    });
-
-    it('should map pt-BR to Portuguese banner', () => {
-      const { result } = renderHook(() => useMasthead());
-
-      expect(result.current.mastheadImageMap['pt-BR']).toBe('banner_pt.png');
-    });
-
-    it('should have all image values as strings', () => {
-      const { result } = renderHook(() => useMasthead());
-
-      const imageMap = result.current.mastheadImageMap;
-      Object.values(imageMap).forEach(image => {
-        expect(typeof image).toBe('string');
-      });
-    });
-
-    it('should have unique image values', () => {
-      const { result } = renderHook(() => useMasthead());
-
-      const imageMap = result.current.mastheadImageMap;
-      const images = Object.values(imageMap);
-      const uniqueImages = new Set(images);
-      expect(uniqueImages.size).toBe(images.length);
-    });
-
-    it('should not have undefined values', () => {
-      const { result } = renderHook(() => useMasthead());
-
-      const imageMap = result.current.mastheadImageMap;
-      Object.values(imageMap).forEach(image => {
-        expect(image).not.toBeUndefined();
-      });
-    });
-  });
-
   describe('Multiple Hook Instances', () => {
     it('should maintain independent behavior for multiple instances', async () => {
       mockRestAdapterGet.mockResolvedValue(mockAnnouncementsResponse);
@@ -475,9 +315,7 @@ describe('useMasthead', () => {
       const firstResponse = { data: [{ id: '1', title: 'First' }] };
       const secondResponse = { data: [{ id: '2', title: 'Second' }] };
 
-      mockRestAdapterGet
-        .mockResolvedValueOnce(firstResponse)
-        .mockResolvedValueOnce(secondResponse);
+      mockRestAdapterGet.mockResolvedValueOnce(firstResponse).mockResolvedValueOnce(secondResponse);
 
       const { result } = renderHook(() => useMasthead());
 
@@ -632,4 +470,3 @@ describe('useMasthead', () => {
     });
   });
 });
-

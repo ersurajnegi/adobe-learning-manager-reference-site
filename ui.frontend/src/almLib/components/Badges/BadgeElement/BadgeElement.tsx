@@ -135,7 +135,7 @@ const BadgeElement = (props: any) => {
               href="javascript:void(0)"
               className={styles.downloadLink}
               tabIndex={status ? 0 : -1}
-              onClick={(e) => {
+              onClick={e => {
                 if (status) {
                   e.preventDefault();
                   handleDownloadPdfClick(e, id);
@@ -152,7 +152,7 @@ const BadgeElement = (props: any) => {
               href="javascript:void(0)"
               className={styles.downloadLink}
               tabIndex={status ? 0 : -1}
-              onClick={(e) => {
+              onClick={e => {
                 if (status) {
                   e.preventDefault();
                   handleDownloadImgClick(e, badge.imageUrl);

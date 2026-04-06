@@ -440,14 +440,13 @@ img {
   border-right: 0;
   height: 38px;
   padding: 5px;
-  
 }
 
 .enterCompletionDate [class$='spectrum-InputGroup-input is-invalid'] {
   border-bottom-left-radius: 100px;
   border-top-left-radius: 100px;
   height: 38px;
-  padding: 5px
+  padding: 5px;
 }
 
 .enterCompletionDate [class$='spectrum-FieldButton'] {
@@ -486,8 +485,8 @@ img {
 }
 
 .enterCompletionDate [class$='spectrum-Datepicker-inputContents'] {
-  justify-content:flex-start;
-  padding-left: 0.5rem
+  justify-content: flex-start;
+  padding-left: 0.5rem;
 }
 
 .enterCompletionDate [class$='spectrum-Icon'] {

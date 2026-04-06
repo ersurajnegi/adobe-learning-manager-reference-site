@@ -16,8 +16,11 @@ jest.mock('@almLib/utils/constants', () => ({
 }));
 
 import {
-  getBreadcrumbPath, pushToBreadcrumbPath, popFromBreadcrumbPath,
-  clearBreadcrumbPathDetails, restorePreviousBreadcrumbPath
+  getBreadcrumbPath,
+  pushToBreadcrumbPath,
+  popFromBreadcrumbPath,
+  clearBreadcrumbPathDetails,
+  restorePreviousBreadcrumbPath,
 } from '@almLib/utils/breadcrumbUtils';
 import { getALMObject } from '@almLib/utils/global';
 import { splitStringIntoArray } from '@almLib/utils/catalog';
@@ -29,13 +32,15 @@ describe('breadcrumbUtils', () => {
     mockStorage.removeItem.mockClear();
     mockStorage.getItem.mockReturnValue(null);
     (getALMObject as jest.Mock).mockReturnValue({ storage: mockStorage });
-    (splitStringIntoArray as jest.Mock).mockImplementation((s: string, sep: string) => s?.split(sep) || []);
+    (splitStringIntoArray as jest.Mock).mockImplementation(
+      (s: string, sep: string) => s?.split(sep) || []
+    );
   });
 
   it('getBreadcrumbPath', () => {
     const result = getBreadcrumbPath();
     expect(mockStorage.getItem).toHaveBeenCalled();
-    expect(result).toBeDefined();
+    expect(result).toEqual({ parentPath: [], currentTrainingId: '' });
   });
 
   it('pushToBreadcrumbPath', () => {
@@ -45,7 +50,10 @@ describe('breadcrumbUtils', () => {
   });
 
   it('popFromBreadcrumbPath', () => {
-    mockStorage.getItem.mockReturnValue({ parentPath: ['id1::url1', 'id2::url2'], currentTrainingId: 'id3' });
+    mockStorage.getItem.mockReturnValue({
+      parentPath: ['id1::url1', 'id2::url2'],
+      currentTrainingId: 'id3',
+    });
     popFromBreadcrumbPath('id2');
     expect(mockStorage.setItem).toHaveBeenCalled();
   });
@@ -62,4 +70,3 @@ describe('breadcrumbUtils', () => {
     expect(mockStorage.setItem).toHaveBeenCalled();
   });
 });
-

@@ -1,6 +1,6 @@
 /**
  * Unit Tests for usePost Hook
- * 
+ *
  * Hook handles:
  * - Adding posts (POST) with optional polls and resources
  * - Patching posts (PATCH) with Redux dispatch
@@ -10,7 +10,7 @@
  * - URL sanitization with addHttpsToHref
  * - Bad word detection and error handling
  * - Poll option transformation
- * 
+ *
  * Testing Strategy:
  * - Module integrity and exports
  * - Redux integration for patchPost
@@ -87,7 +87,7 @@ jest.mock('../../../almLib/utils/global', () => ({
 }));
 
 jest.mock('../../../almLib/store/actions/social/action', () => ({
-  updatePost: jest.fn((payload) => ({ type: 'UPDATE_POST', payload })),
+  updatePost: jest.fn(payload => ({ type: 'UPDATE_POST', payload })),
 }));
 
 describe('usePost', () => {
@@ -107,58 +107,7 @@ describe('usePost', () => {
       post: { id: 'post-1', text: 'Post text' },
     });
 
-    mockAddHttpsToHref.mockImplementation((input) => input);
-  });
-
-  describe('Module Integrity', () => {
-    it('should export usePost as a function', () => {
-      expect(typeof usePost).toBe('function');
-    });
-
-    it('should be a valid React hook', () => {
-      expect(usePost.name).toBe('usePost');
-    });
-  });
-
-  describe('Hook Structure', () => {
-    it('should return an object with all expected properties', () => {
-      const { result } = renderHook(() => usePost());
-
-      expect(result.current).toBeDefined();
-      expect(typeof result.current).toBe('object');
-      expect(result.current).toHaveProperty('addPost');
-      expect(result.current).toHaveProperty('patchPost');
-      expect(result.current).toHaveProperty('addComment');
-      expect(result.current).toHaveProperty('votePost');
-      expect(result.current).toHaveProperty('deletePostVote');
-      expect(result.current).toHaveProperty('submitPollVote');
-    });
-
-    it('should expose exactly 6 properties', () => {
-      const { result } = renderHook(() => usePost());
-
-      const keys = Object.keys(result.current);
-      expect(keys).toHaveLength(6);
-      expect(keys).toEqual([
-        'addPost',
-        'patchPost',
-        'addComment',
-        'votePost',
-        'deletePostVote',
-        'submitPollVote',
-      ]);
-    });
-
-    it('should return all functions', () => {
-      const { result } = renderHook(() => usePost());
-
-      expect(typeof result.current.addPost).toBe('function');
-      expect(typeof result.current.patchPost).toBe('function');
-      expect(typeof result.current.addComment).toBe('function');
-      expect(typeof result.current.votePost).toBe('function');
-      expect(typeof result.current.deletePostVote).toBe('function');
-      expect(typeof result.current.submitPollVote).toBe('function');
-    });
+    mockAddHttpsToHref.mockImplementation(input => input);
   });
 
   describe('addPost', () => {
@@ -172,7 +121,14 @@ describe('usePost', () => {
       const pollOptions = null;
 
       await act(async () => {
-        await result.current.addPost(boardId, input, postingType, resource, isResourceModified, pollOptions);
+        await result.current.addPost(
+          boardId,
+          input,
+          postingType,
+          resource,
+          isResourceModified,
+          pollOptions
+        );
       });
 
       expect(mockRestAdapterAjax).toHaveBeenCalledWith({
@@ -268,13 +224,19 @@ describe('usePost', () => {
       const pollOptions = ['Option 1', 'Option 2', 'Option 3'];
 
       await act(async () => {
-        await result.current.addPost('board-123', 'Poll question?', 'POLL', null, false, pollOptions);
+        await result.current.addPost(
+          'board-123',
+          'Poll question?',
+          'POLL',
+          null,
+          false,
+          pollOptions
+        );
       });
 
       const callArgs = mockRestAdapterAjax.mock.calls[0][0];
       const body = JSON.parse(callArgs.body);
 
-      expect(body.data.attributes.otherData).toBeDefined();
       const otherData = JSON.parse(body.data.attributes.otherData);
       expect(otherData).toHaveLength(3);
       expect(otherData[0]).toEqual({ id: 1, text: 'Option 1', resourceId: null });
@@ -324,7 +286,14 @@ describe('usePost', () => {
 
       await expect(async () => {
         await act(async () => {
-          await result.current.addPost('board-123', 'bad word text', 'DISCUSSION', null, false, null);
+          await result.current.addPost(
+            'board-123',
+            'bad word text',
+            'DISCUSSION',
+            null,
+            false,
+            null
+          );
         });
       }).rejects.toThrow('BAD_WORD_FOUND');
     });
@@ -338,10 +307,12 @@ describe('usePost', () => {
 
       const { result } = renderHook(() => usePost());
 
-      // Should not throw
       await act(async () => {
         await result.current.addPost('board-123', 'text', 'DISCUSSION', null, false, null);
       });
+
+      // Non-BAD_WORD error should not propagate — hook remains usable
+      expect(typeof result.current.addPost).toBe('function');
     });
   });
 
@@ -453,13 +424,19 @@ describe('usePost', () => {
       const pollOptions = ['Updated Option 1', 'Updated Option 2'];
 
       await act(async () => {
-        await result.current.patchPost('post-123', 'Updated poll?', 'POLL', null, false, pollOptions);
+        await result.current.patchPost(
+          'post-123',
+          'Updated poll?',
+          'POLL',
+          null,
+          false,
+          pollOptions
+        );
       });
 
       const callArgs = mockRestAdapterAjax.mock.calls[0][0];
       const body = JSON.parse(callArgs.body);
 
-      expect(body.data.attributes.otherData).toBeDefined();
       const otherData = JSON.parse(body.data.attributes.otherData);
       expect(otherData).toHaveLength(2);
     });
@@ -591,6 +568,9 @@ describe('usePost', () => {
       await act(async () => {
         await result.current.addComment('post-123', 'comment');
       });
+
+      // Non-BAD_WORD error should not propagate — hook remains usable
+      expect(typeof result.current.addComment).toBe('function');
     });
 
     it('should handle different postIds', async () => {
@@ -902,69 +882,4 @@ describe('usePost', () => {
       });
     });
   });
-
-  describe('Return Value Validation', () => {
-    it('should always return an object', () => {
-      const { result } = renderHook(() => usePost());
-
-      expect(typeof result.current).toBe('object');
-      expect(result.current).not.toBeNull();
-    });
-
-    it('should return consistent structure on multiple renders', () => {
-      const { result: result1 } = renderHook(() => usePost());
-      const { result: result2 } = renderHook(() => usePost());
-
-      expect(Object.keys(result1.current)).toEqual(Object.keys(result2.current));
-    });
-  });
-
-  describe('Integration with getALMConfig', () => {
-    it('should call getALMConfig for each operation', async () => {
-      const { result } = renderHook(() => usePost());
-
-      jest.clearAllMocks();
-
-      await act(async () => {
-        await result.current.addPost('board-1', 'text', 'DISCUSSION', null, false, null);
-      });
-      expect(mockGetALMConfig).toHaveBeenCalled();
-
-      jest.clearAllMocks();
-
-      await act(async () => {
-        await result.current.patchPost('post-1', 'text', 'DISCUSSION', null, false, null);
-      });
-      expect(mockGetALMConfig).toHaveBeenCalled();
-
-      jest.clearAllMocks();
-
-      await act(async () => {
-        await result.current.addComment('post-1', 'comment');
-      });
-      expect(mockGetALMConfig).toHaveBeenCalled();
-
-      jest.clearAllMocks();
-
-      await act(async () => {
-        await result.current.votePost('post-1', 'upvote');
-      });
-      expect(mockGetALMConfig).toHaveBeenCalled();
-
-      jest.clearAllMocks();
-
-      await act(async () => {
-        await result.current.deletePostVote('post-1', 'upvote');
-      });
-      expect(mockGetALMConfig).toHaveBeenCalled();
-
-      jest.clearAllMocks();
-
-      await act(async () => {
-        await result.current.submitPollVote('post-1', 'option-1');
-      });
-      expect(mockGetALMConfig).toHaveBeenCalled();
-    });
-  });
 });
-

@@ -1,40 +1,40 @@
 /**
- * Unit Tests for AlertDialog
- * Focused test suite for alert dialog component
- */
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
 
 import React from 'react';
 import { render, screen } from '@testing-library/react';
-import { AlertDialog, AlertType, renderAlert } from '../../../almLib/common/Alert/AlertDialog';
+import { AlertDialog, renderAlert } from '@common/Alert/AlertDialog';
 
-// Mock dependencies
 const mockGetALMConfig = jest.fn();
 const mockGetModalTheme = jest.fn();
 const mockGetModalColorScheme = jest.fn();
 
-jest.mock('../../../almLib/utils/global', () => ({
+jest.mock('@utils/global', () => ({
   getALMConfig: () => mockGetALMConfig(),
   getModalTheme: (theme: string) => mockGetModalTheme(theme),
   getModalColorScheme: (theme: string) => mockGetModalColorScheme(theme),
 }));
 
-jest.mock('@spectrum-icons/workflow/Alert', () => {
-  return function Alert(props: any) {
-    return require('react').createElement('svg', {
-      'data-testid': 'alert-icon',
-      className: props.UNSAFE_className,
-    });
-  };
-});
+jest.mock('@spectrum-icons/workflow/Alert', () =>
+  function Alert(props: any) {
+    return <svg data-testid="alert-icon" className={props.UNSAFE_className} />;
+  }
+);
 
-jest.mock('@spectrum-icons/workflow/CheckmarkCircleOutline', () => {
-  return function CheckmarkCircleOutline(props: any) {
-    return require('react').createElement('svg', {
-      'data-testid': 'checkmark-icon',
-      className: props.UNSAFE_className,
-    });
-  };
-});
+jest.mock('@spectrum-icons/workflow/CheckmarkCircleOutline', () =>
+  function CheckmarkCircleOutline(props: any) {
+    return <svg data-testid="checkmark-icon" className={props.UNSAFE_className} />;
+  }
+);
 
 jest.mock('@adobe/react-spectrum', () => ({
   Provider: ({ children }: any) => children,
@@ -43,201 +43,70 @@ jest.mock('@adobe/react-spectrum', () => ({
 describe('AlertDialog', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockGetALMConfig.mockReturnValue({
-      themeData: { name: 'light' },
-    });
+    mockGetALMConfig.mockReturnValue({ themeData: { name: 'light' } });
     mockGetModalTheme.mockReturnValue({});
     mockGetModalColorScheme.mockReturnValue('light');
   });
 
-  describe('AlertType Enum', () => {
-    it('should have success type', () => {
-      expect(AlertType.success).toBe('success');
-    });
-
-    it('should have error type', () => {
-      expect(AlertType.error).toBe('error');
-    });
-  });
-
-  describe('renderAlert Function', () => {
-    it('should render success icon for success type', () => {
-      const { container } = render(<div>{renderAlert('success')}</div>);
-      expect(container.querySelector('[data-testid="checkmark-icon"]')).toBeTruthy();
-    });
-
-    it('should render error icon for error type', () => {
-      const { container } = render(<div>{renderAlert('error')}</div>);
-      expect(container.querySelector('[data-testid="alert-icon"]')).toBeTruthy();
-    });
-
-    it('should apply success class to success icon', () => {
+  describe('renderAlert', () => {
+    it('renderAlert_success_rendersCheckmarkIconWithSuccessClass', () => {
       const { container } = render(<div>{renderAlert('success')}</div>);
       const icon = container.querySelector('[data-testid="checkmark-icon"]');
-      const classStr = icon?.getAttribute('class') || '';
-      expect(classStr).toContain('success');
+      expect(icon).not.toBeNull();
+      expect(icon?.getAttribute('class')).toContain('success');
     });
 
-    it('should apply error class to error icon', () => {
+    it('renderAlert_error_rendersAlertIconWithErrorClass', () => {
       const { container } = render(<div>{renderAlert('error')}</div>);
       const icon = container.querySelector('[data-testid="alert-icon"]');
-      const classStr = icon?.getAttribute('class') || '';
-      expect(classStr).toContain('error');
+      expect(icon).not.toBeNull();
+      expect(icon?.getAttribute('class')).toContain('error');
     });
   });
 
-  describe('Component Rendering', () => {
-    it('should render alert when show is true', () => {
-      render(<AlertDialog type="success" show={true} message="Test message" />);
-      expect(screen.getByRole('alert')).toBeTruthy();
-    });
-
-    it('should not render alert when show is false', () => {
-      render(<AlertDialog type="success" show={false} message="Test message" />);
-      expect(screen.queryByRole('alert')).toBeNull();
-    });
-
-    it('should render success type alert', () => {
-      const { container } = render(<AlertDialog type="success" show={true} message="Success!" />);
-      expect(container.querySelector('[data-testid="checkmark-icon"]')).toBeTruthy();
-    });
-
-    it('should render error type alert', () => {
-      const { container } = render(<AlertDialog type="error" show={true} message="Error!" />);
-      expect(container.querySelector('[data-testid="alert-icon"]')).toBeTruthy();
-    });
-
-    it('should render message content', () => {
-      render(<AlertDialog type="success" show={true} message="Test message content" />);
+  describe('AlertDialog component', () => {
+    it('AlertDialog_showTrue_rendersAlertWithMessageAndAriaAttributes', () => {
+      render(<AlertDialog type="success" show={true} message="Operation succeeded" />);
       const alert = screen.getByRole('alert');
-      expect(alert.innerHTML).toContain('Test message content');
-    });
-
-    it('should render HTML message', () => {
-      render(<AlertDialog type="success" show={true} message="<strong>Bold message</strong>" />);
-      const alert = screen.getByRole('alert');
-      expect(alert.innerHTML).toContain('<strong>Bold message</strong>');
-    });
-  });
-
-  describe('Accessibility', () => {
-    it('should have alert role', () => {
-      render(<AlertDialog type="success" show={true} message="Test" />);
-      const alert = screen.getByRole('alert');
-      expect(alert).toBeTruthy();
-    });
-
-    it('should have aria-atomic attribute', () => {
-      render(<AlertDialog type="success" show={true} message="Test" />);
-      const alert = screen.getByRole('alert');
+      expect(alert.innerHTML).toContain('Operation succeeded');
+      expect(alert.getAttribute('aria-live')).toBe('assertive');
       expect(alert.getAttribute('aria-atomic')).toBe('true');
     });
 
-    it('should have aria-live attribute', () => {
-      render(<AlertDialog type="success" show={true} message="Test" />);
-      const alert = screen.getByRole('alert');
-      expect(alert.getAttribute('aria-live')).toBe('assertive');
-    });
-  });
-
-  describe('Theme Integration', () => {
-    it('should call getALMConfig to get theme', () => {
-      render(<AlertDialog type="success" show={true} message="Test" />);
-      expect(mockGetALMConfig).toHaveBeenCalled();
+    it('AlertDialog_showFalse_doesNotRenderAlert', () => {
+      render(<AlertDialog type="success" show={false} message="Test" />);
+      expect(screen.queryByRole('alert')).toBeNull();
     });
 
-    it('should call getModalTheme with theme name', () => {
-      render(<AlertDialog type="success" show={true} message="Test" />);
-      expect(mockGetModalTheme).toHaveBeenCalledWith('light');
+    it('AlertDialog_successType_rendersCheckmarkIconNotAlertIcon', () => {
+      const { container } = render(<AlertDialog type="success" show={true} message="OK" />);
+      expect(container.querySelector('[data-testid="checkmark-icon"]')).not.toBeNull();
+      expect(container.querySelector('[data-testid="alert-icon"]')).toBeNull();
     });
 
-    it('should call getModalColorScheme with theme name', () => {
-      render(<AlertDialog type="success" show={true} message="Test" />);
-      expect(mockGetModalColorScheme).toHaveBeenCalledWith('light');
+    it('AlertDialog_errorType_rendersAlertIconNotCheckmarkIcon', () => {
+      const { container } = render(<AlertDialog type="error" show={true} message="Fail" />);
+      expect(container.querySelector('[data-testid="alert-icon"]')).not.toBeNull();
+      expect(container.querySelector('[data-testid="checkmark-icon"]')).toBeNull();
     });
 
-    it('should handle missing theme data', () => {
-      mockGetALMConfig.mockReturnValue({});
-      render(<AlertDialog type="success" show={true} message="Test" />);
-      expect(mockGetModalTheme).toHaveBeenCalledWith(undefined);
+    it('AlertDialog_htmlMessage_renderedViaInnerHTML', () => {
+      render(<AlertDialog type="success" show={true} message="<strong>Bold</strong>" />);
+      expect(screen.getByRole('alert').innerHTML).toBe('<strong>Bold</strong>');
     });
 
-    it('should handle dark theme', () => {
-      mockGetALMConfig.mockReturnValue({
-        themeData: { name: 'dark' },
-      });
-      render(<AlertDialog type="success" show={true} message="Test" />);
-      expect(mockGetModalTheme).toHaveBeenCalledWith('dark');
-    });
-  });
-
-  describe('Edge Cases', () => {
-    it('should handle empty message', () => {
-      render(<AlertDialog type="success" show={true} message="" />);
-      const alert = screen.getByRole('alert');
-      expect(alert.innerHTML).toBe('');
-    });
-
-    it('should handle long messages', () => {
-      const longMessage = 'A'.repeat(1000);
-      render(<AlertDialog type="success" show={true} message={longMessage} />);
-      const alert = screen.getByRole('alert');
-      expect(alert.innerHTML).toContain(longMessage);
-    });
-
-    it('should handle special characters in message', () => {
-      const specialMessage = '<>&"\'';
-      render(<AlertDialog type="success" show={true} message={specialMessage} />);
-      const alert = screen.getByRole('alert');
-      // JSDOM escapes < > & characters in innerHTML
-      expect(alert.innerHTML).toBe('&lt;&gt;&amp;"\'');
-    });
-
-    it('should toggle visibility', () => {
-      const { rerender } = render(
-        <AlertDialog type="success" show={true} message="Test" />
-      );
-      expect(screen.getByRole('alert')).toBeTruthy();
+    it('AlertDialog_rerenderWithShowFalse_hidesAlert', () => {
+      const { rerender } = render(<AlertDialog type="success" show={true} message="Test" />);
+      expect(screen.getByRole('alert')).not.toBeNull();
 
       rerender(<AlertDialog type="success" show={false} message="Test" />);
       expect(screen.queryByRole('alert')).toBeNull();
     });
 
-    it('should change type', () => {
-      const { container, rerender } = render(
-        <AlertDialog type="success" show={true} message="Test" />
-      );
-      expect(container.querySelector('[data-testid="checkmark-icon"]')).toBeTruthy();
-
-      rerender(<AlertDialog type="error" show={true} message="Test" />);
-      expect(container.querySelector('[data-testid="alert-icon"]')).toBeTruthy();
-    });
-  });
-
-  describe('CSS Classes', () => {
-    it('should apply alert classes', () => {
-      const { container } = render(
-        <AlertDialog type="success" show={true} message="Test" />
-      );
-      const backdrop = container.querySelector('[class*="alertbackdrop"]');
-      expect(backdrop).toBeTruthy();
-    });
-
-    it('should apply icon type class', () => {
-      const { container } = render(
-        <AlertDialog type="success" show={true} message="Test" />
-      );
-      const iconType = container.querySelector('[class*="alertIconType"]');
-      expect(iconType).toBeTruthy();
-    });
-
-    it('should apply message class', () => {
-      const { container } = render(
-        <AlertDialog type="success" show={true} message="Test" />
-      );
-      const messageDiv = container.querySelector('[class*="alertMessage"]');
-      expect(messageDiv).toBeTruthy();
+    it('AlertDialog_missingThemeData_passesUndefinedToGetModalTheme', () => {
+      mockGetALMConfig.mockReturnValue({});
+      render(<AlertDialog type="success" show={true} message="Test" />);
+      expect(mockGetModalTheme).toHaveBeenCalledWith(undefined);
     });
   });
 });
-

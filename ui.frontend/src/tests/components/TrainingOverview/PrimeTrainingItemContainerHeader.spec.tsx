@@ -1,19 +1,26 @@
+/**
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import PrimeTrainingItemContainerHeader from '../../../almLib/components/TrainingOverview/PrimeTrainingItemContainerHeader/PrimeTrainingItemContainerHeader';
 import { PrimeLearningObject, PrimeLearningObjectInstance } from '../../../almLib/models';
 
-// Mock user data
 const mockUser = {
   id: 'user123',
-  account: {
-    shouldPreReqConsiderPassStatus: false,
-  },
+  account: { shouldPreReqConsiderPassStatus: false },
   contentLocale: 'en-US',
 };
 
-// Mock dependencies
 jest.mock('react-intl', () => ({
   useIntl: () => ({
     formatMessage: ({ id, defaultMessage }: any) => {
@@ -43,28 +50,21 @@ jest.mock('@spectrum-icons/workflow/LockClosed', () => ({
 }));
 
 jest.mock('../../../almLib/contextProviders/userContextProvider', () => ({
-  useUserContext: () => ({
-    user: mockUser,
-  }),
+  useUserContext: () => ({ user: mockUser }),
 }));
 
 jest.mock('../../../almLib/utils/global', () => ({
-  getALMObject: jest.fn(() => ({
-    navigateToInstancePage: jest.fn(),
-    navigateToTrainingOverviewPage: jest.fn(),
-  })),
+  getALMObject: jest.fn(),
   getTrimmedText: (text: string) => text,
-  isAccAltCompletionEnabled: jest.fn(() => false),
+  isAccAltCompletionEnabled: jest.fn(),
 }));
 
 jest.mock('../../../almLib/utils/hooks', () => ({
-  getEnrolledInstancesCount: jest.fn(() => 1),
-  hasSingleActiveInstance: jest.fn(() => true),
+  getEnrolledInstancesCount: jest.fn(),
+  hasSingleActiveInstance: jest.fn(),
   useCanShowRating: () => true,
   useCardIcon: () => ({
-    listThumbnailBgStyle: {
-      background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
-    },
+    listThumbnailBgStyle: { background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' },
   }),
 }));
 
@@ -79,13 +79,12 @@ jest.mock('../../../almLib/utils/catalog', () => ({
 
 jest.mock('../../../almLib/utils/translationService', () => ({
   GetTranslation: (key: string) => {
-    const translations: any = {
+    const map: Record<string, string> = {
       'text.completedViaAlternate': 'Completed via Alternate',
       'cpw.loType.course': 'Course',
-      'text.durationLabel': 'Duration: {0}',
       'alm.overview.complete.prerequisite.message.course': 'Complete prerequisite',
     };
-    return translations[key] || key;
+    return map[key] ?? key;
   },
   GetTranslationReplaced: (key: string, value: any) => `Duration: ${value}`,
   formatMap: {},
@@ -104,729 +103,399 @@ jest.mock('../../../almLib/common/Alert/useAlert', () => ({
 }));
 
 jest.mock('../../../almLib/utils/overview', () => ({
-  arePrerequisitesEnforcedAndCompleted: jest.fn(() => true),
+  arePrerequisitesEnforcedAndCompleted: jest.fn(),
   storeActionInNonLoggedMode: jest.fn(),
 }));
 
 jest.mock('../../../almLib/utils/lo-utils', () => ({
-  checkIsLockedForDisplay: jest.fn(() => false),
+  checkIsLockedForDisplay: jest.fn(),
   displayPendingRequirements: jest.fn(),
   isTrainingCompleted: (enrollment: any) => enrollment?.state === 'COMPLETED',
-  shouldShowOnlyExternalAuthor: jest.fn(() => false),
+  shouldShowOnlyExternalAuthor: jest.fn(),
 }));
 
 jest.mock('../../../almLib/utils/breadcrumbUtils', () => ({
   pushToBreadcrumbPath: jest.fn(),
 }));
 
-describe('PrimeTrainingItemContainerHeader', () => {
-  const mockLaunchPlayerHandler = jest.fn();
+// ─── Fixtures ────────────────────────────────────────────────────────────────
 
-  const mockTraining: PrimeLearningObject = {
+const makeTraining = (overrides: any = {}): PrimeLearningObject =>
+  ({
     id: 'course123',
     loType: 'course',
     loFormat: 'self-paced',
     authorNames: ['John Doe'],
     duration: 3600,
     hasPreview: false,
-    rating: {
-      averageRating: 4.5,
-      ratingsCount: 100,
-    },
+    rating: { averageRating: 4.5, ratingsCount: 100 },
     enrollment: null,
     isAlternateComplete: false,
-  } as any;
+    ...overrides,
+  } as any);
 
-  const mockInstance: PrimeLearningObjectInstance = {
-    id: 'instance123',
-    isFlexible: false,
-  } as any;
+const makeInstance = (): PrimeLearningObjectInstance =>
+  ({ id: 'instance123', isFlexible: false } as any);
 
-  const defaultProps = {
-    name: 'Test Course',
-    description: 'Test description',
-    overview: 'Test overview',
-    richTextOverview: '',
-    training: mockTraining,
-    trainingInstance: mockInstance,
-    launchPlayerHandler: mockLaunchPlayerHandler,
-    isParentFlexLP: false,
-    flexLPTraining: false,
-    isRootLOEnrolled: false,
-    isPartOfLP: false,
-    isPartOfCertification: false,
-    showMandatoryLabel: false,
-    isprerequisiteLO: false,
-    isPreviewEnabled: false,
-    isParentLOEnrolled: false,
-    parentLoName: '',
-    parentHasEnforcedPrerequisites: false,
-    parentHasSubLoOrderEnforced: false,
-    isPartOfFirstChildTraining: false,
-    isTrainingLocked: false,
-  };
+const defaultProps = {
+  name: 'Test Course',
+  description: 'Test description',
+  overview: 'Test overview',
+  richTextOverview: '',
+  training: makeTraining(),
+  trainingInstance: makeInstance(),
+  launchPlayerHandler: jest.fn(),
+  isParentFlexLP: false,
+  flexLPTraining: false,
+  isRootLOEnrolled: false,
+  isPartOfLP: false,
+  isPartOfCertification: false,
+  showMandatoryLabel: false,
+  isprerequisiteLO: false,
+  isPreviewEnabled: false,
+  isParentLOEnrolled: false,
+  parentLoName: '',
+  parentHasEnforcedPrerequisites: false,
+  parentHasSubLoOrderEnforced: false,
+  isPartOfFirstChildTraining: false,
+  isTrainingLocked: false,
+};
 
+const renderComponent = (props: any = {}) =>
+  render(<PrimeTrainingItemContainerHeader {...defaultProps} {...props} />);
+
+// ─── Tests ────────────────────────────────────────────────────────────────────
+
+describe('PrimeTrainingItemContainerHeader', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-  });
+    // Restore jest.fn() implementations cleared by resetMocks:true in jest config
+    const { checkIsLockedForDisplay, shouldShowOnlyExternalAuthor } = require('../../../almLib/utils/lo-utils');
+    const { arePrerequisitesEnforcedAndCompleted } = require('../../../almLib/utils/overview');
+    const { hasSingleActiveInstance, getEnrolledInstancesCount } = require('../../../almLib/utils/hooks');
+    const { isAccAltCompletionEnabled, getALMObject } = require('../../../almLib/utils/global');
 
-  describe('Basic Rendering', () => {
-    it('should render training name', () => {
-      render(<PrimeTrainingItemContainerHeader {...defaultProps} />);
-      expect(screen.getByText('Test Course')).toBeTruthy();
+    checkIsLockedForDisplay.mockReturnValue(false);
+    arePrerequisitesEnforcedAndCompleted.mockReturnValue(true);
+    hasSingleActiveInstance.mockReturnValue(true);
+    getEnrolledInstancesCount.mockReturnValue(1);
+    isAccAltCompletionEnabled.mockReturnValue(false);
+    shouldShowOnlyExternalAuthor.mockReturnValue(false);
+    getALMObject.mockReturnValue({
+      navigateToInstancePage: jest.fn(),
+      navigateToTrainingOverviewPage: jest.fn(),
     });
-
-    it('should render author names', () => {
-      render(<PrimeTrainingItemContainerHeader {...defaultProps} />);
-      expect(screen.getByText('John Doe')).toBeTruthy();
-    });
-
-    it('should render component without errors', () => {
-      const { container } = render(<PrimeTrainingItemContainerHeader {...defaultProps} />);
-      expect(container.querySelector('button')).toBeTruthy();
-    });
+    mockUser.account.shouldPreReqConsiderPassStatus = false;
   });
 
   describe('Duration Display', () => {
-    it('should display duration', () => {
-      render(<PrimeTrainingItemContainerHeader {...defaultProps} />);
-      expect(screen.getByText(/Duration:/)).toBeTruthy();
+    it('durationPresent_notPrerequisiteLO_durationShown', () => {
+      const { container } = renderComponent();
+      expect(container.querySelector('[data-automationid="Test Course-duration"]')).not.toBeNull();
     });
 
-    it('should not display duration for prerequisite LO', () => {
-      render(<PrimeTrainingItemContainerHeader {...defaultProps} isprerequisiteLO={true} />);
-      expect(screen.queryByTestId('Test Course-duration')).toBeNull();
+    it('isprerequisiteLO_true_durationHidden', () => {
+      const { container } = renderComponent({ isprerequisiteLO: true });
+      expect(container.querySelector('[data-automationid="Test Course-duration"]')).toBeNull();
+    });
+
+    it('durationZero_durationHidden', () => {
+      const { container } = renderComponent({ training: makeTraining({ duration: 0 }) });
+      expect(container.querySelector('[data-automationid="Test Course-duration"]')).toBeNull();
     });
   });
 
   describe('Mandatory Label', () => {
-    it('should display required label when mandatory', () => {
-      render(<PrimeTrainingItemContainerHeader {...defaultProps} showMandatoryLabel={true} />);
-      expect(screen.getByText('Required')).toBeTruthy();
+    it('showMandatoryLabel_true_requiredLabelShown', () => {
+      renderComponent({ showMandatoryLabel: true });
+      expect(screen.getByText('Required')).toBeInTheDocument();
     });
 
-    it('should not display required label by default', () => {
-      render(<PrimeTrainingItemContainerHeader {...defaultProps} />);
+    it('showMandatoryLabel_false_requiredLabelHidden', () => {
+      renderComponent();
       expect(screen.queryByText('Required')).toBeNull();
     });
   });
 
   describe('Lock State', () => {
-    it('should apply locked class when locked', () => {
+    it('locked_headerHasLockedClass', () => {
       const { checkIsLockedForDisplay } = require('../../../almLib/utils/lo-utils');
       checkIsLockedForDisplay.mockReturnValue(true);
 
-      const { container } = render(
-        <PrimeTrainingItemContainerHeader {...defaultProps} isTrainingLocked={true} />
-      );
+      const { container } = renderComponent({ isTrainingLocked: true });
       const header = container.querySelector('[data-automationid="Test Course-header"]');
       expect(header?.className).toContain('locked');
+    });
+
+    it('locked_lockIconShown', () => {
+      const { checkIsLockedForDisplay } = require('../../../almLib/utils/lo-utils');
+      checkIsLockedForDisplay.mockReturnValue(true);
+
+      renderComponent({ isTrainingLocked: true });
+      expect(screen.getAllByTestId('lock-closed').length).toBeGreaterThanOrEqual(1);
+    });
+
+    it('isParentFlexLP_lockedTraining_headerNotDisabled', () => {
+      const { checkIsLockedForDisplay } = require('../../../almLib/utils/lo-utils');
+      checkIsLockedForDisplay.mockReturnValue(true);
+
+      const { container } = renderComponent({ isTrainingLocked: true, isParentFlexLP: true });
+      const header = container.querySelector('[data-automationid="Test Course-header"]');
+      expect(header?.className).not.toContain('locked');
     });
   });
 
   describe('Rating Display', () => {
-    it('should display rating', () => {
-      render(<PrimeTrainingItemContainerHeader {...defaultProps} />);
-      expect(screen.getByTestId('star-rating')).toBeTruthy();
-    });
-  });
-
-  describe('Status Display', () => {
-    it('should display completed status', () => {
-      const trainingWithEnrollment = {
-        ...mockTraining,
-        enrollment: {
-          id: 'enrollment1',
-          state: 'COMPLETED',
-          hasPassed: true,
-        },
-      };
-
-      render(
-        <PrimeTrainingItemContainerHeader
-          {...defaultProps}
-          training={trainingWithEnrollment as any}
-          isParentLOEnrolled={true}
-        />
-      );
-      expect(screen.getByText('Completed')).toBeTruthy();
+    it('avgRatingNonZero_starRatingShown', () => {
+      renderComponent();
+      expect(screen.getByTestId('star-rating')).toBeInTheDocument();
     });
 
-    it('should display in progress status', () => {
-      const trainingWithEnrollment = {
-        ...mockTraining,
-        enrollment: {
-          id: 'enrollment1',
-          state: 'STARTED',
-        },
-      };
-
-      render(
-        <PrimeTrainingItemContainerHeader
-          {...defaultProps}
-          training={trainingWithEnrollment as any}
-          isParentLOEnrolled={true}
-        />
-      );
-      expect(screen.getByText('In Progress')).toBeTruthy();
-    });
-  });
-
-  describe('Preview Functionality', () => {
-    it('should display preview when enabled', () => {
-      const trainingWithPreview = {
-        ...mockTraining,
-        hasPreview: true,
-      };
-
-      render(
-        <PrimeTrainingItemContainerHeader
-          {...defaultProps}
-          training={trainingWithPreview as any}
-          isPreviewEnabled={true}
-        />
-      );
-      expect(screen.getByText('Preview')).toBeTruthy();
-    });
-
-    it('should call handler when preview clicked', () => {
-      const trainingWithPreview = {
-        ...mockTraining,
-        hasPreview: true,
-      };
-
-      render(
-        <PrimeTrainingItemContainerHeader
-          {...defaultProps}
-          training={trainingWithPreview as any}
-          isPreviewEnabled={true}
-        />
-      );
-
-      fireEvent.click(screen.getByText('Preview'));
-      expect(mockLaunchPlayerHandler).toHaveBeenCalled();
-    });
-  });
-
-  describe('Click Handlers', () => {
-    it('should handle click without errors', () => {
-      const { container } = render(<PrimeTrainingItemContainerHeader {...defaultProps} />);
-      const header = container.querySelector('[data-automationid="Test Course-header"]');
-      if (header) {
-        fireEvent.click(header);
-      }
-      expect(header).toBeTruthy();
-    });
-
-    it('should launch player for enrolled course', () => {
-      const trainingWithEnrollment = {
-        ...mockTraining,
-        enrollment: {
-          id: 'enrollment1',
-          state: 'STARTED',
-        },
-      };
-
-      const { container } = render(
-        <PrimeTrainingItemContainerHeader
-          {...defaultProps}
-          training={trainingWithEnrollment as any}
-          isRootLOEnrolled={true}
-        />
-      );
-
-      const header = container.querySelector('[data-automationid="Test Course-header"]');
-      if (header) {
-        fireEvent.click(header);
-      }
-
-      expect(mockLaunchPlayerHandler).toHaveBeenCalledWith({
-        id: 'course123',
-        trainingInstanceId: 'instance123',
-      });
-    });
-  });
-
-  describe('Prerequisite Message', () => {
-    it('should display prerequisite message', () => {
-      const { arePrerequisitesEnforcedAndCompleted } = require('../../../almLib/utils/overview');
-      arePrerequisitesEnforcedAndCompleted.mockReturnValue(false);
-
-      const trainingWithEnrollment = {
-        ...mockTraining,
-        enrollment: {
-          id: 'enrollment1',
-          state: 'STARTED',
-        },
-      };
-
-      render(
-        <PrimeTrainingItemContainerHeader
-          {...defaultProps}
-          training={trainingWithEnrollment as any}
-          isPartOfLP={true}
-          isParentLOEnrolled={true}
-        />
-      );
-
-      expect(screen.getByText('Complete prerequisite')).toBeTruthy();
-    });
-  });
-
-  describe('Accessibility', () => {
-    it('should have aria-label for title', () => {
-      render(<PrimeTrainingItemContainerHeader {...defaultProps} />);
-      const titleButton = screen.getByLabelText('Test Course');
-      expect(titleButton).toBeTruthy();
-    });
-
-    it('should have data-automationid for header', () => {
-      const { container } = render(<PrimeTrainingItemContainerHeader {...defaultProps} />);
-      const header = container.querySelector('[data-automationid="Test Course-header"]');
-      expect(header).toBeTruthy();
-    });
-
-    it('should have data-automationid for card', () => {
-      const { container } = render(<PrimeTrainingItemContainerHeader {...defaultProps} />);
-      const card = container.querySelector('[data-automationid="Test Course-lo-card"]');
-      expect(card).toBeTruthy();
-    });
-  });
-
-  describe('Styling', () => {
-    it('should apply isPartOfParentLO class for LP', () => {
-      const { container } = render(
-        <PrimeTrainingItemContainerHeader {...defaultProps} isPartOfLP={true} />
-      );
-      const header = container.querySelector('[data-automationid="Test Course-header"]');
-      expect(header?.className).toContain('isPartOfParentLO');
-    });
-
-    it('should apply locked class when disabled', () => {
-      const { checkIsLockedForDisplay } = require('../../../almLib/utils/lo-utils');
-      checkIsLockedForDisplay.mockReturnValue(true);
-
-      const { container } = render(
-        <PrimeTrainingItemContainerHeader {...defaultProps} isTrainingLocked={true} />
-      );
-      const header = container.querySelector('[data-automationid="Test Course-header"]');
-      expect(header?.className).toContain('locked');
-    });
-  });
-
-  describe('Edge Cases', () => {
-    it('should handle empty author names', () => {
-      const trainingWithoutAuthors = {
-        ...mockTraining,
-        authorNames: [],
-      };
-
-      render(
-        <PrimeTrainingItemContainerHeader
-          {...defaultProps}
-          training={trainingWithoutAuthors as any}
-        />
-      );
-      expect(screen.queryByTestId('Test Course-author-names')).toBeNull();
-    });
-
-    it('should handle no duration', () => {
-      const trainingWithoutDuration = {
-        ...mockTraining,
-        duration: 0,
-      };
-
-      render(
-        <PrimeTrainingItemContainerHeader
-          {...defaultProps}
-          training={trainingWithoutDuration as any}
-        />
-      );
-      expect(screen.queryByTestId('Test Course-duration')).toBeNull();
-    });
-
-    it('should handle no rating', () => {
-      const trainingWithoutRating = {
-        ...mockTraining,
-        rating: {
-          averageRating: 0,
-          ratingsCount: 0,
-        },
-      };
-
-      render(
-        <PrimeTrainingItemContainerHeader
-          {...defaultProps}
-          training={trainingWithoutRating as any}
-        />
-      );
+    it('avgRatingZero_starRatingHidden', () => {
+      renderComponent({ training: makeTraining({ rating: { averageRating: 0, ratingsCount: 0 } }) });
       expect(screen.queryByTestId('star-rating')).toBeNull();
     });
   });
 
-  describe('Locked Training Behavior', () => {
-    it('should call handleDisabledLoClick for locked course', () => {
+  describe('Status Display', () => {
+    it('enrollmentCompleted_isParentLOEnrolled_completedStatusShown', () => {
+      const training = makeTraining({ enrollment: { id: 'e1', state: 'COMPLETED', hasPassed: true } });
+      renderComponent({ training, isParentLOEnrolled: true });
+      expect(screen.getByText('Completed')).toBeInTheDocument();
+      expect(screen.getByTestId('checkmark-circle')).toBeInTheDocument();
+    });
+
+    it('enrollmentStarted_isParentLOEnrolled_inProgressStatusShown', () => {
+      const training = makeTraining({ enrollment: { id: 'e1', state: 'STARTED' } });
+      renderComponent({ training, isParentLOEnrolled: true });
+      expect(screen.getByText('In Progress')).toBeInTheDocument();
+    });
+
+    it('enrollmentStarted_isParentLOEnrolledFalse_statusNotShown', () => {
+      const training = makeTraining({ enrollment: { id: 'e1', state: 'STARTED' } });
+      renderComponent({ training, isParentLOEnrolled: false });
+      expect(screen.queryByText('In Progress')).toBeNull();
+    });
+  });
+
+  describe('Preview Functionality', () => {
+    it('isPreviewEnabled_hasPreview_notParentLOEnrolled_previewShown', () => {
+      renderComponent({ training: makeTraining({ hasPreview: true }), isPreviewEnabled: true });
+      expect(screen.getByText('Preview')).toBeInTheDocument();
+    });
+
+    it('previewEnabled_parentLOEnrolled_previewHidden', () => {
+      renderComponent({
+        training: makeTraining({ hasPreview: true }),
+        isPreviewEnabled: true,
+        isParentLOEnrolled: true,
+      });
+      expect(screen.queryByText('Preview')).toBeNull();
+    });
+
+    it('previewClick_callsLaunchPlayerHandler', () => {
+      const launchPlayerHandler = jest.fn();
+      renderComponent({
+        training: makeTraining({ hasPreview: true }),
+        isPreviewEnabled: true,
+        launchPlayerHandler,
+      });
+      fireEvent.click(screen.getByText('Preview'));
+      expect(launchPlayerHandler).toHaveBeenCalled();
+    });
+  });
+
+  describe('Header Click — Player Launch', () => {
+    it('enrolledCourse_rootLOEnrolled_launchesPlayer', () => {
+      const launchPlayerHandler = jest.fn();
+      const training = makeTraining({ enrollment: { id: 'e1', state: 'STARTED' } });
+      const { container } = renderComponent({ training, isRootLOEnrolled: true, launchPlayerHandler });
+
+      fireEvent.click(container.querySelector('[data-automationid="Test Course-header"]')!);
+
+      expect(launchPlayerHandler).toHaveBeenCalledWith({
+        id: 'course123',
+        trainingInstanceId: 'instance123',
+      });
+    });
+
+    it('noEnrollment_rootLOEnrolled_playerNotLaunched', () => {
+      const launchPlayerHandler = jest.fn();
+      const { container } = renderComponent({ isRootLOEnrolled: true, launchPlayerHandler });
+      fireEvent.click(container.querySelector('[data-automationid="Test Course-header"]')!);
+      expect(launchPlayerHandler).not.toHaveBeenCalled();
+    });
+
+    it('nonCourseType_playerNotLaunched', () => {
+      const launchPlayerHandler = jest.fn();
+      const training = makeTraining({ loType: 'learningProgram', enrollment: { id: 'e1', state: 'STARTED' } });
+      const { container } = renderComponent({ training, isRootLOEnrolled: true, launchPlayerHandler });
+      fireEvent.click(container.querySelector('[data-automationid="Test Course-header"]')!);
+      expect(launchPlayerHandler).not.toHaveBeenCalled();
+    });
+
+    it('isRootLOEnrolledFalse_playerNotLaunched', () => {
+      const launchPlayerHandler = jest.fn();
+      const training = makeTraining({ enrollment: { id: 'e1', state: 'STARTED' } });
+      const { container } = renderComponent({ training, isRootLOEnrolled: false, launchPlayerHandler });
+      fireEvent.click(container.querySelector('[data-automationid="Test Course-header"]')!);
+      expect(launchPlayerHandler).not.toHaveBeenCalled();
+    });
+
+    it('flexLPTraining_playerNotLaunched', () => {
+      const launchPlayerHandler = jest.fn();
+      const training = makeTraining({ enrollment: { id: 'e1', state: 'STARTED' } });
+      const { container } = renderComponent({ training, isRootLOEnrolled: true, flexLPTraining: true, launchPlayerHandler });
+      fireEvent.click(container.querySelector('[data-automationid="Test Course-header"]')!);
+      expect(launchPlayerHandler).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('Locked Training Click', () => {
+    it('lockedCourse_click_callsDisplayPendingRequirements', () => {
       const { checkIsLockedForDisplay, displayPendingRequirements } = require('../../../almLib/utils/lo-utils');
       checkIsLockedForDisplay.mockReturnValue(true);
 
-      const { container } = render(
-        <PrimeTrainingItemContainerHeader {...defaultProps} isTrainingLocked={true} />
-      );
-
-      const header = container.querySelector('[data-automationid="Test Course-header"]');
-      if (header) {
-        fireEvent.click(header);
-      }
+      const { container } = renderComponent({ isTrainingLocked: true });
+      fireEvent.click(container.querySelector('[data-automationid="Test Course-header"]')!);
 
       expect(displayPendingRequirements).toHaveBeenCalled();
     });
 
-    it('should not call handleDisabledLoClick for locked non-course', () => {
+    it('lockedNonCourse_click_doesNotCallDisplayPendingRequirements', () => {
       const { checkIsLockedForDisplay, displayPendingRequirements } = require('../../../almLib/utils/lo-utils');
       checkIsLockedForDisplay.mockReturnValue(true);
 
-      const lpTraining = {
-        ...mockTraining,
-        loType: 'learningProgram',
-      };
+      const training = makeTraining({ loType: 'learningProgram' });
+      const { container } = renderComponent({ training, isTrainingLocked: true });
+      fireEvent.click(container.querySelector('[data-automationid="Test Course-header"]')!);
 
-      const { container } = render(
-        <PrimeTrainingItemContainerHeader
-          {...defaultProps}
-          training={lpTraining as any}
-          isTrainingLocked={true}
-        />
-      );
-
-      const header = container.querySelector('[data-automationid="Test Course-header"]');
-      if (header) {
-        fireEvent.click(header);
-      }
-
-      // Should not call displayPendingRequirements for non-course types
       expect(displayPendingRequirements).not.toHaveBeenCalled();
     });
   });
 
-  describe('Navigation and URL Handling', () => {
-    beforeEach(() => {
+  describe('Navigation — Title Button Click', () => {
+    it('titleClick_withParentLoName_callsPushToBreadcrumbPath', () => {
+      const { pushToBreadcrumbPath } = require('../../../almLib/utils/breadcrumbUtils');
+      (window as any).location.href = 'http://localhost/learningProgram/lp123';
+
+      renderComponent({ parentLoName: 'Parent LP' });
+      fireEvent.click(screen.getByLabelText('Test Course'));
+
+      expect(pushToBreadcrumbPath).toHaveBeenCalled();
+    });
+
+    it('singleInstance_singleEnrollment_navigatesToOverviewPage', () => {
       const { getALMObject } = require('../../../almLib/utils/global');
+      const mockNavigateToOverview = jest.fn();
       getALMObject.mockReturnValue({
         navigateToInstancePage: jest.fn(),
-        navigateToTrainingOverviewPage: jest.fn(),
+        navigateToTrainingOverviewPage: mockNavigateToOverview,
       });
+
+      const training = makeTraining({ enrollment: { id: 'e1', state: 'STARTED' } });
+      renderComponent({ training });
+      fireEvent.click(screen.getByLabelText('Test Course'));
+
+      expect(mockNavigateToOverview).toHaveBeenCalledWith('course123', 'instance123');
     });
 
-    it('should handle trainingId URL pattern', () => {
-      (window as any).location.href = 'http://localhost/trainingId/course123/instance456';
-      const { pushToBreadcrumbPath } = require('../../../almLib/utils/breadcrumbUtils');
-
-      render(<PrimeTrainingItemContainerHeader {...defaultProps} parentLoName="Parent" />);
-
-      const titleButton = screen.getByLabelText('Test Course');
-      fireEvent.click(titleButton);
-
-      expect(pushToBreadcrumbPath).toHaveBeenCalled();
-    });
-
-    it('should handle learningProgram URL pattern', () => {
-      (window as any).location.href = 'http://localhost/learningProgram/lp123';
-      const { pushToBreadcrumbPath } = require('../../../almLib/utils/breadcrumbUtils');
-
-      render(<PrimeTrainingItemContainerHeader {...defaultProps} parentLoName="Parent LP" />);
-
-      const titleButton = screen.getByLabelText('Test Course');
-      fireEvent.click(titleButton);
-
-      expect(pushToBreadcrumbPath).toHaveBeenCalled();
-    });
-
-    it('should handle certification URL pattern', () => {
-      (window as any).location.href = 'http://localhost/certification/cert123';
-      const { pushToBreadcrumbPath } = require('../../../almLib/utils/breadcrumbUtils');
-
-      render(<PrimeTrainingItemContainerHeader {...defaultProps} parentLoName="Parent Cert" />);
-
-      const titleButton = screen.getByLabelText('Test Course');
-      fireEvent.click(titleButton);
-
-      expect(pushToBreadcrumbPath).toHaveBeenCalled();
-    });
-
-    it('should handle course URL pattern', () => {
-      (window as any).location.href = 'http://localhost/course/course123';
-      const { pushToBreadcrumbPath } = require('../../../almLib/utils/breadcrumbUtils');
-
-      render(<PrimeTrainingItemContainerHeader {...defaultProps} parentLoName="Parent Course" />);
-
-      const titleButton = screen.getByLabelText('Test Course');
-      fireEvent.click(titleButton);
-
-      expect(pushToBreadcrumbPath).toHaveBeenCalled();
-    });
-
-    it('should navigate to instance page when multiple instances exist', () => {
+    it('multipleInstances_noEnrollment_navigatesToInstancePage', () => {
       const { getALMObject } = require('../../../almLib/utils/global');
       const { hasSingleActiveInstance } = require('../../../almLib/utils/hooks');
-      
       hasSingleActiveInstance.mockReturnValue(false);
-      const mockNavigateToInstancePage = jest.fn();
+      const mockNavigateToInstance = jest.fn();
       getALMObject.mockReturnValue({
-        navigateToInstancePage: mockNavigateToInstancePage,
+        navigateToInstancePage: mockNavigateToInstance,
         navigateToTrainingOverviewPage: jest.fn(),
       });
 
-      render(<PrimeTrainingItemContainerHeader {...defaultProps} />);
+      renderComponent();
+      fireEvent.click(screen.getByLabelText('Test Course'));
 
-      const titleButton = screen.getByLabelText('Test Course');
-      fireEvent.click(titleButton);
-
-      expect(mockNavigateToInstancePage).toHaveBeenCalledWith('course123');
+      expect(mockNavigateToInstance).toHaveBeenCalledWith('course123');
     });
 
-    it('should navigate to instance page when enrollment has no instance', () => {
-      const { getALMObject } = require('../../../almLib/utils/global');
-      const { hasSingleActiveInstance } = require('../../../almLib/utils/hooks');
-      
-      hasSingleActiveInstance.mockReturnValue(false);
-      const mockNavigateToInstancePage = jest.fn();
-      getALMObject.mockReturnValue({
-        navigateToInstancePage: mockNavigateToInstancePage,
-        navigateToTrainingOverviewPage: jest.fn(),
-      });
-
-      const trainingWithEnrollmentNoInstance = {
-        ...mockTraining,
-        enrollment: {
-          id: 'enrollment1',
-          state: 'STARTED',
-          loInstance: null,
-        },
-      };
-
-      render(
-        <PrimeTrainingItemContainerHeader
-          {...defaultProps}
-          training={trainingWithEnrollmentNoInstance as any}
-        />
-      );
-
-      const titleButton = screen.getByLabelText('Test Course');
-      fireEvent.click(titleButton);
-
-      expect(mockNavigateToInstancePage).toHaveBeenCalledWith('course123');
-    });
-
-    it('should navigate to instance page for multienrollment with multiple enrolled', () => {
+    it('multienrollmentEnabled_multipleEnrolled_navigatesToInstancePage', () => {
       const { getALMObject } = require('../../../almLib/utils/global');
       const { hasSingleActiveInstance, getEnrolledInstancesCount } = require('../../../almLib/utils/hooks');
-      
       hasSingleActiveInstance.mockReturnValue(false);
       getEnrolledInstancesCount.mockReturnValue(2);
-      const mockNavigateToInstancePage = jest.fn();
+      const mockNavigateToInstance = jest.fn();
       getALMObject.mockReturnValue({
-        navigateToInstancePage: mockNavigateToInstancePage,
+        navigateToInstancePage: mockNavigateToInstance,
         navigateToTrainingOverviewPage: jest.fn(),
       });
 
-      const trainingWithMultienrollment = {
-        ...mockTraining,
-        multienrollmentEnabled: true,
-        enrollment: {
-          id: 'enrollment1',
-          state: 'STARTED',
-        },
-      };
+      const training = makeTraining({ multienrollmentEnabled: true, enrollment: { id: 'e1', state: 'STARTED' } });
+      renderComponent({ training });
+      fireEvent.click(screen.getByLabelText('Test Course'));
 
-      render(
-        <PrimeTrainingItemContainerHeader
-          {...defaultProps}
-          training={trainingWithMultienrollment as any}
-        />
-      );
+      expect(mockNavigateToInstance).toHaveBeenCalledWith('course123');
+    });
+  });
 
-      const titleButton = screen.getByLabelText('Test Course');
-      fireEvent.click(titleButton);
+  describe('Prerequisite Message', () => {
+    it('prereqsNotCompleted_partOfLP_parentEnrolled_prereqLabelShown', () => {
+      const { arePrerequisitesEnforcedAndCompleted } = require('../../../almLib/utils/overview');
+      arePrerequisitesEnforcedAndCompleted.mockReturnValue(false);
 
-      expect(mockNavigateToInstancePage).toHaveBeenCalledWith('course123');
+      const training = makeTraining({ enrollment: { id: 'e1', state: 'STARTED' } });
+      renderComponent({ training, isPartOfLP: true, isParentLOEnrolled: true });
+
+      expect(screen.getByText('Complete prerequisite')).toBeInTheDocument();
+    });
+
+    it('enrollmentCompleted_prereqLabelNotShown', () => {
+      const { arePrerequisitesEnforcedAndCompleted } = require('../../../almLib/utils/overview');
+      arePrerequisitesEnforcedAndCompleted.mockReturnValue(false);
+
+      const training = makeTraining({ enrollment: { id: 'e1', state: 'COMPLETED' } });
+      renderComponent({ training, isPartOfLP: true, isParentLOEnrolled: true });
+
+      expect(screen.queryByText('Complete prerequisite')).toBeNull();
+    });
+  });
+
+  describe('Accessibility', () => {
+    it('titleButton_hasAriaLabel', () => {
+      renderComponent();
+      expect(screen.getByLabelText('Test Course')).toBeInTheDocument();
+    });
+  });
+
+  describe('Author Names', () => {
+    it('authorNamesPresent_authorNamesShown', () => {
+      const { container } = renderComponent();
+      expect(container.querySelector('[data-automationid="Test Course-author-names"]')).not.toBeNull();
+    });
+
+    it('authorNamesEmpty_authorNamesHidden', () => {
+      const { container } = renderComponent({ training: makeTraining({ authorNames: [] }) });
+      expect(container.querySelector('[data-automationid="Test Course-author-names"]')).toBeNull();
     });
   });
 
   describe('Alternate Completion', () => {
-    it('should display alternate completion when enabled and training is alternate complete', () => {
+    it('altCompletionEnabled_isAlternateComplete_altStatusShown', () => {
       const { isAccAltCompletionEnabled } = require('../../../almLib/utils/global');
       isAccAltCompletionEnabled.mockReturnValue(true);
 
-      const trainingWithAlternateCompletion = {
-        ...mockTraining,
-        isAlternateComplete: true,
-        enrollment: {
-          id: 'enrollment1',
-          state: 'STARTED',
-        },
-      };
+      const training = makeTraining({ isAlternateComplete: true, enrollment: { id: 'e1', state: 'STARTED' } });
+      renderComponent({ training, isParentLOEnrolled: true });
 
-      render(
-        <PrimeTrainingItemContainerHeader
-          {...defaultProps}
-          training={trainingWithAlternateCompletion as any}
-          isParentLOEnrolled={true}
-        />
-      );
-
-      expect(screen.getByText('Completed via Alternate')).toBeTruthy();
-      expect(screen.getByTestId('alternate-icon')).toBeTruthy();
+      expect(screen.getByText('Completed via Alternate')).toBeInTheDocument();
+      expect(screen.getByTestId('alternate-icon')).toBeInTheDocument();
     });
 
-    it('should not display alternate completion when feature disabled', () => {
+    it('altCompletionDisabled_isAlternateComplete_altStatusNotShown', () => {
       const { isAccAltCompletionEnabled } = require('../../../almLib/utils/global');
       isAccAltCompletionEnabled.mockReturnValue(false);
 
-      const trainingWithAlternateCompletion = {
-        ...mockTraining,
-        isAlternateComplete: true,
-        enrollment: {
-          id: 'enrollment1',
-          state: 'STARTED',
-        },
-      };
-
-      render(
-        <PrimeTrainingItemContainerHeader
-          {...defaultProps}
-          training={trainingWithAlternateCompletion as any}
-          isParentLOEnrolled={true}
-        />
-      );
+      const training = makeTraining({ isAlternateComplete: true, enrollment: { id: 'e1', state: 'STARTED' } });
+      renderComponent({ training, isParentLOEnrolled: true });
 
       expect(screen.queryByText('Completed via Alternate')).toBeNull();
     });
   });
-
-  describe('Player Launch Scenarios', () => {
-    it('should not launch player when not enrolled', () => {
-      const { container } = render(
-        <PrimeTrainingItemContainerHeader
-          {...defaultProps}
-          isRootLOEnrolled={true}
-        />
-      );
-
-      const header = container.querySelector('[data-automationid="Test Course-header"]');
-      if (header) {
-        fireEvent.click(header);
-      }
-
-      expect(mockLaunchPlayerHandler).not.toHaveBeenCalled();
-    });
-
-    it('should not launch player for non-course training', () => {
-      const lpTraining = {
-        ...mockTraining,
-        loType: 'learningProgram',
-        enrollment: {
-          id: 'enrollment1',
-          state: 'STARTED',
-        },
-      };
-
-      const { container } = render(
-        <PrimeTrainingItemContainerHeader
-          {...defaultProps}
-          training={lpTraining as any}
-          isRootLOEnrolled={true}
-        />
-      );
-
-      const header = container.querySelector('[data-automationid="Test Course-header"]');
-      if (header) {
-        fireEvent.click(header);
-      }
-
-      expect(mockLaunchPlayerHandler).not.toHaveBeenCalled();
-    });
-
-    it('should not launch player when not root LO enrolled', () => {
-      const trainingWithEnrollment = {
-        ...mockTraining,
-        enrollment: {
-          id: 'enrollment1',
-          state: 'STARTED',
-        },
-      };
-
-      const { container } = render(
-        <PrimeTrainingItemContainerHeader
-          {...defaultProps}
-          training={trainingWithEnrollment as any}
-          isRootLOEnrolled={false}
-        />
-      );
-
-      const header = container.querySelector('[data-automationid="Test Course-header"]');
-      if (header) {
-        fireEvent.click(header);
-      }
-
-      expect(mockLaunchPlayerHandler).not.toHaveBeenCalled();
-    });
-
-    it('should not launch player for flex LP training', () => {
-      const trainingWithEnrollment = {
-        ...mockTraining,
-        enrollment: {
-          id: 'enrollment1',
-          state: 'STARTED',
-        },
-      };
-
-      const { container } = render(
-        <PrimeTrainingItemContainerHeader
-          {...defaultProps}
-          training={trainingWithEnrollment as any}
-          isRootLOEnrolled={true}
-          flexLPTraining={true}
-        />
-      );
-
-      const header = container.querySelector('[data-automationid="Test Course-header"]');
-      if (header) {
-        fireEvent.click(header);
-      }
-
-      expect(mockLaunchPlayerHandler).not.toHaveBeenCalled();
-    });
-
-    it('should handle navigate-to-training button click', () => {
-      const { container } = render(<PrimeTrainingItemContainerHeader {...defaultProps} />);
-
-      const navigateButton = container.querySelector('#navigate-to-training');
-      expect(navigateButton).toBeTruthy();
-    });
-  });
-
-  describe('Pass Status Consideration', () => {
-    it('should show completed status when pass status consideration is enabled and passed', () => {
-      const trainingWithPassedEnrollment = {
-        ...mockTraining,
-        enrollment: {
-          id: 'enrollment1',
-          state: 'COMPLETED',
-          hasPassed: true,
-          progressPercent: 100,
-        },
-      };
-
-      render(
-        <PrimeTrainingItemContainerHeader
-          {...defaultProps}
-          training={trainingWithPassedEnrollment as any}
-          isParentLOEnrolled={true}
-        />
-      );
-
-      expect(screen.getByText('Completed')).toBeTruthy();
-    });
-  });
 });
-

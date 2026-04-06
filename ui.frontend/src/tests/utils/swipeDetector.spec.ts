@@ -441,29 +441,34 @@ describe('swipeDetector - swipeEvents', () => {
 
   it('should only call callback if func is a function', () => {
     const notAFunction = 'not a function' as any;
-    
-    // This should not throw an error
-    expect(() => {
-      swipeEvents(mockElement, [], notAFunction);
 
-      mockElement.dispatchEvent(
-        new TouchEvent('touchstart', {
-          touches: [{ screenX: 100, screenY: 100 } as Touch],
-        })
-      );
+    // Register a real function first to confirm it would fire for a valid swipe
+    const validCallback = jest.fn();
+    swipeEvents(mockElement, [], validCallback);
 
-      mockElement.dispatchEvent(
-        new TouchEvent('touchmove', {
-          touches: [{ screenX: 250, screenY: 100 } as Touch],
-        })
-      );
+    // Then register the non-function — this should NOT replace or break the listener
+    swipeEvents(mockElement, [], notAFunction);
 
-      mockElement.dispatchEvent(
-        new TouchEvent('touchend', {
-          target: mockElement,
-        })
-      );
-    }).not.toThrow();
+    mockElement.dispatchEvent(
+      new TouchEvent('touchstart', {
+        touches: [{ screenX: 100, screenY: 100 } as Touch],
+      })
+    );
+
+    mockElement.dispatchEvent(
+      new TouchEvent('touchmove', {
+        touches: [{ screenX: 250, screenY: 100 } as Touch],
+      })
+    );
+
+    mockElement.dispatchEvent(
+      new TouchEvent('touchend', {
+        target: mockElement,
+      })
+    );
+
+    // The non-function guard prevents a TypeError; validCallback still fires from its own listener
+    expect(validCallback).toHaveBeenCalledWith('right');
   });
 });
 

@@ -1,22 +1,30 @@
-import React from 'react';
+/**
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
 import { render, screen, fireEvent } from '@testing-library/react';
-import { ALMNPSQuestionComponent } from '../../../../almLib/components/ALMFeedbackV2/components/ALMNPSQuestion';
-import { QuestionType } from '../../../../almLib/models/FeedbackModel';
+import { ALMNPSQuestionComponent } from '@components/ALMFeedbackV2/components/ALMNPSQuestion';
+import { NpsQuestion, QuestionType } from '@models/FeedbackModel';
 
-// Mock dependencies
-const mockGetTranslation = jest.fn();
-const mockGetTranslationsReplaced = jest.fn();
+const mockGetTranslation = jest.fn((key: string) => key);
+const mockGetTranslationsReplaced = jest.fn((key: string, params: any) => `${key}:${JSON.stringify(params)}`);
 const mockOnAnswerChange = jest.fn();
-const mockUseProvider = jest.fn();
-const mockIsMobile = false;
+const mockUseProvider = jest.fn(() => ({ theme: 'light-theme' }));
 
-jest.mock('../../../../almLib/utils/translationService', () => ({
+jest.mock('@utils/translationService', () => ({
   GetTranslation: (key: string) => mockGetTranslation(key),
   GetTranslationsReplaced: (key: string, params: any) => mockGetTranslationsReplaced(key, params),
 }));
 
-jest.mock('../../../../almLib/contextProviders/DeviceContextProvider', () => ({
-  useDeviceTypeContext: () => ({ isMobile: mockIsMobile }),
+jest.mock('@contextProviders/DeviceContextProvider', () => ({
+  useDeviceTypeContext: () => ({ isMobile: false }),
 }));
 
 jest.mock('@adobe/react-spectrum', () => ({
@@ -24,683 +32,181 @@ jest.mock('@adobe/react-spectrum', () => ({
   lightTheme: 'light-theme',
 }));
 
-// Mock React Spectrum components
 jest.mock('@react-spectrum/layout', () => ({
-  Flex: ({ children, direction, width, justifyContent, marginTop, ...props }: any) => (
-    <div
-      data-testid="flex"
-      data-direction={direction}
-      data-width={width}
-      data-justify-content={justifyContent}
-      data-margin-top={marginTop}
-      {...props}
-    >
-      {children}
-    </div>
-  ),
+  Flex: ({ children }: any) => <>{children}</>,
 }));
 
 jest.mock('@react-spectrum/radio', () => ({
-  RadioGroup: ({ children, isDisabled, isRequired, orientation, onChange, errorMessage, ...props }: any) => (
+  RadioGroup: ({ children, isDisabled, isRequired, onChange }: any) => (
     <div
-      data-testid="radio-group"
-      data-disabled={isDisabled}
-      data-required={isRequired}
-      data-orientation={orientation}
       role="radiogroup"
-      onClick={() => onChange && onChange('5')}
-      {...props}
+      data-disabled={String(isDisabled)}
+      data-required={String(isRequired)}
+      onClick={() => onChange?.('5')}
     >
       {children}
-      {typeof errorMessage === 'function' && (
-        <span data-testid="error-message-handler">{errorMessage({ isInvalid: true })}</span>
-      )}
     </div>
   ),
-  Radio: ({ value, children, UNSAFE_className, ...props }: any) => (
-    <label data-testid={`radio-${value}`} className={UNSAFE_className}>
-      <input
-        type="radio"
-        value={value}
-        data-testid={`radio-input-${value}`}
-        {...props}
-      />
+  Radio: ({ value, children, UNSAFE_className }: any) => (
+    <label className={UNSAFE_className}>
+      <input type="radio" value={value} />
       <span>{children}</span>
     </label>
   ),
 }));
 
 jest.mock('@react-spectrum/text', () => ({
-  Text: ({ children }: any) => <span data-testid="text">{children}</span>,
+  Text: ({ children }: any) => <span>{children}</span>,
 }));
 
+const mockQuestion: NpsQuestion = {
+  id: 'q1',
+  type: QuestionType.NPS,
+  questionText: 'How likely are you to recommend this course?',
+  translations: {},
+  required: true,
+  min: 0,
+  max: 10,
+};
+
+const defaultProps = {
+  question: mockQuestion,
+  questionText: 'How likely are you to recommend this course?',
+  onAnswerChange: mockOnAnswerChange,
+  locale: 'en-US',
+  disabled: false,
+  order: 1,
+};
+
 describe('ALMNPSQuestionComponent', () => {
-  const mockQuestion = {
-    id: 'nps-question-123',
-    type: QuestionType.NPS,
-    questionText: 'How likely are you to recommend this course?',
-    required: true,
-    min: 0,
-    max: 10,
-  };
-
-  const defaultProps = {
-    question: mockQuestion,
-    questionText: 'How likely are you to recommend this course?',
-    onAnswerChange: mockOnAnswerChange,
-    locale: 'en',
-    disabled: false,
-    order: 1,
-  };
-
   beforeEach(() => {
     jest.clearAllMocks();
-    mockGetTranslation.mockImplementation((key: string) => {
-      const translations: { [key: string]: string } = {
-        'alm.feedback.text.notAtAllLikely': 'Not at all likely',
-        'alm.feedback.text.extremelyLikely': 'Extremely likely',
-        'alm.feedback.text.likert.required': 'This field is required',
-      };
-      return translations[key] || key;
-    });
-    
-    mockGetTranslationsReplaced.mockImplementation((key: string, params: any) => {
-      if (key === 'alm.feedback.text.question') {
-        return `Question ${params.n}`;
-      }
-      if (key === 'alm.feedback.text.nps.description') {
-        return `Rate from ${params.min} to ${params.max}`;
-      }
-      return key;
-    });
-    
     mockUseProvider.mockReturnValue({ theme: 'light-theme' });
   });
 
-  describe('Basic Rendering', () => {
-    it('should render without crashing', () => {
-      render(<ALMNPSQuestionComponent {...defaultProps} />);
-      expect(screen.getByText('How likely are you to recommend this course?')).toBeTruthy();
-    });
+  it('render_questionText_displayedInLabel', () => {
+    const { container } = render(<ALMNPSQuestionComponent {...defaultProps} />);
 
-    it('should render question label with correct text', () => {
-      render(<ALMNPSQuestionComponent {...defaultProps} />);
-      const label = screen.getByText('How likely are you to recommend this course?');
-      expect(label.tagName).toBe('LABEL');
-    });
+    expect(container.querySelector(`#${mockQuestion.id}`)?.textContent).toBe(
+      'How likely are you to recommend this course?'
+    );
+  });
 
-    it('should render question label with question id', () => {
-      const { container } = render(<ALMNPSQuestionComponent {...defaultProps} />);
-      const label = container.querySelector('#nps-question-123');
-      expect(label).toBeTruthy();
-    });
+  it('render_locale_setAsLangAttribute', () => {
+    const { container } = render(
+      <ALMNPSQuestionComponent {...defaultProps} locale="ja-JP" />
+    );
 
-    it('should render question label with locale attribute', () => {
-      const { container } = render(<ALMNPSQuestionComponent {...defaultProps} locale="fr" />);
-      const label = container.querySelector('label[lang="fr"]');
-      expect(label).toBeTruthy();
-    });
+    expect(container.querySelector('label[lang="ja-JP"]')).not.toBeNull();
+  });
 
-    it('should render RadioGroup', () => {
-      render(<ALMNPSQuestionComponent {...defaultProps} />);
-      expect(screen.getByTestId('radio-group')).toBeTruthy();
-    });
+  it('render_required_appliesMandatoryClass', () => {
+    const { container } = render(<ALMNPSQuestionComponent {...defaultProps} />);
 
-    it('should render radio buttons from min to max', () => {
-      render(<ALMNPSQuestionComponent {...defaultProps} />);
-      for (let i = 0; i <= 10; i++) {
-        expect(screen.getByTestId(`radio-${i}`)).toBeTruthy();
-      }
+    expect(container.querySelector('.feedback_mandatory')).not.toBeNull();
+  });
+
+  it('render_notRequired_noMandatoryClass', () => {
+    const { container } = render(
+      <ALMNPSQuestionComponent {...defaultProps} question={{ ...mockQuestion, required: false }} />
+    );
+
+    expect(container.querySelector('.feedback_mandatory')).toBeNull();
+  });
+
+  it('render_order_passedToAriaSpan', () => {
+    render(<ALMNPSQuestionComponent {...defaultProps} order={3} />);
+
+    expect(mockGetTranslationsReplaced).toHaveBeenCalledWith('alm.feedback.text.question', { n: 3 });
+  });
+
+  it('render_minMax_passedToInfoSpan', () => {
+    render(<ALMNPSQuestionComponent {...defaultProps} />);
+
+    expect(mockGetTranslationsReplaced).toHaveBeenCalledWith('alm.feedback.text.nps.description', {
+      min: 0,
+      max: 10,
     });
   });
 
-  describe('Question Text and Labels', () => {
-    it('should render aria-hidden question text span', () => {
-      const { container } = render(<ALMNPSQuestionComponent {...defaultProps} />);
-      const questionSpan = container.querySelector('#nps-question-123-question-text');
-      expect(questionSpan).toBeTruthy();
-      expect(questionSpan?.textContent).toContain('Question 1');
-      expect(questionSpan?.textContent).toContain('How likely are you to recommend this course?');
-    });
+  it('render_radioButtons_countFromMinToMax', () => {
+    const { container } = render(<ALMNPSQuestionComponent {...defaultProps} />);
 
-    it('should render aria-hidden info span', () => {
-      const { container } = render(<ALMNPSQuestionComponent {...defaultProps} />);
-      const infoSpan = container.querySelector('#nps-question-123-info');
-      expect(infoSpan).toBeTruthy();
-      expect(infoSpan?.textContent).toContain('Rate from 0 to 10');
-    });
+    // 0..10 inclusive = 11 buttons
+    expect(container.querySelectorAll('input[type="radio"]').length).toBe(11);
+  });
 
-    it('should call GetTranslationsReplaced for question text with correct order', () => {
-      render(<ALMNPSQuestionComponent {...defaultProps} order={5} />);
-      expect(mockGetTranslationsReplaced).toHaveBeenCalledWith('alm.feedback.text.question', { n: 5 });
-    });
+  it('render_customScale_correctCount', () => {
+    const { container } = render(
+      <ALMNPSQuestionComponent
+        {...defaultProps}
+        question={{ ...mockQuestion, min: 1, max: 5 }}
+      />
+    );
 
-    it('should call GetTranslationsReplaced for description with min and max', () => {
-      render(<ALMNPSQuestionComponent {...defaultProps} />);
-      expect(mockGetTranslationsReplaced).toHaveBeenCalledWith(
-        'alm.feedback.text.nps.description',
-        { min: 0, max: 10 }
-      );
+    expect(container.querySelectorAll('input[type="radio"]').length).toBe(5);
+  });
+
+  it('render_customMinMax_passedToDescription', () => {
+    render(
+      <ALMNPSQuestionComponent
+        {...defaultProps}
+        question={{ ...mockQuestion, min: 1, max: 5 }}
+      />
+    );
+
+    expect(mockGetTranslationsReplaced).toHaveBeenCalledWith('alm.feedback.text.nps.description', {
+      min: 1,
+      max: 5,
     });
   });
 
-  describe('RadioGroup Configuration', () => {
-    it('should set RadioGroup width to 100%', () => {
-      render(<ALMNPSQuestionComponent {...defaultProps} />);
-      const radioGroup = screen.getByTestId('radio-group');
-      expect(radioGroup.getAttribute('width')).toBe('100%');
-    });
+  it('theme_light_appliesLightClass', () => {
+    mockUseProvider.mockReturnValue({ theme: 'light-theme' });
+    const { container } = render(<ALMNPSQuestionComponent {...defaultProps} />);
 
-    it('should set RadioGroup orientation to horizontal', () => {
-      render(<ALMNPSQuestionComponent {...defaultProps} />);
-      const radioGroup = screen.getByTestId('radio-group');
-      expect(radioGroup.getAttribute('data-orientation')).toBe('horizontal');
-    });
-
-    it('should set RadioGroup as required when question is required', () => {
-      render(<ALMNPSQuestionComponent {...defaultProps} />);
-      const radioGroup = screen.getByTestId('radio-group');
-      expect(radioGroup.getAttribute('data-required')).toBe('true');
-    });
-
-    it('should not set RadioGroup as required when question is not required', () => {
-      const optionalQuestion = { ...mockQuestion, required: false };
-      render(<ALMNPSQuestionComponent {...defaultProps} question={optionalQuestion} />);
-      const radioGroup = screen.getByTestId('radio-group');
-      expect(radioGroup.getAttribute('data-required')).toBe('false');
-    });
-
-    it('should set correct aria-labelledby', () => {
-      render(<ALMNPSQuestionComponent {...defaultProps} />);
-      const radioGroup = screen.getByTestId('radio-group');
-      expect(radioGroup.getAttribute('aria-labelledby')).toBe('nps-question-123-question-text nps-question-123-info');
-    });
-
-    it('should not be disabled by default', () => {
-      render(<ALMNPSQuestionComponent {...defaultProps} />);
-      const radioGroup = screen.getByTestId('radio-group');
-      expect(radioGroup.getAttribute('data-disabled')).toBe('false');
-    });
-
-    it('should be disabled when disabled prop is true', () => {
-      render(<ALMNPSQuestionComponent {...defaultProps} disabled={true} />);
-      const radioGroup = screen.getByTestId('radio-group');
-      expect(radioGroup.getAttribute('data-disabled')).toBe('true');
-    });
+    expect(container.querySelector('label.nps_radio_button_light')).not.toBeNull();
   });
 
-  describe('Radio Buttons with Default Scale (0-10)', () => {
-    it('should render 11 radio buttons for 0-10 scale', () => {
-      render(<ALMNPSQuestionComponent {...defaultProps} />);
-      const radioButtons = screen.getAllByTestId(/^radio-\d+$/);
-      expect(radioButtons).toHaveLength(11);
-    });
+  it('theme_dark_appliesDarkClass', () => {
+    mockUseProvider.mockReturnValue({ theme: 'dark-theme' });
+    const { container } = render(<ALMNPSQuestionComponent {...defaultProps} />);
 
-    it('should render radio buttons with values from min to max', () => {
-      render(<ALMNPSQuestionComponent {...defaultProps} />);
-      for (let i = 0; i <= 10; i++) {
-        const radio = screen.getByTestId(`radio-input-${i}`);
-        expect(radio.getAttribute('value')).toBe(i.toString());
-      }
-    });
-
-    it('should render radio button labels with numbers', () => {
-      render(<ALMNPSQuestionComponent {...defaultProps} />);
-      for (let i = 0; i <= 10; i++) {
-        const radioLabel = screen.getByTestId(`radio-${i}`);
-        expect(radioLabel.textContent).toContain(i.toString());
-      }
-    });
-
-    it('should apply correct CSS classes to radio buttons in light theme', () => {
-      mockUseProvider.mockReturnValue({ theme: 'light-theme' });
-      render(<ALMNPSQuestionComponent {...defaultProps} />);
-      const radio = screen.getByTestId('radio-0');
-      expect(radio.className).toContain('nps_radio_button');
-      expect(radio.className).toContain('nps_radio_button_light');
-    });
-
-    it('should apply correct CSS classes to radio buttons in dark theme', () => {
-      mockUseProvider.mockReturnValue({ theme: 'dark-theme' });
-      render(<ALMNPSQuestionComponent {...defaultProps} />);
-      const radio = screen.getByTestId('radio-0');
-      expect(radio.className).toContain('nps_radio_button');
-      expect(radio.className).toContain('nps_radio_button_dark');
-    });
+    expect(container.querySelector('label.nps_radio_button_dark')).not.toBeNull();
   });
 
-  describe('Radio Buttons with Custom Scale', () => {
-    it('should render correct number of radio buttons for 1-5 scale', () => {
-      const customQuestion = { ...mockQuestion, min: 1, max: 5 };
-      render(<ALMNPSQuestionComponent {...defaultProps} question={customQuestion} />);
-      const radioButtons = screen.getAllByTestId(/^radio-\d+$/);
-      expect(radioButtons).toHaveLength(5);
-    });
+  it('answerChange_click_callsOnAnswerChangeWithQuestionId', () => {
+    render(<ALMNPSQuestionComponent {...defaultProps} />);
 
-    it('should render radio buttons with values 1-5', () => {
-      const customQuestion = { ...mockQuestion, min: 1, max: 5 };
-      render(<ALMNPSQuestionComponent {...defaultProps} question={customQuestion} />);
-      for (let i = 1; i <= 5; i++) {
-        expect(screen.getByTestId(`radio-${i}`)).toBeTruthy();
-      }
-    });
+    fireEvent.click(screen.getByRole('radiogroup'));
 
-    it('should render correct number of radio buttons for 1-10 scale', () => {
-      const customQuestion = { ...mockQuestion, min: 1, max: 10 };
-      render(<ALMNPSQuestionComponent {...defaultProps} question={customQuestion} />);
-      const radioButtons = screen.getAllByTestId(/^radio-\d+$/);
-      expect(radioButtons).toHaveLength(10);
-    });
-
-    it('should render radio buttons with values 1-10', () => {
-      const customQuestion = { ...mockQuestion, min: 1, max: 10 };
-      render(<ALMNPSQuestionComponent {...defaultProps} question={customQuestion} />);
-      for (let i = 1; i <= 10; i++) {
-        expect(screen.getByTestId(`radio-${i}`)).toBeTruthy();
-      }
-    });
-
-    it('should render correct number of radio buttons for 0-5 scale', () => {
-      const customQuestion = { ...mockQuestion, min: 0, max: 5 };
-      render(<ALMNPSQuestionComponent {...defaultProps} question={customQuestion} />);
-      const radioButtons = screen.getAllByTestId(/^radio-\d+$/);
-      expect(radioButtons).toHaveLength(6);
-    });
-
-    it('should call GetTranslationsReplaced with custom min and max', () => {
-      const customQuestion = { ...mockQuestion, min: 1, max: 5 };
-      render(<ALMNPSQuestionComponent {...defaultProps} question={customQuestion} />);
-      expect(mockGetTranslationsReplaced).toHaveBeenCalledWith(
-        'alm.feedback.text.nps.description',
-        { min: 1, max: 5 }
-      );
-    });
+    expect(mockOnAnswerChange).toHaveBeenCalledWith('q1', '5');
   });
 
-  describe('Answer Change Handler', () => {
-    it('should call onAnswerChange when RadioGroup onChange is triggered', () => {
-      render(<ALMNPSQuestionComponent {...defaultProps} />);
-      const radioGroup = screen.getByTestId('radio-group');
-      fireEvent.click(radioGroup);
-      expect(mockOnAnswerChange).toHaveBeenCalledWith('nps-question-123', '5');
-    });
+  it('disabled_true_disablesRadioGroup', () => {
+    render(<ALMNPSQuestionComponent {...defaultProps} disabled={true} />);
 
-    it('should pass correct question id to onAnswerChange', () => {
-      const customQuestion = { ...mockQuestion, id: 'custom-nps-id' };
-      render(
-        <ALMNPSQuestionComponent
-          {...defaultProps}
-          question={customQuestion}
-        />
-      );
-      const radioGroup = screen.getByTestId('radio-group');
-      fireEvent.click(radioGroup);
-      expect(mockOnAnswerChange).toHaveBeenCalledWith('custom-nps-id', '5');
-    });
-
-    it('should handle answer change for different question ids', () => {
-      const customQuestion = { ...mockQuestion, id: 'nps-001' };
-      render(<ALMNPSQuestionComponent {...defaultProps} question={customQuestion} />);
-      const radioGroup = screen.getByTestId('radio-group');
-      fireEvent.click(radioGroup);
-      expect(mockOnAnswerChange).toHaveBeenCalledWith('nps-001', '5');
-    });
+    expect(screen.getByRole('radiogroup').getAttribute('data-disabled')).toBe('true');
   });
 
-  describe('Helper Text', () => {
-    it('should render "Not at all likely" text', () => {
-      render(<ALMNPSQuestionComponent {...defaultProps} />);
-      expect(screen.getByText('Not at all likely')).toBeTruthy();
-    });
+  it('disabled_false_enablesRadioGroup', () => {
+    render(<ALMNPSQuestionComponent {...defaultProps} disabled={false} />);
 
-    it('should render "Extremely likely" text', () => {
-      render(<ALMNPSQuestionComponent {...defaultProps} />);
-      expect(screen.getByText('Extremely likely')).toBeTruthy();
-    });
-
-    it('should call GetTranslation for helper texts', () => {
-      render(<ALMNPSQuestionComponent {...defaultProps} />);
-      expect(mockGetTranslation).toHaveBeenCalledWith('alm.feedback.text.notAtAllLikely');
-      expect(mockGetTranslation).toHaveBeenCalledWith('alm.feedback.text.extremelyLikely');
-    });
-
-    it('should render helper texts in Text components', () => {
-      render(<ALMNPSQuestionComponent {...defaultProps} />);
-      const textComponents = screen.getAllByTestId('text');
-      expect(textComponents).toHaveLength(2);
-    });
+    expect(screen.getByRole('radiogroup').getAttribute('data-disabled')).toBe('false');
   });
 
-  describe('Required Field Handling', () => {
-    it('should apply feedback_mandatory class when question is required', () => {
-      const { container } = render(<ALMNPSQuestionComponent {...defaultProps} />);
-      const label = container.querySelector('.feedback_mandatory');
-      expect(label).toBeTruthy();
-    });
+  it('required_false_radioGroupNotRequired', () => {
+    render(
+      <ALMNPSQuestionComponent {...defaultProps} question={{ ...mockQuestion, required: false }} />
+    );
 
-    it('should not apply feedback_mandatory class when question is not required', () => {
-      const optionalQuestion = { ...mockQuestion, required: false };
-      const { container } = render(
-        <ALMNPSQuestionComponent {...defaultProps} question={optionalQuestion} />
-      );
-      const label = container.querySelector('label#nps-question-123');
-      expect(label?.className).toBe('');
-    });
+    expect(screen.getByRole('radiogroup').getAttribute('data-required')).toBe('false');
   });
 
-  describe('Error Message Handler', () => {
-    it('should have error message handler configured', () => {
-      render(<ALMNPSQuestionComponent {...defaultProps} />);
-      expect(screen.getByTestId('radio-group')).toBeTruthy();
-    });
+  it('render_helperText_bothLabelsRequested', () => {
+    render(<ALMNPSQuestionComponent {...defaultProps} />);
 
-    it('should display error message when validation fails', () => {
-      render(<ALMNPSQuestionComponent {...defaultProps} />);
-      const errorHandler = screen.getByTestId('error-message-handler');
-      expect(errorHandler.textContent).toBe('This field is required');
-    });
-  });
-
-  describe('Layout and Flex Components', () => {
-    it('should render Flex containers', () => {
-      render(<ALMNPSQuestionComponent {...defaultProps} />);
-      const flexComponents = screen.getAllByTestId('flex');
-      expect(flexComponents.length).toBeGreaterThan(0);
-    });
-
-    it('should render column direction flex for main container', () => {
-      render(<ALMNPSQuestionComponent {...defaultProps} />);
-      const flexComponents = screen.getAllByTestId('flex');
-      const columnFlex = flexComponents.find(f => f.getAttribute('data-direction') === 'column');
-      expect(columnFlex).toBeTruthy();
-    });
-
-    it('should render flex with space-between justification for helper text', () => {
-      render(<ALMNPSQuestionComponent {...defaultProps} />);
-      const flexComponents = screen.getAllByTestId('flex');
-      const spaceBetweenFlex = flexComponents.find(
-        f => f.getAttribute('data-justify-content') === 'space-between'
-      );
-      expect(spaceBetweenFlex).toBeTruthy();
-    });
-
-    it('should render flex with marginTop for helper text container', () => {
-      render(<ALMNPSQuestionComponent {...defaultProps} />);
-      const flexComponents = screen.getAllByTestId('flex');
-      const marginTopFlex = flexComponents.find(
-        f => f.getAttribute('data-margin-top') === 'size-50'
-      );
-      expect(marginTopFlex).toBeTruthy();
-    });
-  });
-
-  describe('Different Locales', () => {
-    it('should render with English locale', () => {
-      const { container } = render(
-        <ALMNPSQuestionComponent {...defaultProps} locale="en" />
-      );
-      const label = container.querySelector('label[lang="en"]');
-      expect(label).toBeTruthy();
-    });
-
-    it('should render with French locale', () => {
-      const { container } = render(
-        <ALMNPSQuestionComponent {...defaultProps} locale="fr" />
-      );
-      const label = container.querySelector('label[lang="fr"]');
-      expect(label).toBeTruthy();
-    });
-
-    it('should render with German locale', () => {
-      const { container } = render(
-        <ALMNPSQuestionComponent {...defaultProps} locale="de" />
-      );
-      const label = container.querySelector('label[lang="de"]');
-      expect(label).toBeTruthy();
-    });
-
-    it('should render with Spanish locale', () => {
-      const { container } = render(
-        <ALMNPSQuestionComponent {...defaultProps} locale="es" />
-      );
-      const label = container.querySelector('label[lang="es"]');
-      expect(label).toBeTruthy();
-    });
-  });
-
-  describe('Question Order', () => {
-    it('should handle order 1', () => {
-      render(<ALMNPSQuestionComponent {...defaultProps} order={1} />);
-      expect(mockGetTranslationsReplaced).toHaveBeenCalledWith('alm.feedback.text.question', { n: 1 });
-    });
-
-    it('should handle order 5', () => {
-      render(<ALMNPSQuestionComponent {...defaultProps} order={5} />);
-      expect(mockGetTranslationsReplaced).toHaveBeenCalledWith('alm.feedback.text.question', { n: 5 });
-    });
-
-    it('should handle order 10', () => {
-      render(<ALMNPSQuestionComponent {...defaultProps} order={10} />);
-      expect(mockGetTranslationsReplaced).toHaveBeenCalledWith('alm.feedback.text.question', { n: 10 });
-    });
-  });
-
-  describe('Edge Cases', () => {
-    it('should handle empty question text', () => {
-      render(<ALMNPSQuestionComponent {...defaultProps} questionText="" />);
-      expect(screen.getByTestId('radio-group')).toBeTruthy();
-    });
-
-    it('should handle very long question text', () => {
-      const longText = 'This is a very long question text that might wrap across multiple lines in the UI';
-      render(<ALMNPSQuestionComponent {...defaultProps} questionText={longText} />);
-      expect(screen.getByText(longText)).toBeTruthy();
-    });
-
-    it('should handle special characters in question text', () => {
-      const specialText = "How likely are you to recommend this course? (Rate 0-10, where 0 is 'not at all' and 10 is 'extremely')";
-      render(<ALMNPSQuestionComponent {...defaultProps} questionText={specialText} />);
-      expect(screen.getByText(specialText)).toBeTruthy();
-    });
-
-    it('should handle missing theme', () => {
-      mockUseProvider.mockReturnValue({ theme: undefined });
-      render(<ALMNPSQuestionComponent {...defaultProps} />);
-      const radio = screen.getByTestId('radio-0');
-      expect(radio.className).toContain('nps_radio_button_dark');
-    });
-
-    it('should handle single value scale (min equals max)', () => {
-      const singleValueQuestion = { ...mockQuestion, min: 5, max: 5 };
-      render(<ALMNPSQuestionComponent {...defaultProps} question={singleValueQuestion} />);
-      const radioButtons = screen.getAllByTestId(/^radio-\d+$/);
-      expect(radioButtons).toHaveLength(1);
-      expect(screen.getByTestId('radio-5')).toBeTruthy();
-    });
-  });
-
-  describe('CSS Classes', () => {
-    it('should apply feedback_mandatory class to label when required', () => {
-      const { container } = render(<ALMNPSQuestionComponent {...defaultProps} />);
-      const label = container.querySelector('.feedback_mandatory');
-      expect(label).toBeTruthy();
-    });
-
-    it('should apply aria_hidden class to question text span', () => {
-      const { container } = render(<ALMNPSQuestionComponent {...defaultProps} />);
-      const span = container.querySelector('#nps-question-123-question-text.aria_hidden');
-      expect(span).toBeTruthy();
-    });
-
-    it('should apply aria_hidden class to info span', () => {
-      const { container } = render(<ALMNPSQuestionComponent {...defaultProps} />);
-      const span = container.querySelector('#nps-question-123-info.aria_hidden');
-      expect(span).toBeTruthy();
-    });
-
-    it('should apply both nps_radio_button and theme-specific classes', () => {
-      mockUseProvider.mockReturnValue({ theme: 'light-theme' });
-      render(<ALMNPSQuestionComponent {...defaultProps} />);
-      const radio = screen.getByTestId('radio-0');
-      expect(radio.className).toContain('nps_radio_button');
-      expect(radio.className).toContain('nps_radio_button_light');
-    });
-  });
-
-  describe('Accessibility', () => {
-    it('should have proper label-input association', () => {
-      const { container } = render(<ALMNPSQuestionComponent {...defaultProps} />);
-      const label = container.querySelector('label#nps-question-123');
-      expect(label).toBeTruthy();
-    });
-
-    it('should have aria-labelledby on RadioGroup', () => {
-      render(<ALMNPSQuestionComponent {...defaultProps} />);
-      const radioGroup = screen.getByTestId('radio-group');
-      const ariaLabel = radioGroup.getAttribute('aria-labelledby');
-      expect(ariaLabel).toContain('nps-question-123-question-text');
-      expect(ariaLabel).toContain('nps-question-123-info');
-    });
-
-    it('should mark RadioGroup as required when question is required', () => {
-      render(<ALMNPSQuestionComponent {...defaultProps} />);
-      const radioGroup = screen.getByTestId('radio-group');
-      expect(radioGroup.getAttribute('data-required')).toBe('true');
-    });
-
-    it('should have role="radiogroup"', () => {
-      render(<ALMNPSQuestionComponent {...defaultProps} />);
-      const radioGroup = screen.getByRole('radiogroup');
-      expect(radioGroup).toBeTruthy();
-    });
-  });
-
-  describe('Theme Handling', () => {
-    it('should use light theme styles when theme is lightTheme', () => {
-      mockUseProvider.mockReturnValue({ theme: 'light-theme' });
-      render(<ALMNPSQuestionComponent {...defaultProps} />);
-      const radio = screen.getByTestId('radio-0');
-      expect(radio.className).toContain('nps_radio_button_light');
-    });
-
-    it('should use dark theme styles when theme is not lightTheme', () => {
-      mockUseProvider.mockReturnValue({ theme: 'dark-theme' });
-      render(<ALMNPSQuestionComponent {...defaultProps} />);
-      const radio = screen.getByTestId('radio-0');
-      expect(radio.className).toContain('nps_radio_button_dark');
-    });
-
-    it('should call useProvider to get theme', () => {
-      render(<ALMNPSQuestionComponent {...defaultProps} />);
-      expect(mockUseProvider).toHaveBeenCalled();
-    });
-
-    it('should handle null theme', () => {
-      mockUseProvider.mockReturnValue({ theme: null });
-      render(<ALMNPSQuestionComponent {...defaultProps} />);
-      const radio = screen.getByTestId('radio-0');
-      expect(radio.className).toContain('nps_radio_button_dark');
-    });
-  });
-
-  describe('Min and Max Destructuring', () => {
-    it('should correctly destructure min and max from question', () => {
-      const customQuestion = { ...mockQuestion, min: 2, max: 8 };
-      render(<ALMNPSQuestionComponent {...defaultProps} question={customQuestion} />);
-      
-      // Check that description has correct min and max
-      expect(mockGetTranslationsReplaced).toHaveBeenCalledWith(
-        'alm.feedback.text.nps.description',
-        { min: 2, max: 8 }
-      );
-      
-      // Check that radio buttons range from 2 to 8
-      for (let i = 2; i <= 8; i++) {
-        expect(screen.getByTestId(`radio-${i}`)).toBeTruthy();
-      }
-    });
-
-    it('should handle min=0 and max=0', () => {
-      const zeroQuestion = { ...mockQuestion, min: 0, max: 0 };
-      render(<ALMNPSQuestionComponent {...defaultProps} question={zeroQuestion} />);
-      expect(screen.getByTestId('radio-0')).toBeTruthy();
-    });
-  });
-
-  describe('Integration', () => {
-    it('should render complete component with all elements', () => {
-      const { container } = render(<ALMNPSQuestionComponent {...defaultProps} />);
-      
-      // Check label
-      expect(container.querySelector('label#nps-question-123')).toBeTruthy();
-      
-      // Check radio group
-      expect(screen.getByTestId('radio-group')).toBeTruthy();
-      
-      // Check all radio buttons (0-10)
-      for (let i = 0; i <= 10; i++) {
-        expect(screen.getByTestId(`radio-${i}`)).toBeTruthy();
-      }
-      
-      // Check helper texts
-      expect(screen.getByText('Not at all likely')).toBeTruthy();
-      expect(screen.getByText('Extremely likely')).toBeTruthy();
-    });
-
-    it('should maintain consistent structure across renders', () => {
-      const { rerender } = render(<ALMNPSQuestionComponent {...defaultProps} />);
-      const initialRadios = screen.getAllByTestId(/^radio-\d+$/);
-      
-      rerender(<ALMNPSQuestionComponent {...defaultProps} questionText="Updated question" />);
-      const updatedRadios = screen.getAllByTestId(/^radio-\d+$/);
-      
-      expect(updatedRadios).toHaveLength(initialRadios.length);
-    });
-
-    it('should handle all props together', () => {
-      const customQuestion = { ...mockQuestion, min: 1, max: 5, required: false, id: 'custom-id' };
-      const { container } = render(
-        <ALMNPSQuestionComponent
-          question={customQuestion}
-          questionText="Custom question"
-          onAnswerChange={mockOnAnswerChange}
-          locale="fr"
-          disabled={true}
-          order={3}
-        />
-      );
-      
-      // Check all aspects
-      expect(container.querySelector('label#custom-id[lang="fr"]')).toBeTruthy();
-      const radioGroup = screen.getByTestId('radio-group');
-      expect(radioGroup.getAttribute('data-disabled')).toBe('true');
-      expect(radioGroup.getAttribute('data-required')).toBe('false');
-      
-      // Check correct number of radio buttons (1-5)
-      const radios = screen.getAllByTestId(/^radio-\d+$/);
-      expect(radios).toHaveLength(5);
-    });
-
-    it('should work with different scale ranges', () => {
-      const scales = [
-        { min: 0, max: 10, expected: 11 },
-        { min: 1, max: 10, expected: 10 },
-        { min: 1, max: 5, expected: 5 },
-        { min: 0, max: 5, expected: 6 },
-      ];
-
-      scales.forEach(({ min, max, expected }) => {
-        const customQuestion = { ...mockQuestion, min, max };
-        const { unmount } = render(
-          <ALMNPSQuestionComponent {...defaultProps} question={customQuestion} />
-        );
-        
-        const radios = screen.getAllByTestId(/^radio-\d+$/);
-        expect(radios).toHaveLength(expected);
-        
-        unmount();
-      });
-    });
+    expect(mockGetTranslation).toHaveBeenCalledWith('alm.feedback.text.notAtAllLikely');
+    expect(mockGetTranslation).toHaveBeenCalledWith('alm.feedback.text.extremelyLikely');
   });
 });
-

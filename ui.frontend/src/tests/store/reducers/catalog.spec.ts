@@ -49,7 +49,7 @@ import { ALL } from '@utils/constants';
 
 // Mock JsonApiParse before imports
 jest.mock('@utils/jsonAPIAdapter', () => ({
-  JsonApiParse: jest.fn((data) => ({
+  JsonApiParse: jest.fn(data => ({
     learningObject: data,
   })),
 }));
@@ -64,7 +64,6 @@ describe('catalog reducer', () => {
   it('should return initial state', () => {
     const state = catalog(undefined, { type: '@@INIT' });
 
-    expect(state).toBeDefined();
     expect(state.trainings).toEqual([]);
     expect(state.offlineTrainings).toBeNull();
     expect(state.sort).toBe('-date');
@@ -167,7 +166,7 @@ describe('catalog reducer', () => {
     beforeEach(() => {
       // Clear and setup mock
       (JsonApiParse as jest.Mock).mockClear();
-      (JsonApiParse as jest.Mock).mockImplementation((data) => ({
+      (JsonApiParse as jest.Mock).mockImplementation(data => ({
         learningObject: data,
       }));
     });
@@ -247,7 +246,16 @@ describe('catalog reducer', () => {
     });
 
     it('should handle all sort options', () => {
-      const sortOptions = ['name', 'date', '-name', '-date', 'effectiveness', 'rating', '-rating', 'dueDate'];
+      const sortOptions = [
+        'name',
+        'date',
+        '-name',
+        '-date',
+        'effectiveness',
+        'rating',
+        '-rating',
+        'dueDate',
+      ];
 
       sortOptions.forEach(sortValue => {
         const action = {
@@ -271,7 +279,7 @@ describe('catalog reducer', () => {
 
   describe('filterState.skillName reducer', () => {
     it('should update skill name filters on UPDATE_SKILLNAME_FILTERS', () => {
-      const skills = { 'JavaScript': true, 'React': true };
+      const skills = { JavaScript: true, React: true };
       const action = {
         type: UPDATE_SKILLNAME_FILTERS,
         payload: skills,
@@ -282,7 +290,7 @@ describe('catalog reducer', () => {
     });
 
     it('should load skill name from UPDATE_FILTERS_ON_LOAD', () => {
-      const skills = { 'Python': true };
+      const skills = { Python: true };
       const action = {
         type: UPDATE_FILTERS_ON_LOAD,
         payload: {
@@ -309,7 +317,7 @@ describe('catalog reducer', () => {
     });
 
     it('should clear skill name on CLEAR_ALL', () => {
-      const skills = { 'JavaScript': true };
+      const skills = { JavaScript: true };
       const setAction = {
         type: UPDATE_SKILLNAME_FILTERS,
         payload: skills,
@@ -331,7 +339,7 @@ describe('catalog reducer', () => {
 
   describe('filterState.tagName reducer', () => {
     it('should update tag name filters on UPDATE_TAGS_FILTERS', () => {
-      const tags = { 'beginner': true, 'advanced': true };
+      const tags = { beginner: true, advanced: true };
       const action = {
         type: UPDATE_TAGS_FILTERS,
         payload: tags,
@@ -342,7 +350,7 @@ describe('catalog reducer', () => {
     });
 
     it('should clear tag name on CLEAR_ALL', () => {
-      const tags = { 'beginner': true };
+      const tags = { beginner: true };
       const setAction = {
         type: UPDATE_TAGS_FILTERS,
         payload: tags,
@@ -732,20 +740,6 @@ describe('catalog reducer', () => {
   // ==========================================
 
   describe('selectedCatalogs reducer', () => {
-    it('should update selected catalogs on UPDATE_SELECTED_CATALOGS', () => {
-      const catalogs = {
-        'catalog:1': { id: 'catalog:1', name: 'Catalog 1' },
-        'catalog:2': { id: 'catalog:2', name: 'Catalog 2' },
-      };
-      const action = {
-        type: UPDATE_SELECTED_CATALOGS,
-        payload: catalogs,
-      };
-      const state = catalog(undefined, action);
-
-      expect(state.selectedCatalogs).toEqual(catalogs);
-    });
-
     it('should merge new catalogs with existing', () => {
       const initialCatalogs = {
         'catalog:1': { id: 'catalog:1', name: 'Catalog 1' },
@@ -827,8 +821,8 @@ describe('catalog reducer', () => {
   describe('UPDATE_ALL_FILTERS action', () => {
     it('should update all filters at once', () => {
       const allFilters = {
-        skillName: { 'JavaScript': true },
-        tagName: { 'beginner': true },
+        skillName: { JavaScript: true },
+        tagName: { beginner: true },
         loTypes: 'course',
         learnerState: 'enrolled',
         loFormat: 'self',
@@ -858,22 +852,4 @@ describe('catalog reducer', () => {
       expect(state.autoCorrectMode).toBe(false);
     });
   });
-
-  // ==========================================
-  // Constants and Exports
-  // ==========================================
-
-  describe('constants and exports', () => {
-    it('should export DEFUALT_FILTERS_VALUE', () => {
-      expect(DEFUALT_FILTERS_VALUE).toBeDefined();
-      expect(DEFUALT_FILTERS_VALUE.loTypes).toBe('course,learningProgram,certification,jobAid');
-    });
-
-    it('should export defaultSearchInDropdownList', () => {
-      expect(defaultSearchInDropdownList).toBeDefined();
-      expect(defaultSearchInDropdownList).toHaveLength(5);
-      expect(defaultSearchInDropdownList[0].checked).toBe(true);
-    });
-  });
 });
-

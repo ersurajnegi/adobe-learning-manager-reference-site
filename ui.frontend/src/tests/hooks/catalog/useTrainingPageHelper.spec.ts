@@ -1,10 +1,10 @@
 /**
  * Unit Tests for useTrainingPageHelper
- * 
+ *
  * This file contains a single utility function: findPrimaryEnrolledInstance
  * which recursively searches through a learning object's sub-LOs to find
  * the enrolled instance ID for a specific child course.
- * 
+ *
  * Testing Strategy:
  * - Module integrity
  * - Basic functionality
@@ -18,16 +18,6 @@ import { PrimeLearningObject } from '../../../almLib/models';
 import { COURSE, LEARNING_PROGRAM, CERTIFICATION } from '../../../almLib/utils/constants';
 
 describe('useTrainingPageHelper', () => {
-  describe('Module Integrity', () => {
-    it('should export findPrimaryEnrolledInstance as a function', () => {
-      expect(typeof findPrimaryEnrolledInstance).toBe('function');
-    });
-
-    it('should have correct function signature', () => {
-      expect(findPrimaryEnrolledInstance.length).toBe(2);
-    });
-  });
-
   describe('findPrimaryEnrolledInstance', () => {
     describe('Basic Functionality', () => {
       it('should return empty string when training has no subLOs', () => {
@@ -457,10 +447,10 @@ describe('useTrainingPageHelper', () => {
 
         // Should find course at top level
         expect(findPrimaryEnrolledInstance(training, 'course:111')).toBe('instance-111');
-        
+
         // Should find course in nested LP
         expect(findPrimaryEnrolledInstance(training, 'course:333')).toBe('instance-333');
-        
+
         // Should find course at top level after LP
         expect(findPrimaryEnrolledInstance(training, 'course:444')).toBe('instance-444');
       });

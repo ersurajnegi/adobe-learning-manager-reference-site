@@ -45,21 +45,21 @@ export function ALMLikertQuestionComponent({
         >
           <Radio
             UNSAFE_className={isNarrow ? '' : styles.radio_label}
-            value={GetTranslation('text.strongly.agree')}
+            value={GetTranslation('text.strongly.disagree')}
           >
-            {GetTranslation('alm.feedback.text.stronglyagree')}
-          </Radio>
-          <Radio {...radioLabelProps} value={GetTranslation('text.agree')}>
-            {GetTranslation('alm.feedback.text.agree')}
-          </Radio>
-          <Radio {...radioLabelProps} value={GetTranslation('text.ok')}>
-            {GetTranslation('alm.feedback.text.neutral')}
+            {GetTranslation('alm.feedback.text.stronglydisagree')}
           </Radio>
           <Radio {...radioLabelProps} value={GetTranslation('text.disagree')}>
             {GetTranslation('alm.feedback.text.disagree')}
           </Radio>
-          <Radio {...radioLabelProps} value={GetTranslation('text.strongly.disagree')}>
-            {GetTranslation('alm.feedback.text.stronglydisagree')}
+          <Radio {...radioLabelProps} value={GetTranslation('text.ok')}>
+            {GetTranslation('alm.feedback.text.neutral')}
+          </Radio>
+          <Radio {...radioLabelProps} value={GetTranslation('text.agree')}>
+            {GetTranslation('alm.feedback.text.agree')}
+          </Radio>
+          <Radio {...radioLabelProps} value={GetTranslation('text.strongly.agree')}>
+            {GetTranslation('alm.feedback.text.stronglyagree')}
           </Radio>
         </RadioGroup>
       </Flex>

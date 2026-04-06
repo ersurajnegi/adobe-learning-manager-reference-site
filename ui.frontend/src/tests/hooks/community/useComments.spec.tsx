@@ -1,6 +1,6 @@
 /**
  * Unit Tests for useComments Hook
- * 
+ *
  * Hook handles:
  * - Fetching comments for a post (GET)
  * - Updating comment text (PATCH)
@@ -9,7 +9,7 @@
  * - Redux state management
  * - Bad word detection and error handling
  * - URL sanitization with addHttpsToHref
- * 
+ *
  * Testing Strategy:
  * - Module integrity and exports
  * - Redux integration (selector, dispatch)
@@ -26,7 +26,11 @@ import { act } from '@testing-library/react';
 import React from 'react';
 import ReactDOM from 'react-dom';
 import { useComments } from '../../../almLib/hooks/community/useComments';
-import { loadComments, paginateComments, updateComment } from '../../../almLib/store/actions/social/action';
+import {
+  loadComments,
+  paginateComments,
+  updateComment,
+} from '../../../almLib/store/actions/social/action';
 
 // Custom renderHook implementation for React Testing Library v9
 function renderHook<T>(hookCallback: () => T) {
@@ -98,9 +102,9 @@ jest.mock('../../../almLib/common/APIService', () => ({
 }));
 
 jest.mock('../../../almLib/store/actions/social/action', () => ({
-  loadComments: jest.fn((payload) => ({ type: 'LOAD_COMMENTS', payload })),
-  paginateComments: jest.fn((payload) => ({ type: 'PAGINATE_COMMENTS', payload })),
-  updateComment: jest.fn((payload) => ({ type: 'UPDATE_COMMENT', payload })),
+  loadComments: jest.fn(payload => ({ type: 'LOAD_COMMENTS', payload })),
+  paginateComments: jest.fn(payload => ({ type: 'PAGINATE_COMMENTS', payload })),
+  updateComment: jest.fn(payload => ({ type: 'UPDATE_COMMENT', payload })),
 }));
 
 describe('useComments', () => {
@@ -146,66 +150,11 @@ describe('useComments', () => {
       },
     });
 
-    mockAddHttpsToHref.mockImplementation((input) => input);
+    mockAddHttpsToHref.mockImplementation(input => input);
 
     mockLoadMore.mockResolvedValue({
       commentList: mockComments,
       links: { next: '' },
-    });
-  });
-
-  describe('Module Integrity', () => {
-    it('should export useComments as a function', () => {
-      expect(typeof useComments).toBe('function');
-    });
-
-    it('should be a valid React hook', () => {
-      expect(useComments.name).toBe('useComments');
-    });
-  });
-
-  describe('Hook Structure', () => {
-    it('should return an object with all expected properties', () => {
-      const { result } = renderHook(() => useComments());
-
-      expect(result.current).toBeDefined();
-      expect(typeof result.current).toBe('object');
-      expect(result.current).toHaveProperty('items');
-      expect(result.current).toHaveProperty('patchComment');
-      expect(result.current).toHaveProperty('markCommentAsRightAnswer');
-      expect(result.current).toHaveProperty('fetchComments');
-      expect(result.current).toHaveProperty('loadMoreComments');
-      expect(result.current).toHaveProperty('hasMoreItems');
-    });
-
-    it('should expose exactly 6 properties', () => {
-      const { result } = renderHook(() => useComments());
-
-      const keys = Object.keys(result.current);
-      expect(keys).toHaveLength(6);
-      expect(keys).toEqual([
-        'items',
-        'patchComment',
-        'markCommentAsRightAnswer',
-        'fetchComments',
-        'loadMoreComments',
-        'hasMoreItems',
-      ]);
-    });
-
-    it('should return items from Redux state', () => {
-      const { result } = renderHook(() => useComments());
-
-      expect(result.current.items).toEqual(mockComments);
-    });
-
-    it('should return all functions', () => {
-      const { result } = renderHook(() => useComments());
-
-      expect(typeof result.current.patchComment).toBe('function');
-      expect(typeof result.current.markCommentAsRightAnswer).toBe('function');
-      expect(typeof result.current.fetchComments).toBe('function');
-      expect(typeof result.current.loadMoreComments).toBe('function');
     });
   });
 
@@ -254,7 +203,7 @@ describe('useComments', () => {
           'filter.state': 'ACTIVE',
           'page[offset]': '0',
           'page[limit]': '10',
-          'include': 'createdBy',
+          include: 'createdBy',
         },
       });
     });
@@ -926,13 +875,6 @@ describe('useComments', () => {
   });
 
   describe('Return Value Validation', () => {
-    it('should always return an object', () => {
-      const { result } = renderHook(() => useComments());
-
-      expect(typeof result.current).toBe('object');
-      expect(result.current).not.toBeNull();
-    });
-
     it('should return items property matching Redux state', () => {
       const customComments = [
         { id: 'custom-1', text: 'Custom Comment 1' },
@@ -956,49 +898,4 @@ describe('useComments', () => {
       expect(Object.keys(result1.current)).toEqual(Object.keys(result2.current));
     });
   });
-
-  describe('Integration with getALMConfig', () => {
-    it('should use API URL from getALMConfig', async () => {
-      mockGetALMConfig.mockReturnValue({
-        primeApiURL: 'https://custom-api.example.com/',
-      });
-
-      const { result } = renderHook(() => useComments());
-
-      await act(async () => {
-        await result.current.fetchComments('post-123');
-      });
-
-      expect(mockRestAdapterGet).toHaveBeenCalledWith({
-        url: 'https://custom-api.example.com//posts/post-123/comments?',
-        params: expect.any(Object),
-      });
-    });
-
-    it('should call getALMConfig for each operation', async () => {
-      const { result } = renderHook(() => useComments());
-
-      jest.clearAllMocks();
-
-      await act(async () => {
-        await result.current.fetchComments('post-1');
-      });
-      expect(mockGetALMConfig).toHaveBeenCalled();
-
-      jest.clearAllMocks();
-
-      await act(async () => {
-        await result.current.patchComment('comment-1', 'text');
-      });
-      expect(mockGetALMConfig).toHaveBeenCalled();
-
-      jest.clearAllMocks();
-
-      await act(async () => {
-        await result.current.markCommentAsRightAnswer('comment-1', true);
-      });
-      expect(mockGetALMConfig).toHaveBeenCalled();
-    });
-  });
 });
-

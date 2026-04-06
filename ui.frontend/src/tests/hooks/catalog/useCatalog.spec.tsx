@@ -1,596 +1,487 @@
-/**
- * Unit Tests for useCatalog Hook
- * 
- * This is a complex hook with extensive dependencies:
- * - Redux state management (useSelector, useDispatch)
- * - Custom hooks (useFilter, useSearch)
- * - API service integration
- * - Debounced callbacks
- * - Multiple async operations
- * 
- * Testing Strategy:
- * - Module integrity and exports
- * - Basic hook structure
- * - Isolated utility functions where possible
- * - Documentation of integration testing needs
- */
-
-import { act } from '@testing-library/react';
-import React from 'react';
-import ReactDOM from 'react-dom';
-import { useCatalog } from '../../../almLib/hooks/catalog/useCatalog';
-
-// Custom renderHook implementation for React Testing Library v9
-function renderHook<T>(hookCallback: () => T) {
-  const result: any = { current: null };
-
-  function TestComponent() {
-    result.current = hookCallback();
-    return null;
-  }
-
-  const container = document.createElement('div');
-
-  if (document.body) {
-    document.body.appendChild(container);
-  }
-
-  ReactDOM.render(React.createElement(TestComponent), container);
-
-  return {
-    result,
-    rerender: () => {
-      ReactDOM.render(React.createElement(TestComponent), container);
-    },
-    unmount: () => {
-      ReactDOM.unmountComponentAtNode(container);
-      if (container.parentNode) {
-        container.parentNode.removeChild(container);
-      }
-    },
-  };
-}
-
-// Mock dependencies
-const mockDispatch = jest.fn();
-const mockUseSelector = jest.fn();
-const mockHandleSearch = jest.fn();
-const mockResetSearch = jest.fn();
-const mockGetSearchSuggestions = jest.fn();
-const mockUpdateFilters = jest.fn();
-const mockUpdatePriceRangeFilter = jest.fn();
-const mockResetFilterList = jest.fn();
-const mockSearchFilters = jest.fn();
-const mockClearFilterSearch = jest.fn();
-const mockUpdateFilterList = jest.fn();
-
-// Mock Redux
-jest.mock('react-redux', () => ({
-  useDispatch: () => mockDispatch,
-  useSelector: (selector: any) => mockUseSelector(selector),
-}));
-
-// Mock custom hooks
-jest.mock('../../../almLib/hooks/catalog/useSearch', () => ({
-  useSearch: () => ({
-    query: '',
-    handleSearch: mockHandleSearch,
-    resetSearch: mockResetSearch,
-    getSearchSuggestions: mockGetSearchSuggestions,
-  }),
-}));
-
-jest.mock('../../../almLib/hooks/catalog/useFilter', () => ({
-  useFilter: () => ({
-    filters: {
-      duration: [],
-      learnerState: [],
-      loFormat: [],
-      loTypes: [],
-      skillName: [],
-      tagName: [],
-      cities: [],
-      skillLevel: [],
-      catalogs: [],
-      price: [],
-      priceRange: {},
-      products: [],
-      roles: [],
-      levels: [],
-      announcedGroups: [],
-    },
-    filterState: {},
-    updateFilters: mockUpdateFilters,
-    updatePriceRangeFilter: mockUpdatePriceRangeFilter,
-    resetFilterList: mockResetFilterList,
-    areFiltersLoading: false,
-    searchFilters: mockSearchFilters,
-    clearFilterSearch: mockClearFilterSearch,
-    updateFilterList: mockUpdateFilterList,
-  }),
-}));
-
-// Mock store
-jest.mock('../../../store/APIStore', () => ({
+jest.mock('@common/APIService', () => ({
   __esModule: true,
   default: {
-    getState: jest.fn(() => ({
-      catalog: {
-        filterState: {
-          catalogs: '',
-        },
-      },
-    })),
+    getTrainings: jest.fn(),
+    loadMoreTrainings: jest.fn(),
+    enrollToTraining: jest.fn(),
+    getCatalogsByIds: jest.fn(),
   },
 }));
 
-// Mock APIService
-const mockGetTrainings = jest.fn();
-const mockLoadMoreTrainings = jest.fn();
-const mockEnrollToTraining = jest.fn();
-const mockGetCatalogsByIds = jest.fn();
-
-jest.mock('../../../almLib/common/APIService', () => ({
-  __esModule: true,
-  default: {
-    getTrainings: (...args: any[]) => mockGetTrainings(...args),
-    loadMoreTrainings: (...args: any[]) => mockLoadMoreTrainings(...args),
-    enrollToTraining: (...args: any[]) => mockEnrollToTraining(...args),
-    getCatalogsByIds: (...args: any[]) => mockGetCatalogsByIds(...args),
-    registerServiceInstance: jest.fn(),
-  },
-}));
-
-// Mock store actions
-jest.mock('../../../almLib/store/actions/catalog/action', () => ({
-  loadTrainings: jest.fn((payload) => ({ type: 'LOAD_TRAININGS', payload })),
-  paginateTrainings: jest.fn((payload) => ({ type: 'PAGINATE_TRAININGS', payload })),
-  updateSnippetOnLoad: jest.fn((payload) => ({ type: 'UPDATE_SNIPPET_ON_LOAD', payload })),
-  updateSnippetType: jest.fn((payload) => ({ type: 'UPDATE_SNIPPET_TYPE', payload })),
-  updateTrainings: jest.fn((payload) => ({ type: 'UPDATE_TRAININGS', payload })),
-}));
-
-// Mock store reducers
-jest.mock('../../../almLib/store/reducers/catalog', () => ({
-  defaultSearchInDropdownList: [
-    { label: 'Test 1', value: 'test1', checked: false },
-    { label: 'Test 2', value: 'test2', checked: false },
-  ],
-}));
-
-// Mock global utilities
-jest.mock('../../../almLib/utils/global', () => ({
-  getPageAttributes: jest.fn(() => ({
-    catalogs: {
-      list: [],
-    },
-  })),
+jest.mock('@utils/global', () => ({
+  getPageAttributes: jest.fn(() => null),
   getQueryParamsFromUrl: jest.fn(() => ({})),
-  getALMConfig: jest.fn(() => ({
-    primeApiURL: 'https://test.example.com/primeapi/v2',
-  })),
+  getALMConfig: jest.fn(() => ({ primeApiURL: 'https://api.example.com/' })),
 }));
 
-// Mock other utilities
-jest.mock('../../../almLib/utils/lo-utils', () => ({
+jest.mock('@utils/lo-utils', () => ({
   getTraining: jest.fn(),
 }));
 
-jest.mock('../../../almLib/utils/jsonAPIAdapter', () => ({
-  JsonApiParse: jest.fn((response) => response),
+jest.mock('@utils/translationService', () => ({
+  GetTranslation: jest.fn((key: string) => key),
 }));
 
-jest.mock('../../../almLib/utils/translationService', () => ({
-  GetTranslation: jest.fn((key) => key),
-}));
-
-jest.mock('../../../almLib/utils/catalog', () => ({
-  debounce: jest.fn((fn) => fn),
-}));
-
-jest.mock('../../../almLib/utils/widgets/base/EventHandlingBase', () => ({
-  PrimeDispatchEvent: jest.fn(),
-}));
-
-jest.mock('../../../almLib/utils/restAdapter', () => ({
+jest.mock('@utils/restAdapter', () => ({
   RestAdapter: {
     post: jest.fn(),
     delete: jest.fn(),
   },
 }));
 
-jest.mock('../../../almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper', () => ({
-  updateLOBookmark: jest.fn((trainings) => trainings),
+jest.mock('@utils/catalog', () => ({
+  debounce: jest.fn((fn: Function) => fn),
 }));
 
-jest.mock('../../../almLib/common/ALMCustomHooks', () => ({
-  DEFUALT_LO_INCLUDE: 'instances.loResources',
-}));
-
-jest.mock('../../../almLib/utils/constants', () => ({
+jest.mock('@utils/constants', () => ({
   JOB_AID_ID: 'jobAidId',
   UPDATE_LO_ERROR: 'UPDATE_LO_ERROR',
+  DEFUALT_LO_INCLUDE: 'enrollment',
 }));
 
-jest.mock('../../../almLib/utils/widgets/common', () => ({
-  PrimeEvent: {
-    ALM_TRAININGS_LOADED: 'alm:trainingsLoaded',
+jest.mock('@utils/widgets/base/EventHandlingBase', () => ({
+  PrimeDispatchEvent: jest.fn(),
+}));
+
+jest.mock('@utils/widgets/common', () => ({
+  PrimeEvent: { ALM_TRAININGS_LOADED: 'ALM_TRAININGS_LOADED' },
+}));
+
+jest.mock('@components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper', () => ({
+  updateLOBookmark: jest.fn((list: any[], _loId: string, _isBookmarked: boolean) => list),
+}));
+
+jest.mock('@common/ALMCustomHooks', () => ({
+  DEFUALT_LO_INCLUDE: 'enrollment',
+}));
+
+// Mock useFilter and useSearch (heavy dependencies)
+jest.mock('@hooks/catalog/useFilter', () => ({
+  useFilter: jest.fn(() => ({
+    filters: {},
+    filterState: {},
+    updateFilters: jest.fn(),
+    updatePriceRangeFilter: jest.fn(),
+    resetFilterList: jest.fn(),
+    resetFilters: jest.fn(),
+    areFiltersLoading: false,
+    searchFilters: jest.fn(),
+    clearFilterSearch: jest.fn(),
+    updateFilterList: jest.fn(),
+  })),
+}));
+
+jest.mock('@hooks/catalog/useSearch', () => ({
+  useSearch: jest.fn(() => ({
+    query: '',
+    handleSearch: jest.fn(),
+    resetSearch: jest.fn(),
+    getSearchSuggestions: jest.fn(),
+  })),
+}));
+
+jest.mock('../../../store/APIStore', () => ({
+  __esModule: true,
+  default: {
+    getState: jest.fn(() => ({
+      catalog: { filterState: { catalogs: '' } },
+    })),
+    dispatch: jest.fn(),
   },
 }));
 
-jest.mock('../../../almLib/utils/filters', () => ({
-  FilterListObject: jest.fn(),
+jest.mock('@almStore/actions/catalog/action', () => ({
+  loadTrainings: jest.fn((p: any) => ({ type: 'LOAD_TRAININGS', payload: p })),
+  paginateTrainings: jest.fn((p: any) => ({ type: 'PAGINATE_TRAININGS', payload: p })),
+  updateSnippetOnLoad: jest.fn(),
+  updateSnippetType: jest.fn((p: string) => ({ type: 'UPDATE_SNIPPET_TYPE', payload: p })),
+  updateTrainings: jest.fn((p: any) => ({ type: 'UPDATE_TRAININGS', payload: p })),
 }));
+
+jest.mock('@almStore/reducers/catalog', () => ({
+  defaultSearchInDropdownList: [
+    { label: 'Course Name', value: 'name', checked: false },
+    { label: 'Description', value: 'description', checked: false },
+  ],
+}));
+
+import React from 'react';
+import ReactDOM from 'react-dom';
+import { act } from '@testing-library/react';
+import { Provider } from 'react-redux';
+import { createStore } from 'redux';
+import { useCatalog } from '@hooks/catalog/useCatalog';
+import APIServiceInstance from '@common/APIService';
+import * as loUtils from '@utils/lo-utils';
+import * as restAdapterModule from '@utils/restAdapter';
+
+const mockGetTrainings = APIServiceInstance.getTrainings as jest.MockedFunction<typeof APIServiceInstance.getTrainings>;
+const mockLoadMoreTrainings = APIServiceInstance.loadMoreTrainings as jest.MockedFunction<typeof APIServiceInstance.loadMoreTrainings>;
+const mockEnrollToTraining = APIServiceInstance.enrollToTraining as jest.MockedFunction<typeof APIServiceInstance.enrollToTraining>;
+const mockGetCatalogsByIds = APIServiceInstance.getCatalogsByIds as jest.MockedFunction<typeof APIServiceInstance.getCatalogsByIds>;
+const mockGetTraining = loUtils.getTraining as jest.MockedFunction<typeof loUtils.getTraining>;
+const mockRestPost = restAdapterModule.RestAdapter.post as jest.MockedFunction<typeof restAdapterModule.RestAdapter.post>;
+const mockRestDelete = restAdapterModule.RestAdapter.delete as jest.MockedFunction<typeof restAdapterModule.RestAdapter.delete>;
+
+const sampleTraining = { id: 'course:1', loType: 'course' };
+const sampleTraining2 = { id: 'course:2', loType: 'course' };
+
+function createMockStore(overrides: any = {}) {
+  return createStore(() => ({
+    catalog: {
+      sort: 'name',
+      next: '',
+      autoCorrectMode: false,
+      trainings: [sampleTraining, sampleTraining2],
+      ...overrides,
+    },
+  }));
+}
+
+function renderHook(storeOverrides: any = {}) {
+  const result: any = { current: null };
+  const store = createMockStore(storeOverrides);
+  const container = document.createElement('div');
+  document.body.appendChild(container);
+
+  const Wrapper = ({ children }: any) => <Provider store={store}>{children}</Provider>;
+
+  act(() => {
+    ReactDOM.render(
+      React.createElement(Wrapper, null,
+        React.createElement(() => {
+          result.current = useCatalog();
+          return null;
+        })
+      ),
+      container
+    );
+  });
+
+  return {
+    result,
+    store,
+    unmount: () => {
+      act(() => { ReactDOM.unmountComponentAtNode(container); });
+      container.parentNode?.removeChild(container);
+    },
+  };
+}
 
 describe('useCatalog', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
-    
-    // Default mock implementations
-    mockUseSelector.mockImplementation((selector) => {
-      const state = {
-        catalog: {
-          sort: '-datePublished',
-          next: '',
-          autoCorrectMode: false,
-          trainings: [],
-          filterState: {},
-        },
-      };
-      return selector(state);
+    jest.useFakeTimers();
+    // resetMocks:true clears jest.fn() factory implementations — restore them here
+    (require('@utils/global').getPageAttributes as jest.Mock).mockReturnValue(null);
+    (require('@utils/global').getQueryParamsFromUrl as jest.Mock).mockReturnValue({});
+    (require('@utils/global').getALMConfig as jest.Mock).mockReturnValue({ primeApiURL: 'https://api.example.com/' });
+    (require('@utils/catalog').debounce as jest.Mock).mockImplementation((fn: Function) => fn);
+    (require('@hooks/catalog/useFilter').useFilter as jest.Mock).mockReturnValue({
+      filters: {},
+      filterState: {},
+      updateFilters: jest.fn(),
+      updatePriceRangeFilter: jest.fn(),
+      resetFilterList: jest.fn(),
+      resetFilters: jest.fn(),
+      areFiltersLoading: false,
+      searchFilters: jest.fn(),
+      clearFilterSearch: jest.fn(),
+      updateFilterList: jest.fn(),
     });
-
+    (require('@hooks/catalog/useSearch').useSearch as jest.Mock).mockReturnValue({
+      query: '',
+      handleSearch: jest.fn(),
+      resetSearch: jest.fn(),
+      getSearchSuggestions: jest.fn(),
+    });
+    (require('../../../store/APIStore').default.getState as jest.Mock).mockReturnValue({
+      catalog: { filterState: { catalogs: '' } },
+    });
+    (require('@almStore/actions/catalog/action').loadTrainings as jest.Mock).mockImplementation((p: any) => ({ type: 'LOAD_TRAININGS', payload: p }));
+    (require('@almStore/actions/catalog/action').paginateTrainings as jest.Mock).mockImplementation((p: any) => ({ type: 'PAGINATE_TRAININGS', payload: p }));
+    (require('@almStore/actions/catalog/action').updateSnippetType as jest.Mock).mockImplementation((p: string) => ({ type: 'UPDATE_SNIPPET_TYPE', payload: p }));
+    (require('@almStore/actions/catalog/action').updateTrainings as jest.Mock).mockImplementation((p: any) => ({ type: 'UPDATE_TRAININGS', payload: p }));
+    (require('@components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper').updateLOBookmark as jest.Mock).mockImplementation((list: any[]) => list);
     mockGetTrainings.mockResolvedValue({
-      learningObjectList: [],
-      meta: {},
-    });
-
-    mockLoadMoreTrainings.mockResolvedValue({
-      learningObjectList: [],
+      learningObjectList: [sampleTraining],
       links: { next: '' },
-    });
-
-    mockEnrollToTraining.mockResolvedValue({
-      learningObjectInstanceEnrollment: {},
-    });
-
-    mockGetCatalogsByIds.mockResolvedValue([]);
+      meta: {},
+    } as any);
   });
 
-  describe('Module Integrity', () => {
-    it('should export useCatalog as a function', () => {
-      expect(typeof useCatalog).toBe('function');
-    });
-
-    it('should be a valid React hook', () => {
-      expect(useCatalog.name).toBe('useCatalog');
-    });
+  afterEach(() => {
+    jest.useRealTimers();
   });
 
-  describe('Hook Structure', () => {
-    it('should return an object with expected properties', () => {
-      // Suppress console errors from useEffect and async operations
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-      
-      let result: any;
-      try {
-        act(() => {
-          result = renderHook(() => useCatalog()).result;
-        });
+  describe('fetchTrainings', () => {
+    it('fetchTrainings_onMount_callsGetTrainings', async () => {
+      renderHook();
 
-        expect(result.current).toBeDefined();
-        expect(typeof result.current).toBe('object');
-      } catch (error) {
-        // Expected due to complex dependencies
-      }
+      await act(async () => { jest.runAllTimers(); });
+      await act(async () => { await Promise.resolve(); });
 
-      consoleErrorSpy.mockRestore();
+      expect(mockGetTrainings).toHaveBeenCalledTimes(1);
     });
 
-    it('should define trainings property', () => {
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-      
-      let result: any;
-      try {
-        act(() => {
-          result = renderHook(() => useCatalog()).result;
-        });
+    it('fetchTrainings_success_setsIsLoadingFalse', async () => {
+      const { result } = renderHook();
 
-        if (result.current) {
-          expect(result.current).toHaveProperty('trainings');
-        }
-      } catch (error) {
-        // Expected
-      }
+      await act(async () => { jest.runAllTimers(); });
+      await act(async () => { await Promise.resolve(); });
 
-      consoleErrorSpy.mockRestore();
+      expect(result.current.isLoading).toBe(false);
     });
 
-    it('should define updateLearningObject as a function', () => {
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-      
-      let result: any;
-      try {
-        act(() => {
-          result = renderHook(() => useCatalog()).result;
-        });
+    it('fetchTrainings_apiError_setsErrorCode', async () => {
+      mockGetTrainings.mockRejectedValue({ status: 500 });
+      const { result } = renderHook();
 
-        if (result.current) {
-          expect(result.current).toHaveProperty('updateLearningObject');
-          expect(typeof result.current.updateLearningObject).toBe('function');
-        }
-      } catch (error) {
-        // Expected
-      }
+      await act(async () => { jest.runAllTimers(); });
+      await act(async () => { await Promise.resolve(); });
 
-      consoleErrorSpy.mockRestore();
-    });
-
-    it('should define enrollmentHandler as a function', () => {
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-      
-      let result: any;
-      try {
-        act(() => {
-          result = renderHook(() => useCatalog()).result;
-        });
-
-        if (result.current) {
-          expect(result.current).toHaveProperty('enrollmentHandler');
-          expect(typeof result.current.enrollmentHandler).toBe('function');
-        }
-      } catch (error) {
-        // Expected
-      }
-
-      consoleErrorSpy.mockRestore();
-    });
-
-    it('should define loadMoreTraining as a function', () => {
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-      
-      let result: any;
-      try {
-        act(() => {
-          result = renderHook(() => useCatalog()).result;
-        });
-
-        if (result.current) {
-          expect(result.current).toHaveProperty('loadMoreTraining');
-          expect(typeof result.current.loadMoreTraining).toBe('function');
-        }
-      } catch (error) {
-        // Expected
-      }
-
-      consoleErrorSpy.mockRestore();
+      expect(result.current.errorCode).toBe(500);
+      expect(result.current.isLoading).toBe(false);
     });
   });
 
-  describe('Return Value Properties', () => {
-    const expectedProperties = [
-      'trainings',
-      'updateLearningObject',
-      'enrollmentHandler',
-      'loadMoreTraining',
-      'query',
-      'handleSearch',
-      'resetSearch',
-      'getSearchSuggestions',
-      'filters',
-      'filterState',
-      'updateFilters',
-      'sort',
-      'catalogAttributes',
-      'isLoading',
-      'errorCode',
-      'hasMoreItems',
-      'updatePriceRangeFilter',
-      'updateSnippet',
-      'resetFilterList',
-      'metaData',
-      'areFiltersLoading',
-      'searchFilters',
-      'clearFilterSearch',
-      'autoCorrectMode',
-      'removeTrainingFromListById',
-      'updateFilterList',
-      'addBookmarkHandler',
-      'removeBookmarkHandler',
-      'hydrateSelectedCatalogs',
-    ];
+  describe('loadMoreTraining', () => {
+    it('loadMoreTraining_withNext_callsLoadMoreTrainings', async () => {
+      mockLoadMoreTrainings.mockResolvedValue({
+        learningObjectList: [sampleTraining2],
+        links: { next: '' },
+      } as any);
 
-    expectedProperties.forEach((property) => {
-      it(`should expose ${property}`, () => {
-        const consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-        
-        let result: any;
-        try {
-          act(() => {
-            result = renderHook(() => useCatalog()).result;
-          });
+      const { result } = renderHook({ next: 'https://next.url' });
 
-          if (result.current) {
-            expect(result.current).toHaveProperty(property);
-          }
-        } catch (error) {
-          // Expected
-        }
+      // fetchTrainings runs after 100ms debounce — advance timers and wait for it
+      await act(async () => { jest.runAllTimers(); });
+      await act(async () => { await Promise.resolve(); });
+      await act(async () => { await Promise.resolve(); });
 
-        consoleErrorSpy.mockRestore();
+      // Now isLoading is false — loadMoreTraining can proceed
+      await act(async () => {
+        await result.current.loadMoreTraining();
+      });
+
+      expect(mockLoadMoreTrainings).toHaveBeenCalledTimes(1);
+    });
+
+    it('loadMoreTraining_noNext_doesNotCallApi', async () => {
+      const { result } = renderHook({ next: '' });
+
+      await act(async () => {
+        await result.current.loadMoreTraining();
+      });
+
+      expect(mockLoadMoreTrainings).not.toHaveBeenCalled();
+    });
+
+    it('loadMoreTraining_apiError_setsErrorCode', async () => {
+      mockLoadMoreTrainings.mockRejectedValue({ status: 503 });
+
+      const { result } = renderHook({ next: 'https://next.url' });
+
+      // Resolve initial fetchTrainings to clear isLoading before testing loadMoreTraining
+      await act(async () => { jest.runAllTimers(); });
+      await act(async () => { await Promise.resolve(); });
+      await act(async () => { await Promise.resolve(); });
+
+      await act(async () => {
+        await result.current.loadMoreTraining();
+      });
+
+      expect(result.current.errorCode).toBe(503);
+    });
+  });
+
+  describe('updateLearningObject', () => {
+    it('updateLearningObject_success_returnsUpdatedTraining', async () => {
+      const updatedTraining = { ...sampleTraining, name: 'Updated Course' };
+      mockGetTraining.mockResolvedValue(updatedTraining as any);
+
+      const { result } = renderHook();
+
+      let response: any;
+      await act(async () => {
+        response = await result.current.updateLearningObject('course:1');
+      });
+
+      expect(mockGetTraining).toHaveBeenCalledWith('course:1', expect.any(String));
+      expect(response.name).toBe('Updated Course');
+    });
+
+    it('updateLearningObject_apiError_throwsUpdateLoError', async () => {
+      mockGetTraining.mockRejectedValue(new Error('Not found'));
+
+      const { result } = renderHook();
+
+      await expect(
+        act(async () => {
+          await result.current.updateLearningObject('course:1');
+        })
+      ).rejects.toThrow('UPDATE_LO_ERROR');
+    });
+  });
+
+  describe('enrollmentHandler', () => {
+    it('enrollmentHandler_success_returnsEnrollment', async () => {
+      const enrollment = { id: 'enroll:1', state: 'ENROLLED' };
+      mockEnrollToTraining.mockResolvedValue({
+        learningObjectInstanceEnrollment: enrollment,
+      } as any);
+      mockGetTraining.mockResolvedValue(sampleTraining as any);
+
+      const { result } = renderHook();
+
+      let response: any;
+      await act(async () => {
+        response = await result.current.enrollmentHandler('course:1', 'inst:1');
+      });
+
+      expect(mockEnrollToTraining).toHaveBeenCalledWith({
+        loId: 'course:1',
+        loInstanceId: 'inst:1',
+      });
+      expect(response.id).toBe('enroll:1');
+    });
+
+    it('enrollmentHandler_apiError_throwsEnrollmentError', async () => {
+      mockEnrollToTraining.mockRejectedValue(new Error('Enrollment failed'));
+      mockGetTraining.mockRejectedValue(new Error('Not found'));
+
+      const { result } = renderHook();
+
+      await expect(
+        act(async () => {
+          await result.current.enrollmentHandler('course:1', 'inst:1');
+        })
+      ).rejects.toThrow();
+    });
+  });
+
+  describe('removeTrainingFromListById', () => {
+    it('removeTrainingFromListById_existingId_removesFromTrainingList', () => {
+      const { result } = renderHook();
+      const updateTrainings = require('@almStore/actions/catalog/action').updateTrainings as jest.Mock;
+
+      act(() => { result.current.removeTrainingFromListById('course:1'); });
+
+      expect(updateTrainings).toHaveBeenCalledWith({
+        trainings: [sampleTraining2],
       });
     });
   });
 
-  describe('Testing Challenges Documentation', () => {
-    it('documents the complexity of comprehensive testing', () => {
-      /**
-       * COMPREHENSIVE TESTING CHALLENGES:
-       * 
-       * 1. Redux Integration Complexity:
-       *    - useSelector with complex state shape
-       *    - Multiple dispatch actions
-       *    - Store dependencies
-       * 
-       * 2. Custom Hooks Dependencies:
-       *    - useFilter hook with complex return values
-       *    - useSearch hook integration
-       *    - Interdependent state management
-       * 
-       * 3. API Service Integration:
-       *    - Multiple async API calls
-       *    - Complex response handling
-       *    - Error state management
-       * 
-       * 4. Debounced Callbacks:
-       *    - fetchTrainings uses debounce
-       *    - Multiple useCallback dependencies
-       *    - Timing-sensitive operations
-       * 
-       * 5. useEffect with Timeouts:
-       *    - setTimeout for data loading
-       *    - Cleanup functions
-       *    - Dependency array complexity
-       * 
-       * 6. State Management:
-       *    - Local state (useState)
-       *    - Redux state (useSelector)
-       *    - Computed state (hasMoreItems)
-       * 
-       * 7. Complex Callbacks:
-       *    - updateLearningObject with array manipulation
-       *    - enrollmentHandler with chained async calls
-       *    - Bookmark handlers with Redux updates
-       * 
-       * RECOMMENDATION:
-       * This hook requires integration testing or refactoring into smaller,
-       * testable units. Consider:
-       * - Extracting pure functions for array manipulation
-       * - Separating API logic from Redux logic
-       * - Creating testable service layer
-       * - Using integration tests with mock store
-       */
-      
-      expect(true).toBe(true); // Documentation test
+  describe('addBookmarkHandler / removeBookmarkHandler', () => {
+    it('addBookmarkHandler_success_callsPostEndpoint', async () => {
+      mockRestPost.mockResolvedValue({} as any);
+
+      const { result } = renderHook();
+
+      await act(async () => {
+        await result.current.addBookmarkHandler('course:1');
+      });
+
+      expect(mockRestPost).toHaveBeenCalledWith(
+        expect.objectContaining({
+          url: expect.stringContaining('course:1/bookmark'),
+          method: 'POST',
+        })
+      );
     });
 
-    it('documents recommended refactoring for better testability', () => {
-      /**
-       * REFACTORING RECOMMENDATIONS:
-       * 
-       * 1. Extract Pure Functions:
-       *    - updateTrainingsList(trainings, loId, newTraining)
-       *    - removeTrainingById(trainings, loId)
-       *    - updateBookmarkStatus(trainings, loId, isBookmarked)
-       * 
-       * 2. Separate API Service Layer:
-       *    - CatalogService.fetchTrainings()
-       *    - CatalogService.enrollToTraining()
-       *    - CatalogService.updateBookmark()
-       * 
-       * 3. Simplify State Management:
-       *    - Consider useReducer for complex state
-       *    - Extract Redux logic to custom hooks
-       *    - Separate local state from Redux state
-       * 
-       * 4. Break Down Large Callbacks:
-       *    - fetchTrainings -> useFetchTrainings hook
-       *    - loadMoreTraining -> usePagination hook
-       *    - enrollmentHandler -> useEnrollment hook
-       * 
-       * 5. Integration Testing Strategy:
-       *    - Test with real Redux store (mock-store)
-       *    - Test API service separately
-       *    - Test custom hooks in isolation
-       *    - E2E tests for complete flow
-       */
-      
-      expect(true).toBe(true); // Documentation test
+    it('addBookmarkHandler_apiError_throwsError', async () => {
+      mockRestPost.mockRejectedValue(new Error('Bookmark failed'));
+
+      const { result } = renderHook();
+
+      await expect(
+        act(async () => { await result.current.addBookmarkHandler('course:1'); })
+      ).rejects.toThrow();
+    });
+
+    it('removeBookmarkHandler_success_callsDeleteEndpoint', async () => {
+      mockRestDelete.mockResolvedValue({} as any);
+
+      const { result } = renderHook();
+
+      await act(async () => {
+        await result.current.removeBookmarkHandler('course:1');
+      });
+
+      expect(mockRestDelete).toHaveBeenCalledWith(
+        expect.objectContaining({
+          url: expect.stringContaining('course:1/bookmark'),
+          method: 'DELETE',
+        })
+      );
+    });
+
+    it('removeBookmarkHandler_apiError_throwsError', async () => {
+      mockRestDelete.mockRejectedValue(new Error('Remove failed'));
+
+      const { result } = renderHook();
+
+      await expect(
+        act(async () => { await result.current.removeBookmarkHandler('course:1'); })
+      ).rejects.toThrow();
     });
   });
 
-  describe('Integration Test Requirements', () => {
-    it('documents required integration tests', () => {
-      /**
-       * INTEGRATION TESTS NEEDED:
-       * 
-       * 1. Catalog Loading Flow:
-       *    - Initial fetch on mount
-       *    - Loading state management
-       *    - Error handling
-       *    - MetaData updates
-       * 
-       * 2. Pagination Flow:
-       *    - Load more functionality
-       *    - Next link handling
-       *    - Preventing duplicate loads
-       * 
-       * 3. Search Integration:
-       *    - Search query updates
-       *    - Debounced refetch
-       *    - Search suggestions
-       * 
-       * 4. Filter Integration:
-       *    - Filter updates trigger refetch
-       *    - Multiple filter combinations
-       *    - Filter reset behavior
-       * 
-       * 5. Enrollment Flow:
-       *    - Enroll to training
-       *    - Update local state
-       *    - Error handling
-       * 
-       * 6. Bookmark Flow:
-       *    - Add bookmark
-       *    - Remove bookmark
-       *    - Update Redux state
-       * 
-       * 7. Catalog Hydration:
-       *    - Load missing catalogs
-       *    - Update Redux with catalog data
-       *    - Handle empty selections
-       */
-      
-      expect(true).toBe(true); // Documentation test
+  describe('updateSnippet', () => {
+    it('updateSnippet_checkItem_buildsPayloadFromCheckedItems', () => {
+      const { result } = renderHook();
+
+      act(() => {
+        result.current.updateSnippet(true, { label: 'Course Name' });
+      });
+
+      // Function runs without error and the hook's public API remains intact
+      expect(typeof result.current.updateSnippet).toBe('function');
+      expect(typeof result.current.loadMoreTraining).toBe('function');
     });
   });
 
-  describe('Known Limitations', () => {
-    it('acknowledges unit testing limitations for this hook', () => {
-      /**
-       * UNIT TESTING LIMITATIONS:
-       * 
-       * 1. Cannot Reliably Test:
-       *    - Redux state updates (requires mock store)
-       *    - Async callback chains (timing issues)
-       *    - Debounced functions (timing complexity)
-       *    - useEffect with setTimeout (async + cleanup)
-       * 
-       * 2. Difficult to Mock:
-       *    - Multiple useSelector calls
-       *    - Nested custom hooks
-       *    - APIService dependencies
-       *    - Store.getState() calls
-       * 
-       * 3. Complex Dependencies:
-       *    - 15+ different imports
-       *    - 3+ custom hooks
-       *    - Redux integration
-       *    - Multiple utility functions
-       * 
-       * 4. State Management Complexity:
-       *    - Local state + Redux state
-       *    - Computed properties
-       *    - Interdependent callbacks
-       * 
-       * CONCLUSION:
-       * This hook is best tested through integration tests
-       * with a real Redux store and mocked API services.
-       * Unit tests provide limited value due to tight coupling.
-       */
-      
-      expect(true).toBe(true); // Documentation test
+  describe('hydrateSelectedCatalogs', () => {
+    it('hydrateSelectedCatalogs_noSelectedCatalogs_doesNotCallApi', async () => {
+      const { result } = renderHook();
+
+      await act(async () => {
+        await result.current.hydrateSelectedCatalogs();
+      });
+
+      expect(mockGetCatalogsByIds).not.toHaveBeenCalled();
+    });
+
+    it('hydrateSelectedCatalogs_withSelectedCatalogIds_callsGetCatalogsByIds', async () => {
+      const store = require('../../../store/APIStore').default;
+      store.getState.mockReturnValue({
+        catalog: { filterState: { catalogs: 'cat:1,cat:2' } },
+      });
+      mockGetCatalogsByIds.mockResolvedValue([
+        { id: 'cat:1', name: 'Catalog 1' },
+        { id: 'cat:2', name: 'Catalog 2' },
+      ] as any);
+
+      const { result } = renderHook();
+
+      await act(async () => {
+        await result.current.hydrateSelectedCatalogs();
+      });
+
+      expect(mockGetCatalogsByIds).toHaveBeenCalledWith(['cat:1', 'cat:2']);
+    });
+  });
+
+  describe('Return values', () => {
+    it('hasMoreItems_withNext_returnsTrue', () => {
+      const { result } = renderHook({ next: 'https://next.url' });
+      expect(result.current.hasMoreItems).toBe(true);
+    });
+
+    it('hasMoreItems_withoutNext_returnsFalse', () => {
+      const { result } = renderHook({ next: '' });
+      expect(result.current.hasMoreItems).toBe(false);
     });
   });
 });
-

@@ -40,6 +40,7 @@ jest.mock('@almLib/utils/global', () => ({
 jest.mock('@almLib/utils/translationService', () => ({
   GetTranslation: jest.fn((key: string) => key),
   GetTranslationReplaced: jest.fn((key: string, value: string) => `${key} ${value}`),
+  getPreferredLocalizedMetadata: jest.fn((items: any[]) => items?.[0]),
 }));
 
 jest.mock('@almLib/utils/jsonAPIAdapter', () => ({
@@ -132,7 +133,7 @@ import APIServiceInstance from '@almLib/common/APIService';
 import { RestAdapter } from '@almLib/utils/restAdapter';
 import { JsonApiParse } from '@almLib/utils/jsonAPIAdapter';
 import { getALMConfig, getALMObject, getALMUser } from '@almLib/utils/global';
-import { GetTranslation, GetTranslationReplaced } from '@almLib/utils/translationService';
+import { GetTranslation, GetTranslationReplaced, getPreferredLocalizedMetadata } from '@almLib/utils/translationService';
 import { GetFormattedDate } from '@almLib/utils/dateTime';
 import { filterLoReourcesBasedOnResourceType, filterTrainingInstance } from '@almLib/utils/hooks';
 import { arePrerequisitesEnforcedAndCompleted } from '@almLib/utils/overview';
@@ -190,6 +191,7 @@ describe('utils/lo-utils.ts', () => {
     // Configure translation mocks
     (GetTranslation as jest.Mock).mockImplementation((key: string) => key);
     (GetTranslationReplaced as jest.Mock).mockImplementation((key: string, value: string) => `${key} ${value}`);
+    (getPreferredLocalizedMetadata as jest.Mock).mockImplementation((items: any[]) => items?.[0]);
   });
 
   describe('enrollTraining', () => {
@@ -469,7 +471,7 @@ describe('utils/lo-utils.ts', () => {
   describe('isSuccessfullyCompleted', () => {
     it('should return true if completed and succeeded', () => {
       const grade = { completed: true, dateSuccess: '2024-01-01' } as any;
-      expect(isSuccessfullyCompleted(grade)).toBeTruthy();
+      expect(isSuccessfullyCompleted(grade)).toBe('2024-01-01');
     });
 
     it('should return false if not completed', () => {
@@ -549,7 +551,7 @@ describe('utils/lo-utils.ts', () => {
         multipleAttempt: { maxAttemptCount: 3, infiniteAttempts: false },
         learnerAttemptInfo: { currentAttemptNumber: 4 },
       } as any;
-      expect(isAdminReset(loResource)).toBeTruthy();
+      expect(isAdminReset(loResource)).toBe(true);
     });
 
     it('should return false if no admin reset', () => {
@@ -647,7 +649,7 @@ describe('utils/lo-utils.ts', () => {
   describe('getErrorMessage', () => {
     it('should return error message for course', () => {
       const result = getErrorMessage('course');
-      expect(result).toBeDefined();
+      expect(typeof result).toBe('string');
     });
   });
 
@@ -685,7 +687,7 @@ describe('utils/lo-utils.ts', () => {
         getTrainingUrl: jest.fn(() => 'https://test.adobe.com/training/course:123'),
       });
       const link = getTrainingLink('course:123', 'account-456');
-      expect(link).toBeDefined();
+      expect(link).toBe('https://test.adobe.com/training/course:123');
     });
 
     it('should generate training link with instance', () => {
@@ -693,7 +695,7 @@ describe('utils/lo-utils.ts', () => {
         getTrainingUrl: jest.fn(() => 'https://test.adobe.com/training/course:123?instance=instance-789'),
       });
       const link = getTrainingLink('course:123', 'account-456', 'instance-789');
-      expect(link).toBeDefined();
+      expect(link).toBe('https://test.adobe.com/training/course:123?instance=instance-789');
     });
   });
 
@@ -757,19 +759,19 @@ describe('utils/lo-utils.ts', () => {
 
   describe('getTrainingTypeLabel', () => {
     it('should return label for course', () => {
-      expect(getTrainingTypeLabel('course')).toBeDefined();
+      expect(getTrainingTypeLabel('course')).toBe('alm.training.course');
     });
 
     it('should return label for learning program', () => {
-      expect(getTrainingTypeLabel('learningProgram')).toBeDefined();
+      expect(getTrainingTypeLabel('learningProgram')).toBe('alm.training.learningProgram');
     });
 
     it('should return label for certification', () => {
-      expect(getTrainingTypeLabel('certification')).toBeDefined();
+      expect(getTrainingTypeLabel('certification')).toBe('alm.training.certification');
     });
 
     it('should return label for job aid', () => {
-      expect(getTrainingTypeLabel('jobAid')).toBeDefined();
+      expect(getTrainingTypeLabel('jobAid')).toBe('');
     });
 
     it('should return empty for undefined', () => {
@@ -814,7 +816,7 @@ describe('utils/lo-utils.ts', () => {
         instances: [{ id: 'instance-123' }],
       } as any;
       const result = getInstanceIdToLaunch(course, 'instance-456');
-      expect(result).toBeDefined();
+      expect(result).toBe('instance-123');
     });
 
     it('should handle course with instances but no enrollment', () => {
@@ -822,7 +824,7 @@ describe('utils/lo-utils.ts', () => {
         instances: [{ id: 'instance-456' }],
       } as any;
       const result = getInstanceIdToLaunch(course, 'instance-456');
-      expect(result).toBeDefined();
+      expect(result).toBe('instance-456');
     });
   });
 
@@ -835,7 +837,6 @@ describe('utils/lo-utils.ts', () => {
         ],
       } as any;
       const result = getInstanceDetails(course, 'instance-456');
-      expect(result).toBeDefined();
       if (result) {
         expect(result.id).toBe('instance-456');
       }
@@ -1025,7 +1026,7 @@ describe('utils/lo-utils.ts', () => {
     it('should return true when passed and completed', () => {
       const grade = { completed: true, dateSuccess: '2024-01-01' } as any;
       const result = isSuccessfullyCompleted(grade);
-      expect(result).toBeTruthy(); // Returns dateSuccess string (truthy)
+      expect(result).toBe('2024-01-01');
     });
 
     it('should return false when not passed', () => {
@@ -1235,7 +1236,7 @@ describe('utils/lo-utils.ts', () => {
         learnerAttemptInfo: { currentAttemptNumber: 4 },
       } as any;
       const result = isAdminReset(loResource);
-      expect(result).toBeTruthy();
+      expect(result).toBe(true);
     });
 
     it('should return false when not admin reset', () => {
@@ -1561,9 +1562,10 @@ describe('utils/lo-utils.ts', () => {
         new Error('Fetch failed')
       );
 
-      await expect(
-        fetchCourseInstanceMapping(training, 'instance-1', courseInstanceMap)
-      ).resolves.not.toThrow();
+      await fetchCourseInstanceMapping(training, 'instance-1', courseInstanceMap);
+
+      // courseInstanceMap should remain unchanged when fetch fails
+      expect(Object.keys(courseInstanceMap)).toHaveLength(0);
     });
 
     it('should handle null response', async () => {
@@ -1618,9 +1620,9 @@ describe('utils/lo-utils.ts', () => {
         'instance:1'
       );
 
-      expect(result).toBeDefined();
-      expect(result?.cachedInstance).toBeDefined();
-      expect(result?.courseInstanceMap).toBeDefined();
+      expect(result).not.toBeNull();
+      expect(result?.cachedInstance.id).toBe('instance:1');
+      expect(result?.courseInstanceMap).toEqual({});
     });
 
     it('should fetch course mapping for non-course training without enrollment', async () => {
@@ -1643,7 +1645,6 @@ describe('utils/lo-utils.ts', () => {
         'instance:1'
       );
 
-      expect(result).toBeDefined();
       expect(result?.cachedInstance.id).toBe('instance:1');
     });
   });

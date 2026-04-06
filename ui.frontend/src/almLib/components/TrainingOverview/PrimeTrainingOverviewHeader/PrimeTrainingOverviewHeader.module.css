@@ -223,7 +223,10 @@ governing permissions and limitations under the License.
   margin-right: -50vw;
   width: 100vw;
   z-index: -1;
-  background: var(--header-background, linear-gradient(to right, rgba(0, 0, 0, 1), rgba(0, 0, 0, 0)));
+  background: var(
+    --header-background,
+    linear-gradient(to right, rgba(0, 0, 0, 1), rgba(0, 0, 0, 0))
+  );
   background-color: var(--header-background-color);
   background-size: cover !important;
   transition: inherit;
@@ -320,16 +323,19 @@ governing permissions and limitations under the License.
     width: 100%;
     border-radius: 2px;
   }
-  
+
   .headingContainer {
     width: 100%;
     max-width: var(--prime-container-max-width-mobile);
     min-height: 100%;
     padding: 0 20px;
   }
-  
+
   .headingContainer::before {
-    background: var(--header-background, linear-gradient(to right, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.85)));
+    background: var(
+      --header-background,
+      linear-gradient(to right, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.85))
+    );
   }
   .percent {
     bottom: 10px;

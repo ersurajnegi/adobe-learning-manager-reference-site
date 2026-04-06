@@ -24,7 +24,12 @@ import {
 } from '../../../models/PrimeModels';
 import { COMPLETED, JOBAID, LEARNING_PROGRAM, OTHER } from '../../../utils/constants';
 import { modifyTimeDDMMYY } from '../../../utils/dateTime';
-import { getALMObject, isAccAltCompletionEnabled, navigateToLogin, redirectToLoginAndAbort } from '../../../utils/global';
+import {
+  getALMObject,
+  isAccAltCompletionEnabled,
+  navigateToLogin,
+  redirectToLoginAndAbort,
+} from '../../../utils/global';
 import { getFormattedPrice } from '../../../utils/price';
 import {
   GetTranslation,
@@ -36,7 +41,13 @@ import styles from './PrimeTrainingList.module.css';
 import { canAddSnippet, getTrainingLink } from '../../../utils/lo-utils';
 import { splitStringIntoArray } from '../../../utils/catalog';
 import { ALMEffectivenessDialog } from '../../Common/ALMEffectivenessDialog';
-import { ADD_ICON, DOWNLOAD_ICON_WITHOUT_CIRCLE, REMOVE_ICON, ALTERNATE_COMPLETION_ICON, STANDARD_COMPLETION_ICON } from '../../../utils/inline_svg';
+import {
+  ADD_ICON,
+  DOWNLOAD_ICON_WITHOUT_CIRCLE,
+  REMOVE_ICON,
+  ALTERNATE_COMPLETION_ICON,
+  STANDARD_COMPLETION_ICON,
+} from '../../../utils/inline_svg';
 import { useJobAids } from '../../../hooks/useJobAids';
 import { downloadFile } from '../../../utils/widgets/utils';
 import { useAlert } from '../../../common/Alert/useAlert';
@@ -209,11 +220,12 @@ const PrimeTrainingList: React.FC<{
           {STANDARD_COMPLETION_ICON()}
         </div>
       );
-    }
-
-    else if (isAlternateCompleted) {
+    } else if (isAlternateCompleted) {
       return (
-        <div className={styles.completionStatus} title={GetTranslation('text.completedViaAlternate', true)}>
+        <div
+          className={styles.completionStatus}
+          title={GetTranslation('text.completedViaAlternate', true)}
+        >
           {ALTERNATE_COMPLETION_ICON()}
         </div>
       );

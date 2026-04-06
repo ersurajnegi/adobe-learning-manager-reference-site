@@ -595,9 +595,7 @@ const ALMPrimeStrip = (props: any) => {
         {heading?.name ? (
           <div className={styles.stripHeader}>
             <div className={styles.stripHeaderLeft}>
-              {heading?.icon ? (<div className={styles.stripHeaderIcon}>
-                {heading?.icon}
-              </div>) : null}
+              {heading?.icon ? <div className={styles.stripHeaderIcon}>{heading?.icon}</div> : null}
               <div>
                 <div className={styles.stripHeaderNameContainer}>
                   <h2 className={styles.stripContainerName}>
@@ -615,8 +613,12 @@ const ALMPrimeStrip = (props: any) => {
                       onClick={event => handleLinkClick(event, heading?.link)}
                       data-skip-link-target={widget.layoutAttributes?.id}
                     />
-                  </h2>  
-                  {heading?.showNewTag ? <span className={styles.stripHeaderNewTag}>{GetTranslation('alm.text.new')}</span> : null}
+                  </h2>
+                  {heading?.showNewTag ? (
+                    <span className={styles.stripHeaderNewTag}>
+                      {GetTranslation('alm.text.new')}
+                    </span>
+                  ) : null}
                 </div>
                 {heading?.description ? (
                   <div

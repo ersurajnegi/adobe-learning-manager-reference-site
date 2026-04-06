@@ -4,8 +4,15 @@ jest.mock('@almLib/utils/constants', () => ({
 }));
 
 import {
-  WIZARD_STEP, POPUP_VIEW, isNextButtonEnable, getIsRolesEnabled, getIsProductsEnabled,
-  checkIfWeCanShowPRLWizard, getProductsData, getRolesData, getLevelsData
+  WIZARD_STEP,
+  POPUP_VIEW,
+  isNextButtonEnable,
+  getIsRolesEnabled,
+  getIsProductsEnabled,
+  checkIfWeCanShowPRLWizard,
+  getProductsData,
+  getRolesData,
+  getLevelsData,
 } from '@almLib/utils/prlWizardUtils';
 
 describe('prlWizardUtils', () => {
@@ -34,7 +41,9 @@ describe('prlWizardUtils', () => {
   });
 
   it('checkIfWeCanShowPRLWizard', () => {
-    const account = { prlCriteria: { roles: { enabled: true }, products: { enabled: true } } } as any;
+    const account = {
+      prlCriteria: { roles: { enabled: true }, products: { enabled: true } },
+    } as any;
     expect(checkIfWeCanShowPRLWizard(account, [{}] as any, [{}] as any)).toBe(true);
     checkIfWeCanShowPRLWizard(account, [], [{}] as any);
   });
@@ -54,9 +63,15 @@ describe('prlWizardUtils', () => {
   });
 
   it('getLevelsData', () => {
+    const mockGetLevels = jest.fn().mockReturnValue(Promise.resolve());
     const account = { prlCriteria: { roles: { levelsEnabled: true } } } as any;
-    getLevelsData(account, jest.fn());
-    getLevelsData({} as any, jest.fn());
+    const result = getLevelsData(account, mockGetLevels);
+    // levelsEnabled is true so networkCall should be set from getRecommendationLevels
+    expect(mockGetLevels).toHaveBeenCalledTimes(1);
+    expect(result.networkCall).toBeInstanceOf(Promise);
+
+    const emptyResult = getLevelsData({} as any, jest.fn());
+    // No prlCriteria — networkCall resolves immediately without calling callback
+    expect(emptyResult.networkCall).toBeInstanceOf(Promise);
   });
 });
-

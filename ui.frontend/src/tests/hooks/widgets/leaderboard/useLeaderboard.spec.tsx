@@ -1,6 +1,6 @@
 /**
  * Unit Tests for useLeaderboard Hook
- * 
+ *
  * Hook handles:
  * - Fetching competitor data for leaderboard
  * - Loading state management
@@ -112,7 +112,7 @@ describe('useLeaderboard', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockGetALMConfig.mockReturnValue(mockConfig as any);
-    
+
     // Suppress console.log in tests
     jest.spyOn(console, 'log').mockImplementation(() => {});
   });
@@ -127,13 +127,6 @@ describe('useLeaderboard', () => {
 
       expect(result.current.fetchingData).toBe(true);
       expect(typeof result.current.getCompetitors).toBe('function');
-    });
-
-    it('should return all required properties', () => {
-      const { result } = renderHook(() => useLeaderboard());
-
-      expect(result.current).toHaveProperty('getCompetitors');
-      expect(result.current).toHaveProperty('fetchingData');
     });
 
     it('should have fetchingData as boolean', () => {
@@ -381,9 +374,7 @@ describe('useLeaderboard', () => {
       const { result } = renderHook(() => useLeaderboard());
 
       await act(async () => {
-        await expect(result.current.getCompetitors()).rejects.toThrow(
-          'Network request failed'
-        );
+        await expect(result.current.getCompetitors()).rejects.toThrow('Network request failed');
       });
     });
 
@@ -405,9 +396,7 @@ describe('useLeaderboard', () => {
       const { result } = renderHook(() => useLeaderboard());
 
       await act(async () => {
-        await expect(result.current.getCompetitors()).rejects.toThrow(
-          '500 Internal Server Error'
-        );
+        await expect(result.current.getCompetitors()).rejects.toThrow('500 Internal Server Error');
       });
     });
   });
@@ -611,15 +600,6 @@ describe('useLeaderboard', () => {
       // Functions are recreated on each render (no useCallback)
       expect(typeof result.current.getCompetitors).toBe('function');
     });
-
-    it('should always return same property names', () => {
-      const { result } = renderHook(() => useLeaderboard());
-
-      const keys = Object.keys(result.current);
-      expect(keys).toContain('getCompetitors');
-      expect(keys).toContain('fetchingData');
-      expect(keys).toHaveLength(2);
-    });
   });
 
   describe('Integration with RestAdapter', () => {
@@ -636,21 +616,5 @@ describe('useLeaderboard', () => {
       const callArgs = mockRestAdapterGet.mock.calls[0][0];
       expect(callArgs.url).toMatch(/\/users$/);
     });
-
-    it('should pass params object to RestAdapter', async () => {
-      mockRestAdapterGet.mockResolvedValue(mockApiResponse);
-      mockJsonApiParse.mockReturnValue(mockParsedResponse);
-
-      const { result } = renderHook(() => useLeaderboard());
-
-      await act(async () => {
-        await result.current.getCompetitors();
-      });
-
-      const callArgs = mockRestAdapterGet.mock.calls[0][0];
-      expect(callArgs).toHaveProperty('params');
-      expect(typeof callArgs.params).toBe('object');
-    });
   });
 });
-

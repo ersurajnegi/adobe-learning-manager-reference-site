@@ -1,17 +1,17 @@
 /**
  * Unit Tests for CommerceCustomHooks
- * 
+ *
  * NOTE: This is a complex class (527 lines) with extensive dependencies:
  * - Apollo Client (GraphQL)
  * - Multiple custom hooks instances
  * - Storage utilities
  * - Filter transformations
- * 
+ *
  * This lean test suite focuses on:
  * - Core business logic (filter transformations, SKU conversion)
  * - Login delegation patterns
  * - Cart operations
- * 
+ *
  * Recommend integration tests for complete Apollo/GraphQL flows.
  */
 
@@ -59,7 +59,7 @@ jest.mock('../../almLib/utils/global', () => ({
   getALMConfig: () => mockGetALMConfig(),
   isUserLoggedIn: () => mockIsUserLoggedIn(),
   redirectToLoginAndAbort: () => mockRedirectToLoginAndAbort(),
-  getItemFromStorage: (key) => mockGetItemFromStorage(key),
+  getItemFromStorage: key => mockGetItemFromStorage(key),
   setItemToStorage: (key, value) => mockSetItemToStorage(key, value),
   getQueryParamsFromUrl: () => mockGetQueryParamsFromUrl(),
 }));
@@ -81,7 +81,7 @@ jest.mock('../../almLib/common/AkamaiCustomHooks', () => ({
 
 jest.mock('../../almLib/utils/catalog', () => ({
   getIndividualFiltersForCommerce: jest.fn((options, state, key) => []),
-  sortList: jest.fn((list) => list),
+  sortList: jest.fn(list => list),
 }));
 
 jest.mock('../../almLib/utils/filters', () => ({
@@ -96,11 +96,11 @@ jest.mock('../../almLib/utils/filters', () => ({
     price: { list: [], maxPrice: 0 },
     skillLevel: { list: [] },
   })),
-  updateFilterList: jest.fn((list) => list),
+  updateFilterList: jest.fn(list => list),
 }));
 
 jest.mock('../../almLib/utils/jsonAPIAdapter', () => ({
-  parseCommerceResponse: jest.fn((items) => items || []),
+  parseCommerceResponse: jest.fn(items => items || []),
 }));
 
 jest.mock('../../almLib/utils/lo-utils', () => ({
@@ -134,14 +134,13 @@ describe('CommerceCustomHooks', () => {
 
   describe('Singleton Instance', () => {
     it('should export a singleton instance', () => {
-      expect(CommerceCustomHooksInstance).toBeDefined();
       expect(typeof CommerceCustomHooksInstance).toBe('object');
     });
 
     it('should have config properties', () => {
-      expect(CommerceCustomHooksInstance.primeCdnTrainingBaseEndpoint).toBeDefined();
-      expect(CommerceCustomHooksInstance.esBaseUrl).toBeDefined();
-      expect(CommerceCustomHooksInstance.almCdnBaseUrl).toBeDefined();
+      expect(CommerceCustomHooksInstance.primeCdnTrainingBaseEndpoint).toBe('https://cdn.example.com/training');
+      expect(CommerceCustomHooksInstance.esBaseUrl).toBe('https://es.example.com');
+      expect(CommerceCustomHooksInstance.almCdnBaseUrl).toBe('https://cdn.alm.example.com');
     });
   });
 
@@ -483,4 +482,3 @@ describe('CommerceCustomHooks', () => {
     });
   });
 });
-

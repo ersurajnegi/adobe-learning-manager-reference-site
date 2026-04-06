@@ -13,10 +13,8 @@ describe('social-utils', () => {
 
   it('getAlmConfirmationBadwordParams', () => {
     const result = getAlmConfirmationBadwordParams('post');
-    expect(result).toBeDefined();
     expect(result.title).toBe('alm.community.postNotPublished.label');
     expect(result.body).toBe('alm.community.postNotPublished.badWordFound');
     expect(result.actionlabel).toBe('text.close');
   });
 });
-

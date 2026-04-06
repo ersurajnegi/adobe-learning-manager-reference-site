@@ -27,7 +27,6 @@ describe('notification reducer', () => {
   it('should return initial state', () => {
     const state = notification(undefined, { type: '@@INIT' });
 
-    expect(state).toBeDefined();
     expect(state.notifications).toEqual([]);
     expect(state.next).toBe('');
     expect(state.announcements).toEqual({});
@@ -469,4 +468,3 @@ describe('notification reducer', () => {
     });
   });
 });
-

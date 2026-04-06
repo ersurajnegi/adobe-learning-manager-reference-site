@@ -315,9 +315,10 @@ describe('useCategoryCard', () => {
       });
 
       expect(mockNavigateToCatalogPage).toHaveBeenCalledWith({
-        selectedListableCatalogIds: 'catalog:123',
-        selectedRecommendationRoles: '',
-        selectedRecommendationProducts: '',
+        catalogs: 'catalog:123',
+        roles: '',
+        products: '',
+        convertParams: true,
       });
     });
 
@@ -334,9 +335,10 @@ describe('useCategoryCard', () => {
       });
 
       expect(mockNavigateToCatalogPage).toHaveBeenCalledWith({
-        selectedListableCatalogIds: '',
-        selectedRecommendationRoles: 'Test Catalog',
-        selectedRecommendationProducts: '',
+        catalogs: '',
+        roles: 'Test Catalog',
+        products: '',
+        convertParams: true,
       });
     });
 
@@ -353,9 +355,10 @@ describe('useCategoryCard', () => {
       });
 
       expect(mockNavigateToCatalogPage).toHaveBeenCalledWith({
-        selectedListableCatalogIds: '',
-        selectedRecommendationRoles: '',
-        selectedRecommendationProducts: 'Test Catalog',
+        catalogs: '',
+        roles: '',
+        products: 'Test Catalog',
+        convertParams: true,
       });
     });
 
@@ -372,9 +375,10 @@ describe('useCategoryCard', () => {
       });
 
       expect(mockNavigateToCatalogPage).toHaveBeenCalledWith({
-        selectedListableCatalogIds: '',
-        selectedRecommendationRoles: '',
-        selectedRecommendationProducts: '',
+        catalogs: '',
+        roles: '',
+        products: '',
+        convertParams: true,
       });
     });
 
@@ -392,9 +396,10 @@ describe('useCategoryCard', () => {
       });
 
       expect(mockNavigateToCatalogPage).toHaveBeenCalledWith({
-        selectedListableCatalogIds: '',
-        selectedRecommendationRoles: 'Special Category Name',
-        selectedRecommendationProducts: '',
+        catalogs: '',
+        roles: 'Special Category Name',
+        products: '',
+        convertParams: true,
       });
     });
   });

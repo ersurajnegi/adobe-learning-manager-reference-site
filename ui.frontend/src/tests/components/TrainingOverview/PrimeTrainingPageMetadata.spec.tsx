@@ -10,7 +10,7 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { IntlProvider } from 'react-intl';
 import { Provider } from 'react-redux';
@@ -19,10 +19,9 @@ import PrimeTrainingPageMetaData from '@components/TrainingOverview/PrimeTrainin
 
 // ─── Redux store ─────────────────────────────────────────────────────────────
 
-const mockStore = createStore(
-  (state: any = {}) => state,
-  { appState: { downloadProgress: [], appMode: 'ONLINE' } }
-);
+const mockStore = createStore((state: any = {}) => state, {
+  appState: { downloadProgress: [], appMode: 'ONLINE' },
+});
 
 // ─── window.ALM (must be set before component import resolution) ──────────────
 
@@ -344,7 +343,9 @@ describe('PrimeTrainingPageMetaData', () => {
 
   describe('Skills Section', () => {
     it('skills_nonEmpty_skillsSectionShown', () => {
-      const skills = [{ name: 'React', levelName: 'Intermediate', level: 'INTERMEDIATE', credits: 10 }];
+      const skills = [
+        { name: 'React', levelName: 'Intermediate', level: 'INTERMEDIATE', credits: 10 },
+      ];
       const { container } = renderComponent({ skills });
       expect(container.querySelector('[data-automationid="skills-achieved"]')).toBeInTheDocument();
       expect(container.querySelector('[data-automationid="React"]')).toBeInTheDocument();
@@ -358,7 +359,9 @@ describe('PrimeTrainingPageMetaData', () => {
 
   describe('Badge Section', () => {
     it('badge_withBadgeUrl_badgeSectionShown', () => {
-      const { container } = renderComponent({ badge: { badgeUrl: 'https://example.com/badge.png' } });
+      const { container } = renderComponent({
+        badge: { badgeUrl: 'https://example.com/badge.png' },
+      });
       expect(container.querySelector('[data-automationid="badgeUrl"]')).toBeInTheDocument();
     });
 
@@ -464,7 +467,8 @@ describe('PrimeTrainingPageMetaData', () => {
     it('bookmarkClick_callsUpdateBookMarkWithToggledValue', () => {
       const updateBookMark = jest.fn(() => Promise.resolve());
       const { container } = renderComponent({ updateBookMark });
-      const bookmarkButton = container.querySelector('[data-automationid="bookmark-status"]')
+      const bookmarkButton = container
+        .querySelector('[data-automationid="bookmark-status"]')
         ?.closest('button') as HTMLElement;
       fireEvent.click(bookmarkButton);
       // training.isBookmarked = false → toggles to true
@@ -508,9 +512,7 @@ describe('PrimeTrainingPageMetaData', () => {
       const { container } = renderComponent({
         trainingInstance: makeInstance({ completionDeadline: null }),
       });
-      expect(
-        container.querySelector('[data-automationid^="completion-deadline-info"]')
-      ).toBeNull();
+      expect(container.querySelector('[data-automationid^="completion-deadline-info"]')).toBeNull();
     });
   });
 
@@ -525,6 +527,107 @@ describe('PrimeTrainingPageMetaData', () => {
     it('whoShouldTake_absent_sectionHidden', () => {
       renderComponent({ training: makeTraining({ whoShouldTake: undefined }) });
       expect(screen.queryByText('alm.overview.who.should.attend')).toBeNull();
+    });
+  });
+
+  describe('Deep Link Auto-Play (enrollViaModuleClick with isAutoPlay)', () => {
+    it('should skip confirmation dialog when isAutoPlay is true and enrollOnClick is false', async () => {
+      // enrollOnClick is false in the mock user context (line 109)
+      // With isAutoPlay, enrollment should proceed without dialog
+      const mockSetEnrollViaModuleClick = jest.fn();
+      const mockEnrollHandler = jest.fn(() => Promise.resolve({ id: 'enrollment1' }));
+
+      renderComponent({
+        enrollViaModuleClick: {
+          id: 'course1',
+          moduleId: 'resource1',
+          instanceId: 'instance1',
+          isMultienrolled: false,
+          isAutoPlay: true,
+        },
+        setEnrollViaModuleClick: mockSetEnrollViaModuleClick,
+        enrollmentHandler: mockEnrollHandler,
+        isCourseEnrollable: true,
+      });
+
+      // When isAutoPlay is true, enrollment should be called directly (no dialog)
+      await waitFor(() => expect(mockEnrollHandler).toHaveBeenCalled());
+    });
+
+    it('should not auto-enroll when course is not enrollable', () => {
+      const mockSetEnrollViaModuleClick = jest.fn();
+      const mockEnrollHandler = jest.fn(() => Promise.resolve({ id: 'enrollment1' }));
+
+      renderComponent({
+        enrollViaModuleClick: {
+          id: 'course1',
+          moduleId: 'resource1',
+          instanceId: 'instance1',
+          isMultienrolled: false,
+          isAutoPlay: true,
+        },
+        setEnrollViaModuleClick: mockSetEnrollViaModuleClick,
+        enrollmentHandler: mockEnrollHandler,
+        isCourseEnrollable: false,
+      });
+
+      // Enrollment should NOT be called when course is not enrollable
+      expect(mockEnrollHandler).not.toHaveBeenCalled();
+    });
+
+    it('should not auto-enroll when enrollViaModuleClick has no id', () => {
+      const mockEnrollHandler = jest.fn(() => Promise.resolve({ id: 'enrollment1' }));
+
+      renderComponent({
+        enrollViaModuleClick: {},
+        enrollmentHandler: mockEnrollHandler,
+      });
+
+      // No enrollment trigger without a valid enrollViaModuleClick id
+      expect(mockEnrollHandler).not.toHaveBeenCalled();
+    });
+
+    it('should clear enrollViaModuleClick state on enrollment error', async () => {
+      const mockSetEnrollViaModuleClick = jest.fn();
+      const mockEnrollHandler = jest.fn(() => Promise.reject(new Error('enrollment_failed')));
+
+      renderComponent({
+        enrollViaModuleClick: {
+          id: 'course1',
+          moduleId: 'resource1',
+          instanceId: 'instance1',
+          isMultienrolled: false,
+          isAutoPlay: true,
+        },
+        setEnrollViaModuleClick: mockSetEnrollViaModuleClick,
+        enrollmentHandler: mockEnrollHandler,
+        isCourseEnrollable: true,
+      });
+
+      // State should be cleared after enrollment error
+      await waitFor(() => expect(mockSetEnrollViaModuleClick).toHaveBeenCalledWith([]));
+    });
+
+    it('should render with retired instance and not trigger enrollment', () => {
+      const mockEnrollHandler = jest.fn(() => Promise.resolve({ id: 'enrollment1' }));
+
+      renderComponent({
+        trainingInstance: {
+          ...defaultProps.trainingInstance,
+          state: 'Retired',
+        },
+        enrollViaModuleClick: {
+          id: 'course1',
+          moduleId: 'resource1',
+          instanceId: 'instance1',
+          isMultienrolled: false,
+          isAutoPlay: true,
+        },
+        enrollmentHandler: mockEnrollHandler,
+        isCourseEnrollable: false,
+      });
+
+      expect(mockEnrollHandler).not.toHaveBeenCalled();
     });
   });
 });

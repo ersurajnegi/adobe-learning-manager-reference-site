@@ -371,7 +371,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         return;
       };
 
-      if (enrollOnClick) {
+      if (enrollOnClick || enrollViaModuleClick.isAutoPlay) {
         makeEnrollmentCall();
         return;
       }
@@ -399,7 +399,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         setEnrollViaModuleClick([]) // setting empty
       );
     }
-  }, [enrollViaModuleClick, user]);
+  }, [enrollViaModuleClick, user, isCourseNotEnrollable]);
 
   useEffect(() => {
     document.addEventListener(PrimeEvent.PLAYER_CLOSE, handlePlayerClose);
@@ -853,7 +853,10 @@ const PrimeTrainingPageMetaData: React.FC<{
           );
           return;
         }
-        if (isFirstModuleCrOrVc() || isFirstResourceType(ACTIVITY)) {
+        if (
+          (isFirstModuleCrOrVc() || isFirstResourceType(ACTIVITY)) &&
+          !enrollViaModuleClick.isAutoPlay
+        ) {
           return;
         }
         if (
@@ -867,6 +870,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       }
       setEnrollViaModuleClick([]); // setting empty once enrollment is done
     } catch (error: any) {
+      setEnrollViaModuleClick([]);
       if (error.message === PAPI_ERROR_CODES.ERROR_ENROLLMENT_WAITLIST_FULL) {
         almConfirmationAlert(
           GetTranslation('alm.error.waitlist.limit.title'),
@@ -3274,9 +3278,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       <div className={`${styles.backgroundButton}`}>
         <button
           className={`almButton mobile secondary ${styles.bookmarkButton}`}
-          onClick={() =>
-            handleOfflineDownloadControlClick(downloadCompleted, isButtonDisabled)
-          }
+          onClick={() => handleOfflineDownloadControlClick(downloadCompleted, isButtonDisabled)}
           disabled={isButtonDisabled}
           data-automationid="download-lo"
           aria-label={GetTranslationsReplaced(

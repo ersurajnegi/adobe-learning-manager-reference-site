@@ -269,7 +269,11 @@ const defaultProps = {
 };
 
 const renderWithIntl = (ui: React.ReactElement) =>
-  render(<IntlProvider locale="en" messages={{}}>{ui}</IntlProvider>);
+  render(
+    <IntlProvider locale="en" messages={{}}>
+      {ui}
+    </IntlProvider>
+  );
 
 // ─── Tests ────────────────────────────────────────────────────────────────────
 
@@ -358,10 +362,14 @@ describe('PrimeModuleItem', () => {
     it('passedAndCompletedGrade_checkmarkShown_noLock', () => {
       mockGetEnrollment.mockReturnValue({
         state: 'COMPLETED',
-        loResourceGrades: [{ id: 'resource-1_grade', hasPassed: true, completed: true, dateStarted: '2024-01-01' }],
+        loResourceGrades: [
+          { id: 'resource-1_grade', hasPassed: true, completed: true, dateStarted: '2024-01-01' },
+        ],
       });
 
-      renderWithIntl(<PrimeModuleItem {...defaultProps} isRootLOEnrolled={true} isParentLOEnrolled={true} />);
+      renderWithIntl(
+        <PrimeModuleItem {...defaultProps} isRootLOEnrolled={true} isParentLOEnrolled={true} />
+      );
 
       expect(screen.getByTestId('checkmark-icon')).toBeInTheDocument();
       expect(screen.queryByTestId('lock-icon')).not.toBeInTheDocument();
@@ -372,15 +380,13 @@ describe('PrimeModuleItem', () => {
       // when isPartOfLP=true and isParentLOEnrolled=false → false → checkmark suppressed
       mockGetEnrollment.mockReturnValue({
         state: 'COMPLETED',
-        loResourceGrades: [{ id: 'resource-1_grade', hasPassed: true, completed: true, dateStarted: '2024-01-01' }],
+        loResourceGrades: [
+          { id: 'resource-1_grade', hasPassed: true, completed: true, dateStarted: '2024-01-01' },
+        ],
       });
 
       renderWithIntl(
-        <PrimeModuleItem
-          {...defaultProps}
-          isPartOfLP={true}
-          isParentLOEnrolled={false}
-        />
+        <PrimeModuleItem {...defaultProps} isPartOfLP={true} isParentLOEnrolled={false} />
       );
 
       expect(screen.queryByTestId('checkmark-icon')).not.toBeInTheDocument();
@@ -450,9 +456,7 @@ describe('PrimeModuleItem', () => {
 
   describe('Last played indicator', () => {
     it('matchingResourceId_lastVisitedIndicatorShown', () => {
-      renderWithIntl(
-        <PrimeModuleItem {...defaultProps} lastPlayingLoResourceId="resource-1" />
-      );
+      renderWithIntl(<PrimeModuleItem {...defaultProps} lastPlayingLoResourceId="resource-1" />);
 
       // IntlProvider with no messages falls back to the message ID
       expect(screen.getByText('alm.module.lastVisited')).toBeInTheDocument();
@@ -463,9 +467,7 @@ describe('PrimeModuleItem', () => {
       mockGetEnrollment.mockReturnValue(null);
       mockCheckIsEnrolled.mockReturnValue(false);
 
-      renderWithIntl(
-        <PrimeModuleItem {...defaultProps} lastPlayingLoResourceId="resource-1" />
-      );
+      renderWithIntl(<PrimeModuleItem {...defaultProps} lastPlayingLoResourceId="resource-1" />);
 
       expect(screen.queryByText('alm.module.lastVisited')).not.toBeInTheDocument();
     });
@@ -599,7 +601,9 @@ describe('PrimeModuleItem', () => {
       mockIsRevisitAllowed.mockReturnValue(false);
       mockGetEnrollment.mockReturnValue({
         state: 'ACTIVE',
-        loResourceGrades: [{ id: 'resource-1', dateStarted: '2024-01-01', hasPassed: false, completed: false }],
+        loResourceGrades: [
+          { id: 'resource-1', dateStarted: '2024-01-01', hasPassed: false, completed: false },
+        ],
       });
 
       renderWithIntl(
@@ -608,7 +612,11 @@ describe('PrimeModuleItem', () => {
           loResource={{
             ...mockLoResource,
             multipleAttemptEnabled: true,
-            multipleAttempt: { timeBetweenAttempts: 0, maxAttemptCount: 3, infiniteAttempts: false },
+            multipleAttempt: {
+              timeBetweenAttempts: 0,
+              maxAttemptCount: 3,
+              infiniteAttempts: false,
+            },
             learnerAttemptInfo: { attemptsFinishedCount: 2, currentAttemptNumber: 2 },
           }}
         />
@@ -644,19 +652,20 @@ describe('PrimeModuleItem', () => {
 
       renderWithIntl(<PrimeModuleItem {...defaultProps} />);
       // Wrap in act() to flush the setShowDialog(true) state update and its resulting useEffect
-      act(() => { userEvent.click(screen.getByRole('button')); });
+      act(() => {
+        userEvent.click(screen.getByRole('button'));
+      });
 
       expect(mockDisplayPendingRequirements).toHaveBeenCalledTimes(1);
       expect(mockDisplayPendingRequirements).toHaveBeenCalledWith(
-        true,   // hasPendingPrerequisites
-        false,  // parentHasEnforcedPrerequisites (defaultProps)
-        false,  // parentHasSubLoOrderEnforced (defaultProps)
-        false,  // isPartOfLP (defaultProps)
-        false,  // isPartOfCertification
+        true, // hasPendingPrerequisites
+        false, // parentHasEnforcedPrerequisites (defaultProps)
+        false, // parentHasSubLoOrderEnforced (defaultProps)
+        false, // isPartOfLP (defaultProps)
+        false, // isPartOfCertification
         mockAlmAlert
       );
     });
-
   });
 
   describe('itemClickHandler — preview not logged in', () => {
@@ -700,7 +709,9 @@ describe('PrimeModuleItem', () => {
       userEvent.click(screen.getByRole('button'));
 
       expect(mockStoreActionInNonLoggedMode).not.toHaveBeenCalled();
-      expect(launchPlayerHandler).toHaveBeenCalledWith(expect.objectContaining({ id: 'training-1' }));
+      expect(launchPlayerHandler).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 'training-1' })
+      );
     });
   });
 
@@ -723,7 +734,6 @@ describe('PrimeModuleItem', () => {
         body: { lastPlayingChildLp: '', lastPlayingCourse: 'training-1' },
       });
     });
-
   });
 
   describe('File submission states', () => {
@@ -846,9 +856,7 @@ describe('PrimeModuleItem', () => {
         />
       );
 
-      expect(
-        screen.queryByText('alm.overview.checklistFailInfo')
-      ).not.toBeInTheDocument();
+      expect(screen.queryByText('alm.overview.checklistFailInfo')).not.toBeInTheDocument();
     });
   });
 
@@ -857,7 +865,9 @@ describe('PrimeModuleItem', () => {
       mockUseResource.mockReturnValue({ ...mockResource, contentType: 'LTI' });
       mockGetEnrollment.mockReturnValue({
         state: 'ACTIVE',
-        loResourceGrades: [{ id: 'resource-1', dateStarted: '2024-01-01', hasPassed: false, completed: false }],
+        loResourceGrades: [
+          { id: 'resource-1', dateStarted: '2024-01-01', hasPassed: false, completed: false },
+        ],
       });
       mockGetTranslation.mockImplementation((key: string) => {
         if (key === 'lti.grades.banner.header') return 'LTI Banner Header';
@@ -873,7 +883,9 @@ describe('PrimeModuleItem', () => {
       mockUseResource.mockReturnValue({ ...mockResource, contentType: 'LTI' });
       mockGetEnrollment.mockReturnValue({
         state: 'COMPLETED',
-        loResourceGrades: [{ id: 'resource-1', dateStarted: '2024-01-01', hasPassed: true, completed: true }],
+        loResourceGrades: [
+          { id: 'resource-1', dateStarted: '2024-01-01', hasPassed: true, completed: true },
+        ],
       });
 
       renderWithIntl(<PrimeModuleItem {...defaultProps} />);
@@ -889,14 +901,11 @@ describe('PrimeModuleItem', () => {
         timeSlot: { startTime: '2024-01-01T10:00:00Z', endTime: '2024-01-01T11:00:00Z' },
       };
 
-      renderWithIntl(
-        <PrimeModuleItem {...defaultProps} loResource={loResourceWithTimeSlot} />
-      );
+      renderWithIntl(<PrimeModuleItem {...defaultProps} loResource={loResourceWithTimeSlot} />);
 
       // The access limit section has id="access-limit-resource-1" and contains the Info icon
       expect(screen.getByTestId('info-icon')).toBeInTheDocument();
     });
-
   });
 
   describe('Reviewer block', () => {
@@ -909,14 +918,17 @@ describe('PrimeModuleItem', () => {
       renderWithIntl(
         <PrimeModuleItem
           {...defaultProps}
-          loResource={{ ...mockLoResource, showChecklistComment: true, checklistComment: 'Good work' }}
+          loResource={{
+            ...mockLoResource,
+            showChecklistComment: true,
+            checklistComment: 'Good work',
+          }}
         />
       );
 
       expect(screen.getByText('Reviewer Remarks')).toBeInTheDocument();
       expect(screen.getByText('Good work')).toBeInTheDocument();
     });
-
   });
 
   describe('attemptDescription', () => {
@@ -983,7 +995,9 @@ describe('PrimeModuleItem', () => {
       mockUseResource.mockReturnValue({ ...mockResource, hasQuiz: true });
       mockGetEnrollment.mockReturnValue({
         state: 'COMPLETED',
-        loResourceGrades: [{ id: 'resource-1', dateStarted: '2024-01-01', hasPassed: true, completed: true }],
+        loResourceGrades: [
+          { id: 'resource-1', dateStarted: '2024-01-01', hasPassed: true, completed: true },
+        ],
       });
 
       renderWithIntl(
@@ -1002,7 +1016,9 @@ describe('PrimeModuleItem', () => {
       mockUseResource.mockReturnValue({ ...mockResource, hasQuiz: true });
       mockGetEnrollment.mockReturnValue({
         state: 'ACTIVE',
-        loResourceGrades: [{ id: 'resource-1', dateStarted: '2024-01-01', hasPassed: false, completed: false }],
+        loResourceGrades: [
+          { id: 'resource-1', dateStarted: '2024-01-01', hasPassed: false, completed: false },
+        ],
       });
       return {
         ...mockLoResource,
@@ -1031,13 +1047,21 @@ describe('PrimeModuleItem', () => {
       const launchPlayerHandler = jest.fn();
 
       renderWithIntl(
-        <PrimeModuleItem {...defaultProps} loResource={loResource} launchPlayerHandler={launchPlayerHandler} />
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={loResource}
+          launchPlayerHandler={launchPlayerHandler}
+        />
       );
 
       const reattemptBtn = screen.getByText('alm.mqa.reattempt').closest('button')!;
       userEvent.click(reattemptBtn);
 
-      expect(mockAlmAlert).toHaveBeenCalledWith(true, 'alm.mqa.module.locked.message', expect.any(String));
+      expect(mockAlmAlert).toHaveBeenCalledWith(
+        true,
+        'alm.mqa.module.locked.message',
+        expect.any(String)
+      );
       expect(launchPlayerHandler).not.toHaveBeenCalled();
     });
 
@@ -1046,7 +1070,11 @@ describe('PrimeModuleItem', () => {
       const launchPlayerHandler = jest.fn();
 
       renderWithIntl(
-        <PrimeModuleItem {...defaultProps} loResource={loResource} launchPlayerHandler={launchPlayerHandler} />
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={loResource}
+          launchPlayerHandler={launchPlayerHandler}
+        />
       );
 
       const reattemptBtn = screen.getByText('alm.mqa.reattempt').closest('button')!;
@@ -1068,7 +1096,11 @@ describe('PrimeModuleItem', () => {
           loResource={{
             ...mockLoResource,
             multipleAttemptEnabled: true,
-            multipleAttempt: { timeBetweenAttempts: 60, maxAttemptCount: 3, infiniteAttempts: false },
+            multipleAttempt: {
+              timeBetweenAttempts: 60,
+              maxAttemptCount: 3,
+              infiniteAttempts: false,
+            },
             learnerAttemptInfo: {
               attemptsFinishedCount: 1,
               lastAttemptEndTime: '2099-01-01T00:00:00Z',
@@ -1105,6 +1137,140 @@ describe('PrimeModuleItem', () => {
 
       expect(removeListenerSpy).toHaveBeenCalledWith('resize', expect.any(Function));
       removeListenerSpy.mockRestore();
+    });
+  });
+
+  describe('Deep Link Auto-Play', () => {
+    const deepLinkResource = {
+      ...mockLoResource,
+      id: 'course:12345_67890_13549656_0',
+    };
+
+    const renderModule = (overrides: any = {}) => {
+      return renderWithIntl(
+        <PrimeModuleItem
+          training={overrides.training || mockTraining}
+          trainingInstance={overrides.trainingInstance || mockTrainingInstance}
+          launchPlayerHandler={mockLaunchPlayerHandler}
+          loResource={overrides.loResource || deepLinkResource}
+          isPreviewEnabled={false}
+          canPlay={true}
+          updateFileSubmissionUrl={mockUpdateFileSubmissionUrl}
+          isParentLOEnrolled={false}
+          isRootLOEnrolled={false}
+          isRootLoPreviewEnabled={false}
+          isParentFlexLP={false}
+          parentHasEnforcedPrerequisites={false}
+          parentHasSubLoOrderEnforced={false}
+          lastPlayingLoResourceId=""
+          setTimeBetweenAttemptEnabled={mockSetTimeBetweenAttemptEnabled}
+          timeBetweenAttemptEnabled={false}
+          updatePlayerLoState={mockUpdatePlayerLoState}
+          isRootLoCompleted={false}
+          setEnrollViaModuleClick={mockSetEnrollViaModuleClick}
+        />
+      );
+    };
+
+    afterEach(() => {
+      window.location.hash = '';
+    });
+
+    it('should trigger enrollment when moduleId in URL matches and user is not enrolled', async () => {
+      window.location.hash = '#/course/12345/instance/67890?moduleId=13549656_0';
+      mockCheckIsEnrolled.mockReturnValue(false);
+      mockGetEnrollment.mockReturnValue(null);
+
+      await act(async () => {
+        renderModule();
+      });
+
+      expect(mockSetEnrollViaModuleClick).toHaveBeenCalledWith(
+        expect.objectContaining({ isAutoPlay: true })
+      );
+    });
+
+    it('should skip enrollment and attempt player launch when enrolled and moduleId matches', async () => {
+      window.location.hash = '#/course/12345/instance/67890?moduleId=13549656_0';
+      mockCheckIsEnrolled.mockReturnValue(true);
+      mockGetEnrollment.mockReturnValue({
+        state: 'ACTIVE',
+        loResourceGrades: [],
+      });
+
+      await act(async () => {
+        renderModule();
+      });
+
+      // When enrolled, auto-play should NOT trigger enrollment flow — it goes to player path
+      expect(mockSetEnrollViaModuleClick).not.toHaveBeenCalled();
+    });
+
+    it('should not trigger auto-play when moduleId does not match', async () => {
+      window.location.hash = '#/course/12345/instance/67890?moduleId=99999_0';
+      mockCheckIsEnrolled.mockReturnValue(false);
+      mockGetEnrollment.mockReturnValue(null);
+
+      await act(async () => {
+        renderModule();
+      });
+
+      expect(mockSetEnrollViaModuleClick).not.toHaveBeenCalled();
+      expect(mockLaunchPlayerHandler).not.toHaveBeenCalled();
+    });
+
+    it('should not trigger auto-play when no moduleId in URL', async () => {
+      window.location.hash = '#/course/12345/instance/67890';
+      mockCheckIsEnrolled.mockReturnValue(true);
+
+      await act(async () => {
+        renderModule();
+      });
+
+      expect(mockLaunchPlayerHandler).not.toHaveBeenCalled();
+    });
+
+    it('should not trigger auto-play when instance is retired', async () => {
+      window.location.hash = '#/course/12345/instance/67890?moduleId=13549656_0';
+      mockCheckIsEnrolled.mockReturnValue(false);
+      mockGetEnrollment.mockReturnValue(null);
+
+      await act(async () => {
+        renderModule({
+          trainingInstance: { ...mockTrainingInstance, state: 'Retired' },
+        });
+      });
+
+      expect(mockSetEnrollViaModuleClick).not.toHaveBeenCalled();
+      expect(mockLaunchPlayerHandler).not.toHaveBeenCalled();
+    });
+
+    it('should normalize moduleId without _0 suffix', async () => {
+      window.location.hash = '#/course/12345/instance/67890?moduleId=13549656';
+      mockCheckIsEnrolled.mockReturnValue(false);
+      mockGetEnrollment.mockReturnValue(null);
+
+      await act(async () => {
+        renderModule();
+      });
+
+      expect(mockSetEnrollViaModuleClick).toHaveBeenCalledWith(
+        expect.objectContaining({ isAutoPlay: true })
+      );
+    });
+
+    it('should also match moduleId from /module/ path format', async () => {
+      window.location.hash = '#/course/12345/instance/67890/module/13549656_0';
+      mockCheckIsEnrolled.mockReturnValue(false);
+      mockGetEnrollment.mockReturnValue(null);
+
+      await act(async () => {
+        renderModule();
+      });
+
+      expect(mockSetEnrollViaModuleClick).toHaveBeenCalledWith(
+        expect.objectContaining({ isAutoPlay: true })
+      );
     });
   });
 });

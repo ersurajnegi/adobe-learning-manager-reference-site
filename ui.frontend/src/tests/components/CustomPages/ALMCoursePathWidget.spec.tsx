@@ -23,6 +23,7 @@ jest.mock('@components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper', () => ({
   showRating: jest.fn(() => false),
   showEffectivenessIndex: jest.fn(() => false),
   showAuthorInfo: jest.fn(() => false),
+  showRecommendedReason: jest.fn(() => false),
 }));
 
 jest.mock('@components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper', () => ({

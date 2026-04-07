@@ -329,11 +329,39 @@ export interface FilterState {
   announcedGroups: FilterType;
 }
 
+// Mapping from React filter types to Learner Desktop URL param names
+const LEARNER_DESKTOP_PARAM_MAP: { [key: string]: string } = {
+  catalogs: 'selectedListableCatalogIds',
+  products: 'selectedRecommendationProducts',
+  roles: 'selectedRecommendationRoles',
+  levels: 'selectedPrlLevels',
+};
+
+// Helper to parse Learner Desktop format: ["value1","value2"] -> ["value1", "value2"]
+const parseLearnerDesktopFormat = (param: string): string[] => {
+  if (!param) return [];
+  // Remove brackets and quotes, then split by comma
+  const parsed = param.replace(/^\[|\]$/g, '').replace(/"/g, '');
+  return parsed ? parsed.split(',').map(s => s.trim()) : [];
+};
+
 export const updateFilterList = (list: any, filtersFromUrl: any, type: string) => {
+  // Check for React format first (e.g., catalogs=cat1,cat2)
   let filtersFromUrlTypeSplitArray = filtersFromUrl[type] ? filtersFromUrl[type].split(',') : [];
 
+  // If empty, check for Learner Desktop format (e.g., selectedListableCatalogIds=["cat1","cat2"])
+  if (filtersFromUrlTypeSplitArray.length === 0) {
+    const learnerDesktopParam = LEARNER_DESKTOP_PARAM_MAP[type];
+    if (learnerDesktopParam && filtersFromUrl[learnerDesktopParam]) {
+      filtersFromUrlTypeSplitArray = parseLearnerDesktopFormat(filtersFromUrl[learnerDesktopParam]);
+    }
+  }
+
   list?.forEach((item: any) => {
-    if (filtersFromUrlTypeSplitArray?.includes(item.value)) {
+    if (
+      filtersFromUrlTypeSplitArray?.includes(String(item.value)) ||
+      filtersFromUrlTypeSplitArray?.includes(item.label)
+    ) {
       item.checked = true;
     }
   });

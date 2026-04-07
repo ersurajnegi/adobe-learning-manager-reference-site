@@ -73,7 +73,8 @@ public class EmbeddableLrngWidgetListDS extends SlingAllMethodsServlet {
 
           List<EmbeddableLrngWidgetConfig> widgets =
               EmbeddableLrngWidgetUtils.getEmbeddableWidgetsConfig(hostName, clientBuilderFactory);
-          List<EmbeddableLrngWidgetConfig> availableWidgetsList = getAvailableWidgets(widgets);
+          List<EmbeddableLrngWidgetConfig> availableWidgetsList =
+              widgets != null ? getAvailableWidgets(widgets) : new ArrayList<>();
 
           for (EmbeddableLrngWidgetConfig widgetConfig : availableWidgetsList) {
             ValueMap vm = new ValueMapDecorator(new HashMap<String, Object>());

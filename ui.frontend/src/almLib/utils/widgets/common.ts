@@ -150,6 +150,8 @@ export interface Attributes {
   disableLinks?: boolean;
   catalogIds?: number[] | string;
   heading?: string;
+  title?: string;
+  description?: string;
   skillName?: string[] | string;
   tagName?: string[] | string;
   loTypes?: string[] | string;
@@ -365,7 +367,7 @@ export const enum WidgetType {
   PRL_WIZARD = 'com.adobe.captivateprime.prlWizard',
   PRL_CHIPS = 'com.adobe.captivateprime.prlChips',
   LEVEL_SELECTOR = 'com.adobe.captivateprime.lostrip.test',
-  RECOMMENDATIONS = 'com.adobe.captivateprime.lostrip.test',
+  RECOMMENDATIONS = 'com.adobe.captivateprime.recommendations',
   RECOMMENDATIONS_STRIP = 'com.adobe.captivateprime.lostrip.reco',
   DISCOVERY_RECO = 'com.adobe.captivateprime.lostrip.discovery',
   CATEGORY = 'com.adobe.captivateprime.category',

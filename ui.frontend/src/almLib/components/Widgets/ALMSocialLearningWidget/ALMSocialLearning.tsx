@@ -85,6 +85,9 @@ const ALMSocialLearning = (props: any) => {
   };
 
   function isSocialLinkDisabled() {
+    if (widget?.attributes?.disableLinks) {
+      return true;
+    }
     const config = getWidgetConfig();
     const isMobileWeb = getALMConfig().learnerMobileApp;
     return config?.disableLinks || config?.disableSocialWidgetLink || isMobileWeb;
@@ -308,8 +311,9 @@ const ALMSocialLearning = (props: any) => {
     );
   };
 
-  const heading = GetTranslation(`${widgetId}.title`);
-  const widgetDescription = GetTranslation(`${widgetId}.description`);
+  const heading = GetTranslation(`${widgetId}.title`) || widget.attributes?.title;
+  const widgetDescription =
+    GetTranslation(`${widgetId}.description`) || widget.attributes?.description;
 
   const renderContent = () => {
     if (fetchingData) {

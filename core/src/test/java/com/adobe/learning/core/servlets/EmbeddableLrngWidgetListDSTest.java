@@ -7,6 +7,7 @@ import static org.mockito.Mockito.lenient;
 import com.adobe.granite.ui.components.ds.DataSource;
 import com.adobe.granite.ui.components.ds.SimpleDataSource;
 import com.adobe.learning.core.services.GlobalConfigurationService;
+import com.adobe.learning.core.utils.HttpClientBuilderFactoryMock;
 import com.google.gson.JsonObject;
 import io.wcm.testing.mock.aem.junit5.AemContext;
 import io.wcm.testing.mock.aem.junit5.AemContextExtension;
@@ -14,6 +15,7 @@ import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import org.apache.http.osgi.services.HttpClientBuilderFactory;
 import org.apache.sling.api.resource.Resource;
 import org.apache.sling.api.resource.ValueMap;
 import org.junit.jupiter.api.BeforeEach;
@@ -35,6 +37,12 @@ public class EmbeddableLrngWidgetListDSTest {
   public void setUp() throws Exception {
     dsServlet = new EmbeddableLrngWidgetListDS();
 
+    HttpClientBuilderFactory clientBuilderFactory = new HttpClientBuilderFactoryMock();
+    Field clientBuilderFactoryField =
+        EmbeddableLrngWidgetListDS.class.getDeclaredField("clientBuilderFactory");
+    clientBuilderFactoryField.setAccessible(true);
+    clientBuilderFactoryField.set(null, clientBuilderFactory);
+
     JsonObject adminConfigs = new JsonObject();
     adminConfigs.addProperty("almBaseURL", "https://learningmanagerstage1.adobe.com");
     adminConfigs.addProperty("theme.background", "transparent");
@@ -43,6 +51,8 @@ public class EmbeddableLrngWidgetListDSTest {
     Field replicatorField = EmbeddableLrngWidgetListDS.class.getDeclaredField("configService");
     replicatorField.setAccessible(true);
     replicatorField.set(dsServlet, configService);
+
+    ctx.registerService(HttpClientBuilderFactory.class, clientBuilderFactory);
 
     ctx.registerService(
         GlobalConfigurationService.class,

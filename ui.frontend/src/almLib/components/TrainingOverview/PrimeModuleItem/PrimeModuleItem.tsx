@@ -440,19 +440,19 @@ const PrimeModuleItem: React.FC<{
     });
   };
 
-  const enrollOnModuleClick = () => {
+  const enrollOnModuleClick = (isAutoPlay = false) => {
     const isMultienrolled = getEnrolledInstancesCount(training) > 1;
-
     setEnrollViaModuleClick({
       id: training.id,
       moduleId: loResource.id,
       instanceId: trainingInstance.id,
       isMultienrolled: isMultienrolled,
+      isAutoPlay: isAutoPlay,
     });
     updatePlayerState();
   };
 
-  const itemClickHandler = (event: any, reattemptButtonClicked = false) => {
+  const itemClickHandler = (event: any, reattemptButtonClicked = false, isAutoPlay = false) => {
     if (isPartOfParentLO && !isParentLOEnrolled && !isModulePreviewAble) {
       return;
     }
@@ -479,7 +479,10 @@ const PrimeModuleItem: React.FC<{
     if (moduleStopOnSuccessfulComplete() && reattemptButtonClicked) {
       return;
     }
-    if ((isEnrolled && !isClassroomOrVC) || (isModulePreviewAble && isPrimeUserLoggedIn)) {
+    if (
+      (isEnrolled && (!isClassroomOrVC || isAutoPlay)) ||
+      (isModulePreviewAble && isPrimeUserLoggedIn)
+    ) {
       if (
         checkIfLinkedInLearningCourse(training) &&
         getALMConfig().handleLinkedInContentExternally
@@ -548,6 +551,7 @@ const PrimeModuleItem: React.FC<{
   const [fileUploadProgress, setFileUploadProgress] = useState(state.fileUpload.uploadProgress);
 
   const inputRef = useRef<null | HTMLInputElement>(null);
+  const autoPlayTriggered = useRef(false);
   const startFileUpload = (event: any) => {
     event?.stopPropagation();
     (inputRef?.current as HTMLInputElement)?.click();
@@ -894,7 +898,7 @@ const PrimeModuleItem: React.FC<{
     return false;
   };
 
-  const resourceClickHandler = async (event: any) => {
+  const resourceClickHandler = async (event: any, isAutoPlay = false) => {
     const isCourse = !(isPartOfLP || isPartOfCertification);
     const isNotEnrolled = isCourse ? !isEnrolled : !isParentFlexLP && !isRootLOEnrolled;
 
@@ -919,7 +923,7 @@ const PrimeModuleItem: React.FC<{
           return;
         }
         if (!training.hasPreview) {
-          enrollOnModuleClick();
+          enrollOnModuleClick(isAutoPlay);
           return;
         }
       }
@@ -932,11 +936,32 @@ const PrimeModuleItem: React.FC<{
     const canLaunch = (allowLaunch && !isLockedBetweenAttempts) || loResourceGrade.completed;
 
     if (canLaunch) {
-      itemClickHandler(event);
+      itemClickHandler(event, false, isAutoPlay);
     } else {
       almAlert(true, GetTranslation('alm.mqa.module.locked.message'), AlertType.error);
     }
   };
+
+  // One-click enrolment: if moduleId is in the URL and matches this module, auto-trigger resourceClickHandler
+  useEffect(() => {
+    if (autoPlayTriggered.current) {
+      return;
+    }
+    if (trainingInstance.state === RETIRED) {
+      return;
+    }
+    const hash = window.location.hash || '';
+    const moduleIdMatch = hash.match(/[?&]moduleId=([^&]*)/) || hash.match(/\/module\/([^/?&]*)/);
+    if (!moduleIdMatch) {
+      return;
+    }
+    const urlModuleId = moduleIdMatch[1].includes('_') ? moduleIdMatch[1] : `${moduleIdMatch[1]}_0`;
+    if (!loResource.id.endsWith(urlModuleId)) {
+      return;
+    }
+    autoPlayTriggered.current = true;
+    resourceClickHandler(new Event('autoplay'), true);
+  }, [loResource.id]);
 
   if (loResource.learnerAttemptInfo) {
     if (attemptsDone < loResource.learnerAttemptInfo.attemptsFinishedCount && !gradeHasPassed()) {

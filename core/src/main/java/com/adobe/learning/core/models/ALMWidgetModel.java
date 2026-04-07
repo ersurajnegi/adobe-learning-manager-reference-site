@@ -78,7 +78,8 @@ public class ALMWidgetModel {
       }
 
       Optional<ALMWidgetConfig> opSelectedWidgetConfig =
-          availableWidgetsList.stream()
+          availableWidgetsList
+              .stream()
               .filter(widget -> widget.getRef().equals(selectedWidgetRef))
               .findFirst();
       ALMWidgetConfig selectedWidgetConfig;
@@ -253,7 +254,8 @@ public class ALMWidgetModel {
   }
 
   private List<ALMWidgetConfig> getAvailableWidgets(List<ALMWidgetConfig> widgets) {
-    return widgets.stream()
+    return widgets
+        .stream()
         .filter(widget -> "widget".equals(widget.getType()))
         .collect(Collectors.toList());
   }

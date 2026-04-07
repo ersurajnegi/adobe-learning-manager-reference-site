@@ -617,7 +617,8 @@ public class ALMWidgetDatasource extends SlingAllMethodsServlet {
   }
 
   private List<ALMWidgetConfig> getAvailableWidgets(List<ALMWidgetConfig> widgets) {
-    return widgets.stream()
+    return widgets
+        .stream()
         .filter(widget -> "widget".equals(widget.getType()))
         .collect(Collectors.toList());
   }
@@ -667,7 +668,8 @@ public class ALMWidgetDatasource extends SlingAllMethodsServlet {
     if (effectiveAccountType == null) {
       return widgets;
     }
-    return widgets.stream()
+    return widgets
+        .stream()
         .filter(
             widget -> {
               List<String> allowed = widget.getAllowedAccountTypes();

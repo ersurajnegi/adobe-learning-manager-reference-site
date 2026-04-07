@@ -92,7 +92,8 @@ public class EmbeddableLrngWidgetListDS extends SlingAllMethodsServlet {
 
   private List<EmbeddableLrngWidgetConfig> getAvailableWidgets(
       List<EmbeddableLrngWidgetConfig> widgets) {
-    return widgets.stream()
+    return widgets
+        .stream()
         .filter(widget -> widget.getType().equals("widget"))
         .collect(Collectors.toList());
   }

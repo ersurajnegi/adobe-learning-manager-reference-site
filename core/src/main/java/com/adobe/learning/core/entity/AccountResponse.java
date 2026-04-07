@@ -15,9 +15,7 @@ package com.adobe.learning.core.entity;
 import java.util.Collections;
 import java.util.List;
 
-/**
- * Entity class representing the account API response from ALM.
- */
+/** Entity class representing the account API response from ALM. */
 public class AccountResponse {
 
   private String id;
@@ -83,10 +81,9 @@ public class AccountResponse {
   }
 
   /**
-   * Determines the effective account type based on prlCriteria and recommendationAccountType.
-   * If prlCriteria.enabled is true, returns "PRL".
-   * Otherwise, returns the recommendationAccountType value (CPE, CPENEW, or LMS).
-   * Returns null if account type cannot be determined.
+   * Determines the effective account type based on prlCriteria and recommendationAccountType. If
+   * prlCriteria.enabled is true, returns "PRL". Otherwise, returns the recommendationAccountType
+   * value (CPE, CPENEW, or LMS). Returns null if account type cannot be determined.
    */
   public String getEffectiveAccountType() {
     if (prlCriteria != null && Boolean.TRUE.equals(prlCriteria.getEnabled())) {
@@ -95,9 +92,7 @@ public class AccountResponse {
     return recommendationAccountType;
   }
 
-  /**
-   * Returns true if PRL is enabled and the products feature is enabled.
-   */
+  /** Returns true if PRL is enabled and the products feature is enabled. */
   public boolean isPrlProductsEnabled() {
     return prlCriteria != null
         && Boolean.TRUE.equals(prlCriteria.getEnabled())
@@ -105,9 +100,7 @@ public class AccountResponse {
         && Boolean.TRUE.equals(prlCriteria.getProducts().getEnabled());
   }
 
-  /**
-   * Returns true if PRL is enabled and the roles feature is enabled.
-   */
+  /** Returns true if PRL is enabled and the roles feature is enabled. */
   public boolean isPrlRolesEnabled() {
     return prlCriteria != null
         && Boolean.TRUE.equals(prlCriteria.getEnabled())
@@ -115,4 +108,3 @@ public class AccountResponse {
         && Boolean.TRUE.equals(prlCriteria.getRoles().getEnabled());
   }
 }
-

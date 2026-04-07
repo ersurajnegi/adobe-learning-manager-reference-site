@@ -38,47 +38,47 @@ public class ALMWidgetModel {
 
   @ScriptVariable private com.day.cq.wcm.api.Page currentPage;
 
-    @Self private SlingHttpServletRequest request;
+  @Self private SlingHttpServletRequest request;
 
   private static final Logger LOGGER = LoggerFactory.getLogger(ALMWidgetModel.class);
 
-    private Resource resource;
+  private Resource resource;
   private String selectedWidgetRef = "";
   private String selectedRef = "";
   private String widgetConfigs = "";
   private String widgetId = "";
-    private ValueMap properties;
+  private ValueMap properties;
 
   public ALMWidgetModel(final SlingHttpServletRequest request) {}
 
-    @PostConstruct
-    public void init() {
-        resource = request.getResource();
-        properties = resource.getValueMap();
+  @PostConstruct
+  public void init() {
+    resource = request.getResource();
+    properties = resource.getValueMap();
     ResourceResolver resolver = request.getResourceResolver();
 
     LOGGER.debug("ALMWidgetModel Init:: currentPage {}", currentPage.getPath());
     ValueMap map = resource.getValueMap();
-    
+
     // Generate or retrieve widget ID
     widgetId = generateWidgetId();
 
-        if (map != null) {
+    if (map != null) {
       List<ALMWidgetConfig> widgets = ALMWidgetUtils.getALMWidgetsConfig(resolver);
       LOGGER.trace("ALMWidgetModel Init:: Widgets from JSON {}", new Gson().toJson(widgets));
       List<ALMWidgetConfig> availableWidgetsList = getAvailableWidgets(widgets);
-      
-            selectedWidgetRef = map.get("widgetRefSelected") != null ? map.get("widgetRefSelected").toString() : null;
-      
+
+      selectedWidgetRef =
+          map.get("widgetRefSelected") != null ? map.get("widgetRefSelected").toString() : null;
+
       // If no widget is selected, automatically select the first available widget (Catalog)
       if (selectedWidgetRef == null && !availableWidgetsList.isEmpty()) {
         selectedWidgetRef = availableWidgetsList.get(0).getRef();
         LOGGER.debug("ALMWidgetModel Init:: Auto-selecting default widget: {}", selectedWidgetRef);
       }
-      
+
       Optional<ALMWidgetConfig> opSelectedWidgetConfig =
-          availableWidgetsList
-              .stream()
+          availableWidgetsList.stream()
               .filter(widget -> widget.getRef().equals(selectedWidgetRef))
               .findFirst();
       ALMWidgetConfig selectedWidgetConfig;
@@ -89,7 +89,7 @@ public class ALMWidgetModel {
       } else {
         selectedWidgetConfig = null;
       }
-      
+
       if (selectedWidgetConfig != null) {
         selectedRef = selectedWidgetConfig.getRef();
         this.widgetConfigs = getWidgetConfig(map, selectedWidgetRef, selectedWidgetConfig);
@@ -97,21 +97,27 @@ public class ALMWidgetModel {
     }
   }
 
-  private String getWidgetConfig(Map<String, Object> valueMap, String selectedWidgetRef, ALMWidgetConfig selectedWidgetConfig) {
+  private String getWidgetConfig(
+      Map<String, Object> valueMap,
+      String selectedWidgetRef,
+      ALMWidgetConfig selectedWidgetConfig) {
     Gson gson = new GsonBuilder().disableHtmlEscaping().create();
     Map<String, Object> params = new HashMap<>();
-    
+
     // Process only the options for the selected widget
     if (selectedWidgetConfig != null && selectedWidgetConfig.getOptions() != null) {
       for (ALMWidgetOptions option : selectedWidgetConfig.getOptions()) {
         String fullRef = option.getRef();
         String key = flattenPropertyName(fullRef);
-        
+
         // Check if user has set a value for this option
         Object userValue = valueMap.get(fullRef);
-        LOGGER.debug("ALMWidgetModel - Option: {}, UserValue: {}, Type: {}", 
-            fullRef, userValue, userValue != null ? userValue.getClass().getName() : "null");
-        
+        LOGGER.debug(
+            "ALMWidgetModel - Option: {}, UserValue: {}, Type: {}",
+            fullRef,
+            userValue,
+            userValue != null ? userValue.getClass().getName() : "null");
+
         if (userValue != null) {
           // User has set a value - use it
           if ("boolean".equalsIgnoreCase(option.getType())) {
@@ -160,20 +166,20 @@ public class ALMWidgetModel {
         }
       }
     }
-    
+
     // Create the final widget configuration structure
     Map<String, Object> widgetConfig = new HashMap<>();
     widgetConfig.put("widgetId", widgetId);
     widgetConfig.put("widgetRef", selectedWidgetRef);
     widgetConfig.put("params", params);
-    
+
     return gson.toJson(widgetConfig);
   }
-  
+
   /**
-   * Generate a unique 6-digit widget ID based on the resource path.
-   * This ensures the ID is deterministic (same component = same ID)
-   * and survives edits, while being unique across different widget instances.
+   * Generate a unique 6-digit widget ID based on the resource path. This ensures the ID is
+   * deterministic (same component = same ID) and survives edits, while being unique across
+   * different widget instances.
    */
   private String generateWidgetId() {
     // Try to get stored widgetId from properties first
@@ -181,23 +187,23 @@ public class ALMWidgetModel {
     if (storedId != null && !storedId.isEmpty()) {
       return storedId;
     }
-    
+
     // Generate ID from resource path for deterministic uniqueness
     String path = resource.getPath();
-    
+
     // Use hash of the full path to ensure uniqueness
     int hash = Math.abs(path.hashCode());
-    
+
     // Format as 6-digit number
     String id = String.format("%06d", hash % 1000000);
-    
+
     LOGGER.debug("Generated widget ID: {} for path: {}", id, path);
     return "alm-widget-" + id;
   }
-  
+
   private Object parseDefaultValue(String defaultValue, String type) {
     if (type == null) return defaultValue;
-    
+
     switch (type.toLowerCase()) {
       case "boolean":
         return Boolean.parseBoolean(defaultValue);
@@ -212,17 +218,17 @@ public class ALMWidgetModel {
         return defaultValue;
     }
   }
-  
+
   private String flattenPropertyName(String propertyRef) {
     if (propertyRef == null) return "";
-    
+
     // Extract the last part after the last dot
     // e.g., "widgetConfig.attributes.showFilters" -> "showFilters"
     int lastDotIndex = propertyRef.lastIndexOf('.');
     if (lastDotIndex != -1 && lastDotIndex < propertyRef.length() - 1) {
       return propertyRef.substring(lastDotIndex + 1);
     }
-    
+
     return propertyRef;
   }
 
@@ -236,9 +242,9 @@ public class ALMWidgetModel {
 
   public String getSelectedRef() {
     return selectedRef;
-    }
+  }
 
-    public String getWidgetRef() {
+  public String getWidgetRef() {
     return selectedWidgetRef;
   }
 
@@ -247,9 +253,8 @@ public class ALMWidgetModel {
   }
 
   private List<ALMWidgetConfig> getAvailableWidgets(List<ALMWidgetConfig> widgets) {
-    return widgets
-        .stream()
+    return widgets.stream()
         .filter(widget -> "widget".equals(widget.getType()))
         .collect(Collectors.toList());
-    }
+  }
 }

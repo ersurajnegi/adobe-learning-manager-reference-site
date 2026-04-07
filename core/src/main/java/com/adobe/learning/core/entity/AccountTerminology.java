@@ -12,9 +12,7 @@ governing permissions and limitations under the License.
 
 package com.adobe.learning.core.entity;
 
-/**
- * Entity class representing an account terminology from the ALM API response.
- */
+/** Entity class representing an account terminology from the ALM API response. */
 public class AccountTerminology {
 
   private String entityType;
@@ -56,4 +54,3 @@ public class AccountTerminology {
     this.pluralName = pluralName;
   }
 }
-

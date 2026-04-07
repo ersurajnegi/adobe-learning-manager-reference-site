@@ -40,30 +40,29 @@ public final class ALMWidgetUtils {
         LOGGER.error("Widget configuration file not found at: {}", WIDGET_CONFIG_PATH);
         return Arrays.asList();
       }
-      
+
       try (InputStream inputStream = configResource.adaptTo(InputStream.class);
-           BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream))) {
-        
+          BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream))) {
+
         StringBuilder jsonString = new StringBuilder();
         String line;
         while ((line = reader.readLine()) != null) {
           jsonString.append(line);
         }
-        
+
         String jsonContent = jsonString.toString().trim();
         if (jsonContent.isEmpty()) {
           LOGGER.error("Widget configuration file is empty: {}", WIDGET_CONFIG_PATH);
           return Arrays.asList();
         }
-        
+
         Gson gson = new Gson();
         return Arrays.asList(gson.fromJson(jsonContent, ALMWidgetConfig[].class));
-        
       }
     } catch (Exception e) {
       LOGGER.error("Error loading widget configuration from JSON at: {}", WIDGET_CONFIG_PATH, e);
     }
-    
+
     return Arrays.asList();
   }
 

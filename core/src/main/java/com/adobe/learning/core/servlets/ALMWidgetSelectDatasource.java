@@ -15,8 +15,8 @@ package com.adobe.learning.core.servlets;
 import com.adobe.granite.ui.components.ds.DataSource;
 import com.adobe.granite.ui.components.ds.SimpleDataSource;
 import com.adobe.granite.ui.components.ds.ValueMapResource;
-import com.adobe.learning.core.entity.AccountResponse;
 import com.adobe.learning.core.entity.ALMWidgetConfig;
+import com.adobe.learning.core.entity.AccountResponse;
 import com.adobe.learning.core.services.AccountService;
 import com.adobe.learning.core.utils.ALMWidgetUtils;
 import com.day.cq.wcm.api.Page;
@@ -136,9 +136,9 @@ public class ALMWidgetSelectDatasource extends SlingAllMethodsServlet {
   }
 
   /**
-   * Filters widgets based on the effective account type.
-   * Widgets with no allowedAccountTypes restriction are always included.
-   * If effectiveAccountType is null, no filtering is applied (fail-open).
+   * Filters widgets based on the effective account type. Widgets with no allowedAccountTypes
+   * restriction are always included. If effectiveAccountType is null, no filtering is applied
+   * (fail-open).
    */
   private List<ALMWidgetConfig> filterWidgetsByAccountType(
       List<ALMWidgetConfig> widgets, String effectiveAccountType) {
@@ -176,8 +176,7 @@ public class ALMWidgetSelectDatasource extends SlingAllMethodsServlet {
   }
 
   private List<ALMWidgetConfig> getAvailableWidgets(List<ALMWidgetConfig> widgets) {
-    return widgets
-        .stream()
+    return widgets.stream()
         .filter(widget -> "widget".equals(widget.getType()))
         .collect(Collectors.toList());
   }

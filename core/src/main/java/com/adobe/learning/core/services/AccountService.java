@@ -16,9 +16,7 @@ import com.adobe.learning.core.entity.AccountResponse;
 import com.day.cq.wcm.api.Page;
 import java.util.Map;
 
-/**
- * Service interface for fetching ALM account details.
- */
+/** Service interface for fetching ALM account details. */
 public interface AccountService {
 
   /**
@@ -59,4 +57,3 @@ public interface AccountService {
    */
   Map<String, String> buildNomenclatureMap(AccountResponse accountResponse);
 }
-

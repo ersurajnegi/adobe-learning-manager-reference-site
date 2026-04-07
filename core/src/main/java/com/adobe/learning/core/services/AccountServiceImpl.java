@@ -41,9 +41,7 @@ import org.osgi.service.component.annotations.Reference;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/**
- * Implementation of AccountService for fetching ALM account details.
- */
+/** Implementation of AccountService for fetching ALM account details. */
 @Component(service = AccountService.class)
 public class AccountServiceImpl implements AccountService {
 
@@ -289,8 +287,7 @@ public class AccountServiceImpl implements AccountService {
               attributesObj.get("recommendationAccountType").getAsString());
         }
 
-        if (attributesObj.has("prlCriteria")
-            && !attributesObj.get("prlCriteria").isJsonNull()) {
+        if (attributesObj.has("prlCriteria") && !attributesObj.get("prlCriteria").isJsonNull()) {
           PrlCriteria prlCriteria =
               gson.fromJson(attributesObj.getAsJsonObject("prlCriteria"), PrlCriteria.class);
           accountResponse.setPrlCriteria(prlCriteria);
@@ -349,4 +346,3 @@ public class AccountServiceImpl implements AccountService {
     }
   }
 }
-

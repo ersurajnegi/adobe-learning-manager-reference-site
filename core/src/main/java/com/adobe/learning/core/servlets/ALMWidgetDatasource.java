@@ -16,9 +16,9 @@ import com.adobe.granite.ui.components.ValueMapResourceWrapper;
 import com.adobe.granite.ui.components.ds.DataSource;
 import com.adobe.granite.ui.components.ds.SimpleDataSource;
 import com.adobe.granite.ui.components.ds.ValueMapResource;
-import com.adobe.learning.core.entity.AccountResponse;
 import com.adobe.learning.core.entity.ALMWidgetConfig;
 import com.adobe.learning.core.entity.ALMWidgetOptions;
+import com.adobe.learning.core.entity.AccountResponse;
 import com.adobe.learning.core.services.AccountService;
 import com.adobe.learning.core.utils.ALMWidgetUtils;
 import com.day.cq.commons.jcr.JcrConstants;
@@ -177,40 +177,19 @@ public class ALMWidgetDatasource extends SlingAllMethodsServlet {
         case "color":
           resourceList.add(
               createColorPickerResource(
-                  request,
-                  name,
-                  value,
-                  required,
-                  fieldLabel,
-                  hide,
-                  itemType,
-                  hideOption));
+                  request, name, value, required, fieldLabel, hide, itemType, hideOption));
           break;
 
         case "string":
           resourceList.add(
               createTextFieldResource(
-                  request,
-                  name,
-                  value,
-                  required,
-                  fieldLabel,
-                  hide,
-                  itemType,
-                  hideOption));
+                  request, name, value, required, fieldLabel, hide, itemType, hideOption));
           break;
 
         case "boolean":
           resourceList.add(
               createCheckBoxResource(
-                  request,
-                  name,
-                  value,
-                  fieldLabel,
-                  fieldLabel,
-                  hide,
-                  itemType,
-                  hideOption));
+                  request, name, value, fieldLabel, fieldLabel, hide, itemType, hideOption));
           break;
 
         case "autocomplete":
@@ -472,8 +451,17 @@ public class ALMWidgetDatasource extends SlingAllMethodsServlet {
 
     // Reuse createSelectResource - no account-type filtering for legacy dropdowns
     return createSelectResource(
-        request, name, "", required, fieldLabel, hide, itemType, hideOption, options,
-        nomenclatureMap, null);
+        request,
+        name,
+        "",
+        required,
+        fieldLabel,
+        hide,
+        itemType,
+        hideOption,
+        options,
+        nomenclatureMap,
+        null);
   }
 
   private Resource createAutocompleteResource(
@@ -491,44 +479,45 @@ public class ALMWidgetDatasource extends SlingAllMethodsServlet {
     // Use textfield as a reliable base - can be enhanced with custom JS later
     String resourceType = "granite/ui/components/coral/foundation/form/textfield";
     ValueMap vm = new ValueMapDecorator(new HashMap<String, Object>());
-    
+
     // Create base resource with empty ValueMap
     Resource res = new ValueMapResource(request.getResourceResolver(), "", resourceType, vm);
-    
+
     // Wrap resource to add granite:data child node
-    Resource wrapper = new ValueMapResourceWrapper(res, resourceType) {
-      @Override
-      public Resource getChild(String relPath) {
-        if ("granite:data".equals(relPath)) {
-          // Create the granite:data child node with data attributes
-          ValueMap dataVm = new ValueMapDecorator(new HashMap<String, Object>());
-          dataVm.put("autocomplete-multiple", String.valueOf(multiple));
-          
-          if (dataSource != null && !dataSource.isEmpty()) {
-            dataVm.put("autocomplete-source", dataSource);
+    Resource wrapper =
+        new ValueMapResourceWrapper(res, resourceType) {
+          @Override
+          public Resource getChild(String relPath) {
+            if ("granite:data".equals(relPath)) {
+              // Create the granite:data child node with data attributes
+              ValueMap dataVm = new ValueMapDecorator(new HashMap<String, Object>());
+              dataVm.put("autocomplete-multiple", String.valueOf(multiple));
+
+              if (dataSource != null && !dataSource.isEmpty()) {
+                dataVm.put("autocomplete-source", dataSource);
+              }
+
+              return new ValueMapResource(
+                  request.getResourceResolver(),
+                  "granite:data",
+                  JcrConstants.NT_UNSTRUCTURED,
+                  dataVm);
+            }
+            return super.getChild(relPath);
           }
-          
-          return new ValueMapResource(
-              request.getResourceResolver(),
-              "granite:data",
-              JcrConstants.NT_UNSTRUCTURED,
-              dataVm);
-        }
-        return super.getChild(relPath);
-      }
-    };
-    
+        };
+
     // Get ValueMap from wrapper and set properties
     ValueMap valueMap = wrapper.adaptTo(ValueMap.class);
     if (valueMap != null) {
       valueMap.put("name", name);
       valueMap.put("granite:class", "alm-autocomplete-field");
-      
+
       // Handle emptyText safely
       if (emptyText != null && !emptyText.isEmpty()) {
         valueMap.put("emptyText", emptyText);
       }
-      
+
       // For textfield, use first value or join multiple values
       String value = "";
       if (values != null && values.length > 0) {
@@ -540,18 +529,18 @@ public class ALMWidgetDatasource extends SlingAllMethodsServlet {
         }
       }
       valueMap.put("value", value);
-      
+
       valueMap.put("required", required);
       valueMap.put("renderHidden", hide);
       valueMap.put("fieldLabel", fieldLabel);
       valueMap.put("granite:itemtype", itemType);
-      
+
       if (hideOption) {
         valueMap.put("labelId", "hideOption");
         valueMap.put("granite:rel", "hideOption");
       }
     }
-    
+
     return wrapper;
   }
 
@@ -628,8 +617,7 @@ public class ALMWidgetDatasource extends SlingAllMethodsServlet {
   }
 
   private List<ALMWidgetConfig> getAvailableWidgets(List<ALMWidgetConfig> widgets) {
-    return widgets
-        .stream()
+    return widgets.stream()
         .filter(widget -> "widget".equals(widget.getType()))
         .collect(Collectors.toList());
   }
@@ -664,16 +652,15 @@ public class ALMWidgetDatasource extends SlingAllMethodsServlet {
       return accountResponse;
 
     } catch (Exception e) {
-      LOGGER.error(
-          "CPPrime::ALMWidgetDatasource:: Exception while fetching account response", e);
+      LOGGER.error("CPPrime::ALMWidgetDatasource:: Exception while fetching account response", e);
       return null;
     }
   }
 
   /**
-   * Filters widgets based on the effective account type.
-   * Widgets with no allowedAccountTypes restriction are always included.
-   * If effectiveAccountType is null, no filtering is applied (fail-open).
+   * Filters widgets based on the effective account type. Widgets with no allowedAccountTypes
+   * restriction are always included. If effectiveAccountType is null, no filtering is applied
+   * (fail-open).
    */
   private List<ALMWidgetConfig> filterWidgetsByAccountType(
       List<ALMWidgetConfig> widgets, String effectiveAccountType) {

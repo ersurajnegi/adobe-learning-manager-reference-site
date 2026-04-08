@@ -10,7 +10,7 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, act } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { IntlProvider } from 'react-intl';
 import { Provider } from 'react-redux';
@@ -531,9 +531,7 @@ describe('PrimeTrainingPageMetaData', () => {
   });
 
   describe('Deep Link Auto-Play (enrollViaModuleClick with isAutoPlay)', () => {
-    it('should skip confirmation dialog when isAutoPlay is true and enrollOnClick is false', async () => {
-      // enrollOnClick is false in the mock user context (line 109)
-      // With isAutoPlay, enrollment should proceed without dialog
+    it('isAutoPlay_enrollOnClickFalse_enrollmentCalledWithoutDialog', async () => {
       const mockSetEnrollViaModuleClick = jest.fn();
       const mockEnrollHandler = jest.fn(() => Promise.resolve({ id: 'enrollment1' }));
 
@@ -550,12 +548,11 @@ describe('PrimeTrainingPageMetaData', () => {
         isCourseEnrollable: true,
       });
 
-      // When isAutoPlay is true, enrollment should be called directly (no dialog)
-      await waitFor(() => expect(mockEnrollHandler).toHaveBeenCalled());
+      await act(async () => {});
+      expect(mockEnrollHandler).toHaveBeenCalled();
     });
 
-    it('should not auto-enroll when course is not enrollable', () => {
-      const mockSetEnrollViaModuleClick = jest.fn();
+    it('isAutoPlay_courseNotEnrollable_enrollmentNotCalled', () => {
       const mockEnrollHandler = jest.fn(() => Promise.resolve({ id: 'enrollment1' }));
 
       renderComponent({
@@ -566,16 +563,14 @@ describe('PrimeTrainingPageMetaData', () => {
           isMultienrolled: false,
           isAutoPlay: true,
         },
-        setEnrollViaModuleClick: mockSetEnrollViaModuleClick,
         enrollmentHandler: mockEnrollHandler,
         isCourseEnrollable: false,
       });
 
-      // Enrollment should NOT be called when course is not enrollable
       expect(mockEnrollHandler).not.toHaveBeenCalled();
     });
 
-    it('should not auto-enroll when enrollViaModuleClick has no id', () => {
+    it('enrollViaModuleClickNoId_enrollmentNotCalled', () => {
       const mockEnrollHandler = jest.fn(() => Promise.resolve({ id: 'enrollment1' }));
 
       renderComponent({
@@ -583,11 +578,10 @@ describe('PrimeTrainingPageMetaData', () => {
         enrollmentHandler: mockEnrollHandler,
       });
 
-      // No enrollment trigger without a valid enrollViaModuleClick id
       expect(mockEnrollHandler).not.toHaveBeenCalled();
     });
 
-    it('should clear enrollViaModuleClick state on enrollment error', async () => {
+    it('isAutoPlay_enrollmentError_enrollViaModuleClickCleared', async () => {
       const mockSetEnrollViaModuleClick = jest.fn();
       const mockEnrollHandler = jest.fn(() => Promise.reject(new Error('enrollment_failed')));
 
@@ -604,11 +598,11 @@ describe('PrimeTrainingPageMetaData', () => {
         isCourseEnrollable: true,
       });
 
-      // State should be cleared after enrollment error
-      await waitFor(() => expect(mockSetEnrollViaModuleClick).toHaveBeenCalledWith([]));
+      await act(async () => {});
+      expect(mockSetEnrollViaModuleClick).toHaveBeenCalledWith([]);
     });
 
-    it('should render with retired instance and not trigger enrollment', () => {
+    it('retiredInstance_isAutoPlay_enrollmentNotCalled', () => {
       const mockEnrollHandler = jest.fn(() => Promise.resolve({ id: 'enrollment1' }));
 
       renderComponent({

@@ -237,6 +237,7 @@ const mockResource = {
   roomLocation: 'Room 101',
   room: null,
   hasQuiz: false,
+  allowLaunch: true,
 };
 
 const mockUser = {
@@ -529,6 +530,7 @@ describe('PrimeModuleItem', () => {
         moduleId: 'resource-1',
         instanceId: 'instance-1',
         isMultienrolled: false,
+        isAutoPlay: false,
       });
     });
 
@@ -1141,136 +1143,162 @@ describe('PrimeModuleItem', () => {
   });
 
   describe('Deep Link Auto-Play', () => {
-    const deepLinkResource = {
+    const deepLinkLoResource = {
       ...mockLoResource,
       id: 'course:12345_67890_13549656_0',
-    };
-
-    const renderModule = (overrides: any = {}) => {
-      return renderWithIntl(
-        <PrimeModuleItem
-          training={overrides.training || mockTraining}
-          trainingInstance={overrides.trainingInstance || mockTrainingInstance}
-          launchPlayerHandler={mockLaunchPlayerHandler}
-          loResource={overrides.loResource || deepLinkResource}
-          isPreviewEnabled={false}
-          canPlay={true}
-          updateFileSubmissionUrl={mockUpdateFileSubmissionUrl}
-          isParentLOEnrolled={false}
-          isRootLOEnrolled={false}
-          isRootLoPreviewEnabled={false}
-          isParentFlexLP={false}
-          parentHasEnforcedPrerequisites={false}
-          parentHasSubLoOrderEnforced={false}
-          lastPlayingLoResourceId=""
-          setTimeBetweenAttemptEnabled={mockSetTimeBetweenAttemptEnabled}
-          timeBetweenAttemptEnabled={false}
-          updatePlayerLoState={mockUpdatePlayerLoState}
-          isRootLoCompleted={false}
-          setEnrollViaModuleClick={mockSetEnrollViaModuleClick}
-        />
-      );
     };
 
     afterEach(() => {
       window.location.hash = '';
     });
 
-    it('should trigger enrollment when moduleId in URL matches and user is not enrolled', async () => {
+    it('deepLinkModuleIdMatch_notEnrolled_enrollOnModuleClickCalled', () => {
       window.location.hash = '#/course/12345/instance/67890?moduleId=13549656_0';
       mockCheckIsEnrolled.mockReturnValue(false);
       mockGetEnrollment.mockReturnValue(null);
+      const setEnrollViaModuleClick = jest.fn();
 
-      await act(async () => {
-        renderModule();
-      });
-
-      expect(mockSetEnrollViaModuleClick).toHaveBeenCalledWith(
-        expect.objectContaining({ isAutoPlay: true })
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={deepLinkLoResource}
+          setEnrollViaModuleClick={setEnrollViaModuleClick}
+        />
       );
+
+      expect(setEnrollViaModuleClick).toHaveBeenCalledWith({
+        id: 'training-1',
+        moduleId: 'course:12345_67890_13549656_0',
+        instanceId: 'instance-1',
+        isMultienrolled: false,
+        isAutoPlay: true,
+      });
     });
 
-    it('should skip enrollment and attempt player launch when enrolled and moduleId matches', async () => {
+    it('deepLinkModuleIdMatch_enrolled_playerLaunchedWithoutEnroll', () => {
       window.location.hash = '#/course/12345/instance/67890?moduleId=13549656_0';
-      mockCheckIsEnrolled.mockReturnValue(true);
-      mockGetEnrollment.mockReturnValue({
-        state: 'ACTIVE',
-        loResourceGrades: [],
-      });
+      const launchPlayerHandler = jest.fn();
+      const setEnrollViaModuleClick = jest.fn();
 
-      await act(async () => {
-        renderModule();
-      });
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={deepLinkLoResource}
+          launchPlayerHandler={launchPlayerHandler}
+          setEnrollViaModuleClick={setEnrollViaModuleClick}
+        />
+      );
 
-      // When enrolled, auto-play should NOT trigger enrollment flow — it goes to player path
-      expect(mockSetEnrollViaModuleClick).not.toHaveBeenCalled();
+      expect(setEnrollViaModuleClick).not.toHaveBeenCalled();
+      expect(launchPlayerHandler).toHaveBeenCalledWith({
+        id: 'training-1',
+        moduleId: 'course:12345_67890_13549656_0',
+        trainingInstanceId: 'instance-1',
+        isMultienrolled: false,
+        isResetRequired: false,
+      });
     });
 
-    it('should not trigger auto-play when moduleId does not match', async () => {
+    it('deepLinkModuleIdMismatch_autoPlayNotTriggered', () => {
       window.location.hash = '#/course/12345/instance/67890?moduleId=99999_0';
       mockCheckIsEnrolled.mockReturnValue(false);
       mockGetEnrollment.mockReturnValue(null);
+      const setEnrollViaModuleClick = jest.fn();
+      const launchPlayerHandler = jest.fn();
 
-      await act(async () => {
-        renderModule();
-      });
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={deepLinkLoResource}
+          setEnrollViaModuleClick={setEnrollViaModuleClick}
+          launchPlayerHandler={launchPlayerHandler}
+        />
+      );
 
-      expect(mockSetEnrollViaModuleClick).not.toHaveBeenCalled();
-      expect(mockLaunchPlayerHandler).not.toHaveBeenCalled();
+      expect(setEnrollViaModuleClick).not.toHaveBeenCalled();
+      expect(launchPlayerHandler).not.toHaveBeenCalled();
     });
 
-    it('should not trigger auto-play when no moduleId in URL', async () => {
+    it('noModuleIdInUrl_autoPlayNotTriggered', () => {
       window.location.hash = '#/course/12345/instance/67890';
-      mockCheckIsEnrolled.mockReturnValue(true);
+      const launchPlayerHandler = jest.fn();
 
-      await act(async () => {
-        renderModule();
-      });
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={deepLinkLoResource}
+          launchPlayerHandler={launchPlayerHandler}
+        />
+      );
 
-      expect(mockLaunchPlayerHandler).not.toHaveBeenCalled();
+      expect(launchPlayerHandler).not.toHaveBeenCalled();
     });
 
-    it('should not trigger auto-play when instance is retired', async () => {
+    it('retiredInstance_deepLinkModuleIdMatch_autoPlayNotTriggered', () => {
       window.location.hash = '#/course/12345/instance/67890?moduleId=13549656_0';
       mockCheckIsEnrolled.mockReturnValue(false);
       mockGetEnrollment.mockReturnValue(null);
+      const setEnrollViaModuleClick = jest.fn();
+      const launchPlayerHandler = jest.fn();
 
-      await act(async () => {
-        renderModule({
-          trainingInstance: { ...mockTrainingInstance, state: 'Retired' },
-        });
-      });
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={deepLinkLoResource}
+          trainingInstance={{ ...mockTrainingInstance, state: 'Retired' }}
+          setEnrollViaModuleClick={setEnrollViaModuleClick}
+          launchPlayerHandler={launchPlayerHandler}
+        />
+      );
 
-      expect(mockSetEnrollViaModuleClick).not.toHaveBeenCalled();
-      expect(mockLaunchPlayerHandler).not.toHaveBeenCalled();
+      expect(setEnrollViaModuleClick).not.toHaveBeenCalled();
+      expect(launchPlayerHandler).not.toHaveBeenCalled();
     });
 
-    it('should normalize moduleId without _0 suffix', async () => {
+    it('deepLinkModuleIdWithoutSuffix_normalized_enrollOnModuleClickCalled', () => {
       window.location.hash = '#/course/12345/instance/67890?moduleId=13549656';
       mockCheckIsEnrolled.mockReturnValue(false);
       mockGetEnrollment.mockReturnValue(null);
+      const setEnrollViaModuleClick = jest.fn();
 
-      await act(async () => {
-        renderModule();
-      });
-
-      expect(mockSetEnrollViaModuleClick).toHaveBeenCalledWith(
-        expect.objectContaining({ isAutoPlay: true })
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={deepLinkLoResource}
+          setEnrollViaModuleClick={setEnrollViaModuleClick}
+        />
       );
+
+      expect(setEnrollViaModuleClick).toHaveBeenCalledWith({
+        id: 'training-1',
+        moduleId: 'course:12345_67890_13549656_0',
+        instanceId: 'instance-1',
+        isMultienrolled: false,
+        isAutoPlay: true,
+      });
     });
 
-    it('should also match moduleId from /module/ path format', async () => {
+    it('deepLinkModuleInPathFormat_enrollOnModuleClickCalled', () => {
       window.location.hash = '#/course/12345/instance/67890/module/13549656_0';
       mockCheckIsEnrolled.mockReturnValue(false);
       mockGetEnrollment.mockReturnValue(null);
+      const setEnrollViaModuleClick = jest.fn();
 
-      await act(async () => {
-        renderModule();
-      });
-
-      expect(mockSetEnrollViaModuleClick).toHaveBeenCalledWith(
-        expect.objectContaining({ isAutoPlay: true })
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={deepLinkLoResource}
+          setEnrollViaModuleClick={setEnrollViaModuleClick}
+        />
       );
+
+      expect(setEnrollViaModuleClick).toHaveBeenCalledWith({
+        id: 'training-1',
+        moduleId: 'course:12345_67890_13549656_0',
+        instanceId: 'instance-1',
+        isMultienrolled: false,
+        isAutoPlay: true,
+      });
     });
   });
 });

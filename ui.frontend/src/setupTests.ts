@@ -267,6 +267,9 @@ const mockALMObject = {
   ALMConfig: mockALMConfig,
 };
 
+// Stub out window methods not implemented in jsdom
+window.scrollTo = jest.fn();
+
 // Set window.ALM
 (global as any).window = (global as any).window || {};
 (global as any).window.ALM = mockALMObject;

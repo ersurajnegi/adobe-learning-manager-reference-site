@@ -18,7 +18,7 @@ import com.adobe.granite.ui.components.ds.ValueMapResource;
 import com.adobe.learning.core.entity.ALMWidgetConfig;
 import com.adobe.learning.core.entity.AccountResponse;
 import com.adobe.learning.core.services.AccountService;
-import com.adobe.learning.core.utils.ALMWidgetUtils;
+import com.adobe.learning.core.services.ALMWidgetConfigService;
 import com.day.cq.wcm.api.Page;
 import com.day.cq.wcm.api.PageManager;
 import java.util.ArrayList;
@@ -56,6 +56,8 @@ public class ALMWidgetSelectDatasource extends SlingAllMethodsServlet {
 
   @Reference private transient AccountService accountService;
 
+  @Reference private transient ALMWidgetConfigService widgetConfigService;
+
   @Override
   protected void doGet(SlingHttpServletRequest request, SlingHttpServletResponse response) {
 
@@ -68,7 +70,7 @@ public class ALMWidgetSelectDatasource extends SlingAllMethodsServlet {
 
       if (resource != null) {
         ResourceResolver resolver = request.getResourceResolver();
-        List<ALMWidgetConfig> widgets = ALMWidgetUtils.getALMWidgetsConfig(resolver);
+        List<ALMWidgetConfig> widgets = widgetConfigService.getWidgetConfigs();
         List<ALMWidgetConfig> availableWidgetsList = getAvailableWidgets(widgets);
 
         // Fetch account response for nomenclature and filtering

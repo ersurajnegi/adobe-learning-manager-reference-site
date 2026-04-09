@@ -14,9 +14,10 @@ package com.adobe.learning.core.models;
 
 import com.adobe.learning.core.entity.ALMWidgetConfig;
 import com.adobe.learning.core.entity.ALMWidgetOptions;
-import com.adobe.learning.core.utils.ALMWidgetUtils;
+import com.adobe.learning.core.services.ALMWidgetConfigService;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -25,9 +26,9 @@ import java.util.stream.Collectors;
 import javax.annotation.PostConstruct;
 import org.apache.sling.api.SlingHttpServletRequest;
 import org.apache.sling.api.resource.Resource;
-import org.apache.sling.api.resource.ResourceResolver;
 import org.apache.sling.api.resource.ValueMap;
 import org.apache.sling.models.annotations.Model;
+import org.apache.sling.models.annotations.injectorspecific.OSGiService;
 import org.apache.sling.models.annotations.injectorspecific.ScriptVariable;
 import org.apache.sling.models.annotations.injectorspecific.Self;
 import org.slf4j.Logger;
@@ -39,6 +40,8 @@ public class ALMWidgetModel {
   @ScriptVariable private com.day.cq.wcm.api.Page currentPage;
 
   @Self private SlingHttpServletRequest request;
+
+  @OSGiService private ALMWidgetConfigService widgetConfigService;
 
   private static final Logger LOGGER = LoggerFactory.getLogger(ALMWidgetModel.class);
 
@@ -55,7 +58,6 @@ public class ALMWidgetModel {
   public void init() {
     resource = request.getResource();
     properties = resource.getValueMap();
-    ResourceResolver resolver = request.getResourceResolver();
 
     LOGGER.debug("ALMWidgetModel Init:: currentPage {}", currentPage.getPath());
     ValueMap map = resource.getValueMap();
@@ -64,7 +66,7 @@ public class ALMWidgetModel {
     widgetId = generateWidgetId();
 
     if (map != null) {
-      List<ALMWidgetConfig> widgets = ALMWidgetUtils.getALMWidgetsConfig(resolver);
+      List<ALMWidgetConfig> widgets = widgetConfigService.getWidgetConfigs();
       LOGGER.trace("ALMWidgetModel Init:: Widgets from JSON {}", new Gson().toJson(widgets));
       List<ALMWidgetConfig> availableWidgetsList = getAvailableWidgets(widgets);
 

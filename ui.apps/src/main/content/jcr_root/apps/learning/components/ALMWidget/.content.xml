@@ -4,6 +4,5 @@
     jcr:primaryType="cq:Component"
     jcr:title="Adobe Learning Manager Widget"
     componentGroup="Learning - Content"
-    cq:icon="react"
     cq:tags="react,widget,generic,learning"
     sling:resourceType="learning/components/ALMWidget"/>

@@ -153,7 +153,7 @@ jest.mock('react-intl', () => ({
 
 // ─── Context mocks ────────────────────────────────────────────────────────────
 
-jest.mock('@contextProviders/UserContextProvider', () => ({
+jest.mock('@contextProviders/userContextProvider', () => ({
   useUserContext: () => ({
     user: {
       id: 'user1',

@@ -17,8 +17,8 @@ import com.adobe.granite.ui.components.ds.SimpleDataSource;
 import com.adobe.granite.ui.components.ds.ValueMapResource;
 import com.adobe.learning.core.entity.ALMWidgetConfig;
 import com.adobe.learning.core.entity.AccountResponse;
+import com.adobe.learning.core.services.ALMWidgetConfigService;
 import com.adobe.learning.core.services.AccountService;
-import com.adobe.learning.core.utils.ALMWidgetUtils;
 import com.day.cq.wcm.api.Page;
 import com.day.cq.wcm.api.PageManager;
 import java.util.ArrayList;
@@ -56,6 +56,8 @@ public class ALMWidgetSelectDatasource extends SlingAllMethodsServlet {
 
   @Reference private transient AccountService accountService;
 
+  @Reference private transient ALMWidgetConfigService widgetConfigService;
+
   @Override
   protected void doGet(SlingHttpServletRequest request, SlingHttpServletResponse response) {
 
@@ -68,7 +70,7 @@ public class ALMWidgetSelectDatasource extends SlingAllMethodsServlet {
 
       if (resource != null) {
         ResourceResolver resolver = request.getResourceResolver();
-        List<ALMWidgetConfig> widgets = ALMWidgetUtils.getALMWidgetsConfig(resolver);
+        List<ALMWidgetConfig> widgets = widgetConfigService.getWidgetConfigs();
         List<ALMWidgetConfig> availableWidgetsList = getAvailableWidgets(widgets);
 
         // Fetch account response for nomenclature and filtering
@@ -145,8 +147,7 @@ public class ALMWidgetSelectDatasource extends SlingAllMethodsServlet {
     if (effectiveAccountType == null) {
       return widgets;
     }
-    return widgets
-        .stream()
+    return widgets.stream()
         .filter(
             widget -> {
               List<String> allowed = widget.getAllowedAccountTypes();
@@ -177,8 +178,7 @@ public class ALMWidgetSelectDatasource extends SlingAllMethodsServlet {
   }
 
   private List<ALMWidgetConfig> getAvailableWidgets(List<ALMWidgetConfig> widgets) {
-    return widgets
-        .stream()
+    return widgets.stream()
         .filter(widget -> "widget".equals(widget.getType()))
         .collect(Collectors.toList());
   }

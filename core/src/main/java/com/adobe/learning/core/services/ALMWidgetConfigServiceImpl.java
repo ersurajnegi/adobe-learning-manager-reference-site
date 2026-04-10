@@ -28,8 +28,7 @@ import org.slf4j.LoggerFactory;
 @Component(service = ALMWidgetConfigService.class)
 public class ALMWidgetConfigServiceImpl implements ALMWidgetConfigService {
 
-  private static final Logger LOGGER =
-      LoggerFactory.getLogger(ALMWidgetConfigServiceImpl.class);
+  private static final Logger LOGGER = LoggerFactory.getLogger(ALMWidgetConfigServiceImpl.class);
 
   private static final String CONFIG_RESOURCE = "/react-widgets-config.json";
 

@@ -19,8 +19,8 @@ import com.adobe.granite.ui.components.ds.ValueMapResource;
 import com.adobe.learning.core.entity.ALMWidgetConfig;
 import com.adobe.learning.core.entity.ALMWidgetOptions;
 import com.adobe.learning.core.entity.AccountResponse;
-import com.adobe.learning.core.services.AccountService;
 import com.adobe.learning.core.services.ALMWidgetConfigService;
+import com.adobe.learning.core.services.AccountService;
 import com.day.cq.commons.jcr.JcrConstants;
 import com.day.cq.wcm.api.Page;
 import com.day.cq.wcm.api.PageManager;
@@ -619,8 +619,7 @@ public class ALMWidgetDatasource extends SlingAllMethodsServlet {
   }
 
   private List<ALMWidgetConfig> getAvailableWidgets(List<ALMWidgetConfig> widgets) {
-    return widgets
-        .stream()
+    return widgets.stream()
         .filter(widget -> "widget".equals(widget.getType()))
         .collect(Collectors.toList());
   }
@@ -670,8 +669,7 @@ public class ALMWidgetDatasource extends SlingAllMethodsServlet {
     if (effectiveAccountType == null) {
       return widgets;
     }
-    return widgets
-        .stream()
+    return widgets.stream()
         .filter(
             widget -> {
               List<String> allowed = widget.getAllowedAccountTypes();

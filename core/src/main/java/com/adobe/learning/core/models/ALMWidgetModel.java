@@ -17,7 +17,6 @@ import com.adobe.learning.core.entity.ALMWidgetOptions;
 import com.adobe.learning.core.services.ALMWidgetConfigService;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -80,8 +79,7 @@ public class ALMWidgetModel {
       }
 
       Optional<ALMWidgetConfig> opSelectedWidgetConfig =
-          availableWidgetsList
-              .stream()
+          availableWidgetsList.stream()
               .filter(widget -> widget.getRef().equals(selectedWidgetRef))
               .findFirst();
       ALMWidgetConfig selectedWidgetConfig;
@@ -256,8 +254,7 @@ public class ALMWidgetModel {
   }
 
   private List<ALMWidgetConfig> getAvailableWidgets(List<ALMWidgetConfig> widgets) {
-    return widgets
-        .stream()
+    return widgets.stream()
         .filter(widget -> "widget".equals(widget.getType()))
         .collect(Collectors.toList());
   }

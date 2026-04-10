@@ -2,12 +2,12 @@ package com.adobe.learning.core.models;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.wcm.testing.mock.aem.junit5.AemContext;
+import io.wcm.testing.mock.aem.junit5.AemContextExtension;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import org.apache.sling.api.resource.Resource;
 import org.apache.sling.testing.mock.sling.ResourceResolverType;
-import io.wcm.testing.mock.aem.junit5.AemContext;
-import io.wcm.testing.mock.aem.junit5.AemContextExtension;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -30,8 +30,7 @@ public class ALMWidgetModelTest {
 
   @Test
   public void testFlattenPropertyName() throws Exception {
-    Method method =
-        ALMWidgetModel.class.getDeclaredMethod("flattenPropertyName", String.class);
+    Method method = ALMWidgetModel.class.getDeclaredMethod("flattenPropertyName", String.class);
     method.setAccessible(true);
 
     // Dotted path → last segment

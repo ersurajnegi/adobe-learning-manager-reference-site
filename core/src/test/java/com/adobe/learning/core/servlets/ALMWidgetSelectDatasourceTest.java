@@ -1,14 +1,20 @@
 package com.adobe.learning.core.servlets;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.lenient;
 
 import com.adobe.granite.ui.components.ds.DataSource;
 import com.adobe.granite.ui.components.ds.SimpleDataSource;
+import com.adobe.learning.core.entity.ALMWidgetConfig;
+import com.adobe.learning.core.entity.ALMWidgetOptions;
+import com.adobe.learning.core.services.ALMWidgetConfigService;
 import com.adobe.learning.core.services.AccountService;
 import io.wcm.testing.mock.aem.junit5.AemContext;
 import io.wcm.testing.mock.aem.junit5.AemContextExtension;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import org.apache.sling.api.resource.Resource;
@@ -28,20 +34,49 @@ public class ALMWidgetSelectDatasourceTest {
 
   @Mock private AccountService accountService;
 
+  @Mock private ALMWidgetConfigService widgetConfigService;
+
   @BeforeEach
   public void setUp() throws Exception {
     dsServlet = new ALMWidgetSelectDatasource();
 
-    Field accountServiceField =
-        ALMWidgetSelectDatasource.class.getDeclaredField("accountService");
+    Field accountServiceField = ALMWidgetSelectDatasource.class.getDeclaredField("accountService");
     accountServiceField.setAccessible(true);
     accountServiceField.set(dsServlet, accountService);
 
-    // Load widget config at the expected path for ALMWidgetUtils
-    ctx.load()
-        .binaryFile(
-            "/files/testReactWidgetsConfig.json",
-            "/apps/learning/react-widgets-config.json");
+    Field widgetConfigServiceField =
+        ALMWidgetSelectDatasource.class.getDeclaredField("widgetConfigService");
+    widgetConfigServiceField.setAccessible(true);
+    widgetConfigServiceField.set(dsServlet, widgetConfigService);
+
+    // Build widget configs matching testReactWidgetsConfig.json
+    ALMWidgetOptions titleOption = new ALMWidgetOptions();
+    titleOption.setName("Title");
+    titleOption.setRef("widgetConfig.attributes.title");
+    titleOption.setType("string");
+    titleOption.setDefaultValue("My Learning");
+
+    ALMWidgetConfig myLearning = new ALMWidgetConfig();
+    myLearning.setName("My Learning Widget");
+    myLearning.setRef("com.adobe.learning.mylearning");
+    myLearning.setType("widget");
+    myLearning.setOptions(Collections.singletonList(titleOption));
+
+    ALMWidgetConfig catalog = new ALMWidgetConfig();
+    catalog.setName("Catalog Widget");
+    catalog.setRef("com.adobe.learning.catalog");
+    catalog.setType("widget");
+    catalog.setOptions(Collections.emptyList());
+
+    ALMWidgetConfig commonConfig = new ALMWidgetConfig();
+    commonConfig.setName("Common Config");
+    commonConfig.setRef("com.adobe.learning.commonConfig");
+    commonConfig.setType("acapConfig");
+    commonConfig.setOptions(Collections.emptyList());
+
+    lenient()
+        .when(widgetConfigService.getWidgetConfigs())
+        .thenReturn(Arrays.asList(myLearning, catalog, commonConfig));
 
     // Create a page and set it as current resource
     ctx.create().page("/content/mypage");

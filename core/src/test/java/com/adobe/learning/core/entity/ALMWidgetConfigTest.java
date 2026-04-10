@@ -26,8 +26,7 @@ public class ALMWidgetConfigTest {
 
     // getOptions returns unmodifiable list
     assertThrows(
-        UnsupportedOperationException.class,
-        () -> config.getOptions().add(new ALMWidgetOptions()));
+        UnsupportedOperationException.class, () -> config.getOptions().add(new ALMWidgetOptions()));
 
     // allowedAccountTypes returns null when unset (no defensive wrapping)
     assertNull(config.getAllowedAccountTypes());

@@ -84,8 +84,7 @@ public class ALMWidgetUtilsTest {
     // Load test JSON as a binary file at the expected path
     ctx.load()
         .binaryFile(
-            "/files/testReactWidgetsConfig.json",
-            "/apps/learning/react-widgets-config.json");
+            "/files/testReactWidgetsConfig.json", "/apps/learning/react-widgets-config.json");
 
     List<ALMWidgetConfig> result = ALMWidgetUtils.getALMWidgetsConfig(ctx.resourceResolver());
 

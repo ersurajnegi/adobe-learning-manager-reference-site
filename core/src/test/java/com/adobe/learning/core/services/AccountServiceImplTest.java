@@ -113,7 +113,8 @@ public class AccountServiceImplTest {
 
     List<AccountTerminology> terminologies = new ArrayList<>();
     terminologies.add(createTerminology("course", "en-US", "Course", "Courses"));
-    terminologies.add(createTerminology("learningProgram", "en-US", "Learning Path", "Learning Paths"));
+    terminologies.add(
+        createTerminology("learningProgram", "en-US", "Learning Path", "Learning Paths"));
     // null entityType → should be skipped
     terminologies.add(createTerminology(null, "en-US", "Orphan", "Orphans"));
     // null name → no singular key added
@@ -150,9 +151,7 @@ public class AccountServiceImplTest {
     // tokenService returns null → null
     JsonObject configs = createMinimalConfig();
     lenient().when(configService.getAdminConfigs(any(Page.class))).thenReturn(configs);
-    lenient()
-        .when(tokenService.getAccessToken(any(), any(), any(), any()))
-        .thenReturn(null);
+    lenient().when(tokenService.getAccessToken(any(), any(), any(), any())).thenReturn(null);
     assertNull(accountService.getAccountDetails(currentPage));
   }
 
@@ -206,8 +205,7 @@ public class AccountServiceImplTest {
 
   @Test
   public void testGetRefreshToken_AllBranches() throws Exception {
-    Method method =
-        AccountServiceImpl.class.getDeclaredMethod("getRefreshToken", JsonObject.class);
+    Method method = AccountServiceImpl.class.getDeclaredMethod("getRefreshToken", JsonObject.class);
     method.setAccessible(true);
 
     // Sites usage + adminRT=true → returns adminRefreshToken

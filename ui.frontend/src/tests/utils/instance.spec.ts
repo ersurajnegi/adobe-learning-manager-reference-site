@@ -48,7 +48,6 @@ describe('instance', () => {
       ],
     } as any;
     const result = getResourceBasedOnLocale(loResource, 'en-US');
-    expect(result).toBeDefined();
     expect(result.locale).toBe('en-US');
   });
 
@@ -73,6 +72,6 @@ describe('instance', () => {
     const loInstanceLocales = new Set(['en-US', 'fr-FR']);
     const result = getLanguageDropdownObject(contentLocales, loInstanceLocales);
     expect(typeof result).toBe('object');
-    expect(result.all).toBeDefined();
+    expect(result.all).toBe('alm.instance.all');
   });
 });

@@ -206,9 +206,7 @@ describe('user reducer', () => {
 describe('comment reducer', () => {
   it('should return initial state', () => {
     const state = comment(undefined, { type: '@@INIT' });
-    expect(state).toBeDefined();
-    expect(state.state).toBe('ACTIVE');
-    expect(state.text).toBe('');
+    expect(state).toEqual({ state: 'ACTIVE', text: '' });
   });
 
   it('should update comment text on UPDATE_COMMENT_TEXT', () => {
@@ -281,9 +279,7 @@ describe('comment reducer', () => {
 describe('reply reducer', () => {
   it('should return initial state', () => {
     const state = reply(undefined, { type: '@@INIT' });
-    expect(state).toBeDefined();
-    expect(state.state).toBe('ACTIVE');
-    expect(state.text).toBe('');
+    expect(state).toEqual({ state: 'ACTIVE', text: '' });
   });
 
   it('should update reply text on UPDATE_REPLY_TEXT', () => {
@@ -419,11 +415,12 @@ describe('account reducer', () => {
 describe('appState reducer', () => {
   it('should return initial state', () => {
     const state = appState(undefined, { type: '@@INIT' } as any);
-    expect(state).toBeDefined();
-    expect(state.appMode).toBe('WEB');
-    expect(state.isOnline).toBe(true);
-    expect(state.downloadProgress).toEqual([]);
-    expect(state.contentToBeUpdated).toEqual([]);
+    expect(state).toEqual({
+      appMode: 'WEB',
+      isOnline: true,
+      downloadProgress: [],
+      contentToBeUpdated: [],
+    });
   });
 
   it('should set appMode on SETUP_PARAMS_FOR_OFFLINE_ON_LOAD', () => {
@@ -497,9 +494,7 @@ describe('appState reducer', () => {
 describe('badge reducer', () => {
   it('should return initial state', () => {
     const state = badge(undefined, { type: '@@INIT' });
-    expect(state).toBeDefined();
-    expect(state.badges).toEqual([]);
-    expect(state.next).toBe('');
+    expect(state).toEqual({ badges: [], next: '' });
   });
 
   it('should load badges on LOAD_BADGES', () => {
@@ -560,9 +555,7 @@ describe('badge reducer', () => {
 describe('fileUpload reducer', () => {
   it('should return initial state', () => {
     const state = fileUpload(undefined, { type: '@@INIT' });
-    expect(state).toBeDefined();
-    expect(state.fileName).toBeNull();
-    expect(state.uploadProgress).toBeNull();
+    expect(state).toEqual({ fileName: null, uploadProgress: null });
   });
 
   it('should set file name on SET_UPLOAD_NAME', () => {
@@ -627,7 +620,6 @@ describe('fileUpload reducer', () => {
 describe('recommendation reducer', () => {
   it('should return initial state', () => {
     const state = recommendation(undefined, { type: '@@INIT' });
-    expect(state).toBeDefined();
     expect(state.products).toEqual({});
     expect(state.roles).toEqual({});
     expect(state.levels).toEqual({});
@@ -688,7 +680,6 @@ describe('recommendation reducer', () => {
 describe('search reducer', () => {
   it('should return initial state', () => {
     const state = search(undefined, { type: '@@INIT' });
-    expect(state).toBeDefined();
     expect(state.searching).toBe(false);
     expect(state.autocomplete).toBe(false);
     expect(state.userSearchHistory).toEqual([]);
@@ -773,7 +764,6 @@ describe('search reducer', () => {
 describe('skill reducer', () => {
   it('should return initial state', () => {
     const state = skill(undefined, { type: '@@INIT' });
-    expect(state).toBeDefined();
     expect(state.items).toEqual({});
     expect(state.next).toBeNull();
   });
@@ -840,7 +830,6 @@ describe('skill reducer', () => {
 describe('userRecommendationPreference reducer', () => {
   it('should return initial state', () => {
     const state = userRecommendationPreference(undefined, { type: '@@INIT' });
-    expect(state).toBeDefined();
     expect(state.items).toEqual({});
     expect(state.products).toEqual({});
     expect(state.roles).toEqual({});
@@ -923,7 +912,6 @@ describe('userRecommendationPreference reducer', () => {
 describe('userSkillInterest reducer', () => {
   it('should return initial state', () => {
     const state = userSkillInterest(undefined, { type: '@@INIT' });
-    expect(state).toBeDefined();
     expect(state.items).toEqual({});
     expect(state.next).toBeNull();
   });

@@ -217,7 +217,7 @@ describe('useLoadMore', () => {
       const options = calls[0][1];
 
       expect(document.getElementById).toHaveBeenCalledWith('scroll-container');
-      expect(options.root).toBeDefined();
+      expect(options.root).not.toBeNull();
       expect(options.root?.id).toBe('scroll-container');
     });
 

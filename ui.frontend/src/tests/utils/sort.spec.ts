@@ -37,10 +37,8 @@ describe('sort', () => {
       learnerLayout: '',
     } as any;
     const result = getAvailableSortOptions(account, GetTranslation);
-    expect(result).toBeDefined();
-    expect(result.availableSortOptions).toBeDefined();
     expect(Array.isArray(result.availableSortOptions)).toBe(true);
-    expect(result.defaultOption).toBeDefined();
+    expect(result.defaultOption).toBe('-date');
   });
 
   it('should use myLearning sort config when on myLearning page', () => {
@@ -52,9 +50,9 @@ describe('sort', () => {
     } as any;
     const result = getAvailableSortOptions(account, GetTranslation);
 
-    // Line 98 - should use myLearning config
-    expect(result).toBeDefined();
-    expect(result.availableSortOptions).toBeDefined();
+    // Line 98 - should use myLearning config; myLearning default is dueDate
+    expect(Array.isArray(result.availableSortOptions)).toBe(true);
+    expect(result.defaultOption).toBe('dueDate');
   });
 
   it('should use most recommended as default when isMostRecommendedDefault is true in catalog', () => {
@@ -83,7 +81,8 @@ describe('sort', () => {
     } as any;
     const result = getAvailableSortOptions(account, GetTranslation);
 
-    expect(result).toBeDefined();
-    expect(result.availableSortOptions).toBeDefined();
+    // search page default is relevance
+    expect(Array.isArray(result.availableSortOptions)).toBe(true);
+    expect(result.defaultOption).toBe('relevance');
   });
 });

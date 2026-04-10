@@ -63,7 +63,6 @@ describe('social reducer', () => {
   it('should return initial state', () => {
     const state = social(undefined, { type: '@@INIT' });
 
-    expect(state).toBeDefined();
     expect(state.selectedTab).toBe('MyBoards');
     expect(state.boards.items).toBeNull();
     expect(state.boards.next).toBeNull();

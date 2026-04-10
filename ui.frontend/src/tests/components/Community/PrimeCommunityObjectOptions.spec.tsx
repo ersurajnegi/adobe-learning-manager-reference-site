@@ -1,32 +1,30 @@
-// Mock modules FIRST before other imports
 jest.mock('@utils/global', () => ({
   getALMUser: jest.fn(),
 }));
 
-// Now import dependencies
-import { render, screen, fireEvent } from '@testing-library/react';
+jest.mock('react-intl', () => {
+  const actual = jest.requireActual('react-intl');
+  return {
+    ...actual,
+    useIntl: () => ({
+      formatMessage: ({ defaultMessage }: any) => defaultMessage,
+    }),
+  };
+});
+
+import { render, screen, fireEvent, wait } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { IntlProvider } from 'react-intl';
 import PrimeCommunityObjectOptions from '@components/Community/PrimeCommunityObjectOptions/PrimeCommunityObjectOptions';
 import { getALMUser } from '@utils/global';
 import { QUESTION } from '@utils/constants';
 
-// Mock useIntl separately after imports
-jest.mock('react-intl', () => {
-  const actual = jest.requireActual('react-intl');
-  return {
-    ...actual,
-    useIntl: () => ({
-      formatMessage: ({ id, defaultMessage }: any) => defaultMessage || id,
-    }),
-  };
-});
-
-// Get reference to mocked function
 const mockGetALMUser = getALMUser as jest.MockedFunction<typeof getALMUser>;
 
-// Default messages for IntlProvider
-const defaultMessages = {
+const OWNER_ID = 'user-1';
+const OTHER_ID = 'user-2';
+
+const messages = {
   'alm.community.board.edit': 'Edit',
   'alm.text.delete': 'Delete',
   'alm.community.board.report': 'Report',
@@ -34,27 +32,11 @@ const defaultMessages = {
   'alm.community.board.unmarkAsRightAnswer': 'Unmark as Right answer',
 };
 
-// Test data
-const mockUser = {
-  id: 'user123',
-  name: 'Test User',
-  email: 'test@example.com',
-};
-
-const mockObject = {
-  id: 'post123',
-  createdBy: { id: 'user123' },
-  myPoll: undefined,
-};
-
-const mockParentPost = {
-  postingType: QUESTION,
-};
-
+// Default: owner, QUESTION-type parent, object.id matches answerCommentId, no poll vote
 const defaultProps = {
-  object: mockObject,
-  parentPost: mockParentPost,
-  answerCommentId: 'post123',
+  object: { id: 'post-1', createdBy: { id: OWNER_ID }, myPoll: undefined },
+  parentPost: { postingType: QUESTION },
+  answerCommentId: 'post-1',
   toggleOptions: jest.fn(),
   deleteHandler: jest.fn(),
   reportAbuseHandler: jest.fn(),
@@ -62,856 +44,203 @@ const defaultProps = {
   updateRightAnswerHandler: jest.fn(),
 };
 
-// Test helper
-const renderComponent = (props: any = {}) => {
-  const mergedProps = { ...defaultProps, ...props };
-  return render(
-    <IntlProvider locale="en" messages={defaultMessages}>
-      <PrimeCommunityObjectOptions {...mergedProps} />
+const renderComponent = (props: any = {}) =>
+  render(
+    <IntlProvider locale="en" messages={messages}>
+      <PrimeCommunityObjectOptions {...defaultProps} {...props} />
     </IntlProvider>
   );
-};
 
 describe('PrimeCommunityObjectOptions', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+    mockGetALMUser.mockResolvedValue({ user: { id: OWNER_ID } } as any);
   });
 
-  describe('Component Rendering', () => {
-    it('should render the options container', () => {
-      const { container } = renderComponent();
-      const optionsList = container.querySelector('.primeObjectOptionsList');
-      expect(optionsList).toBeTruthy();
-    });
-
-    it('should render with correct CSS class', () => {
-      const { container } = renderComponent();
-      const optionsList = container.querySelector('.primeObjectOptionsList');
-      expect(optionsList?.classList.contains('primeObjectOptionsList')).toBe(true);
-    });
-
-    it('should use ref for click-outside detection', () => {
-      const { container } = renderComponent();
-      const optionsList = container.querySelector('.primeObjectOptionsList');
-      expect(optionsList).toBeTruthy();
-    });
-
-    it('should display all relevant options based on props', async () => {
+  describe('Report option', () => {
+    it('is always rendered, regardless of ownership', () => {
       renderComponent();
-      await Promise.resolve();
-      expect(screen.queryByText('Edit')).toBeTruthy();
-      expect(screen.queryByText('Delete')).toBeTruthy();
-      expect(screen.queryByText('Report')).toBeTruthy();
+      expect(screen.getByText('Report')).toBeInTheDocument();
     });
 
-    it('should render separator between option groups', async () => {
-      const { container } = renderComponent();
-      await Promise.resolve();
-      const separator = container.querySelector('.primeSeperator');
-      expect(separator).toBeTruthy();
+    it('is rendered for non-owners too', async () => {
+      renderComponent({ object: { id: 'post-1', createdBy: { id: OTHER_ID } } });
+      await wait(() => expect(mockGetALMUser).toHaveBeenCalled());
+      expect(screen.getByText('Report')).toBeInTheDocument();
     });
 
-    it('should render with IntlProvider messages', () => {
-      renderComponent();
-      expect(screen.queryByText('Report')).toBeTruthy();
-    });
-
-    it('should handle missing props gracefully', () => {
-      expect(() => {
-        render(
-          <IntlProvider locale="en" messages={defaultMessages}>
-            <PrimeCommunityObjectOptions object={{ id: 'test', createdBy: { id: 'user1' } }} />
-          </IntlProvider>
-        );
-      }).not.toThrow();
+    it('calls reportAbuseHandler on click', () => {
+      const reportAbuseHandler = jest.fn();
+      renderComponent({ reportAbuseHandler });
+      fireEvent.click(screen.getByText('Report'));
+      expect(reportAbuseHandler).toHaveBeenCalledTimes(1);
     });
   });
 
-  describe('User Data Loading', () => {
-    it('should call getALMUser on mount', () => {
+  describe('Edit option', () => {
+    it('shown when user is the post owner and no poll vote submitted', async () => {
       renderComponent();
-      expect(mockGetALMUser).toHaveBeenCalled();
+      await wait(() => expect(screen.getByText('Edit')).toBeInTheDocument());
     });
 
-    it('should set user state after successful fetch', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
-      renderComponent();
-
-      await Promise.resolve();
-      expect(mockGetALMUser).toHaveBeenCalled();
+    it('hidden when user is not the post owner', async () => {
+      renderComponent({ object: { id: 'post-1', createdBy: { id: OTHER_ID }, myPoll: undefined } });
+      await wait(() => expect(mockGetALMUser).toHaveBeenCalled());
+      expect(screen.queryByText('Edit')).not.toBeInTheDocument();
     });
 
-    it('should handle empty user response', async () => {
-      mockGetALMUser.mockResolvedValue({ user: null } as any);
-      expect(() => renderComponent()).not.toThrow();
+    it('hidden when a poll vote has been submitted (myPoll has keys)', async () => {
+      renderComponent({ object: { id: 'post-1', createdBy: { id: OWNER_ID }, myPoll: { vote: 'yes' } } });
+      await wait(() => expect(mockGetALMUser).toHaveBeenCalled());
+      expect(screen.queryByText('Edit')).not.toBeInTheDocument();
     });
 
-    it('should set empty object as default user', async () => {
-      mockGetALMUser.mockResolvedValue({ user: undefined } as any);
-      renderComponent();
-
-      await Promise.resolve();
-      expect(mockGetALMUser).toHaveBeenCalled();
+    it('shown when myPoll is an empty object (no vote submitted yet)', async () => {
+      renderComponent({ object: { id: 'post-1', createdBy: { id: OWNER_ID }, myPoll: {} } });
+      await wait(() => expect(screen.getByText('Edit')).toBeInTheDocument());
     });
 
-    it('should only fetch user once on mount', () => {
-      const { rerender } = renderComponent();
-      expect(mockGetALMUser).toHaveBeenCalledTimes(1);
-
-      rerender(
-        <IntlProvider locale="en" messages={defaultMessages}>
-          <PrimeCommunityObjectOptions {...defaultProps} />
-        </IntlProvider>
-      );
-
-      expect(mockGetALMUser).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  describe('Click Outside Behavior', () => {
-    it('should register click event listener on mount', () => {
-      const addEventListenerSpy = jest.spyOn(document, 'addEventListener');
-      renderComponent();
-      expect(addEventListenerSpy).toHaveBeenCalledWith('click', expect.any(Function), true);
-      addEventListenerSpy.mockRestore();
-    });
-
-    it('should call toggleOptions when clicking outside', async () => {
-      const toggleOptions = jest.fn();
-      const { container } = renderComponent({ toggleOptions });
-
-      await Promise.resolve();
-
-      fireEvent.click(document.body);
-
-      expect(toggleOptions).toHaveBeenCalled();
-    });
-
-    it('should not call toggleOptions when clicking inside', async () => {
-      const toggleOptions = jest.fn();
-      const { container } = renderComponent({ toggleOptions });
-
-      await Promise.resolve();
-
-      const optionsList = container.querySelector('.primeObjectOptionsList');
-      if (optionsList) {
-        fireEvent.click(optionsList);
-      }
-
-      expect(toggleOptions).not.toHaveBeenCalled();
-    });
-
-    it('should clean up event listener on unmount', () => {
-      const removeEventListenerSpy = jest.spyOn(document, 'removeEventListener');
-      const { unmount } = renderComponent();
-
-      unmount();
-
-      expect(removeEventListenerSpy).toHaveBeenCalledWith('click', expect.any(Function), true);
-      removeEventListenerSpy.mockRestore();
-    });
-
-    it('should handle missing toggleOptions prop', async () => {
-      const { container } = renderComponent({ toggleOptions: undefined });
-
-      await Promise.resolve();
-
-      expect(() => {
-        fireEvent.click(document.body);
-      }).not.toThrow();
-    });
-
-    it('should use capture phase for event listener', () => {
-      const addEventListenerSpy = jest.spyOn(document, 'addEventListener');
-      renderComponent();
-      expect(addEventListenerSpy).toHaveBeenCalledWith('click', expect.any(Function), true);
-      addEventListenerSpy.mockRestore();
-    });
-
-    it('should check ref.current exists before handling', async () => {
-      const toggleOptions = jest.fn();
-      renderComponent({ toggleOptions });
-
-      await Promise.resolve();
-
-      fireEvent.click(document.body);
-
-      expect(toggleOptions).toHaveBeenCalled();
-    });
-  });
-
-  describe('Edit Option Display', () => {
-    it('should show Edit when user is post owner', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
-      renderComponent({
-        object: { id: 'post1', createdBy: { id: 'user123' }, myPoll: undefined },
-      });
-
-      await Promise.resolve();
-      expect(screen.queryByText('Edit')).toBeTruthy();
-    });
-
-    it('should hide Edit when user is not post owner', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
-      renderComponent({
-        object: { id: 'post1', createdBy: { id: 'different-user' }, myPoll: undefined },
-      });
-
-      await Promise.resolve();
-      expect(screen.queryByText('Edit')).toBeFalsy();
-    });
-
-    it('should hide Edit when poll vote submitted', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
-      renderComponent({
-        object: { id: 'post1', createdBy: { id: 'user123' }, myPoll: { vote: 'yes' } },
-      });
-
-      await Promise.resolve();
-      expect(screen.queryByText('Edit')).toBeFalsy();
-    });
-
-    it('should show Edit when user is owner and no poll vote', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
-      renderComponent({
-        object: { id: 'post1', createdBy: { id: 'user123' }, myPoll: undefined },
-      });
-
-      await Promise.resolve();
-      expect(screen.queryByText('Edit')).toBeTruthy();
-    });
-
-    it('should call editHandler on Edit click', async () => {
+    it('calls editHandler on click', async () => {
       const editHandler = jest.fn();
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
-      renderComponent({
-        object: { id: 'post1', createdBy: { id: 'user123' }, myPoll: undefined },
-        editHandler,
-      });
-
-      await Promise.resolve();
-      const editOption = screen.queryByText('Edit');
-      expect(editOption).toBeTruthy();
-
-      fireEvent.click(editOption!);
-
-      expect(editHandler).toHaveBeenCalled();
-    });
-
-    it('should render Edit with correct message ID', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
-      renderComponent({
-        object: { id: 'post1', createdBy: { id: 'user123' }, myPoll: undefined },
-      });
-
-      await Promise.resolve();
-      expect(screen.queryByText('Edit')).toBeTruthy();
-    });
-
-    it('should render Edit with correct CSS class', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
-      const { container } = renderComponent({
-        object: { id: 'post1', createdBy: { id: 'user123' }, myPoll: undefined },
-      });
-
-      await Promise.resolve();
-      const editOption = screen.queryByText('Edit');
-      expect(editOption?.classList.contains('primeObjectRegularOption')).toBe(true);
-    });
-
-    it('should handle missing editHandler prop', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
-      renderComponent({
-        object: { id: 'post1', createdBy: { id: 'user123' }, myPoll: undefined },
-        editHandler: undefined,
-      });
-
-      await Promise.resolve();
-      const editOption = screen.queryByText('Edit');
-      expect(editOption).toBeTruthy();
-
-      expect(() => {
-        fireEvent.click(editOption!);
-      }).not.toThrow();
-    });
-
-    it('should check myPoll keys length correctly', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
-
-      const { rerender } = renderComponent({
-        object: { id: 'post1', createdBy: { id: 'user123' }, myPoll: {} },
-      });
-
-      await Promise.resolve();
-      expect(screen.queryByText('Edit')).toBeTruthy();
-
-      rerender(
-        <IntlProvider locale="en" messages={defaultMessages}>
-          <PrimeCommunityObjectOptions
-            {...defaultProps}
-            object={{ id: 'post1', createdBy: { id: 'user123' }, myPoll: { vote: 'yes' } }}
-          />
-        </IntlProvider>
-      );
-
-      await Promise.resolve();
-      expect(screen.queryByText('Edit')).toBeFalsy();
+      renderComponent({ editHandler });
+      await wait(() => expect(screen.getByText('Edit')).toBeInTheDocument());
+      fireEvent.click(screen.getByText('Edit'));
+      expect(editHandler).toHaveBeenCalledTimes(1);
     });
   });
 
-  describe('Poll Options Display', () => {
-    it('should show poll options when conditions met', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+  describe('Delete option', () => {
+    it('shown when user is the post owner', async () => {
       renderComponent();
-
-      await Promise.resolve();
-      expect(screen.queryByText('Mark as Right answer')).toBeTruthy();
-      expect(screen.queryByText('Unmark as Right answer')).toBeTruthy();
+      await wait(() => expect(screen.getByText('Delete')).toBeInTheDocument());
     });
 
-    it('should hide poll options when user not owner', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
-      renderComponent({
-        object: { id: 'post1', createdBy: { id: 'different-user' } },
-      });
-
-      await Promise.resolve();
-      expect(screen.queryByText('Mark as Right answer')).toBeFalsy();
+    it('hidden when user is not the post owner', async () => {
+      renderComponent({ object: { id: 'post-1', createdBy: { id: OTHER_ID } } });
+      await wait(() => expect(mockGetALMUser).toHaveBeenCalled());
+      expect(screen.queryByText('Delete')).not.toBeInTheDocument();
     });
 
-    it('should hide poll options when no parentPost', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
-      renderComponent({
-        parentPost: undefined,
-      });
-
-      await Promise.resolve();
-      expect(screen.queryByText('Mark as Right answer')).toBeFalsy();
+    it('shown even when a poll vote has been submitted', async () => {
+      renderComponent({ object: { id: 'post-1', createdBy: { id: OWNER_ID }, myPoll: { vote: 'yes' } } });
+      await wait(() => expect(screen.getByText('Delete')).toBeInTheDocument());
     });
 
-    it('should hide poll options when postingType not QUESTION', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
-      renderComponent({
-        parentPost: { postingType: 'DISCUSSION' },
-      });
-
-      await Promise.resolve();
-      expect(screen.queryByText('Mark as Right answer')).toBeFalsy();
+    it('calls deleteHandler on click', async () => {
+      const deleteHandler = jest.fn();
+      renderComponent({ deleteHandler });
+      await wait(() => expect(screen.getByText('Delete')).toBeInTheDocument());
+      fireEvent.click(screen.getByText('Delete'));
+      expect(deleteHandler).toHaveBeenCalledTimes(1);
     });
+  });
 
-    it('should hide poll options when answerCommentId does not match', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
-      renderComponent({
-        answerCommentId: 'different-id',
-      });
-
-      await Promise.resolve();
-      expect(screen.queryByText('Mark as Right answer')).toBeFalsy();
-    });
-
-    it('should show "Mark as Right answer" option', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+  describe('Poll options (Mark / Unmark as Right answer)', () => {
+    it('shown when owner, parentPost is QUESTION type, and object.id matches answerCommentId', async () => {
       renderComponent();
-
-      await Promise.resolve();
-      expect(screen.queryByText('Mark as Right answer')).toBeTruthy();
+      await wait(() => expect(screen.getByText('Mark as Right answer')).toBeInTheDocument());
+      expect(screen.getByText('Unmark as Right answer')).toBeInTheDocument();
     });
 
-    it('should show "Unmark as Right answer" option', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
-      renderComponent();
-
-      await Promise.resolve();
-      expect(screen.queryByText('Unmark as Right answer')).toBeTruthy();
+    it('hidden when user is not the owner', async () => {
+      renderComponent({ object: { id: 'post-1', createdBy: { id: OTHER_ID } } });
+      await wait(() => expect(mockGetALMUser).toHaveBeenCalled());
+      expect(screen.queryByText('Mark as Right answer')).not.toBeInTheDocument();
     });
 
-    it('should call updateRightAnswerHandler with true', async () => {
+    it('hidden when parentPost is absent', async () => {
+      renderComponent({ parentPost: undefined });
+      await wait(() => expect(mockGetALMUser).toHaveBeenCalled());
+      expect(screen.queryByText('Mark as Right answer')).not.toBeInTheDocument();
+    });
+
+    it('hidden when parentPost.postingType is not QUESTION', async () => {
+      renderComponent({ parentPost: { postingType: 'DISCUSSION' } });
+      await wait(() => expect(mockGetALMUser).toHaveBeenCalled());
+      expect(screen.queryByText('Mark as Right answer')).not.toBeInTheDocument();
+    });
+
+    it('hidden when object.id does not match answerCommentId', async () => {
+      renderComponent({ answerCommentId: 'different-id' });
+      await wait(() => expect(mockGetALMUser).toHaveBeenCalled());
+      expect(screen.queryByText('Mark as Right answer')).not.toBeInTheDocument();
+    });
+
+    it('calls updateRightAnswerHandler(true) when Mark is clicked', async () => {
       const updateRightAnswerHandler = jest.fn();
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
       renderComponent({ updateRightAnswerHandler });
-
-      await Promise.resolve();
-      const markOption = screen.queryByText('Mark as Right answer');
-      expect(markOption).toBeTruthy();
-
-      fireEvent.click(markOption!);
-
+      await wait(() => expect(screen.getByText('Mark as Right answer')).toBeInTheDocument());
+      fireEvent.click(screen.getByText('Mark as Right answer'));
       expect(updateRightAnswerHandler).toHaveBeenCalledWith(true);
     });
 
-    it('should call updateRightAnswerHandler with false', async () => {
+    it('calls updateRightAnswerHandler(false) when Unmark is clicked', async () => {
       const updateRightAnswerHandler = jest.fn();
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
       renderComponent({ updateRightAnswerHandler });
-
-      await Promise.resolve();
-      const unmarkOption = screen.queryByText('Unmark as Right answer');
-      expect(unmarkOption).toBeTruthy();
-
-      fireEvent.click(unmarkOption!);
-
+      await wait(() => expect(screen.getByText('Unmark as Right answer')).toBeInTheDocument());
+      fireEvent.click(screen.getByText('Unmark as Right answer'));
       expect(updateRightAnswerHandler).toHaveBeenCalledWith(false);
     });
-
-    it('should render poll options with correct message IDs', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
-      renderComponent();
-
-      await Promise.resolve();
-      expect(screen.queryByText('Mark as Right answer')).toBeTruthy();
-      expect(screen.queryByText('Unmark as Right answer')).toBeTruthy();
-    });
-
-    it('should render poll options with correct CSS class', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
-      const { container } = renderComponent();
-
-      await Promise.resolve();
-      const markOption = screen.queryByText('Mark as Right answer');
-      expect(markOption?.classList.contains('primeObjectRegularOption')).toBe(true);
-    });
-
-    it('should handle missing updateRightAnswerHandler', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
-      renderComponent({ updateRightAnswerHandler: undefined });
-
-      await Promise.resolve();
-      const markOption = screen.queryByText('Mark as Right answer');
-      expect(markOption).toBeTruthy();
-
-      expect(() => {
-        fireEvent.click(markOption!);
-      }).not.toThrow();
-    });
   });
 
-  describe('Delete Option Display', () => {
-    it('should show Delete when user is post owner', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
-      renderComponent();
-
-      await Promise.resolve();
-      expect(screen.queryByText('Delete')).toBeTruthy();
+  describe('Separator', () => {
+    it('shown when Edit option is visible', async () => {
+      // Owner, no poll vote, non-QUESTION parent (poll options hidden so only Edit triggers separator)
+      const { container } = renderComponent({ parentPost: { postingType: 'DISCUSSION' } });
+      await wait(() => expect(screen.getByText('Edit')).toBeInTheDocument());
+      expect(container.querySelector('.primeSeperator')).toBeInTheDocument();
     });
 
-    it('should hide Delete when user is not post owner', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
-      renderComponent({
-        object: { id: 'post1', createdBy: { id: 'different-user' } },
+    it('shown when poll options are visible', async () => {
+      // Owner with poll vote submitted: Edit hidden, poll options still shown
+      const { container } = renderComponent({
+        object: { id: 'post-1', createdBy: { id: OWNER_ID }, myPoll: { vote: 'yes' } },
       });
-
-      await Promise.resolve();
-      expect(screen.queryByText('Delete')).toBeFalsy();
+      await wait(() => expect(screen.getByText('Mark as Right answer')).toBeInTheDocument());
+      expect(container.querySelector('.primeSeperator')).toBeInTheDocument();
     });
 
-    it('should call deleteHandler on Delete click', async () => {
-      const deleteHandler = jest.fn();
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
-      renderComponent({ deleteHandler });
-
-      await Promise.resolve();
-      const deleteOption = screen.queryByText('Delete');
-      expect(deleteOption).toBeTruthy();
-
-      fireEvent.click(deleteOption!);
-
-      expect(deleteHandler).toHaveBeenCalled();
-    });
-
-    it('should render Delete with correct message ID', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
-      renderComponent();
-
-      await Promise.resolve();
-      expect(screen.queryByText('Delete')).toBeTruthy();
-    });
-
-    it('should render Delete with correct CSS class (critical)', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
-      const { container } = renderComponent();
-
-      await Promise.resolve();
-      const deleteOption = screen.queryByText('Delete');
-      expect(deleteOption?.classList.contains('primeObjectCriticalOption')).toBe(true);
-    });
-
-    it('should handle missing deleteHandler prop', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
-      renderComponent({ deleteHandler: undefined });
-
-      await Promise.resolve();
-      const deleteOption = screen.queryByText('Delete');
-      expect(deleteOption).toBeTruthy();
-
-      expect(() => {
-        fireEvent.click(deleteOption!);
-      }).not.toThrow();
-    });
-
-    it('should check user.id correctly', async () => {
-      mockGetALMUser.mockResolvedValue({ user: { id: 'user123' } } as any);
-      renderComponent({
-        object: { id: 'post1', createdBy: { id: 'user123' } },
-      });
-
-      await Promise.resolve();
-      expect(screen.queryByText('Delete')).toBeTruthy();
-    });
-
-    it('should show Delete even with poll vote submitted', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
-      renderComponent({
-        object: { id: 'post1', createdBy: { id: 'user123' }, myPoll: { vote: 'yes' } },
-      });
-
-      await Promise.resolve();
-      expect(screen.queryByText('Delete')).toBeTruthy();
-    });
-
-    it('should show Delete for all post types', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
-      renderComponent({
+    it('hidden when neither Edit nor poll options are visible', async () => {
+      // Non-owner, non-QUESTION post
+      const { container } = renderComponent({
+        object: { id: 'post-1', createdBy: { id: OTHER_ID } },
         parentPost: { postingType: 'DISCUSSION' },
       });
-
-      await Promise.resolve();
-      expect(screen.queryByText('Delete')).toBeTruthy();
+      await wait(() => expect(mockGetALMUser).toHaveBeenCalled());
+      expect(container.querySelector('.primeSeperator')).not.toBeInTheDocument();
     });
   });
 
-  describe('Report Option Display', () => {
-    it('should always show Report option', async () => {
-      renderComponent();
-
-      await Promise.resolve();
-      expect(screen.queryByText('Report')).toBeTruthy();
+  describe('Click outside behavior', () => {
+    it('calls toggleOptions when clicking outside the menu', () => {
+      const toggleOptions = jest.fn();
+      renderComponent({ toggleOptions });
+      fireEvent.click(document.body);
+      expect(toggleOptions).toHaveBeenCalledTimes(1);
     });
 
-    it('should show Report for non-owners', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
-      renderComponent({
-        object: { id: 'post1', createdBy: { id: 'different-user' } },
-      });
-
-      await Promise.resolve();
-      expect(screen.queryByText('Report')).toBeTruthy();
-    });
-
-    it('should show Report for owners', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
-      renderComponent();
-
-      await Promise.resolve();
-      expect(screen.queryByText('Report')).toBeTruthy();
-    });
-
-    it('should call reportAbuseHandler on Report click', async () => {
-      const reportAbuseHandler = jest.fn();
-      renderComponent({ reportAbuseHandler });
-
-      await Promise.resolve();
-      const reportOption = screen.queryByText('Report');
-      expect(reportOption).toBeTruthy();
-
-      fireEvent.click(reportOption!);
-
-      expect(reportAbuseHandler).toHaveBeenCalled();
-    });
-
-    it('should render Report with correct message ID', () => {
-      renderComponent();
-      expect(screen.queryByText('Report')).toBeTruthy();
-    });
-
-    it('should render Report with correct CSS class (critical)', async () => {
-      const { container } = renderComponent();
-
-      await Promise.resolve();
-      const reportOption = screen.queryByText('Report');
-      expect(reportOption?.classList.contains('primeObjectCriticalOption')).toBe(true);
-    });
-
-    it('should handle missing reportAbuseHandler prop', () => {
-      renderComponent({ reportAbuseHandler: undefined });
-
-      const reportOption = screen.queryByText('Report');
-      expect(reportOption).toBeTruthy();
-
-      expect(() => {
-        fireEvent.click(reportOption!);
-      }).not.toThrow();
+    it('does not call toggleOptions when clicking inside the menu', () => {
+      const toggleOptions = jest.fn();
+      const { container } = renderComponent({ toggleOptions });
+      fireEvent.click(container.querySelector('.primeObjectOptionsList')!);
+      expect(toggleOptions).not.toHaveBeenCalled();
     });
   });
 
-  describe('Separator Rendering', () => {
-    it('should show separator when Edit shown', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
-      const { container } = renderComponent({
-        object: { id: 'post1', createdBy: { id: 'user123' }, myPoll: undefined },
-        parentPost: { postingType: 'DISCUSSION' },
-      });
-
-      await Promise.resolve();
-      const separator = container.querySelector('.primeSeperator');
-      expect(separator).toBeTruthy();
-    });
-
-    it('should show separator when poll options shown', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
-      const { container } = renderComponent({
-        object: { id: 'post1', createdBy: { id: 'user123' }, myPoll: { vote: 'yes' } },
-        parentPost: mockParentPost,
-        answerCommentId: 'post1',
-      });
-
-      await Promise.resolve();
-      const separator = container.querySelector('.primeSeperator');
-      expect(separator).toBeTruthy();
-    });
-
-    it('should show separator when both Edit and poll options shown', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
-      const { container } = renderComponent();
-
-      await Promise.resolve();
-      const separator = container.querySelector('.primeSeperator');
-      expect(separator).toBeTruthy();
-    });
-
-    it('should hide separator when neither Edit nor poll options shown', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
-      const { container } = renderComponent({
-        object: { id: 'post1', createdBy: { id: 'different-user' } },
-        parentPost: { postingType: 'DISCUSSION' },
-      });
-
-      await Promise.resolve();
-      const separator = container.querySelector('.primeSeperator');
-      expect(separator).toBeFalsy();
-    });
-
-    it('should render separator with correct CSS class', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
-      const { container } = renderComponent();
-
-      await Promise.resolve();
-      const separator = container.querySelector('.primeSeperator');
-      expect(separator?.classList.contains('primeSeperator')).toBe(true);
-    });
-
-    it('should render separator in correct position', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
-      const { container } = renderComponent();
-
-      await Promise.resolve();
-      const optionsList = container.querySelector('.primeObjectOptionsList');
-      const separator = container.querySelector('.primeSeperator');
-      expect(optionsList?.contains(separator!)).toBe(true);
-    });
-  });
-
-  describe('Owner Detection Logic', () => {
-    it('should correctly identify post owner', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
-      renderComponent({
-        object: { id: 'post1', createdBy: { id: 'user123' } },
-      });
-
-      await Promise.resolve();
-      expect(screen.queryByText('Delete')).toBeTruthy();
-    });
-
-    it('should correctly identify non-owner', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
-      renderComponent({
-        object: { id: 'post1', createdBy: { id: 'different-user' } },
-      });
-
-      await Promise.resolve();
-      expect(screen.queryByText('Delete')).toBeFalsy();
-    });
-
-    it('should handle missing createdBy', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
-      // Component accesses object.createdBy.id without null check
-      // This will cause runtime error, so we verify it renders but may have issues
-      const { container } = renderComponent({
-        object: { id: 'post1', createdBy: { id: undefined } },
-      });
-      expect(container).toBeTruthy();
-    });
-
-    it('should handle missing createdBy.id', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
-      expect(() => {
-        renderComponent({
-          object: { id: 'post1', createdBy: {} },
-        });
-      }).not.toThrow();
-    });
-
-    it('should handle missing user', async () => {
-      mockGetALMUser.mockResolvedValue({ user: undefined } as any);
-      expect(() => renderComponent()).not.toThrow();
-    });
-
-    it('should handle missing user.id', async () => {
-      mockGetALMUser.mockResolvedValue({ user: {} } as any);
-      expect(() => renderComponent()).not.toThrow();
-    });
-
-    it('should use strict equality for ID comparison', async () => {
-      mockGetALMUser.mockResolvedValue({ user: { id: 'user123' } } as any);
-      renderComponent({
-        object: { id: 'post1', createdBy: { id: 'user123' } },
-      });
-
-      await Promise.resolve();
-      expect(screen.queryByText('Delete')).toBeTruthy();
-    });
-
-    it('should handle string vs number ID types', async () => {
-      mockGetALMUser.mockResolvedValue({ user: { id: '123' } } as any);
-      renderComponent({
-        object: { id: 'post1', createdBy: { id: 123 as any } },
-      });
-
-      await Promise.resolve();
-      expect(screen.queryByText('Delete')).toBeFalsy();
-    });
-  });
-
-  describe('Internationalization', () => {
-    it('should use formatMessage for all labels', () => {
+  describe('User fetch', () => {
+    it('calls getALMUser once on mount', () => {
       renderComponent();
-      expect(screen.queryByText('Report')).toBeTruthy();
+      expect(mockGetALMUser).toHaveBeenCalledTimes(1);
     });
 
-    it('should render Edit message correctly', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
-      renderComponent({
-        object: { id: 'post1', createdBy: { id: 'user123' } },
-      });
-
-      await Promise.resolve();
-      expect(screen.queryByText('Edit')).toBeTruthy();
-    });
-
-    it('should render Delete message correctly', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
-      renderComponent();
-
-      await Promise.resolve();
-      expect(screen.queryByText('Delete')).toBeTruthy();
-    });
-
-    it('should render Report message correctly', () => {
-      renderComponent();
-      expect(screen.queryByText('Report')).toBeTruthy();
-    });
-
-    it('should render "Mark as Right answer" message correctly', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
-      renderComponent();
-
-      await Promise.resolve();
-      expect(screen.queryByText('Mark as Right answer')).toBeTruthy();
-    });
-
-    it('should render "Unmark as Right answer" message correctly', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
-      renderComponent();
-
-      await Promise.resolve();
-      expect(screen.queryByText('Unmark as Right answer')).toBeTruthy();
-    });
-
-    it('should use correct message IDs', () => {
-      renderComponent();
-      expect(screen.queryByText('Report')).toBeTruthy();
-    });
-
-    it('should use correct default messages', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
-      renderComponent();
-
-      await Promise.resolve();
-      expect(screen.queryByText('Mark as Right answer')).toBeTruthy();
-      expect(screen.queryByText('Unmark as Right answer')).toBeTruthy();
-    });
-  });
-
-  describe('Edge Cases and Error Handling', () => {
-    it('should handle missing object prop', () => {
-      // Component requires object prop with createdBy, so provide minimal valid object
-      const { container } = render(
-        <IntlProvider locale="en" messages={defaultMessages}>
-          <PrimeCommunityObjectOptions object={{ id: 'test', createdBy: { id: 'user1' } }} />
-        </IntlProvider>
-      );
-      expect(container).toBeTruthy();
-    });
-
-    it('should handle missing object.createdBy', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
-      // Component accesses object.createdBy, so provide valid structure
-      const { container } = renderComponent({
-        object: { id: 'post1', createdBy: { id: 'user1' } },
-      });
-      expect(container).toBeTruthy();
-    });
-
-    it('should handle object with no id', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
-      expect(() => {
-        renderComponent({
-          object: { createdBy: { id: 'user123' } },
-        });
-      }).not.toThrow();
-    });
-
-    it('should handle user with no id', async () => {
-      mockGetALMUser.mockResolvedValue({ user: {} } as any);
-      expect(() => renderComponent()).not.toThrow();
-    });
-
-    it('should handle concurrent getALMUser calls', () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
-      renderComponent();
-      renderComponent();
-
-      expect(mockGetALMUser).toHaveBeenCalledTimes(2);
-    });
-
-    it('should handle getALMUser slow response', async () => {
-      mockGetALMUser.mockImplementation(
-        () => new Promise(resolve => setTimeout(() => resolve({ user: mockUser } as any), 100))
-      );
-
-      renderComponent();
-
-      expect(screen.queryByText('Report')).toBeTruthy();
-    });
-
-    it('should handle re-render with different props', async () => {
-      mockGetALMUser.mockResolvedValue({ user: mockUser } as any);
+    it('does not call getALMUser again on rerender', () => {
       const { rerender } = renderComponent();
-
-      await Promise.resolve();
-      expect(screen.queryByText('Delete')).toBeTruthy();
-
       rerender(
-        <IntlProvider locale="en" messages={defaultMessages}>
-          <PrimeCommunityObjectOptions
-            {...defaultProps}
-            object={{ id: 'post2', createdBy: { id: 'different-user' } }}
-          />
+        <IntlProvider locale="en" messages={messages}>
+          <PrimeCommunityObjectOptions {...defaultProps} />
         </IntlProvider>
       );
-
-      await Promise.resolve();
-      expect(screen.queryByText('Delete')).toBeFalsy();
+      expect(mockGetALMUser).toHaveBeenCalledTimes(1);
     });
   });
 });

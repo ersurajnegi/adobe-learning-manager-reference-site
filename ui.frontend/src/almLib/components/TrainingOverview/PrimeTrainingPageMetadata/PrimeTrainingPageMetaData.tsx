@@ -199,8 +199,8 @@ import ShareAndroid from '@spectrum-icons/workflow/ShareAndroid';
 import Link from '@spectrum-icons/workflow/Link';
 import Email from '@spectrum-icons/workflow/Email';
 import ArrowDown from '@spectrum-icons/workflow/ArrowDown';
-import store from '../../../../store/APIStore';
 import {
+  deleteDownloadedContentForTraining,
   getDownloadLinks,
   sendDownloadContentEvent,
   showDownloadButton,
@@ -371,7 +371,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         return;
       };
 
-      if (enrollOnClick) {
+      if (enrollOnClick || enrollViaModuleClick.isAutoPlay) {
         makeEnrollmentCall();
         return;
       }
@@ -399,7 +399,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         setEnrollViaModuleClick([]) // setting empty
       );
     }
-  }, [enrollViaModuleClick, user]);
+  }, [enrollViaModuleClick, user, isCourseNotEnrollable]);
 
   useEffect(() => {
     document.addEventListener(PrimeEvent.PLAYER_CLOSE, handlePlayerClose);
@@ -787,6 +787,11 @@ const PrimeTrainingPageMetaData: React.FC<{
     return showUnenrollmentMessage(false);
   }
 
+  const removeOfflineContentAfterUnenroll = useCallback(() => {
+    const instanceId = trainingInstance.id;
+    deleteDownloadedContentForTraining(training, instanceId, user, true).catch(() => {});
+  }, [training, trainingInstance, user]);
+
   const unEnrollmentClickHandler = async () => {
     try {
       await unEnrollmentHandler({
@@ -794,6 +799,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         isFlexLp: isFlexLPOrContainsFlexLP,
       });
       showUnenrollmentSuccessMessage();
+      removeOfflineContentAfterUnenroll();
     } catch (e) {
       showUnenrollmentErrorMessage();
     }
@@ -847,7 +853,10 @@ const PrimeTrainingPageMetaData: React.FC<{
           );
           return;
         }
-        if (isFirstModuleCrOrVc() || isFirstResourceType(ACTIVITY)) {
+        if (
+          (isFirstModuleCrOrVc() || isFirstResourceType(ACTIVITY)) &&
+          !enrollViaModuleClick.isAutoPlay
+        ) {
           return;
         }
         if (
@@ -861,6 +870,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       }
       setEnrollViaModuleClick([]); // setting empty once enrollment is done
     } catch (error: any) {
+      setEnrollViaModuleClick([]);
       if (error.message === PAPI_ERROR_CODES.ERROR_ENROLLMENT_WAITLIST_FULL) {
         almConfirmationAlert(
           GetTranslation('alm.error.waitlist.limit.title'),
@@ -884,6 +894,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   // Need to update this later
   const updateEnrollmentClickHandler = () => {
     unEnrollmentHandler({ enrollmentId: primaryEnrollment.id }).then(() => {
+      removeOfflineContentAfterUnenroll();
       enrollmentClickHandler();
     });
   };
@@ -3193,10 +3204,35 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const startDownload = async (): Promise<void> => {
-    const instanceId = trainingInstance?.id;
-    getDownloadLinks(training, instanceId || '', user).then(offlineLinks => {
+    const instanceId = enrollment?.loInstance?.id ?? '';
+    getDownloadLinks(training, instanceId, user).then(offlineLinks => {
       sendDownloadContentEvent(offlineLinks);
     });
+  };
+
+  const confirmAndDeleteCompletedDownload = (): void => {
+    const instanceId = enrollment?.loInstance?.id ?? '';
+    deleteDownloadedContentForTraining(training, instanceId, user).catch(() => {});
+  };
+
+  const handleOfflineDownloadControlClick = (
+    downloadCompleted: boolean,
+    isButtonDisabled: boolean
+  ): void => {
+    if (isButtonDisabled) {
+      return;
+    }
+    if (downloadCompleted) {
+      almConfirmationAlert(
+        GetTranslation('alm.app.offline.deleteDownload.title'),
+        GetTranslationsReplaced('alm.app.offline.deleteDownload.confirmMessage', { name }),
+        GetTranslation('alm.app.offline.deleteDownload.ok'),
+        GetTranslation('text.cancel'),
+        confirmAndDeleteCompletedDownload
+      );
+    } else {
+      startDownload();
+    }
   };
 
   const downloadProgress = useSelector((state: any) =>
@@ -3242,7 +3278,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       <div className={`${styles.backgroundButton}`}>
         <button
           className={`almButton mobile secondary ${styles.bookmarkButton}`}
-          onClick={startDownload}
+          onClick={() => handleOfflineDownloadControlClick(downloadCompleted, isButtonDisabled)}
           disabled={isButtonDisabled}
           data-automationid="download-lo"
           aria-label={GetTranslationsReplaced(

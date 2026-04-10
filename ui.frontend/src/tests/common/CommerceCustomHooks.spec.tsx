@@ -134,14 +134,13 @@ describe('CommerceCustomHooks', () => {
 
   describe('Singleton Instance', () => {
     it('should export a singleton instance', () => {
-      expect(CommerceCustomHooksInstance).toBeDefined();
       expect(typeof CommerceCustomHooksInstance).toBe('object');
     });
 
     it('should have config properties', () => {
-      expect(CommerceCustomHooksInstance.primeCdnTrainingBaseEndpoint).toBeDefined();
-      expect(CommerceCustomHooksInstance.esBaseUrl).toBeDefined();
-      expect(CommerceCustomHooksInstance.almCdnBaseUrl).toBeDefined();
+      expect(CommerceCustomHooksInstance.primeCdnTrainingBaseEndpoint).toBe('https://cdn.example.com/training');
+      expect(CommerceCustomHooksInstance.esBaseUrl).toBe('https://es.example.com');
+      expect(CommerceCustomHooksInstance.almCdnBaseUrl).toBe('https://cdn.alm.example.com');
     });
   });
 

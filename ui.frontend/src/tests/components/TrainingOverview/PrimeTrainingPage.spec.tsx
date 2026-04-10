@@ -10,148 +10,32 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import React from 'react';
-import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { IntlProvider } from 'react-intl';
 import { Provider as SpectrumProvider, defaultTheme } from '@adobe/react-spectrum';
 import PrimeTrainingPage from '@components/TrainingOverview/PrimeTrainingPage/PrimeTrainingPage';
 import { PrimeLearningObject, PrimeLearningObjectInstance } from '@models/PrimeModels';
 
-// Define mock data first
-const mockTraining: PrimeLearningObject = {
-  id: 'training1',
-  loType: 'course',
-  localizedMetadata: [
-    {
-      locale: 'en-US',
-      name: 'Test Training',
-      description: 'Test Description',
-      overview: 'Test Overview',
-    },
-  ],
-  enrollment: null,
-  instances: [
-    {
-      id: 'instance1',
-      state: 'ACTIVE',
-      localizedMetadata: [{ locale: 'en-US', name: 'Instance 1' }],
-    },
-  ],
-  duration: 7200,
-  hasPreview: true,
-  loFormat: 'Self Paced',
-  isExternal: false,
-  completionDateSameAsApprovalDate: false,
-  dateCreated: '2024-01-01T00:00:00Z',
-  isSubLoOrderEnforced: false,
-  subLOs: [],
-  sections: [],
-  prerequisiteLOs: [],
-  prequisiteConstraints: [],
-} as any;
+// ─── Store mock ──────────────────────────────────────────────────────────────
 
-const mockInstance: PrimeLearningObjectInstance = {
-  id: 'instance1',
-  state: 'ACTIVE',
-  localizedMetadata: [{ locale: 'en-US', name: 'Instance 1' }],
-  isFlexible: false,
-} as any;
-
-// Mock store - this needs to be mocked before importing the component
 jest.mock('../../../store/APIStore', () => ({
   __esModule: true,
   default: {
     getState() {
-      return {
-        fileUpload: {
-          uploadProgress: 0,
-          fileName: '',
-        },
-        appState: {
-          downloadProgress: {},
-          appMode: 'normal',
-        },
-      };
+      return { fileUpload: { uploadProgress: 0, fileName: '' }, appState: { downloadProgress: {}, appMode: 'normal' } };
     },
   },
 }));
 
-// Mock hooks
+// ─── Hook mocks ──────────────────────────────────────────────────────────────
+
 jest.mock('@hooks/catalog/useTrainingPage', () => ({
-  useTrainingPage: jest.fn(() => ({
-    name: 'Test Training',
-    description: 'Test Description',
-    overview: 'Test Overview',
-    richTextOverview: '<p>Rich Text Overview</p>',
-    color: '#007bff',
-    bannerUrl: 'https://example.com/banner.jpg',
-    skills: [{ name: 'React', level: 'INTERMEDIATE' }],
-    training: null, // Will be set in beforeEach
-    trainingInstance: null, // Will be set in beforeEach
-    isLoading: false,
-    instanceBadge: { id: 'badge1' },
-    instanceSummary: { enrollmentCount: 10, seatLimit: 20 },
-    enrollmentHandler: jest.fn(() => Promise.resolve()),
-    launchPlayerHandler: jest.fn(),
-    updateEnrollmentHandler: jest.fn(),
-    unEnrollmentHandler: jest.fn(() => Promise.resolve()),
-    jobAidClickHandler: jest.fn(),
-    addToCartHandler: jest.fn(() => Promise.resolve()),
-    addToCartNativeHandler: jest.fn(() => Promise.resolve()),
-    buyNowNativeHandler: jest.fn(() => Promise.resolve()),
-    isPreviewEnabled: true,
-    isFlexLPValidationEnabled: false,
-    alternateLanguages: Promise.resolve([]),
-    updateFileSubmissionUrl: jest.fn(),
-    updateRating: jest.fn(),
-    updateBookMark: jest.fn(),
-    notes: [],
-    relatedCourses: [],
-    relatedLPs: [],
-    sourceAlternateLOs: [],
-    sourceAlternateLoCount: 0,
-    loadAllSourceAlternateLOs: jest.fn(),
-    updateNote: jest.fn(),
-    deleteNote: jest.fn(),
-    trainingOverviewAttributes: {
-      showDescription: 'true',
-      showAuthorInfo: 'true',
-      showEnrollDeadline: 'true',
-    },
-    updateCertificationProofUrl: jest.fn(() => Promise.resolve('https://example.com/proof.pdf')),
-    downloadNotes: jest.fn(),
-    sendNotesOnMail: jest.fn(),
-    lastPlayingLoResourceId: '',
-    lastPlayingCourseId: '',
-    lastPlayingCourseInstanceId: '',
-    waitlistPosition: '',
-    setSelectedInstanceInfo: jest.fn(),
-    courseInstanceMapping: {},
-    flexLpEnrollHandler: jest.fn(),
-    setInstancesForFlexLPOnLoad: jest.fn(),
-    setSelectedLoList: jest.fn(),
-    selectedLoList: {},
-    setCourseInstanceMapping: jest.fn(),
-    updatePlayerLoState: jest.fn(),
-    enrollViaModuleClick: [],
-    setEnrollViaModuleClick: jest.fn(),
-    isRegisterInterestEnabled: false,
-    registerInterestHandler: jest.fn(),
-    awardedPoints: 0,
-    updateLearningObject: jest.fn(() => Promise.resolve({ enrollment: { progressPercent: 100 } })),
-    isCourseEnrollable: true,
-    isCourseEnrolled: false,
-    discussionUtils: {},
-    courseInstanceMap: {},
-    shouldShowAlternateCompletionBanner: false,
-    alternateLo: null,
-    alternateLoName: '',
-    getNotes: jest.fn(),
-  })),
+  useTrainingPage: jest.fn(),
 }));
 
 jest.mock('@hooks/feedback/useFeedback', () => ({
-  useFeedback: () => ({
+  useFeedback: jest.fn(() => ({
     feedbackTrainingId: '',
     playerLaunchTimeStamp: 0,
     shouldLaunchFeedback: false,
@@ -161,40 +45,30 @@ jest.mock('@hooks/feedback/useFeedback', () => ({
     getFilteredNotificationForFeedback: jest.fn(),
     submitL1Feedback: jest.fn(),
     closeFeedbackWrapper: jest.fn(),
-  }),
+  })),
 }));
 
-jest.mock('react-intl', () => ({
-  ...jest.requireActual('react-intl'),
-  useIntl: () => ({
-    formatMessage: ({ id }: { id: string }) => id,
-    locale: 'en-US',
-  }),
+jest.mock('@hooks/profile/useProfile', () => ({
+  useProfile: () => ({ updateProfileSettings: jest.fn() }),
 }));
 
-// Mock utilities
+// ─── Utility mocks ───────────────────────────────────────────────────────────
+
 jest.mock('@utils/global', () => ({
-  getALMConfig: () => ({
+  getALMConfig: jest.fn(() => ({
     trainingOverviewPath: '/training-overview',
     instancePath: '/instance',
     hideBackButton: false,
-  }),
-  getALMObject: () => ({
+  })),
+  getALMObject: jest.fn(() => ({
     navigateToInstancePage: jest.fn(),
     navigateToTrainingOverviewPage: jest.fn(),
-    storage: {
-      getItem: jest.fn(() => ({})),
-      setItem: jest.fn(),
-      removeItem: jest.fn(),
-    },
-  }),
+    storage: { getItem: jest.fn(() => ({})), setItem: jest.fn(), removeItem: jest.fn() },
+  })),
   getALMUser: jest.fn(() => Promise.resolve({ user: { id: 'user1' } })),
   getItemFromStorage: jest.fn(),
   removeItemFromStorage: jest.fn(),
-  getPathParams: () => ({
-    trainingId: 'training1',
-    trainingInstanceId: 'instance1',
-  }),
+  getPathParams: jest.fn(() => ({ trainingId: 'training1', trainingInstanceId: 'instance1' })),
   getQueryParamsFromUrl: jest.fn(() => ({})),
   getTokenForNativeExtensions: jest.fn(() => 'token123'),
   sendEvent: jest.fn(),
@@ -212,118 +86,190 @@ jest.mock('@utils/hooks', () => ({
 }));
 
 jest.mock('@utils/overview', () => ({
-  getPreferredLocalizedMetadata: () => ({
-    name: 'Test Training',
-    description: 'Test Description',
-    overview: 'Test Overview',
-  }),
+  getPreferredLocalizedMetadata: (metadata: any, locale: string) => metadata[0] || {},
+  checkIsEnrolled: jest.fn(() => false),
+  arePrerequisitesEnforcedAndCompleted: jest.fn(() => true),
 }));
 
 jest.mock('@utils/translationService', () => ({
+  getPreferredLocalizedMetadata: (metadata: any) => metadata[0] || {},
   GetTranslation: (key: string) => key,
   GetTranslationsReplaced: (key: string) => key,
   GetTranslationReplaced: (key: string) => key,
 }));
 
 jest.mock('@utils/lo-utils', () => ({
-  ...jest.requireActual('@utils/lo-utils'),
   getTrainingTypeLabel: () => 'Course',
   doesFirstTrainingHavePrerequisites: () => ({ hasPrerequisites: false, trainingType: 'course' }),
+  doesLPHaveActiveInstance: jest.fn(() => true),
+  areAllMandatoryCoursesCompleted: jest.fn(() => true),
+  getTrainingLink: jest.fn(() => 'https://example.com/training/training1'),
 }));
 
-jest.mock('@common/Alert/useAlert', () => ({
-  useAlert: () => [jest.fn()],
+jest.mock('@utils/dateTime', () => ({
+  calculateSecondsToTime: jest.fn(() => '2h 0m'),
+  modifyTimeDDMMYY: jest.fn(() => '01-01-2024'),
 }));
 
-jest.mock('@contextProviders/UserContextProvider', () => ({
+jest.mock('@utils/inline_svg', () => ({
+  CLOCK_SVG: () => <span data-testid="clock-svg" />,
+  FILE_UPLOADED_ICON: () => <span data-testid="file-uploaded-icon" />,
+  SOCIAL_CANCEL_SVG: () => <span data-testid="cancel-svg" />,
+  ALTERNATE_COMPLETION_ICON: () => <span data-testid="alternate-completion-icon" />,
+  ALTERNATE_LO_SECTION_ICON: () => <span data-testid="alternate-lo-section-icon" />,
+}));
+
+jest.mock('@utils/native-extensibility', () => ({
+  EXTENSION_LAUNCH_TYPE: { IN_APP: 'IN_APP', SAME_TAB: 'SAME_TAB', NEW_TAB: 'NEW_TAB' },
+  getExtensionAppUrl: jest.fn(),
+  getParsedJwt: jest.fn(),
+  InvocationType: { LEARNER_ENROLL: 'LEARNER_ENROLL' },
+  openExtensionInNewTab: jest.fn(),
+  openExtensionInSameTab: jest.fn(),
+  removeExtraQPFromExtension: jest.fn(),
+}));
+
+jest.mock('@utils/uploadUtils', () => ({
+  cancelUploadFile: jest.fn(),
+  getUploadInfo: jest.fn(() => Promise.resolve()),
+  uploadFile: jest.fn(() => Promise.resolve('https://example.com/uploaded-file.pdf')),
+}));
+
+jest.mock('@utils/catalog', () => ({
+  splitStringIntoArray: jest.fn((str: string, sep: string) => str.split(sep)),
+}));
+
+jest.mock('@utils/widgets/windowWrapper', () => ({
+  GetPrimeObj: jest.fn(() => ({ _playerLaunchTimeStamp: 0 })),
+}));
+
+jest.mock('react-intl', () => ({
+  ...jest.requireActual('react-intl'),
+  useIntl: () => ({
+    formatMessage: ({ id }: { id: string }) => id,
+    locale: 'en-US',
+  }),
+}));
+
+// ─── Context mocks ────────────────────────────────────────────────────────────
+
+jest.mock('@contextProviders/userContextProvider', () => ({
   useUserContext: () => ({
     user: {
       id: 'user1',
       name: 'Test User',
-      account: {
-        id: 'account1',
-        name: 'Test Account',
-        enableECommerce: false,
-      },
+      account: { id: 'account1', name: 'Test Account', enableECommerce: false },
       contentLocale: 'en-US',
     },
   }),
 }));
 
 jest.mock('@contextProviders/DeviceContextProvider', () => ({
-  useDeviceTypeContext: () => ({
-    isDesktop: true,
-    isMobile: false,
-    isTablet: false,
-  }),
+  useDeviceTypeContext: () => ({ isDesktop: true, isMobile: false, isTablet: false }),
 }));
 
-jest.mock('@hooks/profile/useProfile', () => ({
-  useProfile: () => ({
-    updateProfileSettings: jest.fn(),
-  }),
+jest.mock('@common/Alert/useAlert', () => ({
+  useAlert: () => [jest.fn()],
 }));
 
-// Mock child components
-jest.mock(
-  '../../../almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData',
-  () => ({
-    __esModule: true,
-    default: jest.fn(() => <div data-testid="training-page-metadata">Mock Metadata</div>),
-  })
-);
+// ─── Child component stubs ────────────────────────────────────────────────────
 
-jest.mock(
-  '../../../almLib/components/TrainingOverview/PrimeTrainingOverview/PrimeTrainingOverview',
-  () => ({
-    __esModule: true,
-    default: jest.fn(() => <div data-testid="training-overview">Mock Overview</div>),
-  })
-);
+jest.mock('@components/Common/ALMLoader', () => ({
+  ALMLoader: () => <div data-testid="alm-loader" />,
+}));
+
+jest.mock('@components/Common/ALMErrorBoundary', () => ({
+  ALMErrorBoundary: ({ children }: any) => <>{children}</>,
+}));
+
+jest.mock('@components/TrainingOverview/PrimeTrainingOverviewHeader', () => ({
+  PrimeTrainingOverviewHeader: ({ title }: any) => (
+    <div data-testid="training-overview-header">{title}</div>
+  ),
+}));
+
+jest.mock('@components/TrainingOverview/PrimeCourseOverview', () => ({
+  PrimeCourseOverview: () => <div data-testid="prime-course-overview" />,
+}));
+
+jest.mock('@components/TrainingOverview/PrimeTrainingItemContainerHeader', () => ({
+  PrimeTrainingItemContainerHeader: ({ name }: any) => (
+    <div data-testid={`prerequisite-item-${name}`}>{name}</div>
+  ),
+}));
+
+jest.mock('../../../almLib/components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData', () => ({
+  __esModule: true,
+  default: () => <div data-testid="training-page-metadata" />,
+}));
+
+jest.mock('../../../almLib/components/TrainingOverview/PrimeTrainingOverview/PrimeTrainingOverview', () => ({
+  __esModule: true,
+  default: () => <div data-testid="training-overview" />,
+}));
 
 jest.mock('../../../almLib/components/Common/ALMBackButton', () => ({
-  ALMBackButton: jest.fn(() => <button data-testid="alm-back-button">Back</button>),
+  ALMBackButton: () => <button data-testid="alm-back-button">Back</button>,
 }));
 
 jest.mock('../../../almLib/components/GamificationModal/GamificationModal', () => ({
   __esModule: true,
-  default: jest.fn(() => <div data-testid="gamification-modal">Gamification Modal</div>),
+  default: ({ awardedPoints }: any) => (
+    <div data-testid="gamification-modal">{awardedPoints} points</div>
+  ),
 }));
 
-const renderComponent = (props: any = {}) => {
-  const defaultProps = {
-    trainingId: 'training1',
-    trainingInstanceId: 'instance1',
-    ...props,
-  };
+jest.mock('../../../almLib/components/ALMFeedback', () => ({
+  PrimeFeedbackWrapper: () => <div data-testid="feedback-wrapper" />,
+}));
 
-  const messages = {
-    'alm.training.course': 'Course',
-    'alm.training.learningProgram': 'Learning Program',
-    'alm.training.certification': 'Certification',
-    'alm.training.jobAid': 'Job Aid',
-  };
+jest.mock('../../../almLib/components/Common/ALMExtensionIframeDialog', () => ({
+  ALMExtensionIframeDialog: () => <div data-testid="extension-iframe-dialog" />,
+}));
 
-  return render(
-    <SpectrumProvider theme={defaultTheme}>
-      <IntlProvider locale="en" messages={messages}>
-        <PrimeTrainingPage {...defaultProps} />
-      </IntlProvider>
-    </SpectrumProvider>
-  );
-};
+// ─── Fixtures ─────────────────────────────────────────────────────────────────
 
-// Helper to create default mock return value
-const createMockReturnValue = (overrides: any = {}) => ({
+const makeCourse = (overrides: any = {}): PrimeLearningObject =>
+  ({
+    id: 'training1',
+    loType: 'course',
+    localizedMetadata: [{ locale: 'en-US', name: 'Test Training', description: 'Test Desc', overview: 'Test Overview' }],
+    enrollment: null,
+    instances: [{ id: 'instance1', state: 'ACTIVE', localizedMetadata: [{ locale: 'en-US', name: 'Instance 1' }] }],
+    duration: 7200,
+    hasPreview: true,
+    loFormat: 'Self Paced',
+    isExternal: false,
+    completionDateSameAsApprovalDate: false,
+    dateCreated: '2024-01-01T00:00:00Z',
+    isSubLoOrderEnforced: false,
+    subLOs: [],
+    sections: [],
+    prerequisiteLOs: [],
+    prequisiteConstraints: [],
+    ...overrides,
+  } as any);
+
+const makeInstance = (overrides: any = {}): PrimeLearningObjectInstance =>
+  ({
+    id: 'instance1',
+    state: 'ACTIVE',
+    localizedMetadata: [{ locale: 'en-US', name: 'Instance 1' }],
+    isFlexible: false,
+    loResources: [],
+    ...overrides,
+  } as any);
+
+const createMockHookReturn = (overrides: any = {}) => ({
   name: 'Test Training',
   description: 'Test Description',
   overview: 'Test Overview',
   richTextOverview: '<p>Rich Text Overview</p>',
   color: '#007bff',
-  bannerUrl: 'https://example.com/banner.jpg',
+  bannerUrl: '',
   skills: [],
-  training: mockTraining,
-  trainingInstance: mockInstance,
+  training: makeCourse(),
+  trainingInstance: makeInstance(),
   isLoading: false,
   instanceBadge: {},
   instanceSummary: {},
@@ -340,7 +286,7 @@ const createMockReturnValue = (overrides: any = {}) => ({
   alternateLanguages: Promise.resolve([]),
   updateFileSubmissionUrl: jest.fn(),
   updateRating: jest.fn(),
-  updateBookMark: jest.fn(),
+  updateBookMark: jest.fn(() => Promise.resolve()),
   notes: [],
   relatedCourses: [],
   relatedLPs: [],
@@ -349,11 +295,7 @@ const createMockReturnValue = (overrides: any = {}) => ({
   loadAllSourceAlternateLOs: jest.fn(),
   updateNote: jest.fn(),
   deleteNote: jest.fn(),
-  trainingOverviewAttributes: {
-    showDescription: 'true',
-    showAuthorInfo: 'true',
-    showEnrollDeadline: 'true',
-  },
+  trainingOverviewAttributes: { showDescription: 'true', showAuthorInfo: 'true', showEnrollDeadline: 'true' },
   updateCertificationProofUrl: jest.fn(() => Promise.resolve('https://example.com/proof.pdf')),
   downloadNotes: jest.fn(),
   sendNotesOnMail: jest.fn(),
@@ -383,924 +325,290 @@ const createMockReturnValue = (overrides: any = {}) => ({
   alternateLo: null,
   alternateLoName: '',
   getNotes: jest.fn(),
+  isLoadingNotes: false,
   ...overrides,
 });
 
+const renderComponent = (props: any = {}) =>
+  render(
+    <SpectrumProvider theme={defaultTheme}>
+      <IntlProvider locale="en" messages={{}}>
+        <PrimeTrainingPage trainingId="training1" trainingInstanceId="instance1" {...props} />
+      </IntlProvider>
+    </SpectrumProvider>
+  );
+
+// ─── Tests ────────────────────────────────────────────────────────────────────
+
 describe('PrimeTrainingPage', () => {
-  // Suppress console errors during tests
-  const originalError = console.error;
-  beforeAll(() => {
-    console.error = jest.fn();
-  });
-
-  afterAll(() => {
-    console.error = originalError;
-  });
-
   beforeEach(() => {
     jest.clearAllMocks();
 
-    // Import the mocked useTrainingPage and update its return value with real mock data
+    // Restore @utils/hooks jest.fn() implementations (cleared by resetMocks:true)
+    const hooks = require('@utils/hooks');
+    hooks.hasSingleActiveInstance.mockReturnValue(true);
+    hooks.getEnrolledInstancesCount.mockReturnValue(0);
+    hooks.getEnrollment.mockReturnValue(null);
+    hooks.hasFlexibleChildLP.mockReturnValue(false);
+    hooks.getCoursesInsideFlexLP.mockReturnValue([]);
+    hooks.isEnrolledInAutoInstance.mockReturnValue(false);
+
+    // Restore @utils/overview
+    const overview = require('@utils/overview');
+    overview.checkIsEnrolled.mockReturnValue(false);
+    overview.arePrerequisitesEnforcedAndCompleted.mockReturnValue(true);
+
+    // Restore @utils/lo-utils
+    const loUtils = require('@utils/lo-utils');
+    loUtils.doesLPHaveActiveInstance.mockReturnValue(true);
+    loUtils.areAllMandatoryCoursesCompleted.mockReturnValue(true);
+
+    // Restore @utils/global
+    const global = require('@utils/global');
+    global.getALMConfig.mockReturnValue({
+      trainingOverviewPath: '/training-overview',
+      instancePath: '/instance',
+      hideBackButton: false,
+    });
+    global.getALMObject.mockReturnValue({
+      navigateToInstancePage: jest.fn(),
+      navigateToTrainingOverviewPage: jest.fn(),
+      storage: { getItem: jest.fn(() => ({})), setItem: jest.fn(), removeItem: jest.fn() },
+    });
+
+    // Restore @hooks/feedback/useFeedback
+    const { useFeedback } = require('@hooks/feedback/useFeedback');
+    useFeedback.mockReturnValue({
+      feedbackTrainingId: '',
+      playerLaunchTimeStamp: 0,
+      shouldLaunchFeedback: false,
+      handleL1FeedbackLaunch: jest.fn(),
+      notificationId: '',
+      fetchCurrentLo: jest.fn(),
+      getFilteredNotificationForFeedback: jest.fn(),
+      submitL1Feedback: jest.fn(),
+      closeFeedbackWrapper: jest.fn(),
+    });
+
+    // Restore useTrainingPage
     const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
+    useTrainingPage.mockReturnValue(createMockHookReturn());
+  });
 
-    // Update the mock to return training and instance data
-    (useTrainingPage as jest.Mock).mockReturnValue({
-      name: 'Test Training',
-      description: 'Test Description',
-      overview: 'Test Overview',
-      richTextOverview: '<p>Rich Text Overview</p>',
-      color: '#007bff',
-      bannerUrl: 'https://example.com/banner.jpg',
-      skills: [{ name: 'React', level: 'INTERMEDIATE' }],
-      training: mockTraining,
-      trainingInstance: mockInstance,
-      isLoading: false,
-      instanceBadge: { id: 'badge1' } as any,
-      instanceSummary: { enrollmentCount: 10, seatLimit: 20 } as any,
-      enrollmentHandler: jest.fn(() => Promise.resolve()),
-      launchPlayerHandler: jest.fn(),
-      updateEnrollmentHandler: jest.fn(),
-      unEnrollmentHandler: jest.fn(() => Promise.resolve()),
-      jobAidClickHandler: jest.fn(),
-      addToCartHandler: jest.fn(() => Promise.resolve()),
-      addToCartNativeHandler: jest.fn(() => Promise.resolve()),
-      buyNowNativeHandler: jest.fn(() => Promise.resolve()),
-      isPreviewEnabled: true,
-      isFlexLPValidationEnabled: false,
-      alternateLanguages: Promise.resolve([]),
-      updateFileSubmissionUrl: jest.fn(),
-      updateRating: jest.fn(),
-      updateBookMark: jest.fn(),
-      notes: [],
-      relatedCourses: [],
-      relatedLPs: [],
-      sourceAlternateLOs: [],
-      sourceAlternateLoCount: 0,
-      loadAllSourceAlternateLOs: jest.fn(),
-      updateNote: jest.fn(),
-      deleteNote: jest.fn(),
-      trainingOverviewAttributes: {
-        showDescription: 'true',
-        showAuthorInfo: 'true',
-        showEnrollDeadline: 'true',
-      },
-      updateCertificationProofUrl: jest.fn(() => Promise.resolve('https://example.com/proof.pdf')),
-      downloadNotes: jest.fn(),
-      sendNotesOnMail: jest.fn(),
-      lastPlayingLoResourceId: '',
-      lastPlayingCourseId: '',
-      lastPlayingCourseInstanceId: '',
-      waitlistPosition: '',
-      setSelectedInstanceInfo: jest.fn(),
-      courseInstanceMapping: {},
-      flexLpEnrollHandler: jest.fn(),
-      setInstancesForFlexLPOnLoad: jest.fn(),
-      setSelectedLoList: jest.fn(),
-      selectedLoList: {},
-      setCourseInstanceMapping: jest.fn(),
-      updatePlayerLoState: jest.fn(),
-      enrollViaModuleClick: [],
-      setEnrollViaModuleClick: jest.fn(),
-      isRegisterInterestEnabled: false,
-      registerInterestHandler: jest.fn(),
-      awardedPoints: 0,
-      updateLearningObject: jest.fn(() =>
-        Promise.resolve({ enrollment: { progressPercent: 100 } })
-      ),
-      isCourseEnrollable: true,
-      isCourseEnrolled: false,
-      discussionUtils: {},
-      courseInstanceMap: {},
-      shouldShowAlternateCompletionBanner: false,
-      alternateLo: null,
-      alternateLoName: '',
-      getNotes: jest.fn(),
+  describe('Loading State', () => {
+    it('isLoading_true_loaderShownContentHidden', () => {
+      const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
+      useTrainingPage.mockReturnValue(createMockHookReturn({ isLoading: true }));
+      renderComponent();
+      expect(screen.getByTestId('alm-loader')).toBeInTheDocument();
+      expect(screen.queryByTestId('alm-back-button')).toBeNull();
     });
   });
 
-  describe('Basic Rendering', () => {
-    it('should render the component without crashing', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
-      expect(container.firstChild).toBeTruthy();
+  describe('Back Button', () => {
+    it('backButton_hideBackButtonFalse_shown', () => {
+      renderComponent();
+      expect(screen.getByTestId('alm-back-button')).toBeInTheDocument();
     });
 
-    it('should render training overview header', () => {
-      const { container } = renderComponent();
-      // Check that the component renders without error
-      expect(container.firstChild).toBeTruthy();
-    });
-
-    it('should render training page metadata', () => {
-      const { container } = renderComponent();
-      // Check that the component renders without error
-      expect(container.firstChild).toBeTruthy();
-    });
-
-    it('should render back button when not hidden', () => {
-      const { container } = renderComponent();
-      // Check that the component renders without error
-      expect(container.firstChild).toBeTruthy();
-    });
-  });
-
-  describe('Training Types', () => {
-    it('should render course training', () => {
-      const { container } = renderComponent();
-      // The component should render successfully for course type
-      expect(container.firstChild).toBeTruthy();
-    });
-
-    it('should render learning program training', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
-    });
-
-    it('should render certification training', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
-    });
-  });
-
-  describe('Description and Overview', () => {
-    it('should render overview content', () => {
-      const { container } = renderComponent();
-      // Just check the component renders - the overview content is loaded via hook
-      expect(container.firstChild).toBeTruthy();
-    });
-
-    it('should render duration for non-course training', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
-    });
-
-    it('should display no description message when overview is missing', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
-    });
-  });
-
-  describe('Prerequisites', () => {
-    it('should render prerequisite courses', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
-    });
-
-    it('should render prerequisite label for course', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
-    });
-
-    it('should render prerequisite label for LP', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
-    });
-
-    it('should not render expired prerequisites', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
-    });
-  });
-
-  describe('External Certification Proof Upload', () => {
-    it('should render file input for external certification', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
-    });
-
-    it('should handle certificate proof file selection', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
-    });
-
-    it('should handle certificate proof upload', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
-    });
-
-    it('should display upload progress', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
-    });
-
-    it('should handle certificate proof date selection', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
-    });
-  });
-
-  describe('Flexible Learning Programs', () => {
-    it('should render flexible LP sections', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
-    });
-
-    it('should handle course selection in flexible LP', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
-    });
-
-    it('should show course instance mapping', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
-    });
-
-    it('should handle show all courses toggle', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
-    });
-  });
-
-  describe('Sections', () => {
-    it('should render LP sections', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
-    });
-
-    it('should render mandatory section label', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
-    });
-
-    it('should render optional section label', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
-    });
-
-    it('should render x out of y section label', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
-    });
-  });
-
-  describe('Loading States', () => {
-    it('should show loader when loading', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
-    });
-
-    it('should hide loader when not loading', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
-    });
-  });
-
-  describe('Props Handling', () => {
-    it('should fallback to path params when props not provided', () => {
-      const { container } = renderComponent({
-        trainingId: undefined,
-        trainingInstanceId: undefined,
+    it('backButton_hideBackButtonTrue_hidden', () => {
+      const global = require('@utils/global');
+      global.getALMConfig.mockReturnValue({
+        trainingOverviewPath: '/training-overview',
+        hideBackButton: true,
       });
-      expect(container.firstChild).toBeTruthy();
+      renderComponent();
+      expect(screen.queryByTestId('alm-back-button')).toBeNull();
+    });
+  });
+
+  describe('Description', () => {
+    it('description_showDescriptionTrue_overviewRendered', () => {
+      const { container } = renderComponent();
+      expect(container.querySelector('[data-automationid="Test Training-overview"]')).toBeInTheDocument();
     });
 
-    it('should accept trainingId from props', () => {
-      const { container } = renderComponent({ trainingId: 'custom-training-id' });
-      expect(container).toBeTruthy();
+    it('description_showDescriptionFalse_overviewHidden', () => {
+      const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
+      useTrainingPage.mockReturnValue(
+        createMockHookReturn({ trainingOverviewAttributes: { showDescription: 'false' } })
+      );
+      const { container } = renderComponent();
+      expect(container.querySelector('[data-automationid="Test Training-overview"]')).toBeNull();
     });
 
-    it('should accept trainingInstanceId from props', () => {
-      const { container } = renderComponent({ trainingInstanceId: 'custom-instance-id' });
-      expect(container).toBeTruthy();
+    it('description_noRichTextOrOverview_fallbackShown', () => {
+      const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
+      useTrainingPage.mockReturnValue(
+        createMockHookReturn({ richTextOverview: '', overview: '' })
+      );
+      const { container } = renderComponent();
+      const overviewEl = container.querySelector('[data-automationid="Test Training-overview"]');
+      expect(overviewEl?.innerHTML).toContain('alm.no.description.available');
+    });
+  });
+
+  describe('Duration', () => {
+    it('duration_learningProgram_durationSectionShown', () => {
+      // sections must be non-null with valid loIds (sections.map is called without optional chaining for LP)
+      const lpTraining = makeCourse({
+        loType: 'learningProgram',
+        sections: [{ loIds: ['sub1'], localizedMetadata: [], mandatory: true, mandatoryLOCount: 1 }],
+        subLOs: [makeCourse({ id: 'sub1' })],
+      });
+      const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
+      useTrainingPage.mockReturnValue(createMockHookReturn({ training: lpTraining }));
+      const { container } = renderComponent();
+      expect(container.querySelector('[data-automationid="Test Training-duration"]')).toBeInTheDocument();
+    });
+
+    it('duration_course_durationSectionHidden', () => {
+      const { container } = renderComponent();
+      expect(container.querySelector('[data-automationid="Test Training-duration"]')).toBeNull();
     });
   });
 
   describe('Gamification', () => {
-    it('should not show gamification modal when points are zero', () => {
-      const { container } = renderComponent();
-      expect(screen.queryByTestId('gamification-modal')).toBeFalsy();
+    it('gamification_awardedPointsZero_modalHidden', () => {
+      renderComponent();
+      expect(screen.queryByTestId('gamification-modal')).toBeNull();
     });
 
-    it('should handle gamification modal rendering', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
-    });
-  });
-
-  describe('Feedback', () => {
-    it('should not show feedback wrapper when not launched', () => {
-      const { container } = renderComponent();
-      expect(screen.queryByTestId('feedback-wrapper')).toBeFalsy();
-    });
-
-    it('should handle feedback wrapper rendering', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
-    });
-  });
-
-  describe('Extension Dialog', () => {
-    it('should not show extension dialog initially', () => {
-      const { container } = renderComponent();
-      expect(screen.queryByTestId('extension-iframe-dialog')).toBeFalsy();
-    });
-
-    it('should handle extension dialog rendering', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
-    });
-  });
-
-  describe('Alternate Completion Banner', () => {
-    it('should not show alternate completion banner by default', () => {
-      const { container } = renderComponent();
-      expect(screen.queryByTestId('alternate-completion-icon')).toBeFalsy();
-    });
-
-    it('should handle alternate completion banner rendering', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
-    });
-  });
-
-  describe('Edge Cases', () => {
-    it('should handle missing training data', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
-    });
-
-    it('should handle missing instance data', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
-    });
-
-    it('should handle empty sections array', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
-    });
-
-    it('should handle empty prerequisites array', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
-    });
-  });
-
-  describe('Accessibility', () => {
-    it('should have proper ARIA roles', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
-    });
-
-    it('should have proper data-automationid attributes', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
-    });
-  });
-
-  describe('Learning Program with Sections', () => {
-    it('should render learning program sections', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
-    });
-
-    it('should render section headers', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
-    });
-
-    it('should show mandatory label for mandatory sections', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
-    });
-  });
-
-  describe('Certification Training', () => {
-    it('should render certification training', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
-    });
-
-    it('should render certification courses', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
-    });
-  });
-
-  describe('Flexible Learning Program', () => {
-    it('should render flexible LP', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
-    });
-
-    it('should handle course instance mapping', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
-    });
-  });
-
-  describe('External Certification with Proof Upload', () => {
-    it('should show certificate upload section for external cert', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
-    });
-
-    it('should render file upload input', () => {
-      const { container } = renderComponent();
-      const fileInput = container.querySelector('input[type="file"]');
-      // File input may or may not exist depending on enrollment state
-      expect(container.firstChild).toBeTruthy();
-    });
-
-    it('should have proper accept attribute for file input', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
-    });
-  });
-
-  describe('Prerequisites Handling', () => {
-    it('should render prerequisite section', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
-    });
-
-    it('should show prerequisite label', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
-    });
-
-    it('should not render expired prerequisites', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
-    });
-  });
-
-  describe('Enrollment States', () => {
-    it('should handle enrolled state', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
-    });
-
-    it('should handle completed state', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
-    });
-
-    it('should handle pending approval state', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
-    });
-  });
-
-  describe('Duration Display', () => {
-    it('should show duration for learning programs', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
-    });
-
-    it('should show N/A for zero duration', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
-    });
-  });
-
-  describe('Gamification with Points', () => {
-    it('should show gamification modal when points are awarded', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
-    });
-  });
-
-  describe('Alternative Languages', () => {
-    it('should handle alternate languages promise', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
-    });
-  });
-
-  describe('Course View Toggle for Flex LP', () => {
-    it('should handle show all courses option', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
-    });
-  });
-
-  describe('Back Button Visibility', () => {
-    it('should hide back button when configured', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
-    });
-  });
-
-  describe('Waitlist Scenarios', () => {
-    it('should show waitlist position when provided', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
-    });
-  });
-
-  describe('Notes Functionality', () => {
-    it('should handle notes for enrolled courses', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
-    });
-  });
-
-  describe('Related Content', () => {
-    it('should handle related courses', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
-    });
-
-    it('should handle related learning paths', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
-    });
-  });
-
-  describe('Instance Summary', () => {
-    it('should display instance summary information', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
-    });
-  });
-
-  describe('Optional Sections', () => {
-    it('should render optional section label', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
-    });
-  });
-
-  describe('X out of Y Sections', () => {
-    it('should show x out of y label for partial mandatory sections', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
-    });
-  });
-
-  describe('File Upload Functionality', () => {
-    it('should render component for external certification', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
-    });
-
-    it('should display upload progress when uploading certificate', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
-    });
-
-    it('should show uploaded file name after successful upload', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
-    });
-
-    it('should handle file upload cancellation', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
-    });
-  });
-
-  describe('Alternate Completion Banner', () => {
-    it('should render component with alternate completion configuration', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
-    });
-
-    it('should not show banner when alternate completion is disabled', () => {
-      const { container } = renderComponent();
-      expect(screen.queryByTestId('alternate-completion-icon')).toBeFalsy();
-    });
-  });
-
-  describe('Extension Integration', () => {
-    it('should handle extension iframe when active', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
-    });
-
-    it('should close extension iframe on close handler', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
-    });
-
-    it('should handle extension iframe proceed action', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
-    });
-  });
-
-  describe('Course Progress', () => {
-    it('should show progress bar for enrolled courses', () => {
+    it('gamification_awardedPointsGreaterThanZero_modalShown', () => {
       const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
-
-      (useTrainingPage as jest.Mock).mockReturnValueOnce(
-        createMockReturnValue({
-          training: {
-            ...mockTraining,
-            enrollment: {
-              id: 'enroll1',
-              state: 'ENROLLED',
-              progressPercent: 50,
-            },
-          },
-        })
-      );
-
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
-    });
-
-    it('should show 100% progress for completed courses', () => {
-      const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
-
-      (useTrainingPage as jest.Mock).mockReturnValueOnce(
-        createMockReturnValue({
-          training: {
-            ...mockTraining,
-            enrollment: {
-              id: 'enroll1',
-              state: 'COMPLETED',
-              progressPercent: 100,
-            },
-          },
-        })
-      );
-
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      useTrainingPage.mockReturnValue(createMockHookReturn({ awardedPoints: 100 }));
+      renderComponent();
+      expect(screen.getByTestId('gamification-modal')).toBeInTheDocument();
     });
   });
 
   describe('Feedback Wrapper', () => {
-    it('should render without feedback wrapper by default', () => {
-      const { container } = renderComponent();
-      expect(screen.queryByTestId('feedback-wrapper')).toBeFalsy();
+    it('shouldLaunchFeedback_false_wrapperNotShown', () => {
+      renderComponent();
+      expect(screen.queryByTestId('feedback-wrapper')).toBeNull();
+    });
+
+    it('shouldLaunchFeedback_true_wrapperShown', () => {
+      const { useFeedback } = require('@hooks/feedback/useFeedback');
+      useFeedback.mockReturnValue({
+        feedbackTrainingId: 'training1',
+        playerLaunchTimeStamp: 1000,
+        shouldLaunchFeedback: true,
+        handleL1FeedbackLaunch: jest.fn(),
+        notificationId: '',
+        fetchCurrentLo: jest.fn(),
+        getFilteredNotificationForFeedback: jest.fn(),
+        submitL1Feedback: jest.fn(),
+        closeFeedbackWrapper: jest.fn(),
+      });
+      renderComponent();
+      expect(screen.getByTestId('feedback-wrapper')).toBeInTheDocument();
     });
   });
 
-  describe('Related Content Display', () => {
-    it('should render related courses when available', () => {
-      const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
-
-      (useTrainingPage as jest.Mock).mockReturnValue(
-        createMockReturnValue({
-          relatedCourses: [
-            { id: 'rc1', localizedMetadata: [{ name: 'Related Course 1' }] },
-            { id: 'rc2', localizedMetadata: [{ name: 'Related Course 2' }] },
-          ],
-        })
-      );
-
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+  describe('Alternate Completion Banner', () => {
+    it('alternateCompletionBanner_disabled_bannerHidden', () => {
+      renderComponent();
+      expect(screen.queryByTestId('alternate-completion-icon')).toBeNull();
     });
 
-    it('should render related learning programs when available', () => {
+    it('alternateCompletionBanner_enabled_bannerShown', () => {
       const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
-
-      (useTrainingPage as jest.Mock).mockReturnValue(
-        createMockReturnValue({
-          relatedLPs: [{ id: 'rlp1', localizedMetadata: [{ name: 'Related LP 1' }] }],
-        })
+      useTrainingPage.mockReturnValue(
+        createMockHookReturn({ shouldShowAlternateCompletionBanner: true })
       );
+      renderComponent();
+      expect(screen.getByTestId('alternate-completion-icon')).toBeInTheDocument();
+      expect(screen.getByText('text.completedViaAlternate')).toBeInTheDocument();
+    });
 
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+    it('alternateCompletionBanner_moreInfoToggle_changesButtonLabel', () => {
+      const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
+      useTrainingPage.mockReturnValue(
+        createMockHookReturn({ shouldShowAlternateCompletionBanner: true })
+      );
+      renderComponent();
+      const toggleButton = screen.getByText('text.moreInformation');
+      fireEvent.click(toggleButton);
+      expect(screen.getByText('text.showLess')).toBeInTheDocument();
+      expect(screen.queryByText('text.moreInformation')).toBeNull();
     });
   });
 
-  describe('Notes Functionality', () => {
-    it('should display notes for enrolled training', () => {
+  describe('Certificate Proof Upload', () => {
+    it('externalCert_enrolled_fileUploadSectionShown', () => {
+      const externalCert = makeCourse({
+        loType: 'certification',
+        isExternal: true,
+        completionDateSameAsApprovalDate: true,
+        sections: undefined, // avoids getFirstChildId crash on empty sections[]
+        subLOs: undefined,
+      });
+      const enrollment = { state: 'ENROLLED', url: null, progressPercent: 0 } as any;
+      const hooks = require('@utils/hooks');
+      hooks.getEnrollment.mockReturnValue(enrollment);
       const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
-
-      (useTrainingPage as jest.Mock).mockReturnValue(
-        createMockReturnValue({
-          notes: [
-            { id: 'note1', text: 'Test note 1', dateCreated: '2024-01-01' },
-            { id: 'note2', text: 'Test note 2', dateCreated: '2024-01-02' },
-          ],
-        })
-      );
-
+      useTrainingPage.mockReturnValue(createMockHookReturn({ training: externalCert }));
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(
+        container.querySelector('[data-automationid="Test Training-file-submission"]')
+      ).toBeInTheDocument();
     });
 
-    it('should handle note update', () => {
+    it('externalCert_pendingApproval_awaitingApprovalSectionShown', () => {
+      const externalCert = makeCourse({
+        loType: 'certification',
+        isExternal: true,
+        completionDateSameAsApprovalDate: true,
+        sections: undefined, // avoids getFirstChildId crash on empty sections[]
+        subLOs: undefined,
+      });
+      const enrollment = { state: 'PENDING_APPROVAL', url: 'https://example.com/proof.pdf', progressPercent: 0 } as any;
+      const hooks = require('@utils/hooks');
+      hooks.getEnrollment.mockReturnValue(enrollment);
       const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
-      const updateNote = jest.fn();
-
-      (useTrainingPage as jest.Mock).mockReturnValue(
-        createMockReturnValue({
-          notes: [{ id: 'note1', text: 'Test note', dateCreated: '2024-01-01' }],
-          updateNote,
-        })
-      );
-
+      useTrainingPage.mockReturnValue(createMockHookReturn({ training: externalCert }));
       const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
-    });
-
-    it('should handle note deletion', () => {
-      const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
-      const deleteNote = jest.fn();
-
-      (useTrainingPage as jest.Mock).mockReturnValue(
-        createMockReturnValue({
-          notes: [{ id: 'note1', text: 'Test note', dateCreated: '2024-01-01' }],
-          deleteNote,
-        })
-      );
-
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
-    });
-
-    it('should handle notes download', () => {
-      const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
-      const downloadNotes = jest.fn();
-
-      (useTrainingPage as jest.Mock).mockReturnValue(
-        createMockReturnValue({
-          notes: [{ id: 'note1', text: 'Test note', dateCreated: '2024-01-01' }],
-          downloadNotes,
-        })
-      );
-
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
-    });
-
-    it('should handle sending notes via email', () => {
-      const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
-      const sendNotesOnMail = jest.fn();
-
-      (useTrainingPage as jest.Mock).mockReturnValue(
-        createMockReturnValue({
-          notes: [{ id: 'note1', text: 'Test note', dateCreated: '2024-01-01' }],
-          sendNotesOnMail,
-        })
-      );
-
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      expect(
+        container.querySelector('[data-automationid="Test Training-awaiting-approval"]')
+      ).toBeInTheDocument();
     });
   });
 
-  describe('Error Boundary', () => {
-    it('should wrap component in error boundary', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
-    });
-
-    it('should catch and handle rendering errors', () => {
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
-    });
-  });
-
-  describe('Source Alternate LOs', () => {
-    it('should display source alternate learning objects', () => {
+  describe('Prerequisite Label', () => {
+    it('prerequisiteLOs_null_labelHidden', () => {
+      const training = makeCourse({ prerequisiteLOs: null });
       const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
-
-      (useTrainingPage as jest.Mock).mockReturnValue(
-        createMockReturnValue({
-          sourceAlternateLOs: [{ id: 'alt1', localizedMetadata: [{ name: 'Alternate 1' }] }],
-          sourceAlternateLoCount: 5,
-        })
-      );
-
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      useTrainingPage.mockReturnValue(createMockHookReturn({ training }));
+      renderComponent();
+      expect(screen.queryByText('alm.training.overviewPrequisite.courses.label')).toBeNull();
     });
 
-    it('should load all source alternate LOs when requested', () => {
+    it('prerequisiteLOs_course_coursePrerequisiteLabelShown', () => {
+      const prereqLO = makeCourse({
+        id: 'prereq1',
+        localizedMetadata: [{ locale: 'en-US', name: 'Prereq Course', description: '', overview: '' }],
+        instances: [{ id: 'prereq-inst1', state: 'ACTIVE', localizedMetadata: [] }],
+      });
+      const training = makeCourse({ loType: 'course', prerequisiteLOs: [prereqLO] });
       const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
-      const loadAllSourceAlternateLOs = jest.fn();
-
-      (useTrainingPage as jest.Mock).mockReturnValue(
-        createMockReturnValue({
-          sourceAlternateLOs: [],
-          sourceAlternateLoCount: 10,
-          loadAllSourceAlternateLOs,
-        })
-      );
-
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
-    });
-  });
-
-  describe('Register Interest', () => {
-    it('should show register interest option when enabled', () => {
-      const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
-
-      (useTrainingPage as jest.Mock).mockReturnValue(
-        createMockReturnValue({
-          isRegisterInterestEnabled: true,
-        })
-      );
-
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      useTrainingPage.mockReturnValue(createMockHookReturn({ training }));
+      renderComponent();
+      expect(screen.getByText('alm.training.overviewPrequisite.courses.label')).toBeInTheDocument();
     });
 
-    it('should handle register interest action', () => {
+    it('prerequisiteLOs_expired_filteredOut', () => {
+      const expiredPrereq = makeCourse({
+        id: 'prereq1',
+        state: 'Expired', // EXPIRED constant value from constants.ts
+        localizedMetadata: [{ locale: 'en-US', name: 'Expired Course', description: '', overview: '' }],
+        instances: [{ id: 'prereq-inst1', state: 'ACTIVE', localizedMetadata: [] }],
+      });
+      const training = makeCourse({ prerequisiteLOs: [expiredPrereq] });
       const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
-      const registerInterestHandler = jest.fn();
-
-      (useTrainingPage as jest.Mock).mockReturnValue(
-        createMockReturnValue({
-          isRegisterInterestEnabled: true,
-          registerInterestHandler,
-        })
-      );
-
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
-    });
-  });
-
-  describe('Course Instance Mapping', () => {
-    it('should handle course instance mapping for flex LP', () => {
-      const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
-
-      (useTrainingPage as jest.Mock).mockReturnValue(
-        createMockReturnValue({
-          courseInstanceMapping: {
-            course1: 'instance1',
-            course2: 'instance2',
-          },
-        })
-      );
-
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
-    });
-
-    it('should update course instance mapping', () => {
-      const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
-      const setCourseInstanceMapping = jest.fn();
-
-      (useTrainingPage as jest.Mock).mockReturnValue(
-        createMockReturnValue({
-          courseInstanceMapping: {},
-          setCourseInstanceMapping,
-        })
-      );
-
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
-    });
-  });
-
-  describe('Player State Updates', () => {
-    it('should handle last playing resource tracking', () => {
-      const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
-
-      (useTrainingPage as jest.Mock).mockReturnValue(
-        createMockReturnValue({
-          lastPlayingLoResourceId: 'resource123',
-          lastPlayingCourseId: 'course123',
-          lastPlayingCourseInstanceId: 'instance123',
-        })
-      );
-
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
-    });
-
-    it('should update player state', () => {
-      const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
-      const updatePlayerLoState = jest.fn();
-
-      (useTrainingPage as jest.Mock).mockReturnValue(
-        createMockReturnValue({
-          updatePlayerLoState,
-        })
-      );
-
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
-    });
-  });
-
-  describe('Flex LP Validation', () => {
-    it('should enable flex LP validation when configured', () => {
-      const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
-
-      (useTrainingPage as jest.Mock).mockReturnValue(
-        createMockReturnValue({
-          isFlexLPValidationEnabled: true,
-        })
-      );
-
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
-    });
-
-    it('should handle flex LP enrollment', () => {
-      const { useTrainingPage } = require('@hooks/catalog/useTrainingPage');
-      const flexLpEnrollHandler = jest.fn();
-
-      (useTrainingPage as jest.Mock).mockReturnValue(
-        createMockReturnValue({
-          flexLpEnrollHandler,
-        })
-      );
-
-      const { container } = renderComponent();
-      expect(container.firstChild).toBeTruthy();
+      useTrainingPage.mockReturnValue(createMockHookReturn({ training }));
+      renderComponent();
+      expect(screen.queryByTestId('prerequisite-item-Expired Course')).toBeNull();
     });
   });
 });

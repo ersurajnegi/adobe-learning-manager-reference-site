@@ -458,7 +458,7 @@ describe('RestAdapter', () => {
         xhrInstances[0].onload.call(xhrInstances[0] as any, {} as any);
       }
 
-      await expect(promise).resolves.toBeDefined();
+      await expect(promise).resolves.toBe(JSON.stringify({ created: true }));
     });
 
     it('should resolve on 304 Not Modified', async () => {
@@ -474,7 +474,7 @@ describe('RestAdapter', () => {
         xhrInstances[0].onload.call(xhrInstances[0] as any, {} as any);
       }
 
-      await expect(promise).resolves.toBeDefined();
+      await expect(promise).resolves.toBe(JSON.stringify({ success: true }));
     });
 
     it('should reject on 4xx client errors', async () => {
@@ -640,7 +640,7 @@ describe('RestAdapter', () => {
 
       RestAdapter.get(options);
 
-      expect(RestAdapter.currentRequest['search-token']).toBeDefined();
+      expect(RestAdapter.currentRequest['search-token']).toBe(xhrInstances[0]);
     });
 
     it('should not cancel requests without cancel token', () => {
@@ -668,7 +668,7 @@ describe('RestAdapter', () => {
 
       const promise = RestAdapter.get(options);
 
-      expect(RestAdapter.currentRequest['search-token']).toBeDefined();
+      expect(RestAdapter.currentRequest['search-token']).toBe(xhrInstances[0]);
 
       if (xhrInstances[0] && xhrInstances[0].onload) {
         xhrInstances[0].onload.call(xhrInstances[0] as any, {} as any);
@@ -741,9 +741,8 @@ describe('RestAdapter', () => {
 
       const promise = RestAdapter.get(options);
 
-      // Promise should not resolve/reject (new Promise with no resolve/reject call)
       // Just verify navigation was called
-      await new Promise(resolve => setTimeout(resolve, 0));
+      await Promise.resolve();
 
       expect(navigateToOfflinePage).toHaveBeenCalled();
     });
@@ -951,17 +950,18 @@ describe('RestAdapter', () => {
         method: 'GET',
       });
 
-      expect(RestAdapter.currentRequest['test-token']).toBeDefined();
+      expect(RestAdapter.currentRequest['test-token']).toBe(mockXHR);
     });
 
     it('should handle non-existent cancel token', () => {
-      expect(() => {
-        RestAdapter.resetPreviousRequest({
-          url: 'https://api.example.com/test',
-          method: 'GET',
-          cancelToken: 'non-existent',
-        });
-      }).not.toThrow();
+      RestAdapter.resetPreviousRequest({
+        url: 'https://api.example.com/test',
+        method: 'GET',
+        cancelToken: 'non-existent',
+      });
+
+      // A non-existent token should not create an entry in currentRequest
+      expect(RestAdapter.currentRequest['non-existent']).toBeUndefined();
     });
   });
 });

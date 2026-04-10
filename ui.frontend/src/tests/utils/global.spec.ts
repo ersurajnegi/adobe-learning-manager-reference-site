@@ -332,17 +332,15 @@ describe('global.ts utility functions', () => {
   describe('getWindowObject', () => {
     it('should return the global window object', () => {
       const result = getWindowObject();
-      expect(result).toBeDefined();
       expect(result).toBe(window);
-      expect(result.ALM).toBeDefined();
+      expect(typeof result.ALM.getALMConfig).toBe('function');
     });
   });
 
   describe('getALMObject', () => {
     it('should return the ALM object from window', () => {
       const result = getALMObject();
-      expect(result).toBeDefined();
-      expect(result?.getALMConfig).toBeDefined();
+      expect(typeof result?.getALMConfig).toBe('function');
     });
   });
 
@@ -1106,7 +1104,7 @@ describe('global.ts utility functions', () => {
         loType: 'course',
         enrollment: { id: '123' },
       } as any;
-      expect(isEnrolled(training, 'course')).toBeTruthy();
+      expect(isEnrolled(training, 'course')).toEqual({ id: '123' });
     });
 
     it('should return falsy when training type does not match', () => {

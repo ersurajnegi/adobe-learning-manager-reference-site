@@ -612,7 +612,6 @@ describe('useStripScroll', () => {
         })
       );
 
-      expect(result.current).toBeDefined();
       expect(result.current.isRightNavIconDisabled()).toBe(true);
     });
 
@@ -637,7 +636,7 @@ describe('useStripScroll', () => {
         })
       );
 
-      expect(result.current).toBeDefined();
+      expect(result.current.firstVisibleItemPosition).toBe(0);
     });
 
     it('should handle very large items array', () => {
@@ -649,7 +648,6 @@ describe('useStripScroll', () => {
         })
       );
 
-      expect(result.current).toBeDefined();
       expect(result.current.isRightNavIconDisabled()).toBe(false);
     });
 
@@ -666,7 +664,7 @@ describe('useStripScroll', () => {
         result.current.rollAPage(true);
       });
 
-      expect(result.current).toBeDefined();
+      expect(result.current.firstVisibleItemPosition).toBe(4);
     });
   });
 });

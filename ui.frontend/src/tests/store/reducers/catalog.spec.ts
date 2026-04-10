@@ -64,7 +64,6 @@ describe('catalog reducer', () => {
   it('should return initial state', () => {
     const state = catalog(undefined, { type: '@@INIT' });
 
-    expect(state).toBeDefined();
     expect(state.trainings).toEqual([]);
     expect(state.offlineTrainings).toBeNull();
     expect(state.sort).toBe('-date');

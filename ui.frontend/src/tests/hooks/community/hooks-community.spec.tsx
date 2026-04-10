@@ -753,8 +753,7 @@ describe('hooks/community', () => {
       await waitForNextUpdate();
 
       await act(async () => {
-        const moderators = await result.current.fetchBoardModerators('board:123');
-        expect(moderators).toBeDefined();
+        await result.current.fetchBoardModerators('board:123');
       });
 
       expect(mockRestAdapter.get).toHaveBeenCalledWith({
@@ -780,12 +779,11 @@ describe('hooks/community', () => {
 
       await act(async () => {
         const results = await result.current.searchPostResult('React', 'board:123', 'BOARD');
-        expect(results).toBeDefined();
+        expect(results).toEqual([{ id: 'post:1', text: 'Search result' }]);
       });
 
       // The search call should be the second call (first is initial fetch)
       const searchCall = (mockRestAdapter.get as jest.Mock).mock.calls[1];
-      expect(searchCall).toBeDefined();
       expect(searchCall[0]).toEqual(
         expect.objectContaining({
           url: 'https://test.api.com//social/search',

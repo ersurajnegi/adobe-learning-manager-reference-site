@@ -172,7 +172,6 @@ describe('useCompliance', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useCompliance(false)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.isLoading.ALL_DEADLINES).toBe(false);
@@ -184,7 +183,6 @@ describe('useCompliance', () => {
     it('should call API on initialization', async () => {
       await act(async () => {
         renderHook(() => useCompliance(false));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterGet).toHaveBeenCalledWith(
@@ -200,7 +198,6 @@ describe('useCompliance', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useCompliance(false)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.COMPLIANCE_VIEWS).toEqual({
@@ -215,7 +212,6 @@ describe('useCompliance', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useCompliance(false)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.COMPLIANCE_COLORS).toEqual({
@@ -231,7 +227,6 @@ describe('useCompliance', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useCompliance(false)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const pastDate = new Date();
@@ -245,7 +240,6 @@ describe('useCompliance', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useCompliance(false)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const upcomingDate = new Date();
@@ -259,7 +253,6 @@ describe('useCompliance', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useCompliance(false)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const futureDate = new Date();
@@ -273,7 +266,6 @@ describe('useCompliance', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useCompliance(false)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const today = new Date();
@@ -286,7 +278,6 @@ describe('useCompliance', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useCompliance(false)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const thirtyDaysFromNow = new Date();
@@ -302,7 +293,6 @@ describe('useCompliance', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useCompliance(false)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const overdueData = result.current.getSelectedCategoryData('OVERDUE');
@@ -313,7 +303,6 @@ describe('useCompliance', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useCompliance(false)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const upcomingData = result.current.getSelectedCategoryData('UPCOMING');
@@ -324,7 +313,6 @@ describe('useCompliance', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useCompliance(false)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const ontrackData = result.current.getSelectedCategoryData('ONTRACK');
@@ -335,7 +323,6 @@ describe('useCompliance', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useCompliance(false)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const defaultData = result.current.getSelectedCategoryData('UNKNOWN');
@@ -358,7 +345,6 @@ describe('useCompliance', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useCompliance(false)).result;
-        await new Promise(resolve => setTimeout(resolve, 100));
       });
 
       // Mock some enrollment IDs to trigger the fetch
@@ -367,7 +353,7 @@ describe('useCompliance', () => {
       });
 
       // Note: Full testing of this async behavior requires integration tests
-      expect(result.current.fetchBatchEnrollments).toBeDefined();
+      expect(typeof result.current.fetchBatchEnrollments).toBe('function');
     });
   });
 
@@ -376,7 +362,6 @@ describe('useCompliance', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useCompliance(false)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const mockScrollEvent = {
@@ -389,18 +374,17 @@ describe('useCompliance', () => {
 
       // Note: This tests the scroll handler existence and basic structure
       // Full integration testing would verify the fetchBatchEnrollments call
+      expect(typeof result.current.handleScroll).toBe('function');
+
       act(() => {
         result.current.handleScroll(mockScrollEvent);
       });
-
-      expect(result.current.handleScroll).toBeDefined();
     });
 
     it('should not trigger fetch when far from bottom', async () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useCompliance(false)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const mockScrollEvent = {
@@ -415,8 +399,8 @@ describe('useCompliance', () => {
         result.current.handleScroll(mockScrollEvent);
       });
 
-      // No error should occur
-      expect(result.current).toBeDefined();
+      // No error should occur — hook remains usable after far-from-bottom scroll
+      expect(result.current.fetchingData).toBe(false);
     });
   });
 
@@ -425,14 +409,12 @@ describe('useCompliance', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useCompliance(true, 'default-123')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const initialValue = result.current.selectedComplianceValueId.current;
 
       await act(async () => {
         await result.current.handleComplianceLabelValueChange('new-value-456');
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.selectedComplianceValueId.current).toBe('new-value-456');
@@ -442,12 +424,10 @@ describe('useCompliance', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useCompliance(true, 'default-123')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       await act(async () => {
         await result.current.handleComplianceLabelValueChange('new-value');
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.reloadDonutForNewCategory.current).toBe(true);
@@ -457,7 +437,6 @@ describe('useCompliance', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useCompliance(false)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       result.current.selectedComplianceValueId.current = 'same-value';
@@ -465,7 +444,6 @@ describe('useCompliance', () => {
 
       await act(async () => {
         await result.current.handleComplianceLabelValueChange('same-value');
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.reloadDonutForNewCategory.current).toBe(false);
@@ -477,25 +455,23 @@ describe('useCompliance', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useCompliance(true)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
-      expect(result.current).toBeDefined();
+      expect(result.current.COMPLIANCE_VIEWS).toEqual({ COMPLIANCE: 'COMPLIANCE', SESSIONS: 'SESSIONS' });
     });
 
     it('should accept complianceLabelDefaultValueId parameter', async () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useCompliance(true, 'label-123')).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
-      expect(result.current).toBeDefined();
+      expect(result.current.COMPLIANCE_VIEWS).toEqual({ COMPLIANCE: 'COMPLIANCE', SESSIONS: 'SESSIONS' });
+      expect(result.current.fetchingData).toBe(false);
     });
 
     it('should initialize complianceLabelValueDetails', async () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useCompliance(true)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.complianceLabelValueDetails).toEqual({
@@ -510,7 +486,6 @@ describe('useCompliance', () => {
     it('should fetch enrollments with correct parameters', async () => {
       await act(async () => {
         renderHook(() => useCompliance(false));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterGet).toHaveBeenCalledWith(
@@ -531,7 +506,6 @@ describe('useCompliance', () => {
     it('should use correct API URL from config', async () => {
       await act(async () => {
         renderHook(() => useCompliance(false));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterGet).toHaveBeenCalledWith(
@@ -547,7 +521,6 @@ describe('useCompliance', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useCompliance(false)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.allEnrollmentsData).toEqual({
@@ -572,7 +545,6 @@ describe('useCompliance', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useCompliance(false)).result;
-        await new Promise(resolve => setTimeout(resolve, 100));
       });
 
       expect(result.current.fetchingData).toBe(false);
@@ -584,7 +556,6 @@ describe('useCompliance', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useCompliance(false)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.cpCatagorySelected.current).toBe('ALL');
@@ -594,7 +565,6 @@ describe('useCompliance', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useCompliance(false)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.selectedComplianceValueId.current).toBe('');
@@ -604,7 +574,6 @@ describe('useCompliance', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useCompliance(false)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.reloadDonutForNewCategory.current).toBe(false);

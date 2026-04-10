@@ -185,7 +185,9 @@ describe('useSearch', () => {
 
       const { result } = renderHook(() => useSearch(), { wrapper });
 
-      expect(result.current).toBeDefined();
+      expect(typeof result.current.handleSearch).toBe('function');
+      expect(typeof result.current.resetSearch).toBe('function');
+      expect(typeof result.current.getSearchSuggestions).toBe('function');
     });
 
     it('should detect desktop screen on mount', () => {
@@ -193,7 +195,9 @@ describe('useSearch', () => {
 
       const { result } = renderHook(() => useSearch(), { wrapper });
 
-      expect(result.current).toBeDefined();
+      expect(typeof result.current.handleSearch).toBe('function');
+      expect(typeof result.current.resetSearch).toBe('function');
+      expect(typeof result.current.getSearchSuggestions).toBe('function');
     });
   });
 
@@ -360,7 +364,6 @@ describe('useSearch', () => {
         suggestions = await result.current.getSearchSuggestions();
       });
 
-      expect(suggestions).toBeDefined();
       expect(suggestions.userSearchHistory).toEqual(['react', 'angular']);
       expect(suggestions.popularSearches).toContain('popular1');
       expect(suggestions.popularSearches).toContain('popular2');
@@ -388,7 +391,6 @@ describe('useSearch', () => {
         suggestions = await result.current.getSearchSuggestions();
       });
 
-      expect(suggestions).toBeDefined();
       expect(suggestions.userSearchHistory).toEqual(['cached1', 'cached2']);
     });
 
@@ -406,7 +408,6 @@ describe('useSearch', () => {
         suggestions = await result.current.getSearchSuggestions('react');
       });
 
-      expect(suggestions).toBeDefined();
       expect(suggestions.userSearchHistory).toEqual(['react native', 'react hooks']);
       expect(suggestions.userSearchHistory).not.toContain('angular');
     });
@@ -425,7 +426,6 @@ describe('useSearch', () => {
         suggestions = await result.current.getSearchSuggestions('');
       });
 
-      expect(suggestions).toBeDefined();
       expect(suggestions.userSearchHistory).toEqual(['test1', 'test2']);
     });
 
@@ -441,7 +441,6 @@ describe('useSearch', () => {
         suggestions = await result.current.getSearchSuggestions();
       });
 
-      expect(suggestions).toBeDefined();
       expect(suggestions.userSearchHistory).toEqual([]);
       expect(suggestions.popularSearches).toEqual([]);
       expect(consoleLogSpy).toHaveBeenCalled();
@@ -463,7 +462,6 @@ describe('useSearch', () => {
         suggestions = await result.current.getSearchSuggestions();
       });
 
-      expect(suggestions).toBeDefined();
       // Should limit total suggestions (maxSuggestions is 8 mobile or 10 desktop)
       // The total of userSearchHistory + popularSearches should be limited
       const totalSuggestions =
@@ -493,7 +491,6 @@ describe('useSearch', () => {
         suggestions = await result.current.getSearchSuggestions();
       });
 
-      expect(suggestions).toBeDefined();
       const allSuggestions = [...suggestions.userSearchHistory, ...suggestions.popularSearches];
       const uniqueSuggestions = [...new Set(allSuggestions)];
 
@@ -554,16 +551,15 @@ describe('useSearch', () => {
         global.dispatchEvent(new Event('resize'));
       });
 
-      // Hook should re-evaluate isMobileScreen
-      expect(result.current).toBeDefined();
+      // Hook should re-evaluate isMobileScreen — verify API is still intact after resize
+      expect(typeof result.current.handleSearch).toBe('function');
+      expect(typeof result.current.resetSearch).toBe('function');
     });
 
     it('should handle window resize correctly', () => {
       const { result } = renderHook(() => useSearch(), { wrapper });
 
-      // Verify hook is working
-      expect(result.current).toBeDefined();
-      expect(result.current.query).toBeDefined();
+      expect(result.current.query).toBe('');
       expect(typeof result.current.handleSearch).toBe('function');
     });
   });
@@ -613,7 +609,6 @@ describe('useSearch', () => {
         suggestions = await result.current.getSearchSuggestions();
       });
 
-      expect(suggestions).toBeDefined();
       expect(suggestions.userSearchHistory).toEqual([]);
       expect(suggestions.popularSearches).toEqual([]);
       expect(consoleLogSpy).toHaveBeenCalled();
@@ -636,7 +631,6 @@ describe('useSearch', () => {
         suggestions = await result.current.getSearchSuggestions();
       });
 
-      expect(suggestions).toBeDefined();
       expect(suggestions.userSearchHistory).toEqual(['valid']);
     });
   });

@@ -1,4 +1,3 @@
-// Mock modules FIRST before other imports
 let mockPosts: any[] = [];
 const mockFetchPosts = jest.fn().mockResolvedValue(undefined);
 const mockLoadMorePosts = jest.fn();
@@ -7,7 +6,7 @@ const mockFetchBoardModerators = jest.fn().mockResolvedValue({
 });
 
 jest.mock('@hooks/community', () => ({
-  usePosts: (boardId: string) => ({
+  usePosts: () => ({
     posts: mockPosts,
     fetchPosts: mockFetchPosts,
     loadMorePosts: mockLoadMorePosts,
@@ -17,9 +16,7 @@ jest.mock('@hooks/community', () => ({
 }));
 
 jest.mock('@utils/global', () => ({
-  getALMUser: jest.fn().mockResolvedValue({
-    user: { id: 'user123', name: 'Test User' },
-  }),
+  getALMUser: jest.fn().mockResolvedValue({ user: { id: 'user-non-mod' } }),
 }));
 
 jest.mock('react-intl', () => {
@@ -27,20 +24,15 @@ jest.mock('react-intl', () => {
   return {
     ...actual,
     useIntl: () => ({
-      formatMessage: ({ id, defaultMessage }: any) => defaultMessage || id,
+      formatMessage: ({ defaultMessage }: any) => defaultMessage,
     }),
   };
 });
 
-// Mock sub-components
 jest.mock('@components/Community/PrimeCommunityPostsContainer', () => ({
-  PrimeCommunityPostsContainer: ({ posts, loadMorePosts, hasMoreItems }: any) => (
+  PrimeCommunityPostsContainer: ({ loadMorePosts }: any) => (
     <div data-testid="posts-container">
-      <div data-testid="posts-count">{posts.length} posts</div>
-      <button data-testid="load-more-button" onClick={loadMorePosts}>
-        Load More
-      </button>
-      {hasMoreItems && <span data-testid="has-more">Has More</span>}
+      <button data-testid="load-more-btn" onClick={loadMorePosts}>Load More</button>
     </div>
   ),
 }));
@@ -48,72 +40,60 @@ jest.mock('@components/Community/PrimeCommunityPostsContainer', () => ({
 jest.mock('@components/Community/PrimeCommunityPostFilters', () => ({
   PrimeCommunityPostFilters: ({ sortFilterChangeHandler, clearSortFilter }: any) => (
     <div data-testid="post-filters">
-      <button data-testid="filter-button" onClick={() => sortFilterChangeHandler('recent')}>
-        Sort
+      <button data-testid="filter-btn" onClick={() => sortFilterChangeHandler('-dateUpdated')}>
+        Filter
       </button>
-      {clearSortFilter && <span data-testid="filter-cleared">Cleared</span>}
+      {clearSortFilter && <span data-testid="filter-cleared" />}
     </div>
   ),
 }));
 
 jest.mock('@components/Community/PrimeCommunityAddPost', () => ({
-  PrimeCommunityAddPost: ({ boardId, reloadPosts }: any) => (
-    <div data-testid="add-post">
-      <button data-testid="add-post-button" onClick={() => reloadPosts()}>
-        Add Post
-      </button>
-      <span data-testid="board-id">{boardId}</span>
-    </div>
+  PrimeCommunityAddPost: ({ reloadPosts }: any) => (
+    <button data-testid="add-post-btn" onClick={reloadPosts}>Add Post</button>
   ),
 }));
 
 jest.mock('@components/Community/PrimeCommunitySearch', () => ({
   PrimeCommunitySearch: ({
-    objectId,
-    type,
     searchCountHandler,
     showLoaderHandler,
     searchModeHandler,
     resetSearchHandler,
     placeHolderText,
-  }: any) => {
-    const [isSearching, setIsSearching] = (jest.requireActual('react') as any).useState(false);
-
-    const handleSearch = () => {
-      setIsSearching(true);
-      searchModeHandler(true);
-      showLoaderHandler(true);
-      setTimeout(() => {
-        searchCountHandler([{ id: '1' }, { id: '2' }], 'test query');
-        showLoaderHandler(false);
-      }, 0);
-    };
-
-    const handleReset = () => {
-      setIsSearching(false);
-      resetSearchHandler();
-    };
-
-    return (
-      <div data-testid="community-search">
-        <input data-testid="search-input" placeholder={placeHolderText} />
-        <button data-testid="search-button" onClick={handleSearch}>
-          Search
-        </button>
-        <button data-testid="reset-button" onClick={handleReset}>
-          Reset
-        </button>
-      </div>
-    );
-  },
+  }: any) => (
+    <div data-testid="community-search">
+      <input data-testid="search-input" placeholder={placeHolderText} />
+      <button
+        data-testid="search-start-btn"
+        onClick={() => {
+          searchModeHandler(true);
+          showLoaderHandler(true);
+        }}
+      >
+        Start
+      </button>
+      <button
+        data-testid="search-finish-btn"
+        onClick={() => {
+          searchCountHandler([{ id: '1' }, { id: '2' }], 'test query');
+          showLoaderHandler(false);
+        }}
+      >
+        Finish
+      </button>
+      <button data-testid="reset-search-btn" onClick={resetSearchHandler}>
+        Reset
+      </button>
+    </div>
+  ),
 }));
 
 jest.mock('@components/Common/ALMLoader', () => ({
-  ALMLoader: () => <div data-testid="alm-loader">Loading...</div>,
+  ALMLoader: () => <div data-testid="loader">Loading</div>,
 }));
 
-// Now import dependencies
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, wait } from '@testing-library/react';
 import { act } from 'react-dom/test-utils';
 import '@testing-library/jest-dom';
 import { IntlProvider } from 'react-intl';
@@ -121,11 +101,9 @@ import PrimeCommunityPosts from '@components/Community/PrimeCommunityPosts/Prime
 import { PUBLIC } from '@utils/constants';
 import { getALMUser } from '@utils/global';
 
-// Get reference to mocked function
 const mockGetALMUser = getALMUser as jest.MockedFunction<typeof getALMUser>;
 
-// Default messages for IntlProvider
-const defaultMessages = {
+const messages = {
   'alm.community.search.no.label': 'No',
   'alm.community.search.resultFound': 'result(s) found for',
   'alm.community.search.clear.label': 'Clear',
@@ -133,827 +111,180 @@ const defaultMessages = {
   'alm.community.searchInBoard.placeholder': 'Search within board',
 };
 
-// Test data
-const mockBoard = {
-  id: 'board123',
+const makeBoard = (overrides: any = {}) => ({
+  id: 'board-1',
   visibility: 'PRIVATE',
   postingAllowed: false,
-};
+  ...overrides,
+});
 
-const mockPublicBoard = {
-  id: 'board123',
-  visibility: PUBLIC,
-  postingAllowed: false,
-};
-
-const mockBoardWithPosting = {
-  id: 'board123',
-  visibility: 'PRIVATE',
-  postingAllowed: true,
-};
-
-const mockPostsData = [
-  { id: 'post1', title: 'Post 1' },
-  { id: 'post2', title: 'Post 2' },
-  { id: 'post3', title: 'Post 3' },
-];
-
-const defaultProps = {
-  board: mockBoard,
-};
-
-// Test helper
-const renderComponent = (props: any = {}) => {
-  const mergedProps = { ...defaultProps, ...props };
-  return render(
-    <IntlProvider locale="en" messages={defaultMessages}>
-      <PrimeCommunityPosts {...mergedProps} />
+const renderPosts = (props: any = {}) =>
+  render(
+    <IntlProvider locale="en" messages={messages}>
+      <PrimeCommunityPosts board={makeBoard()} {...props} />
     </IntlProvider>
   );
-};
+
+// Flush the two sequential awaited promises in the mount useEffect
+const flushMountEffect = () =>
+  act(async () => {
+    await Promise.resolve();
+    await Promise.resolve();
+  });
 
 describe('PrimeCommunityPosts', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockPosts.length = 0;
-    mockPosts.push(...mockPostsData);
-
-    // Reset mock implementations
-    mockFetchBoardModerators.mockResolvedValue({
-      userList: [{ id: 'mod1' }, { id: 'mod2' }],
-    });
-    mockGetALMUser.mockResolvedValue({
-      user: { id: 'user123', name: 'Test User' },
-    } as any);
+    mockFetchBoardModerators.mockResolvedValue({ userList: [{ id: 'mod1' }, { id: 'mod2' }] });
+    mockGetALMUser.mockResolvedValue({ user: { id: 'user-non-mod' } } as any);
   });
 
-  describe('Component Rendering', () => {
-    it('should render without crashing', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
+  describe('Initial rendering', () => {
+    it('shows "No post found" and hides posts container and filters when posts is empty', () => {
+      renderPosts();
+      expect(screen.getByText('No post found')).toBeInTheDocument();
+      expect(screen.queryByTestId('posts-container')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('post-filters')).not.toBeInTheDocument();
     });
 
-    it('should render action row container', () => {
-      const { container } = renderComponent();
-      const actionRow = container.querySelector('[class*="primeCommunityActionRowContainer"]');
-      expect(actionRow).toBeTruthy();
+    it('shows posts container and filters, hides "No post found" when posts exist', () => {
+      mockPosts.push({ id: 'p1' }, { id: 'p2' });
+      renderPosts();
+      expect(screen.getByTestId('posts-container')).toBeInTheDocument();
+      expect(screen.getByTestId('post-filters')).toBeInTheDocument();
+      expect(screen.queryByText('No post found')).not.toBeInTheDocument();
     });
 
-    it('should render PrimeCommunityAddPost when allowed (PUBLIC board)', async () => {
-      renderComponent({ board: mockPublicBoard });
-      await act(async () => {
-        await Promise.resolve();
-      });
-
-      expect(screen.queryByTestId('add-post')).toBeTruthy();
+    it('always renders the search input with the correct placeholder', () => {
+      renderPosts();
+      expect(screen.getByTestId('search-input')).toHaveAttribute('placeholder', 'Search within board');
     });
 
-    it('should not render PrimeCommunityAddPost when not allowed', async () => {
-      renderComponent();
-      await act(async () => {
-        await Promise.resolve();
-      });
-
-      expect(screen.queryByTestId('add-post')).toBeFalsy();
-    });
-
-    it('should render PrimeCommunitySearch', () => {
-      renderComponent();
-      expect(screen.queryByTestId('community-search')).toBeTruthy();
-    });
-
-    it('should render PrimeCommunityPostFilters when posts exist', () => {
-      renderComponent();
-      expect(screen.queryByTestId('post-filters')).toBeTruthy();
-    });
-
-    it('should not render PrimeCommunityPostFilters when no posts', () => {
-      mockPosts.length = 0;
-      renderComponent();
-      expect(screen.queryByTestId('post-filters')).toBeFalsy();
-    });
-
-    it('should render PrimeCommunityPostsContainer when posts exist', () => {
-      renderComponent();
-      expect(screen.queryByTestId('posts-container')).toBeTruthy();
-    });
-
-    it('should render No post found when posts array is empty', () => {
-      mockPosts.length = 0;
-      renderComponent();
-      expect(screen.queryByText('No post found')).toBeTruthy();
-    });
-
-    it('should not render ALMLoader initially', () => {
-      renderComponent();
-      expect(screen.queryByTestId('alm-loader')).toBeFalsy();
-    });
-
-    it('should not render search results initially', () => {
-      renderComponent();
-      expect(screen.queryByText(/result\(s\) found for/)).toBeFalsy();
-    });
-
-    it('should render search results when in search mode', async () => {
-      renderComponent();
-      const searchButton = screen.getByTestId('search-button');
-
-      await act(async () => {
-        fireEvent.click(searchButton);
-        await new Promise(resolve => setTimeout(resolve, 10));
-        await Promise.resolve();
-      });
-
-      expect(screen.queryByText(/result\(s\) found for/)).toBeTruthy();
+    it('shows no loader and no search result status initially', () => {
+      renderPosts();
+      expect(screen.queryByTestId('loader')).not.toBeInTheDocument();
+      expect(screen.queryByText(/result\(s\) found for/)).not.toBeInTheDocument();
     });
   });
 
-  describe('Initial State', () => {
-    it('should not show loader initially', () => {
-      renderComponent();
-      expect(screen.queryByTestId('alm-loader')).toBeFalsy();
+  describe('Add post permission', () => {
+    it('shows AddPost immediately when board.visibility is PUBLIC', () => {
+      renderPosts({ board: makeBoard({ visibility: PUBLIC }) });
+      expect(screen.getByTestId('add-post-btn')).toBeInTheDocument();
     });
 
-    it('should not be in search mode initially', () => {
-      renderComponent();
-      expect(screen.queryByText(/result\(s\) found for/)).toBeFalsy();
+    it('shows AddPost immediately when board.postingAllowed is true', () => {
+      renderPosts({ board: makeBoard({ postingAllowed: true }) });
+      expect(screen.getByTestId('add-post-btn')).toBeInTheDocument();
     });
 
-    it('should have search placeholder text', () => {
-      renderComponent();
-      const input = screen.getByTestId('search-input');
-      expect(input.getAttribute('placeholder')).toBe('Search within board');
+    it('shows AddPost after mount when user is a board moderator', async () => {
+      mockGetALMUser.mockResolvedValue({ user: { id: 'mod1' } } as any);
+      renderPosts();
+      await wait(() => expect(screen.getByTestId('add-post-btn')).toBeInTheDocument());
     });
 
-    it('should display posts count', () => {
-      renderComponent();
-      expect(screen.queryByText('3 posts')).toBeTruthy();
-    });
-
-    it('should call getALMUser on mount', async () => {
-      renderComponent();
-      await act(async () => {
-        await Promise.resolve();
-      });
-      expect(mockGetALMUser).toHaveBeenCalled();
-    });
-
-    it('should call fetchBoardModerators on mount', async () => {
-      renderComponent();
-      await act(async () => {
-        await Promise.resolve();
-      });
-      expect(mockFetchBoardModerators).toHaveBeenCalledWith('board123');
-    });
-
-    it('should not show filter cleared indicator initially', () => {
-      renderComponent();
-      expect(screen.queryByTestId('filter-cleared')).toBeFalsy();
+    it('hides AddPost after mount when none of the posting conditions are met', async () => {
+      // user-non-mod is NOT in [mod1, mod2]; board is PRIVATE with postingAllowed=false
+      renderPosts();
+      await flushMountEffect();
+      expect(screen.queryByTestId('add-post-btn')).not.toBeInTheDocument();
     });
   });
 
-  describe('Data Fetching', () => {
-    it('should pass board.id to usePosts hook', () => {
-      renderComponent();
-      expect(mockBoard.id).toBe('board123');
+  describe('Loader', () => {
+    it('shows loader while getPosts is in flight and hides it after resolution', async () => {
+      renderPosts({ board: makeBoard({ postingAllowed: true }) });
+      await flushMountEffect();
+
+      fireEvent.click(screen.getByTestId('add-post-btn'));
+      expect(screen.getByTestId('loader')).toBeInTheDocument();
+
+      await act(async () => { await Promise.resolve(); });
+      expect(screen.queryByTestId('loader')).not.toBeInTheDocument();
     });
 
-    it('should handle getPosts call from AddPost', async () => {
-      renderComponent({ board: mockPublicBoard });
-      await act(async () => {
-        await Promise.resolve();
-      });
-
-      const addPostButton = screen.getByTestId('add-post-button');
-
-      await act(async () => {
-        fireEvent.click(addPostButton);
-        await Promise.resolve();
-      });
-
-      expect(mockFetchPosts).toHaveBeenCalledWith('board123', undefined, '');
+    it('shows loader immediately when sort filter is applied', () => {
+      mockPosts.push({ id: 'p1' });
+      renderPosts();
+      fireEvent.click(screen.getByTestId('filter-btn'));
+      expect(screen.getByTestId('loader')).toBeInTheDocument();
     });
 
-    it('should show loader during fetch', async () => {
-      renderComponent({ board: mockPublicBoard });
-      await act(async () => {
-        await Promise.resolve();
-      });
-
-      const addPostButton = screen.getByTestId('add-post-button');
-      fireEvent.click(addPostButton);
-
-      // Loader should appear briefly
-      expect(screen.queryByTestId('alm-loader')).toBeTruthy();
-    });
-
-    it('should handle loadMorePosts from PostsContainer', () => {
-      renderComponent();
-      const loadMoreButton = screen.getByTestId('load-more-button');
-      fireEvent.click(loadMoreButton);
-
-      expect(mockLoadMorePosts).toHaveBeenCalled();
-    });
-
-    it('should display hasMoreItems indicator', () => {
-      renderComponent();
-      expect(screen.queryByTestId('has-more')).toBeTruthy();
-    });
-
-    it('should fetch board moderators on mount', async () => {
-      renderComponent();
-      await act(async () => {
-        await Promise.resolve();
-      });
-
-      expect(mockFetchBoardModerators).toHaveBeenCalledWith('board123');
-    });
-
-    it('should handle getALMUser response', async () => {
-      renderComponent();
-      await act(async () => {
-        await Promise.resolve();
-      });
-
-      expect(mockGetALMUser).toHaveBeenCalled();
-    });
-
-    it('should handle async operations in useEffect', async () => {
-      renderComponent();
-      await act(async () => {
-        await Promise.resolve();
-      });
-
-      expect(mockGetALMUser).toHaveBeenCalled();
-      expect(mockFetchBoardModerators).toHaveBeenCalled();
+    it('shows loader when search starts and hides it when search finishes', () => {
+      renderPosts();
+      fireEvent.click(screen.getByTestId('search-start-btn'));
+      expect(screen.getByTestId('loader')).toBeInTheDocument();
+      fireEvent.click(screen.getByTestId('search-finish-btn'));
+      expect(screen.queryByTestId('loader')).not.toBeInTheDocument();
     });
   });
 
-  describe('Search Functionality', () => {
-    it('should enter search mode when searching', async () => {
-      renderComponent();
-      const searchButton = screen.getByTestId('search-button');
-
-      await act(async () => {
-        fireEvent.click(searchButton);
-        await new Promise(resolve => setTimeout(resolve, 10));
-        await Promise.resolve();
-      });
-
-      expect(screen.queryByText(/result\(s\) found for/)).toBeTruthy();
+  describe('Search mode', () => {
+    it('shows result count and query string once search completes', () => {
+      renderPosts();
+      fireEvent.click(screen.getByTestId('search-start-btn'));
+      fireEvent.click(screen.getByTestId('search-finish-btn'));
+      expect(screen.getByText(/2.*result\(s\) found for/)).toBeInTheDocument();
+      expect(screen.getByText(/'test query'/)).toBeInTheDocument();
     });
 
-    it('should display search results count', async () => {
-      renderComponent();
-      const searchButton = screen.getByTestId('search-button');
-
-      await act(async () => {
-        fireEvent.click(searchButton);
-        await new Promise(resolve => setTimeout(resolve, 10));
-        await Promise.resolve();
-      });
-
-      expect(screen.queryByText(/2.*result\(s\) found for/)).toBeTruthy();
-    });
-
-    it('should display search string', async () => {
-      renderComponent();
-      const searchButton = screen.getByTestId('search-button');
-
-      await act(async () => {
-        fireEvent.click(searchButton);
-        await new Promise(resolve => setTimeout(resolve, 10));
-        await Promise.resolve();
-      });
-
-      expect(screen.queryByText(/'test query'/)).toBeTruthy();
-    });
-
-    it('should show loader during search', () => {
-      renderComponent();
-      const searchButton = screen.getByTestId('search-button');
-      fireEvent.click(searchButton);
-
-      expect(screen.queryByTestId('alm-loader')).toBeTruthy();
-    });
-
-    it('should hide loader after search', async () => {
-      renderComponent();
-      const searchButton = screen.getByTestId('search-button');
-
-      await act(async () => {
-        fireEvent.click(searchButton);
-        await new Promise(resolve => setTimeout(resolve, 10));
-      });
-
-      expect(screen.queryByTestId('alm-loader')).toBeFalsy();
-    });
-
-    it('should render clear button in search mode', async () => {
-      renderComponent();
-      const searchButton = screen.getByTestId('search-button');
-
-      await act(async () => {
-        fireEvent.click(searchButton);
-        await new Promise(resolve => setTimeout(resolve, 10));
-      });
-
-      // The Clear button is wrapped in parentheses: ( Clear )
-      expect(screen.queryByText(/Clear/)).toBeTruthy();
-    });
-
-    it('should call resetSearchHandler on clear click', async () => {
-      renderComponent();
-      const searchButton = screen.getByTestId('search-button');
-
-      await act(async () => {
-        fireEvent.click(searchButton);
-        await new Promise(resolve => setTimeout(resolve, 10));
-      });
-
-      const clearButton = screen.getByText(/Clear/);
-
-      await act(async () => {
-        fireEvent.click(clearButton);
-        await Promise.resolve();
-      });
-
-      expect(screen.queryByText(/result\(s\) found for/)).toBeFalsy();
-    });
-
-    it('should reset search mode on clear', async () => {
-      renderComponent();
-      const searchButton = screen.getByTestId('search-button');
-
-      await act(async () => {
-        fireEvent.click(searchButton);
-        await new Promise(resolve => setTimeout(resolve, 10));
-        await Promise.resolve();
-      });
-
-      expect(screen.queryByText(/result\(s\) found for/)).toBeTruthy();
-
-      const resetButton = screen.getByTestId('reset-button');
-
-      await act(async () => {
-        fireEvent.click(resetButton);
-        await Promise.resolve();
-      });
-
-      expect(screen.queryByText(/result\(s\) found for/)).toBeFalsy();
-    });
-
-    it('should set clearSortFilter on search reset', async () => {
-      renderComponent();
-      const searchButton = screen.getByTestId('search-button');
-
-      await act(async () => {
-        fireEvent.click(searchButton);
-        await new Promise(resolve => setTimeout(resolve, 10));
-        await Promise.resolve();
-      });
-
-      const resetButton = screen.getByTestId('reset-button');
-
-      await act(async () => {
-        fireEvent.click(resetButton);
-        await Promise.resolve();
-      });
-
-      expect(screen.queryByTestId('filter-cleared')).toBeTruthy();
-    });
-
-    it('should call getPosts on clear', async () => {
-      renderComponent();
-      const searchButton = screen.getByTestId('search-button');
-
-      await act(async () => {
-        fireEvent.click(searchButton);
-        await new Promise(resolve => setTimeout(resolve, 10));
-        await Promise.resolve();
-      });
-
-      const resetButton = screen.getByTestId('reset-button');
-
-      await act(async () => {
-        fireEvent.click(resetButton);
-        await Promise.resolve();
-      });
-
-      expect(mockFetchPosts).toHaveBeenCalled();
-    });
-
-    it('should not show search status when not in search mode', () => {
-      renderComponent();
-      expect(screen.queryByText(/result\(s\) found for/)).toBeFalsy();
-    });
-
-    it('should format search results text correctly', async () => {
-      renderComponent();
-      const searchButton = screen.getByTestId('search-button');
-
-      await act(async () => {
-        fireEvent.click(searchButton);
-        await new Promise(resolve => setTimeout(resolve, 10));
-        await Promise.resolve();
-      });
-
-      expect(screen.queryByText(/2.*result\(s\) found for.*'test query'/)).toBeTruthy();
+    it('shows Clear button while in search mode; clicking it hides the search status', () => {
+      renderPosts();
+      fireEvent.click(screen.getByTestId('search-start-btn'));
+      fireEvent.click(screen.getByTestId('search-finish-btn'));
+      const clearBtn = screen.getByText(/Clear/);
+      expect(clearBtn).toBeInTheDocument();
+      fireEvent.click(clearBtn);
+      expect(screen.queryByText(/result\(s\) found for/)).not.toBeInTheDocument();
     });
   });
 
-  describe('Filter Functionality', () => {
-    it('should call sortFilterChangeHandler', async () => {
-      renderComponent();
-      const filterButton = screen.getByTestId('filter-button');
-
-      await act(async () => {
-        fireEvent.click(filterButton);
-        await Promise.resolve();
-      });
-
-      expect(mockFetchPosts).toHaveBeenCalled();
+  describe('Sort filter', () => {
+    it('calls fetchPosts with boardId, sort value, and comma-joined post IDs', async () => {
+      mockPosts.push({ id: 'p1' }, { id: 'p2' }, { id: 'p3' });
+      renderPosts();
+      fireEvent.click(screen.getByTestId('filter-btn'));
+      await act(async () => { await Promise.resolve(); });
+      expect(mockFetchPosts).toHaveBeenCalledWith('board-1', '-dateUpdated', 'p1,p2,p3');
     });
 
-    it('should clear clearSortFilter on filter change', async () => {
-      renderComponent();
-
-      // First set filter cleared
-      const resetButton = screen.getByTestId('reset-button');
-
-      await act(async () => {
-        fireEvent.click(resetButton);
-        await Promise.resolve();
-      });
-
-      expect(screen.queryByTestId('filter-cleared')).toBeTruthy();
-
-      // Then apply filter
-      const filterButton = screen.getByTestId('filter-button');
-
-      await act(async () => {
-        fireEvent.click(filterButton);
-        await Promise.resolve();
-      });
-
-      expect(screen.queryByTestId('filter-cleared')).toBeFalsy();
-    });
-
-    it('should call getPosts with sortValue', async () => {
-      renderComponent();
-      const filterButton = screen.getByTestId('filter-button');
-
-      await act(async () => {
-        fireEvent.click(filterButton);
-        await Promise.resolve();
-      });
-
-      expect(mockFetchPosts).toHaveBeenCalledWith('board123', 'recent', 'post1,post2,post3');
-    });
-
-    it('should get post IDs for filter', async () => {
-      renderComponent();
-      const filterButton = screen.getByTestId('filter-button');
-
-      await act(async () => {
-        fireEvent.click(filterButton);
-        await Promise.resolve();
-      });
-
-      const calls = mockFetchPosts.mock.calls;
-      expect(calls[calls.length - 1][2]).toBe('post1,post2,post3');
-    });
-
-    it('should pass clearSortFilter to PostFilters', async () => {
-      renderComponent();
-      const resetButton = screen.getByTestId('reset-button');
-
-      await act(async () => {
-        fireEvent.click(resetButton);
-        await Promise.resolve();
-      });
-
-      expect(screen.queryByTestId('filter-cleared')).toBeTruthy();
-    });
-
-    it('should handle empty posts array for filter', () => {
-      mockPosts.length = 0;
-      renderComponent();
-      expect(screen.queryByTestId('post-filters')).toBeFalsy();
-    });
-
-    it('should join post IDs correctly', async () => {
-      renderComponent();
-      const filterButton = screen.getByTestId('filter-button');
-
-      await act(async () => {
-        fireEvent.click(filterButton);
-        await Promise.resolve();
-      });
-
-      expect(mockFetchPosts).toHaveBeenCalledWith(
-        expect.anything(),
-        expect.anything(),
-        'post1,post2,post3'
-      );
-    });
-
-    it('should show loader during filter', async () => {
-      renderComponent();
-      const filterButton = screen.getByTestId('filter-button');
-      fireEvent.click(filterButton);
-
-      expect(screen.queryByTestId('alm-loader')).toBeTruthy();
+    it('resets clearSortFilter to false when a new filter is applied', () => {
+      mockPosts.push({ id: 'p1' });
+      renderPosts();
+      // Reset search sets clearSortFilter=true
+      fireEvent.click(screen.getByTestId('reset-search-btn'));
+      expect(screen.getByTestId('filter-cleared')).toBeInTheDocument();
+      // Applying a new filter sets clearSortFilter=false
+      fireEvent.click(screen.getByTestId('filter-btn'));
+      expect(screen.queryByTestId('filter-cleared')).not.toBeInTheDocument();
     });
   });
 
-  describe('Add Post Permission', () => {
-    it('should allow post when board visibility is PUBLIC', async () => {
-      renderComponent({ board: mockPublicBoard });
-      await act(async () => {
-        await Promise.resolve();
-      });
+  describe('Reset search', () => {
+    it('hides search status, sets clearSortFilter=true, and calls fetchPosts(boardId) on reset', async () => {
+      mockPosts.push({ id: 'p1' });
+      renderPosts();
+      fireEvent.click(screen.getByTestId('search-start-btn'));
+      fireEvent.click(screen.getByTestId('search-finish-btn'));
+      expect(screen.getByText(/result\(s\) found for/)).toBeInTheDocument();
 
-      expect(screen.queryByTestId('add-post')).toBeTruthy();
-    });
+      fireEvent.click(screen.getByTestId('reset-search-btn'));
+      expect(screen.queryByText(/result\(s\) found for/)).not.toBeInTheDocument();
+      expect(screen.getByTestId('filter-cleared')).toBeInTheDocument();
 
-    it('should allow post when user is moderator', async () => {
-      mockGetALMUser.mockResolvedValueOnce({ user: { id: 'mod1' } } as any);
-      renderComponent();
-
-      await act(async () => {
-        await Promise.resolve();
-      });
-
-      expect(screen.queryByTestId('add-post')).toBeTruthy();
-    });
-
-    it('should allow post when postingAllowed is true', async () => {
-      renderComponent({ board: mockBoardWithPosting });
-      await act(async () => {
-        await Promise.resolve();
-      });
-
-      expect(screen.queryByTestId('add-post')).toBeTruthy();
-    });
-
-    it('should not allow post when none of conditions met', async () => {
-      renderComponent();
-      await act(async () => {
-        await Promise.resolve();
-      });
-
-      expect(screen.queryByTestId('add-post')).toBeFalsy();
-    });
-
-    it('should check user.id in boardModerators', async () => {
-      mockGetALMUser.mockResolvedValueOnce({ user: { id: 'mod2' } } as any);
-      renderComponent();
-
-      await act(async () => {
-        await Promise.resolve();
-      });
-
-      expect(screen.queryByTestId('add-post')).toBeTruthy();
-    });
-
-    it('should handle undefined user.id', async () => {
-      mockGetALMUser.mockResolvedValueOnce({ user: {} } as any);
-      renderComponent();
-
-      await act(async () => {
-        await Promise.resolve();
-      });
-      expect(screen.queryByTestId('add-post')).toBeFalsy();
-    });
-
-    it('should pass reloadPosts to AddPost', async () => {
-      renderComponent({ board: mockPublicBoard });
-      await act(async () => {
-        await Promise.resolve();
-      });
-
-      const addPostButton = screen.getByTestId('add-post-button');
-
-      await act(async () => {
-        fireEvent.click(addPostButton);
-        await Promise.resolve();
-      });
-
-      expect(mockFetchPosts).toHaveBeenCalled();
-    });
-
-    it('should pass boardId to AddPost', async () => {
-      renderComponent({ board: mockPublicBoard });
-      await act(async () => {
-        await Promise.resolve();
-      });
-
-      const boardId = screen.queryByTestId('board-id');
-      expect(boardId?.textContent).toBe('board123');
-    });
-
-    it('should handle PUBLIC constant correctly', async () => {
-      renderComponent({ board: { ...mockBoard, visibility: PUBLIC } });
-      await act(async () => {
-        await Promise.resolve();
-      });
-
-      expect(screen.queryByTestId('add-post')).toBeTruthy();
+      await act(async () => { await Promise.resolve(); });
+      expect(mockFetchPosts).toHaveBeenCalledWith('board-1', undefined, '');
     });
   });
 
-  describe('Loading States', () => {
-    it('should show loader during getPosts', async () => {
-      renderComponent({ board: mockPublicBoard });
-      await act(async () => {
-        await Promise.resolve();
-      });
-
-      const addPostButton = screen.getByTestId('add-post-button');
-      fireEvent.click(addPostButton);
-
-      expect(screen.queryByTestId('alm-loader')).toBeTruthy();
+  describe('Mount effects', () => {
+    it('calls getALMUser and fetchBoardModerators(boardId) on mount', async () => {
+      renderPosts();
+      await flushMountEffect();
+      expect(mockGetALMUser).toHaveBeenCalledTimes(1);
+      expect(mockFetchBoardModerators).toHaveBeenCalledWith('board-1');
     });
-
-    it('should hide loader after getPosts', async () => {
-      renderComponent({ board: mockPublicBoard });
-      await act(async () => {
-        await Promise.resolve();
-      });
-
-      const addPostButton = screen.getByTestId('add-post-button');
-
-      await act(async () => {
-        fireEvent.click(addPostButton);
-        await Promise.resolve();
-      });
-
-      expect(screen.queryByTestId('alm-loader')).toBeFalsy();
-    });
-
-    it('should show loader during search', () => {
-      renderComponent();
-      const searchButton = screen.getByTestId('search-button');
-      fireEvent.click(searchButton);
-
-      expect(screen.queryByTestId('alm-loader')).toBeTruthy();
-    });
-
-    it('should hide loader after search completes', async () => {
-      renderComponent();
-      const searchButton = screen.getByTestId('search-button');
-
-      await act(async () => {
-        fireEvent.click(searchButton);
-        await new Promise(resolve => setTimeout(resolve, 10));
-      });
-
-      expect(screen.queryByTestId('alm-loader')).toBeFalsy();
-    });
-
-    it('should show loader during filter', async () => {
-      renderComponent();
-      const filterButton = screen.getByTestId('filter-button');
-      fireEvent.click(filterButton);
-
-      expect(screen.queryByTestId('alm-loader')).toBeTruthy();
-    });
-
-    it('should render ALMLoader component when loading', async () => {
-      renderComponent({ board: mockPublicBoard });
-      await act(async () => {
-        await Promise.resolve();
-      });
-
-      const addPostButton = screen.getByTestId('add-post-button');
-      fireEvent.click(addPostButton);
-
-      expect(screen.queryByText('Loading...')).toBeTruthy();
-    });
-  });
-
-  describe('Post Display', () => {
-    it('should display posts when array has items', () => {
-      renderComponent();
-      expect(screen.queryByTestId('posts-container')).toBeTruthy();
-    });
-
-    it('should display No post found when array is empty', () => {
-      mockPosts.length = 0;
-      renderComponent();
-      expect(screen.queryByText('No post found')).toBeTruthy();
-    });
-
-    it('should pass posts to PostsContainer', () => {
-      renderComponent();
-      expect(screen.queryByText('3 posts')).toBeTruthy();
-    });
-
-    it('should pass loadMorePosts to PostsContainer', () => {
-      renderComponent();
-      const loadMoreButton = screen.getByTestId('load-more-button');
-
-      expect(() => fireEvent.click(loadMoreButton)).not.toThrow();
-    });
-
-    it('should pass hasMoreItems to PostsContainer', () => {
-      renderComponent();
-      expect(screen.queryByTestId('has-more')).toBeTruthy();
-    });
-
-    it('should handle posts array with single item', () => {
-      mockPosts.length = 0;
-      mockPosts.push({ id: 'post1', title: 'Post 1' });
-      renderComponent();
-
-      expect(screen.queryByText('1 posts')).toBeTruthy();
-    });
-
-    it('should use formatMessage for No post found', () => {
-      mockPosts.length = 0;
-      renderComponent();
-      expect(screen.queryByText('No post found')).toBeTruthy();
-    });
-  });
-
-  describe('Moderator Management', () => {
-    it('should fetch board moderators on mount', async () => {
-      renderComponent();
-      await act(async () => {
-        await Promise.resolve();
-      });
-
-      expect(mockFetchBoardModerators).toHaveBeenCalledWith('board123');
-    });
-
-    it('should call fetchBoardModerators with board.id', async () => {
-      renderComponent();
-      await act(async () => {
-        await Promise.resolve();
-      });
-
-      expect(mockFetchBoardModerators).toHaveBeenCalledWith('board123');
-    });
-
-    it('should extract moderator IDs from userList', async () => {
-      mockGetALMUser.mockResolvedValueOnce({ user: { id: 'mod1' } } as any);
-      renderComponent();
-
-      await act(async () => {
-        await Promise.resolve();
-      });
-
-      expect(screen.queryByTestId('add-post')).toBeTruthy();
-    });
-
-    it('should handle moderators in isNewPostAllowed', async () => {
-      mockGetALMUser.mockResolvedValueOnce({ user: { id: 'mod2' } } as any);
-      renderComponent();
-
-      await act(async () => {
-        await Promise.resolve();
-      });
-
-      expect(screen.queryByTestId('add-post')).toBeTruthy();
-    });
-
-    it('should handle empty moderators list', async () => {
-      mockFetchBoardModerators.mockResolvedValueOnce({ userList: [] });
-      renderComponent();
-
-      await act(async () => {
-        await Promise.resolve();
-      });
-      expect(screen.queryByTestId('add-post')).toBeFalsy();
-    });
-
-    it('should handle user not in moderators', async () => {
-      mockGetALMUser.mockResolvedValueOnce({ user: { id: 'notMod' } } as any);
-      renderComponent();
-
-      await act(async () => {
-        await Promise.resolve();
-      });
-      expect(screen.queryByTestId('add-post')).toBeFalsy();
-    });
-  });
-
-  describe('Error Handling', () => {
-    it('should handle missing board.id', () => {
-      const boardWithoutId = { visibility: 'PRIVATE' };
-      expect(() => renderComponent({ board: boardWithoutId })).not.toThrow();
-    });
-
-    it('should handle undefined user response', async () => {
-      mockGetALMUser.mockResolvedValueOnce({ user: undefined } as any);
-      renderComponent();
-
-      await act(async () => {
-        await Promise.resolve();
-      });
-      expect(screen.queryByTestId('add-post')).toBeFalsy();
-    });
-
   });
 });

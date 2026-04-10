@@ -237,7 +237,6 @@ describe('usePost', () => {
       const callArgs = mockRestAdapterAjax.mock.calls[0][0];
       const body = JSON.parse(callArgs.body);
 
-      expect(body.data.attributes.otherData).toBeDefined();
       const otherData = JSON.parse(body.data.attributes.otherData);
       expect(otherData).toHaveLength(3);
       expect(otherData[0]).toEqual({ id: 1, text: 'Option 1', resourceId: null });
@@ -308,10 +307,12 @@ describe('usePost', () => {
 
       const { result } = renderHook(() => usePost());
 
-      // Should not throw
       await act(async () => {
         await result.current.addPost('board-123', 'text', 'DISCUSSION', null, false, null);
       });
+
+      // Non-BAD_WORD error should not propagate — hook remains usable
+      expect(typeof result.current.addPost).toBe('function');
     });
   });
 
@@ -436,7 +437,6 @@ describe('usePost', () => {
       const callArgs = mockRestAdapterAjax.mock.calls[0][0];
       const body = JSON.parse(callArgs.body);
 
-      expect(body.data.attributes.otherData).toBeDefined();
       const otherData = JSON.parse(body.data.attributes.otherData);
       expect(otherData).toHaveLength(2);
     });
@@ -568,6 +568,9 @@ describe('usePost', () => {
       await act(async () => {
         await result.current.addComment('post-123', 'comment');
       });
+
+      // Non-BAD_WORD error should not propagate — hook remains usable
+      expect(typeof result.current.addComment).toBe('function');
     });
 
     it('should handle different postIds', async () => {

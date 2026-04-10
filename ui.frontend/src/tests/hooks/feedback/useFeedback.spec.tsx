@@ -117,7 +117,8 @@ describe('useFeedback', () => {
   describe('Hook Initialization', () => {
     it('should initialize with widget parameter', () => {
       const { result } = renderHook(() => useFeedback(mockWidget as any));
-      expect(result.current).toBeDefined();
+      expect(result.current.feedbackTrainingId).toBe('');
+      expect(result.current.shouldLaunchFeedback).toBe(false);
     });
 
     it('should initialize with empty feedbackTrainingId', () => {
@@ -619,11 +620,22 @@ describe('useFeedback', () => {
   });
 
   describe('Constants', () => {
-    it('should use correct L1 feedback channel constant', () => {
-      // The constant is internal to the hook, but we can verify it's used correctly
-      // by checking the notification params
+    it('should use correct L1 feedback channel constant', async () => {
+      // Verify the L1 feedback channel is used correctly in notification calls
+      mockRestAdapterGet.mockResolvedValue({ data: [] });
+      mockJsonApiParse.mockReturnValue({ userNotificationList: [] });
+
       const { result } = renderHook(() => useFeedback());
-      expect(result.current).toBeDefined();
+
+      await act(async () => {
+        await result.current.getFilteredNotificationForFeedback({ userSelectedChannels: 'course::l1FeedbackPrompt' });
+      });
+
+      expect(mockRestAdapterGet).toHaveBeenCalledWith(
+        expect.objectContaining({
+          params: expect.objectContaining({ userSelectedChannels: 'course::l1FeedbackPrompt' }),
+        })
+      );
     });
 
     it('should use baseApiUrl from config', async () => {

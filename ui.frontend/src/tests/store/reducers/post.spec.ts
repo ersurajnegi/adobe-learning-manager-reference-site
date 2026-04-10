@@ -33,7 +33,6 @@ describe('post reducer', () => {
   // ==========================================
 
   it('should return initial state', () => {
-    expect(initialState).toBeDefined();
     expect(initialState.boardId).toBe('');
     expect(initialState.boardName).toBe('');
     expect(initialState.boardSkill).toBe('');

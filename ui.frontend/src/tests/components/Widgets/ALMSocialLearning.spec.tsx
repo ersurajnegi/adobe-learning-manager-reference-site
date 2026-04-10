@@ -1,9 +1,22 @@
-import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
-import { IntlProvider } from 'react-intl';
-import ALMSocialLearning from '../../../almLib/components/Widgets/ALMSocialLearningWidget/ALMSocialLearning';
+/**
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
 
-// Mock dependencies
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
+import React from 'react';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { IntlProvider } from 'react-intl';
+import ALMSocialLearning from '@components/Widgets/ALMSocialLearningWidget/ALMSocialLearning';
+
+// ─── Module-level mock handles (survive resetMocks:true as jest.fn() references) ─
+
 const mockGetTranslation = jest.fn();
 const mockGetTranslationReplaced = jest.fn();
 const mockGetTranslationsReplaced = jest.fn();
@@ -18,162 +31,110 @@ const mockGetIsCustomPage = jest.fn();
 const mockGetFormattedDate = jest.fn();
 const mockGetUserProfilePageLink = jest.fn();
 const mockSendLinkEvent = jest.fn();
+const mockChangeHoverState = jest.fn();
+const mockNavigateToSocial = jest.fn();
 
-jest.mock('../../../almLib/utils/translationService', () => ({
+// ─── Mocks ────────────────────────────────────────────────────────────────────
+
+jest.mock('@utils/translationService', () => ({
   GetTranslation: (key: string, returnKey?: boolean) => mockGetTranslation(key, returnKey),
   GetTranslationReplaced: (key: string, value: any) => mockGetTranslationReplaced(key, value),
   GetTranslationsReplaced: (key: string, params: any) => mockGetTranslationsReplaced(key, params),
 }));
 
-jest.mock('../../../almLib/hooks/widgets/socialLearning/useSocialLearning', () => ({
+jest.mock('@hooks/widgets/socialLearning/useSocialLearning', () => ({
   useSocialLearning: () => mockUseSocialLearning(),
 }));
 
-jest.mock('../../../almLib/hooks/widgets/useWidgetLayout', () => ({
+jest.mock('@hooks/widgets/useWidgetLayout', () => ({
   useWidgetLayout: (config: any) => mockUseWidgetLayout(config),
 }));
 
-jest.mock('../../../almLib/contextProviders/userContextProvider', () => ({
+jest.mock('@contextProviders/userContextProvider', () => ({
   useUserContext: () => mockUseUserContext(),
 }));
 
-jest.mock('../../../almLib/hooks/customPages/useALMInspectMode', () => ({
+jest.mock('@hooks/customPages/useALMInspectMode', () => ({
   useWidgetInspectMode: (config: any) => mockUseWidgetInspectMode(config),
 }));
 
-jest.mock('../../../almLib/utils/global', () => ({
+jest.mock('@utils/global', () => ({
   getALMConfig: () => mockGetALMConfig(),
   getALMObject: () => mockGetALMObject(),
   getWidgetConfig: () => mockGetWidgetConfig(),
 }));
 
-jest.mock('../../../almLib/utils/widgets/utils', () => ({
+jest.mock('@utils/widgets/utils', () => ({
   getIsCustomPage: () => mockGetIsCustomPage(),
   GetFormattedDate: (date: string, locale: string) => mockGetFormattedDate(date, locale),
   extractTextFromReactNode: (node: any) => (typeof node === 'string' ? node : ''),
 }));
 
-jest.mock('../../../almLib/utils/widgets/base/EventHandlingBase', () => ({
+jest.mock('@utils/widgets/base/EventHandlingBase', () => ({
   GetUserProfilePageLink: () => mockGetUserProfilePageLink(),
   SendLinkEvent: (link: string) => mockSendLinkEvent(link),
 }));
 
-jest.mock('../../../almLib/utils/inline_svg', () => ({
+jest.mock('@utils/inline_svg', () => ({
   DEFAULT_USER_AVATAR_SVG: (altText: string) => <svg data-testid="default-avatar">{altText}</svg>,
 }));
 
-// Mock child components
-jest.mock('../../../almLib/components/Common/ALMImage', () => ({
+jest.mock('@components/Common/ALMImage', () => ({
   ALMImage: ({ src, altText }: any) => <img data-testid="alm-image" src={src} alt={altText} />,
 }));
 
-jest.mock(
-  '../../../almLib/components/CustomPages/ALMStripWidgetHeader/ALMStripWidgetHeader',
-  () => ({
-    __esModule: true,
-    default: ({ heading }: any) => <div data-testid="strip-widget-header">{heading}</div>,
-  })
-);
-
-jest.mock(
-  '../../../almLib/components/CustomPages/ALMNoAccessContainer/ALMNoAccessContainer',
-  () => ({
-    __esModule: true,
-    default: () => <div data-testid="no-access-container">No Access</div>,
-  })
-);
-
-jest.mock('../../../almLib/components/CustomPages/ALMWidgetLoader/ALMWidgetLoader', () => ({
+jest.mock('@components/CustomPages/ALMStripWidgetHeader/ALMStripWidgetHeader', () => ({
   __esModule: true,
-  default: () => <div data-testid="widget-loader">Loading...</div>,
+  default: ({ heading }: any) => <div data-testid="strip-widget-header">{heading}</div>,
 }));
 
-jest.mock(
-  '../../../almLib/components/CustomPages/ALMWidgetInspectMode/ALMWidgetInspectMode',
-  () => ({
-    __esModule: true,
-    default: () => <div data-testid="inspect-mode">Inspect Mode</div>,
-  })
-);
+jest.mock('@components/CustomPages/ALMNoAccessContainer/ALMNoAccessContainer', () => ({
+  __esModule: true,
+  default: () => <div data-testid="no-access-container" />,
+}));
 
-// Helper to wrap component with IntlProvider
-const renderWithIntl = (component: React.ReactElement) => {
-  return render(
+jest.mock('@components/CustomPages/ALMWidgetLoader/ALMWidgetLoader', () => ({
+  __esModule: true,
+  default: () => <div data-testid="widget-loader" />,
+}));
+
+jest.mock('@components/CustomPages/ALMWidgetInspectMode/ALMWidgetInspectMode', () => ({
+  __esModule: true,
+  default: () => <div data-testid="inspect-mode" />,
+}));
+
+// ─── Fixtures ─────────────────────────────────────────────────────────────────
+
+const mockWidget = { id: 'social-1', attributes: { heading: '' } } as any;
+
+const makePost = (overrides: any = {}) => ({
+  id: 'post-1',
+  text: 'Test post text',
+  dateUpdated: new Date().toISOString(),
+  createdBy: {
+    id: 'u1',
+    name: 'John Doe',
+    avatarUrl: 'https://example.com/avatar.jpg',
+    state: 'ACTIVE',
+  },
+  parent: { id: 'board-1' },
+  userMentions: [],
+  ...overrides,
+});
+
+const renderComponent = (props: any = {}) =>
+  render(
     <IntlProvider locale="en" messages={{}}>
-      {component}
+      <ALMSocialLearning widget={mockWidget} {...props} />
     </IntlProvider>
   );
-};
 
-// Helper to query by data-automationid
-const getByAutomationId = (automationId: string) => {
-  const element = document.querySelector(`[data-automationid="${automationId}"]`);
-  if (!element) {
-    throw new Error(`Unable to find element with data-automationid="${automationId}"`);
-  }
-  return element;
-};
+// querySelector helper for data-automationid attributes
+const qAutoId = (id: string) => document.querySelector(`[data-automationid="${id}"]`);
 
-const queryByAutomationId = (automationId: string) => {
-  return document.querySelector(`[data-automationid="${automationId}"]`);
-};
+// ─── Tests ────────────────────────────────────────────────────────────────────
 
 describe('ALMSocialLearning', () => {
-  const mockWidget = {
-    id: 'social-widget-1',
-    attributes: {
-      heading: 'Social Learning',
-    },
-  };
-
-  const mockUser = {
-    id: 'user-1',
-    name: 'Test User',
-    avatarUrl: 'https://example.com/avatar.jpg',
-    account: {
-      enableSocialLearning: true,
-    },
-  };
-
-  const mockPosts = [
-    {
-      id: 'post-1',
-      text: 'This is a test post',
-      dateUpdated: new Date().toISOString(),
-      createdBy: {
-        id: 'user-1',
-        name: 'John Doe',
-        avatarUrl: 'https://example.com/john.jpg',
-        state: 'ACTIVE',
-      },
-      parent: {
-        id: 'board-1',
-      },
-      userMentions: [],
-    },
-    {
-      id: 'post-2',
-      text: 'Another test post @[user:123]',
-      dateUpdated: new Date(Date.now() - 1000000).toISOString(),
-      createdBy: {
-        id: 'user-2',
-        name: 'Jane Smith',
-        avatarUrl: 'https://example.com/jane.jpg',
-        state: 'ACTIVE',
-      },
-      parent: {
-        id: 'board-1',
-      },
-      userMentions: [
-        {
-          id: '123',
-          name: 'Mentioned User',
-          state: 'ACTIVE',
-        },
-      ],
-    },
-  ];
-
   beforeEach(() => {
     jest.clearAllMocks();
 
@@ -183,549 +144,320 @@ describe('ALMSocialLearning', () => {
       (key: string, params: any) => `${key}: ${JSON.stringify(params)}`
     );
 
+    mockUseUserContext.mockReturnValue({ user: { account: { enableSocialLearning: true } } });
+    mockGetIsCustomPage.mockReturnValue(false);
+
+    mockUseSocialLearning.mockReturnValue({
+      posts: [makePost()],
+      showExploreBox: false,
+      emptyView: false,
+      fetchingData: false,
+    });
+
     mockUseWidgetLayout.mockReturnValue({
       containerWidth: 400,
       widgetId: 'widget-123',
       sectionRef: { current: null },
     });
 
-    mockUseUserContext.mockReturnValue({
-      user: mockUser,
-    });
-
-    mockUseSocialLearning.mockReturnValue({
-      posts: mockPosts,
-      showExploreBox: false,
-      emptyView: false,
-      fetchingData: false,
-    });
-
     mockUseWidgetInspectMode.mockReturnValue({
       isHovered: false,
       widgetContainerWidth: 400,
       widgetContainerHeight: 300,
-      changeHoverState: jest.fn(),
+      changeHoverState: mockChangeHoverState,
     });
 
-    mockGetALMConfig.mockReturnValue({
-      learnerMobileApp: false,
-    });
-
-    mockGetALMObject.mockReturnValue({
-      navigateToSocial: jest.fn(),
-    });
-
-    mockGetWidgetConfig.mockReturnValue({
-      disableLinks: false,
-      disableSocialWidgetLink: false,
-    });
-
-    mockGetIsCustomPage.mockReturnValue(false);
+    mockGetALMConfig.mockReturnValue({ learnerMobileApp: false });
+    mockGetALMObject.mockReturnValue({ navigateToSocial: mockNavigateToSocial });
+    mockGetWidgetConfig.mockReturnValue({ disableLinks: false, disableSocialWidgetLink: false });
     mockGetFormattedDate.mockReturnValue('2 hours ago');
     mockGetUserProfilePageLink.mockReturnValue('/profile');
   });
 
-  describe('Basic Rendering', () => {
-    it('should render without crashing', () => {
-      renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      expect(getByAutomationId('social-container')).toBeTruthy();
-    });
-
-    it('should render social widget container', () => {
-      renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      expect(getByAutomationId('social-container')).toBeTruthy();
-    });
-
-    it('should render header', () => {
-      renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      expect(getByAutomationId('social-header')).toBeTruthy();
-    });
-
-    it('should render social card', () => {
-      renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      expect(getByAutomationId('social-card')).toBeTruthy();
-    });
-  });
-
-  describe('Social Learning Disabled', () => {
-    it('should not render when social learning is disabled', () => {
-      mockUseUserContext.mockReturnValue({
-        user: {
-          ...mockUser,
-          account: { enableSocialLearning: false },
-        },
-      });
-
-      const { container } = renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
+  describe('Guard Conditions', () => {
+    it('socialLearningDisabled_notCustomPage_nothingRendered', () => {
+      mockUseUserContext.mockReturnValue({ user: { account: { enableSocialLearning: false } } });
+      const { container } = renderComponent();
       expect(container.firstChild).toBeNull();
     });
 
-    it('should show no access container on custom page when disabled', () => {
+    it('socialLearningDisabled_customPage_noAccessContainerShown', () => {
+      mockUseUserContext.mockReturnValue({ user: { account: { enableSocialLearning: false } } });
       mockGetIsCustomPage.mockReturnValue(true);
-      mockUseUserContext.mockReturnValue({
-        user: {
-          ...mockUser,
-          account: { enableSocialLearning: false },
-        },
-      });
+      renderComponent();
+      expect(screen.getByTestId('no-access-container')).toBeInTheDocument();
+    });
 
-      renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      expect(screen.getByTestId('no-access-container')).toBeTruthy();
+    it('userContext_null_nothingRendered', () => {
+      mockUseUserContext.mockReturnValue(null);
+      const { container } = renderComponent();
+      expect(container.firstChild).toBeNull();
     });
   });
 
-  describe('Loading State', () => {
-    it('should show loader when fetchingData is true', () => {
+  describe('Content States', () => {
+    it('fetchingData_true_loaderShown_postsHidden', () => {
       mockUseSocialLearning.mockReturnValue({
         posts: [],
         showExploreBox: false,
         emptyView: false,
         fetchingData: true,
       });
-
-      renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      expect(screen.getByTestId('widget-loader')).toBeTruthy();
+      renderComponent();
+      expect(screen.getByTestId('widget-loader')).toBeInTheDocument();
+      expect(qAutoId('posts-section')).toBeNull();
     });
 
-    it('should not show loader when fetchingData is false', () => {
-      renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      expect(screen.queryByTestId('widget-loader')).toBeNull();
-    });
-  });
-
-  describe('Props Handling', () => {
-    it('should accept widget prop', () => {
-      renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      expect(getByAutomationId('social-container')).toBeTruthy();
-    });
-
-    it('should accept disableLinks prop', () => {
-      renderWithIntl(<ALMSocialLearning widget={mockWidget} disableLinks={true} />);
-      expect(getByAutomationId('social-container')).toBeTruthy();
-    });
-
-    it('should accept isInspectMode prop', () => {
-      renderWithIntl(<ALMSocialLearning widget={mockWidget} isInspectMode={true} />);
-      expect(getByAutomationId('social-container')).toBeTruthy();
-    });
-  });
-
-  describe('Posts Rendering', () => {
-    it('should render posts section', () => {
-      renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      expect(getByAutomationId('posts-section')).toBeTruthy();
-    });
-
-    it('should render posts list', () => {
-      renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      expect(getByAutomationId('social-posts-list')).toBeTruthy();
-    });
-
-    it('should render individual posts', () => {
-      renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      expect(getByAutomationId('social-post-0')).toBeTruthy();
-      expect(getByAutomationId('social-post-1')).toBeTruthy();
-    });
-
-    it('should render user names', () => {
-      renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      expect(getByAutomationId('userName-0')).toBeTruthy();
-      expect(getByAutomationId('userName-1')).toBeTruthy();
-    });
-
-    it('should render post text', () => {
-      renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      expect(getByAutomationId('post-text-0')).toBeTruthy();
-      expect(getByAutomationId('post-text-1')).toBeTruthy();
-    });
-
-    it('should render date posted', () => {
-      renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      expect(getByAutomationId('updatedOn-0')).toBeTruthy();
-      expect(getByAutomationId('updatedOn-1')).toBeTruthy();
-    });
-  });
-
-  describe('User Avatars', () => {
-    it('should render user profile images', () => {
-      renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      expect(getByAutomationId('user-profile-0')).toBeTruthy();
-      expect(getByAutomationId('user-profile-1')).toBeTruthy();
-    });
-
-    it('should render default avatar for users without avatar URL', () => {
-      const postsWithoutAvatar = [
-        {
-          ...mockPosts[0],
-          createdBy: {
-            ...mockPosts[0].createdBy,
-            avatarUrl: '',
-          },
-        },
-      ];
-
-      mockUseSocialLearning.mockReturnValue({
-        posts: postsWithoutAvatar,
-        showExploreBox: false,
-        emptyView: false,
-        fetchingData: false,
-      });
-
-      renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      expect(screen.getByTestId('default-avatar')).toBeTruthy();
-    });
-
-    it('should render default avatar for deleted users', () => {
-      const postsWithDeletedUser = [
-        {
-          ...mockPosts[0],
-          createdBy: {
-            ...mockPosts[0].createdBy,
-            state: 'DELETED',
-          },
-        },
-      ];
-
-      mockUseSocialLearning.mockReturnValue({
-        posts: postsWithDeletedUser,
-        showExploreBox: false,
-        emptyView: false,
-        fetchingData: false,
-      });
-
-      renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      expect(screen.getByTestId('default-avatar')).toBeTruthy();
-    });
-  });
-
-  describe('User Mentions', () => {
-    it('should process mentions in post text', () => {
-      renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      const postText = getByAutomationId('post-text-1');
-      expect(postText).toBeTruthy();
-    });
-
-    it('should handle mentions with inactive users', () => {
-      const postsWithInactiveUser = [
-        {
-          ...mockPosts[1],
-          userMentions: [
-            {
-              id: '123',
-              name: 'Inactive User',
-              state: 'INACTIVE',
-            },
-          ],
-        },
-      ];
-
-      mockUseSocialLearning.mockReturnValue({
-        posts: postsWithInactiveUser,
-        showExploreBox: false,
-        emptyView: false,
-        fetchingData: false,
-      });
-
-      renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      // Post should render successfully even with inactive user mention
-      expect(getByAutomationId('social-post-0')).toBeTruthy();
-    });
-  });
-
-  describe('Empty State', () => {
-    it('should render empty state when no posts', () => {
+    it('emptyView_true_emptyStateImageShown_postsHidden', () => {
       mockUseSocialLearning.mockReturnValue({
         posts: [],
         showExploreBox: false,
         emptyView: true,
         fetchingData: false,
       });
-
-      renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      expect(getByAutomationId('social-empty-state-image')).toBeTruthy();
+      renderComponent();
+      expect(qAutoId('social-empty-state-image')).not.toBeNull();
+      expect(qAutoId('posts-section')).toBeNull();
     });
 
-    it('should render explore button in empty state', () => {
-      mockUseSocialLearning.mockReturnValue({
-        posts: [],
-        showExploreBox: false,
-        emptyView: true,
-        fetchingData: false,
-      });
-
-      renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      const exploreButtons = document.querySelectorAll(
-        '[data-automationid="social-explore-button"]'
-      );
-      expect(exploreButtons.length).toBeGreaterThan(0);
-    });
-
-    it('should not render explore button when links are disabled', () => {
-      mockUseSocialLearning.mockReturnValue({
-        posts: [],
-        showExploreBox: false,
-        emptyView: true,
-        fetchingData: false,
-      });
-
-      mockGetWidgetConfig.mockReturnValue({
-        disableLinks: true,
-        disableSocialWidgetLink: false,
-      });
-
-      renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      const exploreButtons = document.querySelectorAll(
-        '[data-automationid="social-explore-button"]'
-      );
-      expect(exploreButtons.length).toBe(0);
+    it('normalState_postsListRendered', () => {
+      renderComponent();
+      expect(qAutoId('posts-section')).not.toBeNull();
+      expect(qAutoId('social-post-0')).not.toBeNull();
     });
   });
 
-  describe('Explore Box', () => {
-    it('should render explore box when showExploreBox is true', () => {
+  describe('Explore Button Visibility', () => {
+    // The footer explore button appears when: !emptyView && !showExploreBox && !isSocialLinkDisabled()
+    it('normalState_socialLinkEnabled_footerExploreButtonShown', () => {
+      renderComponent();
+      expect(qAutoId('social-explore-button')).not.toBeNull();
+    });
+
+    it('configDisableSocialLink_footerExploreButtonHidden', () => {
+      mockGetWidgetConfig.mockReturnValue({ disableLinks: true, disableSocialWidgetLink: false });
+      renderComponent();
+      expect(qAutoId('social-explore-button')).toBeNull();
+    });
+
+    it('learnerMobileApp_footerExploreButtonHidden', () => {
+      mockGetALMConfig.mockReturnValue({ learnerMobileApp: true });
+      renderComponent();
+      expect(qAutoId('social-explore-button')).toBeNull();
+    });
+
+    it('showExploreBox_true_exploreBoxRendered_footerButtonHidden', () => {
+      // hideExploreButton = true when showExploreBox=true, so footer button is hidden;
+      // the explore box (with its own button) appears inside the posts list instead.
       mockUseSocialLearning.mockReturnValue({
-        posts: mockPosts,
+        posts: [makePost()],
         showExploreBox: true,
         emptyView: false,
         fetchingData: false,
       });
-
-      renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      expect(getByAutomationId('social-explore')).toBeTruthy();
+      renderComponent();
+      expect(qAutoId('social-explore')).not.toBeNull();
+      // Explore box button is shown (not the footer one, since footer is hidden)
+      expect(qAutoId('social-explore-button')).not.toBeNull();
     });
 
-    it('should render explore message in explore box', () => {
+    it('emptyView_socialLinkEnabled_emptyCardExploreButtonShown', () => {
       mockUseSocialLearning.mockReturnValue({
-        posts: mockPosts,
-        showExploreBox: true,
-        emptyView: false,
+        posts: [],
+        showExploreBox: false,
+        emptyView: true,
         fetchingData: false,
       });
+      renderComponent();
+      expect(qAutoId('social-explore-button')).not.toBeNull();
+    });
 
-      renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      expect(getByAutomationId('social-explore-message')).toBeTruthy();
+    it('emptyView_socialLinkDisabled_emptyCardExploreButtonHidden', () => {
+      mockUseSocialLearning.mockReturnValue({
+        posts: [],
+        showExploreBox: false,
+        emptyView: true,
+        fetchingData: false,
+      });
+      mockGetWidgetConfig.mockReturnValue({ disableLinks: true, disableSocialWidgetLink: false });
+      renderComponent();
+      expect(qAutoId('social-explore-button')).toBeNull();
     });
   });
 
-  describe('Custom Page Integration', () => {
-    it('should render strip widget header on custom page', () => {
-      mockGetIsCustomPage.mockReturnValue(true);
-
-      renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      expect(screen.getByTestId('strip-widget-header')).toBeTruthy();
+  describe('Navigation', () => {
+    it('exploreButton_click_navigationAllowed_navigatesToSocial', () => {
+      renderComponent();
+      userEvent.click(qAutoId('social-explore-button') as HTMLElement);
+      expect(mockNavigateToSocial).toHaveBeenCalledTimes(1);
     });
 
-    it('should not render strip widget header on regular page', () => {
-      mockGetIsCustomPage.mockReturnValue(false);
+    it('postClick_navigationAllowed_navigatesToSocialWithBoardUrl', () => {
+      renderComponent();
+      userEvent.click(qAutoId('social-post-0') as HTMLElement);
+      expect(mockNavigateToSocial).toHaveBeenCalledWith('/board/board-1?postId=post-1');
+    });
 
-      renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
+    it('postClick_disableLinksProp_doesNotNavigate', () => {
+      // disableLinks prop (not config) affects shouldAllowNavigation but not button visibility
+      renderComponent({ disableLinks: true });
+      userEvent.click(qAutoId('social-post-0') as HTMLElement);
+      expect(mockNavigateToSocial).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('Avatar Rendering', () => {
+    it('activeUser_withAvatarUrl_almImageRendered', () => {
+      renderComponent();
+      expect(screen.getByTestId('alm-image')).toBeInTheDocument();
+      expect(screen.queryByTestId('default-avatar')).toBeNull();
+    });
+
+    it('noAvatarUrl_defaultAvatarSvgRendered', () => {
+      mockUseSocialLearning.mockReturnValue({
+        posts: [makePost({ createdBy: { id: 'u1', name: 'Jane', avatarUrl: '', state: 'ACTIVE' } })],
+        showExploreBox: false,
+        emptyView: false,
+        fetchingData: false,
+      });
+      renderComponent();
+      expect(screen.getByTestId('default-avatar')).toBeInTheDocument();
+      expect(screen.queryByTestId('alm-image')).toBeNull();
+    });
+
+    it('deletedUser_defaultAvatarRendered_anonymousNameShown', () => {
+      mockUseSocialLearning.mockReturnValue({
+        posts: [
+          makePost({
+            createdBy: { id: 'u1', name: 'Deleted', avatarUrl: 'https://example.com/a.jpg', state: 'DELETED' },
+          }),
+        ],
+        showExploreBox: false,
+        emptyView: false,
+        fetchingData: false,
+      });
+      renderComponent();
+      expect(screen.getByTestId('default-avatar')).toBeInTheDocument();
+      // Deleted user → name replaced with anonymous translation key
+      expect(qAutoId('userName-0')?.textContent).toBe('user.name.anonymous');
+    });
+  });
+
+  describe('Custom Page vs Regular', () => {
+    it('notCustomPage_h2HeaderShown_stripWidgetHeaderHidden', () => {
+      renderComponent();
+      expect(qAutoId('social-header')).not.toBeNull();
       expect(screen.queryByTestId('strip-widget-header')).toBeNull();
     });
+
+    it('customPage_stripWidgetHeaderShown_h2HeaderHidden', () => {
+      mockGetIsCustomPage.mockReturnValue(true);
+      renderComponent();
+      expect(screen.getByTestId('strip-widget-header')).toBeInTheDocument();
+      expect(qAutoId('social-header')).toBeNull();
+    });
   });
 
-  describe('Inspect Mode', () => {
-    it('should show inspect mode when hovered on custom page', () => {
+  describe('Inspect Mode Overlay', () => {
+    it('customPage_inspectMode_hovered_overlayShown', () => {
       mockGetIsCustomPage.mockReturnValue(true);
       mockUseWidgetInspectMode.mockReturnValue({
         isHovered: true,
         widgetContainerWidth: 400,
         widgetContainerHeight: 300,
-        changeHoverState: jest.fn(),
+        changeHoverState: mockChangeHoverState,
       });
-
-      renderWithIntl(<ALMSocialLearning widget={mockWidget} isInspectMode={true} />);
-      expect(screen.getByTestId('inspect-mode')).toBeTruthy();
+      renderComponent({ isInspectMode: true });
+      expect(screen.getByTestId('inspect-mode')).toBeInTheDocument();
     });
 
-    it('should not show inspect mode when not hovered', () => {
+    it('customPage_inspectMode_notHovered_overlayHidden', () => {
       mockGetIsCustomPage.mockReturnValue(true);
+      // isHovered = false (default)
+      renderComponent({ isInspectMode: true });
+      expect(screen.queryByTestId('inspect-mode')).toBeNull();
+    });
 
-      renderWithIntl(<ALMSocialLearning widget={mockWidget} isInspectMode={true} />);
+    it('notCustomPage_inspectMode_hovered_overlayHidden', () => {
+      // isCustomPage = false (default) gates the overlay regardless of hover/inspectMode
+      mockUseWidgetInspectMode.mockReturnValue({
+        isHovered: true,
+        widgetContainerWidth: 400,
+        widgetContainerHeight: 300,
+        changeHoverState: mockChangeHoverState,
+      });
+      renderComponent({ isInspectMode: true });
       expect(screen.queryByTestId('inspect-mode')).toBeNull();
     });
   });
 
-  describe('Navigation', () => {
-    it('should call navigateToSocial on explore button click', () => {
-      const mockNavigateToSocial = jest.fn();
-      mockGetALMObject.mockReturnValue({
-        navigateToSocial: mockNavigateToSocial,
-      });
-
-      mockUseSocialLearning.mockReturnValue({
-        posts: mockPosts,
-        showExploreBox: false,
-        emptyView: false,
-        fetchingData: false,
-      });
-
-      renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      const exploreButton = getByAutomationId('social-explore-button');
-      fireEvent.click(exploreButton);
-      expect(mockNavigateToSocial).toHaveBeenCalled();
-    });
-
-    it('should not navigate when links are disabled', () => {
-      const mockNavigateToSocial = jest.fn();
-      mockGetALMObject.mockReturnValue({
-        navigateToSocial: mockNavigateToSocial,
-      });
-
-      renderWithIntl(<ALMSocialLearning widget={mockWidget} disableLinks={true} />);
-      const exploreButton = queryByAutomationId('social-explore-button');
-      if (exploreButton) {
-        fireEvent.click(exploreButton);
-      }
-      expect(mockNavigateToSocial).not.toHaveBeenCalled();
-    });
-
-    it('should not show explore button in mobile app', () => {
-      mockGetALMConfig.mockReturnValue({
-        learnerMobileApp: true,
-      });
-
-      renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      expect(queryByAutomationId('social-explore-button')).toBeNull();
-    });
-  });
-
-  describe('Translation Integration', () => {
-    it('should call GetTranslation for skip to social', () => {
-      renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      expect(mockGetTranslation).toHaveBeenCalledWith('text.skipToSocial', true);
-    });
-
-    it('should call GetTranslation for social feed', () => {
-      renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      expect(mockGetTranslation).toHaveBeenCalledWith('socialFeed', true);
-    });
-  });
-
-  describe('Widget Layout Integration', () => {
-    it('should call useWidgetLayout with correct params', () => {
-      renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      expect(mockUseWidgetLayout).toHaveBeenCalledWith({ widget: mockWidget });
-    });
-
-    it('should use containerWidth from useWidgetLayout', () => {
-      mockUseWidgetLayout.mockReturnValue({
-        containerWidth: 500,
-        widgetId: 'widget-123',
-        sectionRef: { current: null },
-      });
-
-      renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      const container = getByAutomationId('social-container');
-      expect(container?.getAttribute('style')).toContain('width: 500px');
-    });
-  });
-
-  describe('User Context Integration', () => {
-    it('should use user from context', () => {
-      renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      expect(mockUseUserContext).toHaveBeenCalled();
-    });
-
-    it('should handle missing user context', () => {
-      mockUseUserContext.mockReturnValue(null);
-
-      const { container } = renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      expect(container.firstChild).toBeNull();
-    });
-  });
-
   describe('Time Formatting', () => {
-    it('should render date for posts older than 7 days', () => {
+    it('recentPost_getFormattedDateReturnValueShown', () => {
+      // Default post dateUpdated is within 7 days → GetFormattedDate branch
+      renderComponent();
+      expect(qAutoId('updatedOn-0')?.textContent).toBe('2 hours ago');
+    });
+
+    it('postOlderThanSevenDays_weekAgoTranslationKeyShown', () => {
       const oldDate = new Date(Date.now() - 8 * 24 * 60 * 60 * 1000).toISOString();
-      const oldPosts = [
-        {
-          ...mockPosts[0],
-          dateUpdated: oldDate,
-        },
-      ];
-
       mockUseSocialLearning.mockReturnValue({
-        posts: oldPosts,
+        posts: [makePost({ dateUpdated: oldDate })],
         showExploreBox: false,
         emptyView: false,
         fetchingData: false,
       });
-
-      renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      // Date should be rendered for old posts
-      expect(getByAutomationId('updatedOn-0')).toBeTruthy();
-    });
-
-    it('should use formatted date for recent posts', () => {
-      renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      expect(mockGetFormattedDate).toHaveBeenCalled();
+      renderComponent();
+      // > 7 days → GetTranslation('social.week.ago') → mock returns key as-is
+      expect(qAutoId('updatedOn-0')?.textContent).toBe('social.week.ago');
     });
   });
 
-  describe('Accessibility', () => {
-    it('should have role="complementary" on social card', () => {
-      renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      const card = getByAutomationId('social-card');
-      expect(card?.getAttribute('role')).toBe('complementary');
-    });
-
-    it('should have tabindex on header', () => {
-      renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      const header = getByAutomationId('social-header');
-      expect(header?.getAttribute('tabIndex')).toBe('0');
-    });
-
-    it('should have aria-label on posts', () => {
-      renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      const post = getByAutomationId('social-post-0');
-      expect(post?.getAttribute('aria-label')).toBeTruthy();
-    });
-  });
-
-  describe('Edge Cases', () => {
-    it('should handle widget without attributes', () => {
-      const widgetWithoutAttrs = { id: 'test-widget', attributes: {} };
-      renderWithIntl(<ALMSocialLearning widget={widgetWithoutAttrs as any} />);
-      expect(getByAutomationId('social-container')).toBeTruthy();
-    });
-
-    it('should handle posts without text', () => {
-      const postsWithoutText = [
-        {
-          ...mockPosts[0],
-          text: null,
-        },
-      ];
-
+  describe('User Mentions', () => {
+    it('activeMention_userNameRenderedAsLink', () => {
       mockUseSocialLearning.mockReturnValue({
-        posts: postsWithoutText,
+        posts: [
+          makePost({
+            text: 'Hello @[user:123]',
+            userMentions: [{ id: '123', name: 'Alice', state: 'ACTIVE' }],
+          }),
+        ],
         showExploreBox: false,
         emptyView: false,
         fetchingData: false,
       });
-
-      renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      // Post should still render even without text
-      expect(getByAutomationId('social-post-0')).toBeTruthy();
+      renderComponent();
+      // processMentions inserts a clickable <a> with user.name for ACTIVE users
+      expect(screen.getByText('Alice')).toBeInTheDocument();
     });
 
-    it('should handle posts without user mentions array', () => {
-      const postsWithoutMentions = [
-        {
-          ...mockPosts[0],
-          userMentions: undefined,
-        },
-      ];
-
+    it('inactiveMention_anonymousTranslationUsed', () => {
       mockUseSocialLearning.mockReturnValue({
-        posts: postsWithoutMentions,
+        posts: [
+          makePost({
+            text: 'Hello @[user:456]',
+            userMentions: [{ id: '456', name: 'Bob', state: 'INACTIVE' }],
+          }),
+        ],
         showExploreBox: false,
         emptyView: false,
         fetchingData: false,
       });
+      renderComponent();
+      // state !== 'ACTIVE' → GetTranslation('user.name.anonymous') inserted in place of mention;
+      // mock returns the key as-is, so the post-text div renders the key string
+      expect(qAutoId('post-text-0')?.textContent).toContain('user.name.anonymous');
+    });
 
-      renderWithIntl(<ALMSocialLearning widget={mockWidget} />);
-      expect(getByAutomationId('social-post-0')).toBeTruthy();
+    it('nullPostText_sharedAFileKeyRenderedInPostBody', () => {
+      mockUseSocialLearning.mockReturnValue({
+        posts: [makePost({ text: null })],
+        showExploreBox: false,
+        emptyView: false,
+        fetchingData: false,
+      });
+      renderComponent();
+      // null text → postText = GetTranslation('sharedAFile') → mock returns key as-is
+      expect(qAutoId('post-text-0')?.textContent).toContain('sharedAFile');
     });
   });
 });

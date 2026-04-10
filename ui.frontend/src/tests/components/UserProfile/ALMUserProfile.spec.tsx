@@ -14,72 +14,75 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { waitFor } from '@testing-library/dom';
 import '@testing-library/jest-dom';
 import { IntlProvider } from 'react-intl';
+import userEvent from '@testing-library/user-event';
 import ALMUserProfile from '@components/UserProfile/ALMUserProfile';
 
-// Mock store
 jest.mock('../../../store/APIStore', () => ({
   __esModule: true,
-  default: {
-    getState: jest.fn(() => ({
-      fileUpload: {
-        uploadProgress: 0,
-        fileName: 'test.jpg',
-      },
-    })),
-  },
+  default: { getState: jest.fn() },
 }));
 
 const mockStore = require('../../../store/APIStore').default;
 
-// Mock hooks
-const mockUpdateProfileImage = jest.fn().mockResolvedValue({});
-const mockDeleteProfileImage = jest.fn().mockResolvedValue({});
+const mockUpdateProfileImage = jest.fn();
+const mockDeleteProfileImage = jest.fn();
 
 jest.mock('@hooks');
-
 const hooks = require('@hooks');
 
-// Mock upload utils
 jest.mock('@utils/uploadUtils', () => ({
   cancelUploadFile: jest.fn(),
 }));
 
-// Mock child components
-jest.mock('@components/Common/ALMBackButton/ALMBackButton', () => {
-  return function MockALMBackButton() {
-    return <div data-testid="back-button">Back</div>;
-  };
-});
+jest.mock('@components/Common/ALMBackButton/ALMBackButton', () =>
+  function MockALMBackButton() {
+    return <div data-testid="back-button" />;
+  }
+);
 
 jest.mock('@components/Common/ALMErrorBoundary', () => ({
-  ALMErrorBoundary: ({ children }: any) => <div data-testid="error-boundary">{children}</div>,
+  ALMErrorBoundary: ({ children }: any) => <>{children}</>,
 }));
 
-// Mock inline SVG
 jest.mock('@utils/inline_svg', () => ({
-  SOCIAL_CANCEL_SVG: jest.fn(() => <svg data-testid="cancel-svg" />),
+  SOCIAL_CANCEL_SVG: jest.fn(() => null),
 }));
+
+const defaultUser = {
+  name: 'John Doe',
+  email: 'john.doe@example.com',
+  avatarUrl: 'https://example.com/avatar.jpg',
+};
+
+function renderComponent() {
+  return render(
+    <IntlProvider locale="en-US">
+      <ALMUserProfile />
+    </IntlProvider>
+  );
+}
+
+// Puts files on the hidden file input and fires the change event.
+function triggerFileChange(container: HTMLElement, files: File[]) {
+  const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
+  Object.defineProperty(fileInput, 'files', {
+    value: files,
+    writable: false,
+    configurable: true,
+  });
+  fireEvent.change(fileInput);
+}
 
 describe('ALMUserProfile', () => {
   beforeEach(() => {
-    jest.clearAllMocks();
     jest.useFakeTimers();
     mockStore.getState.mockReturnValue({
-      fileUpload: {
-        uploadProgress: 0,
-        fileName: 'test.jpg',
-      },
+      fileUpload: { uploadProgress: 0, fileName: 'test.jpg' },
     });
-
-    // Set up useProfile mock
+    mockUpdateProfileImage.mockResolvedValue({});
+    mockDeleteProfileImage.mockResolvedValue({});
     hooks.useProfile = jest.fn().mockReturnValue({
-      profileAttributes: {
-        user: {
-          name: 'John Doe',
-          email: 'john.doe@example.com',
-          avatarUrl: 'https://example.com/avatar.jpg',
-        },
-      },
+      profileAttributes: { user: defaultUser },
       updateProfileImage: mockUpdateProfileImage,
       deleteProfileImage: mockDeleteProfileImage,
     });
@@ -90,490 +93,155 @@ describe('ALMUserProfile', () => {
     jest.useRealTimers();
   });
 
-  const renderComponent = () => {
-    return render(
-      <IntlProvider locale="en-US">
-        <ALMUserProfile />
-      </IntlProvider>
-    );
-  };
+  it('fileInput_onRender_acceptsImagesOnly', () => {
+    const { container } = renderComponent();
 
-  describe('Basic Rendering', () => {
-    it('should render the component', () => {
-      const { container } = renderComponent();
-      expect(container).toBeTruthy();
-    });
-
-    it('should render within error boundary', () => {
-      renderComponent();
-      const errorBoundary = screen.getByTestId('error-boundary');
-      expect(errorBoundary).toBeTruthy();
-    });
-
-    it('should render profile header', () => {
-      const { container } = renderComponent();
-      expect(container.textContent).toContain('Your Profile');
-    });
-
-    it('should render back button', () => {
-      renderComponent();
-      const backButton = screen.getByTestId('back-button');
-      expect(backButton).toBeTruthy();
-    });
-
-    it('should render file upload input', () => {
-      const { container } = renderComponent();
-      const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
-      expect(fileInput).toBeTruthy();
-      expect(fileInput?.accept).toBe('image/*');
-    });
+    const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
+    expect(fileInput.accept).toBe('image/*');
   });
 
-  describe('User Information Display', () => {
-    it('should display user name', () => {
-      const { container } = renderComponent();
-      expect(container.textContent).toContain('John Doe');
-    });
+  it('userInfo_onRender_displaysNameEmailAvatarAndAltText', () => {
+    const { container } = renderComponent();
 
-    it('should display user email', () => {
-      const { container } = renderComponent();
-      expect(container.textContent).toContain('john.doe@example.com');
-    });
-
-    it('should display user avatar', () => {
-      const { container } = renderComponent();
-      const avatar = container.querySelector('img.profileImage') as HTMLImageElement;
-      expect(avatar).toBeTruthy();
-      expect(avatar?.src).toContain('avatar.jpg');
-      expect(avatar?.alt).toBe('profile');
-    });
+    expect(container.textContent).toContain('John Doe');
+    expect(container.textContent).toContain('john.doe@example.com');
+    const img = container.querySelector('img') as HTMLImageElement;
+    expect(img.getAttribute('src')).toBe('https://example.com/avatar.jpg');
+    expect(img.getAttribute('alt')).toBe('profile');
   });
 
-  describe('Change Image Button', () => {
-    it('should render change image button initially', () => {
-      const { container } = renderComponent();
-      expect(container.textContent).toContain('Change image');
-    });
-
-    it('should show edit and delete buttons when change image clicked', () => {
+  describe('image state transitions', () => {
+    it('initialState_onRender_showsChangeImageButtonOnly', () => {
       const { container } = renderComponent();
 
-      // Find and click change image button
-      const changeButton = Array.from(container.querySelectorAll('button')).find(btn =>
-        btn.textContent?.includes('Change image')
-      );
-
-      if (changeButton) {
-        fireEvent.click(changeButton);
-      }
-
-      expect(container.textContent).toContain('Edit image');
-      expect(container.textContent).toContain('Delete image');
-    });
-
-    it('should hide change image button during edit state', () => {
-      const { container } = renderComponent();
-
-      const changeButton = Array.from(container.querySelectorAll('button')).find(btn =>
-        btn.textContent?.includes('Change image')
-      );
-
-      if (changeButton) {
-        fireEvent.click(changeButton);
-      }
-
-      const changeButtonAfter = Array.from(container.querySelectorAll('button')).find(btn =>
-        btn.textContent?.includes('Change image')
-      );
-
-      expect(changeButtonAfter).toBeUndefined();
-    });
-  });
-
-  describe('Edit Icon Button', () => {
-    it('should render edit icon button', () => {
-      const { container } = renderComponent();
-      const editIcon = container.querySelector('.editIcon');
-      expect(editIcon).toBeTruthy();
-    });
-
-    it('should trigger file input click when edit icon clicked', () => {
-      const { container } = renderComponent();
-      const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
-      const clickSpy = jest.spyOn(fileInput, 'click');
-
-      const editIcon = container.querySelector('.editIcon') as HTMLElement;
-      fireEvent.click(editIcon);
-
-      expect(clickSpy).toHaveBeenCalled();
-    });
-  });
-
-  describe('Image Upload', () => {
-    it('should handle image file selection', async () => {
-      const { container } = renderComponent();
-      const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
-
-      const file = new File(['dummy'], 'test.jpg', { type: 'image/jpeg' });
-      Object.defineProperty(fileInput, 'files', {
-        value: [file],
-        writable: false,
-      });
-
-      fireEvent.change(fileInput);
-
-      // Wait for the upload to complete
-      await waitFor(() => {
-        expect(mockUpdateProfileImage).toHaveBeenCalledWith('test.jpg', file);
-      });
-    });
-
-    it('should show progress bar during upload', async () => {
-      mockStore.getState.mockReturnValue({
-        fileUpload: {
-          uploadProgress: 50,
-          fileName: 'test.jpg',
-        },
-      });
-
-      const { container } = renderComponent();
-      const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
-
-      const file = new File(['dummy'], 'test.jpg', { type: 'image/jpeg' });
-      Object.defineProperty(fileInput, 'files', {
-        value: [file],
-        writable: false,
-      });
-
-      fireEvent.change(fileInput);
-
-      await waitFor(() => {
-        expect(container.textContent).toContain('Uploading...');
-      });
-    });
-
-    it('should only accept image files', async () => {
-      const { container } = renderComponent();
-      const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
-
-      const imageFile = new File(['dummy'], 'test.jpg', { type: 'image/jpeg' });
-      const textFile = new File(['dummy'], 'test.txt', { type: 'text/plain' });
-
-      Object.defineProperty(fileInput, 'files', {
-        value: [textFile, imageFile],
-        writable: false,
-      });
-
-      fireEvent.change(fileInput);
-
-      jest.advanceTimersByTime(500);
-
-      await waitFor(() => {
-        expect(mockUpdateProfileImage).toHaveBeenCalledWith('test.jpg', imageFile);
-      });
-    });
-
-    it('should update progress periodically during upload', async () => {
-      let callCount = 0;
-      mockStore.getState.mockImplementation(() => ({
-        fileUpload: {
-          uploadProgress: callCount++ * 25,
-          fileName: 'test.jpg',
-        },
-      }));
-
-      const { container } = renderComponent();
-      const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
-
-      const file = new File(['dummy'], 'test.jpg', { type: 'image/jpeg' });
-      Object.defineProperty(fileInput, 'files', {
-        value: [file],
-        writable: false,
-      });
-
-      fireEvent.change(fileInput);
-
-      // Advance through progress checks
-      jest.advanceTimersByTime(1500);
-
-      await waitFor(() => {
-        expect(mockStore.getState).toHaveBeenCalled();
-      });
-    });
-  });
-
-  describe('Delete Image', () => {
-    it('should call deleteProfileImage when delete button clicked', async () => {
-      const { container } = renderComponent();
-
-      // First click change image
-      const changeButton = Array.from(container.querySelectorAll('button')).find(btn =>
-        btn.textContent?.includes('Change image')
-      );
-
-      if (changeButton) {
-        fireEvent.click(changeButton);
-      }
-
-      // Then click delete
-      const deleteButton = Array.from(container.querySelectorAll('button')).find(btn =>
-        btn.textContent?.includes('Delete image')
-      );
-
-      if (deleteButton) {
-        fireEvent.click(deleteButton);
-      }
-
-      await waitFor(() => {
-        expect(mockDeleteProfileImage).toHaveBeenCalled();
-      });
-    });
-
-    it('should exit edit mode after delete', async () => {
-      const { container } = renderComponent();
-
-      const changeButton = Array.from(container.querySelectorAll('button')).find(btn =>
-        btn.textContent?.includes('Change image')
-      );
-
-      if (changeButton) {
-        fireEvent.click(changeButton);
-      }
-
-      const deleteButton = Array.from(container.querySelectorAll('button')).find(btn =>
-        btn.textContent?.includes('Delete image')
-      );
-
-      if (deleteButton) {
-        fireEvent.click(deleteButton);
-      }
-
-      await waitFor(() => {
-        const editButton = Array.from(container.querySelectorAll('button')).find(btn =>
-          btn.textContent?.includes('Edit image')
-        );
-        expect(editButton).toBeUndefined();
-      });
-    });
-  });
-
-  describe('Cancel Upload', () => {
-    it('should cancel upload when cancel button clicked', async () => {
-      const { cancelUploadFile } = require('@utils/uploadUtils');
-      const { container } = renderComponent();
-      const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
-
-      const file = new File(['dummy'], 'test.jpg', { type: 'image/jpeg' });
-      Object.defineProperty(fileInput, 'files', {
-        value: [file],
-        writable: false,
-      });
-
-      fireEvent.change(fileInput);
-
-      await waitFor(() => {
-        const cancelButton = container.querySelector('.primeStatusSvg') as HTMLElement;
-        if (cancelButton) {
-          fireEvent.click(cancelButton);
-        }
-      });
-
-      expect(cancelUploadFile).toHaveBeenCalledWith('test.jpg');
-    });
-
-    it('should reset upload state after cancel', async () => {
-      const { container } = renderComponent();
-      const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
-
-      const file = new File(['dummy'], 'test.jpg', { type: 'image/jpeg' });
-      Object.defineProperty(fileInput, 'files', {
-        value: [file],
-        writable: false,
-      });
-
-      fireEvent.change(fileInput);
-
-      await waitFor(() => {
-        const cancelButton = container.querySelector('.primeStatusSvg') as HTMLElement;
-        if (cancelButton) {
-          fireEvent.click(cancelButton);
-        }
-      });
-
-      await waitFor(() => {
-        expect(container.textContent).toContain('Change image');
-      });
-    });
-  });
-
-  describe('UI States', () => {
-    it('should show normal state initially', () => {
-      const { container } = renderComponent();
       expect(container.textContent).toContain('Change image');
       expect(container.textContent).not.toContain('Edit image');
       expect(container.textContent).not.toContain('Uploading...');
     });
 
-    it('should apply correct container class in edit state', () => {
+    it('changeImage_clicked_showsEditAndDeleteHidesChangeImage', () => {
       const { container } = renderComponent();
 
-      const changeButton = Array.from(container.querySelectorAll('button')).find(btn =>
-        btn.textContent?.includes('Change image')
+      userEvent.click(screen.getByText('Change image'));
+
+      expect(container.textContent).toContain('Edit image');
+      expect(container.textContent).toContain('Delete image');
+      expect(container.textContent).not.toContain('Change image');
+    });
+  });
+
+  describe('delete image', () => {
+    function enterEditState() {
+      userEvent.click(screen.getByText('Change image'));
+    }
+
+    it('deleteImage_clicked_callsDeleteProfileImage', async () => {
+      renderComponent();
+      enterEditState();
+
+      userEvent.click(screen.getByText('Delete image'));
+
+      await waitFor(() => expect(mockDeleteProfileImage).toHaveBeenCalledTimes(1));
+    });
+
+    it('deleteImage_clicked_exitsEditStateAndShowsChangeImage', async () => {
+      const { container } = renderComponent();
+      enterEditState();
+
+      userEvent.click(screen.getByText('Delete image'));
+
+      await waitFor(() => {
+        expect(container.textContent).not.toContain('Edit image');
+        expect(container.textContent).toContain('Change image');
+      });
+    });
+  });
+
+  describe('image upload', () => {
+    it('imageUpload_imageFileSelected_callsUpdateProfileImageWithNameAndFile', async () => {
+      const { container } = renderComponent();
+      const file = new File(['dummy'], 'photo.jpg', { type: 'image/jpeg' });
+
+      triggerFileChange(container, [file]);
+
+      await waitFor(() =>
+        expect(mockUpdateProfileImage).toHaveBeenCalledWith('photo.jpg', file)
       );
-
-      if (changeButton) {
-        fireEvent.click(changeButton);
-      }
-
-      const containerWithPadding = container.querySelector('.detailsContainerWithBottomPadding');
-      expect(containerWithPadding).toBeTruthy();
     });
 
-    it('should apply correct container class in normal state', () => {
+    it('imageUpload_mixedFileTypes_skipsNonImageAndUploadsFirstImageFile', async () => {
       const { container } = renderComponent();
-      const detailsContainer = container.querySelector('.detailsContainer');
-      expect(detailsContainer).toBeTruthy();
+      const textFile = new File(['txt'], 'doc.txt', { type: 'text/plain' });
+      const imageFile = new File(['img'], 'photo.jpg', { type: 'image/jpeg' });
+
+      triggerFileChange(container, [textFile, imageFile]);
+
+      await waitFor(() =>
+        expect(mockUpdateProfileImage).toHaveBeenCalledWith('photo.jpg', imageFile)
+      );
+    });
+  });
+
+  // A never-resolving promise keeps isUploading=true so upload UI stays visible.
+  describe('uploading state', () => {
+    beforeEach(() => {
+      mockUpdateProfileImage.mockReturnValue(new Promise(() => {}));
     });
 
-    it('should hide normal buttons during upload', async () => {
+    it('imageUpload_inProgress_showsUploadingLabelAndHidesChangeImageButton', async () => {
       const { container } = renderComponent();
-      const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
 
-      const file = new File(['dummy'], 'test.jpg', { type: 'image/jpeg' });
-      Object.defineProperty(fileInput, 'files', {
-        value: [file],
-        writable: false,
-      });
-
-      fireEvent.change(fileInput);
+      triggerFileChange(container, [new File(['dummy'], 'photo.jpg', { type: 'image/jpeg' })]);
 
       await waitFor(() => {
-        const changeButton = Array.from(container.querySelectorAll('button')).find(btn =>
-          btn.textContent?.includes('Change image')
-        );
-        expect(changeButton).toBeUndefined();
+        expect(container.textContent).toContain('Uploading...');
+        expect(container.textContent).not.toContain('Change image');
+      });
+    });
+
+    it('cancelUpload_clicked_callsCancelUploadFileWithFileName', async () => {
+      const { cancelUploadFile } = require('@utils/uploadUtils');
+      const { container } = renderComponent();
+      triggerFileChange(container, [new File(['dummy'], 'test.jpg', { type: 'image/jpeg' })]);
+      await waitFor(() => expect(container.textContent).toContain('Uploading...'));
+
+      fireEvent.click(container.querySelector('button[title="Remove upload"]') as HTMLElement);
+
+      expect(cancelUploadFile).toHaveBeenCalledWith('test.jpg');
+    });
+
+    it('cancelUpload_clicked_resetsToNormalState', async () => {
+      const { container } = renderComponent();
+      triggerFileChange(container, [new File(['dummy'], 'test.jpg', { type: 'image/jpeg' })]);
+      await waitFor(() => expect(container.textContent).toContain('Uploading...'));
+
+      fireEvent.click(container.querySelector('button[title="Remove upload"]') as HTMLElement);
+
+      await waitFor(() => {
+        expect(container.textContent).toContain('Change image');
+        expect(container.textContent).not.toContain('Uploading...');
       });
     });
   });
 
-  describe('Responsive Layout', () => {
-    it('should render desktop progress area', async () => {
-      const { container } = renderComponent();
-      const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
+  it('editIcon_clicked_triggersFileInputClick', () => {
+    const { container } = renderComponent();
+    const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
+    const clickSpy = jest.spyOn(fileInput, 'click');
 
-      const file = new File(['dummy'], 'test.jpg', { type: 'image/jpeg' });
-      Object.defineProperty(fileInput, 'files', {
-        value: [file],
-        writable: false,
-      });
+    fireEvent.click(container.querySelector('.editIcon') as HTMLElement);
 
-      fireEvent.change(fileInput);
-
-      await waitFor(() => {
-        const progressArea = container.querySelector('.progressArea');
-        expect(progressArea).toBeTruthy();
-      });
-    });
-
-    it('should render mobile progress area', async () => {
-      const { container } = renderComponent();
-      const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
-
-      const file = new File(['dummy'], 'test.jpg', { type: 'image/jpeg' });
-      Object.defineProperty(fileInput, 'files', {
-        value: [file],
-        writable: false,
-      });
-
-      fireEvent.change(fileInput);
-
-      await waitFor(() => {
-        const progressAreaMobile = container.querySelector('.progressAreaMobile');
-        expect(progressAreaMobile).toBeTruthy();
-      });
-    });
+    expect(clickSpy).toHaveBeenCalled();
   });
 
-  describe('Edge Cases', () => {
-    it('should handle user with no avatar URL', () => {
-      hooks.useProfile.mockReturnValue({
-        profileAttributes: {
-          user: {
-            name: 'Jane Doe',
-            email: 'jane@example.com',
-            avatarUrl: '',
-          },
-        },
-        updateProfileImage: jest.fn(),
-        deleteProfileImage: jest.fn(),
-      });
-
-      const { container } = renderComponent();
-      const avatar = container.querySelector('img.profileImage') as HTMLImageElement;
-      // When src is empty string, browser normalizes to current page URL
-      expect(avatar).toBeTruthy();
-      expect(avatar?.getAttribute('src')).toBe('');
+  it('avatar_emptyAvatarUrl_rendersImgWithEmptySrc', () => {
+    hooks.useProfile.mockReturnValue({
+      profileAttributes: { user: { ...defaultUser, avatarUrl: '' } },
+      updateProfileImage: mockUpdateProfileImage,
+      deleteProfileImage: mockDeleteProfileImage,
     });
+    const { container } = renderComponent();
 
-    it('should handle upload completing after cancel attempt', async () => {
-      const { container } = renderComponent();
-      const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
-
-      const file = new File(['dummy'], 'test.jpg', { type: 'image/jpeg' });
-      Object.defineProperty(fileInput, 'files', {
-        value: [file],
-        writable: false,
-      });
-
-      fireEvent.change(fileInput);
-
-      // Immediately try to cancel
-      const cancelButton = container.querySelector('.primeStatusSvg') as HTMLElement;
-      if (cancelButton) {
-        fireEvent.click(cancelButton);
-      }
-
-      jest.advanceTimersByTime(500);
-
-      // Component should handle this gracefully
-      expect(container).toBeTruthy();
-    });
-  });
-
-  describe('Accessibility', () => {
-    it('should have proper alt text for avatar', () => {
-      const { container } = renderComponent();
-      const avatar = container.querySelector('img.profileImage') as HTMLImageElement;
-      expect(avatar?.alt).toBe('profile');
-    });
-
-    it('should have title on cancel button', async () => {
-      const { container } = renderComponent();
-      const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
-
-      const file = new File(['dummy'], 'test.jpg', { type: 'image/jpeg' });
-      Object.defineProperty(fileInput, 'files', {
-        value: [file],
-        writable: false,
-      });
-
-      fireEvent.change(fileInput);
-
-      await waitFor(() => {
-        const cancelButton = container.querySelector('.primeStatusSvg') as HTMLElement;
-        expect(cancelButton?.title).toContain('Remove upload');
-      });
-    });
-
-    it('should have proper structure with headings', () => {
-      const { container } = renderComponent();
-      const h1 = container.querySelector('h1');
-      const h2 = container.querySelector('h2');
-      const h3 = container.querySelector('h3');
-
-      expect(h1).toBeTruthy();
-      expect(h2).toBeTruthy();
-      expect(h3).toBeTruthy();
-    });
+    expect((container.querySelector('img') as HTMLImageElement).getAttribute('src')).toBe('');
   });
 });

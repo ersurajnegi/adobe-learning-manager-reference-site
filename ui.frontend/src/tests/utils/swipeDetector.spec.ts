@@ -161,7 +161,7 @@ describe('swipeDetector - swipeEvents', () => {
     const excludedElement = document.createElement('button');
     // Add excluded element as child of mockElement so events can bubble
     mockElement.appendChild(excludedElement);
-
+    
     swipeEvents(mockElement, [excludedElement], mockCallback);
 
     // Simulate swipe - start and move on mockElement
@@ -192,7 +192,7 @@ describe('swipeDetector - swipeEvents', () => {
   it('should not trigger callback if touch ends on child of excluded element', () => {
     const excludedElement = document.createElement('div');
     const childElement = document.createElement('span');
-
+    
     // Set up DOM structure: mockElement > excludedElement > childElement
     excludedElement.appendChild(childElement);
     mockElement.appendChild(excludedElement);
@@ -228,7 +228,7 @@ describe('swipeDetector - swipeEvents', () => {
     const excludedElement = document.createElement('div');
     const childElement = document.createElement('span');
     const grandchildElement = document.createElement('a');
-
+    
     // Set up DOM structure: mockElement > excludedElement > childElement > grandchildElement
     childElement.appendChild(grandchildElement);
     excludedElement.appendChild(childElement);
@@ -267,7 +267,7 @@ describe('swipeDetector - swipeEvents', () => {
     const level2 = document.createElement('div');
     const level3 = document.createElement('div');
     const level4 = document.createElement('div'); // Beyond 3 levels
-
+    
     // Set up DOM structure: mockElement > excludedElement > level1 > level2 > level3 > level4
     level3.appendChild(level4);
     level2.appendChild(level3);
@@ -307,7 +307,7 @@ describe('swipeDetector - swipeEvents', () => {
   it('should handle multiple excluded elements', () => {
     const excludedElement1 = document.createElement('button');
     const excludedElement2 = document.createElement('div');
-
+    
     // Add both excluded elements as children of mockElement
     mockElement.appendChild(excludedElement1);
     mockElement.appendChild(excludedElement2);
@@ -442,27 +442,33 @@ describe('swipeDetector - swipeEvents', () => {
   it('should only call callback if func is a function', () => {
     const notAFunction = 'not a function' as any;
 
-    // This should not throw an error
-    expect(() => {
-      swipeEvents(mockElement, [], notAFunction);
+    // Register a real function first to confirm it would fire for a valid swipe
+    const validCallback = jest.fn();
+    swipeEvents(mockElement, [], validCallback);
 
-      mockElement.dispatchEvent(
-        new TouchEvent('touchstart', {
-          touches: [{ screenX: 100, screenY: 100 } as Touch],
-        })
-      );
+    // Then register the non-function — this should NOT replace or break the listener
+    swipeEvents(mockElement, [], notAFunction);
 
-      mockElement.dispatchEvent(
-        new TouchEvent('touchmove', {
-          touches: [{ screenX: 250, screenY: 100 } as Touch],
-        })
-      );
+    mockElement.dispatchEvent(
+      new TouchEvent('touchstart', {
+        touches: [{ screenX: 100, screenY: 100 } as Touch],
+      })
+    );
 
-      mockElement.dispatchEvent(
-        new TouchEvent('touchend', {
-          target: mockElement,
-        })
-      );
-    }).not.toThrow();
+    mockElement.dispatchEvent(
+      new TouchEvent('touchmove', {
+        touches: [{ screenX: 250, screenY: 100 } as Touch],
+      })
+    );
+
+    mockElement.dispatchEvent(
+      new TouchEvent('touchend', {
+        target: mockElement,
+      })
+    );
+
+    // The non-function guard prevents a TypeError; validCallback still fires from its own listener
+    expect(validCallback).toHaveBeenCalledWith('right');
   });
 });
+

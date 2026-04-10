@@ -40,7 +40,7 @@ describe('breadcrumbUtils', () => {
   it('getBreadcrumbPath', () => {
     const result = getBreadcrumbPath();
     expect(mockStorage.getItem).toHaveBeenCalled();
-    expect(result).toBeDefined();
+    expect(result).toEqual({ parentPath: [], currentTrainingId: '' });
   });
 
   it('pushToBreadcrumbPath', () => {

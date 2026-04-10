@@ -11,14 +11,10 @@ governing permissions and limitations under the License.
 */
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
-import '@testing-library/jest-dom';
 import { IntlProvider } from 'react-intl';
+import { Provider as SpectrumProvider, defaultTheme } from '@adobe/react-spectrum';
 import PrimeInstanceItem from '@components/Instance/PrimeInstanceItem/PrimeInstanceItem';
-import { Provider, lightTheme } from '@adobe/react-spectrum';
-
-// Mock dependencies
-const mockSelectInstanceHandler = jest.fn();
-const mockExtensionClickHandler = jest.fn();
+import '@testing-library/jest-dom/extend-expect';
 
 jest.mock('@utils/translationService', () => ({
   GetTranslation: (key: string) => key,
@@ -35,15 +31,12 @@ jest.mock('@utils/dateTime', () => ({
 }));
 
 jest.mock('@utils/timezoneUtils', () => ({
-  formatSingleTimeWithTimezone: (date: any) => ({
-    time: '10:00 AM',
-    timezoneDisplay: 'PST',
-  }),
+  formatSingleTimeWithTimezone: () => ({ time: '10:00 AM', timezoneDisplay: 'PST' }),
   formatDateWithTimezone: (date: string) => (date ? '12/31/2024' : ''),
 }));
 
 jest.mock('@utils/overview', () => ({
-  checkIsEnrolled: (enrollment: any) => enrollment && enrollment.state !== 'WAITING',
+  checkIsEnrolled: (enrollment: any) => enrollment?.state !== 'WAITING',
 }));
 
 jest.mock('@utils/price', () => ({
@@ -51,533 +44,335 @@ jest.mock('@utils/price', () => ({
 }));
 
 jest.mock('@utils/global', () => ({
-  getFormattedDataFromIndex: (arr: string[], index: number) => arr.join(', '),
+  getFormattedDataFromIndex: (arr: string[], index: number) => arr.slice(index).join(', '),
 }));
 
 jest.mock('@contextProviders/userContextProvider', () => ({
-  useUserContext: () => ({
-    user: {
-      contentLocale: 'en-US',
-      account: {},
-    },
-  }),
+  useUserContext: () => ({ user: { contentLocale: 'en-US', account: {} } }),
 }));
 
-// Mock Spectrum icons
-jest.mock('@spectrum-icons/workflow/Calendar', () => {
-  return function Calendar() {
-    return <svg data-testid="calendar-icon">Calendar</svg>;
-  };
-});
+jest.mock('@spectrum-icons/workflow/Calendar', () => () => null);
+jest.mock('@spectrum-icons/workflow/Location', () => () => null);
+jest.mock('@spectrum-icons/workflow/Money', () => () => null);
+jest.mock('@spectrum-icons/workflow/User', () => () => null);
+jest.mock('@spectrum-icons/workflow/CheckmarkCircle', () => () => null);
 
-jest.mock('@spectrum-icons/workflow/Location', () => {
-  return function Location() {
-    return <svg data-testid="location-icon">Location</svg>;
-  };
-});
+// Messages without defaultMessage in the component source require explicit provision
+const intlMessages = {
+  'alm.overviewseatsAvailableMsg': 'Seats Available',
+  'alm.overview.no.seats.available': 'No seats available',
+  'alm.overview.waitlist.position': 'Waitlist position: ',
+  'alm.text.language': 'Language',
+  'alm.instance.instructors': 'Instructors',
+  'alm.text.more': 'more',
+  'alm.catalog.filter.completed': 'Completed',
+  'alm.instance.enrolBy.label': 'Enroll by',
+  'alm.instance.select': 'Select',
+};
 
-jest.mock('@spectrum-icons/workflow/Money', () => {
-  return function Money() {
-    return <svg data-testid="money-icon">Money</svg>;
-  };
-});
+const renderItem = (props: any) =>
+  render(
+    <SpectrumProvider theme={defaultTheme}>
+      <IntlProvider locale="en" messages={intlMessages}>
+        <PrimeInstanceItem {...props} />
+      </IntlProvider>
+    </SpectrumProvider>
+  );
 
-jest.mock('@spectrum-icons/workflow/User', () => {
-  return function User() {
-    return <svg data-testid="user-icon">User</svg>;
-  };
-});
-
-jest.mock('@spectrum-icons/workflow/CheckmarkCircle', () => {
-  return function CheckmarkCircle() {
-    return <svg data-testid="checkmark-icon">Checkmark</svg>;
-  };
+const makeProps = (overrides: object = {}) => ({
+  id: 'instance-1',
+  instanceId: 'instance-1',
+  name: 'Test Instance',
+  format: 'Self Paced',
+  showStartDateAndInstructor: false,
+  showLocation: false,
+  showCompletionDateColumn: false,
+  startDate: null,
+  completionDate: null,
+  enrollByDate: null,
+  location: [],
+  instructorsName: [],
+  selectInstanceHandler: jest.fn(),
+  locale: 'en-US',
+  price: null,
+  enrollment: null,
+  showProgressBar: false,
+  seatLimit: null,
+  seatsAvailable: null,
+  extension: null,
+  extensionClickHandler: jest.fn(),
+  hasCrVcModule: false,
+  waitlistPosition: null,
+  instanceLanguage: 'English',
+  ...overrides,
 });
 
 describe('PrimeInstanceItem', () => {
-  const defaultMessages = {
-    'alm.overviewseatsAvailableMsg': 'Seats Available',
-    'alm.overview.no.seats.available': 'No seats available',
-    'alm.overview.waitlist.position': 'Waitlist position: ',
-    'alm.text.language': 'Language',
-    'alm.instance.instructors': 'Instructors',
-    'alm.text.more': 'more',
-    'alm.catalog.filter.completed': 'Completed',
-    'alm.instance.enrolBy.label': 'Enroll by',
-    'alm.instance.select': 'Select',
-  };
+  describe('Select handler', () => {
+    it('selectHandler_instanceNameClicked_callsSelectInstanceHandlerWithId', () => {
+      const selectInstanceHandler = jest.fn();
+      renderItem(makeProps({ selectInstanceHandler }));
 
-  const defaultProps = {
-    id: 'instance-1',
-    instanceId: 'instance-1',
-    name: 'Test Instance',
-    format: 'Self Paced',
-    showStartDateAndInstructor: false,
-    showLocation: false,
-    showCompletionDateColumn: false,
-    startDate: null,
-    completionDate: null,
-    enrollByDate: null,
-    location: [],
-    instructorsName: [],
-    selectInstanceHandler: mockSelectInstanceHandler,
-    locale: 'en-US',
-    price: null,
-    enrollment: null,
-    showProgressBar: false,
-    seatLimit: null,
-    seatsAvailable: null,
-    extension: null,
-    extensionClickHandler: mockExtensionClickHandler,
-    hasCrVcModule: false,
-    waitlistPosition: null,
-    instanceLanguage: 'English',
-  };
+      fireEvent.click(screen.getByText('Test Instance'));
 
-  const renderWithProviders = (props: any) => {
-    return render(
-      <Provider theme={lightTheme} colorScheme={'light'}>
-        <IntlProvider locale="en" messages={defaultMessages}>
-          <PrimeInstanceItem {...props} />
-        </IntlProvider>
-      </Provider>
-    );
-  };
-
-  beforeEach(() => {
-    jest.clearAllMocks();
-  });
-
-  describe('Basic Rendering', () => {
-    it('should render instance item with row role', () => {
-      const { container } = renderWithProviders(defaultProps);
-      expect(container.querySelector('[role="row"]')).toBeTruthy();
+      expect(selectInstanceHandler).toHaveBeenCalledWith('instance-1');
+      expect(selectInstanceHandler).toHaveBeenCalledTimes(1);
     });
 
-    it('should render instance name', () => {
-      renderWithProviders(defaultProps);
-      expect(screen.getByText('Test Instance')).toBeTruthy();
-    });
+    it('selectHandler_selectButtonClicked_callsSelectInstanceHandlerWithId', () => {
+      const selectInstanceHandler = jest.fn();
+      renderItem(makeProps({ selectInstanceHandler }));
 
-    it('should render format label', () => {
-      renderWithProviders(defaultProps);
-      expect(screen.getByText('alm.format.selfPaced')).toBeTruthy();
-    });
+      fireEvent.click(screen.getByText('Select'));
 
-    it('should render instance language', () => {
-      renderWithProviders(defaultProps);
-      expect(screen.getByText('English')).toBeTruthy();
-    });
-
-    it('should render select button', () => {
-      renderWithProviders(defaultProps);
-      expect(screen.getByText('Select')).toBeTruthy();
+      expect(selectInstanceHandler).toHaveBeenCalledWith('instance-1');
     });
   });
 
-  describe('Instance Name Click', () => {
-    it('should call selectInstanceHandler when name is clicked', () => {
-      renderWithProviders(defaultProps);
-      const nameLink = screen.getByText('Test Instance');
-      fireEvent.click(nameLink);
-      expect(mockSelectInstanceHandler).toHaveBeenCalledWith('instance-1');
+  describe('Seat availability', () => {
+    it('seatsAvailableText_seatLimitWithPositiveCount_showsCountInLabel', () => {
+      renderItem(makeProps({ seatLimit: 10, seatsAvailable: 5 }));
+
+      const el = screen.getByText(/Seats Available/);
+      expect(el.textContent).toBe('Seats Available: 5');
     });
 
-    it('should call selectInstanceHandler when select button is clicked', () => {
-      renderWithProviders(defaultProps);
-      const selectButton = screen.getByText('Select');
-      fireEvent.click(selectButton);
-      expect(mockSelectInstanceHandler).toHaveBeenCalledWith('instance-1');
+    it('seatsAvailableText_seatLimitWithZeroSeatsUnenrolled_showsNoSeatsAvailable', () => {
+      renderItem(makeProps({ seatLimit: 10, seatsAvailable: 0 }));
+
+      expect(screen.getByText('No seats available')).toBeInTheDocument();
     });
 
-    it('should have correct data-automationid on instance name', () => {
-      const { container } = renderWithProviders(defaultProps);
-      const nameLink = container.querySelector('[data-automationid*="selectInstance"]');
-      expect(nameLink).toBeTruthy();
-    });
-  });
-
-  describe('Seat Availability', () => {
-    it('should render seats available when seats exist', () => {
-      const props = {
-        ...defaultProps,
-        seatLimit: 10,
-        seatsAvailable: 5,
-      };
-      const { container } = renderWithProviders(props);
-      // Check for seats available text
-      const text = container.textContent;
-      expect(text).toContain('Seats Available');
-      expect(text).toContain('5');
-    });
-
-    it('should render no seats available message', () => {
-      const props = {
-        ...defaultProps,
-        seatLimit: 10,
-        seatsAvailable: 0,
-      };
-      renderWithProviders(props);
-      expect(screen.getByText('No seats available')).toBeTruthy();
-    });
-
-    it('should render waitlist position', () => {
-      const props = {
-        ...defaultProps,
+    it('seatsAvailableText_seatLimitWithZeroSeatsAndWaitingEnrollment_showsWaitlistPosition', () => {
+      renderItem(makeProps({
         seatLimit: 10,
         seatsAvailable: 0,
         enrollment: { state: 'WAITING' },
         waitlistPosition: 3,
-      };
-      const { container } = renderWithProviders(props);
-      expect(screen.getByText(/Waitlist position:/)).toBeTruthy();
-      expect(container.textContent).toContain('3');
+      }));
+
+      const el = screen.getByText(/Waitlist position:/);
+      expect(el.textContent).toBe('Waitlist position: 3');
     });
 
-    it('should render seats info for CR/VC modules', () => {
-      const props = {
-        ...defaultProps,
-        hasCrVcModule: true,
-      };
-      renderWithProviders(props);
-      const seatsMessages = screen.getAllByText('Seats Available');
-      expect(seatsMessages.length).toBeGreaterThan(0);
+    it('seatsAvailableText_hasCrVcModuleNoSeatLimit_showsSeatsAvailableLabel', () => {
+      renderItem(makeProps({ hasCrVcModule: true, seatLimit: null }));
+
+      expect(screen.getByText('Seats Available')).toBeInTheDocument();
     });
 
-    it('should not render seats info for enrolled users', () => {
-      const props = {
-        ...defaultProps,
+    it('seatsAvailableText_enrolledNonWaiting_seatsInfoRowEmpty', () => {
+      // The .seatsInfo <p> always renders but is gated by !enrollment || WAITING
+      const { container } = renderItem(makeProps({
         seatLimit: 10,
         seatsAvailable: 5,
-        enrollment: { state: 'ENROLLED', progressPercent: 50 },
-      };
-      const { container } = renderWithProviders(props);
-      // Seats info should not be shown for enrolled users
-      const seatsInfo = container.querySelector('.seatsInfo');
-      expect(seatsInfo?.textContent).toBe('');
-    });
-  });
-
-  describe('Progress Bar', () => {
-    it('should render progress bar for enrolled user', () => {
-      const props = {
-        ...defaultProps,
-        enrollment: { state: 'ENROLLED', progressPercent: 50 },
-        showProgressBar: true,
-      };
-      const { container } = renderWithProviders(props);
-      expect(container.querySelector('[role="progressbar"]')).toBeTruthy();
-    });
-
-    it('should render progress percentage', () => {
-      const props = {
-        ...defaultProps,
-        enrollment: { state: 'ENROLLED', progressPercent: 75 },
-        showProgressBar: true,
-      };
-      renderWithProviders(props);
-      expect(screen.getByText('75%')).toBeTruthy();
-    });
-
-    it('should render completed status with checkmark', () => {
-      const props = {
-        ...defaultProps,
-        enrollment: { state: 'COMPLETED', progressPercent: 100 },
-        showProgressBar: true,
-      };
-      const { container } = renderWithProviders(props);
-      const text = container.textContent;
-      expect(text).toContain('Completed');
-      expect(screen.getByTestId('checkmark-icon')).toBeTruthy();
-    });
-
-    it('should not render progress bar when showProgressBar is false', () => {
-      const props = {
-        ...defaultProps,
-        enrollment: { state: 'ENROLLED', progressPercent: 50 },
-        showProgressBar: false,
-      };
-      const { container } = renderWithProviders(props);
-      expect(container.querySelector('[role="progressbar"]')).toBeFalsy();
-    });
-  });
-
-  describe('Enrollment Deadline', () => {
-    it('should render enroll by date for unenrolled users', () => {
-      const props = {
-        ...defaultProps,
-        enrollByDate: '2024-12-31',
-      };
-      const { container } = renderWithProviders(props);
-      const text = container.textContent;
-      expect(text).toContain('Enroll by');
-      expect(text).toContain('12/31/2024');
-    });
-
-    it('should not render enroll by date for enrolled users', () => {
-      const props = {
-        ...defaultProps,
-        enrollByDate: '2024-12-31',
         enrollment: { state: 'ENROLLED' },
-      };
-      renderWithProviders(props);
-      expect(screen.queryByText('Enroll by')).toBeFalsy();
+      }));
+
+      expect(container.querySelector('.seatsInfo')?.textContent).toBe('');
     });
   });
 
-  describe('Start Date and Instructor', () => {
-    it('should render start date when provided', () => {
-      const props = {
-        ...defaultProps,
-        showStartDateAndInstructor: true,
-        startDate: '2024-12-25',
-      };
-      renderWithProviders(props);
-      const dates = screen.getAllByText(/12\/31\/2024/);
-      expect(dates.length).toBeGreaterThan(0);
+  describe('Language', () => {
+    it('language_instanceLanguageProvided_rendersLabelWithValue', () => {
+      renderItem(makeProps({ instanceLanguage: 'English' }));
+
+      const el = screen.getByText(/Language/);
+      expect(el.textContent).toBe('Language: English');
     });
 
-    it('should render start time with timezone', () => {
-      const props = {
-        ...defaultProps,
-        showStartDateAndInstructor: true,
-        startDate: '2024-12-25',
-      };
-      renderWithProviders(props);
-      expect(screen.getByText(/10:00 AM/)).toBeTruthy();
-      expect(screen.getByText('PST')).toBeTruthy();
-    });
+    it('language_instanceLanguageNull_notRendered', () => {
+      renderItem(makeProps({ instanceLanguage: null }));
 
-    it('should render instructors name', () => {
-      const props = {
-        ...defaultProps,
+      expect(screen.queryByText(/Language/)).not.toBeInTheDocument();
+    });
+  });
+
+  describe('Instructors', () => {
+    it('instructors_showFlagWithSingleInstructor_rendersInstructorName', () => {
+      renderItem(makeProps({
         showStartDateAndInstructor: true,
         instructorsName: ['John Doe'],
-      };
-      renderWithProviders(props);
-      expect(screen.getByText('John Doe')).toBeTruthy();
+      }));
+
+      expect(screen.getByText(/Instructors/)).toBeInTheDocument();
+      expect(screen.getByText(/John Doe/)).toBeInTheDocument();
     });
 
-    it('should render multiple instructors with more link', () => {
-      const props = {
-        ...defaultProps,
+    it('instructors_showFlagWithMultipleInstructors_rendersPlusNMore', () => {
+      renderItem(makeProps({
         showStartDateAndInstructor: true,
         instructorsName: ['John Doe', 'Jane Smith', 'Bob Johnson'],
-      };
-      renderWithProviders(props);
-      expect(screen.getByText('John Doe')).toBeTruthy();
-      expect(screen.getByText('+2 more')).toBeTruthy();
+      }));
+
+      expect(screen.getByText(/John Doe/)).toBeInTheDocument();
+      expect(screen.getByText(/\+2.*more/)).toBeInTheDocument();
     });
 
-    it('should render user icon for mobile', () => {
-      const props = {
-        ...defaultProps,
+    it('instructors_showFlagWithEmptyArray_instructorsParagraphNotRendered', () => {
+      const { container } = renderItem(makeProps({
         showStartDateAndInstructor: true,
-        instructorsName: ['John Doe'],
-      };
-      renderWithProviders(props);
-      expect(screen.getByTestId('user-icon')).toBeTruthy();
+        instructorsName: [],
+      }));
+
+      expect(container.querySelector('.instructorsName')).not.toBeInTheDocument();
     });
   });
 
-  describe('Completion Date', () => {
-    it('should render completion date when provided', () => {
-      const props = {
-        ...defaultProps,
-        showCompletionDateColumn: true,
-        completionDate: '2024-12-31',
-      };
-      renderWithProviders(props);
-      const dates = screen.getAllByText(/12\/31\/2024/);
-      expect(dates.length).toBeGreaterThan(0);
+  describe('Progress bar', () => {
+    it('progressBar_showProgressBarWithEnrolledState_rendersProgressPercent', () => {
+      renderItem(makeProps({
+        enrollment: { state: 'ENROLLED', progressPercent: 75 },
+        showProgressBar: true,
+      }));
+
+      expect(screen.getByText('75%')).toBeInTheDocument();
     });
 
-    it('should render completion time', () => {
-      const props = {
-        ...defaultProps,
-        showCompletionDateColumn: true,
-        completionDate: '2024-12-31',
-      };
-      renderWithProviders(props);
-      expect(screen.getByText(/10:00 AM/)).toBeTruthy();
+    it('progressBar_showProgressBarWithCompletedState_rendersCompletedText', () => {
+      renderItem(makeProps({
+        enrollment: { state: 'COMPLETED', progressPercent: 100 },
+        showProgressBar: true,
+      }));
+
+      expect(screen.getByText(/Completed/)).toBeInTheDocument();
     });
 
-    it('should render calendar icon for mobile', () => {
-      const props = {
-        ...defaultProps,
+    it.each([
+      ['showProgressBarFalse', { enrollment: { state: 'ENROLLED', progressPercent: 50 }, showProgressBar: false }],
+      ['nullEnrollment',       { enrollment: null, showProgressBar: true }],
+    ])('progressBar_%s_progressContainerNotRendered', (_, props) => {
+      const { container } = renderItem(makeProps(props));
+      expect(container.querySelector('.progressContainer')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('Enroll by date', () => {
+    it('enrollByDate_unenrolledWithDate_showsEnrollByLabelAndDate', () => {
+      renderItem(makeProps({ enrollByDate: '2024-12-31' }));
+
+      expect(screen.getByText(/Enroll by/)).toBeInTheDocument();
+      expect(screen.getByText('12/31/2024')).toBeInTheDocument();
+    });
+
+    it('enrollByDate_enrolled_notShown', () => {
+      renderItem(makeProps({
+        enrollByDate: '2024-12-31',
+        enrollment: { state: 'ENROLLED' },
+      }));
+
+      expect(screen.queryByText(/Enroll by/)).not.toBeInTheDocument();
+    });
+  });
+
+  describe('Start date', () => {
+    it('startDate_showFlagWithDate_rendersDateTimeAndTimezone', () => {
+      renderItem(makeProps({
+        showStartDateAndInstructor: true,
+        startDate: '2024-12-25',
+      }));
+
+      expect(screen.getByText(/12\/31\/2024/)).toBeInTheDocument();
+      expect(screen.getByText(/10:00 AM/)).toBeInTheDocument();
+      expect(screen.getByText('PST')).toBeInTheDocument();
+    });
+
+    it('startDate_showFlagWithNoDate_startDateParagraphNotRendered', () => {
+      const { container } = renderItem(makeProps({
+        showStartDateAndInstructor: true,
+        startDate: null,
+      }));
+
+      expect(container.querySelector('.startDate')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('Completion date', () => {
+    it('completionDate_showFlagWithDate_rendersDateAndTime', () => {
+      renderItem(makeProps({
         showCompletionDateColumn: true,
         completionDate: '2024-12-31',
-      };
-      renderWithProviders(props);
-      const calendarIcons = screen.getAllByTestId('calendar-icon');
-      expect(calendarIcons.length).toBeGreaterThan(0);
+      }));
+
+      expect(screen.getByText(/12\/31\/2024/)).toBeInTheDocument();
+      expect(screen.getByText(/10:00 AM/)).toBeInTheDocument();
+    });
+
+    it('completionDate_showFlagWithNoDate_completionDateParagraphNotRendered', () => {
+      const { container } = renderItem(makeProps({
+        showCompletionDateColumn: true,
+        completionDate: null,
+      }));
+
+      expect(container.querySelector('.completionDate')).not.toBeInTheDocument();
     });
   });
 
   describe('Location', () => {
-    it('should render location when provided', () => {
-      const props = {
-        ...defaultProps,
+    it('location_showFlagWithItems_rendersFirstLocation', () => {
+      renderItem(makeProps({
         showLocation: true,
         location: ['New York'],
-      };
-      renderWithProviders(props);
-      expect(screen.getByText('New York')).toBeTruthy();
+      }));
+
+      expect(screen.getByText('New York')).toBeInTheDocument();
     });
 
-    it('should render multiple locations with more link', () => {
-      const props = {
-        ...defaultProps,
+    it('location_showFlagWithMultipleItems_rendersPlusNMore', () => {
+      renderItem(makeProps({
         showLocation: true,
         location: ['New York', 'Los Angeles', 'Chicago'],
-      };
-      renderWithProviders(props);
-      expect(screen.getByText('New York')).toBeTruthy();
-      expect(screen.getByText('+2 more')).toBeTruthy();
+      }));
+
+      expect(screen.getByText('New York')).toBeInTheDocument();
+      expect(screen.getByText(/\+2.*more/)).toBeInTheDocument();
     });
 
-    it('should render location icon for mobile', () => {
-      const props = {
-        ...defaultProps,
+    it('location_showFlagWithEmptyArray_locationContentNotRendered', () => {
+      // showLocation renders the wrapper div but the inner <p> is gated by location.length > 0
+      const { container } = renderItem(makeProps({
         showLocation: true,
-        location: ['New York'],
-      };
-      renderWithProviders(props);
-      expect(screen.getByTestId('location-icon')).toBeTruthy();
+        location: [],
+      }));
+
+      // locationWrapper div renders (for the column layout) but has no text content
+      expect(container.querySelector('.locationWrapper')?.textContent).toBe('');
     });
   });
 
   describe('Price', () => {
-    it('should render price when provided', () => {
-      const props = {
-        ...defaultProps,
-        price: 99,
-      };
-      renderWithProviders(props);
-      expect(screen.getByText('$99')).toBeTruthy();
+    it('price_provided_rendersFormattedPrice', () => {
+      renderItem(makeProps({ price: 99 }));
+
+      expect(screen.getByText('$99')).toBeInTheDocument();
     });
 
-    it('should render money icon for mobile', () => {
-      const props = {
-        ...defaultProps,
-        price: 99,
-      };
-      renderWithProviders(props);
-      expect(screen.getByTestId('money-icon')).toBeTruthy();
-    });
+    it('price_null_priceWrapperNotRendered', () => {
+      const { container } = renderItem(makeProps({ price: null }));
 
-    it('should not render price when not provided', () => {
-      renderWithProviders(defaultProps);
-      expect(screen.queryByTestId('money-icon')).toBeFalsy();
+      expect(container.querySelector('.priceWrapper')).not.toBeInTheDocument();
     });
   });
 
-  describe('Extension Support', () => {
-    it('should render extension link when provided', () => {
-      const props = {
-        ...defaultProps,
-        extension: {
-          localizedMetadata: { label: 'Launch Extension' },
-        },
-      };
-      renderWithProviders(props);
-      expect(screen.getByText('Launch Extension')).toBeTruthy();
+  describe('Extension', () => {
+    it('extension_provided_rendersLabelAndCallsHandlerWithInstanceIdOnClick', () => {
+      const extensionClickHandler = jest.fn();
+      renderItem(makeProps({
+        extension: { localizedMetadata: { label: 'Launch Extension' } },
+        extensionClickHandler,
+      }));
+
+      const link = screen.getByText('Launch Extension');
+      expect(link).toBeInTheDocument();
+
+      fireEvent.click(link);
+      expect(extensionClickHandler).toHaveBeenCalledWith('instance-1', expect.any(Object));
     });
 
-    it('should call extensionClickHandler when clicked', () => {
-      const props = {
-        ...defaultProps,
-        extension: {
-          localizedMetadata: { label: 'Launch Extension' },
-        },
-      };
-      renderWithProviders(props);
-      const extensionLink = screen.getByText('Launch Extension');
-      fireEvent.click(extensionLink);
-      expect(mockExtensionClickHandler).toHaveBeenCalledWith('instance-1', expect.any(Object));
-    });
+    it('extension_null_extensionLinkNotRendered', () => {
+      renderItem(makeProps({ extension: null }));
 
-    it('should not render extension link when not provided', () => {
-      renderWithProviders(defaultProps);
-      expect(screen.queryByText('Launch Extension')).toBeFalsy();
-    });
-  });
-
-  describe('Accessibility', () => {
-    it('should have role row on container', () => {
-      const { container } = renderWithProviders(defaultProps);
-      expect(container.querySelector('[role="row"]')).toBeTruthy();
-    });
-
-    it('should have role cell on cells', () => {
-      const { container } = renderWithProviders(defaultProps);
-      const cells = container.querySelectorAll('[role="cell"]');
-      expect(cells.length).toBeGreaterThan(0);
-    });
-
-    it('should have tabIndex on instance name link', () => {
-      renderWithProviders(defaultProps);
-      const nameLink = screen.getByText('Test Instance');
-      expect(nameLink.getAttribute('tabIndex')).toBe('0');
-    });
-
-    it('should have aria-hidden on mobile icons', () => {
-      const props = {
-        ...defaultProps,
-        showLocation: true,
-        location: ['New York'],
-      };
-      const { container } = renderWithProviders(props);
-      const hiddenIcons = container.querySelectorAll('[aria-hidden="true"]');
-      expect(hiddenIcons.length).toBeGreaterThan(0);
-    });
-  });
-
-  describe('Edge Cases', () => {
-    it('should handle empty instructors array', () => {
-      const props = {
-        ...defaultProps,
-        showStartDateAndInstructor: true,
-        instructorsName: [],
-      };
-      const { container } = renderWithProviders(props);
-      expect(container.querySelector('.instructorsName')).toBeFalsy();
-    });
-
-    it('should handle empty location array', () => {
-      const props = {
-        ...defaultProps,
-        showLocation: true,
-        location: [],
-      };
-      const { container } = renderWithProviders(props);
-      // Should not render location content
-      const locationWrapper = container.querySelector('.locationWrapper');
-      expect(locationWrapper?.textContent).toBe('');
-    });
-
-    it('should handle null enrollment', () => {
-      const props = {
-        ...defaultProps,
-        enrollment: null,
-        showProgressBar: true,
-      };
-      const { container } = renderWithProviders(props);
-      expect(container.querySelector('[role="progressbar"]')).toBeFalsy();
-    });
-
-    it('should handle missing dates', () => {
-      const props = {
-        ...defaultProps,
-        showStartDateAndInstructor: true,
-        showCompletionDateColumn: true,
-        startDate: null,
-        completionDate: null,
-      };
-      const { container } = renderWithProviders(props);
-      // Dates should not be rendered
-      expect(container.querySelector('.startDate')).toBeFalsy();
-      expect(container.querySelector('.completionDate')).toBeFalsy();
+      expect(screen.queryByRole('link')).not.toBeInTheDocument();
     });
   });
 });

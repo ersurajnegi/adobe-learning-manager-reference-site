@@ -1,5 +1,7 @@
 import { AppEvents } from '../../store/actions/appState';
+import { State } from '../../store/state';
 import {
+  AppMode,
   ContentType,
   NATIVEAPPEVENTS,
   NetworkStatus,
@@ -35,7 +37,10 @@ import { OfflineLink, OfflineResource } from '../../models/custom';
 import { GetTranslation } from '../translationService';
 import { QueryParams, RestAdapter } from '../restAdapter';
 import { JsonApiParse } from '../jsonAPIAdapter';
-import { checkIfEnrollmentDeadlineNotPassed } from '../instance';
+import {
+  checkIfEnrollmentDeadlineNotPassed,
+  getInstanceIdsForOfflineDownload,
+} from '../instance';
 // import {
 //   fetchSubLoChildrenForDownload,
 //   forceDownload,
@@ -294,7 +299,8 @@ export function generatePlayerLinksForCourse(
   lo: PrimeLearningObject,
   instanceId: string | undefined,
   userId: string,
-  accountId: string
+  accountId: string,
+  courseEnrollmentId?: string
 ): Array<string> {
   const loInstance = lo.instances?.find(instance => instance.id === instanceId);
   const loId = lo.id;
@@ -302,15 +308,13 @@ export function generatePlayerLinksForCourse(
   if (lo.loType === LO_TYPES.COURSE) {
     courseId = loId;
   }
-  const enrollmentId = lo.enrollment?.id || '';
+  const enrollmentId = courseEnrollmentId ?? lo.enrollment?.id ?? '';
   const loResources = loInstance?.loResources;
   //   TODO: notes
   //   const notes = state.learningObject.notes;
   const hostName = getALMConfig().primeApiURL;
   let playerLinks: string[] = [];
-  playerLinks.push(
-    `${hostName}${PLAYER_API_CONSTS.LO_INFO}?${CMI_ENFORCED_FIELDS_QP}`.replace('{loId}', loId)
-  ); // 5
+  playerLinks.push(`${hostName}${PLAYER_API_CONSTS.LO_INFO}?${CMI_ENFORCED_FIELDS_QP}`.replace('{loId}', loId)); // 5
   playerLinks.push(`${hostName}${PLAYER_API_CONSTS.LO_INFO_PREVIEW}`.replace('{loId}', loId)); // 6
   playerLinks.push(
     `${hostName}${PLAYER_API_CONSTS.LO_INFO_MULTI_ENROLLMENT}`.replace('{loId}', loId)
@@ -326,10 +330,7 @@ export function generatePlayerLinksForCourse(
       .replace('{showLoContentSource}', 'true')
   ); // 11
   playerLinks.push(
-    `${hostName}${PLAYER_API_CONSTS.LO_INFO_WITH_ROOM_SOURCE}${CMI_ENFORCED_FIELDS_QP}`.replace(
-      '{loId}',
-      loId
-    )
+    `${hostName}${PLAYER_API_CONSTS.LO_INFO_WITH_ROOM_SOURCE}${CMI_ENFORCED_FIELDS_QP}`.replace('{loId}', loId)
   ); // 12
   playerLinks.push(`${hostName}${PLAYER_API_CONSTS.LO_INFO_NEW}`.replace('{loId}', loId)); // 13
   playerLinks.push(`${hostName}${PLAYER_API_CONSTS.COURSE_NOTES}`.replace('{courseId}', courseId)); // 14
@@ -411,7 +412,9 @@ export function generatePlayerLinksForCourse(
     //   ); // 27
     // });
 
-    const resourceGrade = lo.enrollment?.loResourceGrades?.find(
+    const gradesSource =
+      loInstance?.enrollment?.loResourceGrades ?? lo.enrollment?.loResourceGrades;
+    const resourceGrade = gradesSource?.find(
       grade => grade.loResource?.id === loResource.id
     );
 
@@ -450,10 +453,7 @@ export function generatePlayerLinksForLP(
   let playerLinks: string[] = [];
   playerLinks.push(`${hostName}${PLAYER_API_CONSTS.LO_INFO_FOR_LP}`.replace('{loId}', loId)); // 1
   playerLinks.push(
-    `${hostName}${PLAYER_API_CONSTS.LO_INFO_WITH_GRADES_FOR_LP}${CMI_ENFORCED_FIELDS_QP}`.replace(
-      '{loId}',
-      loId
-    )
+    `${hostName}${PLAYER_API_CONSTS.LO_INFO_WITH_GRADES_FOR_LP}${CMI_ENFORCED_FIELDS_QP}`.replace('{loId}', loId)
   ); // 2
   playerLinks.push(
     `${hostName}${PLAYER_API_CONSTS.LO_INFO_PREVIEW_FOR_LP}`.replace('{loId}', loId)
@@ -471,7 +471,13 @@ export function generatePlayerLinksForLP(
         playerLinks = playerLinks.concat(generatePlayerLinksForLP(subLo, userId, accountId));
       } else if (subLo.loType === LO_TYPES.COURSE) {
         playerLinks = playerLinks.concat(
-          generatePlayerLinksForCourse(subLo, subLo.enrollment?.loInstance?.id, userId, accountId)
+          generatePlayerLinksForCourse(
+            subLo,
+            subLo.enrollment?.loInstance?.id,
+            userId,
+            accountId,
+            subLo.enrollment?.id
+          )
         );
       }
     }
@@ -529,15 +535,51 @@ export async function validateUrls(urls: string[]): Promise<boolean> {
     });
 }
 
-export async function getDownloadLinks(
+function dedupeStringList(urls: string[]): string[] {
+  return urls.filter((item, index) => urls.indexOf(item) === index);
+}
+
+function mergeOfflineLinks(links: OfflineLink[], loId: string): OfflineLink {
+  const mergedLoLinks: string[] = [];
+  const mergedPlayer: string[] = [];
+  const mergedImages: string[] = [];
+  const mergedResources: OfflineResource[] = [];
+  for (const l of links) {
+    mergedLoLinks.push(...(l.loLinks ?? []));
+    mergedPlayer.push(...(l.playerLinks ?? []));
+    mergedImages.push(...(l.imageLinks ?? []));
+    mergedResources.push(...(l.resources ?? []));
+  }
+  const seenResource = new Set<string>();
+  const dedupedResources = mergedResources.filter(r => {
+    const key = `${r.id}|${r.resourceLink}|${r.contentType}`;
+    if (seenResource.has(key)) {
+      return false;
+    }
+    seenResource.add(key);
+    return true;
+  });
+  return {
+    id: loId,
+    overviewLink: links[0]?.overviewLink ?? '',
+    loLinks: dedupeStringList(mergedLoLinks),
+    playerLinks: dedupeStringList(mergedPlayer),
+    resources: dedupedResources,
+    imageLinks: dedupeStringList(mergedImages),
+  };
+}
+
+async function buildOfflineLinkPayload(
   lo: PrimeLearningObject,
   instanceId: string,
   user: PrimeUser
-): Promise<OfflineLink[]> {
+): Promise<OfflineLink> {
   let downloadLinks: string[] = [];
   let resourceLinks: OfflineResource[] = [];
   let playerLinks: string[] = [];
   let imageLinks: string[] = [];
+  const courseEnrollmentId =
+    lo.instances?.find(i => i.id === instanceId)?.enrollment?.id ?? lo.enrollment?.id;
   if (lo.loType === LO_TYPES.LEARNING_PROGRAM || lo.loType === LO_TYPES.CERTIFICATION) {
     downloadLinks = await generateDownloadLinksForLP(lo, instanceId);
     resourceLinks = generateResourceLinksForLP(lo, instanceId);
@@ -546,7 +588,13 @@ export async function getDownloadLinks(
   } else if (lo.loType === LO_TYPES.COURSE) {
     downloadLinks = await generateDownloadLinksForCourse(lo, instanceId);
     resourceLinks = generateResourceLinksForCourse(lo, instanceId);
-    playerLinks = generatePlayerLinksForCourse(lo, instanceId, user.id, user.account.id);
+    playerLinks = generatePlayerLinksForCourse(
+      lo,
+      instanceId,
+      user.id,
+      user.account.id,
+      courseEnrollmentId
+    );
     imageLinks = generateImageLinksForCourse(lo, instanceId);
   }
 
@@ -557,16 +605,41 @@ export async function getDownloadLinks(
   console.log('Image Links:', imageLinks);
   console.groupEnd();
 
-  return [
-    {
-      id: lo.id,
-      overviewLink: downloadLinks[0],
-      loLinks: downloadLinks,
-      playerLinks: playerLinks,
-      resources: resourceLinks,
-      imageLinks: imageLinks,
-    },
-  ];
+  return {
+    id: lo.id,
+    overviewLink: downloadLinks[0],
+    loLinks: downloadLinks,
+    playerLinks: playerLinks,
+    resources: resourceLinks,
+    imageLinks: imageLinks,
+  };
+}
+
+export async function getDownloadLinks(
+  lo: PrimeLearningObject,
+  instanceId: string,
+  user: PrimeUser
+): Promise<OfflineLink[]> {
+  const instanceIds = getInstanceIdsForOfflineDownload(lo, instanceId || undefined);
+  if (instanceIds.length === 0) {
+    return [
+      {
+        id: lo.id,
+        overviewLink: '',
+        loLinks: [],
+        playerLinks: [],
+        resources: [],
+        imageLinks: [],
+      },
+    ];
+  }
+  if (instanceIds.length === 1) {
+    return [await buildOfflineLinkPayload(lo, instanceIds[0], user)];
+  }
+  const builtLinks = await Promise.all(
+    instanceIds.map(id => buildOfflineLinkPayload(lo, id, user))
+  );
+  return [mergeOfflineLinks(builtLinks, lo.id)];
 }
 
 export function sendDownloadContentEvent(offlineLinks: OfflineLink[]): void {
@@ -578,6 +651,35 @@ export function sendDownloadContentEvent(offlineLinks: OfflineLink[]): void {
 export function sendDeleteContentEvent(offlineLinks: OfflineLink[]): void {
   sendEventsToApp(NATIVEAPPEVENTS.DELETE_CONTENT, {
     offlineLinks,
+  });
+}
+
+export function deleteDownloadedContentForTraining(
+  training: PrimeLearningObject,
+  instanceId: string,
+  user: PrimeUser | undefined,
+  requireInOfflineCatalog = false
+): Promise<void> {
+  if (!user) {
+    return Promise.resolve();
+  }
+  const s = store.getState() as State;
+  if (s.appState.appMode !== AppMode.INSIDEAPP) {
+    return Promise.resolve();
+  }
+  if (requireInOfflineCatalog) {
+    const inOfflineList =
+      s.catalog.offlineTrainings?.some(item => item.id === training.id) ?? false;
+    if (!inOfflineList) {
+      return Promise.resolve();
+    }
+  }
+  return getDownloadLinks(training, instanceId || '', user).then(offlineLinks => {
+    sendDeleteContentEvent(offlineLinks);
+    store.dispatch({
+      type: AppEvents.DELETE_DOWNLOAD,
+      value: { loId: training.id },
+    });
   });
 }
 

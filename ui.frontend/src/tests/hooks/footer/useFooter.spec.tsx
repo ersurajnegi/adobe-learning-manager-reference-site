@@ -102,7 +102,6 @@ describe('useFooter', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useFooter()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
       expect(result.current.isFooterStylingEnabled).toBe(false);
     });
@@ -111,7 +110,6 @@ describe('useFooter', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useFooter()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
       expect(result.current.html).toBe('');
     });
@@ -120,7 +118,6 @@ describe('useFooter', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useFooter()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
       expect(result.current.cssUrl).toBe('');
     });
@@ -136,7 +133,6 @@ describe('useFooter', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useFooter(footerConfig)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.isFooterStylingEnabled).toBe(true);
@@ -151,7 +147,6 @@ describe('useFooter', () => {
 
       await act(async () => {
         renderHook(() => useFooter(footerConfig));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const injectedStyle = document.querySelector('style[data-footer-custom-css]');
@@ -168,7 +163,6 @@ describe('useFooter', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useFooter(footerConfig)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.cssUrl).toBe('.footer { margin: 0; }');
@@ -183,7 +177,6 @@ describe('useFooter', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useFooter(footerConfig)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.html).toBe('');
@@ -198,7 +191,6 @@ describe('useFooter', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useFooter(footerConfig)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.html).toBe('');
@@ -212,7 +204,6 @@ describe('useFooter', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useFooter(footerConfig)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.cssUrl).toBe('');
@@ -227,7 +218,6 @@ describe('useFooter', () => {
       const { rerender } = renderHook(() => useFooter(footerConfig));
 
       await act(async () => {
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const firstInjectedStyle = document.querySelector('style[data-footer-custom-css]');
@@ -235,7 +225,6 @@ describe('useFooter', () => {
 
       await act(async () => {
         rerender();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const allStyles = document.querySelectorAll('style[data-footer-custom-css]');
@@ -272,7 +261,6 @@ describe('useFooter', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useFooter()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.isFooterStylingEnabled).toBe(true);
@@ -303,7 +291,6 @@ describe('useFooter', () => {
 
       await act(async () => {
         renderHook(() => useFooter());
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterGet).toHaveBeenCalledWith(
@@ -341,7 +328,6 @@ describe('useFooter', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useFooter()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterGet).toHaveBeenCalledWith(
@@ -370,7 +356,6 @@ describe('useFooter', () => {
 
       await act(async () => {
         renderHook(() => useFooter());
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterGet).toHaveBeenCalledWith(
@@ -398,7 +383,6 @@ describe('useFooter', () => {
 
       await act(async () => {
         renderHook(() => useFooter());
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterGet).toHaveBeenCalledWith(
@@ -426,7 +410,6 @@ describe('useFooter', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useFooter()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.isFooterStylingEnabled).toBe(false);
@@ -447,7 +430,6 @@ describe('useFooter', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useFooter()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.isFooterStylingEnabled).toBe(true);
@@ -463,7 +445,6 @@ describe('useFooter', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useFooter()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.isFooterStylingEnabled).toBe(false);
@@ -479,7 +460,6 @@ describe('useFooter', () => {
 
       await act(async () => {
         renderHook(() => useFooter(footerConfig));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const injectedStyle = document.querySelector('style[data-footer-custom-css]');
@@ -500,7 +480,6 @@ describe('useFooter', () => {
 
       await act(async () => {
         renderHook(() => useFooter(footerConfig));
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const allStyles = document.querySelectorAll('style[data-footer-custom-css]');
@@ -527,12 +506,10 @@ describe('useFooter', () => {
       const { rerender } = renderHook(() => useFooter());
 
       await act(async () => {
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       await act(async () => {
         rerender();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const allStyles = document.querySelectorAll('style[data-footer-custom-css]');
@@ -551,7 +528,6 @@ describe('useFooter', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useFooter(footerConfig)).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(DOMPurify.sanitize).toHaveBeenCalledWith(
@@ -574,7 +550,6 @@ describe('useFooter', () => {
       const { rerender } = renderHook(() => useFooter(footerConfig));
 
       await act(async () => {
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const firstCallCount = callCount;
@@ -582,7 +557,6 @@ describe('useFooter', () => {
       // Rerender without changing footerData.html
       await act(async () => {
         rerender();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       // sanitize should be called same number of times (memoized)
@@ -592,7 +566,6 @@ describe('useFooter', () => {
     it('should add DOMPurify hook for link targets', async () => {
       await act(async () => {
         renderHook(() => useFooter());
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(DOMPurify.addHook).toHaveBeenCalledWith(
@@ -611,7 +584,6 @@ describe('useFooter', () => {
 
       await act(async () => {
         renderHook(() => useFooter());
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       // Test the hook callback with a node that has 'target' property
@@ -636,7 +608,6 @@ describe('useFooter', () => {
 
       await act(async () => {
         renderHook(() => useFooter());
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       // Test the hook callback with a node that has xlink:href but no target
@@ -664,7 +635,6 @@ describe('useFooter', () => {
 
       await act(async () => {
         renderHook(() => useFooter());
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       // Test the hook callback with a node that has href but no target
@@ -696,7 +666,6 @@ describe('useFooter', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useFooter()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(consoleErrorSpy).toHaveBeenCalledWith('Error setting up footer:', expect.any(Error));
@@ -726,7 +695,6 @@ describe('useFooter', () => {
 
       await act(async () => {
         renderHook(() => useFooter());
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(consoleErrorSpy).toHaveBeenCalledWith(
@@ -758,7 +726,6 @@ describe('useFooter', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useFooter()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(consoleErrorSpy).toHaveBeenCalled();
@@ -794,7 +761,6 @@ describe('useFooter', () => {
       let result: any;
       await act(async () => {
         result = renderHook(() => useFooter()).result;
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(DOMPurify.sanitize).toHaveBeenCalledWith('<footer>HTML still works</footer>');

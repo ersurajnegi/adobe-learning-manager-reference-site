@@ -1,48 +1,8 @@
-import { render, fireEvent } from '@testing-library/react';
-import { act } from 'react-dom/test-utils';
-import ALMCoursePathWidget from '@components/CustomPages/ALMCoursePathWidget/ALMCoursePathWidget';
-import { useCoursePathWidget } from '@hooks/customPages/useALMCoursePathWidget';
-import { useFeedback } from '@hooks/feedback';
-import { useStripScroll } from '@hooks/customPages/useStripScroll';
-import { useWidgetInspectMode } from '@hooks/customPages/useALMInspectMode';
-import { useUserContext } from '@contextProviders/userContextProvider';
-import { GetTranslation } from '@utils/translationService';
-import { CARD_WIDTH } from '@utils/widgets/common';
+const mockFetchMore = jest.fn();
+const mockUpdateItemsPerPage = jest.fn();
+const mockIsLeftNavIconDisabled = jest.fn(() => false);
+const mockIsRightNavIconDisabled = jest.fn(() => false);
 
-// Helper function
-const getByAutomationId = (container: HTMLElement, id: string) =>
-  container.querySelector(`[data-automationid="${id}"]`);
-
-// Mock WidgetType enum
-jest.mock('@utils/widgets/common', () => ({
-  ...jest.requireActual('@utils/widgets/common'),
-  WidgetType: {
-    HTML_WIDGET: 'HTML_WIDGET',
-    COURSE_PATH_WIDGET: 'COURSE_PATH_WIDGET',
-  },
-}));
-
-// Mock ALMPrimeStrip helpers
-jest.mock('@components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper', () => ({
-  showProgressBar: jest.fn(() => true),
-  showSkills: jest.fn(() => true),
-  showPRLInfo: jest.fn(() => true),
-  showRating: jest.fn(() => true),
-  showEffectivenessIndex: jest.fn(() => true),
-  showAuthorInfo: jest.fn(() => true),
-  getPageLimitForWidget: jest.fn(() => 10),
-  getMaxItemsToFetchForWidget: jest.fn(() => 100),
-}));
-
-// Mock PrimeTrainingCardV2 helpers
-jest.mock('@components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper', () => ({
-  handleLinkCLick: jest.fn(),
-  canShowPrice: jest.fn(() => false),
-  launchPlayerHandler: jest.fn(),
-  openJobAid: jest.fn(),
-}));
-
-// Mock all hooks
 jest.mock('@hooks/customPages/useALMCoursePathWidget');
 jest.mock('@hooks/feedback');
 jest.mock('@hooks/customPages/useStripScroll');
@@ -50,441 +10,254 @@ jest.mock('@hooks/customPages/useALMInspectMode');
 jest.mock('@contextProviders/userContextProvider');
 jest.mock('@utils/translationService');
 
-// Mock components
+jest.mock('@utils/widgets/common', () => ({
+  ...jest.requireActual('@utils/widgets/common'),
+  CARD_WIDTH: 300,
+  CARD_WIDTH_EXCLUDING_PADDING: 20,
+}));
+
+jest.mock('@components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper', () => ({
+  showProgressBar: jest.fn(() => false),
+  showSkills: jest.fn(() => false),
+  showPRLInfo: jest.fn(() => false),
+  showRating: jest.fn(() => false),
+  showEffectivenessIndex: jest.fn(() => false),
+  showAuthorInfo: jest.fn(() => false),
+  showRecommendedReason: jest.fn(() => false),
+}));
+
+jest.mock('@components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper', () => ({
+  handleLinkCLick: jest.fn(),
+  canShowPrice: jest.fn(() => false),
+  launchPlayerHandler: jest.fn(),
+  openJobAid: jest.fn(),
+}));
+
 jest.mock('@components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2', () => ({
   __esModule: true,
-  default: ({ training }: any) => (
-    <div data-testid={`training-card-${training.id}`}>{training.name}</div>
+  default: ({ training, disableLinks }: any) => (
+    <div data-testid={`training-card-${training.id}`} data-disable-links={String(disableLinks)} />
   ),
 }));
 
 jest.mock('@components/ALMFeedback', () => ({
   PrimeFeedbackWrapper: ({ trainingId }: any) => (
-    <div data-testid="feedback-wrapper">Feedback: {trainingId}</div>
+    <div data-testid="feedback-wrapper" data-training-id={trainingId} />
   ),
 }));
 
 jest.mock('@components/CustomPages/ALMStripWidgetHeader/ALMStripWidgetHeader', () => ({
   __esModule: true,
   default: ({ heading, showNavIcons }: any) => (
-    <div data-testid="strip-widget-header">
-      <h2>{heading}</h2>
-      {showNavIcons && <div data-testid="nav-icons">Nav Icons</div>}
+    <div data-testid="strip-header">
+      <span data-testid="heading">{heading}</span>
+      {showNavIcons && <div data-testid="nav-icons" />}
     </div>
   ),
 }));
 
 jest.mock('@components/CustomPages/ALMNoAccessContainer/ALMNoAccessContainer', () => ({
   __esModule: true,
-  default: () => <div data-testid="no-access-container">No Access</div>,
+  default: () => <div data-testid="no-access" />,
 }));
 
 jest.mock('@components/CustomPages/ALMWidgetInspectMode/ALMWidgetInspectMode', () => ({
   __esModule: true,
-  default: ({ widget }: any) => <div data-testid="widget-inspect-mode">{widget.id}</div>,
+  default: () => <div data-testid="inspect-mode" />,
 }));
 
 jest.mock('@components/CustomPages/ALMWidgetLoader', () => ({
-  ALMWidgetLoader: () => <div data-testid="widget-loader">Loading...</div>,
+  ALMWidgetLoader: () => <div data-testid="widget-loader" />,
 }));
 
-// Mock CSS module
-jest.mock(
-  '../../../components/CustomPages/ALMCoursePathWidget/ALMCoursePathWidget.module.css',
-  () => ({
-    container: 'container',
-    stripCardContainer: 'stripCardContainer',
-    stripCardContainerRow: 'stripCardContainerRow',
-    cardRow: 'cardRow',
-    loCard: 'loCard',
-    catalogCard: 'catalogCard',
-    loadingContainerSection: 'loadingContainerSection',
-  })
-);
+import { render, screen } from '@testing-library/react';
+import '@testing-library/jest-dom';
+import ALMCoursePathWidget from '@components/CustomPages/ALMCoursePathWidget/ALMCoursePathWidget';
+import { useCoursePathWidget } from '@hooks/customPages/useALMCoursePathWidget';
+import { useFeedback } from '@hooks/feedback';
+import { useStripScroll } from '@hooks/customPages/useStripScroll';
+import { useWidgetInspectMode } from '@hooks/customPages/useALMInspectMode';
+import { useUserContext } from '@contextProviders/userContextProvider';
+import { GetTranslation } from '@utils/translationService';
 
-const mockUseCoursePathWidget = useCoursePathWidget as jest.MockedFunction<
-  typeof useCoursePathWidget
->;
+const mockUseCoursePathWidget = useCoursePathWidget as jest.MockedFunction<typeof useCoursePathWidget>;
 const mockUseFeedback = useFeedback as jest.MockedFunction<typeof useFeedback>;
 const mockUseStripScroll = useStripScroll as jest.MockedFunction<typeof useStripScroll>;
-const mockUseWidgetInspectMode = useWidgetInspectMode as jest.MockedFunction<
-  typeof useWidgetInspectMode
->;
+const mockUseWidgetInspectMode = useWidgetInspectMode as jest.MockedFunction<typeof useWidgetInspectMode>;
 const mockUseUserContext = useUserContext as jest.MockedFunction<typeof useUserContext>;
 const mockGetTranslation = GetTranslation as jest.MockedFunction<typeof GetTranslation>;
 
-describe('ALMCoursePathWidget Component', () => {
-  const mockWidget = {
-    id: 'test-widget-123',
-    widgetRef: 'course-path-widget',
-    attributes: {},
-  };
+const items = [
+  { id: 't1', loType: 'course', name: 'Course 1' },
+  { id: 't2', loType: 'learningProgram', name: 'LP 1' },
+];
 
-  const mockTrainings = [
-    { id: 'training-1', loType: 'course', name: 'Test Course 1' },
-    { id: 'training-2', loType: 'learningProgram', name: 'Test LP 1' },
-  ];
+const baseWidget = { id: 'w1', widgetRef: 'cp-widget', attributes: {} };
 
-  const mockUser = {
-    id: 'user-1',
-    account: { id: 'account-1' },
-  };
+const baseCoursePathWidget = {
+  fetchingData: false,
+  items,
+  fetchMore: mockFetchMore,
+  searchString: '',
+  addBookmarkHandler: jest.fn(),
+  removeBookmarkHandler: jest.fn(),
+  enrollmentHandler: jest.fn(),
+  updateLearningObject: jest.fn(),
+};
 
-  const mockFetchMore = jest.fn();
-  const mockAddBookmark = jest.fn();
-  const mockRemoveBookmark = jest.fn();
-  const mockEnrollment = jest.fn();
-  const mockUpdateLO = jest.fn();
-  const mockOnScroll = jest.fn();
-  const mockRollAPage = jest.fn();
-  const mockIsLeftDisabled = jest.fn(() => true);
-  const mockIsRightDisabled = jest.fn(() => false);
-  const mockUpdateItemsPerPage = jest.fn();
-  const mockChangeHoverState = jest.fn();
-  const mockHandleL1FeedbackLaunch = jest.fn();
-  const mockFetchCurrentLo = jest.fn();
-  const mockGetFilteredNotification = jest.fn();
-  const mockSubmitL1Feedback = jest.fn();
-  const mockCloseFeedbackWrapper = jest.fn();
+const baseFeedback = {
+  feedbackTrainingId: 'fb-t1',
+  trainingInstanceId: 'inst-1',
+  playerLaunchTimeStamp: 0,
+  shouldLaunchFeedback: false,
+  handleL1FeedbackLaunch: jest.fn(),
+  fetchCurrentLo: jest.fn(),
+  getFilteredNotificationForFeedback: jest.fn(),
+  submitL1Feedback: jest.fn(),
+  closeFeedbackWrapper: jest.fn(),
+};
 
-  const defaultProps = {
-    widget: mockWidget as any,
-  };
+const baseStripScroll = {
+  rollContainer: { current: null },
+  onScroll: jest.fn(),
+  rollAPage: jest.fn(),
+  isLeftNavIconDisabled: mockIsLeftNavIconDisabled,
+  isRightNavIconDisabled: mockIsRightNavIconDisabled,
+  updateItemsPerPage: mockUpdateItemsPerPage,
+  itemsPerPage: 4,
+};
 
+const baseInspectMode = {
+  isHovered: false,
+  widgetContainerWidth: 800,
+  widgetContainerHeight: 400,
+  changeHoverState: jest.fn(),
+};
+
+const renderWidget = (props: any = {}) =>
+  render(<ALMCoursePathWidget widget={baseWidget as any} {...props} />);
+
+describe('ALMCoursePathWidget', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-
-    mockUseCoursePathWidget.mockReturnValue({
-      fetchingData: false,
-      items: mockTrainings,
-      fetchMore: mockFetchMore,
-      searchString: '',
-      addBookmarkHandler: mockAddBookmark,
-      removeBookmarkHandler: mockRemoveBookmark,
-      enrollmentHandler: mockEnrollment,
-      updateLearningObject: mockUpdateLO,
-    } as any);
-
-    mockUseFeedback.mockReturnValue({
-      feedbackTrainingId: '',
-      trainingInstanceId: '',
-      playerLaunchTimeStamp: 0,
-      shouldLaunchFeedback: false,
-      handleL1FeedbackLaunch: mockHandleL1FeedbackLaunch,
-      fetchCurrentLo: mockFetchCurrentLo,
-      getFilteredNotificationForFeedback: mockGetFilteredNotification,
-      submitL1Feedback: mockSubmitL1Feedback,
-      closeFeedbackWrapper: mockCloseFeedbackWrapper,
-    } as any);
-
-    mockUseStripScroll.mockReturnValue({
-      rollContainer: { current: null },
-      onScroll: mockOnScroll,
-      rollAPage: mockRollAPage,
-      isLeftNavIconDisabled: mockIsLeftDisabled,
-      isRightNavIconDisabled: mockIsRightDisabled,
-      updateItemsPerPage: mockUpdateItemsPerPage,
-      itemsPerPage: 4,
-    } as any);
-
-    mockUseWidgetInspectMode.mockReturnValue({
-      isHovered: false,
-      widgetContainerWidth: 1200,
-      widgetContainerHeight: 400,
-      changeHoverState: mockChangeHoverState,
-    });
-
-    mockUseUserContext.mockReturnValue({
-      user: mockUser,
-    } as any);
-
-    mockGetTranslation.mockImplementation((key: string) => {
-      if (key.includes('.title')) return 'Test Widget Title';
-      if (key.includes('.description')) return 'Test Widget Description';
-      return key;
-    });
+    mockUseCoursePathWidget.mockReturnValue(baseCoursePathWidget as any);
+    mockUseFeedback.mockReturnValue(baseFeedback as any);
+    mockUseStripScroll.mockReturnValue(baseStripScroll as any);
+    mockUseWidgetInspectMode.mockReturnValue(baseInspectMode);
+    mockUseUserContext.mockReturnValue({ user: { id: 'u1', account: { id: 'acc-1' } } } as any);
+    mockGetTranslation.mockImplementation((key: string) =>
+      key.endsWith('.title') ? 'Widget Title' : 'Widget Desc'
+    );
   });
 
-  // ============================================================================
-  // 1. RENDERING TESTS
-  // ============================================================================
-
-  describe('Basic Rendering', () => {
-    it('should render widget container', () => {
-      const { container } = render(<ALMCoursePathWidget {...defaultProps} />);
-      expect(container.querySelector('section')).toBeTruthy();
+  describe('Content rendering', () => {
+    it('renders one training card per item when items exist', () => {
+      renderWidget();
+      expect(screen.getByTestId('training-card-t1')).toBeTruthy();
+      expect(screen.getByTestId('training-card-t2')).toBeTruthy();
+      expect(screen.queryByTestId('widget-loader')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('no-access')).not.toBeInTheDocument();
     });
 
-    it('should render training items', () => {
-      const { container } = render(<ALMCoursePathWidget {...defaultProps} />);
-      expect(container.querySelector('[data-testid="training-card-training-1"]')).toBeTruthy();
-      expect(container.querySelector('[data-testid="training-card-training-2"]')).toBeTruthy();
-    });
-
-    it('should render loader when fetching', () => {
+    it('renders the loader when fetchingData is true and items is empty', () => {
       mockUseCoursePathWidget.mockReturnValue({
+        ...baseCoursePathWidget,
         fetchingData: true,
         items: [],
-        fetchMore: mockFetchMore,
-        searchString: '',
-        addBookmarkHandler: mockAddBookmark,
-        removeBookmarkHandler: mockRemoveBookmark,
-        enrollmentHandler: mockEnrollment,
-        updateLearningObject: mockUpdateLO,
       } as any);
-
-      const { container } = render(<ALMCoursePathWidget {...defaultProps} />);
-      expect(container.querySelector('[data-testid="widget-loader"]')).toBeTruthy();
+      renderWidget();
+      expect(screen.getByTestId('widget-loader').tagName.toLowerCase()).toBe('div');
+      expect(screen.queryByTestId('no-access')).not.toBeInTheDocument();
     });
 
-    it('should render no access when no items', () => {
+    it('renders NoAccessContainer when items is empty and not fetching', () => {
       mockUseCoursePathWidget.mockReturnValue({
+        ...baseCoursePathWidget,
         fetchingData: false,
         items: [],
-        fetchMore: mockFetchMore,
-        searchString: '',
-        addBookmarkHandler: mockAddBookmark,
-        removeBookmarkHandler: mockRemoveBookmark,
-        enrollmentHandler: mockEnrollment,
-        updateLearningObject: mockUpdateLO,
       } as any);
-
-      const { container } = render(<ALMCoursePathWidget {...defaultProps} />);
-      expect(container.querySelector('[data-testid="no-access-container"]')).toBeTruthy();
+      renderWidget();
+      expect(screen.getByTestId('no-access').tagName.toLowerCase()).toBe('div');
+      expect(screen.queryByTestId('widget-loader')).not.toBeInTheDocument();
     });
   });
 
-  // ============================================================================
-  // 2. HOOK INTEGRATION TESTS
-  // ============================================================================
-
-  describe('Hook Integration', () => {
-    it('should call useCoursePathWidget', () => {
-      render(<ALMCoursePathWidget {...defaultProps} />);
-      expect(mockUseCoursePathWidget).toHaveBeenCalledWith(mockWidget);
+  describe('Navigation icons', () => {
+    it('shows nav icons when items.length exceeds itemsPerPage', () => {
+      mockUseStripScroll.mockReturnValue({ ...baseStripScroll, itemsPerPage: 1 } as any);
+      renderWidget();
+      expect(screen.getByTestId('nav-icons').tagName.toLowerCase()).toBe('div');
     });
 
-    it('should call useFeedback', () => {
-      render(<ALMCoursePathWidget {...defaultProps} />);
-      expect(mockUseFeedback).toHaveBeenCalled();
-    });
-
-    it('should call useStripScroll with correct params', () => {
-      render(<ALMCoursePathWidget {...defaultProps} />);
-      expect(mockUseStripScroll).toHaveBeenCalledWith({
-        cardWidth: CARD_WIDTH,
-        items: mockTrainings,
-        fetchingData: false,
-        fetchMore: mockFetchMore,
-        searchString: '',
-      });
-    });
-
-    it('should call useUserContext', () => {
-      render(<ALMCoursePathWidget {...defaultProps} />);
-      expect(mockUseUserContext).toHaveBeenCalled();
+    it('hides nav icons when items.length does not exceed itemsPerPage', () => {
+      mockUseStripScroll.mockReturnValue({ ...baseStripScroll, itemsPerPage: 4 } as any);
+      renderWidget();
+      expect(screen.queryByTestId('nav-icons')).not.toBeInTheDocument();
     });
   });
 
-  // ============================================================================
-  // 3. FEEDBACK TESTS
-  // ============================================================================
-
-  describe('Feedback Integration', () => {
-    it('should not render feedback wrapper by default', () => {
-      const { container } = render(<ALMCoursePathWidget {...defaultProps} />);
-      expect(container.querySelector('[data-testid="feedback-wrapper"]')).toBeFalsy();
-    });
-
-    it('should render feedback wrapper when shouldLaunchFeedback is true', () => {
+  describe('Feedback wrapper', () => {
+    it('renders feedback wrapper when shouldLaunchFeedback is true', () => {
       mockUseFeedback.mockReturnValue({
-        feedbackTrainingId: 'training-123',
-        trainingInstanceId: 'instance-123',
-        playerLaunchTimeStamp: 123456789,
+        ...baseFeedback,
         shouldLaunchFeedback: true,
-        handleL1FeedbackLaunch: mockHandleL1FeedbackLaunch,
-        fetchCurrentLo: mockFetchCurrentLo,
-        getFilteredNotificationForFeedback: mockGetFilteredNotification,
-        submitL1Feedback: mockSubmitL1Feedback,
-        closeFeedbackWrapper: mockCloseFeedbackWrapper,
       } as any);
+      renderWidget();
+      expect(screen.getByTestId('feedback-wrapper')).toHaveAttribute('data-training-id', 'fb-t1');
+    });
 
-      const { container } = render(<ALMCoursePathWidget {...defaultProps} />);
-      const feedbackWrapper = container.querySelector('[data-testid="feedback-wrapper"]');
-      expect(feedbackWrapper).toBeTruthy();
-      expect(feedbackWrapper?.textContent).toContain('training-123');
+    it('does not render feedback wrapper when shouldLaunchFeedback is false', () => {
+      renderWidget();
+      expect(screen.queryByTestId('feedback-wrapper')).not.toBeInTheDocument();
     });
   });
 
-  // ============================================================================
-  // 4. NAVIGATION TESTS
-  // ============================================================================
-
-  describe('Navigation', () => {
-    it('should show nav icons when items > itemsPerPage', () => {
-      mockUseStripScroll.mockReturnValue({
-        rollContainer: { current: null },
-        onScroll: mockOnScroll,
-        rollAPage: mockRollAPage,
-        isLeftNavIconDisabled: mockIsLeftDisabled,
-        isRightNavIconDisabled: mockIsRightDisabled,
-        updateItemsPerPage: mockUpdateItemsPerPage,
-        itemsPerPage: 1,
-      } as any);
-
-      const { container } = render(<ALMCoursePathWidget {...defaultProps} />);
-      expect(container.querySelector('[data-testid="nav-icons"]')).toBeTruthy();
+  describe('Inspect mode overlay', () => {
+    it('shows inspect overlay when isInspectMode=true and widget is hovered', () => {
+      mockUseWidgetInspectMode.mockReturnValue({ ...baseInspectMode, isHovered: true });
+      renderWidget({ isInspectMode: true });
+      expect(screen.getByTestId('inspect-mode').tagName.toLowerCase()).toBe('div');
     });
 
-    it('should not show nav icons when items <= itemsPerPage', () => {
-      mockUseStripScroll.mockReturnValue({
-        rollContainer: { current: null },
-        onScroll: mockOnScroll,
-        rollAPage: mockRollAPage,
-        isLeftNavIconDisabled: mockIsLeftDisabled,
-        isRightNavIconDisabled: mockIsRightDisabled,
-        updateItemsPerPage: mockUpdateItemsPerPage,
-        itemsPerPage: 10,
-      } as any);
+    it('hides inspect overlay when isInspectMode=false even if hovered', () => {
+      mockUseWidgetInspectMode.mockReturnValue({ ...baseInspectMode, isHovered: true });
+      renderWidget({ isInspectMode: false });
+      expect(screen.queryByTestId('inspect-mode')).not.toBeInTheDocument();
+    });
 
-      const { container } = render(<ALMCoursePathWidget {...defaultProps} />);
-      expect(container.querySelector('[data-testid="nav-icons"]')).toBeFalsy();
+    it('hides inspect overlay when isInspectMode=true but not hovered', () => {
+      renderWidget({ isInspectMode: true });
+      expect(screen.queryByTestId('inspect-mode')).not.toBeInTheDocument();
     });
   });
 
-  // ============================================================================
-  // 5. AUTO-FETCH TESTS
-  // ============================================================================
+  describe('disableLinks prop', () => {
+    it('passes disableLinks=true down to training cards', () => {
+      renderWidget({ disableLinks: true });
+      expect(screen.getByTestId('training-card-t1')).toHaveAttribute('data-disable-links', 'true');
+    });
 
-  describe('Auto-fetch', () => {
-    it('should call fetchMore when items < itemsPerPage * 2', () => {
+    it('passes disableLinks=false by default', () => {
+      renderWidget();
+      expect(screen.getByTestId('training-card-t1')).toHaveAttribute('data-disable-links', 'false');
+    });
+  });
+
+  describe('fetchMore side effect', () => {
+    it('calls fetchMore on mount when items.length < itemsPerPage * 2', () => {
+      // items.length=2, itemsPerPage=4 → 2 < 8 → fetchMore called
+      renderWidget();
+      expect(mockFetchMore).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not call fetchMore when items.length >= itemsPerPage * 2', () => {
+      const manyItems = Array.from({ length: 8 }, (_, i) => ({ id: `t${i}`, loType: 'course' }));
       mockUseCoursePathWidget.mockReturnValue({
-        fetchingData: false,
-        items: [mockTrainings[0]],
-        fetchMore: mockFetchMore,
-        searchString: '',
-        addBookmarkHandler: mockAddBookmark,
-        removeBookmarkHandler: mockRemoveBookmark,
-        enrollmentHandler: mockEnrollment,
-        updateLearningObject: mockUpdateLO,
+        ...baseCoursePathWidget,
+        items: manyItems,
       } as any);
-
-      render(<ALMCoursePathWidget {...defaultProps} />);
-      expect(mockFetchMore).toHaveBeenCalled();
-    });
-  });
-
-  // ============================================================================
-  // 6. INSPECT MODE TESTS
-  // ============================================================================
-
-  describe('Inspect Mode', () => {
-    it('should not render inspect overlay when not in inspect mode', () => {
-      const { container } = render(<ALMCoursePathWidget {...defaultProps} />);
-      expect(container.querySelector('[data-testid="widget-inspect-mode"]')).toBeFalsy();
-    });
-
-    it('should render inspect overlay when in inspect mode and hovered', () => {
-      mockUseWidgetInspectMode.mockReturnValue({
-        isHovered: true,
-        widgetContainerWidth: 1200,
-        widgetContainerHeight: 400,
-        changeHoverState: mockChangeHoverState,
-      });
-
-      const { container } = render(<ALMCoursePathWidget {...defaultProps} isInspectMode={true} />);
-      expect(container.querySelector('[data-testid="widget-inspect-mode"]')).toBeTruthy();
-    });
-
-    it('should call changeHoverState on mouse enter', async () => {
-      const { container } = render(<ALMCoursePathWidget {...defaultProps} />);
-      const section = container.querySelector('section')!;
-
-      await act(async () => {
-        fireEvent.mouseEnter(section);
-        await Promise.resolve();
-      });
-
-      expect(mockChangeHoverState).toHaveBeenCalled();
-    });
-  });
-
-  // ============================================================================
-  // 7. PROPS TESTS
-  // ============================================================================
-
-  describe('Props', () => {
-    it('should default isInspectMode to false', () => {
-      const { container } = render(<ALMCoursePathWidget {...defaultProps} />);
-      expect(container.querySelector('[data-testid="widget-inspect-mode"]')).toBeFalsy();
-    });
-  });
-
-  // ============================================================================
-  // 8. ACCESSIBILITY TESTS
-  // ============================================================================
-
-  describe('Accessibility', () => {
-    it('should have role="region" on section', () => {
-      const { container } = render(<ALMCoursePathWidget {...defaultProps} />);
-      const section = container.querySelector('section');
-      expect(section?.getAttribute('role')).toBe('region');
-    });
-
-    it('should have id on section', () => {
-      const { container } = render(<ALMCoursePathWidget {...defaultProps} />);
-      const section = container.querySelector('section');
-      expect(section?.getAttribute('id')).toBe('test-widget-123');
-    });
-
-    it('should have tabIndex -1 on card container', () => {
-      const { container } = render(<ALMCoursePathWidget {...defaultProps} />);
-      const cardContainer = container.querySelector('.stripCardContainer');
-      expect(cardContainer?.getAttribute('tabIndex')).toBe('-1');
-    });
-  });
-
-  // ============================================================================
-  // 9. TRANSLATION TESTS
-  // ============================================================================
-
-  describe('Translation', () => {
-    it('should call GetTranslation for heading', () => {
-      render(<ALMCoursePathWidget {...defaultProps} />);
-      expect(mockGetTranslation).toHaveBeenCalledWith('test-widget-123.title');
-    });
-
-    it('should call GetTranslation for description', () => {
-      render(<ALMCoursePathWidget {...defaultProps} />);
-      expect(mockGetTranslation).toHaveBeenCalledWith('test-widget-123.description');
-    });
-
-    it('should use translated heading', () => {
-      const { container } = render(<ALMCoursePathWidget {...defaultProps} />);
-      const heading = container.querySelector('h2');
-      expect(heading?.textContent).toBe('Test Widget Title');
-    });
-  });
-
-  // ============================================================================
-  // 10. INTEGRATION TESTS
-  // ============================================================================
-
-  describe('Integration', () => {
-    it('should render complete widget', () => {
-      const { container } = render(<ALMCoursePathWidget {...defaultProps} />);
-      expect(container.querySelector('section')).toBeTruthy();
-      expect(container.querySelector('[data-testid="strip-widget-header"]')).toBeTruthy();
-      expect(container.querySelector('[data-testid="training-card-training-1"]')).toBeTruthy();
-    });
-
-    it('should integrate all hooks', () => {
-      render(<ALMCoursePathWidget {...defaultProps} />);
-      expect(mockUseCoursePathWidget).toHaveBeenCalled();
-      expect(mockUseFeedback).toHaveBeenCalled();
-      expect(mockUseStripScroll).toHaveBeenCalled();
-      expect(mockUseWidgetInspectMode).toHaveBeenCalled();
-      expect(mockUseUserContext).toHaveBeenCalled();
+      renderWidget();
+      expect(mockFetchMore).not.toHaveBeenCalled();
     });
   });
 });

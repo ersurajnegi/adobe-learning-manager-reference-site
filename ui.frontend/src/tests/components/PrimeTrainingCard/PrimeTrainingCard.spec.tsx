@@ -11,675 +11,381 @@ governing permissions and limitations under the License.
 */
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
-import PrimeTrainingCard from '@components/Catalog/PrimeTrainingCard/PrimeTrainingCard';
-import '@testing-library/jest-dom/extend-expect';
+import userEvent from '@testing-library/user-event';
 import { Provider as ReduxProvider } from 'react-redux';
 import { Provider as SpectrumProvider, defaultTheme } from '@adobe/react-spectrum';
-import { BrowserRouter } from 'react-router-dom';
 import { IntlProvider } from 'react-intl';
-
-// Mock the reducer
-jest.mock('../../../index', () => ({
-  reducer: jest.fn((state = {}) => state),
-}));
-
-// Mock UserContextProvider
-jest.mock('@contextProviders/userContextProvider', () => {
-  const mockUser = {
-    id: 'user123',
-    name: 'Test User',
-    account: { id: 'account123' },
-  };
-
-  return {
-    ...jest.requireActual('@contextProviders/userContextProvider'),
-    useUserContext: jest.fn(() => ({ user: mockUser })),
-    UserContextProvider: ({ children }: any) => <div>{children}</div>,
-  };
-});
-
-// Mock utilities
-jest.mock('@utils/global', () => ({
-  ...jest.requireActual('@utils/global'),
-  navigateToLogin: jest.fn(),
-  getALMUser: jest.fn(() =>
-    Promise.resolve({
-      user: {
-        id: 'user123',
-        name: 'Test User',
-        account: { id: 'account123' },
-      },
-    })
-  ),
-}));
+import PrimeTrainingCard from '@components/Catalog/PrimeTrainingCard/PrimeTrainingCard';
+import '@testing-library/jest-dom/extend-expect';
+import store from '../../../store/APIStore';
 
 jest.mock('@utils/translationService', () => ({
-  GetTranslation: jest.fn((key: string, useDefault?: boolean) => {
-    const translations: Record<string, string> = {
-      'alm.text.description': 'Description',
-      'alm.jobaid.view': 'View',
-      'alm.text.download': 'Download',
-      'alm.catalog.card.skills.label': 'Skills',
+  GetTranslation: (key: string) => {
+    const map: Record<string, string> = {
       'alm.training.course': 'Course',
       'alm.training.learningProgram': 'Learning Program',
       'alm.training.jobAid': 'Job Aid',
-      'alm.text.format.self.paced': 'Self Paced',
-      'alm.label.view': 'View {name}',
+      'alm.format.selfPaced': 'Self Paced',
+      'alm.catalog.card.skills.label': 'Skills',
+      'alm.jobaid.view': 'View',
+      'alm.text.download': 'Download',
     };
-    return translations[key] || key;
-  }),
-  formatMap: {
-    'self-paced': 'alm.text.format.self.paced',
+    return map[key] || key;
   },
+  formatMap: { 'Self Paced': 'alm.format.selfPaced' },
 }));
 
 jest.mock('@utils/dateTime', () => ({
-  modifyTimeDDMMYY: jest.fn((date: string) => '01/01/2024'),
+  modifyTimeDDMMYY: (date: string) => (date ? '12/31/2024' : ''),
 }));
 
 jest.mock('@utils/price', () => ({
-  getFormattedPrice: jest.fn((price: string) => `$${price}`),
+  getFormattedPrice: (price: string) => `$${price}`,
   isCommerceEnabled: jest.fn(() => true),
 }));
 
+jest.mock('@utils/global', () => ({
+  navigateToLogin: jest.fn(),
+}));
+
 jest.mock('@utils/inline_svg', () => ({
-  SEND_SVG: () => <span data-testid="send-icon">→</span>,
-  THREE_DOTS_MENU_SVG: () => <span data-testid="menu-icon">⋮</span>,
+  SEND_SVG: () => null,
+  THREE_DOTS_MENU_SVG: () => null,
 }));
 
-jest.mock('@components/ALMRatings', () => ({
-  ALMStarRating: ({ avgRating, ratingsCount }: any) => (
-    <div data-testid="star-rating">
-      {avgRating} stars ({ratingsCount} ratings)
-    </div>
-  ),
-}));
-
-// Mock hooks
-const mockCardClickHandler = jest.fn();
-const mockEnroll = jest.fn();
-const mockUnenroll = jest.fn();
-const mockNameClickHandler = jest.fn();
-
-jest.mock('@hooks/catalog/useTrainingCard', () => ({
-  useTrainingCard: jest.fn(() => ({
-    format: 'self-paced',
-    type: 'course',
-    skillNames: 'React, TypeScript',
-    name: 'Test Training',
-    description: 'Test Description',
-    imageUrl: 'https://example.com/image.jpg',
-    cardBgStyle: { backgroundImage: 'url(test.jpg)' },
-    enrollment: null,
-    cardClickHandler: mockCardClickHandler,
-  })),
-}));
-
-jest.mock('@hooks', () => ({
-  useTrainingPage: jest.fn(() => ({
-    enrollmentHandler: jest.fn(),
-    unEnrollmentHandler: jest.fn(),
-    jobAidClickHandler: jest.fn(),
-  })),
-}));
-
-jest.mock('@hooks/useJobAids', () => ({
-  useJobAids: jest.fn(() => ({
-    enroll: mockEnroll,
-    unenroll: mockUnenroll,
-    jobAidAddToListMsg: 'Add to My Learning',
-    jobAidRemoveToListMsg: 'Remove from My Learning',
-    nameClickHandler: mockNameClickHandler,
-    isEnrolled: false,
-  })),
-}));
-
+// useCanShowRating is a jest.fn() — implementation restored in beforeEach (resetMocks: true clears it)
 jest.mock('@utils/hooks', () => ({
   useCanShowRating: jest.fn(() => true),
 }));
 
-import store from '../../../store/APIStore';
-import { UserContextProvider } from '@contextProviders/userContextProvider';
-import { DeviceTypeProvider } from '@contextProviders/DeviceContextProvider';
+jest.mock('@components/ALMRatings', () => ({
+  ALMStarRating: () => <div data-testid="star-rating" />,
+}));
 
-// Translation messages
-const messages = {
-  'alm.label.view': 'View {name}',
-  'alm.catalog.card.complete.label': 'Complete',
+jest.mock('@contextProviders/userContextProvider', () => ({
+  useUserContext: () => ({ user: { id: 'user1', account: {} } }),
+  UserContextProvider: ({ children }: any) => <>{children}</>,
+}));
+
+// Hook mocks — return values restored in beforeEach (resetMocks: true clears mockReturnValue)
+jest.mock('@hooks/catalog/useTrainingCard', () => ({
+  useTrainingCard: jest.fn(),
+}));
+
+jest.mock('@hooks', () => ({
+  useTrainingPage: jest.fn(),
+}));
+
+jest.mock('@hooks/useJobAids', () => ({
+  useJobAids: jest.fn(),
+}));
+
+// Messages for formatMessage calls that have no defaultMessage in the component source
+const intlMessages = {
   'alm.catalog.card.due.date': 'Due: {0}',
   'alm.catalog.card.progress.percent': '{0}% complete',
+  'alm.label.view': 'View {name}',
 };
 
-// Render helper
-const renderWithProviders = (component: React.ReactElement) => {
-  return render(
-    <BrowserRouter>
-      <ReduxProvider store={store}>
-        <IntlProvider locale="en" defaultLocale="en" messages={messages}>
-          <SpectrumProvider theme={defaultTheme}>
-            <UserContextProvider>
-              <DeviceTypeProvider>{component}</DeviceTypeProvider>
-            </UserContextProvider>
-          </SpectrumProvider>
+const renderCard = (props: any) =>
+  render(
+    <ReduxProvider store={store}>
+      <SpectrumProvider theme={defaultTheme}>
+        <IntlProvider locale="en" messages={intlMessages}>
+          <PrimeTrainingCard {...props} />
         </IntlProvider>
-      </ReduxProvider>
-    </BrowserRouter>
+      </SpectrumProvider>
+    </ReduxProvider>
   );
-};
 
-// Mock data
-const mockTraining = {
-  id: 'training123',
-  name: 'React Fundamentals',
-  description: 'Learn React basics',
+const makeTraining = (overrides: object = {}) => ({
+  id: 'training-1',
   loType: 'course',
-  price: '99.99',
-  datePublished: '2024-01-01T00:00:00.000Z',
-  rating: {
-    averageRating: 4.5,
-    ratingsCount: 100,
-  },
+  price: null,
+  rating: null,
   instances: [],
-};
+  ...overrides,
+});
 
-const mockJobAidTraining = {
-  ...mockTraining,
-  id: 'jobaid123',
-  name: 'Quick Reference Guide',
-  loType: 'jobAid',
-  instances: [
-    {
-      loResources: [
-        {
-          resources: [
-            {
-              downloadUrl: 'https://example.com/download',
-              contentType: 'pdf',
-            },
-          ],
-        },
-      ],
-    },
-  ],
-};
-
-const mockEnrolledTraining = {
-  ...mockTraining,
-  enrollment: {
-    id: 'enrollment123',
-    progressPercent: 50,
-    hasPassed: false,
-    completionDeadline: '2024-12-31T00:00:00.000Z',
-    loInstance: {},
-  },
-};
-
-const defaultProps = {
-  training: mockTraining as any,
+const makeProps = (training: any = makeTraining()) => ({
+  training,
   guest: false,
   signUpURL: '',
   almDomain: 'test.example.com',
-};
+});
+
+const makeCardHookReturn = (overrides: object = {}) => ({
+  format: 'Self Paced',
+  type: 'course',
+  skillNames: 'React, TypeScript',
+  name: 'Test Training',
+  description: 'Test Description',
+  imageUrl: '',
+  cardBgStyle: {},
+  enrollment: null,
+  cardClickHandler: jest.fn(),
+  ...overrides,
+});
+
+const makeJobAidsHookReturn = (overrides: object = {}) => ({
+  enroll: jest.fn(),
+  unenroll: jest.fn(),
+  jobAidAddToListMsg: 'Add to My Learning',
+  jobAidRemoveToListMsg: 'Remove from My Learning',
+  nameClickHandler: jest.fn(),
+  isEnrolled: false,
+  ...overrides,
+});
 
 describe('PrimeTrainingCard', () => {
-  let mockUseTrainingCard: any;
-  let mockUseJobAids: any;
-  let mockUseTrainingPage: any;
+  let mockUseTrainingCard: jest.Mock;
+  let mockUseTrainingPage: jest.Mock;
+  let mockUseJobAids: jest.Mock;
 
   beforeEach(() => {
-    jest.clearAllMocks();
-    jest.spyOn(store, 'getState').mockReturnValue({} as any);
-
-    // Reset hook mocks
     mockUseTrainingCard = require('@hooks/catalog/useTrainingCard').useTrainingCard;
-    mockUseTrainingCard.mockReturnValue({
-      format: 'self-paced',
-      type: 'course',
-      skillNames: 'React, TypeScript',
-      name: 'Test Training',
-      description: 'Test Description',
-      imageUrl: 'https://example.com/image.jpg',
-      cardBgStyle: { backgroundImage: 'url(test.jpg)' },
-      enrollment: null,
-      cardClickHandler: mockCardClickHandler,
-    });
-
     mockUseTrainingPage = require('@hooks').useTrainingPage;
+    mockUseJobAids = require('@hooks/useJobAids').useJobAids;
+
+    mockUseTrainingCard.mockReturnValue(makeCardHookReturn());
     mockUseTrainingPage.mockReturnValue({
       enrollmentHandler: jest.fn(),
       unEnrollmentHandler: jest.fn(),
       jobAidClickHandler: jest.fn(),
     });
+    mockUseJobAids.mockReturnValue(makeJobAidsHookReturn());
 
-    mockUseJobAids = require('@hooks/useJobAids').useJobAids;
-    mockUseJobAids.mockReturnValue({
-      enroll: mockEnroll,
-      unenroll: mockUnenroll,
-      jobAidAddToListMsg: 'Add to My Learning',
-      jobAidRemoveToListMsg: 'Remove from My Learning',
-      nameClickHandler: mockNameClickHandler,
-      isEnrolled: false,
-    });
+    require('@utils/price').isCommerceEnabled.mockReturnValue(true);
+    require('@utils/hooks').useCanShowRating.mockReturnValue(true);
+
+    jest.spyOn(store, 'getState').mockReturnValue({} as any);
   });
 
   afterEach(() => {
     jest.restoreAllMocks();
   });
 
-  describe('Basic Rendering', () => {
-    it('should render without crashing', () => {
-      expect(() => {
-        renderWithProviders(<PrimeTrainingCard {...defaultProps} />);
-      }).not.toThrow();
-    });
+  describe('Card click', () => {
+    it('cardClickHandler_cardClicked_callsHandler', () => {
+      const cardClickHandler = jest.fn();
+      mockUseTrainingCard.mockReturnValue(makeCardHookReturn({ cardClickHandler }));
+      const { container } = renderCard(makeProps());
 
-    it('should render as a list item', async () => {
-      const { container } = renderWithProviders(<PrimeTrainingCard {...defaultProps} />);
-      const name = await screen.findByText('Test Training');
-      expect(name).toBeInTheDocument();
+      userEvent.click(container.querySelector('[role="link"]')!);
 
-      const listItem = container.querySelector('li');
-      expect(listItem).toBeInTheDocument();
-    });
-
-    it('should display training name', async () => {
-      renderWithProviders(<PrimeTrainingCard {...defaultProps} />);
-      const name = await screen.findByText('Test Training');
-      expect(name).toBeInTheDocument();
-    });
-
-    it('should display training description', async () => {
-      renderWithProviders(<PrimeTrainingCard {...defaultProps} />);
-      const description = await screen.findByText('Test Description');
-      expect(description).toBeInTheDocument();
-    });
-
-    it('should display training type', async () => {
-      const { container } = renderWithProviders(<PrimeTrainingCard {...defaultProps} />);
-      await screen.findByText('Test Training');
-
-      // Check that training type class exists
-      const trainingType = container.querySelector('[class*="trainingType"]');
-      expect(trainingType).toBeInTheDocument();
-    });
-
-    it('should display format label', async () => {
-      const { container } = renderWithProviders(<PrimeTrainingCard {...defaultProps} />);
-      await screen.findByText('Test Training');
-
-      // Check that format class exists
-      const format = container.querySelector('[class*="format"]');
-      expect(format).toBeInTheDocument();
+      expect(cardClickHandler).toHaveBeenCalledTimes(1);
     });
   });
 
-  describe('Skills Display', () => {
-    it('should display skills label and value', async () => {
-      const { container } = renderWithProviders(<PrimeTrainingCard {...defaultProps} />);
-      await screen.findByText('Test Training');
+  describe('Price', () => {
+    it('price_commerceEnabledWithPrice_rendersPriceLabel', () => {
+      renderCard(makeProps(makeTraining({ price: '99.99' })));
 
-      // Check for skills value in the component
-      const skillsElement = container.querySelector(
-        '[class*="skillsValue"], [class*="extraLabel"]'
-      );
-      expect(skillsElement).toBeInTheDocument();
+      expect(screen.getByText('$99.99')).toBeInTheDocument();
     });
 
-    it('should display send icon with skills', async () => {
-      renderWithProviders(<PrimeTrainingCard {...defaultProps} />);
-      await screen.findByText('Test Training');
+    it('price_commerceDisabled_priceNotRendered', () => {
+      require('@utils/price').isCommerceEnabled.mockReturnValue(false);
+      renderCard(makeProps(makeTraining({ price: '99.99' })));
 
-      const sendIcon = screen.getByTestId('send-icon');
-      expect(sendIcon).toBeInTheDocument();
-    });
-  });
-
-  describe('Price Display', () => {
-    it('should display price when available and commerce is enabled', async () => {
-      renderWithProviders(<PrimeTrainingCard {...defaultProps} />);
-      await screen.findByText('Test Training');
-
-      // Verify that commerce check was performed
-      const { isCommerceEnabled } = require('@utils/price');
-      expect(isCommerceEnabled).toHaveBeenCalled();
+      expect(screen.queryByText(/\$/)).not.toBeInTheDocument();
     });
 
-    it('should not display price when commerce is disabled', async () => {
-      const isCommerceEnabled = require('@utils/price').isCommerceEnabled;
-      isCommerceEnabled.mockReturnValue(false);
+    it('price_nullPrice_priceNotRendered', () => {
+      renderCard(makeProps(makeTraining({ price: null })));
 
-      renderWithProviders(<PrimeTrainingCard {...defaultProps} />);
-      await screen.findByText('Test Training');
-
-      expect(screen.queryByText('$99.99')).not.toBeInTheDocument();
+      expect(screen.queryByText(/\$/)).not.toBeInTheDocument();
     });
   });
 
-  describe('Rating Display', () => {
-    it('should display star rating when available', async () => {
-      const { container } = renderWithProviders(<PrimeTrainingCard {...defaultProps} />);
-      await screen.findByText('Test Training');
+  describe('Rating', () => {
+    it('rating_canShowRatingTrue_rendersStarRating', () => {
+      renderCard(makeProps());
 
-      // Rating may not be immediately visible, check if useCanShowRating was called
-      const useCanShowRating = require('@utils/hooks').useCanShowRating;
-      expect(useCanShowRating).toHaveBeenCalled();
+      expect(screen.getByTestId('star-rating')).toBeInTheDocument();
     });
 
-    it('should not display rating when useCanShowRating returns false', async () => {
-      const useCanShowRating = require('@utils/hooks').useCanShowRating;
-      useCanShowRating.mockReturnValue(false);
-
-      renderWithProviders(<PrimeTrainingCard {...defaultProps} />);
-      await screen.findByText('Test Training');
+    it('rating_canShowRatingFalse_starRatingNotRendered', () => {
+      require('@utils/hooks').useCanShowRating.mockReturnValue(false);
+      renderCard(makeProps());
 
       expect(screen.queryByTestId('star-rating')).not.toBeInTheDocument();
     });
   });
 
-  describe('Enrollment State', () => {
-    it('should display progress bar for enrolled training', async () => {
-      mockUseTrainingCard.mockReturnValue({
-        format: 'self-paced',
-        type: 'course',
-        skillNames: 'React',
-        name: 'Test Training',
-        description: 'Test Description',
-        imageUrl: '',
-        cardBgStyle: {},
-        enrollment: mockEnrolledTraining.enrollment,
-        cardClickHandler: mockCardClickHandler,
-      });
+  describe('Skills', () => {
+    it('skills_withSkillNames_rendersSkillsValue', () => {
+      mockUseTrainingCard.mockReturnValue(makeCardHookReturn({ skillNames: 'React, TypeScript' }));
+      const { container } = renderCard(makeProps());
 
-      const props = { ...defaultProps, training: mockEnrolledTraining as any };
-      renderWithProviders(<PrimeTrainingCard {...props} />);
-      await screen.findByText('Test Training');
+      expect(container.querySelector('.skillsValue')?.textContent).toBe('React, TypeScript');
+    });
+
+    it('skills_noSkillNames_skillsValueNotRendered', () => {
+      mockUseTrainingCard.mockReturnValue(makeCardHookReturn({ skillNames: '' }));
+      const { container } = renderCard(makeProps());
+
+      expect(container.querySelector('.skillsValue')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('Progress and completion', () => {
+    it('progress_enrolledInProgress_rendersProgressPercent', () => {
+      mockUseTrainingCard.mockReturnValue(makeCardHookReturn({
+        enrollment: { progressPercent: 50, hasPassed: false },
+      }));
+      renderCard(makeProps());
 
       expect(screen.getByText('50% complete')).toBeInTheDocument();
     });
 
-    it('should display "Complete" label for passed training', async () => {
-      const completedTraining = {
-        ...mockEnrolledTraining,
-        enrollment: {
-          ...mockEnrolledTraining.enrollment,
-          hasPassed: true,
-        },
-      };
-
-      mockUseTrainingCard.mockReturnValue({
-        format: 'self-paced',
-        type: 'course',
-        skillNames: 'React',
-        name: 'Test Training',
-        description: 'Test Description',
-        imageUrl: '',
-        cardBgStyle: {},
-        enrollment: completedTraining.enrollment,
-        cardClickHandler: mockCardClickHandler,
-      });
-
-      const props = { ...defaultProps, training: completedTraining as any };
-      renderWithProviders(<PrimeTrainingCard {...props} />);
-      await screen.findByText('Test Training');
+    it('progress_enrolledHasPassed_rendersCompleteLabel', () => {
+      mockUseTrainingCard.mockReturnValue(makeCardHookReturn({
+        enrollment: { progressPercent: 100, hasPassed: true },
+      }));
+      renderCard(makeProps());
 
       expect(screen.getByText('Complete')).toBeInTheDocument();
     });
 
-    it('should display due date for enrolled training', async () => {
-      mockUseTrainingCard.mockReturnValue({
-        format: 'self-paced',
-        type: 'course',
-        skillNames: 'React',
-        name: 'Test Training',
-        description: 'Test Description',
-        imageUrl: '',
-        cardBgStyle: {},
-        enrollment: mockEnrolledTraining.enrollment,
-        cardClickHandler: mockCardClickHandler,
-      });
+    it('progress_notEnrolled_progressNotRendered', () => {
+      renderCard(makeProps());
 
-      const props = { ...defaultProps, training: mockEnrolledTraining as any };
-      renderWithProviders(<PrimeTrainingCard {...props} />);
-      await screen.findByText('Test Training');
-
-      expect(screen.getByText(/Due:/)).toBeInTheDocument();
+      expect(screen.queryByText(/% complete/)).not.toBeInTheDocument();
+      expect(screen.queryByText('Complete')).not.toBeInTheDocument();
     });
   });
 
-  describe('Job Aid Features', () => {
-    beforeEach(() => {
-      mockUseTrainingCard.mockReturnValue({
-        format: 'self-paced',
-        type: 'jobAid',
-        skillNames: 'React',
-        name: 'Quick Reference Guide',
-        description: 'Job Aid Description',
-        imageUrl: '',
-        cardBgStyle: {},
-        enrollment: null,
-        cardClickHandler: mockCardClickHandler,
-      });
+  describe('Due date', () => {
+    it('completionDeadline_enrolledWithDeadline_rendersDueDate', () => {
+      mockUseTrainingCard.mockReturnValue(makeCardHookReturn({
+        enrollment: { progressPercent: 50, hasPassed: false, completionDeadline: '2024-12-31T00:00:00.000Z' },
+      }));
+      renderCard(makeProps());
+
+      expect(screen.getByText('Due: 12/31/2024')).toBeInTheDocument();
     });
 
-    it('should display "View" option for job aids', async () => {
-      const { container } = renderWithProviders(
-        <PrimeTrainingCard {...defaultProps} training={mockJobAidTraining as any} />
-      );
-      await screen.findByText('Quick Reference Guide');
+    it('completionDeadline_noDeadline_dueDateNotRendered', () => {
+      mockUseTrainingCard.mockReturnValue(makeCardHookReturn({
+        enrollment: { progressPercent: 50, hasPassed: false, completionDeadline: null },
+      }));
+      renderCard(makeProps());
 
-      // Check for job aid action container
-      const jobAidAction = container.querySelector('[class*="jobAidAction"]');
-      expect(jobAidAction).toBeInTheDocument();
+      expect(screen.queryByText(/Due:/)).not.toBeInTheDocument();
+    });
+  });
+
+  describe('Hover', () => {
+    it('hover_mouseEnterDescriptionContainer_addsHoverClass', () => {
+      const { container } = renderCard(makeProps());
+
+      fireEvent.mouseEnter(container.querySelector('.descriptionContainer')!);
+
+      expect(container.querySelector('.card')).toHaveClass('hover');
     });
 
-    it('should display "Add to My Learning" for non-enrolled job aids', async () => {
-      const props = { ...defaultProps, training: mockJobAidTraining as any };
-      renderWithProviders(<PrimeTrainingCard {...props} />);
-      await screen.findByText('Quick Reference Guide');
+    it('hover_mouseLeaveCard_removesHoverClass', () => {
+      const { container } = renderCard(makeProps());
 
+      fireEvent.mouseEnter(container.querySelector('.descriptionContainer')!);
+      fireEvent.mouseLeave(container.querySelector('[role="link"]')!);
+
+      expect(container.querySelector('.card')).not.toHaveClass('hover');
+    });
+  });
+
+  describe('Job aid options', () => {
+    it('jobAid_unenrolled_rendersViewAndAddToMyLearning', () => {
+      mockUseJobAids.mockReturnValue(makeJobAidsHookReturn({ isEnrolled: false }));
+      renderCard(makeProps(makeTraining({ loType: 'jobAid' })));
+
+      expect(screen.getByText('View')).toBeInTheDocument();
       expect(screen.getByText('Add to My Learning')).toBeInTheDocument();
     });
 
-    it('should display "Remove from My Learning" for enrolled job aids', async () => {
-      mockUseJobAids.mockReturnValue({
-        enroll: mockEnroll,
-        unenroll: mockUnenroll,
-        jobAidAddToListMsg: 'Add to My Learning',
-        jobAidRemoveToListMsg: 'Remove from My Learning',
-        nameClickHandler: mockNameClickHandler,
-        isEnrolled: true,
-      });
+    it('jobAid_viewClicked_callsNameClickHandler', () => {
+      const nameClickHandler = jest.fn();
+      mockUseJobAids.mockReturnValue(makeJobAidsHookReturn({ nameClickHandler }));
+      renderCard(makeProps(makeTraining({ loType: 'jobAid' })));
 
-      const props = { ...defaultProps, training: mockJobAidTraining as any };
-      renderWithProviders(<PrimeTrainingCard {...props} />);
-      await screen.findByText('Quick Reference Guide');
+      userEvent.click(screen.getByText('View'));
+
+      expect(nameClickHandler).toHaveBeenCalledTimes(1);
+    });
+
+    it('jobAid_enrolled_rendersRemoveFromMyLearning', () => {
+      mockUseJobAids.mockReturnValue(makeJobAidsHookReturn({ isEnrolled: true }));
+      renderCard(makeProps(makeTraining({ loType: 'jobAid' })));
 
       expect(screen.getByText('Remove from My Learning')).toBeInTheDocument();
     });
 
-    it('should call enroll when "Add to My Learning" is clicked', async () => {
-      const props = { ...defaultProps, training: mockJobAidTraining as any };
-      renderWithProviders(<PrimeTrainingCard {...props} />);
-      await screen.findByText('Quick Reference Guide');
+    it('jobAid_addToMyLearningClicked_callsEnroll', () => {
+      const enroll = jest.fn();
+      mockUseJobAids.mockReturnValue(makeJobAidsHookReturn({ enroll }));
+      renderCard(makeProps(makeTraining({ loType: 'jobAid' })));
 
-      const addButton = screen.getByText('Add to My Learning');
-      fireEvent.click(addButton);
+      userEvent.click(screen.getByText('Add to My Learning'));
 
-      expect(mockEnroll).toHaveBeenCalled();
+      expect(enroll).toHaveBeenCalledTimes(1);
     });
 
-    it('should call unenroll when "Remove from My Learning" is clicked', async () => {
-      mockUseJobAids.mockReturnValue({
-        enroll: mockEnroll,
-        unenroll: mockUnenroll,
-        jobAidAddToListMsg: 'Add to My Learning',
-        jobAidRemoveToListMsg: 'Remove from My Learning',
-        nameClickHandler: mockNameClickHandler,
-        isEnrolled: true,
-      });
+    it('jobAid_removeFromMyLearningClicked_callsUnenroll', () => {
+      const unenroll = jest.fn();
+      mockUseJobAids.mockReturnValue(makeJobAidsHookReturn({ isEnrolled: true, unenroll }));
+      renderCard(makeProps(makeTraining({ loType: 'jobAid' })));
 
-      const props = { ...defaultProps, training: mockJobAidTraining as any };
-      renderWithProviders(<PrimeTrainingCard {...props} />);
-      await screen.findByText('Quick Reference Guide');
+      userEvent.click(screen.getByText('Remove from My Learning'));
 
-      const removeButton = screen.getByText('Remove from My Learning');
-      fireEvent.click(removeButton);
-
-      expect(mockUnenroll).toHaveBeenCalled();
+      expect(unenroll).toHaveBeenCalledTimes(1);
     });
 
-    it('should display download link for enrolled job aids with download URL', async () => {
-      mockUseJobAids.mockReturnValue({
-        enroll: mockEnroll,
-        unenroll: mockUnenroll,
-        jobAidAddToListMsg: 'Add to My Learning',
-        jobAidRemoveToListMsg: 'Remove from My Learning',
-        nameClickHandler: mockNameClickHandler,
-        isEnrolled: true,
-      });
+    it('jobAid_enrolledNoInstances_downloadLinkNotRendered', () => {
+      mockUseJobAids.mockReturnValue(makeJobAidsHookReturn({ isEnrolled: true }));
+      renderCard(makeProps(makeTraining({ loType: 'jobAid', instances: [] })));
 
-      const { container } = renderWithProviders(
-        <PrimeTrainingCard {...defaultProps} training={mockJobAidTraining as any} />
-      );
-      await screen.findByText('Quick Reference Guide');
-
-      // Check that useJobAids was called
-      expect(mockUseJobAids).toHaveBeenCalled();
-
-      // Check for links in the container
-      const links = container.querySelectorAll('a[href]');
-      expect(links.length).toBeGreaterThan(0);
-    });
-  });
-
-  describe('Navigation', () => {
-    it('should call cardClickHandler when card is clicked', async () => {
-      const { container } = renderWithProviders(<PrimeTrainingCard {...defaultProps} />);
-      await screen.findByText('Test Training');
-
-      const card = container.querySelector('[role="link"]');
-      fireEvent.click(card!);
-
-      expect(mockCardClickHandler).toHaveBeenCalled();
+      expect(screen.queryByText('Download')).not.toBeInTheDocument();
     });
 
-    // Note: Guest user navigation behavior moved to useTrainingCard hook
-    // and is now handled via alm.isPrimeUserLoggedIn() check after staging_m45 merge
-  });
+    it.each([
+      ['nonOtherContentType', 'pdf',   true],
+      ['otherContentType',    'OTHER', false],
+    ])('jobAid_enrolled_%s_downloadLinkRenderedCorrectly', (_, contentType, shouldRender) => {
+      mockUseJobAids.mockReturnValue(makeJobAidsHookReturn({ isEnrolled: true }));
+      renderCard(makeProps(makeTraining({
+        loType: 'jobAid',
+        instances: [{
+          loResources: [{
+            resources: [{ downloadUrl: 'https://example.com/file', contentType }],
+          }],
+        }],
+      })));
 
-  describe('Hover State', () => {
-    it('should apply hover class on mouse enter', async () => {
-      const { container } = renderWithProviders(<PrimeTrainingCard {...defaultProps} />);
-      await screen.findByText('Test Training');
-
-      const descriptionContainer = container.querySelector('[class*="descriptionContainer"]');
-      fireEvent.mouseEnter(descriptionContainer!);
-
-      // The hover state is managed internally, just verify it doesn't crash
-      expect(descriptionContainer).toBeInTheDocument();
+      if (shouldRender) {
+        expect(screen.getByText('Download')).toBeInTheDocument();
+      } else {
+        expect(screen.queryByText('Download')).not.toBeInTheDocument();
+      }
     });
 
-    it('should remove hover class on mouse leave', async () => {
-      const { container } = renderWithProviders(<PrimeTrainingCard {...defaultProps} />);
-      await screen.findByText('Test Training');
+    it('jobAid_courseType_jobAidOptionsNotRendered', () => {
+      renderCard(makeProps(makeTraining({ loType: 'course' })));
 
-      const card = container.querySelector('[class*="card"]');
-      fireEvent.mouseLeave(card!);
-
-      // The hover state is managed internally, just verify it doesn't crash
-      expect(card).toBeInTheDocument();
-    });
-  });
-
-  describe('Accessibility', () => {
-    it('should have role="link" on card', async () => {
-      const { container } = renderWithProviders(<PrimeTrainingCard {...defaultProps} />);
-      await screen.findByText('Test Training');
-
-      const card = container.querySelector('[role="link"]');
-      expect(card).toBeInTheDocument();
+      expect(screen.queryByText('View')).not.toBeInTheDocument();
+      expect(screen.queryByText('Add to My Learning')).not.toBeInTheDocument();
     });
 
-    it('should have tabIndex on card for keyboard navigation', async () => {
-      const { container } = renderWithProviders(<PrimeTrainingCard {...defaultProps} />);
-      await screen.findByText('Test Training');
+    it('jobAid_enrolledHasPassed_completeLabelNotShown', () => {
+      // type === JOBAID suppresses the "Complete" label even when hasPassed=true
+      mockUseTrainingCard.mockReturnValue(makeCardHookReturn({
+        type: 'jobAid',
+        enrollment: { progressPercent: 100, hasPassed: true },
+      }));
+      mockUseJobAids.mockReturnValue(makeJobAidsHookReturn({ isEnrolled: true }));
+      renderCard(makeProps(makeTraining({ loType: 'jobAid' })));
 
-      const card = container.querySelector('[role="link"]');
-      expect(card).toHaveAttribute('tabIndex', '0');
-    });
-
-    it('should have aria-label on description', async () => {
-      const { container } = renderWithProviders(<PrimeTrainingCard {...defaultProps} />);
-      await screen.findByText('Test Training');
-
-      // Check that description element exists
-      const description = container.querySelector('[class*="description"]');
-      expect(description).toBeInTheDocument();
-    });
-  });
-
-  describe('Edge Cases', () => {
-    it('should handle training without description', async () => {
-      mockUseTrainingCard.mockReturnValue({
-        format: 'self-paced',
-        type: 'course',
-        skillNames: 'React',
-        name: 'Test Training',
-        description: '',
-        imageUrl: '',
-        cardBgStyle: {},
-        enrollment: null,
-        cardClickHandler: mockCardClickHandler,
-      });
-
-      expect(() => {
-        renderWithProviders(<PrimeTrainingCard {...defaultProps} />);
-      }).not.toThrow();
-    });
-
-    it('should handle training without skills', async () => {
-      mockUseTrainingCard.mockReturnValue({
-        format: 'self-paced',
-        type: 'course',
-        skillNames: '',
-        name: 'Test Training',
-        description: 'Test Description',
-        imageUrl: '',
-        cardBgStyle: {},
-        enrollment: null,
-        cardClickHandler: mockCardClickHandler,
-      });
-
-      expect(() => {
-        renderWithProviders(<PrimeTrainingCard {...defaultProps} />);
-      }).not.toThrow();
-    });
-
-    it('should handle training without price', async () => {
-      const trainingWithoutPrice = { ...mockTraining, price: '' };
-      const props = { ...defaultProps, training: trainingWithoutPrice as any };
-
-      expect(() => {
-        renderWithProviders(<PrimeTrainingCard {...props} />);
-      }).not.toThrow();
-    });
-
-    it('should handle training without rating', async () => {
-      const trainingWithoutRating = { ...mockTraining, rating: undefined };
-      const props = { ...defaultProps, training: trainingWithoutRating as any };
-
-      expect(() => {
-        renderWithProviders(<PrimeTrainingCard {...props} />);
-      }).not.toThrow();
-    });
-
-    it('should mount and unmount cleanly', async () => {
-      const { unmount } = renderWithProviders(<PrimeTrainingCard {...defaultProps} />);
-      await screen.findByText('Test Training');
-
-      expect(() => {
-        unmount();
-      }).not.toThrow();
+      expect(screen.queryByText('Complete')).not.toBeInTheDocument();
     });
   });
 });

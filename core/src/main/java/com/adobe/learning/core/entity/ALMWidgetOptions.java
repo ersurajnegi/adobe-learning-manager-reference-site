@@ -26,6 +26,7 @@ public class ALMWidgetOptions {
 
   @SerializedName(value = "default")
   private String defaultValue;
+
   private String emptyText;
   private String dataSource;
 

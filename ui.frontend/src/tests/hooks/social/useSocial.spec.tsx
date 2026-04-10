@@ -1,6 +1,6 @@
 /**
  * Unit Tests for useSocial Hook
- *
+ * 
  * Hook handles:
  * - Redux integration for social state (userFavBoards)
  * - Fetching followers from API
@@ -95,7 +95,7 @@ describe('useSocial', () => {
     jest.clearAllMocks();
 
     // Default mock implementations
-    mockUseSelector.mockImplementation(selector => {
+    mockUseSelector.mockImplementation((selector) => {
       return selector({
         social: {
           userFavBoards: [],
@@ -134,7 +134,6 @@ describe('useSocial', () => {
       let response: any;
       await act(async () => {
         response = await result.current.fetchFollowers();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(response).toEqual(mockFollowersResponse);
@@ -148,7 +147,6 @@ describe('useSocial', () => {
 
       await act(async () => {
         await result.current.fetchFollowers();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockGetALMUser).toHaveBeenCalled();
@@ -162,7 +160,6 @@ describe('useSocial', () => {
 
       await act(async () => {
         await result.current.fetchFollowers();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterGet).toHaveBeenCalledWith({
@@ -180,7 +177,6 @@ describe('useSocial', () => {
 
       await act(async () => {
         await result.current.fetchFollowers();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockJsonApiParse).toHaveBeenCalledWith(mockResponse);
@@ -194,7 +190,6 @@ describe('useSocial', () => {
       let response: any;
       await act(async () => {
         response = await result.current.fetchFollowers();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(console.log).toHaveBeenCalledWith(expect.any(Error));
@@ -209,7 +204,6 @@ describe('useSocial', () => {
 
       await act(async () => {
         await result.current.fetchFollowers();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(console.log).toHaveBeenCalledWith('-------- followers api called-------');
@@ -234,7 +228,6 @@ describe('useSocial', () => {
 
       await act(async () => {
         await result.current.fetchFollowers();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       // Should still call RestAdapter with undefined user.id
@@ -261,7 +254,6 @@ describe('useSocial', () => {
 
       await act(async () => {
         await result.current.fetchFavouriteBoards();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterGet).toHaveBeenCalledWith({
@@ -273,27 +265,25 @@ describe('useSocial', () => {
     });
 
     it('should set isLoading to true before fetching', async () => {
-      mockRestAdapterGet.mockImplementation(() => {
-        return new Promise(resolve => {
-          // During the fetch, isLoading should be true
-          setTimeout(() => resolve({}), 100);
-        });
-      });
+      let resolveGet: (value: any) => void;
+      mockRestAdapterGet.mockReturnValue(new Promise(resolve => { resolveGet = resolve; }));
       mockJsonApiParse.mockReturnValue({ boardList: [] });
 
       const { result } = renderHook(() => useSocial());
 
-      let isLoadingDuringFetch = false;
-
+      // Start fetch but don't await — allow act to flush the setIsLoading(true) state update
       await act(async () => {
-        const promise = result.current.fetchFavouriteBoards();
-        // Check immediately after starting fetch
-        await new Promise(resolve => setTimeout(resolve, 0));
-        isLoadingDuringFetch = result.current.isLoading;
-        await promise;
+        result.current.fetchFavouriteBoards();
+        await Promise.resolve();
       });
 
-      expect(isLoadingDuringFetch).toBe(true);
+      expect(result.current.isLoading).toBe(true);
+
+      // Cleanup: resolve the pending request
+      await act(async () => {
+        resolveGet!({});
+        await Promise.resolve();
+      });
     });
 
     it('should set isLoading to false after fetching', async () => {
@@ -304,7 +294,6 @@ describe('useSocial', () => {
 
       await act(async () => {
         await result.current.fetchFavouriteBoards();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(result.current.isLoading).toBe(false);
@@ -323,7 +312,6 @@ describe('useSocial', () => {
 
       await act(async () => {
         await result.current.fetchFavouriteBoards();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockLoadFavouriteBoards).toHaveBeenCalledWith(mockBoards);
@@ -338,7 +326,6 @@ describe('useSocial', () => {
 
       await act(async () => {
         await result.current.fetchFavouriteBoards();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockLoadFavouriteBoards).toHaveBeenCalledWith([]);
@@ -352,7 +339,6 @@ describe('useSocial', () => {
 
       await act(async () => {
         await result.current.fetchFavouriteBoards();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockLoadFavouriteBoards).toHaveBeenCalledWith([]);
@@ -365,7 +351,6 @@ describe('useSocial', () => {
 
       await act(async () => {
         await result.current.fetchFavouriteBoards();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(console.log).toHaveBeenCalledWith(expect.any(Error));
@@ -379,7 +364,6 @@ describe('useSocial', () => {
 
       await act(async () => {
         await result.current.fetchFavouriteBoards();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(console.log).toHaveBeenCalledWith('-------- Favourite Boards api called-------');
@@ -404,7 +388,6 @@ describe('useSocial', () => {
 
       await act(async () => {
         await result.current.fetchFavouriteBoards();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       const callArgs = mockRestAdapterGet.mock.calls[0][0];
@@ -460,14 +443,14 @@ describe('useSocial', () => {
     it('should use useDispatch to get dispatch function', () => {
       const { result } = renderHook(() => useSocial());
 
-      expect(result.current).toBeDefined();
-      // Dispatch is used internally in fetchFavouriteBoards
+      // Dispatch is used internally in fetchFavouriteBoards — verify it is exposed
+      expect(typeof result.current.fetchFavouriteBoards).toBe('function');
     });
 
     it('should access userFavBoards from Redux state', () => {
       const mockBoards = [{ id: '1', name: 'Test Board' }];
 
-      mockUseSelector.mockImplementation(selector => {
+      mockUseSelector.mockImplementation((selector) => {
         return selector({
           social: {
             userFavBoards: mockBoards,
@@ -500,7 +483,6 @@ describe('useSocial', () => {
 
       await act(async () => {
         await result.current.fetchFavouriteBoards();
-        await new Promise(resolve => setTimeout(resolve, 0));
       });
 
       expect(mockRestAdapterGet).toHaveBeenCalledWith(
@@ -511,3 +493,4 @@ describe('useSocial', () => {
     });
   });
 });
+

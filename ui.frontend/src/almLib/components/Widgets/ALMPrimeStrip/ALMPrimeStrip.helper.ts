@@ -103,7 +103,8 @@ export function isAnnouncementRecoUGWLinkEnable(widget: Widget, account: PrimeAc
 
 export function getEmptyActionCardDetails(
   widget: Widget,
-  items: PrimeLearningObject[] | PrimeRecommendation[]
+  items: PrimeLearningObject[] | PrimeRecommendation[],
+  isSecondRowAction?: boolean
 ): {
   actionLink: string;
   actionText: string;
@@ -118,7 +119,8 @@ export function getEmptyActionCardDetails(
       break;
     case WidgetTypeNew.TRENDING_RECO:
     case WidgetTypeNew.DISCOVERY_RECO:
-      gotoMyLearningPage = true;
+      // Row 1 (from usePrimeStrip) → Go To Catalog; Row 2 (injected by getRowArrsByPageArr) → Start Learning
+      gotoMyLearningPage = !!isSecondRowAction;
       break;
     case WidgetTypeNew.ADMIN_RECO:
       gotoCatalogAllUserGroups = !!widget.attributes?.enableAnnouncementRecoUGWLink;

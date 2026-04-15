@@ -377,7 +377,9 @@ const ALMPrimeStrip = (props: any) => {
           fetchedAll &&
           (!rowSlicedElementsArrPerPage[1] || rowSlicedElementsArrPerPage[1].length < itemsPerRow)
         ) {
-          rowSlicedElementsArrPerPage[1] = [{ actionElement: true } as never];
+          rowSlicedElementsArrPerPage[1] = [
+            { actionElement: true, isSecondRowAction: true } as never,
+          ];
         }
         rowArrsByPageArr.push(rowSlicedElementsArrPerPage);
       }
@@ -825,41 +827,47 @@ const ALMPrimeStrip = (props: any) => {
     return enrollmentHandler && (await enrollmentHandler(loId, loInstanceId));
   };
 
-  const getEmptyCardTemplate = useCallback(() => {
-    const { actionLink, actionHelpText, actionText, actionLinkHeading } = getEmptyActionCardDetails(
-      widget,
-      items
-    );
+  const getEmptyCardTemplate = useCallback(
+    (isSecondRowAction?: boolean) => {
+      // For single-row widgets, always show "Start Learning" (original behavior).
+      // For two-row widgets, row 0 (isSecondRowAction=false) shows "Go To Catalog"
+      // and row 1 (isSecondRowAction=true) shows "Start Learning".
+      const effectiveIsSecondRow = numRows !== 2 ? true : isSecondRowAction;
+      const { actionLink, actionHelpText, actionText, actionLinkHeading } =
+        getEmptyActionCardDetails(widget, items, effectiveIsSecondRow);
 
-    const showFullCard =
-      (showSkillsInfo || showRatingInfo) && showEnrollAction && showAuthorNameInfo;
+      const showFullCard =
+        (showSkillsInfo || showRatingInfo) && showEnrollAction && showAuthorNameInfo;
 
-    return (
-      <div className={styles.emptyCard}>
-        {showFullCard && <div className={styles.emptyCardImageContainer}>{EMPTY_CARD_SVG()}</div>}
-        <div className={styles.emptyCardMessageContainer}>
-          <h2 className={`${styles.emptyCardHeading} ${styles.ellipsis}`}>{actionLinkHeading}</h2>
-          <p className={`${styles.emptyCardHelper} ${styles.ellipsis}`}>{actionHelpText}</p>
-          <a
-            className={`${styles.emptyCardLink} ${styles.ellipsis}`}
-            data-automationid="primelxp-lo-link"
-            href="javascript:void(0)"
-            onClick={event => handleLinkClick(event, actionLink)}
-          >
-            {actionText}
-          </a>
+      return (
+        <div className={styles.emptyCard}>
+          {showFullCard && <div className={styles.emptyCardImageContainer}>{EMPTY_CARD_SVG()}</div>}
+          <div className={styles.emptyCardMessageContainer}>
+            <h2 className={`${styles.emptyCardHeading} ${styles.ellipsis}`}>{actionLinkHeading}</h2>
+            <p className={`${styles.emptyCardHelper} ${styles.ellipsis}`}>{actionHelpText}</p>
+            <a
+              className={`${styles.emptyCardLink} ${styles.ellipsis}`}
+              data-automationid="primelxp-lo-link"
+              href="javascript:void(0)"
+              onClick={event => handleLinkClick(event, actionLink)}
+            >
+              {actionText}
+            </a>
+          </div>
         </div>
-      </div>
-    );
-  }, [
-    items.length,
-    widget,
-    account,
-    showSkillsInfo,
-    showRatingInfo,
-    showEnrollAction,
-    showAuthorNameInfo,
-  ]);
+      );
+    },
+    [
+      items.length,
+      widget,
+      account,
+      numRows,
+      showSkillsInfo,
+      showRatingInfo,
+      showEnrollAction,
+      showAuthorNameInfo,
+    ]
+  );
   const getItemTemplate = (widget: Widget, item: any, index: number, arrayItem: any) => {
     const isBrowseCatalogWidget = widget.type === WidgetTypeNew.CATALOG_BROWSER;
     if (isBrowseCatalogWidget) {
@@ -874,7 +882,7 @@ const ALMPrimeStrip = (props: any) => {
       );
     }
     if (item.actionElement) {
-      return getEmptyCardTemplate();
+      return getEmptyCardTemplate(item.isSecondRowAction);
     }
     return (
       <PrimeTrainingCardV2

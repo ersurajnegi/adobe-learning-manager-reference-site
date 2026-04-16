@@ -10,7 +10,7 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import React from 'react';
-import { render, screen, fireEvent, act } from '@testing-library/react';
+import { render, screen, fireEvent, act, cleanup } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
 import '@testing-library/jest-dom';
@@ -71,6 +71,7 @@ jest.mock('@utils/overview', () => ({
   arePrerequisitesEnforcedAndCompleted: (...args: any[]) =>
     mockArePrereqsEnforcedAndCompleted(...args),
   storeActionInNonLoggedMode: (...args: any[]) => mockStoreActionInNonLoggedMode(...args),
+  notifyParentToCleanModuleParams: jest.fn(),
 }));
 
 jest.mock('@utils/translationService', () => ({
@@ -1149,6 +1150,7 @@ describe('PrimeModuleItem', () => {
     };
 
     afterEach(() => {
+      act(() => cleanup());
       window.location.hash = '';
     });
 
@@ -1179,6 +1181,7 @@ describe('PrimeModuleItem', () => {
       window.location.hash = '#/course/12345/instance/67890?moduleId=13549656_0';
       const launchPlayerHandler = jest.fn();
       const setEnrollViaModuleClick = jest.fn();
+      const overview = require('@utils/overview');
 
       renderWithIntl(
         <PrimeModuleItem
@@ -1197,6 +1200,48 @@ describe('PrimeModuleItem', () => {
         isMultienrolled: false,
         isResetRequired: false,
       });
+      expect(overview.notifyParentToCleanModuleParams).toHaveBeenCalled();
+    });
+
+    it('deepLinkModuleInPathFormat_enrolled_urlCleanedAndPostMessageSent', () => {
+      window.location.hash = '#/course/12345/instance/67890/module/13549656_0';
+      const overview = require('@utils/overview');
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={deepLinkLoResource}
+        />
+      );
+
+      expect(overview.notifyParentToCleanModuleParams).toHaveBeenCalled();
+    });
+
+    it('deepLinkModuleIdMatch_moduleLocked_alertShownAndNoUrlCleanup', () => {
+      // allowLaunch is false when multipleAttemptEnabled=true, attempts exhausted (reattempt+revisit both false)
+      window.location.hash = '#/course/12345/instance/67890?moduleId=13549656_0';
+      const lockedLoResource = {
+        ...deepLinkLoResource,
+        multipleAttemptEnabled: true,
+        multipleAttempt: { maxAttemptCount: 3, infiniteAttempts: false, timeBetweenAttempts: 0 },
+      };
+      mockGetEnrollment.mockReturnValue({
+        state: 'ACTIVE',
+        loResourceGrades: [{ id: 'course:12345_67890_13549656_0', dateStarted: '2024-01-01', completed: false }],
+      });
+      mockIsReattemptAllowed.mockReturnValue(false);
+      mockIsRevisitAllowed.mockReturnValue(false);
+      const overview = require('@utils/overview');
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={lockedLoResource}
+        />
+      );
+
+      expect(mockAlmAlert).toHaveBeenCalledWith(true, expect.anything(), expect.anything());
+      expect(overview.notifyParentToCleanModuleParams).not.toHaveBeenCalled();
     });
 
     it('deepLinkModuleIdMismatch_autoPlayNotTriggered', () => {
@@ -1299,6 +1344,66 @@ describe('PrimeModuleItem', () => {
         isMultienrolled: false,
         isAutoPlay: true,
       });
+    });
+
+    it('deepLinkModuleIdMatch_errorCase_notifyParentCalledOnUnmount', async () => {
+      // Error case (locked module): notifyParentToCleanModuleParams is never called by resourceClickHandler.
+      // Unmount cleanup is the fallback — calls it so back navigation doesn't re-trigger autoplay.
+      window.location.hash = '#/course/12345/instance/67890?moduleId=13549656_0';
+      const lockedLoResource = {
+        ...deepLinkLoResource,
+        multipleAttemptEnabled: true,
+        multipleAttempt: { maxAttemptCount: 3, infiniteAttempts: false, timeBetweenAttempts: 0 },
+      };
+      mockGetEnrollment.mockReturnValue({
+        state: 'ACTIVE',
+        loResourceGrades: [{ id: 'course:12345_67890_13549656_0', dateStarted: '2024-01-01', completed: false }],
+      });
+      mockIsReattemptAllowed.mockReturnValue(false);
+      mockIsRevisitAllowed.mockReturnValue(false);
+
+      const overview = require('@utils/overview');
+      const { unmount } = renderWithIntl(
+        <PrimeModuleItem {...defaultProps} loResource={lockedLoResource} />
+      );
+
+      await act(async () => {});
+      overview.notifyParentToCleanModuleParams.mockClear();
+      act(() => { unmount(); });
+
+      expect(overview.notifyParentToCleanModuleParams).toHaveBeenCalledTimes(1);
+    });
+
+    it('deepLinkModuleIdMatch_playerLaunched_notifyParentCalledOnUnmount', async () => {
+      // Success case: notifyParentToCleanModuleParams was called by resourceClickHandler on player launch.
+      // Unmount cleanup calls it again — idempotent because notifyParentToCleanModuleParams only
+      // calls replaceState when hash is still dirty.
+      window.location.hash = '#/course/12345/instance/67890?moduleId=13549656_0';
+
+      const overview = require('@utils/overview');
+      const { unmount } = renderWithIntl(
+        <PrimeModuleItem {...defaultProps} loResource={deepLinkLoResource} />
+      );
+
+      await act(async () => {});
+      overview.notifyParentToCleanModuleParams.mockClear();
+      act(() => { unmount(); });
+
+      expect(overview.notifyParentToCleanModuleParams).toHaveBeenCalledTimes(1);
+    });
+
+    it('noDeepLink_noCleanupOnUnmount', () => {
+      // Normal navigation — no moduleId, autoPlayTriggered stays false, unmount does nothing.
+      window.location.hash = '#/course/12345/instance/67890';
+
+      const overview = require('@utils/overview');
+      const { unmount } = renderWithIntl(
+        <PrimeModuleItem {...defaultProps} loResource={deepLinkLoResource} />
+      );
+
+      act(() => { unmount(); });
+
+      expect(overview.notifyParentToCleanModuleParams).not.toHaveBeenCalled();
     });
   });
 });

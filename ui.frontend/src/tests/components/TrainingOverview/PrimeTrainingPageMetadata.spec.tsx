@@ -172,6 +172,7 @@ jest.mock('@utils/overview', () => ({
   arePrerequisitesEnforcedAndCompleted: () => true,
   checkIsEnrolled: jest.fn(() => false),
   storeActionInNonLoggedMode: jest.fn(),
+  notifyParentToCleanModuleParams: jest.fn(),
 }));
 
 jest.mock('@utils/lo-utils', () => ({
@@ -622,6 +623,68 @@ describe('PrimeTrainingPageMetaData', () => {
       });
 
       expect(mockEnrollHandler).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('Deep Link URL cleanup after enrollment (enrollViaModuleClick)', () => {
+    afterEach(() => {
+      window.location.hash = '';
+    });
+
+    it('isAutoPlay_enrollmentSuccess_playerLaunchedAndUrlCleaned', async () => {
+      window.location.hash = '#/course/12345/instance/67890?moduleId=resource1';
+      const mockLaunchPlayerHandler = jest.fn();
+      const mockEnrollHandler = jest.fn(() => Promise.resolve({ id: 'enrollment1' }));
+      const overview = require('@utils/overview');
+      overview.checkIsEnrolled.mockReturnValue(true);
+
+      renderComponent({
+        enrollViaModuleClick: {
+          id: 'course1',
+          moduleId: 'resource1',
+          instanceId: 'instance1',
+          isMultienrolled: false,
+          isAutoPlay: true,
+        },
+        launchPlayerHandler: mockLaunchPlayerHandler,
+        enrollmentHandler: mockEnrollHandler,
+        isCourseEnrollable: true,
+      });
+
+      await act(async () => {});
+
+      expect(mockLaunchPlayerHandler).toHaveBeenCalledWith({
+        id: 'course1',
+        moduleId: 'resource1',
+        trainingInstanceId: 'instance1',
+        isMultienrolled: false,
+      });
+      expect(overview.notifyParentToCleanModuleParams).toHaveBeenCalled();
+    });
+
+    it('isAutoPlay_noModuleIdInHash_notifyParentCalled', async () => {
+      // notifyParentToCleanModuleParams always fires when isAutoPlay=true, even if iframe hash has no moduleId.
+      // The outer Ember URL may still have moduleId and needs to be cleaned.
+      window.location.hash = '#/course/12345/instance/67890';
+      const mockEnrollHandler = jest.fn(() => Promise.resolve({ id: 'enrollment1' }));
+      const overview = require('@utils/overview');
+      overview.checkIsEnrolled.mockReturnValue(true);
+
+      renderComponent({
+        enrollViaModuleClick: {
+          id: 'course1',
+          moduleId: 'resource1',
+          instanceId: 'instance1',
+          isMultienrolled: false,
+          isAutoPlay: true,
+        },
+        enrollmentHandler: mockEnrollHandler,
+        isCourseEnrollable: true,
+      });
+
+      await act(async () => {});
+
+      expect(overview.notifyParentToCleanModuleParams).toHaveBeenCalled();
     });
   });
 });

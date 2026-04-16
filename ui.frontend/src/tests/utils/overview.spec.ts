@@ -44,6 +44,7 @@ import {
   isNonBlockingChecklistModule,
   checkLoResourceForModuleLocking,
   checkIsTrainingLocked,
+  notifyParentToCleanModuleParams,
 } from '@utils/overview';
 import * as globalUtils from '@utils/global';
 import * as loUtils from '@utils/lo-utils';
@@ -984,6 +985,49 @@ describe('overview.ts', () => {
 
       // Line 286-287 - return true when no enrollment in checkIsTrainingLockedForSubLOs
       expect(checkIsTrainingLocked(parentLO, training, false, mockAccount)).toBe(true);
+    });
+  });
+
+  describe('notifyParentToCleanModuleParams', () => {
+    let replaceStateSpy: jest.SpyInstance;
+    let postMessageSpy: jest.SpyInstance;
+
+    beforeEach(() => {
+      replaceStateSpy = jest.spyOn(window.history, 'replaceState');
+      postMessageSpy = jest.spyOn(window.parent, 'postMessage').mockImplementation(() => {});
+    });
+
+    afterEach(() => {
+      window.location.hash = '';
+      replaceStateSpy.mockRestore();
+      postMessageSpy.mockRestore();
+    });
+
+    it('queryParam_moduleIdInHash_urlCleanedAndPostMessageSent', () => {
+      window.location.hash = '#/course/123/instance/456?moduleId=789_0';
+
+      notifyParentToCleanModuleParams();
+
+      expect(replaceStateSpy).toHaveBeenCalledWith(null, '', expect.not.stringContaining('moduleId'));
+      expect(postMessageSpy).toHaveBeenCalledWith({ type: 'ALM_CLEAR_MODULE_ID' }, '*');
+    });
+
+    it('pathFormat_moduleSegmentInHash_urlCleanedAndPostMessageSent', () => {
+      window.location.hash = '#/course/123/instance/456/module/789_0';
+
+      notifyParentToCleanModuleParams();
+
+      expect(replaceStateSpy).toHaveBeenCalledWith(null, '', expect.not.stringContaining('/module/'));
+      expect(postMessageSpy).toHaveBeenCalledWith({ type: 'ALM_CLEAR_MODULE_ID' }, '*');
+    });
+
+    it('noModuleParams_replaceStateNotCalledButPostMessageSent', () => {
+      window.location.hash = '#/course/123/instance/456';
+
+      notifyParentToCleanModuleParams();
+
+      expect(replaceStateSpy).not.toHaveBeenCalled();
+      expect(postMessageSpy).toHaveBeenCalledWith({ type: 'ALM_CLEAR_MODULE_ID' }, '*');
     });
   });
 });

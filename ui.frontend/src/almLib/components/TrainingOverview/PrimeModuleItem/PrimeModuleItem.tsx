@@ -96,6 +96,7 @@ import {
 import {
   arePrerequisitesEnforcedAndCompleted,
   checkIsEnrolled,
+  notifyParentToCleanModuleParams,
   storeActionInNonLoggedMode,
 } from '../../../utils/overview';
 import {
@@ -503,6 +504,9 @@ const PrimeModuleItem: React.FC<{
         isMultienrolled: isMultienrolled,
         isResetRequired: isResetReattemptRequired,
       });
+      if (isAutoPlay) {
+        notifyParentToCleanModuleParams();
+      }
     }
   };
   const keyDownHandler = (event: any) => {
@@ -962,6 +966,17 @@ const PrimeModuleItem: React.FC<{
     autoPlayTriggered.current = true;
     resourceClickHandler(new Event('autoplay'), true);
   }, [loResource.id]);
+
+  // Fallback cleanup on unmount: covers error cases (prereq/locked/ordered) where
+  // notifyParentToCleanModuleParams was never called, so back navigation doesn't re-trigger autoplay.
+  // [] ensures this only runs on unmount, not on re-renders.
+  useEffect(() => {
+    return () => {
+      if (autoPlayTriggered.current) {
+        notifyParentToCleanModuleParams();
+      }
+    };
+  }, []);
 
   if (loResource.learnerAttemptInfo) {
     if (attemptsDone < loResource.learnerAttemptInfo.attemptsFinishedCount && !gradeHasPassed()) {

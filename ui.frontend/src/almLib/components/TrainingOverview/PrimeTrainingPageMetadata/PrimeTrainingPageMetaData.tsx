@@ -136,6 +136,7 @@ import {
 import {
   arePrerequisitesEnforcedAndCompleted,
   checkIsEnrolled,
+  notifyParentToCleanModuleParams,
   storeActionInNonLoggedMode,
 } from '../../../utils/overview';
 import { getFormattedPrice } from '../../../utils/price';
@@ -1453,7 +1454,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       });
     } else if (enrollViaModuleClick.id) {
       // for enrollment done via module click, open that course module in player
-      const { id, moduleId, instanceId } = enrollViaModuleClick;
+      const { id, moduleId, instanceId, isAutoPlay } = enrollViaModuleClick;
       const isMultienrolled = getEnrolledInstancesCount(training) > 1;
       launchPlayerHandler({
         id: id,
@@ -1461,6 +1462,9 @@ const PrimeTrainingPageMetaData: React.FC<{
         trainingInstanceId: instanceId,
         isMultienrolled: isMultienrolled,
       });
+      if (isAutoPlay) {
+        notifyParentToCleanModuleParams();
+      }
     } else if (isMultiEnrollmentEnabled) {
       const isMultienrolled =
         getEnrolledInstancesCount(training) > 1 ||

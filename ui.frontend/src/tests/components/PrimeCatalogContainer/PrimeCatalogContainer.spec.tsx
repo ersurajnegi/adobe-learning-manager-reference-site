@@ -69,6 +69,8 @@ jest.mock('@utils/global', () => ({
   getSelectedOptionsForMobile: jest.fn(),
   setTrainingsLayout: jest.fn(),
   updateURLParams: jest.fn(),
+  GetPrimeEmitEventLinks: jest.fn(() => []),
+  getWindowObject: () => globalThis,
 }));
 
 jest.mock('@utils/inline_svg', () => ({

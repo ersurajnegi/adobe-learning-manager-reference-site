@@ -29,7 +29,7 @@ export const setupGlobalMocks = () => {
     updateURLParams: jest.fn(),
     getItemFromStorage: jest.fn(),
     setItemToStorage: jest.fn(),
-    getWindowObject: jest.fn(() => ({ location: { href: '' } })),
+    getWindowObject: () => ({ location: { href: '' } }),
     isBookmarksEnabled: jest.fn(() => false),
     containsElement: jest.fn(() => false),
     containsSubstr: jest.fn(() => false),

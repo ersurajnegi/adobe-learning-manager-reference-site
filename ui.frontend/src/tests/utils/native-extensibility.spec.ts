@@ -1,5 +1,5 @@
 jest.mock('@almLib/utils/global', () => ({
-  getWindowObject: jest.fn(() => ({})),
+  getWindowObject: () => ({}),
 }));
 
 import {

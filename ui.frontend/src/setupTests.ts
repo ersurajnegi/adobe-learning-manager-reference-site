@@ -223,7 +223,7 @@ jest.mock('./almLib/utils/global', () => ({
     getCsrfToken: () => 'test-csrf-token',
     isPrimeUserLoggedIn: () => true,
   })),
-  getWindowObject: jest.fn(() => (global as any).window),
+  getWindowObject: () => (global as any).window,
   getALMAttribute: jest.fn(),
   setALMAttribute: jest.fn(),
   sendEvent: jest.fn(),

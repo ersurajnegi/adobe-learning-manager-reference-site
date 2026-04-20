@@ -1034,6 +1034,5 @@ describe('overview.ts', () => {
       expect(replaceStateSpy).not.toHaveBeenCalled();
       expect(postMessageSpy).toHaveBeenCalledWith({ type: 'ALM_CLEAR_MODULE_ID' }, '*');
     });
-
   });
 });

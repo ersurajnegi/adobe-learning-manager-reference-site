@@ -991,7 +991,6 @@ describe('utils/widgets/utils.ts', () => {
         const heading = getHeading(widget, mockAccount);
         expect(heading.automationid).toBe('primelxp-browsevirtualcoach');
         expect(heading.description).toBeDefined();
-        expect(heading.icon).toBeDefined();
         expect(heading.showNewTag).toBeTruthy();
       });
     });

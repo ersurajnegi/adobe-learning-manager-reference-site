@@ -536,6 +536,73 @@ describe('PrimeModuleItem', () => {
     });
   });
 
+  describe('Module Type Aria Label', () => {
+    it('should set translated aria-label for AI_COACH content type', () => {
+      mockUseResource.mockReturnValue({ ...mockResource, contentType: 'AI_COACH' });
+      mockGetTranslation.mockImplementation((key: string) =>
+        key === 'alm.text.aiCoach' ? 'AI Coach' : key
+      );
+
+      const { container } = renderWithIntl(
+        <PrimeModuleItem
+          training={mockTraining}
+          trainingInstance={mockTrainingInstance}
+          launchPlayerHandler={mockLaunchPlayerHandler}
+          loResource={mockLoResource}
+          isPreviewEnabled={false}
+          canPlay={true}
+          updateFileSubmissionUrl={mockUpdateFileSubmissionUrl}
+          isParentLOEnrolled={false}
+          isParentFlexLP={false}
+          parentHasEnforcedPrerequisites={false}
+          parentHasSubLoOrderEnforced={false}
+          lastPlayingLoResourceId=""
+          setTimeBetweenAttemptEnabled={mockSetTimeBetweenAttemptEnabled}
+          timeBetweenAttemptEnabled={false}
+          updatePlayerLoState={mockUpdatePlayerLoState}
+          isRootLoCompleted={false}
+          setEnrollViaModuleClick={mockSetEnrollViaModuleClick}
+        />
+      );
+
+      const labelSpan = container.querySelector(
+        '[data-automationid="Test Module-module-title"] > span[aria-label]'
+      );
+      expect(labelSpan?.getAttribute('aria-label')).toBe('AI Coach');
+    });
+
+    it('should fall back to raw contentType for unmapped content types', () => {
+      mockUseResource.mockReturnValue({ ...mockResource, contentType: 'SCORM2004' });
+
+      const { container } = renderWithIntl(
+        <PrimeModuleItem
+          training={mockTraining}
+          trainingInstance={mockTrainingInstance}
+          launchPlayerHandler={mockLaunchPlayerHandler}
+          loResource={mockLoResource}
+          isPreviewEnabled={false}
+          canPlay={true}
+          updateFileSubmissionUrl={mockUpdateFileSubmissionUrl}
+          isParentLOEnrolled={false}
+          isParentFlexLP={false}
+          parentHasEnforcedPrerequisites={false}
+          parentHasSubLoOrderEnforced={false}
+          lastPlayingLoResourceId=""
+          setTimeBetweenAttemptEnabled={mockSetTimeBetweenAttemptEnabled}
+          timeBetweenAttemptEnabled={false}
+          updatePlayerLoState={mockUpdatePlayerLoState}
+          isRootLoCompleted={false}
+          setEnrollViaModuleClick={mockSetEnrollViaModuleClick}
+        />
+      );
+
+      const labelSpan = container.querySelector(
+        '[data-automationid="Test Module-module-title"] > span[aria-label]'
+      );
+      expect(labelSpan?.getAttribute('aria-label')).toBe('SCORM2004');
+    });
+  });
+
   describe('Mandatory Module', () => {
     it('should show asterisk for mandatory module', () => {
       const mandatoryResource = {
@@ -1376,7 +1443,9 @@ describe('PrimeModuleItem', () => {
 
       await act(async () => {});
       overview.notifyParentToCleanModuleParams.mockClear();
-      act(() => { unmount(); });
+      act(() => {
+        unmount();
+      });
 
       expect(overview.notifyParentToCleanModuleParams).toHaveBeenCalledTimes(1);
     });
@@ -1409,7 +1478,9 @@ describe('PrimeModuleItem', () => {
         />
       );
 
-      act(() => { unmount(); });
+      act(() => {
+        unmount();
+      });
 
       expect(overview.notifyParentToCleanModuleParams).not.toHaveBeenCalled();
     });

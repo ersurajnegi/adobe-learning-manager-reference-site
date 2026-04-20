@@ -163,6 +163,11 @@ export function showActionElement(widget: Widget, account: PrimeAccount): boolea
   return getALMConfig()?._cardProperties.showActionElement;
 }
 
+export function showAddToMyLearning(widget: Widget): boolean {
+  const widgetTypes = [WidgetTypeNew.VIRTUAL_COACH];
+  return !widgetTypes.includes(widget.type!);
+}
+
 export function getMaxItemsToFetchForWidget(widget: Widget): number | undefined {
   return [WidgetTypeNew.RECOMMENDATIONS_STRIP, WidgetTypeNew.DISCOVERY_RECO].includes(widget.type!)
     ? 15

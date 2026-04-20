@@ -151,6 +151,7 @@ const PrimeTrainingCardV2: React.FC<{
   removeTrainingFromListById?: Function;
   disableLinks?: boolean;
   isAuthorPage?: boolean;
+  showAddToMyLearning?: boolean;
 }> = ({
   widget,
   training,
@@ -183,6 +184,7 @@ const PrimeTrainingCardV2: React.FC<{
   removeTrainingFromListById,
   disableLinks = false,
   isAuthorPage = false,
+  showAddToMyLearning = true,
 }) => {
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
   const { format, type, skillNames, name, description, cardBgStyle, enrollment, overview } =
@@ -1098,8 +1100,12 @@ const PrimeTrainingCardV2: React.FC<{
             >
               <span title={name}>{name}</span>
             </a>
-            {showAddToMyLearningAction && isJobAid && jobAidIconTemplate()}
-            {showAddToMyLearningAction && !isJobAid && !enrollment && getIconTemplate()}
+            {showAddToMyLearningAction && showAddToMyLearning && isJobAid && jobAidIconTemplate()}
+            {showAddToMyLearningAction &&
+              showAddToMyLearning &&
+              !isJobAid &&
+              !enrollment &&
+              getIconTemplate()}
             {showSaveAction && showBookmarkHTML()}
           </div>
           {/* Title Row Ends */}

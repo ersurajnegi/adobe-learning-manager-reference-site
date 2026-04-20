@@ -1,5 +1,4 @@
-import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import ALMPrimeStrip from '../../../almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip';
 import { WidgetType, WidgetTypeNew } from '../../../almLib/utils/widgets/common';
 
@@ -121,6 +120,7 @@ jest.mock('../../../almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper
   showRating: jest.fn(() => true),
   showRecommendedReason: jest.fn(() => false),
   showSkills: jest.fn(() => true),
+  showAddToMyLearning: jest.fn(() => true),
 }));
 
 describe('ALMPrimeStrip', () => {
@@ -940,7 +940,6 @@ describe('ALMPrimeStrip', () => {
         seeAllLink: '/catalog?virtualCoachSelected=true&selectedSortOption=-date',
         headingClass: '',
         showAOIExploreLinks: false,
-        icon: React.createElement('div', { 'data-testid': 'virtual-coach-icon' }),
         showNewTag: true,
         description: 'Virtual Coach Description',
       });
@@ -963,7 +962,6 @@ describe('ALMPrimeStrip', () => {
       });
 
       render(<ALMPrimeStrip widget={virtualCoachWidget} account={mockAccount} user={mockUser} />);
-      expect(screen.queryByTestId('virtual-coach-icon')).toBeInTheDocument();
       expect(screen.queryByText('Virtual Coach Description')).toBeInTheDocument();
       expect(screen.queryByText('Virtual Coach')).toBeInTheDocument();
       expect(screen.queryByText('alm.text.new')).toBeInTheDocument();

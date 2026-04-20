@@ -36,7 +36,10 @@ public class GlobalConfigurationServiceImplTest {
 
   @BeforeEach
   public void setUp()
-      throws LoginException, NoSuchFieldException, SecurityException, IllegalArgumentException,
+      throws LoginException,
+          NoSuchFieldException,
+          SecurityException,
+          IllegalArgumentException,
           IllegalAccessException {
     Map<String, String> pageProperties = new HashMap<>();
     pageProperties.put("cq:conf", "/conf/global/learning/testConfig");

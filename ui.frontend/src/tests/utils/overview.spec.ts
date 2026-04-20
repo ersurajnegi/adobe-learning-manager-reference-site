@@ -44,6 +44,7 @@ import {
   isNonBlockingChecklistModule,
   checkLoResourceForModuleLocking,
   checkIsTrainingLocked,
+  notifyParentToCleanModuleParams,
 } from '@utils/overview';
 import * as globalUtils from '@utils/global';
 import * as loUtils from '@utils/lo-utils';
@@ -985,5 +986,54 @@ describe('overview.ts', () => {
       // Line 286-287 - return true when no enrollment in checkIsTrainingLockedForSubLOs
       expect(checkIsTrainingLocked(parentLO, training, false, mockAccount)).toBe(true);
     });
+  });
+
+  describe('notifyParentToCleanModuleParams', () => {
+    let postMessageSpy: jest.SpyInstance;
+    let replaceStateSpy: jest.SpyInstance;
+
+    beforeEach(() => {
+      postMessageSpy = jest.spyOn(window.parent, 'postMessage').mockImplementation(() => {});
+      replaceStateSpy = jest.spyOn(window.history, 'replaceState').mockImplementation(() => {});
+      window.location.hash = '';
+    });
+
+    afterEach(() => {
+      postMessageSpy.mockRestore();
+      replaceStateSpy.mockRestore();
+      window.location.hash = '';
+    });
+
+    it('should remove moduleId query param from hash and post message to parent', () => {
+      window.location.hash = '#/course/12345/instance/67890?moduleId=13549656_0';
+
+      notifyParentToCleanModuleParams();
+
+      expect(replaceStateSpy).toHaveBeenCalled();
+      const newUrl = replaceStateSpy.mock.calls[0][2] as string;
+      expect(newUrl).not.toContain('moduleId');
+      expect(postMessageSpy).toHaveBeenCalledWith({ type: 'ALM_CLEAR_MODULE_ID' }, '*');
+    });
+
+    it('should remove /module/ path segment from hash and post message to parent', () => {
+      window.location.hash = '#/course/12345/instance/67890/module/13549656_0';
+
+      notifyParentToCleanModuleParams();
+
+      expect(replaceStateSpy).toHaveBeenCalled();
+      const newUrl = replaceStateSpy.mock.calls[0][2] as string;
+      expect(newUrl).not.toContain('/module/');
+      expect(postMessageSpy).toHaveBeenCalledWith({ type: 'ALM_CLEAR_MODULE_ID' }, '*');
+    });
+
+    it('should not call replaceState when hash has no moduleId', () => {
+      window.location.hash = '#/course/12345/instance/67890';
+
+      notifyParentToCleanModuleParams();
+
+      expect(replaceStateSpy).not.toHaveBeenCalled();
+      expect(postMessageSpy).toHaveBeenCalledWith({ type: 'ALM_CLEAR_MODULE_ID' }, '*');
+    });
+
   });
 });

@@ -136,6 +136,7 @@ import {
 import {
   arePrerequisitesEnforcedAndCompleted,
   checkIsEnrolled,
+  notifyParentToCleanModuleParams,
   storeActionInNonLoggedMode,
 } from '../../../utils/overview';
 import { getFormattedPrice } from '../../../utils/price';
@@ -371,7 +372,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         return;
       };
 
-      if (enrollOnClick) {
+      if (enrollOnClick || enrollViaModuleClick.isAutoPlay) {
         makeEnrollmentCall();
         return;
       }
@@ -399,7 +400,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         setEnrollViaModuleClick([]) // setting empty
       );
     }
-  }, [enrollViaModuleClick, user]);
+  }, [enrollViaModuleClick, user, isCourseNotEnrollable]);
 
   useEffect(() => {
     document.addEventListener(PrimeEvent.PLAYER_CLOSE, handlePlayerClose);
@@ -853,7 +854,10 @@ const PrimeTrainingPageMetaData: React.FC<{
           );
           return;
         }
-        if (isFirstModuleCrOrVc() || isFirstResourceType(ACTIVITY)) {
+        if (
+          (isFirstModuleCrOrVc() || isFirstResourceType(ACTIVITY)) &&
+          !enrollViaModuleClick.isAutoPlay
+        ) {
           return;
         }
         if (
@@ -867,6 +871,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       }
       setEnrollViaModuleClick([]); // setting empty once enrollment is done
     } catch (error: any) {
+      setEnrollViaModuleClick([]);
       if (error.message === PAPI_ERROR_CODES.ERROR_ENROLLMENT_WAITLIST_FULL) {
         almConfirmationAlert(
           GetTranslation('alm.error.waitlist.limit.title'),
@@ -1449,7 +1454,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       });
     } else if (enrollViaModuleClick.id) {
       // for enrollment done via module click, open that course module in player
-      const { id, moduleId, instanceId } = enrollViaModuleClick;
+      const { id, moduleId, instanceId, isAutoPlay } = enrollViaModuleClick;
       const isMultienrolled = getEnrolledInstancesCount(training) > 1;
       launchPlayerHandler({
         id: id,
@@ -1457,6 +1462,9 @@ const PrimeTrainingPageMetaData: React.FC<{
         trainingInstanceId: instanceId,
         isMultienrolled: isMultienrolled,
       });
+      if (isAutoPlay) {
+        notifyParentToCleanModuleParams();
+      }
     } else if (isMultiEnrollmentEnabled) {
       const isMultienrolled =
         getEnrolledInstancesCount(training) > 1 ||
@@ -3274,9 +3282,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       <div className={`${styles.backgroundButton}`}>
         <button
           className={`almButton mobile secondary ${styles.bookmarkButton}`}
-          onClick={() =>
-            handleOfflineDownloadControlClick(downloadCompleted, isButtonDisabled)
-          }
+          onClick={() => handleOfflineDownloadControlClick(downloadCompleted, isButtonDisabled)}
           disabled={isButtonDisabled}
           data-automationid="download-lo"
           aria-label={GetTranslationsReplaced(

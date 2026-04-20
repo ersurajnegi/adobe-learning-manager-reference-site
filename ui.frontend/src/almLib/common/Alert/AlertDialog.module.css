@@ -15,6 +15,8 @@
   opacity: 1;
   overflow: auto;
   box-shadow: 0;
+  padding: 16px;
+  box-sizing: border-box;
 }
 
 .alert {

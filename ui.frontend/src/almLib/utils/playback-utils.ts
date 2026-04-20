@@ -137,6 +137,7 @@ export function LaunchPlayer(props: any) {
   playerIframe.setAttribute('allowfullscreen', 'true');
   playerIframe.setAttribute('title', GetTranslation('pplayer.iframe.title'));
   playerIframe.setAttribute('aria-label', GetTranslation('pplayer.iframe.aria'));
+  playerIframe.setAttribute('allow', 'camera *; microphone *; display-capture *;');
   playerIframe.width = iframeDimension;
   playerIframe.height = iframeDimension;
   playerIframe.style.margin = 'auto';

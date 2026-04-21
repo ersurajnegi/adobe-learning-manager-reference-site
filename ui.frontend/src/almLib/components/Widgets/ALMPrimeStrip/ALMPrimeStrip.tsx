@@ -56,6 +56,7 @@ import {
   showRating,
   showRecommendedReason,
   showSkills,
+  showAddToMyLearning,
 } from './ALMPrimeStrip.helper';
 import {
   COMPACT_CARD_LAYOUT,
@@ -905,6 +906,7 @@ const ALMPrimeStrip = (props: any) => {
         handleActionClick={handleActionClick}
         handlePlayerLaunch={launchPlayerHandler}
         handleL1FeedbackLaunch={handleL1FeedbackLaunch}
+        showAddToMyLearning={showAddToMyLearning(widget)}
       ></PrimeTrainingCardV2>
     );
   };

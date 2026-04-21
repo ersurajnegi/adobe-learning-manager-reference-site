@@ -153,6 +153,10 @@ const moduleIconMap = {
   AI_COACH: { icon: VIRTUAL_COACH_MODULE_ICON(), title: 'alm.text.aiCoach' },
 };
 
+const moduleAriaLabelMap: { [key: string]: string } = {
+  AI_COACH: 'alm.text.aiCoach',
+};
+
 const FIFTEEN_MINUTES = 15 * 60 * 1000;
 const ACCESS_LIMIT_ID_PREFIX = 'access-limit';
 
@@ -374,6 +378,9 @@ const PrimeModuleItem: React.FC<{
     moduleIconMap[resource.contentType as keyof ActionMap]?.title ?? 'alm.text.scorm12',
     true
   );
+  const moduleTypeAriaLabel = moduleAriaLabelMap[resource.contentType]
+    ? GetTranslation(moduleAriaLabelMap[resource.contentType])
+    : resource.contentType;
 
   const showSessionTranscript = (): boolean => {
     if (loResource.sessionRecordingInfo?.length > 0) {
@@ -522,16 +529,18 @@ const PrimeModuleItem: React.FC<{
   const isParentEnrollmentValid = (isPartOfParentLO && isParentLOEnrolled) || !isPartOfParentLO;
 
   const formatLabel =
-    loResource.resourceType && formatMap[loResource.resourceType]
-      ? GetTranslation(
-          `${
-            loResource.resourceSubType !== CHECKLIST
-              ? formatMap[loResource.resourceType]
-              : formatMap[capitalizeFirstChar(loResource.resourceSubType)]
-          }`,
-          true
-        )
-      : '';
+    resource.contentType === CONTENT_TYPES.AI_COACH
+      ? GetTranslation('alm.catalog.card.virtualcoach', true)
+      : loResource.resourceType && formatMap[loResource.resourceType]
+        ? GetTranslation(
+            `${
+              loResource.resourceSubType !== CHECKLIST
+                ? formatMap[loResource.resourceType]
+                : formatMap[capitalizeFirstChar(loResource.resourceSubType)]
+            }`,
+            true
+          )
+        : '';
 
   const gradeHasPassed = (): boolean => {
     if (!enrollment) {
@@ -1288,7 +1297,7 @@ const PrimeModuleItem: React.FC<{
                 data-automationid={`${name}-module-title`}
                 title={name}
               >
-                <span aria-label={resource.contentType}></span>
+                <span aria-label={moduleTypeAriaLabel}></span>
                 {name} {showPreWorkLabel ? GetTranslation('alm.module.prework', true) : ''}
               </span>
               {isLastPlayedModule ? (

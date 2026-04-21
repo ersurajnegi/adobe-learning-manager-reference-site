@@ -333,6 +333,7 @@ export const MIN_DISCUSSION_COMMENT_LENGTH = 10;
 
 export const CONTENT_TYPES = {
   LTI: 'LTI',
+  AI_COACH: 'AI_COACH',
 };
 
 export const DEFAULT_SEARCH_SNIPPETTYPE =

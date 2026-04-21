@@ -529,16 +529,18 @@ const PrimeModuleItem: React.FC<{
   const isParentEnrollmentValid = (isPartOfParentLO && isParentLOEnrolled) || !isPartOfParentLO;
 
   const formatLabel =
-    loResource.resourceType && formatMap[loResource.resourceType]
-      ? GetTranslation(
-          `${
-            loResource.resourceSubType !== CHECKLIST
-              ? formatMap[loResource.resourceType]
-              : formatMap[capitalizeFirstChar(loResource.resourceSubType)]
-          }`,
-          true
-        )
-      : '';
+    resource.contentType === CONTENT_TYPES.AI_COACH
+      ? GetTranslation('alm.catalog.card.virtualcoach', true)
+      : loResource.resourceType && formatMap[loResource.resourceType]
+        ? GetTranslation(
+            `${
+              loResource.resourceSubType !== CHECKLIST
+                ? formatMap[loResource.resourceType]
+                : formatMap[capitalizeFirstChar(loResource.resourceSubType)]
+            }`,
+            true
+          )
+        : '';
 
   const gradeHasPassed = (): boolean => {
     if (!enrollment) {

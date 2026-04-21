@@ -603,6 +603,115 @@ describe('PrimeModuleItem', () => {
     });
   });
 
+  describe('Format Label', () => {
+    const getFormatLabelSpan = (container: HTMLElement) =>
+      container.querySelector('[data-automationid="Test Module-resource-type"] > span[title]');
+
+    it('should show Virtual Coach translation for AI_COACH content type', () => {
+      mockUseResource.mockReturnValue({ ...mockResource, contentType: 'AI_COACH' });
+
+      const { container } = renderWithIntl(
+        <PrimeModuleItem
+          training={mockTraining}
+          trainingInstance={mockTrainingInstance}
+          launchPlayerHandler={mockLaunchPlayerHandler}
+          loResource={mockLoResource}
+          isPreviewEnabled={false}
+          canPlay={true}
+          updateFileSubmissionUrl={mockUpdateFileSubmissionUrl}
+          isParentLOEnrolled={false}
+          isParentFlexLP={false}
+          parentHasEnforcedPrerequisites={false}
+          parentHasSubLoOrderEnforced={false}
+          lastPlayingLoResourceId=""
+          setTimeBetweenAttemptEnabled={mockSetTimeBetweenAttemptEnabled}
+          timeBetweenAttemptEnabled={false}
+          updatePlayerLoState={mockUpdatePlayerLoState}
+          isRootLoCompleted={false}
+          setEnrollViaModuleClick={mockSetEnrollViaModuleClick}
+        />
+      );
+
+      expect(mockGetTranslation).toHaveBeenCalledWith('alm.catalog.card.virtualcoach', true);
+
+      const formatLabelSpan = getFormatLabelSpan(container);
+      expect(formatLabelSpan?.getAttribute('title')).toBe('alm.catalog.card.virtualcoach');
+      expect(formatLabelSpan?.textContent).toBe('alm.catalog.card.virtualcoach');
+    });
+
+    it('should use formatMap path for non-AI_COACH with known resourceType', () => {
+      const classroomResource = {
+        ...mockLoResource,
+        resourceType: 'Classroom',
+      };
+      mockUseResource.mockReturnValue({ ...mockResource, contentType: 'Classroom' });
+
+      const { container } = renderWithIntl(
+        <PrimeModuleItem
+          training={mockTraining}
+          trainingInstance={mockTrainingInstance}
+          launchPlayerHandler={mockLaunchPlayerHandler}
+          loResource={classroomResource}
+          isPreviewEnabled={false}
+          canPlay={true}
+          updateFileSubmissionUrl={mockUpdateFileSubmissionUrl}
+          isParentLOEnrolled={false}
+          isParentFlexLP={false}
+          parentHasEnforcedPrerequisites={false}
+          parentHasSubLoOrderEnforced={false}
+          lastPlayingLoResourceId=""
+          setTimeBetweenAttemptEnabled={mockSetTimeBetweenAttemptEnabled}
+          timeBetweenAttemptEnabled={false}
+          updatePlayerLoState={mockUpdatePlayerLoState}
+          isRootLoCompleted={false}
+          setEnrollViaModuleClick={mockSetEnrollViaModuleClick}
+        />
+      );
+
+      expect(mockGetTranslation).toHaveBeenCalledWith('alm.catalog.card.classroom', true);
+      expect(mockGetTranslation).not.toHaveBeenCalledWith('alm.catalog.card.virtualcoach', true);
+
+      const formatLabelSpan = getFormatLabelSpan(container);
+      expect(formatLabelSpan?.getAttribute('title')).toBe('alm.catalog.card.classroom');
+    });
+
+    it('should show empty format label for non-AI_COACH with unknown resourceType', () => {
+      const unknownResource = {
+        ...mockLoResource,
+        resourceType: 'UnknownType',
+      };
+      mockUseResource.mockReturnValue({ ...mockResource, contentType: 'SCORM2004' });
+
+      const { container } = renderWithIntl(
+        <PrimeModuleItem
+          training={mockTraining}
+          trainingInstance={mockTrainingInstance}
+          launchPlayerHandler={mockLaunchPlayerHandler}
+          loResource={unknownResource}
+          isPreviewEnabled={false}
+          canPlay={true}
+          updateFileSubmissionUrl={mockUpdateFileSubmissionUrl}
+          isParentLOEnrolled={false}
+          isParentFlexLP={false}
+          parentHasEnforcedPrerequisites={false}
+          parentHasSubLoOrderEnforced={false}
+          lastPlayingLoResourceId=""
+          setTimeBetweenAttemptEnabled={mockSetTimeBetweenAttemptEnabled}
+          timeBetweenAttemptEnabled={false}
+          updatePlayerLoState={mockUpdatePlayerLoState}
+          isRootLoCompleted={false}
+          setEnrollViaModuleClick={mockSetEnrollViaModuleClick}
+        />
+      );
+
+      expect(mockGetTranslation).not.toHaveBeenCalledWith('alm.catalog.card.virtualcoach', true);
+
+      const formatLabelSpan = getFormatLabelSpan(container);
+      expect(formatLabelSpan?.getAttribute('title')).toBe('');
+      expect(formatLabelSpan?.textContent).toBe('');
+    });
+  });
+
   describe('Mandatory Module', () => {
     it('should show asterisk for mandatory module', () => {
       const mandatoryResource = {

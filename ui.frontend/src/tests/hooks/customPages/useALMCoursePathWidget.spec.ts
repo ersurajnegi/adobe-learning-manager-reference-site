@@ -322,6 +322,33 @@ describe('useCoursePathWidget', () => {
       expect(callArgs[0]).toHaveProperty('sort', '-recommendationScore');
     });
 
+    it('should pass SKILLS source and sourceDetails through to getCoursePathWidgetTrainings', async () => {
+      const skillsWidget = {
+        ...mockWidget,
+        attributes: {
+          source: 'SKILLS',
+          sourceDetails: 'Sales',
+          loIds: null,
+        },
+      };
+
+      mockGetCoursePathWidgetTrainings.mockResolvedValue({
+        trainings: mockTrainings,
+        next: '',
+        meta: {},
+      });
+
+      const { result } = renderHook(() => useCoursePathWidget(skillsWidget as any));
+
+      await act(async () => {
+        await result.current.fetchMore();
+      });
+
+      const callArgs = mockGetCoursePathWidgetTrainings.mock.calls[0];
+      expect(callArgs[0]).toHaveProperty('source', 'SKILLS');
+      expect(callArgs[0]).toHaveProperty('sourceDetails', 'Sales');
+    });
+
     it('should call getCoursePathWidgetTrainings with correct filters for MYLEARNING', async () => {
       const myLearningWidget = {
         ...mockWidget,

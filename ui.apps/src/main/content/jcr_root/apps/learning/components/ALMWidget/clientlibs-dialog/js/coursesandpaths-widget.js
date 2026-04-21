@@ -16,7 +16,7 @@ governing permissions and limitations under the License.
  * Encapsulates all logic related to the Courses & Paths widget behavior.
  * This includes:
  * - Conditional field visibility based on isSourceSelected radio button
- * - Dynamic label updates based on source selection (CATALOGS/ROLES/PRODUCTS)
+ * - Dynamic label updates based on source selection (CATALOGS/ROLES/PRODUCTS/SKILLS)
  * - Event handling for source dropdown and radio button changes
  */
 (function (window, $) {
@@ -31,7 +31,7 @@ governing permissions and limitations under the License.
      */
     function getSourceLabels(source) {
         const N = window.ALM.ALMWidget.Nomenclature;
-        const term = source === 'ROLES' ? N.ROLE : source === 'PRODUCTS' ? N.PRODUCT : N.CATALOG;
+        const term = source === 'ROLES' ? N.ROLE : source === 'PRODUCTS' ? N.PRODUCT : source === 'SKILLS' ? N.SKILL : N.CATALOG;
         
         return {
             fieldLabel: 'Source details',

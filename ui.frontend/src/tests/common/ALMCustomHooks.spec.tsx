@@ -491,6 +491,72 @@ describe('ALMCustomHooks', () => {
     });
   });
 
+  describe('getCoursePathWidgetTrainings', () => {
+    const basePagination = { cursor: null, offset: null, pageLimit: 10 };
+
+    const getPostedBody = () => {
+      const call = mockRestAdapterPost.mock.calls[0][0];
+      return JSON.parse(call.body);
+    };
+
+    it('SKILLS_source_withStringSourceDetails_setsFilterSkillName', async () => {
+      await ALMCustomHooksInstance.getCoursePathWidgetTrainings(
+        { source: 'SKILLS', sourceDetails: 'Sales', sort: '-date' } as any,
+        basePagination as any
+      );
+
+      expect(mockRestAdapterPost).toHaveBeenCalledTimes(1);
+      expect(mockRestAdapterPost.mock.calls[0][0].url).toBe(`${PRIME_API_URL}learningObjects/query`);
+      expect(getPostedBody()['filter.skillName']).toEqual(['Sales']);
+    });
+
+    it('SKILLS_source_withObjectSourceDetails_usesName', async () => {
+      await ALMCustomHooksInstance.getCoursePathWidgetTrainings(
+        { source: 'SKILLS', sourceDetails: { name: 'E-Learning' }, sort: '-date' } as any,
+        basePagination as any
+      );
+
+      expect(getPostedBody()['filter.skillName']).toEqual(['E-Learning']);
+    });
+
+    it('SKILLS_source_emptySourceDetails_omitsFilterSkillName', async () => {
+      await ALMCustomHooksInstance.getCoursePathWidgetTrainings(
+        { source: 'SKILLS', sourceDetails: '', sort: '-date' } as any,
+        basePagination as any
+      );
+
+      expect(getPostedBody()).not.toHaveProperty('filter.skillName');
+    });
+
+    it('SKILLS_source_doesNotSetProductOrRoleOrCatalogFilters', async () => {
+      await ALMCustomHooksInstance.getCoursePathWidgetTrainings(
+        { source: 'SKILLS', sourceDetails: 'Sales', sort: '-date' } as any,
+        basePagination as any
+      );
+
+      const body = getPostedBody();
+      expect(body).not.toHaveProperty('filter.recommendationProducts');
+      expect(body).not.toHaveProperty('filter.recommendationRoles');
+      expect(body).not.toHaveProperty('filter.catalogIds');
+    });
+
+    it('loIds_takesPriority_overSkillsSource', async () => {
+      await ALMCustomHooksInstance.getCoursePathWidgetTrainings(
+        {
+          loIds: ['course:1'],
+          source: 'SKILLS',
+          sourceDetails: 'Sales',
+          sort: '-date',
+        } as any,
+        basePagination as any
+      );
+
+      const body = getPostedBody();
+      expect(body.ids).toEqual(['course:1']);
+      expect(body).not.toHaveProperty('filter.skillName');
+    });
+  });
+
   describe('fetchCourseInstanceMapping', () => {
     it('fetchCourseInstanceMapping_callsAjaxWithCorrectUrl_returnsParseResult', async () => {
       const training = { id: 'course:123' } as any;

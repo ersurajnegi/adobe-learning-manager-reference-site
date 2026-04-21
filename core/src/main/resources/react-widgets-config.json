@@ -297,6 +297,10 @@
             "label": "nomenclature.ROLE.plural",
             "value": "ROLES",
             "requiresFeature": "prlRolesEnabled"
+          },
+          {
+            "label": "nomenclature.SKILL.plural",
+            "value": "SKILLS"
           }
         ],
         "default": "CATALOGS",

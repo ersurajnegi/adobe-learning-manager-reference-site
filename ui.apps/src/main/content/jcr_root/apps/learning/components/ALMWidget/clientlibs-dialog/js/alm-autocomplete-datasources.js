@@ -824,6 +824,56 @@ governing permissions and limitations under the License.
         }
 
         /**
+         * Get Skills for Courses & Paths Widget
+         * Saves and displays skill NAME (not id). On dialog open, saved names are echoed
+         * back without an API lookup. Typeahead hits GET /search?filter.loTypes=skill.
+         * @param {Object} options - Options object: {query: string} OR {ids: Array}
+         * @param {Function} callback - Callback function
+         */
+        function getSkillsForCoursesAndPaths(options, callback) {
+            // Prepopulation on dialog open: saved values are names, echo them back.
+            if (options.ids && Array.isArray(options.ids) && options.ids.length > 0) {
+                var echoed = options.ids.map(function(name) {
+                    return { value: name, text: name };
+                });
+                callback(echoed);
+                return;
+            }
+
+            // Typeahead: per-keystroke server-side search.
+            var params = [
+                'page%5Blimit%5D=10',
+                'autoCompleteMode=true',
+                'sort=relevance',
+                'filter.loTypes=skill',
+                'matchType=phrase'
+            ];
+            if (options.query && options.query.trim().length > 0) {
+                params.push('query=' + encodeURIComponent(options.query));
+            }
+            var endpoint = '/search?' + params.join('&');
+
+            ALMConfigHelper.makeApiCall(endpoint, {
+                method: 'GET',
+                dataType: 'json'
+            }, function(response, error) {
+                if (error) {
+                    callback([]);
+                    return;
+                }
+
+                var skills = [];
+                if (response && response.data && Array.isArray(response.data)) {
+                    skills = response.data.map(function(item) {
+                        var name = extractName(item);
+                        return { value: name, text: name };
+                    });
+                }
+                callback(skills);
+            });
+        }
+
+        /**
          * ========================================
          * WIDGET-SPECIFIC DATASOURCE REGISTRATIONS
          * ========================================
@@ -868,6 +918,8 @@ governing permissions and limitations under the License.
                 getRolesForCoursesAndPaths(options, callback);
             } else if (source === 'PRODUCTS') {
                 getProductsForCoursesAndPaths(options, callback);
+            } else if (source === 'SKILLS') {
+                getSkillsForCoursesAndPaths(options, callback);
             } else {
                 // For catalogs: use same as category (stores ID)
                 getCatalogs(options, callback);

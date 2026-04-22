@@ -220,6 +220,11 @@ class ALMCustomHooks implements ICustomHooks {
         const catalogIds =
           sourceDetails?.id || sourceDetails ? [sourceDetails.id || sourceDetails] : [];
         body['filter.catalogIds'] = catalogIds;
+      } else if (source === WIDGET_SOURCE.SKILL_SOURCE) {
+        const skillName = sourceDetails?.name || sourceDetails;
+        if (skillName) {
+          body['filter.skillName'] = [skillName];
+        }
       }
     }
 

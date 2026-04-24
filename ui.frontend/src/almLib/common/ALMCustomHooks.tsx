@@ -452,8 +452,9 @@ class ALMCustomHooks implements ICustomHooks {
     let response;
     try {
       params['enforcedFields[learningObject]'] = includeParams;
-      params['enforcedFields[sessionRecordingInfo]'] = 'transcriptUrl';
-      params['enforcedFields[resource]'] = 'isExternalUrl';
+      params['enforcedFields[sessionRecordingInfo]'] =
+        'url,transcriptUrl,name,passcode,duration,startTime,endtime';
+      params['enforcedFields[resource]'] = 'isExternalUrl,vcConnectorId';
       if (id.includes(CERTIFICATION)) {
         params['enforcedFields[learningObjectInstanceEnrollment]'] =
           'previousState,previousExpiryDate';

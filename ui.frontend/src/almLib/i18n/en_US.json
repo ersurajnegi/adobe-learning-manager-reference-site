@@ -1313,5 +1313,21 @@
   "alm.nativeApp.networkAvailable": "Network Available",
   "alm.nativeApp.goBackOnlineMessage": "Go Back Online?",
   "alm.sidebar.downloads": "Downloads",
-  "alm.search.placeholder.assistant.text": "Search or ask AI Assistant"
+  "alm.search.placeholder.assistant.text": "Search or ask AI Assistant",
+  "evc.learner.title": "Channels",
+  "evc.learner.tab.all": "All",
+  "evc.learner.tab.subscribed": "Subscribed ({count})",
+  "evc.learner.tab.liked": "Liked",
+  "evc.learner.liked.empty": "No liked videos yet.",
+  "evc.learner.loading": "Loading channels...",
+  "evc.learner.empty": "No channels found.",
+  "evc.learner.empty.recordings": "No recordings in this channel.",
+  "evc.learner.btn.subscribe": "Subscribe",
+  "evc.learner.btn.subscribed": "Subscribed",
+  "evc.learner.btn.unsubscribe": "Unsubscribe",
+  "evc.learner.btn.viewAll": "View All",
+  "evc.learner.btn.back": "Channels",
+  "evc.learner.videoCount": "{count} videos",
+  "evc.learner.strip.favourites": "Your saved videos",
+  "evc.learner.strip.liked": "Videos you have liked"
 }

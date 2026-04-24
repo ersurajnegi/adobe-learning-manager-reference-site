@@ -27,7 +27,9 @@ import {
   PrimeLearningObjectResource,
   PrimeLearningObjectResourceGrade,
   PrimeResource,
+  PrimeSessionRecordingInfo,
 } from '../../../models/PrimeModels';
+import { getEffectiveSessionRecordings } from '../../../utils/almvcRecordingUtils';
 import {
   ACTIVITY,
   APPROVED,
@@ -286,6 +288,16 @@ const PrimeModuleItem: React.FC<{
 
   const isVC = loResource.resourceType === VIRTUAL_CLASSROOM;
 
+  // ALMVC / Adobe Connect: wrap the raw recording + transcript URLs with the
+  // CTR launch/transcript proxy so the browser gets an authenticated, signed
+  // URL (mirrors the Ember `normalizeSessionRecordings` + `massageTranscriptUrl`
+  // pair in `learner-module-session.ts`). For non-VC connectors this is a
+  // passthrough that still scrubs the literal 'null' transcript string.
+  const effectiveRecordings: PrimeSessionRecordingInfo[] = useMemo(
+    () => getEffectiveSessionRecordings(loResource, getALMConfig().primeApiURL),
+    [loResource]
+  );
+
   const isElearning = loResource.resourceType === ELEARNING;
 
   const hasSessionDetails = resource.dateStart && resource.completionDeadline ? true : false;
@@ -383,9 +395,14 @@ const PrimeModuleItem: React.FC<{
     : resource.contentType;
 
   const showSessionTranscript = (): boolean => {
-    if (loResource.sessionRecordingInfo?.length > 0) {
-      for (let i = 0; i < loResource.sessionRecordingInfo.length; i++) {
-        if (loResource.sessionRecordingInfo[i].transcriptUrl) {
+    // Gate on `effectiveRecordings` (post-transcript-massage) so the 'null'
+    // literal the backend sometimes returns is treated as absent. Mirrors
+    // `showTranscript` being set only when a real transcriptUrl is present
+    // in the Ember `massageTranscriptUrl` flow.
+    if (effectiveRecordings?.length > 0) {
+      for (let i = 0; i < effectiveRecordings.length; i++) {
+        const t = effectiveRecordings[i].transcriptUrl;
+        if (t && t !== 'null') {
           return true;
         }
       }
@@ -405,6 +422,7 @@ const PrimeModuleItem: React.FC<{
     formatMessage,
     locale,
     showSessionTranscript,
+    effectiveRecordings,
     isPartOfParentLO,
     isParentLOEnrolled,
     isParentFlexLP,
@@ -1496,6 +1514,7 @@ const getSessionsTemplate = (
   formatMessage: Function,
   locale: string,
   showSessionTranscript: Function,
+  effectiveRecordings: PrimeSessionRecordingInfo[],
   isPartOfParentLO: boolean,
   isParentLOEnrolled: boolean,
   isParentFlexLP: boolean,
@@ -1641,7 +1660,7 @@ const getSessionsTemplate = (
       </div>
       {isVC && (isEnrolled || isParentFlexLP) && (
         <>
-          {loResource.sessionRecordingInfo?.length > 0 && (
+          {effectiveRecordings?.length > 0 && (
             <>
               <div className={metadataClass} data-automationid={`${moduleName}-recordings`}>
                 {getSessionMetaDataIcon(MOVIE_CAMERA_SVG(), `${moduleName}-recordings-icon`)}
@@ -1652,7 +1671,7 @@ const getSessionsTemplate = (
                   >
                     {GetTranslation('alm.overview.vc.sessionRecordingInfo')}
                   </span>
-                  {loResource.sessionRecordingInfo.map(sessionRecordingInfo => {
+                  {effectiveRecordings.map(sessionRecordingInfo => {
                     return (
                       <React.Fragment key={sessionRecordingInfo.name}>
                         <span>
@@ -1694,9 +1713,10 @@ const getSessionsTemplate = (
                     >
                       {GetTranslation('alm.overview.session.transcript.header')}
                     </span>
-                    {loResource.sessionRecordingInfo.map(
+                    {effectiveRecordings.map(
                       sessionRecordingInfo =>
-                        sessionRecordingInfo.transcriptUrl && (
+                        sessionRecordingInfo.transcriptUrl &&
+                        sessionRecordingInfo.transcriptUrl !== 'null' && (
                           <span key={sessionRecordingInfo.name}>
                             <a
                               className={styles.link}

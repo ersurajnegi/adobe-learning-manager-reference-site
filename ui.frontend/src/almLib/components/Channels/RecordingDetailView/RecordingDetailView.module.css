@@ -43,7 +43,7 @@
   font-weight: 500;
 }
 
-/* ── Hero banner — #2 reduced height ── */
+/* ── Hero banner — reduced height ── */
 .hero {
   position: relative;
   width: 100%;
@@ -71,15 +71,6 @@
   background: linear-gradient(to top, rgba(0, 0, 0, 0.85) 0%, transparent 100%);
 }
 
-.heroContent {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  padding: 24px 28px;
-  color: #fff;
-}
-
 /* "Watched N ago" — bottom-right corner of the hero banner */
 .watchedBadge {
   position: absolute;
@@ -94,6 +85,15 @@
   border-radius: 4px;
   letter-spacing: 0.2px;
   white-space: nowrap;
+}
+
+.heroContent {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 24px 28px;
+  color: #fff;
 }
 
 .heroTag {
@@ -156,61 +156,6 @@
   cursor: not-allowed;
 }
 
-.subscribeBtn {
-  padding: 9px 18px;
-  background: transparent;
-  color: #fff;
-  border: 2px solid rgba(255, 255, 255, 0.7);
-  border-radius: 4px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    background 0.15s,
-    border-color 0.15s;
-}
-
-.subscribeBtn:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.15);
-  border-color: #fff;
-}
-
-.subscribeBtnActive {
-  background: rgba(255, 255, 255, 0.2);
-  border-color: #fff;
-  min-width: 118px;
-}
-
-.subscribeBtnActive:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.28);
-}
-
-/* Subscribed by default; show Unsubscribe only while hovering (E4) */
-.subscribeIdle {
-  display: inline;
-}
-
-.subscribeHover {
-  display: none;
-}
-
-.subscribeBtnActive .subscribeHover {
-  display: none;
-}
-
-.subscribeBtnActive:hover:not(:disabled) .subscribeIdle {
-  display: none;
-}
-
-.subscribeBtnActive:hover:not(:disabled) .subscribeHover {
-  display: inline;
-}
-
-.subscribeBtn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
 .likeBtn {
   display: flex;
   align-items: center;
@@ -226,6 +171,7 @@
   transition:
     background 0.15s,
     border-color 0.15s;
+  min-width: 118px;
 }
 
 .likeBtn:hover:not(:disabled) {
@@ -243,46 +189,14 @@
   cursor: not-allowed;
 }
 
-.favouriteBtn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 7px 14px;
-  background: transparent;
-  border: 2px solid rgba(255, 255, 255, 0.5);
-  border-radius: 4px;
-  color: #fff;
-  font-size: 15px;
-  cursor: pointer;
-  transition:
-    background 0.15s,
-    border-color 0.15s;
-}
-
-.favouriteBtn:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.15);
-  border-color: #fff;
-}
-
-.favouriteBtnActive {
-  background: rgba(251, 188, 5, 0.25);
-  border-color: #fbbc05;
-}
-
-.favouriteBtn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-/* ── Info section — #3 left-aligned ── */
+/* ── Info section — left-aligned, no border ── */
 .infoSection {
   padding: 20px 28px 0;
   width: 100%;
   box-sizing: border-box;
 }
 
-/* ── Instructor + stats row ── */
-/* #5 border-bottom removed */
+/* ── Instructor + stats row — border removed ── */
 .infoRow {
   display: flex;
   align-items: flex-start;
@@ -297,19 +211,6 @@
   display: flex;
   align-items: center;
   gap: 12px;
-}
-
-.avatar {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #fff;
-  font-size: 15px;
-  font-weight: 700;
-  flex-shrink: 0;
 }
 
 .instructorInfo {
@@ -359,7 +260,7 @@
   background: #e0e0e0;
 }
 
-/* ── Discussion thread — #6 full-width gradient ── */
+/* ── Discussion thread — full-width gradient ── */
 .thread {
   background: linear-gradient(160deg, #eef3ff 0%, #f8f0ff 45%, #fff7ed 100%);
   margin-top: 0;
@@ -409,14 +310,14 @@
   font-weight: 500;
 }
 
-/* Inner content — constrained width, padded */
+/* Inner content — constrained width */
 .threadInner {
   max-width: 860px;
   margin: 0 auto;
   padding: 24px 28px 0;
 }
 
-/* Motivating empty state */
+/* Motivating empty states */
 .threadEmptyState {
   text-align: center;
   padding: 40px 24px;
@@ -445,7 +346,7 @@
 .threadLoading {
   font-size: 14px;
   color: #888;
-  padding: 20px 0;
+  padding: 12px 0;
 }
 
 /* ── Comment list ── */
@@ -505,8 +406,7 @@
   word-break: break-word;
 }
 
-/* ── Comment input ── */
-/* #7 input at top — clear gap before comment list */
+/* ── Comment input — at top, clear gap before list ── */
 .commentInputRow {
   display: flex;
   gap: 8px;
@@ -559,7 +459,7 @@
   margin-top: 8px;
 }
 
-/* #8 load more */
+/* ── Load more ── */
 .loadMoreBtn {
   display: block;
   margin: 12px auto 0;

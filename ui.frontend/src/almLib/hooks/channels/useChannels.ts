@@ -8,18 +8,52 @@ import {
   setChannelsLoading,
   setChannelsError,
   updateChannelSubscription,
-  setFavouriteChannel,
+  setLikedChannel,
+  setViewedPosts,
 } from '../../store/actions/channels';
 import {
   fetchChannels as fetchChannelsApi,
   toggleSubscription as toggleSubscriptionApi,
-  fetchFavouritePostIds,
+  fetchLikedPostIds,
+  fetchViewedPosts,
 } from './useChannelsApi';
 
-/**
- * Fuzzy match — ported from Ember controller._fuzzyMatch()
- * Case-insensitive substring match, falls back to character-by-character match.
- */
+const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+
+// Sort date: prefer original publish date; fall back to crawl-into-channel
+// date only when publish date is unknown. This keeps within-channel ordering
+// consistent with how the video was authored, not when we happened to index it.
+function effectiveDateMs(r: EVCRecording): number {
+  return r.publishedDateMs || r.createdDateMs || 0;
+}
+
+// Sort recordings by effective date desc; recordings without any date go last.
+function sortByDateDesc(recs: EVCRecording[]): EVCRecording[] {
+  return [...recs].sort((a, b) => effectiveDateMs(b) - effectiveDateMs(a));
+}
+
+// "Recently added" = discovered for this channel within the last 7 days.
+// Uses createdDateMs (crawl-add time) — NOT publishedDateMs — so an Aug-2025
+// video discovered today in a newly-added channel correctly flags as fresh
+// to the learner.
+function applyNewnessAndSort(recs: EVCRecording[]): EVCRecording[] {
+  const now = Date.now();
+  const sorted = sortByDateDesc(recs);
+  return sorted.map(r => ({
+    ...r,
+    isNew: !!r.createdDateMs && now - r.createdDateMs < SEVEN_DAYS_MS,
+  }));
+}
+
+function reshapeChannels(list: EVCChannel[]): EVCChannel[] {
+  return (list || []).map(ch => ({
+    ...ch,
+    recordings: applyNewnessAndSort(ch.recordings || []),
+    newRecordings: applyNewnessAndSort(ch.newRecordings || []),
+    deletedRecordings: applyNewnessAndSort(ch.deletedRecordings || []),
+  }));
+}
+
 function fuzzyMatch(query: string, text: string): boolean {
   if (!query) return true;
   const q = query.toLowerCase();
@@ -34,153 +68,107 @@ function fuzzyMatch(query: string, text: string): boolean {
 
 export const useChannels = () => {
   const dispatch = useDispatch();
-  const {
-    channels,
-    recentChannel,
-    favouriteChannel,
-    selectedTab,
-    searchQuery,
-    isLoading,
-    error,
-  } = useSelector((state: any) => state.channels);
+  const { channels, likedChannel, selectedTab, searchQuery, isLoading, error, viewedByPostId } =
+    useSelector((state: any) => state.channels);
 
-  // Fetch channels on mount, then load favourites in parallel
   useEffect(() => {
     refreshChannels();
-  }, []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // ── Build liked pseudo-channel from likedPostIds ────────────────────────────
+  const buildLikedChannel = useCallback(
+    (allChannels: EVCChannel[], likedPostIds: Set<string>) => {
+      if (likedPostIds.size === 0) {
+        dispatch(setLikedChannel(null));
+        return;
+      }
+      const seenPostIds = new Set<string>();
+      const likedRecs: EVCRecording[] = [];
+      for (const ch of allChannels) {
+        for (const rec of ch.recordings || []) {
+          const pid = String(rec.postId);
+          if (rec.postId && likedPostIds.has(pid) && !seenPostIds.has(pid)) {
+            seenPostIds.add(pid);
+            likedRecs.push(rec);
+          }
+        }
+      }
+      dispatch(
+        setLikedChannel(
+          likedRecs.length > 0
+            ? {
+                id: 'liked',
+                name: 'Liked Videos',
+                description: 'Videos you have liked',
+                boardId: null,
+                isSubscribed: false,
+                enabled: true,
+                state: 'PSEUDO',
+                recordingCount: likedRecs.length,
+                paletteIndex: 0,
+                colorBase: '#D73B3E',
+                summaryLabel: `${likedRecs.length} liked video${likedRecs.length !== 1 ? 's' : ''}`,
+                newCount: 0,
+                deletedCount: 0,
+                recordings: sortByDateDesc(likedRecs),
+                newRecordings: [],
+                deletedRecordings: [],
+                isPseudo: true,
+              }
+            : null
+        )
+      );
+    },
+    [dispatch]
+  );
 
   const refreshChannels = useCallback(async () => {
     dispatch(setChannelsLoading(true));
     try {
-      // Load channels and liked post IDs in parallel
-      const [result, likedPostIds] = await Promise.all([
+      const [result, likedPostIds, viewed] = await Promise.all([
         fetchChannelsApi(),
-        fetchFavouritePostIds(),
+        fetchLikedPostIds(),
+        fetchViewedPosts(),
       ]);
-      dispatch(loadChannels(result.channels, result.recentChannel));
-
-      // Build "Favourite Videos" pseudo-channel from all recordings across all channels
-      // where recording.postId is in the user's liked set.
-      if (likedPostIds.size > 0) {
-        const allRecordings: EVCRecording[] = [];
-        for (const ch of result.channels) {
-          for (const rec of ch.recordings || []) {
-            if (rec.postId && likedPostIds.has(String(rec.postId))) {
-              allRecordings.push(rec);
-            }
-          }
-        }
-        // Also check recentChannel recordings
-        if (result.recentChannel) {
-          for (const rec of result.recentChannel.recordings || []) {
-            if (rec.postId && likedPostIds.has(String(rec.postId))) {
-              // Avoid duplicates
-              if (!allRecordings.some((r) => r.id === rec.id)) {
-                allRecordings.push(rec);
-              }
-            }
-          }
-        }
-
-        if (allRecordings.length > 0) {
-          const favChannel: EVCChannel = {
-            id: 'favourites',
-            name: 'Favourites',
-            description: 'Videos you have liked',
-            boardId: null,
-            isSubscribed: false,
-            enabled: true,
-            state: 'PSEUDO',
-            recordingCount: allRecordings.length,
-            paletteIndex: 0,
-            colorBase: '#D73B3E',
-            summaryLabel: `${allRecordings.length} liked video${allRecordings.length !== 1 ? 's' : ''}`,
-            newCount: 0,
-            deletedCount: 0,
-            recordings: allRecordings,
-            newRecordings: [],
-            deletedRecordings: [],
-            isPseudo: true,
-          };
-          dispatch(setFavouriteChannel(favChannel));
-        } else {
-          dispatch(setFavouriteChannel(null));
-        }
-      } else {
-        dispatch(setFavouriteChannel(null));
-      }
+      const reshaped = reshapeChannels(result.channels);
+      dispatch(loadChannels(reshaped));
+      dispatch(setViewedPosts(viewed));
+      buildLikedChannel(reshaped, likedPostIds);
+      // Auto-select Subscribed tab on page load if learner has subscriptions
+      const hasSubscribed = reshaped.some((ch: EVCChannel) => ch.isSubscribed);
+      dispatch(setChannelsTab(hasSubscribed ? 'subscribed' : 'all'));
     } catch (e: any) {
       dispatch(setChannelsError(e.message || 'Failed to load channels'));
     }
+  }, [dispatch, buildLikedChannel]);
+
+  // Re-fetch liked post IDs and rebuild the Liked strip (called after like/unlike)
+  const refreshLiked = useCallback(async () => {
+    try {
+      const likedPostIds = await fetchLikedPostIds();
+      buildLikedChannel(channels || [], likedPostIds);
+    } catch {
+      // non-fatal
+    }
+  }, [channels, buildLikedChannel]);
+
+  // Re-fetch viewed timestamps (called after a view is tracked)
+  const refreshViewed = useCallback(async () => {
+    try {
+      const viewed = await fetchViewedPosts();
+      dispatch(setViewedPosts(viewed));
+    } catch {
+      // non-fatal
+    }
   }, [dispatch]);
 
-  /**
-   * Re-fetches only the liked post IDs and recomputes the Favourites strip
-   * from channels already loaded in Redux state. Called after a like/unlike
-   * in the hover card so the strip updates without a full page reload.
-   */
-  const refreshFavourites = useCallback(async () => {
-    try {
-      const likedPostIds = await fetchFavouritePostIds();
-      const allChannels: EVCChannel[] = channels || [];
-      const allRecordings: EVCRecording[] = [];
-      for (const ch of allChannels) {
-        for (const rec of ch.recordings || []) {
-          if (rec.postId && likedPostIds.has(String(rec.postId))) {
-            allRecordings.push(rec);
-          }
-        }
-      }
-      if (recentChannel) {
-        for (const rec of recentChannel.recordings || []) {
-          if (rec.postId && likedPostIds.has(String(rec.postId))) {
-            if (!allRecordings.some((r) => r.id === rec.id)) {
-              allRecordings.push(rec);
-            }
-          }
-        }
-      }
-      if (allRecordings.length > 0) {
-        dispatch(
-          setFavouriteChannel({
-            id: 'favourites',
-            name: 'Favourites',
-            description: 'Videos you have liked',
-            boardId: null,
-            isSubscribed: false,
-            enabled: true,
-            state: 'PSEUDO',
-            recordingCount: allRecordings.length,
-            paletteIndex: 0,
-            colorBase: '#D73B3E',
-            summaryLabel: `${allRecordings.length} liked video${allRecordings.length !== 1 ? 's' : ''}`,
-            newCount: 0,
-            deletedCount: 0,
-            recordings: allRecordings,
-            newRecordings: [],
-            deletedRecordings: [],
-            isPseudo: true,
-          })
-        );
-      } else {
-        dispatch(setFavouriteChannel(null));
-      }
-    } catch {
-      // non-fatal — strip stays as-is if the refresh fails
-    }
-  }, [channels, recentChannel, dispatch]);
+  // ── Computed ────────────────────────────────────────────────────────────────
 
-  // Computed: filtered channels based on tab + search
-  // Ported from Ember controller.displayChannels computed property
   const displayChannels: EVCChannel[] = useMemo(() => {
     let filtered = channels || [];
-
-    // Search filter
     if (searchQuery) {
       filtered = filtered.filter((ch: EVCChannel) => fuzzyMatch(searchQuery, ch.name || ''));
     }
-
-    // Tab filter
     if (selectedTab === 'subscribed') {
       return filtered.filter((ch: EVCChannel) => ch.isSubscribed);
     }
@@ -191,45 +179,28 @@ export const useChannels = () => {
           ((ch.newRecordings || []).length > 0 || (ch.deletedRecordings || []).length > 0)
       );
     }
-    // 'all' tab — show channels that have recordings
     return filtered.filter((ch: EVCChannel) => (ch.recordings || []).length > 0);
   }, [channels, selectedTab, searchQuery]);
 
-  // Computed: subscribed count
-  const subscribedCount = useMemo(() => {
-    return (channels || []).filter((ch: EVCChannel) => ch.isSubscribed).length;
-  }, [channels]);
+  const subscribedCount = useMemo(
+    () => (channels || []).filter((ch: EVCChannel) => ch.isSubscribed).length,
+    [channels]
+  );
 
-  // Computed: new count (channels with new/deleted activity)
-  const newCount = useMemo(() => {
-    return (channels || []).filter(
-      (ch: EVCChannel) =>
-        ch.isSubscribed &&
-        ((ch.newRecordings || []).length > 0 || (ch.deletedRecordings || []).length > 0)
-    ).length;
-  }, [channels]);
+  const newCount = useMemo(
+    () =>
+      (channels || []).filter(
+        (ch: EVCChannel) =>
+          ch.isSubscribed &&
+          ((ch.newRecordings || []).length > 0 || (ch.deletedRecordings || []).length > 0)
+      ).length,
+    [channels]
+  );
 
-  // Computed: show recently added strip
-  const showRecentChannel = useMemo(() => {
-    return (
-      selectedTab === 'all' &&
-      recentChannel &&
-      (recentChannel.recordings || []).length > 0
-    );
-  }, [selectedTab, recentChannel]);
+  // ── Actions ─────────────────────────────────────────────────────────────────
 
-  // Computed: show favourite videos strip (only on "all" tab)
-  const showFavouriteChannel = useMemo(() => {
-    return (
-      selectedTab === 'all' &&
-      favouriteChannel &&
-      (favouriteChannel.recordings || []).length > 0
-    );
-  }, [selectedTab, favouriteChannel]);
-
-  // Actions
   const setTab = useCallback(
-    (tab: 'all' | 'subscribed' | 'new') => {
+    (tab: 'all' | 'subscribed' | 'new' | 'liked') => {
       dispatch(setChannelsTab(tab));
     },
     [dispatch]
@@ -256,21 +227,20 @@ export const useChannels = () => {
 
   return {
     channels,
-    recentChannel,
-    favouriteChannel,
+    likedChannel,
     displayChannels,
     subscribedCount,
     newCount,
-    showRecentChannel,
-    showFavouriteChannel,
     selectedTab,
     searchQuery,
     isLoading,
     error,
+    viewedByPostId,
     setTab,
     setSearch,
     toggleSubscription,
     refreshChannels,
-    refreshFavourites,
+    refreshLiked,
+    refreshViewed,
   };
 };

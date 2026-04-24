@@ -1,27 +1,46 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useRef } from 'react';
 import { EVCChannel, EVCRecording } from '../../../models/ChannelModels';
 import { useRecordingSocial } from '../../../hooks/channels/useRecordingSocial';
 import { useRecordingComments } from '../../../hooks/channels/useRecordingComments';
 import { getALMConfig } from '../../../utils/global';
 import { RestAdapter } from '../../../utils/restAdapter';
+import { formatTimeAgo } from '../../../utils/timeAgo';
 import styles from './RecordingDetailView.module.css';
 
 interface RecordingDetailViewProps {
   recording: EVCRecording;
   channel: EVCChannel;
   onBack: () => void;
-  onSubscribeToggle: (channelId: string, subscribe: boolean) => Promise<void>;
   onLikeToggled?: () => void;
+  onViewTracked?: () => void;
+  viewedAtMs?: number;
 }
+
+// #1 Thumbs-up SVG (reused for like button)
+const ThumbsUpIcon = ({ filled }: { filled: boolean }) => (
+  <svg
+    width="15"
+    height="15"
+    viewBox="0 0 24 24"
+    fill={filled ? 'currentColor' : 'none'}
+    stroke="currentColor"
+    strokeWidth={filled ? 0 : 1.8}
+  >
+    <path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z" />
+  </svg>
+);
+
+const COMMENTS_PAGE_SIZE = 5;
 
 const RecordingDetailView = ({
   recording,
   channel,
   onBack,
-  onSubscribeToggle,
   onLikeToggled,
+  onViewTracked,
+  viewedAtMs,
 }: RecordingDetailViewProps) => {
-  const [isSubscribing, setIsSubscribing] = useState(false);
+  const [showAllComments, setShowAllComments] = useState(false); // #8 load more
   const viewTracked = useRef(false);
 
   const { stats, isLiking, toggleLike, refetchStats } = useRecordingSocial(
@@ -33,11 +52,9 @@ const RecordingDetailView = ({
     recording.id
   );
 
-  // Use resolved postId from stats when available (handles sourceKey-only recordings)
   const resolvedPostId = stats?.postId || recording.postId || null;
 
-  // Track view once per recording open, then re-fetch stats so viewCount updates immediately
-  useEffect(() => {
+  const handleWatchVideo = () => {
     if (viewTracked.current || !resolvedPostId || !recording.boardId) return;
     viewTracked.current = true;
     const primeApiURL = getALMConfig().primeApiURL;
@@ -50,11 +67,11 @@ const RecordingDetailView = ({
       method: 'POST',
     })
       .then(() => {
-        // Give the server a moment to commit the view, then refresh stats
         setTimeout(refetchStats, 800);
+        onViewTracked?.();
       })
-      .catch(() => {/* fire-and-forget */});
-  }, [resolvedPostId]); // eslint-disable-line react-hooks/exhaustive-deps
+      .catch(() => {});
+  };
 
   const {
     comments,
@@ -66,20 +83,19 @@ const RecordingDetailView = ({
     isPosting,
   } = useRecordingComments(channel.id, recording.boardId, resolvedPostId);
 
-  const handleSubscribe = async () => {
-    setIsSubscribing(true);
-    try {
-      await onSubscribeToggle(channel.id, !channel.isSubscribed);
-    } finally {
-      setIsSubscribing(false);
-    }
-  };
-
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') submitComment();
   };
 
   const accentColor = channel.colorBase || '#1473e6';
+
+  // #7 reverse comments — newest first
+  const reversedComments = [...comments].reverse();
+  // #8 slice to page size unless showAll
+  const visibleComments = showAllComments
+    ? reversedComments
+    : reversedComments.slice(0, COMMENTS_PAGE_SIZE);
+  const hasMore = !showAllComments && comments.length > COMMENTS_PAGE_SIZE;
 
   return (
     <div className={styles.detailPage}>
@@ -95,17 +111,20 @@ const RecordingDetailView = ({
         <span className={styles.breadcrumbChannel}>{channel.name}</span>
       </div>
 
-      {/* Hero banner */}
+      {/* Hero banner — #2 reduced height via CSS */}
       <div className={styles.hero} style={{ backgroundColor: recording.color || accentColor }}>
         <img
           className={styles.heroBg}
           src={recording.thumbUrl}
           alt={recording.title}
-          onError={(e) => {
+          onError={e => {
             (e.target as HTMLImageElement).style.display = 'none';
           }}
         />
         <div className={styles.heroGradient} />
+        {viewedAtMs && (
+          <div className={styles.watchedBadge}>Watched {formatTimeAgo(viewedAtMs)}</div>
+        )}
         <div className={styles.heroContent}>
           {recording.tag && <div className={styles.heroTag}>{recording.tag}</div>}
           <h1 className={styles.heroTitle}>{recording.title}</h1>
@@ -125,6 +144,7 @@ const RecordingDetailView = ({
                 href={recording.url}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={handleWatchVideo}
               >
                 <svg width="11" height="13" viewBox="0 0 11 13" fill="currentColor">
                   <polygon points="1,1 10,6.5 1,12" />
@@ -133,42 +153,27 @@ const RecordingDetailView = ({
               </a>
             )}
 
-            <button
-              className={`${styles.subscribeBtn} ${channel.isSubscribed ? styles.subscribeBtnActive : ''}`}
-              onClick={handleSubscribe}
-              disabled={isSubscribing}
-            >
-              {isSubscribing ? '...' : channel.isSubscribed ? 'Unsubscribe' : 'Subscribe'}
-            </button>
-
+            {/* #1 thumbs up like button */}
             <button
               className={`${styles.likeBtn} ${stats?.isLiked ? styles.likeBtnActive : ''}`}
-              onClick={async () => { await toggleLike(); onLikeToggled?.(); }}
+              onClick={async () => {
+                await toggleLike();
+                onLikeToggled?.();
+              }}
               disabled={isLiking || !stats}
               title={stats ? (stats.isLiked ? 'Unlike' : 'Like') : 'Loading...'}
             >
-              <span style={{ fontSize: 15 }}>{stats?.isLiked ? '❤️' : '🤍'}</span>
-              {stats != null && stats.likeCount > 0 && (
-                <span>{stats.likeCount}</span>
-              )}
+              <ThumbsUpIcon filled={!!stats?.isLiked} />
+              {stats != null && stats.likeCount > 0 && <span>{stats.likeCount}</span>}
             </button>
           </div>
         </div>
       </div>
 
-      {/* Body */}
-      <div className={styles.body}>
-        {/* Instructor + stats row */}
+      {/* Info section — #3 avatar removed, #5 border removed via CSS */}
+      <div className={styles.infoSection}>
         <div className={styles.infoRow}>
           <div className={styles.instructor}>
-            {recording.speakerInitials && (
-              <div
-                className={styles.avatar}
-                style={{ backgroundColor: recording.badgeColor || accentColor }}
-              >
-                {recording.speakerInitials}
-              </div>
-            )}
             {recording.speaker && (
               <div className={styles.instructorInfo}>
                 <span className={styles.instructorName}>{recording.speaker}</span>
@@ -190,53 +195,35 @@ const RecordingDetailView = ({
             </div>
           )}
         </div>
+      </div>
 
-        {/* Discussion thread */}
-        <div className={styles.thread}>
-          <div className={styles.threadHeader}>
-            <span className={styles.threadTitle}>Discussion</span>
-            <span className={styles.threadCount}>{comments.length} {comments.length === 1 ? 'comment' : 'comments'}</span>
+      {/* Discussion thread — #6 full-width gradient via CSS */}
+      <div className={styles.thread}>
+        <div className={styles.threadBanner}>
+          <div className={styles.threadBannerInner}>
+            <div>
+              <span className={styles.threadTitle}>💬 Discussion</span>
+              <p className={styles.threadSubtitle}>
+                Share your key takeaways, ask questions, or help a colleague — your insight could
+                spark the next great idea.
+              </p>
+            </div>
+            <span className={styles.threadCount}>
+              {comments.length} {comments.length === 1 ? 'comment' : 'comments'}
+            </span>
           </div>
+        </div>
 
-          {commentsLoading ? (
-            <div className={styles.threadLoading}>Loading comments…</div>
-          ) : comments.length > 0 ? (
-            <div className={styles.commentList}>
-              {comments.map((c) => (
-                <div key={c.id} className={styles.commentItem}>
-                  <div className={styles.commentAvatar}>{c.initials || 'U'}</div>
-                  <div className={styles.commentContent}>
-                    <div className={styles.commentMeta}>
-                      <span className={styles.commentAuthor}>{c.userName}</span>
-                      {c.dateCreated && (
-                        <span className={styles.commentDate}>{formatDate(c.dateCreated)}</span>
-                      )}
-                    </div>
-                    <div className={styles.commentText}>{c.text}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : !resolvedPostId ? (
-            <div className={styles.threadEmpty}>
-              Discussion is not available for this video yet.
-            </div>
-          ) : (
-            <div className={styles.threadEmpty}>
-              No comments yet. Be the first to share your thoughts.
-            </div>
-          )}
-
-          {commentError && <div className={styles.commentError}>{commentError}</div>}
-
+        {/* #7 Input at top, comments below (newest first) */}
+        <div className={styles.threadInner}>
           {resolvedPostId && (
             <div className={styles.commentInputRow}>
               <input
                 className={styles.commentInput}
                 type="text"
-                placeholder="Add a comment…"
+                placeholder="Share your thoughts…"
                 value={commentText}
-                onChange={(e) => setCommentText(e.target.value)}
+                onChange={e => setCommentText(e.target.value)}
                 onKeyDown={handleKeyDown}
                 disabled={isPosting}
               />
@@ -250,6 +237,54 @@ const RecordingDetailView = ({
                   <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
                 </svg>
               </button>
+            </div>
+          )}
+
+          {commentError && <div className={styles.commentError}>{commentError}</div>}
+
+          {commentsLoading ? (
+            <div className={styles.threadLoading}>Loading comments…</div>
+          ) : comments.length > 0 ? (
+            <>
+              <div className={styles.commentList}>
+                {visibleComments.map(c => (
+                  <div key={c.id} className={styles.commentItem}>
+                    <div className={styles.commentAvatar}>{c.initials || 'U'}</div>
+                    <div className={styles.commentContent}>
+                      <div className={styles.commentMeta}>
+                        <span className={styles.commentAuthor}>{c.userName}</span>
+                        {c.dateCreated && (
+                          <span className={styles.commentDate}>{formatDate(c.dateCreated)}</span>
+                        )}
+                      </div>
+                      <div className={styles.commentText}>{c.text}</div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              {/* #8 load more */}
+              {hasMore && (
+                <button className={styles.loadMoreBtn} onClick={() => setShowAllComments(true)}>
+                  Show older comments ({comments.length - COMMENTS_PAGE_SIZE} more)
+                </button>
+              )}
+            </>
+          ) : !resolvedPostId ? (
+            <div className={styles.threadEmptyState}>
+              <div className={styles.threadEmptyIcon}>📬</div>
+              <div className={styles.threadEmptyTitle}>Discussion coming soon</div>
+              <div className={styles.threadEmptyMsg}>
+                We're setting up the discussion for this video. Check back soon!
+              </div>
+            </div>
+          ) : (
+            <div className={styles.threadEmptyState}>
+              <div className={styles.threadEmptyIcon}>✨</div>
+              <div className={styles.threadEmptyTitle}>Be the first to start the conversation</div>
+              <div className={styles.threadEmptyMsg}>
+                Every great discussion starts with one comment. Share what you learned, a question,
+                or a tip for your colleagues.
+              </div>
             </div>
           )}
         </div>
@@ -267,7 +302,20 @@ function formatDate(dateStr: string): string {
   try {
     const d = new Date(dateStr);
     if (isNaN(d.getTime())) return dateStr;
-    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const months = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+    ];
     return `${months[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
   } catch {
     return dateStr;

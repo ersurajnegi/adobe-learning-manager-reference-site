@@ -6,16 +6,16 @@ import {
   SET_CHANNELS_LOADING,
   SET_CHANNELS_ERROR,
   UPDATE_CHANNEL_SUBSCRIPTION,
-  SET_FAVOURITE_CHANNEL,
+  SET_LIKED_CHANNEL,
+  SET_VIEWED_POSTS,
 } from './actionTypes';
 
-export const loadChannels = (channels: EVCChannel[], recentChannel: EVCChannel | null) => ({
+export const loadChannels = (channels: EVCChannel[]) => ({
   type: LOAD_CHANNELS,
   channels,
-  recentChannel,
 });
 
-export const setChannelsTab = (tab: 'all' | 'subscribed' | 'new') => ({
+export const setChannelsTab = (tab: 'all' | 'subscribed' | 'new' | 'liked') => ({
   type: SET_CHANNELS_TAB,
   tab,
 });
@@ -41,7 +41,12 @@ export const updateChannelSubscription = (channelId: string, isSubscribed: boole
   isSubscribed,
 });
 
-export const setFavouriteChannel = (favouriteChannel: EVCChannel | null) => ({
-  type: SET_FAVOURITE_CHANNEL,
-  favouriteChannel,
+export const setLikedChannel = (likedChannel: EVCChannel | null) => ({
+  type: SET_LIKED_CHANNEL,
+  likedChannel,
+});
+
+export const setViewedPosts = (viewedByPostId: Record<string, number>) => ({
+  type: SET_VIEWED_POSTS,
+  viewedByPostId,
 });

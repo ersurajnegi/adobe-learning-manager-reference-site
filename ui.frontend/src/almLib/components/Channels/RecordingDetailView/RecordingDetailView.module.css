@@ -43,11 +43,11 @@
   font-weight: 500;
 }
 
-/* ── Hero banner ── */
+/* ── Hero banner — #2 reduced height ── */
 .hero {
   position: relative;
   width: 100%;
-  height: 300px;
+  height: 190px;
   overflow: hidden;
   background: #1a1a1a;
 }
@@ -78,6 +78,22 @@
   right: 0;
   padding: 24px 28px;
   color: #fff;
+}
+
+/* "Watched N ago" — bottom-right corner of the hero banner */
+.watchedBadge {
+  position: absolute;
+  bottom: 20px;
+  right: 24px;
+  z-index: 2;
+  background: rgba(0, 0, 0, 0.72);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 4px;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
 }
 
 .heroTag {
@@ -149,7 +165,9 @@
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
 }
 
 .subscribeBtn:hover:not(:disabled) {
@@ -160,6 +178,32 @@
 .subscribeBtnActive {
   background: rgba(255, 255, 255, 0.2);
   border-color: #fff;
+  min-width: 118px;
+}
+
+.subscribeBtnActive:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+/* Subscribed by default; show Unsubscribe only while hovering (E4) */
+.subscribeIdle {
+  display: inline;
+}
+
+.subscribeHover {
+  display: none;
+}
+
+.subscribeBtnActive .subscribeHover {
+  display: none;
+}
+
+.subscribeBtnActive:hover:not(:disabled) .subscribeIdle {
+  display: none;
+}
+
+.subscribeBtnActive:hover:not(:disabled) .subscribeHover {
+  display: inline;
 }
 
 .subscribeBtn:disabled {
@@ -179,7 +223,9 @@
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.15s, border-color 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
 }
 
 .likeBtn:hover:not(:disabled) {
@@ -197,24 +243,53 @@
   cursor: not-allowed;
 }
 
-/* ── Body ── */
-.body {
-  max-width: 800px;
-  margin: 0 auto;
-  padding: 24px 24px 48px;
+.favouriteBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 14px;
+  background: transparent;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  border-radius: 4px;
+  color: #fff;
+  font-size: 15px;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+
+.favouriteBtn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: #fff;
+}
+
+.favouriteBtnActive {
+  background: rgba(251, 188, 5, 0.25);
+  border-color: #fbbc05;
+}
+
+.favouriteBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ── Info section — #3 left-aligned ── */
+.infoSection {
+  padding: 20px 28px 0;
   width: 100%;
   box-sizing: border-box;
 }
 
 /* ── Instructor + stats row ── */
+/* #5 border-bottom removed */
 .infoRow {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 28px;
-  padding-bottom: 20px;
-  border-bottom: 1px solid #e8e8e8;
+  margin-bottom: 12px;
+  padding-bottom: 0;
   flex-wrap: wrap;
 }
 
@@ -284,43 +359,93 @@
   background: #e0e0e0;
 }
 
-/* ── Discussion thread ── */
+/* ── Discussion thread — #6 full-width gradient ── */
 .thread {
-  background: #fff;
-  border-radius: 8px;
-  padding: 20px 24px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+  background: linear-gradient(160deg, #eef3ff 0%, #f8f0ff 45%, #fff7ed 100%);
+  margin-top: 0;
+  border-top: 1px solid #e4e8f5;
+  padding: 0;
+  padding-bottom: 48px;
 }
 
-.threadHeader {
+.threadBanner {
+  background: transparent;
+  border-bottom: 1px solid rgba(100, 80, 200, 0.12);
+  padding: 0 28px;
+}
+
+.threadBannerInner {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 22px 0 18px;
   display: flex;
-  align-items: baseline;
-  gap: 10px;
-  margin-bottom: 18px;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
 }
 
 .threadTitle {
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 700;
   color: #1a1a1a;
+  display: block;
+  margin-bottom: 5px;
+}
+
+.threadSubtitle {
+  font-size: 13px;
+  color: #555;
+  margin: 0;
+  line-height: 1.5;
+  max-width: 540px;
 }
 
 .threadCount {
   font-size: 13px;
-  color: #888;
+  color: #777;
+  white-space: nowrap;
+  padding-top: 4px;
+  font-weight: 500;
 }
 
-.threadEmpty {
-  font-size: 14px;
-  color: #999;
+/* Inner content — constrained width, padded */
+.threadInner {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 24px 28px 0;
+}
+
+/* Motivating empty state */
+.threadEmptyState {
   text-align: center;
-  padding: 20px 0;
+  padding: 40px 24px;
+}
+
+.threadEmptyIcon {
+  font-size: 36px;
+  margin-bottom: 12px;
+}
+
+.threadEmptyTitle {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin-bottom: 8px;
+}
+
+.threadEmptyMsg {
+  font-size: 14px;
+  color: #666;
+  line-height: 1.6;
+  max-width: 440px;
+  margin: 0 auto;
 }
 
 .threadLoading {
   font-size: 14px;
   color: #888;
-  padding: 12px 0;
+  padding: 20px 0;
 }
 
 /* ── Comment list ── */
@@ -381,13 +506,14 @@
 }
 
 /* ── Comment input ── */
+/* #7 input at top — clear gap before comment list */
 .commentInputRow {
   display: flex;
   gap: 8px;
   align-items: center;
-  margin-top: 16px;
-  padding-top: 16px;
-  border-top: 1px solid #ebebeb;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(100, 80, 200, 0.15);
 }
 
 .commentInput {
@@ -431,4 +557,22 @@
   font-size: 13px;
   color: #e34850;
   margin-top: 8px;
+}
+
+/* #8 load more */
+.loadMoreBtn {
+  display: block;
+  margin: 12px auto 0;
+  background: none;
+  border: 1px solid rgba(100, 80, 200, 0.3);
+  border-radius: 16px;
+  padding: 6px 18px;
+  font-size: 13px;
+  color: #5a4fcf;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.loadMoreBtn:hover {
+  background: rgba(100, 80, 200, 0.08);
 }

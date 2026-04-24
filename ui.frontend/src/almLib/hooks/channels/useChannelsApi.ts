@@ -6,7 +6,6 @@ const getPrimeApiURL = () => getALMConfig().primeApiURL;
 
 export interface ChannelsApiResponse {
   channels: EVCChannel[];
-  recentChannel: EVCChannel | null;
 }
 
 /**
@@ -25,10 +24,7 @@ export async function fetchChannels(): Promise<ChannelsApiResponse> {
 /**
  * Subscribe or unsubscribe from a channel.
  */
-export async function toggleSubscription(
-  channelId: string,
-  subscribe: boolean
-): Promise<void> {
+export async function toggleSubscription(channelId: string, subscribe: boolean): Promise<void> {
   await RestAdapter.ajax({
     url: `${getPrimeApiURL()}channels/${channelId}/subscription`,
     method: subscribe ? 'POST' : 'DELETE',
@@ -59,10 +55,7 @@ export async function fetchComments(channelId: string): Promise<any[]> {
 /**
  * Post a new comment on a recording.
  */
-export async function postComment(
-  channelId: string,
-  text: string
-): Promise<void> {
+export async function postComment(channelId: string, text: string): Promise<void> {
   await RestAdapter.post({
     url: `${getPrimeApiURL()}channels/${channelId}/comments`,
     method: 'POST',
@@ -74,10 +67,7 @@ export async function postComment(
 /**
  * Like or unlike a recording.
  */
-export async function toggleLike(
-  channelId: string,
-  isCurrentlyLiked: boolean
-): Promise<void> {
+export async function toggleLike(channelId: string, isCurrentlyLiked: boolean): Promise<void> {
   await RestAdapter.ajax({
     url: `${getPrimeApiURL()}channels/${channelId}/upvote`,
     method: isCurrentlyLiked ? 'DELETE' : 'POST',
@@ -95,18 +85,41 @@ export async function trackView(channelId: string): Promise<void> {
 
 /**
  * Fetch the set of social post IDs the current user has liked (upvoted).
- * The backend queries entity_action table — same data as the like button.
- * The frontend matches these against recording.postId to build the Favourites strip.
+ * Queries entity_action table — same data as the ❤ like button.
+ * Used to build the "Liked Videos" pseudo-strip.
  */
-export async function fetchFavouritePostIds(): Promise<Set<string>> {
+export async function fetchLikedPostIds(): Promise<Set<string>> {
   try {
     const response = await RestAdapter.get({
-      url: `${getPrimeApiURL()}channels/favourites`,
+      url: `${getPrimeApiURL()}channels/liked`,
     });
     const parsed = typeof response === 'string' ? JSON.parse(response) : response;
     return new Set<string>((parsed.likedPostIds || []).map(String));
   } catch {
     return new Set<string>();
+  }
+}
+
+/**
+ * Fetch a map of postId → viewedAt epoch ms for recordings the user has watched.
+ * Queries entity_action table for VIEW actions.
+ * Used to render "Watched N days ago" badges on recording cards.
+ */
+export async function fetchViewedPosts(): Promise<Record<string, number>> {
+  try {
+    const response = await RestAdapter.get({
+      url: `${getPrimeApiURL()}channels/viewed`,
+    });
+    const parsed = typeof response === 'string' ? JSON.parse(response) : response;
+    const result: Record<string, number> = {};
+    for (const item of parsed.viewedPosts || []) {
+      if (item && item.postId != null && item.viewedAtMs != null) {
+        result[String(item.postId)] = Number(item.viewedAtMs);
+      }
+    }
+    return result;
+  } catch {
+    return {};
   }
 }
 
@@ -120,8 +133,6 @@ function buildChannelViewModel(jsonApiResponse: any): ChannelsApiResponse {
   const recordingsByChannelId: Record<string, EVCRecording[]> = {};
   const newRecordingsByChannelId: Record<string, EVCRecording[]> = {};
   const deletedRecordingsByChannelId: Record<string, EVCRecording[]> = {};
-  // Recordings flagged RECENTLY_ADDED belong to the pseudo recently-added channel
-  const recentlyAddedRecordings: EVCRecording[] = [];
 
   for (const item of includedItems) {
     if (item.type === 'channelRecording') {
@@ -140,6 +151,8 @@ function buildChannelViewModel(jsonApiResponse: any): ChannelsApiResponse {
         status: attrs.status || 'ACTIVE',
         isDeleted: attrs.isDeleted || false,
         isNew: attrs.isNew || false,
+        publishedDateMs: attrs.publishedDateMs || null,
+        createdDateMs: attrs.createdDateMs || null,
         activityType: attrs.activityType || 'ACTIVE',
         channelId: attrs.channelId || 0,
         channelName: attrs.channelName || '',
@@ -156,10 +169,13 @@ function buildChannelViewModel(jsonApiResponse: any): ChannelsApiResponse {
       const chId = String(rec.channelId);
       const actType = rec.activityType;
 
+      // Skip RECENTLY_ADDED items — the "Recently Added" strip was removed.
+      // Newness is now computed client-side from publishedDateMs.
       if (actType === 'RECENTLY_ADDED') {
-        // Goes to the pseudo "Recently Added" strip, not a real channel
-        recentlyAddedRecordings.push(rec);
-      } else if (actType === 'DELETED') {
+        continue;
+      }
+
+      if (actType === 'DELETED') {
         if (!deletedRecordingsByChannelId[chId]) deletedRecordingsByChannelId[chId] = [];
         deletedRecordingsByChannelId[chId].push(rec);
       } else if (actType === 'NEW') {
@@ -172,17 +188,16 @@ function buildChannelViewModel(jsonApiResponse: any): ChannelsApiResponse {
     }
   }
 
-  // Build channels
-  let recentChannel: EVCChannel | null = null;
   const channels: EVCChannel[] = [];
 
   for (const item of dataItems) {
     const attrs = item.attributes || {};
     const chId = item.id;
 
-    const isPseudo = attrs.state === 'PSEUDO';
+    // Ignore PSEUDO (Recently Added) channels — feature removed
+    if (attrs.state === 'PSEUDO') continue;
 
-    const channel: EVCChannel = {
+    channels.push({
       id: chId,
       name: attrs.name || '',
       description: attrs.description || '',
@@ -196,19 +211,11 @@ function buildChannelViewModel(jsonApiResponse: any): ChannelsApiResponse {
       summaryLabel: attrs.summaryLabel || '',
       newCount: attrs.newCount || 0,
       deletedCount: attrs.deletedCount || 0,
-      // Pseudo channel gets its recordings from the RECENTLY_ADDED bucket
-      recordings: isPseudo ? recentlyAddedRecordings : (recordingsByChannelId[chId] || []),
+      recordings: recordingsByChannelId[chId] || [],
       newRecordings: newRecordingsByChannelId[chId] || [],
       deletedRecordings: deletedRecordingsByChannelId[chId] || [],
-      isPseudo,
-    };
-
-    if (channel.isPseudo) {
-      recentChannel = channel;
-    } else {
-      channels.push(channel);
-    }
+    });
   }
 
-  return { channels, recentChannel };
+  return { channels };
 }

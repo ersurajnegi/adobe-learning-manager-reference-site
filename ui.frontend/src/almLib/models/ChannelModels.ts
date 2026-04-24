@@ -32,6 +32,8 @@ export interface EVCRecording {
   status: 'ACTIVE' | 'DELETED';
   isDeleted: boolean;
   isNew: boolean;
+  publishedDateMs: number | null;
+  createdDateMs: number | null;
   activityType: string;
   channelId: number;
   channelName: string;
@@ -44,4 +46,3 @@ export interface EVCRecording {
   badgeColor: string;
   speakerInitials: string;
 }
-

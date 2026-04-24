@@ -168,6 +168,10 @@ export function showAddToMyLearning(widget: Widget): boolean {
   return !widgetTypes.includes(widget.type!);
 }
 
+export function showNavIcons(widget: Widget, isMobile?: boolean): boolean {
+  return !(widget.type === WidgetTypeNew.VIRTUAL_COACH && isMobile);
+}
+
 export function getMaxItemsToFetchForWidget(widget: Widget): number | undefined {
   return [WidgetTypeNew.RECOMMENDATIONS_STRIP, WidgetTypeNew.DISCOVERY_RECO].includes(widget.type!)
     ? 15

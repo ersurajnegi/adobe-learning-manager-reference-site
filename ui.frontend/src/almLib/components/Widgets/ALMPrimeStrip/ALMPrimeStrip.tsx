@@ -57,6 +57,7 @@ import {
   showRecommendedReason,
   showSkills,
   showAddToMyLearning,
+  showNavIcons,
 } from './ALMPrimeStrip.helper';
 import {
   COMPACT_CARD_LAYOUT,
@@ -626,6 +627,7 @@ const ALMPrimeStrip = (props: any) => {
                     title={heading?.description}
                     data-automationid={`${headingId}-description`}
                     aria-label={heading?.description}
+                    className={styles.stripHeaderDescription}
                   >
                     {heading?.description}
                   </div>
@@ -674,6 +676,7 @@ const ALMPrimeStrip = (props: any) => {
     const rightNavIconDisabled = isRightNavIconDisabled();
     const leftNavIconDisabled = isLeftNavIconDisabled();
     const headingName = heading?.headerAriaLabel || heading?.name;
+    if (!showNavIcons(widget, getWidgetConfig()?.isMobile)) return null;
     if (rightNavIconDisabled && leftNavIconDisabled) return null;
     return (
       <div>

@@ -1,3 +1,14 @@
+/*
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
 const EXTERNAL_LINK = `<svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M3 7.75V2H16V15H10.25C10.189 15 10.131 15.024 10.088 15.067C10.045 15.11 10.021 15.168 10.021 15.229V15.75C10.021 15.811 10.045 15.869 10.088 15.912C10.131 15.955 10.189 15.979 10.25 15.979H16.5C16.628 15.979 16.751 15.928 16.84 15.839C16.929 15.75 16.98 15.627 16.98 15.499V1.5C16.98 1.372 16.929 1.249 16.84 1.16C16.751 1.071 16.628 1.02 16.5 1.02H2.5C2.372 1.02 2.249 1.071 2.16 1.16C2.071 1.249 2.02 1.372 2.02 1.5V7.75C2.02 7.811 2.044 7.869 2.087 7.912C2.13 7.955 2.188 7.979 2.249 7.979H2.75C2.811 7.979 2.869 7.955 2.912 7.912C2.955 7.869 2.979 7.811 2.979 7.75Z" fill="var(--nav-vertical-icon-fill-color)"/><path fill-rule="evenodd" clip-rule="evenodd" d="M3.77 9.43L5.464 11.124L1.69 14.893C1.644 14.939 1.619 15.002 1.619 15.067C1.619 15.132 1.644 15.195 1.69 15.241L2.751 16.302C2.798 16.348 2.862 16.374 2.928 16.374C2.994 16.374 3.058 16.348 3.105 16.302L6.874 12.533L8.568 14.227C8.603 14.262 8.648 14.289 8.698 14.299C8.748 14.309 8.8 14.304 8.847 14.284C8.894 14.264 8.934 14.233 8.962 14.192C8.99 14.151 9.005 14.103 9.005 14.054V9H4.091C4.042 8.999 3.994 9.014 3.953 9.041C3.912 9.069 3.881 9.109 3.863 9.156C3.845 9.203 3.841 9.255 3.852 9.305C3.863 9.355 3.889 9.401 3.927 9.436Z" fill="var(--nav-vertical-icon-fill-color)"/></svg>`;
 const SIDE_NATIVE_EXTENSION = `<svg width="18" height="18" viewBox="4.3 3.8 9.4 10.3" fill="none" xmlns="http://www.w3.org/2000/svg">
 <path d="M9 10.969C8.758 10.969 8.516 10.899 8.305 10.761L4.91 8.468C4.553 8.233 4.339 7.838 4.339 7.411C4.339 6.983 4.553 6.587 4.91 6.352L8.305 4.059C8.727 3.781 9.273 3.781 9.695 4.059L13.09 6.352C13.447 6.587 13.661 6.983 13.661 7.411C13.661 7.838 13.447 8.233 13.09 8.468L9.695 10.761C9.484 10.899 9.242 10.969 9 10.969ZM8.768 10.055C8.909 10.148 9.091 10.148 9.232 10.055L12.627 7.762C12.748 7.683 12.817 7.554 12.817 7.411C12.817 7.268 12.748 7.139 12.627 7.06L9.232 4.767C9.091 4.672 8.909 4.672 8.768 4.767L5.373 7.06C5.252 7.139 5.183 7.268 5.183 7.411C5.183 7.554 5.252 7.683 5.373 7.762L8.768 10.055Z" fill="var(--nav-vertical-icon-fill-color)"/>

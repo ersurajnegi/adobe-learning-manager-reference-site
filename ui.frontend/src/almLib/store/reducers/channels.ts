@@ -3,12 +3,12 @@ import { EVCChannel } from '../../models/ChannelModels';
 
 export interface ChannelsState {
   channels: EVCChannel[];
-  recentChannel: EVCChannel | null;
-  favouriteChannel: EVCChannel | null;
+  likedChannel: EVCChannel | null;
   selectedTab: 'all' | 'subscribed' | 'new' | 'liked';
   searchQuery: string;
   isLoading: boolean;
   error: string | null;
+  viewedByPostId: Record<string, number>;
 }
 import {
   LOAD_CHANNELS,
@@ -17,17 +17,18 @@ import {
   SET_CHANNELS_LOADING,
   SET_CHANNELS_ERROR,
   UPDATE_CHANNEL_SUBSCRIPTION,
-  SET_FAVOURITE_CHANNEL,
+  SET_LIKED_CHANNEL,
+  SET_VIEWED_POSTS,
 } from '../actions/channels/actionTypes';
 
 const initialState: ChannelsState = {
   channels: [],
-  recentChannel: null,
-  favouriteChannel: null,
+  likedChannel: null,
   selectedTab: 'all',
   searchQuery: '',
   isLoading: false,
   error: null,
+  viewedByPostId: {},
 };
 
 const channels = (state: ChannelsState = initialState, action: AnyAction): ChannelsState => {
@@ -36,7 +37,6 @@ const channels = (state: ChannelsState = initialState, action: AnyAction): Chann
       return {
         ...state,
         channels: action.channels,
-        recentChannel: action.recentChannel,
         isLoading: false,
         error: null,
       };
@@ -55,8 +55,10 @@ const channels = (state: ChannelsState = initialState, action: AnyAction): Chann
           ch.id === action.channelId ? { ...ch, isSubscribed: action.isSubscribed } : ch
         ),
       };
-    case SET_FAVOURITE_CHANNEL:
-      return { ...state, favouriteChannel: action.favouriteChannel };
+    case SET_LIKED_CHANNEL:
+      return { ...state, likedChannel: action.likedChannel };
+    case SET_VIEWED_POSTS:
+      return { ...state, viewedByPostId: action.viewedByPostId };
     default:
       return state;
   }

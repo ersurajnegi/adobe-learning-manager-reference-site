@@ -148,7 +148,7 @@ export function useRecordingSocial(
   // canLike: stats loaded AND a boardId + postId are resolvable.
   // boardId is required by the upvote endpoint; postId may come from stats (sourceKey resolution).
   // If false the like button must be disabled — toggleLike would silently no-op otherwise.
-  const canLike = stats != null && !!boardId && !!(stats.postId || postId);
+  const canLike = Boolean(stats && boardId && (stats.postId || postId));
 
   return { stats, isLiking, toggleLike, refetchStats, canLike };
 }

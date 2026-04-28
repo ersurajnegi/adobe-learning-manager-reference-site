@@ -159,7 +159,7 @@ const RecordingDetailView = ({
                 onLikeToggled?.();
               }}
               disabled={isLiking || !canLike}
-              title={canLike ? (stats!.isLiked ? 'Unlike' : 'Like') : 'Like unavailable'}
+              title={canLike ? (stats!.isLiked ? 'Unlike' : 'Like') : ''}
             >
               <ThumbsUpIcon filled={!!stats?.isLiked} />
               {stats != null && stats.likeCount > 0 && <span>{stats.likeCount}</span>}

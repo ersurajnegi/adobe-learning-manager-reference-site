@@ -145,10 +145,10 @@ export function useRecordingSocial(
     }
   }, [channelId, boardId, postId, sourceKey, cacheKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // canLike: stats loaded AND a postId is resolvable.
-  // If false the heart button must be disabled — toggleLike would silently no-op otherwise
-  // (recordings without a social post, e.g. channels not yet wired to the social board).
-  const canLike = stats != null && !!(stats.postId || postId);
+  // canLike: stats loaded AND a boardId + postId are resolvable.
+  // boardId is required by the upvote endpoint; postId may come from stats (sourceKey resolution).
+  // If false the like button must be disabled — toggleLike would silently no-op otherwise.
+  const canLike = stats != null && !!boardId && !!(stats.postId || postId);
 
   return { stats, isLiking, toggleLike, refetchStats, canLike };
 }

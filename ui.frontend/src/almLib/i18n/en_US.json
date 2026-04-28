@@ -1316,7 +1316,7 @@
   "alm.search.placeholder.assistant.text": "Search or ask AI Assistant",
   "evc.learner.title": "Channels",
   "evc.learner.tab.all": "All",
-  "evc.learner.tab.subscribed": "Subscribed ({count})",
+  "evc.learner.tab.subscribed": "Subscribed",
   "evc.learner.tab.liked": "Liked",
   "evc.learner.liked.empty": "No liked videos yet.",
   "evc.learner.loading": "Loading channels...",

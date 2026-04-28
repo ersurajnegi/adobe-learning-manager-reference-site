@@ -42,7 +42,7 @@ const RecordingDetailView = ({
   const [showAllComments, setShowAllComments] = useState(false);
   const viewTracked = useRef(false);
 
-  const { stats, isLiking, toggleLike, refetchStats } = useRecordingSocial(
+  const { stats, isLiking, toggleLike, refetchStats, canLike } = useRecordingSocial(
     channel.id,
     recording.boardId,
     recording.postId,
@@ -158,8 +158,8 @@ const RecordingDetailView = ({
                 await toggleLike();
                 onLikeToggled?.();
               }}
-              disabled={isLiking || !stats}
-              title={stats ? (stats.isLiked ? 'Unlike' : 'Like') : 'Loading...'}
+              disabled={isLiking || !canLike}
+              title={canLike ? (stats!.isLiked ? 'Unlike' : 'Like') : 'Like unavailable'}
             >
               <ThumbsUpIcon filled={!!stats?.isLiked} />
               {stats != null && stats.likeCount > 0 && <span>{stats.likeCount}</span>}

@@ -10,7 +10,12 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 
-import { PrimeAccount, PrimeLearningObject, PrimeLearningObjectResource } from '../models/PrimeModels';
+import {
+  PrimeAccount,
+  PrimeLearningObject,
+  PrimeLearningObjectResource,
+  PrimeLearningObjectResourceGrade,
+} from '../models/PrimeModels';
 
 /**
  * Public API (LLD ALM Gradebook): course module weight on learningObjectResource.attributes.weight
@@ -48,4 +53,55 @@ export function shouldShowWeightedScoringBanner(
     const w = getModuleGradebookWeight(r);
     return w !== null && w > 0;
   });
+}
+
+/** Module score as a percent of max (0–100), when score and max are available. */
+export function getModuleScorePercent(
+  grade: PrimeLearningObjectResourceGrade | undefined
+): number | null {
+  if (!grade || typeof grade.score !== 'number' || Number.isNaN(grade.score)) {
+    return null;
+  }
+  const max = grade.maxScore;
+  if (typeof max !== 'number' || max <= 0 || Number.isNaN(max)) {
+    return null;
+  }
+  return (grade.score / max) * 100;
+}
+
+/** Contribution to weighted aggregate: (weight% × module score%) / 100. */
+export function getWeightedContributionPercent(
+  weightPercent: number | null,
+  moduleScorePercent: number | null
+): number | null {
+  if (weightPercent === null || weightPercent <= 0 || moduleScorePercent === null) {
+    return null;
+  }
+  return (weightPercent * moduleScorePercent) / 100;
+}
+
+export function sumWeightedGradebookContributions(
+  loResources: PrimeLearningObjectResource[],
+  getGradeForResourceId: (loResourceId: string) => PrimeLearningObjectResourceGrade | undefined
+): number {
+  let sum = 0;
+  for (const r of loResources) {
+    const g = getGradeForResourceId(r.id);
+    const pct = getModuleScorePercent(g);
+    const w = getModuleGradebookWeight(r);
+    const c = getWeightedContributionPercent(w, pct);
+    if (c !== null) {
+      sum += c;
+    }
+  }
+  return sum;
+}
+
+/** Format percentage for gradebook (up to one decimal, trailing zeros trimmed). */
+export function formatGradebookPercent(value: number): string {
+  const rounded = Math.round(value * 10) / 10;
+  if (Number.isInteger(rounded)) {
+    return `${rounded}%`;
+  }
+  return `${rounded.toFixed(1)}%`;
 }

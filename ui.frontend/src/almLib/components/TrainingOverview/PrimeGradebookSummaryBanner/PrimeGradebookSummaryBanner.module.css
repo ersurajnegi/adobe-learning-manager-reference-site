@@ -18,11 +18,28 @@ governing permissions and limitations under the License.
   background-color: #fff;
 }
 
+/* Variant 4 (Figma 997-64168): metrics only — no divider gap above scores */
+.summaryBannerMetricsOnly .summaryMetrics {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
 .summaryTop {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
+}
+
+/* Variant 2 (997-63957): criteria only */
+.summaryTopSingleStart {
+  justify-content: flex-start;
+}
+
+/* Variant 3 (997-63861): completion pill only */
+.summaryTopSingleEnd {
+  justify-content: flex-end;
 }
 
 .passingCriteria {

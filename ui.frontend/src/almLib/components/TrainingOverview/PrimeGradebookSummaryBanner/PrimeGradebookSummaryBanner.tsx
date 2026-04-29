@@ -29,57 +29,108 @@ export type PrimeGradebookSummaryBannerProps = {
   aggregateTooltip: string;
 };
 
+/**
+ * Visual layout variant for the gradebook summary banner (ALM-Gradebook Figma file).
+ *
+ * | Variant | Passing criteria | Completion pending | Figma node |
+ * |--------:|------------------|--------------------|------------|
+ * | 1 | Yes | Yes | 1082-4150 |
+ * | 2 | Yes | No | 997-63957 |
+ * | 3 | No | Yes | 997-63861 |
+ * | 4 | No | No | 997-64168 |
+ *
+ * @see https://www.figma.com/design/073RhQz4MR1f6vbyR7xQtm/ALM-Gradebook
+ */
+export type PrimeGradebookSummaryBannerVariant = 1 | 2 | 3 | 4;
+
+export const getPrimeGradebookSummaryBannerVariant = (
+  passingCriteriaText: string,
+  showCompletionPending: boolean
+): PrimeGradebookSummaryBannerVariant => {
+  if (passingCriteriaText && showCompletionPending) {
+    return 1;
+  }
+  if (passingCriteriaText) {
+    return 2;
+  }
+  if (showCompletionPending) {
+    return 3;
+  }
+  return 4;
+};
+
 const PrimeGradebookSummaryBanner: React.FC<PrimeGradebookSummaryBannerProps> = ({
   passingCriteriaText,
   showCompletionPending,
   mandatoryProgress,
   aggregateFormatted,
   aggregateTooltip,
-}) => (
-  <div className={styles.summaryBanner}>
-    <div className={styles.summaryTop}>
-      {passingCriteriaText ? (
-        <div className={styles.passingCriteria} role="status">
-          <span className={styles.passingCriteriaLabel}>
-            {GetTranslation('alm.overview.gradebook.passingCriteriaLabel', true)}
-          </span>{' '}
-          {passingCriteriaText}
-        </div>
-      ) : (
-        <div />
-      )}
-      {showCompletionPending ? (
-        <div className={styles.completionPendingPill} data-automationid="gradebook-completion-pending">
-          <span className={styles.completionPendingIconWrap} aria-hidden="true">
-            <Alert />
-          </span>
-          <span>{GetTranslation('alm.overview.gradebook.completionPending', true)}</span>
+}) => {
+  const variant = getPrimeGradebookSummaryBannerVariant(passingCriteriaText, showCompletionPending);
+  const hasTopRow = Boolean(passingCriteriaText) || showCompletionPending;
+
+  const summaryTopClassName = [
+    styles.summaryTop,
+    passingCriteriaText && !showCompletionPending ? styles.summaryTopSingleStart : '',
+    !passingCriteriaText && showCompletionPending ? styles.summaryTopSingleEnd : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  const rootClassName = [styles.summaryBanner, !hasTopRow ? styles.summaryBannerMetricsOnly : '']
+    .filter(Boolean)
+    .join(' ');
+
+  return (
+    <div
+      className={rootClassName}
+      data-variant={variant}
+      data-automationid="prime-gradebook-summary-banner"
+    >
+      {hasTopRow ? (
+        <div className={summaryTopClassName}>
+          {passingCriteriaText ? (
+            <div className={styles.passingCriteria} role="status">
+              <span className={styles.passingCriteriaLabel}>
+                {GetTranslation('alm.overview.gradebook.passingCriteriaLabel', true)}
+              </span>{' '}
+              {passingCriteriaText}
+            </div>
+          ) : null}
+          {showCompletionPending ? (
+            <div className={styles.completionPendingPill} data-automationid="gradebook-completion-pending">
+              <span className={styles.completionPendingIconWrap} aria-hidden="true">
+                <Alert />
+              </span>
+              <span>{GetTranslation('alm.overview.gradebook.completionPending', true)}</span>
+            </div>
+          ) : null}
         </div>
       ) : null}
-    </div>
-    <div className={styles.summaryMetrics}>
-      <div className={styles.metricBlock}>
-        <div className={styles.metricValue} data-automationid="gradebook-mandatory-progress">
-          {mandatoryProgress.total > 0
-            ? `${mandatoryProgress.completed}/${mandatoryProgress.total}`
-            : GetTranslation('alm.overview.gradebook.scoreDash', true)}
+      <div className={styles.summaryMetrics}>
+        <div className={styles.metricBlock}>
+          <div className={styles.metricValue} data-automationid="gradebook-mandatory-progress">
+            {mandatoryProgress.total > 0
+              ? `${mandatoryProgress.completed}/${mandatoryProgress.total}`
+              : GetTranslation('alm.overview.gradebook.scoreDash', true)}
+          </div>
+          <div className={styles.metricSub}>
+            {GetTranslation('alm.overview.gradebook.requiredModulesProgress', true)}
+          </div>
         </div>
-        <div className={styles.metricSub}>
-          {GetTranslation('alm.overview.gradebook.requiredModulesProgress', true)}
+        <div className={styles.metricDivider} aria-hidden="true" />
+        <div className={styles.metricBlock}>
+          <div className={styles.metricValueWithInfo}>
+            <span data-automationid="gradebook-aggregate-banner">{aggregateFormatted}</span>
+            <ALMTooltip message={aggregateTooltip} />
+          </div>
+          <div className={styles.metricSub}>
+            {GetTranslation('alm.overview.gradebook.aggregateScoreLabel', true)}
+          </div>
         </div>
       </div>
-      <div className={styles.metricDivider} aria-hidden="true" />
-      <div className={styles.metricBlock}>
-        <div className={styles.metricValueWithInfo}>
-          <span data-automationid="gradebook-aggregate-banner">{aggregateFormatted}</span>
-          <ALMTooltip message={aggregateTooltip} />
-        </div>
-        <div className={styles.metricSub}>
-          {GetTranslation('alm.overview.gradebook.aggregateScoreLabel', true)}
-        </div>
-      </div>
     </div>
-  </div>
-);
+  );
+};
 
 export default PrimeGradebookSummaryBanner;

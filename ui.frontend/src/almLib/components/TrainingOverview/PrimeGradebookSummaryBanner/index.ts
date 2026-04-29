@@ -13,4 +13,6 @@ export { default as PrimeGradebookSummaryBanner } from './PrimeGradebookSummaryB
 export type {
   PrimeGradebookMandatoryProgress,
   PrimeGradebookSummaryBannerProps,
+  PrimeGradebookSummaryBannerVariant,
 } from './PrimeGradebookSummaryBanner';
+export { getPrimeGradebookSummaryBannerVariant } from './PrimeGradebookSummaryBanner';

@@ -3317,7 +3317,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   return (
     <section>
       {(isDesktop || isTablet) && showLoActionHTML()}
-      {(isDesktop || isTablet) && completionMetrics.showCard && (
+      {completionMetrics.showCard && (
         <PrimeTrainingCompletionStatusCard metrics={completionMetrics} />
       )}
 

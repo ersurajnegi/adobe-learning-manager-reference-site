@@ -22,6 +22,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
 import store from '../../../../store/APIStore';
 import { useTrainingPage } from '../../../hooks/catalog/useTrainingPage';
+import { useGradebookWeightedBanner } from '../../../hooks/TrainingOverview';
 import {
   CERTIFICATION,
   COMPLETED,
@@ -209,6 +210,8 @@ const PrimeTrainingPage = (props: any) => {
     getNotes,
     isLoadingNotes,
   } = useTrainingPage(trainingId, trainingInstanceId);
+
+  const { showWeightedScoringBanner } = useGradebookWeightedBanner(training, trainingInstance);
 
   const {
     feedbackTrainingId,
@@ -1135,6 +1138,16 @@ const PrimeTrainingPage = (props: any) => {
           {alternateCompletionBanner}
           <div className={styles.pageContainer}>
             <div className={styles.left}>
+              {showWeightedScoringBanner && (
+                <div className={styles.weightedScoringBanner} role="status">
+                  <span className={styles.weightedScoringBannerIcon} aria-hidden="true">
+                    <Info />
+                  </span>
+                  <span className={styles.weightedScoringBannerText}>
+                    {GetTranslation('alm.overview.weightedScoring.banner', true)}
+                  </span>
+                </div>
+              )}
               {trainingOverviewAttributes.showDescription === 'true' && (
                 <div
                   dangerouslySetInnerHTML={{

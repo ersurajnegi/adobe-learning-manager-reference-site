@@ -72,6 +72,8 @@ export interface PrimeAccount {
   searchEnrolledChildLo?: boolean;
   alternateCompletionEnabled?: boolean;
   enableAiCoach?: boolean;
+  /** account_setting_extended.gradebook_visible_learner — Account API (accountSetting model). */
+  gradebookVisibleLearner?: boolean;
 }
 
 export interface CssInjection {
@@ -468,6 +470,14 @@ export interface PrimeLearningObject {
   downloadable: boolean;
   isAlternateComplete: boolean;
   alternateCompletions: PrimeLearningObject[];
+  /** course.gradebook_enabled — Gradebook feature on for this course. */
+  gradebookEnabled?: boolean;
+  /** course.gradebook_visible_learner — Learner can see gradebook for this course. */
+  gradebookVisibleLearner?: boolean;
+  /** course.gradebook_all_modules — Gradebook includes all modules (per product semantics). */
+  gradebookAllModules?: boolean;
+  /** course.gradebook_passing_score — Minimum aggregate / passing score for the course gradebook. */
+  gradebookPassingScore?: number | null;
 }
 
 export interface PrimeLearningObjectInstance {
@@ -576,6 +586,8 @@ export interface PrimeLearningObjectResource {
   showReviewerNameToLearner?: boolean;
   checklistReviewedBy?: PrimeUser;
   submissionDate?: string;
+  /** course_module.weight — Module weight for weighted / gradebook scoring (0–100 per LLD). */
+  weight?: number | null;
 }
 
 export interface PrimeModuleAccessLimit {
@@ -606,6 +618,8 @@ export interface PrimeLearningObjectResourceGrade {
   score: number;
   type: string;
   loResource: PrimeLearningObjectResource;
+  highestScore: number;
+  maxScore: number;
 }
 
 export interface PrimeLearningObjectSkill {
@@ -687,6 +701,7 @@ export interface PrimeMultipleAttempt {
   maxAttemptCount: number;
   stopAttemptOnSuccessfulComplete: boolean;
   timeBetweenAttempts: number;
+  moduleScoring: 'LATEST' | 'HIGHEST'| undefined;
 }
 
 export interface PrimeNote {

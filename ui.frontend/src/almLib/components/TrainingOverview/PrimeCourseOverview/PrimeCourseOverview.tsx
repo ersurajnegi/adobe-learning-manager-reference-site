@@ -17,9 +17,8 @@ import {
   PrimeLearningObject,
   PrimeLearningObjectInstance,
   PrimeLearningObjectResource,
-  PrimeNote,
-  PrimeAccount,
   PrimeLocalizationMetadata,
+  PrimeNote,
 } from '../../../models/PrimeModels';
 import {
   CONTENT,
@@ -42,7 +41,9 @@ import { Content, InlineAlert, Key } from '@adobe/react-spectrum';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
 import { GetTranslationsReplaced } from '../../../utils/translationService';
 import { PrimeDiscussionList } from '../PrimeDiscussionList';
+import { PrimeGradebookList } from '../PrimeGradebookList';
 import { ALMLoader } from '../../Common/ALMLoader';
+import { useCourseGradebookTab } from '../../../hooks/TrainingOverview';
 
 const PrimeCourseOverview: React.FC<{
   training: PrimeLearningObject;
@@ -177,6 +178,15 @@ const PrimeCourseOverview: React.FC<{
     };
     return getIds();
   }, [moduleResources]);
+
+  const { gradebookOrderedResources, showGradebookTab } = useCourseGradebookTab({
+    isPartOfParentLO,
+    preWorkResources,
+    moduleResources,
+    testOutResources,
+    training,
+    account: user?.account,
+  });
 
   const notesWithoutBookmarks = useMemo(() => {
     return notes.filter((note: PrimeNote) => note.text !== 'bookmark');
@@ -314,18 +324,21 @@ const PrimeCourseOverview: React.FC<{
   };
   return (
     <Tabs
-      aria-label={GetTranslation('alm.text.moduleList', true)}
-      UNSAFE_className={`
+        aria-label={GetTranslation('alm.text.moduleList', true)}
+        UNSAFE_className={`
         ${isPartOfParentLO && styles.isPartOfParentLO}
           ${isTrainingDisabled && styles.tabsDisabled}`}
-      onSelectionChange={tabSelectionChangeHandler}
-    >
+        onSelectionChange={tabSelectionChangeHandler}
+      >
       <TabList id="tabList" UNSAFE_className={classNames}>
         <Item key="Modules">
           {isPartOfParentLO
             ? GetTranslation('alm.text.curriculum')
             : GetTranslation('alm.training.modules', true)}
         </Item>
+        {showGradebookTab && (
+          <Item key="Gradebook">{GetTranslation('alm.text.gradebook', true)}</Item>
+        )}
         {showTestout && <Item key="Testout">{GetTranslation('alm.text.testout', true)}</Item>}
         {showNotesTab && <Item key="Notes">{GetTranslation('alm.text.notes')}</Item>}
         {showDiscussionTab && (
@@ -424,6 +437,16 @@ const PrimeCourseOverview: React.FC<{
             </InlineAlert>
           )}
         </Item>
+        {showGradebookTab && (
+          <Item key="Gradebook">
+            <PrimeGradebookList
+              training={training}
+              trainingInstance={trainingInstance}
+              loResources={gradebookOrderedResources}
+              gradebookPassingScore={training.gradebookPassingScore}
+            />
+          </Item>
+        )}
         {showTestout && (
           <Item key="Testout">
             <PrimeModuleList

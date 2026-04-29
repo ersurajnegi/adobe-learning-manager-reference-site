@@ -119,6 +119,7 @@ import {
 } from '../../../utils/lo-utils';
 import { useConfirmationAlert } from '../../../common/Alert/useConfirmationAlert';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
+import { getModuleGradebookWeight } from '../../../utils/gradebookUtils';
 import {
   formatTimeRangeWithTimezone,
   getUserTimezoneInfo,
@@ -367,6 +368,25 @@ const PrimeModuleItem: React.FC<{
       return ``;
     }
     return convertSecondsToHourAndMinsText(duration);
+  };
+
+  const moduleWeight = getModuleGradebookWeight(loResource);
+
+  const showModuleWeightage =
+    training.gradebookEnabled === true || moduleWeight !== null;
+
+  const weightageBadgeClassName =
+    moduleWeight !== null && moduleWeight > 0 ? styles.weightageBadgeWeighted : styles.weightageBadgeNeutral;
+
+  const getWeightageLabel = () => {
+    if (moduleWeight !== null && moduleWeight > 0) {
+      return GetTranslationsReplaced(
+        'alm.overview.weightage.percent',
+        { percent: Math.round(moduleWeight) },
+        true
+      );
+    }
+    return GetTranslation('alm.overview.weightage.none', true);
   };
 
   const moduleIcon = moduleIconMap[resource.contentType as keyof ActionMap]?.icon ?? SCORM_SVG();
@@ -1348,7 +1368,19 @@ const PrimeModuleItem: React.FC<{
                   </span>
                 )}
               </div>
-              <span data-automationid={`${name}-duration`}>{getDurationText()}</span>
+              <div className={styles.weightageAndDuration}>
+                {showModuleWeightage ? (
+                  <span
+                    className={`${styles.weightageBadge} ${weightageBadgeClassName}`}
+                    data-automationid={`${name}-weightage`}
+                  >
+                    {getWeightageLabel()}
+                  </span>
+                ) : null}
+                <span className={styles.durationUnderWeight} data-automationid={`${name}-duration`}>
+                  {getDurationText()}
+                </span>
+              </div>
             </div>
             {isUploading && (
               <div className={styles.progressArea}>

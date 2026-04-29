@@ -1,0 +1,182 @@
+/**
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
+@import '../../../styles/variables.css';
+
+.passingScoreNote {
+  font-size: var(--prime-font-size-14);
+  font-weight: var(--prime-font-weight-600);
+  color: var(--prime-color-black);
+  margin-bottom: 12px;
+  padding: 8px 0;
+}
+
+.tableScroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--prime-font-size-14);
+}
+
+.table thead tr {
+  border-bottom: 1px solid var(--light-grey-4);
+}
+
+.table th {
+  font-weight: var(--prime-font-weight-600);
+  color: var(--prime-color-black);
+  text-align: left;
+  padding: 12px 16px 12px 0;
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+
+.table th:first-child {
+  padding-left: 0;
+}
+
+.thModule {
+  width: 40%;
+  min-width: 160px;
+}
+
+.thCenter {
+  text-align: center;
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
+.thScore {
+  text-align: right;
+  padding-right: 0;
+  padding-left: 12px;
+}
+
+.row {
+  border-bottom: 1px solid var(--light-grey-4);
+}
+
+.row:last-child {
+  border-bottom: none;
+}
+
+.row td {
+  padding: 16px 16px 16px 0;
+  vertical-align: middle;
+}
+
+.row td:first-child {
+  padding-left: 0;
+}
+
+.cellModule {
+  min-width: 0;
+  max-width: 360px;
+}
+
+.moduleTitle {
+  font-weight: var(--prime-font-weight-600);
+  color: var(--prime-color-black);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.moduleType {
+  margin-top: 4px;
+  font-size: var(--prime-font-size-12);
+  color: var(--prime-color-neutral-1);
+}
+
+.cellCenter {
+  text-align: center;
+}
+
+.cellWeight {
+  color: var(--prime-color-black);
+  font-size: var(--prime-font-size-14);
+}
+
+.cellScore {
+  text-align: right;
+  white-space: nowrap;
+  padding-right: 0;
+}
+
+.scoreValue {
+  font-weight: var(--prime-font-weight-600);
+  color: var(--prime-color-black);
+}
+
+.scoreMuted {
+  color: var(--prime-color-neutral-1);
+  font-weight: var(--prime-font-weight-400);
+}
+
+.pillRequired {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: var(--prime-font-size-12);
+  line-height: 1.2;
+  white-space: nowrap;
+  background-color: rgba(211, 21, 16, 0.08);
+  border: 1px solid var(--prime-error-color);
+  color: var(--prime-error-color);
+}
+
+.cellPlaceholder {
+  font-size: var(--prime-font-size-14);
+  color: var(--prime-color-neutral-1);
+}
+
+.statusPill {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: var(--prime-font-size-12);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.statusPillSuccess {
+  background-color: rgba(0, 122, 77, 0.1);
+  border: 1px solid var(--prime-success-color);
+  color: var(--prime-success-color);
+}
+
+.statusPillDanger {
+  background-color: rgba(211, 21, 16, 0.08);
+  border: 1px solid var(--prime-error-color);
+  color: var(--prime-error-color);
+}
+
+.statusPillInProgress {
+  background-color: var(--prime-color-light-blue);
+  border: 1px solid var(--prime-color-link);
+  color: var(--prime-color-link);
+}
+
+.statusPillNeutral {
+  background-color: var(--light-grey-4);
+  border: 1px solid var(--dark-grey-6);
+  color: var(--dark-grey-5);
+}
+
+.empty {
+  padding: 24px 0;
+  color: var(--prime-color-neutral-1);
+  font-size: var(--prime-font-size-14);
+}

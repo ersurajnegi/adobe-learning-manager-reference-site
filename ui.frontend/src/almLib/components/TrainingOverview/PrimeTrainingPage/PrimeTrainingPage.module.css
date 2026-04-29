@@ -276,6 +276,7 @@ img {
 
 .pageContainer {
   display: flex;
+  flex-wrap: wrap;
   max-width: var(--prime-container-max-width-desktop);
   width: var(--prime-container-width);
   margin: 0 auto;
@@ -283,6 +284,36 @@ img {
   background-color: var(--prime-color-neutral-5);
   gap: 50px;
   position: relative;
+}
+
+.weightedScoringBanner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 16px;
+  margin-bottom: 0;
+  border: 1px solid var(--prime-color-link);
+  border-radius: 4px;
+  background-color: var(--prime-color-light-blue);
+  font-size: var(--prime-font-size-14);
+  color: var(--prime-color-black);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.weightedScoringBannerIcon {
+  flex-shrink: 0;
+  line-height: 0;
+}
+
+.weightedScoringBannerIcon svg {
+  width: 22px;
+  height: 22px;
+  fill: var(--prime-color-link);
+}
+
+.weightedScoringBannerText {
+  line-height: 1.35;
 }
 
 .completionDateInfoIcon {

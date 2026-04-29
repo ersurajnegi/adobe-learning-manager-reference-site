@@ -20,6 +20,7 @@ import {
 import { CERTIFICATION, COMPLETED, CONTENT, COURSE, LEARNING_PROGRAM } from '../../utils/constants';
 import { filterLoReourcesBasedOnResourceType } from '../../utils/hooks';
 import { isAccAltCompletionEnabled } from '../../utils/global';
+import { getGradeForResource, sumWeightedGradebookContributions } from '../../utils/gradebookUtils';
 
 export interface UseTrainingCompletionStatusCardParams {
   training: PrimeLearningObject;
@@ -46,6 +47,8 @@ export interface TrainingCompletionStatusMetrics {
   /** Course gradebook minimum aggregate / passing score (percent), when configured. */
   showMinimumAggregateScoreRow: boolean;
   minimumAggregateScoreRounded: number | null;
+  /** Learner weighted aggregate (percent points), course + enrolled only; aligns with gradebook. */
+  currentAggregatePercent: number | null;
 }
 
 export const useTrainingCompletionStatusCard = (
@@ -61,6 +64,18 @@ export const useTrainingCompletionStatusCard = (
     () => filterLoReourcesBasedOnResourceType(trainingInstance, CONTENT),
     [trainingInstance]
   );
+
+  const getGradeForResourceId = useMemo(
+    () => (loResourceId: string) => getGradeForResource(enrollment?.loResourceGrades, loResourceId),
+    [enrollment?.loResourceGrades]
+  );
+
+  const currentAggregatePercent = useMemo(() => {
+    if (!isCourse || !isEnrolled || !coreContentModules?.length) {
+      return null;
+    }
+    return sumWeightedGradebookContributions(coreContentModules, getGradeForResourceId);
+  }, [isCourse, isEnrolled, coreContentModules, getGradeForResourceId]);
 
   const mandatoryModulesCount = useMemo(() => {
     let count = 0;
@@ -149,5 +164,6 @@ export const useTrainingCompletionStatusCard = (
     coreContentModules,
     showMinimumAggregateScoreRow,
     minimumAggregateScoreRounded,
+    currentAggregatePercent,
   };
 };

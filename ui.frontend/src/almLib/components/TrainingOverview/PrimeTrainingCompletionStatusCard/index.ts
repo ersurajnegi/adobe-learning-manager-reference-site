@@ -10,4 +10,7 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 export { default as PrimeTrainingCompletionStatusCard } from './PrimeTrainingCompletionStatusCard';
-export type { PrimeTrainingCompletionStatusCardProps } from './PrimeTrainingCompletionStatusCard';
+export type {
+  PrimeTrainingCompletionStatusCardProps,
+  PrimeTrainingCompletionStatusCardVariant,
+} from './PrimeTrainingCompletionStatusCard';

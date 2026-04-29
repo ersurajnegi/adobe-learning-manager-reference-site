@@ -237,6 +237,7 @@
   "alm.overview.gradebook.minimumAggregateScore": "Minimum aggregate score required: ${score}%",
   "alm.overview.completion.minimumAggregateScore.label": "Minimum aggregate score",
   "alm.overview.completion.minimumAggregateScore.value": "${score}%",
+  "alm.overview.completion.currentStatus.label": "Current completion status",
   "alm.enrollment.error": "An error occurred.",
   "alm.unenrollment.error": "An error occurred.",
   "alm.community.search.noResults": "No Results found",

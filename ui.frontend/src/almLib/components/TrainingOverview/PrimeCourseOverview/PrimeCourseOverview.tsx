@@ -36,8 +36,9 @@ import { PrimeModuleList } from '../PrimeModuleList';
 import { PrimeNoteList } from '../PrimeNoteList';
 import styles from './PrimeCourseOverview.module.css';
 import EmailOutline from '@spectrum-icons/workflow/EmailOutline';
+import Info from '@spectrum-icons/workflow/Info';
 import { DOWNLOAD_ICON_ROUNDED } from '../../../utils/inline_svg';
-import { Content, InlineAlert, Key } from '@adobe/react-spectrum';
+import { Content, InlineAlert, Key, Link } from '@adobe/react-spectrum';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
 import { GetTranslationsReplaced } from '../../../utils/translationService';
 import { PrimeDiscussionList } from '../PrimeDiscussionList';
@@ -188,6 +189,14 @@ const PrimeCourseOverview: React.FC<{
     account: user?.account,
   });
 
+  const [courseOverviewTab, setCourseOverviewTab] = useState<Key>('Modules');
+
+  useEffect(() => {
+    if (!showGradebookTab && courseOverviewTab === 'Gradebook') {
+      setCourseOverviewTab('Modules');
+    }
+  }, [showGradebookTab, courseOverviewTab]);
+
   const notesWithoutBookmarks = useMemo(() => {
     return notes.filter((note: PrimeNote) => note.text !== 'bookmark');
   }, [notes]);
@@ -315,20 +324,27 @@ const PrimeCourseOverview: React.FC<{
       setIsMoreDiscussionLoading(false);
     }
   };
-  const tabSelectionChangeHandler = (key: any) => {
+  const tabSelectionChangeHandler = (key: Key) => {
     if (key === 'Discussion') {
       getDiscussionList();
     } else if (key === 'Notes') {
       getNotes && getNotes();
     }
   };
+
+  const handleCourseOverviewTabChange = (key: Key) => {
+    setCourseOverviewTab(key);
+    tabSelectionChangeHandler(key);
+  };
+
   return (
     <Tabs
         aria-label={GetTranslation('alm.text.moduleList', true)}
         UNSAFE_className={`
         ${isPartOfParentLO && styles.isPartOfParentLO}
           ${isTrainingDisabled && styles.tabsDisabled}`}
-        onSelectionChange={tabSelectionChangeHandler}
+        selectedKey={courseOverviewTab}
+        onSelectionChange={handleCourseOverviewTabChange}
       >
       <TabList id="tabList" UNSAFE_className={classNames}>
         <Item key="Modules">
@@ -347,6 +363,27 @@ const PrimeCourseOverview: React.FC<{
       </TabList>
       <TabPanels UNSAFE_className={styles.tabPanels}>
         <Item key="Modules">
+          {showGradebookTab ? (
+            <div
+              className={styles.gradebookModulesBanner}
+              role="region"
+              aria-label={GetTranslation('alm.overview.gradebook.modulesBanner.ariaLabel', true)}
+              data-automationid="gradebook-modules-banner"
+            >
+              <span className={styles.gradebookModulesBannerIcon} aria-hidden="true">
+                <Info />
+              </span>
+              <p className={styles.gradebookModulesBannerText}>
+                {GetTranslation('alm.overview.gradebook.modulesBanner.body', true)}{' '}
+                <Link
+                  onPress={() => setCourseOverviewTab('Gradebook')}
+                  UNSAFE_className={styles.gradebookModulesBannerLink}
+                >
+                  {GetTranslation('alm.overview.gradebook.modulesBanner.link', true)}
+                </Link>
+              </p>
+            </div>
+          ) : null}
           {preWorkResources?.length > 0 && (
             <>
               <div className={styles.overviewcontainer} data-automationid="preWorkResources">

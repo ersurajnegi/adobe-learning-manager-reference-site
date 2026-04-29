@@ -36,14 +36,14 @@ import { PrimeModuleList } from '../PrimeModuleList';
 import { PrimeNoteList } from '../PrimeNoteList';
 import styles from './PrimeCourseOverview.module.css';
 import EmailOutline from '@spectrum-icons/workflow/EmailOutline';
-import Info from '@spectrum-icons/workflow/Info';
 import { DOWNLOAD_ICON_ROUNDED } from '../../../utils/inline_svg';
-import { Content, InlineAlert, Key, Link } from '@adobe/react-spectrum';
+import { Content, InlineAlert, Key } from '@adobe/react-spectrum';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
 import { GetTranslationsReplaced } from '../../../utils/translationService';
 import { PrimeDiscussionList } from '../PrimeDiscussionList';
 import { PrimeGradebookList } from '../PrimeGradebookList';
 import { ALMLoader } from '../../Common/ALMLoader';
+import { ALMGradebookModulesBanner } from '../ALMGradebookModulesBanner';
 import { useCourseGradebookTab } from '../../../hooks/TrainingOverview';
 
 const PrimeCourseOverview: React.FC<{
@@ -363,27 +363,10 @@ const PrimeCourseOverview: React.FC<{
       </TabList>
       <TabPanels UNSAFE_className={styles.tabPanels}>
         <Item key="Modules">
-          {showGradebookTab ? (
-            <div
-              className={styles.gradebookModulesBanner}
-              role="region"
-              aria-label={GetTranslation('alm.overview.gradebook.modulesBanner.ariaLabel', true)}
-              data-automationid="gradebook-modules-banner"
-            >
-              <span className={styles.gradebookModulesBannerIcon} aria-hidden="true">
-                <Info />
-              </span>
-              <p className={styles.gradebookModulesBannerText}>
-                {GetTranslation('alm.overview.gradebook.modulesBanner.body', true)}{' '}
-                <Link
-                  onPress={() => setCourseOverviewTab('Gradebook')}
-                  UNSAFE_className={styles.gradebookModulesBannerLink}
-                >
-                  {GetTranslation('alm.overview.gradebook.modulesBanner.link', true)}
-                </Link>
-              </p>
-            </div>
-          ) : null}
+          <ALMGradebookModulesBanner
+            visible={showGradebookTab}
+            onViewGradebook={() => setCourseOverviewTab('Gradebook')}
+          />
           {preWorkResources?.length > 0 && (
             <>
               <div className={styles.overviewcontainer} data-automationid="preWorkResources">

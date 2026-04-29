@@ -55,6 +55,14 @@ export function shouldShowWeightedScoringBanner(
   });
 }
 
+/** Match enrollment grade row to a learning-object resource id. */
+export function getGradeForResource(
+  grades: PrimeLearningObjectResourceGrade[] | undefined,
+  loResourceId: string
+): PrimeLearningObjectResourceGrade | undefined {
+  return grades?.filter(g => g.id.search(loResourceId) !== -1)[0];
+}
+
 /** Module score as a percent of max (0–100), when score and max are available. */
 export function getModuleScorePercent(
   grade: PrimeLearningObjectResourceGrade | undefined

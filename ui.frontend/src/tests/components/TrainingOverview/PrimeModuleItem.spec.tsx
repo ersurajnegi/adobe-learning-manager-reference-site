@@ -1369,7 +1369,9 @@ describe('PrimeModuleItem', () => {
 
       await act(async () => {});
       overview.notifyParentToCleanModuleParams.mockClear();
-      act(() => { unmount(); });
+      act(() => {
+        unmount();
+      });
 
       expect(overview.notifyParentToCleanModuleParams).toHaveBeenCalledTimes(1);
     });
@@ -1401,7 +1403,9 @@ describe('PrimeModuleItem', () => {
         <PrimeModuleItem {...defaultProps} loResource={deepLinkLoResource} />
       );
 
-      act(() => { unmount(); });
+      act(() => {
+        unmount();
+      });
 
       expect(overview.notifyParentToCleanModuleParams).not.toHaveBeenCalled();
     });

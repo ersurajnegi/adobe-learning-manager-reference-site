@@ -24,7 +24,7 @@ import {
   setTrainingsLayout,
   updateURLParams,
 } from '../../../utils/global';
-import { CLOSE_SVG } from '../../../utils/inline_svg';
+import { CLOSE_SVG, EXTERNAL_LEARNING_ICON } from '../../../utils/inline_svg';
 import {
   GetTranslation,
   GetTranslationReplaced,
@@ -513,6 +513,15 @@ const PrimeCatalogContainer = (props: any) => {
               </div>
               {deviceContext.isDesktop ? (
                 <div className={styles.sortAndChangeLayoutContainer}>
+                  {catalogAttributes?.isMyLearning === 'true' && (
+                    <button
+                      className={styles.externalLearningBtn}
+                      onClick={() => getALMObject().navigateToExternalLearningPage()}
+                    >
+                      {EXTERNAL_LEARNING_ICON()}
+                      {GetTranslation('alm.text.externalLearning', true)}
+                    </button>
+                  )}
                   <div className={styles.sortContainer}>
                     <div className={styles.sortText}>{GetTranslation('alm.picker.sortBy')}</div>
                     <div className={styles.picker} data-automationid="sortType">

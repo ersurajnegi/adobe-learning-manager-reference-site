@@ -186,6 +186,8 @@ export interface ALM {
   navigateToSocial: Function;
   navigateToMyLearningPage: Function;
   navigateToLeaderboardPage: Function;
+  navigateToExternalLearningPage: Function;
+  navigateToAddExternalLearningPage: Function;
   navigateToSkillsPage: Function;
   handleLpLeaderBoardSeeAllModal: Function;
   handleInstanceNavigationAfterEnroll: Function;

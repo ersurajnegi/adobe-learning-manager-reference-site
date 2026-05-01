@@ -1,0 +1,219 @@
+@import '../../styles/variables.css';
+
+.breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+  font-size: var(--prime-font-size-14);
+}
+
+.breadcrumbLink {
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: var(--prime-color-black, #2c2c2c);
+  font-size: var(--prime-font-size-14);
+  cursor: pointer;
+}
+
+
+.breadcrumbSeparator {
+  color: var(--prime-color-black, #2c2c2c);
+  font-size: var(--prime-font-size-14);
+}
+
+.breadcrumbCurrent {
+  color: var(--prime-color-black, #2c2c2c);
+  font-size: var(--prime-font-size-14);
+  font-weight: 700;
+}
+
+.description {
+  font-size: var(--prime-font-size-14);
+  color: var(--prime-color-black, #2c2c2c);
+  margin: 8px 0 0;
+  line-height: 1.5;
+}
+
+.pageContainer {
+  max-width: var(--prime-catalog-container-max-width-desktop);
+  margin: 0 auto;
+}
+
+.headerContainer {
+  margin-bottom: 40px;
+  padding-top: 20px;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.label {
+  font-size: var(--prime-font-size-28);
+  letter-spacing: 0px;
+  color: var(--prime-color-black);
+  margin: 0;
+}
+
+.loader {
+  display: flex;
+  justify-content: center;
+  padding: 60px 0;
+}
+
+.emptyContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 60px 20px;
+  text-align: center;
+}
+
+.emptyIcon {
+  margin-bottom: 20px;
+}
+
+.emptyTitle {
+  width: 380px;
+  max-width: 100%;
+  font-size: var(--prime-font-size-22);
+  font-weight: 700;
+  color: var(--prime-color-black, #2c2c2c);
+}
+
+.emptyDescription {
+  width: 380px;
+  max-width: 100%;
+  font-size: var(--prime-font-size-14);
+  font-weight: 400;
+  color: var(--prime-color-black, #2c2c2c);
+  margin: 0 0 20px;
+  line-height: 1.5;
+}
+
+.addButton {
+  display: flex;
+  gap: 6px;
+  padding: 8px 24px;
+  font-weight: 700;
+}
+
+/* Submissions table */
+.table {
+  width: 1212px;
+}
+
+.tableHeader {
+  display: flex;
+  align-items: center;
+  height: 30px;
+  background: #DADADA;
+  border-top: 1px solid #DADADA;
+  border-bottom: 1px solid #DADADA;
+}
+
+.tableRow {
+  display: flex;
+  align-items: center;
+  height: 48px;
+}
+
+.rowSeparator {
+  height: 1px;
+  background: #DADADA;
+}
+
+.colTitle {
+  width: 763px;
+  flex-shrink: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  font-size: var(--prime-font-size-14);
+  color: var(--prime-color-black, #2c2c2c);
+  box-sizing: border-box;
+}
+
+.tableHeader .colTitle,
+.tableHeader .colMeta {
+  font-weight: 700;
+}
+
+.tableRow .colTitle,
+.tableRow .colMeta {
+  font-weight: 400;
+}
+
+.colMeta {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  font-size: var(--prime-font-size-14);
+  color: var(--prime-color-black, #2c2c2c);
+  box-sizing: border-box;
+}
+
+.statusCell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.statusDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background-color: currentColor;
+}
+
+.statusText {
+  font-size: var(--prime-font-size-14);
+}
+
+.statusApproved {
+  color: #007A4D;
+}
+
+.statusRejected {
+  color: #D31510;
+}
+
+.statusPending {
+  color: #FC7D00;
+}
+
+@media screen and (max-width: 1024px) {
+  .pageContainer {
+    max-width: var(--prime-container-max-width-tablet);
+    padding: 0;
+  }
+}
+
+@media screen and (max-width: 450px) {
+  .pageContainer {
+    width: 100%;
+    max-width: var(--prime-container-max-width-mobile);
+    padding: 0 20px;
+  }
+
+  .headerContainer {
+    margin-bottom: 10px;
+  }
+
+  .header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .label {
+    margin-bottom: 20px;
+  }
+}

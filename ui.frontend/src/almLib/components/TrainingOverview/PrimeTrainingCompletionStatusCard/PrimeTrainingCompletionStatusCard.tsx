@@ -43,8 +43,6 @@ const PrimeTrainingCompletionStatusCard = ({
     showCoreContent,
     hasOptionalLoResources,
     isCourse,
-    isLP,
-    isCertification,
     showMinimumAggregateScoreRow,
     minimumAggregateScoreRounded,
     currentAggregatePercent,
@@ -60,13 +58,6 @@ const PrimeTrainingCompletionStatusCard = ({
   const scoreDash = GetTranslation('alm.overview.gradebook.scoreDash', true);
 
   const getMinimumValueText = () => {
-    if (isCertification) {
-      return GetTranslationsReplaced(
-        'alm.courses.required',
-        { x: mandatoryModulesCount, y: completionTotalCount },
-        true
-      );
-    }
     return GetTranslationsReplaced(
       'alm.modules.required',
       { x: mandatoryModulesCount, y: completionTotalCount },
@@ -75,13 +66,6 @@ const PrimeTrainingCompletionStatusCard = ({
   };
 
   const getCompleteValueText = () => {
-    if (isCertification) {
-      return GetTranslationsReplaced(
-        'alm.courses.required',
-        { x: coreContentCompleted, y: completionTotalCount },
-        true
-      );
-    }
     return GetTranslationsReplaced(
       'alm.modules.completed',
       { x: coreContentCompleted, y: completionTotalCount },
@@ -89,13 +73,7 @@ const PrimeTrainingCompletionStatusCard = ({
     );
   };
 
-  const minimumTooltip = isCertification
-    ? GetTranslationsReplaced(
-        'alm.text.required.courses.tooltip',
-        { x: mandatoryModulesCount, y: completionTotalCount },
-        true
-      )
-    : hasOptionalLoResources
+  const minimumTooltip = hasOptionalLoResources
       ? GetTranslation('msg.info.mandatory.module.completion', true)
       : GetTranslationsReplaced(
           'alm.text.required.modules.tooltip',
@@ -111,8 +89,8 @@ const PrimeTrainingCompletionStatusCard = ({
   );
 
   const showMandatoryRow = showMandatoryModulesCount;
-  const showCompleteRow = !isCertification && showCoreContent;
-  const showAlternateRow = isLP && alternateCompletedCount > 0;
+  const showCompleteRow = showCoreContent;
+  const showAlternateRow = alternateCompletedCount > 0;
 
   if (!showMandatoryRow && !showCompleteRow && !showAlternateRow && !showMinimumAggregateScoreRow) {
     return null;

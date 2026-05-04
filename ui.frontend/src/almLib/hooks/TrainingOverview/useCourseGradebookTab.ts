@@ -18,10 +18,7 @@ import {
 import { isGradebookVisibleToLearner } from '../../utils/gradebookUtils';
 
 export interface UseCourseGradebookTabParams {
-  isPartOfParentLO: boolean;
-  preWorkResources: PrimeLearningObjectResource[];
   moduleResources: PrimeLearningObjectResource[];
-  testOutResources: PrimeLearningObjectResource[];
   training: PrimeLearningObject;
   account?: PrimeAccount | null;
 }
@@ -32,30 +29,17 @@ export function useCourseGradebookTab(
   gradebookOrderedResources: PrimeLearningObjectResource[];
   showGradebookTab: boolean;
 } {
-  const { isPartOfParentLO, preWorkResources, moduleResources, testOutResources, training, account } =
+  const {moduleResources, training, account } =
     params;
 
   const gradebookOrderedResources = useMemo((): PrimeLearningObjectResource[] => {
-    if (isPartOfParentLO) {
-      return [];
-    }
     const ordered: PrimeLearningObjectResource[] = [];
-    if (preWorkResources?.length) {
-      ordered.push(...preWorkResources);
-    }
     if (moduleResources.length) {
       ordered.push(...moduleResources);
     }
-    if (testOutResources?.length) {
-      ordered.push(...testOutResources);
-    }
     return ordered;
-  }, [isPartOfParentLO, preWorkResources, moduleResources, testOutResources]);
+  }, [moduleResources]);
 
-  const showGradebookTab =
-    !isPartOfParentLO &&
-    gradebookOrderedResources.length > 0 &&
-    isGradebookVisibleToLearner(training, account ?? undefined);
-
+  const showGradebookTab = isGradebookVisibleToLearner(training, account);
   return { gradebookOrderedResources, showGradebookTab };
 }

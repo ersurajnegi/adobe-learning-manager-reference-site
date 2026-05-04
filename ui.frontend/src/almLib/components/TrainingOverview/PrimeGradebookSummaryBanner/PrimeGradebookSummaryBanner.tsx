@@ -29,18 +29,7 @@ export type PrimeGradebookSummaryBannerProps = {
   aggregateTooltip: string;
 };
 
-/**
- * Visual layout variant for the gradebook summary banner (ALM-Gradebook Figma file).
- *
- * | Variant | Passing criteria | Completion pending | Figma node |
- * |--------:|------------------|--------------------|------------|
- * | 1 | Yes | Yes | 1082-4150 |
- * | 2 | Yes | No | 997-63957 |
- * | 3 | No | Yes | 997-63861 |
- * | 4 | No | No | 997-64168 |
- *
- * @see https://www.figma.com/design/073RhQz4MR1f6vbyR7xQtm/ALM-Gradebook
- */
+
 export type PrimeGradebookSummaryBannerVariant = 1 | 2 | 3 | 4;
 
 export const getPrimeGradebookSummaryBannerVariant = (

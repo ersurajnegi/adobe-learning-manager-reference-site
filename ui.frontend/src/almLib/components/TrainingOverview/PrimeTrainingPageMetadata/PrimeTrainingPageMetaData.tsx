@@ -49,6 +49,7 @@ import {
   PrimeLearningObject,
   PrimeLearningObjectInstance,
   PrimeLearningObjectInstanceEnrollment,
+  PrimeLearningObjectResourceGrade,
   PrimeLocalizationMetadata,
   PrimeLoInstanceSummary,
   PrimeRecommendations,
@@ -115,6 +116,7 @@ import {
   redirectToLoginAndAbort,
   sendEvent,
   updateURLParams,
+  isAccAltCompletionEnabled,
 } from '../../../utils/global';
 import {
   useCanShowRating,
@@ -185,8 +187,6 @@ import {
 } from '../../../utils/lo-utils';
 import { downloadFile } from '../../../utils/widgets/utils';
 import { useProfile } from '../../../hooks';
-import { useTrainingCompletionStatusCard } from '../../../hooks/TrainingOverview/useTrainingCompletionStatusCard';
-import { PrimeTrainingCompletionStatusCard } from '../PrimeTrainingCompletionStatusCard';
 import { PrimeEvent } from '../../../utils/widgets/common';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
 import { useDeviceTypeContext } from '../../../contextProviders/DeviceContextProvider';
@@ -356,26 +356,6 @@ const PrimeTrainingPageMetaData: React.FC<{
     return trainingInstance.state === RETIRED;
   }, [trainingInstance.state]);
   const { isDesktop, isTablet, isMobile } = useDeviceTypeContext();
-
-  const completionMetrics = useTrainingCompletionStatusCard({
-    training,
-    trainingInstance,
-    enrollment,
-    isEnrolled,
-    loType,
-    userAccount: user?.account,
-  });
-  const {
-    coreContentModules,
-    mandatoryModulesCount,
-    showMandatoryModulesCount,
-    coreContentCompleted,
-    alternateCompletedCount,
-    completionTotalCount,
-    showCoreContent,
-    showMinimumAggregateScoreRow,
-    minimumAggregateScoreRounded,
-  } = completionMetrics;
 
   const isCourseNotEnrollable = isCourse && !isCourseEnrollable && !isCourseEnrolled;
   useEffect(() => {
@@ -1848,6 +1828,56 @@ const PrimeTrainingPageMetaData: React.FC<{
       </>
     );
   };
+  const getMandatoryModulesCount = useMemo(() => {
+    let count = 0;
+    trainingInstance?.loResources?.forEach(resource => {
+      if (resource.mandatory) {
+        count += 1;
+      }
+    });
+    return count;
+  }, [hasOptionalLoResources]);
+  const mandatoryModulesCount = hasOptionalLoResources
+    ? getMandatoryModulesCount
+    : training.loResourceCompletionCount;
+
+  const coreContentModules = filterLoReourcesBasedOnResourceType(trainingInstance, CONTENT);
+  const showMandatoryModulesCount = mandatoryModulesCount > 0;
+
+  const coreContentCompleted = useMemo(() => {
+    // show completion status only for course and LP
+    if (!isEnrolled) {
+      return;
+    }
+    let completionCount = 0;
+    if (isCourse) {
+      enrollment?.loResourceGrades?.forEach((item: PrimeLearningObjectResourceGrade) => {
+        if (item.completed && item.loResource.loResourceType === CONTENT) {
+          completionCount += 1;
+        }
+      });
+    } else if (isLP) {
+      training.subLOs.forEach(subLO => {
+        if (subLO.enrollment?.state === COMPLETED || subLO.enrollment?.progressPercent === 100) {
+          completionCount += 1;
+        }
+      });
+    }
+    return completionCount;
+  }, [coreContentModules?.length, isEnrolled, enrollment?.loResourceGrades, loType]);
+
+  const alternateCompletedCount = useMemo(() => {
+    // show completed via alternate status only for LP and if enabled at account level
+    if (!isEnrolled || !isLP || !isAccAltCompletionEnabled(user?.account)) {
+      return 0;
+    }
+    return (
+      training.subLOs?.filter(
+        subLO => subLO.isAlternateComplete && subLO.enrollment?.state !== COMPLETED
+      ).length || 0
+    );
+  }, [isEnrolled, isLP, training.subLOs]);
+
   function parseURLForHTTP(url: string) {
     const pattern = /^(ftp|http|https):\/\//;
     if (!pattern.test(url)) {
@@ -2188,6 +2218,7 @@ const PrimeTrainingPageMetaData: React.FC<{
             'This feature is currently not available on teams app, please login to ALM to access this feature.',
         })
       : '';
+  const showCoreContent = isEnrolled && (isCourse ? coreContentModules : isLP);
   const getTranslatedStringsForCompletionCriteria = (
     text: string,
     minimiumCount: number,
@@ -2244,9 +2275,15 @@ const PrimeTrainingPageMetaData: React.FC<{
       </>
     );
   };
-  const showMetaDataContainer = completionMetrics.showCard || doLoSkillsExist || isCertification;
+  const isCompletionStatusAvailable = useCallback(() => {
+    //Adding true/false because it was rendering the number on UI
+    return showMandatoryModulesCount || showCoreContent || (isLP && alternateCompletedCount > 0)
+      ? true
+      : false;
+  }, [mandatoryModulesCount, coreContentCompleted, isLP, alternateCompletedCount]);
+  const showMetaDataContainer = isCompletionStatusAvailable() || doLoSkillsExist || isCertification;
   const showCompletionStatus = () => {
-    const totalCount = completionTotalCount;
+    const totalCount = !isCourse ? training?.subLOs.length : coreContentModules?.length;
     const mandatoryModules = showMandatoryModulesCount && (
       <div>
         {getCompletionStatus(
@@ -2274,39 +2311,13 @@ const PrimeTrainingPageMetaData: React.FC<{
         )}
       </div>
     );
-    const minimumAggregateScore =
-      showMinimumAggregateScoreRow &&
-      minimumAggregateScoreRounded !== null && (
-        <div>
-          <div
-            className={styles.bodyHeader}
-            data-automationid={GetTranslation('alm.overview.completion.minimumAggregateScore.label')}
-          >
-            {GetTranslation('alm.overview.completion.minimumAggregateScore.label', true)}
-          </div>
-          <div className={styles.bodyText}>
-            {GetTranslationsReplaced(
-              'alm.overview.completion.minimumAggregateScore.value',
-              { score: minimumAggregateScoreRounded },
-              true
-            )}
-            <ALMTooltip
-              message={GetTranslationsReplaced(
-                'alm.overview.gradebook.minimumAggregateScore',
-                { score: minimumAggregateScoreRounded },
-                true
-              )}
-            />
-          </div>
-        </div>
-      );
-    if (!mandatoryModules && !minimumAggregateScore && !coreContent && !alternateCompleted) {
+    // Return null if neither mandatoryModules nor coreContent nor alternateCompleted is available
+    if (!mandatoryModules && !coreContent && !alternateCompleted) {
       return null;
     }
     return (
       <div>
         {mandatoryModules}
-        {minimumAggregateScore}
         {coreContent}
         {alternateCompleted}
       </div>
@@ -3317,13 +3328,6 @@ const PrimeTrainingPageMetaData: React.FC<{
   return (
     <section>
       {(isDesktop || isTablet) && showLoActionHTML()}
-      {completionMetrics.showCard && (
-        <PrimeTrainingCompletionStatusCard
-          metrics={completionMetrics}
-          variant={isDesktop || isTablet ? 'comparison' : 'default'}
-        />
-      )}
-
       {/* Enrollment information */}
       {!isCertification && !isMobile && (
         <div className={styles.actionContainer}>{showEnrollmentInfoText()}</div>
@@ -3374,8 +3378,8 @@ const PrimeTrainingPageMetaData: React.FC<{
         {showInstanceConfiguration()}
         {/* Alternate Languages */}
         {showAlternateLanguages()}
-        {/* minimum criteria completion container (mobile / narrow — desktop uses PrimeTrainingCompletionStatusCard) */}
-        {completionMetrics.showCard && isMobile && (
+        {/* minimum criteria completion container */}
+        {isCompletionStatusAvailable() && (
           <div className={styles.paddingSeperator}>
             <div className={styles.headerContainer}>
               <div className={styles.metadataIcons}>{MODULE_COMPLETION_STATUS_ICON()}</div>

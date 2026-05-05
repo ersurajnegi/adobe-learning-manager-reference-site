@@ -112,7 +112,6 @@ governing permissions and limitations under the License.
 }
 
 .metricValueWithInfo {
-  display: inline-flex;
   align-items: center;
   gap: 6px;
   font-size: 22px;

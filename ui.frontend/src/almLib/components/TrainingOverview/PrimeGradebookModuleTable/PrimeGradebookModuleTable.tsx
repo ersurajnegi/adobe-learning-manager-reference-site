@@ -224,12 +224,8 @@ const PrimeGradebookModuleTable: React.FC<PrimeGradebookModuleTableProps> = ({
             scope="col"
             className={`${styles.thNumeric} ${styles.cellContribution} ${styles.thContribution}`}
           >
-            <span className={styles.thContributionInner}>
-              {GetTranslation('alm.overview.gradebook.column.contribution', true)}
-              <div className={styles.thContributionTooltip}>
-                <ALMTooltip message={contributionHeaderTooltip} />
-              </div>
-            </span>
+            {GetTranslation('alm.overview.gradebook.column.contribution', true)}
+            <ALMTooltip message={contributionHeaderTooltip} />
           </th>
         </tr>
       </thead>

@@ -2283,11 +2283,26 @@ const PrimeTrainingPageMetaData: React.FC<{
   }, [mandatoryModulesCount, coreContentCompleted, isLP, alternateCompletedCount]);
   const showMetaDataContainer = isCompletionStatusAvailable() || doLoSkillsExist || isCertification;
   const {
-    showMinimumAggregateScoreRow,
     minimumAggregateScoreRounded, currentAggregatePercent} = useTrainingCompletionStatusCard({ training, trainingInstance, enrollment, isEnrolled, loType, userAccount:account });
  
   const showCompletionStatus = () => {
     const totalCount = !isCourse ? training?.subLOs.length : coreContentModules?.length;
+
+    const minimumAggregateScore = minimumAggregateScoreRounded !== null && (
+      <div className={styles.bodyText}>
+        {minimumAggregateScoreRounded}% {GetTranslation('alm.overview.gradebook.footer.aggregateScore', true)}
+        <ALMTooltip
+          message={GetTranslation('alm.overview.gradebook.aggregateScore.tooltip', true)}
+        ></ALMTooltip>
+      </div>
+    ) || null;
+
+    const currentAggregatePercentRow = currentAggregatePercent !== null && (
+      <div className={styles.bodyText}>
+        {currentAggregatePercent}% {GetTranslation('alm.overview.gradebook.completed.aggregateScore', true)}
+      </div>
+    ) || null;
+
     const mandatoryModules = showMandatoryModulesCount && (
       <div>
         {getCompletionStatus(
@@ -2295,6 +2310,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           GetTranslation('alm.minimum.module.required', true),
           totalCount
         )}
+        {minimumAggregateScore}
       </div>
     );
     const coreContent = !isCertification && showCoreContent && (
@@ -2304,6 +2320,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           GetTranslation('alm.catalog.card.complete.label'),
           totalCount
         )}
+        {currentAggregatePercentRow}
       </div>
     );
     const alternateCompleted = isLP && alternateCompletedCount > 0 && (
@@ -2313,18 +2330,17 @@ const PrimeTrainingPageMetaData: React.FC<{
           GetTranslation('alm.catalog.filter.completedViaAlternate', true),
           totalCount
         )}
-       
       </div>
     );
 
-    const minimumAggregateScore = showMinimumAggregateScoreRow && (
-      <div>
-        {GetTranslation('alm.overview.completion.minimumAggregateScore.label', true)}: {minimumAggregateScoreRounded}
-      </div>
-    ) || null;
-
     // Return null if neither mandatoryModules nor coreContent nor alternateCompleted is available
-    if (!mandatoryModules && !coreContent && !alternateCompleted && !minimumAggregateScore) {
+    if (
+      !mandatoryModules &&
+      !coreContent &&
+      !alternateCompleted &&
+      !minimumAggregateScore &&
+      !currentAggregatePercentRow
+    ) {
       return null;
     }
     return (
@@ -2332,7 +2348,6 @@ const PrimeTrainingPageMetaData: React.FC<{
         {mandatoryModules}
         {coreContent}
         {alternateCompleted}
-        {minimumAggregateScore}
       </div>
     );
   };

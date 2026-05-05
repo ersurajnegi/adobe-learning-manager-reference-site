@@ -15,11 +15,9 @@ import {
   PrimeLearningObject,
   PrimeLearningObjectInstance,
   PrimeLearningObjectInstanceEnrollment,
-  PrimeLearningObjectResourceGrade,
 } from '../../models/PrimeModels';
-import { COMPLETED, CONTENT, COURSE } from '../../utils/constants';
+import { CONTENT, COURSE } from '../../utils/constants';
 import { filterLoReourcesBasedOnResourceType } from '../../utils/hooks';
-import { isAccAltCompletionEnabled } from '../../utils/global';
 import { getGradeForResource, sumWeightedGradebookContributions } from '../../utils/gradebookUtils';
 
 export interface UseTrainingCompletionStatusCardParams {
@@ -32,20 +30,7 @@ export interface UseTrainingCompletionStatusCardParams {
 }
 
 export interface TrainingCompletionStatusMetrics {
-  showCard: boolean;
-  mandatoryModulesCount: number;
-  showMandatoryModulesCount: boolean;
-  coreContentCompleted: number;
-  alternateCompletedCount: number;
-  completionTotalCount: number;
-  showCoreContent: boolean;
-  hasOptionalLoResources: boolean;
-  isCourse: boolean;
-  coreContentModules: ReturnType<typeof filterLoReourcesBasedOnResourceType>;
-  /** Course gradebook minimum aggregate / passing score (percent), when configured. */
-  showMinimumAggregateScoreRow: boolean;
   minimumAggregateScoreRounded: number | null;
-  /** Learner weighted aggregate (percent points), course + enrolled only; aligns with gradebook. */
   currentAggregatePercent: number | null;
 }
 
@@ -83,73 +68,11 @@ export const useTrainingCompletionStatusCard = (
     return hasOptionalLoResources ? count : training.loResourceCompletionCount;
   }, [hasOptionalLoResources, trainingInstance?.loResources, training.loResourceCompletionCount]);
 
-  const showMandatoryModulesCount = mandatoryModulesCount > 0;
-
-  const coreContentCompleted = useMemo(() => {
-    if (!isEnrolled) {
-      return 0;
-    }
-    let completionCount = 0;
-    if (isCourse) {
-      enrollment?.loResourceGrades?.forEach((item: PrimeLearningObjectResourceGrade) => {
-        if (item.completed && item.loResource.loResourceType === CONTENT) {
-          completionCount += 1;
-        }
-      });
-    }
-    return completionCount;
-  }, [
-    coreContentModules?.length,
-    enrollment?.loResourceGrades,
-    isCourse,
-    isEnrolled,
-    training.subLOs,
-  ]);
-
-  const alternateCompletedCount = useMemo(() => {
-    if (!isEnrolled || !userAccount || !isAccAltCompletionEnabled(userAccount)) {
-      return 0;
-    }
-    return (
-      training.subLOs?.filter(
-        subLO => subLO.isAlternateComplete && subLO.enrollment?.state !== COMPLETED
-      ).length || 0
-    );
-  }, [isEnrolled, training.subLOs, userAccount]);
-
-  const showCoreContent = isEnrolled && (isCourse ? coreContentModules : training.gradebookAllModules);
-
   const gradebookPassingScore = training.gradebookPassingScore;
-  const showMinimumAggregateScoreRow =
-    isCourse &&
-    typeof gradebookPassingScore === 'number' &&
-    !Number.isNaN(gradebookPassingScore);
-  const minimumAggregateScoreRounded = showMinimumAggregateScoreRow
-    ? Math.round(gradebookPassingScore)
-    : null;
-
-  const showCard =
-    showMandatoryModulesCount ||
-    !!showCoreContent ||
-    (training.gradebookAllModules && alternateCompletedCount > 0) ||
-    showMinimumAggregateScoreRow;
-
-  const completionTotalCount = !isCourse
-    ? training?.subLOs?.length ?? 0
-    : coreContentModules?.length ?? 0;
+  const minimumAggregateScoreRounded =
+    typeof gradebookPassingScore === 'number' && !Number.isNaN(gradebookPassingScore) ? Math.round(gradebookPassingScore) : null;
 
   return {
-    showCard,
-    mandatoryModulesCount,
-    showMandatoryModulesCount,
-    coreContentCompleted,
-    alternateCompletedCount,
-    completionTotalCount,
-    showCoreContent: !!showCoreContent,
-    hasOptionalLoResources,
-    isCourse,
-    coreContentModules,
-    showMinimumAggregateScoreRow,
     minimumAggregateScoreRounded,
     currentAggregatePercent,
   };

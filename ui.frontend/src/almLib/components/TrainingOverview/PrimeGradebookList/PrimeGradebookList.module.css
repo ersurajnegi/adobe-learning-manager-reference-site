@@ -14,7 +14,7 @@ governing permissions and limitations under the License.
 .root {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 36px;
 }
 
 .empty {

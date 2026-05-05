@@ -13,9 +13,22 @@ governing permissions and limitations under the License.
 
 .summaryBanner {
   border: 1px solid var(--light-grey-4);
-  border-radius: 4px;
+  border-radius: 14px;
   padding: 16px 20px;
   background-color: #fff;
+
+  &[data-variant="1"],
+  &[data-variant="2"] {
+    background-color: var(--light-grey-4);
+  }
+
+  &[data-variant="3"] {
+    background-color: var(--spectrum-global-color-static-green-400);
+  }
+
+  &[data-variant="4"] {
+    background-color: var(--spectrum-global-color-static-red-400);
+  }
 }
 
 /* Variant 4 (Figma 997-64168): metrics only — no divider gap above scores */
@@ -59,14 +72,15 @@ governing permissions and limitations under the License.
   align-items: center;
   gap: 8px;
   flex-shrink: 0;
-  padding: 6px 14px;
-  border-radius: 999px;
+  padding: 8px 24px 8px 14px;
+  border-radius: 8px;
   font-size: var(--prime-font-size-12);
   font-weight: var(--prime-font-weight-600);
   line-height: 1.2;
   white-space: nowrap;
   background-color: var(--dark-grey-5);
   color: #fff;
+  margin-right: -28px;
 }
 
 .completionPendingIconWrap {
@@ -85,7 +99,6 @@ governing permissions and limitations under the License.
   display: flex;
   align-items: stretch;
   margin-top: 16px;
-  padding-top: 16px;
   border-top: 1px solid var(--light-grey-4);
 }
 
@@ -98,9 +111,9 @@ governing permissions and limitations under the License.
 }
 
 .metricDivider {
-  width: 1px;
+  width: 2px;
   margin: 0 20px;
-  background-color: var(--light-grey-4);
+  background-color: var(--dark-grey-6);
   flex-shrink: 0;
 }
 

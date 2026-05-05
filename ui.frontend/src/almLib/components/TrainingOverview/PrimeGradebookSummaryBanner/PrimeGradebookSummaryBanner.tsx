@@ -111,10 +111,10 @@ const PrimeGradebookSummaryBanner: React.FC<PrimeGradebookSummaryBannerProps> = 
         <div className={styles.metricBlock}>
           <div className={styles.metricValueWithInfo}>
             <span data-automationid="gradebook-aggregate-banner">{aggregateFormatted}</span>
-            <ALMTooltip message={aggregateTooltip} />
           </div>
           <div className={styles.metricSub}>
-            {GetTranslation('alm.overview.gradebook.aggregateScoreLabel', true)}
+            {GetTranslation('alm.overview.gradebook.footer.aggregateScore', true)}
+            <ALMTooltip message={aggregateTooltip} />
           </div>
         </div>
       </div>

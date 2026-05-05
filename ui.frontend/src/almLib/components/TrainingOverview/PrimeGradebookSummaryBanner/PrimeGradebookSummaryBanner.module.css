@@ -17,17 +17,17 @@ governing permissions and limitations under the License.
   padding: 16px 20px;
   background-color: #fff;
 
-  &[data-variant="1"],
-  &[data-variant="2"] {
+  &[data-variant="NOT_STARTED"],
+  &[data-variant="PENDING"] {
     background-color: var(--light-grey-4);
   }
 
-  &[data-variant="3"] {
-    background-color: var(--spectrum-global-color-static-green-400);
+  &[data-variant="PASSED"] {
+    background-color: #0080001A;
   }
 
-  &[data-variant="4"] {
-    background-color: var(--spectrum-global-color-static-red-400);
+  &[data-variant="FAILED"] {
+    background-color: #D315101A;
   }
 }
 
@@ -43,16 +43,6 @@ governing permissions and limitations under the License.
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-}
-
-/* Variant 2 (997-63957): criteria only */
-.summaryTopSingleStart {
-  justify-content: flex-start;
-}
-
-/* Variant 3 (997-63861): completion pill only */
-.summaryTopSingleEnd {
-  justify-content: flex-end;
 }
 
 .passingCriteria {
@@ -81,6 +71,19 @@ governing permissions and limitations under the License.
   background-color: var(--dark-grey-5);
   color: #fff;
   margin-right: -28px;
+  
+  &[data-variant="NOT_STARTED"],
+  &[data-variant="PENDING"] {
+    background-color: var(--light-grey-4);
+  }
+
+  &[data-variant="PASSED"] {
+    background-color: var(--prime-success-color);
+  }
+
+  &[data-variant="FAILED"] {
+    background-color: var(--prime-error-color);
+  }
 }
 
 .completionPendingIconWrap {

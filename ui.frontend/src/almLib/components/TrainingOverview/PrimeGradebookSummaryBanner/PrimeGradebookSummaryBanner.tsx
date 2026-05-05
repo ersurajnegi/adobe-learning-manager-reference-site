@@ -15,6 +15,9 @@ import React from 'react';
 import { GetTranslation } from '../../../utils/translationService';
 import { ALMTooltip } from '../../Common/ALMTooltip';
 import styles from './PrimeGradebookSummaryBanner.module.css';
+import CheckmarkCircle from '@spectrum-icons/workflow/CheckmarkCircle';
+import CloseCircle from '@spectrum-icons/workflow/CloseCircle';
+import AlertCircle from '@spectrum-icons/workflow/AlertCircle';
 
 export type PrimeGradebookMandatoryProgress = {
   completed: number;
@@ -30,22 +33,55 @@ export type PrimeGradebookSummaryBannerProps = {
 };
 
 
-export type PrimeGradebookSummaryBannerVariant = 1 | 2 | 3 | 4;
+export type PrimeGradebookSummaryBannerVariant = 'NOT_STARTED' | 'PENDING' | 'FAILED' | 'PASSED';
 
+// TODO: update this logic
 export const getPrimeGradebookSummaryBannerVariant = (
   passingCriteriaText: string,
   showCompletionPending: boolean
 ): PrimeGradebookSummaryBannerVariant => {
   if (passingCriteriaText && showCompletionPending) {
-    return 1;
+    return 'PENDING';
   }
   if (passingCriteriaText) {
-    return 2;
+    return 'PASSED';
   }
   if (showCompletionPending) {
-    return 3;
+    return 'PENDING';
   }
-  return 4;
+  return 'PASSED';
+};
+
+const getIcon = (variant: PrimeGradebookSummaryBannerVariant) => {
+  if (variant === 'PASSED') {
+    return <CheckmarkCircle />;
+  }
+  if (variant === 'PENDING') {
+    return <AlertCircle />;
+  }
+  if (variant === 'NOT_STARTED') {
+    return null;
+  }
+  if (variant === 'FAILED') {
+    return <CloseCircle />;
+  }
+  return null;
+};
+
+const getText = (variant: PrimeGradebookSummaryBannerVariant) => {
+  if (variant === 'PASSED') {
+    return GetTranslation('alm.overview.gradebook.passed', true);
+  }
+  if (variant === 'PENDING') {
+    return GetTranslation('alm.overview.gradebook.inProgress', true);
+  }
+  if (variant === 'NOT_STARTED') {
+    return GetTranslation('alm.overview.gradebook.notStarted', true);
+  }
+  if (variant === 'FAILED') {
+    return GetTranslation('alm.overview.gradebook.failed', true);
+  }
+  return null;
 };
 
 const PrimeGradebookSummaryBanner: React.FC<PrimeGradebookSummaryBannerProps> = ({
@@ -56,46 +92,31 @@ const PrimeGradebookSummaryBanner: React.FC<PrimeGradebookSummaryBannerProps> = 
   aggregateTooltip,
 }) => {
   const variant = getPrimeGradebookSummaryBannerVariant(passingCriteriaText, showCompletionPending);
-  const hasTopRow = Boolean(passingCriteriaText) || showCompletionPending;
-
-  const summaryTopClassName = [
-    styles.summaryTop,
-    passingCriteriaText && !showCompletionPending ? styles.summaryTopSingleStart : '',
-    !passingCriteriaText && showCompletionPending ? styles.summaryTopSingleEnd : '',
-  ]
-    .filter(Boolean)
-    .join(' ');
-
-  const rootClassName = [styles.summaryBanner, !hasTopRow ? styles.summaryBannerMetricsOnly : '']
-    .filter(Boolean)
-    .join(' ');
 
   return (
     <div
-      className={rootClassName}
+      className={styles.summaryBanner}
       data-variant={variant}
       data-automationid="prime-gradebook-summary-banner"
     >
-      {hasTopRow ? (
-        <div className={summaryTopClassName}>
-          {passingCriteriaText ? (
-            <div className={styles.passingCriteria} role="status">
-              <span className={styles.passingCriteriaLabel}>
-                {GetTranslation('alm.overview.gradebook.passingCriteriaLabel', true)}
-              </span>{' '}
-              {passingCriteriaText}
-            </div>
-          ) : null}
-          {showCompletionPending ? (
-            <div className={styles.completionPendingPill} data-automationid="gradebook-completion-pending">
-              <span className={styles.completionPendingIconWrap} aria-hidden="true">
-                <Alert />
-              </span>
-              <span>{GetTranslation('alm.overview.gradebook.completionPending', true)}</span>
-            </div>
-          ) : null}
+      <div className={styles.summaryTop}>
+        <div className={styles.passingCriteria} role="status">
+          <span className={styles.passingCriteriaLabel}>
+            {GetTranslation('alm.overview.gradebook.passingCriteriaLabel', true)}
+          </span>{' '}
+          {passingCriteriaText}
         </div>
-      ) : null}
+        <div className={styles.completionPendingPill} 
+          data-automationid="gradebook-completion-pending"
+          data-variant={variant}
+          role="status"
+        >
+          <span className={styles.completionPendingIconWrap} aria-hidden="true">
+            {getIcon(variant)}
+          </span>
+          <span>{getText(variant)}</span>
+        </div>
+      </div>
       <div className={styles.summaryMetrics}>
         <div className={styles.metricBlock}>
           <div className={styles.metricValue} data-automationid="gradebook-mandatory-progress">

@@ -62,6 +62,7 @@ const PrimeGradebookList: React.FC<{
     return { completed: completed.length, total: mandatory.length };
   }, [loResources, getGrade]);
 
+  // TODO: update this logic
   const passingCriteriaText = useMemo(() => {
     const parts: string[] = [];
     if (training.hasOptionalLoResources && training.loResourceCompletionCount > 0) {

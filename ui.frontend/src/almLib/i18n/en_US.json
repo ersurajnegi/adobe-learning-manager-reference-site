@@ -935,7 +935,7 @@
   "alm.card.published.date": "Published on ",
   "alm.card.due.date": "Due on ",
   "alm.card.by.author": "by {0}",
-  "alm.module.completion.status": "Completion status",
+  "alm.module.completion.requirement": "Completion requirement",
   "alm.minimum.module.required": "Minimum required",
   "alm.completed.via.alternate": "Completed via alternate",
   "alm.modules.required": "${x} out of ${y} |||MODULE|||",

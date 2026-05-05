@@ -44,7 +44,7 @@ import { PrimeDiscussionList } from '../PrimeDiscussionList';
 import { PrimeGradebookList } from '../PrimeGradebookList';
 import { ALMLoader } from '../../Common/ALMLoader';
 import { ALMGradebookModulesBanner } from '../ALMGradebookModulesBanner';
-import { useCourseGradebookTab } from '../../../hooks/TrainingOverview';
+import { useCourseGradebookTab } from '../../../hooks/training';
 
 const PrimeCourseOverview: React.FC<{
   training: PrimeLearningObject;

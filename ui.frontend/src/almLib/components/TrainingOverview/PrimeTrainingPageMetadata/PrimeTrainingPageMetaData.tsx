@@ -186,7 +186,7 @@ import {
   subLoHasResources,
 } from '../../../utils/lo-utils';
 import { downloadFile } from '../../../utils/widgets/utils';
-import { useProfile } from '../../../hooks';
+import { useProfile, useTrainingCompletionStatusCard } from '../../../hooks';
 import { PrimeEvent } from '../../../utils/widgets/common';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
 import { useDeviceTypeContext } from '../../../contextProviders/DeviceContextProvider';
@@ -2282,6 +2282,10 @@ const PrimeTrainingPageMetaData: React.FC<{
       : false;
   }, [mandatoryModulesCount, coreContentCompleted, isLP, alternateCompletedCount]);
   const showMetaDataContainer = isCompletionStatusAvailable() || doLoSkillsExist || isCertification;
+  const {
+    showMinimumAggregateScoreRow,
+    minimumAggregateScoreRounded, currentAggregatePercent} = useTrainingCompletionStatusCard({ training, trainingInstance, enrollment, isEnrolled, loType, userAccount:account });
+ 
   const showCompletionStatus = () => {
     const totalCount = !isCourse ? training?.subLOs.length : coreContentModules?.length;
     const mandatoryModules = showMandatoryModulesCount && (
@@ -2309,8 +2313,21 @@ const PrimeTrainingPageMetaData: React.FC<{
           GetTranslation('alm.catalog.filter.completedViaAlternate', true),
           totalCount
         )}
+       
       </div>
     );
+
+    const minimumAggregateScore = showMinimumAggregateScoreRow && (
+      <div>
+        {GetTranslation('alm.aggregate.score', true)}: {minimumAggregateScoreRounded}
+      </div>
+    ) || null;
+
+    // const currentAggregatePercent = showMinimumAggregateScoreRow && (
+    //   <div>
+    //     {GetTranslation('alm.aggregate.score', true)}: {currentAggregatePercent}
+    //   </div>
+    // ) || null;
     // Return null if neither mandatoryModules nor coreContent nor alternateCompleted is available
     if (!mandatoryModules && !coreContent && !alternateCompleted) {
       return null;
@@ -2320,6 +2337,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         {mandatoryModules}
         {coreContent}
         {alternateCompleted}
+        {minimumAggregateScore}
       </div>
     );
   };
@@ -3385,9 +3403,9 @@ const PrimeTrainingPageMetaData: React.FC<{
               <div className={styles.metadataIcons}>{MODULE_COMPLETION_STATUS_ICON()}</div>
               <div
                 className={styles.headerText}
-                data-automationid={GetTranslation('alm.module.completion.status')}
+                data-automationid={GetTranslation('alm.module.completion.requirement')}
               >
-                {GetTranslation('alm.module.completion.status', true)}
+                {GetTranslation('alm.module.completion.requirement', true)}
               </div>
             </div>
 

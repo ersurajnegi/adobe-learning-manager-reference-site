@@ -100,7 +100,6 @@ const PrimeGradebookList: React.FC<{
   }
 
   const contributionHeaderTooltip = GetTranslation('alm.overview.gradebook.contribution.tooltip', true);
-  const aggregateTooltip = GetTranslation('alm.overview.gradebook.aggregateScore.tooltip', true);
 
   return (
     <div data-automationid="prime-gradebook-container" className={styles.root}>
@@ -109,7 +108,6 @@ const PrimeGradebookList: React.FC<{
         showCompletionPending={showCompletionPending}
         mandatoryProgress={mandatoryProgress}
         aggregateFormatted={aggregateFormatted}
-        aggregateTooltip={aggregateTooltip}
       />
       <PrimeGradebookModuleTable
         training={training}

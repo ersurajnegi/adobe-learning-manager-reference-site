@@ -29,7 +29,6 @@ export type PrimeGradebookSummaryBannerProps = {
   showCompletionPending: boolean;
   mandatoryProgress: PrimeGradebookMandatoryProgress;
   aggregateFormatted: string;
-  aggregateTooltip: string;
 };
 
 
@@ -89,7 +88,6 @@ const PrimeGradebookSummaryBanner: React.FC<PrimeGradebookSummaryBannerProps> = 
   showCompletionPending,
   mandatoryProgress,
   aggregateFormatted,
-  aggregateTooltip,
 }) => {
   const variant = getPrimeGradebookSummaryBannerVariant(passingCriteriaText, showCompletionPending);
 
@@ -135,7 +133,7 @@ const PrimeGradebookSummaryBanner: React.FC<PrimeGradebookSummaryBannerProps> = 
           </div>
           <div className={styles.metricSub}>
             {GetTranslation('alm.overview.gradebook.footer.aggregateScore', true)}
-            <ALMTooltip message={aggregateTooltip} />
+            <ALMTooltip message={GetTranslation('alm.overview.gradebook.aggregateScore.tooltip', true)} />
           </div>
         </div>
       </div>

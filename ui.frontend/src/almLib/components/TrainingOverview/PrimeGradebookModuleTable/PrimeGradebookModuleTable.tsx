@@ -100,27 +100,20 @@ const GradebookModuleRow: React.FC<{
   }
 
   const scorePercent = getModuleScorePercent(loResourceGrade);
-  const hasNumericScore =
-    isEnrolled && loResourceGrade && typeof loResourceGrade.score === 'number' && scorePercent !== null;
   const maxScore = loResourceGrade?.maxScore;
-  const hasScoreFraction =
-    hasNumericScore && typeof maxScore === 'number' && !Number.isNaN(maxScore) && maxScore > 0;
 
-  const scorePrimary = hasNumericScore
+  const scorePrimary =  GetTranslationsReplaced(
+    'alm.overview.gradebook.scorePercentLine',
+    { percent: Math.round(scorePercent!) },
+    true
+  )
+  const scoreSecondary = loResourceGrade && maxScore
     ? GetTranslationsReplaced(
-        'alm.overview.gradebook.scorePercentLine',
-        { percent: Math.round(scorePercent!) },
+        'alm.overview.gradebook.scoreParenFraction',
+        { score: loResourceGrade.score, max: maxScore },
         true
       )
     : null;
-  const scoreSecondary =
-    hasScoreFraction && loResourceGrade
-      ? GetTranslationsReplaced(
-          'alm.overview.gradebook.scoreParenFraction',
-          { score: loResourceGrade.score, max: maxScore },
-          true
-        )
-      : null;
 
   const contribution = getWeightedContributionPercent(numericWeight, scorePercent);
   const contributionLabel =

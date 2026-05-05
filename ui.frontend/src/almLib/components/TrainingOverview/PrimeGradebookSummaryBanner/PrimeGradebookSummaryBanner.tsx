@@ -17,7 +17,7 @@ import { ALMTooltip } from '../../Common/ALMTooltip';
 import styles from './PrimeGradebookSummaryBanner.module.css';
 import CheckmarkCircle from '@spectrum-icons/workflow/CheckmarkCircle';
 import CloseCircle from '@spectrum-icons/workflow/CloseCircle';
-import AlertCircle from '@spectrum-icons/workflow/AlertCircle';
+import AlertCircle from '@spectrum-icons/workflow/Alert';
 
 export type PrimeGradebookMandatoryProgress = {
   completed: number;
@@ -73,7 +73,7 @@ const getText = (variant: PrimeGradebookSummaryBannerVariant) => {
     return GetTranslation('alm.overview.gradebook.passed', true);
   }
   if (variant === 'PENDING') {
-    return GetTranslation('alm.overview.gradebook.inProgress', true);
+    return GetTranslation('alm.overview.gradebook.completionPending', true);
   }
   if (variant === 'NOT_STARTED') {
     return GetTranslation('alm.overview.gradebook.notStarted', true);

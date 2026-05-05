@@ -74,7 +74,7 @@ governing permissions and limitations under the License.
   
   &[data-variant="NOT_STARTED"],
   &[data-variant="PENDING"] {
-    background-color: var(--light-grey-4);
+    background-color: var(--dark-grey-8);
   }
 
   &[data-variant="PASSED"] {

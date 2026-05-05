@@ -61,13 +61,18 @@ governing permissions and limitations under the License.
   line-height: 1.25rem;
 }
 .resourceType {
-  display: flex;
+  display: inline-flex;
   flex-wrap: wrap;
   align-items: inherit;
 }
 .headerIcon {
   display: flex;
   padding: 10px;
+}
+.resourceAndDurationContent {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: inherit;
 }
 
 .ltiBanner {
@@ -320,10 +325,14 @@ a.details {
 }
 
 .fileSubmissionParent {
-  display: flex;
+  display: inline-flex;
   flex-wrap: wrap;
 }
 
+.moduleScoring {
+  display: inline-flex;
+  flex-wrap: wrap;
+}
 .accessLimitContainer {
   border: 1px solid var(--prime-color-primary);
   margin: 5px 0px;

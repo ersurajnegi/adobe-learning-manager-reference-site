@@ -1351,5 +1351,7 @@
   "alm.nativeApp.networkAvailable": "Network Available",
   "alm.nativeApp.goBackOnlineMessage": "Go Back Online?",
   "alm.sidebar.downloads": "Downloads",
-  "alm.search.placeholder.assistant.text": "Search or ask AI Assistant"
+  "alm.search.placeholder.assistant.text": "Search or ask AI Assistant",
+  "alm.overview.moduleScoring.highest": "Highest score counts",
+  "alm.overview.moduleScoring.latest": "Latest score counts"
 }

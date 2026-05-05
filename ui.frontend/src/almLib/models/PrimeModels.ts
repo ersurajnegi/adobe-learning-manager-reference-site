@@ -543,6 +543,7 @@ export interface MultipleAttempt {
   maxAttemptCount: number;
   stopAttemptOnSuccessfulComplete: boolean;
   timeBetweenAttempts: number;
+  moduleScoring?: 'LATEST' | 'HIGHEST';
 }
 
 export interface LearnerAttemptInfo {
@@ -701,7 +702,7 @@ export interface PrimeMultipleAttempt {
   maxAttemptCount: number;
   stopAttemptOnSuccessfulComplete: boolean;
   timeBetweenAttempts: number;
-  moduleScoring: 'LATEST' | 'HIGHEST'| undefined;
+  moduleScoring?: 'LATEST' | 'HIGHEST';
 }
 
 export interface PrimeNote {

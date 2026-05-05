@@ -2319,17 +2319,12 @@ const PrimeTrainingPageMetaData: React.FC<{
 
     const minimumAggregateScore = showMinimumAggregateScoreRow && (
       <div>
-        {GetTranslation('alm.aggregate.score', true)}: {minimumAggregateScoreRounded}
+        {GetTranslation('alm.overview.completion.minimumAggregateScore.label', true)}: {minimumAggregateScoreRounded}
       </div>
     ) || null;
 
-    // const currentAggregatePercent = showMinimumAggregateScoreRow && (
-    //   <div>
-    //     {GetTranslation('alm.aggregate.score', true)}: {currentAggregatePercent}
-    //   </div>
-    // ) || null;
     // Return null if neither mandatoryModules nor coreContent nor alternateCompleted is available
-    if (!mandatoryModules && !coreContent && !alternateCompleted) {
+    if (!mandatoryModules && !coreContent && !alternateCompleted && !minimumAggregateScore) {
       return null;
     }
     return (

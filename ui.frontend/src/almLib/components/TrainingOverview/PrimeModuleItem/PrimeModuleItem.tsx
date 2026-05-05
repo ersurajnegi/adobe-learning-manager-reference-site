@@ -1332,7 +1332,7 @@ const PrimeModuleItem: React.FC<{
               )}
             </div>
             <div className={styles.resourceAndDuration}>
-              <div>
+              <div className={styles.resourceAndDurationContent}>
                 <span className={styles.resourceType} data-automationid={`${name}-resource-type`}>
                   <span className={styles.moduleFormat} title={formatLabel}>
                     {formatLabel}
@@ -1367,6 +1367,13 @@ const PrimeModuleItem: React.FC<{
                     {GetTranslation('alm.overview.checklistFailInfo', true)}
                   </span>
                 )}
+                <span className={styles.moduleScoring}>
+                  {getSeparatorDot()}
+                    {multipleAttempt?.moduleScoring === 'HIGHEST' ?
+                      GetTranslation('alm.overview.moduleScoring.highest', true) :
+                      GetTranslation('alm.overview.moduleScoring.latest', true)
+                    }
+                </span>
               </div>
               <div className={styles.weightageAndDuration}>
                 {showModuleWeightage ? (

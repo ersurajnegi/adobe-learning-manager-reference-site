@@ -31,6 +31,7 @@ import {
   FLEX_LP_COURSE_INFO,
   LEARNING_PROGRAM,
   PENDING_APPROVAL,
+  PERSONALIZED_PATH,
   REJECTED,
   RETIRED,
   TRAINING_ID_STR,
@@ -484,6 +485,10 @@ const PrimeTrainingPage = (props: any) => {
   // Navigating to instance page in case of multiple instances
   useEffect(() => {
     if (training) {
+      if (training.loType === PERSONALIZED_PATH) {
+        setIsInstancePageLoading(false);
+        return;
+      }
       const enrollmentCount = getEnrolledInstancesCount(training);
       const hasMultipleInstances = !hasSingleActiveInstance(training);
 
@@ -588,7 +593,7 @@ const PrimeTrainingPage = (props: any) => {
           duration += subLO.duration;
         }
       } else {
-        duration += getSubLOsDuration(subLO, subLO.instances[0].isFlexible);
+        duration += getSubLOsDuration(subLO, subLO.instances?.[0]?.isFlexible ?? false);
       }
     });
     return duration;
@@ -1329,7 +1334,7 @@ const PrimeTrainingPage = (props: any) => {
                   courseInstanceMap={courseInstanceMap}
                 />
               )}
-              {loType === LEARNING_PROGRAM && (
+              {(loType === LEARNING_PROGRAM || loType === PERSONALIZED_PATH) && (
                 <>
                   {/* Adding header to separate subLOs and prerequisites inside LP */}
                   {prerequisiteLOs && (
@@ -1342,7 +1347,7 @@ const PrimeTrainingPage = (props: any) => {
                       {GetTranslation('alm.text.coreContent', true)}
                     </header>
                   )}
-                  {sections.map((section, index) => {
+                  {sections?.map((section, index) => {
                     //Flex LP case - If all LO instances inside section is either selected or completed
                     if (showUnselectedLOs && areAllInstancesOfSectionSelected(section)) {
                       return;

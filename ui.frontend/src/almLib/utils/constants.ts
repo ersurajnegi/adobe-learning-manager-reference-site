@@ -33,6 +33,9 @@ export const PREVIEW = 'PREVIEW';
 export const ENROLL = 'ENROLL';
 export const ADD_TO_CART = 'ADD_TO_CART';
 export const LEARNING_PROGRAM = 'learningProgram';
+export const PERSONALIZED_PATH = 'personalizedPath';
+export const PERSONALIZED_PATH_INCLUDE = 'enrollment,subLOs,subLOs.enrollment,subLOs.instances,subLOs.instances.loResources.resources';
+export const EXTERNAL_LEARNING_OBJECT = 'externalLearningObject';
 export const LEARNING_PROGRAMS = 'learningPrograms';
 export const TRAINING_ID_STR = 'trainingId';
 export const TRAINING_INSTANCE_ID_STR = 'trainingInstanceId';
@@ -187,6 +190,7 @@ export const LO_OVERVIEW_PAGE_LINKS = [
   `${PRIME_LINK}:coursePageLink`,
   `${PRIME_LINK}:certPageLink`,
   `${PRIME_LINK}:lpPageLink`,
+  `${PRIME_LINK}:personalizedPathPageLink`,
 ];
 export const LO_PREVIEW_PAGE_LINKS = [
   `${PRIME_LINK}:courseInstancePreviewPageLink`,

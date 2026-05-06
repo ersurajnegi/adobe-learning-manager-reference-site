@@ -57,6 +57,7 @@ import {
   CPENEW,
   JOBAID,
   LEARNING_PROGRAM,
+  PERSONALIZED_PATH,
   OTHER,
   VIEW,
   HUNDERED_PERCENT,
@@ -81,8 +82,8 @@ import {
   openJobAid,
   showToast,
 } from './PrimeTrainingCardV2.helper';
-import { getALMObject, getWidgetConfig, isAccAltCompletionEnabled } from '../../../utils/global';
-import { fetchJobAidResource, getTrainingLink } from '../../../utils/lo-utils';
+import { getALMObject, getWidgetConfig , isAccAltCompletionEnabled } from '../../../utils/global';
+import { fetchJobAidResource, getTrainingLink, getTrainingTypeLabel } from '../../../utils/lo-utils';
 import { ALMEffectivenessDialog } from '../../Common/ALMEffectivenessDialog';
 import { GetPrimeObj } from '../../../utils/widgets/windowWrapper';
 import { getFormattedPrice } from '../../../utils/price';
@@ -234,16 +235,28 @@ const PrimeTrainingCardV2: React.FC<{
   } = templateConfig?.loCardConfig || {};
 
   const formatLabel = useMemo(() => {
-    return format ? GetTranslation(`${formatMap[format]}`, true) : '';
-  }, [format]);
+    if (format) {
+      return GetTranslation(`${formatMap[format]}`, true) || '';
+    }
+    if (training?.loType === PERSONALIZED_PATH) {
+      return getTrainingTypeLabel(PERSONALIZED_PATH);
+    }
+    return '';
+  }, [format, training?.loType]);
   const formatIcon = useMemo(() => {
     return format ? FORMAT_ICON_MAP[format] : null;
   }, [format]);
   const isTrainingDownloadable = training.downloadable;
   const dueDateorPublishedDate = useMemo(() => {
     let translationKey = 'alm.card.published.date';
-    let dateText =
-      training?.loType === LEARNING_PROGRAM ? training?.dateUpdated : training?.datePublished;
+    const useUpdatedDate =
+      training?.loType === LEARNING_PROGRAM || training?.loType === PERSONALIZED_PATH;
+    let dateText = useUpdatedDate
+      ? training?.dateUpdated || training?.datePublished
+      : training?.datePublished || training?.dateUpdated;
+    if (!dateText && (training as any)?.dateCreated) {
+      dateText = (training as any).dateCreated;
+    }
     let id = 'primelxp-datePublished';
 
     if (enrollment) {
@@ -937,9 +950,7 @@ const PrimeTrainingCardV2: React.FC<{
 
   const saveLabel = useMemo(() => GetTranslation('text.save'), []);
   const unSaveLabel = useMemo(() => GetTranslation('text.unsave'), []);
-  const trainingTypeLabel = useMemo(() => {
-    return type ? GetTranslation(`alm.training.${type}`, true) : '';
-  }, [type]);
+  const trainingTypeLabel = useMemo(() => getTrainingTypeLabel(type), [type]);
   const progressBarClass = showProgressBar && !isJobAid ? styles.enrolled : '';
   const duration = training.duration ? convertSecondsToHourAndMinsText(training.duration) : null;
   return (

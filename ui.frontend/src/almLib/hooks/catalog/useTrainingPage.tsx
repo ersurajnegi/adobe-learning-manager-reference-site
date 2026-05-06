@@ -36,6 +36,7 @@ import {
   ENGLISH_LOCALE,
   GET_REQUEST,
   LEARNING_PROGRAMS,
+  PERSONALIZED_PATH,
   PREVIOUS_BREADCRUMB_PATH,
   RECOMMENDATIONS,
   RETIRED,
@@ -227,6 +228,18 @@ export const useTrainingPage = (
         const response = await APIServiceInstance.getTraining(trainingId, queryParam);
 
         if (response) {
+          if (response.loType === PERSONALIZED_PATH) {
+            setCurrentState({
+              trainingInstance: { learningObject: response } as PrimeLearningObjectInstance,
+              isPreviewEnabled: false,
+              isFlexLPValidationEnabled: false,
+              isLoading: false,
+              errorCode: '',
+              courseInstanceMap: {},
+            });
+            return;
+          }
+          const account = await getALMAccount();
           if (response.enrollmentType === ADMIN_ENROLL && !response.enrollment) {
             const errorMessage = loType && getErrorMessage(loType);
             errorMessage && navigateToCatalogPageHandler(errorMessage);
@@ -565,7 +578,7 @@ export const useTrainingPage = (
       if (trainingInstance.enrollment.state === WAITING) {
         getWaitlistPosition({ enrollmentId: trainingInstance.enrollment.id });
       }
-    } else if (training && training.loType !== COURSE && training.enrollment) {
+    } else if (training && training.loType !== COURSE && training.loType !== PERSONALIZED_PATH && training.enrollment) {
       // For LP and Certification, we don't get enrollment inside instance, check from public api
       // Checking primary enrollment for LP and Certification
       getPlayerLoState({
@@ -987,7 +1000,7 @@ export const useTrainingPage = (
   }, [alternateLo, contentLocale]);
 
   useEffect(() => {
-    if (training?.id) {
+    if (training?.id && training?.loType !== PERSONALIZED_PATH) {
       getRelatedLOs();
     }
   }, [training?.id]);

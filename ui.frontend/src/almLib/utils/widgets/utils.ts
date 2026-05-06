@@ -703,6 +703,11 @@ export function getHeading(
       seeAllLink = link;
       showNewTag = true;
       break;
+    case WidgetType.PERSONALIZED_PATH_STRIP:
+      name = GetTranslation('alm.strip.personalizedpath.title', true) || 'Personalized Learning Paths';
+      link = GetCatalogPageLink();
+      automationid = 'primelxp-personalizedpathstrip';
+      break;
   }
   // this.widgetName = name;
   return {
@@ -1216,7 +1221,7 @@ export const calculatePaginationState = (
   let tempCursorBased = cursorBased;
 
   if (!next || (maxItemToFetch && tempTotalFetched >= maxItemToFetch)) {
-    tempFetchedAll = true;
+    tempFetchedAll = !isSelectedLoIds;
   } else {
     const paginationInfo = extractPaginationFromNextUrl(next, cursorBased);
     if (paginationInfo) {

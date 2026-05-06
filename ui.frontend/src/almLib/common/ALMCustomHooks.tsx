@@ -499,7 +499,8 @@ class ALMCustomHooks implements ICustomHooks {
     const locale = pp.localizedMetadata?.[0];
     const subLOs: any[] = pp.subLOs || [];
     const completedCount = subLOs.filter(lo => lo.enrollment?.state === COMPLETED).length;
-    const progressPercent = subLOs.length > 0 ? Math.round((completedCount / subLOs.length) * 100) : 0;
+    const progressPercent =
+      subLOs.length > 0 ? Math.round((completedCount / subLOs.length) * 100) : 0;
     if (pp.enrollment) {
       pp.enrollment.progressPercent = progressPercent;
     }

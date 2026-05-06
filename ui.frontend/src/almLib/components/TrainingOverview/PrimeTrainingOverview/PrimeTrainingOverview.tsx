@@ -246,13 +246,7 @@ const PrimeTrainingOverview: React.FC<{
               rel="noopener noreferrer"
               className={styles.externalLoItem}
             >
-              {imageUrl && (
-                <img
-                  src={imageUrl}
-                  alt={name}
-                  className={styles.externalLoThumbnail}
-                />
-              )}
+              {imageUrl && <img src={imageUrl} alt={name} className={styles.externalLoThumbnail} />}
               <span className={styles.externalLoName}>{name}</span>
             </a>
           );

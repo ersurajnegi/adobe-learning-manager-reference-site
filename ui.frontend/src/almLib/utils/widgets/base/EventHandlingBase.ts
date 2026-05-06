@@ -108,7 +108,10 @@ export async function SendLinkEvent(refLink_lxpv: string | null) {
     keys.add('userId');
     let values = Array.from(searchParams.values());
     for (let ii = 0; ii < values.length; ++ii) {
-      values[ii] = values[ii].replace(/course:|certification:|learningProgram:|personalizedPath:/, '');
+      values[ii] = values[ii].replace(
+        /course:|certification:|learningProgram:|personalizedPath:/,
+        ''
+      );
     }
     const userResponse = await getALMUser();
     values.push(userResponse?.user?.account.id!);

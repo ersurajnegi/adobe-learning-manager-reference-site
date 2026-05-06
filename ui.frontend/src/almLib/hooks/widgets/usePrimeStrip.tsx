@@ -46,7 +46,6 @@ import {
 } from '../../components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper';
 import { DEFUALT_LO_INCLUDE } from '../../common/ALMCustomHooks';
 
-
 export interface IJsonApiPaginatee {
   consumeResults(results: JsonApiResponse): void;
 }

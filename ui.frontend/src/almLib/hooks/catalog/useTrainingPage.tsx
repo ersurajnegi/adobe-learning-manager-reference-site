@@ -578,7 +578,12 @@ export const useTrainingPage = (
       if (trainingInstance.enrollment.state === WAITING) {
         getWaitlistPosition({ enrollmentId: trainingInstance.enrollment.id });
       }
-    } else if (training && training.loType !== COURSE && training.loType !== PERSONALIZED_PATH && training.enrollment) {
+    } else if (
+      training &&
+      training.loType !== COURSE &&
+      training.loType !== PERSONALIZED_PATH &&
+      training.enrollment
+    ) {
       // For LP and Certification, we don't get enrollment inside instance, check from public api
       // Checking primary enrollment for LP and Certification
       getPlayerLoState({

@@ -354,7 +354,9 @@ const ALMPrimeWidgets: React.FC<{
     }
   };
 
-  const addPersonalizedPathWidget_lxpv = (widgets: Array<Array<{ widgetRef: string, id: string }>>) => {
+  const addPersonalizedPathWidget_lxpv = (
+    widgets: Array<Array<{ widgetRef: string; id: string }>>
+  ) => {
     const alreadyPresent = widgets.some(wl =>
       wl.find(w => w.widgetRef === WidgetType.PERSONALIZED_PATH_STRIP)
     );

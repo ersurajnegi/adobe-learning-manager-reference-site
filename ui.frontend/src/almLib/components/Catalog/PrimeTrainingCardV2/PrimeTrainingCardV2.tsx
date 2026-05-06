@@ -82,8 +82,12 @@ import {
   openJobAid,
   showToast,
 } from './PrimeTrainingCardV2.helper';
-import { getALMObject, getWidgetConfig , isAccAltCompletionEnabled } from '../../../utils/global';
-import { fetchJobAidResource, getTrainingLink, getTrainingTypeLabel } from '../../../utils/lo-utils';
+import { getALMObject, getWidgetConfig, isAccAltCompletionEnabled } from '../../../utils/global';
+import {
+  fetchJobAidResource,
+  getTrainingLink,
+  getTrainingTypeLabel,
+} from '../../../utils/lo-utils';
 import { ALMEffectivenessDialog } from '../../Common/ALMEffectivenessDialog';
 import { GetPrimeObj } from '../../../utils/widgets/windowWrapper';
 import { getFormattedPrice } from '../../../utils/price';

@@ -114,7 +114,7 @@ export function getGradeForResource(
   grades: PrimeLearningObjectResourceGrade[] | undefined,
   loResourceId: string
 ): PrimeLearningObjectResourceGrade | undefined {
-  return grades?.filter(g => g.id.search(loResourceId) !== -1)[0];
+  return grades?.find(g => typeof g.id === 'string' && g.id.includes(loResourceId));
 }
 
 /** Module score as a percent of max (0–100), when score and max are available. */

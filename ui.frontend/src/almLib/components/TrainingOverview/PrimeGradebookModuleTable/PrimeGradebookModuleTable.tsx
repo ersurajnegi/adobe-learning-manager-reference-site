@@ -54,10 +54,8 @@ const GradebookModuleRow: React.FC<{
   training: PrimeLearningObject;
   trainingInstance: PrimeLearningObjectInstance;
   loResource: PrimeLearningObjectResource;
-}> = ({ training, trainingInstance, loResource }) => {
-  const { user } = useUserContext() || {};
-  const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
-
+  contentLocale: string;
+}> = ({ training, trainingInstance, loResource, contentLocale }) => {
   const meta = getPreferredLocalizedMetadata(
     loResource.localizedMetadata,
     contentLocale
@@ -102,18 +100,23 @@ const GradebookModuleRow: React.FC<{
   const scorePercent = getModuleScorePercent(loResourceGrade);
   const maxScore = loResourceGrade?.maxScore;
 
-  const scorePrimary =  GetTranslationsReplaced(
-    'alm.overview.gradebook.scorePercentLine',
-    { percent: Math.round(scorePercent!) },
-    true
-  )
-  const scoreSecondary = loResourceGrade && maxScore
-    ? GetTranslationsReplaced(
-        'alm.overview.gradebook.scoreParenFraction',
-        { score: loResourceGrade.score, max: maxScore },
-        true
-      )
-    : null;
+  const scorePrimary =
+    scorePercent !== null && !Number.isNaN(scorePercent)
+      ? GetTranslationsReplaced(
+          'alm.overview.gradebook.scorePercentLine',
+          { percent: Math.round(scorePercent) },
+          true
+        )
+      : null;
+
+  const scoreSecondary =
+    loResourceGrade && typeof maxScore === 'number' && maxScore > 0
+      ? GetTranslationsReplaced(
+          'alm.overview.gradebook.scoreParenFraction',
+          { score: loResourceGrade.score, max: maxScore },
+          true
+        )
+      : null;
 
   const contribution = getWeightedContributionPercent(numericWeight, scorePercent);
   const contributionLabel =
@@ -158,7 +161,7 @@ const GradebookModuleRow: React.FC<{
         <span data-automationid={`gradebook-weight-${loResource.id}`}>{weightLabel}</span>
       </td>
       <td className={`${styles.cellScore} ${styles.cellNumeric}`}>
-        {scorePrimary ? (
+        {scorePrimary != null ? (
           <div className={styles.scoreStack}>
             <span className={styles.scorePrimary} data-automationid={`gradebook-score-${loResource.id}`}>
               {scorePrimary}
@@ -192,58 +195,64 @@ const PrimeGradebookModuleTable: React.FC<PrimeGradebookModuleTableProps> = ({
   loResources,
   aggregateFormatted,
   contributionHeaderTooltip,
-}) => (
-  <div className={styles.tableScroll}>
-    <table
-      className={styles.table}
-      data-automationid="prime-gradebook-module-list"
-      aria-label={GetTranslation('alm.text.gradebook', true)}
-    >
-      <thead>
-        <tr>
-          <th scope="col" className={styles.thModule}>
-            {GetTranslation('alm.overview.gradebook.column.module', true)}
-          </th>
-          <th scope="col" className={styles.thStatus}>
-            {GetTranslation('alm.overview.gradebook.column.status', true)}
-          </th>
-          <th scope="col" className={`${styles.thNumeric} ${styles.cellWeight}`}>
-            {GetTranslation('alm.overview.gradebook.column.weightage', true)}
-          </th>
-          <th scope="col" className={`${styles.thNumeric} ${styles.cellScore}`}>
-            {GetTranslation('alm.overview.gradebook.column.score', true)}
-          </th>
-          <th
-            scope="col"
-            className={`${styles.thNumeric} ${styles.cellContribution} ${styles.thContribution}`}
-          >
-            {GetTranslation('alm.overview.gradebook.column.contribution', true)}
-            <ALMTooltip message={contributionHeaderTooltip} />
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        {loResources.map(loResource => (
-          <GradebookModuleRow
-            key={`gradebook-${loResource.id}`}
-            training={training}
-            trainingInstance={trainingInstance}
-            loResource={loResource}
-          />
-        ))}
-      </tbody>
-      <tfoot>
-        <tr className={styles.footerRow}>
-          <td colSpan={4} className={styles.footerLabel}>
-            {GetTranslation('alm.overview.gradebook.footer.aggregateScore', true)}
-          </td>
-          <td className={`${styles.cellContribution} ${styles.cellNumeric} ${styles.footerAggregate}`}>
-            <span data-automationid="gradebook-footer-aggregate">{aggregateFormatted}</span>
-          </td>
-        </tr>
-      </tfoot>
-    </table>
-  </div>
-);
+}) => {
+  const { user } = useUserContext() || {};
+  const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
+
+  return (
+    <div className={styles.tableScroll}>
+      <table
+        className={styles.table}
+        data-automationid="prime-gradebook-module-list"
+        aria-label={GetTranslation('alm.text.gradebook', true)}
+      >
+        <thead>
+          <tr>
+            <th scope="col" className={styles.thModule}>
+              {GetTranslation('alm.overview.gradebook.column.module', true)}
+            </th>
+            <th scope="col" className={styles.thStatus}>
+              {GetTranslation('alm.overview.gradebook.column.status', true)}
+            </th>
+            <th scope="col" className={`${styles.thNumeric} ${styles.cellWeight}`}>
+              {GetTranslation('alm.overview.gradebook.column.weightage', true)}
+            </th>
+            <th scope="col" className={`${styles.thNumeric} ${styles.cellScore}`}>
+              {GetTranslation('alm.overview.gradebook.column.score', true)}
+            </th>
+            <th
+              scope="col"
+              className={`${styles.thNumeric} ${styles.cellContribution} ${styles.thContribution}`}
+            >
+              {GetTranslation('alm.overview.gradebook.column.contribution', true)}
+              <ALMTooltip message={contributionHeaderTooltip} />
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {loResources.map(loResource => (
+            <GradebookModuleRow
+              key={`gradebook-${loResource.id}`}
+              training={training}
+              trainingInstance={trainingInstance}
+              loResource={loResource}
+              contentLocale={contentLocale}
+            />
+          ))}
+        </tbody>
+        <tfoot>
+          <tr className={styles.footerRow}>
+            <td colSpan={4} className={styles.footerLabel}>
+              {GetTranslation('alm.overview.gradebook.footer.aggregateScore', true)}
+            </td>
+            <td className={`${styles.cellContribution} ${styles.cellNumeric} ${styles.footerAggregate}`}>
+              <span data-automationid="gradebook-footer-aggregate">{aggregateFormatted}</span>
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  );
+};
 
 export default PrimeGradebookModuleTable;

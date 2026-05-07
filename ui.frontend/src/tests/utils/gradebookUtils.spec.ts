@@ -11,10 +11,12 @@ governing permissions and limitations under the License.
 */
 
 import {
+  getGradeForResource,
   getGradebookVisibleModules,
   getModuleGradebookWeight,
   isGradebookVisibleToLearner,
 } from '../../almLib/utils/gradebookUtils';
+import { PrimeLearningObjectResourceGrade } from '../../almLib/models/PrimeModels';
 import {
   PrimeAccount,
   PrimeLearningObject,
@@ -44,6 +46,27 @@ const baseTraining = (overrides: Partial<PrimeLearningObject> = {}): PrimeLearni
   } as PrimeLearningObject);
 
 describe('gradebookUtils', () => {
+  describe('getGradeForResource', () => {
+    it('returns undefined when grades missing', () => {
+      expect(getGradeForResource(undefined, 'res1')).toBeUndefined();
+    });
+
+    it('matches first grade whose composite id includes the resource id', () => {
+      const grades = [
+        { id: 'prefix_res1_suffix', completed: true } as PrimeLearningObjectResourceGrade,
+        { id: 'other', completed: false } as PrimeLearningObjectResourceGrade,
+      ];
+      expect(getGradeForResource(grades, 'res1')).toBe(grades[0]);
+    });
+
+    it('treats resource id as literal substring (no RegExp metacharacters)', () => {
+      const grades = [
+        { id: 'grade.course.1', completed: true } as PrimeLearningObjectResourceGrade,
+      ];
+      expect(getGradeForResource(grades, 'course.1')).toBe(grades[0]);
+    });
+  });
+
   describe('getGradebookVisibleModules', () => {
     const modA = baseResource('a', true, null);
     const modB = baseResource('b', false, null);

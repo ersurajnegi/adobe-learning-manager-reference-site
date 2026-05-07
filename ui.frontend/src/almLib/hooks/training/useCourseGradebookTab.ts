@@ -41,6 +41,9 @@ export function useCourseGradebookTab(
     return getGradebookVisibleModules(training, moduleResources);
   }, [moduleResources, training]);
 
-  const showGradebookTab = isGradebookVisibleToLearner(training, account);
+  const showGradebookTab = useMemo(
+    () => isGradebookVisibleToLearner(training, account),
+    [training, account]
+  );
   return { gradebookOrderedResources, showGradebookTab };
 }

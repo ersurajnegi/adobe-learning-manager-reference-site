@@ -181,10 +181,7 @@ const PrimeCourseOverview: React.FC<{
   }, [moduleResources]);
 
   const { gradebookOrderedResources, showGradebookTab } = useCourseGradebookTab({
-    isPartOfParentLO,
-    preWorkResources,
     moduleResources,
-    testOutResources,
     training,
     account: user?.account,
   });

@@ -55,6 +55,60 @@ export function shouldShowWeightedScoringBanner(
   });
 }
 
+/**
+ * Learner Gradebook module rows: which `loResources` to show when the API returns the full
+ * module list. Uses `PrimeLearningObject` completion and gradebook flags (same sources as
+ * `PrimeGradebookList` passing criteria). If the backend already returns a pre-filtered list,
+ * this is idempotent for “show all modules” branches; avoid duplicating different server rules.
+ *
+ * Summary (when {@link PrimeLearningObject.gradebookAllModules} is not true):
+ * - All modules required (`!hasOptionalLoResources`): show all.
+ * - “Complete any N” / x-of-y (`hasOptionalLoResources` and `loResourceCompletionCount > 0`): show all.
+ * - Selected required modules otherwise: if `gradebookPassingScore > 0`, show mandatory modules and
+ *   any module with positive weight; if not, show mandatory modules only.
+ * When `gradebookAllModules === true`, always show all modules.
+ */
+export function getGradebookVisibleModules(
+  training: PrimeLearningObject,
+  loResources: PrimeLearningObjectResource[]
+): PrimeLearningObjectResource[] {
+  if (!loResources?.length) {
+    return [];
+  }
+
+  if (training.gradebookAllModules === true) {
+    return loResources;
+  }
+
+  const passingScore = training.gradebookPassingScore;
+  const hasPositivePassingAggregate =
+    typeof passingScore === 'number' && !Number.isNaN(passingScore) && passingScore > 0;
+
+  const hasOptionalCourseModules = training.hasOptionalLoResources === true;
+  const isCompleteAnyNModules =
+    hasOptionalCourseModules &&
+    typeof training.loResourceCompletionCount === 'number' &&
+    training.loResourceCompletionCount > 0;
+
+  if (!hasOptionalCourseModules || isCompleteAnyNModules) {
+    return loResources;
+  }
+
+  if (hasPositivePassingAggregate) {
+    const positiveWeightIds = new Set(
+      loResources
+        .filter(r => {
+          const w = getModuleGradebookWeight(r);
+          return w !== null && w > 0;
+        })
+        .map(r => r.id)
+    );
+    return loResources.filter(r => r.mandatory || positiveWeightIds.has(r.id));
+  }
+
+  return loResources.filter(r => r.mandatory);
+}
+
 /** Match enrollment grade row to a learning-object resource id. */
 export function getGradeForResource(
   grades: PrimeLearningObjectResourceGrade[] | undefined,

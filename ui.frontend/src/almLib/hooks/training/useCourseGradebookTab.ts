@@ -15,7 +15,10 @@ import {
   PrimeLearningObject,
   PrimeLearningObjectResource,
 } from '../../models';
-import { isGradebookVisibleToLearner } from '../../utils/gradebookUtils';
+import {
+  getGradebookVisibleModules,
+  isGradebookVisibleToLearner,
+} from '../../utils/gradebookUtils';
 
 export interface UseCourseGradebookTabParams {
   moduleResources: PrimeLearningObjectResource[];
@@ -29,16 +32,14 @@ export function useCourseGradebookTab(
   gradebookOrderedResources: PrimeLearningObjectResource[];
   showGradebookTab: boolean;
 } {
-  const {moduleResources, training, account } =
-    params;
+  const { moduleResources, training, account } = params;
 
   const gradebookOrderedResources = useMemo((): PrimeLearningObjectResource[] => {
-    const ordered: PrimeLearningObjectResource[] = [];
-    if (moduleResources.length) {
-      ordered.push(...moduleResources);
+    if (!moduleResources.length) {
+      return [];
     }
-    return ordered;
-  }, [moduleResources]);
+    return getGradebookVisibleModules(training, moduleResources);
+  }, [moduleResources, training]);
 
   const showGradebookTab = isGradebookVisibleToLearner(training, account);
   return { gradebookOrderedResources, showGradebookTab };

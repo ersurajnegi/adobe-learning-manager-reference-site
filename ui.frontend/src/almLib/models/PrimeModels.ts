@@ -619,8 +619,8 @@ export interface PrimeLearningObjectResourceGrade {
   score: number;
   type: string;
   loResource: PrimeLearningObjectResource;
-  highestScore: number;
-  maxScore: number;
+  highestScore: number; // For multiple attempts, this is the highest score achieved
+  maxScore: number; // The maximum score possible for the resource
 }
 
 export interface PrimeLearningObjectSkill {

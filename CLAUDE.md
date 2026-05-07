@@ -1,96 +1,149 @@
-# CLAUDE.md — Adobe Learning Manager Components
+# CLAUDE.md — ALM (ULTRA STRICT)
 
-## Project Overview
+## SYSTEM RULE
 
-Adobe Learning Manager (ALM) Components is a Maven multi-module AEM project with a React/TypeScript frontend. The frontend (`ui.frontend/`) is a self-contained npm project embedded in the broader AEM build.
+This is an AEM-integrated React app.
+**NOT a SPA. NOT standalone React.**
 
-## Repository Structure
+---
+
+## ❗ ABSOLUTE RULES (VIOLATION = BUG)
+
+### 1. Architecture
+
+* NEVER treat app as SPA
+* NEVER add `BrowserRouter`
+* React renders ONLY via AEM DOM portals (~15 portals in `App.tsx`)
+* Missing AEM DOM target = portal silently fails to mount
+
+---
+
+### 2. API RULES (CRITICAL)
+
+* ALWAYS use `APIService` (`src/almLib/common/APIService.ts`)
+* NEVER use `fetch`, `axios`, `RestAdapter`, or Apollo directly in components
+* ALL new API methods MUST be implemented in all three adapters:
+  * `ALMCustomHooks` (Prime REST + JSON:API)
+  * `CommerceCustomHooks` (GraphQL)
+  * `ESCustomHooks` (Elasticsearch)
+* Backend selected at init via `getALMConfig().usageType` — components must never know which backend is active
+
+---
+
+### 3. GLOBAL ACCESS
+
+* NEVER access `window.ALM` directly
+* ALWAYS use `getALMObject()` / `getALMConfig()` from `@utils/global`
+
+---
+
+### 4. NAVIGATION
+
+* NEVER use React Router (`<Link>`, `useNavigate`) for cross-feature navigation
+* ALWAYS use `getALMObject().navigate*()`
+
+---
+
+### 5. STATE RULES
+
+* Redux → cross-portal / cross-feature data only (`src/almLib/store/reducers/`)
+* Context → auth / user profile / device type (`src/almLib/contextProviders/`)
+* Local state → UI-only (open/close, hover, form fields)
+* NEVER store UI state in Redux
+* NEVER store cross-portal data in component `useState`
+
+---
+
+### 6. STYLING
+
+* ONLY CSS Modules — `import styles from './X.module.css'`
+* NEVER inline styles
+* NEVER hardcoded colors / spacing / px values
+* MUST use design tokens from `src/almLib/styles/variables.css`
+
+---
+
+### 7. IMPORT RULES
+
+* MUST use path aliases — NEVER relative `../../` imports
+
+| Alias | Resolves to |
+|---|---|
+| `@components` | `src/almLib/components` |
+| `@hooks` | `src/almLib/hooks` |
+| `@utils` | `src/almLib/utils` |
+| `@almStore` | `src/almLib/store` |
+| `@contextProviders` | `src/almLib/contextProviders` |
+| `@common` | `src/almLib/common` |
+| `@styles` | `src/almLib/styles` |
+| `@models` | `src/almLib/models` |
+
+---
+
+## COMPONENT RULES
+
+* Components: `ALM*` or `Prime*` prefix, PascalCase
+* Hooks: `use*` prefix, camelCase
+* Utils: camelCase files
+
+Folder structure:
 
 ```
-├── core/              # Java OSGi services
-├── ui.apps/           # AEM clientlibs (JS/CSS bundles, HTL components)
-├── ui.frontend/       # React/TypeScript frontend (main working area)
-│   ├── src/
-│   │   ├── almLib/
-│   │   │   ├── components/   # React components (ALM-prefixed, PascalCase)
-│   │   │   ├── hooks/        # Custom React hooks
-│   │   │   ├── utils/        # Utility functions
-│   │   │   ├── store/        # Redux actions & reducers
-│   │   │   ├── models/       # TypeScript interfaces/models
-│   │   │   ├── contextProviders/
-│   │   │   └── common/
-│   │   └── tests/            # All test files live here
-│   │       ├── components/
-│   │       ├── hooks/
-│   │       ├── utils/
-│   │       ├── common/
-│   │       └── store/
-├── ui.config/
-├── ui.content/
-└── pom.xml
+ComponentName/
+  ComponentName.tsx
+  ComponentName.module.css
+  index.ts
 ```
 
-## Tech Stack
+---
 
-- **React** 17, **TypeScript** 4.5
-- **Redux** 4 + react-redux 7
-- **Apollo Client** 3 (GraphQL)
-- **Adobe React Spectrum** 3 (UI components)
-- **React Router DOM** 6
-- **react-intl** 5 (i18n)
-- **Jest** 29 + **@testing-library/react** 9
-- **Webpack** 5, **Babel** 7
-- **Node** 18 (see `.nvmrc`)
-- **Maven** (parent build)
+## TEST RULES
 
-## Common Commands
+Use `/test-rules` to load full testing guidelines.
 
-All frontend commands run from `ui.frontend/`:
+* Tests in `src/tests/` — must mirror source path
+* `jest.mock('@utils/global', ...)` MUST appear before imports when component uses `getALMConfig()` / `getALMObject()`
+* `CommerceContextProvider` MUST be mocked as passthrough fragment in non-commerce tests
+
+---
+
+## COMMON FAILURES
+
+| Symptom | Cause |
+|---|---|
+| `getALMConfig is not a function` in tests | Missing `jest.mock('@utils/global', ...)` at top of test |
+| Portal not rendering | AEM template missing the target DOM element |
+| State change not visible across portals | Data in `useState` instead of Redux |
+| GraphQL hook throws in tests | `CommerceContextProvider` not mocked |
+| CSS class not applied | Using `import './X.css'` instead of `import styles from './X.module.css'` |
+
+---
+
+## COMMANDS
+
+From `ui.frontend/`:
 
 ```bash
-npm start           # Dev server
-npm run build       # Production build + AEM clientlib generation
-npm test            # Jest in watch mode
-npm run coverage    # Coverage report
-npm run prettier    # Format code
-npm run check:tests # Lint test files for anti-patterns (CI-friendly, exit 1 on violations)
+npm start
+npm run build
+npm test
+npm run coverage
+npm run prettier
+npm run check:tests
 ```
 
-Full AEM build (from repo root):
+AEM build from repo root:
 
 ```bash
-mvn clean install -PautoInstallPackage        # Deploy to AEM Author
-mvn clean install -PautoInstallPackagePublish # Deploy to AEM Publish
+mvn clean install -PautoInstallPackage
+mvn clean install -PautoInstallPackagePublish
 ```
 
-## Code Conventions
+---
 
-- **Components**: PascalCase with `ALM` prefix (e.g. `ALMSidebar`, `ALMFeedback`)
-- **Hooks**: camelCase `use` prefix (e.g. `useALMContext`)
-- **Utils**: camelCase files (e.g. `dateTime.ts`)
-- **CSS**: CSS Modules per component (`ComponentName.module.css`)
-- **Component file structure**:
-  ```
-  ComponentName/
-  ├── ComponentName.tsx
-  ├── ComponentName.module.css
-  ├── ComponentName.utils.ts  (if needed)
-  └── index.ts
-  ```
+## FULL DOCS
 
-## Testing Rules
-
-Use `/test-rules` to load the full testing rules and guidelines for this project.
-
-## Module Aliases (Jest + Webpack)
-
-| Alias               | Resolves to                        |
-|---------------------|------------------------------------|
-| `@components`       | `src/almLib/components`            |
-| `@hooks`            | `src/almLib/hooks`                 |
-| `@utils`            | `src/almLib/utils`                 |
-| `@almStore`         | `src/almLib/store`                 |
-| `@contextProviders` | `src/almLib/contextProviders`      |
-| `@common`           | `src/almLib/common`                |
-| `@styles`           | `src/almLib/styles`                |
-| `@models`           | `src/almLib/models`                |
+* `ui.frontend/ARCHITECTURE.md` — complete architecture reference
+* `ui.frontend/ai/architecture-context.md` — quick DOs/DON'Ts
+* `ui.frontend/ai/prompts/understand-ui.md` — AI onboarding prompt
+* `ui.frontend/ai/prompts/review-ui-changes.md` — PR review prompt

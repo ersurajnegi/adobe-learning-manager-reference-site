@@ -2281,7 +2281,6 @@ const PrimeTrainingPageMetaData: React.FC<{
       ? true
       : false;
   }, [mandatoryModulesCount, coreContentCompleted, isLP, alternateCompletedCount]);
-  const showMetaDataContainer = isCompletionStatusAvailable() || doLoSkillsExist || isCertification;
   const {
     minimumAggregateScoreRounded, currentAggregatePercent} = useTrainingCompletionStatusCard({ training, trainingInstance, enrollment, isEnrolled, loType, userAccount:account });
  

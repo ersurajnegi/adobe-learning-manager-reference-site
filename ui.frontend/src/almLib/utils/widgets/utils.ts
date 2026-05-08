@@ -1222,7 +1222,7 @@ export const calculatePaginationState = (
   let tempCursorBased = cursorBased;
 
   if (!next || (maxItemToFetch && tempTotalFetched >= maxItemToFetch)) {
-    tempFetchedAll = !isSelectedLoIds;
+    tempFetchedAll = true;
   } else {
     const paginationInfo = extractPaginationFromNextUrl(next, cursorBased);
     if (paginationInfo) {

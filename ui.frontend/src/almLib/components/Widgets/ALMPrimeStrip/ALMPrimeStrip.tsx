@@ -224,6 +224,9 @@ const ALMPrimeStrip = (props: any) => {
       }
     }
 
+    if (!stripMetaInfo) {
+      return;
+    }
     const lastUpdated = new Date();
     widget.attributes!.heading = stripMetaInfo.name;
     setState(prevState => ({

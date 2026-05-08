@@ -98,6 +98,7 @@ import {
   PAPI_ERROR_CODES,
   EXTERNAL_AUTHOR,
   ENGLISH_LOCALE,
+  PERSONALIZED_PATH,
 } from '../../../utils/constants';
 import { modifyTime, modifyTimeDDMMYY } from '../../../utils/dateTime';
 import { debounce } from '../../../utils/catalog';
@@ -549,6 +550,8 @@ const PrimeTrainingPageMetaData: React.FC<{
       return UPDATE_ENROLLMENT_ACTION;
     } else if (isCourseNotEnrollable) {
       return '';
+    } else if (training.loType === PERSONALIZED_PATH) {
+      return CONTINUE;
     }
     return ENROLL_ACTION;
   }, [enrollment, trainingInstance.state, isPricingEnabled, account, isRegisterInterestEnabled]);
@@ -1400,6 +1403,9 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const playerHandler = (newEnrollment?: PrimeLearningObjectInstanceEnrollment) => {
+    if (training.loType === PERSONALIZED_PATH) {
+      return;
+    }
     if (guest) {
       navigateToLoggedInLO();
       return;

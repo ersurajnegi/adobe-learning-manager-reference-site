@@ -37,9 +37,8 @@ export interface TrainingCompletionStatusMetrics {
 export const useTrainingCompletionStatusCard = (
   params: UseTrainingCompletionStatusCardParams
 ): TrainingCompletionStatusMetrics => {
-  const { training, trainingInstance, enrollment, isEnrolled, loType, userAccount } = params;
+  const { training, trainingInstance, enrollment, isEnrolled, loType } = params;
   const isCourse = loType === COURSE;
-  const hasOptionalLoResources = training.hasOptionalLoResources;
 
   const coreContentModules = useMemo(
     () => filterLoReourcesBasedOnResourceType(trainingInstance, CONTENT),
@@ -57,16 +56,6 @@ export const useTrainingCompletionStatusCard = (
     }
     return sumWeightedGradebookContributions(coreContentModules, getGradeForResourceId);
   }, [isCourse, isEnrolled, coreContentModules, getGradeForResourceId]);
-
-  const mandatoryModulesCount = useMemo(() => {
-    let count = 0;
-    trainingInstance?.loResources?.forEach(resource => {
-      if (resource.mandatory) {
-        count += 1;
-      }
-    });
-    return hasOptionalLoResources ? count : training.loResourceCompletionCount;
-  }, [hasOptionalLoResources, trainingInstance?.loResources, training.loResourceCompletionCount]);
 
   const gradebookPassingScore = training.gradebookPassingScore;
   const minimumAggregateScoreRounded =

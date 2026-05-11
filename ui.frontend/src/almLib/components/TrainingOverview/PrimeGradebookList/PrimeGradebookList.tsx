@@ -23,10 +23,11 @@ import {
   formatGradebookPercent,
   getGradeForResource,
   getGradebookBannerProgressMetrics,
-  getGradebookCompletionTargetN,
-  getGradebookInProgressPassingCriteriaLine,
   getGradebookPassingCriteriaPlan,
+  getGradebookPassingCriteriaText,
   getGradebookSummaryState,
+  getLoResourceCompletionTargetCount,
+  GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY,
   normalizeGradebookMetricsModules,
   sumWeightedGradebookContributions,
 } from '../../../utils/gradebookUtils';
@@ -85,23 +86,12 @@ const PrimeGradebookList: React.FC<{
     }
 
     const metricsModules = normalizeGradebookMetricsModules(training, loResources);
-    const minRaw = gradebookPassingScore ?? training.gradebookPassingScore;
-    const minScoreForCriteria =
-      typeof minRaw === 'number' && !Number.isNaN(minRaw) ? minRaw : null;
 
     if (summaryState === 'IN_PROGRESS') {
-      const n = getGradebookCompletionTargetN(metricsModules);
+      const count = getLoResourceCompletionTargetCount(metricsModules);
       const allCoreMandatory =
-        loResources.length > 0 && metricsModules.length > 0 && metricsModules.every(m => m.mandatory);
-      return getGradebookInProgressPassingCriteriaLine(
-        contentLocale,
-        {
-          count: n,
-          minScore: minScoreForCriteria,
-          allCoreMandatory,
-        },
-        (key, params, _loc) => GetTranslationsReplaced(key, params, true)
-      );
+        metricsModules.length > 0 && metricsModules.every(m => m.mandatory);
+      return getGradebookPassingCriteriaText(contentLocale, { count, allCoreMandatory });
     }
 
     const { segments } = getGradebookPassingCriteriaPlan(
@@ -119,7 +109,7 @@ const PrimeGradebookList: React.FC<{
       .map(seg => {
         if (seg.kind === 'completeAny') {
           return GetTranslationsReplaced(
-            'alm.overview.gradebook.passingCriteriaCompleteAny',
+            GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY,
             { count: seg.count },
             true
           );
@@ -131,14 +121,7 @@ const PrimeGradebookList: React.FC<{
         );
       })
       .join(joiner);
-  }, [
-    summaryState,
-    training,
-    loResources,
-    gradebookPassingScore,
-    getGrade,
-    contentLocale,
-  ]);
+  }, [summaryState, training, loResources, gradebookPassingScore, getGrade, contentLocale]);
 
   const aggregateFormatted = formatGradebookPercent(aggregatePercent);
 

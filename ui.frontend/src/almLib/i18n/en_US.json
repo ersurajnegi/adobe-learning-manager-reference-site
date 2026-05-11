@@ -233,7 +233,7 @@
   "alm.overview.gradebook.aggregateScore.learnMore": "Learn more",
   "alm.overview.gradebook.aggregateScore.infoAria": "How is aggregate score calculated?",
   "alm.overview.gradebook.footer.aggregateScore": "Aggregate score",
-  "alm.overview.gradebook.completed.aggregateScore": "agregate score",
+  "alm.overview.gradebook.completed.aggregateScore": "aggregate score",
   "alm.overview.gradebook.score": "Score: ${score}",
   "alm.overview.gradebook.scoreOutOf": "${score} / ${max}",
   "alm.overview.gradebook.scoreNotAvailable": "—",

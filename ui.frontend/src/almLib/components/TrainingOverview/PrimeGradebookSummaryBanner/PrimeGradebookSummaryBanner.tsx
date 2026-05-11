@@ -1,4 +1,3 @@
-
 /**
 Copyright 2021 Adobe. All rights reserved.
 This file is licensed to you under the Apache License, Version 2.0 (the "License");
@@ -10,10 +9,10 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
+import { ContextualHelp } from '@adobe/react-spectrum';
 import AlertCircle from '@spectrum-icons/workflow/AlertCircle';
 import CheckmarkCircle from '@spectrum-icons/workflow/CheckmarkCircle';
 import CloseCircle from '@spectrum-icons/workflow/CloseCircle';
-import Info from '@spectrum-icons/workflow/Info';
 import React from 'react';
 import { GradebookSummaryState } from '../../../utils/gradebookUtils';
 import { GetTranslation } from '../../../utils/translationService';
@@ -64,26 +63,27 @@ const getText = (variant: PrimeGradebookSummaryBannerVariant) => {
   return null;
 };
 
-const GradebookAggregateTooltip: React.FC = () => (
-  <span className={styles.aggregateTooltipWrap}>
-    <button
-      type="button"
-      className={styles.aggregateInfoBtn}
-      aria-label={GetTranslation('alm.overview.gradebook.aggregateScore.infoAria', true)}
-      data-automationid="gradebook-aggregate-info-btn"
-    >
-      <Info aria-hidden="true" />
-    </button>
-    <span className={styles.aggregateTooltipPanel} role="tooltip">
-      <span className={styles.aggregateTooltipPara}>
-        {GetTranslation('alm.overview.gradebook.aggregateScore.tooltipPara1', true)}
-      </span>
-      <span className={styles.aggregateTooltipPara}>
-        {GetTranslation('alm.overview.gradebook.aggregateScore.tooltipPara2', true)}
-      </span>
+const GradebookAggregateTooltip: React.FC = () => {
+  const infoAria = GetTranslation('alm.overview.gradebook.aggregateScore.infoAria', true);
+  const para1 = GetTranslation('alm.overview.gradebook.aggregateScore.tooltipPara1', true);
+  const para2 = GetTranslation('alm.overview.gradebook.aggregateScore.tooltipPara2', true);
+  return (
+    <span className={styles.aggregateTooltipWrap}>
+      <ContextualHelp
+        variant="info"
+        placement="bottom start"
+        aria-label={infoAria}
+        data-automationid="gradebook-aggregate-info-btn"
+        UNSAFE_className={styles.aggregateInfoBtn}
+      >
+        <div className={styles.aggregatePopoverSurface}>
+          <p className={styles.aggregateTooltipPara}>{para1}</p>
+          <p className={styles.aggregateTooltipPara}>{para2}</p>
+        </div>
+      </ContextualHelp>
     </span>
-  </span>
-);
+  );
+};
 
 const PrimeGradebookSummaryBanner: React.FC<PrimeGradebookSummaryBannerProps> = ({
   passingCriteriaText,

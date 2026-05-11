@@ -16,6 +16,7 @@ import {
   PrimeLearningObjectResource,
   PrimeLearningObjectResourceGrade,
 } from '../models/PrimeModels';
+import { GetTranslation, GetTranslationsReplaced } from './translationService';
 
 /** Learner gradebook summary banner / cross-client parity (behaviors 8, 11, 12). */
 export type GradebookSummaryState =
@@ -53,6 +54,29 @@ export const GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_X_OF_Y_WITH_SCORE =
 
 export const GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_X_OF_Y_NO_SCORE =
   'alm.overview.gradebook.inProgressCriteriaXOfYNoScore' as const;
+
+/** i18n key: “Complete any {count} modules” (completion rule only; no minimum score). */
+export const GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY =
+  'alm.overview.gradebook.passingCriteriaCompleteAny' as const;
+
+/**
+ * Completion-rule sentence for the gradebook passing-criteria banner. Does not include minimum
+ * aggregate score; callers may append that in the UI.
+ *
+ * @param _locale Reserved for callers that switch catalogs by locale; the active bundle is used today.
+ */
+export function getGradebookPassingCriteriaText(
+  _locale: string,
+  opts: { count?: number; allCoreMandatory?: boolean }
+): string {
+  if (opts.allCoreMandatory) {
+    return GetTranslation(GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES_NO_SCORE, true);
+  }
+  const raw = opts.count;
+  const countStr =
+    raw === undefined || raw === null || Number.isNaN(Number(raw)) ? '' : String(raw);
+  return GetTranslationsReplaced(GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY, { count: countStr }, true);
+}
 
 /**
  * Pure resolution of message key + interpolations for the in-progress passing-criteria line.
@@ -220,6 +244,16 @@ export function getGradebookCompletionTargetN(
   return modules.length;
 }
 
+/**
+ * How many effective LO resources the learner must complete for the gradebook completion target.
+ * Pass the normalized core list (see {@link normalizeGradebookMetricsModules}).
+ */
+export function getLoResourceCompletionTargetCount(
+  resources: PrimeLearningObjectResource[]
+): number {
+  return getGradebookCompletionTargetN(resources);
+}
+
 /** Module completed for progress / summary counts (behavior 10). */
 export function isResourceGradeCompleted(
   grade: PrimeLearningObjectResourceGrade | undefined
@@ -305,8 +339,8 @@ const minAggregateScoreParam = (
   typeof raw === 'number' && !Number.isNaN(raw) ? raw : null;
 
 /**
- * Passing-criteria segments for i18n (non–IN_PROGRESS states). `IN_PROGRESS` uses
- * {@link getGradebookInProgressPassingCriteriaLine} in the UI instead.
+ * Passing-criteria segments for i18n (non–IN_PROGRESS states). `IN_PROGRESS` shows completion-rule
+ * text only in the gradebook list banner (all modules vs complete any N).
  */
 export function getGradebookPassingCriteriaPlan(
   summaryState: GradebookSummaryState,

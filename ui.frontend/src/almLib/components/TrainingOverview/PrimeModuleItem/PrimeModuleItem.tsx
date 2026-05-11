@@ -372,8 +372,7 @@ const PrimeModuleItem: React.FC<{
 
   const moduleWeight = getModuleGradebookWeight(loResource);
 
-  const showModuleWeightage =
-    training.gradebookEnabled === true || moduleWeight !== null;
+  const showModuleWeightage = training.gradebookEnabled === true;
 
   const weightageBadgeClassName =
     moduleWeight !== null && moduleWeight > 0 ? styles.weightageBadgeWeighted : styles.weightageBadgeNeutral;
@@ -1367,13 +1366,14 @@ const PrimeModuleItem: React.FC<{
                     {GetTranslation('alm.overview.checklistFailInfo', true)}
                   </span>
                 )}
-                <span className={styles.moduleScoring}>
-                  {getSeparatorDot()}
-                    {multipleAttempt?.moduleScoring === 'HIGHEST' ?
-                      GetTranslation('alm.overview.moduleScoring.highest', true) :
-                      GetTranslation('alm.overview.moduleScoring.latest', true)
-                    }
-                </span>
+                {multipleAttempt?.moduleScoring && (
+                  <span className={styles.moduleScoring}>
+                    {getSeparatorDot()}
+                    {multipleAttempt.moduleScoring === 'HIGHEST'
+                      ? GetTranslation('alm.overview.moduleScoring.highest', true)
+                      : GetTranslation('alm.overview.moduleScoring.latest', true)}
+                  </span>
+                )}
               </div>
               <div className={styles.weightageAndDuration}>
                 {showModuleWeightage ? (

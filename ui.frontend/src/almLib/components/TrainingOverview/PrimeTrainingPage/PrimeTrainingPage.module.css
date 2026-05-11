@@ -276,7 +276,6 @@ img {
 
 .pageContainer {
   display: flex;
-  /* flex-wrap: wrap; TODO: remove this test purpose code*/
   max-width: var(--prime-container-max-width-desktop);
   width: var(--prime-container-width);
   margin: 0 auto;

@@ -15,7 +15,8 @@ governing permissions and limitations under the License.
   border: 1px solid var(--light-grey-4);
   border-radius: 14px;
   padding: 16px 20px;
-  background-color: #fff;
+  background-color: var(--prime-color-white);
+  overflow: hidden;
 
   &[data-variant="NOT_ENROLLED"],
   &[data-variant="PENDING"],
@@ -178,30 +179,41 @@ governing permissions and limitations under the License.
   height: 14px;
 }
 
-.aggregateTooltipPanel {
-  display: none;
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  width: 280px;
-  background: #fff;
-  border-radius: 8px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
-  border: 1px solid var(--light-grey-4);
+/*
+ * ContextualHelp renders a Spectrum Dialog in a portal; theme CSS is sometimes incomplete
+ * in embedded shells, leaving a transparent panel. This wrapper is always opaque.
+ */
+.aggregatePopoverSurface {
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(300px, 92vw);
+  min-width: 0;
+  margin: 0;
   padding: 12px 14px;
-  z-index: 100;
+  background-color: var(--prime-color-white);
+  color: var(--prime-color-body);
+  border: 1px solid var(--light-grey-4);
+  border-radius: 8px;
   font-size: var(--prime-font-size-12);
-  color: var(--prime-color-black);
   line-height: 1.5;
-}
-
-.aggregateTooltipWrap:hover .aggregateTooltipPanel,
-.aggregateTooltipWrap:focus-within .aggregateTooltipPanel {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
 }
 
 .aggregateTooltipPara {
   display: block;
+  margin: 0;
+}
+
+/* Dialog shell from @react-spectrum/contextualhelp — normalize when vars.css didn’t load */
+:global(.react-spectrum-ContextualHelp-dialog) {
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  min-width: 0 !important;
+  overflow: visible !important;
 }

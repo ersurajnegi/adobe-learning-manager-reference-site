@@ -116,6 +116,7 @@ jest.mock('@contextProviders/DeviceContextProvider', () => ({
 // ─── Hook / utility mocks ─────────────────────────────────────────────────────
 
 jest.mock('@hooks', () => ({
+  ...jest.requireActual('@hooks'),
   useProfile: () => ({ updateProfileSettings: jest.fn() }),
 }));
 

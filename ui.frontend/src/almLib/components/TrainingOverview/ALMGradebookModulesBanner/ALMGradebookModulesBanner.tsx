@@ -16,19 +16,12 @@ import { GetTranslation } from '../../../utils/translationService';
 import styles from './ALMGradebookModulesBanner.module.css';
 
 export type ALMGradebookModulesBannerProps = {
-  /** When false, nothing is rendered. */
-  visible: boolean;
   onViewGradebook: () => void;
 };
 
 const ALMGradebookModulesBanner: React.FC<ALMGradebookModulesBannerProps> = ({
-  visible,
   onViewGradebook,
 }) => {
-  if (!visible) {
-    return null;
-  }
-
   return (
     <div
       className={styles.banner}

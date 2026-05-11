@@ -332,11 +332,6 @@ export function getGradebookBannerProgressMetrics(
   return { completed, total: mandatoryOnly.length };
 }
 
-const minAggregateScoreParam = (
-  raw: number | null | undefined
-): number | null =>
-  typeof raw === 'number' && !Number.isNaN(raw) ? raw : null;
-
 /** Match enrollment grade row to a learning-object resource id. */
 export function getGradeForResource(
   grades: PrimeLearningObjectResourceGrade[] | undefined,

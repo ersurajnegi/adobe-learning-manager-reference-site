@@ -65,7 +65,6 @@ const PrimeGradebookList: React.FC<{
   const summaryState = useMemo(
     () =>
       getGradebookSummaryState({
-        isEnrolled,
         coursePassed: enrollment?.hasPassed === true,
         training,
         tableModules: loResources,

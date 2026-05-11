@@ -372,10 +372,11 @@ const PrimeCourseOverview: React.FC<{
       </TabList>
       <TabPanels UNSAFE_className={styles.tabPanels}>
         <Item key="Modules">
-          <ALMGradebookModulesBanner
-            visible={showGradebookTab}
-            onViewGradebook={() => setCourseOverviewTab('Gradebook')}
-          />
+          {showGradebookTab && (
+            <ALMGradebookModulesBanner
+              onViewGradebook={() => setCourseOverviewTab('Gradebook')}
+            />
+          )}
           {preWorkResources?.length > 0 && (
             <>
               <div className={styles.overviewcontainer} data-automationid="preWorkResources">

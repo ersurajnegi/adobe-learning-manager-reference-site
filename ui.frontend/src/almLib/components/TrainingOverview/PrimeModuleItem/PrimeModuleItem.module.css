@@ -72,7 +72,7 @@ governing permissions and limitations under the License.
 .resourceAndDurationContent {
   display: inline-flex;
   flex-wrap: wrap;
-  align-items: inherit;
+  align-items: center;
 }
 
 .ltiBanner {

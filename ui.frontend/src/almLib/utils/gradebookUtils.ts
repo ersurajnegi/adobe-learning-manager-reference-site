@@ -43,17 +43,8 @@ export type GradebookInProgressPassingCriteriaOpts = {
 /**
  * Catalog keys (ALM). Names mirror source identifiers GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_*.
  */
-export const GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES_WITH_SCORE =
-  'alm.overview.gradebook.inProgressCriteriaAllModulesWithScore' as const;
-
-export const GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES_NO_SCORE =
-  'alm.overview.gradebook.inProgressCriteriaAllModulesNoScore' as const;
-
-export const GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_X_OF_Y_WITH_SCORE =
-  'alm.overview.gradebook.inProgressCriteriaXOfYWithScore' as const;
-
-export const GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_X_OF_Y_NO_SCORE =
-  'alm.overview.gradebook.inProgressCriteriaXOfYNoScore' as const;
+export const GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES =
+  'alm.overview.gradebook.inProgressCriteriaAllModules' as const;
 
 /** i18n key: “Complete any {count} modules” (completion rule only; no minimum score). */
 export const GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY =
@@ -70,7 +61,7 @@ export function getGradebookPassingCriteriaText(
   opts: { count?: number; allCoreMandatory?: boolean }
 ): string {
   if (opts.allCoreMandatory) {
-    return GetTranslation(GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES_NO_SCORE, true);
+    return GetTranslation(GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES, true);
   }
   const raw = opts.count;
   const countStr =
@@ -78,75 +69,11 @@ export function getGradebookPassingCriteriaText(
   return GetTranslationsReplaced(GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY, { count: countStr }, true);
 }
 
-/**
- * Pure resolution of message key + interpolations for the in-progress passing-criteria line.
- * `locale` is reserved for callers that switch catalogs by locale; resolution does not use it.
- */
-export function getGradebookInProgressPassingCriteriaTranslation(
-  _locale: string,
-  opts: GradebookInProgressPassingCriteriaOpts
-): {
-  key:
-    | typeof GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES_WITH_SCORE
-    | typeof GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES_NO_SCORE
-    | typeof GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_X_OF_Y_WITH_SCORE
-    | typeof GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_X_OF_Y_NO_SCORE;
-  params: Record<string, string | number | boolean>;
-} | null {
-  const rawMin = opts.minScore;
-  const hasMinScore = rawMin != null;
-
-  if (opts.allCoreMandatory) {
-    if (hasMinScore) {
-      return {
-        key: GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES_WITH_SCORE,
-        params: { score: String(rawMin) },
-      };
-    }
-    return {
-      key: GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES_NO_SCORE,
-      params: {},
-    };
-  }
-
-  const count = opts.count;
-  if (count === undefined || count === null || Number.isNaN(Number(count))) {
-    return null;
-  }
-  const countStr = String(count);
-  if (hasMinScore) {
-    return {
-      key: GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_X_OF_Y_WITH_SCORE,
-      params: { count: countStr, score: String(rawMin) },
-    };
-  }
-  return {
-    key: GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_X_OF_Y_NO_SCORE,
-    params: { count: countStr },
-  };
-}
-
 export type GradebookInProgressPassingCriteriaTranslate = (
   messageKey: string,
   interpolations: Record<string, string | number | boolean>,
   locale: string
 ) => string;
-
-/**
- * Localized in-progress / prospective passing-criteria line. Supply `translate` from your i18n
- * layer (e.g. `(key, params) => GetTranslationsReplaced(key, params, true)`).
- */
-export function getGradebookInProgressPassingCriteriaLine(
-  locale: string,
-  opts: GradebookInProgressPassingCriteriaOpts,
-  translate: GradebookInProgressPassingCriteriaTranslate
-): string {
-  const resolved = getGradebookInProgressPassingCriteriaTranslation(locale, opts);
-  if (!resolved) {
-    return '';
-  }
-  return translate(resolved.key, resolved.params, locale);
-}
 
 /**
  * Public API (LLD ALM Gradebook): course module weight on learningObjectResource.attributes.weight

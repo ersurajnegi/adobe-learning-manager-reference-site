@@ -16,18 +16,13 @@ import {
   getGradeForResource,
   getGradebookBannerProgressMetrics,
   getGradebookCompletionTargetN,
-  getGradebookInProgressPassingCriteriaLine,
-  getGradebookInProgressPassingCriteriaTranslation,
   getGradebookPassingCriteriaText,
   getGradebookSummaryState,
   getGradebookVisibleModules,
   getLoResourceCompletionTargetCount,
   getModuleGradebookWeight,
-  GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES_NO_SCORE,
-  GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES_WITH_SCORE,
-  GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_X_OF_Y_NO_SCORE,
-  GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_X_OF_Y_WITH_SCORE,
   GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY,
+  GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES,
   getModuleScorePercent,
   getWeightedContributionPercent,
   hasAnyGradebookContribution,
@@ -221,7 +216,7 @@ describe('gradebookUtils', () => {
       const getT = jest.spyOn(translationService, 'GetTranslation').mockReturnValue('ALL_MODULES');
       const getTR = jest.spyOn(translationService, 'GetTranslationsReplaced');
       expect(getGradebookPassingCriteriaText('en_US', { allCoreMandatory: true })).toBe('ALL_MODULES');
-      expect(getT).toHaveBeenCalledWith(GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES_NO_SCORE, true);
+      expect(getT).toHaveBeenCalledWith(GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES, true);
       expect(getTR).not.toHaveBeenCalled();
     });
 
@@ -476,113 +471,6 @@ describe('gradebookUtils', () => {
         completed: 1,
         total: 2,
       });
-    });
-  });
-
-  describe('getGradebookInProgressPassingCriteriaTranslation', () => {
-    it('A_with_score when allCoreMandatory and minScore is defined (including 0)', () => {
-      expect(
-        getGradebookInProgressPassingCriteriaTranslation('en_US', {
-          allCoreMandatory: true,
-          minScore: 0,
-        })
-      ).toEqual({
-        key: GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES_WITH_SCORE,
-        params: { score: '0' },
-      });
-      expect(
-        getGradebookInProgressPassingCriteriaTranslation('en_US', {
-          allCoreMandatory: true,
-          minScore: 72,
-        })
-      ).toEqual({
-        key: GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES_WITH_SCORE,
-        params: { score: '72' },
-      });
-    });
-
-    it('A_no_score when allCoreMandatory and minScore is null or undefined', () => {
-      expect(
-        getGradebookInProgressPassingCriteriaTranslation('en_US', {
-          allCoreMandatory: true,
-          minScore: null,
-        })
-      ).toEqual({
-        key: GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES_NO_SCORE,
-        params: {},
-      });
-      expect(
-        getGradebookInProgressPassingCriteriaTranslation('en_US', { allCoreMandatory: true })
-      ).toEqual({
-        key: GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES_NO_SCORE,
-        params: {},
-      });
-    });
-
-    it('B_with_score when not all-core-mandatory and minScore is defined', () => {
-      expect(
-        getGradebookInProgressPassingCriteriaTranslation('en_US', {
-          allCoreMandatory: false,
-          count: 3,
-          minScore: 80,
-        })
-      ).toEqual({
-        key: GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_X_OF_Y_WITH_SCORE,
-        params: { count: '3', score: '80' },
-      });
-    });
-
-    it('B_no_score when not all-core-mandatory and no min score', () => {
-      expect(
-        getGradebookInProgressPassingCriteriaTranslation('en_US', {
-          allCoreMandatory: false,
-          count: 2,
-          minScore: null,
-        })
-      ).toEqual({
-        key: GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_X_OF_Y_NO_SCORE,
-        params: { count: '2' },
-      });
-    });
-
-    it('returns null when not all-core-mandatory and count is missing', () => {
-      expect(
-        getGradebookInProgressPassingCriteriaTranslation('en_US', {
-          allCoreMandatory: false,
-          minScore: null,
-        })
-      ).toBeNull();
-    });
-
-    it('returns null when not all-core-mandatory and count is NaN', () => {
-      expect(
-        getGradebookInProgressPassingCriteriaTranslation('en_US', {
-          allCoreMandatory: false,
-          count: NaN,
-          minScore: 80,
-        })
-      ).toBeNull();
-    });
-  });
-
-  describe('getGradebookInProgressPassingCriteriaLine', () => {
-    it('delegates to translate and returns empty when translation is null', () => {
-      const t = jest.fn((key: string, p: Record<string, string | number | boolean>) => `${key}:${JSON.stringify(p)}`);
-      expect(
-        getGradebookInProgressPassingCriteriaLine(
-          'en_US',
-          { allCoreMandatory: true, minScore: 5 },
-          t
-        )
-      ).toContain(GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES_WITH_SCORE);
-      expect(t).toHaveBeenCalledWith(
-        GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES_WITH_SCORE,
-        { score: '5' },
-        'en_US'
-      );
-      expect(
-        getGradebookInProgressPassingCriteriaLine('en_US', { allCoreMandatory: false }, t)
-      ).toBe('');
     });
   });
 

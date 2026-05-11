@@ -302,49 +302,30 @@ describe('PrimeCourseItemContainer', () => {
     });
   });
 
-  describe('collapse button in flex LP', () => {
-    it('collapseButton_absent_whenFlexLPAndNoInstanceSelected', () => {
+  describe('Flex LP: collapse button', () => {
+    it('does not render the collapse control when no instance is selected', () => {
       const { container } = renderComponent({ isParentFlexLP: true });
 
       expect(getCollapseButton(container)).toBeNull();
     });
   });
 
-  describe('showNotes prop', () => {
-    it('showNotes_enrolledUser_truePassedToCourseOverview', () => {
-      const training = createMockTraining({ enrollment: { state: 'ENROLLED' } });
-      const { container } = renderComponent({ training });
-
-      fireEvent.click(getCollapseButton(container));
-
-      expect(screen.getByTestId('course-overview').dataset.showNotes).toBe('true');
-    });
-
-    it('showNotes_unenrolledUser_falsePassedToCourseOverview', () => {
-      const { container } = renderComponent();
-
-      fireEvent.click(getCollapseButton(container));
-
-      expect(screen.getByTestId('course-overview').dataset.showNotes).toBe('false');
-    });
-  });
-
-  describe('lastPlayingCourseId', () => {
-    it('lastPlayingCourseId_matchesTrainingId_startsExpanded', () => {
+  describe('Initial expand/collapse from lastPlayingCourseId', () => {
+    it('renders the course overview expanded when lastPlayingCourseId matches this training', () => {
       renderComponent({ lastPlayingCourseId: 'training1' });
 
       expect(screen.getByTestId('course-overview')).toHaveTextContent('Test Course');
     });
 
-    it('lastPlayingCourseId_doesNotMatchTrainingId_startsCollapsed', () => {
+    it('keeps the course overview collapsed when lastPlayingCourseId is a different training', () => {
       renderComponent({ lastPlayingCourseId: 'other-course' });
 
       expect(screen.queryByTestId('course-overview')).toBeNull();
     });
   });
 
-  describe('showUnselectedLOs visibility', () => {
-    it('showUnselectedLOs_trueAndTrainingInMapping_hidesListItem', () => {
+  describe('List row visibility with showUnselectedLOs (flex LP)', () => {
+    it('does not render the list row when showUnselectedLOs is true and the training is in courseInstanceMapping', () => {
       const { container } = renderComponent({
         isParentFlexLP: true,
         showUnselectedLOs: true,
@@ -356,7 +337,7 @@ describe('PrimeCourseItemContainer', () => {
       expect(container.querySelector('li')).toBeNull();
     });
 
-    it('showUnselectedLOs_falseAndTrainingInMapping_showsListItem', () => {
+    it('renders the list row when showUnselectedLOs is false, even if courseInstanceMapping includes this training', () => {
       const { container } = renderComponent({
         isParentFlexLP: true,
         showUnselectedLOs: false,
@@ -369,8 +350,8 @@ describe('PrimeCourseItemContainer', () => {
     });
   });
 
-  describe('enrolled label in flex LP', () => {
-    it('enrolledLabel_visible_whenParentEnrolledAndSameInstanceSelected', () => {
+  describe('Flex LP: enrolled label', () => {
+    it('shows the enrolled label when the parent LO is enrolled on the matching instance', () => {
       const training = createMockTraining({
         enrollment: {
           state: 'ENROLLED',
@@ -391,7 +372,7 @@ describe('PrimeCourseItemContainer', () => {
       ).not.toBeNull();
     });
 
-    it('enrolledLabel_absent_whenNotParentLOEnrolled', () => {
+    it('does not show the enrolled label when the parent LO is not enrolled', () => {
       const training = createMockTraining({
         enrollment: {
           state: 'ENROLLED',

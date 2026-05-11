@@ -11,7 +11,7 @@ governing permissions and limitations under the License.
 */
 
 import React from 'react';
-import { render } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { PrimeGradebookModuleTable } from '@components/TrainingOverview/PrimeGradebookModuleTable';
 import {
   PrimeLearningObject,
@@ -48,7 +48,10 @@ jest.mock('@utils/translationService', () => ({
   GetTranslation: (key: string) => key,
   GetTranslationsReplaced: (key: string) => key,
   getPreferredLocalizedMetadata: (_data: any, _locale: string) => ({ name: 'Module Name' }),
-  formatMap: {},
+  formatMap: {
+    Classroom: 'alm.catalog.card.classroom',
+    Checklist: 'alm.catalog.card.checklistActivity',
+  },
 }));
 
 jest.mock('@utils/constants', () => ({
@@ -113,6 +116,11 @@ describe('PrimeGradebookModuleTable', () => {
       expect(container.querySelectorAll('[data-automationid^="gradebook-row-"]')).toHaveLength(3);
     });
 
+    it('renders no data rows when loResources is empty', () => {
+      const { container } = render(<PrimeGradebookModuleTable {...defaultProps} loResources={[]} />);
+      expect(container.querySelectorAll('[data-automationid^="gradebook-row-"]')).toHaveLength(0);
+    });
+
     it('renders the footer aggregate with the passed aggregateFormatted value', () => {
       const { container } = render(
         <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />
@@ -131,6 +139,40 @@ describe('PrimeGradebookModuleTable', () => {
       expect(headers).toContain('alm.overview.gradebook.column.weightage');
       expect(headers).toContain('alm.overview.gradebook.column.score');
       expect(headers).toContain('alm.overview.gradebook.column.contribution');
+    });
+
+    it('renders the footer aggregate label', () => {
+      const { container } = render(
+        <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />
+      );
+      expect(container.textContent).toContain('alm.overview.gradebook.footer.aggregateScore');
+    });
+  });
+
+  describe('module row — module type label', () => {
+    it('shows the format label when resourceType maps in formatMap', () => {
+      render(
+        <PrimeGradebookModuleTable
+          {...defaultProps}
+          loResources={[makeResource('r1', { resourceType: 'Classroom' })]}
+        />
+      );
+      expect(screen.getByText('alm.catalog.card.classroom')).toBeTruthy();
+    });
+
+    it('uses the checklist format key when resourceSubType is Checklist', () => {
+      render(
+        <PrimeGradebookModuleTable
+          {...defaultProps}
+          loResources={[
+            makeResource('r1', {
+              resourceType: 'Classroom',
+              resourceSubType: 'Checklist',
+            }),
+          ]}
+        />
+      );
+      expect(screen.getByText('alm.catalog.card.checklistActivity')).toBeTruthy();
     });
   });
 
@@ -211,6 +253,50 @@ describe('PrimeGradebookModuleTable', () => {
       const pill = container.querySelector('[data-automationid="gradebook-status-r1"]');
       expect(pill?.textContent).toBe('alm.overview.gradebook.notStarted');
     });
+
+    it('shows notStarted when enrolled, grade exists, but not started and not completed', () => {
+      mockCheckIsEnrolled.mockReturnValue(true);
+      mockGetGradeForResource.mockReturnValue(
+        makeGrade({ completed: false, dateStarted: '', hasPassed: false })
+      );
+      const { container } = render(
+        <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />
+      );
+      const pill = container.querySelector('[data-automationid="gradebook-status-r1"]');
+      expect(pill?.textContent).toBe('alm.overview.gradebook.notStarted');
+    });
+  });
+
+  describe('module row — multiple attempt scoring label', () => {
+    it('shows highest scoring label when moduleScoring is HIGHEST', () => {
+      render(
+        <PrimeGradebookModuleTable
+          {...defaultProps}
+          loResources={[
+            makeResource('r1', {
+              multipleAttempt: { moduleScoring: 'HIGHEST' } as any,
+            }),
+          ]}
+        />
+      );
+      const el = document.querySelector('[data-automationid="gradebook-scoring-r1"]');
+      expect(el?.textContent).toBe('alm.overview.moduleScoring.highest');
+    });
+
+    it('shows latest scoring label when moduleScoring is not HIGHEST', () => {
+      render(
+        <PrimeGradebookModuleTable
+          {...defaultProps}
+          loResources={[
+            makeResource('r1', {
+              multipleAttempt: { moduleScoring: 'LATEST' } as any,
+            }),
+          ]}
+        />
+      );
+      const el = document.querySelector('[data-automationid="gradebook-scoring-r1"]');
+      expect(el?.textContent).toBe('alm.overview.moduleScoring.latest');
+    });
   });
 
   describe('module row — weight and contribution', () => {
@@ -245,6 +331,65 @@ describe('PrimeGradebookModuleTable', () => {
       );
       const contrib = container.querySelector('[data-automationid="gradebook-contribution-r1"]');
       expect(contrib?.textContent).toBe('32%');
+    });
+
+    it('shows weight none when getModuleGradebookWeight returns null', () => {
+      mockGetModuleGradebookWeight.mockReturnValue(null);
+      const { container } = render(
+        <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />
+      );
+      const weight = container.querySelector('[data-automationid="gradebook-weight-r1"]');
+      expect(weight?.textContent).toBe('alm.overview.weightage.none');
+    });
+
+    it('shows weight none when getModuleGradebookWeight returns zero', () => {
+      mockGetModuleGradebookWeight.mockReturnValue(0);
+      const { container } = render(
+        <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />
+      );
+      const weight = container.querySelector('[data-automationid="gradebook-weight-r1"]');
+      expect(weight?.textContent).toBe('alm.overview.weightage.none');
+    });
+
+    it('shows weight percent line when getModuleGradebookWeight returns a positive value', () => {
+      mockGetModuleGradebookWeight.mockReturnValue(40);
+      const { container } = render(
+        <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />
+      );
+      const weight = container.querySelector('[data-automationid="gradebook-weight-r1"]');
+      expect(weight?.textContent).toBe('alm.overview.weightage.percentValue');
+    });
+  });
+
+  describe('module row — score column', () => {
+    it('shows score dash when getModuleScorePercent returns null', () => {
+      mockCheckIsEnrolled.mockReturnValue(true);
+      mockGetGradeForResource.mockReturnValue(makeGrade());
+      mockGetModuleScorePercent.mockReturnValue(null);
+      const { container } = render(
+        <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />
+      );
+      const score = container.querySelector('[data-automationid="gradebook-score-r1"]');
+      expect(score?.textContent).toBe('alm.overview.gradebook.scoreDash');
+    });
+
+    it('shows score percent line when getModuleScorePercent returns a number', () => {
+      mockCheckIsEnrolled.mockReturnValue(true);
+      mockGetGradeForResource.mockReturnValue(makeGrade());
+      mockGetModuleScorePercent.mockReturnValue(88.2);
+      const { container } = render(
+        <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />
+      );
+      const score = container.querySelector('[data-automationid="gradebook-score-r1"]');
+      expect(score?.textContent).toBe('alm.overview.gradebook.scorePercentLine');
+    });
+
+    it('shows score fraction line when grade has a positive maxScore', () => {
+      mockCheckIsEnrolled.mockReturnValue(true);
+      mockGetGradeForResource.mockReturnValue(makeGrade({ score: 7, maxScore: 10 }));
+      mockGetModuleScorePercent.mockReturnValue(70);
+      render(<PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />);
+      expect(screen.getByText('alm.overview.gradebook.scoreParenFraction')).toBeTruthy();
     });
   });
 });

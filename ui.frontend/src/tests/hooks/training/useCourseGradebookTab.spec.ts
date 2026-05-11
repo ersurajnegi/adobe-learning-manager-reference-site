@@ -13,7 +13,10 @@ governing permissions and limitations under the License.
 import React from 'react';
 import { act } from '@testing-library/react';
 import ReactDOM from 'react-dom';
-import { useCourseGradebookTab } from '@hooks/training/useCourseGradebookTab';
+import {
+  useCourseGradebookTab,
+  type UseCourseGradebookTabParams,
+} from '@hooks/training/useCourseGradebookTab';
 import {
   PrimeAccount,
   PrimeLearningObject,
@@ -45,6 +48,35 @@ function renderHook<T>(hookCallback: () => T) {
   return { result, unmount: () => ReactDOM.unmountComponentAtNode(container) };
 }
 
+/** Re-render the hook with updated params (for useMemo dependency coverage). */
+function renderHookWithMutableParams(initial: UseCourseGradebookTabParams) {
+  const result: { current: ReturnType<typeof useCourseGradebookTab> | null } = { current: null };
+  const propsRef = { current: initial };
+  const bumpRef = { current: () => {} };
+
+  function TestComponent() {
+    const [, setTick] = React.useState(0);
+    bumpRef.current = () => setTick((t) => t + 1);
+    result.current = useCourseGradebookTab(propsRef.current);
+    return null;
+  }
+
+  const container = document.createElement('div');
+  document.body.appendChild(container);
+  act(() => {
+    ReactDOM.render(React.createElement(TestComponent), container);
+  });
+
+  return {
+    result,
+    setParams: (next: UseCourseGradebookTabParams) => {
+      propsRef.current = next;
+      act(() => bumpRef.current());
+    },
+    unmount: () => ReactDOM.unmountComponentAtNode(container),
+  };
+}
+
 const makeTraining = (overrides: Partial<PrimeLearningObject> = {}): PrimeLearningObject =>
   ({ ...overrides } as PrimeLearningObject);
 
@@ -55,6 +87,11 @@ const makeAccount = (overrides: Partial<PrimeAccount> = {}): PrimeAccount =>
   ({ ...overrides } as PrimeAccount);
 
 describe('useCourseGradebookTab', () => {
+  beforeEach(() => {
+    mockGetGradebookVisibleModules.mockClear();
+    mockIsGradebookVisibleToLearner.mockClear();
+  });
+
   afterEach(() => {
     document.body.innerHTML = '';
   });
@@ -93,6 +130,52 @@ describe('useCourseGradebookTab', () => {
       );
       expect(mockGetGradebookVisibleModules).toHaveBeenCalledWith(training, resources);
     });
+
+    it('recomputes when training changes', () => {
+      const trainingA = makeTraining({ gradebookAllModules: false });
+      const trainingB = makeTraining({ gradebookAllModules: true });
+      const resources = [makeResource('r1')];
+      mockGetGradebookVisibleModules.mockReturnValue(resources);
+      mockIsGradebookVisibleToLearner.mockReturnValue(false);
+
+      const baseParams: UseCourseGradebookTabParams = {
+        moduleResources: resources,
+        training: trainingA,
+        account: null,
+        isEnrolled: true,
+      };
+      const { setParams, unmount } = renderHookWithMutableParams(baseParams);
+
+      expect(mockGetGradebookVisibleModules).toHaveBeenCalledTimes(1);
+      expect(mockGetGradebookVisibleModules).toHaveBeenCalledWith(trainingA, resources);
+
+      setParams({ ...baseParams, training: trainingB });
+      expect(mockGetGradebookVisibleModules).toHaveBeenCalledTimes(2);
+      expect(mockGetGradebookVisibleModules).toHaveBeenLastCalledWith(trainingB, resources);
+
+      unmount();
+    });
+
+    it('does not call getGradebookVisibleModules again when moduleResources becomes empty', () => {
+      const training = makeTraining();
+      const resources = [makeResource('r1')];
+      mockGetGradebookVisibleModules.mockReturnValue(resources);
+      mockIsGradebookVisibleToLearner.mockReturnValue(false);
+
+      const { result, setParams, unmount } = renderHookWithMutableParams({
+        moduleResources: resources,
+        training,
+        account: null,
+        isEnrolled: true,
+      });
+      expect(mockGetGradebookVisibleModules).toHaveBeenCalledTimes(1);
+
+      setParams({ moduleResources: [], training, account: null, isEnrolled: true });
+      expect(result.current?.gradebookOrderedResources).toEqual([]);
+      expect(mockGetGradebookVisibleModules).toHaveBeenCalledTimes(1);
+
+      unmount();
+    });
   });
 
   describe('showGradebookTab', () => {
@@ -118,6 +201,24 @@ describe('useCourseGradebookTab', () => {
         useCourseGradebookTab({ moduleResources: [], training: makeTraining(), account: makeAccount(), isEnrolled: false })
       );
       expect(result.current.showGradebookTab).toBe(false);
+    });
+
+    it('does not call isGradebookVisibleToLearner when learner is not enrolled (short-circuit)', () => {
+      mockIsGradebookVisibleToLearner.mockReturnValue(true);
+      renderHook(() =>
+        useCourseGradebookTab({ moduleResources: [], training: makeTraining(), account: makeAccount(), isEnrolled: false })
+      );
+      expect(mockIsGradebookVisibleToLearner).not.toHaveBeenCalled();
+    });
+
+    it('passes training and undefined account when account is omitted', () => {
+      const training = makeTraining({ gradebookEnabled: true });
+      mockIsGradebookVisibleToLearner.mockReturnValue(false);
+
+      renderHook(() =>
+        useCourseGradebookTab({ moduleResources: [], training, isEnrolled: true })
+      );
+      expect(mockIsGradebookVisibleToLearner).toHaveBeenCalledWith(training, undefined);
     });
 
     it('passes training and account to isGradebookVisibleToLearner', () => {

@@ -21,7 +21,7 @@ import {
 import { getEnrollment } from '@utils/hooks';
 import { checkIsEnrolled } from '@utils/overview';
 import {
-  GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES_NO_SCORE,
+  GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES,
   GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY,
 } from '@utils/gradebookUtils';
 
@@ -275,14 +275,17 @@ describe('PrimeGradebookList', () => {
         />
       );
       expect(getByTestId('mock-summary-banner').dataset.criteria).toBe(
-        GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES_NO_SCORE
+        GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES
       );
     });
 
     it('uses complete-any-N passing criteria key when not all-core-mandatory', () => {
       const { getByTestId } = render(
         <PrimeGradebookList
-          training={makeTraining()}
+          training={makeTraining({
+            hasOptionalLoResources: true,
+            loResourceCompletionCount: 0,
+          })}
           trainingInstance={instance}
           loResources={[makeResource('r1', { mandatory: false })]}
         />

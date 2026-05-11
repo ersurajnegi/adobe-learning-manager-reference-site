@@ -45,6 +45,7 @@ const PrimeGradebookList: React.FC<{
   const { training, trainingInstance, loResources, gradebookPassingScore } = props;
   /** Normalize so hooks never see null/undefined (early empty UI uses length only after memos run). */
   const moduleRows = loResources ?? [];
+  const allModulesMandatory = training.loResourceCompletionCount === moduleRows.length;
   const { user } = useUserContext() || {};
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
 
@@ -114,6 +115,7 @@ const PrimeGradebookList: React.FC<{
         gradebookPassingScore={gradebookPassingScore}
       />
       <PrimeGradebookModuleTable
+        allModulesMandatory={allModulesMandatory}
         training={training}
         trainingInstance={trainingInstance}
         loResources={moduleRows}

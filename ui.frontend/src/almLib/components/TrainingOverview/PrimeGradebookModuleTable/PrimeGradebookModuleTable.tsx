@@ -55,7 +55,8 @@ const GradebookModuleRow: React.FC<{
   trainingInstance: PrimeLearningObjectInstance;
   loResource: PrimeLearningObjectResource;
   contentLocale: string;
-}> = ({ training, trainingInstance, loResource, contentLocale }) => {
+  allModulesMandatory: boolean;
+}> = ({ training, trainingInstance, loResource, contentLocale, allModulesMandatory }) => {
   const meta = getPreferredLocalizedMetadata(
     loResource.localizedMetadata,
     contentLocale
@@ -126,6 +127,7 @@ const GradebookModuleRow: React.FC<{
   const typeSubtitle = getModuleFormatLabel(loResource);
   const moduleScoring = loResource.multipleAttempt?.moduleScoring;
 
+  const isMandatory = allModulesMandatory ? true : loResource.mandatory;
   return (
     <tr className={styles.row} data-automationid={`gradebook-row-${loResource.id}`}>
       <td className={styles.cellModule}>
@@ -139,7 +141,7 @@ const GradebookModuleRow: React.FC<{
               ·
             </span>
           ) : null}
-          {loResource.mandatory ? (
+          {isMandatory ? (
             <span className={styles.pillRequired} data-automationid={`gradebook-required-${loResource.id}`}>
               {GetTranslation('alm.overview.section.required', true)}
             </span>
@@ -201,6 +203,7 @@ export type PrimeGradebookModuleTableProps = {
   loResources: PrimeLearningObjectResource[];
   aggregateFormatted: string;
   contributionHeaderTooltip: string;
+  allModulesMandatory: boolean;
 };
 
 const PrimeGradebookModuleTable: React.FC<PrimeGradebookModuleTableProps> = ({
@@ -209,6 +212,7 @@ const PrimeGradebookModuleTable: React.FC<PrimeGradebookModuleTableProps> = ({
   loResources,
   aggregateFormatted,
   contributionHeaderTooltip,
+  allModulesMandatory,
 }) => {
   const { user } = useUserContext() || {};
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
@@ -251,6 +255,7 @@ const PrimeGradebookModuleTable: React.FC<PrimeGradebookModuleTableProps> = ({
               trainingInstance={trainingInstance}
               loResource={loResource}
               contentLocale={contentLocale}
+              allModulesMandatory={allModulesMandatory}
             />
           ))}
         </tbody>

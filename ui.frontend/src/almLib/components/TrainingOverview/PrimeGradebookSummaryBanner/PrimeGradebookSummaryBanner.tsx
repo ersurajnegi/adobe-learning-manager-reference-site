@@ -42,7 +42,7 @@ const getIcon = (variant: PrimeGradebookSummaryBannerVariant) => {
   if (variant === 'PASSED') {
     return <CheckmarkCircle />;
   }
-  if (variant === 'NOT_STARTED' || variant === 'PENDING' || variant === 'IN_PROGRESS') {
+  if (variant === 'PENDING' || variant === 'IN_PROGRESS') {
     return <AlertCircle />;
   }
   if (variant === 'FAILED') {
@@ -122,19 +122,17 @@ const PrimeGradebookSummaryBanner: React.FC<PrimeGradebookSummaryBannerProps> = 
         ) : (
           <div className={styles.passingCriteriaSpacer} aria-hidden="true" />
         )}
-        {variant !== 'NOT_STARTED' && (
-          <div
-            className={styles.completionPendingPill}
-            data-automationid="gradebook-completion-pending"
-            data-variant={variant}
-            role="status"
-          >
-            <span className={styles.completionPendingIconWrap} aria-hidden="true">
-              {getIcon(variant)}
-            </span>
-            <span>{getText(variant)}</span>
-          </div>
-        )}
+        <div
+          className={styles.completionPendingPill}
+          data-automationid="gradebook-completion-pending"
+          data-variant={variant}
+          role="status"
+        >
+          <span className={styles.completionPendingIconWrap} aria-hidden="true">
+            {getIcon(variant)}
+          </span>
+          <span>{getText(variant)}</span>
+        </div>
       </div>
       <div className={styles.summaryMetrics}>
         <div className={styles.metricBlock}>

@@ -20,7 +20,7 @@ import { GetTranslation, GetTranslationsReplaced } from './translationService';
 
 /** Learner gradebook summary banner / cross-client parity (behaviors 8, 11, 12). */
 export type GradebookSummaryState =
-  | 'NOT_ENROLLED'
+  | 'NOT_STARTED'
   | 'PENDING'
   | 'FAILED'
   | 'PASSED'
@@ -262,15 +262,18 @@ export function isResourceGradeCompleted(
  * a normalized copy internally.
  */
 export function getGradebookSummaryState(params: {
-  isEnrolled: boolean;
   coursePassed: boolean;
   training: PrimeLearningObject;
   tableModules: PrimeLearningObjectResource[];
   getGrade: (loResourceId: string) => PrimeLearningObjectResourceGrade | undefined;
 }): GradebookSummaryState {
-  const { isEnrolled, coursePassed, training, tableModules, getGrade } = params;
-  if (!isEnrolled) {
-    return 'NOT_ENROLLED';
+  const { coursePassed, training, tableModules, getGrade } = params;
+  const anyActivityDetected = tableModules.some(m => {
+    const grade = getGrade(m.id);
+    return !!grade?.dateStarted || grade?.completed === true;
+  });
+  if (!anyActivityDetected && !coursePassed) {
+    return 'NOT_STARTED';
   }
 
   const metricsModules = normalizeGradebookMetricsModules(training, tableModules);
@@ -334,40 +337,6 @@ const minAggregateScoreParam = (
 ): number | null =>
   typeof raw === 'number' && !Number.isNaN(raw) ? raw : null;
 
-/**
- * Passing-criteria segments for i18n (non–IN_PROGRESS states). `IN_PROGRESS` shows completion-rule
- * text only in the gradebook list banner (all modules vs complete any N).
- */
-export function getGradebookPassingCriteriaPlan(
-  summaryState: GradebookSummaryState,
-  training: PrimeLearningObject,
-  tableModules: PrimeLearningObjectResource[],
-  minScoreRaw: number | null | undefined,
-  _getGrade: (loResourceId: string) => PrimeLearningObjectResourceGrade | undefined
-): { segments: GradebookPassingCriteriaSegment[] } {
-  if (summaryState === 'NOT_ENROLLED') {
-    return { segments: [] };
-  }
-  if (summaryState === 'IN_PROGRESS') {
-    return { segments: [] };
-  }
-
-  const metricsModules = normalizeGradebookMetricsModules(training, tableModules);
-  const n = getGradebookCompletionTargetN(metricsModules);
-  const segments: GradebookPassingCriteriaSegment[] = [];
-
-  if (training.hasOptionalLoResources === true && n > 0) {
-    segments.push({ kind: 'completeAny', count: n });
-  }
-
-  const minScore = minAggregateScoreParam(minScoreRaw);
-  if (minScore !== null) {
-    segments.push({ kind: 'minAggregate', scoreRounded: Math.round(minScore) });
-  }
-
-  return { segments };
-}
-
 /** Match enrollment grade row to a learning-object resource id. */
 export function getGradeForResource(
   grades: PrimeLearningObjectResourceGrade[] | undefined,
@@ -416,6 +385,22 @@ export function sumWeightedGradebookContributions(
     }
   }
   return sum;
+}
+
+/**
+ * Returns true if at least one module has a computable weighted contribution (positive weight
+ * AND a valid score). Use this to distinguish "no data yet" (show –) from a genuine 0% aggregate.
+ */
+export function hasAnyGradebookContribution(
+  loResources: PrimeLearningObjectResource[],
+  getGradeForResourceId: (loResourceId: string) => PrimeLearningObjectResourceGrade | undefined
+): boolean {
+  return loResources.some(r => {
+    const g = getGradeForResourceId(r.id);
+    const pct = getModuleScorePercent(g);
+    const w = getModuleGradebookWeight(r);
+    return getWeightedContributionPercent(w, pct) !== null;
+  });
 }
 
 /** Format percentage for gradebook (up to one decimal, trailing zeros trimmed). */

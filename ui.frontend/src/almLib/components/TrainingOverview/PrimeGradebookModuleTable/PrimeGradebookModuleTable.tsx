@@ -124,6 +124,7 @@ const GradebookModuleRow: React.FC<{
 
   const title = meta?.name ?? '';
   const typeSubtitle = getModuleFormatLabel(loResource);
+  const moduleScoring = loResource.multipleAttempt?.moduleScoring;
 
   return (
     <tr className={styles.row} data-automationid={`gradebook-row-${loResource.id}`}>
@@ -147,6 +148,19 @@ const GradebookModuleRow: React.FC<{
               {GetTranslation('alm.overview.section.optional', true)}
             </span>
           )}
+          {moduleScoring ? (
+            <>
+              <span className={styles.moduleMetaSep} aria-hidden="true">·</span>
+              <span
+                className={styles.moduleScoringLabel}
+                data-automationid={`gradebook-scoring-${loResource.id}`}
+              >
+                {moduleScoring === 'HIGHEST'
+                  ? GetTranslation('alm.overview.moduleScoring.highest', true)
+                  : GetTranslation('alm.overview.moduleScoring.latest', true)}
+              </span>
+            </>
+          ) : null}
         </div>
       </td>
       <td className={styles.cellStatus}>

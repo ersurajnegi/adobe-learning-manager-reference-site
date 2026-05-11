@@ -30,7 +30,8 @@ import {
   EXTERNAL_STR,
 } from '../../../utils/constants';
 import { calculateSecondsToTime } from '../../../utils/dateTime';
-import { filterLoReourcesBasedOnResourceType, getDuration } from '../../../utils/hooks';
+import { filterLoReourcesBasedOnResourceType, getDuration, getEnrollment } from '../../../utils/hooks';
+import { checkIsEnrolled } from '../../../utils/overview';
 import { getPreferredLocalizedMetadata, GetTranslation } from '../../../utils/translationService';
 import { PrimeModuleList } from '../PrimeModuleList';
 import { PrimeNoteList } from '../PrimeNoteList';
@@ -180,13 +181,24 @@ const PrimeCourseOverview: React.FC<{
     return getIds();
   }, [moduleResources]);
 
+  const isEnrolled = checkIsEnrolled(getEnrollment(training, trainingInstance));
+
   const { gradebookOrderedResources, showGradebookTab } = useCourseGradebookTab({
     moduleResources,
     training,
     account: user?.account,
+    isEnrolled,
   });
 
-  const [courseOverviewTab, setCourseOverviewTab] = useState<Key>('Modules');
+  const [courseOverviewTab, setCourseOverviewTab] = useState<Key>(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('tab')?.toLowerCase() === 'gradebook') {
+        return 'Gradebook';
+      }
+    }
+    return 'Modules';
+  });
 
   useEffect(() => {
     if (!showGradebookTab && courseOverviewTab === 'Gradebook') {

@@ -51,11 +51,12 @@ jest.mock('@components/TrainingOverview/PrimeGradebookModuleTable', () => ({
 }));
 
 jest.mock('@components/TrainingOverview/PrimeGradebookSummaryBanner', () => ({
-  PrimeGradebookSummaryBanner: ({ passingCriteriaText, summaryState }: any) => (
+  PrimeGradebookSummaryBanner: ({ passingCriteriaText, summaryState, gradebookPassingScore }: any) => (
     <div
       data-testid="mock-summary-banner"
       data-criteria={passingCriteriaText}
       data-summary-state={summaryState}
+      data-passing-score={gradebookPassingScore ?? ''}
     />
   ),
 }));
@@ -140,7 +141,7 @@ describe('PrimeGradebookList', () => {
       expect(getByTestId('mock-module-table').dataset.count).toBe('2');
     });
 
-    it('includes passingCriteria score text when gradebookPassingScore is set', () => {
+    it('passes gradebookPassingScore to the banner when set', () => {
       (getEnrollment as jest.Mock).mockReturnValue({ hasPassed: false, loResourceGrades: [] });
       (checkIsEnrolled as jest.Mock).mockReturnValue(true);
       const { getByTestId } = render(
@@ -155,12 +156,11 @@ describe('PrimeGradebookList', () => {
           gradebookPassingScore={70}
         />
       );
-      expect(getByTestId('mock-summary-banner').dataset.criteria).toContain(
-        'alm.overview.gradebook.passingCriteriaMinimumAggregateShort'
-      );
+      // minimum aggregate score is passed as a prop to the banner (not embedded in passingCriteriaText)
+      expect(getByTestId('mock-summary-banner').dataset.passingScore).toBe('70');
     });
 
-    it('passing criteria text is empty when no score and no optional modules', () => {
+    it('passes null gradebookPassingScore to the banner when not set', () => {
       (getEnrollment as jest.Mock).mockReturnValue({ hasPassed: false, loResourceGrades: [] });
       (checkIsEnrolled as jest.Mock).mockReturnValue(true);
       const { getByTestId } = render(
@@ -171,7 +171,7 @@ describe('PrimeGradebookList', () => {
           gradebookPassingScore={null}
         />
       );
-      expect(getByTestId('mock-summary-banner').dataset.criteria).toBe('');
+      expect(getByTestId('mock-summary-banner').dataset.passingScore).toBe('');
     });
   });
 });

@@ -24,6 +24,7 @@ export interface UseCourseGradebookTabParams {
   moduleResources: PrimeLearningObjectResource[];
   training: PrimeLearningObject;
   account?: PrimeAccount | null;
+  isEnrolled: boolean;
 }
 
 export function useCourseGradebookTab(
@@ -32,7 +33,7 @@ export function useCourseGradebookTab(
   gradebookOrderedResources: PrimeLearningObjectResource[];
   showGradebookTab: boolean;
 } {
-  const { moduleResources, training, account } = params;
+  const { moduleResources, training, account, isEnrolled } = params;
 
   const gradebookOrderedResources = useMemo((): PrimeLearningObjectResource[] => {
     if (!moduleResources.length) {
@@ -42,8 +43,8 @@ export function useCourseGradebookTab(
   }, [moduleResources, training]);
 
   const showGradebookTab = useMemo(
-    () => isGradebookVisibleToLearner(training, account),
-    [training, account]
+    () => isEnrolled && isGradebookVisibleToLearner(training, account),
+    [isEnrolled, training, account]
   );
   return { gradebookOrderedResources, showGradebookTab };
 }

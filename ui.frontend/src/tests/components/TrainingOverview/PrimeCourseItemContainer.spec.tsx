@@ -77,8 +77,10 @@ jest.mock('@components/TrainingOverview/PrimeTrainingItemContainerHeader', () =>
 }));
 
 jest.mock('@components/TrainingOverview/PrimeCourseOverview', () => ({
-  PrimeCourseOverview: ({ training }: any) => (
-    <div data-testid="course-overview">{training.localizedMetadata[0].name}</div>
+  PrimeCourseOverview: ({ training, showNotes }: any) => (
+    <div data-testid="course-overview" data-show-notes={showNotes ? 'true' : 'false'}>
+      {training.localizedMetadata[0].name}
+    </div>
   ),
 }));
 
@@ -297,6 +299,117 @@ describe('PrimeCourseItemContainer', () => {
 
       expect(container.querySelector('hr')).toBeNull();
       expect(getCollapseButton(container)).not.toBeNull();
+    });
+  });
+
+  describe('collapse button in flex LP', () => {
+    it('collapseButton_absent_whenFlexLPAndNoInstanceSelected', () => {
+      const { container } = renderComponent({ isParentFlexLP: true });
+
+      expect(getCollapseButton(container)).toBeNull();
+    });
+  });
+
+  describe('showNotes prop', () => {
+    it('showNotes_enrolledUser_truePassedToCourseOverview', () => {
+      const training = createMockTraining({ enrollment: { state: 'ENROLLED' } });
+      const { container } = renderComponent({ training });
+
+      fireEvent.click(getCollapseButton(container));
+
+      expect(screen.getByTestId('course-overview').dataset.showNotes).toBe('true');
+    });
+
+    it('showNotes_unenrolledUser_falsePassedToCourseOverview', () => {
+      const { container } = renderComponent();
+
+      fireEvent.click(getCollapseButton(container));
+
+      expect(screen.getByTestId('course-overview').dataset.showNotes).toBe('false');
+    });
+  });
+
+  describe('lastPlayingCourseId', () => {
+    it('lastPlayingCourseId_matchesTrainingId_startsExpanded', () => {
+      renderComponent({ lastPlayingCourseId: 'training1' });
+
+      expect(screen.getByTestId('course-overview')).toHaveTextContent('Test Course');
+    });
+
+    it('lastPlayingCourseId_doesNotMatchTrainingId_startsCollapsed', () => {
+      renderComponent({ lastPlayingCourseId: 'other-course' });
+
+      expect(screen.queryByTestId('course-overview')).toBeNull();
+    });
+  });
+
+  describe('showUnselectedLOs visibility', () => {
+    it('showUnselectedLOs_trueAndTrainingInMapping_hidesListItem', () => {
+      const { container } = renderComponent({
+        isParentFlexLP: true,
+        showUnselectedLOs: true,
+        courseInstanceMapping: {
+          training1: { instanceId: 'instance1', instanceName: 'Instance 1' },
+        },
+      });
+
+      expect(container.querySelector('li')).toBeNull();
+    });
+
+    it('showUnselectedLOs_falseAndTrainingInMapping_showsListItem', () => {
+      const { container } = renderComponent({
+        isParentFlexLP: true,
+        showUnselectedLOs: false,
+        courseInstanceMapping: {
+          training1: { instanceId: 'instance1', instanceName: 'Instance 1' },
+        },
+      });
+
+      expect(container.querySelector('li')).not.toBeNull();
+    });
+  });
+
+  describe('enrolled label in flex LP', () => {
+    it('enrolledLabel_visible_whenParentEnrolledAndSameInstanceSelected', () => {
+      const training = createMockTraining({
+        enrollment: {
+          state: 'ENROLLED',
+          loInstance: {
+            id: 'instance1',
+            localizedMetadata: [{ locale: 'en-US', name: 'Instance 1' }],
+          },
+        },
+      });
+      const { container } = renderComponent({
+        training,
+        isParentFlexLP: true,
+        isParentLOEnrolled: true,
+      });
+
+      expect(
+        container.querySelector('[data-automationid="Test Course-enrolled-label"]')
+      ).not.toBeNull();
+    });
+
+    it('enrolledLabel_absent_whenNotParentLOEnrolled', () => {
+      const training = createMockTraining({
+        enrollment: {
+          state: 'ENROLLED',
+          loInstance: {
+            id: 'instance1',
+            localizedMetadata: [{ locale: 'en-US', name: 'Instance 1' }],
+          },
+        },
+      });
+      const { container } = renderComponent({
+        training,
+        isParentFlexLP: true,
+        isParentLOEnrolled: false,
+      });
+
+      expect(
+        container.querySelector('[data-automationid="Test Course-enrolled-label"]')
+      ).toBeNull();
     });
   });
 });

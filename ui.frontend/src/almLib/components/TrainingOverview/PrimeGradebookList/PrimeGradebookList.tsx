@@ -23,15 +23,14 @@ import {
   formatGradebookPercent,
   getGradeForResource,
   getGradebookBannerProgressMetrics,
-  getGradebookPassingCriteriaPlan,
   getGradebookPassingCriteriaText,
   getGradebookSummaryState,
   getLoResourceCompletionTargetCount,
-  GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY,
+  hasAnyGradebookContribution,
   normalizeGradebookMetricsModules,
   sumWeightedGradebookContributions,
 } from '../../../utils/gradebookUtils';
-import { GetTranslation, GetTranslationsReplaced } from '../../../utils/translationService';
+import { GetTranslation } from '../../../utils/translationService';
 import { PrimeGradebookModuleTable } from '../PrimeGradebookModuleTable';
 import { PrimeGradebookSummaryBanner } from '../PrimeGradebookSummaryBanner';
 import styles from './PrimeGradebookList.module.css';
@@ -88,7 +87,13 @@ const PrimeGradebookList: React.FC<{
       return getGradebookPassingCriteriaText(contentLocale, { count, allCoreMandatory });
   }, [training, loResources, contentLocale]);
 
-  const aggregateFormatted = formatGradebookPercent(aggregatePercent);
+  const aggregateFormatted = useMemo(
+    () =>
+      hasAnyGradebookContribution(loResources, getGrade)
+        ? formatGradebookPercent(aggregatePercent)
+        : GetTranslation('alm.overview.gradebook.scoreDash', true),
+    [loResources, getGrade, aggregatePercent]
+  );
 
   if (!loResources?.length) {
     return (

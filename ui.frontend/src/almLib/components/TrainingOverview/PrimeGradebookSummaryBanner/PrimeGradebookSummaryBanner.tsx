@@ -42,7 +42,7 @@ const getIcon = (variant: PrimeGradebookSummaryBannerVariant) => {
   if (variant === 'PASSED') {
     return <CheckmarkCircle />;
   }
-  if (variant === 'PENDING' || variant === 'IN_PROGRESS') {
+  if (variant === 'NOT_STARTED' || variant === 'PENDING' || variant === 'IN_PROGRESS') {
     return <AlertCircle />;
   }
   if (variant === 'FAILED') {
@@ -54,6 +54,9 @@ const getIcon = (variant: PrimeGradebookSummaryBannerVariant) => {
 const getText = (variant: PrimeGradebookSummaryBannerVariant) => {
   if (variant === 'PASSED') {
     return GetTranslation('alm.overview.gradebook.passed', true);
+  }
+  if (variant === 'NOT_STARTED') {
+    return GetTranslation('alm.overview.gradebook.notStarted', true);
   }
   if (variant === 'PENDING' || variant === 'IN_PROGRESS') {
     return GetTranslation('alm.overview.gradebook.completionPending', true);
@@ -119,7 +122,7 @@ const PrimeGradebookSummaryBanner: React.FC<PrimeGradebookSummaryBannerProps> = 
         ) : (
           <div className={styles.passingCriteriaSpacer} aria-hidden="true" />
         )}
-        {variant !== 'NOT_ENROLLED' && (
+        {variant !== 'NOT_STARTED' && (
           <div
             className={styles.completionPendingPill}
             data-automationid="gradebook-completion-pending"

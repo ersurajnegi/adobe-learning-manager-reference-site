@@ -18,7 +18,7 @@ governing permissions and limitations under the License.
   background-color: var(--prime-color-white);
   overflow: hidden;
 
-  &[data-variant="NOT_ENROLLED"],
+  &[data-variant="NOT_STARTED"],
   &[data-variant="PENDING"],
   &[data-variant="IN_PROGRESS"] {
     background-color: var(--light-grey-4);
@@ -83,6 +83,7 @@ governing permissions and limitations under the License.
     background-color: var(--dark-grey-8);
   }
 
+  &[data-variant="NOT_STARTED"],
   &[data-variant="PENDING"],
   &[data-variant="IN_PROGRESS"] {
     background-color: var(--dark-grey-8);

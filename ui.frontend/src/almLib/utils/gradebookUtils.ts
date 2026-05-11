@@ -184,10 +184,6 @@ export function isResourceGradeCompleted(
   return grade?.completed === true;
 }
 
-/**
- * Summary state (behavior 11). `tableModules` must match the rendered gradebook rows; metrics use
- * a normalized copy internally.
- */
 export function getGradebookSummaryState(params: {
   coursePassed: boolean;
   training: PrimeLearningObject;
@@ -236,7 +232,6 @@ export function getGradebookSummaryState(params: {
   return 'PASSED';
 }
 
-/** X/Y (or dash) for the banner “required modules” metric. */
 export function getGradebookBannerProgressMetrics(
   training: PrimeLearningObject,
   tableModules: PrimeLearningObjectResource[],

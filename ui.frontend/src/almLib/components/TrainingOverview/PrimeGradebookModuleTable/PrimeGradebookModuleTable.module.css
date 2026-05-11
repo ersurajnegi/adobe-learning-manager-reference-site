@@ -41,6 +41,7 @@ governing permissions and limitations under the License.
 .thModule {
   width: 30%;
   min-width: 200px;
+  border-top-left-radius: 10px;
 }
 
 .thStatus {
@@ -57,8 +58,7 @@ governing permissions and limitations under the License.
 .thContribution {
   padding-right: 16px;
   position: relative;
-  border-top-right-radius: 14px;
-  border-top-left-radius: 14px;
+  border-top-right-radius: 10px;
 }
 
 .row {
@@ -136,7 +136,7 @@ governing permissions and limitations under the License.
 .scoreStack {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
+  align-items: center;
   gap: 2px;
 }
 
@@ -171,12 +171,13 @@ governing permissions and limitations under the License.
   color: var(--prime-color-black);
   background-color: var(--light-grey-4);
   padding: 12px;
+  border-bottom-left-radius: 10px;
 }
 
 .footerAggregate {
   font-weight: var(--prime-font-weight-700);
   border-left: 1px solid var(--dark-grey-6);
-  border-bottom-right-radius: 14px;
+  border-bottom-right-radius: 10px;
 }
 
 .pillRequired {
@@ -195,32 +196,32 @@ governing permissions and limitations under the License.
 .statusPill {
   display: inline-block;
   padding: 4px 12px;
-  border-radius: 999px;
+  border-radius: 4px;
   font-size: var(--prime-font-size-12);
   line-height: 1.2;
   white-space: nowrap;
 }
 
 .statusPillSuccess {
-  background-color: #fff;
+  background-color: color-mix(in srgb, var(--prime-success-color) 12%, var(--prime-color-white));
   border: 1px solid var(--prime-success-color);
   color: var(--prime-success-color);
 }
 
 .statusPillDanger {
-  background-color: rgba(211, 21, 16, 0.08);
+  background-color: color-mix(in srgb, var(--prime-error-color) 10%, var(--prime-color-white));
   border: 1px solid var(--prime-error-color);
   color: var(--prime-error-color);
 }
 
 .statusPillInProgress {
-  background-color: #fff;
+  background-color: color-mix(in srgb, var(--prime-color-link) 12%, var(--prime-color-white));
   border: 1px solid var(--prime-color-link);
   color: var(--prime-color-link);
 }
 
 .statusPillNeutral {
-  background-color: var(--light-grey-4);
+  background-color: color-mix(in srgb, var(--dark-grey-5) 10%, var(--light-grey-4));
   border: 1px solid var(--dark-grey-6);
   color: var(--dark-grey-5);
 }

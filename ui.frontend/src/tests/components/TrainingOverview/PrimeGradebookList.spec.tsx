@@ -18,6 +18,12 @@ import {
   PrimeLearningObjectInstance,
   PrimeLearningObjectResource,
 } from '@models/PrimeModels';
+import { getEnrollment } from '@utils/hooks';
+import { checkIsEnrolled } from '@utils/overview';
+
+jest.mock('@contextProviders/userContextProvider', () => ({
+  useUserContext: () => ({ user: { contentLocale: 'en_US' } }),
+}));
 
 jest.mock('@utils/hooks', () => ({
   getEnrollment: jest.fn(() => null),
@@ -28,8 +34,8 @@ jest.mock('@utils/overview', () => ({
 }));
 
 jest.mock('@utils/gradebookUtils', () => ({
+  ...jest.requireActual('@utils/gradebookUtils'),
   formatGradebookPercent: () => '0%',
-  getGradeForResource: () => undefined,
   sumWeightedGradebookContributions: () => 0,
 }));
 
@@ -45,8 +51,12 @@ jest.mock('@components/TrainingOverview/PrimeGradebookModuleTable', () => ({
 }));
 
 jest.mock('@components/TrainingOverview/PrimeGradebookSummaryBanner', () => ({
-  PrimeGradebookSummaryBanner: ({ passingCriteriaText }: any) => (
-    <div data-testid="mock-summary-banner" data-criteria={passingCriteriaText} />
+  PrimeGradebookSummaryBanner: ({ passingCriteriaText, summaryState }: any) => (
+    <div
+      data-testid="mock-summary-banner"
+      data-criteria={passingCriteriaText}
+      data-summary-state={summaryState}
+    />
   ),
 }));
 
@@ -65,6 +75,11 @@ const makeResource = (id: string): PrimeLearningObjectResource =>
 
 describe('PrimeGradebookList', () => {
   const instance = makeInstance();
+
+  beforeEach(() => {
+    (getEnrollment as jest.Mock).mockReturnValue(null);
+    (checkIsEnrolled as jest.Mock).mockReturnValue(false);
+  });
 
   describe('empty state', () => {
     it('renders the no-modules message when loResources is empty', () => {
@@ -126,9 +141,15 @@ describe('PrimeGradebookList', () => {
     });
 
     it('includes passingCriteria score text when gradebookPassingScore is set', () => {
+      (getEnrollment as jest.Mock).mockReturnValue({ hasPassed: false, loResourceGrades: [] });
+      (checkIsEnrolled as jest.Mock).mockReturnValue(true);
       const { getByTestId } = render(
         <PrimeGradebookList
-          training={makeTraining()}
+          training={makeTraining({
+            hasOptionalLoResources: true,
+            loResourceCompletionCount: 1,
+            gradebookPassingScore: 70,
+          })}
           trainingInstance={instance}
           loResources={[makeResource('r1')]}
           gradebookPassingScore={70}
@@ -140,6 +161,8 @@ describe('PrimeGradebookList', () => {
     });
 
     it('passing criteria text is empty when no score and no optional modules', () => {
+      (getEnrollment as jest.Mock).mockReturnValue({ hasPassed: false, loResourceGrades: [] });
+      (checkIsEnrolled as jest.Mock).mockReturnValue(true);
       const { getByTestId } = render(
         <PrimeGradebookList
           training={makeTraining({ hasOptionalLoResources: false, loResourceCompletionCount: 0 })}

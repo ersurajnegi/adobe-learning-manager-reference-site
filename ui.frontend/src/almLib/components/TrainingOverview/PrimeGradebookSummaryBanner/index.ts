@@ -15,4 +15,5 @@ export type {
   PrimeGradebookSummaryBannerProps,
   PrimeGradebookSummaryBannerVariant,
 } from './PrimeGradebookSummaryBanner';
+export type { GradebookSummaryState } from '../../../utils/gradebookUtils';
 export { getPrimeGradebookSummaryBannerVariant } from './PrimeGradebookSummaryBanner';

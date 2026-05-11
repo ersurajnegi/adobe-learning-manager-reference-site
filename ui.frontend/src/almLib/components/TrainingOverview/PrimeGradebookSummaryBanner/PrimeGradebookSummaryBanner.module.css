@@ -17,17 +17,18 @@ governing permissions and limitations under the License.
   padding: 16px 20px;
   background-color: #fff;
 
-  &[data-variant="NOT_STARTED"],
-  &[data-variant="PENDING"] {
+  &[data-variant="NOT_ENROLLED"],
+  &[data-variant="PENDING"],
+  &[data-variant="IN_PROGRESS"] {
     background-color: var(--light-grey-4);
   }
 
   &[data-variant="PASSED"] {
-    background-color: #0080001A;
+    background-color: rgb(84 178 110 / 10%);
   }
 
   &[data-variant="FAILED"] {
-    background-color: #D315101A;
+    background-color: rgb(215 55 63 / 10%);
   }
 }
 
@@ -57,6 +58,11 @@ governing permissions and limitations under the License.
   font-weight: var(--prime-font-weight-600);
 }
 
+.passingCriteriaSpacer {
+  flex: 1;
+  min-width: 0;
+}
+
 .completionPendingPill {
   display: inline-flex;
   align-items: center;
@@ -72,17 +78,21 @@ governing permissions and limitations under the License.
   color: #fff;
   margin-right: -28px;
   
-  &[data-variant="NOT_STARTED"],
-  &[data-variant="PENDING"] {
+  &[data-variant="NOT_ENROLLED"] {
+    background-color: var(--dark-grey-8);
+  }
+
+  &[data-variant="PENDING"],
+  &[data-variant="IN_PROGRESS"] {
     background-color: var(--dark-grey-8);
   }
 
   &[data-variant="PASSED"] {
-    background-color: var(--prime-success-color);
+    background-color: #54b26e;
   }
 
   &[data-variant="FAILED"] {
-    background-color: var(--prime-error-color);
+    background-color: #d7373f;
   }
 }
 
@@ -128,6 +138,7 @@ governing permissions and limitations under the License.
 }
 
 .metricValueWithInfo {
+  display: flex;
   align-items: center;
   gap: 6px;
   font-size: 22px;
@@ -140,4 +151,57 @@ governing permissions and limitations under the License.
   margin-top: 6px;
   font-size: var(--prime-font-size-12);
   color: var(--prime-color-neutral-1);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.aggregateTooltipWrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.aggregateInfoBtn {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  color: var(--prime-color-neutral-1);
+  line-height: 0;
+}
+
+.aggregateInfoBtn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.aggregateTooltipPanel {
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  width: 280px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  border: 1px solid var(--light-grey-4);
+  padding: 12px 14px;
+  z-index: 100;
+  font-size: var(--prime-font-size-12);
+  color: var(--prime-color-black);
+  line-height: 1.5;
+}
+
+.aggregateTooltipWrap:hover .aggregateTooltipPanel,
+.aggregateTooltipWrap:focus-within .aggregateTooltipPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.aggregateTooltipPara {
+  display: block;
 }

@@ -17,6 +17,113 @@ import {
   PrimeLearningObjectResourceGrade,
 } from '../models/PrimeModels';
 
+/** Learner gradebook summary banner / cross-client parity (behaviors 8, 11, 12). */
+export type GradebookSummaryState =
+  | 'NOT_ENROLLED'
+  | 'PENDING'
+  | 'FAILED'
+  | 'PASSED'
+  | 'IN_PROGRESS';
+
+export type GradebookPassingCriteriaSegment =
+  | { kind: 'completeAny'; count: number }
+  | { kind: 'minAggregate'; scoreRounded: number };
+
+/** Options for the prospective / in-progress passing-criteria banner line. */
+export type GradebookInProgressPassingCriteriaOpts = {
+  /** Target module count for “complete any N” when not all-core-mandatory. */
+  count?: number;
+  /** Minimum aggregate score (percent); `null`/`undefined` means no minimum line. */
+  minScore?: number | null;
+  /** True when the gradebook core list is non-empty and every row is mandatory. */
+  allCoreMandatory?: boolean;
+};
+
+/**
+ * Catalog keys (ALM). Names mirror source identifiers GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_*.
+ */
+export const GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES_WITH_SCORE =
+  'alm.overview.gradebook.inProgressCriteriaAllModulesWithScore' as const;
+
+export const GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES_NO_SCORE =
+  'alm.overview.gradebook.inProgressCriteriaAllModulesNoScore' as const;
+
+export const GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_X_OF_Y_WITH_SCORE =
+  'alm.overview.gradebook.inProgressCriteriaXOfYWithScore' as const;
+
+export const GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_X_OF_Y_NO_SCORE =
+  'alm.overview.gradebook.inProgressCriteriaXOfYNoScore' as const;
+
+/**
+ * Pure resolution of message key + interpolations for the in-progress passing-criteria line.
+ * `locale` is reserved for callers that switch catalogs by locale; resolution does not use it.
+ */
+export function getGradebookInProgressPassingCriteriaTranslation(
+  _locale: string,
+  opts: GradebookInProgressPassingCriteriaOpts
+): {
+  key:
+    | typeof GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES_WITH_SCORE
+    | typeof GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES_NO_SCORE
+    | typeof GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_X_OF_Y_WITH_SCORE
+    | typeof GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_X_OF_Y_NO_SCORE;
+  params: Record<string, string | number | boolean>;
+} | null {
+  const rawMin = opts.minScore;
+  const hasMinScore = rawMin != null;
+
+  if (opts.allCoreMandatory) {
+    if (hasMinScore) {
+      return {
+        key: GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES_WITH_SCORE,
+        params: { score: String(rawMin) },
+      };
+    }
+    return {
+      key: GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES_NO_SCORE,
+      params: {},
+    };
+  }
+
+  const count = opts.count;
+  if (count === undefined || count === null || Number.isNaN(Number(count))) {
+    return null;
+  }
+  const countStr = String(count);
+  if (hasMinScore) {
+    return {
+      key: GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_X_OF_Y_WITH_SCORE,
+      params: { count: countStr, score: String(rawMin) },
+    };
+  }
+  return {
+    key: GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_X_OF_Y_NO_SCORE,
+    params: { count: countStr },
+  };
+}
+
+export type GradebookInProgressPassingCriteriaTranslate = (
+  messageKey: string,
+  interpolations: Record<string, string | number | boolean>,
+  locale: string
+) => string;
+
+/**
+ * Localized in-progress / prospective passing-criteria line. Supply `translate` from your i18n
+ * layer (e.g. `(key, params) => GetTranslationsReplaced(key, params, true)`).
+ */
+export function getGradebookInProgressPassingCriteriaLine(
+  locale: string,
+  opts: GradebookInProgressPassingCriteriaOpts,
+  translate: GradebookInProgressPassingCriteriaTranslate
+): string {
+  const resolved = getGradebookInProgressPassingCriteriaTranslation(locale, opts);
+  if (!resolved) {
+    return '';
+  }
+  return translate(resolved.key, resolved.params, locale);
+}
+
 /**
  * Public API (LLD ALM Gradebook): course module weight on learningObjectResource.attributes.weight
  */
@@ -42,31 +149,11 @@ export function isGradebookVisibleToLearner(
   return training.gradebookEnabled === true;
 }
 
-export function shouldShowWeightedScoringBanner(
-  training: PrimeLearningObject,
-  loResources: PrimeLearningObjectResource[]
-): boolean {
-  if (training.gradebookEnabled !== true) {
-    return false;
-  }
-  return loResources.some(r => {
-    const w = getModuleGradebookWeight(r);
-    return w !== null && w > 0;
-  });
-}
 
 /**
- * Learner Gradebook module rows: which `loResources` to show when the API returns the full
- * module list. Uses `PrimeLearningObject` completion and gradebook flags (same sources as
- * `PrimeGradebookList` passing criteria). If the backend already returns a pre-filtered list,
- * this is idempotent for “show all modules” branches; avoid duplicating different server rules.
- *
- * Summary (when {@link PrimeLearningObject.gradebookAllModules} is not true):
- * - All modules required (`!hasOptionalLoResources`): show all.
- * - “Complete any N” / x-of-y (`hasOptionalLoResources` and `loResourceCompletionCount > 0`): show all.
- * - Selected required modules otherwise: if `gradebookPassingScore > 0`, show mandatory modules and
- *   any module with positive weight; if not, show mandatory modules only.
- * When `gradebookAllModules === true`, always show all modules.
+ * Learner gradebook table rows (behavior 9). When {@link PrimeLearningObject.gradebookAllModules}
+ * is not strictly `false`, every core module in `loResources` is shown. When it is `false`, filter
+ * by mandatory and (if passing score &gt; 0) positive numeric weight.
  */
 export function getGradebookVisibleModules(
   training: PrimeLearningObject,
@@ -76,37 +163,179 @@ export function getGradebookVisibleModules(
     return [];
   }
 
-  if (training.gradebookAllModules === true) {
+  if (training.gradebookAllModules !== false) {
     return loResources;
   }
 
-  const passingScore = training.gradebookPassingScore;
-  const hasPositivePassingAggregate =
-    typeof passingScore === 'number' && !Number.isNaN(passingScore) && passingScore > 0;
+  const passingScoreRaw = training.gradebookPassingScore;
+  const passingScore =
+    typeof passingScoreRaw === 'number' && !Number.isNaN(passingScoreRaw) ? passingScoreRaw : 0;
 
-  const hasOptionalCourseModules = training.hasOptionalLoResources === true;
-  const isCompleteAnyNModules =
-    hasOptionalCourseModules &&
-    typeof training.loResourceCompletionCount === 'number' &&
-    training.loResourceCompletionCount > 0;
-
-  if (!hasOptionalCourseModules || isCompleteAnyNModules) {
-    return loResources;
-  }
-
-  if (hasPositivePassingAggregate) {
-    const positiveWeightIds = new Set(
-      loResources
-        .filter(r => {
-          const w = getModuleGradebookWeight(r);
-          return w !== null && w > 0;
-        })
-        .map(r => r.id)
-    );
-    return loResources.filter(r => r.mandatory || positiveWeightIds.has(r.id));
+  if (passingScore > 0) {
+    return loResources.filter(r => {
+      if (!r.mandatory) {
+        return false;
+      }
+      const w = getModuleGradebookWeight(r);
+      return w !== null && w > 0;
+    });
   }
 
   return loResources.filter(r => r.mandatory);
+}
+
+/**
+ * When `loResourceCompletionCount` equals the gradebook table module count, treat every row as
+ * mandatory for metrics (behavior: normalization on a copy).
+ */
+export function normalizeGradebookMetricsModules(
+  training: PrimeLearningObject,
+  tableModules: PrimeLearningObjectResource[]
+): PrimeLearningObjectResource[] {
+  const len = tableModules.length;
+  const completionCount = training.loResourceCompletionCount;
+  const normalizeMandatory =
+    len > 0 &&
+    typeof completionCount === 'number' &&
+    !Number.isNaN(completionCount) &&
+    completionCount === len;
+
+  if (!normalizeMandatory) {
+    return tableModules.map(r => ({ ...r }));
+  }
+  return tableModules.map(r => ({ ...r, mandatory: true }));
+}
+
+/** Completion target **N** (behavior 8) for the given module list. */
+export function getGradebookCompletionTargetN(
+  modules: PrimeLearningObjectResource[]
+): number {
+  if (!modules.length) {
+    return 0;
+  }
+  const mandatoryCount = modules.filter(m => m.mandatory).length;
+  if (mandatoryCount > 0) {
+    return mandatoryCount;
+  }
+  return modules.length;
+}
+
+/** Module completed for progress / summary counts (behavior 10). */
+export function isResourceGradeCompleted(
+  grade: PrimeLearningObjectResourceGrade | undefined
+): boolean {
+  return grade?.completed === true;
+}
+
+/**
+ * Summary state (behavior 11). `tableModules` must match the rendered gradebook rows; metrics use
+ * a normalized copy internally.
+ */
+export function getGradebookSummaryState(params: {
+  isEnrolled: boolean;
+  coursePassed: boolean;
+  training: PrimeLearningObject;
+  tableModules: PrimeLearningObjectResource[];
+  getGrade: (loResourceId: string) => PrimeLearningObjectResourceGrade | undefined;
+}): GradebookSummaryState {
+  const { isEnrolled, coursePassed, training, tableModules, getGrade } = params;
+  if (!isEnrolled) {
+    return 'NOT_ENROLLED';
+  }
+
+  const metricsModules = normalizeGradebookMetricsModules(training, tableModules);
+  const n = getGradebookCompletionTargetN(metricsModules);
+  const usesCompletionCountRule = training.hasOptionalLoResources === true && n > 0;
+  const mandatoryInCore = metricsModules.filter(m => m.mandatory).length;
+  const completedForCompletionRule =
+    mandatoryInCore > 0
+      ? metricsModules.filter(m => m.mandatory && isResourceGradeCompleted(getGrade(m.id))).length
+      : metricsModules.filter(m => isResourceGradeCompleted(getGrade(m.id))).length;
+
+  if (usesCompletionCountRule) {
+    if (completedForCompletionRule < n) {
+      return 'PENDING';
+    }
+    if (!coursePassed) {
+      return 'FAILED';
+    }
+    return 'PASSED';
+  }
+
+  const allMandatoryCompleted =
+    mandatoryInCore === 0
+      ? true
+      : metricsModules.filter(m => m.mandatory).every(m => isResourceGradeCompleted(getGrade(m.id)));
+
+  if (!allMandatoryCompleted) {
+    return 'IN_PROGRESS';
+  }
+  if (!coursePassed) {
+    return 'FAILED';
+  }
+  return 'PASSED';
+}
+
+/** X/Y (or dash) for the banner “required modules” metric. */
+export function getGradebookBannerProgressMetrics(
+  training: PrimeLearningObject,
+  tableModules: PrimeLearningObjectResource[],
+  getGrade: (loResourceId: string) => PrimeLearningObjectResourceGrade | undefined
+): { completed: number; total: number } {
+  const metricsModules = normalizeGradebookMetricsModules(training, tableModules);
+  const n = getGradebookCompletionTargetN(metricsModules);
+  const usesCompletionCountRule = training.hasOptionalLoResources === true && n > 0;
+  const mandatoryInCore = metricsModules.filter(m => m.mandatory).length;
+  const completedForCompletionRule =
+    mandatoryInCore > 0
+      ? metricsModules.filter(m => m.mandatory && isResourceGradeCompleted(getGrade(m.id))).length
+      : metricsModules.filter(m => isResourceGradeCompleted(getGrade(m.id))).length;
+
+  if (usesCompletionCountRule) {
+    return { completed: completedForCompletionRule, total: n };
+  }
+  const mandatoryOnly = metricsModules.filter(m => m.mandatory);
+  const completed = mandatoryOnly.filter(m => isResourceGradeCompleted(getGrade(m.id))).length;
+  return { completed, total: mandatoryOnly.length };
+}
+
+const minAggregateScoreParam = (
+  raw: number | null | undefined
+): number | null =>
+  typeof raw === 'number' && !Number.isNaN(raw) ? raw : null;
+
+/**
+ * Passing-criteria segments for i18n (non–IN_PROGRESS states). `IN_PROGRESS` uses
+ * {@link getGradebookInProgressPassingCriteriaLine} in the UI instead.
+ */
+export function getGradebookPassingCriteriaPlan(
+  summaryState: GradebookSummaryState,
+  training: PrimeLearningObject,
+  tableModules: PrimeLearningObjectResource[],
+  minScoreRaw: number | null | undefined,
+  _getGrade: (loResourceId: string) => PrimeLearningObjectResourceGrade | undefined
+): { segments: GradebookPassingCriteriaSegment[] } {
+  if (summaryState === 'NOT_ENROLLED') {
+    return { segments: [] };
+  }
+  if (summaryState === 'IN_PROGRESS') {
+    return { segments: [] };
+  }
+
+  const metricsModules = normalizeGradebookMetricsModules(training, tableModules);
+  const n = getGradebookCompletionTargetN(metricsModules);
+  const segments: GradebookPassingCriteriaSegment[] = [];
+
+  if (training.hasOptionalLoResources === true && n > 0) {
+    segments.push({ kind: 'completeAny', count: n });
+  }
+
+  const minScore = minAggregateScoreParam(minScoreRaw);
+  if (minScore !== null) {
+    segments.push({ kind: 'minAggregate', scoreRounded: Math.round(minScore) });
+  }
+
+  return { segments };
 }
 
 /** Match enrollment grade row to a learning-object resource id. */

@@ -10,14 +10,14 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import Alert from '@spectrum-icons/workflow/Alert';
-import React from 'react';
-import { GetTranslation } from '../../../utils/translationService';
-import { ALMTooltip } from '../../Common/ALMTooltip';
-import styles from './PrimeGradebookSummaryBanner.module.css';
+import AlertCircle from '@spectrum-icons/workflow/AlertCircle';
 import CheckmarkCircle from '@spectrum-icons/workflow/CheckmarkCircle';
 import CloseCircle from '@spectrum-icons/workflow/CloseCircle';
-import AlertCircle from '@spectrum-icons/workflow/Alert';
+import Info from '@spectrum-icons/workflow/Info';
+import React from 'react';
+import { GradebookSummaryState } from '../../../utils/gradebookUtils';
+import { GetTranslation } from '../../../utils/translationService';
+import styles from './PrimeGradebookSummaryBanner.module.css';
 
 export type PrimeGradebookMandatoryProgress = {
   completed: number;
@@ -26,40 +26,24 @@ export type PrimeGradebookMandatoryProgress = {
 
 export type PrimeGradebookSummaryBannerProps = {
   passingCriteriaText: string;
-  showCompletionPending: boolean;
+  summaryState: GradebookSummaryState;
   mandatoryProgress: PrimeGradebookMandatoryProgress;
   aggregateFormatted: string;
 };
 
+/** Banner `data-variant` / pill styling — aligned with {@link GradebookSummaryState}. */
+export type PrimeGradebookSummaryBannerVariant = GradebookSummaryState;
 
-export type PrimeGradebookSummaryBannerVariant = 'NOT_STARTED' | 'PENDING' | 'FAILED' | 'PASSED';
-
-// TODO: update this logic
 export const getPrimeGradebookSummaryBannerVariant = (
-  passingCriteriaText: string,
-  showCompletionPending: boolean
-): PrimeGradebookSummaryBannerVariant => {
-  if (passingCriteriaText && showCompletionPending) {
-    return 'PENDING';
-  }
-  if (passingCriteriaText) {
-    return 'PASSED';
-  }
-  if (showCompletionPending) {
-    return 'PENDING';
-  }
-  return 'PASSED';
-};
+  summaryState: GradebookSummaryState
+): PrimeGradebookSummaryBannerVariant => summaryState;
 
 const getIcon = (variant: PrimeGradebookSummaryBannerVariant) => {
   if (variant === 'PASSED') {
     return <CheckmarkCircle />;
   }
-  if (variant === 'PENDING') {
+  if (variant === 'PENDING' || variant === 'IN_PROGRESS') {
     return <AlertCircle />;
-  }
-  if (variant === 'NOT_STARTED') {
-    return null;
   }
   if (variant === 'FAILED') {
     return <CloseCircle />;
@@ -71,11 +55,8 @@ const getText = (variant: PrimeGradebookSummaryBannerVariant) => {
   if (variant === 'PASSED') {
     return GetTranslation('alm.overview.gradebook.passed', true);
   }
-  if (variant === 'PENDING') {
+  if (variant === 'PENDING' || variant === 'IN_PROGRESS') {
     return GetTranslation('alm.overview.gradebook.completionPending', true);
-  }
-  if (variant === 'NOT_STARTED') {
-    return GetTranslation('alm.overview.gradebook.notStarted', true);
   }
   if (variant === 'FAILED') {
     return GetTranslation('alm.overview.gradebook.failed', true);
@@ -83,13 +64,34 @@ const getText = (variant: PrimeGradebookSummaryBannerVariant) => {
   return null;
 };
 
+const GradebookAggregateTooltip: React.FC = () => (
+  <span className={styles.aggregateTooltipWrap}>
+    <button
+      type="button"
+      className={styles.aggregateInfoBtn}
+      aria-label={GetTranslation('alm.overview.gradebook.aggregateScore.infoAria', true)}
+      data-automationid="gradebook-aggregate-info-btn"
+    >
+      <Info aria-hidden="true" />
+    </button>
+    <span className={styles.aggregateTooltipPanel} role="tooltip">
+      <span className={styles.aggregateTooltipPara}>
+        {GetTranslation('alm.overview.gradebook.aggregateScore.tooltipPara1', true)}
+      </span>
+      <span className={styles.aggregateTooltipPara}>
+        {GetTranslation('alm.overview.gradebook.aggregateScore.tooltipPara2', true)}
+      </span>
+    </span>
+  </span>
+);
+
 const PrimeGradebookSummaryBanner: React.FC<PrimeGradebookSummaryBannerProps> = ({
   passingCriteriaText,
-  showCompletionPending,
+  summaryState,
   mandatoryProgress,
   aggregateFormatted,
 }) => {
-  const variant = getPrimeGradebookSummaryBannerVariant(passingCriteriaText, showCompletionPending);
+  const variant = getPrimeGradebookSummaryBannerVariant(summaryState);
 
   return (
     <div
@@ -98,22 +100,29 @@ const PrimeGradebookSummaryBanner: React.FC<PrimeGradebookSummaryBannerProps> = 
       data-automationid="prime-gradebook-summary-banner"
     >
       <div className={styles.summaryTop}>
-        <div className={styles.passingCriteria} role="status">
-          <span className={styles.passingCriteriaLabel}>
-            {GetTranslation('alm.overview.gradebook.passingCriteriaLabel', true)}
-          </span>{' '}
-          {passingCriteriaText}
-        </div>
-        <div className={styles.completionPendingPill} 
-          data-automationid="gradebook-completion-pending"
-          data-variant={variant}
-          role="status"
-        >
-          <span className={styles.completionPendingIconWrap} aria-hidden="true">
-            {getIcon(variant)}
-          </span>
-          <span>{getText(variant)}</span>
-        </div>
+        {passingCriteriaText ? (
+          <div className={styles.passingCriteria} role="status">
+            <span className={styles.passingCriteriaLabel}>
+              {GetTranslation('alm.overview.gradebook.passingCriteriaLabel', true)}
+            </span>{' '}
+            {passingCriteriaText}
+          </div>
+        ) : (
+          <div className={styles.passingCriteriaSpacer} aria-hidden="true" />
+        )}
+        {variant !== 'NOT_ENROLLED' && (
+          <div
+            className={styles.completionPendingPill}
+            data-automationid="gradebook-completion-pending"
+            data-variant={variant}
+            role="status"
+          >
+            <span className={styles.completionPendingIconWrap} aria-hidden="true">
+              {getIcon(variant)}
+            </span>
+            <span>{getText(variant)}</span>
+          </div>
+        )}
       </div>
       <div className={styles.summaryMetrics}>
         <div className={styles.metricBlock}>
@@ -133,7 +142,7 @@ const PrimeGradebookSummaryBanner: React.FC<PrimeGradebookSummaryBannerProps> = 
           </div>
           <div className={styles.metricSub}>
             {GetTranslation('alm.overview.gradebook.footer.aggregateScore', true)}
-            <ALMTooltip message={GetTranslation('alm.overview.gradebook.aggregateScore.tooltip', true)} />
+            <GradebookAggregateTooltip />
           </div>
         </div>
       </div>

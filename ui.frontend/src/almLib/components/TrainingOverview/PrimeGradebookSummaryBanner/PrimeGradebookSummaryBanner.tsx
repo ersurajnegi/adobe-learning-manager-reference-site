@@ -15,7 +15,7 @@ import CheckmarkCircle from '@spectrum-icons/workflow/CheckmarkCircle';
 import CloseCircle from '@spectrum-icons/workflow/CloseCircle';
 import React from 'react';
 import { GradebookSummaryState } from '../../../utils/gradebookUtils';
-import { GetTranslation } from '../../../utils/translationService';
+import { GetTranslation, GetTranslationsReplaced } from '../../../utils/translationService';
 import styles from './PrimeGradebookSummaryBanner.module.css';
 
 export type PrimeGradebookMandatoryProgress = {
@@ -28,6 +28,7 @@ export type PrimeGradebookSummaryBannerProps = {
   summaryState: GradebookSummaryState;
   mandatoryProgress: PrimeGradebookMandatoryProgress;
   aggregateFormatted: string;
+  gradebookPassingScore?: number | null;
 };
 
 /** Banner `data-variant` / pill styling — aligned with {@link GradebookSummaryState}. */
@@ -90,6 +91,7 @@ const PrimeGradebookSummaryBanner: React.FC<PrimeGradebookSummaryBannerProps> = 
   summaryState,
   mandatoryProgress,
   aggregateFormatted,
+  gradebookPassingScore,
 }) => {
   const variant = getPrimeGradebookSummaryBannerVariant(summaryState);
 
@@ -106,6 +108,13 @@ const PrimeGradebookSummaryBanner: React.FC<PrimeGradebookSummaryBannerProps> = 
               {GetTranslation('alm.overview.gradebook.passingCriteriaLabel', true)}
             </span>{' '}
             {passingCriteriaText}
+            {gradebookPassingScore != null
+              ? `${GetTranslation('alm.overview.gradebook.passingCriteriaJoiner', true)}${GetTranslationsReplaced(
+                  'alm.overview.gradebook.passingCriteriaMinimumAggregateShort',
+                  { score: Math.round(gradebookPassingScore) },
+                  true
+                )}`
+              : ''}
           </div>
         ) : (
           <div className={styles.passingCriteriaSpacer} aria-hidden="true" />

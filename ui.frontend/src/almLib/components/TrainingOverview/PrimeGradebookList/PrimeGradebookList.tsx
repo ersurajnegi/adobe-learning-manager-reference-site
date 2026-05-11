@@ -81,47 +81,12 @@ const PrimeGradebookList: React.FC<{
   );
 
   const passingCriteriaText = useMemo(() => {
-    if (summaryState === 'NOT_ENROLLED') {
-      return '';
-    }
-
-    const metricsModules = normalizeGradebookMetricsModules(training, loResources);
-
-    if (summaryState === 'IN_PROGRESS') {
+      const metricsModules = normalizeGradebookMetricsModules(training, loResources);
       const count = getLoResourceCompletionTargetCount(metricsModules);
       const allCoreMandatory =
         metricsModules.length > 0 && metricsModules.every(m => m.mandatory);
       return getGradebookPassingCriteriaText(contentLocale, { count, allCoreMandatory });
-    }
-
-    const { segments } = getGradebookPassingCriteriaPlan(
-      summaryState,
-      training,
-      loResources,
-      gradebookPassingScore ?? training.gradebookPassingScore,
-      getGrade
-    );
-    if (!segments.length) {
-      return '';
-    }
-    const joiner = GetTranslation('alm.overview.gradebook.passingCriteriaJoiner', true);
-    return segments
-      .map(seg => {
-        if (seg.kind === 'completeAny') {
-          return GetTranslationsReplaced(
-            GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY,
-            { count: seg.count },
-            true
-          );
-        }
-        return GetTranslationsReplaced(
-          'alm.overview.gradebook.passingCriteriaMinimumAggregateShort',
-          { score: seg.scoreRounded },
-          true
-        );
-      })
-      .join(joiner);
-  }, [summaryState, training, loResources, gradebookPassingScore, getGrade, contentLocale]);
+  }, [training, loResources, contentLocale]);
 
   const aggregateFormatted = formatGradebookPercent(aggregatePercent);
 
@@ -140,6 +105,7 @@ const PrimeGradebookList: React.FC<{
         summaryState={summaryState}
         mandatoryProgress={mandatoryProgress}
         aggregateFormatted={aggregateFormatted}
+        gradebookPassingScore={gradebookPassingScore}
       />
       <PrimeGradebookModuleTable
         training={training}

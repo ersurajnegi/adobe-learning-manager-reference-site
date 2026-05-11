@@ -218,11 +218,7 @@ export function normalizeGradebookMetricsModules(
 ): PrimeLearningObjectResource[] {
   const len = tableModules.length;
   const completionCount = training.loResourceCompletionCount;
-  const normalizeMandatory =
-    len > 0 &&
-    typeof completionCount === 'number' &&
-    !Number.isNaN(completionCount) &&
-    completionCount === len;
+  const normalizeMandatory = completionCount === len;
 
   if (!normalizeMandatory) {
     return tableModules.map(r => ({ ...r }));

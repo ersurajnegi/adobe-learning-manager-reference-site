@@ -43,10 +43,6 @@ const PrimeGradebookModuleTable: React.FC<PrimeGradebookModuleTableProps> = ({
   const { user } = useUserContext() || {};
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
 
-  const contributionHeaderTooltip = GetTranslation(
-    'alm.overview.gradebook.contribution.tooltip',
-    true
-  );
   return (
     <div className={styles.tableScroll}>
       <table
@@ -86,7 +82,10 @@ const PrimeGradebookModuleTable: React.FC<PrimeGradebookModuleTableProps> = ({
                     >
                       {ALM_TOOLTIP()}
                     </ActionButton>
-                    <Tooltip>{contributionHeaderTooltip}</Tooltip>
+                    <Tooltip>{GetTranslation(
+    'alm.overview.gradebook.contribution.tooltip',
+    true
+  )}</Tooltip>
                   </TooltipTrigger>
                 </span>
               </span>

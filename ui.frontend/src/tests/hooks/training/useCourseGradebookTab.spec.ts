@@ -14,8 +14,8 @@ import React from 'react';
 import { act } from '@testing-library/react';
 import ReactDOM from 'react-dom';
 import {
-  useCourseGradebookTab,
-  type UseCourseGradebookTabParams,
+  useCourseGradebook,
+  type UseCourseGradebookParams,
 } from '@hooks/training/useCourseGradebookTab';
 import {
   PrimeAccount,
@@ -49,15 +49,15 @@ function renderHook<T>(hookCallback: () => T) {
 }
 
 /** Re-render the hook with updated params (for useMemo dependency coverage). */
-function renderHookWithMutableParams(initial: UseCourseGradebookTabParams) {
-  const result: { current: ReturnType<typeof useCourseGradebookTab> | null } = { current: null };
+function renderHookWithMutableParams(initial: UseCourseGradebookParams) {
+  const result: { current: ReturnType<typeof useCourseGradebook> | null } = { current: null };
   const propsRef = { current: initial };
   const bumpRef = { current: () => {} };
 
   function TestComponent() {
     const [, setTick] = React.useState(0);
     bumpRef.current = () => setTick((t) => t + 1);
-    result.current = useCourseGradebookTab(propsRef.current);
+    result.current = useCourseGradebook(propsRef.current);
     return null;
   }
 
@@ -69,7 +69,7 @@ function renderHookWithMutableParams(initial: UseCourseGradebookTabParams) {
 
   return {
     result,
-    setParams: (next: UseCourseGradebookTabParams) => {
+    setParams: (next: UseCourseGradebookParams) => {
       propsRef.current = next;
       act(() => bumpRef.current());
     },
@@ -86,7 +86,7 @@ const makeResource = (id: string): PrimeLearningObjectResource =>
 const makeAccount = (overrides: Partial<PrimeAccount> = {}): PrimeAccount =>
   ({ ...overrides } as PrimeAccount);
 
-describe('useCourseGradebookTab', () => {
+describe('useCourseGradebook', () => {
   beforeEach(() => {
     mockGetGradebookVisibleModules.mockClear();
     mockIsGradebookVisibleToLearner.mockClear();
@@ -100,7 +100,7 @@ describe('useCourseGradebookTab', () => {
     it('returns empty array without calling getGradebookVisibleModules when moduleResources is empty', () => {
       mockIsGradebookVisibleToLearner.mockReturnValue(false);
       const { result } = renderHook(() =>
-        useCourseGradebookTab({ moduleResources: [], training: makeTraining(), account: null, isEnrolled: true })
+        useCourseGradebook({ moduleResources: [], training: makeTraining(), account: null, isEnrolled: true })
       );
       expect(result.current.gradebookOrderedResources).toEqual([]);
       expect(mockGetGradebookVisibleModules).not.toHaveBeenCalled();
@@ -113,7 +113,7 @@ describe('useCourseGradebookTab', () => {
       mockIsGradebookVisibleToLearner.mockReturnValue(true);
 
       const { result } = renderHook(() =>
-        useCourseGradebookTab({ moduleResources: resources, training: makeTraining(), account: null, isEnrolled: true })
+        useCourseGradebook({ moduleResources: resources, training: makeTraining(), account: null, isEnrolled: true })
       );
       expect(result.current.gradebookOrderedResources).toBe(filtered);
       expect(mockGetGradebookVisibleModules).toHaveBeenCalledTimes(1);
@@ -126,7 +126,7 @@ describe('useCourseGradebookTab', () => {
       mockIsGradebookVisibleToLearner.mockReturnValue(false);
 
       renderHook(() =>
-        useCourseGradebookTab({ moduleResources: resources, training, account: null, isEnrolled: true })
+        useCourseGradebook({ moduleResources: resources, training, account: null, isEnrolled: true })
       );
       expect(mockGetGradebookVisibleModules).toHaveBeenCalledWith(training, resources);
     });
@@ -138,7 +138,7 @@ describe('useCourseGradebookTab', () => {
       mockGetGradebookVisibleModules.mockReturnValue(resources);
       mockIsGradebookVisibleToLearner.mockReturnValue(false);
 
-      const baseParams: UseCourseGradebookTabParams = {
+      const baseParams: UseCourseGradebookParams = {
         moduleResources: resources,
         training: trainingA,
         account: null,
@@ -178,35 +178,35 @@ describe('useCourseGradebookTab', () => {
     });
   });
 
-  describe('showGradebookTab', () => {
+  describe('showGradebook', () => {
     it('is true when isGradebookVisibleToLearner returns true and learner is enrolled', () => {
       mockIsGradebookVisibleToLearner.mockReturnValue(true);
       const { result } = renderHook(() =>
-        useCourseGradebookTab({ moduleResources: [], training: makeTraining(), account: makeAccount(), isEnrolled: true })
+        useCourseGradebook({ moduleResources: [], training: makeTraining(), account: makeAccount(), isEnrolled: true })
       );
-      expect(result.current.showGradebookTab).toBe(true);
+      expect(result.current.showGradebook).toBe(true);
     });
 
     it('is false when isGradebookVisibleToLearner returns false', () => {
       mockIsGradebookVisibleToLearner.mockReturnValue(false);
       const { result } = renderHook(() =>
-        useCourseGradebookTab({ moduleResources: [], training: makeTraining(), account: null, isEnrolled: true })
+        useCourseGradebook({ moduleResources: [], training: makeTraining(), account: null, isEnrolled: true })
       );
-      expect(result.current.showGradebookTab).toBe(false);
+      expect(result.current.showGradebook).toBe(false);
     });
 
     it('is false when learner is not enrolled even if isGradebookVisibleToLearner returns true', () => {
       mockIsGradebookVisibleToLearner.mockReturnValue(true);
       const { result } = renderHook(() =>
-        useCourseGradebookTab({ moduleResources: [], training: makeTraining(), account: makeAccount(), isEnrolled: false })
+        useCourseGradebook({ moduleResources: [], training: makeTraining(), account: makeAccount(), isEnrolled: false })
       );
-      expect(result.current.showGradebookTab).toBe(false);
+      expect(result.current.showGradebook).toBe(false);
     });
 
     it('does not call isGradebookVisibleToLearner when learner is not enrolled (short-circuit)', () => {
       mockIsGradebookVisibleToLearner.mockReturnValue(true);
       renderHook(() =>
-        useCourseGradebookTab({ moduleResources: [], training: makeTraining(), account: makeAccount(), isEnrolled: false })
+        useCourseGradebook({ moduleResources: [], training: makeTraining(), account: makeAccount(), isEnrolled: false })
       );
       expect(mockIsGradebookVisibleToLearner).not.toHaveBeenCalled();
     });
@@ -216,7 +216,7 @@ describe('useCourseGradebookTab', () => {
       mockIsGradebookVisibleToLearner.mockReturnValue(false);
 
       renderHook(() =>
-        useCourseGradebookTab({ moduleResources: [], training, isEnrolled: true })
+        useCourseGradebook({ moduleResources: [], training, isEnrolled: true })
       );
       expect(mockIsGradebookVisibleToLearner).toHaveBeenCalledWith(training, undefined);
     });
@@ -227,7 +227,7 @@ describe('useCourseGradebookTab', () => {
       mockIsGradebookVisibleToLearner.mockReturnValue(true);
 
       renderHook(() =>
-        useCourseGradebookTab({ moduleResources: [], training, account, isEnrolled: true })
+        useCourseGradebook({ moduleResources: [], training, account, isEnrolled: true })
       );
       expect(mockIsGradebookVisibleToLearner).toHaveBeenCalledWith(training, account);
     });

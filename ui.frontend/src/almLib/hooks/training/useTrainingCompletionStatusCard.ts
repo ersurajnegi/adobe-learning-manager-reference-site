@@ -59,7 +59,9 @@ export const useTrainingCompletionStatusCard = (
 
   const gradebookPassingScore = training.gradebookPassingScore;
   const minimumAggregateScoreRounded =
-    typeof gradebookPassingScore === 'number' && !Number.isNaN(gradebookPassingScore) ? Math.round(gradebookPassingScore) : null;
+    typeof gradebookPassingScore === 'number' && !Number.isNaN(gradebookPassingScore)
+      ? Math.round(gradebookPassingScore)
+      : null;
 
   return {
     minimumAggregateScoreRounded,

@@ -13,13 +13,13 @@ import { Link } from '@adobe/react-spectrum';
 import Info from '@spectrum-icons/workflow/Info';
 import React from 'react';
 import { GetTranslation } from '../../../utils/translationService';
-import styles from './ALMGradebookModulesBanner.module.css';
+import styles from './PrimeTrainingGradebookBanner.module.css';
 
-export type ALMGradebookModulesBannerProps = {
+export type PrimeTrainingGradebookBannerProps = {
   onViewGradebook: () => void;
 };
 
-const ALMGradebookModulesBanner: React.FC<ALMGradebookModulesBannerProps> = ({
+const PrimeTrainingGradebookBanner: React.FC<PrimeTrainingGradebookBannerProps> = ({
   onViewGradebook,
 }) => {
   return (
@@ -42,4 +42,4 @@ const ALMGradebookModulesBanner: React.FC<ALMGradebookModulesBannerProps> = ({
   );
 };
 
-export default ALMGradebookModulesBanner;
+export default PrimeTrainingGradebookBanner;

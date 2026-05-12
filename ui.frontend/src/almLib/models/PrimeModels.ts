@@ -72,7 +72,6 @@ export interface PrimeAccount {
   searchEnrolledChildLo?: boolean;
   alternateCompletionEnabled?: boolean;
   enableAiCoach?: boolean;
-  /** account_setting_extended.gradebook_visible_learner — Account API (accountSetting model). */
   gradebookVisibleLearner?: boolean;
 }
 
@@ -470,13 +469,9 @@ export interface PrimeLearningObject {
   downloadable: boolean;
   isAlternateComplete: boolean;
   alternateCompletions: PrimeLearningObject[];
-  /** course.gradebook_enabled — Gradebook feature on for this course. */
   gradebookEnabled?: boolean;
-  /** course.gradebook_visible_learner — Learner can see gradebook for this course. */
   gradebookVisibleLearner?: boolean;
-  /** course.gradebook_all_modules — Gradebook includes all modules (per product semantics). */
   gradebookAllModules?: boolean;
-  /** course.gradebook_passing_score — Minimum aggregate / passing score for the course gradebook. */
   gradebookPassingScore?: number | null;
 }
 

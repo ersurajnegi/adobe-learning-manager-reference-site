@@ -375,7 +375,9 @@ const PrimeModuleItem: React.FC<{
   const showModuleWeightage = training.gradebookEnabled === true;
 
   const weightageBadgeClassName =
-    moduleWeight !== null && moduleWeight > 0 ? styles.weightageBadgeWeighted : styles.weightageBadgeNeutral;
+    moduleWeight !== null && moduleWeight > 0
+      ? styles.weightageBadgeWeighted
+      : styles.weightageBadgeNeutral;
 
   const getWeightageLabel = () => {
     if (moduleWeight !== null && moduleWeight > 0) {

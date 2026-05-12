@@ -18,17 +18,17 @@ governing permissions and limitations under the License.
   background-color: var(--prime-color-white);
   overflow: hidden;
 
-  &[data-variant="NOT_STARTED"],
-  &[data-variant="PENDING"],
-  &[data-variant="IN_PROGRESS"] {
+  &[data-variant='NOT_STARTED'],
+  &[data-variant='PENDING'],
+  &[data-variant='IN_PROGRESS'] {
     background-color: var(--light-grey-4);
   }
 
-  &[data-variant="PASSED"] {
+  &[data-variant='PASSED'] {
     background-color: rgb(84 178 110 / 10%);
   }
 
-  &[data-variant="FAILED"] {
+  &[data-variant='FAILED'] {
     background-color: rgb(215 55 63 / 10%);
   }
 }
@@ -76,24 +76,24 @@ governing permissions and limitations under the License.
   line-height: 1.2;
   white-space: nowrap;
   background-color: var(--dark-grey-5);
-  color: #fff;
+  color: var(--prime-color-white);
   margin-right: -28px;
-  
-  &[data-variant="NOT_ENROLLED"] {
+
+  &[data-variant='NOT_ENROLLED'] {
     background-color: var(--dark-grey-8);
   }
 
-  &[data-variant="NOT_STARTED"],
-  &[data-variant="PENDING"],
-  &[data-variant="IN_PROGRESS"] {
+  &[data-variant='NOT_STARTED'],
+  &[data-variant='PENDING'],
+  &[data-variant='IN_PROGRESS'] {
     background-color: var(--dark-grey-8);
   }
 
-  &[data-variant="PASSED"] {
+  &[data-variant='PASSED'] {
     background-color: #54b26e;
   }
 
-  &[data-variant="FAILED"] {
+  &[data-variant='FAILED'] {
     background-color: #d7373f;
   }
 }
@@ -107,7 +107,7 @@ governing permissions and limitations under the License.
 .completionPendingIconWrap svg {
   width: 16px;
   height: 16px;
-  color: #fff;
+  color: var(--prime-color-white);
 }
 
 .summaryMetrics {

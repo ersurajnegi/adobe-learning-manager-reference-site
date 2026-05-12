@@ -39,6 +39,40 @@ import styles from './PrimeGradebookModuleTable.module.css';
 const capitalizeFirstChar = (value: string) =>
   value.toLowerCase().charAt(0).toUpperCase() + value.toLowerCase().slice(1);
 
+const getModuleStatusPill = (
+  isEnrolled: boolean,
+  loResourceGrade: ReturnType<typeof getGradeForResource>
+): { statusLabel: string; statusPillClass: string } => {
+  if (!isEnrolled) {
+    return {
+      statusLabel: GetTranslation('alm.overview.gradebook.notStarted', true),
+      statusPillClass: styles.statusPillNeutral,
+    };
+  }
+  if (loResourceGrade?.completed) {
+    if (loResourceGrade.hasPassed) {
+      return {
+        statusLabel: GetTranslation('alm.overview.gradebook.completed', true),
+        statusPillClass: styles.statusPillSuccess,
+      };
+    }
+    return {
+      statusLabel: GetTranslation('alm.overview.gradebook.failed', true),
+      statusPillClass: styles.statusPillDanger,
+    };
+  }
+  if (loResourceGrade?.dateStarted) {
+    return {
+      statusLabel: GetTranslation('alm.overview.gradebook.inProgress', true),
+      statusPillClass: styles.statusPillInProgress,
+    };
+  }
+  return {
+    statusLabel: GetTranslation('alm.overview.gradebook.notStarted', true),
+    statusPillClass: styles.statusPillNeutral,
+  };
+};
+
 const getModuleFormatLabel = (loResource: PrimeLearningObjectResource): string => {
   if (!loResource.resourceType || !formatMap[loResource.resourceType]) {
     return '';
@@ -77,26 +111,7 @@ const GradebookModuleRow: React.FC<{
         )
       : GetTranslation('alm.overview.weightage.none', true);
 
-  let statusPillClass = styles.statusPillNeutral;
-  let statusLabel = '';
-  if (!isEnrolled) {
-    statusLabel = GetTranslation('alm.overview.gradebook.notStarted', true);
-    statusPillClass = styles.statusPillNeutral;
-  } else if (loResourceGrade?.completed) {
-    if (loResourceGrade.hasPassed) {
-      statusLabel = GetTranslation('alm.overview.gradebook.completed', true);
-      statusPillClass = styles.statusPillSuccess;
-    } else {
-      statusLabel = GetTranslation('alm.overview.gradebook.failed', true);
-      statusPillClass = styles.statusPillDanger;
-    }
-  } else if (loResourceGrade?.dateStarted) {
-    statusLabel = GetTranslation('alm.overview.gradebook.inProgress', true);
-    statusPillClass = styles.statusPillInProgress;
-  } else {
-    statusLabel = GetTranslation('alm.overview.gradebook.notStarted', true);
-    statusPillClass = styles.statusPillNeutral;
-  }
+  const { statusLabel, statusPillClass } = getModuleStatusPill(isEnrolled, loResourceGrade);
 
   const scorePercent = getModuleScorePercent(loResourceGrade);
   const maxScore = loResourceGrade?.maxScore;
@@ -121,7 +136,9 @@ const GradebookModuleRow: React.FC<{
 
   const contribution = getWeightedContributionPercent(numericWeight, scorePercent);
   const contributionLabel =
-    contribution !== null ? formatGradebookPercent(contribution) : GetTranslation('alm.overview.gradebook.scoreDash', true);
+    contribution !== null
+      ? formatGradebookPercent(contribution)
+      : GetTranslation('alm.overview.gradebook.scoreDash', true);
 
   const title = meta?.name ?? '';
   const typeSubtitle = getModuleFormatLabel(loResource);
@@ -142,17 +159,25 @@ const GradebookModuleRow: React.FC<{
             </span>
           ) : null}
           {isMandatory ? (
-            <span className={styles.pillRequired} data-automationid={`gradebook-required-${loResource.id}`}>
+            <span
+              className={styles.pillRequired}
+              data-automationid={`gradebook-required-${loResource.id}`}
+            >
               {GetTranslation('alm.overview.section.required', true)}
             </span>
           ) : (
-            <span className={styles.optionalInline} data-automationid={`gradebook-optional-${loResource.id}`}>
+            <span
+              className={styles.optionalInline}
+              data-automationid={`gradebook-optional-${loResource.id}`}
+            >
               {GetTranslation('alm.overview.section.optional', true)}
             </span>
           )}
           {moduleScoring ? (
             <>
-              <span className={styles.moduleMetaSep} aria-hidden="true">·</span>
+              <span className={styles.moduleMetaSep} aria-hidden="true">
+                ·
+              </span>
               <span
                 className={styles.moduleScoringLabel}
                 data-automationid={`gradebook-scoring-${loResource.id}`}
@@ -177,12 +202,17 @@ const GradebookModuleRow: React.FC<{
         <span data-automationid={`gradebook-weight-${loResource.id}`}>{weightLabel}</span>
       </td>
       <td className={`${styles.cellScore} ${styles.cellNumeric}`}>
-        {scorePrimary != null ? (
+        {scorePrimary !== null ? (
           <div className={styles.scoreStack}>
-            <span className={styles.scorePrimary} data-automationid={`gradebook-score-${loResource.id}`}>
+            <span
+              className={styles.scorePrimary}
+              data-automationid={`gradebook-score-${loResource.id}`}
+            >
               {scorePrimary}
             </span>
-            {scoreSecondary ? <span className={styles.scoreSecondary}>{scoreSecondary}</span> : null}
+            {scoreSecondary ? (
+              <span className={styles.scoreSecondary}>{scoreSecondary}</span>
+            ) : null}
           </div>
         ) : (
           <span className={styles.scoreDash} data-automationid={`gradebook-score-${loResource.id}`}>
@@ -191,7 +221,9 @@ const GradebookModuleRow: React.FC<{
         )}
       </td>
       <td className={`${styles.cellContribution} ${styles.cellNumeric}`}>
-        <span data-automationid={`gradebook-contribution-${loResource.id}`}>{contributionLabel}</span>
+        <span data-automationid={`gradebook-contribution-${loResource.id}`}>
+          {contributionLabel}
+        </span>
       </td>
     </tr>
   );
@@ -264,7 +296,9 @@ const PrimeGradebookModuleTable: React.FC<PrimeGradebookModuleTableProps> = ({
             <td colSpan={4} className={styles.footerLabel}>
               {GetTranslation('alm.overview.gradebook.footer.aggregateScore', true)}
             </td>
-            <td className={`${styles.cellContribution} ${styles.cellNumeric} ${styles.footerAggregate}`}>
+            <td
+              className={`${styles.cellContribution} ${styles.cellNumeric} ${styles.footerAggregate}`}
+            >
               <span data-automationid="gradebook-footer-aggregate">{aggregateFormatted}</span>
             </td>
           </tr>

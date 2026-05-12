@@ -18,11 +18,10 @@ import {
 import { useUserContext } from '../../../contextProviders/userContextProvider';
 import { ENGLISH_LOCALE } from '../../../utils/constants';
 import { getEnrollment } from '../../../utils/hooks';
-import { checkIsEnrolled } from '../../../utils/overview';
 import {
   formatGradebookPercent,
   getGradeForResource,
-  getGradebookBannerProgressMetrics,
+  getGradebookProgressMetrics,
   getGradebookPassingCriteriaText,
   getGradebookSummaryState,
   getLoResourceCompletionTargetCount,
@@ -39,13 +38,11 @@ const PrimeGradebookList: React.FC<{
   training: PrimeLearningObject;
   trainingInstance: PrimeLearningObjectInstance;
   loResources: PrimeLearningObjectResource[];
-  /** course.gradebookPassingScore — minimum aggregate score for the course. */
   gradebookPassingScore?: number | null;
 }> = props => {
-  const { training, trainingInstance, loResources, gradebookPassingScore } = props;
-  /** Normalize so hooks never see null/undefined (early empty UI uses length only after memos run). */
-  const moduleRows = loResources ?? [];
-  const allModulesMandatory = training.loResourceCompletionCount === moduleRows.length;
+  const { training, trainingInstance, gradebookPassingScore } = props;
+  const loResources = props.loResources ?? [];
+  const areAllModulesMandatory = training.loResourceCompletionCount === loResources.length;
   const { user } = useUserContext() || {};
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
 
@@ -53,16 +50,14 @@ const PrimeGradebookList: React.FC<{
     () => getEnrollment(training, trainingInstance),
     [training, trainingInstance]
   );
-  const isEnrolled = checkIsEnrolled(enrollment);
-
-  const getGrade = useMemo(
+  const gradeFor = useMemo(
     () => (loResourceId: string) => getGradeForResource(enrollment?.loResourceGrades, loResourceId),
     [enrollment?.loResourceGrades]
   );
 
   const aggregatePercent = useMemo(
-    () => sumWeightedGradebookContributions(moduleRows, getGrade),
-    [moduleRows, getGrade]
+    () => sumWeightedGradebookContributions(loResources, gradeFor),
+    [loResources, gradeFor]
   );
 
   const summaryState = useMemo(
@@ -70,56 +65,56 @@ const PrimeGradebookList: React.FC<{
       getGradebookSummaryState({
         coursePassed: enrollment?.hasPassed === true,
         training,
-        tableModules: moduleRows,
-        getGrade,
+        modules: loResources,
+        getGrade: gradeFor,
       }),
-    [isEnrolled, enrollment?.hasPassed, training, moduleRows, getGrade]
+    [enrollment?.hasPassed, training, loResources, gradeFor]
   );
 
-  const mandatoryProgress = useMemo(
-    () => getGradebookBannerProgressMetrics(training, moduleRows, getGrade),
-    [training, moduleRows, getGrade]
+  const progressMetrics = useMemo(
+    () => getGradebookProgressMetrics(training, loResources, gradeFor),
+    [training, loResources, gradeFor]
   );
 
   const passingCriteriaText = useMemo(() => {
-      const metricsModules = normalizeGradebookMetricsModules(training, moduleRows);
-      const count = getLoResourceCompletionTargetCount(metricsModules);
-      const allCoreMandatory =
-        metricsModules.length > 0 && metricsModules.every(m => m.mandatory);
-      return getGradebookPassingCriteriaText(contentLocale, { count, allCoreMandatory });
-  }, [training, moduleRows, contentLocale]);
+    const metricsModules = normalizeGradebookMetricsModules(training, loResources);
+    const count = getLoResourceCompletionTargetCount(metricsModules);
+    const allCoreMandatory = metricsModules.length > 0 && metricsModules.every(m => m.mandatory);
+    return getGradebookPassingCriteriaText(contentLocale, { count, allCoreMandatory });
+  }, [training, loResources, contentLocale]);
 
-  const aggregateFormatted = useMemo(
+  const formattedAggregate = useMemo(
     () =>
-      hasAnyGradebookContribution(moduleRows, getGrade)
+      hasAnyGradebookContribution(loResources, gradeFor)
         ? formatGradebookPercent(aggregatePercent)
         : GetTranslation('alm.overview.gradebook.scoreDash', true),
-    [moduleRows, getGrade, aggregatePercent]
+    [loResources, gradeFor, aggregatePercent]
   );
 
-  if (!moduleRows.length) {
-    return (
-      <div className={styles.empty}>{GetTranslation('alm.overview.no.modules', true)}</div>
-    );
+  if (!loResources.length) {
+    return <div className={styles.empty}>{GetTranslation('alm.overview.no.modules', true)}</div>;
   }
 
-  const contributionHeaderTooltip = GetTranslation('alm.overview.gradebook.contribution.tooltip', true);
+  const contributionHeaderTooltip = GetTranslation(
+    'alm.overview.gradebook.contribution.tooltip',
+    true
+  );
 
   return (
     <div data-automationid="prime-gradebook-container" className={styles.root}>
       <PrimeGradebookSummaryBanner
         passingCriteriaText={passingCriteriaText}
         summaryState={summaryState}
-        mandatoryProgress={mandatoryProgress}
-        aggregateFormatted={aggregateFormatted}
+        mandatoryProgress={progressMetrics}
+        aggregateFormatted={formattedAggregate}
         gradebookPassingScore={gradebookPassingScore}
       />
       <PrimeGradebookModuleTable
-        allModulesMandatory={allModulesMandatory}
+        allModulesMandatory={areAllModulesMandatory}
         training={training}
         trainingInstance={trainingInstance}
-        loResources={moduleRows}
-        aggregateFormatted={aggregateFormatted}
+        loResources={loResources}
+        aggregateFormatted={formattedAggregate}
         contributionHeaderTooltip={contributionHeaderTooltip}
       />
     </div>

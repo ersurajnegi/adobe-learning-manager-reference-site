@@ -37,7 +37,7 @@
   "alm.catalog.filter.price.label": "Price",
   "alm.catalog.filter.priceRange.label": "Price Range",
   "alm.catalog.filter.cities.label": "Locations",
-  "alm.catalog.card.complete.label": "Current completion status",
+  "alm.catalog.card.completion.status": "Current completion status",
   "alm.catalog.card.skills.label": "|||SKILL|||",
   "alm.catalog.card.catalogs.label": "||CATALOG||",
   "alm.catalog.card.catalogs.label.plural": "|||CATALOG|||",

@@ -31,63 +31,54 @@ export type PrimeGradebookSummaryBannerProps = {
   gradebookPassingScore?: number | null;
 };
 
-/** Banner `data-variant` / pill styling — aligned with {@link GradebookSummaryState}. */
 export type PrimeGradebookSummaryBannerVariant = GradebookSummaryState;
 
 export const getPrimeGradebookSummaryBannerVariant = (
   summaryState: GradebookSummaryState
 ): PrimeGradebookSummaryBannerVariant => summaryState;
 
-const getIcon = (variant: PrimeGradebookSummaryBannerVariant) => {
-  if (variant === 'PASSED') {
-    return <CheckmarkCircle />;
-  }
-  if (variant === 'PENDING' || variant === 'IN_PROGRESS') {
-    return <AlertCircle />;
-  }
-  if (variant === 'FAILED') {
-    return <CloseCircle />;
-  }
-  return null;
+const VARIANT_ICON_MAP: Partial<Record<PrimeGradebookSummaryBannerVariant, React.ReactElement>> = {
+  PASSED: <CheckmarkCircle />,
+  PENDING: <AlertCircle />,
+  IN_PROGRESS: <AlertCircle />,
+  FAILED: <CloseCircle />,
 };
+
+const VARIANT_TEXT_KEY_MAP: Partial<Record<PrimeGradebookSummaryBannerVariant, string>> = {
+  PASSED: 'alm.overview.gradebook.passed',
+  NOT_STARTED: 'alm.overview.gradebook.notStarted',
+  PENDING: 'alm.overview.gradebook.completionPending',
+  IN_PROGRESS: 'alm.overview.gradebook.completionPending',
+  FAILED: 'alm.overview.gradebook.failed',
+};
+
+const getIcon = (variant: PrimeGradebookSummaryBannerVariant) => VARIANT_ICON_MAP[variant] ?? null;
 
 const getText = (variant: PrimeGradebookSummaryBannerVariant) => {
-  if (variant === 'PASSED') {
-    return GetTranslation('alm.overview.gradebook.passed', true);
-  }
-  if (variant === 'NOT_STARTED') {
-    return GetTranslation('alm.overview.gradebook.notStarted', true);
-  }
-  if (variant === 'PENDING' || variant === 'IN_PROGRESS') {
-    return GetTranslation('alm.overview.gradebook.completionPending', true);
-  }
-  if (variant === 'FAILED') {
-    return GetTranslation('alm.overview.gradebook.failed', true);
-  }
-  return null;
+  const key = VARIANT_TEXT_KEY_MAP[variant];
+  return key ? GetTranslation(key, true) : null;
 };
 
-const GradebookAggregateTooltip: React.FC = () => {
-  const infoAria = GetTranslation('alm.overview.gradebook.aggregateScore.infoAria', true);
-  const para1 = GetTranslation('alm.overview.gradebook.aggregateScore.tooltipPara1', true);
-  const para2 = GetTranslation('alm.overview.gradebook.aggregateScore.tooltipPara2', true);
-  return (
-    <span className={styles.aggregateTooltipWrap}>
-      <ContextualHelp
-        variant="info"
-        placement="bottom start"
-        aria-label={infoAria}
-        data-automationid="gradebook-aggregate-info-btn"
-        UNSAFE_className={styles.aggregateInfoBtn}
-      >
-        <div className={styles.aggregatePopoverSurface}>
-          <p className={styles.aggregateTooltipPara}>{para1}</p>
-          <p className={styles.aggregateTooltipPara}>{para2}</p>
-        </div>
-      </ContextualHelp>
-    </span>
-  );
-};
+const GradebookAggregateTooltip: React.FC = () => (
+  <span className={styles.aggregateTooltipWrap}>
+    <ContextualHelp
+      variant="info"
+      placement="bottom start"
+      aria-label={GetTranslation('alm.overview.gradebook.aggregateScore.infoAria', true)}
+      data-automationid="gradebook-aggregate-info-btn"
+      UNSAFE_className={styles.aggregateInfoBtn}
+    >
+      <div className={styles.aggregatePopoverSurface}>
+        <p className={styles.aggregateTooltipPara}>
+          {GetTranslation('alm.overview.gradebook.aggregateScore.tooltipPara1', true)}
+        </p>
+        <p className={styles.aggregateTooltipPara}>
+          {GetTranslation('alm.overview.gradebook.aggregateScore.tooltipPara2', true)}
+        </p>
+      </div>
+    </ContextualHelp>
+  </span>
+);
 
 const PrimeGradebookSummaryBanner: React.FC<PrimeGradebookSummaryBannerProps> = ({
   passingCriteriaText,
@@ -111,7 +102,7 @@ const PrimeGradebookSummaryBanner: React.FC<PrimeGradebookSummaryBannerProps> = 
               {GetTranslation('alm.overview.gradebook.passingCriteriaLabel', true)}
             </span>{' '}
             {passingCriteriaText}
-            {gradebookPassingScore != null
+            {gradebookPassingScore !== null && gradebookPassingScore !== undefined
               ? `${GetTranslation('alm.overview.gradebook.passingCriteriaJoiner', true)}${GetTranslationsReplaced(
                   'alm.overview.gradebook.passingCriteriaMinimumAggregateShort',
                   { score: Math.round(gradebookPassingScore) },

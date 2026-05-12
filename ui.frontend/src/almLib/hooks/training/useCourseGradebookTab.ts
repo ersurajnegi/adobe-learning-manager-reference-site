@@ -10,28 +10,22 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import { useMemo } from 'react';
-import {
-  PrimeAccount,
-  PrimeLearningObject,
-  PrimeLearningObjectResource,
-} from '../../models';
+import { PrimeAccount, PrimeLearningObject, PrimeLearningObjectResource } from '../../models';
 import {
   getGradebookVisibleModules,
   isGradebookVisibleToLearner,
 } from '../../utils/gradebookUtils';
 
-export interface UseCourseGradebookTabParams {
+export interface UseCourseGradebookParams {
   moduleResources: PrimeLearningObjectResource[];
   training: PrimeLearningObject;
   account?: PrimeAccount | null;
   isEnrolled: boolean;
 }
 
-export function useCourseGradebookTab(
-  params: UseCourseGradebookTabParams
-): {
+export function useCourseGradebook(params: UseCourseGradebookParams): {
   gradebookOrderedResources: PrimeLearningObjectResource[];
-  showGradebookTab: boolean;
+  showGradebook: boolean;
 } {
   const { moduleResources, training, account, isEnrolled } = params;
 
@@ -42,9 +36,9 @@ export function useCourseGradebookTab(
     return getGradebookVisibleModules(training, moduleResources);
   }, [moduleResources, training]);
 
-  const showGradebookTab = useMemo(
+  const showGradebook = useMemo(
     () => isEnrolled && isGradebookVisibleToLearner(training, account),
     [isEnrolled, training, account]
   );
-  return { gradebookOrderedResources, showGradebookTab };
+  return { gradebookOrderedResources, showGradebook };
 }

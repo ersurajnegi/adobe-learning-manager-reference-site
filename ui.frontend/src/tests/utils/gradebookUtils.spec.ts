@@ -14,7 +14,7 @@ import * as translationService from '../../almLib/utils/translationService';
 import {
   formatGradebookPercent,
   getGradeForResource,
-  getGradebookBannerProgressMetrics,
+  getGradebookProgressMetrics,
   getGradebookCompletionTargetN,
   getGradebookPassingCriteriaText,
   getGradebookSummaryState,
@@ -268,7 +268,7 @@ describe('gradebookUtils', () => {
         getGradebookSummaryState({
           coursePassed: false,
           training: trainingOptional,
-          tableModules: mods,
+          modules: mods,
           getGrade: () => undefined,
         })
       ).toBe('NOT_STARTED');
@@ -281,7 +281,7 @@ describe('gradebookUtils', () => {
         getGradebookSummaryState({
           coursePassed: false,
           training: trainingOptional,
-          tableModules: mods,
+          modules: mods,
           getGrade,
         })
       ).toBe('PENDING');
@@ -293,7 +293,7 @@ describe('gradebookUtils', () => {
         getGradebookSummaryState({
           coursePassed: true,
           training: trainingOptional,
-          tableModules: mods,
+          modules: mods,
           getGrade,
         })
       ).toBe('PASSED');
@@ -305,7 +305,7 @@ describe('gradebookUtils', () => {
         getGradebookSummaryState({
           coursePassed: false,
           training: trainingOptional,
-          tableModules: mods,
+          modules: mods,
           getGrade,
         })
       ).toBe('FAILED');
@@ -319,7 +319,7 @@ describe('gradebookUtils', () => {
         getGradebookSummaryState({
           coursePassed: false,
           training,
-          tableModules: mods,
+          modules: mods,
           getGrade,
         })
       ).toBe('IN_PROGRESS');
@@ -332,7 +332,7 @@ describe('gradebookUtils', () => {
         getGradebookSummaryState({
           coursePassed: true,
           training,
-          tableModules: optionalOnly,
+          modules: optionalOnly,
           getGrade: () => undefined,
         })
       ).toBe('PASSED');
@@ -345,7 +345,7 @@ describe('gradebookUtils', () => {
         getGradebookSummaryState({
           coursePassed: false,
           training,
-          tableModules: mods,
+          modules: mods,
           getGrade,
         })
       ).toBe('FAILED');
@@ -357,7 +357,7 @@ describe('gradebookUtils', () => {
         getGradebookSummaryState({
           coursePassed: false,
           training,
-          tableModules: mods,
+          modules: mods,
           getGrade: () => undefined,
         })
       ).toBe('NOT_STARTED');
@@ -370,7 +370,7 @@ describe('gradebookUtils', () => {
         getGradebookSummaryState({
           coursePassed: false,
           training,
-          tableModules: mods,
+          modules: mods,
           getGrade,
         })
       ).toBe('NOT_STARTED');
@@ -382,7 +382,7 @@ describe('gradebookUtils', () => {
         getGradebookSummaryState({
           coursePassed: true,
           training,
-          tableModules: mods,
+          modules: mods,
           getGrade: () => undefined,
         })
       ).not.toBe('NOT_STARTED');
@@ -396,7 +396,7 @@ describe('gradebookUtils', () => {
         getGradebookSummaryState({
           coursePassed: false,
           training,
-          tableModules: mods,
+          modules: mods,
           getGrade,
         })
       ).toBe('IN_PROGRESS');
@@ -409,7 +409,7 @@ describe('gradebookUtils', () => {
         getGradebookSummaryState({
           coursePassed: true,
           training,
-          tableModules: mods,
+          modules: mods,
           getGrade,
         })
       ).toBe('PASSED');
@@ -422,19 +422,19 @@ describe('gradebookUtils', () => {
         getGradebookSummaryState({
           coursePassed: false,
           training,
-          tableModules: mods,
+          modules: mods,
           getGrade,
         })
       ).toBe('FAILED');
     });
   });
 
-  describe('getGradebookBannerProgressMetrics', () => {
+  describe('getGradebookProgressMetrics', () => {
     it('uses N progress under optional completion rule', () => {
       const training = baseTraining({ hasOptionalLoResources: true });
       const mods = [baseResource('a', true), baseResource('b', true)];
       const getGrade = (id: string) => ({ completed: id === 'a' } as any);
-      expect(getGradebookBannerProgressMetrics(training, mods, getGrade)).toEqual({
+      expect(getGradebookProgressMetrics(training, mods, getGrade)).toEqual({
         completed: 1,
         total: 2,
       });
@@ -444,7 +444,7 @@ describe('gradebookUtils', () => {
       const training = baseTraining({ hasOptionalLoResources: false });
       const mods = [baseResource('a', true), baseResource('b', false), baseResource('c', true)];
       const getGrade = (id: string) => ({ completed: id === 'a' } as any);
-      expect(getGradebookBannerProgressMetrics(training, mods, getGrade)).toEqual({
+      expect(getGradebookProgressMetrics(training, mods, getGrade)).toEqual({
         completed: 1,
         total: 2,
       });
@@ -454,7 +454,7 @@ describe('gradebookUtils', () => {
       const training = baseTraining({ hasOptionalLoResources: false });
       const mods = [baseResource('x', false), baseResource('y', false)];
       const getGrade = (id: string) => ({ completed: id === 'x' } as any);
-      expect(getGradebookBannerProgressMetrics(training, mods, getGrade)).toEqual({
+      expect(getGradebookProgressMetrics(training, mods, getGrade)).toEqual({
         completed: 0,
         total: 0,
       });
@@ -467,7 +467,7 @@ describe('gradebookUtils', () => {
       });
       const mods = [baseResource('a', false), baseResource('b', false)];
       const getGrade = (id: string) => ({ completed: id === 'a' } as any);
-      expect(getGradebookBannerProgressMetrics(training, mods, getGrade)).toEqual({
+      expect(getGradebookProgressMetrics(training, mods, getGrade)).toEqual({
         completed: 1,
         total: 2,
       });

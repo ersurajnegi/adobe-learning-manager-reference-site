@@ -30,7 +30,11 @@ import {
   EXTERNAL_STR,
 } from '../../../utils/constants';
 import { calculateSecondsToTime } from '../../../utils/dateTime';
-import { filterLoReourcesBasedOnResourceType, getDuration, getEnrollment } from '../../../utils/hooks';
+import {
+  filterLoReourcesBasedOnResourceType,
+  getDuration,
+  getEnrollment,
+} from '../../../utils/hooks';
 import { checkIsEnrolled } from '../../../utils/overview';
 import { getPreferredLocalizedMetadata, GetTranslation } from '../../../utils/translationService';
 import { PrimeModuleList } from '../PrimeModuleList';
@@ -44,8 +48,8 @@ import { GetTranslationsReplaced } from '../../../utils/translationService';
 import { PrimeDiscussionList } from '../PrimeDiscussionList';
 import { PrimeGradebookList } from '../PrimeGradebookList';
 import { ALMLoader } from '../../Common/ALMLoader';
-import { ALMGradebookModulesBanner } from '../ALMGradebookModulesBanner';
-import { useCourseGradebookTab } from '../../../hooks/training';
+import { PrimeTrainingGradebookBanner } from '../PrimeTrainingGradebookBanner';
+import { useCourseGradebook } from '../../../hooks/training';
 
 const PrimeCourseOverview: React.FC<{
   training: PrimeLearningObject;
@@ -183,28 +187,31 @@ const PrimeCourseOverview: React.FC<{
 
   const isEnrolled = checkIsEnrolled(getEnrollment(training, trainingInstance));
 
-  const { gradebookOrderedResources, showGradebookTab } = useCourseGradebookTab({
+  const { gradebookOrderedResources, showGradebook } = useCourseGradebook({
     moduleResources,
     training,
     account: user?.account,
     isEnrolled,
   });
 
+  const TAB_KEY_MODULES = 'Modules';
+  const TAB_KEY_GRADEBOOK = 'Gradebook';
+
   const [courseOverviewTab, setCourseOverviewTab] = useState<Key>(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
-      if (params.get('tab')?.toLowerCase() === 'gradebook') {
-        return 'Gradebook';
+      if (params.get('tab')?.toLowerCase() === TAB_KEY_GRADEBOOK.toLowerCase()) {
+        return TAB_KEY_GRADEBOOK;
       }
     }
-    return 'Modules';
+    return TAB_KEY_MODULES;
   });
 
   useEffect(() => {
-    if (!showGradebookTab && courseOverviewTab === 'Gradebook') {
-      setCourseOverviewTab('Modules');
+    if (!showGradebook && courseOverviewTab === TAB_KEY_GRADEBOOK) {
+      setCourseOverviewTab(TAB_KEY_MODULES);
     }
-  }, [showGradebookTab, courseOverviewTab]);
+  }, [showGradebook, courseOverviewTab]);
 
   const notesWithoutBookmarks = useMemo(() => {
     return notes.filter((note: PrimeNote) => note.text !== 'bookmark');
@@ -334,6 +341,7 @@ const PrimeCourseOverview: React.FC<{
     }
   };
   const tabSelectionChangeHandler = (key: Key) => {
+    setCourseOverviewTab(key);
     if (key === 'Discussion') {
       getDiscussionList();
     } else if (key === 'Notes') {
@@ -341,28 +349,23 @@ const PrimeCourseOverview: React.FC<{
     }
   };
 
-  const handleCourseOverviewTabChange = (key: Key) => {
-    setCourseOverviewTab(key);
-    tabSelectionChangeHandler(key);
-  };
-
   return (
     <Tabs
-        aria-label={GetTranslation('alm.text.moduleList', true)}
-        UNSAFE_className={`
+      aria-label={GetTranslation('alm.text.moduleList', true)}
+      UNSAFE_className={`
         ${isPartOfParentLO && styles.isPartOfParentLO}
           ${isTrainingDisabled && styles.tabsDisabled}`}
-        selectedKey={courseOverviewTab}
-        onSelectionChange={handleCourseOverviewTabChange}
-      >
+      selectedKey={courseOverviewTab}
+      onSelectionChange={tabSelectionChangeHandler}
+    >
       <TabList id="tabList" UNSAFE_className={classNames}>
-        <Item key="Modules">
+        <Item key={TAB_KEY_MODULES}>
           {isPartOfParentLO
             ? GetTranslation('alm.text.curriculum')
             : GetTranslation('alm.training.modules', true)}
         </Item>
-        {showGradebookTab && (
-          <Item key="Gradebook">{GetTranslation('alm.text.gradebook', true)}</Item>
+        {showGradebook && (
+          <Item key={TAB_KEY_GRADEBOOK}>{GetTranslation('alm.text.gradebook', true)}</Item>
         )}
         {showTestout && <Item key="Testout">{GetTranslation('alm.text.testout', true)}</Item>}
         {showNotesTab && <Item key="Notes">{GetTranslation('alm.text.notes')}</Item>}
@@ -371,10 +374,10 @@ const PrimeCourseOverview: React.FC<{
         )}
       </TabList>
       <TabPanels UNSAFE_className={styles.tabPanels}>
-        <Item key="Modules">
-          {showGradebookTab && (
-            <ALMGradebookModulesBanner
-              onViewGradebook={() => setCourseOverviewTab('Gradebook')}
+        <Item key={TAB_KEY_MODULES}>
+          {showGradebook && (
+            <PrimeTrainingGradebookBanner
+              onViewGradebook={() => setCourseOverviewTab(TAB_KEY_GRADEBOOK)}
             />
           )}
           {preWorkResources?.length > 0 && (
@@ -467,8 +470,8 @@ const PrimeCourseOverview: React.FC<{
             </InlineAlert>
           )}
         </Item>
-        {showGradebookTab && (
-          <Item key="Gradebook">
+        {showGradebook && (
+          <Item key={TAB_KEY_GRADEBOOK}>
             <PrimeGradebookList
               training={training}
               trainingInstance={trainingInstance}

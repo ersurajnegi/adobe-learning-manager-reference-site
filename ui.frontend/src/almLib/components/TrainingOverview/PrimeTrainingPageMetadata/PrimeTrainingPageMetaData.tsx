@@ -2281,26 +2281,33 @@ const PrimeTrainingPageMetaData: React.FC<{
       ? true
       : false;
   }, [mandatoryModulesCount, coreContentCompleted, isLP, alternateCompletedCount]);
-  const {
-    minimumAggregateScoreRounded, currentAggregatePercent} = useTrainingCompletionStatusCard({ training, trainingInstance, enrollment, isEnrolled, loType, userAccount:account });
- 
+  const { minimumAggregateScoreRounded, currentAggregatePercent } = useTrainingCompletionStatusCard(
+    { training, trainingInstance, enrollment, isEnrolled, loType, userAccount: account }
+  );
+
   const showCompletionStatus = () => {
     const totalCount = !isCourse ? training?.subLOs.length : coreContentModules?.length;
 
-    const minimumAggregateScore = minimumAggregateScoreRounded !== null && (
-      <div className={styles.bodyText}>
-        {minimumAggregateScoreRounded}% {GetTranslation('alm.overview.gradebook.footer.aggregateScore', true)}
-        <ALMTooltip
-          message={GetTranslation('alm.overview.gradebook.aggregateScore.tooltip', true)}
-        ></ALMTooltip>
-      </div>
-    ) || null;
+    const minimumAggregateScore =
+      (minimumAggregateScoreRounded !== null && (
+        <div className={styles.bodyText}>
+          {minimumAggregateScoreRounded}%{' '}
+          {GetTranslation('alm.overview.gradebook.footer.aggregateScore', true)}
+          <ALMTooltip
+            message={GetTranslation('alm.overview.gradebook.aggregateScore.tooltip', true)}
+          ></ALMTooltip>
+        </div>
+      )) ||
+      null;
 
-    const currentAggregatePercentRow = currentAggregatePercent !== null && (
-      <div className={styles.bodyText}>
-        {currentAggregatePercent}% {GetTranslation('alm.overview.gradebook.completed.aggregateScore', true)}
-      </div>
-    ) || null;
+    const currentAggregatePercentRow =
+      (currentAggregatePercent !== null && (
+        <div className={styles.bodyText}>
+          {currentAggregatePercent}%{' '}
+          {GetTranslation('alm.overview.gradebook.completed.aggregateScore', true)}
+        </div>
+      )) ||
+      null;
 
     const mandatoryModules = showMandatoryModulesCount && (
       <div>
@@ -2316,7 +2323,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       <div>
         {getCompletionStatus(
           coreContentCompleted,
-          GetTranslation('alm.catalog.card.complete.label'),
+          GetTranslation('alm.catalog.card.completion.status'),
           totalCount
         )}
         {currentAggregatePercentRow}

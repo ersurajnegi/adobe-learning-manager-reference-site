@@ -465,3 +465,8 @@ export const COURSE_OVERVIEW_TAB_KEYS = {
   NOTES: 'Notes',
   DISCUSSION: 'Discussion',
 } as const;
+
+export const MODULE_SCORING_TYPES = {
+  HIGHEST: 'HIGHEST',
+  LATEST: 'LATEST',
+} as const;

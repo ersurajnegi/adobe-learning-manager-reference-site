@@ -16,7 +16,7 @@ import {
   PrimeLearningObjectResource,
   PrimeLocalizationMetadata,
 } from '../../../models/PrimeModels';
-import { ENGLISH_LOCALE } from '../../../utils/constants';
+import { ENGLISH_LOCALE, MODULE_SCORING_TYPES } from '../../../utils/constants';
 import { getEnrollment } from '../../../utils/hooks';
 import { checkIsEnrolled } from '../../../utils/overview';
 import {
@@ -72,7 +72,7 @@ const GradebookModuleRow: React.FC<{
   });
 
   const scorePercent = getModuleScorePercent(loResourceGrade);
-  const maxScore = loResourceGrade?.maxScore;
+  const maxScore = loResourceGrade?.maxScore || 0;
 
   const scorePrimary =
     scorePercent !== null && !Number.isNaN(scorePercent)
@@ -84,7 +84,7 @@ const GradebookModuleRow: React.FC<{
       : null;
 
   const scoreSecondary =
-    loResourceGrade && typeof maxScore === 'number' && maxScore > 0
+    loResourceGrade && maxScore > 0
       ? GetTranslationsReplaced(
           'alm.overview.gradebook.scoreParenFraction',
           { score: loResourceGrade.score, max: maxScore },
@@ -140,7 +140,7 @@ const GradebookModuleRow: React.FC<{
                 className={styles.moduleScoringLabel}
                 data-automationid={`gradebook-scoring-${loResource.id}`}
               >
-                {moduleScoring === 'HIGHEST'
+                {moduleScoring === MODULE_SCORING_TYPES.HIGHEST
                   ? GetTranslation('alm.overview.moduleScoring.highest', true)
                   : GetTranslation('alm.overview.moduleScoring.latest', true)}
               </span>

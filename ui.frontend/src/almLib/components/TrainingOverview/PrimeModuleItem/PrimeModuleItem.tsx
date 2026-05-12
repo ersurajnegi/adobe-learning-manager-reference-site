@@ -42,6 +42,7 @@ import {
   ENGLISH_LOCALE,
   FAILED,
   MOBILE_SCREEN_WIDTH,
+  MODULE_SCORING_TYPES,
   PASSED,
   PENDING,
   PENDING_APPROVAL,
@@ -1371,7 +1372,7 @@ const PrimeModuleItem: React.FC<{
                 {multipleAttempt?.moduleScoring && (
                   <span className={styles.moduleScoring}>
                     {getSeparatorDot()}
-                    {multipleAttempt.moduleScoring === 'HIGHEST'
+                    {multipleAttempt.moduleScoring === MODULE_SCORING_TYPES.HIGHEST
                       ? GetTranslation('alm.overview.moduleScoring.highest', true)
                       : GetTranslation('alm.overview.moduleScoring.latest', true)}
                   </span>

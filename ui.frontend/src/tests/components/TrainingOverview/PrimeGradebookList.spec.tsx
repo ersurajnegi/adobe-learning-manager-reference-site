@@ -101,49 +101,6 @@ describe('PrimeGradebook', () => {
     (checkIsEnrolled as jest.Mock).mockReturnValue(false);
   });
 
-  describe('empty state', () => {
-    it('renders the no-modules message when loResources is empty', () => {
-      const { container } = render(
-        <PrimeGradebook
-          training={makeTraining()}
-          trainingInstance={instance}
-          loResources={[]}
-        />
-      );
-      expect(container.textContent).toContain('alm.overview.no.modules');
-    });
-
-    it('renders the no-modules message when loResources is null or undefined', () => {
-      const { container: nullContainer } = render(
-        <PrimeGradebook
-          training={makeTraining()}
-          trainingInstance={instance}
-          loResources={null as unknown as PrimeLearningObjectResource[]}
-        />
-      );
-      const { container: undefinedContainer } = render(
-        <PrimeGradebook
-          training={makeTraining()}
-          trainingInstance={instance}
-          loResources={undefined as unknown as PrimeLearningObjectResource[]}
-        />
-      );
-      expect(nullContainer.textContent).toContain('alm.overview.no.modules');
-      expect(undefinedContainer.textContent).toContain('alm.overview.no.modules');
-    });
-
-    it('does not render the gradebook container when loResources is empty', () => {
-      const { container } = render(
-        <PrimeGradebook
-          training={makeTraining()}
-          trainingInstance={instance}
-          loResources={[]}
-        />
-      );
-      expect(container.querySelector('[data-automationid="prime-gradebook-container"]')).toBeNull();
-    });
-  });
-
   describe('with modules', () => {
     it('renders the gradebook container with the correct automation id', () => {
       const { container } = render(

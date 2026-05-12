@@ -26,7 +26,6 @@ export const GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES =
 export const GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY =
   'alm.overview.gradebook.passingCriteriaCompleteAny';
 
-/** Learner gradebook summary banner / cross-client parity (behaviors 8, 11, 12). */
 export type GradebookSummaryState = (typeof GRADEBOOK_STATES)[keyof typeof GRADEBOOK_STATES];
 
 
@@ -65,9 +64,6 @@ export type GradebookInProgressPassingCriteriaTranslate = (
   locale: string
 ) => string;
 
-/**
- * Public API (LLD ALM Gradebook): course module weight on learningObjectResource.attributes.weight
- */
 export function getModuleGradebookWeight(loResource: PrimeLearningObjectResource): number | null {
   const w = loResource.weight;
   return typeof w === 'number' && !Number.isNaN(w) ? w : null;
@@ -91,7 +87,7 @@ export function isGradebookVisibleToLearner(
 }
 
 /**
- * Learner gradebook table rows (behavior 9). When {@link PrimeLearningObject.gradebookAllModules}
+ * Learner gradebook table rows. When {@link PrimeLearningObject.gradebookAllModules}
  * is not strictly `false`, every core module in `loResources` is shown. When it is `false`, filter
  * by mandatory and (if passing score &gt; 0) positive numeric weight.
  */
@@ -124,10 +120,7 @@ export function getGradebookVisibleModules(
   return loResources.filter(r => r.mandatory);
 }
 
-/**
- * When `loResourceCompletionCount` equals the gradebook table module count, treat every row as
- * mandatory for metrics (behavior: normalization on a copy).
- */
+/** When `loResourceCompletionCount` equals the gradebook table module count, treat every row as mandatory for metrics. */
 export function normalizeGradebookMetricsModules(
   training: PrimeLearningObject,
   tableModules: PrimeLearningObjectResource[]
@@ -142,7 +135,6 @@ export function normalizeGradebookMetricsModules(
   return tableModules.map(r => ({ ...r, mandatory: true }));
 }
 
-/** Completion target **N** (behavior 8) for the given module list. */
 export function getGradebookCompletionTargetN(modules: PrimeLearningObjectResource[]): number {
   if (!modules.length) {
     return 0;
@@ -154,17 +146,12 @@ export function getGradebookCompletionTargetN(modules: PrimeLearningObjectResour
   return modules.length;
 }
 
-/**
- * How many effective LO resources the learner must complete for the gradebook completion target.
- * Pass the normalized core list (see {@link normalizeGradebookMetricsModules}).
- */
 export function getLoResourceCompletionTargetCount(
   resources: PrimeLearningObjectResource[]
 ): number {
   return getGradebookCompletionTargetN(resources);
 }
 
-/** Module completed for progress / summary counts (behavior 10). */
 export function isResourceGradeCompleted(
   grade: PrimeLearningObjectResourceGrade | undefined
 ): boolean {
@@ -243,7 +230,6 @@ export function getGradebookProgressMetrics(
   return { completed, total: mandatoryOnly.length };
 }
 
-/** Match enrollment grade row to a learning-object resource id. */
 export function getGradeFormLoResource(
   grades: PrimeLearningObjectResourceGrade[] | undefined,
   loResourceId: string

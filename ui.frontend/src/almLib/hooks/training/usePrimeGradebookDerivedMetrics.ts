@@ -41,7 +41,6 @@ export interface UsePrimeGradebookDerivedMetricsParams {
 
 export interface PrimeGradebookDerivedMetrics {
   enrollment: ReturnType<typeof getEnrollment>;
-  /** Lookup grade row for a module id (individual grades). */
   getGradeFormLoResourceId: (loResourceId: string) => PrimeLearningObjectResourceGrade | undefined;
   /** Weighted combined score percent (0–100 scale from contributions). */
   aggregatePercent: number;
@@ -51,7 +50,6 @@ export interface PrimeGradebookDerivedMetrics {
   passingCriteriaText: string;
   /** Display string for combined grade, or em dash when no contribution data. */
   aggregateFormatted: string;
-  /** True when the enrollment record reports the course as passed. */
   isCoursePassed: boolean;
 }
 

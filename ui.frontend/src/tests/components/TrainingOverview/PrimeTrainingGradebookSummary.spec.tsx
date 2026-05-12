@@ -71,103 +71,45 @@ describe('PrimeTrainingGradebookSummary', () => {
       ).not.toBeNull();
     });
 
-    it.each<GradebookSummaryState>(['NOT_STARTED', 'IN_PROGRESS', 'PASSED', 'FAILED', 'PENDING'])(
-      'sets data-variant to %s on the banner root',
-      state => {
-        const { container } = renderSummary(state);
+    it.each<[GradebookSummaryState, string, string | null]>([
+      ['NOT_STARTED', 'alm.overview.gradebook.notStarted',    null],
+      ['PASSED',      'alm.overview.gradebook.passed',         'icon-checkmark'],
+      ['IN_PROGRESS', 'alm.overview.gradebook.completionPending', 'icon-alert'],
+      ['PENDING',     'alm.overview.gradebook.completionPending', 'icon-alert'],
+      ['FAILED',      'alm.overview.gradebook.failed',          'icon-close'],
+    ])(
+      '%s: banner root and pill carry data-variant, pill shows correct text and icon',
+      (state, expectedTextKey, iconTestId) => {
+        const { container, queryByTestId } = renderSummary(state);
         const banner = container.querySelector('[data-automationid="prime-gradebook-summary-banner"]');
+        const pill = container.querySelector('[data-automationid="gradebook-completion-pending"]');
         expect(banner?.getAttribute('data-variant')).toBe(state);
+        expect(pill?.getAttribute('data-variant')).toBe(state);
+        expect(pill?.textContent).toContain(expectedTextKey);
+        if (iconTestId) {
+          expect(queryByTestId(iconTestId)).not.toBeNull();
+        } else {
+          expect(queryByTestId('icon-alert')).toBeNull();
+          expect(queryByTestId('icon-checkmark')).toBeNull();
+          expect(queryByTestId('icon-close')).toBeNull();
+        }
       }
     );
   });
 
-  describe('status badge / completion pill', () => {
-    it('shows the Not started text for NOT_STARTED state', () => {
-      const { container } = renderSummary('NOT_STARTED');
-      const pill = container.querySelector('[data-automationid="gradebook-completion-pending"]');
-      expect(pill?.textContent).toContain('alm.overview.gradebook.notStarted');
-    });
-
-    it('shows the Passed text for PASSED state', () => {
-      const { container } = renderSummary('PASSED');
-      const pill = container.querySelector('[data-automationid="gradebook-completion-pending"]');
-      expect(pill?.textContent).toContain('alm.overview.gradebook.passed');
-    });
-
-    it('shows the completion pending text for IN_PROGRESS state', () => {
-      const { container } = renderSummary('IN_PROGRESS');
-      const pill = container.querySelector('[data-automationid="gradebook-completion-pending"]');
-      expect(pill?.textContent).toContain('alm.overview.gradebook.completionPending');
-    });
-
-    it('shows the completion pending text for PENDING state', () => {
-      const { container } = renderSummary('PENDING');
-      const pill = container.querySelector('[data-automationid="gradebook-completion-pending"]');
-      expect(pill?.textContent).toContain('alm.overview.gradebook.completionPending');
-    });
-
-    it('shows the Failed text for FAILED state', () => {
-      const { container } = renderSummary('FAILED');
-      const pill = container.querySelector('[data-automationid="gradebook-completion-pending"]');
-      expect(pill?.textContent).toContain('alm.overview.gradebook.failed');
-    });
-
-    it('sets data-variant on the completion pill matching the summary state', () => {
-      const { container } = renderSummary('FAILED');
-      const pill = container.querySelector('[data-automationid="gradebook-completion-pending"]');
-      expect(pill?.getAttribute('data-variant')).toBe('FAILED');
-    });
-
-    it('renders no icon for NOT_STARTED', () => {
-      const { queryByTestId } = renderSummary('NOT_STARTED');
-      expect(queryByTestId('icon-alert')).toBeNull();
-      expect(queryByTestId('icon-checkmark')).toBeNull();
-      expect(queryByTestId('icon-close')).toBeNull();
-    });
-
-    it('renders the checkmark icon for PASSED', () => {
-      const { getByTestId } = renderSummary('PASSED');
-      expect(getByTestId('icon-checkmark')).not.toBeNull();
-    });
-
-    it('renders the alert icon for IN_PROGRESS', () => {
-      const { getByTestId } = renderSummary('IN_PROGRESS');
-      expect(getByTestId('icon-alert')).not.toBeNull();
-    });
-
-    it('renders the alert icon for PENDING', () => {
-      const { getByTestId } = renderSummary('PENDING');
-      expect(getByTestId('icon-alert')).not.toBeNull();
-    });
-
-    it('renders the close icon for FAILED', () => {
-      const { getByTestId } = renderSummary('FAILED');
-      expect(getByTestId('icon-close')).not.toBeNull();
-    });
-  });
-
   describe('passing criteria section', () => {
-    it('renders passing criteria text inside a role=status element when text is provided', () => {
-      const { container } = renderSummary('NOT_STARTED', {
-        passingCriteriaText: 'Complete 3 modules',
-      });
-      const section = container.querySelector('[role="status"]');
-      expect(section?.textContent).toContain('Complete 3 modules');
-    });
-
-    it('renders the passing criteria label key when text is provided', () => {
+    it('renders criteria label key and text inside a role=status element when text is provided', () => {
       const { container } = renderSummary('NOT_STARTED', {
         passingCriteriaText: 'Complete 3 modules',
       });
       const section = container.querySelector('[role="status"]');
       expect(section?.textContent).toContain('alm.overview.gradebook.passingCriteriaLabel');
+      expect(section?.textContent).toContain('Complete 3 modules');
     });
 
     it('renders the spacer (aria-hidden) and does not render the passing criteria label when text is empty', () => {
       const { container } = renderSummary('NOT_STARTED', { passingCriteriaText: '' });
-      // Spacer div is aria-hidden (the passing criteria div is not)
       expect(container.querySelector('[aria-hidden="true"]')).not.toBeNull();
-      // The passing criteria label key is only rendered when text is provided
       expect(container.textContent).not.toContain('alm.overview.gradebook.passingCriteriaLabel');
     });
 
@@ -192,40 +134,30 @@ describe('PrimeTrainingGradebookSummary', () => {
       expect(section?.textContent).toContain('[score:75]');
     });
 
-    it('does not append the minimum aggregate sentence when gradebookPassingScore is null', () => {
-      const { container } = renderSummary('NOT_STARTED', {
-        passingCriteriaText: 'Complete 2 modules',
-        gradebookPassingScore: null,
-      });
-      const section = container.querySelector('[role="status"]');
-      expect(section?.textContent).not.toContain('alm.overview.gradebook.passingCriteriaJoiner');
-    });
-
-    it('does not append the minimum aggregate sentence when gradebookPassingScore is undefined', () => {
-      const { container } = renderSummary('NOT_STARTED', {
-        passingCriteriaText: 'Complete 2 modules',
-        gradebookPassingScore: undefined,
-      });
-      const section = container.querySelector('[role="status"]');
-      expect(section?.textContent).not.toContain('alm.overview.gradebook.passingCriteriaJoiner');
-    });
+    it.each([null, undefined])(
+      'does not append the minimum aggregate sentence when gradebookPassingScore is %s',
+      score => {
+        const { container } = renderSummary('NOT_STARTED', {
+          passingCriteriaText: 'Complete 2 modules',
+          gradebookPassingScore: score,
+        });
+        const section = container.querySelector('[role="status"]');
+        expect(section?.textContent).not.toContain(
+          'alm.overview.gradebook.passingCriteriaJoiner'
+        );
+      }
+    );
   });
 
   describe('mandatory progress metric', () => {
-    it('shows X/Y when total is greater than zero', () => {
-      const { container } = renderSummary('IN_PROGRESS', {
-        mandatoryProgress: { completed: 2, total: 4 },
-      });
+    it.each([
+      [{ completed: 2, total: 4 }, '2/4'],
+      [{ completed: 0, total: 3 }, '0/3'],
+      [{ completed: 3, total: 3 }, '3/3'],
+    ])('shows %s as progress fraction', (progress, expected) => {
+      const { container } = renderSummary('IN_PROGRESS', { mandatoryProgress: progress });
       const metric = container.querySelector('[data-automationid="gradebook-mandatory-progress"]');
-      expect(metric?.textContent).toBe('2/4');
-    });
-
-    it('shows 0/N when no modules are completed yet', () => {
-      const { container } = renderSummary('NOT_STARTED', {
-        mandatoryProgress: { completed: 0, total: 3 },
-      });
-      const metric = container.querySelector('[data-automationid="gradebook-mandatory-progress"]');
-      expect(metric?.textContent).toBe('0/3');
+      expect(metric?.textContent).toBe(expected);
     });
 
     it('shows the score dash translation when total is zero', () => {
@@ -235,42 +167,24 @@ describe('PrimeTrainingGradebookSummary', () => {
       const metric = container.querySelector('[data-automationid="gradebook-mandatory-progress"]');
       expect(metric?.textContent).toBe('alm.overview.gradebook.scoreDash');
     });
-
-    it('shows N/N when all required modules are completed (fully passed)', () => {
-      const { container } = renderSummary('PASSED', {
-        mandatoryProgress: { completed: 3, total: 3 },
-      });
-      const metric = container.querySelector('[data-automationid="gradebook-mandatory-progress"]');
-      expect(metric?.textContent).toBe('3/3');
-    });
   });
 
   describe('aggregate score metric', () => {
-    it('renders the aggregateFormatted value in the aggregate banner span', () => {
-      const { container } = renderSummary('PASSED', { aggregateFormatted: '78.5%' });
+    // Merged: same selector, different aggregateFormatted input.
+    it.each([
+      ['78.5%'],
+      ['alm.overview.gradebook.scoreDash'],
+    ])('renders aggregateFormatted "%s" in the aggregate banner span', aggregateFormatted => {
+      const { container } = renderSummary('NOT_STARTED', { aggregateFormatted });
       const span = container.querySelector('[data-automationid="gradebook-aggregate-banner"]');
-      expect(span?.textContent).toBe('78.5%');
-    });
-
-    it('renders the score dash translation when aggregateFormatted is the dash key', () => {
-      const { container } = renderSummary('NOT_STARTED', {
-        aggregateFormatted: 'alm.overview.gradebook.scoreDash',
-      });
-      const span = container.querySelector('[data-automationid="gradebook-aggregate-banner"]');
-      expect(span?.textContent).toBe('alm.overview.gradebook.scoreDash');
+      expect(span?.textContent).toBe(aggregateFormatted);
     });
   });
 
   describe('aggregate score tooltip', () => {
-    it('renders the aggregate info tooltip button', () => {
+    it('renders the aggregate info tooltip with the correct aria-label', () => {
       const { getByTestId } = renderSummary('NOT_STARTED');
-      expect(getByTestId('contextual-help')).not.toBeNull();
-    });
-
-    it('sets the aria-label on the aggregate info tooltip', () => {
-      const { getByTestId } = renderSummary('NOT_STARTED');
-      const tooltip = getByTestId('contextual-help');
-      expect(tooltip.getAttribute('aria-label')).toBe(
+      expect(getByTestId('contextual-help').getAttribute('aria-label')).toBe(
         'alm.overview.gradebook.aggregateScore.infoAria'
       );
     });

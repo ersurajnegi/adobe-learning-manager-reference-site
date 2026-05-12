@@ -270,51 +270,26 @@ describe('PrimeGradebookModuleTable', () => {
   });
 
   describe('module row — multiple attempt scoring label', () => {
-    it('shows highest scoring label when moduleScoring is HIGHEST', () => {
+    it.each([
+      ['HIGHEST', 'alm.overview.moduleScoring.highest'],
+      ['LATEST',  'alm.overview.moduleScoring.latest'],
+    ])('shows correct label when moduleScoring is %s', (moduleScoring, expectedKey) => {
       render(
         <PrimeGradebookModuleTable
           {...defaultProps}
           loResources={[
             makeResource('r1', {
-              multipleAttempt: { moduleScoring: 'HIGHEST' } as any,
+              multipleAttempt: { moduleScoring } as any,
             }),
           ]}
         />
       );
       const el = document.querySelector('[data-automationid="gradebook-scoring-r1"]');
-      expect(el?.textContent).toBe('alm.overview.moduleScoring.highest');
-    });
-
-    it('shows latest scoring label when moduleScoring is not HIGHEST', () => {
-      render(
-        <PrimeGradebookModuleTable
-          {...defaultProps}
-          loResources={[
-            makeResource('r1', {
-              multipleAttempt: { moduleScoring: 'LATEST' } as any,
-            }),
-          ]}
-        />
-      );
-      const el = document.querySelector('[data-automationid="gradebook-scoring-r1"]');
-      expect(el?.textContent).toBe('alm.overview.moduleScoring.latest');
+      expect(el?.textContent).toBe(expectedKey);
     });
   });
 
   describe('module row — weight and contribution', () => {
-    it('renders the weight automation id for each row', () => {
-      const { container } = render(
-        <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />
-      );
-      expect(container.querySelector('[data-automationid="gradebook-weight-r1"]')).not.toBeNull();
-    });
-
-    it('renders the contribution automation id for each row', () => {
-      const { container } = render(
-        <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />
-      );
-      expect(container.querySelector('[data-automationid="gradebook-contribution-r1"]')).not.toBeNull();
-    });
 
     it('shows dash for contribution when getWeightedContributionPercent returns null', () => {
       mockGetWeightedContributionPercent.mockReturnValue(null);

@@ -30,28 +30,13 @@ jest.mock('@spectrum-icons/workflow/Info', () => () => <span data-testid="icon-i
 
 describe('PrimeTrainingGradebookBanner', () => {
   describe('structure', () => {
-    it('renders the banner with the correct automation id', () => {
-      const { container } = render(
-        <PrimeTrainingGradebookBanner onViewGradebook={jest.fn()} />
-      );
-      expect(
-        container.querySelector('[data-automationid="gradebook-modules-banner"]')
-      ).not.toBeNull();
-    });
-
-    it('renders with role=region', () => {
+    it('renders with correct automation id, role=region, and aria-label', () => {
       const { container } = render(
         <PrimeTrainingGradebookBanner onViewGradebook={jest.fn()} />
       );
       const banner = container.querySelector('[data-automationid="gradebook-modules-banner"]');
+      expect(banner).not.toBeNull();
       expect(banner?.getAttribute('role')).toBe('region');
-    });
-
-    it('sets the aria-label from the translation key', () => {
-      const { container } = render(
-        <PrimeTrainingGradebookBanner onViewGradebook={jest.fn()} />
-      );
-      const banner = container.querySelector('[data-automationid="gradebook-modules-banner"]');
       expect(banner?.getAttribute('aria-label')).toBe(
         'alm.overview.gradebook.modulesBanner.ariaLabel'
       );
@@ -84,7 +69,7 @@ describe('PrimeTrainingGradebookBanner', () => {
   });
 
   describe('link interaction', () => {
-    it('calls onViewGradebook when the link is pressed', () => {
+    it('calls onViewGradebook once when the link is pressed', () => {
       const onViewGradebook = jest.fn();
       const { getByTestId } = render(
         <PrimeTrainingGradebookBanner onViewGradebook={onViewGradebook} />
@@ -93,11 +78,6 @@ describe('PrimeTrainingGradebookBanner', () => {
       expect(onViewGradebook).toHaveBeenCalledTimes(1);
     });
 
-    it('does not call onViewGradebook before the link is pressed', () => {
-      const onViewGradebook = jest.fn();
-      render(<PrimeTrainingGradebookBanner onViewGradebook={onViewGradebook} />);
-      expect(onViewGradebook).not.toHaveBeenCalled();
-    });
 
     it('calls onViewGradebook each time the link is pressed', () => {
       const onViewGradebook = jest.fn();

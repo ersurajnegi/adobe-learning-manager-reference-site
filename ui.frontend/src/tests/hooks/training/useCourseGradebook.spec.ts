@@ -16,7 +16,7 @@ import ReactDOM from 'react-dom';
 import {
   useCourseGradebook,
   type UseCourseGradebookParams,
-} from '@hooks/training/useCourseGradebookTab';
+} from '@hooks/training/useCourseGradebook';
 import {
   PrimeAccount,
   PrimeLearningObject,

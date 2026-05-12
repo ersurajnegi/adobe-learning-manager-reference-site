@@ -332,10 +332,10 @@ const PrimeCourseOverview: React.FC<{
     }
   };
   const tabSelectionChangeHandler = (key: Key) => {
-    setCourseOverviewTab(key as string);
-    if (key === 'Discussion') {
+    setCourseOverviewTab(key as CourseOverviewTabKey);
+    if (key === COURSE_OVERVIEW_TAB_KEYS.DISCUSSION) {
       getDiscussionList();
-    } else if (key === 'Notes') {
+    } else if (key === COURSE_OVERVIEW_TAB_KEYS.NOTES) {
       getNotes && getNotes();
     }
   };

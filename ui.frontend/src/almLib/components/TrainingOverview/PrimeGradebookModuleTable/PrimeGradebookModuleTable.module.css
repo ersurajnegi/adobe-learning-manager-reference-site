@@ -13,11 +13,16 @@ governing permissions and limitations under the License.
 
 .tableScroll {
   width: 100%;
+  min-width: 0;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
 }
 
 .table {
-  width: 100%;
+  /* At least ~36rem so columns stay readable; narrower viewports scroll horizontally */
+  width: max(100%, 36rem);
+  table-layout: fixed;
   border-collapse: collapse;
   font-size: var(--prime-font-size-14);
 }
@@ -39,12 +44,14 @@ governing permissions and limitations under the License.
 }
 
 .thModule {
-  width: 30%;
-  min-width: 200px;
+  width: 45%;
+  min-width: 0;
   border-top-left-radius: 10px;
 }
 
 .thStatus {
+  width: 13%;
+  min-width: 6.5rem;
   text-align: center !important;
   padding-left: 12px;
   padding-right: 12px;
@@ -56,6 +63,8 @@ governing permissions and limitations under the License.
 }
 
 .thContribution {
+  width: 24%;
+  min-width: 152px;
   padding-right: 16px;
   border-top-right-radius: 10px;
 }
@@ -85,6 +94,7 @@ governing permissions and limitations under the License.
 }
 
 .cellModule {
+  width: 45%;
   min-width: 0;
   max-width: 420px;
 }
@@ -127,6 +137,8 @@ governing permissions and limitations under the License.
 }
 
 .cellStatus {
+  width: 13%;
+  min-width: 6.5rem;
   text-align: center;
   vertical-align: middle;
 }
@@ -137,10 +149,13 @@ governing permissions and limitations under the License.
 }
 
 .cellWeight {
+  width: 15%;
+  min-width: 4.5rem;
   color: var(--prime-color-black);
 }
 
 .cellScore {
+  width: 10%;
   min-width: 88px;
 }
 
@@ -166,6 +181,8 @@ governing permissions and limitations under the License.
 }
 
 .cellContribution {
+  width: 17%;
+  min-width: 152px;
   background-color: var(--light-grey-4);
   padding-left: 16px;
   padding-right: 16px;

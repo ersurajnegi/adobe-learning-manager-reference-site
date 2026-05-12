@@ -59,8 +59,8 @@ jest.mock('@components/TrainingOverview/PrimeGradebookModuleTable', () => ({
   ),
 }));
 
-jest.mock('@components/TrainingOverview/PrimeGradebookSummaryBanner', () => ({
-  PrimeGradebookSummaryBanner: ({
+jest.mock('@components/TrainingOverview/PrimeTrainingGradebookSummary', () => ({
+  PrimeTrainingGradebookSummary: ({
     passingCriteriaText,
     summaryState,
     gradebookPassingScore,
@@ -113,7 +113,7 @@ describe('PrimeGradebook', () => {
       expect(container.querySelector('[data-automationid="prime-gradebook-container"]')).not.toBeNull();
     });
 
-    it('renders PrimeGradebookSummaryBanner', () => {
+    it('renders PrimeTrainingGradebookSummary', () => {
       const { getByTestId } = render(
         <PrimeGradebook
           training={makeTraining()}

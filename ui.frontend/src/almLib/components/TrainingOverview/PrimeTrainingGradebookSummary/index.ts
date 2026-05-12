@@ -9,11 +9,11 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-export { default as PrimeGradebookSummaryBanner } from './PrimeGradebookSummaryBanner';
+export { default as PrimeTrainingGradebookSummary } from './PrimeTrainingGradebookSummary';
 export type {
   PrimeGradebookMandatoryProgress,
-  PrimeGradebookSummaryBannerProps,
-  PrimeGradebookSummaryBannerVariant,
-} from './PrimeGradebookSummaryBanner';
+  PrimeTrainingGradebookSummaryProps,
+  PrimeTrainingGradebookSummaryVariant,
+} from './PrimeTrainingGradebookSummary';
 export type { GradebookSummaryState } from '../../../utils/gradebookUtils';
-export { getPrimeGradebookSummaryBannerVariant } from './PrimeGradebookSummaryBanner';
+export { getPrimeTrainingGradebookSummaryVariant } from './PrimeTrainingGradebookSummary';

@@ -16,14 +16,14 @@ import CloseCircle from '@spectrum-icons/workflow/CloseCircle';
 import React from 'react';
 import { GradebookSummaryState } from '../../../utils/gradebookUtils';
 import { GetTranslation, GetTranslationsReplaced } from '../../../utils/translationService';
-import styles from './PrimeGradebookSummaryBanner.module.css';
+import styles from './PrimeTrainingGradebookSummary.module.css';
 
 export type PrimeGradebookMandatoryProgress = {
   completed: number;
   total: number;
 };
 
-export type PrimeGradebookSummaryBannerProps = {
+export type PrimeTrainingGradebookSummaryProps = {
   passingCriteriaText: string;
   summaryState: GradebookSummaryState;
   mandatoryProgress: PrimeGradebookMandatoryProgress;
@@ -31,20 +31,20 @@ export type PrimeGradebookSummaryBannerProps = {
   gradebookPassingScore?: number | null;
 };
 
-export type PrimeGradebookSummaryBannerVariant = GradebookSummaryState;
+export type PrimeTrainingGradebookSummaryVariant = GradebookSummaryState;
 
-export const getPrimeGradebookSummaryBannerVariant = (
+export const getPrimeTrainingGradebookSummaryVariant = (
   summaryState: GradebookSummaryState
-): PrimeGradebookSummaryBannerVariant => summaryState;
+): PrimeTrainingGradebookSummaryVariant => summaryState;
 
-const VARIANT_ICON_MAP: Partial<Record<PrimeGradebookSummaryBannerVariant, React.ReactElement>> = {
+const VARIANT_ICON_MAP: Partial<Record<PrimeTrainingGradebookSummaryVariant, React.ReactElement>> = {
   PASSED: <CheckmarkCircle />,
   PENDING: <AlertCircle />,
   IN_PROGRESS: <AlertCircle />,
   FAILED: <CloseCircle />,
 };
 
-const VARIANT_TEXT_KEY_MAP: Partial<Record<PrimeGradebookSummaryBannerVariant, string>> = {
+const VARIANT_TEXT_KEY_MAP: Partial<Record<PrimeTrainingGradebookSummaryVariant, string>> = {
   PASSED: 'alm.overview.gradebook.passed',
   NOT_STARTED: 'alm.overview.gradebook.notStarted',
   PENDING: 'alm.overview.gradebook.completionPending',
@@ -52,9 +52,9 @@ const VARIANT_TEXT_KEY_MAP: Partial<Record<PrimeGradebookSummaryBannerVariant, s
   FAILED: 'alm.overview.gradebook.failed',
 };
 
-const getIcon = (variant: PrimeGradebookSummaryBannerVariant) => VARIANT_ICON_MAP[variant] ?? null;
+const getIcon = (variant: PrimeTrainingGradebookSummaryVariant) => VARIANT_ICON_MAP[variant] ?? null;
 
-const getText = (variant: PrimeGradebookSummaryBannerVariant) => {
+const getText = (variant: PrimeTrainingGradebookSummaryVariant) => {
   const key = VARIANT_TEXT_KEY_MAP[variant];
   return key ? GetTranslation(key, true) : null;
 };
@@ -80,14 +80,14 @@ const GradebookAggregateTooltip: React.FC = () => (
   </span>
 );
 
-const PrimeGradebookSummaryBanner: React.FC<PrimeGradebookSummaryBannerProps> = ({
+const PrimeTrainingGradebookSummary: React.FC<PrimeTrainingGradebookSummaryProps> = ({
   passingCriteriaText,
   summaryState,
   mandatoryProgress,
   aggregateFormatted,
   gradebookPassingScore,
 }) => {
-  const variant = getPrimeGradebookSummaryBannerVariant(summaryState);
+  const variant = getPrimeTrainingGradebookSummaryVariant(summaryState);
 
   return (
     <div
@@ -151,4 +151,4 @@ const PrimeGradebookSummaryBanner: React.FC<PrimeGradebookSummaryBannerProps> = 
   );
 };
 
-export default PrimeGradebookSummaryBanner;
+export default PrimeTrainingGradebookSummary;

@@ -19,7 +19,7 @@ import { useUserContext } from '../../../contextProviders/userContextProvider';
 import { ENGLISH_LOCALE } from '../../../utils/constants';
 import { usePrimeGradebookDerivedMetrics } from '../../../hooks/training';
 import { PrimeGradebookModuleTable } from '../PrimeGradebookModuleTable';
-import { PrimeGradebookSummaryBanner } from '../PrimeGradebookSummaryBanner';
+import { PrimeTrainingGradebookSummary } from '../PrimeTrainingGradebookSummary';
 import styles from './PrimeGradebook.module.css';
 
 const PrimeGradebook: React.FC<{
@@ -44,7 +44,7 @@ const PrimeGradebook: React.FC<{
 
   return (
     <div data-automationid="prime-gradebook-container" className={styles.root}>
-      <PrimeGradebookSummaryBanner
+      <PrimeTrainingGradebookSummary
         passingCriteriaText={passingCriteriaText}
         summaryState={summaryState}
         mandatoryProgress={progressMetrics}

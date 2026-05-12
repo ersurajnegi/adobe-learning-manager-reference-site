@@ -134,7 +134,7 @@ describe('PrimeGradebookModuleTable', () => {
         <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />
       );
       const headers = Array.from(container.querySelectorAll('th')).map(th => th.textContent);
-      expect(headers).toContain('alm.overview.gradebook.column.module');
+      expect(headers).toContain('alm.text.module');
       expect(headers).toContain('alm.overview.gradebook.column.status');
       expect(headers).toContain('alm.overview.gradebook.column.weightage');
       expect(headers).toContain('alm.overview.gradebook.column.score');

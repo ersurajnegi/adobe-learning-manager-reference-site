@@ -206,7 +206,7 @@
   "alm.overview.weightage.percent": "${percent} % weightage",
   "alm.overview.weightage.percentValue": "${percent} %",
   "alm.overview.weightage.none": "No weightage",
-  "alm.overview.gradebook.column.module": "Module",
+  "alm.text.module": "Module",
   "alm.overview.gradebook.column.weightage": "Weightage",
   "alm.overview.gradebook.column.status": "Status",
   "alm.overview.gradebook.column.score": "Score",

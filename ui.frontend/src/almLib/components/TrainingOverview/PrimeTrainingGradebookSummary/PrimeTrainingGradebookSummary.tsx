@@ -9,7 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { ContextualHelp } from '@adobe/react-spectrum';
+import { ContextualHelp, Link } from '@adobe/react-spectrum';
 import AlertCircle from '@spectrum-icons/workflow/AlertCircle';
 import CheckmarkCircle from '@spectrum-icons/workflow/CheckmarkCircle';
 import CloseCircle from '@spectrum-icons/workflow/CloseCircle';
@@ -75,6 +75,11 @@ const GradebookAggregateTooltip: React.FC = () => (
         <p className={styles.aggregateTooltipPara}>
           {GetTranslation('alm.overview.gradebook.aggregateScore.tooltipPara2', true)}
         </p>
+
+        {/* TODO: Update the link href */}
+        <Link href="" rel="noopener noreferrer">
+          {GetTranslation('alm.text.learnMore', true)}
+        </Link>
       </div>
     </ContextualHelp>
   </span>

@@ -46,7 +46,7 @@ import { Content, InlineAlert, Key } from '@adobe/react-spectrum';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
 import { GetTranslationsReplaced } from '../../../utils/translationService';
 import { PrimeDiscussionList } from '../PrimeDiscussionList';
-import { PrimeGradebookList } from '../PrimeGradebookList';
+import { PrimeGradebook } from '../PrimeGradebook';
 import { ALMLoader } from '../../Common/ALMLoader';
 import { PrimeTrainingGradebookBanner } from '../PrimeTrainingGradebookBanner';
 import { useCourseGradebook } from '../../../hooks/training';
@@ -197,15 +197,7 @@ const PrimeCourseOverview: React.FC<{
   const TAB_KEY_MODULES = 'Modules';
   const TAB_KEY_GRADEBOOK = 'Gradebook';
 
-  const [courseOverviewTab, setCourseOverviewTab] = useState<Key>(() => {
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get('tab')?.toLowerCase() === TAB_KEY_GRADEBOOK.toLowerCase()) {
-        return TAB_KEY_GRADEBOOK;
-      }
-    }
-    return TAB_KEY_MODULES;
-  });
+  const [courseOverviewTab, setCourseOverviewTab] = useState(TAB_KEY_MODULES);
 
   useEffect(() => {
     if (!showGradebook && courseOverviewTab === TAB_KEY_GRADEBOOK) {
@@ -472,7 +464,7 @@ const PrimeCourseOverview: React.FC<{
         </Item>
         {showGradebook && (
           <Item key={TAB_KEY_GRADEBOOK}>
-            <PrimeGradebookList
+            <PrimeGradebook
               training={training}
               trainingInstance={trainingInstance}
               loResources={gradebookOrderedResources}

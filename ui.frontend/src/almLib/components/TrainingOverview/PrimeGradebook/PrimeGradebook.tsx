@@ -32,9 +32,9 @@ import {
 import { GetTranslation } from '../../../utils/translationService';
 import { PrimeGradebookModuleTable } from '../PrimeGradebookModuleTable';
 import { PrimeGradebookSummaryBanner } from '../PrimeGradebookSummaryBanner';
-import styles from './PrimeGradebookList.module.css';
+import styles from './PrimeGradebook.module.css';
 
-const PrimeGradebookList: React.FC<{
+const PrimeGradebook: React.FC<{
   training: PrimeLearningObject;
   trainingInstance: PrimeLearningObjectInstance;
   loResources: PrimeLearningObjectResource[];
@@ -121,4 +121,4 @@ const PrimeGradebookList: React.FC<{
   );
 };
 
-export default PrimeGradebookList;
+export default PrimeGradebook;

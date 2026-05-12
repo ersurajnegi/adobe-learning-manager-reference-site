@@ -12,7 +12,7 @@ governing permissions and limitations under the License.
 
 import React from 'react';
 import { render } from '@testing-library/react';
-import PrimeGradebookList from '@components/TrainingOverview/PrimeGradebookList/PrimeGradebookList';
+import PrimeGradebook from '@almLib/components/TrainingOverview/PrimeGradebook/PrimeGradebook';
 import {
   PrimeLearningObject,
   PrimeLearningObjectInstance,
@@ -93,7 +93,7 @@ const makeResource = (
   overrides: Partial<PrimeLearningObjectResource> = {}
 ): PrimeLearningObjectResource => ({ id, mandatory: false, ...overrides } as PrimeLearningObjectResource);
 
-describe('PrimeGradebookList', () => {
+describe('PrimeGradebook', () => {
   const instance = makeInstance();
 
   beforeEach(() => {
@@ -104,7 +104,7 @@ describe('PrimeGradebookList', () => {
   describe('empty state', () => {
     it('renders the no-modules message when loResources is empty', () => {
       const { container } = render(
-        <PrimeGradebookList
+        <PrimeGradebook
           training={makeTraining()}
           trainingInstance={instance}
           loResources={[]}
@@ -115,14 +115,14 @@ describe('PrimeGradebookList', () => {
 
     it('renders the no-modules message when loResources is null or undefined', () => {
       const { container: nullContainer } = render(
-        <PrimeGradebookList
+        <PrimeGradebook
           training={makeTraining()}
           trainingInstance={instance}
           loResources={null as unknown as PrimeLearningObjectResource[]}
         />
       );
       const { container: undefinedContainer } = render(
-        <PrimeGradebookList
+        <PrimeGradebook
           training={makeTraining()}
           trainingInstance={instance}
           loResources={undefined as unknown as PrimeLearningObjectResource[]}
@@ -134,7 +134,7 @@ describe('PrimeGradebookList', () => {
 
     it('does not render the gradebook container when loResources is empty', () => {
       const { container } = render(
-        <PrimeGradebookList
+        <PrimeGradebook
           training={makeTraining()}
           trainingInstance={instance}
           loResources={[]}
@@ -147,7 +147,7 @@ describe('PrimeGradebookList', () => {
   describe('with modules', () => {
     it('renders the gradebook container with the correct automation id', () => {
       const { container } = render(
-        <PrimeGradebookList
+        <PrimeGradebook
           training={makeTraining()}
           trainingInstance={instance}
           loResources={[makeResource('r1')]}
@@ -158,7 +158,7 @@ describe('PrimeGradebookList', () => {
 
     it('renders PrimeGradebookSummaryBanner', () => {
       const { getByTestId } = render(
-        <PrimeGradebookList
+        <PrimeGradebook
           training={makeTraining()}
           trainingInstance={instance}
           loResources={[makeResource('r1')]}
@@ -170,7 +170,7 @@ describe('PrimeGradebookList', () => {
     it('renders PrimeGradebookModuleTable with all resources', () => {
       const resources = [makeResource('r1'), makeResource('r2')];
       const { getByTestId } = render(
-        <PrimeGradebookList
+        <PrimeGradebook
           training={makeTraining()}
           trainingInstance={instance}
           loResources={resources}
@@ -181,7 +181,7 @@ describe('PrimeGradebookList', () => {
 
     it('sets summaryState to NOT_STARTED when there is no enrollment activity and the course is not passed', () => {
       const { getByTestId } = render(
-        <PrimeGradebookList
+        <PrimeGradebook
           training={makeTraining()}
           trainingInstance={instance}
           loResources={[makeResource('r1')]}
@@ -197,7 +197,7 @@ describe('PrimeGradebookList', () => {
       });
       (checkIsEnrolled as jest.Mock).mockReturnValue(true);
       const { getByTestId } = render(
-        <PrimeGradebookList
+        <PrimeGradebook
           training={makeTraining()}
           trainingInstance={instance}
           loResources={[makeResource('r1', { mandatory: true })]}
@@ -208,7 +208,7 @@ describe('PrimeGradebookList', () => {
 
     it('uses the score dash translation for aggregate when there is no gradebook contribution yet', () => {
       const { getByTestId } = render(
-        <PrimeGradebookList
+        <PrimeGradebook
           training={makeTraining()}
           trainingInstance={instance}
           loResources={[makeResource('r1', { weight: 100 })]}
@@ -226,7 +226,7 @@ describe('PrimeGradebookList', () => {
       });
       (checkIsEnrolled as jest.Mock).mockReturnValue(true);
       const { getByTestId } = render(
-        <PrimeGradebookList
+        <PrimeGradebook
           training={makeTraining()}
           trainingInstance={instance}
           loResources={[makeResource('r1', { weight: 100 })]}
@@ -238,7 +238,7 @@ describe('PrimeGradebookList', () => {
 
     it('passes mandatoryProgress to the summary banner', () => {
       const { getByTestId } = render(
-        <PrimeGradebookList
+        <PrimeGradebook
           training={makeTraining()}
           trainingInstance={instance}
           loResources={[makeResource('r1', { mandatory: true })]}
@@ -251,7 +251,7 @@ describe('PrimeGradebookList', () => {
 
     it('passes contributionHeaderTooltip to the module table', () => {
       const { getByTestId } = render(
-        <PrimeGradebookList
+        <PrimeGradebook
           training={makeTraining()}
           trainingInstance={instance}
           loResources={[makeResource('r1')]}
@@ -265,7 +265,7 @@ describe('PrimeGradebookList', () => {
     it('uses all-modules passing criteria copy when every gradebook row is mandatory', () => {
       const resources = [makeResource('r1', { mandatory: true })];
       const { getByTestId } = render(
-        <PrimeGradebookList
+        <PrimeGradebook
           training={makeTraining({
             hasOptionalLoResources: false,
             loResourceCompletionCount: resources.length,
@@ -281,7 +281,7 @@ describe('PrimeGradebookList', () => {
 
     it('uses complete-any-N passing criteria key when not all-core-mandatory', () => {
       const { getByTestId } = render(
-        <PrimeGradebookList
+        <PrimeGradebook
           training={makeTraining({
             hasOptionalLoResources: true,
             loResourceCompletionCount: 0,
@@ -297,7 +297,7 @@ describe('PrimeGradebookList', () => {
       (getEnrollment as jest.Mock).mockReturnValue({ hasPassed: false, loResourceGrades: [] });
       (checkIsEnrolled as jest.Mock).mockReturnValue(true);
       const { getByTestId } = render(
-        <PrimeGradebookList
+        <PrimeGradebook
           training={makeTraining({
             hasOptionalLoResources: true,
             loResourceCompletionCount: 1,
@@ -316,7 +316,7 @@ describe('PrimeGradebookList', () => {
       (getEnrollment as jest.Mock).mockReturnValue({ hasPassed: false, loResourceGrades: [] });
       (checkIsEnrolled as jest.Mock).mockReturnValue(true);
       const { getByTestId } = render(
-        <PrimeGradebookList
+        <PrimeGradebook
           training={makeTraining({ hasOptionalLoResources: false, loResourceCompletionCount: 0 })}
           trainingInstance={instance}
           loResources={[makeResource('r1')]}
@@ -330,7 +330,7 @@ describe('PrimeGradebookList', () => {
       (getEnrollment as jest.Mock).mockReturnValue({ hasPassed: false, loResourceGrades: [] });
       (checkIsEnrolled as jest.Mock).mockReturnValue(true);
       const { getByTestId } = render(
-        <PrimeGradebookList
+        <PrimeGradebook
           training={makeTraining({ hasOptionalLoResources: false, loResourceCompletionCount: 0 })}
           trainingInstance={instance}
           loResources={[makeResource('r1')]}

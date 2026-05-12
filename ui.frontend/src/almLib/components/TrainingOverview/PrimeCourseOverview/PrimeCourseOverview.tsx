@@ -28,6 +28,7 @@ import {
   MAX_DISCUSSION_COMMENT_LENGTH,
   MIN_DISCUSSION_COMMENT_LENGTH,
   EXTERNAL_STR,
+  COURSE_OVERVIEW_TAB_KEYS,
 } from '../../../utils/constants';
 import { calculateSecondsToTime } from '../../../utils/dateTime';
 import {
@@ -194,14 +195,12 @@ const PrimeCourseOverview: React.FC<{
     isEnrolled,
   });
 
-  const TAB_KEY_MODULES = 'Modules';
-  const TAB_KEY_GRADEBOOK = 'Gradebook';
-
-  const [courseOverviewTab, setCourseOverviewTab] = useState(TAB_KEY_MODULES);
+  type CourseOverviewTabKey = (typeof COURSE_OVERVIEW_TAB_KEYS)[keyof typeof COURSE_OVERVIEW_TAB_KEYS];
+  const [courseOverviewTab, setCourseOverviewTab] = useState<CourseOverviewTabKey>(COURSE_OVERVIEW_TAB_KEYS.MODULES);
 
   useEffect(() => {
-    if (!showGradebook && courseOverviewTab === TAB_KEY_GRADEBOOK) {
-      setCourseOverviewTab(TAB_KEY_MODULES);
+    if (!showGradebook && courseOverviewTab === COURSE_OVERVIEW_TAB_KEYS.GRADEBOOK) {
+      setCourseOverviewTab(COURSE_OVERVIEW_TAB_KEYS.MODULES);
     }
   }, [showGradebook, courseOverviewTab]);
 
@@ -333,7 +332,7 @@ const PrimeCourseOverview: React.FC<{
     }
   };
   const tabSelectionChangeHandler = (key: Key) => {
-    setCourseOverviewTab(key);
+    setCourseOverviewTab(key as string);
     if (key === 'Discussion') {
       getDiscussionList();
     } else if (key === 'Notes') {
@@ -351,13 +350,13 @@ const PrimeCourseOverview: React.FC<{
       onSelectionChange={tabSelectionChangeHandler}
     >
       <TabList id="tabList" UNSAFE_className={classNames}>
-        <Item key={TAB_KEY_MODULES}>
+        <Item key={COURSE_OVERVIEW_TAB_KEYS.MODULES}>
           {isPartOfParentLO
             ? GetTranslation('alm.text.curriculum')
             : GetTranslation('alm.training.modules', true)}
         </Item>
         {showGradebook && (
-          <Item key={TAB_KEY_GRADEBOOK}>{GetTranslation('alm.text.gradebook', true)}</Item>
+          <Item key={COURSE_OVERVIEW_TAB_KEYS.GRADEBOOK}>{GetTranslation('alm.text.gradebook', true)}</Item>
         )}
         {showTestout && <Item key="Testout">{GetTranslation('alm.text.testout', true)}</Item>}
         {showNotesTab && <Item key="Notes">{GetTranslation('alm.text.notes')}</Item>}
@@ -366,10 +365,10 @@ const PrimeCourseOverview: React.FC<{
         )}
       </TabList>
       <TabPanels UNSAFE_className={styles.tabPanels}>
-        <Item key={TAB_KEY_MODULES}>
+        <Item key={COURSE_OVERVIEW_TAB_KEYS.MODULES}>
           {showGradebook && (
             <PrimeTrainingGradebookBanner
-              onViewGradebook={() => setCourseOverviewTab(TAB_KEY_GRADEBOOK)}
+              onViewGradebook={() => setCourseOverviewTab(COURSE_OVERVIEW_TAB_KEYS.GRADEBOOK)}
             />
           )}
           {preWorkResources?.length > 0 && (
@@ -463,7 +462,7 @@ const PrimeCourseOverview: React.FC<{
           )}
         </Item>
         {showGradebook && (
-          <Item key={TAB_KEY_GRADEBOOK}>
+          <Item key={COURSE_OVERVIEW_TAB_KEYS.GRADEBOOK}>
             <PrimeGradebook
               training={training}
               trainingInstance={trainingInstance}
@@ -473,7 +472,7 @@ const PrimeCourseOverview: React.FC<{
           </Item>
         )}
         {showTestout && (
-          <Item key="Testout">
+          <Item key={COURSE_OVERVIEW_TAB_KEYS.TESTOUT}>
             <PrimeModuleList
               launchPlayerHandler={launchPlayerHandler}
               loResources={testOutResources}
@@ -502,7 +501,7 @@ const PrimeCourseOverview: React.FC<{
           </Item>
         )}
         {showNotesTab && (
-          <Item key="Notes">
+          <Item key={COURSE_OVERVIEW_TAB_KEYS.NOTES}>
             {isLoadingNotes ? (
               <ALMLoader />
             ) : Object.keys(notesWithoutBookmarks[0] || {}).length ? (
@@ -569,7 +568,7 @@ const PrimeCourseOverview: React.FC<{
           </Item>
         )}
 
-        <Item key="Discussion">
+        <Item key={COURSE_OVERVIEW_TAB_KEYS.DISCUSSION}>
           {isDiscussionLoading ? (
             <ALMLoader />
           ) : (

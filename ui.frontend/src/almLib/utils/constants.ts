@@ -457,3 +457,11 @@ export const GRADEBOOK_STATES = {
   PASSED: 'PASSED',
   IN_PROGRESS: 'IN_PROGRESS',
 } as const;
+
+export const COURSE_OVERVIEW_TAB_KEYS = {
+  MODULES: 'Modules',
+  GRADEBOOK: 'Gradebook',
+  TESTOUT: 'Testout',
+  NOTES: 'Notes',
+  DISCUSSION: 'Discussion',
+} as const;

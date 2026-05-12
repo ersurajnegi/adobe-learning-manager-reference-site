@@ -208,3 +208,61 @@ governing permissions and limitations under the License.
   display: block;
   margin: 0;
 }
+
+/* Narrow viewports: avoid cramped two-column layout and pill overlap */
+@media screen and (max-width: 640px) {
+  .summaryBanner {
+    padding: 14px 16px;
+  }
+
+  .summaryTop {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .passingCriteria,
+  .passingCriteriaSpacer {
+    flex: 0 1 auto;
+  }
+
+  .completionPendingPill {
+    margin-right: 0;
+    align-self: flex-start;
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .summaryMetrics {
+    flex-direction: column;
+    align-items: stretch;
+    margin-top: 12px;
+  }
+
+  .metricDivider {
+    width: 100%;
+    height: 2px;
+    margin: 14px 0;
+  }
+
+  .metricBlock {
+    align-items: center;
+    text-align: center;
+  }
+
+  .metricValueWithInfo {
+    justify-content: center;
+  }
+
+  .metricSub {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+}
+
+@media screen and (max-width: 450px) {
+  .metricValue,
+  .metricValueWithInfo {
+    font-size: 18px;
+  }
+}

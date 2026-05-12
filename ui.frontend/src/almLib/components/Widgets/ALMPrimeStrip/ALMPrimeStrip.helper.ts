@@ -87,13 +87,13 @@ export function showPRLInfo(widget: Widget): boolean {
 
 export function showRating(lo: PrimeLearningObject, account: PrimeAccount): boolean {
   const { loType } = lo;
-  const { showRating } = account;
+  const showRating = account?.showRating;
 
-  return (loType === LEARNING_PROGRAM || loType === COURSE) && showRating;
+  return (loType === LEARNING_PROGRAM || loType === COURSE) && !!showRating;
 }
 export function showEffectivenessIndex(lo: PrimeLearningObject, account: PrimeAccount): boolean {
-  const { showEffectiveness } = account;
-  return showEffectiveness && lo.effectivenessIndex != undefined;
+  const showEffectiveness = account?.showEffectiveness;
+  return !!showEffectiveness && lo.effectivenessIndex != undefined;
 }
 export function showRecommendedReason(widget: Widget, lo: PrimeLearningObject): boolean {
   return [WidgetTypeNew.ADMIN_RECO, WidgetTypeNew.AOI_RECO, WidgetTypeNew.TRENDING_RECO].includes(

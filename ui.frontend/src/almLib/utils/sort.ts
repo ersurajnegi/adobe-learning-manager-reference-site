@@ -114,7 +114,7 @@ export const allSortOptions = (GetTranslation: Function) => {
 export const getAvailableSortOptions = (account: PrimeAccount, GetTranslation: Function) => {
   const isPrlEnabled = account?.prlCriteria?.enabled;
   const isCPENew = account?.recommendationAccountType === CPENEW;
-  const immersiveLayout = account.learnerLayout === 'IMMERSIVE';
+  const immersiveLayout = account?.learnerLayout === 'IMMERSIVE';
   const isMostRecommendedDefault = isPrlEnabled || (isCPENew && immersiveLayout);
   const isMyLearning = isMyLearningPage();
   const isGuest = getALMConfig().guest;

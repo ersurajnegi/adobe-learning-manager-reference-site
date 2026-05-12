@@ -452,7 +452,7 @@ export const getComputedDisplayType = async (): Promise<string> => {
     //if we get displayType from widgetConfig
     if (widgetConfig.displayType) {
       displayType = widgetConfig.displayType;
-    } else {
+    } else if (getALMObject().isPrimeUserLoggedIn()) {
       const account = await getALMAccountInternal(displayType);
       if (account?.prlCriteria?.enabled) {
         displayType = 'DESKTOP_HOME_PRL_PG';

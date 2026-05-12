@@ -60,7 +60,7 @@ const useCardIcon = (training: PrimeLearningObject, backgroundSize?: string) => 
         listThumbnailBgStyle: {} as CardBgStyle,
       };
     }
-    const cardIconUrl = account.enableCardIcons ? GetTileImageFromId(training.id) : '';
+    const cardIconUrl = account?.enableCardIcons ? GetTileImageFromId(training.id) : '';
     const color = GetTileColor(training.id);
     return {
       cardIconUrl,

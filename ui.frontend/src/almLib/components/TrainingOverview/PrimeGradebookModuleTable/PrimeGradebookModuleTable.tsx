@@ -10,17 +10,18 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import React from 'react';
+import { ActionButton, Tooltip, TooltipTrigger } from '@adobe/react-spectrum';
 import {
   PrimeLearningObject,
   PrimeLearningObjectInstance,
   PrimeLearningObjectResource,
 } from '../../../models/PrimeModels';
 import { ENGLISH_LOCALE } from '../../../utils/constants';
+import { useUserContext } from '../../../contextProviders/userContextProvider';
+import { ALM_TOOLTIP } from '../../../utils/inline_svg';
 import {
   GetTranslation,
 } from '../../../utils/translationService';
-import { useUserContext } from '../../../contextProviders/userContextProvider';
-import { ALMTooltip } from '../../Common/ALMTooltip';
 import styles from './PrimeGradebookModuleTable.module.css';
 import PrimeGradebookModuleRow from './PrimeGradebookModuleRow';
 
@@ -71,8 +72,24 @@ const PrimeGradebookModuleTable: React.FC<PrimeGradebookModuleTableProps> = ({
               scope="col"
               className={`${styles.thNumeric} ${styles.cellContribution} ${styles.thContribution}`}
             >
-              {GetTranslation('alm.overview.gradebook.column.contribution', true)}
-              <ALMTooltip message={contributionHeaderTooltip} />
+              <span className={styles.contributionHeader}>
+                {GetTranslation('alm.overview.gradebook.column.contribution', true)}
+                <span
+                  className={styles.thContributionTooltip}
+                  data-automationid="gradebook-contribution-header-tooltip"
+                >
+                  <TooltipTrigger placement="bottom" delay={300} trigger="hover">
+                    <ActionButton
+                      isQuiet
+                      UNSAFE_className={styles.contributionTooltipTrigger}
+                      aria-label={GetTranslation('text.moreInformation', true)}
+                    >
+                      {ALM_TOOLTIP()}
+                    </ActionButton>
+                    <Tooltip>{contributionHeaderTooltip}</Tooltip>
+                  </TooltipTrigger>
+                </span>
+              </span>
             </th>
           </tr>
         </thead>

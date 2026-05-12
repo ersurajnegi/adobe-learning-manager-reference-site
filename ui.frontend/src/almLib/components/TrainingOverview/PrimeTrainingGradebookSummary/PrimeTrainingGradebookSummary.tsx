@@ -62,7 +62,7 @@ const getText = (variant: PrimeTrainingGradebookSummaryVariant) => {
 const GradebookAggregateTooltip: React.FC = () => (
   <span className={styles.aggregateTooltipWrap}>
     <ContextualHelp
-      variant="info"
+      variant="help"
       placement="bottom start"
       aria-label={GetTranslation('alm.overview.gradebook.aggregateScore.infoAria', true)}
       data-automationid="gradebook-aggregate-info-btn"

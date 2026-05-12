@@ -57,8 +57,14 @@ governing permissions and limitations under the License.
 
 .thContribution {
   padding-right: 16px;
-  position: relative;
   border-top-right-radius: 10px;
+}
+
+.contributionHeader {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
 }
 
 .row {
@@ -232,9 +238,19 @@ governing permissions and limitations under the License.
 }
 
 .thContributionTooltip {
-  display: flex;
-  position: relative;
-  width: 18px;
-  height: 18px;
+  display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
+}
+
+.contributionTooltipTrigger {
+  min-width: 0;
+  min-height: 0;
+  padding: 2px;
+}
+
+.contributionTooltipTrigger svg {
+  width: 16px;
+  height: 16px;
+  transform: scale(0.7) rotate(180deg);
 }

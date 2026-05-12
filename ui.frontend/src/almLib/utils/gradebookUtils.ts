@@ -242,7 +242,7 @@ export function getGradebookProgressMetrics(
 }
 
 /** Match enrollment grade row to a learning-object resource id. */
-export function getGradeForResource(
+export function getGradeFormLoResource(
   grades: PrimeLearningObjectResourceGrade[] | undefined,
   loResourceId: string
 ): PrimeLearningObjectResourceGrade | undefined {
@@ -275,11 +275,11 @@ export function getWeightedContributionPercent(
 
 export function sumWeightedGradebookContributions(
   loResources: PrimeLearningObjectResource[],
-  getGradeForResourceId: (loResourceId: string) => PrimeLearningObjectResourceGrade | undefined
+  getGradeFormLoResourceId: (loResourceId: string) => PrimeLearningObjectResourceGrade | undefined
 ): number {
   let sum = 0;
   for (const resource of loResources) {
-    const grade = getGradeForResourceId(resource.id);
+    const grade = getGradeFormLoResourceId(resource.id);
     const scorePercent = getModuleScorePercent(grade);
     const weight = getModuleGradebookWeight(resource);
     const contribution = getWeightedContributionPercent(weight, scorePercent);
@@ -296,10 +296,10 @@ export function sumWeightedGradebookContributions(
  */
 export function hasAnyGradebookContribution(
   loResources: PrimeLearningObjectResource[],
-  getGradeForResourceId: (loResourceId: string) => PrimeLearningObjectResourceGrade | undefined
+  getGradeFormLoResourceId: (loResourceId: string) => PrimeLearningObjectResourceGrade | undefined
 ): boolean {
   return loResources.some(resource => {
-    const grade = getGradeForResourceId(resource.id);
+    const grade = getGradeFormLoResourceId(resource.id);
     const scorePercent = getModuleScorePercent(grade);
     const weight = getModuleGradebookWeight(resource);
     return getWeightedContributionPercent(weight, scorePercent) !== null;

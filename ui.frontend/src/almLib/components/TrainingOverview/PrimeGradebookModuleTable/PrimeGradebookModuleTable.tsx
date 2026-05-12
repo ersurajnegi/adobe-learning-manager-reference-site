@@ -21,7 +21,7 @@ import { getEnrollment } from '../../../utils/hooks';
 import { checkIsEnrolled } from '../../../utils/overview';
 import {
   formatGradebookPercent,
-  getGradeForResource,
+  getGradeFormLoResource,
   getModuleGradebookWeight,
   getModuleScorePercent,
   getWeightedContributionPercent,
@@ -41,7 +41,7 @@ const capitalizeFirstChar = (value: string) =>
 
 const getModuleStatusPill = (
   isEnrolled: boolean,
-  loResourceGrade: ReturnType<typeof getGradeForResource>
+  loResourceGrade: ReturnType<typeof getGradeFormLoResource>
 ): { statusLabel: string; statusPillClass: string } => {
   if (!isEnrolled) {
     return {
@@ -99,7 +99,7 @@ const GradebookModuleRow: React.FC<{
   const enrollment = getEnrollment(training, trainingInstance);
   const isEnrolled = checkIsEnrolled(enrollment);
 
-  const loResourceGrade = getGradeForResource(enrollment?.loResourceGrades, loResource.id);
+  const loResourceGrade = getGradeFormLoResource(enrollment?.loResourceGrades, loResource.id);
 
   const numericWeight = getModuleGradebookWeight(loResource);
   const weightLabel =

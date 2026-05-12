@@ -18,7 +18,7 @@ import {
 } from '../../models/PrimeModels';
 import { CONTENT, COURSE } from '../../utils/constants';
 import { filterLoReourcesBasedOnResourceType } from '../../utils/hooks';
-import { getGradeForResource, sumWeightedGradebookContributions } from '../../utils/gradebookUtils';
+import { getGradeFormLoResource, sumWeightedGradebookContributions } from '../../utils/gradebookUtils';
 
 export interface UseTrainingCompletionStatusCardParams {
   training: PrimeLearningObject;
@@ -45,8 +45,8 @@ export const useTrainingCompletionStatusCard = (
     [trainingInstance]
   );
 
-  const getGradeForResourceId = useMemo(
-    () => (loResourceId: string) => getGradeForResource(enrollment?.loResourceGrades, loResourceId),
+  const getGradeFormLoResourceId = useMemo(
+    () => (loResourceId: string) => getGradeFormLoResource(enrollment?.loResourceGrades, loResourceId),
     [enrollment?.loResourceGrades]
   );
 
@@ -54,8 +54,8 @@ export const useTrainingCompletionStatusCard = (
     if (!isCourse || !isEnrolled || !coreContentModules?.length) {
       return null;
     }
-    return sumWeightedGradebookContributions(coreContentModules, getGradeForResourceId);
-  }, [isCourse, isEnrolled, coreContentModules, getGradeForResourceId]);
+    return sumWeightedGradebookContributions(coreContentModules, getGradeFormLoResourceId);
+  }, [isCourse, isEnrolled, coreContentModules, getGradeFormLoResourceId]);
 
   const gradebookPassingScore = training.gradebookPassingScore;
   const minimumAggregateScoreRounded =

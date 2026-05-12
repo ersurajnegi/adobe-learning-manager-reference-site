@@ -22,7 +22,7 @@ import {
 
 const mockGetEnrollment = jest.fn(() => null);
 const mockCheckIsEnrolled = jest.fn(() => false);
-const mockGetGradeForResource = jest.fn(() => undefined);
+const mockgetGradeFormLoResource = jest.fn(() => undefined);
 const mockGetModuleGradebookWeight = jest.fn(() => null);
 const mockGetModuleScorePercent = jest.fn(() => null);
 const mockGetWeightedContributionPercent = jest.fn(() => null);
@@ -38,7 +38,7 @@ jest.mock('@utils/overview', () => ({
 
 jest.mock('@utils/gradebookUtils', () => ({
   formatGradebookPercent: (...args: any[]) => mockFormatGradebookPercent(...args),
-  getGradeForResource: (...args: any[]) => mockGetGradeForResource(...args),
+  getGradeFormLoResource: (...args: any[]) => mockgetGradeFormLoResource(...args),
   getModuleGradebookWeight: (...args: any[]) => mockGetModuleGradebookWeight(...args),
   getModuleScorePercent: (...args: any[]) => mockGetModuleScorePercent(...args),
   getWeightedContributionPercent: (...args: any[]) => mockGetWeightedContributionPercent(...args),
@@ -92,7 +92,7 @@ describe('PrimeGradebookModuleTable', () => {
   beforeEach(() => {
     mockGetEnrollment.mockReturnValue(null);
     mockCheckIsEnrolled.mockReturnValue(false);
-    mockGetGradeForResource.mockReturnValue(undefined);
+    mockgetGradeFormLoResource.mockReturnValue(undefined);
     mockGetModuleGradebookWeight.mockReturnValue(null);
     mockGetModuleScorePercent.mockReturnValue(null);
     mockGetWeightedContributionPercent.mockReturnValue(null);
@@ -210,7 +210,7 @@ describe('PrimeGradebookModuleTable', () => {
 
     it('shows completed when grade is completed and hasPassed', () => {
       mockCheckIsEnrolled.mockReturnValue(true);
-      mockGetGradeForResource.mockReturnValue(
+      mockgetGradeFormLoResource.mockReturnValue(
         makeGrade({ completed: true, hasPassed: true })
       );
       const { container } = render(
@@ -222,7 +222,7 @@ describe('PrimeGradebookModuleTable', () => {
 
     it('shows failed when grade is completed but not hasPassed', () => {
       mockCheckIsEnrolled.mockReturnValue(true);
-      mockGetGradeForResource.mockReturnValue(
+      mockgetGradeFormLoResource.mockReturnValue(
         makeGrade({ completed: true, hasPassed: false })
       );
       const { container } = render(
@@ -234,7 +234,7 @@ describe('PrimeGradebookModuleTable', () => {
 
     it('shows inProgress when enrolled and dateStarted is set but not yet completed', () => {
       mockCheckIsEnrolled.mockReturnValue(true);
-      mockGetGradeForResource.mockReturnValue(
+      mockgetGradeFormLoResource.mockReturnValue(
         makeGrade({ completed: false, dateStarted: '2024-01-01T00:00:00Z' })
       );
       const { container } = render(
@@ -246,7 +246,7 @@ describe('PrimeGradebookModuleTable', () => {
 
     it('shows notStarted when enrolled but no grade exists', () => {
       mockCheckIsEnrolled.mockReturnValue(true);
-      mockGetGradeForResource.mockReturnValue(undefined);
+      mockgetGradeFormLoResource.mockReturnValue(undefined);
       const { container } = render(
         <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />
       );
@@ -256,7 +256,7 @@ describe('PrimeGradebookModuleTable', () => {
 
     it('shows notStarted when enrolled, grade exists, but not started and not completed', () => {
       mockCheckIsEnrolled.mockReturnValue(true);
-      mockGetGradeForResource.mockReturnValue(
+      mockgetGradeFormLoResource.mockReturnValue(
         makeGrade({ completed: false, dateStarted: '', hasPassed: false })
       );
       const { container } = render(
@@ -364,7 +364,7 @@ describe('PrimeGradebookModuleTable', () => {
   describe('module row — score column', () => {
     it('shows score dash when getModuleScorePercent returns null', () => {
       mockCheckIsEnrolled.mockReturnValue(true);
-      mockGetGradeForResource.mockReturnValue(makeGrade());
+      mockgetGradeFormLoResource.mockReturnValue(makeGrade());
       mockGetModuleScorePercent.mockReturnValue(null);
       const { container } = render(
         <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />
@@ -375,7 +375,7 @@ describe('PrimeGradebookModuleTable', () => {
 
     it('shows score percent line when getModuleScorePercent returns a number', () => {
       mockCheckIsEnrolled.mockReturnValue(true);
-      mockGetGradeForResource.mockReturnValue(makeGrade());
+      mockgetGradeFormLoResource.mockReturnValue(makeGrade());
       mockGetModuleScorePercent.mockReturnValue(88.2);
       const { container } = render(
         <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />
@@ -386,7 +386,7 @@ describe('PrimeGradebookModuleTable', () => {
 
     it('shows score fraction line when grade has a positive maxScore', () => {
       mockCheckIsEnrolled.mockReturnValue(true);
-      mockGetGradeForResource.mockReturnValue(makeGrade({ score: 7, maxScore: 10 }));
+      mockgetGradeFormLoResource.mockReturnValue(makeGrade({ score: 7, maxScore: 10 }));
       mockGetModuleScorePercent.mockReturnValue(70);
       render(<PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />);
       expect(screen.getByText('alm.overview.gradebook.scoreParenFraction')).toBeTruthy();

@@ -13,7 +13,7 @@ governing permissions and limitations under the License.
 import * as translationService from '../../almLib/utils/translationService';
 import {
   formatGradebookPercent,
-  getGradeForResource,
+  getGradeFormLoResource,
   getGradebookProgressMetrics,
   getGradebookCompletionTargetN,
   getGradebookPassingCriteriaText,
@@ -61,9 +61,9 @@ const baseTraining = (overrides: Partial<PrimeLearningObject> = {}): PrimeLearni
   } as PrimeLearningObject);
 
 describe('gradebookUtils', () => {
-  describe('getGradeForResource', () => {
+  describe('getGradeFormLoResource', () => {
     it('returns undefined when grades missing', () => {
-      expect(getGradeForResource(undefined, 'res1')).toBeUndefined();
+      expect(getGradeFormLoResource(undefined, 'res1')).toBeUndefined();
     });
 
     it('matches first grade whose composite id includes the resource id', () => {
@@ -71,26 +71,26 @@ describe('gradebookUtils', () => {
         { id: 'prefix_res1_suffix', completed: true } as PrimeLearningObjectResourceGrade,
         { id: 'other', completed: false } as PrimeLearningObjectResourceGrade,
       ];
-      expect(getGradeForResource(grades, 'res1')).toBe(grades[0]);
+      expect(getGradeFormLoResource(grades, 'res1')).toBe(grades[0]);
     });
 
     it('treats resource id as literal substring (no RegExp metacharacters)', () => {
       const grades = [
         { id: 'grade.course.1', completed: true } as PrimeLearningObjectResourceGrade,
       ];
-      expect(getGradeForResource(grades, 'course.1')).toBe(grades[0]);
+      expect(getGradeFormLoResource(grades, 'course.1')).toBe(grades[0]);
     });
 
     it('returns undefined when grades array is empty or no id matches', () => {
-      expect(getGradeForResource([], 'res1')).toBeUndefined();
+      expect(getGradeFormLoResource([], 'res1')).toBeUndefined();
       expect(
-        getGradeForResource([{ id: 'other', completed: true } as PrimeLearningObjectResourceGrade], 'res1')
+        getGradeFormLoResource([{ id: 'other', completed: true } as PrimeLearningObjectResourceGrade], 'res1')
       ).toBeUndefined();
     });
 
     it('skips grades whose id is not a string', () => {
       const grades = [{ id: 123 as unknown as string, completed: true } as PrimeLearningObjectResourceGrade];
-      expect(getGradeForResource(grades, '1')).toBeUndefined();
+      expect(getGradeFormLoResource(grades, '1')).toBeUndefined();
     });
   });
 

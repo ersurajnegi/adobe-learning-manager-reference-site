@@ -19,7 +19,7 @@ import {
 import { getEnrollment } from '../../utils/hooks';
 import {
   formatGradebookPercent,
-  getGradeForResource,
+  getGradeFormLoResource,
   getGradebookPassingCriteriaText,
   getGradebookProgressMetrics,
   getGradebookSummaryState,
@@ -68,7 +68,7 @@ export const usePrimeGradebookDerivedMetrics = (
   const isCoursePassed = enrollment?.hasPassed === true;
 
   const getGradeForLoResourceId = useMemo(
-    () => (loResourceId: string) => getGradeForResource(enrollment?.loResourceGrades, loResourceId),
+    () => (loResourceId: string) => getGradeFormLoResource(enrollment?.loResourceGrades, loResourceId),
     [enrollment?.loResourceGrades]
   );
 

@@ -11,7 +11,7 @@ governing permissions and limitations under the License.
 */
 export { default as PrimeTrainingGradebookSummary } from './PrimeTrainingGradebookSummary';
 export type {
-  PrimeGradebookMandatoryProgress,
+  PrimeGradebookProgressMetrics,
   PrimeTrainingGradebookSummaryProps,
   PrimeTrainingGradebookSummaryVariant,
 } from './PrimeTrainingGradebookSummary';

@@ -13,12 +13,12 @@ governing permissions and limitations under the License.
 import * as translationService from '../../almLib/utils/translationService';
 import {
   formatGradebookPercent,
-  getGradeFormLoResource,
-  getGradebookProgressMetrics,
-  getGradebookCompletionTargetN,
-  getGradebookPassingCriteriaText,
-  getGradebookSummaryState,
-  getGradebookVisibleModules,
+  gradeByLoResourceIdFormLoResource,
+  gradeByLoResourceIdbookProgressMetrics,
+  gradeByLoResourceIdbookCompletionTargetN,
+  gradeByLoResourceIdbookPassingCriteriaText,
+  gradeByLoResourceIdbookSummaryState,
+  gradeByLoResourceIdbookVisibleModules,
   getLoResourceCompletionTargetCount,
   getModuleGradebookWeight,
   GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY,
@@ -61,9 +61,9 @@ const baseTraining = (overrides: Partial<PrimeLearningObject> = {}): PrimeLearni
   } as PrimeLearningObject);
 
 describe('gradebookUtils', () => {
-  describe('getGradeFormLoResource', () => {
+  describe('gradeByLoResourceIdFormLoResource', () => {
     it('returns undefined when grades missing', () => {
-      expect(getGradeFormLoResource(undefined, 'res1')).toBeUndefined();
+      expect(gradeByLoResourceIdFormLoResource(undefined, 'res1')).toBeUndefined();
     });
 
     it('matches first grade whose composite id includes the resource id', () => {
@@ -71,42 +71,42 @@ describe('gradebookUtils', () => {
         { id: 'prefix_res1_suffix', completed: true } as PrimeLearningObjectResourceGrade,
         { id: 'other', completed: false } as PrimeLearningObjectResourceGrade,
       ];
-      expect(getGradeFormLoResource(grades, 'res1')).toBe(grades[0]);
+      expect(gradeByLoResourceIdFormLoResource(grades, 'res1')).toBe(grades[0]);
     });
 
     it('treats resource id as literal substring (no RegExp metacharacters)', () => {
       const grades = [
         { id: 'grade.course.1', completed: true } as PrimeLearningObjectResourceGrade,
       ];
-      expect(getGradeFormLoResource(grades, 'course.1')).toBe(grades[0]);
+      expect(gradeByLoResourceIdFormLoResource(grades, 'course.1')).toBe(grades[0]);
     });
 
     it('returns undefined when grades array is empty or no id matches', () => {
-      expect(getGradeFormLoResource([], 'res1')).toBeUndefined();
+      expect(gradeByLoResourceIdFormLoResource([], 'res1')).toBeUndefined();
       expect(
-        getGradeFormLoResource([{ id: 'other', completed: true } as PrimeLearningObjectResourceGrade], 'res1')
+        gradeByLoResourceIdFormLoResource([{ id: 'other', completed: true } as PrimeLearningObjectResourceGrade], 'res1')
       ).toBeUndefined();
     });
 
     it('skips grades whose id is not a string', () => {
       const grades = [{ id: 123 as unknown as string, completed: true } as PrimeLearningObjectResourceGrade];
-      expect(getGradeFormLoResource(grades, '1')).toBeUndefined();
+      expect(gradeByLoResourceIdFormLoResource(grades, '1')).toBeUndefined();
     });
   });
 
-  describe('getGradebookVisibleModules', () => {
+  describe('gradeByLoResourceIdbookVisibleModules', () => {
     const modA = baseResource('a', true, null);
     const modB = baseResource('b', false, null);
     const modC = baseResource('c', false, 25);
     const ordered = [modA, modB, modC];
 
     it('returns empty when loResources is empty', () => {
-      expect(getGradebookVisibleModules(baseTraining(), [])).toEqual([]);
+      expect(gradeByLoResourceIdbookVisibleModules(baseTraining(), [])).toEqual([]);
     });
 
     it('when gradebookAllModules is not strictly false, shows all modules', () => {
-      expect(getGradebookVisibleModules(baseTraining({ gradebookAllModules: undefined }), ordered)).toEqual(ordered);
-      expect(getGradebookVisibleModules(baseTraining({ gradebookAllModules: true }), ordered)).toEqual(ordered);
+      expect(gradeByLoResourceIdbookVisibleModules(baseTraining({ gradebookAllModules: undefined }), ordered)).toEqual(ordered);
+      expect(gradeByLoResourceIdbookVisibleModules(baseTraining({ gradebookAllModules: true }), ordered)).toEqual(ordered);
     });
 
     it('when gradebookAllModules is false and passing score > 0 — mandatory modules with weight > 0 only', () => {
@@ -118,18 +118,18 @@ describe('gradebookUtils', () => {
         gradebookAllModules: false,
         gradebookPassingScore: 70,
       });
-      expect(getGradebookVisibleModules(training, ordered2).map(r => r.id)).toEqual(['a', 'c']);
+      expect(gradeByLoResourceIdbookVisibleModules(training, ordered2).map(r => r.id)).toEqual(['a', 'c']);
     });
 
     it('when gradebookAllModules is false and passing score is 0 or missing — mandatory only', () => {
       expect(
-        getGradebookVisibleModules(
+        gradeByLoResourceIdbookVisibleModules(
           baseTraining({ gradebookAllModules: false, gradebookPassingScore: 0 }),
           ordered
         ).map(r => r.id)
       ).toEqual(['a']);
       expect(
-        getGradebookVisibleModules(
+        gradeByLoResourceIdbookVisibleModules(
           baseTraining({ gradebookAllModules: false, gradebookPassingScore: null }),
           ordered
         ).map(r => r.id)
@@ -147,7 +147,7 @@ describe('gradebookUtils', () => {
         loResourceCompletionCount: 3,
         gradebookPassingScore: 70,
       });
-      expect(getGradebookVisibleModules(training, ordered2).map(r => r.id)).toEqual(['a', 'c']);
+      expect(gradeByLoResourceIdbookVisibleModules(training, ordered2).map(r => r.id)).toEqual(['a', 'c']);
     });
 
     it('preserves input order for filtered rows', () => {
@@ -157,7 +157,7 @@ describe('gradebookUtils', () => {
         baseResource('x', true, 5),
       ];
       const training = baseTraining({ gradebookAllModules: false, gradebookPassingScore: 50 });
-      expect(getGradebookVisibleModules(training, list).map(r => r.id)).toEqual(['z', 'x']);
+      expect(gradeByLoResourceIdbookVisibleModules(training, list).map(r => r.id)).toEqual(['z', 'x']);
     });
   });
 
@@ -186,28 +186,28 @@ describe('gradebookUtils', () => {
     });
   });
 
-  describe('getGradebookCompletionTargetN', () => {
+  describe('gradeByLoResourceIdbookCompletionTargetN', () => {
     it('uses mandatory count when any mandatory exists', () => {
-      expect(getGradebookCompletionTargetN([baseResource('a', true), baseResource('b', false)])).toBe(1);
+      expect(gradeByLoResourceIdbookCompletionTargetN([baseResource('a', true), baseResource('b', false)])).toBe(1);
     });
 
     it('uses total length when no mandatory modules', () => {
-      expect(getGradebookCompletionTargetN([baseResource('a', false), baseResource('b', false)])).toBe(2);
+      expect(gradeByLoResourceIdbookCompletionTargetN([baseResource('a', false), baseResource('b', false)])).toBe(2);
     });
 
     it('returns 0 when module list is empty', () => {
-      expect(getGradebookCompletionTargetN([])).toBe(0);
+      expect(gradeByLoResourceIdbookCompletionTargetN([])).toBe(0);
     });
   });
 
   describe('getLoResourceCompletionTargetCount', () => {
-    it('matches getGradebookCompletionTargetN for the same resource list', () => {
+    it('matches gradeByLoResourceIdbookCompletionTargetN for the same resource list', () => {
       const list = [baseResource('a', true), baseResource('b', false)];
-      expect(getLoResourceCompletionTargetCount(list)).toBe(getGradebookCompletionTargetN(list));
+      expect(getLoResourceCompletionTargetCount(list)).toBe(gradeByLoResourceIdbookCompletionTargetN(list));
     });
   });
 
-  describe('getGradebookPassingCriteriaText', () => {
+  describe('gradeByLoResourceIdbookPassingCriteriaText', () => {
     afterEach(() => {
       jest.restoreAllMocks();
     });
@@ -215,7 +215,7 @@ describe('gradebookUtils', () => {
     it('uses all-modules completion copy when allCoreMandatory is true', () => {
       const getT = jest.spyOn(translationService, 'GetTranslation').mockReturnValue('ALL_MODULES');
       const getTR = jest.spyOn(translationService, 'GetTranslationsReplaced');
-      expect(getGradebookPassingCriteriaText('en_US', { allCoreMandatory: true })).toBe('ALL_MODULES');
+      expect(gradeByLoResourceIdbookPassingCriteriaText('en_US', { allCoreMandatory: true })).toBe('ALL_MODULES');
       expect(getT).toHaveBeenCalledWith(GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES, true);
       expect(getTR).not.toHaveBeenCalled();
     });
@@ -225,7 +225,7 @@ describe('gradebookUtils', () => {
       const getTR = jest
         .spyOn(translationService, 'GetTranslationsReplaced')
         .mockReturnValue('COMPLETE_ANY');
-      expect(getGradebookPassingCriteriaText('en_US', { allCoreMandatory: false, count: 3 })).toBe(
+      expect(gradeByLoResourceIdbookPassingCriteriaText('en_US', { allCoreMandatory: false, count: 3 })).toBe(
         'COMPLETE_ANY'
       );
       expect(getTR).toHaveBeenCalledWith(GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY, { count: '3' }, true);
@@ -235,8 +235,8 @@ describe('gradebookUtils', () => {
       const getTR = jest
         .spyOn(translationService, 'GetTranslationsReplaced')
         .mockImplementation((_k, p) => String(p.count));
-      expect(getGradebookPassingCriteriaText('en_US', { allCoreMandatory: false })).toBe('');
-      expect(getGradebookPassingCriteriaText('en_US', { allCoreMandatory: false, count: NaN })).toBe('');
+      expect(gradeByLoResourceIdbookPassingCriteriaText('en_US', { allCoreMandatory: false })).toBe('');
+      expect(gradeByLoResourceIdbookPassingCriteriaText('en_US', { allCoreMandatory: false, count: NaN })).toBe('');
       expect(getTR).toHaveBeenLastCalledWith(GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY, { count: '' }, true);
     });
 
@@ -244,7 +244,7 @@ describe('gradebookUtils', () => {
       const getTR = jest
         .spyOn(translationService, 'GetTranslationsReplaced')
         .mockImplementation((_k, p) => String(p.count));
-      expect(getGradebookPassingCriteriaText('en_US', { allCoreMandatory: false, count: null as unknown as number })).toBe(
+      expect(gradeByLoResourceIdbookPassingCriteriaText('en_US', { allCoreMandatory: false, count: null as unknown as number })).toBe(
         ''
       );
       expect(getTR).toHaveBeenLastCalledWith(GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY, { count: '' }, true);
@@ -259,68 +259,68 @@ describe('gradebookUtils', () => {
     });
   });
 
-  describe('getGradebookSummaryState', () => {
+  describe('gradeByLoResourceIdbookSummaryState', () => {
     const trainingOptional = baseTraining({ hasOptionalLoResources: true });
     const mods = [baseResource('a', true, 50), baseResource('b', true, 50)];
 
     it('NOT_STARTED when optional course has no grades and learner has not passed', () => {
       expect(
-        getGradebookSummaryState({
+        gradeByLoResourceIdbookSummaryState({
           isCoursePassed: false,
           training: trainingOptional,
           modules: mods,
-          getGrade: () => undefined,
+          gradeByLoResourceId: () => undefined,
         })
       ).toBe('NOT_STARTED');
     });
 
     it('PENDING under completion-count rule until enough modules completed', () => {
-      const getGrade = (id: string) =>
+      const gradeByLoResourceId = (id: string) =>
         ({ completed: id === 'a', hasPassed: false } as any);
       expect(
-        getGradebookSummaryState({
+        gradeByLoResourceIdbookSummaryState({
           isCoursePassed: false,
           training: trainingOptional,
           modules: mods,
-          getGrade,
+          gradeByLoResourceId,
         })
       ).toBe('PENDING');
     });
 
     it('PASSED under completion-count rule when completions met and course passed', () => {
-      const getGrade = () => ({ completed: true, hasPassed: true } as any);
+      const gradeByLoResourceId = () => ({ completed: true, hasPassed: true } as any);
       expect(
-        getGradebookSummaryState({
+        gradeByLoResourceIdbookSummaryState({
           isCoursePassed: true,
           training: trainingOptional,
           modules: mods,
-          getGrade,
+          gradeByLoResourceId,
         })
       ).toBe('PASSED');
     });
 
     it('FAILED under completion-count rule when completions met but course not passed', () => {
-      const getGrade = () => ({ completed: true, hasPassed: true } as any);
+      const gradeByLoResourceId = () => ({ completed: true, hasPassed: true } as any);
       expect(
-        getGradebookSummaryState({
+        gradeByLoResourceIdbookSummaryState({
           isCoursePassed: false,
           training: trainingOptional,
           modules: mods,
-          getGrade,
+          gradeByLoResourceId,
         })
       ).toBe('FAILED');
     });
 
     it('IN_PROGRESS when no completion-count rule and mandatory incomplete', () => {
       const training = baseTraining({ hasOptionalLoResources: false });
-      const getGrade = (id: string) =>
+      const gradeByLoResourceId = (id: string) =>
         id === 'a' ? ({ completed: true } as any) : undefined;
       expect(
-        getGradebookSummaryState({
+        gradeByLoResourceIdbookSummaryState({
           isCoursePassed: false,
           training,
           modules: mods,
-          getGrade,
+          gradeByLoResourceId,
         })
       ).toBe('IN_PROGRESS');
     });
@@ -329,24 +329,24 @@ describe('gradebookUtils', () => {
       const training = baseTraining({ hasOptionalLoResources: false });
       const optionalOnly = [baseResource('x', false, 10)];
       expect(
-        getGradebookSummaryState({
+        gradeByLoResourceIdbookSummaryState({
           isCoursePassed: true,
           training,
           modules: optionalOnly,
-          getGrade: () => undefined,
+          gradeByLoResourceId: () => undefined,
         })
       ).toBe('PASSED');
     });
 
     it('FAILED on mandatory path when all mandatory complete but course not passed', () => {
       const training = baseTraining({ hasOptionalLoResources: false });
-      const getGrade = () => ({ completed: true } as any);
+      const gradeByLoResourceId = () => ({ completed: true } as any);
       expect(
-        getGradebookSummaryState({
+        gradeByLoResourceIdbookSummaryState({
           isCoursePassed: false,
           training,
           modules: mods,
-          getGrade,
+          gradeByLoResourceId,
         })
       ).toBe('FAILED');
     });
@@ -354,24 +354,24 @@ describe('gradebookUtils', () => {
     it('NOT_STARTED when enrolled but no module has dateStarted or completed', () => {
       const training = baseTraining({ hasOptionalLoResources: false });
       expect(
-        getGradebookSummaryState({
+        gradeByLoResourceIdbookSummaryState({
           isCoursePassed: false,
           training,
           modules: mods,
-          getGrade: () => undefined,
+          gradeByLoResourceId: () => undefined,
         })
       ).toBe('NOT_STARTED');
     });
 
     it('NOT_STARTED when enrolled and grades exist but none have dateStarted or completed=true', () => {
       const training = baseTraining({ hasOptionalLoResources: false });
-      const getGrade = () => ({ completed: false, dateStarted: '' } as any);
+      const gradeByLoResourceId = () => ({ completed: false, dateStarted: '' } as any);
       expect(
-        getGradebookSummaryState({
+        gradeByLoResourceIdbookSummaryState({
           isCoursePassed: false,
           training,
           modules: mods,
-          getGrade,
+          gradeByLoResourceId,
         })
       ).toBe('NOT_STARTED');
     });
@@ -379,62 +379,62 @@ describe('gradebookUtils', () => {
     it('does NOT return NOT_STARTED when coursePassed is true (falls through to next rule)', () => {
       const training = baseTraining({ hasOptionalLoResources: false });
       expect(
-        getGradebookSummaryState({
+        gradeByLoResourceIdbookSummaryState({
           isCoursePassed: true,
           training,
           modules: mods,
-          getGrade: () => undefined,
+          gradeByLoResourceId: () => undefined,
         })
       ).not.toBe('NOT_STARTED');
     });
 
     it('IN_PROGRESS once at least one module has dateStarted set', () => {
       const training = baseTraining({ hasOptionalLoResources: false });
-      const getGrade = (id: string) =>
+      const gradeByLoResourceId = (id: string) =>
         id === 'a' ? ({ completed: false, dateStarted: '2024-01-01T00:00:00Z' } as any) : undefined;
       expect(
-        getGradebookSummaryState({
+        gradeByLoResourceIdbookSummaryState({
           isCoursePassed: false,
           training,
           modules: mods,
-          getGrade,
+          gradeByLoResourceId,
         })
       ).toBe('IN_PROGRESS');
     });
 
     it('PASSED when all mandatory complete and coursePassed is true (boundary: exactly passing threshold)', () => {
       const training = baseTraining({ hasOptionalLoResources: false });
-      const getGrade = () => ({ completed: true, hasPassed: true } as any);
+      const gradeByLoResourceId = () => ({ completed: true, hasPassed: true } as any);
       expect(
-        getGradebookSummaryState({
+        gradeByLoResourceIdbookSummaryState({
           isCoursePassed: true,
           training,
           modules: mods,
-          getGrade,
+          gradeByLoResourceId,
         })
       ).toBe('PASSED');
     });
 
     it('FAILED when all mandatory complete and coursePassed is false (boundary: just below threshold)', () => {
       const training = baseTraining({ hasOptionalLoResources: false });
-      const getGrade = () => ({ completed: true, hasPassed: false } as any);
+      const gradeByLoResourceId = () => ({ completed: true, hasPassed: false } as any);
       expect(
-        getGradebookSummaryState({
+        gradeByLoResourceIdbookSummaryState({
           isCoursePassed: false,
           training,
           modules: mods,
-          getGrade,
+          gradeByLoResourceId,
         })
       ).toBe('FAILED');
     });
   });
 
-  describe('getGradebookProgressMetrics', () => {
+  describe('gradeByLoResourceIdbookProgressMetrics', () => {
     it('uses N progress under optional completion rule', () => {
       const training = baseTraining({ hasOptionalLoResources: true });
       const mods = [baseResource('a', true), baseResource('b', true)];
-      const getGrade = (id: string) => ({ completed: id === 'a' } as any);
-      expect(getGradebookProgressMetrics(training, mods, getGrade)).toEqual({
+      const gradeByLoResourceId = (id: string) => ({ completed: id === 'a' } as any);
+      expect(gradeByLoResourceIdbookProgressMetrics(training, mods, gradeByLoResourceId)).toEqual({
         completed: 1,
         total: 2,
       });
@@ -443,8 +443,8 @@ describe('gradebookUtils', () => {
     it('counts only mandatory rows when not using completion-count rule', () => {
       const training = baseTraining({ hasOptionalLoResources: false });
       const mods = [baseResource('a', true), baseResource('b', false), baseResource('c', true)];
-      const getGrade = (id: string) => ({ completed: id === 'a' } as any);
-      expect(getGradebookProgressMetrics(training, mods, getGrade)).toEqual({
+      const gradeByLoResourceId = (id: string) => ({ completed: id === 'a' } as any);
+      expect(gradeByLoResourceIdbookProgressMetrics(training, mods, gradeByLoResourceId)).toEqual({
         completed: 1,
         total: 2,
       });
@@ -453,8 +453,8 @@ describe('gradebookUtils', () => {
     it('when all rows are optional, mandatory-only banner metric is 0/0 (optional completions not counted)', () => {
       const training = baseTraining({ hasOptionalLoResources: false });
       const mods = [baseResource('x', false), baseResource('y', false)];
-      const getGrade = (id: string) => ({ completed: id === 'x' } as any);
-      expect(getGradebookProgressMetrics(training, mods, getGrade)).toEqual({
+      const gradeByLoResourceId = (id: string) => ({ completed: id === 'x' } as any);
+      expect(gradeByLoResourceIdbookProgressMetrics(training, mods, gradeByLoResourceId)).toEqual({
         completed: 0,
         total: 0,
       });
@@ -466,8 +466,8 @@ describe('gradebookUtils', () => {
         loResourceCompletionCount: 2,
       });
       const mods = [baseResource('a', false), baseResource('b', false)];
-      const getGrade = (id: string) => ({ completed: id === 'a' } as any);
-      expect(getGradebookProgressMetrics(training, mods, getGrade)).toEqual({
+      const gradeByLoResourceId = (id: string) => ({ completed: id === 'a' } as any);
+      expect(gradeByLoResourceIdbookProgressMetrics(training, mods, gradeByLoResourceId)).toEqual({
         completed: 1,
         total: 2,
       });

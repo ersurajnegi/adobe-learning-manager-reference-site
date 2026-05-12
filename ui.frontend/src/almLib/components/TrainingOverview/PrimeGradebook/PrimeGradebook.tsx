@@ -47,7 +47,7 @@ const PrimeGradebook: React.FC<{
       <PrimeTrainingGradebookSummary
         passingCriteriaText={passingCriteriaText}
         summaryState={summaryState}
-        mandatoryProgress={progressMetrics}
+        progressMetrics={progressMetrics}
         aggregateFormatted={aggregateFormatted}
         gradebookPassingScore={gradebookPassingScore}
       />

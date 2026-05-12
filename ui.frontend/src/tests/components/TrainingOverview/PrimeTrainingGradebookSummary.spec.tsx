@@ -55,7 +55,7 @@ const renderSummary = (
     <PrimeTrainingGradebookSummary
       passingCriteriaText="Complete all required modules"
       summaryState={summaryState}
-      mandatoryProgress={defaultProgress}
+      progressMetrics={defaultProgress}
       aggregateFormatted="alm.overview.gradebook.scoreDash"
       gradebookPassingScore={null}
       {...overrides}
@@ -149,20 +149,20 @@ describe('PrimeTrainingGradebookSummary', () => {
     );
   });
 
-  describe('mandatory progress metric', () => {
+  describe('progress metrics', () => {
     it.each([
       [{ completed: 2, total: 4 }, '2/4'],
       [{ completed: 0, total: 3 }, '0/3'],
       [{ completed: 3, total: 3 }, '3/3'],
     ])('shows %s as progress fraction', (progress, expected) => {
-      const { container } = renderSummary('IN_PROGRESS', { mandatoryProgress: progress });
+      const { container } = renderSummary('IN_PROGRESS', { progressMetrics: progress });
       const metric = container.querySelector('[data-automationid="gradebook-mandatory-progress"]');
       expect(metric?.textContent).toBe(expected);
     });
 
     it('shows the score dash translation when total is zero', () => {
       const { container } = renderSummary('NOT_STARTED', {
-        mandatoryProgress: { completed: 0, total: 0 },
+        progressMetrics: { completed: 0, total: 0 },
       });
       const metric = container.querySelector('[data-automationid="gradebook-mandatory-progress"]');
       expect(metric?.textContent).toBe('alm.overview.gradebook.scoreDash');

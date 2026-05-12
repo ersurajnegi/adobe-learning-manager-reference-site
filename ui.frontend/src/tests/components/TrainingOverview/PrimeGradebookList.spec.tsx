@@ -64,7 +64,7 @@ jest.mock('@components/TrainingOverview/PrimeTrainingGradebookSummary', () => ({
     passingCriteriaText,
     summaryState,
     gradebookPassingScore,
-    mandatoryProgress,
+    progressMetrics,
     aggregateFormatted,
   }: any) => (
     <div
@@ -72,7 +72,7 @@ jest.mock('@components/TrainingOverview/PrimeTrainingGradebookSummary', () => ({
       data-criteria={passingCriteriaText}
       data-summary-state={summaryState}
       data-passing-score={gradebookPassingScore ?? ''}
-      data-mandatory-progress={JSON.stringify(mandatoryProgress)}
+      data-progress-metrics={JSON.stringify(progressMetrics)}
       data-aggregate={aggregateFormatted}
     />
   ),
@@ -193,7 +193,7 @@ describe('PrimeGradebook', () => {
       expect(getByTestId('mock-module-table').dataset.aggregate).toBe('0%');
     });
 
-    it('passes mandatoryProgress to the summary banner', () => {
+    it('passes progressMetrics to the summary banner', () => {
       const { getByTestId } = render(
         <PrimeGradebook
           training={makeTraining()}
@@ -201,7 +201,7 @@ describe('PrimeGradebook', () => {
           loResources={[makeResource('r1', { mandatory: true })]}
         />
       );
-      expect(getByTestId('mock-summary-banner').dataset.mandatoryProgress).toBe(
+      expect(getByTestId('mock-summary-banner').dataset.progressMetrics).toBe(
         JSON.stringify({ completed: 0, total: 1 })
       );
     });

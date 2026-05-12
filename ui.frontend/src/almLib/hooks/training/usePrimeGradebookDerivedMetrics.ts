@@ -42,7 +42,7 @@ export interface UsePrimeGradebookDerivedMetricsParams {
 export interface PrimeGradebookDerivedMetrics {
   enrollment: ReturnType<typeof getEnrollment>;
   /** Lookup grade row for a module id (individual grades). */
-  getGradeForLoResourceId: (loResourceId: string) => PrimeLearningObjectResourceGrade | undefined;
+  getGradeFormLoResourceId: (loResourceId: string) => PrimeLearningObjectResourceGrade | undefined;
   /** Weighted combined score percent (0–100 scale from contributions). */
   aggregatePercent: number;
   summaryState: GradebookSummaryState;
@@ -67,14 +67,14 @@ export const usePrimeGradebookDerivedMetrics = (
 
   const isCoursePassed = enrollment?.hasPassed === true;
 
-  const getGradeForLoResourceId = useMemo(
+  const getGradeFormLoResourceId = useMemo(
     () => (loResourceId: string) => getGradeFormLoResource(enrollment?.loResourceGrades, loResourceId),
     [enrollment?.loResourceGrades]
   );
 
   const aggregatePercent = useMemo(
-    () => sumWeightedGradebookContributions(loResources, getGradeForLoResourceId),
-    [loResources, getGradeForLoResourceId]
+    () => sumWeightedGradebookContributions(loResources, getGradeFormLoResourceId),
+    [loResources, getGradeFormLoResourceId]
   );
 
   const summaryState = useMemo(
@@ -83,14 +83,14 @@ export const usePrimeGradebookDerivedMetrics = (
         isCoursePassed,
         training,
         modules: loResources,
-        getGrade: getGradeForLoResourceId,
+        gradeByLoResourceId: getGradeFormLoResourceId,
       }),
-    [isCoursePassed, training, loResources, getGradeForLoResourceId]
+    [isCoursePassed, training, loResources, getGradeFormLoResourceId]
   );
 
   const progressMetrics = useMemo(
-    () => getGradebookProgressMetrics(training, loResources, getGradeForLoResourceId),
-    [training, loResources, getGradeForLoResourceId]
+    () => getGradebookProgressMetrics(training, loResources, getGradeFormLoResourceId),
+    [training, loResources, getGradeFormLoResourceId]
   );
 
   const passingCriteriaText = useMemo(() => {
@@ -102,15 +102,15 @@ export const usePrimeGradebookDerivedMetrics = (
 
   const aggregateFormatted = useMemo(
     () =>
-      hasAnyGradebookContribution(loResources, getGradeForLoResourceId)
+      hasAnyGradebookContribution(loResources, getGradeFormLoResourceId)
         ? formatGradebookPercent(aggregatePercent)
         : GetTranslation('alm.overview.gradebook.scoreDash', true),
-    [loResources, getGradeForLoResourceId, aggregatePercent]
+    [loResources, getGradeFormLoResourceId, aggregatePercent]
   );
 
   return {
     enrollment,
-    getGradeForLoResourceId,
+    getGradeFormLoResourceId,
     aggregatePercent,
     summaryState,
     progressMetrics,

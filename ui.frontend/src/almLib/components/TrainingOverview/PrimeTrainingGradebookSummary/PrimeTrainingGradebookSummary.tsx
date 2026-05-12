@@ -18,7 +18,7 @@ import { GradebookSummaryState } from '../../../utils/gradebookUtils';
 import { GetTranslation, GetTranslationsReplaced } from '../../../utils/translationService';
 import styles from './PrimeTrainingGradebookSummary.module.css';
 
-export type PrimeGradebookMandatoryProgress = {
+export type PrimeGradebookProgressMetrics = {
   completed: number;
   total: number;
 };
@@ -26,7 +26,7 @@ export type PrimeGradebookMandatoryProgress = {
 export type PrimeTrainingGradebookSummaryProps = {
   passingCriteriaText: string;
   summaryState: GradebookSummaryState;
-  mandatoryProgress: PrimeGradebookMandatoryProgress;
+  progressMetrics: PrimeGradebookProgressMetrics;
   aggregateFormatted: string;
   gradebookPassingScore?: number | null;
 };
@@ -88,7 +88,7 @@ const GradebookAggregateTooltip: React.FC = () => (
 const PrimeTrainingGradebookSummary: React.FC<PrimeTrainingGradebookSummaryProps> = ({
   passingCriteriaText,
   summaryState,
-  mandatoryProgress,
+  progressMetrics,
   aggregateFormatted,
   gradebookPassingScore,
 }) => {
@@ -133,8 +133,8 @@ const PrimeTrainingGradebookSummary: React.FC<PrimeTrainingGradebookSummaryProps
       <div className={styles.summaryMetrics}>
         <div className={styles.metricBlock}>
           <div className={styles.metricValue} data-automationid="gradebook-mandatory-progress">
-            {mandatoryProgress.total > 0
-              ? `${mandatoryProgress.completed}/${mandatoryProgress.total}`
+            {progressMetrics.total > 0
+              ? `${progressMetrics.completed}/${progressMetrics.total}`
               : GetTranslation('alm.overview.gradebook.scoreDash', true)}
           </div>
           <div className={styles.metricSub}>

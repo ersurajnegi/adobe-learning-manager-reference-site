@@ -175,11 +175,11 @@ export function getGradebookSummaryState(params: {
   isCoursePassed: boolean;
   training: PrimeLearningObject;
   modules: PrimeLearningObjectResource[];
-  getGrade: (loResourceId: string) => PrimeLearningObjectResourceGrade | undefined;
+  gradeByLoResourceId: (loResourceId: string) => PrimeLearningObjectResourceGrade | undefined;
 }): GradebookSummaryState {
-  const { isCoursePassed, training, modules, getGrade } = params;
+  const { isCoursePassed, training, modules, gradeByLoResourceId } = params;
   const anyActivityDetected = modules.some(m => {
-    const grade = getGrade(m.id);
+    const grade = gradeByLoResourceId(m.id);
     return !!grade?.dateStarted || grade?.completed === true;
   });
   if (!anyActivityDetected && !isCoursePassed) {
@@ -192,8 +192,8 @@ export function getGradebookSummaryState(params: {
   const mandatoryInCore = metricsModules.filter(m => m.mandatory).length;
   const completedForCompletionRule =
     mandatoryInCore > 0
-      ? metricsModules.filter(m => m.mandatory && isResourceGradeCompleted(getGrade(m.id))).length
-      : metricsModules.filter(m => isResourceGradeCompleted(getGrade(m.id))).length;
+      ? metricsModules.filter(m => m.mandatory && isResourceGradeCompleted(gradeByLoResourceId(m.id))).length
+      : metricsModules.filter(m => isResourceGradeCompleted(gradeByLoResourceId(m.id))).length;
 
   if (usesCompletionCountRule) {
     if (completedForCompletionRule < n) {
@@ -210,7 +210,7 @@ export function getGradebookSummaryState(params: {
       ? true
       : metricsModules
           .filter(m => m.mandatory)
-          .every(m => isResourceGradeCompleted(getGrade(m.id)));
+          .every(m => isResourceGradeCompleted(gradeByLoResourceId(m.id)));
 
   if (!allMandatoryCompleted) {
     return GRADEBOOK_STATES.IN_PROGRESS;
@@ -224,7 +224,7 @@ export function getGradebookSummaryState(params: {
 export function getGradebookProgressMetrics(
   training: PrimeLearningObject,
   modules: PrimeLearningObjectResource[],
-  getGrade: (loResourceId: string) => PrimeLearningObjectResourceGrade | undefined
+  gradeByLoResourceId: (loResourceId: string) => PrimeLearningObjectResourceGrade | undefined
 ): { completed: number; total: number } {
   const metricsModules = normalizeGradebookMetricsModules(training, modules);
   const n = getGradebookCompletionTargetN(metricsModules);
@@ -232,14 +232,14 @@ export function getGradebookProgressMetrics(
   const mandatoryInCore = metricsModules.filter(m => m.mandatory).length;
   const completedForCompletionRule =
     mandatoryInCore > 0
-      ? metricsModules.filter(m => m.mandatory && isResourceGradeCompleted(getGrade(m.id))).length
-      : metricsModules.filter(m => isResourceGradeCompleted(getGrade(m.id))).length;
+      ? metricsModules.filter(m => m.mandatory && isResourceGradeCompleted(gradeByLoResourceId(m.id))).length
+      : metricsModules.filter(m => isResourceGradeCompleted(gradeByLoResourceId(m.id))).length;
 
   if (usesCompletionCountRule) {
     return { completed: completedForCompletionRule, total: n };
   }
   const mandatoryOnly = metricsModules.filter(m => m.mandatory);
-  const completed = mandatoryOnly.filter(m => isResourceGradeCompleted(getGrade(m.id))).length;
+  const completed = mandatoryOnly.filter(m => isResourceGradeCompleted(gradeByLoResourceId(m.id))).length;
   return { completed, total: mandatoryOnly.length };
 }
 

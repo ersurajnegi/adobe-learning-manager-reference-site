@@ -37,6 +37,7 @@ jest.mock('@utils/overview', () => ({
 }));
 
 jest.mock('@utils/gradebookUtils', () => ({
+  ...jest.requireActual('@utils/gradebookUtils'),
   formatGradebookPercent: (...args: any[]) => mockFormatGradebookPercent(...args),
   getGradeFormLoResource: (...args: any[]) => mockgetGradeFormLoResource(...args),
   getModuleGradebookWeight: (...args: any[]) => mockGetModuleGradebookWeight(...args),
@@ -55,8 +56,7 @@ jest.mock('@utils/translationService', () => ({
 }));
 
 jest.mock('@utils/constants', () => ({
-  CHECKLIST: 'Checklist',
-  ENGLISH_LOCALE: 'en-US',
+  ...jest.requireActual('@utils/constants'),
 }));
 
 jest.mock('@contextProviders/userContextProvider', () => ({
@@ -85,7 +85,7 @@ const defaultProps = {
   training: makeTraining(),
   trainingInstance: makeInstance(),
   aggregateFormatted: '45%',
-  contributionHeaderTooltip: 'tooltip text',
+  allModulesMandatory: false,
 };
 
 describe('PrimeGradebookModuleTable', () => {
@@ -167,7 +167,7 @@ describe('PrimeGradebookModuleTable', () => {
           loResources={[
             makeResource('r1', {
               resourceType: 'Classroom',
-              resourceSubType: 'Checklist',
+              resourceSubType: 'CHECKLIST',
             }),
           ]}
         />

@@ -249,19 +249,6 @@ describe('PrimeGradebook', () => {
       );
     });
 
-    it('passes contributionHeaderTooltip to the module table', () => {
-      const { getByTestId } = render(
-        <PrimeGradebook
-          training={makeTraining()}
-          trainingInstance={instance}
-          loResources={[makeResource('r1')]}
-        />
-      );
-      expect(getByTestId('mock-module-table').dataset.contributionTooltip).toBe(
-        'alm.overview.gradebook.contribution.tooltip'
-      );
-    });
-
     it('uses all-modules passing criteria copy when every gradebook row is mandatory', () => {
       const resources = [makeResource('r1', { mandatory: true })];
       const { getByTestId } = render(

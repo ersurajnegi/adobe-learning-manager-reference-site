@@ -266,7 +266,7 @@ describe('gradebookUtils', () => {
     it('NOT_STARTED when optional course has no grades and learner has not passed', () => {
       expect(
         getGradebookSummaryState({
-          coursePassed: false,
+          isCoursePassed: false,
           training: trainingOptional,
           modules: mods,
           getGrade: () => undefined,
@@ -279,7 +279,7 @@ describe('gradebookUtils', () => {
         ({ completed: id === 'a', hasPassed: false } as any);
       expect(
         getGradebookSummaryState({
-          coursePassed: false,
+          isCoursePassed: false,
           training: trainingOptional,
           modules: mods,
           getGrade,
@@ -291,7 +291,7 @@ describe('gradebookUtils', () => {
       const getGrade = () => ({ completed: true, hasPassed: true } as any);
       expect(
         getGradebookSummaryState({
-          coursePassed: true,
+          isCoursePassed: true,
           training: trainingOptional,
           modules: mods,
           getGrade,
@@ -303,7 +303,7 @@ describe('gradebookUtils', () => {
       const getGrade = () => ({ completed: true, hasPassed: true } as any);
       expect(
         getGradebookSummaryState({
-          coursePassed: false,
+          isCoursePassed: false,
           training: trainingOptional,
           modules: mods,
           getGrade,
@@ -317,7 +317,7 @@ describe('gradebookUtils', () => {
         id === 'a' ? ({ completed: true } as any) : undefined;
       expect(
         getGradebookSummaryState({
-          coursePassed: false,
+          isCoursePassed: false,
           training,
           modules: mods,
           getGrade,
@@ -330,7 +330,7 @@ describe('gradebookUtils', () => {
       const optionalOnly = [baseResource('x', false, 10)];
       expect(
         getGradebookSummaryState({
-          coursePassed: true,
+          isCoursePassed: true,
           training,
           modules: optionalOnly,
           getGrade: () => undefined,
@@ -343,7 +343,7 @@ describe('gradebookUtils', () => {
       const getGrade = () => ({ completed: true } as any);
       expect(
         getGradebookSummaryState({
-          coursePassed: false,
+          isCoursePassed: false,
           training,
           modules: mods,
           getGrade,
@@ -355,7 +355,7 @@ describe('gradebookUtils', () => {
       const training = baseTraining({ hasOptionalLoResources: false });
       expect(
         getGradebookSummaryState({
-          coursePassed: false,
+          isCoursePassed: false,
           training,
           modules: mods,
           getGrade: () => undefined,
@@ -368,7 +368,7 @@ describe('gradebookUtils', () => {
       const getGrade = () => ({ completed: false, dateStarted: '' } as any);
       expect(
         getGradebookSummaryState({
-          coursePassed: false,
+          isCoursePassed: false,
           training,
           modules: mods,
           getGrade,
@@ -380,7 +380,7 @@ describe('gradebookUtils', () => {
       const training = baseTraining({ hasOptionalLoResources: false });
       expect(
         getGradebookSummaryState({
-          coursePassed: true,
+          isCoursePassed: true,
           training,
           modules: mods,
           getGrade: () => undefined,
@@ -394,7 +394,7 @@ describe('gradebookUtils', () => {
         id === 'a' ? ({ completed: false, dateStarted: '2024-01-01T00:00:00Z' } as any) : undefined;
       expect(
         getGradebookSummaryState({
-          coursePassed: false,
+          isCoursePassed: false,
           training,
           modules: mods,
           getGrade,
@@ -407,7 +407,7 @@ describe('gradebookUtils', () => {
       const getGrade = () => ({ completed: true, hasPassed: true } as any);
       expect(
         getGradebookSummaryState({
-          coursePassed: true,
+          isCoursePassed: true,
           training,
           modules: mods,
           getGrade,
@@ -420,7 +420,7 @@ describe('gradebookUtils', () => {
       const getGrade = () => ({ completed: true, hasPassed: false } as any);
       expect(
         getGradebookSummaryState({
-          coursePassed: false,
+          isCoursePassed: false,
           training,
           modules: mods,
           getGrade,

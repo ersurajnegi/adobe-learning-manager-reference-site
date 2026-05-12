@@ -20,6 +20,11 @@ import { GetTranslation, GetTranslationsReplaced, formatMap } from './translatio
 import { GRADEBOOK_STATES } from './constants';
 import { CHECKLIST } from './constants';
 
+/** i18n keys for gradebook passing-criteria banner (shared by utils and tests). */
+export const GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES =
+  'alm.overview.gradebook.inProgressCriteriaAllModules';
+export const GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY =
+  'alm.overview.gradebook.passingCriteriaCompleteAny';
 
 /** Learner gradebook summary banner / cross-client parity (behaviors 8, 11, 12). */
 export type GradebookSummaryState = (typeof GRADEBOOK_STATES)[keyof typeof GRADEBOOK_STATES];
@@ -46,16 +51,12 @@ export function getGradebookPassingCriteriaText(
   opts: { count?: number; allCoreMandatory?: boolean }
 ): string {
   if (opts.allCoreMandatory) {
-    return GetTranslation( 'alm.overview.gradebook.inProgressCriteriaAllModules', true);
+    return GetTranslation(GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES, true);
   }
   const raw = opts.count;
   const countStr =
     raw === undefined || raw === null || Number.isNaN(Number(raw)) ? '' : String(raw);
-  return GetTranslationsReplaced(
-    'alm.overview.gradebook.passingCriteriaCompleteAny',
-    { count: countStr },
-    true
-  );
+  return GetTranslationsReplaced(GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY, { count: countStr }, true);
 }
 
 export type GradebookInProgressPassingCriteriaTranslate = (
@@ -257,10 +258,18 @@ export function getModuleScorePercent(
   if (!grade) {
     return null;
   }
-  if (grade.maxScore == 0 || grade.score == 0) {
-    return 0;
+  const { score, maxScore } = grade;
+  if (typeof score !== 'number' || Number.isNaN(score)) {
+    return null;
   }
-  return Math.max(0, (grade.score / grade.maxScore) * 100);
+  if (typeof maxScore !== 'number' || Number.isNaN(maxScore) || maxScore <= 0) {
+    return null;
+  }
+  const pct = (score / maxScore) * 100;
+  if (!Number.isFinite(pct)) {
+    return null;
+  }
+  return Math.max(0, Math.min(100, pct));
 }
 
 /** Contribution to weighted aggregate: (weight% × module score%) / 100. */

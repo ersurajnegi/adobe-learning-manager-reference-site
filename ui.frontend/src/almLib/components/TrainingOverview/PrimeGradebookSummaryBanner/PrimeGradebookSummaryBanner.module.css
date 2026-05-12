@@ -208,13 +208,3 @@ governing permissions and limitations under the License.
   display: block;
   margin: 0;
 }
-
-/* Dialog shell from @react-spectrum/contextualhelp — normalize when vars.css didn’t load */
-:global(.react-spectrum-ContextualHelp-dialog) {
-  background-color: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  padding: 0 !important;
-  min-width: 0 !important;
-  overflow: visible !important;
-}

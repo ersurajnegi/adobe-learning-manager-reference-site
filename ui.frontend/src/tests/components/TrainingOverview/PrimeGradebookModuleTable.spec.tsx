@@ -64,7 +64,9 @@ jest.mock('@contextProviders/userContextProvider', () => ({
 }));
 
 jest.mock('@components/Common/ALMTooltip', () => ({
-  ALMTooltip: () => null,
+  ALMTooltip: ({ message }: { message: string }) => (
+    <span data-testid="contribution-tooltip" data-message={message} />
+  ),
 }));
 
 const makeTraining = (): PrimeLearningObject => ({ id: 'training-1' } as PrimeLearningObject);
@@ -358,6 +360,17 @@ describe('PrimeGradebookModuleTable', () => {
       );
       const weight = container.querySelector('[data-automationid="gradebook-weight-r1"]');
       expect(weight?.textContent).toBe('alm.overview.weightage.percentValue');
+    });
+  });
+
+  describe('contribution column header tooltip', () => {
+    it('passes the contribution tooltip translation key as the message to ALMTooltip', () => {
+      const { getByTestId } = render(
+        <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />
+      );
+      expect(getByTestId('contribution-tooltip').dataset.message).toBe(
+        'alm.overview.gradebook.contribution.tooltip'
+      );
     });
   });
 

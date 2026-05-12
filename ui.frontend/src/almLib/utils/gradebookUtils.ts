@@ -256,7 +256,10 @@ export function getModuleScorePercent(
   if (!grade) {
     return null;
   }
-  return (grade.score / grade.maxScore) * 100;
+  if (grade.maxScore == 0 || grade.score == 0) {
+    return 0;
+  }
+  return Math.max(0, (grade.score / grade.maxScore) * 100);
 }
 
 /** Contribution to weighted aggregate: (weight% × module score%) / 100. */

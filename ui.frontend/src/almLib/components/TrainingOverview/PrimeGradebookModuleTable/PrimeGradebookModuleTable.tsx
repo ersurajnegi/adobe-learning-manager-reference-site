@@ -234,7 +234,6 @@ export type PrimeGradebookModuleTableProps = {
   trainingInstance: PrimeLearningObjectInstance;
   loResources: PrimeLearningObjectResource[];
   aggregateFormatted: string;
-  contributionHeaderTooltip: string;
   allModulesMandatory: boolean;
 };
 
@@ -243,12 +242,15 @@ const PrimeGradebookModuleTable: React.FC<PrimeGradebookModuleTableProps> = ({
   trainingInstance,
   loResources,
   aggregateFormatted,
-  contributionHeaderTooltip,
   allModulesMandatory,
 }) => {
   const { user } = useUserContext() || {};
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
 
+  const contributionHeaderTooltip = GetTranslation(
+    'alm.overview.gradebook.contribution.tooltip',
+    true
+  );
   return (
     <div className={styles.tableScroll}>
       <table

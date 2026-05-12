@@ -15,3 +15,8 @@ export {
   type TrainingCompletionStatusMetrics,
   type UseTrainingCompletionStatusCardParams,
 } from './useTrainingCompletionStatusCard';
+export {
+  usePrimeGradebookDerivedMetrics,
+  type PrimeGradebookDerivedMetrics,
+  type UsePrimeGradebookDerivedMetricsParams,
+} from './usePrimeGradebookDerivedMetrics';

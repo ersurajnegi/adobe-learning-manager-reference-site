@@ -17,9 +17,11 @@ import {
   PrimeLearningObjectResourceGrade,
 } from '../models/PrimeModels';
 import { GetTranslation, GetTranslationsReplaced } from './translationService';
+import { GRADEBOOK_STATES } from './constants';
+
 
 /** Learner gradebook summary banner / cross-client parity (behaviors 8, 11, 12). */
-export type GradebookSummaryState = 'NOT_STARTED' | 'PENDING' | 'FAILED' | 'PASSED' | 'IN_PROGRESS';
+export type GradebookSummaryState = (typeof GRADEBOOK_STATES)[keyof typeof GRADEBOOK_STATES];
 
 
 /** Options for the prospective / in-progress passing-criteria banner line. */
@@ -33,16 +35,6 @@ export type GradebookInProgressPassingCriteriaOpts = {
 };
 
 /**
- * Catalog keys (ALM). Names mirror source identifiers GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_*.
- */
-export const GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES =
-  'alm.overview.gradebook.inProgressCriteriaAllModules' as const;
-
-/** i18n key: “Complete any {count} modules” (completion rule only; no minimum score). */
-export const GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY =
-  'alm.overview.gradebook.passingCriteriaCompleteAny' as const;
-
-/**
  * Completion-rule sentence for the gradebook passing-criteria banner. Does not include minimum
  * aggregate score; callers may append that in the UI.
  *
@@ -53,13 +45,13 @@ export function getGradebookPassingCriteriaText(
   opts: { count?: number; allCoreMandatory?: boolean }
 ): string {
   if (opts.allCoreMandatory) {
-    return GetTranslation(GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES, true);
+    return GetTranslation( 'alm.overview.gradebook.inProgressCriteriaAllModules', true);
   }
   const raw = opts.count;
   const countStr =
     raw === undefined || raw === null || Number.isNaN(Number(raw)) ? '' : String(raw);
   return GetTranslationsReplaced(
-    GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY,
+    'alm.overview.gradebook.passingCriteriaCompleteAny',
     { count: countStr },
     true
   );
@@ -178,18 +170,18 @@ export function isResourceGradeCompleted(
 }
 
 export function getGradebookSummaryState(params: {
-  coursePassed: boolean;
+  isCoursePassed: boolean;
   training: PrimeLearningObject;
   modules: PrimeLearningObjectResource[];
   getGrade: (loResourceId: string) => PrimeLearningObjectResourceGrade | undefined;
 }): GradebookSummaryState {
-  const { coursePassed, training, modules, getGrade } = params;
+  const { isCoursePassed, training, modules, getGrade } = params;
   const anyActivityDetected = modules.some(m => {
     const grade = getGrade(m.id);
     return !!grade?.dateStarted || grade?.completed === true;
   });
-  if (!anyActivityDetected && !coursePassed) {
-    return 'NOT_STARTED';
+  if (!anyActivityDetected && !isCoursePassed) {
+    return GRADEBOOK_STATES.NOT_STARTED;
   }
 
   const metricsModules = normalizeGradebookMetricsModules(training, modules);
@@ -203,12 +195,12 @@ export function getGradebookSummaryState(params: {
 
   if (usesCompletionCountRule) {
     if (completedForCompletionRule < n) {
-      return 'PENDING';
+      return GRADEBOOK_STATES.PENDING;
     }
-    if (!coursePassed) {
-      return 'FAILED';
+    if (!isCoursePassed) {
+      return GRADEBOOK_STATES.FAILED;
     }
-    return 'PASSED';
+    return GRADEBOOK_STATES.PASSED;
   }
 
   const allMandatoryCompleted =
@@ -219,12 +211,12 @@ export function getGradebookSummaryState(params: {
           .every(m => isResourceGradeCompleted(getGrade(m.id)));
 
   if (!allMandatoryCompleted) {
-    return 'IN_PROGRESS';
+    return GRADEBOOK_STATES.IN_PROGRESS;
   }
-  if (!coursePassed) {
-    return 'FAILED';
+  if (!isCoursePassed) {
+    return GRADEBOOK_STATES.FAILED;
   }
-  return 'PASSED';
+  return GRADEBOOK_STATES.PASSED;
 }
 
 export function getGradebookProgressMetrics(
@@ -261,14 +253,10 @@ export function getGradeForResource(
 export function getModuleScorePercent(
   grade: PrimeLearningObjectResourceGrade | undefined
 ): number | null {
-  if (!grade || typeof grade.score !== 'number' || Number.isNaN(grade.score)) {
+  if (!grade) {
     return null;
   }
-  const max = grade.maxScore;
-  if (typeof max !== 'number' || max <= 0 || Number.isNaN(max)) {
-    return null;
-  }
-  return (grade.score / max) * 100;
+  return (grade.score / grade.maxScore) * 100;
 }
 
 /** Contribution to weighted aggregate: (weight% × module score%) / 100. */

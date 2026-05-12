@@ -9,7 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import React, { useMemo } from 'react';
+import React from 'react';
 import {
   PrimeLearningObject,
   PrimeLearningObjectInstance,
@@ -17,19 +17,7 @@ import {
 } from '../../../models/PrimeModels';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
 import { ENGLISH_LOCALE } from '../../../utils/constants';
-import { getEnrollment } from '../../../utils/hooks';
-import {
-  formatGradebookPercent,
-  getGradeForResource,
-  getGradebookProgressMetrics,
-  getGradebookPassingCriteriaText,
-  getGradebookSummaryState,
-  getLoResourceCompletionTargetCount,
-  hasAnyGradebookContribution,
-  normalizeGradebookMetricsModules,
-  sumWeightedGradebookContributions,
-} from '../../../utils/gradebookUtils';
-import { GetTranslation } from '../../../utils/translationService';
+import { usePrimeGradebookDerivedMetrics } from '../../../hooks/training';
 import { PrimeGradebookModuleTable } from '../PrimeGradebookModuleTable';
 import { PrimeGradebookSummaryBanner } from '../PrimeGradebookSummaryBanner';
 import styles from './PrimeGradebook.module.css';
@@ -46,59 +34,13 @@ const PrimeGradebook: React.FC<{
   const { user } = useUserContext() || {};
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
 
-  const enrollment = useMemo(
-    () => getEnrollment(training, trainingInstance),
-    [training, trainingInstance]
-  );
-  const gradeFor = useMemo(
-    () => (loResourceId: string) => getGradeForResource(enrollment?.loResourceGrades, loResourceId),
-    [enrollment?.loResourceGrades]
-  );
-
-  const aggregatePercent = useMemo(
-    () => sumWeightedGradebookContributions(loResources, gradeFor),
-    [loResources, gradeFor]
-  );
-
-  const summaryState = useMemo(
-    () =>
-      getGradebookSummaryState({
-        coursePassed: enrollment?.hasPassed === true,
-        training,
-        modules: loResources,
-        getGrade: gradeFor,
-      }),
-    [enrollment?.hasPassed, training, loResources, gradeFor]
-  );
-
-  const progressMetrics = useMemo(
-    () => getGradebookProgressMetrics(training, loResources, gradeFor),
-    [training, loResources, gradeFor]
-  );
-
-  const passingCriteriaText = useMemo(() => {
-    const metricsModules = normalizeGradebookMetricsModules(training, loResources);
-    const count = getLoResourceCompletionTargetCount(metricsModules);
-    const allCoreMandatory = metricsModules.length > 0 && metricsModules.every(m => m.mandatory);
-    return getGradebookPassingCriteriaText(contentLocale, { count, allCoreMandatory });
-  }, [training, loResources, contentLocale]);
-
-  const formattedAggregate = useMemo(
-    () =>
-      hasAnyGradebookContribution(loResources, gradeFor)
-        ? formatGradebookPercent(aggregatePercent)
-        : GetTranslation('alm.overview.gradebook.scoreDash', true),
-    [loResources, gradeFor, aggregatePercent]
-  );
-
-  if (!loResources.length) {
-    return <div className={styles.empty}>{GetTranslation('alm.overview.no.modules', true)}</div>;
-  }
-
-  const contributionHeaderTooltip = GetTranslation(
-    'alm.overview.gradebook.contribution.tooltip',
-    true
-  );
+  const { passingCriteriaText, aggregateFormatted, summaryState, progressMetrics } =
+    usePrimeGradebookDerivedMetrics({
+      training,
+      trainingInstance,
+      loResources,
+      contentLocale,
+    });
 
   return (
     <div data-automationid="prime-gradebook-container" className={styles.root}>
@@ -106,7 +48,7 @@ const PrimeGradebook: React.FC<{
         passingCriteriaText={passingCriteriaText}
         summaryState={summaryState}
         mandatoryProgress={progressMetrics}
-        aggregateFormatted={formattedAggregate}
+        aggregateFormatted={aggregateFormatted}
         gradebookPassingScore={gradebookPassingScore}
       />
       <PrimeGradebookModuleTable
@@ -114,8 +56,7 @@ const PrimeGradebook: React.FC<{
         training={training}
         trainingInstance={trainingInstance}
         loResources={loResources}
-        aggregateFormatted={formattedAggregate}
-        contributionHeaderTooltip={contributionHeaderTooltip}
+        aggregateFormatted={aggregateFormatted}
       />
     </div>
   );

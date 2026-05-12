@@ -16,8 +16,9 @@ import {
   PrimeLearningObjectResource,
   PrimeLearningObjectResourceGrade,
 } from '../models/PrimeModels';
-import { GetTranslation, GetTranslationsReplaced } from './translationService';
+import { GetTranslation, GetTranslationsReplaced, formatMap } from './translationService';
 import { GRADEBOOK_STATES } from './constants';
+import { CHECKLIST } from './constants';
 
 
 /** Learner gradebook summary banner / cross-client parity (behaviors 8, 11, 12). */
@@ -314,3 +315,58 @@ export function formatGradebookPercent(value: number): string {
   }
   return `${rounded.toFixed(1)}%`;
 }
+
+
+const capitalizeFirstChar = (value: string) =>
+  value.toLowerCase().charAt(0).toUpperCase() + value.toLowerCase().slice(1);
+
+export const getModuleStatusPill = (
+  isEnrolled: boolean,
+  loResourceGrade: ReturnType<typeof getGradeFormLoResource>,
+  {
+    statusPillNeutral,
+    statusPillSuccess,
+    statusPillDanger,
+    statusPillInProgress,
+  }: Record<string, string>
+): { statusLabel: string; statusPillClass: string } => {
+  if (!isEnrolled) {
+    return {
+      statusLabel: GetTranslation('alm.overview.gradebook.notStarted', true),
+      statusPillClass: statusPillNeutral,
+    };
+  }
+  if (loResourceGrade?.completed) {
+    if (loResourceGrade.hasPassed) {
+      return {
+        statusLabel: GetTranslation('alm.overview.gradebook.completed', true),
+        statusPillClass: statusPillSuccess,
+      };
+    }
+    return {
+      statusLabel: GetTranslation('alm.overview.gradebook.failed', true),
+      statusPillClass: statusPillDanger,
+    };
+  }
+  if (loResourceGrade?.dateStarted) {
+    return {
+      statusLabel: GetTranslation('alm.overview.gradebook.inProgress', true),
+      statusPillClass: statusPillInProgress,
+    };
+  }
+  return {
+    statusLabel: GetTranslation('alm.overview.gradebook.notStarted', true),
+    statusPillClass: statusPillNeutral,
+  };
+};
+
+export const getModuleFormatLabel = (loResource: PrimeLearningObjectResource): string => {
+  if (!loResource.resourceType || !formatMap[loResource.resourceType]) {
+    return '';
+  }
+  const key =
+    loResource.resourceSubType !== CHECKLIST
+      ? formatMap[loResource.resourceType]
+      : formatMap[capitalizeFirstChar(loResource.resourceSubType)];
+  return GetTranslation(String(key), true);
+};

@@ -16,7 +16,7 @@ import {
   PrimeLearningObjectResource,
   PrimeLocalizationMetadata,
 } from '../../../models/PrimeModels';
-import { CHECKLIST, ENGLISH_LOCALE } from '../../../utils/constants';
+import { ENGLISH_LOCALE } from '../../../utils/constants';
 import { getEnrollment } from '../../../utils/hooks';
 import { checkIsEnrolled } from '../../../utils/overview';
 import {
@@ -25,64 +25,17 @@ import {
   getModuleGradebookWeight,
   getModuleScorePercent,
   getWeightedContributionPercent,
+  getModuleStatusPill,
+  getModuleFormatLabel,
 } from '../../../utils/gradebookUtils';
 import {
   getPreferredLocalizedMetadata,
   GetTranslation,
   GetTranslationsReplaced,
-  formatMap,
 } from '../../../utils/translationService';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
 import { ALMTooltip } from '../../Common/ALMTooltip';
 import styles from './PrimeGradebookModuleTable.module.css';
-
-const capitalizeFirstChar = (value: string) =>
-  value.toLowerCase().charAt(0).toUpperCase() + value.toLowerCase().slice(1);
-
-const getModuleStatusPill = (
-  isEnrolled: boolean,
-  loResourceGrade: ReturnType<typeof getGradeFormLoResource>
-): { statusLabel: string; statusPillClass: string } => {
-  if (!isEnrolled) {
-    return {
-      statusLabel: GetTranslation('alm.overview.gradebook.notStarted', true),
-      statusPillClass: styles.statusPillNeutral,
-    };
-  }
-  if (loResourceGrade?.completed) {
-    if (loResourceGrade.hasPassed) {
-      return {
-        statusLabel: GetTranslation('alm.overview.gradebook.completed', true),
-        statusPillClass: styles.statusPillSuccess,
-      };
-    }
-    return {
-      statusLabel: GetTranslation('alm.overview.gradebook.failed', true),
-      statusPillClass: styles.statusPillDanger,
-    };
-  }
-  if (loResourceGrade?.dateStarted) {
-    return {
-      statusLabel: GetTranslation('alm.overview.gradebook.inProgress', true),
-      statusPillClass: styles.statusPillInProgress,
-    };
-  }
-  return {
-    statusLabel: GetTranslation('alm.overview.gradebook.notStarted', true),
-    statusPillClass: styles.statusPillNeutral,
-  };
-};
-
-const getModuleFormatLabel = (loResource: PrimeLearningObjectResource): string => {
-  if (!loResource.resourceType || !formatMap[loResource.resourceType]) {
-    return '';
-  }
-  const key =
-    loResource.resourceSubType !== CHECKLIST
-      ? formatMap[loResource.resourceType]
-      : formatMap[capitalizeFirstChar(loResource.resourceSubType)];
-  return GetTranslation(String(key), true);
-};
 
 const GradebookModuleRow: React.FC<{
   training: PrimeLearningObject;
@@ -111,7 +64,12 @@ const GradebookModuleRow: React.FC<{
         )
       : GetTranslation('alm.overview.weightage.none', true);
 
-  const { statusLabel, statusPillClass } = getModuleStatusPill(isEnrolled, loResourceGrade);
+  const { statusLabel, statusPillClass } = getModuleStatusPill(isEnrolled, loResourceGrade, {
+    statusPillNeutral: styles.statusPillNeutral,
+    statusPillSuccess: styles.statusPillSuccess,
+    statusPillDanger: styles.statusPillDanger,
+    statusPillInProgress: styles.statusPillInProgress,
+  });
 
   const scorePercent = getModuleScorePercent(loResourceGrade);
   const maxScore = loResourceGrade?.maxScore;

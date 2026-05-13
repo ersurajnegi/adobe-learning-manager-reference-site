@@ -182,7 +182,8 @@ export function getGradebookSummaryState(params: {
 
   const allMandatoryCompleted =
     mandatoryInCore === 0
-      ? true
+      ? isCoursePassed ||
+        metricsModules.every(module => isResourceGradeCompleted(gradeByLoResourceId(module.id)))
       : metricsModules
           .filter(module => module.mandatory)
           .every(module => isResourceGradeCompleted(gradeByLoResourceId(module.id)));
@@ -216,10 +217,11 @@ export function getGradebookProgressMetrics(
     return { completed: completedForCompletionRule, total: n };
   }
   const mandatoryOnly = metricsModules.filter(module => module.mandatory);
-  const completed = mandatoryOnly.filter(module =>
+  const relevantModules = mandatoryOnly.length > 0 ? mandatoryOnly : metricsModules;
+  const completed = relevantModules.filter(module =>
     isResourceGradeCompleted(gradeByLoResourceId(module.id))
   ).length;
-  return { completed, total: mandatoryOnly.length };
+  return { completed, total: relevantModules.length };
 }
 
 export function getGradeFormLoResource(

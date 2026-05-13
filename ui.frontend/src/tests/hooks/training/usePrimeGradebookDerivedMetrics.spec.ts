@@ -256,7 +256,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
   });
 
   describe('progressMetrics', () => {
-    it('returns { completed: 0, total: 0 } when no mandatory modules', () => {
+    it('uses all modules for progress when no mandatory modules exist', () => {
       mockGetEnrollment.mockReturnValue(null);
       const { result } = renderHook(() =>
         usePrimeGradebookDerivedMetrics({
@@ -266,7 +266,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
           contentLocale: 'en-US',
         })
       );
-      expect(result.current!.progressMetrics).toEqual({ completed: 0, total: 0 });
+      expect(result.current!.progressMetrics).toEqual({ completed: 0, total: 1 });
     });
 
     it('counts mandatory total correctly and increments completed for each finished module', () => {

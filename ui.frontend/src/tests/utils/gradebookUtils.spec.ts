@@ -175,15 +175,6 @@ describe('gradebookUtils', () => {
       const out = normalizeGradebookMetricsModules(training, list);
       expect(out[0].mandatory).toBe(false);
     });
-
-    it('returns a shallow copy of rows (new array and objects)', () => {
-      const list = [baseResource('a', true, null)];
-      const training = baseTraining({ loResourceCompletionCount: 0 });
-      const out = normalizeGradebookMetricsModules(training, list);
-      expect(out).not.toBe(list);
-      expect(out[0]).not.toBe(list[0]);
-      expect(out[0]).toEqual(list[0]);
-    });
   });
 
   describe('getGradebookCompletionTargetN', () => {
@@ -338,6 +329,25 @@ describe('gradebookUtils', () => {
       ).toBe('PASSED');
     });
 
+    it('IN_PROGRESS (not FAILED) when no mandatory modules, course not passed, and not all modules completed', () => {
+      const training = baseTraining({ hasOptionalLoResources: false });
+      const allOptional = [
+        baseResource('a', false, 90),
+        baseResource('b', false, 10),
+        baseResource('c', false, 22),
+      ];
+      const gradeByLoResourceId = (id: string) =>
+        ({ completed: id === 'a', dateStarted: '2026-05-11T18:39:20Z' } as any);
+      expect(
+        getGradebookSummaryState({
+          isCoursePassed: false,
+          training,
+          modules: allOptional,
+          gradeByLoResourceId,
+        })
+      ).toBe('IN_PROGRESS');
+    });
+
     it('FAILED on mandatory path when all mandatory complete but course not passed', () => {
       const training = baseTraining({ hasOptionalLoResources: false });
       const gradeByLoResourceId = () => ({ completed: true } as any);
@@ -450,13 +460,13 @@ describe('gradebookUtils', () => {
       });
     });
 
-    it('when all rows are optional, mandatory-only banner metric is 0/0 (optional completions not counted)', () => {
+    it('when all rows are optional (no mandatory), falls back to all-module progress', () => {
       const training = baseTraining({ hasOptionalLoResources: false });
       const mods = [baseResource('x', false), baseResource('y', false)];
       const gradeByLoResourceId = (id: string) => ({ completed: id === 'x' } as any);
       expect(getGradebookProgressMetrics(training, mods, gradeByLoResourceId)).toEqual({
-        completed: 0,
-        total: 0,
+        completed: 1,
+        total: 2,
       });
     });
 

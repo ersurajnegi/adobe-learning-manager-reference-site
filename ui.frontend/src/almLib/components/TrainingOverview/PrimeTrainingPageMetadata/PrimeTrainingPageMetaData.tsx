@@ -2282,7 +2282,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       : false;
   }, [mandatoryModulesCount, coreContentCompleted, isLP, alternateCompletedCount]);
   const { minimumAggregateScoreRounded, currentAggregatePercent } = useTrainingCompletionStatusCard(
-    { training, trainingInstance, enrollment, isEnrolled, loType, userAccount: account }
+    { training, trainingInstance, enrollment, isEnrolled, loType }
   );
 
   const showCompletionStatus = () => {

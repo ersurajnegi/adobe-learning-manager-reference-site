@@ -52,6 +52,9 @@ import { ALMLoader } from '../../Common/ALMLoader';
 import { PrimeTrainingGradebookBanner } from '../PrimeTrainingGradebookBanner';
 import { useCourseGradebook } from '../../../hooks/training';
 
+type CourseOverviewTabKey =
+  (typeof COURSE_OVERVIEW_TAB_KEYS)[keyof typeof COURSE_OVERVIEW_TAB_KEYS];
+
 const PrimeCourseOverview: React.FC<{
   training: PrimeLearningObject;
   trainingInstance: PrimeLearningObjectInstance;
@@ -195,17 +198,9 @@ const PrimeCourseOverview: React.FC<{
     isEnrolled,
   });
 
-  type CourseOverviewTabKey =
-    (typeof COURSE_OVERVIEW_TAB_KEYS)[keyof typeof COURSE_OVERVIEW_TAB_KEYS];
   const [courseOverviewTab, setCourseOverviewTab] = useState<CourseOverviewTabKey>(
     COURSE_OVERVIEW_TAB_KEYS.MODULES
   );
-
-  useEffect(() => {
-    if (!showGradebook && courseOverviewTab === COURSE_OVERVIEW_TAB_KEYS.GRADEBOOK) {
-      setCourseOverviewTab(COURSE_OVERVIEW_TAB_KEYS.MODULES);
-    }
-  }, [showGradebook, courseOverviewTab]);
 
   const notesWithoutBookmarks = useMemo(() => {
     return notes.filter((note: PrimeNote) => note.text !== 'bookmark');
@@ -472,7 +467,6 @@ const PrimeCourseOverview: React.FC<{
               training={training}
               trainingInstance={trainingInstance}
               loResources={gradebookOrderedResources}
-              gradebookPassingScore={training.gradebookPassingScore}
             />
           </Item>
         )}

@@ -106,11 +106,13 @@ const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
           {title}
         </div>
         <div className={styles.moduleMeta}>
-          {typeSubtitle ? <span className={styles.moduleType}>{typeSubtitle}</span> : null}
           {typeSubtitle ? (
-            <span className={styles.moduleMetaSep} aria-hidden="true">
-              ·
-            </span>
+            <>
+              <span className={styles.moduleType}>{typeSubtitle}</span>
+              <span className={styles.moduleMetaSep} aria-hidden="true">
+                ·
+              </span>
+            </>
           ) : null}
           {isMandatory ? (
             <span

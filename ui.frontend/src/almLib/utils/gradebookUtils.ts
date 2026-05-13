@@ -17,8 +17,7 @@ import {
   PrimeLearningObjectResourceGrade,
 } from '../models/PrimeModels';
 import { GetTranslation, GetTranslationsReplaced, formatMap } from './translationService';
-import { GRADEBOOK_STATES } from './constants';
-import { CHECKLIST } from './constants';
+import { CHECKLIST, GRADEBOOK_STATES } from './constants';
 
 /** i18n keys for gradebook passing-criteria banner (shared by utils and tests). */
 export const GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES =
@@ -297,11 +296,7 @@ export function hasAnyGradebookContribution(
 
 /** Format percentage for gradebook (up to one decimal, trailing zeros trimmed). */
 export function formatGradebookPercent(value: number): string {
-  const rounded = Math.round(value * 10) / 10;
-  if (Number.isInteger(rounded)) {
-    return `${rounded}%`;
-  }
-  return `${rounded.toFixed(1)}%`;
+  return `${parseFloat(value.toFixed(1))}%`;
 }
 
 const capitalizeFirstChar = (value: string) =>

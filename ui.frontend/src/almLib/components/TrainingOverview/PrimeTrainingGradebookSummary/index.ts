@@ -13,6 +13,5 @@ export { default as PrimeTrainingGradebookSummary } from './PrimeTrainingGradebo
 export type {
   PrimeGradebookProgressMetrics,
   PrimeTrainingGradebookSummaryProps,
-  PrimeTrainingGradebookSummaryVariant,
 } from './PrimeTrainingGradebookSummary';
 export type { GradebookSummaryState } from '../../../utils/gradebookUtils';

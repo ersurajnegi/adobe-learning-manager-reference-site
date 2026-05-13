@@ -27,9 +27,8 @@ const PrimeGradebook: React.FC<{
   training: PrimeLearningObject;
   trainingInstance: PrimeLearningObjectInstance;
   loResources: PrimeLearningObjectResource[];
-  gradebookPassingScore?: number | null;
 }> = props => {
-  const { training, trainingInstance, gradebookPassingScore } = props;
+  const { training, trainingInstance } = props;
   const loResources = props.loResources ?? [];
   const normalizedResources = normalizeGradebookMetricsModules(training, loResources);
   const { user } = useUserContext() || {};
@@ -50,7 +49,7 @@ const PrimeGradebook: React.FC<{
         summaryState={summaryState}
         progressMetrics={progressMetrics}
         aggregateFormatted={aggregateFormatted}
-        gradebookPassingScore={gradebookPassingScore}
+        gradebookPassingScore={training.gradebookPassingScore}
       />
       <PrimeGradebookModuleTable
         loResources={normalizedResources}

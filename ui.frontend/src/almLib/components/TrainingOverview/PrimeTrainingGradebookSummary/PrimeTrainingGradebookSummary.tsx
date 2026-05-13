@@ -31,17 +31,14 @@ export type PrimeTrainingGradebookSummaryProps = {
   gradebookPassingScore?: number | null;
 };
 
-export type PrimeTrainingGradebookSummaryVariant = GradebookSummaryState;
+const VARIANT_ICON_MAP: Partial<Record<GradebookSummaryState, React.ReactElement>> = {
+  PASSED: <CheckmarkCircle />,
+  PENDING: <AlertCircle />,
+  IN_PROGRESS: <AlertCircle />,
+  FAILED: <CloseCircle />,
+};
 
-const VARIANT_ICON_MAP: Partial<Record<PrimeTrainingGradebookSummaryVariant, React.ReactElement>> =
-  {
-    PASSED: <CheckmarkCircle />,
-    PENDING: <AlertCircle />,
-    IN_PROGRESS: <AlertCircle />,
-    FAILED: <CloseCircle />,
-  };
-
-const VARIANT_TEXT_KEY_MAP: Partial<Record<PrimeTrainingGradebookSummaryVariant, string>> = {
+const VARIANT_TEXT_KEY_MAP: Partial<Record<GradebookSummaryState, string>> = {
   PASSED: 'alm.overview.gradebook.passed',
   NOT_STARTED: 'alm.overview.gradebook.notStarted',
   PENDING: 'alm.overview.gradebook.completionPending',
@@ -49,10 +46,9 @@ const VARIANT_TEXT_KEY_MAP: Partial<Record<PrimeTrainingGradebookSummaryVariant,
   FAILED: 'alm.overview.gradebook.failed',
 };
 
-const getIcon = (variant: PrimeTrainingGradebookSummaryVariant) =>
-  VARIANT_ICON_MAP[variant] ?? null;
+const getIcon = (variant: GradebookSummaryState) => VARIANT_ICON_MAP[variant] ?? null;
 
-const getText = (variant: PrimeTrainingGradebookSummaryVariant) => {
+const getText = (variant: GradebookSummaryState) => {
   const key = VARIANT_TEXT_KEY_MAP[variant];
   return key ? GetTranslation(key, true) : null;
 };

@@ -11,7 +11,6 @@ governing permissions and limitations under the License.
 */
 import { useMemo } from 'react';
 import {
-  PrimeAccount,
   PrimeLearningObject,
   PrimeLearningObjectInstance,
   PrimeLearningObjectInstanceEnrollment,
@@ -29,7 +28,6 @@ export interface UseTrainingCompletionStatusCardParams {
   enrollment: PrimeLearningObjectInstanceEnrollment | null | undefined;
   isEnrolled: boolean;
   loType: string;
-  userAccount: PrimeAccount | undefined;
 }
 
 export interface TrainingCompletionStatusMetrics {

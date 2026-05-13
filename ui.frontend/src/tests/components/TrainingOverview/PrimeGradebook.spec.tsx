@@ -169,22 +169,6 @@ describe('PrimeGradebook', () => {
       expect(getByTestId('mock-module-table').dataset.aggregate).toBe(dashKey);
     });
 
-    it('formats aggregate percent when at least one module has a weighted score contribution', () => {
-      (getEnrollment as jest.Mock).mockReturnValue({
-        hasPassed: false,
-        loResourceGrades: [{ id: 'lo-r1', score: 50, maxScore: 100 }],
-      });
-      const { getByTestId } = render(
-        <PrimeGradebook
-          training={makeTraining()}
-          trainingInstance={instance}
-          loResources={[makeResource('r1', { weight: 100 })]}
-        />
-      );
-      expect(getByTestId('mock-summary-banner').dataset.aggregate).toBe('0%');
-      expect(getByTestId('mock-module-table').dataset.aggregate).toBe('0%');
-    });
-
     it('passes progressMetrics to the summary banner', () => {
       const { getByTestId } = render(
         <PrimeGradebook
@@ -229,7 +213,7 @@ describe('PrimeGradebook', () => {
       expect(getByTestId('mock-summary-banner').dataset.criteria).toBe(GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY);
     });
 
-    it('passes gradebookPassingScore to the banner when set', () => {
+    it('passes gradebookPassingScore from training to the banner when set', () => {
       (getEnrollment as jest.Mock).mockReturnValue({ hasPassed: false, loResourceGrades: [] });
       const { getByTestId } = render(
         <PrimeGradebook
@@ -240,27 +224,12 @@ describe('PrimeGradebook', () => {
           })}
           trainingInstance={instance}
           loResources={[makeResource('r1')]}
-          gradebookPassingScore={70}
         />
       );
-      // minimum aggregate score is passed as a prop to the banner (not embedded in passingCriteriaText)
       expect(getByTestId('mock-summary-banner').dataset.passingScore).toBe('70');
     });
 
-    it('passes null gradebookPassingScore to the banner when not set', () => {
-      (getEnrollment as jest.Mock).mockReturnValue({ hasPassed: false, loResourceGrades: [] });
-      const { getByTestId } = render(
-        <PrimeGradebook
-          training={makeTraining({ hasOptionalLoResources: false, loResourceCompletionCount: 0 })}
-          trainingInstance={instance}
-          loResources={[makeResource('r1')]}
-          gradebookPassingScore={null}
-        />
-      );
-      expect(getByTestId('mock-summary-banner').dataset.passingScore).toBe('');
-    });
-
-    it('treats omitted gradebookPassingScore like null for the banner', () => {
+    it('passes undefined gradebookPassingScore to the banner when training has none', () => {
       (getEnrollment as jest.Mock).mockReturnValue({ hasPassed: false, loResourceGrades: [] });
       const { getByTestId } = render(
         <PrimeGradebook

@@ -44,13 +44,13 @@ governing permissions and limitations under the License.
 }
 
 .thModule {
-  width: 45%;
+  width: 38%;
   min-width: 0;
   border-top-left-radius: 10px;
 }
 
 .thStatus {
-  width: 13%;
+  width: 20%;
   min-width: 6.5rem;
   text-align: center !important;
   padding-left: 12px;
@@ -58,7 +58,7 @@ governing permissions and limitations under the License.
 }
 
 .thNumeric {
-  text-align: center !important;
+  text-align: right;
   padding-left: 12px;
 }
 
@@ -94,7 +94,7 @@ governing permissions and limitations under the License.
 }
 
 .cellModule {
-  width: 45%;
+  width: 38%;
   min-width: 0;
   max-width: 420px;
 }
@@ -137,7 +137,7 @@ governing permissions and limitations under the License.
 }
 
 .cellStatus {
-  width: 13%;
+  width: 20%;
   min-width: 6.5rem;
   text-align: center;
   vertical-align: middle;
@@ -228,6 +228,7 @@ governing permissions and limitations under the License.
   font-size: var(--prime-font-size-12);
   line-height: 1.2;
   white-space: nowrap;
+  width: 100%;
 }
 
 .statusPillSuccess {

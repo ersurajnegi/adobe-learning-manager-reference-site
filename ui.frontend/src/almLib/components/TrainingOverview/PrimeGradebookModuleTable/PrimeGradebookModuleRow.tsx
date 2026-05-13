@@ -74,7 +74,7 @@ const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
     scorePercent !== null && !Number.isNaN(scorePercent)
       ? GetTranslationsReplaced(
           'alm.overview.gradebook.scorePercentLine',
-          { percent: Math.round(scorePercent) },
+          { percent: parseFloat(scorePercent.toFixed(1)) },
           true
         )
       : null;

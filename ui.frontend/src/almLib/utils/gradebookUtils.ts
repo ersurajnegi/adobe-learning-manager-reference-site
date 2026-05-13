@@ -307,8 +307,8 @@ export function formatGradebookPercent(value: number): string {
 const capitalizeFirstChar = (value: string) =>
   value.toLowerCase().charAt(0).toUpperCase() + value.toLowerCase().slice(1);
 
+
 export const getModuleStatusPill = (
-  isEnrolled: boolean,
   loResourceGrade: ReturnType<typeof getGradeFormLoResource>,
   {
     statusPillNeutral,
@@ -317,12 +317,6 @@ export const getModuleStatusPill = (
     statusPillInProgress,
   }: Record<string, string>
 ): { statusLabel: string; statusPillClass: string } => {
-  if (!isEnrolled) {
-    return {
-      statusLabel: GetTranslation('alm.overview.gradebook.notStarted', true),
-      statusPillClass: statusPillNeutral,
-    };
-  }
   if (loResourceGrade?.completed) {
     if (loResourceGrade.hasPassed) {
       return {

@@ -37,7 +37,6 @@ export type PrimeGradebookModuleRowProps = {
   contentLocale: string;
   allModulesMandatory: boolean;
   enrollment: PrimeLearningObjectInstanceEnrollment | null | undefined;
-  isEnrolled: boolean;
 };
 
 const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
@@ -45,7 +44,6 @@ const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
   contentLocale,
   allModulesMandatory,
   enrollment,
-  isEnrolled,
 }) => {
   const meta = getPreferredLocalizedMetadata(
     loResource.localizedMetadata,
@@ -64,7 +62,7 @@ const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
         )
       : GetTranslation('alm.overview.weightage.none', true);
 
-  const { statusLabel, statusPillClass } = getModuleStatusPill(isEnrolled, loResourceGrade, {
+  const { statusLabel, statusPillClass } = getModuleStatusPill(loResourceGrade, {
     statusPillNeutral: styles.statusPillNeutral,
     statusPillSuccess: styles.statusPillSuccess,
     statusPillDanger: styles.statusPillDanger,

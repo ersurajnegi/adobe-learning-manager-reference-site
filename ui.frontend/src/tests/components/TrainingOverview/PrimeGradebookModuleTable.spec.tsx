@@ -71,7 +71,6 @@ const defaultProps = {
   aggregateFormatted: '45%',
   allModulesMandatory: false,
   enrollment: null,
-  isEnrolled: false,
 };
 
 describe('PrimeGradebookModuleTable', () => {
@@ -183,20 +182,12 @@ describe('PrimeGradebookModuleTable', () => {
   });
 
   describe('module row — status pill', () => {
-    it('shows notStarted when not enrolled', () => {
-      const { container } = renderWithSpectrum(
-        <PrimeGradebookModuleTable {...defaultProps} isEnrolled={false} loResources={[makeResource('r1')]} />
-      );
-      const pill = container.querySelector('[data-automationid="gradebook-status-r1"]');
-      expect(pill?.textContent).toBe('alm.overview.gradebook.notStarted');
-    });
-
     it('shows completed when grade is completed and hasPassed', () => {
       mockgetGradeFormLoResource.mockReturnValue(
         makeGrade({ completed: true, hasPassed: true })
       );
       const { container } = renderWithSpectrum(
-        <PrimeGradebookModuleTable {...defaultProps} isEnrolled={true} loResources={[makeResource('r1')]} />
+        <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />
       );
       const pill = container.querySelector('[data-automationid="gradebook-status-r1"]');
       expect(pill?.textContent).toBe('alm.overview.gradebook.completed');
@@ -207,38 +198,38 @@ describe('PrimeGradebookModuleTable', () => {
         makeGrade({ completed: true, hasPassed: false })
       );
       const { container } = renderWithSpectrum(
-        <PrimeGradebookModuleTable {...defaultProps} isEnrolled={true} loResources={[makeResource('r1')]} />
+        <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />
       );
       const pill = container.querySelector('[data-automationid="gradebook-status-r1"]');
       expect(pill?.textContent).toBe('alm.overview.gradebook.failed');
     });
 
-    it('shows inProgress when enrolled and dateStarted is set but not yet completed', () => {
+    it('shows inProgress when dateStarted is set but not yet completed', () => {
       mockgetGradeFormLoResource.mockReturnValue(
         makeGrade({ completed: false, dateStarted: '2024-01-01T00:00:00Z' })
       );
       const { container } = renderWithSpectrum(
-        <PrimeGradebookModuleTable {...defaultProps} isEnrolled={true} loResources={[makeResource('r1')]} />
+        <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />
       );
       const pill = container.querySelector('[data-automationid="gradebook-status-r1"]');
       expect(pill?.textContent).toBe('alm.overview.gradebook.inProgress');
     });
 
-    it('shows notStarted when enrolled but no grade exists', () => {
+    it('shows notStarted when no grade exists', () => {
       mockgetGradeFormLoResource.mockReturnValue(undefined);
       const { container } = renderWithSpectrum(
-        <PrimeGradebookModuleTable {...defaultProps} isEnrolled={true} loResources={[makeResource('r1')]} />
+        <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />
       );
       const pill = container.querySelector('[data-automationid="gradebook-status-r1"]');
       expect(pill?.textContent).toBe('alm.overview.gradebook.notStarted');
     });
 
-    it('shows notStarted when enrolled, grade exists, but not started and not completed', () => {
+    it('shows notStarted when grade exists but not started and not completed', () => {
       mockgetGradeFormLoResource.mockReturnValue(
         makeGrade({ completed: false, dateStarted: '', hasPassed: false })
       );
       const { container } = renderWithSpectrum(
-        <PrimeGradebookModuleTable {...defaultProps} isEnrolled={true} loResources={[makeResource('r1')]} />
+        <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />
       );
       const pill = container.querySelector('[data-automationid="gradebook-status-r1"]');
       expect(pill?.textContent).toBe('alm.overview.gradebook.notStarted');
@@ -330,7 +321,7 @@ describe('PrimeGradebookModuleTable', () => {
       mockgetGradeFormLoResource.mockReturnValue(makeGrade());
       mockGetModuleScorePercent.mockReturnValue(null);
       const { container } = renderWithSpectrum(
-        <PrimeGradebookModuleTable {...defaultProps} isEnrolled={true} loResources={[makeResource('r1')]} />
+        <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />
       );
       const score = container.querySelector('[data-automationid="gradebook-score-r1"]');
       expect(score?.textContent).toBe('alm.overview.gradebook.scoreDash');
@@ -340,7 +331,7 @@ describe('PrimeGradebookModuleTable', () => {
       mockgetGradeFormLoResource.mockReturnValue(makeGrade());
       mockGetModuleScorePercent.mockReturnValue(88.2);
       const { container } = renderWithSpectrum(
-        <PrimeGradebookModuleTable {...defaultProps} isEnrolled={true} loResources={[makeResource('r1')]} />
+        <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />
       );
       const score = container.querySelector('[data-automationid="gradebook-score-r1"]');
       expect(score?.textContent).toBe('alm.overview.gradebook.scorePercentLine');
@@ -349,7 +340,7 @@ describe('PrimeGradebookModuleTable', () => {
     it('shows score fraction line when grade has a positive maxScore', () => {
       mockgetGradeFormLoResource.mockReturnValue(makeGrade({ score: 7, maxScore: 10 }));
       mockGetModuleScorePercent.mockReturnValue(70);
-      renderWithSpectrum(<PrimeGradebookModuleTable {...defaultProps} isEnrolled={true} loResources={[makeResource('r1')]} />);
+      renderWithSpectrum(<PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />);
       expect(screen.getByText('alm.overview.gradebook.scoreFraction')).toBeTruthy();
     });
   });

@@ -27,7 +27,6 @@ export type PrimeGradebookModuleTableProps = {
   aggregateFormatted: string;
   allModulesMandatory: boolean;
   enrollment: PrimeLearningObjectInstanceEnrollment | null | undefined;
-  isEnrolled: boolean;
 };
 
 const PrimeGradebookModuleTable: React.FC<PrimeGradebookModuleTableProps> = ({
@@ -35,7 +34,6 @@ const PrimeGradebookModuleTable: React.FC<PrimeGradebookModuleTableProps> = ({
   aggregateFormatted,
   allModulesMandatory,
   enrollment,
-  isEnrolled,
 }) => {
   const { user } = useUserContext() || {};
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
@@ -96,7 +94,6 @@ const PrimeGradebookModuleTable: React.FC<PrimeGradebookModuleTableProps> = ({
               contentLocale={contentLocale}
               allModulesMandatory={allModulesMandatory}
               enrollment={enrollment}
-              isEnrolled={isEnrolled}
             />
           ))}
         </tbody>

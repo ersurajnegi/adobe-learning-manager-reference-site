@@ -19,7 +19,6 @@ import {
   PrimeLearningObjectResource,
 } from '@models/PrimeModels';
 import { getEnrollment } from '@utils/hooks';
-import { checkIsEnrolled } from '@utils/overview';
 import {
   GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES,
   GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY,
@@ -31,10 +30,6 @@ jest.mock('@contextProviders/userContextProvider', () => ({
 
 jest.mock('@utils/hooks', () => ({
   getEnrollment: jest.fn(() => null),
-}));
-
-jest.mock('@utils/overview', () => ({
-  checkIsEnrolled: jest.fn(() => false),
 }));
 
 jest.mock('@utils/gradebookUtils', () => ({
@@ -98,7 +93,6 @@ describe('PrimeGradebook', () => {
 
   beforeEach(() => {
     (getEnrollment as jest.Mock).mockReturnValue(null);
-    (checkIsEnrolled as jest.Mock).mockReturnValue(false);
   });
 
   describe('with modules', () => {
@@ -152,7 +146,6 @@ describe('PrimeGradebook', () => {
         hasPassed: true,
         loResourceGrades: [{ id: 'lo-r1', completed: true }],
       });
-      (checkIsEnrolled as jest.Mock).mockReturnValue(true);
       const { getByTestId } = render(
         <PrimeGradebook
           training={makeTraining()}
@@ -181,7 +174,6 @@ describe('PrimeGradebook', () => {
         hasPassed: false,
         loResourceGrades: [{ id: 'lo-r1', score: 50, maxScore: 100 }],
       });
-      (checkIsEnrolled as jest.Mock).mockReturnValue(true);
       const { getByTestId } = render(
         <PrimeGradebook
           training={makeTraining()}
@@ -239,7 +231,6 @@ describe('PrimeGradebook', () => {
 
     it('passes gradebookPassingScore to the banner when set', () => {
       (getEnrollment as jest.Mock).mockReturnValue({ hasPassed: false, loResourceGrades: [] });
-      (checkIsEnrolled as jest.Mock).mockReturnValue(true);
       const { getByTestId } = render(
         <PrimeGradebook
           training={makeTraining({
@@ -258,7 +249,6 @@ describe('PrimeGradebook', () => {
 
     it('passes null gradebookPassingScore to the banner when not set', () => {
       (getEnrollment as jest.Mock).mockReturnValue({ hasPassed: false, loResourceGrades: [] });
-      (checkIsEnrolled as jest.Mock).mockReturnValue(true);
       const { getByTestId } = render(
         <PrimeGradebook
           training={makeTraining({ hasOptionalLoResources: false, loResourceCompletionCount: 0 })}
@@ -272,7 +262,6 @@ describe('PrimeGradebook', () => {
 
     it('treats omitted gradebookPassingScore like null for the banner', () => {
       (getEnrollment as jest.Mock).mockReturnValue({ hasPassed: false, loResourceGrades: [] });
-      (checkIsEnrolled as jest.Mock).mockReturnValue(true);
       const { getByTestId } = render(
         <PrimeGradebook
           training={makeTraining({ hasOptionalLoResources: false, loResourceCompletionCount: 0 })}

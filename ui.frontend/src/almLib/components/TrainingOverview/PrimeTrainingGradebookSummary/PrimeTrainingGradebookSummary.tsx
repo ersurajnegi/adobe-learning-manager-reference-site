@@ -86,7 +86,6 @@ const PrimeTrainingGradebookSummary: React.FC<PrimeTrainingGradebookSummaryProps
   aggregateFormatted,
   gradebookPassingScore,
 }) => {
-
   return (
     <div
       className={styles.summaryBanner}

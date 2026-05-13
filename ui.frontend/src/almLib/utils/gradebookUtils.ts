@@ -302,7 +302,6 @@ export function formatGradebookPercent(value: number): string {
 const capitalizeFirstChar = (value: string) =>
   value.toLowerCase().charAt(0).toUpperCase() + value.toLowerCase().slice(1);
 
-
 export const getModuleStatusPill = (
   loResourceGrade: ReturnType<typeof getGradeFormLoResource>,
   {

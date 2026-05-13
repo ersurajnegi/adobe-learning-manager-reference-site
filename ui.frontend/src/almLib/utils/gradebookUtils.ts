@@ -116,9 +116,9 @@ export function normalizeGradebookMetricsModules(
   const normalizeMandatory = completionCount === len;
 
   if (!normalizeMandatory) {
-    return tableModules.map(r => ({ ...r }));
+    return tableModules;
   }
-  return tableModules.map(r => ({ ...r, mandatory: true }));
+  return tableModules.map(module => Object.assign(module, { mandatory: true }));
 }
 
 export function getGradebookCompletionTargetN(modules: PrimeLearningObjectResource[]): number {

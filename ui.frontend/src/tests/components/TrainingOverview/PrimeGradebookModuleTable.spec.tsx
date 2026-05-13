@@ -69,7 +69,6 @@ const makeGrade = (
 
 const defaultProps = {
   aggregateFormatted: '45%',
-  allModulesMandatory: false,
   enrollment: null,
 };
 

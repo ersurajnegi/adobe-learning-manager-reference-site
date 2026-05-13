@@ -17,6 +17,7 @@ import {
 } from '../../../models/PrimeModels';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
 import { ENGLISH_LOCALE } from '../../../utils/constants';
+import { normalizeGradebookMetricsModules } from '../../../utils/gradebookUtils';
 import { usePrimeGradebookDerivedMetrics } from '../../../hooks/training';
 import { PrimeGradebookModuleTable } from '../PrimeGradebookModuleTable';
 import { PrimeTrainingGradebookSummary } from '../PrimeTrainingGradebookSummary';
@@ -30,7 +31,7 @@ const PrimeGradebook: React.FC<{
 }> = props => {
   const { training, trainingInstance, gradebookPassingScore } = props;
   const loResources = props.loResources ?? [];
-  const areAllModulesMandatory = training.loResourceCompletionCount === loResources.length;
+  const normalizedResources = normalizeGradebookMetricsModules(training, loResources);
   const { user } = useUserContext() || {};
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
 
@@ -52,8 +53,7 @@ const PrimeGradebook: React.FC<{
         gradebookPassingScore={gradebookPassingScore}
       />
       <PrimeGradebookModuleTable
-        allModulesMandatory={areAllModulesMandatory}
-        loResources={loResources}
+        loResources={normalizedResources}
         aggregateFormatted={aggregateFormatted}
         enrollment={enrollment}
       />

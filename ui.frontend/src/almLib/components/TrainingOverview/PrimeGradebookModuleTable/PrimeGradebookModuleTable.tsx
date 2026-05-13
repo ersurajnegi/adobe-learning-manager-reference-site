@@ -25,14 +25,12 @@ import PrimeGradebookModuleRow from './PrimeGradebookModuleRow';
 export type PrimeGradebookModuleTableProps = {
   loResources: PrimeLearningObjectResource[];
   aggregateFormatted: string;
-  allModulesMandatory: boolean;
   enrollment: PrimeLearningObjectInstanceEnrollment | null | undefined;
 };
 
 const PrimeGradebookModuleTable: React.FC<PrimeGradebookModuleTableProps> = ({
   loResources,
   aggregateFormatted,
-  allModulesMandatory,
   enrollment,
 }) => {
   const { user } = useUserContext() || {};
@@ -92,7 +90,6 @@ const PrimeGradebookModuleTable: React.FC<PrimeGradebookModuleTableProps> = ({
               key={`gradebook-${loResource.id}`}
               loResource={loResource}
               contentLocale={contentLocale}
-              allModulesMandatory={allModulesMandatory}
               enrollment={enrollment}
             />
           ))}

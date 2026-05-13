@@ -35,14 +35,12 @@ import styles from './PrimeGradebookModuleTable.module.css';
 export type PrimeGradebookModuleRowProps = {
   loResource: PrimeLearningObjectResource;
   contentLocale: string;
-  allModulesMandatory: boolean;
   enrollment: PrimeLearningObjectInstanceEnrollment | null | undefined;
 };
 
 const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
   loResource,
   contentLocale,
-  allModulesMandatory,
   enrollment,
 }) => {
   const meta = getPreferredLocalizedMetadata(
@@ -100,7 +98,7 @@ const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
   const typeSubtitle = getModuleFormatLabel(loResource);
   const moduleScoring = loResource.multipleAttempt?.moduleScoring;
 
-  const isMandatory = allModulesMandatory ? true : loResource.mandatory;
+  const isMandatory = loResource.mandatory;
   return (
     <tr className={styles.row} data-automationid={`gradebook-row-${loResource.id}`}>
       <td className={styles.cellModule}>

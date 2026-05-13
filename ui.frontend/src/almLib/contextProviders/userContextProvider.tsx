@@ -35,7 +35,6 @@ const UserContext = createContext<UserContextValue | undefined>(undefined);
 
 const Provider = ({ children }: UserContextProviderProps) => {
   const [user, setUser] = useState<PrimeUser>({} as PrimeUser);
-  const [userLoaded, setUserLoaded] = useState(false);
 
   const updateUser = useCallback(async () => {
     const response = await updateALMUser();
@@ -55,7 +54,6 @@ const Provider = ({ children }: UserContextProviderProps) => {
         const account = await getALMAccount();
         setUser({ account } as PrimeUser);
       }
-      setUserLoaded(true);
     })();
   }, []);
 
@@ -66,10 +64,8 @@ const Provider = ({ children }: UserContextProviderProps) => {
     };
   }, [updateUser]);
 
-  // userLoaded is the reliable fallback for NL users when accountData is not configured in AEM
-  // page properties — nlAccountLoaded and user.id are both falsy in that case
   const nlAccountLoaded = user?.account?.id;
-  const shouldRenderChildren = nlAccountLoaded || user?.id || userLoaded;
+  const shouldRenderChildren = nlAccountLoaded || user?.id || user?.account !== undefined;
 
   // Memoize context value to prevent unnecessary re-renders of consumers
   const contextValue = useMemo(() => ({ user, setUser }), [user, setUser]);

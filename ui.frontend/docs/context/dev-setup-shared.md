@@ -2,7 +2,7 @@
 
 ## Prerequisites
 
-- Node.js (version per `ui.frontend/.nvmrc` or `package.json` `engines` field)
+- Node.js (version pinned in `ui.frontend/.nvmrc` — currently `v18.20.8`)
 - Maven 3.x + Java 11 (for AEM build only)
 - AEM 6.5+ instance (for full integration testing)
 
@@ -10,8 +10,8 @@
 
 ```bash
 npm start          # Start dev server with hot reload (standalone React, no AEM)
-npm run build      # Production build — outputs to ui.frontend/dist/
-npm test           # Run Jest test suite (watch mode)
+npm run build      # Production build — outputs to ui.frontend/build/
+npm test           # Run Jest test suite (non-interactive, --watchAll=false)
 npm run coverage   # Run tests with coverage report
 npm run prettier   # Auto-format all source files (run before every commit)
 npm run check:tests  # Validate test file naming and structure conventions

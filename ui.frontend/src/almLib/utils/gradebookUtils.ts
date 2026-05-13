@@ -28,16 +28,6 @@ export const GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY =
 
 export type GradebookSummaryState = (typeof GRADEBOOK_STATES)[keyof typeof GRADEBOOK_STATES];
 
-/** Options for the prospective / in-progress passing-criteria banner line. */
-export type GradebookInProgressPassingCriteriaOpts = {
-  /** Target module count for “complete any N” when not all-core-mandatory. */
-  count?: number;
-  /** Minimum aggregate score (percent); `null`/`undefined` means no minimum line. */
-  minScore?: number | null;
-  /** True when the gradebook core list is non-empty and every row is mandatory. */
-  allCoreMandatory?: boolean;
-};
-
 /**
  * Completion-rule sentence for the gradebook passing-criteria banner. Does not include minimum
  * aggregate score; callers may append that in the UI.
@@ -60,12 +50,6 @@ export function getGradebookPassingCriteriaText(
     true
   );
 }
-
-export type GradebookInProgressPassingCriteriaTranslate = (
-  messageKey: string,
-  interpolations: Record<string, string | number | boolean>,
-  locale: string
-) => string;
 
 export function getModuleGradebookWeight(loResource: PrimeLearningObjectResource): number | null {
   const w = loResource.weight;

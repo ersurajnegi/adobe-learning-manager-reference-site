@@ -43,7 +43,7 @@ governing permissions and limitations under the License.
   min-width: 0;
   font-size: var(--prime-font-size-14);
   line-height: 21px;
-  color: #565656;
+  color: var(--prime-color-neutral-1);
 }
 
 .link {

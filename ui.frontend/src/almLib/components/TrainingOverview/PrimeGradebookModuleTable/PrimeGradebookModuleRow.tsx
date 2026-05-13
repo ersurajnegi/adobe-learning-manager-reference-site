@@ -12,13 +12,10 @@ governing permissions and limitations under the License.
 import React from 'react';
 import {
   PrimeLocalizationMetadata,
-  PrimeLearningObject,
-  PrimeLearningObjectInstance,
+  PrimeLearningObjectInstanceEnrollment,
   PrimeLearningObjectResource,
 } from '../../../models/PrimeModels';
 import { MODULE_SCORING_TYPES } from '../../../utils/constants';
-import { getEnrollment } from '../../../utils/hooks';
-import { checkIsEnrolled } from '../../../utils/overview';
 import {
   formatGradebookPercent,
   getGradeFormLoResource,
@@ -36,27 +33,24 @@ import {
 import styles from './PrimeGradebookModuleTable.module.css';
 
 export type PrimeGradebookModuleRowProps = {
-  training: PrimeLearningObject;
-  trainingInstance: PrimeLearningObjectInstance;
   loResource: PrimeLearningObjectResource;
   contentLocale: string;
   allModulesMandatory: boolean;
+  enrollment: PrimeLearningObjectInstanceEnrollment | null | undefined;
+  isEnrolled: boolean;
 };
 
 const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
-  training,
-  trainingInstance,
   loResource,
   contentLocale,
   allModulesMandatory,
+  enrollment,
+  isEnrolled,
 }) => {
   const meta = getPreferredLocalizedMetadata(
     loResource.localizedMetadata,
     contentLocale
   ) as PrimeLocalizationMetadata;
-
-  const enrollment = getEnrollment(training, trainingInstance);
-  const isEnrolled = checkIsEnrolled(enrollment);
 
   const loResourceGrade = getGradeFormLoResource(enrollment?.loResourceGrades, loResource.id);
 

@@ -86,11 +86,11 @@ governing permissions and limitations under the License.
   }
 
   &[data-variant='PASSED'] {
-    background-color: #54b26e;
+    background-color: var(--prime-success-color);
   }
 
   &[data-variant='FAILED'] {
-    background-color: #d7373f;
+    background-color: var(--prime-error-color);
   }
 }
 

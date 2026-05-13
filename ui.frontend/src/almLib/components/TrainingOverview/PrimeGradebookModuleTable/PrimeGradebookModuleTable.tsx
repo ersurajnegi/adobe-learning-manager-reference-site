@@ -12,8 +12,7 @@ governing permissions and limitations under the License.
 import React from 'react';
 import { ActionButton, Tooltip, TooltipTrigger } from '@adobe/react-spectrum';
 import {
-  PrimeLearningObject,
-  PrimeLearningObjectInstance,
+  PrimeLearningObjectInstanceEnrollment,
   PrimeLearningObjectResource,
 } from '../../../models/PrimeModels';
 import { ENGLISH_LOCALE } from '../../../utils/constants';
@@ -24,19 +23,19 @@ import styles from './PrimeGradebookModuleTable.module.css';
 import PrimeGradebookModuleRow from './PrimeGradebookModuleRow';
 
 export type PrimeGradebookModuleTableProps = {
-  training: PrimeLearningObject;
-  trainingInstance: PrimeLearningObjectInstance;
   loResources: PrimeLearningObjectResource[];
   aggregateFormatted: string;
   allModulesMandatory: boolean;
+  enrollment: PrimeLearningObjectInstanceEnrollment | null | undefined;
+  isEnrolled: boolean;
 };
 
 const PrimeGradebookModuleTable: React.FC<PrimeGradebookModuleTableProps> = ({
-  training,
-  trainingInstance,
   loResources,
   aggregateFormatted,
   allModulesMandatory,
+  enrollment,
+  isEnrolled,
 }) => {
   const { user } = useUserContext() || {};
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
@@ -93,11 +92,11 @@ const PrimeGradebookModuleTable: React.FC<PrimeGradebookModuleTableProps> = ({
           {loResources.map(loResource => (
             <PrimeGradebookModuleRow
               key={`gradebook-${loResource.id}`}
-              training={training}
-              trainingInstance={trainingInstance}
               loResource={loResource}
               contentLocale={contentLocale}
               allModulesMandatory={allModulesMandatory}
+              enrollment={enrollment}
+              isEnrolled={isEnrolled}
             />
           ))}
         </tbody>

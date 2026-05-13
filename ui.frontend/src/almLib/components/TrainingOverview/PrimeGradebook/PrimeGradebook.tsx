@@ -17,6 +17,7 @@ import {
 } from '../../../models/PrimeModels';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
 import { ENGLISH_LOCALE } from '../../../utils/constants';
+import { checkIsEnrolled } from '../../../utils/overview';
 import { usePrimeGradebookDerivedMetrics } from '../../../hooks/training';
 import { PrimeGradebookModuleTable } from '../PrimeGradebookModuleTable';
 import { PrimeTrainingGradebookSummary } from '../PrimeTrainingGradebookSummary';
@@ -34,13 +35,14 @@ const PrimeGradebook: React.FC<{
   const { user } = useUserContext() || {};
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
 
-  const { passingCriteriaText, aggregateFormatted, summaryState, progressMetrics } =
+  const { passingCriteriaText, aggregateFormatted, summaryState, progressMetrics, enrollment } =
     usePrimeGradebookDerivedMetrics({
       training,
       trainingInstance,
       loResources,
       contentLocale,
     });
+  const isEnrolled = enrollment != null && checkIsEnrolled(enrollment);
 
   return (
     <div data-automationid="prime-gradebook-container" className={styles.root}>
@@ -53,10 +55,10 @@ const PrimeGradebook: React.FC<{
       />
       <PrimeGradebookModuleTable
         allModulesMandatory={areAllModulesMandatory}
-        training={training}
-        trainingInstance={trainingInstance}
         loResources={loResources}
         aggregateFormatted={aggregateFormatted}
+        enrollment={enrollment}
+        isEnrolled={isEnrolled}
       />
     </div>
   );

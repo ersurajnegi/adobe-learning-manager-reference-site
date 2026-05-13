@@ -16,4 +16,3 @@ export type {
   PrimeTrainingGradebookSummaryVariant,
 } from './PrimeTrainingGradebookSummary';
 export type { GradebookSummaryState } from '../../../utils/gradebookUtils';
-export { getPrimeTrainingGradebookSummaryVariant } from './PrimeTrainingGradebookSummary';

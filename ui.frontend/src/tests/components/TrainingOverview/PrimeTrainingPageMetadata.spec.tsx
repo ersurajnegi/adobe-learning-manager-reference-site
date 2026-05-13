@@ -115,8 +115,8 @@ jest.mock('@contextProviders/DeviceContextProvider', () => ({
 
 // ─── Hook / utility mocks ─────────────────────────────────────────────────────
 
-jest.mock('../../../almLib/hooks', () => ({
-  ...jest.requireActual('../../../almLib/hooks'),
+jest.mock('@hooks', () => ({
+  ...jest.requireActual('@hooks'),
   useProfile: () => ({ updateProfileSettings: jest.fn() }),
   useTrainingCompletionStatusCard: jest.fn(() => ({
     minimumAggregateScoreRounded: null,

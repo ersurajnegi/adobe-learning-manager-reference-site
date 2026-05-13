@@ -35,24 +35,30 @@ export type GradebookSummaryState = (typeof GRADEBOOK_STATES)[keyof typeof GRADE
  */
 export function getGradebookPassingCriteriaText(
   _locale: string,
-  opts: { count?: number; allCoreMandatory?: boolean }
+  options: { count?: number; allCoreMandatory?: boolean }
 ): string {
-  if (opts.allCoreMandatory) {
+  if (options.allCoreMandatory) {
     return GetTranslation(GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES, true);
   }
-  const raw = opts.count;
-  const countStr =
-    raw === undefined || raw === null || Number.isNaN(Number(raw)) ? '' : String(raw);
+  const countFromOptions = options.count;
+  const countReplacementValue =
+    countFromOptions === undefined ||
+    countFromOptions === null ||
+    Number.isNaN(Number(countFromOptions))
+      ? ''
+      : String(countFromOptions);
   return GetTranslationsReplaced(
     GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY,
-    { count: countStr },
+    { count: countReplacementValue },
     true
   );
 }
 
 export function getModuleGradebookWeight(loResource: PrimeLearningObjectResource): number | null {
-  const w = loResource.weight;
-  return typeof w === 'number' && !Number.isNaN(w) ? w : null;
+  const resourceWeight = loResource.weight;
+  return typeof resourceWeight === 'number' && !Number.isNaN(resourceWeight)
+    ? resourceWeight
+    : null;
 }
 
 /**
@@ -89,21 +95,21 @@ export function getGradebookVisibleModules(
     return loResources;
   }
 
-  const passingScoreRaw = training.gradebookPassingScore;
+  const rawPassingScore = training.gradebookPassingScore;
   const passingScore =
-    typeof passingScoreRaw === 'number' && !Number.isNaN(passingScoreRaw) ? passingScoreRaw : 0;
+    typeof rawPassingScore === 'number' && !Number.isNaN(rawPassingScore) ? rawPassingScore : 0;
 
   if (passingScore > 0) {
-    return loResources.filter(r => {
-      if (!r.mandatory) {
+    return loResources.filter(moduleResource => {
+      if (!moduleResource.mandatory) {
         return false;
       }
-      const w = getModuleGradebookWeight(r);
-      return w !== null && w > 0;
+      const moduleWeight = getModuleGradebookWeight(moduleResource);
+      return moduleWeight !== null && moduleWeight > 0;
     });
   }
 
-  return loResources.filter(r => r.mandatory);
+  return loResources.filter(moduleResource => moduleResource.mandatory);
 }
 
 /** When `loResourceCompletionCount` equals the gradebook table module count, treat every row as mandatory for metrics. */
@@ -111,11 +117,11 @@ export function normalizeGradebookMetricsModules(
   training: PrimeLearningObject,
   tableModules: PrimeLearningObjectResource[]
 ): PrimeLearningObjectResource[] {
-  const len = tableModules.length;
+  const tableModuleCount = tableModules.length;
   const completionCount = training.loResourceCompletionCount;
-  const normalizeMandatory = completionCount === len;
+  const shouldTreatAllTableModulesAsMandatory = completionCount === tableModuleCount;
 
-  if (!normalizeMandatory) {
+  if (!shouldTreatAllTableModulesAsMandatory) {
     return tableModules;
   }
   return tableModules.map(module => Object.assign(module, { mandatory: true }));
@@ -144,13 +150,13 @@ export function isResourceGradeCompleted(
   return grade?.completed === true;
 }
 
-export function getGradebookSummaryState(params: {
+export function getGradebookSummaryState(gradebookSummaryInput: {
   isCoursePassed: boolean;
   training: PrimeLearningObject;
   modules: PrimeLearningObjectResource[];
   gradeByLoResourceId: (loResourceId: string) => PrimeLearningObjectResourceGrade | undefined;
 }): GradebookSummaryState {
-  const { isCoursePassed, training, modules, gradeByLoResourceId } = params;
+  const { isCoursePassed, training, modules, gradeByLoResourceId } = gradebookSummaryInput;
   const anyActivityDetected = modules.some(module => {
     const grade = gradeByLoResourceId(module.id);
     return !!grade?.dateStarted || grade?.completed === true;
@@ -160,18 +166,19 @@ export function getGradebookSummaryState(params: {
   }
 
   const metricsModules = normalizeGradebookMetricsModules(training, modules);
-  const n = getGradebookCompletionTargetN(metricsModules);
-  const usesCompletionCountRule = training.hasOptionalLoResources === true && n > 0;
-  const mandatoryInCore = metricsModules.filter(module => module.mandatory).length;
-  const completedForCompletionRule =
-    mandatoryInCore > 0
+  const completionTargetCount = getGradebookCompletionTargetN(metricsModules);
+  const usesCompletionCountRule =
+    training.hasOptionalLoResources === true && completionTargetCount > 0;
+  const mandatoryModuleCount = metricsModules.filter(module => module.mandatory).length;
+  const completedModuleCountForCompletionRule =
+    mandatoryModuleCount > 0
       ? metricsModules.filter(
           module => module.mandatory && isResourceGradeCompleted(gradeByLoResourceId(module.id))
         ).length
       : metricsModules.filter(module => isResourceGradeCompleted(gradeByLoResourceId(module.id))).length;
 
   if (usesCompletionCountRule) {
-    if (completedForCompletionRule < n) {
+    if (completedModuleCountForCompletionRule < completionTargetCount) {
       return GRADEBOOK_STATES.PENDING;
     }
     if (!isCoursePassed) {
@@ -181,7 +188,7 @@ export function getGradebookSummaryState(params: {
   }
 
   const allMandatoryCompleted =
-    mandatoryInCore === 0
+    mandatoryModuleCount === 0
       ? isCoursePassed ||
         metricsModules.every(module => isResourceGradeCompleted(gradeByLoResourceId(module.id)))
       : metricsModules
@@ -203,32 +210,39 @@ export function getGradebookProgressMetrics(
   gradeByLoResourceId: (loResourceId: string) => PrimeLearningObjectResourceGrade | undefined
 ): { completed: number; total: number } {
   const metricsModules = normalizeGradebookMetricsModules(training, modules);
-  const n = getGradebookCompletionTargetN(metricsModules);
-  const usesCompletionCountRule = training.hasOptionalLoResources === true && n > 0;
-  const mandatoryInCore = metricsModules.filter(module => module.mandatory).length;
-  const completedForCompletionRule =
-    mandatoryInCore > 0
+  const completionTargetCount = getGradebookCompletionTargetN(metricsModules);
+  const usesCompletionCountRule =
+    training.hasOptionalLoResources === true && completionTargetCount > 0;
+  const mandatoryModuleCount = metricsModules.filter(module => module.mandatory).length;
+  const completedModuleCountForCompletionRule =
+    mandatoryModuleCount > 0
       ? metricsModules.filter(
           module => module.mandatory && isResourceGradeCompleted(gradeByLoResourceId(module.id))
         ).length
       : metricsModules.filter(module => isResourceGradeCompleted(gradeByLoResourceId(module.id))).length;
 
   if (usesCompletionCountRule) {
-    return { completed: completedForCompletionRule, total: n };
+    return {
+      completed: completedModuleCountForCompletionRule,
+      total: completionTargetCount,
+    };
   }
-  const mandatoryOnly = metricsModules.filter(module => module.mandatory);
-  const relevantModules = mandatoryOnly.length > 0 ? mandatoryOnly : metricsModules;
-  const completed = relevantModules.filter(module =>
+  const mandatoryModulesOnly = metricsModules.filter(module => module.mandatory);
+  const modulesForProgress =
+    mandatoryModulesOnly.length > 0 ? mandatoryModulesOnly : metricsModules;
+  const completedModuleCount = modulesForProgress.filter(module =>
     isResourceGradeCompleted(gradeByLoResourceId(module.id))
   ).length;
-  return { completed, total: relevantModules.length };
+  return { completed: completedModuleCount, total: modulesForProgress.length };
 }
 
 export function getGradeFormLoResource(
   grades: PrimeLearningObjectResourceGrade[] | undefined,
   loResourceId: string
 ): PrimeLearningObjectResourceGrade | undefined {
-  return grades?.find(g => typeof g.id === 'string' && g.id.includes(loResourceId));
+  return grades?.find(
+    resourceGrade => typeof resourceGrade.id === 'string' && resourceGrade.id.includes(loResourceId)
+  );
 }
 
 /** Module score as a percent of max (0–100), when score and max are available. */
@@ -245,11 +259,11 @@ export function getModuleScorePercent(
   if (typeof maxScore !== 'number' || Number.isNaN(maxScore) || maxScore <= 0) {
     return null;
   }
-  const pct = (score / maxScore) * 100;
-  if (!Number.isFinite(pct)) {
+  const scorePercent = (score / maxScore) * 100;
+  if (!Number.isFinite(scorePercent)) {
     return null;
   }
-  return Math.max(0, Math.min(100, pct));
+  return Math.max(0, Math.min(100, scorePercent));
 }
 
 /** Contribution to weighted aggregate: (weight% × module score%) / 100. */
@@ -267,17 +281,17 @@ export function sumWeightedGradebookContributions(
   loResources: PrimeLearningObjectResource[],
   getGradeFormLoResourceId: (loResourceId: string) => PrimeLearningObjectResourceGrade | undefined
 ): number {
-  let sum = 0;
+  let totalWeightedContribution = 0;
   for (const resource of loResources) {
     const grade = getGradeFormLoResourceId(resource.id);
     const scorePercent = getModuleScorePercent(grade);
     const weight = getModuleGradebookWeight(resource);
     const contribution = getWeightedContributionPercent(weight, scorePercent);
     if (contribution !== null) {
-      sum += contribution;
+      totalWeightedContribution += contribution;
     }
   }
-  return sum;
+  return totalWeightedContribution;
 }
 
 /**
@@ -301,8 +315,8 @@ export function formatGradebookPercent(value: number): string {
   return `${parseFloat(value.toFixed(1))}%`;
 }
 
-const capitalizeFirstChar = (value: string) =>
-  value.toLowerCase().charAt(0).toUpperCase() + value.toLowerCase().slice(1);
+const capitalizeFirstChar = (input: string) =>
+  input.toLowerCase().charAt(0).toUpperCase() + input.toLowerCase().slice(1);
 
 export const getModuleStatusPill = (
   loResourceGrade: ReturnType<typeof getGradeFormLoResource>,
@@ -341,9 +355,9 @@ export const getModuleFormatLabel = (loResource: PrimeLearningObjectResource): s
   if (!loResource.resourceType || !formatMap[loResource.resourceType]) {
     return '';
   }
-  const key =
+  const formatTranslationKey =
     loResource.resourceSubType !== CHECKLIST
       ? formatMap[loResource.resourceType]
       : formatMap[capitalizeFirstChar(loResource.resourceSubType)];
-  return GetTranslation(String(key), true);
+  return GetTranslation(String(formatTranslationKey), true);
 };

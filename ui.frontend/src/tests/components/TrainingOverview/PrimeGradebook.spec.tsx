@@ -34,7 +34,6 @@ jest.mock('@utils/hooks', () => ({
 
 jest.mock('@utils/gradebookUtils', () => ({
   ...jest.requireActual('@utils/gradebookUtils'),
-  formatGradebookPercent: () => '0%',
   sumWeightedGradebookContributions: () => 0,
 }));
 

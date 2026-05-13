@@ -639,5 +639,16 @@ describe('gradebookUtils', () => {
       expect(formatGradebookPercent(75.3)).toBe('75.3%');
       expect(formatGradebookPercent(75.25)).toBe('75.3%');
     });
+
+    it('preserves 0.5 decimal so paired values do not sum to 101 when displayed', () => {
+      // 49.5 + 50.5 = 100; rounding to integers would give 50 + 51 = 101
+      expect(formatGradebookPercent(49.5)).toBe('49.5%');
+      expect(formatGradebookPercent(50.5)).toBe('50.5%');
+    });
+
+    it('rounds to nearest tenth', () => {
+      expect(formatGradebookPercent(49.64)).toBe('49.6%');
+      expect(formatGradebookPercent(49.66)).toBe('49.7%');
+    });
   });
 });

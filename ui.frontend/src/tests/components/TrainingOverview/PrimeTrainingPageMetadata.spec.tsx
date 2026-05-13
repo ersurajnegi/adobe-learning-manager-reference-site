@@ -115,8 +115,8 @@ jest.mock('@contextProviders/DeviceContextProvider', () => ({
 
 // ─── Hook / utility mocks ─────────────────────────────────────────────────────
 
-jest.mock('@hooks', () => ({
-  ...jest.requireActual('@hooks'),
+jest.mock('../../../almLib/hooks', () => ({
+  ...jest.requireActual('../../../almLib/hooks'),
   useProfile: () => ({ updateProfileSettings: jest.fn() }),
   useTrainingCompletionStatusCard: jest.fn(() => ({
     minimumAggregateScoreRounded: null,
@@ -346,7 +346,7 @@ describe('PrimeTrainingPageMetaData', () => {
     const overview = require('@utils/overview');
     overview.checkIsEnrolled.mockReturnValue(false);
 
-    const almHooks = require('@hooks');
+    const almHooks = require('../../../almLib/hooks');
     almHooks.useTrainingCompletionStatusCard.mockReturnValue({
       minimumAggregateScoreRounded: null,
       currentAggregatePercent: null,
@@ -512,7 +512,7 @@ describe('PrimeTrainingPageMetaData', () => {
 
   describe('Module completion status — gradebook aggregate rows', () => {
     it('shows minimum aggregate score, footer label, and tooltip when mandatory modules block is visible', () => {
-      const almHooks = require('@hooks');
+      const almHooks = require('../../../almLib/hooks');
       almHooks.useTrainingCompletionStatusCard.mockReturnValue({
         minimumAggregateScoreRounded: 70,
         currentAggregatePercent: null,
@@ -532,7 +532,7 @@ describe('PrimeTrainingPageMetaData', () => {
     it('shows current aggregate percent and completed label when core completion block is visible', () => {
       const overview = require('@utils/overview');
       overview.checkIsEnrolled.mockReturnValue(true);
-      const almHooks = require('@hooks');
+      const almHooks = require('../../../almLib/hooks');
       almHooks.useTrainingCompletionStatusCard.mockReturnValue({
         minimumAggregateScoreRounded: null,
         currentAggregatePercent: 42,
@@ -547,6 +547,41 @@ describe('PrimeTrainingPageMetaData', () => {
       });
       expect(screen.getByText(/42%/)).toBeInTheDocument();
       expect(screen.getByText('alm.overview.gradebook.completed.aggregateScore')).toBeInTheDocument();
+    });
+
+    it('hides minimum aggregate score row when minimumAggregateScoreRounded is null', () => {
+      const almHooks = require('../../../almLib/hooks');
+      almHooks.useTrainingCompletionStatusCard.mockReturnValue({
+        minimumAggregateScoreRounded: null,
+        currentAggregatePercent: null,
+      });
+      renderComponent({
+        training: makeTraining({
+          loType: 'course',
+          hasOptionalLoResources: false,
+          loResourceCompletionCount: 1,
+        }),
+      });
+      expect(screen.queryByText('alm.overview.gradebook.footer.aggregateScore')).not.toBeInTheDocument();
+    });
+
+    it('hides current aggregate percent row when currentAggregatePercent is null', () => {
+      const overview = require('@utils/overview');
+      overview.checkIsEnrolled.mockReturnValue(true);
+      const almHooks = require('../../../almLib/hooks');
+      almHooks.useTrainingCompletionStatusCard.mockReturnValue({
+        minimumAggregateScoreRounded: null,
+        currentAggregatePercent: null,
+      });
+      renderComponent({
+        training: makeTraining({
+          loType: 'course',
+          hasOptionalLoResources: false,
+          loResourceCompletionCount: 0,
+        }),
+        enrollment: { id: 'e1', loResourceGrades: [] },
+      });
+      expect(screen.queryByText('alm.overview.gradebook.completed.aggregateScore')).not.toBeInTheDocument();
     });
   });
 

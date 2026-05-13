@@ -10,7 +10,7 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import React from 'react';
-import { render, screen, fireEvent, act } from '@testing-library/react';
+import { render, screen, fireEvent, act, within } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { IntlProvider } from 'react-intl';
 import { Provider } from 'react-redux';
@@ -511,22 +511,32 @@ describe('PrimeTrainingPageMetaData', () => {
   });
 
   describe('Module completion status — gradebook aggregate rows', () => {
+    const findBodyTextRow = (container: HTMLElement, substring: string): HTMLElement | undefined =>
+      [...container.querySelectorAll('.bodyText')].find(el =>
+        Boolean(el.textContent?.includes(substring))
+      ) as HTMLElement | undefined;
+
     it('shows minimum aggregate score, footer label, and tooltip when mandatory modules block is visible', () => {
       const almHooks = require('../../../almLib/hooks');
       almHooks.useTrainingCompletionStatusCard.mockReturnValue({
         minimumAggregateScoreRounded: 70,
         currentAggregatePercent: null,
       });
-      renderComponent({
+      const { container } = renderComponent({
         training: makeTraining({
           loType: 'course',
           hasOptionalLoResources: false,
           loResourceCompletionCount: 1,
+          gradebookPassingScore: 70,
         }),
       });
-      expect(screen.getByText(/70%/)).toBeInTheDocument();
-      expect(screen.getByText('alm.overview.gradebook.footer.aggregateScore')).toBeInTheDocument();
-      expect(screen.getByText('alm.overview.gradebook.aggregateScore.tooltip')).toBeInTheDocument();
+      const row = findBodyTextRow(container, 'alm.overview.gradebook.footer.aggregateScore');
+      expect(row).toBeDefined();
+      expect(row!.textContent).toContain('70');
+      expect(row!.textContent).toContain('%');
+      expect(
+        within(row!).getByTestId('tooltip')
+      ).toHaveTextContent('alm.overview.gradebook.aggregateScore.tooltip');
     });
 
     it('shows current aggregate percent and completed label when core completion block is visible', () => {
@@ -537,7 +547,7 @@ describe('PrimeTrainingPageMetaData', () => {
         minimumAggregateScoreRounded: null,
         currentAggregatePercent: 42,
       });
-      renderComponent({
+      const { container } = renderComponent({
         training: makeTraining({
           loType: 'course',
           hasOptionalLoResources: false,
@@ -545,8 +555,10 @@ describe('PrimeTrainingPageMetaData', () => {
         }),
         enrollment: { id: 'e1', loResourceGrades: [] },
       });
-      expect(screen.getByText(/42%/)).toBeInTheDocument();
-      expect(screen.getByText('alm.overview.gradebook.completed.aggregateScore')).toBeInTheDocument();
+      const row = findBodyTextRow(container, 'alm.overview.gradebook.completed.aggregateScore');
+      expect(row).toBeDefined();
+      expect(row!.textContent).toContain('42');
+      expect(row!.textContent).toContain('%');
     });
 
     it('hides minimum aggregate score row when minimumAggregateScoreRounded is null', () => {
@@ -555,14 +567,15 @@ describe('PrimeTrainingPageMetaData', () => {
         minimumAggregateScoreRounded: null,
         currentAggregatePercent: null,
       });
-      renderComponent({
+      const { container } = renderComponent({
         training: makeTraining({
           loType: 'course',
           hasOptionalLoResources: false,
           loResourceCompletionCount: 1,
+          gradebookPassingScore: undefined,
         }),
       });
-      expect(screen.queryByText('alm.overview.gradebook.footer.aggregateScore')).not.toBeInTheDocument();
+      expect(findBodyTextRow(container, 'alm.overview.gradebook.footer.aggregateScore')).toBeUndefined();
     });
 
     it('hides current aggregate percent row when currentAggregatePercent is null', () => {
@@ -573,7 +586,7 @@ describe('PrimeTrainingPageMetaData', () => {
         minimumAggregateScoreRounded: null,
         currentAggregatePercent: null,
       });
-      renderComponent({
+      const { container } = renderComponent({
         training: makeTraining({
           loType: 'course',
           hasOptionalLoResources: false,
@@ -581,7 +594,7 @@ describe('PrimeTrainingPageMetaData', () => {
         }),
         enrollment: { id: 'e1', loResourceGrades: [] },
       });
-      expect(screen.queryByText('alm.overview.gradebook.completed.aggregateScore')).not.toBeInTheDocument();
+      expect(findBodyTextRow(container, 'alm.overview.gradebook.completed.aggregateScore')).toBeUndefined();
     });
   });
 

@@ -80,19 +80,10 @@ const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
   const scorePercent = getModuleScorePercent(loResourceGrade);
   const maxScore = loResourceGrade?.maxScore || 0;
 
-  const scorePrimary =
-    scorePercent !== null && !Number.isNaN(scorePercent)
-      ? GetTranslationsReplaced(
-          'alm.overview.gradebook.scorePercentLine',
-          { percent: Math.round(scorePercent) },
-          true
-        )
-      : null;
-
-  const scoreSecondary =
+  const scoreDetails =
     loResourceGrade && maxScore > 0
       ? GetTranslationsReplaced(
-          'alm.overview.gradebook.scoreParenFraction',
+          'alm.overview.gradebook.scoreFraction',
           { score: loResourceGrade.score, max: maxScore },
           true
         )
@@ -166,18 +157,8 @@ const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
         <span data-automationid={`gradebook-weight-${loResource.id}`}>{weightLabel}</span>
       </td>
       <td className={`${styles.cellScore} ${styles.cellNumeric}`}>
-        {scorePrimary !== null ? (
-          <div className={styles.scoreStack}>
-            <span
-              className={styles.scorePrimary}
-              data-automationid={`gradebook-score-${loResource.id}`}
-            >
-              {scorePrimary}
-            </span>
-            {scoreSecondary ? (
-              <span className={styles.scoreSecondary}>{scoreSecondary}</span>
-            ) : null}
-          </div>
+        {scoreDetails ? (
+          <span className={styles.scoreDetails}>{scoreDetails}</span>
         ) : (
           <span className={styles.scoreDash} data-automationid={`gradebook-score-${loResource.id}`}>
             {GetTranslation('alm.overview.gradebook.scoreDash', true)}

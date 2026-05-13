@@ -33,16 +33,13 @@ export type PrimeTrainingGradebookSummaryProps = {
 
 export type PrimeTrainingGradebookSummaryVariant = GradebookSummaryState;
 
-export const getPrimeTrainingGradebookSummaryVariant = (
-  summaryState: GradebookSummaryState
-): PrimeTrainingGradebookSummaryVariant => summaryState;
-
-const VARIANT_ICON_MAP: Partial<Record<PrimeTrainingGradebookSummaryVariant, React.ReactElement>> = {
-  PASSED: <CheckmarkCircle />,
-  PENDING: <AlertCircle />,
-  IN_PROGRESS: <AlertCircle />,
-  FAILED: <CloseCircle />,
-};
+const VARIANT_ICON_MAP: Partial<Record<PrimeTrainingGradebookSummaryVariant, React.ReactElement>> =
+  {
+    PASSED: <CheckmarkCircle />,
+    PENDING: <AlertCircle />,
+    IN_PROGRESS: <AlertCircle />,
+    FAILED: <CloseCircle />,
+  };
 
 const VARIANT_TEXT_KEY_MAP: Partial<Record<PrimeTrainingGradebookSummaryVariant, string>> = {
   PASSED: 'alm.overview.gradebook.passed',
@@ -52,7 +49,8 @@ const VARIANT_TEXT_KEY_MAP: Partial<Record<PrimeTrainingGradebookSummaryVariant,
   FAILED: 'alm.overview.gradebook.failed',
 };
 
-const getIcon = (variant: PrimeTrainingGradebookSummaryVariant) => VARIANT_ICON_MAP[variant] ?? null;
+const getIcon = (variant: PrimeTrainingGradebookSummaryVariant) =>
+  VARIANT_ICON_MAP[variant] ?? null;
 
 const getText = (variant: PrimeTrainingGradebookSummaryVariant) => {
   const key = VARIANT_TEXT_KEY_MAP[variant];
@@ -92,12 +90,11 @@ const PrimeTrainingGradebookSummary: React.FC<PrimeTrainingGradebookSummaryProps
   aggregateFormatted,
   gradebookPassingScore,
 }) => {
-  const variant = getPrimeTrainingGradebookSummaryVariant(summaryState);
 
   return (
     <div
       className={styles.summaryBanner}
-      data-variant={variant}
+      data-variant={summaryState}
       data-automationid="prime-gradebook-summary-banner"
     >
       <div className={styles.summaryTop}>
@@ -121,13 +118,13 @@ const PrimeTrainingGradebookSummary: React.FC<PrimeTrainingGradebookSummaryProps
         <div
           className={styles.completionPendingPill}
           data-automationid="gradebook-completion-pending"
-          data-variant={variant}
+          data-variant={summaryState}
           role="status"
         >
           <span className={styles.completionPendingIconWrap} aria-hidden="true">
-            {getIcon(variant)}
+            {getIcon(summaryState)}
           </span>
-          <span>{getText(variant)}</span>
+          <span>{getText(summaryState)}</span>
         </div>
       </div>
       <div className={styles.summaryMetrics}>

@@ -79,10 +79,6 @@ governing permissions and limitations under the License.
   color: var(--prime-color-white);
   margin-right: -28px;
 
-  &[data-variant='NOT_ENROLLED'] {
-    background-color: var(--dark-grey-8);
-  }
-
   &[data-variant='NOT_STARTED'],
   &[data-variant='PENDING'],
   &[data-variant='IN_PROGRESS'] {

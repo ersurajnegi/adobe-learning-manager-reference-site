@@ -28,7 +28,6 @@ export const GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY =
 
 export type GradebookSummaryState = (typeof GRADEBOOK_STATES)[keyof typeof GRADEBOOK_STATES];
 
-
 /** Options for the prospective / in-progress passing-criteria banner line. */
 export type GradebookInProgressPassingCriteriaOpts = {
   /** Target module count for “complete any N” when not all-core-mandatory. */
@@ -55,7 +54,11 @@ export function getGradebookPassingCriteriaText(
   const raw = opts.count;
   const countStr =
     raw === undefined || raw === null || Number.isNaN(Number(raw)) ? '' : String(raw);
-  return GetTranslationsReplaced(GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY, { count: countStr }, true);
+  return GetTranslationsReplaced(
+    GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY,
+    { count: countStr },
+    true
+  );
 }
 
 export type GradebookInProgressPassingCriteriaTranslate = (
@@ -179,7 +182,9 @@ export function getGradebookSummaryState(params: {
   const mandatoryInCore = metricsModules.filter(m => m.mandatory).length;
   const completedForCompletionRule =
     mandatoryInCore > 0
-      ? metricsModules.filter(m => m.mandatory && isResourceGradeCompleted(gradeByLoResourceId(m.id))).length
+      ? metricsModules.filter(
+          m => m.mandatory && isResourceGradeCompleted(gradeByLoResourceId(m.id))
+        ).length
       : metricsModules.filter(m => isResourceGradeCompleted(gradeByLoResourceId(m.id))).length;
 
   if (usesCompletionCountRule) {
@@ -219,14 +224,18 @@ export function getGradebookProgressMetrics(
   const mandatoryInCore = metricsModules.filter(m => m.mandatory).length;
   const completedForCompletionRule =
     mandatoryInCore > 0
-      ? metricsModules.filter(m => m.mandatory && isResourceGradeCompleted(gradeByLoResourceId(m.id))).length
+      ? metricsModules.filter(
+          m => m.mandatory && isResourceGradeCompleted(gradeByLoResourceId(m.id))
+        ).length
       : metricsModules.filter(m => isResourceGradeCompleted(gradeByLoResourceId(m.id))).length;
 
   if (usesCompletionCountRule) {
     return { completed: completedForCompletionRule, total: n };
   }
   const mandatoryOnly = metricsModules.filter(m => m.mandatory);
-  const completed = mandatoryOnly.filter(m => isResourceGradeCompleted(gradeByLoResourceId(m.id))).length;
+  const completed = mandatoryOnly.filter(m =>
+    isResourceGradeCompleted(gradeByLoResourceId(m.id))
+  ).length;
   return { completed, total: mandatoryOnly.length };
 }
 
@@ -310,7 +319,6 @@ export function formatGradebookPercent(value: number): string {
   }
   return `${rounded.toFixed(1)}%`;
 }
-
 
 const capitalizeFirstChar = (value: string) =>
   value.toLowerCase().charAt(0).toUpperCase() + value.toLowerCase().slice(1);

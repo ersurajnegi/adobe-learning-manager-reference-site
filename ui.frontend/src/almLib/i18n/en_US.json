@@ -212,7 +212,7 @@
   "alm.overview.gradebook.column.score": "Score",
   "alm.overview.gradebook.column.contribution": "Contribution",
   "alm.overview.gradebook.scorePercentLine": "${percent}%",
-  "alm.overview.gradebook.scoreParenFraction": "(${score}/${max})",
+  "alm.overview.gradebook.scoreFraction": "${score}/${max}",
   "alm.overview.gradebook.scoreDash": "-",
   "alm.overview.gradebook.passingCriteriaLabel": "Passing criteria:",
   "alm.overview.gradebook.passingCriteriaCompleteAny": "Complete any ${count} modules",

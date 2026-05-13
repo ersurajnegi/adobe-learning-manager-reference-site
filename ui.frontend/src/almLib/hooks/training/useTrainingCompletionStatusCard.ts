@@ -18,7 +18,10 @@ import {
 } from '../../models/PrimeModels';
 import { CONTENT, COURSE } from '../../utils/constants';
 import { filterLoReourcesBasedOnResourceType } from '../../utils/hooks';
-import { getGradeFormLoResource, sumWeightedGradebookContributions } from '../../utils/gradebookUtils';
+import {
+  getGradeFormLoResource,
+  sumWeightedGradebookContributions,
+} from '../../utils/gradebookUtils';
 
 export interface UseTrainingCompletionStatusCardParams {
   training: PrimeLearningObject;
@@ -46,7 +49,8 @@ export const useTrainingCompletionStatusCard = (
   );
 
   const getGradeFormLoResourceId = useMemo(
-    () => (loResourceId: string) => getGradeFormLoResource(enrollment?.loResourceGrades, loResourceId),
+    () => (loResourceId: string) =>
+      getGradeFormLoResource(enrollment?.loResourceGrades, loResourceId),
     [enrollment?.loResourceGrades]
   );
 

@@ -512,7 +512,6 @@ describe('gradebookUtils', () => {
     });
   });
 
-
   describe('getModuleScorePercent', () => {
     it('returns null when grade is undefined', () => {
       expect(getModuleScorePercent(undefined)).toBeNull();

@@ -195,8 +195,11 @@ const PrimeCourseOverview: React.FC<{
     isEnrolled,
   });
 
-  type CourseOverviewTabKey = (typeof COURSE_OVERVIEW_TAB_KEYS)[keyof typeof COURSE_OVERVIEW_TAB_KEYS];
-  const [courseOverviewTab, setCourseOverviewTab] = useState<CourseOverviewTabKey>(COURSE_OVERVIEW_TAB_KEYS.MODULES);
+  type CourseOverviewTabKey =
+    (typeof COURSE_OVERVIEW_TAB_KEYS)[keyof typeof COURSE_OVERVIEW_TAB_KEYS];
+  const [courseOverviewTab, setCourseOverviewTab] = useState<CourseOverviewTabKey>(
+    COURSE_OVERVIEW_TAB_KEYS.MODULES
+  );
 
   useEffect(() => {
     if (!showGradebook && courseOverviewTab === COURSE_OVERVIEW_TAB_KEYS.GRADEBOOK) {
@@ -356,7 +359,9 @@ const PrimeCourseOverview: React.FC<{
             : GetTranslation('alm.training.modules', true)}
         </Item>
         {showGradebook && (
-          <Item key={COURSE_OVERVIEW_TAB_KEYS.GRADEBOOK}>{GetTranslation('alm.text.gradebook', true)}</Item>
+          <Item key={COURSE_OVERVIEW_TAB_KEYS.GRADEBOOK}>
+            {GetTranslation('alm.text.gradebook', true)}
+          </Item>
         )}
         {showTestout && <Item key="Testout">{GetTranslation('alm.text.testout', true)}</Item>}
         {showNotesTab && <Item key="Notes">{GetTranslation('alm.text.notes')}</Item>}

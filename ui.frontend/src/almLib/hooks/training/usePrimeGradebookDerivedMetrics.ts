@@ -66,7 +66,8 @@ export const usePrimeGradebookDerivedMetrics = (
   const isCoursePassed = enrollment?.hasPassed === true;
 
   const getGradeFormLoResourceId = useMemo(
-    () => (loResourceId: string) => getGradeFormLoResource(enrollment?.loResourceGrades, loResourceId),
+    () => (loResourceId: string) =>
+      getGradeFormLoResource(enrollment?.loResourceGrades, loResourceId),
     [enrollment?.loResourceGrades]
   );
 

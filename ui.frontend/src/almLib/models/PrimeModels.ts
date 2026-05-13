@@ -1,4 +1,4 @@
-import { MODULE_SCORING_TYPES } from "@almLib/utils/constants";
+import { MODULE_SCORING_TYPES } from '@almLib/utils/constants';
 
 /**
 Copyright 2021 Adobe. All rights reserved.
@@ -540,7 +540,7 @@ export interface MultipleAttempt {
   maxAttemptCount: number;
   stopAttemptOnSuccessfulComplete: boolean;
   timeBetweenAttempts: number;
-  moduleScoring?: (typeof MODULE_SCORING_TYPES.HIGHEST | typeof MODULE_SCORING_TYPES.LATEST);
+  moduleScoring?: typeof MODULE_SCORING_TYPES.HIGHEST | typeof MODULE_SCORING_TYPES.LATEST;
 }
 
 export interface LearnerAttemptInfo {
@@ -699,7 +699,7 @@ export interface PrimeMultipleAttempt {
   maxAttemptCount: number;
   stopAttemptOnSuccessfulComplete: boolean;
   timeBetweenAttempts: number;
-  moduleScoring?: (typeof MODULE_SCORING_TYPES.HIGHEST | typeof MODULE_SCORING_TYPES.LATEST);
+  moduleScoring?: typeof MODULE_SCORING_TYPES.HIGHEST | typeof MODULE_SCORING_TYPES.LATEST;
 }
 
 export interface PrimeNote {

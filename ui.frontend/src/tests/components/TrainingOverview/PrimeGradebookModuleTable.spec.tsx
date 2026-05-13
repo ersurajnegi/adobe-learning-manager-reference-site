@@ -360,7 +360,7 @@ describe('PrimeGradebookModuleTable', () => {
       expect(score?.textContent).toBe('alm.overview.gradebook.scoreDash');
     });
 
-    it('shows score percent line when getModuleScorePercent returns a number', () => {
+    it('shows score dash when grade has no positive maxScore even if getModuleScorePercent returns a number', () => {
       mockCheckIsEnrolled.mockReturnValue(true);
       mockgetGradeFormLoResource.mockReturnValue(makeGrade());
       mockGetModuleScorePercent.mockReturnValue(88.2);
@@ -368,7 +368,7 @@ describe('PrimeGradebookModuleTable', () => {
         <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />
       );
       const score = container.querySelector('[data-automationid="gradebook-score-r1"]');
-      expect(score?.textContent).toBe('alm.overview.gradebook.scorePercentLine');
+      expect(score?.textContent).toBe('alm.overview.gradebook.scoreDash');
     });
 
     it('shows score fraction line when grade has a positive maxScore', () => {
@@ -376,7 +376,7 @@ describe('PrimeGradebookModuleTable', () => {
       mockgetGradeFormLoResource.mockReturnValue(makeGrade({ score: 7, maxScore: 10 }));
       mockGetModuleScorePercent.mockReturnValue(70);
       renderWithSpectrum(<PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />);
-      expect(screen.getByText('alm.overview.gradebook.scoreParenFraction')).toBeTruthy();
+      expect(screen.getByText('alm.overview.gradebook.scoreFraction')).toBeTruthy();
     });
   });
 });

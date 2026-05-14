@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { RestAdapter } from '../../utils/restAdapter';
 import { getALMConfig } from '../../utils/global';
 
@@ -123,9 +123,12 @@ export function useRecordingSocial(
     }
   }, [stats, boardId, postId, channelId, isLiking, cacheKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const isRefetchingRef = useRef(false);
+
   // Re-fetch stats from server (e.g. after a view is tracked, to show updated viewCount)
   const refetchStats = useCallback(async () => {
-    if (!channelId || !boardId) return;
+    if (!channelId || !boardId || isRefetchingRef.current) return;
+    isRefetchingRef.current = true;
     const primeApiURL = getALMConfig().primeApiURL;
     const params = new URLSearchParams({ boardId: String(boardId) });
     if (postId) params.set('postId', postId);
@@ -142,6 +145,8 @@ export function useRecordingSocial(
       setStats(fresh);
     } catch {
       // ignore — stale stats are fine
+    } finally {
+      isRefetchingRef.current = false;
     }
   }, [channelId, boardId, postId, sourceKey, cacheKey]); // eslint-disable-line react-hooks/exhaustive-deps
 

@@ -1,14 +1,16 @@
-export function formatTimeAgo(epochMs: number): string {
+import { getALMConfig } from './global';
+
+export function formatTimeAgo(epochMs: number, locale?: string): string {
   const diff = Date.now() - epochMs;
   const minutes = Math.floor(diff / 60_000);
-  if (minutes < 1) return 'just now';
-  if (minutes < 60) return `${minutes}m ago`;
+  const rtf = new Intl.RelativeTimeFormat(locale || getALMConfig().locale || 'en', { numeric: 'auto' });
+  if (minutes < 1)  return rtf.format(0, 'second');
+  if (minutes < 60) return rtf.format(-minutes, 'minute');
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
+  if (hours < 24)   return rtf.format(-hours, 'hour');
   const days = Math.floor(hours / 24);
-  if (days === 1) return 'yesterday';
-  if (days < 30) return `${days}d ago`;
+  if (days < 30)    return rtf.format(-days, 'day');
   const months = Math.floor(days / 30);
-  if (months < 12) return `${months}mo ago`;
-  return `${Math.floor(months / 12)}y ago`;
+  if (months < 12)  return rtf.format(-months, 'month');
+  return rtf.format(-Math.floor(months / 12), 'year');
 }

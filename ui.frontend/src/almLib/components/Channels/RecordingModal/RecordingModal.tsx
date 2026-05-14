@@ -17,6 +17,7 @@ const RecordingModal = ({
   onSubscribeToggle,
 }: RecordingModalProps) => {
   const [isSubscribing, setIsSubscribing] = useState(false);
+  const [subscribeError, setSubscribeError] = useState<string | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const { stats, isLiking, toggleLike } = useRecordingSocial(
     channel.id,
@@ -43,8 +44,11 @@ const RecordingModal = ({
 
   const handleSubscribeToggle = async () => {
     setIsSubscribing(true);
+    setSubscribeError(null);
     try {
       await onSubscribeToggle(channel.id, !channel.isSubscribed);
+    } catch {
+      setSubscribeError('Failed to update subscription. Please try again.');
     } finally {
       setIsSubscribing(false);
     }
@@ -136,6 +140,9 @@ const RecordingModal = ({
                 ? 'Unsubscribe'
                 : 'Subscribe'}
             </button>
+            {subscribeError && (
+              <p className={styles.subscribeError}>{subscribeError}</p>
+            )}
 
             <button
               className={`${styles.likeBtn} ${stats?.isLiked ? styles.likeBtnActive : ''}`}

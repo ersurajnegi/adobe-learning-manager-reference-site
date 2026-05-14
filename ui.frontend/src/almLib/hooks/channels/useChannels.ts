@@ -227,6 +227,7 @@ export const useChannels = () => {
         dispatch(updateChannelSubscription(channelId, subscribe));
       } catch (e: any) {
         console.error('Failed to toggle subscription:', e);
+        throw e;
       }
     },
     [dispatch]

@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { RestAdapter } from '../../utils/restAdapter';
 import { getALMConfig } from '../../utils/global';
 
@@ -26,7 +26,12 @@ export function useRecordingComments(
   const [commentText, setCommentText] = useState('');
   const [isPosting, setIsPosting] = useState(false);
 
-  const fetchComments = useCallback(async () => {
+  const isMountedRef = useRef(true);
+  useEffect(() => {
+    return () => { isMountedRef.current = false; };
+  }, []);
+
+  const fetchComments = useCallback(async (signal?: AbortSignal) => {
     if (!boardId || !postId || !channelId) return;
     const primeApiURL = getALMConfig().primeApiURL;
     const params = new URLSearchParams({ boardId: String(boardId), postId });
@@ -36,20 +41,25 @@ export function useRecordingComments(
       const res: any = await RestAdapter.get({
         url: `${primeApiURL}channels/${channelId}/comments?${params.toString()}`,
       });
+      if (signal?.aborted) return;
       const data = typeof res === 'string' ? JSON.parse(res) : res;
       setComments(data.comments || []);
     } catch {
+      if (signal?.aborted) return;
       setCommentError('Failed to load comments.');
     } finally {
-      setIsLoading(false);
+      if (!signal?.aborted) setIsLoading(false);
     }
   }, [channelId, boardId, postId]);
 
-  // Auto-fetch when postId first becomes available
+  // Auto-fetch when boardId/postId become available or change.
+  // AbortController cancels any in-flight fetch when deps change or on unmount,
+  // preventing stale responses from overwriting state for a different recording.
   useEffect(() => {
-    if (boardId && postId) {
-      fetchComments();
-    }
+    if (!boardId || !postId) return;
+    const controller = new AbortController();
+    fetchComments(controller.signal);
+    return () => controller.abort();
   }, [boardId, postId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const submitComment = useCallback(async () => {
@@ -67,12 +77,12 @@ export function useRecordingComments(
         body: JSON.stringify({ text }),
         headers: { 'Content-Type': 'application/json' },
       });
-      setCommentText('');
+      if (isMountedRef.current) setCommentText('');
       await fetchComments();
     } catch {
-      setCommentError('Failed to post comment.');
+      if (isMountedRef.current) setCommentError('Failed to post comment.');
     } finally {
-      setIsPosting(false);
+      if (isMountedRef.current) setIsPosting(false);
     }
   }, [commentText, channelId, boardId, postId, isPosting, fetchComments]);
 

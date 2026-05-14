@@ -78,3 +78,4 @@ Before modifying any file:
 | `ui.frontend/docs/context/key-files.md` | Key file roles, import aliases, package overview |
 | `ui.frontend/docs/context/gotchas.md` | Known gotchas pinned to file:line |
 | `ui.frontend/docs/context/dev-setup-shared.md` | Dev commands, AEM build, translation workflow |
+| `ui.frontend/src/almLib/<module>/AGENTS.md` | Working inside a specific almLib module — architecture, cross-module deps, gotchas. Exists for: common, components, contextProviders, hooks, store, utils, commerce, i18n |

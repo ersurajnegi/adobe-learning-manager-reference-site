@@ -1,0 +1,5 @@
+---
+alwaysApply: false
+globs: "**/*.tsx,**/*.jsx,**/*.ts,**/*.js,**/*.css,**/*.scss"
+---
+@../.agents/rules/accessibility.mdc

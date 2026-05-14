@@ -1,0 +1,111 @@
+---
+alwaysApply: false
+globs: "ui.frontend/src/**/*.ts,ui.frontend/src/**/*.tsx"
+---
+# ALM ui.frontend — Code Rules
+
+## Import Aliases
+
+Never use `../../` relative imports inside `ui.frontend/src/`. Use path aliases only.
+
+| Alias | Resolves to |
+|---|---|
+| `@components` | `src/almLib/components` |
+| `@hooks` | `src/almLib/hooks` |
+| `@utils` | `src/almLib/utils` |
+| `@almStore` | `src/almLib/store` |
+| `@contextProviders` | `src/almLib/contextProviders` |
+| `@common` | `src/almLib/common` |
+| `@styles` | `src/almLib/styles` |
+| `@models` | `src/almLib/models` |
+
+Defined in `ui.frontend/tsconfig.json`. Breaking this causes build failures and confuses path resolution.
+
+## State Ownership
+
+| Data type | Where it lives | Why |
+|---|---|---|
+| Cross-portal / cross-feature business data | Redux (`src/almLib/store/reducers/`) | Portals are independent React roots; `useState` is not shared across them |
+| Auth token / user profile / device type | React Context (`src/almLib/contextProviders/`) | Session-scoped, need fast propagation without Redux overhead |
+| UI-only state (open/close, hover, form fields) | `useState` | No reason to pollute Redux with ephemeral UI state |
+
+Never put UI state in Redux. Never put cross-portal data in `useState`.
+
+## Three-Adapter Rule
+
+When adding a new data method to `APIService`:
+
+1. Add it to `src/almLib/common/ICustomHooks.tsx` (the interface)
+2. Implement it in `src/almLib/common/ALMCustomHooks.tsx` (Prime REST)
+3. Implement it in `src/almLib/common/CommerceCustomHooks.tsx` (Commerce GraphQL)
+4. Implement it in `src/almLib/common/ESCustomHooks.tsx` (Elasticsearch)
+
+Omitting any adapter causes silent runtime failure when `usageType` switches. `APIService` selects the active adapter from `getALMConfig().usageType` at init time — it's `'aem-sites'`, `'aem-es'`, or `'aem-commerce'`.
+
+## Styling Rules
+
+- CSS Modules only: `import styles from './ComponentName.module.css'`
+- Never `import './ComponentName.css'` — classes won't be scoped
+- Never hardcode color, spacing, or typography values
+- Use `var(--token-name)` from `src/almLib/styles/variables.css` exclusively
+
+## Global Object Access
+
+- Always use `getALMObject()` / `getALMConfig()` from `@utils/global`
+- Never read `window.ALM` directly
+- Auth token: `getALMConfig().accessToken` — never store in component state
+
+## Initialization Ordering
+
+`init()` in `global.ts` must complete before any API call. Do not make API calls during initial component render without checking loading state from `UserContextProvider`.
+
+## Portal Mounting
+
+If a portal-mounted component doesn't render, the cause is almost always a missing AEM DOM target element — not a React error. React portals silently no-op if `document.querySelector(selector)` returns `null`. Verify the AEM template before debugging React code.
+
+## Translations
+
+- Never hardcode user-visible strings directly in JSX or component logic
+- Add the key and English value to `src/almLib/i18n/en_US.json` first, then use it in code
+- **Missing key renders the raw key as UI text — no error is thrown.** Always add the key before referencing it.
+- For ALM entity type names (Course, Learning Program, Certification): use `GetTranslation('key')` from `@utils/translationService` — it applies account-specific term overrides
+- For other strings: `useIntl().formatMessage({ id: 'key' })` from `react-intl` is acceptable in newer components
+- Do not mix both systems in the same component; match whatever system the file already uses
+
+## Navigation
+
+- Cross-feature navigation: `getALMObject().navigate*()` methods
+- In-feature navigation only: React `<Link>` / `useNavigate`
+- Never add `<BrowserRouter>` — AEM controls page-level navigation
+
+## Formatting (Prettier)
+
+All code must conform to `ui.frontend/.prettierrc.json`. Write code that already matches these settings — do not rely on post-hoc formatting to fix style issues.
+
+| Rule | Value |
+|---|---|
+| Quotes | Single (`'`) in JS/TS; double (`"`) in JSX attributes |
+| Semicolons | Always required |
+| Indentation | 2 spaces, no tabs |
+| Print width | 100 characters |
+| Trailing commas | ES5 (objects, arrays, function params) |
+| Arrow function parens | Omit for single param: `x => x`, not `(x) => x` |
+| Line endings | LF (`\n`) |
+| Bracket spacing | `{ key: value }` (spaces inside braces) |
+
+Run `npm run prettier` from `ui.frontend/` before committing. CI enforces formatting — unformatted code fails the build.
+
+## React Conventions
+
+**Naming**
+- Components: PascalCase, descriptive of what they render. Sub-components inside feature domains use the `Prime` prefix (e.g., `PrimeCatalogContainer`, `PrimeTrainingPage`)
+- Custom hooks: `use` prefix, camelCase, named after what they manage — not what they return (`useCatalog`, not `useData`)
+- Event handlers: `handle` prefix (`handleFilterChange`, `handleEnroll`, not `onClick` or `onChange` as prop names passed down)
+- Booleans: `is` / `has` / `can` / `are` prefix — use whichever reads grammatically (`isLoading`, `hasError`, `canEnroll`, `areFiltersApplied`)
+- Props interfaces: `<ComponentName>Props` (e.g., `CatalogProps`, `TrainingCardProps`)
+
+**Structure**
+- Extract logic repeated across 2+ components into a custom hook in `@hooks`
+- Extract magic strings and numbers into named constants in `@utils/constants`
+- Keep components focused: if a component needs more than ~3 `useState` calls or a long `useEffect`, extract the logic into a custom hook
+- Do not co-locate hooks with components — hooks belong in `@hooks/<feature>/`, components in `@components/<Feature>/`

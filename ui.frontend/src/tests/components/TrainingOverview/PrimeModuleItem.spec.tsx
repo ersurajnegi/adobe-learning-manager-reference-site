@@ -1474,7 +1474,7 @@ describe('PrimeModuleItem', () => {
           }}
         />
       );
-      expect(mockGetTranslation).toHaveBeenCalledWith('alm.overview.moduleScoring.highest', true);
+      expect(screen.getByText('alm.overview.moduleScoring.highest')).toBeInTheDocument();
     });
 
     it('loads the latest-attempt scoring label when module scoring is LATEST', () => {
@@ -1488,7 +1488,7 @@ describe('PrimeModuleItem', () => {
           }}
         />
       );
-      expect(mockGetTranslation).toHaveBeenCalledWith('alm.overview.moduleScoring.latest', true);
+      expect(screen.getByText('alm.overview.moduleScoring.latest')).toBeInTheDocument();
     });
 
     it('does not load highest or latest scoring labels when module scoring is not defined', () => {
@@ -1502,8 +1502,8 @@ describe('PrimeModuleItem', () => {
           }}
         />
       );
-      expect(mockGetTranslation).not.toHaveBeenCalledWith('alm.overview.moduleScoring.highest', true);
-      expect(mockGetTranslation).not.toHaveBeenCalledWith('alm.overview.moduleScoring.latest', true);
+      expect(screen.queryByText('alm.overview.moduleScoring.highest')).not.toBeInTheDocument();
+      expect(screen.queryByText('alm.overview.moduleScoring.latest')).not.toBeInTheDocument();
     });
   });
 });

@@ -17,9 +17,9 @@ Single file module: `en_US.json` holds all 1300+ English UI strings in flat dot-
 
 ## Gotchas
 
-**Missing key renders the key string as UI text — no error** (`utils/translationService.ts` ~line 1, `en_US.json`): Both `GetTranslation('key')` and `intl.formatMessage({ id: 'key' })` silently return the raw key string if the key is absent from `en_US.json`. This produces visibly broken UI text (`"alm.catalog.filter.loType.label"` on screen) with no console error. Always add the key to `en_US.json` first, commit it, then reference it in code.
+**Missing key renders the key string as UI text — no error** (`utils/translationService.ts` — `GetTranslation()`, `en_US.json`): Both `GetTranslation('key')` and `intl.formatMessage({ id: 'key' })` silently return the raw key string if the key is absent from `en_US.json`. This produces visibly broken UI text (`"alm.catalog.filter.loType.label"` on screen) with no console error. Always add the key to `en_US.json` first, commit it, then reference it in code.
 
-**`|||PLACEHOLDER|||` template syntax** (`en_US.json` ~line 4): Template substitution uses `|||TOKEN|||` delimiters in translation values (e.g., `"alm.community.board.skills": "|||SKILL|||"`). These are replaced at runtime by `GetTranslationsReplaced(key, { SKILL: 'JavaScript' })`. Standard `intl.formatMessage()` uses ICU `{placeholder}` syntax instead. The two syntaxes are not interchangeable — calling `GetTranslationsReplaced` on a value with ICU `{placeholders}` will not substitute them.
+**`|||PLACEHOLDER|||` template syntax** (`en_US.json` — first template substitution entries): Template substitution uses `|||TOKEN|||` delimiters in translation values (e.g., `"alm.community.board.skills": "|||SKILL|||"`). These are replaced at runtime by `GetTranslationsReplaced(key, { SKILL: 'JavaScript' })`. Standard `intl.formatMessage()` uses ICU `{placeholder}` syntax instead. The two syntaxes are not interchangeable — calling `GetTranslationsReplaced` on a value with ICU `{placeholders}` will not substitute them.
 
 **Two translation systems coexist** (`utils/translationService.ts`, `react-intl`): `GetTranslation()` is the older system; `useIntl().formatMessage()` is the newer. Both are in active use. When extending an existing component, match the system already used in that file. Do not mix both in the same component.
 

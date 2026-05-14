@@ -56,11 +56,11 @@ Not portals — shared building blocks used across feature components. All live 
 
 ## Gotchas
 
-**Portal silently fails to mount** (`src/App.tsx` ~line 66, `src/config/config.ts`): React portals call `document.querySelector(selector)` to find their mount target. If the AEM template does not include the matching DOM element, the portal renders nothing and throws no error. When a component appears missing on a page, check the AEM template first before debugging React code.
+**Portal silently fails to mount** (`src/App.tsx` — `createPortalConfigs()`, `src/config/config.ts`): React portals call `document.querySelector(selector)` to find their mount target. If the AEM template does not include the matching DOM element, the portal renders nothing and throws no error. When a component appears missing on a page, check the AEM template first before debugging React code.
 
 **CSS module class not applied** (per-component `*.module.css` files): Using `import './ComponentName.css'` instead of `import styles from './ComponentName.module.css'` causes classes to be global and un-scoped; the JSX reference `styles.className` will be `undefined`. Always use the named CSS Modules import.
 
-**`jest.mock('@utils/global')` must appear before all imports in tests** (`src/almLib/utils/global.ts` ~line 1): Any test file that renders a component which calls `getALMConfig()` or `getALMObject()` must place the `jest.mock` call before all import statements. Jest hoists mocks, but only if they precede the module imports that trigger the transitive dependency chain.
+**`jest.mock('@utils/global')` must appear before all imports in tests** (`src/almLib/utils/global.ts` — module-level side effects): Any test file that renders a component which calls `getALMConfig()` or `getALMObject()` must place the `jest.mock` call before all import statements. Jest hoists mocks, but only if they precede the module imports that trigger the transitive dependency chain.
 
 **No `<BrowserRouter>` inside components** (`src/App.tsx`): AEM owns page-level navigation. React Router is absent at the app level. Components must use `getALMObject().navigate*()` for cross-page navigation. Adding `<BrowserRouter>` causes React Router to fight with AEM's URL management.
 

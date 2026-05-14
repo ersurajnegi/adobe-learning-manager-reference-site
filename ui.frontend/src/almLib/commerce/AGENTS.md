@@ -27,7 +27,7 @@ GraphQL query definitions for the Adobe Commerce (Magento) backend. This module 
 
 ## Gotchas
 
-**Commerce product attributes use ALM-prefixed names** (`commerce.gql.ts` ~line 72): Commerce products store ALM metadata as custom attributes: `almskill`, `almtags`, `almdeliverytype`, `almlotype`, `almduration`, `almauthor`, etc. These are not standard GraphQL fields — they are Commerce custom attributes. When adding a new ALM filter that needs Commerce support, the attribute must exist in Magento's catalog, and the query must include its field and its `customAttributeMetadata` entry.
+**Commerce product attributes use ALM-prefixed names** (`commerce.gql.ts` — `GET_COMMERCE_TRAININGS` query fields): Commerce products store ALM metadata as custom attributes: `almskill`, `almtags`, `almdeliverytype`, `almlotype`, `almduration`, `almauthor`, etc. These are not standard GraphQL fields — they are Commerce custom attributes. When adding a new ALM filter that needs Commerce support, the attribute must exist in Magento's catalog, and the query must include its field and its `customAttributeMetadata` entry.
 
 **Filter mapping is maintained in `CommerceCustomHooks`, not here** (`common/CommerceCustomHooks.tsx`): The conversion between ALM filter names (e.g., `loTypes`, `skillName`) and Commerce attribute codes (e.g., `almlotype`, `almskill`) lives in `CommerceCustomHooks.tsx` via `ALMToCommerceTypes` map. If a new filter is added to the ALM side without updating this map, the filter silently drops — Commerce receives no matching attribute filter.
 

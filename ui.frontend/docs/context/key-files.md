@@ -53,4 +53,4 @@ Never `import './ComponentName.css'` — classes won't be scoped.
 
 ## Architecture Decision Records
 
-Significant architectural decisions should be documented in `docs/decisions/` (one Markdown file per decision). No entries yet. When a non-obvious decision is made — choosing a pattern, introducing a constraint, or picking between two valid approaches — create `docs/decisions/<short-name>.md` with: problem statement, decision, why, and what breaks if reverted.
+Significant architectural decisions should be documented in `docs/decisions/` (one Markdown file per decision). No entries yet — the directory does not exist yet; create it when documenting the first decision. When a non-obvious decision is made — choosing a pattern, introducing a constraint, or picking between two valid approaches — create `docs/decisions/<short-name>.md` with: problem statement, decision, why, and what breaks if reverted.

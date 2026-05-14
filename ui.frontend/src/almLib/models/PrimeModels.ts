@@ -9,7 +9,6 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { MODULE_SCORING_TYPES } from '@almLib/utils/constants';
 export interface PrimeAccount {
   id: string;
   _transient: any;
@@ -532,6 +531,7 @@ export interface PrimeLearningObjectInstanceEnrollment {
   previousExpiryDate: string;
 }
 
+type ModuleScoring = 'HIGHEST' | 'LATEST';
 export interface MultipleAttempt {
   attemptDuration: number;
   attemptEndCriteria: string;
@@ -539,7 +539,7 @@ export interface MultipleAttempt {
   maxAttemptCount: number;
   stopAttemptOnSuccessfulComplete: boolean;
   timeBetweenAttempts: number;
-  moduleScoring?: typeof MODULE_SCORING_TYPES.HIGHEST | typeof MODULE_SCORING_TYPES.LATEST;
+  moduleScoring?: ModuleScoring;
 }
 
 export interface LearnerAttemptInfo {
@@ -698,7 +698,7 @@ export interface PrimeMultipleAttempt {
   maxAttemptCount: number;
   stopAttemptOnSuccessfulComplete: boolean;
   timeBetweenAttempts: number;
-  moduleScoring?: typeof MODULE_SCORING_TYPES.HIGHEST | typeof MODULE_SCORING_TYPES.LATEST;
+  moduleScoring?: ModuleScoring;
 }
 
 export interface PrimeNote {

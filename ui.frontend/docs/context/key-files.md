@@ -50,3 +50,7 @@ Per-component styles live in `ComponentName/ComponentName.module.css`. Import as
 import styles from './ComponentName.module.css';
 ```
 Never `import './ComponentName.css'` — classes won't be scoped.
+
+## Architecture Decision Records
+
+Significant architectural decisions should be documented in `docs/decisions/` (one Markdown file per decision). No entries yet. When a non-obvious decision is made — choosing a pattern, introducing a constraint, or picking between two valid approaches — create `docs/decisions/<short-name>.md` with: problem statement, decision, why, and what breaks if reverted.

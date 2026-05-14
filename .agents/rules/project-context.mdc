@@ -1,0 +1,37 @@
+---
+alwaysApply: true
+---
+# ALM ui.frontend — Project Context
+
+AEM-integrated React LMS. **NOT a SPA** — React mounts into AEM-rendered DOM slots via 16 portals (`ui.frontend/src/App.tsx`). Three pluggable API backends (Prime REST, Commerce GraphQL, Elasticsearch) selected at runtime.
+
+## Key Invariants
+
+| Rule | Why |
+|---|---|
+| Use `getALMObject()` / `getALMConfig()` from `@utils/global` — never `window.ALM` directly | Makes the global testable and mockable |
+| `init()` in `global.ts` must complete before any API call | Registers active adapter and loads user state; silent failure otherwise |
+| Import aliases only — never `../../` relative imports | Aliases: `@components`, `@hooks`, `@utils`, `@almStore`, `@contextProviders`, `@common`, `@styles`, `@models` |
+| CSS Modules only — `import styles from './X.module.css'` | `import './X.css'` = global classes, no scoping, hash mismatch |
+| Design tokens only — `var(--token-name)` from `styles/variables.css` | No hardcoded color, spacing, or typography values |
+| New API method → update **all 3 adapters** simultaneously | `APIService` delegates at runtime; omitting one breaks on backend switch |
+| Cross-portal data → Redux; Auth/session → Context; UI-only → `useState` | Portals are independent React roots and don't share local state |
+| `ALM_USER_PROFILE_UPDATED` DOM event — do not rename | Fired by external AEM scripts outside this repo |
+
+## State Ownership
+
+| What | Where |
+|---|---|
+| Cross-portal / cross-feature data | Redux (`src/almLib/store/reducers/`) |
+| Auth / user profile / device type | React Context (`src/almLib/contextProviders/`) |
+| UI-only (open/close, hover, form fields) | `useState` |
+
+## Full Documentation
+
+- Full architecture: `AGENTS.md` (repo root)
+- Architecture detail: `ui.frontend/ARCHITECTURE.md`
+- Quick DOs/DON'Ts: `ui.frontend/ai/architecture-context.md`
+- Gotchas: `ui.frontend/docs/context/gotchas.md`
+- Key files: `ui.frontend/docs/context/key-files.md`
+- Modules: `ui.frontend/docs/context/modules.md`
+- Dev setup: `ui.frontend/docs/context/dev-setup-shared.md`

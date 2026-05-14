@@ -1,0 +1,4 @@
+---
+alwaysApply: true
+---
+@../.agents/rules/project-context.mdc

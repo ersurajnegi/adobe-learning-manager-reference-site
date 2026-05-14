@@ -71,6 +71,8 @@ export interface PrimeAccount {
   templatesConfig?: string;
   searchEnrolledChildLo?: boolean;
   alternateCompletionEnabled?: boolean;
+  enableExternalLearning?: boolean;
+  hasExternalLearningSubmissions?: boolean;
   enableAiCoach?: boolean;
   gradebookVisibleLearner?: boolean;
 }

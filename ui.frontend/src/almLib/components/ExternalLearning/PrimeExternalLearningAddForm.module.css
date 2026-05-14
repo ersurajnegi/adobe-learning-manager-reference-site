@@ -139,6 +139,11 @@
   border: 2px solid #dadada !important;
 }
 
+.fieldInput :global(.spectrum-Textfield-input::placeholder) {
+  color: #909090;
+  opacity: 1;
+}
+
 .timestampContainer {
   display: flex;
   flex-direction: column;
@@ -249,6 +254,90 @@
 
 .fileName:last-child {
   border-bottom: none;
+}
+
+.errorText {
+  font-size: var(--prime-font-size-12);
+  color: var(--prime-error-color, #d31510);
+  margin: 4px 0 0;
+}
+
+.successToast {
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #fff;
+  border-left: 4px solid #4B75FF;
+  border-radius: 4px;
+  padding: 14px 20px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  z-index: 1002;
+  font-size: var(--prime-font-size-14);
+  color: var(--prime-color-black, #2c2c2c);
+  white-space: nowrap;
+  animation: toastSlideIn 0.25s ease-out;
+}
+
+@keyframes toastSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+.fileUploadingText {
+  font-size: var(--prime-font-size-14);
+  color: var(--prime-color-blue, #1473e6);
+  margin: 8px 0 0;
+}
+
+.confirmBackdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 999;
+}
+
+.confirmDialog {
+  top: 50% !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: translate(-50%, -50%);
+  width: 480px;
+  margin: 0 !important;
+}
+
+.confirmHeader {
+  font-size: var(--prime-font-size-18);
+  font-weight: 700;
+  color: var(--prime-color-black, #2c2c2c);
+  margin: 0;
+}
+
+.confirmBody {
+  font-size: var(--prime-font-size-14);
+  color: var(--prime-color-black, #2c2c2c);
+  line-height: 1.5;
+  margin: 0;
+}
+
+.confirmActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 8px;
 }
 
 @media screen and (max-width: 1024px) {

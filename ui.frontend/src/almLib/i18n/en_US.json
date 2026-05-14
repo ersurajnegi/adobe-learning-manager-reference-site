@@ -1376,7 +1376,7 @@
   "text.externallearning.dragDrop": "Drag & drop files here, or",
   "text.externallearning.dragDropFile": "Drag and drop your file",
   "text.externallearning.orSelectFile": "Or, select a file from your computer.",
-  "text.externallearning.supportedFormats": "Supported formats: pdf, jpg and doc up-to 50 mb",
+  "text.externallearning.supportedFormats": "Supported formats: pdf, jpg, png and doc up-to 50 mb",
   "text.externallearning.browseFiles": "Browse files",
   "text.externallearning.outOf": "out of",
   "text.externallearning.marks": "marks",
@@ -1389,5 +1389,16 @@
   "text.externallearning.table.reviewStatus": "Review Status",
   "text.externallearning.status.approved": "Approved",
   "text.externallearning.status.rejected": "Rejected",
-  "text.externallearning.status.pending": "Awaiting Review"
+  "text.externallearning.status.pending": "Awaiting Review",
+  "text.externallearning.noNewRequests.title": "Currently not accepting new requests",
+  "text.externallearning.noNewRequests.description": "Your organization is currently not accepting any new external learning submissions. For more details, reach out to your administrator.",
+  "text.externallearning.file.invalidType": "Only PDF, JPG, PNG, and DOC files are supported.",
+  "text.externallearning.file.tooLarge": "File size must not exceed 50 MB.",
+  "text.externallearning.file.uploadFailed": "File upload failed. Please try again.",
+  "text.externallearning.file.uploading": "Uploading file...",
+  "text.externallearning.score.exceeded": "Score achieved cannot exceed the maximum score.",
+  "alm.text.submitExternalLearning": "Submit external learning",
+  "alm.text.submitExternalLearning.message": "Once submitted, this will be reviewed by your manager. You can edit the details until it is reviewed. It will be added to your external learning list upon approval.",
+  "alm.text.doYouWantToContinue": "Do you want to continue?",
+  "alm.text.externalLearning.submittedForReview": "External learning submitted for review"
 }

@@ -65,6 +65,10 @@
   padding: 60px 0;
 }
 
+.loadMoreLoader {
+  margin: 20px 0;
+}
+
 .emptyContainer {
   display: flex;
   flex-direction: column;
@@ -100,6 +104,46 @@
   gap: 6px;
   padding: 8px 24px;
   font-weight: 700;
+}
+
+/* No-new-requests info banner */
+.infoBanner {
+  width: 1212px;
+  min-height: 79px;
+  background: #E5F0FE;
+  border-radius: 4px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 16px;
+  box-sizing: border-box;
+  margin-bottom: 16px;
+  gap: 16px;
+}
+
+.infoBannerContent {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.infoBannerTitle {
+  font-size: var(--prime-font-size-14);
+  font-weight: 700;
+  color: var(--prime-color-black, #2c2c2c);
+  margin: 0;
+}
+
+.infoBannerDescription {
+  font-size: var(--prime-font-size-14);
+  color: var(--prime-color-black, #2c2c2c);
+  margin: 0;
+  line-height: 1.5;
+}
+
+.infoBannerIcon {
+  flex-shrink: 0;
+  margin-top: 2px;
 }
 
 /* Submissions table */
@@ -217,3 +261,4 @@
     margin-bottom: 20px;
   }
 }
+

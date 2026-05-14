@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { getALMConfig } from '../../utils/global';
 import { RestAdapter } from '../../utils/restAdapter';
+import { getUploadInfo, uploadFile } from '../../utils/uploadUtils';
 import { ExternalLearningSettings } from './useExternalLearningSettings';
 
 export const useExternalLearningAddForm = () => {
@@ -27,5 +28,20 @@ export const useExternalLearningAddForm = () => {
     fetchExternalLearningForm();
   }, []);
 
-  return { externalLearningForm, isLoading, errorCode };
+  const uploadAttachment = async (file: File): Promise<string> => {
+    await getUploadInfo();
+    const url = await uploadFile(file.name, file);
+    return url || '';
+  };
+
+  const submitExternalLearning = async (payload: object): Promise<void> => {
+    await RestAdapter.ajax({
+      url: `${getALMConfig().primeApiURL}/externalLearnings`,
+      method: 'POST',
+      body: JSON.stringify(payload),
+      headers: { 'Content-Type': 'application/json' },
+    });
+  };
+
+  return { externalLearningForm, isLoading, errorCode, uploadAttachment, submitExternalLearning };
 };

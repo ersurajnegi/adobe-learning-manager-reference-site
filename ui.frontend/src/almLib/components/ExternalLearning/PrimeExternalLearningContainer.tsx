@@ -1,12 +1,15 @@
-import { memo, useCallback } from 'react';
+import { memo, useCallback, useRef } from 'react';
+import useLoadMore from '../../hooks/loadMore/useLoadMore';
 import { Heading, lightTheme, Provider } from '@adobe/react-spectrum';
 import { ALMErrorBoundary } from '../Common/ALMErrorBoundary';
 import { ALMLoader } from '../Common/ALMLoader';
-import { getALMConfig, getALMObject } from '../../utils/global';
+import { canAddExternalLearning, getALMConfig, getALMObject } from '../../utils/global';
 import { GetTranslation } from '../../utils/translationService';
 import { modifyTimeDDMMYY } from '../../utils/dateTime';
-import { EXTERNAL_LEARNING_EMPTY_STATE_ICON, PLUS_ICON } from '../../utils/inline_svg';
+import { EXTERNAL_LEARNING_EMPTY_STATE_ICON, INFO_ICON, PLUS_ICON } from '../../utils/inline_svg';
 import { useExternalLearning } from '../../hooks/externalLearning';
+import { useUserContext } from '../../contextProviders/userContextProvider';
+import { PrimeAccount } from '../../models/PrimeModels';
 import styles from './PrimeExternalLearningContainer.module.css';
 
 const STATUS_CONFIG: Record<string, { className: string; labelKey: string }> = {
@@ -59,7 +62,7 @@ const SubmissionsTable = ({ submissions }: { submissions: any[] }) => {
   );
 };
 
-const ExternalLearningEmptyState = memo(() => (
+const ExternalLearningEmptyState = memo(({ canAdd }: { canAdd: boolean }) => (
   <div className={styles.emptyContainer}>
     <div className={styles.emptyIcon}>{EXTERNAL_LEARNING_EMPTY_STATE_ICON()}</div>
     <p className={styles.emptyTitle}>
@@ -68,31 +71,46 @@ const ExternalLearningEmptyState = memo(() => (
     <p className={styles.emptyDescription}>
       {GetTranslation('alm.text.externalLearning.emptyState.description', true)}
     </p>
-    <button
-      className={`almButton primary ${styles.addButton}`}
-      onClick={() => getALMObject().navigateToAddExternalLearningPage()}
-    >
-      {PLUS_ICON()}
-      {GetTranslation('alm.text.externalLearning.addButton', true)}
-    </button>
+    {canAdd && (
+      <button
+        className={`almButton primary ${styles.addButton}`}
+        onClick={() => getALMObject().navigateToAddExternalLearningPage()}
+      >
+        {PLUS_ICON()}
+        {GetTranslation('alm.text.externalLearning.addButton', true)}
+      </button>
+    )}
   </div>
 ));
 
 ExternalLearningEmptyState.displayName = 'ExternalLearningEmptyState';
 
+const NoNewRequestsBanner = () => (
+  <div className={styles.infoBanner}>
+    <div className={styles.infoBannerContent}>
+      <p className={styles.infoBannerTitle}>
+        {GetTranslation('text.externallearning.noNewRequests.title')}
+      </p>
+      <p className={styles.infoBannerDescription}>
+        {GetTranslation('text.externallearning.noNewRequests.description')}
+      </p>
+    </div>
+    <span className={styles.infoBannerIcon}>{INFO_ICON()}</span>
+  </div>
+);
+
 const PrimeExternalLearningContainer = () => {
-  const { submissions, isLoading } = useExternalLearning();
+  const { submissions, isLoading, isLoadingMore, hasMore, loadMore } = useExternalLearning();
+  const { user } = useUserContext() || {};
+  const account = user?.account as PrimeAccount;
+  const canAdd = canAddExternalLearning(account);
+  const sentinelRef = useRef(null);
+  useLoadMore({ items: submissions, callback: loadMore, elementRef: sentinelRef });
 
   const handleNavigateToMyLearning = useCallback(
     () => getALMObject().navigateToMyLearningPage(),
     []
   );
-
-  const renderContent = () => {
-    if (isLoading) return <ALMLoader classes={styles.loader} />;
-    if (!submissions.length) return <ExternalLearningEmptyState />;
-    return <SubmissionsTable submissions={submissions} />;
-  };
 
   return (
     <ALMErrorBoundary>
@@ -116,7 +134,7 @@ const PrimeExternalLearningContainer = () => {
               >
                 {GetTranslation('alm.text.externalLearning', true)}
               </Heading>
-              {!isLoading && submissions.length > 0 && (
+              {!isLoading && submissions.length > 0 && canAdd && (
                 <button
                   className={`almButton primary ${styles.addButton}`}
                   onClick={() => getALMObject().navigateToAddExternalLearningPage()}
@@ -130,7 +148,17 @@ const PrimeExternalLearningContainer = () => {
               {GetTranslation('alm.text.externalLearning.summary', true)}
             </p>
           </div>
-          {renderContent()}
+          {isLoading && <ALMLoader classes={styles.loader} />}
+          {!isLoading && !submissions.length && <ExternalLearningEmptyState canAdd={canAdd} />}
+          {!isLoading && submissions.length > 0 && (
+            <>
+              {!canAdd && <NoNewRequestsBanner />}
+              <SubmissionsTable submissions={submissions} />
+            </>
+          )}
+          <div ref={sentinelRef} id="load-more-external-learnings">
+            {isLoadingMore || hasMore ? <ALMLoader classes={styles.loadMoreLoader} /> : ''}
+          </div>
         </div>
       </Provider>
     </ALMErrorBoundary>

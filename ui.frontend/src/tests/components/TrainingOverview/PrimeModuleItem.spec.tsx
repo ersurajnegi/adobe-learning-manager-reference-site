@@ -1410,4 +1410,100 @@ describe('PrimeModuleItem', () => {
       expect(overview.notifyParentToCleanModuleParams).not.toHaveBeenCalled();
     });
   });
+
+  describe('Weightage badge', () => {
+    it('shows the weight percent label when the gradebook is enabled and the module has positive weight', () => {
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          training={{ ...mockTraining, gradebookEnabled: true }}
+          loResource={{ ...mockLoResource, weight: 40 }}
+        />
+      );
+      const badge = document.querySelector('[data-automationid="Test Module-weightage"]');
+      expect(badge).not.toBeNull();
+      expect(badge?.textContent).toContain('alm.overview.weightage.percent');
+    });
+
+    it('shows the no-weightage label when the gradebook is enabled and module weight is unset', () => {
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          training={{ ...mockTraining, gradebookEnabled: true }}
+          loResource={{ ...mockLoResource, weight: undefined }}
+        />
+      );
+      const badge = document.querySelector('[data-automationid="Test Module-weightage"]');
+      expect(badge).not.toBeNull();
+      expect(badge?.textContent).toBe('alm.overview.weightage.none');
+    });
+
+    it('shows the no-weightage label when the gradebook is enabled and module weight is zero', () => {
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          training={{ ...mockTraining, gradebookEnabled: true }}
+          loResource={{ ...mockLoResource, weight: 0 }}
+        />
+      );
+      const badge = document.querySelector('[data-automationid="Test Module-weightage"]');
+      expect(badge?.textContent).toBe('alm.overview.weightage.none');
+    });
+
+    it('does not render the weightage badge when the gradebook is disabled', () => {
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          training={{ ...mockTraining, gradebookEnabled: false }}
+          loResource={{ ...mockLoResource, weight: 40 }}
+        />
+      );
+      expect(document.querySelector('[data-automationid="Test Module-weightage"]')).toBeNull();
+    });
+  });
+
+  describe('Module scoring label', () => {
+    it('loads the highest-attempt scoring label when module scoring is HIGHEST', () => {
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={{
+            ...mockLoResource,
+            multipleAttemptEnabled: true,
+            multipleAttempt: { moduleScoring: 'HIGHEST', maxAttemptCount: 3, infiniteAttempts: false },
+          }}
+        />
+      );
+      expect(screen.getByText('alm.overview.moduleScoring.highest')).toBeInTheDocument();
+    });
+
+    it('loads the latest-attempt scoring label when module scoring is LATEST', () => {
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={{
+            ...mockLoResource,
+            multipleAttemptEnabled: true,
+            multipleAttempt: { moduleScoring: 'LATEST', maxAttemptCount: 3, infiniteAttempts: false },
+          }}
+        />
+      );
+      expect(screen.getByText('alm.overview.moduleScoring.latest')).toBeInTheDocument();
+    });
+
+    it('does not load highest or latest scoring labels when module scoring is not defined', () => {
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={{
+            ...mockLoResource,
+            multipleAttemptEnabled: true,
+            multipleAttempt: { maxAttemptCount: 3, infiniteAttempts: false },
+          }}
+        />
+      );
+      expect(screen.queryByText('alm.overview.moduleScoring.highest')).not.toBeInTheDocument();
+      expect(screen.queryByText('alm.overview.moduleScoring.latest')).not.toBeInTheDocument();
+    });
+  });
 });

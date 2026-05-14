@@ -1,0 +1,273 @@
+/**
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
+@import '../../../styles/variables.css';
+
+.tableScroll {
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+
+.table {
+  /* At least ~36rem so columns stay readable; narrower viewports scroll horizontally */
+  width: max(100%, 36rem);
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: var(--prime-font-size-14);
+}
+
+.table thead tr {
+  border-bottom: 1px solid var(--light-grey-4);
+}
+
+.table th {
+  font-weight: var(--prime-font-weight-600);
+  color: var(--prime-color-black);
+  text-align: left;
+  padding: 12px;
+  vertical-align: bottom;
+}
+
+.table th:first-child {
+  padding-left: 0;
+}
+
+.thModule {
+  width: 38%;
+  min-width: 0;
+  border-top-left-radius: 10px;
+}
+
+.thStatus {
+  width: 20%;
+  min-width: 6.5rem;
+  text-align: center !important;
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
+.thNumeric {
+  text-align: right;
+  padding-left: 12px;
+}
+
+.thContribution {
+  width: 24%;
+  min-width: 152px;
+  padding-right: 16px !important;
+  border-top-right-radius: 10px;
+}
+
+.contributionHeader {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.row {
+  border-bottom: 1px solid var(--dark-grey-6);
+}
+
+.footerRow {
+  border-top: 1px solid var(--dark-grey-6);
+}
+
+.row td {
+  padding: 16px 16px 16px 0;
+  vertical-align: middle;
+}
+
+.row td:first-child {
+  padding-left: 0;
+}
+
+.cellModule {
+  width: 38%;
+  min-width: 0;
+  max-width: 420px;
+}
+
+.moduleTitle {
+  font-weight: var(--prime-font-weight-600);
+  color: var(--prime-color-black);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.moduleMeta {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.moduleType {
+  font-size: var(--prime-font-size-12);
+  color: var(--prime-color-neutral-1);
+}
+
+.moduleMetaSep {
+  font-size: var(--prime-font-size-12);
+  color: var(--prime-color-neutral-1);
+  line-height: 1;
+}
+
+.optionalInline {
+  font-size: var(--prime-font-size-12);
+  color: var(--prime-color-neutral-1);
+}
+
+.moduleScoringLabel {
+  font-size: var(--prime-font-size-12);
+  color: var(--prime-color-neutral-1);
+}
+
+.cellStatus {
+  width: 20%;
+  min-width: 6.5rem;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.cellNumeric {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.cellWeight {
+  width: 15%;
+  min-width: 4.5rem;
+  color: var(--prime-color-black);
+}
+
+.cellScore {
+  width: 10%;
+  min-width: 88px;
+}
+
+.scoreStack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.scorePrimary {
+  font-weight: var(--prime-font-weight-600);
+  color: var(--prime-color-black);
+}
+
+.scoreSecondary {
+  font-size: var(--prime-font-size-12);
+  color: var(--prime-color-neutral-1);
+}
+
+.scoreDash {
+  color: var(--prime-color-neutral-1);
+}
+
+.cellContribution {
+  width: 17%;
+  min-width: 152px;
+  background-color: var(--light-grey-4);
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+.footerRow td {
+  padding-top: 14px;
+  padding-bottom: 14px;
+  font-weight: var(--prime-font-weight-600);
+}
+
+.footerLabel {
+  text-align: left;
+  color: var(--prime-color-black);
+  background-color: var(--light-grey-4);
+  padding: 12px;
+  border-bottom-left-radius: 10px;
+}
+
+.footerAggregate {
+  font-weight: var(--prime-font-weight-700);
+  border-left: 1px solid var(--dark-grey-6);
+  border-bottom-right-radius: 10px;
+}
+
+.pillRequired {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: var(--prime-font-size-12);
+  line-height: 1.2;
+  white-space: nowrap;
+  background-color: var(--prime-error-color);
+  border: 1px solid var(--prime-error-color);
+  color: var(--prime-color-white);
+  font-weight: var(--prime-font-weight-600);
+}
+
+.statusPill {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 4px;
+  font-size: var(--prime-font-size-12);
+  line-height: 1.2;
+  white-space: nowrap;
+  width: 100%;
+}
+
+.statusPillSuccess {
+  background-color: color-mix(in srgb, var(--prime-success-color) 12%, var(--prime-color-white));
+  border: 1px solid var(--prime-success-color);
+  color: var(--prime-success-color);
+}
+
+.statusPillDanger {
+  background-color: color-mix(in srgb, var(--prime-error-color) 10%, var(--prime-color-white));
+  border: 1px solid var(--prime-error-color);
+  color: var(--prime-error-color);
+}
+
+.statusPillInProgress {
+  background-color: color-mix(in srgb, var(--prime-color-link) 12%, var(--prime-color-white));
+  border: 1px solid var(--prime-color-link);
+  color: var(--prime-color-link);
+}
+
+.statusPillNeutral {
+  background-color: color-mix(in srgb, var(--dark-grey-5) 10%, var(--light-grey-4));
+  border: 1px solid var(--dark-grey-6);
+  color: var(--dark-grey-5);
+}
+
+.thContributionTooltip {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+}
+
+.contributionTooltipTrigger {
+  min-width: 0;
+  min-height: 0;
+  padding: 2px;
+}
+
+.contributionTooltipTrigger svg {
+  width: 16px;
+  height: 16px;
+  transform: scale(0.7) rotate(180deg);
+}

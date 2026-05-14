@@ -42,6 +42,7 @@ import {
   ENGLISH_LOCALE,
   FAILED,
   MOBILE_SCREEN_WIDTH,
+  MODULE_SCORING_TYPES,
   PASSED,
   PENDING,
   PENDING_APPROVAL,
@@ -119,6 +120,7 @@ import {
 } from '../../../utils/lo-utils';
 import { useConfirmationAlert } from '../../../common/Alert/useConfirmationAlert';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
+import { getModuleGradebookWeight } from '../../../utils/gradebookUtils';
 import {
   formatTimeRangeWithTimezone,
   getUserTimezoneInfo,
@@ -367,6 +369,26 @@ const PrimeModuleItem: React.FC<{
       return ``;
     }
     return convertSecondsToHourAndMinsText(duration);
+  };
+
+  const moduleWeight = getModuleGradebookWeight(loResource);
+
+  const showModuleWeightage = training.gradebookEnabled === true;
+
+  const weightageBadgeClassName =
+    moduleWeight !== null && moduleWeight > 0
+      ? styles.weightageBadgeWeighted
+      : styles.weightageBadgeNeutral;
+
+  const getWeightageLabel = () => {
+    if (moduleWeight !== null && moduleWeight > 0) {
+      return GetTranslationsReplaced(
+        'alm.overview.weightage.percent',
+        { percent: Math.round(moduleWeight) },
+        true
+      );
+    }
+    return GetTranslation('alm.overview.weightage.none', true);
   };
 
   const moduleIcon = moduleIconMap[resource.contentType as keyof ActionMap]?.icon ?? SCORM_SVG();
@@ -1312,7 +1334,7 @@ const PrimeModuleItem: React.FC<{
               )}
             </div>
             <div className={styles.resourceAndDuration}>
-              <div>
+              <div className={styles.resourceAndDurationContent}>
                 <span className={styles.resourceType} data-automationid={`${name}-resource-type`}>
                   <span className={styles.moduleFormat} title={formatLabel}>
                     {formatLabel}
@@ -1347,8 +1369,28 @@ const PrimeModuleItem: React.FC<{
                     {GetTranslation('alm.overview.checklistFailInfo', true)}
                   </span>
                 )}
+                {multipleAttempt?.moduleScoring && (
+                  <span className={styles.moduleScoring}>
+                    {getSeparatorDot()}
+                    {multipleAttempt.moduleScoring === MODULE_SCORING_TYPES.HIGHEST
+                      ? GetTranslation('alm.overview.moduleScoring.highest', true)
+                      : GetTranslation('alm.overview.moduleScoring.latest', true)}
+                  </span>
+                )}
               </div>
-              <span data-automationid={`${name}-duration`}>{getDurationText()}</span>
+              <div className={styles.weightageAndDuration}>
+                {showModuleWeightage ? (
+                  <span
+                    className={`${styles.weightageBadge} ${weightageBadgeClassName}`}
+                    data-automationid={`${name}-weightage`}
+                  >
+                    {getWeightageLabel()}
+                  </span>
+                ) : null}
+                <span className={styles.durationUnderWeight} data-automationid={`${name}-duration`}>
+                  {getDurationText()}
+                </span>
+              </div>
             </div>
             {isUploading && (
               <div className={styles.progressArea}>

@@ -186,7 +186,7 @@ import {
   subLoHasResources,
 } from '../../../utils/lo-utils';
 import { downloadFile } from '../../../utils/widgets/utils';
-import { useProfile } from '../../../hooks';
+import { useProfile, useTrainingCompletionStatusCard } from '../../../hooks';
 import { PrimeEvent } from '../../../utils/widgets/common';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
 import { useDeviceTypeContext } from '../../../contextProviders/DeviceContextProvider';
@@ -2281,9 +2281,34 @@ const PrimeTrainingPageMetaData: React.FC<{
       ? true
       : false;
   }, [mandatoryModulesCount, coreContentCompleted, isLP, alternateCompletedCount]);
-  const showMetaDataContainer = isCompletionStatusAvailable() || doLoSkillsExist || isCertification;
+  const { minimumAggregateScoreRounded, currentAggregatePercent } = useTrainingCompletionStatusCard(
+    { training, trainingInstance, enrollment, isEnrolled, loType }
+  );
+
   const showCompletionStatus = () => {
     const totalCount = !isCourse ? training?.subLOs.length : coreContentModules?.length;
+
+    const minimumAggregateScore =
+      (minimumAggregateScoreRounded !== null && (
+        <div className={styles.bodyText}>
+          {minimumAggregateScoreRounded}%{' '}
+          {GetTranslation('alm.overview.gradebook.footer.aggregateScore', true)}
+          <ALMTooltip
+            message={GetTranslation('alm.overview.gradebook.aggregateScore.tooltip', true)}
+          ></ALMTooltip>
+        </div>
+      )) ||
+      null;
+
+    const currentAggregatePercentRow =
+      (currentAggregatePercent !== null && (
+        <div className={styles.bodyText}>
+          {currentAggregatePercent}%{' '}
+          {GetTranslation('alm.overview.gradebook.completed.aggregateScore', true)}
+        </div>
+      )) ||
+      null;
+
     const mandatoryModules = showMandatoryModulesCount && (
       <div>
         {getCompletionStatus(
@@ -2291,15 +2316,17 @@ const PrimeTrainingPageMetaData: React.FC<{
           GetTranslation('alm.minimum.module.required', true),
           totalCount
         )}
+        {minimumAggregateScore}
       </div>
     );
     const coreContent = !isCertification && showCoreContent && (
       <div>
         {getCompletionStatus(
           coreContentCompleted,
-          GetTranslation('alm.catalog.card.complete.label'),
+          GetTranslation('alm.catalog.card.completion.status'),
           totalCount
         )}
+        {currentAggregatePercentRow}
       </div>
     );
     const alternateCompleted = isLP && alternateCompletedCount > 0 && (
@@ -2311,8 +2338,15 @@ const PrimeTrainingPageMetaData: React.FC<{
         )}
       </div>
     );
+
     // Return null if neither mandatoryModules nor coreContent nor alternateCompleted is available
-    if (!mandatoryModules && !coreContent && !alternateCompleted) {
+    if (
+      !mandatoryModules &&
+      !coreContent &&
+      !alternateCompleted &&
+      !minimumAggregateScore &&
+      !currentAggregatePercentRow
+    ) {
       return null;
     }
     return (
@@ -3385,9 +3419,9 @@ const PrimeTrainingPageMetaData: React.FC<{
               <div className={styles.metadataIcons}>{MODULE_COMPLETION_STATUS_ICON()}</div>
               <div
                 className={styles.headerText}
-                data-automationid={GetTranslation('alm.module.completion.status')}
+                data-automationid={GetTranslation('alm.module.completion.requirement')}
               >
-                {GetTranslation('alm.module.completion.status', true)}
+                {GetTranslation('alm.module.completion.requirement', true)}
               </div>
             </div>
 

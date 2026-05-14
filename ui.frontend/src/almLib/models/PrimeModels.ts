@@ -9,6 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
+import { MODULE_SCORING_TYPES } from '@almLib/utils/constants';
 export interface PrimeAccount {
   id: string;
   _transient: any;
@@ -72,6 +73,7 @@ export interface PrimeAccount {
   searchEnrolledChildLo?: boolean;
   alternateCompletionEnabled?: boolean;
   enableAiCoach?: boolean;
+  gradebookVisibleLearner?: boolean;
 }
 
 export interface CssInjection {
@@ -468,6 +470,10 @@ export interface PrimeLearningObject {
   downloadable: boolean;
   isAlternateComplete: boolean;
   alternateCompletions: PrimeLearningObject[];
+  gradebookEnabled?: boolean;
+  gradebookVisibleLearner?: boolean;
+  gradebookAllModules?: boolean;
+  gradebookPassingScore?: number | null;
 }
 
 export interface PrimeLearningObjectInstance {
@@ -533,6 +539,7 @@ export interface MultipleAttempt {
   maxAttemptCount: number;
   stopAttemptOnSuccessfulComplete: boolean;
   timeBetweenAttempts: number;
+  moduleScoring?: typeof MODULE_SCORING_TYPES.HIGHEST | typeof MODULE_SCORING_TYPES.LATEST;
 }
 
 export interface LearnerAttemptInfo {
@@ -576,6 +583,8 @@ export interface PrimeLearningObjectResource {
   showReviewerNameToLearner?: boolean;
   checklistReviewedBy?: PrimeUser;
   submissionDate?: string;
+  /** course_module.weight — Module weight for weighted / gradebook scoring (0–100 per LLD). */
+  weight?: number | null;
 }
 
 export interface PrimeModuleAccessLimit {
@@ -606,6 +615,8 @@ export interface PrimeLearningObjectResourceGrade {
   score: number;
   type: string;
   loResource: PrimeLearningObjectResource;
+  highestScore: number; // For multiple attempts, this is the highest score achieved
+  maxScore: number; // The maximum score possible for the resource
 }
 
 export interface PrimeLearningObjectSkill {
@@ -687,6 +698,7 @@ export interface PrimeMultipleAttempt {
   maxAttemptCount: number;
   stopAttemptOnSuccessfulComplete: boolean;
   timeBetweenAttempts: number;
+  moduleScoring?: typeof MODULE_SCORING_TYPES.HIGHEST | typeof MODULE_SCORING_TYPES.LATEST;
 }
 
 export interface PrimeNote {

@@ -61,13 +61,18 @@ governing permissions and limitations under the License.
   line-height: 1.25rem;
 }
 .resourceType {
-  display: flex;
+  display: inline-flex;
   flex-wrap: wrap;
   align-items: inherit;
 }
 .headerIcon {
   display: flex;
   padding: 10px;
+}
+.resourceAndDurationContent {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
 }
 
 .ltiBanner {
@@ -176,7 +181,42 @@ a.details {
   justify-content: space-between;
   color: var(--prime-color-neutral-1);
   font-size: var(--prime-font-size-12);
-  align-items: center;
+  align-items: flex-start;
+}
+
+.weightageAndDuration {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.weightageBadge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: var(--prime-font-size-12);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.weightageBadgeWeighted {
+  background-color: var(--prime-color-light-blue);
+  border: 1px solid var(--prime-color-link);
+  color: var(--prime-color-link);
+}
+
+.weightageBadgeNeutral {
+  background-color: var(--light-grey-4);
+  border: 1px solid var(--dark-grey-6);
+  color: var(--dark-grey-5);
+}
+
+.durationUnderWeight {
+  font-size: var(--prime-font-size-12);
+  color: var(--prime-color-neutral-1);
+  text-align: right;
 }
 
 .moduleLocked,
@@ -285,10 +325,14 @@ a.details {
 }
 
 .fileSubmissionParent {
-  display: flex;
+  display: inline-flex;
   flex-wrap: wrap;
 }
 
+.moduleScoring {
+  display: inline-flex;
+  flex-wrap: wrap;
+}
 .accessLimitContainer {
   border: 1px solid var(--prime-color-primary);
   margin: 5px 0px;

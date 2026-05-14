@@ -449,3 +449,24 @@ export const MENU = 'menu';
 export const MENU_ITEM = 'menuitem';
 
 export const NOTE_SLIDE_PREFIX_STR = 'SLIDE__';
+
+export const GRADEBOOK_STATES = {
+  NOT_STARTED: 'NOT_STARTED',
+  PENDING: 'PENDING',
+  FAILED: 'FAILED',
+  PASSED: 'PASSED',
+  IN_PROGRESS: 'IN_PROGRESS',
+} as const;
+
+export const COURSE_OVERVIEW_TAB_KEYS = {
+  MODULES: 'Modules',
+  GRADEBOOK: 'Gradebook',
+  TESTOUT: 'Testout',
+  NOTES: 'Notes',
+  DISCUSSION: 'Discussion',
+} as const;
+
+export const MODULE_SCORING_TYPES = {
+  HIGHEST: 'HIGHEST',
+  LATEST: 'LATEST',
+} as const;

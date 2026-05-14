@@ -546,6 +546,9 @@ const PrimeTrainingPage = (props: any) => {
       if (!playerLaunchedId) {
         return;
       }
+      if (training?.loType === PERSONALIZED_PATH) {
+        return;
+      }
       const response = updateLearningObject && (await updateLearningObject(playerLaunchedId));
       if (HUNDERED_PERCENT !== response?.enrollment?.progressPercent) {
         return;
@@ -1109,7 +1112,7 @@ const PrimeTrainingPage = (props: any) => {
     <ALMErrorBoundary>
       <Provider theme={lightTheme} colorScheme={'light'}>
         {showGamificationPointsModal && openGamificationModal()}
-        {shouldLaunchFeedback && (
+        {shouldLaunchFeedback && training?.loType !== PERSONALIZED_PATH && (
           <PrimeFeedbackWrapper
             trainingId={trainingId}
             trainingInstanceId={trainingInstanceId}

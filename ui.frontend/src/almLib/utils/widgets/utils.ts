@@ -706,7 +706,6 @@ export function getHeading(
     case WidgetType.PERSONALIZED_PATH_STRIP:
       name =
         GetTranslation('alm.strip.personalizedpath.title', true) || 'Personalized Learning Paths';
-      link = GetCatalogPageLink();
       automationid = 'primelxp-personalizedpathstrip';
       break;
   }

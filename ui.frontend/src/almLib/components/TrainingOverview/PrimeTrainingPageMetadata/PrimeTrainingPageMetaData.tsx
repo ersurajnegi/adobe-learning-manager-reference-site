@@ -101,6 +101,7 @@ import {
   PERSONALIZED_PATH,
 } from '../../../utils/constants';
 import { modifyTime, modifyTimeDDMMYY } from '../../../utils/dateTime';
+import { RestAdapter } from '../../../utils/restAdapter';
 import { debounce } from '../../../utils/catalog';
 import {
   checkIfLinkedInLearningCourse,
@@ -329,6 +330,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const isCourse = loType === COURSE;
   const isLP = loType === LEARNING_PROGRAM;
   const isCertification = loType === CERTIFICATION;
+  const isPersonalizedPath = loType === PERSONALIZED_PATH;
   const isExternalCertification = isCertification && training.isExternal;
   const subLOs = training.subLOs;
   const sections = training.sections;
@@ -550,7 +552,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       return UPDATE_ENROLLMENT_ACTION;
     } else if (isCourseNotEnrollable) {
       return '';
-    } else if (training.loType === PERSONALIZED_PATH) {
+    } else if (isPersonalizedPath) {
       return CONTINUE;
     }
     return ENROLL_ACTION;
@@ -1402,8 +1404,28 @@ const PrimeTrainingPageMetaData: React.FC<{
     }
   };
 
+  const launchFirstIncompleteSubLoForPersonalizedPath = () => {
+    const subLOs = training.subLOs || [];
+    const firstIncomplete = subLOs.find(lo => lo.enrollment?.state !== COMPLETED) || subLOs[0];
+    if (!firstIncomplete) return;
+    const instanceId =
+      checkIfEntityIsValid(firstIncomplete.enrollment) &&
+      checkIfEntityIsValid(firstIncomplete.enrollment?.loInstance)
+        ? firstIncomplete.enrollment.loInstance.id
+        : firstIncomplete.instances?.[0]?.id;
+    if (!instanceId) return;
+    const moduleId = getModuleIdToLaunch(firstIncomplete, instanceId);
+    if (!moduleId) return;
+    launchPlayerHandler({
+      id: firstIncomplete.id,
+      moduleId,
+      trainingInstanceId: instanceId,
+    });
+  };
+
   const playerHandler = (newEnrollment?: PrimeLearningObjectInstanceEnrollment) => {
-    if (training.loType === PERSONALIZED_PATH) {
+    if (isPersonalizedPath) {
+      launchFirstIncompleteSubLoForPersonalizedPath();
       return;
     }
     if (guest) {
@@ -3041,6 +3063,43 @@ const PrimeTrainingPageMetaData: React.FC<{
     );
   };
 
+  const handleDeletePath = () => {
+    almConfirmationAlert(
+      GetTranslation('alm.personalizedPath.delete.confirmation.title', true),
+      GetTranslation('alm.personalizedPath.delete.confirmation.message', true),
+      GetTranslation('alm.personalizedPath.delete.button', true),
+      GetTranslation('alm.overview.cancel', true),
+      async () => {
+        try {
+          await RestAdapter.ajax({
+            url: `${getALMConfig().primeApiURL}personalizedPaths/${training.id}`,
+            method: 'DELETE',
+          });
+          almAlert(
+            true,
+            GetTranslation('alm.personalizedPath.delete.success', true),
+            AlertType.success
+          );
+          setTimeout(() => getALMObject().navigateToHomePage(), 300);
+        } catch (e) {
+          console.error('Failed to delete personalized path', e);
+        }
+      }
+    );
+  };
+
+  const showDeletePathButtonHTML = () => (
+    <div className={`${styles.backgroundButton}`}>
+      <button
+        className={`almButton mobile secondary ${styles.bookmarkButton}`}
+        onClick={handleDeletePath}
+        data-automationid="delete-path"
+      >
+        {GetTranslation('alm.personalizedPath.delete.button', true)}
+      </button>
+    </div>
+  );
+
   const showBookmarkButtonHTML = () => {
     return !guest && !isCourseNotEnrollable ? (
       <div className={`${styles.backgroundButton}`}>
@@ -3340,7 +3399,8 @@ const PrimeTrainingPageMetaData: React.FC<{
       )}
       {showPreviewButton && (
         <div className={` ${styles.actionContainer} ${styles.crsStsButtonPreBookSection}`}>
-          {(isDesktop || isTablet) && showBookmarkButtonHTML()}
+          {(isDesktop || isTablet) &&
+            (isPersonalizedPath ? showDeletePathButtonHTML() : showBookmarkButtonHTML())}
           {(isDesktop || isTablet) && showPreviewButtonHTML()}
         </div>
       )}
@@ -3353,9 +3413,21 @@ const PrimeTrainingPageMetaData: React.FC<{
         : ''}
       {!guest && !showPreviewButton && !isCourseNotEnrollable && (isDesktop || isTablet) && (
         <div className={styles.actionContainer}>
-          <button className={styles.bookMark} onClick={toggle} title={bookmarkTitle}>
-            {getBookMarkStatus()}
-          </button>
+          {isPersonalizedPath ? (
+            <button
+              className={styles.bookMark}
+              onClick={handleDeletePath}
+              data-automationid="delete-path"
+            >
+              <span className={styles.bookMarkText}>
+                {GetTranslation('alm.personalizedPath.delete.button', true)}
+              </span>
+            </button>
+          ) : (
+            <button className={styles.bookMark} onClick={toggle} title={bookmarkTitle}>
+              {getBookMarkStatus()}
+            </button>
+          )}
         </div>
       )}
       {/* Show leaderboard stats*/}
@@ -3455,7 +3527,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       </section>
 
       {/* UnEnroll button container */}
-      {canUnenroll && !isUnenrollmentDeadlinePassed && (
+      {canUnenroll && !isUnenrollmentDeadlinePassed && !isPersonalizedPath && (
         <div className={styles.commonContainer}>
           <div className={styles.bottomContainer}>
             <button
@@ -3510,7 +3582,9 @@ const PrimeTrainingPageMetaData: React.FC<{
               >
                 {showLoActionHTML()}
                 {downloadButtonDisplay()}
-                {!showPreviewButton && !isCourseNotEnrollable && showBookmarkButtonHTML()}
+                {!showPreviewButton &&
+                  !isCourseNotEnrollable &&
+                  (isPersonalizedPath ? showDeletePathButtonHTML() : showBookmarkButtonHTML())}
                 {showPreviewButton && showPreviewButtonHTML()}
                 {shareButtonHTML()}
               </Flex>

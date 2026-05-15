@@ -913,6 +913,7 @@ const ALMPrimeStrip = (props: any) => {
         handlePlayerLaunch={launchPlayerHandler}
         handleL1FeedbackLaunch={handleL1FeedbackLaunch}
         showAddToMyLearning={showAddToMyLearning(widget)}
+        showSaveAction={widget.widgetRef !== WidgetType.PERSONALIZED_PATH_STRIP}
       ></PrimeTrainingCardV2>
     );
   };

@@ -138,8 +138,9 @@ jest.mock('@common/Alert/useAlert', () => ({
   useAlert: () => [jest.fn()],
 }));
 
+const mockConfirmationAlert = jest.fn();
 jest.mock('@common/Alert/useConfirmationAlert', () => ({
-  useConfirmationAlert: () => [jest.fn()],
+  useConfirmationAlert: () => [mockConfirmationAlert],
   VariantType: {
     WARNING: 'warning',
     ERROR: 'error',
@@ -218,7 +219,7 @@ jest.mock('@utils/lo-utils', () => ({
   isRevisitAllowed: () => true,
   getCourseIdAndInstanceIdFromResourceId: () => ({ courseId: '', instanceId: '' }),
   getInstanceIdToLaunch: () => '',
-  getModuleIdToLaunch: () => '',
+  getModuleIdToLaunch: jest.fn().mockReturnValue(''),
 }));
 
 jest.mock('@utils/instance', () => ({
@@ -322,6 +323,7 @@ describe('PrimeTrainingPageMetaData', () => {
     buyNowNativeHandler: jest.fn(() => Promise.resolve({ redirectionUrl: '', error: null })),
     updateEnrollmentHandler: jest.fn(),
     unEnrollmentHandler: jest.fn(() => Promise.resolve({})),
+    deletePersonalizedPathHandler: jest.fn(() => Promise.resolve()),
     jobAidClickHandler: jest.fn(),
     isPreviewEnabled: false,
     waitlistPosition: '',
@@ -4131,6 +4133,128 @@ describe('PrimeTrainingPageMetaData', () => {
       await act(async () => {});
 
       expect(overview.notifyParentToCleanModuleParams).toHaveBeenCalled();
+    });
+  });
+
+  describe('Personalized Path (PLP)', () => {
+    const loUtils = require('@utils/lo-utils');
+
+    const makePlpTraining = (subLOs: any[]) => ({
+      ...defaultProps.training,
+      loType: 'personalizedPath',
+      subLOs,
+    });
+
+    const subLoWith = (id: string, state: string, instanceId: string) => ({
+      id,
+      loType: 'course',
+      enrollment: { state, loInstance: null },
+      instances: [{ id: instanceId }],
+    });
+
+    beforeEach(() => {
+      loUtils.getModuleIdToLaunch.mockReturnValue('module1');
+    });
+
+    describe('launchFirstIncompleteSubLoForPersonalizedPath', () => {
+      it('launches the first incomplete sub-LO when Continue is clicked', () => {
+        const mockLaunchPlayer = jest.fn();
+        const training = makePlpTraining([
+          subLoWith('lo1', 'COMPLETED', 'inst1'),
+          subLoWith('lo2', 'STARTED', 'inst2'),
+        ]);
+
+        const { container } = renderComponent({ training, launchPlayerHandler: mockLaunchPlayer });
+        const continueBtn = container.querySelector('[data-automationid="alm.overview.button.continue"]');
+        expect(continueBtn).toBeTruthy();
+        fireEvent.click(continueBtn!);
+
+        expect(mockLaunchPlayer).toHaveBeenCalledWith({
+          id: 'lo2',
+          moduleId: 'module1',
+          trainingInstanceId: 'inst2',
+        });
+      });
+
+      it('falls back to the first sub-LO when all are completed', () => {
+        const mockLaunchPlayer = jest.fn();
+        const training = makePlpTraining([
+          subLoWith('lo1', 'COMPLETED', 'inst1'),
+          subLoWith('lo2', 'COMPLETED', 'inst2'),
+        ]);
+
+        const { container } = renderComponent({ training, launchPlayerHandler: mockLaunchPlayer });
+        fireEvent.click(container.querySelector('[data-automationid="alm.overview.button.continue"]')!);
+
+        expect(mockLaunchPlayer).toHaveBeenCalledWith({
+          id: 'lo1',
+          moduleId: 'module1',
+          trainingInstanceId: 'inst1',
+        });
+      });
+
+      it('does not call launchPlayerHandler when there are no sub-LOs', () => {
+        const mockLaunchPlayer = jest.fn();
+        const { container } = renderComponent({
+          training: makePlpTraining([]),
+          launchPlayerHandler: mockLaunchPlayer,
+        });
+
+        fireEvent.click(container.querySelector('[data-automationid="alm.overview.button.continue"]')!);
+        expect(mockLaunchPlayer).not.toHaveBeenCalled();
+      });
+
+      it('does not call launchPlayerHandler when instanceId cannot be resolved', () => {
+        const mockLaunchPlayer = jest.fn();
+        const training = makePlpTraining([
+          { id: 'lo1', loType: 'course', enrollment: null, instances: [] },
+        ]);
+
+        const { container } = renderComponent({ training, launchPlayerHandler: mockLaunchPlayer });
+        fireEvent.click(container.querySelector('[data-automationid="alm.overview.button.continue"]')!);
+
+        expect(mockLaunchPlayer).not.toHaveBeenCalled();
+      });
+
+      it('does not call launchPlayerHandler when moduleId cannot be resolved', () => {
+        loUtils.getModuleIdToLaunch.mockReturnValue('');
+        const mockLaunchPlayer = jest.fn();
+
+        const { container } = renderComponent({
+          training: makePlpTraining([subLoWith('lo1', 'STARTED', 'inst1')]),
+          launchPlayerHandler: mockLaunchPlayer,
+        });
+
+        fireEvent.click(container.querySelector('[data-automationid="alm.overview.button.continue"]')!);
+        expect(mockLaunchPlayer).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('Delete Path button', () => {
+      it('shows Delete Path button instead of bookmark for PLPs', () => {
+        const { container } = renderComponent({ training: makePlpTraining([]) });
+
+        expect(container.querySelector('[data-automationid="delete-path"]')).toBeTruthy();
+        expect(container.querySelector('[data-automationid="bookmark"]')).toBeFalsy();
+      });
+
+      it('calls deletePersonalizedPathHandler after confirmation', async () => {
+        const mockDeleteHandler = jest.fn(() => Promise.resolve());
+        mockConfirmationAlert.mockImplementation((_title, _msg, _confirm, _cancel, onConfirm) =>
+          onConfirm()
+        );
+
+        const { container } = renderComponent({
+          training: makePlpTraining([]),
+          deletePersonalizedPathHandler: mockDeleteHandler,
+        });
+
+        const deleteBtn = container.querySelector('[data-automationid="delete-path"]');
+        expect(deleteBtn).toBeTruthy();
+        await act(async () => { fireEvent.click(deleteBtn!); });
+
+        expect(mockDeleteHandler).toHaveBeenCalledWith(defaultProps.training.id);
+      });
     });
   });
 });

@@ -157,6 +157,7 @@ const PrimeTrainingCardV2: React.FC<{
   disableLinks?: boolean;
   isAuthorPage?: boolean;
   showAddToMyLearning?: boolean;
+  showSaveAction?: boolean;
 }> = ({
   widget,
   training,
@@ -190,6 +191,7 @@ const PrimeTrainingCardV2: React.FC<{
   disableLinks = false,
   isAuthorPage = false,
   showAddToMyLearning = true,
+  showSaveAction: showSaveActionProp,
 }) => {
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
   const { format, type, skillNames, name, description, cardBgStyle, enrollment, overview } =
@@ -234,9 +236,10 @@ const PrimeTrainingCardV2: React.FC<{
     showPublishedDueDateInfo = true,
     showDescriptionInfo = true,
     showAuthorNameInfo = true,
-    showSaveAction = true,
+    showSaveAction: showSaveActionConfig = true,
     showCompletionStatusInfo = true,
   } = templateConfig?.loCardConfig || {};
+  const showSaveAction = showSaveActionProp ?? showSaveActionConfig;
 
   const formatLabel = useMemo(() => {
     if (format) {

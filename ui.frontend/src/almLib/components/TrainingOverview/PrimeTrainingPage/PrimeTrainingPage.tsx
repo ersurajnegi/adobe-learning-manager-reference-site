@@ -160,6 +160,7 @@ const PrimeTrainingPage = (props: any) => {
     launchPlayerHandler,
     updateEnrollmentHandler,
     unEnrollmentHandler,
+    deletePersonalizedPathHandler,
     jobAidClickHandler,
     addToCartHandler,
     addToCartNativeHandler,
@@ -544,6 +545,9 @@ const PrimeTrainingPage = (props: any) => {
     try {
       const playerLaunchedId = event?.detail?.loId;
       if (!playerLaunchedId) {
+        return;
+      }
+      if (training?.loType === PERSONALIZED_PATH) {
         return;
       }
       const response = updateLearningObject && (await updateLearningObject(playerLaunchedId));
@@ -1109,7 +1113,7 @@ const PrimeTrainingPage = (props: any) => {
     <ALMErrorBoundary>
       <Provider theme={lightTheme} colorScheme={'light'}>
         {showGamificationPointsModal && openGamificationModal()}
-        {shouldLaunchFeedback && (
+        {shouldLaunchFeedback && training?.loType !== PERSONALIZED_PATH && (
           <PrimeFeedbackWrapper
             trainingId={trainingId}
             trainingInstanceId={trainingInstanceId}
@@ -1421,6 +1425,7 @@ const PrimeTrainingPage = (props: any) => {
                 enrollmentHandler={enrollmentHandler}
                 launchPlayerHandler={launchPlayerHandler}
                 unEnrollmentHandler={unEnrollmentHandler}
+                deletePersonalizedPathHandler={deletePersonalizedPathHandler}
                 addToCartHandler={addToCartHandler}
                 addToCartNativeHandler={addToCartNativeHandler}
                 buyNowNativeHandler={buyNowNativeHandler}

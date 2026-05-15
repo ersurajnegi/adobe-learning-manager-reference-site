@@ -152,6 +152,7 @@ export function showActionElement(widget: Widget, account: PrimeAccount): boolea
     WidgetTypeNew.CATALOG_BROWSER,
     WidgetTypeNew.AOI_RECO,
     WidgetTypeNew.VIRTUAL_COACH,
+    WidgetTypeNew.PERSONALIZED_PATH_STRIP,
   ];
   if (
     widget.attributes?.disableLinks ||

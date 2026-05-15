@@ -160,6 +160,7 @@ const PrimeTrainingPage = (props: any) => {
     launchPlayerHandler,
     updateEnrollmentHandler,
     unEnrollmentHandler,
+    deletePersonalizedPathHandler,
     jobAidClickHandler,
     addToCartHandler,
     addToCartNativeHandler,
@@ -1424,6 +1425,7 @@ const PrimeTrainingPage = (props: any) => {
                 enrollmentHandler={enrollmentHandler}
                 launchPlayerHandler={launchPlayerHandler}
                 unEnrollmentHandler={unEnrollmentHandler}
+                deletePersonalizedPathHandler={deletePersonalizedPathHandler}
                 addToCartHandler={addToCartHandler}
                 addToCartNativeHandler={addToCartNativeHandler}
                 buyNowNativeHandler={buyNowNativeHandler}

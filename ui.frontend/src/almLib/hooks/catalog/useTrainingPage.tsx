@@ -398,6 +398,10 @@ export const useTrainingPage = (
     [trainingId, trainingInstance.id]
   );
 
+  const deletePersonalizedPathHandler = useCallback(async (id: string) => {
+    await APIServiceInstance.deletePersonalizedPath(id);
+  }, []);
+
   const unEnrollmentHandler = useCallback(
     async ({ enrollmentId, isFlexLp = false, isSupplementaryLO = false } = {}) => {
       try {
@@ -1240,6 +1244,7 @@ export const useTrainingPage = (
     launchPlayerHandler,
     updateEnrollmentHandler,
     unEnrollmentHandler,
+    deletePersonalizedPathHandler,
     jobAidClickHandler,
     addToCartHandler,
     addToCartNativeHandler,

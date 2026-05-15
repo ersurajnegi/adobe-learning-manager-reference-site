@@ -101,7 +101,6 @@ import {
   PERSONALIZED_PATH,
 } from '../../../utils/constants';
 import { modifyTime, modifyTimeDDMMYY } from '../../../utils/dateTime';
-import { RestAdapter } from '../../../utils/restAdapter';
 import { debounce } from '../../../utils/catalog';
 import {
   checkIfLinkedInLearningCourse,
@@ -242,6 +241,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   }>;
   updateEnrollmentHandler: Function;
   unEnrollmentHandler: Function;
+  deletePersonalizedPathHandler: (id: string) => Promise<unknown>;
   jobAidClickHandler: Function;
   isPreviewEnabled: boolean;
   waitlistPosition: string;
@@ -279,6 +279,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   buyNowNativeHandler,
   updateEnrollmentHandler,
   unEnrollmentHandler,
+  deletePersonalizedPathHandler,
   jobAidClickHandler,
   flexLpEnrollHandler,
   isPreviewEnabled,
@@ -1405,8 +1406,9 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const launchFirstIncompleteSubLoForPersonalizedPath = () => {
-    const subLOs = training.subLOs || [];
-    const firstIncomplete = subLOs.find(lo => lo.enrollment?.state !== COMPLETED) || subLOs[0];
+    const pathSubLOs = training.subLOs || [];
+    // Falls back to the first sub-LO when all are completed, restarting from the beginning
+    const firstIncomplete = pathSubLOs.find(lo => lo.enrollment?.state !== COMPLETED) || pathSubLOs[0];
     if (!firstIncomplete) return;
     const instanceId =
       checkIfEntityIsValid(firstIncomplete.enrollment) &&
@@ -3071,49 +3073,51 @@ const PrimeTrainingPageMetaData: React.FC<{
       GetTranslation('alm.overview.cancel', true),
       async () => {
         try {
-          await RestAdapter.ajax({
-            url: `${getALMConfig().primeApiURL}personalizedPaths/${training.id}`,
-            method: 'DELETE',
-          });
+          await deletePersonalizedPathHandler(training.id);
           almAlert(
             true,
             GetTranslation('alm.personalizedPath.delete.success', true),
             AlertType.success
           );
+          // Brief delay lets the success alert render before navigation replaces the page
           setTimeout(() => getALMObject().navigateToHomePage(), 300);
         } catch (e) {
           console.error('Failed to delete personalized path', e);
+          almAlert(true, GetTranslation('alm.personalizedPath.delete.error', true), AlertType.error);
         }
       }
     );
   };
 
-  const showDeletePathButtonHTML = () => (
-    <div className={`${styles.backgroundButton}`}>
+  const showActionButtonHTML = (
+    children: React.ReactNode,
+    onClick: () => void,
+    automationId: string,
+    title?: string
+  ) => (
+    <div className={styles.backgroundButton}>
       <button
         className={`almButton mobile secondary ${styles.bookmarkButton}`}
-        onClick={handleDeletePath}
-        data-automationid="delete-path"
+        onClick={onClick}
+        data-automationid={automationId}
+        title={title}
       >
-        {GetTranslation('alm.personalizedPath.delete.button', true)}
+        {children}
       </button>
     </div>
   );
 
-  const showBookmarkButtonHTML = () => {
-    return !guest && !isCourseNotEnrollable ? (
-      <div className={`${styles.backgroundButton}`}>
-        <button
-          className={`almButton mobile secondary ${styles.bookmarkButton}`}
-          onClick={toggle}
-          data-automationid="bookmark"
-          title={bookmarkTitle}
-        >
-          {getBookMarkStatus()}
-        </button>
-      </div>
-    ) : null;
-  };
+  const showDeletePathButtonHTML = () =>
+    showActionButtonHTML(
+      GetTranslation('alm.personalizedPath.delete.button', true),
+      handleDeletePath,
+      'delete-path'
+    );
+
+  const showBookmarkButtonHTML = () =>
+    !guest && !isCourseNotEnrollable
+      ? showActionButtonHTML(getBookMarkStatus(), toggle, 'bookmark', bookmarkTitle)
+      : null;
 
   const showPreviewButtonHTML = () => {
     return !guest ? (

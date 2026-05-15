@@ -551,6 +551,14 @@ class ALMCustomHooks implements ICustomHooks {
     return response;
   }
 
+  async deletePersonalizedPath(id: string) {
+    const response = await RestAdapter.ajax({
+      url: `${this.primeApiURL}personalizedPaths/${id}`,
+      method: 'DELETE',
+    });
+    return response;
+  }
+
   async getFilters() {
     const config = getALMConfig();
     const queryParams = getQueryParamsFromUrl();

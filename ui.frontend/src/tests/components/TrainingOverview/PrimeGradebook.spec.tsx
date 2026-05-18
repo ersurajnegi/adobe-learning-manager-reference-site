@@ -32,11 +32,6 @@ jest.mock('@utils/hooks', () => ({
   getEnrollment: jest.fn(() => null),
 }));
 
-jest.mock('@utils/gradebookUtils', () => ({
-  ...jest.requireActual('@utils/gradebookUtils'),
-  sumWeightedGradebookContributions: () => 0,
-}));
-
 jest.mock('@utils/translationService', () => ({
   GetTranslation: (key: string) => key,
   GetTranslationsReplaced: (key: string) => key,

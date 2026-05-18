@@ -96,7 +96,7 @@ export const usePrimeGradebookDerivedMetrics = (
 
   const aggregateFormatted = useMemo(
     () =>
-      enrollment != null && typeof enrollment.score === 'number' && !isNaN(enrollment.score)
+      enrollment.score
         ? formatGradebookPercent(enrollment.score)
         : GetTranslation('alm.overview.gradebook.scoreDash', true),
     [enrollment]

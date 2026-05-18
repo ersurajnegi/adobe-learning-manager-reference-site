@@ -175,7 +175,8 @@ export function getGradebookSummaryState(gradebookSummaryInput: {
       ? metricsModules.filter(
           module => module.mandatory && isResourceGradeCompleted(gradeByLoResourceId(module.id))
         ).length
-      : metricsModules.filter(module => isResourceGradeCompleted(gradeByLoResourceId(module.id))).length;
+      : metricsModules.filter(module => isResourceGradeCompleted(gradeByLoResourceId(module.id)))
+          .length;
 
   if (usesCompletionCountRule) {
     if (completedModuleCountForCompletionRule < completionTargetCount) {
@@ -219,7 +220,8 @@ export function getGradebookProgressMetrics(
       ? metricsModules.filter(
           module => module.mandatory && isResourceGradeCompleted(gradeByLoResourceId(module.id))
         ).length
-      : metricsModules.filter(module => isResourceGradeCompleted(gradeByLoResourceId(module.id))).length;
+      : metricsModules.filter(module => isResourceGradeCompleted(gradeByLoResourceId(module.id)))
+          .length;
 
   if (usesCompletionCountRule) {
     return {
@@ -266,39 +268,6 @@ export function getWeightedContributionPercent(
     return null;
   }
   return (weightPercent * moduleScorePercent) / 100;
-}
-
-export function sumWeightedGradebookContributions(
-  loResources: PrimeLearningObjectResource[],
-  getGradeFormLoResourceId: (loResourceId: string) => PrimeLearningObjectResourceGrade | undefined
-): number {
-  let totalWeightedContribution = 0;
-  for (const resource of loResources) {
-    const grade = getGradeFormLoResourceId(resource.id);
-    const scorePercent = getModuleScorePercent(grade);
-    const weight = getModuleGradebookWeight(resource);
-    const contribution = getWeightedContributionPercent(weight, scorePercent);
-    if (contribution !== null) {
-      totalWeightedContribution += contribution;
-    }
-  }
-  return totalWeightedContribution;
-}
-
-/**
- * Returns true if at least one module has a computable weighted contribution (positive weight
- * AND a valid score). Use this to distinguish "no data yet" (show –) from a genuine 0% aggregate.
- */
-export function hasAnyGradebookContribution(
-  loResources: PrimeLearningObjectResource[],
-  getGradeFormLoResourceId: (loResourceId: string) => PrimeLearningObjectResourceGrade | undefined
-): boolean {
-  return loResources.some(resource => {
-    const grade = getGradeFormLoResourceId(resource.id);
-    const scorePercent = getModuleScorePercent(grade);
-    const weight = getModuleGradebookWeight(resource);
-    return getWeightedContributionPercent(weight, scorePercent) !== null;
-  });
 }
 
 /** Format percentage for gradebook (up to one decimal, trailing zeros trimmed). */

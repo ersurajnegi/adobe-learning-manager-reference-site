@@ -15,12 +15,7 @@ import {
   PrimeLearningObjectInstance,
   PrimeLearningObjectInstanceEnrollment,
 } from '../../models/PrimeModels';
-import { CONTENT, COURSE } from '../../utils/constants';
-import { filterLoReourcesBasedOnResourceType } from '../../utils/hooks';
-import {
-  getGradeFormLoResource,
-  sumWeightedGradebookContributions,
-} from '../../utils/gradebookUtils';
+import { COURSE } from '../../utils/constants';
 
 export interface UseTrainingCompletionStatusCardParams {
   training: PrimeLearningObject;
@@ -38,26 +33,16 @@ export interface TrainingCompletionStatusMetrics {
 export const useTrainingCompletionStatusCard = (
   params: UseTrainingCompletionStatusCardParams
 ): TrainingCompletionStatusMetrics => {
-  const { training, trainingInstance, enrollment, isEnrolled, loType } = params;
+  const { training, enrollment, isEnrolled, loType } = params;
   const isCourse = loType === COURSE;
 
-  const coreContentModules = useMemo(
-    () => filterLoReourcesBasedOnResourceType(trainingInstance, CONTENT),
-    [trainingInstance]
-  );
-
-  const getGradeFormLoResourceId = useMemo(
-    () => (loResourceId: string) =>
-      getGradeFormLoResource(enrollment?.loResourceGrades, loResourceId),
-    [enrollment?.loResourceGrades]
-  );
-
   const currentAggregatePercent = useMemo(() => {
-    if (!isCourse || !isEnrolled || !coreContentModules?.length) {
+    if (!isCourse || !isEnrolled || !enrollment) {
       return null;
     }
-    return sumWeightedGradebookContributions(coreContentModules, getGradeFormLoResourceId);
-  }, [isCourse, isEnrolled, coreContentModules, getGradeFormLoResourceId]);
+    const { score } = enrollment;
+    return typeof score === 'number' && !isNaN(score) ? score : null;
+  }, [isCourse, isEnrolled, enrollment]);
 
   const gradebookPassingScore = training.gradebookPassingScore;
   const minimumAggregateScoreRounded =

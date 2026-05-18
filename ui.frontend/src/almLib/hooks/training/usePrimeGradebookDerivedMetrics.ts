@@ -24,9 +24,7 @@ import {
   getGradebookProgressMetrics,
   getGradebookSummaryState,
   getLoResourceCompletionTargetCount,
-  hasAnyGradebookContribution,
   normalizeGradebookMetricsModules,
-  sumWeightedGradebookContributions,
   type GradebookSummaryState,
 } from '../../utils/gradebookUtils';
 import { GetTranslation } from '../../utils/translationService';
@@ -72,8 +70,8 @@ export const usePrimeGradebookDerivedMetrics = (
   );
 
   const aggregatePercent = useMemo(
-    () => sumWeightedGradebookContributions(loResources, getGradeFormLoResourceId),
-    [loResources, getGradeFormLoResourceId]
+    () => (enrollment != null ? (enrollment.score ?? 0) : 0),
+    [enrollment]
   );
 
   const summaryState = useMemo(
@@ -101,10 +99,10 @@ export const usePrimeGradebookDerivedMetrics = (
 
   const aggregateFormatted = useMemo(
     () =>
-      hasAnyGradebookContribution(loResources, getGradeFormLoResourceId)
-        ? formatGradebookPercent(aggregatePercent)
+      enrollment != null && typeof enrollment.score === 'number' && !isNaN(enrollment.score)
+        ? formatGradebookPercent(enrollment.score)
         : GetTranslation('alm.overview.gradebook.scoreDash', true),
-    [loResources, getGradeFormLoResourceId, aggregatePercent]
+    [enrollment]
   );
 
   return {

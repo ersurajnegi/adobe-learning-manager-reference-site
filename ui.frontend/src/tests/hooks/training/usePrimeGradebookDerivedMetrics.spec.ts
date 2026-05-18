@@ -133,10 +133,11 @@ describe('usePrimeGradebookDerivedMetrics', () => {
       expect(result.current!.aggregateFormatted).toBe('alm.overview.gradebook.scoreDash');
     });
 
-    it('returns formatted percent when at least one module has a weighted contribution', () => {
+    it('returns formatted percent from enrollment.score', () => {
       mockGetEnrollment.mockReturnValue({
         hasPassed: false,
-        loResourceGrades: [makeGrade('instance_r1_grade', { score: 80, maxScore: 100 })],
+        loResourceGrades: [],
+        score: 40,
       });
       const { result } = renderHook(() =>
         usePrimeGradebookDerivedMetrics({
@@ -146,14 +147,14 @@ describe('usePrimeGradebookDerivedMetrics', () => {
           contentLocale: 'en-US',
         })
       );
-      // contribution = (50 * 80) / 100 = 40 → formatGradebookPercent(40) = '40%'
       expect(result.current!.aggregateFormatted).toBe('40%');
     });
 
-    it('returns 0% (not a dash) when module has contribution of zero (score = 0)', () => {
+    it('returns 0% (not a dash) when enrollment.score is 0', () => {
       mockGetEnrollment.mockReturnValue({
         hasPassed: false,
-        loResourceGrades: [makeGrade('instance_r1_grade', { score: 0, maxScore: 100 })],
+        loResourceGrades: [],
+        score: 0,
       });
       const { result } = renderHook(() =>
         usePrimeGradebookDerivedMetrics({
@@ -166,15 +167,12 @@ describe('usePrimeGradebookDerivedMetrics', () => {
       expect(result.current!.aggregateFormatted).toBe('0%');
     });
 
-    it('returns formatted aggregate for multiple weighted modules', () => {
+    it('returns formatted aggregate from enrollment.score for multiple modules', () => {
       mockGetEnrollment.mockReturnValue({
         hasPassed: false,
-        loResourceGrades: [
-          makeGrade('inst_r1_g', { score: 90, maxScore: 100 }),
-          makeGrade('inst_r2_g', { score: 50, maxScore: 100 }),
-        ],
+        loResourceGrades: [],
+        score: 74,
       });
-      // r1: (60 * 90) / 100 = 54; r2: (40 * 50) / 100 = 20; total = 74
       const { result } = renderHook(() =>
         usePrimeGradebookDerivedMetrics({
           training: makeTraining(),

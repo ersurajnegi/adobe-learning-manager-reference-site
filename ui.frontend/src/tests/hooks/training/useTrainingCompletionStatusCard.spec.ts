@@ -14,7 +14,7 @@ import React from 'react';
 import { act } from '@testing-library/react';
 import ReactDOM from 'react-dom';
 import { useTrainingCompletionStatusCard } from '@hooks/training/useTrainingCompletionStatusCard';
-import { CERTIFICATION, CONTENT, COURSE, PREWORK } from '@utils/constants';
+import { CERTIFICATION, CONTENT, COURSE } from '@utils/constants';
 import {
   PrimeLearningObject,
   PrimeLearningObjectInstance,
@@ -146,48 +146,34 @@ describe('useTrainingCompletionStatusCard', () => {
       expect(result.current!.currentAggregatePercent).toBeNull();
     });
 
-    it('is null when there are no Content modules on the instance', () => {
+    it('is null when enrollment is null', () => {
       const { result } = renderHook(() =>
         useTrainingCompletionStatusCard({
           ...baseParams,
-          trainingInstance: makeInstance([
-            { id: 'x1', loResourceType: PREWORK, weight: 100 } as PrimeLearningObjectResource,
-          ]),
-          enrollment: {
-            loResourceGrades: [makeGrade('inst_x1_g', { score: 80, maxScore: 100 })],
-          } as PrimeLearningObjectInstanceEnrollment,
+          enrollment: null,
         })
       );
       expect(result.current!.currentAggregatePercent).toBeNull();
     });
 
-    it('computes weighted aggregate for enrolled course with Content modules and grades', () => {
+    it('returns enrollment.score for an enrolled course', () => {
       const { result } = renderHook(() =>
         useTrainingCompletionStatusCard({
           ...baseParams,
-          trainingInstance: makeInstance([
-            makeContentResource('r1', { weight: 60 }),
-            makeContentResource('r2', { weight: 40 }),
-          ]),
           enrollment: {
-            loResourceGrades: [
-              makeGrade('inst_r1_g', { score: 90, maxScore: 100 }),
-              makeGrade('inst_r2_g', { score: 50, maxScore: 100 }),
-            ],
+            score: 74,
           } as PrimeLearningObjectInstanceEnrollment,
         })
       );
-      // (60*90)/100 + (40*50)/100 = 54 + 20 = 74
       expect(result.current!.currentAggregatePercent).toBe(74);
     });
 
-    it('returns 0 when scores yield zero contribution with positive weights', () => {
+    it('returns 0 when enrollment.score is 0', () => {
       const { result } = renderHook(() =>
         useTrainingCompletionStatusCard({
           ...baseParams,
-          trainingInstance: makeInstance([makeContentResource('r1', { weight: 100 })]),
           enrollment: {
-            loResourceGrades: [makeGrade('inst_r1_g', { score: 0, maxScore: 100 })],
+            score: 0,
           } as PrimeLearningObjectInstanceEnrollment,
         })
       );

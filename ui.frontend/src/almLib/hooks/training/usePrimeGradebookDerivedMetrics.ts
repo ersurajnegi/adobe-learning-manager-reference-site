@@ -40,7 +40,7 @@ export interface UsePrimeGradebookDerivedMetricsParams {
 export interface PrimeGradebookDerivedMetrics {
   enrollment: ReturnType<typeof getEnrollment>;
   getGradeFormLoResourceId: (loResourceId: string) => PrimeLearningObjectResourceGrade | undefined;
-  /** Weighted combined score percent (0–100 scale from contributions). */
+  /** Enrollment-level aggregate score percent (0–100) as returned by the API; 0 when no enrollment. */
   aggregatePercent: number;
   summaryState: GradebookSummaryState;
   /** Mandatory / completion-target progress for the banner. */
@@ -69,10 +69,7 @@ export const usePrimeGradebookDerivedMetrics = (
     [enrollment?.loResourceGrades]
   );
 
-  const aggregatePercent = useMemo(
-    () => (enrollment != null ? (enrollment.score ?? 0) : 0),
-    [enrollment]
-  );
+  const aggregatePercent = enrollment?.score ?? 0;
 
   const summaryState = useMemo(
     () =>

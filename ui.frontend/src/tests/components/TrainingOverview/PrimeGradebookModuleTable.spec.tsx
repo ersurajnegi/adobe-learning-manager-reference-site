@@ -239,12 +239,13 @@ describe('PrimeGradebookModuleTable', () => {
     it.each([
       ['HIGHEST', 'alm.overview.moduleScoring.highest'],
       ['LATEST',  'alm.overview.moduleScoring.latest'],
-    ])('shows correct label when moduleScoring is %s', (moduleScoring, expectedKey) => {
+    ])('shows correct label when multipleAttemptEnabled and moduleScoring is %s', (moduleScoring, expectedKey) => {
       renderWithSpectrum(
         <PrimeGradebookModuleTable
           {...defaultProps}
           loResources={[
             makeResource('r1', {
+              multipleAttemptEnabled: true,
               multipleAttempt: { moduleScoring } as any,
             }),
           ]}
@@ -252,6 +253,21 @@ describe('PrimeGradebookModuleTable', () => {
       );
       const el = document.querySelector('[data-automationid="gradebook-scoring-r1"]');
       expect(el?.textContent).toBe(expectedKey);
+    });
+
+    it('hides scoring label when multipleAttemptEnabled is false even if moduleScoring is set', () => {
+      renderWithSpectrum(
+        <PrimeGradebookModuleTable
+          {...defaultProps}
+          loResources={[
+            makeResource('r1', {
+              multipleAttemptEnabled: false,
+              multipleAttempt: { moduleScoring: 'LATEST' } as any,
+            }),
+          ]}
+        />
+      );
+      expect(document.querySelector('[data-automationid="gradebook-scoring-r1"]')).toBeNull();
     });
   });
 

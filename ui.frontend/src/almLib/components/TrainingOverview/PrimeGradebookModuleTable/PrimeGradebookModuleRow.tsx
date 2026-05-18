@@ -96,7 +96,9 @@ const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
 
   const title = meta?.name ?? '';
   const typeSubtitle = getModuleFormatLabel(loResource);
-  const moduleScoring = loResource.multipleAttempt?.moduleScoring;
+  const moduleScoring = loResource.multipleAttemptEnabled
+    ? loResource.multipleAttempt?.moduleScoring
+    : null;
 
   const isMandatory = loResource.mandatory;
   return (

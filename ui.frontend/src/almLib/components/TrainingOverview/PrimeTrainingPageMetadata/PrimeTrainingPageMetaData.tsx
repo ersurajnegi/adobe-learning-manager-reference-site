@@ -2283,8 +2283,8 @@ const PrimeTrainingPageMetaData: React.FC<{
   }, [mandatoryModulesCount, coreContentCompleted, isLP, alternateCompletedCount]);
 
   const minimumRequiredCode = training.gradebookPassingScore;
-  const currentAggregateScore = enrollment.score;
-  
+  const currentAggregateScore = enrollment?.score ?? null;
+
   const showCompletionStatus = () => {
     const totalCount = !isCourse ? training?.subLOs.length : coreContentModules?.length;
 

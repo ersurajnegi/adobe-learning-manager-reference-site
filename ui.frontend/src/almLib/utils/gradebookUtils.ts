@@ -253,16 +253,7 @@ export function getModuleScorePercent(
     return null;
   }
   const { score, maxScore } = grade;
-  if (typeof score !== 'number' || Number.isNaN(score)) {
-    return null;
-  }
-  if (typeof maxScore !== 'number' || Number.isNaN(maxScore) || maxScore <= 0) {
-    return null;
-  }
   const scorePercent = (score / maxScore) * 100;
-  if (!Number.isFinite(scorePercent)) {
-    return null;
-  }
   return Math.max(0, Math.min(100, scorePercent));
 }
 

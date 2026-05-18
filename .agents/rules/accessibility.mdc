@@ -1,0 +1,49 @@
+---
+alwaysApply: false
+globs: "**/*.tsx,**/*.jsx,**/*.ts,**/*.js,**/*.css,**/*.scss"
+---
+# Accessibility Rules — WCAG 2.1 Level AA
+
+All UI code must meet WCAG 2.1 Level AA. The following rules are enforced for all `.tsx`, `.jsx`, `.css`, and `.scss` changes.
+
+## Interactive Elements
+
+- Every interactive element must have an accessible name: `aria-label`, `aria-labelledby`, or visible text content
+- Use semantic HTML (`<button>`, `<a>`, `<input>`) over `<div>`/`<span>` with `onClick`
+- If using `role="button"` on a non-`<button>` element, add `tabIndex={0}` and handle both `onClick` and `onKeyDown` (Enter + Space)
+- Never add `onClick` to a `<div>` or `<span>` without a keyboard equivalent
+
+## Forms
+
+- Every `<input>`, `<select>`, and `<textarea>` must have a corresponding `<label>` with a matching `htmlFor` / `id`, or `aria-label`
+- Required fields must have `aria-required="true"` or `required` attribute
+- Validation errors must be programmatically associated with their input via `aria-describedby`
+
+## Modals and Dialogs
+
+- Modal containers must have `role="dialog"` and `aria-modal="true"`
+- Focus must be trapped inside an open modal (no tabbing out)
+- Pressing Escape must close the modal
+- On open, focus must move to the first focusable element inside the modal
+- On close, focus must return to the trigger element
+
+## Keyboard Navigation
+
+- All interactive elements must be reachable via Tab key
+- `tabIndex` must not be positive — use `tabIndex={0}` or `-1` only
+- Custom dropdowns and menus must support arrow key navigation
+- Pressing Escape must close open dropdowns, tooltips, and popovers
+
+## Color and Visual Design
+
+- Normal text (< 18pt / < 14pt bold): minimum 4.5:1 contrast ratio against background
+- Large text (≥ 18pt / ≥ 14pt bold): minimum 3:1 contrast ratio
+- Never use `outline: none` or `outline: 0` without providing an equivalent visible focus indicator
+- Do not convey information by color alone; pair with text or icon
+
+## Dynamic Content
+
+- Use `aria-live="polite"` for non-urgent async updates (search results, filter counts, notifications)
+- Use `aria-live="assertive"` only for critical time-sensitive alerts
+- Loading states must be communicated to screen readers (`aria-busy="true"` or live region)
+- Content that appears/disappears must update `aria-expanded`, `aria-hidden`, or `aria-selected` accordingly

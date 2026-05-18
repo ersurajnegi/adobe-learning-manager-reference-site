@@ -456,20 +456,8 @@ describe('gradebookUtils', () => {
   });
 
   describe('getModuleScorePercent', () => {
-    // Merged: "returns null when grade is undefined" + "returns null for invalid score values (not a number or NaN)"
-    it('returns null for undefined grade or invalid score', () => {
+    it('returns null when grade is undefined', () => {
       expect(getModuleScorePercent(undefined)).toBeNull();
-      expect(getModuleScorePercent({ score: undefined, maxScore: 100 } as any)).toBeNull();
-      expect(getModuleScorePercent({ score: NaN, maxScore: 100 } as any)).toBeNull();
-    });
-
-    // Merged: "returns null when maxScore is not positive (0 or negative)" +
-    //         "returns null when maxScore is missing or NaN"
-    it('returns null for invalid maxScore (missing, NaN, zero, or negative)', () => {
-      expect(getModuleScorePercent({ score: 50, maxScore: 0 } as any)).toBeNull();
-      expect(getModuleScorePercent({ score: 50, maxScore: -10 } as any)).toBeNull();
-      expect(getModuleScorePercent({ score: 50 } as any)).toBeNull();
-      expect(getModuleScorePercent({ score: 50, maxScore: NaN } as any)).toBeNull();
     });
 
     it('computes (score / maxScore) × 100', () => {

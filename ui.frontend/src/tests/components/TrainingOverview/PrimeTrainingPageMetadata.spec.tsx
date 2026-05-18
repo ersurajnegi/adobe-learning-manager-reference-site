@@ -544,7 +544,7 @@ describe('PrimeTrainingPageMetaData', () => {
       expect(row!.textContent).toContain('%');
     });
 
-    it('hides minimum aggregate score row when minimumAggregateScoreRounded is null', () => {
+    it('hides minimum aggregate score row when minimumRequiredScore is null', () => {
       const { container } = renderComponent({
         training: makeTraining({
           loType: 'course',
@@ -556,7 +556,9 @@ describe('PrimeTrainingPageMetaData', () => {
       expect(findBodyTextRow(container, 'alm.overview.gradebook.footer.aggregateScore')).toBeUndefined();
     });
 
-    it('hides current aggregate percent row when currentAggregatePercent is null', () => {
+    it('hides current aggregate score row when enrollment has no score', () => {
+      const hooks = require('@utils/hooks');
+      hooks.getEnrollment.mockReturnValue({ id: 'e1', loResourceGrades: [] });
       const overview = require('@utils/overview');
       overview.checkIsEnrolled.mockReturnValue(true);
       const { container } = renderComponent({
@@ -565,7 +567,6 @@ describe('PrimeTrainingPageMetaData', () => {
           hasOptionalLoResources: false,
           loResourceCompletionCount: 0,
         }),
-        enrollment: { id: 'e1', loResourceGrades: [] },
       });
       expect(findBodyTextRow(container, 'alm.overview.gradebook.completed.aggregateScore')).toBeUndefined();
     });

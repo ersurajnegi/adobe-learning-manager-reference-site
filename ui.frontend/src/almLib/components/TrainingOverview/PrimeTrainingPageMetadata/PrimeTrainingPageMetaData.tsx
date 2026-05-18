@@ -2282,16 +2282,16 @@ const PrimeTrainingPageMetaData: React.FC<{
       : false;
   }, [mandatoryModulesCount, coreContentCompleted, isLP, alternateCompletedCount]);
 
-  const minimumRequiredCode = training.gradebookPassingScore;
+  const minimumRequiredScore = training.gradebookPassingScore ?? null;
   const currentAggregateScore = enrollment?.score ?? null;
 
   const showCompletionStatus = () => {
     const totalCount = !isCourse ? training?.subLOs.length : coreContentModules?.length;
 
     const minimumAggregateScore =
-      (minimumRequiredCode !== null && (
+      (minimumRequiredScore !== null && (
         <div className={styles.bodyText}>
-          {minimumRequiredCode}%{' '}
+          {minimumRequiredScore}%{' '}
           {GetTranslation('alm.overview.gradebook.footer.aggregateScore', true)}
           <ALMTooltip
             message={GetTranslation('alm.overview.gradebook.aggregateScore.tooltip', true)}

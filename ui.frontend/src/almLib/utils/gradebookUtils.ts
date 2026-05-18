@@ -255,8 +255,7 @@ export function getModuleScorePercent(
     return null;
   }
   const { score, maxScore } = grade;
-  const scorePercent = (score / maxScore) * 100;
-  return Math.max(0, Math.min(100, scorePercent));
+  return Math.max(0, Math.min(100, (score / maxScore) * 100));
 }
 
 /** Contribution to weighted aggregate: (weight% × module score%) / 100. */
@@ -264,7 +263,7 @@ export function getWeightedContributionPercent(
   weightPercent: number | null,
   moduleScorePercent: number | null
 ): number | null {
-  if (weightPercent === null || weightPercent <= 0 || moduleScorePercent === null) {
+  if (weightPercent === null || moduleScorePercent === null) {
     return null;
   }
   return (weightPercent * moduleScorePercent) / 100;

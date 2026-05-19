@@ -1,6 +1,18 @@
+/**
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
 import { useEffect, useRef, useState } from 'react';
-import { EVCChannel, EVCRecording } from '../../../models/ChannelModels';
-import { useRecordingSocial } from '../../../hooks/channels/useRecordingSocial';
+import { EVCChannel, EVCRecording } from '@models/ChannelModels';
+import { useRecordingSocial } from '@hooks/channels/useRecordingSocial';
+import { GetTranslation } from '@utils/translationService';
 import styles from './RecordingModal.module.css';
 
 interface RecordingModalProps {
@@ -43,12 +55,13 @@ const RecordingModal = ({
   };
 
   const handleSubscribeToggle = async () => {
+    if (isSubscribing) return;
     setIsSubscribing(true);
     setSubscribeError(null);
     try {
       await onSubscribeToggle(channel.id, !channel.isSubscribed);
     } catch {
-      setSubscribeError('Failed to update subscription. Please try again.');
+      setSubscribeError(GetTranslation('evc.learner.subscription.error'));
     } finally {
       setIsSubscribing(false);
     }
@@ -63,7 +76,7 @@ const RecordingModal = ({
         {/* Hero banner */}
         <div
           className={styles.hero}
-          style={{ backgroundColor: channel.colorBase || '#1A1A1A' }}
+          style={{ backgroundColor: channel.colorBase || 'var(--prime-color-body)' }}
         >
           <img
             className={styles.heroThumb}
@@ -77,7 +90,7 @@ const RecordingModal = ({
             ref={closeRef}
             className={styles.closeBtn}
             onClick={onClose}
-            aria-label="Close"
+            aria-label={GetTranslation('evc.learner.btn.close')}
           >
             ✕
           </button>
@@ -126,7 +139,7 @@ const RecordingModal = ({
               onClick={handleWatchVideo}
               disabled={!recording.url}
             >
-              ▶ Watch Video
+              ▶ {GetTranslation('evc.learner.btn.watchVideo')}
             </button>
 
             <button
@@ -135,10 +148,10 @@ const RecordingModal = ({
               disabled={isSubscribing}
             >
               {isSubscribing
-                ? '...'
+                ? GetTranslation('evc.learner.btn.loading')
                 : channel.isSubscribed
-                ? 'Unsubscribe'
-                : 'Subscribe'}
+                ? GetTranslation('evc.learner.btn.unsubscribe')
+                : GetTranslation('evc.learner.btn.subscribe')}
             </button>
             {subscribeError && (
               <p className={styles.subscribeError}>{subscribeError}</p>
@@ -148,7 +161,7 @@ const RecordingModal = ({
               className={`${styles.likeBtn} ${stats?.isLiked ? styles.likeBtnActive : ''}`}
               onClick={toggleLike}
               disabled={isLiking || !stats}
-              title={stats ? (stats.isLiked ? 'Unlike' : 'Like') : 'Loading...'}
+              title={stats ? (stats.isLiked ? GetTranslation('evc.learner.btn.unlike') : GetTranslation('evc.learner.btn.like')) : GetTranslation('evc.learner.btn.loading')}
             >
               <span>{stats?.isLiked ? '❤️' : '🤍'}</span>
               {stats != null && stats.likeCount > 0 && (

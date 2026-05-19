@@ -1,8 +1,8 @@
 import { useCallback, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import styles from './ALMSidebar.module.css';
 import { getALMObject } from '../../utils/global';
-import { CATALOG_PAGE_PATH } from '../../utils/constants';
+import { CATALOG_PAGE_PATH, CHANNELS_PAGE_ROUTE } from '../../utils/constants';
 import { CHEVRON_RIGHT_ICON } from '../../utils/inline_svg';
 import { getIconByName } from '../../utils/template_icons_svg';
 import { GetTranslation } from '../../utils/translationService';
@@ -27,6 +27,7 @@ export interface ALMSidebarProps {
 
 const ALMSidebar = ({ menuItems, showIcons = true, className = '' }: ALMSidebarProps) => {
   const location = useLocation();
+  const navigate = useNavigate();
 
   // Hover state for submenu flyout
   const [hoveredSubmenu, setHoveredSubmenu] = useState<string | null>(null);
@@ -47,8 +48,15 @@ const ALMSidebar = ({ menuItems, showIcons = true, className = '' }: ALMSidebarP
       almObject.navigateToCatalogPage();
       return true;
     }
+
+    // Channels — SPA route handled internally by React Router
+    if (item.route === CHANNELS_PAGE_ROUTE) {
+      navigate(CHANNELS_PAGE_ROUTE);
+      return true;
+    }
+
     return false;
-  }, []);
+  }, [navigate]);
 
   const isItemActive = useCallback(
     (item: ALMSidebarMenuItem): boolean => {

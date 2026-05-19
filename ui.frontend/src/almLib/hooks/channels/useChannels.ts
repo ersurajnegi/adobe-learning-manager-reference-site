@@ -1,6 +1,18 @@
-import { useCallback, useEffect, useMemo } from 'react';
+/**
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { EVCChannel, EVCRecording } from '../../models/ChannelModels';
+import { GetTranslation, GetTranslationsReplaced } from '@utils/translationService';
+import { EVCChannel, EVCRecording } from '@models/ChannelModels';
 import {
   loadChannels,
   setChannelsTab,
@@ -10,7 +22,8 @@ import {
   updateChannelSubscription,
   setLikedChannel,
   setViewedPosts,
-} from '../../store/actions/channels';
+} from '@almStore/actions/channels';
+import { State } from '@almStore/state';
 import {
   fetchChannels as fetchChannelsApi,
   toggleSubscription as toggleSubscriptionApi,
@@ -56,14 +69,14 @@ function reshapeChannels(list: EVCChannel[]): EVCChannel[] {
 
 function fuzzyMatch(query: string, text: string): boolean {
   if (!query) return true;
-  const q = query.toLowerCase();
-  const t = (text || '').toLowerCase();
-  if (t.indexOf(q) !== -1) return true;
-  let qi = 0;
-  for (let ti = 0; ti < t.length && qi < q.length; ti++) {
-    if (t[ti] === q[qi]) qi++;
+  const normalizedQuery = query.toLowerCase();
+  const normalizedText = (text || '').toLowerCase();
+  if (normalizedText.indexOf(normalizedQuery) !== -1) return true;
+  let queryIdx = 0;
+  for (let textIdx = 0; textIdx < normalizedText.length && queryIdx < normalizedQuery.length; textIdx++) {
+    if (normalizedText[textIdx] === normalizedQuery[queryIdx]) queryIdx++;
   }
-  return qi === q.length;
+  return queryIdx === normalizedQuery.length;
 }
 
 export const useChannels = () => {
@@ -76,7 +89,9 @@ export const useChannels = () => {
     isLoading,
     error,
     viewedByPostId,
-  } = useSelector((state: any) => state.channels);
+  } = useSelector((state: State) => state.channels);
+
+  const initializedRef = useRef(false);
 
   useEffect(() => {
     refreshChannels();
@@ -105,16 +120,19 @@ export const useChannels = () => {
           likedRecs.length > 0
             ? {
                 id: 'liked',
-                name: 'Liked Videos',
-                description: 'Videos you have liked',
+                name: GetTranslation('evc.learner.liked.channel.name'),
+                description: GetTranslation('evc.learner.strip.liked'),
                 boardId: null,
                 isSubscribed: false,
                 enabled: true,
                 state: 'PSEUDO',
                 recordingCount: likedRecs.length,
                 paletteIndex: 0,
-                colorBase: '#D73B3E',
-                summaryLabel: `${likedRecs.length} liked video${likedRecs.length !== 1 ? 's' : ''}`,
+                colorBase: 'var(--prime-channels-liked-color)',
+                summaryLabel:
+                  likedRecs.length === 1
+                    ? GetTranslation('evc.learner.liked.channel.summary.singular')
+                    : GetTranslationsReplaced('evc.learner.liked.channel.summary.plural', { count: likedRecs.length }),
                 newCount: 0,
                 deletedCount: 0,
                 recordings: sortByDateDesc(likedRecs),
@@ -141,9 +159,12 @@ export const useChannels = () => {
       dispatch(loadChannels(reshaped));
       dispatch(setViewedPosts(viewed));
       buildLikedChannel(reshaped, likedPostIds);
-      // Auto-select Subscribed tab on page load if learner has subscriptions
-      const hasSubscribed = reshaped.some((ch: EVCChannel) => ch.isSubscribed);
-      dispatch(setChannelsTab(hasSubscribed ? 'subscribed' : 'all'));
+      // Auto-select tab only on first load; subsequent refreshes preserve user's choice
+      if (!initializedRef.current) {
+        initializedRef.current = true;
+        const hasSubscribed = reshaped.some((ch: EVCChannel) => ch.isSubscribed);
+        dispatch(setChannelsTab(hasSubscribed ? 'subscribed' : 'all'));
+      }
     } catch (e: any) {
       dispatch(setChannelsError(e.message || 'Failed to load channels'));
     }
@@ -186,6 +207,11 @@ export const useChannels = () => {
           ((ch.newRecordings || []).length > 0 || (ch.deletedRecordings || []).length > 0)
       );
     }
+    if (selectedTab === 'liked') {
+      // likedChannel is a pseudo-channel rendered separately from state;
+      // the regular channel grid is intentionally empty on this tab.
+      return [];
+    }
     return filtered.filter((ch: EVCChannel) => (ch.recordings || []).length > 0);
   }, [channels, selectedTab, searchQuery]);
 
@@ -226,7 +252,6 @@ export const useChannels = () => {
         await toggleSubscriptionApi(channelId, subscribe);
         dispatch(updateChannelSubscription(channelId, subscribe));
       } catch (e: any) {
-        console.error('Failed to toggle subscription:', e);
         throw e;
       }
     },

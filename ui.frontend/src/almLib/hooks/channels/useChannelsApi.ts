@@ -1,8 +1,28 @@
-import { RestAdapter } from '../../utils/restAdapter';
-import { getALMConfig } from '../../utils/global';
-import { EVCChannel, EVCRecording } from '../../models/ChannelModels';
+/**
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
+// Channels is an EVC feature exclusive to the Prime ('aem-sites') backend.
+// The /primeapi/v2/channels* endpoints do not exist in Commerce ('aem-commerce')
+// or ES ('aem-es') deployments, so this module intentionally calls RestAdapter
+// directly rather than routing through the three-adapter APIService pattern.
+//
+// All exported functions guard on usageType and return safe empty values for
+// non-Prime modes, preventing silent failures if the component tree ever mounts
+// in the wrong context.
+import { RestAdapter } from '@utils/restAdapter';
+import { getALMConfig } from '@utils/global';
+import { EVCChannel, EVCRecording } from '@models/ChannelModels';
 
 const getPrimeApiURL = () => getALMConfig().primeApiURL;
+const isPrimeDeployment = () => getALMConfig().usageType === 'aem-sites';
 
 export interface ChannelsApiResponse {
   channels: EVCChannel[];
@@ -13,6 +33,7 @@ export interface ChannelsApiResponse {
  * The backend aggregates EVC channels + activity + recordings and returns JSON:API.
  */
 export async function fetchChannels(): Promise<ChannelsApiResponse> {
+  if (!isPrimeDeployment()) return { channels: [] };
   const response = await RestAdapter.get({
     url: `${getPrimeApiURL()}channels`,
   });
@@ -28,67 +49,10 @@ export async function toggleSubscription(
   channelId: string,
   subscribe: boolean
 ): Promise<void> {
+  if (!isPrimeDeployment()) return;
   await RestAdapter.ajax({
     url: `${getPrimeApiURL()}channels/${channelId}/subscription`,
     method: subscribe ? 'POST' : 'DELETE',
-  });
-}
-
-/**
- * Fetch post stats for a recording (views, likes, comments count).
- */
-export async function fetchPostStats(channelId: string): Promise<any> {
-  const response = await RestAdapter.get({
-    url: `${getPrimeApiURL()}channels/${channelId}/postStats`,
-  });
-  return typeof response === 'string' ? JSON.parse(response) : response;
-}
-
-/**
- * Fetch comments for a recording.
- */
-export async function fetchComments(channelId: string): Promise<any[]> {
-  const response = await RestAdapter.get({
-    url: `${getPrimeApiURL()}channels/${channelId}/comments`,
-  });
-  const parsed = typeof response === 'string' ? JSON.parse(response) : response;
-  return parsed.data || [];
-}
-
-/**
- * Post a new comment on a recording.
- */
-export async function postComment(
-  channelId: string,
-  text: string
-): Promise<void> {
-  await RestAdapter.post({
-    url: `${getPrimeApiURL()}channels/${channelId}/comments`,
-    method: 'POST',
-    body: JSON.stringify({ text }),
-    headers: { 'Content-Type': 'application/json' },
-  });
-}
-
-/**
- * Like or unlike a recording.
- */
-export async function toggleLike(
-  channelId: string,
-  isCurrentlyLiked: boolean
-): Promise<void> {
-  await RestAdapter.ajax({
-    url: `${getPrimeApiURL()}channels/${channelId}/upvote`,
-    method: isCurrentlyLiked ? 'DELETE' : 'POST',
-  });
-}
-
-/**
- * Track a view on a recording.
- */
-export async function trackView(channelId: string): Promise<void> {
-  await RestAdapter.get({
-    url: `${getPrimeApiURL()}channels/${channelId}/view`,
   });
 }
 
@@ -98,6 +62,7 @@ export async function trackView(channelId: string): Promise<void> {
  * Used to build the "Liked Videos" pseudo-strip.
  */
 export async function fetchLikedPostIds(): Promise<Set<string>> {
+  if (!isPrimeDeployment()) return new Set<string>();
   try {
     const response = await RestAdapter.get({
       url: `${getPrimeApiURL()}channels/liked`,
@@ -115,6 +80,7 @@ export async function fetchLikedPostIds(): Promise<Set<string>> {
  * Used to render "Watched N days ago" badges on recording cards.
  */
 export async function fetchViewedPosts(): Promise<Record<string, number>> {
+  if (!isPrimeDeployment()) return {};
   try {
     const response = await RestAdapter.get({
       url: `${getPrimeApiURL()}channels/viewed`,

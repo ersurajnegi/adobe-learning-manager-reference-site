@@ -1,10 +1,22 @@
+/**
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
 import { useState, useRef } from 'react';
-import { EVCChannel, EVCRecording } from '../../../models/ChannelModels';
-import { useRecordingSocial } from '../../../hooks/channels/useRecordingSocial';
-import { useRecordingComments } from '../../../hooks/channels/useRecordingComments';
-import { getALMConfig } from '../../../utils/global';
-import { RestAdapter } from '../../../utils/restAdapter';
-import { formatTimeAgo } from '../../../utils/timeAgo';
+import { EVCChannel, EVCRecording } from '@models/ChannelModels';
+import { useRecordingSocial } from '@hooks/channels/useRecordingSocial';
+import { useRecordingComments } from '@hooks/channels/useRecordingComments';
+import { getALMConfig } from '@utils/global';
+import { RestAdapter } from '@utils/restAdapter';
+import { formatTimeAgo } from '@utils/timeAgo';
+import { GetTranslation, GetTranslationsReplaced } from '@utils/translationService';
 import styles from './RecordingDetailView.module.css';
 
 interface RecordingDetailViewProps {
@@ -66,7 +78,7 @@ const RecordingDetailView = ({
       method: 'POST',
     })
       .then(() => {
-        setTimeout(refetchStats, 800);
+        refetchStats();
         onViewTracked?.();
       })
       .catch(() => {});
@@ -86,14 +98,18 @@ const RecordingDetailView = ({
     if (e.key === 'Enter') submitComment();
   };
 
-  const accentColor = channel.colorBase || '#1473e6';
+  const accentColor = channel.colorBase || 'var(--prime-color-primary)';
 
-  // Newest-first, paginated
   const reversedComments = [...comments].reverse();
   const visibleComments = showAllComments
     ? reversedComments
     : reversedComments.slice(0, COMMENTS_PAGE_SIZE);
   const hasMore = !showAllComments && comments.length > COMMENTS_PAGE_SIZE;
+
+  const commentCountLabel =
+    comments.length === 1
+      ? GetTranslation('evc.learner.comments.count.singular')
+      : GetTranslationsReplaced('evc.learner.comments.count.plural', { count: comments.length });
 
   return (
     <div className={styles.detailPage}>
@@ -103,13 +119,13 @@ const RecordingDetailView = ({
           <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
             <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z" />
           </svg>
-          Channels
+          {GetTranslation('evc.learner.btn.back')}
         </button>
         <span className={styles.breadcrumbSep}>›</span>
         <span className={styles.breadcrumbChannel}>{channel.name}</span>
       </div>
 
-      {/* Hero banner — reduced height via CSS */}
+      {/* Hero banner */}
       <div className={styles.hero} style={{ backgroundColor: recording.color || accentColor }}>
         <img
           className={styles.heroBg}
@@ -121,7 +137,9 @@ const RecordingDetailView = ({
         />
         <div className={styles.heroGradient} />
         {viewedAtMs && (
-          <div className={styles.watchedBadge}>Watched {formatTimeAgo(viewedAtMs)}</div>
+          <div className={styles.watchedBadge}>
+            {GetTranslationsReplaced('evc.learner.recording.watchedAgo', { time: formatTimeAgo(viewedAtMs) })}
+          </div>
         )}
         <div className={styles.heroContent}>
           {recording.tag && <div className={styles.heroTag}>{recording.tag}</div>}
@@ -134,7 +152,7 @@ const RecordingDetailView = ({
           <div className={styles.heroButtons}>
             {recording.isDeleted ? (
               <button className={`${styles.watchBtn} ${styles.watchBtnDisabled}`} disabled>
-                Unavailable
+                {GetTranslation('evc.learner.btn.unavailable')}
               </button>
             ) : (
               <a
@@ -147,11 +165,10 @@ const RecordingDetailView = ({
                 <svg width="11" height="13" viewBox="0 0 11 13" fill="currentColor">
                   <polygon points="1,1 10,6.5 1,12" />
                 </svg>
-                Watch Video
+                {GetTranslation('evc.learner.btn.watchVideo')}
               </a>
             )}
 
-            {/* Thumbs-up like button */}
             <button
               className={`${styles.likeBtn} ${stats?.isLiked ? styles.likeBtnActive : ''}`}
               onClick={async () => {
@@ -159,7 +176,7 @@ const RecordingDetailView = ({
                 onLikeToggled?.();
               }}
               disabled={isLiking || !canLike}
-              title={canLike ? (stats!.isLiked ? 'Unlike' : 'Like') : ''}
+              title={canLike ? (stats!.isLiked ? GetTranslation('evc.learner.btn.unlike') : GetTranslation('evc.learner.btn.like')) : ''}
             >
               <ThumbsUpIcon filled={!!stats?.isLiked} />
               {stats != null && stats.likeCount > 0 && <span>{stats.likeCount}</span>}
@@ -168,7 +185,7 @@ const RecordingDetailView = ({
         </div>
       </div>
 
-      {/* Info section — avatar removed, border removed */}
+      {/* Info section */}
       <div className={styles.infoSection}>
         <div className={styles.infoRow}>
           <div className={styles.instructor}>
@@ -183,43 +200,39 @@ const RecordingDetailView = ({
             <div className={styles.stats}>
               <div className={styles.stat}>
                 <span className={styles.statValue}>{formatCount(stats.viewCount)}</span>
-                <span className={styles.statLabel}>Views</span>
+                <span className={styles.statLabel}>{GetTranslation('evc.learner.stats.views')}</span>
               </div>
               <div className={styles.statDivider} />
               <div className={styles.stat}>
                 <span className={styles.statValue}>{formatCount(stats.likeCount)}</span>
-                <span className={styles.statLabel}>Liked</span>
+                <span className={styles.statLabel}>{GetTranslation('evc.learner.stats.liked')}</span>
               </div>
             </div>
           )}
         </div>
       </div>
 
-      {/* Discussion thread — full-width gradient */}
+      {/* Discussion thread */}
       <div className={styles.thread}>
         <div className={styles.threadBanner}>
           <div className={styles.threadBannerInner}>
             <div>
-              <span className={styles.threadTitle}>💬 Discussion</span>
+              <span className={styles.threadTitle}>{GetTranslation('evc.learner.comments.title')}</span>
               <p className={styles.threadSubtitle}>
-                Share your key takeaways, ask questions, or help a colleague — your insight could
-                spark the next great idea.
+                {GetTranslation('evc.learner.comments.subtitle')}
               </p>
             </div>
-            <span className={styles.threadCount}>
-              {comments.length} {comments.length === 1 ? 'comment' : 'comments'}
-            </span>
+            <span className={styles.threadCount}>{commentCountLabel}</span>
           </div>
         </div>
 
         <div className={styles.threadInner}>
-          {/* Comment input at top */}
           {resolvedPostId && (
             <div className={styles.commentInputRow}>
               <input
                 className={styles.commentInput}
                 type="text"
-                placeholder="Add a comment…"
+                placeholder={GetTranslation('evc.learner.comments.placeholder')}
                 value={commentText}
                 onChange={e => setCommentText(e.target.value)}
                 onKeyDown={handleKeyDown}
@@ -229,7 +242,7 @@ const RecordingDetailView = ({
                 className={styles.commentSendBtn}
                 onClick={submitComment}
                 disabled={isPosting || !commentText.trim()}
-                title="Post comment"
+                title={GetTranslation('evc.learner.btn.post')}
               >
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="#fff">
                   <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
@@ -239,7 +252,7 @@ const RecordingDetailView = ({
           )}
 
           {commentsLoading ? (
-            <div className={styles.threadLoading}>Loading comments…</div>
+            <div className={styles.threadLoading}>{GetTranslation('evc.learner.comments.loading')}</div>
           ) : visibleComments.length > 0 ? (
             <div className={styles.commentList}>
               {visibleComments.map(c => (
@@ -258,24 +271,24 @@ const RecordingDetailView = ({
               ))}
               {hasMore && (
                 <button className={styles.loadMoreBtn} onClick={() => setShowAllComments(true)}>
-                  Load more comments
+                  {GetTranslation('evc.learner.comments.loadMore')}
                 </button>
               )}
             </div>
           ) : !resolvedPostId ? (
             <div className={styles.threadEmptyState}>
               <div className={styles.threadEmptyIcon}>🎬</div>
-              <div className={styles.threadEmptyTitle}>Discussion coming soon</div>
+              <div className={styles.threadEmptyTitle}>{GetTranslation('evc.learner.comments.unavailable.title')}</div>
               <div className={styles.threadEmptyMsg}>
-                Discussion is not available for this video yet.
+                {GetTranslation('evc.learner.comments.unavailable.msg')}
               </div>
             </div>
           ) : (
             <div className={styles.threadEmptyState}>
               <div className={styles.threadEmptyIcon}>💭</div>
-              <div className={styles.threadEmptyTitle}>Start the conversation</div>
+              <div className={styles.threadEmptyTitle}>{GetTranslation('evc.learner.comments.empty.title')}</div>
               <div className={styles.threadEmptyMsg}>
-                No comments yet. Be the first to share your thoughts.
+                {GetTranslation('evc.learner.comments.empty.msg')}
               </div>
             </div>
           )}
@@ -296,8 +309,11 @@ function formatDate(dateStr: string): string {
   try {
     const d = new Date(dateStr);
     if (isNaN(d.getTime())) return dateStr;
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    return `${months[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+    return new Intl.DateTimeFormat(undefined, {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    }).format(d);
   } catch {
     return dateStr;
   }

@@ -435,6 +435,7 @@ export const BADGE_DOWNLOAD_PDF_ENDPOINT =
 export const BADGE_DOWNLOAD_IMG_ENDPOINT =
   '/downloadapi/bl/v1/account/{accountId}/user/{userId}/downloadbadges';
 export const CATALOG_PAGE_PATH = '/catalog';
+export const CHANNELS_PAGE_ROUTE = '/channels';
 export const MENU_INSIDE_HEADER = 'insideHeader';
 export const MENU_BELOW_HEADER = 'belowHeader';
 export const PAGE = 'page';

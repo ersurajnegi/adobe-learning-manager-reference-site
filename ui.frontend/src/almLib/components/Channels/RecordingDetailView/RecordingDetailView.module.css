@@ -1,8 +1,19 @@
+/**
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
 .detailPage {
   display: flex;
   flex-direction: column;
   min-height: 100%;
-  background: #f5f5f5;
+  background: var(--prime-color-dialog-backgorund);
 }
 
 /* ── Breadcrumb header ── */
@@ -11,8 +22,8 @@
   align-items: center;
   gap: 6px;
   padding: 14px 24px 10px;
-  background: #fff;
-  border-bottom: 1px solid #e8e8e8;
+  background: var(--prime-color-white);
+  border-bottom: 1px solid var(--light-grey-4);
   font-size: 13px;
 }
 
@@ -22,7 +33,7 @@
   gap: 6px;
   background: none;
   border: none;
-  color: #1473e6;
+  color: var(--prime-color-primary);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -34,12 +45,12 @@
 }
 
 .breadcrumbSep {
-  color: #999;
+  color: var(--dark-grey-7);
   font-size: 15px;
 }
 
 .breadcrumbChannel {
-  color: #444;
+  color: var(--dark-grey-8);
   font-weight: 500;
 }
 
@@ -49,7 +60,7 @@
   width: 100%;
   height: 190px;
   overflow: hidden;
-  background: #1a1a1a;
+  background: var(--prime-color-body);
 }
 
 .heroBg {
@@ -78,7 +89,7 @@
   right: 24px;
   z-index: 2;
   background: rgba(0, 0, 0, 0.72);
-  color: #fff;
+  color: var(--prime-color-white);
   font-size: 12px;
   font-weight: 600;
   padding: 5px 12px;
@@ -93,14 +104,14 @@
   left: 0;
   right: 0;
   padding: 24px 28px;
-  color: #fff;
+  color: var(--prime-color-white);
 }
 
 .heroTag {
   display: inline-block;
   background: rgba(255, 255, 255, 0.22);
   border: 1px solid rgba(255, 255, 255, 0.4);
-  color: #fff;
+  color: var(--prime-color-white);
   font-size: 11px;
   font-weight: 600;
   padding: 2px 10px;
@@ -136,8 +147,8 @@
   align-items: center;
   gap: 7px;
   padding: 9px 22px;
-  background: #fff;
-  color: #1a1a1a;
+  background: var(--prime-color-white);
+  color: var(--prime-color-body);
   border: none;
   border-radius: 4px;
   font-size: 14px;
@@ -164,24 +175,23 @@
   background: transparent;
   border: 2px solid rgba(255, 255, 255, 0.5);
   border-radius: 4px;
-  color: #fff;
+  color: var(--prime-color-white);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   transition:
     background 0.15s,
     border-color 0.15s;
-  min-width: 118px;
 }
 
 .likeBtn:hover:not(:disabled) {
   background: rgba(255, 255, 255, 0.15);
-  border-color: #fff;
+  border-color: var(--prime-color-white);
 }
 
 .likeBtnActive {
   background: rgba(227, 72, 80, 0.25);
-  border-color: #e34850;
+  border-color: var(--prime-error-color);
 }
 
 .likeBtn:disabled {
@@ -222,7 +232,7 @@
 .instructorName {
   font-size: 15px;
   font-weight: 600;
-  color: #1a1a1a;
+  color: var(--prime-color-body);
 }
 
 /* ── Stats ── */
@@ -242,13 +252,13 @@
 .statValue {
   font-size: 22px;
   font-weight: 700;
-  color: #1a1a1a;
+  color: var(--prime-color-body);
   line-height: 1;
 }
 
 .statLabel {
   font-size: 11px;
-  color: #888;
+  color: var(--prime-color-darkgray);
   text-transform: uppercase;
   letter-spacing: 0.5px;
   margin-top: 3px;
@@ -257,14 +267,14 @@
 .statDivider {
   width: 1px;
   height: 36px;
-  background: #e0e0e0;
+  background: var(--light-grey-4);
 }
 
 /* ── Discussion thread — full-width gradient ── */
 .thread {
-  background: linear-gradient(160deg, #eef3ff 0%, #f8f0ff 45%, #fff7ed 100%);
+  background: var(--prime-channels-thread-bg);
   margin-top: 0;
-  border-top: 1px solid #e4e8f5;
+  border-top: 1px solid var(--light-grey-4);
   padding: 0;
   padding-bottom: 48px;
 }
@@ -289,14 +299,14 @@
 .threadTitle {
   font-size: 18px;
   font-weight: 700;
-  color: #1a1a1a;
+  color: var(--prime-color-body);
   display: block;
   margin-bottom: 5px;
 }
 
 .threadSubtitle {
   font-size: 13px;
-  color: #555;
+  color: var(--dark-grey-5);
   margin: 0;
   line-height: 1.5;
   max-width: 540px;
@@ -304,7 +314,7 @@
 
 .threadCount {
   font-size: 13px;
-  color: #777;
+  color: var(--dark-grey-5);
   white-space: nowrap;
   padding-top: 4px;
   font-weight: 500;
@@ -331,13 +341,13 @@
 .threadEmptyTitle {
   font-size: 16px;
   font-weight: 700;
-  color: #1a1a1a;
+  color: var(--prime-color-body);
   margin-bottom: 8px;
 }
 
 .threadEmptyMsg {
   font-size: 14px;
-  color: #666;
+  color: var(--dark-grey-5);
   line-height: 1.6;
   max-width: 440px;
   margin: 0 auto;
@@ -345,7 +355,7 @@
 
 .threadLoading {
   font-size: 14px;
-  color: #888;
+  color: var(--prime-color-darkgray);
   padding: 12px 0;
 }
 
@@ -366,8 +376,8 @@
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: #6e6e6e;
-  color: #fff;
+  background: var(--dark-grey-5);
+  color: var(--prime-color-white);
   font-size: 12px;
   font-weight: 700;
   display: flex;
@@ -391,17 +401,17 @@
 .commentAuthor {
   font-size: 13px;
   font-weight: 600;
-  color: #333;
+  color: var(--dark-grey-8);
 }
 
 .commentDate {
   font-size: 11px;
-  color: #aaa;
+  color: var(--prime-color-darkgray);
 }
 
 .commentText {
   font-size: 14px;
-  color: #333;
+  color: var(--dark-grey-8);
   line-height: 1.5;
   word-break: break-word;
 }
@@ -419,7 +429,7 @@
 .commentInput {
   flex: 1;
   padding: 10px 14px;
-  border: 1.5px solid #d5d5d5;
+  border: 1.5px solid var(--prime-color-lightgray);
   border-radius: 20px;
   font-size: 14px;
   outline: none;
@@ -427,14 +437,14 @@
 }
 
 .commentInput:focus {
-  border-color: #1473e6;
+  border-color: var(--prime-color-primary);
 }
 
 .commentSendBtn {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: #1473e6;
+  background: var(--prime-color-primary);
   border: none;
   cursor: pointer;
   display: flex;
@@ -445,17 +455,18 @@
 }
 
 .commentSendBtn:hover:not(:disabled) {
-  background: #0d66d0;
+  background: var(--prime-color-link);
 }
 
 .commentSendBtn:disabled {
-  background: #b0c8f0;
+  background: var(--prime-color-primary);
+  opacity: 0.4;
   cursor: not-allowed;
 }
 
 .commentError {
   font-size: 13px;
-  color: #e34850;
+  color: var(--prime-error-color);
   margin-top: 8px;
 }
 
@@ -468,7 +479,7 @@
   border-radius: 16px;
   padding: 6px 18px;
   font-size: 13px;
-  color: #5a4fcf;
+  color: var(--prime-channels-accent);
   cursor: pointer;
   transition: background 0.15s;
 }

@@ -73,6 +73,12 @@ governing permissions and limitations under the License.
   --prime-layout-container-width: 1232px;
 
   --prime-card-v2-width: 288px;
+
+  /* Channels (EVC) feature tokens */
+  --prime-channels-accent: #5a4fcf;
+  --prime-channels-like-active-bg: #fff0f0;
+  --prime-channels-thread-bg: linear-gradient(160deg, #eef3ff 0%, #f8f0ff 45%, #fff7ed 100%);
+  --prime-channels-liked-color: #d73b3e;
 }
 body {
   margin: 0;

@@ -1,3 +1,14 @@
+/**
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
 .overlay {
   position: fixed;
   inset: 0;
@@ -10,7 +21,7 @@
 }
 
 .modal {
-  background: #fff;
+  background: var(--prime-color-white);
   border-radius: 8px;
   width: 100%;
   max-width: 560px;
@@ -40,7 +51,7 @@
   top: 12px;
   right: 12px;
   background: rgba(0, 0, 0, 0.5);
-  color: #fff;
+  color: var(--prime-color-white);
   border: none;
   border-radius: 50%;
   width: 32px;
@@ -68,7 +79,7 @@
   border-radius: 12px;
   font-size: 11px;
   font-weight: 600;
-  color: #fff;
+  color: var(--prime-color-white);
   text-transform: uppercase;
   letter-spacing: 0.5px;
   margin-bottom: 10px;
@@ -78,7 +89,7 @@
 .title {
   font-size: 20px;
   font-weight: 700;
-  color: #1a1a1a;
+  color: var(--prime-color-body);
   margin: 0 0 14px;
   line-height: 1.3;
 }
@@ -98,7 +109,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
+  color: var(--prime-color-white);
   font-size: 13px;
   font-weight: 700;
   flex-shrink: 0;
@@ -113,19 +124,19 @@
 .speaker {
   font-size: 14px;
   font-weight: 600;
-  color: #333;
+  color: var(--dark-grey-8);
 }
 
 .metaDetail {
   font-size: 12px;
-  color: #888;
+  color: var(--prime-color-darkgray);
 }
 
 .tag {
   display: inline-block;
   font-size: 11px;
-  color: #555;
-  background: #f0f0f0;
+  color: var(--dark-grey-5);
+  background: var(--prime-color-dialog-backgorund);
   border-radius: 4px;
   padding: 3px 8px;
   margin-bottom: 20px;
@@ -140,8 +151,8 @@
 
 .watchBtn {
   padding: 10px 24px;
-  background: #1473e6;
-  color: #fff;
+  background: var(--prime-color-primary);
+  color: var(--prime-color-white);
   border: none;
   border-radius: 4px;
   font-size: 14px;
@@ -151,7 +162,7 @@
 }
 
 .watchBtn:hover:not(:disabled) {
-  background: #0d66d0;
+  background: var(--prime-color-link);
 }
 
 .watchBtn:disabled {
@@ -162,8 +173,8 @@
 .subscribeBtn {
   padding: 10px 20px;
   background: transparent;
-  color: #1473e6;
-  border: 2px solid #1473e6;
+  color: var(--prime-color-primary);
+  border: 2px solid var(--prime-color-primary);
   border-radius: 4px;
   font-size: 14px;
   font-weight: 600;
@@ -172,16 +183,16 @@
 }
 
 .subscribeBtn:hover:not(:disabled) {
-  background: #e8f0fd;
+  background: var(--prime-color-light-blue);
 }
 
 .subscribeBtnActive {
-  background: #1473e6;
-  color: #fff;
+  background: var(--prime-color-primary);
+  color: var(--prime-color-white);
 }
 
 .subscribeBtnActive:hover:not(:disabled) {
-  background: #0d66d0;
+  background: var(--prime-color-link);
 }
 
 .subscribeBtn:disabled {
@@ -192,33 +203,33 @@
 .subscribeError {
   margin: 4px 0 0;
   font-size: 12px;
-  color: #c00;
+  color: var(--prime-error-color);
 }
 
 .likeBtn {
   display: flex;
   align-items: center;
   padding: 10px 16px;
-  background: #f5f5f5;
-  border: 1.5px solid #ccc;
+  background: var(--prime-color-dialog-backgorund);
+  border: 1.5px solid var(--dark-grey-6);
   border-radius: 4px;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
   transition: background 0.15s, border-color 0.15s, color 0.15s;
-  color: #555;
+  color: var(--dark-grey-5);
 }
 
 .likeBtn:hover:not(:disabled) {
-  background: #fff0f0;
-  border-color: #e34850;
-  color: #e34850;
+  background: var(--prime-channels-like-active-bg);
+  border-color: var(--prime-error-color);
+  color: var(--prime-error-color);
 }
 
 .likeBtnActive {
-  background: #fff0f0;
-  border-color: #e34850;
-  color: #e34850;
+  background: var(--prime-channels-like-active-bg);
+  border-color: var(--prime-error-color);
+  color: var(--prime-error-color);
 }
 
 .likeBtn:disabled {

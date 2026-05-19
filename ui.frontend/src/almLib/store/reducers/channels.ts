@@ -1,15 +1,18 @@
-import { AnyAction } from 'redux';
-import { EVCChannel } from '../../models/ChannelModels';
+/**
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
 
-export interface ChannelsState {
-  channels: EVCChannel[];
-  likedChannel: EVCChannel | null;
-  selectedTab: 'all' | 'subscribed' | 'new' | 'liked';
-  searchQuery: string;
-  isLoading: boolean;
-  error: string | null;
-  viewedByPostId: Record<string, number>;
-}
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
+import { AnyAction } from 'redux';
+import { EVCChannel } from '@models/ChannelModels';
+
+const MAX_VIEWED_CACHE = 500;
 import {
   LOAD_CHANNELS,
   SET_CHANNELS_TAB,
@@ -20,6 +23,16 @@ import {
   SET_LIKED_CHANNEL,
   SET_VIEWED_POSTS,
 } from '../actions/channels/actionTypes';
+
+export interface ChannelsState {
+  channels: EVCChannel[];
+  likedChannel: EVCChannel | null;
+  selectedTab: 'all' | 'subscribed' | 'new' | 'liked';
+  searchQuery: string;
+  isLoading: boolean;
+  error: string | null;
+  viewedByPostId: Record<string, number>;
+}
 
 const initialState: ChannelsState = {
   channels: [],
@@ -57,8 +70,14 @@ const channels = (state: ChannelsState = initialState, action: AnyAction): Chann
       };
     case SET_LIKED_CHANNEL:
       return { ...state, likedChannel: action.likedChannel };
-    case SET_VIEWED_POSTS:
-      return { ...state, viewedByPostId: action.viewedByPostId };
+    case SET_VIEWED_POSTS: {
+      const entries = Object.entries(action.viewedByPostId as Record<string, number>);
+      const viewedByPostId =
+        entries.length <= MAX_VIEWED_CACHE
+          ? action.viewedByPostId
+          : Object.fromEntries(entries.sort((a, b) => b[1] - a[1]).slice(0, MAX_VIEWED_CACHE));
+      return { ...state, viewedByPostId };
+    }
     default:
       return state;
   }

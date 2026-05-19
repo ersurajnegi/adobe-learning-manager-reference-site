@@ -86,7 +86,7 @@ export const buildTranscriptProxyUrl = (
   apiBase: string
 ): string => {
   const base = apiBase.endsWith('/') ? apiBase : `${apiBase}/`;
-  return `${base}ctr/app/gettranscript?transcriptUrl=${transcriptUrl}&vcProvider=${vcConnectorId}`;
+  return `${base}ctr/app/gettranscript?transcriptUrl=${encodeURIComponent(transcriptUrl)}&vcProvider=${vcConnectorId}`;
 };
 
 /**

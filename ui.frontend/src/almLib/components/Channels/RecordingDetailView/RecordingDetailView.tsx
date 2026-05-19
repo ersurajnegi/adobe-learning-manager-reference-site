@@ -19,6 +19,11 @@ import { formatTimeAgo } from '@utils/timeAgo';
 import { GetTranslation, GetTranslationsReplaced } from '@utils/translationService';
 import styles from './RecordingDetailView.module.css';
 
+function safeHttpUrl(url: string | null | undefined): string | undefined {
+  if (!url) return undefined;
+  return /^https?:\/\//i.test(url) ? url : undefined;
+}
+
 interface RecordingDetailViewProps {
   recording: EVCRecording;
   channel: EVCChannel;
@@ -157,7 +162,7 @@ const RecordingDetailView = ({
             ) : (
               <a
                 className={styles.watchBtn}
-                href={recording.url}
+                href={safeHttpUrl(recording.url)}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={handleWatchVideo}

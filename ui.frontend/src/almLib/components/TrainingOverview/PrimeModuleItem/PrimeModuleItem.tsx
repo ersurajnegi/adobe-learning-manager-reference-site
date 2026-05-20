@@ -448,7 +448,7 @@ const PrimeModuleItem: React.FC<{
     });
   };
 
-  const enrollOnModuleClick = (isAutoPlay = false) => {
+  const enrollOnModuleClick = (isAutoPlay = false, skipPlayerLaunch = false) => {
     const isMultienrolled = getEnrolledInstancesCount(training) > 1;
     setEnrollViaModuleClick({
       id: training.id,
@@ -456,6 +456,7 @@ const PrimeModuleItem: React.FC<{
       instanceId: trainingInstance.id,
       isMultienrolled: isMultienrolled,
       isAutoPlay: isAutoPlay,
+      skipPlayerLaunch: skipPlayerLaunch,
     });
     updatePlayerState();
   };
@@ -931,12 +932,14 @@ const PrimeModuleItem: React.FC<{
       }
 
       // if training is not enrolled and module is locked, it means subLOs order is enforced
-      if (!isModuleLocked) {
+      // for deep links (isAutoPlay), bypass the lock check so enrollment still happens;
+      // when locked, skipPlayerLaunch=true is passed so the player won't open after enrollment
+      if (!isModuleLocked || isAutoPlay) {
         if (trainingInstance.state === RETIRED) {
           return;
         }
         if (!training.hasPreview) {
-          enrollOnModuleClick(isAutoPlay);
+          enrollOnModuleClick(isAutoPlay, isModuleLocked && isAutoPlay);
           return;
         }
       }
@@ -975,6 +978,17 @@ const PrimeModuleItem: React.FC<{
     autoPlayTriggered.current = true;
     resourceClickHandler(new Event('autoplay'), true);
   }, [loResource.id]);
+
+  // After deep link enrollment for a locked module, show the same dialog as enrolled+locked click
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    if (isEnrolled && isModuleLocked && autoPlayTriggered.current) {
+      setShowDialog(true);
+      timer = setTimeout(() => setShowDialog(false), 3000);
+    }
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isEnrolled]); // intentionally fires only on enrollment change, not on every isModuleLocked change
 
   // Fallback cleanup on unmount: covers error cases (prereq/locked/ordered) where
   // notifyParentToCleanModuleParams was never called, so back navigation doesn't re-trigger autoplay.

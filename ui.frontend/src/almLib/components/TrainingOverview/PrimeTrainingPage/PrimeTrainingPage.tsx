@@ -134,7 +134,7 @@ const PrimeTrainingPage = (props: any) => {
       TRAINING_INSTANCE_ID_STR,
     ]);
     if (!trainingId) {
-      trainingId = customEncode(pathParams[TRAINING_ID_STR]);
+      trainingId = customEncode(pathParams[TRAINING_ID_STR]?.split('?')[0]);
     }
     if (!trainingInstanceId) {
       trainingInstanceId = customEncode(pathParams[TRAINING_INSTANCE_ID_STR]?.split('?')[0]);

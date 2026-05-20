@@ -193,6 +193,18 @@
   font-weight: 400;
 }
 
+.titleLink {
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-size: var(--prime-font-size-14);
+  font-weight: 400;
+  color: var(--prime-color-blue, #1473e6);
+  cursor: pointer;
+  text-align: left;
+  text-decoration: none;
+}
+
 .colMeta {
   flex: 1;
   height: 100%;

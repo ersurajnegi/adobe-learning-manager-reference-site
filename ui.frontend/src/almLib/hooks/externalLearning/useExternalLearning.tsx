@@ -1,26 +1,19 @@
 import { useCallback, useEffect, useState } from 'react';
-import { getALMConfig } from '../../utils/global';
-import { QueryParams, RestAdapter } from '../../utils/restAdapter';
+import { PrimeExternalLearningSubmission } from '../../models/PrimeModels';
+import { fetchExternalLearnings, fetchExternalLearningsByUrl } from '../../utils/externalLearning';
 
 export const useExternalLearning = () => {
-  const [submissions, setSubmissions] = useState<any[]>([]);
+  const [submissions, setSubmissions] = useState<PrimeExternalLearningSubmission[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [errorCode, setErrorCode] = useState('');
   const [nextLink, setNextLink] = useState('');
 
   useEffect(() => {
-    const fetchExternalLearnings = async () => {
+    const load = async () => {
       try {
-        const params: QueryParams = {};
-        params['page[offset]'] = '0';
-        params['page[limit]'] = '10';
-        const response = await RestAdapter.get({
-          url: `${getALMConfig().primeApiURL}externalLearnings`,
-          params,
-        });
-        const parsed = JSON.parse(response as string);
-        setSubmissions(parsed?.data || []);
+        const parsed = await fetchExternalLearnings({ 'page[offset]': '0', 'page[limit]': '10' });
+        setSubmissions(parsed?.externalLearningList || []);
         setNextLink(parsed?.links?.next || '');
         setErrorCode('');
       } catch (error: any) {
@@ -29,17 +22,15 @@ export const useExternalLearning = () => {
         setIsLoading(false);
       }
     };
-
-    fetchExternalLearnings();
+    load();
   }, []);
 
   const loadMore = useCallback(async () => {
     if (!nextLink) return;
     setIsLoadingMore(true);
     try {
-      const response = await RestAdapter.get({ url: nextLink });
-      const parsed = JSON.parse(response as string);
-      setSubmissions((prev) => [...prev, ...(parsed?.data || [])]);
+      const parsed = await fetchExternalLearningsByUrl(nextLink);
+      setSubmissions((prev) => [...prev, ...(parsed?.externalLearningList || [])]);
       setNextLink(parsed?.links?.next || '');
     } catch (error: any) {
       console.error('Error loading more external learnings', error);

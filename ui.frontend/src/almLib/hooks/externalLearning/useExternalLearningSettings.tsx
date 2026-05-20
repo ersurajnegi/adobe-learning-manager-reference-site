@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getALMConfig } from '../../utils/global';
-import { RestAdapter } from '../../utils/restAdapter';
+import { fetchExternalLearningSettings } from '../../utils/externalLearning';
 
 export interface ExternalLearningField {
   id: string;
@@ -30,10 +29,7 @@ export const useExternalLearningSettings = () => {
   useEffect(() => {
     const fetchSettings = async () => {
       try {
-        const response = await RestAdapter.get({
-          url: `${getALMConfig().primeApiURL}externalLearningSettings`,
-        });
-        const parsed = JSON.parse(response as string);
+        const parsed = await fetchExternalLearningSettings();
         setSettings(parsed?.data?.attributes ?? null);
         setErrorCode('');
       } catch (error: any) {

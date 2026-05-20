@@ -155,6 +155,27 @@ export interface PrimeAnnouncement {
   thumbnailUrl: string;
 }
 
+export interface PrimeExternalLearningSubmissionField {
+  id: string;
+  value: any;
+  type: string;
+}
+
+export interface PrimeExternalLearningSubmission {
+  id: string;
+  _transient: any;
+  createdAt: string;
+  creationSource: string;
+  fields: PrimeExternalLearningSubmissionField[];
+  modifiedAt: string;
+  reviewedAt: string;
+  reviewerComment: string;
+  reviewerUserId: PrimeUser;
+  status: string;
+  submissionUrl: string;
+  title: string;
+}
+
 export interface PrimeBadge {
   id: string;
   _transient: any;
@@ -1193,6 +1214,8 @@ export interface JsonApiResponse {
   discussionPostList: PrimeDiscussionPost[];
   dnd: PrimeDnd;
   dndList: PrimeDnd[];
+  externalLearning: PrimeExternalLearningSubmission;
+  externalLearningList: PrimeExternalLearningSubmission[];
   externalProfile: PrimeExternalProfile;
   externalProfileList: PrimeExternalProfile[];
   feedback: PrimeFeedback;

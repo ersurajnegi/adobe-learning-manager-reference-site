@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { getALMConfig } from '../../utils/global';
 import { RestAdapter } from '../../utils/restAdapter';
-import { getUploadInfo, uploadFile } from '../../utils/uploadUtils';
+import { fetchExternalLearningSettings } from '../../utils/externalLearning';
 import { ExternalLearningSettings } from './useExternalLearningSettings';
 
 export const useExternalLearningAddForm = () => {
@@ -11,12 +11,9 @@ export const useExternalLearningAddForm = () => {
   const [errorCode, setErrorCode] = useState('');
 
   useEffect(() => {
-    const fetchExternalLearningForm = async () => {
+    const load = async () => {
       try {
-        const response = await RestAdapter.get({
-          url: `${getALMConfig().primeApiURL}externalLearningSettings`,
-        });
-        const parsed = JSON.parse(response as string);
+        const parsed = await fetchExternalLearningSettings();
         setExternalLearningForm(parsed?.data?.attributes ?? null);
         setErrorCode('');
       } catch (error: any) {
@@ -25,14 +22,8 @@ export const useExternalLearningAddForm = () => {
         setIsLoading(false);
       }
     };
-    fetchExternalLearningForm();
+    load();
   }, []);
-
-  const uploadAttachment = async (file: File): Promise<string> => {
-    await getUploadInfo();
-    const url = await uploadFile(file.name, file);
-    return url || '';
-  };
 
   const submitExternalLearning = async (payload: object): Promise<void> => {
     await RestAdapter.ajax({
@@ -43,5 +34,5 @@ export const useExternalLearningAddForm = () => {
     });
   };
 
-  return { externalLearningForm, isLoading, errorCode, uploadAttachment, submitExternalLearning };
+  return { externalLearningForm, isLoading, errorCode, submitExternalLearning };
 };

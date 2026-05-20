@@ -9,7 +9,7 @@ import { modifyTimeDDMMYY } from '../../utils/dateTime';
 import { EXTERNAL_LEARNING_EMPTY_STATE_ICON, INFO_ICON, PLUS_ICON } from '../../utils/inline_svg';
 import { useExternalLearning } from '../../hooks/externalLearning';
 import { useUserContext } from '../../contextProviders/userContextProvider';
-import { PrimeAccount } from '../../models/PrimeModels';
+import { PrimeAccount, PrimeExternalLearningSubmission } from '../../models/PrimeModels';
 import styles from './PrimeExternalLearningContainer.module.css';
 
 const STATUS_CONFIG: Record<string, { className: string; labelKey: string }> = {
@@ -18,8 +18,8 @@ const STATUS_CONFIG: Record<string, { className: string; labelKey: string }> = {
   PENDING:  { className: styles.statusPending,  labelKey: 'text.externallearning.status.pending' },
 };
 
-const getTitleValue = (submission: any): string => {
-  const titleField = submission.attributes?.fields?.find((f: any) => f.id === 'title');
+const getTitleValue = (submission: PrimeExternalLearningSubmission): string => {
+  const titleField = submission.fields?.find((f) => f.id === 'title');
   return titleField?.value || '';
 };
 
@@ -35,7 +35,7 @@ const StatusCell = ({ status }: { status: string }) => {
   );
 };
 
-const SubmissionsTable = ({ submissions }: { submissions: any[] }) => {
+const SubmissionsTable = ({ submissions }: { submissions: PrimeExternalLearningSubmission[] }) => {
   const locale = getALMConfig().locale || 'en-US';
   return (
     <div className={styles.table}>
@@ -47,12 +47,19 @@ const SubmissionsTable = ({ submissions }: { submissions: any[] }) => {
       {submissions.map((submission) => (
         <div key={submission.id}>
           <div className={styles.tableRow}>
-            <div className={styles.colTitle}>{getTitleValue(submission)}</div>
-            <div className={styles.colMeta}>
-              {modifyTimeDDMMYY(submission.attributes?.modifiedAt, locale)}
+            <div className={styles.colTitle}>
+              <button
+                className={styles.titleLink}
+                onClick={() => getALMObject().navigateToExternalLearningDetailPage(submission.id)}
+              >
+                {getTitleValue(submission)}
+              </button>
             </div>
             <div className={styles.colMeta}>
-              <StatusCell status={submission.attributes?.status} />
+              {modifyTimeDDMMYY(submission.modifiedAt, locale)}
+            </div>
+            <div className={styles.colMeta}>
+              <StatusCell status={submission.status} />
             </div>
           </div>
           <div className={styles.rowSeparator} />

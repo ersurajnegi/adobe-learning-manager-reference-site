@@ -1,0 +1,457 @@
+import { useCallback, useEffect, useState } from 'react';
+import { parseDate } from '@internationalized/date';
+import { ToastContainer, ToastQueue } from '@react-spectrum/toast';
+import { Checkbox, Content, Dialog, DialogContainer, Divider, Heading, lightTheme, Provider } from '@adobe/react-spectrum';
+import { ALMErrorBoundary } from '../Common/ALMErrorBoundary';
+import { ALMLoader } from '../Common/ALMLoader';
+import { ALMPopup, ALMPopupContent } from '../ALMPopup/ALMPopup';
+import { getALMConfig, getALMObject } from '../../utils/global';
+import { GetTranslation } from '../../utils/translationService';
+import { modifyTimeDDMMYY } from '../../utils/dateTime';
+import { updateExternalLearning } from '../../utils/externalLearning';
+import { useExternalLearningDetail, EnrichedField } from '../../hooks/externalLearning';
+import { useExternalLearningForm, DateType, ExternalLearningFormOptions } from '../../hooks/externalLearning/useExternalLearningForm';
+import { ExternalLearningSettings } from '../../hooks/externalLearning/useExternalLearningSettings';
+import ExternalLearningFormFields from './ExternalLearningFormFields';
+import styles from './PrimeExternalLearningDetailContainer.module.css';
+import addFormStyles from './PrimeExternalLearningAddForm.module.css';
+
+const STATUS_CONFIG: Record<string, { className: string; labelKey: string }> = {
+  APPROVED: { className: styles.statusApproved, labelKey: 'text.externallearning.status.approved' },
+  REJECTED: { className: styles.statusRejected, labelKey: 'text.externallearning.status.rejected' },
+  PENDING:  { className: styles.statusPending,  labelKey: 'text.externallearning.status.pending' },
+};
+
+const StatusBadge = ({ status }: { status: string }) => {
+  const config = STATUS_CONFIG[status] || STATUS_CONFIG['PENDING'];
+  return (
+    <span className={`${styles.statusBadge} ${config.className}`}>
+      {GetTranslation(config.labelKey)}
+    </span>
+  );
+};
+
+const isNullish = (v: any): boolean => v == null || v === 'null' || v === '';
+
+const getFieldLabel = (field: EnrichedField): string => {
+  if (field.type === 'TIMESTAMP') {
+    const { start_date, end_date } = field.rawValue || {};
+    const hasStart = !isNullish(start_date);
+    const hasEnd = !isNullish(end_date);
+    if (hasStart && hasEnd) return field.label;
+    if (hasStart) return GetTranslation('text.externallearning.startDate');
+    if (hasEnd) return GetTranslation('text.externallearning.endDate');
+    return field.label;
+  }
+  return field.label;
+};
+
+const renderFieldValue = (field: EnrichedField, locale: string): React.ReactNode => {
+  const { type, rawValue, id, options } = field;
+
+  if (type === 'TIMESTAMP') {
+    const { start_date, end_date } = rawValue || {};
+    const hasStart = !isNullish(start_date);
+    const hasEnd = !isNullish(end_date);
+    if (!hasStart && !hasEnd) return '-';
+    const fmt = (d: string) => modifyTimeDDMMYY(d, locale);
+    if (hasStart && hasEnd) return `${fmt(start_date)} - ${fmt(end_date)}`;
+    return fmt(hasStart ? start_date : end_date);
+  }
+
+  if (id === 'score') {
+    const achieved = rawValue?.achieved_score;
+    const max = rawValue?.max_score;
+    if (isNullish(achieved) || isNullish(max)) return '-';
+    return `${achieved} ${GetTranslation('text.externallearning.outOf')} ${max}`;
+  }
+
+  if (type === 'CHECKBOX') {
+    const isChecked = rawValue === true || rawValue === 'true';
+    return (
+      <Checkbox isReadOnly isSelected={isChecked}>
+        {field.description}
+      </Checkbox>
+    );
+  }
+
+  if (type === 'DROPDOWN') {
+    if (!rawValue || !options) return rawValue || '-';
+    const localeKey = locale.replace('-', '_');
+    const option = options.find((o) => o.option_id === rawValue);
+    return option ? (option.label[localeKey] || option.label['en_US'] || rawValue) : rawValue || '-';
+  }
+
+  return rawValue != null && rawValue !== '' ? String(rawValue) : '-';
+};
+
+const handleDownload = async (url: string, fileName: string) => {
+  try {
+    const response = await fetch(url);
+    const blob = await response.blob();
+    const objectUrl = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = objectUrl;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(objectUrl);
+  } catch {
+    window.open(url, '_blank');
+  }
+};
+
+const buildInitialFormState = (
+  enrichedFields: EnrichedField[],
+): { formValues: Record<string, any>; dateTypes: Record<string, DateType> } => {
+  const formValues: Record<string, any> = {};
+  const dateTypes: Record<string, DateType> = {};
+
+  for (const f of enrichedFields) {
+    const val = f.rawValue;
+    if (val == null) continue;
+
+    if (f.type === 'TIMESTAMP') {
+      const sd = val.start_date;
+      const ed = val.end_date;
+      const hasStart = !isNullish(sd);
+      const hasEnd = !isNullish(ed);
+      if (hasStart && hasEnd) {
+        dateTypes[f.id] = 'both';
+        formValues[f.id] = { range: { start: parseDate(sd.split('T')[0]), end: parseDate(ed.split('T')[0]) } };
+      } else if (hasStart) {
+        dateTypes[f.id] = 'startDate';
+        formValues[f.id] = { startDate: parseDate(sd.split('T')[0]) };
+      } else if (hasEnd) {
+        dateTypes[f.id] = 'endDate';
+        formValues[f.id] = { endDate: parseDate(ed.split('T')[0]) };
+      }
+    } else if (f.id === 'score') {
+      formValues[f.id] = {
+        achievedScore: val.achieved_score != null ? String(val.achieved_score) : '',
+        maxScore: val.max_score != null ? String(val.max_score) : '',
+      };
+    } else if (f.id === 'duration') {
+      const parts = String(val).trim().split(' ');
+      formValues[f.id] = { value: parts[0] || '', unit: (parts[1] || 'years').toUpperCase() };
+    } else {
+      formValues[f.id] = val;
+    }
+  }
+
+  return { formValues, dateTypes };
+};
+
+interface InlineEditFormProps {
+  submissionId: string;
+  settings: ExternalLearningSettings;
+  formOptions: ExternalLearningFormOptions;
+  pendingSubmit: boolean;
+  onClearPendingSubmit: () => void;
+  onSuccess: () => void;
+}
+
+const InlineEditForm = ({
+  submissionId, settings, formOptions,
+  pendingSubmit, onClearPendingSubmit, onSuccess,
+}: InlineEditFormProps) => {
+  const formState = useExternalLearningForm(settings, formOptions);
+  const {
+    isUploading, isSubmitting, setIsSubmitting,
+    isConfirmOpen, setIsConfirmOpen,
+    showToastBackdrop, setShowToastBackdrop,
+    buildPayload, validateForm,
+  } = formState;
+
+  useEffect(() => {
+    if (!pendingSubmit) return;
+    onClearPendingSubmit();
+    if (validateForm()) setIsConfirmOpen(true);
+  }, [pendingSubmit]);
+
+  const handleSubmitConfirm = async () => {
+    setIsConfirmOpen(false);
+    setIsSubmitting(true);
+    try {
+      await updateExternalLearning(submissionId, buildPayload());
+      setShowToastBackdrop(true);
+      ToastQueue.info(GetTranslation('alm.text.externalLearning.submittedForReview'), { timeout: 2000 });
+      setTimeout(() => {
+        setShowToastBackdrop(false);
+        onSuccess();
+      }, 2000);
+    } catch (error) {
+      console.error('Error updating external learning', error);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <>
+      <ExternalLearningFormFields form={settings} state={formState} />
+
+      {(showToastBackdrop || isConfirmOpen) && <div className={addFormStyles.confirmBackdrop} />}
+      <ALMPopup
+        id="external-learning-update-confirm"
+        direction="center"
+        borderRadius="all"
+        isOpen={isConfirmOpen}
+        onClose={() => setIsConfirmOpen(false)}
+        closeOnClickOutside={false}
+        dialogClass={addFormStyles.confirmDialog}
+      >
+        <ALMPopupContent>
+          <p className={addFormStyles.confirmHeader}>
+            {GetTranslation('alm.text.submitExternalLearning')}
+          </p>
+          <p className={addFormStyles.confirmBody}>
+            {GetTranslation('alm.text.submitExternalLearning.message')}
+          </p>
+          <p className={addFormStyles.confirmBody}>
+            {GetTranslation('alm.text.doYouWantToContinue')}
+          </p>
+          <div className={addFormStyles.confirmActions}>
+            <button
+              className={`almButton ${addFormStyles.cancelButton}`}
+              onClick={() => setIsConfirmOpen(false)}
+            >
+              {GetTranslation('alm.overview.unenrollment.confirmationNo')}
+            </button>
+            <button
+              className="almButton primary"
+              disabled={isSubmitting || isUploading}
+              onClick={handleSubmitConfirm}
+            >
+              {GetTranslation('alm.overview.unenrollment.confirmationYes')}
+            </button>
+          </div>
+        </ALMPopupContent>
+      </ALMPopup>
+      <ToastContainer />
+    </>
+  );
+};
+
+interface Props {
+  id: string;
+}
+
+const PrimeExternalLearningDetailContainer = ({ id }: Props) => {
+  const { submission, enrichedFields, settings, reviewerName, isLoading } = useExternalLearningDetail(id);
+  const locale = getALMConfig().locale || 'en-US';
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [isPreviewLoading, setIsPreviewLoading] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editKey, setEditKey] = useState(0);
+  const [pendingSubmit, setPendingSubmit] = useState(false);
+  const [editFormOptions, setEditFormOptions] = useState<ExternalLearningFormOptions>({});
+
+  const handleNavigateToMyLearning = useCallback(
+    () => getALMObject().navigateToMyLearningPage(), []
+  );
+  const handleNavigateToExternalLearning = useCallback(
+    () => getALMObject().navigateToExternalLearningPage(), []
+  );
+
+  const titleField = enrichedFields.find((f) => f.id === 'title');
+  const title = submission?.title || (titleField?.rawValue != null ? String(titleField.rawValue) : '');
+  const status = submission?.status || 'PENDING';
+  const modifiedAt = submission?.modifiedAt;
+  const submissionUrl: string = submission?.submissionUrl || '';
+  const reviewerRemarks: string = submission?.reviewerComment || '';
+  const attachmentFileName = submissionUrl
+    ? new URL(submissionUrl).pathname.split('/').pop() || ''
+    : '';
+  const isImageAttachment = /\.(png|jpg|jpeg|gif|webp|svg|bmp)$/i.test(attachmentFileName);
+
+  const handleStartEdit = () => {
+    const { formValues, dateTypes } = buildInitialFormState(enrichedFields);
+    setEditFormOptions({
+      initialValues: formValues,
+      initialDateTypes: dateTypes,
+      initialSubmissionUrl: submissionUrl,
+      initialFileNames: attachmentFileName ? { attachments: [attachmentFileName] } : {},
+    });
+    setEditKey((k) => k + 1);
+    setIsEditing(true);
+  };
+
+  return (
+    <ALMErrorBoundary>
+      <Provider theme={lightTheme} colorScheme={'light'}>
+        <div className={styles.pageContainer}>
+          <div className={styles.headerContainer}>
+            <nav className={styles.breadcrumb} aria-label="breadcrumb">
+              <button className={styles.breadcrumbLink} onClick={handleNavigateToMyLearning}>
+                {GetTranslation('alm.text.myLearning', true)}
+              </button>
+              <span className={styles.breadcrumbSeparator}>{'>'}</span>
+              <button className={styles.breadcrumbLink} onClick={handleNavigateToExternalLearning}>
+                {GetTranslation('alm.text.externalLearning', true)}
+              </button>
+              <span className={styles.breadcrumbSeparator}>{'>'}</span>
+              <span className={styles.breadcrumbCurrent}>{title}</span>
+            </nav>
+          </div>
+
+          {isLoading && <ALMLoader classes={styles.loader} />}
+
+          {!isLoading && submission && (
+            <>
+              {/* Header: title + status on left, action buttons on right */}
+              <div className={styles.header}>
+                <div className={styles.headerLeft}>
+                  <Heading
+                    level={1}
+                    UNSAFE_className={styles.label}
+                    data-automationid="externalLearningDetailHeading"
+                  >
+                    {title}
+                  </Heading>
+                  <StatusBadge status={status} />
+                </div>
+
+                {status === 'PENDING' && !isEditing && (
+                  <button className={`almButton primary ${styles.editButton}`} onClick={handleStartEdit}>
+                    {GetTranslation('text.externallearning.detail.edit')}
+                  </button>
+                )}
+
+                {isEditing && (
+                  <div className={styles.editActions}>
+                    <button
+                      className={`almButton ${styles.cancelButton}`}
+                      onClick={() => setIsEditing(false)}
+                    >
+                      {GetTranslation('alm.text.cancel', true)}
+                    </button>
+                    <button
+                      className="almButton primary"
+                      onClick={() => setPendingSubmit(true)}
+                    >
+                      {GetTranslation('alm.text.submit', true)}
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {modifiedAt && (
+                <p className={styles.submittedLine}>
+                  <span className={styles.submittedLabel}>
+                    {GetTranslation('text.externallearning.detail.requestSubmittedOn')}
+                  </span>{' '}
+                  <span className={styles.submittedDate}>
+                    {modifyTimeDDMMYY(modifiedAt, locale)}
+                  </span>
+                </p>
+              )}
+
+              <div className={styles.divider} />
+
+              {/* Edit mode: inline form */}
+              {isEditing && settings && (
+                <InlineEditForm
+                  key={editKey}
+                  submissionId={id}
+                  settings={settings}
+                  formOptions={editFormOptions}
+                  pendingSubmit={pendingSubmit}
+                  onClearPendingSubmit={() => setPendingSubmit(false)}
+                  onSuccess={() => getALMObject().navigateToExternalLearningPage()}
+                />
+              )}
+
+              {/* View mode: two-column read-only body */}
+              {!isEditing && (
+                <div className={styles.contentBody}>
+                  <div className={styles.fieldsColumn}>
+                    {enrichedFields.map((field) => (
+                      <div key={field.id} className={styles.fieldItem}>
+                        <span className={styles.fieldLabel}>{getFieldLabel(field)}</span>
+                        <span className={styles.fieldValue}>{renderFieldValue(field, locale)}</span>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className={styles.sideColumn}>
+                    <div className={styles.fieldItem}>
+                      <span className={styles.fieldLabel}>
+                        {GetTranslation('text.externallearning.attachments')}
+                      </span>
+                      {submissionUrl ? (
+                        <div className={styles.attachmentRow}>
+                          <span className={styles.attachmentName}>{attachmentFileName}</span>
+                          <div className={styles.attachmentActions}>
+                            <button
+                              className={styles.attachmentAction}
+                              onClick={() => { setIsPreviewLoading(true); setPreviewOpen(true); }}
+                            >
+                              {GetTranslation('text.externallearning.detail.view')}
+                            </button>
+                            <button
+                              className={styles.attachmentAction}
+                              onClick={() => handleDownload(submissionUrl, attachmentFileName)}
+                            >
+                              {GetTranslation('text.externallearning.detail.download')}
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <span className={styles.fieldValue}>-</span>
+                      )}
+                    </div>
+
+                    <div className={styles.fieldItem}>
+                      <span className={styles.fieldLabel}>
+                        {GetTranslation('text.externallearning.detail.reviewerRemarks')}
+                      </span>
+                      <span className={styles.fieldValue}>{reviewerRemarks || '-'}</span>
+                      {(reviewerName || submission?.reviewedAt) && (
+                        <span className={styles.reviewedByLine}>
+                          {`- ${GetTranslation('text.externallearning.detail.reviewedBy')} ${reviewerName} ${GetTranslation('text.externallearning.detail.on')} ${modifyTimeDDMMYY(submission?.reviewedAt || '', locale)}`}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+
+        {!isEditing && (
+          <DialogContainer onDismiss={() => { setPreviewOpen(false); setIsPreviewLoading(false); }} isDismissable>
+            {previewOpen && (
+              <Dialog UNSAFE_className={styles.previewDialog}>
+                <Heading>{attachmentFileName}</Heading>
+                <Divider />
+                <Content UNSAFE_className={styles.previewContent}>
+                  {isPreviewLoading && <ALMLoader classes={styles.previewLoader} />}
+                  {isImageAttachment ? (
+                    <img
+                      src={submissionUrl}
+                      className={`${styles.previewImage}${isPreviewLoading ? ` ${styles.hidden}` : ''}`}
+                      alt={attachmentFileName}
+                      onLoad={() => setIsPreviewLoading(false)}
+                    />
+                  ) : (
+                    <iframe
+                      src={submissionUrl}
+                      className={`${styles.previewIframe}${isPreviewLoading ? ` ${styles.hidden}` : ''}`}
+                      title={attachmentFileName}
+                      onLoad={() => setIsPreviewLoading(false)}
+                    />
+                  )}
+                </Content>
+              </Dialog>
+            )}
+          </DialogContainer>
+        )}
+      </Provider>
+    </ALMErrorBoundary>
+  );
+};
+
+export default PrimeExternalLearningDetailContainer;

@@ -143,7 +143,7 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
           </RadioGroup>
           {(dateType === 'startDate' || dateType === 'endDate') && (
             <DatePicker
-              aria-label={dateType === 'startDate' ? 'Start Date' : 'End Date'}
+              aria-label={dateType === 'startDate' ? GetTranslation('text.externallearning.startDate') : GetTranslation('text.externallearning.endDate')}
               value={formValues[field.id]?.[dateType] ?? null}
               onChange={(val) => setFieldValue(field.id, { ...formValues[field.id], [dateType]: val })}
               width="239px"

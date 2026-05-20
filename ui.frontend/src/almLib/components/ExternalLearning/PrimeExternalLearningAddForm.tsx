@@ -43,6 +43,7 @@ const PrimeExternalLearningAddForm = () => {
       }, 2000);
     } catch (error) {
       console.error('Error submitting external learning', error);
+      ToastQueue.negative(GetTranslation('alm.text.externalLearning.submitError'), { timeout: 2000 });
     } finally {
       setIsSubmitting(false);
     }
@@ -58,9 +59,9 @@ const PrimeExternalLearningAddForm = () => {
                 {GetTranslation('alm.text.myLearning', true)}
               </button>
               <span className={styles.breadcrumbSeparator}>{'>'}</span>
-              <span className={styles.breadcrumbCurrent} onClick={handleCancel}>
+              <button className={styles.breadcrumbLink} onClick={handleCancel}>
                 {GetTranslation('alm.text.externalLearning', true)}
-              </span>
+              </button>
             </nav>
 
             <div className={styles.header}>

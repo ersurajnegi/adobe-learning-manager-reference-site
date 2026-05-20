@@ -1409,5 +1409,6 @@
   "alm.text.submitExternalLearning": "Submit external learning",
   "alm.text.submitExternalLearning.message": "Once submitted, this will be reviewed by your manager. You can edit the details until it is reviewed. It will be added to your external learning list upon approval.",
   "alm.text.doYouWantToContinue": "Do you want to continue?",
-  "alm.text.externalLearning.submittedForReview": "External learning submitted for review"
+  "alm.text.externalLearning.submittedForReview": "External learning submitted for review",
+  "alm.text.externalLearning.submitError": "Failed to submit external learning. Please try again."
 }

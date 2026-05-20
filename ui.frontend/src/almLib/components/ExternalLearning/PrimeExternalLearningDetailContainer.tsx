@@ -13,20 +13,21 @@ import { useExternalLearningDetail, EnrichedField } from '../../hooks/externalLe
 import { useExternalLearningForm, DateType, ExternalLearningFormOptions } from '../../hooks/externalLearning/useExternalLearningForm';
 import { ExternalLearningSettings } from '../../hooks/externalLearning/useExternalLearningSettings';
 import ExternalLearningFormFields from './ExternalLearningFormFields';
+import { STATUS_CONFIG, ExternalLearningStatus } from './externalLearningConstants';
 import styles from './PrimeExternalLearningDetailContainer.module.css';
 import addFormStyles from './PrimeExternalLearningAddForm.module.css';
 
-const STATUS_CONFIG: Record<string, { className: string; labelKey: string }> = {
-  APPROVED: { className: styles.statusApproved, labelKey: 'text.externallearning.status.approved' },
-  REJECTED: { className: styles.statusRejected, labelKey: 'text.externallearning.status.rejected' },
-  PENDING:  { className: styles.statusPending,  labelKey: 'text.externallearning.status.pending' },
+const STATUS_BADGE_CLASS: Record<ExternalLearningStatus, string> = {
+  APPROVED: styles.statusApproved,
+  REJECTED: styles.statusRejected,
+  PENDING:  styles.statusPending,
 };
 
 const StatusBadge = ({ status }: { status: string }) => {
-  const config = STATUS_CONFIG[status] || STATUS_CONFIG['PENDING'];
+  const key = (STATUS_CONFIG[status as ExternalLearningStatus] ? status : 'PENDING') as ExternalLearningStatus;
   return (
-    <span className={`${styles.statusBadge} ${config.className}`}>
-      {GetTranslation(config.labelKey)}
+    <span className={`${styles.statusBadge} ${STATUS_BADGE_CLASS[key]}`}>
+      {GetTranslation(STATUS_CONFIG[key].labelKey)}
     </span>
   );
 };
@@ -88,6 +89,7 @@ const renderFieldValue = (field: EnrichedField, locale: string): React.ReactNode
 const handleDownload = async (url: string, fileName: string) => {
   try {
     const response = await fetch(url);
+    if (!response.ok) throw new Error(`Download failed: ${response.status}`);
     const blob = await response.blob();
     const objectUrl = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -99,6 +101,14 @@ const handleDownload = async (url: string, fileName: string) => {
     URL.revokeObjectURL(objectUrl);
   } catch {
     window.open(url, '_blank');
+  }
+};
+
+const safeGetFileName = (url: string): string => {
+  try {
+    return new URL(url).pathname.split('/').pop() || '';
+  } catch {
+    return url.split('/').pop() || '';
   }
 };
 
@@ -168,7 +178,7 @@ const InlineEditForm = ({
     if (!pendingSubmit) return;
     onClearPendingSubmit();
     if (validateForm()) setIsConfirmOpen(true);
-  }, [pendingSubmit]);
+  }, [pendingSubmit, validateForm, onClearPendingSubmit, setIsConfirmOpen]);
 
   const handleSubmitConfirm = async () => {
     setIsConfirmOpen(false);
@@ -183,6 +193,7 @@ const InlineEditForm = ({
       }, 2000);
     } catch (error) {
       console.error('Error updating external learning', error);
+      ToastQueue.negative(GetTranslation('alm.text.externalLearning.submitError'), { timeout: 3000 });
     } finally {
       setIsSubmitting(false);
     }
@@ -229,7 +240,6 @@ const InlineEditForm = ({
           </div>
         </ALMPopupContent>
       </ALMPopup>
-      <ToastContainer />
     </>
   );
 };
@@ -261,9 +271,7 @@ const PrimeExternalLearningDetailContainer = ({ id }: Props) => {
   const modifiedAt = submission?.modifiedAt;
   const submissionUrl: string = submission?.submissionUrl || '';
   const reviewerRemarks: string = submission?.reviewerComment || '';
-  const attachmentFileName = submissionUrl
-    ? new URL(submissionUrl).pathname.split('/').pop() || ''
-    : '';
+  const attachmentFileName = submissionUrl ? safeGetFileName(submissionUrl) : '';
   const isImageAttachment = /\.(png|jpg|jpeg|gif|webp|svg|bmp)$/i.test(attachmentFileName);
 
   const handleStartEdit = () => {
@@ -441,6 +449,7 @@ const PrimeExternalLearningDetailContainer = ({ id }: Props) => {
                       src={submissionUrl}
                       className={`${styles.previewIframe}${isPreviewLoading ? ` ${styles.hidden}` : ''}`}
                       title={attachmentFileName}
+                      sandbox="allow-scripts allow-same-origin"
                       onLoad={() => setIsPreviewLoading(false)}
                     />
                   )}
@@ -449,6 +458,7 @@ const PrimeExternalLearningDetailContainer = ({ id }: Props) => {
             )}
           </DialogContainer>
         )}
+        <ToastContainer />
       </Provider>
     </ALMErrorBoundary>
   );

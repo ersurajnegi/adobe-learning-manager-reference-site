@@ -10,12 +10,13 @@ import { EXTERNAL_LEARNING_EMPTY_STATE_ICON, INFO_ICON, PLUS_ICON } from '../../
 import { useExternalLearning } from '../../hooks/externalLearning';
 import { useUserContext } from '../../contextProviders/userContextProvider';
 import { PrimeAccount, PrimeExternalLearningSubmission } from '../../models/PrimeModels';
+import { STATUS_CONFIG, ExternalLearningStatus } from './externalLearningConstants';
 import styles from './PrimeExternalLearningContainer.module.css';
 
-const STATUS_CONFIG: Record<string, { className: string; labelKey: string }> = {
-  APPROVED: { className: styles.statusApproved, labelKey: 'text.externallearning.status.approved' },
-  REJECTED: { className: styles.statusRejected, labelKey: 'text.externallearning.status.rejected' },
-  PENDING:  { className: styles.statusPending,  labelKey: 'text.externallearning.status.pending' },
+const STATUS_CLASS: Record<ExternalLearningStatus, string> = {
+  APPROVED: styles.statusApproved,
+  REJECTED: styles.statusRejected,
+  PENDING:  styles.statusPending,
 };
 
 const getTitleValue = (submission: PrimeExternalLearningSubmission): string => {
@@ -24,10 +25,11 @@ const getTitleValue = (submission: PrimeExternalLearningSubmission): string => {
 };
 
 const StatusCell = ({ status }: { status: string }) => {
-  const config = STATUS_CONFIG[status] || STATUS_CONFIG['PENDING'];
+  const key = (STATUS_CONFIG[status as ExternalLearningStatus] ? status : 'PENDING') as ExternalLearningStatus;
+  const config = STATUS_CONFIG[key];
   return (
-    <div className={`${styles.statusCell} ${config.className}`}>
-      <span className={styles.statusDot} />
+    <div className={`${styles.statusCell} ${STATUS_CLASS[key]}`}>
+      <span className={styles.statusDot} aria-hidden="true" />
       <span className={styles.statusText}>
         {GetTranslation(config.labelKey)}
       </span>

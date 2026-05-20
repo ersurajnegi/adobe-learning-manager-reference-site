@@ -32,7 +32,7 @@ export const fetchExternalLearningById = async (id: string): Promise<JsonApiResp
 
 export const updateExternalLearning = async (id: string, payload: object): Promise<void> => {
   await RestAdapter.ajax({
-    url: `${getALMConfig().primeApiURL}/externalLearnings/${id}`,
+    url: `${getALMConfig().primeApiURL}externalLearnings/${id}`,
     method: 'PUT',
     body: JSON.stringify(payload),
     headers: { 'Content-Type': 'application/json' },

@@ -166,7 +166,7 @@ export const useExternalLearningForm = (
       if (!field.enabled || !field.mandatory) return;
       const rawValue = formValues[field.id];
       if (field.id === 'date' && field.type === 'TIMESTAMP') checkTimestamp(field.id, rawValue);
-      else if (field.id === 'score' && field.type === 'NUMBER') { if (!rawValue?.achievedScore) errors[field.id] = REQUIRED_ERROR; }
+      else if (field.id === 'score' && field.type === 'NUMBER') { if (!rawValue?.achievedScore || !rawValue?.maxScore) errors[field.id] = REQUIRED_ERROR; }
       else if (field.id === 'duration' && field.type === 'TEXT') { if (!rawValue?.value) errors[field.id] = REQUIRED_ERROR; }
       else if (field.type === 'FILE_UPLOAD') { if (!submissionUrl) errors[field.id] = REQUIRED_ERROR; }
       else if (field.type === 'TEXT') { if (!rawValue || !String(rawValue).trim()) errors[field.id] = REQUIRED_ERROR; }

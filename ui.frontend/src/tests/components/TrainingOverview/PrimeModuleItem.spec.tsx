@@ -1229,6 +1229,7 @@ describe('PrimeModuleItem', () => {
         instanceId: 'instance-1',
         isMultienrolled: false,
         isAutoPlay: true,
+        skipPlayerLaunch: false,
       });
     });
 
@@ -1479,6 +1480,7 @@ describe('PrimeModuleItem', () => {
         instanceId: 'instance-1',
         isMultienrolled: false,
         isAutoPlay: true,
+        skipPlayerLaunch: false,
       });
     });
 
@@ -1517,6 +1519,7 @@ describe('PrimeModuleItem', () => {
         instanceId: 'instance-1',
         isMultienrolled: false,
         isAutoPlay: true,
+        skipPlayerLaunch: false,
       });
     });
 

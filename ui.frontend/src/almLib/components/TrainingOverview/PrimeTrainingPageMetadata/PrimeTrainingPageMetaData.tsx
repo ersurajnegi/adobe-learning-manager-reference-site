@@ -1438,6 +1438,10 @@ const PrimeTrainingPageMetaData: React.FC<{
       return launchContentUrlInNewWindow(training, coreContentModules[0]);
     }
     if (isFlexLPOrContainsFlexLP) {
+      if (enrollViaModuleClick.skipPlayerLaunch) {
+        if (enrollViaModuleClick.isAutoPlay) notifyParentToCleanModuleParams();
+        return;
+      }
       const sectionSubLOs = getSectionLOsOrder(training);
       let subLoToLaunch;
 
@@ -1484,15 +1488,19 @@ const PrimeTrainingPageMetaData: React.FC<{
       });
     } else if (enrollViaModuleClick.id) {
       // for enrollment done via module click, open that course module in player
-      const { id, moduleId, instanceId, isAutoPlay } = enrollViaModuleClick;
-      const isMultienrolled = getEnrolledInstancesCount(training) > 1;
-      launchPlayerHandler({
-        id: id,
-        moduleId: moduleId,
-        trainingInstanceId: instanceId,
-        isMultienrolled: isMultienrolled,
-      });
-      if (isAutoPlay) {
+      const { id, moduleId, instanceId, isAutoPlay, skipPlayerLaunch } = enrollViaModuleClick;
+      if (!skipPlayerLaunch) {
+        const isMultienrolled = getEnrolledInstancesCount(training) > 1;
+        launchPlayerHandler({
+          id: id,
+          moduleId: moduleId,
+          trainingInstanceId: instanceId,
+          isMultienrolled: isMultienrolled,
+        });
+        if (isAutoPlay) {
+          notifyParentToCleanModuleParams();
+        }
+      } else if (isAutoPlay) {
         notifyParentToCleanModuleParams();
       }
     } else if (isMultiEnrollmentEnabled) {

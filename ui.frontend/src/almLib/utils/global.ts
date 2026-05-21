@@ -426,7 +426,7 @@ export const getALMAccount = async (displayType?: string) => {
 
   const accountDataStr = getALMConfig().accountData;
   const accountData = accountDataStr ? JSON.parse(accountDataStr) : null;
-  const account = (accountData?.data?.attributes || {}) as PrimeAccount;
+  const account = { id: accountData?.data?.id, ...accountData?.data?.attributes } as PrimeAccount;
   return account;
 };
 

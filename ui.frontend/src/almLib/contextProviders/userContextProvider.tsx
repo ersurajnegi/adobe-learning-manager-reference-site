@@ -65,7 +65,7 @@ const Provider = ({ children }: UserContextProviderProps) => {
   }, [updateUser]);
 
   const nlAccountLoaded = user?.account?.id;
-  const shouldRenderChildren = nlAccountLoaded || user?.id || user?.account !== undefined;
+  const shouldRenderChildren = nlAccountLoaded || user?.id;
 
   // Memoize context value to prevent unnecessary re-renders of consumers
   const contextValue = useMemo(() => ({ user, setUser }), [user, setUser]);

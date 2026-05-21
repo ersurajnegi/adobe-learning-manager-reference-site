@@ -175,7 +175,8 @@ export function getGradebookSummaryState(gradebookSummaryInput: {
       ? metricsModules.filter(
           module => module.mandatory && isResourceGradeCompleted(gradeByLoResourceId(module.id))
         ).length
-      : metricsModules.filter(module => isResourceGradeCompleted(gradeByLoResourceId(module.id))).length;
+      : metricsModules.filter(module => isResourceGradeCompleted(gradeByLoResourceId(module.id)))
+          .length;
 
   if (usesCompletionCountRule) {
     if (completedModuleCountForCompletionRule < completionTargetCount) {
@@ -219,7 +220,8 @@ export function getGradebookProgressMetrics(
       ? metricsModules.filter(
           module => module.mandatory && isResourceGradeCompleted(gradeByLoResourceId(module.id))
         ).length
-      : metricsModules.filter(module => isResourceGradeCompleted(gradeByLoResourceId(module.id))).length;
+      : metricsModules.filter(module => isResourceGradeCompleted(gradeByLoResourceId(module.id)))
+          .length;
 
   if (usesCompletionCountRule) {
     return {

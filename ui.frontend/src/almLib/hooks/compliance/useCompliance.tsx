@@ -618,14 +618,12 @@ export const useCompliance = (
 
   function getDeadlineCategory(completionDate: string) {
     const completionDeadline = new Date(completionDate);
-    completionDeadline.setHours(0, 0, 0, 0);
     const currentDate = new Date();
-    currentDate.setHours(0, 0, 0, 0);
     const diff = (completionDeadline as never) - (currentDate as never);
 
     if (diff < 0) {
       return OVERDUE;
-    } else if (diff <= thirtyDaysInMillis) {
+    } else if (diff <= thirtyDaysInMillis && diff >= 0) {
       return UPCOMING;
     } else {
       return ONTRACK;

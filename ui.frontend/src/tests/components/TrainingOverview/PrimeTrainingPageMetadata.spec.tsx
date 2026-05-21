@@ -4108,6 +4108,7 @@ describe('PrimeTrainingPageMetaData', () => {
         moduleId: 'resource1',
         trainingInstanceId: 'instance1',
         isMultienrolled: false,
+        isAutoPlay: true,
       });
       expect(overview.notifyParentToCleanModuleParams).toHaveBeenCalled();
     });
@@ -4133,6 +4134,59 @@ describe('PrimeTrainingPageMetaData', () => {
       await act(async () => {});
 
       expect(overview.notifyParentToCleanModuleParams).toHaveBeenCalled();
+    });
+
+    it('should not launch player but clean URL when skipPlayerLaunch=true and isAutoPlay=true', async () => {
+      const mockLaunchPlayer = jest.fn();
+      const mockEnrollHandler = jest.fn(() => Promise.resolve({ id: 'enrollment1' }));
+      const overview = require('@utils/overview');
+      overview.checkIsEnrolled.mockReturnValue(true);
+
+      renderComponent({
+        enrollViaModuleClick: {
+          id: 'course1',
+          moduleId: 'resource1',
+          instanceId: 'instance1',
+          isMultienrolled: false,
+          isAutoPlay: true,
+          skipPlayerLaunch: true,
+        },
+        launchPlayerHandler: mockLaunchPlayer,
+        enrollmentHandler: mockEnrollHandler,
+        isCourseEnrollable: true,
+      });
+
+      await act(async () => {});
+
+      expect(mockLaunchPlayer).not.toHaveBeenCalled();
+      expect(overview.notifyParentToCleanModuleParams).toHaveBeenCalled();
+    });
+
+    it('should not launch player and not clean URL when skipPlayerLaunch=true and isAutoPlay=false', async () => {
+      const mockLaunchPlayer = jest.fn();
+      const mockEnrollHandler = jest.fn(() => Promise.resolve({ id: 'enrollment1' }));
+      const overview = require('@utils/overview');
+      overview.checkIsEnrolled.mockReturnValue(true);
+      overview.notifyParentToCleanModuleParams.mockClear();
+
+      renderComponent({
+        enrollViaModuleClick: {
+          id: 'course1',
+          moduleId: 'resource1',
+          instanceId: 'instance1',
+          isMultienrolled: false,
+          isAutoPlay: false,
+          skipPlayerLaunch: true,
+        },
+        launchPlayerHandler: mockLaunchPlayer,
+        enrollmentHandler: mockEnrollHandler,
+        isCourseEnrollable: true,
+      });
+
+      await act(async () => {});
+
+      expect(mockLaunchPlayer).not.toHaveBeenCalled();
+      expect(overview.notifyParentToCleanModuleParams).not.toHaveBeenCalled();
     });
   });
 

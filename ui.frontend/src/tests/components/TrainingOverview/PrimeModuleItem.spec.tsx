@@ -1189,16 +1189,7 @@ describe('PrimeModuleItem', () => {
       id: 'course:12345_67890_13549656_0',
     };
 
-    afterEach(() => {
-      act(() => cleanup());
-      window.location.hash = '';
-    });
-
-    it('should trigger enrollment when moduleId in URL matches and user is not enrolled', () => {
-      window.location.hash = '#/course/12345/instance/67890?moduleId=13549656_0';
-      mockCheckIsEnrolled.mockReturnValue(false);
-      mockGetEnrollment.mockReturnValue(null);
-
+    const renderDeepLinkModule = (overrides: any = {}) =>
       renderWithIntl(
         <PrimeModuleItem
           training={mockTraining}
@@ -1220,9 +1211,20 @@ describe('PrimeModuleItem', () => {
           updatePlayerLoState={mockUpdatePlayerLoState}
           isRootLoCompleted={false}
           setEnrollViaModuleClick={mockSetEnrollViaModuleClick}
+          {...overrides}
         />
       );
 
+    afterEach(() => {
+      act(() => cleanup());
+      window.location.hash = '';
+    });
+
+    it('should trigger enrollment when moduleId in URL matches and user is not enrolled', () => {
+      window.location.hash = '#/course/12345/instance/67890?moduleId=13549656_0';
+      mockCheckIsEnrolled.mockReturnValue(false);
+      mockGetEnrollment.mockReturnValue(null);
+      renderDeepLinkModule();
       expect(mockSetEnrollViaModuleClick).toHaveBeenCalledWith({
         id: 'training-1',
         moduleId: 'course:12345_67890_13549656_0',
@@ -1235,62 +1237,14 @@ describe('PrimeModuleItem', () => {
 
     it('should not trigger enrollment when user is already enrolled and moduleId matches', () => {
       window.location.hash = '#/course/12345/instance/67890?moduleId=13549656_0';
-
-      renderWithIntl(
-        <PrimeModuleItem
-          training={mockTraining}
-          trainingInstance={mockTrainingInstance}
-          launchPlayerHandler={mockLaunchPlayerHandler}
-          loResource={deepLinkResource}
-          isPreviewEnabled={false}
-          canPlay={true}
-          updateFileSubmissionUrl={mockUpdateFileSubmissionUrl}
-          isParentLOEnrolled={false}
-          isRootLOEnrolled={false}
-          isRootLoPreviewEnabled={false}
-          isParentFlexLP={false}
-          parentHasEnforcedPrerequisites={false}
-          parentHasSubLoOrderEnforced={false}
-          lastPlayingLoResourceId=""
-          setTimeBetweenAttemptEnabled={mockSetTimeBetweenAttemptEnabled}
-          timeBetweenAttemptEnabled={false}
-          updatePlayerLoState={mockUpdatePlayerLoState}
-          isRootLoCompleted={false}
-          setEnrollViaModuleClick={mockSetEnrollViaModuleClick}
-        />
-      );
-
+      renderDeepLinkModule();
       // When enrolled, enrollOnModuleClick should NOT be called — player path is taken instead
       expect(mockSetEnrollViaModuleClick).not.toHaveBeenCalled();
     });
 
     it('should not trigger enrollment for path format moduleId when user is enrolled', () => {
       window.location.hash = '#/course/12345/instance/67890/module/13549656_0';
-
-      renderWithIntl(
-        <PrimeModuleItem
-          training={mockTraining}
-          trainingInstance={mockTrainingInstance}
-          launchPlayerHandler={mockLaunchPlayerHandler}
-          loResource={deepLinkResource}
-          isPreviewEnabled={false}
-          canPlay={true}
-          updateFileSubmissionUrl={mockUpdateFileSubmissionUrl}
-          isParentLOEnrolled={false}
-          isRootLOEnrolled={false}
-          isRootLoPreviewEnabled={false}
-          isParentFlexLP={false}
-          parentHasEnforcedPrerequisites={false}
-          parentHasSubLoOrderEnforced={false}
-          lastPlayingLoResourceId=""
-          setTimeBetweenAttemptEnabled={mockSetTimeBetweenAttemptEnabled}
-          timeBetweenAttemptEnabled={false}
-          updatePlayerLoState={mockUpdatePlayerLoState}
-          isRootLoCompleted={false}
-          setEnrollViaModuleClick={mockSetEnrollViaModuleClick}
-        />
-      );
-
+      renderDeepLinkModule();
       expect(mockSetEnrollViaModuleClick).not.toHaveBeenCalled();
     });
 
@@ -1305,41 +1259,11 @@ describe('PrimeModuleItem', () => {
       };
       mockGetEnrollment.mockReturnValue({
         state: 'ACTIVE',
-        loResourceGrades: [
-          {
-            id: 'course:12345_67890_13549656_0',
-            dateStarted: '2024-01-01',
-            completed: false,
-          },
-        ],
+        loResourceGrades: [{ id: 'course:12345_67890_13549656_0', dateStarted: '2024-01-01', completed: false }],
       });
       loUtils.isReattemptAllowed.mockReturnValue(false);
       loUtils.isRevisitAllowed.mockReturnValue(false);
-
-      renderWithIntl(
-        <PrimeModuleItem
-          training={mockTraining}
-          trainingInstance={mockTrainingInstance}
-          launchPlayerHandler={mockLaunchPlayerHandler}
-          loResource={lockedLoResource}
-          isPreviewEnabled={false}
-          canPlay={true}
-          updateFileSubmissionUrl={mockUpdateFileSubmissionUrl}
-          isParentLOEnrolled={false}
-          isRootLOEnrolled={false}
-          isRootLoPreviewEnabled={false}
-          isParentFlexLP={false}
-          parentHasEnforcedPrerequisites={false}
-          parentHasSubLoOrderEnforced={false}
-          lastPlayingLoResourceId=""
-          setTimeBetweenAttemptEnabled={mockSetTimeBetweenAttemptEnabled}
-          timeBetweenAttemptEnabled={false}
-          updatePlayerLoState={mockUpdatePlayerLoState}
-          isRootLoCompleted={false}
-          setEnrollViaModuleClick={mockSetEnrollViaModuleClick}
-        />
-      );
-
+      renderDeepLinkModule({ loResource: lockedLoResource });
       expect(mockAlmAlert).toHaveBeenCalledWith(true, expect.anything(), expect.anything());
       expect(overview.notifyParentToCleanModuleParams).not.toHaveBeenCalled();
     });
@@ -1348,62 +1272,14 @@ describe('PrimeModuleItem', () => {
       window.location.hash = '#/course/12345/instance/67890?moduleId=99999_0';
       mockCheckIsEnrolled.mockReturnValue(false);
       mockGetEnrollment.mockReturnValue(null);
-
-      renderWithIntl(
-        <PrimeModuleItem
-          training={mockTraining}
-          trainingInstance={mockTrainingInstance}
-          launchPlayerHandler={mockLaunchPlayerHandler}
-          loResource={deepLinkResource}
-          isPreviewEnabled={false}
-          canPlay={true}
-          updateFileSubmissionUrl={mockUpdateFileSubmissionUrl}
-          isParentLOEnrolled={false}
-          isRootLOEnrolled={false}
-          isRootLoPreviewEnabled={false}
-          isParentFlexLP={false}
-          parentHasEnforcedPrerequisites={false}
-          parentHasSubLoOrderEnforced={false}
-          lastPlayingLoResourceId=""
-          setTimeBetweenAttemptEnabled={mockSetTimeBetweenAttemptEnabled}
-          timeBetweenAttemptEnabled={false}
-          updatePlayerLoState={mockUpdatePlayerLoState}
-          isRootLoCompleted={false}
-          setEnrollViaModuleClick={mockSetEnrollViaModuleClick}
-        />
-      );
-
+      renderDeepLinkModule();
       expect(mockSetEnrollViaModuleClick).not.toHaveBeenCalled();
       expect(mockLaunchPlayerHandler).not.toHaveBeenCalled();
     });
 
     it('should not trigger auto-play when no moduleId in URL', () => {
       window.location.hash = '#/course/12345/instance/67890';
-
-      renderWithIntl(
-        <PrimeModuleItem
-          training={mockTraining}
-          trainingInstance={mockTrainingInstance}
-          launchPlayerHandler={mockLaunchPlayerHandler}
-          loResource={deepLinkResource}
-          isPreviewEnabled={false}
-          canPlay={true}
-          updateFileSubmissionUrl={mockUpdateFileSubmissionUrl}
-          isParentLOEnrolled={false}
-          isRootLOEnrolled={false}
-          isRootLoPreviewEnabled={false}
-          isParentFlexLP={false}
-          parentHasEnforcedPrerequisites={false}
-          parentHasSubLoOrderEnforced={false}
-          lastPlayingLoResourceId=""
-          setTimeBetweenAttemptEnabled={mockSetTimeBetweenAttemptEnabled}
-          timeBetweenAttemptEnabled={false}
-          updatePlayerLoState={mockUpdatePlayerLoState}
-          isRootLoCompleted={false}
-          setEnrollViaModuleClick={mockSetEnrollViaModuleClick}
-        />
-      );
-
+      renderDeepLinkModule();
       expect(mockLaunchPlayerHandler).not.toHaveBeenCalled();
     });
 
@@ -1411,36 +1287,7 @@ describe('PrimeModuleItem', () => {
       window.location.hash = '#/course/12345/instance/67890?moduleId=13549656_0';
       mockCheckIsEnrolled.mockReturnValue(false);
       mockGetEnrollment.mockReturnValue(null);
-
-      const retiredInstance = {
-        ...mockTrainingInstance,
-        state: 'Retired',
-      };
-
-      renderWithIntl(
-        <PrimeModuleItem
-          training={mockTraining}
-          trainingInstance={retiredInstance}
-          launchPlayerHandler={mockLaunchPlayerHandler}
-          loResource={deepLinkResource}
-          isPreviewEnabled={false}
-          canPlay={true}
-          updateFileSubmissionUrl={mockUpdateFileSubmissionUrl}
-          isParentLOEnrolled={false}
-          isRootLOEnrolled={false}
-          isRootLoPreviewEnabled={false}
-          isParentFlexLP={false}
-          parentHasEnforcedPrerequisites={false}
-          parentHasSubLoOrderEnforced={false}
-          lastPlayingLoResourceId=""
-          setTimeBetweenAttemptEnabled={mockSetTimeBetweenAttemptEnabled}
-          timeBetweenAttemptEnabled={false}
-          updatePlayerLoState={mockUpdatePlayerLoState}
-          isRootLoCompleted={false}
-          setEnrollViaModuleClick={mockSetEnrollViaModuleClick}
-        />
-      );
-
+      renderDeepLinkModule({ trainingInstance: { ...mockTrainingInstance, state: 'Retired' } });
       expect(mockSetEnrollViaModuleClick).not.toHaveBeenCalled();
       expect(mockLaunchPlayerHandler).not.toHaveBeenCalled();
     });
@@ -1449,31 +1296,7 @@ describe('PrimeModuleItem', () => {
       window.location.hash = '#/course/12345/instance/67890?moduleId=13549656';
       mockCheckIsEnrolled.mockReturnValue(false);
       mockGetEnrollment.mockReturnValue(null);
-
-      renderWithIntl(
-        <PrimeModuleItem
-          training={mockTraining}
-          trainingInstance={mockTrainingInstance}
-          launchPlayerHandler={mockLaunchPlayerHandler}
-          loResource={deepLinkResource}
-          isPreviewEnabled={false}
-          canPlay={true}
-          updateFileSubmissionUrl={mockUpdateFileSubmissionUrl}
-          isParentLOEnrolled={false}
-          isRootLOEnrolled={false}
-          isRootLoPreviewEnabled={false}
-          isParentFlexLP={false}
-          parentHasEnforcedPrerequisites={false}
-          parentHasSubLoOrderEnforced={false}
-          lastPlayingLoResourceId=""
-          setTimeBetweenAttemptEnabled={mockSetTimeBetweenAttemptEnabled}
-          timeBetweenAttemptEnabled={false}
-          updatePlayerLoState={mockUpdatePlayerLoState}
-          isRootLoCompleted={false}
-          setEnrollViaModuleClick={mockSetEnrollViaModuleClick}
-        />
-      );
-
+      renderDeepLinkModule();
       expect(mockSetEnrollViaModuleClick).toHaveBeenCalledWith({
         id: 'training-1',
         moduleId: 'course:12345_67890_13549656_0',
@@ -1488,31 +1311,7 @@ describe('PrimeModuleItem', () => {
       window.location.hash = '#/course/12345/instance/67890/module/13549656_0';
       mockCheckIsEnrolled.mockReturnValue(false);
       mockGetEnrollment.mockReturnValue(null);
-
-      renderWithIntl(
-        <PrimeModuleItem
-          training={mockTraining}
-          trainingInstance={mockTrainingInstance}
-          launchPlayerHandler={mockLaunchPlayerHandler}
-          loResource={deepLinkResource}
-          isPreviewEnabled={false}
-          canPlay={true}
-          updateFileSubmissionUrl={mockUpdateFileSubmissionUrl}
-          isParentLOEnrolled={false}
-          isRootLOEnrolled={false}
-          isRootLoPreviewEnabled={false}
-          isParentFlexLP={false}
-          parentHasEnforcedPrerequisites={false}
-          parentHasSubLoOrderEnforced={false}
-          lastPlayingLoResourceId=""
-          setTimeBetweenAttemptEnabled={mockSetTimeBetweenAttemptEnabled}
-          timeBetweenAttemptEnabled={false}
-          updatePlayerLoState={mockUpdatePlayerLoState}
-          isRootLoCompleted={false}
-          setEnrollViaModuleClick={mockSetEnrollViaModuleClick}
-        />
-      );
-
+      renderDeepLinkModule();
       expect(mockSetEnrollViaModuleClick).toHaveBeenCalledWith({
         id: 'training-1',
         moduleId: 'course:12345_67890_13549656_0',
@@ -1523,77 +1322,38 @@ describe('PrimeModuleItem', () => {
       });
     });
 
+    it('should trigger enrollment with skipPlayerLaunch=true when deeplink module is locked', () => {
+      window.location.hash = '#/course/12345/instance/67890?moduleId=13549656_0';
+      mockCheckIsEnrolled.mockReturnValue(false);
+      mockGetEnrollment.mockReturnValue(null);
+      renderDeepLinkModule({ canPlay: false });
+      expect(mockSetEnrollViaModuleClick).toHaveBeenCalledWith({
+        id: 'training-1',
+        moduleId: 'course:12345_67890_13549656_0',
+        instanceId: 'instance-1',
+        isMultienrolled: false,
+        isAutoPlay: true,
+        skipPlayerLaunch: true,
+      });
+    });
+
     it('should call notifyParentToCleanModuleParams on unmount when autoplay was triggered', async () => {
       window.location.hash = '#/course/12345/instance/67890?moduleId=13549656_0';
       mockCheckIsEnrolled.mockReturnValue(false);
       mockGetEnrollment.mockReturnValue(null);
       const overview = require('../../../almLib/utils/overview');
-
-      const { unmount } = renderWithIntl(
-        <PrimeModuleItem
-          training={mockTraining}
-          trainingInstance={mockTrainingInstance}
-          launchPlayerHandler={mockLaunchPlayerHandler}
-          loResource={deepLinkResource}
-          isPreviewEnabled={false}
-          canPlay={true}
-          updateFileSubmissionUrl={mockUpdateFileSubmissionUrl}
-          isParentLOEnrolled={false}
-          isRootLOEnrolled={false}
-          isRootLoPreviewEnabled={false}
-          isParentFlexLP={false}
-          parentHasEnforcedPrerequisites={false}
-          parentHasSubLoOrderEnforced={false}
-          lastPlayingLoResourceId=""
-          setTimeBetweenAttemptEnabled={mockSetTimeBetweenAttemptEnabled}
-          timeBetweenAttemptEnabled={false}
-          updatePlayerLoState={mockUpdatePlayerLoState}
-          isRootLoCompleted={false}
-          setEnrollViaModuleClick={mockSetEnrollViaModuleClick}
-        />
-      );
-
+      const { unmount } = renderDeepLinkModule();
       await act(async () => {});
       overview.notifyParentToCleanModuleParams.mockClear();
-      act(() => {
-        unmount();
-      });
-
+      act(() => { unmount(); });
       expect(overview.notifyParentToCleanModuleParams).toHaveBeenCalledTimes(1);
     });
 
     it('should not call notifyParentToCleanModuleParams on unmount when no deep link', () => {
       window.location.hash = '#/course/12345/instance/67890';
       const overview = require('../../../almLib/utils/overview');
-
-      const { unmount } = renderWithIntl(
-        <PrimeModuleItem
-          training={mockTraining}
-          trainingInstance={mockTrainingInstance}
-          launchPlayerHandler={mockLaunchPlayerHandler}
-          loResource={deepLinkResource}
-          isPreviewEnabled={false}
-          canPlay={true}
-          updateFileSubmissionUrl={mockUpdateFileSubmissionUrl}
-          isParentLOEnrolled={false}
-          isRootLOEnrolled={false}
-          isRootLoPreviewEnabled={false}
-          isParentFlexLP={false}
-          parentHasEnforcedPrerequisites={false}
-          parentHasSubLoOrderEnforced={false}
-          lastPlayingLoResourceId=""
-          setTimeBetweenAttemptEnabled={mockSetTimeBetweenAttemptEnabled}
-          timeBetweenAttemptEnabled={false}
-          updatePlayerLoState={mockUpdatePlayerLoState}
-          isRootLoCompleted={false}
-          setEnrollViaModuleClick={mockSetEnrollViaModuleClick}
-        />
-      );
-
-      act(() => {
-        unmount();
-      });
-
+      const { unmount } = renderDeepLinkModule();
+      act(() => { unmount(); });
       expect(overview.notifyParentToCleanModuleParams).not.toHaveBeenCalled();
     });
   });

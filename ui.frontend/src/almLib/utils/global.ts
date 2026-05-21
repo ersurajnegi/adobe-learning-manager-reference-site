@@ -426,7 +426,7 @@ export const getALMAccount = async (displayType?: string) => {
 
   const accountDataStr = getALMConfig().accountData;
   const accountData = accountDataStr ? JSON.parse(accountDataStr) : null;
-  const account = (accountData?.data?.attributes || {}) as PrimeAccount;
+  const account = { id: accountData?.data?.id, ...accountData?.data?.attributes } as PrimeAccount;
   return account;
 };
 
@@ -452,7 +452,7 @@ export const getComputedDisplayType = async (): Promise<string> => {
     //if we get displayType from widgetConfig
     if (widgetConfig.displayType) {
       displayType = widgetConfig.displayType;
-    } else {
+    } else if (getALMObject().isPrimeUserLoggedIn()) {
       const account = await getALMAccountInternal(displayType);
       if (account?.prlCriteria?.enabled) {
         displayType = 'DESKTOP_HOME_PRL_PG';

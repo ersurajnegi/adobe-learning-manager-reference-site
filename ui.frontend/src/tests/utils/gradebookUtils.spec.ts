@@ -460,6 +460,10 @@ describe('gradebookUtils', () => {
       expect(getModuleScorePercent(undefined)).toBeNull();
     });
 
+    it('returns null when maxScore is zero', () => {
+      expect(getModuleScorePercent({ score: 50, maxScore: 0 } as any)).toBeNull();
+    });
+
     it('computes (score / maxScore) × 100', () => {
       expect(getModuleScorePercent({ score: 75, maxScore: 100 } as any)).toBe(75);
       expect(getModuleScorePercent({ score: 1, maxScore: 4 } as any)).toBe(25);

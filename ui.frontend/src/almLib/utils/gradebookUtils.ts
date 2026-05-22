@@ -255,6 +255,9 @@ export function getModuleScorePercent(
     return null;
   }
   const { score, maxScore } = grade;
+  if (maxScore <= 0) {
+    return null;
+  }
   return Math.max(0, Math.min(100, (score / maxScore) * 100));
 }
 

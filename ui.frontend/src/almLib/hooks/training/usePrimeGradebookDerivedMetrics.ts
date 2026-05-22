@@ -46,7 +46,6 @@ export interface PrimeGradebookDerivedMetrics {
   /** Mandatory / completion-target progress for the banner. */
   progressMetrics: { completed: number; total: number };
   passingCriteriaText: string;
-  /** Display string for combined grade, or em dash when no contribution data. */
   aggregateFormatted: string;
   isCoursePassed: boolean;
 }

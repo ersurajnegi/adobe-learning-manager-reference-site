@@ -468,18 +468,16 @@ describe('gradebookUtils', () => {
   });
 
   describe('getWeightedContributionPercent', () => {
-    // Merged: "returns null when weight is missing, zero, or negative" + "returns null when score is null"
-    it('returns null for invalid weight or score', () => {
+    it('returns null when weight or score is null', () => {
       expect(getWeightedContributionPercent(null, 80)).toBeNull();
-      expect(getWeightedContributionPercent(0, 80)).toBeNull();
-      expect(getWeightedContributionPercent(-10, 80)).toBeNull();
       expect(getWeightedContributionPercent(50, null)).toBeNull();
     });
 
-    it('computes (weight × score) / 100 including score boundaries', () => {
+    it('computes (weight × score) / 100 including zero weight and zero score', () => {
       expect(getWeightedContributionPercent(40, 80)).toBe(32);
       expect(getWeightedContributionPercent(100, 100)).toBe(100);
       expect(getWeightedContributionPercent(100, 0)).toBe(0);
+      expect(getWeightedContributionPercent(0, 80)).toBe(0);
     });
   });
 

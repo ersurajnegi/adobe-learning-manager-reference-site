@@ -86,12 +86,16 @@ export const usePrimeGradebookDerivedMetrics = (
     [training, loResources, getGradeFormLoResourceId]
   );
 
+  const metricsModules = useMemo(
+    () => normalizeGradebookMetricsModules(training, loResources),
+    [training, loResources]
+  );
+
   const passingCriteriaText = useMemo(() => {
-    const metricsModules = normalizeGradebookMetricsModules(training, loResources);
     const count = getLoResourceCompletionTargetCount(metricsModules);
     const allCoreMandatory = metricsModules.length > 0 && metricsModules.every(m => m.mandatory);
     return getGradebookPassingCriteriaText(contentLocale, { count, allCoreMandatory });
-  }, [training, loResources, contentLocale]);
+  }, [metricsModules, contentLocale]);
 
   const aggregateFormatted = useMemo(
     () =>

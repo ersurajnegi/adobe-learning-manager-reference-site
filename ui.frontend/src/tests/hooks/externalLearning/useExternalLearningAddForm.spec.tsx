@@ -14,30 +14,20 @@ jest.mock('@utils/externalLearning', () => ({
   fetchExternalLearningSettings: jest.fn(),
 }));
 
-jest.mock('@utils/global', () => ({
-  getALMConfig: jest.fn(() => ({
-    primeApiURL: 'https://api.test.com/',
-    locale: 'en-US',
-  })),
-}));
-
-jest.mock('@utils/restAdapter', () => ({
-  RestAdapter: {
-    ajax: jest.fn(),
+jest.mock('@common/APIService', () => ({
+  default: {
+    submitExternalLearning: jest.fn(),
   },
 }));
 
-import React from 'react';
-import ReactDOM from 'react-dom';
 import { act } from '@testing-library/react';
 import { useExternalLearningAddForm } from '@hooks/externalLearning';
 import * as externalLearningUtils from '@utils/externalLearning';
-import { RestAdapter } from '@utils/restAdapter';
-import * as globalUtils from '@utils/global';
+import APIServiceInstance from '@common/APIService';
+import { createRenderHook } from '../../util/renderHook';
 
 const mockFetchSettings = externalLearningUtils.fetchExternalLearningSettings as jest.MockedFunction<typeof externalLearningUtils.fetchExternalLearningSettings>;
-const mockRestAdapterAjax = RestAdapter.ajax as jest.MockedFunction<typeof RestAdapter.ajax>;
-const mockGetALMConfig = globalUtils.getALMConfig as jest.MockedFunction<typeof globalUtils.getALMConfig>;
+const mockSubmitExternalLearning = APIServiceInstance.submitExternalLearning as jest.MockedFunction<typeof APIServiceInstance.submitExternalLearning>;
 
 function makeSettings(): any {
   return {
@@ -47,34 +37,11 @@ function makeSettings(): any {
   };
 }
 
-function renderHook() {
-  const result: any = { current: null };
-  const container = document.createElement('div');
-  document.body.appendChild(container);
-
-  act(() => {
-    ReactDOM.render(
-      React.createElement(() => {
-        result.current = useExternalLearningAddForm();
-        return null;
-      }),
-      container
-    );
-  });
-
-  return {
-    result,
-    unmount: () => {
-      act(() => { ReactDOM.unmountComponentAtNode(container); });
-      container.parentNode?.removeChild(container);
-    },
-  };
-}
+const renderHook = () => createRenderHook(() => useExternalLearningAddForm());
 
 describe('useExternalLearningAddForm', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockGetALMConfig.mockReturnValue({ primeApiURL: 'https://api.test.com/', locale: 'en-US' } as any);
   });
 
   describe('initial state', () => {
@@ -134,9 +101,9 @@ describe('useExternalLearningAddForm', () => {
   });
 
   describe('submitExternalLearning', () => {
-    it('submit_success_callsAjaxWithPostAndJsonPayload', async () => {
+    it('submit_success_forwardsPayloadToAPIService', async () => {
       mockFetchSettings.mockResolvedValue({ data: { attributes: makeSettings() } } as any);
-      mockRestAdapterAjax.mockResolvedValue(undefined as any);
+      mockSubmitExternalLearning.mockResolvedValue(undefined);
 
       let hookResult: any;
       await act(async () => { hookResult = renderHook(); });
@@ -144,36 +111,17 @@ describe('useExternalLearningAddForm', () => {
       const payload = { data: { type: 'externalLearning', attributes: { fields: [{ id: 'title', value: 'My Course' }] } } };
       await act(async () => { await hookResult.result.current.submitExternalLearning(payload); });
 
-      expect(mockRestAdapterAjax).toHaveBeenCalledWith({
-        url: 'https://api.test.com//externalLearnings',
-        method: 'POST',
-        body: JSON.stringify(payload),
-        headers: { 'Content-Type': 'application/json' },
-      });
+      expect(mockSubmitExternalLearning).toHaveBeenCalledWith(payload);
     });
 
     it('submit_apiError_throwsError', async () => {
       mockFetchSettings.mockResolvedValue({ data: { attributes: makeSettings() } } as any);
-      mockRestAdapterAjax.mockRejectedValue(new Error('POST failed'));
+      mockSubmitExternalLearning.mockRejectedValue(new Error('POST failed'));
 
       let hookResult: any;
       await act(async () => { hookResult = renderHook(); });
 
       await expect(hookResult.result.current.submitExternalLearning({})).rejects.toThrow('POST failed');
-    });
-
-    it('submit_usesConfigPrimeApiUrl', async () => {
-      mockGetALMConfig.mockReturnValue({ primeApiURL: 'https://custom.api.com/' } as any);
-      mockFetchSettings.mockResolvedValue({ data: { attributes: makeSettings() } } as any);
-      mockRestAdapterAjax.mockResolvedValue(undefined as any);
-
-      let hookResult: any;
-      await act(async () => { hookResult = renderHook(); });
-
-      await act(async () => { await hookResult.result.current.submitExternalLearning({}); });
-
-      const calledUrl = (mockRestAdapterAjax.mock.calls[0][0] as any).url;
-      expect(calledUrl).toContain('custom.api.com');
     });
   });
 });

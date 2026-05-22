@@ -23,7 +23,7 @@ governing permissions and limitations under the License.
   display: flex;
   align-items: center;
   background: transparent;
-  color: #0052CC;
+  color: var(--prime-color-link);
   border: none;
   font-size: 14px;
   font-weight: 500;

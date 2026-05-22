@@ -19,13 +19,12 @@ jest.mock('@utils/translationService', () => ({
   GetTranslation: jest.fn((key: string) => key),
 }));
 
-import React from 'react';
-import ReactDOM from 'react-dom';
 import { act } from '@testing-library/react';
 import { useExternalLearningForm, ExternalLearningFormOptions } from '@hooks/externalLearning/useExternalLearningForm';
 import * as uploadUtils from '@utils/uploadUtils';
 import * as translationService from '@utils/translationService';
 import { ExternalLearningSettings } from '@hooks/externalLearning/useExternalLearningSettings';
+import { createRenderHook } from '../../util/renderHook';
 
 const mockGetUploadInfo = uploadUtils.getUploadInfo as jest.MockedFunction<typeof uploadUtils.getUploadInfo>;
 const mockUploadFile = uploadUtils.uploadFile as jest.MockedFunction<typeof uploadUtils.uploadFile>;
@@ -62,29 +61,8 @@ function makeSettings(coreFieldOverrides: any[] = [], customFieldOverrides: any[
   };
 }
 
-function renderHook(settings: ExternalLearningSettings | null, options: ExternalLearningFormOptions = {}) {
-  const result: any = { current: null };
-  const container = document.createElement('div');
-  document.body.appendChild(container);
-
-  act(() => {
-    ReactDOM.render(
-      React.createElement(() => {
-        result.current = useExternalLearningForm(settings, options);
-        return null;
-      }),
-      container
-    );
-  });
-
-  return {
-    result,
-    unmount: () => {
-      act(() => { ReactDOM.unmountComponentAtNode(container); });
-      container.parentNode?.removeChild(container);
-    },
-  };
-}
+const renderHook = (settings: ExternalLearningSettings | null, options: ExternalLearningFormOptions = {}) =>
+  createRenderHook(() => useExternalLearningForm(settings, options));
 
 describe('useExternalLearningForm', () => {
   beforeEach(() => {

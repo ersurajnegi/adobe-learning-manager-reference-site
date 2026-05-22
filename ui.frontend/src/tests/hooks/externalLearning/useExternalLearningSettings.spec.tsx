@@ -14,11 +14,10 @@ jest.mock('@utils/externalLearning', () => ({
   fetchExternalLearningSettings: jest.fn(),
 }));
 
-import React from 'react';
-import ReactDOM from 'react-dom';
 import { act } from '@testing-library/react';
 import { useExternalLearningSettings } from '@hooks/externalLearning/useExternalLearningSettings';
 import * as externalLearningUtils from '@utils/externalLearning';
+import { createRenderHook } from '../../util/renderHook';
 
 const mockFetchSettings = externalLearningUtils.fetchExternalLearningSettings as jest.MockedFunction<typeof externalLearningUtils.fetchExternalLearningSettings>;
 
@@ -35,29 +34,7 @@ function makeSettings(overrides: any = {}): any {
   };
 }
 
-function renderHook() {
-  const result: any = { current: null };
-  const container = document.createElement('div');
-  document.body.appendChild(container);
-
-  act(() => {
-    ReactDOM.render(
-      React.createElement(() => {
-        result.current = useExternalLearningSettings();
-        return null;
-      }),
-      container
-    );
-  });
-
-  return {
-    result,
-    unmount: () => {
-      act(() => { ReactDOM.unmountComponentAtNode(container); });
-      container.parentNode?.removeChild(container);
-    },
-  };
-}
+const renderHook = () => createRenderHook(() => useExternalLearningSettings());
 
 describe('useExternalLearningSettings', () => {
   beforeEach(() => {

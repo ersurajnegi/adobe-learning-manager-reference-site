@@ -6,27 +6,22 @@ import { ALMErrorBoundary } from '../Common/ALMErrorBoundary';
 import { ALMLoader } from '../Common/ALMLoader';
 import { ALMPopup, ALMPopupContent } from '../ALMPopup/ALMPopup';
 import { getALMConfig, getALMObject } from '../../utils/global';
-import { GetTranslation } from '../../utils/translationService';
+import { GetTranslation, GetTranslationsReplaced } from '../../utils/translationService';
 import { modifyTimeDDMMYY } from '../../utils/dateTime';
 import { updateExternalLearning } from '../../utils/externalLearning';
 import { useExternalLearningDetail, EnrichedField } from '../../hooks/externalLearning';
 import { useExternalLearningForm, DateType, ExternalLearningFormOptions } from '../../hooks/externalLearning/useExternalLearningForm';
 import { ExternalLearningSettings } from '../../hooks/externalLearning/useExternalLearningSettings';
 import ExternalLearningFormFields from './ExternalLearningFormFields';
-import { STATUS_CONFIG, ExternalLearningStatus } from './externalLearningConstants';
+import ExternalLearningBreadcrumb from './ExternalLearningBreadcrumb';
+import { STATUS_CONFIG, STATUS_STYLE_KEY, ExternalLearningStatus, safeGetFileName } from './externalLearningConstants';
 import styles from './PrimeExternalLearningDetailContainer.module.css';
 import addFormStyles from './PrimeExternalLearningAddForm.module.css';
-
-const STATUS_BADGE_CLASS: Record<ExternalLearningStatus, string> = {
-  APPROVED: styles.statusApproved,
-  REJECTED: styles.statusRejected,
-  PENDING:  styles.statusPending,
-};
 
 const StatusBadge = ({ status }: { status: string }) => {
   const key = (STATUS_CONFIG[status as ExternalLearningStatus] ? status : 'PENDING') as ExternalLearningStatus;
   return (
-    <span className={`${styles.statusBadge} ${STATUS_BADGE_CLASS[key]}`}>
+    <span className={`${styles.statusBadge} ${styles[STATUS_STYLE_KEY[key]]}`}>
       {GetTranslation(STATUS_CONFIG[key].labelKey)}
     </span>
   );
@@ -100,15 +95,15 @@ const handleDownload = async (url: string, fileName: string) => {
     document.body.removeChild(link);
     URL.revokeObjectURL(objectUrl);
   } catch {
-    window.open(url, '_blank');
+    ToastQueue.negative(GetTranslation('alm.text.externalLearning.downloadError'), { timeout: 3000 });
   }
 };
 
-const safeGetFileName = (url: string): string => {
+const isSafeUrl = (url: string): boolean => {
   try {
-    return new URL(url).pathname.split('/').pop() || '';
+    return new URL(url).protocol === 'https:';
   } catch {
-    return url.split('/').pop() || '';
+    return false;
   }
 };
 
@@ -253,6 +248,7 @@ const PrimeExternalLearningDetailContainer = ({ id }: Props) => {
   const locale = getALMConfig().locale || 'en-US';
   const [previewOpen, setPreviewOpen] = useState(false);
   const [isPreviewLoading, setIsPreviewLoading] = useState(false);
+  const [previewContentType, setPreviewContentType] = useState('');
   const [isEditing, setIsEditing] = useState(false);
   const [editKey, setEditKey] = useState(0);
   const [pendingSubmit, setPendingSubmit] = useState(false);
@@ -265,14 +261,28 @@ const PrimeExternalLearningDetailContainer = ({ id }: Props) => {
     () => getALMObject().navigateToExternalLearningPage(), []
   );
 
-  const titleField = enrichedFields.find((f) => f.id === 'title');
-  const title = submission?.title || (titleField?.rawValue != null ? String(titleField.rawValue) : '');
+  const title = submission?.title || '';
   const status = submission?.status || 'PENDING';
   const modifiedAt = submission?.modifiedAt;
   const submissionUrl: string = submission?.submissionUrl || '';
   const reviewerRemarks: string = submission?.reviewerComment || '';
   const attachmentFileName = submissionUrl ? safeGetFileName(submissionUrl) : '';
-  const isImageAttachment = /\.(png|jpg|jpeg|gif|webp|svg|bmp)$/i.test(attachmentFileName);
+  const isImageAttachment = previewContentType
+    ? previewContentType.startsWith('image/')
+    : /\.(png|jpg|jpeg|gif|webp|svg|bmp)$/i.test(attachmentFileName);
+
+  const handleOpenPreview = async () => {
+    setIsPreviewLoading(true);
+    setPreviewOpen(true);
+    if (!previewContentType && submissionUrl) {
+      try {
+        const res = await fetch(submissionUrl, { method: 'HEAD' });
+        setPreviewContentType(res.headers.get('Content-Type') || '');
+      } catch {
+        // CORS or network failure — extension fallback remains active
+      }
+    }
+  };
 
   const handleStartEdit = () => {
     const { formValues, dateTypes } = buildInitialFormState(enrichedFields);
@@ -291,17 +301,11 @@ const PrimeExternalLearningDetailContainer = ({ id }: Props) => {
       <Provider theme={lightTheme} colorScheme={'light'}>
         <div className={styles.pageContainer}>
           <div className={styles.headerContainer}>
-            <nav className={styles.breadcrumb} aria-label="breadcrumb">
-              <button className={styles.breadcrumbLink} onClick={handleNavigateToMyLearning}>
-                {GetTranslation('alm.text.myLearning', true)}
-              </button>
-              <span className={styles.breadcrumbSeparator}>{'>'}</span>
-              <button className={styles.breadcrumbLink} onClick={handleNavigateToExternalLearning}>
-                {GetTranslation('alm.text.externalLearning', true)}
-              </button>
-              <span className={styles.breadcrumbSeparator}>{'>'}</span>
-              <span className={styles.breadcrumbCurrent}>{title}</span>
-            </nav>
+            <ExternalLearningBreadcrumb
+              onMyLearningClick={handleNavigateToMyLearning}
+              onExternalLearningClick={handleNavigateToExternalLearning}
+              currentLabel={title}
+            />
           </div>
 
           {isLoading && <ALMLoader classes={styles.loader} />}
@@ -394,7 +398,7 @@ const PrimeExternalLearningDetailContainer = ({ id }: Props) => {
                           <div className={styles.attachmentActions}>
                             <button
                               className={styles.attachmentAction}
-                              onClick={() => { setIsPreviewLoading(true); setPreviewOpen(true); }}
+                              onClick={handleOpenPreview}
                             >
                               {GetTranslation('text.externallearning.detail.view')}
                             </button>
@@ -418,7 +422,7 @@ const PrimeExternalLearningDetailContainer = ({ id }: Props) => {
                       <span className={styles.fieldValue}>{reviewerRemarks || '-'}</span>
                       {(reviewerName || submission?.reviewedAt) && (
                         <span className={styles.reviewedByLine}>
-                          {`- ${GetTranslation('text.externallearning.detail.reviewedBy')} ${reviewerName} ${GetTranslation('text.externallearning.detail.on')} ${modifyTimeDDMMYY(submission?.reviewedAt || '', locale)}`}
+                          {GetTranslationsReplaced('alm.externalLearning.reviewedByOn', { name: reviewerName, date: modifyTimeDDMMYY(submission?.reviewedAt || '', locale) })}
                         </span>
                       )}
                     </div>
@@ -437,7 +441,7 @@ const PrimeExternalLearningDetailContainer = ({ id }: Props) => {
                 <Divider />
                 <Content UNSAFE_className={styles.previewContent}>
                   {isPreviewLoading && <ALMLoader classes={styles.previewLoader} />}
-                  {isImageAttachment ? (
+                  {isSafeUrl(submissionUrl) && (isImageAttachment ? (
                     <img
                       src={submissionUrl}
                       className={`${styles.previewImage}${isPreviewLoading ? ` ${styles.hidden}` : ''}`}
@@ -449,10 +453,10 @@ const PrimeExternalLearningDetailContainer = ({ id }: Props) => {
                       src={submissionUrl}
                       className={`${styles.previewIframe}${isPreviewLoading ? ` ${styles.hidden}` : ''}`}
                       title={attachmentFileName}
-                      sandbox="allow-scripts allow-same-origin"
+                      sandbox="allow-scripts"
                       onLoad={() => setIsPreviewLoading(false)}
                     />
-                  )}
+                  ))}
                 </Content>
               </Dialog>
             )}

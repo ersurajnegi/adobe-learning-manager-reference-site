@@ -1392,6 +1392,7 @@
   "text.externallearning.detail.view": "View",
   "text.externallearning.detail.reviewedBy": "Reviewed by",
   "text.externallearning.detail.on": "on",
+  "alm.externalLearning.reviewedByOn": "- Reviewed by ${name} on ${date}",
   "text.externallearning.detail.edit": "Edit",
   "text.externallearning.detail.updateConfirmTitle": "Update external learning",
   "text.externallearning.detail.updateSuccess": "External learning updated successfully",
@@ -1405,10 +1406,12 @@
   "text.externallearning.file.tooLarge": "File size must not exceed 50 MB.",
   "text.externallearning.file.uploadFailed": "File upload failed. Please try again.",
   "text.externallearning.file.uploading": "Uploading file...",
+  "text.externallearning.file.onlyOneAllowed": "Only one attachment is supported.",
   "text.externallearning.score.exceeded": "Score achieved cannot exceed the maximum score.",
   "alm.text.submitExternalLearning": "Submit external learning",
   "alm.text.submitExternalLearning.message": "Once submitted, this will be reviewed by your manager. You can edit the details until it is reviewed. It will be added to your external learning list upon approval.",
   "alm.text.doYouWantToContinue": "Do you want to continue?",
   "alm.text.externalLearning.submittedForReview": "External learning submitted for review",
-  "alm.text.externalLearning.submitError": "Failed to submit external learning. Please try again."
+  "alm.text.externalLearning.submitError": "Failed to submit external learning. Please try again.",
+  "alm.text.externalLearning.downloadError": "Failed to download the file. Please try again."
 }

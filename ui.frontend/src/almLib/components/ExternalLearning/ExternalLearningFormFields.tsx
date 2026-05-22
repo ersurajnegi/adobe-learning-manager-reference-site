@@ -9,28 +9,12 @@ import {
   TextField,
 } from '@adobe/react-spectrum';
 import { Button as AriaButton, DropZone, FileTrigger } from 'react-aria-components';
-import { getALMConfig } from '../../utils/global';
 import { FILE_UPLOAD_ICON } from '../../utils/inline_svg';
 import { GetTranslation } from '../../utils/translationService';
 import { ExternalLearningField, ExternalLearningSettings } from '../../hooks/externalLearning/useExternalLearningSettings';
 import { ExternalLearningFormState } from '../../hooks/externalLearning/useExternalLearningForm';
+import { ACCEPTED_FILE_TYPES, getLocalizedRecord, safeGetFileName } from './externalLearningConstants';
 import styles from './PrimeExternalLearningAddForm.module.css';
-
-const ACCEPTED_FILE_TYPES = [
-  'application/pdf',
-  'image/jpeg',
-  'image/png',
-  'application/msword',
-  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-];
-
-const getLocalizedRecord = (record: Record<string, string>): string => {
-  const locale = getALMConfig().locale || 'en-US';
-  if (record[locale]) return record[locale];
-  const normalized = locale.replace('-', '_');
-  const denormalized = locale.replace('_', '-');
-  return record[normalized] || record[denormalized] || record['en_US'] || record['en-US'] || Object.values(record)[0] || '';
-};
 
 const getLabel = (label: string | Record<string, string>): string => {
   if (typeof label === 'string') return GetTranslation(label);
@@ -238,7 +222,7 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
               </ul>
             )}
             {!isUploading && !fileNames[field.id]?.length && submissionUrl && (
-              <p className={styles.fileName}>{new URL(submissionUrl).pathname.split('/').pop()}</p>
+              <p className={styles.fileName}>{safeGetFileName(submissionUrl)}</p>
             )}
           </DropZone>
           {(fileErrors[field.id] || fieldErrors[field.id]) && (

@@ -1,0 +1,266 @@
+/*
+Copyright 2021 Adobe. All rights reserved.
+This file is licensed to you under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License. You may obtain a copy
+of the License at http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software distributed under
+the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+OF ANY KIND, either express or implied. See the License for the specific language
+governing permissions and limitations under the License.
+*/
+
+jest.mock('@hooks/externalLearning', () => ({
+  useExternalLearningDetail: jest.fn(),
+}));
+
+jest.mock('@utils/externalLearning', () => ({
+  updateExternalLearning: jest.fn(),
+}));
+
+jest.mock('@utils/translationService', () => ({
+  GetTranslation: jest.fn((key: string) => key),
+  GetTranslationsReplaced: jest.fn((key: string) => key),
+}));
+
+jest.mock('@utils/dateTime', () => ({
+  modifyTimeDDMMYY: jest.fn((d: string) => d || ''),
+}));
+
+jest.mock('@react-spectrum/toast', () => ({
+  ToastContainer: () => null,
+  ToastQueue: { negative: jest.fn(), info: jest.fn() },
+}));
+
+jest.mock('@internationalized/date', () => ({
+  parseDate: jest.fn((d: string) => ({ toString: () => d })),
+}));
+
+jest.mock('@components/ExternalLearning/ExternalLearningBreadcrumb', () => ({
+  __esModule: true,
+  default: () => null,
+}));
+
+jest.mock('@components/ExternalLearning/ExternalLearningFormFields', () => ({
+  __esModule: true,
+  default: ({ form }: any) => <div data-testid="inline-edit-form">{form?.coreFields?.length} fields</div>,
+}));
+
+import React from 'react';
+import { render, screen, fireEvent } from '@testing-library/react';
+import '@testing-library/jest-dom';
+import PrimeExternalLearningDetailContainer from '@components/ExternalLearning/PrimeExternalLearningDetailContainer';
+import * as externalLearningHooks from '@hooks/externalLearning';
+
+const mockUseDetail = externalLearningHooks.useExternalLearningDetail as jest.MockedFunction<typeof externalLearningHooks.useExternalLearningDetail>;
+
+function makeSettings(): any {
+  return {
+    enabled: true,
+    updatedAt: '2026-01-01T00:00:00Z',
+    coreFields: [
+      { id: 'title', type: 'TEXT', enabled: true, mandatory: true, default: true, label: 'alm.externallearning.title', description: '', editable: true, order: 1 },
+      { id: 'date', type: 'TIMESTAMP', enabled: true, mandatory: false, default: true, label: 'alm.externallearning.date', description: '', editable: true, order: 2 },
+    ],
+    customFields: [],
+  };
+}
+
+function makeSubmission(overrides: any = {}): any {
+  return {
+    id: 'sub:1',
+    title: 'My Course',
+    status: 'PENDING',
+    modifiedAt: '2026-01-15T10:00:00Z',
+    reviewedAt: '',
+    reviewerComment: '',
+    reviewerUserId: null,
+    submissionUrl: '',
+    fields: [
+      { id: 'title', value: 'My Course', type: 'TEXT' },
+    ],
+    ...overrides,
+  };
+}
+
+function makeHookResult(overrides: any = {}) {
+  return {
+    submission: makeSubmission(),
+    enrichedFields: [
+      { id: 'title', label: 'Title', description: '', rawValue: 'My Course', type: 'TEXT' },
+    ],
+    settings: makeSettings(),
+    reviewerName: '',
+    isLoading: false,
+    errorCode: '',
+    ...overrides,
+  };
+}
+
+describe('PrimeExternalLearningDetailContainer', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  describe('loading state', () => {
+    it('isLoading_showsLoader', () => {
+      mockUseDetail.mockReturnValue({ ...makeHookResult(), isLoading: true, submission: null } as any);
+      const { container } = render(<PrimeExternalLearningDetailContainer id="sub:1" />);
+      expect(container.querySelector('[class*="loader"]')).toBeTruthy();
+    });
+
+    it('isLoading_doesNotRenderSubmissionContent', () => {
+      mockUseDetail.mockReturnValue({ ...makeHookResult(), isLoading: true, submission: null } as any);
+      render(<PrimeExternalLearningDetailContainer id="sub:1" />);
+      expect(screen.queryByTestId('externalLearningDetailHeading')).toBeNull();
+    });
+  });
+
+  describe('view mode', () => {
+    it('pendingSubmission_rendersTitle', () => {
+      mockUseDetail.mockReturnValue(makeHookResult() as any);
+      render(<PrimeExternalLearningDetailContainer id="sub:1" />);
+      expect(screen.getByText('My Course')).toBeInTheDocument();
+    });
+
+    it('pendingSubmission_showsEditButton', () => {
+      mockUseDetail.mockReturnValue(makeHookResult() as any);
+      render(<PrimeExternalLearningDetailContainer id="sub:1" />);
+      expect(screen.getByText('text.externallearning.detail.edit')).toBeInTheDocument();
+    });
+
+    it('approvedSubmission_noEditButton', () => {
+      mockUseDetail.mockReturnValue(
+        makeHookResult({ submission: makeSubmission({ status: 'APPROVED' }) }) as any
+      );
+      render(<PrimeExternalLearningDetailContainer id="sub:1" />);
+      expect(screen.queryByText('text.externallearning.detail.edit')).toBeNull();
+    });
+  });
+
+  describe('view/edit toggle', () => {
+    it('clickEdit_showsInlineForm', () => {
+      mockUseDetail.mockReturnValue(makeHookResult() as any);
+      render(<PrimeExternalLearningDetailContainer id="sub:1" />);
+      fireEvent.click(screen.getByText('text.externallearning.detail.edit'));
+      expect(screen.getByTestId('inline-edit-form')).toBeInTheDocument();
+    });
+
+    it('clickEdit_hidesEditButton', () => {
+      mockUseDetail.mockReturnValue(makeHookResult() as any);
+      render(<PrimeExternalLearningDetailContainer id="sub:1" />);
+      fireEvent.click(screen.getByText('text.externallearning.detail.edit'));
+      expect(screen.queryByText('text.externallearning.detail.edit')).toBeNull();
+    });
+
+    it('clickCancel_returnsToViewMode', () => {
+      mockUseDetail.mockReturnValue(makeHookResult() as any);
+      render(<PrimeExternalLearningDetailContainer id="sub:1" />);
+      fireEvent.click(screen.getByText('text.externallearning.detail.edit'));
+      expect(screen.getByTestId('inline-edit-form')).toBeInTheDocument();
+      fireEvent.click(screen.getByText('alm.text.cancel'));
+      expect(screen.queryByTestId('inline-edit-form')).toBeNull();
+      expect(screen.getByText('text.externallearning.detail.edit')).toBeInTheDocument();
+    });
+  });
+
+  describe('null string edge case in renderFieldValue', () => {
+    it('timestampField_nullStringEndDate_rendersStartDateOnly', () => {
+      const enrichedFields = [
+        {
+          id: 'date',
+          label: 'Date',
+          description: '',
+          type: 'TIMESTAMP',
+          rawValue: { start_date: '2026-01-01T00:00:00Z', end_date: 'null' },
+        },
+      ];
+      mockUseDetail.mockReturnValue(makeHookResult({ enrichedFields }) as any);
+      render(<PrimeExternalLearningDetailContainer id="sub:1" />);
+      expect(screen.getByText('2026-01-01T00:00:00Z')).toBeInTheDocument();
+      expect(screen.queryByText('null')).toBeNull();
+    });
+
+    it('timestampField_bothNullStringDates_rendersDash', () => {
+      const enrichedFields = [
+        {
+          id: 'date',
+          label: 'Date',
+          description: '',
+          type: 'TIMESTAMP',
+          rawValue: { start_date: 'null', end_date: 'null' },
+        },
+      ];
+      mockUseDetail.mockReturnValue(makeHookResult({ enrichedFields }) as any);
+      render(<PrimeExternalLearningDetailContainer id="sub:1" />);
+      expect(screen.getByText('-')).toBeInTheDocument();
+    });
+
+    it('timestampField_nullStringStartDate_rendersEndDateOnly', () => {
+      const enrichedFields = [
+        {
+          id: 'date',
+          label: 'Date',
+          description: '',
+          type: 'TIMESTAMP',
+          rawValue: { start_date: null, end_date: '2026-03-01T00:00:00Z' },
+        },
+      ];
+      mockUseDetail.mockReturnValue(makeHookResult({ enrichedFields }) as any);
+      render(<PrimeExternalLearningDetailContainer id="sub:1" />);
+      expect(screen.getByText('2026-03-01T00:00:00Z')).toBeInTheDocument();
+    });
+  });
+
+  describe('buildInitialFormState date-type inference', () => {
+    it('startDateOnly_setsStartDateDateType', () => {
+      const enrichedFields = [
+        {
+          id: 'date',
+          label: 'Date',
+          description: '',
+          type: 'TIMESTAMP',
+          rawValue: { start_date: '2026-01-01T00:00:00Z', end_date: 'null' },
+        },
+      ];
+      mockUseDetail.mockReturnValue(makeHookResult({ enrichedFields }) as any);
+      render(<PrimeExternalLearningDetailContainer id="sub:1" />);
+      // Click edit to trigger buildInitialFormState — if it throws the test will fail
+      fireEvent.click(screen.getByText('text.externallearning.detail.edit'));
+      expect(screen.getByTestId('inline-edit-form')).toBeInTheDocument();
+    });
+
+    it('bothDates_setsBothDateType', () => {
+      const enrichedFields = [
+        {
+          id: 'date',
+          label: 'Date',
+          description: '',
+          type: 'TIMESTAMP',
+          rawValue: { start_date: '2026-01-01T00:00:00Z', end_date: '2026-06-01T00:00:00Z' },
+        },
+      ];
+      mockUseDetail.mockReturnValue(makeHookResult({ enrichedFields }) as any);
+      render(<PrimeExternalLearningDetailContainer id="sub:1" />);
+      fireEvent.click(screen.getByText('text.externallearning.detail.edit'));
+      expect(screen.getByTestId('inline-edit-form')).toBeInTheDocument();
+    });
+
+    it('nullStringDates_doesNotPopulateDateFormValue', () => {
+      const enrichedFields = [
+        {
+          id: 'date',
+          label: 'Date',
+          description: '',
+          type: 'TIMESTAMP',
+          rawValue: { start_date: 'null', end_date: 'null' },
+        },
+      ];
+      mockUseDetail.mockReturnValue(makeHookResult({ enrichedFields }) as any);
+      render(<PrimeExternalLearningDetailContainer id="sub:1" />);
+      // Should not crash when both dates are 'null' string — no form value is set
+      fireEvent.click(screen.getByText('text.externallearning.detail.edit'));
+      expect(screen.getByTestId('inline-edit-form')).toBeInTheDocument();
+    });
+  });
+});

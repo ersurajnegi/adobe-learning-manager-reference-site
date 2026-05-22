@@ -170,7 +170,7 @@ export interface PrimeExternalLearningSubmission {
   modifiedAt: string;
   reviewedAt: string;
   reviewerComment: string;
-  reviewerUserId: PrimeUser;
+  reviewerUserId?: { id: string };
   status: string;
   submissionUrl: string;
   title: string;

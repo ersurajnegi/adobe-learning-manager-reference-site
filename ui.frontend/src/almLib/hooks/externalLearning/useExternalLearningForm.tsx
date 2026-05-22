@@ -1,6 +1,7 @@
 import { Dispatch, SetStateAction, useState } from 'react';
 import { getUploadInfo, uploadFile } from '../../utils/uploadUtils';
 import { GetTranslation } from '../../utils/translationService';
+import { ACCEPTED_FILE_TYPES } from '../../components/ExternalLearning/externalLearningConstants';
 import { ExternalLearningField, ExternalLearningSettings } from './useExternalLearningSettings';
 
 export type DateType = 'startDate' | 'endDate' | 'both';
@@ -35,13 +36,7 @@ export interface ExternalLearningFormOptions {
   initialFileNames?: Record<string, string[]>;
 }
 
-const ALLOWED_MIME_TYPES = new Set([
-  'application/pdf',
-  'image/jpeg',
-  'image/png',
-  'application/msword',
-  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-]);
+const ALLOWED_MIME_TYPES = new Set(ACCEPTED_FILE_TYPES);
 
 export const useExternalLearningForm = (
   form: ExternalLearningSettings | null,
@@ -77,6 +72,10 @@ export const useExternalLearningForm = (
 
   const handleFiles = async (id: string, files: File[]) => {
     if (!files.length) return;
+    if (files.length > 1) {
+      setFileErrors((prev) => ({ ...prev, [id]: GetTranslation('text.externallearning.file.onlyOneAllowed') }));
+      return;
+    }
     const file = files[0];
     if (!ALLOWED_MIME_TYPES.has(file.type)) {
       setFileErrors((prev) => ({ ...prev, [id]: GetTranslation('text.externallearning.file.invalidType') }));
@@ -130,7 +129,7 @@ export const useExternalLearningForm = (
           max_score: rawValue?.maxScore ? Number(rawValue.maxScore) : null,
         };
       } else if (field.id === 'duration' && field.type === 'TEXT') {
-        value = rawValue?.value ? `${rawValue.value} ${(rawValue.unit || 'YEARS').toLowerCase()}` : null;
+        value = rawValue?.value ? `${rawValue.value} ${rawValue.unit || 'YEARS'}` : null;
       } else {
         value = rawValue || null;
       }

@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { PrimeExternalLearningSubmission } from '../../models/PrimeModels';
 import { fetchExternalLearnings, fetchExternalLearningsByUrl } from '../../utils/externalLearning';
 
+const EXTERNAL_LEARNINGS_PAGE_LIMIT = '10';
+
 export const useExternalLearning = () => {
   const [submissions, setSubmissions] = useState<PrimeExternalLearningSubmission[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -12,7 +14,7 @@ export const useExternalLearning = () => {
   useEffect(() => {
     const load = async () => {
       try {
-        const parsed = await fetchExternalLearnings({ 'page[offset]': '0', 'page[limit]': '10' });
+        const parsed = await fetchExternalLearnings({ 'page[offset]': '0', 'page[limit]': EXTERNAL_LEARNINGS_PAGE_LIMIT });
         setSubmissions(parsed?.externalLearningList || []);
         setNextLink(parsed?.links?.next || '');
         setErrorCode('');

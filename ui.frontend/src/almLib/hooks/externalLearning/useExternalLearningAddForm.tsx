@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getALMConfig } from '../../utils/global';
-import { RestAdapter } from '../../utils/restAdapter';
+import APIServiceInstance from '../../common/APIService';
 import { fetchExternalLearningSettings } from '../../utils/externalLearning';
 import { ExternalLearningSettings } from './useExternalLearningSettings';
 
@@ -26,12 +25,7 @@ export const useExternalLearningAddForm = () => {
   }, []);
 
   const submitExternalLearning = async (payload: object): Promise<void> => {
-    await RestAdapter.ajax({
-      url: `${getALMConfig().primeApiURL}/externalLearnings`,
-      method: 'POST',
-      body: JSON.stringify(payload),
-      headers: { 'Content-Type': 'application/json' },
-    });
+    await APIServiceInstance.submitExternalLearning(payload);
   };
 
   return { externalLearningForm, isLoading, errorCode, submitExternalLearning };

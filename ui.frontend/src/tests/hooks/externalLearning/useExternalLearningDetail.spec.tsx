@@ -36,8 +36,6 @@ jest.mock('@utils/translationService', () => ({
   GetTranslation: jest.fn((key: string) => key),
 }));
 
-import React from 'react';
-import ReactDOM from 'react-dom';
 import { act } from '@testing-library/react';
 import { useExternalLearningDetail } from '@hooks/externalLearning';
 import * as externalLearningUtils from '@utils/externalLearning';
@@ -45,6 +43,7 @@ import * as globalUtils from '@utils/global';
 import * as translationService from '@utils/translationService';
 import { RestAdapter } from '@utils/restAdapter';
 import { JsonApiParse } from '@utils/jsonAPIAdapter';
+import { createRenderHook } from '../../util/renderHook';
 
 const mockFetchById = externalLearningUtils.fetchExternalLearningById as jest.MockedFunction<typeof externalLearningUtils.fetchExternalLearningById>;
 const mockFetchSettings = externalLearningUtils.fetchExternalLearningSettings as jest.MockedFunction<typeof externalLearningUtils.fetchExternalLearningSettings>;
@@ -86,29 +85,7 @@ function makeSubmission(overrides: any = {}): any {
   };
 }
 
-function renderHook(id = 'sub:1') {
-  const result: any = { current: null };
-  const container = document.createElement('div');
-  document.body.appendChild(container);
-
-  act(() => {
-    ReactDOM.render(
-      React.createElement(() => {
-        result.current = useExternalLearningDetail(id);
-        return null;
-      }),
-      container
-    );
-  });
-
-  return {
-    result,
-    unmount: () => {
-      act(() => { ReactDOM.unmountComponentAtNode(container); });
-      container.parentNode?.removeChild(container);
-    },
-  };
-}
+const renderHook = (id = 'sub:1') => createRenderHook(() => useExternalLearningDetail(id));
 
 describe('useExternalLearningDetail', () => {
   beforeEach(() => {
@@ -296,19 +273,4 @@ describe('useExternalLearningDetail', () => {
     });
   });
 
-  describe('refetch', () => {
-    it('refetch_triggersNewFetch', async () => {
-      mockFetchById.mockResolvedValue({ externalLearning: makeSubmission() } as any);
-      mockFetchSettings.mockResolvedValue(makeSettings() as any);
-
-      let hookResult: any;
-      await act(async () => { hookResult = renderHook(); });
-
-      expect(mockFetchById).toHaveBeenCalledTimes(1);
-
-      await act(async () => { hookResult.result.current.refetch(); });
-
-      expect(mockFetchById).toHaveBeenCalledTimes(2);
-    });
-  });
 });

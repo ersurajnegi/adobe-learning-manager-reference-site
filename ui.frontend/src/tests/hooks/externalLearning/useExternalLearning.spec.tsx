@@ -15,11 +15,10 @@ jest.mock('@utils/externalLearning', () => ({
   fetchExternalLearningsByUrl: jest.fn(),
 }));
 
-import React from 'react';
-import ReactDOM from 'react-dom';
 import { act } from '@testing-library/react';
 import { useExternalLearning } from '@hooks/externalLearning';
 import * as externalLearningUtils from '@utils/externalLearning';
+import { createRenderHook } from '../../util/renderHook';
 
 const mockFetchExternalLearnings = externalLearningUtils.fetchExternalLearnings as jest.MockedFunction<typeof externalLearningUtils.fetchExternalLearnings>;
 const mockFetchExternalLearningsByUrl = externalLearningUtils.fetchExternalLearningsByUrl as jest.MockedFunction<typeof externalLearningUtils.fetchExternalLearningsByUrl>;
@@ -34,29 +33,7 @@ function makeSubmission(overrides: any = {}): any {
   };
 }
 
-function renderHook() {
-  const result: any = { current: null };
-  const container = document.createElement('div');
-  document.body.appendChild(container);
-
-  act(() => {
-    ReactDOM.render(
-      React.createElement(() => {
-        result.current = useExternalLearning();
-        return null;
-      }),
-      container
-    );
-  });
-
-  return {
-    result,
-    unmount: () => {
-      act(() => { ReactDOM.unmountComponentAtNode(container); });
-      container.parentNode?.removeChild(container);
-    },
-  };
-}
+const renderHook = () => createRenderHook(() => useExternalLearning());
 
 describe('useExternalLearning', () => {
   beforeEach(() => {

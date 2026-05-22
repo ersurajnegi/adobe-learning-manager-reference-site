@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { ToastContainer, ToastQueue } from '@react-spectrum/toast';
 import { Heading, lightTheme, Provider } from '@adobe/react-spectrum';
 import { ALMErrorBoundary } from '../Common/ALMErrorBoundary';
@@ -9,11 +9,20 @@ import { GetTranslation } from '../../utils/translationService';
 import { useExternalLearningAddForm } from '../../hooks/externalLearning';
 import { useExternalLearningForm } from '../../hooks/externalLearning/useExternalLearningForm';
 import ExternalLearningFormFields from './ExternalLearningFormFields';
+import ExternalLearningBreadcrumb from './ExternalLearningBreadcrumb';
 import styles from './PrimeExternalLearningAddForm.module.css';
 
 const PrimeExternalLearningAddForm = () => {
   const { externalLearningForm, isLoading, submitExternalLearning } = useExternalLearningAddForm();
   const formState = useExternalLearningForm(externalLearningForm);
+  const navTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (navTimerRef.current !== null) clearTimeout(navTimerRef.current);
+    };
+  }, []);
+
   const {
     isUploading, isSubmitting, setIsSubmitting,
     isConfirmOpen, setIsConfirmOpen,
@@ -37,7 +46,8 @@ const PrimeExternalLearningAddForm = () => {
       await submitExternalLearning(buildPayload());
       setShowToastBackdrop(true);
       ToastQueue.info(GetTranslation('alm.text.externalLearning.submittedForReview'), { timeout: 2000 });
-      setTimeout(() => {
+      navTimerRef.current = setTimeout(() => {
+        navTimerRef.current = null;
         setShowToastBackdrop(false);
         getALMObject().navigateToExternalLearningPage();
       }, 2000);
@@ -54,15 +64,10 @@ const PrimeExternalLearningAddForm = () => {
       <Provider theme={lightTheme} colorScheme={'light'}>
         <div className={styles.pageContainer}>
           <div className={styles.headerContainer}>
-            <nav className={styles.breadcrumb} aria-label="breadcrumb">
-              <button className={styles.breadcrumbLink} onClick={handleNavigateToMyLearning}>
-                {GetTranslation('alm.text.myLearning', true)}
-              </button>
-              <span className={styles.breadcrumbSeparator}>{'>'}</span>
-              <button className={styles.breadcrumbLink} onClick={handleCancel}>
-                {GetTranslation('alm.text.externalLearning', true)}
-              </button>
-            </nav>
+            <ExternalLearningBreadcrumb
+              onMyLearningClick={handleNavigateToMyLearning}
+              onExternalLearningClick={handleCancel}
+            />
 
             <div className={styles.header}>
               <Heading
@@ -98,8 +103,7 @@ const PrimeExternalLearningAddForm = () => {
             <ExternalLearningFormFields form={externalLearningForm} state={formState} />
           )}
 
-          {showToastBackdrop && <div className={styles.confirmBackdrop} />}
-          {isConfirmOpen && <div className={styles.confirmBackdrop} />}
+          {(showToastBackdrop || isConfirmOpen) && <div className={styles.confirmBackdrop} />}
           <ALMPopup
             id="external-learning-submit-confirm"
             direction="center"

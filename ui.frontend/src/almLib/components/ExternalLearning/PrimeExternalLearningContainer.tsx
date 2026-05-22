@@ -10,14 +10,9 @@ import { EXTERNAL_LEARNING_EMPTY_STATE_ICON, INFO_ICON, PLUS_ICON } from '../../
 import { useExternalLearning } from '../../hooks/externalLearning';
 import { useUserContext } from '../../contextProviders/userContextProvider';
 import { PrimeAccount, PrimeExternalLearningSubmission } from '../../models/PrimeModels';
-import { STATUS_CONFIG, ExternalLearningStatus } from './externalLearningConstants';
+import { STATUS_CONFIG, STATUS_STYLE_KEY, ExternalLearningStatus } from './externalLearningConstants';
+import ExternalLearningBreadcrumb from './ExternalLearningBreadcrumb';
 import styles from './PrimeExternalLearningContainer.module.css';
-
-const STATUS_CLASS: Record<ExternalLearningStatus, string> = {
-  APPROVED: styles.statusApproved,
-  REJECTED: styles.statusRejected,
-  PENDING:  styles.statusPending,
-};
 
 const getTitleValue = (submission: PrimeExternalLearningSubmission): string => {
   const titleField = submission.fields?.find((f) => f.id === 'title');
@@ -28,7 +23,7 @@ const StatusCell = ({ status }: { status: string }) => {
   const key = (STATUS_CONFIG[status as ExternalLearningStatus] ? status : 'PENDING') as ExternalLearningStatus;
   const config = STATUS_CONFIG[key];
   return (
-    <div className={`${styles.statusCell} ${STATUS_CLASS[key]}`}>
+    <div className={`${styles.statusCell} ${styles[STATUS_STYLE_KEY[key]]}`}>
       <span className={styles.statusDot} aria-hidden="true" />
       <span className={styles.statusText}>
         {GetTranslation(config.labelKey)}
@@ -40,33 +35,37 @@ const StatusCell = ({ status }: { status: string }) => {
 const SubmissionsTable = ({ submissions }: { submissions: PrimeExternalLearningSubmission[] }) => {
   const locale = getALMConfig().locale || 'en-US';
   return (
-    <div className={styles.table}>
-      <div className={styles.tableHeader}>
-        <div className={styles.colTitle}>{GetTranslation('text.externallearning.title')}</div>
-        <div className={styles.colMeta}>{GetTranslation('text.externallearning.table.submittedOn')}</div>
-        <div className={styles.colMeta}>{GetTranslation('text.externallearning.table.reviewStatus')}</div>
-      </div>
-      {submissions.map((submission) => (
-        <div key={submission.id}>
-          <div className={styles.tableRow}>
-            <div className={styles.colTitle}>
-              <button
-                className={styles.titleLink}
-                onClick={() => getALMObject().navigateToExternalLearningDetailPage(submission.id)}
-              >
-                {getTitleValue(submission)}
-              </button>
-            </div>
-            <div className={styles.colMeta}>
-              {modifyTimeDDMMYY(submission.modifiedAt, locale)}
-            </div>
-            <div className={styles.colMeta}>
-              <StatusCell status={submission.status} />
-            </div>
-          </div>
-          <div className={styles.rowSeparator} />
+    <div role="table" aria-label={GetTranslation('alm.text.externalLearning', true)} className={styles.table}>
+      <div role="rowgroup">
+        <div role="row" className={styles.tableHeader}>
+          <div role="columnheader" className={styles.colTitle}>{GetTranslation('text.externallearning.title')}</div>
+          <div role="columnheader" className={styles.colMeta}>{GetTranslation('text.externallearning.table.submittedOn')}</div>
+          <div role="columnheader" className={styles.colMeta}>{GetTranslation('text.externallearning.table.reviewStatus')}</div>
         </div>
-      ))}
+      </div>
+      <div role="rowgroup">
+        {submissions.map((submission) => (
+          <div key={submission.id}>
+            <div role="row" className={styles.tableRow}>
+              <div role="cell" className={styles.colTitle}>
+                <button
+                  className={styles.titleLink}
+                  onClick={() => getALMObject().navigateToExternalLearningDetailPage(submission.id)}
+                >
+                  {getTitleValue(submission)}
+                </button>
+              </div>
+              <div role="cell" className={styles.colMeta}>
+                {modifyTimeDDMMYY(submission.modifiedAt, locale)}
+              </div>
+              <div role="cell" className={styles.colMeta}>
+                <StatusCell status={submission.status} />
+              </div>
+            </div>
+            <div className={styles.rowSeparator} />
+          </div>
+        ))}
+      </div>
     </div>
   );
 };
@@ -126,15 +125,7 @@ const PrimeExternalLearningContainer = () => {
       <Provider theme={lightTheme} colorScheme={'light'}>
         <div className={styles.pageContainer}>
           <div className={styles.headerContainer}>
-            <nav className={styles.breadcrumb} aria-label="breadcrumb">
-              <button className={styles.breadcrumbLink} onClick={handleNavigateToMyLearning}>
-                {GetTranslation('alm.text.myLearning', true)}
-              </button>
-              <span className={styles.breadcrumbSeparator}>{'>'}</span>
-              <span className={styles.breadcrumbCurrent}>
-                {GetTranslation('alm.text.externalLearning', true)}
-              </span>
-            </nav>
+            <ExternalLearningBreadcrumb onMyLearningClick={handleNavigateToMyLearning} />
             <div className={styles.header}>
               <Heading
                 level={1}
@@ -166,7 +157,7 @@ const PrimeExternalLearningContainer = () => {
             </>
           )}
           <div ref={sentinelRef} id="load-more-external-learnings">
-            {isLoadingMore || hasMore ? <ALMLoader classes={styles.loadMoreLoader} /> : ''}
+            {isLoadingMore && <ALMLoader classes={styles.loadMoreLoader} />}
           </div>
         </div>
       </Provider>

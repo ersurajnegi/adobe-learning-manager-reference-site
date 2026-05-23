@@ -18,6 +18,7 @@ import { RestAdapter } from '@utils/restAdapter';
 import { formatTimeAgo } from '@utils/timeAgo';
 import { GetTranslation, GetTranslationsReplaced } from '@utils/translationService';
 import { safeHttpUrl } from '@utils/urlUtils';
+import { EVC_THUMBS_UP_SVG } from '@utils/inline_svg';
 import styles from './RecordingDetailView.module.css';
 
 interface RecordingDetailViewProps {
@@ -28,19 +29,6 @@ interface RecordingDetailViewProps {
   onViewTracked?: () => void;
   viewedAtMs?: number;
 }
-
-const ThumbsUpIcon = ({ filled }: { filled: boolean }) => (
-  <svg
-    width="15"
-    height="15"
-    viewBox="0 0 24 24"
-    fill={filled ? 'currentColor' : 'none'}
-    stroke="currentColor"
-    strokeWidth={filled ? 0 : 1.8}
-  >
-    <path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z" />
-  </svg>
-);
 
 const COMMENTS_PAGE_SIZE = 5;
 
@@ -180,7 +168,7 @@ const RecordingDetailView = ({
               disabled={isLiking || !canLike}
               title={canLike ? (stats?.isLiked ? GetTranslation('evc.learner.btn.unlike') : GetTranslation('evc.learner.btn.like')) : ''}
             >
-              <ThumbsUpIcon filled={!!stats?.isLiked} />
+              <EVC_THUMBS_UP_SVG filled={!!stats?.isLiked} />
               {stats != null && stats.likeCount > 0 && <span>{stats.likeCount}</span>}
             </button>
           </div>

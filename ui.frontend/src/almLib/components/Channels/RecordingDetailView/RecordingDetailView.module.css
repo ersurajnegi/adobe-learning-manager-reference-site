@@ -24,7 +24,7 @@ governing permissions and limitations under the License.
   padding: 14px 24px 10px;
   background: var(--prime-color-white);
   border-bottom: 1px solid var(--light-grey-4);
-  font-size: 13px;
+  font-size: var(--prime-font-size-13);
 }
 
 .backBtn {
@@ -34,8 +34,8 @@ governing permissions and limitations under the License.
   background: none;
   border: none;
   color: var(--prime-color-primary);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--prime-font-size-13);
+  font-weight: var(--prime-font-weight-600);
   cursor: pointer;
   padding: 0;
 }
@@ -46,12 +46,12 @@ governing permissions and limitations under the License.
 
 .breadcrumbSep {
   color: var(--dark-grey-7);
-  font-size: 15px;
+  font-size: var(--prime-font-size-15);
 }
 
 .breadcrumbChannel {
   color: var(--dark-grey-8);
-  font-weight: 500;
+  font-weight: var(--prime-font-weight-500);
 }
 
 /* ── Hero banner — reduced height ── */
@@ -90,8 +90,8 @@ governing permissions and limitations under the License.
   z-index: 2;
   background: rgba(0, 0, 0, 0.72);
   color: var(--prime-color-white);
-  font-size: 12px;
-  font-weight: 600;
+  font-size: var(--prime-font-size-12);
+  font-weight: var(--prime-font-weight-600);
   padding: 5px 12px;
   border-radius: 4px;
   letter-spacing: 0.2px;
@@ -112,8 +112,8 @@ governing permissions and limitations under the License.
   background: rgba(255, 255, 255, 0.22);
   border: 1px solid rgba(255, 255, 255, 0.4);
   color: var(--prime-color-white);
-  font-size: 11px;
-  font-weight: 600;
+  font-size: var(--prime-font-size-11);
+  font-weight: var(--prime-font-weight-600);
   padding: 2px 10px;
   border-radius: 10px;
   text-transform: uppercase;
@@ -122,15 +122,15 @@ governing permissions and limitations under the License.
 }
 
 .heroTitle {
-  font-size: 24px;
-  font-weight: 700;
+  font-size: var(--prime-font-size-24);
+  font-weight: var(--prime-font-weight-700);
   margin: 0 0 8px;
   line-height: 1.3;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
 }
 
 .heroMeta {
-  font-size: 13px;
+  font-size: var(--prime-font-size-13);
   opacity: 0.85;
   margin-bottom: 16px;
 }
@@ -151,8 +151,8 @@ governing permissions and limitations under the License.
   color: var(--prime-color-body);
   border: none;
   border-radius: 4px;
-  font-size: 14px;
-  font-weight: 700;
+  font-size: var(--prime-font-size-14);
+  font-weight: var(--prime-font-weight-700);
   cursor: pointer;
   text-decoration: none;
   transition: opacity 0.15s;
@@ -176,8 +176,8 @@ governing permissions and limitations under the License.
   border: 2px solid rgba(255, 255, 255, 0.5);
   border-radius: 4px;
   color: var(--prime-color-white);
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--prime-font-size-13);
+  font-weight: var(--prime-font-weight-600);
   cursor: pointer;
   transition:
     background 0.15s,
@@ -230,8 +230,8 @@ governing permissions and limitations under the License.
 }
 
 .instructorName {
-  font-size: 15px;
-  font-weight: 600;
+  font-size: var(--prime-font-size-15);
+  font-weight: var(--prime-font-weight-600);
   color: var(--prime-color-body);
 }
 
@@ -250,14 +250,14 @@ governing permissions and limitations under the License.
 }
 
 .statValue {
-  font-size: 22px;
-  font-weight: 700;
+  font-size: var(--prime-font-size-22);
+  font-weight: var(--prime-font-weight-700);
   color: var(--prime-color-body);
   line-height: 1;
 }
 
 .statLabel {
-  font-size: 11px;
+  font-size: var(--prime-font-size-11);
   color: var(--prime-color-darkgray);
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -297,15 +297,15 @@ governing permissions and limitations under the License.
 }
 
 .threadTitle {
-  font-size: 18px;
-  font-weight: 700;
+  font-size: var(--prime-font-size-18);
+  font-weight: var(--prime-font-weight-700);
   color: var(--prime-color-body);
   display: block;
   margin-bottom: 5px;
 }
 
 .threadSubtitle {
-  font-size: 13px;
+  font-size: var(--prime-font-size-13);
   color: var(--dark-grey-5);
   margin: 0;
   line-height: 1.5;
@@ -313,11 +313,11 @@ governing permissions and limitations under the License.
 }
 
 .threadCount {
-  font-size: 13px;
+  font-size: var(--prime-font-size-13);
   color: var(--dark-grey-5);
   white-space: nowrap;
   padding-top: 4px;
-  font-weight: 500;
+  font-weight: var(--prime-font-weight-500);
 }
 
 /* Inner content — constrained width */
@@ -334,19 +334,19 @@ governing permissions and limitations under the License.
 }
 
 .threadEmptyIcon {
-  font-size: 36px;
+  font-size: var(--prime-font-size-36);
   margin-bottom: 12px;
 }
 
 .threadEmptyTitle {
-  font-size: 16px;
-  font-weight: 700;
+  font-size: var(--prime-font-size-16);
+  font-weight: var(--prime-font-weight-700);
   color: var(--prime-color-body);
   margin-bottom: 8px;
 }
 
 .threadEmptyMsg {
-  font-size: 14px;
+  font-size: var(--prime-font-size-14);
   color: var(--dark-grey-5);
   line-height: 1.6;
   max-width: 440px;
@@ -354,7 +354,7 @@ governing permissions and limitations under the License.
 }
 
 .threadLoading {
-  font-size: 14px;
+  font-size: var(--prime-font-size-14);
   color: var(--prime-color-darkgray);
   padding: 12px 0;
 }
@@ -378,8 +378,8 @@ governing permissions and limitations under the License.
   border-radius: 50%;
   background: var(--dark-grey-5);
   color: var(--prime-color-white);
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--prime-font-size-12);
+  font-weight: var(--prime-font-weight-700);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -399,18 +399,18 @@ governing permissions and limitations under the License.
 }
 
 .commentAuthor {
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--prime-font-size-13);
+  font-weight: var(--prime-font-weight-600);
   color: var(--dark-grey-8);
 }
 
 .commentDate {
-  font-size: 11px;
+  font-size: var(--prime-font-size-11);
   color: var(--prime-color-darkgray);
 }
 
 .commentText {
-  font-size: 14px;
+  font-size: var(--prime-font-size-14);
   color: var(--dark-grey-8);
   line-height: 1.5;
   word-break: break-word;
@@ -431,7 +431,7 @@ governing permissions and limitations under the License.
   padding: 10px 14px;
   border: 1.5px solid var(--prime-color-lightgray);
   border-radius: 20px;
-  font-size: 14px;
+  font-size: var(--prime-font-size-14);
   outline: none;
   transition: border-color 0.15s;
 }
@@ -465,7 +465,7 @@ governing permissions and limitations under the License.
 }
 
 .commentError {
-  font-size: 13px;
+  font-size: var(--prime-font-size-13);
   color: var(--prime-error-color);
   margin-top: 8px;
 }
@@ -478,7 +478,7 @@ governing permissions and limitations under the License.
   border: 1px solid rgba(100, 80, 200, 0.3);
   border-radius: 16px;
   padding: 6px 18px;
-  font-size: 13px;
+  font-size: var(--prime-font-size-13);
   color: var(--prime-channels-accent);
   cursor: pointer;
   transition: background 0.15s;

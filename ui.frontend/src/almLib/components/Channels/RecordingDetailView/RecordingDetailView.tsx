@@ -17,12 +17,8 @@ import { getALMConfig } from '@utils/global';
 import { RestAdapter } from '@utils/restAdapter';
 import { formatTimeAgo } from '@utils/timeAgo';
 import { GetTranslation, GetTranslationsReplaced } from '@utils/translationService';
+import { safeHttpUrl } from '@utils/urlUtils';
 import styles from './RecordingDetailView.module.css';
-
-function safeHttpUrl(url: string | null | undefined): string | undefined {
-  if (!url) return undefined;
-  return /^https?:\/\//i.test(url) ? url : undefined;
-}
 
 interface RecordingDetailViewProps {
   recording: EVCRecording;
@@ -57,6 +53,7 @@ const RecordingDetailView = ({
   viewedAtMs,
 }: RecordingDetailViewProps) => {
   const [showAllComments, setShowAllComments] = useState(false);
+  const [thumbError, setThumbError] = useState(false);
   const viewTracked = useRef(false);
 
   const { stats, isLiking, toggleLike, refetchStats, canLike } = useRecordingSocial(
@@ -132,14 +129,14 @@ const RecordingDetailView = ({
 
       {/* Hero banner */}
       <div className={styles.hero} style={{ backgroundColor: recording.color || accentColor }}>
-        <img
-          className={styles.heroBg}
-          src={recording.thumbUrl}
-          alt={recording.title}
-          onError={e => {
-            (e.target as HTMLImageElement).style.display = 'none';
-          }}
-        />
+        {!thumbError && (
+          <img
+            className={styles.heroBg}
+            src={recording.thumbUrl}
+            alt={recording.title}
+            onError={() => setThumbError(true)}
+          />
+        )}
         <div className={styles.heroGradient} />
         {viewedAtMs && (
           <div className={styles.watchedBadge}>
@@ -181,7 +178,7 @@ const RecordingDetailView = ({
                 onLikeToggled?.();
               }}
               disabled={isLiking || !canLike}
-              title={canLike ? (stats!.isLiked ? GetTranslation('evc.learner.btn.unlike') : GetTranslation('evc.learner.btn.like')) : ''}
+              title={canLike ? (stats?.isLiked ? GetTranslation('evc.learner.btn.unlike') : GetTranslation('evc.learner.btn.like')) : ''}
             >
               <ThumbsUpIcon filled={!!stats?.isLiked} />
               {stats != null && stats.likeCount > 0 && <span>{stats.likeCount}</span>}
@@ -282,7 +279,11 @@ const RecordingDetailView = ({
             </div>
           ) : !resolvedPostId ? (
             <div className={styles.threadEmptyState}>
-              <div className={styles.threadEmptyIcon}>🎬</div>
+              <div className={styles.threadEmptyIcon}>
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4h-4z"/>
+                </svg>
+              </div>
               <div className={styles.threadEmptyTitle}>{GetTranslation('evc.learner.comments.unavailable.title')}</div>
               <div className={styles.threadEmptyMsg}>
                 {GetTranslation('evc.learner.comments.unavailable.msg')}
@@ -290,7 +291,11 @@ const RecordingDetailView = ({
             </div>
           ) : (
             <div className={styles.threadEmptyState}>
-              <div className={styles.threadEmptyIcon}>💭</div>
+              <div className={styles.threadEmptyIcon}>
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/>
+                </svg>
+              </div>
               <div className={styles.threadEmptyTitle}>{GetTranslation('evc.learner.comments.empty.title')}</div>
               <div className={styles.threadEmptyMsg}>
                 {GetTranslation('evc.learner.comments.empty.msg')}

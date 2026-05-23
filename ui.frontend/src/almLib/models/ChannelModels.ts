@@ -43,6 +43,7 @@ export interface EVCRecording {
   status: 'ACTIVE' | 'DELETED';
   isDeleted: boolean;
   isNew: boolean;
+  durationSeconds: number | null;
   publishedDateMs: number | null;
   createdDateMs: number | null;
   activityType: string;

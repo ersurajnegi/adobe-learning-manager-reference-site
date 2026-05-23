@@ -13,6 +13,7 @@ import { useEffect, useRef, useState } from 'react';
 import { EVCChannel, EVCRecording } from '@models/ChannelModels';
 import { useRecordingSocial } from '@hooks/channels/useRecordingSocial';
 import { GetTranslation } from '@utils/translationService';
+import { safeHttpUrl } from '@utils/urlUtils';
 import styles from './RecordingModal.module.css';
 
 interface RecordingModalProps {
@@ -30,6 +31,7 @@ const RecordingModal = ({
 }: RecordingModalProps) => {
   const [isSubscribing, setIsSubscribing] = useState(false);
   const [subscribeError, setSubscribeError] = useState<string | null>(null);
+  const [thumbError, setThumbError] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
   const { stats, isLiking, toggleLike } = useRecordingSocial(
     channel.id,
@@ -49,9 +51,8 @@ const RecordingModal = ({
   }, [onClose]);
 
   const handleWatchVideo = () => {
-    if (recording.url) {
-      window.open(recording.url, '_blank', 'noopener,noreferrer');
-    }
+    const safe = safeHttpUrl(recording.url);
+    if (safe) window.open(safe, '_blank', 'noopener,noreferrer');
   };
 
   const handleSubscribeToggle = async () => {
@@ -78,14 +79,14 @@ const RecordingModal = ({
           className={styles.hero}
           style={{ backgroundColor: channel.colorBase || 'var(--prime-color-body)' }}
         >
-          <img
-            className={styles.heroThumb}
-            src={recording.thumbUrl}
-            alt={recording.title}
-            onError={(e) => {
-              (e.target as HTMLImageElement).style.display = 'none';
-            }}
-          />
+          {!thumbError && (
+            <img
+              className={styles.heroThumb}
+              src={recording.thumbUrl}
+              alt={recording.title}
+              onError={() => setThumbError(true)}
+            />
+          )}
           <button
             ref={closeRef}
             className={styles.closeBtn}

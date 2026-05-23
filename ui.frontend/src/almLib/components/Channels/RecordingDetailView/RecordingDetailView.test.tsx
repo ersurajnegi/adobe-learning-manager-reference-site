@@ -62,6 +62,7 @@ const mockRecording: EVCRecording = {
   status: 'ACTIVE',
   isDeleted: false,
   isNew: false,
+  durationSeconds: null,
   publishedDateMs: null,
   createdDateMs: null,
   activityType: 'ACTIVE',

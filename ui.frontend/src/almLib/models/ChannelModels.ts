@@ -20,7 +20,6 @@ export interface EVCChannel {
   recordingCount: number;
   paletteIndex: number;
   colorBase: string;
-  summaryLabel: string;
   newCount: number;
   deletedCount: number;
   recordings: EVCRecording[];

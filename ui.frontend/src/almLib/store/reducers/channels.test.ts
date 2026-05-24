@@ -43,7 +43,6 @@ const mockChannel: EVCChannel = {
   recordingCount: 0,
   paletteIndex: 0,
   colorBase: '',
-  summaryLabel: '',
   newCount: 0,
   deletedCount: 0,
   recordings: [],

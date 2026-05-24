@@ -45,17 +45,16 @@ function sortByDateDesc(recs: EVCRecording[]): EVCRecording[] {
   return [...recs].sort((a, b) => effectiveDateMs(b) - effectiveDateMs(a));
 }
 
-// "Recently added" = discovered for this channel within the last 7 days.
-// Uses createdDateMs (crawl-add time) — NOT publishedDateMs — so an Aug-2025
-// video discovered today in a newly-added channel correctly flags as fresh
-// to the learner.
+// "Recently added" = published or added to channel within the last 7 days.
+// Uses publishedDateMs when present (original publish date), falls back to
+// createdDateMs (channel-add date) when publishedDateMs is unavailable.
 function applyNewnessAndSort(recs: EVCRecording[]): EVCRecording[] {
   const now = Date.now();
   const sorted = sortByDateDesc(recs);
-  return sorted.map((r) => ({
-    ...r,
-    isNew: !!r.createdDateMs && now - r.createdDateMs < SEVEN_DAYS_MS,
-  }));
+  return sorted.map((r) => {
+    const refMs = r.publishedDateMs || r.createdDateMs;
+    return { ...r, isNew: !!refMs && now - refMs < SEVEN_DAYS_MS };
+  });
 }
 
 function reshapeChannels(list: EVCChannel[]): EVCChannel[] {
@@ -129,10 +128,6 @@ export const useChannels = () => {
                 recordingCount: likedRecs.length,
                 paletteIndex: 0,
                 colorBase: 'var(--prime-channels-liked-color)',
-                summaryLabel:
-                  likedRecs.length === 1
-                    ? GetTranslation('evc.learner.liked.channel.summary.singular')
-                    : GetTranslationsReplaced('evc.learner.liked.channel.summary.plural', { count: likedRecs.length }),
                 newCount: 0,
                 deletedCount: 0,
                 recordings: sortByDateDesc(likedRecs),

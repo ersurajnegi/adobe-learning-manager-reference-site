@@ -270,7 +270,6 @@ function buildChannelViewModel(jsonApiResponse: any): ChannelsApiResponse {
       recordingCount: attrs.recordingCount || 0,
       paletteIndex,
       colorBase: palette.colorBase,
-      summaryLabel: attrs.summaryLabel || '',
       newCount: attrs.newCount || 0,
       deletedCount: attrs.deletedCount || 0,
       recordings: recordingsByChannelId[chId] || [],

@@ -17,7 +17,6 @@
   cursor: pointer;
 }
 
-
 .breadcrumbSeparator {
   color: var(--prime-color-black, #2c2c2c);
   font-size: var(--prime-font-size-14);
@@ -110,7 +109,7 @@
 .infoBanner {
   width: 1212px;
   min-height: 79px;
-  background: #E5F0FE;
+  background: #e5f0fe;
   border-radius: 4px;
   display: flex;
   align-items: flex-start;
@@ -155,9 +154,9 @@
   display: flex;
   align-items: center;
   height: 30px;
-  background: #DADADA;
-  border-top: 1px solid #DADADA;
-  border-bottom: 1px solid #DADADA;
+  background: #dadada;
+  border-top: 1px solid #dadada;
+  border-bottom: 1px solid #dadada;
 }
 
 .tableRow {
@@ -168,7 +167,7 @@
 
 .rowSeparator {
   height: 1px;
-  background: #DADADA;
+  background: #dadada;
 }
 
 .colTitle {
@@ -235,15 +234,15 @@
 }
 
 .statusApproved {
-  color: #007A4D;
+  color: #007a4d;
 }
 
 .statusRejected {
-  color: #D31510;
+  color: #d31510;
 }
 
 .statusPending {
-  color: #FC7D00;
+  color: #fc7d00;
 }
 
 @media screen and (max-width: 1024px) {
@@ -273,4 +272,3 @@
     margin-bottom: 20px;
   }
 }
-

@@ -40,16 +40,16 @@ const ALLOWED_MIME_TYPES = new Set(ACCEPTED_FILE_TYPES);
 
 export const useExternalLearningForm = (
   form: ExternalLearningSettings | null,
-  options: ExternalLearningFormOptions = {},
+  options: ExternalLearningFormOptions = {}
 ): ExternalLearningFormState => {
   const [formValues, setFormValuesState] = useState<Record<string, any>>(
-    () => options.initialValues || {},
+    () => options.initialValues || {}
   );
   const [dateTypes, setDateTypes] = useState<Record<string, DateType>>(
-    () => options.initialDateTypes || {},
+    () => options.initialDateTypes || {}
   );
   const [fileNames, setFileNames] = useState<Record<string, string[]>>(
-    () => options.initialFileNames || {},
+    () => options.initialFileNames || {}
   );
   const [fileErrors, setFileErrors] = useState<Record<string, string>>({});
   const [scoreError, setScoreError] = useState('');
@@ -61,8 +61,8 @@ export const useExternalLearningForm = (
   const [showToastBackdrop, setShowToastBackdrop] = useState(false);
 
   const setFieldValue = (id: string, value: any) => {
-    setFormValuesState((prev) => ({ ...prev, [id]: value }));
-    setFieldErrors((prev) => {
+    setFormValuesState(prev => ({ ...prev, [id]: value }));
+    setFieldErrors(prev => {
       if (!prev[id]) return prev;
       const next = { ...prev };
       delete next[id];
@@ -73,20 +73,29 @@ export const useExternalLearningForm = (
   const handleFiles = async (id: string, files: File[]) => {
     if (!files.length) return;
     if (files.length > 1) {
-      setFileErrors((prev) => ({ ...prev, [id]: GetTranslation('text.externallearning.file.onlyOneAllowed') }));
+      setFileErrors(prev => ({
+        ...prev,
+        [id]: GetTranslation('text.externallearning.file.onlyOneAllowed'),
+      }));
       return;
     }
     const file = files[0];
     if (!ALLOWED_MIME_TYPES.has(file.type)) {
-      setFileErrors((prev) => ({ ...prev, [id]: GetTranslation('text.externallearning.file.invalidType') }));
+      setFileErrors(prev => ({
+        ...prev,
+        [id]: GetTranslation('text.externallearning.file.invalidType'),
+      }));
       return;
     }
     if (file.size > 50 * 1024 * 1024) {
-      setFileErrors((prev) => ({ ...prev, [id]: GetTranslation('text.externallearning.file.tooLarge') }));
+      setFileErrors(prev => ({
+        ...prev,
+        [id]: GetTranslation('text.externallearning.file.tooLarge'),
+      }));
       return;
     }
-    setFileErrors((prev) => ({ ...prev, [id]: '' }));
-    setFileNames((prev) => ({ ...prev, [id]: [file.name] }));
+    setFileErrors(prev => ({ ...prev, [id]: '' }));
+    setFileNames(prev => ({ ...prev, [id]: [file.name] }));
     setFieldValue(id, [file]);
     setIsUploading(true);
     try {
@@ -94,13 +103,20 @@ export const useExternalLearningForm = (
       const url = await uploadFile(file.name, file);
       if (url) {
         setSubmissionUrl(url);
-        setFieldErrors((prev) => { const next = { ...prev }; delete next[id]; return next; });
+        setFieldErrors(prev => {
+          const next = { ...prev };
+          delete next[id];
+          return next;
+        });
       } else {
         throw new Error('upload failed');
       }
     } catch {
-      setFileErrors((prev) => ({ ...prev, [id]: GetTranslation('text.externallearning.file.uploadFailed') }));
-      setFileNames((prev) => ({ ...prev, [id]: [] }));
+      setFileErrors(prev => ({
+        ...prev,
+        [id]: GetTranslation('text.externallearning.file.uploadFailed'),
+      }));
+      setFileNames(prev => ({ ...prev, [id]: [] }));
       setFieldValue(id, null);
       setSubmissionUrl('');
     } finally {
@@ -118,10 +134,18 @@ export const useExternalLearningForm = (
       if (field.id === 'date' && field.type === 'TIMESTAMP') {
         const dt = dateTypes[field.id] || 'startDate';
         value = {
-          start_date: dt === 'startDate' && rawValue?.startDate ? `${rawValue.startDate.toString()}T00:00:00Z`
-            : dt === 'both' && rawValue?.range?.start ? `${rawValue.range.start.toString()}T00:00:00Z` : null,
-          end_date: dt === 'endDate' && rawValue?.endDate ? `${rawValue.endDate.toString()}T00:00:00Z`
-            : dt === 'both' && rawValue?.range?.end ? `${rawValue.range.end.toString()}T00:00:00Z` : null,
+          start_date:
+            dt === 'startDate' && rawValue?.startDate
+              ? `${rawValue.startDate.toString()}T00:00:00Z`
+              : dt === 'both' && rawValue?.range?.start
+                ? `${rawValue.range.start.toString()}T00:00:00Z`
+                : null,
+          end_date:
+            dt === 'endDate' && rawValue?.endDate
+              ? `${rawValue.endDate.toString()}T00:00:00Z`
+              : dt === 'both' && rawValue?.range?.end
+                ? `${rawValue.range.end.toString()}T00:00:00Z`
+                : null,
         };
       } else if (field.id === 'score' && field.type === 'NUMBER') {
         value = {
@@ -142,7 +166,7 @@ export const useExternalLearningForm = (
       fields.push({
         id: field.id,
         type: field.type,
-        value: field.type === 'CHECKBOX' ? (rawValue ?? false) : (rawValue || null),
+        value: field.type === 'CHECKBOX' ? rawValue ?? false : rawValue || null,
       });
     });
 
@@ -155,9 +179,10 @@ export const useExternalLearningForm = (
 
     const checkTimestamp = (fieldId: string, rawValue: any) => {
       const dt = dateTypes[fieldId] || 'startDate';
-      const ok = (dt === 'startDate' && rawValue?.startDate)
-        || (dt === 'endDate' && rawValue?.endDate)
-        || (dt === 'both' && rawValue?.range?.start && rawValue?.range?.end);
+      const ok =
+        (dt === 'startDate' && rawValue?.startDate) ||
+        (dt === 'endDate' && rawValue?.endDate) ||
+        (dt === 'both' && rawValue?.range?.start && rawValue?.range?.end);
       if (!ok) errors[fieldId] = REQUIRED_ERROR;
     };
 
@@ -165,19 +190,27 @@ export const useExternalLearningForm = (
       if (!field.enabled || !field.mandatory) return;
       const rawValue = formValues[field.id];
       if (field.id === 'date' && field.type === 'TIMESTAMP') checkTimestamp(field.id, rawValue);
-      else if (field.id === 'score' && field.type === 'NUMBER') { if (!rawValue?.achievedScore || !rawValue?.maxScore) errors[field.id] = REQUIRED_ERROR; }
-      else if (field.id === 'duration' && field.type === 'TEXT') { if (!rawValue?.value) errors[field.id] = REQUIRED_ERROR; }
-      else if (field.type === 'FILE_UPLOAD') { if (!submissionUrl) errors[field.id] = REQUIRED_ERROR; }
-      else if (field.type === 'TEXT') { if (!rawValue || !String(rawValue).trim()) errors[field.id] = REQUIRED_ERROR; }
+      else if (field.id === 'score' && field.type === 'NUMBER') {
+        if (!rawValue?.achievedScore || !rawValue?.maxScore) errors[field.id] = REQUIRED_ERROR;
+      } else if (field.id === 'duration' && field.type === 'TEXT') {
+        if (!rawValue?.value) errors[field.id] = REQUIRED_ERROR;
+      } else if (field.type === 'FILE_UPLOAD') {
+        if (!submissionUrl) errors[field.id] = REQUIRED_ERROR;
+      } else if (field.type === 'TEXT') {
+        if (!rawValue || !String(rawValue).trim()) errors[field.id] = REQUIRED_ERROR;
+      }
     });
 
     form?.customFields?.forEach((field: ExternalLearningField) => {
       if (!field.enabled || !field.mandatory) return;
       const rawValue = formValues[field.id];
-      if (field.type === 'TEXT' || field.type === 'NUMBER') { if (!rawValue || !String(rawValue).trim()) errors[field.id] = REQUIRED_ERROR; }
-      else if (field.type === 'CHECKBOX') { if (rawValue !== true) errors[field.id] = REQUIRED_ERROR; }
-      else if (field.type === 'DROPDOWN') { if (!rawValue) errors[field.id] = REQUIRED_ERROR; }
-      else if (field.type === 'TIMESTAMP') checkTimestamp(field.id, rawValue);
+      if (field.type === 'TEXT' || field.type === 'NUMBER') {
+        if (!rawValue || !String(rawValue).trim()) errors[field.id] = REQUIRED_ERROR;
+      } else if (field.type === 'CHECKBOX') {
+        if (rawValue !== true) errors[field.id] = REQUIRED_ERROR;
+      } else if (field.type === 'DROPDOWN') {
+        if (!rawValue) errors[field.id] = REQUIRED_ERROR;
+      } else if (field.type === 'TIMESTAMP') checkTimestamp(field.id, rawValue);
     });
 
     setFieldErrors(errors);
@@ -185,10 +218,25 @@ export const useExternalLearningForm = (
   };
 
   return {
-    formValues, dateTypes, setDateTypes, fileNames, fileErrors,
-    scoreError, setScoreError, submissionUrl, isUploading, fieldErrors,
-    isSubmitting, setIsSubmitting, isConfirmOpen, setIsConfirmOpen,
-    showToastBackdrop, setShowToastBackdrop,
-    setFieldValue, handleFiles, buildPayload, validateForm,
+    formValues,
+    dateTypes,
+    setDateTypes,
+    fileNames,
+    fileErrors,
+    scoreError,
+    setScoreError,
+    submissionUrl,
+    isUploading,
+    fieldErrors,
+    isSubmitting,
+    setIsSubmitting,
+    isConfirmOpen,
+    setIsConfirmOpen,
+    showToastBackdrop,
+    setShowToastBackdrop,
+    setFieldValue,
+    handleFiles,
+    buildPayload,
+    validateForm,
   };
 };

@@ -186,7 +186,7 @@
 }
 
 .fileUploadZone {
-  border: 2px dashed #DADADA;
+  border: 2px dashed #dadada;
   border-radius: 4px;
   padding: 45px;
   text-align: center;
@@ -242,7 +242,8 @@
   list-style: none;
   padding: 0;
   margin: 12px 0 0;
-  text-align: left;
+  text-align: center;
+  font-weight: 600;
 }
 
 .fileName {
@@ -271,7 +272,7 @@
   align-items: center;
   gap: 10px;
   background: #fff;
-  border-left: 4px solid #4B75FF;
+  border-left: 4px solid #4b75ff;
   border-radius: 4px;
   padding: 14px 20px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);

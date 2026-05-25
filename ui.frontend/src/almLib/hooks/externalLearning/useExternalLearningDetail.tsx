@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 import { getALMConfig } from '../../utils/global';
-import { fetchExternalLearningById, fetchExternalLearningSettings } from '../../utils/externalLearning';
+import {
+  fetchExternalLearningById,
+  fetchExternalLearningSettings,
+} from '../../utils/externalLearning';
 import { GetTranslation } from '../../utils/translationService';
 import { JsonApiResponse, PrimeExternalLearningSubmission } from '../../models/PrimeModels';
 import { JsonApiParse } from '../../utils/jsonAPIAdapter';
@@ -19,7 +22,7 @@ export interface EnrichedField {
 
 const resolveLocaleString = (
   value: string | Record<string, string>,
-  isDefault: boolean,
+  isDefault: boolean
 ): string => {
   if (!value) return '';
   if (isDefault) return GetTranslation(value as string, true);
@@ -45,13 +48,14 @@ export const useExternalLearningDetail = (id: string) => {
         ]);
 
         const submissionData = parsedSubmission?.externalLearning || null;
-        const settingsAttrs: ExternalLearningSettings | null = parsedSettings?.data?.attributes ?? null;
+        const settingsAttrs: ExternalLearningSettings | null =
+          parsedSettings?.data?.attributes ?? null;
 
         // Kick off reviewer fetch immediately — independent of field enrichment
         const reviewerUserId = submissionData?.reviewerUserId?.id;
         const reviewerNamePromise = reviewerUserId
           ? RestAdapter.get({ url: `${getALMConfig().primeApiURL}users/${reviewerUserId}` })
-              .then((res) => (JsonApiParse(res) as JsonApiResponse)?.user?.name || '')
+              .then(res => (JsonApiParse(res) as JsonApiResponse)?.user?.name || '')
               .catch(() => '')
           : Promise.resolve('');
 
@@ -61,8 +65,8 @@ export const useExternalLearningDetail = (id: string) => {
         ];
 
         const submissionFields = submissionData?.fields || [];
-        const enriched: EnrichedField[] = submissionFields.map((f) => {
-          const sf = allSettingsFields.find((s) => s.id === f.id);
+        const enriched: EnrichedField[] = submissionFields.map(f => {
+          const sf = allSettingsFields.find(s => s.id === f.id);
           return {
             id: f.id,
             label: sf ? resolveLocaleString(sf.label, sf.default) : f.id,

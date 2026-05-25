@@ -16,28 +16,37 @@ const PrimeExternalLearningAddForm = () => {
   const { externalLearningForm, isLoading, submitExternalLearning } = useExternalLearningAddForm();
   const formState = useExternalLearningForm(externalLearningForm);
   const navTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const closeToastRef = useRef<(() => void) | null>(null);
+
+  const dismissActiveToast = () => {
+    closeToastRef.current?.();
+    closeToastRef.current = null;
+  };
 
   useEffect(() => {
     return () => {
       if (navTimerRef.current !== null) clearTimeout(navTimerRef.current);
+      dismissActiveToast();
     };
   }, []);
 
   const {
-    isUploading, isSubmitting, setIsSubmitting,
-    isConfirmOpen, setIsConfirmOpen,
-    showToastBackdrop, setShowToastBackdrop,
-    buildPayload, validateForm,
+    isUploading,
+    isSubmitting,
+    setIsSubmitting,
+    isConfirmOpen,
+    setIsConfirmOpen,
+    showToastBackdrop,
+    setShowToastBackdrop,
+    buildPayload,
+    validateForm,
   } = formState;
 
   const handleNavigateToMyLearning = useCallback(
     () => getALMObject().navigateToMyLearningPage(),
     []
   );
-  const handleCancel = useCallback(
-    () => getALMObject().navigateToExternalLearningPage(),
-    []
-  );
+  const handleCancel = useCallback(() => getALMObject().navigateToExternalLearningPage(), []);
 
   const handleSubmitConfirm = async () => {
     setIsConfirmOpen(false);
@@ -45,15 +54,24 @@ const PrimeExternalLearningAddForm = () => {
     try {
       await submitExternalLearning(buildPayload());
       setShowToastBackdrop(true);
-      ToastQueue.info(GetTranslation('alm.text.externalLearning.submittedForReview'), { timeout: 2000 });
+      dismissActiveToast();
+      closeToastRef.current = ToastQueue.info(
+        GetTranslation('alm.text.externalLearning.submittedForReview'),
+        { timeout: 2000 }
+      );
       navTimerRef.current = setTimeout(() => {
         navTimerRef.current = null;
+        dismissActiveToast();
         setShowToastBackdrop(false);
         getALMObject().navigateToExternalLearningPage();
       }, 2000);
     } catch (error) {
       console.error('Error submitting external learning', error);
-      ToastQueue.negative(GetTranslation('alm.text.externalLearning.submitError'), { timeout: 2000 });
+      dismissActiveToast();
+      closeToastRef.current = ToastQueue.negative(
+        GetTranslation('alm.text.externalLearning.submitError'),
+        { timeout: 2000 }
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -85,7 +103,9 @@ const PrimeExternalLearningAddForm = () => {
                   className="almButton primary"
                   type="button"
                   disabled={isUploading || isSubmitting}
-                  onClick={() => { if (validateForm()) setIsConfirmOpen(true); }}
+                  onClick={() => {
+                    if (validateForm()) setIsConfirmOpen(true);
+                  }}
                 >
                   {GetTranslation('alm.text.submit', true)}
                 </button>
@@ -120,9 +140,7 @@ const PrimeExternalLearningAddForm = () => {
               <p className={styles.confirmBody}>
                 {GetTranslation('alm.text.submitExternalLearning.message')}
               </p>
-              <p className={styles.confirmBody}>
-                {GetTranslation('alm.text.doYouWantToContinue')}
-              </p>
+              <p className={styles.confirmBody}>{GetTranslation('alm.text.doYouWantToContinue')}</p>
               <div className={styles.confirmActions}>
                 <button
                   className={`almButton ${styles.cancelButton}`}
@@ -130,10 +148,7 @@ const PrimeExternalLearningAddForm = () => {
                 >
                   {GetTranslation('alm.overview.unenrollment.confirmationNo')}
                 </button>
-                <button
-                  className="almButton primary"
-                  onClick={handleSubmitConfirm}
-                >
+                <button className="almButton primary" onClick={handleSubmitConfirm}>
                   {GetTranslation('alm.overview.unenrollment.confirmationYes')}
                 </button>
               </div>

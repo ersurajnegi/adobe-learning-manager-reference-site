@@ -88,9 +88,15 @@
   flex-shrink: 0;
 }
 
-.statusApproved { background: #007A4D; }
-.statusRejected { background: #D31510; }
-.statusPending  { background: #F68511; }
+.statusApproved {
+  background: #007a4d;
+}
+.statusRejected {
+  background: #d31510;
+}
+.statusPending {
+  background: #f68511;
+}
 
 .submittedLine {
   font-size: var(--prime-font-size-14);
@@ -108,7 +114,7 @@
 
 .divider {
   border: none;
-  border-bottom: 1px solid #DADADA;
+  border-bottom: 1px solid #dadada;
   margin-bottom: 24px;
 }
 

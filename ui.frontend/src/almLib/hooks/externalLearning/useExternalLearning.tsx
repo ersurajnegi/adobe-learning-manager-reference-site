@@ -14,7 +14,10 @@ export const useExternalLearning = () => {
   useEffect(() => {
     const load = async () => {
       try {
-        const parsed = await fetchExternalLearnings({ 'page[offset]': '0', 'page[limit]': EXTERNAL_LEARNINGS_PAGE_LIMIT });
+        const parsed = await fetchExternalLearnings({
+          'page[offset]': '0',
+          'page[limit]': EXTERNAL_LEARNINGS_PAGE_LIMIT,
+        });
         setSubmissions(parsed?.externalLearningList || []);
         setNextLink(parsed?.links?.next || '');
         setErrorCode('');
@@ -32,7 +35,7 @@ export const useExternalLearning = () => {
     setIsLoadingMore(true);
     try {
       const parsed = await fetchExternalLearningsByUrl(nextLink);
-      setSubmissions((prev) => [...prev, ...(parsed?.externalLearningList || [])]);
+      setSubmissions(prev => [...prev, ...(parsed?.externalLearningList || [])]);
       setNextLink(parsed?.links?.next || '');
     } catch (error: any) {
       console.error('Error loading more external learnings', error);

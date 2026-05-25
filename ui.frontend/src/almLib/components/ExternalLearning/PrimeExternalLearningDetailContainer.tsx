@@ -1,7 +1,16 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { parseDate } from '@internationalized/date';
 import { ToastContainer, ToastQueue } from '@react-spectrum/toast';
-import { Checkbox, Content, Dialog, DialogContainer, Divider, Heading, lightTheme, Provider } from '@adobe/react-spectrum';
+import {
+  Checkbox,
+  Content,
+  Dialog,
+  DialogContainer,
+  Divider,
+  Heading,
+  lightTheme,
+  Provider,
+} from '@adobe/react-spectrum';
 import { ALMErrorBoundary } from '../Common/ALMErrorBoundary';
 import { ALMLoader } from '../Common/ALMLoader';
 import { ALMPopup, ALMPopupContent } from '../ALMPopup/ALMPopup';
@@ -10,16 +19,27 @@ import { GetTranslation, GetTranslationsReplaced } from '../../utils/translation
 import { modifyTimeDDMMYY } from '../../utils/dateTime';
 import { updateExternalLearning } from '../../utils/externalLearning';
 import { useExternalLearningDetail, EnrichedField } from '../../hooks/externalLearning';
-import { useExternalLearningForm, DateType, ExternalLearningFormOptions } from '../../hooks/externalLearning/useExternalLearningForm';
+import {
+  useExternalLearningForm,
+  DateType,
+  ExternalLearningFormOptions,
+} from '../../hooks/externalLearning/useExternalLearningForm';
 import { ExternalLearningSettings } from '../../hooks/externalLearning/useExternalLearningSettings';
 import ExternalLearningFormFields from './ExternalLearningFormFields';
 import ExternalLearningBreadcrumb from './ExternalLearningBreadcrumb';
-import { STATUS_CONFIG, STATUS_STYLE_KEY, ExternalLearningStatus, safeGetFileName } from './externalLearningConstants';
+import {
+  STATUS_CONFIG,
+  STATUS_STYLE_KEY,
+  ExternalLearningStatus,
+  safeGetFileName,
+} from './externalLearningConstants';
 import styles from './PrimeExternalLearningDetailContainer.module.css';
 import addFormStyles from './PrimeExternalLearningAddForm.module.css';
 
 const StatusBadge = ({ status }: { status: string }) => {
-  const key = (STATUS_CONFIG[status as ExternalLearningStatus] ? status : 'PENDING') as ExternalLearningStatus;
+  const key = (
+    STATUS_CONFIG[status as ExternalLearningStatus] ? status : 'PENDING'
+  ) as ExternalLearningStatus;
   return (
     <span className={`${styles.statusBadge} ${styles[STATUS_STYLE_KEY[key]]}`}>
       {GetTranslation(STATUS_CONFIG[key].labelKey)}
@@ -74,8 +94,8 @@ const renderFieldValue = (field: EnrichedField, locale: string): React.ReactNode
   if (type === 'DROPDOWN') {
     if (!rawValue || !options) return rawValue || '-';
     const localeKey = locale.replace('-', '_');
-    const option = options.find((o) => o.option_id === rawValue);
-    return option ? (option.label[localeKey] || option.label['en_US'] || rawValue) : rawValue || '-';
+    const option = options.find(o => o.option_id === rawValue);
+    return option ? option.label[localeKey] || option.label['en_US'] || rawValue : rawValue || '-';
   }
 
   return rawValue != null && rawValue !== '' ? String(rawValue) : '-';
@@ -95,7 +115,9 @@ const handleDownload = async (url: string, fileName: string) => {
     document.body.removeChild(link);
     URL.revokeObjectURL(objectUrl);
   } catch {
-    ToastQueue.negative(GetTranslation('alm.text.externalLearning.downloadError'), { timeout: 3000 });
+    ToastQueue.negative(GetTranslation('alm.text.externalLearning.downloadError'), {
+      timeout: 3000,
+    });
   }
 };
 
@@ -108,7 +130,7 @@ const isSafeUrl = (url: string): boolean => {
 };
 
 const buildInitialFormState = (
-  enrichedFields: EnrichedField[],
+  enrichedFields: EnrichedField[]
 ): { formValues: Record<string, any>; dateTypes: Record<string, DateType> } => {
   const formValues: Record<string, any> = {};
   const dateTypes: Record<string, DateType> = {};
@@ -124,7 +146,9 @@ const buildInitialFormState = (
       const hasEnd = !isNullish(ed);
       if (hasStart && hasEnd) {
         dateTypes[f.id] = 'both';
-        formValues[f.id] = { range: { start: parseDate(sd.split('T')[0]), end: parseDate(ed.split('T')[0]) } };
+        formValues[f.id] = {
+          range: { start: parseDate(sd.split('T')[0]), end: parseDate(ed.split('T')[0]) },
+        };
       } else if (hasStart) {
         dateTypes[f.id] = 'startDate';
         formValues[f.id] = { startDate: parseDate(sd.split('T')[0]) };
@@ -134,8 +158,8 @@ const buildInitialFormState = (
       }
     } else if (f.id === 'score') {
       formValues[f.id] = {
-        achievedScore: val.achieved_score != null ? String(val.achieved_score) : '',
-        maxScore: val.max_score != null ? String(val.max_score) : '',
+        achievedScore: isNullish(val.achieved_score) ? '' : String(val.achieved_score),
+        maxScore: isNullish(val.max_score) ? '' : String(val.max_score),
       };
     } else if (f.id === 'duration') {
       const parts = String(val).trim().split(' ');
@@ -158,16 +182,32 @@ interface InlineEditFormProps {
 }
 
 const InlineEditForm = ({
-  submissionId, settings, formOptions,
-  pendingSubmit, onClearPendingSubmit, onSuccess,
+  submissionId,
+  settings,
+  formOptions,
+  pendingSubmit,
+  onClearPendingSubmit,
+  onSuccess,
 }: InlineEditFormProps) => {
   const formState = useExternalLearningForm(settings, formOptions);
   const {
-    isUploading, isSubmitting, setIsSubmitting,
-    isConfirmOpen, setIsConfirmOpen,
-    showToastBackdrop, setShowToastBackdrop,
-    buildPayload, validateForm,
+    isUploading,
+    isSubmitting,
+    setIsSubmitting,
+    isConfirmOpen,
+    setIsConfirmOpen,
+    showToastBackdrop,
+    setShowToastBackdrop,
+    buildPayload,
+    validateForm,
   } = formState;
+  const navTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const closeToastRef = useRef<(() => void) | null>(null);
+
+  const dismissActiveToast = () => {
+    closeToastRef.current?.();
+    closeToastRef.current = null;
+  };
 
   useEffect(() => {
     if (!pendingSubmit) return;
@@ -175,20 +215,37 @@ const InlineEditForm = ({
     if (validateForm()) setIsConfirmOpen(true);
   }, [pendingSubmit, validateForm, onClearPendingSubmit, setIsConfirmOpen]);
 
+  useEffect(() => {
+    return () => {
+      if (navTimerRef.current !== null) clearTimeout(navTimerRef.current);
+      dismissActiveToast();
+    };
+  }, []);
+
   const handleSubmitConfirm = async () => {
     setIsConfirmOpen(false);
     setIsSubmitting(true);
     try {
       await updateExternalLearning(submissionId, buildPayload());
       setShowToastBackdrop(true);
-      ToastQueue.info(GetTranslation('alm.text.externalLearning.submittedForReview'), { timeout: 2000 });
-      setTimeout(() => {
+      dismissActiveToast();
+      closeToastRef.current = ToastQueue.info(
+        GetTranslation('alm.text.externalLearning.submittedForReview'),
+        { timeout: 2000 }
+      );
+      navTimerRef.current = setTimeout(() => {
+        navTimerRef.current = null;
+        dismissActiveToast();
         setShowToastBackdrop(false);
         onSuccess();
       }, 2000);
     } catch (error) {
       console.error('Error updating external learning', error);
-      ToastQueue.negative(GetTranslation('alm.text.externalLearning.submitError'), { timeout: 3000 });
+      dismissActiveToast();
+      closeToastRef.current = ToastQueue.negative(
+        GetTranslation('alm.text.externalLearning.submitError'),
+        { timeout: 3000 }
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -244,7 +301,8 @@ interface Props {
 }
 
 const PrimeExternalLearningDetailContainer = ({ id }: Props) => {
-  const { submission, enrichedFields, settings, reviewerName, isLoading } = useExternalLearningDetail(id);
+  const { submission, enrichedFields, settings, reviewerName, isLoading } =
+    useExternalLearningDetail(id);
   const locale = getALMConfig().locale || 'en-US';
   const [previewOpen, setPreviewOpen] = useState(false);
   const [isPreviewLoading, setIsPreviewLoading] = useState(false);
@@ -255,10 +313,12 @@ const PrimeExternalLearningDetailContainer = ({ id }: Props) => {
   const [editFormOptions, setEditFormOptions] = useState<ExternalLearningFormOptions>({});
 
   const handleNavigateToMyLearning = useCallback(
-    () => getALMObject().navigateToMyLearningPage(), []
+    () => getALMObject().navigateToMyLearningPage(),
+    []
   );
   const handleNavigateToExternalLearning = useCallback(
-    () => getALMObject().navigateToExternalLearningPage(), []
+    () => getALMObject().navigateToExternalLearningPage(),
+    []
   );
 
   const title = submission?.title || '';
@@ -292,7 +352,7 @@ const PrimeExternalLearningDetailContainer = ({ id }: Props) => {
       initialSubmissionUrl: submissionUrl,
       initialFileNames: attachmentFileName ? { attachments: [attachmentFileName] } : {},
     });
-    setEditKey((k) => k + 1);
+    setEditKey(k => k + 1);
     setIsEditing(true);
   };
 
@@ -326,7 +386,10 @@ const PrimeExternalLearningDetailContainer = ({ id }: Props) => {
                 </div>
 
                 {status === 'PENDING' && !isEditing && (
-                  <button className={`almButton primary ${styles.editButton}`} onClick={handleStartEdit}>
+                  <button
+                    className={`almButton primary ${styles.editButton}`}
+                    onClick={handleStartEdit}
+                  >
                     {GetTranslation('text.externallearning.detail.edit')}
                   </button>
                 )}
@@ -339,10 +402,7 @@ const PrimeExternalLearningDetailContainer = ({ id }: Props) => {
                     >
                       {GetTranslation('alm.text.cancel', true)}
                     </button>
-                    <button
-                      className="almButton primary"
-                      onClick={() => setPendingSubmit(true)}
-                    >
+                    <button className="almButton primary" onClick={() => setPendingSubmit(true)}>
                       {GetTranslation('alm.text.submit', true)}
                     </button>
                   </div>
@@ -379,7 +439,7 @@ const PrimeExternalLearningDetailContainer = ({ id }: Props) => {
               {!isEditing && (
                 <div className={styles.contentBody}>
                   <div className={styles.fieldsColumn}>
-                    {enrichedFields.map((field) => (
+                    {enrichedFields.map(field => (
                       <div key={field.id} className={styles.fieldItem}>
                         <span className={styles.fieldLabel}>{getFieldLabel(field)}</span>
                         <span className={styles.fieldValue}>{renderFieldValue(field, locale)}</span>
@@ -396,10 +456,7 @@ const PrimeExternalLearningDetailContainer = ({ id }: Props) => {
                         <div className={styles.attachmentRow}>
                           <span className={styles.attachmentName}>{attachmentFileName}</span>
                           <div className={styles.attachmentActions}>
-                            <button
-                              className={styles.attachmentAction}
-                              onClick={handleOpenPreview}
-                            >
+                            <button className={styles.attachmentAction} onClick={handleOpenPreview}>
                               {GetTranslation('text.externallearning.detail.view')}
                             </button>
                             <button
@@ -422,7 +479,10 @@ const PrimeExternalLearningDetailContainer = ({ id }: Props) => {
                       <span className={styles.fieldValue}>{reviewerRemarks || '-'}</span>
                       {(reviewerName || submission?.reviewedAt) && (
                         <span className={styles.reviewedByLine}>
-                          {GetTranslationsReplaced('alm.externalLearning.reviewedByOn', { name: reviewerName, date: modifyTimeDDMMYY(submission?.reviewedAt || '', locale) })}
+                          {GetTranslationsReplaced('alm.externalLearning.reviewedByOn', {
+                            name: reviewerName,
+                            date: modifyTimeDDMMYY(submission?.reviewedAt || '', locale),
+                          })}
                         </span>
                       )}
                     </div>
@@ -434,29 +494,36 @@ const PrimeExternalLearningDetailContainer = ({ id }: Props) => {
         </div>
 
         {!isEditing && (
-          <DialogContainer onDismiss={() => { setPreviewOpen(false); setIsPreviewLoading(false); }} isDismissable>
+          <DialogContainer
+            onDismiss={() => {
+              setPreviewOpen(false);
+              setIsPreviewLoading(false);
+            }}
+            isDismissable
+          >
             {previewOpen && (
               <Dialog UNSAFE_className={styles.previewDialog}>
                 <Heading>{attachmentFileName}</Heading>
                 <Divider />
                 <Content UNSAFE_className={styles.previewContent}>
                   {isPreviewLoading && <ALMLoader classes={styles.previewLoader} />}
-                  {isSafeUrl(submissionUrl) && (isImageAttachment ? (
-                    <img
-                      src={submissionUrl}
-                      className={`${styles.previewImage}${isPreviewLoading ? ` ${styles.hidden}` : ''}`}
-                      alt={attachmentFileName}
-                      onLoad={() => setIsPreviewLoading(false)}
-                    />
-                  ) : (
-                    <iframe
-                      src={submissionUrl}
-                      className={`${styles.previewIframe}${isPreviewLoading ? ` ${styles.hidden}` : ''}`}
-                      title={attachmentFileName}
-                      sandbox="allow-scripts"
-                      onLoad={() => setIsPreviewLoading(false)}
-                    />
-                  ))}
+                  {isSafeUrl(submissionUrl) &&
+                    (isImageAttachment ? (
+                      <img
+                        src={submissionUrl}
+                        className={`${styles.previewImage}${isPreviewLoading ? ` ${styles.hidden}` : ''}`}
+                        alt={attachmentFileName}
+                        onLoad={() => setIsPreviewLoading(false)}
+                      />
+                    ) : (
+                      <iframe
+                        src={submissionUrl}
+                        className={`${styles.previewIframe}${isPreviewLoading ? ` ${styles.hidden}` : ''}`}
+                        title={attachmentFileName}
+                        sandbox="allow-scripts"
+                        onLoad={() => setIsPreviewLoading(false)}
+                      />
+                    ))}
                 </Content>
               </Dialog>
             )}

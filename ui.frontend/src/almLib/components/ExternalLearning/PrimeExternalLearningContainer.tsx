@@ -10,24 +10,28 @@ import { EXTERNAL_LEARNING_EMPTY_STATE_ICON, INFO_ICON, PLUS_ICON } from '../../
 import { useExternalLearning } from '../../hooks/externalLearning';
 import { useUserContext } from '../../contextProviders/userContextProvider';
 import { PrimeAccount, PrimeExternalLearningSubmission } from '../../models/PrimeModels';
-import { STATUS_CONFIG, STATUS_STYLE_KEY, ExternalLearningStatus } from './externalLearningConstants';
+import {
+  STATUS_CONFIG,
+  STATUS_STYLE_KEY,
+  ExternalLearningStatus,
+} from './externalLearningConstants';
 import ExternalLearningBreadcrumb from './ExternalLearningBreadcrumb';
 import styles from './PrimeExternalLearningContainer.module.css';
 
 const getTitleValue = (submission: PrimeExternalLearningSubmission): string => {
-  const titleField = submission.fields?.find((f) => f.id === 'title');
+  const titleField = submission.fields?.find(f => f.id === 'title');
   return titleField?.value || '';
 };
 
 const StatusCell = ({ status }: { status: string }) => {
-  const key = (STATUS_CONFIG[status as ExternalLearningStatus] ? status : 'PENDING') as ExternalLearningStatus;
+  const key = (
+    STATUS_CONFIG[status as ExternalLearningStatus] ? status : 'PENDING'
+  ) as ExternalLearningStatus;
   const config = STATUS_CONFIG[key];
   return (
     <div className={`${styles.statusCell} ${styles[STATUS_STYLE_KEY[key]]}`}>
       <span className={styles.statusDot} aria-hidden="true" />
-      <span className={styles.statusText}>
-        {GetTranslation(config.labelKey)}
-      </span>
+      <span className={styles.statusText}>{GetTranslation(config.labelKey)}</span>
     </div>
   );
 };
@@ -35,16 +39,26 @@ const StatusCell = ({ status }: { status: string }) => {
 const SubmissionsTable = ({ submissions }: { submissions: PrimeExternalLearningSubmission[] }) => {
   const locale = getALMConfig().locale || 'en-US';
   return (
-    <div role="table" aria-label={GetTranslation('alm.text.externalLearning', true)} className={styles.table}>
+    <div
+      role="table"
+      aria-label={GetTranslation('alm.text.externalLearning', true)}
+      className={styles.table}
+    >
       <div role="rowgroup">
         <div role="row" className={styles.tableHeader}>
-          <div role="columnheader" className={styles.colTitle}>{GetTranslation('text.externallearning.title')}</div>
-          <div role="columnheader" className={styles.colMeta}>{GetTranslation('text.externallearning.table.submittedOn')}</div>
-          <div role="columnheader" className={styles.colMeta}>{GetTranslation('text.externallearning.table.reviewStatus')}</div>
+          <div role="columnheader" className={styles.colTitle}>
+            {GetTranslation('text.externallearning.title')}
+          </div>
+          <div role="columnheader" className={styles.colMeta}>
+            {GetTranslation('text.externallearning.table.submittedOn')}
+          </div>
+          <div role="columnheader" className={styles.colMeta}>
+            {GetTranslation('text.externallearning.table.reviewStatus')}
+          </div>
         </div>
       </div>
       <div role="rowgroup">
-        {submissions.map((submission) => (
+        {submissions.map(submission => (
           <div key={submission.id}>
             <div role="row" className={styles.tableRow}>
               <div role="cell" className={styles.colTitle}>

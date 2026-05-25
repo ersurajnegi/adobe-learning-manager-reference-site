@@ -4,8 +4,9 @@ import { fetchExternalLearningSettings } from '../../utils/externalLearning';
 import { ExternalLearningSettings } from './useExternalLearningSettings';
 
 export const useExternalLearningAddForm = () => {
-  const [externalLearningForm, setExternalLearningForm] =
-    useState<ExternalLearningSettings | null>(null);
+  const [externalLearningForm, setExternalLearningForm] = useState<ExternalLearningSettings | null>(
+    null
+  );
   const [isLoading, setIsLoading] = useState(true);
   const [errorCode, setErrorCode] = useState('');
 

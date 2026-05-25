@@ -166,13 +166,13 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
             />
             <Picker
               aria-label={GetTranslation('text.externallearning.duration')}
-              selectedKey={formValues[field.id]?.unit || 'YEARS'}
+              selectedKey={formValues[field.id]?.unit || 'Years'}
               onSelectionChange={(key) => setFieldValue(field.id, { ...formValues[field.id], unit: key })}
               UNSAFE_className={styles.durationPicker}
             >
-              <Item key="YEARS">{GetTranslation('text.externallearning.years')}</Item>
-              <Item key="MONTHS">{GetTranslation('text.externallearning.months')}</Item>
-              <Item key="DAYS">{GetTranslation('text.externallearning.days')}</Item>
+              <Item key="Years">{GetTranslation('text.externallearning.years')}</Item>
+              <Item key="Months">{GetTranslation('text.externallearning.months')}</Item>
+              <Item key="Days">{GetTranslation('text.externallearning.days')}</Item>
             </Picker>
           </div>
           {fieldErrors[field.id] && <p className={styles.errorText}>{fieldErrors[field.id]}</p>}

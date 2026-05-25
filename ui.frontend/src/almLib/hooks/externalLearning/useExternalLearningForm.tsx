@@ -153,7 +153,7 @@ export const useExternalLearningForm = (
           max_score: rawValue?.maxScore ? Number(rawValue.maxScore) : null,
         };
       } else if (field.id === 'duration' && field.type === 'TEXT') {
-        value = rawValue?.value ? `${rawValue.value} ${rawValue.unit || 'YEARS'}` : null;
+        value = rawValue?.value ? `${rawValue.value} ${rawValue.unit || 'Years'}` : null;
       } else {
         value = rawValue || null;
       }

@@ -163,7 +163,9 @@ const buildInitialFormState = (
       };
     } else if (f.id === 'duration') {
       const parts = String(val).trim().split(' ');
-      formValues[f.id] = { value: parts[0] || '', unit: (parts[1] || 'years').toUpperCase() };
+      const rawUnit = parts[1] || 'Years';
+      const unit = rawUnit.charAt(0).toUpperCase() + rawUnit.slice(1).toLowerCase();
+      formValues[f.id] = { value: parts[0] || '', unit };
     } else {
       formValues[f.id] = val;
     }

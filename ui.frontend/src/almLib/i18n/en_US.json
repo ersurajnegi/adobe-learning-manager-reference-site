@@ -1413,5 +1413,5 @@
   "alm.text.doYouWantToContinue": "Do you want to continue?",
   "alm.text.externalLearning.submittedForReview": "External learning submitted for review",
   "alm.text.externalLearning.submitError": "Failed to submit external learning. Please try again.",
-  "alm.text.externalLearning.downloadError": "Failed to download the file. Please try again."
+  "alm.text.externalLearning.downloadError": "Failed to load the file. Please try again."
 }

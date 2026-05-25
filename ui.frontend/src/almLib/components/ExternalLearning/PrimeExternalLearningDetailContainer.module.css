@@ -229,6 +229,24 @@
   display: block;
 }
 
+.previewError {
+  margin: auto;
+  padding: 24px;
+  font-size: var(--prime-font-size-14);
+  color: var(--prime-color-black, #2c2c2c);
+  text-align: center;
+}
+
+.loadErrorContainer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 48px 24px;
+  font-size: var(--prime-font-size-14);
+  color: var(--prime-color-black, #2c2c2c);
+  text-align: center;
+}
+
 @media screen and (max-width: 1024px) {
   .pageContainer {
     max-width: var(--prime-container-max-width-tablet);

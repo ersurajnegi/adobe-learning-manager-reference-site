@@ -20,102 +20,19 @@ governing permissions and limitations under the License.
 import { RestAdapter } from '@utils/restAdapter';
 import { getALMConfig } from '@utils/global';
 import { EVCChannel, EVCRecording } from '@models/ChannelModels';
+import {
+  EVC_PALETTES,
+  computePaletteIndex,
+  patternIndexForId,
+  computeThumbSvg,
+  epochMsToDateString,
+  secondsToDuration,
+  computeSpeakerInitials,
+} from '@utils/channelUtils';
+import { EVC_ACTIVITY_TYPE } from '@utils/constants';
 
 const getPrimeApiURL = () => getALMConfig().primeApiURL;
 const isPrimeDeployment = () => getALMConfig().usageType === 'aem-sites';
-
-// ── Presentation computation (ported from EvcChannelNormalizer.java) ──────────
-
-const PALETTES = [
-  { colorBase: '#1473e6', color: '#1473e6', titleBg: '#0d5bca', titleText: '#ffffff' },
-  { colorBase: '#e34850', color: '#e34850', titleBg: '#b82025', titleText: '#ffffff' },
-  { colorBase: '#2d9d78', color: '#2d9d78', titleBg: '#1a7a5a', titleText: '#ffffff' },
-  { colorBase: '#d2691e', color: '#d2691e', titleBg: '#a84f15', titleText: '#ffffff' },
-  { colorBase: '#7b61ff', color: '#7b61ff', titleBg: '#5b45d6', titleText: '#ffffff' },
-  { colorBase: '#e68619', color: '#e68619', titleBg: '#b86b12', titleText: '#ffffff' },
-  { colorBase: '#1da1f2', color: '#1da1f2', titleBg: '#1580c7', titleText: '#ffffff' },
-  { colorBase: '#6e6e6e', color: '#6e6e6e', titleBg: '#4a4a4a', titleText: '#ffffff' },
-];
-
-function computePaletteIndex(channelId: string | number): number {
-  const id = typeof channelId === 'string' ? parseInt(channelId, 10) || 0 : channelId;
-  return Math.abs(id % PALETTES.length);
-}
-
-// djb2 XOR hash — stable pattern index per recording ID, independent of channel
-function patternIndexForId(id: string): number {
-  let h = 5381;
-  for (let i = 0; i < id.length; i++) h = ((h * 33) ^ id.charCodeAt(i)) >>> 0;
-  return h % 8;
-}
-
-function computeThumbSvg(color: string, patternIndex: number): string {
-  const patterns: ((c: string) => string)[] = [
-    // 0 — diagonal stripes
-    c =>
-      `<rect width="24" height="24" fill="${c}"/><path d="M0 24L24 0M-6 6L6-6M18 30L30 18" stroke="rgba(255,255,255,0.13)" stroke-width="2.5"/>`,
-    // 1 — dots
-    c =>
-      `<rect width="20" height="20" fill="${c}"/><circle cx="10" cy="10" r="3" fill="rgba(255,255,255,0.18)"/>`,
-    // 2 — crosshatch
-    c =>
-      `<rect width="20" height="20" fill="${c}"/><path d="M0 10H20M10 0V20" stroke="rgba(255,255,255,0.14)" stroke-width="1.5"/>`,
-    // 3 — chevron (two rows fill the 24x24 tile)
-    c =>
-      `<rect width="24" height="24" fill="${c}"/><polyline points="0,6 12,0 24,6" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="2"/><polyline points="0,18 12,12 24,18" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="2"/>`,
-    // 4 — diamonds
-    c =>
-      `<rect width="24" height="24" fill="${c}"/><polygon points="12,2 22,12 12,22 2,12" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>`,
-    // 5 — horizontal stripes (two bands fill the 20x20 tile)
-    c =>
-      `<rect width="20" height="20" fill="${c}"/><rect y="5" width="20" height="4" fill="rgba(255,255,255,0.15)"/><rect y="15" width="20" height="4" fill="rgba(255,255,255,0.15)"/>`,
-    // 6 — wavy lines (one half-wave per 20x20 tile, tiles join seamlessly)
-    c =>
-      `<rect width="20" height="20" fill="${c}"/><path d="M0 10 Q5 5 10 10 Q15 15 20 10" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="2"/>`,
-    // 7 — grid dots
-    c =>
-      `<rect width="16" height="16" fill="${c}"/><circle cx="0" cy="0" r="1.5" fill="rgba(255,255,255,0.18)"/><circle cx="8" cy="0" r="1.5" fill="rgba(255,255,255,0.18)"/><circle cx="0" cy="8" r="1.5" fill="rgba(255,255,255,0.18)"/><circle cx="8" cy="8" r="1.5" fill="rgba(255,255,255,0.18)"/>`,
-  ];
-
-  const tileSizes = [24, 20, 20, 24, 24, 20, 20, 16];
-  const idx = ((patternIndex % patterns.length) + patterns.length) % patterns.length;
-  const tileSize = tileSizes[idx];
-  const inner = patterns[idx](color);
-
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="220" height="90"><defs><pattern id="p" x="0" y="0" width="${tileSize}" height="${tileSize}" patternUnits="userSpaceOnUse">${inner}</pattern></defs><rect width="100%" height="100%" fill="url(#p)"/></svg>`;
-  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-}
-
-function epochMsToDateString(ms: number | null | undefined): string {
-  if (!ms) return '';
-  return new Date(ms).toLocaleDateString(undefined, {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-  });
-}
-
-function secondsToDuration(seconds: number | null | undefined): string {
-  if (!seconds || seconds <= 0) return '';
-  const h = Math.floor(seconds / 3600);
-  const m = Math.floor((seconds % 3600) / 60);
-  const s = seconds % 60;
-  const mm = String(m).padStart(2, '0');
-  const ss = String(s).padStart(2, '0');
-  return h > 0 ? `${h}:${mm}:${ss}` : `${m}:${ss}`;
-}
-
-function computeSpeakerInitials(speaker: string): string {
-  if (!speaker || !speaker.trim()) return 'U';
-  const parts = speaker.trim().split(/\s+/);
-  return (
-    parts
-      .map(p => p.charAt(0))
-      .join('')
-      .substring(0, 2)
-      .toUpperCase() || 'U'
-  );
-}
 
 export interface ChannelsApiResponse {
   channels: EVCChannel[];
@@ -204,7 +121,7 @@ function buildChannelViewModel(jsonApiResponse: any): ChannelsApiResponse {
       const attrs = item.attributes || {};
       const channelId: number = attrs.channelId || 0;
       const paletteIndex = computePaletteIndex(channelId);
-      const palette = PALETTES[paletteIndex];
+      const palette = EVC_PALETTES[paletteIndex];
       const publishedDateMs: number | null = attrs.publishedDateMs || null;
       const createdDateMs: number | null = attrs.createdDateMs || null;
       const durationSeconds: number | null = attrs.durationSeconds || null;
@@ -244,14 +161,14 @@ function buildChannelViewModel(jsonApiResponse: any): ChannelsApiResponse {
 
       // Skip RECENTLY_ADDED items — the "Recently Added" strip was removed.
       // Newness is now computed client-side from createdDateMs.
-      if (actType === 'RECENTLY_ADDED') {
+      if (actType === EVC_ACTIVITY_TYPE.RECENTLY_ADDED) {
         continue;
       }
 
-      if (actType === 'DELETED') {
+      if (actType === EVC_ACTIVITY_TYPE.DELETED) {
         if (!deletedRecordingsByChannelId[chId]) deletedRecordingsByChannelId[chId] = [];
         deletedRecordingsByChannelId[chId].push(rec);
-      } else if (actType === 'NEW') {
+      } else if (actType === EVC_ACTIVITY_TYPE.NEW) {
         if (!newRecordingsByChannelId[chId]) newRecordingsByChannelId[chId] = [];
         newRecordingsByChannelId[chId].push(rec);
       } else {
@@ -271,7 +188,7 @@ function buildChannelViewModel(jsonApiResponse: any): ChannelsApiResponse {
     if (attrs.state === 'PSEUDO') continue;
 
     const paletteIndex = computePaletteIndex(chId);
-    const palette = PALETTES[paletteIndex];
+    const palette = EVC_PALETTES[paletteIndex];
 
     channels.push({
       id: chId,

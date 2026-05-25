@@ -401,8 +401,8 @@ const PrimeModuleItem: React.FC<{
     // in the Ember `massageTranscriptUrl` flow.
     if (effectiveRecordings?.length > 0) {
       for (let i = 0; i < effectiveRecordings.length; i++) {
-        const t = effectiveRecordings[i].transcriptUrl;
-        if (t && t !== 'null') {
+        const transcriptUrl = effectiveRecordings[i].transcriptUrl;
+        if (transcriptUrl && transcriptUrl !== 'null') {
           return true;
         }
       }

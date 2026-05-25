@@ -439,3 +439,22 @@ export const MENU = 'menu';
 export const MENU_ITEM = 'menuitem';
 
 export const NOTE_SLIDE_PREFIX_STR = 'SLIDE__';
+
+// ── EVC Channels ──────────────────────────────────────────────────────────────
+
+/** Tab identifiers for the Channels view. */
+export const CHANNEL_TAB = {
+  ALL: 'all',
+  SUBSCRIBED: 'subscribed',
+  NEW: 'new',
+  LIKED: 'liked',
+} as const;
+
+export type ChannelTab = (typeof CHANNEL_TAB)[keyof typeof CHANNEL_TAB];
+
+/** Activity types returned by the /primeapi/v2/channels JSON:API feed. */
+export const EVC_ACTIVITY_TYPE = {
+  RECENTLY_ADDED: 'RECENTLY_ADDED',
+  DELETED: 'DELETED',
+  NEW: 'NEW',
+} as const;

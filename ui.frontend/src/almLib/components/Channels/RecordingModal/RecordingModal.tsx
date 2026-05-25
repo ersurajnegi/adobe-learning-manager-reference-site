@@ -14,6 +14,7 @@ import { EVCChannel, EVCRecording } from '@models/ChannelModels';
 import { useRecordingSocial } from '@hooks/channels/useRecordingSocial';
 import { GetTranslation } from '@utils/translationService';
 import { safeHttpUrl } from '@utils/urlUtils';
+import { EVC_THUMBS_UP_SVG, EVC_CLOSE_SVG } from '@utils/inline_svg';
 import styles from './RecordingModal.module.css';
 
 interface RecordingModalProps {
@@ -90,7 +91,7 @@ const RecordingModal = ({
             onClick={onClose}
             aria-label={GetTranslation('evc.learner.btn.close')}
           >
-            ✕
+            <EVC_CLOSE_SVG />
           </button>
         </div>
 
@@ -161,7 +162,7 @@ const RecordingModal = ({
                   : GetTranslation('evc.learner.btn.loading')
               }
             >
-              <span>{stats?.isLiked ? '❤️' : '🤍'}</span>
+              <EVC_THUMBS_UP_SVG filled={!!stats?.isLiked} />
               {stats != null && stats.likeCount > 0 && (
                 <span style={{ marginLeft: 4 }}>{stats.likeCount}</span>
               )}

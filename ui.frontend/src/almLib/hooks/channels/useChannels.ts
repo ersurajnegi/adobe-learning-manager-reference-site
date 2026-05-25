@@ -30,57 +30,8 @@ import {
   fetchLikedPostIds,
   fetchViewedPosts,
 } from './useChannelsApi';
-
-const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
-
-// Sort date: prefer original publish date; fall back to crawl-into-channel
-// date only when publish date is unknown. This keeps within-channel ordering
-// consistent with how the video was authored, not when we happened to index it.
-function effectiveDateMs(r: EVCRecording): number {
-  return r.publishedDateMs || r.createdDateMs || 0;
-}
-
-// Sort recordings by effective date desc; recordings without any date go last.
-function sortByDateDesc(recs: EVCRecording[]): EVCRecording[] {
-  return [...recs].sort((a, b) => effectiveDateMs(b) - effectiveDateMs(a));
-}
-
-// "Recently added" = published or added to channel within the last 7 days.
-// Uses publishedDateMs when present (original publish date), falls back to
-// createdDateMs (channel-add date) when publishedDateMs is unavailable.
-function applyNewnessAndSort(recs: EVCRecording[]): EVCRecording[] {
-  const now = Date.now();
-  const sorted = sortByDateDesc(recs);
-  return sorted.map(r => {
-    const refMs = r.publishedDateMs || r.createdDateMs;
-    return { ...r, isNew: !!refMs && now - refMs < SEVEN_DAYS_MS };
-  });
-}
-
-function reshapeChannels(list: EVCChannel[]): EVCChannel[] {
-  return (list || []).map(ch => ({
-    ...ch,
-    recordings: applyNewnessAndSort(ch.recordings || []),
-    newRecordings: applyNewnessAndSort(ch.newRecordings || []),
-    deletedRecordings: applyNewnessAndSort(ch.deletedRecordings || []),
-  }));
-}
-
-function fuzzyMatch(query: string, text: string): boolean {
-  if (!query) return true;
-  const normalizedQuery = query.toLowerCase();
-  const normalizedText = (text || '').toLowerCase();
-  if (normalizedText.indexOf(normalizedQuery) !== -1) return true;
-  let queryIdx = 0;
-  for (
-    let textIdx = 0;
-    textIdx < normalizedText.length && queryIdx < normalizedQuery.length;
-    textIdx++
-  ) {
-    if (normalizedText[textIdx] === normalizedQuery[queryIdx]) queryIdx++;
-  }
-  return queryIdx === normalizedQuery.length;
-}
+import { sortByDateDesc, reshapeChannels, fuzzyMatch } from '@utils/channelUtils';
+import { CHANNEL_TAB } from '@utils/constants';
 
 export const useChannels = () => {
   const dispatch = useDispatch();
@@ -155,7 +106,7 @@ export const useChannels = () => {
       if (!initializedRef.current) {
         initializedRef.current = true;
         const hasSubscribed = reshaped.some((ch: EVCChannel) => ch.isSubscribed);
-        dispatch(setChannelsTab(hasSubscribed ? 'subscribed' : 'all'));
+        dispatch(setChannelsTab(hasSubscribed ? CHANNEL_TAB.SUBSCRIBED : CHANNEL_TAB.ALL));
       }
     } catch (e: any) {
       dispatch(setChannelsError(e.message || 'Failed to load channels'));
@@ -189,17 +140,17 @@ export const useChannels = () => {
     if (searchQuery) {
       filtered = filtered.filter((ch: EVCChannel) => fuzzyMatch(searchQuery, ch.name || ''));
     }
-    if (selectedTab === 'subscribed') {
+    if (selectedTab === CHANNEL_TAB.SUBSCRIBED) {
       return filtered.filter((ch: EVCChannel) => ch.isSubscribed);
     }
-    if (selectedTab === 'new') {
+    if (selectedTab === CHANNEL_TAB.NEW) {
       return filtered.filter(
         (ch: EVCChannel) =>
           ch.isSubscribed &&
           ((ch.newRecordings || []).length > 0 || (ch.deletedRecordings || []).length > 0)
       );
     }
-    if (selectedTab === 'liked') {
+    if (selectedTab === CHANNEL_TAB.LIKED) {
       // likedChannel is a pseudo-channel rendered separately from state;
       // the regular channel grid is intentionally empty on this tab.
       return [];
@@ -225,7 +176,7 @@ export const useChannels = () => {
   // ── Actions ─────────────────────────────────────────────────────────────────
 
   const setTab = useCallback(
-    (tab: 'all' | 'subscribed' | 'new' | 'liked') => {
+    (tab: (typeof CHANNEL_TAB)[keyof typeof CHANNEL_TAB]) => {
       dispatch(setChannelsTab(tab));
     },
     [dispatch]

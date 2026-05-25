@@ -59,25 +59,39 @@ export function useRecordingSocial(
     (updater: PostStats | null | ((prev: PostStats | null) => PostStats | null)) => {
       setStatsRaw(prev => {
         const next = typeof updater === 'function' ? updater(prev) : updater;
-        if (next != null) statsCache.set(cacheKey, next);
+        if (next != null) {
+          statsCache.set(cacheKey, next);
+        }
         return next;
       });
     },
     [cacheKey]
   );
 
+  // When the recording changes (cacheKey rotation), immediately show the cached
+  // stats for the new recording rather than waiting for the fetch effect below.
   useEffect(() => {
-    if (!enabled || !channelId || !boardId) return;
+    setStatsRaw(statsCache.get(cacheKey) ?? null);
+  }, [cacheKey]);
 
-    const primeApiURL = getALMConfig().primeApiURL;
-    const params = new URLSearchParams({ boardId: String(boardId) });
-    if (postId) params.set('postId', postId);
-    if (sourceKey) params.set('sourceKey', sourceKey);
+  useEffect(() => {
+    if (!enabled || !channelId || !boardId) {
+      return;
+    }
 
-    RestAdapter.get({
-      url: `${primeApiURL}channels/${channelId}/postStats?${params.toString()}`,
-    })
-      .then((res: any) => {
+    async function loadStats() {
+      const primeApiURL = getALMConfig().primeApiURL;
+      const params = new URLSearchParams({ boardId: String(boardId) });
+      if (postId) {
+        params.set('postId', postId);
+      }
+      if (sourceKey) {
+        params.set('sourceKey', sourceKey);
+      }
+      try {
+        const res: any = await RestAdapter.get({
+          url: `${primeApiURL}channels/${channelId}/postStats?${params.toString()}`,
+        });
         const fresh: PostStats = typeof res === 'string' ? JSON.parse(res) : res;
         const cached = statsCache.get(cacheKey);
         // If the user already toggled a like this session, keep the optimistic isLiked;
@@ -86,17 +100,23 @@ export function useRecordingSocial(
           fresh.isLiked = cached.isLiked;
         }
         setStats(fresh);
-      })
-      .catch(() => {
+      } catch {
         // Stats unavailable — don't clear cached state
-      });
-  }, [enabled, channelId, boardId, postId, sourceKey]); // eslint-disable-line react-hooks/exhaustive-deps
+      }
+    }
+
+    loadStats();
+  }, [enabled, channelId, boardId, postId, sourceKey, cacheKey, setStats]);
 
   const toggleLike = useCallback(async () => {
-    if (!stats || !boardId || isLiking) return;
+    if (!stats || !boardId || isLiking) {
+      return;
+    }
 
     const resolvedPostId = stats.postId || postId;
-    if (!resolvedPostId) return;
+    if (!resolvedPostId) {
+      return;
+    }
 
     const primeApiURL = getALMConfig().primeApiURL;
     const params = new URLSearchParams({
@@ -132,18 +152,24 @@ export function useRecordingSocial(
     } finally {
       setIsLiking(false);
     }
-  }, [stats, boardId, postId, channelId, isLiking, cacheKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [stats, boardId, postId, channelId, isLiking, setStats]);
 
   const isRefetchingRef = useRef(false);
 
   // Re-fetch stats from server (e.g. after a view is tracked, to show updated viewCount)
   const refetchStats = useCallback(async () => {
-    if (!channelId || !boardId || isRefetchingRef.current) return;
+    if (!channelId || !boardId || isRefetchingRef.current) {
+      return;
+    }
     isRefetchingRef.current = true;
     const primeApiURL = getALMConfig().primeApiURL;
     const params = new URLSearchParams({ boardId: String(boardId) });
-    if (postId) params.set('postId', postId);
-    if (sourceKey) params.set('sourceKey', sourceKey);
+    if (postId) {
+      params.set('postId', postId);
+    }
+    if (sourceKey) {
+      params.set('sourceKey', sourceKey);
+    }
     try {
       const res: any = await RestAdapter.get({
         url: `${primeApiURL}channels/${channelId}/postStats?${params.toString()}`,
@@ -159,7 +185,7 @@ export function useRecordingSocial(
     } finally {
       isRefetchingRef.current = false;
     }
-  }, [channelId, boardId, postId, sourceKey, cacheKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [channelId, boardId, postId, sourceKey, cacheKey, setStats]);
 
   // canLike: stats loaded AND a boardId + postId are resolvable.
   // boardId is required by the upvote endpoint; postId may come from stats (sourceKey resolution).

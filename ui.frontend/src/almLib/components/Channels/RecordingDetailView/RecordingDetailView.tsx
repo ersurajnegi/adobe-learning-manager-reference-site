@@ -9,16 +9,24 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 import { EVCChannel, EVCRecording } from '@models/ChannelModels';
 import { useRecordingSocial } from '@hooks/channels/useRecordingSocial';
 import { useRecordingComments } from '@hooks/channels/useRecordingComments';
-import { getALMConfig } from '@utils/global';
-import { RestAdapter } from '@utils/restAdapter';
+import { useRecordingView } from '@hooks/channels/useRecordingView';
 import { formatTimeAgo } from '@utils/timeAgo';
 import { GetTranslation, GetTranslationsReplaced } from '@utils/translationService';
 import { safeHttpUrl } from '@utils/urlUtils';
-import { EVC_THUMBS_UP_SVG } from '@utils/inline_svg';
+import { formatCount, formatCommentDate } from '@utils/channelUtils';
+import {
+  EVC_THUMBS_UP_SVG,
+  EVC_BACK_ARROW_SVG,
+  EVC_PLAY_SVG,
+  EVC_SEND_SVG,
+  EVC_NO_BOARD_SVG,
+  EVC_EMPTY_COMMENTS_SVG,
+  EVC_DISCUSSION_SVG,
+} from '@utils/inline_svg';
 import styles from './RecordingDetailView.module.css';
 
 interface RecordingDetailViewProps {
@@ -42,7 +50,6 @@ const RecordingDetailView = ({
 }: RecordingDetailViewProps) => {
   const [showAllComments, setShowAllComments] = useState(false);
   const [thumbError, setThumbError] = useState(false);
-  const viewTracked = useRef(false);
 
   const { stats, isLiking, toggleLike, refetchStats, canLike } = useRecordingSocial(
     channel.id,
@@ -55,24 +62,13 @@ const RecordingDetailView = ({
 
   const resolvedPostId = stats?.postId || recording.postId || null;
 
-  const handleWatchVideo = () => {
-    if (viewTracked.current || !resolvedPostId || !recording.boardId) return;
-    viewTracked.current = true;
-    const primeApiURL = getALMConfig().primeApiURL;
-    const params = new URLSearchParams({
-      boardId: String(recording.boardId),
-      postId: resolvedPostId,
-    });
-    RestAdapter.ajax({
-      url: `${primeApiURL}channels/${channel.id}/view?${params.toString()}`,
-      method: 'POST',
-    })
-      .then(() => {
-        refetchStats();
-        onViewTracked?.();
-      })
-      .catch(() => {});
-  };
+  const { trackView } = useRecordingView(
+    channel.id,
+    recording.boardId,
+    resolvedPostId,
+    onViewTracked,
+    refetchStats
+  );
 
   const {
     comments,
@@ -106,9 +102,7 @@ const RecordingDetailView = ({
       {/* Breadcrumb */}
       <div className={styles.breadcrumb}>
         <button className={styles.backBtn} onClick={onBack}>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z" />
-          </svg>
+          <EVC_BACK_ARROW_SVG />
           {GetTranslation('evc.learner.btn.back')}
         </button>
         <span className={styles.breadcrumbSep}>›</span>
@@ -152,11 +146,9 @@ const RecordingDetailView = ({
                 href={safeHttpUrl(recording.url)}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={handleWatchVideo}
+                onClick={trackView}
               >
-                <svg width="11" height="13" viewBox="0 0 11 13" fill="currentColor">
-                  <polygon points="1,1 10,6.5 1,12" />
-                </svg>
+                <EVC_PLAY_SVG />
                 {GetTranslation('evc.learner.btn.watchVideo')}
               </a>
             )}
@@ -220,6 +212,7 @@ const RecordingDetailView = ({
           <div className={styles.threadBannerInner}>
             <div>
               <span className={styles.threadTitle}>
+                <EVC_DISCUSSION_SVG />
                 {GetTranslation('evc.learner.comments.title')}
               </span>
               <p className={styles.threadSubtitle}>
@@ -248,9 +241,7 @@ const RecordingDetailView = ({
                 disabled={isPosting || !commentText.trim()}
                 title={GetTranslation('evc.learner.btn.post')}
               >
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="#fff">
-                  <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
-                </svg>
+                <EVC_SEND_SVG />
               </button>
             </div>
           )}
@@ -268,7 +259,9 @@ const RecordingDetailView = ({
                     <div className={styles.commentMeta}>
                       <span className={styles.commentAuthor}>{c.userName}</span>
                       {c.dateCreated && (
-                        <span className={styles.commentDate}>{formatDate(c.dateCreated)}</span>
+                        <span className={styles.commentDate}>
+                          {formatCommentDate(c.dateCreated)}
+                        </span>
                       )}
                     </div>
                     <div className={styles.commentText}>{c.text}</div>
@@ -284,15 +277,7 @@ const RecordingDetailView = ({
           ) : !resolvedPostId ? (
             <div className={styles.threadEmptyState}>
               <div className={styles.threadEmptyIcon}>
-                <svg
-                  width="36"
-                  height="36"
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                  aria-hidden="true"
-                >
-                  <path d="M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4h-4z" />
-                </svg>
+                <EVC_NO_BOARD_SVG />
               </div>
               <div className={styles.threadEmptyTitle}>
                 {GetTranslation('evc.learner.comments.unavailable.title')}
@@ -304,15 +289,7 @@ const RecordingDetailView = ({
           ) : (
             <div className={styles.threadEmptyState}>
               <div className={styles.threadEmptyIcon}>
-                <svg
-                  width="36"
-                  height="36"
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                  aria-hidden="true"
-                >
-                  <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z" />
-                </svg>
+                <EVC_EMPTY_COMMENTS_SVG />
               </div>
               <div className={styles.threadEmptyTitle}>
                 {GetTranslation('evc.learner.comments.empty.title')}
@@ -329,24 +306,5 @@ const RecordingDetailView = ({
     </div>
   );
 };
-
-function formatCount(n: number): string {
-  if (n >= 1000) return (Math.round(n / 100) / 10).toFixed(1) + 'K';
-  return String(n);
-}
-
-function formatDate(dateStr: string): string {
-  try {
-    const d = new Date(dateStr);
-    if (isNaN(d.getTime())) return dateStr;
-    return new Intl.DateTimeFormat(undefined, {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-    }).format(d);
-  } catch {
-    return dateStr;
-  }
-}
 
 export default RecordingDetailView;

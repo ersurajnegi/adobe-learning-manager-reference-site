@@ -11,6 +11,7 @@ governing permissions and limitations under the License.
 */
 import { AnyAction } from 'redux';
 import { EVCChannel } from '@models/ChannelModels';
+import { CHANNEL_TAB, ChannelTab } from '@utils/constants';
 
 const MAX_VIEWED_CACHE = 500;
 import {
@@ -27,7 +28,7 @@ import {
 export interface ChannelsState {
   channels: EVCChannel[];
   likedChannel: EVCChannel | null;
-  selectedTab: 'all' | 'subscribed' | 'new' | 'liked';
+  selectedTab: ChannelTab;
   searchQuery: string;
   isLoading: boolean;
   error: string | null;
@@ -37,7 +38,7 @@ export interface ChannelsState {
 const initialState: ChannelsState = {
   channels: [],
   likedChannel: null,
-  selectedTab: 'all',
+  selectedTab: CHANNEL_TAB.ALL,
   searchQuery: '',
   isLoading: false,
   error: null,

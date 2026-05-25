@@ -64,7 +64,7 @@ const channels = (state: ChannelsState = initialState, action: AnyAction): Chann
     case UPDATE_CHANNEL_SUBSCRIPTION:
       return {
         ...state,
-        channels: state.channels.map((ch) =>
+        channels: state.channels.map(ch =>
           ch.id === action.channelId ? { ...ch, isSubscribed: action.isSubscribed } : ch
         ),
       };

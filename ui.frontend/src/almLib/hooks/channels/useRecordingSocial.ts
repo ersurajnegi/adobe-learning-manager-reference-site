@@ -57,7 +57,7 @@ export function useRecordingSocial(
   // Wrapper that always keeps the module cache in sync
   const setStats = useCallback(
     (updater: PostStats | null | ((prev: PostStats | null) => PostStats | null)) => {
-      setStatsRaw((prev) => {
+      setStatsRaw(prev => {
         const next = typeof updater === 'function' ? updater(prev) : updater;
         if (next != null) statsCache.set(cacheKey, next);
         return next;

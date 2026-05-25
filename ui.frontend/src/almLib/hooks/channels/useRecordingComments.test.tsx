@@ -53,7 +53,7 @@ describe('useRecordingComments', () => {
 
   it('does not fetch when boardId or postId is null', () => {
     render(<TestComponent boardId={null} postId={null} />);
-    expect((RestAdapter.get as jest.Mock)).not.toHaveBeenCalled();
+    expect(RestAdapter.get as jest.Mock).not.toHaveBeenCalled();
   });
 
   it('initial comments is empty array', () => {

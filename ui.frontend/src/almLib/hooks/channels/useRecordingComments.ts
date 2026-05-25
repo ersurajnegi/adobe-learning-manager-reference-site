@@ -40,29 +40,34 @@ export function useRecordingComments(
 
   const isMountedRef = useRef(true);
   useEffect(() => {
-    return () => { isMountedRef.current = false; };
+    return () => {
+      isMountedRef.current = false;
+    };
   }, []);
 
-  const fetchComments = useCallback(async (signal?: AbortSignal) => {
-    if (!boardId || !postId || !channelId) return;
-    const primeApiURL = getALMConfig().primeApiURL;
-    const params = new URLSearchParams({ boardId: String(boardId), postId });
-    setIsLoading(true);
-    setCommentError(null);
-    try {
-      const res: any = await RestAdapter.get({
-        url: `${primeApiURL}channels/${channelId}/comments?${params.toString()}`,
-      });
-      if (signal?.aborted) return;
-      const data = typeof res === 'string' ? JSON.parse(res) : res;
-      setComments(data.comments || []);
-    } catch {
-      if (signal?.aborted) return;
-      setCommentError(GetTranslation('evc.learner.comments.error.load'));
-    } finally {
-      if (!signal?.aborted) setIsLoading(false);
-    }
-  }, [channelId, boardId, postId]);
+  const fetchComments = useCallback(
+    async (signal?: AbortSignal) => {
+      if (!boardId || !postId || !channelId) return;
+      const primeApiURL = getALMConfig().primeApiURL;
+      const params = new URLSearchParams({ boardId: String(boardId), postId });
+      setIsLoading(true);
+      setCommentError(null);
+      try {
+        const res: any = await RestAdapter.get({
+          url: `${primeApiURL}channels/${channelId}/comments?${params.toString()}`,
+        });
+        if (signal?.aborted) return;
+        const data = typeof res === 'string' ? JSON.parse(res) : res;
+        setComments(data.comments || []);
+      } catch {
+        if (signal?.aborted) return;
+        setCommentError(GetTranslation('evc.learner.comments.error.load'));
+      } finally {
+        if (!signal?.aborted) setIsLoading(false);
+      }
+    },
+    [channelId, boardId, postId]
+  );
 
   // Auto-fetch when boardId/postId become available or change.
   // AbortController cancels any in-flight fetch when deps change or on unmount,

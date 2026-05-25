@@ -95,7 +95,7 @@ describe('fetchLikedPostIds', () => {
 
   it('returns Set of liked post IDs for Prime', async () => {
     mockGetALMConfig.mockReturnValue(primeConfig);
-    mockGet.mockResolvedValue(JSON.stringify({ likedPostIds: ['1', '2', '3'] }));
+    mockGet.mockResolvedValue(JSON.stringify({ meta: { likedPostIds: ['1', '2', '3'] } }));
     const result = await fetchLikedPostIds();
     expect(result.size).toBe(3);
     expect(result.has('2')).toBe(true);
@@ -120,10 +120,12 @@ describe('fetchViewedPosts', () => {
     mockGetALMConfig.mockReturnValue(primeConfig);
     mockGet.mockResolvedValue(
       JSON.stringify({
-        viewedPosts: [
-          { postId: 'p1', viewedAtMs: 1700000000000 },
-          { postId: 'p2', viewedAtMs: 1700000001000 },
-        ],
+        meta: {
+          viewedPosts: [
+            { postId: 'p1', viewedAtMs: 1700000000000 },
+            { postId: 'p2', viewedAtMs: 1700000001000 },
+          ],
+        },
       })
     );
     const result = await fetchViewedPosts();
@@ -159,8 +161,6 @@ describe('toggleSubscription', () => {
     mockGetALMConfig.mockReturnValue(primeConfig);
     mockAjax.mockResolvedValue(undefined);
     await toggleSubscription('ch-1', false);
-    expect(mockAjax).toHaveBeenCalledWith(
-      expect.objectContaining({ method: 'DELETE' })
-    );
+    expect(mockAjax).toHaveBeenCalledWith(expect.objectContaining({ method: 'DELETE' }));
   });
 });

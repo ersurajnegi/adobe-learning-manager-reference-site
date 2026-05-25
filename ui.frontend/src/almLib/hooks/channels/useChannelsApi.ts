@@ -38,7 +38,7 @@ const PALETTES = [
 ];
 
 function computePaletteIndex(channelId: string | number): number {
-  const id = typeof channelId === 'string' ? (parseInt(channelId, 10) || 0) : channelId;
+  const id = typeof channelId === 'string' ? parseInt(channelId, 10) || 0 : channelId;
   return Math.abs(id % PALETTES.length);
 }
 
@@ -52,21 +52,29 @@ function patternIndexForId(id: string): number {
 function computeThumbSvg(color: string, patternIndex: number): string {
   const patterns: ((c: string) => string)[] = [
     // 0 — diagonal stripes
-    c => `<rect width="24" height="24" fill="${c}"/><path d="M0 24L24 0M-6 6L6-6M18 30L30 18" stroke="rgba(255,255,255,0.13)" stroke-width="2.5"/>`,
+    c =>
+      `<rect width="24" height="24" fill="${c}"/><path d="M0 24L24 0M-6 6L6-6M18 30L30 18" stroke="rgba(255,255,255,0.13)" stroke-width="2.5"/>`,
     // 1 — dots
-    c => `<rect width="20" height="20" fill="${c}"/><circle cx="10" cy="10" r="3" fill="rgba(255,255,255,0.18)"/>`,
+    c =>
+      `<rect width="20" height="20" fill="${c}"/><circle cx="10" cy="10" r="3" fill="rgba(255,255,255,0.18)"/>`,
     // 2 — crosshatch
-    c => `<rect width="20" height="20" fill="${c}"/><path d="M0 10H20M10 0V20" stroke="rgba(255,255,255,0.14)" stroke-width="1.5"/>`,
+    c =>
+      `<rect width="20" height="20" fill="${c}"/><path d="M0 10H20M10 0V20" stroke="rgba(255,255,255,0.14)" stroke-width="1.5"/>`,
     // 3 — chevron (two rows fill the 24x24 tile)
-    c => `<rect width="24" height="24" fill="${c}"/><polyline points="0,6 12,0 24,6" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="2"/><polyline points="0,18 12,12 24,18" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="2"/>`,
+    c =>
+      `<rect width="24" height="24" fill="${c}"/><polyline points="0,6 12,0 24,6" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="2"/><polyline points="0,18 12,12 24,18" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="2"/>`,
     // 4 — diamonds
-    c => `<rect width="24" height="24" fill="${c}"/><polygon points="12,2 22,12 12,22 2,12" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>`,
+    c =>
+      `<rect width="24" height="24" fill="${c}"/><polygon points="12,2 22,12 12,22 2,12" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>`,
     // 5 — horizontal stripes (two bands fill the 20x20 tile)
-    c => `<rect width="20" height="20" fill="${c}"/><rect y="5" width="20" height="4" fill="rgba(255,255,255,0.15)"/><rect y="15" width="20" height="4" fill="rgba(255,255,255,0.15)"/>`,
+    c =>
+      `<rect width="20" height="20" fill="${c}"/><rect y="5" width="20" height="4" fill="rgba(255,255,255,0.15)"/><rect y="15" width="20" height="4" fill="rgba(255,255,255,0.15)"/>`,
     // 6 — wavy lines (one half-wave per 20x20 tile, tiles join seamlessly)
-    c => `<rect width="20" height="20" fill="${c}"/><path d="M0 10 Q5 5 10 10 Q15 15 20 10" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="2"/>`,
+    c =>
+      `<rect width="20" height="20" fill="${c}"/><path d="M0 10 Q5 5 10 10 Q15 15 20 10" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="2"/>`,
     // 7 — grid dots
-    c => `<rect width="16" height="16" fill="${c}"/><circle cx="0" cy="0" r="1.5" fill="rgba(255,255,255,0.18)"/><circle cx="8" cy="0" r="1.5" fill="rgba(255,255,255,0.18)"/><circle cx="0" cy="8" r="1.5" fill="rgba(255,255,255,0.18)"/><circle cx="8" cy="8" r="1.5" fill="rgba(255,255,255,0.18)"/>`,
+    c =>
+      `<rect width="16" height="16" fill="${c}"/><circle cx="0" cy="0" r="1.5" fill="rgba(255,255,255,0.18)"/><circle cx="8" cy="0" r="1.5" fill="rgba(255,255,255,0.18)"/><circle cx="0" cy="8" r="1.5" fill="rgba(255,255,255,0.18)"/><circle cx="8" cy="8" r="1.5" fill="rgba(255,255,255,0.18)"/>`,
   ];
 
   const tileSizes = [24, 20, 20, 24, 24, 20, 20, 16];
@@ -80,7 +88,11 @@ function computeThumbSvg(color: string, patternIndex: number): string {
 
 function epochMsToDateString(ms: number | null | undefined): string {
   if (!ms) return '';
-  return new Date(ms).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+  return new Date(ms).toLocaleDateString(undefined, {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  });
 }
 
 function secondsToDuration(seconds: number | null | undefined): string {
@@ -96,7 +108,13 @@ function secondsToDuration(seconds: number | null | undefined): string {
 function computeSpeakerInitials(speaker: string): string {
   if (!speaker || !speaker.trim()) return 'U';
   const parts = speaker.trim().split(/\s+/);
-  return parts.map(p => p.charAt(0)).join('').substring(0, 2).toUpperCase() || 'U';
+  return (
+    parts
+      .map(p => p.charAt(0))
+      .join('')
+      .substring(0, 2)
+      .toUpperCase() || 'U'
+  );
 }
 
 export interface ChannelsApiResponse {
@@ -120,10 +138,7 @@ export async function fetchChannels(): Promise<ChannelsApiResponse> {
 /**
  * Subscribe or unsubscribe from a channel.
  */
-export async function toggleSubscription(
-  channelId: string,
-  subscribe: boolean
-): Promise<void> {
+export async function toggleSubscription(channelId: string, subscribe: boolean): Promise<void> {
   if (!isPrimeDeployment()) return;
   await RestAdapter.ajax({
     url: `${getPrimeApiURL()}channels/${channelId}/subscription`,
@@ -143,7 +158,7 @@ export async function fetchLikedPostIds(): Promise<Set<string>> {
       url: `${getPrimeApiURL()}channels/liked`,
     });
     const parsed = typeof response === 'string' ? JSON.parse(response) : response;
-    return new Set<string>(((parsed.meta?.likedPostIds) || []).map(String));
+    return new Set<string>((parsed.meta?.likedPostIds || []).map(String));
   } catch {
     return new Set<string>();
   }
@@ -162,7 +177,7 @@ export async function fetchViewedPosts(): Promise<Record<string, number>> {
     });
     const parsed = typeof response === 'string' ? JSON.parse(response) : response;
     const result: Record<string, number> = {};
-    for (const item of (parsed.meta?.viewedPosts) || []) {
+    for (const item of parsed.meta?.viewedPosts || []) {
       if (item && item.postId != null && item.viewedAtMs != null) {
         result[String(item.postId)] = Number(item.viewedAtMs);
       }
@@ -172,7 +187,6 @@ export async function fetchViewedPosts(): Promise<Record<string, number>> {
     return {};
   }
 }
-
 
 // ── Transform JSON:API response to channel view model ────────────────────────
 

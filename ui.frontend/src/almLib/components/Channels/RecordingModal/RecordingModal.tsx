@@ -70,10 +70,7 @@ const RecordingModal = ({
 
   return (
     <div className={styles.overlay} onClick={onClose} role="dialog" aria-modal="true">
-      <div
-        className={styles.modal}
-        onClick={(e) => e.stopPropagation()}
-      >
+      <div className={styles.modal} onClick={e => e.stopPropagation()}>
         {/* Hero banner */}
         <div
           className={styles.hero}
@@ -118,9 +115,7 @@ const RecordingModal = ({
               </span>
             )}
             <div className={styles.metaText}>
-              {recording.speaker && (
-                <span className={styles.speaker}>{recording.speaker}</span>
-              )}
+              {recording.speaker && <span className={styles.speaker}>{recording.speaker}</span>}
               <span className={styles.metaDetail}>
                 {recording.date}
                 {recording.duration && ` · ${recording.duration}`}
@@ -129,9 +124,7 @@ const RecordingModal = ({
           </div>
 
           {/* Tags */}
-          {recording.tag && (
-            <div className={styles.tag}>{recording.tag}</div>
-          )}
+          {recording.tag && <div className={styles.tag}>{recording.tag}</div>}
 
           {/* Actions */}
           <div className={styles.actions}>
@@ -151,18 +144,22 @@ const RecordingModal = ({
               {isSubscribing
                 ? GetTranslation('evc.learner.btn.loading')
                 : channel.isSubscribed
-                ? GetTranslation('evc.learner.btn.unsubscribe')
-                : GetTranslation('evc.learner.btn.subscribe')}
+                  ? GetTranslation('evc.learner.btn.unsubscribe')
+                  : GetTranslation('evc.learner.btn.subscribe')}
             </button>
-            {subscribeError && (
-              <p className={styles.subscribeError}>{subscribeError}</p>
-            )}
+            {subscribeError && <p className={styles.subscribeError}>{subscribeError}</p>}
 
             <button
               className={`${styles.likeBtn} ${stats?.isLiked ? styles.likeBtnActive : ''}`}
               onClick={toggleLike}
               disabled={isLiking || !stats}
-              title={stats ? (stats.isLiked ? GetTranslation('evc.learner.btn.unlike') : GetTranslation('evc.learner.btn.like')) : GetTranslation('evc.learner.btn.loading')}
+              title={
+                stats
+                  ? stats.isLiked
+                    ? GetTranslation('evc.learner.btn.unlike')
+                    : GetTranslation('evc.learner.btn.like')
+                  : GetTranslation('evc.learner.btn.loading')
+              }
             >
               <span>{stats?.isLiked ? '❤️' : '🤍'}</span>
               {stats != null && stats.likeCount > 0 && (

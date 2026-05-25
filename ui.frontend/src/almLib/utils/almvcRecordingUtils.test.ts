@@ -37,7 +37,7 @@ const rec = (over: Partial<PrimeSessionRecordingInfo> = {}): PrimeSessionRecordi
     url: 'https://s3.example.com/raw-recording.mp4',
     transcriptUrl: undefined as any,
     ...over,
-  } as PrimeSessionRecordingInfo);
+  }) as PrimeSessionRecordingInfo;
 
 const loResource = (
   over: Partial<PrimeLearningObjectResource> = {}
@@ -88,8 +88,14 @@ describe('buildRecordingLaunchUrl', () => {
   });
 
   it('adds trailing slash to apiBase if missing', () => {
-    const url = buildRecordingLaunchUrl('https://s3/a', '20025', 'https://alm.example.com/primeapi/v2');
-    expect(url.startsWith('https://alm.example.com/primeapi/v2/ctr/app/launchrecording?')).toBe(true);
+    const url = buildRecordingLaunchUrl(
+      'https://s3/a',
+      '20025',
+      'https://alm.example.com/primeapi/v2'
+    );
+    expect(url.startsWith('https://alm.example.com/primeapi/v2/ctr/app/launchrecording?')).toBe(
+      true
+    );
   });
 });
 
@@ -109,7 +115,9 @@ describe('normalizeRecordingUrl', () => {
 describe('buildTranscriptProxyUrl', () => {
   it('builds the gettranscript proxy URL', () => {
     const url = buildTranscriptProxyUrl('https://s3/t.vtt', '20014', API);
-    expect(url).toBe(`${API}ctr/app/gettranscript?transcriptUrl=https://s3/t.vtt&vcProvider=20014`);
+    expect(url).toBe(
+      `${API}ctr/app/gettranscript?transcriptUrl=${encodeURIComponent('https://s3/t.vtt')}&vcProvider=20014`
+    );
   });
 });
 
@@ -139,7 +147,10 @@ describe('normalizeSessionRecordings', () => {
   });
 
   it('wraps url for every ALMVC recording without mutating input', () => {
-    const input = [rec({ url: 'https://s3/a.mp4' }), rec({ name: 'rec-2', url: 'https://s3/b.mp4' })];
+    const input = [
+      rec({ url: 'https://s3/a.mp4' }),
+      rec({ name: 'rec-2', url: 'https://s3/b.mp4' }),
+    ];
     const out = normalizeSessionRecordings(
       loResource({ vcConnectorId: '20025' as any, sessionRecordingInfo: input }),
       API
@@ -193,43 +204,27 @@ describe('massageTranscriptUrls', () => {
   });
 
   it('wraps transcriptUrl only for Adobe Connect (20014)', () => {
-    const out = massageTranscriptUrls(
-      [rec({ transcriptUrl: 'https://s3/t.vtt' })],
-      '20014',
-      API
-    );
+    const out = massageTranscriptUrls([rec({ transcriptUrl: 'https://s3/t.vtt' })], '20014', API);
     expect(out[0].transcriptUrl).toBe(
-      `${API}ctr/app/gettranscript?transcriptUrl=https://s3/t.vtt&vcProvider=20014`
+      `${API}ctr/app/gettranscript?transcriptUrl=${encodeURIComponent('https://s3/t.vtt')}&vcProvider=20014`
     );
   });
 
   it('does NOT wrap transcriptUrl for non-Adobe-Connect connectors', () => {
-    const out = massageTranscriptUrls(
-      [rec({ transcriptUrl: 'https://s3/t.vtt' })],
-      '20025',
-      API
-    );
+    const out = massageTranscriptUrls([rec({ transcriptUrl: 'https://s3/t.vtt' })], '20025', API);
     expect(out[0].transcriptUrl).toBe('https://s3/t.vtt');
   });
 
   it.each(['null', undefined, null, ''])(
     'scrubs transcriptUrl=%p → null even for non-Adobe-Connect',
     bad => {
-      const out = massageTranscriptUrls(
-        [rec({ transcriptUrl: bad as any })],
-        '20025',
-        API
-      );
+      const out = massageTranscriptUrls([rec({ transcriptUrl: bad as any })], '20025', API);
       expect(out[0].transcriptUrl).toBeNull();
     }
   );
 
   it('scrubs transcriptUrl="null" for Adobe Connect too (no proxy-wrap on sentinel)', () => {
-    const out = massageTranscriptUrls(
-      [rec({ transcriptUrl: 'null' as any })],
-      '20014',
-      API
-    );
+    const out = massageTranscriptUrls([rec({ transcriptUrl: 'null' as any })], '20014', API);
     expect(out[0].transcriptUrl).toBeNull();
   });
 
@@ -246,9 +241,7 @@ describe('getEffectiveSessionRecordings', () => {
     const out = getEffectiveSessionRecordings(
       loResource({
         vcConnectorId: '20025' as any,
-        sessionRecordingInfo: [
-          rec({ url: 'https://s3/a.mp4', transcriptUrl: 'null' as any }),
-        ],
+        sessionRecordingInfo: [rec({ url: 'https://s3/a.mp4', transcriptUrl: 'null' as any })],
       }),
       API
     );
@@ -260,9 +253,7 @@ describe('getEffectiveSessionRecordings', () => {
     const out = getEffectiveSessionRecordings(
       loResource({
         vcConnectorId: '20014' as any,
-        sessionRecordingInfo: [
-          rec({ url: 'https://s3/a.mp4', transcriptUrl: 'https://s3/t.vtt' }),
-        ],
+        sessionRecordingInfo: [rec({ url: 'https://s3/a.mp4', transcriptUrl: 'https://s3/t.vtt' })],
       }),
       API
     );
@@ -274,9 +265,7 @@ describe('getEffectiveSessionRecordings', () => {
     const out = getEffectiveSessionRecordings(
       loResource({
         vcConnectorId: '20099' as any,
-        sessionRecordingInfo: [
-          rec({ url: 'https://s3/a.mp4', transcriptUrl: 'null' as any }),
-        ],
+        sessionRecordingInfo: [rec({ url: 'https://s3/a.mp4', transcriptUrl: 'null' as any })],
       }),
       API
     );

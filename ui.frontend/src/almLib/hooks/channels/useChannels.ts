@@ -51,14 +51,14 @@ function sortByDateDesc(recs: EVCRecording[]): EVCRecording[] {
 function applyNewnessAndSort(recs: EVCRecording[]): EVCRecording[] {
   const now = Date.now();
   const sorted = sortByDateDesc(recs);
-  return sorted.map((r) => {
+  return sorted.map(r => {
     const refMs = r.publishedDateMs || r.createdDateMs;
     return { ...r, isNew: !!refMs && now - refMs < SEVEN_DAYS_MS };
   });
 }
 
 function reshapeChannels(list: EVCChannel[]): EVCChannel[] {
-  return (list || []).map((ch) => ({
+  return (list || []).map(ch => ({
     ...ch,
     recordings: applyNewnessAndSort(ch.recordings || []),
     newRecordings: applyNewnessAndSort(ch.newRecordings || []),
@@ -72,7 +72,11 @@ function fuzzyMatch(query: string, text: string): boolean {
   const normalizedText = (text || '').toLowerCase();
   if (normalizedText.indexOf(normalizedQuery) !== -1) return true;
   let queryIdx = 0;
-  for (let textIdx = 0; textIdx < normalizedText.length && queryIdx < normalizedQuery.length; textIdx++) {
+  for (
+    let textIdx = 0;
+    textIdx < normalizedText.length && queryIdx < normalizedQuery.length;
+    textIdx++
+  ) {
     if (normalizedText[textIdx] === normalizedQuery[queryIdx]) queryIdx++;
   }
   return queryIdx === normalizedQuery.length;
@@ -80,15 +84,8 @@ function fuzzyMatch(query: string, text: string): boolean {
 
 export const useChannels = () => {
   const dispatch = useDispatch();
-  const {
-    channels,
-    likedChannel,
-    selectedTab,
-    searchQuery,
-    isLoading,
-    error,
-    viewedByPostId,
-  } = useSelector((state: State) => state.channels);
+  const { channels, likedChannel, selectedTab, searchQuery, isLoading, error, viewedByPostId } =
+    useSelector((state: State) => state.channels);
 
   const initializedRef = useRef(false);
 

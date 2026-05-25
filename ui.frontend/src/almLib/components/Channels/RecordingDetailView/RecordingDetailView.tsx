@@ -128,7 +128,9 @@ const RecordingDetailView = ({
         <div className={styles.heroGradient} />
         {viewedAtMs && (
           <div className={styles.watchedBadge}>
-            {GetTranslationsReplaced('evc.learner.recording.watchedAgo', { time: formatTimeAgo(viewedAtMs) })}
+            {GetTranslationsReplaced('evc.learner.recording.watchedAgo', {
+              time: formatTimeAgo(viewedAtMs),
+            })}
           </div>
         )}
         <div className={styles.heroContent}>
@@ -166,7 +168,13 @@ const RecordingDetailView = ({
                 onLikeToggled?.();
               }}
               disabled={isLiking || !canLike}
-              title={canLike ? (stats?.isLiked ? GetTranslation('evc.learner.btn.unlike') : GetTranslation('evc.learner.btn.like')) : ''}
+              title={
+                canLike
+                  ? stats?.isLiked
+                    ? GetTranslation('evc.learner.btn.unlike')
+                    : GetTranslation('evc.learner.btn.like')
+                  : ''
+              }
             >
               <EVC_THUMBS_UP_SVG filled={!!stats?.isLiked} />
               {stats != null && stats.likeCount > 0 && <span>{stats.likeCount}</span>}
@@ -190,12 +198,16 @@ const RecordingDetailView = ({
             <div className={styles.stats}>
               <div className={styles.stat}>
                 <span className={styles.statValue}>{formatCount(stats.viewCount)}</span>
-                <span className={styles.statLabel}>{GetTranslation('evc.learner.stats.views')}</span>
+                <span className={styles.statLabel}>
+                  {GetTranslation('evc.learner.stats.views')}
+                </span>
               </div>
               <div className={styles.statDivider} />
               <div className={styles.stat}>
                 <span className={styles.statValue}>{formatCount(stats.likeCount)}</span>
-                <span className={styles.statLabel}>{GetTranslation('evc.learner.stats.liked')}</span>
+                <span className={styles.statLabel}>
+                  {GetTranslation('evc.learner.stats.liked')}
+                </span>
               </div>
             </div>
           )}
@@ -207,7 +219,9 @@ const RecordingDetailView = ({
         <div className={styles.threadBanner}>
           <div className={styles.threadBannerInner}>
             <div>
-              <span className={styles.threadTitle}>{GetTranslation('evc.learner.comments.title')}</span>
+              <span className={styles.threadTitle}>
+                {GetTranslation('evc.learner.comments.title')}
+              </span>
               <p className={styles.threadSubtitle}>
                 {GetTranslation('evc.learner.comments.subtitle')}
               </p>
@@ -242,7 +256,9 @@ const RecordingDetailView = ({
           )}
 
           {commentsLoading ? (
-            <div className={styles.threadLoading}>{GetTranslation('evc.learner.comments.loading')}</div>
+            <div className={styles.threadLoading}>
+              {GetTranslation('evc.learner.comments.loading')}
+            </div>
           ) : visibleComments.length > 0 ? (
             <div className={styles.commentList}>
               {visibleComments.map(c => (
@@ -268,11 +284,19 @@ const RecordingDetailView = ({
           ) : !resolvedPostId ? (
             <div className={styles.threadEmptyState}>
               <div className={styles.threadEmptyIcon}>
-                <svg width="36" height="36" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4h-4z"/>
+                <svg
+                  width="36"
+                  height="36"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path d="M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4h-4z" />
                 </svg>
               </div>
-              <div className={styles.threadEmptyTitle}>{GetTranslation('evc.learner.comments.unavailable.title')}</div>
+              <div className={styles.threadEmptyTitle}>
+                {GetTranslation('evc.learner.comments.unavailable.title')}
+              </div>
               <div className={styles.threadEmptyMsg}>
                 {GetTranslation('evc.learner.comments.unavailable.msg')}
               </div>
@@ -280,11 +304,19 @@ const RecordingDetailView = ({
           ) : (
             <div className={styles.threadEmptyState}>
               <div className={styles.threadEmptyIcon}>
-                <svg width="36" height="36" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/>
+                <svg
+                  width="36"
+                  height="36"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  aria-hidden="true"
+                >
+                  <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z" />
                 </svg>
               </div>
-              <div className={styles.threadEmptyTitle}>{GetTranslation('evc.learner.comments.empty.title')}</div>
+              <div className={styles.threadEmptyTitle}>
+                {GetTranslation('evc.learner.comments.empty.title')}
+              </div>
               <div className={styles.threadEmptyMsg}>
                 {GetTranslation('evc.learner.comments.empty.msg')}
               </div>

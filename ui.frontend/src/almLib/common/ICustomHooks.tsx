@@ -109,4 +109,5 @@ export default interface ICustomHooks {
   getExternalLearningById(id: string): Promise<JsonApiResponse>;
   submitExternalLearning(payload: object): Promise<void>;
   updateExternalLearning(id: string, payload: object): Promise<void>;
+  getUserById(userId: string): Promise<JsonApiResponse>;
 }

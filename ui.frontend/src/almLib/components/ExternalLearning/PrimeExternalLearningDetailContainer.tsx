@@ -49,6 +49,24 @@ const StatusBadge = ({ status }: { status: string }) => {
 
 const isNullish = (v: any): boolean => v == null || v === 'null' || v === '';
 
+const isSafeUrl = (url: string): boolean => {
+  try {
+    return new URL(url).protocol === 'https:';
+  } catch {
+    return false;
+  }
+};
+
+// Defensive parseDate wrapper — legacy submissions can carry malformed timestamps
+// (missing T separator, non-ISO formats), and parseDate throws on those.
+const safeParseDate = (iso: string) => {
+  try {
+    return parseDate(iso.split('T')[0]);
+  } catch {
+    return null;
+  }
+};
+
 const getFieldLabel = (field: EnrichedField): string => {
   if (field.type === 'TIMESTAMP') {
     const { start_date, end_date } = field.rawValue || {};
@@ -102,6 +120,12 @@ const renderFieldValue = (field: EnrichedField, locale: string): React.ReactNode
 };
 
 const handleDownload = async (url: string, fileName: string) => {
+  if (!isSafeUrl(url)) {
+    ToastQueue.negative(GetTranslation('alm.text.externalLearning.downloadError'), {
+      timeout: 3000,
+    });
+    return;
+  }
   try {
     const response = await fetch(url);
     if (!response.ok) throw new Error(`Download failed: ${response.status}`);
@@ -121,14 +145,6 @@ const handleDownload = async (url: string, fileName: string) => {
   }
 };
 
-const isSafeUrl = (url: string): boolean => {
-  try {
-    return new URL(url).protocol === 'https:';
-  } catch {
-    return false;
-  }
-};
-
 const buildInitialFormState = (
   enrichedFields: EnrichedField[]
 ): { formValues: Record<string, any>; dateTypes: Record<string, DateType> } => {
@@ -142,19 +158,17 @@ const buildInitialFormState = (
     if (f.type === 'TIMESTAMP') {
       const sd = val.start_date;
       const ed = val.end_date;
-      const hasStart = !isNullish(sd);
-      const hasEnd = !isNullish(ed);
-      if (hasStart && hasEnd) {
+      const startDate = !isNullish(sd) ? safeParseDate(sd) : null;
+      const endDate = !isNullish(ed) ? safeParseDate(ed) : null;
+      if (startDate && endDate) {
         dateTypes[f.id] = 'both';
-        formValues[f.id] = {
-          range: { start: parseDate(sd.split('T')[0]), end: parseDate(ed.split('T')[0]) },
-        };
-      } else if (hasStart) {
+        formValues[f.id] = { range: { start: startDate, end: endDate } };
+      } else if (startDate) {
         dateTypes[f.id] = 'startDate';
-        formValues[f.id] = { startDate: parseDate(sd.split('T')[0]) };
-      } else if (hasEnd) {
+        formValues[f.id] = { startDate };
+      } else if (endDate) {
         dateTypes[f.id] = 'endDate';
-        formValues[f.id] = { endDate: parseDate(ed.split('T')[0]) };
+        formValues[f.id] = { endDate };
       }
     } else if (f.id === 'score') {
       formValues[f.id] = {

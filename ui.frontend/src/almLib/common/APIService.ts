@@ -197,6 +197,9 @@ class APIService {
   public async updateExternalLearning(id: string, payload: object) {
     return this.customHooks?.updateExternalLearning(id, payload);
   }
+  public async getUserById(userId: string) {
+    return this.customHooks?.getUserById(userId);
+  }
 }
 
 const APIServiceInstance = new APIService();

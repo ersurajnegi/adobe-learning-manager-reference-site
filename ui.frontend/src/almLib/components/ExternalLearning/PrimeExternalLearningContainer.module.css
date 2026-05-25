@@ -1,33 +1,5 @@
 @import '../../styles/variables.css';
 
-.breadcrumb {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 12px;
-  font-size: var(--prime-font-size-14);
-}
-
-.breadcrumbLink {
-  background: transparent;
-  border: none;
-  padding: 0;
-  color: var(--prime-color-black, #2c2c2c);
-  font-size: var(--prime-font-size-14);
-  cursor: pointer;
-}
-
-.breadcrumbSeparator {
-  color: var(--prime-color-black, #2c2c2c);
-  font-size: var(--prime-font-size-14);
-}
-
-.breadcrumbCurrent {
-  color: var(--prime-color-black, #2c2c2c);
-  font-size: var(--prime-font-size-14);
-  font-weight: 700;
-}
-
 .description {
   font-size: var(--prime-font-size-14);
   color: var(--prime-color-black, #2c2c2c);

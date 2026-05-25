@@ -568,6 +568,10 @@ class ESCustomHooks implements ICustomHooks {
   async updateExternalLearning(id: string, payload: object) {
     return ALMCustomHooksInstance.updateExternalLearning(id, payload);
   }
+
+  async getUserById(userId: string) {
+    return ALMCustomHooksInstance.getUserById(userId);
+  }
 }
 
 const ESCustomHooksInstance = new ESCustomHooks();

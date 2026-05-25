@@ -1,13 +1,11 @@
 import { useEffect, useState } from 'react';
-import { getALMConfig } from '../../utils/global';
+import APIServiceInstance from '../../common/APIService';
 import {
   fetchExternalLearningById,
   fetchExternalLearningSettings,
 } from '../../utils/externalLearning';
 import { GetTranslation } from '../../utils/translationService';
-import { JsonApiResponse, PrimeExternalLearningSubmission } from '../../models/PrimeModels';
-import { JsonApiParse } from '../../utils/jsonAPIAdapter';
-import { RestAdapter } from '../../utils/restAdapter';
+import { PrimeExternalLearningSubmission } from '../../models/PrimeModels';
 import { getLocalizedRecord } from '../../components/ExternalLearning/externalLearningConstants';
 import { ExternalLearningField, ExternalLearningSettings } from './useExternalLearningSettings';
 
@@ -54,8 +52,8 @@ export const useExternalLearningDetail = (id: string) => {
         // Kick off reviewer fetch immediately — independent of field enrichment
         const reviewerUserId = submissionData?.reviewerUserId?.id;
         const reviewerNamePromise = reviewerUserId
-          ? RestAdapter.get({ url: `${getALMConfig().primeApiURL}users/${reviewerUserId}` })
-              .then(res => (JsonApiParse(res) as JsonApiResponse)?.user?.name || '')
+          ? APIServiceInstance.getUserById(reviewerUserId)
+              .then(res => res?.user?.name || '')
               .catch(() => '')
           : Promise.resolve('');
 

@@ -290,11 +290,94 @@ describe('useExternalLearningForm', () => {
 
     it('buildPayload_durationField_buildsCombinedString', () => {
       const { result } = renderHook(makeSettings());
-      act(() => { result.current.setFieldValue('duration', { value: '3', unit: 'MONTHS' }); });
+      // Dropdown emits title-case unit keys (Years/Months/Days); payload forwards them verbatim.
+      act(() => { result.current.setFieldValue('duration', { value: '3', unit: 'Months' }); });
 
       const payload: any = result.current.buildPayload();
       const durationField = payload.data.attributes.fields.find((f: any) => f.id === 'duration');
-      expect(durationField.value).toBe('3 months');
+      expect(durationField.value).toBe('3 Months');
+    });
+
+    it('buildPayload_durationField_defaultsToYearsWhenUnitMissing', () => {
+      const { result } = renderHook(makeSettings());
+      act(() => { result.current.setFieldValue('duration', { value: '5' }); });
+
+      const payload: any = result.current.buildPayload();
+      const durationField = payload.data.attributes.fields.find((f: any) => f.id === 'duration');
+      expect(durationField.value).toBe('5 Years');
+    });
+
+    it('buildPayload_durationField_emptyValue_isNull', () => {
+      const { result } = renderHook(makeSettings());
+      act(() => { result.current.setFieldValue('duration', { value: '', unit: 'Months' }); });
+
+      const payload: any = result.current.buildPayload();
+      const durationField = payload.data.attributes.fields.find((f: any) => f.id === 'duration');
+      expect(durationField.value).toBeNull();
+    });
+
+    it('buildPayload_dateFieldEndDateOnly_buildsEndDateOnly', () => {
+      const { result } = renderHook(makeSettings());
+      const mockDate = { toString: () => '2026-06-30' };
+
+      act(() => {
+        result.current.setDateTypes((prev: any) => ({ ...prev, date: 'endDate' }));
+        result.current.setFieldValue('date', { endDate: mockDate });
+      });
+
+      const payload: any = result.current.buildPayload();
+      const dateField = payload.data.attributes.fields.find((f: any) => f.id === 'date');
+      expect(dateField.value.start_date).toBeNull();
+      expect(dateField.value.end_date).toBe('2026-06-30T00:00:00Z');
+    });
+
+    it('buildPayload_dateFieldBothMissingEnd_setsEndDateNull', () => {
+      const { result } = renderHook(makeSettings());
+      const startMock = { toString: () => '2026-01-01' };
+
+      act(() => {
+        result.current.setDateTypes((prev: any) => ({ ...prev, date: 'both' }));
+        result.current.setFieldValue('date', { range: { start: startMock } });
+      });
+
+      const payload: any = result.current.buildPayload();
+      const dateField = payload.data.attributes.fields.find((f: any) => f.id === 'date');
+      expect(dateField.value.start_date).toBe('2026-01-01T00:00:00Z');
+      expect(dateField.value.end_date).toBeNull();
+    });
+
+    it('buildPayload_customDropdownField_includesOptionId', () => {
+      const settings = makeSettings([], [makeField({
+        id: 'cf:level',
+        type: 'DROPDOWN',
+        enabled: true,
+        options: [{ option_id: 'beginner', label: { en_US: 'Beginner' } }],
+      })]);
+      const { result } = renderHook(settings);
+      act(() => { result.current.setFieldValue('cf:level', 'beginner'); });
+
+      const payload: any = result.current.buildPayload();
+      const dropdownField = payload.data.attributes.fields.find((f: any) => f.id === 'cf:level');
+      expect(dropdownField.value).toBe('beginner');
+    });
+
+    it('buildPayload_disabledCustomField_isExcluded', () => {
+      const settings = makeSettings([], [makeField({ id: 'cf:hidden', type: 'TEXT', enabled: false })]);
+      const { result } = renderHook(settings);
+
+      const payload: any = result.current.buildPayload();
+      const hiddenField = payload.data.attributes.fields.find((f: any) => f.id === 'cf:hidden');
+      expect(hiddenField).toBeUndefined();
+    });
+
+    it('buildPayload_topLevelShape_isJsonApiCompliant', () => {
+      const { result } = renderHook(makeSettings());
+      const payload: any = result.current.buildPayload();
+
+      expect(payload).toHaveProperty('data');
+      expect(payload.data.type).toBe('externalLearning');
+      expect(payload.data.attributes).toHaveProperty('submissionUrl');
+      expect(Array.isArray(payload.data.attributes.fields)).toBe(true);
     });
 
     it('buildPayload_attachmentsField_isExcluded', () => {
@@ -532,6 +615,103 @@ describe('useExternalLearningForm', () => {
       act(() => { valid = result.current.validateForm(); });
 
       expect(valid!).toBe(true);
+    });
+
+    it('validate_requiredDateEndDateFilled_returnsTrue', () => {
+      const settings = makeSettings([makeField({ id: 'date', type: 'TIMESTAMP', mandatory: true })]);
+      const { result } = renderHook(settings);
+      act(() => {
+        result.current.setDateTypes((prev: any) => ({ ...prev, date: 'endDate' }));
+        result.current.setFieldValue('date', { endDate: { toString: () => '2026-06-30' } });
+      });
+
+      let valid: boolean;
+      act(() => { valid = result.current.validateForm(); });
+
+      expect(valid!).toBe(true);
+    });
+
+    it('validate_requiredDateBothFilled_returnsTrue', () => {
+      const settings = makeSettings([makeField({ id: 'date', type: 'TIMESTAMP', mandatory: true })]);
+      const { result } = renderHook(settings);
+      act(() => {
+        result.current.setDateTypes((prev: any) => ({ ...prev, date: 'both' }));
+        result.current.setFieldValue('date', {
+          range: {
+            start: { toString: () => '2026-01-01' },
+            end: { toString: () => '2026-12-31' },
+          },
+        });
+      });
+
+      let valid: boolean;
+      act(() => { valid = result.current.validateForm(); });
+
+      expect(valid!).toBe(true);
+    });
+
+    it('validate_requiredDateBothMissingEnd_setsError', () => {
+      const settings = makeSettings([makeField({ id: 'date', type: 'TIMESTAMP', mandatory: true })]);
+      const { result } = renderHook(settings);
+      act(() => {
+        result.current.setDateTypes((prev: any) => ({ ...prev, date: 'both' }));
+        result.current.setFieldValue('date', { range: { start: { toString: () => '2026-01-01' } } });
+      });
+
+      let valid: boolean;
+      act(() => { valid = result.current.validateForm(); });
+
+      expect(valid!).toBe(false);
+      expect(result.current.fieldErrors.date).toBe('alm.feedback.text.required');
+    });
+
+    it('validate_customRequiredNumberMissing_setsError', () => {
+      const settings = makeSettings([], [makeField({ id: 'cf:hours', type: 'NUMBER', mandatory: true })]);
+      const { result } = renderHook(settings);
+
+      let valid: boolean;
+      act(() => { valid = result.current.validateForm(); });
+
+      expect(valid!).toBe(false);
+      expect(result.current.fieldErrors['cf:hours']).toBe('alm.feedback.text.required');
+    });
+
+    it('validate_customRequiredNumberFilled_returnsTrue', () => {
+      const settings = makeSettings([], [makeField({ id: 'cf:hours', type: 'NUMBER', mandatory: true })]);
+      const { result } = renderHook(settings);
+      act(() => { result.current.setFieldValue('cf:hours', '42'); });
+
+      let valid: boolean;
+      act(() => { valid = result.current.validateForm(); });
+
+      expect(valid!).toBe(true);
+    });
+
+    it('validate_customRequiredDropdownFilled_returnsTrue', () => {
+      const settings = makeSettings([], [makeField({
+        id: 'cf:level',
+        type: 'DROPDOWN',
+        mandatory: true,
+        options: [{ option_id: 'beginner', label: { en_US: 'Beginner' } }],
+      })]);
+      const { result } = renderHook(settings);
+      act(() => { result.current.setFieldValue('cf:level', 'beginner'); });
+
+      let valid: boolean;
+      act(() => { valid = result.current.validateForm(); });
+
+      expect(valid!).toBe(true);
+    });
+
+    it('validate_customRequiredTimestampMissing_setsError', () => {
+      const settings = makeSettings([], [makeField({ id: 'cf:milestone', type: 'TIMESTAMP', mandatory: true })]);
+      const { result } = renderHook(settings);
+
+      let valid: boolean;
+      act(() => { valid = result.current.validateForm(); });
+
+      expect(valid!).toBe(false);
+      expect(result.current.fieldErrors['cf:milestone']).toBe('alm.feedback.text.required');
     });
   });
 });

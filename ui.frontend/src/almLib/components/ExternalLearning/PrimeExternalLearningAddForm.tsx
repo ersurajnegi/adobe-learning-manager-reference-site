@@ -4,15 +4,19 @@ import { Heading, lightTheme, Provider } from '@adobe/react-spectrum';
 import { ALMErrorBoundary } from '../Common/ALMErrorBoundary';
 import { ALMLoader } from '../Common/ALMLoader';
 import { ALMPopup, ALMPopupContent } from '../ALMPopup/ALMPopup';
-import { getALMObject } from '../../utils/global';
+import { canAddExternalLearning, getALMObject } from '../../utils/global';
 import { GetTranslation } from '../../utils/translationService';
+import { useUserContext } from '../../contextProviders/userContextProvider';
 import { useExternalLearningAddForm } from '../../hooks/externalLearning';
 import { useExternalLearningForm } from '../../hooks/externalLearning/useExternalLearningForm';
+import { PrimeAccount } from '../../models/PrimeModels';
 import ExternalLearningFormFields from './ExternalLearningFormFields';
 import ExternalLearningBreadcrumb from './ExternalLearningBreadcrumb';
 import styles from './PrimeExternalLearningAddForm.module.css';
 
-const PrimeExternalLearningAddForm = () => {
+// Inner component owns the data hooks (useExternalLearningAddForm fires the settings API on mount).
+// Splitting it out from the outer gate means the API call does NOT fire when access is denied.
+const AddFormContent = () => {
   const { externalLearningForm, isLoading, submitExternalLearning } = useExternalLearningAddForm();
   const formState = useExternalLearningForm(externalLearningForm);
   const navTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -159,6 +163,25 @@ const PrimeExternalLearningAddForm = () => {
       </Provider>
     </ALMErrorBoundary>
   );
+};
+
+const PrimeExternalLearningAddForm = () => {
+  const { user } = useUserContext() || {};
+  const account = user?.account as PrimeAccount | undefined;
+  // The add page requires canAdd specifically — the route-level gate only checks (canShow || canAdd),
+  // so we defend here against direct deep-link entry when the account flag is off.
+  const accessDenied = !!account && !canAddExternalLearning(account);
+
+  useEffect(() => {
+    if (accessDenied) getALMObject().navigateToHomePage();
+  }, [accessDenied]);
+
+  // Render nothing while the user context is loading or when access is denied.
+  // AddFormContent is only mounted when access is confirmed, so its data hooks
+  // (and the resulting API calls) never fire for unauthorized users.
+  if (!account || accessDenied) return null;
+
+  return <AddFormContent />;
 };
 
 export default PrimeExternalLearningAddForm;

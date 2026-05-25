@@ -1059,6 +1059,13 @@ class ALMCustomHooks implements ICustomHooks {
       headers: { 'Content-Type': 'application/json' },
     });
   }
+
+  async getUserById(userId: string): Promise<JsonApiResponse> {
+    const response = await RestAdapter.get({
+      url: `${this.primeApiURL}users/${userId}`,
+    });
+    return JsonApiParse(response) as JsonApiResponse;
+  }
 }
 
 const ALMCustomHooksInstance = new ALMCustomHooks();

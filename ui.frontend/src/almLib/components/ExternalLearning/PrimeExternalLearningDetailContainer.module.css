@@ -1,33 +1,5 @@
 @import '../../styles/variables.css';
 
-.breadcrumb {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 12px;
-  font-size: var(--prime-font-size-14);
-}
-
-.breadcrumbLink {
-  background: transparent;
-  border: none;
-  padding: 0;
-  color: var(--prime-color-black, #2c2c2c);
-  font-size: var(--prime-font-size-14);
-  cursor: pointer;
-}
-
-.breadcrumbSeparator {
-  color: var(--prime-color-black, #2c2c2c);
-  font-size: var(--prime-font-size-14);
-}
-
-.breadcrumbCurrent {
-  color: var(--prime-color-black, #2c2c2c);
-  font-size: var(--prime-font-size-14);
-  font-weight: 700;
-}
-
 .pageContainer {
   max-width: var(--prime-catalog-container-max-width-desktop);
   margin: 0 auto;
@@ -224,6 +196,8 @@
 .previewContent {
   padding: 0 !important;
   overflow: hidden;
+  position: relative;
+  height: 75vh;
 }
 
 .hidden {
@@ -231,22 +205,26 @@
 }
 
 .previewLoader {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
   display: flex;
   justify-content: center;
   align-items: center;
-  height: 75vh;
 }
 
 .previewImage {
   width: 100%;
-  max-height: 75vh;
+  height: 100%;
   object-fit: contain;
   display: block;
 }
 
 .previewIframe {
   width: 100%;
-  height: 75vh;
+  height: 100%;
   border: none;
   display: block;
 }

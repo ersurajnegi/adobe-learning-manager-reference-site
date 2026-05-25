@@ -544,6 +544,34 @@ class ESCustomHooks implements ICustomHooks {
     }
     return await getESSearchFilterList(query, type, selectedItemsFromStore);
   }
+
+  async getExternalLearningSettings() {
+    return ALMCustomHooksInstance.getExternalLearningSettings();
+  }
+
+  async getExternalLearnings(params: QueryParams) {
+    return ALMCustomHooksInstance.getExternalLearnings(params);
+  }
+
+  async getExternalLearningsByUrl(url: string) {
+    return ALMCustomHooksInstance.getExternalLearningsByUrl(url);
+  }
+
+  async getExternalLearningById(id: string) {
+    return ALMCustomHooksInstance.getExternalLearningById(id);
+  }
+
+  async submitExternalLearning(payload: object) {
+    return ALMCustomHooksInstance.submitExternalLearning(payload);
+  }
+
+  async updateExternalLearning(id: string, payload: object) {
+    return ALMCustomHooksInstance.updateExternalLearning(id, payload);
+  }
+
+  async getUserById(userId: string) {
+    return ALMCustomHooksInstance.getUserById(userId);
+  }
 }
 
 const ESCustomHooksInstance = new ESCustomHooks();

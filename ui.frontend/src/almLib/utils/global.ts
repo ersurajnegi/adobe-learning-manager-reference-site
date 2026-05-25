@@ -186,6 +186,9 @@ export interface ALM {
   navigateToSocial: Function;
   navigateToMyLearningPage: Function;
   navigateToLeaderboardPage: Function;
+  navigateToExternalLearningPage: Function;
+  navigateToAddExternalLearningPage: Function;
+  navigateToExternalLearningDetailPage: Function;
   navigateToSkillsPage: Function;
   handleLpLeaderBoardSeeAllModal: Function;
   handleInstanceNavigationAfterEnroll: Function;
@@ -629,6 +632,14 @@ export function addHttpsToHref(htmlString: string): string {
 
   return modifiedHTML;
 }
+
+export const canShowExternalLearning = (account: PrimeAccount): boolean => {
+  return !!(account?.enableExternalLearning || account?.hasExternalLearningSubmissions);
+};
+
+export const canAddExternalLearning = (account: PrimeAccount): boolean => {
+  return !!account?.enableExternalLearning;
+};
 
 export const launchContentUrlInNewWindow = async (
   training: PrimeLearningObject,

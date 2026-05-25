@@ -19,6 +19,17 @@ governing permissions and limitations under the License.
   justify-content: space-between;
   align-items: center;
 }
+.externalLearningBtn {
+  display: flex;
+  align-items: center;
+  background: transparent;
+  color: var(--prime-color-link);
+  border: none;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
 .label {
   font-size: var(--prime-font-size-28);
   letter-spacing: 0px;
@@ -118,6 +129,7 @@ governing permissions and limitations under the License.
   font-size: var(--prime-font-size-14);
   letter-spacing: 0;
   padding-right: 1rem;
+  width: 655px;
 }
 .searchLink {
   font-size: var(--prime-font-size-16);
@@ -137,7 +149,6 @@ governing permissions and limitations under the License.
 .sortAndChangeLayoutContainer {
   display: flex;
   justify-content: flex-end;
-  align-items: flex-start;
 }
 .sortContainer {
   display: flex;
@@ -167,7 +178,7 @@ governing permissions and limitations under the License.
 .descriptionContainer {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   padding: 6px 0;
 }
 .changeLayoutContainer {

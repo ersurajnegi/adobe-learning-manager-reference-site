@@ -42,12 +42,25 @@ Never put UI state in Redux. Never put cross-portal data in `useState`.
 - Auth tokens come from `getALMConfig().accessToken` — never store in component state
 - Apollo Client is only available inside `CommerceContextProvider` — GraphQL hooks throw if used outside it
 - Styling: CSS Modules only; design tokens from `src/almLib/styles/variables.css`; no hardcoded values
-- Imports: path aliases only — never `../../` relative paths
+- Imports in `src/almLib/**` source files: use **relative paths** (`../../utils/global`). See "Import Path Aliases" below for why — TL;DR: the dashboard app consumes `almLib` via symlink and compiles it with its own tsconfig, which doesn't have these aliases.
 
 ## Import Path Aliases
 
+The aliases below are defined in `ui.frontend/tsconfig.json` and `ui.frontend/package.json`'s Jest `moduleNameMapper`. They resolve correctly when this repo builds itself, but **break when consumed via symlink** (e.g. by `newLearnerDashboardReactApp/src/almLib` → `adobe-learning-manager-components/ui.frontend/src/almLib`). The consuming app compiles the symlinked source against its own tsconfig, which has no knowledge of `@components`, `@utils`, etc., and emits `TS2307: Cannot find module '@...'`.
+
+**Rule of thumb by file location:**
+
+| Where | Use | Why |
+|---|---|---|
+| `src/almLib/**` (source, including `.tsx`/`.ts`) | Relative paths (`../../utils/global`) | Compiled by both this repo *and* downstream consumers (symlink). Aliases only work in this repo. |
+| `src/tests/**` (specs, `.spec.tsx`/`.spec.ts`) | Aliases (`@utils/global`) | Only ever compiled/run by this repo's Jest, which has `moduleNameMapper` configured. Aliases here are preferred since they survive file moves and match how mocks reference modules. |
+| Build-only files outside `almLib` (e.g. `src/almLib/commerce/commerce.gql.ts`, top-level config) | Either, but stay consistent with neighbouring files | Not symlinked into downstream apps. |
+
+Alias table (for use in test files and the few internal files that aren't symlink-consumed):
+
 | Alias | Resolves to |
 |---|---|
+| `@almLib` | `src/almLib` |
 | `@components` | `src/almLib/components` |
 | `@hooks` | `src/almLib/hooks` |
 | `@utils` | `src/almLib/utils` |
@@ -62,7 +75,9 @@ Never put UI state in Redux. Never put cross-portal data in `useState`.
 Before modifying any file:
 1. Read `ui.frontend/ARCHITECTURE.md` for full context
 2. If touching API: check all 3 adapters (`ALMCustomHooks`, `CommerceCustomHooks`, `ESCustomHooks`)
-3. If adding imports: use path aliases — never `../../` relative paths
+3. If adding imports:
+   - In `src/almLib/**` source files → use relative paths (the symlink-consumer constraint above).
+   - In `src/tests/**` → use the `@…` aliases.
 4. If adding state: confirm Redux (cross-portal) vs Context (auth/session) vs `useState` (UI-only)
 5. Before commit: run `npm run prettier` from `ui.frontend/`
 

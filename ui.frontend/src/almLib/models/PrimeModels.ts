@@ -71,6 +71,8 @@ export interface PrimeAccount {
   templatesConfig?: string;
   searchEnrolledChildLo?: boolean;
   alternateCompletionEnabled?: boolean;
+  enableExternalLearning?: boolean;
+  hasExternalLearningSubmissions?: boolean;
   enableAiCoach?: boolean;
   gradebookVisibleLearner?: boolean;
 }
@@ -151,6 +153,27 @@ export interface PrimeAnnouncement {
   sentDate: string;
   sticky: boolean;
   thumbnailUrl: string;
+}
+
+export interface PrimeExternalLearningSubmissionField {
+  id: string;
+  value: any;
+  type: string;
+}
+
+export interface PrimeExternalLearningSubmission {
+  id: string;
+  _transient: any;
+  createdAt: string;
+  creationSource: string;
+  fields: PrimeExternalLearningSubmissionField[];
+  modifiedAt: string;
+  reviewedAt: string;
+  reviewerComment: string;
+  reviewerUserId?: { id: string };
+  status: string;
+  submissionUrl: string;
+  title: string;
 }
 
 export interface PrimeBadge {
@@ -1191,6 +1214,8 @@ export interface JsonApiResponse {
   discussionPostList: PrimeDiscussionPost[];
   dnd: PrimeDnd;
   dndList: PrimeDnd[];
+  externalLearning: PrimeExternalLearningSubmission;
+  externalLearningList: PrimeExternalLearningSubmission[];
   externalProfile: PrimeExternalProfile;
   externalProfileList: PrimeExternalProfile[];
   feedback: PrimeFeedback;

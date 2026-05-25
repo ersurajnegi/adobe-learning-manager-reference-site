@@ -1496,6 +1496,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           moduleId: moduleId,
           trainingInstanceId: instanceId,
           isMultienrolled: isMultienrolled,
+          isAutoPlay: isAutoPlay,
         });
         if (isAutoPlay) {
           notifyParentToCleanModuleParams();

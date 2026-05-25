@@ -511,6 +511,7 @@ const PrimeModuleItem: React.FC<{
         trainingInstanceId: trainingInstance.id,
         isMultienrolled: isMultienrolled,
         isResetRequired: isResetReattemptRequired,
+        isAutoPlay: isAutoPlay,
       });
       if (isAutoPlay) {
         notifyParentToCleanModuleParams();
@@ -950,7 +951,6 @@ const PrimeModuleItem: React.FC<{
       moduleLockedBetweenAttempt();
 
     const canLaunch = (allowLaunch && !isLockedBetweenAttempts) || loResourceGrade.completed;
-
     if (canLaunch) {
       itemClickHandler(event, false, isAutoPlay);
     } else {

@@ -608,6 +608,7 @@ export const useTrainingPage = (
       note_id,
       note_position,
       isResetRequired,
+      isAutoPlay,
     } = {}) => {
       const refreshTrainingandNotes = () => {
         setRefreshTraining(prevState => !prevState);
@@ -626,6 +627,7 @@ export const useTrainingPage = (
         note_position: note_position,
         isResetRequired: isResetRequired,
         lo: training,
+        isAutoPlay: isAutoPlay,
       });
     }, // eslint-disable-next-line react-hooks/exhaustive-deps
     [trainingId, training]

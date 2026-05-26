@@ -27,9 +27,7 @@ import {
   PrimeLearningObjectResource,
   PrimeLearningObjectResourceGrade,
   PrimeResource,
-  PrimeSessionRecordingInfo,
 } from '../../../models/PrimeModels';
-import { getEffectiveSessionRecordings } from '../../../utils/almvcRecordingUtils';
 import {
   ACTIVITY,
   APPROVED,
@@ -288,16 +286,6 @@ const PrimeModuleItem: React.FC<{
 
   const isVC = loResource.resourceType === VIRTUAL_CLASSROOM;
 
-  // ALMVC / Adobe Connect: wrap the raw recording + transcript URLs with the
-  // CTR launch/transcript proxy so the browser gets an authenticated, signed
-  // URL (mirrors the Ember `normalizeSessionRecordings` + `massageTranscriptUrl`
-  // pair in `learner-module-session.ts`). For non-VC connectors this is a
-  // passthrough that still scrubs the literal 'null' transcript string.
-  const effectiveRecordings: PrimeSessionRecordingInfo[] = useMemo(
-    () => getEffectiveSessionRecordings(loResource, getALMConfig().primeApiURL),
-    [loResource]
-  );
-
   const isElearning = loResource.resourceType === ELEARNING;
 
   const hasSessionDetails = resource.dateStart && resource.completionDeadline ? true : false;
@@ -395,14 +383,9 @@ const PrimeModuleItem: React.FC<{
     : resource.contentType;
 
   const showSessionTranscript = (): boolean => {
-    // Gate on `effectiveRecordings` (post-transcript-massage) so the 'null'
-    // literal the backend sometimes returns is treated as absent. Mirrors
-    // `showTranscript` being set only when a real transcriptUrl is present
-    // in the Ember `massageTranscriptUrl` flow.
-    if (effectiveRecordings?.length > 0) {
-      for (let i = 0; i < effectiveRecordings.length; i++) {
-        const transcriptUrl = effectiveRecordings[i].transcriptUrl;
-        if (transcriptUrl && transcriptUrl !== 'null') {
+    if (loResource.sessionRecordingInfo?.length > 0) {
+      for (let i = 0; i < loResource.sessionRecordingInfo.length; i++) {
+        if (loResource.sessionRecordingInfo[i].transcriptUrl) {
           return true;
         }
       }
@@ -422,7 +405,6 @@ const PrimeModuleItem: React.FC<{
     formatMessage,
     locale,
     showSessionTranscript,
-    effectiveRecordings,
     isPartOfParentLO,
     isParentLOEnrolled,
     isParentFlexLP,
@@ -1514,7 +1496,6 @@ const getSessionsTemplate = (
   formatMessage: Function,
   locale: string,
   showSessionTranscript: Function,
-  effectiveRecordings: PrimeSessionRecordingInfo[],
   isPartOfParentLO: boolean,
   isParentLOEnrolled: boolean,
   isParentFlexLP: boolean,
@@ -1660,7 +1641,7 @@ const getSessionsTemplate = (
       </div>
       {isVC && (isEnrolled || isParentFlexLP) && (
         <>
-          {effectiveRecordings?.length > 0 && (
+          {loResource.sessionRecordingInfo?.length > 0 && (
             <>
               <div className={metadataClass} data-automationid={`${moduleName}-recordings`}>
                 {getSessionMetaDataIcon(MOVIE_CAMERA_SVG(), `${moduleName}-recordings-icon`)}
@@ -1671,7 +1652,7 @@ const getSessionsTemplate = (
                   >
                     {GetTranslation('alm.overview.vc.sessionRecordingInfo')}
                   </span>
-                  {effectiveRecordings.map(sessionRecordingInfo => {
+                  {loResource.sessionRecordingInfo.map(sessionRecordingInfo => {
                     return (
                       <React.Fragment key={sessionRecordingInfo.name}>
                         <span>
@@ -1713,10 +1694,9 @@ const getSessionsTemplate = (
                     >
                       {GetTranslation('alm.overview.session.transcript.header')}
                     </span>
-                    {effectiveRecordings.map(
+                    {loResource.sessionRecordingInfo.map(
                       sessionRecordingInfo =>
-                        sessionRecordingInfo.transcriptUrl &&
-                        sessionRecordingInfo.transcriptUrl !== 'null' && (
+                        sessionRecordingInfo.transcriptUrl && (
                           <span key={sessionRecordingInfo.name}>
                             <a
                               className={styles.link}

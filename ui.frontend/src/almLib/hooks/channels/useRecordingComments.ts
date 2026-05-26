@@ -57,8 +57,19 @@ export function useRecordingComments(
           url: `${primeApiURL}channels/${channelId}/comments?${params.toString()}`,
         });
         if (signal?.aborted) return;
-        const data = typeof res === 'string' ? JSON.parse(res) : res;
-        setComments(data.comments || []);
+        const body = typeof res === 'string' ? JSON.parse(res) : res;
+        const mapped: RecordingComment[] = (body.data || []).map((item: any) => {
+          const attrs = item.attributes || {};
+          return {
+            id: item.id || '',
+            text: attrs.text || '',
+            userId: attrs.userId || '',
+            userName: attrs.userName || '',
+            initials: attrs.initials || '',
+            dateCreated: attrs.dateCreated || '',
+          };
+        });
+        setComments(mapped);
       } catch {
         if (signal?.aborted) return;
         setCommentError(GetTranslation('evc.learner.comments.error.load'));

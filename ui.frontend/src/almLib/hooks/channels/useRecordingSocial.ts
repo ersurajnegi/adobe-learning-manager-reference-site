@@ -92,7 +92,14 @@ export function useRecordingSocial(
         const res: any = await RestAdapter.get({
           url: `${primeApiURL}channels/${channelId}/postStats?${params.toString()}`,
         });
-        const fresh: PostStats = typeof res === 'string' ? JSON.parse(res) : res;
+        const body = typeof res === 'string' ? JSON.parse(res) : res;
+        const fresh: PostStats = {
+          likeCount: body.meta?.likeCount ?? 0,
+          viewCount: body.meta?.viewCount ?? 0,
+          commentCount: body.meta?.commentCount ?? 0,
+          isLiked: body.meta?.isLiked ?? false,
+          postId: body.meta?.postId ?? null,
+        };
         const cached = statsCache.get(cacheKey);
         // If the user already toggled a like this session, keep the optimistic isLiked;
         // but always use the server's counts so they stay accurate.
@@ -174,7 +181,14 @@ export function useRecordingSocial(
       const res: any = await RestAdapter.get({
         url: `${primeApiURL}channels/${channelId}/postStats?${params.toString()}`,
       });
-      const fresh: PostStats = typeof res === 'string' ? JSON.parse(res) : res;
+      const body = typeof res === 'string' ? JSON.parse(res) : res;
+      const fresh: PostStats = {
+        likeCount: body.meta?.likeCount ?? 0,
+        viewCount: body.meta?.viewCount ?? 0,
+        commentCount: body.meta?.commentCount ?? 0,
+        isLiked: body.meta?.isLiked ?? false,
+        postId: body.meta?.postId ?? null,
+      };
       const cached = statsCache.get(cacheKey);
       if (cached != null) {
         fresh.isLiked = cached.isLiked; // preserve optimistic like state

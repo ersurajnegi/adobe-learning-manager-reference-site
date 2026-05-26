@@ -140,6 +140,7 @@ import {
   storeActionInNonLoggedMode,
 } from '../../../utils/overview';
 import { getFormattedPrice } from '../../../utils/price';
+import { formatGradebookPercent } from '../../../utils/gradebookUtils';
 import {
   GetTranslation,
   GetTranslationReplaced,
@@ -2301,9 +2302,9 @@ const PrimeTrainingPageMetaData: React.FC<{
       null;
 
     const currentAggregateRow =
-      (currentAggregateScore !== null && (
+      (isCourse && currentAggregateScore !== null && (
         <div className={styles.bodyText}>
-          {currentAggregateScore}%{' '}
+          {formatGradebookPercent(currentAggregateScore)}{' '}
           {GetTranslation('alm.overview.gradebook.completed.aggregateScore', true)}
         </div>
       )) ||

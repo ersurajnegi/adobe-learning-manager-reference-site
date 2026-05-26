@@ -1259,7 +1259,9 @@ describe('PrimeModuleItem', () => {
       };
       mockGetEnrollment.mockReturnValue({
         state: 'ACTIVE',
-        loResourceGrades: [{ id: 'course:12345_67890_13549656_0', dateStarted: '2024-01-01', completed: false }],
+        loResourceGrades: [
+          { id: 'course:12345_67890_13549656_0', dateStarted: '2024-01-01', completed: false },
+        ],
       });
       loUtils.isReattemptAllowed.mockReturnValue(false);
       loUtils.isRevisitAllowed.mockReturnValue(false);
@@ -1345,7 +1347,9 @@ describe('PrimeModuleItem', () => {
       const { unmount } = renderDeepLinkModule();
       await act(async () => {});
       overview.notifyParentToCleanModuleParams.mockClear();
-      act(() => { unmount(); });
+      act(() => {
+        unmount();
+      });
       expect(overview.notifyParentToCleanModuleParams).toHaveBeenCalledTimes(1);
     });
 
@@ -1353,7 +1357,9 @@ describe('PrimeModuleItem', () => {
       window.location.hash = '#/course/12345/instance/67890';
       const overview = require('../../../almLib/utils/overview');
       const { unmount } = renderDeepLinkModule();
-      act(() => { unmount(); });
+      act(() => {
+        unmount();
+      });
       expect(overview.notifyParentToCleanModuleParams).not.toHaveBeenCalled();
     });
   });

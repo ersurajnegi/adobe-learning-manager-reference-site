@@ -298,12 +298,12 @@ const PrimeTrainingCardV2: React.FC<{
     }
     return enrollment
       ? enrollment.state === COMPLETED
-        ? GetTranslation('locard.revisit')
+        ? GetTranslation('text.revisit')
         : canStart(training, isEnrollExtensionPresent, account)
-          ? GetTranslation('continueCaps')
+          ? GetTranslation('text.continue')
           : getActionTextForDisabledLinks(widget!)
       : canStart(training, isEnrollExtensionPresent, account)
-        ? GetTranslation('locard.start')
+        ? GetTranslation('text.start')
         : getActionTextForDisabledLinks(widget!);
   }, [training, enrollment, widget]);
 
@@ -1180,7 +1180,9 @@ const PrimeTrainingCardV2: React.FC<{
                     id={actionButtonId}
                     disabled={showExtraActions}
                   >
-                    {GetTranslation('alm.jobAid.view.button')}
+                    {format === AI_COACH
+                      ? GetTranslation('text.start')
+                      : GetTranslation('alm.jobAid.view.button')}
                   </button>
                 )}
                 {(isTrainingDownloadable || showDontRecommend) && (

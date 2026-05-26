@@ -9,7 +9,7 @@ describe('ALMPrimeStrip.helper', () => {
     const buildWidget = (type: WidgetTypeNew): Widget =>
       ({
         type,
-      } as Widget);
+      }) as Widget;
 
     it('should return false when widget is VIRTUAL_COACH and isMobile is true', () => {
       const widget = buildWidget(WidgetTypeNew.VIRTUAL_COACH);
@@ -60,7 +60,7 @@ describe('ALMPrimeStrip.helper', () => {
     const buildWidget = (type: WidgetTypeNew): Widget =>
       ({
         type,
-      } as Widget);
+      }) as Widget;
 
     it('should return false for VIRTUAL_COACH widget', () => {
       expect(showAddToMyLearning(buildWidget(WidgetTypeNew.VIRTUAL_COACH))).toBe(false);

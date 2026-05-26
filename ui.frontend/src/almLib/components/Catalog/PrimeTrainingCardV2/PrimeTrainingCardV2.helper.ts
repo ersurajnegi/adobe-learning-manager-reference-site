@@ -54,7 +54,7 @@ export const hasSingleActiveInstance = (training: PrimeLearningObject): boolean 
 };
 
 export const getActionTextForDisabledLinks = (widget: Widget): string => {
-  return widget?.attributes?.disableLinks ? '' : GetTranslation('locard.explore');
+  return widget?.attributes?.disableLinks ? '' : GetTranslation('text.explore');
 };
 
 export const isLinkedinLO = (training: PrimeLearningObject): boolean => {

@@ -1408,7 +1408,8 @@ const PrimeTrainingPageMetaData: React.FC<{
   const launchFirstIncompleteSubLoForPersonalizedPath = () => {
     const pathSubLOs = training.subLOs || [];
     // Falls back to the first sub-LO when all are completed, restarting from the beginning
-    const firstIncomplete = pathSubLOs.find(lo => lo.enrollment?.state !== COMPLETED) || pathSubLOs[0];
+    const firstIncomplete =
+      pathSubLOs.find(lo => lo.enrollment?.state !== COMPLETED) || pathSubLOs[0];
     if (!firstIncomplete) return;
     const instanceId =
       checkIfEntityIsValid(firstIncomplete.enrollment) &&
@@ -3092,7 +3093,11 @@ const PrimeTrainingPageMetaData: React.FC<{
           setTimeout(() => getALMObject().navigateToHomePage(), 300);
         } catch (e) {
           console.error('Failed to delete personalized path', e);
-          almAlert(true, GetTranslation('alm.personalizedPath.delete.error', true), AlertType.error);
+          almAlert(
+            true,
+            GetTranslation('alm.personalizedPath.delete.error', true),
+            AlertType.error
+          );
         }
       }
     );

@@ -4219,7 +4219,9 @@ describe('PrimeTrainingPageMetaData', () => {
         ]);
 
         const { container } = renderComponent({ training, launchPlayerHandler: mockLaunchPlayer });
-        const continueBtn = container.querySelector('[data-automationid="alm.overview.button.continue"]');
+        const continueBtn = container.querySelector(
+          '[data-automationid="alm.overview.button.continue"]'
+        );
         expect(continueBtn).toBeTruthy();
         fireEvent.click(continueBtn!);
 
@@ -4238,7 +4240,9 @@ describe('PrimeTrainingPageMetaData', () => {
         ]);
 
         const { container } = renderComponent({ training, launchPlayerHandler: mockLaunchPlayer });
-        fireEvent.click(container.querySelector('[data-automationid="alm.overview.button.continue"]')!);
+        fireEvent.click(
+          container.querySelector('[data-automationid="alm.overview.button.continue"]')!
+        );
 
         expect(mockLaunchPlayer).toHaveBeenCalledWith({
           id: 'lo1',
@@ -4254,7 +4258,9 @@ describe('PrimeTrainingPageMetaData', () => {
           launchPlayerHandler: mockLaunchPlayer,
         });
 
-        fireEvent.click(container.querySelector('[data-automationid="alm.overview.button.continue"]')!);
+        fireEvent.click(
+          container.querySelector('[data-automationid="alm.overview.button.continue"]')!
+        );
         expect(mockLaunchPlayer).not.toHaveBeenCalled();
       });
 
@@ -4265,7 +4271,9 @@ describe('PrimeTrainingPageMetaData', () => {
         ]);
 
         const { container } = renderComponent({ training, launchPlayerHandler: mockLaunchPlayer });
-        fireEvent.click(container.querySelector('[data-automationid="alm.overview.button.continue"]')!);
+        fireEvent.click(
+          container.querySelector('[data-automationid="alm.overview.button.continue"]')!
+        );
 
         expect(mockLaunchPlayer).not.toHaveBeenCalled();
       });
@@ -4279,7 +4287,9 @@ describe('PrimeTrainingPageMetaData', () => {
           launchPlayerHandler: mockLaunchPlayer,
         });
 
-        fireEvent.click(container.querySelector('[data-automationid="alm.overview.button.continue"]')!);
+        fireEvent.click(
+          container.querySelector('[data-automationid="alm.overview.button.continue"]')!
+        );
         expect(mockLaunchPlayer).not.toHaveBeenCalled();
       });
     });
@@ -4305,7 +4315,9 @@ describe('PrimeTrainingPageMetaData', () => {
 
         const deleteBtn = container.querySelector('[data-automationid="delete-path"]');
         expect(deleteBtn).toBeTruthy();
-        await act(async () => { fireEvent.click(deleteBtn!); });
+        await act(async () => {
+          fireEvent.click(deleteBtn!);
+        });
 
         expect(mockDeleteHandler).toHaveBeenCalledWith(defaultProps.training.id);
       });

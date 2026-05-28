@@ -16,6 +16,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useIntl } from 'react-intl';
 import { useCatalog } from '../../../hooks/catalog/useCatalog';
 import {
+  canShowExternalLearning,
   getALMConfig,
   getALMObject,
   getALMUser,
@@ -24,7 +25,7 @@ import {
   setTrainingsLayout,
   updateURLParams,
 } from '../../../utils/global';
-import { CLOSE_SVG } from '../../../utils/inline_svg';
+import { CLOSE_SVG, EXTERNAL_LEARNING_ICON } from '../../../utils/inline_svg';
 import {
   GetTranslation,
   GetTranslationReplaced,
@@ -56,7 +57,7 @@ import { ALMDialog, ALMDialogHeader } from '../../ALMDialog';
 import store from '../../../../store/APIStore';
 import { State } from '../../../store/state';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
-import { getInitialView, splitStringIntoArray } from '../../../utils/catalog';
+import { getInitialView, isMyLearningPage, splitStringIntoArray } from '../../../utils/catalog';
 import { getFilterLabel } from '../../../utils/filters';
 import { useJobAids } from '../../../hooks/useJobAids';
 import { PrimeEvent } from '../../../utils/widgets/common';
@@ -513,6 +514,15 @@ const PrimeCatalogContainer = (props: any) => {
               </div>
               {deviceContext.isDesktop ? (
                 <div className={styles.sortAndChangeLayoutContainer}>
+                  {isMyLearningPage() && canShowExternalLearning(account) && (
+                    <button
+                      className={styles.externalLearningBtn}
+                      onClick={() => getALMObject().navigateToExternalLearningPage()}
+                    >
+                      {EXTERNAL_LEARNING_ICON()}
+                      {GetTranslation('alm.text.externalLearning', true)}
+                    </button>
+                  )}
                   <div className={styles.sortContainer}>
                     <div className={styles.sortText}>{GetTranslation('alm.picker.sortBy')}</div>
                     <div className={styles.picker} data-automationid="sortType">

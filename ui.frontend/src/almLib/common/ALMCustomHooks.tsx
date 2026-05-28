@@ -10,6 +10,7 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import {
+  JsonApiResponse,
   MaxPrice,
   PaginationParams,
   PrimeCatalog,
@@ -1012,6 +1013,58 @@ class ALMCustomHooks implements ICustomHooks {
     selectedItemsFromStore: { [key: string]: boolean }
   ): Promise<FilterListObject[]> {
     return await getSearchFilterList(query, type, selectedItemsFromStore);
+  }
+
+  async getExternalLearningSettings(): Promise<any> {
+    const response = await RestAdapter.get({
+      url: `${this.primeApiURL}externalLearningSettings`,
+    });
+    return JSON.parse(response as string);
+  }
+
+  async getExternalLearnings(params: QueryParams): Promise<JsonApiResponse> {
+    const response = await RestAdapter.get({
+      url: `${this.primeApiURL}externalLearnings`,
+      params,
+    });
+    return JsonApiParse(response) as JsonApiResponse;
+  }
+
+  async getExternalLearningsByUrl(url: string): Promise<JsonApiResponse> {
+    const response = await RestAdapter.get({ url });
+    return JsonApiParse(response) as JsonApiResponse;
+  }
+
+  async getExternalLearningById(id: string): Promise<JsonApiResponse> {
+    const response = await RestAdapter.get({
+      url: `${this.primeApiURL}externalLearnings/${id}`,
+    });
+    return JsonApiParse(response) as JsonApiResponse;
+  }
+
+  async submitExternalLearning(payload: object): Promise<void> {
+    await RestAdapter.ajax({
+      url: `${this.primeApiURL}externalLearnings`,
+      method: 'POST',
+      body: JSON.stringify(payload),
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+
+  async updateExternalLearning(id: string, payload: object): Promise<void> {
+    await RestAdapter.ajax({
+      url: `${this.primeApiURL}externalLearnings/${id}`,
+      method: 'PUT',
+      body: JSON.stringify(payload),
+      headers: { 'Content-Type': 'application/json' },
+    });
+  }
+
+  async getUserById(userId: string): Promise<JsonApiResponse> {
+    const response = await RestAdapter.get({
+      url: `${this.primeApiURL}users/${userId}`,
+    });
+    return JsonApiParse(response) as JsonApiResponse;
   }
 }
 

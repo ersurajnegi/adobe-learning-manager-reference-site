@@ -194,12 +194,19 @@ describe('gradebookUtils', () => {
     it('uses all-modules completion copy when allCoreMandatory is true', () => {
       const getT = jest.spyOn(translationService, 'GetTranslation').mockReturnValue('ALL_MODULES');
       const getTR = jest.spyOn(translationService, 'GetTranslationsReplaced');
-      expect(getGradebookPassingCriteriaText('en_US', { allCoreMandatory: true })).toBe('ALL_MODULES');
+      expect(
+        getGradebookPassingCriteriaText('en_US', {
+          allCoreMandatory: true,
+          loResourceCompletionCount: undefined,
+          hasOptionalLoResources: false,
+          mandatoryCount: 0,
+        })
+      ).toBe('ALL_MODULES');
       expect(getT).toHaveBeenCalledWith(GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES, true);
       expect(getTR).not.toHaveBeenCalled();
     });
 
-    it('uses complete-any copy with string count when hasOptionalLoResources is true', () => {
+    it('uses complete-any copy with loResourceCompletionCount when there are no mandatory modules', () => {
       jest.spyOn(translationService, 'GetTranslation');
       const getTR = jest
         .spyOn(translationService, 'GetTranslationsReplaced')
@@ -207,87 +214,62 @@ describe('gradebookUtils', () => {
       expect(
         getGradebookPassingCriteriaText('en_US', {
           allCoreMandatory: false,
-          count: 3,
+          loResourceCompletionCount: 3,
           hasOptionalLoResources: true,
+          mandatoryCount: 0,
         })
       ).toBe('COMPLETE_ANY');
-      expect(getTR).toHaveBeenCalledWith(GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY, { count: '3' }, true);
+      expect(getTR).toHaveBeenCalledWith(
+        GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY,
+        { count: 3 },
+        true
+      );
     });
 
-    it('uses required-modules copy when optional resources exist but some modules are mandatory', () => {
+    it('uses required-modules copy when some modules are mandatory', () => {
       const getTR = jest
         .spyOn(translationService, 'GetTranslationsReplaced')
         .mockReturnValue('REQUIRED_MODULES');
       expect(
         getGradebookPassingCriteriaText('en_US', {
           allCoreMandatory: false,
-          count: 2,
+          loResourceCompletionCount: 5,
           hasOptionalLoResources: true,
           mandatoryCount: 2,
         })
       ).toBe('REQUIRED_MODULES');
       expect(getTR).toHaveBeenCalledWith(
         GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_REQUIRED_MODULES,
-        { count: '2' },
+        { count: 2 },
         true
       );
     });
 
-    it('uses required-modules copy with string count when hasOptionalLoResources is false', () => {
+    it('uses required-modules copy when loResourceCompletionCount is missing or zero', () => {
       const getTR = jest
         .spyOn(translationService, 'GetTranslationsReplaced')
         .mockReturnValue('REQUIRED_MODULES');
       expect(
         getGradebookPassingCriteriaText('en_US', {
           allCoreMandatory: false,
-          count: 2,
+          loResourceCompletionCount: undefined,
           hasOptionalLoResources: false,
+          mandatoryCount: 2,
         })
       ).toBe('REQUIRED_MODULES');
-      expect(getTR).toHaveBeenCalledWith(
+      expect(
+        getGradebookPassingCriteriaText('en_US', {
+          allCoreMandatory: false,
+          loResourceCompletionCount: 0,
+          hasOptionalLoResources: false,
+          mandatoryCount: 2,
+        })
+      ).toBe('REQUIRED_MODULES');
+      expect(getTR).toHaveBeenLastCalledWith(
         GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_REQUIRED_MODULES,
-        { count: '2' },
+        { count: 2 },
         true
       );
-    });
-
-    it('defaults to required-modules copy when hasOptionalLoResources is omitted', () => {
-      const getTR = jest
-        .spyOn(translationService, 'GetTranslationsReplaced')
-        .mockReturnValue('REQUIRED_MODULES');
-      getGradebookPassingCriteriaText('en_US', { allCoreMandatory: false, count: 2 });
-      expect(getTR).toHaveBeenCalledWith(
-        GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_REQUIRED_MODULES,
-        { count: '2' },
-        true
-      );
-    });
-
-    it('passes empty count placeholder when count is missing, NaN, or null', () => {
-      const getTR = jest
-        .spyOn(translationService, 'GetTranslationsReplaced')
-        .mockImplementation((_k, p) => String(p.count));
-      expect(
-        getGradebookPassingCriteriaText('en_US', {
-          allCoreMandatory: false,
-          hasOptionalLoResources: true,
-        })
-      ).toBe('');
-      expect(
-        getGradebookPassingCriteriaText('en_US', {
-          allCoreMandatory: false,
-          count: NaN,
-          hasOptionalLoResources: true,
-        })
-      ).toBe('');
-      expect(
-        getGradebookPassingCriteriaText('en_US', {
-          allCoreMandatory: false,
-          count: null as unknown as number,
-          hasOptionalLoResources: true,
-        })
-      ).toBe('');
-      expect(getTR).toHaveBeenLastCalledWith(GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY, { count: '' }, true);
     });
   });
 
@@ -536,8 +518,16 @@ describe('gradebookUtils', () => {
       expect(getModuleScorePercent(undefined)).toBeNull();
     });
 
-    it('returns null when maxScore is zero', () => {
+    it('returns null when maxScore is zero or negative', () => {
       expect(getModuleScorePercent({ score: 50, maxScore: 0 } as any)).toBeNull();
+      expect(getModuleScorePercent({ score: 50, maxScore: -10 } as any)).toBeNull();
+    });
+
+    it('returns null when score or maxScore is missing or NaN', () => {
+      expect(getModuleScorePercent({ score: undefined, maxScore: 100 } as any)).toBeNull();
+      expect(getModuleScorePercent({ score: NaN, maxScore: 100 } as any)).toBeNull();
+      expect(getModuleScorePercent({ score: 50, maxScore: undefined } as any)).toBeNull();
+      expect(getModuleScorePercent({ score: 50, maxScore: NaN } as any)).toBeNull();
     });
 
     it('computes (score / maxScore) × 100', () => {
@@ -548,16 +538,16 @@ describe('gradebookUtils', () => {
   });
 
   describe('getWeightedContributionPercent', () => {
-    it('returns null when weight or score is null', () => {
-      expect(getWeightedContributionPercent(null, 80)).toBeNull();
-      expect(getWeightedContributionPercent(50, null)).toBeNull();
-    });
-
     it('computes (weight × score) / 100 including zero weight and zero score', () => {
       expect(getWeightedContributionPercent(40, 80)).toBe(32);
       expect(getWeightedContributionPercent(100, 100)).toBe(100);
       expect(getWeightedContributionPercent(100, 0)).toBe(0);
       expect(getWeightedContributionPercent(0, 80)).toBe(0);
+    });
+
+    it('clamps the result to [0, 100]', () => {
+      expect(getWeightedContributionPercent(100, 200)).toBe(100);
+      expect(getWeightedContributionPercent(-50, 80)).toBe(0);
     });
   });
 

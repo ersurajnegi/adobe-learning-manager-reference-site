@@ -238,10 +238,11 @@ describe('usePrimeGradebookDerivedMetrics', () => {
       expect(result.current!.summaryState).toBe('PASSED');
     });
 
-    it('is FAILED when all mandatory complete but hasPassed is false', () => {
+    it('is FAILED when enrollment marks the course completed with hasPassed=false', () => {
       mockGetEnrollment.mockReturnValue({
         hasPassed: false,
         score: 60,
+        dateCompleted: '2024-01-15T00:00:00Z',
         loResourceGrades: [makeGrade('inst_r1_g', { completed: true, hasPassed: false })],
       });
       const { result } = renderHook(() =>
@@ -353,11 +354,11 @@ describe('usePrimeGradebookDerivedMetrics', () => {
       expect(result.current!.passingCriteriaText).toContain('[count:2]');
     });
 
-    it('uses loResourceCompletionCount for required-modules banner count when provided', () => {
+    it('uses mandatoryCount for required-modules banner count when both mandatory and optional modules exist', () => {
       mockGetEnrollment.mockReturnValue(null);
       const { result } = renderHook(() =>
         usePrimeGradebookDerivedMetrics({
-          training: makeTraining({ hasOptionalLoResources: false, loResourceCompletionCount: 3 }),
+          training: makeTraining({ hasOptionalLoResources: true, loResourceCompletionCount: 3 }),
           trainingInstance: makeInstance(),
           loResources: [
             makeResource('r1', { mandatory: true }),
@@ -371,7 +372,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
       expect(result.current!.passingCriteriaText).toContain(
         'alm.overview.gradebook.inProgressCriteriaRequiredModules'
       );
-      expect(result.current!.passingCriteriaText).toContain('[count:3]');
+      expect(result.current!.passingCriteriaText).toContain('[count:2]');
     });
 
     it('normalizes mandatory flags when loResourceCompletionCount equals module count', () => {

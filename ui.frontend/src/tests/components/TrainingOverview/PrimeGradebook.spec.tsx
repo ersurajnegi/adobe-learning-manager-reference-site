@@ -198,10 +198,13 @@ describe('PrimeGradebook', () => {
         <PrimeGradebook
           training={makeTraining({
             hasOptionalLoResources: true,
-            loResourceCompletionCount: 0,
+            loResourceCompletionCount: 1,
           })}
           trainingInstance={instance}
-          loResources={[makeResource('r1', { mandatory: false })]}
+          loResources={[
+            makeResource('r1', { mandatory: false }),
+            makeResource('r2', { mandatory: false }),
+          ]}
         />
       );
       expect(getByTestId('mock-summary-banner').dataset.criteria).toBe(GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY);

@@ -49,9 +49,17 @@ export function getGradebookPassingCriteriaText(
   }
   const hasMandatoryModules = options.mandatoryCount > 0;
   if (options.loResourceCompletionCount && hasMandatoryModules === false) {
-    return GetTranslationsReplaced(GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY, { count: options.loResourceCompletionCount }, true);
+    return GetTranslationsReplaced(
+      GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY,
+      { count: options.loResourceCompletionCount },
+      true
+    );
   }
-  return GetTranslationsReplaced(GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_REQUIRED_MODULES, { count: options.mandatoryCount }, true);
+  return GetTranslationsReplaced(
+    GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_REQUIRED_MODULES,
+    { count: options.mandatoryCount },
+    true
+  );
 }
 
 export function getModuleGradebookWeight(loResource: PrimeLearningObjectResource): number | null {
@@ -157,8 +165,7 @@ export function getGradebookSummaryState(gradebookSummaryInput: {
   modules: PrimeLearningObjectResource[];
   gradeByLoResourceId: (loResourceId: string) => PrimeLearningObjectResourceGrade | undefined;
 }): GradebookSummaryState {
-  const { isCoursePassed, isCourseFailed, training, modules, gradeByLoResourceId } =
-    gradebookSummaryInput;
+  const { isCoursePassed, isCourseFailed, modules, gradeByLoResourceId } = gradebookSummaryInput;
   if (isCoursePassed) {
     return GRADEBOOK_STATES.PASSED;
   }
@@ -171,38 +178,6 @@ export function getGradebookSummaryState(gradebookSummaryInput: {
   });
   if (!anyActivityDetected) {
     return GRADEBOOK_STATES.NOT_STARTED;
-  }
-
-  const metricsModules = normalizeGradebookMetricsModules(training, modules);
-  const completionTargetCount = getGradebookCompletionTargetN(metricsModules);
-  const usesCompletionCountRule =
-    training.hasOptionalLoResources === true && completionTargetCount > 0;
-  const mandatoryModuleCount = metricsModules.filter(module => module.mandatory).length;
-  const completedModuleCountForCompletionRule =
-    mandatoryModuleCount > 0
-      ? metricsModules.filter(
-          module => module.mandatory && isResourceGradeCompleted(gradeByLoResourceId(module.id))
-        ).length
-      : metricsModules.filter(module => isResourceGradeCompleted(gradeByLoResourceId(module.id)))
-          .length;
-
-  if (usesCompletionCountRule) {
-    if (completedModuleCountForCompletionRule < completionTargetCount) {
-      return GRADEBOOK_STATES.IN_PROGRESS;
-    }
-    return GRADEBOOK_STATES.IN_PROGRESS;
-  }
-
-  const allMandatoryCompleted =
-    mandatoryModuleCount === 0
-      ? metricsModules.length > 0 &&
-        metricsModules.every(module => isResourceGradeCompleted(gradeByLoResourceId(module.id)))
-      : metricsModules
-          .filter(module => module.mandatory)
-          .every(module => isResourceGradeCompleted(gradeByLoResourceId(module.id)));
-
-  if (!allMandatoryCompleted) {
-    return GRADEBOOK_STATES.IN_PROGRESS;
   }
   return GRADEBOOK_STATES.IN_PROGRESS;
 }
@@ -243,22 +218,25 @@ export function getGradebookProgressMetrics(
 export function getGradeFormLoResource(
   loResourceId: string,
   grades?: PrimeLearningObjectResourceGrade[]
-): PrimeLearningObjectResourceGrade | null {
+): PrimeLearningObjectResourceGrade | undefined {
+  if (!grades) {
+    return undefined;
+  }
   return grades?.find(
-    resourceGrade => resourceGrade.id.includes(loResourceId)
-  ) ?? null;
+    resourceGrade => typeof resourceGrade.id === 'string' && resourceGrade.id.includes(loResourceId)
+  );
 }
 
 /** Module score as a percent of max (0–100), when score and max are available. */
-export function getModuleScorePercent(
-  grade?: PrimeLearningObjectResourceGrade
-): number | null {
+export function getModuleScorePercent(grade?: PrimeLearningObjectResourceGrade): number | null {
   if (!grade) {
     return null;
   }
   const { score, maxScore } = grade;
-  // Use == null to catch both null and undefined (API omits fields for unstarted modules)
-  if (score == null || maxScore == null || maxScore === 0) {
+  if (typeof score !== 'number' || Number.isNaN(score)) {
+    return null;
+  }
+  if (typeof maxScore !== 'number' || Number.isNaN(maxScore) || maxScore <= 0) {
     return null;
   }
   return Math.max(0, Math.min(100, (score / maxScore) * 100));

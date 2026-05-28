@@ -283,10 +283,14 @@ describe('PrimeGradebookModuleTable', () => {
     });
 
     it('shows formatted contribution when getWeightedContributionPercent returns a value', () => {
+      mockGetModuleScorePercent.mockReturnValue(80);
       mockGetWeightedContributionPercent.mockReturnValue(32);
       mockFormatGradebookPercent.mockReturnValue('32%');
       const { container } = renderWithSpectrum(
-        <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />
+        <PrimeGradebookModuleTable
+          {...defaultProps}
+          loResources={[makeResource('r1', { weight: 40 })]}
+        />
       );
       const contrib = container.querySelector('[data-automationid="gradebook-contribution-r1"]');
       expect(contrib?.textContent).toBe('32%');

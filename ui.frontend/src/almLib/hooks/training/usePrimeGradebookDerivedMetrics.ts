@@ -23,7 +23,6 @@ import {
   getGradebookPassingCriteriaText,
   getGradebookProgressMetrics,
   getGradebookSummaryState,
-  getLoResourceCompletionTargetCount,
   normalizeGradebookMetricsModules,
   type GradebookSummaryState,
 } from '../../utils/gradebookUtils';
@@ -39,7 +38,7 @@ export interface UsePrimeGradebookDerivedMetricsParams {
 
 export interface PrimeGradebookDerivedMetrics {
   enrollment: ReturnType<typeof getEnrollment>;
-  getGradeFormLoResourceId: (loResourceId: string) => PrimeLearningObjectResourceGrade | null;
+  getGradeFormLoResourceId: (loResourceId: string) => PrimeLearningObjectResourceGrade | undefined;
   /** Enrollment-level aggregate score percent (0–100) as returned by the API; 0 when no enrollment. */
   aggregatePercent: number;
   summaryState: GradebookSummaryState;
@@ -95,26 +94,26 @@ export const usePrimeGradebookDerivedMetrics = (
 
   const passingCriteriaText = useMemo(() => {
     const allCoreMandatory = metricsModules.length > 0 && metricsModules.every(m => m.mandatory);
-    const mandatoryCount: number = metricsModules.filter(module => {
-      if (module.mandatory === false) {
-        return false;
-      }
-      return true;
-    }).length;
+    const mandatoryCount = metricsModules.filter(m => m.mandatory === true).length;
     return getGradebookPassingCriteriaText(contentLocale, {
       loResourceCompletionCount: training.loResourceCompletionCount,
       allCoreMandatory,
       hasOptionalLoResources: training.hasOptionalLoResources,
       mandatoryCount,
     });
-  }, [metricsModules, contentLocale, training.hasOptionalLoResources]);
+  }, [
+    metricsModules,
+    contentLocale,
+    training.hasOptionalLoResources,
+    training.loResourceCompletionCount,
+  ]);
 
   const aggregateFormatted = useMemo(
     () =>
-      enrollment != null
-        ? formatGradebookPercent(enrollment.score ?? 0)
+      typeof enrollment?.score === 'number' && !Number.isNaN(enrollment.score)
+        ? formatGradebookPercent(enrollment.score)
         : GetTranslation('alm.overview.gradebook.scoreDash', true),
-    [enrollment]
+    [enrollment?.score]
   );
 
   return {

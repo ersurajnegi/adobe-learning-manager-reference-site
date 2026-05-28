@@ -93,13 +93,17 @@ export const usePrimeGradebookDerivedMetrics = (
   );
 
   const passingCriteriaText = useMemo(() => {
-    const allCoreMandatory = metricsModules.length > 0 && metricsModules.every(m => m.mandatory);
-    const mandatoryCount = metricsModules.filter(m => m.mandatory === true).length;
+    const mandatoryCount = metricsModules.filter(m => {
+      if (m.mandatory === false) {
+        return false;
+      }
+      return true;
+    }).length;
     return getGradebookPassingCriteriaText(contentLocale, {
       loResourceCompletionCount: training.loResourceCompletionCount,
-      allCoreMandatory,
       hasOptionalLoResources: training.hasOptionalLoResources,
       mandatoryCount,
+      totalModulesCount: loResources.length,
     });
   }, [
     metricsModules,

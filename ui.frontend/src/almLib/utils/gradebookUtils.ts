@@ -38,28 +38,30 @@ export type GradebookSummaryState = (typeof GRADEBOOK_STATES)[keyof typeof GRADE
 export function getGradebookPassingCriteriaText(
   _locale: string,
   options: {
-    loResourceCompletionCount: number | undefined;
-    allCoreMandatory: boolean;
+    loResourceCompletionCount: number;
     hasOptionalLoResources: boolean;
     mandatoryCount: number;
+    totalModulesCount: number;
   }
 ): string {
-  if (options.allCoreMandatory) {
-    return GetTranslation(GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES, true);
-  }
-  const hasMandatoryModules = options.mandatoryCount > 0;
-  if (options.loResourceCompletionCount && hasMandatoryModules === false) {
+  
+  if (options.loResourceCompletionCount < options.totalModulesCount) {
     return GetTranslationsReplaced(
       GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY,
       { count: options.loResourceCompletionCount },
       true
     );
   }
-  return GetTranslationsReplaced(
-    GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_REQUIRED_MODULES,
-    { count: options.mandatoryCount },
-    true
-  );
+
+  if (options.mandatoryCount > 0) {
+    return GetTranslationsReplaced(
+      GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_REQUIRED_MODULES,
+      { count: options.mandatoryCount },
+      true
+    );
+  }
+
+  return GetTranslation(GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES, true);
 }
 
 export function getModuleGradebookWeight(loResource: PrimeLearningObjectResource): number | null {

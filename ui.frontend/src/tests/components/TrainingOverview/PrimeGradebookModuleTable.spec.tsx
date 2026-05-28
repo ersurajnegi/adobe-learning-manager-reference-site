@@ -70,6 +70,7 @@ const makeGrade = (
 const defaultProps = {
   aggregateFormatted: '45%',
   enrollment: null,
+  hasOptionalLoResources: false,
 };
 
 describe('PrimeGradebookModuleTable', () => {
@@ -169,14 +170,25 @@ describe('PrimeGradebookModuleTable', () => {
       expect(container.querySelector('[data-automationid="gradebook-required-r1"]')).not.toBeNull();
     });
 
-    it('shows the optional label for non-mandatory resources', () => {
+    it('shows the optional label for non-mandatory resources when training has optional modules', () => {
+      const { container } = renderWithSpectrum(
+        <PrimeGradebookModuleTable
+          {...defaultProps}
+          hasOptionalLoResources
+          loResources={[makeResource('r1', { mandatory: false })]}
+        />
+      );
+      expect(container.querySelector('[data-automationid="gradebook-optional-r1"]')).not.toBeNull();
+    });
+
+    it('shows the required pill for non-mandatory resources when training has no optional modules', () => {
       const { container } = renderWithSpectrum(
         <PrimeGradebookModuleTable
           {...defaultProps}
           loResources={[makeResource('r1', { mandatory: false })]}
         />
       );
-      expect(container.querySelector('[data-automationid="gradebook-optional-r1"]')).not.toBeNull();
+      expect(container.querySelector('[data-automationid="gradebook-required-r1"]')).not.toBeNull();
     });
   });
 

@@ -36,12 +36,14 @@ export type PrimeGradebookModuleRowProps = {
   loResource: PrimeLearningObjectResource;
   contentLocale: string;
   enrollment: PrimeLearningObjectInstanceEnrollment | null | undefined;
+  hasOptionalLoResources: boolean;
 };
 
 const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
   loResource,
   contentLocale,
   enrollment,
+  hasOptionalLoResources,
 }) => {
   const meta = getPreferredLocalizedMetadata(
     loResource.localizedMetadata,
@@ -103,7 +105,7 @@ const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
     ? loResource.multipleAttempt?.moduleScoring
     : null;
 
-  const isOptional = loResource.mandatory === false;
+  const isOptional = hasOptionalLoResources ? loResource.mandatory === false : false;
   return (
     <tr className={styles.row} data-automationid={`gradebook-row-${loResource.id}`}>
       <td className={styles.cellModule}>

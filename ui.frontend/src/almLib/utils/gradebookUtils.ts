@@ -38,31 +38,25 @@ export type GradebookSummaryState = (typeof GRADEBOOK_STATES)[keyof typeof GRADE
 export function getGradebookPassingCriteriaText(
   _locale: string,
   options: {
-    count?: number;
-    allCoreMandatory?: boolean;
-    hasOptionalLoResources?: boolean;
-    mandatoryCount?: number;
+    loResourceCompletionCount: number | undefined;
+    allCoreMandatory: boolean;
+    hasOptionalLoResources: boolean;
+    mandatoryCount: number;
   }
 ): string {
   if (options.allCoreMandatory) {
     return GetTranslation(GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES, true);
   }
-  const countFromOptions = options.count;
-  const countReplacementValue =
-    countFromOptions === undefined ||
-    countFromOptions === null ||
-    Number.isNaN(Number(countFromOptions))
-      ? ''
-      : String(countFromOptions);
-  const hasMandatoryModules =
-    typeof options.mandatoryCount === 'number' &&
-    !Number.isNaN(options.mandatoryCount) &&
-    options.mandatoryCount > 0;
-  const shouldUseCompleteAnyCopy = options.hasOptionalLoResources === true && !hasMandatoryModules;
-  const criteriaKey = shouldUseCompleteAnyCopy
-    ? GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY
-    : GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_REQUIRED_MODULES;
-  return GetTranslationsReplaced(criteriaKey, { count: countReplacementValue }, true);
+  const hasMandatoryModules = options.mandatoryCount > 0;
+  let criteriaKey = ''
+  if (options.loResourceCompletionCount) {
+    criteriaKey = GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY
+  } else {
+    if (hasMandatoryModules) {
+      criteriaKey = GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_REQUIRED_MODULES
+    }
+  }
+  return GetTranslationsReplaced(criteriaKey, { count: options.loResourceCompletionCount as number }, true);
 }
 
 export function getModuleGradebookWeight(loResource: PrimeLearningObjectResource): number | null {

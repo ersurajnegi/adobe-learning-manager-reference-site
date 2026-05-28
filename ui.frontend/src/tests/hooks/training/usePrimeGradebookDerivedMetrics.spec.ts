@@ -313,7 +313,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
       );
     });
 
-    it('uses the complete-any-N key and injects the mandatory count when hasOptionalLoResources is true', () => {
+    it('uses the required-modules key when optional resources exist and some modules are mandatory', () => {
       mockGetEnrollment.mockReturnValue(null);
       const { result } = renderHook(() =>
         usePrimeGradebookDerivedMetrics({
@@ -328,7 +328,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
         })
       );
       expect(result.current!.passingCriteriaText).toContain(
-        'alm.overview.gradebook.passingCriteriaCompleteAny'
+        'alm.overview.gradebook.inProgressCriteriaRequiredModules'
       );
       expect(result.current!.passingCriteriaText).toContain('[count:2]');
     });
@@ -351,6 +351,27 @@ describe('usePrimeGradebookDerivedMetrics', () => {
         'alm.overview.gradebook.inProgressCriteriaRequiredModules'
       );
       expect(result.current!.passingCriteriaText).toContain('[count:2]');
+    });
+
+    it('uses loResourceCompletionCount for required-modules banner count when provided', () => {
+      mockGetEnrollment.mockReturnValue(null);
+      const { result } = renderHook(() =>
+        usePrimeGradebookDerivedMetrics({
+          training: makeTraining({ hasOptionalLoResources: false, loResourceCompletionCount: 3 }),
+          trainingInstance: makeInstance(),
+          loResources: [
+            makeResource('r1', { mandatory: true }),
+            makeResource('r2', { mandatory: true }),
+            makeResource('r3', { mandatory: false }),
+            makeResource('r4', { mandatory: false }),
+          ],
+          contentLocale: 'en-US',
+        })
+      );
+      expect(result.current!.passingCriteriaText).toContain(
+        'alm.overview.gradebook.inProgressCriteriaRequiredModules'
+      );
+      expect(result.current!.passingCriteriaText).toContain('[count:3]');
     });
 
     it('normalizes mandatory flags when loResourceCompletionCount equals module count', () => {

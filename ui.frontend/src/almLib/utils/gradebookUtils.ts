@@ -50,11 +50,8 @@ export function getGradebookPassingCriteriaText(
   const hasMandatoryModules = options.mandatoryCount > 0;
   if (options.loResourceCompletionCount && hasMandatoryModules === false) {
     return GetTranslationsReplaced(GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY, { count: options.loResourceCompletionCount }, true);
-  } else {
-    return GetTranslationsReplaced(GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY, { count: options.mandatoryCount }, true);
   }
-
-  return '';
+  return GetTranslationsReplaced(GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_REQUIRED_MODULES, { count: options.mandatoryCount }, true);
 }
 
 export function getModuleGradebookWeight(loResource: PrimeLearningObjectResource): number | null {

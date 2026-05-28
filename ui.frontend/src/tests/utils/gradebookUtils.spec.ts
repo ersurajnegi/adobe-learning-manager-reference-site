@@ -23,6 +23,7 @@ import {
   getModuleGradebookWeight,
   GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY,
   GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES,
+  GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_REQUIRED_MODULES,
   getModuleScorePercent,
   getWeightedContributionPercent,
   isGradebookVisibleToLearner,
@@ -196,22 +197,75 @@ describe('gradebookUtils', () => {
       expect(getTR).not.toHaveBeenCalled();
     });
 
-    it('uses complete-any copy with string count when not allCoreMandatory', () => {
+    it('uses complete-any copy with string count when hasOptionalLoResources is true', () => {
       jest.spyOn(translationService, 'GetTranslation');
       const getTR = jest
         .spyOn(translationService, 'GetTranslationsReplaced')
         .mockReturnValue('COMPLETE_ANY');
-      expect(getGradebookPassingCriteriaText('en_US', { allCoreMandatory: false, count: 3 })).toBe('COMPLETE_ANY');
+      expect(
+        getGradebookPassingCriteriaText('en_US', {
+          allCoreMandatory: false,
+          count: 3,
+          hasOptionalLoResources: true,
+        })
+      ).toBe('COMPLETE_ANY');
       expect(getTR).toHaveBeenCalledWith(GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY, { count: '3' }, true);
+    });
+
+    it('uses required-modules copy with string count when hasOptionalLoResources is false', () => {
+      const getTR = jest
+        .spyOn(translationService, 'GetTranslationsReplaced')
+        .mockReturnValue('REQUIRED_MODULES');
+      expect(
+        getGradebookPassingCriteriaText('en_US', {
+          allCoreMandatory: false,
+          count: 2,
+          hasOptionalLoResources: false,
+        })
+      ).toBe('REQUIRED_MODULES');
+      expect(getTR).toHaveBeenCalledWith(
+        GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_REQUIRED_MODULES,
+        { count: '2' },
+        true
+      );
+    });
+
+    it('defaults to required-modules copy when hasOptionalLoResources is omitted', () => {
+      const getTR = jest
+        .spyOn(translationService, 'GetTranslationsReplaced')
+        .mockReturnValue('REQUIRED_MODULES');
+      getGradebookPassingCriteriaText('en_US', { allCoreMandatory: false, count: 2 });
+      expect(getTR).toHaveBeenCalledWith(
+        GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_REQUIRED_MODULES,
+        { count: '2' },
+        true
+      );
     });
 
     it('passes empty count placeholder when count is missing, NaN, or null', () => {
       const getTR = jest
         .spyOn(translationService, 'GetTranslationsReplaced')
         .mockImplementation((_k, p) => String(p.count));
-      expect(getGradebookPassingCriteriaText('en_US', { allCoreMandatory: false })).toBe('');
-      expect(getGradebookPassingCriteriaText('en_US', { allCoreMandatory: false, count: NaN })).toBe('');
-      expect(getGradebookPassingCriteriaText('en_US', { allCoreMandatory: false, count: null as unknown as number })).toBe('');
+      expect(
+        getGradebookPassingCriteriaText('en_US', {
+          allCoreMandatory: false,
+          hasOptionalLoResources: true,
+        })
+      ).toBe('');
+      expect(
+        getGradebookPassingCriteriaText('en_US', {
+          allCoreMandatory: false,
+          count: NaN,
+          hasOptionalLoResources: true,
+        })
+      ).toBe('');
+      expect(
+        getGradebookPassingCriteriaText('en_US', {
+          allCoreMandatory: false,
+          count: null as unknown as number,
+          hasOptionalLoResources: true,
+        })
+      ).toBe('');
       expect(getTR).toHaveBeenLastCalledWith(GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY, { count: '' }, true);
     });
   });

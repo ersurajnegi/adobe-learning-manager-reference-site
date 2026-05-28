@@ -24,6 +24,8 @@ export const GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES =
   'alm.overview.gradebook.inProgressCriteriaAllModules';
 export const GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY =
   'alm.overview.gradebook.passingCriteriaCompleteAny';
+export const GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_REQUIRED_MODULES =
+  'alm.overview.gradebook.inProgressCriteriaRequiredModules';
 
 export type GradebookSummaryState = (typeof GRADEBOOK_STATES)[keyof typeof GRADEBOOK_STATES];
 
@@ -35,7 +37,7 @@ export type GradebookSummaryState = (typeof GRADEBOOK_STATES)[keyof typeof GRADE
  */
 export function getGradebookPassingCriteriaText(
   _locale: string,
-  options: { count?: number; allCoreMandatory?: boolean }
+  options: { count?: number; allCoreMandatory?: boolean; hasOptionalLoResources?: boolean }
 ): string {
   if (options.allCoreMandatory) {
     return GetTranslation(GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES, true);
@@ -47,11 +49,10 @@ export function getGradebookPassingCriteriaText(
     Number.isNaN(Number(countFromOptions))
       ? ''
       : String(countFromOptions);
-  return GetTranslationsReplaced(
-    GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY,
-    { count: countReplacementValue },
-    true
-  );
+  const criteriaKey = options.hasOptionalLoResources
+    ? GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY
+    : GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_REQUIRED_MODULES;
+  return GetTranslationsReplaced(criteriaKey, { count: countReplacementValue }, true);
 }
 
 export function getModuleGradebookWeight(loResource: PrimeLearningObjectResource): number | null {
@@ -257,7 +258,8 @@ export function getModuleScorePercent(
     return null;
   }
   const { score, maxScore } = grade;
-  if (score === null || maxScore === null) {
+  // Use == null to catch both null and undefined (API omits fields for unstarted modules)
+  if (score == null || maxScore == null || maxScore === 0) {
     return null;
   }
   return Math.max(0, Math.min(100, (score / maxScore) * 100));

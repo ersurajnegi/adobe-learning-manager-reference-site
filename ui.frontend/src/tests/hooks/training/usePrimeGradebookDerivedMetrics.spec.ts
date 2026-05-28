@@ -313,7 +313,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
       );
     });
 
-    it('uses the complete-any-N key and injects the mandatory count when not all modules are mandatory', () => {
+    it('uses the complete-any-N key and injects the mandatory count when hasOptionalLoResources is true', () => {
       mockGetEnrollment.mockReturnValue(null);
       const { result } = renderHook(() =>
         usePrimeGradebookDerivedMetrics({
@@ -329,6 +329,26 @@ describe('usePrimeGradebookDerivedMetrics', () => {
       );
       expect(result.current!.passingCriteriaText).toContain(
         'alm.overview.gradebook.passingCriteriaCompleteAny'
+      );
+      expect(result.current!.passingCriteriaText).toContain('[count:2]');
+    });
+
+    it('uses the required-modules key when hasOptionalLoResources is false and not all modules are mandatory', () => {
+      mockGetEnrollment.mockReturnValue(null);
+      const { result } = renderHook(() =>
+        usePrimeGradebookDerivedMetrics({
+          training: makeTraining({ hasOptionalLoResources: false, loResourceCompletionCount: 0 }),
+          trainingInstance: makeInstance(),
+          loResources: [
+            makeResource('r1', { mandatory: true }),
+            makeResource('r2', { mandatory: true }),
+            makeResource('r3', { mandatory: false }),
+          ],
+          contentLocale: 'en-US',
+        })
+      );
+      expect(result.current!.passingCriteriaText).toContain(
+        'alm.overview.gradebook.inProgressCriteriaRequiredModules'
       );
       expect(result.current!.passingCriteriaText).toContain('[count:2]');
     });

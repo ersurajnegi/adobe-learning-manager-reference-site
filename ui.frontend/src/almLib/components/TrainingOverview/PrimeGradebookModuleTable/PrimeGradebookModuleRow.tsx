@@ -103,7 +103,7 @@ const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
     ? loResource.multipleAttempt?.moduleScoring
     : null;
 
-  const isOptinal = loResource.mandatory === false;
+  const isOptional = loResource.mandatory === false;
   return (
     <tr className={styles.row} data-automationid={`gradebook-row-${loResource.id}`}>
       <td className={styles.cellModule}>
@@ -119,7 +119,7 @@ const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
               </span>
             </>
           ) : null}
-          {isOptinal ? (
+          {isOptional ? (
             <span
               className={styles.optionalInline}
               data-automationid={`gradebook-optional-${loResource.id}`}

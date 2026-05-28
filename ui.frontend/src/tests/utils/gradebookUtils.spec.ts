@@ -62,10 +62,12 @@ const baseTraining = (overrides: Partial<PrimeLearningObject> = {}): PrimeLearni
 describe('gradebookUtils', () => {
   describe('getGradeFormLoResource', () => {
     it('returns undefined for missing, empty, or non-matching grades', () => {
-      expect(getGradeFormLoResource(undefined, 'res1')).toBeUndefined();
-      expect(getGradeFormLoResource([], 'res1')).toBeUndefined();
+      expect(getGradeFormLoResource('res1', undefined)).toBeUndefined();
+      expect(getGradeFormLoResource('res1', [])).toBeUndefined();
       expect(
-        getGradeFormLoResource([{ id: 'other', completed: true } as PrimeLearningObjectResourceGrade], 'res1')
+        getGradeFormLoResource('res1', [
+          { id: 'other', completed: true } as PrimeLearningObjectResourceGrade,
+        ])
       ).toBeUndefined();
     });
 
@@ -74,19 +76,19 @@ describe('gradebookUtils', () => {
         { id: 'prefix_res1_suffix', completed: true } as PrimeLearningObjectResourceGrade,
         { id: 'other', completed: false } as PrimeLearningObjectResourceGrade,
       ];
-      expect(getGradeFormLoResource(grades, 'res1')).toBe(grades[0]);
+      expect(getGradeFormLoResource('res1', grades)).toBe(grades[0]);
     });
 
     it('treats resource id as literal substring (no RegExp metacharacters)', () => {
       const grades = [
         { id: 'grade.course.1', completed: true } as PrimeLearningObjectResourceGrade,
       ];
-      expect(getGradeFormLoResource(grades, 'course.1')).toBe(grades[0]);
+      expect(getGradeFormLoResource('course.1', grades)).toBe(grades[0]);
     });
 
     it('skips grades whose id is not a string', () => {
       const grades = [{ id: 123 as unknown as string, completed: true } as PrimeLearningObjectResourceGrade];
-      expect(getGradeFormLoResource(grades, '1')).toBeUndefined();
+      expect(getGradeFormLoResource('1', grades)).toBeUndefined();
     });
   });
 

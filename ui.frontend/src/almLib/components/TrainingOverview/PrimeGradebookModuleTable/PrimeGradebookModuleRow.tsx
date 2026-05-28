@@ -48,7 +48,7 @@ const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
     contentLocale
   ) as PrimeLocalizationMetadata;
 
-  const loResourceGrade = getGradeFormLoResource(enrollment?.loResourceGrades, loResource.id);
+  const loResourceGrade = getGradeFormLoResource(loResource.id, enrollment?.loResourceGrades);
 
   const numericWeight = getModuleGradebookWeight(loResource);
   const weightLabel =

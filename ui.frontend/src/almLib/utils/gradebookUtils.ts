@@ -241,17 +241,17 @@ export function getGradebookProgressMetrics(
 }
 
 export function getGradeFormLoResource(
-  grades: PrimeLearningObjectResourceGrade[] | undefined,
-  loResourceId: string
-): PrimeLearningObjectResourceGrade | undefined {
+  loResourceId: string,
+  grades?: PrimeLearningObjectResourceGrade[]
+): PrimeLearningObjectResourceGrade | null {
   return grades?.find(
-    resourceGrade => typeof resourceGrade.id === 'string' && resourceGrade.id.includes(loResourceId)
-  );
+    resourceGrade => resourceGrade.id.includes(loResourceId)
+  ) ?? null;
 }
 
 /** Module score as a percent of max (0–100), when score and max are available. */
 export function getModuleScorePercent(
-  grade: PrimeLearningObjectResourceGrade | undefined
+  grade?: PrimeLearningObjectResourceGrade
 ): number | null {
   if (!grade) {
     return null;
@@ -266,13 +266,10 @@ export function getModuleScorePercent(
 
 /** Contribution to weighted aggregate: (weight% × module score%) / 100. */
 export function getWeightedContributionPercent(
-  weightPercent: number | null,
-  moduleScorePercent: number | null
-): number | null {
-  if (weightPercent === null || moduleScorePercent === null) {
-    return null;
-  }
-  return (weightPercent * moduleScorePercent) / 100;
+  weightPercent: number,
+  moduleScorePercent: number
+): number {
+  return Math.max(0, Math.min(100, (weightPercent * moduleScorePercent) / 100));
 }
 
 /** Format percentage for gradebook (up to one decimal, trailing zeros trimmed). */

@@ -37,7 +37,12 @@ export type GradebookSummaryState = (typeof GRADEBOOK_STATES)[keyof typeof GRADE
  */
 export function getGradebookPassingCriteriaText(
   _locale: string,
-  options: { count?: number; allCoreMandatory?: boolean; hasOptionalLoResources?: boolean }
+  options: {
+    count?: number;
+    allCoreMandatory?: boolean;
+    hasOptionalLoResources?: boolean;
+    mandatoryCount?: number;
+  }
 ): string {
   if (options.allCoreMandatory) {
     return GetTranslation(GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES, true);
@@ -49,7 +54,12 @@ export function getGradebookPassingCriteriaText(
     Number.isNaN(Number(countFromOptions))
       ? ''
       : String(countFromOptions);
-  const criteriaKey = options.hasOptionalLoResources
+  const hasMandatoryModules =
+    typeof options.mandatoryCount === 'number' &&
+    !Number.isNaN(options.mandatoryCount) &&
+    options.mandatoryCount > 0;
+  const shouldUseCompleteAnyCopy = options.hasOptionalLoResources === true && !hasMandatoryModules;
+  const criteriaKey = shouldUseCompleteAnyCopy
     ? GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY
     : GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_REQUIRED_MODULES;
   return GetTranslationsReplaced(criteriaKey, { count: countReplacementValue }, true);

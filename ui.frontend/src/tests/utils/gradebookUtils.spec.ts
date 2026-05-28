@@ -212,6 +212,25 @@ describe('gradebookUtils', () => {
       expect(getTR).toHaveBeenCalledWith(GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY, { count: '3' }, true);
     });
 
+    it('uses required-modules copy when optional resources exist but some modules are mandatory', () => {
+      const getTR = jest
+        .spyOn(translationService, 'GetTranslationsReplaced')
+        .mockReturnValue('REQUIRED_MODULES');
+      expect(
+        getGradebookPassingCriteriaText('en_US', {
+          allCoreMandatory: false,
+          count: 2,
+          hasOptionalLoResources: true,
+          mandatoryCount: 2,
+        })
+      ).toBe('REQUIRED_MODULES');
+      expect(getTR).toHaveBeenCalledWith(
+        GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_REQUIRED_MODULES,
+        { count: '2' },
+        true
+      );
+    });
+
     it('uses required-modules copy with string count when hasOptionalLoResources is false', () => {
       const getTR = jest
         .spyOn(translationService, 'GetTranslationsReplaced')

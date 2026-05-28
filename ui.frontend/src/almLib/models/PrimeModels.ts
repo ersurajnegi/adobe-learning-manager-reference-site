@@ -570,6 +570,7 @@ export interface PrimeLearningObjectResource {
   isChecklistMandatory: boolean;
   isExpiredSubmission?: boolean;
   vcHostingSystem: string;
+  vcConnectorId?: string;
   timeSlot: PrimeModuleAccessLimit;
   checklistComment?: string;
   showChecklistComment?: boolean;

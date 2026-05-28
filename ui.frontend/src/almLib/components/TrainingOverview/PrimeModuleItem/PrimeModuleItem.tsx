@@ -54,6 +54,11 @@ import {
   VIRTUAL_CLASSROOM,
 } from '../../../utils/constants';
 import { convertSecondsToHourAndMinsText, GetFormattedDate } from '../../../utils/dateTime';
+import {
+  isALMVC,
+  normalizeRecordingUrl,
+  resolveVcConnectorId,
+} from '../../../utils/almvc-recording-utils';
 import { getALMObject, navigateToLoggedInLO } from '../../../utils/global';
 import { getEnrolledInstancesCount, getEnrollment, useResource } from '../../../utils/hooks';
 import {
@@ -382,10 +387,19 @@ const PrimeModuleItem: React.FC<{
     ? GetTranslation(moduleAriaLabelMap[resource.contentType])
     : resource.contentType;
 
+  const sessionRecordingInfo = React.useMemo(() => {
+    const recordings = loResource.sessionRecordingInfo;
+    if (!recordings) {
+      return recordings;
+    }
+    // Honor isHidden — hidden recordings should not surface to learners
+    return recordings.filter(rec => !(rec as any).isHidden);
+  }, [loResource.sessionRecordingInfo]);
+
   const showSessionTranscript = (): boolean => {
-    if (loResource.sessionRecordingInfo?.length > 0) {
-      for (let i = 0; i < loResource.sessionRecordingInfo.length; i++) {
-        if (loResource.sessionRecordingInfo[i].transcriptUrl) {
+    if (sessionRecordingInfo?.length > 0) {
+      for (let i = 0; i < sessionRecordingInfo.length; i++) {
+        if (sessionRecordingInfo[i].transcriptUrl) {
           return true;
         }
       }
@@ -413,6 +427,7 @@ const PrimeModuleItem: React.FC<{
     isEnforcedPrerequisiteIncomplete,
     isModuleLocked,
     almConfirmationAlert,
+    sessionRecordingInfo,
     user
   );
 
@@ -1518,6 +1533,7 @@ const getSessionsTemplate = (
   isEnforcedPrerequisiteIncomplete: boolean,
   isModuleLocked: boolean,
   almConfirmationAlert: Function,
+  sessionRecordingInfo: PrimeLearningObjectResource['sessionRecordingInfo'],
   user?: any
 ) => {
   if (!isClassroomOrVC || (isClassroomOrVC && !hasSessionDetails)) {
@@ -1572,6 +1588,18 @@ const getSessionsTemplate = (
     }
 
     window.open(resource.location, '_blank', 'noreferrer');
+  };
+
+  const handleRecordingUrlClick = (recordingUrl: string | undefined | null) => {
+    if (!recordingUrl) {
+      return;
+    }
+    const vcConnectorId = resolveVcConnectorId(loResource.vcConnectorId, resource.location);
+    const launchUrl =
+      vcConnectorId && isALMVC(vcConnectorId)
+        ? (normalizeRecordingUrl(recordingUrl, vcConnectorId, getALMConfig().almBaseURL) as string)
+        : recordingUrl;
+    window.open(launchUrl, '_blank', 'noreferrer');
   };
 
   const metadataClass = `${styles.metadata} ${styles.metadataLineSeparator}`;
@@ -1655,7 +1683,7 @@ const getSessionsTemplate = (
       </div>
       {isVC && (isEnrolled || isParentFlexLP) && (
         <>
-          {loResource.sessionRecordingInfo?.length > 0 && (
+          {sessionRecordingInfo?.length > 0 && (
             <>
               <div className={metadataClass} data-automationid={`${moduleName}-recordings`}>
                 {getSessionMetaDataIcon(MOVIE_CAMERA_SVG(), `${moduleName}-recordings-icon`)}
@@ -1666,19 +1694,18 @@ const getSessionsTemplate = (
                   >
                     {GetTranslation('alm.overview.vc.sessionRecordingInfo')}
                   </span>
-                  {loResource.sessionRecordingInfo.map(sessionRecordingInfo => {
+                  {sessionRecordingInfo.map(sessionRecordingInfo => {
                     return (
                       <React.Fragment key={sessionRecordingInfo.name}>
                         <span>
-                          <a
-                            className={styles.link}
-                            href={sessionRecordingInfo.url}
-                            target="_blank"
-                            rel="noreferrer"
+                          <button
+                            type="button"
+                            className={`${styles.vcUrlButton} ${styles.link}`}
+                            onClick={() => handleRecordingUrlClick(sessionRecordingInfo.url)}
                             data-automationid={`${moduleName}-recording-link`}
                           >
                             {sessionRecordingInfo.name}
-                          </a>
+                          </button>
                         </span>
 
                         {sessionRecordingInfo.passcode && (
@@ -1708,7 +1735,7 @@ const getSessionsTemplate = (
                     >
                       {GetTranslation('alm.overview.session.transcript.header')}
                     </span>
-                    {loResource.sessionRecordingInfo.map(
+                    {sessionRecordingInfo.map(
                       sessionRecordingInfo =>
                         sessionRecordingInfo.transcriptUrl && (
                           <span key={sessionRecordingInfo.name}>

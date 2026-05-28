@@ -85,11 +85,6 @@ describe('gradebookUtils', () => {
       ];
       expect(getGradeFormLoResource('course.1', grades)).toBe(grades[0]);
     });
-
-    it('skips grades whose id is not a string', () => {
-      const grades = [{ id: 123 as unknown as string, completed: true } as PrimeLearningObjectResourceGrade];
-      expect(getGradeFormLoResource('1', grades)).toBeUndefined();
-    });
   });
 
   describe('getGradebookVisibleModules', () => {

@@ -175,10 +175,6 @@ governing permissions and limitations under the License.
   height: 14px;
 }
 
-/*
- * ContextualHelp renders a Spectrum Dialog in a portal; theme CSS is sometimes incomplete
- * in embedded shells, leaving a transparent panel. This wrapper is always opaque.
- */
 .aggregatePopoverSurface {
   box-sizing: border-box;
   width: max-content;

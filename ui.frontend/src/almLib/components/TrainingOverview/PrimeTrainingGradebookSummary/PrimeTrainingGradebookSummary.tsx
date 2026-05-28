@@ -9,8 +9,9 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { ContextualHelp, Link } from '@adobe/react-spectrum';
+import { Link } from '@adobe/react-spectrum';
 import AlertCircle from '@spectrum-icons/workflow/AlertCircle';
+import HelpOutline from '@spectrum-icons/workflow/HelpOutline';
 import CheckmarkCircle from '@spectrum-icons/workflow/CheckmarkCircle';
 import CloseCircle from '@spectrum-icons/workflow/CloseCircle';
 import React from 'react';
@@ -51,31 +52,63 @@ const getText = (variant: GradebookSummaryState) => {
   return key ? GetTranslation(key, true) : null;
 };
 
-const GradebookAggregateTooltip: React.FC = () => (
-  <span className={styles.aggregateTooltipWrap}>
-    <ContextualHelp
-      variant="help"
-      placement="bottom start"
-      aria-label={GetTranslation('alm.overview.gradebook.aggregateScore.infoAria', true)}
-      data-automationid="gradebook-aggregate-info-btn"
-      UNSAFE_className={styles.aggregateInfoBtn}
-    >
-      <div className={styles.aggregatePopoverSurface}>
-        <p className={styles.aggregateTooltipPara}>
-          {GetTranslation('alm.overview.gradebook.aggregateScore.tooltipPara1', true)}
-        </p>
-        <p className={styles.aggregateTooltipPara}>
-          {GetTranslation('alm.overview.gradebook.aggregateScore.tooltipPara2', true)}
-        </p>
+const GradebookAggregateTooltip: React.FC = () => {
+  const [open, setOpen] = React.useState(false);
+  const [popoverStyle, setPopoverStyle] = React.useState<React.CSSProperties>({});
+  const triggerRef = React.useRef<HTMLButtonElement>(null);
+  const closeTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
-        {/* TODO: Update the link href */}
-        <Link href="" rel="noopener noreferrer">
-          {GetTranslation('alm.text.learnMore', true)}
-        </Link>
-      </div>
-    </ContextualHelp>
-  </span>
-);
+  const show = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    if (triggerRef.current) {
+      const rect = triggerRef.current.getBoundingClientRect();
+      setPopoverStyle({ position: 'fixed', top: rect.bottom + 6, left: rect.left, zIndex: 9999 });
+    }
+    setOpen(true);
+  };
+
+  const hide = () => {
+    closeTimer.current = setTimeout(() => setOpen(false), 150);
+  };
+
+  React.useEffect(() => () => { if (closeTimer.current) clearTimeout(closeTimer.current); }, []);
+
+  return (
+    <span className={styles.aggregateTooltipWrap}>
+      <button
+        ref={triggerRef}
+        type="button"
+        onMouseEnter={show}
+        onMouseLeave={hide}
+        aria-label={GetTranslation('alm.overview.gradebook.aggregateScore.infoAria', true)}
+        data-automationid="gradebook-aggregate-info-btn"
+        className={styles.aggregateInfoBtn}
+        aria-expanded={open}
+      >
+        <HelpOutline />
+      </button>
+      {open && (
+        <div
+          className={styles.aggregatePopoverSurface}
+          style={popoverStyle}
+          onMouseEnter={() => { if (closeTimer.current) clearTimeout(closeTimer.current); }}
+          onMouseLeave={hide}
+        >
+          <p className={styles.aggregateTooltipPara}>
+            {GetTranslation('alm.overview.gradebook.aggregateScore.tooltipPara1', true)}
+          </p>
+          <p className={styles.aggregateTooltipPara}>
+            {GetTranslation('alm.overview.gradebook.aggregateScore.tooltipPara2', true)}
+          </p>
+          {/* TODO: Update the link href */}
+          <Link href="" rel="noopener noreferrer">
+            {GetTranslation('alm.text.learnMore', true)}
+          </Link>
+        </div>
+      )}
+    </span>
+  );
+};
 
 const PrimeTrainingGradebookSummary: React.FC<PrimeTrainingGradebookSummaryProps> = ({
   passingCriteriaText,

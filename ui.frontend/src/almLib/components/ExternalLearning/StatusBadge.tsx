@@ -10,7 +10,11 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import { GetTranslation } from '../../utils/translationService';
-import { STATUS_CONFIG, STATUS_STYLE_KEY, ExternalLearningStatus } from './externalLearningConstants';
+import {
+  STATUS_CONFIG,
+  STATUS_STYLE_KEY,
+  ExternalLearningStatus,
+} from './externalLearningConstants';
 import styles from './PrimeExternalLearningDetailContainer.module.css';
 
 const StatusBadge = ({ status }: { status: string }) => {

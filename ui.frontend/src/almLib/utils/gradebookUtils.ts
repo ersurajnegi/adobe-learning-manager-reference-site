@@ -222,7 +222,7 @@ export function getGradeFormLoResource(
   if (!grades) {
     return undefined;
   }
-  return grades?.find(
+  return grades.find(
     resourceGrade => typeof resourceGrade.id === 'string' && resourceGrade.id.includes(loResourceId)
   );
 }

@@ -186,14 +186,13 @@ describe('gradebookUtils', () => {
       jest.restoreAllMocks();
     });
 
-    it('returns complete-any copy when loResourceCompletionCount is less than totalModulesCount', () => {
+    it('returns complete-any copy when no mandatory modules and loResourceCompletionCount < totalModulesCount', () => {
       const getTR = jest
         .spyOn(translationService, 'GetTranslationsReplaced')
         .mockReturnValue('COMPLETE_ANY');
       expect(
         getGradebookPassingCriteriaText('en_US', {
           loResourceCompletionCount: 3,
-          hasOptionalLoResources: true,
           mandatoryCount: 0,
           totalModulesCount: 5,
         })
@@ -205,33 +204,13 @@ describe('gradebookUtils', () => {
       );
     });
 
-    it('returns complete-any copy at boundary (completion count one less than total)', () => {
-      const getTR = jest
-        .spyOn(translationService, 'GetTranslationsReplaced')
-        .mockReturnValue('COMPLETE_ANY');
-      expect(
-        getGradebookPassingCriteriaText('en_US', {
-          loResourceCompletionCount: 4,
-          hasOptionalLoResources: false,
-          mandatoryCount: 2,
-          totalModulesCount: 5,
-        })
-      ).toBe('COMPLETE_ANY');
-      expect(getTR).toHaveBeenCalledWith(
-        GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY,
-        { count: 4 },
-        true
-      );
-    });
-
-    it('returns required-modules copy when loResourceCompletionCount equals totalModulesCount and mandatoryCount > 0', () => {
+    it('returns required-modules copy when mandatory modules exist, even when loResourceCompletionCount < totalModulesCount', () => {
       const getTR = jest
         .spyOn(translationService, 'GetTranslationsReplaced')
         .mockReturnValue('REQUIRED_MODULES');
       expect(
         getGradebookPassingCriteriaText('en_US', {
-          loResourceCompletionCount: 5,
-          hasOptionalLoResources: true,
+          loResourceCompletionCount: 4,
           mandatoryCount: 2,
           totalModulesCount: 5,
         })
@@ -243,13 +222,44 @@ describe('gradebookUtils', () => {
       );
     });
 
-    it('returns all-modules copy when loResourceCompletionCount equals totalModulesCount and mandatoryCount is 0', () => {
+    it('returns required-modules copy when mandatoryCount < totalModulesCount regardless of loResourceCompletionCount', () => {
+      const getTR = jest
+        .spyOn(translationService, 'GetTranslationsReplaced')
+        .mockReturnValue('REQUIRED_MODULES');
+      expect(
+        getGradebookPassingCriteriaText('en_US', {
+          loResourceCompletionCount: 5,
+          mandatoryCount: 2,
+          totalModulesCount: 5,
+        })
+      ).toBe('REQUIRED_MODULES');
+      expect(getTR).toHaveBeenCalledWith(
+        GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_REQUIRED_MODULES,
+        { count: 2 },
+        true
+      );
+    });
+
+    it('returns all-modules copy when all modules are mandatory (mandatoryCount equals totalModulesCount)', () => {
+      const getT = jest.spyOn(translationService, 'GetTranslation').mockReturnValue('ALL_MODULES');
+      const getTR = jest.spyOn(translationService, 'GetTranslationsReplaced');
+      expect(
+        getGradebookPassingCriteriaText('en_US', {
+          loResourceCompletionCount: 0,
+          mandatoryCount: 5,
+          totalModulesCount: 5,
+        })
+      ).toBe('ALL_MODULES');
+      expect(getT).toHaveBeenCalledWith(GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES, true);
+      expect(getTR).not.toHaveBeenCalled();
+    });
+
+    it('returns all-modules copy when no mandatory modules and loResourceCompletionCount equals totalModulesCount', () => {
       const getT = jest.spyOn(translationService, 'GetTranslation').mockReturnValue('ALL_MODULES');
       const getTR = jest.spyOn(translationService, 'GetTranslationsReplaced');
       expect(
         getGradebookPassingCriteriaText('en_US', {
           loResourceCompletionCount: 5,
-          hasOptionalLoResources: false,
           mandatoryCount: 0,
           totalModulesCount: 5,
         })

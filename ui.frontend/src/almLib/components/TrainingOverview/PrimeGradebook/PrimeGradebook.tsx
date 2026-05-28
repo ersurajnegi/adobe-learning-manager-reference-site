@@ -55,7 +55,7 @@ const PrimeGradebook: React.FC<{
         loResources={normalizedResources}
         aggregateFormatted={aggregateFormatted}
         enrollment={enrollment}
-        hasOptionalLoResources={training.hasOptionalLoResources}
+        hasOptionalLoResources={training.hasOptionalLoResources === true}
       />
     </div>
   );

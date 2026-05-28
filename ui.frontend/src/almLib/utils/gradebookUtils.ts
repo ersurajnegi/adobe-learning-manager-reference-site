@@ -39,24 +39,22 @@ export function getGradebookPassingCriteriaText(
   _locale: string,
   options: {
     loResourceCompletionCount: number;
-    hasOptionalLoResources: boolean;
     mandatoryCount: number;
     totalModulesCount: number;
   }
 ): string {
-  
-  if (options.loResourceCompletionCount < options.totalModulesCount) {
+  if (options.mandatoryCount > 0 && options.mandatoryCount < options.totalModulesCount) {
     return GetTranslationsReplaced(
-      GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY,
-      { count: options.loResourceCompletionCount },
+      GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_REQUIRED_MODULES,
+      { count: options.mandatoryCount },
       true
     );
   }
 
-  if (options.mandatoryCount > 0) {
+  if (options.loResourceCompletionCount > 0 && options.loResourceCompletionCount < options.totalModulesCount) {
     return GetTranslationsReplaced(
-      GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_REQUIRED_MODULES,
-      { count: options.mandatoryCount },
+      GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY,
+      { count: options.loResourceCompletionCount },
       true
     );
   }

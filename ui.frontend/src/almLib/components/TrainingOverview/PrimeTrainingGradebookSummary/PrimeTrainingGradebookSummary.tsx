@@ -33,7 +33,6 @@ export type PrimeTrainingGradebookSummaryProps = {
 
 const VARIANT_ICON_MAP: Partial<Record<GradebookSummaryState, React.ReactElement>> = {
   PASSED: <CheckmarkCircle />,
-  PENDING: <AlertCircle />,
   IN_PROGRESS: <AlertCircle />,
   FAILED: <CloseCircle />,
 };
@@ -41,7 +40,6 @@ const VARIANT_ICON_MAP: Partial<Record<GradebookSummaryState, React.ReactElement
 const VARIANT_TEXT_KEY_MAP: Partial<Record<GradebookSummaryState, string>> = {
   PASSED: 'alm.overview.gradebook.passed',
   NOT_STARTED: 'alm.overview.gradebook.notStarted',
-  PENDING: 'alm.overview.gradebook.completionPending',
   IN_PROGRESS: 'alm.overview.gradebook.completionPending',
   FAILED: 'alm.overview.gradebook.failed',
 };

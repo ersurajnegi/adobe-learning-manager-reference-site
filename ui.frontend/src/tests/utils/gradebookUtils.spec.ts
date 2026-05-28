@@ -245,7 +245,7 @@ describe('gradebookUtils', () => {
       ).toBe('NOT_STARTED');
     });
 
-    it('PENDING under completion-count rule until enough modules completed', () => {
+    it('IN_PROGRESS under completion-count rule until enough modules completed', () => {
       const gradeByLoResourceId = (id: string) =>
         ({ completed: id === 'a', hasPassed: false } as any);
       expect(
@@ -255,7 +255,7 @@ describe('gradebookUtils', () => {
           modules: mods,
           gradeByLoResourceId,
         })
-      ).toBe('PENDING');
+      ).toBe('IN_PROGRESS');
     });
 
     // Merged: "PASSED under completion-count rule when completions met and course passed" +

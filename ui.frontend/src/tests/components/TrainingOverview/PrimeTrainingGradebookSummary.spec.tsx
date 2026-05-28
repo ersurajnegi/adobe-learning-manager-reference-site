@@ -75,7 +75,6 @@ describe('PrimeTrainingGradebookSummary', () => {
       ['NOT_STARTED', 'alm.overview.gradebook.notStarted',    null],
       ['PASSED',      'alm.overview.gradebook.passed',         'icon-checkmark'],
       ['IN_PROGRESS', 'alm.overview.gradebook.completionPending', 'icon-alert'],
-      ['PENDING',     'alm.overview.gradebook.completionPending', 'icon-alert'],
       ['FAILED',      'alm.overview.gradebook.failed',          'icon-close'],
     ])(
       '%s: banner root and pill carry data-variant, pill shows correct text and icon',

@@ -180,7 +180,7 @@ export function getGradebookSummaryState(gradebookSummaryInput: {
 
   if (usesCompletionCountRule) {
     if (completedModuleCountForCompletionRule < completionTargetCount) {
-      return GRADEBOOK_STATES.PENDING;
+      return GRADEBOOK_STATES.IN_PROGRESS;
     }
     if (!isCoursePassed) {
       return GRADEBOOK_STATES.FAILED;

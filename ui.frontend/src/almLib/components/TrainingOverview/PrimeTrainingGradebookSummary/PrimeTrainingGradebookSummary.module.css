@@ -19,7 +19,6 @@ governing permissions and limitations under the License.
   overflow: hidden;
 
   &[data-variant='NOT_STARTED'],
-  &[data-variant='PENDING'],
   &[data-variant='IN_PROGRESS'] {
     background-color: var(--light-grey-4);
   }
@@ -80,7 +79,6 @@ governing permissions and limitations under the License.
   margin-right: -28px;
 
   &[data-variant='NOT_STARTED'],
-  &[data-variant='PENDING'],
   &[data-variant='IN_PROGRESS'] {
     background-color: var(--dark-grey-8);
   }

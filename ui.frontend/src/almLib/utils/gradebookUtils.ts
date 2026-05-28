@@ -48,15 +48,13 @@ export function getGradebookPassingCriteriaText(
     return GetTranslation(GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES, true);
   }
   const hasMandatoryModules = options.mandatoryCount > 0;
-  let criteriaKey = ''
-  if (options.loResourceCompletionCount) {
-    criteriaKey = GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY
+  if (options.loResourceCompletionCount && hasMandatoryModules === false) {
+    return GetTranslationsReplaced(GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY, { count: options.loResourceCompletionCount }, true);
   } else {
-    if (hasMandatoryModules) {
-      criteriaKey = GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_REQUIRED_MODULES
-    }
+    return GetTranslationsReplaced(GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY, { count: options.mandatoryCount }, true);
   }
-  return GetTranslationsReplaced(criteriaKey, { count: options.loResourceCompletionCount as number }, true);
+
+  return '';
 }
 
 export function getModuleGradebookWeight(loResource: PrimeLearningObjectResource): number | null {

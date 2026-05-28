@@ -223,7 +223,7 @@ export function getGradeFormLoResource(
     return undefined;
   }
   return grades.find(
-    resourceGrade => typeof resourceGrade.id === 'string' && resourceGrade.id.includes(loResourceId)
+    (resourceGrade: PrimeLearningObjectResourceGrade) => resourceGrade.id.includes(loResourceId)
   );
 }
 

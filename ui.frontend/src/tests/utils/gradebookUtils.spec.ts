@@ -60,7 +60,6 @@ const baseTraining = (overrides: Partial<PrimeLearningObject> = {}): PrimeLearni
 
 describe('gradebookUtils', () => {
   describe('getGradeFormLoResource', () => {
-    // Merged: "returns undefined when grades missing" + "returns undefined when grades array is empty or no id matches"
     it('returns undefined for missing, empty, or non-matching grades', () => {
       expect(getGradeFormLoResource(undefined, 'res1')).toBeUndefined();
       expect(getGradeFormLoResource([], 'res1')).toBeUndefined();
@@ -105,9 +104,6 @@ describe('gradebookUtils', () => {
       expect(getGradebookVisibleModules(baseTraining({ gradebookAllModules: true }), ordered)).toEqual(ordered);
     });
 
-    // Merged: "when gradebookAllModules is false and passing score > 0" +
-    //         "optional flags and loResourceCompletionCount do not change row filter when allModules is false"
-    // (same data, same expected result — second test only added irrelevant overrides)
     it('when gradebookAllModules is false and passing score > 0 — mandatory modules with weight > 0 only', () => {
       const modA2 = baseResource('a', true, 40);
       const modB2 = baseResource('b', false, 50);
@@ -209,8 +205,6 @@ describe('gradebookUtils', () => {
       expect(getTR).toHaveBeenCalledWith(GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY, { count: '3' }, true);
     });
 
-    // Merged: "passes empty count placeholder when count is missing or NaN" +
-    //         "passes empty count placeholder when count is null"
     it('passes empty count placeholder when count is missing, NaN, or null', () => {
       const getTR = jest
         .spyOn(translationService, 'GetTranslationsReplaced')
@@ -258,8 +252,6 @@ describe('gradebookUtils', () => {
       ).toBe('IN_PROGRESS');
     });
 
-    // Merged: "PASSED under completion-count rule when completions met and course passed" +
-    //         "FAILED under completion-count rule when completions met but course not passed"
     it('PASSED or FAILED under completion-count rule depending on isCoursePassed', () => {
       const gradeByLoResourceId = () => ({ completed: true, hasPassed: true } as any);
       expect(
@@ -314,8 +306,6 @@ describe('gradebookUtils', () => {
       ).toBe('FAILED');
     });
 
-    // Merged: "NOT_STARTED when enrolled but no module has dateStarted or completed" +
-    //         "NOT_STARTED when enrolled and grades exist but none have dateStarted or completed=true"
     it('NOT_STARTED when no activity detected (no grades, or grades with empty dateStarted and completed=false)', () => {
       const training = baseTraining({ hasOptionalLoResources: false });
       expect(
@@ -357,8 +347,6 @@ describe('gradebookUtils', () => {
       ).toBe('IN_PROGRESS');
     });
 
-    // Merged: "PASSED when all mandatory complete and coursePassed is true" +
-    //         "FAILED when all mandatory complete and coursePassed is false"
     it('PASSED or FAILED on mandatory path depending on isCoursePassed (boundary)', () => {
       const training = baseTraining({ hasOptionalLoResources: false });
       expect(
@@ -428,7 +416,6 @@ describe('gradebookUtils', () => {
   describe('isGradebookVisibleToLearner', () => {
     const account: PrimeAccount = { gradebookVisibleLearner: true } as PrimeAccount;
 
-    // Merged: all 4 "returns false" cases
     it('returns false when any required toggle is disabled or account is absent', () => {
       expect(isGradebookVisibleToLearner(baseTraining(), { gradebookVisibleLearner: false } as PrimeAccount)).toBe(false);
       expect(isGradebookVisibleToLearner(baseTraining(), null)).toBe(false);

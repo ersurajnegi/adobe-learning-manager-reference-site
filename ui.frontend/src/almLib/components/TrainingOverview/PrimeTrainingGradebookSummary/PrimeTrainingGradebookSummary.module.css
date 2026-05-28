@@ -56,6 +56,7 @@ governing permissions and limitations under the License.
 
 .passingCriteriaLabel {
   font-weight: var(--prime-font-weight-600);
+  margin-right: 4px;
 }
 
 .passingCriteriaSpacer {

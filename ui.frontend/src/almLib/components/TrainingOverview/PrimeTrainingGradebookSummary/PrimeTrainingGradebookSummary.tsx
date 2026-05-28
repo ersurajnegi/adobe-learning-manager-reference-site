@@ -95,7 +95,7 @@ const PrimeTrainingGradebookSummary: React.FC<PrimeTrainingGradebookSummaryProps
           <div className={styles.passingCriteria} role="status">
             <span className={styles.passingCriteriaLabel}>
               {GetTranslation('alm.overview.gradebook.passingCriteriaLabel', true)}
-            </span>{' '}
+            </span>
             {passingCriteriaText}
             {gradebookPassingScore !== null && gradebookPassingScore !== undefined
               ? `${GetTranslation('alm.overview.gradebook.passingCriteriaJoiner', true)}${GetTranslationsReplaced(

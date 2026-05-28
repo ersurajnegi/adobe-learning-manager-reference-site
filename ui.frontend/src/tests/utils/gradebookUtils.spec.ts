@@ -232,6 +232,7 @@ describe('gradebookUtils', () => {
       expect(
         getGradebookSummaryState({
           isCoursePassed: false,
+          isCourseFailed: false,
           training: trainingOptional,
           modules: mods,
           gradeByLoResourceId: () => undefined,
@@ -240,11 +241,11 @@ describe('gradebookUtils', () => {
     });
 
     it('IN_PROGRESS under completion-count rule until enough modules completed', () => {
-      const gradeByLoResourceId = (id: string) =>
-        ({ completed: id === 'a', hasPassed: false } as any);
+      const gradeByLoResourceId = (id: string) => ({ completed: id === 'a' } as any);
       expect(
         getGradebookSummaryState({
           isCoursePassed: false,
+          isCourseFailed: false,
           training: trainingOptional,
           modules: mods,
           gradeByLoResourceId,
@@ -252,13 +253,12 @@ describe('gradebookUtils', () => {
       ).toBe('IN_PROGRESS');
     });
 
-    it('PASSED or FAILED under completion-count rule depending on isCoursePassed', () => {
-      const gradeByLoResourceId = () => ({ completed: true, hasPassed: true } as any);
+    it('PASSED or FAILED under completion-count rule depending on enrollment state', () => {
       expect(
-        getGradebookSummaryState({ isCoursePassed: true, training: trainingOptional, modules: mods, gradeByLoResourceId })
+        getGradebookSummaryState({ isCoursePassed: true, isCourseFailed: false, training: trainingOptional, modules: mods, gradeByLoResourceId: () => ({ completed: true } as any) })
       ).toBe('PASSED');
       expect(
-        getGradebookSummaryState({ isCoursePassed: false, training: trainingOptional, modules: mods, gradeByLoResourceId })
+        getGradebookSummaryState({ isCoursePassed: false, isCourseFailed: true, training: trainingOptional, modules: mods, gradeByLoResourceId: () => ({ completed: true } as any) })
       ).toBe('FAILED');
     });
 
@@ -267,7 +267,7 @@ describe('gradebookUtils', () => {
       const gradeByLoResourceId = (id: string) =>
         id === 'a' ? ({ completed: true } as any) : undefined;
       expect(
-        getGradebookSummaryState({ isCoursePassed: false, training, modules: mods, gradeByLoResourceId })
+        getGradebookSummaryState({ isCoursePassed: false, isCourseFailed: false, training, modules: mods, gradeByLoResourceId })
       ).toBe('IN_PROGRESS');
     });
 
@@ -277,6 +277,7 @@ describe('gradebookUtils', () => {
       expect(
         getGradebookSummaryState({
           isCoursePassed: true,
+          isCourseFailed: false,
           training,
           modules: optionalOnly,
           gradeByLoResourceId: () => undefined,
@@ -294,16 +295,24 @@ describe('gradebookUtils', () => {
       const gradeByLoResourceId = (id: string) =>
         ({ completed: id === 'a', dateStarted: '2026-05-11T18:39:20Z' } as any);
       expect(
-        getGradebookSummaryState({ isCoursePassed: false, training, modules: allOptional, gradeByLoResourceId })
+        getGradebookSummaryState({ isCoursePassed: false, isCourseFailed: false, training, modules: allOptional, gradeByLoResourceId })
       ).toBe('IN_PROGRESS');
     });
 
-    it('FAILED on mandatory path when all mandatory complete but course not passed', () => {
+    it('FAILED on mandatory path when all mandatory complete and enrollment marks course failed', () => {
       const training = baseTraining({ hasOptionalLoResources: false });
       const gradeByLoResourceId = () => ({ completed: true } as any);
       expect(
-        getGradebookSummaryState({ isCoursePassed: false, training, modules: mods, gradeByLoResourceId })
+        getGradebookSummaryState({ isCoursePassed: false, isCourseFailed: true, training, modules: mods, gradeByLoResourceId })
       ).toBe('FAILED');
+    });
+
+    it('IN_PROGRESS when all mandatory complete but enrollment has not marked course failed', () => {
+      const training = baseTraining({ hasOptionalLoResources: false });
+      const gradeByLoResourceId = () => ({ completed: true } as any);
+      expect(
+        getGradebookSummaryState({ isCoursePassed: false, isCourseFailed: false, training, modules: mods, gradeByLoResourceId })
+      ).toBe('IN_PROGRESS');
     });
 
     it('NOT_STARTED when no activity detected (no grades, or grades with empty dateStarted and completed=false)', () => {
@@ -311,6 +320,7 @@ describe('gradebookUtils', () => {
       expect(
         getGradebookSummaryState({
           isCoursePassed: false,
+          isCourseFailed: false,
           training,
           modules: mods,
           gradeByLoResourceId: () => undefined,
@@ -319,6 +329,7 @@ describe('gradebookUtils', () => {
       expect(
         getGradebookSummaryState({
           isCoursePassed: false,
+          isCourseFailed: false,
           training,
           modules: mods,
           gradeByLoResourceId: () => ({ completed: false, dateStarted: '' } as any),
@@ -326,16 +337,17 @@ describe('gradebookUtils', () => {
       ).toBe('NOT_STARTED');
     });
 
-    it('does NOT return NOT_STARTED when coursePassed is true (falls through to next rule)', () => {
+    it('returns PASSED immediately when coursePassed is true, regardless of module activity', () => {
       const training = baseTraining({ hasOptionalLoResources: false });
       expect(
         getGradebookSummaryState({
           isCoursePassed: true,
+          isCourseFailed: false,
           training,
           modules: mods,
           gradeByLoResourceId: () => undefined,
         })
-      ).not.toBe('NOT_STARTED');
+      ).toBe('PASSED');
     });
 
     it('IN_PROGRESS once at least one module has dateStarted set', () => {
@@ -343,26 +355,28 @@ describe('gradebookUtils', () => {
       const gradeByLoResourceId = (id: string) =>
         id === 'a' ? ({ completed: false, dateStarted: '2024-01-01T00:00:00Z' } as any) : undefined;
       expect(
-        getGradebookSummaryState({ isCoursePassed: false, training, modules: mods, gradeByLoResourceId })
+        getGradebookSummaryState({ isCoursePassed: false, isCourseFailed: false, training, modules: mods, gradeByLoResourceId })
       ).toBe('IN_PROGRESS');
     });
 
-    it('PASSED or FAILED on mandatory path depending on isCoursePassed (boundary)', () => {
+    it('PASSED or FAILED on mandatory path depending on enrollment state (boundary)', () => {
       const training = baseTraining({ hasOptionalLoResources: false });
       expect(
         getGradebookSummaryState({
           isCoursePassed: true,
+          isCourseFailed: false,
           training,
           modules: mods,
-          gradeByLoResourceId: () => ({ completed: true, hasPassed: true } as any),
+          gradeByLoResourceId: () => ({ completed: true } as any),
         })
       ).toBe('PASSED');
       expect(
         getGradebookSummaryState({
           isCoursePassed: false,
+          isCourseFailed: true,
           training,
           modules: mods,
-          gradeByLoResourceId: () => ({ completed: true, hasPassed: false } as any),
+          gradeByLoResourceId: () => ({ completed: true } as any),
         })
       ).toBe('FAILED');
     });

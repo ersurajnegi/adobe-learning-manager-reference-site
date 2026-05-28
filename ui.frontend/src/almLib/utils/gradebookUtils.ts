@@ -152,16 +152,24 @@ export function isResourceGradeCompleted(
 
 export function getGradebookSummaryState(gradebookSummaryInput: {
   isCoursePassed: boolean;
+  isCourseFailed: boolean;
   training: PrimeLearningObject;
   modules: PrimeLearningObjectResource[];
   gradeByLoResourceId: (loResourceId: string) => PrimeLearningObjectResourceGrade | undefined;
 }): GradebookSummaryState {
-  const { isCoursePassed, training, modules, gradeByLoResourceId } = gradebookSummaryInput;
+  const { isCoursePassed, isCourseFailed, training, modules, gradeByLoResourceId } =
+    gradebookSummaryInput;
+  if (isCoursePassed) {
+    return GRADEBOOK_STATES.PASSED;
+  }
+  if (isCourseFailed) {
+    return GRADEBOOK_STATES.FAILED;
+  }
   const anyActivityDetected = modules.some(module => {
     const grade = gradeByLoResourceId(module.id);
     return !!grade?.dateStarted || grade?.completed === true;
   });
-  if (!anyActivityDetected && !isCoursePassed) {
+  if (!anyActivityDetected) {
     return GRADEBOOK_STATES.NOT_STARTED;
   }
 
@@ -182,15 +190,12 @@ export function getGradebookSummaryState(gradebookSummaryInput: {
     if (completedModuleCountForCompletionRule < completionTargetCount) {
       return GRADEBOOK_STATES.IN_PROGRESS;
     }
-    if (!isCoursePassed) {
-      return GRADEBOOK_STATES.FAILED;
-    }
-    return GRADEBOOK_STATES.PASSED;
+    return GRADEBOOK_STATES.IN_PROGRESS;
   }
 
   const allMandatoryCompleted =
     mandatoryModuleCount === 0
-      ? isCoursePassed ||
+      ? metricsModules.length > 0 &&
         metricsModules.every(module => isResourceGradeCompleted(gradeByLoResourceId(module.id)))
       : metricsModules
           .filter(module => module.mandatory)
@@ -199,10 +204,7 @@ export function getGradebookSummaryState(gradebookSummaryInput: {
   if (!allMandatoryCompleted) {
     return GRADEBOOK_STATES.IN_PROGRESS;
   }
-  if (!isCoursePassed) {
-    return GRADEBOOK_STATES.FAILED;
-  }
-  return GRADEBOOK_STATES.PASSED;
+  return GRADEBOOK_STATES.IN_PROGRESS;
 }
 
 export function getGradebookProgressMetrics(
@@ -255,7 +257,7 @@ export function getModuleScorePercent(
     return null;
   }
   const { score, maxScore } = grade;
-  if (maxScore <= 0) {
+  if (score === null || maxScore === null) {
     return null;
   }
   return Math.max(0, Math.min(100, (score / maxScore) * 100));

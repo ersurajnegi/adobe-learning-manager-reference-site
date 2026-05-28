@@ -61,6 +61,7 @@ export const usePrimeGradebookDerivedMetrics = (
   );
 
   const isCoursePassed = enrollment?.hasPassed === true;
+  const isCourseFailed = !!enrollment?.dateCompleted && enrollment?.hasPassed === false;
 
   const getGradeFormLoResourceId = useMemo(
     () => (loResourceId: string) =>
@@ -74,11 +75,12 @@ export const usePrimeGradebookDerivedMetrics = (
     () =>
       getGradebookSummaryState({
         isCoursePassed,
+        isCourseFailed,
         training,
         modules: loResources,
         gradeByLoResourceId: getGradeFormLoResourceId,
       }),
-    [isCoursePassed, training, loResources, getGradeFormLoResourceId]
+    [isCoursePassed, isCourseFailed, training, loResources, getGradeFormLoResourceId]
   );
 
   const progressMetrics = useMemo(
@@ -100,7 +102,7 @@ export const usePrimeGradebookDerivedMetrics = (
   const aggregateFormatted = useMemo(
     () =>
       enrollment != null
-        ? formatGradebookPercent(enrollment.score)
+        ? formatGradebookPercent(enrollment.score ?? 0)
         : GetTranslation('alm.overview.gradebook.scoreDash', true),
     [enrollment]
   );

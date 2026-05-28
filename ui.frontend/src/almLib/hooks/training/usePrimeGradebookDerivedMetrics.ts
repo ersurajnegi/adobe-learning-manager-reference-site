@@ -97,11 +97,10 @@ export const usePrimeGradebookDerivedMetrics = (
     return getGradebookPassingCriteriaText(contentLocale, {
       loResourceCompletionCount: training.loResourceCompletionCount,
       mandatoryCount,
-      totalModulesCount: loResources.length,
+      totalModulesCount: metricsModules.length,
     });
   }, [
     metricsModules,
-    loResources,
     contentLocale,
     training.loResourceCompletionCount,
   ]);

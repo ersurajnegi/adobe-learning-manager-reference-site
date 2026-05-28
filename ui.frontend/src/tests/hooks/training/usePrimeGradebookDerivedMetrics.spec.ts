@@ -91,7 +91,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
   describe('isCoursePassed', () => {
     it.each([
       ['no enrollment',           null],
-      ['enrollment.hasPassed false', { hasPassed: false, loResourceGrades: [] }],
+      ['enrollment.hasPassed false', { hasPassed: false, score: 0, loResourceGrades: [] }],
     ] as const)('is false when %s', (_label, enrollment) => {
       mockGetEnrollment.mockReturnValue(enrollment);
       const { result } = renderHook(() =>
@@ -106,7 +106,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
     });
 
     it('is true when enrollment.hasPassed is true', () => {
-      mockGetEnrollment.mockReturnValue({ hasPassed: true, loResourceGrades: [] });
+      mockGetEnrollment.mockReturnValue({ hasPassed: true, score: 0, loResourceGrades: [] });
       const { result } = renderHook(() =>
         usePrimeGradebookDerivedMetrics({
           training: makeTraining(),
@@ -120,7 +120,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
   });
 
   describe('aggregateFormatted', () => {
-    it('returns the score dash translation key when no module has a weighted contribution', () => {
+    it('returns the score dash translation key when no enrollment', () => {
       mockGetEnrollment.mockReturnValue(null);
       const { result } = renderHook(() =>
         usePrimeGradebookDerivedMetrics({
@@ -133,10 +133,11 @@ describe('usePrimeGradebookDerivedMetrics', () => {
       expect(result.current!.aggregateFormatted).toBe('alm.overview.gradebook.scoreDash');
     });
 
-    it('returns formatted percent when at least one module has a weighted contribution', () => {
+    it('returns formatted percent from enrollment.score', () => {
       mockGetEnrollment.mockReturnValue({
         hasPassed: false,
-        loResourceGrades: [makeGrade('instance_r1_grade', { score: 80, maxScore: 100 })],
+        loResourceGrades: [],
+        score: 40,
       });
       const { result } = renderHook(() =>
         usePrimeGradebookDerivedMetrics({
@@ -146,14 +147,14 @@ describe('usePrimeGradebookDerivedMetrics', () => {
           contentLocale: 'en-US',
         })
       );
-      // contribution = (50 * 80) / 100 = 40 → formatGradebookPercent(40) = '40%'
       expect(result.current!.aggregateFormatted).toBe('40%');
     });
 
-    it('returns 0% (not a dash) when module has contribution of zero (score = 0)', () => {
+    it('returns 0% (not a dash) when enrollment.score is 0', () => {
       mockGetEnrollment.mockReturnValue({
         hasPassed: false,
-        loResourceGrades: [makeGrade('instance_r1_grade', { score: 0, maxScore: 100 })],
+        loResourceGrades: [],
+        score: 0,
       });
       const { result } = renderHook(() =>
         usePrimeGradebookDerivedMetrics({
@@ -166,15 +167,12 @@ describe('usePrimeGradebookDerivedMetrics', () => {
       expect(result.current!.aggregateFormatted).toBe('0%');
     });
 
-    it('returns formatted aggregate for multiple weighted modules', () => {
+    it('returns formatted aggregate from enrollment.score for multiple modules', () => {
       mockGetEnrollment.mockReturnValue({
         hasPassed: false,
-        loResourceGrades: [
-          makeGrade('inst_r1_g', { score: 90, maxScore: 100 }),
-          makeGrade('inst_r2_g', { score: 50, maxScore: 100 }),
-        ],
+        loResourceGrades: [],
+        score: 74,
       });
-      // r1: (60 * 90) / 100 = 54; r2: (40 * 50) / 100 = 20; total = 74
       const { result } = renderHook(() =>
         usePrimeGradebookDerivedMetrics({
           training: makeTraining(),
@@ -207,6 +205,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
     it('is IN_PROGRESS when enrolled and at least one module has dateStarted', () => {
       mockGetEnrollment.mockReturnValue({
         hasPassed: false,
+        score: 0,
         loResourceGrades: [
           makeGrade('inst_r1_g', { completed: false, dateStarted: '2024-01-01T00:00:00Z' }),
         ],
@@ -225,6 +224,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
     it('is PASSED when enrolled, hasPassed=true and mandatory modules are complete', () => {
       mockGetEnrollment.mockReturnValue({
         hasPassed: true,
+        score: 80,
         loResourceGrades: [makeGrade('inst_r1_g', { completed: true, hasPassed: true })],
       });
       const { result } = renderHook(() =>
@@ -238,9 +238,11 @@ describe('usePrimeGradebookDerivedMetrics', () => {
       expect(result.current!.summaryState).toBe('PASSED');
     });
 
-    it('is FAILED when all mandatory complete but hasPassed is false', () => {
+    it('is FAILED when enrollment marks the course completed with hasPassed=false', () => {
       mockGetEnrollment.mockReturnValue({
         hasPassed: false,
+        score: 60,
+        dateCompleted: '2024-01-15T00:00:00Z',
         loResourceGrades: [makeGrade('inst_r1_g', { completed: true, hasPassed: false })],
       });
       const { result } = renderHook(() =>
@@ -272,6 +274,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
     it('counts mandatory total correctly and increments completed for each finished module', () => {
       mockGetEnrollment.mockReturnValue({
         hasPassed: false,
+        score: 50,
         loResourceGrades: [
           makeGrade('inst_r1_g', { completed: true }),
           makeGrade('inst_r2_g', { completed: false }),
@@ -311,7 +314,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
       );
     });
 
-    it('uses the complete-any-N key and injects the mandatory count when not all modules are mandatory', () => {
+    it('uses the required-modules key when optional resources exist and some modules are mandatory', () => {
       mockGetEnrollment.mockReturnValue(null);
       const { result } = renderHook(() =>
         usePrimeGradebookDerivedMetrics({
@@ -326,7 +329,48 @@ describe('usePrimeGradebookDerivedMetrics', () => {
         })
       );
       expect(result.current!.passingCriteriaText).toContain(
-        'alm.overview.gradebook.passingCriteriaCompleteAny'
+        'alm.overview.gradebook.inProgressCriteriaRequiredModules'
+      );
+      expect(result.current!.passingCriteriaText).toContain('[count:2]');
+    });
+
+    it('uses the required-modules key when hasOptionalLoResources is false and not all modules are mandatory', () => {
+      mockGetEnrollment.mockReturnValue(null);
+      const { result } = renderHook(() =>
+        usePrimeGradebookDerivedMetrics({
+          training: makeTraining({ hasOptionalLoResources: false, loResourceCompletionCount: 0 }),
+          trainingInstance: makeInstance(),
+          loResources: [
+            makeResource('r1', { mandatory: true }),
+            makeResource('r2', { mandatory: true }),
+            makeResource('r3', { mandatory: false }),
+          ],
+          contentLocale: 'en-US',
+        })
+      );
+      expect(result.current!.passingCriteriaText).toContain(
+        'alm.overview.gradebook.inProgressCriteriaRequiredModules'
+      );
+      expect(result.current!.passingCriteriaText).toContain('[count:2]');
+    });
+
+    it('uses mandatoryCount for required-modules banner count when both mandatory and optional modules exist', () => {
+      mockGetEnrollment.mockReturnValue(null);
+      const { result } = renderHook(() =>
+        usePrimeGradebookDerivedMetrics({
+          training: makeTraining({ hasOptionalLoResources: true, loResourceCompletionCount: 3 }),
+          trainingInstance: makeInstance(),
+          loResources: [
+            makeResource('r1', { mandatory: true }),
+            makeResource('r2', { mandatory: true }),
+            makeResource('r3', { mandatory: false }),
+            makeResource('r4', { mandatory: false }),
+          ],
+          contentLocale: 'en-US',
+        })
+      );
+      expect(result.current!.passingCriteriaText).toContain(
+        'alm.overview.gradebook.inProgressCriteriaRequiredModules'
       );
       expect(result.current!.passingCriteriaText).toContain('[count:2]');
     });
@@ -357,7 +401,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
 
   describe('enrollment forwarding', () => {
     it('calls getEnrollment with training+instance and returns the result as enrollment', () => {
-      const enrollment = { hasPassed: false, loResourceGrades: [] };
+      const enrollment = { hasPassed: false, score: 0, loResourceGrades: [] };
       mockGetEnrollment.mockReturnValue(enrollment);
       const training = makeTraining();
       const instance = makeInstance();

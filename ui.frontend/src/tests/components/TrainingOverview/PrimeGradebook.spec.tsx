@@ -32,11 +32,6 @@ jest.mock('@utils/hooks', () => ({
   getEnrollment: jest.fn(() => null),
 }));
 
-jest.mock('@utils/gradebookUtils', () => ({
-  ...jest.requireActual('@utils/gradebookUtils'),
-  sumWeightedGradebookContributions: () => 0,
-}));
-
 jest.mock('@utils/translationService', () => ({
   GetTranslation: (key: string) => key,
   GetTranslationsReplaced: (key: string) => key,
@@ -203,10 +198,13 @@ describe('PrimeGradebook', () => {
         <PrimeGradebook
           training={makeTraining({
             hasOptionalLoResources: true,
-            loResourceCompletionCount: 0,
+            loResourceCompletionCount: 1,
           })}
           trainingInstance={instance}
-          loResources={[makeResource('r1', { mandatory: false })]}
+          loResources={[
+            makeResource('r1', { mandatory: false }),
+            makeResource('r2', { mandatory: false }),
+          ]}
         />
       );
       expect(getByTestId('mock-summary-banner').dataset.criteria).toBe(GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY);

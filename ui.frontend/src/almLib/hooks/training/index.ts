@@ -11,11 +11,6 @@ governing permissions and limitations under the License.
 */
 export { useCourseGradebook, type UseCourseGradebookParams } from './useCourseGradebook';
 export {
-  useTrainingCompletionStatusCard,
-  type TrainingCompletionStatusMetrics,
-  type UseTrainingCompletionStatusCardParams,
-} from './useTrainingCompletionStatusCard';
-export {
   usePrimeGradebookDerivedMetrics,
   type PrimeGradebookDerivedMetrics,
   type UsePrimeGradebookDerivedMetricsParams,

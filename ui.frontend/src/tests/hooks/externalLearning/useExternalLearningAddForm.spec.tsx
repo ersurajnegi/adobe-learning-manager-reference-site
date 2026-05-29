@@ -15,6 +15,7 @@ jest.mock('@utils/externalLearning', () => ({
 }));
 
 jest.mock('@common/APIService', () => ({
+  __esModule: true,
   default: {
     submitExternalLearning: jest.fn(),
   },

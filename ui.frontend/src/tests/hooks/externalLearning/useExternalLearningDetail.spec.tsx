@@ -22,14 +22,11 @@ jest.mock('@utils/global', () => ({
   })),
 }));
 
-jest.mock('@utils/restAdapter', () => ({
-  RestAdapter: {
-    get: jest.fn(),
+jest.mock('@common/APIService', () => ({
+  __esModule: true,
+  default: {
+    getUserById: jest.fn(),
   },
-}));
-
-jest.mock('@utils/jsonAPIAdapter', () => ({
-  JsonApiParse: jest.fn(),
 }));
 
 jest.mock('@utils/translationService', () => ({
@@ -41,15 +38,13 @@ import { useExternalLearningDetail } from '@hooks/externalLearning';
 import * as externalLearningUtils from '@utils/externalLearning';
 import * as globalUtils from '@utils/global';
 import * as translationService from '@utils/translationService';
-import { RestAdapter } from '@utils/restAdapter';
-import { JsonApiParse } from '@utils/jsonAPIAdapter';
+import APIServiceInstance from '@common/APIService';
 import { createRenderHook } from '../../util/renderHook';
 
 const mockFetchById = externalLearningUtils.fetchExternalLearningById as jest.MockedFunction<typeof externalLearningUtils.fetchExternalLearningById>;
 const mockFetchSettings = externalLearningUtils.fetchExternalLearningSettings as jest.MockedFunction<typeof externalLearningUtils.fetchExternalLearningSettings>;
 const mockGetALMConfig = globalUtils.getALMConfig as jest.MockedFunction<typeof globalUtils.getALMConfig>;
-const mockRestAdapterGet = RestAdapter.get as jest.MockedFunction<typeof RestAdapter.get>;
-const mockJsonApiParse = JsonApiParse as jest.MockedFunction<typeof JsonApiParse>;
+const mockGetUserById = APIServiceInstance.getUserById as jest.MockedFunction<typeof APIServiceInstance.getUserById>;
 const mockGetTranslation = translationService.GetTranslation as jest.MockedFunction<typeof translationService.GetTranslation>;
 
 function makeSettings(coreFieldOverrides: any[] = []): any {
@@ -139,7 +134,7 @@ describe('useExternalLearningDetail', () => {
       await act(async () => { hookResult = renderHook(); });
 
       expect(hookResult.result.current.reviewerName).toBe('');
-      expect(mockRestAdapterGet).not.toHaveBeenCalled();
+      expect(mockGetUserById).not.toHaveBeenCalled();
     });
 
     it('fetchSuccess_setsSettingsFromParsedResponse', async () => {
@@ -160,20 +155,17 @@ describe('useExternalLearningDetail', () => {
         reviewerUserId: { id: 'user:99' },
         status: 'APPROVED',
       });
-      const userRaw = '{"data": {"id": "user:99"}}';
+      // APIServiceInstance.getUserById is the JSON:API-parsed adapter method; the hook reads res.user.name directly.
       const userParsed = { user: { name: 'Jane Reviewer', id: 'user:99' } };
 
       mockFetchById.mockResolvedValue({ externalLearning: submission } as any);
       mockFetchSettings.mockResolvedValue(makeSettings() as any);
-      mockRestAdapterGet.mockResolvedValue(userRaw as any);
-      mockJsonApiParse.mockReturnValue(userParsed as any);
+      mockGetUserById.mockResolvedValue(userParsed as any);
 
       let hookResult: any;
       await act(async () => { hookResult = renderHook(); });
 
-      expect(mockRestAdapterGet).toHaveBeenCalledWith({
-        url: 'https://api.test.com/users/user:99',
-      });
+      expect(mockGetUserById).toHaveBeenCalledWith('user:99');
       expect(hookResult.result.current.reviewerName).toBe('Jane Reviewer');
     });
 
@@ -181,8 +173,7 @@ describe('useExternalLearningDetail', () => {
       const submission = makeSubmission({ reviewerUserId: { id: 'user:88' } });
       mockFetchById.mockResolvedValue({ externalLearning: submission } as any);
       mockFetchSettings.mockResolvedValue(makeSettings() as any);
-      mockRestAdapterGet.mockResolvedValue('{}' as any);
-      mockJsonApiParse.mockReturnValue({ user: {} } as any);
+      mockGetUserById.mockResolvedValue({ user: {} } as any);
 
       let hookResult: any;
       await act(async () => { hookResult = renderHook(); });

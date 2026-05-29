@@ -11,9 +11,16 @@ import {
 import { Button as AriaButton, DropZone, FileTrigger } from 'react-aria-components';
 import { FILE_UPLOAD_ICON } from '../../utils/inline_svg';
 import { GetTranslation } from '../../utils/translationService';
-import { ExternalLearningField, ExternalLearningSettings } from '../../hooks/externalLearning/useExternalLearningSettings';
+import {
+  ExternalLearningField,
+  ExternalLearningSettings,
+} from '../../hooks/externalLearning/useExternalLearningSettings';
 import { ExternalLearningFormState } from '../../hooks/externalLearning/useExternalLearningForm';
-import { ACCEPTED_FILE_TYPES, getLocalizedRecord, safeGetFileName } from './externalLearningConstants';
+import {
+  ACCEPTED_FILE_TYPES,
+  getLocalizedRecord,
+  safeGetFileName,
+} from './externalLearningConstants';
 import styles from './PrimeExternalLearningAddForm.module.css';
 
 const getLabel = (label: string | Record<string, string>): string => {
@@ -33,9 +40,18 @@ interface Props {
 
 const ExternalLearningFormFields = ({ form, state }: Props) => {
   const {
-    formValues, dateTypes, setDateTypes, fileNames, fileErrors,
-    scoreError, setScoreError, submissionUrl, isUploading, fieldErrors,
-    setFieldValue, handleFiles,
+    formValues,
+    dateTypes,
+    setDateTypes,
+    fileNames,
+    fileErrors,
+    scoreError,
+    setScoreError,
+    submissionUrl,
+    isUploading,
+    fieldErrors,
+    setFieldValue,
+    handleFiles,
   } = state;
 
   const renderField = (field: ExternalLearningField) => {
@@ -44,9 +60,10 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
     const labelClass = `${styles.fieldLabel}${field.mandatory ? ` ${styles.fieldLabelRequired}` : ''}`;
 
     if ((field.id === 'title' || field.id === 'description_notes') && field.type === 'TEXT') {
-      const descKey = field.id === 'title'
-        ? 'text.externallearning.title.desc'
-        : 'text.externallearning.description.notes.desc';
+      const descKey =
+        field.id === 'title'
+          ? 'text.externallearning.title.desc'
+          : 'text.externallearning.description.notes.desc';
       return (
         <div key={field.id} className={styles.fieldContainer}>
           <TextField
@@ -54,7 +71,7 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
             labelPosition="top"
             placeholder={GetTranslation(descKey)}
             value={formValues[field.id] || ''}
-            onChange={(val) => setFieldValue(field.id, val)}
+            onChange={val => setFieldValue(field.id, val)}
             maxLength={2048}
             width="100%"
             UNSAFE_className={styles.fieldInput}
@@ -80,7 +97,7 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
               aria-label={label}
               inputMode="numeric"
               value={formValues[field.id]?.achievedScore || ''}
-              onChange={(val) => {
+              onChange={val => {
                 if (val === '' || /^\d*$/.test(val)) {
                   const updated = { ...formValues[field.id], achievedScore: val };
                   setFieldValue(field.id, updated);
@@ -89,12 +106,14 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
               }}
               UNSAFE_className={styles.scoreInput}
             />
-            <span className={styles.scoreText}>{GetTranslation('text.externallearning.outOf')}</span>
+            <span className={styles.scoreText}>
+              {GetTranslation('text.externallearning.outOf')}
+            </span>
             <TextField
               aria-label={`${label} max`}
               inputMode="numeric"
               value={formValues[field.id]?.maxScore || ''}
-              onChange={(val) => {
+              onChange={val => {
                 if (val === '' || /^\d*$/.test(val)) {
                   const updated = { ...formValues[field.id], maxScore: val };
                   setFieldValue(field.id, updated);
@@ -103,11 +122,17 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
               }}
               UNSAFE_className={styles.scoreInput}
             />
-            <span className={styles.scoreText}>{GetTranslation('text.externallearning.marks')}</span>
+            <span className={styles.scoreText}>
+              {GetTranslation('text.externallearning.marks')}
+            </span>
           </div>
           {scoreError && <p className={styles.errorText}>{scoreError}</p>}
-          {!scoreError && fieldErrors[field.id] && <p className={styles.errorText}>{fieldErrors[field.id]}</p>}
-          <p className={styles.fieldDescription}>{GetTranslation('text.externallearning.score.desc')}</p>
+          {!scoreError && fieldErrors[field.id] && (
+            <p className={styles.errorText}>{fieldErrors[field.id]}</p>
+          )}
+          <p className={styles.fieldDescription}>
+            {GetTranslation('text.externallearning.score.desc')}
+          </p>
         </div>
       );
     }
@@ -119,7 +144,7 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
           <RadioGroup
             aria-label={label}
             value={dateType}
-            onChange={(val) => setDateTypes((prev) => ({ ...prev, [field.id]: val as any }))}
+            onChange={val => setDateTypes(prev => ({ ...prev, [field.id]: val as any }))}
           >
             <Radio value="startDate">{GetTranslation('text.externallearning.startDate')}</Radio>
             <Radio value="endDate">{GetTranslation('text.externallearning.endDate')}</Radio>
@@ -127,9 +152,15 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
           </RadioGroup>
           {(dateType === 'startDate' || dateType === 'endDate') && (
             <DatePicker
-              aria-label={dateType === 'startDate' ? GetTranslation('text.externallearning.startDate') : GetTranslation('text.externallearning.endDate')}
+              aria-label={
+                dateType === 'startDate'
+                  ? GetTranslation('text.externallearning.startDate')
+                  : GetTranslation('text.externallearning.endDate')
+              }
               value={formValues[field.id]?.[dateType] ?? null}
-              onChange={(val) => setFieldValue(field.id, { ...formValues[field.id], [dateType]: val })}
+              onChange={val =>
+                setFieldValue(field.id, { ...formValues[field.id], [dateType]: val })
+              }
               width="239px"
               marginStart="25px"
             />
@@ -138,13 +169,15 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
             <DateRangePicker
               aria-label="Date Range"
               value={formValues[field.id]?.range ?? null}
-              onChange={(val) => setFieldValue(field.id, { range: val })}
+              onChange={val => setFieldValue(field.id, { range: val })}
               width="239px"
               marginStart="25px"
             />
           )}
           {fieldErrors[field.id] && <p className={styles.errorText}>{fieldErrors[field.id]}</p>}
-          <p className={styles.dateFieldDescription}>{GetTranslation('text.externallearning.date.desc')}</p>
+          <p className={styles.dateFieldDescription}>
+            {GetTranslation('text.externallearning.date.desc')}
+          </p>
         </div>
       );
     }
@@ -158,7 +191,7 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
               aria-label={label}
               inputMode="numeric"
               value={formValues[field.id]?.value || ''}
-              onChange={(val) => {
+              onChange={val => {
                 if (val === '' || /^\d*$/.test(val))
                   setFieldValue(field.id, { ...formValues[field.id], value: val });
               }}
@@ -167,7 +200,9 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
             <Picker
               aria-label={GetTranslation('text.externallearning.duration')}
               selectedKey={formValues[field.id]?.unit || 'Years'}
-              onSelectionChange={(key) => setFieldValue(field.id, { ...formValues[field.id], unit: key })}
+              onSelectionChange={key =>
+                setFieldValue(field.id, { ...formValues[field.id], unit: key })
+              }
               UNSAFE_className={styles.durationPicker}
             >
               <Item key="Years">{GetTranslation('text.externallearning.years')}</Item>
@@ -176,7 +211,9 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
             </Picker>
           </div>
           {fieldErrors[field.id] && <p className={styles.errorText}>{fieldErrors[field.id]}</p>}
-          <p className={styles.fieldDescription}>{GetTranslation('text.externallearning.duration.desc')}</p>
+          <p className={styles.fieldDescription}>
+            {GetTranslation('text.externallearning.duration.desc')}
+          </p>
         </div>
       );
     }
@@ -189,21 +226,27 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
             className={({ isDropTarget }) =>
               `${styles.fileUploadZone}${isDropTarget ? ` ${styles.fileUploadDragOver}` : ''}`
             }
-            onDrop={async (e) => {
-              const items = e.items.filter((item) => item.kind === 'file');
+            onDrop={async e => {
+              const items = e.items.filter(item => item.kind === 'file');
               const files = await Promise.all(items.map((item: any) => item.getFile()));
               await handleFiles(field.id, files);
             }}
           >
             {FILE_UPLOAD_ICON()}
-            <p className={styles.fileUploadText}>{GetTranslation('text.externallearning.dragDropFile')}</p>
+            <p className={styles.fileUploadText}>
+              {GetTranslation('text.externallearning.dragDropFile')}
+            </p>
             <div className={styles.fileUploadTextBlock}>
-              <p className={styles.fileUploadOrText}>{GetTranslation('text.externallearning.orSelectFile')}</p>
-              <p className={styles.fileUploadFormats}>{GetTranslation('text.externallearning.supportedFormats')}</p>
+              <p className={styles.fileUploadOrText}>
+                {GetTranslation('text.externallearning.orSelectFile')}
+              </p>
+              <p className={styles.fileUploadFormats}>
+                {GetTranslation('text.externallearning.supportedFormats')}
+              </p>
             </div>
             <FileTrigger
               acceptedFileTypes={ACCEPTED_FILE_TYPES}
-              onSelect={async (fileList) => {
+              onSelect={async fileList => {
                 if (fileList) await handleFiles(field.id, Array.from(fileList));
               }}
             >
@@ -212,12 +255,16 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
               </AriaButton>
             </FileTrigger>
             {isUploading && (
-              <p className={styles.fileUploadingText}>{GetTranslation('text.externallearning.file.uploading')}</p>
+              <p className={styles.fileUploadingText}>
+                {GetTranslation('text.externallearning.file.uploading')}
+              </p>
             )}
             {!isUploading && fileNames[field.id]?.length > 0 && (
               <ul className={styles.fileList}>
-                {fileNames[field.id].map((name) => (
-                  <li key={name} className={styles.fileName}>{name}</li>
+                {fileNames[field.id].map(name => (
+                  <li key={name} className={styles.fileName}>
+                    {name}
+                  </li>
                 ))}
               </ul>
             )}
@@ -248,7 +295,7 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
             labelPosition="top"
             placeholder={description || undefined}
             value={formValues[field.id] || ''}
-            onChange={(val) => setFieldValue(field.id, val)}
+            onChange={val => setFieldValue(field.id, val)}
             width="100%"
             UNSAFE_className={styles.fieldInput}
           />
@@ -266,7 +313,7 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
             inputMode="numeric"
             placeholder={description || undefined}
             value={formValues[field.id] || ''}
-            onChange={(val) => {
+            onChange={val => {
               if (val === '' || /^\d*$/.test(val)) setFieldValue(field.id, val);
             }}
             width="100%"
@@ -283,7 +330,7 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
           <span className={labelClass}>{label}</span>
           <Checkbox
             isSelected={formValues[field.id] || false}
-            onChange={(val) => setFieldValue(field.id, val)}
+            onChange={val => setFieldValue(field.id, val)}
           >
             {description}
           </Checkbox>
@@ -299,11 +346,11 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
           <Picker
             aria-label={label}
             selectedKey={formValues[field.id] ?? null}
-            onSelectionChange={(key) => setFieldValue(field.id, key)}
+            onSelectionChange={key => setFieldValue(field.id, key)}
             width="100%"
             UNSAFE_className={styles.fieldInput}
           >
-            {field.options.map((opt) => (
+            {field.options.map(opt => (
               <Item key={opt.option_id}>{getLocalizedRecord(opt.label)}</Item>
             ))}
           </Picker>
@@ -319,17 +366,11 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
   return (
     <div className={styles.formSection}>
       <div className={styles.fieldsColumn}>
-        {form.coreFields
-          .filter((f) => f.enabled && f.id !== 'attachments')
-          .map(renderField)}
-        {form.customFields
-          ?.filter((f) => f.enabled)
-          .map(renderCustomField)}
+        {form.coreFields.filter(f => f.enabled && f.id !== 'attachments').map(renderField)}
+        {form.customFields?.filter(f => f.enabled).map(renderCustomField)}
       </div>
       <div className={styles.attachmentsColumn}>
-        {form.coreFields
-          .filter((f) => f.enabled && f.id === 'attachments')
-          .map(renderField)}
+        {form.coreFields.filter(f => f.enabled && f.id === 'attachments').map(renderField)}
       </div>
     </div>
   );

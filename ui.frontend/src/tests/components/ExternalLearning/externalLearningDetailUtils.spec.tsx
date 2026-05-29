@@ -26,6 +26,8 @@ jest.mock('@react-spectrum/toast', () => ({
 }));
 
 import { ToastQueue } from '@react-spectrum/toast';
+import * as translationService from '@utils/translationService';
+import * as dateTime from '@utils/dateTime';
 import {
   isNullish,
   isSafeUrl,
@@ -37,7 +39,24 @@ import {
 } from '@components/ExternalLearning/externalLearningDetailUtils';
 import { EnrichedField } from '@hooks/externalLearning';
 
+const mockGetTranslation = translationService.GetTranslation as jest.MockedFunction<
+  typeof translationService.GetTranslation
+>;
+const mockModifyTimeDDMMYY = dateTime.modifyTimeDDMMYY as jest.MockedFunction<
+  typeof dateTime.modifyTimeDDMMYY
+>;
+
 describe('externalLearningDetailUtils', () => {
+  // ALM Jest is configured with resetMocks: true, which wipes mock implementations between
+  // tests. These helpers depend on GetTranslation and modifyTimeDDMMYY returning sensible
+  // values, so we re-establish their pass-through impls before each test.
+  beforeEach(() => {
+    mockGetTranslation.mockImplementation((key: string) => key);
+    mockModifyTimeDDMMYY.mockImplementation((d: string) => d || '');
+    (ToastQueue.negative as jest.MockedFunction<typeof ToastQueue.negative>).mockImplementation(
+      () => () => {}
+    );
+  });
   describe('isNullish', () => {
     it.each([
       [null, true],

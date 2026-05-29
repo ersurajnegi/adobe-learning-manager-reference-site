@@ -7,7 +7,11 @@ interface Props {
   currentLabel?: string;
 }
 
-const ExternalLearningBreadcrumb = ({ onMyLearningClick, onExternalLearningClick, currentLabel }: Props) => (
+const ExternalLearningBreadcrumb = ({
+  onMyLearningClick,
+  onExternalLearningClick,
+  currentLabel,
+}: Props) => (
   <nav className={styles.breadcrumb} aria-label="breadcrumb">
     <button className={styles.breadcrumbLink} onClick={onMyLearningClick}>
       {GetTranslation('alm.text.myLearning', true)}

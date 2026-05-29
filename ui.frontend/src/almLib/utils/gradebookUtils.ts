@@ -51,7 +51,10 @@ export function getGradebookPassingCriteriaText(
     );
   }
 
-  if (options.loResourceCompletionCount > 0 && options.loResourceCompletionCount < options.totalModulesCount) {
+  if (
+    options.loResourceCompletionCount > 0 &&
+    options.loResourceCompletionCount < options.totalModulesCount
+  ) {
     return GetTranslationsReplaced(
       GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY,
       { count: options.loResourceCompletionCount },
@@ -222,8 +225,8 @@ export function getGradeFormLoResource(
   if (!grades) {
     return undefined;
   }
-  return grades.find(
-    (resourceGrade: PrimeLearningObjectResourceGrade) => resourceGrade.id.includes(loResourceId)
+  return grades.find((resourceGrade: PrimeLearningObjectResourceGrade) =>
+    resourceGrade.id.includes(loResourceId)
   );
 }
 
@@ -233,7 +236,7 @@ export function getModuleScorePercent(grade?: PrimeLearningObjectResourceGrade):
     return null;
   }
   const { score, maxScore } = grade;
- 
+
   if (score == null || maxScore == null || maxScore === 0) {
     return null;
   }

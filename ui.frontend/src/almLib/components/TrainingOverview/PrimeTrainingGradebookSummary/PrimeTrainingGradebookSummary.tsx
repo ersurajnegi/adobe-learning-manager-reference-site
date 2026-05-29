@@ -128,7 +128,7 @@ const GradebookAggregateTooltip: React.FC = () => {
   return (
     <span
       className={styles.aggregateTooltipWrap}
-      onBlur={(e) => {
+      onBlur={e => {
         // Hide when focus leaves the entire component (button + popover).
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
           cancelClose();

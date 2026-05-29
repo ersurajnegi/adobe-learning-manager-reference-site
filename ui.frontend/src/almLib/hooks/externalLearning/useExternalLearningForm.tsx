@@ -166,7 +166,7 @@ export const useExternalLearningForm = (
       fields.push({
         id: field.id,
         type: field.type,
-        value: field.type === 'CHECKBOX' ? rawValue ?? false : rawValue || null,
+        value: field.type === 'CHECKBOX' ? (rawValue ?? false) : rawValue || null,
       });
     });
 

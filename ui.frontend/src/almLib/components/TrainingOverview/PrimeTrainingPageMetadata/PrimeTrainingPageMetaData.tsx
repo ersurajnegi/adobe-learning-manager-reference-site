@@ -767,7 +767,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     let type;
     if (isCertification) {
       type = 'cert';
-    } else if (isLP) {
+    } else if (isLP || isPersonalizedPath) {
       type = 'lp';
     } else if (hasMultipleInstances && isMultiEnrollmentEnabled && enrolledInstancesCount > 1) {
       type = 'instance';
@@ -1714,7 +1714,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const supplementaryLOs = training.supplementaryLOs;
   const jobAidsForCourse = isCourse && supplementaryLOs?.length;
   const jobAidsForLp =
-    isLP &&
+    (isLP || isPersonalizedPath) &&
     (supplementaryLOs?.length ||
       training.subLOs?.some(item => item.supplementaryLOs !== undefined));
   const showJobAids = (jobAidsForCourse || jobAidsForLp) && isPrimeUserLoggedIn;
@@ -1896,7 +1896,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           completionCount += 1;
         }
       });
-    } else if (isLP) {
+    } else if (isLP || isPersonalizedPath) {
       training.subLOs.forEach(subLO => {
         if (subLO.enrollment?.state === COMPLETED || subLO.enrollment?.progressPercent === 100) {
           completionCount += 1;
@@ -1907,8 +1907,8 @@ const PrimeTrainingPageMetaData: React.FC<{
   }, [coreContentModules?.length, isEnrolled, enrollment?.loResourceGrades, loType]);
 
   const alternateCompletedCount = useMemo(() => {
-    // show completed via alternate status only for LP and if enabled at account level
-    if (!isEnrolled || !isLP || !isAccAltCompletionEnabled(user?.account)) {
+    // show completed via alternate status for LP-like trainings when enabled at account level
+    if (!isEnrolled || !(isLP || isPersonalizedPath) || !isAccAltCompletionEnabled(user?.account)) {
       return 0;
     }
     return (
@@ -1916,7 +1916,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         subLO => subLO.isAlternateComplete && subLO.enrollment?.state !== COMPLETED
       ).length || 0
     );
-  }, [isEnrolled, isLP, training.subLOs]);
+  }, [isEnrolled, isLP, isPersonalizedPath, training.subLOs]);
 
   function parseURLForHTTP(url: string) {
     const pattern = /^(ftp|http|https):\/\//;
@@ -2258,7 +2258,8 @@ const PrimeTrainingPageMetaData: React.FC<{
             'This feature is currently not available on teams app, please login to ALM to access this feature.',
         })
       : '';
-  const showCoreContent = isEnrolled && (isCourse ? coreContentModules : isLP);
+  const showCoreContent =
+    isEnrolled && (isCourse ? coreContentModules : isLP || isPersonalizedPath);
   const getTranslatedStringsForCompletionCriteria = (
     text: string,
     minimiumCount: number,
@@ -2316,11 +2317,19 @@ const PrimeTrainingPageMetaData: React.FC<{
     );
   };
   const isCompletionStatusAvailable = useCallback(() => {
-    //Adding true/false because it was rendering the number on UI
-    return showMandatoryModulesCount || showCoreContent || (isLP && alternateCompletedCount > 0)
+    // Adding true/false because it was rendering the number on UI
+    return showMandatoryModulesCount ||
+      showCoreContent ||
+      ((isLP || isPersonalizedPath) && alternateCompletedCount > 0)
       ? true
       : false;
-  }, [mandatoryModulesCount, coreContentCompleted, isLP, alternateCompletedCount]);
+  }, [
+    mandatoryModulesCount,
+    coreContentCompleted,
+    isLP,
+    isPersonalizedPath,
+    alternateCompletedCount,
+  ]);
   const showMetaDataContainer = isCompletionStatusAvailable() || doLoSkillsExist || isCertification;
   const showCompletionStatus = () => {
     const totalCount = !isCourse ? training?.subLOs.length : coreContentModules?.length;
@@ -2342,7 +2351,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         )}
       </div>
     );
-    const alternateCompleted = isLP && alternateCompletedCount > 0 && (
+    const alternateCompleted = (isLP || isPersonalizedPath) && alternateCompletedCount > 0 && (
       <div>
         {getCompletionStatus(
           alternateCompletedCount,
@@ -3451,7 +3460,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       {/* Show leaderboard stats*/}
       {showLeaderBoard()}
       {/* Rating Container*/}
-      {useCanShowRating(training) && isEnrolled && displayratingDialog}
+      {!isPersonalizedPath && useCanShowRating(training) && isEnrolled && displayratingDialog}
 
       <section className={` ${styles.borderContainer} ${styles.container} ${styles.emptySection}`}>
         {/* purchase details for LO container*/}

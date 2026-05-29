@@ -643,6 +643,8 @@ const PrimeTrainingPage = (props: any) => {
   const isFlexible = trainingInstance.isFlexible;
   const isRootLoCompleted = enrollment?.progressPercent === 100 || enrollment?.state === COMPLETED; //For ongoing session, once you complete the training, enrollment state takes around 10 mins to update to COMPLETED. For that case, we will be checking progress percent.
   const hasPreview = training.hasPreview;
+  const isPartOfLP = loType === LEARNING_PROGRAM;
+  const isPartOfPersonalizedPath = loType === PERSONALIZED_PATH;
 
   const isFlexLPOrContainsFlexLP = isFlexible || hasFlexibleChildLP(training);
 
@@ -1252,7 +1254,7 @@ const PrimeTrainingPage = (props: any) => {
                       overview={overview}
                       richTextOverview={richTextOverview}
                       launchPlayerHandler={launchPlayerHandler}
-                      isPartOfLP={loType === LEARNING_PROGRAM}
+                      isPartOfLP={isPartOfLP || isPartOfPersonalizedPath}
                       showMandatoryLabel={showMandatoryLabel}
                       isprerequisiteLO={true}
                       isPreviewEnabled={isPreviewEnabled}
@@ -1338,7 +1340,7 @@ const PrimeTrainingPage = (props: any) => {
                   courseInstanceMap={courseInstanceMap}
                 />
               )}
-              {(loType === LEARNING_PROGRAM || loType === PERSONALIZED_PATH) && (
+              {(isPartOfLP || isPartOfPersonalizedPath) && (
                 <>
                   {/* Adding header to separate subLOs and prerequisites inside LP */}
                   {prerequisiteLOs && (
@@ -1371,7 +1373,7 @@ const PrimeTrainingPage = (props: any) => {
                         <PrimeTrainingOverview
                           trainings={subLOs}
                           launchPlayerHandler={launchPlayerHandler}
-                          isPartOfLP={loType === LEARNING_PROGRAM}
+                          isPartOfLP={isPartOfLP || isPartOfPersonalizedPath}
                           showMandatoryLabel={
                             section.mandatory && section.mandatoryLOCount === section.loIds?.length
                           }

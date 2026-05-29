@@ -92,6 +92,7 @@ jest.mock('@utils/catalog', () => ({
   getInitialView: jest.fn(),
   splitStringIntoArray: jest.fn(),
   debounce: (fn: Function) => fn,
+  isMyLearningPage: jest.fn(() => false),
 }));
 
 jest.mock('@utils/filters', () => ({

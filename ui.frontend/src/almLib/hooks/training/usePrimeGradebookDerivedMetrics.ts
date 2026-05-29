@@ -99,11 +99,7 @@ export const usePrimeGradebookDerivedMetrics = (
       mandatoryCount,
       totalModulesCount: metricsModules.length,
     });
-  }, [
-    metricsModules,
-    contentLocale,
-    training.loResourceCompletionCount,
-  ]);
+  }, [metricsModules, contentLocale, training.loResourceCompletionCount]);
 
   const aggregateFormatted = useMemo(
     () =>

@@ -121,7 +121,6 @@ export function useRecordingComments(
     commentText,
     setCommentText,
     submitComment,
-    fetchComments,
     isPosting,
   };
 }

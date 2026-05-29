@@ -22,7 +22,7 @@ import { EVCChannel, EVCRecording } from '@models/ChannelModels';
 
 // ── Constants ────────────────────────────────────────────────────────────────
 
-export const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
+const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
 // ── Channel palette ──────────────────────────────────────────────────────────
 
@@ -165,7 +165,7 @@ export function computeSpeakerInitials(speaker: string): string {
  * Uses original publish date; falls back to channel-add date so that
  * within-channel ordering matches authoring order, not indexing order.
  */
-export function effectiveDateMs(r: EVCRecording): number {
+function effectiveDateMs(r: EVCRecording): number {
   return r.publishedDateMs || r.createdDateMs || 0;
 }
 
@@ -178,7 +178,7 @@ export function sortByDateDesc(recs: EVCRecording[]): EVCRecording[] {
  * Marks recordings published or added within the last 7 days as `isNew`,
  * then sorts newest-first.
  */
-export function applyNewnessAndSort(recs: EVCRecording[]): EVCRecording[] {
+function applyNewnessAndSort(recs: EVCRecording[]): EVCRecording[] {
   const now = Date.now();
   const sorted = sortByDateDesc(recs);
   return sorted.map(r => {

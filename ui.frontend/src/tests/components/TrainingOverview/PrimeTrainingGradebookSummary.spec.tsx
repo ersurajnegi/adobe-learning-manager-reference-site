@@ -11,7 +11,7 @@ governing permissions and limitations under the License.
 */
 
 import React from 'react';
-import { render } from '@testing-library/react';
+import { act, render, fireEvent } from '@testing-library/react';
 import PrimeTrainingGradebookSummary from '@components/TrainingOverview/PrimeTrainingGradebookSummary/PrimeTrainingGradebookSummary';
 import { GradebookSummaryState } from '@utils/gradebookUtils';
 
@@ -27,11 +27,6 @@ jest.mock('@utils/translationService', () => ({
 }));
 
 jest.mock('@adobe/react-spectrum', () => ({
-  ContextualHelp: ({ children, 'aria-label': ariaLabel }: any) => (
-    <div data-testid="contextual-help" aria-label={ariaLabel}>
-      {children}
-    </div>
-  ),
   Link: ({ children, href }: any) => <a href={href}>{children}</a>,
 }));
 
@@ -43,6 +38,9 @@ jest.mock('@spectrum-icons/workflow/CheckmarkCircle', () => () => (
 ));
 jest.mock('@spectrum-icons/workflow/CloseCircle', () => () => (
   <span data-testid="icon-close" />
+));
+jest.mock('@spectrum-icons/workflow/HelpOutline', () => () => (
+  <span data-testid="icon-help" />
 ));
 
 const defaultProgress = { completed: 0, total: 0 };
@@ -180,19 +178,106 @@ describe('PrimeTrainingGradebookSummary', () => {
     });
   });
 
-  describe('aggregate score tooltip', () => {
-    it('renders the aggregate info tooltip with the correct aria-label', () => {
-      const { getByTestId } = renderSummary('NOT_STARTED');
-      expect(getByTestId('contextual-help').getAttribute('aria-label')).toBe(
-        'alm.overview.gradebook.aggregateScore.infoAria'
-      );
+  describe('aggregate score tooltip (GradebookAggregateTooltip)', () => {
+    beforeEach(() => {
+      jest.useFakeTimers();
     });
 
-    it('renders two tooltip paragraphs inside the contextual help', () => {
-      const { getByTestId } = renderSummary('NOT_STARTED');
-      const tooltip = getByTestId('contextual-help');
-      expect(tooltip.textContent).toContain('alm.overview.gradebook.aggregateScore.tooltipPara1');
-      expect(tooltip.textContent).toContain('alm.overview.gradebook.aggregateScore.tooltipPara2');
+    afterEach(() => {
+      jest.runOnlyPendingTimers();
+      jest.useRealTimers();
+    });
+
+    it('renders the info button with the correct aria attributes', () => {
+      const { container } = renderSummary('NOT_STARTED');
+      const btn = container.querySelector('[data-automationid="gradebook-aggregate-info-btn"]');
+      expect(btn).not.toBeNull();
+      expect(btn?.getAttribute('aria-label')).toBe(
+        'alm.overview.gradebook.aggregateScore.infoAria'
+      );
+      expect(btn?.getAttribute('aria-haspopup')).toBe('dialog');
+      expect(btn?.getAttribute('aria-expanded')).toBe('false');
+      expect(btn?.getAttribute('aria-controls')).toBe('gradebook-aggregate-popover');
+    });
+
+    it('opens the popover on mouseEnter and sets aria-expanded to true', () => {
+      const { container } = renderSummary('NOT_STARTED');
+      const btn = container.querySelector('[data-automationid="gradebook-aggregate-info-btn"]')!;
+      fireEvent.mouseEnter(btn);
+      expect(btn.getAttribute('aria-expanded')).toBe('true');
+      const popover = document.getElementById('gradebook-aggregate-popover');
+      expect(popover).not.toBeNull();
+      expect(popover?.textContent).toContain('alm.overview.gradebook.aggregateScore.tooltipPara1');
+      expect(popover?.textContent).toContain('alm.overview.gradebook.aggregateScore.tooltipPara2');
+    });
+
+    it('hides the popover after grace delay on mouseLeave', () => {
+      const { container } = renderSummary('NOT_STARTED');
+      const btn = container.querySelector('[data-automationid="gradebook-aggregate-info-btn"]')!;
+      fireEvent.mouseEnter(btn);
+      expect(document.getElementById('gradebook-aggregate-popover')).not.toBeNull();
+
+      fireEvent.mouseLeave(btn);
+      // Still visible during grace period.
+      expect(document.getElementById('gradebook-aggregate-popover')).not.toBeNull();
+
+      act(() => { jest.runAllTimers(); });
+      expect(document.getElementById('gradebook-aggregate-popover')).toBeNull();
+    });
+
+    it('keeps the popover open when the pointer moves from trigger to popover', () => {
+      const { container } = renderSummary('NOT_STARTED');
+      const btn = container.querySelector('[data-automationid="gradebook-aggregate-info-btn"]')!;
+      fireEvent.mouseEnter(btn);
+      fireEvent.mouseLeave(btn);
+
+      const popover = document.getElementById('gradebook-aggregate-popover')!;
+      // Entering the popover cancels the close timer.
+      fireEvent.mouseEnter(popover);
+      act(() => { jest.runAllTimers(); });
+      expect(document.getElementById('gradebook-aggregate-popover')).not.toBeNull();
+    });
+
+    it('closes the popover immediately on Escape', () => {
+      const { container } = renderSummary('NOT_STARTED');
+      const btn = container.querySelector('[data-automationid="gradebook-aggregate-info-btn"]')!;
+      fireEvent.mouseEnter(btn);
+      expect(document.getElementById('gradebook-aggregate-popover')).not.toBeNull();
+
+      fireEvent.keyDown(btn, { key: 'Escape' });
+      expect(document.getElementById('gradebook-aggregate-popover')).toBeNull();
+    });
+
+    it('does not close on Escape when the popover is already closed', () => {
+      const { container } = renderSummary('NOT_STARTED');
+      const btn = container.querySelector('[data-automationid="gradebook-aggregate-info-btn"]')!;
+      expect(document.getElementById('gradebook-aggregate-popover')).toBeNull();
+      fireEvent.keyDown(btn, { key: 'Escape' });
+      expect(document.getElementById('gradebook-aggregate-popover')).toBeNull();
+    });
+
+    it('sets aria-describedby on the button when the popover is open, clears it when closed', () => {
+      const { container } = renderSummary('NOT_STARTED');
+      const btn = container.querySelector('[data-automationid="gradebook-aggregate-info-btn"]')!;
+      expect(btn.getAttribute('aria-describedby')).toBeNull();
+      fireEvent.mouseEnter(btn);
+      expect(btn.getAttribute('aria-describedby')).toBe('gradebook-aggregate-popover');
+      fireEvent.mouseLeave(btn);
+      jest.runAllTimers();
+      expect(btn.getAttribute('aria-describedby')).toBeNull();
+    });
+
+    it('hides the popover when focus leaves the component entirely', () => {
+      const { container } = renderSummary('NOT_STARTED');
+      const btn = container.querySelector('[data-automationid="gradebook-aggregate-info-btn"]')!;
+      // Open via hover (reliable cross-environment mechanism).
+      fireEvent.mouseEnter(btn);
+      expect(document.getElementById('gradebook-aggregate-popover')).not.toBeNull();
+
+      // React's onBlur on a container delegates to focusout (which bubbles).
+      // Fire focusOut on the button with relatedTarget outside the component.
+      fireEvent.focusOut(btn, { relatedTarget: document.body });
+      expect(document.getElementById('gradebook-aggregate-popover')).toBeNull();
     });
   });
 });

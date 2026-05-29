@@ -52,46 +52,113 @@ const getText = (variant: GradebookSummaryState) => {
   return key ? GetTranslation(key, true) : null;
 };
 
+// Vertical gap (px) between the trigger button bottom edge and the popover top.
+const POPOVER_OFFSET_PX = 6;
+// Grace period (ms) before the popover hides after the pointer leaves, so the
+// user can move from the trigger to the popover without it disappearing.
+const CLOSE_DELAY_MS = 150;
+const POPOVER_ID = 'gradebook-aggregate-popover';
+// Must match max-width in .aggregatePopoverSurface. Used to clamp left so the
+// popover doesn't overflow the right edge of the viewport.
+const POPOVER_MAX_WIDTH_PX = 300;
+const POPOVER_VIEWPORT_MARGIN_PX = 8;
+
+/*
+ * ContextualHelp renders a Spectrum Dialog in a portal; theme CSS is sometimes incomplete
+ * in embedded shells (e.g. AEM), leaving a transparent panel. This hand-rolled popover
+ * always renders with an explicit opaque background and stays within the iframe stacking
+ * context, avoiding the transparency issue.
+ */
 const GradebookAggregateTooltip: React.FC = () => {
   const [open, setOpen] = React.useState(false);
   const [popoverStyle, setPopoverStyle] = React.useState<React.CSSProperties>({});
   const triggerRef = React.useRef<HTMLButtonElement>(null);
   const closeTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const show = () => {
+  const cancelClose = () => {
     if (closeTimer.current) clearTimeout(closeTimer.current);
-    if (triggerRef.current) {
-      const rect = triggerRef.current.getBoundingClientRect();
-      setPopoverStyle({ position: 'fixed', top: rect.bottom + 6, left: rect.left, zIndex: 9999 });
-    }
+  };
+
+  const computePosition = () => {
+    if (!triggerRef.current) return;
+    const rect = triggerRef.current.getBoundingClientRect();
+    const left = Math.max(
+      POPOVER_VIEWPORT_MARGIN_PX,
+      Math.min(rect.left, window.innerWidth - POPOVER_MAX_WIDTH_PX - POPOVER_VIEWPORT_MARGIN_PX)
+    );
+    setPopoverStyle({ top: rect.bottom + POPOVER_OFFSET_PX, left });
+  };
+
+  const show = () => {
+    cancelClose();
+    computePosition();
     setOpen(true);
   };
 
   const hide = () => {
-    closeTimer.current = setTimeout(() => setOpen(false), 150);
+    closeTimer.current = setTimeout(() => setOpen(false), CLOSE_DELAY_MS);
   };
 
-  React.useEffect(() => () => { if (closeTimer.current) clearTimeout(closeTimer.current); }, []);
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Escape' && open) {
+      cancelClose();
+      setOpen(false);
+    }
+  };
+
+  // Re-position on scroll or resize so the popover tracks the trigger button.
+  React.useEffect(() => {
+    if (!open) return;
+    const update = () => computePosition();
+    window.addEventListener('scroll', update, true);
+    window.addEventListener('resize', update);
+    return () => {
+      window.removeEventListener('scroll', update, true);
+      window.removeEventListener('resize', update);
+    };
+  }, [open]);
+
+  // Clear any pending close timer on unmount.
+  React.useEffect(() => {
+    return () => {
+      if (closeTimer.current) clearTimeout(closeTimer.current);
+    };
+  }, []);
 
   return (
-    <span className={styles.aggregateTooltipWrap}>
+    <span
+      className={styles.aggregateTooltipWrap}
+      onBlur={(e) => {
+        // Hide when focus leaves the entire component (button + popover).
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+          cancelClose();
+          setOpen(false);
+        }
+      }}
+    >
       <button
         ref={triggerRef}
         type="button"
         onMouseEnter={show}
         onMouseLeave={hide}
+        onFocus={show}
+        onKeyDown={handleKeyDown}
         aria-label={GetTranslation('alm.overview.gradebook.aggregateScore.infoAria', true)}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-controls={POPOVER_ID}
+        aria-describedby={open ? POPOVER_ID : undefined}
         data-automationid="gradebook-aggregate-info-btn"
         className={styles.aggregateInfoBtn}
-        aria-expanded={open}
       >
         <HelpOutline />
       </button>
       {open && (
         <div
+          id={POPOVER_ID}
           className={styles.aggregatePopoverSurface}
           style={popoverStyle}
-          onMouseEnter={() => { if (closeTimer.current) clearTimeout(closeTimer.current); }}
+          onMouseEnter={cancelClose}
           onMouseLeave={hide}
         >
           <p className={styles.aggregateTooltipPara}>

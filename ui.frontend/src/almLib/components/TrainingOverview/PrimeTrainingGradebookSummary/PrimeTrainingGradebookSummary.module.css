@@ -168,6 +168,12 @@ governing permissions and limitations under the License.
   align-items: center;
   color: var(--prime-color-neutral-1);
   line-height: 0;
+
+  &:focus-visible {
+    outline: 2px solid var(--prime-color-primary, #4283d0);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
 }
 
 .aggregateInfoBtn svg {
@@ -176,6 +182,8 @@ governing permissions and limitations under the License.
 }
 
 .aggregatePopoverSurface {
+  position: fixed;
+  z-index: 9999;
   box-sizing: border-box;
   width: max-content;
   max-width: min(300px, 92vw);

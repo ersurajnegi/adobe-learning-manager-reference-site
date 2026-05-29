@@ -93,7 +93,7 @@ export const usePrimeGradebookDerivedMetrics = (
   );
 
   const passingCriteriaText = useMemo(() => {
-    const mandatoryCount = metricsModules.filter(m => m.mandatory !== false).length;
+    const mandatoryCount = metricsModules.filter(module => module.mandatory).length;
     return getGradebookPassingCriteriaText(contentLocale, {
       loResourceCompletionCount: training.loResourceCompletionCount,
       mandatoryCount,

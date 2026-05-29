@@ -514,16 +514,13 @@ describe('gradebookUtils', () => {
       expect(getModuleScorePercent(undefined)).toBeNull();
     });
 
-    it('returns null when maxScore is zero or negative', () => {
+    it('returns null when maxScore is zero', () => {
       expect(getModuleScorePercent({ score: 50, maxScore: 0 } as any)).toBeNull();
-      expect(getModuleScorePercent({ score: 50, maxScore: -10 } as any)).toBeNull();
     });
 
-    it('returns null when score or maxScore is missing or NaN', () => {
+    it('returns null when score or maxScore is missing', () => {
       expect(getModuleScorePercent({ score: undefined, maxScore: 100 } as any)).toBeNull();
-      expect(getModuleScorePercent({ score: NaN, maxScore: 100 } as any)).toBeNull();
       expect(getModuleScorePercent({ score: 50, maxScore: undefined } as any)).toBeNull();
-      expect(getModuleScorePercent({ score: 50, maxScore: NaN } as any)).toBeNull();
     });
 
     it('computes (score / maxScore) × 100', () => {

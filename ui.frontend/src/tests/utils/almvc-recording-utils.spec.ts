@@ -1,9 +1,8 @@
 import {
-  isALMVC,
-  getVcProviderFromLocation,
-  resolveVcConnectorId,
   buildRecordingLaunchUrl,
-  normalizeRecordingUrl,
+  getVcProviderFromLocation,
+  isALMVC,
+  resolveVcConnectorId,
 } from '@almLib/utils/almvc-recording-utils';
 
 describe('almvc-recording-utils', () => {
@@ -87,6 +86,17 @@ describe('almvc-recording-utils', () => {
       );
     });
 
+    it('strips a trailing slash from serverApiEndpoint', () => {
+      const result = buildRecordingLaunchUrl(
+        'https://recording.example.com/rec123',
+        '20025',
+        'https://alm.example.com/'
+      );
+      expect(result).toBe(
+        'https://alm.example.com/ctr/app/launchrecording?recordingUrl=https%3A%2F%2Frecording.example.com%2Frec123&vcProvider=20025'
+      );
+    });
+
     it('percent-encodes special characters in the recording URL', () => {
       const result = buildRecordingLaunchUrl(
         'https://example.com/rec?foo=bar&baz=qux',
@@ -95,25 +105,13 @@ describe('almvc-recording-utils', () => {
       );
       expect(result).toContain(encodeURIComponent('https://example.com/rec?foo=bar&baz=qux'));
     });
-  });
 
-  describe('normalizeRecordingUrl', () => {
-    it('builds and returns the launch URL for a valid recording URL', () => {
-      const result = normalizeRecordingUrl(
-        'https://recording.example.com/rec123',
-        '20025',
-        'https://alm.example.com'
-      );
-      expect(result).toContain('/ctr/app/launchrecording');
-      expect(result).toContain('vcProvider=20025');
+    it('returns empty string as-is when recordingUrl is empty', () => {
+      expect(buildRecordingLaunchUrl('', '20025', 'https://alm.example.com')).toBe('');
     });
 
-    it('returns the falsy value as-is when url is empty', () => {
-      expect(normalizeRecordingUrl('', '20025', 'https://alm.example.com')).toBe('');
-    });
-
-    it('returns null as-is when url is null', () => {
-      expect(normalizeRecordingUrl(null as any, '20025', 'https://alm.example.com')).toBeNull();
+    it('returns null as-is when recordingUrl is null', () => {
+      expect(buildRecordingLaunchUrl(null as any, '20025', 'https://alm.example.com')).toBeNull();
     });
   });
 });

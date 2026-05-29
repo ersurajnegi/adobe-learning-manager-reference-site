@@ -55,8 +55,8 @@ import {
 } from '../../../utils/constants';
 import { convertSecondsToHourAndMinsText, GetFormattedDate } from '../../../utils/dateTime';
 import {
+  buildRecordingLaunchUrl,
   isALMVC,
-  normalizeRecordingUrl,
   resolveVcConnectorId,
 } from '../../../utils/almvc-recording-utils';
 import { getALMObject, navigateToLoggedInLO } from '../../../utils/global';
@@ -393,7 +393,7 @@ const PrimeModuleItem: React.FC<{
       return recordings;
     }
     // Honor isHidden — hidden recordings should not surface to learners
-    return recordings.filter(rec => !(rec as any).isHidden);
+    return recordings.filter(rec => !rec.isHidden);
   }, [loResource.sessionRecordingInfo]);
 
   const showSessionTranscript = (): boolean => {
@@ -1590,17 +1590,8 @@ const getSessionsTemplate = (
     window.open(resource.location, '_blank', 'noreferrer');
   };
 
-  const handleRecordingUrlClick = (recordingUrl: string | undefined | null) => {
-    if (!recordingUrl) {
-      return;
-    }
-    const vcConnectorId = resolveVcConnectorId(loResource.vcConnectorId, resource.location);
-    const launchUrl =
-      vcConnectorId && isALMVC(vcConnectorId)
-        ? (normalizeRecordingUrl(recordingUrl, vcConnectorId, getALMConfig().almBaseURL) as string)
-        : recordingUrl;
-    window.open(launchUrl, '_blank', 'noreferrer');
-  };
+  const vcConnectorId = resolveVcConnectorId(loResource.vcConnectorId, resource.location);
+  const isAlmVc = !!(vcConnectorId && isALMVC(vcConnectorId));
 
   const metadataClass = `${styles.metadata} ${styles.metadataLineSeparator}`;
 
@@ -1695,17 +1686,26 @@ const getSessionsTemplate = (
                     {GetTranslation('alm.overview.vc.sessionRecordingInfo')}
                   </span>
                   {sessionRecordingInfo.map(sessionRecordingInfo => {
+                    const resolvedUrl =
+                      isAlmVc && sessionRecordingInfo.url
+                        ? buildRecordingLaunchUrl(
+                            sessionRecordingInfo.url,
+                            vcConnectorId!,
+                            getALMConfig().almBaseURL
+                          )
+                        : sessionRecordingInfo.url;
                     return (
                       <React.Fragment key={sessionRecordingInfo.name}>
                         <span>
-                          <button
-                            type="button"
-                            className={`${styles.vcUrlButton} ${styles.link}`}
-                            onClick={() => handleRecordingUrlClick(sessionRecordingInfo.url)}
+                          <a
+                            className={styles.link}
+                            href={resolvedUrl}
+                            target="_blank"
+                            rel="noreferrer"
                             data-automationid={`${moduleName}-recording-link`}
                           >
                             {sessionRecordingInfo.name}
-                          </button>
+                          </a>
                         </span>
 
                         {sessionRecordingInfo.passcode && (
@@ -1739,6 +1739,8 @@ const getSessionsTemplate = (
                       sessionRecordingInfo =>
                         sessionRecordingInfo.transcriptUrl && (
                           <span key={sessionRecordingInfo.name}>
+                            {/* Transcript files are pre-signed download URLs served directly
+                                from storage — they do not need the /ctr/app/launchrecording proxy */}
                             <a
                               className={styles.link}
                               href={sessionRecordingInfo.transcriptUrl}

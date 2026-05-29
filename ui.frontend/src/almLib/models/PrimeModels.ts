@@ -592,6 +592,7 @@ export interface PrimeSessionRecordingInfo {
   startTime: string;
   url: string;
   transcriptUrl: string;
+  isHidden?: boolean;
 }
 
 export interface PrimeLearningObjectResourceGrade {

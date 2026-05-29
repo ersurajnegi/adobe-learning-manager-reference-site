@@ -1,6 +1,4 @@
-'use strict';
-
-var ALMVC_CONNECTOR_ID = '20025';
+const ALMVC_CONNECTOR_ID = '20025';
 
 export function isALMVC(vcConnectorId: string) {
   return String(vcConnectorId) === ALMVC_CONNECTOR_ID;
@@ -13,7 +11,7 @@ export function getVcProviderFromLocation(location: string) {
   try {
     return new URL(location).searchParams.get('vcProvider') || undefined;
   } catch (e) {
-    var match = /[?&]vcProvider=([^&]+)/.exec(location);
+    const match = /[?&]vcProvider=([^&]+)/.exec(location);
     return match ? decodeURIComponent(match[1]) : undefined;
   }
 }
@@ -25,7 +23,11 @@ export function resolveVcConnectorId(vcConnectorId: string | undefined, location
   return getVcProviderFromLocation(location);
 }
 
-export function buildRecordingLaunchUrl(recordingUrl: string, vcConnectorId: string, serverApiEndpoint: string) {
+export function buildRecordingLaunchUrl(
+  recordingUrl: string,
+  vcConnectorId: string,
+  serverApiEndpoint: string
+) {
   return (
     serverApiEndpoint +
     '/ctr/app/launchrecording?recordingUrl=' +
@@ -35,7 +37,11 @@ export function buildRecordingLaunchUrl(recordingUrl: string, vcConnectorId: str
   );
 }
 
-export function normalizeRecordingUrl(url: string, vcConnectorId: string, serverApiEndpoint: string) {
+export function normalizeRecordingUrl(
+  url: string,
+  vcConnectorId: string,
+  serverApiEndpoint: string
+) {
   if (!url) {
     return url;
   }

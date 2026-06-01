@@ -72,6 +72,7 @@ export interface PrimeAccount {
   searchEnrolledChildLo?: boolean;
   alternateCompletionEnabled?: boolean;
   enableAiCoach?: boolean;
+  evcEnabled?: boolean;
 }
 
 export interface CssInjection {

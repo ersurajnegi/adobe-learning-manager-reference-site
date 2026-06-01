@@ -59,6 +59,7 @@ export default interface ICustomHooks {
     headers: Record<string, string>
   ): Promise<JsonApiResponse | undefined>;
   unenrollFromTraining(enrollmentId: string): Promise<unknown | null>;
+  enrollToPersonalizedPath(id: string): Promise<JsonApiResponse | undefined>;
   deletePersonalizedPath(id: string): Promise<unknown>;
   addProductToCart(sku: string): Promise<{ items: any; totalQuantity: Number; error: any }>;
   addProductToCartNative(

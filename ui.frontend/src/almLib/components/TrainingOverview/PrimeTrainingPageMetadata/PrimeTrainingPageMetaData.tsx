@@ -242,6 +242,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   updateEnrollmentHandler: Function;
   unEnrollmentHandler: Function;
   deletePersonalizedPathHandler: (id: string) => Promise<unknown>;
+  personalizedPathEnrollmentHandler: (id: string) => Promise<void>;
   jobAidClickHandler: Function;
   isPreviewEnabled: boolean;
   waitlistPosition: string;
@@ -280,6 +281,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   updateEnrollmentHandler,
   unEnrollmentHandler,
   deletePersonalizedPathHandler,
+  personalizedPathEnrollmentHandler,
   jobAidClickHandler,
   flexLpEnrollHandler,
   isPreviewEnabled,
@@ -1307,7 +1309,9 @@ const PrimeTrainingPageMetaData: React.FC<{
   const alm = getALMObject();
 
   const handleEnrollment = async () => {
-    if (isFlexLPOrContainsFlexLP) {
+    if (isPersonalizedPath) {
+      await personalizedPathEnrollmentHandler(training.id);
+    } else if (isFlexLPOrContainsFlexLP) {
       storeActionInNonLoggedMode(ENROLL);
       flexLpEnrollmentConfirmationClickHandler();
     } else if (hasMultipleInstances && primaryEnrollment) {

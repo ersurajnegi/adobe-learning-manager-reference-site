@@ -551,6 +551,14 @@ class ALMCustomHooks implements ICustomHooks {
     return response;
   }
 
+  async enrollToPersonalizedPath(id: string) {
+    const response = await RestAdapter.post({
+      url: `${this.primeApiURL}personalizedPaths/${id}/enrollment`,
+      method: 'POST',
+    });
+    return JsonApiParse(response);
+  }
+
   async deletePersonalizedPath(id: string) {
     const response = await RestAdapter.ajax({
       url: `${this.primeApiURL}personalizedPaths/${id}`,

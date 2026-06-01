@@ -35,7 +35,7 @@ export const ADD_TO_CART = 'ADD_TO_CART';
 export const LEARNING_PROGRAM = 'learningProgram';
 export const PERSONALIZED_PATH = 'personalizedPath';
 export const PERSONALIZED_PATH_INCLUDE =
-  'enrollment,subLOs,subLOs.enrollment,subLOs.instances.loResources.resources';
+  'enrollment,subLOs,subLOs.enrollment,subLOs.enrollment.loResourceGrades,subLOs.instances.loResources.resources';
 export const EXTERNAL_LEARNING_OBJECT = 'externalLearningObject';
 export const LEARNING_PROGRAMS = 'learningPrograms';
 export const TRAINING_ID_STR = 'trainingId';

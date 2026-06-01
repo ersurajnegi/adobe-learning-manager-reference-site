@@ -11,8 +11,8 @@ governing permissions and limitations under the License.
 */
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { GetTranslation, GetTranslationsReplaced } from '@utils/translationService';
-import { EVCChannel, EVCRecording } from '@models/ChannelModels';
+import { GetTranslation, GetTranslationsReplaced } from '../../utils/translationService';
+import { EVCChannel, EVCRecording } from '../../models/ChannelModels';
 import {
   loadChannels,
   setChannelsTab,
@@ -22,16 +22,16 @@ import {
   updateChannelSubscription,
   setLikedChannel,
   setViewedPosts,
-} from '@almStore/actions/channels';
-import { State } from '@almStore/state';
+} from '../../store/actions/channels';
+import { State } from '../../store/state';
 import {
   fetchChannels as fetchChannelsApi,
   toggleSubscription as toggleSubscriptionApi,
   fetchLikedPostIds,
   fetchViewedPosts,
 } from './useChannelsApi';
-import { sortByDateDesc, reshapeChannels, fuzzyMatch } from '@utils/channelUtils';
-import { CHANNEL_TAB } from '@utils/constants';
+import { sortByDateDesc, reshapeChannels, fuzzyMatch } from '../../utils/channelUtils';
+import { CHANNEL_TAB } from '../../utils/constants';
 
 export const useChannels = () => {
   const dispatch = useDispatch();

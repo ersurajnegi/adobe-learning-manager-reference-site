@@ -10,14 +10,14 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import { useState } from 'react';
-import { EVCChannel, EVCRecording } from '@models/ChannelModels';
-import { useRecordingSocial } from '@hooks/channels/useRecordingSocial';
-import { useRecordingComments } from '@hooks/channels/useRecordingComments';
-import { useRecordingView } from '@hooks/channels/useRecordingView';
-import { formatTimeAgo } from '@utils/timeAgo';
-import { GetTranslation, GetTranslationsReplaced } from '@utils/translationService';
-import { safeHttpUrl } from '@utils/urlUtils';
-import { formatCount, formatCommentDate } from '@utils/channelUtils';
+import { EVCChannel, EVCRecording } from '../../../models/ChannelModels';
+import { useRecordingSocial } from '../../../hooks/channels/useRecordingSocial';
+import { useRecordingComments } from '../../../hooks/channels/useRecordingComments';
+import { useRecordingView } from '../../../hooks/channels/useRecordingView';
+import { formatTimeAgo } from '../../../utils/timeAgo';
+import { GetTranslation, GetTranslationsReplaced } from '../../../utils/translationService';
+import { safeHttpUrl } from '../../../utils/urlUtils';
+import { formatCount, formatCommentDate } from '../../../utils/channelUtils';
 import {
   EVC_THUMBS_UP_SVG,
   EVC_BACK_ARROW_SVG,
@@ -26,7 +26,7 @@ import {
   EVC_NO_BOARD_SVG,
   EVC_EMPTY_COMMENTS_SVG,
   EVC_DISCUSSION_SVG,
-} from '@utils/inline_svg';
+} from '../../../utils/inline_svg';
 import styles from './RecordingDetailView.module.css';
 
 interface RecordingDetailViewProps {

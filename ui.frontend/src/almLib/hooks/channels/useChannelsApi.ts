@@ -17,9 +17,9 @@ governing permissions and limitations under the License.
 // All exported functions guard on usageType and return safe empty values for
 // non-Prime modes, preventing silent failures if the component tree ever mounts
 // in the wrong context.
-import { RestAdapter } from '@utils/restAdapter';
-import { getALMConfig } from '@utils/global';
-import { EVCChannel, EVCRecording } from '@models/ChannelModels';
+import { RestAdapter } from '../../utils/restAdapter';
+import { getALMConfig } from '../../utils/global';
+import { EVCChannel, EVCRecording } from '../../models/ChannelModels';
 import {
   EVC_PALETTES,
   computePaletteIndex,
@@ -28,8 +28,8 @@ import {
   epochMsToDateString,
   secondsToDuration,
   computeSpeakerInitials,
-} from '@utils/channelUtils';
-import { EVC_ACTIVITY_TYPE } from '@utils/constants';
+} from '../../utils/channelUtils';
+import { EVC_ACTIVITY_TYPE } from '../../utils/constants';
 
 const getPrimeApiURL = () => getALMConfig().primeApiURL;
 const isPrimeDeployment = () => getALMConfig().usageType === 'aem-sites';

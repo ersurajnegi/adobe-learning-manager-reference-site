@@ -10,9 +10,9 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import { useState, useCallback, useEffect, useRef } from 'react';
-import { RestAdapter } from '@utils/restAdapter';
-import { getALMConfig } from '@utils/global';
-import { GetTranslation } from '@utils/translationService';
+import { RestAdapter } from '../../utils/restAdapter';
+import { getALMConfig } from '../../utils/global';
+import { GetTranslation } from '../../utils/translationService';
 
 export interface RecordingComment {
   id: string;

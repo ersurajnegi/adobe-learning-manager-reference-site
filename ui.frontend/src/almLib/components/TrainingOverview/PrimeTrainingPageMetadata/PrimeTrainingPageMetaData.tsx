@@ -553,8 +553,6 @@ const PrimeTrainingPageMetaData: React.FC<{
       return UPDATE_ENROLLMENT_ACTION;
     } else if (isCourseNotEnrollable) {
       return '';
-    } else if (isPersonalizedPath) {
-      return CONTINUE;
     }
     return ENROLL_ACTION;
   }, [enrollment, trainingInstance.state, isPricingEnabled, account, isRegisterInterestEnabled]);

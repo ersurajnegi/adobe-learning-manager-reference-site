@@ -16,7 +16,7 @@ import {
   fetchLikedPostIds,
   fetchViewedPosts,
   toggleSubscription,
-} from './useChannelsApi';
+} from '@hooks/channels/useChannelsApi';
 
 jest.mock('@utils/restAdapter', () => ({
   RestAdapter: {

@@ -12,7 +12,7 @@ governing permissions and limitations under the License.
 import React from 'react';
 import { render } from '@testing-library/react';
 import { RestAdapter } from '@utils/restAdapter';
-import { useRecordingComments } from './useRecordingComments';
+import { useRecordingSocial, PostStats } from '@hooks/channels/useRecordingSocial';
 
 jest.mock('@utils/global', () => ({
   getALMConfig: jest.fn(() => ({
@@ -25,20 +25,18 @@ jest.mock('@utils/restAdapter', () => ({
   RestAdapter: { get: jest.fn(), ajax: jest.fn() },
 }));
 
-jest.mock('@utils/translationService', () => ({
-  GetTranslation: (key: string) => key,
-  GetTranslationsReplaced: (key: string) => key,
-}));
+const mockGet = RestAdapter.get as jest.Mock;
 
-let capturedHook: ReturnType<typeof useRecordingComments> | null = null;
+let capturedHook: ReturnType<typeof useRecordingSocial> | null = null;
 
 function TestComponent({
   channelId = 'ch-1',
   boardId = null as number | null,
-  postId = null as string | null,
+  postId = 'p1',
+  sourceKey = 'sk1',
 }) {
-  capturedHook = useRecordingComments(channelId, boardId, postId);
-  return <div data-testid="root">{capturedHook.isLoading ? 'loading' : 'idle'}</div>;
+  capturedHook = useRecordingSocial(channelId, boardId, postId, sourceKey);
+  return <div data-testid="root">{capturedHook.stats ? 'has-stats' : 'no-stats'}</div>;
 }
 
 beforeEach(() => {
@@ -46,34 +44,29 @@ beforeEach(() => {
   capturedHook = null;
 });
 
-describe('useRecordingComments', () => {
+describe('useRecordingSocial', () => {
   it('mounts without throwing', () => {
     expect(() => render(<TestComponent />)).not.toThrow();
   });
 
-  it('does not fetch when boardId or postId is null', () => {
-    render(<TestComponent boardId={null} postId={null} />);
-    expect(RestAdapter.get as jest.Mock).not.toHaveBeenCalled();
+  it('initial stats is null when no boardId (no fetch)', () => {
+    render(<TestComponent boardId={null} />);
+    expect(capturedHook!.stats).toBeNull();
+    expect(mockGet).not.toHaveBeenCalled();
   });
 
-  it('initial comments is empty array', () => {
+  it('initial isLiking is false', () => {
     render(<TestComponent />);
-    expect(capturedHook!.comments).toEqual([]);
+    expect(capturedHook!.isLiking).toBe(false);
   });
 
-  it('initial commentText is empty string', () => {
+  it('canLike is false with no stats', () => {
     render(<TestComponent />);
-    expect(capturedHook!.commentText).toBe('');
+    expect(capturedHook!.canLike).toBe(false);
   });
 
-  it('initial isPosting is false', () => {
+  it('toggleLike function is exposed', () => {
     render(<TestComponent />);
-    expect(capturedHook!.isPosting).toBe(false);
-  });
-
-  it('setCommentText and submitComment functions are exposed', () => {
-    render(<TestComponent />);
-    expect(typeof capturedHook!.setCommentText).toBe('function');
-    expect(typeof capturedHook!.submitComment).toBe('function');
+    expect(typeof capturedHook!.toggleLike).toBe('function');
   });
 });

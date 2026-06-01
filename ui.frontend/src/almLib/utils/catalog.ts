@@ -42,8 +42,10 @@ import {
   getQueryParamsFromUrl,
   isAccAltCompletionEnabled,
   isBookmarksEnabled,
+  isStructuredLocationEnabled,
   setItemToStorage,
 } from './global';
+import { formatLocationCompound } from './locationCompound';
 import { checkIfCompletionDeadlineNotPassed } from './instance';
 import { JsonApiParse } from './jsonAPIAdapter';
 import { RestAdapter } from './restAdapter';
@@ -296,7 +298,17 @@ export async function getParamsForCatalogApi(
       params['filter.priceRange'] = splitStringIntoArray(priceRange);
     }
     if (cities && isAttributeEnabled(catalogAttributes?.cities)) {
-      params['filter.cityName'] = splitStringIntoArray(cities);
+      // Structured location reuses the `cities` slot but stores location ids (hierarchical
+      // `country|state|city` paths from /data/filters?type=structuredLocations) instead of city
+      // names. The public API (public-api PR #5547) exposes this as `filter.lo.locationId`
+      // (RequestParams.LOCATION_ID_FILTER → List<String>) and forwards it to BL/ES — so send the
+      // selected ids as a JSON array under that key. (It is NOT the BL-internal
+      // `filter.lo.countryStateCity`, which the public API does not accept.)
+      if (isStructuredLocationEnabled(user.account)) {
+        params['filter.lo.locationId'] = splitStringIntoArray(cities);
+      } else {
+        params['filter.cityName'] = splitStringIntoArray(cities);
+      }
     }
 
     if (prlCriteria?.enabled) {
@@ -583,6 +595,34 @@ export const fetchRecommendationData = async (recommendationCriteria: string, ur
 
 export const getFilterNames = (promise: any) => {
   return promise ? JsonApiParse(promise)?.data?.names : null;
+};
+/**
+ * Parse the structured-location list from
+ * GET /primeapi/v2/data/filters?type=structuredLocations&language=<locale>.
+ * The payload carries `data.attributes.filters[]`; the structured-location row (id `locationId`)
+ * holds a `value[]` of `{ id, country, state, city, countryStateCityId, ... }`. Shaped as
+ * `{ id, name }` so it flows through the same `createAndUpdateFilterList` pipeline as the legacy
+ * cities list — `id` becomes the filter value (the location code that goes into the URL / listing
+ * call) and `name` the compound label.
+ */
+export const getStructuredLocationList = (promise: any) => {
+  if (!promise) {
+    return null;
+  }
+  // Read the raw payload (mirrors the Ember mixin) rather than JsonApiParse: this endpoint's
+  // JSON:API `type` isn't the `"data"` the wrapper keys off, so the flattening proxy doesn't apply.
+  const payload = typeof promise === 'string' ? JSON.parse(promise) : promise;
+  const filters = payload?.data?.attributes?.filters;
+  // The structured-location row is keyed `locationId`; fall back to the first row carrying a
+  // value array so a future id rename doesn't silently blank the filter.
+  const row = Array.isArray(filters)
+    ? filters.find((filterRow: any) => filterRow?.id === 'locationId') ||
+      filters.find((filterRow: any) => Array.isArray(filterRow?.value))
+    : null;
+  const value = row && Array.isArray(row.value) ? row.value : [];
+  return value
+    .filter((item: any) => item && typeof item.id === 'string' && item.id.trim() !== '')
+    .map((item: any) => ({ id: item.id, name: formatLocationCompound(item) }));
 };
 export const getCatalogList = (catalogs: any) => {
   if (!catalogs) {

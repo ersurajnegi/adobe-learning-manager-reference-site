@@ -84,8 +84,6 @@ const RecordingDetailView = ({
     if (e.key === 'Enter') submitComment();
   };
 
-  const accentColor = channel.colorBase || 'var(--prime-color-primary)';
-
   const reversedComments = [...comments].reverse();
   const visibleComments = showAllComments
     ? reversedComments
@@ -112,10 +110,7 @@ const RecordingDetailView = ({
       </div>
 
       {/* Hero banner */}
-      <div
-        className={styles.hero}
-        style={{ '--evc-hero-color': recording.color || accentColor } as React.CSSProperties}
-      >
+      <div className={`${styles.hero} ${styles[`evcPalette${channel.paletteIndex}`] || ''}`}>
         {!thumbError && (
           <img
             className={styles.heroBg}

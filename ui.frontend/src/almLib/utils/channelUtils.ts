@@ -28,6 +28,7 @@ const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
 // Palette ported from EvcChannelNormalizer.java (server-side channel card colors).
 // Must stay in sync with the Java normalizer to ensure consistent server/client rendering.
+// Hex values must stay in sync with --evc-palette-* and --evc-palette-*-title-bg in styles/variables.css
 export const EVC_PALETTES = [
   { colorBase: '#1473e6', color: '#1473e6', titleBg: '#0d5bca', titleText: '#ffffff' },
   { colorBase: '#e34850', color: '#e34850', titleBg: '#b82025', titleText: '#ffffff' },

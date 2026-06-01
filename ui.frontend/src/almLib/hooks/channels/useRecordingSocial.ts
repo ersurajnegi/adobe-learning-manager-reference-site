@@ -16,7 +16,6 @@ import { getALMConfig } from '@utils/global';
 export interface PostStats {
   likeCount: number;
   viewCount: number;
-  commentCount: number;
   isLiked: boolean;
   postId: string | null;
 }
@@ -96,7 +95,6 @@ export function useRecordingSocial(
         const fresh: PostStats = {
           likeCount: body.meta?.likeCount ?? 0,
           viewCount: body.meta?.viewCount ?? 0,
-          commentCount: body.meta?.commentCount ?? 0,
           isLiked: body.meta?.isLiked ?? false,
           postId: body.meta?.postId ?? null,
         };
@@ -185,7 +183,6 @@ export function useRecordingSocial(
       const fresh: PostStats = {
         likeCount: body.meta?.likeCount ?? 0,
         viewCount: body.meta?.viewCount ?? 0,
-        commentCount: body.meta?.commentCount ?? 0,
         isLiked: body.meta?.isLiked ?? false,
         postId: body.meta?.postId ?? null,
       };

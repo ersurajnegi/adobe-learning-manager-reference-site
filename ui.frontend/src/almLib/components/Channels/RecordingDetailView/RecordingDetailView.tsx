@@ -1,5 +1,5 @@
 /**
-Copyright 2021 Adobe. All rights reserved.
+Copyright 2026 Adobe. All rights reserved.
 This file is licensed to you under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License. You may obtain a copy
 of the License at http://www.apache.org/licenses/LICENSE-2.0
@@ -105,12 +105,17 @@ const RecordingDetailView = ({
           <EVC_BACK_ARROW_SVG />
           {GetTranslation('evc.learner.btn.back')}
         </button>
-        <span className={styles.breadcrumbSep}>›</span>
+        <span className={styles.breadcrumbSep} aria-hidden="true">
+          ›
+        </span>
         <span className={styles.breadcrumbChannel}>{channel.name}</span>
       </div>
 
       {/* Hero banner */}
-      <div className={styles.hero} style={{ backgroundColor: recording.color || accentColor }}>
+      <div
+        className={styles.hero}
+        style={{ '--evc-hero-color': recording.color || accentColor } as React.CSSProperties}
+      >
         {!thumbError && (
           <img
             className={styles.heroBg}
@@ -132,7 +137,7 @@ const RecordingDetailView = ({
           <h1 className={styles.heroTitle}>{recording.title}</h1>
           <div className={styles.heroMeta}>
             {recording.duration && <span>{recording.duration}</span>}
-            {recording.duration && recording.date && <span> · </span>}
+            {recording.duration && recording.date && <span aria-hidden="true"> &middot; </span>}
             {recording.date && <span>{recording.date}</span>}
           </div>
           <div className={styles.heroButtons}>
@@ -160,6 +165,11 @@ const RecordingDetailView = ({
                 onLikeToggled?.();
               }}
               disabled={isLiking || !canLike}
+              aria-label={
+                stats?.isLiked
+                  ? GetTranslation('evc.learner.btn.unlike')
+                  : GetTranslation('evc.learner.btn.like')
+              }
               title={
                 canLike
                   ? stats?.isLiked
@@ -239,6 +249,7 @@ const RecordingDetailView = ({
                 className={styles.commentSendBtn}
                 onClick={submitComment}
                 disabled={isPosting || !commentText.trim()}
+                aria-label={GetTranslation('evc.learner.btn.post')}
                 title={GetTranslation('evc.learner.btn.post')}
               >
                 <EVC_SEND_SVG />

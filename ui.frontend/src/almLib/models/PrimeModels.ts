@@ -570,6 +570,7 @@ export interface PrimeLearningObjectResource {
   isChecklistMandatory: boolean;
   isExpiredSubmission?: boolean;
   vcHostingSystem: string;
+  vcConnectorId?: string;
   timeSlot: PrimeModuleAccessLimit;
   checklistComment?: string;
   showChecklistComment?: boolean;
@@ -591,6 +592,7 @@ export interface PrimeSessionRecordingInfo {
   startTime: string;
   url: string;
   transcriptUrl: string;
+  isHidden?: boolean;
 }
 
 export interface PrimeLearningObjectResourceGrade {

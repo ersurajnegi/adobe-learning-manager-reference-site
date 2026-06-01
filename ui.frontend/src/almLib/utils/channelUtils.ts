@@ -18,7 +18,7 @@ governing permissions and limitations under the License.
  * Java normalizer to ensure consistent server/client rendering.
  */
 
-import { EVCChannel, EVCRecording } from '@models/ChannelModels';
+import { EVCChannel, EVCRecording } from '../models/ChannelModels';
 
 // ── Constants ────────────────────────────────────────────────────────────────
 

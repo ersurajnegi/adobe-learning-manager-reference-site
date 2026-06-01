@@ -10,8 +10,8 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import { AnyAction } from 'redux';
-import { EVCChannel } from '@models/ChannelModels';
-import { CHANNEL_TAB, ChannelTab } from '@utils/constants';
+import { EVCChannel } from '../../models/ChannelModels';
+import { CHANNEL_TAB, ChannelTab } from '../../utils/constants';
 
 const MAX_VIEWED_CACHE = 500;
 import {

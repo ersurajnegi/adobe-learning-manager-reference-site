@@ -11,7 +11,7 @@ governing permissions and limitations under the License.
 */
 import React from 'react';
 import { render, fireEvent } from '@testing-library/react';
-import RecordingDetailView from './RecordingDetailView';
+import RecordingDetailView from '@components/Channels/RecordingDetailView/RecordingDetailView';
 import { EVCChannel, EVCRecording } from '@models/ChannelModels';
 
 jest.mock('@hooks/channels/useRecordingSocial', () => ({

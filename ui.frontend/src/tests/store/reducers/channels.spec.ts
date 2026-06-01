@@ -9,7 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import reducer, { ChannelsState } from './channels';
+import reducer, { ChannelsState } from '@almStore/reducers/channels';
 import {
   LOAD_CHANNELS,
   SET_CHANNELS_TAB,
@@ -19,7 +19,7 @@ import {
   UPDATE_CHANNEL_SUBSCRIPTION,
   SET_LIKED_CHANNEL,
   SET_VIEWED_POSTS,
-} from '../actions/channels/actionTypes';
+} from '@almStore/actions/channels/actionTypes';
 import { EVCChannel } from '@models/ChannelModels';
 
 const initialState: ChannelsState = {

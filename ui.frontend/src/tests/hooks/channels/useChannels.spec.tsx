@@ -14,9 +14,9 @@ import { render } from '@testing-library/react';
 import { createStore, combineReducers } from 'redux';
 import { Provider } from 'react-redux';
 import channelsReducer from '@almStore/reducers/channels';
-import { useChannels } from './useChannels';
+import { useChannels } from '@hooks/channels/useChannels';
 
-jest.mock('./useChannelsApi', () => ({
+jest.mock('@hooks/channels/useChannelsApi', () => ({
   fetchChannels: jest.fn().mockResolvedValue({ channels: [] }),
   toggleSubscription: jest.fn().mockResolvedValue(undefined),
   fetchLikedPostIds: jest.fn().mockResolvedValue(new Set()),

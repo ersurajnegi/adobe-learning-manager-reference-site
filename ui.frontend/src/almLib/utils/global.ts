@@ -819,3 +819,7 @@ export const customEncode = (str: string) => {
 export const isAccAltCompletionEnabled = (account: PrimeAccount): boolean => {
   return account?.alternateCompletionEnabled || false;
 };
+
+export const isStructuredLocationEnabled = (account?: PrimeAccount): boolean => {
+  return !!account?.structuredLocationEnabled;
+};

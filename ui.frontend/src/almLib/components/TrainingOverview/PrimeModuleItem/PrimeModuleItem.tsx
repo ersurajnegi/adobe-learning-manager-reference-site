@@ -1369,7 +1369,7 @@ const PrimeModuleItem: React.FC<{
                     {GetTranslation('alm.overview.checklistFailInfo', true)}
                   </span>
                 )}
-                {multipleAttempt?.moduleScoring && (
+                {loResource.multipleAttemptEnabled && multipleAttempt?.moduleScoring && (
                   <span className={styles.moduleScoring}>
                     {getSeparatorDot()}
                     {multipleAttempt.moduleScoring === MODULE_SCORING_TYPES.HIGHEST

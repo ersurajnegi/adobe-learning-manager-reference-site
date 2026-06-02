@@ -13,7 +13,7 @@ governing permissions and limitations under the License.
 export interface StructuredLocationRow {
   id?: string;
   country?: string;
-  state?: string | null;
+  state?: string;
   city?: string;
 }
 

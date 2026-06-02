@@ -44,6 +44,7 @@ import {
   ALM_LEARNER_ADD_TO_SEARCH,
   CERTIFICATION,
   COMPLETED_VIA_ALTERNATE,
+  ENGLISH_LOCALE,
   FILTER,
   LEARNING_PROGRAM,
   LEVEL,
@@ -618,8 +619,6 @@ class ALMCustomHooks implements ICustomHooks {
 
     const catalogAttributes = getALMAttribute('catalogAttributes') || {};
     const showPrice = canShowPriceFilter(account);
-    // When structured location is enabled the cities slot is sourced from the structured-location
-    // API instead of the flat city-name list (the two are mutually exclusive, flag-driven).
     const structuredLocationEnabled = isStructuredLocationEnabled(account);
     const promises = [
       fetchFilterData(
@@ -668,7 +667,7 @@ class ALMCustomHooks implements ICustomHooks {
       fetchFilterData(
         isAttributeEnabled(catalogAttributes.cities) && structuredLocationEnabled,
         `${dataEndpoint}/filters?type=structuredLocations&language=${encodeURIComponent(
-          config.locale || 'en-US'
+          config.locale || ENGLISH_LOCALE
         )}`
       ),
     ];
@@ -693,9 +692,8 @@ class ALMCustomHooks implements ICustomHooks {
     const productsData = getFilterNames(productsPromise);
     const skillsData = getFilterNames(skillsPromise);
     const tagsData = getFilterNames(tagsPromise);
-    const citiesData = structuredLocationEnabled
-      ? getStructuredLocationList(structuredLocationPromise)
-      : getFilterNames(citiesPromise);
+    const citiesData =
+      getStructuredLocationList(structuredLocationPromise) || getFilterNames(citiesPromise);
     const announcedGroupsData = getAnnouncedGroupsList(announcedGroupsPromise);
 
     let userSkills = getFilterNames(userSkillsPromise);

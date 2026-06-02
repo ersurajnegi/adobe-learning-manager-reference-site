@@ -26,7 +26,7 @@ jest.mock('@utils/global', () => ({
   setItemToStorage: jest.fn(),
   isBookmarksEnabled: jest.fn(),
   isAccAltCompletionEnabled: jest.fn(),
-  isStructuredLocationEnabled: jest.fn(),
+  isStructuredLocationEnabled: jest.fn(() => false),
 }));
 
 jest.mock('@utils/instance', () => ({
@@ -437,9 +437,9 @@ describe('catalog utilities', () => {
       expect(getStructuredLocationList(payload)).toEqual([{ id: 'ok', name: 'Delhi, IN' }]);
     });
 
-    it('falls back to the first row with a value array when locationId is absent', () => {
+    it('returns null when locationId row is absent', () => {
       const payload = buildPayload([{ id: 'x', city: 'Delhi', country: 'IN' }], 'someOtherId');
-      expect(getStructuredLocationList(payload)).toEqual([{ id: 'x', name: 'Delhi, IN' }]);
+      expect(getStructuredLocationList(payload)).toBeNull();
     });
   });
 

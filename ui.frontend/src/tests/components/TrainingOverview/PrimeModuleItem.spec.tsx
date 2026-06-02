@@ -1463,32 +1463,47 @@ describe('PrimeModuleItem', () => {
   });
 
   describe('Module scoring label', () => {
-    it('loads the highest-attempt scoring label when module scoring is HIGHEST', () => {
-      renderWithIntl(
-        <PrimeModuleItem
-          {...defaultProps}
-          loResource={{
-            ...mockLoResource,
-            multipleAttemptEnabled: true,
-            multipleAttempt: { moduleScoring: 'HIGHEST', maxAttemptCount: 3, infiniteAttempts: false },
-          }}
-        />
-      );
-      expect(screen.getByText('alm.overview.moduleScoring.highest')).toBeInTheDocument();
-    });
+    it.each([
+      ['HIGHEST', 'alm.overview.moduleScoring.highest'],
+      ['LATEST', 'alm.overview.moduleScoring.latest'],
+    ])(
+      'shows %s scoring label when multipleAttemptEnabled and moduleScoring is set',
+      (moduleScoring, expectedKey) => {
+        renderWithIntl(
+          <PrimeModuleItem
+            {...defaultProps}
+            loResource={{
+              ...mockLoResource,
+              multipleAttemptEnabled: true,
+              multipleAttempt: {
+                moduleScoring,
+                maxAttemptCount: 3,
+                infiniteAttempts: false,
+              },
+            }}
+          />
+        );
+        expect(screen.getByText(expectedKey)).toBeInTheDocument();
+      }
+    );
 
-    it('loads the latest-attempt scoring label when module scoring is LATEST', () => {
+    it('hides scoring label when multipleAttemptEnabled is false even if moduleScoring is set', () => {
       renderWithIntl(
         <PrimeModuleItem
           {...defaultProps}
           loResource={{
             ...mockLoResource,
-            multipleAttemptEnabled: true,
-            multipleAttempt: { moduleScoring: 'LATEST', maxAttemptCount: 3, infiniteAttempts: false },
+            multipleAttemptEnabled: false,
+            multipleAttempt: {
+              moduleScoring: 'LATEST',
+              maxAttemptCount: 3,
+              infiniteAttempts: false,
+            },
           }}
         />
       );
-      expect(screen.getByText('alm.overview.moduleScoring.latest')).toBeInTheDocument();
+      expect(screen.queryByText('alm.overview.moduleScoring.highest')).not.toBeInTheDocument();
+      expect(screen.queryByText('alm.overview.moduleScoring.latest')).not.toBeInTheDocument();
     });
 
     it('does not load highest or latest scoring labels when module scoring is not defined', () => {

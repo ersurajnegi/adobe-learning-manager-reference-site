@@ -609,7 +609,7 @@ export const getStructuredLocationList = (
   }
 
   const row = payload?.data?.attributes?.filters?.find(r => r?.id === 'locationId');
-  if (!Array.isArray(row?.value)) return null;
+  if (!row || !Array.isArray(row.value)) return null;
 
   return (row.value as StructuredLocationRow[])
     .filter(item => typeof item?.id === 'string' && item.id.trim() !== '')

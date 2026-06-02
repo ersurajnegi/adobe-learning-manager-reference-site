@@ -80,6 +80,10 @@ class APIService {
     return this.customHooks?.unenrollFromTraining(enrollmentId);
   }
 
+  public async enrollToPersonalizedPath(id: string) {
+    return this.customHooks?.enrollToPersonalizedPath(id);
+  }
+
   public async deletePersonalizedPath(id: string) {
     return this.customHooks?.deletePersonalizedPath(id);
   }

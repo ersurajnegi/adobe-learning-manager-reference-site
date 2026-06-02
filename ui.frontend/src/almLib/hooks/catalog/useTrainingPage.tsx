@@ -402,6 +402,17 @@ export const useTrainingPage = (
     await APIServiceInstance.deletePersonalizedPath(id);
   }, []);
 
+  const personalizedPathEnrollmentHandler = useCallback(async (id: string) => {
+    try {
+      const response = await APIServiceInstance.enrollToPersonalizedPath(id);
+      if (response) {
+        setRefreshTraining(prevState => !prevState);
+      }
+    } catch (error) {
+      almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);
+    }
+  }, []);
+
   const unEnrollmentHandler = useCallback(
     async ({ enrollmentId, isFlexLp = false, isSupplementaryLO = false } = {}) => {
       try {
@@ -1247,6 +1258,7 @@ export const useTrainingPage = (
     updateEnrollmentHandler,
     unEnrollmentHandler,
     deletePersonalizedPathHandler,
+    personalizedPathEnrollmentHandler,
     jobAidClickHandler,
     addToCartHandler,
     addToCartNativeHandler,

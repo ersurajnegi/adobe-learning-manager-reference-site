@@ -324,6 +324,7 @@ describe('PrimeTrainingPageMetaData', () => {
     updateEnrollmentHandler: jest.fn(),
     unEnrollmentHandler: jest.fn(() => Promise.resolve({})),
     deletePersonalizedPathHandler: jest.fn(() => Promise.resolve()),
+    personalizedPathEnrollmentHandler: jest.fn(() => Promise.resolve()),
     jobAidClickHandler: jest.fn(),
     isPreviewEnabled: false,
     waitlistPosition: '',
@@ -4320,6 +4321,58 @@ describe('PrimeTrainingPageMetaData', () => {
         });
 
         expect(mockDeleteHandler).toHaveBeenCalledWith(defaultProps.training.id);
+      });
+    });
+
+    describe('Enroll button', () => {
+      const { storeActionInNonLoggedMode } = require('@utils/overview');
+
+      it('shows Enroll button for unenrolled PLP recipient', () => {
+        const training = { ...makePlpTraining([]), enrollment: null };
+        const { container } = renderComponent({ training });
+
+        const enrollBtn = container.querySelector(
+          '[data-automationid="alm.overview.button.enroll"]'
+        );
+        expect(enrollBtn).toBeTruthy();
+      });
+
+      it('calls personalizedPathEnrollmentHandler when Enroll is clicked', async () => {
+        const mockEnroll = jest.fn(() => Promise.resolve());
+        const training = { ...makePlpTraining([]), enrollment: null };
+
+        const { container } = renderComponent({
+          training,
+          personalizedPathEnrollmentHandler: mockEnroll,
+        });
+
+        const enrollBtn = container.querySelector(
+          '[data-automationid="alm.overview.button.enroll"]'
+        );
+        expect(enrollBtn).toBeTruthy();
+        await act(async () => {
+          fireEvent.click(enrollBtn!);
+        });
+
+        expect(mockEnroll).toHaveBeenCalledWith(defaultProps.training.id);
+      });
+
+      it('calls storeActionInNonLoggedMode before enrolling', async () => {
+        const mockEnroll = jest.fn(() => Promise.resolve());
+        const training = { ...makePlpTraining([]), enrollment: null };
+
+        const { container } = renderComponent({
+          training,
+          personalizedPathEnrollmentHandler: mockEnroll,
+        });
+
+        await act(async () => {
+          fireEvent.click(
+            container.querySelector('[data-automationid="alm.overview.button.enroll"]')!
+          );
+        });
+
+        expect(storeActionInNonLoggedMode).toHaveBeenCalledWith('ENROLL');
       });
     });
   });

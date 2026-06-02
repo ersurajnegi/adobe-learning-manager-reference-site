@@ -403,8 +403,14 @@ export const useTrainingPage = (
   }, []);
 
   const personalizedPathEnrollmentHandler = useCallback(async (id: string) => {
-    await APIServiceInstance.enrollToPersonalizedPath(id);
-    setRefreshTraining(prevState => !prevState);
+    try {
+      const response = await APIServiceInstance.enrollToPersonalizedPath(id);
+      if (response) {
+        setRefreshTraining(prevState => !prevState);
+      }
+    } catch (error) {
+      almAlert(true, GetTranslation('alm.enrollment.error'), AlertType.error);
+    }
   }, []);
 
   const unEnrollmentHandler = useCallback(

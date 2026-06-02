@@ -1310,6 +1310,7 @@ const PrimeTrainingPageMetaData: React.FC<{
 
   const handleEnrollment = async () => {
     if (isPersonalizedPath) {
+      storeActionInNonLoggedMode(ENROLL);
       await personalizedPathEnrollmentHandler(training.id);
     } else if (isFlexLPOrContainsFlexLP) {
       storeActionInNonLoggedMode(ENROLL);

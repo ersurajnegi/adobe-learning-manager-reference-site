@@ -21,6 +21,9 @@ import {
   getGradebookVisibleModules,
   getLoResourceCompletionTargetCount,
   getModuleGradebookWeight,
+  getGradebookWeightContentTypeFromLoResource,
+  isModuleWeightEnabledForContent,
+  resolveWeightContentType,
   GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY,
   GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES,
   GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_REQUIRED_MODULES,
@@ -40,12 +43,15 @@ import {
 const baseResource = (
   id: string,
   mandatory: boolean,
-  weight?: number | null
+  weight?: number | null,
+  contentType = 'SCORM2004'
 ): PrimeLearningObjectResource =>
   ({
     id,
     mandatory,
     weight,
+    resourceType: 'Elearning',
+    resources: [{ contentType, hasQuiz: false }],
   } as PrimeLearningObjectResource);
 
 const baseTraining = (overrides: Partial<PrimeLearningObject> = {}): PrimeLearningObject =>
@@ -496,16 +502,88 @@ describe('gradebookUtils', () => {
     });
   });
 
-  describe('getModuleGradebookWeight', () => {
-    it('returns null for non-numeric weight values (undefined, null, NaN)', () => {
-      expect(getModuleGradebookWeight({ id: 'r1' } as PrimeLearningObjectResource)).toBeNull();
-      expect(getModuleGradebookWeight({ id: 'r1', weight: null } as PrimeLearningObjectResource)).toBeNull();
-      expect(getModuleGradebookWeight({ id: 'r1', weight: NaN } as PrimeLearningObjectResource)).toBeNull();
+  describe('isModuleWeightEnabledForContent', () => {
+    it('returns true for always-weighted content types', () => {
+      expect(isModuleWeightEnabledForContent('SCORM2004')).toBe(true);
+      expect(isModuleWeightEnabledForContent('QUIZ')).toBe(true);
     });
 
-    it('returns the numeric value as-is for valid weights including 0', () => {
-      expect(getModuleGradebookWeight({ id: 'r1', weight: 30 } as PrimeLearningObjectResource)).toBe(30);
-      expect(getModuleGradebookWeight({ id: 'r1', weight: 0 } as PrimeLearningObjectResource)).toBe(0);
+    it('returns true for CR/VC/ACTIVITY only when hasQuiz is true', () => {
+      expect(isModuleWeightEnabledForContent('CR', false)).toBe(false);
+      expect(isModuleWeightEnabledForContent('CR', true)).toBe(true);
+      expect(isModuleWeightEnabledForContent('VC', true)).toBe(true);
+    });
+
+    it('returns false for unknown or missing content types', () => {
+      expect(isModuleWeightEnabledForContent(null)).toBe(false);
+      expect(isModuleWeightEnabledForContent('VIDEO')).toBe(false);
+    });
+  });
+
+  describe('resolveWeightContentType', () => {
+    it('infers CR from F2F delivery when content group type is missing', () => {
+      expect(resolveWeightContentType(undefined, 'F2F')).toBe('CR');
+    });
+
+    it('infers VC and ACTIVITY from delivery when content group type is missing', () => {
+      expect(resolveWeightContentType(null, 'VC')).toBe('VC');
+      expect(resolveWeightContentType(null, null, 'ACTIVITY')).toBe('ACTIVITY');
+    });
+
+    it('keeps explicit content group type when present', () => {
+      expect(resolveWeightContentType('QUIZ', 'F2F')).toBe('QUIZ');
+    });
+  });
+
+  describe('getGradebookWeightContentTypeFromLoResource', () => {
+    it('uses primary resource contentType when available', () => {
+      const loResource = {
+        id: 'r1',
+        resourceType: 'Classroom',
+        resources: [{ contentType: 'QUIZ', hasQuiz: false }],
+      } as PrimeLearningObjectResource;
+      expect(getGradebookWeightContentTypeFromLoResource(loResource)).toBe('QUIZ');
+    });
+
+    it('falls back to classroom delivery as CR', () => {
+      const loResource = {
+        id: 'r1',
+        resourceType: 'Classroom',
+        resources: [{ contentType: '', hasQuiz: true }],
+      } as PrimeLearningObjectResource;
+      expect(getGradebookWeightContentTypeFromLoResource(loResource)).toBe('CR');
+    });
+  });
+
+  describe('getModuleGradebookWeight', () => {
+    const weightedLoResource = (
+      weight: number | null | undefined,
+      contentType: string,
+      hasQuiz = false,
+      resourceType = 'Elearning'
+    ): PrimeLearningObjectResource =>
+      ({
+        id: 'r1',
+        weight,
+        resourceType,
+        resources: [{ contentType, hasQuiz }],
+      }) as PrimeLearningObjectResource;
+
+    it('returns null for non-numeric weight values (undefined, null, NaN)', () => {
+      expect(getModuleGradebookWeight(weightedLoResource(undefined, 'QUIZ'))).toBeNull();
+      expect(getModuleGradebookWeight(weightedLoResource(null, 'QUIZ'))).toBeNull();
+      expect(getModuleGradebookWeight(weightedLoResource(NaN, 'QUIZ'))).toBeNull();
+    });
+
+    it('returns null when content type does not support gradebook weight', () => {
+      expect(getModuleGradebookWeight(weightedLoResource(30, 'VIDEO'))).toBeNull();
+      expect(getModuleGradebookWeight(weightedLoResource(30, 'CR', false, 'Classroom'))).toBeNull();
+    });
+
+    it('returns the numeric value for weight-eligible content including 0', () => {
+      expect(getModuleGradebookWeight(weightedLoResource(30, 'SCORM2004'))).toBe(30);
+      expect(getModuleGradebookWeight(weightedLoResource(0, 'QUIZ'))).toBe(0);
+      expect(getModuleGradebookWeight(weightedLoResource(25, 'CR', true, 'Classroom'))).toBe(25);
     });
   });
 

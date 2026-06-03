@@ -91,8 +91,8 @@ const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
       : null;
 
   const contribution =
-    loResource.weight != null && scorePercent !== null
-      ? getWeightedContributionPercent(loResource.weight, scorePercent)
+    numericWeight !== null && numericWeight > 0 && scorePercent !== null
+      ? getWeightedContributionPercent(numericWeight, scorePercent)
       : null;
   const contributionLabel =
     contribution !== null

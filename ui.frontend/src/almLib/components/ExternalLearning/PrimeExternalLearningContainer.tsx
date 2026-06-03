@@ -9,6 +9,7 @@ import { modifyTimeDDMMYY } from '../../utils/dateTime';
 import { EXTERNAL_LEARNING_EMPTY_STATE_ICON, INFO_ICON, PLUS_ICON } from '../../utils/inline_svg';
 import { useExternalLearning } from '../../hooks/externalLearning';
 import { useUserContext } from '../../contextProviders/userContextProvider';
+import { useDeviceTypeContext } from '../../contextProviders/DeviceContextProvider';
 import { PrimeAccount, PrimeExternalLearningSubmission } from '../../models/PrimeModels';
 import {
   STATUS_CONFIG,
@@ -84,6 +85,47 @@ const SubmissionsTable = ({ submissions }: { submissions: PrimeExternalLearningS
   );
 };
 
+const SubmissionsCardList = ({
+  submissions,
+}: {
+  submissions: PrimeExternalLearningSubmission[];
+}) => {
+  const locale = getALMConfig().locale || 'en-US';
+  return (
+    <div className={styles.cardList}>
+      {submissions.map(submission => (
+        <div key={submission.id}>
+          <div className={styles.card}>
+            <button
+              className={styles.titleLink}
+              onClick={() => getALMObject().navigateToExternalLearningDetailPage(submission.id)}
+            >
+              {getTitleValue(submission)}
+            </button>
+            <div className={styles.cardMeta}>
+              <span className={styles.cardMetaLabel}>
+                {GetTranslation('text.externallearning.table.submittedOn')}:
+              </span>
+              <span className={styles.cardMetaValue}>
+                {modifyTimeDDMMYY(submission.modifiedAt, locale)}
+              </span>
+            </div>
+            <div className={styles.cardMeta}>
+              <span className={styles.cardMetaLabel}>
+                {GetTranslation('text.externallearning.table.reviewStatus')}:
+              </span>
+              <span className={styles.cardMetaValue}>
+                <StatusCell status={submission.status} />
+              </span>
+            </div>
+          </div>
+          <div className={styles.rowSeparator} />
+        </div>
+      ))}
+    </div>
+  );
+};
+
 const ExternalLearningEmptyState = memo(({ canAdd }: { canAdd: boolean }) => (
   <div className={styles.emptyContainer}>
     <div className={styles.emptyIcon}>{EXTERNAL_LEARNING_EMPTY_STATE_ICON()}</div>
@@ -126,6 +168,8 @@ const PrimeExternalLearningContainer = () => {
   const { user } = useUserContext() || {};
   const account = user?.account as PrimeAccount;
   const canAdd = canAddExternalLearning(account);
+  const deviceContext = useDeviceTypeContext();
+  const isMobile = deviceContext.isMobile || deviceContext.isTablet;
   const sentinelRef = useRef(null);
   useLoadMore({ items: submissions, callback: loadMore, elementRef: sentinelRef });
 
@@ -137,7 +181,9 @@ const PrimeExternalLearningContainer = () => {
   return (
     <ALMErrorBoundary>
       <Provider theme={lightTheme} colorScheme={'light'}>
-        <div className={styles.pageContainer}>
+        <div
+          className={`${styles.pageContainer}${isMobile && !isLoading && submissions.length > 0 && canAdd ? ` ${styles.pageContainerStickyOffset}` : ''}`}
+        >
           <div className={styles.headerContainer}>
             <ExternalLearningBreadcrumb onMyLearningClick={handleNavigateToMyLearning} />
             <div className={styles.header}>
@@ -148,7 +194,7 @@ const PrimeExternalLearningContainer = () => {
               >
                 {GetTranslation('alm.text.externalLearning', true)}
               </Heading>
-              {!isLoading && submissions.length > 0 && canAdd && (
+              {!isMobile && !isLoading && submissions.length > 0 && canAdd && (
                 <button
                   className={`almButton primary ${styles.addButton}`}
                   onClick={() => getALMObject().navigateToAddExternalLearningPage()}
@@ -167,13 +213,29 @@ const PrimeExternalLearningContainer = () => {
           {!isLoading && submissions.length > 0 && (
             <>
               {!canAdd && <NoNewRequestsBanner />}
-              <SubmissionsTable submissions={submissions} />
+              {isMobile ? (
+                <SubmissionsCardList submissions={submissions} />
+              ) : (
+                <SubmissionsTable submissions={submissions} />
+              )}
             </>
           )}
           <div ref={sentinelRef} id="load-more-external-learnings">
             {isLoadingMore && <ALMLoader classes={styles.loadMoreLoader} />}
           </div>
         </div>
+
+        {isMobile && !isLoading && submissions.length > 0 && canAdd && (
+          <div className={styles.stickyAddBar}>
+            <button
+              className={`almButton primary ${styles.stickyAddButton}`}
+              onClick={() => getALMObject().navigateToAddExternalLearningPage()}
+            >
+              {PLUS_ICON()}
+              {GetTranslation('alm.text.externalLearning.addButton', true)}
+            </button>
+          </div>
+        )}
       </Provider>
     </ALMErrorBoundary>
   );

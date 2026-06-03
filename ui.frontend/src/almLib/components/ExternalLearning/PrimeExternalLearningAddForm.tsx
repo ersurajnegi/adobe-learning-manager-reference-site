@@ -7,6 +7,7 @@ import { ALMPopup, ALMPopupContent } from '../ALMPopup/ALMPopup';
 import { canAddExternalLearning, getALMObject } from '../../utils/global';
 import { GetTranslation } from '../../utils/translationService';
 import { useUserContext } from '../../contextProviders/userContextProvider';
+import { useDeviceTypeContext } from '../../contextProviders/DeviceContextProvider';
 import { useExternalLearningAddForm } from '../../hooks/externalLearning';
 import { useExternalLearningForm } from '../../hooks/externalLearning/useExternalLearningForm';
 import { PrimeAccount } from '../../models/PrimeModels';
@@ -19,6 +20,8 @@ import styles from './PrimeExternalLearningAddForm.module.css';
 const AddFormContent = () => {
   const { externalLearningForm, isLoading, submitExternalLearning } = useExternalLearningAddForm();
   const formState = useExternalLearningForm(externalLearningForm);
+  const deviceContext = useDeviceTypeContext();
+  const isMobile = deviceContext.isMobile || deviceContext.isTablet;
   const navTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const closeToastRef = useRef<(() => void) | null>(null);
 
@@ -31,6 +34,20 @@ const AddFormContent = () => {
     return () => {
       if (navTimerRef.current !== null) clearTimeout(navTimerRef.current);
       dismissActiveToast();
+    };
+  }, []);
+
+  useEffect(() => {
+    const OriginalResizeObserver = window.ResizeObserver;
+    window.ResizeObserver = class extends OriginalResizeObserver {
+      constructor(callback: ResizeObserverCallback) {
+        super((entries, observer) => {
+          requestAnimationFrame(() => callback(entries, observer));
+        });
+      }
+    };
+    return () => {
+      window.ResizeObserver = OriginalResizeObserver;
     };
   }, []);
 
@@ -84,7 +101,9 @@ const AddFormContent = () => {
   return (
     <ALMErrorBoundary>
       <Provider theme={lightTheme} colorScheme={'light'}>
-        <div className={styles.pageContainer}>
+        <div
+          className={`${styles.pageContainer}${isMobile ? ` ${styles.pageContainerStickyOffset}` : ''}`}
+        >
           <div className={styles.headerContainer}>
             <ExternalLearningBreadcrumb
               onMyLearningClick={handleNavigateToMyLearning}
@@ -99,21 +118,23 @@ const AddFormContent = () => {
               >
                 {GetTranslation('alm.text.addExternalLearning', true)}
               </Heading>
-              <div className={styles.actions}>
-                <button className={`almButton ${styles.cancelButton}`} onClick={handleCancel}>
-                  {GetTranslation('alm.text.cancel', true)}
-                </button>
-                <button
-                  className="almButton primary"
-                  type="button"
-                  disabled={isUploading || isSubmitting}
-                  onClick={() => {
-                    if (validateForm()) setIsConfirmOpen(true);
-                  }}
-                >
-                  {GetTranslation('alm.text.submit', true)}
-                </button>
-              </div>
+              {!isMobile && (
+                <div className={styles.actions}>
+                  <button className={`almButton ${styles.cancelButton}`} onClick={handleCancel}>
+                    {GetTranslation('alm.text.cancel', true)}
+                  </button>
+                  <button
+                    className="almButton primary"
+                    type="button"
+                    disabled={isUploading || isSubmitting}
+                    onClick={() => {
+                      if (validateForm()) setIsConfirmOpen(true);
+                    }}
+                  >
+                    {GetTranslation('alm.text.submit', true)}
+                  </button>
+                </div>
+              )}
             </div>
 
             <p className={styles.description}>
@@ -159,6 +180,27 @@ const AddFormContent = () => {
             </ALMPopupContent>
           </ALMPopup>
         </div>
+
+        {isMobile && (
+          <div className={styles.stickyActionsBar}>
+            <button
+              className={`almButton ${styles.cancelButton} ${styles.stickyActionButton}`}
+              onClick={handleCancel}
+            >
+              {GetTranslation('alm.text.cancel', true)}
+            </button>
+            <button
+              className={`almButton primary ${styles.stickyActionButton}`}
+              type="button"
+              disabled={isUploading || isSubmitting}
+              onClick={() => {
+                if (validateForm()) setIsConfirmOpen(true);
+              }}
+            >
+              {GetTranslation('alm.text.submit', true)}
+            </button>
+          </div>
+        )}
         <ToastContainer />
       </Provider>
     </ALMErrorBoundary>

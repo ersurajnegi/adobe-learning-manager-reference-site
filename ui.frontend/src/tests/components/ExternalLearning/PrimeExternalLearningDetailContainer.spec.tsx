@@ -51,6 +51,10 @@ jest.mock('@components/ExternalLearning/ExternalLearningBreadcrumb', () => ({
   default: () => null,
 }));
 
+jest.mock('@contextProviders/DeviceContextProvider', () => ({
+  useDeviceTypeContext: jest.fn(),
+}));
+
 // ALMLoader/ALMErrorBoundary internally use react-intl's useIntl(), which throws without an
 // IntlProvider ancestor. Stub them so we don't have to wrap the entire test tree.
 jest.mock('../../../almLib/components/Common/ALMLoader', () => ({
@@ -95,6 +99,7 @@ import * as externalLearningHooks from '@hooks/externalLearning';
 import * as globalUtils from '@utils/global';
 import * as translationService from '@utils/translationService';
 import * as dateTime from '@utils/dateTime';
+import * as DeviceContextProvider from '@contextProviders/DeviceContextProvider';
 
 const mockUseDetail = externalLearningHooks.useExternalLearningDetail as jest.MockedFunction<typeof externalLearningHooks.useExternalLearningDetail>;
 const mockGetALMConfig = globalUtils.getALMConfig as jest.MockedFunction<typeof globalUtils.getALMConfig>;
@@ -102,6 +107,10 @@ const mockGetALMObject = globalUtils.getALMObject as jest.MockedFunction<typeof 
 const mockGetTranslation = translationService.GetTranslation as jest.MockedFunction<typeof translationService.GetTranslation>;
 const mockGetTranslationsReplaced = (translationService as any).GetTranslationsReplaced as jest.MockedFunction<any>;
 const mockModifyTimeDDMMYY = dateTime.modifyTimeDDMMYY as jest.MockedFunction<typeof dateTime.modifyTimeDDMMYY>;
+const mockUseDeviceTypeContext = DeviceContextProvider.useDeviceTypeContext as jest.MockedFunction<typeof DeviceContextProvider.useDeviceTypeContext>;
+
+const desktopContext = { isMobile: false, isTablet: false, isDesktop: true } as any;
+const mobileContext = { isMobile: true, isTablet: false, isDesktop: false } as any;
 
 function makeSettings(): any {
   return {
@@ -161,6 +170,8 @@ describe('PrimeExternalLearningDetailContainer', () => {
     mockGetTranslation.mockImplementation((key: string) => key);
     if (mockGetTranslationsReplaced) mockGetTranslationsReplaced.mockImplementation((key: string) => key);
     mockModifyTimeDDMMYY.mockImplementation((d: string) => d || '');
+    // Default to desktop so existing tests are unaffected.
+    mockUseDeviceTypeContext.mockReturnValue(desktopContext);
   });
 
   describe('loading state', () => {
@@ -325,6 +336,127 @@ describe('PrimeExternalLearningDetailContainer', () => {
       // Should not crash when both dates are 'null' string — no form value is set
       fireEvent.click(screen.getByText('text.externallearning.detail.edit'));
       expect(screen.getByTestId('inline-edit-form')).toBeInTheDocument();
+    });
+  });
+
+  describe('responsive layout – desktop', () => {
+    it('statusBadge_rendersInHeaderAlongsideTitle', () => {
+      mockUseDetail.mockReturnValue(makeHookResult() as any);
+      render(<PrimeExternalLearningDetailContainer id="sub:1" />);
+      const heading = screen.getByRole('heading', { name: 'My Course' });
+      const badge = screen.getByTestId('status-badge');
+      // On desktop, status badge is in headerLeft — same parent div as the heading.
+      expect(heading.parentElement).toBe(badge.parentElement);
+    });
+
+    it('statusBadge_rendersBeforeSubmittedLine', () => {
+      mockUseDetail.mockReturnValue(makeHookResult() as any);
+      render(<PrimeExternalLearningDetailContainer id="sub:1" />);
+      const badge = screen.getByTestId('status-badge');
+      const submittedLabel = screen.getByText('text.externallearning.detail.requestSubmittedOn');
+      expect(
+        badge.compareDocumentPosition(submittedLabel) & Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy();
+    });
+
+    it('editButton_renderedInHeaderWhenPending', () => {
+      mockUseDetail.mockReturnValue(makeHookResult() as any);
+      render(<PrimeExternalLearningDetailContainer id="sub:1" />);
+      expect(screen.getByText('text.externallearning.detail.edit')).toBeInTheDocument();
+    });
+
+    it('cancelSubmitButtons_renderedInHeaderWhenEditing', () => {
+      mockUseDetail.mockReturnValue(makeHookResult() as any);
+      render(<PrimeExternalLearningDetailContainer id="sub:1" />);
+      fireEvent.click(screen.getByText('text.externallearning.detail.edit'));
+      expect(screen.getByText('alm.text.cancel')).toBeInTheDocument();
+      expect(screen.getByText('alm.text.submit')).toBeInTheDocument();
+    });
+
+    it('noStickyEditBar_forDesktop', () => {
+      mockUseDetail.mockReturnValue(makeHookResult() as any);
+      render(<PrimeExternalLearningDetailContainer id="sub:1" />);
+      // On desktop there is exactly one edit button (the header one, no sticky bar).
+      expect(screen.getAllByText('text.externallearning.detail.edit')).toHaveLength(1);
+    });
+  });
+
+  describe('responsive layout – mobile', () => {
+    beforeEach(() => {
+      mockUseDeviceTypeContext.mockReturnValue(mobileContext);
+    });
+
+    it('statusBadge_rendersAfterSubmittedLine', () => {
+      mockUseDetail.mockReturnValue(makeHookResult() as any);
+      render(<PrimeExternalLearningDetailContainer id="sub:1" />);
+      const badge = screen.getByTestId('status-badge');
+      const submittedLabel = screen.getByText('text.externallearning.detail.requestSubmittedOn');
+      // On mobile, badge is in mobileBadge div — different parent from heading.
+      expect(
+        submittedLabel.compareDocumentPosition(badge) & Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy();
+    });
+
+    it('statusBadge_notInHeaderAlongsideTitle', () => {
+      mockUseDetail.mockReturnValue(makeHookResult() as any);
+      render(<PrimeExternalLearningDetailContainer id="sub:1" />);
+      const heading = screen.getByRole('heading', { name: 'My Course' });
+      const badge = screen.getByTestId('status-badge');
+      // On mobile, badge is in mobileBadge div — different parent from heading.
+      expect(heading.parentElement).not.toBe(badge.parentElement);
+    });
+
+    it('stickyEditBar_shownForPendingSubmission', () => {
+      mockUseDetail.mockReturnValue(makeHookResult() as any);
+      render(<PrimeExternalLearningDetailContainer id="sub:1" />);
+      // On mobile the edit button lives in the sticky bar (header button suppressed).
+      expect(screen.getByText('text.externallearning.detail.edit')).toBeInTheDocument();
+    });
+
+    it('stickyEditBar_notShownForApprovedSubmission', () => {
+      mockUseDetail.mockReturnValue(
+        makeHookResult({ submission: makeSubmission({ status: 'APPROVED' }) }) as any
+      );
+      render(<PrimeExternalLearningDetailContainer id="sub:1" />);
+      expect(screen.queryByText('text.externallearning.detail.edit')).toBeNull();
+    });
+
+    it('stickyEditBar_notShownForRejectedSubmission', () => {
+      mockUseDetail.mockReturnValue(
+        makeHookResult({ submission: makeSubmission({ status: 'REJECTED' }) }) as any
+      );
+      render(<PrimeExternalLearningDetailContainer id="sub:1" />);
+      expect(screen.queryByText('text.externallearning.detail.edit')).toBeNull();
+    });
+
+    it('clickEdit_showsStickyActionsBar_withCancelAndSubmit', () => {
+      mockUseDetail.mockReturnValue(makeHookResult() as any);
+      render(<PrimeExternalLearningDetailContainer id="sub:1" />);
+      fireEvent.click(screen.getByText('text.externallearning.detail.edit'));
+      expect(screen.getByText('alm.text.cancel')).toBeInTheDocument();
+      expect(screen.getByText('alm.text.submit')).toBeInTheDocument();
+      // Sticky edit bar is replaced by sticky actions bar.
+      expect(screen.queryByText('text.externallearning.detail.edit')).toBeNull();
+    });
+
+    it('clickCancel_inStickyBar_returnsToViewMode', () => {
+      mockUseDetail.mockReturnValue(makeHookResult() as any);
+      render(<PrimeExternalLearningDetailContainer id="sub:1" />);
+      fireEvent.click(screen.getByText('text.externallearning.detail.edit'));
+      fireEvent.click(screen.getByText('alm.text.cancel'));
+      expect(screen.queryByTestId('inline-edit-form')).toBeNull();
+      expect(screen.getByText('text.externallearning.detail.edit')).toBeInTheDocument();
+    });
+
+    it('sideColumn_attachmentsRenderedAfterEnrichedFields', () => {
+      mockUseDetail.mockReturnValue(makeHookResult() as any);
+      render(<PrimeExternalLearningDetailContainer id="sub:1" />);
+      const heading = screen.getByRole('heading', { name: 'My Course' });
+      const attachmentLabel = screen.getByText('text.externallearning.attachments');
+      // On mobile the sideColumn renders outside contentBody, after the fields column.
+      expect(
+        heading.compareDocumentPosition(attachmentLabel) & Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy();
     });
   });
 });

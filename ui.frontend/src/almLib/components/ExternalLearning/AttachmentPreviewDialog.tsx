@@ -53,7 +53,7 @@ const AttachmentPreviewDialog = ({ open, onClose, url, fileName }: Props) => {
     <DialogContainer onDismiss={onClose} isDismissable>
       {open && (
         <Dialog UNSAFE_className={styles.previewDialog}>
-          <Heading>{fileName}</Heading>
+          <Heading UNSAFE_className={styles.previewDialogHeading}>{fileName}</Heading>
           <Divider />
           <Content UNSAFE_className={styles.previewContent}>
             {(!safe || !isSupported) && (

@@ -29,6 +29,12 @@ governing permissions and limitations under the License.
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
+  gap: 6px;
+  padding-right: 6px;
+  padding-left: 0;
+}
+.mobileExternalLearning {
+  padding: 8px 0 4px;
 }
 .label {
   font-size: var(--prime-font-size-28);

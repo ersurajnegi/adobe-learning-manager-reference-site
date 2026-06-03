@@ -42,7 +42,7 @@ const PrimeExternalLearningDetailContainer = ({ id }: Props) => {
     useExternalLearningDetail(id);
   const locale = getALMConfig().locale || 'en-US';
   const deviceContext = useDeviceTypeContext();
-  const isMobile = deviceContext.isMobile || deviceContext.isTablet;
+  const isMobileOrTablet = deviceContext.isMobile || deviceContext.isTablet;
   const [previewOpen, setPreviewOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [editKey, setEditKey] = useState(0);
@@ -81,11 +81,55 @@ const PrimeExternalLearningDetailContainer = ({ id }: Props) => {
   // Without this branch the page would render blank, which looks like an infinite loader.
   const hasLoadError = !isLoading && !submission && (errorCode || !id);
 
+  const sideColumnJSX = submission ? (
+    <div className={`${styles.sideColumn}${isMobileOrTablet ? ` ${styles.mobileSideColumn}` : ''}`}>
+      <div className={styles.fieldItem}>
+        <span className={styles.fieldLabel}>
+          {GetTranslation('text.externallearning.attachments')}
+        </span>
+        {submissionUrl ? (
+          <div className={styles.attachmentRow}>
+            <span className={styles.attachmentName}>{attachmentFileName}</span>
+            <div className={styles.attachmentActions}>
+              <button className={styles.attachmentAction} onClick={() => setPreviewOpen(true)}>
+                {GetTranslation('text.externallearning.detail.view')}
+              </button>
+              <button
+                className={styles.attachmentAction}
+                onClick={() => handleDownload(submissionUrl, attachmentFileName)}
+              >
+                {GetTranslation('text.externallearning.detail.download')}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <span className={styles.fieldValue}>-</span>
+        )}
+      </div>
+
+      {isMobileOrTablet && <div className={`${styles.divider} ${styles.mobileReviewerDivider}`} />}
+      <div className={styles.fieldItem}>
+        <span className={styles.fieldLabel}>
+          {GetTranslation('text.externallearning.detail.reviewerRemarks')}
+        </span>
+        <span className={styles.fieldValue}>{reviewerRemarks || '-'}</span>
+        {(reviewerName || submission?.reviewedAt) && (
+          <span className={styles.reviewedByLine}>
+            {GetTranslationsReplaced('alm.externalLearning.reviewedByOn', {
+              name: reviewerName,
+              date: modifyTimeDDMMYY(submission?.reviewedAt || '', locale),
+            })}
+          </span>
+        )}
+      </div>
+    </div>
+  ) : null;
+
   return (
     <ALMErrorBoundary>
       <Provider theme={lightTheme} colorScheme={'light'}>
         <div
-          className={`${styles.pageContainer}${isMobile && submission && status === 'PENDING' ? ` ${styles.pageContainerStickyOffset}` : ''}`}
+          className={`${styles.pageContainer}${isMobileOrTablet && submission && status === 'PENDING' ? ` ${styles.pageContainerStickyOffset}` : ''}`}
         >
           <div className={styles.headerContainer}>
             <ExternalLearningBreadcrumb
@@ -103,159 +147,101 @@ const PrimeExternalLearningDetailContainer = ({ id }: Props) => {
             </div>
           )}
 
-          {!isLoading &&
-            submission &&
-            (() => {
-              const sideColumnJSX = (
-                <div
-                  className={`${styles.sideColumn}${isMobile ? ` ${styles.mobileSideColumn}` : ''}`}
-                >
-                  <div className={styles.fieldItem}>
-                    <span className={styles.fieldLabel}>
-                      {GetTranslation('text.externallearning.attachments')}
-                    </span>
-                    {submissionUrl ? (
-                      <div className={styles.attachmentRow}>
-                        <span className={styles.attachmentName}>{attachmentFileName}</span>
-                        <div className={styles.attachmentActions}>
-                          <button
-                            className={styles.attachmentAction}
-                            onClick={() => setPreviewOpen(true)}
-                          >
-                            {GetTranslation('text.externallearning.detail.view')}
-                          </button>
-                          <button
-                            className={styles.attachmentAction}
-                            onClick={() => handleDownload(submissionUrl, attachmentFileName)}
-                          >
-                            {GetTranslation('text.externallearning.detail.download')}
-                          </button>
-                        </div>
-                      </div>
-                    ) : (
-                      <span className={styles.fieldValue}>-</span>
-                    )}
-                  </div>
-
-                  {isMobile && (
-                    <div className={`${styles.divider} ${styles.mobileReviewerDivider}`} />
-                  )}
-                  <div className={styles.fieldItem}>
-                    <span className={styles.fieldLabel}>
-                      {GetTranslation('text.externallearning.detail.reviewerRemarks')}
-                    </span>
-                    <span className={styles.fieldValue}>{reviewerRemarks || '-'}</span>
-                    {(reviewerName || submission?.reviewedAt) && (
-                      <span className={styles.reviewedByLine}>
-                        {GetTranslationsReplaced('alm.externalLearning.reviewedByOn', {
-                          name: reviewerName,
-                          date: modifyTimeDDMMYY(submission?.reviewedAt || '', locale),
-                        })}
-                      </span>
-                    )}
-                  </div>
+          {!isLoading && submission && (
+            <>
+              {/* Header: title + status (desktop only) on left, action buttons on right */}
+              <div className={styles.header}>
+                <div className={styles.headerLeft}>
+                  <Heading
+                    level={1}
+                    UNSAFE_className={styles.label}
+                    data-automationid="externalLearningDetailHeading"
+                  >
+                    {title}
+                  </Heading>
+                  {!isMobileOrTablet && <StatusBadge status={status} />}
                 </div>
-              );
 
-              return (
-                <>
-                  {/* Header: title + status (desktop only) on left, action buttons on right */}
-                  <div className={styles.header}>
-                    <div className={styles.headerLeft}>
-                      <Heading
-                        level={1}
-                        UNSAFE_className={styles.label}
-                        data-automationid="externalLearningDetailHeading"
-                      >
-                        {title}
-                      </Heading>
-                      {!isMobile && <StatusBadge status={status} />}
-                    </div>
+                {!isMobileOrTablet && status === 'PENDING' && !isEditing && (
+                  <button
+                    className={`almButton primary ${styles.editButton}`}
+                    onClick={handleStartEdit}
+                  >
+                    {GetTranslation('text.externallearning.detail.edit')}
+                  </button>
+                )}
 
-                    {!isMobile && status === 'PENDING' && !isEditing && (
-                      <button
-                        className={`almButton primary ${styles.editButton}`}
-                        onClick={handleStartEdit}
-                      >
-                        {GetTranslation('text.externallearning.detail.edit')}
-                      </button>
-                    )}
-
-                    {isEditing && !isMobile && (
-                      <div className={styles.editActions}>
-                        <button
-                          className={`almButton ${styles.cancelButton}`}
-                          onClick={() => setIsEditing(false)}
-                        >
-                          {GetTranslation('alm.text.cancel', true)}
-                        </button>
-                        <button
-                          className="almButton primary"
-                          onClick={() => setPendingSubmit(true)}
-                        >
-                          {GetTranslation('alm.text.submit', true)}
-                        </button>
-                      </div>
-                    )}
+                {isEditing && !isMobileOrTablet && (
+                  <div className={styles.editActions}>
+                    <button
+                      className={`almButton ${styles.cancelButton}`}
+                      onClick={() => setIsEditing(false)}
+                    >
+                      {GetTranslation('alm.text.cancel', true)}
+                    </button>
+                    <button className="almButton primary" onClick={() => setPendingSubmit(true)}>
+                      {GetTranslation('alm.text.submit', true)}
+                    </button>
                   </div>
+                )}
+              </div>
 
-                  {modifiedAt && (
-                    <p className={styles.submittedLine}>
-                      <span className={styles.submittedLabel}>
-                        {GetTranslation('text.externallearning.detail.requestSubmittedOn')}
-                      </span>{' '}
-                      <span className={styles.submittedDate}>
-                        {modifyTimeDDMMYY(modifiedAt, locale)}
-                      </span>
-                    </p>
-                  )}
-                  {/* On mobile/tablet: status badge appears below the submitted-on line */}
-                  {isMobile && (
-                    <div className={styles.mobileBadge}>
-                      <StatusBadge status={status} />
-                    </div>
-                  )}
+              {modifiedAt && (
+                <p className={styles.submittedLine}>
+                  <span className={styles.submittedLabel}>
+                    {GetTranslation('text.externallearning.detail.requestSubmittedOn')}
+                  </span>{' '}
+                  <span className={styles.submittedDate}>
+                    {modifyTimeDDMMYY(modifiedAt, locale)}
+                  </span>
+                </p>
+              )}
+              {/* On mobile/tablet: status badge appears below the submitted-on line */}
+              {isMobileOrTablet && (
+                <div className={styles.mobileBadge}>
+                  <StatusBadge status={status} />
+                </div>
+              )}
 
-                  {!isMobile && <div className={styles.divider} />}
+              {!isMobileOrTablet && <div className={styles.divider} />}
 
-                  {/* Edit mode: inline form */}
-                  {isEditing && settings && (
-                    <InlineEditForm
-                      key={editKey}
-                      submissionId={id}
-                      settings={settings}
-                      formOptions={editFormOptions}
-                      pendingSubmit={pendingSubmit}
-                      onClearPendingSubmit={() => setPendingSubmit(false)}
-                      onSuccess={() => getALMObject().navigateToExternalLearningPage()}
-                    />
-                  )}
+              {/* Edit mode: inline form */}
+              {isEditing && settings && (
+                <InlineEditForm
+                  key={editKey}
+                  submissionId={id}
+                  settings={settings}
+                  formOptions={editFormOptions}
+                  pendingSubmit={pendingSubmit}
+                  onClearPendingSubmit={() => setPendingSubmit(false)}
+                  onSuccess={() => getALMObject().navigateToExternalLearningPage()}
+                />
+              )}
 
-                  {/* View mode: desktop = two-column, mobile = fields then side */}
-                  {!isEditing && (
-                    <>
-                      <div className={styles.contentBody}>
-                        <div className={styles.fieldsColumn}>
-                          {enrichedFields.map(field => (
-                            <div key={field.id} className={styles.fieldItem}>
-                              <span className={styles.fieldLabel}>{getFieldLabel(field)}</span>
-                              <span className={styles.fieldValue}>
-                                {renderFieldValue(field, locale)}
-                              </span>
-                            </div>
-                          ))}
+              {/* View mode: desktop = two-column, mobile = fields then side */}
+              {!isEditing && (
+                <>
+                  <div className={styles.contentBody}>
+                    <div className={styles.fieldsColumn}>
+                      {enrichedFields.map(field => (
+                        <div key={field.id} className={styles.fieldItem}>
+                          <span className={styles.fieldLabel}>{getFieldLabel(field)}</span>
+                          <span className={styles.fieldValue}>
+                            {renderFieldValue(field, locale)}
+                          </span>
                         </div>
-                        {!isMobile && sideColumnJSX}
-                      </div>
-                      {isMobile && sideColumnJSX}
-                    </>
-                  )}
+                      ))}
+                    </div>
+                    {!isMobileOrTablet && sideColumnJSX}
+                  </div>
+                  {isMobileOrTablet && sideColumnJSX}
                 </>
-              );
-            })()}
+              )}
+            </>
+          )}
         </div>
 
-        {isMobile && submission && status === 'PENDING' && !isEditing && (
+        {isMobileOrTablet && submission && status === 'PENDING' && !isEditing && (
           <div className={styles.stickyEditBar}>
             <button
               className={`almButton primary ${styles.stickyEditButton}`}
@@ -266,7 +252,7 @@ const PrimeExternalLearningDetailContainer = ({ id }: Props) => {
           </div>
         )}
 
-        {isMobile && submission && isEditing && (
+        {isMobileOrTablet && submission && isEditing && (
           <div className={styles.stickyEditBar}>
             <button
               className={`almButton ${styles.cancelButton} ${styles.stickyActionButton}`}

@@ -471,9 +471,10 @@ const PrimeCatalogContainer = (props: any) => {
     </>
   );
 
+  const isMyLearning = isMyLearningPage();
   const isQueryPresent = Boolean(query);
   const defaultDescription =
-    isMyLearningPage() && canShowExternalLearning(account)
+    isMyLearning && canShowExternalLearning(account)
       ? defaultMyLearningDescription
       : defaultCatalogDescription;
   const description = isQueryPresent ? null : (props.description ?? defaultDescription);
@@ -523,7 +524,7 @@ const PrimeCatalogContainer = (props: any) => {
               </div>
               {deviceContext.isDesktop && (
                 <div className={styles.sortAndChangeLayoutContainer}>
-                  {isMyLearningPage() && canShowExternalLearning(account) && (
+                  {isMyLearning && canShowExternalLearning(account) && (
                     <button
                       className={styles.externalLearningBtn}
                       onClick={() => getALMObject().navigateToExternalLearningPage()}
@@ -543,7 +544,7 @@ const PrimeCatalogContainer = (props: any) => {
               )}
             </div>
             {(deviceContext.isMobile || deviceContext.isTablet) &&
-              isMyLearningPage() &&
+              isMyLearning &&
               canShowExternalLearning(account) && (
                 <div className={styles.mobileExternalLearning}>
                   <button

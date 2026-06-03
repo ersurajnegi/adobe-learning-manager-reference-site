@@ -21,7 +21,7 @@ const AddFormContent = () => {
   const { externalLearningForm, isLoading, submitExternalLearning } = useExternalLearningAddForm();
   const formState = useExternalLearningForm(externalLearningForm);
   const deviceContext = useDeviceTypeContext();
-  const isMobile = deviceContext.isMobile || deviceContext.isTablet;
+  const isMobileOrTablet = deviceContext.isMobile || deviceContext.isTablet;
   const navTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const closeToastRef = useRef<(() => void) | null>(null);
 
@@ -37,15 +37,23 @@ const AddFormContent = () => {
     };
   }, []);
 
+  // React Spectrum's layout components (e.g. Flex/View) trigger synchronous
+  // ResizeObserver notifications that fire outside a requestAnimationFrame,
+  // causing "ResizeObserver loop completed with undelivered notifications"
+  // console errors on mobile viewports. Wrapping callbacks in rAF silences it.
+  // Guard prevents double-patching if AddFormContent ever mounts twice.
   useEffect(() => {
+    if ((window.ResizeObserver as any).__rAFPatched) return;
     const OriginalResizeObserver = window.ResizeObserver;
-    window.ResizeObserver = class extends OriginalResizeObserver {
+    const PatchedResizeObserver = class extends OriginalResizeObserver {
       constructor(callback: ResizeObserverCallback) {
         super((entries, observer) => {
           requestAnimationFrame(() => callback(entries, observer));
         });
       }
     };
+    (PatchedResizeObserver as any).__rAFPatched = true;
+    window.ResizeObserver = PatchedResizeObserver;
     return () => {
       window.ResizeObserver = OriginalResizeObserver;
     };
@@ -102,7 +110,7 @@ const AddFormContent = () => {
     <ALMErrorBoundary>
       <Provider theme={lightTheme} colorScheme={'light'}>
         <div
-          className={`${styles.pageContainer}${isMobile ? ` ${styles.pageContainerStickyOffset}` : ''}`}
+          className={`${styles.pageContainer}${isMobileOrTablet ? ` ${styles.pageContainerStickyOffset}` : ''}`}
         >
           <div className={styles.headerContainer}>
             <ExternalLearningBreadcrumb
@@ -118,7 +126,7 @@ const AddFormContent = () => {
               >
                 {GetTranslation('alm.text.addExternalLearning', true)}
               </Heading>
-              {!isMobile && (
+              {!isMobileOrTablet && (
                 <div className={styles.actions}>
                   <button className={`almButton ${styles.cancelButton}`} onClick={handleCancel}>
                     {GetTranslation('alm.text.cancel', true)}
@@ -181,7 +189,7 @@ const AddFormContent = () => {
           </ALMPopup>
         </div>
 
-        {isMobile && (
+        {isMobileOrTablet && (
           <div className={styles.stickyActionsBar}>
             <button
               className={`almButton ${styles.cancelButton} ${styles.stickyActionButton}`}

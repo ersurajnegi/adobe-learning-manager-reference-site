@@ -169,7 +169,7 @@ const PrimeExternalLearningContainer = () => {
   const account = user?.account as PrimeAccount;
   const canAdd = canAddExternalLearning(account);
   const deviceContext = useDeviceTypeContext();
-  const isMobile = deviceContext.isMobile || deviceContext.isTablet;
+  const isMobileOrTablet = deviceContext.isMobile || deviceContext.isTablet;
   const sentinelRef = useRef(null);
   useLoadMore({ items: submissions, callback: loadMore, elementRef: sentinelRef });
 
@@ -182,7 +182,7 @@ const PrimeExternalLearningContainer = () => {
     <ALMErrorBoundary>
       <Provider theme={lightTheme} colorScheme={'light'}>
         <div
-          className={`${styles.pageContainer}${isMobile && !isLoading && submissions.length > 0 && canAdd ? ` ${styles.pageContainerStickyOffset}` : ''}`}
+          className={`${styles.pageContainer}${isMobileOrTablet && !isLoading && submissions.length > 0 && canAdd ? ` ${styles.pageContainerStickyOffset}` : ''}`}
         >
           <div className={styles.headerContainer}>
             <ExternalLearningBreadcrumb onMyLearningClick={handleNavigateToMyLearning} />
@@ -194,7 +194,7 @@ const PrimeExternalLearningContainer = () => {
               >
                 {GetTranslation('alm.text.externalLearning', true)}
               </Heading>
-              {!isMobile && !isLoading && submissions.length > 0 && canAdd && (
+              {!isMobileOrTablet && !isLoading && submissions.length > 0 && canAdd && (
                 <button
                   className={`almButton primary ${styles.addButton}`}
                   onClick={() => getALMObject().navigateToAddExternalLearningPage()}
@@ -213,7 +213,7 @@ const PrimeExternalLearningContainer = () => {
           {!isLoading && submissions.length > 0 && (
             <>
               {!canAdd && <NoNewRequestsBanner />}
-              {isMobile ? (
+              {isMobileOrTablet ? (
                 <SubmissionsCardList submissions={submissions} />
               ) : (
                 <SubmissionsTable submissions={submissions} />
@@ -225,7 +225,7 @@ const PrimeExternalLearningContainer = () => {
           </div>
         </div>
 
-        {isMobile && !isLoading && submissions.length > 0 && canAdd && (
+        {isMobileOrTablet && !isLoading && submissions.length > 0 && canAdd && (
           <div className={styles.stickyAddBar}>
             <button
               className={`almButton primary ${styles.stickyAddButton}`}

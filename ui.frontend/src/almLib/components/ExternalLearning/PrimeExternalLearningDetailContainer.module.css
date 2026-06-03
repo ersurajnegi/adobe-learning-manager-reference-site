@@ -76,7 +76,7 @@
   left: 16px;
   right: 16px;
   z-index: 100;
-  background: #ffffff;
+  background: var(--prime-color-white);
   box-shadow: 0px 4px 16px #00000029;
   border-radius: 12px;
   padding: 16px;
@@ -236,8 +236,7 @@
 
 .previewDialogHeading {
   white-space: normal;
-  word-break: break-all;
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
 }
 
 .previewContent {
@@ -302,6 +301,7 @@
 
   .sideColumn {
     width: 220px;
+    gap: 0;
   }
 
   .attachmentRow {
@@ -309,10 +309,6 @@
     align-items: center;
     flex-wrap: wrap;
     gap: 12px;
-  }
-
-  .sideColumn {
-    gap: 0;
   }
 }
 

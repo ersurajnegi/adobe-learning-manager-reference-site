@@ -26,12 +26,14 @@ export type PrimeGradebookModuleTableProps = {
   loResources: PrimeLearningObjectResource[];
   aggregateFormatted: string;
   enrollment: PrimeLearningObjectInstanceEnrollment | null | undefined;
+  hasOptionalLoResources: boolean;
 };
 
 const PrimeGradebookModuleTable: React.FC<PrimeGradebookModuleTableProps> = ({
   loResources,
   aggregateFormatted,
   enrollment,
+  hasOptionalLoResources,
 }) => {
   const { user } = useUserContext() || {};
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
@@ -91,6 +93,7 @@ const PrimeGradebookModuleTable: React.FC<PrimeGradebookModuleTableProps> = ({
               loResource={loResource}
               contentLocale={contentLocale}
               enrollment={enrollment}
+              hasOptionalLoResources={hasOptionalLoResources}
             />
           ))}
         </tbody>

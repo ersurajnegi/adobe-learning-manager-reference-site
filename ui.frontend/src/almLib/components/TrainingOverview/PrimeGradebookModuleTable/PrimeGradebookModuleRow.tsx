@@ -36,19 +36,21 @@ export type PrimeGradebookModuleRowProps = {
   loResource: PrimeLearningObjectResource;
   contentLocale: string;
   enrollment: PrimeLearningObjectInstanceEnrollment | null | undefined;
+  hasOptionalLoResources: boolean;
 };
 
 const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
   loResource,
   contentLocale,
   enrollment,
+  hasOptionalLoResources,
 }) => {
   const meta = getPreferredLocalizedMetadata(
     loResource.localizedMetadata,
     contentLocale
   ) as PrimeLocalizationMetadata;
 
-  const loResourceGrade = getGradeFormLoResource(enrollment?.loResourceGrades, loResource.id);
+  const loResourceGrade = getGradeFormLoResource(loResource.id, enrollment?.loResourceGrades);
 
   const numericWeight = getModuleGradebookWeight(loResource);
   const weightLabel =
@@ -71,7 +73,7 @@ const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
   const maxScore = loResourceGrade?.maxScore || 0;
 
   const scorePrimary =
-    scorePercent !== null && !Number.isNaN(scorePercent)
+    scorePercent !== null
       ? GetTranslationsReplaced(
           'alm.overview.gradebook.scorePercentLine',
           { percent: parseFloat(scorePercent.toFixed(1)) },
@@ -88,7 +90,10 @@ const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
         )
       : null;
 
-  const contribution = getWeightedContributionPercent(numericWeight, scorePercent);
+  const contribution =
+    loResource.weight != null && scorePercent !== null
+      ? getWeightedContributionPercent(loResource.weight, scorePercent)
+      : null;
   const contributionLabel =
     contribution !== null
       ? formatGradebookPercent(contribution)
@@ -96,9 +101,11 @@ const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
 
   const title = meta?.name ?? '';
   const typeSubtitle = getModuleFormatLabel(loResource);
-  const moduleScoring = loResource.multipleAttempt?.moduleScoring;
+  const moduleScoring = loResource.multipleAttemptEnabled
+    ? loResource.multipleAttempt?.moduleScoring
+    : null;
 
-  const isMandatory = loResource.mandatory;
+  const isOptional = hasOptionalLoResources ? loResource.mandatory === false : false;
   return (
     <tr className={styles.row} data-automationid={`gradebook-row-${loResource.id}`}>
       <td className={styles.cellModule}>
@@ -114,19 +121,19 @@ const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
               </span>
             </>
           ) : null}
-          {isMandatory ? (
-            <span
-              className={styles.pillRequired}
-              data-automationid={`gradebook-required-${loResource.id}`}
-            >
-              {GetTranslation('alm.overview.section.required', true)}
-            </span>
-          ) : (
+          {isOptional ? (
             <span
               className={styles.optionalInline}
               data-automationid={`gradebook-optional-${loResource.id}`}
             >
               {GetTranslation('alm.overview.section.optional', true)}
+            </span>
+          ) : (
+            <span
+              className={styles.pillRequired}
+              data-automationid={`gradebook-required-${loResource.id}`}
+            >
+              {GetTranslation('alm.overview.section.required', true)}
             </span>
           )}
           {moduleScoring ? (

@@ -140,6 +140,7 @@ import {
   storeActionInNonLoggedMode,
 } from '../../../utils/overview';
 import { getFormattedPrice } from '../../../utils/price';
+import { formatGradebookPercent } from '../../../utils/gradebookUtils';
 import {
   GetTranslation,
   GetTranslationReplaced,
@@ -186,7 +187,7 @@ import {
   subLoHasResources,
 } from '../../../utils/lo-utils';
 import { downloadFile } from '../../../utils/widgets/utils';
-import { useProfile, useTrainingCompletionStatusCard } from '../../../hooks';
+import { useProfile } from '../../../hooks';
 import { PrimeEvent } from '../../../utils/widgets/common';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
 import { useDeviceTypeContext } from '../../../contextProviders/DeviceContextProvider';
@@ -2281,17 +2282,17 @@ const PrimeTrainingPageMetaData: React.FC<{
       ? true
       : false;
   }, [mandatoryModulesCount, coreContentCompleted, isLP, alternateCompletedCount]);
-  const { minimumAggregateScoreRounded, currentAggregatePercent } = useTrainingCompletionStatusCard(
-    { training, trainingInstance, enrollment, isEnrolled, loType }
-  );
+
+  const minimumRequiredScore: number | null = training.gradebookPassingScore ?? null;
+  const currentAggregateScore: number | null = enrollment?.score ?? null;
 
   const showCompletionStatus = () => {
     const totalCount = !isCourse ? training?.subLOs.length : coreContentModules?.length;
 
     const minimumAggregateScore =
-      (minimumAggregateScoreRounded !== null && (
+      (minimumRequiredScore !== null && (
         <div className={styles.bodyText}>
-          {minimumAggregateScoreRounded}%{' '}
+          {minimumRequiredScore}%{' '}
           {GetTranslation('alm.overview.gradebook.footer.aggregateScore', true)}
           <ALMTooltip
             message={GetTranslation('alm.overview.gradebook.aggregateScore.tooltip', true)}
@@ -2300,10 +2301,10 @@ const PrimeTrainingPageMetaData: React.FC<{
       )) ||
       null;
 
-    const currentAggregatePercentRow =
-      (currentAggregatePercent !== null && (
+    const currentAggregateRow =
+      (isCourse && currentAggregateScore !== null && (
         <div className={styles.bodyText}>
-          {currentAggregatePercent}%{' '}
+          {formatGradebookPercent(currentAggregateScore)}{' '}
           {GetTranslation('alm.overview.gradebook.completed.aggregateScore', true)}
         </div>
       )) ||
@@ -2326,7 +2327,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           GetTranslation('alm.catalog.card.completion.status'),
           totalCount
         )}
-        {currentAggregatePercentRow}
+        {currentAggregateRow}
       </div>
     );
     const alternateCompleted = isLP && alternateCompletedCount > 0 && (
@@ -2345,7 +2346,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       !coreContent &&
       !alternateCompleted &&
       !minimumAggregateScore &&
-      !currentAggregatePercentRow
+      !currentAggregateRow
     ) {
       return null;
     }

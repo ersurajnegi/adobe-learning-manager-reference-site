@@ -1,0 +1,69 @@
+'use strict';
+
+module.exports = {
+  roots: ['<rootDir>/src'],
+  collectCoverageFrom: [
+    'src/**/*.{js,jsx,ts,tsx}',
+    '!src/**/*.d.ts',
+    '!src/**/*.{spec,test}.{js,jsx,ts,tsx}',
+    '!src/**/__tests__/**',
+    '!src/tests/**',
+  ],
+  coverageThreshold: {
+    global: {
+      statements: 66,
+      branches: 59,
+      functions: 61,
+      lines: 66,
+    },
+  },
+  setupFiles: ['react-app-polyfill/jsdom'],
+  setupFilesAfterEnv: ['<rootDir>/src/setupTests.ts'],
+  testMatch: [
+    '<rootDir>/src/**/__tests__/**/*.{js,jsx,ts,tsx}',
+    '<rootDir>/src/**/*.{spec,test}.{js,jsx,ts,tsx}',
+  ],
+  testEnvironment: 'jsdom',
+  transform: {
+    '^.+\\.(js|jsx|mjs|cjs|ts|tsx)$': '<rootDir>/config/jest/babelTransform.js',
+    '^.+\\.css$': '<rootDir>/config/jest/cssTransform.js',
+    '^(?!.*\\.(js|jsx|mjs|cjs|ts|tsx|css|json)$)': '<rootDir>/config/jest/fileTransform.js',
+  },
+  transformIgnorePatterns: [
+    '[/\\\\]node_modules[/\\\\](?!(three|three-spritetext)[/\\\\]).+\\.(js|jsx|mjs|cjs|ts|tsx)$',
+    '^.+\\.module\\.(css|sass|scss)$',
+  ],
+  modulePaths: [],
+  moduleNameMapper: {
+    '^react-native$': 'react-native-web',
+    '^.+\\.module\\.(css|sass|scss)$': 'identity-obj-proxy',
+    '^@almLib/(.*)$': '<rootDir>/src/almLib/$1',
+    '^@components/(.*)$': '<rootDir>/src/almLib/components/$1',
+    '^@hooks$': '<rootDir>/src/almLib/hooks/index.ts',
+    '^@hooks/(.*)$': '<rootDir>/src/almLib/hooks/$1',
+    '^@utils/(.*)$': '<rootDir>/src/almLib/utils/$1',
+    '^@models$': '<rootDir>/src/almLib/models/index.ts',
+    '^@models/(.*)$': '<rootDir>/src/almLib/models/$1',
+    '^@almStore/(.*)$': '<rootDir>/src/almLib/store/$1',
+    '^@contextProviders/(.*)$': '<rootDir>/src/almLib/contextProviders/$1',
+    '^@common/(.*)$': '<rootDir>/src/almLib/common/$1',
+    '^@styles/(.*)$': '<rootDir>/src/almLib/styles/$1',
+  },
+  moduleFileExtensions: [
+    'web.js',
+    'js',
+    'web.ts',
+    'ts',
+    'web.tsx',
+    'tsx',
+    'json',
+    'web.jsx',
+    'jsx',
+    'node',
+  ],
+  watchPlugins: [
+    'jest-watch-typeahead/filename',
+    'jest-watch-typeahead/testname',
+  ],
+  resetMocks: true,
+};

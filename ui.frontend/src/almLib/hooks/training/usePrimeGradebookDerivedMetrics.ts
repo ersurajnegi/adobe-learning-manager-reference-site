@@ -23,10 +23,7 @@ import {
   getGradebookPassingCriteriaText,
   getGradebookProgressMetrics,
   getGradebookSummaryState,
-  getLoResourceCompletionTargetCount,
-  hasAnyGradebookContribution,
   normalizeGradebookMetricsModules,
-  sumWeightedGradebookContributions,
   type GradebookSummaryState,
 } from '../../utils/gradebookUtils';
 import { GetTranslation } from '../../utils/translationService';
@@ -42,13 +39,12 @@ export interface UsePrimeGradebookDerivedMetricsParams {
 export interface PrimeGradebookDerivedMetrics {
   enrollment: ReturnType<typeof getEnrollment>;
   getGradeFormLoResourceId: (loResourceId: string) => PrimeLearningObjectResourceGrade | undefined;
-  /** Weighted combined score percent (0–100 scale from contributions). */
+  /** Enrollment-level aggregate score percent (0–100) as returned by the API; 0 when no enrollment. */
   aggregatePercent: number;
   summaryState: GradebookSummaryState;
   /** Mandatory / completion-target progress for the banner. */
   progressMetrics: { completed: number; total: number };
   passingCriteriaText: string;
-  /** Display string for combined grade, or em dash when no contribution data. */
   aggregateFormatted: string;
   isCoursePassed: boolean;
 }
@@ -64,27 +60,26 @@ export const usePrimeGradebookDerivedMetrics = (
   );
 
   const isCoursePassed = enrollment?.hasPassed === true;
+  const isCourseFailed = !!enrollment?.dateCompleted && enrollment?.hasPassed === false;
 
   const getGradeFormLoResourceId = useMemo(
     () => (loResourceId: string) =>
-      getGradeFormLoResource(enrollment?.loResourceGrades, loResourceId),
+      getGradeFormLoResource(loResourceId, enrollment?.loResourceGrades),
     [enrollment?.loResourceGrades]
   );
 
-  const aggregatePercent = useMemo(
-    () => sumWeightedGradebookContributions(loResources, getGradeFormLoResourceId),
-    [loResources, getGradeFormLoResourceId]
-  );
+  const aggregatePercent = enrollment?.score ?? 0;
 
   const summaryState = useMemo(
     () =>
       getGradebookSummaryState({
         isCoursePassed,
+        isCourseFailed,
         training,
         modules: loResources,
         gradeByLoResourceId: getGradeFormLoResourceId,
       }),
-    [isCoursePassed, training, loResources, getGradeFormLoResourceId]
+    [isCoursePassed, isCourseFailed, training, loResources, getGradeFormLoResourceId]
   );
 
   const progressMetrics = useMemo(
@@ -92,19 +87,26 @@ export const usePrimeGradebookDerivedMetrics = (
     [training, loResources, getGradeFormLoResourceId]
   );
 
+  const metricsModules = useMemo(
+    () => normalizeGradebookMetricsModules(training, loResources),
+    [training, loResources]
+  );
+
   const passingCriteriaText = useMemo(() => {
-    const metricsModules = normalizeGradebookMetricsModules(training, loResources);
-    const count = getLoResourceCompletionTargetCount(metricsModules);
-    const allCoreMandatory = metricsModules.length > 0 && metricsModules.every(m => m.mandatory);
-    return getGradebookPassingCriteriaText(contentLocale, { count, allCoreMandatory });
-  }, [training, loResources, contentLocale]);
+    const mandatoryCount = metricsModules.filter(module => module.mandatory).length;
+    return getGradebookPassingCriteriaText(contentLocale, {
+      loResourceCompletionCount: training.loResourceCompletionCount,
+      mandatoryCount,
+      totalModulesCount: metricsModules.length,
+    });
+  }, [metricsModules, contentLocale, training.loResourceCompletionCount]);
 
   const aggregateFormatted = useMemo(
     () =>
-      hasAnyGradebookContribution(loResources, getGradeFormLoResourceId)
-        ? formatGradebookPercent(aggregatePercent)
+      typeof enrollment?.score === 'number' && !Number.isNaN(enrollment.score)
+        ? formatGradebookPercent(enrollment.score)
         : GetTranslation('alm.overview.gradebook.scoreDash', true),
-    [loResources, getGradeFormLoResourceId, aggregatePercent]
+    [enrollment?.score]
   );
 
   return {

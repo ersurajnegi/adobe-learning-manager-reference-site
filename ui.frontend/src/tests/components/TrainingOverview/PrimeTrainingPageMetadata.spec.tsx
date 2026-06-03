@@ -157,7 +157,7 @@ jest.mock('@utils/hooks', () => ({
   getCoursesInsideFlexLP: () => [],
   getCourseInstanceMapping: () => ({}),
   checkIfEntityIsValid: () => false,
-  getConflictingSessions: () => Promise.resolve([]),
+  getConflictingSessions: jest.fn(() => Promise.resolve([])),
   isValidSubLoForFlexLpToLaunch: () => false,
   isEnrolledInstanceAutoInstance: () => false,
   getTrainingUrl: (url: string) => url,
@@ -4326,6 +4326,7 @@ describe('PrimeTrainingPageMetaData', () => {
 
     describe('Enroll button', () => {
       const { storeActionInNonLoggedMode } = require('@utils/overview');
+      const { getConflictingSessions } = require('@utils/hooks');
 
       it('shows Enroll button for unenrolled PLP recipient', () => {
         const training = { ...makePlpTraining([]), enrollment: null };
@@ -4373,6 +4374,20 @@ describe('PrimeTrainingPageMetaData', () => {
         });
 
         expect(storeActionInNonLoggedMode).toHaveBeenCalledWith('ENROLL');
+      });
+
+      it('does not call getConflictingSessions when Enroll is clicked on a PLP', async () => {
+        const training = { ...makePlpTraining([]), enrollment: null };
+
+        const { container } = renderComponent({ training });
+
+        await act(async () => {
+          fireEvent.click(
+            container.querySelector('[data-automationid="alm.overview.button.enroll"]')!
+          );
+        });
+
+        expect(getConflictingSessions).not.toHaveBeenCalled();
       });
     });
   });

@@ -393,6 +393,9 @@ export const COMPACT_CARD_LAYOUT = 'compact';
 export const BADGES_EXL_URL =
   'https://experienceleague.adobe.com/en/docs/learning-manager/using/learner/badges';
 
+export const GRADEBOOK_LEARN_MORE_GO_URL =
+  'https://www.adobe.com/go/alm_learner_gradebook_en';
+
 export const MOBILE_IMMERSIVE_NOTIFICATION_CHANNELS = [
   'jobAid::adminEnrollment',
   'certification::adminEnrollment',

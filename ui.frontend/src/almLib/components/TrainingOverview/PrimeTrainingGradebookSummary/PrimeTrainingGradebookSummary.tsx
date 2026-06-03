@@ -15,6 +15,7 @@ import HelpOutline from '@spectrum-icons/workflow/HelpOutline';
 import CheckmarkCircle from '@spectrum-icons/workflow/CheckmarkCircle';
 import CloseCircle from '@spectrum-icons/workflow/CloseCircle';
 import React from 'react';
+import { GRADEBOOK_LEARN_MORE_GO_URL } from '../../../utils/constants';
 import { GradebookSummaryState } from '../../../utils/gradebookUtils';
 import { GetTranslation, GetTranslationsReplaced } from '../../../utils/translationService';
 import styles from './PrimeTrainingGradebookSummary.module.css';
@@ -167,8 +168,11 @@ const GradebookAggregateTooltip: React.FC = () => {
           <p className={styles.aggregateTooltipPara}>
             {GetTranslation('alm.overview.gradebook.aggregateScore.tooltipPara2', true)}
           </p>
-          {/* TODO: Update the link href */}
-          <Link href="" rel="noopener noreferrer">
+          <Link
+            href={GRADEBOOK_LEARN_MORE_GO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
             {GetTranslation('alm.text.learnMore', true)}
           </Link>
         </div>

@@ -1974,6 +1974,10 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
 
   const checkConflictingSessions = async () => {
+    if (isPersonalizedPath) {
+      handleEnrollment();
+      return;
+    }
     const conflictingSessions = await getConflictingSessions(training.id, trainingInstance.id);
     if (!conflictingSessions || conflictingSessions.length === 0) {
       handleEnrollment();

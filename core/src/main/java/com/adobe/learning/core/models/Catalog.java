@@ -37,4 +37,8 @@ public interface Catalog {
   String getTagsFilter();
 
   String getCitiesFilter();
+
+  String getProductsFilter();
+
+  String getRolesFilter();
 }

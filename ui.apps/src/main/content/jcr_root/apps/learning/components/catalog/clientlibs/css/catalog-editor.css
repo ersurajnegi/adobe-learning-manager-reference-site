@@ -23,3 +23,15 @@ governing permissions and limitations under the License.
 {
     margin: 20px 0 15px 0;
 }
+
+.alm-catalog-dialog-products-filter,
+.alm-catalog-dialog-roles-filter
+{
+    display: none !important;
+}
+
+.alm-catalog-dialog-products-filter.alm-prl-visible,
+.alm-catalog-dialog-roles-filter.alm-prl-visible
+{
+    display: block !important;
+}

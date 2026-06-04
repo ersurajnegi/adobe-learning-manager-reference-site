@@ -335,7 +335,9 @@ const PrimeTrainingPageMetaData: React.FC<{
   const isCertification = loType === CERTIFICATION;
   const isPersonalizedPath = loType === PERSONALIZED_PATH;
   const isCreatedByCurrentUser =
-    isPersonalizedPath && String(training.createdByUserId) === user?.id;
+    isPersonalizedPath &&
+    training.createdByUserId != null &&
+    String(training.createdByUserId) === user?.id;
   const isExternalCertification = isCertification && training.isExternal;
   const subLOs = training.subLOs;
   const sections = training.sections;

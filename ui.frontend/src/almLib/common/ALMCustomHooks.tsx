@@ -522,6 +522,7 @@ class ALMCustomHooks implements ICustomHooks {
       state: pp.state || 'Active',
       loFormat: 'Self Paced',
       dateCreated: pp.dateCreated,
+      createdByUserId: pp.createdByUserId,
       enrollmentType: pp.enrollmentType,
       unenrollmentAllowed: pp.unenrollmentAllowed,
       isSubLoOrderEnforced: pp.isSubLoOrderEnforced,

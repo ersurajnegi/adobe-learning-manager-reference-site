@@ -75,6 +75,7 @@ export interface PrimeAccount {
   hasExternalLearningSubmissions?: boolean;
   enableAiCoach?: boolean;
   gradebookVisibleLearner?: boolean;
+  structuredLocationEnabled?: boolean;
 }
 
 export interface CssInjection {

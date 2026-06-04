@@ -40,6 +40,7 @@ jest.mock('@utils/global', () => ({
   getSkuId: (id: string) => mockGetSkuId(id),
   sendEvent: (...args: unknown[]) => mockSendEvent(...args),
   isAccAltCompletionEnabled: jest.fn(() => false),
+  isStructuredLocationEnabled: jest.fn(() => false),
 }));
 
 jest.mock('@utils/jsonAPIAdapter', () => ({
@@ -68,6 +69,7 @@ jest.mock('@utils/catalog', () => ({
     result.status === 'fulfilled' ? result.value : null
   ),
   getSnippetTypes: jest.fn(() => 'course'),
+  getStructuredLocationList: jest.fn(() => []),
   isAttributeEnabled: jest.fn(() => true),
   isMyLearningPage: jest.fn(() => false),
 }));

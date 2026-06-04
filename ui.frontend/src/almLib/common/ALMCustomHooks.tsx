@@ -36,6 +36,7 @@ import {
   getParamsForCatalogApi,
   getSettledValue,
   getSnippetTypes,
+  getStructuredLocationList,
   isAttributeEnabled,
   isMyLearningPage,
 } from '../utils/catalog';
@@ -43,6 +44,7 @@ import {
   ALM_LEARNER_ADD_TO_SEARCH,
   CERTIFICATION,
   COMPLETED_VIA_ALTERNATE,
+  ENGLISH_LOCALE,
   FILTER,
   LEARNING_PROGRAM,
   LEVEL,
@@ -69,6 +71,7 @@ import {
   getSkuId,
   setALMAttribute,
   isAccAltCompletionEnabled,
+  isStructuredLocationEnabled,
 } from '../utils/global';
 import { JsonApiParse } from '../utils/jsonAPIAdapter';
 import { canShowPriceFilter } from '../utils/price';
@@ -616,6 +619,7 @@ class ALMCustomHooks implements ICustomHooks {
 
     const catalogAttributes = getALMAttribute('catalogAttributes') || {};
     const showPrice = canShowPriceFilter(account);
+    const structuredLocationEnabled = isStructuredLocationEnabled(account);
     const promises = [
       fetchFilterData(
         isAttributeEnabled(catalogAttributes.skillName) && !isMyLearning,
@@ -630,7 +634,7 @@ class ALMCustomHooks implements ICustomHooks {
       isAttributeEnabled(catalogAttributes.catalogs) ? getOrUpdateCatalogFilters() : [],
 
       fetchFilterData(
-        isAttributeEnabled(catalogAttributes.cities),
+        isAttributeEnabled(catalogAttributes.cities) && !structuredLocationEnabled,
         `${dataEndpoint}?filter.cityName=true`
       ),
 
@@ -659,6 +663,13 @@ class ALMCustomHooks implements ICustomHooks {
         isAttributeEnabled(catalogAttributes.skillName) && isMyLearning,
         `${dataEndpoint}?filter.enrolled.skillName=true`
       ),
+
+      fetchFilterData(
+        isAttributeEnabled(catalogAttributes.cities) && structuredLocationEnabled,
+        `${dataEndpoint}/filters?type=structuredLocations&language=${encodeURIComponent(
+          config.locale || ENGLISH_LOCALE
+        )}`
+      ),
     ];
 
     const results = await Promise.allSettled(promises);
@@ -674,13 +685,15 @@ class ALMCustomHooks implements ICustomHooks {
       announcedGroupsPromise,
       pricePromise,
       userSkillsPromise,
+      structuredLocationPromise,
     ] = results.map(getSettledValue);
     const rolesData = getFilterNames(rolesPromise);
     const levelsData = getFilterNames(levelsPromise);
     const productsData = getFilterNames(productsPromise);
     const skillsData = getFilterNames(skillsPromise);
     const tagsData = getFilterNames(tagsPromise);
-    const citiesData = getFilterNames(citiesPromise);
+    const citiesData =
+      getStructuredLocationList(structuredLocationPromise) || getFilterNames(citiesPromise);
     const announcedGroupsData = getAnnouncedGroupsList(announcedGroupsPromise);
 
     let userSkills = getFilterNames(userSkillsPromise);

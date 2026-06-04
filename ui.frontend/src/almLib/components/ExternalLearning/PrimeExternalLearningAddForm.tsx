@@ -13,6 +13,7 @@ import { useExternalLearningForm } from '../../hooks/externalLearning/useExterna
 import { PrimeAccount } from '../../models/PrimeModels';
 import ExternalLearningFormFields from './ExternalLearningFormFields';
 import ExternalLearningBreadcrumb from './ExternalLearningBreadcrumb';
+import { StickyActionBar } from '../Common/StickyActionBar';
 import styles from './PrimeExternalLearningAddForm.module.css';
 
 // Inner component owns the data hooks (useExternalLearningAddForm fires the settings API on mount).
@@ -34,28 +35,6 @@ const AddFormContent = () => {
     return () => {
       if (navTimerRef.current !== null) clearTimeout(navTimerRef.current);
       dismissActiveToast();
-    };
-  }, []);
-
-  // React Spectrum's layout components (e.g. Flex/View) trigger synchronous
-  // ResizeObserver notifications that fire outside a requestAnimationFrame,
-  // causing "ResizeObserver loop completed with undelivered notifications"
-  // console errors on mobile viewports. Wrapping callbacks in rAF silences it.
-  // Guard prevents double-patching if AddFormContent ever mounts twice.
-  useEffect(() => {
-    if ((window.ResizeObserver as any).__rAFPatched) return;
-    const OriginalResizeObserver = window.ResizeObserver;
-    const PatchedResizeObserver = class extends OriginalResizeObserver {
-      constructor(callback: ResizeObserverCallback) {
-        super((entries, observer) => {
-          requestAnimationFrame(() => callback(entries, observer));
-        });
-      }
-    };
-    (PatchedResizeObserver as any).__rAFPatched = true;
-    window.ResizeObserver = PatchedResizeObserver;
-    return () => {
-      window.ResizeObserver = OriginalResizeObserver;
     };
   }, []);
 
@@ -190,7 +169,7 @@ const AddFormContent = () => {
         </div>
 
         {isMobileOrTablet && (
-          <div className={styles.stickyActionsBar}>
+          <StickyActionBar>
             <button
               className={`almButton ${styles.cancelButton} ${styles.stickyActionButton}`}
               onClick={handleCancel}
@@ -207,7 +186,7 @@ const AddFormContent = () => {
             >
               {GetTranslation('alm.text.submit', true)}
             </button>
-          </div>
+          </StickyActionBar>
         )}
         <ToastContainer />
       </Provider>

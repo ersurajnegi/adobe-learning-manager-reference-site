@@ -21,6 +21,7 @@ import { useExternalLearningDetail } from '../../hooks/externalLearning';
 import { ExternalLearningFormOptions } from '../../hooks/externalLearning/useExternalLearningForm';
 import { useDeviceTypeContext } from '../../contextProviders/DeviceContextProvider';
 import ExternalLearningBreadcrumb from './ExternalLearningBreadcrumb';
+import { StickyActionBar } from '../Common/StickyActionBar';
 import StatusBadge from './StatusBadge';
 import InlineEditForm from './InlineEditForm';
 import AttachmentPreviewDialog from './AttachmentPreviewDialog';
@@ -242,18 +243,18 @@ const PrimeExternalLearningDetailContainer = ({ id }: Props) => {
         </div>
 
         {isMobileOrTablet && submission && status === 'PENDING' && !isEditing && (
-          <div className={styles.stickyEditBar}>
+          <StickyActionBar>
             <button
               className={`almButton primary ${styles.stickyEditButton}`}
               onClick={handleStartEdit}
             >
               {GetTranslation('text.externallearning.detail.edit')}
             </button>
-          </div>
+          </StickyActionBar>
         )}
 
         {isMobileOrTablet && submission && isEditing && (
-          <div className={styles.stickyEditBar}>
+          <StickyActionBar>
             <button
               className={`almButton ${styles.cancelButton} ${styles.stickyActionButton}`}
               onClick={() => setIsEditing(false)}
@@ -266,7 +267,7 @@ const PrimeExternalLearningDetailContainer = ({ id }: Props) => {
             >
               {GetTranslation('alm.text.submit', true)}
             </button>
-          </div>
+          </StickyActionBar>
         )}
 
         {!isEditing && (

@@ -17,6 +17,7 @@ import {
   ExternalLearningStatus,
 } from './externalLearningConstants';
 import ExternalLearningBreadcrumb from './ExternalLearningBreadcrumb';
+import { StickyActionBar } from '../Common/StickyActionBar';
 import styles from './PrimeExternalLearningContainer.module.css';
 
 const getTitleValue = (submission: PrimeExternalLearningSubmission): string => {
@@ -37,8 +38,13 @@ const StatusCell = ({ status }: { status: string }) => {
   );
 };
 
-const SubmissionsTable = ({ submissions }: { submissions: PrimeExternalLearningSubmission[] }) => {
-  const locale = getALMConfig().locale || 'en-US';
+const SubmissionsTable = ({
+  submissions,
+  locale,
+}: {
+  submissions: PrimeExternalLearningSubmission[];
+  locale: string;
+}) => {
   return (
     <div
       role="table"
@@ -87,10 +93,11 @@ const SubmissionsTable = ({ submissions }: { submissions: PrimeExternalLearningS
 
 const SubmissionsCardList = ({
   submissions,
+  locale,
 }: {
   submissions: PrimeExternalLearningSubmission[];
+  locale: string;
 }) => {
-  const locale = getALMConfig().locale || 'en-US';
   return (
     <div className={styles.cardList}>
       {submissions.map(submission => (
@@ -168,8 +175,10 @@ const PrimeExternalLearningContainer = () => {
   const { user } = useUserContext() || {};
   const account = user?.account as PrimeAccount;
   const canAdd = canAddExternalLearning(account);
+  const locale = getALMConfig().locale || 'en-US';
   const deviceContext = useDeviceTypeContext();
   const isMobileOrTablet = deviceContext.isMobile || deviceContext.isTablet;
+  const showStickyAddBar = isMobileOrTablet && !isLoading && submissions.length > 0 && canAdd;
   const sentinelRef = useRef(null);
   useLoadMore({ items: submissions, callback: loadMore, elementRef: sentinelRef });
 
@@ -182,7 +191,7 @@ const PrimeExternalLearningContainer = () => {
     <ALMErrorBoundary>
       <Provider theme={lightTheme} colorScheme={'light'}>
         <div
-          className={`${styles.pageContainer}${isMobileOrTablet && !isLoading && submissions.length > 0 && canAdd ? ` ${styles.pageContainerStickyOffset}` : ''}`}
+          className={`${styles.pageContainer}${showStickyAddBar ? ` ${styles.pageContainerStickyOffset}` : ''}`}
         >
           <div className={styles.headerContainer}>
             <ExternalLearningBreadcrumb onMyLearningClick={handleNavigateToMyLearning} />
@@ -214,9 +223,9 @@ const PrimeExternalLearningContainer = () => {
             <>
               {!canAdd && <NoNewRequestsBanner />}
               {isMobileOrTablet ? (
-                <SubmissionsCardList submissions={submissions} />
+                <SubmissionsCardList submissions={submissions} locale={locale} />
               ) : (
-                <SubmissionsTable submissions={submissions} />
+                <SubmissionsTable submissions={submissions} locale={locale} />
               )}
             </>
           )}
@@ -225,8 +234,8 @@ const PrimeExternalLearningContainer = () => {
           </div>
         </div>
 
-        {isMobileOrTablet && !isLoading && submissions.length > 0 && canAdd && (
-          <div className={styles.stickyAddBar}>
+        {showStickyAddBar && (
+          <StickyActionBar>
             <button
               className={`almButton primary ${styles.stickyAddButton}`}
               onClick={() => getALMObject().navigateToAddExternalLearningPage()}
@@ -234,7 +243,7 @@ const PrimeExternalLearningContainer = () => {
               {PLUS_ICON()}
               {GetTranslation('alm.text.externalLearning.addButton', true)}
             </button>
-          </div>
+          </StickyActionBar>
         )}
       </Provider>
     </ALMErrorBoundary>

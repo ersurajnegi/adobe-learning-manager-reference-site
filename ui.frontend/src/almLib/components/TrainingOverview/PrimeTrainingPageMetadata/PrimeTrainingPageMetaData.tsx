@@ -3151,6 +3151,13 @@ const PrimeTrainingPageMetaData: React.FC<{
       ? showActionButtonHTML(getBookMarkStatus(), toggle, 'bookmark', bookmarkTitle)
       : null;
 
+  const showPathActionButtonHTML = () => {
+    if (isPersonalizedPath) {
+      return isCreatedByCurrentUser ? showDeletePathButtonHTML() : null;
+    }
+    return showBookmarkButtonHTML();
+  };
+
   const showPreviewButtonHTML = () => {
     return !guest ? (
       <div
@@ -3435,12 +3442,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       )}
       {showPreviewButton && (
         <div className={` ${styles.actionContainer} ${styles.crsStsButtonPreBookSection}`}>
-          {(isDesktop || isTablet) &&
-            (isPersonalizedPath
-              ? isCreatedByCurrentUser
-                ? showDeletePathButtonHTML()
-                : null
-              : showBookmarkButtonHTML())}
+          {(isDesktop || isTablet) && showPathActionButtonHTML()}
           {(isDesktop || isTablet) && showPreviewButtonHTML()}
         </div>
       )}
@@ -3624,13 +3626,7 @@ const PrimeTrainingPageMetaData: React.FC<{
               >
                 {showLoActionHTML()}
                 {downloadButtonDisplay()}
-                {!showPreviewButton &&
-                  !isCourseNotEnrollable &&
-                  (isPersonalizedPath
-                    ? isCreatedByCurrentUser
-                      ? showDeletePathButtonHTML()
-                      : null
-                    : showBookmarkButtonHTML())}
+                {!showPreviewButton && !isCourseNotEnrollable && showPathActionButtonHTML()}
                 {showPreviewButton && showPreviewButtonHTML()}
                 {shareButtonHTML()}
               </Flex>

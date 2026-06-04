@@ -334,6 +334,8 @@ const PrimeTrainingPageMetaData: React.FC<{
   const isLP = loType === LEARNING_PROGRAM;
   const isCertification = loType === CERTIFICATION;
   const isPersonalizedPath = loType === PERSONALIZED_PATH;
+  const isCreatedByCurrentUser =
+    isPersonalizedPath && String(training.createdByUserId) === user?.id;
   const isExternalCertification = isCertification && training.isExternal;
   const subLOs = training.subLOs;
   const sections = training.sections;
@@ -3434,7 +3436,11 @@ const PrimeTrainingPageMetaData: React.FC<{
       {showPreviewButton && (
         <div className={` ${styles.actionContainer} ${styles.crsStsButtonPreBookSection}`}>
           {(isDesktop || isTablet) &&
-            (isPersonalizedPath ? showDeletePathButtonHTML() : showBookmarkButtonHTML())}
+            (isPersonalizedPath
+              ? isCreatedByCurrentUser
+                ? showDeletePathButtonHTML()
+                : null
+              : showBookmarkButtonHTML())}
           {(isDesktop || isTablet) && showPreviewButtonHTML()}
         </div>
       )}
@@ -3448,15 +3454,17 @@ const PrimeTrainingPageMetaData: React.FC<{
       {!guest && !showPreviewButton && !isCourseNotEnrollable && (isDesktop || isTablet) && (
         <div className={styles.actionContainer}>
           {isPersonalizedPath ? (
-            <button
-              className={styles.bookMark}
-              onClick={handleDeletePath}
-              data-automationid="delete-path"
-            >
-              <span className={styles.bookMarkText}>
-                {GetTranslation('alm.personalizedPath.delete.button', true)}
-              </span>
-            </button>
+            isCreatedByCurrentUser ? (
+              <button
+                className={styles.bookMark}
+                onClick={handleDeletePath}
+                data-automationid="delete-path"
+              >
+                <span className={styles.bookMarkText}>
+                  {GetTranslation('alm.personalizedPath.delete.button', true)}
+                </span>
+              </button>
+            ) : null
           ) : (
             <button className={styles.bookMark} onClick={toggle} title={bookmarkTitle}>
               {getBookMarkStatus()}
@@ -3618,7 +3626,11 @@ const PrimeTrainingPageMetaData: React.FC<{
                 {downloadButtonDisplay()}
                 {!showPreviewButton &&
                   !isCourseNotEnrollable &&
-                  (isPersonalizedPath ? showDeletePathButtonHTML() : showBookmarkButtonHTML())}
+                  (isPersonalizedPath
+                    ? isCreatedByCurrentUser
+                      ? showDeletePathButtonHTML()
+                      : null
+                    : showBookmarkButtonHTML())}
                 {showPreviewButton && showPreviewButtonHTML()}
                 {shareButtonHTML()}
               </Flex>

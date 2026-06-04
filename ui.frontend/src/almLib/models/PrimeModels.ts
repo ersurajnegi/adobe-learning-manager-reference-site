@@ -469,6 +469,7 @@ export interface PrimeLearningObject {
   downloadable: boolean;
   isAlternateComplete: boolean;
   alternateCompletions: PrimeLearningObject[];
+  createdByUserId?: number;
 }
 
 export interface PrimeLearningObjectInstance {

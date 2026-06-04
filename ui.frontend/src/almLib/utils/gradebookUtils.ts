@@ -237,7 +237,7 @@ export function getModuleScorePercent(grade?: PrimeLearningObjectResourceGrade):
   }
   const { score, maxScore } = grade;
 
-  if (score == null || maxScore == null || maxScore === 0) {
+  if (score == null || isNaN(score) || maxScore == null || isNaN(maxScore) || maxScore <= 0) {
     return null;
   }
   return Math.max(0, Math.min(100, (score / maxScore) * 100));

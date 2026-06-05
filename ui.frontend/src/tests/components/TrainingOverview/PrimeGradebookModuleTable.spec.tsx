@@ -295,6 +295,7 @@ describe('PrimeGradebookModuleTable', () => {
     });
 
     it('shows formatted contribution when getWeightedContributionPercent returns a value', () => {
+      mockGetModuleGradebookWeight.mockReturnValue(40);
       mockGetModuleScorePercent.mockReturnValue(80);
       mockGetWeightedContributionPercent.mockReturnValue(32);
       mockFormatGradebookPercent.mockReturnValue('32%');

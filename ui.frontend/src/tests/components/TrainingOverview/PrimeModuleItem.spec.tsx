@@ -1417,7 +1417,11 @@ describe('PrimeModuleItem', () => {
         <PrimeModuleItem
           {...defaultProps}
           training={{ ...mockTraining, gradebookEnabled: true }}
-          loResource={{ ...mockLoResource, weight: 40 }}
+          loResource={{
+            ...mockLoResource,
+            weight: 40,
+            resources: [{ contentType: 'SCORM2004' }],
+          }}
         />
       );
       const badge = document.querySelector('[data-automationid="Test Module-weightage"]');

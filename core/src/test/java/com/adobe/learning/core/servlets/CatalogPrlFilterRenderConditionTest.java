@@ -24,7 +24,6 @@ import io.wcm.testing.mock.aem.junit5.AemContextExtension;
 import java.lang.reflect.Field;
 import java.util.HashMap;
 import java.util.Map;
-import org.apache.sling.api.resource.Resource;
 import org.apache.sling.api.resource.ValueMap;
 import org.apache.sling.api.wrappers.ValueMapDecorator;
 import org.junit.jupiter.api.BeforeEach;
@@ -65,15 +64,15 @@ public class CatalogPrlFilterRenderConditionTest {
   }
 
   private boolean getShowResult() throws Exception {
-    return ((SimpleRenderCondition)
-            ctx.request().getAttribute(RenderCondition.class.getName()))
+    return ((SimpleRenderCondition) ctx.request().getAttribute(RenderCondition.class.getName()))
         .check();
   }
 
   @Test
   public void testProductsEnabled() throws Exception {
     setCurrentResourceWithPrlType("products");
-    when(accountService.getAccountDetails(ctx.pageManager().getContainingPage("/content/learning/catalog")))
+    when(accountService.getAccountDetails(
+            ctx.pageManager().getContainingPage("/content/learning/catalog")))
         .thenReturn(accountResponse);
     when(accountResponse.isPrlProductsEnabled()).thenReturn(true);
 
@@ -85,7 +84,8 @@ public class CatalogPrlFilterRenderConditionTest {
   @Test
   public void testRolesDisabled() throws Exception {
     setCurrentResourceWithPrlType("roles");
-    when(accountService.getAccountDetails(ctx.pageManager().getContainingPage("/content/learning/catalog")))
+    when(accountService.getAccountDetails(
+            ctx.pageManager().getContainingPage("/content/learning/catalog")))
         .thenReturn(accountResponse);
     when(accountResponse.isPrlRolesEnabled()).thenReturn(false);
 
@@ -97,7 +97,8 @@ public class CatalogPrlFilterRenderConditionTest {
   @Test
   public void testPrlCriteriaDisabled() throws Exception {
     setCurrentResourceWithPrlType("products");
-    when(accountService.getAccountDetails(ctx.pageManager().getContainingPage("/content/learning/catalog")))
+    when(accountService.getAccountDetails(
+            ctx.pageManager().getContainingPage("/content/learning/catalog")))
         .thenReturn(accountResponse);
     when(accountResponse.isPrlProductsEnabled()).thenReturn(false);
 
@@ -109,7 +110,8 @@ public class CatalogPrlFilterRenderConditionTest {
   @Test
   public void testNullAccount() throws Exception {
     setCurrentResourceWithPrlType("products");
-    when(accountService.getAccountDetails(ctx.pageManager().getContainingPage("/content/learning/catalog")))
+    when(accountService.getAccountDetails(
+            ctx.pageManager().getContainingPage("/content/learning/catalog")))
         .thenReturn(null);
 
     servlet.doGet(ctx.request(), ctx.response());

@@ -123,9 +123,12 @@ const getTransformedFilter = async (filterState: CatalogFilterState) => {
 
   if (filterState.skillName) {
     const options = filterMap.get(ALMToCommerceTypes['skillName']) || [];
-    filter[ALM_SKILLS] = {
-      in: getIndividualFiltersForCommerce(options, filterState, 'skillName'),
-    };
+    const skillNameValues = getIndividualFiltersForCommerce(options, filterState, 'skillName');
+    if (skillNameValues.length) {
+      filter[ALM_SKILLS] = {
+        in: skillNameValues,
+      };
+    }
   }
   if (filterState.skillLevel) {
     const skillLevelOptions = filterMap.get(ALMToCommerceTypes['skillLevel']) || [];
@@ -138,9 +141,12 @@ const getTransformedFilter = async (filterState: CatalogFilterState) => {
 
   if (filterState.tagName) {
     const tagNameOptions = filterMap.get(ALMToCommerceTypes['tagName']) || [];
-    filter[ALM_TAGS] = {
-      in: getIndividualFiltersForCommerce(tagNameOptions, filterState, 'tagName'),
-    };
+    const tagNameValues = getIndividualFiltersForCommerce(tagNameOptions, filterState, 'tagName');
+    if (tagNameValues.length) {
+      filter[ALM_TAGS] = {
+        in: tagNameValues,
+      };
+    }
   }
 
   if (filterState.price) {

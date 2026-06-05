@@ -143,5 +143,45 @@ describe('jsonAPIAdapter', () => {
       // does not match, so no skill labels are resolved and skillNames is an empty array
       expect(result[0].skillNames).toEqual([]);
     });
+
+    // Commerce returns almauthor/almtags as scalar strings; the model expects string[].
+    const baseItem = {
+      sku: 'sku1',
+      name: 'Test',
+      description: { html: 'Desc' },
+      almavgrating: '',
+      almratingscount: '',
+    };
+
+    it('should split a comma-separated almauthor into an authorNames array', () => {
+      const result = parseCommerceResponse([
+        { ...baseItem, almauthor: 'John Doe,Jane Smith' },
+      ] as any);
+      expect(result[0].authorNames).toEqual(['John Doe', 'Jane Smith']);
+    });
+
+    it('should wrap a single almauthor string into a one-element array', () => {
+      const result = parseCommerceResponse([
+        { ...baseItem, almauthor: 'LinkedIn Learning' },
+      ] as any);
+      expect(result[0].authorNames).toEqual(['LinkedIn Learning']);
+    });
+
+    it('should default authorNames to an empty array when almauthor is missing', () => {
+      const result = parseCommerceResponse([{ ...baseItem }] as any);
+      expect(result[0].authorNames).toEqual([]);
+    });
+
+    it('should drop empty entries from trailing/duplicate commas in almauthor', () => {
+      const result = parseCommerceResponse([
+        { ...baseItem, almauthor: 'John,,Jane,' },
+      ] as any);
+      expect(result[0].authorNames).toEqual(['John', 'Jane']);
+    });
+
+    it('should split a comma-separated almtags into a tags array', () => {
+      const result = parseCommerceResponse([{ ...baseItem, almtags: 'tag1,tag2' }] as any);
+      expect(result[0].tags).toEqual(['tag1', 'tag2']);
+    });
   });
 });

@@ -131,19 +131,27 @@ trackingFeature="learning:catalog">
                                                 sling:resourceType="granite/ui/components/coral/foundation/form/checkbox"
                                                 text="Products"
                                                 name="./productsFilter"
-                                                granite:rel="alm-catalog-dialog-products-filter"
                                                 required="{Boolean}false"
                                                 value="true"
-                                                uncheckedValue="false"/>
+                                                uncheckedValue="false">
+                                                <granite:rendercondition
+                                                    jcr:primaryType="nt:unstructured"
+                                                    sling:resourceType="learning/components/catalog/prlfilter/rendercondition"
+                                                    prlType="products"/>
+                                            </productsFilter>
                                             <rolesFilter
                                                 jcr:primaryType="nt:unstructured"
                                                 sling:resourceType="granite/ui/components/coral/foundation/form/checkbox"
                                                 text="Roles"
                                                 name="./rolesFilter"
-                                                granite:rel="alm-catalog-dialog-roles-filter"
                                                 required="{Boolean}false"
                                                 value="true"
-                                                uncheckedValue="false"/>
+                                                uncheckedValue="false">
+                                                <granite:rendercondition
+                                                    jcr:primaryType="nt:unstructured"
+                                                    sling:resourceType="learning/components/catalog/prlfilter/rendercondition"
+                                                    prlType="roles"/>
+                                            </rolesFilter>
                                         </items>
                                     </column>
                                 </items>

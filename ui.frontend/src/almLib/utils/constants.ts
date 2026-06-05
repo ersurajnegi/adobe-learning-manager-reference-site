@@ -363,6 +363,7 @@ export const CONTENT_TYPES = {
   QUIZ,
 } as const;
 
+
 export const DEFAULT_SEARCH_SNIPPETTYPE =
   'loMetadata,skillName,skillDescription,note,badgeName,courseTag,moduleTag,jobAidTag,lpTag,certificationTag,embedLpTag,discussion';
 

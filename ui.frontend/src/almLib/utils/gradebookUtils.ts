@@ -25,117 +25,15 @@ import {
   CLASSROOM,
   CONTENT_TYPES,
   CP,
-  CR,
+  ELEARNING,
   GRADEBOOK_STATES,
-  MODULE_DELIVERY_TYPES,
   PR,
   QUIZ,
   SCORM12,
   SCORM2004,
   TINCAN,
-  VC,
   VIRTUAL_CLASSROOM,
 } from './constants';
-
-export const WEIGHT_SUPPORTED_CONTENT_TYPES = [
-  CP,
-  SCORM12,
-  SCORM2004,
-  TINCAN,
-  AICC,
-  QUIZ,
-  CONTENT_TYPES.AI_COACH,
-  CONTENT_TYPES.LTI,
-  PR,
-];
-
-export const WEIGHT_SUPPORTED_CONTENT_TYPES_WITH_QUIZ = [CR, VC, CONTENT_TYPES.ACTIVITY];
-
-/** True when the API sent a gradebook weight so the UI should show/edit it even if type rules are not resolved yet. */
-export function hasBackendModuleWeightValue(weight: PrimeLearningObjectResource['weight']): boolean {
-  return weight != null;
-}
-
-/** Resolve gradebook content type when contentGroup is missing (CR/VC/Activity). */
-export function resolveWeightContentType(
-  contentGroupContentType: string | null | undefined,
-  moduleDeliveryType?: string | null,
-  courseModuleDeliveryType?: string | null
-): string | null | undefined {
-  let contentType = contentGroupContentType;
-  if (!contentType) {
-    const deliveryType = moduleDeliveryType || courseModuleDeliveryType;
-    if (deliveryType === MODULE_DELIVERY_TYPES.F2F) {
-      contentType = CR;
-    } else if (
-      deliveryType === MODULE_DELIVERY_TYPES.VC ||
-      deliveryType === MODULE_DELIVERY_TYPES.ACTIVITY
-    ) {
-      contentType = deliveryType;
-    }
-  }
-  return contentType;
-}
-
-/** True when a module's content type can contribute gradebook weight (is "scored"). */
-export function isModuleWeightEnabledForContent(
-  contentType: string | null | undefined,
-  hasQuiz?: boolean | null
-): boolean {
-  if (contentType == null) {
-    return false;
-  }
-  const isWeightSupportedWithQuiz = WEIGHT_SUPPORTED_CONTENT_TYPES_WITH_QUIZ.includes(contentType);
-  if (hasQuiz && isWeightSupportedWithQuiz) {
-    return true;
-  }
-  return WEIGHT_SUPPORTED_CONTENT_TYPES.includes(contentType);
-}
-
-function mapModuleDeliveryTypeForWeight(
-  deliveryType: string | null | undefined
-): string | null {
-  if (!deliveryType) {
-    return null;
-  }
-  if (deliveryType === CLASSROOM || deliveryType === MODULE_DELIVERY_TYPES.F2F) {
-    return MODULE_DELIVERY_TYPES.F2F;
-  }
-  if (deliveryType === VIRTUAL_CLASSROOM || deliveryType === MODULE_DELIVERY_TYPES.VC) {
-    return MODULE_DELIVERY_TYPES.VC;
-  }
-  if (deliveryType === ACTIVITY || deliveryType === MODULE_DELIVERY_TYPES.ACTIVITY) {
-    return MODULE_DELIVERY_TYPES.ACTIVITY;
-  }
-  return null;
-}
-
-function getPrimaryResourceContentType(
-  loResource: PrimeLearningObjectResource
-): string | undefined {
-  const resources = loResource.resources;
-  if (!resources?.length) {
-    return undefined;
-  }
-  const resourceWithContentType = resources.find(resource => resource.contentType);
-  return resourceWithContentType?.contentType;
-}
-
-function getModuleHasQuizForWeight(loResource: PrimeLearningObjectResource): boolean {
-  return loResource.resources?.some(resource => resource.hasQuiz === true) ?? false;
-}
-
-/** Content type used for gradebook weight eligibility for a learner module row. */
-export function getGradebookWeightContentTypeFromLoResource(
-  loResource: PrimeLearningObjectResource,
-  courseLoFormat?: string | null
-): string | null | undefined {
-  return resolveWeightContentType(
-    getPrimaryResourceContentType(loResource),
-    mapModuleDeliveryTypeForWeight(loResource.resourceType),
-    mapModuleDeliveryTypeForWeight(courseLoFormat)
-  );
-}
 
 /** i18n keys for gradebook passing-criteria banner (shared by utils and tests). */
 export const GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES =
@@ -183,19 +81,45 @@ export function getGradebookPassingCriteriaText(
   return GetTranslation(GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES, true);
 }
 
-/**
- * Numeric module weight for gradebook display and filtering.
- * Returns a value only when {@link isModuleWeightEnabledForContent} is true for the module's content.
- */
+// Elearning content sub-types that produce a gradebook score (sourced from ContentType.java)
+const GRADEABLE_ELEARNING_CONTENT_TYPES = new Set([
+  SCORM12,
+  SCORM2004,
+  TINCAN,
+  CP,
+  AICC,
+  PR,
+  QUIZ,
+  CONTENT_TYPES.LTI,
+  CONTENT_TYPES.AI_COACH,
+]);
+
+/** Numeric module weight for gradebook display and filtering.
+ * - Elearning: only gradeable sub-types (SCORM, CP, QUIZ, LTI, AI_COACH…) return weight.
+ * - Classroom / Virtual Classroom / Activity: always return weight if set.
+ * - Unknown resourceType: null. */
 export function getModuleGradebookWeight(
-  loResource: PrimeLearningObjectResource,
-  courseLoFormat?: PrimeLearningObject['loFormat'] | null
+  loResource: PrimeLearningObjectResource
 ): NonNullable<PrimeLearningObjectResource['weight']> | null {
-  const contentType = getGradebookWeightContentTypeFromLoResource(loResource, courseLoFormat);
-  if (!isModuleWeightEnabledForContent(contentType, getModuleHasQuizForWeight(loResource))) {
-    return null;
+  const { resourceType } = loResource;
+
+  if (resourceType === ELEARNING) {
+    const contentType = loResource.resources?.find(r => r.contentType)?.contentType;
+    if (!contentType || !GRADEABLE_ELEARNING_CONTENT_TYPES.has(contentType)) {
+      return null;
+    }
+    return loResource.weight ?? null;
   }
-  return loResource.weight ?? null;
+
+  if (
+    resourceType === CLASSROOM ||
+    resourceType === VIRTUAL_CLASSROOM ||
+    resourceType === ACTIVITY
+  ) {
+    return loResource.weight ?? null;
+  }
+
+  return null;
 }
 
 /**
@@ -238,7 +162,7 @@ export function getGradebookVisibleModules(
       if (!moduleResource.mandatory) {
         return false;
       }
-      const moduleWeight = getModuleGradebookWeight(moduleResource, training.loFormat);
+      const moduleWeight = getModuleGradebookWeight(moduleResource);
       return moduleWeight !== null && moduleWeight > 0;
     });
   }

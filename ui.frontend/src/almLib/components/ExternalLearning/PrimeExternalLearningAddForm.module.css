@@ -341,10 +341,49 @@
   margin-top: 8px;
 }
 
+.pageContainerStickyOffset {
+  padding-bottom: 100px;
+}
+
 @media screen and (max-width: 1024px) {
   .pageContainer {
     max-width: var(--prime-container-max-width-tablet);
     padding: 0;
+  }
+
+  .description {
+    width: 100%;
+  }
+
+  .formSection {
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .fieldsColumn {
+    width: 100%;
+  }
+
+  .fieldContainer {
+    width: 100%;
+  }
+
+  .attachmentsColumn {
+    width: 100%;
+  }
+
+  .attachmentsColumn .fieldContainer {
+    max-width: 100%;
+  }
+
+  .attachmentsColumn .fileUploadZone {
+    width: 100%;
+    height: auto;
+    min-height: 200px;
+  }
+
+  .fileUploadTextBlock {
+    width: 100%;
   }
 }
 

@@ -30,6 +30,14 @@ governing permissions and limitations under the License.
   cursor: pointer;
   white-space: nowrap;
 }
+.mobileExternalLearning {
+  padding: 8px 0 4px;
+}
+.mobileExternalLearning .externalLearningBtn {
+  gap: 6px;
+  padding-right: 6px;
+  padding-left: 0;
+}
 .label {
   font-size: var(--prime-font-size-28);
   letter-spacing: 0px;

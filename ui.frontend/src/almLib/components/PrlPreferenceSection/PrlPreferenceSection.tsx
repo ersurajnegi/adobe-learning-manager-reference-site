@@ -49,7 +49,13 @@ const PrlPreferenceSection = () => {
   const [selectedProducts, setSelectedProducts] = useState<any[]>([]);
   const [selectedRoles, setSelectedRoles] = useState<any[]>([]);
 
-  const isMobile = window.innerWidth < 768;
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+
+  useEffect(() => {
+    const handleResize = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   useEffect(() => {
     const getAccount = async () => {
@@ -193,7 +199,7 @@ const PrlPreferenceSection = () => {
 
   const renderActionButtons = () => (
     <div className={styles.prlPsHeadingActions}>
-      <button className={styles.prlPsCancelButton} onClick={handleCancel}>
+      <button className={styles.prlPsTextButton} onClick={handleCancel}>
         {GetTranslation('alm.text.cancel', true)}
       </button>
       <button
@@ -234,10 +240,10 @@ const PrlPreferenceSection = () => {
             >
               {getHeading()}
             </div>
-            {isEditMode && !isMobile ? (
-              renderActionButtons()
+            {isEditMode ? (
+              !isMobile && renderActionButtons()
             ) : (
-              <button className={styles.prlPsCancelButton} onClick={handleEdit}>
+              <button className={styles.prlPsTextButton} onClick={handleEdit}>
                 {GetTranslation('alm.text.edit', true)}
               </button>
             )}
@@ -247,16 +253,8 @@ const PrlPreferenceSection = () => {
             {GetTranslation('alm.prl.preferenceSubHeading')}
           </div>
 
-          {/* Desktop inline edit / view mode preferences */}
-          {!isMobile && (
-            <>
-              {renderProductPreference(prlCriteria?.products?.enabled)}
-              {renderRolePreference(prlCriteria?.roles?.enabled)}
-            </>
-          )}
-
-          {/* Mobile view mode — formatted text only (no chips) */}
-          {isMobile && !isEditMode && (
+          {/* Desktop: always shown. Mobile: view mode only (edit mode uses dialog). */}
+          {(!isMobile || !isEditMode) && (
             <>
               {renderProductPreference(prlCriteria?.products?.enabled)}
               {renderRolePreference(prlCriteria?.roles?.enabled)}

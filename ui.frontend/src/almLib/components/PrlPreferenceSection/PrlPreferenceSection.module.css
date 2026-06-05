@@ -68,7 +68,7 @@ governing permissions and limitations under the License.
   opacity: 0.7;
   cursor: not-allowed;
 }
-.prlPsCancelButton {
+.prlPsTextButton {
   font-size: var(--prime-font-size-14);
   font-stretch: normal;
   font-style: normal;

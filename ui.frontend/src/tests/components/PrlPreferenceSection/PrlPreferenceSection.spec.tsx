@@ -24,11 +24,15 @@ jest.mock('@utils/translationService', () => ({ GetTranslation: jest.fn() }));
 jest.mock('@components/Common/ALMLoader', () => ({
   ALMLoader: () => <div data-testid="loader" />,
 }));
+const mockOpenDialog = jest.fn();
+const mockCloseDialog = jest.fn();
+const mockIsOpen = jest.fn(() => false);
+
 jest.mock('@contextProviders/ALMDialogContextProvider', () => ({
   useDialog: () => ({
-    isOpen: () => false,
-    openDialog: () => {},
-    closeDialog: () => {},
+    isOpen: mockIsOpen,
+    openDialog: mockOpenDialog,
+    closeDialog: mockCloseDialog,
   }),
 }));
 jest.mock('@components/ALMDialog', () => ({
@@ -79,6 +83,9 @@ const mockGetRecommendationLevels = jest.fn();
 const mockSaveUserRecommedations = jest.fn();
 
 beforeEach(() => {
+  mockOpenDialog.mockClear();
+  mockCloseDialog.mockClear();
+  mockIsOpen.mockReturnValue(false);
   (isEmptyJson as jest.Mock).mockImplementation((obj: any) => obj && JSON.stringify(obj) === '{}');
   (GetTranslation as jest.Mock).mockImplementation((key: string) => key);
   (getALMAccount as jest.Mock).mockResolvedValue(mockAccount);
@@ -471,6 +478,52 @@ describe('PrlPreferenceSection', () => {
       fireEvent.click(screen.getByText('alm.text.edit'));
       fireEvent.click(screen.getByText('alm.text.save'));
       expect(screen.getByText('alm.text.save')).toBeDisabled();
+    });
+  });
+
+  describe('Mobile dialog interaction', () => {
+    const setMobileViewport = () =>
+      Object.defineProperty(window, 'innerWidth', { value: 400, configurable: true });
+    const setDesktopViewport = () =>
+      Object.defineProperty(window, 'innerWidth', { value: 1024, configurable: true });
+
+    afterEach(() => setDesktopViewport());
+
+    it('mobile_clickEdit_callsOpenDialog', async () => {
+      setMobileViewport();
+      render(<PrlPreferenceSection />);
+      await waitForAsync();
+      fireEvent.click(screen.getByText('alm.text.edit'));
+      expect(mockOpenDialog).toHaveBeenCalledWith('alm-prl-section-dialog');
+    });
+
+    it('mobile_clickCancel_callsCloseDialog', async () => {
+      setMobileViewport();
+      mockIsOpen.mockReturnValue(true);
+      render(<PrlPreferenceSection />);
+      await waitForAsync();
+      fireEvent.click(screen.getByText('alm.text.edit'));
+      fireEvent.click(screen.getAllByText('alm.text.cancel')[0]);
+      expect(mockCloseDialog).toHaveBeenCalledWith('alm-prl-section-dialog');
+    });
+
+    it('mobile_saveSuccess_callsCloseDialog', async () => {
+      setMobileViewport();
+      mockIsOpen.mockReturnValue(true);
+      render(<PrlPreferenceSection />);
+      await waitForAsync();
+      fireEvent.click(screen.getByText('alm.text.edit'));
+      fireEvent.click(screen.getAllByText('alm.text.save')[0]);
+      await waitForAsync();
+      expect(mockCloseDialog).toHaveBeenCalledWith('alm-prl-section-dialog');
+    });
+
+    it('desktop_clickEdit_doesNotCallOpenDialog', async () => {
+      setDesktopViewport();
+      render(<PrlPreferenceSection />);
+      await waitForAsync();
+      fireEvent.click(screen.getByText('alm.text.edit'));
+      expect(mockOpenDialog).not.toHaveBeenCalled();
     });
   });
 });

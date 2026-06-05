@@ -15,6 +15,7 @@ import HelpOutline from '@spectrum-icons/workflow/HelpOutline';
 import CheckmarkCircle from '@spectrum-icons/workflow/CheckmarkCircle';
 import CloseCircle from '@spectrum-icons/workflow/CloseCircle';
 import React from 'react';
+import { PrimeLearningObject } from '../../../models/PrimeModels';
 import { GRADEBOOK_LEARN_MORE_GO_URL } from '../../../utils/constants';
 import { GradebookSummaryState } from '../../../utils/gradebookUtils';
 import { GetTranslation, GetTranslationsReplaced } from '../../../utils/translationService';
@@ -30,7 +31,7 @@ export type PrimeTrainingGradebookSummaryProps = {
   summaryState: GradebookSummaryState;
   progressMetrics: PrimeGradebookProgressMetrics;
   aggregateFormatted: string;
-  gradebookPassingScore?: number | null;
+  gradebookPassingScore?: PrimeLearningObject['gradebookPassingScore'];
 };
 
 const VARIANT_ICON_MAP: Partial<Record<GradebookSummaryState, React.ReactElement>> = {

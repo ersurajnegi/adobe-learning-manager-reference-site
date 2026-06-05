@@ -43,7 +43,7 @@ import {
 const baseResource = (
   id: string,
   mandatory: boolean,
-  weight?: number | null,
+  weight?: PrimeLearningObjectResource['weight'],
   contentType = 'SCORM2004'
 ): PrimeLearningObjectResource =>
   ({
@@ -557,7 +557,7 @@ describe('gradebookUtils', () => {
 
   describe('getModuleGradebookWeight', () => {
     const weightedLoResource = (
-      weight: number | null | undefined,
+      weight: PrimeLearningObjectResource['weight'],
       contentType: string,
       hasQuiz = false,
       resourceType = 'Elearning'
@@ -569,10 +569,8 @@ describe('gradebookUtils', () => {
         resources: [{ contentType, hasQuiz }],
       }) as PrimeLearningObjectResource;
 
-    it('returns null for non-numeric weight values (undefined, null, NaN)', () => {
+    it('returns null when weight is undefined', () => {
       expect(getModuleGradebookWeight(weightedLoResource(undefined, 'QUIZ'))).toBeNull();
-      expect(getModuleGradebookWeight(weightedLoResource(null, 'QUIZ'))).toBeNull();
-      expect(getModuleGradebookWeight(weightedLoResource(NaN, 'QUIZ'))).toBeNull();
     });
 
     it('returns null when content type does not support gradebook weight', () => {

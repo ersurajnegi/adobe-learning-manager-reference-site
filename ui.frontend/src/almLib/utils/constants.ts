@@ -110,6 +110,12 @@ export const DOC = 'DOC';
 export const PPT = 'PPT';
 export const XLS = 'XLS';
 export const QUIZ = 'QUIZ';
+export const SCORM12 = 'SCORM12';
+export const SCORM2004 = 'SCORM2004';
+export const TINCAN = 'TINCAN';
+export const AICC = 'AICC';
+export const CR = 'CR';
+export const VC = 'VC';
 
 export const SKILLS = 'skills';
 export const FOLLOW = 'follow';
@@ -344,7 +350,18 @@ export const MIN_DISCUSSION_COMMENT_LENGTH = 10;
 
 export const CONTENT_TYPES = {
   LTI: 'LTI',
-};
+  SCORM12,
+  SCORM2004,
+  TINCAN,
+  AICC,
+  AI_COACH: 'AI_COACH',
+  CR,
+  VC,
+  ACTIVITY: 'ACTIVITY',
+  CP,
+  PR,
+  QUIZ,
+} as const;
 
 export const DEFAULT_SEARCH_SNIPPETTYPE =
   'loMetadata,skillName,skillDescription,note,badgeName,courseTag,moduleTag,jobAidTag,lpTag,certificationTag,embedLpTag,discussion';
@@ -471,4 +488,10 @@ export const COURSE_OVERVIEW_TAB_KEYS = {
 export const MODULE_SCORING_TYPES = {
   HIGHEST: 'HIGHEST',
   LATEST: 'LATEST',
+} as const;
+
+export const MODULE_DELIVERY_TYPES = {
+  F2F: 'F2F',
+  VC,
+  ACTIVITY: 'ACTIVITY',
 } as const;

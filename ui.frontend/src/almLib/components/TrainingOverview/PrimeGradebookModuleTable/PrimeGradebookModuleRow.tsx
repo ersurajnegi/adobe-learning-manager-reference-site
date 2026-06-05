@@ -69,8 +69,8 @@ const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
     statusPillInProgress: styles.statusPillInProgress,
   });
 
-  const scorePercent = numericWeight !== null ? getModuleScorePercent(loResourceGrade) : null;
-  const maxScore = numericWeight !== null ? loResourceGrade?.maxScore || 0 : 0;
+  const scorePercent = getModuleScorePercent(loResourceGrade);
+  const maxScore = loResourceGrade?.maxScore || 0;
 
   const scorePrimary =
     scorePercent !== null

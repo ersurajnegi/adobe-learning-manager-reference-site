@@ -355,8 +355,6 @@ export const CONTENT_TYPES = {
   TINCAN,
   AICC,
   AI_COACH: 'AI_COACH',
-  CR,
-  VC,
   ACTIVITY: 'ACTIVITY',
   CP,
   PR,
@@ -489,10 +487,4 @@ export const COURSE_OVERVIEW_TAB_KEYS = {
 export const MODULE_SCORING_TYPES = {
   HIGHEST: 'HIGHEST',
   LATEST: 'LATEST',
-} as const;
-
-export const MODULE_DELIVERY_TYPES = {
-  F2F: 'F2F',
-  VC,
-  ACTIVITY: 'ACTIVITY',
 } as const;

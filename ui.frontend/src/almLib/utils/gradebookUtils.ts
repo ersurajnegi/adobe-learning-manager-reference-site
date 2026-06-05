@@ -20,18 +20,11 @@ import {
 import { GetTranslation, GetTranslationsReplaced, formatMap } from './translationService';
 import {
   ACTIVITY,
-  AICC,
   CHECKLIST,
   CLASSROOM,
   CONTENT_TYPES,
-  CP,
   ELEARNING,
   GRADEBOOK_STATES,
-  PR,
-  QUIZ,
-  SCORM12,
-  SCORM2004,
-  TINCAN,
   VIRTUAL_CLASSROOM,
 } from './constants';
 
@@ -82,14 +75,14 @@ export function getGradebookPassingCriteriaText(
 }
 
 // Elearning content sub-types that produce a gradebook score (sourced from ContentType.java)
-const GRADEABLE_ELEARNING_CONTENT_TYPES = new Set([
-  SCORM12,
-  SCORM2004,
-  TINCAN,
-  CP,
-  AICC,
-  PR,
-  QUIZ,
+const GRADEABLE_ELEARNING_CONTENT_TYPES = new Set<string>([
+  CONTENT_TYPES.SCORM12,
+  CONTENT_TYPES.SCORM2004,
+  CONTENT_TYPES.TINCAN,
+  CONTENT_TYPES.CP,
+  CONTENT_TYPES.AICC,
+  CONTENT_TYPES.PR,
+  CONTENT_TYPES.QUIZ,
   CONTENT_TYPES.LTI,
   CONTENT_TYPES.AI_COACH,
 ]);
@@ -157,7 +150,7 @@ export function getGradebookVisibleModules(
   }
 
   const passingScore = training.gradebookPassingScore;
-  if (passingScore && passingScore > 0) {
+  if (passingScore != null && passingScore > 0) {
     return loResources.filter(moduleResource => {
       if (!moduleResource.mandatory) {
         return false;

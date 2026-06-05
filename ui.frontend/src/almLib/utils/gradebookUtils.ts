@@ -295,7 +295,10 @@ export function getWeightedContributionPercent(
 export function formatGradebookPercent(
   value: NonNullable<PrimeLearningObjectInstanceEnrollment['score']>
 ): string {
-  return `${parseFloat(value.toFixed(1))}%`;
+  if (value === 0) {
+    return '0%';
+  }
+  return `${parseFloat(value.toFixed(2))}%`;
 }
 
 const capitalizeFirstChar = (input: string) =>

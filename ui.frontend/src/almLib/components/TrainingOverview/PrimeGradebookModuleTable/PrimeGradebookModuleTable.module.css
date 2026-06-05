@@ -269,5 +269,5 @@ governing permissions and limitations under the License.
 .contributionTooltipTrigger svg {
   width: 16px;
   height: 16px;
-  transform: scale(0.7) rotate(180deg);
+  color: var(--prime-color-neutral-1);
 }

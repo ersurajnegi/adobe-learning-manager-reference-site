@@ -169,11 +169,7 @@ const GradebookAggregateTooltip: React.FC = () => {
           <p className={styles.aggregateTooltipPara}>
             {GetTranslation('alm.overview.gradebook.aggregateScore.tooltipPara2', true)}
           </p>
-          <Link
-            href={GRADEBOOK_LEARN_MORE_GO_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+          <Link href={GRADEBOOK_LEARN_MORE_GO_URL} target="_blank" rel="noopener noreferrer">
             {GetTranslation('alm.text.learnMore', true)}
           </Link>
         </div>

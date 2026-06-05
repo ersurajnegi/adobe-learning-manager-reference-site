@@ -107,7 +107,7 @@ function mapModuleDeliveryTypeForWeight(
   if (deliveryType === ACTIVITY || deliveryType === MODULE_DELIVERY_TYPES.ACTIVITY) {
     return MODULE_DELIVERY_TYPES.ACTIVITY;
   }
-  return deliveryType;
+  return null;
 }
 
 function getPrimaryResourceContentType(
@@ -118,7 +118,7 @@ function getPrimaryResourceContentType(
     return undefined;
   }
   const resourceWithContentType = resources.find(resource => resource.contentType);
-  return (resourceWithContentType ?? resources[0])?.contentType;
+  return resourceWithContentType?.contentType;
 }
 
 function getModuleHasQuizForWeight(loResource: PrimeLearningObjectResource): boolean {

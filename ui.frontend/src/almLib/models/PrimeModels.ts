@@ -496,7 +496,7 @@ export interface PrimeLearningObject {
   gradebookEnabled?: boolean;
   gradebookVisibleLearner?: boolean;
   gradebookAllModules?: boolean;
-  gradebookPassingScore?: number;
+  gradebookPassingScore?: number | null;
 }
 
 export interface PrimeLearningObjectInstance {
@@ -607,7 +607,8 @@ export interface PrimeLearningObjectResource {
   showReviewerNameToLearner?: boolean;
   checklistReviewedBy?: PrimeUser;
   submissionDate?: string;
-  weight?: number;
+  /** course_module.weight — Module weight for weighted / gradebook scoring (0–100 per LLD). */
+  weight?: number | null;
 }
 
 export interface PrimeModuleAccessLimit {

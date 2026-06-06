@@ -298,7 +298,7 @@ export function getWeightedContributionPercent(
   return Math.max(0, Math.min(100, (weightPercent * moduleScorePercent) / 100));
 }
 
-/** Format percentage for gradebook (up to one decimal, trailing zeros trimmed). */
+/** Format percentage for gradebook (up to two decimals, trailing zeros trimmed). */
 export function formatGradebookPercent(
   value: NonNullable<PrimeLearningObjectInstanceEnrollment['score']>
 ): string {

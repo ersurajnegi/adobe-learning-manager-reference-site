@@ -36,6 +36,10 @@ jest.mock('@spectrum-icons/workflow/CloseCircle', () => () => (
 jest.mock('@spectrum-icons/workflow/HelpOutline', () => () => (
   <span data-testid="icon-help" />
 ));
+jest.mock('@utils/inline_svg', () => ({
+  GradebookPassedIcon: () => <span data-testid="icon-checkmark" />,
+  GradebookCompletionPendingIcon: () => <span data-testid="icon-alert" />,
+}));
 
 const defaultProgress = { completed: 0, total: 0 };
 

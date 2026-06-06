@@ -25,6 +25,7 @@ import {
   CONTENT_TYPES,
   ELEARNING,
   GRADEBOOK_STATES,
+  MODULE_SCORING_TYPES,
   VIRTUAL_CLASSROOM,
 } from './constants';
 
@@ -270,17 +271,23 @@ export function getGradeFormLoResource(
   );
 }
 
-/** Module score as a percent of max (0–100), when score and max are available. */
-export function getModuleScorePercent(grade?: PrimeLearningObjectResourceGrade): number | null {
+/** Module score as a percent of max (0–100), when score and max are available.
+ * When moduleScoring is 'HIGHEST', uses grade.highestScore as the numerator. */
+export function getModuleScorePercent(
+  grade?: PrimeLearningObjectResourceGrade,
+  moduleScoring?: string | null
+): number | null {
   if (!grade) {
     return null;
   }
-  const { score, maxScore } = grade;
+  const rawScore =
+    moduleScoring === MODULE_SCORING_TYPES.HIGHEST ? grade.highestScore : grade.score;
+  const { maxScore } = grade;
 
-  if (score == null || maxScore == null || maxScore === 0) {
+  if (rawScore == null || maxScore == null || maxScore === 0) {
     return null;
   }
-  return Math.max(0, Math.min(100, (score / maxScore) * 100));
+  return Math.max(0, Math.min(100, (rawScore / maxScore) * 100));
 }
 
 /** Contribution to weighted aggregate: (weight% × module score%) / 100. */

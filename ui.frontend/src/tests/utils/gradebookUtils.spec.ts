@@ -570,6 +570,48 @@ describe('gradebookUtils', () => {
       expect(getModuleScorePercent({ score: 1, maxScore: 4 } as any)).toBe(25);
       expect(getModuleScorePercent({ score: 50, maxScore: 50 } as any)).toBe(100);
     });
+
+    describe('HIGHEST moduleScoring', () => {
+      it('uses highestScore instead of score when moduleScoring is HIGHEST', () => {
+        const grade = { score: 40, highestScore: 80, maxScore: 100 } as any;
+        expect(getModuleScorePercent(grade, 'HIGHEST')).toBe(80);
+      });
+
+      it('returns null when highestScore is missing and moduleScoring is HIGHEST', () => {
+        const grade = { score: 40, highestScore: undefined, maxScore: 100 } as any;
+        expect(getModuleScorePercent(grade, 'HIGHEST')).toBeNull();
+      });
+
+      it('returns null when maxScore is zero and moduleScoring is HIGHEST', () => {
+        const grade = { score: 40, highestScore: 80, maxScore: 0 } as any;
+        expect(getModuleScorePercent(grade, 'HIGHEST')).toBeNull();
+      });
+
+      it('clamps highestScore result to [0, 100]', () => {
+        const grade = { score: 10, highestScore: 150, maxScore: 100 } as any;
+        expect(getModuleScorePercent(grade, 'HIGHEST')).toBe(100);
+      });
+    });
+
+    describe('LATEST moduleScoring', () => {
+      it('uses score (not highestScore) when moduleScoring is LATEST', () => {
+        const grade = { score: 40, highestScore: 80, maxScore: 100 } as any;
+        expect(getModuleScorePercent(grade, 'LATEST')).toBe(40);
+      });
+    });
+
+    describe('default (no moduleScoring)', () => {
+      it('uses score when moduleScoring is undefined', () => {
+        const grade = { score: 60, highestScore: 90, maxScore: 100 } as any;
+        expect(getModuleScorePercent(grade, undefined)).toBe(60);
+        expect(getModuleScorePercent(grade)).toBe(60);
+      });
+
+      it('uses score when moduleScoring is null', () => {
+        const grade = { score: 50, highestScore: 90, maxScore: 100 } as any;
+        expect(getModuleScorePercent(grade, null)).toBe(50);
+      });
+    });
   });
 
   describe('getWeightedContributionPercent', () => {

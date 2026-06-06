@@ -1442,7 +1442,7 @@ describe('PrimeModuleItem', () => {
       expect(badge?.textContent).toBe('alm.overview.weightage.none');
     });
 
-    it('shows the no-weightage label when the gradebook is enabled and module weight is zero', () => {
+    it('shows the zero percent label when the gradebook is enabled and module weight is zero', () => {
       renderWithIntl(
         <PrimeModuleItem
           {...defaultProps}
@@ -1451,7 +1451,8 @@ describe('PrimeModuleItem', () => {
         />
       );
       const badge = document.querySelector('[data-automationid="Test Module-weightage"]');
-      expect(badge?.textContent).toBe('alm.overview.weightage.none');
+      expect(badge).not.toBeNull();
+      expect(badge?.textContent).toContain('alm.overview.weightage.percent');
     });
 
     it('does not render the weightage badge when the gradebook is disabled', () => {

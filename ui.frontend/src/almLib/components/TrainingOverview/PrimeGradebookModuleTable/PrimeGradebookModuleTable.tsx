@@ -10,15 +10,14 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import React from 'react';
-import { ActionButton, Tooltip, TooltipTrigger } from '@adobe/react-spectrum';
 import {
   PrimeLearningObjectInstanceEnrollment,
   PrimeLearningObjectResource,
 } from '../../../models/PrimeModels';
 import { ENGLISH_LOCALE } from '../../../utils/constants';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
-import HelpOutline from '@spectrum-icons/workflow/HelpOutline';
 import { GetTranslation } from '../../../utils/translationService';
+import { ALMTooltip } from '../../Common/ALMTooltip';
 import styles from './PrimeGradebookModuleTable.module.css';
 import PrimeGradebookModuleRow from './PrimeGradebookModuleRow';
 
@@ -69,18 +68,9 @@ const PrimeGradebookModuleTable: React.FC<PrimeGradebookModuleTableProps> = ({
                   className={styles.thContributionTooltip}
                   data-automationid="gradebook-contribution-header-tooltip"
                 >
-                  <TooltipTrigger placement="bottom" delay={300} trigger="hover">
-                    <ActionButton
-                      isQuiet
-                      UNSAFE_className={styles.contributionTooltipTrigger}
-                      aria-label={GetTranslation('text.moreInformation', true)}
-                    >
-                      <HelpOutline />
-                    </ActionButton>
-                    <Tooltip>
-                      {GetTranslation('alm.overview.gradebook.contribution.tooltip', true)}
-                    </Tooltip>
-                  </TooltipTrigger>
+                  <ALMTooltip
+                    message={GetTranslation('alm.overview.gradebook.contribution.tooltip', true)}
+                  />
                 </span>
               </span>
             </th>

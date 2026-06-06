@@ -52,9 +52,9 @@ jest.mock('@contextProviders/userContextProvider', () => ({
   useUserContext: () => ({ user: { contentLocale: 'en-US' } }),
 }));
 
-jest.mock('@spectrum-icons/workflow/HelpOutline', () => () => (
-  <span data-testid="icon-help-outline" />
-));
+jest.mock('@components/Common/ALMTooltip', () => ({
+  ALMTooltip: ({ message }: any) => <span data-testid="tooltip">{message}</span>,
+}));
 
 function renderWithSpectrum(ui: React.ReactElement) {
   return render(<SpectrumProvider theme={defaultTheme}>{ui}</SpectrumProvider>);

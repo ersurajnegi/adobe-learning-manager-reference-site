@@ -52,8 +52,8 @@ jest.mock('@contextProviders/userContextProvider', () => ({
   useUserContext: () => ({ user: { contentLocale: 'en-US' } }),
 }));
 
-jest.mock('@components/Common/ALMTooltip', () => ({
-  ALMTooltip: ({ message }: any) => <span data-testid="tooltip">{message}</span>,
+jest.mock('@utils/inline_svg', () => ({
+  ALM_TOOLTIP: () => <span data-testid="alm-tooltip-icon" />,
 }));
 
 function renderWithSpectrum(ui: React.ReactElement) {
@@ -125,7 +125,7 @@ describe('PrimeGradebookModuleTable', () => {
       expect(headers).toContain('alm.overview.gradebook.column.status');
       expect(headers).toContain('alm.overview.gradebook.column.weightage');
       expect(headers).toContain('alm.overview.gradebook.column.score');
-      expect(headers.some(h => h?.includes('alm.overview.gradebook.column.contribution'))).toBe(true);
+      expect(headers).toContain('alm.overview.gradebook.column.contribution');
     });
 
     it('renders the footer aggregate label', () => {

@@ -28,7 +28,7 @@ governing permissions and limitations under the License.
 }
 
 .table thead tr {
-  border-bottom: 1px solid var(--light-grey-4);
+  border-bottom: 2px solid var(--dark-grey-6);
 }
 
 .table th {
@@ -80,7 +80,7 @@ governing permissions and limitations under the License.
 }
 
 .footerRow {
-  border-top: 1px solid var(--dark-grey-6);
+  border-top: 2px solid var(--dark-grey-6);
 }
 
 .row td {
@@ -263,7 +263,10 @@ governing permissions and limitations under the License.
 .contributionTooltipTrigger {
   min-width: 0;
   min-height: 0;
-  padding: 2px;
+}
+
+.contributionTooltipTrigger button {
+  height: auto;
 }
 
 .contributionTooltipTrigger svg {

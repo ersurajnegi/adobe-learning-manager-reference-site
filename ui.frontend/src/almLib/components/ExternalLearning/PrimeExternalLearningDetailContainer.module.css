@@ -70,6 +70,31 @@
   background: #f68511;
 }
 
+.stickyEditButton {
+  width: 100%;
+}
+
+.stickyActionButton {
+  flex: 1;
+}
+
+.pageContainerStickyOffset {
+  padding-bottom: 100px;
+}
+
+.mobileBadge {
+  margin: 6px 0 30px;
+}
+
+.mobileSideColumn {
+  margin-top: 24px;
+}
+
+.mobileReviewerDivider {
+  margin-top: 40px;
+  margin-bottom: 12px;
+}
+
 .submittedLine {
   font-size: var(--prime-font-size-14);
   color: var(--prime-color-black, #2c2c2c);
@@ -182,6 +207,7 @@
   font-size: var(--prime-font-size-14);
   color: var(--prime-color-blue, #1473e6);
   cursor: pointer;
+  text-decoration: none;
 }
 
 .attachmentAction:hover {
@@ -191,6 +217,11 @@
 .previewDialog {
   width: 80vw !important;
   max-width: 1000px !important;
+}
+
+.previewDialog :global(h2) {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .previewContent {
@@ -255,6 +286,14 @@
 
   .sideColumn {
     width: 220px;
+    gap: 0;
+  }
+
+  .attachmentRow {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
   }
 }
 
@@ -279,5 +318,9 @@
 
   .sideColumn {
     width: 100%;
+  }
+
+  .divider {
+    margin-bottom: 12px;
   }
 }

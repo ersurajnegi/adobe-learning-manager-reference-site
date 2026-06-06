@@ -166,6 +166,11 @@ const PrimeCatalogContainer = (props: any) => {
     return isTranslated(catalogSummary) ? catalogSummary : '';
   }, []);
 
+  const defaultMyLearningDescription = useMemo(() => {
+    const myLearningSummary = GetTranslation('alm.text.myLearning.summary', true);
+    return isTranslated(myLearningSummary) ? myLearningSummary : '';
+  }, []);
+
   const listContainerCss = `${styles.listContainer} ${
     catalogAttributes?.showFilters !== 'true' && styles.full
   } `;
@@ -466,8 +471,13 @@ const PrimeCatalogContainer = (props: any) => {
     </>
   );
 
+  const isMyLearning = isMyLearningPage();
   const isQueryPresent = Boolean(query);
-  const description = isQueryPresent ? null : (props.description ?? defaultCatalogDescription);
+  const defaultDescription =
+    isMyLearning && canShowExternalLearning(account)
+      ? defaultMyLearningDescription
+      : defaultCatalogDescription;
+  const description = isQueryPresent ? null : (props.description ?? defaultDescription);
   const searchDescription = isQueryPresent ? renderSearchResultsDescription() : null;
   const headerCssForSearch = isQueryPresent ? styles.searchHeader : '';
 
@@ -512,9 +522,9 @@ const PrimeCatalogContainer = (props: any) => {
                 {description}
                 {searchDescription}
               </div>
-              {deviceContext.isDesktop ? (
+              {deviceContext.isDesktop && (
                 <div className={styles.sortAndChangeLayoutContainer}>
-                  {isMyLearningPage() && canShowExternalLearning(account) && (
+                  {isMyLearning && canShowExternalLearning(account) && (
                     <button
                       className={styles.externalLearningBtn}
                       onClick={() => getALMObject().navigateToExternalLearningPage()}
@@ -531,8 +541,21 @@ const PrimeCatalogContainer = (props: any) => {
                   </div>
                   {renderChangeLayoutHTML()}
                 </div>
-              ) : null}
+              )}
             </div>
+            {(deviceContext.isMobile || deviceContext.isTablet) &&
+              isMyLearning &&
+              canShowExternalLearning(account) && (
+                <div className={styles.mobileExternalLearning}>
+                  <button
+                    className={styles.externalLearningBtn}
+                    onClick={() => getALMObject().navigateToExternalLearningPage()}
+                  >
+                    {EXTERNAL_LEARNING_ICON()}
+                    {GetTranslation('alm.text.externalLearning', true)}
+                  </button>
+                </div>
+              )}
             {deviceContext.isMobile || deviceContext.isTablet ? (
               <>
                 <div className={styles.mobileButtonsContainer}>

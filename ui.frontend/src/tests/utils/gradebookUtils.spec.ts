@@ -594,9 +594,9 @@ describe('gradebookUtils', () => {
       expect(formatGradebookPercent(100)).toBe('100%');
     });
 
-    it('formats decimals to one place and rounds correctly', () => {
+    it('formats decimals up to two places and trims trailing zeros', () => {
       expect(formatGradebookPercent(75.3)).toBe('75.3%');
-      expect(formatGradebookPercent(75.25)).toBe('75.3%');
+      expect(formatGradebookPercent(75.25)).toBe('75.25%');
     });
 
     it('preserves 0.5 decimal so paired values do not sum to 101 when displayed', () => {
@@ -605,9 +605,11 @@ describe('gradebookUtils', () => {
       expect(formatGradebookPercent(50.5)).toBe('50.5%');
     });
 
-    it('rounds to nearest tenth', () => {
-      expect(formatGradebookPercent(49.64)).toBe('49.6%');
-      expect(formatGradebookPercent(49.66)).toBe('49.7%');
+    it('rounds to two decimal places', () => {
+      expect(formatGradebookPercent(49.64)).toBe('49.64%');
+      expect(formatGradebookPercent(49.66)).toBe('49.66%');
+      expect(formatGradebookPercent(49.644)).toBe('49.64%');
+      expect(formatGradebookPercent(49.646)).toBe('49.65%');
     });
   });
 });

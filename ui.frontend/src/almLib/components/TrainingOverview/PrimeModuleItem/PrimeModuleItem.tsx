@@ -375,19 +375,7 @@ const PrimeModuleItem: React.FC<{
 
   const showModuleWeightage = training.gradebookEnabled === true;
 
-  const weightageBadgeClassName =
-    moduleWeight !== null && moduleWeight > 0
-      ? styles.weightageBadgeWeighted
-      : styles.weightageBadgeNeutral;
-
   const getWeightageLabel = () => {
-    if (moduleWeight !== null && moduleWeight > 0) {
-      return GetTranslationsReplaced(
-        'alm.overview.weightage.percent',
-        { percent: Math.round(moduleWeight) },
-        true
-      );
-    }
     return GetTranslation('alm.overview.weightage.none', true);
   };
 
@@ -1305,31 +1293,41 @@ const PrimeModuleItem: React.FC<{
           </div>
           <div className={styles.headerWrapper}>
             <div className={styles.titleContainer}>
-              <span
-                className={styles.title}
-                data-automationid={`${name}-module-title`}
-                title={name}
-              >
-                <span aria-label={resource.contentType}></span>
-                {name} {showPreWorkLabel ? GetTranslation('alm.module.prework', true) : ''}
-              </span>
-              {isLastPlayedModule ? (
-                <span className={styles.lastVisitedMssg}>
-                  {formatMessage({ id: 'alm.module.lastVisited' })}
-                </span>
-              ) : (
-                ''
-              )}
-              {isModulePreviewAble && (
+              <div className={styles.titleLeft}>
                 <span
-                  className={`${styles.previewable} ${styles.link}`}
-                  data-automationid={`${name}-preview`}
+                  className={styles.title}
+                  data-automationid={`${name}-module-title`}
+                  title={name}
                 >
-                  {formatMessage({
-                    id: 'alm.module.session.preview',
-                    defaultMessage: 'Preview',
-                  })}
-                  <Visibility aria-hidden="true" />
+                  <span aria-label={resource.contentType}></span>
+                  {name} {showPreWorkLabel ? GetTranslation('alm.module.prework', true) : ''}
+                </span>
+                {isLastPlayedModule ? (
+                  <span className={styles.lastVisitedMssg}>
+                    {formatMessage({ id: 'alm.module.lastVisited' })}
+                  </span>
+                ) : (
+                  ''
+                )}
+                {isModulePreviewAble && (
+                  <span
+                    className={`${styles.previewable} ${styles.link}`}
+                    data-automationid={`${name}-preview`}
+                  >
+                    {formatMessage({
+                      id: 'alm.module.session.preview',
+                      defaultMessage: 'Preview',
+                    })}
+                    <Visibility aria-hidden="true" />
+                  </span>
+                )}
+              </div>
+              {showModuleWeightage && moduleWeight === null && (
+                <span
+                  className={`${styles.weightageBadge} ${styles.weightageBadgeNeutral}`}
+                  data-automationid={`${name}-weightage`}
+                >
+                  {getWeightageLabel()}
                 </span>
               )}
             </div>
@@ -1379,14 +1377,6 @@ const PrimeModuleItem: React.FC<{
                 )}
               </div>
               <div className={styles.weightageAndDuration}>
-                {showModuleWeightage ? (
-                  <span
-                    className={`${styles.weightageBadge} ${weightageBadgeClassName}`}
-                    data-automationid={`${name}-weightage`}
-                  >
-                    {getWeightageLabel()}
-                  </span>
-                ) : null}
                 <span className={styles.durationUnderWeight} data-automationid={`${name}-duration`}>
                   {getDurationText()}
                 </span>

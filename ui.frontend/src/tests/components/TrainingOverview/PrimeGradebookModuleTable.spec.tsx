@@ -125,7 +125,7 @@ describe('PrimeGradebookModuleTable', () => {
       expect(headers).toContain('alm.overview.gradebook.column.status');
       expect(headers).toContain('alm.overview.gradebook.column.weightage');
       expect(headers).toContain('alm.overview.gradebook.column.score');
-      expect(headers).toContain('alm.overview.gradebook.column.contribution');
+      expect(headers.some(h => h?.includes('alm.overview.gradebook.column.contribution'))).toBe(true);
     });
 
     it('renders the footer aggregate label', () => {

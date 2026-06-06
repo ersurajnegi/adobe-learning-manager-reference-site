@@ -374,9 +374,17 @@ const PrimeModuleItem: React.FC<{
   const moduleWeight = getModuleGradebookWeight(loResource);
 
   const showModuleWeightage = training.gradebookEnabled === true;
+  const hasModuleWeight = moduleWeight !== undefined && moduleWeight !== null && moduleWeight !== 0;
 
   const getWeightageLabel = () => {
-    return GetTranslation('alm.overview.weightage.none', true);
+    if (!hasModuleWeight) {
+      return GetTranslation('alm.overview.weightage.none', true);
+    }
+    return GetTranslationsReplaced(
+      'alm.overview.weightage.percent',
+      { percent: moduleWeight },
+      true
+    );
   };
 
   const moduleIcon = moduleIconMap[resource.contentType as keyof ActionMap]?.icon ?? SCORM_SVG();
@@ -1322,9 +1330,9 @@ const PrimeModuleItem: React.FC<{
                   </span>
                 )}
               </div>
-              {showModuleWeightage && moduleWeight === null && (
+              {showModuleWeightage && (
                 <span
-                  className={`${styles.weightageBadge} ${styles.weightageBadgeNeutral}`}
+                  className={`${styles.weightageBadge} ${hasModuleWeight ? styles.weightageBadgeWeighted : styles.weightageBadgeNeutral}`}
                   data-automationid={`${name}-weightage`}
                 >
                   {getWeightageLabel()}

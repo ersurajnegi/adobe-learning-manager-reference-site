@@ -15,6 +15,7 @@ import userEvent from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
 import '@testing-library/jest-dom';
 import PrimeModuleItem from '@components/TrainingOverview/PrimeModuleItem/PrimeModuleItem';
+import { ELEARNING } from '@utils/constants';
 
 // Module-level mocks — all wrapped so resetMocks:true is neutralized via beforeEach restoration
 const mockUseAlert = jest.fn();
@@ -1429,6 +1430,26 @@ describe('PrimeModuleItem', () => {
       expect(badge?.textContent).toContain('alm.overview.weightage.percent');
     });
 
+    it('shows the weight percent label when the gradebook is enabled and the module has positive weight for Video', () => {
+      mockUseResource.mockReturnValue({ ...mockResource, contentType: 'VIDEO' });
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          training={{ ...mockTraining, gradebookEnabled: true }}
+          loResource={{
+            ...mockLoResource,
+            resourceType: ELEARNING,
+            weight: 40,
+            resources: [{ contentType: 'SCORM2004' }],
+          }}
+        />
+      );
+      const badge = document.querySelector('[data-automationid="Test Module-weightage"]');
+      expect(badge).not.toBeNull();
+      expect(badge?.textContent).toContain('alm.overview.weightage.percent');
+    });
+
+
     it('shows the no-weightage label when the gradebook is enabled and module weight is unset', () => {
       renderWithIntl(
         <PrimeModuleItem
@@ -1447,12 +1468,17 @@ describe('PrimeModuleItem', () => {
         <PrimeModuleItem
           {...defaultProps}
           training={{ ...mockTraining, gradebookEnabled: true }}
-          loResource={{ ...mockLoResource, weight: 0 }}
+          loResource={{
+            ...mockLoResource,
+            resourceType: ELEARNING,
+            weight: 0,
+            resources: [{ contentType: 'SCORM2004' }],
+          }}
         />
       );
       const badge = document.querySelector('[data-automationid="Test Module-weightage"]');
       expect(badge).not.toBeNull();
-      expect(badge?.textContent).toContain('alm.overview.weightage.percent');
+      expect(badge?.textContent).toBe('alm.overview.weightage.none');
     });
 
     it('does not render the weightage badge when the gradebook is disabled', () => {

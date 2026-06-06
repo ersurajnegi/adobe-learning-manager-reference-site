@@ -1413,11 +1413,17 @@ describe('PrimeModuleItem', () => {
   });
 
   describe('Weightage badge', () => {
+    beforeEach(() => {
+      mockUseUserContext.mockReturnValue({
+        user: { ...mockUser, account: { ...mockUser.account, gradebookVisibleLearner: true } },
+      });
+    });
+
     it('shows the weight percent label when the gradebook is enabled and the module has positive weight', () => {
       renderWithIntl(
         <PrimeModuleItem
           {...defaultProps}
-          training={{ ...mockTraining, gradebookEnabled: true }}
+          training={{ ...mockTraining, gradebookEnabled: true, gradebookVisibleLearner: true }}
           loResource={{
             ...mockLoResource,
             weight: 40,
@@ -1435,7 +1441,7 @@ describe('PrimeModuleItem', () => {
       renderWithIntl(
         <PrimeModuleItem
           {...defaultProps}
-          training={{ ...mockTraining, gradebookEnabled: true }}
+          training={{ ...mockTraining, gradebookEnabled: true, gradebookVisibleLearner: true }}
           loResource={{
             ...mockLoResource,
             resourceType: ELEARNING,
@@ -1449,12 +1455,11 @@ describe('PrimeModuleItem', () => {
       expect(badge?.textContent).toContain('alm.overview.weightage.percent');
     });
 
-
     it('shows the no-weightage label when the gradebook is enabled and module weight is unset', () => {
       renderWithIntl(
         <PrimeModuleItem
           {...defaultProps}
-          training={{ ...mockTraining, gradebookEnabled: true }}
+          training={{ ...mockTraining, gradebookEnabled: true, gradebookVisibleLearner: true }}
           loResource={{ ...mockLoResource, weight: undefined }}
         />
       );
@@ -1467,7 +1472,7 @@ describe('PrimeModuleItem', () => {
       renderWithIntl(
         <PrimeModuleItem
           {...defaultProps}
-          training={{ ...mockTraining, gradebookEnabled: true }}
+          training={{ ...mockTraining, gradebookEnabled: true, gradebookVisibleLearner: true }}
           loResource={{
             ...mockLoResource,
             resourceType: ELEARNING,
@@ -1485,7 +1490,32 @@ describe('PrimeModuleItem', () => {
       renderWithIntl(
         <PrimeModuleItem
           {...defaultProps}
-          training={{ ...mockTraining, gradebookEnabled: false }}
+          training={{ ...mockTraining, gradebookEnabled: false, gradebookVisibleLearner: true }}
+          loResource={{ ...mockLoResource, weight: 40 }}
+        />
+      );
+      expect(document.querySelector('[data-automationid="Test Module-weightage"]')).toBeNull();
+    });
+
+    it('does not render the weightage badge when account gradebook learner visibility is off', () => {
+      mockUseUserContext.mockReturnValue({
+        user: { ...mockUser, account: { ...mockUser.account, gradebookVisibleLearner: false } },
+      });
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          training={{ ...mockTraining, gradebookEnabled: true, gradebookVisibleLearner: true }}
+          loResource={{ ...mockLoResource, weight: 40 }}
+        />
+      );
+      expect(document.querySelector('[data-automationid="Test Module-weightage"]')).toBeNull();
+    });
+
+    it('does not render the weightage badge when training gradebook learner visibility is off', () => {
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          training={{ ...mockTraining, gradebookEnabled: true, gradebookVisibleLearner: false }}
           loResource={{ ...mockLoResource, weight: 40 }}
         />
       );

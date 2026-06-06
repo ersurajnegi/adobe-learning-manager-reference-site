@@ -570,6 +570,56 @@ describe('PrimeTrainingPageMetaData', () => {
       });
       expect(findBodyTextRow(container, 'alm.overview.gradebook.completed.aggregateScore')).toBeUndefined();
     });
+
+    it('unenrolled — minimum passing score row is visible when gradebookPassingScore is set', () => {
+      // enrollment: null (unenrolled) is the default in makeTraining
+      const { container } = renderComponent({
+        training: makeTraining({
+          loType: 'course',
+          hasOptionalLoResources: false,
+          loResourceCompletionCount: 1,
+          gradebookPassingScore: 80,
+        }),
+      });
+      const row = findBodyTextRow(container, 'alm.overview.gradebook.footer.aggregateScore');
+      expect(row).toBeDefined();
+      expect(row!.textContent).toContain('80');
+    });
+
+    it('unenrolled — current aggregate score row is hidden when enrollment is null', () => {
+      const hooks = require('@utils/hooks');
+      hooks.getEnrollment.mockReturnValue(null);
+      const overview = require('@utils/overview');
+      overview.checkIsEnrolled.mockReturnValue(false);
+      const { container } = renderComponent({
+        training: makeTraining({
+          loType: 'course',
+          hasOptionalLoResources: false,
+          loResourceCompletionCount: 0,
+          gradebookPassingScore: 70,
+        }),
+      });
+      expect(
+        findBodyTextRow(container, 'alm.overview.gradebook.completed.aggregateScore')
+      ).toBeUndefined();
+    });
+
+    it('unenrolled — metadata section still renders without crashing when gradebook is configured', () => {
+      const hooks = require('@utils/hooks');
+      hooks.getEnrollment.mockReturnValue(null);
+      const overview = require('@utils/overview');
+      overview.checkIsEnrolled.mockReturnValue(false);
+      expect(() =>
+        renderComponent({
+          training: makeTraining({
+            loType: 'course',
+            gradebookPassingScore: 75,
+            gradebookEnabled: true,
+            gradebookVisibleLearner: true,
+          }),
+        })
+      ).not.toThrow();
+    });
   });
 
   describe('Completion Deadline', () => {

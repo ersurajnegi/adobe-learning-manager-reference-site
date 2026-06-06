@@ -394,6 +394,7 @@ describe('PrimeModuleItem', () => {
 
       expect(screen.queryByTestId('checkmark-icon')).not.toBeInTheDocument();
     });
+
   });
 
   describe('Preview indicator', () => {

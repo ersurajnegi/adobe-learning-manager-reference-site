@@ -30,9 +30,6 @@ jest.mock('@adobe/react-spectrum', () => ({
   Link: ({ children, href }: any) => <a href={href}>{children}</a>,
 }));
 
-jest.mock('@spectrum-icons/workflow/CheckmarkCircle', () => () => (
-  <span data-testid="icon-checkmark" />
-));
 jest.mock('@spectrum-icons/workflow/CloseCircle', () => () => (
   <span data-testid="icon-close" />
 ));

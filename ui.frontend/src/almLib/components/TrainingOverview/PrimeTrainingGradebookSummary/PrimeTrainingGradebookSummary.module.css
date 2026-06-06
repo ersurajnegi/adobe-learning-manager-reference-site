@@ -109,7 +109,6 @@ governing permissions and limitations under the License.
   display: flex;
   align-items: stretch;
   margin-top: 16px;
-  border-top: 1px solid var(--light-grey-4);
 }
 
 .metricBlock {

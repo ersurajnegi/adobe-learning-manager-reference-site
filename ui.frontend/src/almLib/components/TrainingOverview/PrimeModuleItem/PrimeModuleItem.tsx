@@ -120,7 +120,7 @@ import {
 } from '../../../utils/lo-utils';
 import { useConfirmationAlert } from '../../../common/Alert/useConfirmationAlert';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
-import { getModuleGradebookWeight } from '../../../utils/gradebookUtils';
+import { getModuleGradebookWeight, isGradebookVisibleToLearner } from '../../../utils/gradebookUtils';
 import {
   formatTimeRangeWithTimezone,
   getUserTimezoneInfo,
@@ -373,7 +373,7 @@ const PrimeModuleItem: React.FC<{
 
   const moduleWeight = getModuleGradebookWeight(loResource);
 
-  const showModuleWeightage = training.gradebookEnabled === true;
+  const showModuleWeightage = isGradebookVisibleToLearner(training, account);
   const hasModuleWeight = moduleWeight !== undefined && moduleWeight !== null && moduleWeight !== 0;
 
   const getWeightageLabel = () => {

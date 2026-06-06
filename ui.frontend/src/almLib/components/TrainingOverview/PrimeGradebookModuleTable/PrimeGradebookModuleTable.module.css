@@ -28,7 +28,7 @@ governing permissions and limitations under the License.
 }
 
 .table thead tr {
-  border-bottom: 2px solid var(--dark-grey-6);
+  border-bottom: 2px solid var(--dark-grey-7);
 }
 
 .table th {
@@ -80,7 +80,7 @@ governing permissions and limitations under the License.
 }
 
 .footerRow {
-  border-top: 2px solid var(--dark-grey-6);
+  border-top: 2px solid var(--dark-grey-7);
 }
 
 .row td {

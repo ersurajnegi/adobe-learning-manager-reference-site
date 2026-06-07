@@ -15,6 +15,7 @@ import userEvent from '@testing-library/user-event';
 import { IntlProvider } from 'react-intl';
 import '@testing-library/jest-dom';
 import PrimeModuleItem from '@components/TrainingOverview/PrimeModuleItem/PrimeModuleItem';
+import { ELEARNING } from '@utils/constants';
 
 // Module-level mocks — all wrapped so resetMocks:true is neutralized via beforeEach restoration
 const mockUseAlert = jest.fn();
@@ -393,6 +394,7 @@ describe('PrimeModuleItem', () => {
 
       expect(screen.queryByTestId('checkmark-icon')).not.toBeInTheDocument();
     });
+
   });
 
   describe('Preview indicator', () => {
@@ -1412,12 +1414,41 @@ describe('PrimeModuleItem', () => {
   });
 
   describe('Weightage badge', () => {
+    beforeEach(() => {
+      mockUseUserContext.mockReturnValue({
+        user: { ...mockUser, account: { ...mockUser.account, gradebookVisibleLearner: true } },
+      });
+    });
+
     it('shows the weight percent label when the gradebook is enabled and the module has positive weight', () => {
       renderWithIntl(
         <PrimeModuleItem
           {...defaultProps}
-          training={{ ...mockTraining, gradebookEnabled: true }}
-          loResource={{ ...mockLoResource, weight: 40 }}
+          training={{ ...mockTraining, gradebookEnabled: true, gradebookVisibleLearner: true }}
+          loResource={{
+            ...mockLoResource,
+            weight: 40,
+            resources: [{ contentType: 'SCORM2004' }],
+          }}
+        />
+      );
+      const badge = document.querySelector('[data-automationid="Test Module-weightage"]');
+      expect(badge).not.toBeNull();
+      expect(badge?.textContent).toContain('alm.overview.weightage.percent');
+    });
+
+    it('shows the weight percent label when the gradebook is enabled and the module has positive weight for Video', () => {
+      mockUseResource.mockReturnValue({ ...mockResource, contentType: 'VIDEO' });
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          training={{ ...mockTraining, gradebookEnabled: true, gradebookVisibleLearner: true }}
+          loResource={{
+            ...mockLoResource,
+            resourceType: ELEARNING,
+            weight: 40,
+            resources: [{ contentType: 'SCORM2004' }],
+          }}
         />
       );
       const badge = document.querySelector('[data-automationid="Test Module-weightage"]');
@@ -1429,7 +1460,7 @@ describe('PrimeModuleItem', () => {
       renderWithIntl(
         <PrimeModuleItem
           {...defaultProps}
-          training={{ ...mockTraining, gradebookEnabled: true }}
+          training={{ ...mockTraining, gradebookEnabled: true, gradebookVisibleLearner: true }}
           loResource={{ ...mockLoResource, weight: undefined }}
         />
       );
@@ -1438,15 +1469,21 @@ describe('PrimeModuleItem', () => {
       expect(badge?.textContent).toBe('alm.overview.weightage.none');
     });
 
-    it('shows the no-weightage label when the gradebook is enabled and module weight is zero', () => {
+    it('shows the zero percent label when the gradebook is enabled and module weight is zero', () => {
       renderWithIntl(
         <PrimeModuleItem
           {...defaultProps}
-          training={{ ...mockTraining, gradebookEnabled: true }}
-          loResource={{ ...mockLoResource, weight: 0 }}
+          training={{ ...mockTraining, gradebookEnabled: true, gradebookVisibleLearner: true }}
+          loResource={{
+            ...mockLoResource,
+            resourceType: ELEARNING,
+            weight: 0,
+            resources: [{ contentType: 'SCORM2004' }],
+          }}
         />
       );
       const badge = document.querySelector('[data-automationid="Test Module-weightage"]');
+      expect(badge).not.toBeNull();
       expect(badge?.textContent).toBe('alm.overview.weightage.none');
     });
 
@@ -1454,7 +1491,32 @@ describe('PrimeModuleItem', () => {
       renderWithIntl(
         <PrimeModuleItem
           {...defaultProps}
-          training={{ ...mockTraining, gradebookEnabled: false }}
+          training={{ ...mockTraining, gradebookEnabled: false, gradebookVisibleLearner: true }}
+          loResource={{ ...mockLoResource, weight: 40 }}
+        />
+      );
+      expect(document.querySelector('[data-automationid="Test Module-weightage"]')).toBeNull();
+    });
+
+    it('does not render the weightage badge when account gradebook learner visibility is off', () => {
+      mockUseUserContext.mockReturnValue({
+        user: { ...mockUser, account: { ...mockUser.account, gradebookVisibleLearner: false } },
+      });
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          training={{ ...mockTraining, gradebookEnabled: true, gradebookVisibleLearner: true }}
+          loResource={{ ...mockLoResource, weight: 40 }}
+        />
+      );
+      expect(document.querySelector('[data-automationid="Test Module-weightage"]')).toBeNull();
+    });
+
+    it('does not render the weightage badge when training gradebook learner visibility is off', () => {
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          training={{ ...mockTraining, gradebookEnabled: true, gradebookVisibleLearner: false }}
           loResource={{ ...mockLoResource, weight: 40 }}
         />
       );
@@ -1463,32 +1525,47 @@ describe('PrimeModuleItem', () => {
   });
 
   describe('Module scoring label', () => {
-    it('loads the highest-attempt scoring label when module scoring is HIGHEST', () => {
-      renderWithIntl(
-        <PrimeModuleItem
-          {...defaultProps}
-          loResource={{
-            ...mockLoResource,
-            multipleAttemptEnabled: true,
-            multipleAttempt: { moduleScoring: 'HIGHEST', maxAttemptCount: 3, infiniteAttempts: false },
-          }}
-        />
-      );
-      expect(screen.getByText('alm.overview.moduleScoring.highest')).toBeInTheDocument();
-    });
+    it.each([
+      ['HIGHEST', 'alm.overview.moduleScoring.highest'],
+      ['LATEST', 'alm.overview.moduleScoring.latest'],
+    ])(
+      'shows %s scoring label when multipleAttemptEnabled and moduleScoring is set',
+      (moduleScoring, expectedKey) => {
+        renderWithIntl(
+          <PrimeModuleItem
+            {...defaultProps}
+            loResource={{
+              ...mockLoResource,
+              multipleAttemptEnabled: true,
+              multipleAttempt: {
+                moduleScoring,
+                maxAttemptCount: 3,
+                infiniteAttempts: false,
+              },
+            }}
+          />
+        );
+        expect(screen.getByText(expectedKey)).toBeInTheDocument();
+      }
+    );
 
-    it('loads the latest-attempt scoring label when module scoring is LATEST', () => {
+    it('hides scoring label when multipleAttemptEnabled is false even if moduleScoring is set', () => {
       renderWithIntl(
         <PrimeModuleItem
           {...defaultProps}
           loResource={{
             ...mockLoResource,
-            multipleAttemptEnabled: true,
-            multipleAttempt: { moduleScoring: 'LATEST', maxAttemptCount: 3, infiniteAttempts: false },
+            multipleAttemptEnabled: false,
+            multipleAttempt: {
+              moduleScoring: 'LATEST',
+              maxAttemptCount: 3,
+              infiniteAttempts: false,
+            },
           }}
         />
       );
-      expect(screen.getByText('alm.overview.moduleScoring.latest')).toBeInTheDocument();
+      expect(screen.queryByText('alm.overview.moduleScoring.highest')).not.toBeInTheDocument();
+      expect(screen.queryByText('alm.overview.moduleScoring.latest')).not.toBeInTheDocument();
     });
 
     it('does not load highest or latest scoring labels when module scoring is not defined', () => {

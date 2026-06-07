@@ -40,19 +40,20 @@ import {
 const baseResource = (
   id: string,
   mandatory: boolean,
-  weight?: number | null
+  weight?: PrimeLearningObjectResource['weight']
 ): PrimeLearningObjectResource =>
   ({
     id,
     mandatory,
     weight,
+    resourceType: 'Virtual Classroom',
   } as PrimeLearningObjectResource);
 
 const baseTraining = (overrides: Partial<PrimeLearningObject> = {}): PrimeLearningObject =>
   ({
     hasOptionalLoResources: false,
     loResourceCompletionCount: 0,
-    gradebookPassingScore: null,
+    gradebookPassingScore: undefined,
     gradebookAllModules: undefined,
     gradebookEnabled: true,
     gradebookVisibleLearner: true,
@@ -88,8 +89,8 @@ describe('gradebookUtils', () => {
   });
 
   describe('getGradebookVisibleModules', () => {
-    const modA = baseResource('a', true, null);
-    const modB = baseResource('b', false, null);
+    const modA = baseResource('a', true, undefined);
+    const modB = baseResource('b', false, undefined);
     const modC = baseResource('c', false, 25);
     const ordered = [modA, modB, modC];
 
@@ -127,7 +128,7 @@ describe('gradebookUtils', () => {
       ).toEqual(['a']);
       expect(
         getGradebookVisibleModules(
-          baseTraining({ gradebookAllModules: false, gradebookPassingScore: null }),
+          baseTraining({ gradebookAllModules: false, gradebookPassingScore: undefined }),
           ordered
         ).map(r => r.id)
       ).toEqual(['a']);
@@ -136,7 +137,7 @@ describe('gradebookUtils', () => {
     it('preserves input order for filtered rows', () => {
       const list = [
         baseResource('z', true, 10),
-        baseResource('y', true, null),
+        baseResource('y', true, undefined),
         baseResource('x', true, 5),
       ];
       const training = baseTraining({ gradebookAllModules: false, gradebookPassingScore: 50 });
@@ -146,14 +147,14 @@ describe('gradebookUtils', () => {
 
   describe('normalizeGradebookMetricsModules', () => {
     it('forces mandatory true when completion count equals list length', () => {
-      const list = [baseResource('a', false, null), baseResource('b', false, null)];
+      const list = [baseResource('a', false, undefined), baseResource('b', false, undefined)];
       const training = baseTraining({ loResourceCompletionCount: 2 });
       const out = normalizeGradebookMetricsModules(training, list);
       expect(out.every(r => r.mandatory)).toBe(true);
     });
 
     it('leaves mandatory flags when counts do not match', () => {
-      const list = [baseResource('a', false, null)];
+      const list = [baseResource('a', false, undefined)];
       const training = baseTraining({ loResourceCompletionCount: 2 });
       const out = normalizeGradebookMetricsModules(training, list);
       expect(out[0].mandatory).toBe(false);
@@ -497,15 +498,56 @@ describe('gradebookUtils', () => {
   });
 
   describe('getModuleGradebookWeight', () => {
-    it('returns null for non-numeric weight values (undefined, null, NaN)', () => {
-      expect(getModuleGradebookWeight({ id: 'r1' } as PrimeLearningObjectResource)).toBeNull();
-      expect(getModuleGradebookWeight({ id: 'r1', weight: null } as PrimeLearningObjectResource)).toBeNull();
-      expect(getModuleGradebookWeight({ id: 'r1', weight: NaN } as PrimeLearningObjectResource)).toBeNull();
+    const elearningRes = (contentType: string, weight?: number): PrimeLearningObjectResource =>
+      ({
+        id: 'r1',
+        resourceType: 'Elearning',
+        weight,
+        resources: [{ contentType }],
+      }) as PrimeLearningObjectResource;
+
+    const sessionRes = (resourceType: string, weight?: number): PrimeLearningObjectResource =>
+      ({ id: 'r1', resourceType, weight }) as PrimeLearningObjectResource;
+
+    // Non-scorable Elearning sub-types — sourced from server-core ContentType.java
+    it.each([
+      'VIDEO', 'AUDIO', 'IMAGE', 'ONLINEVIDEO',
+      'PDF', 'DOC', 'PPT', 'XLS', 'HTML',
+      'HYPERLINK', 'OFFLINE', 'OTHER',
+    ])(
+      'returns null for non-gradeable Elearning content sub-type: %s',
+      contentType => {
+        expect(getModuleGradebookWeight(elearningRes(contentType, 20))).toBeNull();
+      }
+    );
+
+    it('returns null for Elearning module when contentType is absent (resources not dereferenced)', () => {
+      expect(getModuleGradebookWeight({ id: 'r1', resourceType: 'Elearning', weight: 20 } as PrimeLearningObjectResource)).toBeNull();
     });
 
-    it('returns the numeric value as-is for valid weights including 0', () => {
-      expect(getModuleGradebookWeight({ id: 'r1', weight: 30 } as PrimeLearningObjectResource)).toBe(30);
-      expect(getModuleGradebookWeight({ id: 'r1', weight: 0 } as PrimeLearningObjectResource)).toBe(0);
+    // Gradeable Elearning sub-types — sourced from server-core ContentType.java
+    it.each([
+      'SCORM12', 'SCORM2004', 'TINCAN', 'CP', 'AICC', 'PR', 'QUIZ', 'LTI', 'AI_COACH',
+    ])(
+      'returns weight for gradeable Elearning content sub-type: %s',
+      contentType => {
+        expect(getModuleGradebookWeight(elearningRes(contentType, 14))).toBe(14);
+      }
+    );
+
+    it('returns null when weight is unset even for gradeable Elearning content', () => {
+      expect(getModuleGradebookWeight(elearningRes('SCORM2004'))).toBeNull();
+    });
+
+    it('returns the weight for session-based resource types (Virtual Classroom, Classroom, Activity)', () => {
+      expect(getModuleGradebookWeight(sessionRes('Virtual Classroom', 22))).toBe(22);
+      expect(getModuleGradebookWeight(sessionRes('Classroom', 25))).toBe(25);
+      expect(getModuleGradebookWeight(sessionRes('Activity', 10))).toBe(10);
+    });
+
+    it('returns null when weight is unset for session-based types', () => {
+      expect(getModuleGradebookWeight(sessionRes('Virtual Classroom'))).toBeNull();
+      expect(getModuleGradebookWeight(sessionRes('Classroom'))).toBeNull();
     });
   });
 
@@ -527,6 +569,48 @@ describe('gradebookUtils', () => {
       expect(getModuleScorePercent({ score: 75, maxScore: 100 } as any)).toBe(75);
       expect(getModuleScorePercent({ score: 1, maxScore: 4 } as any)).toBe(25);
       expect(getModuleScorePercent({ score: 50, maxScore: 50 } as any)).toBe(100);
+    });
+
+    describe('HIGHEST moduleScoring', () => {
+      it('uses highestScore instead of score when moduleScoring is HIGHEST', () => {
+        const grade = { score: 40, highestScore: 80, maxScore: 100 } as any;
+        expect(getModuleScorePercent(grade, 'HIGHEST')).toBe(80);
+      });
+
+      it('returns null when highestScore is missing and moduleScoring is HIGHEST', () => {
+        const grade = { score: 40, highestScore: undefined, maxScore: 100 } as any;
+        expect(getModuleScorePercent(grade, 'HIGHEST')).toBeNull();
+      });
+
+      it('returns null when maxScore is zero and moduleScoring is HIGHEST', () => {
+        const grade = { score: 40, highestScore: 80, maxScore: 0 } as any;
+        expect(getModuleScorePercent(grade, 'HIGHEST')).toBeNull();
+      });
+
+      it('clamps highestScore result to [0, 100]', () => {
+        const grade = { score: 10, highestScore: 150, maxScore: 100 } as any;
+        expect(getModuleScorePercent(grade, 'HIGHEST')).toBe(100);
+      });
+    });
+
+    describe('LATEST moduleScoring', () => {
+      it('uses score (not highestScore) when moduleScoring is LATEST', () => {
+        const grade = { score: 40, highestScore: 80, maxScore: 100 } as any;
+        expect(getModuleScorePercent(grade, 'LATEST')).toBe(40);
+      });
+    });
+
+    describe('default (no moduleScoring)', () => {
+      it('uses score when moduleScoring is undefined', () => {
+        const grade = { score: 60, highestScore: 90, maxScore: 100 } as any;
+        expect(getModuleScorePercent(grade, undefined)).toBe(60);
+        expect(getModuleScorePercent(grade)).toBe(60);
+      });
+
+      it('uses score when moduleScoring is null', () => {
+        const grade = { score: 50, highestScore: 90, maxScore: 100 } as any;
+        expect(getModuleScorePercent(grade, null)).toBe(50);
+      });
     });
   });
 
@@ -552,9 +636,9 @@ describe('gradebookUtils', () => {
       expect(formatGradebookPercent(100)).toBe('100%');
     });
 
-    it('formats decimals to one place and rounds correctly', () => {
+    it('formats decimals up to two places and trims trailing zeros', () => {
       expect(formatGradebookPercent(75.3)).toBe('75.3%');
-      expect(formatGradebookPercent(75.25)).toBe('75.3%');
+      expect(formatGradebookPercent(75.25)).toBe('75.25%');
     });
 
     it('preserves 0.5 decimal so paired values do not sum to 101 when displayed', () => {
@@ -563,9 +647,11 @@ describe('gradebookUtils', () => {
       expect(formatGradebookPercent(50.5)).toBe('50.5%');
     });
 
-    it('rounds to nearest tenth', () => {
-      expect(formatGradebookPercent(49.64)).toBe('49.6%');
-      expect(formatGradebookPercent(49.66)).toBe('49.7%');
+    it('rounds to two decimal places', () => {
+      expect(formatGradebookPercent(49.64)).toBe('49.64%');
+      expect(formatGradebookPercent(49.66)).toBe('49.66%');
+      expect(formatGradebookPercent(49.644)).toBe('49.64%');
+      expect(formatGradebookPercent(49.646)).toBe('49.65%');
     });
   });
 });

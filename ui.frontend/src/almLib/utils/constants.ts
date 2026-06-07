@@ -110,6 +110,12 @@ export const DOC = 'DOC';
 export const PPT = 'PPT';
 export const XLS = 'XLS';
 export const QUIZ = 'QUIZ';
+export const SCORM12 = 'SCORM12';
+export const SCORM2004 = 'SCORM2004';
+export const TINCAN = 'TINCAN';
+export const AICC = 'AICC';
+export const CR = 'CR';
+export const VC = 'VC';
 
 export const SKILLS = 'skills';
 export const FOLLOW = 'follow';
@@ -344,7 +350,16 @@ export const MIN_DISCUSSION_COMMENT_LENGTH = 10;
 
 export const CONTENT_TYPES = {
   LTI: 'LTI',
-};
+  SCORM12,
+  SCORM2004,
+  TINCAN,
+  AICC,
+  AI_COACH: 'AI_COACH',
+  ACTIVITY: 'ACTIVITY',
+  CP,
+  PR,
+  QUIZ,
+} as const;
 
 export const DEFAULT_SEARCH_SNIPPETTYPE =
   'loMetadata,skillName,skillDescription,note,badgeName,courseTag,moduleTag,jobAidTag,lpTag,certificationTag,embedLpTag,discussion';
@@ -392,6 +407,8 @@ export const ALM_PAGE_TITLE_UPDATE = 'ALM_PAGE_TITLE_UPDATE';
 export const COMPACT_CARD_LAYOUT = 'compact';
 export const BADGES_EXL_URL =
   'https://experienceleague.adobe.com/en/docs/learning-manager/using/learner/badges';
+
+export const GRADEBOOK_LEARN_MORE_GO_URL = 'https://www.adobe.com/go/alm_learner_gradebook_en';
 
 export const MOBILE_IMMERSIVE_NOTIFICATION_CHANNELS = [
   'jobAid::adminEnrollment',

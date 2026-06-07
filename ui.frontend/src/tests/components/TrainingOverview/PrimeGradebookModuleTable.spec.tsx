@@ -12,26 +12,29 @@ governing permissions and limitations under the License.
 
 import React from 'react';
 import { defaultTheme, Provider as SpectrumProvider } from '@adobe/react-spectrum';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { PrimeGradebookModuleTable } from '@components/TrainingOverview/PrimeGradebookModuleTable';
 import {
   PrimeLearningObjectResource,
   PrimeLearningObjectResourceGrade,
 } from '@models/PrimeModels';
 
-const mockgetGradeFormLoResource = jest.fn(() => undefined);
-const mockGetModuleGradebookWeight = jest.fn(() => null);
-const mockGetModuleScorePercent = jest.fn(() => null);
-const mockGetWeightedContributionPercent = jest.fn(() => null);
-const mockFormatGradebookPercent = jest.fn((v: number) => `${v}%`);
+const mockgetGradeFormLoResource = jest.fn<
+  PrimeLearningObjectResourceGrade | undefined,
+  any[]
+>(() => undefined);
+const mockGetModuleGradebookWeight = jest.fn<number | null, any[]>(() => null);
+const mockGetModuleScorePercent = jest.fn<number | null, any[]>(() => null);
+const mockGetWeightedContributionPercent = jest.fn<number | null, any[]>(() => null);
+const mockFormatGradebookPercent = jest.fn<string, any[]>((v: number) => `${v}%`);
 
 jest.mock('@utils/gradebookUtils', () => ({
   ...jest.requireActual('@utils/gradebookUtils'),
-  formatGradebookPercent: (...args: any[]) => mockFormatGradebookPercent(...args),
-  getGradeFormLoResource: (...args: any[]) => mockgetGradeFormLoResource(...args),
-  getModuleGradebookWeight: (...args: any[]) => mockGetModuleGradebookWeight(...args),
-  getModuleScorePercent: (...args: any[]) => mockGetModuleScorePercent(...args),
-  getWeightedContributionPercent: (...args: any[]) => mockGetWeightedContributionPercent(...args),
+  formatGradebookPercent: (v: number) => mockFormatGradebookPercent(v),
+  getGradeFormLoResource: (id: string, grades: any) => mockgetGradeFormLoResource(id, grades),
+  getModuleGradebookWeight: (r: any) => mockGetModuleGradebookWeight(r),
+  getModuleScorePercent: (g: any) => mockGetModuleScorePercent(g),
+  getWeightedContributionPercent: (w: any, s: any) => mockGetWeightedContributionPercent(w, s),
 }));
 
 jest.mock('@utils/translationService', () => ({
@@ -50,6 +53,10 @@ jest.mock('@utils/constants', () => ({
 
 jest.mock('@contextProviders/userContextProvider', () => ({
   useUserContext: () => ({ user: { contentLocale: 'en-US' } }),
+}));
+
+jest.mock('@utils/inline_svg', () => ({
+  ALM_TOOLTIP: () => <span data-testid="alm-tooltip-icon" />,
 }));
 
 function renderWithSpectrum(ui: React.ReactElement) {
@@ -295,6 +302,7 @@ describe('PrimeGradebookModuleTable', () => {
     });
 
     it('shows formatted contribution when getWeightedContributionPercent returns a value', () => {
+      mockGetModuleGradebookWeight.mockReturnValue(40);
       mockGetModuleScorePercent.mockReturnValue(80);
       mockGetWeightedContributionPercent.mockReturnValue(32);
       mockFormatGradebookPercent.mockReturnValue('32%');
@@ -333,6 +341,110 @@ describe('PrimeGradebookModuleTable', () => {
       );
       const weight = container.querySelector('[data-automationid="gradebook-weight-r1"]');
       expect(weight?.textContent).toBe('alm.overview.weightage.percentValue');
+    });
+  });
+
+  describe('module row — very long module name', () => {
+    it('renders without error when the module name is extremely long', () => {
+      const { container } = renderWithSpectrum(
+        <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />
+      );
+      expect(container.querySelector('[data-automationid="gradebook-row-r1"]')).not.toBeNull();
+    });
+
+    it('sets a title attribute on the module name element for browser overflow tooltip', () => {
+      const { container } = renderWithSpectrum(
+        <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />
+      );
+      const titleEl = container.querySelector('[data-automationid="gradebook-row-r1"] [title]');
+      expect(titleEl).not.toBeNull();
+    });
+
+    it('renders two modules with different long names without collision', () => {
+      const { container } = renderWithSpectrum(
+        <PrimeGradebookModuleTable
+          {...defaultProps}
+          loResources={[makeResource('r1'), makeResource('r2')]}
+        />
+      );
+      expect(container.querySelectorAll('[data-automationid^="gradebook-row-"]')).toHaveLength(2);
+    });
+  });
+
+  describe('table accessibility — screen reader support', () => {
+    it('table element carries an aria-label for screen reader announcement', () => {
+      const { container } = renderWithSpectrum(
+        <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />
+      );
+      const table = container.querySelector('[data-automationid="prime-gradebook-module-list"]');
+      expect(table?.getAttribute('aria-label')).toBe('alm.text.gradebook');
+    });
+
+    it('all column headers have scope="col" for screen reader table navigation', () => {
+      const { container } = renderWithSpectrum(
+        <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />
+      );
+      const headers = Array.from(container.querySelectorAll('th'));
+      expect(headers.length).toBeGreaterThan(0);
+      headers.forEach(th => {
+        expect(th.getAttribute('scope')).toBe('col');
+      });
+    });
+
+    it('table has thead, tbody, and tfoot in the correct DOM order for logical reading', () => {
+      const { container } = renderWithSpectrum(
+        <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />
+      );
+      const table = container.querySelector('table')!;
+      const children = Array.from(table.children).map(c => c.tagName.toLowerCase());
+      expect(children.indexOf('thead')).toBeLessThan(children.indexOf('tbody'));
+      expect(children.indexOf('tbody')).toBeLessThan(children.indexOf('tfoot'));
+    });
+
+    it('each data row has a unique data-automationid attribute for test and AT targeting', () => {
+      const resources = [makeResource('mod-a'), makeResource('mod-b'), makeResource('mod-c')];
+      const { container } = renderWithSpectrum(
+        <PrimeGradebookModuleTable {...defaultProps} loResources={resources} />
+      );
+      ['mod-a', 'mod-b', 'mod-c'].forEach(id => {
+        expect(container.querySelector(`[data-automationid="gradebook-row-${id}"]`)).not.toBeNull();
+      });
+    });
+
+    it('contribution header tooltip trigger has an aria-label for screen readers', () => {
+      const { container } = renderWithSpectrum(
+        <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />
+      );
+      const tooltipTrigger = container.querySelector(
+        '[data-automationid="gradebook-contribution-header-tooltip"] button'
+      );
+      expect(tooltipTrigger?.getAttribute('aria-label')).toBe('text.moreInformation');
+    });
+
+    it('keyboard tab — contribution tooltip trigger is reachable by keyboard focus', () => {
+      const { container } = renderWithSpectrum(
+        <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />
+      );
+      const tooltipTrigger = container.querySelector(
+        '[data-automationid="gradebook-contribution-header-tooltip"] button'
+      ) as HTMLElement | null;
+      expect(tooltipTrigger).not.toBeNull();
+      // Buttons are natively focusable; tabIndex should not be -1 (which would exclude from tab order)
+      expect(tooltipTrigger!.getAttribute('tabindex')).not.toBe('-1');
+    });
+
+    it('keyboard tab — all interactive table buttons accept keyboard focus', () => {
+      const { container } = renderWithSpectrum(
+        <PrimeGradebookModuleTable
+          {...defaultProps}
+          loResources={[makeResource('r1'), makeResource('r2')]}
+        />
+      );
+      const buttons = Array.from(container.querySelectorAll('button'));
+      buttons.forEach(btn => {
+        expect(btn.getAttribute('tabindex')).not.toBe('-1');
+        fireEvent.focus(btn); // should not throw
+      });
     });
   });
 

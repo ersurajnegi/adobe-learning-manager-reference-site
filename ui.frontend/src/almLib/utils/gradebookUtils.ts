@@ -13,11 +13,21 @@ governing permissions and limitations under the License.
 import {
   PrimeAccount,
   PrimeLearningObject,
+  PrimeLearningObjectInstanceEnrollment,
   PrimeLearningObjectResource,
   PrimeLearningObjectResourceGrade,
 } from '../models/PrimeModels';
 import { GetTranslation, GetTranslationsReplaced, formatMap } from './translationService';
-import { CHECKLIST, GRADEBOOK_STATES } from './constants';
+import {
+  ACTIVITY,
+  CHECKLIST,
+  CLASSROOM,
+  CONTENT_TYPES,
+  ELEARNING,
+  GRADEBOOK_STATES,
+  MODULE_SCORING_TYPES,
+  VIRTUAL_CLASSROOM,
+} from './constants';
 
 /** i18n keys for gradebook passing-criteria banner (shared by utils and tests). */
 export const GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES =
@@ -38,7 +48,7 @@ export type GradebookSummaryState = (typeof GRADEBOOK_STATES)[keyof typeof GRADE
 export function getGradebookPassingCriteriaText(
   _locale: string,
   options: {
-    loResourceCompletionCount: number;
+    loResourceCompletionCount: PrimeLearningObject['loResourceCompletionCount'];
     mandatoryCount: number;
     totalModulesCount: number;
   }
@@ -65,11 +75,45 @@ export function getGradebookPassingCriteriaText(
   return GetTranslation(GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES, true);
 }
 
-export function getModuleGradebookWeight(loResource: PrimeLearningObjectResource): number | null {
-  const resourceWeight = loResource.weight;
-  return typeof resourceWeight === 'number' && !Number.isNaN(resourceWeight)
-    ? resourceWeight
-    : null;
+// Elearning content sub-types that produce a gradebook score (sourced from ContentType.java)
+const GRADEABLE_ELEARNING_CONTENT_TYPES = new Set<string>([
+  CONTENT_TYPES.SCORM12,
+  CONTENT_TYPES.SCORM2004,
+  CONTENT_TYPES.TINCAN,
+  CONTENT_TYPES.CP,
+  CONTENT_TYPES.AICC,
+  CONTENT_TYPES.PR,
+  CONTENT_TYPES.QUIZ,
+  CONTENT_TYPES.LTI,
+  CONTENT_TYPES.AI_COACH,
+]);
+
+/** Numeric module weight for gradebook display and filtering.
+ * - Elearning: only gradeable sub-types (SCORM, CP, QUIZ, LTI, AI_COACH…) return weight.
+ * - Classroom / Virtual Classroom / Activity: always return weight if set.
+ * - Unknown resourceType: null. */
+export function getModuleGradebookWeight(
+  loResource: PrimeLearningObjectResource
+): NonNullable<PrimeLearningObjectResource['weight']> | null {
+  const { resourceType } = loResource;
+
+  if (resourceType === ELEARNING) {
+    const contentType = loResource.resources?.find(r => r.contentType)?.contentType;
+    if (!contentType || !GRADEABLE_ELEARNING_CONTENT_TYPES.has(contentType)) {
+      return null;
+    }
+    return loResource.weight ?? null;
+  }
+
+  if (
+    resourceType === CLASSROOM ||
+    resourceType === VIRTUAL_CLASSROOM ||
+    resourceType === ACTIVITY
+  ) {
+    return loResource.weight ?? null;
+  }
+
+  return null;
 }
 
 /**
@@ -106,11 +150,8 @@ export function getGradebookVisibleModules(
     return loResources;
   }
 
-  const rawPassingScore = training.gradebookPassingScore;
-  const passingScore =
-    typeof rawPassingScore === 'number' && !Number.isNaN(rawPassingScore) ? rawPassingScore : 0;
-
-  if (passingScore > 0) {
+  const passingScore = training.gradebookPassingScore;
+  if (passingScore != null && passingScore > 0) {
     return loResources.filter(moduleResource => {
       if (!moduleResource.mandatory) {
         return false;
@@ -230,30 +271,41 @@ export function getGradeFormLoResource(
   );
 }
 
-/** Module score as a percent of max (0–100), when score and max are available. */
-export function getModuleScorePercent(grade?: PrimeLearningObjectResourceGrade): number | null {
+/** Module score as a percent of max (0–100), when score and max are available.
+ * When moduleScoring is 'HIGHEST', uses grade.highestScore as the numerator. */
+export function getModuleScorePercent(
+  grade?: PrimeLearningObjectResourceGrade,
+  moduleScoring?: string | null
+): number | null {
   if (!grade) {
     return null;
   }
-  const { score, maxScore } = grade;
+  const rawScore =
+    moduleScoring === MODULE_SCORING_TYPES.HIGHEST ? grade.highestScore : grade.score;
+  const { maxScore } = grade;
 
-  if (score == null || isNaN(score) || maxScore == null || isNaN(maxScore) || maxScore <= 0) {
+  if (rawScore == null || maxScore == null || maxScore === 0) {
     return null;
   }
-  return Math.max(0, Math.min(100, (score / maxScore) * 100));
+  return Math.max(0, Math.min(100, (rawScore / maxScore) * 100));
 }
 
 /** Contribution to weighted aggregate: (weight% × module score%) / 100. */
 export function getWeightedContributionPercent(
-  weightPercent: number,
+  weightPercent: NonNullable<PrimeLearningObjectResource['weight']>,
   moduleScorePercent: number
 ): number {
   return Math.max(0, Math.min(100, (weightPercent * moduleScorePercent) / 100));
 }
 
-/** Format percentage for gradebook (up to one decimal, trailing zeros trimmed). */
-export function formatGradebookPercent(value: number): string {
-  return `${parseFloat(value.toFixed(1))}%`;
+/** Format percentage for gradebook (up to two decimals, trailing zeros trimmed). */
+export function formatGradebookPercent(
+  value: NonNullable<PrimeLearningObjectInstanceEnrollment['score']>
+): string {
+  if (value === 0) {
+    return '0%';
+  }
+  return `${parseFloat(value.toFixed(2))}%`;
 }
 
 const capitalizeFirstChar = (input: string) =>

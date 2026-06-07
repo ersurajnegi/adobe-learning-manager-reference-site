@@ -69,30 +69,38 @@ const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
     statusPillInProgress: styles.statusPillInProgress,
   });
 
-  const scorePercent = getModuleScorePercent(loResourceGrade);
+  const moduleScoring = loResource.multipleAttemptEnabled
+    ? loResource.multipleAttempt?.moduleScoring
+    : null;
+
+  const scorePercent = getModuleScorePercent(loResourceGrade, moduleScoring);
   const maxScore = loResourceGrade?.maxScore || 0;
 
   const scorePrimary =
     scorePercent !== null
       ? GetTranslationsReplaced(
           'alm.overview.gradebook.scorePercentLine',
-          { percent: parseFloat(scorePercent.toFixed(1)) },
+          { percent: parseFloat(scorePercent.toFixed(2)) },
           true
         )
       : null;
 
+  const displayScore =
+    moduleScoring === MODULE_SCORING_TYPES.HIGHEST
+      ? loResourceGrade?.highestScore
+      : loResourceGrade?.score;
   const scoreSecondary =
-    loResourceGrade && maxScore > 0
+    loResourceGrade && displayScore !== undefined && maxScore > 0
       ? GetTranslationsReplaced(
           'alm.overview.gradebook.scoreFraction',
-          { score: loResourceGrade.score, max: maxScore },
+          { score: displayScore, max: maxScore },
           true
         )
       : null;
 
   const contribution =
-    loResource.weight != null && scorePercent !== null
-      ? getWeightedContributionPercent(loResource.weight, scorePercent)
+    numericWeight !== null && numericWeight > 0 && scorePercent !== null
+      ? getWeightedContributionPercent(numericWeight, scorePercent)
       : null;
   const contributionLabel =
     contribution !== null
@@ -101,9 +109,6 @@ const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
 
   const title = meta?.name ?? '';
   const typeSubtitle = getModuleFormatLabel(loResource);
-  const moduleScoring = loResource.multipleAttemptEnabled
-    ? loResource.multipleAttempt?.moduleScoring
-    : null;
 
   const isOptional = hasOptionalLoResources ? loResource.mandatory === false : false;
   return (

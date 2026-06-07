@@ -417,4 +417,171 @@ describe('usePrimeGradebookDerivedMetrics', () => {
       expect(result.current!.enrollment).toBe(enrollment);
     });
   });
+
+  describe('enrollment isolation — per-instance data', () => {
+    it('uses the enrollment from the specific trainingInstance, not a different instance', () => {
+      const enrollmentA = { hasPassed: true, score: 85, loResourceGrades: [] };
+      const enrollmentB = { hasPassed: false, score: 40, loResourceGrades: [] };
+      const training = makeTraining();
+      const instanceA = { id: 'instance-A' } as PrimeLearningObjectInstance;
+      const instanceB = { id: 'instance-B' } as PrimeLearningObjectInstance;
+
+      mockGetEnrollment.mockImplementation((_t: any, inst: any) =>
+        inst.id === 'instance-A' ? enrollmentA : enrollmentB
+      );
+
+      const { result: resultA } = renderHook(() =>
+        usePrimeGradebookDerivedMetrics({
+          training,
+          trainingInstance: instanceA,
+          loResources: [],
+          contentLocale: 'en-US',
+        })
+      );
+      const { result: resultB } = renderHook(() =>
+        usePrimeGradebookDerivedMetrics({
+          training,
+          trainingInstance: instanceB,
+          loResources: [],
+          contentLocale: 'en-US',
+        })
+      );
+
+      expect(resultA.current!.enrollment).toBe(enrollmentA);
+      expect(resultB.current!.enrollment).toBe(enrollmentB);
+      expect(resultA.current!.isCoursePassed).toBe(true);
+      expect(resultB.current!.isCoursePassed).toBe(false);
+    });
+
+    it('does not bleed grade data between two instances that share the same training object', () => {
+      const gradesA = [makeGrade('g-a', { completed: true, hasPassed: true })];
+      const gradesB = [makeGrade('g-b', { completed: false, hasPassed: false })];
+      const training = makeTraining();
+      const instanceA = { id: 'inst-A' } as PrimeLearningObjectInstance;
+      const instanceB = { id: 'inst-B' } as PrimeLearningObjectInstance;
+
+      mockGetEnrollment.mockImplementation((_t: any, inst: any) =>
+        inst.id === 'inst-A'
+          ? { hasPassed: true, score: 90, loResourceGrades: gradesA }
+          : { hasPassed: false, score: 30, loResourceGrades: gradesB }
+      );
+
+      const { result: resultA } = renderHook(() =>
+        usePrimeGradebookDerivedMetrics({
+          training,
+          trainingInstance: instanceA,
+          loResources: [makeResource('r1', { mandatory: true })],
+          contentLocale: 'en-US',
+        })
+      );
+      const { result: resultB } = renderHook(() =>
+        usePrimeGradebookDerivedMetrics({
+          training,
+          trainingInstance: instanceB,
+          loResources: [makeResource('r1', { mandatory: true })],
+          contentLocale: 'en-US',
+        })
+      );
+
+      expect(resultA.current!.aggregateFormatted).toBe('90%');
+      expect(resultB.current!.aggregateFormatted).toBe('30%');
+    });
+  });
+
+  describe('reattempt score — aggregate reflects latest attempt', () => {
+    it('aggregateFormatted shows the latest enrollment score after a reattempt (score increases)', () => {
+      // First attempt: score 50
+      mockGetEnrollment.mockReturnValue({ hasPassed: false, score: 50, loResourceGrades: [] });
+      const training = makeTraining();
+      const instance = makeInstance();
+      const { result: r1 } = renderHook(() =>
+        usePrimeGradebookDerivedMetrics({
+          training,
+          trainingInstance: instance,
+          loResources: [makeResource('r1', { weight: 100 })],
+          contentLocale: 'en-US',
+        })
+      );
+      expect(r1.current!.aggregateFormatted).toBe('50%');
+
+      // Second attempt (re-render with new enrollment score 80)
+      mockGetEnrollment.mockReturnValue({ hasPassed: true, score: 80, loResourceGrades: [] });
+      const { result: r2 } = renderHook(() =>
+        usePrimeGradebookDerivedMetrics({
+          training,
+          trainingInstance: instance,
+          loResources: [makeResource('r1', { weight: 100 })],
+          contentLocale: 'en-US',
+        })
+      );
+      expect(r2.current!.aggregateFormatted).toBe('80%');
+    });
+
+    it('isCoursePassed reflects the latest attempt result (FAILED → PASSED after reattempt)', () => {
+      // Failed first attempt
+      mockGetEnrollment.mockReturnValue({
+        hasPassed: false,
+        score: 55,
+        dateCompleted: '2024-01-01T00:00:00Z',
+        loResourceGrades: [],
+      });
+      const training = makeTraining();
+      const instance = makeInstance();
+      const { result: failed } = renderHook(() =>
+        usePrimeGradebookDerivedMetrics({
+          training,
+          trainingInstance: instance,
+          loResources: [],
+          contentLocale: 'en-US',
+        })
+      );
+      expect(failed.current!.isCoursePassed).toBe(false);
+
+      // Passed second attempt
+      mockGetEnrollment.mockReturnValue({
+        hasPassed: true,
+        score: 82,
+        dateCompleted: '2024-02-01T00:00:00Z',
+        loResourceGrades: [],
+      });
+      const { result: passed } = renderHook(() =>
+        usePrimeGradebookDerivedMetrics({
+          training,
+          trainingInstance: instance,
+          loResources: [],
+          contentLocale: 'en-US',
+        })
+      );
+      expect(passed.current!.isCoursePassed).toBe(true);
+      expect(passed.current!.aggregateFormatted).toBe('82%');
+    });
+
+    it('summaryState transitions from FAILED to PASSED after a successful reattempt', () => {
+      const training = makeTraining({ hasOptionalLoResources: false });
+      const instance = makeInstance();
+      const loResources = [makeResource('r1', { mandatory: true })];
+
+      mockGetEnrollment.mockReturnValue({
+        hasPassed: false,
+        score: 45,
+        dateCompleted: '2024-01-10T00:00:00Z',
+        loResourceGrades: [makeGrade('inst_r1_g', { completed: true, hasPassed: false })],
+      });
+      const { result: failedResult } = renderHook(() =>
+        usePrimeGradebookDerivedMetrics({ training, trainingInstance: instance, loResources, contentLocale: 'en-US' })
+      );
+      expect(failedResult.current!.summaryState).toBe('FAILED');
+
+      mockGetEnrollment.mockReturnValue({
+        hasPassed: true,
+        score: 78,
+        dateCompleted: '2024-02-10T00:00:00Z',
+        loResourceGrades: [makeGrade('inst_r1_g', { completed: true, hasPassed: true })],
+      });
+      const { result: passedResult } = renderHook(() =>
+        usePrimeGradebookDerivedMetrics({ training, trainingInstance: instance, loResources, contentLocale: 'en-US' })
+      );
+      expect(passedResult.current!.summaryState).toBe('PASSED');
+    });
+  });
 });

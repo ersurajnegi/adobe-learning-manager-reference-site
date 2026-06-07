@@ -10,13 +10,17 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import { Link } from '@adobe/react-spectrum';
-import AlertCircle from '@spectrum-icons/workflow/AlertCircle';
 import HelpOutline from '@spectrum-icons/workflow/HelpOutline';
-import CheckmarkCircle from '@spectrum-icons/workflow/CheckmarkCircle';
 import CloseCircle from '@spectrum-icons/workflow/CloseCircle';
 import React from 'react';
+import { PrimeLearningObject } from '../../../models/PrimeModels';
+import { GRADEBOOK_LEARN_MORE_GO_URL } from '../../../utils/constants';
 import { GradebookSummaryState } from '../../../utils/gradebookUtils';
 import { GetTranslation, GetTranslationsReplaced } from '../../../utils/translationService';
+import {
+  GradebookPassedIcon,
+  GradebookCompletionPendingIcon,
+} from '../../../utils/inline_svg';
 import styles from './PrimeTrainingGradebookSummary.module.css';
 
 export type PrimeGradebookProgressMetrics = {
@@ -29,12 +33,12 @@ export type PrimeTrainingGradebookSummaryProps = {
   summaryState: GradebookSummaryState;
   progressMetrics: PrimeGradebookProgressMetrics;
   aggregateFormatted: string;
-  gradebookPassingScore?: number | null;
+  gradebookPassingScore?: PrimeLearningObject['gradebookPassingScore'];
 };
 
 const VARIANT_ICON_MAP: Partial<Record<GradebookSummaryState, React.ReactElement>> = {
-  PASSED: <CheckmarkCircle />,
-  IN_PROGRESS: <AlertCircle />,
+  PASSED: <GradebookPassedIcon />,
+  IN_PROGRESS: <GradebookCompletionPendingIcon />,
   FAILED: <CloseCircle />,
 };
 
@@ -167,8 +171,7 @@ const GradebookAggregateTooltip: React.FC = () => {
           <p className={styles.aggregateTooltipPara}>
             {GetTranslation('alm.overview.gradebook.aggregateScore.tooltipPara2', true)}
           </p>
-          {/* TODO: Update the link href */}
-          <Link href="" rel="noopener noreferrer">
+          <Link href={GRADEBOOK_LEARN_MORE_GO_URL} target="_blank" rel="noopener noreferrer">
             {GetTranslation('alm.text.learnMore', true)}
           </Link>
         </div>

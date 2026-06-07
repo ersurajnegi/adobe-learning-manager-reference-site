@@ -232,4 +232,47 @@ describe('useCourseGradebook', () => {
       expect(mockIsGradebookVisibleToLearner).toHaveBeenCalledWith(training, account);
     });
   });
+
+  describe('graceful disabled state', () => {
+    it('returns showGradebook:false and empty gradebookOrderedResources when gradebook is disabled', () => {
+      mockIsGradebookVisibleToLearner.mockReturnValue(false);
+      const { result } = renderHook(() =>
+        useCourseGradebook({
+          moduleResources: [],
+          training: makeTraining({ gradebookEnabled: false }),
+          account: makeAccount({ gradebookVisibleLearner: false }),
+          isEnrolled: true,
+        })
+      );
+      expect(result.current.showGradebook).toBe(false);
+      expect(result.current.gradebookOrderedResources).toEqual([]);
+    });
+
+    it('does not throw when training has no gradebook fields set', () => {
+      mockIsGradebookVisibleToLearner.mockReturnValue(false);
+      expect(() =>
+        renderHook(() =>
+          useCourseGradebook({
+            moduleResources: [],
+            training: makeTraining(),
+            account: null,
+            isEnrolled: true,
+          })
+        )
+      ).not.toThrow();
+    });
+
+    it('returns showGradebook:false when account is null (account-level disable)', () => {
+      mockIsGradebookVisibleToLearner.mockReturnValue(false);
+      const { result } = renderHook(() =>
+        useCourseGradebook({
+          moduleResources: [],
+          training: makeTraining({ gradebookEnabled: true }),
+          account: null,
+          isEnrolled: true,
+        })
+      );
+      expect(result.current.showGradebook).toBe(false);
+    });
+  });
 });

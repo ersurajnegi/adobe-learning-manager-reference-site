@@ -134,6 +134,9 @@ export const useRecommendations = () => {
         body: JSON.stringify(request),
         headers,
       });
+      // Re-fetch so Redux holds the authoritative preference (with id/type)
+      // intact for subsequent edits/saves.
+      await getUserRecommendationPreferences();
       return response;
     } catch (error) {
       throw new Error('ERROR IN API');

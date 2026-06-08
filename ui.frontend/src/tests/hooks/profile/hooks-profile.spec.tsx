@@ -602,6 +602,7 @@ describe('hooks/profile', () => {
     it('should save user recommendations', async () => {
       const store = createMockStore(initialState);
       mockRestAdapter.post = jest.fn().mockResolvedValue({ success: true });
+      mockRestAdapter.get = jest.fn().mockResolvedValue({});
 
       const { result } = renderHook(() => useRecommendations(), {
         wrapper: createWrapper(store),

@@ -17,10 +17,7 @@ import { PrimeLearningObject } from '../../../models/PrimeModels';
 import { GRADEBOOK_LEARN_MORE_GO_URL } from '../../../utils/constants';
 import { GradebookSummaryState } from '../../../utils/gradebookUtils';
 import { GetTranslation, GetTranslationsReplaced } from '../../../utils/translationService';
-import {
-  GradebookPassedIcon,
-  GradebookCompletionPendingIcon,
-} from '../../../utils/inline_svg';
+import { GradebookPassedIcon, GradebookCompletionPendingIcon } from '../../../utils/inline_svg';
 import styles from './PrimeTrainingGradebookSummary.module.css';
 
 export type PrimeGradebookProgressMetrics = {

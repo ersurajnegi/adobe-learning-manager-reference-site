@@ -120,7 +120,10 @@ import {
 } from '../../../utils/lo-utils';
 import { useConfirmationAlert } from '../../../common/Alert/useConfirmationAlert';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
-import { getModuleGradebookWeight, isGradebookVisibleToLearner } from '../../../utils/gradebookUtils';
+import {
+  getModuleGradebookWeight,
+  isGradebookVisibleToLearner,
+} from '../../../utils/gradebookUtils';
 import {
   formatTimeRangeWithTimezone,
   getUserTimezoneInfo,

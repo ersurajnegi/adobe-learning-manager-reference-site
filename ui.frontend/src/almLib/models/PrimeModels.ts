@@ -73,6 +73,7 @@ export interface PrimeAccount {
   alternateCompletionEnabled?: boolean;
   enableAiCoach?: boolean;
   evcEnabled?: boolean;
+  personalizedPathEnabled?: boolean;
 }
 
 export interface CssInjection {

@@ -242,14 +242,14 @@ const PrimeTrainingCardV2: React.FC<{
   const showSaveAction = showSaveActionProp ?? showSaveActionConfig;
 
   const formatLabel = useMemo(() => {
+    if (widget?.type === WidgetTypeNew.PERSONALIZED_PATH_STRIP) {
+      return '';
+    }
     if (format) {
       return GetTranslation(`${formatMap[format]}`, true) || '';
     }
-    if (training?.loType === PERSONALIZED_PATH) {
-      return getTrainingTypeLabel(PERSONALIZED_PATH);
-    }
     return '';
-  }, [format, training?.loType]);
+  }, [format, widget?.type]);
   const formatIcon = useMemo(() => {
     return format ? FORMAT_ICON_MAP[format] : null;
   }, [format]);
@@ -816,6 +816,10 @@ const PrimeTrainingCardV2: React.FC<{
   const actionClickHandler = async (event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
     event.stopPropagation();
+    if (widget?.type === WidgetTypeNew.PERSONALIZED_PATH_STRIP) {
+      getALMObject().navigateToTrainingOverviewPage(training.id);
+      return;
+    }
     const alm = getALMObject();
     const activeInstances = getActiveInstances(training);
     if (!alm.isPrimeUserLoggedIn()) {

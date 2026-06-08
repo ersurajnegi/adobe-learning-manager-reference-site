@@ -794,7 +794,7 @@ export const getTrainingTypeLabel = (loType: string | undefined): string => {
     case LEARNING_PROGRAM:
       return GetTranslation('alm.training.learningProgram', true);
     case PERSONALIZED_PATH:
-      return GetTranslation('alm.training.personalizedPath', true) || 'Personalized Path';
+      return GetTranslation('alm.training.personalizedPath', true);
     case CERTIFICATION:
       return GetTranslation('alm.training.certification', true);
     default:

@@ -1,6 +1,7 @@
 import {
   showAddToMyLearning,
   showNavIcons,
+  showSkills,
 } from '../../../almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper';
 import { Widget, WidgetTypeNew } from '../../../almLib/utils/widgets/common';
 
@@ -78,6 +79,33 @@ describe('ALMPrimeStrip.helper', () => {
       nonVirtualCoachTypes.forEach(type => {
         expect(showAddToMyLearning(buildWidget(type))).toBe(true);
       });
+    });
+  });
+
+  describe('showSkills', () => {
+    const buildWidget = (type: WidgetTypeNew): Widget => ({ type }) as Widget;
+
+    it('should return true for PERSONALIZED_PATH_STRIP', () => {
+      expect(showSkills(buildWidget(WidgetTypeNew.PERSONALIZED_PATH_STRIP))).toBe(true);
+    });
+
+    it('should return true for other skill-enabled widget types', () => {
+      const skillEnabledTypes = [
+        WidgetTypeNew.DISCOVERY_RECO,
+        WidgetTypeNew.AOI_RECO,
+        WidgetTypeNew.TRENDING_RECO,
+      ];
+      skillEnabledTypes.forEach(type => {
+        expect(showSkills(buildWidget(type))).toBe(true);
+      });
+    });
+
+    it('should return true for MYLEARNING widget', () => {
+      expect(showSkills(buildWidget(WidgetTypeNew.MYLEARNING))).toBe(true);
+    });
+
+    it('should return false for CATALOG_BROWSER widget', () => {
+      expect(showSkills(buildWidget(WidgetTypeNew.CATALOG_BROWSER))).toBe(false);
     });
   });
 });

@@ -232,7 +232,7 @@ const getApiOptions = async (query: string, widget: Widget) => {
       break;
     case WidgetType.PERSONALIZED_PATH_STRIP:
       endpoint = '/personalizedPaths';
-      params = {};
+      params['include'] = ['skills.skillLevel.skill', 'enrollment'];
       break;
     default:
       break;

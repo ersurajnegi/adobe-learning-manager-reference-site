@@ -59,6 +59,7 @@ export function showSkills(widget: Widget): boolean {
       WidgetTypeNew.DISCOVERY_RECO,
       WidgetTypeNew.AOI_RECO,
       WidgetTypeNew.TRENDING_RECO,
+      WidgetTypeNew.PERSONALIZED_PATH_STRIP,
     ];
     return skillEnabledWidgetTypes.includes(widget.type!);
   };

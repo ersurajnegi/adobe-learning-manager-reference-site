@@ -191,6 +191,7 @@ const ALMPrimeStrip = (props: any) => {
       WidgetTypeNew.CATALOG_BROWSER,
       WidgetTypeNew.CATALOG,
       WidgetTypeNew.VIRTUAL_COACH,
+      WidgetTypeNew.PERSONALIZED_PATH_STRIP,
     ].includes(type as WidgetTypeNew);
 
     if (firstFetchDone && numberOfCardsLoaded === 0 && canHideList) {

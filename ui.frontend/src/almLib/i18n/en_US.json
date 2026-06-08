@@ -1334,6 +1334,7 @@
   "evc.learner.videoCount": "{count} videos",
   "evc.learner.strip.favourites": "Your saved videos",
   "evc.learner.strip.liked": "Videos you have liked",
+  "evc.learner.btn.watch": "Watch",
   "evc.learner.btn.watchVideo": "Watch Video",
   "evc.learner.btn.unavailable": "Unavailable",
   "evc.learner.btn.close": "Close",

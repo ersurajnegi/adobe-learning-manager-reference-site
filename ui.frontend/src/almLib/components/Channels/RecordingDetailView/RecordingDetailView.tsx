@@ -25,7 +25,6 @@ import {
   EVC_SEND_SVG,
   EVC_NO_BOARD_SVG,
   EVC_EMPTY_COMMENTS_SVG,
-  EVC_DISCUSSION_SVG,
 } from '../../../utils/inline_svg';
 import styles from './RecordingDetailView.module.css';
 
@@ -120,20 +119,23 @@ const RecordingDetailView = ({
           />
         )}
         <div className={styles.heroGradient} />
-        {viewedAtMs && (
-          <div className={styles.watchedBadge}>
-            {GetTranslationsReplaced('evc.learner.recording.watchedAgo', {
-              time: formatTimeAgo(viewedAtMs),
-            })}
-          </div>
-        )}
         <div className={styles.heroContent}>
           {recording.tag && <div className={styles.heroTag}>{recording.tag}</div>}
           <h1 className={styles.heroTitle}>{recording.title}</h1>
+          {recording.speaker && (
+            <div className={styles.instructorName}>{recording.speaker}</div>
+          )}
           <div className={styles.heroMeta}>
             {recording.duration && <span>{recording.duration}</span>}
             {recording.duration && recording.date && <span aria-hidden="true"> &middot; </span>}
             {recording.date && <span>{recording.date}</span>}
+            {viewedAtMs && (
+              <span className={styles.watchedBadge}>
+                {GetTranslationsReplaced('evc.learner.recording.watchedAgo', {
+                  time: formatTimeAgo(viewedAtMs),
+                })}
+              </span>
+            )}
           </div>
           <div className={styles.heroButtons}>
             {recording.isDeleted ? (
@@ -176,38 +178,25 @@ const RecordingDetailView = ({
               <EVC_THUMBS_UP_SVG filled={!!stats?.isLiked} />
               {stats != null && stats.likeCount > 0 && <span>{stats.likeCount}</span>}
             </button>
-          </div>
-        </div>
-      </div>
 
-      {/* Info section */}
-      <div className={styles.infoSection}>
-        <div className={styles.infoRow}>
-          <div className={styles.instructor}>
-            {recording.speaker && (
-              <div className={styles.instructorInfo}>
-                <span className={styles.instructorName}>{recording.speaker}</span>
+            {stats != null && (
+              <div className={styles.stats}>
+                <div className={styles.stat}>
+                  <span className={styles.statValue}>{formatCount(stats.viewCount)}</span>
+                  <span className={styles.statLabel}>
+                    {GetTranslation('evc.learner.stats.views')}
+                  </span>
+                </div>
+                <div className={styles.statDivider} />
+                <div className={styles.stat}>
+                  <span className={styles.statValue}>{formatCount(stats.likeCount)}</span>
+                  <span className={styles.statLabel}>
+                    {GetTranslation('evc.learner.stats.liked')}
+                  </span>
+                </div>
               </div>
             )}
           </div>
-
-          {stats != null && (
-            <div className={styles.stats}>
-              <div className={styles.stat}>
-                <span className={styles.statValue}>{formatCount(stats.viewCount)}</span>
-                <span className={styles.statLabel}>
-                  {GetTranslation('evc.learner.stats.views')}
-                </span>
-              </div>
-              <div className={styles.statDivider} />
-              <div className={styles.stat}>
-                <span className={styles.statValue}>{formatCount(stats.likeCount)}</span>
-                <span className={styles.statLabel}>
-                  {GetTranslation('evc.learner.stats.liked')}
-                </span>
-              </div>
-            </div>
-          )}
         </div>
       </div>
 
@@ -217,8 +206,7 @@ const RecordingDetailView = ({
           <div className={styles.threadBannerInner}>
             <div>
               <span className={styles.threadTitle}>
-                <EVC_DISCUSSION_SVG />
-                {GetTranslation('evc.learner.comments.title')}
+                {GetTranslation('evc.learner.comments.startDiscussion')}
               </span>
               <p className={styles.threadSubtitle}>
                 {GetTranslation('evc.learner.comments.subtitle')}
@@ -248,6 +236,7 @@ const RecordingDetailView = ({
                 title={GetTranslation('evc.learner.btn.post')}
               >
                 <EVC_SEND_SVG />
+                {GetTranslation('evc.learner.btn.post')}
               </button>
             </div>
           )}

@@ -494,8 +494,13 @@ export function getIndividualFiltersForCommerce(
       optionsMap[element.label] = element.value;
     }
   });
-  //  add if condition for skill and tags
-  const loTypes = splitStringIntoArray(filterState[type as keyof CatalogFilterState] as string);
+  // skillName/tagName are boolean maps, not comma-strings — flatten to a string before splitting.
+  const rawValue = filterState[type as keyof CatalogFilterState];
+  const selectedValues =
+    typeof rawValue === 'string'
+      ? rawValue
+      : getTruePropertiesAsString((rawValue as { [key: string]: boolean }) || {}) || '';
+  const loTypes = splitStringIntoArray(selectedValues);
   let value: any[] = [];
   loTypes.forEach(element => {
     if (optionsMap[element]) {

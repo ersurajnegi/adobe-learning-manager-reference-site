@@ -85,12 +85,14 @@ export function JsonApiParse(jsonApiResponse: any): JsonApiResponse {
   if (Array.isArray(data)) {
     if (data.length && data[0]['type'] === 'searchResult') {
       if (data[0]?.attributes?.modelType === 'learningObject') {
+        // Default to [] when `included` is missing, else `data` is undefined and the loop below throws.
         data =
-          jsonApiResponse.included &&
-          filterResponse(jsonApiResponse, data[0]?.attributes?.modelType);
+          (jsonApiResponse.included &&
+            filterResponse(jsonApiResponse, data[0]?.attributes?.modelType)) ||
+          [];
       }
       if (data?.length === 0) {
-        data = filterResponse(jsonApiResponse, 'post');
+        data = filterResponse(jsonApiResponse, 'post') || [];
       }
     }
     result = [];

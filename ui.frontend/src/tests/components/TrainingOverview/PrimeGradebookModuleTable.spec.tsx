@@ -200,7 +200,7 @@ describe('PrimeGradebookModuleTable', () => {
   });
 
   describe('module row — status pill', () => {
-    it('shows completed when grade is completed and hasPassed', () => {
+    it('shows passed when grade is completed and hasPassed', () => {
       mockgetGradeFormLoResource.mockReturnValue(
         makeGrade({ completed: true, hasPassed: true })
       );
@@ -208,7 +208,7 @@ describe('PrimeGradebookModuleTable', () => {
         <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />
       );
       const pill = container.querySelector('[data-automationid="gradebook-status-r1"]');
-      expect(pill?.textContent).toBe('alm.overview.gradebook.completed');
+      expect(pill?.textContent).toBe('alm.overview.gradebook.passed');
     });
 
     it('shows failed when grade is completed but not hasPassed', () => {

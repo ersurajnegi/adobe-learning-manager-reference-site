@@ -182,6 +182,24 @@ class ESCustomHooks implements ICustomHooks {
     }
   }
 
+  async enrollToPersonalizedPath(id: string) {
+    if (redirectToLoginAndAbort()) {
+      return;
+    }
+    if (isUserLoggedIn()) {
+      return ALMCustomHooksInstance.enrollToPersonalizedPath(id);
+    }
+  }
+
+  async deletePersonalizedPath(id: string) {
+    if (redirectToLoginAndAbort()) {
+      return;
+    }
+    if (isUserLoggedIn()) {
+      return ALMCustomHooksInstance.deletePersonalizedPath(id);
+    }
+  }
+
   async getFilters() {
     if (isUserLoggedIn()) {
       return ALMCustomHooksInstance.getFilters();

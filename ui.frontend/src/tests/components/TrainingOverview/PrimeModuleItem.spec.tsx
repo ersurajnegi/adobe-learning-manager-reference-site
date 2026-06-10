@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, fireEvent, act } from '@testing-library/react';
+import { render, screen, fireEvent, act, cleanup } from '@testing-library/react';
 import { IntlProvider } from 'react-intl';
 import PrimeModuleItem from '../../../almLib/components/TrainingOverview/PrimeModuleItem/PrimeModuleItem';
 
@@ -45,6 +45,7 @@ jest.mock('../../../almLib/utils/overview', () => ({
   checkIsEnrolled: (enrollment: any) => mockCheckIsEnrolled(enrollment),
   arePrerequisitesEnforcedAndCompleted: jest.fn(() => true),
   storeActionInNonLoggedMode: jest.fn(),
+  notifyParentToCleanModuleParams: jest.fn(),
 }));
 
 jest.mock('../../../almLib/utils/translationService', () => ({
@@ -262,13 +263,14 @@ describe('PrimeModuleItem', () => {
   const mockSetTimeBetweenAttemptEnabled = jest.fn();
   const mockUpdatePlayerLoState = jest.fn();
   const mockSetEnrollViaModuleClick = jest.fn();
+  const mockAlmAlert = jest.fn();
 
   beforeEach(() => {
     jest.clearAllMocks();
 
     mockGetTranslation.mockImplementation((key: string) => key);
 
-    mockUseAlert.mockReturnValue([jest.fn()]);
+    mockUseAlert.mockReturnValue([mockAlmAlert]);
     mockUseConfirmationAlert.mockReturnValue([jest.fn()]);
 
     mockUseUserContext.mockReturnValue({
@@ -531,6 +533,182 @@ describe('PrimeModuleItem', () => {
         />
       );
       expect(screen.queryByTestId('virtual-coach-module-icon')).toBeTruthy();
+    });
+  });
+
+  describe('Module Type Aria Label', () => {
+    it('should set translated aria-label for AI_COACH content type', () => {
+      mockUseResource.mockReturnValue({ ...mockResource, contentType: 'AI_COACH' });
+      mockGetTranslation.mockImplementation((key: string) =>
+        key === 'alm.text.aiCoach' ? 'AI Coach' : key
+      );
+
+      const { container } = renderWithIntl(
+        <PrimeModuleItem
+          training={mockTraining}
+          trainingInstance={mockTrainingInstance}
+          launchPlayerHandler={mockLaunchPlayerHandler}
+          loResource={mockLoResource}
+          isPreviewEnabled={false}
+          canPlay={true}
+          updateFileSubmissionUrl={mockUpdateFileSubmissionUrl}
+          isParentLOEnrolled={false}
+          isParentFlexLP={false}
+          parentHasEnforcedPrerequisites={false}
+          parentHasSubLoOrderEnforced={false}
+          lastPlayingLoResourceId=""
+          setTimeBetweenAttemptEnabled={mockSetTimeBetweenAttemptEnabled}
+          timeBetweenAttemptEnabled={false}
+          updatePlayerLoState={mockUpdatePlayerLoState}
+          isRootLoCompleted={false}
+          setEnrollViaModuleClick={mockSetEnrollViaModuleClick}
+        />
+      );
+
+      const labelSpan = container.querySelector(
+        '[data-automationid="Test Module-module-title"] > span[aria-label]'
+      );
+      expect(labelSpan?.getAttribute('aria-label')).toBe('AI Coach');
+    });
+
+    it('should fall back to raw contentType for unmapped content types', () => {
+      mockUseResource.mockReturnValue({ ...mockResource, contentType: 'SCORM2004' });
+
+      const { container } = renderWithIntl(
+        <PrimeModuleItem
+          training={mockTraining}
+          trainingInstance={mockTrainingInstance}
+          launchPlayerHandler={mockLaunchPlayerHandler}
+          loResource={mockLoResource}
+          isPreviewEnabled={false}
+          canPlay={true}
+          updateFileSubmissionUrl={mockUpdateFileSubmissionUrl}
+          isParentLOEnrolled={false}
+          isParentFlexLP={false}
+          parentHasEnforcedPrerequisites={false}
+          parentHasSubLoOrderEnforced={false}
+          lastPlayingLoResourceId=""
+          setTimeBetweenAttemptEnabled={mockSetTimeBetweenAttemptEnabled}
+          timeBetweenAttemptEnabled={false}
+          updatePlayerLoState={mockUpdatePlayerLoState}
+          isRootLoCompleted={false}
+          setEnrollViaModuleClick={mockSetEnrollViaModuleClick}
+        />
+      );
+
+      const labelSpan = container.querySelector(
+        '[data-automationid="Test Module-module-title"] > span[aria-label]'
+      );
+      expect(labelSpan?.getAttribute('aria-label')).toBe('SCORM2004');
+    });
+  });
+
+  describe('Format Label', () => {
+    const getFormatLabelSpan = (container: HTMLElement) =>
+      container.querySelector('[data-automationid="Test Module-resource-type"] > span[title]');
+
+    it('should show Virtual Coach translation for AI_COACH content type', () => {
+      mockUseResource.mockReturnValue({ ...mockResource, contentType: 'AI_COACH' });
+
+      const { container } = renderWithIntl(
+        <PrimeModuleItem
+          training={mockTraining}
+          trainingInstance={mockTrainingInstance}
+          launchPlayerHandler={mockLaunchPlayerHandler}
+          loResource={mockLoResource}
+          isPreviewEnabled={false}
+          canPlay={true}
+          updateFileSubmissionUrl={mockUpdateFileSubmissionUrl}
+          isParentLOEnrolled={false}
+          isParentFlexLP={false}
+          parentHasEnforcedPrerequisites={false}
+          parentHasSubLoOrderEnforced={false}
+          lastPlayingLoResourceId=""
+          setTimeBetweenAttemptEnabled={mockSetTimeBetweenAttemptEnabled}
+          timeBetweenAttemptEnabled={false}
+          updatePlayerLoState={mockUpdatePlayerLoState}
+          isRootLoCompleted={false}
+          setEnrollViaModuleClick={mockSetEnrollViaModuleClick}
+        />
+      );
+
+      expect(mockGetTranslation).toHaveBeenCalledWith('alm.catalog.card.virtualcoach', true);
+
+      const formatLabelSpan = getFormatLabelSpan(container);
+      expect(formatLabelSpan?.getAttribute('title')).toBe('alm.catalog.card.virtualcoach');
+      expect(formatLabelSpan?.textContent).toBe('alm.catalog.card.virtualcoach');
+    });
+
+    it('should use formatMap path for non-AI_COACH with known resourceType', () => {
+      const classroomResource = {
+        ...mockLoResource,
+        resourceType: 'Classroom',
+      };
+      mockUseResource.mockReturnValue({ ...mockResource, contentType: 'Classroom' });
+
+      const { container } = renderWithIntl(
+        <PrimeModuleItem
+          training={mockTraining}
+          trainingInstance={mockTrainingInstance}
+          launchPlayerHandler={mockLaunchPlayerHandler}
+          loResource={classroomResource}
+          isPreviewEnabled={false}
+          canPlay={true}
+          updateFileSubmissionUrl={mockUpdateFileSubmissionUrl}
+          isParentLOEnrolled={false}
+          isParentFlexLP={false}
+          parentHasEnforcedPrerequisites={false}
+          parentHasSubLoOrderEnforced={false}
+          lastPlayingLoResourceId=""
+          setTimeBetweenAttemptEnabled={mockSetTimeBetweenAttemptEnabled}
+          timeBetweenAttemptEnabled={false}
+          updatePlayerLoState={mockUpdatePlayerLoState}
+          isRootLoCompleted={false}
+          setEnrollViaModuleClick={mockSetEnrollViaModuleClick}
+        />
+      );
+
+      expect(mockGetTranslation).toHaveBeenCalledWith('alm.catalog.card.classroom', true);
+      expect(mockGetTranslation).not.toHaveBeenCalledWith('alm.catalog.card.virtualcoach', true);
+
+      const formatLabelSpan = getFormatLabelSpan(container);
+      expect(formatLabelSpan?.getAttribute('title')).toBe('alm.catalog.card.classroom');
+    });
+
+    it('should show empty format label for non-AI_COACH with unknown resourceType', () => {
+      const unknownResource = {
+        ...mockLoResource,
+        resourceType: 'UnknownType',
+      };
+      mockUseResource.mockReturnValue({ ...mockResource, contentType: 'SCORM2004' });
+
+      const { container } = renderWithIntl(
+        <PrimeModuleItem
+          training={mockTraining}
+          trainingInstance={mockTrainingInstance}
+          launchPlayerHandler={mockLaunchPlayerHandler}
+          loResource={unknownResource}
+          isPreviewEnabled={false}
+          canPlay={true}
+          updateFileSubmissionUrl={mockUpdateFileSubmissionUrl}
+          isParentLOEnrolled={false}
+          isParentFlexLP={false}
+          parentHasEnforcedPrerequisites={false}
+          parentHasSubLoOrderEnforced={false}
+          lastPlayingLoResourceId=""
+          setTimeBetweenAttemptEnabled={mockSetTimeBetweenAttemptEnabled}
+          timeBetweenAttemptEnabled={false}
+          updatePlayerLoState={mockUpdatePlayerLoState}
+          isRootLoCompleted={false}
+          setEnrollViaModuleClick={mockSetEnrollViaModuleClick}
+        />
+      );
+
+      expect(mockGetTranslation).not.toHaveBeenCalledWith('alm.catalog.card.virtualcoach', true);
+
+      const formatLabelSpan = getFormatLabelSpan(container);
+      expect(formatLabelSpan?.getAttribute('title')).toBe('');
+      expect(formatLabelSpan?.textContent).toBe('');
     });
   });
 
@@ -1002,6 +1180,187 @@ describe('PrimeModuleItem', () => {
         />
       );
       expect(screen.getByText('Test Module')).toBeTruthy();
+    });
+  });
+
+  describe('Deep Link Auto-Play', () => {
+    const deepLinkResource = {
+      ...mockLoResource,
+      id: 'course:12345_67890_13549656_0',
+    };
+
+    const renderDeepLinkModule = (overrides: any = {}) =>
+      renderWithIntl(
+        <PrimeModuleItem
+          training={mockTraining}
+          trainingInstance={mockTrainingInstance}
+          launchPlayerHandler={mockLaunchPlayerHandler}
+          loResource={deepLinkResource}
+          isPreviewEnabled={false}
+          canPlay={true}
+          updateFileSubmissionUrl={mockUpdateFileSubmissionUrl}
+          isParentLOEnrolled={false}
+          isRootLOEnrolled={false}
+          isRootLoPreviewEnabled={false}
+          isParentFlexLP={false}
+          parentHasEnforcedPrerequisites={false}
+          parentHasSubLoOrderEnforced={false}
+          lastPlayingLoResourceId=""
+          setTimeBetweenAttemptEnabled={mockSetTimeBetweenAttemptEnabled}
+          timeBetweenAttemptEnabled={false}
+          updatePlayerLoState={mockUpdatePlayerLoState}
+          isRootLoCompleted={false}
+          setEnrollViaModuleClick={mockSetEnrollViaModuleClick}
+          {...overrides}
+        />
+      );
+
+    afterEach(() => {
+      act(() => cleanup());
+      window.location.hash = '';
+    });
+
+    it('should trigger enrollment when moduleId in URL matches and user is not enrolled', () => {
+      window.location.hash = '#/course/12345/instance/67890?moduleId=13549656_0';
+      mockCheckIsEnrolled.mockReturnValue(false);
+      mockGetEnrollment.mockReturnValue(null);
+      renderDeepLinkModule();
+      expect(mockSetEnrollViaModuleClick).toHaveBeenCalledWith({
+        id: 'training-1',
+        moduleId: 'course:12345_67890_13549656_0',
+        instanceId: 'instance-1',
+        isMultienrolled: false,
+        isAutoPlay: true,
+        skipPlayerLaunch: false,
+      });
+    });
+
+    it('should not trigger enrollment when user is already enrolled and moduleId matches', () => {
+      window.location.hash = '#/course/12345/instance/67890?moduleId=13549656_0';
+      renderDeepLinkModule();
+      // When enrolled, enrollOnModuleClick should NOT be called — player path is taken instead
+      expect(mockSetEnrollViaModuleClick).not.toHaveBeenCalled();
+    });
+
+    it('should not trigger enrollment for path format moduleId when user is enrolled', () => {
+      window.location.hash = '#/course/12345/instance/67890/module/13549656_0';
+      renderDeepLinkModule();
+      expect(mockSetEnrollViaModuleClick).not.toHaveBeenCalled();
+    });
+
+    it('should show alert and not clean URL when module is locked', () => {
+      window.location.hash = '#/course/12345/instance/67890?moduleId=13549656_0';
+      const loUtils = require('../../../almLib/utils/lo-utils');
+      const overview = require('../../../almLib/utils/overview');
+      const lockedLoResource = {
+        ...deepLinkResource,
+        multipleAttemptEnabled: true,
+        multipleAttempt: { maxAttemptCount: 3, infiniteAttempts: false, timeBetweenAttempts: 0 },
+      };
+      mockGetEnrollment.mockReturnValue({
+        state: 'ACTIVE',
+        loResourceGrades: [
+          { id: 'course:12345_67890_13549656_0', dateStarted: '2024-01-01', completed: false },
+        ],
+      });
+      loUtils.isReattemptAllowed.mockReturnValue(false);
+      loUtils.isRevisitAllowed.mockReturnValue(false);
+      renderDeepLinkModule({ loResource: lockedLoResource });
+      expect(mockAlmAlert).toHaveBeenCalledWith(true, expect.anything(), expect.anything());
+      expect(overview.notifyParentToCleanModuleParams).not.toHaveBeenCalled();
+    });
+
+    it('should not trigger auto-play when moduleId does not match', () => {
+      window.location.hash = '#/course/12345/instance/67890?moduleId=99999_0';
+      mockCheckIsEnrolled.mockReturnValue(false);
+      mockGetEnrollment.mockReturnValue(null);
+      renderDeepLinkModule();
+      expect(mockSetEnrollViaModuleClick).not.toHaveBeenCalled();
+      expect(mockLaunchPlayerHandler).not.toHaveBeenCalled();
+    });
+
+    it('should not trigger auto-play when no moduleId in URL', () => {
+      window.location.hash = '#/course/12345/instance/67890';
+      renderDeepLinkModule();
+      expect(mockLaunchPlayerHandler).not.toHaveBeenCalled();
+    });
+
+    it('should not trigger auto-play when instance is retired', () => {
+      window.location.hash = '#/course/12345/instance/67890?moduleId=13549656_0';
+      mockCheckIsEnrolled.mockReturnValue(false);
+      mockGetEnrollment.mockReturnValue(null);
+      renderDeepLinkModule({ trainingInstance: { ...mockTrainingInstance, state: 'Retired' } });
+      expect(mockSetEnrollViaModuleClick).not.toHaveBeenCalled();
+      expect(mockLaunchPlayerHandler).not.toHaveBeenCalled();
+    });
+
+    it('should normalize moduleId without _0 suffix', () => {
+      window.location.hash = '#/course/12345/instance/67890?moduleId=13549656';
+      mockCheckIsEnrolled.mockReturnValue(false);
+      mockGetEnrollment.mockReturnValue(null);
+      renderDeepLinkModule();
+      expect(mockSetEnrollViaModuleClick).toHaveBeenCalledWith({
+        id: 'training-1',
+        moduleId: 'course:12345_67890_13549656_0',
+        instanceId: 'instance-1',
+        isMultienrolled: false,
+        isAutoPlay: true,
+        skipPlayerLaunch: false,
+      });
+    });
+
+    it('should match moduleId from /module/ path format', () => {
+      window.location.hash = '#/course/12345/instance/67890/module/13549656_0';
+      mockCheckIsEnrolled.mockReturnValue(false);
+      mockGetEnrollment.mockReturnValue(null);
+      renderDeepLinkModule();
+      expect(mockSetEnrollViaModuleClick).toHaveBeenCalledWith({
+        id: 'training-1',
+        moduleId: 'course:12345_67890_13549656_0',
+        instanceId: 'instance-1',
+        isMultienrolled: false,
+        isAutoPlay: true,
+        skipPlayerLaunch: false,
+      });
+    });
+
+    it('should trigger enrollment with skipPlayerLaunch=true when deeplink module is locked', () => {
+      window.location.hash = '#/course/12345/instance/67890?moduleId=13549656_0';
+      mockCheckIsEnrolled.mockReturnValue(false);
+      mockGetEnrollment.mockReturnValue(null);
+      renderDeepLinkModule({ canPlay: false });
+      expect(mockSetEnrollViaModuleClick).toHaveBeenCalledWith({
+        id: 'training-1',
+        moduleId: 'course:12345_67890_13549656_0',
+        instanceId: 'instance-1',
+        isMultienrolled: false,
+        isAutoPlay: true,
+        skipPlayerLaunch: true,
+      });
+    });
+
+    it('should call notifyParentToCleanModuleParams on unmount when autoplay was triggered', async () => {
+      window.location.hash = '#/course/12345/instance/67890?moduleId=13549656_0';
+      mockCheckIsEnrolled.mockReturnValue(false);
+      mockGetEnrollment.mockReturnValue(null);
+      const overview = require('../../../almLib/utils/overview');
+      const { unmount } = renderDeepLinkModule();
+      await act(async () => {});
+      overview.notifyParentToCleanModuleParams.mockClear();
+      act(() => {
+        unmount();
+      });
+      expect(overview.notifyParentToCleanModuleParams).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not call notifyParentToCleanModuleParams on unmount when no deep link', () => {
+      window.location.hash = '#/course/12345/instance/67890';
+      const overview = require('../../../almLib/utils/overview');
+      const { unmount } = renderDeepLinkModule();
+      act(() => {
+        unmount();
+      });
+      expect(overview.notifyParentToCleanModuleParams).not.toHaveBeenCalled();
     });
   });
 });

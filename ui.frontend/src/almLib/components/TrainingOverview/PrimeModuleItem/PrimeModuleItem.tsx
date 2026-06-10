@@ -54,6 +54,11 @@ import {
   VIRTUAL_CLASSROOM,
 } from '../../../utils/constants';
 import { convertSecondsToHourAndMinsText, GetFormattedDate } from '../../../utils/dateTime';
+import {
+  buildRecordingLaunchUrl,
+  isALMVC,
+  resolveVcConnectorId,
+} from '../../../utils/almvc-recording-utils';
 import { getALMObject, navigateToLoggedInLO } from '../../../utils/global';
 import { getEnrolledInstancesCount, getEnrollment, useResource } from '../../../utils/hooks';
 import {
@@ -96,6 +101,7 @@ import {
 import {
   arePrerequisitesEnforcedAndCompleted,
   checkIsEnrolled,
+  notifyParentToCleanModuleParams,
   storeActionInNonLoggedMode,
 } from '../../../utils/overview';
 import {
@@ -150,6 +156,10 @@ const moduleIconMap = {
   SCORM2004: { icon: SCORM_SVG(), title: 'alm.text.scorm2004' },
   TINCAN: { icon: SCORM_SVG(), title: 'alm.text.tincan' },
   AI_COACH: { icon: VIRTUAL_COACH_MODULE_ICON(), title: 'alm.text.aiCoach' },
+};
+
+const moduleAriaLabelMap: { [key: string]: string } = {
+  AI_COACH: 'alm.text.aiCoach',
 };
 
 const FIFTEEN_MINUTES = 15 * 60 * 1000;
@@ -373,11 +383,23 @@ const PrimeModuleItem: React.FC<{
     moduleIconMap[resource.contentType as keyof ActionMap]?.title ?? 'alm.text.scorm12',
     true
   );
+  const moduleTypeAriaLabel = moduleAriaLabelMap[resource.contentType]
+    ? GetTranslation(moduleAriaLabelMap[resource.contentType])
+    : resource.contentType;
+
+  const sessionRecordingInfo = React.useMemo(() => {
+    const recordings = loResource.sessionRecordingInfo;
+    if (!recordings) {
+      return recordings;
+    }
+    // Honor isHidden — hidden recordings should not surface to learners
+    return recordings.filter(rec => !rec.isHidden);
+  }, [loResource.sessionRecordingInfo]);
 
   const showSessionTranscript = (): boolean => {
-    if (loResource.sessionRecordingInfo?.length > 0) {
-      for (let i = 0; i < loResource.sessionRecordingInfo.length; i++) {
-        if (loResource.sessionRecordingInfo[i].transcriptUrl) {
+    if (sessionRecordingInfo?.length > 0) {
+      for (let i = 0; i < sessionRecordingInfo.length; i++) {
+        if (sessionRecordingInfo[i].transcriptUrl) {
           return true;
         }
       }
@@ -405,6 +427,7 @@ const PrimeModuleItem: React.FC<{
     isEnforcedPrerequisiteIncomplete,
     isModuleLocked,
     almConfirmationAlert,
+    sessionRecordingInfo,
     user
   );
 
@@ -440,19 +463,20 @@ const PrimeModuleItem: React.FC<{
     });
   };
 
-  const enrollOnModuleClick = () => {
+  const enrollOnModuleClick = (isAutoPlay = false, skipPlayerLaunch = false) => {
     const isMultienrolled = getEnrolledInstancesCount(training) > 1;
-
     setEnrollViaModuleClick({
       id: training.id,
       moduleId: loResource.id,
       instanceId: trainingInstance.id,
       isMultienrolled: isMultienrolled,
+      isAutoPlay: isAutoPlay,
+      skipPlayerLaunch: skipPlayerLaunch,
     });
     updatePlayerState();
   };
 
-  const itemClickHandler = (event: any, reattemptButtonClicked = false) => {
+  const itemClickHandler = (event: any, reattemptButtonClicked = false, isAutoPlay = false) => {
     if (isPartOfParentLO && !isParentLOEnrolled && !isModulePreviewAble) {
       return;
     }
@@ -479,7 +503,10 @@ const PrimeModuleItem: React.FC<{
     if (moduleStopOnSuccessfulComplete() && reattemptButtonClicked) {
       return;
     }
-    if ((isEnrolled && !isClassroomOrVC) || (isModulePreviewAble && isPrimeUserLoggedIn)) {
+    if (
+      (isEnrolled && (!isClassroomOrVC || isAutoPlay)) ||
+      (isModulePreviewAble && isPrimeUserLoggedIn)
+    ) {
       if (
         checkIfLinkedInLearningCourse(training) &&
         getALMConfig().handleLinkedInContentExternally
@@ -499,7 +526,11 @@ const PrimeModuleItem: React.FC<{
         trainingInstanceId: trainingInstance.id,
         isMultienrolled: isMultienrolled,
         isResetRequired: isResetReattemptRequired,
+        isAutoPlay: isAutoPlay,
       });
+      if (isAutoPlay) {
+        notifyParentToCleanModuleParams();
+      }
     }
   };
   const keyDownHandler = (event: any) => {
@@ -515,16 +546,18 @@ const PrimeModuleItem: React.FC<{
   const isParentEnrollmentValid = (isPartOfParentLO && isParentLOEnrolled) || !isPartOfParentLO;
 
   const formatLabel =
-    loResource.resourceType && formatMap[loResource.resourceType]
-      ? GetTranslation(
-          `${
-            loResource.resourceSubType !== CHECKLIST
-              ? formatMap[loResource.resourceType]
-              : formatMap[capitalizeFirstChar(loResource.resourceSubType)]
-          }`,
-          true
-        )
-      : '';
+    resource.contentType === CONTENT_TYPES.AI_COACH
+      ? GetTranslation('alm.catalog.card.virtualcoach', true)
+      : loResource.resourceType && formatMap[loResource.resourceType]
+        ? GetTranslation(
+            `${
+              loResource.resourceSubType !== CHECKLIST
+                ? formatMap[loResource.resourceType]
+                : formatMap[capitalizeFirstChar(loResource.resourceSubType)]
+            }`,
+            true
+          )
+        : '';
 
   const gradeHasPassed = (): boolean => {
     if (!enrollment) {
@@ -548,6 +581,7 @@ const PrimeModuleItem: React.FC<{
   const [fileUploadProgress, setFileUploadProgress] = useState(state.fileUpload.uploadProgress);
 
   const inputRef = useRef<null | HTMLInputElement>(null);
+  const autoPlayTriggered = useRef(false);
   const startFileUpload = (event: any) => {
     event?.stopPropagation();
     (inputRef?.current as HTMLInputElement)?.click();
@@ -894,7 +928,7 @@ const PrimeModuleItem: React.FC<{
     return false;
   };
 
-  const resourceClickHandler = async (event: any) => {
+  const resourceClickHandler = async (event: any, isAutoPlay = false) => {
     const isCourse = !(isPartOfLP || isPartOfCertification);
     const isNotEnrolled = isCourse ? !isEnrolled : !isParentFlexLP && !isRootLOEnrolled;
 
@@ -914,12 +948,14 @@ const PrimeModuleItem: React.FC<{
       }
 
       // if training is not enrolled and module is locked, it means subLOs order is enforced
-      if (!isModuleLocked) {
+      // for deep links (isAutoPlay), bypass the lock check so enrollment still happens;
+      // when locked, skipPlayerLaunch=true is passed so the player won't open after enrollment
+      if (!isModuleLocked || isAutoPlay) {
         if (trainingInstance.state === RETIRED) {
           return;
         }
         if (!training.hasPreview) {
-          enrollOnModuleClick();
+          enrollOnModuleClick(isAutoPlay, isModuleLocked && isAutoPlay);
           return;
         }
       }
@@ -930,13 +966,55 @@ const PrimeModuleItem: React.FC<{
       moduleLockedBetweenAttempt();
 
     const canLaunch = (allowLaunch && !isLockedBetweenAttempts) || loResourceGrade.completed;
-
     if (canLaunch) {
-      itemClickHandler(event);
+      itemClickHandler(event, false, isAutoPlay);
     } else {
       almAlert(true, GetTranslation('alm.mqa.module.locked.message'), AlertType.error);
     }
   };
+
+  // One-click enrolment: if moduleId is in the URL and matches this module, auto-trigger resourceClickHandler
+  useEffect(() => {
+    if (autoPlayTriggered.current) {
+      return;
+    }
+    if (trainingInstance.state === RETIRED) {
+      return;
+    }
+    const hash = window.location.hash || '';
+    const moduleIdMatch = hash.match(/[?&]moduleId=([^&]*)/) || hash.match(/\/module\/([^/?&]*)/);
+    if (!moduleIdMatch) {
+      return;
+    }
+    const urlModuleId = moduleIdMatch[1].includes('_') ? moduleIdMatch[1] : `${moduleIdMatch[1]}_0`;
+    if (!loResource.id.endsWith(urlModuleId)) {
+      return;
+    }
+    autoPlayTriggered.current = true;
+    resourceClickHandler(new Event('autoplay'), true);
+  }, [loResource.id]);
+
+  // After deep link enrollment for a locked module, show the same dialog as enrolled+locked click
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    if (isEnrolled && isModuleLocked && autoPlayTriggered.current) {
+      setShowDialog(true);
+      timer = setTimeout(() => setShowDialog(false), 3000);
+    }
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isEnrolled]); // intentionally fires only on enrollment change, not on every isModuleLocked change
+
+  // Fallback cleanup on unmount: covers error cases (prereq/locked/ordered) where
+  // notifyParentToCleanModuleParams was never called, so back navigation doesn't re-trigger autoplay.
+  // [] ensures this only runs on unmount, not on re-renders.
+  useEffect(() => {
+    return () => {
+      if (autoPlayTriggered.current) {
+        notifyParentToCleanModuleParams();
+      }
+    };
+  }, []);
 
   if (loResource.learnerAttemptInfo) {
     if (attemptsDone < loResource.learnerAttemptInfo.attemptsFinishedCount && !gradeHasPassed()) {
@@ -1248,7 +1326,7 @@ const PrimeModuleItem: React.FC<{
                 data-automationid={`${name}-module-title`}
                 title={name}
               >
-                <span aria-label={resource.contentType}></span>
+                <span aria-label={moduleTypeAriaLabel}></span>
                 {name} {showPreWorkLabel ? GetTranslation('alm.module.prework', true) : ''}
               </span>
               {isLastPlayedModule ? (
@@ -1455,6 +1533,7 @@ const getSessionsTemplate = (
   isEnforcedPrerequisiteIncomplete: boolean,
   isModuleLocked: boolean,
   almConfirmationAlert: Function,
+  sessionRecordingInfo: PrimeLearningObjectResource['sessionRecordingInfo'],
   user?: any
 ) => {
   if (!isClassroomOrVC || (isClassroomOrVC && !hasSessionDetails)) {
@@ -1510,6 +1589,9 @@ const getSessionsTemplate = (
 
     window.open(resource.location, '_blank', 'noreferrer');
   };
+
+  const vcConnectorId = resolveVcConnectorId(loResource.vcConnectorId, resource.location);
+  const isAlmVc = !!(vcConnectorId && isALMVC(vcConnectorId));
 
   const metadataClass = `${styles.metadata} ${styles.metadataLineSeparator}`;
 
@@ -1592,7 +1674,7 @@ const getSessionsTemplate = (
       </div>
       {isVC && (isEnrolled || isParentFlexLP) && (
         <>
-          {loResource.sessionRecordingInfo?.length > 0 && (
+          {sessionRecordingInfo?.length > 0 && (
             <>
               <div className={metadataClass} data-automationid={`${moduleName}-recordings`}>
                 {getSessionMetaDataIcon(MOVIE_CAMERA_SVG(), `${moduleName}-recordings-icon`)}
@@ -1603,13 +1685,21 @@ const getSessionsTemplate = (
                   >
                     {GetTranslation('alm.overview.vc.sessionRecordingInfo')}
                   </span>
-                  {loResource.sessionRecordingInfo.map(sessionRecordingInfo => {
+                  {sessionRecordingInfo.map(sessionRecordingInfo => {
+                    const resolvedUrl =
+                      isAlmVc && sessionRecordingInfo.url
+                        ? buildRecordingLaunchUrl(
+                            sessionRecordingInfo.url,
+                            vcConnectorId!,
+                            getALMConfig().almBaseURL
+                          )
+                        : sessionRecordingInfo.url;
                     return (
                       <React.Fragment key={sessionRecordingInfo.name}>
                         <span>
                           <a
                             className={styles.link}
-                            href={sessionRecordingInfo.url}
+                            href={resolvedUrl}
                             target="_blank"
                             rel="noreferrer"
                             data-automationid={`${moduleName}-recording-link`}
@@ -1645,10 +1735,12 @@ const getSessionsTemplate = (
                     >
                       {GetTranslation('alm.overview.session.transcript.header')}
                     </span>
-                    {loResource.sessionRecordingInfo.map(
+                    {sessionRecordingInfo.map(
                       sessionRecordingInfo =>
                         sessionRecordingInfo.transcriptUrl && (
                           <span key={sessionRecordingInfo.name}>
+                            {/* Transcript files are pre-signed download URLs served directly
+                                from storage — they do not need the /ctr/app/launchrecording proxy */}
                             <a
                               className={styles.link}
                               href={sessionRecordingInfo.transcriptUrl}

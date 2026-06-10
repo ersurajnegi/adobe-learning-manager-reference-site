@@ -1,5 +1,4 @@
-import React from 'react';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import ALMPrimeStrip from '../../../almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip';
 import { WidgetType, WidgetTypeNew } from '../../../almLib/utils/widgets/common';
 
@@ -19,6 +18,7 @@ const mockPrimeDispatchEvent = jest.fn();
 const mockGetSkillsPageLink = jest.fn();
 const mockGetVirtualCoachPageLink = jest.fn();
 const mockIsSkillInterestViewUpdate = jest.fn();
+const mockShowNavIcons = jest.fn();
 
 jest.mock('../../../almLib/hooks', () => ({
   usePrimeStrip: (widget: any, account: any) => mockUsePrimeStrip(widget, account),
@@ -121,6 +121,8 @@ jest.mock('../../../almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper
   showRating: jest.fn(() => true),
   showRecommendedReason: jest.fn(() => false),
   showSkills: jest.fn(() => true),
+  showAddToMyLearning: jest.fn(() => true),
+  showNavIcons: (widget: any, isMobile?: boolean) => mockShowNavIcons(widget, isMobile),
 }));
 
 describe('ALMPrimeStrip', () => {
@@ -243,6 +245,10 @@ describe('ALMPrimeStrip', () => {
 
     mockGetSkillsPageLink.mockReturnValue('/skills');
     mockIsSkillInterestViewUpdate.mockReturnValue(false);
+    mockShowNavIcons.mockImplementation(
+      (widget: any, isMobile?: boolean) =>
+        !(widget?.type === WidgetTypeNew.VIRTUAL_COACH && isMobile)
+    );
   });
 
   describe('Basic Rendering', () => {
@@ -940,7 +946,6 @@ describe('ALMPrimeStrip', () => {
         seeAllLink: '/catalog?virtualCoachSelected=true&selectedSortOption=-date',
         headingClass: '',
         showAOIExploreLinks: false,
-        icon: React.createElement('div', { 'data-testid': 'virtual-coach-icon' }),
         showNewTag: true,
         description: 'Virtual Coach Description',
       });
@@ -963,12 +968,154 @@ describe('ALMPrimeStrip', () => {
       });
 
       render(<ALMPrimeStrip widget={virtualCoachWidget} account={mockAccount} user={mockUser} />);
-      expect(screen.queryByTestId('virtual-coach-icon')).toBeInTheDocument();
       expect(screen.queryByText('Virtual Coach Description')).toBeInTheDocument();
       expect(screen.queryByText('Virtual Coach')).toBeInTheDocument();
       expect(screen.queryByText('alm.text.new')).toBeInTheDocument();
       expect(screen.queryByText('text.viewAll')).toBeInTheDocument();
       expect(screen.queryByText('go.to.catalog')).not.toBeInTheDocument();
+    });
+
+    it('should not render navigation arrows for VIRTUAL_COACH widget on mobile', () => {
+      const virtualCoachWidget = {
+        ...mockWidget,
+        type: WidgetTypeNew.VIRTUAL_COACH,
+        widgetRef: WidgetType.VIRTUAL_COACH,
+      };
+
+      mockGetWidgetConfig.mockReturnValue({
+        isMobile: true,
+        disableLinks: false,
+      });
+
+      mockGetHeading.mockReturnValue({
+        name: 'Virtual Coach',
+        headerAriaLabel: 'Virtual Coach',
+        link: '/catalog',
+        seeAllLink: '/catalog?virtualCoachSelected=true&selectedSortOption=-date',
+        headingClass: '',
+        showAOIExploreLinks: false,
+      });
+
+      mockUsePrimeStrip.mockReturnValue({
+        fetchedAll: false,
+        fetchingData: false,
+        items: Array.from({ length: 10 }, (_, i) => ({
+          id: `training-${i}`,
+          name: `Course ${i}`,
+          loType: 'course',
+        })),
+        maxStripCount: 0,
+        skillName: '',
+        fetchMore: jest.fn(),
+        firstFetchDone: true,
+        addBookmarkHandler: jest.fn(),
+        removeBookmarkHandler: jest.fn(),
+        removeItemFromList: jest.fn(),
+        blockLORecommendationHandler: jest.fn(),
+        unblockLORecommendationHandler: jest.fn(),
+        enrollmentHandler: jest.fn(),
+        updateLearningObject: jest.fn(),
+      });
+
+      const { container } = render(
+        <ALMPrimeStrip widget={virtualCoachWidget} account={mockAccount} user={mockUser} />
+      );
+
+      expect(mockShowNavIcons).toHaveBeenCalledWith(virtualCoachWidget, true);
+      expect(container.querySelector('[data-automationid="cb-leftNav"]')).toBeNull();
+      expect(container.querySelector('[data-automationid="cb-rightNav"]')).toBeNull();
+    });
+
+    it('should render navigation arrows for VIRTUAL_COACH widget on desktop', () => {
+      const virtualCoachWidget = {
+        ...mockWidget,
+        type: WidgetTypeNew.VIRTUAL_COACH,
+        widgetRef: WidgetType.VIRTUAL_COACH,
+      };
+
+      mockGetWidgetConfig.mockReturnValue({
+        isMobile: false,
+        disableLinks: false,
+      });
+
+      mockGetHeading.mockReturnValue({
+        name: 'Virtual Coach',
+        headerAriaLabel: 'Virtual Coach',
+        link: '/catalog',
+        seeAllLink: '/catalog?virtualCoachSelected=true&selectedSortOption=-date',
+        headingClass: '',
+        showAOIExploreLinks: false,
+      });
+
+      mockUsePrimeStrip.mockReturnValue({
+        fetchedAll: false,
+        fetchingData: false,
+        items: Array.from({ length: 10 }, (_, i) => ({
+          id: `training-${i}`,
+          name: `Course ${i}`,
+          loType: 'course',
+        })),
+        maxStripCount: 0,
+        skillName: '',
+        fetchMore: jest.fn(),
+        firstFetchDone: true,
+        addBookmarkHandler: jest.fn(),
+        removeBookmarkHandler: jest.fn(),
+        removeItemFromList: jest.fn(),
+        blockLORecommendationHandler: jest.fn(),
+        unblockLORecommendationHandler: jest.fn(),
+        enrollmentHandler: jest.fn(),
+        updateLearningObject: jest.fn(),
+      });
+
+      const { container } = render(
+        <ALMPrimeStrip widget={virtualCoachWidget} account={mockAccount} user={mockUser} />
+      );
+
+      expect(mockShowNavIcons).toHaveBeenCalledWith(virtualCoachWidget, false);
+      expect(container.querySelector('[data-automationid="cb-leftNav"]')).toBeTruthy();
+      expect(container.querySelector('[data-automationid="cb-rightNav"]')).toBeTruthy();
+    });
+
+    it('should render navigation arrows for non VIRTUAL_COACH widget on mobile', () => {
+      const myLearningWidget = {
+        ...mockWidget,
+        type: WidgetTypeNew.MYLEARNING,
+      };
+
+      mockGetWidgetConfig.mockReturnValue({
+        isMobile: true,
+        disableLinks: false,
+      });
+
+      mockUsePrimeStrip.mockReturnValue({
+        fetchedAll: false,
+        fetchingData: false,
+        items: Array.from({ length: 10 }, (_, i) => ({
+          id: `training-${i}`,
+          name: `Course ${i}`,
+          loType: 'course',
+        })),
+        maxStripCount: 0,
+        skillName: '',
+        fetchMore: jest.fn(),
+        firstFetchDone: true,
+        addBookmarkHandler: jest.fn(),
+        removeBookmarkHandler: jest.fn(),
+        removeItemFromList: jest.fn(),
+        blockLORecommendationHandler: jest.fn(),
+        unblockLORecommendationHandler: jest.fn(),
+        enrollmentHandler: jest.fn(),
+        updateLearningObject: jest.fn(),
+      });
+
+      const { container } = render(
+        <ALMPrimeStrip widget={myLearningWidget} account={mockAccount} user={mockUser} />
+      );
+
+      expect(mockShowNavIcons).toHaveBeenCalledWith(myLearningWidget, true);
+      expect(container.querySelector('[data-automationid="cb-leftNav"]')).toBeTruthy();
+      expect(container.querySelector('[data-automationid="cb-rightNav"]')).toBeTruthy();
     });
   });
 });

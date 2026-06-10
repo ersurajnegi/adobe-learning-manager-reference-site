@@ -53,6 +53,7 @@ jest.mock('../../../almLib/utils/global', () => ({
 jest.mock('../../../almLib/utils/lo-utils', () => ({
   getTrainingLink: jest.fn(() => '#'),
   fetchJobAidResource: jest.fn(),
+  getTrainingTypeLabel: jest.fn(() => 'Course'),
 }));
 
 jest.mock('../../../almLib/utils/catalog', () => ({
@@ -398,6 +399,50 @@ describe('PrimeTrainingCardV2', () => {
 
       expect(screen.getByText('Test Course')).toBeInTheDocument();
     });
+
+    it('should show "View" button text for non-AI Coach jobAid', () => {
+      const jobAidTraining = {
+        ...mockTraining,
+        loType: 'jobAid',
+      };
+
+      mockUseTrainingCard.mockReturnValue({
+        format: 'jobAid',
+        type: 'jobAid',
+        skillNames: '',
+        name: 'Test Course',
+        description: 'Test Description',
+        cardBgStyle: {},
+        enrollment: null,
+        overview: 'Overview',
+      });
+
+      renderWithIntl(<PrimeTrainingCardV2 {...defaultProps} training={jobAidTraining} />);
+
+      expect(screen.getByRole('button', { name: 'alm.jobAid.view.button' })).toBeInTheDocument();
+    });
+
+    it('should show "Start" button text for AI Coach (roleplay/virtual coach) jobAid', () => {
+      const jobAidTraining = {
+        ...mockTraining,
+        loType: 'jobAid',
+      };
+
+      mockUseTrainingCard.mockReturnValue({
+        format: 'Ai Coach',
+        type: 'jobAid',
+        skillNames: '',
+        name: 'Test Course',
+        description: 'Test Description',
+        cardBgStyle: {},
+        enrollment: null,
+        overview: 'Overview',
+      });
+
+      renderWithIntl(<PrimeTrainingCardV2 {...defaultProps} training={jobAidTraining} />);
+
+      expect(screen.getByRole('button', { name: 'text.start' })).toBeInTheDocument();
+    });
   });
 
   describe('Enrollment States', () => {
@@ -632,6 +677,75 @@ describe('PrimeTrainingCardV2', () => {
       renderWithIntl(<PrimeTrainingCardV2 {...defaultProps} disableLinks={true} />);
 
       expect(screen.getByText('Test Course')).toBeInTheDocument();
+    });
+  });
+
+  describe('Action Button Text', () => {
+    it('should show "Start" when not enrolled and canStart is true', () => {
+      const helper = require('../../../almLib/components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper');
+      helper.canStart.mockImplementation(() => true);
+
+      renderWithIntl(<PrimeTrainingCardV2 {...defaultProps} />);
+
+      expect(screen.getByRole('button', { name: /text\.start/ })).toBeInTheDocument();
+    });
+
+    it('should show "Revisit" when enrollment state is COMPLETED', () => {
+      const helper = require('../../../almLib/components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper');
+      helper.canStart.mockImplementation(() => true);
+
+      mockUseTrainingCard.mockReturnValue({
+        format: 'selfPaced',
+        type: 'course',
+        skillNames: 'JavaScript',
+        name: 'Test Course',
+        description: 'Test Description',
+        cardBgStyle: {},
+        enrollment: {
+          progressPercent: 100,
+          state: 'COMPLETED',
+          loInstance: {},
+        },
+        overview: 'Overview',
+      });
+
+      renderWithIntl(<PrimeTrainingCardV2 {...defaultProps} />);
+
+      expect(screen.getByRole('button', { name: /text\.revisit/ })).toBeInTheDocument();
+    });
+
+    it('should show "Continue" when enrolled but not completed and canStart is true', () => {
+      const helper = require('../../../almLib/components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper');
+      helper.canStart.mockImplementation(() => true);
+
+      mockUseTrainingCard.mockReturnValue({
+        format: 'selfPaced',
+        type: 'course',
+        skillNames: 'JavaScript',
+        name: 'Test Course',
+        description: 'Test Description',
+        cardBgStyle: {},
+        enrollment: {
+          progressPercent: 50,
+          state: 'STARTED',
+          loInstance: {},
+        },
+        overview: 'Overview',
+      });
+
+      renderWithIntl(<PrimeTrainingCardV2 {...defaultProps} />);
+
+      expect(screen.getByRole('button', { name: /text\.continue/ })).toBeInTheDocument();
+    });
+
+    it('should fall back to disabled-links action text when canStart is false', () => {
+      const helper = require('../../../almLib/components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2.helper');
+      helper.canStart.mockImplementation(() => false);
+      helper.getActionTextForDisabledLinks.mockImplementation(() => 'text.explore');
+
+      renderWithIntl(<PrimeTrainingCardV2 {...defaultProps} />);
+
+      expect(screen.getByRole('button', { name: /text\.explore/ })).toBeInTheDocument();
     });
   });
 

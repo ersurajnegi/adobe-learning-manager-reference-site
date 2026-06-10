@@ -323,7 +323,7 @@ export const getModuleStatusPill = (
   if (loResourceGrade?.completed) {
     if (loResourceGrade.hasPassed) {
       return {
-        statusLabel: GetTranslation('alm.overview.gradebook.completed', true),
+        statusLabel: GetTranslation('alm.overview.gradebook.passed', true),
         statusPillClass: statusPillSuccess,
       };
     }

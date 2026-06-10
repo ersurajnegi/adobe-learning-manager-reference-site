@@ -186,10 +186,8 @@ a.details {
 
 .weightageAndDuration {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
+  align-items: center;
   gap: 4px;
-  flex-shrink: 0;
 }
 
 .weightageBadge {
@@ -644,4 +642,10 @@ a.details {
 
 .reviewerOnlyBold {
   font-weight: var(--prime-font-weight-700);
+}
+
+.weightageAndDurationContainer {
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }

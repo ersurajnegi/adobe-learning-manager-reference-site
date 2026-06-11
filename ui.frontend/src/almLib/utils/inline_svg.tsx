@@ -590,19 +590,6 @@ export function SOCIAL_DISLIKE_FILLED_SVG() {
   );
 }
 
-export const EVC_THUMBS_UP_SVG = ({ filled }: { filled: boolean }) => (
-  <svg
-    width="15"
-    height="15"
-    viewBox="0 0 24 24"
-    fill={filled ? 'currentColor' : 'none'}
-    stroke="currentColor"
-    strokeWidth={filled ? 0 : 1.8}
-  >
-    <path d="M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z" />
-  </svg>
-);
-
 export function SOCIAL_POLL_SVG() {
   return (
     <svg data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
@@ -4900,24 +4887,6 @@ export function VIRTUAL_COACH_JOB_AID_ICON() {
 
 // ── EVC Channels icons ────────────────────────────────────────────────────────
 
-export const EVC_BACK_ARROW_SVG = () => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-    <path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z" />
-  </svg>
-);
-
-export const EVC_PLAY_SVG = () => (
-  <svg width="11" height="13" viewBox="0 0 11 13" fill="currentColor">
-    <polygon points="1,1 10,6.5 1,12" />
-  </svg>
-);
-
-export const EVC_SEND_SVG = () => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-    <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
-  </svg>
-);
-
 export const EVC_NO_BOARD_SVG = () => (
   <svg width="36" height="36" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
     <path d="M18 4l2 4h-3l-2-4h-2l2 4h-3l-2-4H8l2 4H7L5 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4h-4z" />
@@ -4927,11 +4896,5 @@ export const EVC_NO_BOARD_SVG = () => (
 export const EVC_EMPTY_COMMENTS_SVG = () => (
   <svg width="36" height="36" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
     <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z" />
-  </svg>
-);
-
-export const EVC_DISCUSSION_SVG = () => (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-    <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z" />
   </svg>
 );

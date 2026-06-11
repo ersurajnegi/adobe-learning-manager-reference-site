@@ -13,59 +13,19 @@ governing permissions and limitations under the License.
   display: flex;
   flex-direction: column;
   min-height: 100%;
-  background: var(--prime-color-dialog-backgorund);
   --evc-hero-color: var(--prime-color-body);
-  --evc-overlay-black-85: rgba(0, 0, 0, 0.85);
-  --evc-overlay-black-72: rgba(0, 0, 0, 0.72);
-  --evc-overlay-black-40: rgba(0, 0, 0, 0.4);
-  --evc-overlay-white-22: rgba(255, 255, 255, 0.22);
-  --evc-overlay-white-40: rgba(255, 255, 255, 0.4);
-  --evc-overlay-white-50: rgba(255, 255, 255, 0.5);
-  --evc-overlay-white-15: rgba(255, 255, 255, 0.15);
-  --evc-overlay-white-80: rgba(255, 255, 255, 0.8);
-  --evc-liked-bg: rgba(20, 115, 230, 0.25);
-  --evc-accent-border-12: rgba(100, 80, 200, 0.12);
-  --evc-accent-border-15: rgba(100, 80, 200, 0.15);
-  --evc-accent-border-30: rgba(100, 80, 200, 0.3);
-  --evc-accent-bg-08: rgba(100, 80, 200, 0.08);
+  /* Image scrims / hero text shadows — derived from base black/white tokens */
+  --evc-overlay-black-85: color-mix(in srgb, var(--prime-color-black) 85%, transparent);
+  --evc-overlay-black-72: color-mix(in srgb, var(--prime-color-black) 72%, transparent);
+  --evc-overlay-black-40: color-mix(in srgb, var(--prime-color-black) 40%, transparent);
+  --evc-overlay-white-22: color-mix(in srgb, var(--prime-color-white) 22%, transparent);
+  --evc-overlay-white-40: color-mix(in srgb, var(--prime-color-white) 40%, transparent);
+  --evc-overlay-white-80: color-mix(in srgb, var(--prime-color-white) 80%, transparent);
+  /* Comment input separator — derived from the channels accent token */
+  --evc-accent-border-15: color-mix(in srgb, var(--prime-channels-accent) 15%, transparent);
 }
 
-.breadcrumb {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 14px 24px 10px;
-  background: var(--prime-color-white);
-  border-bottom: 1px solid var(--light-grey-4);
-  font-size: var(--prime-font-size-13);
-}
-
-.backBtn {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  background: none;
-  border: none;
-  color: var(--prime-color-primary);
-  font-size: var(--prime-font-size-13);
-  font-weight: var(--prime-font-weight-600);
-  cursor: pointer;
-  padding: 0;
-}
-
-.backBtn:hover {
-  text-decoration: underline;
-}
-
-.breadcrumbSep {
-  color: var(--dark-grey-7);
-  font-size: var(--prime-font-size-15);
-}
-
-.breadcrumbChannel {
-  color: var(--dark-grey-8);
-  font-weight: var(--prime-font-weight-500);
-}
+/* ── Hero banner (imagery overlay — white text on a dark scrim) ───────────── */
 
 .hero {
   position: relative;
@@ -75,14 +35,30 @@ governing permissions and limitations under the License.
   background: var(--evc-hero-color, var(--prime-color-body));
 }
 
-.evcPalette0 { --evc-hero-color: var(--evc-palette-0); }
-.evcPalette1 { --evc-hero-color: var(--evc-palette-1); }
-.evcPalette2 { --evc-hero-color: var(--evc-palette-2); }
-.evcPalette3 { --evc-hero-color: var(--evc-palette-3); }
-.evcPalette4 { --evc-hero-color: var(--evc-palette-4); }
-.evcPalette5 { --evc-hero-color: var(--evc-palette-5); }
-.evcPalette6 { --evc-hero-color: var(--evc-palette-6); }
-.evcPalette7 { --evc-hero-color: var(--evc-palette-7); }
+.evcPalette0 {
+  --evc-hero-color: var(--evc-palette-0);
+}
+.evcPalette1 {
+  --evc-hero-color: var(--evc-palette-1);
+}
+.evcPalette2 {
+  --evc-hero-color: var(--evc-palette-2);
+}
+.evcPalette3 {
+  --evc-hero-color: var(--evc-palette-3);
+}
+.evcPalette4 {
+  --evc-hero-color: var(--evc-palette-4);
+}
+.evcPalette5 {
+  --evc-hero-color: var(--evc-palette-5);
+}
+.evcPalette6 {
+  --evc-hero-color: var(--evc-palette-6);
+}
+.evcPalette7 {
+  --evc-hero-color: var(--evc-palette-7);
+}
 
 .heroBg {
   position: absolute;
@@ -145,6 +121,14 @@ governing permissions and limitations under the License.
   text-shadow: 0 1px 4px var(--evc-overlay-black-40);
 }
 
+.instructorName {
+  font-size: var(--prime-font-size-15);
+  font-weight: var(--prime-font-weight-600);
+  color: var(--prime-color-white);
+  margin: 0 0 8px;
+  text-shadow: 0 1px 4px var(--evc-overlay-black-40);
+}
+
 .heroMeta {
   display: flex;
   align-items: center;
@@ -158,94 +142,23 @@ governing permissions and limitations under the License.
   opacity: 0.85;
 }
 
+/* Hero CTA row (Spectrum Button / ToggleButton / Divider, UNSAFE_className) */
 .heroButtons {
-  display: flex;
-  gap: 10px;
   flex-wrap: wrap;
-  align-items: center;
 }
 
-.watchBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 9px 22px;
-  background: var(--prime-color-white);
-  color: var(--prime-color-body);
-  border: none;
-  border-radius: 4px;
-  font-size: var(--prime-font-size-14);
-  font-weight: var(--prime-font-weight-700);
-  cursor: pointer;
-  text-decoration: none;
-  transition: opacity 0.15s;
-}
-
-.watchBtn:hover {
-  opacity: 0.88;
-}
-
-.watchBtnDisabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.likeBtn {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  padding: 7px 14px;
-  background: transparent;
-  border: 2px solid var(--evc-overlay-white-50);
-  border-radius: 4px;
-  color: var(--prime-color-white);
-  font-size: var(--prime-font-size-13);
-  font-weight: var(--prime-font-weight-600);
-  cursor: pointer;
-  transition:
-    background 0.15s,
-    border-color 0.15s;
-}
-
-.likeBtn:hover:not(:disabled) {
-  background: var(--evc-overlay-white-15);
-  border-color: var(--prime-color-white);
-}
-
-.likeBtnActive {
-  background: var(--evc-liked-bg);
-  border-color: #1473e6;
-}
-
-.likeBtn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.instructorName {
-  font-size: var(--prime-font-size-15);
-  font-weight: var(--prime-font-weight-600);
-  color: var(--prime-color-white);
-  margin: 0 0 8px;
-  text-shadow: 0 1px 4px var(--evc-overlay-black-40);
-}
+/* ── Stats (views / liked) ───────────────────────────────────────────────── */
 
 .stats {
-  display: flex;
-  align-items: center;
-  gap: 0;
   margin-left: auto;
 }
 
 .stat {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
   padding: 0 16px;
 }
 
 .statValue {
-  font-size: var(--prime-font-size-18, 18px);
+  font-size: var(--prime-font-size-18);
   font-weight: var(--prime-font-weight-700);
   color: var(--prime-color-white);
   line-height: 1;
@@ -253,17 +166,17 @@ governing permissions and limitations under the License.
 
 .statLabel {
   font-size: var(--prime-font-size-11);
-  color: var(--evc-overlay-white-80, var(--prime-color-white));
+  color: var(--evc-overlay-white-80);
   text-transform: uppercase;
   letter-spacing: 0.5px;
   margin-top: 3px;
 }
 
 .statDivider {
-  width: 1px;
-  height: 36px;
   background: var(--evc-overlay-white-40);
 }
+
+/* ── Discussion thread ───────────────────────────────────────────────────── */
 
 .thread {
   margin-top: 0;
@@ -287,7 +200,7 @@ governing permissions and limitations under the License.
 }
 
 .threadTitle {
-  font-size: var(--prime-font-size-20, 20px);
+  font-size: var(--prime-font-size-20);
   font-weight: var(--prime-font-weight-700);
   color: var(--prime-color-body);
   display: block;
@@ -314,36 +227,7 @@ governing permissions and limitations under the License.
   padding: 0 28px;
 }
 
-.threadEmptyState {
-  text-align: center;
-  padding: 40px 24px;
-}
-
-.threadEmptyIcon {
-  font-size: var(--prime-font-size-36);
-  margin-bottom: 12px;
-}
-
-.threadEmptyTitle {
-  font-size: var(--prime-font-size-16);
-  font-weight: var(--prime-font-weight-700);
-  color: var(--prime-color-body);
-  margin-bottom: 8px;
-}
-
-.threadEmptyMsg {
-  font-size: var(--prime-font-size-14);
-  color: var(--dark-grey-5);
-  line-height: 1.6;
-  max-width: 440px;
-  margin: 0 auto;
-}
-
-.threadLoading {
-  font-size: var(--prime-font-size-14);
-  color: var(--prime-color-darkgray);
-  padding: 12px 0;
-}
+/* ── Comments ────────────────────────────────────────────────────────────── */
 
 .commentList {
   display: flex;
@@ -357,6 +241,7 @@ governing permissions and limitations under the License.
   gap: 12px;
 }
 
+/* Initials avatar — Spectrum Avatar is image-src based, so kept hand-built */
 .commentAvatar {
   width: 34px;
   height: 34px;
@@ -401,6 +286,7 @@ governing permissions and limitations under the License.
   word-break: break-word;
 }
 
+/* Comment input row (Spectrum TextField + ActionButton, UNSAFE_className) */
 .commentInputRow {
   display: flex;
   gap: 8px;
@@ -408,67 +294,4 @@ governing permissions and limitations under the License.
   margin-bottom: 24px;
   padding-bottom: 16px;
   border-bottom: 1px solid var(--evc-accent-border-15);
-}
-
-.commentInput {
-  flex: 1;
-  padding: 10px 14px;
-  border: 1.5px solid var(--prime-color-lightgray);
-  border-radius: 20px;
-  font-size: var(--prime-font-size-14);
-  outline: none;
-  transition: border-color 0.15s;
-}
-
-.commentInput:focus {
-  border-color: var(--prime-color-primary);
-}
-
-.commentSendBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-  height: 36px;
-  padding: 0 16px;
-  border-radius: 18px;
-  border: none;
-  background: var(--prime-color-primary);
-  color: var(--prime-color-white);
-  font-size: var(--prime-font-size-14);
-  font-weight: var(--prime-font-weight-600);
-  cursor: pointer;
-  transition: opacity 0.15s;
-}
-
-.commentSendBtn:hover:not(:disabled) {
-  opacity: 0.85;
-}
-
-.commentSendBtn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-.commentError {
-  font-size: var(--prime-font-size-13);
-  color: var(--prime-error-color);
-  margin-top: 8px;
-}
-
-.loadMoreBtn {
-  display: block;
-  margin: 12px auto 0;
-  background: none;
-  border: 1px solid var(--evc-accent-border-30);
-  border-radius: 16px;
-  padding: 6px 18px;
-  font-size: var(--prime-font-size-13);
-  color: var(--prime-channels-accent);
-  cursor: pointer;
-  transition: background 0.15s;
-}
-
-.loadMoreBtn:hover {
-  background: var(--evc-accent-bg-08);
 }

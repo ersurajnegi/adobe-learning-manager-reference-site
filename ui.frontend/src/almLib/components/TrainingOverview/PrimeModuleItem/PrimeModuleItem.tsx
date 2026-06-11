@@ -1313,13 +1313,7 @@ const PrimeModuleItem: React.FC<{
                   <span aria-label={resource.contentType}></span>
                   {name} {showPreWorkLabel ? GetTranslation('alm.module.prework', true) : ''}
                 </span>
-                {isLastPlayedModule ? (
-                  <span className={styles.lastVisitedMssg}>
-                    {formatMessage({ id: 'alm.module.lastVisited' })}
-                  </span>
-                ) : (
-                  ''
-                )}
+
                 {isModulePreviewAble && (
                   <span
                     className={`${styles.previewable} ${styles.link}`}
@@ -1387,10 +1381,20 @@ const PrimeModuleItem: React.FC<{
                   </span>
                 )}
               </div>
-              <div className={styles.weightageAndDuration}>
-                <span className={styles.durationUnderWeight} data-automationid={`${name}-duration`}>
-                  {getDurationText()}
-                </span>
+              <div className={styles.weightageAndDurationContainer}>
+                {isLastPlayedModule ? (
+                  <span className={styles.lastVisitedMssg}>
+                    {formatMessage({ id: 'alm.module.lastVisited' })}
+                  </span>
+                ) : (
+                  ''
+                )}
+                <div className={styles.weightageAndDuration}>
+                  {isLastPlayedModule ? <>{getSeparatorDot()}</> : ''}
+                  <span className={styles.durationUnderWeight} data-automationid={`${name}-duration`}>
+                    {getDurationText()}
+                  </span>
+                </div>
               </div>
             </div>
             {isUploading && (

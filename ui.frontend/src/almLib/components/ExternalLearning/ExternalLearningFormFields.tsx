@@ -15,6 +15,7 @@ import {
   FILE_UPLOADED_IMAGE_ICON,
   FILE_UPLOADED_PDF_ICON,
   FILE_UPLOADED_DOC_ICON,
+  FILE_UPLOAD_GENERIC_FILE_TYPE_ICON,
 } from '../../utils/inline_svg';
 import { GetTranslation } from '../../utils/translationService';
 import {
@@ -37,8 +38,12 @@ const getUploadedFileIcon = (fileName: string) => {
     case 'doc':
     case 'docx':
       return FILE_UPLOADED_DOC_ICON();
-    default:
+    case 'jpg':
+    case 'jpeg':
+    case 'png':
       return FILE_UPLOADED_IMAGE_ICON();
+    default:
+      return FILE_UPLOAD_GENERIC_FILE_TYPE_ICON();
   }
 };
 
@@ -259,13 +264,12 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
             {isUploading ? (
               <>
                 <div className={styles.loadingIconWrapper}>{FILE_UPLOAD_LOADING_ICON()}</div>
-                <p className={styles.fileName}>{fileNames[field.id]?.[0]}</p>
+                {fileNames[field.id]?.[0] && (
+                  <p className={styles.fileName}>{fileNames[field.id]?.[0]}</p>
+                )}
                 <AriaButton className={styles.uploadingButton} isDisabled>
                   {GetTranslation('text.externallearning.file.uploading')}
                 </AriaButton>
-                <p className={styles.fileUploadFormats}>
-                  {GetTranslation('text.externallearning.supportedFormats')}
-                </p>
               </>
             ) : isUploaded ? (
               <>
@@ -278,12 +282,9 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
                   }}
                 >
                   <AriaButton className={styles.browseFilesButton}>
-                    {GetTranslation('text.externallearning.replaceFiles')}
+                    {GetTranslation('text.externallearning.replaceFile')}
                   </AriaButton>
                 </FileTrigger>
-                <p className={styles.fileUploadFormats}>
-                  {GetTranslation('text.externallearning.supportedFormats')}
-                </p>
               </>
             ) : (
               <>
@@ -294,9 +295,6 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
                 <div className={styles.fileUploadTextBlock}>
                   <p className={styles.fileUploadOrText}>
                     {GetTranslation('text.externallearning.orSelectFile')}
-                  </p>
-                  <p className={styles.fileUploadFormats}>
-                    {GetTranslation('text.externallearning.supportedFormats')}
                   </p>
                 </div>
                 <FileTrigger
@@ -311,6 +309,9 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
                 </FileTrigger>
               </>
             )}
+            <p className={styles.fileUploadFormats}>
+              {GetTranslation('text.externallearning.supportedFormats')}
+            </p>
           </DropZone>
           {(fileErrors[field.id] || fieldErrors[field.id]) && (
             <p className={styles.errorText}>{fileErrors[field.id] || fieldErrors[field.id]}</p>

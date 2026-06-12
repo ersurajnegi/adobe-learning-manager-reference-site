@@ -213,7 +213,6 @@
 }
 
 .fileUploadTextBlock {
-  width: 380px;
   text-align: center;
 }
 
@@ -247,7 +246,6 @@
   border: none;
   font-size: var(--prime-font-size-12);
   cursor: not-allowed;
-  opacity: 0.6;
 }
 
 .loadingIconWrapper {
@@ -409,10 +407,6 @@
     width: 100%;
     height: auto;
     min-height: 200px;
-  }
-
-  .fileUploadTextBlock {
-    width: 100%;
   }
 }
 

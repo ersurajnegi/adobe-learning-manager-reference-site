@@ -39,10 +39,6 @@ governing permissions and limitations under the License.
   vertical-align: bottom;
 }
 
-.table th:first-child {
-  padding-left: 0;
-}
-
 .thModule {
   width: 38%;
   min-width: 0;
@@ -97,14 +93,11 @@ governing permissions and limitations under the License.
   vertical-align: top;
 }
 
-.row td:first-child {
-  padding-left: 0;
-}
-
 .cellModule {
   width: 38%;
   min-width: 0;
   max-width: 420px;
+  padding-left: 12px;
 }
 
 .moduleTitle {

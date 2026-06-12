@@ -29,6 +29,7 @@ governing permissions and limitations under the License.
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
+  margin-right: 20px;
 }
 .mobileExternalLearning {
   padding: 8px 0 4px;

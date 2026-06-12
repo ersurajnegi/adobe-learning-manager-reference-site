@@ -1408,6 +1408,7 @@
   "text.externallearning.file.uploadFailed": "File upload failed. Please try again.",
   "text.externallearning.file.uploading": "Uploading file...",
   "text.externallearning.file.onlyOneAllowed": "Only one attachment is supported.",
+  "text.externallearning.replaceFiles": "Replace files",
   "text.externallearning.score.exceeded": "Score achieved cannot exceed the maximum score.",
   "alm.text.submitExternalLearning": "Submit external learning",
   "alm.text.submitExternalLearning.message": "Once submitted, this will be reviewed by your manager. You can edit the details until it is reviewed. It will be added to your external learning list upon approval.",

@@ -477,7 +477,7 @@ const PrimeCatalogContainer = (props: any) => {
     isMyLearning && canShowExternalLearning(account)
       ? defaultMyLearningDescription
       : defaultCatalogDescription;
-  const description = isQueryPresent ? null : (props.description ?? defaultDescription);
+  const description = isQueryPresent ? null : props.description ?? defaultDescription;
   const searchDescription = isQueryPresent ? renderSearchResultsDescription() : null;
   const headerCssForSearch = isQueryPresent ? styles.searchHeader : '';
 

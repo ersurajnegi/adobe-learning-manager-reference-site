@@ -189,6 +189,7 @@ function buildChannelViewModel(jsonApiResponse: any): ChannelsApiResponse {
 
     const paletteIndex = computePaletteIndex(chId);
     const palette = EVC_PALETTES[paletteIndex];
+    const adminColor = attrs.color && attrs.color.trim() ? attrs.color.trim() : null;
 
     channels.push({
       id: chId,
@@ -200,13 +201,29 @@ function buildChannelViewModel(jsonApiResponse: any): ChannelsApiResponse {
       state: attrs.state || '',
       recordingCount: attrs.recordingCount || 0,
       paletteIndex,
-      colorBase: `var(--evc-palette-${paletteIndex})`,
+      colorBase: adminColor || `var(--evc-palette-${paletteIndex})`,
       newCount: attrs.newCount || 0,
       deletedCount: attrs.deletedCount || 0,
       recordings: recordingsByChannelId[chId] || [],
       newRecordings: newRecordingsByChannelId[chId] || [],
       deletedRecordings: deletedRecordingsByChannelId[chId] || [],
     });
+  }
+
+  // Backfill recording tile colors from the channel's admin-set color.
+  // Recordings are built before channels, so titleBg/color are palette vars at
+  // that point. Override them here when the channel has an explicit hex color.
+  for (const channel of channels) {
+    const hexColor = channel.colorBase.startsWith('#') ? channel.colorBase : null;
+    if (!hexColor) continue;
+    for (const rec of [
+      ...channel.recordings,
+      ...channel.newRecordings,
+      ...channel.deletedRecordings,
+    ]) {
+      rec.titleBg = hexColor;
+      rec.color = hexColor;
+    }
   }
 
   return { channels };

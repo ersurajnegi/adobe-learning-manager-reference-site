@@ -44,6 +44,10 @@ export const PREVIEW = 'PREVIEW';
 export const ENROLL = 'ENROLL';
 export const ADD_TO_CART = 'ADD_TO_CART';
 export const LEARNING_PROGRAM = 'learningProgram';
+export const PERSONALIZED_PATH = 'personalizedPath';
+export const PERSONALIZED_PATH_INCLUDE =
+  'enrollment,subLOs,subLOs.enrollment.loResourceGrades,subLOs.instances.loResources.resources';
+export const EXTERNAL_LEARNING_OBJECT = 'externalLearningObject';
 export const LEARNING_PROGRAMS = 'learningPrograms';
 export const TRAINING_ID_STR = 'trainingId';
 export const TRAINING_INSTANCE_ID_STR = 'trainingInstanceId';
@@ -204,6 +208,7 @@ export const LO_OVERVIEW_PAGE_LINKS = [
   `${PRIME_LINK}:coursePageLink`,
   `${PRIME_LINK}:certPageLink`,
   `${PRIME_LINK}:lpPageLink`,
+  `${PRIME_LINK}:personalizedPathPageLink`,
 ];
 export const LO_PREVIEW_PAGE_LINKS = [
   `${PRIME_LINK}:courseInstancePreviewPageLink`,
@@ -459,6 +464,7 @@ export const BADGE_DOWNLOAD_PDF_ENDPOINT =
 export const BADGE_DOWNLOAD_IMG_ENDPOINT =
   '/downloadapi/bl/v1/account/{accountId}/user/{userId}/downloadbadges';
 export const CATALOG_PAGE_PATH = '/catalog';
+export const CHANNELS_PAGE_ROUTE = '/channels';
 export const MENU_INSIDE_HEADER = 'insideHeader';
 export const MENU_BELOW_HEADER = 'belowHeader';
 export const PAGE = 'page';
@@ -485,4 +491,22 @@ export const COURSE_OVERVIEW_TAB_KEYS = {
 export const MODULE_SCORING_TYPES = {
   HIGHEST: 'HIGHEST',
   LATEST: 'LATEST',
+} as const;
+// ── EVC Channels ──────────────────────────────────────────────────────────────
+
+/** Tab identifiers for the Channels view. */
+export const CHANNEL_TAB = {
+  ALL: 'all',
+  SUBSCRIBED: 'subscribed',
+  NEW: 'new',
+  LIKED: 'liked',
+} as const;
+
+export type ChannelTab = (typeof CHANNEL_TAB)[keyof typeof CHANNEL_TAB];
+
+/** Activity types returned by the /primeapi/v2/channels JSON:API feed. */
+export const EVC_ACTIVITY_TYPE = {
+  RECENTLY_ADDED: 'RECENTLY_ADDED',
+  DELETED: 'DELETED',
+  NEW: 'NEW',
 } as const;

@@ -66,6 +66,20 @@ describe('jsonAPIAdapter', () => {
       expect(Array.isArray(result.learningObjectList)).toBe(true);
       expect(result.learningObjectList).toHaveLength(2);
     });
+
+    it('should not throw when searchResult response is missing the included array', () => {
+      // Missing `included`: must not crash; parses to no items but keeps links.next.
+      const response = {
+        data: [{ type: 'searchResult', id: 'lo:1', attributes: { modelType: 'learningObject' } }],
+        links: { next: 'https://test.adobe.com/next-page' },
+      };
+      let result: any;
+      expect(() => {
+        result = JsonApiParse(response);
+      }).not.toThrow();
+      expect(result.learningObjectList || []).toEqual([]);
+      expect(result.links?.next).toBe('https://test.adobe.com/next-page');
+    });
   });
 
   describe('ObjectWrapper', () => {

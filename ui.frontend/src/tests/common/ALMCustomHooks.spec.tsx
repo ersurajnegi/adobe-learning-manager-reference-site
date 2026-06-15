@@ -253,6 +253,30 @@ describe('ALMCustomHooks', () => {
     });
   });
 
+  describe('enrollToPersonalizedPath', () => {
+    it('should call POST /personalizedPaths/{id}/enrollment', async () => {
+      const pathId = 'path123';
+
+      await ALMCustomHooksInstance.enrollToPersonalizedPath(pathId);
+
+      expect(mockRestAdapterPost).toHaveBeenCalledWith({
+        url: `${PRIME_API_URL}personalizedPaths/${pathId}/enrollment`,
+        method: 'POST',
+      });
+    });
+
+    it('should parse and return the response', async () => {
+      const pathId = 'path123';
+      const raw = { data: { id: 'enrollment1', type: 'learningObjectEnrollment' } };
+      mockRestAdapterPost.mockResolvedValueOnce(raw);
+
+      const result = await ALMCustomHooksInstance.enrollToPersonalizedPath(pathId);
+
+      expect(mockJsonApiParse).toHaveBeenCalledWith(raw);
+      expect(result).toBeDefined();
+    });
+  });
+
   describe('loadMore', () => {
     it('loadMore_fetchesUrl_returnsParseResult', async () => {
       const mockData = { learningObjectList: [{ id: 'course:1' }] };

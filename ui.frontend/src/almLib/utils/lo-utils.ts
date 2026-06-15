@@ -41,6 +41,7 @@ import {
   LO_TYPES,
   OTHER,
   PENDING_APPROVAL,
+  PERSONALIZED_PATH,
   PLAYER_CLOSE,
   REJECTED,
   SNIPPET_TYPES,
@@ -803,6 +804,8 @@ export const getTrainingTypeLabel = (loType: string | undefined): string => {
       return GetTranslation('alm.training.course', true);
     case LEARNING_PROGRAM:
       return GetTranslation('alm.training.learningProgram', true);
+    case PERSONALIZED_PATH:
+      return GetTranslation('alm.training.personalizedPath', true);
     case CERTIFICATION:
       return GetTranslation('alm.training.certification', true);
     default:

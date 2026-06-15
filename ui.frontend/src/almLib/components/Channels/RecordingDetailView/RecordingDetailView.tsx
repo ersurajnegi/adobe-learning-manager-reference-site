@@ -121,8 +121,9 @@ const RecordingDetailView = ({
           <Item key="current">{channel.name}</Item>
         </Breadcrumbs>
 
-        {/* Hero banner */}
-        <div className={`${styles.hero} ${styles[`evcPalette${channel.paletteIndex}`] || ''}`}>
+        {/* Hero banner — background is the channel's admin color (colorBase),
+            matching the strip/grid cards, instead of the --evc-palette class. */}
+        <div className={styles.hero} style={{ backgroundColor: channel.colorBase }}>
           {!thumbError && (
             <img
               className={styles.heroBg}
@@ -255,10 +256,7 @@ const RecordingDetailView = ({
                   }}
                   isDisabled={isPosting}
                 />
-                <ActionButton
-                  onPress={submitComment}
-                  isDisabled={isPosting || !commentText.trim()}
-                >
+                <ActionButton onPress={submitComment} isDisabled={isPosting || !commentText.trim()}>
                   <Send />
                   <Text>{GetTranslation('evc.learner.btn.post')}</Text>
                 </ActionButton>

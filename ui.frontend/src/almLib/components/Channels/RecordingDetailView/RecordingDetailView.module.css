@@ -13,7 +13,6 @@ governing permissions and limitations under the License.
   display: flex;
   flex-direction: column;
   min-height: 100%;
-  --evc-hero-color: var(--prime-color-body);
   /* Image scrims / hero text shadows — derived from base black/white tokens */
   --evc-overlay-black-85: color-mix(in srgb, var(--prime-color-black) 85%, transparent);
   --evc-overlay-black-72: color-mix(in srgb, var(--prime-color-black) 72%, transparent);
@@ -32,32 +31,9 @@ governing permissions and limitations under the License.
   width: 100%;
   min-height: 190px;
   overflow: hidden;
-  background: var(--evc-hero-color, var(--prime-color-body));
-}
-
-.evcPalette0 {
-  --evc-hero-color: var(--evc-palette-0);
-}
-.evcPalette1 {
-  --evc-hero-color: var(--evc-palette-1);
-}
-.evcPalette2 {
-  --evc-hero-color: var(--evc-palette-2);
-}
-.evcPalette3 {
-  --evc-hero-color: var(--evc-palette-3);
-}
-.evcPalette4 {
-  --evc-hero-color: var(--evc-palette-4);
-}
-.evcPalette5 {
-  --evc-hero-color: var(--evc-palette-5);
-}
-.evcPalette6 {
-  --evc-hero-color: var(--evc-palette-6);
-}
-.evcPalette7 {
-  --evc-hero-color: var(--evc-palette-7);
+  /* Base color is set inline from the channel's admin color (EVCChannel.colorBase)
+     in RecordingDetailView; this fallback only shows if that is somehow unset. */
+  background: var(--prime-color-body);
 }
 
 .heroBg {

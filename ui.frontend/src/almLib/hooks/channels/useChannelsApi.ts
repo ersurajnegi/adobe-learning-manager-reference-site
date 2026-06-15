@@ -210,9 +210,11 @@ function buildChannelViewModel(jsonApiResponse: any): ChannelsApiResponse {
     });
   }
 
-  // Backfill recording tile colors from the channel's admin-set color.
-  // Recordings are built before channels, so titleBg/color are palette vars at
-  // that point. Override them here when the channel has an explicit hex color.
+  // Backfill recording tile colors AND the thumbnail pattern from the channel's
+  // admin-set color. Recordings are built before channels, so titleBg/color/
+  // thumbUrl are palette-derived at that point. Override them here when the
+  // channel has an explicit hex color so every view (strip, grid, detail hero)
+  // renders the admin color instead of the --evc-palette fallback.
   for (const channel of channels) {
     const hexColor = channel.colorBase.startsWith('#') ? channel.colorBase : null;
     if (!hexColor) continue;
@@ -223,6 +225,7 @@ function buildChannelViewModel(jsonApiResponse: any): ChannelsApiResponse {
     ]) {
       rec.titleBg = hexColor;
       rec.color = hexColor;
+      rec.thumbUrl = computeThumbSvg(hexColor, patternIndexForId(rec.id));
     }
   }
 

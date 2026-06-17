@@ -120,14 +120,31 @@ describe('PrimeTrainingGradebookSummary', () => {
       );
     });
 
-    it('rounds the passing score before injecting it into the minimum aggregate sentence', () => {
+    it('formats the passing score to two decimal places instead of rounding (CPRIME-116823)', () => {
       const { container } = renderSummary('IN_PROGRESS', {
         passingCriteriaText: 'Complete all',
         gradebookPassingScore: 74.9,
       });
       const section = container.querySelector('[role="status"]');
-      expect(section?.textContent).toContain('[score:75]');
+      expect(section?.textContent).toContain('[score:74.9]');
+      expect(section?.textContent).not.toContain('[score:75]');
     });
+
+    it.each([
+      [70, '[score:70]'],
+      [70.125, '[score:70.13]'],
+      [70.1, '[score:70.1]'],
+    ])(
+      'formats gradebookPassingScore %s as %s in the minimum aggregate sentence',
+      (gradebookPassingScore, expectedFragment) => {
+        const { container } = renderSummary('IN_PROGRESS', {
+          passingCriteriaText: 'Complete all',
+          gradebookPassingScore,
+        });
+        const section = container.querySelector('[role="status"]');
+        expect(section?.textContent).toContain(expectedFragment);
+      }
+    );
 
     it.each([null, undefined])(
       'does not append the minimum aggregate sentence when gradebookPassingScore is %s',

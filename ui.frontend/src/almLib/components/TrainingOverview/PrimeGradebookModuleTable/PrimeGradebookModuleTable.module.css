@@ -67,12 +67,16 @@ governing permissions and limitations under the License.
   min-width: 152px;
   padding-right: 16px !important;
   border-top-right-radius: 10px;
+  text-align: left;
+  overflow: visible;
+  vertical-align: middle;
 }
 
 .contributionHeader {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  max-width: 100%;
 }
 
 .row {
@@ -261,16 +265,21 @@ governing permissions and limitations under the License.
 }
 
 .contributionTooltipTrigger {
-  min-width: 0;
-  min-height: 0;
+  flex-shrink: 0;
+  padding: 0;
+  line-height: 0;
 }
 
 .contributionTooltipTrigger button {
   height: auto;
+  min-height: unset;
+  padding: 0;
+  overflow: visible;
 }
 
 .contributionTooltipTrigger svg {
   width: 16px;
   height: 16px;
+  display: block;
   color: var(--prime-color-neutral-1);
 }

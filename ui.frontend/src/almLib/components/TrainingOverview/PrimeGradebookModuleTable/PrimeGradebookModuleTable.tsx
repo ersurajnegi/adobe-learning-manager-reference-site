@@ -59,10 +59,7 @@ const PrimeGradebookModuleTable: React.FC<PrimeGradebookModuleTableProps> = ({
             <th scope="col" className={`${styles.thNumeric} ${styles.cellScore}`}>
               {GetTranslation('alm.overview.gradebook.column.score', true)}
             </th>
-            <th
-              scope="col"
-              className={`${styles.thNumeric} ${styles.cellContribution} ${styles.thContribution}`}
-            >
+            <th scope="col" className={`${styles.cellContribution} ${styles.thContribution}`}>
               <span className={styles.contributionHeader}>
                 {GetTranslation('alm.overview.gradebook.column.contribution', true)}
                 <span

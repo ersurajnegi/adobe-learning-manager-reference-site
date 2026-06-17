@@ -54,7 +54,7 @@ const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
   const loResourceGrade = getGradeFormLoResource(loResource.id, enrollment?.loResourceGrades);
 
   const weightApplicable = isGradebookWeightApplicable(loResource);
-  const numericWeight = weightApplicable ? getModuleGradebookWeight(loResource) : null;
+  const numericWeight = getModuleGradebookWeight(loResource);
   const weightLabel = !weightApplicable
     ? null
     : numericWeight !== null && numericWeight > 0
@@ -102,7 +102,7 @@ const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
       : null;
 
   const contribution =
-    weightApplicable && numericWeight !== null && numericWeight > 0 && scorePercent !== null
+    numericWeight !== null && numericWeight > 0 && scorePercent !== null
       ? getWeightedContributionPercent(numericWeight, scorePercent)
       : null;
   const contributionLabel =

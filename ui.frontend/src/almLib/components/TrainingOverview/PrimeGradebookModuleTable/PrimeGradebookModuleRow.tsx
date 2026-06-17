@@ -57,7 +57,7 @@ const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
     numericWeight !== null && numericWeight > 0
       ? GetTranslationsReplaced(
           'alm.overview.weightage.percentValue',
-          { percent: Number.isInteger(numericWeight) ? numericWeight : parseFloat(numericWeight.toFixed(1)) },
+          { percent: numericWeight },
           true
         )
       : GetTranslation('alm.overview.weightage.none', true);
@@ -80,7 +80,7 @@ const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
     scorePercent !== null
       ? GetTranslationsReplaced(
           'alm.overview.gradebook.scorePercentLine',
-          { percent: Number.isInteger(scorePercent) ? scorePercent : parseFloat(scorePercent.toFixed(1)) },
+          { percent: scorePercent },
           true
         )
       : null;

@@ -169,7 +169,7 @@
 }
 
 .scoreInput {
-  width: 93px;
+  max-width: 100px;
 }
 
 .scoreText {
@@ -178,11 +178,15 @@
 }
 
 .durationValueInput {
-  width: 90px;
+  max-width: 100px;
 }
 
 .durationPicker {
-  width: 150px;
+  max-width: 160px;
+}
+
+.customFieldDropdown {
+  max-width: 260px;
 }
 
 .fileUploadZone {

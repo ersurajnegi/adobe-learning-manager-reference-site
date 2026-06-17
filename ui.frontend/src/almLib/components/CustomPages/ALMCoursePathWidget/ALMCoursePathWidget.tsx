@@ -41,6 +41,9 @@ import { GetTranslation } from '../../../utils/translationService';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
 import ALMNoAccessContainer from '../ALMNoAccessContainer/ALMNoAccessContainer';
 import ALMWidgetInspectMode from '../ALMWidgetInspectMode/ALMWidgetInspectMode';
+import { getALMObject } from '../../../utils/global';
+import { WidgetType } from '../../../utils/widgets/common';
+import { BOOKMARK_ICON } from '../../../utils/inline_svg';
 import { ALMWidgetLoader } from '../ALMWidgetLoader';
 import { isPrimeLearningObject } from '../../../utils/widgets/utils';
 
@@ -205,6 +208,28 @@ const ALMCoursePathWidget: React.FC<{
     updateItemsPerPage({ itemsPerPage: categoryWidgetWidth ? noCardsWithGap + cardWithoutGap : 0 });
   }, [categoryWidgetWidth]);
 
+  const renderBookmarksEmptyState = () => (
+    <div className={styles.bookmarksEmptyState}>
+      <div className={styles.bookmarksEmptyStateContent}>
+        <div className={styles.bookmarksEmptyStateIconWrapper}>
+          {BOOKMARK_ICON()}
+        </div>
+        <span className={styles.bookmarksEmptyStateTitle}>
+          {GetTranslation('alm.widget.bookmarks.empty.title')}
+        </span>
+        <span className={styles.bookmarksEmptyStateDescription}>
+          {GetTranslation('alm.widget.bookmarks.empty.description')}
+        </span>
+        <button
+          className={styles.bookmarksEmptyStateCatalogLink}
+          onClick={() => getALMObject().navigateToCatalogPage()}
+        >
+          {GetTranslation('alm.widget.bookmarks.empty.browseCatalog')} &rsaquo;
+        </button>
+      </div>
+    </div>
+  );
+
   const renderContent = () => {
     if (hasWidgetItems) {
       return rowTemplate(items);
@@ -215,6 +240,9 @@ const ALMCoursePathWidget: React.FC<{
           <ALMWidgetLoader />
         </div>
       );
+    }
+    if (widget.widgetRef === WidgetType.BOOKMARKS) {
+      return renderBookmarksEmptyState();
     }
     return <ALMNoAccessContainer />;
   };

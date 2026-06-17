@@ -76,3 +76,70 @@ governing permissions and limitations under the License.
   height: 220px;
   width: 100%;
 }
+
+.bookmarksEmptyState {
+  height: 220px;
+  width: 100%;
+  border-radius: 10px;
+  border: 1px dashed var(--spectrum-gray-400);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bookmarksEmptyStateContent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  padding: 16px;
+}
+
+.bookmarksEmptyStateIconWrapper {
+  width: 49px;
+  height: 48px;
+  border-radius: 30px;
+  border: 3px solid var(--spectrum-gray-400);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+
+.bookmarksEmptyStateIconWrapper svg {
+  width: 22px;
+  height: 31px;
+}
+
+.bookmarksEmptyStateIconWrapper svg path {
+  stroke: var(--spectrum-gray-400);
+  stroke-width: 2;
+}
+
+.bookmarksEmptyStateTitle {
+  font-size: var(--prime-font-size-16);
+  font-weight: var(--prime-font-weight-700);
+  color: #565656;
+}
+
+.bookmarksEmptyStateDescription {
+  font-size: var(--prime-font-size-14);
+  font-weight: var(--prime-font-weight-400);
+  color: #565656;
+}
+
+.bookmarksEmptyStateCatalogLink {
+  font-size: var(--prime-font-size-14);
+  font-weight: var(--prime-font-weight-400);
+  color: var(--prime-color-link);
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+  text-decoration: none;
+}
+
+.bookmarksEmptyStateCatalogLink:hover {
+  text-decoration: underline;
+}

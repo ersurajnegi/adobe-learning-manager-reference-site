@@ -371,6 +371,14 @@ export function GetMyLearningPageLink() {
   return addToPrimeLinksMap(MY_LEARNING_PAGE_LINK);
 }
 
+const SAVED_BY_ME_PAGE_LINK = {
+  refLink_lxpv: 'primelink:savedByMePageLink',
+  desktopLink_lxpv: LEARNER_PREFIX + '#/savedByMe',
+};
+export function GetSavedByMePageLink() {
+  return addToPrimeLinksMap(SAVED_BY_ME_PAGE_LINK);
+}
+
 const BADGES_PAGE_LINK = {
   refLink_lxpv: 'primelink:badgesPageLink',
   desktopLink_lxpv: LEARNER_PREFIX + '#/badges',

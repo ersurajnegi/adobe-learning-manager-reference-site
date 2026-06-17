@@ -120,7 +120,7 @@ describe('PrimeTrainingGradebookSummary', () => {
       );
     });
 
-    it('formats the passing score to two decimal places instead of rounding (CPRIME-116823)', () => {
+    it('formats the passing score to two decimal places instead of rounding', () => {
       const { container } = renderSummary('IN_PROGRESS', {
         passingCriteriaText: 'Complete all',
         gradebookPassingScore: 74.9,

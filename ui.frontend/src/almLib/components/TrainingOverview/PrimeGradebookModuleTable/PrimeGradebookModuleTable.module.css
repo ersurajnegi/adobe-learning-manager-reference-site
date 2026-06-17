@@ -59,11 +59,6 @@ governing permissions and limitations under the License.
   text-align: left;
 }
 
-.thScore {
-  text-align: left;
-  padding: 12px 16px 12px 0;
-}
-
 .thContribution {
   width: 124px;
   padding-right: 12px;
@@ -93,12 +88,8 @@ governing permissions and limitations under the License.
 }
 
 .row td {
-  padding: 16px 16px 16px 0;
+  padding: 16px;
   vertical-align: top;
-}
-
-.row td:first-child {
-  padding-left: 0;
 }
 
 .cellModule {

@@ -352,7 +352,7 @@ describe('PrimeGradebookModuleTable', () => {
       [11.5, 'alm.overview.weightage.percentValue[percent:11.5]'],
       [88.5, 'alm.overview.weightage.percentValue[percent:88.5]'],
     ])(
-      'formats weight %s to two decimal places instead of rounding (CPRIME-116823)',
+      'formats weight %s to two decimal places instead of rounding',
       (weight, expected) => {
         mockGetModuleGradebookWeight.mockReturnValue(weight);
         const { container } = renderWithSpectrum(
@@ -383,17 +383,119 @@ describe('PrimeGradebookModuleTable', () => {
     });
 
     it.each(['Pre Work', 'Test Out'])(
-      'hides weightage for %s modules (CPRIME-116757)',
+      'hides weightage for %s modules',
       loResourceType => {
-        mockGetModuleGradebookWeight.mockReturnValue(40);
+        mockGetModuleGradebookWeight.mockImplementation((resource: PrimeLearningObjectResource) =>
+          jest
+            .requireActual<typeof import('@utils/gradebookUtils')>('@utils/gradebookUtils')
+            .getModuleGradebookWeight(resource)
+        );
         const { container } = renderWithSpectrum(
           <PrimeGradebookModuleTable
             {...defaultProps}
-            loResources={[makeResource('r1', { loResourceType })]}
+            loResources={[
+              makeResource('r1', {
+                loResourceType,
+                weight: 40,
+                resourceType: 'Elearning',
+                resources: [{
+                  contentType: 'SCORM2004',
+                  id: '',
+                  _transient: undefined,
+                  authorDesiredDuration: 0,
+                  captionSourceUrl: '',
+                  completionDeadline: '',
+                  contentStructureInfoUrl: '',
+                  contentZipSize: 0,
+                  contentZipUrl: '',
+                  dateCreated: '',
+                  dateStart: '',
+                  desiredDuration: 0,
+                  downloadUrl: '',
+                  extraData: '',
+                  hasQuiz: false,
+                  hasToc: false,
+                  instructorNames: [],
+                  internalResourceId: '',
+                  isExternalUrl: false,
+                  isDefault: false,
+                  locale: '',
+                  location: '',
+                  name: '',
+                  onlyQuiz: false,
+                  reportingInfo: '',
+                  reportingType: '',
+                  seatLimit: 0,
+                  type: '',
+                  room: undefined,
+                  roomLocation: ''
+                }],
+              }),
+            ]}
           />
         );
         expect(container.querySelector('[data-automationid="gradebook-weight-r1"]')).toBeNull();
         expect(container.textContent).not.toContain('alm.overview.weightage.none');
+      }
+    );
+
+    it.each(['Pre Work', 'Test Out'])(
+      'shows contribution dash for %s modules via getModuleGradebookWeight',
+      loResourceType => {
+        mockGetModuleGradebookWeight.mockImplementation((resource: PrimeLearningObjectResource) =>
+          jest
+            .requireActual<typeof import('@utils/gradebookUtils')>('@utils/gradebookUtils')
+            .getModuleGradebookWeight(resource)
+        );
+        mockGetModuleScorePercent.mockReturnValue(80);
+        mockGetWeightedContributionPercent.mockReturnValue(32);
+        const { container } = renderWithSpectrum(
+          <PrimeGradebookModuleTable
+            {...defaultProps}
+            loResources={[
+              makeResource('r1', {
+                loResourceType,
+                weight: 40,
+                resourceType: 'Elearning',
+                resources: [{
+                  contentType: 'SCORM2004',
+                  id: '',
+                  _transient: undefined,
+                  authorDesiredDuration: 0,
+                  captionSourceUrl: '',
+                  completionDeadline: '',
+                  contentStructureInfoUrl: '',
+                  contentZipSize: 0,
+                  contentZipUrl: '',
+                  dateCreated: '',
+                  dateStart: '',
+                  desiredDuration: 0,
+                  downloadUrl: '',
+                  extraData: '',
+                  hasQuiz: false,
+                  hasToc: false,
+                  instructorNames: [],
+                  internalResourceId: '',
+                  isExternalUrl: false,
+                  isDefault: false,
+                  locale: '',
+                  location: '',
+                  name: '',
+                  onlyQuiz: false,
+                  reportingInfo: '',
+                  reportingType: '',
+                  seatLimit: 0,
+                  type: '',
+                  room: undefined,
+                  roomLocation: ''
+                }],
+              }),
+            ]}
+          />
+        );
+        const contrib = container.querySelector('[data-automationid="gradebook-contribution-r1"]');
+        expect(contrib?.textContent).toBe('alm.overview.gradebook.scoreDash');
+        expect(mockGetWeightedContributionPercent).not.toHaveBeenCalled();
       }
     );
   });

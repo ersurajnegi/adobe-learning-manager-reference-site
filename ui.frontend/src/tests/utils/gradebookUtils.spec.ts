@@ -552,7 +552,7 @@ describe('gradebookUtils', () => {
     });
 
     it.each(['Pre Work', 'Test Out'])(
-      'returns null for prework and testout modules regardless of weight (CPRIME-116757)',
+      'returns null for prework and testout modules regardless of weight',
       loResourceType => {
         expect(
           getModuleGradebookWeight({
@@ -569,7 +569,7 @@ describe('gradebookUtils', () => {
 
   describe('isGradebookWeightApplicable', () => {
     it.each(['Pre Work', 'Test Out'])(
-      'returns false for %s modules (CPRIME-116757)',
+      'returns false for %s modules',
       loResourceType => {
         expect(
           isGradebookWeightApplicable({ loResourceType } as PrimeLearningObjectResource)

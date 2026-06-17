@@ -1530,7 +1530,7 @@ describe('PrimeModuleItem', () => {
     });
 
     it.each(['Pre Work', 'Test Out'])(
-      'does not render the weightage badge for %s modules (CPRIME-116757)',
+      'does not render the weightage badge for %s modules',
       loResourceType => {
         renderWithIntl(
           <PrimeModuleItem

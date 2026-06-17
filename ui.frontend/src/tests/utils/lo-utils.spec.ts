@@ -788,6 +788,16 @@ describe('utils/lo-utils.ts', () => {
     it('should return empty for undefined', () => {
       expect(getTrainingTypeLabel(undefined)).toBe('');
     });
+
+    it('should return translation result for personalizedPath', () => {
+      expect(getTrainingTypeLabel('personalizedPath')).toBe('alm.training.personalizedPath');
+    });
+
+    it('should return empty string for personalizedPath when translation returns falsy', () => {
+      const { GetTranslation } = require('@almLib/utils/translationService');
+      (GetTranslation as jest.Mock).mockReturnValueOnce('');
+      expect(getTrainingTypeLabel('personalizedPath')).toBe('');
+    });
   });
 
   describe('isTrainingCompleted', () => {

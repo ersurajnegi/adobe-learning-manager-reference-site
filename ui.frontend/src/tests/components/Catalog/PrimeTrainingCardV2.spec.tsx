@@ -42,6 +42,7 @@ jest.mock('../../../almLib/utils/global', () => ({
 jest.mock('../../../almLib/utils/lo-utils', () => ({
   getTrainingLink: jest.fn(() => '#'),
   fetchJobAidResource: jest.fn(),
+  getTrainingTypeLabel: jest.fn(() => 'Course'),
 }));
 
 jest.mock('../../../almLib/utils/catalog', () => ({
@@ -295,6 +296,50 @@ describe('PrimeTrainingCardV2', () => {
       wrap(<PrimeTrainingCardV2 {...defaultProps} account={accountWith({ showDescriptionInfo: false })} />);
       expect(document.querySelector('[data-automationid="Test Course-description"]')).toBeNull();
     });
+
+    it('should show "View" button text for non-AI Coach jobAid', () => {
+      const jobAidTraining = {
+        ...mockTraining,
+        loType: 'jobAid',
+      };
+
+      mockUseTrainingCard.mockReturnValue({
+        format: 'jobAid',
+        type: 'jobAid',
+        skillNames: '',
+        name: 'Test Course',
+        description: 'Test Description',
+        cardBgStyle: {},
+        enrollment: null,
+        overview: 'Overview',
+      });
+
+      wrap(<PrimeTrainingCardV2 {...defaultProps} training={jobAidTraining} />);
+
+      expect(screen.getByRole('button', { name: 'alm.jobAid.view.button' })).toBeInTheDocument();
+    });
+
+    it('should show "Start" button text for AI Coach (roleplay/virtual coach) jobAid', () => {
+      const jobAidTraining = {
+        ...mockTraining,
+        loType: 'jobAid',
+      };
+
+      mockUseTrainingCard.mockReturnValue({
+        format: 'Ai Coach',
+        type: 'jobAid',
+        skillNames: '',
+        name: 'Test Course',
+        description: 'Test Description',
+        cardBgStyle: {},
+        enrollment: null,
+        overview: 'Overview',
+      });
+
+      wrap(<PrimeTrainingCardV2 {...defaultProps} training={jobAidTraining} />);
+
+      expect(screen.getByRole('button', { name: 'text.start' })).toBeInTheDocument();
+    });
   });
 
   describe('format label', () => {
@@ -487,10 +532,10 @@ describe('PrimeTrainingCardV2', () => {
   });
 
   describe('action button', () => {
-    it('shows locard.start text when unenrolled and canStart is true', () => {
+    it('shows text.start text when unenrolled and canStart is true', () => {
       wrap(<PrimeTrainingCardV2 {...defaultProps} showActionButton={true} />);
       const actionBtn = document.querySelector('[data-automationid="Test Course-view"]');
-      expect(actionBtn?.textContent).toBe('locard.start');
+      expect(actionBtn?.textContent).toBe('text.start');
     });
 
     it('no action button rendered when showActionButton is false', () => {

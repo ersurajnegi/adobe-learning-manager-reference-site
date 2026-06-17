@@ -493,6 +493,7 @@ describe('PrimeModuleItem', () => {
         trainingInstanceId: 'instance-1',
         isMultienrolled: false,
         isResetRequired: false,
+        isAutoPlay: false,
       });
     });
 
@@ -534,6 +535,7 @@ describe('PrimeModuleItem', () => {
         instanceId: 'instance-1',
         isMultienrolled: false,
         isAutoPlay: false,
+        skipPlayerLaunch: false,
       });
     });
 
@@ -1176,6 +1178,7 @@ describe('PrimeModuleItem', () => {
         instanceId: 'instance-1',
         isMultienrolled: false,
         isAutoPlay: true,
+        skipPlayerLaunch: false,
       });
     });
 
@@ -1201,6 +1204,7 @@ describe('PrimeModuleItem', () => {
         trainingInstanceId: 'instance-1',
         isMultienrolled: false,
         isResetRequired: false,
+        isAutoPlay: true,
       });
       expect(overview.notifyParentToCleanModuleParams).toHaveBeenCalled();
     });
@@ -1322,6 +1326,7 @@ describe('PrimeModuleItem', () => {
         instanceId: 'instance-1',
         isMultienrolled: false,
         isAutoPlay: true,
+        skipPlayerLaunch: false,
       });
     });
 
@@ -1345,6 +1350,7 @@ describe('PrimeModuleItem', () => {
         instanceId: 'instance-1',
         isMultienrolled: false,
         isAutoPlay: true,
+        skipPlayerLaunch: false,
       });
     });
 

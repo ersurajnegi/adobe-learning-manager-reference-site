@@ -9,7 +9,14 @@ import {
   TextField,
 } from '@adobe/react-spectrum';
 import { Button as AriaButton, DropZone, FileTrigger } from 'react-aria-components';
-import { FILE_UPLOAD_ICON } from '../../utils/inline_svg';
+import {
+  FILE_UPLOAD_ICON,
+  FILE_UPLOAD_LOADING_ICON,
+  FILE_UPLOADED_IMAGE_ICON,
+  FILE_UPLOADED_PDF_ICON,
+  FILE_UPLOADED_DOC_ICON,
+  FILE_UPLOAD_GENERIC_FILE_TYPE_ICON,
+} from '../../utils/inline_svg';
 import { GetTranslation } from '../../utils/translationService';
 import {
   ExternalLearningField,
@@ -22,6 +29,23 @@ import {
   safeGetFileName,
 } from './externalLearningConstants';
 import styles from './PrimeExternalLearningAddForm.module.css';
+
+const getUploadedFileIcon = (fileName: string) => {
+  const ext = fileName.split('.').pop()?.toLowerCase();
+  switch (ext) {
+    case 'pdf':
+      return FILE_UPLOADED_PDF_ICON();
+    case 'doc':
+    case 'docx':
+      return FILE_UPLOADED_DOC_ICON();
+    case 'jpg':
+    case 'jpeg':
+    case 'png':
+      return FILE_UPLOADED_IMAGE_ICON();
+    default:
+      return FILE_UPLOAD_GENERIC_FILE_TYPE_ICON();
+  }
+};
 
 const getLabel = (label: string | Record<string, string>): string => {
   if (typeof label === 'string') return GetTranslation(label);
@@ -219,6 +243,11 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
     }
 
     if (field.id === 'attachments' && field.type === 'FILE_UPLOAD') {
+      const uploadedFileName =
+        fileNames[field.id]?.[0] ||
+        (!isUploading && submissionUrl ? safeGetFileName(submissionUrl) : '');
+      const isUploaded = !isUploading && !!uploadedFileName;
+
       return (
         <div key={field.id} className={styles.fieldContainer}>
           <span className={labelClass}>{label}</span>
@@ -232,45 +261,57 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
               await handleFiles(field.id, files);
             }}
           >
-            {FILE_UPLOAD_ICON()}
-            <p className={styles.fileUploadText}>
-              {GetTranslation('text.externallearning.dragDropFile')}
+            {isUploading ? (
+              <>
+                <div className={styles.loadingIconWrapper}>{FILE_UPLOAD_LOADING_ICON()}</div>
+                {fileNames[field.id]?.[0] && (
+                  <p className={styles.fileName}>{fileNames[field.id]?.[0]}</p>
+                )}
+                <AriaButton className={styles.uploadingButton} isDisabled>
+                  {GetTranslation('text.externallearning.file.uploading')}
+                </AriaButton>
+              </>
+            ) : isUploaded ? (
+              <>
+                {getUploadedFileIcon(uploadedFileName)}
+                <p className={styles.fileName}>{uploadedFileName}</p>
+                <FileTrigger
+                  acceptedFileTypes={ACCEPTED_FILE_TYPES}
+                  onSelect={async fileList => {
+                    if (fileList) await handleFiles(field.id, Array.from(fileList));
+                  }}
+                >
+                  <AriaButton className={styles.browseFilesButton}>
+                    {GetTranslation('text.externallearning.replaceFile')}
+                  </AriaButton>
+                </FileTrigger>
+              </>
+            ) : (
+              <>
+                {FILE_UPLOAD_ICON()}
+                <p className={styles.fileUploadText}>
+                  {GetTranslation('text.externallearning.dragDropFile')}
+                </p>
+                <div className={styles.fileUploadTextBlock}>
+                  <p className={styles.fileUploadOrText}>
+                    {GetTranslation('text.externallearning.orSelectFile')}
+                  </p>
+                </div>
+                <FileTrigger
+                  acceptedFileTypes={ACCEPTED_FILE_TYPES}
+                  onSelect={async fileList => {
+                    if (fileList) await handleFiles(field.id, Array.from(fileList));
+                  }}
+                >
+                  <AriaButton className={styles.browseFilesButton}>
+                    {GetTranslation('text.externallearning.browseFiles')}
+                  </AriaButton>
+                </FileTrigger>
+              </>
+            )}
+            <p className={styles.fileUploadFormats}>
+              {GetTranslation('text.externallearning.supportedFormats')}
             </p>
-            <div className={styles.fileUploadTextBlock}>
-              <p className={styles.fileUploadOrText}>
-                {GetTranslation('text.externallearning.orSelectFile')}
-              </p>
-              <p className={styles.fileUploadFormats}>
-                {GetTranslation('text.externallearning.supportedFormats')}
-              </p>
-            </div>
-            <FileTrigger
-              acceptedFileTypes={ACCEPTED_FILE_TYPES}
-              onSelect={async fileList => {
-                if (fileList) await handleFiles(field.id, Array.from(fileList));
-              }}
-            >
-              <AriaButton className={styles.browseFilesButton}>
-                {GetTranslation('text.externallearning.browseFiles')}
-              </AriaButton>
-            </FileTrigger>
-            {isUploading && (
-              <p className={styles.fileUploadingText}>
-                {GetTranslation('text.externallearning.file.uploading')}
-              </p>
-            )}
-            {!isUploading && fileNames[field.id]?.length > 0 && (
-              <ul className={styles.fileList}>
-                {fileNames[field.id].map(name => (
-                  <li key={name} className={styles.fileName}>
-                    {name}
-                  </li>
-                ))}
-              </ul>
-            )}
-            {!isUploading && !fileNames[field.id]?.length && submissionUrl && (
-              <p className={styles.fileName}>{safeGetFileName(submissionUrl)}</p>
-            )}
           </DropZone>
           {(fileErrors[field.id] || fieldErrors[field.id]) && (
             <p className={styles.errorText}>{fileErrors[field.id] || fieldErrors[field.id]}</p>
@@ -348,7 +389,7 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
             selectedKey={formValues[field.id] ?? null}
             onSelectionChange={key => setFieldValue(field.id, key)}
             width="100%"
-            UNSAFE_className={styles.fieldInput}
+            UNSAFE_className={`${styles.fieldInput} ${styles.customFieldDropdown}`}
           >
             {field.options.map(opt => (
               <Item key={opt.option_id}>{getLocalizedRecord(opt.label)}</Item>

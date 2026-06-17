@@ -200,7 +200,7 @@ const PrimeTrainingGradebookSummary: React.FC<PrimeTrainingGradebookSummaryProps
             {gradebookPassingScore !== null && gradebookPassingScore !== undefined
               ? `${GetTranslation('alm.overview.gradebook.passingCriteriaJoiner', true)}${GetTranslationsReplaced(
                   'alm.overview.gradebook.passingCriteriaMinimumAggregateShort',
-                  { score: Math.round(gradebookPassingScore) },
+                  { score: parseFloat(gradebookPassingScore.toFixed(2)) },
                   true
                 )}`
               : ''}

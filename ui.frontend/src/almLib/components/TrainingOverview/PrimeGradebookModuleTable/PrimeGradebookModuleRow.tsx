@@ -57,7 +57,7 @@ const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
     numericWeight !== null && numericWeight > 0
       ? GetTranslationsReplaced(
           'alm.overview.weightage.percentValue',
-          { percent: Math.round(numericWeight) },
+          { percent: parseFloat(numericWeight.toFixed(2)) },
           true
         )
       : GetTranslation('alm.overview.weightage.none', true);

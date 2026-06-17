@@ -389,7 +389,7 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
             selectedKey={formValues[field.id] ?? null}
             onSelectionChange={key => setFieldValue(field.id, key)}
             width="100%"
-            UNSAFE_className={styles.fieldInput}
+            UNSAFE_className={`${styles.fieldInput} ${styles.customFieldDropdown}`}
           >
             {field.options.map(opt => (
               <Item key={opt.option_id}>{getLocalizedRecord(opt.label)}</Item>

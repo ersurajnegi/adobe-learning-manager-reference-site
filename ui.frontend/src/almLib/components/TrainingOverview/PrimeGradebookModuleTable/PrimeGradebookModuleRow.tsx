@@ -24,6 +24,7 @@ import {
   getWeightedContributionPercent,
   getModuleStatusPill,
   getModuleFormatLabel,
+  isGradebookWeightApplicable,
 } from '../../../utils/gradebookUtils';
 import {
   getPreferredLocalizedMetadata,
@@ -52,9 +53,11 @@ const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
 
   const loResourceGrade = getGradeFormLoResource(loResource.id, enrollment?.loResourceGrades);
 
-  const numericWeight = getModuleGradebookWeight(loResource);
-  const weightLabel =
-    numericWeight !== null && numericWeight > 0
+  const weightApplicable = isGradebookWeightApplicable(loResource);
+  const numericWeight = weightApplicable ? getModuleGradebookWeight(loResource) : null;
+  const weightLabel = !weightApplicable
+    ? null
+    : numericWeight !== null && numericWeight > 0
       ? GetTranslationsReplaced(
           'alm.overview.weightage.percentValue',
           { percent: numericWeight },
@@ -99,7 +102,7 @@ const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
       : null;
 
   const contribution =
-    numericWeight !== null && numericWeight > 0 && scorePercent !== null
+    weightApplicable && numericWeight !== null && numericWeight > 0 && scorePercent !== null
       ? getWeightedContributionPercent(numericWeight, scorePercent)
       : null;
   const contributionLabel =
@@ -167,7 +170,9 @@ const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
         </span>
       </td>
       <td className={`${styles.cellWeight} ${styles.cellNumeric}`}>
-        <span data-automationid={`gradebook-weight-${loResource.id}`}>{weightLabel}</span>
+        {weightLabel !== null ? (
+          <span data-automationid={`gradebook-weight-${loResource.id}`}>{weightLabel}</span>
+        ) : null}
       </td>
       <td className={`${styles.cellScore} ${styles.cellNumeric}`}>
         {scorePrimary !== null ? (

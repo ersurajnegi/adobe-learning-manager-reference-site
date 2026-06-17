@@ -27,6 +27,7 @@ import {
   getModuleScorePercent,
   getWeightedContributionPercent,
   isGradebookVisibleToLearner,
+  isGradebookWeightApplicable,
   isResourceGradeCompleted,
   normalizeGradebookMetricsModules,
 } from '../../almLib/utils/gradebookUtils';
@@ -548,6 +549,38 @@ describe('gradebookUtils', () => {
     it('returns null when weight is unset for session-based types', () => {
       expect(getModuleGradebookWeight(sessionRes('Virtual Classroom'))).toBeNull();
       expect(getModuleGradebookWeight(sessionRes('Classroom'))).toBeNull();
+    });
+
+    it.each(['Pre Work', 'Test Out'])(
+      'returns null for prework and testout modules regardless of weight (CPRIME-116757)',
+      loResourceType => {
+        expect(
+          getModuleGradebookWeight({
+            id: 'r1',
+            loResourceType,
+            resourceType: 'Elearning',
+            weight: 40,
+            resources: [{ contentType: 'SCORM2004' }],
+          } as PrimeLearningObjectResource)
+        ).toBeNull();
+      }
+    );
+  });
+
+  describe('isGradebookWeightApplicable', () => {
+    it.each(['Pre Work', 'Test Out'])(
+      'returns false for %s modules (CPRIME-116757)',
+      loResourceType => {
+        expect(
+          isGradebookWeightApplicable({ loResourceType } as PrimeLearningObjectResource)
+        ).toBe(false);
+      }
+    );
+
+    it('returns true for core content modules', () => {
+      expect(
+        isGradebookWeightApplicable({ loResourceType: 'content' } as PrimeLearningObjectResource)
+      ).toBe(true);
     });
   });
 

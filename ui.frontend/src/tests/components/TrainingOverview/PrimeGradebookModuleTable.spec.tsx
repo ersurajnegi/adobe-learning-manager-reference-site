@@ -381,6 +381,21 @@ describe('PrimeGradebookModuleTable', () => {
       expect(weight1?.textContent).toBe('alm.overview.weightage.percentValue[percent:11.5]');
       expect(weight2?.textContent).toBe('alm.overview.weightage.percentValue[percent:88.5]');
     });
+
+    it.each(['Pre Work', 'Test Out'])(
+      'hides weightage for %s modules (CPRIME-116757)',
+      loResourceType => {
+        mockGetModuleGradebookWeight.mockReturnValue(40);
+        const { container } = renderWithSpectrum(
+          <PrimeGradebookModuleTable
+            {...defaultProps}
+            loResources={[makeResource('r1', { loResourceType })]}
+          />
+        );
+        expect(container.querySelector('[data-automationid="gradebook-weight-r1"]')).toBeNull();
+        expect(container.textContent).not.toContain('alm.overview.weightage.none');
+      }
+    );
   });
 
   describe('module row — very long module name', () => {

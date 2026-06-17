@@ -26,6 +26,8 @@ import {
   ELEARNING,
   GRADEBOOK_STATES,
   MODULE_SCORING_TYPES,
+  PREWORK,
+  TESTOUT,
   VIRTUAL_CLASSROOM,
 } from './constants';
 
@@ -88,13 +90,23 @@ const GRADEABLE_ELEARNING_CONTENT_TYPES = new Set<string>([
   CONTENT_TYPES.AI_COACH,
 ]);
 
+/** Gradebook weightage applies to core content only; prework and testout are excluded. */
+export function isGradebookWeightApplicable(loResource: PrimeLearningObjectResource): boolean {
+  return loResource.loResourceType !== PREWORK && loResource.loResourceType !== TESTOUT;
+}
+
 /** Numeric module weight for gradebook display and filtering.
  * - Elearning: only gradeable sub-types (SCORM, CP, QUIZ, LTI, AI_COACH…) return weight.
  * - Classroom / Virtual Classroom / Activity: always return weight if set.
+ * - Prework / Testout: null (not part of gradebook weighting).
  * - Unknown resourceType: null. */
 export function getModuleGradebookWeight(
   loResource: PrimeLearningObjectResource
 ): NonNullable<PrimeLearningObjectResource['weight']> | null {
+  if (!isGradebookWeightApplicable(loResource)) {
+    return null;
+  }
+
   const { resourceType } = loResource;
 
   if (resourceType === ELEARNING) {

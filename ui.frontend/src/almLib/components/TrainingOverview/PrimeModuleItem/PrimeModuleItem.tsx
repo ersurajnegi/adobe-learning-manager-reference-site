@@ -1391,7 +1391,10 @@ const PrimeModuleItem: React.FC<{
                 )}
                 <div className={styles.weightageAndDuration}>
                   {isLastPlayedModule ? <>{getSeparatorDot()}</> : ''}
-                  <span className={styles.durationUnderWeight} data-automationid={`${name}-duration`}>
+                  <span
+                    className={styles.durationUnderWeight}
+                    data-automationid={`${name}-duration`}
+                  >
                     {getDurationText()}
                   </span>
                 </div>

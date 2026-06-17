@@ -132,7 +132,7 @@ describe('PrimeTrainingGradebookSummary', () => {
 
     it.each([
       [70, '[score:70]'],
-      [70.125, '[score:70.13]'],
+      [70.125, '[score:70.125]'],
       [70.1, '[score:70.1]'],
     ])(
       'formats gradebookPassingScore %s as %s in the minimum aggregate sentence',

@@ -85,10 +85,7 @@ const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
         )
       : null;
 
-  const displayScore =
-    moduleScoring === MODULE_SCORING_TYPES.HIGHEST
-      ? loResourceGrade?.highestScore
-      : loResourceGrade?.score;
+  const displayScore = loResourceGrade?.score;
   const scoreSecondary =
     loResourceGrade && displayScore !== undefined && maxScore > 0
       ? GetTranslationsReplaced(

@@ -33,7 +33,8 @@ jest.mock('@utils/gradebookUtils', () => ({
   formatGradebookPercent: (v: number) => mockFormatGradebookPercent(v),
   getGradeFormLoResource: (id: string, grades: any) => mockgetGradeFormLoResource(id, grades),
   getModuleGradebookWeight: (r: any) => mockGetModuleGradebookWeight(r),
-  getModuleScorePercent: (g: any) => mockGetModuleScorePercent(g),
+  getModuleScorePercent: (grade: any, moduleScoring: any) =>
+    mockGetModuleScorePercent(grade, moduleScoring),
   getWeightedContributionPercent: (w: any, s: any) => mockGetWeightedContributionPercent(w, s),
 }));
 
@@ -529,16 +530,29 @@ describe('PrimeGradebookModuleTable', () => {
       expect(container.textContent).toContain('alm.overview.gradebook.scoreFraction[score:7,max:10]');
     });
 
-    it('does not show score fraction when displayScore is null even if scorePercent is available', () => {
+    it('shows percent from highestScore and fraction from latest score when moduleScoring is HIGHEST', () => {
+      mockGetModuleScorePercent.mockImplementation((grade, moduleScoring) =>
+        jest
+          .requireActual<typeof import('@utils/gradebookUtils')>('@utils/gradebookUtils')
+          .getModuleScorePercent(grade, moduleScoring)
+      );
       mockgetGradeFormLoResource.mockReturnValue(
-        makeGrade({ score: undefined, maxScore: 10 })
+        makeGrade({ score: 40, highestScore: 80, maxScore: 100 })
       );
-      mockGetModuleScorePercent.mockReturnValue(70);
       const { container } = renderWithSpectrum(
-        <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />
+        <PrimeGradebookModuleTable
+          {...defaultProps}
+          loResources={[
+            makeResource('r1', {
+              multipleAttemptEnabled: true,
+              multipleAttempt: { moduleScoring: 'HIGHEST' } as any,
+            }),
+          ]}
+        />
       );
-      expect(container.textContent).toContain('alm.overview.gradebook.scorePercentLine[percent:70]');
-      expect(container.textContent).not.toContain('alm.overview.gradebook.scoreFraction');
+      expect(container.textContent).toContain('alm.overview.gradebook.scorePercentLine[percent:80]');
+      expect(container.textContent).toContain('alm.overview.gradebook.scoreFraction[score:40,max:100]');
+      expect(container.textContent).not.toContain('score:80,max:100');
     });
   });
 });

@@ -120,7 +120,7 @@ describe('PrimeTrainingGradebookSummary', () => {
       );
     });
 
-    it('formats the passing score to two decimal places instead of rounding', () => {
+    it('displays the raw passing score without rounding', () => {
       const { container } = renderSummary('IN_PROGRESS', {
         passingCriteriaText: 'Complete all',
         gradebookPassingScore: 74.9,
@@ -135,7 +135,7 @@ describe('PrimeTrainingGradebookSummary', () => {
       [70.125, '[score:70.125]'],
       [70.1, '[score:70.1]'],
     ])(
-      'formats gradebookPassingScore %s as %s in the minimum aggregate sentence',
+      'displays raw gradebookPassingScore %s as %s without rounding',
       (gradebookPassingScore, expectedFragment) => {
         const { container } = renderSummary('IN_PROGRESS', {
           passingCriteriaText: 'Complete all',

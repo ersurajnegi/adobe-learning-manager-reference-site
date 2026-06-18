@@ -102,7 +102,7 @@
     "postinstall": "(cd alm-commerce && npm install)",
     "test": "node scripts/test.js --watchAll ",
     "coverage": "node scripts/test.js --coverage --collectCoverage  --watchAll",
-    "coverage:ci": "node scripts/test.js --watchAll=false --ci --coverage --collectCoverage --coverageReporters=text-summary",
+    "coverage:ci": "node scripts/test-ci.js",
     "prettier": "prettier --write \"**/*.{ts,css,scss,jsx,tsx}\"",
     "prettier:check": "prettier --check \"**/*.{ts,css,scss,jsx,tsx}\"",
     "check:tests": "node scripts/checkTestQuality.js"

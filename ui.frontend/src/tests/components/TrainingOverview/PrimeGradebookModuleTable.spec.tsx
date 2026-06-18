@@ -528,5 +528,17 @@ describe('PrimeGradebookModuleTable', () => {
       );
       expect(container.textContent).toContain('alm.overview.gradebook.scoreFraction[score:7,max:10]');
     });
+
+    it('does not show score fraction when displayScore is null even if scorePercent is available', () => {
+      mockgetGradeFormLoResource.mockReturnValue(
+        makeGrade({ score: undefined, maxScore: 10 })
+      );
+      mockGetModuleScorePercent.mockReturnValue(70);
+      const { container } = renderWithSpectrum(
+        <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />
+      );
+      expect(container.textContent).toContain('alm.overview.gradebook.scorePercentLine[percent:70]');
+      expect(container.textContent).not.toContain('alm.overview.gradebook.scoreFraction');
+    });
   });
 });

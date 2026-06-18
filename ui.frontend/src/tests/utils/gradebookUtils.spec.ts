@@ -540,6 +540,28 @@ describe('gradebookUtils', () => {
       expect(getModuleGradebookWeight(elearningRes('SCORM2004'))).toBeNull();
     });
 
+    it('returns weight when any sub-resource is gradeable, not only the first', () => {
+      expect(
+        getModuleGradebookWeight({
+          id: 'r1',
+          resourceType: 'Elearning',
+          weight: 20,
+          resources: [{ contentType: 'PDF' }, { contentType: 'SCORM2004' }],
+        } as PrimeLearningObjectResource)
+      ).toBe(20);
+    });
+
+    it('returns null when no sub-resource has a gradeable content type', () => {
+      expect(
+        getModuleGradebookWeight({
+          id: 'r1',
+          resourceType: 'Elearning',
+          weight: 20,
+          resources: [{ contentType: 'PDF' }, { contentType: 'VIDEO' }],
+        } as PrimeLearningObjectResource)
+      ).toBeNull();
+    });
+
     it('returns the weight for session-based resource types (Virtual Classroom, Classroom, Activity)', () => {
       expect(getModuleGradebookWeight(sessionRes('Virtual Classroom', 22))).toBe(22);
       expect(getModuleGradebookWeight(sessionRes('Classroom', 25))).toBe(25);

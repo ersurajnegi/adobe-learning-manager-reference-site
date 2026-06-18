@@ -110,8 +110,11 @@ export function getModuleGradebookWeight(
   const { resourceType } = loResource;
 
   if (resourceType === ELEARNING) {
-    const contentType = loResource.resources?.find(r => r.contentType)?.contentType;
-    if (!contentType || !GRADEABLE_ELEARNING_CONTENT_TYPES.has(contentType)) {
+    const hasGradeableContent = loResource.resources?.some(
+      resource =>
+        resource.contentType && GRADEABLE_ELEARNING_CONTENT_TYPES.has(resource.contentType)
+    );
+    if (!hasGradeableContent) {
       return null;
     }
     return loResource.weight ?? null;

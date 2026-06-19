@@ -115,7 +115,7 @@ export function LaunchPlayer(props: any) {
   overlay.style.display = 'grid';
   overlay.style.position = 'fixed';
   overlay.style.width = '100%';
-  overlay.style.height = '100%';
+  overlay.style.height = CSS.supports('height', '100dvh') ? '100dvh' : '100%';
   overlay.style.top = '0';
   overlay.style.left = '0';
   overlay.style.right = '0';

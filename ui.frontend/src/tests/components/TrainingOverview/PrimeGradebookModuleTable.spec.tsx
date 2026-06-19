@@ -33,13 +33,19 @@ jest.mock('@utils/gradebookUtils', () => ({
   formatGradebookPercent: (v: number) => mockFormatGradebookPercent(v),
   getGradeFormLoResource: (id: string, grades: any) => mockgetGradeFormLoResource(id, grades),
   getModuleGradebookWeight: (r: any) => mockGetModuleGradebookWeight(r),
-  getModuleScorePercent: (g: any) => mockGetModuleScorePercent(g),
+  getModuleScorePercent: (grade: any, moduleScoring: any) =>
+    mockGetModuleScorePercent(grade, moduleScoring),
   getWeightedContributionPercent: (w: any, s: any) => mockGetWeightedContributionPercent(w, s),
 }));
 
 jest.mock('@utils/translationService', () => ({
   GetTranslation: (key: string) => key,
-  GetTranslationsReplaced: (key: string) => key,
+  GetTranslationsReplaced: (key: string, params: Record<string, string | number>) => {
+    const paramStr = Object.entries(params)
+      .map(([k, v]) => `${k}:${v}`)
+      .join(',');
+    return paramStr ? `${key}[${paramStr}]` : key;
+  },
   getPreferredLocalizedMetadata: (_data: any, _locale: string) => ({ name: 'Module Name' }),
   formatMap: {
     Classroom: 'alm.catalog.card.classroom',
@@ -340,7 +346,41 @@ describe('PrimeGradebookModuleTable', () => {
         <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />
       );
       const weight = container.querySelector('[data-automationid="gradebook-weight-r1"]');
-      expect(weight?.textContent).toBe('alm.overview.weightage.percentValue');
+      expect(weight?.textContent).toBe('alm.overview.weightage.percentValue[percent:40]');
+    });
+
+    it.each([
+      [11.5, 'alm.overview.weightage.percentValue[percent:11.5]'],
+      [88.5, 'alm.overview.weightage.percentValue[percent:88.5]'],
+    ])(
+      'displays the raw BE weight %s without rounding',
+      (weight, expected) => {
+        mockGetModuleGradebookWeight.mockReturnValue(weight);
+        const { container } = renderWithSpectrum(
+          <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />
+        );
+        const weightEl = container.querySelector('[data-automationid="gradebook-weight-r1"]');
+        expect(weightEl?.textContent).toBe(expected);
+        expect(weightEl?.textContent).not.toContain(`percent:${Math.round(weight)}`);
+      }
+    );
+
+    it('displays fractional weights that sum to 100% without rounding up past 100%', () => {
+      mockGetModuleGradebookWeight.mockImplementation((resource: { id: string }) => {
+        if (resource.id === 'r1') return 11.5;
+        if (resource.id === 'r2') return 88.5;
+        return null;
+      });
+      const { container } = renderWithSpectrum(
+        <PrimeGradebookModuleTable
+          {...defaultProps}
+          loResources={[makeResource('r1'), makeResource('r2')]}
+        />
+      );
+      const weight1 = container.querySelector('[data-automationid="gradebook-weight-r1"]');
+      const weight2 = container.querySelector('[data-automationid="gradebook-weight-r2"]');
+      expect(weight1?.textContent).toBe('alm.overview.weightage.percentValue[percent:11.5]');
+      expect(weight2?.textContent).toBe('alm.overview.weightage.percentValue[percent:88.5]');
     });
   });
 
@@ -477,14 +517,41 @@ describe('PrimeGradebookModuleTable', () => {
         <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />
       );
       const score = container.querySelector('[data-automationid="gradebook-score-r1"]');
-      expect(score?.textContent).toBe('alm.overview.gradebook.scorePercentLine');
+      expect(score?.textContent).toBe('alm.overview.gradebook.scorePercentLine[percent:88.2]');
     });
 
     it('shows score fraction line when grade has a positive maxScore', () => {
       mockgetGradeFormLoResource.mockReturnValue(makeGrade({ score: 7, maxScore: 10 }));
       mockGetModuleScorePercent.mockReturnValue(70);
-      renderWithSpectrum(<PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />);
-      expect(screen.getByText('alm.overview.gradebook.scoreFraction')).toBeTruthy();
+      const { container } = renderWithSpectrum(
+        <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />
+      );
+      expect(container.textContent).toContain('alm.overview.gradebook.scoreFraction[score:7,max:10]');
+    });
+
+    it('shows percent from highestScore and fraction from latest score when moduleScoring is HIGHEST', () => {
+      mockGetModuleScorePercent.mockImplementation((grade, moduleScoring) =>
+        jest
+          .requireActual<typeof import('@utils/gradebookUtils')>('@utils/gradebookUtils')
+          .getModuleScorePercent(grade, moduleScoring)
+      );
+      mockgetGradeFormLoResource.mockReturnValue(
+        makeGrade({ score: 40, highestScore: 80, maxScore: 100 })
+      );
+      const { container } = renderWithSpectrum(
+        <PrimeGradebookModuleTable
+          {...defaultProps}
+          loResources={[
+            makeResource('r1', {
+              multipleAttemptEnabled: true,
+              multipleAttempt: { moduleScoring: 'HIGHEST' } as any,
+            }),
+          ]}
+        />
+      );
+      expect(container.textContent).toContain('alm.overview.gradebook.scorePercentLine[percent:80]');
+      expect(container.textContent).toContain('alm.overview.gradebook.scoreFraction[score:40,max:100]');
+      expect(container.textContent).not.toContain('score:80,max:100');
     });
   });
 });

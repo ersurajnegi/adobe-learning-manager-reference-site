@@ -128,6 +128,7 @@ import { useUserContext } from '../../../contextProviders/userContextProvider';
 import {
   getModuleGradebookWeight,
   isGradebookVisibleToLearner,
+  isGradebookWeightApplicable,
 } from '../../../utils/gradebookUtils';
 import {
   formatTimeRangeWithTimezone,
@@ -385,7 +386,8 @@ const PrimeModuleItem: React.FC<{
 
   const moduleWeight = getModuleGradebookWeight(loResource);
 
-  const showModuleWeightage = isGradebookVisibleToLearner(training, account);
+  const showModuleWeightage =
+    isGradebookVisibleToLearner(training, account) && isGradebookWeightApplicable(loResource);
   const hasModuleWeight = moduleWeight !== undefined && moduleWeight !== null && moduleWeight !== 0;
 
   const getWeightageLabel = () => {
@@ -1429,7 +1431,10 @@ const PrimeModuleItem: React.FC<{
                 )}
                 <div className={styles.weightageAndDuration}>
                   {isLastPlayedModule ? <>{getSeparatorDot()}</> : ''}
-                  <span className={styles.durationUnderWeight} data-automationid={`${name}-duration`}>
+                  <span
+                    className={styles.durationUnderWeight}
+                    data-automationid={`${name}-duration`}
+                  >
                     {getDurationText()}
                   </span>
                 </div>

@@ -122,9 +122,7 @@ const RecordingDetailView = ({
         <div className={styles.heroContent}>
           {recording.tag && <div className={styles.heroTag}>{recording.tag}</div>}
           <h1 className={styles.heroTitle}>{recording.title}</h1>
-          {recording.speaker && (
-            <div className={styles.instructorName}>{recording.speaker}</div>
-          )}
+          {recording.speaker && <div className={styles.instructorName}>{recording.speaker}</div>}
           <div className={styles.heroMeta}>
             {recording.duration && <span>{recording.duration}</span>}
             {recording.duration && recording.date && <span aria-hidden="true"> &middot; </span>}

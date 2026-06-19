@@ -1528,6 +1528,20 @@ describe('PrimeModuleItem', () => {
       );
       expect(document.querySelector('[data-automationid="Test Module-weightage"]')).toBeNull();
     });
+
+    it.each(['Pre Work', 'Test Out'])(
+      'does not render the weightage badge for %s modules',
+      loResourceType => {
+        renderWithIntl(
+          <PrimeModuleItem
+            {...defaultProps}
+            training={{ ...mockTraining, gradebookEnabled: true, gradebookVisibleLearner: true }}
+            loResource={{ ...mockLoResource, loResourceType, weight: 40 }}
+          />
+        );
+        expect(document.querySelector('[data-automationid="Test Module-weightage"]')).toBeNull();
+      }
+    );
   });
 
   describe('Module scoring label', () => {

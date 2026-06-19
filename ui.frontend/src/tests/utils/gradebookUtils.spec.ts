@@ -27,6 +27,7 @@ import {
   getModuleScorePercent,
   getWeightedContributionPercent,
   isGradebookVisibleToLearner,
+  isGradebookWeightApplicable,
   isResourceGradeCompleted,
   normalizeGradebookMetricsModules,
 } from '../../almLib/utils/gradebookUtils';
@@ -98,10 +99,23 @@ describe('gradebookUtils', () => {
       expect(getGradebookVisibleModules(baseTraining(), [])).toEqual([]);
     });
 
-    it('when gradebookAllModules is not strictly false, shows all modules', () => {
+    it('when gradebookAllModules is not strictly false, shows all core modules', () => {
       expect(getGradebookVisibleModules(baseTraining({ gradebookAllModules: undefined }), ordered)).toEqual(ordered);
       expect(getGradebookVisibleModules(baseTraining({ gradebookAllModules: true }), ordered)).toEqual(ordered);
     });
+
+    it.each(['Pre Work', 'Test Out'])(
+      'excludes %s modules even when gradebookAllModules is true',
+      loResourceType => {
+        const core = baseResource('core', true, 20);
+        const excluded = { ...baseResource('excluded', true, 20), loResourceType };
+        expect(
+          getGradebookVisibleModules(baseTraining({ gradebookAllModules: true }), [core, excluded]).map(
+            r => r.id
+          )
+        ).toEqual(['core']);
+      }
+    );
 
     it('when gradebookAllModules is false and passing score > 0 — mandatory modules with weight > 0 only', () => {
       const modA2 = baseResource('a', true, 40);
@@ -539,6 +553,28 @@ describe('gradebookUtils', () => {
       expect(getModuleGradebookWeight(elearningRes('SCORM2004'))).toBeNull();
     });
 
+    it('returns weight when any sub-resource is gradeable, not only the first', () => {
+      expect(
+        getModuleGradebookWeight({
+          id: 'r1',
+          resourceType: 'Elearning',
+          weight: 20,
+          resources: [{ contentType: 'PDF' }, { contentType: 'SCORM2004' }],
+        } as PrimeLearningObjectResource)
+      ).toBe(20);
+    });
+
+    it('returns null when no sub-resource has a gradeable content type', () => {
+      expect(
+        getModuleGradebookWeight({
+          id: 'r1',
+          resourceType: 'Elearning',
+          weight: 20,
+          resources: [{ contentType: 'PDF' }, { contentType: 'VIDEO' }],
+        } as PrimeLearningObjectResource)
+      ).toBeNull();
+    });
+
     it('returns the weight for session-based resource types (Virtual Classroom, Classroom, Activity)', () => {
       expect(getModuleGradebookWeight(sessionRes('Virtual Classroom', 22))).toBe(22);
       expect(getModuleGradebookWeight(sessionRes('Classroom', 25))).toBe(25);
@@ -548,6 +584,38 @@ describe('gradebookUtils', () => {
     it('returns null when weight is unset for session-based types', () => {
       expect(getModuleGradebookWeight(sessionRes('Virtual Classroom'))).toBeNull();
       expect(getModuleGradebookWeight(sessionRes('Classroom'))).toBeNull();
+    });
+
+    it.each(['Pre Work', 'Test Out'])(
+      'returns null for prework and testout modules regardless of weight',
+      loResourceType => {
+        expect(
+          getModuleGradebookWeight({
+            id: 'r1',
+            loResourceType,
+            resourceType: 'Elearning',
+            weight: 40,
+            resources: [{ contentType: 'SCORM2004' }],
+          } as PrimeLearningObjectResource)
+        ).toBeNull();
+      }
+    );
+  });
+
+  describe('isGradebookWeightApplicable', () => {
+    it.each(['Pre Work', 'Test Out'])(
+      'returns false for %s modules',
+      loResourceType => {
+        expect(
+          isGradebookWeightApplicable({ loResourceType } as PrimeLearningObjectResource)
+        ).toBe(false);
+      }
+    );
+
+    it('returns true for core content modules', () => {
+      expect(
+        isGradebookWeightApplicable({ loResourceType: 'content' } as PrimeLearningObjectResource)
+      ).toBe(true);
     });
   });
 

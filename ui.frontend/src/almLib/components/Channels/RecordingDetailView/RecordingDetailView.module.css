@@ -75,14 +75,30 @@ governing permissions and limitations under the License.
   background: var(--evc-hero-color, var(--prime-color-body));
 }
 
-.evcPalette0 { --evc-hero-color: var(--evc-palette-0); }
-.evcPalette1 { --evc-hero-color: var(--evc-palette-1); }
-.evcPalette2 { --evc-hero-color: var(--evc-palette-2); }
-.evcPalette3 { --evc-hero-color: var(--evc-palette-3); }
-.evcPalette4 { --evc-hero-color: var(--evc-palette-4); }
-.evcPalette5 { --evc-hero-color: var(--evc-palette-5); }
-.evcPalette6 { --evc-hero-color: var(--evc-palette-6); }
-.evcPalette7 { --evc-hero-color: var(--evc-palette-7); }
+.evcPalette0 {
+  --evc-hero-color: var(--evc-palette-0);
+}
+.evcPalette1 {
+  --evc-hero-color: var(--evc-palette-1);
+}
+.evcPalette2 {
+  --evc-hero-color: var(--evc-palette-2);
+}
+.evcPalette3 {
+  --evc-hero-color: var(--evc-palette-3);
+}
+.evcPalette4 {
+  --evc-hero-color: var(--evc-palette-4);
+}
+.evcPalette5 {
+  --evc-hero-color: var(--evc-palette-5);
+}
+.evcPalette6 {
+  --evc-hero-color: var(--evc-palette-6);
+}
+.evcPalette7 {
+  --evc-hero-color: var(--evc-palette-7);
+}
 
 .heroBg {
   position: absolute;

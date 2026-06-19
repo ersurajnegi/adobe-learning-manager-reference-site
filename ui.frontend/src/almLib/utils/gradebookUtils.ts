@@ -26,6 +26,8 @@ import {
   ELEARNING,
   GRADEBOOK_STATES,
   MODULE_SCORING_TYPES,
+  PREWORK,
+  TESTOUT,
   VIRTUAL_CLASSROOM,
 } from './constants';
 
@@ -88,18 +90,31 @@ const GRADEABLE_ELEARNING_CONTENT_TYPES = new Set<string>([
   CONTENT_TYPES.AI_COACH,
 ]);
 
+/** Gradebook weightage applies to core content only; prework and testout are excluded. */
+export function isGradebookWeightApplicable(loResource: PrimeLearningObjectResource): boolean {
+  return loResource.loResourceType !== PREWORK && loResource.loResourceType !== TESTOUT;
+}
+
 /** Numeric module weight for gradebook display and filtering.
  * - Elearning: only gradeable sub-types (SCORM, CP, QUIZ, LTI, AI_COACH…) return weight.
  * - Classroom / Virtual Classroom / Activity: always return weight if set.
+ * - Prework / Testout: null (not part of gradebook weighting).
  * - Unknown resourceType: null. */
 export function getModuleGradebookWeight(
   loResource: PrimeLearningObjectResource
 ): NonNullable<PrimeLearningObjectResource['weight']> | null {
+  if (!isGradebookWeightApplicable(loResource)) {
+    return null;
+  }
+
   const { resourceType } = loResource;
 
   if (resourceType === ELEARNING) {
-    const contentType = loResource.resources?.find(r => r.contentType)?.contentType;
-    if (!contentType || !GRADEABLE_ELEARNING_CONTENT_TYPES.has(contentType)) {
+    const hasGradeableContent = loResource.resources?.some(
+      resource =>
+        resource.contentType && GRADEABLE_ELEARNING_CONTENT_TYPES.has(resource.contentType)
+    );
+    if (!hasGradeableContent) {
       return null;
     }
     return loResource.weight ?? null;
@@ -134,9 +149,10 @@ export function isGradebookVisibleToLearner(
 }
 
 /**
- * Learner gradebook table rows. When {@link PrimeLearningObject.gradebookAllModules}
- * is not strictly `false`, every core module in `loResources` is shown. When it is `false`, filter
- * by mandatory and (if passing score &gt; 0) positive numeric weight.
+ * Learner gradebook table rows. Pre Work and Test Out modules are never included.
+ * When {@link PrimeLearningObject.gradebookAllModules} is not strictly `false`, every remaining
+ * core module in `loResources` is shown. When it is `false`, filter by mandatory and
+ * (if passing score &gt; 0) positive numeric weight.
  */
 export function getGradebookVisibleModules(
   training: PrimeLearningObject,
@@ -146,13 +162,15 @@ export function getGradebookVisibleModules(
     return [];
   }
 
+  const coreModules = loResources.filter(isGradebookWeightApplicable);
+
   if (training.gradebookAllModules !== false) {
-    return loResources;
+    return coreModules;
   }
 
   const passingScore = training.gradebookPassingScore;
   if (passingScore != null && passingScore > 0) {
-    return loResources.filter(moduleResource => {
+    return coreModules.filter(moduleResource => {
       if (!moduleResource.mandatory) {
         return false;
       }
@@ -161,7 +179,7 @@ export function getGradebookVisibleModules(
     });
   }
 
-  return loResources.filter(moduleResource => moduleResource.mandatory);
+  return coreModules.filter(moduleResource => moduleResource.mandatory);
 }
 
 /** When `loResourceCompletionCount` equals the gradebook table module count, treat every row as mandatory for metrics. */

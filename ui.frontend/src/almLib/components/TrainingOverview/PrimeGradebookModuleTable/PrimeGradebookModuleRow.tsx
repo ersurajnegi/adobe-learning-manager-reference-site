@@ -57,7 +57,7 @@ const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
     numericWeight !== null && numericWeight > 0
       ? GetTranslationsReplaced(
           'alm.overview.weightage.percentValue',
-          { percent: Math.round(numericWeight) },
+          { percent: numericWeight },
           true
         )
       : GetTranslation('alm.overview.weightage.none', true);
@@ -85,12 +85,9 @@ const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
         )
       : null;
 
-  const displayScore =
-    moduleScoring === MODULE_SCORING_TYPES.HIGHEST
-      ? loResourceGrade?.highestScore
-      : loResourceGrade?.score;
+  const displayScore = loResourceGrade?.score;
   const scoreSecondary =
-    loResourceGrade && displayScore !== undefined && maxScore > 0
+    loResourceGrade && displayScore != null && maxScore > 0
       ? GetTranslationsReplaced(
           'alm.overview.gradebook.scoreFraction',
           { score: displayScore, max: maxScore },

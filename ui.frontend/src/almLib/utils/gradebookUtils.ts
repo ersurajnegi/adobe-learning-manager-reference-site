@@ -149,9 +149,10 @@ export function isGradebookVisibleToLearner(
 }
 
 /**
- * Learner gradebook table rows. When {@link PrimeLearningObject.gradebookAllModules}
- * is not strictly `false`, every core module in `loResources` is shown. When it is `false`, filter
- * by mandatory and (if passing score &gt; 0) positive numeric weight.
+ * Learner gradebook table rows. Pre Work and Test Out modules are never included.
+ * When {@link PrimeLearningObject.gradebookAllModules} is not strictly `false`, every remaining
+ * core module in `loResources` is shown. When it is `false`, filter by mandatory and
+ * (if passing score &gt; 0) positive numeric weight.
  */
 export function getGradebookVisibleModules(
   training: PrimeLearningObject,
@@ -161,13 +162,15 @@ export function getGradebookVisibleModules(
     return [];
   }
 
+  const coreModules = loResources.filter(isGradebookWeightApplicable);
+
   if (training.gradebookAllModules !== false) {
-    return loResources;
+    return coreModules;
   }
 
   const passingScore = training.gradebookPassingScore;
   if (passingScore != null && passingScore > 0) {
-    return loResources.filter(moduleResource => {
+    return coreModules.filter(moduleResource => {
       if (!moduleResource.mandatory) {
         return false;
       }
@@ -176,7 +179,7 @@ export function getGradebookVisibleModules(
     });
   }
 
-  return loResources.filter(moduleResource => moduleResource.mandatory);
+  return coreModules.filter(moduleResource => moduleResource.mandatory);
 }
 
 /** When `loResourceCompletionCount` equals the gradebook table module count, treat every row as mandatory for metrics. */

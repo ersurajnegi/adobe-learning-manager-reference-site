@@ -99,10 +99,23 @@ describe('gradebookUtils', () => {
       expect(getGradebookVisibleModules(baseTraining(), [])).toEqual([]);
     });
 
-    it('when gradebookAllModules is not strictly false, shows all modules', () => {
+    it('when gradebookAllModules is not strictly false, shows all core modules', () => {
       expect(getGradebookVisibleModules(baseTraining({ gradebookAllModules: undefined }), ordered)).toEqual(ordered);
       expect(getGradebookVisibleModules(baseTraining({ gradebookAllModules: true }), ordered)).toEqual(ordered);
     });
+
+    it.each(['Pre Work', 'Test Out'])(
+      'excludes %s modules even when gradebookAllModules is true',
+      loResourceType => {
+        const core = baseResource('core', true, 20);
+        const excluded = { ...baseResource('excluded', true, 20), loResourceType };
+        expect(
+          getGradebookVisibleModules(baseTraining({ gradebookAllModules: true }), [core, excluded]).map(
+            r => r.id
+          )
+        ).toEqual(['core']);
+      }
+    );
 
     it('when gradebookAllModules is false and passing score > 0 — mandatory modules with weight > 0 only', () => {
       const modA2 = baseResource('a', true, 40);

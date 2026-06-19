@@ -87,7 +87,7 @@ const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
 
   const displayScore = loResourceGrade?.score;
   const scoreSecondary =
-    loResourceGrade && displayScore !== undefined && maxScore > 0
+    loResourceGrade && displayScore != null && maxScore > 0
       ? GetTranslationsReplaced(
           'alm.overview.gradebook.scoreFraction',
           { score: displayScore, max: maxScore },

@@ -353,7 +353,7 @@ describe('PrimeGradebookModuleTable', () => {
       [11.5, 'alm.overview.weightage.percentValue[percent:11.5]'],
       [88.5, 'alm.overview.weightage.percentValue[percent:88.5]'],
     ])(
-      'formats weight %s to two decimal places instead of rounding',
+      'displays the raw BE weight %s without rounding',
       (weight, expected) => {
         mockGetModuleGradebookWeight.mockReturnValue(weight);
         const { container } = renderWithSpectrum(
@@ -382,7 +382,6 @@ describe('PrimeGradebookModuleTable', () => {
       expect(weight1?.textContent).toBe('alm.overview.weightage.percentValue[percent:11.5]');
       expect(weight2?.textContent).toBe('alm.overview.weightage.percentValue[percent:88.5]');
     });
-
   });
 
   describe('module row — very long module name', () => {

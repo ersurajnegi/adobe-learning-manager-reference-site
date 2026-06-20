@@ -12,6 +12,7 @@ governing permissions and limitations under the License.
 
 import * as translationService from '../../almLib/utils/translationService';
 import {
+  formatAggregateScore,
   formatGradebookPercent,
   getGradeFormLoResource,
   getGradebookProgressMetrics,
@@ -679,6 +680,11 @@ describe('gradebookUtils', () => {
         const grade = { score: 50, highestScore: 90, maxScore: 100 } as any;
         expect(getModuleScorePercent(grade, null)).toBe(50);
       });
+
+      it('rounds decimal module score percents to two places', () => {
+        const grade = { score: 63.15, highestScore: 90, maxScore: 100 } as any;
+        expect(getModuleScorePercent(grade, null)).toBe(63.15);
+      });
     });
   });
 
@@ -693,6 +699,27 @@ describe('gradebookUtils', () => {
     it('clamps the result to [0, 100]', () => {
       expect(getWeightedContributionPercent(100, 200)).toBe(100);
       expect(getWeightedContributionPercent(-50, 80)).toBe(0);
+    });
+
+    it('rounds decimal contributions to two places', () => {
+      expect(getWeightedContributionPercent(20, 63.15)).toBe(12.63);
+    });
+  });
+
+  describe('formatAggregateScore', () => {
+    it('passes through backend aggregate score without rounding', () => {
+      expect(formatAggregateScore(82)).toBe('82%');
+      expect(formatAggregateScore(86.65)).toBe('86.65%');
+      expect(formatAggregateScore(12.63)).toBe('12.63%');
+    });
+
+    it('returns empty string when score is null or NaN', () => {
+      expect(formatAggregateScore(null)).toBe('');
+      expect(formatAggregateScore(Number.NaN)).toBe('');
+    });
+
+    it('returns 0% for zero score', () => {
+      expect(formatAggregateScore(0)).toBe('0%');
     });
   });
 
@@ -720,6 +747,7 @@ describe('gradebookUtils', () => {
       expect(formatGradebookPercent(49.66)).toBe('49.66%');
       expect(formatGradebookPercent(49.644)).toBe('49.64%');
       expect(formatGradebookPercent(49.646)).toBe('49.65%');
+      expect(formatGradebookPercent(12.629999999999997)).toBe('12.63%');
     });
   });
 });

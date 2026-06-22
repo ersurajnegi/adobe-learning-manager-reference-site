@@ -78,6 +78,19 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
     handleFiles,
   } = state;
 
+  const renderError = (message: string) => (
+    <p className={styles.errorText}>
+      <span className={styles.errorIcon}>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M9.99936 15.1233C9.76871 15.1315 9.54398 15.0496 9.37275 14.895C9.04242 14.5304 9.04242 13.9751 9.37275 13.6104C9.5421 13.4521 9.76758 13.3677 9.99939 13.3757C10.2357 13.3662 10.4653 13.4559 10.6324 13.6231C10.7945 13.7908 10.8816 14.017 10.8738 14.2499C10.8862 14.4846 10.8042 14.7145 10.6461 14.8886C10.4725 15.0531 10.2382 15.1382 9.99936 15.1233Z" fill="#F03823"/>
+          <path d="M10 11.75C9.58594 11.75 9.25 11.4141 9.25 11V7C9.25 6.58594 9.58594 6.25 10 6.25C10.4141 6.25 10.75 6.58594 10.75 7V11C10.75 11.4141 10.4141 11.75 10 11.75Z" fill="#F03823"/>
+          <path d="M16.7335 18H3.26666C2.46637 18 1.74371 17.5898 1.33404 16.9023C0.924375 16.2148 0.906795 15.3838 1.28766 14.6797L8.02106 2.23242C8.41461 1.50488 9.17292 1.05273 10.0001 1.05273C10.8272 1.05273 11.5855 1.50488 11.9791 2.23242L18.7125 14.6797C19.0933 15.3838 19.0757 16.2149 18.6661 16.9024C18.2564 17.5899 17.5338 18 16.7335 18ZM10.0001 2.55273C9.86578 2.55273 9.5323 2.59082 9.34039 2.94531L2.60699 15.3926C2.42388 15.7315 2.5567 16.0244 2.62261 16.1338C2.68805 16.2441 2.8819 16.5 3.26666 16.5H16.7335C17.1182 16.5 17.3121 16.2441 17.3775 16.1338C17.4434 16.0244 17.5762 15.7315 17.3931 15.3926L10.6597 2.94531C10.4678 2.59082 10.1343 2.55273 10.0001 2.55273Z" fill="#F03823"/>
+        </svg>
+      </span>
+      {message}
+    </p>
+  );
+
   const renderField = (field: ExternalLearningField) => {
     const label = getLabel(field.label);
     const dateType = dateTypes[field.id] || 'startDate';
@@ -99,8 +112,9 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
             maxLength={2048}
             width="100%"
             UNSAFE_className={styles.fieldInput}
+            validationState={fieldErrors[field.id] ? 'invalid' : undefined}
           />
-          {fieldErrors[field.id] && <p className={styles.errorText}>{fieldErrors[field.id]}</p>}
+          {fieldErrors[field.id] && renderError(fieldErrors[field.id])}
         </div>
       );
     }
@@ -129,6 +143,7 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
                 }
               }}
               UNSAFE_className={styles.scoreInput}
+              validationState={fieldErrors[field.id] ? 'invalid' : undefined}
             />
             <span className={styles.scoreText}>
               {GetTranslation('text.externallearning.outOf')}
@@ -145,15 +160,14 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
                 }
               }}
               UNSAFE_className={styles.scoreInput}
+              validationState={fieldErrors[field.id] ? 'invalid' : undefined}
             />
             <span className={styles.scoreText}>
               {GetTranslation('text.externallearning.marks')}
             </span>
           </div>
-          {scoreError && <p className={styles.errorText}>{scoreError}</p>}
-          {!scoreError && fieldErrors[field.id] && (
-            <p className={styles.errorText}>{fieldErrors[field.id]}</p>
-          )}
+          {scoreError && renderError(scoreError)}
+          {!scoreError && fieldErrors[field.id] && renderError(fieldErrors[field.id])}
           <p className={styles.fieldDescription}>
             {GetTranslation('text.externallearning.score.desc')}
           </p>
@@ -198,7 +212,7 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
               marginStart="25px"
             />
           )}
-          {fieldErrors[field.id] && <p className={styles.errorText}>{fieldErrors[field.id]}</p>}
+          {fieldErrors[field.id] && renderError(fieldErrors[field.id])}
           <p className={styles.dateFieldDescription}>
             {GetTranslation('text.externallearning.date.desc')}
           </p>
@@ -220,6 +234,7 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
                   setFieldValue(field.id, { ...formValues[field.id], value: val });
               }}
               UNSAFE_className={styles.durationValueInput}
+              validationState={fieldErrors[field.id] ? 'invalid' : undefined}
             />
             <Picker
               aria-label={GetTranslation('text.externallearning.duration')}
@@ -234,7 +249,7 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
               <Item key="Days">{GetTranslation('text.externallearning.days')}</Item>
             </Picker>
           </div>
-          {fieldErrors[field.id] && <p className={styles.errorText}>{fieldErrors[field.id]}</p>}
+          {fieldErrors[field.id] && renderError(fieldErrors[field.id])}
           <p className={styles.fieldDescription}>
             {GetTranslation('text.externallearning.duration.desc')}
           </p>
@@ -253,7 +268,7 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
           <span className={labelClass}>{label}</span>
           <DropZone
             className={({ isDropTarget }) =>
-              `${styles.fileUploadZone}${isDropTarget ? ` ${styles.fileUploadDragOver}` : ''}`
+              `${styles.fileUploadZone}${isDropTarget ? ` ${styles.fileUploadDragOver}` : ''}${fieldErrors[field.id] ? ` ${styles.fileUploadZoneError}` : ''}`
             }
             onDrop={async e => {
               const items = e.items.filter(item => item.kind === 'file');
@@ -313,9 +328,8 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
               {GetTranslation('text.externallearning.supportedFormats')}
             </p>
           </DropZone>
-          {(fileErrors[field.id] || fieldErrors[field.id]) && (
-            <p className={styles.errorText}>{fileErrors[field.id] || fieldErrors[field.id]}</p>
-          )}
+          {(fileErrors[field.id] || fieldErrors[field.id]) &&
+            renderError(fileErrors[field.id] || fieldErrors[field.id])}
         </div>
       );
     }
@@ -339,8 +353,9 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
             onChange={val => setFieldValue(field.id, val)}
             width="100%"
             UNSAFE_className={styles.fieldInput}
+            validationState={fieldErrors[field.id] ? 'invalid' : undefined}
           />
-          {fieldErrors[field.id] && <p className={styles.errorText}>{fieldErrors[field.id]}</p>}
+          {fieldErrors[field.id] && renderError(fieldErrors[field.id])}
         </div>
       );
     }
@@ -359,8 +374,9 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
             }}
             width="100%"
             UNSAFE_className={styles.fieldInput}
+            validationState={fieldErrors[field.id] ? 'invalid' : undefined}
           />
-          {fieldErrors[field.id] && <p className={styles.errorText}>{fieldErrors[field.id]}</p>}
+          {fieldErrors[field.id] && renderError(fieldErrors[field.id])}
         </div>
       );
     }
@@ -375,7 +391,7 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
           >
             {description}
           </Checkbox>
-          {fieldErrors[field.id] && <p className={styles.errorText}>{fieldErrors[field.id]}</p>}
+          {fieldErrors[field.id] && renderError(fieldErrors[field.id])}
         </div>
       );
     }
@@ -390,13 +406,14 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
             onSelectionChange={key => setFieldValue(field.id, key)}
             width="100%"
             UNSAFE_className={`${styles.fieldInput} ${styles.customFieldDropdown}`}
+            isInvalid={!!fieldErrors[field.id]}
           >
             {field.options.map(opt => (
               <Item key={opt.option_id}>{getLocalizedRecord(opt.label)}</Item>
             ))}
           </Picker>
           {description && <p className={styles.fieldDescription}>{description}</p>}
-          {fieldErrors[field.id] && <p className={styles.errorText}>{fieldErrors[field.id]}</p>}
+          {fieldErrors[field.id] && renderError(fieldErrors[field.id])}
         </div>
       );
     }

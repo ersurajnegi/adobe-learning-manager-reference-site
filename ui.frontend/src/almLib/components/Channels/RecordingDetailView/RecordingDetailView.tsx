@@ -10,6 +10,31 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import { useState } from 'react';
+import {
+  ActionButton,
+  Breadcrumbs,
+  Button,
+  Content,
+  Divider,
+  Flex,
+  Heading,
+  IllustratedMessage,
+  InlineAlert,
+  Item,
+  lightTheme,
+  ProgressCircle,
+  Provider,
+  Text,
+  TextField,
+  ToggleButton,
+  Tooltip,
+  TooltipTrigger,
+  View,
+} from '@adobe/react-spectrum';
+import Play from '@spectrum-icons/workflow/Play';
+import Send from '@spectrum-icons/workflow/Send';
+import ThumbUp from '@spectrum-icons/workflow/ThumbUp';
+import ThumbUpOutline from '@spectrum-icons/workflow/ThumbUpOutline';
 import { EVCChannel, EVCRecording } from '../../../models/ChannelModels';
 import { useRecordingSocial } from '../../../hooks/channels/useRecordingSocial';
 import { useRecordingComments } from '../../../hooks/channels/useRecordingComments';
@@ -18,14 +43,7 @@ import { formatTimeAgo } from '../../../utils/timeAgo';
 import { GetTranslation, GetTranslationsReplaced } from '../../../utils/translationService';
 import { safeHttpUrl } from '../../../utils/urlUtils';
 import { formatCount, formatCommentDate } from '../../../utils/channelUtils';
-import {
-  EVC_THUMBS_UP_SVG,
-  EVC_BACK_ARROW_SVG,
-  EVC_PLAY_SVG,
-  EVC_SEND_SVG,
-  EVC_NO_BOARD_SVG,
-  EVC_EMPTY_COMMENTS_SVG,
-} from '../../../utils/inline_svg';
+import { EVC_NO_BOARD_SVG, EVC_EMPTY_COMMENTS_SVG } from '../../../utils/inline_svg';
 import styles from './RecordingDetailView.module.css';
 
 interface RecordingDetailViewProps {
@@ -79,10 +97,6 @@ const RecordingDetailView = ({
     isPosting,
   } = useRecordingComments(channel.id, recording.boardId, resolvedPostId);
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') submitComment();
-  };
-
   const reversedComments = [...comments].reverse();
   const visibleComments = showAllComments
     ? reversedComments
@@ -95,208 +109,219 @@ const RecordingDetailView = ({
       : GetTranslationsReplaced('evc.learner.comments.count.plural', { count: comments.length });
 
   return (
-    <div className={styles.detailPage}>
-      {/* Breadcrumb */}
-      <div className={styles.breadcrumb}>
-        <button className={styles.backBtn} onClick={onBack}>
-          <EVC_BACK_ARROW_SVG />
-          {GetTranslation('evc.learner.btn.back')}
-        </button>
-        <span className={styles.breadcrumbSep} aria-hidden="true">
-          ›
-        </span>
-        <span className={styles.breadcrumbChannel}>{channel.name}</span>
-      </div>
+    <Provider theme={lightTheme} colorScheme="light">
+      <View UNSAFE_className={styles.detailPage}>
+        {/* Breadcrumb */}
+        <Breadcrumbs
+          onAction={key => {
+            if (key === 'back') onBack();
+          }}
+        >
+          <Item key="back">{GetTranslation('evc.learner.btn.back')}</Item>
+          <Item key="current">{channel.name}</Item>
+        </Breadcrumbs>
 
-      {/* Hero banner */}
-      <div className={`${styles.hero} ${styles[`evcPalette${channel.paletteIndex}`] || ''}`}>
-        {!thumbError && (
-          <img
-            className={styles.heroBg}
-            src={recording.thumbUrl}
-            alt={recording.title}
-            onError={() => setThumbError(true)}
-          />
-        )}
-        <div className={styles.heroGradient} />
-        <div className={styles.heroContent}>
-          {recording.tag && <div className={styles.heroTag}>{recording.tag}</div>}
-          <h1 className={styles.heroTitle}>{recording.title}</h1>
-          {recording.speaker && <div className={styles.instructorName}>{recording.speaker}</div>}
-          <div className={styles.heroMeta}>
-            {recording.duration && <span>{recording.duration}</span>}
-            {recording.duration && recording.date && <span aria-hidden="true"> &middot; </span>}
-            {recording.date && <span>{recording.date}</span>}
-            {viewedAtMs && (
-              <span className={styles.watchedBadge}>
-                {GetTranslationsReplaced('evc.learner.recording.watchedAgo', {
-                  time: formatTimeAgo(viewedAtMs),
-                })}
-              </span>
-            )}
-          </div>
-          <div className={styles.heroButtons}>
-            {recording.isDeleted ? (
-              <button className={`${styles.watchBtn} ${styles.watchBtnDisabled}`} disabled>
-                {GetTranslation('evc.learner.btn.unavailable')}
-              </button>
-            ) : (
-              <a
-                className={styles.watchBtn}
-                href={safeHttpUrl(recording.url)}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={trackView}
-              >
-                <EVC_PLAY_SVG />
-                {GetTranslation('evc.learner.btn.watchVideo')}
-              </a>
-            )}
-
-            <button
-              className={`${styles.likeBtn} ${stats?.isLiked ? styles.likeBtnActive : ''}`}
-              onClick={async () => {
-                await toggleLike();
-                onLikeToggled?.();
-              }}
-              disabled={isLiking || !canLike}
-              aria-label={
-                stats?.isLiked
-                  ? GetTranslation('evc.learner.btn.unlike')
-                  : GetTranslation('evc.learner.btn.like')
-              }
-              title={
-                canLike
-                  ? stats?.isLiked
-                    ? GetTranslation('evc.learner.btn.unlike')
-                    : GetTranslation('evc.learner.btn.like')
-                  : ''
-              }
-            >
-              <EVC_THUMBS_UP_SVG filled={!!stats?.isLiked} />
-              {stats != null && stats.likeCount > 0 && <span>{stats.likeCount}</span>}
-            </button>
-
-            {stats != null && (
-              <div className={styles.stats}>
-                <div className={styles.stat}>
-                  <span className={styles.statValue}>{formatCount(stats.viewCount)}</span>
-                  <span className={styles.statLabel}>
-                    {GetTranslation('evc.learner.stats.views')}
-                  </span>
-                </div>
-                <div className={styles.statDivider} />
-                <div className={styles.stat}>
-                  <span className={styles.statValue}>{formatCount(stats.likeCount)}</span>
-                  <span className={styles.statLabel}>
-                    {GetTranslation('evc.learner.stats.liked')}
-                  </span>
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Discussion thread */}
-      <div className={styles.thread}>
-        <div className={styles.threadBanner}>
-          <div className={styles.threadBannerInner}>
-            <div>
-              <span className={styles.threadTitle}>
-                {GetTranslation('evc.learner.comments.startDiscussion')}
-              </span>
-              <p className={styles.threadSubtitle}>
-                {GetTranslation('evc.learner.comments.subtitle')}
-              </p>
-            </div>
-            <span className={styles.threadCount}>{commentCountLabel}</span>
-          </div>
-        </div>
-
-        <div className={styles.threadInner}>
-          {resolvedPostId && (
-            <div className={styles.commentInputRow}>
-              <input
-                className={styles.commentInput}
-                type="text"
-                placeholder={GetTranslation('evc.learner.comments.placeholder')}
-                value={commentText}
-                onChange={e => setCommentText(e.target.value)}
-                onKeyDown={handleKeyDown}
-                disabled={isPosting}
-              />
-              <button
-                className={styles.commentSendBtn}
-                onClick={submitComment}
-                disabled={isPosting || !commentText.trim()}
-                aria-label={GetTranslation('evc.learner.btn.post')}
-                title={GetTranslation('evc.learner.btn.post')}
-              >
-                <EVC_SEND_SVG />
-                {GetTranslation('evc.learner.btn.post')}
-              </button>
-            </div>
+        {/* Hero banner — background is the channel's admin color (colorBase),
+            matching the strip/grid cards, instead of the --evc-palette class. */}
+        <div className={styles.hero} style={{ backgroundColor: channel.colorBase }}>
+          {!thumbError && (
+            <img
+              className={styles.heroBg}
+              src={recording.thumbUrl}
+              alt={recording.title}
+              onError={() => setThumbError(true)}
+            />
           )}
-
-          {commentsLoading ? (
-            <div className={styles.threadLoading}>
-              {GetTranslation('evc.learner.comments.loading')}
-            </div>
-          ) : visibleComments.length > 0 ? (
-            <div className={styles.commentList}>
-              {visibleComments.map(c => (
-                <div key={c.id} className={styles.commentItem}>
-                  <div className={styles.commentAvatar}>{c.initials || 'U'}</div>
-                  <div className={styles.commentContent}>
-                    <div className={styles.commentMeta}>
-                      <span className={styles.commentAuthor}>{c.userName}</span>
-                      {c.dateCreated && (
-                        <span className={styles.commentDate}>
-                          {formatCommentDate(c.dateCreated)}
-                        </span>
-                      )}
-                    </div>
-                    <div className={styles.commentText}>{c.text}</div>
-                  </div>
-                </div>
-              ))}
-              {hasMore && (
-                <button className={styles.loadMoreBtn} onClick={() => setShowAllComments(true)}>
-                  {GetTranslation('evc.learner.comments.loadMore')}
-                </button>
+          <div className={styles.heroGradient} />
+          <div className={styles.heroContent}>
+            {recording.tag && <div className={styles.heroTag}>{recording.tag}</div>}
+            <h1 className={styles.heroTitle}>{recording.title}</h1>
+            {recording.speaker && <div className={styles.instructorName}>{recording.speaker}</div>}
+            <div className={styles.heroMeta}>
+              {recording.duration && <span>{recording.duration}</span>}
+              {recording.duration && recording.date && <span aria-hidden="true"> &middot; </span>}
+              {recording.date && <span>{recording.date}</span>}
+              {viewedAtMs && (
+                <span className={styles.watchedBadge}>
+                  {GetTranslationsReplaced('evc.learner.recording.watchedAgo', {
+                    time: formatTimeAgo(viewedAtMs),
+                  })}
+                </span>
               )}
             </div>
-          ) : !resolvedPostId ? (
-            <div className={styles.threadEmptyState}>
-              <div className={styles.threadEmptyIcon}>
-                <EVC_NO_BOARD_SVG />
-              </div>
-              <div className={styles.threadEmptyTitle}>
-                {GetTranslation('evc.learner.comments.unavailable.title')}
-              </div>
-              <div className={styles.threadEmptyMsg}>
-                {GetTranslation('evc.learner.comments.unavailable.msg')}
-              </div>
-            </div>
-          ) : (
-            <div className={styles.threadEmptyState}>
-              <div className={styles.threadEmptyIcon}>
-                <EVC_EMPTY_COMMENTS_SVG />
-              </div>
-              <div className={styles.threadEmptyTitle}>
-                {GetTranslation('evc.learner.comments.empty.title')}
-              </div>
-              <div className={styles.threadEmptyMsg}>
-                {GetTranslation('evc.learner.comments.empty.msg')}
-              </div>
-            </div>
-          )}
+            <Flex alignItems="center" gap="size-200" wrap UNSAFE_className={styles.heroButtons}>
+              {recording.isDeleted ? (
+                <Button variant="primary" staticColor="white" style="fill" isDisabled>
+                  <Text>{GetTranslation('evc.learner.btn.unavailable')}</Text>
+                </Button>
+              ) : (
+                <Button
+                  variant="primary"
+                  staticColor="white"
+                  style="fill"
+                  onPress={() => {
+                    trackView();
+                    const url = safeHttpUrl(recording.url);
+                    if (url) window.open(url, '_blank', 'noopener,noreferrer');
+                  }}
+                >
+                  <Play />
+                  <Text>{GetTranslation('evc.learner.btn.watchVideo')}</Text>
+                </Button>
+              )}
 
-          {commentError && <div className={styles.commentError}>{commentError}</div>}
+              <TooltipTrigger delay={0}>
+                <ToggleButton
+                  staticColor="white"
+                  isSelected={!!stats?.isLiked}
+                  isDisabled={isLiking || !canLike}
+                  onPress={async () => {
+                    await toggleLike();
+                    onLikeToggled?.();
+                  }}
+                  aria-label={
+                    stats?.isLiked
+                      ? GetTranslation('evc.learner.btn.unlike')
+                      : GetTranslation('evc.learner.btn.like')
+                  }
+                >
+                  {stats?.isLiked ? <ThumbUp /> : <ThumbUpOutline />}
+                  {stats != null && stats.likeCount > 0 && <Text>{stats.likeCount}</Text>}
+                </ToggleButton>
+                <Tooltip>
+                  {stats?.isLiked
+                    ? GetTranslation('evc.learner.btn.unlike')
+                    : GetTranslation('evc.learner.btn.like')}
+                </Tooltip>
+              </TooltipTrigger>
+
+              {stats != null && (
+                <Flex
+                  alignItems="center"
+                  gap="size-150"
+                  height="size-500"
+                  UNSAFE_className={styles.stats}
+                >
+                  <Flex direction="column" alignItems="center" UNSAFE_className={styles.stat}>
+                    <Text UNSAFE_className={styles.statValue}>{formatCount(stats.viewCount)}</Text>
+                    <Text UNSAFE_className={styles.statLabel}>
+                      {GetTranslation('evc.learner.stats.views')}
+                    </Text>
+                  </Flex>
+                  <Divider
+                    orientation="vertical"
+                    size="S"
+                    alignSelf="stretch"
+                    UNSAFE_className={styles.statDivider}
+                  />
+                  <Flex direction="column" alignItems="center" UNSAFE_className={styles.stat}>
+                    <Text UNSAFE_className={styles.statValue}>{formatCount(stats.likeCount)}</Text>
+                    <Text UNSAFE_className={styles.statLabel}>
+                      {GetTranslation('evc.learner.stats.liked')}
+                    </Text>
+                  </Flex>
+                </Flex>
+              )}
+            </Flex>
+          </div>
         </div>
-      </div>
-    </div>
+
+        {/* Discussion thread */}
+        <div className={styles.thread}>
+          <div className={styles.threadBanner}>
+            <div className={styles.threadBannerInner}>
+              <div>
+                <Heading level={3} margin={0} UNSAFE_className={styles.threadTitle}>
+                  {GetTranslation('evc.learner.comments.startDiscussion')}
+                </Heading>
+                <Text UNSAFE_className={styles.threadSubtitle}>
+                  {GetTranslation('evc.learner.comments.subtitle')}
+                </Text>
+              </div>
+              <Text UNSAFE_className={styles.threadCount}>{commentCountLabel}</Text>
+            </div>
+          </div>
+
+          <div className={styles.threadInner}>
+            {resolvedPostId && (
+              <Flex UNSAFE_className={styles.commentInputRow}>
+                <TextField
+                  flex
+                  aria-label={GetTranslation('evc.learner.comments.placeholder')}
+                  placeholder={GetTranslation('evc.learner.comments.placeholder')}
+                  value={commentText}
+                  onChange={setCommentText}
+                  onKeyDown={e => {
+                    if (e.key === 'Enter') submitComment();
+                  }}
+                  isDisabled={isPosting}
+                />
+                <ActionButton onPress={submitComment} isDisabled={isPosting || !commentText.trim()}>
+                  <Send />
+                  <Text>{GetTranslation('evc.learner.btn.post')}</Text>
+                </ActionButton>
+              </Flex>
+            )}
+
+            {commentsLoading ? (
+              <Flex justifyContent="center" marginY="size-400">
+                <ProgressCircle
+                  isIndeterminate
+                  aria-label={GetTranslation('evc.learner.comments.loading')}
+                />
+              </Flex>
+            ) : visibleComments.length > 0 ? (
+              <div className={styles.commentList}>
+                {visibleComments.map(c => (
+                  <div key={c.id} className={styles.commentItem}>
+                    <div className={styles.commentAvatar}>{c.initials || 'U'}</div>
+                    <div className={styles.commentContent}>
+                      <div className={styles.commentMeta}>
+                        <span className={styles.commentAuthor}>{c.userName}</span>
+                        {c.dateCreated && (
+                          <span className={styles.commentDate}>
+                            {formatCommentDate(c.dateCreated)}
+                          </span>
+                        )}
+                      </div>
+                      <div className={styles.commentText}>{c.text}</div>
+                    </div>
+                  </div>
+                ))}
+                {hasMore && (
+                  <Button
+                    variant="secondary"
+                    onPress={() => setShowAllComments(true)}
+                    alignSelf="center"
+                    marginTop="size-150"
+                  >
+                    <Text>{GetTranslation('evc.learner.comments.loadMore')}</Text>
+                  </Button>
+                )}
+              </div>
+            ) : !resolvedPostId ? (
+              <IllustratedMessage>
+                <EVC_NO_BOARD_SVG />
+                <Heading>{GetTranslation('evc.learner.comments.unavailable.title')}</Heading>
+                <Content>{GetTranslation('evc.learner.comments.unavailable.msg')}</Content>
+              </IllustratedMessage>
+            ) : (
+              <IllustratedMessage>
+                <EVC_EMPTY_COMMENTS_SVG />
+                <Heading>{GetTranslation('evc.learner.comments.empty.title')}</Heading>
+                <Content>{GetTranslation('evc.learner.comments.empty.msg')}</Content>
+              </IllustratedMessage>
+            )}
+
+            {commentError && (
+              <InlineAlert variant="negative" marginTop="size-200" width="100%">
+                <Content>{commentError}</Content>
+              </InlineAlert>
+            )}
+          </div>
+        </div>
+      </View>
+    </Provider>
   );
 };
 

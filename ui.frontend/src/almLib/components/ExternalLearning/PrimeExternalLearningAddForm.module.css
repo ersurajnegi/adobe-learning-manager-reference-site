@@ -1,11 +1,13 @@
 @import '../../styles/variables.css';
 
 .breadcrumb {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 6px;
   margin-bottom: 12px;
   font-size: var(--prime-font-size-14);
+  max-width: 585px;
+  min-width: 0;
 }
 
 .breadcrumbLink {
@@ -26,6 +28,10 @@
   color: var(--prime-color-black, #2c2c2c);
   font-size: var(--prime-font-size-14);
   font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
 }
 
 .description {

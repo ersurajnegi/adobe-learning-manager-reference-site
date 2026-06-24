@@ -1130,7 +1130,7 @@ const navigateToPageHandler = async (
   const almObject = getALMObject();
   const navigationMap: Record<string, () => void> = {
     MYLEARNING: () => almObject.navigateToMyLearningPage(),
-    SAVED_BY_ME: () => almObject.navigateToSavedByMePage(),
+    SAVED_BY_ME: () => almObject.navigateToSavedByMePage?.(),
     CATALOG: () => almObject.navigateToCatalogPage(),
     SKILLS: () => almObject.navigateToSkillsPage(),
     HOME: () => almObject.navigateToHomePage(),

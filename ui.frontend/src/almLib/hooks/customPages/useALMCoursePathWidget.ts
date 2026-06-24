@@ -349,42 +349,31 @@ export const useCoursePathWidget = (widget: Widget) => {
   );
 
   useEffect(() => {
-    if (widget.widgetRef !== WidgetType.BOOKMARKS) return;
-
-    const handleBookmarkChanged = () => {
-      setState(prevState => ({
-        ...prevState,
-        items: [],
-        currentOffset: null,
-        currentCursor: null,
-        fetchedAll: false,
-        totalFetched: 0,
-        callNumber: 0,
-        hideList: false,
-      }));
-    };
-
-    document.addEventListener(PrimeEvent.ALM_EB_BOOKMARK_CHANGED, handleBookmarkChanged);
-    return () => {
-      document.removeEventListener(PrimeEvent.ALM_EB_BOOKMARK_CHANGED, handleBookmarkChanged);
-    };
-  }, [widget.widgetRef]);
-
-  useEffect(() => {
-    if (widget.widgetRef === WidgetType.BOOKMARKS) return;
-
     const handleBookmarkChanged = (e: Event) => {
-      const { loId, isBookmarked } = (e as CustomEvent<{ loId: string; isBookmarked: boolean }>).detail;
-      setState(prevState => {
-        const currentItems = prevState.items as any[];
-        const isPrimeLO = currentItems.length > 0 && currentItems[0].id !== undefined;
-        const exists = currentItems.some(item =>
-          isPrimeLO ? item.id === loId : item.learningObject?.id === loId
-        );
-        if (!exists) return prevState;
-        const list = updateLOBookmark([...currentItems], loId, isBookmarked, isPrimeLO);
-        return { ...prevState, items: list };
-      });
+      if (widget.widgetRef === WidgetType.BOOKMARKS) {
+        setState(prevState => ({
+          ...prevState,
+          items: [],
+          currentOffset: null,
+          currentCursor: null,
+          fetchedAll: false,
+          totalFetched: 0,
+          callNumber: 0,
+          hideList: false,
+        }));
+      } else {
+        const { loId, isBookmarked } = (e as CustomEvent<{ loId: string; isBookmarked: boolean }>).detail;
+        setState(prevState => {
+          const currentItems = prevState.items as any[];
+          const isPrimeLO = currentItems.length > 0 && currentItems[0].loType !== undefined;
+          const exists = currentItems.some(item =>
+            isPrimeLO ? item.id === loId : item.learningObject?.id === loId
+          );
+          if (!exists) return prevState;
+          const list = updateLOBookmark([...currentItems], loId, isBookmarked, isPrimeLO);
+          return { ...prevState, items: list };
+        });
+      }
     };
 
     document.addEventListener(PrimeEvent.ALM_EB_BOOKMARK_CHANGED, handleBookmarkChanged);

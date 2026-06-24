@@ -185,7 +185,7 @@ export interface ALM {
   navigateToHomePage: Function;
   navigateToSocial: Function;
   navigateToMyLearningPage: Function;
-  navigateToSavedByMePage: Function;
+  navigateToSavedByMePage?: Function;
   navigateToLeaderboardPage: Function;
   navigateToExternalLearningPage: Function;
   navigateToAddExternalLearningPage: Function;

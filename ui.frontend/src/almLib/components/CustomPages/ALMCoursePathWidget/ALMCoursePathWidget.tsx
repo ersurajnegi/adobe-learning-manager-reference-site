@@ -46,6 +46,9 @@ import { WidgetType } from '../../../utils/widgets/common';
 import { BOOKMARK_ICON } from '../../../utils/inline_svg';
 import { ALMWidgetLoader } from '../ALMWidgetLoader';
 import { isPrimeLearningObject } from '../../../utils/widgets/utils';
+import { ALMWidgetEmptyState } from '../ALMWidgetEmptyState';
+
+const BookmarkIcon = () => BOOKMARK_ICON();
 
 const ALMCoursePathWidget: React.FC<{
   widget: any;
@@ -208,28 +211,6 @@ const ALMCoursePathWidget: React.FC<{
     updateItemsPerPage({ itemsPerPage: categoryWidgetWidth ? noCardsWithGap + cardWithoutGap : 0 });
   }, [categoryWidgetWidth]);
 
-  const renderBookmarksEmptyState = () => (
-    <div className={styles.bookmarksEmptyState}>
-      <div className={styles.bookmarksEmptyStateContent}>
-        <div className={styles.bookmarksEmptyStateIconWrapper}>
-          {BOOKMARK_ICON()}
-        </div>
-        <span className={styles.bookmarksEmptyStateTitle}>
-          {GetTranslation('alm.widget.bookmarks.empty.title')}
-        </span>
-        <span className={styles.bookmarksEmptyStateDescription}>
-          {GetTranslation('alm.widget.bookmarks.empty.description')}
-        </span>
-        <button
-          className={styles.bookmarksEmptyStateCatalogLink}
-          onClick={() => getALMObject().navigateToCatalogPage()}
-        >
-          {GetTranslation('alm.widget.bookmarks.empty.browseCatalog')} &rsaquo;
-        </button>
-      </div>
-    </div>
-  );
-
   const renderContent = () => {
     if (hasWidgetItems) {
       return rowTemplate(items);
@@ -242,7 +223,15 @@ const ALMCoursePathWidget: React.FC<{
       );
     }
     if (widget.widgetRef === WidgetType.BOOKMARKS) {
-      return renderBookmarksEmptyState();
+      return (
+        <ALMWidgetEmptyState
+          icon={<BookmarkIcon />}
+          title={GetTranslation('alm.widget.bookmarks.empty.title')}
+          description={GetTranslation('alm.widget.bookmarks.empty.description', true)}
+          actionLabel={GetTranslation('alm.widget.bookmarks.empty.browseCatalog', true)}
+          onAction={() => getALMObject().navigateToCatalogPage()}
+        />
+      );
     }
     return <ALMNoAccessContainer />;
   };

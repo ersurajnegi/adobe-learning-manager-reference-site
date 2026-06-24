@@ -196,6 +196,13 @@ describe('PrimeExternalLearningDetailContainer', () => {
       expect(screen.getByRole('heading', { name: 'My Course' })).toBeInTheDocument();
     });
 
+    it('heading_hasTitleAttributeMatchingSubmissionTitle', () => {
+      mockUseDetail.mockReturnValue(makeHookResult() as any);
+      render(<PrimeExternalLearningDetailContainer id="sub:1" />);
+      const heading = screen.getByRole('heading', { name: 'My Course' });
+      expect(heading).toHaveAttribute('title', 'My Course');
+    });
+
     it('pendingSubmission_showsEditButton', () => {
       mockUseDetail.mockReturnValue(makeHookResult() as any);
       render(<PrimeExternalLearningDetailContainer id="sub:1" />);

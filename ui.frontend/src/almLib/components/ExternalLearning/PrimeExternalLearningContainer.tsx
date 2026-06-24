@@ -71,6 +71,7 @@ const SubmissionsTable = ({
               <div role="cell" className={styles.colTitle}>
                 <button
                   className={styles.titleLink}
+                  title={getTitleValue(submission)}
                   onClick={() => getALMObject().navigateToExternalLearningDetailPage(submission.id)}
                 >
                   {getTitleValue(submission)}
@@ -105,6 +106,7 @@ const SubmissionsCardList = ({
           <div className={styles.card}>
             <button
               className={styles.titleLink}
+              title={getTitleValue(submission)}
               onClick={() => getALMObject().navigateToExternalLearningDetailPage(submission.id)}
             >
               {getTitleValue(submission)}

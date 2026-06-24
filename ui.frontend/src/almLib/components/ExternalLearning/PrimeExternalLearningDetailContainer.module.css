@@ -21,6 +21,9 @@
   display: flex;
   align-items: center;
   gap: 16px;
+  max-width: 585px;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .editActions {
@@ -46,6 +49,10 @@
   letter-spacing: 0px;
   color: var(--prime-color-black);
   margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
 }
 
 .statusBadge {

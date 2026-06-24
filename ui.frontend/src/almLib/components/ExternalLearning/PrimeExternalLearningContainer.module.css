@@ -175,6 +175,9 @@
   cursor: pointer;
   text-align: left;
   text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .colMeta {

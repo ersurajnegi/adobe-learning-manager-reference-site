@@ -11,7 +11,7 @@ governing permissions and limitations under the License.
 */
 import { useCallback, useState } from 'react';
 import { ToastContainer } from '@react-spectrum/toast';
-import { Heading, lightTheme, Provider } from '@adobe/react-spectrum';
+import { lightTheme, Provider } from '@adobe/react-spectrum';
 import { ALMErrorBoundary } from '../Common/ALMErrorBoundary';
 import { ALMLoader } from '../Common/ALMLoader';
 import { getALMConfig, getALMObject } from '../../utils/global';
@@ -153,13 +153,13 @@ const PrimeExternalLearningDetailContainer = ({ id }: Props) => {
               {/* Header: title + status (desktop only) on left, action buttons on right */}
               <div className={styles.header}>
                 <div className={styles.headerLeft}>
-                  <Heading
-                    level={1}
-                    UNSAFE_className={styles.label}
+                  <h1
+                    className={styles.label}
                     data-automationid="externalLearningDetailHeading"
+                    title={title}
                   >
                     {title}
-                  </Heading>
+                  </h1>
                   {!isMobileOrTablet && <StatusBadge status={status} />}
                 </div>
 

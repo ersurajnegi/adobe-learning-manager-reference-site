@@ -25,7 +25,9 @@ const ExternalLearningBreadcrumb = ({
         {currentLabel && (
           <>
             <span className={styles.breadcrumbSeparator}>{'>'}</span>
-            <span className={styles.breadcrumbCurrent} title={currentLabel}>{currentLabel}</span>
+            <span className={styles.breadcrumbCurrent} title={currentLabel}>
+              {currentLabel}
+            </span>
           </>
         )}
       </>

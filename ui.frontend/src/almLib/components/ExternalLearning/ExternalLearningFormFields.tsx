@@ -78,9 +78,7 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
     handleFiles,
   } = state;
 
-  const renderError = (message: string) => (
-    <p className={styles.errorText}>{message}</p>
-  );
+  const renderError = (message: string) => <p className={styles.errorText}>{message}</p>;
 
   const renderField = (field: ExternalLearningField) => {
     const label = getLabel(field.label);

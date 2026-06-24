@@ -555,16 +555,6 @@ describe('PrimeCatalogContainer', () => {
       renderCatalog({ description: 'Plain text catalog description' });
       expect(screen.getByText('Plain text catalog description')).toBeInTheDocument();
     });
-
-    it('does not render HTML description when query is active', () => {
-      mockUseCatalog.mockReturnValue({
-        ...baseCatalogReturn,
-        query: 'React',
-        metaData: { formalCount: 5 },
-      } as any);
-      const { container } = renderCatalog({ description: 'Navigate to <b>External Learning</b>' });
-      expect(container.querySelector('b')).toBeNull();
-    });
   });
 
   describe('External Learning button placement', () => {

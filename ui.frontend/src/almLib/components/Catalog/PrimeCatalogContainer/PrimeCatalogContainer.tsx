@@ -519,13 +519,7 @@ const PrimeCatalogContainer = (props: any) => {
 
             <div className={styles.descriptionContainer}>
               <div className={styles.catalogDescription} data-automationid="catalogDescription">
-                {description !== null &&
-                  description !== undefined &&
-                  (typeof description === 'string' ? (
-                    <span dangerouslySetInnerHTML={{ __html: description }} />
-                  ) : (
-                    description
-                  ))}
+                <span dangerouslySetInnerHTML={{ __html: description }} />
                 {searchDescription}
               </div>
               {deviceContext.isDesktop && isMyLearning && canShowExternalLearning(account) && (

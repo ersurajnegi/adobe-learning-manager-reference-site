@@ -626,7 +626,6 @@ const PrimeCourseItemContainer: React.FC<{
               parentHasEnforcedPrerequisites={parentHasEnforcedPrerequisites}
               parentHasSubLoOrderEnforced={parentHasSubLoOrderEnforced}
               isTrainingLocked={isLocked()}
-              isOrderLocked={isTrainingLocked}
               updatePlayerLoState={updatePlayerLoState}
               childLpId={childLpId}
               isRootLoCompleted={isRootLoCompleted}

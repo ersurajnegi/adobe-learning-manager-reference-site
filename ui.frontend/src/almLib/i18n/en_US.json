@@ -1414,7 +1414,7 @@
   "text.externallearning.file.uploading": "Uploading file...",
   "text.externallearning.file.onlyOneAllowed": "Only one attachment is supported.",
   "text.externallearning.replaceFile": "Replace file",
-  "text.externallearning.score.exceeded": "Score achieved cannot exceed the maximum score.",
+  "text.externallearning.score.exceeded": "Score obtained must be less than or equal to the total marks.",
   "alm.text.submitExternalLearning": "Submit external learning",
   "alm.text.submitExternalLearning.message": "Once submitted, this will be reviewed by your manager. You can edit the details until it is reviewed. It will be added to your external learning list upon approval.",
   "alm.text.doYouWantToContinue": "Do you want to continue?",

@@ -144,11 +144,6 @@
   opacity: 1;
 }
 
-.formSection :global([class*='Textfield-validationIcon']),
-.formSection :global([class*='Dropdown-invalidIcon']) {
-  display: none;
-}
-
 .fileUploadZoneError {
   border-color: var(--prime-error-color, #d31510) !important;
 }
@@ -300,21 +295,7 @@
 .errorText {
   font-size: var(--prime-font-size-12);
   color: var(--prime-error-color, #d31510);
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.errorIcon {
-  display: inline-flex;
-  flex-shrink: 0;
-  width: 20px;
-  height: 20px;
-}
-
-.errorIcon svg {
-  width: 100%;
-  height: 100%;
+  margin: 4px 0 0;
 }
 
 .successToast {

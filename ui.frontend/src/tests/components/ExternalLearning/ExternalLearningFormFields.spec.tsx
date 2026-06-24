@@ -628,6 +628,66 @@ describe('ExternalLearningFormFields – date field', () => {
     expect(setDateTypes).toHaveBeenCalled();
   });
 
+  it('radioGroupChange_clearsFieldValueToUndefined', () => {
+    const setFieldValue = jest.fn();
+    render(
+      <ExternalLearningFormFields
+        form={makeForm([makeDateField()])}
+        state={makeState({ setFieldValue, dateTypes: { date: 'startDate' } })}
+      />
+    );
+    fireEvent.change(screen.getByLabelText('alm.externallearning.date'), { target: { value: 'both' } });
+    expect(setFieldValue).toHaveBeenCalledWith('date', undefined);
+  });
+
+  it('radioGroupChange_callsBothSetDateTypesAndSetFieldValue', () => {
+    const setDateTypes = jest.fn();
+    const setFieldValue = jest.fn();
+    render(
+      <ExternalLearningFormFields
+        form={makeForm([makeDateField()])}
+        state={makeState({ setDateTypes, setFieldValue })}
+      />
+    );
+    fireEvent.change(screen.getByLabelText('alm.externallearning.date'), { target: { value: 'endDate' } });
+    expect(setDateTypes).toHaveBeenCalled();
+    expect(setFieldValue).toHaveBeenCalledWith('date', undefined);
+  });
+
+  it('radioGroupChange_startToBoth_previousStartDateValueDiscarded', () => {
+    // When the user had a startDate value and switches to 'both',
+    // setFieldValue is called with undefined — the stored date is cleared.
+    const setFieldValue = jest.fn();
+    render(
+      <ExternalLearningFormFields
+        form={makeForm([makeDateField()])}
+        state={makeState({
+          setFieldValue,
+          dateTypes: { date: 'startDate' },
+          formValues: { date: { startDate: '2026-01-01' } },
+        })}
+      />
+    );
+    fireEvent.change(screen.getByLabelText('alm.externallearning.date'), { target: { value: 'both' } });
+    expect(setFieldValue).toHaveBeenCalledWith('date', undefined);
+  });
+
+  it('radioGroupChange_bothToStartDate_previousRangeValueDiscarded', () => {
+    const setFieldValue = jest.fn();
+    render(
+      <ExternalLearningFormFields
+        form={makeForm([makeDateField()])}
+        state={makeState({
+          setFieldValue,
+          dateTypes: { date: 'both' },
+          formValues: { date: { range: { start: '2026-01-01', end: '2026-12-31' } } },
+        })}
+      />
+    );
+    fireEvent.change(screen.getByLabelText('alm.externallearning.date'), { target: { value: 'startDate' } });
+    expect(setFieldValue).toHaveBeenCalledWith('date', undefined);
+  });
+
   it('rendersDescriptionText', () => {
     render(<ExternalLearningFormFields form={makeForm([makeDateField()])} state={makeState()} />);
     expect(screen.getByText('text.externallearning.date.desc')).toBeInTheDocument();

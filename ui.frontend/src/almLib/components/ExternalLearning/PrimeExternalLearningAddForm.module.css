@@ -144,8 +144,8 @@
   opacity: 1;
 }
 
-.fileUploadZoneError {
-  border-color: var(--prime-error-color, #d31510) !important;
+.formSection .fileUploadZoneError {
+  border-color: var(--prime-error-color, #d31510);
 }
 
 .timestampContainer {

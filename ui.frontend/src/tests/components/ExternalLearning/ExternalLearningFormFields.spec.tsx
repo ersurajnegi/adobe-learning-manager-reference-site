@@ -33,21 +33,51 @@ jest.mock('react-aria-components', () => ({
   // className fn is called immediately so Istanbul covers the inline function body.
   // onClick triggers onDrop with empty items list to cover the async handler body.
   DropZone: ({ children, className, onDrop }: any) => {
-    if (typeof className === 'function') className({ isDropTarget: false });
+    // Call className in both drag states so both ternary branches are covered.
+    if (typeof className === 'function') {
+      className({ isDropTarget: false });
+      className({ isDropTarget: true });
+    }
     return (
-      <div data-testid="drop-zone" onClick={() => onDrop?.({ items: [] })}>
-        {children}
-      </div>
+      <>
+        <div data-testid="drop-zone" onClick={() => onDrop?.({ items: [] })}>
+          {children}
+        </div>
+        {/* Drops a mix of file and non-file items so the kind filter + getFile map run. */}
+        <div
+          data-testid="drop-zone-with-file"
+          onClick={() =>
+            onDrop?.({
+              items: [
+                { kind: 'file', getFile: () => Promise.resolve({ name: 'dropped.pdf' }) },
+                { kind: 'text' },
+              ],
+            })
+          }
+        />
+      </>
     );
   },
   // Two triggers: one with null (covers the `if (fileList)` false branch),
   // one with a file array (covers the `await handleFiles` line inside onSelect).
   FileTrigger: ({ children, onSelect }: any) => (
     <>
-      <div data-testid="file-trigger" onClick={() => onSelect?.(null)}>
+      <div
+        data-testid="file-trigger"
+        onClick={e => {
+          e.stopPropagation();
+          onSelect?.(null);
+        }}
+      >
         {children}
       </div>
-      <div data-testid="file-trigger-with-file" onClick={() => onSelect?.([{ name: 'test.pdf' }])} />
+      <div
+        data-testid="file-trigger-with-file"
+        onClick={e => {
+          e.stopPropagation();
+          onSelect?.([{ name: 'test.pdf' }]);
+        }}
+      />
     </>
   ),
   Button: ({ children, isDisabled, className }: any) => (
@@ -972,5 +1002,78 @@ describe('ExternalLearningFormFields – renderField returns null', () => {
     const field = { id: 'unknown_field', type: 'TEXT', enabled: true, mandatory: false, label: 'Unknown', description: '' };
     const { container } = render(<ExternalLearningFormFields form={makeForm([field])} state={makeState()} />);
     expect(container.querySelector('input')).toBeNull();
+  });
+});
+
+// ─── remaining branch coverage ────────────────────────────────────────────────
+
+describe('ExternalLearningFormFields – FILE_UPLOAD onDrop with files', () => {
+  it('dropZone_onDrop_filtersNonFileItems_andCallsHandleFilesWithFiles', async () => {
+    const handleFiles = jest.fn().mockResolvedValue(undefined);
+    render(<ExternalLearningFormFields form={makeForm()} state={makeState({ handleFiles })} />);
+    fireEvent.click(screen.getByTestId('drop-zone-with-file'));
+    await new Promise(r => setTimeout(r, 0));
+    // The non-file item is filtered out; only the resolved file is forwarded.
+    expect(handleFiles).toHaveBeenCalledWith('attachments', [{ name: 'dropped.pdf' }]);
+  });
+});
+
+describe('ExternalLearningFormFields – FileTrigger null selection (false branch)', () => {
+  it('fileTrigger_defaultState_nullSelection_doesNotCallHandleFiles', async () => {
+    const handleFiles = jest.fn().mockResolvedValue(undefined);
+    render(<ExternalLearningFormFields form={makeForm()} state={makeState({ handleFiles })} />);
+    fireEvent.click(screen.getByTestId('file-trigger'));
+    await new Promise(r => setTimeout(r, 0));
+    expect(handleFiles).not.toHaveBeenCalled();
+  });
+
+  it('fileTrigger_uploadedState_nullSelection_doesNotCallHandleFiles', async () => {
+    const handleFiles = jest.fn().mockResolvedValue(undefined);
+    render(
+      <ExternalLearningFormFields
+        form={makeForm()}
+        state={makeState({ handleFiles, fileNames: { attachments: ['existing.pdf'] } })}
+      />
+    );
+    fireEvent.click(screen.getByTestId('file-trigger'));
+    await new Promise(r => setTimeout(r, 0));
+    expect(handleFiles).not.toHaveBeenCalled();
+  });
+});
+
+describe('ExternalLearningFormFields – date setDateTypes updater', () => {
+  it('radioGroupChange_updaterMergesNewDateTypeIntoPreviousState', () => {
+    let updater: any;
+    const setDateTypes = jest.fn((fn: any) => {
+      updater = fn;
+    });
+    render(
+      <ExternalLearningFormFields
+        form={makeForm([makeDateField()])}
+        state={makeState({ setDateTypes })}
+      />
+    );
+    fireEvent.change(screen.getByLabelText('alm.externallearning.date'), { target: { value: 'endDate' } });
+    expect(setDateTypes).toHaveBeenCalled();
+    // Invoke the captured updater to cover the `prev => ({ ...prev })` body.
+    expect(updater({ other: 'startDate' })).toEqual({ other: 'startDate', date: 'endDate' });
+  });
+});
+
+describe('ExternalLearningFormFields – score maxScore with absent achievedScore', () => {
+  it('maxScore_change_whenAchievedScoreAbsent_validatesWithEmptyAchieved', () => {
+    const setScoreError = jest.fn();
+    const setFieldValue = jest.fn();
+    render(
+      <ExternalLearningFormFields
+        form={makeForm([makeScoreField()])}
+        state={makeState({ setScoreError, setFieldValue })}
+      />
+    );
+    // formValues.score is undefined → updated.achievedScore is undefined → `|| ''` falsy branch.
+    fireEvent.change(screen.getByRole('textbox', { name: 'alm.externallearning.score max' }), { target: { value: '10' } });
+    expect(setFieldValue).toHaveBeenCalledWith('score', expect.objectContaining({ maxScore: '10' }));
+    // '' achieved is not greater than 10 → error cleared.
+    expect(setScoreError).toHaveBeenCalledWith('');
   });
 });

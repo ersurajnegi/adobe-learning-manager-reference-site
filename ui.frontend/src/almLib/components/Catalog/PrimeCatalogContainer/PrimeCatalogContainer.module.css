@@ -23,13 +23,17 @@ governing permissions and limitations under the License.
   display: flex;
   align-items: center;
   background: transparent;
-  color: var(--prime-color-link);
-  border: none;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
-  margin-right: 20px;
+  padding: 7px 12px;
+  gap: 8px;
+  min-width: fit-content;
+  height: 32px;
+  border-radius: 16px;
+  justify-content: space-around;
+  border: 2px solid;
 }
 .mobileExternalLearning {
   padding: 8px 0 4px;
@@ -138,7 +142,7 @@ governing permissions and limitations under the License.
   font-size: var(--prime-font-size-14);
   letter-spacing: 0;
   padding-right: 1rem;
-  width: 655px;
+  max-width: 980px;
 }
 .searchLink {
   font-size: var(--prime-font-size-16);
@@ -158,6 +162,7 @@ governing permissions and limitations under the License.
 .sortAndChangeLayoutContainer {
   display: flex;
   justify-content: flex-end;
+  padding-bottom: 10px;
 }
 .sortContainer {
   display: flex;

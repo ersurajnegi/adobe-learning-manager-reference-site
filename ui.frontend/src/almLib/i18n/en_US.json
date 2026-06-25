@@ -391,7 +391,7 @@
   "alm.text.catalog": "||CATALOG||",
   "alm.text.myLearning": "||MY_LEARNING||",
   "alm.text.catalog.summary": "These are all the |||COURSE|||/ |||LEARNING_PATH|||/ |||CERTIFICATION|||/ |||JOB_AID||| available to you. Use the filters on the left to refine your search.",
-  "alm.text.myLearning.summary": "These are all the |||COURSE|||/ |||LEARNING_PATH|||/ |||CERTIFICATION|||/ |||JOB_AID||| available to you. Use the filters on the left to refine your search. Navigate to 'External Learning' to manage your learnings outside this platform.",
+  "alm.text.myLearning.summary": "These are all the |||COURSE|||/ |||LEARNING_PATH|||/ |||CERTIFICATION|||/ |||JOB_AID||| available to you. Use the filters on the left to refine your search. Navigate to '<b>External Learning</b>' to view and manage learnings completed outside Adobe Learning Manager.",
   "alm.text.externalLearning": "External Learning",
   "alm.text.externalLearning.summary": "Submit and track learning completed outside this platform. Once submitted, it is reviewed by a manager and, upon approval, added to your external learning list.",
   "alm.text.externalLearning.emptyState.title": "No external learning activity added yet",

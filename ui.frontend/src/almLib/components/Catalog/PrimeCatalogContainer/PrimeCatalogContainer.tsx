@@ -519,28 +519,17 @@ const PrimeCatalogContainer = (props: any) => {
 
             <div className={styles.descriptionContainer}>
               <div className={styles.catalogDescription} data-automationid="catalogDescription">
-                {description}
+                <span dangerouslySetInnerHTML={{ __html: description }} />
                 {searchDescription}
               </div>
-              {deviceContext.isDesktop && (
-                <div className={styles.sortAndChangeLayoutContainer}>
-                  {isMyLearning && canShowExternalLearning(account) && (
-                    <button
-                      className={styles.externalLearningBtn}
-                      onClick={() => getALMObject().navigateToExternalLearningPage()}
-                    >
-                      {EXTERNAL_LEARNING_ICON()}
-                      {GetTranslation('alm.text.externalLearning', true)}
-                    </button>
-                  )}
-                  <div className={styles.sortContainer}>
-                    <div className={styles.sortText}>{GetTranslation('alm.picker.sortBy')}</div>
-                    <div className={styles.picker} data-automationid="sortType">
-                      {renderSortPickerHTML()}
-                    </div>
-                  </div>
-                  {renderChangeLayoutHTML()}
-                </div>
+              {deviceContext.isDesktop && isMyLearning && canShowExternalLearning(account) && (
+                <button
+                  className={styles.externalLearningBtn}
+                  onClick={() => getALMObject().navigateToExternalLearningPage()}
+                >
+                  {EXTERNAL_LEARNING_ICON()}
+                  {GetTranslation('alm.text.externalLearning', true)}
+                </button>
               )}
             </div>
             {(deviceContext.isMobile || deviceContext.isTablet) &&
@@ -597,6 +586,17 @@ const PrimeCatalogContainer = (props: any) => {
               aria-hidden={isOpen('alm-filters-dialog') ? 'true' : 'false'}
               data-automationid="catalogTrainingsContainer"
             >
+              {deviceContext.isDesktop && (
+                <div className={styles.sortAndChangeLayoutContainer}>
+                  <div className={styles.sortContainer}>
+                    <div className={styles.sortText}>{GetTranslation('alm.picker.sortBy')}</div>
+                    <div className={styles.picker} data-automationid="sortType">
+                      {renderSortPickerHTML()}
+                    </div>
+                  </div>
+                  {renderChangeLayoutHTML()}
+                </div>
+              )}
               {deviceContext.isDesktop && (
                 <PrimeSelectedFiltersList
                   updateFilters={updateFilters}

@@ -171,7 +171,10 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
           <RadioGroup
             aria-label={label}
             value={dateType}
-            onChange={val => setDateTypes(prev => ({ ...prev, [field.id]: val as any }))}
+            onChange={val => {
+              setDateTypes(prev => ({ ...prev, [field.id]: val as any }));
+              setFieldValue(field.id, undefined);
+            }}
           >
             <Radio value="startDate">{GetTranslation('text.externallearning.startDate')}</Radio>
             <Radio value="endDate">{GetTranslation('text.externallearning.endDate')}</Radio>
@@ -197,7 +200,7 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
               aria-label="Date Range"
               value={formValues[field.id]?.range ?? null}
               onChange={val => setFieldValue(field.id, { range: val })}
-              width="239px"
+              width="260px"
               marginStart="25px"
             />
           )}

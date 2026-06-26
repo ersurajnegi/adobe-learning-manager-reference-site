@@ -1376,6 +1376,8 @@
   "text.externallearning.startDate": "Start Date",
   "text.externallearning.endDate": "End Date",
   "text.externallearning.bothStartEndDate": "Both Start & End Date",
+  "text.externallearning.minutes": "Minutes",
+  "text.externallearning.hours": "Hours",
   "text.externallearning.years": "Years",
   "text.externallearning.months": "Months",
   "text.externallearning.days": "Days",

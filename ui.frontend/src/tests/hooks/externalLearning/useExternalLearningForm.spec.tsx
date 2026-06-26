@@ -250,7 +250,8 @@ describe('useExternalLearningForm', () => {
       const payload: any = result.current.buildPayload();
       const dateField = payload.data.attributes.fields.find((f: any) => f.id === 'date');
       expect(dateField.value.start_date).toBe('2026-03-15T00:00:00Z');
-      expect(dateField.value.end_date).toBeNull();
+      // Only the selected date is sent — end_date key is omitted entirely.
+      expect('end_date' in dateField.value).toBe(false);
     });
 
     it('buildPayload_dateFieldBoth_buildsBothDates', () => {
@@ -288,28 +289,28 @@ describe('useExternalLearningForm', () => {
       expect(scoreField.value.max_score).toBeNull();
     });
 
-    it('buildPayload_durationField_buildsCombinedString', () => {
+    it('buildPayload_durationField_buildsTimeSpanPeriodObject', () => {
       const { result } = renderHook(makeSettings());
-      // Dropdown emits title-case unit keys (Years/Months/Days); payload forwards them verbatim.
-      act(() => { result.current.setFieldValue('duration', { value: '3', unit: 'Months' }); });
+      // Dropdown emits the period enum (MINUTES/HOURS/DAYS/MONTHS/YEARS); timeSpan is numeric.
+      act(() => { result.current.setFieldValue('duration', { timeSpan: '3', period: 'MONTHS' }); });
 
       const payload: any = result.current.buildPayload();
       const durationField = payload.data.attributes.fields.find((f: any) => f.id === 'duration');
-      expect(durationField.value).toBe('3 Months');
+      expect(durationField.value).toEqual({ timeSpan: 3, period: 'MONTHS' });
     });
 
-    it('buildPayload_durationField_defaultsToYearsWhenUnitMissing', () => {
+    it('buildPayload_durationField_defaultsToYearsWhenPeriodMissing', () => {
       const { result } = renderHook(makeSettings());
-      act(() => { result.current.setFieldValue('duration', { value: '5' }); });
+      act(() => { result.current.setFieldValue('duration', { timeSpan: '5' }); });
 
       const payload: any = result.current.buildPayload();
       const durationField = payload.data.attributes.fields.find((f: any) => f.id === 'duration');
-      expect(durationField.value).toBe('5 Years');
+      expect(durationField.value).toEqual({ timeSpan: 5, period: 'YEARS' });
     });
 
-    it('buildPayload_durationField_emptyValue_isNull', () => {
+    it('buildPayload_durationField_emptyTimeSpan_isNull', () => {
       const { result } = renderHook(makeSettings());
-      act(() => { result.current.setFieldValue('duration', { value: '', unit: 'Months' }); });
+      act(() => { result.current.setFieldValue('duration', { timeSpan: '', period: 'MONTHS' }); });
 
       const payload: any = result.current.buildPayload();
       const durationField = payload.data.attributes.fields.find((f: any) => f.id === 'duration');
@@ -327,11 +328,12 @@ describe('useExternalLearningForm', () => {
 
       const payload: any = result.current.buildPayload();
       const dateField = payload.data.attributes.fields.find((f: any) => f.id === 'date');
-      expect(dateField.value.start_date).toBeNull();
+      // Only the selected date is sent — start_date key is omitted entirely.
+      expect('start_date' in dateField.value).toBe(false);
       expect(dateField.value.end_date).toBe('2026-06-30T00:00:00Z');
     });
 
-    it('buildPayload_dateFieldBothMissingEnd_setsEndDateNull', () => {
+    it('buildPayload_dateFieldBothMissingEnd_omitsEndDate', () => {
       const { result } = renderHook(makeSettings());
       const startMock = { toString: () => '2026-01-01' };
 
@@ -343,7 +345,19 @@ describe('useExternalLearningForm', () => {
       const payload: any = result.current.buildPayload();
       const dateField = payload.data.attributes.fields.find((f: any) => f.id === 'date');
       expect(dateField.value.start_date).toBe('2026-01-01T00:00:00Z');
-      expect(dateField.value.end_date).toBeNull();
+      expect('end_date' in dateField.value).toBe(false);
+    });
+
+    it('buildPayload_dateFieldNoSelection_isNull', () => {
+      const { result } = renderHook(makeSettings());
+
+      act(() => {
+        result.current.setDateTypes((prev: any) => ({ ...prev, date: 'startDate' }));
+      });
+
+      const payload: any = result.current.buildPayload();
+      const dateField = payload.data.attributes.fields.find((f: any) => f.id === 'date');
+      expect(dateField.value).toBeNull();
     });
 
     it('buildPayload_customDropdownField_includesOptionId', () => {

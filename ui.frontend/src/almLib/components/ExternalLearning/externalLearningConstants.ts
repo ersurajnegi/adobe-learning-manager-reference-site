@@ -14,6 +14,24 @@ export const STATUS_STYLE_KEY: Record<ExternalLearningStatus, string> = {
   PENDING: 'statusPending',
 };
 
+export type DurationPeriod = 'MINUTES' | 'HOURS' | 'DAYS' | 'MONTHS' | 'YEARS';
+
+// Dropdown options for the duration field. The `key` is the enum sent in the
+// payload (`duration.period`); `labelKey` is the i18n key for the visible label.
+export const DURATION_PERIODS: ReadonlyArray<{ key: DurationPeriod; labelKey: string }> = [
+  { key: 'MINUTES', labelKey: 'text.externallearning.minutes' },
+  { key: 'HOURS', labelKey: 'text.externallearning.hours' },
+  { key: 'DAYS', labelKey: 'text.externallearning.days' },
+  { key: 'MONTHS', labelKey: 'text.externallearning.months' },
+  { key: 'YEARS', labelKey: 'text.externallearning.years' },
+];
+
+export const DEFAULT_DURATION_PERIOD: DurationPeriod = 'YEARS';
+
+export const getDurationPeriodLabelKey = (period: string): string =>
+  DURATION_PERIODS.find(p => p.key === period)?.labelKey ||
+  `text.externallearning.${DEFAULT_DURATION_PERIOD.toLowerCase()}`;
+
 export const ACCEPTED_FILE_TYPES = [
   'application/pdf',
   'image/jpeg',

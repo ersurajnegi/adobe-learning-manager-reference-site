@@ -196,6 +196,33 @@ describe('externalLearningDetailUtils', () => {
       ).toBe('-');
     });
 
+    it('formats duration as timeSpan + translated period label', () => {
+      expect(
+        renderFieldValue(
+          makeField({ id: 'duration', type: 'TEXT', rawValue: { timeSpan: 8, period: 'HOURS' } }),
+          'en-US'
+        )
+      ).toBe('8 text.externallearning.hours');
+    });
+
+    it('falls back to years label for an unknown duration period', () => {
+      expect(
+        renderFieldValue(
+          makeField({ id: 'duration', type: 'TEXT', rawValue: { timeSpan: 2, period: 'WEEKS' } }),
+          'en-US'
+        )
+      ).toBe('2 text.externallearning.years');
+    });
+
+    it('returns dash when duration timeSpan is nullish', () => {
+      expect(
+        renderFieldValue(
+          makeField({ id: 'duration', type: 'TEXT', rawValue: { timeSpan: null, period: 'HOURS' } }),
+          'en-US'
+        )
+      ).toBe('-');
+    });
+
     it('resolves dropdown to localized label for matching option', () => {
       const field = makeField({
         id: 'cf:level',
@@ -282,6 +309,30 @@ describe('externalLearningDetailUtils', () => {
       expect(formValues.date.endDate.toString()).toBe('2026-06-30');
     });
 
+    it('produces startDate-only when end_date key is absent (new API shape)', () => {
+      const { formValues, dateTypes } = buildInitialFormState([
+        makeField({
+          id: 'date',
+          type: 'TIMESTAMP',
+          rawValue: { start_date: '2026-01-01T00:00:00Z' },
+        }),
+      ]);
+      expect(dateTypes.date).toBe('startDate');
+      expect(formValues.date.startDate.toString()).toBe('2026-01-01');
+    });
+
+    it('produces endDate-only when start_date key is absent (new API shape)', () => {
+      const { formValues, dateTypes } = buildInitialFormState([
+        makeField({
+          id: 'date',
+          type: 'TIMESTAMP',
+          rawValue: { end_date: '2026-06-30T00:00:00Z' },
+        }),
+      ]);
+      expect(dateTypes.date).toBe('endDate');
+      expect(formValues.date.endDate.toString()).toBe('2026-06-30');
+    });
+
     it('survives malformed legacy date strings without throwing', () => {
       const { formValues, dateTypes } = buildInitialFormState([
         makeField({
@@ -329,18 +380,25 @@ describe('externalLearningDetailUtils', () => {
       expect(formValues.score).toEqual({ achievedScore: '', maxScore: '' });
     });
 
-    it('parses duration into value + title-cased unit', () => {
+    it('reads duration timeSpan (as string) and period from object value', () => {
       const { formValues } = buildInitialFormState([
-        makeField({ id: 'duration', type: 'TEXT', rawValue: '5 YEARS' }),
+        makeField({ id: 'duration', type: 'TEXT', rawValue: { timeSpan: 5, period: 'HOURS' } }),
       ]);
-      expect(formValues.duration).toEqual({ value: '5', unit: 'Years' });
+      expect(formValues.duration).toEqual({ timeSpan: '5', period: 'HOURS' });
     });
 
-    it('defaults duration unit to Years when missing', () => {
+    it('defaults duration period to YEARS when missing', () => {
       const { formValues } = buildInitialFormState([
-        makeField({ id: 'duration', type: 'TEXT', rawValue: '5' }),
+        makeField({ id: 'duration', type: 'TEXT', rawValue: { timeSpan: 5 } }),
       ]);
-      expect(formValues.duration.unit).toBe('Years');
+      expect(formValues.duration.period).toBe('YEARS');
+    });
+
+    it('reads duration with empty timeSpan when nullish', () => {
+      const { formValues } = buildInitialFormState([
+        makeField({ id: 'duration', type: 'TEXT', rawValue: { timeSpan: null, period: 'DAYS' } }),
+      ]);
+      expect(formValues.duration).toEqual({ timeSpan: '', period: 'DAYS' });
     });
 
     it('passes other field values through unchanged', () => {

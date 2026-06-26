@@ -27,6 +27,14 @@ jest.mock('@components/ExternalLearning/externalLearningConstants', () => ({
   ACCEPTED_FILE_TYPES: ['application/pdf', 'image/jpeg', 'image/png'],
   safeGetFileName: jest.fn((url: string) => url.split('/').pop() || ''),
   getLocalizedRecord: jest.fn((record: any) => record?.en_US || ''),
+  DEFAULT_DURATION_PERIOD: 'YEARS',
+  DURATION_PERIODS: [
+    { key: 'MINUTES', labelKey: 'text.externallearning.minutes' },
+    { key: 'HOURS', labelKey: 'text.externallearning.hours' },
+    { key: 'DAYS', labelKey: 'text.externallearning.days' },
+    { key: 'MONTHS', labelKey: 'text.externallearning.months' },
+    { key: 'YEARS', labelKey: 'text.externallearning.years' },
+  ],
 }));
 
 jest.mock('react-aria-components', () => ({
@@ -756,11 +764,11 @@ describe('ExternalLearningFormFields – duration field', () => {
     expect(screen.getByText('alm.externallearning.duration')).toBeInTheDocument();
   });
 
-  it('validNumericInput_callsSetFieldValue', () => {
+  it('validNumericInput_callsSetFieldValueWithTimeSpan', () => {
     const setFieldValue = jest.fn();
     render(<ExternalLearningFormFields form={makeForm([makeDurationField()])} state={makeState({ setFieldValue })} />);
     fireEvent.change(screen.getByRole('textbox', { name: 'alm.externallearning.duration' }), { target: { value: '5' } });
-    expect(setFieldValue).toHaveBeenCalledWith('duration', expect.objectContaining({ value: '5' }));
+    expect(setFieldValue).toHaveBeenCalledWith('duration', expect.objectContaining({ timeSpan: '5' }));
   });
 
   it('emptyInput_callsSetFieldValue', () => {
@@ -768,11 +776,23 @@ describe('ExternalLearningFormFields – duration field', () => {
     render(
       <ExternalLearningFormFields
         form={makeForm([makeDurationField()])}
-        state={makeState({ setFieldValue, formValues: { duration: { value: '5', unit: 'Years' } } })}
+        state={makeState({ setFieldValue, formValues: { duration: { timeSpan: '5', period: 'YEARS' } } })}
       />
     );
     fireEvent.change(screen.getByRole('textbox', { name: 'alm.externallearning.duration' }), { target: { value: '' } });
-    expect(setFieldValue).toHaveBeenCalled();
+    expect(setFieldValue).toHaveBeenCalledWith('duration', expect.objectContaining({ timeSpan: '' }));
+  });
+
+  it('existingTimeSpan_showsValueInInput', () => {
+    render(
+      <ExternalLearningFormFields
+        form={makeForm([makeDurationField()])}
+        state={makeState({ formValues: { duration: { timeSpan: '8', period: 'HOURS' } } })}
+      />
+    );
+    expect(
+      (screen.getByRole('textbox', { name: 'alm.externallearning.duration' }) as HTMLInputElement).value
+    ).toBe('8');
   });
 
   it('invalidAlphaInput_doesNotCallSetFieldValue', () => {
@@ -782,11 +802,21 @@ describe('ExternalLearningFormFields – duration field', () => {
     expect(setFieldValue).not.toHaveBeenCalled();
   });
 
-  it('unitPickerChange_callsSetFieldValue', () => {
+  it('rendersAllPeriodOptions', () => {
+    render(<ExternalLearningFormFields form={makeForm([makeDurationField()])} state={makeState()} />);
+    expect(screen.getByText('text.externallearning.minutes')).toBeInTheDocument();
+    expect(screen.getByText('text.externallearning.hours')).toBeInTheDocument();
+    expect(screen.getByText('text.externallearning.days')).toBeInTheDocument();
+    expect(screen.getByText('text.externallearning.months')).toBeInTheDocument();
+    expect(screen.getByText('text.externallearning.years')).toBeInTheDocument();
+  });
+
+  it('periodPickerChange_callsSetFieldValueWithPeriod', () => {
     const setFieldValue = jest.fn();
     render(<ExternalLearningFormFields form={makeForm([makeDurationField()])} state={makeState({ setFieldValue })} />);
+    // Item mock uses the option's text as its value, so the change yields the translated label key.
     fireEvent.change(screen.getByLabelText('text.externallearning.duration'), { target: { value: 'text.externallearning.months' } });
-    expect(setFieldValue).toHaveBeenCalledWith('duration', expect.objectContaining({ unit: 'text.externallearning.months' }));
+    expect(setFieldValue).toHaveBeenCalledWith('duration', expect.objectContaining({ period: 'text.externallearning.months' }));
   });
 
   it('withFieldError_showsErrorParagraph', () => {

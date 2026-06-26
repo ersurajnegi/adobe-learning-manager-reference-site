@@ -25,6 +25,8 @@ import {
 import { ExternalLearningFormState } from '../../hooks/externalLearning/useExternalLearningForm';
 import {
   ACCEPTED_FILE_TYPES,
+  DEFAULT_DURATION_PERIOD,
+  DURATION_PERIODS,
   getLocalizedRecord,
   safeGetFileName,
 } from './externalLearningConstants';
@@ -220,25 +222,25 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
             <TextField
               aria-label={label}
               inputMode="numeric"
-              value={formValues[field.id]?.value || ''}
+              value={formValues[field.id]?.timeSpan || ''}
               onChange={val => {
                 if (val === '' || /^\d*$/.test(val))
-                  setFieldValue(field.id, { ...formValues[field.id], value: val });
+                  setFieldValue(field.id, { ...formValues[field.id], timeSpan: val });
               }}
               UNSAFE_className={styles.durationValueInput}
               validationState={fieldErrors[field.id] ? 'invalid' : undefined}
             />
             <Picker
               aria-label={GetTranslation('text.externallearning.duration')}
-              selectedKey={formValues[field.id]?.unit || 'Years'}
+              selectedKey={formValues[field.id]?.period || DEFAULT_DURATION_PERIOD}
               onSelectionChange={key =>
-                setFieldValue(field.id, { ...formValues[field.id], unit: key })
+                setFieldValue(field.id, { ...formValues[field.id], period: key })
               }
               UNSAFE_className={styles.durationPicker}
             >
-              <Item key="Years">{GetTranslation('text.externallearning.years')}</Item>
-              <Item key="Months">{GetTranslation('text.externallearning.months')}</Item>
-              <Item key="Days">{GetTranslation('text.externallearning.days')}</Item>
+              {DURATION_PERIODS.map(p => (
+                <Item key={p.key}>{GetTranslation(p.labelKey)}</Item>
+              ))}
             </Picker>
           </div>
           {fieldErrors[field.id] && renderError(fieldErrors[field.id])}

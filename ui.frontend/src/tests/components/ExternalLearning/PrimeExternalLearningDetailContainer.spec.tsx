@@ -218,6 +218,56 @@ describe('PrimeExternalLearningDetailContainer', () => {
     });
   });
 
+  describe('attachment actions', () => {
+    const VIEW = 'text.externallearning.detail.view';
+    const DOWNLOAD = 'text.externallearning.detail.download';
+
+    const renderWithAttachment = (url: string) => {
+      mockUseDetail.mockReturnValue(
+        makeHookResult({ submission: makeSubmission({ submissionUrl: url }) }) as any
+      );
+      render(<PrimeExternalLearningDetailContainer id="sub:1" />);
+    };
+
+    it('imageAttachment_showsViewAndDownload', () => {
+      renderWithAttachment('https://cdn.example.com/files/photo.png');
+      expect(screen.getByText(VIEW)).toBeInTheDocument();
+      expect(screen.getByText(DOWNLOAD)).toBeInTheDocument();
+    });
+
+    it('pdfAttachment_showsViewAndDownload', () => {
+      renderWithAttachment('https://cdn.example.com/files/report.pdf');
+      expect(screen.getByText(VIEW)).toBeInTheDocument();
+      expect(screen.getByText(DOWNLOAD)).toBeInTheDocument();
+    });
+
+    it('docxAttachment_showsOnlyDownload_noView', () => {
+      renderWithAttachment('https://cdn.example.com/files/notes.docx');
+      expect(screen.queryByText(VIEW)).toBeNull();
+      expect(screen.getByText(DOWNLOAD)).toBeInTheDocument();
+    });
+
+    it('docAttachment_showsOnlyDownload_noView', () => {
+      renderWithAttachment('https://cdn.example.com/files/notes.doc');
+      expect(screen.queryByText(VIEW)).toBeNull();
+      expect(screen.getByText(DOWNLOAD)).toBeInTheDocument();
+    });
+
+    it('clickView_opensPreviewDialog', () => {
+      renderWithAttachment('https://cdn.example.com/files/photo.png');
+      expect(screen.queryByTestId('attachment-preview')).toBeNull();
+      fireEvent.click(screen.getByText(VIEW));
+      expect(screen.getByTestId('attachment-preview')).toBeInTheDocument();
+    });
+
+    it('noAttachment_showsNoViewOrDownload', () => {
+      mockUseDetail.mockReturnValue(makeHookResult() as any); // submissionUrl: ''
+      render(<PrimeExternalLearningDetailContainer id="sub:1" />);
+      expect(screen.queryByText(VIEW)).toBeNull();
+      expect(screen.queryByText(DOWNLOAD)).toBeNull();
+    });
+  });
+
   describe('view/edit toggle', () => {
     it('clickEdit_showsInlineForm', () => {
       mockUseDetail.mockReturnValue(makeHookResult() as any);

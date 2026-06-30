@@ -15,7 +15,7 @@ import {
   PrimeLearningObjectInstanceEnrollment,
   PrimeLearningObjectResource,
 } from '../../../models/PrimeModels';
-import { MODULE_SCORING_TYPES } from '../../../utils/constants';
+import { MODULE_SCORING_TYPES, CALCULATED_PERCENT_DECIMALS } from '../../../utils/constants';
 import {
   formatGradebookPercent,
   getGradeFormLoResource,
@@ -24,6 +24,7 @@ import {
   getWeightedContributionPercent,
   getModuleStatusPill,
   getModuleFormatLabel,
+  roundCalculatedPercent,
 } from '../../../utils/gradebookUtils';
 import {
   getPreferredLocalizedMetadata,
@@ -80,7 +81,11 @@ const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
     scorePercent !== null
       ? GetTranslationsReplaced(
           'alm.overview.gradebook.scorePercentLine',
-          { percent: formatGradebookPercent(scorePercent) },
+          {
+            percent: parseFloat(
+              roundCalculatedPercent(scorePercent).toFixed(CALCULATED_PERCENT_DECIMALS)
+            ),
+          },
           true
         )
       : null;

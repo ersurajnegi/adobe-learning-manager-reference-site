@@ -195,7 +195,7 @@ export function normalizeGradebookMetricsModules(
   if (!shouldTreatAllTableModulesAsMandatory) {
     return tableModules;
   }
-  const  tableModulesWithMandatory: PrimeLearningObjectResource[] = [];
+  const tableModulesWithMandatory: PrimeLearningObjectResource[] = [];
   tableModules.forEach(module => {
     tableModulesWithMandatory.push({ ...module, mandatory: true });
   });
@@ -323,7 +323,7 @@ export function getWeightedContributionPercent(
   );
 }
 
-/** Backend aggregate percent — pass through as returned by the API. */
+/** Backend aggregate percent — rounded to {@link CALCULATED_PERCENT_DECIMALS} for display. */
 export function formatAggregateScore(
   score: NonNullable<PrimeLearningObjectInstanceEnrollment['score']> | null | undefined
 ): string {

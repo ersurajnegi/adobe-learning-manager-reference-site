@@ -150,7 +150,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
       expect(result.current!.aggregateFormatted).toBe('40%');
     });
 
-    it('passes through backend decimal aggregate score without FE rounding', () => {
+    it('formats backend decimal aggregate score to two decimal places', () => {
       mockGetEnrollment.mockReturnValue({
         hasPassed: false,
         loResourceGrades: [],

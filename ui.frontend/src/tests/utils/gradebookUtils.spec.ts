@@ -694,6 +694,7 @@ describe('gradebookUtils', () => {
       expect(roundCalculatedPercent(49.644)).toBe(49.64);
       expect(roundCalculatedPercent(49.646)).toBe(49.65);
       expect(roundCalculatedPercent(12.629999999999997)).toBe(12.63);
+      expect(roundCalculatedPercent(12)).toBe(12);
     });
   });
 
@@ -717,10 +718,11 @@ describe('gradebookUtils', () => {
   });
 
   describe('formatAggregateScore', () => {
-    it('passes through backend aggregate score without rounding', () => {
+    it('formats backend aggregate score to two decimal places', () => {
       expect(formatAggregateScore(82)).toBe('82%');
       expect(formatAggregateScore(86.65)).toBe('86.65%');
       expect(formatAggregateScore(12.63)).toBe('12.63%');
+      expect(formatAggregateScore(86.654)).toBe('86.65%');
     });
 
     it('returns empty string when score is null or NaN', () => {

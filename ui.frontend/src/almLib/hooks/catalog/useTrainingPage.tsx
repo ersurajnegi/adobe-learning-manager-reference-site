@@ -271,7 +271,7 @@ export const useTrainingPage = (
         });
         const errorMessage = loType && getErrorMessage(loType);
         if (errorMessage) {
-          trainingId.includes(PERSONALIZED_PATH)
+          loType === PERSONALIZED_PATH
             ? navigateToHomePageHandler(errorMessage)
             : navigateToCatalogPageHandler(errorMessage);
         }

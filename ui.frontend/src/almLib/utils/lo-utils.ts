@@ -670,6 +670,8 @@ export function determineLoType(trainingId: string) {
       return CERTIFICATION;
     case checkIncludes(trainingId, JOBAID):
       return JOBAID;
+    case checkIncludes(trainingId, PERSONALIZED_PATH):
+      return PERSONALIZED_PATH;
   }
 }
 

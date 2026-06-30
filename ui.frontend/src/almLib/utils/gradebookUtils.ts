@@ -333,7 +333,7 @@ export function formatAggregateScore(
   if (score === 0) {
     return '0%';
   }
-  return `${score}%`;
+  return `${roundCalculatedPercent(score)}%`;
 }
 
 /** Round FE-calculated percents to a fixed precision before display or downstream use. */

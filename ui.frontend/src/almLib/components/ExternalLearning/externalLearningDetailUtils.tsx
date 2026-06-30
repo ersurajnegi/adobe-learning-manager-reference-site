@@ -40,7 +40,8 @@ export const safeParseDate = (iso: string) => {
 };
 
 export const getFieldLabel = (field: EnrichedField): string => {
-  if (field.type === 'TIMESTAMP') {
+  // The date core field is identified by id (its type is now JSON_OBJECT, was TIMESTAMP).
+  if (field.type === 'TIMESTAMP' || field.id === 'date') {
     const { start_date, end_date } = field.rawValue || {};
     const hasStart = !isNullish(start_date);
     const hasEnd = !isNullish(end_date);
@@ -55,7 +56,7 @@ export const getFieldLabel = (field: EnrichedField): string => {
 export const renderFieldValue = (field: EnrichedField, locale: string): React.ReactNode => {
   const { type, rawValue, id, options } = field;
 
-  if (type === 'TIMESTAMP') {
+  if (type === 'TIMESTAMP' || id === 'date') {
     const { start_date, end_date } = rawValue || {};
     const hasStart = !isNullish(start_date);
     const hasEnd = !isNullish(end_date);
@@ -133,7 +134,7 @@ export const buildInitialFormState = (
     const val = f.rawValue;
     if (val == null) continue;
 
-    if (f.type === 'TIMESTAMP') {
+    if (f.type === 'TIMESTAMP' || f.id === 'date') {
       const sd = val.start_date;
       const ed = val.end_date;
       const startDate = !isNullish(sd) ? safeParseDate(sd) : null;

@@ -181,9 +181,11 @@ function makeFileUploadField(overrides: any = {}): any {
   };
 }
 
+// date/score/duration core fields are JSON_OBJECT on the backend now; the client
+// value shape is unchanged. Factories default to the new type.
 function makeScoreField(overrides: any = {}): any {
   return {
-    id: 'score', type: 'NUMBER', enabled: true, mandatory: false,
+    id: 'score', type: 'JSON_OBJECT', enabled: true, mandatory: false,
     label: 'alm.externallearning.score', description: '', editable: true, order: 0, default: false,
     ...overrides,
   };
@@ -207,7 +209,7 @@ function makeDescriptionField(overrides: any = {}): any {
 
 function makeDateField(overrides: any = {}): any {
   return {
-    id: 'date', type: 'TIMESTAMP', enabled: true, mandatory: false,
+    id: 'date', type: 'JSON_OBJECT', enabled: true, mandatory: false,
     label: 'alm.externallearning.date', description: '', editable: true, order: 3, default: true,
     ...overrides,
   };
@@ -215,7 +217,7 @@ function makeDateField(overrides: any = {}): any {
 
 function makeDurationField(overrides: any = {}): any {
   return {
-    id: 'duration', type: 'TEXT', enabled: true, mandatory: false,
+    id: 'duration', type: 'JSON_OBJECT', enabled: true, mandatory: false,
     label: 'alm.externallearning.duration', description: '', editable: true, order: 4, default: true,
     ...overrides,
   };

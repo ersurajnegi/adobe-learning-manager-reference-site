@@ -134,7 +134,7 @@ export const useExternalLearningForm = (
       if (!field.enabled || field.id === 'attachments') return;
       const rawValue = formValues[field.id];
       let value: any;
-      if (field.id === 'date' && field.type === 'TIMESTAMP') {
+      if (field.id === 'date') {
         const dt = dateTypes[field.id] || 'startDate';
         // Only include the keys that were actually selected — omit the rest entirely
         // (start only → start_date; end only → end_date; both → both keys).
@@ -150,12 +150,12 @@ export const useExternalLearningForm = (
             dateValue.end_date = `${rawValue.range.end.toString()}T00:00:00Z`;
         }
         value = Object.keys(dateValue).length ? dateValue : null;
-      } else if (field.id === 'score' && field.type === 'NUMBER') {
+      } else if (field.id === 'score') {
         value = {
           achieved_score: rawValue?.achievedScore ? Number(rawValue.achievedScore) : null,
           max_score: rawValue?.maxScore ? Number(rawValue.maxScore) : null,
         };
-      } else if (field.id === 'duration' && field.type === 'TEXT') {
+      } else if (field.id === 'duration') {
         value = rawValue?.timeSpan
           ? {
               timeSpan: Number(rawValue.timeSpan),
@@ -197,10 +197,10 @@ export const useExternalLearningForm = (
     form?.coreFields?.forEach((field: ExternalLearningField) => {
       if (!field.enabled || !field.mandatory) return;
       const rawValue = formValues[field.id];
-      if (field.id === 'date' && field.type === 'TIMESTAMP') checkTimestamp(field.id, rawValue);
-      else if (field.id === 'score' && field.type === 'NUMBER') {
+      if (field.id === 'date') checkTimestamp(field.id, rawValue);
+      else if (field.id === 'score') {
         if (!rawValue?.achievedScore || !rawValue?.maxScore) errors[field.id] = REQUIRED_ERROR;
-      } else if (field.id === 'duration' && field.type === 'TEXT') {
+      } else if (field.id === 'duration') {
         if (!rawValue?.timeSpan) errors[field.id] = REQUIRED_ERROR;
       } else if (field.type === 'FILE_UPLOAD') {
         if (!submissionUrl) errors[field.id] = REQUIRED_ERROR;

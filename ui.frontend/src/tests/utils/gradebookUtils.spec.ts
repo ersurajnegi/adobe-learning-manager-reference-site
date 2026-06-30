@@ -28,6 +28,7 @@ import {
   getModuleScorePercent,
   getWeightedContributionPercent,
   roundCalculatedPercent,
+  toGradebookPercentDisplay,
   isGradebookVisibleToLearner,
   isGradebookWeightApplicable,
   isResourceGradeCompleted,
@@ -695,6 +696,16 @@ describe('gradebookUtils', () => {
       expect(roundCalculatedPercent(49.646)).toBe(49.65);
       expect(roundCalculatedPercent(12.629999999999997)).toBe(12.63);
       expect(roundCalculatedPercent(12)).toBe(12);
+    });
+  });
+
+  describe('toGradebookPercentDisplay', () => {
+    it('rounds and trims trailing zeros for display', () => {
+      expect(toGradebookPercentDisplay(75)).toBe(75);
+      expect(toGradebookPercentDisplay(75.0)).toBe(75);
+      expect(toGradebookPercentDisplay(75.25)).toBe(75.25);
+      expect(toGradebookPercentDisplay(49.644)).toBe(49.64);
+      expect(toGradebookPercentDisplay(12.629999999999997)).toBe(12.63);
     });
   });
 

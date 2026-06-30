@@ -333,12 +333,17 @@ export function formatAggregateScore(
   if (score === 0) {
     return '0%';
   }
-  return `${roundCalculatedPercent(score)}%`;
+  return `${toGradebookPercentDisplay(score)}%`;
 }
 
 /** Round FE-calculated percents to a fixed precision before display or downstream use. */
 export function roundCalculatedPercent(value: number): number {
   return Math.round(value * 10 ** CALCULATED_PERCENT_DECIMALS) / 10 ** CALCULATED_PERCENT_DECIMALS;
+}
+
+/** Round and normalize a percent for display (max 2 decimals, trailing zeros trimmed). */
+export function toGradebookPercentDisplay(value: number): number {
+  return parseFloat(roundCalculatedPercent(value).toFixed(CALCULATED_PERCENT_DECIMALS));
 }
 
 /** Format FE-calculated percents (module score %, contribution) with rounding applied. */
@@ -348,11 +353,11 @@ export function formatGradebookPercent(
   if (value == null || Number.isNaN(value)) {
     return '';
   }
-  const rounded = roundCalculatedPercent(value);
-  if (rounded === 0) {
+  const displayValue = toGradebookPercentDisplay(value);
+  if (displayValue === 0) {
     return '0%';
   }
-  return `${parseFloat(rounded.toFixed(CALCULATED_PERCENT_DECIMALS))}%`;
+  return `${displayValue}%`;
 }
 
 const capitalizeFirstChar = (input: string) =>

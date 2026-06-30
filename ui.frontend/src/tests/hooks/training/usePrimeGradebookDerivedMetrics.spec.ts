@@ -150,6 +150,23 @@ describe('usePrimeGradebookDerivedMetrics', () => {
       expect(result.current!.aggregateFormatted).toBe('40%');
     });
 
+    it('formats backend decimal aggregate score to two decimal places', () => {
+      mockGetEnrollment.mockReturnValue({
+        hasPassed: false,
+        loResourceGrades: [],
+        score: 86.65,
+      });
+      const { result } = renderHook(() =>
+        usePrimeGradebookDerivedMetrics({
+          training: makeTraining(),
+          trainingInstance: makeInstance(),
+          loResources: [makeResource('r1', { weight: 100 })],
+          contentLocale: 'en-US',
+        })
+      );
+      expect(result.current!.aggregateFormatted).toBe('86.65%');
+    });
+
     it('returns 0% (not a dash) when enrollment.score is 0', () => {
       mockGetEnrollment.mockReturnValue({
         hasPassed: false,

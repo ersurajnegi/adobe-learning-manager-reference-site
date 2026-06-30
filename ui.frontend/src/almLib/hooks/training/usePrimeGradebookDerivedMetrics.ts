@@ -18,7 +18,7 @@ import {
 } from '../../models/PrimeModels';
 import { getEnrollment } from '../../utils/hooks';
 import {
-  formatGradebookPercent,
+  formatAggregateScore,
   getGradeFormLoResource,
   getGradebookPassingCriteriaText,
   getGradebookProgressMetrics,
@@ -104,7 +104,7 @@ export const usePrimeGradebookDerivedMetrics = (
   const aggregateFormatted = useMemo(
     () =>
       typeof enrollment?.score === 'number' && !Number.isNaN(enrollment.score)
-        ? formatGradebookPercent(enrollment.score)
+        ? formatAggregateScore(enrollment.score)
         : GetTranslation('alm.overview.gradebook.scoreDash', true),
     [enrollment?.score]
   );

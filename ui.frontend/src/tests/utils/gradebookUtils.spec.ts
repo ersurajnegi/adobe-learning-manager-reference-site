@@ -12,6 +12,7 @@ governing permissions and limitations under the License.
 
 import * as translationService from '../../almLib/utils/translationService';
 import {
+  formatAggregateScore,
   formatGradebookPercent,
   getGradeFormLoResource,
   getGradebookProgressMetrics,
@@ -26,6 +27,8 @@ import {
   GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_REQUIRED_MODULES,
   getModuleScorePercent,
   getWeightedContributionPercent,
+  roundCalculatedPercent,
+  toGradebookPercentDisplay,
   isGradebookVisibleToLearner,
   isGradebookWeightApplicable,
   isResourceGradeCompleted,
@@ -679,6 +682,30 @@ describe('gradebookUtils', () => {
         const grade = { score: 50, highestScore: 90, maxScore: 100 } as any;
         expect(getModuleScorePercent(grade, null)).toBe(50);
       });
+
+      it('rounds repeating-decimal module score percents to two places', () => {
+        expect(getModuleScorePercent({ score: 63.154, maxScore: 100 } as any, null)).toBe(63.15);
+        expect(getModuleScorePercent({ score: 1, maxScore: 3 } as any, null)).toBe(33.33);
+      });
+    });
+  });
+
+  describe('roundCalculatedPercent', () => {
+    it('rounds to two decimal places using half-up rounding', () => {
+      expect(roundCalculatedPercent(49.644)).toBe(49.64);
+      expect(roundCalculatedPercent(49.646)).toBe(49.65);
+      expect(roundCalculatedPercent(12.629999999999997)).toBe(12.63);
+      expect(roundCalculatedPercent(12)).toBe(12);
+    });
+  });
+
+  describe('toGradebookPercentDisplay', () => {
+    it('rounds and trims trailing zeros for display', () => {
+      expect(toGradebookPercentDisplay(75)).toBe(75);
+      expect(toGradebookPercentDisplay(75.0)).toBe(75);
+      expect(toGradebookPercentDisplay(75.25)).toBe(75.25);
+      expect(toGradebookPercentDisplay(49.644)).toBe(49.64);
+      expect(toGradebookPercentDisplay(12.629999999999997)).toBe(12.63);
     });
   });
 
@@ -693,6 +720,29 @@ describe('gradebookUtils', () => {
     it('clamps the result to [0, 100]', () => {
       expect(getWeightedContributionPercent(100, 200)).toBe(100);
       expect(getWeightedContributionPercent(-50, 80)).toBe(0);
+    });
+
+    it('rounds decimal contributions to two places', () => {
+      expect(getWeightedContributionPercent(20, 63.15)).toBe(12.63);
+      expect(getWeightedContributionPercent(20, 63.154)).toBe(12.63);
+    });
+  });
+
+  describe('formatAggregateScore', () => {
+    it('formats backend aggregate score to two decimal places', () => {
+      expect(formatAggregateScore(82)).toBe('82%');
+      expect(formatAggregateScore(86.65)).toBe('86.65%');
+      expect(formatAggregateScore(12.63)).toBe('12.63%');
+      expect(formatAggregateScore(86.654)).toBe('86.65%');
+    });
+
+    it('returns empty string when score is null or NaN', () => {
+      expect(formatAggregateScore(null)).toBe('');
+      expect(formatAggregateScore(Number.NaN)).toBe('');
+    });
+
+    it('returns 0% for zero score', () => {
+      expect(formatAggregateScore(0)).toBe('0%');
     });
   });
 
@@ -720,6 +770,7 @@ describe('gradebookUtils', () => {
       expect(formatGradebookPercent(49.66)).toBe('49.66%');
       expect(formatGradebookPercent(49.644)).toBe('49.64%');
       expect(formatGradebookPercent(49.646)).toBe('49.65%');
+      expect(formatGradebookPercent(12.629999999999997)).toBe('12.63%');
     });
   });
 });

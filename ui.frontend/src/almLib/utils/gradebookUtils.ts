@@ -29,6 +29,7 @@ import {
   PREWORK,
   TESTOUT,
   VIRTUAL_CLASSROOM,
+  CALCULATED_PERCENT_DECIMALS,
 } from './constants';
 
 /** i18n keys for gradebook passing-criteria banner (shared by utils and tests). */
@@ -194,7 +195,7 @@ export function normalizeGradebookMetricsModules(
   if (!shouldTreatAllTableModulesAsMandatory) {
     return tableModules;
   }
-  return tableModules.map(module => Object.assign(module, { mandatory: true }));
+  return tableModules.map(module => ({ ...module, mandatory: true }));
 }
 
 export function getGradebookCompletionTargetN(modules: PrimeLearningObjectResource[]): number {
@@ -305,7 +306,7 @@ export function getModuleScorePercent(
   if (rawScore == null || maxScore == null || maxScore === 0) {
     return null;
   }
-  return Math.max(0, Math.min(100, (rawScore / maxScore) * 100));
+  return roundCalculatedPercent(Math.max(0, Math.min(100, (rawScore / maxScore) * 100)));
 }
 
 /** Contribution to weighted aggregate: (weight% × module score%) / 100. */
@@ -313,17 +314,46 @@ export function getWeightedContributionPercent(
   weightPercent: NonNullable<PrimeLearningObjectResource['weight']>,
   moduleScorePercent: number
 ): number {
-  return Math.max(0, Math.min(100, (weightPercent * moduleScorePercent) / 100));
+  return roundCalculatedPercent(
+    Math.max(0, Math.min(100, (weightPercent * moduleScorePercent) / 100))
+  );
 }
 
-/** Format percentage for gradebook (up to two decimals, trailing zeros trimmed). */
+/** Backend aggregate percent — rounded to {@link CALCULATED_PERCENT_DECIMALS} for display. */
+export function formatAggregateScore(
+  score: NonNullable<PrimeLearningObjectInstanceEnrollment['score']> | null | undefined
+): string {
+  if (score == null || Number.isNaN(score)) {
+    return '';
+  }
+  if (score === 0) {
+    return '0%';
+  }
+  return `${toGradebookPercentDisplay(score)}%`;
+}
+
+/** Round FE-calculated percents to a fixed precision before display or downstream use. */
+export function roundCalculatedPercent(value: number): number {
+  return Math.round(value * 10 ** CALCULATED_PERCENT_DECIMALS) / 10 ** CALCULATED_PERCENT_DECIMALS;
+}
+
+/** Round and normalize a percent for display (max 2 decimals, trailing zeros trimmed). */
+export function toGradebookPercentDisplay(value: number): number {
+  return parseFloat(roundCalculatedPercent(value).toFixed(CALCULATED_PERCENT_DECIMALS));
+}
+
+/** Format FE-calculated percents (module score %, contribution) with rounding applied. */
 export function formatGradebookPercent(
   value: NonNullable<PrimeLearningObjectInstanceEnrollment['score']>
 ): string {
-  if (value === 0) {
+  if (value == null || Number.isNaN(value)) {
+    return '';
+  }
+  const displayValue = toGradebookPercentDisplay(value);
+  if (displayValue === 0) {
     return '0%';
   }
-  return `${parseFloat(value.toFixed(2))}%`;
+  return `${displayValue}%`;
 }
 
 const capitalizeFirstChar = (input: string) =>

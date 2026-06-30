@@ -480,6 +480,9 @@ export const GRADEBOOK_STATES = {
   IN_PROGRESS: 'IN_PROGRESS',
 } as const;
 
+/** Decimal places for FE-calculated gradebook percents (module score %, contribution). */
+export const CALCULATED_PERCENT_DECIMALS = 2;
+
 export const COURSE_OVERVIEW_TAB_KEYS = {
   MODULES: 'Modules',
   GRADEBOOK: 'Gradebook',

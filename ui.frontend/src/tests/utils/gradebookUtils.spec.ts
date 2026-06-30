@@ -27,6 +27,7 @@ import {
   GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_REQUIRED_MODULES,
   getModuleScorePercent,
   getWeightedContributionPercent,
+  roundCalculatedPercent,
   isGradebookVisibleToLearner,
   isGradebookWeightApplicable,
   isResourceGradeCompleted,
@@ -681,10 +682,18 @@ describe('gradebookUtils', () => {
         expect(getModuleScorePercent(grade, null)).toBe(50);
       });
 
-      it('rounds decimal module score percents to two places', () => {
-        const grade = { score: 63.15, highestScore: 90, maxScore: 100 } as any;
-        expect(getModuleScorePercent(grade, null)).toBe(63.15);
+      it('rounds repeating-decimal module score percents to two places', () => {
+        expect(getModuleScorePercent({ score: 63.154, maxScore: 100 } as any, null)).toBe(63.15);
+        expect(getModuleScorePercent({ score: 1, maxScore: 3 } as any, null)).toBe(33.33);
       });
+    });
+  });
+
+  describe('roundCalculatedPercent', () => {
+    it('rounds to two decimal places using half-up rounding', () => {
+      expect(roundCalculatedPercent(49.644)).toBe(49.64);
+      expect(roundCalculatedPercent(49.646)).toBe(49.65);
+      expect(roundCalculatedPercent(12.629999999999997)).toBe(12.63);
     });
   });
 
@@ -703,6 +712,7 @@ describe('gradebookUtils', () => {
 
     it('rounds decimal contributions to two places', () => {
       expect(getWeightedContributionPercent(20, 63.15)).toBe(12.63);
+      expect(getWeightedContributionPercent(20, 63.154)).toBe(12.63);
     });
   });
 

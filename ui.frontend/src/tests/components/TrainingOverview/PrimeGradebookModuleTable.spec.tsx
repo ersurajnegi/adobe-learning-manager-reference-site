@@ -553,5 +553,19 @@ describe('PrimeGradebookModuleTable', () => {
       expect(container.textContent).toContain('alm.overview.gradebook.scoreFraction[score:40,max:100]');
       expect(container.textContent).not.toContain('score:80,max:100');
     });
+
+    it('rounds floating-point scores to two decimal places in the score fraction line', () => {
+      mockgetGradeFormLoResource.mockReturnValue(
+        makeGrade({ score: 66.66999816894531, maxScore: 100 })
+      );
+      mockGetModuleScorePercent.mockReturnValue(66.67);
+      const { container } = renderWithSpectrum(
+        <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />
+      );
+      expect(container.textContent).toContain(
+        'alm.overview.gradebook.scoreFraction[score:66.67,max:100]'
+      );
+      expect(container.textContent).not.toContain('66.66999816894531');
+    });
   });
 });

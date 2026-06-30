@@ -940,30 +940,28 @@ describe('PrimeCommunityPosts', () => {
   });
 
   describe('Error Handling', () => {
-      const addPostButton = screen.getByTestId('add-post-button');
+    const addPostButton = screen.getByTestId('add-post-button');
 
-      await expect(async () => {
-        await act(async () => {
-          fireEvent.click(addPostButton);
-          await Promise.resolve();
-        });
-      }).not.toThrow();
-    });
-
-    it('should handle missing board.id', () => {
-      const boardWithoutId = { visibility: 'PRIVATE' };
-      expect(() => renderComponent({ board: boardWithoutId })).not.toThrow();
-    });
-
-    it('should handle undefined user response', async () => {
-      mockGetALMUser.mockResolvedValueOnce({ user: undefined } as any);
-      renderComponent();
-
+    await expect(async () => {
       await act(async () => {
+        fireEvent.click(addPostButton);
         await Promise.resolve();
       });
-      expect(screen.queryByTestId('add-post')).toBeFalsy();
-    });
+    }).not.toThrow();
+  });
 
+  it('should handle missing board.id', () => {
+    const boardWithoutId = { visibility: 'PRIVATE' };
+    expect(() => renderComponent({ board: boardWithoutId })).not.toThrow();
+  });
+
+  it('should handle undefined user response', async () => {
+    mockGetALMUser.mockResolvedValueOnce({ user: undefined } as any);
+    renderComponent();
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(screen.queryByTestId('add-post')).toBeFalsy();
   });
 });

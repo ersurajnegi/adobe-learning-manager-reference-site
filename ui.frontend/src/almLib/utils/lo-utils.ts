@@ -687,6 +687,8 @@ export function getErrorMessage(loType: string) {
       return GetTranslation('alm.no.permission.error.text.cert', true);
     case JOBAID:
       return GetTranslation('alm.no.permission.error.text.jobAid', true);
+    case PERSONALIZED_PATH:
+      return GetTranslation('alm.personalizedPath.no.access.error', true);
   }
 }
 //If authorDetails has ExternalAuthor as name then course is not external

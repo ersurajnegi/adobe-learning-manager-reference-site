@@ -53,7 +53,7 @@
   "alm.personalizedPath.delete.confirmation.message": "This will permanently remove your learning path and progress. This action can't be undone.",
   "alm.personalizedPath.delete.success": "Path deleted successfully.",
   "alm.personalizedPath.delete.error": "Failed to delete path. Please try again.",
-  "alm.personalizedPath.no.access.error": "You don't have access to one or more courses. Please ask the sender to request access from the administrator.",
+  "alm.personalizedPath.no.access.error": "You don't have access to one or more |||COURSE|||. Please ask the sender to request access from the administrator.",
   "alm.training.virtualCoachJobAids": "Virtual Coach |||JOB_AID|||",
   "alm.strip.virtualcoach.title": "Learn with Virtual Coach",
   "alm.strip.virtualcoach.description": "Get realistic practice, instant feedback, and personalized insights - anytime, at your pace.",

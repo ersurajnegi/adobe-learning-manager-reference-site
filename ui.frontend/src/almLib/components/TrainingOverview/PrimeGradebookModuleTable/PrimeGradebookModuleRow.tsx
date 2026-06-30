@@ -80,7 +80,7 @@ const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
     scorePercent !== null
       ? GetTranslationsReplaced(
           'alm.overview.gradebook.scorePercentLine',
-          { percent: parseFloat(scorePercent.toFixed(2)) },
+          { percent: formatGradebookPercent(scorePercent) },
           true
         )
       : null;

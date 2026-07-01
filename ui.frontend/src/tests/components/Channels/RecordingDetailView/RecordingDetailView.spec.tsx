@@ -14,6 +14,15 @@ import { render, fireEvent } from '@testing-library/react';
 import RecordingDetailView from '@components/Channels/RecordingDetailView/RecordingDetailView';
 import { EVCChannel, EVCRecording } from '@models/ChannelModels';
 
+// jsdom (used in CI) does not implement CSS.escape, which @react-aria/selection
+// calls when the collapsed Breadcrumbs overflow menu opens. Provide a polyfill so
+// the back-breadcrumb interaction test runs across all jsdom versions.
+if (typeof (globalThis as any).CSS === 'undefined') {
+  (globalThis as any).CSS = {};
+}
+(globalThis as any).CSS.escape = (value: string): string =>
+  String(value).replace(/[^a-zA-Z0-9_-]/g, ch => '\\' + ch);
+
 jest.mock('@hooks/channels/useRecordingSocial', () => ({
   useRecordingSocial: () => ({
     stats: { likeCount: 3, viewCount: 10, commentCount: 1, isLiked: false, postId: 'p1' },

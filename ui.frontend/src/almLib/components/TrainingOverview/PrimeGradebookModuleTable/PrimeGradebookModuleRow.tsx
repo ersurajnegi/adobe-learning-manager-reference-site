@@ -111,7 +111,6 @@ const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
   const typeSubtitle = getModuleFormatLabel(loResource);
 
   const isMandatory = loResource.mandatory === true;
-  const showOptional = hasOptionalLoResources && !isMandatory;
   return (
     <tr className={styles.row} data-automationid={`gradebook-row-${loResource.id}`}>
       <td className={styles.cellModule}>
@@ -127,21 +126,14 @@ const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
               </span>
             </>
           ) : null}
-          {isMandatory ? (
+          {isMandatory && (
             <span
               className={styles.pillRequired}
               data-automationid={`gradebook-required-${loResource.id}`}
             >
               {GetTranslation('alm.overview.section.required', true)}
             </span>
-          ) : showOptional ? (
-            <span
-              className={styles.optionalInline}
-              data-automationid={`gradebook-optional-${loResource.id}`}
-            >
-              {GetTranslation('alm.overview.section.optional', true)}
-            </span>
-          ) : null}
+          )}
           {moduleScoring ? (
             <>
               <span className={styles.moduleMetaSep} aria-hidden="true">

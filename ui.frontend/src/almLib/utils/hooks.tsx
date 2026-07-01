@@ -447,6 +447,8 @@ const useRatingsTemplate = (
       <div
         className={`${ratingsContainer} ${starContainer}`}
         title={ratingLabel}
+        aria-label={ratingLabel}
+        role="img"
         data-automationid={`${training?.localizedMetadata[0]?.name}-ratingContainer`}
       >
         {<Star />}

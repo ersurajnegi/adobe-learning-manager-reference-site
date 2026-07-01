@@ -1277,7 +1277,6 @@ const PrimeModuleItem: React.FC<{
           <div className={isMobileScreen ? styles.moduleIconContainer : ''}>
             <div
               className={styles.icon}
-              aria-hidden="true"
               data-automationid={`${name}-module-icon`}
               title={moduleIconTitle}
             >
@@ -1289,9 +1288,12 @@ const PrimeModuleItem: React.FC<{
                 ''
               )}
               {moduleIcon}
-
               {isModuleCompletedAndPassed() && isParentEnrollmentValid ? (
-                <span className={styles.modulePassed}>
+                <span
+                  className={styles.modulePassed}
+                  role="img"
+                  aria-label={GetTranslation('alm.mqa.moduleCompletes', true)}
+                >
                   <CheckmarkCircle aria-hidden="true" />
                 </span>
               ) : isModuleLocked ? (

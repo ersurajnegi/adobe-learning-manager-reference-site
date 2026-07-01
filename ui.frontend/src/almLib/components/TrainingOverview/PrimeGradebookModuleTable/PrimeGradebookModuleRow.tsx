@@ -110,8 +110,9 @@ const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
   const title = meta?.name ?? '';
   const typeSubtitle = getModuleFormatLabel(loResource);
 
-  const showRequired = loResource.mandatory === true;
-  const showOptional = hasOptionalLoResources && loResource.mandatory === false;
+  const isMandatory = loResource.mandatory === true;
+  const showRequired = isMandatory;
+  const showOptional = hasOptionalLoResources && !isMandatory;
   return (
     <tr className={styles.row} data-automationid={`gradebook-row-${loResource.id}`}>
       <td className={styles.cellModule}>

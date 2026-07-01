@@ -37,6 +37,10 @@ jest.mock('@hooks/channels/useRecordingComments', () => ({
   }),
 }));
 
+jest.mock('@hooks/channels/useRecordingView', () => ({
+  useRecordingView: () => ({ trackView: jest.fn() }),
+}));
+
 jest.mock('@utils/translationService', () => ({
   GetTranslation: (key: string) => key,
   GetTranslationsReplaced: (key: string) => key,
@@ -125,22 +129,32 @@ describe('RecordingDetailView', () => {
     expect(getByText('Alice Smith')).toBeTruthy();
   });
 
-  it('calls onBack when back button is clicked', () => {
-    const { getByText } = renderDetailView();
-    fireEvent.click(getByText('evc.learner.btn.back'));
+  it('calls onBack when the back breadcrumb is selected', async () => {
+    const { container, findByText } = renderDetailView();
+    // Spectrum Breadcrumbs collapses leading items into an overflow menu in jsdom.
+    fireEvent.click(container.querySelector('button[aria-haspopup="true"]')!);
+    fireEvent.click(await findByText('evc.learner.btn.back'));
     expect(onBack).toHaveBeenCalledTimes(1);
   });
 
-  it('renders watch video link pointing to safe URL', () => {
+  it('opens watch video in a new tab with a safe URL', () => {
+    const openSpy = jest.spyOn(window, 'open').mockImplementation(() => null);
     const { getByText } = renderDetailView();
-    const link = getByText('evc.learner.btn.watchVideo').closest('a');
-    expect(link?.getAttribute('href')).toBe('https://example.com/video');
+    fireEvent.click(getByText('evc.learner.btn.watchVideo').closest('button')!);
+    expect(openSpy).toHaveBeenCalledWith(
+      'https://example.com/video',
+      '_blank',
+      'noopener,noreferrer'
+    );
+    openSpy.mockRestore();
   });
 
-  it('watch link href is undefined for non-http URL', () => {
+  it('does not open watch video for a non-http URL', () => {
+    const openSpy = jest.spyOn(window, 'open').mockImplementation(() => null);
     const { getByText } = renderDetailView({ url: 'javascript:alert(1)' });
-    const link = getByText('evc.learner.btn.watchVideo').closest('a');
-    expect(link?.getAttribute('href')).toBeNull();
+    fireEvent.click(getByText('evc.learner.btn.watchVideo').closest('button')!);
+    expect(openSpy).not.toHaveBeenCalled();
+    openSpy.mockRestore();
   });
 
   it('shows unavailable button when recording is deleted', () => {

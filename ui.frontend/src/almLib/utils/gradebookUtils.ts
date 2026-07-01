@@ -173,34 +173,32 @@ export function getGradebookVisibleModules(
   }
 
   const coreModules = loResources.filter(isGradebookWeightApplicable);
-
   if (training.gradebookAllModules !== false) {
     return coreModules;
   }
 
+  const totalModulesCount = coreModules.length;
   const isDefaultMandatory = training.loResourceCompletionCount;
   if (isDefaultMandatory) {
-    return coreModules.filter(moduleResource => {
-      const moduleWeight = getModuleGradebookWeight(moduleResource);
-      return moduleWeight !== null && moduleWeight > 0;
-    });
+    return coreModules;
   }
 
-  // TODO: check this logic again.
   const passingScore = training.gradebookPassingScore;
-  if (passingScore != null && passingScore > 0) {
+  if (passingScore === 0 && training.loResourceCompletionCount < totalModulesCount) {
     return coreModules.filter(moduleResource => {
-      if (!moduleResource.mandatory && isDefaultMandatory) {
-        return false;
-      }
       const moduleWeight = getModuleGradebookWeight(moduleResource);
       return moduleWeight !== null && moduleWeight > 0;
     });
   }
-
   return coreModules.filter(moduleResource => {
-    const moduleWeight = getModuleGradebookWeight(moduleResource);
-    return moduleWeight !== null && moduleWeight > 0;
+    const isMandatory = moduleResource.mandatory === true;
+    const moduleWeight = getModuleGradebookWeight(moduleResource)
+    if (passingScore != null && passingScore > 0) {
+      const hasWeight = moduleWeight !== null && moduleWeight > 0;
+      return isMandatory && hasWeight;
+    }
+
+    return isMandatory;
   });
 }
 

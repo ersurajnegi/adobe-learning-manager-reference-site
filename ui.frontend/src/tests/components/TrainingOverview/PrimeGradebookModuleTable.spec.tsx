@@ -194,14 +194,15 @@ describe('PrimeGradebookModuleTable', () => {
       expect(container.querySelector('[data-automationid="gradebook-optional-r1"]')).not.toBeNull();
     });
 
-    it('shows the required pill for non-mandatory resources when training has no optional modules', () => {
+    it('shows no required or optional label for non-mandatory resources when training has no optional modules', () => {
       const { container } = renderWithSpectrum(
         <PrimeGradebookModuleTable
           {...defaultProps}
           loResources={[makeResource('r1', { mandatory: false })]}
         />
       );
-      expect(container.querySelector('[data-automationid="gradebook-required-r1"]')).not.toBeNull();
+      expect(container.querySelector('[data-automationid="gradebook-required-r1"]')).toBeNull();
+      expect(container.querySelector('[data-automationid="gradebook-optional-r1"]')).toBeNull();
     });
   });
 

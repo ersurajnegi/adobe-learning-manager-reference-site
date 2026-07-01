@@ -16,11 +16,10 @@ import {
   formatGradebookPercent,
   getGradeFormLoResource,
   getGradebookProgressMetrics,
-  getGradebookCompletionTargetN,
   getGradebookPassingCriteriaText,
   getGradebookSummaryState,
   getGradebookVisibleModules,
-  getLoResourceCompletionTargetCount,
+  getMandatoryModuleCount,
   getModuleGradebookWeight,
   GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY,
   GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES,
@@ -32,7 +31,7 @@ import {
   isGradebookVisibleToLearner,
   isGradebookWeightApplicable,
   isResourceGradeCompleted,
-  normalizeGradebookMetricsModules,
+  isResourceGradePassed,
 } from '../../almLib/utils/gradebookUtils';
 import { PrimeLearningObjectResourceGrade } from '../../almLib/models/PrimeModels';
 import {
@@ -120,35 +119,34 @@ describe('gradebookUtils', () => {
       }
     );
 
-    it('when gradebookAllModules is false and passing score > 0 — mandatory modules with weight > 0 only', () => {
+    it('when gradebookAllModules is false and passing score > 0 — modules with weight > 0 only', () => {
       const modA2 = baseResource('a', true, 40);
       const modB2 = baseResource('b', false, 50);
       const modC2 = baseResource('c', true, 30);
       const ordered2 = [modA2, modB2, modC2];
       const training = baseTraining({ gradebookAllModules: false, gradebookPassingScore: 70 });
-      expect(getGradebookVisibleModules(training, ordered2).map(r => r.id)).toEqual(['a', 'c']);
-      // hasOptionalLoResources and loResourceCompletionCount must not affect the row filter
+      expect(getGradebookVisibleModules(training, ordered2).map(r => r.id)).toEqual(['a', 'b', 'c']);
       expect(
         getGradebookVisibleModules(
           baseTraining({ gradebookAllModules: false, hasOptionalLoResources: true, loResourceCompletionCount: 3, gradebookPassingScore: 70 }),
           ordered2
         ).map(r => r.id)
-      ).toEqual(['a', 'c']);
+      ).toEqual(['a', 'b', 'c']);
     });
 
-    it('when gradebookAllModules is false and passing score is 0 or missing — mandatory only', () => {
+    it('when gradebookAllModules is false and passing score is 0 or missing — modules with weight > 0 only', () => {
       expect(
         getGradebookVisibleModules(
           baseTraining({ gradebookAllModules: false, gradebookPassingScore: 0 }),
           ordered
         ).map(r => r.id)
-      ).toEqual(['a']);
+      ).toEqual(['c']);
       expect(
         getGradebookVisibleModules(
           baseTraining({ gradebookAllModules: false, gradebookPassingScore: undefined }),
           ordered
         ).map(r => r.id)
-      ).toEqual(['a']);
+      ).toEqual(['c']);
     });
 
     it('preserves input order for filtered rows', () => {
@@ -162,40 +160,17 @@ describe('gradebookUtils', () => {
     });
   });
 
-  describe('normalizeGradebookMetricsModules', () => {
-    it('forces mandatory true when completion count equals list length', () => {
-      const list = [baseResource('a', false, undefined), baseResource('b', false, undefined)];
-      const training = baseTraining({ loResourceCompletionCount: 2 });
-      const out = normalizeGradebookMetricsModules(training, list);
-      expect(out.every(r => r.mandatory)).toBe(true);
+  describe('getMandatoryModuleCount', () => {
+    it('uses loResourceCompletionCount when set', () => {
+      const training = baseTraining({ loResourceCompletionCount: 3 });
+      const modules = [baseResource('a', true), baseResource('b', false)];
+      expect(getMandatoryModuleCount(training, modules)).toBe(3);
     });
 
-    it('leaves mandatory flags when counts do not match', () => {
-      const list = [baseResource('a', false, undefined)];
-      const training = baseTraining({ loResourceCompletionCount: 2 });
-      const out = normalizeGradebookMetricsModules(training, list);
-      expect(out[0].mandatory).toBe(false);
-    });
-  });
-
-  describe('getGradebookCompletionTargetN', () => {
-    it('uses mandatory count when any mandatory exists', () => {
-      expect(getGradebookCompletionTargetN([baseResource('a', true), baseResource('b', false)])).toBe(1);
-    });
-
-    it('uses total length when no mandatory modules', () => {
-      expect(getGradebookCompletionTargetN([baseResource('a', false), baseResource('b', false)])).toBe(2);
-    });
-
-    it('returns 0 when module list is empty', () => {
-      expect(getGradebookCompletionTargetN([])).toBe(0);
-    });
-  });
-
-  describe('getLoResourceCompletionTargetCount', () => {
-    it('matches getGradebookCompletionTargetN for the same resource list', () => {
-      const list = [baseResource('a', true), baseResource('b', false)];
-      expect(getLoResourceCompletionTargetCount(list)).toBe(getGradebookCompletionTargetN(list));
+    it('counts modules with mandatory not strictly false when loResourceCompletionCount is unset', () => {
+      const training = baseTraining({ loResourceCompletionCount: 0 });
+      const modules = [baseResource('a', true), baseResource('b', false), baseResource('c', true)];
+      expect(getMandatoryModuleCount(training, modules)).toBe(2);
     });
   });
 
@@ -204,35 +179,39 @@ describe('gradebookUtils', () => {
       jest.restoreAllMocks();
     });
 
-    it('returns complete-any copy when no mandatory modules and loResourceCompletionCount < totalModulesCount', () => {
+    it('returns required-modules copy when loResourceCompletionCount is below table size', () => {
       const getTR = jest
         .spyOn(translationService, 'GetTranslationsReplaced')
-        .mockReturnValue('COMPLETE_ANY');
-      expect(
-        getGradebookPassingCriteriaText('en_US', {
-          loResourceCompletionCount: 3,
-          mandatoryCount: 0,
-          totalModulesCount: 5,
-        })
-      ).toBe('COMPLETE_ANY');
+        .mockReturnValue('REQUIRED_MODULES');
+      const training = baseTraining({ loResourceCompletionCount: 3 });
+      const modules = [
+        baseResource('a', false),
+        baseResource('b', false),
+        baseResource('c', false),
+        baseResource('d', false),
+        baseResource('e', false),
+      ];
+      expect(getGradebookPassingCriteriaText(training, modules)).toBe('REQUIRED_MODULES');
       expect(getTR).toHaveBeenCalledWith(
-        GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY,
+        GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_REQUIRED_MODULES,
         { count: 3 },
         true
       );
     });
 
-    it('returns required-modules copy when mandatory modules exist, even when loResourceCompletionCount < totalModulesCount', () => {
+    it('returns required-modules copy when mandatory modules exist and loResourceCompletionCount is unset', () => {
       const getTR = jest
         .spyOn(translationService, 'GetTranslationsReplaced')
         .mockReturnValue('REQUIRED_MODULES');
-      expect(
-        getGradebookPassingCriteriaText('en_US', {
-          loResourceCompletionCount: 4,
-          mandatoryCount: 2,
-          totalModulesCount: 5,
-        })
-      ).toBe('REQUIRED_MODULES');
+      const training = baseTraining({ loResourceCompletionCount: 0 });
+      const modules = [
+        baseResource('a', true),
+        baseResource('b', true),
+        baseResource('c', false),
+        baseResource('d', false),
+        baseResource('e', false),
+      ];
+      expect(getGradebookPassingCriteriaText(training, modules)).toBe('REQUIRED_MODULES');
       expect(getTR).toHaveBeenCalledWith(
         GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_REQUIRED_MODULES,
         { count: 2 },
@@ -240,48 +219,34 @@ describe('gradebookUtils', () => {
       );
     });
 
-    it('returns required-modules copy when mandatoryCount < totalModulesCount regardless of loResourceCompletionCount', () => {
-      const getTR = jest
-        .spyOn(translationService, 'GetTranslationsReplaced')
-        .mockReturnValue('REQUIRED_MODULES');
-      expect(
-        getGradebookPassingCriteriaText('en_US', {
-          loResourceCompletionCount: 5,
-          mandatoryCount: 2,
-          totalModulesCount: 5,
-        })
-      ).toBe('REQUIRED_MODULES');
-      expect(getTR).toHaveBeenCalledWith(
-        GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_REQUIRED_MODULES,
-        { count: 2 },
-        true
-      );
-    });
-
-    it('returns all-modules copy when all modules are mandatory (mandatoryCount equals totalModulesCount)', () => {
+    it('returns all-modules copy when every module is mandatory and loResourceCompletionCount is unset', () => {
       const getT = jest.spyOn(translationService, 'GetTranslation').mockReturnValue('ALL_MODULES');
       const getTR = jest.spyOn(translationService, 'GetTranslationsReplaced');
-      expect(
-        getGradebookPassingCriteriaText('en_US', {
-          loResourceCompletionCount: 0,
-          mandatoryCount: 5,
-          totalModulesCount: 5,
-        })
-      ).toBe('ALL_MODULES');
+      const training = baseTraining({ loResourceCompletionCount: 0 });
+      const modules = [
+        baseResource('a', true),
+        baseResource('b', true),
+        baseResource('c', true),
+        baseResource('d', true),
+        baseResource('e', true),
+      ];
+      expect(getGradebookPassingCriteriaText(training, modules)).toBe('ALL_MODULES');
       expect(getT).toHaveBeenCalledWith(GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES, true);
       expect(getTR).not.toHaveBeenCalled();
     });
 
-    it('returns all-modules copy when no mandatory modules and loResourceCompletionCount equals totalModulesCount', () => {
+    it('returns all-modules copy when loResourceCompletionCount equals table size', () => {
       const getT = jest.spyOn(translationService, 'GetTranslation').mockReturnValue('ALL_MODULES');
       const getTR = jest.spyOn(translationService, 'GetTranslationsReplaced');
-      expect(
-        getGradebookPassingCriteriaText('en_US', {
-          loResourceCompletionCount: 5,
-          mandatoryCount: 0,
-          totalModulesCount: 5,
-        })
-      ).toBe('ALL_MODULES');
+      const training = baseTraining({ loResourceCompletionCount: 5 });
+      const modules = [
+        baseResource('a', false),
+        baseResource('b', false),
+        baseResource('c', false),
+        baseResource('d', false),
+        baseResource('e', false),
+      ];
+      expect(getGradebookPassingCriteriaText(training, modules)).toBe('ALL_MODULES');
       expect(getT).toHaveBeenCalledWith(GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES, true);
       expect(getTR).not.toHaveBeenCalled();
     });
@@ -292,6 +257,15 @@ describe('gradebookUtils', () => {
       expect(isResourceGradeCompleted({ completed: true } as any)).toBe(true);
       expect(isResourceGradeCompleted({ completed: false, hasPassed: true } as any)).toBe(false);
       expect(isResourceGradeCompleted(undefined)).toBe(false);
+    });
+  });
+
+  describe('isResourceGradePassed', () => {
+    it('is true only when completed and hasPassed are both true', () => {
+      expect(isResourceGradePassed({ completed: true, hasPassed: true } as any)).toBe(true);
+      expect(isResourceGradePassed({ completed: true, hasPassed: false } as any)).toBe(false);
+      expect(isResourceGradePassed({ completed: false, hasPassed: true } as any)).toBe(false);
+      expect(isResourceGradePassed(undefined)).toBe(false);
     });
   });
 
@@ -454,46 +428,50 @@ describe('gradebookUtils', () => {
   });
 
   describe('getGradebookProgressMetrics', () => {
-    it('uses N progress under optional completion rule', () => {
-      const training = baseTraining({ hasOptionalLoResources: true });
+    it('uses loResourceCompletionCount when set', () => {
+      const training = baseTraining({ loResourceCompletionCount: 2 });
       const mods = [baseResource('a', true), baseResource('b', true)];
-      const gradeByLoResourceId = (id: string) => ({ completed: id === 'a' } as any);
+      const gradeByLoResourceId = (id: string) =>
+        ({ completed: id === 'a', hasPassed: id === 'a' } as any);
       expect(getGradebookProgressMetrics(training, mods, gradeByLoResourceId)).toEqual({
         completed: 1,
         total: 2,
       });
     });
 
-    it('counts only mandatory rows when not using completion-count rule', () => {
-      const training = baseTraining({ hasOptionalLoResources: false });
+    it('does not count completed-but-failed modules toward passed progress', () => {
+      const training = baseTraining({ loResourceCompletionCount: 2 });
+      const mods = [baseResource('a', true), baseResource('b', true)];
+      const gradeByLoResourceId = (id: string) =>
+        ({
+          completed: true,
+          hasPassed: id === 'a',
+        } as any);
+      expect(getGradebookProgressMetrics(training, mods, gradeByLoResourceId)).toEqual({
+        completed: 1,
+        total: 2,
+      });
+    });
+
+    it('counts only mandatory rows when loResourceCompletionCount is unset', () => {
+      const training = baseTraining({ loResourceCompletionCount: 0 });
       const mods = [baseResource('a', true), baseResource('b', false), baseResource('c', true)];
-      const gradeByLoResourceId = (id: string) => ({ completed: id === 'a' } as any);
+      const gradeByLoResourceId = (id: string) =>
+        ({ completed: id === 'a', hasPassed: id === 'a' } as any);
       expect(getGradebookProgressMetrics(training, mods, gradeByLoResourceId)).toEqual({
         completed: 1,
         total: 2,
       });
     });
 
-    it('when all rows are optional (no mandatory), falls back to all-module progress', () => {
-      const training = baseTraining({ hasOptionalLoResources: false });
+    it('returns zero total when no modules are required and loResourceCompletionCount is unset', () => {
+      const training = baseTraining({ loResourceCompletionCount: 0 });
       const mods = [baseResource('x', false), baseResource('y', false)];
-      const gradeByLoResourceId = (id: string) => ({ completed: id === 'x' } as any);
+      const gradeByLoResourceId = (id: string) =>
+        ({ completed: id === 'x', hasPassed: id === 'x' } as any);
       expect(getGradebookProgressMetrics(training, mods, gradeByLoResourceId)).toEqual({
-        completed: 1,
-        total: 2,
-      });
-    });
-
-    it('normalizes mandatory flags when completion count equals table length', () => {
-      const training = baseTraining({
-        hasOptionalLoResources: true,
-        loResourceCompletionCount: 2,
-      });
-      const mods = [baseResource('a', false), baseResource('b', false)];
-      const gradeByLoResourceId = (id: string) => ({ completed: id === 'a' } as any);
-      expect(getGradebookProgressMetrics(training, mods, gradeByLoResourceId)).toEqual({
-        completed: 1,
-        total: 2,
+        completed: 0,
+        total: 0,
       });
     });
   });

@@ -23,7 +23,6 @@ import {
   getGradebookPassingCriteriaText,
   getGradebookProgressMetrics,
   getGradebookSummaryState,
-  normalizeGradebookMetricsModules,
   type GradebookSummaryState,
 } from '../../utils/gradebookUtils';
 import { GetTranslation } from '../../utils/translationService';
@@ -87,19 +86,12 @@ export const usePrimeGradebookDerivedMetrics = (
     [training, loResources, getGradeFormLoResourceId]
   );
 
-  const metricsModules = useMemo(
-    () => normalizeGradebookMetricsModules(training, loResources),
-    [training, loResources]
-  );
-
   const passingCriteriaText = useMemo(() => {
-    const mandatoryCount = metricsModules.filter(module => module.mandatory).length;
-    return getGradebookPassingCriteriaText(contentLocale, {
-      loResourceCompletionCount: training.loResourceCompletionCount,
-      mandatoryCount,
-      totalModulesCount: metricsModules.length,
-    });
-  }, [metricsModules, contentLocale, training.loResourceCompletionCount]);
+    return getGradebookPassingCriteriaText(
+      training,
+      loResources
+    );
+  }, [training, loResources]);
 
   const aggregateFormatted = useMemo(
     () =>

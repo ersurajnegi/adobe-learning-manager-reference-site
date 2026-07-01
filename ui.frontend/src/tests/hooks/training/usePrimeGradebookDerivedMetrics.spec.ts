@@ -275,7 +275,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
   });
 
   describe('progressMetrics', () => {
-    it('uses all modules for progress when no mandatory modules exist', () => {
+    it('returns zero total when no modules are required and loResourceCompletionCount is unset', () => {
       mockGetEnrollment.mockReturnValue(null);
       const { result } = renderHook(() =>
         usePrimeGradebookDerivedMetrics({
@@ -285,16 +285,16 @@ describe('usePrimeGradebookDerivedMetrics', () => {
           contentLocale: 'en-US',
         })
       );
-      expect(result.current!.progressMetrics).toEqual({ completed: 0, total: 1 });
+      expect(result.current!.progressMetrics).toEqual({ completed: 0, total: 0 });
     });
 
-    it('counts mandatory total correctly and increments completed for each finished module', () => {
+    it('counts mandatory total correctly and increments completed for each passed module', () => {
       mockGetEnrollment.mockReturnValue({
         hasPassed: false,
         score: 50,
         loResourceGrades: [
-          makeGrade('inst_r1_g', { completed: true }),
-          makeGrade('inst_r2_g', { completed: false }),
+          makeGrade('inst_r1_g', { completed: true, hasPassed: true }),
+          makeGrade('inst_r2_g', { completed: true, hasPassed: false }),
         ],
       });
       const { result } = renderHook(() =>
@@ -371,7 +371,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
       expect(result.current!.passingCriteriaText).toContain('[count:2]');
     });
 
-    it('uses mandatoryCount for required-modules banner count when both mandatory and optional modules exist', () => {
+    it('uses loResourceCompletionCount for required-modules banner count when set', () => {
       mockGetEnrollment.mockReturnValue(null);
       const { result } = renderHook(() =>
         usePrimeGradebookDerivedMetrics({
@@ -389,12 +389,11 @@ describe('usePrimeGradebookDerivedMetrics', () => {
       expect(result.current!.passingCriteriaText).toContain(
         'alm.overview.gradebook.inProgressCriteriaRequiredModules'
       );
-      expect(result.current!.passingCriteriaText).toContain('[count:2]');
+      expect(result.current!.passingCriteriaText).toContain('[count:3]');
     });
 
-    it('normalizes mandatory flags when loResourceCompletionCount equals module count', () => {
+    it('uses all-modules criteria when loResourceCompletionCount equals module count', () => {
       mockGetEnrollment.mockReturnValue(null);
-      // All 2 modules are optional, but completionCount=2 → normalize → all mandatory
       const { result } = renderHook(() =>
         usePrimeGradebookDerivedMetrics({
           training: makeTraining({
@@ -409,7 +408,6 @@ describe('usePrimeGradebookDerivedMetrics', () => {
           contentLocale: 'en-US',
         })
       );
-      // After normalization all are mandatory → allCoreMandatory=true → all-modules key
       expect(result.current!.passingCriteriaText).toBe(
         'alm.overview.gradebook.inProgressCriteriaAllModules'
       );

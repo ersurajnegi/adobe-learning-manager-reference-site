@@ -40,6 +40,20 @@ export const ACCEPTED_FILE_TYPES = [
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
 ];
 
+// Attachments the browser can render natively inside the preview modal.
+// doc/docx are intentionally excluded — there is no native renderer for Word
+// binaries, so they are download-only (no View action).
+const PREVIEWABLE_IMAGE_EXT = /\.(png|jpg|jpeg|gif|webp|svg|bmp)$/i;
+const PREVIEWABLE_PDF_EXT = /\.pdf$/i;
+
+export const isImageAttachment = (fileName: string): boolean =>
+  PREVIEWABLE_IMAGE_EXT.test(fileName);
+
+export const isPdfAttachment = (fileName: string): boolean => PREVIEWABLE_PDF_EXT.test(fileName);
+
+export const isPreviewableAttachment = (fileName: string): boolean =>
+  isImageAttachment(fileName) || isPdfAttachment(fileName);
+
 export const safeGetFileName = (url: string): string => {
   try {
     return new URL(url).pathname.split('/').pop() || '';

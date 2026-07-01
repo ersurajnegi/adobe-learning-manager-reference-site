@@ -31,7 +31,7 @@ import {
   handleDownload,
   renderFieldValue,
 } from './externalLearningDetailUtils';
-import { safeGetFileName } from './externalLearningConstants';
+import { isPreviewableAttachment, safeGetFileName } from './externalLearningConstants';
 import styles from './PrimeExternalLearningDetailContainer.module.css';
 
 interface Props {
@@ -65,6 +65,8 @@ const PrimeExternalLearningDetailContainer = ({ id }: Props) => {
   const submissionUrl: string = submission?.submissionUrl || '';
   const reviewerRemarks: string = submission?.reviewerComment || '';
   const attachmentFileName = submissionUrl ? safeGetFileName(submissionUrl) : '';
+  // Only images/PDFs render in the preview modal; doc/docx are download-only.
+  const canPreviewAttachment = isPreviewableAttachment(attachmentFileName);
 
   const handleStartEdit = () => {
     const { formValues, dateTypes } = buildInitialFormState(enrichedFields);
@@ -92,9 +94,11 @@ const PrimeExternalLearningDetailContainer = ({ id }: Props) => {
           <div className={styles.attachmentRow}>
             <span className={styles.attachmentName}>{attachmentFileName}</span>
             <div className={styles.attachmentActions}>
-              <button className={styles.attachmentAction} onClick={() => setPreviewOpen(true)}>
-                {GetTranslation('text.externallearning.detail.view')}
-              </button>
+              {canPreviewAttachment && (
+                <button className={styles.attachmentAction} onClick={() => setPreviewOpen(true)}>
+                  {GetTranslation('text.externallearning.detail.view')}
+                </button>
+              )}
               <button
                 className={styles.attachmentAction}
                 onClick={() => handleDownload(submissionUrl, attachmentFileName)}

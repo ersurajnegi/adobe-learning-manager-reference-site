@@ -160,9 +160,10 @@ export const getMandatoryModuleCount = (training: PrimeLearningObject, modules: 
 
 /**
  * Learner gradebook table rows. Pre Work and Test Out modules are never included.
- * When {@link PrimeLearningObject.gradebookAllModules} is not strictly `false`, every remaining
- * core module in `loResources` is shown. When it is `false`, filter by mandatory and
- * (if passing score &gt; 0) positive numeric weight.
+ * When gradebookAllModules is not strictly `false`, every remaining core module in `loResources` is shown.
+ * When gradebookAllModules is `false` and loResourceCompletionCount is set (all-modules-required or x-of-y),
+ * every core module is shown. Otherwise (selected-modules-required), rows are mandatory-only when passing
+ * score is 0 or unset, or mandatory with positive weight when passing score is greater than 0.
  */
 export function getGradebookVisibleModules(
   training: PrimeLearningObject,
@@ -177,22 +178,15 @@ export function getGradebookVisibleModules(
     return coreModules;
   }
 
-  const totalModulesCount = coreModules.length;
-  const isDefaultMandatory = training.loResourceCompletionCount;
-  if (isDefaultMandatory) {
+  // All-modules-required (loResourceCompletionCount === module count) and x-of-y both use a positive count.
+  if (training.loResourceCompletionCount) {
     return coreModules;
   }
 
   const passingScore = training.gradebookPassingScore;
-  if (passingScore === 0 && training.loResourceCompletionCount < totalModulesCount) {
-    return coreModules.filter(moduleResource => {
-      const moduleWeight = getModuleGradebookWeight(moduleResource);
-      return moduleWeight !== null && moduleWeight > 0;
-    });
-  }
   return coreModules.filter(moduleResource => {
     const isMandatory = moduleResource.mandatory === true;
-    const moduleWeight = getModuleGradebookWeight(moduleResource)
+    const moduleWeight = getModuleGradebookWeight(moduleResource);
     if (passingScore != null && passingScore > 0) {
       const hasWeight = moduleWeight !== null && moduleWeight > 0;
       return isMandatory && hasWeight;

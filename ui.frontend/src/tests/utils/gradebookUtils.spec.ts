@@ -134,13 +134,23 @@ describe('gradebookUtils', () => {
       ).toEqual(['a', 'b', 'c']);
     });
 
-    it('when gradebookAllModules is false and passing score is 0 — modules with weight > 0 only', () => {
+    it('when gradebookAllModules is false and passing score is 0 — mandatory modules only', () => {
       expect(
         getGradebookVisibleModules(
           baseTraining({ gradebookAllModules: false, gradebookPassingScore: 0 }),
           ordered
         ).map(r => r.id)
-      ).toEqual(['c']);
+      ).toEqual(['a']);
+    });
+
+    it('when gradebookAllModules is false and all modules are required — shows all core modules', () => {
+      const modules = [baseResource('a', true, 40), baseResource('b', true, 50), baseResource('c', true, 30)];
+      const training = baseTraining({
+        gradebookAllModules: false,
+        loResourceCompletionCount: modules.length,
+        gradebookPassingScore: 70,
+      });
+      expect(getGradebookVisibleModules(training, modules).map(r => r.id)).toEqual(['a', 'b', 'c']);
     });
 
     it('when gradebookAllModules is false and passing score is missing — mandatory modules only', () => {

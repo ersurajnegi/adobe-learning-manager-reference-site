@@ -11,6 +11,22 @@ governing permissions and limitations under the License.
 */
 @import '../../../styles/variables.css';
 
+.tableScrollWrapper {
+  position: relative;
+}
+
+.tableScrollWrapper::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 48px;
+  background: linear-gradient(to right, transparent, var(--prime-color-white));
+  pointer-events: none;
+  border-radius: 0 10px 10px 0;
+}
+
 .tableScroll {
   width: 100%;
   min-width: 0;
@@ -20,9 +36,8 @@ governing permissions and limitations under the License.
 }
 
 .table {
-  /* At least ~36rem so columns stay readable; narrower viewports scroll horizontally */
-  width: max(100%, 36rem);
-  table-layout: fixed;
+  width: 100%;
+  min-width: max-content;
   border-collapse: collapse;
   font-size: var(--prime-font-size-14);
 }
@@ -40,8 +55,9 @@ governing permissions and limitations under the License.
 }
 
 .thModule {
-  width: 38%;
-  min-width: 0;
+  width: 80vw;
+  max-width: 80vw;
+  min-width: 160px;
   border-top-left-radius: 10px;
 }
 
@@ -93,17 +109,18 @@ governing permissions and limitations under the License.
 }
 
 .cellModule {
-  width: 38%;
-  min-width: 0;
-  max-width: 420px;
+  width: 80vw;
+  max-width: 80vw;
+  min-width: 160px;
 }
 
 .moduleTitle {
   font-weight: var(--prime-font-weight-600);
   color: var(--prime-color-black);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .moduleMeta {

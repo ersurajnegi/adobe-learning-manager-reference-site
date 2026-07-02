@@ -39,6 +39,7 @@ const PrimeGradebookModuleTable: React.FC<PrimeGradebookModuleTableProps> = ({
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
 
   return (
+    <div className={styles.tableScrollWrapper}>
     <div className={styles.tableScroll}>
       <table
         className={styles.table}
@@ -106,6 +107,7 @@ const PrimeGradebookModuleTable: React.FC<PrimeGradebookModuleTableProps> = ({
           </tr>
         </tfoot>
       </table>
+    </div>
     </div>
   );
 };

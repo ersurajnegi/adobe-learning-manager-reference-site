@@ -183,7 +183,7 @@ describe('PrimeGradebookModuleTable', () => {
       expect(container.querySelector('[data-automationid="gradebook-required-r1"]')).not.toBeNull();
     });
 
-    it('shows the optional label for non-mandatory resources when training has optional modules', () => {
+    it('shows no required label for non-mandatory resources even when training has optional modules', () => {
       const { container } = renderWithSpectrum(
         <PrimeGradebookModuleTable
           {...defaultProps}
@@ -191,17 +191,19 @@ describe('PrimeGradebookModuleTable', () => {
           loResources={[makeResource('r1', { mandatory: false })]}
         />
       );
-      expect(container.querySelector('[data-automationid="gradebook-optional-r1"]')).not.toBeNull();
+      expect(container.querySelector('[data-automationid="gradebook-required-r1"]')).toBeNull();
+      expect(container.querySelector('[data-automationid="gradebook-optional-r1"]')).toBeNull();
     });
 
-    it('shows the required pill for non-mandatory resources when training has no optional modules', () => {
+    it('shows no required or optional label for non-mandatory resources when training has no optional modules', () => {
       const { container } = renderWithSpectrum(
         <PrimeGradebookModuleTable
           {...defaultProps}
           loResources={[makeResource('r1', { mandatory: false })]}
         />
       );
-      expect(container.querySelector('[data-automationid="gradebook-required-r1"]')).not.toBeNull();
+      expect(container.querySelector('[data-automationid="gradebook-required-r1"]')).toBeNull();
+      expect(container.querySelector('[data-automationid="gradebook-optional-r1"]')).toBeNull();
     });
   });
 
@@ -552,6 +554,20 @@ describe('PrimeGradebookModuleTable', () => {
       expect(container.textContent).toContain('alm.overview.gradebook.scorePercentLine[percent:80]');
       expect(container.textContent).toContain('alm.overview.gradebook.scoreFraction[score:40,max:100]');
       expect(container.textContent).not.toContain('score:80,max:100');
+    });
+
+    it('rounds floating-point scores to two decimal places in the score fraction line', () => {
+      mockgetGradeFormLoResource.mockReturnValue(
+        makeGrade({ score: 66.66999816894531, maxScore: 100 })
+      );
+      mockGetModuleScorePercent.mockReturnValue(66.67);
+      const { container } = renderWithSpectrum(
+        <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />
+      );
+      expect(container.textContent).toContain(
+        'alm.overview.gradebook.scoreFraction[score:66.67,max:100]'
+      );
+      expect(container.textContent).not.toContain('66.66999816894531');
     });
   });
 });

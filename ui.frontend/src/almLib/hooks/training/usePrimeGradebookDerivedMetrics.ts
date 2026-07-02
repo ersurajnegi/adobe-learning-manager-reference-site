@@ -23,7 +23,6 @@ import {
   getGradebookPassingCriteriaText,
   getGradebookProgressMetrics,
   getGradebookSummaryState,
-  normalizeGradebookMetricsModules,
   type GradebookSummaryState,
 } from '../../utils/gradebookUtils';
 import { GetTranslation } from '../../utils/translationService';
@@ -32,8 +31,6 @@ export interface UsePrimeGradebookDerivedMetricsParams {
   training: PrimeLearningObject;
   trainingInstance: PrimeLearningObjectInstance;
   loResources: PrimeLearningObjectResource[];
-  /** Locale for passing-criteria copy; same contract as {@link getGradebookPassingCriteriaText}. */
-  contentLocale: string;
 }
 
 export interface PrimeGradebookDerivedMetrics {
@@ -52,7 +49,7 @@ export interface PrimeGradebookDerivedMetrics {
 export const usePrimeGradebookDerivedMetrics = (
   params: UsePrimeGradebookDerivedMetricsParams
 ): PrimeGradebookDerivedMetrics => {
-  const { training, trainingInstance, loResources, contentLocale } = params;
+  const { training, trainingInstance, loResources } = params;
 
   const enrollment = useMemo(
     () => getEnrollment(training, trainingInstance),
@@ -87,19 +84,9 @@ export const usePrimeGradebookDerivedMetrics = (
     [training, loResources, getGradeFormLoResourceId]
   );
 
-  const metricsModules = useMemo(
-    () => normalizeGradebookMetricsModules(training, loResources),
-    [training, loResources]
-  );
-
   const passingCriteriaText = useMemo(() => {
-    const mandatoryCount = metricsModules.filter(module => module.mandatory).length;
-    return getGradebookPassingCriteriaText(contentLocale, {
-      loResourceCompletionCount: training.loResourceCompletionCount,
-      mandatoryCount,
-      totalModulesCount: metricsModules.length,
-    });
-  }, [metricsModules, contentLocale, training.loResourceCompletionCount]);
+    return getGradebookPassingCriteriaText(training, loResources);
+  }, [training, loResources]);
 
   const aggregateFormatted = useMemo(
     () =>

@@ -203,7 +203,7 @@ a.details {
 .weightageBadgeWeighted {
   background-color: var(--prime-color-light-blue);
   border: 1px solid var(--prime-color-link);
-  color: var(--prime-color-link);
+  color: var(--body-color);
 }
 
 .weightageBadgeNeutral {

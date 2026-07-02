@@ -90,7 +90,6 @@ const PrimeGradebookModuleTable: React.FC<PrimeGradebookModuleTableProps> = ({
               loResource={loResource}
               contentLocale={contentLocale}
               enrollment={enrollment}
-              hasOptionalLoResources={hasOptionalLoResources}
             />
           ))}
         </tbody>

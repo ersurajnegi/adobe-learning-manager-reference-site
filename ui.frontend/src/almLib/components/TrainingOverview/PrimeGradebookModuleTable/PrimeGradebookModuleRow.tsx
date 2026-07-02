@@ -37,14 +37,12 @@ export type PrimeGradebookModuleRowProps = {
   loResource: PrimeLearningObjectResource;
   contentLocale: string;
   enrollment: PrimeLearningObjectInstanceEnrollment | null | undefined;
-  hasOptionalLoResources: boolean;
 };
 
 const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
   loResource,
   contentLocale,
   enrollment,
-  hasOptionalLoResources,
 }) => {
   const meta = getPreferredLocalizedMetadata(
     loResource.localizedMetadata,
@@ -93,7 +91,7 @@ const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
     loResourceGrade && displayScore != null && maxScore > 0
       ? GetTranslationsReplaced(
           'alm.overview.gradebook.scoreFraction',
-          { score: displayScore, max: maxScore },
+          { score: toGradebookPercentDisplay(displayScore), max: maxScore },
           true
         )
       : null;
@@ -110,7 +108,7 @@ const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
   const title = meta?.name ?? '';
   const typeSubtitle = getModuleFormatLabel(loResource);
 
-  const isOptional = hasOptionalLoResources ? loResource.mandatory === false : false;
+  const isMandatory = loResource.mandatory === true;
   return (
     <tr className={styles.row} data-automationid={`gradebook-row-${loResource.id}`}>
       <td className={styles.cellModule}>
@@ -126,14 +124,7 @@ const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
               </span>
             </>
           ) : null}
-          {isOptional ? (
-            <span
-              className={styles.optionalInline}
-              data-automationid={`gradebook-optional-${loResource.id}`}
-            >
-              {GetTranslation('alm.overview.section.optional', true)}
-            </span>
-          ) : (
+          {isMandatory && (
             <span
               className={styles.pillRequired}
               data-automationid={`gradebook-required-${loResource.id}`}

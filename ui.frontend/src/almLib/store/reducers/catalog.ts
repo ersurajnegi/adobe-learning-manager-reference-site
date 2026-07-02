@@ -154,14 +154,32 @@ const offlineTrainings: Reducer<PrimeLearningObject[] | null, AnyAction> = (
   switch (action.type) {
     case AppEvents.LOAD_OFFLINE_CATALOGS:
       return action.data.reduce((result: PrimeLearningObject[], item: any) => {
-        const lo = JsonApiParse(item.loOverviewAPIResponse).learningObject;
-        result.push(lo as PrimeLearningObject); // Add the PrimeLearningObject to the array
+        // Skip items with no usable overview (learningObject undefined);
+        // pushing undefined would crash the DownloadPage.
+        let lo: PrimeLearningObject | undefined;
+        try {
+          lo = item?.loOverviewAPIResponse
+            ? JsonApiParse(item.loOverviewAPIResponse).learningObject
+            : undefined;
+        } catch (e) {
+          lo = undefined;
+        }
+        if (lo) {
+          result.push(lo); // Add the PrimeLearningObject to the array
+        }
         return result;
       }, []);
-    case AppEvents.UPDATE_OFFLINE_CATALOGS:
-      return state
-        ? [...state, action.data.loOverviewAPIResponse.data as PrimeLearningObject]
-        : [action.data.loOverviewAPIResponse.data as PrimeLearningObject];
+    case AppEvents.UPDATE_OFFLINE_CATALOGS: {
+      // loOverviewAPIResponse is the PrimeLearningObject itself, not a {data}
+      // envelope; reading `.data` yielded undefined and crashed the DownloadPage.
+      const lo = action.data?.loOverviewAPIResponse as PrimeLearningObject | undefined;
+      if (!lo) {
+        return state || null;
+      }
+      // De-dupe: native may emit "completed" more than once per download.
+      const existing = state?.filter(item => item.id !== lo.id) || [];
+      return [...existing, lo];
+    }
     case AppEvents.DELETE_DOWNLOAD:
       return state
         ? state.filter((item: PrimeLearningObject) => item.id !== action.value.loId)

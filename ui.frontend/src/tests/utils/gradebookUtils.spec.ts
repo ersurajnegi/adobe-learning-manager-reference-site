@@ -119,13 +119,13 @@ describe('gradebookUtils', () => {
       }
     );
 
-    it('when gradebookAllModules is false and passing score > 0 — modules with weight > 0 only', () => {
+    it('when gradebookAllModules is false and passing score > 0 — mandatory modules with weight > 0 only', () => {
       const modA2 = baseResource('a', true, 40);
       const modB2 = baseResource('b', false, 50);
       const modC2 = baseResource('c', true, 30);
       const ordered2 = [modA2, modB2, modC2];
       const training = baseTraining({ gradebookAllModules: false, gradebookPassingScore: 70 });
-      expect(getGradebookVisibleModules(training, ordered2).map(r => r.id)).toEqual(['a', 'b', 'c']);
+      expect(getGradebookVisibleModules(training, ordered2).map(r => r.id)).toEqual(['a', 'c']);
       expect(
         getGradebookVisibleModules(
           baseTraining({ gradebookAllModules: false, hasOptionalLoResources: true, loResourceCompletionCount: 3, gradebookPassingScore: 70 }),
@@ -134,19 +134,22 @@ describe('gradebookUtils', () => {
       ).toEqual(['a', 'b', 'c']);
     });
 
-    it('when gradebookAllModules is false and passing score is 0 or missing — modules with weight > 0 only', () => {
+    it('when gradebookAllModules is false and passing score is 0 — modules with weight > 0 only', () => {
       expect(
         getGradebookVisibleModules(
           baseTraining({ gradebookAllModules: false, gradebookPassingScore: 0 }),
           ordered
         ).map(r => r.id)
       ).toEqual(['c']);
+    });
+
+    it('when gradebookAllModules is false and passing score is missing — mandatory modules only', () => {
       expect(
         getGradebookVisibleModules(
           baseTraining({ gradebookAllModules: false, gradebookPassingScore: undefined }),
           ordered
         ).map(r => r.id)
-      ).toEqual(['c']);
+      ).toEqual(['a']);
     });
 
     it('preserves input order for filtered rows', () => {

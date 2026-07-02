@@ -37,14 +37,12 @@ export type PrimeGradebookModuleRowProps = {
   loResource: PrimeLearningObjectResource;
   contentLocale: string;
   enrollment: PrimeLearningObjectInstanceEnrollment | null | undefined;
-  hasOptionalLoResources: boolean;
 };
 
 const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
   loResource,
   contentLocale,
   enrollment,
-  hasOptionalLoResources,
 }) => {
   const meta = getPreferredLocalizedMetadata(
     loResource.localizedMetadata,

@@ -31,8 +31,6 @@ export interface UsePrimeGradebookDerivedMetricsParams {
   training: PrimeLearningObject;
   trainingInstance: PrimeLearningObjectInstance;
   loResources: PrimeLearningObjectResource[];
-  /** Locale for passing-criteria copy; same contract as {@link getGradebookPassingCriteriaText}. */
-  contentLocale: string;
 }
 
 export interface PrimeGradebookDerivedMetrics {
@@ -51,7 +49,7 @@ export interface PrimeGradebookDerivedMetrics {
 export const usePrimeGradebookDerivedMetrics = (
   params: UsePrimeGradebookDerivedMetricsParams
 ): PrimeGradebookDerivedMetrics => {
-  const { training, trainingInstance, loResources, contentLocale } = params;
+  const { training, trainingInstance, loResources } = params;
 
   const enrollment = useMemo(
     () => getEnrollment(training, trainingInstance),

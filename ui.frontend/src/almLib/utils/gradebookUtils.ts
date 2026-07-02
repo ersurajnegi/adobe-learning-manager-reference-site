@@ -53,9 +53,20 @@ export function getGradebookPassingCriteriaText(
   modules: PrimeLearningObjectResource[],
 ): string {
   const totalModulesCount = modules.length;
-  const mandatoryCount = getMandatoryModuleCount(training, modules);
   const loResourceCompletionCount = training.loResourceCompletionCount;
-  if (mandatoryCount > 0 && mandatoryCount < totalModulesCount) {
+
+  // All modules are required.
+  if (loResourceCompletionCount === totalModulesCount) {
+    return GetTranslationsReplaced(
+      GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES,
+      { count: loResourceCompletionCount },
+      true
+    );
+  }
+  
+  const mandatoryCount = getMandatoryModuleCount(training, modules);
+  // only selected modules are required.
+  if (mandatoryCount > 0 && mandatoryCount <= totalModulesCount) {
     return GetTranslationsReplaced(
       GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_REQUIRED_MODULES,
       { count: mandatoryCount },
@@ -63,18 +74,11 @@ export function getGradebookPassingCriteriaText(
     );
   }
 
-  if (
-    loResourceCompletionCount > 0 &&
-    loResourceCompletionCount < totalModulesCount
-  ) {
-    return GetTranslationsReplaced(
-      GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY,
-      { count: loResourceCompletionCount },
-      true
-    );
-  }
-
-  return GetTranslation(GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES, true);
+  return GetTranslationsReplaced(
+    GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY,
+    { count: loResourceCompletionCount },
+    true
+  )
 }
 
 // Elearning content sub-types that produce a gradebook score (sourced from ContentType.java)
@@ -154,7 +158,7 @@ export const getMandatoryModuleCount = (training: PrimeLearningObject, modules: 
   }
 
   return modules.reduce((prev, curr) => {
-    return prev + (curr.mandatory != false ? 1 : 0);
+    return prev + (curr.mandatory === true ? 1 : 0);
   }, 0);
 }
 
@@ -247,19 +251,19 @@ export function getGradebookProgressMetrics(
       return prev + (isResourceGradePassed(gradeByLoResourceId(curr.id)) ? 1 : 0);
     }, 0);
     return {
-      completed: passedModulesCount,
+      completed: Math.min(passedModulesCount, loCompletionCount),
       total: loCompletionCount,
     };
   }
 
   const requiredModulesCount = modules.reduce((prev, curr) => {
-    return prev + (curr.mandatory != false ? 1 : 0);
+    return prev + (curr.mandatory === true ? 1 : 0);
   }, 0);
 
   const passedRequiredModulesCount = modules.reduce((prev, curr) => {
     return (
       prev +
-      (curr.mandatory != false && isResourceGradePassed(gradeByLoResourceId(curr.id)) ? 1 : 0)
+      (curr.mandatory === true && isResourceGradePassed(gradeByLoResourceId(curr.id)) ? 1 : 0)
     );
   }, 0);
 

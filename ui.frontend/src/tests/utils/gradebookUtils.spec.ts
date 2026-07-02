@@ -21,7 +21,6 @@ import {
   getGradebookVisibleModules,
   getMandatoryModuleCount,
   getModuleGradebookWeight,
-  GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY,
   GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES,
   GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_REQUIRED_MODULES,
   getModuleScorePercent,

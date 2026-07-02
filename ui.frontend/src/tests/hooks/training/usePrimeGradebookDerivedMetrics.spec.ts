@@ -98,9 +98,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
         usePrimeGradebookDerivedMetrics({
           training: makeTraining(),
           trainingInstance: makeInstance(),
-          loResources: [],
-          contentLocale: 'en-US',
-        })
+          loResources: [],        })
       );
       expect(result.current!.isCoursePassed).toBe(false);
     });
@@ -111,9 +109,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
         usePrimeGradebookDerivedMetrics({
           training: makeTraining(),
           trainingInstance: makeInstance(),
-          loResources: [],
-          contentLocale: 'en-US',
-        })
+          loResources: [],        })
       );
       expect(result.current!.isCoursePassed).toBe(true);
     });
@@ -126,9 +122,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
         usePrimeGradebookDerivedMetrics({
           training: makeTraining(),
           trainingInstance: makeInstance(),
-          loResources: [makeResource('r1', { weight: 50 })],
-          contentLocale: 'en-US',
-        })
+          loResources: [makeResource('r1', { weight: 50 })],        })
       );
       expect(result.current!.aggregateFormatted).toBe('alm.overview.gradebook.scoreDash');
     });
@@ -143,9 +137,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
         usePrimeGradebookDerivedMetrics({
           training: makeTraining(),
           trainingInstance: makeInstance(),
-          loResources: [makeResource('r1', { weight: 50 })],
-          contentLocale: 'en-US',
-        })
+          loResources: [makeResource('r1', { weight: 50 })],        })
       );
       expect(result.current!.aggregateFormatted).toBe('40%');
     });
@@ -160,9 +152,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
         usePrimeGradebookDerivedMetrics({
           training: makeTraining(),
           trainingInstance: makeInstance(),
-          loResources: [makeResource('r1', { weight: 100 })],
-          contentLocale: 'en-US',
-        })
+          loResources: [makeResource('r1', { weight: 100 })],        })
       );
       expect(result.current!.aggregateFormatted).toBe('86.65%');
     });
@@ -177,9 +167,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
         usePrimeGradebookDerivedMetrics({
           training: makeTraining(),
           trainingInstance: makeInstance(),
-          loResources: [makeResource('r1', { weight: 100 })],
-          contentLocale: 'en-US',
-        })
+          loResources: [makeResource('r1', { weight: 100 })],        })
       );
       expect(result.current!.aggregateFormatted).toBe('0%');
     });
@@ -197,9 +185,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
           loResources: [
             makeResource('r1', { weight: 60 }),
             makeResource('r2', { weight: 40 }),
-          ],
-          contentLocale: 'en-US',
-        })
+          ],        })
       );
       expect(result.current!.aggregateFormatted).toBe('74%');
     });
@@ -212,9 +198,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
         usePrimeGradebookDerivedMetrics({
           training: makeTraining(),
           trainingInstance: makeInstance(),
-          loResources: [makeResource('r1', { mandatory: true })],
-          contentLocale: 'en-US',
-        })
+          loResources: [makeResource('r1', { mandatory: true })],        })
       );
       expect(result.current!.summaryState).toBe('NOT_STARTED');
     });
@@ -231,9 +215,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
         usePrimeGradebookDerivedMetrics({
           training: makeTraining({ hasOptionalLoResources: false }),
           trainingInstance: makeInstance(),
-          loResources: [makeResource('r1', { mandatory: true })],
-          contentLocale: 'en-US',
-        })
+          loResources: [makeResource('r1', { mandatory: true })],        })
       );
       expect(result.current!.summaryState).toBe('IN_PROGRESS');
     });
@@ -248,9 +230,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
         usePrimeGradebookDerivedMetrics({
           training: makeTraining({ hasOptionalLoResources: false }),
           trainingInstance: makeInstance(),
-          loResources: [makeResource('r1', { mandatory: true })],
-          contentLocale: 'en-US',
-        })
+          loResources: [makeResource('r1', { mandatory: true })],        })
       );
       expect(result.current!.summaryState).toBe('PASSED');
     });
@@ -266,9 +246,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
         usePrimeGradebookDerivedMetrics({
           training: makeTraining({ hasOptionalLoResources: false }),
           trainingInstance: makeInstance(),
-          loResources: [makeResource('r1', { mandatory: true })],
-          contentLocale: 'en-US',
-        })
+          loResources: [makeResource('r1', { mandatory: true })],        })
       );
       expect(result.current!.summaryState).toBe('FAILED');
     });
@@ -281,9 +259,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
         usePrimeGradebookDerivedMetrics({
           training: makeTraining(),
           trainingInstance: makeInstance(),
-          loResources: [makeResource('r1', { mandatory: false })],
-          contentLocale: 'en-US',
-        })
+          loResources: [makeResource('r1', { mandatory: false })],        })
       );
       expect(result.current!.progressMetrics).toEqual({ completed: 0, total: 0 });
     });
@@ -304,9 +280,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
           loResources: [
             makeResource('r1', { mandatory: true }),
             makeResource('r2', { mandatory: true }),
-          ],
-          contentLocale: 'en-US',
-        })
+          ],        })
       );
       expect(result.current!.progressMetrics).toEqual({ completed: 1, total: 2 });
     });
@@ -322,9 +296,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
           loResources: [
             makeResource('r1', { mandatory: true }),
             makeResource('r2', { mandatory: true }),
-          ],
-          contentLocale: 'en-US',
-        })
+          ],        })
       );
       expect(result.current!.passingCriteriaText).toBe(
         'alm.overview.gradebook.inProgressCriteriaAllModules'
@@ -341,9 +313,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
             makeResource('r1', { mandatory: true }),
             makeResource('r2', { mandatory: true }),
             makeResource('r3', { mandatory: false }),
-          ],
-          contentLocale: 'en-US',
-        })
+          ],        })
       );
       expect(result.current!.passingCriteriaText).toContain(
         'alm.overview.gradebook.inProgressCriteriaRequiredModules'
@@ -361,9 +331,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
             makeResource('r1', { mandatory: true }),
             makeResource('r2', { mandatory: true }),
             makeResource('r3', { mandatory: false }),
-          ],
-          contentLocale: 'en-US',
-        })
+          ],        })
       );
       expect(result.current!.passingCriteriaText).toContain(
         'alm.overview.gradebook.inProgressCriteriaRequiredModules'
@@ -382,9 +350,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
             makeResource('r2', { mandatory: true }),
             makeResource('r3', { mandatory: false }),
             makeResource('r4', { mandatory: false }),
-          ],
-          contentLocale: 'en-US',
-        })
+          ],        })
       );
       expect(result.current!.passingCriteriaText).toContain(
         'alm.overview.gradebook.inProgressCriteriaRequiredModules'
@@ -404,9 +370,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
           loResources: [
             makeResource('r1', { mandatory: false }),
             makeResource('r2', { mandatory: false }),
-          ],
-          contentLocale: 'en-US',
-        })
+          ],        })
       );
       expect(result.current!.passingCriteriaText).toBe(
         'alm.overview.gradebook.inProgressCriteriaAllModules'
@@ -424,9 +388,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
         usePrimeGradebookDerivedMetrics({
           training,
           trainingInstance: instance,
-          loResources: [],
-          contentLocale: 'en-US',
-        })
+          loResources: [],        })
       );
       expect(mockGetEnrollment).toHaveBeenCalledWith(training, instance);
       expect(result.current!.enrollment).toBe(enrollment);
@@ -449,17 +411,13 @@ describe('usePrimeGradebookDerivedMetrics', () => {
         usePrimeGradebookDerivedMetrics({
           training,
           trainingInstance: instanceA,
-          loResources: [],
-          contentLocale: 'en-US',
-        })
+          loResources: [],        })
       );
       const { result: resultB } = renderHook(() =>
         usePrimeGradebookDerivedMetrics({
           training,
           trainingInstance: instanceB,
-          loResources: [],
-          contentLocale: 'en-US',
-        })
+          loResources: [],        })
       );
 
       expect(resultA.current!.enrollment).toBe(enrollmentA);
@@ -485,17 +443,13 @@ describe('usePrimeGradebookDerivedMetrics', () => {
         usePrimeGradebookDerivedMetrics({
           training,
           trainingInstance: instanceA,
-          loResources: [makeResource('r1', { mandatory: true })],
-          contentLocale: 'en-US',
-        })
+          loResources: [makeResource('r1', { mandatory: true })],        })
       );
       const { result: resultB } = renderHook(() =>
         usePrimeGradebookDerivedMetrics({
           training,
           trainingInstance: instanceB,
-          loResources: [makeResource('r1', { mandatory: true })],
-          contentLocale: 'en-US',
-        })
+          loResources: [makeResource('r1', { mandatory: true })],        })
       );
 
       expect(resultA.current!.aggregateFormatted).toBe('90%');
@@ -513,9 +467,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
         usePrimeGradebookDerivedMetrics({
           training,
           trainingInstance: instance,
-          loResources: [makeResource('r1', { weight: 100 })],
-          contentLocale: 'en-US',
-        })
+          loResources: [makeResource('r1', { weight: 100 })],        })
       );
       expect(r1.current!.aggregateFormatted).toBe('50%');
 
@@ -525,9 +477,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
         usePrimeGradebookDerivedMetrics({
           training,
           trainingInstance: instance,
-          loResources: [makeResource('r1', { weight: 100 })],
-          contentLocale: 'en-US',
-        })
+          loResources: [makeResource('r1', { weight: 100 })],        })
       );
       expect(r2.current!.aggregateFormatted).toBe('80%');
     });
@@ -546,9 +496,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
         usePrimeGradebookDerivedMetrics({
           training,
           trainingInstance: instance,
-          loResources: [],
-          contentLocale: 'en-US',
-        })
+          loResources: [],        })
       );
       expect(failed.current!.isCoursePassed).toBe(false);
 
@@ -563,9 +511,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
         usePrimeGradebookDerivedMetrics({
           training,
           trainingInstance: instance,
-          loResources: [],
-          contentLocale: 'en-US',
-        })
+          loResources: [],        })
       );
       expect(passed.current!.isCoursePassed).toBe(true);
       expect(passed.current!.aggregateFormatted).toBe('82%');
@@ -583,7 +529,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
         loResourceGrades: [makeGrade('inst_r1_g', { completed: true, hasPassed: false })],
       });
       const { result: failedResult } = renderHook(() =>
-        usePrimeGradebookDerivedMetrics({ training, trainingInstance: instance, loResources, contentLocale: 'en-US' })
+        usePrimeGradebookDerivedMetrics({ training, trainingInstance: instance, loResources })
       );
       expect(failedResult.current!.summaryState).toBe('FAILED');
 
@@ -594,7 +540,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
         loResourceGrades: [makeGrade('inst_r1_g', { completed: true, hasPassed: true })],
       });
       const { result: passedResult } = renderHook(() =>
-        usePrimeGradebookDerivedMetrics({ training, trainingInstance: instance, loResources, contentLocale: 'en-US' })
+        usePrimeGradebookDerivedMetrics({ training, trainingInstance: instance, loResources })
       );
       expect(passedResult.current!.summaryState).toBe('PASSED');
     });

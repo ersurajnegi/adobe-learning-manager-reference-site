@@ -51,9 +51,10 @@ function makeSettings(coreFieldOverrides: any[] = [], customFieldOverrides: any[
     updatedAt: '2026-01-01T00:00:00Z',
     coreFields: [
       makeField({ id: 'title', type: 'TEXT' }),
-      makeField({ id: 'date', type: 'TIMESTAMP' }),
-      makeField({ id: 'score', type: 'NUMBER' }),
-      makeField({ id: 'duration', type: 'TEXT', label: 'alm.duration' }),
+      // date/score/duration are JSON_OBJECT on the backend now (client value shape unchanged).
+      makeField({ id: 'date', type: 'JSON_OBJECT' }),
+      makeField({ id: 'score', type: 'JSON_OBJECT' }),
+      makeField({ id: 'duration', type: 'JSON_OBJECT', label: 'alm.duration' }),
       makeField({ id: 'attachments', type: 'FILE_UPLOAD' }),
       ...coreFieldOverrides,
     ],
@@ -474,7 +475,7 @@ describe('useExternalLearningForm', () => {
     });
 
     it('validate_requiredDateMissing_setsError', () => {
-      const settings = makeSettings([makeField({ id: 'date', type: 'TIMESTAMP', mandatory: true })]);
+      const settings = makeSettings([makeField({ id: 'date', type: 'JSON_OBJECT', mandatory: true })]);
       const { result } = renderHook(settings);
 
       let valid: boolean;
@@ -485,7 +486,7 @@ describe('useExternalLearningForm', () => {
     });
 
     it('validate_requiredDateStartDateFilled_returnsTrue', () => {
-      const settings = makeSettings([makeField({ id: 'date', type: 'TIMESTAMP', mandatory: true })]);
+      const settings = makeSettings([makeField({ id: 'date', type: 'JSON_OBJECT', mandatory: true })]);
       const { result } = renderHook(settings);
       act(() => {
         result.current.setDateTypes((prev: any) => ({ ...prev, date: 'startDate' }));
@@ -499,7 +500,7 @@ describe('useExternalLearningForm', () => {
     });
 
     it('validate_requiredScoreMissingAchieved_setsError', () => {
-      const settings = makeSettings([makeField({ id: 'score', type: 'NUMBER', mandatory: true })]);
+      const settings = makeSettings([makeField({ id: 'score', type: 'JSON_OBJECT', mandatory: true })]);
       const { result } = renderHook(settings);
 
       let valid: boolean;
@@ -510,7 +511,7 @@ describe('useExternalLearningForm', () => {
     });
 
     it('validate_requiredScoreMissingMax_setsError', () => {
-      const settings = makeSettings([makeField({ id: 'score', type: 'NUMBER', mandatory: true })]);
+      const settings = makeSettings([makeField({ id: 'score', type: 'JSON_OBJECT', mandatory: true })]);
       const { result } = renderHook(settings);
       act(() => { result.current.setFieldValue('score', { achievedScore: '80', maxScore: '' }); });
 
@@ -522,7 +523,7 @@ describe('useExternalLearningForm', () => {
     });
 
     it('validate_requiredDurationMissing_setsError', () => {
-      const settings = makeSettings([makeField({ id: 'duration', type: 'TEXT', mandatory: true })]);
+      const settings = makeSettings([makeField({ id: 'duration', type: 'JSON_OBJECT', mandatory: true })]);
       const { result } = renderHook(settings);
 
       let valid: boolean;
@@ -632,7 +633,7 @@ describe('useExternalLearningForm', () => {
     });
 
     it('validate_requiredDateEndDateFilled_returnsTrue', () => {
-      const settings = makeSettings([makeField({ id: 'date', type: 'TIMESTAMP', mandatory: true })]);
+      const settings = makeSettings([makeField({ id: 'date', type: 'JSON_OBJECT', mandatory: true })]);
       const { result } = renderHook(settings);
       act(() => {
         result.current.setDateTypes((prev: any) => ({ ...prev, date: 'endDate' }));
@@ -646,7 +647,7 @@ describe('useExternalLearningForm', () => {
     });
 
     it('validate_requiredDateBothFilled_returnsTrue', () => {
-      const settings = makeSettings([makeField({ id: 'date', type: 'TIMESTAMP', mandatory: true })]);
+      const settings = makeSettings([makeField({ id: 'date', type: 'JSON_OBJECT', mandatory: true })]);
       const { result } = renderHook(settings);
       act(() => {
         result.current.setDateTypes((prev: any) => ({ ...prev, date: 'both' }));
@@ -665,7 +666,7 @@ describe('useExternalLearningForm', () => {
     });
 
     it('validate_requiredDateBothMissingEnd_setsError', () => {
-      const settings = makeSettings([makeField({ id: 'date', type: 'TIMESTAMP', mandatory: true })]);
+      const settings = makeSettings([makeField({ id: 'date', type: 'JSON_OBJECT', mandatory: true })]);
       const { result } = renderHook(settings);
       act(() => {
         result.current.setDateTypes((prev: any) => ({ ...prev, date: 'both' }));

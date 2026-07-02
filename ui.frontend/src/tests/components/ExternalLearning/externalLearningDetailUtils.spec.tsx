@@ -145,6 +145,11 @@ describe('externalLearningDetailUtils', () => {
       const field = makeField({ rawValue: { start_date: 'null', end_date: '' } });
       expect(getFieldLabel(field)).toBe('Submission Date');
     });
+
+    it('treats the JSON_OBJECT date field like a timestamp (start only)', () => {
+      const field = makeField({ type: 'JSON_OBJECT', rawValue: { start_date: '2026-01-01' } });
+      expect(getFieldLabel(field)).toBe('text.externallearning.startDate');
+    });
   });
 
   describe('renderFieldValue', () => {
@@ -171,6 +176,19 @@ describe('externalLearningDetailUtils', () => {
         renderFieldValue(
           makeField({
             type: 'TIMESTAMP',
+            rawValue: { start_date: '2026-01-01', end_date: '2026-12-31' },
+          }),
+          'en-US'
+        )
+      ).toBe('2026-01-01 - 2026-12-31');
+    });
+
+    it('formats the JSON_OBJECT date field range like a timestamp', () => {
+      expect(
+        renderFieldValue(
+          makeField({
+            id: 'date',
+            type: 'JSON_OBJECT',
             rawValue: { start_date: '2026-01-01', end_date: '2026-12-31' },
           }),
           'en-US'
@@ -277,6 +295,19 @@ describe('externalLearningDetailUtils', () => {
         makeField({
           id: 'date',
           type: 'TIMESTAMP',
+          rawValue: { start_date: '2026-01-01T00:00:00Z', end_date: '2026-12-31T00:00:00Z' },
+        }),
+      ]);
+      expect(dateTypes.date).toBe('both');
+      expect(formValues.date.range.start.toString()).toBe('2026-01-01');
+      expect(formValues.date.range.end.toString()).toBe('2026-12-31');
+    });
+
+    it('reads the JSON_OBJECT date field into a both-range', () => {
+      const { formValues, dateTypes } = buildInitialFormState([
+        makeField({
+          id: 'date',
+          type: 'JSON_OBJECT',
           rawValue: { start_date: '2026-01-01T00:00:00Z', end_date: '2026-12-31T00:00:00Z' },
         }),
       ]);

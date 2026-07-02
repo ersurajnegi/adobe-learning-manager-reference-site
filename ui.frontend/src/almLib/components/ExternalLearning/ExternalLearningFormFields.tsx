@@ -110,7 +110,7 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
       );
     }
 
-    if (field.id === 'score' && field.type === 'NUMBER') {
+    if (field.id === 'score') {
       const validateScore = (achieved: string, max: string) => {
         if (achieved && max && Number(achieved) > Number(max)) {
           setScoreError(GetTranslation('text.externallearning.score.exceeded'));
@@ -166,7 +166,7 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
       );
     }
 
-    if (field.id === 'date' && field.type === 'TIMESTAMP') {
+    if (field.id === 'date') {
       return (
         <div key={field.id} className={styles.timestampContainer}>
           <span className={labelClass}>{label}</span>
@@ -214,7 +214,7 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
       );
     }
 
-    if (field.id === 'duration' && field.type === 'TEXT') {
+    if (field.id === 'duration') {
       return (
         <div key={field.id} className={styles.durationContainer}>
           <span className={labelClass}>{label}</span>

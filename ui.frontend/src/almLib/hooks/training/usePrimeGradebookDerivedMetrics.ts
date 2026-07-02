@@ -85,10 +85,7 @@ export const usePrimeGradebookDerivedMetrics = (
   );
 
   const passingCriteriaText = useMemo(() => {
-    return getGradebookPassingCriteriaText(
-      training,
-      loResources
-    );
+    return getGradebookPassingCriteriaText(training, loResources);
   }, [training, loResources]);
 
   const aggregateFormatted = useMemo(

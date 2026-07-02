@@ -45,28 +45,28 @@ export type GradebookSummaryState = (typeof GRADEBOOK_STATES)[keyof typeof GRADE
 /**
  * Completion-rule sentence for the gradebook passing-criteria banner. Does not include minimum
  * aggregate score; callers may append that in the UI.
- *
- * @param _locale Reserved for callers that switch catalogs by locale; the active bundle is used today.
  */
 export function getGradebookPassingCriteriaText(
   training: PrimeLearningObject,
-  modules: PrimeLearningObjectResource[],
+  modules: PrimeLearningObjectResource[]
 ): string {
   const totalModulesCount = modules.length;
   const loResourceCompletionCount = training.loResourceCompletionCount;
 
-  // All modules are required.
-  if (loResourceCompletionCount === totalModulesCount) {
-    return GetTranslationsReplaced(
-      GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES,
-      { count: loResourceCompletionCount },
-      true
-    );
+  // All modules required via API completion count (loResourceCompletionCount === total).
+  if (loResourceCompletionCount > 0 && loResourceCompletionCount === totalModulesCount) {
+    return GetTranslation(GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES, true);
   }
-  
+
   const mandatoryCount = getMandatoryModuleCount(training, modules);
-  // only selected modules are required.
-  if (mandatoryCount > 0 && mandatoryCount <= totalModulesCount) {
+
+  // All modules are individually mandatory.
+  if (totalModulesCount > 0 && mandatoryCount === totalModulesCount) {
+    return GetTranslation(GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES, true);
+  }
+
+  // Some (but not all) modules are required.
+  if (mandatoryCount > 0 && mandatoryCount < totalModulesCount) {
     return GetTranslationsReplaced(
       GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_REQUIRED_MODULES,
       { count: mandatoryCount },
@@ -78,7 +78,7 @@ export function getGradebookPassingCriteriaText(
     GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY,
     { count: loResourceCompletionCount },
     true
-  )
+  );
 }
 
 // Elearning content sub-types that produce a gradebook score (sourced from ContentType.java)
@@ -152,7 +152,10 @@ export function isGradebookVisibleToLearner(
   return training.gradebookEnabled === true;
 }
 
-export const getMandatoryModuleCount = (training: PrimeLearningObject, modules: PrimeLearningObjectResource[]): number => {
+export const getMandatoryModuleCount = (
+  training: PrimeLearningObject,
+  modules: PrimeLearningObjectResource[]
+): number => {
   if (training.loResourceCompletionCount) {
     return training.loResourceCompletionCount;
   }
@@ -160,7 +163,7 @@ export const getMandatoryModuleCount = (training: PrimeLearningObject, modules: 
   return modules.reduce((prev, curr) => {
     return prev + (curr.mandatory === true ? 1 : 0);
   }, 0);
-}
+};
 
 /**
  * Learner gradebook table rows. Pre Work and Test Out modules are never included.
@@ -246,7 +249,11 @@ export function getGradebookProgressMetrics(
   const loCompletionCount = training.loResourceCompletionCount;
 
   // If minimum number of modules are required to complete.
-  if (loCompletionCount != null && loCompletionCount > 0 && loCompletionCount <= totalModulesCount) {
+  if (
+    loCompletionCount != null &&
+    loCompletionCount > 0 &&
+    loCompletionCount <= totalModulesCount
+  ) {
     const passedModulesCount = modules.reduce((prev, curr) => {
       return prev + (isResourceGradePassed(gradeByLoResourceId(curr.id)) ? 1 : 0);
     }, 0);

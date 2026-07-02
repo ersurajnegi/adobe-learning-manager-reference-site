@@ -1140,6 +1140,15 @@ export function showDownloadButton(
     return false;
   }
 
+  // AI Coach LOs are not downloadable
+  if (
+    loInstance.loResources?.some(loResource =>
+      loResource.resources?.some(resource => resource.contentType === ContentType.AI_COACH)
+    )
+  ) {
+    return false;
+  }
+
   if (lo.loType === COURSE || lo.loType === CERTIFICATION) {
     if (lo.isEnhancedLP || loInstance.isFlexible || lo.isExternal) {
       return false;
@@ -1160,6 +1169,13 @@ export function showDownloadButton(
         if (
           subLo.instances![0].loResources?.some(loResource =>
             loResource.resources?.some(resource => resource.contentType === ContentType.QUIZ)
+          )
+        ) {
+          return false;
+        }
+        if (
+          subLo.instances![0].loResources?.some(loResource =>
+            loResource.resources?.some(resource => resource.contentType === ContentType.AI_COACH)
           )
         ) {
           return false;

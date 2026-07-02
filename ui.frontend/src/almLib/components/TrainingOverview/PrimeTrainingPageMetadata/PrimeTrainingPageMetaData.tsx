@@ -3240,7 +3240,12 @@ const PrimeTrainingPageMetaData: React.FC<{
     );
   };
 
+  // Gates the download alert to user-initiated downloads (cleared after firing)
+  // so it never fires when revisiting an already-downloaded training.
+  const downloadInitiatedRef = useRef(false);
+
   const startDownload = async (): Promise<void> => {
+    downloadInitiatedRef.current = true;
     const instanceId = enrollment?.loInstance?.id ?? '';
     getDownloadLinks(training, instanceId, user).then(offlineLinks => {
       sendDownloadContentEvent(offlineLinks);
@@ -3342,19 +3347,17 @@ const PrimeTrainingPageMetaData: React.FC<{
     );
   };
 
-  // Show almAlert on download status change (COMPLETED/FAILED)
-  const prevDownloadStatus = useRef<string | undefined>();
+  // Alert once when a user-initiated download reaches a terminal state.
   useEffect(() => {
-    if (!downloadProgress) {
+    if (!downloadInitiatedRef.current || !downloadProgress) {
       return;
     }
-    if (prevDownloadStatus.current !== downloadProgress.downloadStatus) {
-      if (downloadProgress.downloadStatus === DownloadStatus.COMPLETED) {
-        almAlert(true, GetTranslation('alm.download.completed'), AlertType.success);
-      } else if (downloadProgress.downloadStatus === DownloadStatus.FAILED) {
-        almAlert(true, GetTranslation('alm.download.failed'), AlertType.error);
-      }
-      prevDownloadStatus.current = downloadProgress.downloadStatus;
+    if (downloadProgress.downloadStatus === DownloadStatus.COMPLETED) {
+      almAlert(true, GetTranslation('alm.download.completed'), AlertType.success);
+      downloadInitiatedRef.current = false;
+    } else if (downloadProgress.downloadStatus === DownloadStatus.FAILED) {
+      almAlert(true, GetTranslation('alm.download.failed'), AlertType.error);
+      downloadInitiatedRef.current = false;
     }
   }, [downloadProgress?.downloadStatus, almAlert, GetTranslation]);
 

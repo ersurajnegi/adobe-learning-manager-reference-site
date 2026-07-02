@@ -55,7 +55,6 @@ governing permissions and limitations under the License.
 }
 
 .thModule {
-  width: 80vw;
   max-width: 80vw;
   min-width: 160px;
   border-top-left-radius: 10px;

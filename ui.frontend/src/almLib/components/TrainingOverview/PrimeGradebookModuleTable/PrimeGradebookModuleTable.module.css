@@ -108,7 +108,6 @@ governing permissions and limitations under the License.
 }
 
 .cellModule {
-  width: 80vw;
   max-width: 80vw;
   min-width: 160px;
 }

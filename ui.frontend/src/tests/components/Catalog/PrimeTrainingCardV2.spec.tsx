@@ -284,6 +284,25 @@ describe('PrimeTrainingCardV2', () => {
       const titleLink = document.querySelector('[data-automationid="Test Course-title"]');
       expect(titleLink?.textContent).toContain('Test Course');
     });
+
+    it('renders the title as an anchor with an href for non-jobAid trainings', () => {
+      wrap(<PrimeTrainingCardV2 {...defaultProps} />);
+      const title = document.querySelector('[data-automationid="Test Course-title"]');
+      expect(title?.tagName).toBe('A');
+      expect(title).toHaveAttribute('href', '#');
+    });
+
+    it('renders the title as a button (no href) for jobAid trainings so "open in new tab" is not offered', () => {
+      const jobAidTraining = { ...mockTraining, loType: 'jobAid' };
+      mockUseTrainingCard.mockReturnValue({ ...baseCardState, format: 'jobAid', type: 'jobAid' });
+
+      wrap(<PrimeTrainingCardV2 {...defaultProps} training={jobAidTraining} />);
+
+      const title = document.querySelector('[data-automationid="Test Course-title"]');
+      expect(title?.tagName).toBe('BUTTON');
+      expect(title).toHaveAttribute('type', 'button');
+      expect(title).not.toHaveAttribute('href');
+    });
   });
 
   describe('description', () => {

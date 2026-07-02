@@ -303,6 +303,38 @@ describe('PrimeTrainingCardV2', () => {
       expect(title).toHaveAttribute('type', 'button');
       expect(title).not.toHaveAttribute('href');
     });
+
+    it('sets tabIndex -1 on the jobAid title button when links are disabled via widget', () => {
+      const jobAidTraining = { ...mockTraining, loType: 'jobAid' };
+      mockUseTrainingCard.mockReturnValue({ ...baseCardState, format: 'jobAid', type: 'jobAid' });
+
+      wrap(
+        <PrimeTrainingCardV2
+          {...defaultProps}
+          training={jobAidTraining}
+          widget={{ attributes: { disableLinks: true } } as any}
+        />
+      );
+
+      const title = document.querySelector('[data-automationid="Test Course-title"]');
+      expect(title?.tagName).toBe('BUTTON');
+      expect(title).toHaveAttribute('tabindex', '-1');
+    });
+
+    it('uses a javascript:void(0) href and tabIndex -1 on the anchor title when links are disabled', () => {
+      wrap(
+        <PrimeTrainingCardV2
+          {...defaultProps}
+          disableLinks={true}
+          widget={{ attributes: { disableLinks: true } } as any}
+        />
+      );
+
+      const title = document.querySelector('[data-automationid="Test Course-title"]');
+      expect(title?.tagName).toBe('A');
+      expect(title).toHaveAttribute('href', 'javascript:void(0)');
+      expect(title).toHaveAttribute('tabindex', '-1');
+    });
   });
 
   describe('description', () => {

@@ -9,6 +9,7 @@ import {
   TextField,
 } from '@adobe/react-spectrum';
 import { Button as AriaButton, DropZone, FileTrigger } from 'react-aria-components';
+import { CalendarDate } from '@internationalized/date';
 import {
   FILE_UPLOAD_ICON,
   FILE_UPLOAD_LOADING_ICON,
@@ -31,6 +32,10 @@ import {
   safeGetFileName,
 } from './externalLearningConstants';
 import styles from './PrimeExternalLearningAddForm.module.css';
+
+// Lower bound for the start date — users may back-date external learning to 1 Jan 1900.
+// There is no upper bound.
+const MIN_START_DATE = new CalendarDate(1900, 1, 1);
 
 const getUploadedFileIcon = (fileName: string) => {
   const ext = fileName.split('.').pop()?.toLowerCase();
@@ -193,6 +198,7 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
               onChange={val =>
                 setFieldValue(field.id, { ...formValues[field.id], [dateType]: val })
               }
+              minValue={dateType === 'startDate' ? MIN_START_DATE : undefined}
               width="239px"
               marginStart="25px"
             />
@@ -202,6 +208,7 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
               aria-label="Date Range"
               value={formValues[field.id]?.range ?? null}
               onChange={val => setFieldValue(field.id, { range: val })}
+              minValue={MIN_START_DATE}
               width="260px"
               marginStart="25px"
             />

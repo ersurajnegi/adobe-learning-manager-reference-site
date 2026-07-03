@@ -107,11 +107,21 @@ jest.mock('@adobe/react-spectrum', () => ({
       {children}
     </label>
   ),
-  DatePicker: ({ 'aria-label': ariaLabel, onChange }: any) => (
-    <div data-testid="date-picker" aria-label={ariaLabel} onClick={() => onChange?.('2026-01-01')} />
+  DatePicker: ({ 'aria-label': ariaLabel, onChange, minValue }: any) => (
+    <div
+      data-testid="date-picker"
+      aria-label={ariaLabel}
+      data-min-value={minValue ? minValue.toString() : ''}
+      onClick={() => onChange?.('2026-01-01')}
+    />
   ),
-  DateRangePicker: ({ 'aria-label': ariaLabel, onChange }: any) => (
-    <div data-testid="date-range-picker" aria-label={ariaLabel} onClick={() => onChange?.({ start: '2026-01-01', end: '2026-12-31' })} />
+  DateRangePicker: ({ 'aria-label': ariaLabel, onChange, minValue }: any) => (
+    <div
+      data-testid="date-range-picker"
+      aria-label={ariaLabel}
+      data-min-value={minValue ? minValue.toString() : ''}
+      onClick={() => onChange?.({ start: '2026-01-01', end: '2026-12-31' })}
+    />
   ),
   Item: ({ children }: any) => <option value={children ?? ''}>{children}</option>,
   Picker: ({ onSelectionChange, selectedKey, children, 'aria-label': ariaLabel }: any) => (
@@ -636,6 +646,38 @@ describe('ExternalLearningFormFields – date field', () => {
     expect(screen.getByTestId('date-picker').getAttribute('aria-label')).toBe('text.externallearning.endDate');
   });
 
+  it('startDateType_datePickerHasMinValueOf1900', () => {
+    render(
+      <ExternalLearningFormFields
+        form={makeForm([makeDateField()])}
+        state={makeState({ dateTypes: { date: 'startDate' } })}
+      />
+    );
+    expect(screen.getByTestId('date-picker').getAttribute('data-min-value')).toBe('1900-01-01');
+  });
+
+  it('endDateType_datePickerHasNoMinValue', () => {
+    render(
+      <ExternalLearningFormFields
+        form={makeForm([makeDateField()])}
+        state={makeState({ dateTypes: { date: 'endDate' } })}
+      />
+    );
+    // No lower limit on end date — minValue is not passed.
+    expect(screen.getByTestId('date-picker').getAttribute('data-min-value')).toBe('');
+  });
+
+  it('startDateType_datePickerHasNoUpperLimit', () => {
+    render(
+      <ExternalLearningFormFields
+        form={makeForm([makeDateField()])}
+        state={makeState({ dateTypes: { date: 'startDate' } })}
+      />
+    );
+    // No maxValue is passed for start date (unbounded upper limit).
+    expect(screen.getByTestId('date-picker')).not.toHaveAttribute('data-max-value');
+  });
+
   it('bothType_showsDateRangePickerNotDatePicker', () => {
     render(
       <ExternalLearningFormFields
@@ -645,6 +687,18 @@ describe('ExternalLearningFormFields – date field', () => {
     );
     expect(screen.getByTestId('date-range-picker')).toBeInTheDocument();
     expect(screen.queryByTestId('date-picker')).toBeNull();
+  });
+
+  it('bothType_dateRangePickerHasMinValueOf1900', () => {
+    render(
+      <ExternalLearningFormFields
+        form={makeForm([makeDateField()])}
+        state={makeState({ dateTypes: { date: 'both' } })}
+      />
+    );
+    expect(screen.getByTestId('date-range-picker').getAttribute('data-min-value')).toBe(
+      '1900-01-01'
+    );
   });
 
   it('withFieldError_showsErrorParagraph', () => {

@@ -176,9 +176,14 @@ const offlineTrainings: Reducer<PrimeLearningObject[] | null, AnyAction> = (
       if (!lo) {
         return state || null;
       }
-      // De-dupe: native may emit "completed" more than once per download.
-      const existing = state?.filter(item => item.id !== lo.id) || [];
-      return [...existing, lo];
+      // De-dupe in place: native may emit "completed" more than once per download.
+      const index = state?.findIndex(item => item.id === lo.id) ?? -1;
+      if (index === -1) {
+        return state ? [...state, lo] : [lo];
+      }
+      const updated = [...state!];
+      updated[index] = lo;
+      return updated;
     }
     case AppEvents.DELETE_DOWNLOAD:
       return state

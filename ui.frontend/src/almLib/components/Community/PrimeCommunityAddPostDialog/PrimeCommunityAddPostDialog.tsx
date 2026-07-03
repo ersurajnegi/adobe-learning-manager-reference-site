@@ -20,12 +20,11 @@ import { useEffect, useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
 import store from '../../../../store/APIStore';
 import { BAD_WORD_FOUND, POLL, QUESTION, UPDATE } from '../../../utils/constants';
-import {
-  SOCIAL_CANCEL_SVG,
-  SOCIAL_QUESTION_SVG,
-  SOCIAL_UPLOAD_SVG,
-  SOCIAL_POLL_SVG,
-} from '../../../utils/inline_svg';
+
+import { SOCIAL_CANCEL_SVG } from '../../../utils/icons/SocialCancelSvg';
+import { SOCIAL_QUESTION_SVG } from '../../../utils/icons/SocialQuestionSvg';
+import { SOCIAL_UPLOAD_SVG } from '../../../utils/icons/SocialUploadSvg';
+import { SOCIAL_POLL_SVG } from '../../../utils/icons/SocialPollSvg';
 import { cancelUploadFile, uploadFile } from '../../../utils/uploadUtils';
 import { PrimeCommunityObjectInput } from '../PrimeCommunityObjectInput';
 import styles from './PrimeCommunityAddPostDialog.module.css';
@@ -242,7 +241,7 @@ const PrimeCommunityAddPostDialog = (props: any) => {
         <div className={styles.primeDialogHeaderContainer}>
           <button className={styles.primeDialogHeader} onClick={fileUploadClickHandler}>
             <div className={styles.primeDialogHeaderSvg}>
-              {SOCIAL_UPLOAD_SVG()}
+              {<SOCIAL_UPLOAD_SVG />}
               <input
                 className={styles.primeFileUploadInput}
                 type="file"
@@ -284,7 +283,7 @@ const PrimeCommunityAddPostDialog = (props: any) => {
                 <div className={styles.primeOptionContainer}>
                   {questionTypeSelected ? (
                     <div className={styles.primeOption} onClick={questionButtonClickHandler}>
-                      <div className={styles.primeOptionSvgFilled}>{SOCIAL_QUESTION_SVG()}</div>
+                      <div className={styles.primeOptionSvgFilled}>{<SOCIAL_QUESTION_SVG />}</div>
                       <div className={styles.primeOptionTextFilled}>
                         {formatMessage({
                           id: 'alm.community.markQuestion.label',
@@ -294,7 +293,7 @@ const PrimeCommunityAddPostDialog = (props: any) => {
                     </div>
                   ) : (
                     <div className={styles.primeOption} onClick={questionButtonClickHandler}>
-                      <div className={styles.primeOptionSvg}>{SOCIAL_QUESTION_SVG()}</div>
+                      <div className={styles.primeOptionSvg}>{<SOCIAL_QUESTION_SVG />}</div>
                       <div className={styles.primeOptionText}>
                         {formatMessage({
                           id: 'alm.community.markQuestion.label',
@@ -311,7 +310,7 @@ const PrimeCommunityAddPostDialog = (props: any) => {
                 <div className={styles.primeOptionContainer}>
                   {pollTypeSelected ? (
                     <div className={styles.primeOption} onClick={pollButtonClickHandler}>
-                      <div className={styles.primeOptionSvgFilled}>{SOCIAL_POLL_SVG()}</div>
+                      <div className={styles.primeOptionSvgFilled}>{<SOCIAL_POLL_SVG />}</div>
                       <div className={styles.primeOptionTextFilled}>
                         {formatMessage({
                           id: 'alm.community.addPoll.label',
@@ -321,7 +320,7 @@ const PrimeCommunityAddPostDialog = (props: any) => {
                     </div>
                   ) : (
                     <div className={styles.primeOption} onClick={pollButtonClickHandler}>
-                      <div className={styles.primeOptionSvg}>{SOCIAL_POLL_SVG()}</div>
+                      <div className={styles.primeOptionSvg}>{<SOCIAL_POLL_SVG />}</div>
                       <div className={styles.primeOptionText}>
                         {formatMessage({
                           id: 'alm.community.addPoll.label',
@@ -390,7 +389,7 @@ const PrimeCommunityAddPostDialog = (props: any) => {
               })}
               onClick={cancelClickHandler}
             >
-              {SOCIAL_CANCEL_SVG()}
+              {<SOCIAL_CANCEL_SVG />}
             </button>
           </div>
         )}

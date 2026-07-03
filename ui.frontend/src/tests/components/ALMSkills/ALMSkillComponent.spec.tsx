@@ -82,9 +82,7 @@ jest.mock('@components/ALMSkills/ExternalSkillGraph', () => {
   };
 });
 
-jest.mock('@utils/inline_svg', () => ({
-  NO_SKILL_INTEREST_SVG: jest.fn(),
-}));
+jest.mock('../../../almLib/utils/icons/NoSkillInterestSvg', () => ({ NO_SKILL_INTEREST_SVG: jest.fn() }));
 
 jest.mock('@utils/widgets/base/EventHandlingBase', () => ({
   GetHomePageLink: jest.fn(),
@@ -127,7 +125,7 @@ import { GetTranslation } from '@utils/translationService';
 import { useSkills } from '@hooks/profile/useSkills';
 import { useUserSkillInterest } from '@hooks/profile/useUserSkillInterest';
 import { SendLinkEvent, GetHomePageLink } from '@utils/widgets/base/EventHandlingBase';
-import { NO_SKILL_INTEREST_SVG } from '@utils/inline_svg';
+import { NO_SKILL_INTEREST_SVG } from '@utils/icons/NoSkillInterestSvg';
 import ALMSkillComponent from '@components/ALMSkills/ALMSkillComponent';
 
 // ─── Defaults ─────────────────────────────────────────────────────────────────

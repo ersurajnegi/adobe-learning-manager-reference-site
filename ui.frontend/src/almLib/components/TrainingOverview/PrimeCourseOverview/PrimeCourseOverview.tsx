@@ -42,7 +42,8 @@ import { PrimeModuleList } from '../PrimeModuleList';
 import { PrimeNoteList } from '../PrimeNoteList';
 import styles from './PrimeCourseOverview.module.css';
 import EmailOutline from '@spectrum-icons/workflow/EmailOutline';
-import { DOWNLOAD_ICON_ROUNDED } from '../../../utils/inline_svg';
+
+import { DOWNLOAD_ICON_ROUNDED } from '../../../utils/icons/DownloadIconRounded';
 import { Content } from '@react-spectrum/view';
 import { InlineAlert } from '@react-spectrum/inlinealert';
 import type { Key } from '@react-types/shared';
@@ -534,7 +535,7 @@ const PrimeCourseOverview: React.FC<{
                           <div className={styles.notesActions}>
                             <p onClick={handleNotesDownload}>
                               <span aria-hidden="true" className={styles.downloadIcon}>
-                                {DOWNLOAD_ICON_ROUNDED()}
+                                {<DOWNLOAD_ICON_ROUNDED />}
                               </span>
                               <span>{GetTranslation('alm.text.download', true)}</span>
                             </p>

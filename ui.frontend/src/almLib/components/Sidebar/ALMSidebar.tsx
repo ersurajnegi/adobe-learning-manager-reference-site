@@ -14,7 +14,8 @@ import { useLocation } from 'react-router-dom';
 import styles from './ALMSidebar.module.css';
 import { getALMObject } from '../../utils/global';
 import { CATALOG_PAGE_PATH } from '../../utils/constants';
-import { CHEVRON_RIGHT_ICON } from '../../utils/inline_svg';
+
+import { CHEVRON_RIGHT_ICON } from '../../utils/icons/ChevronRightIcon';
 import { getIconByName } from '../../utils/template_icons_svg';
 import { GetTranslation } from '../../utils/translationService';
 

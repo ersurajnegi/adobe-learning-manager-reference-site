@@ -37,9 +37,7 @@ jest.mock('@utils/price', () => ({
   getFormattedPrice: (price: number) => `$${price}`,
 }));
 
-jest.mock('@utils/inline_svg', () => ({
-  THREE_DOTS_MENU_SVG: () => null,
-}));
+jest.mock('../../../almLib/utils/icons/ThreeDotsMenuSvg', () => ({ THREE_DOTS_MENU_SVG: () => null }));
 
 jest.mock('@contextProviders/userContextProvider', () => ({
   useUserContext: () => ({ user: { contentLocale: 'en-US' } }),

@@ -32,9 +32,7 @@ jest.mock('@utils/catalog', () => ({
   }),
 }));
 
-jest.mock('@utils/inline_svg', () => ({
-  LEFT_ARROW_SVG: () => <svg data-testid="go-to-top-icon" />,
-}));
+jest.mock('../../../almLib/utils/icons/LeftArrowSvg', () => ({ LEFT_ARROW_SVG: () => <svg data-testid="go-to-top-icon" /> }));
 
 describe('ALMGoToTop', () => {
   beforeAll(() => {

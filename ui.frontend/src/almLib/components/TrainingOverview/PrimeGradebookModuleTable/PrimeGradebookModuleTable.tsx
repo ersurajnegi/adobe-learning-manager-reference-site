@@ -18,7 +18,8 @@ import {
 } from '../../../models/PrimeModels';
 import { ENGLISH_LOCALE } from '../../../utils/constants';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
-import { ALM_TOOLTIP } from '../../../utils/inline_svg';
+
+import { ALM_TOOLTIP } from '../../../utils/icons/AlmTooltip';
 import { GetTranslation } from '../../../utils/translationService';
 import styles from './PrimeGradebookModuleTable.module.css';
 import PrimeGradebookModuleRow from './PrimeGradebookModuleRow';
@@ -76,7 +77,7 @@ const PrimeGradebookModuleTable: React.FC<PrimeGradebookModuleTableProps> = ({
                       UNSAFE_className={styles.contributionTooltipTrigger}
                       aria-label={GetTranslation('text.moreInformation', true)}
                     >
-                      {ALM_TOOLTIP()}
+                      {<ALM_TOOLTIP />}
                     </ActionButton>
                     <Tooltip>
                       {GetTranslation('alm.overview.gradebook.contribution.tooltip', true)}

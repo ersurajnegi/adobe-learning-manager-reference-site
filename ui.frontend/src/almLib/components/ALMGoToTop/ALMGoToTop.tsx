@@ -13,7 +13,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import styles from './ALMGoToTop.module.css';
 import { getWindowObject } from '../../utils/global';
 import { debounce } from '../../utils/catalog';
-import { LEFT_ARROW_SVG } from '../../utils/inline_svg';
+
+import { LEFT_ARROW_SVG } from '../../utils/icons/LeftArrowSvg';
 
 const scrollThreshold = 300;
 
@@ -49,7 +50,7 @@ const ALMGoToTop = () => {
 
   return (
     <button onClick={scrollToTop} className={classes}>
-      {LEFT_ARROW_SVG()}
+      {<LEFT_ARROW_SVG />}
     </button>
   );
 };

@@ -18,7 +18,8 @@ import { useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
 import store from '../../../store/APIStore';
 import { useProfile } from '../../hooks';
-import { SOCIAL_CANCEL_SVG } from '../../utils/inline_svg';
+
+import { SOCIAL_CANCEL_SVG } from '../../utils/icons/SocialCancelSvg';
 import { cancelUploadFile } from '../../utils/uploadUtils';
 import ALMBackButton from '../Common/ALMBackButton/ALMBackButton';
 import { ALMErrorBoundary } from '../Common/ALMErrorBoundary';
@@ -179,7 +180,7 @@ const ALMUserProfile = () => {
                         })}
                         onClick={cancelClickHandler}
                       >
-                        {SOCIAL_CANCEL_SVG()}
+                        {<SOCIAL_CANCEL_SVG />}
                       </button>
                     </div>
                   )}
@@ -194,7 +195,7 @@ const ALMUserProfile = () => {
                         })}
                         onClick={cancelClickHandler}
                       >
-                        {SOCIAL_CANCEL_SVG()}
+                        {<SOCIAL_CANCEL_SVG />}
                       </button>
                     </div>
                   )}

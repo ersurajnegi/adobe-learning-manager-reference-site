@@ -76,12 +76,10 @@ jest.mock('@utils/widgets/base/EventHandlingBase', () => ({
     mockPrimeDispatchEvent(target, event, bubbles, detail),
 }));
 
-jest.mock('@utils/inline_svg', () => ({
-  LEFT_ARROW_SVG: () => <svg data-testid="left-arrow-svg" />,
-  DOWN_ARROW_FILLED: () => <svg data-testid="down-arrow-svg" />,
-  EMPTY_CARD_SVG: () => <svg data-testid="empty-card-svg" />,
-  SEARCH_ICON_SVG: () => <svg data-testid="search-icon-svg" />,
-}));
+jest.mock('../../../almLib/utils/icons/LeftArrowSvg', () => ({ LEFT_ARROW_SVG: () => <svg data-testid="left-arrow-svg" /> }));
+jest.mock('../../../almLib/utils/icons/DownArrowFilled', () => ({ DOWN_ARROW_FILLED: () => <svg data-testid="down-arrow-svg" /> }));
+jest.mock('../../../almLib/utils/icons/EmptyCardSvg', () => ({ EMPTY_CARD_SVG: () => <svg data-testid="empty-card-svg" /> }));
+jest.mock('../../../almLib/utils/icons/SearchIconSvg', () => ({ SEARCH_ICON_SVG: () => <svg data-testid="search-icon-svg" /> }));
 
 jest.mock('@components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2', () => ({
   __esModule: true,

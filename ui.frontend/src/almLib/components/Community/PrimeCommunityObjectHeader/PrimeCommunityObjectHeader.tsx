@@ -11,7 +11,8 @@ governing permissions and limitations under the License.
 */
 import styles from './PrimeCommunityObjectHeader.module.css';
 import { GetFormattedDate } from '../../../utils/dateTime';
-import { SOCIAL_MORE_OPTIONS_SVG } from '../../../utils/inline_svg';
+
+import { SOCIAL_MORE_OPTIONS_SVG } from '../../../utils/icons/SocialMoreOptionsSvg';
 import { useState } from 'react';
 import { useCommunityObjectOptions } from '../../../hooks/community';
 import { PrimeCommunityObjectOptions } from '../PrimeCommunityObjectOptions';
@@ -213,7 +214,7 @@ const PrimeCommunityObjectHeader = (props: any) => {
           {GetFormattedDate(object.dateCreated, locale)}
         </span>
         <button className={styles.primeCommunityOptionsIcon} onClick={optionsClickHandler}>
-          {SOCIAL_MORE_OPTIONS_SVG()}
+          {<SOCIAL_MORE_OPTIONS_SVG />}
           {showOptions && (
             <PrimeCommunityObjectOptions
               object={object}

@@ -49,7 +49,8 @@ import {
   checkIfEnrollmentDeadlineNotPassed,
   checkIfUnenrollmentDeadlinePassed,
 } from '../../../utils/instance';
-import { ERROR_ICON_SVG } from '../../../utils/inline_svg';
+
+import { ERROR_ICON_SVG } from '../../../utils/icons/ErrorIconSvg';
 import { getInstanceSummary, checkIsLockedForDisplay } from '../../../utils/lo-utils';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
 
@@ -412,7 +413,7 @@ const PrimeCourseItemContainer: React.FC<{
     if (instanceMetadata.current.instanceSwitchErrorMessage) {
       return (
         <div className={styles.flexLPSeatLimitError} data-automationid={`${name}-seat-limit-label`}>
-          {ERROR_ICON_SVG()}
+          {<ERROR_ICON_SVG />}
           <span
             dangerouslySetInnerHTML={{
               __html: instanceMetadata.current.instanceSwitchErrorMessage,

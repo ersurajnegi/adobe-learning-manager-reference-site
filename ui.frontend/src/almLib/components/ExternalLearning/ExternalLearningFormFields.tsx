@@ -5,7 +5,8 @@ import { Picker } from '@react-spectrum/picker';
 import { Radio, RadioGroup } from '@react-spectrum/radio';
 import { TextField } from '@react-spectrum/textfield';
 import { Button as AriaButton, DropZone, FileTrigger } from 'react-aria-components';
-import { FILE_UPLOAD_ICON } from '../../utils/inline_svg';
+
+import { FILE_UPLOAD_ICON } from '../../utils/icons/FileUploadIcon';
 import { GetTranslation } from '../../utils/translationService';
 import {
   ExternalLearningField,
@@ -228,7 +229,7 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
               await handleFiles(field.id, files);
             }}
           >
-            {FILE_UPLOAD_ICON()}
+            {<FILE_UPLOAD_ICON />}
             <p className={styles.fileUploadText}>
               {GetTranslation('text.externallearning.dragDropFile')}
             </p>

@@ -31,7 +31,9 @@ import {
   setTrainingsLayout,
   updateURLParams,
 } from '../../../utils/global';
-import { CLOSE_SVG, EXTERNAL_LEARNING_ICON } from '../../../utils/inline_svg';
+
+import { CLOSE_SVG } from '../../../utils/icons/CloseSvg';
+import { EXTERNAL_LEARNING_ICON } from '../../../utils/icons/ExternalLearningIcon';
 import {
   GetTranslation,
   GetTranslationReplaced,
@@ -432,7 +434,7 @@ const PrimeCatalogContainer = (props: any) => {
       data-automationid="closeSearch"
       aria-label={clearButtonTitle}
     >
-      {CLOSE_SVG()}
+      {<CLOSE_SVG />}
     </button>
   );
 
@@ -525,7 +527,7 @@ const PrimeCatalogContainer = (props: any) => {
                       className={styles.externalLearningBtn}
                       onClick={() => getALMObject().navigateToExternalLearningPage()}
                     >
-                      {EXTERNAL_LEARNING_ICON()}
+                      {<EXTERNAL_LEARNING_ICON />}
                       {GetTranslation('alm.text.externalLearning', true)}
                     </button>
                   )}

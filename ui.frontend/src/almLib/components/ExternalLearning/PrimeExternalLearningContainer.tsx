@@ -8,7 +8,10 @@ import { ALMLoader } from '../Common/ALMLoader';
 import { canAddExternalLearning, getALMConfig, getALMObject } from '../../utils/global';
 import { GetTranslation } from '../../utils/translationService';
 import { modifyTimeDDMMYY } from '../../utils/dateTime';
-import { EXTERNAL_LEARNING_EMPTY_STATE_ICON, INFO_ICON, PLUS_ICON } from '../../utils/inline_svg';
+
+import { EXTERNAL_LEARNING_EMPTY_STATE_ICON } from '../../utils/icons/ExternalLearningEmptyStateIcon';
+import { INFO_ICON } from '../../utils/icons/InfoIcon';
+import { PLUS_ICON } from '../../utils/icons/PlusIcon';
 import { useExternalLearning } from '../../hooks/externalLearning';
 import { useUserContext } from '../../contextProviders/userContextProvider';
 import { PrimeAccount, PrimeExternalLearningSubmission } from '../../models/PrimeModels';
@@ -88,7 +91,7 @@ const SubmissionsTable = ({ submissions }: { submissions: PrimeExternalLearningS
 
 const ExternalLearningEmptyState = memo(({ canAdd }: { canAdd: boolean }) => (
   <div className={styles.emptyContainer}>
-    <div className={styles.emptyIcon}>{EXTERNAL_LEARNING_EMPTY_STATE_ICON()}</div>
+    <div className={styles.emptyIcon}>{<EXTERNAL_LEARNING_EMPTY_STATE_ICON />}</div>
     <p className={styles.emptyTitle}>
       {GetTranslation('alm.text.externalLearning.emptyState.title', true)}
     </p>
@@ -100,7 +103,7 @@ const ExternalLearningEmptyState = memo(({ canAdd }: { canAdd: boolean }) => (
         className={`almButton primary ${styles.addButton}`}
         onClick={() => getALMObject().navigateToAddExternalLearningPage()}
       >
-        {PLUS_ICON()}
+        {<PLUS_ICON />}
         {GetTranslation('alm.text.externalLearning.addButton', true)}
       </button>
     )}
@@ -119,7 +122,7 @@ const NoNewRequestsBanner = () => (
         {GetTranslation('text.externallearning.noNewRequests.description')}
       </p>
     </div>
-    <span className={styles.infoBannerIcon}>{INFO_ICON()}</span>
+    <span className={styles.infoBannerIcon}>{<INFO_ICON />}</span>
   </div>
 );
 
@@ -155,7 +158,7 @@ const PrimeExternalLearningContainer = () => {
                   className={`almButton primary ${styles.addButton}`}
                   onClick={() => getALMObject().navigateToAddExternalLearningPage()}
                 >
-                  {PLUS_ICON()}
+                  {<PLUS_ICON />}
                   {GetTranslation('alm.text.externalLearning.addButton', true)}
                 </button>
               )}

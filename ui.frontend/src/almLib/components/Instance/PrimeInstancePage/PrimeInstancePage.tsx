@@ -40,7 +40,8 @@ import {
   isExtensionAllowed,
   setTrainingsLayout,
 } from '../../../utils/global';
-import { SORT_ORDER_SVG } from '../../../utils/inline_svg';
+
+import { SORT_ORDER_SVG } from '../../../utils/icons/SortOrderSvg';
 import {
   filterInstanceList,
   getLanguageDropdownObject,
@@ -561,7 +562,7 @@ const PrimeInstancePage = (props: PrimeInstancePageProps) => {
                         >
                           {GetTranslation('alm.instance.name', true)}
                           <span onClick={() => applySort('name')} className={styles.sortIcon}>
-                            {SORT_ORDER_SVG()}
+                            {<SORT_ORDER_SVG />}
                           </span>
                         </div>
 
@@ -581,7 +582,7 @@ const PrimeInstancePage = (props: PrimeInstancePageProps) => {
                                 onClick={() => applySort('startDate')}
                                 className={styles.sortIcon}
                               >
-                                {SORT_ORDER_SVG()}
+                                {<SORT_ORDER_SVG />}
                               </span>
                             </div>
                           )}
@@ -601,7 +602,7 @@ const PrimeInstancePage = (props: PrimeInstancePageProps) => {
                                   onClick={() => applySort(COMPLETION_DATE)}
                                   className={styles.sortIcon}
                                 >
-                                  {SORT_ORDER_SVG()}
+                                  {<SORT_ORDER_SVG />}
                                 </span>
                               </>
                             </div>
@@ -619,7 +620,7 @@ const PrimeInstancePage = (props: PrimeInstancePageProps) => {
                               })}
 
                               <span onClick={() => applySort(LOCATION)} className={styles.sortIcon}>
-                                {SORT_ORDER_SVG()}
+                                {<SORT_ORDER_SVG />}
                               </span>
                             </div>
                           )}

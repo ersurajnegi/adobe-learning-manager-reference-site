@@ -14,11 +14,9 @@ import '@testing-library/jest-dom/extend-expect';
 import { Provider as SpectrumProvider, defaultTheme } from '@adobe/react-spectrum';
 import ALMTooltip from '@components/Common/ALMTooltip/ALMTooltip';
 
-jest.mock('@utils/inline_svg', () => ({
-  ALM_TOOLTIP: jest.fn(() => <svg data-testid="alm-tooltip-icon" />),
-}));
+jest.mock('../../../almLib/utils/icons/AlmTooltip', () => ({ ALM_TOOLTIP: jest.fn(() => <svg data-testid="alm-tooltip-icon" />) }));
 
-import { ALM_TOOLTIP } from '@utils/inline_svg';
+import { ALM_TOOLTIP } from '@utils/icons/AlmTooltip';
 
 function renderTooltip(message: string) {
   return render(
@@ -29,6 +27,12 @@ function renderTooltip(message: string) {
 }
 
 describe('ALMTooltip', () => {
+  beforeEach(() => {
+    // jest config has resetMocks: true, which clears jest.fn() implementations
+    // before every test - re-establish it so the mocked icon still renders.
+    (ALM_TOOLTIP as jest.Mock).mockImplementation(() => <svg data-testid="alm-tooltip-icon" />);
+  });
+
   it('renders_messageText_inDOM', () => {
     renderTooltip('Helpful information');
     expect(screen.getByText('Helpful information')).toBeInTheDocument();

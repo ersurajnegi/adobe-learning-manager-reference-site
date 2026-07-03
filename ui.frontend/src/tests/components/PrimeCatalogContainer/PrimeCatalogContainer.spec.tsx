@@ -84,9 +84,7 @@ jest.mock('@utils/global', () => ({
   getWindowObject: () => globalThis,
 }));
 
-jest.mock('@utils/inline_svg', () => ({
-  CLOSE_SVG: () => <svg data-testid="close-icon" />,
-}));
+jest.mock('../../../almLib/utils/icons/CloseSvg', () => ({ CLOSE_SVG: () => <svg data-testid="close-icon" /> }));
 
 jest.mock('@utils/catalog', () => ({
   getInitialView: jest.fn(),

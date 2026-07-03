@@ -91,13 +91,8 @@ jest.mock('@utils/catalog', () => ({
   debounce: jest.fn(fn => fn),
 }));
 
-jest.mock('@utils/inline_svg', () => {
-  const React = require('react');
-  return {
-    CATALOG_FILTERS_LOADER: () =>
-      React.createElement('div', { 'data-testid': 'catalog-filters-loader' }, 'Filter Loader'),
-  };
-});
+jest.mock('../../../almLib/utils/icons/CatalogFiltersLoader', () => ({ CATALOG_FILTERS_LOADER: () =>
+      require('react').createElement('div', { 'data-testid': 'catalog-filters-loader' }, 'Filter Loader') }));
 
 jest.mock('../../../almLib/store', () => ({
   clearAllFilters: jest.fn(() => ({ type: 'CLEAR_ALL_FILTERS' })),

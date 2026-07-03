@@ -11,7 +11,8 @@ governing permissions and limitations under the License.
 */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
-import { SEARCH_ICON_SVG } from '../../../utils/inline_svg';
+
+import { SEARCH_ICON_SVG } from '../../../utils/icons/SearchIconSvg';
 import styles from './PrimeCatalogSearch.module.css';
 import { Checkbox } from '@react-spectrum/checkbox';
 import { TextField } from '@react-spectrum/textfield';
@@ -268,7 +269,7 @@ const PrimeCatalogSearch: React.FC<{
               : {})}
           />
           <span className={styles.searchIcon} onClick={beginSearchHandler}>
-            {SEARCH_ICON_SVG()}
+            {<SEARCH_ICON_SVG />}
           </span>
 
           {searchSuggestionsTemplate()}

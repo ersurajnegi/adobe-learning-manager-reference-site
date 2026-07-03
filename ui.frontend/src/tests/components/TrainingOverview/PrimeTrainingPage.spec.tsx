@@ -111,13 +111,11 @@ jest.mock('@utils/dateTime', () => ({
   modifyTimeDDMMYY: jest.fn(() => '01-01-2024'),
 }));
 
-jest.mock('@utils/inline_svg', () => ({
-  CLOCK_SVG: () => <span data-testid="clock-svg" />,
-  FILE_UPLOADED_ICON: () => <span data-testid="file-uploaded-icon" />,
-  SOCIAL_CANCEL_SVG: () => <span data-testid="cancel-svg" />,
-  ALTERNATE_COMPLETION_ICON: () => <span data-testid="alternate-completion-icon" />,
-  ALTERNATE_LO_SECTION_ICON: () => <span data-testid="alternate-lo-section-icon" />,
-}));
+jest.mock('../../../almLib/utils/icons/ClockSvg', () => ({ CLOCK_SVG: () => <span data-testid="clock-svg" /> }));
+jest.mock('../../../almLib/utils/icons/FileUploadedIcon', () => ({ FILE_UPLOADED_ICON: () => <span data-testid="file-uploaded-icon" /> }));
+jest.mock('../../../almLib/utils/icons/SocialCancelSvg', () => ({ SOCIAL_CANCEL_SVG: () => <span data-testid="cancel-svg" /> }));
+jest.mock('../../../almLib/utils/icons/AlternateCompletionIcon', () => ({ ALTERNATE_COMPLETION_ICON: () => <span data-testid="alternate-completion-icon" /> }));
+jest.mock('../../../almLib/utils/icons/AlternateLoSectionIcon', () => ({ ALTERNATE_LO_SECTION_ICON: () => <span data-testid="alternate-lo-section-icon" /> }));
 
 jest.mock('@utils/native-extensibility', () => ({
   EXTENSION_LAUNCH_TYPE: { IN_APP: 'IN_APP', SAME_TAB: 'SAME_TAB', NEW_TAB: 'NEW_TAB' },

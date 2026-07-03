@@ -9,7 +9,8 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { ALM_TOOLTIP } from '../../../utils/inline_svg';
+
+import { ALM_TOOLTIP } from '../../../utils/icons/AlmTooltip';
 import { Tooltip } from '@react-spectrum/tooltip';
 
 import styles from './ALMTooltip.module.css';
@@ -19,7 +20,7 @@ const ALMTooltip: React.FC<{
 }> = ({ message }) => {
   return (
     <span className={styles.showOnHover}>
-      {ALM_TOOLTIP()}
+      {<ALM_TOOLTIP />}
       <span className={styles.tooltip}>
         <Tooltip
           showIcon={true}

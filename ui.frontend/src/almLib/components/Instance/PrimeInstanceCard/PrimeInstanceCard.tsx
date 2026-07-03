@@ -24,7 +24,8 @@ import {
   getPreferredLocalizedMetadata,
 } from '../../../utils/translationService';
 import styles from './PrimeInstanceCard.module.css';
-import { THREE_DOTS_MENU_SVG } from '../../../utils/inline_svg';
+
+import { THREE_DOTS_MENU_SVG } from '../../../utils/icons/ThreeDotsMenuSvg';
 import { getFormattedPrice } from '../../../utils/price';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
 
@@ -70,7 +71,7 @@ const PrimeInstanceCard = (props: any) => {
     setIsHovered(false);
   };
 
-  const extraIconHtml = <div className={styles.extraIcon}>{THREE_DOTS_MENU_SVG()}</div>;
+  const extraIconHtml = <div className={styles.extraIcon}>{<THREE_DOTS_MENU_SVG />}</div>;
 
   const skillsAsString = props.skill;
 

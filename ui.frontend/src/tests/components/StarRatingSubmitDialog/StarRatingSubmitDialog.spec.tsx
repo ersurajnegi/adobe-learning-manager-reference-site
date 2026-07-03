@@ -35,9 +35,7 @@ jest.mock('@utils/translationService', () => ({
   },
 }));
 
-jest.mock('@utils/inline_svg', () => ({
-  ADDED_TICK_SVG: jest.fn(() => <svg data-testid="tick-svg" />),
-}));
+jest.mock('../../../almLib/utils/icons/AddedTickSvg', () => ({ ADDED_TICK_SVG: () => <svg data-testid="tick-svg" /> }));
 
 const mockUpdateRating = jest.fn();
 

@@ -13,7 +13,9 @@ import React, { useEffect, useState } from 'react';
 import { PrimeLearningObject } from '../../../models/PrimeModels';
 import styles from './PrimeTrainingRelatedLO.module.css';
 import { GetTranslation, GetTranslationsReplaced } from '../../../utils/translationService';
-import { BOOKMARK_ICON, BOOKMARKED_ICON } from '../../../utils/inline_svg';
+
+import { BOOKMARK_ICON } from '../../../utils/icons/BookmarkIcon';
+import { BOOKMARKED_ICON } from '../../../utils/icons/BookmarkedIcon';
 import { Skill } from '../../../models';
 import { getALMObject } from '../../../utils/global';
 import { GetTileImageFromId, GetTileColor } from '../../../utils/themes';
@@ -40,7 +42,7 @@ const PrimeTrainingRelatedLO: React.FC<{
   };
   const getBookMarkIcon = (
     <span className={styles.bookMarkIcon}>
-      {isBookMarked ? BOOKMARKED_ICON() : BOOKMARK_ICON()}
+      {isBookMarked ? <BOOKMARKED_ICON /> : <BOOKMARK_ICON />}
     </span>
   );
   const navigateToLoOverview = async () => {

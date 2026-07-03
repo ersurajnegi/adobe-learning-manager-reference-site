@@ -31,11 +31,13 @@ import {
   INTERNAL_STR,
   EXTERNAL_STR,
 } from '../../utils/constants';
-import { DEFAULT_USER_SVG } from '../../utils/inline_svg';
+
+import { DEFAULT_USER_SVG } from '../../utils/icons/DefaultUserSvg';
 import { PrimeTrainingList } from '../Catalog/PrimeTrainingList';
 import { useIntl } from 'react-intl';
 import { useLoadMore } from '../../hooks';
-import { BACK_BUTTON_ICON } from '../../utils/inline_svg';
+
+import { BACK_BUTTON_ICON } from '../../utils/icons/BackButtonIcon';
 import { useAuthor } from '../../hooks/author';
 import {
   containsSubstr,
@@ -200,7 +202,7 @@ const PrimeAuthorPage = (props: any) => {
     if (isAuthorExternal) {
       return (
         <span className={styles.avatar} data-automationid="default-avatar">
-          {DEFAULT_USER_SVG()}
+          {<DEFAULT_USER_SVG />}
         </span>
       );
     }
@@ -243,7 +245,7 @@ const PrimeAuthorPage = (props: any) => {
                 className={styles.backIcon}
                 aria-label={GetTranslation('cpw.back.button.aria.label')}
               >
-                {BACK_BUTTON_ICON()}
+                {<BACK_BUTTON_ICON />}
               </div>
               {formatMessage({ id: 'alm.author.back.label' })}
             </button>

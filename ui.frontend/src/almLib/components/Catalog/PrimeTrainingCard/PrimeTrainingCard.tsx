@@ -19,7 +19,9 @@ import { PrimeLearningObject } from '../../../models/PrimeModels';
 import { JOBAID } from '../../../utils/constants';
 import { modifyTimeDDMMYY } from '../../../utils/dateTime';
 import { navigateToLogin } from '../../../utils/global';
-import { SEND_SVG, THREE_DOTS_MENU_SVG } from '../../../utils/inline_svg';
+
+import { SEND_SVG } from '../../../utils/icons/SendSvg';
+import { THREE_DOTS_MENU_SVG } from '../../../utils/icons/ThreeDotsMenuSvg';
 import { getFormattedPrice, isCommerceEnabled } from '../../../utils/price';
 import { formatMap, GetTranslation } from '../../../utils/translationService';
 import { ALMStarRating } from '../../ALMRatings';
@@ -194,7 +196,7 @@ const PrimeTrainingCard: React.FC<{
   if (price && isCommerceEnabled()) {
     priceLabel = getFormattedPrice(price);
   }
-  const extraIconHtml = <div className={styles.extraIcon}>{THREE_DOTS_MENU_SVG()}</div>;
+  const extraIconHtml = <div className={styles.extraIcon}>{<THREE_DOTS_MENU_SVG />}</div>;
 
   return (
     <>
@@ -221,7 +223,7 @@ const PrimeTrainingCard: React.FC<{
                   {hasCompletedTrainingHtml ||
                     (skillsAsString ? (
                       <div className={styles.extraWrapper}>
-                        <div className={styles.sendIcon}>{SEND_SVG()}</div>
+                        <div className={styles.sendIcon}>{<SEND_SVG />}</div>
                         <div className={styles.extraLabel}>
                           <span>{GetTranslation('alm.catalog.card.skills.label', true)}</span>
                           <span>{skillsAsString}</span>

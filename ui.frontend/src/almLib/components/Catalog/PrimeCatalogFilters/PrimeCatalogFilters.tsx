@@ -26,7 +26,8 @@ import styles from './PrimeCatalogFilters.module.css';
 import { clearLevelsFilter, updateShowFilterLists } from '../../../store';
 import { useDispatch } from 'react-redux';
 import { FILTER, LEVELS, SEARCHED_FILTER_TYPES } from '../../../utils/constants';
-import { CATALOG_FILTERS_LOADER } from '../../../utils/inline_svg';
+
+import { CATALOG_FILTERS_LOADER } from '../../../utils/icons/CatalogFiltersLoader';
 import store from '../../../../store/APIStore';
 import PrimeCatalogFilterListItem from './PrimeCatalogFilterListItem';
 import React from 'react';
@@ -159,7 +160,7 @@ const PrimeCatalogFilters: React.FC<any> = (props: any) => {
             <h3 className={styles.filtersLabel}>{GetTranslation('alm.catalog.filters')}</h3>
             {showClearFiltersButton()}
           </div>
-          {CATALOG_FILTERS_LOADER()}
+          {<CATALOG_FILTERS_LOADER />}
         </div>
       </>
     );

@@ -40,7 +40,8 @@ import {
 } from '../../../utils/translationService';
 import CheckmarkCircle from '@spectrum-icons/workflow/CheckmarkCircle';
 import LockClosed from '@spectrum-icons/workflow/LockClosed';
-import { ALTERNATE_COMPLETION_ICON } from '../../../utils/inline_svg';
+
+import { ALTERNATE_COMPLETION_ICON } from '../../../utils/icons/AlternateCompletionIcon';
 import { ALMStarRating } from '../../ALMRatings';
 import {
   arePrerequisitesEnforcedAndCompleted,
@@ -256,7 +257,7 @@ const PrimeTrainingItemContainerHeader: React.FC<{
     const statusIcon = showCompletionMark ? (
       <CheckmarkCircle aria-hidden="true" />
     ) : showAlternateCompletionMark ? (
-      ALTERNATE_COMPLETION_ICON()
+      <ALTERNATE_COMPLETION_ICON />
     ) : null;
 
     return (

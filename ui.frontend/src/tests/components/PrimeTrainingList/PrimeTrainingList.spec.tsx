@@ -81,13 +81,11 @@ jest.mock('@components/Common/ALMEffectivenessDialog', () => ({
     </div>
   ),
 }));
-jest.mock('@utils/inline_svg', () => ({
-  ADD_ICON: () => <svg data-testid="add-icon" />,
-  REMOVE_ICON: () => <svg data-testid="remove-icon" />,
-  DOWNLOAD_ICON_WITHOUT_CIRCLE: () => <svg data-testid="download-icon" />,
-  ALTERNATE_COMPLETION_ICON: () => <svg data-testid="alternate-completion-icon" />,
-  STANDARD_COMPLETION_ICON: () => <svg data-testid="standard-completion-icon" />,
-}));
+jest.mock('../../../almLib/utils/icons/AddIcon', () => ({ ADD_ICON: () => <svg data-testid="add-icon" /> }));
+jest.mock('../../../almLib/utils/icons/RemoveIcon', () => ({ REMOVE_ICON: () => <svg data-testid="remove-icon" /> }));
+jest.mock('../../../almLib/utils/icons/DownloadIconWithoutCircle', () => ({ DOWNLOAD_ICON_WITHOUT_CIRCLE: () => <svg data-testid="download-icon" /> }));
+jest.mock('../../../almLib/utils/icons/AlternateCompletionIcon', () => ({ ALTERNATE_COMPLETION_ICON: () => <svg data-testid="alternate-completion-icon" /> }));
+jest.mock('../../../almLib/utils/icons/StandardCompletionIcon', () => ({ STANDARD_COMPLETION_ICON: () => <svg data-testid="standard-completion-icon" /> }));
 
 const mockAccount: PrimeAccount = {
   id: 'account1',

@@ -122,25 +122,20 @@ jest.mock('@spectrum-icons/workflow/MoreVertical', () => ({
   default: () => <div>More</div>,
 }));
 
-jest.mock('../../../almLib/utils/inline_svg', () => {
-  const React = require('react');
-  return {
-    ADDED_TICK_SVG: () => React.createElement('span', null, 'ADDED_TICK_SVG'),
-    ADD_BUTTON_SVG: () => React.createElement('span', null, 'ADD_BUTTON_SVG'),
-    BOOKMARK_ICON: () => React.createElement('span', null, 'BOOKMARK_ICON'),
-    BOOKMARKED_ICON: () => React.createElement('span', null, 'BOOKMARKED_ICON'),
-    ERROR_ICON_SVG: () => React.createElement('span', null, 'ERROR_ICON_SVG'),
-    HEART_IN_CIRCLE: () => React.createElement('span', null, 'HEART_IN_CIRCLE'),
-    SKILL_SVG: () => React.createElement('span', null, 'SKILL_SVG'),
-    JOBAID_CARD_REMOVE: () => React.createElement('span', null, 'JOBAID_CARD_REMOVE'),
-    JOBAID_ICON_REMOVE: () => React.createElement('span', null, 'JOBAID_ICON_REMOVE'),
-    DOWNLOAD_ICON_ROUNDED: () => React.createElement('span', null, 'DOWNLOAD_ICON_ROUNDED'),
-    STANDARD_COMPLETION_ICON: () => React.createElement('span', null, 'STANDARD_COMPLETION_ICON'),
-    ALTERNATE_COMPLETION_ICON: () => React.createElement('span', null, 'ALTERNATE_COMPLETION_ICON'),
-    DOT_SEPERATOR_ICON: () => React.createElement('span', null, 'DOT_SEPERATOR_ICON'),
-    VIRTUAL_COACH_JOB_AID_ICON: () => React.createElement('span', null, 'VIRTUAL_COACH_JOB_AID_ICON'),
-  };
-});
+jest.mock('../../../almLib/utils/icons/AddedTickSvg', () => ({ ADDED_TICK_SVG: () => require('react').createElement('span', null, 'ADDED_TICK_SVG') }));
+jest.mock('../../../almLib/utils/icons/AddButtonSvg', () => ({ ADD_BUTTON_SVG: () => require('react').createElement('span', null, 'ADD_BUTTON_SVG') }));
+jest.mock('../../../almLib/utils/icons/BookmarkIcon', () => ({ BOOKMARK_ICON: () => require('react').createElement('span', null, 'BOOKMARK_ICON') }));
+jest.mock('../../../almLib/utils/icons/BookmarkedIcon', () => ({ BOOKMARKED_ICON: () => require('react').createElement('span', null, 'BOOKMARKED_ICON') }));
+jest.mock('../../../almLib/utils/icons/ErrorIconSvg', () => ({ ERROR_ICON_SVG: () => require('react').createElement('span', null, 'ERROR_ICON_SVG') }));
+jest.mock('../../../almLib/utils/icons/HeartInCircle', () => ({ HEART_IN_CIRCLE: () => require('react').createElement('span', null, 'HEART_IN_CIRCLE') }));
+jest.mock('../../../almLib/utils/icons/SkillSvg', () => ({ SKILL_SVG: () => require('react').createElement('span', null, 'SKILL_SVG') }));
+jest.mock('../../../almLib/utils/icons/JobaidCardRemove', () => ({ JOBAID_CARD_REMOVE: () => require('react').createElement('span', null, 'JOBAID_CARD_REMOVE') }));
+jest.mock('../../../almLib/utils/icons/JobaidIconRemove', () => ({ JOBAID_ICON_REMOVE: () => require('react').createElement('span', null, 'JOBAID_ICON_REMOVE') }));
+jest.mock('../../../almLib/utils/icons/DownloadIconRounded', () => ({ DOWNLOAD_ICON_ROUNDED: () => require('react').createElement('span', null, 'DOWNLOAD_ICON_ROUNDED') }));
+jest.mock('../../../almLib/utils/icons/StandardCompletionIcon', () => ({ STANDARD_COMPLETION_ICON: () => require('react').createElement('span', null, 'STANDARD_COMPLETION_ICON') }));
+jest.mock('../../../almLib/utils/icons/AlternateCompletionIcon', () => ({ ALTERNATE_COMPLETION_ICON: () => require('react').createElement('span', null, 'ALTERNATE_COMPLETION_ICON') }));
+jest.mock('../../../almLib/utils/icons/DotSeperatorIcon', () => ({ DOT_SEPERATOR_ICON: () => require('react').createElement('span', null, 'DOT_SEPERATOR_ICON') }));
+jest.mock('../../../almLib/utils/icons/VirtualCoachJobAidIcon', () => ({ VIRTUAL_COACH_JOB_AID_ICON: () => require('react').createElement('span', null, 'VIRTUAL_COACH_JOB_AID_ICON') }));
 
 import { useTrainingCard } from '../../../almLib/hooks/catalog/useTrainingCard';
 import { useJobAids } from '../../../almLib/hooks/useJobAids';

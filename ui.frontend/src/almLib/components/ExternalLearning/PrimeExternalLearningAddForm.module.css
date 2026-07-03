@@ -397,6 +397,10 @@
     padding: 0;
   }
 
+  .confirmDialog {
+    width: auto;
+  }
+
   .description {
     width: 100%;
   }

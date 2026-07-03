@@ -1,6 +1,8 @@
 import { memo, useCallback, useRef } from 'react';
 import useLoadMore from '../../hooks/loadMore/useLoadMore';
-import { Heading, lightTheme, Provider } from '@adobe/react-spectrum';
+import { Heading } from '@react-spectrum/text';
+import { Provider } from '@react-spectrum/provider';
+import { theme as lightTheme } from '@react-spectrum/theme-light';
 import { ALMErrorBoundary } from '../Common/ALMErrorBoundary';
 import { ALMLoader } from '../Common/ALMLoader';
 import { canAddExternalLearning, getALMConfig, getALMObject } from '../../utils/global';

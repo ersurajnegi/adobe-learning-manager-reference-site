@@ -9,14 +9,11 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import {
-  DatePicker,
-  lightTheme,
-  ProgressBar,
-  Provider,
-  Radio,
-  RadioGroup,
-} from '@adobe/react-spectrum';
+import { DatePicker } from '@react-spectrum/datepicker';
+import { ProgressBar } from '@react-spectrum/progress';
+import { Provider } from '@react-spectrum/provider';
+import { Radio, RadioGroup } from '@react-spectrum/radio';
+import { theme as lightTheme } from '@react-spectrum/theme-light';
 import { parseDate, today, getLocalTimeZone } from '@internationalized/date';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useIntl } from 'react-intl';

@@ -40,7 +40,8 @@ import {
 } from '../../../utils/global';
 import { SendMessageToParent } from '../../../utils/widgets/base/EventHandlingBase';
 import { PrimeAccount, PrimeUser } from '../../../models';
-import { Provider, lightTheme } from '@adobe/react-spectrum';
+import { Provider } from '@react-spectrum/provider';
+import { theme as lightTheme } from '@react-spectrum/theme-light';
 import { ALMErrorBoundary } from '../../Common/ALMErrorBoundary';
 
 export const PRIME_WIDGETS_LAYOUT_NAME = 'prime-widgets';

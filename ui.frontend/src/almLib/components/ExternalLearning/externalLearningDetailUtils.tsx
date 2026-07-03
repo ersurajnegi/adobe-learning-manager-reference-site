@@ -11,7 +11,7 @@ governing permissions and limitations under the License.
 */
 import React from 'react';
 import { parseDate } from '@internationalized/date';
-import { Checkbox } from '@adobe/react-spectrum';
+import { Checkbox } from '@react-spectrum/checkbox';
 import { ToastQueue } from '@react-spectrum/toast';
 import { modifyTimeDDMMYY } from '../../utils/dateTime';
 import { GetTranslation } from '../../utils/translationService';

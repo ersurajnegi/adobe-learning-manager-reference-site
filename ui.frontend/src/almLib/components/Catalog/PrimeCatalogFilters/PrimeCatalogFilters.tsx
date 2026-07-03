@@ -9,7 +9,8 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { RangeSlider, NumberField } from '@adobe/react-spectrum';
+import { RangeSlider } from '@react-spectrum/slider';
+import { NumberField } from '@react-spectrum/numberfield';
 import { useEffect, useState } from 'react';
 import {
   FilterType,

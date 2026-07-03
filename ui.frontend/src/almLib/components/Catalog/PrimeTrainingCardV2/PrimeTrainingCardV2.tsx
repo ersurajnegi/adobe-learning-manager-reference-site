@@ -11,7 +11,7 @@ governing permissions and limitations under the License.
 */
 /* eslint-disable jsx-a11y/anchor-is-valid */
 /* eslint-disable jsx-a11y/aria-role */
-import { ProgressBar } from '@adobe/react-spectrum';
+import { ProgressBar } from '@react-spectrum/progress';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
 import { useTrainingCard } from '../../../hooks/catalog/useTrainingCard';

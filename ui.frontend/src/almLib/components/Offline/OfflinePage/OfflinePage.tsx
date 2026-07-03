@@ -12,7 +12,9 @@ governing permissions and limitations under the License.
 import { getALMConfig, getALMObject, getQueryParamsFromUrl } from '../../../utils/global';
 import { ALMBackButton } from '../../Common/ALMBackButton';
 import { ALMErrorBoundary } from '../../Common/ALMErrorBoundary';
-import { Button, lightTheme, Provider } from '@adobe/react-spectrum';
+import { Button } from '@react-spectrum/button';
+import { Provider } from '@react-spectrum/provider';
+import { theme as lightTheme } from '@react-spectrum/theme-light';
 import styles from './OfflinePage.module.css';
 import { sendEventsToApp } from '../../../utils/mobileAppUtils/appUtils';
 import { NetworkStatus, NATIVEAPPEVENTS } from '../../../utils/mobileAppUtils/appConstants';

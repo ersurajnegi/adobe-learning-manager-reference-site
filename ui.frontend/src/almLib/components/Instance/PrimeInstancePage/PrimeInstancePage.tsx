@@ -11,7 +11,12 @@ governing permissions and limitations under the License.
 */
 /* eslint-disable no-script-url */
 /* eslint-disable jsx-a11y/anchor-is-valid */
-import { Divider, Item, Key, lightTheme, Picker, Provider } from '@adobe/react-spectrum';
+import { Divider } from '@react-spectrum/divider';
+import { Item } from '@react-stately/collections';
+import { Picker } from '@react-spectrum/picker';
+import { Provider } from '@react-spectrum/provider';
+import { theme as lightTheme } from '@react-spectrum/theme-light';
+import type { Key } from '@react-types/shared';
 import Alert from '@spectrum-icons/workflow/Alert';
 import { useEffect, useState } from 'react';
 import { useIntl } from 'react-intl';

@@ -113,7 +113,7 @@ jest.mock('../../../almLib/components/SessionConflict/SessionConflictDialog', ()
   default: jest.fn(),
 }));
 
-jest.mock('@adobe/react-spectrum', () => ({
+jest.mock('@react-spectrum/progress', () => ({
   ProgressBar: ({ value }: any) => <div data-testid="progress-bar">Progress: {value}%</div>,
 }));
 

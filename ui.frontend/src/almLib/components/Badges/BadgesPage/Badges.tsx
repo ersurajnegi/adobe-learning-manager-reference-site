@@ -21,7 +21,8 @@ import { useLoadMore } from '../../../hooks/loadMore';
 import { ALMLoader } from '../../Common/ALMLoader';
 import { BadgeList } from '../BadgeList';
 import { GetTranslation } from '../../../utils/translationService';
-import { Provider, lightTheme } from '@adobe/react-spectrum';
+import { Provider } from '@react-spectrum/provider';
+import { theme as lightTheme } from '@react-spectrum/theme-light';
 import { EMPTY_STATE_CARD } from '../../../utils/inline_svg';
 import { BADGES_EXL_URL } from '../../../utils/constants';
 

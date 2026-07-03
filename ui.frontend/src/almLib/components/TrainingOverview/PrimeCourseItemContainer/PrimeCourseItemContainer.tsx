@@ -9,7 +9,9 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { Button } from '@adobe/react-spectrum';
+import { Button } from '@react-spectrum/button';
+import { Picker } from '@react-spectrum/picker';
+import { Item } from '@react-stately/collections';
 import ChevronDown from '@spectrum-icons/workflow/ChevronDown';
 import ChevronUp from '@spectrum-icons/workflow/ChevronUp';
 import React, { useMemo, useRef, useState } from 'react';
@@ -40,7 +42,7 @@ import {
   PrimeNote,
 } from '../../../models/PrimeModels';
 import { getEnrollment } from '../../../utils/hooks';
-import { Picker, Item } from '@adobe/react-spectrum';
+
 import CheckmarkCircle from '@spectrum-icons/workflow/CheckmarkCircle';
 import { modifyTime } from '../../../utils/dateTime';
 import {

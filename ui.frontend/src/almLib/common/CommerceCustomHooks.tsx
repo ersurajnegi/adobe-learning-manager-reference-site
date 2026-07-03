@@ -12,6 +12,7 @@ governing permissions and limitations under the License.
 import { ADD_PRODUCTS_TO_CART, GET_COMMERCE_FILTERS, GET_COMMERCE_TRAININGS } from '../commerce';
 import { GET_MAX_PRICE } from '../commerce/commerce.gql';
 import { apolloClient } from '../contextProviders';
+import { ALMToCommerceTypes } from './commerceTypes';
 import { CatalogFilterState } from '../store/reducers/catalog';
 import { getIndividualFiltersForCommerce, sortList } from '../utils/catalog';
 import { FilterState, getDefaultFiltersState, updateFilterList } from '../utils/filters';
@@ -55,15 +56,7 @@ const ALM_SKILL_LEVELS = 'almskilllevel';
 const ALM_TAGS = 'almtags';
 const ALM_PRICE = 'price';
 
-export const ALMToCommerceTypes = {
-  loTypes: 'almlotype',
-  loFormat: 'almdeliverytype',
-  duration: 'almduration',
-  catalogs: 'almcatalog',
-  skillName: 'almskill',
-  skillLevel: 'almskilllevel',
-  tagName: 'almtags',
-};
+export { ALMToCommerceTypes };
 interface FilterItem {
   attribute_code: string;
   attribute_options: CommerceItem[];

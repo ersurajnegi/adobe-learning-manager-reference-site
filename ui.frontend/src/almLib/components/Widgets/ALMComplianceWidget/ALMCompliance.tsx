@@ -38,7 +38,10 @@ import {
   getIsCustomPage,
 } from '../../../utils/widgets/utils';
 import { GetTileColor, GetTileImageFromId } from '../../../utils/themes';
-import { Divider, Item, Picker, StatusLight } from '@adobe/react-spectrum';
+import { Divider } from '@react-spectrum/divider';
+import { Item } from '@react-stately/collections';
+import { Picker } from '@react-spectrum/picker';
+import { StatusLight } from '@react-spectrum/statuslight';
 import { getALMObject } from '../../../utils/global';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
 import ALMStripWidgetHeader from '../../CustomPages/ALMStripWidgetHeader/ALMStripWidgetHeader';

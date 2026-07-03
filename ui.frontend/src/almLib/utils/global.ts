@@ -20,7 +20,8 @@ import { RestAdapter } from './restAdapter';
 import { convertToLearnerDesktopParams } from './urlConv';
 import { InitThemeData } from './themes';
 import { SetupAccountTerminologies } from './translationService';
-import { darkTheme, lightTheme } from '@adobe/react-spectrum';
+import { theme as darkTheme } from '@react-spectrum/theme-dark';
+import { theme as lightTheme } from '@react-spectrum/theme-light';
 import {
   ALM_LEARNER_UPDATE_URL,
   AUTHOR_ID_STR,

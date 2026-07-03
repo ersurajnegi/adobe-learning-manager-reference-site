@@ -11,7 +11,8 @@ governing permissions and limitations under the License.
 */
 import React, { useState, useEffect } from 'react';
 import { useDialog } from '../../contextProviders/ALMDialogContextProvider';
-import { Content, Flex, View } from '@adobe/react-spectrum';
+import { Content, View } from '@react-spectrum/view';
+import { Flex } from '@react-spectrum/layout';
 import styles from './ALMDialog.module.css';
 import { useDeviceTypeContext } from '../../contextProviders/DeviceContextProvider';
 import { getBorderRadiusClass, getDirectionClass, getAnimationClass } from './ALMDialogHelper';

@@ -13,7 +13,12 @@ governing permissions and limitations under the License.
  *
  * Please Do not use this Component.
  */
-import { Divider, Heading, Item, ListBox, Provider, lightTheme } from '@adobe/react-spectrum';
+import { Divider } from '@react-spectrum/divider';
+import { Heading } from '@react-spectrum/text';
+import { Item } from '@react-stately/collections';
+import { ListBox } from '@react-spectrum/listbox';
+import { Provider } from '@react-spectrum/provider';
+import { theme as lightTheme } from '@react-spectrum/theme-light';
 import styles from './PrimeAuthorPage.module.css';
 import layoutStyles from '../Catalog/PrimeCatalogContainer/PrimeCatalogContainer.module.css';
 import { useCallback, useMemo, useRef, useState } from 'react';

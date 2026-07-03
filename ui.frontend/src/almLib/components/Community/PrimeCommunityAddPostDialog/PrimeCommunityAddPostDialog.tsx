@@ -9,15 +9,12 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import {
-  Button,
-  ButtonGroup,
-  Content,
-  Dialog,
-  Heading,
-  ProgressBar,
-  Text,
-} from '@adobe/react-spectrum';
+import { Button } from '@react-spectrum/button';
+import { ButtonGroup } from '@react-spectrum/buttongroup';
+import { Content } from '@react-spectrum/view';
+import { Dialog } from '@react-spectrum/dialog';
+import { Heading, Text } from '@react-spectrum/text';
+import { ProgressBar } from '@react-spectrum/progress';
 import Close from '@spectrum-icons/workflow/Close';
 import { useEffect, useRef, useState } from 'react';
 import { useIntl } from 'react-intl';

@@ -15,16 +15,18 @@ governing permissions and limitations under the License.
   position: relative;
 }
 
-.tableScrollWrapper::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: 48px;
-  background: linear-gradient(to right, transparent, var(--prime-color-white));
-  pointer-events: none;
-  border-radius: 0 10px 10px 0;
+@media screen and (max-width: 768px) {
+  .tableScrollWrapper::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 48px;
+    background: linear-gradient(to right, transparent, var(--prime-color-white));
+    pointer-events: none;
+    border-radius: 0 10px 10px 0;
+  }
 }
 
 .tableScroll {
@@ -36,10 +38,24 @@ governing permissions and limitations under the License.
 }
 
 .table {
-  width: 100%;
+  width: max(100%, 36rem);
+  table-layout: fixed;
   min-width: max-content;
   border-collapse: collapse;
   font-size: var(--prime-font-size-14);
+}
+
+
+@media screen and (max-width: 768px) {
+  .table {
+    min-width: max-content;
+  }
+
+  .thModule,
+  .cellModule {
+    width: 70vw;
+    max-width: 70vw;
+  }
 }
 
 .table thead tr {
@@ -55,7 +71,6 @@ governing permissions and limitations under the License.
 }
 
 .thModule {
-  max-width: 80vw;
   min-width: 160px;
   border-top-left-radius: 10px;
 }
@@ -108,7 +123,7 @@ governing permissions and limitations under the License.
 }
 
 .cellModule {
-  max-width: 80vw;
+  width: 100%;
   min-width: 160px;
 }
 

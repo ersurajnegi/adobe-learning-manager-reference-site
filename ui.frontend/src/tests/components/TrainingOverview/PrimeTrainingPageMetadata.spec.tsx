@@ -16,12 +16,25 @@ import { IntlProvider } from 'react-intl';
 import { Provider } from 'react-redux';
 import { createStore } from 'redux';
 import PrimeTrainingPageMetaData from '@components/TrainingOverview/PrimeTrainingPageMetadata/PrimeTrainingPageMetaData';
+import { AlertType } from '@common/Alert/AlertDialog';
+import { AppMode, DownloadStatus } from '@utils/mobileAppUtils/appConstants';
 
 // ─── Redux store ─────────────────────────────────────────────────────────────
 
 const mockStore = createStore((state: any = {}) => state, {
   appState: { downloadProgress: [], appMode: 'ONLINE' },
 });
+
+// A store whose appState can be updated mid-test via SET_APP_STATE, used by the
+// download-alert-gating tests where downloadProgress changes after mount.
+const createDownloadTestStore = (appState: any) =>
+  createStore(
+    (state: any = { appState }, action: any) =>
+      action.type === 'SET_APP_STATE'
+        ? { ...state, appState: { ...state.appState, ...action.payload } }
+        : state,
+    { appState }
+  );
 
 // ─── window.ALM (must be set before component import resolution) ──────────────
 
@@ -109,8 +122,9 @@ jest.mock('@contextProviders/userContextProvider', () => ({
   }),
 }));
 
+const mockUseDeviceTypeContext = jest.fn();
 jest.mock('@contextProviders/DeviceContextProvider', () => ({
-  useDeviceTypeContext: () => ({ isDesktop: true, isTablet: false, isMobile: false }),
+  useDeviceTypeContext: () => mockUseDeviceTypeContext(),
 }));
 
 // ─── Hook / utility mocks ─────────────────────────────────────────────────────
@@ -120,8 +134,9 @@ jest.mock('@hooks', () => ({
   useProfile: () => ({ updateProfileSettings: jest.fn() }),
 }));
 
+const mockAlmAlert = jest.fn();
 jest.mock('@common/Alert/useAlert', () => ({
-  useAlert: () => [jest.fn()],
+  useAlert: () => [mockAlmAlert],
 }));
 
 jest.mock('@common/Alert/useConfirmationAlert', () => ({
@@ -145,19 +160,12 @@ jest.mock('@utils/hooks', () => ({
   getTrainingUrl: (url: string) => url,
 }));
 
+const mockGetALMAccount = jest.fn();
 jest.mock('@utils/global', () => {
   const actual = jest.requireActual('@utils/global');
   return {
     ...actual,
-    getALMAccount: () =>
-      Promise.resolve({
-        id: 'account123',
-        multiItemCartEnabled: false,
-        enableECommerce: false,
-        enableOffline: false,
-        contentLocales: [],
-        extensions: [],
-      }),
+    getALMAccount: () => mockGetALMAccount(),
     sendEvent: jest.fn(),
   };
 });
@@ -225,7 +233,7 @@ jest.mock('@utils/catalog', () => ({ debounce: (fn: any) => fn }));
 jest.mock('@utils/mobileAppUtils/downloadUtils', () => ({
   getDownloadLinks: () => Promise.resolve([]),
   sendDownloadContentEvent: jest.fn(),
-  showDownloadButton: () => false,
+  showDownloadButton: jest.fn(() => false),
 }));
 
 jest.mock('@utils/widgets/utils', () => ({ downloadFile: jest.fn() }));
@@ -320,9 +328,9 @@ const defaultProps = {
   isCourseEnrolled: false,
 };
 
-const renderComponent = (props: any = {}) =>
+const renderComponent = (props: any = {}, store: any = mockStore) =>
   render(
-    <Provider store={mockStore}>
+    <Provider store={store}>
       <IntlProvider locale="en-US">
         <PrimeTrainingPageMetaData {...defaultProps} {...props} />
       </IntlProvider>
@@ -343,6 +351,20 @@ describe('PrimeTrainingPageMetaData', () => {
     overview.checkIsEnrolled.mockReturnValue(false);
 
     const almHooks = require('../../../almLib/hooks');
+
+    mockGetALMAccount.mockResolvedValue({
+      id: 'account123',
+      multiItemCartEnabled: false,
+      enableECommerce: false,
+      enableOffline: false,
+      contentLocales: [],
+      extensions: [],
+    });
+
+    const downloadUtils = require('@utils/mobileAppUtils/downloadUtils');
+    downloadUtils.showDownloadButton.mockReturnValue(false);
+
+    mockUseDeviceTypeContext.mockReturnValue({ isDesktop: true, isTablet: false, isMobile: false });
   });
 
   describe('Skills Section', () => {
@@ -758,6 +780,124 @@ describe('PrimeTrainingPageMetaData', () => {
       await act(async () => {});
 
       expect(overview.notifyParentToCleanModuleParams).toHaveBeenCalled();
+    });
+  });
+
+  describe('Download alert gating (downloadInitiatedRef)', () => {
+    const trainingId = 'course1';
+
+    // Rendering the mobile sticky popup exercises real formatMessage() calls
+    // (share/sync copy) for which IntlProvider has no messages loaded; that's
+    // expected noise here and unrelated to what these tests assert.
+    let consoleErrorSpy: jest.SpyInstance;
+    beforeEach(() => {
+      consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    });
+    afterEach(() => {
+      consoleErrorSpy.mockRestore();
+    });
+
+    const renderWithDownloadButton = async (initialDownloadProgress: any[] = []) => {
+      // downloadButtonDisplay() is only rendered inside the mobile sticky popup.
+      mockUseDeviceTypeContext.mockReturnValue({
+        isDesktop: false,
+        isTablet: false,
+        isMobile: true,
+      });
+
+      const hooks = require('@utils/hooks');
+      hooks.getEnrollment.mockReturnValue({ id: 'enrollment1', state: 'ENROLLED' });
+
+      mockGetALMAccount.mockResolvedValue({
+        id: 'account123',
+        multiItemCartEnabled: false,
+        enableECommerce: false,
+        enableOffline: true,
+        contentLocales: [],
+        extensions: [],
+      });
+
+      const downloadUtils = require('@utils/mobileAppUtils/downloadUtils');
+      downloadUtils.showDownloadButton.mockReturnValue(true);
+
+      const store = createDownloadTestStore({
+        appMode: AppMode.INSIDEAPP,
+        downloadProgress: initialDownloadProgress,
+      });
+
+      const result = renderComponent({ training: makeTraining({ id: trainingId }) }, store);
+      // Flush the getALMAccount effect so `account.enableOffline` takes effect.
+      await act(async () => {});
+
+      return { ...result, store };
+    };
+
+    const setDownloadProgress = (store: any, downloadProgress: any[]) => {
+      act(() => {
+        store.dispatch({ type: 'SET_APP_STATE', payload: { downloadProgress } });
+      });
+    };
+
+    it('downloadCompleted_userInitiated_successAlertShown', async () => {
+      const { container, store } = await renderWithDownloadButton([]);
+
+      const downloadButton = container.querySelector(
+        '[data-automationid="download-lo"]'
+      ) as HTMLElement;
+      expect(downloadButton).toBeInTheDocument();
+
+      fireEvent.click(downloadButton);
+      await act(async () => {});
+
+      setDownloadProgress(store, [
+        { loId: trainingId, downloadStatus: DownloadStatus.COMPLETED, downloadProgressValue: 100 },
+      ]);
+
+      expect(mockAlmAlert).toHaveBeenCalledWith(
+        true,
+        'alm.download.completed',
+        AlertType.success
+      );
+    });
+
+    it('downloadFailed_userInitiated_errorAlertShown', async () => {
+      const { container, store } = await renderWithDownloadButton([]);
+
+      const downloadButton = container.querySelector(
+        '[data-automationid="download-lo"]'
+      ) as HTMLElement;
+      fireEvent.click(downloadButton);
+      await act(async () => {});
+
+      setDownloadProgress(store, [
+        { loId: trainingId, downloadStatus: DownloadStatus.FAILED, downloadProgressValue: 0 },
+      ]);
+
+      expect(mockAlmAlert).toHaveBeenCalledWith(true, 'alm.download.failed', AlertType.error);
+    });
+
+    it('downloadAlreadyCompleted_notUserInitiated_alertNotShown', async () => {
+      // Revisiting a training whose download already completed in a previous
+      // session: downloadProgress is COMPLETED from the very first render.
+      await renderWithDownloadButton([
+        { loId: trainingId, downloadStatus: DownloadStatus.COMPLETED, downloadProgressValue: 100 },
+      ]);
+
+      expect(mockAlmAlert).not.toHaveBeenCalled();
+    });
+
+    it('downloadProgressChangesExternally_notUserInitiated_alertNotShown', async () => {
+      // Someone/something else drives downloadProgress from STARTED to COMPLETED
+      // without this component instance ever calling startDownload.
+      const { store } = await renderWithDownloadButton([
+        { loId: trainingId, downloadStatus: DownloadStatus.STARTED, downloadProgressValue: 40 },
+      ]);
+
+      setDownloadProgress(store, [
+        { loId: trainingId, downloadStatus: DownloadStatus.COMPLETED, downloadProgressValue: 100 },
+      ]);
+
+      expect(mockAlmAlert).not.toHaveBeenCalled();
     });
   });
 });

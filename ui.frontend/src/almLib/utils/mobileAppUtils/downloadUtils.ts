@@ -27,6 +27,7 @@ import {
   EXPIRED,
   GET_ABSTRACT_COM,
   HMM,
+  LEARNING_PROGRAM,
   LINKED_IN_LEARNING,
   LO_TYPES,
   RETIRED,
@@ -1097,6 +1098,23 @@ const checkIfThirdPartyCourse = (training: PrimeLearningObject) => {
   return training?.authorNames?.some(authorName => externalAuthors.has(authorName.toLowerCase()));
 };
 
+// True if any resource of the instance has the given content type.
+const hasResourceOfContentType = (
+  loInstance: PrimeLearningObjectInstance,
+  contentType: string
+): boolean =>
+  loInstance.loResources?.some(loResource =>
+    loResource.resources?.some(resource => resource.contentType === contentType)
+  ) ?? false;
+
+// Content types that make a learning object (or sub-LO) ineligible for download.
+const NON_DOWNLOADABLE_CONTENT_TYPES = [ContentType.QUIZ, ContentType.LTI, ContentType.AI_COACH];
+
+const hasNonDownloadableContent = (loInstance: PrimeLearningObjectInstance): boolean =>
+  NON_DOWNLOADABLE_CONTENT_TYPES.some(contentType =>
+    hasResourceOfContentType(loInstance, contentType)
+  );
+
 export function showDownloadButton(
   account: PrimeAccount,
   lo: PrimeLearningObject,
@@ -1122,25 +1140,12 @@ export function showDownloadButton(
     return false;
   }
 
-  // Check if any loResources have quiz type resources
-  if (
-    loInstance.loResources?.some(loResource =>
-      loResource.resources?.some(resource => resource.contentType === ContentType.QUIZ)
-    )
-  ) {
+  // Quiz, LTI and AI Coach modules are not downloadable.
+  if (hasNonDownloadableContent(loInstance)) {
     return false;
   }
 
-  // Check if any loResources have lti type resources
-  if (
-    loInstance.loResources?.some(loResource =>
-      loResource.resources?.some(resource => resource.contentType === ContentType.LTI)
-    )
-  ) {
-    return false;
-  }
-
-  if (lo.loType === COURSE || lo.loType === CERTIFICATION) {
+  if (lo.loType === LEARNING_PROGRAM || lo.loType === CERTIFICATION) {
     if (lo.isEnhancedLP || loInstance.isFlexible || lo.isExternal) {
       return false;
     }
@@ -1150,18 +1155,7 @@ export function showDownloadButton(
         if (subLo.prerequisiteLOs?.length) {
           return false;
         }
-        if (
-          subLo.instances![0].loResources?.some(loResource =>
-            loResource.resources?.some(resource => resource.contentType === ContentType.LTI)
-          )
-        ) {
-          return false;
-        }
-        if (
-          subLo.instances![0].loResources?.some(loResource =>
-            loResource.resources?.some(resource => resource.contentType === ContentType.QUIZ)
-          )
-        ) {
+        if (hasNonDownloadableContent(subLo.instances![0])) {
           return false;
         }
       }

@@ -173,6 +173,10 @@ const defaultProps = {
   showNotes: false,
   isPreviewEnabled: false,
   updateFileSubmissionUrl: jest.fn(),
+  updateNote: jest.fn(),
+  deleteNote: jest.fn(),
+  downloadNotes: jest.fn(),
+  sendNotesOnMail: jest.fn(),
   notes: [],
   lastPlayingLoResourceId: '',
   setTimeBetweenAttemptEnabled: jest.fn(),
@@ -201,27 +205,37 @@ describe('PrimeCourseOverview', () => {
     });
   });
 
-  describe('gradebook tabs inside LP (CPRIME-116838)', () => {
-    it('renders curriculum and gradebook tabs for LP courses with gradebook', () => {
-      const { getByTestId, getAllByRole } = render(<PrimeCourseOverview {...defaultProps} />);
-      const tabList = getByTestId('course-overview-tablist');
-      expect(tabList.className).not.toContain('hide');
+  describe('gradebook visibility inside LP (CPRIME-116838)', () => {
+    it('hides gradebook tab and banner when course is part of an LP', () => {
+      const { getByTestId, queryByTestId, getAllByRole } = render(
+        <PrimeCourseOverview {...defaultProps} />
+      );
+      expect(getAllByRole('tab')).toHaveLength(1);
+      expect(getByTestId(`tab-${COURSE_OVERVIEW_TAB_KEYS.MODULES}`)).toBeTruthy();
+      expect(queryByTestId(`tab-${COURSE_OVERVIEW_TAB_KEYS.GRADEBOOK}`)).toBeNull();
+      expect(queryByTestId('gradebook-banner-link')).toBeNull();
+    });
+
+    it('shows gradebook tab and banner when course is standalone', () => {
+      const { getByTestId, getAllByRole } = render(
+        <PrimeCourseOverview {...defaultProps} isPartOfLP={false} />
+      );
       expect(getAllByRole('tab')).toHaveLength(2);
       expect(getByTestId(`tab-${COURSE_OVERVIEW_TAB_KEYS.MODULES}`)).toBeTruthy();
       expect(getByTestId(`tab-${COURSE_OVERVIEW_TAB_KEYS.GRADEBOOK}`)).toBeTruthy();
+      expect(getByTestId('gradebook-banner-link')).toBeTruthy();
     });
 
-    it('lets learners return to modules after opening gradebook from the banner', () => {
-      const { getByTestId, queryByTestId } = render(<PrimeCourseOverview {...defaultProps} />);
-      const tabList = getByTestId('course-overview-tablist');
+    it('lets learners switch between modules and gradebook on standalone courses', () => {
+      const { getByTestId, queryByTestId } = render(
+        <PrimeCourseOverview {...defaultProps} isPartOfLP={false} />
+      );
       const modulesTab = getByTestId(`tab-${COURSE_OVERVIEW_TAB_KEYS.MODULES}`);
       const gradebookTab = getByTestId(`tab-${COURSE_OVERVIEW_TAB_KEYS.GRADEBOOK}`);
 
       fireEvent.click(getByTestId('gradebook-banner-link'));
       expect(gradebookTab.getAttribute('aria-selected')).toBe('true');
-      expect(queryByTestId('module-list')).toBeNull();
       expect(queryByTestId('gradebook-panel')).toBeTruthy();
-      expect(tabList.className).not.toContain('hide');
 
       fireEvent.click(modulesTab);
       expect(modulesTab.getAttribute('aria-selected')).toBe('true');

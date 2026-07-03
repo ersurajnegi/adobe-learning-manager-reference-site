@@ -294,6 +294,33 @@ describe('catalog reducer', () => {
       expect(state.offlineTrainings![0]).toEqual(updatedLO);
     });
 
+    it('should preserve list order when replacing an existing entry on UPDATE_OFFLINE_CATALOGS', () => {
+      const loadAction = {
+        type: AppEvents.LOAD_OFFLINE_CATALOGS,
+        data: [
+          { loOverviewAPIResponse: { id: 'course:1', loType: 'course' } },
+          { loOverviewAPIResponse: { id: 'course:2', loType: 'course' } },
+          { loOverviewAPIResponse: { id: 'course:3', loType: 'course' } },
+        ],
+      };
+      let state = catalog(undefined, loadAction);
+
+      const updateAction = {
+        type: AppEvents.UPDATE_OFFLINE_CATALOGS,
+        data: {
+          loOverviewAPIResponse: { id: 'course:2', loType: 'course', downloadStatus: 'COMPLETED' },
+        },
+      };
+      state = catalog(state, updateAction);
+
+      expect(state.offlineTrainings!.map(item => item.id)).toEqual([
+        'course:1',
+        'course:2',
+        'course:3',
+      ]);
+      expect((state.offlineTrainings![1] as any).downloadStatus).toBe('COMPLETED');
+    });
+
     it('should create a new list on UPDATE_OFFLINE_CATALOGS when state is null', () => {
       const newLO = { id: 'course:1', loType: 'course' };
 

@@ -174,10 +174,6 @@ const PrimeCourseOverview: React.FC<{
   const showTestout = testOutResources?.length !== 0;
   const showDiscussionTab =
     (user.userType === EXTERNAL_STR ? false : training.enableSocial) && !isPartOfParentLO;
-  const showTabs = (isPartOfParentLO && (showTestout || showNotesTab)) || !isPartOfParentLO;
-  const classNames = `${styles.tablist} ${
-    isPartOfParentLO ? '' : styles.tablistInsideParentLO
-  } ${showTabs ? '' : styles.hide}`;
   const getModuleId = useMemo(() => {
     const getIds = () => {
       let moduleIds: string[] = [];
@@ -197,6 +193,12 @@ const PrimeCourseOverview: React.FC<{
     account: user?.account,
     isEnrolled,
   });
+
+  const showTabs =
+    (isPartOfParentLO && (showTestout || showNotesTab || showGradebook)) || !isPartOfParentLO;
+  const classNames = `${styles.tablist} ${
+    isPartOfParentLO ? '' : styles.tablistInsideParentLO
+  } ${showTabs ? '' : styles.hide}`;
 
   const [courseOverviewTab, setCourseOverviewTab] = useState<CourseOverviewTabKey>(
     COURSE_OVERVIEW_TAB_KEYS.MODULES

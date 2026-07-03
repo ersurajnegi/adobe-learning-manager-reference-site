@@ -48,13 +48,16 @@ governing permissions and limitations under the License.
 
 @media screen and (max-width: 768px) {
   .table {
-    min-width: max-content;
+    table-layout: auto;
+    width: auto;
   }
 
-  .thModule,
-  .cellModule {
-    width: 70vw;
+  .moduleTitle {
     max-width: 70vw;
+  }
+
+  tr td,tr th {
+    width: auto !important;
   }
 }
 
@@ -123,7 +126,6 @@ governing permissions and limitations under the License.
 }
 
 .cellModule {
-  width: 100%;
   min-width: 160px;
 }
 

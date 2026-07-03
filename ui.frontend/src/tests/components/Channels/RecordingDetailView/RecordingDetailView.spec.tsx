@@ -23,31 +23,26 @@ if (typeof (globalThis as any).CSS === 'undefined') {
 (globalThis as any).CSS.escape = (value: string): string =>
   String(value).replace(/[^a-zA-Z0-9_-]/g, ch => '\\' + ch);
 
+// Configurable hook state — reassigned in beforeEach and overridden per test.
+// Names are prefixed with `mock` so jest's factory-hoisting allowlist permits them.
+let mockSocial: any;
+let mockComments: any;
+let mockView: any;
+
 jest.mock('@hooks/channels/useRecordingSocial', () => ({
-  useRecordingSocial: () => ({
-    stats: { likeCount: 3, viewCount: 10, commentCount: 1, isLiked: false, postId: 'p1' },
-    isLiking: false,
-    toggleLike: jest.fn(),
-    refetchStats: jest.fn(),
-    canLike: true,
-  }),
+  useRecordingSocial: () => mockSocial,
 }));
 
 jest.mock('@hooks/channels/useRecordingComments', () => ({
-  useRecordingComments: () => ({
-    comments: [],
-    isLoading: false,
-    commentError: null,
-    commentText: '',
-    setCommentText: jest.fn(),
-    submitComment: jest.fn(),
-    fetchComments: jest.fn(),
-    isPosting: false,
-  }),
+  useRecordingComments: () => mockComments,
 }));
 
 jest.mock('@hooks/channels/useRecordingView', () => ({
-  useRecordingView: () => ({ trackView: jest.fn() }),
+  useRecordingView: () => mockView,
+}));
+
+jest.mock('@utils/timeAgo', () => ({
+  formatTimeAgo: () => '1 hour ago',
 }));
 
 jest.mock('@utils/translationService', () => ({
@@ -108,19 +103,53 @@ const mockChannel: EVCChannel = {
 };
 
 const onBack = jest.fn();
+const onLikeToggled = jest.fn();
 
-function renderDetailView(overrides?: Partial<EVCRecording>) {
+function makeComment(over: Partial<any> = {}) {
+  return {
+    id: 'c1',
+    userName: 'Bob Jones',
+    initials: 'BJ',
+    dateCreated: 1700000000000,
+    text: 'Great talk!',
+    ...over,
+  };
+}
+
+function renderDetailView(
+  recordingOverrides?: Partial<EVCRecording>,
+  props?: { viewedAtMs?: number }
+) {
   return render(
     <RecordingDetailView
-      recording={{ ...mockRecording, ...overrides }}
+      recording={{ ...mockRecording, ...recordingOverrides }}
       channel={mockChannel}
       onBack={onBack}
+      onLikeToggled={onLikeToggled}
+      viewedAtMs={props?.viewedAtMs}
     />
   );
 }
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockSocial = {
+    stats: { likeCount: 3, viewCount: 10, commentCount: 1, isLiked: false, postId: 'p1' },
+    isLiking: false,
+    toggleLike: jest.fn().mockResolvedValue(undefined),
+    refetchStats: jest.fn(),
+    canLike: true,
+  };
+  mockComments = {
+    comments: [],
+    isLoading: false,
+    commentError: null,
+    commentText: '',
+    setCommentText: jest.fn(),
+    submitComment: jest.fn(),
+    isPosting: false,
+  };
+  mockView = { trackView: jest.fn() };
 });
 
 describe('RecordingDetailView', () => {
@@ -128,14 +157,13 @@ describe('RecordingDetailView', () => {
     expect(() => renderDetailView()).not.toThrow();
   });
 
-  it('renders the recording title', () => {
+  it('renders the recording title, speaker, tag, duration and date', () => {
     const { getByText } = renderDetailView();
     expect(getByText('Deep Dive into React')).toBeTruthy();
-  });
-
-  it('renders the speaker name', () => {
-    const { getByText } = renderDetailView();
     expect(getByText('Alice Smith')).toBeTruthy();
+    expect(getByText('Engineering')).toBeTruthy();
+    expect(getByText('45 min')).toBeTruthy();
+    expect(getByText('Apr 30, 2025')).toBeTruthy();
   });
 
   it('calls onBack when the back breadcrumb is selected', async () => {
@@ -169,5 +197,115 @@ describe('RecordingDetailView', () => {
   it('shows unavailable button when recording is deleted', () => {
     const { getByText } = renderDetailView({ isDeleted: true });
     expect(getByText('evc.learner.btn.unavailable')).toBeTruthy();
+  });
+
+  it('shows the watched badge when viewedAtMs is provided', () => {
+    const { getByText } = renderDetailView({}, { viewedAtMs: Date.now() - 3600000 });
+    expect(getByText('evc.learner.recording.watchedAgo')).toBeTruthy();
+  });
+
+  it('hides the hero thumbnail after an image load error', () => {
+    const { container } = renderDetailView({ thumbUrl: 'https://example.com/thumb.jpg' });
+    const img = container.querySelector('img[alt="Deep Dive into React"]') as HTMLImageElement;
+    expect(img).toBeTruthy();
+    fireEvent.error(img);
+    expect(container.querySelector('img[alt="Deep Dive into React"]')).toBeNull();
+  });
+
+  it('renders view and like counts from stats', () => {
+    const { getByText } = renderDetailView();
+    expect(getByText('evc.learner.stats.views')).toBeTruthy();
+    expect(getByText('evc.learner.stats.liked')).toBeTruthy();
+  });
+
+  it('does not render the stats block when stats are unavailable', () => {
+    mockSocial.stats = null;
+    const { queryByText } = renderDetailView();
+    expect(queryByText('evc.learner.stats.views')).toBeNull();
+  });
+
+  it('toggles like and notifies parent when the like button is pressed', async () => {
+    const { getByLabelText } = renderDetailView();
+    fireEvent.click(getByLabelText('evc.learner.btn.like'));
+    // Flush the onPress microtask (await toggleLike() → onLikeToggled()).
+    await Promise.resolve();
+    expect(mockSocial.toggleLike).toHaveBeenCalledTimes(1);
+    expect(onLikeToggled).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows the unlike label when the recording is already liked', () => {
+    mockSocial.stats = { ...mockSocial.stats, isLiked: true };
+    const { getByLabelText } = renderDetailView();
+    expect(getByLabelText('evc.learner.btn.unlike')).toBeTruthy();
+  });
+
+  it('disables the like button while a like is in flight', () => {
+    mockSocial.isLiking = true;
+    const { getByLabelText } = renderDetailView();
+    expect((getByLabelText('evc.learner.btn.like') as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it('submits a comment when the post button is pressed', () => {
+    mockComments.commentText = 'Nice';
+    const { getByText } = renderDetailView();
+    fireEvent.click(getByText('evc.learner.btn.post').closest('button')!);
+    expect(mockComments.submitComment).toHaveBeenCalledTimes(1);
+  });
+
+  it('submits a comment on Enter and updates text on change', () => {
+    const { getByLabelText } = renderDetailView();
+    const input = getByLabelText('evc.learner.comments.placeholder');
+    fireEvent.change(input, { target: { value: 'Hello' } });
+    expect(mockComments.setCommentText).toHaveBeenCalledWith('Hello');
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(mockComments.submitComment).toHaveBeenCalledTimes(1);
+  });
+
+  it('renders a comments list with author, text and date', () => {
+    mockComments.comments = [makeComment({ id: 'c1', userName: 'Bob Jones', text: 'Great talk!' })];
+    const { getByText } = renderDetailView();
+    expect(getByText('Bob Jones')).toBeTruthy();
+    expect(getByText('Great talk!')).toBeTruthy();
+  });
+
+  it('shows a load-more button and reveals all comments when clicked', () => {
+    mockComments.comments = Array.from({ length: 6 }, (_, i) =>
+      makeComment({ id: `c${i}`, text: `Comment ${i}`, initials: '', dateCreated: null })
+    );
+    const { getByText, queryByText } = renderDetailView();
+    // 6 comments > page size of 5 → the oldest (Comment 0, last after reverse) is hidden initially.
+    expect(queryByText('Comment 0')).toBeNull();
+    fireEvent.click(getByText('evc.learner.comments.loadMore').closest('button')!);
+    expect(getByText('Comment 0')).toBeTruthy();
+  });
+
+  it('shows the loading spinner while comments load', () => {
+    mockComments.isLoading = true;
+    const { getByLabelText } = renderDetailView();
+    expect(getByLabelText('evc.learner.comments.loading')).toBeTruthy();
+  });
+
+  it('shows the empty-comments message when there are no comments', () => {
+    const { getByText } = renderDetailView();
+    expect(getByText('evc.learner.comments.empty.title')).toBeTruthy();
+  });
+
+  it('shows the unavailable message and hides the input when there is no post id', () => {
+    mockSocial.stats = { ...mockSocial.stats, postId: null };
+    const { getByText, queryByLabelText } = renderDetailView({ postId: null as any });
+    expect(getByText('evc.learner.comments.unavailable.title')).toBeTruthy();
+    expect(queryByLabelText('evc.learner.comments.placeholder')).toBeNull();
+  });
+
+  it('renders a comment error alert when commentError is set', () => {
+    mockComments.commentError = 'Failed to post comment';
+    const { getByText } = renderDetailView();
+    expect(getByText('Failed to post comment')).toBeTruthy();
+  });
+
+  it('renders the singular comment count label for a single comment', () => {
+    mockComments.comments = [makeComment()];
+    const { getByText } = renderDetailView();
+    expect(getByText('evc.learner.comments.count.singular')).toBeTruthy();
   });
 });

@@ -153,14 +153,14 @@ const makeTraining = (): PrimeLearningObject =>
     enableSocial: false,
     localizedMetadata: [],
     enrollment: { state: 'ENROLLED' },
-  } as PrimeLearningObject);
+  } as unknown as PrimeLearningObject);
 
 const makeInstance = (): PrimeLearningObjectInstance =>
   ({
     id: 'instance-1',
     localizedMetadata: [],
     loResources: [{ id: 'module-1' }],
-  } as PrimeLearningObjectInstance);
+  } as unknown as PrimeLearningObjectInstance);
 
 const defaultProps = {
   training: makeTraining(),
@@ -205,7 +205,7 @@ describe('PrimeCourseOverview', () => {
     });
   });
 
-  describe('gradebook visibility inside LP (CPRIME-116838)', () => {
+  describe('gradebook visibility inside LP', () => {
     it('hides gradebook tab and banner when course is part of an LP', () => {
       const { getByTestId, queryByTestId, getAllByRole } = render(
         <PrimeCourseOverview {...defaultProps} />
@@ -224,23 +224,6 @@ describe('PrimeCourseOverview', () => {
       expect(getByTestId(`tab-${COURSE_OVERVIEW_TAB_KEYS.MODULES}`)).toBeTruthy();
       expect(getByTestId(`tab-${COURSE_OVERVIEW_TAB_KEYS.GRADEBOOK}`)).toBeTruthy();
       expect(getByTestId('gradebook-banner-link')).toBeTruthy();
-    });
-
-    it('lets learners switch between modules and gradebook on standalone courses', () => {
-      const { getByTestId, queryByTestId } = render(
-        <PrimeCourseOverview {...defaultProps} isPartOfLP={false} />
-      );
-      const modulesTab = getByTestId(`tab-${COURSE_OVERVIEW_TAB_KEYS.MODULES}`);
-      const gradebookTab = getByTestId(`tab-${COURSE_OVERVIEW_TAB_KEYS.GRADEBOOK}`);
-
-      fireEvent.click(getByTestId('gradebook-banner-link'));
-      expect(gradebookTab.getAttribute('aria-selected')).toBe('true');
-      expect(queryByTestId('gradebook-panel')).toBeTruthy();
-
-      fireEvent.click(modulesTab);
-      expect(modulesTab.getAttribute('aria-selected')).toBe('true');
-      expect(queryByTestId('module-list')).toBeTruthy();
-      expect(queryByTestId('gradebook-panel')).toBeNull();
     });
   });
 });

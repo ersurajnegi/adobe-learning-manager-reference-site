@@ -40,74 +40,74 @@ const PrimeGradebookModuleTable: React.FC<PrimeGradebookModuleTableProps> = ({
 
   return (
     <div className={styles.tableScrollWrapper}>
-    <div className={styles.tableScroll}>
-      <table
-        className={styles.table}
-        data-automationid="prime-gradebook-module-list"
-        aria-label={GetTranslation('alm.text.gradebook', true)}
-      >
-        <thead>
-          <tr>
-            <th scope="col" className={styles.thModule}>
-              {GetTranslation('alm.text.module', true)}
-            </th>
-            <th scope="col" className={styles.thStatus}>
-              {GetTranslation('alm.overview.gradebook.column.status', true)}
-            </th>
-            <th scope="col" className={`${styles.thNumeric} ${styles.cellWeight}`}>
-              {GetTranslation('alm.overview.gradebook.column.weightage', true)}
-            </th>
-            <th scope="col" className={`${styles.thScore} ${styles.cellScore}`}>
-              {GetTranslation('alm.overview.gradebook.column.score', true)}
-            </th>
-            <th scope="col" className={`${styles.cellContribution} ${styles.thContribution}`}>
-              <div className={styles.contributionHeader}>
-                {GetTranslation('alm.overview.gradebook.column.contribution', true)}
-                <span
-                  className={styles.contributionTooltipWrap}
-                  data-automationid="gradebook-contribution-header-tooltip"
-                >
-                  <TooltipTrigger placement="bottom" delay={300} trigger="hover">
-                    <ActionButton
-                      isQuiet
-                      UNSAFE_className={styles.contributionTooltipTrigger}
-                      aria-label={GetTranslation('text.moreInformation', true)}
-                    >
-                      {ALM_TOOLTIP()}
-                    </ActionButton>
-                    <Tooltip>
-                      {GetTranslation('alm.overview.gradebook.contribution.tooltip', true)}
-                    </Tooltip>
-                  </TooltipTrigger>
-                </span>
-              </div>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {loResources.map(loResource => (
-            <PrimeGradebookModuleRow
-              key={`gradebook-${loResource.id}`}
-              loResource={loResource}
-              contentLocale={contentLocale}
-              enrollment={enrollment}
-            />
-          ))}
-        </tbody>
-        <tfoot>
-          <tr className={styles.footerRow}>
-            <td colSpan={4} className={styles.footerLabel}>
-              {GetTranslation('alm.overview.gradebook.footer.aggregateScore', true)}
-            </td>
-            <td
-              className={`${styles.cellContribution} ${styles.cellNumeric} ${styles.footerAggregate}`}
-            >
-              <span data-automationid="gradebook-footer-aggregate">{aggregateFormatted}</span>
-            </td>
-          </tr>
-        </tfoot>
-      </table>
-    </div>
+      <div className={styles.tableScroll}>
+        <table
+          className={styles.table}
+          data-automationid="prime-gradebook-module-list"
+          aria-label={GetTranslation('alm.text.gradebook', true)}
+        >
+          <thead>
+            <tr>
+              <th scope="col" className={styles.thModule}>
+                {GetTranslation('alm.text.module', true)}
+              </th>
+              <th scope="col" className={styles.thStatus}>
+                {GetTranslation('alm.overview.gradebook.column.status', true)}
+              </th>
+              <th scope="col" className={`${styles.thNumeric} ${styles.cellWeight}`}>
+                {GetTranslation('alm.overview.gradebook.column.weightage', true)}
+              </th>
+              <th scope="col" className={`${styles.thScore} ${styles.cellScore}`}>
+                {GetTranslation('alm.overview.gradebook.column.score', true)}
+              </th>
+              <th scope="col" className={`${styles.cellContribution} ${styles.thContribution}`}>
+                <div className={styles.contributionHeader}>
+                  {GetTranslation('alm.overview.gradebook.column.contribution', true)}
+                  <span
+                    className={styles.contributionTooltipWrap}
+                    data-automationid="gradebook-contribution-header-tooltip"
+                  >
+                    <TooltipTrigger placement="bottom" delay={300} trigger="hover">
+                      <ActionButton
+                        isQuiet
+                        UNSAFE_className={styles.contributionTooltipTrigger}
+                        aria-label={GetTranslation('text.moreInformation', true)}
+                      >
+                        {ALM_TOOLTIP()}
+                      </ActionButton>
+                      <Tooltip>
+                        {GetTranslation('alm.overview.gradebook.contribution.tooltip', true)}
+                      </Tooltip>
+                    </TooltipTrigger>
+                  </span>
+                </div>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {loResources.map(loResource => (
+              <PrimeGradebookModuleRow
+                key={`gradebook-${loResource.id}`}
+                loResource={loResource}
+                contentLocale={contentLocale}
+                enrollment={enrollment}
+              />
+            ))}
+          </tbody>
+          <tfoot>
+            <tr className={styles.footerRow}>
+              <td colSpan={4} className={styles.footerLabel}>
+                {GetTranslation('alm.overview.gradebook.footer.aggregateScore', true)}
+              </td>
+              <td
+                className={`${styles.cellContribution} ${styles.cellNumeric} ${styles.footerAggregate}`}
+              >
+                <span data-automationid="gradebook-footer-aggregate">{aggregateFormatted}</span>
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
     </div>
   );
 };

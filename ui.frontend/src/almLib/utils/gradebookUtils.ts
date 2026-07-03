@@ -59,7 +59,11 @@ export function getGradebookPassingCriteriaText(
   }
 
   // x-of-y modules are required.
-  if (loResourceCompletionCount != null && loResourceCompletionCount > 0 && loResourceCompletionCount < totalModulesCount) {
+  if (
+    loResourceCompletionCount != null &&
+    loResourceCompletionCount > 0 &&
+    loResourceCompletionCount < totalModulesCount
+  ) {
     return GetTranslationsReplaced(
       GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY,
       { count: loResourceCompletionCount },
@@ -162,9 +166,7 @@ export function isGradebookVisibleToLearner(
   return training.gradebookEnabled === true;
 }
 
-export const getMandatoryModuleCount = (
-  modules: PrimeLearningObjectResource[]
-): number => {
+export const getMandatoryModuleCount = (modules: PrimeLearningObjectResource[]): number => {
   return modules.reduce((prev, curr) => {
     return prev + (curr.mandatory === true ? 1 : 0);
   }, 0);

@@ -45,7 +45,6 @@ governing permissions and limitations under the License.
   font-size: var(--prime-font-size-14);
 }
 
-
 @media screen and (max-width: 768px) {
   .table {
     table-layout: auto;

@@ -58,7 +58,16 @@ export function getGradebookPassingCriteriaText(
     return GetTranslation(GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES, true);
   }
 
-  const mandatoryCount = getMandatoryModuleCount(training, modules);
+  // x-of-y modules are required.
+  if (loResourceCompletionCount != null && loResourceCompletionCount > 0 && loResourceCompletionCount < totalModulesCount) {
+    return GetTranslationsReplaced(
+      GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY,
+      { count: loResourceCompletionCount },
+      true
+    );
+  }
+
+  const mandatoryCount = getMandatoryModuleCount(modules);
 
   // All modules are individually mandatory.
   if (totalModulesCount > 0 && mandatoryCount === totalModulesCount) {
@@ -74,6 +83,7 @@ export function getGradebookPassingCriteriaText(
     );
   }
 
+  // x-of-y modules are required.
   return GetTranslationsReplaced(
     GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY,
     { count: loResourceCompletionCount },
@@ -153,13 +163,8 @@ export function isGradebookVisibleToLearner(
 }
 
 export const getMandatoryModuleCount = (
-  training: PrimeLearningObject,
   modules: PrimeLearningObjectResource[]
 ): number => {
-  if (training.loResourceCompletionCount) {
-    return training.loResourceCompletionCount;
-  }
-
   return modules.reduce((prev, curr) => {
     return prev + (curr.mandatory === true ? 1 : 0);
   }, 0);

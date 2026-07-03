@@ -14,14 +14,16 @@ export const STATUS_STYLE_KEY: Record<ExternalLearningStatus, string> = {
   PENDING: 'statusPending',
 };
 
-export type DurationPeriod = 'MINUTES' | 'HOURS' | 'DAYS' | 'MONTHS' | 'YEARS';
+export type DurationPeriod = 'MINUTES' | 'HOURS' | 'DAYS' | 'WEEKS' | 'MONTHS' | 'YEARS';
 
 // Dropdown options for the duration field. The `key` is the enum sent in the
 // payload (`duration.period`); `labelKey` is the i18n key for the visible label.
+// Keys are uppercase because the API only accepts the caps enum values.
 export const DURATION_PERIODS: ReadonlyArray<{ key: DurationPeriod; labelKey: string }> = [
   { key: 'MINUTES', labelKey: 'text.externallearning.minutes' },
   { key: 'HOURS', labelKey: 'text.externallearning.hours' },
   { key: 'DAYS', labelKey: 'text.externallearning.days' },
+  { key: 'WEEKS', labelKey: 'text.externallearning.weeks' },
   { key: 'MONTHS', labelKey: 'text.externallearning.months' },
   { key: 'YEARS', labelKey: 'text.externallearning.years' },
 ];

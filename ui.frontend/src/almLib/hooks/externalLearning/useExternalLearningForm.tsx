@@ -159,7 +159,8 @@ export const useExternalLearningForm = (
         value = rawValue?.timeSpan
           ? {
               timeSpan: Number(rawValue.timeSpan),
-              period: rawValue.period || DEFAULT_DURATION_PERIOD,
+              // API only accepts the uppercase enum (MINUTES/HOURS/DAYS/WEEKS/MONTHS/YEARS).
+              period: (rawValue.period || DEFAULT_DURATION_PERIOD).toUpperCase(),
             }
           : null;
       } else {

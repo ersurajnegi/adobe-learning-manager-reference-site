@@ -241,7 +241,7 @@
 }
 
 .browseFilesButton {
-  width: 86px;
+  width: auto;
   height: 24px;
   border-radius: 12px;
   background: #e0e0e0;
@@ -249,6 +249,8 @@
   border: none;
   font-size: var(--prime-font-size-12);
   cursor: pointer;
+  padding: 0 12px;
+  font-weight: 700;
 }
 
 .uploadingButton {

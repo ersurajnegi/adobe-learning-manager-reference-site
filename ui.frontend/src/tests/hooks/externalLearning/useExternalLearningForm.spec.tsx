@@ -292,12 +292,31 @@ describe('useExternalLearningForm', () => {
 
     it('buildPayload_durationField_buildsTimeSpanPeriodObject', () => {
       const { result } = renderHook(makeSettings());
-      // Dropdown emits the period enum (MINUTES/HOURS/DAYS/MONTHS/YEARS); timeSpan is numeric.
+      // Dropdown emits the period enum (MINUTES/HOURS/DAYS/WEEKS/MONTHS/YEARS); timeSpan is numeric.
       act(() => { result.current.setFieldValue('duration', { timeSpan: '3', period: 'MONTHS' }); });
 
       const payload: any = result.current.buildPayload();
       const durationField = payload.data.attributes.fields.find((f: any) => f.id === 'duration');
       expect(durationField.value).toEqual({ timeSpan: 3, period: 'MONTHS' });
+    });
+
+    it('buildPayload_durationField_supportsWeeksPeriod', () => {
+      const { result } = renderHook(makeSettings());
+      act(() => { result.current.setFieldValue('duration', { timeSpan: '2', period: 'WEEKS' }); });
+
+      const payload: any = result.current.buildPayload();
+      const durationField = payload.data.attributes.fields.find((f: any) => f.id === 'duration');
+      expect(durationField.value).toEqual({ timeSpan: 2, period: 'WEEKS' });
+    });
+
+    it('buildPayload_durationField_uppercasesPeriodForApi', () => {
+      const { result } = renderHook(makeSettings());
+      // Even if a lowercase period somehow reaches state, the payload must send caps.
+      act(() => { result.current.setFieldValue('duration', { timeSpan: '4', period: 'weeks' }); });
+
+      const payload: any = result.current.buildPayload();
+      const durationField = payload.data.attributes.fields.find((f: any) => f.id === 'duration');
+      expect(durationField.value).toEqual({ timeSpan: 4, period: 'WEEKS' });
     });
 
     it('buildPayload_durationField_defaultsToYearsWhenPeriodMissing', () => {

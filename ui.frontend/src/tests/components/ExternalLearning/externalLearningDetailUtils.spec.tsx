@@ -223,10 +223,19 @@ describe('externalLearningDetailUtils', () => {
       ).toBe('8 text.externallearning.hours');
     });
 
-    it('falls back to years label for an unknown duration period', () => {
+    it('formats duration with WEEKS period', () => {
       expect(
         renderFieldValue(
           makeField({ id: 'duration', type: 'TEXT', rawValue: { timeSpan: 2, period: 'WEEKS' } }),
+          'en-US'
+        )
+      ).toBe('2 text.externallearning.weeks');
+    });
+
+    it('falls back to years label for an unknown duration period', () => {
+      expect(
+        renderFieldValue(
+          makeField({ id: 'duration', type: 'TEXT', rawValue: { timeSpan: 2, period: 'DECADES' } }),
           'en-US'
         )
       ).toBe('2 text.externallearning.years');

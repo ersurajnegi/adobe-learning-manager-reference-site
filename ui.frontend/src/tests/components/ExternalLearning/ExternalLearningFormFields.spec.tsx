@@ -32,6 +32,7 @@ jest.mock('@components/ExternalLearning/externalLearningConstants', () => ({
     { key: 'MINUTES', labelKey: 'text.externallearning.minutes' },
     { key: 'HOURS', labelKey: 'text.externallearning.hours' },
     { key: 'DAYS', labelKey: 'text.externallearning.days' },
+    { key: 'WEEKS', labelKey: 'text.externallearning.weeks' },
     { key: 'MONTHS', labelKey: 'text.externallearning.months' },
     { key: 'YEARS', labelKey: 'text.externallearning.years' },
   ],
@@ -809,6 +810,7 @@ describe('ExternalLearningFormFields – duration field', () => {
     expect(screen.getByText('text.externallearning.minutes')).toBeInTheDocument();
     expect(screen.getByText('text.externallearning.hours')).toBeInTheDocument();
     expect(screen.getByText('text.externallearning.days')).toBeInTheDocument();
+    expect(screen.getByText('text.externallearning.weeks')).toBeInTheDocument();
     expect(screen.getByText('text.externallearning.months')).toBeInTheDocument();
     expect(screen.getByText('text.externallearning.years')).toBeInTheDocument();
   });

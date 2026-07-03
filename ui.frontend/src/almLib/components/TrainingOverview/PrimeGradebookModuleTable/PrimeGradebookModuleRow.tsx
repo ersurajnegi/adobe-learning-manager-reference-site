@@ -132,7 +132,7 @@ const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
               {GetTranslation('alm.overview.section.required', true)}
             </span>
           )}
-          {isMandatory && moduleScoring && (
+          {(typeSubtitle || isMandatory) && moduleScoring && (
             <span className={styles.moduleMetaSep} aria-hidden="true">
               ·
             </span>

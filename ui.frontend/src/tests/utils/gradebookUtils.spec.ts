@@ -23,6 +23,7 @@ import {
   getModuleGradebookWeight,
   GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES,
   GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_REQUIRED_MODULES,
+  GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY,
   getModuleScorePercent,
   getWeightedContributionPercent,
   roundCalculatedPercent,
@@ -173,16 +174,14 @@ describe('gradebookUtils', () => {
   });
 
   describe('getMandatoryModuleCount', () => {
-    it('uses loResourceCompletionCount when set', () => {
-      const training = baseTraining({ loResourceCompletionCount: 3 });
-      const modules = [baseResource('a', true), baseResource('b', false)];
-      expect(getMandatoryModuleCount(training, modules)).toBe(3);
+    it('counts modules with mandatory strictly true', () => {
+      const modules = [baseResource('a', true), baseResource('b', false), baseResource('c', true)];
+      expect(getMandatoryModuleCount(modules)).toBe(2);
     });
 
-    it('counts modules with mandatory not strictly false when loResourceCompletionCount is unset', () => {
-      const training = baseTraining({ loResourceCompletionCount: 0 });
-      const modules = [baseResource('a', true), baseResource('b', false), baseResource('c', true)];
-      expect(getMandatoryModuleCount(training, modules)).toBe(2);
+    it('returns zero when no modules are mandatory', () => {
+      const modules = [baseResource('a', false), baseResource('b', false)];
+      expect(getMandatoryModuleCount(modules)).toBe(0);
     });
   });
 
@@ -191,10 +190,10 @@ describe('gradebookUtils', () => {
       jest.restoreAllMocks();
     });
 
-    it('returns required-modules copy when loResourceCompletionCount is below table size', () => {
+    it('returns complete-any copy when loResourceCompletionCount is below table size', () => {
       const getTR = jest
         .spyOn(translationService, 'GetTranslationsReplaced')
-        .mockReturnValue('REQUIRED_MODULES');
+        .mockReturnValue('COMPLETE_ANY');
       const training = baseTraining({ loResourceCompletionCount: 3 });
       const modules = [
         baseResource('a', false),
@@ -203,9 +202,9 @@ describe('gradebookUtils', () => {
         baseResource('d', false),
         baseResource('e', false),
       ];
-      expect(getGradebookPassingCriteriaText(training, modules)).toBe('REQUIRED_MODULES');
+      expect(getGradebookPassingCriteriaText(training, modules)).toBe('COMPLETE_ANY');
       expect(getTR).toHaveBeenCalledWith(
-        GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_REQUIRED_MODULES,
+        GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY,
         { count: 3 },
         true
       );

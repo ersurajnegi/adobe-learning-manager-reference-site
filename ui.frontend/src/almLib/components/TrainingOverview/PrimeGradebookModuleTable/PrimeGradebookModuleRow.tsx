@@ -116,14 +116,12 @@ const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
           {title}
         </div>
         <div className={styles.moduleMeta}>
-          {typeSubtitle ? (
-            <>
-              <span className={styles.moduleType}>{typeSubtitle}</span>
-              <span className={styles.moduleMetaSep} aria-hidden="true">
-                ·
-              </span>
-            </>
-          ) : null}
+          {typeSubtitle ? <span className={styles.moduleType}>{typeSubtitle}</span> : null}
+          {typeSubtitle && isMandatory && (
+            <span className={styles.moduleMetaSep} aria-hidden="true">
+              ·
+            </span>
+          )}
           {isMandatory && (
             <span
               className={styles.pillRequired}
@@ -132,20 +130,20 @@ const PrimeGradebookModuleRow: React.FC<PrimeGradebookModuleRowProps> = ({
               {GetTranslation('alm.overview.section.required', true)}
             </span>
           )}
+          {(typeSubtitle || isMandatory) && moduleScoring && (
+            <span className={styles.moduleMetaSep} aria-hidden="true">
+              ·
+            </span>
+          )}
           {moduleScoring ? (
-            <>
-              <span className={styles.moduleMetaSep} aria-hidden="true">
-                ·
-              </span>
-              <span
-                className={styles.moduleScoringLabel}
-                data-automationid={`gradebook-scoring-${loResource.id}`}
-              >
-                {moduleScoring === MODULE_SCORING_TYPES.HIGHEST
-                  ? GetTranslation('alm.overview.moduleScoring.highest', true)
-                  : GetTranslation('alm.overview.moduleScoring.latest', true)}
-              </span>
-            </>
+            <span
+              className={styles.moduleScoringLabel}
+              data-automationid={`gradebook-scoring-${loResource.id}`}
+            >
+              {moduleScoring === MODULE_SCORING_TYPES.HIGHEST
+                ? GetTranslation('alm.overview.moduleScoring.highest', true)
+                : GetTranslation('alm.overview.moduleScoring.latest', true)}
+            </span>
           ) : null}
         </div>
       </td>

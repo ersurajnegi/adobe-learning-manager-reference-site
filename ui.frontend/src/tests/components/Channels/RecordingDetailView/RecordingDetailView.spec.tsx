@@ -103,6 +103,7 @@ const mockChannel: EVCChannel = {
 };
 
 const onBack = jest.fn();
+const onBackToList = jest.fn();
 const onLikeToggled = jest.fn();
 
 function makeComment(over: Partial<any> = {}) {
@@ -125,6 +126,7 @@ function renderDetailView(
       recording={{ ...mockRecording, ...recordingOverrides }}
       channel={mockChannel}
       onBack={onBack}
+      onBackToList={onBackToList}
       onLikeToggled={onLikeToggled}
       viewedAtMs={props?.viewedAtMs}
     />
@@ -158,20 +160,30 @@ describe('RecordingDetailView', () => {
   });
 
   it('renders the recording title, speaker, tag, duration and date', () => {
-    const { getByText } = renderDetailView();
-    expect(getByText('Deep Dive into React')).toBeTruthy();
+    const { getAllByText, getByText } = renderDetailView();
+    // Title appears both as the hero heading and as the current breadcrumb item.
+    expect(getAllByText('Deep Dive into React').length).toBeGreaterThan(0);
     expect(getByText('Alice Smith')).toBeTruthy();
     expect(getByText('Engineering')).toBeTruthy();
     expect(getByText('45 min')).toBeTruthy();
     expect(getByText('Apr 30, 2025')).toBeTruthy();
   });
 
-  it('calls onBack when the back breadcrumb is selected', async () => {
+  it('calls onBackToList when the Channels breadcrumb is selected', async () => {
     const { container, findByText } = renderDetailView();
     // Spectrum Breadcrumbs collapses leading items into an overflow menu in jsdom.
     fireEvent.click(container.querySelector('button[aria-haspopup="true"]')!);
     fireEvent.click(await findByText('evc.learner.btn.back'));
+    expect(onBackToList).toHaveBeenCalledTimes(1);
+    expect(onBack).not.toHaveBeenCalled();
+  });
+
+  it('calls onBack when the channel-name breadcrumb is selected', async () => {
+    const { container, findByText } = renderDetailView();
+    fireEvent.click(container.querySelector('button[aria-haspopup="true"]')!);
+    fireEvent.click(await findByText('Tech Talks'));
     expect(onBack).toHaveBeenCalledTimes(1);
+    expect(onBackToList).not.toHaveBeenCalled();
   });
 
   it('opens watch video in a new tab with a safe URL', () => {

@@ -178,6 +178,7 @@ jest.mock('@utils/inline_svg', () => ({
   SEATS_SVG: makeInlineSvgMock('seats-svg'),
   LINK_SVG: makeInlineSvgMock('link-svg'),
   MOVIE_CAMERA_SVG: makeInlineSvgMock('camera-svg'),
+  CREDIT_DURATION_SVG: makeInlineSvgMock('credit-duration-svg'),
   TRANSCRIPT_SVG: makeInlineSvgMock('transcript-svg'),
   NOTICE_ICON: makeInlineSvgMock('notice-icon'),
   VIDEO_SVG: makeInlineSvgMock('video-svg'),
@@ -1601,6 +1602,61 @@ describe('PrimeModuleItem', () => {
       );
       expect(screen.queryByText('alm.overview.moduleScoring.highest')).not.toBeInTheDocument();
       expect(screen.queryByText('alm.overview.moduleScoring.latest')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('Credit duration', () => {
+    // A classroom/VC module with session details renders the sessions metadata
+    // template, which is where the credit-duration block lives.
+    const classroomResource = {
+      ...mockResource,
+      contentType: 'Classroom',
+      dateStart: '2024-01-01T10:00:00Z',
+      completionDeadline: '2024-01-01T11:00:00Z',
+    };
+    const classroomLoResource = { ...mockLoResource, resourceType: 'Classroom' };
+
+    it('renders the credit duration block when creditDuration is greater than zero', () => {
+      mockUseResource.mockReturnValue(classroomResource);
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={{ ...classroomLoResource, creditDuration: 60 }}
+        />
+      );
+
+      expect(screen.getByTestId('credit-duration-svg')).toBeInTheDocument();
+      expect(
+        screen.getByText('alm.overview.session.creditDuration.header')
+      ).toBeInTheDocument();
+      expect(screen.getByText('60')).toBeInTheDocument();
+    });
+
+    it('does not render the credit duration block when creditDuration is zero', () => {
+      mockUseResource.mockReturnValue(classroomResource);
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={{ ...classroomLoResource, creditDuration: 0 }}
+        />
+      );
+
+      expect(screen.queryByTestId('credit-duration-svg')).not.toBeInTheDocument();
+    });
+
+    it('does not render the credit duration block when creditDuration is not set', () => {
+      mockUseResource.mockReturnValue(classroomResource);
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          loResource={{ ...classroomLoResource, creditDuration: undefined }}
+        />
+      );
+
+      expect(screen.queryByTestId('credit-duration-svg')).not.toBeInTheDocument();
     });
   });
 });

@@ -8,6 +8,11 @@ module.exports = {
     '!src/**/*.{spec,test}.{js,jsx,ts,tsx}',
     '!src/**/__tests__/**',
     '!src/tests/**',
+    // inline_svg.tsx is a ~676KB file of pure presentational SVG markup. Babel
+    // does not instrument files above ~500KB, so it can never receive runtime
+    // coverage (it always reports 0%, dragging totals down and making the
+    // changed-line gate unsatisfiable for any icon added to it). Exclude it.
+    '!src/almLib/utils/inline_svg.tsx',
   ],
   coverageThreshold: {
     global: {

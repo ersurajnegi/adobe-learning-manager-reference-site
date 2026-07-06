@@ -10,7 +10,7 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import React from 'react';
-import { render } from '@testing-library/react';
+import { render, waitFor } from '@testing-library/react';
 import { createStore, combineReducers } from 'redux';
 import { Provider } from 'react-redux';
 import channelsReducer from '@almStore/reducers/channels';
@@ -81,5 +81,31 @@ describe('useChannels', () => {
     expect(typeof capturedHook!.setSearch).toBe('function');
     expect(typeof capturedHook!.toggleSubscription).toBe('function');
     expect(typeof capturedHook!.refreshChannels).toBe('function');
+  });
+
+  describe('deep-linked ?tab= on first load', () => {
+    afterEach(() => {
+      window.history.pushState({}, '', '/');
+    });
+
+    it('honors a valid deep-linked tab over the auto-select default', async () => {
+      window.history.pushState({}, '', '/?tab=liked');
+      renderWithStore();
+      await waitFor(() => expect(capturedHook!.selectedTab).toBe('liked'));
+    });
+
+    it('falls back to the auto-select default when no ?tab= is present', async () => {
+      renderWithStore();
+      // No subscribed channels in the mocked feed, so auto-select resolves to 'all'.
+      await waitFor(() => expect(capturedHook!.isLoading).toBe(false));
+      expect(capturedHook!.selectedTab).toBe('all');
+    });
+
+    it('ignores an invalid ?tab= value and uses the auto-select default', async () => {
+      window.history.pushState({}, '', '/?tab=bogus');
+      renderWithStore();
+      await waitFor(() => expect(capturedHook!.isLoading).toBe(false));
+      expect(capturedHook!.selectedTab).toBe('all');
+    });
   });
 });

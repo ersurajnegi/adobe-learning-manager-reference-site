@@ -203,6 +203,7 @@ governing permissions and limitations under the License.
   gap: 8px;
   overflow: hidden;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  left: 0;
 }
 
 .aggregateTooltipPara {

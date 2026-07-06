@@ -198,6 +198,8 @@ const PrimeCourseOverview: React.FC<{
     isEnrolled,
   });
 
+  const showGradebookInCourse = showGradebook && !isPartOfParentLO;
+
   const [courseOverviewTab, setCourseOverviewTab] = useState<CourseOverviewTabKey>(
     COURSE_OVERVIEW_TAB_KEYS.MODULES
   );
@@ -353,7 +355,7 @@ const PrimeCourseOverview: React.FC<{
             ? GetTranslation('alm.text.curriculum')
             : GetTranslation('alm.training.modules', true)}
         </Item>
-        {showGradebook && (
+        {showGradebookInCourse && (
           <Item key={COURSE_OVERVIEW_TAB_KEYS.GRADEBOOK}>
             {GetTranslation('alm.text.gradebook', true)}
           </Item>
@@ -366,7 +368,7 @@ const PrimeCourseOverview: React.FC<{
       </TabList>
       <TabPanels UNSAFE_className={styles.tabPanels}>
         <Item key={COURSE_OVERVIEW_TAB_KEYS.MODULES}>
-          {showGradebook && (
+          {showGradebookInCourse && (
             <PrimeTrainingGradebookBanner
               onViewGradebook={() => setCourseOverviewTab(COURSE_OVERVIEW_TAB_KEYS.GRADEBOOK)}
             />
@@ -461,7 +463,7 @@ const PrimeCourseOverview: React.FC<{
             </InlineAlert>
           )}
         </Item>
-        {showGradebook && (
+        {showGradebookInCourse && (
           <Item key={COURSE_OVERVIEW_TAB_KEYS.GRADEBOOK}>
             <PrimeGradebook
               training={training}

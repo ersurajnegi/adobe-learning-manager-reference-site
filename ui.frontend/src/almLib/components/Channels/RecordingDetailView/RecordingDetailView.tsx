@@ -49,7 +49,10 @@ import styles from './RecordingDetailView.module.css';
 interface RecordingDetailViewProps {
   recording: EVCRecording;
   channel: EVCChannel;
+  /** Navigate up one level, back to the channel's recording grid. */
   onBack: () => void;
+  /** Navigate up to the top-level channels list. */
+  onBackToList: () => void;
   onLikeToggled?: () => void;
   onViewTracked?: () => void;
   viewedAtMs?: number;
@@ -61,6 +64,7 @@ const RecordingDetailView = ({
   recording,
   channel,
   onBack,
+  onBackToList,
   onLikeToggled,
   onViewTracked,
   viewedAtMs,
@@ -111,14 +115,17 @@ const RecordingDetailView = ({
   return (
     <Provider theme={lightTheme} colorScheme="light">
       <View UNSAFE_className={styles.detailPage}>
-        {/* Breadcrumb */}
+        {/* Breadcrumb — three levels here (list › channel grid › this recording),
+            so the channel name is a middle link, not the current-page leaf. */}
         <Breadcrumbs
           onAction={key => {
-            if (key === 'back') onBack();
+            if (key === 'list') onBackToList();
+            else if (key === 'channel') onBack();
           }}
         >
-          <Item key="back">{GetTranslation('evc.learner.btn.back')}</Item>
-          <Item key="current">{channel.name}</Item>
+          <Item key="list">{GetTranslation('evc.learner.btn.back')}</Item>
+          <Item key="channel">{channel.name}</Item>
+          <Item key="current">{recording.title}</Item>
         </Breadcrumbs>
 
         {/* Hero banner — background is the channel's admin color (colorBase),

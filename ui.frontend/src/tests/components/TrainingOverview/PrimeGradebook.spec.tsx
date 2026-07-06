@@ -21,7 +21,7 @@ import {
 import { getEnrollment } from '@utils/hooks';
 import {
   GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES,
-  GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_REQUIRED_MODULES,
+  GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY,
 } from '@utils/gradebookUtils';
 
 jest.mock('@contextProviders/userContextProvider', () => ({
@@ -193,7 +193,7 @@ describe('PrimeGradebook', () => {
       );
     });
 
-    it('uses required-modules passing criteria key when loResourceCompletionCount is below table size', () => {
+    it('uses complete-any passing criteria key when loResourceCompletionCount is below table size', () => {
       const { getByTestId } = render(
         <PrimeGradebook
           training={makeTraining({
@@ -208,7 +208,7 @@ describe('PrimeGradebook', () => {
         />
       );
       expect(getByTestId('mock-summary-banner').dataset.criteria).toBe(
-        GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_REQUIRED_MODULES
+        GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY
       );
     });
 

@@ -15,6 +15,9 @@ jest.mock('@utils/global', () => ({
 }));
 
 import {
+  DEFAULT_DURATION_PERIOD,
+  DURATION_PERIODS,
+  getDurationPeriodLabelKey,
   isImageAttachment,
   isPdfAttachment,
   isPreviewableAttachment,
@@ -54,5 +57,48 @@ describe('externalLearningConstants – attachment preview helpers', () => {
       'returns false for non-previewable %s (doc/docx are download-only)',
       name => expect(isPreviewableAttachment(name)).toBe(false)
     );
+  });
+});
+
+describe('externalLearningConstants – duration periods', () => {
+  describe('DURATION_PERIODS', () => {
+    it('exposes the six supported periods in order, with uppercase enum keys', () => {
+      expect(DURATION_PERIODS.map(p => p.key)).toEqual([
+        'MINUTES',
+        'HOURS',
+        'DAYS',
+        'WEEKS',
+        'MONTHS',
+        'YEARS',
+      ]);
+    });
+
+    it('maps every period to its i18n label key', () => {
+      expect(DURATION_PERIODS).toEqual(
+        expect.arrayContaining([{ key: 'WEEKS', labelKey: 'text.externallearning.weeks' }])
+      );
+      DURATION_PERIODS.forEach(p =>
+        expect(p.labelKey).toBe(`text.externallearning.${p.key.toLowerCase()}`)
+      );
+    });
+  });
+
+  describe('getDurationPeriodLabelKey', () => {
+    it.each([
+      ['MINUTES', 'text.externallearning.minutes'],
+      ['HOURS', 'text.externallearning.hours'],
+      ['DAYS', 'text.externallearning.days'],
+      ['WEEKS', 'text.externallearning.weeks'],
+      ['MONTHS', 'text.externallearning.months'],
+      ['YEARS', 'text.externallearning.years'],
+    ])('returns the label key for %s', (period, expected) => {
+      expect(getDurationPeriodLabelKey(period)).toBe(expected);
+    });
+
+    it('falls back to the default period label for an unknown period', () => {
+      expect(getDurationPeriodLabelKey('DECADES')).toBe(
+        `text.externallearning.${DEFAULT_DURATION_PERIOD.toLowerCase()}`
+      );
+    });
   });
 });

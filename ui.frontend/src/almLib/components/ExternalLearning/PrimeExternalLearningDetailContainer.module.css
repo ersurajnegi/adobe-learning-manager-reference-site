@@ -319,10 +319,6 @@
     font-size: var(--prime-font-size-22);
   }
 
-  .contentBody {
-    flex-direction: column;
-  }
-
   .sideColumn {
     width: 100%;
   }

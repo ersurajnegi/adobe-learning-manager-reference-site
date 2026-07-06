@@ -1381,6 +1381,7 @@
   "text.externallearning.hours": "Hours",
   "text.externallearning.years": "Years",
   "text.externallearning.months": "Months",
+  "text.externallearning.weeks": "Weeks",
   "text.externallearning.days": "Days",
   "text.externallearning.dragDrop": "Drag & drop files here, or",
   "text.externallearning.dragDropFile": "Drag and drop your file",
@@ -1440,6 +1441,7 @@
   "evc.learner.videoCount": "{count} videos",
   "evc.learner.strip.favourites": "Your saved videos",
   "evc.learner.strip.liked": "Videos you have liked",
+  "evc.learner.btn.watch": "Watch",
   "evc.learner.btn.watchVideo": "Watch Video",
   "evc.learner.btn.unavailable": "Unavailable",
   "evc.learner.btn.close": "Close",
@@ -1466,5 +1468,11 @@
   "evc.learner.subscription.error": "Failed to update subscription. Please try again.",
   "evc.learner.liked.channel.name": "Liked Videos",
   "evc.learner.liked.channel.summary.singular": "1 liked video",
-  "evc.learner.liked.channel.summary.plural": "${count} liked videos"
+  "evc.learner.liked.channel.summary.plural": "${count} liked videos",
+  "evc.learner.error.title": "Something went wrong",
+  "evc.learner.btn.scrollLeft": "Scroll left",
+  "evc.learner.btn.scrollRight": "Scroll right",
+  "evc.learner.badge.recentlyAdded": "Recently added",
+  "evc.learner.badge.watched": "Watched {time}",
+  "evc.learner.likedChannel.title": "Videos you have liked"
 }

@@ -84,6 +84,62 @@ describe('fetchChannels', () => {
     expect(result.channels[0].name).toBe('Tech Talks');
     expect(result.channels[0].isSubscribed).toBe(true);
   });
+
+  it('applies the admin color to the channel and backfills recording tiles', async () => {
+    mockGetALMConfig.mockReturnValue(primeConfig);
+    const jsonApi = {
+      data: [
+        {
+          id: '5',
+          type: 'channel',
+          attributes: {
+            name: 'Colored Channel',
+            isSubscribed: false,
+            enabled: true,
+            state: 'ACTIVE',
+            color: '#5a4fcf',
+          },
+        },
+      ],
+      included: [
+        {
+          id: 'r1',
+          type: 'channelRecording',
+          attributes: {
+            title: 'Recording 1',
+            channelId: 5,
+            activityType: 'ACTIVE',
+            postId: 'p1',
+          },
+        },
+      ],
+    };
+    mockGet.mockResolvedValue(JSON.stringify(jsonApi));
+    const result = await fetchChannels();
+    expect(result.channels[0].colorBase).toBe('#5a4fcf');
+    const rec = result.channels[0].recordings[0];
+    expect(rec.color).toBe('#5a4fcf');
+    expect(rec.titleBg).toBe('#5a4fcf');
+    expect(typeof rec.thumbUrl).toBe('string');
+    expect(rec.thumbUrl.length).toBeGreaterThan(0);
+  });
+
+  it('falls back to a palette color when the channel has a blank color', async () => {
+    mockGetALMConfig.mockReturnValue(primeConfig);
+    const jsonApi = {
+      data: [
+        {
+          id: 'ch-blank',
+          type: 'channel',
+          attributes: { name: 'Blank', enabled: true, state: 'ACTIVE', color: '   ' },
+        },
+      ],
+      included: [],
+    };
+    mockGet.mockResolvedValue(JSON.stringify(jsonApi));
+    const result = await fetchChannels();
+    expect(result.channels[0].colorBase).toContain('--evc-palette-');
+  });
 });
 
 describe('fetchLikedPostIds', () => {

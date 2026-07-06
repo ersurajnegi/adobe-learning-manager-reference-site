@@ -176,8 +176,7 @@ export const getMandatoryModuleCount = (modules: PrimeLearningObjectResource[]):
  * Learner gradebook table rows. Pre Work and Test Out modules are never included.
  * When gradebookAllModules is not strictly `false`, every remaining core module in `loResources` is shown.
  * When gradebookAllModules is `false` and loResourceCompletionCount is set (all-modules-required or x-of-y),
- * every core module is shown. Otherwise (selected-modules-required), rows are mandatory-only when passing
- * score is 0 or unset, or mandatory with positive weight when passing score is greater than 0.
+ * every core module is shown. Otherwise (selected-modules-required), only mandatory modules are shown.
  */
 export function getGradebookVisibleModules(
   training: PrimeLearningObject,
@@ -197,16 +196,8 @@ export function getGradebookVisibleModules(
     return coreModules;
   }
 
-  const passingScore = training.gradebookPassingScore;
   return coreModules.filter(moduleResource => {
-    const isMandatory = moduleResource.mandatory === true;
-    const moduleWeight = getModuleGradebookWeight(moduleResource);
-    if (passingScore != null && passingScore > 0) {
-      const hasWeight = moduleWeight !== null && moduleWeight > 0;
-      return isMandatory && hasWeight;
-    }
-
-    return isMandatory;
+    return moduleResource.mandatory === true;
   });
 }
 

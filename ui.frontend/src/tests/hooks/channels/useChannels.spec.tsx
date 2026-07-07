@@ -10,22 +10,42 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 import React from 'react';
-import { render, waitFor } from '@testing-library/react';
+import { render } from '@testing-library/react';
+import { waitFor } from '@testing-library/dom';
 import { createStore, combineReducers } from 'redux';
 import { Provider } from 'react-redux';
 import channelsReducer from '@almStore/reducers/channels';
 import { useChannels } from '@hooks/channels/useChannels';
 
+// Named mocks (rather than baking return values into the jest.mock factory) because
+// jest.config's resetMocks: true strips any .mockResolvedValue()/.mockReturnValue()
+// set at factory-eval time before every test — the values must be (re)established in
+// beforeEach instead, same pattern used across the other spec files in this repo.
+const mockFetchChannels = jest.fn();
+const mockToggleSubscription = jest.fn();
+const mockFetchLikedPostIds = jest.fn();
+const mockFetchViewedPosts = jest.fn();
+
 jest.mock('@hooks/channels/useChannelsApi', () => ({
-  fetchChannels: jest.fn().mockResolvedValue({ channels: [] }),
-  toggleSubscription: jest.fn().mockResolvedValue(undefined),
-  fetchLikedPostIds: jest.fn().mockResolvedValue(new Set()),
-  fetchViewedPosts: jest.fn().mockResolvedValue({}),
+  fetchChannels: (...args: any[]) => mockFetchChannels(...args),
+  toggleSubscription: (...args: any[]) => mockToggleSubscription(...args),
+  fetchLikedPostIds: (...args: any[]) => mockFetchLikedPostIds(...args),
+  fetchViewedPosts: (...args: any[]) => mockFetchViewedPosts(...args),
 }));
 
 jest.mock('@utils/translationService', () => ({
   GetTranslation: (key: string) => key,
   GetTranslationsReplaced: (key: string) => key,
+}));
+
+// The ambient @utils/global mock in setupTests.ts stubs getQueryParamsFromUrl as a bare
+// jest.fn() with no return value configured there either, so it has the same resetMocks
+// problem. Override it locally with a plain function (immune to resetMocks, since it's
+// not a jest.fn()) that reflects the window.location.search this suite drives via
+// pushState — useChannels only needs this one export from @utils/global.
+jest.mock('@utils/global', () => ({
+  getQueryParamsFromUrl: () =>
+    Object.fromEntries(new URLSearchParams(globalThis.location.search).entries()),
 }));
 
 const makeStore = () => createStore(combineReducers({ channels: channelsReducer }));
@@ -48,6 +68,10 @@ function renderWithStore() {
 
 beforeEach(() => {
   capturedHook = null;
+  mockFetchChannels.mockResolvedValue({ channels: [] });
+  mockToggleSubscription.mockResolvedValue(undefined);
+  mockFetchLikedPostIds.mockResolvedValue(new Set());
+  mockFetchViewedPosts.mockResolvedValue({});
 });
 
 describe('useChannels', () => {

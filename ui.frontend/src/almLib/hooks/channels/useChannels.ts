@@ -32,7 +32,7 @@ import {
 } from './useChannelsApi';
 import { sortByDateDesc, reshapeChannels, fuzzyMatch } from '../../utils/channelUtils';
 import { CHANNEL_TAB, ChannelTab } from '../../utils/constants';
-import { getQueryParamsFromUrl } from '../../utils/global';
+import { getQueryParamsFromUrl, getWindowObject } from '../../utils/global';
 
 // Tabs that can be deep-linked via ?tab= on the Channels list view. 'new' is derived
 // state, not directly addressable, so it is intentionally excluded.
@@ -43,10 +43,19 @@ const DEEP_LINKABLE_TABS: ReadonlySet<string> = new Set([
 ]);
 
 // Read a valid deep-linked tab from the current URL (?tab=), or null if absent/invalid.
-// Works in both the SPA-iframe dashboard and the AEM portal context (where there is
-// simply no ?tab= param and this returns null).
+// The dashboard runs under a HashRouter, so its route query lives in the hash
+// (e.g. #/channels?tab=liked) and getQueryParamsFromUrl (which reads location.search)
+// returns nothing; the AEM portal serves real search params. Check the search params
+// first, then fall back to the hash query, so the deep link resolves in either context.
 const getDeepLinkedTab = (): ChannelTab | null => {
-  const tab = getQueryParamsFromUrl().tab;
+  let tab: string | undefined = getQueryParamsFromUrl().tab;
+  if (!tab) {
+    const hash = getWindowObject().location.hash;
+    const queryIndex = hash.indexOf('?');
+    if (queryIndex !== -1) {
+      tab = new URLSearchParams(hash.slice(queryIndex + 1)).get('tab') || undefined;
+    }
+  }
   return tab && DEEP_LINKABLE_TABS.has(tab) ? (tab as ChannelTab) : null;
 };
 

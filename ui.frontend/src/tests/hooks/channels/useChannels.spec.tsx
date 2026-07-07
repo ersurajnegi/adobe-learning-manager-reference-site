@@ -46,6 +46,8 @@ jest.mock('@utils/translationService', () => ({
 jest.mock('@utils/global', () => ({
   getQueryParamsFromUrl: () =>
     Object.fromEntries(new URLSearchParams(globalThis.location.search).entries()),
+  // useChannels falls back to the hash query (HashRouter) when search has no ?tab=.
+  getWindowObject: () => globalThis,
 }));
 
 const makeStore = () => createStore(combineReducers({ channels: channelsReducer }));
@@ -114,6 +116,13 @@ describe('useChannels', () => {
 
     it('honors a valid deep-linked tab over the auto-select default', async () => {
       window.history.pushState({}, '', '/?tab=liked');
+      renderWithStore();
+      await waitFor(() => expect(capturedHook!.selectedTab).toBe('liked'));
+    });
+
+    it('honors a deep-linked tab carried in the hash query (HashRouter dashboard)', async () => {
+      // The dashboard is a HashRouter, so ?tab= lives in the hash, not location.search.
+      window.history.pushState({}, '', '/#/channels?tab=liked');
       renderWithStore();
       await waitFor(() => expect(capturedHook!.selectedTab).toBe('liked'));
     });

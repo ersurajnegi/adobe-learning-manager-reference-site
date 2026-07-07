@@ -915,6 +915,10 @@ export interface PrimeRoom {
   seatLimit: number;
   url: string;
   city: string;
+  // Present on the included room only when structured location is enabled on the
+  // account. Used to render the "country > state > city" geography breadcrumb.
+  countryName?: string;
+  stateName?: string;
 }
 
 export interface PrimeSearchResult {

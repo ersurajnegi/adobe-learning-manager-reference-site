@@ -65,8 +65,10 @@ import { getEnrolledInstancesCount, getEnrollment, useResource } from '../../../
 import {
   checkIfLinkedInLearningCourse,
   getALMConfig,
+  isStructuredLocationEnabled,
   launchContentUrlInNewWindow,
 } from '../../../utils/global';
+import { formatStructuredGeography } from '../../../utils/locationCompound';
 import {
   ACTIVITY_SVG,
   AUDIO_SVG,
@@ -1649,6 +1651,12 @@ const getSessionsTemplate = (
 
   const timeInfo = getTimeInfo(resource, formatMessage, locale, user);
   const showSeatLimit = resource.seatLimit >= 0;
+  // Line 3 of the location block: "country > state > city" when structured location is
+  // on, else the legacy city string. Null when there is nothing to show (row hidden).
+  const geographyLine = formatStructuredGeography(
+    resource.room,
+    isStructuredLocationEnabled(user?.account)
+  );
   const isConnectorTypeModule = loResource.vcHostingSystem === CONNECTOR;
   const linkDisabled = isConnectorTypeModule && !canStartVcModule();
   return (
@@ -1865,9 +1873,11 @@ const getSessionsTemplate = (
             >
               {resource.room.roomInfo}
             </span>
-            <span className={styles.city} data-automationid={`${moduleName}-city`}>
-              {resource.room.city}
-            </span>
+            {geographyLine && (
+              <span className={styles.city} data-automationid={`${moduleName}-city`}>
+                {geographyLine}
+              </span>
+            )}
             {resource.room.url && (
               <span className={styles.roomUrl}>
                 <a

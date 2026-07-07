@@ -40,6 +40,7 @@ const mockDisplayPendingRequirements = jest.fn();
 const mockIsReattemptAllowed = jest.fn();
 const mockIsRevisitAllowed = jest.fn();
 const mockAlmAlert = jest.fn();
+const mockIsStructuredLocationEnabled = jest.fn();
 
 jest.mock('@common/Alert/useAlert', () => ({
   useAlert: () => mockUseAlert(),
@@ -65,6 +66,7 @@ jest.mock('@utils/global', () => ({
   checkIfLinkedInLearningCourse: (...args: any[]) => mockCheckIfLinkedIn(...args),
   launchContentUrlInNewWindow: (...args: any[]) => mockLaunchContentUrlInNewWindow(...args),
   navigateToLoggedInLO: (...args: any[]) => mockNavigateToLoggedInLO(...args),
+  isStructuredLocationEnabled: (...args: any[]) => mockIsStructuredLocationEnabled(...args),
 }));
 
 jest.mock('@utils/overview', () => ({
@@ -305,6 +307,7 @@ describe('PrimeModuleItem', () => {
     mockCheckIfLinkedIn.mockReturnValue(false);
     mockIsReattemptAllowed.mockReturnValue(true);
     mockIsRevisitAllowed.mockReturnValue(true);
+    mockIsStructuredLocationEnabled.mockReturnValue(false);
 
     Object.defineProperty(window, 'innerWidth', {
       writable: true,
@@ -1601,6 +1604,67 @@ describe('PrimeModuleItem', () => {
       );
       expect(screen.queryByText('alm.overview.moduleScoring.highest')).not.toBeInTheDocument();
       expect(screen.queryByText('alm.overview.moduleScoring.latest')).not.toBeInTheDocument();
+    });
+  });
+
+  describe('Session location geography (line 3)', () => {
+    // A classroom module with session details renders the location block.
+    const classroomResource = {
+      ...mockResource,
+      contentType: 'Classroom',
+      dateStart: '2024-01-01T10:00:00Z',
+      completionDeadline: '2024-01-01T11:00:00Z',
+      room: {
+        roomName: 'Berlin Workshop Hall',
+        roomInfo: 'Main workshop space',
+        city: 'Munich',
+        countryName: 'Germany',
+        stateName: 'Bavaria',
+        url: 'https://rooms.example.com/berlin',
+      },
+    };
+    const classroomLoResource = { ...mockLoResource, resourceType: 'Classroom' };
+
+    const renderClassroom = () => {
+      mockUseResource.mockReturnValue(classroomResource);
+      renderWithIntl(<PrimeModuleItem {...defaultProps} loResource={classroomLoResource} />);
+    };
+
+    it('renders the country > state > city breadcrumb when structured location is enabled', () => {
+      mockIsStructuredLocationEnabled.mockReturnValue(true);
+      renderClassroom();
+      expect(screen.getByText('Germany > Bavaria > Munich')).toBeInTheDocument();
+    });
+
+    it('renders only the city when structured location is disabled', () => {
+      mockIsStructuredLocationEnabled.mockReturnValue(false);
+      renderClassroom();
+      expect(screen.getByText('Munich')).toBeInTheDocument();
+      expect(screen.queryByText(/Germany >/)).not.toBeInTheDocument();
+    });
+
+    it('hides the geography line when there is no location data', () => {
+      mockIsStructuredLocationEnabled.mockReturnValue(true);
+      mockUseResource.mockReturnValue({
+        ...classroomResource,
+        room: { roomName: 'Berlin Workshop Hall', roomInfo: '', city: '', url: '' },
+      });
+      renderWithIntl(<PrimeModuleItem {...defaultProps} loResource={classroomLoResource} />);
+      // Room block still renders (room name shown) but no geography row.
+      expect(screen.getByText('Berlin Workshop Hall')).toBeInTheDocument();
+      expect(screen.queryByText(/Munich|Germany/)).not.toBeInTheDocument();
+    });
+
+    it('renders the room block without crashing when structured location is off and no city', () => {
+      // Legacy account, room has no city → geography row hidden, no error.
+      mockIsStructuredLocationEnabled.mockReturnValue(false);
+      mockUseResource.mockReturnValue({
+        ...classroomResource,
+        room: { roomName: 'Berlin Workshop Hall', roomInfo: 'Main space', city: '', url: '' },
+      });
+      renderWithIntl(<PrimeModuleItem {...defaultProps} loResource={classroomLoResource} />);
+      expect(screen.getByText('Berlin Workshop Hall')).toBeInTheDocument();
+      expect(screen.queryByText(/Germany >/)).not.toBeInTheDocument();
     });
   });
 });

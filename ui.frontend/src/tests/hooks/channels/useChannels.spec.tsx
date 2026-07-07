@@ -125,6 +125,32 @@ describe('useChannels', () => {
       expect(capturedHook!.selectedTab).toBe('all');
     });
 
+    it('auto-selects the Subscribed tab when a subscribed channel exists and no deep link is present', async () => {
+      mockFetchChannels.mockResolvedValue({
+        channels: [
+          {
+            id: 'ch-1',
+            name: 'Channel 1',
+            description: '',
+            boardId: null,
+            isSubscribed: true,
+            enabled: true,
+            state: 'ACTIVE',
+            recordingCount: 0,
+            paletteIndex: 0,
+            colorBase: '',
+            newCount: 0,
+            deletedCount: 0,
+            recordings: [],
+            newRecordings: [],
+            deletedRecordings: [],
+          },
+        ],
+      });
+      renderWithStore();
+      await waitFor(() => expect(capturedHook!.selectedTab).toBe('subscribed'));
+    });
+
     it('ignores an invalid ?tab= value and uses the auto-select default', async () => {
       window.history.pushState({}, '', '/?tab=bogus');
       renderWithStore();

@@ -11,21 +11,41 @@ governing permissions and limitations under the License.
 */
 import React from 'react';
 import { render } from '@testing-library/react';
+import { waitFor } from '@testing-library/dom';
 import { createStore, combineReducers } from 'redux';
 import { Provider } from 'react-redux';
 import channelsReducer from '@almStore/reducers/channels';
 import { useChannels } from '@hooks/channels/useChannels';
 
+// Named mocks (rather than baking return values into the jest.mock factory) because
+// jest.config's resetMocks: true strips any .mockResolvedValue()/.mockReturnValue()
+// set at factory-eval time before every test — the values must be (re)established in
+// beforeEach instead, same pattern used across the other spec files in this repo.
+const mockFetchChannels = jest.fn();
+const mockToggleSubscription = jest.fn();
+const mockFetchLikedPostIds = jest.fn();
+const mockFetchViewedPosts = jest.fn();
+
 jest.mock('@hooks/channels/useChannelsApi', () => ({
-  fetchChannels: jest.fn().mockResolvedValue({ channels: [] }),
-  toggleSubscription: jest.fn().mockResolvedValue(undefined),
-  fetchLikedPostIds: jest.fn().mockResolvedValue(new Set()),
-  fetchViewedPosts: jest.fn().mockResolvedValue({}),
+  fetchChannels: (...args: any[]) => mockFetchChannels(...args),
+  toggleSubscription: (...args: any[]) => mockToggleSubscription(...args),
+  fetchLikedPostIds: (...args: any[]) => mockFetchLikedPostIds(...args),
+  fetchViewedPosts: (...args: any[]) => mockFetchViewedPosts(...args),
 }));
 
 jest.mock('@utils/translationService', () => ({
   GetTranslation: (key: string) => key,
   GetTranslationsReplaced: (key: string) => key,
+}));
+
+// The ambient @utils/global mock in setupTests.ts stubs getQueryParamsFromUrl as a bare
+// jest.fn() with no return value configured there either, so it has the same resetMocks
+// problem. Override it locally with a plain function (immune to resetMocks, since it's
+// not a jest.fn()) that reflects the window.location.search this suite drives via
+// pushState — useChannels only needs this one export from @utils/global.
+jest.mock('@utils/global', () => ({
+  getQueryParamsFromUrl: () =>
+    Object.fromEntries(new URLSearchParams(globalThis.location.search).entries()),
 }));
 
 const makeStore = () => createStore(combineReducers({ channels: channelsReducer }));
@@ -48,6 +68,10 @@ function renderWithStore() {
 
 beforeEach(() => {
   capturedHook = null;
+  mockFetchChannels.mockResolvedValue({ channels: [] });
+  mockToggleSubscription.mockResolvedValue(undefined);
+  mockFetchLikedPostIds.mockResolvedValue(new Set());
+  mockFetchViewedPosts.mockResolvedValue({});
 });
 
 describe('useChannels', () => {
@@ -81,5 +105,57 @@ describe('useChannels', () => {
     expect(typeof capturedHook!.setSearch).toBe('function');
     expect(typeof capturedHook!.toggleSubscription).toBe('function');
     expect(typeof capturedHook!.refreshChannels).toBe('function');
+  });
+
+  describe('deep-linked ?tab= on first load', () => {
+    afterEach(() => {
+      window.history.pushState({}, '', '/');
+    });
+
+    it('honors a valid deep-linked tab over the auto-select default', async () => {
+      window.history.pushState({}, '', '/?tab=liked');
+      renderWithStore();
+      await waitFor(() => expect(capturedHook!.selectedTab).toBe('liked'));
+    });
+
+    it('falls back to the auto-select default when no ?tab= is present', async () => {
+      renderWithStore();
+      // No subscribed channels in the mocked feed, so auto-select resolves to 'all'.
+      await waitFor(() => expect(capturedHook!.isLoading).toBe(false));
+      expect(capturedHook!.selectedTab).toBe('all');
+    });
+
+    it('auto-selects the Subscribed tab when a subscribed channel exists and no deep link is present', async () => {
+      mockFetchChannels.mockResolvedValue({
+        channels: [
+          {
+            id: 'ch-1',
+            name: 'Channel 1',
+            description: '',
+            boardId: null,
+            isSubscribed: true,
+            enabled: true,
+            state: 'ACTIVE',
+            recordingCount: 0,
+            paletteIndex: 0,
+            colorBase: '',
+            newCount: 0,
+            deletedCount: 0,
+            recordings: [],
+            newRecordings: [],
+            deletedRecordings: [],
+          },
+        ],
+      });
+      renderWithStore();
+      await waitFor(() => expect(capturedHook!.selectedTab).toBe('subscribed'));
+    });
+
+    it('ignores an invalid ?tab= value and uses the auto-select default', async () => {
+      window.history.pushState({}, '', '/?tab=bogus');
+      renderWithStore();
+      await waitFor(() => expect(capturedHook!.isLoading).toBe(false));
+      expect(capturedHook!.selectedTab).toBe('all');
+    });
   });
 });

@@ -33,3 +33,32 @@ export function formatLocationCompound(row?: StructuredLocationRow | null): stri
     .filter(Boolean)
     .join(', ');
 }
+
+/**
+ * Geography line for a session/room location, shared across learner surfaces.
+ * Renders least-specific → most-specific ("Germany > Bavaria > Munich") to match
+ * the author Preview template.
+ *
+ *  - flag OFF                     → legacy `city` string only (or null)
+ *  - flag ON, discrete fields set → join non-empty [country, state, city] with " > "
+ *  - flag ON, only `city`         → returned as-is (covers the BL path where `city`
+ *                                    is already a collapsed breadcrumb, and the
+ *                                    partial region-only fallback)
+ *  - nothing present              → null (caller hides the row)
+ */
+export function formatStructuredGeography(
+  room: { countryName?: string; stateName?: string; city?: string } | null | undefined,
+  structuredEnabled: boolean
+): string | null {
+  if (!room) {
+    return null;
+  }
+  if (!structuredEnabled) {
+    const city = room.city == null ? '' : String(room.city).trim();
+    return city || null;
+  }
+  const parts = [room.countryName, room.stateName, room.city]
+    .map(part => (part == null ? '' : String(part).trim()))
+    .filter(Boolean);
+  return parts.length ? parts.join(' > ') : null;
+}

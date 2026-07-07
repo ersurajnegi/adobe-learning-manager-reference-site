@@ -613,6 +613,7 @@ export interface PrimeLearningObjectResource {
   submissionDate?: string;
   /** course_module.weight — Module weight for weighted / gradebook scoring (0–100 per LLD). */
   weight?: number | null;
+  creditDuration?: number | null;
 }
 
 export interface PrimeModuleAccessLimit {

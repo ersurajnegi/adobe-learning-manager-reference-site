@@ -100,6 +100,7 @@ import {
   MODULE_FAILED_ICON,
   MODULE_IN_PROGRESS,
   VIRTUAL_COACH_MODULE_ICON,
+  CREDIT_DURATION_SVG,
 } from '../../../utils/inline_svg';
 import {
   arePrerequisitesEnforcedAndCompleted,
@@ -1657,6 +1658,7 @@ const getSessionsTemplate = (
     resource.room,
     isStructuredLocationEnabled(user?.account)
   );
+  const showCreditDuration = loResource.creditDuration != null && loResource.creditDuration > 0;
   const isConnectorTypeModule = loResource.vcHostingSystem === CONNECTOR;
   const linkDisabled = isConnectorTypeModule && !canStartVcModule();
   return (
@@ -1690,6 +1692,22 @@ const getSessionsTemplate = (
           <span data-automationid={`${moduleName}-duration`}>{getDurationText()}</span>
         </div>
       </div>
+      {showCreditDuration && (
+        <div className={metadataClass} data-automationid={`${moduleName}-creditDuration`}>
+          {getSessionMetaDataIcon(CREDIT_DURATION_SVG(), `${moduleName}-creditDuration-icon`)}
+          <div className={styles.details}>
+            <span
+              className={styles.detailsHeader}
+              data-automationid={`${moduleName}-creditDuration-header`}
+            >
+              {GetTranslation('alm.overview.session.creditDuration.header', true)}
+            </span>
+            <span data-automationid={`${moduleName}-creditDuration`}>
+              {loResource.creditDuration}
+            </span>
+          </div>
+        </div>
+      )}
       {showSeatLimit && (
         <div className={metadataClass} data-automationid={`${moduleName}-seat-limit`}>
           {getSessionMetaDataIcon(SEATS_SVG(), `${moduleName}-seatLimit-icon`)}

@@ -32,6 +32,7 @@ import {
 } from './useChannelsApi';
 import { sortByDateDesc, reshapeChannels, fuzzyMatch } from '../../utils/channelUtils';
 import { CHANNEL_TAB, ChannelTab } from '../../utils/constants';
+import { getQueryParamsFromUrl } from '../../utils/global';
 
 // Tabs that can be deep-linked via ?tab= on the Channels list view. 'new' is derived
 // state, not directly addressable, so it is intentionally excluded.
@@ -42,11 +43,10 @@ const DEEP_LINKABLE_TABS: ReadonlySet<string> = new Set([
 ]);
 
 // Read a valid deep-linked tab from the current URL (?tab=), or null if absent/invalid.
-// Reads window.location directly so it works in both the SPA-iframe dashboard and the
-// AEM portal context (where there is simply no ?tab= param and this returns null).
+// Works in both the SPA-iframe dashboard and the AEM portal context (where there is
+// simply no ?tab= param and this returns null).
 const getDeepLinkedTab = (): ChannelTab | null => {
-  if (typeof window === 'undefined') return null;
-  const tab = new URLSearchParams(window.location.search).get('tab');
+  const tab = getQueryParamsFromUrl().tab;
   return tab && DEEP_LINKABLE_TABS.has(tab) ? (tab as ChannelTab) : null;
 };
 

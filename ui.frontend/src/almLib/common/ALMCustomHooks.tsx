@@ -491,7 +491,7 @@ class ALMCustomHooks implements ICustomHooks {
       if (e.status === 400) {
         this.sendLoNotFoundEvent();
       }
-      return undefined as unknown as PrimeLearningObject;
+      throw e;
     }
     const parsed = JsonApiParse(response) as any;
     const pp = parsed?.personalizedPath;

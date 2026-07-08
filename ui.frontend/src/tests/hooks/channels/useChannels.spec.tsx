@@ -46,6 +46,8 @@ jest.mock('@utils/translationService', () => ({
 jest.mock('@utils/global', () => ({
   getQueryParamsFromUrl: () =>
     Object.fromEntries(new URLSearchParams(globalThis.location.search).entries()),
+  // useChannels falls back to the hash query (HashRouter) when search has no ?tab=.
+  getWindowObject: () => globalThis,
 }));
 
 const makeStore = () => createStore(combineReducers({ channels: channelsReducer }));
@@ -118,9 +120,24 @@ describe('useChannels', () => {
       await waitFor(() => expect(capturedHook!.selectedTab).toBe('liked'));
     });
 
+    it('honors a deep-linked tab carried in the hash query (HashRouter dashboard)', async () => {
+      // The dashboard is a HashRouter, so ?tab= lives in the hash, not location.search.
+      window.history.pushState({}, '', '/#/channels?tab=liked');
+      renderWithStore();
+      await waitFor(() => expect(capturedHook!.selectedTab).toBe('liked'));
+    });
+
     it('falls back to the auto-select default when no ?tab= is present', async () => {
       renderWithStore();
       // No subscribed channels in the mocked feed, so auto-select resolves to 'all'.
+      await waitFor(() => expect(capturedHook!.isLoading).toBe(false));
+      expect(capturedHook!.selectedTab).toBe('all');
+    });
+
+    it('falls back to the auto-select default when the hash query has no tab key', async () => {
+      // Hash carries a query string but no ?tab=, so the hash-fallback resolves to null.
+      window.history.pushState({}, '', '/#/channels?foo=bar');
+      renderWithStore();
       await waitFor(() => expect(capturedHook!.isLoading).toBe(false));
       expect(capturedHook!.selectedTab).toBe('all');
     });

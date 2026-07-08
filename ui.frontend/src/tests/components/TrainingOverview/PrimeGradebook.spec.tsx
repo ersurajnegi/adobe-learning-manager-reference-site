@@ -22,6 +22,7 @@ import { getEnrollment } from '@utils/hooks';
 import {
   GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES,
   GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_REQUIRED_MODULES,
+  GRADEBOOK_BANNER_CRITERIA_UNAVAILABLE,
   GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY,
 } from '@utils/gradebookUtils';
 
@@ -198,13 +199,12 @@ describe('PrimeGradebook', () => {
       const { getByTestId } = render(
         <PrimeGradebook
           training={makeTraining({
-            hasOptionalLoResources: true,
             loResourceCompletionCount: 1,
           })}
           trainingInstance={instance}
           loResources={[
-            makeResource('r1', { mandatory: false }),
-            makeResource('r2', { mandatory: false }),
+            makeResource('r1'),
+            makeResource('r2'),
           ]}
         />
       );

@@ -23,6 +23,7 @@ import {
   getModuleGradebookWeight,
   GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES,
   GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_REQUIRED_MODULES,
+  GRADEBOOK_BANNER_CRITERIA_UNAVAILABLE,
   GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY,
   getModuleScorePercent,
   getWeightedContributionPercent,
@@ -229,6 +230,22 @@ describe('gradebookUtils', () => {
         { count: 2 },
         true
       );
+    });
+
+    it('returns unavailable copy when optional resources exist but no modules are mandatory', () => {
+      const getT = jest
+        .spyOn(translationService, 'GetTranslation')
+        .mockReturnValue('CURRENTLY_UNAVAILABLE');
+      const getTR = jest.spyOn(translationService, 'GetTranslationsReplaced');
+      const training = baseTraining({ hasOptionalLoResources: true, loResourceCompletionCount: 0 });
+      const modules = [
+        baseResource('a', false),
+        baseResource('b', false),
+        baseResource('c', false),
+      ];
+      expect(getGradebookPassingCriteriaText(training, modules)).toBe('CURRENTLY_UNAVAILABLE');
+      expect(getT).toHaveBeenCalledWith(GRADEBOOK_BANNER_CRITERIA_UNAVAILABLE, true);
+      expect(getTR).not.toHaveBeenCalled();
     });
 
     it('returns all-modules copy when every module is mandatory and loResourceCompletionCount is unset', () => {

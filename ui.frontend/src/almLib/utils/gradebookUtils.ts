@@ -39,6 +39,8 @@ export const GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY =
   'alm.overview.gradebook.passingCriteriaCompleteAny';
 export const GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_REQUIRED_MODULES =
   'alm.overview.gradebook.inProgressCriteriaRequiredModules';
+export const GRADEBOOK_BANNER_CRITERIA_UNAVAILABLE =
+  'alm.overview.gradebook.passingCriteriaUnavailable';
 
 export type GradebookSummaryState = (typeof GRADEBOOK_STATES)[keyof typeof GRADEBOOK_STATES];
 
@@ -71,29 +73,26 @@ export function getGradebookPassingCriteriaText(
         true
       );
     }
-  } else {
-    if (loResourceCompletionCount != null && loResourceCompletionCount > 0) {
-      // All modules required
-      if (loResourceCompletionCount === totalModulesCount) {
-        return GetTranslation(GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_REQUIRED_MODULES, true);
-      } else if (
-        // x-of-y modules are required.
-        loResourceCompletionCount < totalModulesCount
-      ) {
-        return GetTranslationsReplaced(
-          GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY,
-          { count: loResourceCompletionCount },
-          true
-        );
-      }
+
+    // required modules details not available.
+    return GetTranslation(GRADEBOOK_BANNER_CRITERIA_UNAVAILABLE, true);
+  }
+  if (loResourceCompletionCount != null && loResourceCompletionCount > 0) {
+    // All modules required
+    if (loResourceCompletionCount === totalModulesCount) {
+      return GetTranslation(GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_REQUIRED_MODULES, true);
+    } else if (
+      // x-of-y modules are required.
+      loResourceCompletionCount < totalModulesCount
+    ) {
+      return GetTranslationsReplaced(
+        GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY,
+        { count: loResourceCompletionCount },
+        true
+      );
     }
   }
-  // x-of-y modules are required.
-  return GetTranslationsReplaced(
-    GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY,
-    { count: loResourceCompletionCount },
-    true
-  );
+  return GetTranslation(GRADEBOOK_BANNER_CRITERIA_UNAVAILABLE, true);
 }
 
 // Elearning content sub-types that produce a gradebook score (sourced from ContentType.java)

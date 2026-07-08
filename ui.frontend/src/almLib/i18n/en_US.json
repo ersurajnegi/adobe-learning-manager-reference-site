@@ -226,6 +226,7 @@
   "alm.overview.gradebook.passingCriteriaCompleteAny": "Pass any ${count} modules",
   "alm.overview.gradebook.inProgressCriteriaAllModules": "Pass all modules in this course",
   "alm.overview.gradebook.inProgressCriteriaRequiredModules": "Pass required ${count} modules",
+  "alm.overview.gradebook.passingCriteriaUnavailable": "Currently Unavailable. Check back later.",
   "alm.overview.gradebook.passingCriteriaMinimumAggregateShort": "Minimum aggregate score: ${score}%",
   "alm.overview.gradebook.passingCriteriaJoiner": " and ",
   "alm.overview.gradebook.completionPending": "Completion pending",

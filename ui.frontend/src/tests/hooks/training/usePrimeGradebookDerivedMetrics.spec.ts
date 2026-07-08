@@ -321,7 +321,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
       expect(result.current!.passingCriteriaText).toContain('[count:2]');
     });
 
-    it('falls back to complete-any when hasOptionalLoResources is false and loResourceCompletionCount is unset', () => {
+    it('falls back to unavailable when hasOptionalLoResources is false and loResourceCompletionCount is unset', () => {
       mockGetEnrollment.mockReturnValue(null);
       const { result } = renderHook(() =>
         usePrimeGradebookDerivedMetrics({
@@ -333,10 +333,9 @@ describe('usePrimeGradebookDerivedMetrics', () => {
             makeResource('r3', { mandatory: false }),
           ],        })
       );
-      expect(result.current!.passingCriteriaText).toContain(
-        'alm.overview.gradebook.passingCriteriaCompleteAny'
+      expect(result.current!.passingCriteriaText).toBe(
+        'alm.overview.gradebook.passingCriteriaUnavailable'
       );
-      expect(result.current!.passingCriteriaText).toContain('[count:0]');
     });
 
     it('uses loResourceCompletionCount for complete-any banner count when set', () => {

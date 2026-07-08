@@ -199,8 +199,7 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
                 setFieldValue(field.id, { ...formValues[field.id], [dateType]: val })
               }
               minValue={dateType === 'startDate' ? MIN_START_DATE : undefined}
-              width="239px"
-              marginStart="25px"
+              UNSAFE_className={styles.datePicker}
             />
           )}
           {dateType === 'both' && (
@@ -209,8 +208,7 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
               value={formValues[field.id]?.range ?? null}
               onChange={val => setFieldValue(field.id, { range: val })}
               minValue={MIN_START_DATE}
-              width="260px"
-              marginStart="25px"
+              UNSAFE_className={styles.dateRangePicker}
             />
           )}
           {fieldErrors[field.id] && renderError(fieldErrors[field.id])}

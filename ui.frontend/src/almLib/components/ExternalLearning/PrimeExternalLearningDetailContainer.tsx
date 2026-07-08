@@ -31,7 +31,11 @@ import {
   handleDownload,
   renderFieldValue,
 } from './externalLearningDetailUtils';
-import { isPreviewableAttachment, safeGetFileName } from './externalLearningConstants';
+import {
+  isPreviewableAttachment,
+  isPdfAttachment,
+  safeGetFileName,
+} from './externalLearningConstants';
 import styles from './PrimeExternalLearningDetailContainer.module.css';
 
 interface Props {
@@ -94,11 +98,12 @@ const PrimeExternalLearningDetailContainer = ({ id }: Props) => {
           <div className={styles.attachmentRow}>
             <span className={styles.attachmentName}>{attachmentFileName}</span>
             <div className={styles.attachmentActions}>
-              {canPreviewAttachment && (
-                <button className={styles.attachmentAction} onClick={() => setPreviewOpen(true)}>
-                  {GetTranslation('text.externallearning.detail.view')}
-                </button>
-              )}
+              {canPreviewAttachment &&
+                !(isMobileOrTablet && isPdfAttachment(attachmentFileName)) && (
+                  <button className={styles.attachmentAction} onClick={() => setPreviewOpen(true)}>
+                    {GetTranslation('text.externallearning.detail.view')}
+                  </button>
+                )}
               <button
                 className={styles.attachmentAction}
                 onClick={() => handleDownload(submissionUrl, attachmentFileName)}

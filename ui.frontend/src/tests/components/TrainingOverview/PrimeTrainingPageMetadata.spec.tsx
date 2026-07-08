@@ -509,7 +509,7 @@ describe('PrimeTrainingPageMetaData', () => {
         Boolean(el.textContent?.includes(substring))
       ) as HTMLElement | undefined;
 
-    it('shows minimum aggregate score, footer label, and tooltip when mandatory modules block is visible', () => {
+    it('hides minimum aggregate score from completion requirement when gradebook passing criteria is set', () => {
       const { container } = renderComponent({
         training: makeTraining({
           loType: 'course',
@@ -519,16 +519,10 @@ describe('PrimeTrainingPageMetaData', () => {
           gradebookPassingScore: 70,
         }),
       });
-      const row = findBodyTextRow(container, 'alm.overview.gradebook.footer.aggregateScore');
-      expect(row).toBeDefined();
-      expect(row!.textContent).toContain('70');
-      expect(row!.textContent).toContain('%');
-      expect(
-        within(row!).getByTestId('tooltip')
-      ).toHaveTextContent('alm.overview.gradebook.aggregateScore.tooltip');
+      expect(findBodyTextRow(container, 'alm.overview.gradebook.footer.aggregateScore')).toBeUndefined();
     });
 
-    it('shows current aggregate percent and completed label when core completion block is visible', () => {
+    it('shows current aggregate percent when core completion block is visible and no gradebook passing criteria', () => {
       const hooks = require('@utils/hooks');
       hooks.getEnrollment.mockReturnValue({ id: 'e1', loResourceGrades: [], score: 42 });
       const overview = require('@utils/overview');
@@ -544,6 +538,25 @@ describe('PrimeTrainingPageMetaData', () => {
       expect(row).toBeDefined();
       expect(row!.textContent).toContain('42');
       expect(row!.textContent).toContain('%');
+    });
+
+    it('hides current aggregate score from completion status when gradebook passing criteria is set', () => {
+      const hooks = require('@utils/hooks');
+      hooks.getEnrollment.mockReturnValue({ id: 'e1', loResourceGrades: [], score: 42 });
+      const overview = require('@utils/overview');
+      overview.checkIsEnrolled.mockReturnValue(true);
+      const { container } = renderComponent({
+        training: makeTraining({
+          loType: 'course',
+          hasOptionalLoResources: false,
+          loResourceCompletionCount: 0,
+          gradebookEnabled: true,
+          gradebookPassingScore: 70,
+        }),
+      });
+      expect(
+        findBodyTextRow(container, 'alm.overview.gradebook.completed.aggregateScore')
+      ).toBeUndefined();
     });
 
     it('hides minimum aggregate score row when minimumRequiredScore is null', () => {
@@ -599,8 +612,7 @@ describe('PrimeTrainingPageMetaData', () => {
       });
       expect(findBodyTextRow(container, 'alm.overview.gradebook.completed.aggregateScore')).toBeUndefined();
     });
-
-    it('unenrolled — minimum passing score row is visible when gradebookPassingScore is set', () => {
+    it('unenrolled — minimum passing score row is hidden when gradebookPassingScore is set', () => {
       // enrollment: null (unenrolled) is the default in makeTraining
       const { container } = renderComponent({
         training: makeTraining({
@@ -611,9 +623,7 @@ describe('PrimeTrainingPageMetaData', () => {
           gradebookPassingScore: 80,
         }),
       });
-      const row = findBodyTextRow(container, 'alm.overview.gradebook.footer.aggregateScore');
-      expect(row).toBeDefined();
-      expect(row!.textContent).toContain('80');
+      expect(findBodyTextRow(container, 'alm.overview.gradebook.footer.aggregateScore')).toBeUndefined();
     });
 
     it('unenrolled — current aggregate score row is hidden when enrollment is null', () => {

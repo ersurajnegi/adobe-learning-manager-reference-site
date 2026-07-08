@@ -266,6 +266,48 @@ describe('PrimeExternalLearningDetailContainer', () => {
       expect(screen.queryByText(VIEW)).toBeNull();
       expect(screen.queryByText(DOWNLOAD)).toBeNull();
     });
+
+    describe('pdf view suppression on mobile/tablet', () => {
+      it('pdfAttachment_mobile_hidesView_showsDownload', () => {
+        mockUseDeviceTypeContext.mockReturnValue(mobileContext);
+        mockUseDetail.mockReturnValue(
+          makeHookResult({ submission: makeSubmission({ submissionUrl: 'https://cdn.example.com/files/report.pdf' }) }) as any
+        );
+        render(<PrimeExternalLearningDetailContainer id="sub:1" />);
+        expect(screen.queryByText(VIEW)).toBeNull();
+        expect(screen.getByText(DOWNLOAD)).toBeInTheDocument();
+      });
+
+      it('pdfAttachment_tablet_hidesView_showsDownload', () => {
+        mockUseDeviceTypeContext.mockReturnValue({ isMobile: false, isTablet: true, isDesktop: false } as any);
+        mockUseDetail.mockReturnValue(
+          makeHookResult({ submission: makeSubmission({ submissionUrl: 'https://cdn.example.com/files/report.pdf' }) }) as any
+        );
+        render(<PrimeExternalLearningDetailContainer id="sub:1" />);
+        expect(screen.queryByText(VIEW)).toBeNull();
+        expect(screen.getByText(DOWNLOAD)).toBeInTheDocument();
+      });
+
+      it('imageAttachment_mobile_stillShowsView', () => {
+        mockUseDeviceTypeContext.mockReturnValue(mobileContext);
+        mockUseDetail.mockReturnValue(
+          makeHookResult({ submission: makeSubmission({ submissionUrl: 'https://cdn.example.com/files/photo.png' }) }) as any
+        );
+        render(<PrimeExternalLearningDetailContainer id="sub:1" />);
+        expect(screen.getByText(VIEW)).toBeInTheDocument();
+        expect(screen.getByText(DOWNLOAD)).toBeInTheDocument();
+      });
+
+      it('pdfAttachment_desktop_showsView', () => {
+        // Desktop context is already the default; this is an explicit guard that
+        // the suppression does not leak to desktop.
+        mockUseDetail.mockReturnValue(
+          makeHookResult({ submission: makeSubmission({ submissionUrl: 'https://cdn.example.com/files/report.pdf' }) }) as any
+        );
+        render(<PrimeExternalLearningDetailContainer id="sub:1" />);
+        expect(screen.getByText(VIEW)).toBeInTheDocument();
+      });
+    });
   });
 
   describe('view/edit toggle', () => {

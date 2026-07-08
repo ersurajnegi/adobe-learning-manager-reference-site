@@ -71,27 +71,23 @@ export function getGradebookPassingCriteriaText(
         true
       );
     }
+  } else {
+    if (loResourceCompletionCount != null && loResourceCompletionCount > 0) {
+      // All modules required
+      if (loResourceCompletionCount === totalModulesCount) {
+        return GetTranslation(GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_REQUIRED_MODULES, true);
+      } else if (
+        // x-of-y modules are required.
+        loResourceCompletionCount < totalModulesCount
+      ) {
+        return GetTranslationsReplaced(
+          GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY,
+          { count: loResourceCompletionCount },
+          true
+        );
+      }
+    }
   }
-
-  // All modules required via API completion count (loResourceCompletionCount === total).
-  if (loResourceCompletionCount > 0 && loResourceCompletionCount === totalModulesCount) {
-    return GetTranslation(GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_REQUIRED_MODULES, true);
-  }
-
-  // x-of-y modules are required.
-  if (
-    loResourceCompletionCount != null &&
-    loResourceCompletionCount > 0 &&
-    loResourceCompletionCount < totalModulesCount
-  ) {
-    return GetTranslationsReplaced(
-      GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY,
-      { count: loResourceCompletionCount },
-      true
-    );
-  }
-
-
   // x-of-y modules are required.
   return GetTranslationsReplaced(
     GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY,

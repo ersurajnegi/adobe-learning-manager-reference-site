@@ -264,10 +264,10 @@ describe('gradebookUtils', () => {
       expect(getTR).not.toHaveBeenCalled();
     });
 
-    it('returns required-modules copy when loResourceCompletionCount equals table size', () => {
+    it('returns all-modules copy when loResourceCompletionCount equals table size', () => {
       const getT = jest
         .spyOn(translationService, 'GetTranslation')
-        .mockReturnValue('REQUIRED_MODULES');
+        .mockReturnValue('ALL_MODULES');
       const getTR = jest.spyOn(translationService, 'GetTranslationsReplaced');
       const training = baseTraining({ loResourceCompletionCount: 5 });
       const modules = [
@@ -277,9 +277,9 @@ describe('gradebookUtils', () => {
         baseResource('d', false),
         baseResource('e', false),
       ];
-      expect(getGradebookPassingCriteriaText(training, modules)).toBe('REQUIRED_MODULES');
+      expect(getGradebookPassingCriteriaText(training, modules)).toBe('ALL_MODULES');
       expect(getT).toHaveBeenCalledWith(
-        GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_REQUIRED_MODULES,
+        GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES,
         true
       );
       expect(getTR).not.toHaveBeenCalled();

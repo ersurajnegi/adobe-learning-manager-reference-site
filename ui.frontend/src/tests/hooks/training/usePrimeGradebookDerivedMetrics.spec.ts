@@ -357,7 +357,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
       expect(result.current!.passingCriteriaText).toContain('[count:3]');
     });
 
-    it('uses required-modules criteria when loResourceCompletionCount equals module count', () => {
+    it('uses all-modules criteria when loResourceCompletionCount equals module count', () => {
       mockGetEnrollment.mockReturnValue(null);
       const { result } = renderHook(() =>
         usePrimeGradebookDerivedMetrics({
@@ -372,7 +372,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
           ],        })
       );
       expect(result.current!.passingCriteriaText).toBe(
-        'alm.overview.gradebook.inProgressCriteriaRequiredModules'
+        'alm.overview.gradebook.inProgressCriteriaAllModules'
       );
     });
   });

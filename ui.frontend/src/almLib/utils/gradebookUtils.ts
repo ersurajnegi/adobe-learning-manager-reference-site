@@ -80,7 +80,7 @@ export function getGradebookPassingCriteriaText(
   if (loResourceCompletionCount != null && loResourceCompletionCount > 0) {
     // All modules required
     if (loResourceCompletionCount === totalModulesCount) {
-      return GetTranslation(GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_REQUIRED_MODULES, true);
+      return GetTranslation(GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES, true);
     } else if (
       // x-of-y modules are required.
       loResourceCompletionCount < totalModulesCount

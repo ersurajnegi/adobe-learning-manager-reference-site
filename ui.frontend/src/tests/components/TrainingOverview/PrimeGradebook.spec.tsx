@@ -178,7 +178,7 @@ describe('PrimeGradebook', () => {
       );
     });
 
-    it('uses required-modules passing criteria copy when loResourceCompletionCount equals module count', () => {
+    it('uses all-modules passing criteria copy when loResourceCompletionCount equals module count', () => {
       const resources = [makeResource('r1', { mandatory: true })];
       const { getByTestId } = render(
         <PrimeGradebook
@@ -191,7 +191,7 @@ describe('PrimeGradebook', () => {
         />
       );
       expect(getByTestId('mock-summary-banner').dataset.criteria).toBe(
-        GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_REQUIRED_MODULES
+        GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES
       );
     });
 

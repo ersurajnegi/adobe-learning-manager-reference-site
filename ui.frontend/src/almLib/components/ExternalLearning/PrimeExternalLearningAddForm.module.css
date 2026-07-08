@@ -160,6 +160,24 @@
   gap: 12px;
 }
 
+/*
+ * Date pickers must size to their content, not a fixed px width. A hardcoded
+ * width clips the editable date segments in Safari at non-100% zoom (sub-pixel
+ * rounding pushes the content past the box). min-width gives a sensible floor
+ * while fit-content lets the field grow instead of overflowing.
+ */
+.datePicker {
+  min-width: 239px !important;
+  width: fit-content !important;
+  margin-inline-start: 25px;
+}
+
+.dateRangePicker {
+  min-width: 260px !important;
+  width: fit-content !important;
+  margin-inline-start: 25px;
+}
+
 .durationContainer {
   display: flex;
   flex-direction: column;

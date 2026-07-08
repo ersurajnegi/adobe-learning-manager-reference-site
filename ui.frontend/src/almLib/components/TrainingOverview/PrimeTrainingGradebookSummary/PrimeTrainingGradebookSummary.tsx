@@ -197,13 +197,19 @@ const PrimeTrainingGradebookSummary: React.FC<PrimeTrainingGradebookSummaryProps
               {GetTranslation('alm.overview.gradebook.passingCriteriaLabel', true)}
             </span>
             {passingCriteriaText}
-            {gradebookPassingScore !== null && gradebookPassingScore !== undefined
-              ? `${GetTranslation('alm.overview.gradebook.passingCriteriaJoiner', true)}${GetTranslationsReplaced(
+            {gradebookPassingScore != null && gradebookPassingScore > 0 ? (
+              <span
+                className={styles.passingCriteriaAggregate}
+                data-automationid="gradebook-passing-criteria-aggregate"
+              >
+                {GetTranslation('alm.overview.gradebook.passingCriteriaJoiner', true)}
+                {GetTranslationsReplaced(
                   'alm.overview.gradebook.passingCriteriaMinimumAggregateShort',
                   { score: gradebookPassingScore },
                   true
-                )}`
-              : ''}
+                )}
+              </span>
+            ) : null}
           </div>
         ) : (
           <div className={styles.passingCriteriaSpacer} aria-hidden="true" />

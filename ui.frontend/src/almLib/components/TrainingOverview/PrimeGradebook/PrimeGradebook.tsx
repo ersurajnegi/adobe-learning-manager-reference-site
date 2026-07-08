@@ -16,6 +16,7 @@ import {
   PrimeLearningObjectResource,
 } from '../../../models/PrimeModels';
 import { usePrimeGradebookDerivedMetrics } from '../../../hooks/training';
+import { getGradebookPassingScoreForDisplay } from '../../../utils/gradebookUtils';
 import { PrimeGradebookModuleTable } from '../PrimeGradebookModuleTable';
 import { PrimeTrainingGradebookSummary } from '../PrimeTrainingGradebookSummary';
 import styles from './PrimeGradebook.module.css';
@@ -42,7 +43,7 @@ const PrimeGradebook: React.FC<{
         summaryState={summaryState}
         progressMetrics={progressMetrics}
         aggregateFormatted={aggregateFormatted}
-        gradebookPassingScore={training.gradebookPassingScore}
+        gradebookPassingScore={getGradebookPassingScoreForDisplay(training)}
       />
       <PrimeGradebookModuleTable
         loResources={loResources}

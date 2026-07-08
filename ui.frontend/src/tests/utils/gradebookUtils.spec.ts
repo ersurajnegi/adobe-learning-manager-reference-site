@@ -28,6 +28,7 @@ import {
   getWeightedContributionPercent,
   roundCalculatedPercent,
   toGradebookPercentDisplay,
+  getGradebookPassingScoreForDisplay,
   isGradebookVisibleToLearner,
   isGradebookWeightApplicable,
   isResourceGradeCompleted,
@@ -214,7 +215,7 @@ describe('gradebookUtils', () => {
       const getTR = jest
         .spyOn(translationService, 'GetTranslationsReplaced')
         .mockReturnValue('REQUIRED_MODULES');
-      const training = baseTraining({ loResourceCompletionCount: 0 });
+      const training = baseTraining({ hasOptionalLoResources: true, loResourceCompletionCount: 0 });
       const modules = [
         baseResource('a', true),
         baseResource('b', true),
@@ -233,7 +234,7 @@ describe('gradebookUtils', () => {
     it('returns all-modules copy when every module is mandatory and loResourceCompletionCount is unset', () => {
       const getT = jest.spyOn(translationService, 'GetTranslation').mockReturnValue('ALL_MODULES');
       const getTR = jest.spyOn(translationService, 'GetTranslationsReplaced');
-      const training = baseTraining({ loResourceCompletionCount: 0 });
+      const training = baseTraining({ hasOptionalLoResources: true, loResourceCompletionCount: 0 });
       const modules = [
         baseResource('a', true),
         baseResource('b', true),
@@ -246,8 +247,10 @@ describe('gradebookUtils', () => {
       expect(getTR).not.toHaveBeenCalled();
     });
 
-    it('returns all-modules copy when loResourceCompletionCount equals table size', () => {
-      const getT = jest.spyOn(translationService, 'GetTranslation').mockReturnValue('ALL_MODULES');
+    it('returns required-modules copy when loResourceCompletionCount equals table size', () => {
+      const getT = jest
+        .spyOn(translationService, 'GetTranslation')
+        .mockReturnValue('REQUIRED_MODULES');
       const getTR = jest.spyOn(translationService, 'GetTranslationsReplaced');
       const training = baseTraining({ loResourceCompletionCount: 5 });
       const modules = [
@@ -257,8 +260,11 @@ describe('gradebookUtils', () => {
         baseResource('d', false),
         baseResource('e', false),
       ];
-      expect(getGradebookPassingCriteriaText(training, modules)).toBe('ALL_MODULES');
-      expect(getT).toHaveBeenCalledWith(GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES, true);
+      expect(getGradebookPassingCriteriaText(training, modules)).toBe('REQUIRED_MODULES');
+      expect(getT).toHaveBeenCalledWith(
+        GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_REQUIRED_MODULES,
+        true
+      );
       expect(getTR).not.toHaveBeenCalled();
     });
   });
@@ -485,6 +491,26 @@ describe('gradebookUtils', () => {
         total: 0,
       });
     });
+  });
+
+  describe('getGradebookPassingScoreForDisplay', () => {
+    it.each([
+      [false, 70, undefined],
+      [true, 0, undefined],
+      [true, null, undefined],
+      [true, undefined, undefined],
+      [true, 70, 70],
+      [true, 74.9, 74.9],
+    ])(
+      'gradebookEnabled=%s, score=%s → %s',
+      (gradebookEnabled, score, expected) => {
+        expect(
+          getGradebookPassingScoreForDisplay(
+            baseTraining({ gradebookEnabled, gradebookPassingScore: score as number | null | undefined })
+          )
+        ).toBe(expected);
+      }
+    );
   });
 
   describe('isGradebookVisibleToLearner', () => {

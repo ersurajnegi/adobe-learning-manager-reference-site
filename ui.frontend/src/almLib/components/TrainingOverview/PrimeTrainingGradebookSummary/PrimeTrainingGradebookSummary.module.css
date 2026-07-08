@@ -177,7 +177,7 @@ governing permissions and limitations under the License.
 }
 
 .aggregateInfoBtn:focus-visible {
-  outline: 2px solid var(--prime-color-primary, #4283d0);
+  outline: 2px solid #0265dc;
   outline-offset: 2px;
   border-radius: 2px;
 }

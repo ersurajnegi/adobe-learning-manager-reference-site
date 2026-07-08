@@ -17,9 +17,9 @@ governing permissions and limitations under the License.
   gap: 12px;
   padding: 16px 12px;
   margin-bottom: 16px;
-  border: 1px solid var(--prime-color-primary);
+  border: 1px solid #0265dc;
   border-radius: 4px;
-  background-color: color-mix(in srgb, var(--prime-color-primary) 10%, transparent);
+  background-color: color-mix(in srgb, #0265dc 10%, transparent);
 }
 
 .icon {
@@ -32,7 +32,7 @@ governing permissions and limitations under the License.
 }
 
 .icon svg {
-  fill: var(--prime-color-primary);
+  fill: #0265dc;
   width: 18px;
   height: 18px;
 }

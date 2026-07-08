@@ -53,9 +53,29 @@ export function getGradebookPassingCriteriaText(
   const totalModulesCount = modules.length;
   const loResourceCompletionCount = training.loResourceCompletionCount;
 
+  const hasOptionalLoResources = training.hasOptionalLoResources;
+
+  if (hasOptionalLoResources) {
+    const mandatoryCount = getMandatoryModuleCount(modules);
+
+    // All modules are individually mandatory.
+    if (totalModulesCount > 0 && mandatoryCount === totalModulesCount) {
+      return GetTranslation(GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES, true);
+    }
+
+    // Some (but not all) modules are required.
+    if (mandatoryCount > 0 && mandatoryCount < totalModulesCount) {
+      return GetTranslationsReplaced(
+        GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_REQUIRED_MODULES,
+        { count: mandatoryCount },
+        true
+      );
+    }
+  }
+
   // All modules required via API completion count (loResourceCompletionCount === total).
   if (loResourceCompletionCount > 0 && loResourceCompletionCount === totalModulesCount) {
-    return GetTranslation(GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES, true);
+    return GetTranslation(GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_REQUIRED_MODULES, true);
   }
 
   // x-of-y modules are required.
@@ -71,21 +91,6 @@ export function getGradebookPassingCriteriaText(
     );
   }
 
-  const mandatoryCount = getMandatoryModuleCount(modules);
-
-  // All modules are individually mandatory.
-  if (totalModulesCount > 0 && mandatoryCount === totalModulesCount) {
-    return GetTranslation(GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES, true);
-  }
-
-  // Some (but not all) modules are required.
-  if (mandatoryCount > 0 && mandatoryCount < totalModulesCount) {
-    return GetTranslationsReplaced(
-      GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_REQUIRED_MODULES,
-      { count: mandatoryCount },
-      true
-    );
-  }
 
   // x-of-y modules are required.
   return GetTranslationsReplaced(
@@ -153,6 +158,20 @@ export function getModuleGradebookWeight(
  * Learner may see Gradebook when account and course explicitly enable learner visibility
  * (`gradebookVisibleLearner === true` on both) and the course has gradebook enabled.
  */
+/** Minimum aggregate score for learner-facing copy — only when gradebook is enabled and score > 0. */
+export function getGradebookPassingScoreForDisplay(
+  training: Pick<PrimeLearningObject, 'gradebookEnabled' | 'gradebookPassingScore'>
+): number | undefined {
+  if (training.gradebookEnabled !== true) {
+    return undefined;
+  }
+  const score = training.gradebookPassingScore;
+  if (score == null || score <= 0) {
+    return undefined;
+  }
+  return score;
+}
+
 export function isGradebookVisibleToLearner(
   training: PrimeLearningObject,
   account?: PrimeAccount | null

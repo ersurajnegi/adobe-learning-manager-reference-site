@@ -43,6 +43,11 @@ const mockALMConfig = {
   primeApiURL: 'https://test.example.com/primeapi/v2',
 };
 
+// Referenced by the delete-personalized-path success flow (setTimeout(() =>
+// getALMObject().navigateToHomePage(), 300)); declared here so the "delete path" test
+// below can flush and assert on it deterministically instead of leaking a real timer.
+const mockNavigateToHomePage = jest.fn();
+
 Object.defineProperty(window, 'ALM', {
   value: {
     getALMConfig: () => mockALMConfig,
@@ -52,6 +57,7 @@ Object.defineProperty(window, 'ALM', {
     handleLogOut: () => {},
     storage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
     ALMConfig: mockALMConfig,
+    navigateToHomePage: mockNavigateToHomePage,
   },
   writable: true,
   configurable: true,
@@ -1142,23 +1148,37 @@ describe('PrimeTrainingPageMetaData', () => {
       });
 
       it('calls deletePersonalizedPathHandler after confirmation', async () => {
-        const mockDeleteHandler = jest.fn(() => Promise.resolve());
-        mockConfirmationAlert.mockImplementation((_title, _msg, _confirm, _cancel, onConfirm) =>
-          onConfirm()
-        );
+        // Fake timers so the post-success setTimeout(..., 300) that navigates home is
+        // flushed and asserted on here, instead of firing as a real background timer
+        // that can land on — and crash — whatever test happens to run 300ms later.
+        // try/finally ensures real timers are restored even if an assertion throws.
+        jest.useFakeTimers();
+        try {
+          const mockDeleteHandler = jest.fn(() => Promise.resolve());
+          mockConfirmationAlert.mockImplementation((_title, _msg, _confirm, _cancel, onConfirm) =>
+            onConfirm()
+          );
 
-        const { container } = renderComponent({
-          training: makePlpTraining([]),
-          deletePersonalizedPathHandler: mockDeleteHandler,
-        });
+          const { container } = renderComponent({
+            training: makePlpTraining([]),
+            deletePersonalizedPathHandler: mockDeleteHandler,
+          });
 
-        const deleteBtn = container.querySelector('[data-automationid="delete-path"]');
-        expect(deleteBtn).toBeTruthy();
-        await act(async () => {
-          fireEvent.click(deleteBtn!);
-        });
+          const deleteBtn = container.querySelector('[data-automationid="delete-path"]');
+          expect(deleteBtn).toBeTruthy();
+          await act(async () => {
+            fireEvent.click(deleteBtn!);
+          });
 
-        expect(mockDeleteHandler).toHaveBeenCalledWith(defaultProps.training.id);
+          expect(mockDeleteHandler).toHaveBeenCalledWith(defaultProps.training.id);
+
+          act(() => {
+            jest.runOnlyPendingTimers();
+          });
+          expect(mockNavigateToHomePage).toHaveBeenCalledTimes(1);
+        } finally {
+          jest.useRealTimers();
+        }
       });
     });
 

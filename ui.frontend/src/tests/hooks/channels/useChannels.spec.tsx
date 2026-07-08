@@ -134,6 +134,14 @@ describe('useChannels', () => {
       expect(capturedHook!.selectedTab).toBe('all');
     });
 
+    it('falls back to the auto-select default when the hash query has no tab key', async () => {
+      // Hash carries a query string but no ?tab=, so the hash-fallback resolves to null.
+      window.history.pushState({}, '', '/#/channels?foo=bar');
+      renderWithStore();
+      await waitFor(() => expect(capturedHook!.isLoading).toBe(false));
+      expect(capturedHook!.selectedTab).toBe('all');
+    });
+
     it('auto-selects the Subscribed tab when a subscribed channel exists and no deep link is present', async () => {
       mockFetchChannels.mockResolvedValue({
         channels: [

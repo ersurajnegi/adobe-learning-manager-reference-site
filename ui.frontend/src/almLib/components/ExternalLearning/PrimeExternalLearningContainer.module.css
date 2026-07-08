@@ -207,6 +207,8 @@
 
 .statusText {
   font-size: var(--prime-font-size-14);
+  /* Keep the label in normal body text color; only the dot uses the status color. */
+  color: var(--prime-color-black, #2c2c2c);
 }
 
 .statusApproved {

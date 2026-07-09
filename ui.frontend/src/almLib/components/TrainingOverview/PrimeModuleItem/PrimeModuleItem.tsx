@@ -387,6 +387,8 @@ const PrimeModuleItem: React.FC<{
     return convertSecondsToHourAndMinsText(duration);
   };
 
+  const showCreditDuration = !!account?.enableCreditDuration && loResource.creditDuration != null;
+
   const moduleWeight = getModuleGradebookWeight(loResource);
 
   const showModuleWeightage =
@@ -1440,6 +1442,18 @@ const PrimeModuleItem: React.FC<{
                   >
                     {getDurationText()}
                   </span>
+                  {showCreditDuration && !(isClassroomOrVC && hasSessionDetails) && (
+                    <>
+                      {getSeparatorDot()}
+                      <span
+                        className={styles.durationUnderWeight}
+                        data-automationid={`${name}-creditDuration`}
+                      >
+                        {GetTranslation('alm.overview.session.creditDuration.header', true)}
+                        {`: ${loResource.creditDuration}`}
+                      </span>
+                    </>
+                  )}
                 </div>
               </div>
             </div>
@@ -1658,7 +1672,8 @@ const getSessionsTemplate = (
     resource.room,
     isStructuredLocationEnabled(user?.account)
   );
-  const showCreditDuration = loResource.creditDuration != null && loResource.creditDuration > 0;
+  const showCreditDuration =
+    !!user?.account?.enableCreditDuration && loResource.creditDuration != null;
   const isConnectorTypeModule = loResource.vcHostingSystem === CONNECTOR;
   const linkDisabled = isConnectorTypeModule && !canStartVcModule();
   return (

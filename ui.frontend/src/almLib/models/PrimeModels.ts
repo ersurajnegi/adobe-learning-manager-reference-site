@@ -78,6 +78,7 @@ export interface PrimeAccount {
   structuredLocationEnabled?: boolean;
   evcEnabled?: boolean;
   personalizedPathEnabled?: boolean;
+  enableCreditDuration?: boolean;
 }
 
 export interface CssInjection {

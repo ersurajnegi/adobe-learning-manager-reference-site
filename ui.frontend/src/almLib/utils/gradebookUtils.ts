@@ -149,10 +149,6 @@ export function getModuleGradebookWeight(
   return null;
 }
 
-/**
- * Learner may see Gradebook when account and course explicitly enable learner visibility
- * (`gradebookVisibleLearner === true` on both) and the course has gradebook enabled.
- */
 /** Minimum aggregate score for learner-facing copy — only when gradebook is enabled and score > 0. */
 export function getGradebookPassingScoreForDisplay(
   training: Pick<PrimeLearningObject, 'gradebookEnabled' | 'gradebookPassingScore'>
@@ -167,6 +163,10 @@ export function getGradebookPassingScoreForDisplay(
   return score;
 }
 
+/**
+ * Learner may see Gradebook when account and course explicitly enable learner visibility
+ * (`gradebookVisibleLearner === true` on both) and the course has gradebook enabled.
+ */
 export function isGradebookVisibleToLearner(
   training: PrimeLearningObject,
   account?: PrimeAccount | null

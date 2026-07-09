@@ -284,6 +284,18 @@ describe('gradebookUtils', () => {
       );
       expect(getTR).not.toHaveBeenCalled();
     });
+
+    it('returns unavailable copy when loResourceCompletionCount exceeds the module count', () => {
+      const getT = jest
+        .spyOn(translationService, 'GetTranslation')
+        .mockReturnValue('CURRENTLY_UNAVAILABLE');
+      const getTR = jest.spyOn(translationService, 'GetTranslationsReplaced');
+      const training = baseTraining({ loResourceCompletionCount: 10 });
+      const modules = [baseResource('a', false), baseResource('b', false), baseResource('c', false)];
+      expect(getGradebookPassingCriteriaText(training, modules)).toBe('CURRENTLY_UNAVAILABLE');
+      expect(getT).toHaveBeenCalledWith(GRADEBOOK_BANNER_CRITERIA_UNAVAILABLE, true);
+      expect(getTR).not.toHaveBeenCalled();
+    });
   });
 
   describe('isResourceGradeCompleted', () => {
@@ -635,6 +647,16 @@ describe('gradebookUtils', () => {
         ).toBeNull();
       }
     );
+
+    it('returns null for resourceTypes that are not gradebook-weighted (e.g. Discussion)', () => {
+      expect(getModuleGradebookWeight(sessionRes('Discussion', 20))).toBeNull();
+    });
+
+    it('returns null when resourceType is undefined', () => {
+      expect(
+        getModuleGradebookWeight({ id: 'r1', weight: 20 } as PrimeLearningObjectResource)
+      ).toBeNull();
+    });
   });
 
   describe('isGradebookWeightApplicable', () => {
@@ -779,6 +801,15 @@ describe('gradebookUtils', () => {
   });
 
   describe('formatGradebookPercent', () => {
+    it('returns an empty string when value is null or undefined', () => {
+      expect(formatGradebookPercent(null as unknown as number)).toBe('');
+      expect(formatGradebookPercent(undefined as unknown as number)).toBe('');
+    });
+
+    it('returns an empty string when value is NaN', () => {
+      expect(formatGradebookPercent(NaN)).toBe('');
+    });
+
     it('omits decimal point for integer-rounded values (0, 75, 100, and trailing-zero decimals)', () => {
       expect(formatGradebookPercent(0)).toBe('0%');
       expect(formatGradebookPercent(75)).toBe('75%');

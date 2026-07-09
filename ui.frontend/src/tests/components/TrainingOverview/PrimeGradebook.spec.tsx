@@ -274,4 +274,17 @@ describe('PrimeGradebook', () => {
       expect(getByTestId('mock-summary-banner').dataset.passingScore).toBe('');
     });
   });
+
+  describe('without loResources prop', () => {
+    it('defaults to an empty module list when loResources is not provided', () => {
+      const { getByTestId } = render(
+        <PrimeGradebook
+          training={makeTraining()}
+          trainingInstance={instance}
+          loResources={undefined as unknown as PrimeLearningObjectResource[]}
+        />
+      );
+      expect(getByTestId('mock-module-table').dataset.count).toBe('0');
+    });
+  });
 });

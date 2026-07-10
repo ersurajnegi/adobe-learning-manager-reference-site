@@ -198,17 +198,14 @@ const PrimeTrainingGradebookSummary: React.FC<PrimeTrainingGradebookSummaryProps
             </span>
             {passingCriteriaText}
             {gradebookPassingScore != null && gradebookPassingScore > 0 ? (
-              <span
-                className={styles.passingCriteriaAggregate}
-                data-automationid="gradebook-passing-criteria-aggregate"
-              >
+              <React.Fragment>
                 {GetTranslation('alm.overview.gradebook.passingCriteriaJoiner', true)}
                 {GetTranslationsReplaced(
                   'alm.overview.gradebook.passingCriteriaMinimumAggregateShort',
                   { score: gradebookPassingScore },
                   true
                 )}
-              </span>
+              </React.Fragment>
             ) : null}
           </div>
         ) : (

@@ -160,6 +160,7 @@ jest.mock('@utils/global', () => {
         extensions: [],
       }),
     sendEvent: jest.fn(),
+    isAccAltCompletionEnabled: jest.fn(() => false),
   };
 });
 
@@ -342,6 +343,9 @@ describe('PrimeTrainingPageMetaData', () => {
 
     const overview = require('@utils/overview');
     overview.checkIsEnrolled.mockReturnValue(false);
+
+    const globalUtils = require('@utils/global');
+    globalUtils.isAccAltCompletionEnabled.mockReturnValue(false);
 
     const almHooks = require('../../../almLib/hooks');
   });
@@ -643,6 +647,69 @@ describe('PrimeTrainingPageMetaData', () => {
           }),
         })
       ).not.toThrow();
+    });
+  });
+
+  describe('Module completion status — completion requirement panel', () => {
+    it('shows mandatory modules row when loResourceCompletionCount is set', () => {
+      const { container } = renderComponent({
+        training: makeTraining({
+          loType: 'course',
+          hasOptionalLoResources: false,
+          loResourceCompletionCount: 2,
+        }),
+      });
+      expect(screen.getByText('alm.module.completion.requirement')).toBeInTheDocument();
+      expect(
+        container.querySelector('[data-automationid="alm.minimum.module.required"]')
+      ).toBeInTheDocument();
+    });
+
+    it('shows core content completion row when learner is enrolled on a course', () => {
+      const hooks = require('@utils/hooks');
+      hooks.getEnrollment.mockReturnValue({
+        id: 'e1',
+        loResourceGrades: [{ completed: true, loResource: { loResourceType: 'Content' } }],
+      });
+      const overview = require('@utils/overview');
+      overview.checkIsEnrolled.mockReturnValue(true);
+
+      const { container } = renderComponent({
+        training: makeTraining({
+          loType: 'course',
+          hasOptionalLoResources: false,
+          loResourceCompletionCount: 0,
+        }),
+      });
+      expect(
+        container.querySelector('[data-automationid="alm.catalog.card.completion.status"]')
+      ).toBeInTheDocument();
+    });
+
+    it('shows completed-via-alternate row for enrolled learning program with alternate sub-LOs', () => {
+      const hooks = require('@utils/hooks');
+      hooks.getEnrollment.mockReturnValue({ id: 'e1', loResourceGrades: [], state: 'STARTED' });
+      const overview = require('@utils/overview');
+      overview.checkIsEnrolled.mockReturnValue(true);
+      const { isAccAltCompletionEnabled } = require('@utils/global');
+      isAccAltCompletionEnabled.mockReturnValue(true);
+
+      const { container } = renderComponent({
+        training: makeTraining({
+          loType: 'learningProgram',
+          loResourceCompletionCount: 0,
+          subLOs: [
+            {
+              id: 'sub1',
+              isAlternateComplete: true,
+              enrollment: { state: 'STARTED' },
+            },
+          ],
+        }),
+      });
+      expect(
+        container.querySelector('[data-automationid="alm.catalog.filter.completedViaAlternate"]')
+      ).toBeInTheDocument();
     });
   });
 

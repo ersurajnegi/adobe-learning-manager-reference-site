@@ -21,6 +21,7 @@ import store from '../../../../store/APIStore';
 import { AlertType } from '../../../common/Alert/AlertDialog';
 import { useAlert } from '../../../common/Alert/useAlert';
 import {
+  PrimeAccount,
   PrimeLearningObject,
   PrimeLearningObjectInstance,
   PrimeLearningObjectInstanceEnrollment,
@@ -173,6 +174,23 @@ const moduleAriaLabelMap: { [key: string]: string } = {
 
 const FIFTEEN_MINUTES = 15 * 60 * 1000;
 const ACCESS_LIMIT_ID_PREFIX = 'access-limit';
+
+// Single source of truth for the credit-duration gate, shared between the component
+// body (compact block, below) and getSessionsTemplate (session block, further down).
+// creditDuration: 0 is a valid value and must still render.
+//
+// The two blocks are mutually exclusive by design: getSessionsTemplate renders its own
+// credit-duration block only for a classroom/VC module that also hasSessionDetails, and
+// returns '' otherwise; the compact block below guards on
+// !(isClassroomOrVC && hasSessionDetails) so it only fills in when the session
+// template's block did not render. Keep that inverse relationship in sync if either
+// guard changes.
+function shouldShowCreditDuration(
+  account: PrimeAccount | undefined,
+  loResource: PrimeLearningObjectResource
+): boolean {
+  return !!account?.enableCreditDuration && loResource.creditDuration != null;
+}
 
 const PrimeModuleItem: React.FC<{
   training: PrimeLearningObject;
@@ -387,7 +405,7 @@ const PrimeModuleItem: React.FC<{
     return convertSecondsToHourAndMinsText(duration);
   };
 
-  const showCreditDuration = !!account?.enableCreditDuration && loResource.creditDuration != null;
+  const showCreditDuration = shouldShowCreditDuration(account, loResource);
 
   const moduleWeight = getModuleGradebookWeight(loResource);
 
@@ -1449,8 +1467,11 @@ const PrimeModuleItem: React.FC<{
                         className={styles.durationUnderWeight}
                         data-automationid={`${name}-creditDuration`}
                       >
-                        {GetTranslation('alm.overview.session.creditDuration.header', true)}
-                        {`: ${loResource.creditDuration}`}
+                        {GetTranslationsReplaced(
+                          'alm.overview.session.creditDuration.compactValue',
+                          { value: loResource.creditDuration },
+                          true
+                        )}
                       </span>
                     </>
                   )}
@@ -1672,8 +1693,7 @@ const getSessionsTemplate = (
     resource.room,
     isStructuredLocationEnabled(user?.account)
   );
-  const showCreditDuration =
-    !!user?.account?.enableCreditDuration && loResource.creditDuration != null;
+  const showCreditDuration = shouldShowCreditDuration(user?.account, loResource);
   const isConnectorTypeModule = loResource.vcHostingSystem === CONNECTOR;
   const linkDisabled = isConnectorTypeModule && !canStartVcModule();
   return (

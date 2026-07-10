@@ -1750,6 +1750,30 @@ describe('PrimeModuleItem', () => {
           document.querySelector('[data-automationid="Test Module-creditDuration"]')
         ).toBeNull();
       });
+
+      it('renders the compact credit duration for a classroom/VC module without session details', () => {
+        // isClassroomOrVC && !hasSessionDetails: getSessionsTemplate bails out early and
+        // renders '', so the compact block (guarded on the inverse condition) must be
+        // the one to fill in here — the trickiest edge of the two mutually exclusive
+        // render paths.
+        mockUseResource.mockReturnValue({
+          ...classroomResource,
+          dateStart: null,
+          completionDeadline: null,
+        });
+
+        renderWithIntl(
+          <PrimeModuleItem
+            {...defaultProps}
+            loResource={{ ...classroomLoResource, creditDuration: 45 }}
+          />
+        );
+
+        const compact = document.querySelector('[data-automationid="Test Module-creditDuration"]');
+        expect(compact).not.toBeNull();
+        expect(compact!.textContent).toContain('45');
+        expect(screen.queryByTestId('credit-duration-svg')).not.toBeInTheDocument();
+      });
     });
 
     describe('when enableCreditDuration is off', () => {

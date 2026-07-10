@@ -49,7 +49,6 @@ governing permissions and limitations under the License.
 .passingCriteria {
   font-size: var(--prime-font-size-14);
   color: var(--prime-color-black);
-  line-height: 1.4;
   flex: 1;
   min-width: 0;
 }
@@ -57,10 +56,6 @@ governing permissions and limitations under the License.
 .passingCriteriaLabel {
   font-weight: var(--prime-font-weight-600);
   margin-right: 4px;
-}
-
-.passingCriteriaAggregate {
-  white-space: nowrap;
 }
 
 .passingCriteriaSpacer {

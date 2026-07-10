@@ -2373,10 +2373,6 @@ const PrimeTrainingPageMetaData: React.FC<{
       </div>
     );
 
-    // Return null if neither mandatoryModules nor coreContent nor alternateCompleted is available
-    if (!mandatoryModules && !coreContent && !alternateCompleted) {
-      return null;
-    }
     return (
       <div>
         {mandatoryModules}

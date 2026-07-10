@@ -648,6 +648,10 @@ describe('utils/lo-utils.ts', () => {
       expect(determineLoType('learningProgram:123')).toBe('learningProgram');
     });
 
+    it('should determine personalized path type', () => {
+      expect(determineLoType('personalizedPath:123')).toBe('personalizedPath');
+    });
+
     it('should return empty for invalid', () => {
       expect(determineLoType('invalid')).toBeUndefined(); // Returns undefined when no match
     });
@@ -656,6 +660,11 @@ describe('utils/lo-utils.ts', () => {
   describe('getErrorMessage', () => {
     it('should return error message for course', () => {
       const result = getErrorMessage('course');
+      expect(result).toBeDefined();
+    });
+
+    it('should return error message for personalized path', () => {
+      const result = getErrorMessage('personalizedPath');
       expect(result).toBeDefined();
     });
   });

@@ -522,23 +522,7 @@ describe('PrimeTrainingPageMetaData', () => {
       expect(findBodyTextRow(container, 'alm.overview.gradebook.footer.aggregateScore')).toBeUndefined();
     });
 
-    it('shows current aggregate percent when core completion block is visible and no gradebook passing criteria', () => {
-      const hooks = require('@utils/hooks');
-      hooks.getEnrollment.mockReturnValue({ id: 'e1', loResourceGrades: [], score: 42 });
-      const overview = require('@utils/overview');
-      overview.checkIsEnrolled.mockReturnValue(true);
-      const { container } = renderComponent({
-        training: makeTraining({
-          loType: 'course',
-          hasOptionalLoResources: false,
-          loResourceCompletionCount: 0,
-        }),
-      });
-      const row = findBodyTextRow(container, 'alm.overview.gradebook.completed.aggregateScore');
-      expect(row).toBeDefined();
-      expect(row!.textContent).toContain('42');
-      expect(row!.textContent).toContain('%');
-    });
+
 
     it('hides current aggregate score from completion status when gradebook passing criteria is set', () => {
       const hooks = require('@utils/hooks');

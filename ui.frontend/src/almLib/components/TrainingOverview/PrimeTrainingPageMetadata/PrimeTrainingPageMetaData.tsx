@@ -142,10 +142,6 @@ import {
 } from '../../../utils/overview';
 import { getFormattedPrice } from '../../../utils/price';
 import {
-  formatAggregateScore,
-  getGradebookPassingScoreForDisplay,
-} from '../../../utils/gradebookUtils';
-import {
   GetTranslation,
   GetTranslationReplaced,
   GetTranslationsReplaced,
@@ -2346,20 +2342,8 @@ const PrimeTrainingPageMetaData: React.FC<{
     alternateCompletedCount,
   ]);
 
-  const gradebookAggregatePassingScore = getGradebookPassingScoreForDisplay(training);
-  const currentAggregateScore: number | null = enrollment?.score ?? null;
-
   const showCompletionStatus = () => {
     const totalCount = !isCourse ? training?.subLOs.length : coreContentModules?.length;
-
-    const currentAggregateRow = !gradebookAggregatePassingScore &&
-      isCourse &&
-      currentAggregateScore !== null && (
-        <div className={styles.bodyText}>
-          {formatAggregateScore(currentAggregateScore)}{' '}
-          {GetTranslation('alm.overview.gradebook.completed.aggregateScore', true)}
-        </div>
-      );
 
     const mandatoryModules = showMandatoryModulesCount && (
       <div>
@@ -2377,7 +2361,6 @@ const PrimeTrainingPageMetaData: React.FC<{
           GetTranslation('alm.catalog.card.completion.status'),
           totalCount
         )}
-        {currentAggregateRow}
       </div>
     );
     const alternateCompleted = (isLP || isPersonalizedPath) && alternateCompletedCount > 0 && (
@@ -2391,7 +2374,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     );
 
     // Return null if neither mandatoryModules nor coreContent nor alternateCompleted is available
-    if (!mandatoryModules && !coreContent && !alternateCompleted && !currentAggregateRow) {
+    if (!mandatoryModules && !coreContent && !alternateCompleted) {
       return null;
     }
     return (

@@ -172,16 +172,6 @@ describe('PrimeTrainingGradebookSummary', () => {
         );
       }
     );
-
-    it('wraps the minimum aggregate sentence in a nowrap span', () => {
-      const { container } = renderSummary('IN_PROGRESS', {
-        passingCriteriaText: 'Complete all',
-        gradebookPassingScore: 78,
-      });
-      expect(
-        container.querySelector('[data-automationid="gradebook-passing-criteria-aggregate"]')
-      ).not.toBeNull();
-    });
   });
 
   describe('progress metrics', () => {

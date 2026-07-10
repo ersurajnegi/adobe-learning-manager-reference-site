@@ -142,10 +142,6 @@ import {
 } from '../../../utils/overview';
 import { getFormattedPrice } from '../../../utils/price';
 import {
-  formatAggregateScore,
-  getGradebookPassingScoreForDisplay,
-} from '../../../utils/gradebookUtils';
-import {
   GetTranslation,
   GetTranslationReplaced,
   GetTranslationsReplaced,
@@ -2346,32 +2342,8 @@ const PrimeTrainingPageMetaData: React.FC<{
     alternateCompletedCount,
   ]);
 
-  const minimumRequiredScore = getGradebookPassingScoreForDisplay(training) ?? null;
-  const currentAggregateScore: number | null = enrollment?.score ?? null;
-
   const showCompletionStatus = () => {
     const totalCount = !isCourse ? training?.subLOs.length : coreContentModules?.length;
-
-    const minimumAggregateScore =
-      (minimumRequiredScore !== null && (
-        <div className={styles.bodyText}>
-          {minimumRequiredScore}%{' '}
-          {GetTranslation('alm.overview.gradebook.footer.aggregateScore', true)}
-          <ALMTooltip
-            message={GetTranslation('alm.overview.gradebook.aggregateScore.tooltip', true)}
-          ></ALMTooltip>
-        </div>
-      )) ||
-      null;
-
-    const currentAggregateRow =
-      (isCourse && currentAggregateScore !== null && (
-        <div className={styles.bodyText}>
-          {formatAggregateScore(currentAggregateScore)}{' '}
-          {GetTranslation('alm.overview.gradebook.completed.aggregateScore', true)}
-        </div>
-      )) ||
-      null;
 
     const mandatoryModules = showMandatoryModulesCount && (
       <div>
@@ -2380,7 +2352,6 @@ const PrimeTrainingPageMetaData: React.FC<{
           GetTranslation('alm.minimum.module.required', true),
           totalCount
         )}
-        {minimumAggregateScore}
       </div>
     );
     const coreContent = !isCertification && showCoreContent && (
@@ -2390,7 +2361,6 @@ const PrimeTrainingPageMetaData: React.FC<{
           GetTranslation('alm.catalog.card.completion.status'),
           totalCount
         )}
-        {currentAggregateRow}
       </div>
     );
     const alternateCompleted = (isLP || isPersonalizedPath) && alternateCompletedCount > 0 && (
@@ -2403,16 +2373,6 @@ const PrimeTrainingPageMetaData: React.FC<{
       </div>
     );
 
-    // Return null if neither mandatoryModules nor coreContent nor alternateCompleted is available
-    if (
-      !mandatoryModules &&
-      !coreContent &&
-      !alternateCompleted &&
-      !minimumAggregateScore &&
-      !currentAggregateRow
-    ) {
-      return null;
-    }
     return (
       <div>
         {mandatoryModules}

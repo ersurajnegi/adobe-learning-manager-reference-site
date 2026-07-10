@@ -287,11 +287,11 @@ describe('usePrimeGradebookDerivedMetrics', () => {
   });
 
   describe('passingCriteriaText', () => {
-    it('uses the all-modules criteria key when every module is mandatory', () => {
+    it('uses the all-modules criteria key when every module is mandatory and optional resources exist', () => {
       mockGetEnrollment.mockReturnValue(null);
       const { result } = renderHook(() =>
         usePrimeGradebookDerivedMetrics({
-          training: makeTraining({ hasOptionalLoResources: false, loResourceCompletionCount: 0 }),
+          training: makeTraining({ hasOptionalLoResources: true, loResourceCompletionCount: 0 }),
           trainingInstance: makeInstance(),
           loResources: [
             makeResource('r1', { mandatory: true }),
@@ -321,7 +321,7 @@ describe('usePrimeGradebookDerivedMetrics', () => {
       expect(result.current!.passingCriteriaText).toContain('[count:2]');
     });
 
-    it('uses the required-modules key when hasOptionalLoResources is false and not all modules are mandatory', () => {
+    it('falls back to unavailable when hasOptionalLoResources is false and loResourceCompletionCount is unset', () => {
       mockGetEnrollment.mockReturnValue(null);
       const { result } = renderHook(() =>
         usePrimeGradebookDerivedMetrics({
@@ -333,17 +333,16 @@ describe('usePrimeGradebookDerivedMetrics', () => {
             makeResource('r3', { mandatory: false }),
           ],        })
       );
-      expect(result.current!.passingCriteriaText).toContain(
-        'alm.overview.gradebook.inProgressCriteriaRequiredModules'
+      expect(result.current!.passingCriteriaText).toBe(
+        'alm.overview.gradebook.passingCriteriaUnavailable'
       );
-      expect(result.current!.passingCriteriaText).toContain('[count:2]');
     });
 
     it('uses loResourceCompletionCount for complete-any banner count when set', () => {
       mockGetEnrollment.mockReturnValue(null);
       const { result } = renderHook(() =>
         usePrimeGradebookDerivedMetrics({
-          training: makeTraining({ hasOptionalLoResources: true, loResourceCompletionCount: 3 }),
+          training: makeTraining({ hasOptionalLoResources: false, loResourceCompletionCount: 3 }),
           trainingInstance: makeInstance(),
           loResources: [
             makeResource('r1', { mandatory: true }),

@@ -92,6 +92,19 @@ describe('PrimeTrainingGradebookSummary', () => {
     );
   });
 
+  describe('unrecognized summaryState', () => {
+    it('renders no icon and no text in the completion pill for a state outside the known map', () => {
+      const { container, queryByTestId } = renderSummary(
+        'SOME_FUTURE_STATE' as GradebookSummaryState
+      );
+      const pill = container.querySelector('[data-automationid="gradebook-completion-pending"]');
+      expect(pill?.textContent).toBe('');
+      expect(queryByTestId('icon-alert')).toBeNull();
+      expect(queryByTestId('icon-checkmark')).toBeNull();
+      expect(queryByTestId('icon-close')).toBeNull();
+    });
+  });
+
   describe('passing criteria section', () => {
     it('renders criteria label key and text inside a role=status element when text is provided', () => {
       const { container } = renderSummary('NOT_STARTED', {
@@ -146,7 +159,7 @@ describe('PrimeTrainingGradebookSummary', () => {
       }
     );
 
-    it.each([null, undefined])(
+    it.each([null, undefined, 0])(
       'does not append the minimum aggregate sentence when gradebookPassingScore is %s',
       score => {
         const { container } = renderSummary('NOT_STARTED', {
@@ -159,6 +172,16 @@ describe('PrimeTrainingGradebookSummary', () => {
         );
       }
     );
+
+    it('wraps the minimum aggregate sentence in a nowrap span', () => {
+      const { container } = renderSummary('IN_PROGRESS', {
+        passingCriteriaText: 'Complete all',
+        gradebookPassingScore: 78,
+      });
+      expect(
+        container.querySelector('[data-automationid="gradebook-passing-criteria-aggregate"]')
+      ).not.toBeNull();
+    });
   });
 
   describe('progress metrics', () => {
@@ -379,6 +402,19 @@ describe('PrimeTrainingGradebookSummary', () => {
       // Fire focusOut on the button with relatedTarget outside the component.
       fireEvent.focusOut(btn, { relatedTarget: document.body });
       expect(document.getElementById('gradebook-aggregate-popover')).toBeNull();
+    });
+
+    it('keeps the popover open when focus moves within the component (e.g. to the popover link)', () => {
+      const { container } = renderSummary('NOT_STARTED');
+      const btn = container.querySelector('[data-automationid="gradebook-aggregate-info-btn"]')!;
+      fireEvent.mouseEnter(btn);
+      const popover = document.getElementById('gradebook-aggregate-popover')!;
+      expect(popover).not.toBeNull();
+      const link = popover.querySelector('a')!;
+
+      // Focus moving to the Learn more link (inside the same wrapping span) must not close it.
+      fireEvent.focusOut(btn, { relatedTarget: link });
+      expect(document.getElementById('gradebook-aggregate-popover')).not.toBeNull();
     });
   });
 });

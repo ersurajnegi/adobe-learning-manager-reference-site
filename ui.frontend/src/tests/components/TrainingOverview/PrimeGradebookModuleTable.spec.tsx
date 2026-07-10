@@ -38,6 +38,8 @@ jest.mock('@utils/gradebookUtils', () => ({
   getWeightedContributionPercent: (w: any, s: any) => mockGetWeightedContributionPercent(w, s),
 }));
 
+const mockGetPreferredLocalizedMetadata = jest.fn<any, any[]>(() => ({ name: 'Module Name' }));
+
 jest.mock('@utils/translationService', () => ({
   GetTranslation: (key: string) => key,
   GetTranslationsReplaced: (key: string, params: Record<string, string | number>) => {
@@ -46,7 +48,8 @@ jest.mock('@utils/translationService', () => ({
       .join(',');
     return paramStr ? `${key}[${paramStr}]` : key;
   },
-  getPreferredLocalizedMetadata: (_data: any, _locale: string) => ({ name: 'Module Name' }),
+  getPreferredLocalizedMetadata: (data: any, locale: string) =>
+    mockGetPreferredLocalizedMetadata(data, locale),
   formatMap: {
     Classroom: 'alm.catalog.card.classroom',
     Checklist: 'alm.catalog.card.checklistActivity',
@@ -57,8 +60,10 @@ jest.mock('@utils/constants', () => ({
   ...jest.requireActual('@utils/constants'),
 }));
 
+const mockUseUserContext = jest.fn<any, any[]>(() => ({ user: { contentLocale: 'en-US' } }));
+
 jest.mock('@contextProviders/userContextProvider', () => ({
-  useUserContext: () => ({ user: { contentLocale: 'en-US' } }),
+  useUserContext: () => mockUseUserContext(),
 }));
 
 jest.mock('@utils/inline_svg', () => ({
@@ -92,6 +97,8 @@ describe('PrimeGradebookModuleTable', () => {
     mockGetModuleGradebookWeight.mockReturnValue(null);
     mockGetModuleScorePercent.mockReturnValue(null);
     mockGetWeightedContributionPercent.mockReturnValue(null);
+    mockGetPreferredLocalizedMetadata.mockReturnValue({ name: 'Module Name' });
+    mockUseUserContext.mockReturnValue({ user: { contentLocale: 'en-US' } });
   });
 
   describe('table structure', () => {
@@ -172,6 +179,36 @@ describe('PrimeGradebookModuleTable', () => {
     });
   });
 
+  describe('module row — module title', () => {
+    it('renders the localized module name when metadata is available', () => {
+      mockGetPreferredLocalizedMetadata.mockReturnValue({ name: 'My Module' });
+      const { container } = renderWithSpectrum(
+        <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />
+      );
+      const titleEl = container.querySelector('[data-automationid="gradebook-row-r1"] [title]');
+      expect(titleEl?.textContent).toBe('My Module');
+    });
+
+    it('falls back to an empty title when localized metadata has no name', () => {
+      mockGetPreferredLocalizedMetadata.mockReturnValue({});
+      const { container } = renderWithSpectrum(
+        <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />
+      );
+      const titleEl = container.querySelector('[data-automationid="gradebook-row-r1"] [title]');
+      expect(titleEl?.textContent).toBe('');
+      expect(titleEl?.getAttribute('title')).toBe('');
+    });
+
+    it('falls back to an empty title when localized metadata is undefined', () => {
+      mockGetPreferredLocalizedMetadata.mockReturnValue(undefined);
+      const { container } = renderWithSpectrum(
+        <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />
+      );
+      const titleEl = container.querySelector('[data-automationid="gradebook-row-r1"] [title]');
+      expect(titleEl?.textContent).toBe('');
+    });
+  });
+
   describe('module row — required/optional labels', () => {
     it('shows the required pill for mandatory resources', () => {
       const { container } = renderWithSpectrum(
@@ -204,6 +241,84 @@ describe('PrimeGradebookModuleTable', () => {
       );
       expect(container.querySelector('[data-automationid="gradebook-required-r1"]')).toBeNull();
       expect(container.querySelector('[data-automationid="gradebook-optional-r1"]')).toBeNull();
+    });
+  });
+
+  describe('module row — meta separators', () => {
+    it('renders a separator dot between the type label and the required pill when both are present', () => {
+      const { container } = renderWithSpectrum(
+        <PrimeGradebookModuleTable
+          {...defaultProps}
+          loResources={[
+            makeResource('r1', { resourceType: 'Classroom', mandatory: true }),
+          ]}
+        />
+      );
+      const row = container.querySelector('[data-automationid="gradebook-row-r1"]')!;
+      expect(row.querySelectorAll('.moduleMetaSep')).toHaveLength(1);
+    });
+
+    it('renders no separator when only the type label is present (no required pill, no scoring)', () => {
+      const { container } = renderWithSpectrum(
+        <PrimeGradebookModuleTable
+          {...defaultProps}
+          loResources={[makeResource('r1', { resourceType: 'Classroom', mandatory: false })]}
+        />
+      );
+      const row = container.querySelector('[data-automationid="gradebook-row-r1"]')!;
+      expect(row.querySelectorAll('.moduleMetaSep')).toHaveLength(0);
+    });
+
+    it('renders a separator dot between the required pill and the scoring label when both are present', () => {
+      const { container } = renderWithSpectrum(
+        <PrimeGradebookModuleTable
+          {...defaultProps}
+          loResources={[
+            makeResource('r1', {
+              mandatory: true,
+              multipleAttemptEnabled: true,
+              multipleAttempt: { moduleScoring: 'LATEST' } as any,
+            }),
+          ]}
+        />
+      );
+      const row = container.querySelector('[data-automationid="gradebook-row-r1"]')!;
+      expect(row.querySelectorAll('.moduleMetaSep')).toHaveLength(1);
+    });
+
+    it('renders two separator dots when type label, required pill, and scoring label are all present', () => {
+      const { container } = renderWithSpectrum(
+        <PrimeGradebookModuleTable
+          {...defaultProps}
+          loResources={[
+            makeResource('r1', {
+              resourceType: 'Classroom',
+              mandatory: true,
+              multipleAttemptEnabled: true,
+              multipleAttempt: { moduleScoring: 'LATEST' } as any,
+            }),
+          ]}
+        />
+      );
+      const row = container.querySelector('[data-automationid="gradebook-row-r1"]')!;
+      expect(row.querySelectorAll('.moduleMetaSep')).toHaveLength(2);
+    });
+
+    it('renders no separator before scoring when neither type label nor required pill is present', () => {
+      const { container } = renderWithSpectrum(
+        <PrimeGradebookModuleTable
+          {...defaultProps}
+          loResources={[
+            makeResource('r1', {
+              mandatory: false,
+              multipleAttemptEnabled: true,
+              multipleAttempt: { moduleScoring: 'LATEST' } as any,
+            }),
+          ]}
+        />
+      );
+      const row = container.querySelector('[data-automationid="gradebook-row-r1"]')!;
+      expect(row.querySelectorAll('.moduleMetaSep')).toHaveLength(0);
     });
   });
 
@@ -498,6 +613,32 @@ describe('PrimeGradebookModuleTable', () => {
       expect(
         container.querySelector('[data-automationid="gradebook-contribution-header-tooltip"]')
       ).not.toBeNull();
+    });
+  });
+
+  describe('content locale resolution', () => {
+    it('uses the contentLocale from user context when set', () => {
+      mockUseUserContext.mockReturnValue({ user: { contentLocale: 'fr-FR' } });
+      renderWithSpectrum(
+        <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />
+      );
+      expect(mockGetPreferredLocalizedMetadata).toHaveBeenCalledWith(expect.anything(), 'fr-FR');
+    });
+
+    it('falls back to the English locale when useUserContext returns a falsy value', () => {
+      mockUseUserContext.mockReturnValue(undefined);
+      renderWithSpectrum(
+        <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />
+      );
+      expect(mockGetPreferredLocalizedMetadata).toHaveBeenCalledWith(expect.anything(), 'en-US');
+    });
+
+    it('falls back to the English locale when user has no contentLocale', () => {
+      mockUseUserContext.mockReturnValue({ user: {} });
+      renderWithSpectrum(
+        <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />
+      );
+      expect(mockGetPreferredLocalizedMetadata).toHaveBeenCalledWith(expect.anything(), 'en-US');
     });
   });
 

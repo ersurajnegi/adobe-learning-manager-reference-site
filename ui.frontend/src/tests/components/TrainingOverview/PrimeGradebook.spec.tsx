@@ -176,7 +176,7 @@ describe('PrimeGradebook', () => {
       );
     });
 
-    it('uses all-modules passing criteria copy when every gradebook row is mandatory', () => {
+    it('uses all-modules passing criteria copy when loResourceCompletionCount equals module count', () => {
       const resources = [makeResource('r1', { mandatory: true })];
       const { getByTestId } = render(
         <PrimeGradebook
@@ -197,13 +197,12 @@ describe('PrimeGradebook', () => {
       const { getByTestId } = render(
         <PrimeGradebook
           training={makeTraining({
-            hasOptionalLoResources: true,
             loResourceCompletionCount: 1,
           })}
           trainingInstance={instance}
           loResources={[
-            makeResource('r1', { mandatory: false }),
-            makeResource('r2', { mandatory: false }),
+            makeResource('r1'),
+            makeResource('r2'),
           ]}
         />
       );
@@ -212,13 +211,14 @@ describe('PrimeGradebook', () => {
       );
     });
 
-    it('passes gradebookPassingScore from training to the banner when set', () => {
+    it('passes gradebookPassingScore from training to the banner when set and gradebook is enabled', () => {
       (getEnrollment as jest.Mock).mockReturnValue({ hasPassed: false, loResourceGrades: [] });
       const { getByTestId } = render(
         <PrimeGradebook
           training={makeTraining({
             hasOptionalLoResources: true,
             loResourceCompletionCount: 1,
+            gradebookEnabled: true,
             gradebookPassingScore: 70,
           })}
           trainingInstance={instance}
@@ -226,6 +226,40 @@ describe('PrimeGradebook', () => {
         />
       );
       expect(getByTestId('mock-summary-banner').dataset.passingScore).toBe('70');
+    });
+
+    it('does not pass gradebookPassingScore when gradebook is disabled', () => {
+      (getEnrollment as jest.Mock).mockReturnValue({ hasPassed: false, loResourceGrades: [] });
+      const { getByTestId } = render(
+        <PrimeGradebook
+          training={makeTraining({
+            hasOptionalLoResources: true,
+            loResourceCompletionCount: 1,
+            gradebookEnabled: false,
+            gradebookPassingScore: 70,
+          })}
+          trainingInstance={instance}
+          loResources={[makeResource('r1')]}
+        />
+      );
+      expect(getByTestId('mock-summary-banner').dataset.passingScore).toBe('');
+    });
+
+    it('does not pass gradebookPassingScore when minimum aggregate score is zero', () => {
+      (getEnrollment as jest.Mock).mockReturnValue({ hasPassed: false, loResourceGrades: [] });
+      const { getByTestId } = render(
+        <PrimeGradebook
+          training={makeTraining({
+            hasOptionalLoResources: true,
+            loResourceCompletionCount: 1,
+            gradebookEnabled: true,
+            gradebookPassingScore: 0,
+          })}
+          trainingInstance={instance}
+          loResources={[makeResource('r1')]}
+        />
+      );
+      expect(getByTestId('mock-summary-banner').dataset.passingScore).toBe('');
     });
 
     it('passes undefined gradebookPassingScore to the banner when training has none', () => {
@@ -238,6 +272,19 @@ describe('PrimeGradebook', () => {
         />
       );
       expect(getByTestId('mock-summary-banner').dataset.passingScore).toBe('');
+    });
+  });
+
+  describe('without loResources prop', () => {
+    it('defaults to an empty module list when loResources is not provided', () => {
+      const { getByTestId } = render(
+        <PrimeGradebook
+          training={makeTraining()}
+          trainingInstance={instance}
+          loResources={undefined as unknown as PrimeLearningObjectResource[]}
+        />
+      );
+      expect(getByTestId('mock-module-table').dataset.count).toBe('0');
     });
   });
 });

@@ -521,6 +521,7 @@ describe('PrimeTrainingPageMetaData', () => {
           loType: 'course',
           hasOptionalLoResources: false,
           loResourceCompletionCount: 1,
+          gradebookEnabled: true,
           gradebookPassingScore: 70,
         }),
       });
@@ -557,7 +558,34 @@ describe('PrimeTrainingPageMetaData', () => {
           loType: 'course',
           hasOptionalLoResources: false,
           loResourceCompletionCount: 1,
+          gradebookEnabled: true,
           gradebookPassingScore: undefined,
+        }),
+      });
+      expect(findBodyTextRow(container, 'alm.overview.gradebook.footer.aggregateScore')).toBeUndefined();
+    });
+
+    it('hides minimum aggregate score row when gradebook is disabled', () => {
+      const { container } = renderComponent({
+        training: makeTraining({
+          loType: 'course',
+          hasOptionalLoResources: false,
+          loResourceCompletionCount: 1,
+          gradebookEnabled: false,
+          gradebookPassingScore: 70,
+        }),
+      });
+      expect(findBodyTextRow(container, 'alm.overview.gradebook.footer.aggregateScore')).toBeUndefined();
+    });
+
+    it('hides minimum aggregate score row when passing score is zero', () => {
+      const { container } = renderComponent({
+        training: makeTraining({
+          loType: 'course',
+          hasOptionalLoResources: false,
+          loResourceCompletionCount: 1,
+          gradebookEnabled: true,
+          gradebookPassingScore: 0,
         }),
       });
       expect(findBodyTextRow(container, 'alm.overview.gradebook.footer.aggregateScore')).toBeUndefined();
@@ -585,6 +613,7 @@ describe('PrimeTrainingPageMetaData', () => {
           loType: 'course',
           hasOptionalLoResources: false,
           loResourceCompletionCount: 1,
+          gradebookEnabled: true,
           gradebookPassingScore: 80,
         }),
       });

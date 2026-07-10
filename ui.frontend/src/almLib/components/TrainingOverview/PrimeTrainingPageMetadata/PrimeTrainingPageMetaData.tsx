@@ -141,7 +141,10 @@ import {
   storeActionInNonLoggedMode,
 } from '../../../utils/overview';
 import { getFormattedPrice } from '../../../utils/price';
-import { formatAggregateScore } from '../../../utils/gradebookUtils';
+import {
+  formatAggregateScore,
+  getGradebookPassingScoreForDisplay,
+} from '../../../utils/gradebookUtils';
 import {
   GetTranslation,
   GetTranslationReplaced,
@@ -2343,7 +2346,7 @@ const PrimeTrainingPageMetaData: React.FC<{
     alternateCompletedCount,
   ]);
 
-  const minimumRequiredScore: number | null = training.gradebookPassingScore ?? null;
+  const minimumRequiredScore = getGradebookPassingScoreForDisplay(training) ?? null;
   const currentAggregateScore: number | null = enrollment?.score ?? null;
 
   const showCompletionStatus = () => {

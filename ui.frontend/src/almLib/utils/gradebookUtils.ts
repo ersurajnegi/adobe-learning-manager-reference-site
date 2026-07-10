@@ -39,6 +39,8 @@ export const GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY =
   'alm.overview.gradebook.passingCriteriaCompleteAny';
 export const GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_REQUIRED_MODULES =
   'alm.overview.gradebook.inProgressCriteriaRequiredModules';
+export const GRADEBOOK_BANNER_CRITERIA_UNAVAILABLE =
+  'alm.overview.gradebook.passingCriteriaUnavailable';
 
 export type GradebookSummaryState = (typeof GRADEBOOK_STATES)[keyof typeof GRADEBOOK_STATES];
 
@@ -53,46 +55,44 @@ export function getGradebookPassingCriteriaText(
   const totalModulesCount = modules.length;
   const loResourceCompletionCount = training.loResourceCompletionCount;
 
-  // All modules required via API completion count (loResourceCompletionCount === total).
-  if (loResourceCompletionCount > 0 && loResourceCompletionCount === totalModulesCount) {
-    return GetTranslation(GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES, true);
+  const hasOptionalLoResources = training.hasOptionalLoResources;
+
+  if (hasOptionalLoResources) {
+    const mandatoryCount = getMandatoryModuleCount(modules);
+
+    // All modules are individually mandatory.
+    if (totalModulesCount > 0 && mandatoryCount === totalModulesCount) {
+      return GetTranslation(GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES, true);
+    }
+
+    // Some (but not all) modules are required.
+    if (mandatoryCount > 0 && mandatoryCount < totalModulesCount) {
+      return GetTranslationsReplaced(
+        GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_REQUIRED_MODULES,
+        { count: mandatoryCount },
+        true
+      );
+    }
+
+    // required modules details not available.
+    return GetTranslation(GRADEBOOK_BANNER_CRITERIA_UNAVAILABLE, true);
   }
-
-  // x-of-y modules are required.
-  if (
-    loResourceCompletionCount != null &&
-    loResourceCompletionCount > 0 &&
-    loResourceCompletionCount < totalModulesCount
-  ) {
-    return GetTranslationsReplaced(
-      GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY,
-      { count: loResourceCompletionCount },
-      true
-    );
+  if (loResourceCompletionCount != null && loResourceCompletionCount > 0) {
+    // All modules required
+    if (loResourceCompletionCount === totalModulesCount) {
+      return GetTranslation(GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES, true);
+    } else if (
+      // x-of-y modules are required.
+      loResourceCompletionCount < totalModulesCount
+    ) {
+      return GetTranslationsReplaced(
+        GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY,
+        { count: loResourceCompletionCount },
+        true
+      );
+    }
   }
-
-  const mandatoryCount = getMandatoryModuleCount(modules);
-
-  // All modules are individually mandatory.
-  if (totalModulesCount > 0 && mandatoryCount === totalModulesCount) {
-    return GetTranslation(GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_ALL_MODULES, true);
-  }
-
-  // Some (but not all) modules are required.
-  if (mandatoryCount > 0 && mandatoryCount < totalModulesCount) {
-    return GetTranslationsReplaced(
-      GRADEBOOK_BANNER_CRITERIA_IN_PROGRESS_REQUIRED_MODULES,
-      { count: mandatoryCount },
-      true
-    );
-  }
-
-  // x-of-y modules are required.
-  return GetTranslationsReplaced(
-    GRADEBOOK_PASSING_CRITERIA_COMPLETE_ANY,
-    { count: loResourceCompletionCount },
-    true
-  );
+  return GetTranslation(GRADEBOOK_BANNER_CRITERIA_UNAVAILABLE, true);
 }
 
 // Elearning content sub-types that produce a gradebook score (sourced from ContentType.java)
@@ -149,6 +149,20 @@ export function getModuleGradebookWeight(
   return null;
 }
 
+/** Minimum aggregate score for learner-facing copy — only when gradebook is enabled and score > 0. */
+export function getGradebookPassingScoreForDisplay(
+  training: Pick<PrimeLearningObject, 'gradebookEnabled' | 'gradebookPassingScore'>
+): number | undefined {
+  if (training.gradebookEnabled !== true) {
+    return undefined;
+  }
+  const score = training.gradebookPassingScore;
+  if (score == null || score <= 0) {
+    return undefined;
+  }
+  return score;
+}
+
 /**
  * Learner may see Gradebook when account and course explicitly enable learner visibility
  * (`gradebookVisibleLearner === true` on both) and the course has gradebook enabled.
@@ -176,8 +190,8 @@ export const getMandatoryModuleCount = (modules: PrimeLearningObjectResource[]):
  * Learner gradebook table rows. Pre Work and Test Out modules are never included.
  * When gradebookAllModules is not strictly `false`, every remaining core module in `loResources` is shown.
  * When gradebookAllModules is `false` and loResourceCompletionCount is set (all-modules-required or x-of-y),
- * every core module is shown. Otherwise (selected-modules-required), rows are mandatory-only when passing
- * score is 0 or unset, or mandatory with positive weight when passing score is greater than 0.
+ * every core module is shown. Otherwise (selected-modules-required), mandatory modules are shown; when
+ * gradebookPassingScore is positive, optional modules with a gradebook weight are also shown.
  */
 export function getGradebookVisibleModules(
   training: PrimeLearningObject,
@@ -197,16 +211,17 @@ export function getGradebookVisibleModules(
     return coreModules;
   }
 
-  const passingScore = training.gradebookPassingScore;
+  const gradebookPassingScore = training.gradebookPassingScore;
   return coreModules.filter(moduleResource => {
-    const isMandatory = moduleResource.mandatory === true;
-    const moduleWeight = getModuleGradebookWeight(moduleResource);
-    if (passingScore != null && passingScore > 0) {
-      const hasWeight = moduleWeight !== null && moduleWeight > 0;
-      return isMandatory && hasWeight;
-    }
+    if (gradebookPassingScore != null && gradebookPassingScore > 0) {
+      if (moduleResource.mandatory === true) {
+        return true;
+      }
 
-    return isMandatory;
+      const weight = getModuleGradebookWeight(moduleResource);
+      return weight !== null && weight !== 0;
+    }
+    return moduleResource.mandatory === true;
   });
 }
 

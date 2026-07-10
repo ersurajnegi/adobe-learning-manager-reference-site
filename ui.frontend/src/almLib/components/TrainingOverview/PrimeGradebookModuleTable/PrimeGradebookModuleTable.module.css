@@ -38,9 +38,9 @@ governing permissions and limitations under the License.
 }
 
 .table {
+  /* At least ~36rem so columns stay readable; narrower viewports scroll horizontally */
   width: max(100%, 36rem);
   table-layout: fixed;
-  min-width: max-content;
   border-collapse: collapse;
   font-size: var(--prime-font-size-14);
 }
@@ -49,6 +49,13 @@ governing permissions and limitations under the License.
   .table {
     table-layout: auto;
     width: auto;
+    min-width: max-content;
+  }
+
+  .thModule,
+  .cellModule {
+    width: auto;
+    max-width: none;
   }
 
   .moduleTitle {
@@ -74,7 +81,8 @@ governing permissions and limitations under the License.
 }
 
 .thModule {
-  min-width: 160px;
+  width: 38%;
+  min-width: 0;
   border-top-left-radius: 10px;
 }
 
@@ -126,7 +134,9 @@ governing permissions and limitations under the License.
 }
 
 .cellModule {
-  min-width: 160px;
+  width: 38%;
+  min-width: 0;
+  max-width: 420px;
 }
 
 .moduleTitle {

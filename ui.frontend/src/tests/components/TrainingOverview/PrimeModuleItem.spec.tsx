@@ -103,6 +103,12 @@ jest.mock('@utils/lo-utils', () => ({
   isReattemptAllowed: (...args: any[]) => mockIsReattemptAllowed(...args),
   isRevisitAllowed: (...args: any[]) => mockIsRevisitAllowed(...args),
   shouldResetAttempt: (...args: any[]) => mockShouldResetAttempt(...args),
+  // Pure boolean gate — inlined rather than jest.requireActual'd, since lo-utils.ts
+  // transitively imports ESCustomHooks (which calls getALMConfig at module-eval time),
+  // and requireActual would eagerly evaluate that before this file's own
+  // mockGetALMConfig const has initialized.
+  shouldShowCreditDuration: (account: any, loResource: any) =>
+    !!account?.enableCreditDuration && loResource.creditDuration != null,
 }));
 
 jest.mock('@utils/dateTime', () => ({

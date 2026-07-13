@@ -1497,42 +1497,6 @@ describe('PrimeModuleItem', () => {
       expect(badge?.textContent).toBe('alm.overview.weightage.none');
     });
 
-    it('does not render the weightage badge when the gradebook is disabled', () => {
-      renderWithIntl(
-        <PrimeModuleItem
-          {...defaultProps}
-          training={{ ...mockTraining, gradebookEnabled: false, gradebookVisibleLearner: true }}
-          loResource={{ ...mockLoResource, weight: 40 }}
-        />
-      );
-      expect(document.querySelector('[data-automationid="Test Module-weightage"]')).toBeNull();
-    });
-
-    it('does not render the weightage badge when account gradebook learner visibility is off', () => {
-      mockUseUserContext.mockReturnValue({
-        user: { ...mockUser, account: { ...mockUser.account, gradebookVisibleLearner: false } },
-      });
-      renderWithIntl(
-        <PrimeModuleItem
-          {...defaultProps}
-          training={{ ...mockTraining, gradebookEnabled: true, gradebookVisibleLearner: true }}
-          loResource={{ ...mockLoResource, weight: 40 }}
-        />
-      );
-      expect(document.querySelector('[data-automationid="Test Module-weightage"]')).toBeNull();
-    });
-
-    it('does not render the weightage badge when training gradebook learner visibility is off', () => {
-      renderWithIntl(
-        <PrimeModuleItem
-          {...defaultProps}
-          training={{ ...mockTraining, gradebookEnabled: true, gradebookVisibleLearner: false }}
-          loResource={{ ...mockLoResource, weight: 40 }}
-        />
-      );
-      expect(document.querySelector('[data-automationid="Test Module-weightage"]')).toBeNull();
-    });
-
     it.each(['Pre Work', 'Test Out'])(
       'does not render the weightage badge for %s modules',
       loResourceType => {

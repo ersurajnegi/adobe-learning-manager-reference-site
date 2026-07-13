@@ -386,8 +386,7 @@ const PrimeModuleItem: React.FC<{
 
   const moduleWeight = getModuleGradebookWeight(loResource);
 
-  const showModuleWeightage =
-    isGradebookVisibleToLearner(training, account) && isGradebookWeightApplicable(loResource);
+  const showModuleWeightage = isGradebookWeightApplicable(loResource);
   const hasModuleWeight = moduleWeight !== undefined && moduleWeight !== null && moduleWeight !== 0;
 
   const getWeightageLabel = () => {

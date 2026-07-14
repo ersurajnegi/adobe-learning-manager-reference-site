@@ -42,6 +42,20 @@ jest.mock('@react-spectrum/toast', () => ({
   ToastQueue: { negative: jest.fn(), info: jest.fn(), positive: jest.fn() },
 }));
 
+// The container only uses Provider + lightTheme from react-spectrum (all Spectrum
+// UI in children is mocked). Mock Provider to expose the locale prop it receives
+// so we can assert the app locale is forwarded (drives date-field localisation).
+jest.mock('@adobe/react-spectrum', () => ({
+  __esModule: true,
+  lightTheme: {},
+  Provider: ({ children, locale }: any) => (
+    <div data-testid="spectrum-provider" data-locale={locale}>
+      {children}
+    </div>
+  ),
+  Checkbox: ({ children }: any) => <label>{children}</label>,
+}));
+
 jest.mock('@internationalized/date', () => ({
   parseDate: jest.fn((d: string) => ({ toString: () => d })),
 }));
@@ -556,6 +570,41 @@ describe('PrimeExternalLearningDetailContainer', () => {
       expect(
         heading.compareDocumentPosition(attachmentLabel) & Node.DOCUMENT_POSITION_FOLLOWING
       ).toBeTruthy();
+    });
+  });
+
+  describe('Provider locale', () => {
+    const localeOf = () =>
+      screen.getByTestId('spectrum-provider').getAttribute('data-locale');
+
+    it('forwardsAppLocaleToProvider', () => {
+      mockGetALMConfig.mockReturnValue({
+        locale: 'ja-JP',
+        primeApiURL: 'https://api.test.com/',
+      } as any);
+      mockUseDetail.mockReturnValue(makeHookResult() as any);
+      render(<PrimeExternalLearningDetailContainer id="sub:1" />);
+      expect(localeOf()).toBe('ja-JP');
+    });
+
+    it('normalizesUnderscoreLocaleToBcp47', () => {
+      mockGetALMConfig.mockReturnValue({
+        locale: 'ja_JP',
+        primeApiURL: 'https://api.test.com/',
+      } as any);
+      mockUseDetail.mockReturnValue(makeHookResult() as any);
+      render(<PrimeExternalLearningDetailContainer id="sub:1" />);
+      expect(localeOf()).toBe('ja-JP');
+    });
+
+    it('fallsBackToEnUsWhenLocaleMissing', () => {
+      mockGetALMConfig.mockReturnValue({
+        locale: '',
+        primeApiURL: 'https://api.test.com/',
+      } as any);
+      mockUseDetail.mockReturnValue(makeHookResult() as any);
+      render(<PrimeExternalLearningDetailContainer id="sub:1" />);
+      expect(localeOf()).toBe('en-US');
     });
   });
 });

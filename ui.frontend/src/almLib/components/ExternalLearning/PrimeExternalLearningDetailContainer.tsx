@@ -137,7 +137,7 @@ const PrimeExternalLearningDetailContainer = ({ id }: Props) => {
 
   return (
     <ALMErrorBoundary>
-      <Provider theme={lightTheme} colorScheme={'light'}>
+      <Provider theme={lightTheme} colorScheme={'light'} locale={locale.replace('_', '-')}>
         <div
           className={`${styles.pageContainer}${isMobileOrTablet && submission && status === 'PENDING' ? ` ${styles.pageContainerStickyOffset}` : ''}`}
         >

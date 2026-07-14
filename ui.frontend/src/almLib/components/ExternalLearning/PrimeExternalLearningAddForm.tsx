@@ -4,7 +4,7 @@ import { Heading, lightTheme, Provider } from '@adobe/react-spectrum';
 import { ALMErrorBoundary } from '../Common/ALMErrorBoundary';
 import { ALMLoader } from '../Common/ALMLoader';
 import { ALMPopup, ALMPopupContent } from '../ALMPopup/ALMPopup';
-import { canAddExternalLearning, getALMObject } from '../../utils/global';
+import { canAddExternalLearning, getALMConfig, getALMObject } from '../../utils/global';
 import { GetTranslation } from '../../utils/translationService';
 import { useUserContext } from '../../contextProviders/userContextProvider';
 import { useDeviceTypeContext } from '../../contextProviders/DeviceContextProvider';
@@ -87,7 +87,11 @@ const AddFormContent = () => {
 
   return (
     <ALMErrorBoundary>
-      <Provider theme={lightTheme} colorScheme={'light'}>
+      <Provider
+        theme={lightTheme}
+        colorScheme={'light'}
+        locale={(getALMConfig().locale || 'en-US').replace('_', '-')}
+      >
         <div
           className={`${styles.pageContainer}${isMobileOrTablet ? ` ${styles.pageContainerStickyOffset}` : ''}`}
         >

@@ -101,6 +101,7 @@ import {
   doesFirstTrainingHavePrerequisites,
   getAllCoursesOfTraining,
   shouldShowContinueButton,
+  shouldShowCreditDuration,
   areAllMandatoryCoursesCompleted,
   getCertificationProofPendingMessage,
   getAllJobAidsInTraining,
@@ -476,6 +477,37 @@ describe('utils/lo-utils.ts', () => {
       const loResourceGrade = { dateStarted: '2024-01-01' } as any;
       // When dateStarted exists and attemptEndCriteria is PLAYER_CLOSE, revisit is not allowed
       expect(isRevisitAllowed(loResource, loResourceGrade)).toBe(false);
+    });
+  });
+
+  describe('shouldShowCreditDuration', () => {
+    it('should return false when the account flag is off', () => {
+      const account = { enableCreditDuration: false } as any;
+      const loResource = { creditDuration: 45 } as PrimeLearningObjectResource;
+      expect(shouldShowCreditDuration(account, loResource)).toBe(false);
+    });
+
+    it('should return false when the account is undefined', () => {
+      const loResource = { creditDuration: 45 } as PrimeLearningObjectResource;
+      expect(shouldShowCreditDuration(undefined, loResource)).toBe(false);
+    });
+
+    it('should return true when the flag is on and creditDuration is greater than zero', () => {
+      const account = { enableCreditDuration: true } as any;
+      const loResource = { creditDuration: 45 } as PrimeLearningObjectResource;
+      expect(shouldShowCreditDuration(account, loResource)).toBe(true);
+    });
+
+    it('should return true when the flag is on and creditDuration is zero (zero is valid)', () => {
+      const account = { enableCreditDuration: true } as any;
+      const loResource = { creditDuration: 0 } as PrimeLearningObjectResource;
+      expect(shouldShowCreditDuration(account, loResource)).toBe(true);
+    });
+
+    it('should return false when the flag is on but creditDuration is not set', () => {
+      const account = { enableCreditDuration: true } as any;
+      const loResource = { creditDuration: undefined } as PrimeLearningObjectResource;
+      expect(shouldShowCreditDuration(account, loResource)).toBe(false);
     });
   });
 

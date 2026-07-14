@@ -195,6 +195,7 @@
   "alm.overview.certification.deadline": "{0} days from enrollment",
   "alm.overview.session.date.header": "Date and time",
   "alm.overview.session.creditDuration.header": "||CREDIT_DURATION||",
+  "alm.overview.session.creditDuration.compactValue": "||CREDIT_DURATION||: ${value}",
   "alm.overview.session.vc.link.header": "||VIRTUAL_CLASSROOM|| link",
   "alm.adobeConnect.url.disabled": "||VIRTUAL_CLASSROOM|| URL (Link will be activated 15 mins before the session)",
   "alm.overview.session.instructor.header": "Instructor",

@@ -1516,6 +1516,21 @@ describe('PrimeModuleItem', () => {
         expect(document.querySelector('[data-automationid="Test Module-weightage"]')).toBeNull();
       }
     );
+
+    it('does not render the weightage badge when the gradebook is disabled', () => {
+      renderWithIntl(
+        <PrimeModuleItem
+          {...defaultProps}
+          training={{ ...mockTraining, gradebookEnabled: false, gradebookVisibleLearner: true }}
+          loResource={{
+            ...mockLoResource,
+            weight: 40,
+            resources: [{ contentType: 'SCORM2004' }],
+          }}
+        />
+      );
+      expect(document.querySelector('[data-automationid="Test Module-weightage"]')).toBeNull();
+    });
   });
 
   describe('Module scoring label', () => {

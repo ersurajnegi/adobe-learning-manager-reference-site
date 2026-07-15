@@ -349,6 +349,16 @@ describe('PrimeModuleItem', () => {
 
       expect(screen.getByTestId('scorm-svg')).toBeInTheDocument();
     });
+
+    it('unmappedContentType_fallsBackToScormIconAndTitle', () => {
+      // contentType not present in moduleIconMap -> optional chaining yields undefined,
+      // exercising the `?? <SCORM_SVG />` / `?? 'alm.text.scorm12'` fallback branches.
+      mockUseResource.mockReturnValue({ ...mockResource, contentType: 'UnknownType' });
+
+      renderWithIntl(<PrimeModuleItem {...defaultProps} />);
+
+      expect(screen.getByTestId('scorm-svg')).toBeInTheDocument();
+    });
   });
 
   describe('Module state icons', () => {

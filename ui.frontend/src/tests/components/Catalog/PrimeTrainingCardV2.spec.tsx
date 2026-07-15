@@ -16,6 +16,7 @@ import '@testing-library/jest-dom';
 import { IntlProvider } from 'react-intl';
 import PrimeTrainingCardV2 from '@components/Catalog/PrimeTrainingCardV2/PrimeTrainingCardV2';
 import type { PrimeAccount, PrimeLearningObject, PrimeUser } from '@models/PrimeModels';
+import { WidgetTypeNew } from '../../../almLib/utils/widgets/common';
 
 jest.mock('../../../almLib/hooks/catalog/useTrainingCard', () => ({
   useTrainingCard: jest.fn(),
@@ -408,6 +409,67 @@ describe('PrimeTrainingCardV2', () => {
       mockSplitStringIntoArray.mockReturnValue([]);
       wrap(<PrimeTrainingCardV2 {...defaultProps} showSkills={true} />);
       expect(document.querySelector('[data-automationid^="primelxp-skill-"]')).toBeNull();
+    });
+
+    it('shows recommended skill from recommendationConfig when CPENEW and prlCriteria disabled', () => {
+      mockCheckIfRecoOrCPENEWDiscoveryStrip.mockReturnValue(true);
+      const cpenewAccount = {
+        ...mockAccount,
+        recommendationAccountType: 'CPENEW',
+        prlCriteria: { enabled: false },
+      };
+      const trainingWithSkills = {
+        ...mockTraining,
+        skills: [{ skillLevel: { skill: { id: 'skill-1', name: 'Recommended Skill' } } }],
+      };
+      const recoWidget = {
+        type: WidgetTypeNew.RECOMMENDATIONS_STRIP,
+        attributes: { recommendationConfig: { skills: [{ id: 'skill-1' }] } },
+      } as any;
+
+      wrap(
+        <PrimeTrainingCardV2
+          {...defaultProps}
+          training={trainingWithSkills}
+          account={cpenewAccount}
+          widget={recoWidget}
+          showPRLInfo={true}
+        />
+      );
+
+      const el = document.querySelector('[data-automationid^="primelxp-skill-"]');
+      expect(el?.textContent).toBe('Recommended Skill');
+    });
+
+    it('shows heart-in-circle recommended product when not CPENEW', () => {
+      mockCheckIfRecoOrCPENEWDiscoveryStrip.mockReturnValue(true);
+      const standardAccount = {
+        ...mockAccount,
+        recommendationAccountType: 'STANDARD',
+        prlCriteria: { enabled: false },
+      };
+      const trainingWithProducts = {
+        ...mockTraining,
+        products: [{ id: 'product-1', name: 'Recommended Product' }],
+      };
+      const recoWidget = {
+        type: WidgetTypeNew.RECOMMENDATIONS_STRIP,
+        attributes: { recommendationConfig: { products: [{ id: 'product-1' }] } },
+      } as any;
+
+      wrap(
+        <PrimeTrainingCardV2
+          {...defaultProps}
+          training={trainingWithProducts}
+          account={standardAccount}
+          widget={recoWidget}
+          showPRLInfo={true}
+        />
+      );
+
+      expect(screen.queryByText('HEART_IN_CIRCLE')).not.toBeNull();
+      const el = document.querySelector('[data-automationid^="primelxp-skill-"]');
+      expect(el?.textContent).toBe('Recommended Product');
     });
   });
 

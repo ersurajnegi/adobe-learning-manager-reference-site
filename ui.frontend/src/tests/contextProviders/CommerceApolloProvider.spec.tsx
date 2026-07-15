@@ -130,4 +130,30 @@ describe('CommerceApolloProvider', () => {
       getErrorFn()({ graphQLErrors: undefined, networkError: undefined })
     ).not.toThrow();
   });
+
+  it('falls back to commerceURL when graphqlProxyPath is not configured', () => {
+    // uri is computed once at CommerceApolloProvider's module-load time, so exercising
+    // the fallback requires a fresh module registry (jest.resetModules) with
+    // getALMConfig already re-mocked (via doMock, which — unlike jest.mock — is not
+    // hoisted, so it takes effect only for requires made after this point) to return
+    // no graphqlProxyPath before the re-require.
+    jest.doMock('@utils/global', () => ({
+      getALMConfig: () => ({
+        graphqlProxyPath: undefined,
+        commerceURL: 'https://fallback-commerce.test.com',
+      }),
+      getALMObject: () => ({ handleLogOut: jest.fn() }),
+      getCommerceToken: () => '',
+      getCommerceStoreName: () => '',
+      redirectToLoginAndAbort: jest.fn(),
+    }));
+
+    jest.resetModules();
+    const apolloClientModule = require('@apollo/client');
+    require('@contextProviders/CommerceApolloProvider');
+
+    expect(apolloClientModule.createHttpLink).toHaveBeenCalledWith({
+      uri: 'https://fallback-commerce.test.com',
+    });
+  });
 });

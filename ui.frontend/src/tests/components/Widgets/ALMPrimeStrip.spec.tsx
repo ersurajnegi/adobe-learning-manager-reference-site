@@ -331,6 +331,36 @@ describe('ALMPrimeStrip', () => {
     });
   });
 
+  describe('Empty action card (second row)', () => {
+    // numStrips=2 forces numRows=2; itemsPerRow = cardsToShow(5); with only 3 items the second
+    // row is empty, so getRowArrsByPageArr injects an { actionElement: true } placeholder that
+    // renders getEmptyCardTemplate, exercising the showFullCard branch on the EMPTY_CARD_SVG.
+    const twoRowWidget = {
+      ...mockWidget,
+      attributes: { ...mockWidget.attributes, numStrips: 2 },
+    };
+
+    it('showFullCard_true_emptyCardImageRendered', () => {
+      mockShowActionElement.mockReturnValue(true);
+      mockUsePrimeStrip.mockReturnValue(makePrimeStripReturn({ fetchedAll: true }));
+      renderComponent({ widget: twoRowWidget });
+
+      expect(screen.getByTestId('empty-card-svg')).toBeInTheDocument();
+    });
+
+    it('showFullCard_false_emptyCardImageHidden', () => {
+      mockShowActionElement.mockReturnValue(true);
+      mockUsePrimeStrip.mockReturnValue(makePrimeStripReturn({ fetchedAll: true }));
+      const account = {
+        ...mockAccount,
+        templatesConfig: JSON.stringify({ loCardConfig: { showEnrollAction: false } }),
+      };
+      renderComponent({ widget: twoRowWidget, account });
+
+      expect(screen.queryByTestId('empty-card-svg')).not.toBeInTheDocument();
+    });
+  });
+
   describe('Navigation Arrows', () => {
     it('moreItemsThanPage_rightArrowPresent_leftArrowInitiallyDisabled', () => {
       mockUsePrimeStrip.mockReturnValue(

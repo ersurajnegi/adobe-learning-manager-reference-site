@@ -225,7 +225,7 @@
   "alm.overview.gradebook.scoreDash": "-",
   "alm.overview.gradebook.passingCriteriaLabel": "Passing criteria:",
   "alm.overview.gradebook.passingCriteriaCompleteAny": "Pass any ${count} |||MODULE|||",
-  "alm.overview.gradebook.inProgressCriteriaAllModules": "Pass all |||MODULE||| in this course",
+  "alm.overview.gradebook.inProgressCriteriaAllModules": "Pass all |||MODULE||| in this ||COURSE||",
   "alm.overview.gradebook.inProgressCriteriaRequiredModules": "Pass required ${count} |||MODULE|||",
   "alm.overview.gradebook.passingCriteriaUnavailable": "Currently Unavailable. Check back later.",
   "alm.overview.gradebook.passingCriteriaMinimumAggregateShort": "Minimum aggregate score: ${score}%",

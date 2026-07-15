@@ -15,7 +15,7 @@ import {
   DeviceTypeContextType,
   useDeviceTypeContext,
 } from '../../contextProviders/DeviceContextProvider';
-import { Flex } from '@adobe/react-spectrum';
+import { Flex } from '@react-spectrum/layout';
 
 interface ALMPopupProps {
   id: string;

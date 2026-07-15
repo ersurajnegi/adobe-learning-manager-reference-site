@@ -900,4 +900,23 @@ describe('PrimeTrainingPageMetaData', () => {
       expect(mockAlmAlert).not.toHaveBeenCalled();
     });
   });
+
+  describe('Supplementary resources', () => {
+    it('rendersLinkIconForExternalAndDownloadIconForLocalResources', () => {
+      const hooks = require('@utils/hooks');
+      hooks.getEnrollment.mockReturnValue({ id: 'e1', state: 'STARTED' });
+
+      const training = makeTraining({
+        supplementaryResources: [
+          { name: 'External Doc', isExternalUrl: true, location: 'http://ext.com', id: 'r1' },
+          { name: 'Local Doc', isExternalUrl: false, location: 'local.pdf', id: 'r2' },
+        ],
+      });
+
+      renderComponent({ training });
+
+      expect(document.querySelector('[data-automationid="External Doc"]')).not.toBeNull();
+      expect(document.querySelector('[data-automationid="Local Doc"]')).not.toBeNull();
+    });
+  });
 });

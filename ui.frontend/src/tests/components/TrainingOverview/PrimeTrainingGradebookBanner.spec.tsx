@@ -18,7 +18,7 @@ jest.mock('@utils/translationService', () => ({
   GetTranslation: (key: string) => key,
 }));
 
-jest.mock('@adobe/react-spectrum', () => ({
+jest.mock('@react-spectrum/link', () => ({
   Link: ({ children, onPress }: { children: React.ReactNode; onPress?: () => void }) => (
     <button data-testid="gradebook-link" onClick={onPress}>
       {children}

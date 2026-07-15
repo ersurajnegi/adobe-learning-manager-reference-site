@@ -282,6 +282,25 @@ module.exports = function (webpackEnv) {
         // This is only used in production mode
         new CssMinimizerPlugin(),
       ],
+      // Force all CSS (including CSS pulled in by React.lazy()/import() chunks) into a
+      // single entry-level CSS file instead of one-per-async-chunk. AEM serves this app's
+      // JS/CSS as a clientlib (see ../clientlib.config.js), which aggregates every file
+      // matching main.*.js/css.txt into one long-cache resource loaded via a real <link>/
+      // <script> tag AEM itself renders. An async CSS chunk file, in contrast, is fetched
+      // by mini-css-extract-plugin's own runtime at publicPath + filename, which resolves
+      // against the site's document root, not the clientlib's actual serving path -- 404.
+      // Merging all CSS into the entry avoids ever needing a real network fetch for it.
+      // See https://webpack.js.org/plugins/mini-css-extract-plugin/#extracting-all-css-in-a-single-file
+      splitChunks: {
+        cacheGroups: {
+          styles: {
+            name: "styles",
+            type: "css/mini-extract",
+            chunks: "all",
+            enforce: true,
+          },
+        },
+      },
     },
     resolve: {
       // This allows you to set a fallback for where webpack should look for modules.

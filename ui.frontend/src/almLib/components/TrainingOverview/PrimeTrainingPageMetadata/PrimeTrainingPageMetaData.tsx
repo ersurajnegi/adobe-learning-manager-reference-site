@@ -17,31 +17,27 @@ import { AlertType } from '../../../common/Alert/AlertDialog';
 import { useAlert } from '../../../common/Alert/useAlert';
 import { VariantType, useConfirmationAlert } from '../../../common/Alert/useConfirmationAlert';
 import { InstanceBadge, Skill } from '../../../models/custom';
-import {
-  MODULE_COMPLETION_STATUS_ICON,
-  CERTIFICATION_TYPE_ICON,
-  CERTIFICATION_VALIDITY_ICON,
-  CALENDAR_ICON,
-  INSTANCES_ICON,
-  BADGES_RECIEVED_ICON,
-  LO_SKILLS_ICON,
-  LO_AUTHORS_ICON,
-  LO_JOBAID_ICON,
-  LO_RESOURCES_ICON,
-  NATIVE_EXTENSIBILITY_ICON,
-  LO_RESOURCE_DOWNLOAD_ICON,
-  LO_LANGUAGES_AVAILABLE_ICON,
-  BOOKMARK_ICON,
-  BOOKMARKED_ICON,
-  LO_RECOMMENDATIONS_ICON,
-  WHO_SHOULD_ATTEND_ICON,
-  DEFAULT_USER_SVG,
-  Warning_ICON,
-  YELLOW_ALERT_ICON,
-  PURCHASE_DETAILS_ICON,
-  LO_RESOURCE_LINK_ICON,
-  DOWNLOAD_ICON,
-} from '../../../utils/inline_svg';
+import { BOOKMARK_ICON, BOOKMARKED_ICON, DOWNLOAD_ICON } from '../../../utils/inline_svg';
+import { MODULE_COMPLETION_STATUS_ICON } from '../../../utils/icons/ModuleCompletionStatusIcon';
+import { CERTIFICATION_TYPE_ICON } from '../../../utils/icons/CertificationTypeIcon';
+import { CERTIFICATION_VALIDITY_ICON } from '../../../utils/icons/CertificationValidityIcon';
+import { CALENDAR_ICON } from '../../../utils/icons/CalendarIcon';
+import { INSTANCES_ICON } from '../../../utils/icons/InstancesIcon';
+import { BADGES_RECIEVED_ICON } from '../../../utils/icons/BadgesRecievedIcon';
+import { LO_SKILLS_ICON } from '../../../utils/icons/LoSkillsIcon';
+import { LO_AUTHORS_ICON } from '../../../utils/icons/LoAuthorsIcon';
+import { LO_JOBAID_ICON } from '../../../utils/icons/LoJobaidIcon';
+import { LO_RESOURCES_ICON } from '../../../utils/icons/LoResourcesIcon';
+import { NATIVE_EXTENSIBILITY_ICON } from '../../../utils/icons/NativeExtensibilityIcon';
+import { LO_RESOURCE_DOWNLOAD_ICON } from '../../../utils/icons/LoResourceDownloadIcon';
+import { LO_LANGUAGES_AVAILABLE_ICON } from '../../../utils/icons/LoLanguagesAvailableIcon';
+import { LO_RECOMMENDATIONS_ICON } from '../../../utils/icons/LoRecommendationsIcon';
+import { WHO_SHOULD_ATTEND_ICON } from '../../../utils/icons/WhoShouldAttendIcon';
+import { DEFAULT_USER_SVG } from '../../../utils/icons/DefaultUserSvg';
+import { Warning_ICON } from '../../../utils/icons/WarningIcon';
+import { YELLOW_ALERT_ICON } from '../../../utils/icons/YellowAlertIcon';
+import { PURCHASE_DETAILS_ICON } from '../../../utils/icons/PurchaseDetailsIcon';
+import { LO_RESOURCE_LINK_ICON } from '../../../utils/icons/LoResourceLinkIcon';
 import {
   PrimeAccount,
   PrimeExtension,
@@ -193,7 +189,9 @@ import { useUserContext } from '../../../contextProviders/userContextProvider';
 import { useDeviceTypeContext } from '../../../contextProviders/DeviceContextProvider';
 import { ALMPopup } from '../../ALMPopup';
 import { ALMPopupContent } from '../../ALMPopup/ALMPopup';
-import { Flex, ActionButton, Divider } from '@adobe/react-spectrum';
+import { Flex } from '@react-spectrum/layout';
+import { ActionButton } from '@react-spectrum/button';
+import { Divider } from '@react-spectrum/divider';
 import Visibility from '@spectrum-icons/workflow/Visibility';
 import BookmarkSingle from '@spectrum-icons/workflow/BookmarkSingle';
 import BookmarkSingleOutline from '@spectrum-icons/workflow/BookmarkSingleOutline';
@@ -706,7 +704,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         className={`${styles.label} ${styles.centerAlign} ${styles.PreRequisiteAlert}`}
         data-automationid="complete-prerequisite-message"
       >
-        {YELLOW_ALERT_ICON()}
+        {<YELLOW_ALERT_ICON />}
         {GetTranslation(`alm.overview.complete.prerequisite.message.${loType}`, true)}
       </p>
     );
@@ -1119,7 +1117,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           {GetTranslation('alm.training.flexLp.enrollmentDialogBox.instanceChangeMessage', true)}
         </p>
         <p className={styles.dialogBoxMessage}>
-          <span className={styles.warningIcon}>{Warning_ICON()}</span>
+          <span className={styles.warningIcon}>{<Warning_ICON />}</span>
           {GetTranslation('alm.training.flexLp.enrollmentDialogBox.pendingCourseMessage', true)}
         </p>
         <hr></hr>
@@ -1594,7 +1592,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         data-automationid="default-avatar"
         aria-label={GetTranslation('author.avatar.text')}
       >
-        {DEFAULT_USER_SVG()}
+        {<DEFAULT_USER_SVG />}
       </span>
       <span className={styles.externalAuthor} data-automationid={authorName}>
         {authorName}
@@ -1911,7 +1909,7 @@ const PrimeTrainingPageMetaData: React.FC<{
               }}
               key={id}
             >
-              {isExternalUrl ? LO_RESOURCE_LINK_ICON() : LO_RESOURCE_DOWNLOAD_ICON()}
+              {isExternalUrl ? <LO_RESOURCE_LINK_ICON /> : <LO_RESOURCE_DOWNLOAD_ICON />}
             </a>
           </div>
         );
@@ -1982,7 +1980,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   // Enrolled courses inside flex lp, for which instance not selected
   const instanceNotSelectedInfoText = (
     <p className={`${styles.label} ${styles.centerAlign}`}>
-      <span className={styles.warningIcon}>{Warning_ICON()}</span>
+      <span className={styles.warningIcon}>{<Warning_ICON />}</span>
       <span>{GetTranslation(`alm.overview.flexlp.course.instance.not.selected`, true)}</span>
     </p>
   );
@@ -2381,7 +2379,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
   const showTypeOfCertification = () => {
     return showCertificationType(
-      CERTIFICATION_TYPE_ICON(),
+      <CERTIFICATION_TYPE_ICON />,
       GetTranslation('alm.overview.certification.type', true),
       GetTranslation('alm.overview.certification.recurring'),
       GetTranslation('alm.overview.certification.non.recurring')
@@ -2389,7 +2387,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   };
   const showValidityOfCertification = () => {
     return showCertificationType(
-      CERTIFICATION_VALIDITY_ICON(),
+      <CERTIFICATION_VALIDITY_ICON />,
       GetTranslation('alm.overview.certification.validity', true),
       formatMessage(
         { id: 'alm.overview.certification.durationTime' },
@@ -2405,7 +2403,7 @@ const PrimeTrainingPageMetaData: React.FC<{
   const getInstanceDetailsHeader = useMemo(
     () => (
       <div className={styles.headerContainer}>
-        <div className={styles.metadataIcons}>{INSTANCES_ICON()}</div>
+        <div className={styles.metadataIcons}>{<INSTANCES_ICON />}</div>
         <div
           className={styles.headerText}
           data-automationid={GetTranslation('alm.instance.details')}
@@ -2488,7 +2486,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       showBadges && (
         <div className={styles.paddingSeperator}>
           <div className={styles.headerContainer}>
-            <div className={styles.metadataIcons}>{BADGES_RECIEVED_ICON()}</div>
+            <div className={styles.metadataIcons}>{<BADGES_RECIEVED_ICON />}</div>
             <div
               className={styles.headerText}
               data-automationid={GetTranslation('alm.overview.badge')}
@@ -2508,7 +2506,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       doLoSkillsExist && (
         <div className={styles.paddingSeperator}>
           <div className={styles.headerContainer}>
-            <div className={styles.metadataIcons}>{LO_SKILLS_ICON()}</div>
+            <div className={styles.metadataIcons}>{<LO_SKILLS_ICON />}</div>
             <div className={styles.headerText} data-automationid="skills-achieved">
               {GetTranslation(`alm.overview.skills.achieve.level.${loType}`, true)}
             </div>
@@ -2547,7 +2545,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         <div className={styles.authorHeader} data-automationid="avatar-image">
           {isLegacy ? (
             <span className={styles.cpauthorcircle} data-automationid="default-avatar">
-              {DEFAULT_USER_SVG()}
+              {<DEFAULT_USER_SVG />}
             </span>
           ) : (
             <img
@@ -2578,7 +2576,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       showAuthors && (
         <div className={styles.paddingSeperator}>
           <div className={styles.headerContainer}>
-            <div className={styles.metadataIcons}>{LO_AUTHORS_ICON()}</div>
+            <div className={styles.metadataIcons}>{<LO_AUTHORS_ICON />}</div>
             <div
               className={styles.headerText}
               data-automationid={GetTranslation('alm.text.author(s)')}
@@ -2599,7 +2597,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       whoShouldTake && (
         <div className={styles.paddingSeperator}>
           <div className={styles.headerContainer}>
-            <div className={styles.metadataIcons}>{WHO_SHOULD_ATTEND_ICON()}</div>
+            <div className={styles.metadataIcons}>{<WHO_SHOULD_ATTEND_ICON />}</div>
             <div className={styles.headerText} data-automationid="who-should-attend">
               {GetTranslation('alm.overview.who.should.attend')}
             </div>
@@ -2724,7 +2722,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       showJobAids && (
         <div className={styles.paddingSeperator}>
           <div className={styles.headerContainer}>
-            <div className={styles.metadataIcons}>{LO_JOBAID_ICON()}</div>
+            <div className={styles.metadataIcons}>{<LO_JOBAID_ICON />}</div>
             <div className={styles.headerText} data-automationid="JobAids">
               {GetTranslation('alm.training.jobAid', true)}
             </div>
@@ -2756,7 +2754,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       showResource && (
         <div className={styles.paddingSeperator}>
           <div className={styles.headerContainer}>
-            <div className={styles.metadataIcons}>{LO_RESOURCES_ICON()}</div>
+            <div className={styles.metadataIcons}>{<LO_RESOURCES_ICON />}</div>
             <div
               className={styles.headerText}
               data-automationid={formatMessage({
@@ -2783,7 +2781,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       overviewExtension && (
         <div className={styles.paddingSeperator}>
           <div className={styles.headerContainer}>
-            <div className={styles.metadataIcons}>{NATIVE_EXTENSIBILITY_ICON()}</div>
+            <div className={styles.metadataIcons}>{<NATIVE_EXTENSIBILITY_ICON />}</div>
             <div className={styles.headerText}>
               {GetTranslation('alm.extension.overview.other.details')}
             </div>
@@ -2806,7 +2804,7 @@ const PrimeTrainingPageMetaData: React.FC<{
       alternativesLangAvailable.length > 0 && (
         <div className={styles.paddingSeperator}>
           <div className={styles.headerContainer} data-automationid="alternate-languages-available">
-            <div className={styles.metadataIcons}>{LO_LANGUAGES_AVAILABLE_ICON()}</div>
+            <div className={styles.metadataIcons}>{<LO_LANGUAGES_AVAILABLE_ICON />}</div>
             <div className={styles.headerText}>
               {formatMessage({
                 id: 'alm.overview.alternativesAvailable',
@@ -3400,7 +3398,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         {showPriceDetails && (
           <div className={styles.paddingSeperator}>
             <div className={styles.headerContainer}>
-              <div className={styles.metadataIcons}>{PURCHASE_DETAILS_ICON()}</div>
+              <div className={styles.metadataIcons}>{<PURCHASE_DETAILS_ICON />}</div>
               <div
                 className={styles.headerText}
                 data-automationid={GetTranslation('alm.purchase.details')}
@@ -3420,7 +3418,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         {isCompletionStatusAvailable() && (
           <div className={styles.paddingSeperator}>
             <div className={styles.headerContainer}>
-              <div className={styles.metadataIcons}>{MODULE_COMPLETION_STATUS_ICON()}</div>
+              <div className={styles.metadataIcons}>{<MODULE_COMPLETION_STATUS_ICON />}</div>
               <div
                 className={styles.headerText}
                 data-automationid={GetTranslation('alm.module.completion.requirement')}
@@ -3449,7 +3447,7 @@ const PrimeTrainingPageMetaData: React.FC<{
           (showEnrollmentDeadlineData || completionDeadline || showUnenrollmentDeadlineData) && (
             <div className={styles.paddingSeperator}>
               <div className={styles.headerContainer} data-automationid="deadlines">
-                {CALENDAR_ICON()}
+                {<CALENDAR_ICON />}
                 <div className={styles.headerText}>
                   {GetTranslation('alm.overview.deadline', true)}
                 </div>
@@ -3467,7 +3465,7 @@ const PrimeTrainingPageMetaData: React.FC<{
         {isRecommendationAvailable && (
           <div className={styles.paddingSeperator}>
             <div className={styles.headerContainer}>
-              {LO_RECOMMENDATIONS_ICON()}
+              {<LO_RECOMMENDATIONS_ICON />}
               <div className={styles.headerText} data-automationid={recommendationText}>
                 {recommendationText}
               </div>

@@ -66,9 +66,7 @@ jest.mock('@utils/lo-utils', () => ({
   checkIsLockedForDisplay: () => false,
 }));
 
-jest.mock('@utils/inline_svg', () => ({
-  ERROR_ICON_SVG: () => '<svg>Error</svg>',
-}));
+jest.mock('../../../almLib/utils/icons/ErrorIconSvg', () => ({ ERROR_ICON_SVG: () => '<svg>Error</svg>' }));
 
 jest.mock('@components/TrainingOverview/PrimeTrainingItemContainerHeader', () => ({
   PrimeTrainingItemContainerHeader: ({ name }: any) => (

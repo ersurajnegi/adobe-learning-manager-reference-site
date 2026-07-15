@@ -31,14 +31,19 @@ import {
 } from '../../../utils/translationService';
 import React from 'react';
 import { useCompliance } from '../../../hooks/compliance';
-import { EMPTY_STATE_CARD, COMPLIANCE_MORE_ENROLLMENTS } from '../../../utils/inline_svg';
+
+import { EMPTY_STATE_CARD } from '../../../utils/icons/EmptyStateCard';
+import { COMPLIANCE_MORE_ENROLLMENTS } from '../../../utils/icons/ComplianceMoreEnrollments';
 import {
   getDonutDimensions,
   GetFormattedDateForCompliance,
   getIsCustomPage,
 } from '../../../utils/widgets/utils';
 import { GetTileColor, GetTileImageFromId } from '../../../utils/themes';
-import { Divider, Item, Picker, StatusLight } from '@adobe/react-spectrum';
+import { Divider } from '@react-spectrum/divider';
+import { Item } from '@react-stately/collections';
+import { Picker } from '@react-spectrum/picker';
+import { StatusLight } from '@react-spectrum/statuslight';
 import { getALMObject } from '../../../utils/global';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
 import ALMStripWidgetHeader from '../../CustomPages/ALMStripWidgetHeader/ALMStripWidgetHeader';
@@ -269,7 +274,7 @@ const ALMCompliance = (props: any) => {
         data-automationid="compliance-empty-state"
         key="compliance-empty-state"
       >
-        <div>{EMPTY_STATE_CARD()}</div>
+        <div>{<EMPTY_STATE_CARD />}</div>
         <div className={styles.emptyBodyText}>{emptyMessage}</div>
       </div>
     );
@@ -560,7 +565,7 @@ const ALMCompliance = (props: any) => {
 
     return (
       <div className={styles.moreEnrollments} data-automationid="view-more-enrollments">
-        <div className={styles.moreEnrollmentsIcon}>{COMPLIANCE_MORE_ENROLLMENTS()}</div>
+        <div className={styles.moreEnrollmentsIcon}>{<COMPLIANCE_MORE_ENROLLMENTS />}</div>
         <div
           className={styles.moreEnrollmentsText}
           data-automationid="compliance-more-enrollments-text"

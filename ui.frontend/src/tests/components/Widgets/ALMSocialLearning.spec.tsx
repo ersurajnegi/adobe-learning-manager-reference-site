@@ -75,9 +75,11 @@ jest.mock('@utils/widgets/base/EventHandlingBase', () => ({
   SendLinkEvent: (link: string) => mockSendLinkEvent(link),
 }));
 
-jest.mock('@utils/inline_svg', () => ({
-  DEFAULT_USER_AVATAR_SVG: (altText: string) => <svg data-testid="default-avatar">{altText}</svg>,
-  SOCIAL_EMPTY_STATE_SVG: (altText: string) => <svg data-testid="social-empty-state-image">{altText}</svg>,
+jest.mock('../../../almLib/utils/icons/DefaultUserAvatarSvg', () => ({
+  DEFAULT_USER_AVATAR_SVG: ({ text }: { text: string }) => <svg data-testid="default-avatar">{text}</svg>,
+}));
+jest.mock('../../../almLib/utils/icons/SocialEmptyStateSvg', () => ({
+  SOCIAL_EMPTY_STATE_SVG: ({ text }: { text: string }) => <svg data-testid="social-empty-state-image">{text}</svg>,
 }));
 
 jest.mock('@components/Common/ALMImage', () => ({

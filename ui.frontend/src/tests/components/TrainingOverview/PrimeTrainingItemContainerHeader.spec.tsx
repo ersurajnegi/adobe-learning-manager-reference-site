@@ -90,9 +90,7 @@ jest.mock('../../../almLib/utils/translationService', () => ({
   formatMap: {},
 }));
 
-jest.mock('../../../almLib/utils/inline_svg', () => ({
-  ALTERNATE_COMPLETION_ICON: () => <span data-testid="alternate-icon">Alt</span>,
-}));
+jest.mock('../../../almLib/utils/icons/AlternateCompletionIcon', () => ({ ALTERNATE_COMPLETION_ICON: () => <span data-testid="alternate-icon">Alt</span> }));
 
 jest.mock('../../../almLib/components/ALMRatings', () => ({
   ALMStarRating: () => <div data-testid="star-rating">★★★★☆</div>,

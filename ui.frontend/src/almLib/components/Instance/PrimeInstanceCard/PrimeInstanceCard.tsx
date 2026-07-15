@@ -11,7 +11,7 @@ governing permissions and limitations under the License.
 */
 /* eslint-disable no-script-url */
 /* eslint-disable jsx-a11y/anchor-is-valid */
-import { ProgressBar } from '@adobe/react-spectrum';
+import { ProgressBar } from '@react-spectrum/progress';
 import Calendar from '@spectrum-icons/workflow/Calendar';
 import { useMemo, useState } from 'react';
 import { useIntl } from 'react-intl';
@@ -24,7 +24,8 @@ import {
   getPreferredLocalizedMetadata,
 } from '../../../utils/translationService';
 import styles from './PrimeInstanceCard.module.css';
-import { THREE_DOTS_MENU_SVG } from '../../../utils/inline_svg';
+
+import { THREE_DOTS_MENU_SVG } from '../../../utils/icons/ThreeDotsMenuSvg';
 import { getFormattedPrice } from '../../../utils/price';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
 
@@ -70,7 +71,7 @@ const PrimeInstanceCard = (props: any) => {
     setIsHovered(false);
   };
 
-  const extraIconHtml = <div className={styles.extraIcon}>{THREE_DOTS_MENU_SVG()}</div>;
+  const extraIconHtml = <div className={styles.extraIcon}>{<THREE_DOTS_MENU_SVG />}</div>;
 
   const skillsAsString = props.skill;
 

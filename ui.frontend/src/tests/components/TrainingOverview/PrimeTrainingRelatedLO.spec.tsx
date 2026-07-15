@@ -23,13 +23,8 @@ jest.mock('@utils/translationService', () => ({
   GetTranslationsReplaced: (_key: string, params?: any) => `Bookmark ${params?.relatedLo}`,
 }));
 
-jest.mock('@utils/inline_svg', () => {
-  const R = require('react');
-  return {
-    BOOKMARK_ICON: () => R.createElement('span', { 'data-testid': 'bookmark-icon' }),
-    BOOKMARKED_ICON: () => R.createElement('span', { 'data-testid': 'bookmarked-icon' }),
-  };
-});
+jest.mock('../../../almLib/utils/icons/BookmarkIcon', () => ({ BOOKMARK_ICON: () => require('react').createElement('span', { 'data-testid': 'bookmark-icon' }) }));
+jest.mock('../../../almLib/utils/icons/BookmarkedIcon', () => ({ BOOKMARKED_ICON: () => require('react').createElement('span', { 'data-testid': 'bookmarked-icon' }) }));
 
 jest.mock('@utils/global', () => ({
   getALMObject: jest.fn(() => ({

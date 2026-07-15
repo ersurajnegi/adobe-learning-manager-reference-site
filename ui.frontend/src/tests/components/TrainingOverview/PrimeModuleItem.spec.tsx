@@ -163,38 +163,36 @@ jest.mock('@spectrum-icons/workflow/Info', () => ({
 const makeInlineSvgMock = (testId: string) => () =>
   React.createElement('svg', { 'data-testid': testId });
 
-jest.mock('@utils/inline_svg', () => ({
-  CLASSROOM_SVG: makeInlineSvgMock('classroom-svg'),
-  VIRTUAL_CLASSROOM_SVG: makeInlineSvgMock('vc-svg'),
-  SCORM_SVG: makeInlineSvgMock('scorm-svg'),
-  ACTIVITY_SVG: makeInlineSvgMock('activity-svg'),
-  ERROR_ICON_SVG: makeInlineSvgMock('error-icon'),
-  SOCIAL_CANCEL_SVG: makeInlineSvgMock('cancel-svg'),
-  CALENDAR_SVG: makeInlineSvgMock('calendar-svg'),
-  CLOCK_SVG: makeInlineSvgMock('clock-svg'),
-  INSTRUCTOR_SVG: makeInlineSvgMock('instructor-svg'),
-  VENUE_SVG: makeInlineSvgMock('venue-svg'),
-  SEATS_SVG: makeInlineSvgMock('seats-svg'),
-  LINK_SVG: makeInlineSvgMock('link-svg'),
-  MOVIE_CAMERA_SVG: makeInlineSvgMock('camera-svg'),
-  TRANSCRIPT_SVG: makeInlineSvgMock('transcript-svg'),
-  NOTICE_ICON: makeInlineSvgMock('notice-icon'),
-  VIDEO_SVG: makeInlineSvgMock('video-svg'),
-  PDF_SVG: makeInlineSvgMock('pdf-svg'),
-  DOC_SVG: makeInlineSvgMock('doc-svg'),
-  PPT_SVG: makeInlineSvgMock('ppt-svg'),
-  XLS_SVG: makeInlineSvgMock('xls-svg'),
-  AUDIO_SVG: makeInlineSvgMock('audio-svg'),
-  CAPTIVATE_SVG: makeInlineSvgMock('captivate-svg'),
-  PRESENTER_SVG: makeInlineSvgMock('presenter-svg'),
-  QUIZ_SVG: makeInlineSvgMock('quiz-svg'),
-  HTML_SVG: makeInlineSvgMock('html-svg'),
-  LTI_ICON: makeInlineSvgMock('lti-icon'),
-  MODULE_PASSED_ICON: makeInlineSvgMock('module-passed'),
-  MODULE_FAILED_ICON: makeInlineSvgMock('module-failed'),
-  MODULE_IN_PROGRESS: makeInlineSvgMock('module-progress'),
-  VIRTUAL_COACH_MODULE_ICON: makeInlineSvgMock('virtual-coach-module-icon'),
-}));
+jest.mock('../../../almLib/utils/icons/ClassroomSvg', () => ({ CLASSROOM_SVG: makeInlineSvgMock('classroom-svg') }));
+jest.mock('../../../almLib/utils/icons/VirtualClassroomSvg', () => ({ VIRTUAL_CLASSROOM_SVG: makeInlineSvgMock('vc-svg') }));
+jest.mock('../../../almLib/utils/icons/ScormSvg', () => ({ SCORM_SVG: makeInlineSvgMock('scorm-svg') }));
+jest.mock('../../../almLib/utils/icons/ActivitySvg', () => ({ ACTIVITY_SVG: makeInlineSvgMock('activity-svg') }));
+jest.mock('../../../almLib/utils/icons/ErrorIconSvg', () => ({ ERROR_ICON_SVG: makeInlineSvgMock('error-icon') }));
+jest.mock('../../../almLib/utils/icons/SocialCancelSvg', () => ({ SOCIAL_CANCEL_SVG: makeInlineSvgMock('cancel-svg') }));
+jest.mock('../../../almLib/utils/icons/CalendarSvg', () => ({ CALENDAR_SVG: makeInlineSvgMock('calendar-svg') }));
+jest.mock('../../../almLib/utils/icons/ClockSvg', () => ({ CLOCK_SVG: makeInlineSvgMock('clock-svg') }));
+jest.mock('../../../almLib/utils/icons/InstructorSvg', () => ({ INSTRUCTOR_SVG: makeInlineSvgMock('instructor-svg') }));
+jest.mock('../../../almLib/utils/icons/VenueSvg', () => ({ VENUE_SVG: makeInlineSvgMock('venue-svg') }));
+jest.mock('../../../almLib/utils/icons/SeatsSvg', () => ({ SEATS_SVG: makeInlineSvgMock('seats-svg') }));
+jest.mock('../../../almLib/utils/icons/LinkSvg', () => ({ LINK_SVG: makeInlineSvgMock('link-svg') }));
+jest.mock('../../../almLib/utils/icons/MovieCameraSvg', () => ({ MOVIE_CAMERA_SVG: makeInlineSvgMock('camera-svg') }));
+jest.mock('../../../almLib/utils/icons/TranscriptSvg', () => ({ TRANSCRIPT_SVG: makeInlineSvgMock('transcript-svg') }));
+jest.mock('../../../almLib/utils/icons/NoticeIcon', () => ({ NOTICE_ICON: makeInlineSvgMock('notice-icon') }));
+jest.mock('../../../almLib/utils/icons/VideoSvg', () => ({ VIDEO_SVG: makeInlineSvgMock('video-svg') }));
+jest.mock('../../../almLib/utils/icons/PdfSvg', () => ({ PDF_SVG: makeInlineSvgMock('pdf-svg') }));
+jest.mock('../../../almLib/utils/icons/DocSvg', () => ({ DOC_SVG: makeInlineSvgMock('doc-svg') }));
+jest.mock('../../../almLib/utils/icons/PptSvg', () => ({ PPT_SVG: makeInlineSvgMock('ppt-svg') }));
+jest.mock('../../../almLib/utils/icons/XlsSvg', () => ({ XLS_SVG: makeInlineSvgMock('xls-svg') }));
+jest.mock('../../../almLib/utils/icons/AudioSvg', () => ({ AUDIO_SVG: makeInlineSvgMock('audio-svg') }));
+jest.mock('../../../almLib/utils/icons/CaptivateSvg', () => ({ CAPTIVATE_SVG: makeInlineSvgMock('captivate-svg') }));
+jest.mock('../../../almLib/utils/icons/PresenterSvg', () => ({ PRESENTER_SVG: makeInlineSvgMock('presenter-svg') }));
+jest.mock('../../../almLib/utils/icons/QuizSvg', () => ({ QUIZ_SVG: makeInlineSvgMock('quiz-svg') }));
+jest.mock('../../../almLib/utils/icons/HtmlSvg', () => ({ HTML_SVG: makeInlineSvgMock('html-svg') }));
+jest.mock('../../../almLib/utils/icons/LtiIcon', () => ({ LTI_ICON: makeInlineSvgMock('lti-icon') }));
+jest.mock('../../../almLib/utils/icons/ModulePassedIcon', () => ({ MODULE_PASSED_ICON: makeInlineSvgMock('module-passed') }));
+jest.mock('../../../almLib/utils/icons/ModuleFailedIcon', () => ({ MODULE_FAILED_ICON: makeInlineSvgMock('module-failed') }));
+jest.mock('../../../almLib/utils/icons/ModuleInProgress', () => ({ MODULE_IN_PROGRESS: makeInlineSvgMock('module-progress') }));
+jest.mock('../../../almLib/utils/icons/VirtualCoachModuleIcon', () => ({ VIRTUAL_COACH_MODULE_ICON: makeInlineSvgMock('virtual-coach-module-icon') }));
 
 jest.mock('@components/Common/ALMTooltip', () => ({
   ALMTooltip: ({ message }: any) => <span data-testid="tooltip">{message}</span>,
@@ -347,6 +345,16 @@ describe('PrimeModuleItem', () => {
     });
 
     it('elearningContentType_showsScormIcon', () => {
+      renderWithIntl(<PrimeModuleItem {...defaultProps} />);
+
+      expect(screen.getByTestId('scorm-svg')).toBeInTheDocument();
+    });
+
+    it('unmappedContentType_fallsBackToScormIconAndTitle', () => {
+      // contentType not present in moduleIconMap -> optional chaining yields undefined,
+      // exercising the `?? <SCORM_SVG />` / `?? 'alm.text.scorm12'` fallback branches.
+      mockUseResource.mockReturnValue({ ...mockResource, contentType: 'UnknownType' });
+
       renderWithIntl(<PrimeModuleItem {...defaultProps} />);
 
       expect(screen.getByTestId('scorm-svg')).toBeInTheDocument();

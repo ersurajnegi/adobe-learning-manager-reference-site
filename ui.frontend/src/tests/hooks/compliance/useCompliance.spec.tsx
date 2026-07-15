@@ -279,7 +279,11 @@ describe('useCompliance', () => {
         result = renderHook(() => useCompliance(false)).result;
       });
 
+      // End-of-day, not the exact current instant: getDeadlineCategory() takes
+      // its own `new Date()` snapshot internally, so a deadline of "right now"
+      // races the clock and can go negative (OVERDUE) by a few milliseconds.
       const today = new Date();
+      today.setHours(23, 59, 59, 999);
 
       const category = result.current.getDeadlineCategory(today.toISOString());
       expect(category).toBe('UPCOMING');

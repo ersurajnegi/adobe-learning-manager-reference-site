@@ -31,14 +31,9 @@ jest.mock('../../../almLib/common/Alert/useAlert', () => ({
   useAlert: () => [mockAlert],
 }));
 
-jest.mock('../../../almLib/utils/inline_svg', () => {
-  const R = require('react');
-  return {
-    JOBAID_ICON_ADD: () => R.createElement('svg', { 'data-testid': 'add-icon' }),
-    JOBAID_ICON_REMOVE: () => R.createElement('svg', { 'data-testid': 'remove-icon' }),
-    VIRTUAL_COACH_JOB_AID_ICON: () => R.createElement('svg', { 'data-testid': 'virtual-coach-icon' }),
-  };
-});
+jest.mock('../../../almLib/utils/icons/JobaidIconAdd', () => ({ JOBAID_ICON_ADD: () => require('react').createElement('svg', { 'data-testid': 'add-icon' }) }));
+jest.mock('../../../almLib/utils/icons/JobaidIconRemove', () => ({ JOBAID_ICON_REMOVE: () => require('react').createElement('svg', { 'data-testid': 'remove-icon' }) }));
+jest.mock('../../../almLib/utils/icons/VirtualCoachJobAidIcon', () => ({ VIRTUAL_COACH_JOB_AID_ICON: () => require('react').createElement('svg', { 'data-testid': 'virtual-coach-icon' }) }));
 
 // ─── Fixtures ────────────────────────────────────────────────────────────────
 

@@ -9,7 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { ProgressBar } from '@adobe/react-spectrum';
+import { ProgressBar } from '@react-spectrum/progress';
 import Asterisk from '@spectrum-icons/workflow/Asterisk';
 import CheckmarkCircle from '@spectrum-icons/workflow/CheckmarkCircle';
 import LockClosed from '@spectrum-icons/workflow/LockClosed';
@@ -63,37 +63,37 @@ import {
   launchContentUrlInNewWindow,
 } from '../../../utils/global';
 import {
-  ACTIVITY_SVG,
-  AUDIO_SVG,
-  CAPTIVATE_SVG,
-  CLASSROOM_SVG,
-  DOC_SVG,
-  PDF_SVG,
-  PPT_SVG,
-  PRESENTER_SVG,
-  QUIZ_SVG,
-  SCORM_SVG,
-  HTML_SVG,
-  SOCIAL_CANCEL_SVG,
-  CALENDAR_SVG,
-  CLOCK_SVG,
-  INSTRUCTOR_SVG,
-  LINK_SVG,
-  VENUE_SVG,
-  MOVIE_CAMERA_SVG,
-  SEATS_SVG,
-  TRANSCRIPT_SVG,
-  VIDEO_SVG,
-  VIRTUAL_CLASSROOM_SVG,
-  XLS_SVG,
-  ERROR_ICON_SVG,
-  LTI_ICON,
-  NOTICE_ICON,
   MODULE_PASSED_ICON,
   MODULE_FAILED_ICON,
   MODULE_IN_PROGRESS,
-  VIRTUAL_COACH_MODULE_ICON,
 } from '../../../utils/inline_svg';
+import { ACTIVITY_SVG } from '../../../utils/icons/ActivitySvg';
+import { AUDIO_SVG } from '../../../utils/icons/AudioSvg';
+import { CAPTIVATE_SVG } from '../../../utils/icons/CaptivateSvg';
+import { CLASSROOM_SVG } from '../../../utils/icons/ClassroomSvg';
+import { DOC_SVG } from '../../../utils/icons/DocSvg';
+import { PDF_SVG } from '../../../utils/icons/PdfSvg';
+import { PPT_SVG } from '../../../utils/icons/PptSvg';
+import { PRESENTER_SVG } from '../../../utils/icons/PresenterSvg';
+import { QUIZ_SVG } from '../../../utils/icons/QuizSvg';
+import { SCORM_SVG } from '../../../utils/icons/ScormSvg';
+import { HTML_SVG } from '../../../utils/icons/HtmlSvg';
+import { SOCIAL_CANCEL_SVG } from '../../../utils/icons/SocialCancelSvg';
+import { CALENDAR_SVG } from '../../../utils/icons/CalendarSvg';
+import { CLOCK_SVG } from '../../../utils/icons/ClockSvg';
+import { INSTRUCTOR_SVG } from '../../../utils/icons/InstructorSvg';
+import { LINK_SVG } from '../../../utils/icons/LinkSvg';
+import { VENUE_SVG } from '../../../utils/icons/VenueSvg';
+import { MOVIE_CAMERA_SVG } from '../../../utils/icons/MovieCameraSvg';
+import { SEATS_SVG } from '../../../utils/icons/SeatsSvg';
+import { TRANSCRIPT_SVG } from '../../../utils/icons/TranscriptSvg';
+import { VIDEO_SVG } from '../../../utils/icons/VideoSvg';
+import { VIRTUAL_CLASSROOM_SVG } from '../../../utils/icons/VirtualClassroomSvg';
+import { XLS_SVG } from '../../../utils/icons/XlsSvg';
+import { ERROR_ICON_SVG } from '../../../utils/icons/ErrorIconSvg';
+import { LTI_ICON } from '../../../utils/icons/LtiIcon';
+import { NOTICE_ICON } from '../../../utils/icons/NoticeIcon';
+import { VIRTUAL_COACH_MODULE_ICON } from '../../../utils/icons/VirtualCoachModuleIcon';
 import {
   arePrerequisitesEnforcedAndCompleted,
   checkIsEnrolled,
@@ -132,27 +132,27 @@ interface ActionMap {
   Classroom: string;
 }
 const moduleIconMap = {
-  Classroom: { icon: CLASSROOM_SVG(), title: 'alm.catalog.card.classroom' },
+  Classroom: { icon: <CLASSROOM_SVG />, title: 'alm.catalog.card.classroom' },
   [VIRTUAL_CLASSROOM]: {
-    icon: VIRTUAL_CLASSROOM_SVG(),
+    icon: <VIRTUAL_CLASSROOM_SVG />,
     title: 'alm.catalog.card.virtual.classroom',
   },
-  Elearning: { icon: SCORM_SVG(), title: 'alm.text.scorm12' },
-  Activity: { icon: ACTIVITY_SVG(), title: 'alm.catalog.card.activity' },
-  VIDEO: { icon: VIDEO_SVG(), title: 'alm.text.video' },
-  PPT: { icon: PPT_SVG(), title: 'alm.text.powerpoint' },
-  DOC: { icon: DOC_SVG(), title: 'alm.text.document' },
-  PDF: { icon: PDF_SVG(), title: 'alm.text.pdf' },
-  XLS: { icon: XLS_SVG(), title: 'alm.text.excel' },
-  AUDIO: { icon: AUDIO_SVG(), title: 'alm.text.audio' },
-  CP: { icon: CAPTIVATE_SVG(), title: 'alm.text.adobeCaptivate' },
-  PR: { icon: PRESENTER_SVG(), title: 'alm.text.adobePresenter' },
-  QUIZ: { icon: QUIZ_SVG(), title: 'alm.text.quiz' },
-  LTI: { icon: LTI_ICON(), title: 'alm.text.lti' },
-  HTML: { icon: HTML_SVG(), title: 'alm.text.HTML' },
-  SCORM2004: { icon: SCORM_SVG(), title: 'alm.text.scorm2004' },
-  TINCAN: { icon: SCORM_SVG(), title: 'alm.text.tincan' },
-  AI_COACH: { icon: VIRTUAL_COACH_MODULE_ICON(), title: 'alm.text.aiCoach' },
+  Elearning: { icon: <SCORM_SVG />, title: 'alm.text.scorm12' },
+  Activity: { icon: <ACTIVITY_SVG />, title: 'alm.catalog.card.activity' },
+  VIDEO: { icon: <VIDEO_SVG />, title: 'alm.text.video' },
+  PPT: { icon: <PPT_SVG />, title: 'alm.text.powerpoint' },
+  DOC: { icon: <DOC_SVG />, title: 'alm.text.document' },
+  PDF: { icon: <PDF_SVG />, title: 'alm.text.pdf' },
+  XLS: { icon: <XLS_SVG />, title: 'alm.text.excel' },
+  AUDIO: { icon: <AUDIO_SVG />, title: 'alm.text.audio' },
+  CP: { icon: <CAPTIVATE_SVG />, title: 'alm.text.adobeCaptivate' },
+  PR: { icon: <PRESENTER_SVG />, title: 'alm.text.adobePresenter' },
+  QUIZ: { icon: <QUIZ_SVG />, title: 'alm.text.quiz' },
+  LTI: { icon: <LTI_ICON />, title: 'alm.text.lti' },
+  HTML: { icon: <HTML_SVG />, title: 'alm.text.HTML' },
+  SCORM2004: { icon: <SCORM_SVG />, title: 'alm.text.scorm2004' },
+  TINCAN: { icon: <SCORM_SVG />, title: 'alm.text.tincan' },
+  AI_COACH: { icon: <VIRTUAL_COACH_MODULE_ICON />, title: 'alm.text.aiCoach' },
 };
 
 const FIFTEEN_MINUTES = 15 * 60 * 1000;
@@ -391,7 +391,7 @@ const PrimeModuleItem: React.FC<{
     return GetTranslation('alm.overview.weightage.none', true);
   };
 
-  const moduleIcon = moduleIconMap[resource.contentType as keyof ActionMap]?.icon ?? SCORM_SVG();
+  const moduleIcon = moduleIconMap[resource.contentType as keyof ActionMap]?.icon ?? <SCORM_SVG />;
   const moduleIconTitle = GetTranslation(
     moduleIconMap[resource.contentType as keyof ActionMap]?.title ?? 'alm.text.scorm12',
     true
@@ -1411,7 +1411,7 @@ const PrimeModuleItem: React.FC<{
                   })}
                   onClick={cancelClickHandler}
                 >
-                  {SOCIAL_CANCEL_SVG()}
+                  {<SOCIAL_CANCEL_SVG />}
                 </button>
               </div>
             )}
@@ -1495,7 +1495,7 @@ const getDescriptionTemplate = (
   if (isClassroomOrVC && !hasSessionDetails) {
     return (
       <div className={`${styles.noSessionDetails} ${styles.moduleDescription}`}>
-        {ERROR_ICON_SVG()}
+        {<ERROR_ICON_SVG />}
         {formatMessage({
           id: 'alm.module.session.detail',
           defaultMessage: 'No session details have been updated',
@@ -1604,7 +1604,7 @@ const getSessionsTemplate = (
   return (
     <div className={styles.metaDataContainer}>
       <div className={metadataClass} data-automationid={`${moduleName}-date`}>
-        {getSessionMetaDataIcon(CALENDAR_SVG(), `${moduleName}-dateAndTime-icon`)}
+        {getSessionMetaDataIcon(<CALENDAR_SVG />, `${moduleName}-dateAndTime-icon`)}
         <div className={styles.details}>
           <span className={styles.detailsHeader} data-automationid={`${moduleName}-date-header`}>
             {GetTranslation('alm.overview.session.date.header')}
@@ -1621,7 +1621,7 @@ const getSessionsTemplate = (
         </div>
       </div>
       <div className={metadataClass} data-automationid={`${moduleName}-duration`}>
-        {getSessionMetaDataIcon(CLOCK_SVG(), `${moduleName}-duration-icon`)}
+        {getSessionMetaDataIcon(<CLOCK_SVG />, `${moduleName}-duration-icon`)}
         <div className={styles.details}>
           <span
             className={styles.detailsHeader}
@@ -1634,7 +1634,7 @@ const getSessionsTemplate = (
       </div>
       {showSeatLimit && (
         <div className={metadataClass} data-automationid={`${moduleName}-seat-limit`}>
-          {getSessionMetaDataIcon(SEATS_SVG(), `${moduleName}-seatLimit-icon`)}
+          {getSessionMetaDataIcon(<SEATS_SVG />, `${moduleName}-seatLimit-icon`)}
           <div className={styles.details}>
             <span
               className={styles.detailsHeader}
@@ -1648,7 +1648,7 @@ const getSessionsTemplate = (
       )}
       {!showSeatLimit && isClassroomOrVC && (
         <div className={metadataClass} data-automationid={`${moduleName}-seat-limit`}>
-          {getSessionMetaDataIcon(SEATS_SVG(), `${moduleName}-seatLimit-icon`)}
+          {getSessionMetaDataIcon(<SEATS_SVG />, `${moduleName}-seatLimit-icon`)}
           <div className={styles.details}>
             <span
               className={styles.detailsHeader}
@@ -1663,7 +1663,7 @@ const getSessionsTemplate = (
         </div>
       )}
       <div className={metadataClass} data-automationid={`${moduleName}-instructor`}>
-        {getSessionMetaDataIcon(INSTRUCTOR_SVG(), `${moduleName}-instructor-icon`)}
+        {getSessionMetaDataIcon(<INSTRUCTOR_SVG />, `${moduleName}-instructor-icon`)}
         <div className={styles.details}>
           <span
             className={styles.detailsHeader}
@@ -1679,7 +1679,7 @@ const getSessionsTemplate = (
           {loResource.sessionRecordingInfo?.length > 0 && (
             <>
               <div className={metadataClass} data-automationid={`${moduleName}-recordings`}>
-                {getSessionMetaDataIcon(MOVIE_CAMERA_SVG(), `${moduleName}-recordings-icon`)}
+                {getSessionMetaDataIcon(<MOVIE_CAMERA_SVG />, `${moduleName}-recordings-icon`)}
                 <div className={styles.details}>
                   <span
                     className={styles.detailsHeader}
@@ -1721,7 +1721,7 @@ const getSessionsTemplate = (
               </div>
               {showSessionTranscript() && (
                 <div className={metadataClass} data-automationid={`${moduleName}-transcript`}>
-                  {getSessionMetaDataIcon(TRANSCRIPT_SVG(), `${moduleName}-transcript-icon`)}
+                  {getSessionMetaDataIcon(<TRANSCRIPT_SVG />, `${moduleName}-transcript-icon`)}
                   <div className={styles.details}>
                     <span
                       className={styles.detailsHeader}
@@ -1759,7 +1759,7 @@ const getSessionsTemplate = (
           )}
           {showVcLink(resource) && (
             <div className={styles.metadata} data-automationid={`${moduleName}-vc-link-container`}>
-              {getSessionMetaDataIcon(LINK_SVG(), `${moduleName}-url-icon`)}
+              {getSessionMetaDataIcon(<LINK_SVG />, `${moduleName}-url-icon`)}
               <div className={styles.details}>
                 <span
                   className={styles.detailsHeader}
@@ -1787,7 +1787,7 @@ const getSessionsTemplate = (
       )}
       {resource.room && (
         <div className={styles.metadata} data-automationid={`${moduleName}-room-details`}>
-          {getSessionMetaDataIcon(VENUE_SVG(), `${moduleName}-location-icon`)}
+          {getSessionMetaDataIcon(<VENUE_SVG />, `${moduleName}-location-icon`)}
           <div className={styles.details}>
             <span
               className={styles.detailsHeader}
@@ -1828,7 +1828,7 @@ const getSessionsTemplate = (
       )}
       {!resource.room && (
         <div className={styles.metadata} data-automationid={`${moduleName}-room-details`}>
-          {getSessionMetaDataIcon(VENUE_SVG(), `${moduleName}-location-icon`)}
+          {getSessionMetaDataIcon(<VENUE_SVG />, `${moduleName}-location-icon`)}
           <div className={styles.details}>
             <span
               className={styles.detailsHeader}

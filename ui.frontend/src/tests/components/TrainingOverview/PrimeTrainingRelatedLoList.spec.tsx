@@ -62,9 +62,7 @@ jest.mock('@utils/translationService', () => ({
   },
 }));
 
-jest.mock('@utils/inline_svg', () => ({
-  CROSS_ICON: () => '<svg>X</svg>',
-}));
+jest.mock('../../../almLib/utils/icons/CrossIcon', () => ({ CROSS_ICON: () => '<svg>X</svg>' }));
 
 jest.mock('@components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper', () => ({
   showEffectivenessIndex: () => true,

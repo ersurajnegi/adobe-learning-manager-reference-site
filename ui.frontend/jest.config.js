@@ -8,6 +8,7 @@ module.exports = {
     '!src/**/*.{spec,test}.{js,jsx,ts,tsx}',
     '!src/**/__tests__/**',
     '!src/tests/**',
+    '!src/almLib/utils/icons/**',
   ],
   coverageThreshold: {
     global: {

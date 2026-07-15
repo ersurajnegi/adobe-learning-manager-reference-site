@@ -34,12 +34,10 @@ import {
 } from '../../../utils/widgets/utils';
 
 import { usePrimeStrip } from '../../../hooks';
-import {
-  DOWN_ARROW_FILLED,
-  EMPTY_CARD_SVG,
-  LEFT_ARROW_SVG,
-  SEARCH_ICON_SVG,
-} from '../../../utils/inline_svg';
+import { SEARCH_ICON_SVG } from '../../../utils/inline_svg';
+import { DOWN_ARROW_FILLED } from '../../../utils/icons/DownArrowFilled';
+import { EMPTY_CARD_SVG } from '../../../utils/icons/EmptyCardSvg';
+import { LEFT_ARROW_SVG } from '../../../utils/icons/LeftArrowSvg';
 import { PrimeLearningObject, PrimeTemplateConfig } from '../../../models';
 import {
   GetSkillsPageLink,
@@ -698,7 +696,7 @@ const ALMPrimeStrip = (props: any) => {
           onClick={() => rollAPage(false)}
           className={`${styles.navIcon} ${styles.left}`}
         >
-          {LEFT_ARROW_SVG()}
+          {<LEFT_ARROW_SVG />}
         </button>
         <button
           id={rightArrowId}
@@ -709,7 +707,7 @@ const ALMPrimeStrip = (props: any) => {
           onClick={() => rollAPage(true)}
           className={`${styles.navIcon}`}
         >
-          {LEFT_ARROW_SVG()}
+          {<LEFT_ARROW_SVG />}
         </button>
       </div>
     );
@@ -762,7 +760,7 @@ const ALMPrimeStrip = (props: any) => {
                 onClick={loadMoreAoiStrips}
               >
                 <span>{GetTranslation('viewMore')}</span>
-                {DOWN_ARROW_FILLED()}
+                {<DOWN_ARROW_FILLED />}
               </button>
             </div>
           ) : (
@@ -852,7 +850,9 @@ const ALMPrimeStrip = (props: any) => {
 
       return (
         <div className={styles.emptyCard}>
-          {showFullCard && <div className={styles.emptyCardImageContainer}>{EMPTY_CARD_SVG()}</div>}
+          {showFullCard && (
+            <div className={styles.emptyCardImageContainer}>{<EMPTY_CARD_SVG />}</div>
+          )}
           <div className={styles.emptyCardMessageContainer}>
             <h2 className={`${styles.emptyCardHeading} ${styles.ellipsis}`}>{actionLinkHeading}</h2>
             <p className={`${styles.emptyCardHelper} ${styles.ellipsis}`}>{actionHelpText}</p>

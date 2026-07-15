@@ -30,9 +30,12 @@ jest.mock('@contextProviders/DeviceContextProvider', () => ({
   DeviceTypeProvider: ({ children }: any) => <>{children}</>,
 }));
 
-jest.mock('@adobe/react-spectrum', () => ({
+jest.mock('@react-spectrum/view', () => ({
   View: ({ children }: any) => <div>{children}</div>,
   Content: ({ children }: any) => <div>{children}</div>,
+}));
+
+jest.mock('@react-spectrum/layout', () => ({
   Flex: ({ children, justifyContent }: any) => <div data-justify={justifyContent}>{children}</div>,
 }));
 

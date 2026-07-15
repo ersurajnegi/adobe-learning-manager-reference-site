@@ -15,7 +15,9 @@ import {
   GetTranslationReplaced,
   GetTranslationsReplaced,
 } from '../../utils/translationService';
-import { FILTER_ICON, EMPTY_STATE_CARD } from '../../utils/inline_svg';
+
+import { FILTER_ICON } from '../../utils/icons/FilterIcon';
+import { EMPTY_STATE_CARD } from '../../utils/icons/EmptyStateCard';
 import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { useCalendar } from '../../hooks/widgets/calendar/useCalendar';
 import { getALMUser, getWidgetConfig } from '../../utils/global';
@@ -1071,7 +1073,7 @@ const CalendarWidget = (props: any) => {
   const emptyCalendar = () => {
     return (
       <div className={styles.calendarEmptyBody} key={`${widgetId}-empty-calendar`}>
-        <div className={styles.calendarEmptyBodyIcon}>{EMPTY_STATE_CARD()}</div>
+        <div className={styles.calendarEmptyBodyIcon}>{<EMPTY_STATE_CARD />}</div>
         <div
           className={styles.calendarEmptyBodyString}
           data-automationid="primelxp-calendar-nosessions"
@@ -1148,7 +1150,7 @@ const CalendarWidget = (props: any) => {
             data-automationid="calendar-filter-sessions"
           >
             <span className={`${styles.filterIcon} ${isFilterApplied ? styles.dot : ''}`}>
-              {FILTER_ICON()}
+              {<FILTER_ICON />}
             </span>
             {GetTranslation('cw.filter.session')}
           </button>

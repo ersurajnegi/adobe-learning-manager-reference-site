@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { ToastContainer, ToastQueue } from '@react-spectrum/toast';
-import { Heading, lightTheme, Provider } from '@adobe/react-spectrum';
+import { Heading } from '@react-spectrum/text';
+import { Provider } from '@react-spectrum/provider';
+import { theme as lightTheme } from '@react-spectrum/theme-light';
 import { ALMErrorBoundary } from '../Common/ALMErrorBoundary';
 import { ALMLoader } from '../Common/ALMLoader';
 import { ALMPopup, ALMPopupContent } from '../ALMPopup/ALMPopup';

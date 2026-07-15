@@ -9,14 +9,11 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import {
-  DatePicker,
-  lightTheme,
-  ProgressBar,
-  Provider,
-  Radio,
-  RadioGroup,
-} from '@adobe/react-spectrum';
+import { DatePicker } from '@react-spectrum/datepicker';
+import { ProgressBar } from '@react-spectrum/progress';
+import { Provider } from '@react-spectrum/provider';
+import { Radio, RadioGroup } from '@react-spectrum/radio';
+import { theme as lightTheme } from '@react-spectrum/theme-light';
 import { parseDate, today, getLocalTimeZone } from '@internationalized/date';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
@@ -59,13 +56,12 @@ import {
   isEnrolledInAutoInstance,
   useLocalizedMetaData,
 } from '../../../utils/hooks';
-import {
-  CLOCK_SVG,
-  FILE_UPLOADED_ICON,
-  SOCIAL_CANCEL_SVG,
-  ALTERNATE_LO_SECTION_ICON,
-  ALTERNATE_COMPLETION_ICON,
-} from '../../../utils/inline_svg';
+
+import { CLOCK_SVG } from '../../../utils/icons/ClockSvg';
+import { FILE_UPLOADED_ICON } from '../../../utils/icons/FileUploadedIcon';
+import { SOCIAL_CANCEL_SVG } from '../../../utils/icons/SocialCancelSvg';
+import { ALTERNATE_LO_SECTION_ICON } from '../../../utils/icons/AlternateLoSectionIcon';
+import { ALTERNATE_COMPLETION_ICON } from '../../../utils/icons/AlternateCompletionIcon';
 import { arePrerequisitesEnforcedAndCompleted, checkIsEnrolled } from '../../../utils/overview';
 import {
   getPreferredLocalizedMetadata,
@@ -333,7 +329,7 @@ const PrimeTrainingPage = (props: any) => {
       <div className={styles.alternateLoContainer}>
         <div>
           <div className={styles.alternateLoHeader}>
-            <div className={styles.alternateLoIcon}>{ALTERNATE_COMPLETION_ICON()}</div>
+            <div className={styles.alternateLoIcon}>{<ALTERNATE_COMPLETION_ICON />}</div>
             <span className={styles.alternateLoTitle}>
               {GetTranslation('text.completedViaAlternate')}
             </span>
@@ -343,7 +339,7 @@ const PrimeTrainingPage = (props: any) => {
             {moreInfoToggleContent}
           </div>
         </div>
-        <div className={sectionIconClassName}>{ALTERNATE_LO_SECTION_ICON()}</div>
+        <div className={sectionIconClassName}>{<ALTERNATE_LO_SECTION_ICON />}</div>
       </div>
     );
   }, [
@@ -774,7 +770,7 @@ const PrimeTrainingPage = (props: any) => {
           })}
         </span>
         <span className={styles.uploadedFileDetails}>
-          {FILE_UPLOADED_ICON()}
+          {<FILE_UPLOADED_ICON />}
           {getUploadedFileSection()}
           <span className={styles.awaitingApprovalLabel}>
             [{GetTranslation('alm.overview.awaitingApproval.label')}]
@@ -1153,7 +1149,7 @@ const PrimeTrainingPage = (props: any) => {
                     className={styles.durationIcon}
                     data-automationid={`${name}-duration-clockIcon`}
                   >
-                    {CLOCK_SVG()}
+                    {<CLOCK_SVG />}
                   </span>
                   <span className={styles.durationText} data-automationid={`${name}-duration`}>
                     {GetTranslation('alm.overview.total.duration')}
@@ -1192,7 +1188,7 @@ const PrimeTrainingPage = (props: any) => {
                         })}
                         onClick={cancelClickHandler}
                       >
-                        {SOCIAL_CANCEL_SVG()}
+                        {<SOCIAL_CANCEL_SVG />}
                       </button>
                     </div>
                   )}

@@ -22,7 +22,8 @@ import Star from '@spectrum-icons/workflow/Star';
 import Ansvg from '../../../assets/images/announce.svg';
 import { ANNOUNCEMENT, CERTIFICATION, COURSE } from '../../../utils/constants';
 
-import { Grid, View } from '@adobe/react-spectrum';
+import { Grid } from '@react-spectrum/layout';
+import { View } from '@react-spectrum/view';
 import { PrimeAnnouncement, PrimeUserNotification } from '../../../models';
 
 const PrimeNotificationItem: React.FC<{

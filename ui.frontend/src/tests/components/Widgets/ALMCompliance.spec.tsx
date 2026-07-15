@@ -64,10 +64,8 @@ jest.mock('../../../almLib/utils/themes', () => ({
   GetTileImageFromId: () => 'default-image.png',
 }));
 
-jest.mock('../../../almLib/utils/inline_svg', () => ({
-  EMPTY_STATE_CARD: () => <svg data-testid="empty-state-icon" />,
-  COMPLIANCE_MORE_ENROLLMENTS: () => <svg data-testid="more-enrollments-icon" />,
-}));
+jest.mock('../../../almLib/utils/icons/EmptyStateCard', () => ({ EMPTY_STATE_CARD: () => <svg data-testid="empty-state-icon" /> }));
+jest.mock('../../../almLib/utils/icons/ComplianceMoreEnrollments', () => ({ COMPLIANCE_MORE_ENROLLMENTS: () => <svg data-testid="more-enrollments-icon" /> }));
 
 jest.mock('../../../almLib/components/Common/ALMErrorBoundary', () => ({
   ALMErrorBoundary: ({ children }: any) => <div data-testid="error-boundary">{children}</div>,
@@ -88,9 +86,15 @@ jest.mock('../../../almLib/components/CustomPages/ALMWidgetInspectMode/ALMWidget
   default: () => <div data-testid="inspect-mode" />,
 }));
 
-jest.mock('@adobe/react-spectrum', () => ({
+jest.mock('@react-spectrum/divider', () => ({
   Divider: ({ orientation }: any) => <hr data-testid="divider" data-orientation={orientation} />,
+}));
+
+jest.mock('@react-stately/collections', () => ({
   Item: ({ children, ...props }: any) => <option {...props}>{children}</option>,
+}));
+
+jest.mock('@react-spectrum/picker', () => ({
   Picker: ({ children, selectedKey, onSelectionChange, 'aria-label': ariaLabel }: any) => (
     <select
       data-testid="compliance-dropdown"
@@ -101,6 +105,9 @@ jest.mock('@adobe/react-spectrum', () => ({
       {children}
     </select>
   ),
+}));
+
+jest.mock('@react-spectrum/statuslight', () => ({
   StatusLight: ({ children }: any) => <span data-testid="status-light">{children}</span>,
 }));
 

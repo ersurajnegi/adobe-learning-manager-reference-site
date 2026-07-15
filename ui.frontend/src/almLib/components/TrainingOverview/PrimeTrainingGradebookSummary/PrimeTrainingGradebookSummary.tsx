@@ -9,10 +9,10 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import { Link } from '@adobe/react-spectrum';
-import AlertCircle from '@spectrum-icons/workflow/AlertCircle';
+import { Link } from '@react-spectrum/link';
 import HelpOutline from '@spectrum-icons/workflow/HelpOutline';
 import CheckmarkCircle from '@spectrum-icons/workflow/CheckmarkCircle';
+import AlertCircle from '@spectrum-icons/workflow/AlertCircle';
 import CloseCircle from '@spectrum-icons/workflow/CloseCircle';
 import React from 'react';
 import { GradebookSummaryState } from '../../../utils/gradebookUtils';

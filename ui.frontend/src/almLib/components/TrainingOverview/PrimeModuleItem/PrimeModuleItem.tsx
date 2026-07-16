@@ -1453,7 +1453,7 @@ const PrimeModuleItem: React.FC<{
                       >
                         {GetTranslationsReplaced(
                           'alm.overview.session.creditDuration.compactValue',
-                          { value: loResource.creditDuration },
+                          { value: loResource.creditDuration! },
                           true
                         )}
                       </span>

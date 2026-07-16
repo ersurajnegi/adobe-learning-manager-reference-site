@@ -272,13 +272,14 @@
 }
 
 .uploadingButton {
-  width: 110px;
+  width: auto;
   height: 24px;
   border-radius: 12px;
   background: #e0e0e0;
   color: var(--prime-color-black, #2c2c2c);
   border: none;
   font-size: var(--prime-font-size-12);
+  padding: 0 12px;
   cursor: not-allowed;
 }
 

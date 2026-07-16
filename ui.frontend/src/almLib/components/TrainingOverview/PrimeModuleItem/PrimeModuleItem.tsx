@@ -125,6 +125,7 @@ import {
   isReattemptAllowed,
   isRevisitAllowed,
   shouldResetAttempt,
+  shouldShowCreditDuration,
 } from '../../../utils/lo-utils';
 import { useConfirmationAlert } from '../../../common/Alert/useConfirmationAlert';
 import { useUserContext } from '../../../contextProviders/userContextProvider';
@@ -388,6 +389,8 @@ const PrimeModuleItem: React.FC<{
   };
 
   const durationText = getDurationText();
+
+  const showCreditDuration = shouldShowCreditDuration(account, loResource);
 
   const moduleWeight = getModuleGradebookWeight(loResource);
 
@@ -1441,6 +1444,21 @@ const PrimeModuleItem: React.FC<{
                   >
                     {durationText}
                   </span>
+                  {showCreditDuration && !(isClassroomOrVC && hasSessionDetails) && (
+                    <>
+                      {getSeparatorDot()}
+                      <span
+                        className={styles.durationUnderWeight}
+                        data-automationid={`${name}-creditDuration`}
+                      >
+                        {GetTranslationsReplaced(
+                          'alm.overview.session.creditDuration.compactValue',
+                          { value: loResource.creditDuration },
+                          true
+                        )}
+                      </span>
+                    </>
+                  )}
                 </div>
               </div>
             </div>
@@ -1659,7 +1677,7 @@ const getSessionsTemplate = (
     resource.room,
     isStructuredLocationEnabled(user?.account)
   );
-  const showCreditDuration = loResource.creditDuration != null && loResource.creditDuration > 0;
+  const showCreditDuration = shouldShowCreditDuration(user?.account, loResource);
   const isConnectorTypeModule = loResource.vcHostingSystem === CONNECTOR;
   const linkDisabled = isConnectorTypeModule && !canStartVcModule();
   return (

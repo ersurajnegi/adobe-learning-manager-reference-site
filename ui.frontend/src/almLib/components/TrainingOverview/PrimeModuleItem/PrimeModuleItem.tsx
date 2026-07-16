@@ -388,6 +388,8 @@ const PrimeModuleItem: React.FC<{
     return convertSecondsToHourAndMinsText(duration);
   };
 
+  const durationText = getDurationText();
+
   const showCreditDuration = shouldShowCreditDuration(account, loResource);
 
   const moduleWeight = getModuleGradebookWeight(loResource);
@@ -1435,12 +1437,12 @@ const PrimeModuleItem: React.FC<{
                   ''
                 )}
                 <div className={styles.weightageAndDuration}>
-                  {isLastPlayedModule ? <>{getSeparatorDot()}</> : ''}
+                  {isLastPlayedModule && durationText !== '' && getSeparatorDot()}
                   <span
                     className={styles.durationUnderWeight}
                     data-automationid={`${name}-duration`}
                   >
-                    {getDurationText()}
+                    {durationText}
                   </span>
                   {showCreditDuration && !(isClassroomOrVC && hasSessionDetails) && (
                     <>

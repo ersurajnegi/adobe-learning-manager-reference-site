@@ -270,7 +270,11 @@ export const useTrainingPage = (
           courseInstanceMap: {},
         });
         const errorMessage = loType && getErrorMessage(loType);
-        errorMessage && navigateToCatalogPageHandler(errorMessage);
+        if (errorMessage) {
+          loType === PERSONALIZED_PATH
+            ? navigateToHomePageHandler(errorMessage)
+            : navigateToCatalogPageHandler(errorMessage);
+        }
       }
     };
     if (!shouldSkipLOCalls) {
@@ -320,6 +324,11 @@ export const useTrainingPage = (
   const navigateToCatalogPageHandler = (errorMessage: string) => {
     almAlert(true, errorMessage, AlertType.error);
     getALMObject().navigateToCatalogPage({ timeOut: 300 });
+  };
+
+  const navigateToHomePageHandler = (errorMessage: string) => {
+    almAlert(true, errorMessage, AlertType.error);
+    setTimeout(() => getALMObject().navigateToHomePage(), 3000);
   };
 
   const enrollmentHandler = useCallback(

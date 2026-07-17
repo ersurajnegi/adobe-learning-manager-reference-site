@@ -290,6 +290,9 @@ const PrimeTrainingCardV2: React.FC<{
     if (!showActionButton) {
       return '';
     }
+    if (widget?.type === WidgetTypeNew.PERSONALIZED_PATH_STRIP) {
+      return GetTranslation('lo.strip.view');
+    }
     if (isEnrollExtensionPresent && !enrollment) {
       return getActionTextForDisabledLinks(widget!);
     }

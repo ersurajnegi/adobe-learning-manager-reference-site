@@ -150,6 +150,7 @@ import { useAlert } from '../../../almLib/common/Alert/useAlert';
 import { getALMObject, getWidgetConfig, isAccAltCompletionEnabled } from '../../../almLib/utils/global';
 import { getActiveInstances, splitStringIntoArray } from '../../../almLib/utils/catalog';
 import { useRatingsTemplate, getConflictingSessions } from '../../../almLib/utils/hooks';
+import { WidgetTypeNew } from '../../../almLib/utils/widgets/common';
 import {
   canStart,
   hasSingleActiveInstance,
@@ -592,6 +593,18 @@ describe('PrimeTrainingCardV2', () => {
     it('no action button rendered when showActionButton is false', () => {
       wrap(<PrimeTrainingCardV2 {...defaultProps} showActionButton={false} />);
       expect(document.querySelector('[data-automationid="Test Course-view"]')).toBeNull();
+    });
+
+    it('shows lo.strip.view text when widget type is PERSONALIZED_PATH_STRIP', () => {
+      wrap(
+        <PrimeTrainingCardV2
+          {...defaultProps}
+          showActionButton={true}
+          widget={{ type: WidgetTypeNew.PERSONALIZED_PATH_STRIP } as any}
+        />
+      );
+      const actionBtn = document.querySelector('[data-automationid="Test Course-view"]');
+      expect(actionBtn?.textContent).toBe('lo.strip.view');
     });
   });
 

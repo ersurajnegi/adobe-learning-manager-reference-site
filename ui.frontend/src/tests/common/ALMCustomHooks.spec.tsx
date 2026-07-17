@@ -198,6 +198,25 @@ describe('ALMCustomHooks', () => {
 
       expect(window.postMessage).toHaveBeenCalledWith('almLoNotFound');
     });
+
+    it('should propagate errors for personalized paths instead of swallowing them', async () => {
+      mockRestAdapterGet.mockRejectedValue({ status: 403 });
+
+      await expect(ALMCustomHooksInstance.getTraining('personalizedPath:123', {})).rejects.toEqual({
+        status: 403,
+      });
+    });
+
+    it('should send LoNotFound event and still propagate a 400 for personalized paths', async () => {
+      mockRestAdapterGet.mockRejectedValue({ status: 400 });
+      window.postMessage = jest.fn();
+
+      await expect(ALMCustomHooksInstance.getTraining('personalizedPath:123', {})).rejects.toEqual({
+        status: 400,
+      });
+
+      expect(window.postMessage).toHaveBeenCalledWith('almLoNotFound');
+    });
   });
 
   describe('getTrainingInstanceSummary', () => {

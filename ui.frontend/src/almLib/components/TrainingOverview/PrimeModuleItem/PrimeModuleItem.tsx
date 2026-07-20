@@ -718,7 +718,11 @@ const PrimeModuleItem: React.FC<{
           className={checklistStatusCheck(PASSED) ? styles.passStatus : styles.failStatus}
           data-automationid={`${name}-checklist-status`}
         >
-          {capitalizeFirstChar(loResource.checklistEvaluationStatus.toLowerCase())}
+          {GetTranslation(
+            checklistStatusCheck(PASSED)
+              ? 'alm.overview.checklistReview.passed'
+              : 'alm.overview.checklistReview.failed'
+          )}
         </span>
       </>
     );

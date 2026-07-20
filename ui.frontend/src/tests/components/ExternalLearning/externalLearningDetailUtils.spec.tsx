@@ -232,13 +232,13 @@ describe('externalLearningDetailUtils', () => {
       ).toBe('2 text.externallearning.weeks');
     });
 
-    it('falls back to years label for an unknown duration period', () => {
+    it('falls back to minutes label for an unknown duration period', () => {
       expect(
         renderFieldValue(
           makeField({ id: 'duration', type: 'TEXT', rawValue: { timeSpan: 2, period: 'DECADES' } }),
           'en-US'
         )
-      ).toBe('2 text.externallearning.years');
+      ).toBe('2 text.externallearning.minutes');
     });
 
     it('returns dash when duration timeSpan is nullish', () => {
@@ -427,11 +427,11 @@ describe('externalLearningDetailUtils', () => {
       expect(formValues.duration).toEqual({ timeSpan: '5', period: 'HOURS' });
     });
 
-    it('defaults duration period to YEARS when missing', () => {
+    it('defaults duration period to MINUTES when missing', () => {
       const { formValues } = buildInitialFormState([
         makeField({ id: 'duration', type: 'TEXT', rawValue: { timeSpan: 5 } }),
       ]);
-      expect(formValues.duration.period).toBe('YEARS');
+      expect(formValues.duration.period).toBe('MINUTES');
     });
 
     it('reads duration with empty timeSpan when nullish', () => {

@@ -319,13 +319,13 @@ describe('useExternalLearningForm', () => {
       expect(durationField.value).toEqual({ timeSpan: 4, period: 'WEEKS' });
     });
 
-    it('buildPayload_durationField_defaultsToYearsWhenPeriodMissing', () => {
+    it('buildPayload_durationField_defaultsToMinutesWhenPeriodMissing', () => {
       const { result } = renderHook(makeSettings());
       act(() => { result.current.setFieldValue('duration', { timeSpan: '5' }); });
 
       const payload: any = result.current.buildPayload();
       const durationField = payload.data.attributes.fields.find((f: any) => f.id === 'duration');
-      expect(durationField.value).toEqual({ timeSpan: 5, period: 'YEARS' });
+      expect(durationField.value).toEqual({ timeSpan: 5, period: 'MINUTES' });
     });
 
     it('buildPayload_durationField_emptyTimeSpan_isNull', () => {

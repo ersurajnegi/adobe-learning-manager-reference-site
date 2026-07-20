@@ -28,7 +28,7 @@ export const DURATION_PERIODS: ReadonlyArray<{ key: DurationPeriod; labelKey: st
   { key: 'YEARS', labelKey: 'text.externallearning.years' },
 ];
 
-export const DEFAULT_DURATION_PERIOD: DurationPeriod = 'YEARS';
+export const DEFAULT_DURATION_PERIOD: DurationPeriod = 'MINUTES';
 
 export const getDurationPeriodLabelKey = (period: string): string =>
   DURATION_PERIODS.find(p => p.key === period)?.labelKey ||

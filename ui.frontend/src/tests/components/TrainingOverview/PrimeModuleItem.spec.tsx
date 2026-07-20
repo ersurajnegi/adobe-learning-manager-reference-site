@@ -822,7 +822,12 @@ describe('PrimeModuleItem', () => {
       expect(screen.getByText('Reviewer evaluation is pending')).toBeInTheDocument();
     });
 
-    it('checklistPassed_showsCapitalizedStatus', () => {
+    it('checklistPassed_showsPassedStatus', () => {
+      mockGetTranslation.mockImplementation((key: string) => {
+        if (key === 'alm.overview.checklistReview.passed') return 'Passed';
+        return key;
+      });
+
       renderWithIntl(
         <PrimeModuleItem
           {...checklistProps}
@@ -830,8 +835,23 @@ describe('PrimeModuleItem', () => {
         />
       );
 
-      // capitalizeFirstChar('passed') = 'Passed'
       expect(screen.getByText('Passed')).toBeInTheDocument();
+    });
+
+    it('checklistFailed_showsFailedStatus', () => {
+      mockGetTranslation.mockImplementation((key: string) => {
+        if (key === 'alm.overview.checklistReview.failed') return 'Failed';
+        return key;
+      });
+
+      renderWithIntl(
+        <PrimeModuleItem
+          {...checklistProps}
+          loResource={{ ...mockLoResource, checklistEvaluationStatus: 'FAILED' }}
+        />
+      );
+
+      expect(screen.getByText('Failed')).toBeInTheDocument();
     });
 
     it('noChecklistStatus_checklistTextNotShown', () => {

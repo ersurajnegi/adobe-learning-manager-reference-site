@@ -27,7 +27,7 @@ jest.mock('@components/ExternalLearning/externalLearningConstants', () => ({
   ACCEPTED_FILE_TYPES: ['application/pdf', 'image/jpeg', 'image/png'],
   safeGetFileName: jest.fn((url: string) => url.split('/').pop() || ''),
   getLocalizedRecord: jest.fn((record: any) => record?.en_US || ''),
-  DEFAULT_DURATION_PERIOD: 'YEARS',
+  DEFAULT_DURATION_PERIOD: 'MINUTES',
   DURATION_PERIODS: [
     { key: 'MINUTES', labelKey: 'text.externallearning.minutes' },
     { key: 'HOURS', labelKey: 'text.externallearning.hours' },

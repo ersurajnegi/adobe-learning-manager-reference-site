@@ -15,6 +15,7 @@ jest.mock('@almLib/utils/catalog', () => ({
 }));
 jest.mock('@almLib/utils/global', () => ({
   getALMConfig: jest.fn(() => ({ effectivenessDataConfig: '', guest: false })),
+  getALMObject: jest.fn(() => ({ isPrimeUserLoggedIn: jest.fn(() => true) })),
   getQueryParamsFromUrl: jest.fn(() => ({})),
 }));
 jest.mock('@almLib/utils/translationService', () => ({
@@ -24,7 +25,7 @@ jest.mock('@almLib/utils/translationService', () => ({
 import { allSortOptions, getAvailableSortOptions } from '@almLib/utils/sort';
 import { GetTranslation } from '@almLib/utils/translationService';
 import { getSearchOrCatalog, isMyLearningPage } from '@almLib/utils/catalog';
-import { getALMConfig } from '@almLib/utils/global';
+import { getALMConfig, getALMObject } from '@almLib/utils/global';
 
 describe('sort', () => {
   beforeEach(() => {
@@ -33,6 +34,7 @@ describe('sort', () => {
     (GetTranslation as jest.Mock).mockClear();
     (GetTranslation as jest.Mock).mockImplementation((k: string) => k);
     (getALMConfig as jest.Mock).mockReturnValue({ effectivenessDataConfig: '', guest: false });
+    (getALMObject as jest.Mock).mockReturnValue({ isPrimeUserLoggedIn: jest.fn(() => true) });
   });
 
   it('allSortOptions', () => {

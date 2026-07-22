@@ -16,6 +16,9 @@ governing permissions and limitations under the License.
 }
 
 @media screen and (max-width: 768px) {
+  /* Hints that the table scrolls horizontally. Hidden via .hideScrollFade
+     (toggled from PrimeGradebookModuleTable.tsx) once the user has scrolled
+     to the end, since there's nothing left to reveal at that point. */
   .tableScrollWrapper::after {
     content: '';
     position: absolute;
@@ -26,6 +29,10 @@ governing permissions and limitations under the License.
     background: linear-gradient(to right, transparent, var(--prime-color-white));
     pointer-events: none;
     border-radius: 0 10px 10px 0;
+  }
+
+  .tableScrollWrapper.hideScrollFade::after {
+    display: none;
   }
 }
 
@@ -118,6 +125,10 @@ governing permissions and limitations under the License.
   display: inline-flex;
   flex-shrink: 0;
   line-height: 0;
+  /* Stack above .tableScrollWrapper::after (the mobile scroll fade above) so the
+     info icon stays visible even while the fade is still shown mid-scroll. */
+  position: relative;
+  z-index: 1;
 }
 
 .row {

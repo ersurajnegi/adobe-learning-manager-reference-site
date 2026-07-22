@@ -70,6 +70,23 @@ jest.mock('@utils/inline_svg', () => ({
   ALM_TOOLTIP: () => <span data-testid="alm-tooltip-icon" />,
 }));
 
+(global as any).ResizeObserver =
+  (global as any).ResizeObserver ||
+  class ResizeObserver {
+    observe = jest.fn();
+    unobserve = jest.fn();
+    disconnect = jest.fn();
+  };
+
+function setScrollMetrics(
+  el: HTMLElement,
+  { scrollWidth, clientWidth, scrollLeft }: { scrollWidth: number; clientWidth: number; scrollLeft: number }
+) {
+  Object.defineProperty(el, 'scrollWidth', { configurable: true, value: scrollWidth });
+  Object.defineProperty(el, 'clientWidth', { configurable: true, value: clientWidth });
+  Object.defineProperty(el, 'scrollLeft', { configurable: true, value: scrollLeft, writable: true });
+}
+
 function renderWithSpectrum(ui: React.ReactElement) {
   return render(<SpectrumProvider theme={defaultTheme}>{ui}</SpectrumProvider>);
 }
@@ -602,6 +619,57 @@ describe('PrimeGradebookModuleTable', () => {
         expect(btn.getAttribute('tabindex')).not.toBe('-1');
         fireEvent.focus(btn); // should not throw
       });
+    });
+  });
+
+  describe('mobile scroll fade', () => {
+    it('shows the scroll fade while there is more content to scroll to on the right', () => {
+      const { container } = renderWithSpectrum(
+        <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />
+      );
+      const scrollEl = container.querySelector('.tableScroll') as HTMLDivElement;
+      const wrapper = container.querySelector('.tableScrollWrapper') as HTMLDivElement;
+
+      setScrollMetrics(scrollEl, { scrollWidth: 500, clientWidth: 300, scrollLeft: 0 });
+      fireEvent.scroll(scrollEl);
+
+      expect(wrapper.className).not.toContain('hideScrollFade');
+    });
+
+    it('hides the scroll fade once scrolled to the end, and re-shows it when scrolling back away from the end', () => {
+      const { container } = renderWithSpectrum(
+        <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />
+      );
+      const scrollEl = container.querySelector('.tableScroll') as HTMLDivElement;
+      const wrapper = container.querySelector('.tableScrollWrapper') as HTMLDivElement;
+
+      // Not at the end yet — fade should be visible.
+      setScrollMetrics(scrollEl, { scrollWidth: 500, clientWidth: 300, scrollLeft: 0 });
+      fireEvent.scroll(scrollEl);
+      expect(wrapper.className).not.toContain('hideScrollFade');
+
+      // Scrolled all the way to the end — fade should be hidden.
+      setScrollMetrics(scrollEl, { scrollWidth: 500, clientWidth: 300, scrollLeft: 200 });
+      fireEvent.scroll(scrollEl);
+      expect(wrapper.className).toContain('hideScrollFade');
+
+      // Scrolled back away from the end — fade should reappear.
+      setScrollMetrics(scrollEl, { scrollWidth: 500, clientWidth: 300, scrollLeft: 100 });
+      fireEvent.scroll(scrollEl);
+      expect(wrapper.className).not.toContain('hideScrollFade');
+    });
+
+    it('hides the scroll fade when the table does not overflow at all', () => {
+      const { container } = renderWithSpectrum(
+        <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />
+      );
+      const scrollEl = container.querySelector('.tableScroll') as HTMLDivElement;
+      const wrapper = container.querySelector('.tableScrollWrapper') as HTMLDivElement;
+
+      setScrollMetrics(scrollEl, { scrollWidth: 300, clientWidth: 300, scrollLeft: 0 });
+      fireEvent.scroll(scrollEl);
+
+      expect(wrapper.className).toContain('hideScrollFade');
     });
   });
 

@@ -9,7 +9,7 @@ the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTA
 OF ANY KIND, either express or implied. See the License for the specific language
 governing permissions and limitations under the License.
 */
-import React from 'react';
+import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { ActionButton, Tooltip, TooltipTrigger } from '@adobe/react-spectrum';
 import {
   PrimeLearningObjectInstanceEnrollment,
@@ -38,9 +38,52 @@ const PrimeGradebookModuleTable: React.FC<PrimeGradebookModuleTableProps> = ({
   const { user } = useUserContext() || {};
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
 
+  // On mobile, .tableScrollWrapper::after paints a white fade over the right edge
+  // of the table to hint that it scrolls horizontally. The Contribution column is
+  // last, so the fade sits on top of its info icon unless we know we've reached
+  // the scroll end. `hideScrollFade` drives the `hideScrollFade` CSS modifier that
+  // suppresses that fade.
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [hideScrollFade, setHideScrollFade] = useState(false);
+
+  const updateScrollFade = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) {
+      return;
+    }
+    // "- 1" tolerates the sub-pixel rounding some browsers introduce between
+    // scrollLeft/clientWidth/scrollWidth, which would otherwise never satisfy `>=`.
+    const isAtScrollEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 1;
+    setHideScrollFade(isAtScrollEnd);
+  }, []);
+
+  // useLayoutEffect (not useEffect) so the initial measurement happens before the
+  // browser paints — otherwise a table that doesn't overflow would flash the fade
+  // on for one frame before this corrects it.
+  useLayoutEffect(() => {
+    const el = scrollRef.current;
+    if (!el) {
+      return;
+    }
+    updateScrollFade();
+    el.addEventListener('scroll', updateScrollFade, { passive: true });
+    // Re-measure on size changes too: content/orientation changes can flip the
+    // overflow state without firing a 'scroll' event.
+    const resizeObserver = new ResizeObserver(updateScrollFade);
+    resizeObserver.observe(el);
+    return () => {
+      el.removeEventListener('scroll', updateScrollFade);
+      resizeObserver.disconnect();
+    };
+    // loResources.length (not loResources) so this doesn't tear down/re-attach the
+    // listeners on every parent re-render that passes a new array with the same rows.
+  }, [updateScrollFade, loResources.length]);
+
   return (
-    <div className={styles.tableScrollWrapper}>
-      <div className={styles.tableScroll}>
+    <div
+      className={`${styles.tableScrollWrapper}${hideScrollFade ? ` ${styles.hideScrollFade}` : ''}`}
+    >
+      <div className={styles.tableScroll} ref={scrollRef}>
         <table
           className={styles.table}
           data-automationid="prime-gradebook-module-list"

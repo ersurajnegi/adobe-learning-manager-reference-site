@@ -80,6 +80,7 @@ import {
 } from '../../../almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper';
 import APIServiceInstance from '../../../almLib/common/APIService';
 import { calculatePaginationState } from '../../../almLib/utils/widgets/utils';
+import { PrimeEvent, WidgetType } from '../../../almLib/utils/widgets/common';
 
 // Custom renderHook implementation for React Testing Library v9
 function renderHook<T>(hookCallback: () => T) {
@@ -707,6 +708,23 @@ describe('useCoursePathWidget', () => {
       expect(mockUpdateLOBookmark).toHaveBeenCalled();
     });
 
+    it('should skip the redundant local state update for the BOOKMARKS widget', async () => {
+      mockRestAdapter.post.mockResolvedValue({} as any);
+
+      const bookmarksWidget = { ...mockWidget, widgetRef: WidgetType.BOOKMARKS };
+      const { result } = renderHook(() => useCoursePathWidget(bookmarksWidget as any));
+
+      act(() => {
+        result.current.updateState({ items: [mockTraining as any] });
+      });
+
+      await act(async () => {
+        await result.current.addBookmarkHandler('course:123');
+      });
+
+      expect(mockUpdateLOBookmark).not.toHaveBeenCalled();
+    });
+
     it('should throw error on bookmark add failure', async () => {
       mockRestAdapter.post.mockRejectedValue(new Error('API Error'));
 
@@ -762,6 +780,23 @@ describe('useCoursePathWidget', () => {
       expect(mockUpdateLOBookmark).toHaveBeenCalled();
     });
 
+    it('should skip the redundant local state update for the BOOKMARKS widget', async () => {
+      mockRestAdapter.delete.mockResolvedValue({} as any);
+
+      const bookmarksWidget = { ...mockWidget, widgetRef: WidgetType.BOOKMARKS };
+      const { result } = renderHook(() => useCoursePathWidget(bookmarksWidget as any));
+
+      act(() => {
+        result.current.updateState({ items: [mockTraining as any] });
+      });
+
+      await act(async () => {
+        await result.current.removeBookmarkHandler('course:123');
+      });
+
+      expect(mockUpdateLOBookmark).not.toHaveBeenCalled();
+    });
+
     it('should throw error on bookmark remove failure', async () => {
       mockRestAdapter.delete.mockRejectedValue(new Error('API Error'));
 
@@ -793,6 +828,91 @@ describe('useCoursePathWidget', () => {
       });
 
       expect(result.current.items[0].attributes.isBookmarked).toBe(false);
+    });
+  });
+
+  describe('bookmark changed event listener', () => {
+    it('should reset items and pagination state for the BOOKMARKS widget on a bookmark change', () => {
+      const bookmarksWidget = { ...mockWidget, widgetRef: WidgetType.BOOKMARKS };
+      const { result, unmount } = renderHook(() => useCoursePathWidget(bookmarksWidget as any));
+
+      act(() => {
+        result.current.updateState({
+          items: [mockTraining as any],
+          currentOffset: 'offset-1',
+          currentCursor: 'cursor-1',
+          fetchedAll: true,
+          totalFetched: 5,
+          callNumber: 2,
+          hideList: true,
+        });
+      });
+
+      act(() => {
+        document.dispatchEvent(
+          new CustomEvent(PrimeEvent.ALM_EB_BOOKMARK_CHANGED, {
+            detail: { loId: 'course:123', isBookmarked: false },
+          })
+        );
+      });
+
+      expect(result.current.items).toEqual([]);
+      expect(result.current.currentOffset).toBeNull();
+      expect(result.current.currentCursor).toBeNull();
+      expect(result.current.fetchedAll).toBe(false);
+      expect(result.current.totalFetched).toBe(0);
+      expect(result.current.callNumber).toBe(0);
+      expect(result.current.hideList).toBe(false);
+
+      unmount();
+    });
+
+    it('should update the matching item bookmark flag in place for a non-BOOKMARKS widget', () => {
+      const primeLOItem = { id: 'course:icon-update-existing', loType: 'course', isBookmarked: false };
+      const { result, unmount } = renderHook(() => useCoursePathWidget(mockWidget as any));
+
+      act(() => {
+        result.current.updateState({ items: [primeLOItem as any] });
+      });
+
+      act(() => {
+        document.dispatchEvent(
+          new CustomEvent(PrimeEvent.ALM_EB_BOOKMARK_CHANGED, {
+            detail: { loId: 'course:icon-update-existing', isBookmarked: true },
+          })
+        );
+      });
+
+      expect(mockUpdateLOBookmark).toHaveBeenCalledWith(
+        [primeLOItem],
+        'course:icon-update-existing',
+        true,
+        true
+      );
+
+      unmount();
+    });
+
+    it('should ignore the event for a non-BOOKMARKS widget when the loId is not in items', () => {
+      const primeLOItem = { id: 'course:icon-update-missing', loType: 'course', isBookmarked: false };
+      const { result, unmount } = renderHook(() => useCoursePathWidget(mockWidget as any));
+
+      act(() => {
+        result.current.updateState({ items: [primeLOItem as any] });
+      });
+
+      act(() => {
+        document.dispatchEvent(
+          new CustomEvent(PrimeEvent.ALM_EB_BOOKMARK_CHANGED, {
+            detail: { loId: 'course:not-in-this-widget', isBookmarked: true },
+          })
+        );
+      });
+
+      expect(mockUpdateLOBookmark).not.toHaveBeenCalled();
+      expect(result.current.items).toEqual([primeLOItem]);
+
+      unmount();
     });
   });
 

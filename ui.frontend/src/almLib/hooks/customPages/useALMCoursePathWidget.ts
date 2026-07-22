@@ -14,7 +14,12 @@ governing permissions and limitations under the License.
 
 import { useCallback, useEffect, useState } from 'react';
 
-import { Widget, WidgetType, PrimeEvent, AOI_VIEW_TYPE_CONSOLIDATED } from '../../utils/widgets/common';
+import {
+  Widget,
+  WidgetType,
+  PrimeEvent,
+  AOI_VIEW_TYPE_CONSOLIDATED,
+} from '../../utils/widgets/common';
 import {
   CoursesAndPathWidgetAttributes,
   PrimeLearningObject,
@@ -316,16 +321,22 @@ export const useCoursePathWidget = (widget: Widget) => {
           method: 'POST',
         });
 
-        setState(prevState => {
-          const list = updateLOBookmark([...prevState.items], loId, true, true);
-          return { ...prevState, items: list };
-        });
-        document.dispatchEvent(new CustomEvent(PrimeEvent.ALM_EB_BOOKMARK_CHANGED, { detail: { loId, isBookmarked: true } }));
+        if (widget.widgetRef !== WidgetType.BOOKMARKS) {
+          setState(prevState => {
+            const list = updateLOBookmark([...prevState.items], loId, true, true);
+            return { ...prevState, items: list };
+          });
+        }
+        document.dispatchEvent(
+          new CustomEvent(PrimeEvent.ALM_EB_BOOKMARK_CHANGED, {
+            detail: { loId, isBookmarked: true },
+          })
+        );
       } catch {
         throw new Error();
       }
     },
-    [items.length]
+    [items.length, widget.widgetRef]
   );
 
   const removeBookmarkHandler = useCallback(
@@ -336,16 +347,22 @@ export const useCoursePathWidget = (widget: Widget) => {
           method: 'DELETE',
         });
 
-        setState(prevState => {
-          const list = updateLOBookmark([...prevState.items], loId, false, true);
-          return { ...prevState, items: list };
-        });
-        document.dispatchEvent(new CustomEvent(PrimeEvent.ALM_EB_BOOKMARK_CHANGED, { detail: { loId, isBookmarked: false } }));
+        if (widget.widgetRef !== WidgetType.BOOKMARKS) {
+          setState(prevState => {
+            const list = updateLOBookmark([...prevState.items], loId, false, true);
+            return { ...prevState, items: list };
+          });
+        }
+        document.dispatchEvent(
+          new CustomEvent(PrimeEvent.ALM_EB_BOOKMARK_CHANGED, {
+            detail: { loId, isBookmarked: false },
+          })
+        );
       } catch {
         throw new Error();
       }
     },
-    [items.length]
+    [items.length, widget.widgetRef]
   );
 
   useEffect(() => {
@@ -362,7 +379,8 @@ export const useCoursePathWidget = (widget: Widget) => {
           hideList: false,
         }));
       } else {
-        const { loId, isBookmarked } = (e as CustomEvent<{ loId: string; isBookmarked: boolean }>).detail;
+        const { loId, isBookmarked } = (e as CustomEvent<{ loId: string; isBookmarked: boolean }>)
+          .detail;
         setState(prevState => {
           const currentItems = prevState.items as any[];
           const isPrimeLO = currentItems.length > 0 && currentItems[0].loType !== undefined;

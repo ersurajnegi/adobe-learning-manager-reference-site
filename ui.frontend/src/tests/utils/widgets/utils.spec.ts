@@ -37,7 +37,7 @@ jest.mock('@almLib/utils/translationService', () => ({
 jest.mock('@almLib/utils/widgets/base/EventHandlingBase', () => ({
   GetAllCatalogGroupFilterLink: jest.fn(() => '/catalog/groups'),
   GetCatalogPageLink: jest.fn(() => '/catalog'),
-  GetCatalogPageLinkWithBookmarks: jest.fn(() => '/catalog/bookmarks'),
+  GetSavedByMePageLink: jest.fn(() => '/savedByMe'),
   GetMyLearningPageLink: jest.fn(() => '/mylearning'),
   GetSkillsPageLink: jest.fn(() => '/skills'),
   SendLinkEvent: jest.fn(),

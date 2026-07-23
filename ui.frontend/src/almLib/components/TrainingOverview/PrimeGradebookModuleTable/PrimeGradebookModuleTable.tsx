@@ -48,6 +48,9 @@ const PrimeGradebookModuleTable: React.FC<PrimeGradebookModuleTableProps> = ({
 
   const updateScrollFade = useCallback(() => {
     const el = scrollRef.current;
+    // scrollRef is always attached to the unconditionally-rendered .tableScroll
+    // div by the time this runs; this only satisfies the nullable ref typing.
+    /* istanbul ignore if */
     if (!el) {
       return;
     }
@@ -62,6 +65,8 @@ const PrimeGradebookModuleTable: React.FC<PrimeGradebookModuleTableProps> = ({
   // on for one frame before this corrects it.
   useLayoutEffect(() => {
     const el = scrollRef.current;
+    // Same as above: unreachable in practice, kept only for the ref's nullable type.
+    /* istanbul ignore if */
     if (!el) {
       return;
     }

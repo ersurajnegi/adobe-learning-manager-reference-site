@@ -151,7 +151,9 @@ export const getAvailableSortOptions = (account: PrimeAccount, GetTranslation: F
     sortType = sortType.filter(shouldKeep);
   }
   const sortTypeFromURL = getQueryParamsFromUrl()?.sort;
-  defaultOption = sortTypeFromURL ? sortTypeFromURL : defaultOption;
+  // Only honor the URL sort if it's valid for the current context (e.g. keep catalog-only '-recommendationScore' out of search)
+  defaultOption =
+    sortTypeFromURL && sortType.includes(sortTypeFromURL) ? sortTypeFromURL : defaultOption;
 
   const availableSortOptions = allSortOptions(GetTranslation).filter(option =>
     sortType.includes(option.id)

@@ -505,6 +505,27 @@ describe('PrimeCatalogContainer', () => {
       renderCatalog();
       expect(mockDispatch).toHaveBeenCalled();
     });
+
+    it('resets the sort to the context default when the stored sort is invalid for the context', () => {
+      // Stored 'relevance' is not among the available (catalog) options -> must be reset
+      jest.spyOn(store, 'getState').mockReturnValue({
+        catalog: { sort: 'relevance', filterState: {}, selectedCatalogs: {} },
+      } as any);
+      mockGetAvailableSortOptions.mockReturnValue({
+        availableSortOptions: [
+          { id: 'name', name: 'Name' },
+          { id: 'date', name: 'Date' },
+        ],
+        defaultOption: 'name',
+      } as any);
+
+      renderCatalog();
+
+      // Mount effect dispatches the sort once; because the stored 'relevance' isn't a
+      // valid option here, the re-sync effect dispatches a second time to reset it.
+      // (A sort valid for the context would leave it at a single mount dispatch.)
+      expect(mockDispatch).toHaveBeenCalledTimes(2);
+    });
   });
 
   describe('Focus handler', () => {

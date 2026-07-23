@@ -127,4 +127,19 @@ describe('sort', () => {
 
     expect(result.defaultOption).toBe('-date');
   });
+
+  it('should honor a URL sort that is valid for the current context', () => {
+    (getSearchOrCatalog as jest.Mock).mockReturnValue('search');
+    (getQueryParamsFromUrl as jest.Mock).mockReturnValue({ sort: '-date' });
+
+    const account = {
+      prlCriteria: { enabled: false },
+      recommendationAccountType: '',
+      learnerLayout: '',
+    } as any;
+    const result = getAvailableSortOptions(account, GetTranslation);
+
+    // '-date' is a valid search option, so the URL value wins over the default
+    expect(result.defaultOption).toBe('-date');
+  });
 });

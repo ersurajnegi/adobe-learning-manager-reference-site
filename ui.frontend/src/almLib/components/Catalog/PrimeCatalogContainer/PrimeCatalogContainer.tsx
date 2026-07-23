@@ -156,6 +156,17 @@ const PrimeCatalogContainer = (props: any) => {
     hydrateSelectedCatalogs();
   }, []);
 
+  // On catalog<->search switch, reset the stored sort if it isn't valid for the new context (e.g. relevance in catalog, recommendationScore in search)
+  useEffect(() => {
+    const isCurrentSortValid = sortOptions.availableSortOptions.some(
+      option => option.id === currentSelectedSortFromStore
+    );
+    if (!isCurrentSortValid) {
+      dispatch(updateSortOrder(sortOptions.defaultOption));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query]);
+
   const handleJobAidParam = () => {
     launchJobAid(`${JOBAID}:${params[JOB_AID_ID]}`);
     document.removeEventListener(PrimeEvent.ALM_TRAININGS_LOADED, handleJobAidParam);

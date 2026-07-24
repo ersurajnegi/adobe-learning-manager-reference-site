@@ -21,6 +21,19 @@ jest.mock('@utils/inline_svg', () => ({
 
 jest.mock('@utils/translationService', () => ({
   GetTranslation: jest.fn((key: string) => key),
+  GetTranslationsReplaced: jest.fn(
+    (key: string, params: Record<string, unknown>) => `${key}|${JSON.stringify(params)}`
+  ),
+}));
+
+jest.mock('@utils/global', () => ({
+  getALMConfig: jest.fn(() => ({ locale: 'en-US' })),
+}));
+
+// modifyTimeDDMMYY has its own dedicated tests (dateTime.spec.ts); stub it here so these
+// tests aren't coupled to real Intl/timezone formatting — only that it's called correctly.
+jest.mock('@utils/dateTime', () => ({
+  modifyTimeDDMMYY: jest.fn((_dateStr: string, locale: string) => `formatted:${locale}`),
 }));
 
 jest.mock('@components/ExternalLearning/externalLearningConstants', () => ({
@@ -107,22 +120,58 @@ jest.mock('@adobe/react-spectrum', () => ({
       {children}
     </label>
   ),
-  DatePicker: ({ 'aria-label': ariaLabel, onChange, minValue }: any) => (
+  // `validate` is called eagerly at render time with fixed representative values so tests
+  // can assert on its return value the same way they already assert on data-min-value.
+  DatePicker: ({ 'aria-label': ariaLabel, onChange, minValue, validate }: any) => (
     <div
       data-testid="date-picker"
       aria-label={ariaLabel}
       data-min-value={minValue ? minValue.toString() : ''}
+      data-validate-null={validate ? String(validate(null)) : 'no-validate'}
+      data-validate-underflow={
+        validate
+          ? String(validate(new (require('@internationalized/date').CalendarDate)(1899, 12, 31)))
+          : 'no-validate'
+      }
+      data-validate-valid={
+        validate
+          ? String(validate(new (require('@internationalized/date').CalendarDate)(2020, 6, 15)))
+          : 'no-validate'
+      }
       onClick={() => onChange?.('2026-01-01')}
     />
   ),
-  DateRangePicker: ({ 'aria-label': ariaLabel, onChange, minValue }: any) => (
-    <div
-      data-testid="date-range-picker"
-      aria-label={ariaLabel}
-      data-min-value={minValue ? minValue.toString() : ''}
-      onClick={() => onChange?.({ start: '2026-01-01', end: '2026-12-31' })}
-    />
-  ),
+  DateRangePicker: ({ 'aria-label': ariaLabel, onChange, minValue, validate }: any) => {
+    const { CalendarDate } = require('@internationalized/date');
+    const range = (startY: number, startM: number, startD: number, endY: number, endM: number, endD: number) => ({
+      start: new CalendarDate(startY, startM, startD),
+      end: new CalendarDate(endY, endM, endD),
+    });
+    return (
+      <div
+        data-testid="date-range-picker"
+        aria-label={ariaLabel}
+        data-min-value={minValue ? minValue.toString() : ''}
+        data-validate-null={validate ? String(validate(null)) : 'no-validate'}
+        data-validate-valid={
+          validate ? String(validate(range(2020, 1, 1, 2020, 6, 1))) : 'no-validate'
+        }
+        data-validate-start-underflow={
+          validate ? String(validate(range(1899, 12, 31, 2020, 1, 1))) : 'no-validate'
+        }
+        data-validate-end-underflow={
+          validate ? String(validate(range(2020, 1, 1, 1899, 12, 31))) : 'no-validate'
+        }
+        data-validate-reversed={
+          validate ? String(validate(range(2020, 6, 1, 2020, 1, 1))) : 'no-validate'
+        }
+        data-validate-underflow-and-reversed={
+          validate ? String(validate(range(1899, 12, 31, 1899, 1, 1))) : 'no-validate'
+        }
+        onClick={() => onChange?.({ start: '2026-01-01', end: '2026-12-31' })}
+      />
+    );
+  },
   Item: ({ children }: any) => <option value={children ?? ''}>{children}</option>,
   Picker: ({ onSelectionChange, selectedKey, children, 'aria-label': ariaLabel }: any) => (
     <select
@@ -165,9 +214,14 @@ import '@testing-library/jest-dom';
 import ExternalLearningFormFields from '@components/ExternalLearning/ExternalLearningFormFields';
 import * as translationService from '@utils/translationService';
 import * as constants from '@components/ExternalLearning/externalLearningConstants';
+import * as globalUtils from '@utils/global';
+import * as dateTimeUtils from '@utils/dateTime';
 
 const mockGetTranslation = translationService.GetTranslation as jest.MockedFunction<
   typeof translationService.GetTranslation
+>;
+const mockGetTranslationsReplaced = translationService.GetTranslationsReplaced as jest.MockedFunction<
+  typeof translationService.GetTranslationsReplaced
 >;
 const mockSafeGetFileName = constants.safeGetFileName as jest.MockedFunction<
   typeof constants.safeGetFileName
@@ -175,11 +229,22 @@ const mockSafeGetFileName = constants.safeGetFileName as jest.MockedFunction<
 const mockGetLocalizedRecord = constants.getLocalizedRecord as jest.MockedFunction<
   typeof constants.getLocalizedRecord
 >;
+const mockGetALMConfig = globalUtils.getALMConfig as jest.MockedFunction<
+  typeof globalUtils.getALMConfig
+>;
+const mockModifyTimeDDMMYY = dateTimeUtils.modifyTimeDDMMYY as jest.MockedFunction<
+  typeof dateTimeUtils.modifyTimeDDMMYY
+>;
 
 beforeEach(() => {
   mockGetTranslation.mockImplementation((key: string) => key);
+  mockGetTranslationsReplaced.mockImplementation(
+    (key: string, params: Record<string, unknown>) => `${key}|${JSON.stringify(params)}`
+  );
   mockSafeGetFileName.mockImplementation((url: string) => url.split('/').pop() || '');
   mockGetLocalizedRecord.mockImplementation((record: any) => record?.en_US || '');
+  mockGetALMConfig.mockReturnValue({ locale: 'en-US' } as any);
+  mockModifyTimeDDMMYY.mockImplementation((_dateStr: string, locale: string) => `formatted:${locale}`);
 });
 
 // ─── Field / Form factories ───────────────────────────────────────────────────
@@ -1163,5 +1228,118 @@ describe('ExternalLearningFormFields – score maxScore with absent achievedScor
     expect(setFieldValue).toHaveBeenCalledWith('score', expect.objectContaining({ maxScore: '10' }));
     // '' achieved is not greater than 10 → error cleared.
     expect(setScoreError).toHaveBeenCalledWith('');
+  });
+});
+
+// ─── date field – localized min-date / range validation ───────────────────────
+//
+// react-spectrum's own built-in rangeUnderflow/rangeReversed message always renders in
+// navigator.language, ignoring the app's locale (@react-stately/datepicker getLocale()).
+// The `validate` prop we pass in takes priority over that built-in message (per
+// @react-stately/form's useFormValidationState clientError > builtinValidation ordering),
+// so these tests lock down that our localized replacement is what actually gets used.
+
+describe('ExternalLearningFormFields – startDate validate (single DatePicker)', () => {
+  function renderStartDate() {
+    render(
+      <ExternalLearningFormFields
+        form={makeForm([makeDateField()])}
+        state={makeState({ dateTypes: { date: 'startDate' } })}
+      />
+    );
+    return screen.getByTestId('date-picker');
+  }
+
+  it('dateBeforeMin_returnsLocalizedMinDateError', () => {
+    const el = renderStartDate();
+    expect(el.getAttribute('data-validate-underflow')).toBe(
+      'text.externallearning.date.minDateError|{"minDate":"formatted:en-US"}'
+    );
+  });
+
+  it('dateBeforeMin_formatsMinDateUsingMinStartDateAndLocale', () => {
+    renderStartDate();
+    expect(mockModifyTimeDDMMYY).toHaveBeenCalledWith('1900-01-01', 'en-US');
+  });
+
+  it('dateOnOrAfterMin_returnsNull', () => {
+    const el = renderStartDate();
+    expect(el.getAttribute('data-validate-valid')).toBe('null');
+  });
+
+  it('nullValue_returnsNull', () => {
+    const el = renderStartDate();
+    expect(el.getAttribute('data-validate-null')).toBe('null');
+  });
+
+  it('accountLocaleIsFrench_minDateErrorUsesFrenchLocaleNotBrowserLanguage', () => {
+    mockGetALMConfig.mockReturnValue({ locale: 'fr_FR' } as any);
+    const el = renderStartDate();
+    // Underscore-separated locale from config is normalized to a BCP-47 tag...
+    expect(mockModifyTimeDDMMYY).toHaveBeenCalledWith('1900-01-01', 'fr-FR');
+    // ...and that (not navigator.language) is what flows into the displayed message.
+    expect(el.getAttribute('data-validate-underflow')).toBe(
+      'text.externallearning.date.minDateError|{"minDate":"formatted:fr-FR"}'
+    );
+  });
+});
+
+describe('ExternalLearningFormFields – endDate has no validate function', () => {
+  it('endDateType_validateIsUndefined', () => {
+    render(
+      <ExternalLearningFormFields
+        form={makeForm([makeDateField()])}
+        state={makeState({ dateTypes: { date: 'endDate' } })}
+      />
+    );
+    // No lower bound on end date, so no validate prop is passed either.
+    expect(screen.getByTestId('date-picker').getAttribute('data-validate-underflow')).toBe(
+      'no-validate'
+    );
+  });
+});
+
+describe('ExternalLearningFormFields – both (DateRangePicker) validate', () => {
+  function renderBoth() {
+    render(
+      <ExternalLearningFormFields
+        form={makeForm([makeDateField()])}
+        state={makeState({ dateTypes: { date: 'both' } })}
+      />
+    );
+    return screen.getByTestId('date-range-picker');
+  }
+
+  it('validRange_returnsNull', () => {
+    expect(renderBoth().getAttribute('data-validate-valid')).toBe('null');
+  });
+
+  it('nullRange_returnsNull', () => {
+    expect(renderBoth().getAttribute('data-validate-null')).toBe('null');
+  });
+
+  it('startBeforeMin_returnsLocalizedMinDateError', () => {
+    expect(renderBoth().getAttribute('data-validate-start-underflow')).toBe(
+      'text.externallearning.date.minDateError|{"minDate":"formatted:en-US"}'
+    );
+  });
+
+  it('endBeforeMin_returnsLocalizedMinDateError', () => {
+    expect(renderBoth().getAttribute('data-validate-end-underflow')).toBe(
+      'text.externallearning.date.minDateError|{"minDate":"formatted:en-US"}'
+    );
+  });
+
+  it('endBeforeStart_returnsLocalizedRangeReversedError', () => {
+    // Both dates are individually >= 1900, so only the reversed-range check applies.
+    expect(renderBoth().getAttribute('data-validate-reversed')).toBe(
+      'text.externallearning.date.rangeReversedError'
+    );
+  });
+
+  it('bothDatesBeforeMinAndReversed_minDateErrorTakesPrecedenceOverReversed', () => {
+    expect(renderBoth().getAttribute('data-validate-underflow-and-reversed')).toBe(
+      'text.externallearning.date.minDateError|{"minDate":"formatted:en-US"}'
+    );
   });
 });

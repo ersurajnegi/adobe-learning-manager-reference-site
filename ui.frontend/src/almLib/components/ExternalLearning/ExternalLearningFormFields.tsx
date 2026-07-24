@@ -10,6 +10,8 @@ import {
 } from '@adobe/react-spectrum';
 import { Button as AriaButton, DropZone, FileTrigger } from 'react-aria-components';
 import { CalendarDate } from '@internationalized/date';
+import { DateValue } from '@react-types/datepicker';
+import { RangeValue } from '@react-types/shared';
 import {
   FILE_UPLOAD_ICON,
   FILE_UPLOAD_LOADING_ICON,
@@ -18,7 +20,9 @@ import {
   FILE_UPLOADED_DOC_ICON,
   FILE_UPLOAD_GENERIC_FILE_TYPE_ICON,
 } from '../../utils/inline_svg';
-import { GetTranslation } from '../../utils/translationService';
+import { GetTranslation, GetTranslationsReplaced } from '../../utils/translationService';
+import { getALMConfig } from '../../utils/global';
+import { modifyTimeDDMMYY } from '../../utils/dateTime';
 import {
   ExternalLearningField,
   ExternalLearningSettings,
@@ -36,6 +40,35 @@ import styles from './PrimeExternalLearningAddForm.module.css';
 // Lower bound for the start date — users may back-date external learning to 1 Jan 1900.
 // There is no upper bound.
 const MIN_START_DATE = new CalendarDate(1900, 1, 1);
+
+// react-spectrum's built-in DatePicker/DateRangePicker min-date validation message always
+// renders in the browser's UI language (navigator.language), ignoring our Provider's locale
+// (see @react-stately/datepicker's getLocale()). Supplying our own `validate` takes priority
+// over that built-in message, so we can render it in the account's locale instead.
+const getMinDateError = () => {
+  const locale = (getALMConfig().locale || 'en-US').replace('_', '-');
+  const minDate = modifyTimeDDMMYY(MIN_START_DATE.toString(), locale);
+  return GetTranslationsReplaced('text.externallearning.date.minDateError', { minDate });
+};
+
+const validateMinDate = (value: DateValue | null) =>
+  value && value.compare(MIN_START_DATE) < 0 ? getMinDateError() : null;
+
+const validateDateRange = (value: RangeValue<DateValue> | null) => {
+  if (!value) {
+    return null;
+  }
+  if (
+    (value.start && value.start.compare(MIN_START_DATE) < 0) ||
+    (value.end && value.end.compare(MIN_START_DATE) < 0)
+  ) {
+    return getMinDateError();
+  }
+  if (value.start && value.end && value.end.compare(value.start) < 0) {
+    return GetTranslation('text.externallearning.date.rangeReversedError');
+  }
+  return null;
+};
 
 const getUploadedFileIcon = (fileName: string) => {
   const ext = fileName.split('.').pop()?.toLowerCase();
@@ -199,6 +232,7 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
                 setFieldValue(field.id, { ...formValues[field.id], [dateType]: val })
               }
               minValue={dateType === 'startDate' ? MIN_START_DATE : undefined}
+              validate={dateType === 'startDate' ? validateMinDate : undefined}
               UNSAFE_className={styles.datePicker}
             />
           )}
@@ -208,6 +242,7 @@ const ExternalLearningFormFields = ({ form, state }: Props) => {
               value={formValues[field.id]?.range ?? null}
               onChange={val => setFieldValue(field.id, { range: val })}
               minValue={MIN_START_DATE}
+              validate={validateDateRange}
               UNSAFE_className={styles.dateRangePicker}
             />
           )}

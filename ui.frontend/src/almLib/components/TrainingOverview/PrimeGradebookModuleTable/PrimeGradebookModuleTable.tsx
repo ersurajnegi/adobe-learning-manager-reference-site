@@ -110,7 +110,9 @@ const PrimeGradebookModuleTable: React.FC<PrimeGradebookModuleTableProps> = ({
               </th>
               <th scope="col" className={`${styles.cellContribution} ${styles.thContribution}`}>
                 <div className={styles.contributionHeader}>
-                  {GetTranslation('alm.overview.gradebook.column.contribution', true)}
+                  <span className={styles.contributionLabel}>
+                    {GetTranslation('alm.overview.gradebook.column.contribution', true)}
+                  </span>
                   <span
                     className={styles.contributionTooltipWrap}
                     data-automationid="gradebook-contribution-header-tooltip"

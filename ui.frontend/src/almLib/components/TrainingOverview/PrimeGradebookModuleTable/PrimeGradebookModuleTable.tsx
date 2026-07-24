@@ -63,6 +63,10 @@ const PrimeGradebookModuleTable: React.FC<PrimeGradebookModuleTableProps> = ({
   // the tooltip a controlled component and toggling it from the button's onPress
   // (which fires for both mouse and touch) lets it open on mobile tap too, while
   // desktop hover/focus keep working as before via onOpenChange.
+  // shouldCloseOnPress={false} on the TooltipTrigger below is required for the toggle
+  // to work at all: react-aria's default press handling force-closes the tooltip on
+  // every pointerdown/keydown before onPress fires, which would otherwise race with
+  // this toggle and make every press converge to "open" (the close never sticks).
   const [isContributionTooltipOpen, setIsContributionTooltipOpen] = useState(false);
 
   const updateScrollFade = useCallback(() => {
@@ -150,6 +154,7 @@ const PrimeGradebookModuleTable: React.FC<PrimeGradebookModuleTableProps> = ({
                       trigger="hover"
                       isOpen={isContributionTooltipOpen}
                       onOpenChange={setIsContributionTooltipOpen}
+                      shouldCloseOnPress={false}
                     >
                       <ActionButton
                         isQuiet

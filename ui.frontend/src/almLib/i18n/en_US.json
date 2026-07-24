@@ -1398,6 +1398,8 @@
   "text.externallearning.title.desc": "Name of the external learning activity",
   "text.externallearning.description.notes.desc": "Brief details about the learning activity",
   "text.externallearning.date.desc": "When the learning activity took place",
+  "text.externallearning.date.minDateError": "Value must be ${minDate} or later.",
+  "text.externallearning.date.rangeReversedError": "Start date must be before end date.",
   "text.externallearning.score.desc": "Score obtained out of total score",
   "text.externallearning.duration.desc": "Total time spent on the learning activity",
   "text.externallearning.table.submittedOn": "Submitted On",

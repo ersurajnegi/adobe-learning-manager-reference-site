@@ -682,6 +682,32 @@ describe('PrimeGradebookModuleTable', () => {
         container.querySelector('[data-automationid="gradebook-contribution-header-tooltip"]')
       ).not.toBeNull();
     });
+
+    // TooltipTrigger's default hover/focus opening never fires on a tap: there's no
+    // hover on touchscreens, and iOS Safari doesn't focus buttons on tap. The trigger
+    // is toggled explicitly on press so it still opens on mobile.
+    it('toggles the tooltip open and closed on press, for devices without hover/focus-on-tap', () => {
+      const { container } = renderWithSpectrum(
+        <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />
+      );
+      const trigger = container.querySelector(
+        '[data-automationid="gradebook-contribution-header-tooltip"] button'
+      ) as HTMLElement;
+
+      expect(
+        screen.queryByText('alm.overview.gradebook.contribution.tooltip')
+      ).toBeNull();
+
+      fireEvent.click(trigger);
+      expect(
+        screen.getByText('alm.overview.gradebook.contribution.tooltip')
+      ).toBeTruthy();
+
+      fireEvent.click(trigger);
+      expect(
+        screen.queryByText('alm.overview.gradebook.contribution.tooltip')
+      ).toBeNull();
+    });
   });
 
   describe('content locale resolution', () => {

@@ -46,6 +46,13 @@ const PrimeGradebookModuleTable: React.FC<PrimeGradebookModuleTableProps> = ({
   const scrollRef = useRef<HTMLDivElement>(null);
   const [hideScrollFade, setHideScrollFade] = useState(false);
 
+  // TooltipTrigger's default hover/focus opening never fires on touch: there's no
+  // hover on touchscreens, and iOS Safari doesn't give buttons focus on tap. Making
+  // the tooltip a controlled component and toggling it from the button's onPress
+  // (which fires for both mouse and touch) lets it open on mobile tap too, while
+  // desktop hover/focus keep working as before via onOpenChange.
+  const [isContributionTooltipOpen, setIsContributionTooltipOpen] = useState(false);
+
   const updateScrollFade = useCallback(() => {
     const el = scrollRef.current;
     // scrollRef is always attached to the unconditionally-rendered .tableScroll
@@ -117,11 +124,18 @@ const PrimeGradebookModuleTable: React.FC<PrimeGradebookModuleTableProps> = ({
                     className={styles.contributionTooltipWrap}
                     data-automationid="gradebook-contribution-header-tooltip"
                   >
-                    <TooltipTrigger placement="bottom" delay={300} trigger="hover">
+                    <TooltipTrigger
+                      placement="bottom"
+                      delay={300}
+                      trigger="hover"
+                      isOpen={isContributionTooltipOpen}
+                      onOpenChange={setIsContributionTooltipOpen}
+                    >
                       <ActionButton
                         isQuiet
                         UNSAFE_className={styles.contributionTooltipTrigger}
                         aria-label={GetTranslation('text.moreInformation', true)}
+                        onPress={() => setIsContributionTooltipOpen(isOpen => !isOpen)}
                       >
                         {ALM_TOOLTIP()}
                       </ActionButton>

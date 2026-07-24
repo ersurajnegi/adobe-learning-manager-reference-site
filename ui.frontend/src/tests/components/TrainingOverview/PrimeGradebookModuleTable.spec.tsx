@@ -565,6 +565,24 @@ describe('PrimeGradebookModuleTable', () => {
       });
     });
 
+    it('every column header has a title attribute matching its label, for overflow tooltips', () => {
+      const { container } = renderWithSpectrum(
+        <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />
+      );
+      const headers = Array.from(container.querySelectorAll('th'));
+      expect(headers.length).toBeGreaterThan(0);
+      headers.forEach(th => {
+        if (th.querySelector('.contributionHeader')) {
+          // Contribution header has mixed content (label + icon); the title lives
+          // on the label span so it doesn't cover the icon's own aria-label.
+          const label = th.querySelector('.contributionLabel');
+          expect(label?.getAttribute('title')).toBe(label?.textContent);
+        } else {
+          expect(th.getAttribute('title')).toBe(th.textContent);
+        }
+      });
+    });
+
     it('table has thead, tbody, and tfoot in the correct DOM order for logical reading', () => {
       const { container } = renderWithSpectrum(
         <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />

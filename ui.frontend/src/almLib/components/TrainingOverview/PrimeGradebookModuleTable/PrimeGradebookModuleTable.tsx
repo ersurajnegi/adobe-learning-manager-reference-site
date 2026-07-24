@@ -38,6 +38,18 @@ const PrimeGradebookModuleTable: React.FC<PrimeGradebookModuleTableProps> = ({
   const { user } = useUserContext() || {};
   const contentLocale = user?.contentLocale || ENGLISH_LOCALE;
 
+  // Column headers are ellipsis-truncated when a translation doesn't fit the fixed
+  // column width (see .table th). `title` surfaces the full label on hover/long-press
+  // and via assistive tech so the truncation doesn't hide information from anyone.
+  const moduleColumnLabel = GetTranslation('alm.text.module', true);
+  const statusColumnLabel = GetTranslation('alm.overview.gradebook.column.status', true);
+  const weightageColumnLabel = GetTranslation('alm.overview.gradebook.column.weightage', true);
+  const scoreColumnLabel = GetTranslation('alm.overview.gradebook.column.score', true);
+  const contributionColumnLabel = GetTranslation(
+    'alm.overview.gradebook.column.contribution',
+    true
+  );
+
   // On mobile, .tableScrollWrapper::after paints a white fade over the right edge
   // of the table to hint that it scrolls horizontally. The Contribution column is
   // last, so the fade sits on top of its info icon unless we know we've reached
@@ -103,22 +115,30 @@ const PrimeGradebookModuleTable: React.FC<PrimeGradebookModuleTableProps> = ({
         >
           <thead>
             <tr>
-              <th scope="col" className={styles.thModule}>
-                {GetTranslation('alm.text.module', true)}
+              <th scope="col" className={styles.thModule} title={moduleColumnLabel}>
+                {moduleColumnLabel}
               </th>
-              <th scope="col" className={styles.thStatus}>
-                {GetTranslation('alm.overview.gradebook.column.status', true)}
+              <th scope="col" className={styles.thStatus} title={statusColumnLabel}>
+                {statusColumnLabel}
               </th>
-              <th scope="col" className={`${styles.thNumeric} ${styles.cellWeight}`}>
-                {GetTranslation('alm.overview.gradebook.column.weightage', true)}
+              <th
+                scope="col"
+                className={`${styles.thNumeric} ${styles.cellWeight}`}
+                title={weightageColumnLabel}
+              >
+                {weightageColumnLabel}
               </th>
-              <th scope="col" className={`${styles.thScore} ${styles.cellScore}`}>
-                {GetTranslation('alm.overview.gradebook.column.score', true)}
+              <th
+                scope="col"
+                className={`${styles.thScore} ${styles.cellScore}`}
+                title={scoreColumnLabel}
+              >
+                {scoreColumnLabel}
               </th>
               <th scope="col" className={`${styles.cellContribution} ${styles.thContribution}`}>
                 <div className={styles.contributionHeader}>
-                  <span className={styles.contributionLabel}>
-                    {GetTranslation('alm.overview.gradebook.column.contribution', true)}
+                  <span className={styles.contributionLabel} title={contributionColumnLabel}>
+                    {contributionColumnLabel}
                   </span>
                   <span
                     className={styles.contributionTooltipWrap}

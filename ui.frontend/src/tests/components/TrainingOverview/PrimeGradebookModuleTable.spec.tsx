@@ -87,6 +87,16 @@ function setScrollMetrics(
   Object.defineProperty(el, 'scrollLeft', { configurable: true, value: scrollLeft, writable: true });
 }
 
+// A plain fireEvent.click never dispatches pointerdown, so it misses react-aria's
+// TooltipTrigger press handling entirely (bound to onPointerDown/onKeyDown). Real
+// touch taps and mouse clicks fire pointerdown before the click completes, so tests
+// must too, or they won't catch bugs in how the press and hover state interact.
+function press(el: HTMLElement, pointerType: 'mouse' | 'touch' = 'mouse') {
+  fireEvent.pointerDown(el, { pointerType });
+  fireEvent.pointerUp(el, { pointerType });
+  fireEvent.click(el);
+}
+
 function renderWithSpectrum(ui: React.ReactElement) {
   return render(<SpectrumProvider theme={defaultTheme}>{ui}</SpectrumProvider>);
 }
@@ -565,6 +575,24 @@ describe('PrimeGradebookModuleTable', () => {
       });
     });
 
+    it('every column header has a title attribute matching its label, for overflow tooltips', () => {
+      const { container } = renderWithSpectrum(
+        <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />
+      );
+      const headers = Array.from(container.querySelectorAll('th'));
+      expect(headers.length).toBeGreaterThan(0);
+      headers.forEach(th => {
+        if (th.querySelector('.contributionHeader')) {
+          // Contribution header has mixed content (label + icon); the title lives
+          // on the label span so it doesn't cover the icon's own aria-label.
+          const label = th.querySelector('.contributionLabel');
+          expect(label?.getAttribute('title')).toBe(label?.textContent);
+        } else {
+          expect(th.getAttribute('title')).toBe(th.textContent);
+        }
+      });
+    });
+
     it('table has thead, tbody, and tfoot in the correct DOM order for logical reading', () => {
       const { container } = renderWithSpectrum(
         <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />
@@ -682,6 +710,36 @@ describe('PrimeGradebookModuleTable', () => {
         container.querySelector('[data-automationid="gradebook-contribution-header-tooltip"]')
       ).not.toBeNull();
     });
+
+    // TooltipTrigger's default hover/focus opening never fires on a tap: there's no
+    // hover on touchscreens, and iOS Safari doesn't focus buttons on tap. The trigger
+    // is toggled explicitly on press so it still opens on mobile.
+    it.each([['touch'], ['mouse']] as const)(
+      'toggles the tooltip open and closed on repeated %s presses, for devices without hover/focus-on-tap',
+      pointerType => {
+        const { container } = renderWithSpectrum(
+          <PrimeGradebookModuleTable {...defaultProps} loResources={[makeResource('r1')]} />
+        );
+        const trigger = container.querySelector(
+          '[data-automationid="gradebook-contribution-header-tooltip"] button'
+        ) as HTMLElement;
+
+        expect(screen.queryByText('alm.overview.gradebook.contribution.tooltip')).toBeNull();
+
+        press(trigger, pointerType);
+        expect(screen.getByText('alm.overview.gradebook.contribution.tooltip')).toBeTruthy();
+
+        // Regression guard: react-aria's TooltipTrigger force-closes on every
+        // pointerdown/keydown before onPress fires. Without shouldCloseOnPress={false}
+        // on the trigger, that competing close makes every press converge back to
+        // "open" instead of actually toggling closed.
+        press(trigger, pointerType);
+        expect(screen.queryByText('alm.overview.gradebook.contribution.tooltip')).toBeNull();
+
+        press(trigger, pointerType);
+        expect(screen.getByText('alm.overview.gradebook.contribution.tooltip')).toBeTruthy();
+      }
+    );
   });
 
   describe('content locale resolution', () => {

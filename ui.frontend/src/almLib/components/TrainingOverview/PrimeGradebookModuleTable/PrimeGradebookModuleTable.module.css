@@ -85,6 +85,11 @@ governing permissions and limitations under the License.
   text-align: left;
   padding: 16px;
   vertical-align: bottom;
+  /* Truncate header labels that don't fit the fixed column width (e.g. longer
+     translations) instead of letting them visually spill into the next column. */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .thModule {
@@ -115,10 +120,18 @@ governing permissions and limitations under the License.
 }
 
 .contributionHeader {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 6px;
+  width: 100%;
+  min-width: 0;
+}
+
+.contributionLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
+  min-width: 0;
 }
 
 .contributionTooltipWrap {

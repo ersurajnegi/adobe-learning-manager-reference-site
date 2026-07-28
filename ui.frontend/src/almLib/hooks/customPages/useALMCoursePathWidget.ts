@@ -51,7 +51,7 @@ import {
 } from '../../utils/constants';
 import { DEFUALT_LO_INCLUDE } from '../../common/ALMCustomHooks';
 import APIServiceInstance from '../../common/APIService';
-import { calculatePaginationState } from '../../utils/widgets/utils';
+import { calculatePaginationState, isPrimeLearningObject } from '../../utils/widgets/utils';
 
 const sortMap: { [ref: string]: string } = {
   [WidgetType.MYLEARNING]: SORT_DATE_ENROLLED_PARAM,
@@ -321,12 +321,6 @@ export const useCoursePathWidget = (widget: Widget) => {
           method: 'POST',
         });
 
-        if (widget.widgetRef !== WidgetType.BOOKMARKS) {
-          setState(prevState => {
-            const list = updateLOBookmark([...prevState.items], loId, true, true);
-            return { ...prevState, items: list };
-          });
-        }
         document.dispatchEvent(
           new CustomEvent(PrimeEvent.ALM_EB_BOOKMARK_CHANGED, {
             detail: { loId, isBookmarked: true },
@@ -336,7 +330,7 @@ export const useCoursePathWidget = (widget: Widget) => {
         throw new Error();
       }
     },
-    [items.length, widget.widgetRef]
+    [items.length]
   );
 
   const removeBookmarkHandler = useCallback(
@@ -347,12 +341,6 @@ export const useCoursePathWidget = (widget: Widget) => {
           method: 'DELETE',
         });
 
-        if (widget.widgetRef !== WidgetType.BOOKMARKS) {
-          setState(prevState => {
-            const list = updateLOBookmark([...prevState.items], loId, false, true);
-            return { ...prevState, items: list };
-          });
-        }
         document.dispatchEvent(
           new CustomEvent(PrimeEvent.ALM_EB_BOOKMARK_CHANGED, {
             detail: { loId, isBookmarked: false },
@@ -362,7 +350,7 @@ export const useCoursePathWidget = (widget: Widget) => {
         throw new Error();
       }
     },
-    [items.length, widget.widgetRef]
+    [items.length]
   );
 
   useEffect(() => {
@@ -383,7 +371,7 @@ export const useCoursePathWidget = (widget: Widget) => {
           .detail;
         setState(prevState => {
           const currentItems = prevState.items as any[];
-          const isPrimeLO = currentItems.length > 0 && currentItems[0].loType !== undefined;
+          const isPrimeLO = !isPrimeLearningObject(currentItems[0]?.learningObject);
           const exists = currentItems.some(item =>
             isPrimeLO ? item.id === loId : item.learningObject?.id === loId
           );

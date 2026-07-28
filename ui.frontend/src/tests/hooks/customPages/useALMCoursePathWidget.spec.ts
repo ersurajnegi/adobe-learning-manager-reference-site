@@ -62,6 +62,7 @@ jest.mock('../../../almLib/common/APIService', () => ({
 
 jest.mock('../../../almLib/utils/widgets/utils', () => ({
   calculatePaginationState: jest.fn(),
+  isPrimeLearningObject: jest.fn((object: any) => !!(object && object.id)),
 }));
 
 import { act } from '@testing-library/react';
@@ -691,38 +692,43 @@ describe('useCoursePathWidget', () => {
     it('should add bookmark successfully', async () => {
       mockRestAdapter.post.mockResolvedValue({} as any);
 
-      const { result } = renderHook(() => useCoursePathWidget(mockWidget as any));
+      const primeLOItem = { id: 'course:add-success', loType: 'course', isBookmarked: false };
+      const { result, unmount } = renderHook(() => useCoursePathWidget(mockWidget as any));
 
       act(() => {
-        result.current.updateState({ items: [mockTraining as any] });
+        result.current.updateState({ items: [primeLOItem as any] });
       });
 
       await act(async () => {
-        await result.current.addBookmarkHandler('course:123');
+        await result.current.addBookmarkHandler('course:add-success');
       });
 
       expect(mockRestAdapter.post).toHaveBeenCalledWith({
-        url: 'https://learningmanager.adobe.com/primeapi/v2/learningObjects/course:123/bookmark',
+        url: 'https://learningmanager.adobe.com/primeapi/v2/learningObjects/course:add-success/bookmark',
         method: 'POST',
       });
       expect(mockUpdateLOBookmark).toHaveBeenCalled();
+
+      unmount();
     });
 
     it('should skip the redundant local state update for the BOOKMARKS widget', async () => {
       mockRestAdapter.post.mockResolvedValue({} as any);
 
       const bookmarksWidget = { ...mockWidget, widgetRef: WidgetType.BOOKMARKS };
-      const { result } = renderHook(() => useCoursePathWidget(bookmarksWidget as any));
+      const { result, unmount } = renderHook(() => useCoursePathWidget(bookmarksWidget as any));
 
       act(() => {
-        result.current.updateState({ items: [mockTraining as any] });
+        result.current.updateState({ items: [{ id: 'course:bookmarks-skip-add', loType: 'course' } as any] });
       });
 
       await act(async () => {
-        await result.current.addBookmarkHandler('course:123');
+        await result.current.addBookmarkHandler('course:bookmarks-skip-add');
       });
 
       expect(mockUpdateLOBookmark).not.toHaveBeenCalled();
+
+      unmount();
     });
 
     it('should throw error on bookmark add failure', async () => {
@@ -740,17 +746,20 @@ describe('useCoursePathWidget', () => {
     it('should update items state after adding bookmark', async () => {
       mockRestAdapter.post.mockResolvedValue({} as any);
 
-      const { result } = renderHook(() => useCoursePathWidget(mockWidget as any));
+      const primeLOItem = { id: 'course:add-update', loType: 'course', isBookmarked: false };
+      const { result, unmount } = renderHook(() => useCoursePathWidget(mockWidget as any));
 
       act(() => {
-        result.current.updateState({ items: [mockTraining as any] });
+        result.current.updateState({ items: [primeLOItem as any] });
       });
 
       await act(async () => {
-        await result.current.addBookmarkHandler('course:123');
+        await result.current.addBookmarkHandler('course:add-update');
       });
 
       expect(result.current.items[0].attributes.isBookmarked).toBe(true);
+
+      unmount();
     });
   });
 
@@ -758,43 +767,45 @@ describe('useCoursePathWidget', () => {
     it('should remove bookmark successfully', async () => {
       mockRestAdapter.delete.mockResolvedValue({} as any);
 
-      const bookmarkedTraining = {
-        ...mockTraining,
-        attributes: { ...mockTraining.attributes, isBookmarked: true },
-      };
-
-      const { result } = renderHook(() => useCoursePathWidget(mockWidget as any));
+      const bookmarkedItem = { id: 'course:remove-success', loType: 'course', isBookmarked: true };
+      const { result, unmount } = renderHook(() => useCoursePathWidget(mockWidget as any));
 
       act(() => {
-        result.current.updateState({ items: [bookmarkedTraining as any] });
+        result.current.updateState({ items: [bookmarkedItem as any] });
       });
 
       await act(async () => {
-        await result.current.removeBookmarkHandler('course:123');
+        await result.current.removeBookmarkHandler('course:remove-success');
       });
 
       expect(mockRestAdapter.delete).toHaveBeenCalledWith({
-        url: 'https://learningmanager.adobe.com/primeapi/v2/learningObjects/course:123/bookmark',
+        url: 'https://learningmanager.adobe.com/primeapi/v2/learningObjects/course:remove-success/bookmark',
         method: 'DELETE',
       });
       expect(mockUpdateLOBookmark).toHaveBeenCalled();
+
+      unmount();
     });
 
     it('should skip the redundant local state update for the BOOKMARKS widget', async () => {
       mockRestAdapter.delete.mockResolvedValue({} as any);
 
       const bookmarksWidget = { ...mockWidget, widgetRef: WidgetType.BOOKMARKS };
-      const { result } = renderHook(() => useCoursePathWidget(bookmarksWidget as any));
+      const { result, unmount } = renderHook(() => useCoursePathWidget(bookmarksWidget as any));
 
       act(() => {
-        result.current.updateState({ items: [mockTraining as any] });
+        result.current.updateState({
+          items: [{ id: 'course:bookmarks-skip-remove', loType: 'course' } as any],
+        });
       });
 
       await act(async () => {
-        await result.current.removeBookmarkHandler('course:123');
+        await result.current.removeBookmarkHandler('course:bookmarks-skip-remove');
       });
 
       expect(mockUpdateLOBookmark).not.toHaveBeenCalled();
+
+      unmount();
     });
 
     it('should throw error on bookmark remove failure', async () => {
@@ -812,22 +823,20 @@ describe('useCoursePathWidget', () => {
     it('should update items state after removing bookmark', async () => {
       mockRestAdapter.delete.mockResolvedValue({} as any);
 
-      const bookmarkedTraining = {
-        ...mockTraining,
-        attributes: { ...mockTraining.attributes, isBookmarked: true },
-      };
-
-      const { result } = renderHook(() => useCoursePathWidget(mockWidget as any));
+      const bookmarkedItem = { id: 'course:remove-update', loType: 'course', isBookmarked: true };
+      const { result, unmount } = renderHook(() => useCoursePathWidget(mockWidget as any));
 
       act(() => {
-        result.current.updateState({ items: [bookmarkedTraining as any] });
+        result.current.updateState({ items: [bookmarkedItem as any] });
       });
 
       await act(async () => {
-        await result.current.removeBookmarkHandler('course:123');
+        await result.current.removeBookmarkHandler('course:remove-update');
       });
 
       expect(result.current.items[0].attributes.isBookmarked).toBe(false);
+
+      unmount();
     });
   });
 

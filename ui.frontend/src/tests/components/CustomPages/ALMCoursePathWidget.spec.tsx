@@ -114,6 +114,8 @@ const baseCoursePathWidget = {
   removeBookmarkHandler: jest.fn(),
   enrollmentHandler: jest.fn(),
   updateLearningObject: jest.fn(),
+  firstFetchDone: true,
+  fetchedAll: true,
 };
 
 const baseFeedback = {
@@ -190,6 +192,32 @@ describe('ALMCoursePathWidget', () => {
       renderWidget();
       expect(screen.getByTestId('no-access').tagName.toLowerCase()).toBe('div');
       expect(screen.queryByTestId('widget-loader')).not.toBeInTheDocument();
+    });
+
+    it('renders the loader instead of NoAccessContainer before the first fetch completes', () => {
+      mockUseCoursePathWidget.mockReturnValue({
+        ...baseCoursePathWidget,
+        fetchingData: false,
+        items: [],
+        firstFetchDone: false,
+        fetchedAll: false,
+      } as any);
+      renderWidget();
+      expect(screen.getByTestId('widget-loader').tagName.toLowerCase()).toBe('div');
+      expect(screen.queryByTestId('no-access')).not.toBeInTheDocument();
+    });
+
+    it('renders the loader instead of NoAccessContainer while a post-reset refetch is pending', () => {
+      mockUseCoursePathWidget.mockReturnValue({
+        ...baseCoursePathWidget,
+        fetchingData: false,
+        items: [],
+        firstFetchDone: true,
+        fetchedAll: false,
+      } as any);
+      renderWidget();
+      expect(screen.getByTestId('widget-loader').tagName.toLowerCase()).toBe('div');
+      expect(screen.queryByTestId('no-access')).not.toBeInTheDocument();
     });
   });
 

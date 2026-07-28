@@ -75,6 +75,8 @@ const ALMCoursePathWidget: React.FC<{
     enrollmentHandler,
     updateLearningObject,
     hideList,
+    firstFetchDone,
+    fetchedAll,
   } = useCoursePathWidget(widget);
 
   const {
@@ -215,7 +217,7 @@ const ALMCoursePathWidget: React.FC<{
     if (hasWidgetItems) {
       return rowTemplate(items);
     }
-    if (fetchingData) {
+    if (fetchingData || !firstFetchDone || !fetchedAll) {
       return (
         <div className={styles.loadingContainerSection}>
           <ALMWidgetLoader />

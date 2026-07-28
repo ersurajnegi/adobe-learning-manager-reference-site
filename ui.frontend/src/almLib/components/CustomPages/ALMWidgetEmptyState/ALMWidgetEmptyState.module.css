@@ -43,7 +43,7 @@ governing permissions and limitations under the License.
 
 .iconWrapper svg {
   width: 22px;
-  height: 31px;
+  aspect-ratio: 19/18;
 }
 
 .iconWrapper svg path {

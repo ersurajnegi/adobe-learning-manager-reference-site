@@ -80,7 +80,7 @@ import {
   updateLOBookmark,
 } from '../../../almLib/components/Widgets/ALMPrimeStrip/ALMPrimeStrip.helper';
 import APIServiceInstance from '../../../almLib/common/APIService';
-import { calculatePaginationState } from '../../../almLib/utils/widgets/utils';
+import { calculatePaginationState, isPrimeLearningObject } from '../../../almLib/utils/widgets/utils';
 import { PrimeEvent, WidgetType } from '../../../almLib/utils/widgets/common';
 
 // Custom renderHook implementation for React Testing Library v9
@@ -137,6 +137,9 @@ describe('useCoursePathWidget', () => {
   const mockCalculatePaginationState = calculatePaginationState as jest.MockedFunction<
     typeof calculatePaginationState
   >;
+  const mockIsPrimeLearningObject = isPrimeLearningObject as jest.MockedFunction<
+    typeof isPrimeLearningObject
+  >;
 
   const mockConfig = {
     primeApiURL: 'https://learningmanager.adobe.com/primeapi/v2',
@@ -191,6 +194,7 @@ describe('useCoursePathWidget', () => {
         item.id === loId ? { ...item, attributes: { ...item.attributes, isBookmarked } } : item
       );
     });
+    mockIsPrimeLearningObject.mockImplementation((object: any) => !!(object && object.id));
     mockGetItemIndexFromList.mockImplementation((list: any[], loId: string) => {
       return list.findIndex(item => item.id === loId);
     });
@@ -920,6 +924,35 @@ describe('useCoursePathWidget', () => {
 
       expect(mockUpdateLOBookmark).not.toHaveBeenCalled();
       expect(result.current.items).toEqual([primeLOItem]);
+
+      unmount();
+    });
+
+    it('should match against the nested learningObject id for a recommendation-shaped list', () => {
+      const recommendationItem = {
+        id: 'rec:1',
+        learningObject: { id: 'course:recommendation-existing' },
+      };
+      const { result, unmount } = renderHook(() => useCoursePathWidget(mockWidget as any));
+
+      act(() => {
+        result.current.updateState({ items: [recommendationItem as any] });
+      });
+
+      act(() => {
+        document.dispatchEvent(
+          new CustomEvent(PrimeEvent.ALM_EB_BOOKMARK_CHANGED, {
+            detail: { loId: 'course:recommendation-existing', isBookmarked: true },
+          })
+        );
+      });
+
+      expect(mockUpdateLOBookmark).toHaveBeenCalledWith(
+        [recommendationItem],
+        'course:recommendation-existing',
+        true,
+        false
+      );
 
       unmount();
     });

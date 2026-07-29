@@ -74,6 +74,7 @@ jest.mock('@almLib/utils/global', () => ({
   getALMObject: jest.fn(() => ({
     isPrimeUserLoggedIn: () => true,
     navigateToMyLearningPage: jest.fn(),
+    navigateToSavedByMePage: jest.fn(),
     navigateToCatalogPage: jest.fn(),
     navigateToSkillsPage: jest.fn(),
     navigateToHomePage: jest.fn(),
@@ -147,7 +148,7 @@ import {
   injectCss,
   extractTextFromReactNode,
   // setupALMConfigEventListener, // Skip complex event listeners for now
-  // setupHTMLWidgetNavigationListener,
+  setupHTMLWidgetNavigationListener,
   calculatePaginationState,
   fixWidgetAttributes,
   COURSE,
@@ -157,7 +158,7 @@ import {
   WIDGET_REF_MAP,
   WIDGET_REF_MAP_NAME,
 } from '@almLib/utils/widgets/utils';
-import { Widget, WidgetType, IThemeData } from '@almLib/utils/widgets/common';
+import { Widget, WidgetType, IThemeData, PrimeEvent } from '@almLib/utils/widgets/common';
 import { PrimeLearningObject, PrimeLearningObjectInstance } from '@models/PrimeModels';
 import { RestAdapter } from '@almLib/utils/restAdapter';
 
@@ -1444,6 +1445,48 @@ describe('utils/widgets/utils.ts', () => {
         // so cursor/offset are not updated and fetchedAll remains false
         expect(result.fetchedAll).toBe(false);
       });
+    });
+  });
+
+  describe('setupHTMLWidgetNavigationListener', () => {
+    const widgets = { w1: { id: 'w1' } } as any;
+
+    it('navigates to the Saved by Me page for a SAVED_BY_ME navigation request', () => {
+      const mockNavigateToSavedByMePage = jest.fn();
+      (getALMObject as jest.Mock).mockReturnValue({
+        navigateToSavedByMePage: mockNavigateToSavedByMePage,
+      });
+
+      const cleanup = setupHTMLWidgetNavigationListener(widgets);
+
+      document.dispatchEvent(
+        new CustomEvent(PrimeEvent.ALM_EB_NAVIGATE, {
+          detail: { widgetId: 'w1', navigateToPage: 'SAVED_BY_ME' },
+        })
+      );
+
+      expect(mockNavigateToSavedByMePage).toHaveBeenCalledTimes(1);
+
+      cleanup();
+    });
+
+    it('does not navigate for an unrecognized widgetId', () => {
+      const mockNavigateToSavedByMePage = jest.fn();
+      (getALMObject as jest.Mock).mockReturnValue({
+        navigateToSavedByMePage: mockNavigateToSavedByMePage,
+      });
+
+      const cleanup = setupHTMLWidgetNavigationListener(widgets);
+
+      document.dispatchEvent(
+        new CustomEvent(PrimeEvent.ALM_EB_NAVIGATE, {
+          detail: { widgetId: 'unknown-widget', navigateToPage: 'SAVED_BY_ME' },
+        })
+      );
+
+      expect(mockNavigateToSavedByMePage).not.toHaveBeenCalled();
+
+      cleanup();
     });
   });
 });
